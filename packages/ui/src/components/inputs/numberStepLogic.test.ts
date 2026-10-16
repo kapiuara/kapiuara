@@ -20,6 +20,10 @@ describe("stepValue", () => {
   it("supports multi-step deltas", () => {
     expect(stepValue(2, 3, { step: 2 })).toBe(8);
   });
+  it("handles exponent-notation steps", () => {
+    expect(stepValue(0, 1, { step: 1e-7 })).toBe(1e-7);
+    expect(stepValue(0, 3, { step: 1.5e-7 })).toBe(4.5e-7);
+  });
 });
 
 describe("bounds helpers", () => {

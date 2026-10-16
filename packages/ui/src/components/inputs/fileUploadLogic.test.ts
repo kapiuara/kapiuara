@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatFileSize, isActivationKey, mergeFiles, removeFileAt } from "./fileUploadLogic";
+import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
 
 const f = (name: string, size = 1024) => new File([new Uint8Array(size)], name);
 
@@ -39,5 +39,28 @@ describe("formatFileSize / isActivationKey", () => {
     expect(isActivationKey("Enter")).toBe(true);
     expect(isActivationKey(" ")).toBe(true);
     expect(isActivationKey("a")).toBe(false);
+  });
+});
+
+describe("formatFileSize sub-KB", () => {
+  it("muestra al menos 1 KB para archivos no vacíos", () => {
+    expect(formatFileSize(10)).toBe("1 KB");
+  });
+});
+
+describe("matchesAccept", () => {
+  const f = (name: string, type: string) => ({ name, type });
+  it("sin accept acepta todo", () => {
+    expect(matchesAccept(f("a.xyz", ""), undefined)).toBe(true);
+    expect(matchesAccept(f("a.xyz", ""), " ")).toBe(true);
+  });
+  it("extensión (case-insensitive)", () => {
+    expect(matchesAccept(f("A.PDF", ""), ".pdf,.png")).toBe(true);
+    expect(matchesAccept(f("a.exe", ""), ".pdf,.png")).toBe(false);
+  });
+  it("MIME exacto y wildcard", () => {
+    expect(matchesAccept(f("a", "image/png"), "image/*")).toBe(true);
+    expect(matchesAccept(f("a", "text/plain"), "image/*")).toBe(false);
+    expect(matchesAccept(f("a", "application/pdf"), "application/pdf")).toBe(true);
   });
 });

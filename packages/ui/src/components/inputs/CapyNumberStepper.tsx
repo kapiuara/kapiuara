@@ -68,7 +68,10 @@ export const CapyNumberStepper = ({
     const parsed = Number(draft.replace(",", "."));
     commit(draft.trim() === "" || Number.isNaN(parsed) ? value : parsed);
   };
-  const stepBy = (delta: number) => commit(stepValue(value, delta, bounds));
+  const stepBy = (delta: number) => {
+    const parsed = draft === null || draft.trim() === "" ? NaN : Number(draft.replace(",", "."));
+    commit(stepValue(Number.isNaN(parsed) ? value : parsed, delta, bounds));
+  };
 
   const group = (
     <div className={stepperClasses({ size, className: wrapperClassName })}>
