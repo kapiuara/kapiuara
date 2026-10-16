@@ -1,10 +1,23 @@
 import { useMemo, useState } from "react";
 import {
+  Download,
+  FileDown,
+  FileText,
+  FileUp,
+  History,
+  MessageSquarePlus,
+  Paperclip,
+  Share2,
+  ShieldCheck,
+  Undo2
+} from "lucide-react";
+import {
   CapyBadge,
   CapyBreadcrumb,
   CapyButton,
   CapyCard,
   CapyInput,
+  CapyMenuButton,
   CapySelect,
   CapyStat,
   CapyTabs,
@@ -12,8 +25,35 @@ import {
   capyToast,
   useUnsavedGuard,
   type CapyBadgeVariant,
+  type CapyContextMenuItem,
   type CapySelectOption
 } from "@capy/ui";
+const act = (name: string) => () => capyToast.info(name);
+
+const MORE_ACTIONS: CapyContextMenuItem[] = [
+  { label: "Importar planilla", icon: <FileUp size={16} />, onClick: act("Importar planilla") },
+  { label: "Traer notas de Campus", icon: <Download size={16} />, onClick: act("Traer notas de Campus") },
+  { sep: true },
+  { label: "Agregar comentario", icon: <MessageSquarePlus size={16} />, onClick: act("Agregar comentario") },
+  { label: "Adjuntar archivo", icon: <Paperclip size={16} />, onClick: act("Adjuntar archivo") },
+  { label: "Compartir", icon: <Share2 size={16} />, onClick: act("Compartir") },
+  { label: "Ver PDF", icon: <FileText size={16} />, onClick: act("Ver PDF") },
+  {
+    label: "Descargar planilla (Excel)",
+    icon: <FileDown size={16} />,
+    onClick: act("Descargar planilla (Excel)")
+  },
+  { label: "Versiones del acta", icon: <History size={16} />, onClick: act("Versiones del acta") },
+  { label: "Verificar firmas", icon: <ShieldCheck size={16} />, onClick: act("Verificar firmas") },
+  { sep: true },
+  {
+    label: "Devolver para corregir",
+    icon: <Undo2 size={16} />,
+    danger: true,
+    onClick: act("Devolver para corregir")
+  }
+];
+
 // TODO(ensamblado): cuando overlays/data exporten estos nombres, importar todo desde "@capy/ui".
 import { CapyTable, type Column } from "../../src/components/data/CapyTable";
 import { CapyFilterChips } from "../../src/components/navigation/CapyFilterChips";
@@ -399,7 +439,7 @@ export const ActaDemo = () => {
               </CapyButton>
               <div className="acta__actions">
                 <CapyButton onClick={() => capyToast.info("Abriendo PDF…")}>Ver PDF</CapyButton>
-                <CapyButton variant="ghost">Más</CapyButton>
+                <CapyMenuButton label="Más" variant="ghost" items={MORE_ACTIONS} />
               </div>
               <div className="acta__facts">
                 <Fact label="Firmas" value="0/3" />
