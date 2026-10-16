@@ -1678,8 +1678,36 @@
     border-radius: 11px;
     max-width: 100%;
     overflow: visible;
+    position: relative;
+  }
+  /* Un único pill activo que se desliza entre segmentos (useSlidingIndicator). */
+  .capy-seg__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 0;
+    height: 0;
+    border-radius: 8px;
+    background: var(--capy-card);
+    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.1);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .capy-seg__indicator.is-visible {
+    opacity: 1;
+  }
+  /* Recién tras el primer posicionamiento (is-ready) se anima, para evitar el vuelo inicial. */
+  .capy-seg__indicator.is-ready {
+    transition:
+      transform var(--capy-dur-base) var(--capy-ease),
+      width var(--capy-dur-base) var(--capy-ease),
+      height var(--capy-dur-base) var(--capy-ease),
+      opacity var(--capy-dur-fast) ease;
   }
   .capy-seg__btn {
+    position: relative;
+    z-index: 1;
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -1703,8 +1731,6 @@
   .capy-seg__btn.is-on {
     font-weight: 800;
     color: var(--capy-primary-ink);
-    background: var(--capy-card);
-    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.1);
   }
   .capy-seg__ico {
     display: flex;
@@ -1721,21 +1747,29 @@
     background: var(--capy-primary-soft);
     color: var(--capy-primary-ink);
   }
-  /* Color por tab: el fondo/texto van con el color del tab y el badge hace juego. */
+  /* Color por tab: el texto va con el color del tab (el fondo lo da el indicador) y el badge hace juego. */
   .capy-seg__btn.is-on[data-color="success"] {
     color: var(--capy-success);
+  }
+  .capy-seg__indicator[data-color="success"] {
     background: var(--capy-success-bg);
   }
   .capy-seg__btn.is-on[data-color="warning"] {
     color: var(--capy-warning);
+  }
+  .capy-seg__indicator[data-color="warning"] {
     background: var(--capy-warning-bg);
   }
   .capy-seg__btn.is-on[data-color="danger"] {
     color: var(--capy-danger);
+  }
+  .capy-seg__indicator[data-color="danger"] {
     background: var(--capy-danger-bg);
   }
   .capy-seg__btn.is-on[data-color="info"] {
     color: var(--capy-info);
+  }
+  .capy-seg__indicator[data-color="info"] {
     background: var(--capy-info-bg);
   }
   .capy-seg__btn.is-on[data-color="success"] .capy-seg__n {
