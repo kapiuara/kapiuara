@@ -33,7 +33,7 @@ const act = (name: string) => () => capyToast.info(name);
 const MORE_ACTIONS: CapyContextMenuItem[] = [
   { label: "Importar planilla", icon: <FileUp size={16} />, onClick: act("Importar planilla") },
   { label: "Traer notas de Campus", icon: <Download size={16} />, onClick: act("Traer notas de Campus") },
-  { sep: true },
+  { header: "Acta" },
   { label: "Agregar comentario", icon: <MessageSquarePlus size={16} />, onClick: act("Agregar comentario") },
   { label: "Adjuntar archivo", icon: <Paperclip size={16} />, onClick: act("Adjuntar archivo") },
   { label: "Compartir", icon: <Share2 size={16} />, onClick: act("Compartir") },

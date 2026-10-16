@@ -83,6 +83,22 @@
 .capy-menubtn__menu--bottom {
   transform-origin: top left;
 }
+.capy-menubtn__menu--right.capy-menubtn__menu--top {
+  transform-origin: bottom right;
+}
+.capy-menubtn__menu--right.capy-menubtn__menu--bottom {
+  transform-origin: top right;
+}
+.capy-ctxmenu__header {
+  padding: 8px 12px 4px;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--capy-muted);
+  cursor: default;
+  user-select: none;
+}
 .capy-menubtn__menu .capy-ctxmenu__item:focus-visible {
   outline: none;
   background: var(--capy-surface);

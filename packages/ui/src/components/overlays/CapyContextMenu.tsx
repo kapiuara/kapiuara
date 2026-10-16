@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { clampMenuPosition } from "../../hooks/rightClick";
 
 export type CapyContextMenuItem =
-  { sep: true } | { sep?: false; label: string; icon?: ReactNode; onClick?: () => void; danger?: boolean };
+  | { sep: true }
+  | { sep?: false; header: string }
+  | { sep?: false; label: string; icon?: ReactNode; onClick?: () => void; danger?: boolean };
 
 export type CapyContextMenuProps = {
   /** Posición (clientX/clientY) donde se abrió; se clampea al viewport. */
@@ -47,6 +49,10 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
         {items.map((it, i) =>
           it.sep ? (
             <div key={`s${i}`} className="capy-ctxmenu__sep" />
+          ) : "header" in it ? (
+            <div key={`h${i}`} role="presentation" className="capy-ctxmenu__header">
+              {it.header}
+            </div>
           ) : (
             <button
               key={it.label}

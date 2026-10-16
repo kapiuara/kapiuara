@@ -2,48 +2,85 @@ import { describe, expect, it } from "vitest";
 import type { CapyContextMenuItem } from "./CapyContextMenu";
 import { actionableIndexes, clampMenuLeft, nextMenuIndex, placeActionMenu } from "./menuButtonLogic";
 
-const items: CapyContextMenuItem[] = [{ label: "A" }, { sep: true }, { label: "B" }, { label: "C" }];
+const items: CapyContextMenuItem[] = [
+  { label: "A" },
+  { sep: true },
+  { header: "H" },
+  { label: "B" },
+  { label: "C" }
+];
 
 describe("nextMenuIndex", () => {
   it("lists only actionable indexes", () => {
-    expect(actionableIndexes(items)).toEqual([0, 2, 3]);
+    expect(actionableIndexes(items)).toEqual([0, 3, 4]);
   });
-  it("skips separators going forward and wraps", () => {
-    expect(nextMenuIndex(0, "next", items)).toBe(2);
-    expect(nextMenuIndex(3, "next", items)).toBe(0);
+  it("skips separators and headers going forward and wraps", () => {
+    expect(nextMenuIndex(0, "next", items)).toBe(3);
+    expect(nextMenuIndex(4, "next", items)).toBe(0);
   });
-  it("skips separators going back and wraps", () => {
-    expect(nextMenuIndex(2, "prev", items)).toBe(0);
-    expect(nextMenuIndex(0, "prev", items)).toBe(3);
+  it("skips separators and headers going back and wraps", () => {
+    expect(nextMenuIndex(3, "prev", items)).toBe(0);
+    expect(nextMenuIndex(0, "prev", items)).toBe(4);
   });
   it("starts at the edges when nothing is focused", () => {
     expect(nextMenuIndex(-1, "next", items)).toBe(0);
-    expect(nextMenuIndex(-1, "prev", items)).toBe(3);
+    expect(nextMenuIndex(-1, "prev", items)).toBe(4);
   });
   it("supports first/last and empty menus", () => {
-    expect(nextMenuIndex(2, "first", items)).toBe(0);
-    expect(nextMenuIndex(0, "last", items)).toBe(3);
-    expect(nextMenuIndex(-1, "next", [{ sep: true }])).toBe(-1);
+    expect(nextMenuIndex(3, "first", items)).toBe(0);
+    expect(nextMenuIndex(0, "last", items)).toBe(4);
+    expect(nextMenuIndex(-1, "next", [{ sep: true }, { header: "H" }])).toBe(-1);
   });
 });
 
 describe("placeActionMenu", () => {
-  const rect = { top: 100, bottom: 130, left: 40 };
-  it("opens below when it fits", () => {
-    expect(placeActionMenu(rect, 200, 800)).toEqual({ top: 136, left: 40, placement: "bottom" });
+  const vp = { width: 1400, height: 800 };
+  const menu = { width: 220, height: 200 };
+  const rect = { top: 100, bottom: 130, left: 40, right: 140 };
+  it("left-aligns when the button is on the left", () => {
+    expect(placeActionMenu(rect, menu, vp)).toEqual({
+      top: 136,
+      left: 40,
+      placement: "bottom",
+      align: "left"
+    });
+  });
+  it("right-aligns to the button when it is on the right", () => {
+    const r = { top: 100, bottom: 130, left: 1280, right: 1380 };
+    expect(placeActionMenu(r, menu, vp)).toEqual({
+      top: 136,
+      left: 1160,
+      placement: "bottom",
+      align: "right"
+    });
+  });
+  it("right-aligns when left-align would overflow the right edge", () => {
+    const r = { top: 100, bottom: 130, left: 600, right: 700 };
+    const wide = { width: 650, height: 200 };
+    expect(placeActionMenu(r, wide, { width: 1000, height: 800 }).align).toBe("right");
+  });
+  it("falls back to left-align when right-align would overflow the left edge", () => {
+    const r = { top: 100, bottom: 130, left: 10, right: 60 };
+    expect(placeActionMenu(r, menu, { width: 100, height: 800 }).align).toBe("left");
   });
   it("flips up when below does not fit and above has more room", () => {
-    const r = { top: 600, bottom: 630, left: 10 };
-    expect(placeActionMenu(r, 300, 700)).toEqual({ top: 294, left: 10, placement: "top" });
+    const r = { top: 600, bottom: 630, left: 10, right: 110 };
+    expect(placeActionMenu(r, { width: 220, height: 300 }, { width: 1400, height: 700 })).toEqual({
+      top: 294,
+      left: 10,
+      placement: "top",
+      align: "left"
+    });
   });
   it("stays below when neither side fits but below is larger", () => {
-    expect(placeActionMenu(rect, 900, 800).placement).toBe("bottom");
+    expect(placeActionMenu(rect, { width: 220, height: 900 }, vp).placement).toBe("bottom");
   });
   it("honors preferred up when it fits", () => {
-    expect(placeActionMenu({ top: 400, bottom: 430, left: 0 }, 200, 800, 6, "up").placement).toBe("top");
+    const r = { top: 400, bottom: 430, left: 0, right: 100 };
+    expect(placeActionMenu(r, menu, vp, 6, "up").placement).toBe("top");
   });
   it("falls back to down when up does not fit and below has more room", () => {
-    expect(placeActionMenu(rect, 200, 800, 6, "up").placement).toBe("bottom");
+    expect(placeActionMenu(rect, menu, vp, 6, "up").placement).toBe("bottom");
   });
 });
 

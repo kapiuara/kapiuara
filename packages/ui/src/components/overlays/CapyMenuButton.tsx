@@ -36,7 +36,7 @@ export type CapyMenuButtonProps = {
 const MENU_GAP = 6;
 
 /**
- * Button that opens an action menu anchored to it. The menu is portaled to `.capy-suave`
+ * Button that opens an action menu anchored to its left or right edge (whichever has room). The menu is portaled to `.capy-suave`
  * (escapes overflow), positioned `fixed` and flips up/down when it does not fit.
  */
 export const CapyMenuButton = ({
@@ -71,8 +71,8 @@ export const CapyMenuButton = ({
       if (!btn) return;
       const placed = placeActionMenu(
         btn.getBoundingClientRect(),
-        menuRef.current?.offsetHeight ?? 0,
-        window.innerHeight,
+        { width: menuRef.current?.offsetWidth ?? 0, height: menuRef.current?.offsetHeight ?? 0 },
+        { width: window.innerWidth, height: window.innerHeight },
         MENU_GAP,
         drop
       );
@@ -164,13 +164,17 @@ export const CapyMenuButton = ({
             ref={menuRef}
             id={menuId}
             role="menu"
-            className={`capy-ctxmenu capy-menubtn__menu capy-menubtn__menu--${pos.placement}`}
+            className={`capy-ctxmenu capy-menubtn__menu capy-menubtn__menu--${pos.placement} capy-menubtn__menu--${pos.align ?? "left"}`}
             style={{ top: pos.top, left: pos.left }}
             onKeyDown={onMenuKeyDown}
           >
             {items.map((it, i) =>
               it.sep ? (
                 <div key={`s${i}`} role="separator" className="capy-ctxmenu__sep" />
+              ) : "header" in it ? (
+                <div key={`h${i}`} role="presentation" className="capy-ctxmenu__header">
+                  {it.header}
+                </div>
               ) : (
                 <button
                   key={`${it.label}-${i}`}
