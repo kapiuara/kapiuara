@@ -20,10 +20,20 @@ export const HooksDemo = () => {
 
   const guard = useUnsavedGuard(dirty);
 
-  // Simula una salida por navegación interna: el hook abre su propio confirm y, si el
-  // usuario elige "Descartar y salir", confirmLeave() resuelve true y limpiamos los cambios.
-  const leaveSection = async () => {
-    if (await guard.confirmLeave()) setDirty(false);
+  // Mini-rail de ejemplo: la navegación interna la cablea la app. Antes de cambiar de sección
+  // se consulta el guard; si hay cambios abre el confirm y sólo avanza si el usuario descarta.
+  const [section, setSection] = useState("datos");
+  const SECTIONS = [
+    { id: "datos", label: "Datos" },
+    { id: "contacto", label: "Contacto" },
+    { id: "revision", label: "Revisión" }
+  ];
+  const goTo = async (next: string) => {
+    if (next === section) return;
+    if (await guard.confirmLeave()) {
+      setDirty(false);
+      setSection(next);
+    }
   };
 
   return (
@@ -58,14 +68,32 @@ export const HooksDemo = () => {
           <code>&lt;CapyConfirm {"{...guard.dialogProps}"} /&gt;</code>; sólo avanzás si resuelve{" "}
           <code>true</code>. No necesitás tu propio confirm.
         </p>
+        <p className="demo-doc">
+          Probalo: marcá cambios y cambiá de sección en el rail de abajo —{" "}
+          <b>la nav interna la cablea la app</b>, por eso frena. El rail del playground (izquierda) es
+          navegación global del demo y no pasa por el guard, así que ese no te detiene.
+        </p>
         <div className="capy-cluster">
           <CapyButton size="sm" variant={dirty ? "warning" : "default"} onClick={() => setDirty((d) => !d)}>
             {dirty ? "Hay cambios sin guardar" : "Marcar cambios sin guardar"}
           </CapyButton>
-          <CapyButton size="sm" variant="tonal-primary" onClick={leaveSection}>
-            Salir de la sección (nav interna)
-          </CapyButton>
         </div>
+        <nav aria-label="Secciones (nav interna cableada)" className="capy-cluster" style={{ marginTop: 10 }}>
+          {SECTIONS.map((s) => (
+            <CapyButton
+              key={s.id}
+              size="sm"
+              variant={s.id === section ? "primary" : "ghost"}
+              aria-current={s.id === section ? "page" : undefined}
+              onClick={() => goTo(s.id)}
+            >
+              {s.label}
+            </CapyButton>
+          ))}
+        </nav>
+        <p className="demo-doc" style={{ marginTop: 6 }}>
+          Sección actual: <b>{SECTIONS.find((s) => s.id === section)?.label}</b>
+        </p>
         <CapyConfirm {...guard.dialogProps} />
       </DemoCard>
 
