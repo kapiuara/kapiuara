@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
+import { CapyConfirm } from "../../src/components/overlays/CapyConfirm";
 import { useCapyTheme } from "../../src/hooks/useCapyTheme";
 import { useUnsavedGuard } from "../../src/hooks/useUnsavedGuard";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../src/hooks/useMediaQuery";
@@ -17,7 +18,13 @@ export const HooksDemo = () => {
   const isMobile = useMediaQuery(SHELL_MOBILE_QUERY);
   const scrollRef = useDragScroll<HTMLDivElement>();
 
-  useUnsavedGuard(dirty);
+  const guard = useUnsavedGuard(dirty);
+
+  // Simula una salida por navegación interna: el hook abre su propio confirm y, si el
+  // usuario elige "Descartar y salir", confirmLeave() resuelve true y limpiamos los cambios.
+  const leaveSection = async () => {
+    if (await guard.confirmLeave()) setDirty(false);
+  };
 
   return (
     <DemoPage title="Hooks / Utilidades" subtitle="Lógica reutilizable de la librería, no componentes de UI.">
@@ -44,13 +51,22 @@ export const HooksDemo = () => {
 
       <DemoCard title="useUnsavedGuard">
         <p className="demo-doc">
-          Avisa con el diálogo nativo del navegador si hay cambios sin guardar y el usuario intenta{" "}
-          <b>recargar o cerrar la pestaña</b>. No frena la navegación interna de la app (para eso usá tu
-          propio confirm antes de salir). Para probarlo: activalo y apretá <b>F5</b>.
+          Dos capas. <b>(1) Recarga o cierre de pestaña:</b> mientras haya cambios registra el diálogo nativo
+          del navegador (marcá cambios y apretá <b>F5</b> para probar).{" "}
+          <b>(2) Navegación interna y cierre de modales:</b> el hook trae la decisión lista — llamás{" "}
+          <code>await guard.confirmLeave()</code> en tu handler y renderizás{" "}
+          <code>&lt;CapyConfirm {"{...guard.dialogProps}"} /&gt;</code>; sólo avanzás si resuelve{" "}
+          <code>true</code>. No necesitás tu propio confirm.
         </p>
-        <CapyButton size="sm" variant={dirty ? "warning" : "default"} onClick={() => setDirty((d) => !d)}>
-          {dirty ? "Hay cambios sin guardar (recargá para probar)" : "Marcar cambios sin guardar"}
-        </CapyButton>
+        <div className="capy-cluster">
+          <CapyButton size="sm" variant={dirty ? "warning" : "default"} onClick={() => setDirty((d) => !d)}>
+            {dirty ? "Hay cambios sin guardar" : "Marcar cambios sin guardar"}
+          </CapyButton>
+          <CapyButton size="sm" variant="tonal-primary" onClick={leaveSection}>
+            Salir de la sección (nav interna)
+          </CapyButton>
+        </div>
+        <CapyConfirm {...guard.dialogProps} />
       </DemoCard>
 
       <DemoCard title="useMediaQuery">
