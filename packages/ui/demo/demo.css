@@ -1,0 +1,81 @@
+/* Reset mínimo del host del demo. Los estilos de Suave viven en .capy-suave (src/styles). */
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+
+/* Helpers del playground (usan los tokens de Suave). */
+.capy-suave .demo-doc {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-weight: 600;
+  font-size: 14px;
+  color: var(--capy-ink-2);
+  line-height: 1.5;
+}
+.capy-suave .demo-doc p {
+  margin: 0;
+}
+.capy-suave .demo-doc code {
+  background: var(--capy-surface);
+  border-radius: 6px;
+  padding: 1px 6px;
+  font-size: 12.5px;
+  color: var(--capy-primary-ink);
+}
+.capy-suave .demo-dragarea {
+  height: 140px;
+  overflow: auto;
+  border: 1.5px dashed var(--capy-border);
+  border-radius: 12px;
+  background: var(--capy-soft);
+}
+.capy-suave .demo-dragarea__inner {
+  width: 1400px;
+  height: 400px;
+  padding: 18px;
+  font-weight: 700;
+  color: var(--capy-muted);
+}
+.capy-suave .demo-toolbar {
+  margin-left: auto;
+}
+.capy-suave .demo-placeholder {
+  padding: 28px;
+  text-align: center;
+  font-weight: 700;
+  color: var(--capy-muted);
+}
+.capy-suave .demo-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 12.5px;
+  color: var(--capy-ink-3);
+}
+
+/* Clases usadas por las páginas de demo y que el sistema no define. */
+.capy-suave .capy-subtitle {
+  margin: 6px 0 0;
+  font-weight: 800;
+  font-size: 15px;
+  color: var(--capy-ink-2);
+}
+.capy-suave .capy-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--capy-primary-soft);
+  color: var(--capy-primary-ink);
+  font-weight: 800;
+  font-size: 11.5px;
+}

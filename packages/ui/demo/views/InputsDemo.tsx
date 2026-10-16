@@ -1,0 +1,461 @@
+import { useState } from "react";
+import { Bell, GraduationCap, LayoutGrid, List, Star, Trash2 } from "lucide-react";
+import { CapyCheckbox } from "../../src/components/inputs/CapyCheckbox";
+import { CapyCheckCard } from "../../src/components/inputs/CapyCheckCard";
+import { CapyDatePicker } from "../../src/components/inputs/CapyDatePicker";
+import { CapyField } from "../../src/components/inputs/CapyField";
+import { CapyFileUpload } from "../../src/components/inputs/CapyFileUpload";
+import { CapyIconButton } from "../../src/components/inputs/CapyIconButton";
+import { CapyInput } from "../../src/components/inputs/CapyInput";
+import { CapyNumberStepper } from "../../src/components/inputs/CapyNumberStepper";
+import { CapyRadio } from "../../src/components/inputs/CapyRadio";
+import { CapyRating } from "../../src/components/inputs/CapyRating";
+import { CapySegmented, type CapySegmentedItem } from "../../src/components/inputs/CapySegmented";
+import { CapySelect, type CapySelectOption } from "../../src/components/inputs/CapySelect";
+import { CapySlider } from "../../src/components/inputs/CapySlider";
+import { CapySwitch } from "../../src/components/inputs/CapySwitch";
+import { CapyTextarea } from "../../src/components/inputs/CapyTextarea";
+import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
+import { DemoCard } from "./DemoCard";
+import { DemoPage } from "./DemoPage";
+
+const CARRERAS: CapySelectOption[] = [
+  { value: "arq", label: "Arquitectura" },
+  { value: "med", label: "Medicina" },
+  { value: "inf", label: "Ingeniería en Informática" },
+  { value: "der", label: "Derecho" }
+];
+
+type CarreraData = { sub: string };
+const CARRERAS_RICAS: CapySelectOption<CarreraData>[] = [
+  { value: "cont", label: "Contador Público", data: { sub: "Plan 2019 · Salto · Activo" } },
+  { value: "admin", label: "Lic. en Administración", data: { sub: "Plan 2021 · Salto · Activo" } },
+  { value: "sist", label: "Ing. en Sistemas", data: { sub: "Plan 2020 · Montevideo · Egresado" } }
+];
+const renderCarrera = (o: CapySelectOption<CarreraData>) => (
+  <div className="capy-optrich">
+    <span className="capy-optrich__ico">
+      <GraduationCap size={17} strokeWidth={1.9} />
+    </span>
+    <div>
+      <div className="capy-optrich__t">{o.label}</div>
+      <div className="capy-optrich__s">{o.data?.sub}</div>
+    </div>
+  </div>
+);
+
+const BOX_OPTS = [
+  { id: "mat", nombre: "Inscripción a materias", sub: "Primer cuatrimestre" },
+  { id: "exa", nombre: "Inscripción a exámenes", sub: "Mesa de diciembre" },
+  { id: "bec", nombre: "Solicitud de beca", sub: "Requiere documentación" }
+];
+
+type Estado = "todos" | "activos" | "pendientes" | "baja";
+const ESTADOS: CapySegmentedItem<Estado>[] = [
+  { id: "todos", label: "Todos", count: 128 },
+  { id: "activos", label: "Activos", count: 96, color: "success" },
+  { id: "pendientes", label: "Pendientes", count: 24, color: "warning" },
+  { id: "baja", label: "Baja", count: 8, color: "danger" }
+];
+
+type Vista = "lista" | "grilla" | "favoritos";
+const VISTAS: CapySegmentedItem<Vista>[] = [
+  { id: "lista", label: "Lista", icon: <List size={15} strokeWidth={2} /> },
+  { id: "grilla", label: "Grilla", icon: <LayoutGrid size={15} strokeWidth={2} /> },
+  { id: "favoritos", label: "Favoritos", icon: <Star size={15} strokeWidth={2} /> }
+];
+
+const TABS: CapyTabItem[] = [
+  { id: "texto", label: "Texto" },
+  { id: "selects", label: "Selects y fechas" },
+  { id: "opciones", label: "Opciones y archivos" },
+  { id: "numericos", label: "Rangos y más" }
+];
+
+export const InputsDemo = () => {
+  const [tab, setTab] = useState("texto");
+  const [email, setEmail] = useState("40.91");
+  const [carrera, setCarrera] = useState<string | null>(null);
+  const [multi, setMulti] = useState<string[]>([]);
+  const [fecha, setFecha] = useState<Date | null>(null);
+  const [hora, setHora] = useState<Date | null>(null);
+  const [dt, setDt] = useState<Date | null>(new Date(2026, 9, 14, 9, 30));
+  const [radio, setRadio] = useState<"alumno" | "agente">("alumno");
+  const [notif, setNotif] = useState(true);
+  const [box, setBox] = useState<string[]>(["mat"]);
+  const [estado, setEstado] = useState<Estado>("todos");
+  const [vista, setVista] = useState<Vista>("lista");
+  const [vistaBoth, setVistaBoth] = useState<Vista>("grilla");
+  const [archivos, setArchivos] = useState<File[]>([]);
+  const [rica, setRica] = useState<string | null>(CARRERAS_RICAS[0]?.value ?? null);
+  const [nota, setNota] = useState("");
+  const [auto, setAuto] = useState("");
+  const [vol, setVol] = useState(40);
+  const [minimo, setMinimo] = useState(7.5);
+  const [ok, setOk] = useState(80);
+  const [warn, setWarn] = useState(55);
+  const [danger, setDanger] = useState(20);
+  const [creditos, setCreditos] = useState(4);
+  const [cupos, setCupos] = useState(10);
+  const [decimal, setDecimal] = useState(0.5);
+  const [stars, setStars] = useState(3);
+  const [half, setHalf] = useState(3.5);
+
+  const toggleBox = (id: string) => setBox((b) => (b.includes(id) ? b.filter((x) => x !== id) : [...b, id]));
+  const dniOk = /^\d{2}\.\d{3}\.\d{3}$/.test(email);
+
+  return (
+    <DemoPage
+      title="Inputs"
+      subtitle="Toda la familia de inputs en un solo lugar: texto, selects, fechas, opciones, archivos, slider, stepper y rating."
+    >
+      <CapyTabs tabs={TABS} active={tab} onChange={setTab} ariaLabel="Grupos de inputs" />
+      {tab === "texto" && (
+        <>
+          <DemoCard title="Texto y números">
+            <div className="capy-gal__sub">Input · tamaños</div>
+            <div className="capy-sizes">
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">sm</span>
+                <CapyInput size="sm" placeholder="Chico" aria-label="Chico" />
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">md</span>
+                <CapyInput placeholder="Mediano" aria-label="Mediano" />
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">lg</span>
+                <CapyInput size="lg" placeholder="Grande" aria-label="Grande" />
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">num</span>
+                <CapyInput num defaultValue="8" aria-label="Nota" />
+              </div>
+            </div>
+
+            <div className="capy-gal__sub">Input · label, ayuda y validación</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyInput
+                label="Correcto"
+                defaultValue="marcos.diaz@ucu.edu.ar"
+                status="ok"
+                help="Email válido"
+              />
+              <CapyInput
+                label="DNI"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                status={dniOk ? "ok" : "err"}
+                help={dniOk ? "DNI válido" : "DNI incompleto (00.000.000)"}
+                placeholder="00.000.000"
+              />
+              <CapyInput label="Deshabilitado" disabled value="No editable" readOnly />
+            </div>
+          </DemoCard>
+
+          <DemoCard title="Texto largo">
+            <div className="capy-gal__sub">Textarea · fijo, validación y deshabilitado</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyTextarea
+                label="Observaciones"
+                placeholder="Escribí una nota…"
+                value={nota}
+                onChange={(e) => setNota(e.target.value)}
+                help={`${nota.length}/200 caracteres`}
+                maxLength={200}
+              />
+              <CapyTextarea
+                label="Motivo"
+                required
+                status="err"
+                defaultValue=""
+                help="El motivo es obligatorio"
+                placeholder="Contanos el motivo"
+              />
+              <CapyTextarea label="Deshabilitado" disabled value="No editable" readOnly />
+            </div>
+
+            <div className="capy-gal__sub">Textarea · autosize (hasta 6 filas)</div>
+            <CapyTextarea
+              autosize
+              rows={2}
+              maxRows={6}
+              label="Comentario"
+              placeholder="Crece mientras escribís…"
+              value={auto}
+              onChange={(e) => setAuto(e.target.value)}
+              fieldClassName="capy-field--wide"
+            />
+          </DemoCard>
+        </>
+      )}
+      {tab === "selects" && (
+        <>
+          <DemoCard title="Selects">
+            <div className="capy-gal__sub">CapyField envolviendo un control propio</div>
+            <CapyField label="Carrera" required help="Se usa para armar el plan" className="capy-field--sel">
+              <CapySelect
+                options={CARRERAS}
+                value={carrera}
+                onChange={(v) => setCarrera(v as string | null)}
+                isClearable
+              />
+            </CapyField>
+
+            <div className="capy-gal__sub">Select · tamaños y múltiple</div>
+            <div className="capy-sizes">
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">sm</span>
+                <div className="capy-sizes__sel">
+                  <CapySelect size="sm" options={CARRERAS} />
+                </div>
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">md</span>
+                <div className="capy-sizes__sel">
+                  <CapySelect options={CARRERAS} />
+                </div>
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">lg</span>
+                <div className="capy-sizes__sel">
+                  <CapySelect size="lg" options={CARRERAS} />
+                </div>
+              </div>
+            </div>
+            <CapyField label="Varias carreras" className="capy-field--sel">
+              <CapySelect
+                isMulti
+                options={CARRERAS}
+                value={multi}
+                onChange={(v) => setMulti((v as string[] | null) ?? [])}
+              />
+            </CapyField>
+
+            <div className="capy-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
+            <CapyField label="Carrera" className="capy-field--sel">
+              <CapySelect<CarreraData>
+                options={CARRERAS_RICAS}
+                value={rica}
+                onChange={(v) => setRica(v as string | null)}
+                renderOption={renderCarrera}
+                isSearchable={false}
+              />
+            </CapyField>
+          </DemoCard>
+
+          <DemoCard title="Fechas y horas">
+            <div className="capy-gal__sub">Fecha · hora · fecha y hora (se puede tipear)</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyField label="Fecha">
+                <CapyDatePicker tipo="fecha" value={fecha} onChange={setFecha} />
+              </CapyField>
+              <CapyField label="Hora">
+                <CapyDatePicker tipo="hora" value={hora} onChange={setHora} />
+              </CapyField>
+              <CapyField label="Fecha y hora">
+                <CapyDatePicker tipo="datetime" value={dt} onChange={setDt} />
+              </CapyField>
+            </div>
+            <div className="capy-gal__row">
+              <CapyIconButton
+                aria-label="Poner hoy"
+                icon={<Star size={16} strokeWidth={2} />}
+                onClick={() => setFecha(new Date())}
+              />
+              <span className="capy-muted">
+                Controlado: este botón setea la fecha desde afuera (
+                {fecha ? fecha.toLocaleDateString("es-UY") : "vacía"}).
+              </span>
+            </div>
+          </DemoCard>
+        </>
+      )}
+      {tab === "opciones" && (
+        <>
+          <DemoCard title="Opciones">
+            <div className="capy-gal__sub">Checkbox · Radio · Switch</div>
+            <div className="capy-gal__row">
+              <CapyCheckbox label="Libre deuda" defaultChecked />
+              <CapyCheckbox label="Solo activos" />
+              <CapyCheckbox label="Deshabilitado" disabled />
+            </div>
+            <div className="capy-gal__row">
+              <CapyRadio
+                name="rol"
+                label="Alumno"
+                checked={radio === "alumno"}
+                onChange={() => setRadio("alumno")}
+              />
+              <CapyRadio
+                name="rol"
+                label="Agente"
+                checked={radio === "agente"}
+                onChange={() => setRadio("agente")}
+              />
+            </div>
+            <div className="capy-gal__row">
+              <CapySwitch
+                aria-label="Notificaciones"
+                checked={notif}
+                onChange={(e) => setNotif(e.target.checked)}
+              />
+              <span className="capy-muted">
+                {notif ? "Notificaciones activadas" : "Notificaciones apagadas"}
+              </span>
+            </div>
+
+            <div className="capy-gal__sub">Selección tipo caja</div>
+            <div className="capy-stacklist">
+              {BOX_OPTS.map((o) => (
+                <CapyCheckCard
+                  key={o.id}
+                  label={o.nombre}
+                  description={o.sub}
+                  checked={box.includes(o.id)}
+                  onChange={() => toggleBox(o.id)}
+                />
+              ))}
+            </div>
+          </DemoCard>
+
+          <DemoCard title="Segmentado">
+            <div className="capy-gal__sub">Segmentado</div>
+            <CapySegmented items={ESTADOS} value={estado} onChange={setEstado} aria-label="Estado" />
+            <CapySegmented
+              items={VISTAS}
+              value={vista}
+              onChange={setVista}
+              variant="icon"
+              aria-label="Vista"
+            />
+            <CapySegmented
+              items={VISTAS}
+              value={vistaBoth}
+              onChange={setVistaBoth}
+              variant="both"
+              aria-label="Vista con texto"
+            />
+          </DemoCard>
+
+          <DemoCard title="Archivos">
+            <div className="capy-gal__sub">Carga de archivos</div>
+            <CapyFileUpload onChange={setArchivos} />
+            <span className="capy-muted">onChange emitió {archivos.length} archivo(s).</span>
+          </DemoCard>
+        </>
+      )}
+      {tab === "numericos" && (
+        <>
+          <DemoCard title="Slider">
+            <div className="capy-gal__sub">Slider · etiqueta y valor</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapySlider
+                label="Volumen"
+                showValue
+                formatValue={(v) => `${v}%`}
+                value={vol}
+                onChange={setVol}
+              />
+              <CapySlider
+                label="Nota mínima"
+                showValue
+                min={1}
+                max={12}
+                step={0.5}
+                value={minimo}
+                onChange={setMinimo}
+              />
+              <CapySlider label="Deshabilitado" showValue value={30} onChange={() => {}} disabled />
+            </div>
+
+            <div className="capy-gal__sub">Slider · tonos</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapySlider tone="success" aria-label="Éxito" showValue value={ok} onChange={setOk} />
+              <CapySlider tone="warning" aria-label="Aviso" showValue value={warn} onChange={setWarn} />
+              <CapySlider tone="danger" aria-label="Peligro" showValue value={danger} onChange={setDanger} />
+            </div>
+          </DemoCard>
+
+          <DemoCard title="Stepper numérico">
+            <div className="capy-gal__sub">Stepper numérico · tamaños, límites y decimales</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyNumberStepper
+                size="sm"
+                aria-label="Chico"
+                value={creditos}
+                onChange={setCreditos}
+                min={0}
+                max={8}
+              />
+              <CapyNumberStepper
+                label="Créditos (0–8)"
+                value={creditos}
+                onChange={setCreditos}
+                min={0}
+                max={8}
+              />
+              <CapyNumberStepper
+                size="lg"
+                aria-label="Grande"
+                value={cupos}
+                onChange={setCupos}
+                min={0}
+                step={5}
+              />
+              <CapyNumberStepper
+                label="Paso decimal"
+                value={decimal}
+                onChange={setDecimal}
+                step={0.25}
+                min={0}
+                max={2}
+              />
+              <CapyNumberStepper label="Deshabilitado" value={3} onChange={() => {}} disabled />
+            </div>
+          </DemoCard>
+
+          <DemoCard title="Rating">
+            <div className="capy-gal__sub">Rating · interactivo, medias estrellas y tamaños</div>
+            <div className="capy-gal__row">
+              <CapyRating value={stars} onChange={setStars} />
+              <span className="capy-muted">{stars} de 5 (clic en el valor actual lo borra)</span>
+            </div>
+            <div className="capy-gal__row">
+              <CapyRating
+                value={half}
+                onChange={setHalf}
+                allowHalf
+                size="lg"
+                aria-label="Calificación con medias"
+              />
+              <span className="capy-muted">{half} de 5</span>
+            </div>
+            <div className="capy-gal__row">
+              <CapyRating value={2} onChange={() => {}} size="sm" aria-label="Chico" />
+              <CapyRating value={4} onChange={() => {}} max={10} size="sm" aria-label="Diez estrellas" />
+            </div>
+
+            <div className="capy-gal__sub">Rating · solo lectura y deshabilitado</div>
+            <div className="capy-gal__row">
+              <CapyRating value={4} />
+              <CapyRating value={2.5} allowHalf />
+              <CapyRating value={0} />
+              <CapyRating value={3} onChange={() => {}} disabled />
+            </div>
+          </DemoCard>
+
+          <DemoCard title="Botón de ícono">
+            <div className="capy-gal__sub">Botón de ícono</div>
+            <div className="capy-cluster">
+              <CapyIconButton aria-label="Más acciones" />
+              <CapyIconButton aria-label="Notificaciones" icon={<Bell size={16} strokeWidth={2} />} />
+              <CapyIconButton aria-label="Eliminar" icon={<Trash2 size={16} strokeWidth={2} />} disabled />
+            </div>
+          </DemoCard>
+        </>
+      )}
+    </DemoPage>
+  );
+};

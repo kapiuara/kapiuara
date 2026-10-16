@@ -1,0 +1,24 @@
+/* Primitivas de layout (CapyStack / CapyCluster / CapyGrid): flex + grid intrínsecos, sin 12 columnas.
+   El gap por defecto vive acá; el prop `gap` lo pisa vía style inline. */
+.capy-suave {
+  .capy-stackx {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+  }
+  .capy-clusterx {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .capy-gridx {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    gap: 12px;
+    min-width: 0;
+  }
+}

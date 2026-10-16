@@ -1,0 +1,255 @@
+/* Estilos nuevos del grupo Feedback (los base viven en styles/suave.css). */
+.capy-toast__icon--success {
+  background: var(--capy-success-bg);
+}
+.capy-toast__icon--error {
+  background: var(--capy-danger-bg);
+}
+.capy-toast__icon--info {
+  background: var(--capy-info-bg);
+}
+.capy-toast__icon--warning {
+  background: var(--capy-warning-bg);
+}
+.capy-toast__x:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+.capy-toast {
+  min-width: min(260px, 100%);
+}
+@media (max-width: 480px) {
+  .capy-toasts {
+    left: 12px;
+    right: 12px;
+    top: 12px;
+    max-width: none;
+  }
+  .capy-toast {
+    max-width: none;
+  }
+}
+
+.capy-alert__body {
+  flex: 1;
+  min-width: 0;
+}
+
+.capy-fab-main__ico {
+  display: flex;
+  transition: transform var(--capy-dur-fast);
+}
+.capy-fab-main__ico.is-open {
+  transform: rotate(45deg);
+}
+.capy-fab-wrap.is-draggable .capy-fab-main {
+  touch-action: none;
+}
+.capy-fab-wrap.is-dragging {
+  user-select: none;
+}
+.capy-fab-wrap.is-dragging .capy-fab-main {
+  cursor: grabbing;
+}
+
+/* Speed-dial del FAB: crece desde el botón principal (origen según el rincón). */
+.capy-suave .capy-fab-wrap--br .capy-fab-actions {
+  transform-origin: bottom right;
+}
+.capy-suave .capy-fab-wrap--bl .capy-fab-actions {
+  transform-origin: bottom left;
+}
+.capy-suave .capy-fab-wrap--tr .capy-fab-actions {
+  transform-origin: top right;
+}
+.capy-suave .capy-fab-wrap--tl .capy-fab-actions {
+  transform-origin: top left;
+}
+.capy-suave .capy-fab-wrap .capy-fab-actions {
+  transform: translateY(10px) scale(0.85);
+  transition:
+    opacity var(--capy-dur-fast) ease,
+    transform var(--capy-dur-base) var(--capy-ease);
+}
+.capy-suave .capy-fab-wrap .capy-fab-actions.is-open {
+  transform: translateY(0) scale(1);
+}
+.capy-suave .capy-fab-wrap--tr .capy-fab-actions:not(.is-open),
+.capy-suave .capy-fab-wrap--tl .capy-fab-actions:not(.is-open) {
+  transform: translateY(-10px) scale(0.85);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave .capy-fab-wrap .capy-fab-actions,
+  .capy-suave .capy-fab-wrap .capy-fab-actions.is-open {
+    transform: none;
+    transition: opacity var(--capy-dur-fast) linear;
+  }
+}
+
+.capy-tour__pop {
+  max-width: calc(100vw - 24px);
+  box-sizing: border-box;
+}
+.capy-tour__foot-actions {
+  display: flex;
+  gap: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capy-fab-main__ico,
+  .capy-tour__hl {
+    transition: none;
+  }
+}
+
+/* ---------- CapyProgress ---------- */
+.capy-suave {
+  .capy-progress {
+    --capy-progress-color: var(--capy-primary);
+    --capy-progress-h: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .capy-progress--success {
+    --capy-progress-color: var(--capy-success);
+  }
+  .capy-progress--warning {
+    --capy-progress-color: var(--capy-warning);
+  }
+  .capy-progress--danger {
+    --capy-progress-color: var(--capy-danger);
+  }
+  .capy-progress--sm {
+    --capy-progress-h: 5px;
+  }
+  .capy-progress--lg {
+    --capy-progress-h: 12px;
+  }
+  .capy-progress__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .capy-progress__label {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+  }
+  .capy-progress__value {
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--capy-ink);
+  }
+  .capy-progress__bar {
+    height: var(--capy-progress-h);
+    border-radius: 999px;
+    background: var(--capy-primary-soft);
+    overflow: hidden;
+  }
+  .capy-progress__fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--capy-progress-color);
+    transition: width var(--capy-dur-base) ease;
+  }
+  .capy-progress--circle {
+    align-items: center;
+    width: fit-content;
+  }
+  .capy-progress__ring {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .capy-progress__track {
+    fill: none;
+    stroke: var(--capy-primary-soft);
+  }
+  .capy-progress__arc {
+    fill: none;
+    stroke: var(--capy-progress-color);
+    stroke-linecap: round;
+    transition: stroke-dashoffset var(--capy-dur-base) ease;
+  }
+  .capy-progress__center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--capy-ink);
+  }
+  .capy-progress--lg .capy-progress__center {
+    font-size: 16px;
+  }
+  .capy-progress--sm .capy-progress__center {
+    font-size: 9px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-progress__fill,
+    .capy-progress__arc {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- CapyCountdown (colors come from CapyBadge variants) ---------- */
+.capy-suave {
+  .capy-countdown {
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .capy-countdown__prefix {
+    font-weight: 600;
+  }
+  .capy-countdown__time {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ---------- CapyEmpty ---------- */
+.capy-suave {
+  .capy-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 40px 16px;
+    text-align: center;
+    color: var(--capy-muted);
+  }
+  .capy-empty__icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 8px;
+    border-radius: 50%;
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  .capy-empty__title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--capy-ink);
+  }
+  .capy-empty__desc {
+    max-width: 42ch;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.5;
+    color: var(--capy-muted);
+  }
+  .capy-empty__action {
+    margin-top: 12px;
+  }
+}

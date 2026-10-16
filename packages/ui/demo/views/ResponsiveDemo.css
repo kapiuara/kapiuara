@@ -1,0 +1,134 @@
+/* Selector de ancho (control segmentado). */
+.rd-picker {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  padding: 4px;
+  border: 1px solid var(--capy-border);
+  border-radius: 10px;
+  background: var(--capy-bg);
+  align-self: flex-start;
+}
+.rd-picker__opt {
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.rd-picker__opt[data-active] {
+  background: var(--capy-primary);
+  color: #fff;
+}
+.rd-note {
+  margin: 0;
+  font-size: 13px;
+  opacity: 0.75;
+}
+
+/* Escenario y marco tipo dispositivo. */
+.rd-stage {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--capy-bg);
+  border: 1px dashed var(--capy-border);
+  overflow: hidden;
+}
+.rd-frame {
+  container-type: inline-size;
+  container-name: rdframe;
+  width: 100%;
+  min-width: 0;
+  border: 2px solid var(--capy-border);
+  border-radius: 18px;
+  background: var(--capy-card, #fff);
+  overflow: hidden;
+  transition: max-width 0.25s ease;
+}
+
+/* Contenido: por defecto layout móvil (una columna). */
+.rd-app {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px;
+}
+.rd-app__head {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+}
+.rd-app__title {
+  margin: 0;
+  font-size: 18px;
+}
+.capy-suave .rd-stats.rd-stats {
+  grid-template-columns: 1fr;
+}
+.rd-data__table {
+  display: none;
+}
+.rd-data__cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rd-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px;
+  border: 1px solid var(--capy-border);
+  border-radius: 10px;
+}
+.rd-card__row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.rd-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+/* Tablet: 2 columnas de KPIs, tabla visible, formulario en fila. */
+@container rdframe (min-width: 600px) {
+  .rd-app {
+    padding: 24px;
+  }
+  .rd-app__head {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .capy-suave .rd-stats.rd-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .rd-data__table {
+    display: block;
+  }
+  .rd-data__cards {
+    display: none;
+  }
+  .rd-form {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+/* Notebook: 4 columnas de KPIs. */
+@container rdframe (min-width: 960px) {
+  .capy-suave .rd-stats.rd-stats {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

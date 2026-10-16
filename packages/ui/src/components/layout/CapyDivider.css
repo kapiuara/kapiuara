@@ -1,0 +1,22 @@
+/* CapyDivider: la línea base `.capy-divider` vive en styles/suave.css; acá van vertical y con texto. */
+.capy-suave {
+  .capy-divider--vertical {
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+    min-height: 1em;
+  }
+  .capy-divider-labeled {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .capy-divider-labeled > .capy-divider {
+    flex: 1;
+  }
+  .capy-divider-labeled__text {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--capy-muted);
+  }
+}

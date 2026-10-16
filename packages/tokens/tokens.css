@@ -1,0 +1,17 @@
+/* Tokens núcleo de la identidad Suave (semilla; espejo de src/tokens.ts). */
+:root {
+  --capy-color-primary: #5457e0;
+  --capy-color-primary-ink: #4345c4;
+  --capy-color-primary-soft: #ecebfb;
+  --capy-color-ink: #342f4a;
+  --capy-color-ink-2: #4a4766;
+  --capy-color-ink-3: #6b688a;
+  --capy-color-muted: #8b88a3;
+  --capy-color-bg: #f4f2fb;
+  --capy-color-card: #ffffff;
+  --capy-color-border: #e7e3f4;
+  --capy-radius: 16px;
+  --capy-control-h-sm: 32px;
+  --capy-control-h: 40px;
+  --capy-control-h-lg: 48px;
+}

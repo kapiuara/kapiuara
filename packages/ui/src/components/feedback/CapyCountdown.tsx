@@ -1,0 +1,86 @@
+import { useEffect, useState, type ReactNode } from "react";
+import { CapyBadge, type CapyBadgeSize, type CapyBadgeTone } from "../display/CapyBadge";
+import { CapyTooltip } from "../overlays/CapyTooltip";
+import {
+  DEFAULT_LABELS,
+  DEFAULT_NEAR_MS,
+  bucketFor,
+  chipText,
+  describe,
+  parseTarget,
+  resolveTones,
+  type CountdownLabels,
+  type CountdownTarget,
+  type CountdownToneMap
+} from "./countdownLogic";
+import "./feedback.css";
+
+export type CapyCountdownProps = {
+  /** Deadline: Date, ISO string or epoch milliseconds. */
+  to: CountdownTarget;
+  /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
+  prefix?: ReactNode;
+  /** Tone per state; unspecified keys keep the defaults (far=info, near=warning, overdue=danger). */
+  tones?: Partial<CountdownToneMap>;
+  /** Remaining time at or below which the state becomes "near". Default: 24 h. */
+  nearThresholdMs?: number;
+  /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
+  detail?: string;
+  /** Override the Spanish copy. */
+  labels?: Partial<CountdownLabels>;
+  size?: CapyBadgeSize;
+  badgeTone?: CapyBadgeTone;
+  className?: string;
+};
+
+/** Live countdown chip: ticks every second and changes color as the deadline approaches. */
+export function CapyCountdown({
+  to,
+  prefix,
+  tones,
+  nearThresholdMs = DEFAULT_NEAR_MS,
+  detail,
+  labels,
+  size = "md",
+  badgeTone = "subtle",
+  className
+}: CapyCountdownProps) {
+  const [now, setNow] = useState(() => Date.now());
+
+  useEffect(() => {
+    // Effects never run on the server, so the timer is SSR-safe by construction.
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [to]);
+
+  const target = parseTarget(to);
+  if (!Number.isFinite(target)) return null;
+
+  const ms = target - now;
+  const bucket = bucketFor(ms, nearThresholdMs);
+  const copy = { ...DEFAULT_LABELS, ...labels };
+  const variant = resolveTones(tones)[bucket];
+  const title = detail ?? describe(ms, copy);
+  const showPrefix = prefix && bucket !== "overdue";
+
+  return (
+    <CapyTooltip label={title}>
+      <CapyBadge
+        variant={variant}
+        tone={badgeTone}
+        size={size}
+        className={["capy-countdown", className].filter(Boolean).join(" ")}
+        data-state={bucket}
+        role="timer"
+        aria-label={title}
+        suppressHydrationWarning
+      >
+        {showPrefix && <span className="capy-countdown__prefix">{prefix}</span>}
+        <span className="capy-countdown__time">{chipText(ms, copy)}</span>
+      </CapyBadge>
+    </CapyTooltip>
+  );
+}
+
+export default CapyCountdown;

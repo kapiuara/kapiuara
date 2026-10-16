@@ -1,0 +1,227 @@
+import { useState, type ReactNode } from "react";
+import { ChevronsLeft, ChevronsRight, ExternalLink } from "lucide-react";
+import { canCollapse, ctxPanelClasses, resolveCollapsed } from "./contextPanelLogic";
+import { CtxSlidingList } from "./CtxSlidingList";
+import "./navigation.css";
+
+export type CapyContextPanelItem = {
+  id: string;
+  label: ReactNode;
+  /** Segunda línea (si hay `detail` o `initials`, el ítem se dibuja como "reciente"). */
+  detail?: ReactNode;
+  /** Iniciales de un avatar a la izquierda. */
+  initials?: string;
+  /** Ícono (lucide-react) a la izquierda de la etiqueta. */
+  icon?: ReactNode;
+  /** Contenido a la derecha (badge, contador…). */
+  trailing?: ReactNode;
+  active?: boolean;
+  disabled?: boolean;
+  onSelect?: (id: string) => void;
+  /** Si se pasa (y el ítem no es "reciente"), se dibuja un enlace real `<a>` en vez de un botón. */
+  href?: string;
+  /** Destino en otro sistema: agrega el ícono ↗ a la derecha (sólo con `href`). */
+  external?: boolean;
+  /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
+  newTab?: boolean;
+};
+
+export type CapyContextPanelSection = {
+  id: string;
+  /** Etiqueta de sección (mayúsculas chicas). */
+  label?: ReactNode;
+  items: CapyContextPanelItem[];
+};
+
+export type CapyContextPanelSearch = {
+  placeholder?: string;
+  value?: string;
+  onChange?: (value: string) => void;
+  "aria-label"?: string;
+};
+
+export type CapyContextSectionsProps = {
+  sections: CapyContextPanelSection[];
+  /** Buscador opcional sobre las secciones. */
+  search?: CapyContextPanelSearch;
+  /** Texto de ayuda al pie. */
+  hint?: ReactNode;
+};
+
+export type CapyContextPanelProps = CapyContextSectionsProps & {
+  title: ReactNode;
+  /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
+  actions?: ReactNode;
+  /** @deprecated Usá `onToggle`. Se sigue llamando al plegar, por compatibilidad. */
+  onCollapse?: () => void;
+  /** Estado controlado. Si se omite, el panel maneja el suyo. */
+  collapsed?: boolean;
+  /** Estado inicial plegado (no controlado). Por defecto `false`. */
+  defaultCollapsed?: boolean;
+  /** Se llama al plegar (`true`) o desplegar (`false`). */
+  onToggle?: (collapsed: boolean) => void;
+  collapseLabel?: string;
+  /** `aria-label` del botón de reabrir cuando está plegado. */
+  expandLabel?: string;
+  /** Lado del contenido donde se ubica el panel. Por defecto "left". */
+  side?: "left" | "right";
+  "aria-label"?: string;
+};
+
+const ItemView = ({ item }: { item: CapyContextPanelItem }) => {
+  const rich = item.detail !== undefined || item.initials !== undefined;
+  const select = () => item.onSelect?.(item.id);
+
+  if (rich) {
+    return (
+      <button
+        type="button"
+        className={`capy-ctxrec${item.active ? " capy-ctxrec--on" : ""}`}
+        aria-current={item.active ? "page" : undefined}
+        disabled={item.disabled}
+        onClick={select}
+      >
+        {item.initials !== undefined && (
+          <span className="capy-ctxrec__av capy-ctxrec__av--tone">{item.initials}</span>
+        )}
+        <span className="capy-ctxrec__txt">
+          <span className="capy-ctxrec__name">{item.label}</span>
+          {item.detail !== undefined && <span className="capy-ctxrec__sub">{item.detail}</span>}
+        </span>
+        {item.trailing}
+      </button>
+    );
+  }
+
+  if (item.href !== undefined) {
+    return (
+      <a
+        className={`capy-ctxitem capy-ctxitem--link${item.active ? " capy-ctxitem--on" : ""}`}
+        href={item.disabled ? undefined : item.href}
+        rel="noopener noreferrer"
+        target={item.newTab ? "_blank" : undefined}
+        aria-current={item.active ? "page" : undefined}
+        aria-disabled={item.disabled || undefined}
+      >
+        <span className="capy-ctxitem__main">
+          {item.icon}
+          {item.label}
+        </span>
+        {item.trailing}
+        {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
+        {item.newTab && <span className="capy-ctxitem__sr">(se abre en una pestaña nueva)</span>}
+      </a>
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      className={`capy-ctxitem${item.active ? " capy-ctxitem--on" : ""}`}
+      aria-current={item.active ? "page" : undefined}
+      disabled={item.disabled}
+      onClick={select}
+    >
+      <span className="capy-ctxitem__main">
+        {item.icon}
+        {item.label}
+      </span>
+      {item.trailing}
+    </button>
+  );
+};
+
+/** Cuerpo del panel (buscador + secciones + hint). Usalo dentro de `CapyContextSlot` o de `CapyContextPanel`. */
+export const CapyContextSections = ({ sections, search, hint }: CapyContextSectionsProps) => (
+  <>
+    {search && (
+      <input
+        type="search"
+        className="capy-ctxsearch capy-ctxsearch--input"
+        placeholder={search.placeholder}
+        value={search.value}
+        aria-label={search["aria-label"] ?? search.placeholder}
+        onChange={(e) => search.onChange?.(e.target.value)}
+      />
+    )}
+    {sections.map((section, idx) => (
+      <div key={section.id} className="capy-ctxsection">
+        {idx > 0 && <div className="capy-ctxdivider" />}
+        {section.label && <div className="capy-ct">{section.label}</div>}
+        <CtxSlidingList active={section.items.find((i) => i.active === true)?.id ?? null}>
+          {section.items.map((item) => (
+            <ItemView key={item.id} item={item} />
+          ))}
+        </CtxSlidingList>
+      </div>
+    ))}
+    {hint && <div className="capy-hint">{hint}</div>}
+  </>
+);
+
+/** Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo). */
+export const CapyContextPanel = ({
+  title,
+  actions,
+  onCollapse,
+  collapsed,
+  defaultCollapsed,
+  onToggle,
+  collapseLabel = "Plegar panel",
+  expandLabel = "Desplegar panel",
+  side = "left",
+  "aria-label": ariaLabel = "Panel contextual",
+  ...body
+}: CapyContextPanelProps) => {
+  const [inner, setInner] = useState(defaultCollapsed ?? false);
+  const isCollapsed = resolveCollapsed(collapsed, inner);
+
+  const toggle = (next: boolean) => {
+    if (collapsed === undefined) setInner(next);
+    onToggle?.(next);
+    if (next) onCollapse?.();
+  };
+
+  // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.
+  const FoldIcon = side === "right" ? ChevronsRight : ChevronsLeft;
+  const UnfoldIcon = side === "right" ? ChevronsLeft : ChevronsRight;
+
+  if (isCollapsed) {
+    return (
+      <aside className={ctxPanelClasses({ side, collapsed: true })} aria-label={ariaLabel}>
+        <button
+          type="button"
+          className="capy-paneltoggle"
+          onClick={() => toggle(false)}
+          aria-label={expandLabel}
+        >
+          <UnfoldIcon size={16} strokeWidth={2} aria-hidden="true" />
+        </button>
+      </aside>
+    );
+  }
+
+  return (
+    <aside className={ctxPanelClasses({ side })} aria-label={ariaLabel}>
+      <div className="capy-ctxpanel__head">
+        <span>{title}</span>
+        <div className="capy-ctxpanel__actions">
+          {actions}
+          {canCollapse({ collapsed, defaultCollapsed, onToggle, onCollapse }) && (
+            <button
+              type="button"
+              className="capy-paneltoggle"
+              onClick={() => toggle(true)}
+              aria-label={collapseLabel}
+            >
+              <FoldIcon size={16} strokeWidth={2} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
+      <CapyContextSections {...body} />
+    </aside>
+  );
+};
+
+export default CapyContextPanel;

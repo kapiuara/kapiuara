@@ -1,0 +1,58 @@
+// Pure per-side logic for CapyOffcanvas (opening edge). No React or DOM.
+import { toCssSize } from "./dialogUtils";
+import type { PushTransform } from "./offcanvasStack";
+
+export type OffcanvasSide = "right" | "left" | "top" | "bottom";
+
+export const DEFAULT_OFFCANVAS_SIDE: OffcanvasSide = "right";
+/** Cross-size of a top/bottom panel when `height` is omitted. */
+export const DEFAULT_OFFCANVAS_HEIGHT = "60vh";
+
+const SIDES: readonly OffcanvasSide[] = ["right", "left", "top", "bottom"];
+
+/** Unknown / missing values fall back to the default edge (right). */
+export const normalizeSide = (side: unknown): OffcanvasSide =>
+  SIDES.includes(side as OffcanvasSide) ? (side as OffcanvasSide) : DEFAULT_OFFCANVAS_SIDE;
+
+/** left/right panels slide on the X axis and are sized by `width`. */
+export const isHorizontalSide = (side: OffcanvasSide): boolean => side === "left" || side === "right";
+
+/**
+ * Value for the `data-side` attribute. The default edge (right) emits NO attribute so
+ * its markup and CSS path stay exactly as they were before `side` existed.
+ */
+export const sideDataAttr = (side: OffcanvasSide): OffcanvasSide | undefined =>
+  side === DEFAULT_OFFCANVAS_SIDE ? undefined : side;
+
+/**
+ * Which CSS variable carries the panel's cross-size, and its value:
+ * left/right use `width` (`--capy-offc-width`); top/bottom use `height` (`--capy-offc-height`)
+ * and ignore `width` altogether.
+ */
+export const sizeVar = (
+  side: OffcanvasSide,
+  width: number | string | undefined,
+  height: number | string | undefined,
+  defaultWidth: string
+): { name: "--capy-offc-width" | "--capy-offc-height"; value: string } =>
+  isHorizontalSide(side)
+    ? { name: "--capy-offc-width", value: toCssSize(width, defaultWidth) }
+    : { name: "--capy-offc-height", value: toCssSize(height, DEFAULT_OFFCANVAS_HEIGHT) };
+
+/**
+ * Adapts the stack push (computed for the right edge: shrink + shift LEFT) per side.
+ * - right: unchanged.
+ * - left: mirrored X shift (panel peeks out to the right as it is pushed back).
+ * - top/bottom: no push (vertical stacking is out of scope); the panel stays put.
+ */
+export const pushForSide = (side: OffcanvasSide, push: PushTransform): PushTransform => {
+  switch (side) {
+    case "right":
+      return push;
+    case "left":
+      return { scale: push.scale, translateX: push.translateX === 0 ? 0 : -push.translateX };
+    case "top":
+    case "bottom":
+      return { scale: 1, translateX: 0 };
+  }
+};

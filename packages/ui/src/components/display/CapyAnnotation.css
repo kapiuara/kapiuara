@@ -1,0 +1,117 @@
+/* CapyAnnotation: término resaltado inline con info al hover/foco. */
+.capy-suave {
+  .capy-annotation {
+    --capy-annotation-color: var(--capy-primary);
+    position: relative;
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--capy-annotation-color);
+    border-radius: 3px;
+    /* Señala "pasá el mouse que hay más info" (estándar web), no el cursor de texto.
+       El modo --clickable lo pisa más abajo con `pointer`. */
+    cursor: help;
+  }
+  .capy-annotation--primary {
+    --capy-annotation-color: var(--capy-primary);
+  }
+  .capy-annotation--info {
+    --capy-annotation-color: var(--capy-info);
+  }
+  .capy-annotation--warning {
+    --capy-annotation-color: var(--capy-warning);
+  }
+  .capy-annotation--neutral {
+    --capy-annotation-color: var(--capy-muted);
+  }
+  .capy-annotation--dotted {
+    text-decoration-style: dotted;
+  }
+  .capy-annotation--solid {
+    text-decoration-style: solid;
+  }
+  .capy-annotation--none {
+    text-decoration-line: none;
+  }
+  .capy-annotation--clickable {
+    cursor: pointer;
+  }
+  .capy-annotation:hover,
+  .capy-annotation:focus-visible {
+    background: color-mix(in srgb, var(--capy-annotation-color) 12%, transparent);
+  }
+  .capy-annotation:focus-visible {
+    outline: 2px solid var(--capy-annotation-color);
+    outline-offset: 2px;
+  }
+
+  /* Tooltip simple (CapyTooltip): suma el foco por teclado y el cierre con Escape. */
+  .capy-annotation:focus-visible + .capy-tip__bubble {
+    opacity: 1;
+  }
+  .capy-annotation[data-dismissed] + .capy-tip__bubble {
+    opacity: 0 !important;
+  }
+
+  /* Popover local */
+  .capy-annotation-wrap {
+    position: relative;
+    display: inline;
+  }
+  .capy-annotation__pop {
+    position: absolute;
+    left: 50%;
+    top: calc(100% + 8px);
+    z-index: 1000;
+    width: max-content;
+    max-width: min(320px, 80vw);
+    padding: 10px 12px;
+    border: 1px solid var(--capy-border);
+    border-radius: 12px;
+    background: var(--capy-surface);
+    color: var(--capy-ink);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: capy-annotation-in var(--capy-dur-fast) ease-out;
+  }
+  .capy-annotation__pop[data-side="top"] {
+    top: auto;
+    bottom: calc(100% + 8px);
+  }
+  .capy-annotation__title {
+    display: block;
+    margin-bottom: 2px;
+    font-weight: 600;
+  }
+  .capy-annotation__body {
+    display: block;
+  }
+}
+
+@keyframes capy-annotation-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave .capy-annotation__pop {
+    animation: none;
+  }
+}

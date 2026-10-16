@@ -1,0 +1,147 @@
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
+import { modalClasses, type CapyModalSize } from "./dialogUtils";
+import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import "./CapyModal.css";
+
+export type { CapyModalSize } from "./dialogUtils";
+
+export type CapyModalProps = {
+  /** Título del header (también nombra al diálogo para lectores de pantalla). */
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  /** Pedido de cierre (X, click en el fondo, Escape). El padre desmonta el modal. */
+  onClose: () => void;
+  children?: ReactNode;
+  /** Zona fija inferior (botones). */
+  footer?: ReactNode;
+  /** Ancho: sm 460 · md 760 (default) · lg 980 · full pantalla completa. */
+  size?: CapyModalSize;
+  /** Sin header: queda sólo la X flotante (usado por CapyConfirm). */
+  hideHeader?: boolean;
+  className?: string;
+  style?: CSSProperties;
+  /** Click en el fondo cierra. Default true. */
+  closeOnBackdrop?: boolean;
+  /** Escape cierra. Default true. */
+  closeOnEscape?: boolean;
+  closeLabel?: string;
+  /** Nombre accesible cuando no hay header visible (default: `title` si es string). */
+  ariaLabel?: string;
+  /** id de un elemento del contenido que nombra al diálogo (si no hay header). */
+  ariaLabelledBy?: string;
+  /**
+   * Centro (coordenadas de viewport) del botón que abrió el modal, p. ej. de `useGrowOrigin()`.
+   * Con valor, la tarjeta crece desde ahí; sin valor (o con reduced-motion) no cambia nada.
+   */
+  growFrom?: GrowOrigin | null;
+};
+
+const prefersReducedMotion = (): boolean =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/**
+ * Modal genérico Suave sobre `<dialog>` nativo (`showModal()`): focus trap,
+ * Escape, `inert` del fondo y restauración de foco gratis, más bloqueo de scroll
+ * del body. Se monta condicionalmente (`{open && <CapyModal …/>}`) dentro de `.capy-suave`.
+ * Zonas: head fijo · body con scroll · footer fijo.
+ */
+export const CapyModal = ({
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  size = "md",
+  hideHeader = false,
+  className = "",
+  style,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  closeLabel = "Cerrar",
+  ariaLabel,
+  ariaLabelledBy,
+  growFrom
+}: CapyModalProps) => {
+  const titleId = useId();
+  const cardRef = useRef<HTMLDivElement>(null);
+  const [grow, setGrow] = useState<{ x: number; y: number } | null>(null);
+  const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
+  const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+
+  // "Crecer desde el botón": se mide la tarjeta (ya abierta por useNativeDialog, que
+  // corre antes) y se fija el origen del transform en coordenadas locales.
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    if (!growFrom || !card || prefersReducedMotion()) {
+      setGrow(null);
+      return;
+    }
+    const rect = card.getBoundingClientRect();
+    // El tamaño sin escalar viene de offset*; el centro de la tarjeta no cambia con el scale.
+    const width = card.offsetWidth;
+    const height = card.offsetHeight;
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    setGrow(originWithinCard(growFrom, { left: cx - width / 2, top: cy - height / 2, width, height }));
+  }, [growFrom]);
+
+  const root = getPortalRoot();
+  if (!root) return null;
+
+  const label = ariaLabel ?? (typeof title === "string" ? title : undefined);
+
+  return createPortal(
+    <dialog
+      ref={ref}
+      className="capy-modal-overlay capy-modal-dialog"
+      aria-modal="true"
+      aria-labelledby={hideHeader ? ariaLabelledBy : titleId}
+      aria-label={hideHeader && !ariaLabelledBy ? label : undefined}
+      {...dialogProps}
+      {...backdrop}
+    >
+      <div
+        ref={cardRef}
+        className={`${modalClasses(size, className)}${grow ? " capy-modal--grow" : ""}`}
+        style={
+          grow
+            ? ({ ...style, "--capy-grow-x": `${grow.x}px`, "--capy-grow-y": `${grow.y}px` } as CSSProperties)
+            : style
+        }
+      >
+        {hideHeader ? (
+          <button
+            type="button"
+            className="capy-modal__x capy-modal__x--float"
+            onClick={onClose}
+            aria-label={closeLabel}
+          >
+            <X size={17} strokeWidth={2.2} />
+          </button>
+        ) : (
+          <div className="capy-modal__head">
+            <div>
+              <div id={titleId} className="capy-modal__title">
+                {title}
+              </div>
+              {subtitle && <div className="capy-modal__sub">{subtitle}</div>}
+            </div>
+            <button type="button" className="capy-modal__x" onClick={onClose} aria-label={closeLabel}>
+              <X size={17} strokeWidth={2.2} />
+            </button>
+          </div>
+        )}
+        <div className="capy-modal__body">{children}</div>
+        {footer && <div className="capy-modal__foot">{footer}</div>}
+      </div>
+    </dialog>,
+    root
+  );
+};
+
+export default CapyModal;

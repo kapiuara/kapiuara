@@ -1,0 +1,12 @@
+{
+  "name": "capy",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "build:demo": "pnpm -r build:demo",
+    "check": "pnpm -r --if-present check"
+  }
+}

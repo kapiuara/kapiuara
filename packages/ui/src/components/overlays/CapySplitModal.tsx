@@ -1,0 +1,151 @@
+import { useId, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { modalClasses } from "./dialogUtils";
+import type { CapyModalProps } from "./CapyModal";
+import {
+  resolveAsideWidth,
+  resolvePanelOrder,
+  splitModalClasses,
+  type CapySplitModalSide
+} from "./splitModalLayout";
+import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import "./CapyModal.css";
+import "./CapySplitModal.css";
+
+export type CapySplitModalAside = {
+  /** Controlled visibility of the aside. */
+  open: boolean;
+  children: ReactNode;
+  title?: ReactNode;
+  footer?: ReactNode;
+  /** Which side of the main card the aside docks to. Default "left". */
+  side?: CapySplitModalSide;
+  /** Aside width (number → px, string → any CSS length). Default 380. */
+  width?: number | string;
+  /** X on the aside header: closes just the aside (the parent flips `open`). */
+  onClose?: () => void;
+  closeLabel?: string;
+};
+
+export type CapySplitModalProps = CapyModalProps & { aside?: CapySplitModalAside };
+
+/**
+ * Modal Suave con un panel lateral opcional ("Desglose"). Con `aside` ausente o
+ * `aside.open === false` es idéntico a CapyModal; con `aside.open` muestra ambas
+ * tarjetas juntas, centradas, cada una con su propio scroll. El botón que abre el
+ * aside lo pone el consumidor (p. ej. en `footer`). En pantallas angostas (<900px)
+ * las tarjetas se apilan en columna.
+ */
+export const CapySplitModal = ({
+  title,
+  subtitle,
+  onClose,
+  children,
+  footer,
+  size = "md",
+  hideHeader = false,
+  className = "",
+  style,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  closeLabel = "Cerrar",
+  ariaLabel,
+  ariaLabelledBy,
+  aside
+}: CapySplitModalProps) => {
+  const titleId = useId();
+  const asideTitleId = useId();
+  const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
+  const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+  const root = getPortalRoot();
+  if (!root) return null;
+
+  const label = ariaLabel ?? (typeof title === "string" ? title : undefined);
+  const asideOpen = aside?.open === true;
+  const side = aside?.side ?? "left";
+
+  const main = (
+    <div key="main" className={modalClasses(size, className)} style={style}>
+      {hideHeader ? (
+        <button
+          type="button"
+          className="capy-modal__x capy-modal__x--float"
+          onClick={onClose}
+          aria-label={closeLabel}
+        >
+          <X size={17} strokeWidth={2.2} />
+        </button>
+      ) : (
+        <div className="capy-modal__head">
+          <div>
+            <div id={titleId} className="capy-modal__title">
+              {title}
+            </div>
+            {subtitle && <div className="capy-modal__sub">{subtitle}</div>}
+          </div>
+          <button type="button" className="capy-modal__x" onClick={onClose} aria-label={closeLabel}>
+            <X size={17} strokeWidth={2.2} />
+          </button>
+        </div>
+      )}
+      <div className="capy-modal__body">{children}</div>
+      {footer && <div className="capy-modal__foot">{footer}</div>}
+    </div>
+  );
+
+  const asidePanel =
+    aside && asideOpen ? (
+      <aside
+        key="aside"
+        className="capy-splitmodal__aside"
+        style={{ "--capy-split-aside-w": resolveAsideWidth(aside.width) } as CSSProperties}
+        aria-labelledby={aside.title ? asideTitleId : undefined}
+      >
+        {(aside.title || aside.onClose) && (
+          <div className="capy-modal__head">
+            <div id={asideTitleId} className="capy-modal__title">
+              {aside.title}
+            </div>
+            {aside.onClose && (
+              <button
+                type="button"
+                className="capy-modal__x"
+                onClick={aside.onClose}
+                aria-label={aside.closeLabel ?? "Cerrar panel"}
+              >
+                <X size={17} strokeWidth={2.2} />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="capy-modal__body">{aside.children}</div>
+        {aside.footer && <div className="capy-modal__foot">{aside.footer}</div>}
+      </aside>
+    ) : null;
+
+  // The main card keeps a stable key and position in the tree, so toggling the
+  // aside never remounts it (form state in `children` survives).
+  const panels = resolvePanelOrder(side)
+    .map((p) => (p === "main" ? main : asidePanel))
+    .filter((p): p is ReactElement => p !== null);
+
+  return createPortal(
+    <dialog
+      ref={ref}
+      className="capy-modal-overlay capy-modal-dialog"
+      aria-modal="true"
+      aria-labelledby={hideHeader ? ariaLabelledBy : titleId}
+      aria-label={hideHeader && !ariaLabelledBy ? label : undefined}
+      {...dialogProps}
+      {...backdrop}
+    >
+      <div className={asideOpen ? splitModalClasses(side) : "capy-splitmodal capy-splitmodal--single"}>
+        {panels}
+      </div>
+    </dialog>,
+    root
+  );
+};
+
+export default CapySplitModal;

@@ -1,0 +1,18 @@
+.capy-suave .demo-split {
+  display: flex;
+  min-height: 220px;
+  border: 1px solid var(--capy-line, #ddd);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.demo-split__main {
+  flex: 1;
+  padding: 16px;
+}
+.demo-split--ctx {
+  height: 460px;
+}
+/* El panel plegado deja salir los tooltips de la tira. */
+.demo-split:has(.capy-cpanel.is-collapsed) {
+  overflow: visible;
+}

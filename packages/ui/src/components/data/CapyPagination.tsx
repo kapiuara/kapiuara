@@ -1,0 +1,97 @@
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { CapySelect } from "../inputs/CapySelect";
+import { computePagination } from "./tableLogic";
+import "./CapyTable.css";
+
+export type CapyPaginationLabels = {
+  /** Texto antes del selector de tamaño de página. */
+  rowsPerPage: string;
+  prevPage: string;
+  nextPage: string;
+  /** Conector del rango: "1–10 de 42". */
+  of: string;
+};
+
+const DEFAULT_LABELS: CapyPaginationLabels = {
+  rowsPerPage: "Filas por página",
+  prevPage: "Página anterior",
+  nextPage: "Página siguiente",
+  of: "de"
+};
+
+export type CapyPaginationProps = {
+  /** Página actual, desde 1 (se acota al rango válido). */
+  page: number;
+  pageSize: number;
+  total: number;
+  onPageChange: (page: number) => void;
+  /** El selector de tamaño aparece sólo si vienen `pageSizeOptions` y `onPageSizeChange`. */
+  pageSizeOptions?: number[];
+  onPageSizeChange?: (pageSize: number) => void;
+  labels?: Partial<CapyPaginationLabels>;
+  className?: string;
+};
+
+/** Paginador standalone (rango, anterior/siguiente y tamaño de página). Reusa el footer de la tabla. */
+export function CapyPagination({
+  page,
+  pageSize,
+  total,
+  onPageChange,
+  pageSizeOptions,
+  onPageSizeChange,
+  labels,
+  className
+}: CapyPaginationProps) {
+  const text = { ...DEFAULT_LABELS, ...labels };
+  const info = computePagination({ page, pageSize, total });
+  return (
+    <nav className={["capy-tablefoot", className].filter(Boolean).join(" ")} aria-label="Paginación">
+      <div className="capy-tablefoot__l">
+        <span>
+          {info.from}–{info.to} {text.of} {total}
+        </span>
+        {pageSizeOptions && onPageSizeChange && (
+          <div className="capy-tablefoot__size">
+            <span>{text.rowsPerPage}</span>
+            <CapySelect
+              size="sm"
+              isSearchable={false}
+              aria-label={text.rowsPerPage}
+              options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
+              value={String(pageSize)}
+              onChange={(v) => {
+                if (typeof v === "string") onPageSizeChange(Number(v));
+              }}
+            />
+          </div>
+        )}
+      </div>
+      <div className="capy-tablefoot__r">
+        <button
+          type="button"
+          className="capy-tablefoot__btn"
+          aria-label={text.prevPage}
+          disabled={!info.canPrev}
+          onClick={() => onPageChange(info.page - 1)}
+        >
+          <ChevronLeft size={16} strokeWidth={2} />
+        </button>
+        <span aria-live="polite">
+          {info.page} / {info.totalPages}
+        </span>
+        <button
+          type="button"
+          className="capy-tablefoot__btn"
+          aria-label={text.nextPage}
+          disabled={!info.canNext}
+          onClick={() => onPageChange(info.page + 1)}
+        >
+          <ChevronRight size={16} strokeWidth={2} />
+        </button>
+      </div>
+    </nav>
+  );
+}
+
+export default CapyPagination;

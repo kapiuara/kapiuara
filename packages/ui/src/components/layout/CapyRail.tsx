@@ -1,0 +1,125 @@
+import type { ReactNode } from "react";
+import { ExternalLink } from "lucide-react";
+import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
+import { CapyTooltip } from "../overlays/CapyTooltip";
+import {
+  isRailSeparator,
+  railClasses,
+  railItemClasses,
+  railShowsTooltip,
+  type CapyRailEntry,
+  type CapyRailItem,
+  type CapyRailSeparator,
+  type CapyRailVariant
+} from "./railLogic";
+import "./CapyRail.css";
+
+export type { CapyRailEntry, CapyRailItem, CapyRailSeparator, CapyRailVariant };
+
+export type CapyRailProps = {
+  /** Ítems del rail. Intercalá `{ separator: true }` para dibujar un divisor entre grupos. */
+  items: CapyRailEntry[];
+  /** id del ítem activo (controlado por la app: derivalo de tu router). */
+  activeId?: string;
+  onSelect?: (id: string) => void;
+  /** Marca arriba del rail (logo / inicial). */
+  brand?: ReactNode;
+  /** Zona inferior (cuenta, tema…). Se pega al fondo del rail. */
+  footer?: ReactNode;
+  /**
+   * `labeled` (default): ícono + nombre debajo, sin tooltip (la etiqueta ya se ve).
+   * `compact`: sólo ícono, más angosto; el nombre aparece en un tooltip al hover/foco.
+   */
+  variant?: CapyRailVariant;
+  "aria-label"?: string;
+};
+
+/**
+ * Rail de navegación (Nav A): ícono + nombre debajo. OPCIONAL en el shell.
+ * Es presentacional: no conoce el router; la app pasa `activeId` y `onSelect`.
+ * En móvil se convierte en barra inferior (shell.css).
+ */
+export const CapyRail = ({
+  items,
+  activeId,
+  onSelect,
+  brand,
+  footer,
+  variant = "labeled",
+  "aria-label": ariaLabel = "Navegación principal"
+}: CapyRailProps) => {
+  const compact = variant === "compact";
+  const withTip = railShowsTooltip(variant);
+  // Sólo ítems del rail (excluye el botón de cuenta del footer); en compact el ítem vive dentro de un wrapper.
+  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLElement>({
+    active: activeId ?? null,
+    deps: [items, variant],
+    findActive: (nav) => nav.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
+  });
+
+  const renderItem = ({ id, label, icon, href, external, newTab }: CapyRailItem) => {
+    const active = activeId === id;
+    const current = active ? "page" : undefined;
+    // En compact no hay texto visible: el nombre accesible va en aria-label.
+    const name = compact ? label : undefined;
+    const node =
+      href !== undefined ? (
+        <a
+          key={withTip ? undefined : id}
+          className={railItemClasses({ active, link: true })}
+          href={href}
+          rel="noopener noreferrer"
+          target={newTab ? "_blank" : undefined}
+          aria-current={current}
+          aria-label={name}
+        >
+          {icon}
+          {!compact && label}
+          {external && <ExternalLink className="capy-rail__ext" size={12} aria-hidden="true" />}
+          {newTab && <span className="capy-rail__sr">(se abre en una pestaña nueva)</span>}
+        </a>
+      ) : (
+        <button
+          key={withTip ? undefined : id}
+          type="button"
+          className={railItemClasses({ active })}
+          onClick={() => onSelect?.(id)}
+          aria-current={current}
+          aria-label={name}
+        >
+          {icon}
+          {!compact && label}
+        </button>
+      );
+    return withTip ? (
+      <CapyTooltip key={id} label={label}>
+        {node}
+      </CapyTooltip>
+    ) : (
+      node
+    );
+  };
+
+  return (
+    <nav ref={containerRef} className={railClasses({ variant })} aria-label={ariaLabel}>
+      <span ref={indicatorRef} className="capy-rail__indicator" aria-hidden="true" />
+      {brand !== undefined && <div className="capy-rail__brand">{brand}</div>}
+      {items.map((entry, i) =>
+        isRailSeparator(entry) ? (
+          <div
+            key={entry.id ?? `sep-${i}`}
+            className="capy-rail__sep"
+            role="separator"
+            aria-orientation="horizontal"
+          />
+        ) : (
+          renderItem(entry)
+        )
+      )}
+      <div className="capy-rail__spacer" />
+      {footer}
+    </nav>
+  );
+};
+
+export default CapyRail;

@@ -1,0 +1,116 @@
+/* CapyRail · extras para ítems enlace (base en styles/suave.css y shell.css). */
+.capy-suave {
+  .capy-rail__item--link {
+    position: relative;
+    text-decoration: none;
+    text-align: center;
+  }
+  .capy-rail__ext {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    opacity: 0.7;
+  }
+  .capy-rail__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* Separador entre grupos + variante compact (sólo ícono, tooltip al hover/foco). */
+.capy-suave {
+  .capy-rail__sep {
+    flex: none;
+    width: 32px;
+    height: 1px;
+    margin: 6px 0;
+    background: var(--capy-line);
+  }
+  .capy-rail--compact {
+    width: 60px;
+  }
+  .capy-rail--compact .capy-rail__item {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .capy-rail--compact .capy-rail__ext {
+    top: 4px;
+    right: 4px;
+  }
+  /* El tooltip base sólo abre con :hover; en compact también con el foco del teclado. */
+  .capy-rail--compact .capy-tip:focus-within {
+    z-index: 1000;
+  }
+  .capy-rail--compact .capy-tip:focus-within .capy-tip__bubble {
+    opacity: 1;
+  }
+
+  @media (max-width: 768px) {
+    .capy-rail__sep {
+      width: 1px;
+      height: 28px;
+      margin: 0 4px;
+      align-self: center;
+    }
+    .capy-rail--compact {
+      width: 100%;
+    }
+    .capy-rail--compact .capy-rail__item {
+      flex: 1 0 44px;
+      width: auto;
+      min-width: 44px;
+    }
+  }
+}
+
+/* Píldora activa deslizante + feedback de press. Los ítems quedan por encima (z-index 1). */
+.capy-suave {
+  .capy-rail {
+    position: relative;
+  }
+  .capy-rail__item {
+    position: relative;
+    z-index: 1;
+  }
+  .capy-rail__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 0;
+    height: 0;
+    border-radius: 12px;
+    background: var(--capy-primary-soft);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .capy-rail__indicator.is-visible {
+    opacity: 1;
+  }
+  /* La transición sólo existe tras el primer posicionamiento (sin fly-in). */
+  .capy-rail__indicator.is-ready {
+    transition:
+      transform var(--capy-dur-base) var(--capy-ease),
+      width var(--capy-dur-base) var(--capy-ease),
+      height var(--capy-dur-base) var(--capy-ease),
+      opacity var(--capy-dur-fast) ease;
+  }
+  .capy-rail__item:active {
+    transform: scale(0.95);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .capy-rail__indicator.is-ready {
+      transition: none;
+    }
+    .capy-rail__item:active {
+      transform: none;
+    }
+  }
+}

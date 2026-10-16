@@ -1,0 +1,339 @@
+/* Offcanvas Suave sobre <dialog> nativo.
+   Estructura:  dialog.capy-offc (cascarón a pantalla completa, recibe el click de fondo)
+                  └ .capy-offc__panel (la tarjeta flotante que se desliza)
+   Anima SÓLO transform y opacity. La salida corre con data-state="closed" y el
+   componente espera `transitionend` del panel antes de desmontar. */
+
+.capy-offc {
+  --capy-offc-gap: 10px;
+  /* Movimiento derivado de la fuente de verdad compartida (ya no hay tokens propios). */
+  --capy-offc-ease: var(--capy-ease);
+  --capy-offc-dur-in: var(--capy-dur-slow);
+  --capy-offc-dur-out: var(--capy-dur-base);
+  --capy-offc-scrim: rgba(42, 39, 64, 0.42);
+  --capy-offc-scrim-nested: rgba(42, 39, 64, 0.2);
+
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+}
+
+.capy-offc[open] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.capy-offc:focus {
+  outline: none;
+}
+
+/* Mientras sale no recibe clicks (evita doble cierre). */
+.capy-offc[data-state="closed"] {
+  pointer-events: none;
+}
+
+/* ---- scrim (::backdrop nativo; el hijo oscurece menos para no "ahogar" el stack) ---- */
+.capy-offc::backdrop {
+  background: var(--capy-offc-scrim, rgba(42, 39, 64, 0.42));
+  opacity: 0;
+  transition: opacity var(--capy-offc-dur-in, 0.34s) ease;
+}
+.capy-offc[data-state="open"]::backdrop {
+  opacity: 1;
+}
+.capy-offc[data-state="closed"]::backdrop {
+  transition-duration: var(--capy-offc-dur-out, 0.28s);
+}
+.capy-offc:not([data-level="0"])::backdrop {
+  background: var(--capy-offc-scrim-nested, rgba(42, 39, 64, 0.2));
+}
+
+/* ---- tarjeta ---- */
+.capy-offc__panel {
+  --capy-offc-enter-x: 0px;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: min(var(--capy-offc-width, 520px), calc(100% - 2 * var(--capy-offc-gap)));
+  margin: var(--capy-offc-gap);
+  background: var(--capy-card);
+  border-radius: var(--capy-radius);
+  box-shadow: 0 24px 60px rgba(20, 16, 40, 0.28);
+  overflow: hidden;
+
+  /* desliza desde la derecha + empuje por nivel (variables inyectadas por el componente) */
+  transform: translateX(var(--capy-offc-enter-x)) translateX(var(--capy-offc-push-x, 0px))
+    scale(var(--capy-offc-push-s, 1));
+  transform-origin: left center;
+  transition:
+    transform var(--capy-offc-dur-in) var(--capy-offc-ease),
+    opacity var(--capy-offc-dur-in) linear;
+  will-change: transform, opacity;
+}
+
+.capy-offc[data-state="closed"] .capy-offc__panel {
+  --capy-offc-enter-x: calc(100% + 2 * var(--capy-offc-gap) + 16px);
+  opacity: 0;
+  transition-duration: var(--capy-offc-dur-out);
+}
+.capy-offc[data-state="open"] .capy-offc__panel {
+  opacity: 1;
+}
+
+/* ---- lados (data-side; el default "right" no emite atributo y usa las reglas de arriba) ----
+   left:       espejo de right (ancla izquierda, entra por -X). `width` manda.
+   top/bottom: ancho completo menos márgenes, entra por Y. `height` manda (--capy-offc-height).
+   Sin empuje vertical: el componente fuerza push-x = 0 y push-s = 1 en top/bottom. */
+.capy-offc[data-side="left"][open] {
+  justify-content: flex-start;
+}
+.capy-offc[data-side="left"] .capy-offc__panel {
+  transform-origin: right center;
+}
+.capy-offc[data-side="left"][data-state="closed"] .capy-offc__panel {
+  --capy-offc-enter-x: calc(-1 * (100% + 2 * var(--capy-offc-gap) + 16px));
+}
+
+.capy-offc[data-side="top"][open],
+.capy-offc[data-side="bottom"][open] {
+  flex-direction: column;
+  align-items: stretch;
+}
+.capy-offc[data-side="top"][open] {
+  justify-content: flex-start;
+}
+.capy-offc[data-side="bottom"][open] {
+  justify-content: flex-end;
+}
+.capy-offc[data-side="top"] .capy-offc__panel,
+.capy-offc[data-side="bottom"] .capy-offc__panel {
+  --capy-offc-enter-y: 0px;
+  width: calc(100% - 2 * var(--capy-offc-gap));
+  height: min(var(--capy-offc-height, 60vh), calc(100% - 2 * var(--capy-offc-gap)));
+  transform: translateY(var(--capy-offc-enter-y));
+}
+.capy-offc[data-side="top"] .capy-offc__panel {
+  transform-origin: center bottom;
+}
+.capy-offc[data-side="bottom"] .capy-offc__panel {
+  transform-origin: center top;
+}
+.capy-offc[data-side="top"][data-state="closed"] .capy-offc__panel {
+  --capy-offc-enter-y: calc(-1 * (100% + 2 * var(--capy-offc-gap) + 16px));
+}
+.capy-offc[data-side="bottom"][data-state="closed"] .capy-offc__panel {
+  --capy-offc-enter-y: calc(100% + 2 * var(--capy-offc-gap) + 16px);
+}
+
+/* ---- zonas ---- */
+.capy-offc__head {
+  padding: 18px 22px;
+  border-bottom: 1px solid var(--capy-divider);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+}
+.capy-offc__body {
+  padding: 18px 22px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.capy-offc__foot {
+  padding: 14px 22px;
+  border-top: 1px solid var(--capy-divider);
+  background: var(--capy-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  flex: none;
+}
+
+/* ---- companion (panel acoplado junto al drawer, mismo <dialog>) ----
+   .capy-offc__dock envuelve siempre al panel principal (así nunca cambia de padre y no se
+   remonta). Sin companion es `display: contents`: el layout queda idéntico al de antes.
+   Con companion es una fila flex pegada al borde: right = [companion | main],
+   left = [main | companion]. Ambos a alto completo, cada uno con su scroll. */
+.capy-offc__dock {
+  display: contents;
+}
+.capy-offc__dock--companion {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  /* El hueco entre tarjetas cuenta como fondo: el click pasa al <dialog>. */
+  pointer-events: none;
+}
+.capy-offc__dock--companion > * {
+  pointer-events: auto;
+}
+.capy-offc__dock--companion > .capy-offc__panel {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.capy-offc__dock--companion > .capy-offc__panel:not(.capy-offc__companion) {
+  width: var(--capy-offc-width, 520px);
+}
+.capy-offc__companion {
+  --capy-offc-companion-from: calc(100% + var(--capy-offc-gap));
+  width: var(--capy-offc-companion-w, 400px);
+  /* El hueco entre tarjetas es una sola vez el gap (el del panel principal). */
+  margin-right: 0;
+  transform-origin: center;
+  animation: capy-offc-companion-in var(--capy-offc-dur-in) var(--capy-offc-ease) both;
+}
+.capy-offc[data-side="left"] .capy-offc__companion {
+  --capy-offc-companion-from: calc(-1 * (100% + var(--capy-offc-gap)));
+  margin-right: var(--capy-offc-gap);
+  margin-left: 0;
+}
+@keyframes capy-offc-companion-in {
+  from {
+    transform: translateX(var(--capy-offc-companion-from));
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Angosto: columna, companion arriba, cada tarjeta con su scroll; nunca desborda. */
+@media (max-width: 900px) {
+  .capy-offc__dock--companion {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-height: 100%;
+  }
+  .capy-offc__dock--companion > .capy-offc__panel,
+  .capy-offc__dock--companion > .capy-offc__panel:not(.capy-offc__companion) {
+    width: calc(100% - 2 * var(--capy-offc-gap));
+  }
+  .capy-offc__dock--companion > .capy-offc__companion {
+    order: -1;
+    margin: var(--capy-offc-gap) var(--capy-offc-gap) 0;
+    max-height: 38%;
+    --capy-offc-companion-from: 0px;
+  }
+  .capy-offc__dock--companion > .capy-offc__panel:not(.capy-offc__companion) {
+    flex: 1 1 auto;
+  }
+  .capy-offc__companion {
+    animation-name: capy-offc-companion-in-y;
+  }
+}
+@keyframes capy-offc-companion-in-y {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capy-offc__companion {
+    animation: none;
+  }
+}
+
+/* ---- mobile: casi todo el ancho, siempre a 10px de los bordes ---- */
+@media (max-width: 768px) {
+  .capy-offc__panel {
+    width: calc(100% - 2 * var(--capy-offc-gap));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capy-offc,
+  .capy-offc__panel {
+    --capy-offc-dur-in: 0.01ms;
+    --capy-offc-dur-out: 0.01ms;
+  }
+  .capy-offc::backdrop,
+  .capy-offc[data-state="closed"]::backdrop {
+    transition-duration: 0.01ms;
+  }
+}
+
+/* ---- redimensionable: tirador en el borde INTERNO del panel principal ----
+   right => borde izquierdo; left => borde derecho. Mientras se arrastra no hay transición. */
+.capy-offc__panel {
+  position: relative;
+}
+.capy-offc__resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.capy-offc[data-side="left"] .capy-offc__resize {
+  left: auto;
+  right: 0;
+}
+.capy-offc__resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 2px;
+  background: var(--capy-divider);
+  opacity: 0;
+  transition: opacity var(--capy-dur-fast) ease;
+}
+.capy-offc[data-side="left"] .capy-offc__resize::after {
+  left: auto;
+  right: 3px;
+}
+.capy-offc__resize:hover::after,
+.capy-offc__resize:focus-visible::after,
+.capy-offc.is-resizing .capy-offc__resize::after {
+  opacity: 1;
+}
+.capy-offc__resize:focus-visible::after {
+  background: currentColor;
+}
+.capy-offc.is-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+.capy-offc.is-resizing .capy-offc__panel {
+  transition: none;
+}
+@media (max-width: 768px) {
+  .capy-offc__resize {
+    display: none;
+  }
+}

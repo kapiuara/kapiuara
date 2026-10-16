@@ -1,0 +1,24 @@
+# Dependencias
+node_modules/
+
+# Builds
+dist/
+dist-demo/
+dist-types/
+*.tsbuildinfo
+
+# Caches / tooling
+.turbo/
+.vite/
+coverage/
+
+# Editor / SO
+.DS_Store
+*.local
+.idea/
+.vscode/
+
+# Secretos (nunca commitear)
+.env
+.env.*
+!.env.example

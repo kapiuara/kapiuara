@@ -1,0 +1,35 @@
+import { useState } from "react";
+import { CapyButton, CapyContextMenu, useDragScroll } from "@capy/ui";
+import { DemoPage } from "./DemoPage";
+
+export const ContextMenuDemo = () => {
+  const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
+  const scrollRef = useDragScroll({ onMenu: (x, y) => setMenu({ x, y }) });
+
+  return (
+    <DemoPage
+      title="Menú contextual"
+      subtitle="Doble click derecho abre el menú; mantené el derecho y arrastrá para scrollear (useDragScroll / useGlobalRightClick)."
+    >
+      <div ref={scrollRef} className="demo-dragarea">
+        <div className="demo-dragarea__inner">
+          Área con useDragScroll: hacé doble click derecho o arrastrá con el derecho.
+        </div>
+      </div>
+      <CapyButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</CapyButton>
+      {menu && (
+        <CapyContextMenu
+          x={menu.x}
+          y={menu.y}
+          onClose={() => setMenu(null)}
+          items={[
+            { label: "Acción uno", onClick: () => {} },
+            { label: "Acción dos", onClick: () => {} },
+            { sep: true },
+            { label: "Peligrosa", danger: true, onClick: () => {} }
+          ]}
+        />
+      )}
+    </DemoPage>
+  );
+};

@@ -1,0 +1,10 @@
+.capy-suave .demo-card {
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+.capy-suave .demo-card > .capy-subtitle {
+  margin: 0;
+}

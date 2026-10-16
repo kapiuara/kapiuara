@@ -1,0 +1,212 @@
+import type { ReactNode } from "react";
+import {
+  AppWindow,
+  ClipboardList,
+  LayoutGrid,
+  MessageSquare,
+  Navigation,
+  Settings,
+  Table2,
+  TextCursorInput,
+  Type,
+  Layers,
+  LayoutList,
+  Wrench
+} from "lucide-react";
+import { ButtonsDemo } from "./views/ButtonsDemo";
+import { ContextMenuDemo } from "./views/ContextMenuDemo";
+import { LayoutDemo } from "./views/LayoutDemo";
+import { InputsDemo } from "./views/InputsDemo";
+import { DialogsDemo } from "./views/DialogsDemo";
+import { SplitModalDemo } from "./views/SplitModalDemo";
+import { PopoversDemo } from "./views/PopoversDemo";
+import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from "./views/FeedbackDemo";
+import { DataDemo } from "./views/DataDemo";
+import { PersonasCardDemo } from "./views/PersonasCardDemo";
+import { NavigationDemo } from "./views/NavigationDemo";
+import { ConfigDemo } from "./views/ConfigDemo";
+import { TypographyDemo } from "./views/TypographyDemo";
+import { TabsBreadcrumbDemo } from "./views/TabsBreadcrumbDemo";
+import { ProgressDemo } from "./views/ProgressDemo";
+import { CardDemo } from "./views/CardDemo";
+import { DisplayDemo } from "./views/DisplayDemo";
+import { PaginationDemo } from "./views/PaginationDemo";
+import { AccordionDemo } from "./views/AccordionDemo";
+import { EmptyDemo } from "./views/EmptyDemo";
+import { DescriptionTagDemo } from "./views/DescriptionTagDemo";
+import { DividerDemo } from "./views/DividerDemo";
+import { AccountMenuDemo } from "./views/AccountMenuDemo";
+import { ExternalNavDemo } from "./views/ExternalNavDemo";
+import { HooksDemo } from "./views/HooksDemo";
+import { AutocompleteDemo } from "./views/AutocompleteDemo";
+import { CanvasFormDemo } from "./views/CanvasFormDemo";
+import { LayoutPrimitivesDemo } from "./views/LayoutPrimitivesDemo";
+import { CommandPaletteDemo } from "./views/CommandPaletteDemo";
+import { ActaDemo } from "./views/ActaDemo";
+import { TableToolsDemo } from "./views/TableToolsDemo";
+import { TableSelectionDemo } from "./views/TableSelectionDemo";
+import { TableBulkDemo } from "./views/TableBulkDemo";
+import { TableFillDemo } from "./views/TableFillDemo";
+import { RecentDemo } from "./views/RecentDemo";
+import { OffcanvasResizeDemo } from "./views/OffcanvasResizeDemo";
+import { GrowDemo } from "./views/GrowDemo";
+import { AnnotationDemo } from "./views/AnnotationDemo";
+import { ResponsiveDemo } from "./views/ResponsiveDemo";
+import { CollapsingHeaderDemo } from "./views/CollapsingHeaderDemo";
+import { RightPanelDemo } from "./views/RightPanelDemo";
+import { PanelGroupDemo } from "./views/PanelGroupDemo";
+
+export type CatalogSection = { id: string; label: string; render?: () => ReactNode };
+/** `screens`: el grupo son pantallas completas (con su propio panel de contexto), no un catálogo de componentes. */
+export type CatalogGroup = {
+  id: string;
+  label: string;
+  icon: ReactNode;
+  sections: CatalogSection[];
+  screens?: boolean;
+};
+
+const ICON = { size: 21, strokeWidth: 1.8 } as const;
+
+/**
+ * CATÁLOGO del playground, agrupado por tema (misma agrupación que src/components).
+ * Para sumar un componente: agregá una sección en su grupo con un `render` que
+ * muestre sus variantes. Los grupos vacíos muestran un placeholder.
+ */
+export const CATALOG: CatalogGroup[] = [
+  {
+    id: "fundamentos",
+    label: "Fundamentos",
+    icon: <Type {...ICON} />,
+    sections: [{ id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> }]
+  },
+  {
+    id: "inputs",
+    label: "Inputs",
+    icon: <TextCursorInput {...ICON} />,
+    sections: [
+      { id: "campos", label: "Inputs", render: () => <InputsDemo /> },
+      { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
+      { id: "botones", label: "Botones", render: () => <ButtonsDemo /> }
+    ]
+  },
+  {
+    id: "data",
+    label: "Data",
+    icon: <Table2 {...ICON} />,
+    sections: [
+      { id: "tabla", label: "Tabla", render: () => <DataDemo /> },
+      { id: "tabla-tools", label: "Tabla: columnas y resize", render: () => <TableToolsDemo /> },
+      { id: "tabla-seleccion", label: "Tabla: selección por rango", render: () => <TableSelectionDemo /> },
+      { id: "tabla-masivas", label: "Tabla: acciones masivas", render: () => <TableBulkDemo /> },
+      { id: "table-fill", label: "Tabla: llenar alto", render: () => <TableFillDemo /> },
+      { id: "personas-card", label: "Personas (estilo card)", render: () => <PersonasCardDemo /> },
+      { id: "paginacion", label: "Paginación", render: () => <PaginationDemo /> },
+      { id: "recientes", label: "Recientes (con permisos)", render: () => <RecentDemo /> }
+    ]
+  },
+  {
+    id: "navigation",
+    label: "Navegación",
+    icon: <Navigation {...ICON} />,
+    sections: [
+      { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
+      { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
+      { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
+      { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> }
+    ]
+  },
+  {
+    id: "overlays",
+    label: "Overlays",
+    icon: <Layers {...ICON} />,
+    sections: [
+      { id: "menu-contextual", label: "Menú contextual", render: () => <ContextMenuDemo /> },
+      { id: "dialogos", label: "Modal, confirm y offcanvas", render: () => <DialogsDemo /> },
+      { id: "split-modal", label: "Modal con desglose", render: () => <SplitModalDemo /> },
+      { id: "canvas-form", label: "Formulario en offcanvas", render: () => <CanvasFormDemo /> },
+      { id: "offcanvas-resize", label: "Offcanvas redimensionable", render: () => <OffcanvasResizeDemo /> },
+      { id: "grow", label: "Animación grow-from-button", render: () => <GrowDemo /> },
+      { id: "command-palette", label: "Command palette (Ctrl+K)", render: () => <CommandPaletteDemo /> },
+      { id: "popovers", label: "Dropdown, tooltip y más", render: () => <PopoversDemo /> }
+    ]
+  },
+  {
+    id: "feedback",
+    label: "Feedback",
+    icon: <MessageSquare {...ICON} />,
+    sections: [
+      { id: "toasts-alertas", label: "Toasts y alertas", render: () => <ToastsAlertsDemo /> },
+      { id: "skeleton", label: "Skeleton", render: () => <SkeletonDemo /> },
+      { id: "cuenta-regresiva", label: "Cuenta regresiva", render: () => <CountdownDemo /> },
+      { id: "flotantes", label: "Flotantes (FAB)", render: () => <FabDemo /> },
+      { id: "tour", label: "Tour guiado", render: () => <TourDemo /> },
+      { id: "progress", label: "Progress", render: () => <ProgressDemo /> },
+      { id: "empty", label: "Estado vacío", render: () => <EmptyDemo /> }
+    ]
+  },
+  {
+    id: "display",
+    label: "Display",
+    icon: <LayoutList {...ICON} />,
+    sections: [
+      { id: "stat-timeline", label: "Stat y timeline", render: () => <DisplayDemo /> },
+      { id: "descripcion-tag", label: "Descripción y tags", render: () => <DescriptionTagDemo /> },
+      { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> }
+    ]
+  },
+  {
+    id: "layout",
+    label: "Layout",
+    icon: <LayoutGrid {...ICON} />,
+    sections: [
+      { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
+      { id: "card", label: "Card", render: () => <CardDemo /> },
+      { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
+      { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },
+      { id: "external-nav", label: "Navegación externa", render: () => <ExternalNavDemo /> },
+      {
+        id: "primitivas",
+        label: "Primitivas (Stack, Cluster, Grid)",
+        render: () => <LayoutPrimitivesDemo />
+      },
+      { id: "responsive", label: "Responsive (mobile/tablet)", render: () => <ResponsiveDemo /> },
+      {
+        id: "header-colapsable",
+        label: "Header colapsable (scroll)",
+        render: () => <CollapsingHeaderDemo />
+      },
+      { id: "panel-derecho", label: "Panel derecho (plegable)", render: () => <RightPanelDemo /> }
+    ]
+  },
+  {
+    id: "hooks",
+    label: "Hooks / Utilidades",
+    icon: <Wrench {...ICON} />,
+    sections: [{ id: "hooks", label: "Hooks y utilidades", render: () => <HooksDemo /> }]
+  },
+  {
+    id: "config",
+    label: "Configuración",
+    icon: <Settings {...ICON} />,
+    sections: [{ id: "apariencia", label: "Apariencia (tema, acento, fuente)", render: () => <ConfigDemo /> }]
+  },
+  {
+    id: "flujos",
+    label: "Flujos",
+    icon: <ClipboardList {...ICON} />,
+    sections: [{ id: "acta", label: "Acta de trámite", render: () => <ActaDemo /> }]
+  },
+  {
+    id: "pantallas",
+    label: "Pantallas",
+    icon: <AppWindow {...ICON} />,
+    screens: true,
+    // Ejemplos: pantallas reales que componen los componentes (sección aparte del catálogo).
+    sections: [
+      { id: "portal", label: "Portal (usuario normal)" },
+      { id: "personas", label: "Personas · listado" },
+      { id: "persona", label: "Persona · detalle" }
+    ]
+  }
+];

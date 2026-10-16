@@ -1,0 +1,98 @@
+# ds-suave (nombre PROVISIONAL)
+
+Design system **Suave**, extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
+CSS nativo propio scopeado bajo `.v2-suave` (tokens como custom properties). Sin Radix / Bootstrap /
+Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
+
+> El nombre `ds-suave` es un placeholder; se decide después (package.json, README, alias `@suave`).
+
+## Comandos
+
+| Comando                         | Qué hace                                                                     |
+| ------------------------------- | ---------------------------------------------------------------------------- |
+| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@suave`      |
+| `pnpm build`                    | Build de la LIBRERÍA: `dist/suave.js`, `dist/suave.css`, `dist/types/*.d.ts` |
+| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                 |
+| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                              |
+| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                    |
+
+## Estructura
+
+```
+src/components/{inputs,overlays,data,feedback,navigation,layout}/   # un index.ts por tema
+src/hooks/        # mecánicas: drag-scroll, click derecho global, tema, media query
+src/styles/       # suave.css (tokens + componentes), shell.css (shell + responsive), fonts.css
+src/index.ts      # barrel: re-exporta todo
+demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, views/
+```
+
+## Convenciones
+
+- Props tipadas explícitas (`XxxProps` exportado: los tipos SON el contrato). Defaults en los parámetros.
+- JSX runtime automático: no hace falta `import React`.
+- Nada hardcodeado inline: clases `.v2-*` en `src/styles/` usando tokens `--v2-*`. Inline sólo si es dinámico
+  (p. ej. la posición `left/top` del menú contextual).
+- Componentes de comportamiento sobre `<dialog>` nativo cuando aplique.
+- Tests: lógica pura exportada (ej. `buttonClasses`), colocados como `Xxx.test.ts`.
+- Todo CSS nuevo va anidado bajo `.v2-suave { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
+- Los overlays se montan DENTRO de `.v2-suave` (hijos del `V2Shell` o vía su prop `overlays`) para heredar tokens.
+- `.v2-row` ya existe (space-between); para filas con gap usá `.v2-cluster`.
+- Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
+
+## Consumo de estilos
+
+Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `V2Select.css`, `overlays.css`,
+`V2Offcanvas.css`, `feedback.css`, `navigation.css`, `V2Table.css`, etc.) se emite en UN solo archivo:
+`dist/suave.css`, expuesto como `ds-suave/styles.css`. Se importa una vez en la app host:
+
+```ts
+import "ds-suave/styles.css";
+import "@fontsource-variable/nunito"; // la fuente NO viene en el CSS de la lib
+```
+
+Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
+extrae a `suave.css`; `suave.js` no contiene imports de CSS.
+
+## Shell composable (con y sin rail)
+
+`V2Shell` es la raíz `.v2-suave` (tema, acento, fuente, click derecho global) y compone
+`[rail?] [panel?] <main.v2-content>`. Rail y panel son props OPCIONALES e independientes.
+
+```tsx
+import { V2Shell, V2Rail, V2ContextSlot, V2PanelItem, V2PanelList } from "ds-suave";
+import "ds-suave/styles.css";            // + importá la fuente: @fontsource-variable/nunito
+
+// 1) Con rail + panel contextual
+<V2Shell
+  rail={<V2Rail brand="S" items={items} activeId={activeId} onSelect={go} />}
+  panel={
+    <V2ContextSlot title="Personas">
+      <V2PanelList><V2PanelItem active>Listado</V2PanelItem></V2PanelList>
+    </V2ContextSlot>
+  }
+>
+  <Pagina />
+</V2Shell>
+
+// 2) Sin rail, con panel (otra navegación va en el contenido)
+<V2Shell panel={<V2ContextSlot title="Sección">…</V2ContextSlot>}>
+  <MiTopNav />
+  <Pagina />
+</V2Shell>
+
+// 3) Sólo contenido
+<V2Shell><Pagina /></V2Shell>
+```
+
+- `V2Rail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
+- `V2ContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
+  Animación: el ancho colapsa 258px ↔ 44px (`.v2-ctxslot`), el panel entra con `v2-slide-in`.
+- `contextMenuItems` en `V2Shell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
+- Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
+  (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
+
+## Fuente
+
+`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--v2-font`).
+El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
+importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).

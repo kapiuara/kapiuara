@@ -1,0 +1,61 @@
+/* Demo "Panel derecho (plegable)": detalle de trámite con resumen a la derecha. */
+.capy-suave {
+  .rpd__frame {
+    display: flex;
+    height: 560px;
+    border: 1px solid var(--capy-border);
+    border-radius: 14px;
+    overflow: hidden;
+    background: var(--capy-card);
+  }
+  .rpd__main {
+    flex: 1;
+    min-width: 0;
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    overflow: auto;
+  }
+  .rpd__bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rpd__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .rpd__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 13px;
+  }
+  .rpd__label {
+    color: var(--capy-muted);
+  }
+  .rpd__value {
+    color: var(--capy-ink);
+    font-weight: 700;
+    text-align: right;
+  }
+  .rpd__side {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+  }
+  .rpd__sign {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 700;
+    color: var(--capy-ink);
+  }
+}

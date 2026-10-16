@@ -1,0 +1,3374 @@
+/* ========================================================================
+   Identidad "Suave" · tokens + estilos base de los componentes
+   Portado tal cual de ucugestionfront (layouts/v2/v2.scss). CSS plano con
+   nesting nativo, SCOPEADO bajo .capy-suave: nada se escribe en :root ni en
+   <body>, así convive con cualquier app host. Tokens = custom properties.
+   La fuente se carga en fonts.css; el shell/responsive vive en shell.css.
+   ======================================================================== */
+
+/* ====== Switch global de movimiento (UNA sola fuente de verdad) ======
+   Apaga TODA animación/transición de Suave desde un único lugar, sin que cada
+   componente tenga que cablear nada. Dos disparadores, ambos acá:
+   1. `prefers-reduced-motion: reduce` del SO → siempre respetado.
+   2. `data-motion="reduced"` en la raíz .capy-suave → toggle in-app (useCapyTheme).
+   Cubre overlays portaleados porque se montan dentro de .capy-suave. */
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave,
+  .capy-suave *,
+  .capy-suave *::before,
+  .capy-suave *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.capy-suave[data-motion="reduced"],
+.capy-suave[data-motion="reduced"] *,
+.capy-suave[data-motion="reduced"] *::before,
+.capy-suave[data-motion="reduced"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+.capy-suave {
+  --capy-bg: #f4f2fb;
+  --capy-card: #ffffff;
+  --capy-surface: #f6f5fd;
+  --capy-line: #ece8f7;
+  --capy-soft: #faf9fe;
+  --capy-border: #e7e3f4;
+  --capy-divider: #f2eff9;
+  --capy-tab: #eeedf3;
+  --capy-sk-base: #e9e6f3;
+  --capy-sk-shine: #f8f6ff;
+  /* Movimiento: curva y duraciones compartidas por todo el sistema (indicadores,
+     hovers, overlays). No cambian con el tema. Respetadas por prefers-reduced-motion. */
+  --capy-ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --capy-dur-fast: 0.15s;
+  --capy-dur-base: 0.28s;
+  --capy-dur-slow: 0.4s;
+  --capy-primary: #5457e0;
+  --capy-primary-ink: #4345c4;
+  --capy-primary-soft: #ecebfb;
+  --capy-primary-fg: #fff;
+  --capy-primary-bg: var(--capy-primary-soft);
+  --capy-primary-border: #cfd0f6;
+  --capy-ink: #342f4a;
+  --capy-ink-2: #4a4766;
+  --capy-ink-3: #6b688a;
+  --capy-muted: #8b88a3;
+  --capy-muted-2: #9a97b3;
+  --capy-success: #137a44;
+  --capy-success-bg: #e6f6ee;
+  --capy-success-fg: #fff;
+  --capy-success-border: #b5e3cb;
+  --capy-info: #1b649f;
+  --capy-info-bg: #e4f2fb;
+  --capy-info-fg: #fff;
+  --capy-info-border: #b6d9f1;
+  --capy-warning: #9a580b;
+  --capy-warning-bg: #fdf0e0;
+  --capy-warning-fg: #fff;
+  --capy-warning-border: #f1d3a6;
+  --capy-danger: #b02240;
+  --capy-danger-bg: #fde8ef;
+  --capy-danger-fg: #fff;
+  --capy-danger-border: #f5bccb;
+  --capy-neutral: #6b688a;
+  --capy-neutral-fg: #fff;
+  --capy-neutral-bg: #f1f0f6;
+  --capy-neutral-border: #e0dded;
+  --capy-radius: 16px;
+  /* Escala de tamaños de control (sm / md / lg): inputs, selects y botones la
+     comparten, así decís el tamaño y todos los controles coinciden. md es el
+     default (--capy-ctl-h). Cambiás estas 3 líneas y escala todo el sistema. */
+  --capy-ctl-h-sm: 32px;
+  --capy-ctl-h: 40px;
+  --capy-ctl-h-lg: 48px;
+  /* Fuente como token (la @font-face la trae fonts.css). */
+  --capy-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
+
+  font-family: var(--capy-font);
+  color: var(--capy-ink);
+  background: var(--capy-bg);
+  display: flex;
+  height: 100vh;
+  overflow: hidden;
+
+  * {
+    box-sizing: border-box;
+  }
+  button {
+    cursor: pointer;
+    font-family: inherit;
+  }
+
+  /* Scrollbar custom (fino, redondeado, Suave) */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--capy-border) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--capy-border);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--capy-muted-2);
+    background-clip: padding-box;
+  }
+
+  /* Checkbox / radio tipo caja (selectable card) */
+  .capy-checkcard {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--capy-border);
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--capy-card);
+    transition:
+      border-color var(--capy-dur-fast),
+      background var(--capy-dur-fast);
+  }
+  .capy-checkcard--on {
+    border-color: var(--capy-primary);
+    background: var(--capy-primary-soft);
+  }
+  .capy-checkcard__t {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--capy-ink);
+  }
+  .capy-checkcard__s {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--capy-ink-3);
+  }
+
+  /* Carga de archivos (dropzone) */
+  .capy-upload {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border: 2px dashed var(--capy-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    cursor: pointer;
+    background: var(--capy-soft);
+    transition:
+      border-color var(--capy-dur-fast),
+      background var(--capy-dur-fast);
+    max-width: 440px;
+  }
+  .capy-upload:hover,
+  .capy-upload.is-over {
+    border-color: var(--capy-primary);
+    background: var(--capy-primary-soft);
+  }
+  .capy-upload__ico {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--capy-card);
+    color: var(--capy-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .capy-upload__t {
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--capy-ink);
+  }
+  .capy-upload__t b {
+    color: var(--capy-primary-ink);
+  }
+  .capy-upload__s {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--capy-ink-3);
+  }
+  .capy-upload__list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-top: 10px;
+    max-width: 440px;
+  }
+  .capy-upload__file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  .capy-upload__name {
+    flex: 1;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .capy-upload__size {
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--capy-muted-2);
+    flex: none;
+  }
+  .capy-upload__file button {
+    border: none;
+    background: transparent;
+    color: var(--capy-muted-2);
+    cursor: pointer;
+    display: flex;
+    flex: none;
+  }
+  .capy-upload__file button:hover {
+    color: var(--capy-danger);
+  }
+
+  /* ---------- Rail ---------- */
+  .capy-rail {
+    width: 92px;
+    flex: none;
+    background: var(--capy-card);
+    border-right: 1px solid var(--capy-line);
+    padding: 14px 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .capy-rail__brand {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+    background: var(--capy-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 17px;
+    margin-bottom: 6px;
+  }
+  .capy-rail__item {
+    width: 76px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 9px 2px;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--capy-muted);
+    font-weight: 700;
+    font-size: 10.5px;
+  }
+  .capy-rail__item--on {
+    /* El fondo lo pone el pill deslizante (.capy-rail__indicator); acá sólo el color. */
+    background: transparent;
+    color: var(--capy-primary-ink);
+  }
+  .capy-rail__spacer {
+    flex: 1;
+  }
+  .capy-rail__avatar {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--capy-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 11px;
+  }
+
+  /* ---------- Franja de persona (plegada) ---------- */
+  .capy-personstrip {
+    width: 50px;
+    flex: none;
+    background: var(--capy-card);
+    border-right: 1px solid var(--capy-line);
+    padding: 16px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+  }
+  .capy-iconbtn {
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-primary);
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .capy-avatar-sm {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 11px;
+  }
+
+  /* ---------- Contenido ---------- */
+  .capy-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    padding: 18px 26px;
+    gap: 13px;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  /* Card con scroll interno que se ESTIRA hasta el fondo disponible (anclada
+     al borde inferior). Head fijo arriba · filas con scroll propio · footer
+     fijo abajo. Así una lista con pocas filas igual llena el alto y queda prolija. */
+  .capy-card--scroll {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .capy-card__rows {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+  .capy-card__foot {
+    flex: none;
+    border-top: 1px solid var(--capy-line);
+  }
+  .capy-breadcrumb {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--capy-muted-2);
+  }
+  .capy-breadcrumb b {
+    color: var(--capy-primary-ink);
+  }
+
+  .capy-card {
+    background: var(--capy-card);
+    border-radius: var(--capy-radius);
+    box-shadow:
+      0 1px 2px rgba(60, 55, 110, 0.06),
+      0 6px 18px rgba(60, 55, 110, 0.06);
+  }
+
+  /* ---------- Cabecera de persona ---------- */
+  .capy-personhead {
+    padding: 15px 22px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .capy-personhead__avatar {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 19px;
+    flex: none;
+  }
+  .capy-personhead__name {
+    font-weight: 800;
+    font-size: 23px;
+    color: var(--capy-ink);
+  }
+  .capy-personhead__sub {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--capy-muted);
+    margin-top: 2px;
+  }
+
+  /* ---------- Chips / pills ---------- */
+  .capy-pill {
+    font-weight: 700;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .capy-pill--success {
+    color: var(--capy-success);
+    background: var(--capy-success-bg);
+  }
+  .capy-pill--info {
+    color: var(--capy-info);
+    background: var(--capy-info-bg);
+  }
+  .capy-pill--warning {
+    color: var(--capy-warning);
+    background: var(--capy-warning-bg);
+  }
+  .capy-pill--danger {
+    color: var(--capy-danger);
+    background: var(--capy-danger-bg);
+  }
+  .capy-pill--primary {
+    color: var(--capy-primary-ink);
+    background: var(--capy-primary-soft);
+  }
+  .capy-pill--muted {
+    color: #6f6c87;
+    background: var(--capy-tab);
+  }
+
+  /* ---------- Botones ---------- */
+  .capy-btn {
+    border-radius: 10px;
+    min-height: var(--capy-ctl-h);
+    padding: 0 15px;
+    font-weight: 700;
+    font-size: 14px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-ink-2);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    cursor: pointer;
+  }
+  .capy-btn--primary {
+    background: var(--capy-primary);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(84, 87, 224, 0.25);
+  }
+  .capy-btn--icon {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+    background: var(--capy-bg);
+    color: var(--capy-ink-3);
+    font-weight: 800;
+    font-size: 16px;
+  }
+
+  /* ---------- Tabs segmentadas ---------- */
+  .capy-tabs {
+    position: relative;
+    display: flex;
+    gap: 4px;
+    background: var(--capy-tab);
+    padding: 4px;
+    border-radius: 11px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .capy-tab {
+    position: relative;
+    z-index: 1;
+    font-weight: 700;
+    font-size: 13px;
+    color: #6f6c87;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 15px;
+    white-space: nowrap;
+  }
+  /* El fondo activo lo provee el indicador deslizante (.capy-tabs__indicator);
+     la tab activa sólo cambia peso y color. */
+  .capy-tab--on {
+    font-weight: 800;
+    color: var(--capy-primary-ink);
+  }
+
+  /* ---------- Cuerpo detalle (grid + panel) ---------- */
+  /* Panel de contexto a la IZQUIERDA (como el diseño de referencia), contenido a la derecha. */
+  .capy-detail-body {
+    display: grid;
+    grid-template-columns: 320px 1fr;
+    gap: 16px;
+    flex: 1;
+    min-height: 0;
+  }
+  .capy-detail-body--collapsed {
+    grid-template-columns: 58px 1fr;
+  }
+  .capy-detail-content {
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+  }
+  /* Detalle de persona: stats, listas, horario, key-value (perspectivas). */
+  .capy-detail-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .capy-statgrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 14px;
+  }
+  .capy-statcard {
+    padding: 15px 18px;
+  }
+  .capy-statcard__v {
+    font-weight: 800;
+    font-size: 24px;
+    color: var(--capy-ink);
+    margin-top: 4px;
+  }
+  .capy-statcard__n {
+    font-size: 12px;
+    margin-top: 2px;
+  }
+  .capy-grid2col {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .capy-stacklist {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .capy-stacklist--muted {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--capy-ink-3);
+  }
+  .capy-week {
+    display: flex;
+    flex-direction: column;
+  }
+  .capy-week__row {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 12px;
+    padding: 11px 0;
+    border-top: 1px solid var(--capy-divider);
+    align-items: start;
+  }
+  .capy-week__row:first-child {
+    border-top: none;
+  }
+  .capy-week__day {
+    font-weight: 800;
+    font-size: 12px;
+    color: var(--capy-muted-2);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding-top: 3px;
+  }
+  .capy-week__blocks {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .capy-week__block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--capy-primary-soft);
+    border-radius: 9px;
+    padding: 7px 11px;
+  }
+  .capy-kv {
+    display: flex;
+    flex-direction: column;
+  }
+  .capy-kv__row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    padding: 11px 2px;
+    border-top: 1px solid var(--capy-divider);
+  }
+  .capy-kv__row:first-child {
+    border-top: none;
+  }
+  .capy-carrera__row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .capy-carrera__meta {
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--capy-ink-3);
+    margin-top: 6px;
+  }
+  .capy-minis {
+    display: flex;
+    gap: 8px;
+  }
+  .capy-mini {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    background: var(--capy-soft);
+    border-radius: 10px;
+    padding: 9px 4px;
+  }
+  .capy-mini b {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--capy-primary-ink);
+  }
+  .capy-mini span {
+    font-weight: 700;
+    font-size: 10.5px;
+    color: var(--capy-muted);
+  }
+  .capy-dot--success {
+    background: var(--capy-success);
+  }
+  .capy-dot--warning {
+    background: var(--capy-warning);
+  }
+  .capy-dot--danger {
+    background: var(--capy-danger);
+  }
+  .capy-dot--info {
+    background: var(--capy-info);
+  }
+
+  .capy-grid2x2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 14px;
+    min-height: 0;
+  }
+  .capy-panelcard {
+    padding: 18px 20px;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+  .capy-panelcard__head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 11px;
+  }
+  .capy-panelcard__head > span:first-child {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--capy-ink);
+  }
+  .capy-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .capy-divider {
+    height: 1px;
+    background: var(--capy-divider);
+  }
+  .capy-muted {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--capy-muted);
+  }
+  .capy-strong {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--capy-ink);
+  }
+  .capy-link {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--capy-primary-ink);
+    text-decoration: none;
+    background: none;
+    border: 0;
+  }
+
+  /* ---------- Tabla simple ---------- */
+  .capy-tbl {
+    display: flex;
+    flex-direction: column;
+  }
+  .capy-tbl__row {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1.1fr 0.9fr 96px;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+    border-radius: 11px;
+  }
+  .capy-tbl__row:nth-child(even) {
+    background: var(--capy-surface);
+  }
+  .capy-tbl__head {
+    display: grid;
+    grid-template-columns: 1.6fr 1fr 1.1fr 0.9fr 96px;
+    column-gap: 12px;
+    padding: 0 14px 8px;
+  }
+  .capy-tbl__head span {
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--capy-muted-2);
+    text-transform: uppercase;
+  }
+
+  /* ---------- Panel de carrera (derecha, fijo + plegable) ---------- */
+  .capy-carrera {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .capy-carrera__head {
+    padding: 16px 17px 14px;
+    background: var(--capy-surface);
+    border-bottom: 1px solid var(--capy-line);
+  }
+  .capy-carrera__title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .capy-carrera__name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .capy-carrera__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--capy-card);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .capy-carrera__name b {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--capy-ink);
+    line-height: 1.1;
+  }
+  .capy-carrera__fold {
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-muted);
+    font-weight: 800;
+    font-size: 13px;
+    flex: none;
+  }
+  .capy-carrera__body {
+    padding: 14px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: auto;
+    flex: 1;
+  }
+  .capy-ct {
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+    color: var(--capy-muted-2);
+    text-transform: uppercase;
+  }
+  .capy-avance {
+    background: var(--capy-soft);
+    border: 1.5px solid var(--capy-divider);
+    border-radius: 11px;
+    padding: 11px 13px;
+  }
+  .capy-avance__bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--capy-primary-soft);
+    margin: 6px 0 8px;
+    overflow: hidden;
+  }
+  .capy-avance__bar > div {
+    height: 100%;
+    background: var(--capy-primary);
+    border-radius: 999px;
+  }
+  .capy-qa {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    background: var(--capy-soft);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 10px;
+    padding: 8px 11px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+    text-align: left;
+  }
+  .capy-vto {
+    margin-top: auto;
+    background: var(--capy-warning-bg);
+    border-radius: 11px;
+    padding: 10px 13px;
+  }
+  .capy-changer {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    background: var(--capy-card);
+    color: var(--capy-primary-ink);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 8px;
+    padding: 3px 9px;
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .capy-carrera__head {
+    position: relative;
+  }
+  .capy-pop {
+    position: absolute;
+    top: 100%;
+    left: 15px;
+    right: 15px;
+    margin-top: 6px;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(60, 55, 110, 0.24);
+    z-index: 20;
+    overflow: hidden;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  .capy-pop__item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+  }
+  .capy-pop__item:hover {
+    background: var(--capy-surface);
+  }
+  .capy-pop__item--on {
+    background: var(--capy-primary-soft);
+  }
+
+  /* ---------- Dropdown select Suave (CapyDropdown) ---------- */
+  .capy-menu {
+    position: absolute;
+    left: 0;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-line);
+    border-radius: 11px;
+    box-shadow: 0 14px 34px rgba(60, 55, 110, 0.22);
+    z-index: 20;
+    overflow-y: auto;
+    max-height: 260px;
+    padding: 6px;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  .capy-menu__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .capy-menu__item:hover {
+    background: var(--capy-surface);
+  }
+  .capy-menu__item--on {
+    color: var(--capy-primary-ink);
+    background: var(--capy-primary-soft);
+  }
+
+  /* ---------- Timeline (historial) ---------- */
+  .capy-tl-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    margin-top: 4px;
+    flex: none;
+  }
+  .capy-tl-line {
+    flex: 1;
+    width: 2px;
+    background: var(--capy-line);
+    margin: 3px auto 0;
+  }
+
+  /* ---------- Panel plegado (tira) ---------- */
+  .capy-carrera-strip {
+    width: 58px;
+    flex: none;
+    padding: 14px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  /* Avance en el panel plegado: badge derecho y legible (el nombre va en el */
+  /* tooltip del ícono, no rotado de costado). */
+  .capy-carrera-strip__av {
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--capy-primary-ink);
+    background: var(--capy-primary-soft);
+    border-radius: 8px;
+    padding: 4px 7px;
+  }
+  .capy-fab {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    border: none;
+    background: var(--capy-primary);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(84, 87, 224, 0.3);
+  }
+  .capy-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 999px;
+  }
+
+  /* ---------- Panel contextual del rail (plegable) ---------- */
+  /* Slot del panel contextual: colapso de ancho suave (plegar/desplegar real) */
+  .capy-ctxslot {
+    position: relative;
+    flex: none;
+    width: 258px;
+    overflow: hidden;
+    background: var(--capy-card);
+    border-right: 1px solid var(--capy-line);
+    transition: width var(--capy-dur-base) var(--capy-ease);
+  }
+  .capy-ctxslot.is-collapsed {
+    width: 44px;
+  }
+  .capy-ctxslot__inner {
+    width: 258px;
+    height: 100%;
+    transition: opacity var(--capy-dur-fast) ease;
+  }
+  .capy-ctxslot.is-collapsed .capy-ctxslot__inner {
+    opacity: 0;
+  }
+  .capy-ctxslot__reopen {
+    position: absolute;
+    top: 16px;
+    left: 6px;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-primary);
+    font-weight: 800;
+    font-size: 15px;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--capy-dur-fast) ease;
+    z-index: 2;
+  }
+  .capy-ctxslot.is-collapsed .capy-ctxslot__reopen {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: var(--capy-dur-fast);
+  }
+  /* side="right": after the content (flex order), divider on the left edge. */
+  .capy-ctxslot.capy-ctxslot--right {
+    order: 1;
+    border-right: 0;
+    border-left: 1px solid var(--capy-line);
+  }
+  /* Standalone CapyContextPanel on the right (inside the slot the slot owns the divider). */
+  .capy-ctxpanel.capy-ctxpanel--right {
+    order: 1;
+    border-left: 1px solid var(--capy-line);
+  }
+
+  .capy-ctxpanel {
+    width: 258px;
+    flex: none;
+    background: var(--capy-card);
+    padding: 18px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    height: 100%;
+    /* La transición vive en el base (no en .is-collapsed) para que anime en AMBOS sentidos:
+       al plegar y al desplegar. React reusa el mismo <aside>, solo cambia la clase. */
+    transition:
+      width var(--capy-dur-base) var(--capy-ease),
+      padding var(--capy-dur-base) var(--capy-ease);
+  }
+  .capy-ctxpanel__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .capy-ctxpanel__head > span {
+    font-weight: 800;
+    font-size: 19px;
+    color: var(--capy-ink);
+  }
+  .capy-ctxsearch {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--capy-soft);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 9px;
+    padding: 8px 11px;
+    color: var(--capy-muted-2);
+    font-weight: 600;
+    font-size: 12px;
+  }
+  .capy-ctxitem {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 9px 12px;
+    border-radius: 9px;
+    font-weight: 700;
+    font-size: 13.5px;
+    color: var(--capy-ink-2);
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+  }
+  /* El fondo del activo lo provee el indicador deslizante (.capy-ctxlist__indicator);
+     el ítem sólo cambia color/peso. Unifica rail y panel con el mismo pill lavanda. */
+  .capy-ctxitem--on {
+    background: transparent;
+    color: var(--capy-primary-ink);
+  }
+  .capy-ctxrec {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 7px 10px;
+    border-radius: 9px;
+    background: transparent;
+    border: 0;
+    width: 100%;
+    text-align: left;
+  }
+  /* Recientes activo: mismo tratamiento que el ítem normal; el pill deslizante da el fondo. */
+  .capy-ctxrec--on {
+    background: transparent;
+  }
+  .capy-ctxrec__av {
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 10px;
+    flex: none;
+  }
+  .capy-ctxreopen {
+    width: 40px;
+    flex: none;
+    background: var(--capy-card);
+    border-right: 1px solid var(--capy-line);
+    padding: 16px 0;
+    display: flex;
+    justify-content: center;
+  }
+  .capy-hint {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    background: var(--capy-surface);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--capy-ink-3);
+    line-height: 1.45;
+    margin-top: auto;
+  }
+
+  /* ---------- Listado de personas ---------- */
+  .capy-title {
+    font-weight: 800;
+    font-size: 26px;
+    color: var(--capy-ink);
+  }
+  .capy-persp {
+    display: flex;
+    gap: 4px;
+    background: var(--capy-tab);
+    padding: 4px;
+    border-radius: 11px;
+    width: fit-content;
+    max-width: 100%;
+    overflow-x: auto;
+  }
+  .capy-persp__btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 13px;
+    color: #6f6c87;
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 14px;
+    white-space: nowrap;
+  }
+  .capy-persp__btn--on {
+    font-weight: 800;
+    color: var(--capy-primary-ink);
+    background: var(--capy-card);
+    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.08);
+  }
+  .capy-persp__n {
+    font-weight: 800;
+    font-size: 11px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--capy-border);
+    color: #6f6c87;
+  }
+  .capy-persp__btn--on .capy-persp__n {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  .capy-filters {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex-wrap: wrap;
+  }
+  .capy-filterchip {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 9px;
+    padding: 8px 12px;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink-2);
+  }
+  .capy-ptbl__head,
+  .capy-ptbl__row {
+    display: grid;
+    grid-template-columns: 1.8fr 1.1fr 1.5fr 1fr 100px;
+    align-items: center;
+    column-gap: 14px;
+  }
+  .capy-ptbl__head {
+    padding: 0 16px 10px;
+  }
+  .capy-ptbl__head span {
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    color: var(--capy-muted-2);
+    text-transform: uppercase;
+  }
+  .capy-ptbl__row {
+    padding: 12px 16px;
+    border-radius: 11px;
+  }
+  .capy-ptbl__row:nth-child(even) {
+    background: var(--capy-surface);
+  }
+  .capy-ptbl__person {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-width: 0;
+  }
+  .capy-ptbl__av {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    flex: none;
+  }
+  .capy-pag {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 18px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .capy-pag__btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 9px;
+    padding: 7px 13px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+  }
+  .capy-select {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 9px;
+    padding: 7px 11px;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink-2);
+  }
+
+  /* ---------- Modal ---------- */
+  .capy-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 39, 64, 0.42);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 24px;
+  }
+  .capy-modal {
+    position: relative;
+    width: 760px;
+    max-width: 100%;
+    max-height: 86vh;
+    background: var(--capy-card);
+    border-radius: 20px;
+    box-shadow: 0 30px 70px rgba(20, 16, 40, 0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .capy-modal--sm {
+    width: 460px;
+  }
+  .capy-modal--lg {
+    width: 980px;
+  }
+  .capy-modal--full {
+    position: fixed;
+    inset: 0;
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+  }
+  .capy-modal.capy-modal--origin {
+    animation: capy-origin-pop var(--capy-dur-base) var(--capy-ease);
+  }
+
+  /* ---------- Offcanvas (drawer lateral) ---------- */
+  .capy-off-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 39, 64, 0.42);
+    z-index: 60;
+    display: flex;
+    justify-content: flex-end;
+    animation: capy-fade var(--capy-dur-fast) ease-out;
+  }
+  .capy-off {
+    width: 440px;
+    max-width: 92vw;
+    height: 100%;
+    background: var(--capy-card);
+    box-shadow: -14px 0 44px rgba(20, 16, 40, 0.3);
+    display: flex;
+    flex-direction: column;
+    animation: capy-slide-right var(--capy-dur-base) var(--capy-ease);
+  }
+  .capy-off__head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--capy-divider);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex: none;
+  }
+  .capy-off__body {
+    padding: 18px 22px;
+    overflow: auto;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .capy-off__foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--capy-divider);
+    background: var(--capy-surface);
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+    flex: none;
+  }
+  .capy-modal__head {
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--capy-divider);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex: none;
+  }
+  .capy-modal__title {
+    font-weight: 800;
+    font-size: 19px;
+    color: var(--capy-ink);
+  }
+  .capy-modal__sub {
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--capy-muted);
+    margin-top: 2px;
+  }
+  .capy-modal__x {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: none;
+    background: var(--capy-bg);
+    color: var(--capy-ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .capy-modal__body {
+    padding: 18px 22px;
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    min-height: 0;
+  }
+  .capy-modal__foot {
+    padding: 14px 22px;
+    border-top: 1px solid var(--capy-divider);
+    background: var(--capy-surface);
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
+    flex: none;
+  }
+  .capy-mrow {
+    display: grid;
+    grid-template-columns: 24px 1.5fr 1.3fr 90px;
+    align-items: center;
+    column-gap: 12px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--capy-border);
+    border-radius: 12px;
+  }
+  .capy-mrow--on {
+    border-color: var(--capy-primary);
+    background: var(--capy-surface);
+  }
+  .capy-msel {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--capy-card);
+    border: 1.5px solid #e4e0f3;
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink);
+  }
+
+  /* ---------- Confirm ---------- */
+  .capy-confirm__icon {
+    width: 56px;
+    height: 56px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 2px auto 10px;
+  }
+  .capy-confirm__title {
+    font-weight: 800;
+    font-size: 18px;
+    color: var(--capy-ink);
+    text-align: center;
+  }
+  .capy-confirm__msg {
+    font-weight: 600;
+    font-size: 13.5px;
+    color: var(--capy-muted);
+    text-align: center;
+    line-height: 1.5;
+    margin-top: 6px;
+  }
+  .capy-btn--danger {
+    background: var(--capy-danger);
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(176, 34, 64, 0.22);
+  }
+  .capy-btn--success {
+    background: var(--capy-success);
+    color: #fff;
+    border-color: transparent;
+  }
+  .capy-btn--warning {
+    background: var(--capy-warning);
+    color: #fff;
+    border-color: transparent;
+  }
+  .capy-btn--info {
+    background: var(--capy-info);
+    color: #fff;
+    border-color: transparent;
+  }
+  .capy-btn--tonal {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    border-color: transparent;
+  }
+  .capy-btn--ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--capy-ink-2);
+  }
+  .capy-btn--sm {
+    min-height: var(--capy-ctl-h-sm);
+    padding: 0 12px;
+    font-size: 12.5px;
+    border-radius: 9px;
+  }
+  .capy-btn--lg {
+    min-height: var(--capy-ctl-h-lg);
+    padding: 0 20px;
+    font-size: 15px;
+    border-radius: 12px;
+  }
+  .capy-btn--iconbtn {
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    justify-content: center;
+  }
+  .capy-btn--outline-primary {
+    background: var(--capy-card);
+    border-color: var(--capy-primary);
+    color: var(--capy-primary-ink);
+  }
+  .capy-btn--outline-success {
+    background: var(--capy-card);
+    border-color: var(--capy-success);
+    color: var(--capy-success);
+  }
+  .capy-btn--outline-warning {
+    background: var(--capy-card);
+    border-color: var(--capy-warning);
+    color: var(--capy-warning);
+  }
+  .capy-btn--outline-danger {
+    background: var(--capy-card);
+    border-color: var(--capy-danger);
+    color: var(--capy-danger);
+  }
+  .capy-btn--tonal-primary {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    border-color: transparent;
+  }
+  .capy-btn--tonal-success {
+    background: var(--capy-success-bg);
+    color: var(--capy-success);
+    border-color: transparent;
+  }
+  .capy-btn--tonal-warning {
+    background: var(--capy-warning-bg);
+    color: var(--capy-warning);
+    border-color: transparent;
+  }
+  .capy-btn--tonal-danger {
+    background: var(--capy-danger-bg);
+    color: var(--capy-danger);
+    border-color: transparent;
+  }
+
+  /* ---------- Animaciones ---------- */
+  .capy-modal-overlay {
+    animation: capy-fade var(--capy-dur-fast) ease-out;
+  }
+  .capy-modal {
+    animation: capy-pop var(--capy-dur-base) var(--capy-ease);
+  }
+  .capy-ctxpanel,
+  .capy-carrera,
+  .capy-carrera-strip {
+    animation: capy-slide-in var(--capy-dur-fast) ease-out;
+  }
+  .capy-btn,
+  .capy-qa,
+  .capy-rail__item,
+  .capy-tab,
+  .capy-persp__btn,
+  .capy-fab,
+  .capy-carrera__fold,
+  .capy-iconbtn {
+    transition:
+      transform 0.08s ease,
+      background var(--capy-dur-fast) ease,
+      color var(--capy-dur-fast) ease,
+      box-shadow var(--capy-dur-fast) ease;
+  }
+  .capy-btn:active,
+  .capy-qa:active,
+  .capy-fab:active,
+  .capy-iconbtn:active {
+    transform: scale(0.95);
+  }
+  /* Hover: lift sutil (sólo si no está presionado ni deshabilitado). */
+  .capy-btn:hover:not(:active):not(:disabled),
+  .capy-iconbtn:hover:not(:active):not(:disabled),
+  .capy-fab:hover:not(:active):not(:disabled) {
+    transform: translateY(-1px);
+  }
+  .capy-btn--primary:hover:not(:active):not(:disabled) {
+    box-shadow: 0 6px 16px rgba(84, 87, 224, 0.32);
+  }
+  /* Cards interactivas: opt-in con .capy-card--hoverable (no se fuerza en cards de display). */
+  .capy-card--hoverable {
+    cursor: pointer;
+    transition:
+      transform var(--capy-dur-fast) var(--capy-ease),
+      box-shadow var(--capy-dur-fast) var(--capy-ease);
+  }
+  .capy-card--hoverable:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 2px 4px rgba(60, 55, 110, 0.08),
+      0 12px 28px rgba(60, 55, 110, 0.12);
+  }
+
+  /* Accesibilidad: sin movimiento, se apagan lifts y press (se mantiene el cambio de color/sombra). */
+  @media (prefers-reduced-motion: reduce) {
+    .capy-btn:hover:not(:active):not(:disabled),
+    .capy-iconbtn:hover:not(:active):not(:disabled),
+    .capy-fab:hover:not(:active):not(:disabled),
+    .capy-card--hoverable:hover {
+      transform: none;
+    }
+    .capy-btn:active,
+    .capy-qa:active,
+    .capy-fab:active,
+    .capy-iconbtn:active {
+      transform: none;
+    }
+  }
+
+  /* ---------- Segmentado reutilizable ---------- */
+  /* align-self: flex-start → en contenedores flex-column (que estiran por */
+  /* defecto) el segmentado hugs su contenido en vez de ocupar todo el ancho. */
+  /* overflow visible (NO overflow-x:auto: por spec fuerza overflow-y:auto, que */
+  /* recortaba el tooltip de arriba y metía un scroll fantasma). flex-wrap deja */
+  /* que, si hay muchos tabs, bajen de línea en vez de scrollear. */
+  .capy-seg {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-self: flex-start;
+    gap: 4px;
+    background: var(--capy-tab);
+    padding: 4px;
+    border-radius: 11px;
+    max-width: 100%;
+    overflow: visible;
+  }
+  .capy-seg__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-muted);
+    background: transparent;
+    border: 0;
+    border-radius: 8px;
+    padding: 7px 13px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .capy-seg__btn:focus {
+    outline: none;
+  }
+  .capy-seg__btn:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 1px;
+  }
+  .capy-seg__btn.is-on {
+    font-weight: 800;
+    color: var(--capy-primary-ink);
+    background: var(--capy-card);
+    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.1);
+  }
+  .capy-seg__ico {
+    display: flex;
+  }
+  .capy-seg__n {
+    font-weight: 800;
+    font-size: 11px;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--capy-border);
+    color: var(--capy-muted);
+  }
+  .capy-seg__btn.is-on .capy-seg__n {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  /* Color por tab: el fondo/texto van con el color del tab y el badge hace juego. */
+  .capy-seg__btn.is-on[data-color="success"] {
+    color: var(--capy-success);
+    background: var(--capy-success-bg);
+  }
+  .capy-seg__btn.is-on[data-color="warning"] {
+    color: var(--capy-warning);
+    background: var(--capy-warning-bg);
+  }
+  .capy-seg__btn.is-on[data-color="danger"] {
+    color: var(--capy-danger);
+    background: var(--capy-danger-bg);
+  }
+  .capy-seg__btn.is-on[data-color="info"] {
+    color: var(--capy-info);
+    background: var(--capy-info-bg);
+  }
+  .capy-seg__btn.is-on[data-color="success"] .capy-seg__n {
+    background: var(--capy-success);
+    color: #fff;
+  }
+  .capy-seg__btn.is-on[data-color="warning"] .capy-seg__n {
+    background: var(--capy-warning);
+    color: #fff;
+  }
+  .capy-seg__btn.is-on[data-color="danger"] .capy-seg__n {
+    background: var(--capy-danger);
+    color: #fff;
+  }
+  .capy-seg__btn.is-on[data-color="info"] .capy-seg__n {
+    background: var(--capy-info);
+    color: #fff;
+  }
+
+  /* ---------- Gallery de componentes ---------- */
+  .capy-gal {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .capy-gal__sec {
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+  .capy-gal__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .capy-gal__row--top {
+    align-items: flex-start;
+  }
+  .capy-gal__sub {
+    font-weight: 800;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--capy-muted-2);
+    text-transform: uppercase;
+  }
+  .capy-gal__lead {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--capy-muted);
+    max-width: 640px;
+    line-height: 1.5;
+  }
+  .capy-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-width: 340px;
+  }
+  .capy-field > label {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink-2);
+  }
+  .capy-input {
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 10px;
+    height: var(--capy-ctl-h);
+    padding: 0 12px;
+    font: 600 13px var(--capy-font);
+    color: var(--capy-ink);
+    outline: none;
+    width: 100%;
+    /* El ring de foco crece suave en vez de aparecer de golpe. */
+    transition:
+      border-color var(--capy-dur-fast) ease,
+      box-shadow var(--capy-dur-fast) ease;
+  }
+  .capy-input::placeholder {
+    color: var(--capy-muted-2);
+  }
+  .capy-input:focus {
+    border-color: var(--capy-primary);
+    box-shadow: 0 0 0 3px rgba(84, 87, 224, 0.14);
+  }
+  .capy-input--ok {
+    border-color: var(--capy-success);
+  }
+  .capy-input--ok:focus {
+    border-color: var(--capy-success);
+    box-shadow: 0 0 0 3px rgba(23, 138, 78, 0.15);
+  }
+  .capy-input--err {
+    border-color: var(--capy-danger);
+  }
+  .capy-input--err:focus {
+    border-color: var(--capy-danger);
+    box-shadow: 0 0 0 3px rgba(176, 34, 64, 0.15);
+  }
+  .capy-input:disabled {
+    background: var(--capy-soft);
+    color: var(--capy-muted);
+    cursor: not-allowed;
+  }
+  textarea.capy-input {
+    height: auto;
+    resize: vertical;
+    min-height: 64px;
+    padding: 10px 12px;
+    line-height: 1.5;
+  }
+  /* Escala de tamaño del input (misma que botones/selects). */
+  .capy-input--sm {
+    height: var(--capy-ctl-h-sm);
+    padding: 0 10px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+  .capy-input--lg {
+    height: var(--capy-ctl-h-lg);
+    padding: 0 14px;
+    font-size: 14.5px;
+  }
+  /* Input numérico/corto: angosto y centrado (notas, cantidades en celdas). */
+  .capy-input--num {
+    width: 84px;
+    text-align: center;
+  }
+  /* Demo de la escala de tamaños (input + select + botón, uno por fila). */
+  .capy-sizes {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .capy-sizes__row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .capy-sizes__tag {
+    width: 60px;
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--capy-muted-2);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .capy-sizes__row > .capy-input {
+    width: 200px;
+  }
+  .capy-sizes__sel {
+    width: 200px;
+  }
+  .capy-field--sel {
+    max-width: 380px;
+  }
+  /* Ítem rico para selects con menú personalizado (ícono + título + subinfo). */
+  .capy-optrich {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .capy-optrich__ico {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary);
+  }
+  .capy-optrich__t {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--capy-ink);
+    line-height: 1.2;
+  }
+  .capy-optrich__s {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--capy-muted);
+  }
+  select.capy-input {
+    cursor: pointer;
+    appearance: none;
+    background-image:
+      linear-gradient(45deg, transparent 50%, var(--capy-muted-2) 50%),
+      linear-gradient(135deg, var(--capy-muted-2) 50%, transparent 50%);
+    background-position:
+      calc(100% - 15px) center,
+      calc(100% - 10px) center;
+    background-size:
+      5px 5px,
+      5px 5px;
+    background-repeat: no-repeat;
+    padding-right: 28px;
+  }
+  .capy-help {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-weight: 700;
+    font-size: 11.5px;
+  }
+  .capy-help--ok {
+    color: var(--capy-success);
+  }
+  .capy-help--err {
+    color: var(--capy-danger);
+  }
+  .capy-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+    cursor: pointer;
+  }
+  .capy-check input[type="checkbox"],
+  .capy-check input[type="radio"],
+  .capy-checkcard input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    border-radius: 6px;
+    cursor: pointer;
+    position: relative;
+    transition:
+      background var(--capy-dur-fast),
+      border-color var(--capy-dur-fast);
+  }
+  .capy-check input[type="radio"] {
+    border-radius: 999px;
+  }
+  .capy-check input:checked,
+  .capy-checkcard input:checked {
+    background: var(--capy-primary);
+    border-color: var(--capy-primary);
+  }
+  .capy-check input[type="checkbox"]:checked::after,
+  .capy-checkcard input[type="checkbox"]:checked::after {
+    content: "";
+    position: absolute;
+    left: 6px;
+    top: 2.5px;
+    width: 4px;
+    height: 9px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+  .capy-check input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: 999px;
+    background: #fff;
+  }
+  .capy-check input:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
+
+  /* Input de fecha/hora nativo */
+  .capy-date {
+    cursor: pointer;
+  }
+  .capy-date::-webkit-calendar-picker-indicator {
+    cursor: pointer;
+    opacity: 0.55;
+  }
+  .capy-date::-webkit-calendar-picker-indicator:hover {
+    opacity: 1;
+  }
+  .capy-switch {
+    position: relative;
+    display: inline-block;
+    width: 42px;
+    height: 24px;
+    flex: none;
+  }
+  .capy-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  .capy-switch__track {
+    position: absolute;
+    inset: 0;
+    background: var(--capy-border);
+    border-radius: 999px;
+    transition: background var(--capy-dur-fast);
+    cursor: pointer;
+  }
+  .capy-switch__track::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 18px;
+    height: 18px;
+    border-radius: 999px;
+    background: var(--capy-card);
+    transition: transform var(--capy-dur-fast);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  .capy-switch input:checked + .capy-switch__track {
+    background: var(--capy-primary);
+  }
+  .capy-switch input:checked + .capy-switch__track::before {
+    transform: translateX(18px);
+  }
+
+  /* ---------- Skeleton ---------- */
+  .capy-sk {
+    background: linear-gradient(
+      90deg,
+      var(--capy-sk-base) 25%,
+      var(--capy-sk-shine) 37%,
+      var(--capy-sk-base) 63%
+    );
+    background-size: 400% 100%;
+    animation: capy-shimmer 1.4s ease infinite;
+    border-radius: 8px;
+    display: block;
+  }
+
+  /* ---------- Toast Suave (sistema 100% custom) ---------- */
+  .capy-toast {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-line);
+    border-radius: 13px;
+    box-shadow: 0 14px 34px rgba(60, 55, 110, 0.22);
+    padding: 11px 13px;
+    min-width: 260px;
+    max-width: 380px;
+    font-family: var(--capy-font);
+  }
+  .capy-toast__icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .capy-toast__msg {
+    flex: 1;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink);
+    line-height: 1.35;
+  }
+  .capy-toast__x {
+    border: none;
+    background: transparent;
+    color: var(--capy-muted-2);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+    flex: none;
+  }
+  .capy-toast--in {
+    animation: capy-toast-in var(--capy-dur-base) var(--capy-ease);
+  }
+  .capy-toast--out {
+    animation: capy-toast-out var(--capy-dur-fast) ease forwards;
+  }
+  .capy-toasts {
+    position: fixed;
+    top: 16px;
+    right: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    z-index: 80;
+    pointer-events: none;
+    max-width: 92vw;
+  }
+  .capy-toasts > * {
+    pointer-events: auto;
+  }
+
+  /* ---------- Alerta / banner (reutilizable) ---------- */
+  .capy-alert {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .capy-alert__ico {
+    flex: none;
+    margin-top: 1px;
+  }
+  .capy-alert__title {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--capy-ink);
+  }
+  .capy-alert__msg {
+    font-weight: 600;
+    font-size: 12.5px;
+    color: var(--capy-ink-3);
+    margin-top: 2px;
+    line-height: 1.45;
+  }
+  .capy-alert--info {
+    background: var(--capy-info-bg);
+  }
+  .capy-alert--success {
+    background: var(--capy-success-bg);
+  }
+  .capy-alert--warning {
+    background: var(--capy-warning-bg);
+  }
+  .capy-alert--danger {
+    background: var(--capy-danger-bg);
+  }
+
+  /* ---------- Spinner / modal de carga ---------- */
+  .capy-spinner {
+    width: 46px;
+    height: 46px;
+    border-radius: 999px;
+    border: 4px solid var(--capy-primary-soft);
+    border-top-color: var(--capy-primary);
+    animation: capy-spin 0.8s linear infinite;
+  }
+  .capy-spinner--sm {
+    width: 20px;
+    height: 20px;
+    border-width: 2.5px;
+  }
+  .capy-loading-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(42, 39, 64, 0.42);
+    z-index: 65;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: capy-fade var(--capy-dur-fast) ease-out;
+  }
+  .capy-loading {
+    background: var(--capy-card);
+    border-radius: 18px;
+    box-shadow: 0 24px 60px rgba(20, 16, 40, 0.3);
+    padding: 28px 36px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  .capy-loading__msg {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--capy-ink);
+  }
+
+  /* ---------- Shape sheet (container transform: el botón se transforma en panel) ---------- */
+  .capy-shape {
+    position: relative;
+    width: 52px;
+    height: 52px;
+    border-radius: 999px;
+    background: var(--capy-primary);
+    box-shadow:
+      0 4px 8px rgba(84, 87, 224, 0.26),
+      0 10px 24px rgba(84, 87, 224, 0.2);
+    overflow: hidden;
+    transition:
+      width var(--capy-dur-slow) var(--capy-ease),
+      height var(--capy-dur-slow) var(--capy-ease),
+      border-radius var(--capy-dur-slow) var(--capy-ease),
+      background var(--capy-dur-base) ease,
+      box-shadow var(--capy-dur-base) ease;
+  }
+  .capy-shape--open {
+    border-radius: 16px;
+    background: var(--capy-card);
+    box-shadow: 0 18px 44px rgba(60, 55, 110, 0.24);
+    border: 1.5px solid var(--capy-line);
+  }
+  .capy-shape__fab {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    color: #fff;
+    transition: opacity var(--capy-dur-fast) ease;
+  }
+  .capy-shape__sheet {
+    position: absolute;
+    inset: 0;
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: opacity var(--capy-dur-base) ease 0.1s;
+  }
+  .capy-shape__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .capy-shape__title {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--capy-ink);
+  }
+  .capy-shape__close {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--capy-line);
+    background: var(--capy-card);
+    color: var(--capy-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .capy-shape__body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+  }
+
+  /* ---------- Menú de cuenta ---------- */
+  .capy-acct {
+    position: fixed;
+    left: 100px;
+    bottom: 16px;
+    width: 290px;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    border-radius: 14px;
+    box-shadow: 0 18px 44px rgba(20, 16, 40, 0.28);
+    overflow: hidden;
+    z-index: 50;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  .capy-acct__head {
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--capy-divider);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .capy-acct__av {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    flex: none;
+  }
+  .capy-acct__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 10px 12px;
+    border: 0;
+    background: transparent;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--capy-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .capy-acct__item:hover {
+    background: var(--capy-surface);
+  }
+  .capy-acct__item svg {
+    flex: none;
+  }
+  .capy-acct__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+  }
+  .capy-acct__seg {
+    display: flex;
+    gap: 3px;
+    background: var(--capy-tab);
+    padding: 3px;
+    border-radius: 9px;
+  }
+  .capy-acct__seg button {
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--capy-muted);
+    background: transparent;
+    border: 0;
+    padding: 4px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .capy-acct__seg button.on {
+    color: var(--capy-primary-ink);
+    background: var(--capy-card);
+    box-shadow: 0 1px 3px rgba(47, 43, 61, 0.12);
+  }
+
+  /* ---------- Tooltip ---------- */
+  .capy-tip {
+    position: relative;
+    display: inline-flex;
+  }
+  .capy-tip__bubble {
+    position: absolute;
+    left: calc(100% + 10px);
+    top: 50%;
+    transform: translateY(-50%);
+    background: #2a2740;
+    color: #fff;
+    font-weight: 700;
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity var(--capy-dur-fast) ease;
+    z-index: 1000; /* por encima de ctxslot (60), modales (60-95) y toasts (80) */
+    box-shadow: 0 8px 20px rgba(20, 16, 40, 0.3);
+  }
+  .capy-tip[data-side="left"] .capy-tip__bubble {
+    left: auto;
+    right: calc(100% + 10px);
+  }
+  .capy-tip[data-side="top"] .capy-tip__bubble {
+    left: 50%;
+    right: auto;
+    top: auto;
+    bottom: calc(100% + 8px);
+    transform: translateX(-50%);
+  }
+  .capy-tip[data-side="bottom"] .capy-tip__bubble {
+    left: 50%;
+    right: auto;
+    top: calc(100% + 8px);
+    bottom: auto;
+    transform: translateX(-50%);
+  }
+  .capy-tip:hover {
+    z-index: 1000; /* el disparador sube de capa para que la burbuja no quede bajo hermanos posteriores */
+  }
+  .capy-tip:hover .capy-tip__bubble {
+    opacity: 1;
+  }
+
+  /* ---------- Tour (custom, sin librería) ---------- */
+  .capy-tour {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    pointer-events: none;
+  }
+  .capy-tour__hl {
+    position: fixed;
+    border-radius: 12px;
+    box-shadow: 0 0 0 9999px rgba(42, 39, 64, 0.55);
+    transition:
+      top var(--capy-dur-fast) ease,
+      left var(--capy-dur-fast) ease,
+      width var(--capy-dur-fast) ease,
+      height var(--capy-dur-fast) ease;
+  }
+  .capy-tour__pop {
+    position: fixed;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    border-radius: 14px;
+    box-shadow: 0 20px 50px rgba(20, 16, 40, 0.32);
+    padding: 16px 18px;
+    pointer-events: auto;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  .capy-tour__title {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--capy-ink);
+    padding-right: 22px;
+  }
+  .capy-tour__desc {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--capy-ink-3);
+    line-height: 1.5;
+    margin: 6px 0 12px;
+  }
+  .capy-tour__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .capy-tour__prog {
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--capy-muted-2);
+  }
+  .capy-tour__x {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    border: none;
+    background: transparent;
+    color: var(--capy-muted-2);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  /* ---------- Tabla custom (columnas fijas + drag scroll) ---------- */
+  .capy-tablewrap {
+    overflow: auto;
+    border-radius: 12px;
+  }
+  .capy-tablewrap.capy-grabbing {
+    cursor: grabbing;
+    user-select: none;
+  }
+  /* Ancho de contenido, SIN estirar: las columnas se pegan prolijas (el stretch */
+  /* era lo que dejaba el hueco gigante en Persona). Las fijas quedan clavadas a */
+  /* su ancho (ver width/maxWidth en JS). Si hay más ancho que contenido, sobra a */
+  /* la derecha (prolijo), no gaps raros entre columnas. */
+  /* width:100% → la tabla llena el ancho. Todas las celdas nowrap (hugs al */
+  /* contenido); la columna marcada .is-flex lleva width:100% y absorbe TODO el */
+  /* sobrante, así se estira parejo sin dejar huecos entre columnas. */
+  .capy-table2 {
+    border-collapse: separate;
+    border-spacing: 0;
+    width: 100%;
+    table-layout: auto;
+  }
+  .capy-table2 th,
+  .capy-table2 td {
+    padding: 13px 18px;
+    text-align: left;
+    white-space: nowrap;
+    vertical-align: middle;
+  }
+  .capy-table2 th.is-flex,
+  .capy-table2 td.is-flex {
+    white-space: normal;
+  }
+  .capy-table2 thead th {
+    position: sticky;
+    top: 0;
+    background: var(--capy-card);
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--capy-muted-2);
+    z-index: 2;
+    border-bottom: 1px solid var(--capy-divider);
+  }
+  .capy-table2 td {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+    background: var(--capy-card);
+  }
+  .capy-table2 tbody tr:nth-child(even) td {
+    background: var(--capy-surface);
+  }
+  .capy-table2--hover tbody tr:hover td {
+    background: var(--capy-primary-soft);
+  }
+  .capy-table2 .is-sticky {
+    position: sticky;
+    z-index: 1;
+  }
+  .capy-table2 thead th.is-sticky {
+    z-index: 4;
+  }
+  /* Una sola sombra en el borde sticky↔scroll: la dibuja la ÚLTIMA columna fija.
+     Las fijas del medio (y la col de checkbox) no, así no se apilan degradados. */
+  .capy-table2 td.is-sticky-last::after,
+  .capy-table2 th.is-sticky-last::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 16px;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(20, 16, 40, 0.06), transparent);
+  }
+
+  /* Acciones al hover de la fila (estilo Gmail) */
+  .capy-rowact-cell {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+  }
+  .capy-rowact {
+    display: flex;
+    gap: 5px;
+    justify-content: flex-end;
+    opacity: 0;
+    transition: opacity var(--capy-dur-fast);
+  }
+  .capy-table2 tbody tr:hover .capy-rowact {
+    opacity: 1;
+  }
+  .capy-rowact button {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .capy-rowact button:hover {
+    background: var(--capy-surface);
+    color: var(--capy-primary-ink);
+  }
+
+  /* Virtualización: filas de altura fija */
+  .capy-table2.is-virtual td {
+    padding-top: 0;
+    padding-bottom: 0;
+    vertical-align: middle;
+  }
+
+  /* Copiar por celda (hover sobre la celda, estilo consulta) */
+  .capy-cell {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 100%;
+  }
+  .capy-cell__v {
+    min-width: 0;
+  }
+  .capy-cell__copy {
+    opacity: 0;
+    border: none;
+    background: transparent;
+    color: var(--capy-muted-2);
+    cursor: pointer;
+    display: flex;
+    padding: 3px;
+    border-radius: 6px;
+    transition: opacity var(--capy-dur-fast);
+    flex: none;
+  }
+  .capy-table2 td:hover .capy-cell__copy {
+    opacity: 1;
+  }
+  .capy-cell__copy:hover {
+    background: var(--capy-surface);
+    color: var(--capy-primary-ink);
+  }
+
+  /* Columna de acciones fija a la derecha (siempre visible) */
+  .capy-actcol {
+    position: sticky;
+    right: 0;
+    z-index: 1;
+    text-align: right;
+  }
+  thead .capy-actcol {
+    z-index: 4;
+  }
+  .capy-actcol__in {
+    display: flex;
+    gap: 2px;
+    justify-content: flex-end;
+  }
+  .capy-actcol__in button {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    color: var(--capy-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .capy-actcol__in button:hover {
+    background: var(--capy-surface);
+    color: var(--capy-primary-ink);
+  }
+  /* padding general = 18px lateral; en una col de 44px ahogaba al checkbox. */
+  .capy-cbcol {
+    width: 46px;
+    min-width: 46px;
+    padding-left: 0;
+    padding-right: 0;
+    text-align: center;
+  }
+  .capy-cbcol label {
+    justify-content: center;
+    align-items: center;
+    margin: 0;
+    width: 100%;
+  }
+  .capy-table2 tbody tr.is-selected td {
+    background: var(--capy-primary-soft);
+  }
+  .capy-table2 tbody tr.is-rowsel {
+    cursor: pointer;
+  }
+  /* Barra de acciones masivas (cuando hay filas seleccionadas). */
+  .capy-bulkbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--capy-primary-soft);
+    border: 1px solid var(--capy-primary);
+    border-radius: 12px;
+    padding: 10px 14px;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--capy-primary-ink);
+  }
+  .capy-actcol::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 14px;
+    transform: translateX(-100%);
+    pointer-events: none;
+    background: linear-gradient(270deg, rgba(20, 16, 40, 0.06), transparent);
+  }
+
+  /* ---------- Visor de foto (anima desde el thumbnail) ---------- */
+  .capy-photo-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(20, 16, 40, 0.6);
+    z-index: 90;
+    opacity: 0;
+    transition: opacity var(--capy-dur-base) ease;
+    cursor: zoom-out;
+  }
+  .capy-photo-overlay.is-open {
+    opacity: 1;
+  }
+  .capy-photo-fly {
+    position: fixed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    overflow: hidden;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    transition:
+      top var(--capy-dur-slow) var(--capy-ease),
+      left var(--capy-dur-slow) var(--capy-ease),
+      width var(--capy-dur-slow) var(--capy-ease),
+      height var(--capy-dur-slow) var(--capy-ease),
+      border-radius var(--capy-dur-slow) var(--capy-ease),
+      font-size var(--capy-dur-slow) var(--capy-ease);
+  }
+  .capy-photo-fly img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---------- Wizard (pasos) ---------- */
+  .capy-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .capy-step {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .capy-step__dot {
+    width: 26px;
+    height: 26px;
+    border-radius: 999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 12px;
+    background: var(--capy-tab);
+    color: var(--capy-muted);
+    flex: none;
+  }
+  .capy-step--on .capy-step__dot {
+    background: var(--capy-primary);
+    color: #fff;
+  }
+  .capy-step--done .capy-step__dot {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  .capy-step__label {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-muted);
+    white-space: nowrap;
+  }
+  .capy-step--on .capy-step__label,
+  .capy-step--done .capy-step__label {
+    color: var(--capy-ink);
+  }
+  .capy-step__line {
+    flex: 1;
+    height: 2px;
+    background: var(--capy-divider);
+    min-width: 18px;
+    border-radius: 2px;
+  }
+  .capy-step__line.is-done {
+    background: var(--capy-primary);
+  }
+  .capy-step__dot--on {
+    background: var(--capy-primary);
+    color: #fff;
+  }
+  .capy-step__dot--done {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  .capy-wzdot {
+    width: 11px;
+    height: 11px;
+    border-radius: 999px;
+    background: var(--capy-tab);
+  }
+  .capy-wzdot.is-on {
+    background: var(--capy-primary);
+  }
+  .capy-wzdot.is-done {
+    background: var(--capy-primary-soft);
+  }
+
+  .capy-wz {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .capy-wz__content {
+    min-height: 56px;
+  }
+  .capy-wz__nav {
+    display: flex;
+    justify-content: space-between;
+    border-top: 1px solid var(--capy-divider);
+    padding-top: 14px;
+  }
+  .capy-wz--v {
+    flex-direction: row;
+    gap: 24px;
+    align-items: flex-start;
+  }
+  .capy-wz__rail {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 200px;
+    flex: none;
+  }
+  .capy-wz__vstep {
+    display: flex;
+    align-items: flex-start;
+    gap: 11px;
+    padding: 10px 11px;
+    border: none;
+    background: transparent;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+  }
+  .capy-wz__vstep.is-on {
+    background: var(--capy-primary-soft);
+  }
+  .capy-wz__vlabel {
+    display: flex;
+    flex-direction: column;
+  }
+  .capy-wz__vlabel b {
+    font-weight: 800;
+    font-size: 13.5px;
+    color: var(--capy-ink);
+  }
+  .capy-wz__vlabel span {
+    font-weight: 600;
+    font-size: 11.5px;
+    color: var(--capy-ink-3);
+  }
+  .capy-wz__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* Stepper moderno (horizontal): círculos con anillo + líneas que se llenan */
+  .capy-wz__steps {
+    display: flex;
+  }
+  .capy-wz__step {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    position: relative;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .capy-wz__step::before {
+    content: "";
+    position: absolute;
+    top: 16px;
+    right: 50%;
+    left: -50%;
+    height: 2.5px;
+    background: var(--capy-divider);
+    border-radius: 2px;
+  }
+  .capy-wz__step:first-child::before {
+    display: none;
+  }
+  .capy-wz__step.is-on::before,
+  .capy-wz__step.is-done::before {
+    background: var(--capy-primary);
+  }
+  .capy-wz__num {
+    width: 34px;
+    height: 34px;
+    border-radius: 999px;
+    background: var(--capy-card);
+    border: 2px solid var(--capy-border);
+    color: var(--capy-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 14px;
+    position: relative;
+    z-index: 1;
+    transition: all var(--capy-dur-fast) ease;
+  }
+  .capy-wz__step.is-on .capy-wz__num {
+    background: var(--capy-primary);
+    border-color: var(--capy-primary);
+    color: #fff;
+    box-shadow: 0 0 0 4px var(--capy-primary-soft);
+  }
+  .capy-wz__step.is-done .capy-wz__num {
+    background: var(--capy-primary);
+    border-color: var(--capy-primary);
+    color: #fff;
+  }
+  .capy-wz__st {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-muted);
+    text-align: center;
+  }
+  .capy-wz__ss {
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--capy-muted-2);
+    text-align: center;
+  }
+  .capy-wz__step.is-on .capy-wz__st,
+  .capy-wz__step.is-done .capy-wz__st {
+    color: var(--capy-ink);
+  }
+  .capy-wz__pane {
+    animation: capy-fade-up var(--capy-dur-base) ease;
+  }
+
+  /* ---------- Menú contextual custom ---------- */
+  .capy-ctxmenu {
+    position: fixed;
+    z-index: 95;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    border-radius: 12px;
+    box-shadow: 0 16px 40px rgba(20, 16, 40, 0.24);
+    padding: 6px;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  .capy-ctxmenu__item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    padding: 8px 11px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .capy-ctxmenu__item:hover {
+    background: var(--capy-surface);
+  }
+  .capy-ctxmenu__item.is-danger {
+    color: var(--capy-danger);
+  }
+  .capy-ctxmenu__item svg {
+    flex: none;
+  }
+  .capy-ctxmenu__sep {
+    height: 1px;
+    background: var(--capy-divider);
+    margin: 4px 6px;
+  }
+
+  /* Botón con borde (combinable con tonal): el borde toma el color del texto */
+  .capy-btn--bordered {
+    border-color: currentColor;
+  }
+
+  /* ---------- FAB (botón flotante + speed dial) ---------- */
+  .capy-fab-wrap {
+    position: fixed;
+    z-index: 55;
+    display: flex;
+    gap: 12px;
+  }
+  .capy-fab-wrap--br {
+    right: 26px;
+    bottom: 26px;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+  .capy-fab-wrap--bl {
+    left: 26px;
+    bottom: 26px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .capy-fab-wrap--tr {
+    right: 26px;
+    top: 26px;
+    flex-direction: column-reverse;
+    align-items: flex-end;
+  }
+  .capy-fab-wrap--tl {
+    left: 26px;
+    top: 26px;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+  }
+  .capy-fab-wrap.is-draggable .capy-fab-main {
+    cursor: grab;
+  }
+  .capy-fab-main {
+    width: 56px;
+    height: 56px;
+    border-radius: 18px;
+    background: var(--capy-primary);
+    color: #fff;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 10px 28px rgba(84, 87, 224, 0.42);
+    cursor: pointer;
+    transition: transform var(--capy-dur-fast);
+  }
+  .capy-fab-main:active {
+    transform: scale(0.93);
+  }
+  .capy-fab-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    opacity: 0;
+    transform: translateY(10px);
+    pointer-events: none;
+    transition:
+      opacity var(--capy-dur-fast) ease,
+      transform var(--capy-dur-fast) ease;
+  }
+  .capy-fab-actions.is-open {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+  .capy-fab-act {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    padding: 0;
+  }
+  .capy-fab-act__label {
+    background: var(--capy-ink);
+    color: var(--capy-card);
+    font-weight: 700;
+    font-size: 12px;
+    padding: 5px 10px;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(20, 16, 40, 0.22);
+  }
+  .capy-fab-act__btn {
+    width: 46px;
+    height: 46px;
+    border-radius: 15px;
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(60, 55, 110, 0.16);
+    flex: none;
+  }
+
+  /* ---------- Date picker custom (calendario + hora) ---------- */
+  .capy-dp {
+    position: relative;
+  }
+  .capy-dp__pop {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    z-index: 30;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    border-radius: 14px;
+    box-shadow: 0 16px 40px rgba(60, 55, 110, 0.22);
+    padding: 14px;
+    animation: capy-pop var(--capy-dur-fast) ease-out;
+    display: flex;
+    gap: 12px;
+  }
+  .capy-dp__cal {
+    width: 250px;
+  }
+  .capy-dp__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .capy-dp__title {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--capy-ink);
+    text-transform: capitalize;
+  }
+  .capy-dp__nav {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-ink-3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .capy-dp__grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .capy-dp__wd {
+    font-weight: 700;
+    font-size: 10px;
+    color: var(--capy-muted-2);
+    text-align: center;
+    padding: 4px 0;
+    text-transform: uppercase;
+  }
+  .capy-dp__day {
+    height: 30px;
+    border-radius: 8px;
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink-2);
+    cursor: pointer;
+  }
+  .capy-dp__day:hover {
+    background: var(--capy-primary-soft);
+  }
+  .capy-dp__day--out {
+    color: var(--capy-muted-2);
+    opacity: 0.5;
+  }
+  .capy-dp__day--today {
+    box-shadow: inset 0 0 0 1.5px var(--capy-primary);
+  }
+  .capy-dp__day--sel {
+    background: var(--capy-primary);
+    color: #fff;
+  }
+  .capy-dp__day--sel:hover {
+    background: var(--capy-primary);
+  }
+  .capy-dp__foot {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+  }
+  .capy-dp__link {
+    background: none;
+    border: none;
+    font-weight: 700;
+    font-size: 12px;
+    color: var(--capy-primary-ink);
+    cursor: pointer;
+  }
+  .capy-dp__time {
+    width: 118px;
+    display: flex;
+    flex-direction: column;
+  }
+  .capy-dp__time-cols {
+    display: flex;
+    gap: 6px;
+    flex: 1;
+    min-height: 0;
+  }
+  .capy-dp__time-col {
+    flex: 1;
+    overflow-y: auto;
+    max-height: 232px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .capy-dp__time-opt {
+    padding: 6px;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink-2);
+    cursor: pointer;
+    text-align: center;
+  }
+  .capy-dp__time-opt:hover {
+    background: var(--capy-primary-soft);
+  }
+  .capy-dp__time-opt--sel {
+    background: var(--capy-primary);
+    color: #fff;
+  }
+}
+
+@keyframes capy-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: 0 0;
+  }
+}
+@keyframes capy-toast-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+@keyframes capy-toast-out {
+  to {
+    opacity: 0;
+    transform: translateX(24px) scale(0.96);
+  }
+}
+@keyframes capy-slide-right {
+  from {
+    transform: translateX(40px);
+    opacity: 0.4;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+@keyframes capy-origin-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes capy-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes capy-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Tema oscuro v2: mismo sistema, otro set de tokens (scopeado a .capy-suave).
+   Los cambios de color de acento se hacen sobrescribiendo --capy-primary inline
+   en la raíz (ver CapyShell + useCapyTheme). */
+.capy-suave[data-theme="dark"] {
+  --capy-bg: #14121d;
+  --capy-card: #1e1b2b;
+  --capy-surface: #262137;
+  --capy-line: #322d45;
+  --capy-soft: #241f33;
+  --capy-border: #3a3450;
+  --capy-divider: #2a2539;
+  --capy-tab: #2a2539;
+  --capy-sk-base: #2a2539;
+  --capy-sk-shine: #3a3450;
+  --capy-primary: #8487f2;
+  --capy-primary-ink: #b9bbff;
+  --capy-primary-soft: #2e2a47;
+  --capy-primary-fg: #14121d;
+  --capy-primary-bg: var(--capy-primary-soft);
+  --capy-primary-border: #4a4690;
+  --capy-ink: #ece9f7;
+  --capy-ink-2: #cdc9e2;
+  --capy-ink-3: #b4afca;
+  --capy-muted: #9a95b5;
+  --capy-muted-2: #807b9c;
+  --capy-success: #4ec98a;
+  --capy-success-bg: #163020;
+  --capy-success-fg: #0f1a14;
+  --capy-success-border: #25573a;
+  --capy-info: #6bb6ef;
+  --capy-info-bg: #16293a;
+  --capy-info-fg: #0e1822;
+  --capy-info-border: #28526f;
+  --capy-warning: #e0a44e;
+  --capy-warning-bg: #352810;
+  --capy-warning-fg: #1f1608;
+  --capy-warning-border: #6a4a1c;
+  --capy-danger: #f06a8a;
+  --capy-danger-bg: #351521;
+  --capy-danger-fg: #1f0b12;
+  --capy-danger-border: #6b2a3f;
+  --capy-neutral: #a39ebd;
+  --capy-neutral-fg: #14121d;
+  --capy-neutral-bg: #2a2539;
+  --capy-neutral-border: #3a3450;
+}
+
+/* Keyframes (a nivel raíz; no pueden ir anidadas en .capy-suave) */
+@keyframes capy-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes capy-pop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes capy-slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}

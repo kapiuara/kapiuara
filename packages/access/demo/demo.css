@@ -1,0 +1,22 @@
+:root { font-family: system-ui, sans-serif; color: #1f2937; background: #f5f6f8; }
+body { margin: 0; }
+h1 { margin: 0 0 16px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: #6b7280; margin: 16px 0 8px; }
+h3 { margin: 0 0 8px; font-size: 14px; }
+code { background: #eef0f3; padding: 1px 6px; border-radius: 4px; }
+.layout { display: grid; grid-template-columns: 260px 1fr; gap: 24px; max-width: 960px; margin: 0 auto; padding: 24px; }
+.panel { background: #fff; border-radius: 10px; padding: 16px; align-self: start; box-shadow: 0 1px 3px #0001; }
+.panel label { display: flex; gap: 8px; align-items: center; padding: 4px 0; cursor: pointer; }
+.results { display: grid; gap: 16px; }
+.results section { background: #fff; border-radius: 10px; padding: 16px; box-shadow: 0 1px 3px #0001; }
+.btn { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 16px; font-size: 14px; }
+.badge { display: inline-block; padding: 2px 10px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+.badge.on { background: #dcfce7; color: #166534; }
+.badge.off { background: #fee2e2; color: #991b1b; }
+.muted { color: #6b7280; font-size: 13px; margin: 6px 0 0; }
+.denied { color: #991b1b; margin: 0; }
+.page { background: #eff6ff; border: 1px dashed #2563eb; padding: 12px; border-radius: 6px; }
+.nav, .nav ul { list-style: none; margin: 0; padding-left: 16px; }
+.nav { padding-left: 0; }
+.nav li { padding: 3px 0; }
+@media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }

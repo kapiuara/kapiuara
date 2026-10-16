@@ -1,0 +1,390 @@
+import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { Copy, Eye, Pencil, Trash2 } from "lucide-react";
+import { CapyButton } from "../../src/components/inputs/CapyButton";
+import { CapyTable, type Column, type MenuItem, type SortState } from "../../src/components/data/CapyTable";
+import { CapySkeleton } from "../../src/components/feedback/CapySkeleton";
+import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
+import { DemoPage } from "./DemoPage";
+
+type Alumno = {
+  id: number;
+  legajo: string;
+  nombre: string;
+  carrera: string;
+  ingreso: string;
+  promedio: number | null;
+  nota: string;
+};
+
+const CARRERAS = ["Medicina", "Arquitectura", "Derecho", "Ingeniería", "Psicología"];
+const NOMBRES = [
+  "Ana Pérez",
+  "Bruno Díaz",
+  "Carla Gómez",
+  "Diego Ruiz",
+  "Eva Soto",
+  "Fede Luna",
+  "Gala Vera",
+  "Hugo Paz"
+];
+
+const makeRows = (n: number): Alumno[] =>
+  Array.from({ length: n }, (_, i) => ({
+    id: i + 1,
+    legajo: `A${String(1000 + i)}`,
+    nombre: `${NOMBRES[i % NOMBRES.length] ?? ""} ${i + 1}`,
+    carrera: CARRERAS[i % CARRERAS.length] ?? "",
+    ingreso: `${2018 + (i % 8)}-0${1 + (i % 9)}-15`,
+    promedio: i % 11 === 0 ? null : Math.round((5 + ((i * 37) % 50) / 10) * 10) / 10,
+    nota: ""
+  }));
+
+const BASE: Column<Alumno>[] = [
+  { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true },
+  { key: "nombre", label: "Nombre", width: 200, sticky: true },
+  { key: "carrera", label: "Carrera" },
+  { key: "ingreso", label: "Ingreso" },
+  {
+    key: "promedio",
+    label: "Promedio",
+    align: "right",
+    render: (r) => (r.promedio === null ? "—" : r.promedio.toFixed(1))
+  }
+];
+
+type Detalle = { id: number; materia: string; estado: string; nota: number | null };
+
+const DETAIL: Column<Detalle>[] = [
+  { key: "materia", label: "Materia" },
+  { key: "estado", label: "Estado" },
+  { key: "nota", label: "Nota", align: "right", render: (r) => (r.nota === null ? "—" : r.nota) }
+];
+
+/* --- Expansión async: una cuenta que al abrirse consulta sus subcuentas --- */
+type Cuenta = { id: number; codigo: string; nombre: string; hijas: number };
+
+const CUENTAS: Cuenta[] = [
+  { id: 1, codigo: "1.1", nombre: "Activo corriente", hijas: 3 },
+  { id: 2, codigo: "1.2", nombre: "Activo no corriente", hijas: 2 },
+  { id: 3, codigo: "2.1", nombre: "Pasivo corriente", hijas: 4 }
+];
+
+const CUENTA_COLS: Column<Cuenta>[] = [
+  { key: "codigo", label: "Código", width: 120 },
+  { key: "nombre", label: "Cuenta", flex: true },
+  { key: "hijas", label: "Subcuentas", align: "right" }
+];
+
+type SubCuenta = { id: number; codigo: string; nombre: string; saldo: number };
+
+const SUB_COLS: Column<SubCuenta>[] = [
+  { key: "codigo", label: "Código", width: 120 },
+  { key: "nombre", label: "Subcuenta", flex: true },
+  {
+    key: "saldo",
+    label: "Saldo",
+    align: "right",
+    render: (r) => r.saldo.toLocaleString("es-UY")
+  }
+];
+
+/** Simula la consulta al servidor: resuelve a los ~900 ms. */
+const fetchSubcuentas = (cuenta: Cuenta): Promise<SubCuenta[]> =>
+  new Promise((resolve) => {
+    setTimeout(() => {
+      resolve(
+        Array.from({ length: cuenta.hijas }, (_, i) => ({
+          id: i + 1,
+          codigo: `${cuenta.codigo}.${i + 1}`,
+          nombre: `${cuenta.nombre} · ítem ${i + 1}`,
+          saldo: Math.round((i + 1) * 1375.5 + cuenta.id * 1000)
+        }))
+      );
+    }, 900);
+  });
+
+/**
+ * Sub-componente async de fila expandible: monta recién al abrir la fila (CapyTable llama a
+ * `renderSubComponent` sólo cuando está expandida), dispara la consulta y muestra skeleton
+ * hasta que resuelve. El control es del consumidor: cuándo consulta y qué muestra mientras tanto.
+ */
+const SubcuentasAsync = ({ cuenta }: { cuenta: Cuenta }) => {
+  const [data, setData] = useState<SubCuenta[] | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    setData(null);
+    void fetchSubcuentas(cuenta).then((rows) => {
+      if (alive) setData(rows);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [cuenta]);
+
+  if (data === null) {
+    return (
+      <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "4px 2px" }}>
+        {Array.from({ length: cuenta.hijas }, (_, i) => (
+          <CapySkeleton key={i} height={16} radius={6} />
+        ))}
+      </div>
+    );
+  }
+  return <CapyTable columns={SUB_COLS} rows={data} maxHeight={240} />;
+};
+
+const TABS: CapyTabItem[] = [
+  { id: "full", label: "Completa" },
+  { id: "select", label: "Selección" },
+  { id: "editable", label: "Editables" },
+  { id: "sort", label: "Ordenar" },
+  { id: "virtual", label: "Virtualizada" },
+  { id: "paging", label: "Paginación" },
+  { id: "states", label: "Carga / vacío" },
+  { id: "lockrows", label: "No seleccionables" },
+  { id: "expand", label: "Expandible" },
+  { id: "async", label: "Expandible async" }
+];
+
+export const DataDemo = () => {
+  const small = useMemo(() => makeRows(12), []);
+  const big = useMemo(() => makeRows(5000), []);
+  const [tab, setTab] = useState("full");
+  const [copied, setCopied] = useState("");
+  const [picked, setPicked] = useState<number[]>([]);
+  const [notes, setNotes] = useState<Record<number, string>>({});
+  const [sort, setSort] = useState<SortState | null>({ key: "promedio", direction: "desc" });
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  const [loading, setLoading] = useState(false);
+  const [pickedSome, setPickedSome] = useState<number[]>([]);
+
+  const rowMenu = (r: Alumno): MenuItem[] => [
+    { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.legajo}`) },
+    { label: "Editar", icon: <Pencil size={15} /> },
+    { sep: true },
+    { label: "Eliminar", icon: <Trash2 size={15} />, danger: true }
+  ];
+  const contextMenu: MenuItem[] = [
+    { label: "Exportar", onClick: () => setCopied("exportar") },
+    { label: "Refrescar" }
+  ];
+
+  const full: Column<Alumno>[] = BASE.map((c) =>
+    c.key === "carrera" ? { ...c, flex: true, copyable: true } : c
+  );
+  // Todas las pestañas parten de BASE con la MISMA config sticky (legajo/nombre clavadas): cambiar de
+  // pestaña no reordena ni reflowea las columnas. Sticky convive bien con las filas expandibles.
+  const sortable: Column<Alumno>[] = BASE.map((c) => ({ ...c, sortable: true }));
+  const editable: Column<Alumno>[] = [
+    ...BASE.slice(0, 3),
+    {
+      key: "nota",
+      label: "Observación",
+      width: 240,
+      render: (r) => (
+        <input
+          className="capy-input"
+          value={notes[r.id] ?? ""}
+          placeholder="Escribí una nota…"
+          aria-label={`Nota de ${r.nombre}`}
+          onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+        />
+      )
+    }
+  ];
+
+  // Simula la página que devolvería el servidor.
+  const pageRows = big.slice((page - 1) * pageSize, page * pageSize);
+  const detail = (r: Alumno) => (
+    <CapyTable
+      columns={DETAIL}
+      rows={[
+        { id: 1, materia: "Cálculo I", estado: "Aprobada", nota: 8 },
+        { id: 2, materia: "Álgebra", estado: "Cursando", nota: null },
+        { id: 3, materia: `Taller (${r.carrera})`, estado: "Aprobada", nota: 7 }
+      ]}
+      maxHeight={200}
+    />
+  );
+
+  const panels: Record<string, ReactNode> = {
+    full: (
+      <>
+        <p className="demo-doc">
+          Sticky + copiar por celda + rowMenu (⋯) + menú contextual (doble click derecho).
+        </p>
+        <CapyTable
+          card
+          keyField="id"
+          columns={full}
+          rows={small}
+          maxHeight={360}
+          rowMenu={rowMenu}
+          contextMenu={contextMenu}
+          onCopy={(v) => setCopied(`copiado: ${String(v)}`)}
+          actions={(r) => (
+            <button
+              type="button"
+              aria-label={`Copiar ${r.legajo}`}
+              onClick={() => setCopied(`acción ${r.legajo}`)}
+            >
+              <Copy size={15} />
+            </button>
+          )}
+        />
+        {copied && <p className="demo-doc">Último evento: {copied}</p>}
+      </>
+    ),
+    select: (
+      <>
+        <p className="demo-doc">Selección controlada + barra de acciones masivas.</p>
+        {picked.length > 0 && (
+          <div className="capy-bulkbar">
+            <span>{picked.length} seleccionadas</span>
+            <CapyButton size="sm" onClick={() => setPicked([])}>
+              Limpiar
+            </CapyButton>
+          </div>
+        )}
+        <CapyTable
+          card
+          keyField="id"
+          columns={BASE}
+          rows={small}
+          maxHeight={320}
+          selectable
+          rowSelect
+          selectedIds={picked}
+          onSelectionChange={setPicked}
+        />
+      </>
+    ),
+    editable: (
+      <>
+        <p className="demo-doc">Celdas con inputs editables.</p>
+        <CapyTable card columns={editable} rows={small.slice(0, 6)} maxHeight={320} selectable />
+      </>
+    ),
+    sort: (
+      <>
+        <p className="demo-doc">
+          Click en un header: asc, desc, sin orden. Orden actual:{" "}
+          {sort ? `${sort.key} ${sort.direction}` : "ninguno"}. Los vacíos van siempre al final.
+        </p>
+        <CapyTable card columns={sortable} rows={small} maxHeight={360} sort={sort} onSortChange={setSort} />
+      </>
+    ),
+    virtual: (
+      <>
+        <p className="demo-doc">5.000 filas virtualizadas, ordenable.</p>
+        <CapyTable card columns={sortable} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
+      </>
+    ),
+    paging: (
+      <>
+        <p className="demo-doc">
+          Modo servidor: la tabla no recorta las filas, el padre pasa la página actual (acá simulada con
+          slice).
+        </p>
+        <CapyTable
+          card
+          columns={sortable}
+          rows={pageRows}
+          maxHeight={420}
+          manualSort
+          sort={sort}
+          onSortChange={setSort}
+          pagination={{
+            page,
+            pageSize,
+            total: big.length,
+            onPageChange: setPage,
+            pageSizeOptions: [10, 25, 50],
+            onPageSizeChange: (n) => {
+              setPageSize(n);
+              setPage(1);
+            }
+          }}
+        />
+      </>
+    ),
+    states: (
+      <>
+        <p className="demo-doc">El estado de carga usa filas skeleton; el vacío, un mensaje.</p>
+        <div className="capy-bulkbar">
+          <CapyButton size="sm" onClick={() => setLoading((v) => !v)}>
+            {loading ? "Dejar de cargar" : "Simular carga"}
+          </CapyButton>
+        </div>
+        <CapyTable
+          card
+          columns={BASE}
+          rows={small.slice(0, 4)}
+          maxHeight={260}
+          isLoading={loading}
+          loadingRows={5}
+        />
+        <CapyTable card columns={BASE} rows={[]} maxHeight={200} emptyMessage="No hay alumnos para mostrar" />
+      </>
+    ),
+    lockrows: (
+      <>
+        <p className="demo-doc">Filas no seleccionables (las que no tienen promedio).</p>
+        <CapyTable
+          card
+          keyField="id"
+          columns={BASE}
+          rows={small}
+          maxHeight={320}
+          selectable
+          rowSelect
+          isRowSelectable={(r) => r.promedio !== null}
+          selectedIds={pickedSome}
+          onSelectionChange={setPickedSome}
+        />
+      </>
+    ),
+    expand: (
+      <>
+        <p className="demo-doc">Fila expandible con tabla anidada.</p>
+        <CapyTable
+          card
+          keyField="id"
+          columns={BASE}
+          rows={small.slice(0, 6)}
+          maxHeight={420}
+          renderSubComponent={detail}
+        />
+      </>
+    ),
+    async: (
+      <>
+        <p className="demo-doc">
+          Expansión async: <code>renderSubComponent</code> monta recién al abrir la fila, dispara la consulta
+          y muestra skeleton hasta que resuelve. Hasta que no responde, no aparecen las subcuentas. El control
+          (cuándo consultar, qué mostrar mientras tanto) es del consumidor.
+        </p>
+        <CapyTable
+          card
+          keyField="id"
+          columns={CUENTA_COLS}
+          rows={CUENTAS}
+          maxHeight={420}
+          renderSubComponent={(c) => <SubcuentasAsync cuenta={c} />}
+        />
+      </>
+    )
+  };
+
+  return (
+    <DemoPage
+      title="Tabla"
+      subtitle="CapyTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
+    >
+      <CapyTabs tabs={TABS} active={tab} onChange={setTab} ariaLabel="Variantes de tabla" />
+      {panels[tab]}
+    </DemoPage>
+  );
+};
