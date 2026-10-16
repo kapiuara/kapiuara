@@ -54,6 +54,17 @@
   --capy-dur-fast: 0.15s;
   --capy-dur-base: 0.28s;
   --capy-dur-slow: 0.4s;
+  /* Jerarquía de capas (z-index). Subí por esta escala; no inventes números sueltos.
+     Cada overlay toma el token de su capa y, si hay sub-capas internas, suma offsets chicos
+     (p. ej. backdrop = var(--capy-z-modal), diálogo = calc(var(--capy-z-modal) + 1)). */
+  --capy-z-base: 0;
+  --capy-z-sticky: 100; /* headers sticky de tabla, rails fijos */
+  --capy-z-drawer: 500; /* offcanvas y paneles laterales (+ su backdrop) */
+  --capy-z-dropdown: 1000; /* menús: select, dropdown, context menu, menu button */
+  --capy-z-modal: 1500; /* modales, confirm, split-modal (+ backdrop) */
+  --capy-z-popover: 1800; /* popovers interactivos (annotation) */
+  --capy-z-toast: 2000; /* toasts */
+  --capy-z-tooltip: 2100; /* tooltips (lo más alto) */
   --capy-primary: #5457e0;
   --capy-primary-ink: #4345c4;
   --capy-primary-soft: #ecebfb;
