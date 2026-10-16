@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canCollapse, ctxPanelClasses, resolveCollapsed } from "./contextPanelLogic";
+import {
+  canCollapse,
+  clampCtxPanelWidth,
+  ctxPanelClasses,
+  ctxPanelWidthFromDrag,
+  resolveCollapsed,
+  stepCtxPanelWidth
+} from "./contextPanelLogic";
 
 describe("resolveCollapsed", () => {
   it("usa el valor interno cuando no es controlado", () => {
@@ -43,5 +50,28 @@ describe("canCollapse", () => {
     expect(canCollapse({ defaultCollapsed: true })).toBe(true);
     expect(canCollapse({ onToggle: fn })).toBe(true);
     expect(canCollapse({ onCollapse: fn })).toBe(true);
+  });
+});
+
+describe("resizing", () => {
+  it("clampea a [min, max]", () => {
+    expect(clampCtxPanelWidth(100, 200, 420)).toBe(200);
+    expect(clampCtxPanelWidth(900, 200, 420)).toBe(420);
+    expect(clampCtxPanelWidth(300, 200, 420)).toBe(300);
+  });
+  it("left agranda arrastrando a la derecha; right a la izquierda", () => {
+    expect(ctxPanelWidthFromDrag("left", 258, 100, 150, 200, 420)).toBe(308);
+    expect(ctxPanelWidthFromDrag("right", 258, 100, 50, 200, 420)).toBe(308);
+    expect(ctxPanelWidthFromDrag("left", 258, 100, 900, 200, 420)).toBe(420);
+  });
+  it("flechas según el lado, respetando límites", () => {
+    expect(stepCtxPanelWidth("left", 258, "ArrowRight", 200, 420)).toBe(274);
+    expect(stepCtxPanelWidth("left", 258, "ArrowLeft", 200, 420)).toBe(242);
+    expect(stepCtxPanelWidth("right", 258, "ArrowLeft", 200, 420)).toBe(274);
+    expect(stepCtxPanelWidth("left", 415, "ArrowRight", 200, 420)).toBe(420);
+    expect(stepCtxPanelWidth("left", 258, "Enter", 200, 420)).toBeNull();
+  });
+  it("is-resizing en las clases", () => {
+    expect(ctxPanelClasses({ resizing: true })).toBe("capy-ctxpanel is-resizing");
   });
 });

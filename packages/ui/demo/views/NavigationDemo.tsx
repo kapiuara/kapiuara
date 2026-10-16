@@ -111,6 +111,23 @@ export const NavigationDemo = () => {
         </div>
       </DemoCard>
 
+      <DemoCard title="CapyContextPanel redimensionable (resizable)">
+        <p>
+          Arrastrá el borde derecho del panel (o usá ←/→ con el foco en el separador). Entre 200 y 420 px;
+          sigue siendo plegable.
+        </p>
+        <div className="demo-split demo-split--ctx" data-testid="ctx-resizable-demo">
+          <CapyContextPanel
+            title="Personas"
+            resizable
+            sections={SECTIONS}
+            hint="Redimensionable y plegable."
+            defaultCollapsed={false}
+          />
+          <div className="demo-split__main">Contenido principal</div>
+        </div>
+      </DemoCard>
+
       <DemoCard title="CapyCollapsiblePanel">
         <div className="demo-split">
           <div className="demo-split__main">Contenido principal</div>
