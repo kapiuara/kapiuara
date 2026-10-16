@@ -32,6 +32,14 @@
 - CAUSA REAL: había DOS `pnpm dev` corriendo a la vez; el HMR quedó congelado (último update 05:23am) y Vite caía en silencio entre 5173/5174 (sin `server.port`). La pestaña de Nico (5174) estaba atada al server podrido → renderizaba JS/CSS viejo e inconsistente.
 - FIX: maté los duplicados, dejé UN solo server, y fijé el demo a `server: { port: 5174, strictPort: true }` (vite.demo.config.ts) → un segundo `pnpm dev` ahora falla fuerte en vez de forkear y pisar el HMR. Nico: UN hard reload de localhost:5174.
 
+## Bug del motor: slide entre listas distintas (2026-10-16)
+- SÍNTOMA: al cambiar de categoría en el rail (ej. Navegación → Fundamentos) la lista del panel lateral se reemplaza y el indicador DESLIZABA desde la posición vieja hasta el nuevo activo, en vez de aparecer de una.
+- CAUSA: `useSlidingIndicator` conservaba `is-ready` al cambiar `children` (deps), así que el cambio de transform se animaba aunque la lista fuera otra. El fix anterior solo cubría "el activo se va de la lista" (findActive null).
+- FIX: `prevActiveRef` guarda el último nodo activo. En `measure`, si el nodo previo existe y quedó `!isConnected` (la lista se reemplazó), se saca `is-ready` → snap. Si sigue montado (misma lista, el activo se movió) → se mantiene → slide. Verificado headless (MutationObserver, reduced-motion off): categoría = is-ready off→transform→on (snap); within-list = is-ready on durante el cambio (slide). 577 tests verdes.
+
+## Jerarquía de z-index (2026-10-16)
+- Escala de tokens en suave.css: `--capy-z-sticky(100)/drawer(500)/dropdown(1000)/modal(1500)/popover(1800)/toast(2000)/tooltip(2100)`. Es el estándar de capas. Remapeo de overlays existentes = incremental y verificado (hay overlays dentro de overlays, ej. select dentro de modal), NO big-bang. 1er consumidor: CapyAnnotation portaleado (popover).
+
 ## QA backlog de la ráfaga de Nico (fuera de movimiento, pendiente)
 - [ ] CapyUnsavedBar: el footer quedó "gigante" vs la app real — bajar padding/altura.
 - [ ] useUnsavedGuard: corregir el copy de la demo (sí soporta nav interna/cierre de modal vía confirmLeave()).
