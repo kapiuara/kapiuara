@@ -89,15 +89,29 @@ export const CapyOffcanvasStack = ({ children }: { children?: ReactNode }) => {
 
   const close = useCallback((id?: string) => {
     const current = panelsRef.current;
-    const target = id ?? topOpenId(current);
-    const entry = current.find((p) => p.id === target);
-    if (!entry || !entry.open) return;
-    if (entry.config.beforeClose?.() === false) return;
-    dispatch({ type: "close", id: entry.id });
-    entry.config.onClose?.();
+    const targetId = id ?? topOpenId(current);
+    const index = current.findIndex((p) => p.id === targetId);
+    if (index < 0 || !current[index]?.open) return;
+    // Cerrar un panel cierra también todos los apilados por encima, y cada uno tiene su propio
+    // beforeClose/onClose. Se consultan TODOS los afectados (top-down); si alguno veta, se aborta
+    // el cierre completo (all-or-nothing) para no saltearse ningún guard de cambios sin guardar.
+    const affected = current.filter((p, i) => i >= index && p.open);
+    for (let i = affected.length - 1; i >= 0; i -= 1) {
+      if (affected[i]?.config.beforeClose?.() === false) return;
+    }
+    dispatch({ type: "close", id: current[index].id });
+    affected.forEach((p) => p.config.onClose?.());
   }, []);
 
-  const closeAll = useCallback(() => dispatch({ type: "closeAll" }), []);
+  const closeAll = useCallback(() => {
+    const open = panelsRef.current.filter((p) => p.open);
+    if (open.length === 0) return;
+    for (let i = open.length - 1; i >= 0; i -= 1) {
+      if (open[i]?.config.beforeClose?.() === false) return;
+    }
+    dispatch({ type: "closeAll" });
+    open.forEach((p) => p.config.onClose?.());
+  }, []);
   const pop = useCallback(() => close(), [close]);
   const size = panels.filter((p) => p.open).length;
 

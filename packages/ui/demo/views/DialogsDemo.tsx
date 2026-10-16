@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CapyBadge, CapyButton, CapySegmented, type CapySegmentedItem } from "@capy/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@capy/ui".
 import { CapyTable, type Column } from "../../src/components/data/CapyTable";
@@ -55,6 +55,9 @@ const Level = ({ n }: { n: number }) => {
 const StackButtons = () => {
   const stack = useCapyOffcanvasStack();
   const [dirty, setDirty] = useState(false);
+  // beforeClose se captura al hacer push; un ref evita el stale closure y lee el dirty actual.
+  const dirtyRef = useRef(dirty);
+  dirtyRef.current = dirty;
   return (
     <div className="capy-cluster">
       <CapyButton
@@ -71,7 +74,7 @@ const StackButtons = () => {
             title: "Con guarda",
             subtitle: "beforeClose cancela el cierre",
             width: "min(640px, 90vw)",
-            beforeClose: () => !dirty || window.confirm("Hay cambios sin guardar. ¿Cerrar igual?"),
+            beforeClose: () => !dirtyRef.current || window.confirm("Hay cambios sin guardar. ¿Cerrar igual?"),
             content: (
               <CapyButton onClick={() => setDirty((d) => !d)}>
                 {dirty ? "Marcar limpio" : "Marcar con cambios"}
