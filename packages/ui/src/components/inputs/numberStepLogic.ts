@@ -2,6 +2,12 @@ export type StepBounds = { min?: number; max?: number; step?: number };
 
 const decimals = (n: number): number => {
   const s = String(n);
+  const exp = /e-(\d+)$/i.exec(s);
+  if (exp) {
+    const mantissa = s.slice(0, exp.index);
+    const dotM = mantissa.indexOf(".");
+    return (dotM === -1 ? 0 : mantissa.length - dotM - 1) + Number(exp[1]);
+  }
   const dot = s.indexOf(".");
   return dot === -1 ? 0 : s.length - dot - 1;
 };

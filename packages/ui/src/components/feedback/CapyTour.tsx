@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./feedback.css";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
@@ -47,13 +47,18 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
     onClose();
   }, [markSeen, onClose]);
 
-  // Al abrir: filtrar pasos por existencia.
+  // Firma estable: un `steps` inline cambia de referencia en cada render del padre.
+  const stepsSig = steps.map((s) => s.element).join("|");
+  const stepsRef = useRef(steps);
+  stepsRef.current = steps;
+
+  // Al abrir (o si los pasos realmente cambian): filtrar pasos por existencia.
   useEffect(() => {
     if (!open) {
       setActive([]);
       return;
     }
-    const ss = filterAvailableSteps(steps, (sel) => document.querySelector(sel) !== null);
+    const ss = filterAvailableSteps(stepsRef.current, (sel) => document.querySelector(sel) !== null);
     if (!ss.length) {
       close();
       return;
@@ -61,7 +66,7 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
     setActive(ss);
     setI(0);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, steps]);
+  }, [open, stepsSig]);
 
   const step = open ? active[i] : undefined;
 

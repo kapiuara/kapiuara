@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState, type Dispatch, type SetStateAction } from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { parseStored, serializeStored } from "./persistentStateLogic";
 
 export type PersistentStateOptions = {
@@ -28,9 +28,20 @@ export const usePersistentState = <T>(
   const [value, setValue] = useState<T>(() =>
     key === null ? initialValue : readStorage(key, version, initialValue)
   );
+  // Clave cuyo valor está cargado en `value`; evita escribir el valor viejo en la clave nueva.
+  const loadedKey = useRef(key);
+
+  useEffect(() => {
+    if (loadedKey.current === key) return;
+    loadedKey.current = key;
+    setValue(key === null ? initialValue : readStorage(key, version, initialValue));
+    // initialValue se toma del render actual a propósito
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [key, version]);
 
   useEffect(() => {
     if (key === null || typeof window === "undefined") return;
+    if (loadedKey.current !== key) return;
     try {
       window.localStorage.setItem(key, serializeStored(value, version));
     } catch {

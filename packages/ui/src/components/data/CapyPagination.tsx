@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CapySelect } from "../inputs/CapySelect";
 import { computePagination } from "./tableLogic";
@@ -45,6 +46,10 @@ export function CapyPagination({
 }: CapyPaginationProps) {
   const text = { ...DEFAULT_LABELS, ...labels };
   const info = computePagination({ page, pageSize, total });
+  // Si el padre pasó una página fuera de rango, avisarle la página efectiva.
+  useEffect(() => {
+    if (info.page !== page) onPageChange(info.page);
+  }, [info.page, page, onPageChange]);
   return (
     <nav className={["capy-tablefoot", className].filter(Boolean).join(" ")} aria-label="Paginación">
       <div className="capy-tablefoot__l">

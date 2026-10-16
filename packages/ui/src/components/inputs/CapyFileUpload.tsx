@@ -1,6 +1,6 @@
 import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from "react";
 import { FileText, UploadCloud, X } from "lucide-react";
-import { formatFileSize, isActivationKey, mergeFiles, removeFileAt } from "./fileUploadLogic";
+import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
 import "./CapyFileUpload.css";
 
 export type CapyFileUploadProps = {
@@ -48,7 +48,10 @@ export const CapyFileUpload = ({
   const onDrop = (e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
     setOver(false);
-    if (!disabled) add(e.dataTransfer.files);
+    if (disabled) return;
+    const dropped = Array.from(e.dataTransfer.files).filter((f) => matchesAccept(f, accept));
+    if (dropped.length === 0) return;
+    update(mergeFiles(files, dropped, multiple));
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {

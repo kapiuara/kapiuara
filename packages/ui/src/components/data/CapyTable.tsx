@@ -571,6 +571,13 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     `${c.sticky ? "is-sticky" : ""}${c.sticky && isLastSticky ? " is-sticky-last" : ""}${c.flex ? " is-flex" : ""}${c.align ? ` is-align-${c.align}` : ""}`;
 
   const info = pagination ? computePagination(pagination) : null;
+  const pagePropOut = pagination && info && info.page !== pagination.page ? info.page : null;
+  const onPageChangeRef = useRef(pagination?.onPageChange);
+  onPageChangeRef.current = pagination?.onPageChange;
+  // Página fuera de rango (cambió pageSize o el filtro): avisar al padre la página efectiva.
+  useEffect(() => {
+    if (pagePropOut !== null) onPageChangeRef.current?.(pagePropOut);
+  }, [pagePropOut]);
 
   const stateRow = (content: ReactNode, loading = false) => (
     <tr className="capy-table-staterow">
