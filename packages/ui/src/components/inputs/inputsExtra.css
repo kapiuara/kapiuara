@@ -1,0 +1,213 @@
+/* CapyTextarea · CapySlider · CapyNumberStepper · CapyRating — only what is not in suave.css. */
+.capy-suave {
+  /* ---------- Textarea ---------- */
+  .capy-textarea {
+    min-height: 76px;
+  }
+  .capy-textarea--auto {
+    resize: none;
+    overflow-y: hidden;
+  }
+
+  /* ---------- Slider ---------- */
+  .capy-slider {
+    --capy-slider-tone: var(--capy-primary);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    max-width: 340px;
+  }
+  .capy-slider--success {
+    --capy-slider-tone: var(--capy-success);
+  }
+  .capy-slider--warning {
+    --capy-slider-tone: var(--capy-warning);
+  }
+  .capy-slider--danger {
+    --capy-slider-tone: var(--capy-danger);
+  }
+  .capy-slider__head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .capy-slider__head > label {
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--capy-ink-2);
+  }
+  .capy-slider__value {
+    margin-left: auto;
+    font: 700 12.5px var(--capy-font);
+    color: var(--capy-slider-tone);
+    font-variant-numeric: tabular-nums;
+  }
+  .capy-slider__input {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 22px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    outline: none;
+  }
+  .capy-slider__input::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(
+      to right,
+      var(--capy-slider-tone) var(--capy-slider-pct, 0%),
+      var(--capy-border) var(--capy-slider-pct, 0%)
+    );
+  }
+  .capy-slider__input::-moz-range-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--capy-border);
+  }
+  .capy-slider__input::-moz-range-progress {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--capy-slider-tone);
+  }
+  .capy-slider__input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    margin-top: -6px; /* centers the 18px thumb on the 6px track */
+    border-radius: 999px;
+    background: var(--capy-card);
+    border: 2.5px solid var(--capy-slider-tone);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    transition: box-shadow var(--capy-dur-fast) ease;
+  }
+  .capy-slider__input::-moz-range-thumb {
+    width: 13px;
+    height: 13px;
+    border-radius: 999px;
+    background: var(--capy-card);
+    border: 2.5px solid var(--capy-slider-tone);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+  .capy-slider__input:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--capy-slider-tone) 22%, transparent);
+  }
+  .capy-slider__input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--capy-slider-tone) 22%, transparent);
+  }
+  .capy-slider--disabled .capy-slider__input {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+
+  /* ---------- Number stepper ---------- */
+  .capy-stepper {
+    --capy-stepper-h: var(--capy-ctl-h);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .capy-stepper--sm {
+    --capy-stepper-h: var(--capy-ctl-h-sm);
+  }
+  .capy-stepper--lg {
+    --capy-stepper-h: var(--capy-ctl-h-lg);
+  }
+  .capy-stepper__input.capy-input--num {
+    width: 64px;
+  }
+  .capy-stepper__btn {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--capy-stepper-h);
+    height: var(--capy-stepper-h);
+    padding: 0;
+    background: var(--capy-card);
+    color: var(--capy-ink-2);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 10px;
+    cursor: pointer;
+    transition:
+      transform 0.08s ease,
+      background var(--capy-dur-fast) ease,
+      color var(--capy-dur-fast) ease,
+      border-color var(--capy-dur-fast) ease;
+  }
+  .capy-stepper--sm .capy-stepper__btn {
+    border-radius: 8px;
+  }
+  .capy-stepper__btn:hover:not(:disabled) {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    border-color: var(--capy-primary-border);
+  }
+  .capy-stepper__btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+  .capy-stepper__btn:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
+  .capy-stepper__btn:disabled {
+    background: var(--capy-soft);
+    color: var(--capy-muted-2);
+    cursor: not-allowed;
+  }
+
+  /* ---------- Rating ---------- */
+  .capy-rating {
+    --capy-rating-on: var(--capy-warning);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: var(--capy-muted-2);
+    border-radius: 8px;
+    vertical-align: middle;
+  }
+  .capy-rating__star {
+    position: relative;
+    display: inline-flex;
+    line-height: 0;
+  }
+  .capy-rating__base {
+    display: block;
+  }
+  /* Overlay clipped by width: 50% gives the half star without a second icon. */
+  .capy-rating__fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    overflow: hidden;
+    color: var(--capy-rating-on);
+  }
+  .capy-rating__fill > svg {
+    display: block;
+    max-width: none;
+  }
+  .capy-rating__star[data-fill="full"] .capy-rating__base,
+  .capy-rating__star[data-fill="half"] .capy-rating__base {
+    color: var(--capy-rating-on);
+  }
+  .capy-rating--interactive {
+    cursor: pointer;
+  }
+  .capy-rating--interactive:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 3px;
+  }
+  .capy-rating--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .capy-rating--sm {
+    gap: 1px;
+  }
+  .capy-rating--lg {
+    gap: 3px;
+  }
+}

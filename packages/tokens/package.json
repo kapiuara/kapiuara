@@ -1,0 +1,28 @@
+{
+  "name": "@capy/tokens",
+  "version": "0.1.0",
+  "description": "Semilla de design tokens compartidos (TS + CSS).",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./dist/tokens.d.ts",
+      "import": "./dist/tokens.js"
+    },
+    "./tokens.css": "./tokens.css"
+  },
+  "files": [
+    "dist",
+    "tokens.css"
+  ],
+  "scripts": {
+    "build": "tsup",
+    "test": "echo \"(no tests)\" && exit 0",
+    "typecheck": "tsc --noEmit",
+    "build:demo": "echo \"(no demo)\" && exit 0"
+  },
+  "devDependencies": {
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
+  }
+}

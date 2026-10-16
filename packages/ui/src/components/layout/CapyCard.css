@@ -1,0 +1,40 @@
+/* CapyCard · extras sobre .capy-card / .capy-panelcard (base en styles/suave.css). */
+.capy-suave {
+  .capy-panelcard--flush {
+    padding: 0;
+  }
+  .capy-panelcard--flush > .capy-panelcard__head {
+    padding: 14px 20px;
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--capy-line);
+  }
+  .capy-panelcard--flush > .capy-card__body {
+    padding: 0;
+  }
+  .capy-panelcard__title {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--capy-ink);
+  }
+  .capy-panelcard__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .capy-card__body {
+    min-width: 0;
+    flex: 1;
+  }
+  .capy-panelcard > .capy-card__foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+  }
+  .capy-panelcard--flush > .capy-card__foot {
+    margin-top: 0;
+    padding: 12px 20px;
+  }
+}

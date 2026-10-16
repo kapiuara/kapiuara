@@ -1,0 +1,89 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
+import { slidingIndicatorBox } from "./slidingIndicatorLogic";
+
+export type UseSlidingIndicatorOptions = {
+  /** Clave del ítem activo; `null` oculta el indicador. */
+  active: string | number | null;
+  /** Dependencias extra que fuerzan re-medir (ítems, variante, pestañas…). */
+  deps?: DependencyList;
+  /** Devuelve el elemento activo dentro del contenedor (o `null` si no hay). */
+  findActive: (container: HTMLElement) => HTMLElement | null;
+};
+
+export type UseSlidingIndicatorResult<C extends HTMLElement = HTMLElement> = {
+  /** Ref del contenedor (el que tiene `position: relative` y aloja al indicador). */
+  containerRef: RefObject<C | null>;
+  /** Ref del `<span>` indicador (absoluto, con clases `is-visible` / `is-ready`). */
+  indicatorRef: RefObject<HTMLSpanElement | null>;
+  /** Fuerza una re-medición imperativa. */
+  remeasure: () => void;
+};
+
+/**
+ * Motor único del indicador deslizante (rail, tabs…). Mide el ítem activo y mueve el indicador
+ * de forma imperativa: sólo toca el DOM, sin re-render. La animación y `prefers-reduced-motion`
+ * los resuelve el CSS (transición activada por `is-ready`).
+ */
+export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
+  active,
+  deps,
+  findActive
+}: UseSlidingIndicatorOptions): UseSlidingIndicatorResult<C> {
+  const containerRef = useRef<C>(null);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
+
+  // `findActive` suele ser una función inline: se guarda en un ref para que `measure` sea estable
+  // y los observers no se re-suscriban en cada render.
+  const findActiveRef = useRef(findActive);
+  useLayoutEffect(() => {
+    findActiveRef.current = findActive;
+  });
+
+  const measure = useCallback(() => {
+    const container = containerRef.current;
+    const indicator = indicatorRef.current;
+    if (!container || !indicator) return;
+    const el = findActiveRef.current(container);
+    if (!el) {
+      // El activo se fue de esta lista (p. ej. pasó a otra sección): ocultamos y además
+      // reseteamos `is-ready`, para que al reaparecer el indicador se coloque de una en el
+      // nuevo ítem (sin deslizarse desde la posición vieja que había quedado guardada).
+      indicator.classList.remove("is-visible");
+      indicator.classList.remove("is-ready");
+      return;
+    }
+    const cs = getComputedStyle(container);
+    const box = slidingIndicatorBox(
+      el.getBoundingClientRect(),
+      container.getBoundingClientRect(),
+      { left: container.scrollLeft, top: container.scrollTop },
+      { left: parseFloat(cs.borderLeftWidth) || 0, top: parseFloat(cs.borderTopWidth) || 0 }
+    );
+    indicator.style.transform = `translate(${box.x}px, ${box.y}px)`;
+    indicator.style.width = `${box.width}px`;
+    indicator.style.height = `${box.height}px`;
+    indicator.classList.add("is-visible");
+    // Primer posicionamiento sin transición (evita el vuelo desde 0,0); recién después se anima.
+    if (!indicator.classList.contains("is-ready")) {
+      requestAnimationFrame(() => indicator.classList.add("is-ready"));
+    }
+  }, []);
+
+  // Layout effect: posiciona el indicador antes del paint al cambiar el activo o las deps.
+  // Las deps extra las define el llamador; `measure` es estable (useCallback con []).
+  useLayoutEffect(measure, [measure, active, ...(deps ?? [])]);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
+    ro?.observe(container);
+    window.addEventListener("resize", measure);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
+
+  return { containerRef, indicatorRef, remeasure: measure };
+}

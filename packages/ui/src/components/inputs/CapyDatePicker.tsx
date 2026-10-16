@@ -1,0 +1,271 @@
+import { useEffect, useRef, useState } from "react";
+import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
+import {
+  MESES,
+  WEEKDAYS,
+  buildDays,
+  formatValue,
+  hasCalendar,
+  hasTime,
+  maskInput,
+  pad,
+  parseText,
+  sameDay,
+  type CapyDatePickerTipo
+} from "./datePickerLogic";
+import "./CapyDatePicker.css";
+
+export type { CapyDatePickerTipo };
+
+export type CapyDatePickerProps = {
+  /** Qué se elige: sólo fecha, sólo hora, o ambas. */
+  tipo?: CapyDatePickerTipo;
+  /** Valor actual. Se re-sincroniza cada vez que cambia (componente controlado). */
+  value?: Date | null;
+  /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
+  onChange?: (value: Date | null) => void;
+  placeholder?: string;
+  disabled?: boolean;
+  id?: string;
+  name?: string;
+  className?: string;
+  "aria-label"?: string;
+};
+
+const DEFAULT_PLACEHOLDER: Record<CapyDatePickerTipo, string> = {
+  fecha: "dd/mm/aaaa",
+  hora: "hh:mm",
+  datetime: "dd/mm/aaaa hh:mm"
+};
+
+const HOURS = Array.from({ length: 24 }, (_, h) => h);
+const MINUTES = Array.from({ length: 60 }, (_, m) => m);
+
+/**
+ * Date picker propio (sin librería): calendario + hora, Suave y dark-aware.
+ * Se puede ELEGIR con el picker o TIPEAR (máscara dd/mm/aaaa, hh:mm; se parsea al salir del campo).
+ * Controlado: si `value` cambia desde afuera, el texto, la selección y el mes visible se sincronizan.
+ */
+export const CapyDatePicker = ({
+  tipo = "fecha",
+  value = null,
+  onChange,
+  placeholder,
+  disabled = false,
+  id,
+  name,
+  className,
+  "aria-label": ariaLabel
+}: CapyDatePickerProps) => {
+  const showCal = hasCalendar(tipo);
+  const showTime = hasTime(tipo);
+
+  const [open, setOpen] = useState(false);
+  const [sel, setSel] = useState<Date | null>(value);
+  const [text, setText] = useState(() => formatValue(value, tipo));
+  const [view, setView] = useState<Date>(() => value ?? new Date());
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // Sincroniza con `value` durante el render (patrón recomendado por React, sin efecto ni parpadeo).
+  const valueKey = value ? value.getTime() : null;
+  const [syncedKey, setSyncedKey] = useState(valueKey);
+  const [syncedTipo, setSyncedTipo] = useState(tipo);
+  if (syncedKey !== valueKey || syncedTipo !== tipo) {
+    setSyncedKey(valueKey);
+    setSyncedTipo(tipo);
+    setSel(value);
+    setText(formatValue(value, tipo));
+    if (value) setView(value);
+  }
+
+  useEffect(() => {
+    const onDown = (e: MouseEvent) => {
+      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onDown);
+    return () => document.removeEventListener("mousedown", onDown);
+  }, []);
+
+  const commit = (d: Date | null) => {
+    setSel(d);
+    setText(formatValue(d, tipo));
+    onChange?.(d);
+  };
+
+  const onBlur = () => {
+    if (!text.trim()) {
+      if (sel) commit(null);
+      return;
+    }
+    const d = parseText(text, tipo, sel);
+    if (d === undefined) {
+      setText(formatValue(sel, tipo));
+    } else {
+      if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, tipo));
+      else commit(d);
+      if (d) setView(d);
+    }
+  };
+
+  const pickDay = (date: Date) => {
+    const base = sel ?? new Date();
+    const d = new Date(date);
+    if (showTime) d.setHours(base.getHours(), base.getMinutes());
+    commit(d);
+    if (!showTime) setOpen(false);
+  };
+
+  const pickTime = (hh: number | null, mm: number | null) => {
+    const d = new Date(sel ?? new Date());
+    if (hh != null) d.setHours(hh);
+    if (mm != null) d.setMinutes(mm);
+    commit(d);
+  };
+
+  const today = new Date();
+  const cells = buildDays(view.getFullYear(), view.getMonth());
+  const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
+
+  return (
+    <div className={["capy-dp", className].filter(Boolean).join(" ")} ref={rootRef}>
+      <div className="capy-dp__field">
+        <input
+          id={id}
+          name={name}
+          className="capy-input capy-dp__input"
+          value={text}
+          placeholder={placeholder ?? DEFAULT_PLACEHOLDER[tipo]}
+          disabled={disabled}
+          aria-label={ariaLabel}
+          autoComplete="off"
+          inputMode="numeric"
+          onChange={(e) => setText(maskInput(e.target.value, tipo))}
+          onFocus={() => setOpen(true)}
+          onBlur={onBlur}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setOpen(false);
+          }}
+        />
+        <button
+          type="button"
+          className="capy-dp__toggle"
+          disabled={disabled}
+          aria-label="Abrir selector"
+          aria-expanded={open}
+          onClick={() => setOpen((o) => !o)}
+        >
+          {showCal ? <Calendar size={16} strokeWidth={1.9} /> : <Clock size={16} strokeWidth={1.9} />}
+        </button>
+      </div>
+
+      {open && !disabled && (
+        <div className="capy-dp__pop">
+          {showCal && (
+            <div className="capy-dp__cal">
+              <div className="capy-dp__head">
+                <button
+                  type="button"
+                  className="capy-dp__nav"
+                  aria-label="Mes anterior"
+                  onClick={() => shiftMonth(-1)}
+                >
+                  <ChevronLeft size={15} strokeWidth={2.2} />
+                </button>
+                <span className="capy-dp__title">
+                  {MESES[view.getMonth()]} {view.getFullYear()}
+                </span>
+                <button
+                  type="button"
+                  className="capy-dp__nav"
+                  aria-label="Mes siguiente"
+                  onClick={() => shiftMonth(1)}
+                >
+                  <ChevronRight size={15} strokeWidth={2.2} />
+                </button>
+              </div>
+              <div className="capy-dp__grid">
+                {WEEKDAYS.map((w) => (
+                  <div key={w} className="capy-dp__wd">
+                    {w}
+                  </div>
+                ))}
+                {cells.map((c) => (
+                  <button
+                    key={c.date.getTime()}
+                    type="button"
+                    className={[
+                      "capy-dp__day",
+                      c.out && "capy-dp__day--out",
+                      sameDay(c.date, today) && "capy-dp__day--today",
+                      sameDay(c.date, sel) && "capy-dp__day--sel"
+                    ]
+                      .filter(Boolean)
+                      .join(" ")}
+                    onClick={() => pickDay(c.date)}
+                  >
+                    {c.day}
+                  </button>
+                ))}
+              </div>
+              <div className="capy-dp__foot">
+                <button
+                  type="button"
+                  className="capy-dp__link"
+                  onClick={() => {
+                    commit(null);
+                    setOpen(false);
+                  }}
+                >
+                  Borrar
+                </button>
+                <button
+                  type="button"
+                  className="capy-dp__link"
+                  onClick={() => {
+                    const d = new Date();
+                    setView(d);
+                    pickDay(d);
+                  }}
+                >
+                  Hoy
+                </button>
+              </div>
+            </div>
+          )}
+          {showTime && (
+            <div className="capy-dp__time">
+              <div className="capy-dp__time-cols">
+                <div className="capy-dp__time-col">
+                  {HOURS.map((h) => (
+                    <button
+                      key={h}
+                      type="button"
+                      className={`capy-dp__time-opt${sel?.getHours() === h ? " capy-dp__time-opt--sel" : ""}`}
+                      onClick={() => pickTime(h, null)}
+                    >
+                      {pad(h)}
+                    </button>
+                  ))}
+                </div>
+                <div className="capy-dp__time-col">
+                  {MINUTES.map((m) => (
+                    <button
+                      key={m}
+                      type="button"
+                      className={`capy-dp__time-opt${sel?.getMinutes() === m ? " capy-dp__time-opt--sel" : ""}`}
+                      onClick={() => pickTime(null, m)}
+                    >
+                      {pad(m)}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default CapyDatePicker;

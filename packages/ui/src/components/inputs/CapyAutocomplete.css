@@ -1,0 +1,78 @@
+/* CapyAutocomplete · dropdown portaled under the input; reuses .capy-input and the Select menu look. */
+.capy-suave {
+  .capy-ac {
+    position: relative;
+    width: 100%;
+  }
+  .capy-ac--loading > .capy-input {
+    padding-right: 38px;
+  }
+  .capy-ac__spinner {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    margin-top: -10px;
+    pointer-events: none;
+  }
+  .capy-ac__menu {
+    /* Portaled to .capy-suave; top/left/width come from inline style (viewport coords). */
+    position: fixed;
+    box-sizing: border-box;
+    z-index: 9999;
+    padding: 6px;
+    border-radius: 12px;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    box-shadow: var(--capy-select-menu-shadow, 0 12px 30px rgba(60, 55, 110, 0.18));
+    font-family: var(--capy-font);
+    transform-origin: top center;
+    animation: capy-ac-in var(--capy-dur-fast) ease-out;
+  }
+  .capy-ac__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 264px;
+    overflow-y: auto;
+  }
+  .capy-ac__list[hidden] {
+    display: none;
+  }
+  .capy-ac__opt {
+    padding: 9px 12px;
+    border-radius: 8px;
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink);
+    cursor: pointer;
+  }
+  .capy-ac__opt--active {
+    background: var(--capy-primary-soft);
+  }
+  .capy-ac__mark {
+    background: transparent;
+    color: var(--capy-primary-ink);
+    font-weight: 800;
+  }
+  .capy-ac__status {
+    padding: 10px 12px;
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--capy-muted);
+  }
+}
+@keyframes capy-ac-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave .capy-ac__menu {
+    animation: none;
+  }
+}

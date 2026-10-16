@@ -1,0 +1,37 @@
+// Navigation · wizard, panel contextual, paneles colapsables…
+// (el rail y el shell viven en ../layout)
+export { CapyWizard } from "./CapyWizard";
+export type { CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
+export { CapyContextPanel, CapyContextSections } from "./CapyContextPanel";
+export type {
+  CapyContextPanelItem,
+  CapyContextPanelProps,
+  CapyContextPanelSearch,
+  CapyContextPanelSection,
+  CapyContextSectionsProps
+} from "./CapyContextPanel";
+export { CapyCollapsiblePanel, CapyCollapsiblePanelStripItem } from "./CapyCollapsiblePanel";
+export type {
+  CapyCollapsiblePanelProps,
+  CapyCollapsiblePanelSide,
+  CapyCollapsiblePanelStripItemProps
+} from "./CapyCollapsiblePanel";
+export { CapyTabs } from "./CapyTabs";
+export type { CapyTabItem, CapyTabsProps } from "./CapyTabs";
+export { nextTabId, tabClasses } from "./tabsLogic";
+export { CapyBreadcrumb } from "./CapyBreadcrumb";
+export type { CapyBreadcrumbItem, CapyBreadcrumbProps } from "./CapyBreadcrumb";
+export { breadcrumbKinds } from "./breadcrumbLogic";
+export type { BreadcrumbItemKind } from "./breadcrumbLogic";
+export { CapyAccordion } from "./CapyAccordion";
+export type { CapyAccordionItem, CapyAccordionProps } from "./CapyAccordion";
+export { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
+export { CapyFilterChips } from "./CapyFilterChips";
+export type { CapyFilterChipsProps } from "./CapyFilterChips";
+export { filterChipClasses, activeChipIndex, nextChipIndex, chipAriaLabel } from "./filterChipsLogic";
+export type { CapyFilterChipItem, CapyFilterChipTone } from "./filterChipsLogic";
+export { CapyPanelGroup } from "./CapyPanelGroup";
+export type { CapyPanelGroupItem, CapyPanelGroupProps } from "./CapyPanelGroup";
+export { panelGroupClasses, resolveOpen, formatCount, PANEL_GROUP_COUNT_MAX } from "./panelGroupLogic";
+export { canCollapse, ctxPanelClasses, resolveCollapsed } from "./contextPanelLogic";
+export type { ContextPanelSide } from "./contextPanelLogic";

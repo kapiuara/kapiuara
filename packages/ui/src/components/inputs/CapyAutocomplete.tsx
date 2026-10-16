@@ -1,0 +1,396 @@
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type FocusEvent,
+  type InputHTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode,
+  type Ref
+} from "react";
+import { createPortal } from "react-dom";
+import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { CapyField } from "./CapyField";
+import { inputClasses, type CapyInputSize } from "./CapyInput";
+import type { CapyFieldStatus } from "./CapyField";
+import {
+  clampActiveIndex,
+  createRequestTracker,
+  defaultGetLabel,
+  filterOptions,
+  highlightParts,
+  menuPositionFrom,
+  moveActiveIndex,
+  shouldOpen,
+  type MenuPosition
+} from "./autocompleteLogic";
+import "./CapyAutocomplete.css";
+
+export type CapyAutocompleteRenderContext = {
+  /** Current input text (for custom highlighting). */
+  query: string;
+  /** Whether this option is the keyboard/hover active one. */
+  active: boolean;
+};
+
+type CapyAutocompleteBaseProps<T> = {
+  /** Input text (controlled). */
+  value: string;
+  /** Called with the new text on every keystroke, and with the option label on select (see `fillOnSelect`). */
+  onChange: (text: string) => void;
+  /** Called when a suggestion is chosen (Enter or click). */
+  onSelect?: (option: T) => void;
+  /** Text of an option. Defaults to the string itself or its `label` property. */
+  getLabel?: (option: T) => string;
+  /** Stable React key of an option. Defaults to its label. */
+  getKey?: (option: T) => string | number;
+  /** Custom option content. Defaults to the label with the matched fragment highlighted. */
+  renderOption?: (option: T, context: CapyAutocompleteRenderContext) => ReactNode;
+  /** Write the chosen option label into the input via `onChange` on select. Default `true`. */
+  fillOnSelect?: boolean;
+  /** Minimum trimmed characters before the dropdown opens (and async loads fire). Default `0`. */
+  minChars?: number;
+  /** Max suggestions shown. Default `8`. */
+  maxResults?: number;
+  /** Debounce for `loadOptions`, in ms. Default `250`. */
+  debounceMs?: number;
+  /** Empty state copy. */
+  noResultsText?: string;
+  /** Loading state copy. */
+  loadingText?: string;
+  size?: CapyInputSize;
+  status?: CapyFieldStatus;
+  label?: ReactNode;
+  required?: boolean;
+  help?: ReactNode;
+  /** Class of the `CapyField` wrapper (if `label`/`help`). `className` goes to the input. */
+  fieldClassName?: string;
+  className?: string;
+  /** Ref to the underlying `<input>`. */
+  inputRef?: Ref<HTMLInputElement>;
+};
+
+/** Synchronous suggestions: filtered locally by label. */
+type CapyAutocompleteSyncProps<T> = { options: readonly T[]; loadOptions?: never };
+/** Asynchronous suggestions: `loadOptions` owns the filtering; results are not re-filtered. */
+type CapyAutocompleteAsyncProps<T> = {
+  loadOptions: (query: string) => Promise<readonly T[]>;
+  options?: never;
+};
+
+export type CapyAutocompleteProps<T> = CapyAutocompleteBaseProps<T> &
+  (CapyAutocompleteSyncProps<T> | CapyAutocompleteAsyncProps<T>) &
+  Omit<
+    InputHTMLAttributes<HTMLInputElement>,
+    | keyof CapyAutocompleteBaseProps<T>
+    | "size"
+    | "role"
+    | "type"
+    | "defaultValue"
+    | "onSelect"
+    | "autoComplete"
+    | "aria-expanded"
+    | "aria-controls"
+    | "aria-activedescendant"
+  >;
+
+/** Vertical space between the input and its portaled menu, in px. */
+const MENU_GAP = 6;
+
+type AsyncState<T> = { query: string; options: readonly T[] };
+
+/**
+ * Free-text typeahead (ARIA combobox + listbox). Suggestions come from `options` (filtered locally)
+ * or `loadOptions` (debounced, with a loading state and a stale-response guard).
+ */
+export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
+  const {
+    value,
+    onChange,
+    onSelect,
+    getLabel: getLabelProp,
+    getKey,
+    renderOption,
+    fillOnSelect = true,
+    minChars = 0,
+    maxResults = 8,
+    debounceMs = 250,
+    noResultsText = "Sin resultados",
+    loadingText = "Buscando…",
+    size,
+    status,
+    label,
+    required,
+    help,
+    fieldClassName,
+    className,
+    inputRef,
+    options,
+    loadOptions,
+    id,
+    onFocus,
+    onBlur,
+    onKeyDown,
+    ...inputRest
+  } = props;
+
+  const autoId = useId();
+  const controlId = id ?? autoId;
+  const listboxId = `${controlId}-listbox`;
+  const helpId = help ? `${controlId}-help` : undefined;
+  const optionId = (index: number) => `${controlId}-opt-${index}`;
+
+  const getLabel = getLabelProp ?? (defaultGetLabel as (option: T) => string);
+
+  const [focused, setFocused] = useState(false);
+  const [dismissed, setDismissed] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
+  const [asyncState, setAsyncState] = useState<AsyncState<T>>({ query: "", options: [] });
+  const [tracker] = useState(createRequestTracker);
+  const listRef = useRef<HTMLUListElement>(null);
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const [menuPos, setMenuPos] = useState<MenuPosition>({ top: 0, left: 0, width: 0 });
+
+  // Latest async loader/label without re-triggering the debounce effect when the parent passes inline functions.
+  const loadRef = useRef(loadOptions);
+  useEffect(() => {
+    loadRef.current = loadOptions;
+  });
+
+  const isAsync = loadOptions !== undefined;
+  const open = shouldOpen({ focused, dismissed, query: value, minChars });
+  const trimmed = value.trim();
+
+  // Async: debounced load; only the latest request may write results.
+  useEffect(() => {
+    if (!isAsync || !open) return;
+    const query = trimmed;
+    const timer = setTimeout(() => {
+      const load = loadRef.current;
+      if (!load) return;
+      const id = tracker.next();
+      load(query).then(
+        (result) => {
+          if (tracker.isCurrent(id)) setAsyncState({ query, options: result });
+        },
+        () => {
+          if (tracker.isCurrent(id)) setAsyncState({ query, options: [] });
+        }
+      );
+    }, debounceMs);
+    return () => clearTimeout(timer);
+  }, [isAsync, open, trimmed, debounceMs, tracker]);
+
+  // Invalidate in-flight requests when the dropdown closes or the component unmounts.
+  useEffect(() => {
+    if (!open) tracker.cancel();
+    return () => tracker.cancel();
+  }, [open, tracker]);
+
+  const loading = isAsync && open && asyncState.query !== trimmed;
+
+  const items = useMemo<readonly T[]>(() => {
+    if (isAsync) return asyncState.options.slice(0, maxResults > 0 ? maxResults : undefined);
+    return filterOptions(options ?? [], value, getLabel, maxResults);
+    // getLabel identity is intentionally ignored: inline getLabel would defeat the memo.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAsync, asyncState.options, options, value, maxResults]);
+
+  const visible = loading ? [] : items;
+  const active = clampActiveIndex(activeIndex, visible.length);
+
+  // Keep the active option visible while navigating with the keyboard.
+  useEffect(() => {
+    if (!open || active < 0) return;
+    const el = listRef.current?.children[active];
+    if (el instanceof HTMLElement && typeof el.scrollIntoView === "function") {
+      el.scrollIntoView({ block: "nearest" });
+    }
+  }, [open, active]);
+
+  const showEmpty = open && !loading && visible.length === 0;
+  const showMenu = open && (loading || visible.length > 0 || showEmpty);
+
+  // The menu is portaled (fixed, viewport coordinates) so ancestors with overflow can't clip it:
+  // measure the anchor on open and keep it aligned on any scroll (capture: nested scrollers) / resize.
+  useLayoutEffect(() => {
+    if (!showMenu) return;
+    const update = () => {
+      const anchor = anchorRef.current;
+      if (anchor) setMenuPos(menuPositionFrom(anchor.getBoundingClientRect(), MENU_GAP));
+    };
+    update();
+    window.addEventListener("scroll", update, true);
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update, true);
+      window.removeEventListener("resize", update);
+    };
+  }, [showMenu]);
+
+  const choose = useCallback(
+    (option: T) => {
+      if (fillOnSelect) onChange(getLabel(option));
+      onSelect?.(option);
+      setDismissed(true);
+      setActiveIndex(-1);
+    },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [fillOnSelect, onChange, onSelect, getLabelProp]
+  );
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    onChange(event.target.value);
+    setDismissed(false);
+    setActiveIndex(-1);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented) return;
+    switch (event.key) {
+      case "ArrowDown":
+      case "ArrowUp": {
+        event.preventDefault();
+        if (!open) {
+          setDismissed(false);
+          return;
+        }
+        setActiveIndex(moveActiveIndex(active, visible.length, event.key === "ArrowDown" ? 1 : -1));
+        break;
+      }
+      case "Enter": {
+        if (open && active >= 0) {
+          event.preventDefault();
+          const chosen = visible[active];
+          if (chosen !== undefined) choose(chosen);
+        }
+        break;
+      }
+      case "Escape": {
+        if (open) {
+          event.preventDefault();
+          event.stopPropagation();
+          setDismissed(true);
+          setActiveIndex(-1);
+        }
+        break;
+      }
+    }
+  };
+
+  const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
+    setFocused(true);
+    setDismissed(false);
+    onFocus?.(event);
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLInputElement>) => {
+    setFocused(false);
+    setActiveIndex(-1);
+    onBlur?.(event);
+  };
+
+  const menuRoot = showMenu ? resolveSuaveRoot(anchorRef.current) : null;
+
+  const control = (
+    <div ref={anchorRef} className={["capy-ac", loading && "capy-ac--loading"].filter(Boolean).join(" ")}>
+      <input
+        {...inputRest}
+        ref={inputRef}
+        id={controlId}
+        type="text"
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={showMenu}
+        aria-controls={listboxId}
+        aria-activedescendant={showMenu && active >= 0 ? optionId(active) : undefined}
+        aria-busy={loading || undefined}
+        aria-invalid={status === "err" ? true : undefined}
+        aria-describedby={helpId ?? inputRest["aria-describedby"]}
+        required={required}
+        className={inputClasses({ size, status, className })}
+        value={value}
+        onChange={handleChange}
+        onKeyDown={handleKeyDown}
+        onFocus={handleFocus}
+        onBlur={handleBlur}
+      />
+      {loading && <span className="capy-ac__spinner capy-spinner capy-spinner--sm" aria-hidden="true" />}
+      {menuRoot &&
+        createPortal(
+          // Mouse-down is prevented so clicking an option never blurs the input before the click lands.
+          <div
+            className="capy-ac__menu"
+            style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
+            onMouseDown={(event) => event.preventDefault()}
+          >
+            <ul
+              ref={listRef}
+              id={listboxId}
+              role="listbox"
+              className="capy-ac__list"
+              hidden={visible.length === 0}
+            >
+              {visible.map((option, index) => {
+                const text = getLabel(option);
+                const isActive = index === active;
+                return (
+                  <li
+                    key={getKey ? getKey(option) : `${text}-${index}`}
+                    id={optionId(index)}
+                    role="option"
+                    aria-selected={isActive}
+                    className={["capy-ac__opt", isActive && "capy-ac__opt--active"].filter(Boolean).join(" ")}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onClick={() => choose(option)}
+                  >
+                    {renderOption
+                      ? renderOption(option, { query: value, active: isActive })
+                      : highlightParts(text, value).map((part, i) =>
+                          part.match ? (
+                            <mark key={i} className="capy-ac__mark">
+                              {part.text}
+                            </mark>
+                          ) : (
+                            <span key={i}>{part.text}</span>
+                          )
+                        )}
+                  </li>
+                );
+              })}
+            </ul>
+            {(loading || showEmpty) && (
+              <div className="capy-ac__status" role="status" aria-live="polite">
+                {loading ? loadingText : noResultsText}
+              </div>
+            )}
+          </div>,
+          menuRoot
+        )}
+    </div>
+  );
+
+  if (label == null && !help) return control;
+  return (
+    <CapyField
+      label={label}
+      htmlFor={controlId}
+      required={required}
+      help={help}
+      helpId={helpId}
+      status={status}
+      className={fieldClassName}
+    >
+      {control}
+    </CapyField>
+  );
+};
+
+export default CapyAutocomplete;

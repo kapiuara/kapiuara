@@ -1,0 +1,45 @@
+// Lógica PURA de la mecánica "click derecho" (drag-scroll + doble click derecho).
+// Separada de los hooks para poder testearla sin DOM de verdad.
+
+/** Elementos sobre los que el click derecho NO inicia drag (son interactivos). */
+export const INTERACTIVE_SELECTOR =
+  "button, a, input, select, textarea, label, [role=button], [data-no-drag]";
+
+/** Píxeles que hay que mover (|dx|+|dy|) para considerar que es un drag y no un click. */
+export const DRAG_THRESHOLD = 4;
+
+/** Ventana (ms) entre dos clicks derechos para contarlos como "doble". */
+export const DOUBLE_CLICK_MS = 450;
+
+export const exceedsDragThreshold = (dx: number, dy: number): boolean =>
+  Math.abs(dx) + Math.abs(dy) > DRAG_THRESHOLD;
+
+export const isDoubleRightClick = (now: number, last: number): boolean =>
+  last > 0 && now - last < DOUBLE_CLICK_MS;
+
+/** Clampea la posición de un menú flotante para que no se salga del viewport. */
+export const clampMenuPosition = (
+  x: number,
+  y: number,
+  size: { width: number; height: number },
+  viewport: { width: number; height: number },
+  margin = 8
+): { left: number; top: number } => ({
+  left: Math.max(margin, Math.min(x, viewport.width - size.width - margin)),
+  top: Math.max(margin, Math.min(y, viewport.height - size.height - margin))
+});
+
+/** Primer ancestro (incluido el nodo) que realmente scrollea en X o en Y. */
+export const findScrollableAncestor = (node: EventTarget | null): HTMLElement | null => {
+  for (let el = node as Node | null; el && el !== document.body; el = el.parentElement) {
+    if (!(el instanceof HTMLElement)) continue;
+    const s = getComputedStyle(el);
+    const scrollsY = /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight;
+    const scrollsX = /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth;
+    if (scrollsY || scrollsX) return el;
+  }
+  return null;
+};
+
+export const isInteractiveTarget = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;

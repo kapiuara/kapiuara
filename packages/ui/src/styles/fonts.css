@@ -1,0 +1,4 @@
+/* Nunito (variable, self-hosted vía @fontsource). Familia: 'Nunito Variable'. */
+@import "@fontsource-variable/nunito";
+/* Roboto vía Google Fonts (sin dependencia extra, como el original). */
+@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap");

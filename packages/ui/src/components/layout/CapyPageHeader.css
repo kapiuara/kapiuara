@@ -1,0 +1,77 @@
+/* CapyPageHeader · cabecera que colapsa a barra sticky al scrollear. */
+.capy-suave {
+  .capy-pageheader__sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
+  .capy-pageheader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 20px 24px;
+    background: var(--capy-card);
+    border-bottom: 1px solid transparent;
+    box-shadow: none;
+    transition:
+      padding var(--capy-dur-fast) ease,
+      box-shadow var(--capy-dur-fast) ease,
+      border-color var(--capy-dur-fast) ease;
+  }
+  .capy-pageheader--sticky {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .capy-pageheader__main {
+    min-width: 0;
+  }
+  .capy-pageheader__titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+  }
+  .capy-pageheader__title {
+    margin: 0;
+    font-size: 28px;
+    line-height: 1.2;
+    color: var(--capy-ink);
+    transition: font-size var(--capy-dur-fast) ease;
+  }
+  .capy-pageheader__subtitle {
+    margin-top: 4px;
+    color: var(--capy-ink-2);
+    font-size: 14px;
+  }
+  .capy-pageheader__meta {
+    margin-top: 8px;
+    color: var(--capy-ink-2);
+    font-size: 13px;
+  }
+  .capy-pageheader__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 8px;
+  }
+  .capy-pageheader--collapsed {
+    padding: 8px 24px;
+    border-bottom-color: var(--capy-border);
+    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+  }
+  .capy-pageheader--collapsed .capy-pageheader__title {
+    font-size: 17px;
+  }
+  .capy-pageheader--collapsed .capy-pageheader__subtitle,
+  .capy-pageheader--collapsed .capy-pageheader__meta {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-pageheader,
+    .capy-pageheader__title {
+      transition: none;
+    }
+  }
+}

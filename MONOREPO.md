@@ -1,0 +1,27 @@
+# capy
+
+Monorepo pnpm con los paquetes compartidos del ecosistema.
+
+## Paquetes
+
+- `packages/ui` (`@capy/ui`): design system Suave (React 19). Genera `dist/suave.js` y `dist/suave.css`.
+- `packages/access` (`@capy/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
+- `packages/tokens` (`@capy/tokens`): semilla de design tokens (TS + CSS). Por ahora `@capy/ui` mantiene su propia copia en `suave.css`.
+
+## Comandos (desde `capy/`)
+
+```
+pnpm install
+pnpm typecheck      # pnpm -r typecheck
+pnpm test
+pnpm build
+pnpm build:demo
+pnpm check          # gates completos (ui: typecheck + lint + format + test)
+pnpm --filter @capy/ui dev      # demo de ui
+pnpm --filter @capy/access dev  # demo de access
+```
+
+## Nota
+
+Las carpetas originales `ds-suave/` y `bunny-access/` son el respaldo previo a la migración;
+se pueden borrar una vez verificado que todo está en verde aquí.

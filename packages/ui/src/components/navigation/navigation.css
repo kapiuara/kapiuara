@@ -1,0 +1,518 @@
+/* Navigation · sólo lo que no está en suave.css (ContextPanel / CollapsiblePanel). */
+.capy-suave {
+  .capy-ctxsection {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .capy-ctxitem__main {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .capy-ctxitem--link {
+    gap: 8px;
+    text-decoration: none;
+  }
+  .capy-ctxitem--link .capy-ctxitem__main {
+    flex: 1;
+  }
+  .capy-ctxitem__ext {
+    flex: none;
+    color: var(--capy-muted-2);
+  }
+  .capy-ctxitem--link[aria-disabled="true"] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .capy-ctxitem__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .capy-ctxitem:disabled,
+  .capy-ctxrec:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .capy-ctxrec {
+    cursor: pointer;
+  }
+  .capy-ctxrec__txt {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+  .capy-ctxrec__name {
+    font-weight: 700;
+    font-size: 13px;
+    color: var(--capy-ink-2);
+  }
+  .capy-ctxrec__sub {
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--capy-muted-2);
+  }
+  .capy-ctxrec--on .capy-ctxrec__name {
+    color: var(--capy-primary-ink);
+  }
+  .capy-ctxrec__av--tone {
+    background: var(--capy-soft);
+    color: var(--capy-muted);
+  }
+  .capy-ctxrec--on .capy-ctxrec__av--tone {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  .capy-ctxsearch--input {
+    width: 100%;
+    font-family: inherit;
+    outline: none;
+  }
+  .capy-ctxsearch--input:focus-visible {
+    border-color: var(--capy-primary);
+  }
+
+  /* ---------- CollapsiblePanel ---------- */
+  .capy-cpanel {
+    --cpanel-w: 320px;
+    width: var(--cpanel-w);
+    max-width: 100%;
+    flex: none;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    background: var(--capy-card);
+    transition: width var(--capy-dur-base) var(--capy-ease);
+    animation: capy-slide-in var(--capy-dur-fast) ease-out;
+  }
+  /* Plegado: la tira muestra tooltips hacia afuera; overflow:hidden los recortaría. */
+  .capy-cpanel.is-collapsed {
+    overflow: visible;
+    position: relative;
+    z-index: 1;
+  }
+  .capy-cpanel--right {
+    border-left: 1px solid var(--capy-line);
+  }
+  .capy-cpanel--left {
+    border-right: 1px solid var(--capy-line);
+  }
+  .capy-cpanel__head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 16px 17px 14px;
+    background: var(--capy-surface);
+    border-bottom: 1px solid var(--capy-line);
+  }
+  .capy-cpanel__header {
+    min-width: 0;
+    flex: 1;
+  }
+  .capy-cpanel__body {
+    padding: 14px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: auto;
+    flex: 1;
+  }
+  .capy-cpanel__strip {
+    padding: 14px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .capy-cpanel__stripbtn {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    border: 0;
+    background: transparent;
+    color: var(--capy-muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+  }
+  .capy-cpanel__stripbtn:hover {
+    background: var(--capy-soft);
+  }
+  .capy-cpanel__stripbtn.is-on {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+  }
+  .capy-cpanel__stripbtn:focus-visible,
+  .capy-cpanel .capy-carrera__fold:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
+  .capy-cpanel .capy-carrera__fold,
+  .capy-ctxpanel .capy-carrera__fold {
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* CapyTabs / CapyBreadcrumb · extras sobre .capy-tab y .capy-breadcrumb (base en suave.css). */
+.capy-suave {
+  .capy-tabs .capy-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+  }
+  .capy-tabs .capy-tab:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 1px;
+  }
+  .capy-breadcrumb .capy-link {
+    font-size: inherit;
+    cursor: pointer;
+  }
+}
+
+/* CapyTabs · indicador deslizante (la píldora blanca que se mueve y redimensiona entre pestañas). */
+.capy-suave {
+  .capy-tabs__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 0;
+    height: 0;
+    border-radius: 8px;
+    background: var(--capy-card);
+    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.08);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .capy-tabs__indicator.is-visible {
+    opacity: 1;
+  }
+  /* Recién tras el primer posicionamiento (is-ready) se anima, para evitar el vuelo inicial. */
+  .capy-tabs__indicator.is-ready {
+    transition:
+      transform var(--capy-dur-base) var(--capy-ease),
+      width var(--capy-dur-base) var(--capy-ease),
+      height var(--capy-dur-base) var(--capy-ease),
+      opacity var(--capy-dur-fast) ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-tabs__indicator.is-ready {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- CapyAccordion ---------- */
+.capy-suave {
+  .capy-accordion {
+    display: flex;
+    flex-direction: column;
+    background: var(--capy-card);
+    border: 1px solid var(--capy-border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .capy-accordion__item + .capy-accordion__item {
+    border-top: 1px solid var(--capy-divider);
+  }
+  .capy-accordion__heading {
+    margin: 0;
+    font: inherit;
+  }
+  .capy-accordion__trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 14px 18px;
+    border: none;
+    background: transparent;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--capy-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .capy-accordion__trigger:hover:not(:disabled) {
+    background: var(--capy-surface);
+  }
+  .capy-accordion__trigger:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: -2px;
+  }
+  .capy-accordion__trigger:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .capy-accordion__item--open > .capy-accordion__heading .capy-accordion__trigger {
+    color: var(--capy-primary-ink);
+  }
+  .capy-accordion__chevron {
+    flex: none;
+    color: var(--capy-muted);
+    transition: transform var(--capy-dur-fast) ease;
+  }
+  .capy-accordion__item--open .capy-accordion__chevron {
+    transform: rotate(180deg);
+  }
+  /* Animación de alto sin medir: grid 0fr -> 1fr. */
+  .capy-accordion__region {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--capy-dur-base) ease,
+      visibility 0s linear var(--capy-dur-base);
+  }
+  .capy-accordion__item--open > .capy-accordion__region {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .capy-accordion__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .capy-accordion__content {
+    padding: 2px 18px 16px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--capy-ink-2);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-accordion__chevron,
+    .capy-accordion__region {
+      transition: none;
+    }
+  }
+}
+
+/* ---------- CapyPanelGroup ---------- */
+.capy-suave {
+  .capy-panelgroup {
+    display: flex;
+    flex-direction: column;
+  }
+  .capy-panelgroup__head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    padding: 9px 12px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--capy-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .capy-panelgroup__head:hover {
+    background: var(--capy-surface);
+  }
+  .capy-panelgroup__head:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: -2px;
+  }
+  .capy-panelgroup--open > .capy-panelgroup__head {
+    color: var(--capy-primary-ink);
+  }
+  .capy-panelgroup__label {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    flex: 1;
+    min-width: 0;
+  }
+  .capy-panelgroup__count {
+    flex: none;
+    margin-left: auto;
+    min-width: 20px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--capy-border);
+    color: var(--capy-ink-3);
+    font-size: 11px;
+    font-weight: 800;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  /* En el cabezal el contador va pegado al chevron; en subítems, al borde derecho. */
+  .capy-panelgroup__head .capy-panelgroup__count {
+    margin-left: 0;
+  }
+  .capy-ctxitem--on .capy-panelgroup__count {
+    background: var(--capy-surface);
+    color: var(--capy-primary-ink);
+  }
+  .capy-panelgroup__chevron {
+    flex: none;
+    color: var(--capy-muted);
+    transition: transform var(--capy-dur-fast) ease;
+  }
+  .capy-panelgroup--open .capy-panelgroup__chevron {
+    transform: rotate(90deg);
+  }
+  /* Animación de alto sin medir: grid 0fr -> 1fr. */
+  .capy-panelgroup__body {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--capy-dur-base) ease,
+      visibility 0s linear var(--capy-dur-base);
+  }
+  .capy-panelgroup--open > .capy-panelgroup__body {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  .capy-panelgroup__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+  .capy-panelgroup__body .capy-ctxlist {
+    padding: 2px 0 4px 14px;
+  }
+  .capy-panelgroup__body .capy-ctxitem {
+    font-size: 13px;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-panelgroup__chevron,
+    .capy-panelgroup__body {
+      transition: none;
+    }
+  }
+}
+
+/* Botón plegar/desplegar de paneles contextuales (CapyContextSlot y CapyContextPanel).
+   Una sola clase para ambos; el tamaño sale de --capy-paneltoggle-size. */
+.capy-suave {
+  .capy-paneltoggle {
+    --capy-paneltoggle-size: 30px;
+    width: var(--capy-paneltoggle-size);
+    height: var(--capy-paneltoggle-size);
+    padding: 0;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-muted);
+    cursor: pointer;
+    transition:
+      background var(--capy-dur-fast) ease,
+      color var(--capy-dur-fast) ease,
+      border-color var(--capy-dur-fast) ease;
+  }
+  .capy-paneltoggle:hover {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    border-color: var(--capy-primary);
+  }
+  .capy-paneltoggle:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
+  /* El botón de reabrir conserva su posicionamiento (shell.css/suave.css), pero hereda el aspecto. */
+  .capy-ctxslot .capy-paneltoggle.capy-ctxslot__reopen {
+    width: var(--capy-paneltoggle-size);
+    height: var(--capy-paneltoggle-size);
+    border-radius: 8px;
+    border: 1.5px solid var(--capy-border);
+    color: var(--capy-muted);
+    top: 15px;
+    left: 7px;
+  }
+  .capy-ctxslot--right .capy-paneltoggle.capy-ctxslot__reopen {
+    left: auto;
+    right: 7px;
+  }
+  .capy-ctxslot .capy-paneltoggle.capy-ctxslot__reopen:hover {
+    color: var(--capy-primary-ink);
+    border-color: var(--capy-primary);
+  }
+  @media (max-width: 768px) {
+    .capy-ctxslot .capy-paneltoggle.capy-ctxslot__reopen {
+      --capy-paneltoggle-size: 38px;
+      top: 10px;
+      left: 10px;
+    }
+    .capy-ctxslot--right .capy-paneltoggle.capy-ctxslot__reopen {
+      left: auto;
+      right: 10px;
+    }
+  }
+  /* CapyContextPanel plegado: riel angosto que conserva capy-ctxpanel--{side} (y su order). */
+  .capy-ctxpanel.is-collapsed {
+    width: 56px;
+    align-items: center;
+    padding: 14px 8px;
+    /* La transición de width/padding la define el base .capy-ctxpanel (anima en ambos sentidos). */
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-paneltoggle {
+      transition: none;
+    }
+  }
+}
+
+/* Indicador deslizante de las listas del panel (mismo motor que CapyRail). */
+.capy-suave {
+  .capy-ctxlist {
+    position: relative;
+  }
+  .capy-ctxitem,
+  .capy-ctxrec {
+    position: relative;
+    z-index: 1;
+  }
+  .capy-ctxlist__indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    width: 0;
+    height: 0;
+    border-radius: 9px;
+    background: var(--capy-primary-soft);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .capy-ctxlist__indicator.is-visible {
+    opacity: 1;
+  }
+  .capy-ctxlist__indicator.is-ready {
+    transition:
+      transform var(--capy-dur-base) var(--capy-ease),
+      width var(--capy-dur-base) var(--capy-ease),
+      height var(--capy-dur-base) var(--capy-ease),
+      opacity var(--capy-dur-fast) ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capy-ctxlist__indicator.is-ready {
+      transition: none;
+    }
+  }
+}

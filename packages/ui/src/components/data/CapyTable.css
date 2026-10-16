@@ -1,0 +1,362 @@
+/* CapyTable: estilos nuevos (sorting, relleno de virtualización, checkbox de header). Las bases viven en styles/suave.css. */
+
+.capy-check--block {
+  display: flex;
+}
+.capy-table2 .capy-table-pad {
+  padding: 0;
+}
+
+/* Checkbox indeterminado (selección parcial) */
+.capy-check input[type="checkbox"]:indeterminate {
+  background: var(--capy-primary);
+  border-color: var(--capy-primary);
+}
+.capy-check input[type="checkbox"]:indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border: none;
+  border-radius: 2px;
+  background: #fff;
+  transform: none;
+}
+
+/* Header ordenable: mismo look que el header, con ícono de estado */
+.capy-table2 thead th.is-sortable {
+  padding: 0;
+}
+.capy-thsort {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 13px 18px;
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  white-space: inherit;
+}
+.capy-thsort svg {
+  flex: none;
+  opacity: 0.45;
+  transition: opacity var(--capy-dur-fast);
+}
+.capy-thsort:hover {
+  color: var(--capy-primary-ink);
+}
+.capy-thsort:hover svg {
+  opacity: 1;
+}
+.capy-thsort.is-active {
+  color: var(--capy-primary-ink);
+}
+.capy-thsort.is-active svg {
+  opacity: 1;
+}
+.capy-thsort:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: -2px;
+  border-radius: 6px;
+}
+.capy-table2 thead th.is-align-right .capy-thsort {
+  justify-content: flex-end;
+}
+.capy-table2 thead th.is-align-center .capy-thsort {
+  justify-content: center;
+}
+
+/* Shell: scroll wrap + footer (el footer queda fuera del scroll) */
+.capy-table-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Gutter estable: el ancho del contenido no salta cuando aparece/desaparece la barra vertical */
+.capy-suave .capy-tablewrap {
+  scrollbar-gutter: stable;
+}
+
+/* Modo `fill`: llena el alto del padre; el área de filas scrollea y el footer queda abajo.
+   Sólo rellena si el PADRE tiene alto definido. */
+.capy-suave .capy-table-shell--fill {
+  height: 100%;
+  min-height: 0;
+}
+.capy-suave .capy-table-shell--fill > .capy-tablewrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+.capy-suave .capy-table-shell--fill > .capy-tablefoot,
+.capy-suave .capy-table-shell--fill > .capy-tabletools {
+  flex: none;
+}
+
+/* Estados (cargando / vacío) */
+.capy-table2 .capy-table-state {
+  padding: 36px 18px;
+  text-align: center;
+  color: var(--capy-muted);
+  white-space: normal;
+}
+.capy-table-state > span {
+  vertical-align: middle;
+}
+.capy-table-spin {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+  animation: capy-table-spin 0.8s linear infinite;
+}
+@keyframes capy-table-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capy-table-spin {
+    animation-duration: 2.4s;
+  }
+}
+
+/* Checkbox deshabilitado (fila no seleccionable) */
+.capy-check input[type="checkbox"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Fila expandible */
+.capy-table2 .capy-expandcol {
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+.capy-expandcol__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--capy-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.capy-expandcol__btn:hover {
+  background: var(--capy-surface);
+  color: var(--capy-primary-ink);
+}
+.capy-expandcol__btn:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: -2px;
+}
+.capy-table2 .capy-subrow > td {
+  padding: 14px 18px 18px;
+  background: var(--capy-surface);
+  white-space: normal;
+}
+
+/* Footer de paginación */
+.capy-tablefoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 10px 6px 0;
+  font-size: 13px;
+  color: var(--capy-muted);
+}
+.capy-tablefoot__l,
+.capy-tablefoot__r {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.capy-tablefoot__size {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+/* Selector de tamaño de página: CapySelect sm y angosto (sólo el número + caret). */
+.capy-tablefoot__size .capysel {
+  width: auto;
+  min-width: 68px;
+}
+.capy-tablefoot__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--capy-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.capy-tablefoot__btn:hover:not(:disabled) {
+  background: var(--capy-surface);
+  color: var(--capy-primary-ink);
+}
+.capy-tablefoot__btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.capy-tablefoot__btn:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: -2px;
+}
+
+/* Densidad "card": filas blandas tipo listado. Anidado en .capy-suave para ganarle en
+   especificidad a las bases de suave.css. El gap entre filas es un borde del color de
+   la card (no border-spacing), así header y columnas sticky siguen siendo opacos. */
+.capy-suave {
+  .capy-table2--card {
+    --card-gap: 8px;
+    --card-radius: 14px;
+  }
+  .capy-table2--card thead th {
+    padding: 10px 18px 12px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--capy-muted);
+    border-bottom: none;
+  }
+  .capy-table2--card td {
+    padding: 14px 18px;
+    border-bottom: var(--card-gap) solid var(--capy-card);
+    background: var(--capy-surface);
+    background-clip: padding-box;
+    transition: background-color var(--capy-dur-fast);
+  }
+  .capy-table2--card tbody tr:nth-child(even) td {
+    background: var(--capy-surface);
+  }
+  .capy-table2--card.capy-table2--hover tbody tr:hover td {
+    background: var(--capy-primary-soft);
+  }
+  .capy-table2--card tbody tr.is-selected td {
+    background: var(--capy-primary-soft);
+  }
+  .capy-table2--card tbody tr td:first-child {
+    border-top-left-radius: var(--card-radius);
+    border-bottom-left-radius: var(--card-radius);
+  }
+  .capy-table2--card tbody tr td:last-child {
+    border-top-right-radius: var(--card-radius);
+    border-bottom-right-radius: var(--card-radius);
+  }
+  .capy-table2--card .capy-subrow > td {
+    border-radius: var(--card-radius);
+    background: var(--capy-surface);
+  }
+  /* Con sticky, la sombra lateral no necesita cortarse en las puntas redondeadas */
+  .capy-table2--card td.is-sticky::after {
+    border-radius: 0;
+  }
+  .capy-table2--card.is-virtual td {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .capy-table2--card .capy-table-staterow td {
+    background: transparent;
+    border-bottom: none;
+  }
+  /* Footer más aireado, alineado con las filas */
+  .capy-table-shell:has(.capy-table2--card) .capy-tablefoot {
+    padding: 12px 14px 0;
+  }
+}
+
+/* Shell como card (prop `card`): mismo look que .capy-card. El scroll sigue en .capy-tablewrap,
+   así el header sticky funciona igual; overflow:hidden sólo recorta las esquinas. */
+.capy-suave {
+  .capy-table-shell--card {
+    background: var(--capy-card);
+    border-radius: var(--capy-radius);
+    box-shadow:
+      0 1px 2px rgba(60, 55, 110, 0.06),
+      0 6px 18px rgba(60, 55, 110, 0.06);
+    overflow: hidden;
+    padding: 8px 8px 0;
+  }
+  .capy-table-shell--card:not(:has(.capy-tablefoot)) {
+    padding-bottom: 8px;
+  }
+  /* Footer contenido dentro de la card, separado de las filas por un divisor */
+  .capy-table-shell.capy-table-shell--card .capy-tablefoot {
+    margin-top: 8px;
+    padding: 12px 10px;
+    border-top: 1px solid var(--capy-divider);
+  }
+  /* Filas skeleton: sin interacción, sin copiar/hover */
+  .capy-table-skrow td {
+    pointer-events: none;
+  }
+}
+
+/* Barra de herramientas (botón "Columnas") */
+.capy-tabletools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0 8px;
+}
+.capy-suave {
+  .capy-table-shell--card .capy-tabletools {
+    padding: 4px 6px 8px;
+  }
+  .capy-tabletools .capy-tabletools__menu {
+    left: auto;
+    right: 0;
+    min-width: 190px;
+  }
+}
+
+/* Handle de redimensionado: franja en el borde derecho del header */
+.capy-colresize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+.capy-colresize::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  right: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--capy-line);
+  transition: background-color var(--capy-dur-fast);
+}
+.capy-colresize:hover::after,
+.capy-colresize:active::after {
+  background: var(--capy-primary);
+}
+.capy-colresize:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: -2px;
+  border-radius: 4px;
+}

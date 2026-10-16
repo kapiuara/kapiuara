@@ -1,0 +1,63 @@
+/* Diálogos modales sobre <dialog> nativo (CapyModal / CapyConfirm / CapyLoading).
+   El <dialog> ES el overlay (conserva .capy-modal-overlay / .capy-loading-overlay de
+   suave.css); acá sólo se neutraliza el estilo por defecto del navegador. */
+
+.capy-modal-dialog,
+.capy-loading-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+}
+
+/* suave.css fija display:flex sobre .capy-modal-overlay: no debe mostrarse sin showModal(). */
+.capy-suave .capy-modal-dialog:not([open]),
+.capy-suave .capy-loading-dialog:not([open]) {
+  display: none;
+}
+
+.capy-modal-dialog::backdrop,
+.capy-loading-dialog::backdrop {
+  background: transparent;
+}
+
+.capy-loading-dialog:focus {
+  outline: none;
+}
+
+/* Cerrar flotante cuando no hay header (CapyConfirm). */
+.capy-suave .capy-modal__x--float {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+/* "Crecer desde el botón" (container-transform-lite): el origen lo fija CapyModal
+   con --capy-grow-x/--capy-grow-y (px, locales a la tarjeta). Aditivo sobre la
+   animación base de suave.css; mayor especificidad para pisarla. */
+@keyframes capy-grow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.capy-suave .capy-modal.capy-modal--grow {
+  transform-origin: var(--capy-grow-x, 50%) var(--capy-grow-y, 50%);
+  animation: capy-grow-in var(--capy-dur-fast) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave .capy-modal.capy-modal--grow {
+    animation: none;
+  }
+}

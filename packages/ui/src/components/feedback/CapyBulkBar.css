@@ -1,0 +1,78 @@
+/* CapyBulkBar: barra sticky de acciones masivas (tokens Suave, dark-safe). */
+.capy-suave .capy-bulk-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--capy-card);
+  color: var(--capy-ink);
+  border: 1px solid var(--capy-border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgba(60, 55, 110, 0.18);
+  animation: capy-bulk-in var(--capy-dur-fast) ease-out;
+}
+/* Variante arriba: se clava al borde superior y entra desde arriba */
+.capy-suave .capy-bulk-bar--top {
+  top: 12px;
+  bottom: auto;
+  animation-name: capy-bulk-in-top;
+}
+.capy-suave .capy-bulk-bar__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 0;
+  color: var(--capy-primary);
+}
+.capy-suave .capy-bulk-bar__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.capy-suave[data-theme="dark"] .capy-bulk-bar {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+@media (max-width: 480px) {
+  .capy-suave .capy-bulk-bar {
+    bottom: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .capy-suave .capy-bulk-bar--top {
+    top: 8px;
+    bottom: auto;
+  }
+  .capy-suave .capy-bulk-bar__label {
+    flex: 1 1 100%;
+  }
+}
+@keyframes capy-bulk-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes capy-bulk-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave .capy-bulk-bar {
+    animation: none;
+  }
+}

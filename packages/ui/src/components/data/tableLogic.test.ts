@@ -1,0 +1,307 @@
+import { describe, expect, it } from "vitest";
+import {
+  applyRangeSelection,
+  CHECKBOX_COL_WIDTH,
+  rangeBetween,
+  compareSortValues,
+  computePagination,
+  computeStickyOffsets,
+  lastStickyIndex,
+  clampColumnWidth,
+  computeVisibleRange,
+  effectiveColumnWidth,
+  resizeColumn,
+  toggleColumnVisibility,
+  visibleColumnsOf,
+  EXPANDER_COL_WIDTH,
+  nextSortState,
+  selectionState,
+  sortRows,
+  toggleAllIds,
+  toggleId
+} from "./tableLogic";
+
+describe("computeStickyOffsets", () => {
+  it("acumula el ancho de las sticky; las demás son undefined", () => {
+    const cols = [
+      { sticky: true, width: 100 },
+      { width: 80 },
+      { sticky: true, width: 120 },
+      { sticky: true }
+    ];
+    expect(computeStickyOffsets(cols, 0)).toEqual([0, undefined, 100, 220]);
+  });
+  it("arranca en 46 con checkbox", () => {
+    expect(
+      computeStickyOffsets(
+        [
+          { sticky: true, width: 90 },
+          { sticky: true, width: 90 }
+        ],
+        CHECKBOX_COL_WIDTH
+      )
+    ).toEqual([46, 136]);
+  });
+  it("sticky sin width usa 170", () => {
+    expect(computeStickyOffsets([{ sticky: true }, { sticky: true }])).toEqual([0, 170]);
+  });
+});
+
+describe("computeStickyOffsets con expansor", () => {
+  it("arranca después del checkbox y del expansor", () => {
+    expect(
+      computeStickyOffsets([{ sticky: true, width: 90 }], CHECKBOX_COL_WIDTH + EXPANDER_COL_WIDTH)
+    ).toEqual([90]);
+  });
+});
+
+describe("lastStickyIndex", () => {
+  it("devuelve -1 cuando no hay columnas sticky", () => {
+    expect(lastStickyIndex([{}, { sticky: false }, {}])).toBe(-1);
+  });
+  it("devuelve el índice de la última sticky (fijas contiguas)", () => {
+    expect(lastStickyIndex([{ sticky: true }, { sticky: true }, {}, {}])).toBe(1);
+  });
+  it("toma la última aunque haya una no-sticky en el medio", () => {
+    expect(lastStickyIndex([{ sticky: true }, {}, { sticky: true }, {}])).toBe(2);
+  });
+});
+
+describe("computePagination", () => {
+  it("página del medio: from/to", () => {
+    const p = computePagination({ page: 2, pageSize: 10, total: 45 });
+    expect(p).toMatchObject({ page: 2, totalPages: 5, from: 11, to: 20, canPrev: true, canNext: true });
+  });
+  it("página mayor al total se acota a la última", () => {
+    const p = computePagination({ page: 99, pageSize: 10, total: 45 });
+    expect(p.page).toBe(5);
+    expect(p.from).toBe(41);
+    expect(p.canNext).toBe(false);
+  });
+  it("página menor a 1 se acota a la primera", () => {
+    expect(computePagination({ page: 0, pageSize: 10, total: 45 }).page).toBe(1);
+  });
+  it("total 0: sin rango y sin navegación", () => {
+    expect(computePagination({ page: 1, pageSize: 10, total: 0 })).toEqual({
+      totalPages: 1,
+      from: 0,
+      to: 0,
+      canPrev: false,
+      canNext: false,
+      page: 1
+    });
+  });
+  it("última página parcial", () => {
+    const p = computePagination({ page: 5, pageSize: 10, total: 45 });
+    expect(p.from).toBe(41);
+    expect(p.to).toBe(45);
+  });
+  it("pageSize < 1 se protege", () => {
+    const p = computePagination({ page: 1, pageSize: 0, total: 3 });
+    expect(p.totalPages).toBe(3);
+    expect(p.to).toBe(1);
+  });
+  it("canPrev false en la primera, canNext false en la última", () => {
+    expect(computePagination({ page: 1, pageSize: 10, total: 45 })).toMatchObject({
+      canPrev: false,
+      canNext: true
+    });
+    expect(computePagination({ page: 5, pageSize: 10, total: 45 })).toMatchObject({
+      canPrev: true,
+      canNext: false
+    });
+  });
+});
+
+describe("computeVisibleRange", () => {
+  const base = { total: 1000, rowHeight: 46, viewHeight: 460 };
+  it("arriba de todo: sin padTop, buffer abajo", () => {
+    const r = computeVisibleRange({ ...base, scrollTop: 0 });
+    expect(r.start).toBe(0);
+    expect(r.end).toBe(10 + 12);
+    expect(r.padTop).toBe(0);
+    expect(r.padBottom).toBe((1000 - 22) * 46);
+  });
+  it("a mitad: arranca buffer filas antes", () => {
+    const r = computeVisibleRange({ ...base, scrollTop: 46 * 100 });
+    expect(r.start).toBe(94);
+    expect(r.end).toBe(94 + 22);
+    expect(r.padTop).toBe(94 * 46);
+  });
+  it("padTop + filas + padBottom conserva el alto total", () => {
+    const r = computeVisibleRange({ ...base, scrollTop: 12345 });
+    expect(r.padTop + (r.end - r.start) * 46 + r.padBottom).toBe(1000 * 46);
+  });
+  it("al final topea en total", () => {
+    const r = computeVisibleRange({ ...base, scrollTop: 46 * 5000 });
+    expect(r.end).toBe(1000);
+    expect(r.padBottom).toBe(0);
+    expect(r.start).toBeLessThanOrEqual(1000);
+  });
+  it("sin filas o rowHeight inválido no rompe", () => {
+    expect(computeVisibleRange({ ...base, total: 0, scrollTop: 0 })).toEqual({
+      start: 0,
+      end: 0,
+      padTop: 0,
+      padBottom: 0
+    });
+    expect(computeVisibleRange({ ...base, rowHeight: 0, scrollTop: 0 }).end).toBe(1000);
+  });
+});
+
+describe("compareSortValues", () => {
+  it("números numéricamente", () => {
+    expect(compareSortValues(2, 10)).toBeLessThan(0);
+    expect(compareSortValues(2, 10, "desc")).toBeGreaterThan(0);
+  });
+  it("texto natural e insensible a mayúsculas/acentos", () => {
+    expect(compareSortValues("a2", "a10")).toBeLessThan(0);
+    expect(compareSortValues("árbol", "Arbol")).toBe(0);
+  });
+  it("fechas y booleanos", () => {
+    expect(compareSortValues(new Date(2020, 0, 1), new Date(2021, 0, 1))).toBeLessThan(0);
+    expect(compareSortValues(false, true)).toBeLessThan(0);
+  });
+  it("vacíos siempre al final, también en desc", () => {
+    expect(compareSortValues(null, 1)).toBeGreaterThan(0);
+    expect(compareSortValues(null, 1, "desc")).toBeGreaterThan(0);
+    expect(compareSortValues(undefined, NaN)).toBe(0);
+    expect(compareSortValues(1, undefined, "desc")).toBeLessThan(0);
+  });
+});
+
+describe("sortRows", () => {
+  const rows = [
+    { id: 1, n: 3, t: "b" },
+    { id: 2, n: null, t: "a" },
+    { id: 3, n: 1, t: "b" },
+    { id: 4, n: 3, t: "c" }
+  ];
+  it("asc con vacíos al final y sin mutar", () => {
+    const copy = [...rows];
+    expect(sortRows(rows, (r) => r.n, "asc").map((r) => r.id)).toEqual([3, 1, 4, 2]);
+    expect(rows).toEqual(copy);
+  });
+  it("desc mantiene vacíos al final", () => {
+    expect(sortRows(rows, (r) => r.n, "desc").map((r) => r.id)).toEqual([1, 4, 3, 2]);
+  });
+  it("es estable en empates", () => {
+    expect(sortRows(rows, (r) => r.t, "asc").map((r) => r.id)).toEqual([2, 1, 3, 4]);
+    expect(sortRows(rows, (r) => r.t, "desc").map((r) => r.id)).toEqual([4, 1, 3, 2]);
+  });
+});
+
+describe("nextSortState", () => {
+  it("cicla asc → desc → ninguno", () => {
+    const a = nextSortState(null, "x");
+    expect(a).toEqual({ key: "x", direction: "asc" });
+    const d = nextSortState(a, "x");
+    expect(d).toEqual({ key: "x", direction: "desc" });
+    expect(nextSortState(d, "x")).toBeNull();
+  });
+  it("otra columna reinicia en asc", () => {
+    expect(nextSortState({ key: "x", direction: "desc" }, "y")).toEqual({ key: "y", direction: "asc" });
+  });
+});
+
+describe("selección", () => {
+  const ids = [1, 2, 3];
+  it("selectionState: none / some / all", () => {
+    expect(selectionState(ids, new Set())).toBe("none");
+    expect(selectionState(ids, new Set([2]))).toBe("some");
+    expect(selectionState(ids, new Set([1, 2, 3, 99]))).toBe("all");
+    expect(selectionState([], new Set([1]))).toBe("none");
+  });
+  it("toggleId no muta", () => {
+    const s = new Set([1]);
+    expect([...toggleId(s, 2)]).toEqual([1, 2]);
+    expect([...toggleId(s, 1)]).toEqual([]);
+    expect([...s]).toEqual([1]);
+  });
+  it("toggleAllIds: parcial suma todas; completo las quita; conserva ajenas", () => {
+    expect([...toggleAllIds(new Set([2]), ids)].sort()).toEqual([1, 2, 3]);
+    expect([...toggleAllIds(new Set([1, 2, 3, 99]), ids)]).toEqual([99]);
+    expect([...toggleAllIds(new Set<number>(), ids)].sort()).toEqual([1, 2, 3]);
+  });
+});
+
+describe("visibilidad de columnas", () => {
+  const cols = [{ key: "a" }, { key: "b" }, { key: "c" }];
+  it("oculta sólo las marcadas en false", () => {
+    expect(visibleColumnsOf(cols, { b: false, c: true }).map((c) => c.key)).toEqual(["a", "c"]);
+    expect(visibleColumnsOf(cols, undefined)).toHaveLength(3);
+  });
+  it("toggle alterna y no muta", () => {
+    const v = { a: true };
+    expect(toggleColumnVisibility(v, "a")).toEqual({ a: false });
+    expect(toggleColumnVisibility({ a: false }, "a")).toEqual({ a: true });
+    expect(toggleColumnVisibility(undefined, "b")).toEqual({ b: false });
+    expect(v).toEqual({ a: true });
+  });
+  it("una columna oculta no suma a los offsets sticky", () => {
+    const sticky = [
+      { key: "a", sticky: true, width: 100 },
+      { key: "b", sticky: true, width: 50 },
+      { key: "c", sticky: true, width: 70 }
+    ];
+    const vis = visibleColumnsOf(sticky, { b: false });
+    expect(computeStickyOffsets(vis, 0)).toEqual([0, 100]);
+  });
+});
+
+describe("redimensionado de columnas", () => {
+  it("clampColumnWidth respeta el mínimo y redondea", () => {
+    expect(clampColumnWidth(20, 60)).toBe(60);
+    expect(clampColumnWidth(100.6, 60)).toBe(101);
+    expect(clampColumnWidth(10)).toBe(60);
+  });
+  it("effectiveColumnWidth prefiere el override", () => {
+    expect(effectiveColumnWidth({ key: "a", width: 100 }, { a: 140 })).toBe(140);
+    expect(effectiveColumnWidth({ key: "a", width: 100 }, {})).toBe(100);
+    expect(effectiveColumnWidth({ key: "a" }, undefined)).toBeUndefined();
+  });
+  it("resizeColumn suma el delta, acota en el mínimo y no muta", () => {
+    const w = { b: 90 };
+    expect(resizeColumn(w, "a", 100, 30, 60)).toEqual({ b: 90, a: 130 });
+    expect(resizeColumn(w, "a", 100, -80, 60)).toEqual({ b: 90, a: 60 });
+    expect(w).toEqual({ b: 90 });
+  });
+  it("los offsets sticky usan el ancho redimensionado", () => {
+    const cols = [
+      { key: "a", sticky: true, width: 100 },
+      { key: "b", sticky: true, width: 80 }
+    ];
+    const eff = cols.map((c) => ({ ...c, width: effectiveColumnWidth(c, { a: 150 }) }));
+    expect(computeStickyOffsets(eff, 0)).toEqual([0, 150]);
+  });
+});
+
+describe("rangeBetween", () => {
+  const ids = ["a", "b", "c", "d", "e"];
+  it("rango hacia adelante (inclusivo)", () => {
+    expect(rangeBetween(ids, "b", "d")).toEqual(["b", "c", "d"]);
+  });
+  it("rango hacia atrás da el mismo tramo", () => {
+    expect(rangeBetween(ids, "d", "b")).toEqual(["b", "c", "d"]);
+  });
+  it("ancla igual al destino devuelve un solo id", () => {
+    expect(rangeBetween(ids, "c", "c")).toEqual(["c"]);
+  });
+  it("devuelve [] si falta alguno de los ids", () => {
+    expect(rangeBetween(ids, "x", "c")).toEqual([]);
+    expect(rangeBetween(ids, "c", "x")).toEqual([]);
+  });
+});
+
+describe("applyRangeSelection", () => {
+  it("suma el tramo conservando lo de afuera y sin mutar", () => {
+    const sel = new Set(["a", "z"]);
+    const next = applyRangeSelection(sel, ["b", "c"], true);
+    expect([...next].sort()).toEqual(["a", "b", "c", "z"]);
+    expect([...sel].sort()).toEqual(["a", "z"]);
+  });
+  it("quita el tramo conservando lo de afuera", () => {
+    const next = applyRangeSelection(new Set(["a", "b", "c", "z"]), ["b", "c"], false);
+    expect([...next].sort()).toEqual(["a", "z"]);
+  });
+});

@@ -1,0 +1,50 @@
+.portal {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 4px 0 24px;
+}
+.portal__rail {
+  display: flex;
+  justify-content: flex-end;
+}
+.portal__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.portal__search {
+  flex: 1 1 260px;
+  max-width: 380px;
+}
+.portal__num {
+  font-family: var(--capy-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.portal__todo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.portal__todo svg {
+  color: var(--capy-primary);
+  flex: none;
+}
+.portal__tabn {
+  margin-left: 6px;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.7;
+}
+.portal__empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 40px 16px;
+  color: var(--capy-muted);
+  text-align: center;
+}

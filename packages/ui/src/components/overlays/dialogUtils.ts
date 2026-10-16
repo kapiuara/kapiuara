@@ -1,0 +1,118 @@
+// Lógica pura compartida por los diálogos (Modal, Confirm, Loading, Offcanvas).
+// Sin React ni DOM real: es lo que se testea.
+
+export const clamp = (value: number, min: number, max: number): number => Math.min(max, Math.max(min, value));
+
+/**
+ * Normaliza un ancho: número → px, string numérico → px, otro string → tal cual
+ * (`"40rem"`, `"min(520px, 90vw)"`). Vacío / inválido → `fallback`.
+ */
+export const toCssSize = (size: number | string | undefined, fallback: string): string => {
+  if (typeof size === "number") return Number.isFinite(size) && size > 0 ? `${size}px` : fallback;
+  const text = size?.trim();
+  if (!text) return fallback;
+  return /^\d+(\.\d+)?$/.test(text) ? `${text}px` : text;
+};
+
+export type CapyModalSize = "sm" | "md" | "lg" | "full";
+
+const MODAL_SIZE_CLASS: Record<CapyModalSize, string> = {
+  sm: " capy-modal--sm",
+  md: "",
+  lg: " capy-modal--lg",
+  full: " capy-modal--full"
+};
+
+/** Clases de la tarjeta del modal (mismas del original). */
+export const modalClasses = (size: CapyModalSize = "md", className = ""): string =>
+  `capy-modal${MODAL_SIZE_CLASS[size] ?? ""}${className ? ` ${className}` : ""}`;
+
+/**
+ * transform-origin ("x y") a partir del rect de un botón disparador y el viewport:
+ * tercios izquierdo/centro/derecho y arriba/centro/abajo. Se pasa al modal vía
+ * `className="capy-modal--origin"` + `style={{ transformOrigin }}` para que "crezca"
+ * desde el botón (misma heurística de la referencia).
+ */
+export const originFromRect = (
+  rect: { left: number; top: number; width: number },
+  viewport: { width: number; height: number }
+): string => {
+  const cx = rect.left + rect.width / 2;
+  const x = cx < viewport.width / 3 ? "left" : cx > (2 * viewport.width) / 3 ? "right" : "center";
+  const y =
+    rect.top < viewport.height / 3 ? "top" : rect.top > (2 * viewport.height) / 3 ? "bottom" : "center";
+  return `${x} ${y}`;
+};
+
+/** "0.28s" → 280, "150ms" → 150. Valor inválido → 0. */
+export const parseCssTime = (token: string): number => {
+  const match = /^\s*(-?\d*\.?\d+)(ms|s)\s*$/.exec(token);
+  if (!match) return 0;
+  const n = Number(match[1]);
+  return match[2] === "s" ? n * 1000 : n;
+};
+
+/**
+ * Duración total más larga (delay + duration) de una lista de transiciones
+ * (`getComputedStyle().transitionDuration` / `.transitionDelay`). Las listas se
+ * repiten cíclicamente como define CSS. 0 = nada que esperar.
+ */
+export const maxTransitionMs = (durations: string, delays: string): number => {
+  const d = durations.split(",").map(parseCssTime);
+  const w = delays.split(",").map(parseCssTime);
+  const count = Math.max(d.length, w.length);
+  let max = 0;
+  for (let i = 0; i < count; i += 1) {
+    const total = (d[i % d.length] ?? 0) + (w[i % w.length] ?? 0);
+    if (total > max) max = total;
+  }
+  return max;
+};
+
+/* ---------------------------- bloqueo de scroll --------------------------- */
+
+export type ScrollLockTarget = { style: { overflow: string; paddingRight: string } };
+
+export type ScrollLockDeps = {
+  getTarget: () => ScrollLockTarget | null;
+  /** Ancho de la barra de scroll y padding-right actual (px) para evitar el salto de layout. */
+  measure: () => { scrollbar: number; padding: number };
+};
+
+/**
+ * Bloqueo de scroll con contador de referencias: varios diálogos apilados lo
+ * adquieren a la vez y sólo el último en soltarlo restaura el estilo original.
+ */
+export const createScrollLock = ({ getTarget, measure }: ScrollLockDeps) => {
+  let count = 0;
+  let saved: { overflow: string; paddingRight: string } | null = null;
+
+  const acquire = (): (() => void) => {
+    count += 1;
+    if (count === 1) {
+      const target = getTarget();
+      if (target) {
+        saved = { overflow: target.style.overflow, paddingRight: target.style.paddingRight };
+        const { scrollbar, padding } = measure();
+        target.style.overflow = "hidden";
+        if (scrollbar > 0) target.style.paddingRight = `${padding + scrollbar}px`;
+      }
+    }
+    let released = false;
+    return () => {
+      if (released) return;
+      released = true;
+      count = Math.max(0, count - 1);
+      if (count === 0 && saved) {
+        const target = getTarget();
+        if (target) {
+          target.style.overflow = saved.overflow;
+          target.style.paddingRight = saved.paddingRight;
+        }
+        saved = null;
+      }
+    };
+  };
+
+  return { acquire, getCount: () => count };
+};

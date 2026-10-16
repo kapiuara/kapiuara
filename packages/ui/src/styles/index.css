@@ -1,0 +1,4 @@
+/* Fuente NO incluida acá (en modo lib Vite inlinea los woff2 en base64): importá
+   fonts.css (demo) o directamente @fontsource-variable/nunito en tu app. */
+@import "./suave.css";
+@import "./shell.css";

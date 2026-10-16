@@ -1,0 +1,41 @@
+// Layout · shell composable (rail y panel OPCIONALES) y piezas del panel contextual.
+export { CapyShell } from "./CapyShell";
+export type { CapyShellProps } from "./CapyShell";
+export { CapyRail } from "./CapyRail";
+export type {
+  CapyRailItem,
+  CapyRailProps,
+  CapyRailEntry,
+  CapyRailSeparator,
+  CapyRailVariant
+} from "./CapyRail";
+export { CapyContextSlot } from "./CapyContextSlot";
+export type { CapyContextSlotProps } from "./CapyContextSlot";
+export {
+  CapyPanelDivider,
+  CapyPanelHint,
+  CapyPanelItem,
+  CapyPanelLabel,
+  CapyPanelList
+} from "./CapyPanelParts";
+export type { CapyPanelItemProps } from "./CapyPanelParts";
+export { CapyCard, CapyCardBody, CapyCardFooter, CapyCardHeader } from "./CapyCard";
+export type { CapyCardHeaderProps, CapyCardProps } from "./CapyCard";
+export { cardClasses, hasCardHeader } from "./cardLogic";
+export { CapyDivider, dividerClasses } from "./CapyDivider";
+export type { CapyDividerOrientation, CapyDividerProps } from "./CapyDivider";
+export { CapyAccountMenu } from "./CapyAccountMenu";
+export type { CapyAccountMenuProps, CapyAccountMenuUser } from "./CapyAccountMenu";
+export { CapyAccessCard } from "./CapyAccessCard";
+export type { CapyAccessCardProps } from "./CapyAccessCard";
+export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";
+export type { AccessCardTone, AccessCardAffordance } from "./accessCardLogic";
+export { CapyStack } from "./CapyStack";
+export type { CapyStackProps } from "./CapyStack";
+export { CapyCluster } from "./CapyCluster";
+export type { CapyClusterProps } from "./CapyCluster";
+export { CapyGrid } from "./CapyGrid";
+export type { CapyGridProps } from "./CapyGrid";
+export type { CapyGap, CapyAlign, CapyClusterAlign, CapyClusterJustify } from "./layoutPrimitives";
+export { CapyPageHeader } from "./CapyPageHeader";
+export type { CapyPageHeaderProps } from "./CapyPageHeader";

@@ -1,0 +1,58 @@
+/* CapyDatePicker · sólo lo que no está en suave.css (antes inline en el original). */
+.capy-suave {
+  .capy-dp__field {
+    position: relative;
+  }
+  .capy-dp__input {
+    padding-right: 36px;
+  }
+  .capy-dp__toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    padding: 4px;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--capy-muted-2);
+  }
+  .capy-dp__toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .capy-dp__toggle:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 1px;
+    border-radius: 6px;
+  }
+  .capy-dp__day:focus-visible,
+  .capy-dp__nav:focus-visible,
+  .capy-dp__link:focus-visible,
+  .capy-dp__time-opt:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 1px;
+  }
+
+  /* Mobile: el popover (calendario 250 + hora 118) no entra en una fila → apila y no se sale de la pantalla. */
+  @media (max-width: 560px) {
+    .capy-dp__pop {
+      flex-direction: column;
+      max-width: calc(100vw - 32px);
+    }
+    .capy-dp__cal {
+      width: 100%;
+      min-width: 0;
+    }
+    .capy-dp__time {
+      width: 100%;
+    }
+    .capy-dp__time-col {
+      max-height: 132px;
+    }
+    .capy-dp__day {
+      height: 36px;
+    }
+  }
+}

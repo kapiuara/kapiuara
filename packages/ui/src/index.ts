@@ -1,0 +1,11 @@
+// Barrel de la librería Suave. Importá también los estilos: `import "<pkg>/styles.css"`.
+import "./styles/index.css";
+
+export * from "./components/inputs";
+export * from "./components/overlays";
+export * from "./components/data";
+export * from "./components/display";
+export * from "./components/feedback";
+export * from "./components/navigation";
+export * from "./components/layout";
+export * from "./hooks";

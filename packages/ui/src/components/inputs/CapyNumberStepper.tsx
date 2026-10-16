@@ -1,0 +1,136 @@
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { Minus, Plus } from "lucide-react";
+import "./inputsExtra.css";
+import type { CapyFieldStatus } from "./CapyField";
+import { CapyField } from "./CapyField";
+import { inputClasses, type CapyInputSize } from "./CapyInput";
+import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
+
+export type CapyNumberStepperProps = Omit<
+  InputHTMLAttributes<HTMLInputElement>,
+  "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
+> & {
+  value: number;
+  onChange: (value: number) => void;
+  min?: number;
+  max?: number;
+  step?: number;
+  size?: CapyInputSize;
+  status?: CapyFieldStatus;
+  label?: ReactNode;
+  help?: ReactNode;
+  /** Class of the group wrapper. `className` goes to the `<input>`. */
+  wrapperClassName?: string;
+};
+
+/** Wrapper classes. Pure and exported. */
+export const stepperClasses = ({
+  size = "md",
+  className = ""
+}: { size?: CapyInputSize; className?: string } = {}): string =>
+  ["capy-stepper", size !== "md" && `capy-stepper--${size}`, className].filter(Boolean).join(" ");
+
+/**
+ * Numeric field with − / + buttons. Controlled. Typing is free while focused and is
+ * committed (clamped to bounds) on blur / Enter; the buttons and arrow keys step immediately.
+ */
+export const CapyNumberStepper = ({
+  value,
+  onChange,
+  min,
+  max,
+  step = 1,
+  size = "md",
+  status,
+  label,
+  help,
+  wrapperClassName,
+  className,
+  disabled,
+  id,
+  ...rest
+}: CapyNumberStepperProps) => {
+  const autoId = useId();
+  const inputId = id ?? autoId;
+  const bounds = { min, max, step };
+  const [draft, setDraft] = useState<string | null>(null);
+
+  // Drop the draft whenever the controlled value changes from outside.
+  useEffect(() => setDraft(null), [value]);
+
+  const commit = (next: number) => {
+    const clamped = clampNumber(next, bounds);
+    if (clamped !== value) onChange(clamped);
+    setDraft(null);
+  };
+  const handleBlur = () => {
+    if (draft === null) return;
+    const parsed = Number(draft.replace(",", "."));
+    commit(draft.trim() === "" || Number.isNaN(parsed) ? value : parsed);
+  };
+  const stepBy = (delta: number) => commit(stepValue(value, delta, bounds));
+
+  const group = (
+    <div className={stepperClasses({ size, className: wrapperClassName })}>
+      <button
+        type="button"
+        className="capy-stepper__btn"
+        aria-label="Disminuir"
+        tabIndex={-1}
+        disabled={disabled || !canDecrement(value, bounds)}
+        onClick={() => stepBy(-1)}
+      >
+        <Minus size={15} strokeWidth={2.4} />
+      </button>
+      <input
+        {...rest}
+        id={inputId}
+        type="text"
+        inputMode={step % 1 === 0 ? "numeric" : "decimal"}
+        role="spinbutton"
+        aria-valuenow={value}
+        aria-valuemin={min}
+        aria-valuemax={max}
+        aria-invalid={status === "err" ? true : undefined}
+        className={inputClasses({
+          size,
+          status,
+          num: true,
+          className: `capy-stepper__input ${className ?? ""}`.trim()
+        })}
+        value={draft ?? String(value)}
+        disabled={disabled}
+        onChange={(e) => setDraft(e.target.value)}
+        onBlur={handleBlur}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowUp") {
+            e.preventDefault();
+            stepBy(1);
+          } else if (e.key === "ArrowDown") {
+            e.preventDefault();
+            stepBy(-1);
+          } else if (e.key === "Enter") handleBlur();
+        }}
+      />
+      <button
+        type="button"
+        className="capy-stepper__btn"
+        aria-label="Aumentar"
+        tabIndex={-1}
+        disabled={disabled || !canIncrement(value, bounds)}
+        onClick={() => stepBy(1)}
+      >
+        <Plus size={15} strokeWidth={2.4} />
+      </button>
+    </div>
+  );
+
+  if (label == null && !help) return group;
+  return (
+    <CapyField label={label} htmlFor={inputId} help={help} status={status}>
+      {group}
+    </CapyField>
+  );
+};
+
+export default CapyNumberStepper;
