@@ -25,19 +25,19 @@
     outline-offset: 2px;
   }
   .capy-accesscard--success {
-    --ac-fg: var(--capy-success-fg);
+    --ac-fg: var(--capy-success);
     --ac-bg: var(--capy-success-bg);
   }
   .capy-accesscard--warning {
-    --ac-fg: var(--capy-warning-fg);
+    --ac-fg: var(--capy-warning);
     --ac-bg: var(--capy-warning-bg);
   }
   .capy-accesscard--danger {
-    --ac-fg: var(--capy-danger-fg);
+    --ac-fg: var(--capy-danger);
     --ac-bg: var(--capy-danger-bg);
   }
   .capy-accesscard--info {
-    --ac-fg: var(--capy-info-fg);
+    --ac-fg: var(--capy-info);
     --ac-bg: var(--capy-info-bg);
   }
   .capy-accesscard__icon {
