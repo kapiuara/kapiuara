@@ -1,6 +1,8 @@
 // Overlays · menús, modales, offcanvas, dropdown, tooltip, photo view, shape sheet…
 export { CapyContextMenu } from "./CapyContextMenu";
 export type { CapyContextMenuItem, CapyContextMenuProps } from "./CapyContextMenu";
+export { CapyMenuButton } from "./CapyMenuButton";
+export type { CapyMenuButtonProps } from "./CapyMenuButton";
 export { CapyDropdown } from "./CapyDropdown";
 export type { CapyDropdownDrop, CapyDropdownOption, CapyDropdownProps } from "./CapyDropdown";
 export { CapyTooltip } from "./CapyTooltip";

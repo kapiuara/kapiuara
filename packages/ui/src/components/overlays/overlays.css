@@ -67,3 +67,23 @@
     transition: none;
   }
 }
+
+/* ---------- CapyMenuButton ---------- */
+.capy-menubtn {
+  display: inline-flex;
+}
+.capy-menubtn__menu {
+  min-width: 220px;
+  max-height: min(70vh, 480px);
+  overflow-y: auto;
+}
+.capy-menubtn__menu--top {
+  transform-origin: bottom left;
+}
+.capy-menubtn__menu--bottom {
+  transform-origin: top left;
+}
+.capy-menubtn__menu .capy-ctxmenu__item:focus-visible {
+  outline: none;
+  background: var(--capy-surface);
+}
