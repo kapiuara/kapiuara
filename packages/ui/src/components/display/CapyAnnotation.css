@@ -60,16 +60,14 @@
     opacity: 0 !important;
   }
 
-  /* Popover local */
+  /* Popover portaleado a .capy-suave, position fixed con coordenadas de viewport */
   .capy-annotation-wrap {
     position: relative;
     display: inline;
   }
   .capy-annotation__pop {
-    position: absolute;
-    left: 50%;
-    top: calc(100% + 8px);
-    z-index: 1000;
+    position: fixed;
+    z-index: var(--capy-z-popover, 1800);
     width: max-content;
     max-width: min(320px, 80vw);
     padding: 10px 12px;
@@ -87,9 +85,11 @@
     pointer-events: none;
     animation: capy-annotation-in var(--capy-dur-fast) ease-out;
   }
-  .capy-annotation__pop[data-side="top"] {
-    top: auto;
-    bottom: calc(100% + 8px);
+  .capy-annotation__pop[data-interactive] {
+    pointer-events: auto;
+    user-select: text;
+    cursor: auto;
+    outline: none;
   }
   .capy-annotation__title {
     display: block;

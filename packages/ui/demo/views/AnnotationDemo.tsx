@@ -40,6 +40,31 @@ export const AnnotationDemo = () => (
       </p>
     </DemoCard>
 
+    <DemoCard title="Hint simple vs. popover interactivo">
+      <p style={{ maxWidth: 640, lineHeight: 1.7 }}>
+        Hint efímero (default, no se puede entrar):{" "}
+        <CapyAnnotation
+          info="Se cierra al salir del término."
+          popover={{ title: "Hint", body: "Sólo lectura; desaparece al sacar el mouse." }}
+        >
+          CUIL
+        </CapyAnnotation>
+        . Popover interactivo (podés entrar y copiar):{" "}
+        <CapyAnnotation
+          interactive
+          tone="info"
+          info="Código de trámite"
+          popover={{
+            title: "Código de trámite",
+            body: "UCU-2026-000123 — seleccioná y copiá este texto sin que el popover se cierre."
+          }}
+        >
+          código de trámite
+        </CapyAnnotation>
+        .
+      </p>
+    </DemoCard>
+
     <DemoCard title="Variantes de subrayado y tono">
       <p style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
         <CapyAnnotation info="Punteado (default)">dotted</CapyAnnotation>
