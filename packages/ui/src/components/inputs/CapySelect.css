@@ -195,7 +195,7 @@
   .capysel__menu {
     position: fixed;
     box-sizing: border-box;
-    z-index: 9999;
+    z-index: var(--capy-z-dropdown);
     padding: 6px;
     border-radius: 12px;
     background: var(--capy-card);

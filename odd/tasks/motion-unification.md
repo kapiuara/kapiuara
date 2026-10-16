@@ -38,13 +38,16 @@
 - FIX: `prevActiveRef` guarda el último nodo activo. En `measure`, si el nodo previo existe y quedó `!isConnected` (la lista se reemplazó), se saca `is-ready` → snap. Si sigue montado (misma lista, el activo se movió) → se mantiene → slide. Verificado headless (MutationObserver, reduced-motion off): categoría = is-ready off→transform→on (snap); within-list = is-ready on durante el cambio (slide). 577 tests verdes.
 
 ## Jerarquía de z-index (2026-10-16)
-- Escala de tokens en suave.css: `--capy-z-sticky(100)/drawer(500)/dropdown(1000)/modal(1500)/popover(1800)/toast(2000)/tooltip(2100)`. Es el estándar de capas. Remapeo de overlays existentes = incremental y verificado (hay overlays dentro de overlays, ej. select dentro de modal), NO big-bang. 1er consumidor: CapyAnnotation portaleado (popover).
+- Escala de tokens en suave.css: `--capy-z-sticky(100)/drawer(500)/modal(1000)/dropdown(1500)/popover(1800)/toast(2000)/tooltip(2100)`. OJO: **dropdown va ARRIBA del modal** (un select/menú dentro de un modal legacy tiene que verse); al principio estaba al revés y se corrigió.
+- [x] REMAPEO COMPLETO (2026-10-16): los 26 overlays globales migrados al token (25 CSS + 1 inline en CapyAccountMenu.tsx). Bandas: sticky = pageheader/bulkbar/unsavedbar/fab; drawer = ctxslot (+backdrop/reopen con `-1`/`-2`) y off-overlay legacy; modal = modal-overlay legacy + loading/tour/photo con offsets `+5/+10/+20`; dropdown = select, autocomplete, `.capy-menu`, `.capy-pop`, datepicker, ctxmenu-backdrop, account-backdrop (ctxmenu y account panel en `+1`); toast = toasts; tooltip = tip-bubble/tip-hover/rail-tip. Los z-index LOCALES (0-4: celdas de tabla, píldoras de rail/tabs/segmented, grips de resize, número del wizard) NO se tocaron.
+- Verificado headless en server FRESCO (el HMR viejo daba valores stale — gotcha del repo): toasts 2000, tip 2100, ctxmenu/acct 1501, photo 1020, loading 1005, tour 1010, select/autocomplete 1500, modal 1000, fab 100. Relaciones OK: select>modal, toast>modal, tooltip>menús. `pnpm check` verde (581 tests).
+- CAMBIOS DE COMPORTAMIENTO (intencionales, mejoras): toasts pasan de 80 (enterrados bajo casi todo) a 2000 (visibles sobre modales); tooltips de 1000 (bajo el select 9999) a 2100 (arriba de todo). Casos de regresión sólo si dos overlays raros coexisten (photo vs ctxmenu, account vs modal legacy) → improbables.
 
 ## QA backlog de la ráfaga de Nico (fuera de movimiento, pendiente)
 - [ ] CapyUnsavedBar: el footer quedó "gigante" vs la app real — bajar padding/altura.
-- [ ] useUnsavedGuard: corregir el copy de la demo (sí soporta nav interna/cierre de modal vía confirmLeave()).
+- [x] useUnsavedGuard: demo con nav interna cableada. NO es bug del hook: `beforeunload` sólo cubre recarga/cierre de pestaña; la nav interna la cablea la app con `await confirmLeave()` (la librería no intercepta un router arbitrario). El rail del playground es nav global y no pasa por el guard → no frena. FIX: mini-rail de secciones en el demo cuya navegación pasa por `goTo`→`confirmLeave`; verificado headless (nav limpia pasa sin alerta, con cambios abre el confirm, Quedarme se queda, Descartar navega). 581 tests. Commit 3499020.
 - [ ] CapyAccessCard: confirmar en pixeles si se ve "más oscura" (por CSS es --capy-card blanco).
-- [ ] CapyPanelGroup: overflow en su demo + DECISIÓN abierta: ¿fundir el grupo plegable dentro de CapyContextPanel?
+- [x] CapyPanelGroup: overflow en su demo — CAUSA: `.capy-ctxpanel` tiene `height:100%` (panel de shell full-height) y dentro de la DemoCard estiraba a 800px (viewport) desbordando 229px. FIX: `height:auto` inline en el aside del demo (verificado headless: aside 308px, 64px de aire bajo la card; 581 tests). DECISIÓN abierta: ¿fundir el grupo plegable dentro de CapyContextPanel?
 - [ ] Tabla: ejemplo virtualizado con inputs + seleccionable (demo).
 - [ ] Pantalla /flujos/acta: la tabla no matchea los cambios de la app real de trámites (revisar).
 

@@ -45,7 +45,7 @@
   }
   /* El tooltip base sólo abre con :hover; en compact también con el foco del teclado. */
   .capy-rail--compact .capy-tip:focus-within {
-    z-index: 1000;
+    z-index: var(--capy-z-tooltip);
   }
   .capy-rail--compact .capy-tip:focus-within .capy-tip__bubble {
     opacity: 1;

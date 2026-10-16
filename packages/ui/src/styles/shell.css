@@ -63,7 +63,7 @@
   .capy-ctxmenu__backdrop {
     position: fixed;
     inset: 0;
-    z-index: 94;
+    z-index: var(--capy-z-dropdown);
   }
 
   /* Demo / catálogo (helpers neutros reutilizables por los demos). */
@@ -155,7 +155,7 @@
        `left` y no con transform: un ancestro con transform atraparía al botón fixed. */
     .capy-ctxslot {
       position: fixed;
-      z-index: 60;
+      z-index: var(--capy-z-drawer);
       top: 0;
       left: 0;
       bottom: 0;
@@ -208,7 +208,7 @@
       display: block;
       position: fixed;
       inset: 0;
-      z-index: 59;
+      z-index: calc(var(--capy-z-drawer) - 1);
       background: rgba(20, 18, 29, 0.45);
       animation: capy-fade 0.2s ease;
     }
@@ -220,7 +220,7 @@
     /* Botón flotante para reabrir el drawer. */
     .capy-ctxslot__reopen {
       position: fixed;
-      z-index: 58;
+      z-index: calc(var(--capy-z-drawer) - 2);
       top: 10px;
       left: 10px;
       width: 38px;
