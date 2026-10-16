@@ -18,7 +18,7 @@
     /* Portaled to .capy-suave; top/left/width come from inline style (viewport coords). */
     position: fixed;
     box-sizing: border-box;
-    z-index: 9999;
+    z-index: var(--capy-z-dropdown);
     padding: 6px;
     border-radius: 12px;
     background: var(--capy-card);

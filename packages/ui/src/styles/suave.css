@@ -60,8 +60,8 @@
   --capy-z-base: 0;
   --capy-z-sticky: 100; /* headers sticky de tabla, rails fijos */
   --capy-z-drawer: 500; /* offcanvas y paneles laterales (+ su backdrop) */
-  --capy-z-dropdown: 1000; /* menús: select, dropdown, context menu, menu button */
-  --capy-z-modal: 1500; /* modales, confirm, split-modal (+ backdrop) */
+  --capy-z-modal: 1000; /* modales, confirm, split-modal (+ backdrop) */
+  --capy-z-dropdown: 1500; /* menús: select, dropdown, context menu, menu button — ARRIBA del modal (un select dentro de un modal se ve) */
   --capy-z-popover: 1800; /* popovers interactivos (annotation) */
   --capy-z-toast: 2000; /* toasts */
   --capy-z-tooltip: 2100; /* tooltips (lo más alto) */
@@ -905,7 +905,7 @@
     border: 1px solid var(--capy-border);
     border-radius: 12px;
     box-shadow: 0 16px 40px rgba(60, 55, 110, 0.24);
-    z-index: 20;
+    z-index: var(--capy-z-dropdown);
     overflow: hidden;
     animation: capy-pop var(--capy-dur-fast) ease-out;
   }
@@ -935,7 +935,7 @@
     border: 1px solid var(--capy-line);
     border-radius: 11px;
     box-shadow: 0 14px 34px rgba(60, 55, 110, 0.22);
-    z-index: 20;
+    z-index: calc(var(--capy-z-dropdown) + 1);
     overflow-y: auto;
     max-height: 260px;
     padding: 6px;
@@ -1330,7 +1330,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    z-index: 60;
+    z-index: var(--capy-z-modal);
     padding: 24px;
   }
   .capy-modal {
@@ -1369,7 +1369,7 @@
     position: fixed;
     inset: 0;
     background: rgba(42, 39, 64, 0.42);
-    z-index: 60;
+    z-index: var(--capy-z-drawer);
     display: flex;
     justify-content: flex-end;
     animation: capy-fade var(--capy-dur-fast) ease-out;
@@ -2171,7 +2171,7 @@
     display: flex;
     flex-direction: column;
     gap: 10px;
-    z-index: 80;
+    z-index: var(--capy-z-toast);
     pointer-events: none;
     max-width: 92vw;
   }
@@ -2234,7 +2234,7 @@
     position: fixed;
     inset: 0;
     background: rgba(42, 39, 64, 0.42);
-    z-index: 65;
+    z-index: calc(var(--capy-z-modal) + 5);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -2340,7 +2340,7 @@
     border-radius: 14px;
     box-shadow: 0 18px 44px rgba(20, 16, 40, 0.28);
     overflow: hidden;
-    z-index: 50;
+    z-index: calc(var(--capy-z-dropdown) + 1);
     animation: capy-pop var(--capy-dur-fast) ease-out;
   }
   .capy-acct__head {
@@ -2433,7 +2433,7 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity var(--capy-dur-fast) ease;
-    z-index: 1000; /* por encima de ctxslot (60), modales (60-95) y toasts (80) */
+    z-index: var(--capy-z-tooltip); /* arriba de todo: la escala lo pone sobre toasts y menús */
     box-shadow: 0 8px 20px rgba(20, 16, 40, 0.3);
   }
   .capy-tip[data-side="left"] .capy-tip__bubble {
@@ -2455,7 +2455,9 @@
     transform: translateX(-50%);
   }
   .capy-tip:hover {
-    z-index: 1000; /* el disparador sube de capa para que la burbuja no quede bajo hermanos posteriores */
+    z-index: var(
+      --capy-z-tooltip
+    ); /* el disparador iguala a la burbuja para que no quede bajo hermanos posteriores */
   }
   .capy-tip:hover .capy-tip__bubble {
     opacity: 1;
@@ -2465,7 +2467,7 @@
   .capy-tour {
     position: fixed;
     inset: 0;
-    z-index: 70;
+    z-index: calc(var(--capy-z-modal) + 10);
     pointer-events: none;
   }
   .capy-tour__hl {
@@ -2753,7 +2755,7 @@
     position: fixed;
     inset: 0;
     background: rgba(20, 16, 40, 0.6);
-    z-index: 90;
+    z-index: calc(var(--capy-z-modal) + 20);
     opacity: 0;
     transition: opacity var(--capy-dur-base) ease;
     cursor: zoom-out;
@@ -3001,7 +3003,7 @@
   /* ---------- Menú contextual custom ---------- */
   .capy-ctxmenu {
     position: fixed;
-    z-index: 95;
+    z-index: calc(var(--capy-z-dropdown) + 1);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 12px;
@@ -3047,7 +3049,7 @@
   /* ---------- FAB (botón flotante + speed dial) ---------- */
   .capy-fab-wrap {
     position: fixed;
-    z-index: 55;
+    z-index: var(--capy-z-sticky);
     display: flex;
     gap: 12px;
   }
@@ -3152,7 +3154,7 @@
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    z-index: 30;
+    z-index: var(--capy-z-dropdown);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 14px;

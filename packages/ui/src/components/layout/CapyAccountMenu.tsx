@@ -76,7 +76,11 @@ export function CapyAccountMenu({
 
   return (
     <>
-      <div style={{ position: "fixed", inset: 0, zIndex: 49 }} onClick={onClose} aria-hidden="true" />
+      <div
+        style={{ position: "fixed", inset: 0, zIndex: "var(--capy-z-dropdown)" }}
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div className="capy-acct" role="menu">
         <div className="capy-acct__head">
           <span className="capy-acct__av">{user.initials ?? initialsFrom(user.name)}</span>
