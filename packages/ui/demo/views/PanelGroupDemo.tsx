@@ -22,7 +22,13 @@ export const PanelGroupDemo = () => {
       subtitle="CapyPanelGroup: disclosure para el panel contextual, con contador y subítems."
     >
       <DemoCard title="Panel de trámites">
-        <aside className="capy-ctxpanel" aria-label="Trámites académicos" style={{ maxWidth: 300 }}>
+        {/* .capy-ctxpanel es un panel de shell full-height (height: 100%); dentro de la card
+            del showcase se ajusta a su contenido para no desbordar el borde inferior. */}
+        <aside
+          className="capy-ctxpanel"
+          aria-label="Trámites académicos"
+          style={{ maxWidth: 300, height: "auto" }}
+        >
           <div className="capy-ctxpanel__head">
             <span>Trámites</span>
           </div>
