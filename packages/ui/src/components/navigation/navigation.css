@@ -471,6 +471,51 @@
     padding: 14px 8px;
     /* La transición de width/padding la define el base .capy-ctxpanel (anima en ambos sentidos). */
   }
+  /* Resizable CapyContextPanel: handle on the INNER edge (right for left panel, left for right). */
+  .capy-ctxpanel[data-resizable] {
+    position: relative;
+  }
+  .capy-ctxpanel__resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: -5px;
+    width: 10px;
+    z-index: 2;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .capy-ctxpanel--right > .capy-ctxpanel__resize {
+    right: auto;
+    left: -5px;
+  }
+  .capy-ctxpanel__resize::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 4px;
+    height: 40px;
+    margin-top: -20px;
+    border-radius: 2px;
+    background: var(--capy-divider);
+    opacity: 0;
+    transition: opacity var(--capy-dur-fast) ease;
+  }
+  .capy-ctxpanel__resize:hover::after,
+  .capy-ctxpanel__resize:focus-visible::after,
+  .capy-ctxpanel.is-resizing > .capy-ctxpanel__resize::after {
+    opacity: 1;
+  }
+  .capy-ctxpanel__resize:focus-visible::after {
+    background: currentColor;
+  }
+  /* While dragging the width must follow the pointer 1:1 (no width/padding animation). */
+  .capy-ctxpanel.is-resizing {
+    transition: none;
+    user-select: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     .capy-paneltoggle {
       transition: none;

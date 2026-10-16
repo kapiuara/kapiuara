@@ -1,6 +1,22 @@
-import { useState, type ReactNode } from "react";
+import {
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode
+} from "react";
 import { ChevronsLeft, ChevronsRight, ExternalLink } from "lucide-react";
-import { canCollapse, ctxPanelClasses, resolveCollapsed } from "./contextPanelLogic";
+import {
+  DEFAULT_CTXPANEL_MAX_WIDTH,
+  DEFAULT_CTXPANEL_MIN_WIDTH,
+  DEFAULT_CTXPANEL_WIDTH,
+  canCollapse,
+  clampCtxPanelWidth,
+  ctxPanelClasses,
+  ctxPanelWidthFromDrag,
+  resolveCollapsed,
+  stepCtxPanelWidth
+} from "./contextPanelLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
 
@@ -65,6 +81,12 @@ export type CapyContextPanelProps = CapyContextSectionsProps & {
   expandLabel?: string;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
+  /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */
+  resizable?: boolean;
+  /** Ancho mínimo en px al redimensionar. Por defecto 200. */
+  minWidth?: number;
+  /** Ancho máximo en px al redimensionar. Por defecto 420. */
+  maxWidth?: number;
   "aria-label"?: string;
 };
 
@@ -170,10 +192,18 @@ export const CapyContextPanel = ({
   collapseLabel = "Plegar panel",
   expandLabel = "Desplegar panel",
   side = "left",
+  resizable = false,
+  minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
+  maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
   "aria-label": ariaLabel = "Panel contextual",
   ...body
 }: CapyContextPanelProps) => {
   const [inner, setInner] = useState(defaultCollapsed ?? false);
+  // null = untouched: the base CSS width applies.
+  const [liveWidth, setLiveWidth] = useState<number | null>(null);
+  const [resizing, setResizing] = useState(false);
+  const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
+  const asideRef = useRef<HTMLElement>(null);
   const isCollapsed = resolveCollapsed(collapsed, inner);
 
   const toggle = (next: boolean) => {
@@ -185,6 +215,31 @@ export const CapyContextPanel = ({
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.
   const FoldIcon = side === "right" ? ChevronsRight : ChevronsLeft;
   const UnfoldIcon = side === "right" ? ChevronsLeft : ChevronsRight;
+
+  const currentWidth = () => liveWidth ?? asideRef.current?.offsetWidth ?? DEFAULT_CTXPANEL_WIDTH;
+  const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    dragRef.current = { startX: e.clientX, startWidth: currentWidth() };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setResizing(true);
+    e.preventDefault();
+  };
+  const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    setLiveWidth(ctxPanelWidthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, maxWidth));
+  };
+  const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    setResizing(false);
+  };
+  const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const next = stepCtxPanelWidth(side, currentWidth(), e.key, minWidth, maxWidth);
+    if (next === null) return;
+    e.preventDefault();
+    setLiveWidth(next);
+  };
 
   if (isCollapsed) {
     return (
@@ -202,7 +257,30 @@ export const CapyContextPanel = ({
   }
 
   return (
-    <aside className={ctxPanelClasses({ side })} aria-label={ariaLabel}>
+    <aside
+      ref={asideRef}
+      className={ctxPanelClasses({ side, resizing })}
+      aria-label={ariaLabel}
+      data-resizable={resizable || undefined}
+      style={resizable && liveWidth !== null ? { width: liveWidth } : undefined}
+    >
+      {resizable && (
+        <div
+          className="capy-ctxpanel__resize"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label="Redimensionar panel"
+          aria-valuemin={minWidth}
+          aria-valuemax={maxWidth}
+          aria-valuenow={clampCtxPanelWidth(liveWidth ?? DEFAULT_CTXPANEL_WIDTH, minWidth, maxWidth)}
+          tabIndex={0}
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+          onKeyDown={onHandleKey}
+        />
+      )}
       <div className="capy-ctxpanel__head">
         <span>{title}</span>
         <div className="capy-ctxpanel__actions">
