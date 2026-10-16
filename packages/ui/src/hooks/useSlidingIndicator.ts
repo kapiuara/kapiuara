@@ -31,6 +31,9 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
 }: UseSlidingIndicatorOptions): UseSlidingIndicatorResult<C> {
   const containerRef = useRef<C>(null);
   const indicatorRef = useRef<HTMLSpanElement>(null);
+  // Último elemento activo medido. Sirve para detectar si la lista se reemplazó (el nodo
+  // anterior quedó desmontado) y así snapear en vez de deslizar desde una posición que ya no existe.
+  const prevActiveRef = useRef<HTMLElement | null>(null);
 
   // `findActive` suele ser una función inline: se guarda en un ref para que `measure` sea estable
   // y los observers no se re-suscriban en cada render.
@@ -50,7 +53,15 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
       // nuevo ítem (sin deslizarse desde la posición vieja que había quedado guardada).
       indicator.classList.remove("is-visible");
       indicator.classList.remove("is-ready");
+      prevActiveRef.current = null;
       return;
+    }
+    // Si el activo anterior se desmontó (la lista se reemplazó, p. ej. al cambiar de categoría),
+    // snapear: deslizar desde una posición de otra lista no tiene sentido. Si el nodo previo sigue
+    // montado, es la misma lista y el activo sólo se movió → se mantiene el deslizamiento.
+    const prev = prevActiveRef.current;
+    if (prev && prev !== el && !prev.isConnected) {
+      indicator.classList.remove("is-ready");
     }
     const cs = getComputedStyle(container);
     const box = slidingIndicatorBox(
@@ -67,6 +78,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
     if (!indicator.classList.contains("is-ready")) {
       requestAnimationFrame(() => indicator.classList.add("is-ready"));
     }
+    prevActiveRef.current = el;
   }, []);
 
   // Layout effect: posiciona el indicador antes del paint al cambiar el activo o las deps.
