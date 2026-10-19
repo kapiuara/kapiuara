@@ -2295,8 +2295,16 @@
     transition: opacity var(--capy-dur-fast);
     flex: none;
   }
-  .capy-table2 td:hover .capy-cell__copy {
+  /* Se revela al pasar el mouse, al llegar con teclado y siempre en táctil (sin hover). */
+  .capy-table2 td:hover .capy-cell__copy,
+  .capy-table2 td:focus-within .capy-cell__copy,
+  .capy-cell__copy:focus-visible {
     opacity: 1;
+  }
+  @media (hover: none) {
+    .capy-cell__copy {
+      opacity: 1;
+    }
   }
   .capy-cell__copy:hover {
     background: var(--capy-surface);

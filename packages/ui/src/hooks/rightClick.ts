@@ -43,3 +43,14 @@ export const findScrollableAncestor = (node: EventTarget | null): HTMLElement | 
 
 export const isInteractiveTarget = (target: EventTarget | null): boolean =>
   target instanceof Element && target.closest(INTERACTIVE_SELECTOR) !== null;
+
+/**
+ * ¿Hay que suprimir el menú nativo de este `contextmenu`? En táctil, el long-press dispara
+ * `contextmenu` y el menú nativo (copiar, abrir enlace…) es lo único que hay: no se toca.
+ * Manda el `pointerType` del propio evento (Chrome lo emite como PointerEvent); si no viene,
+ * se usa el del último `pointerdown`.
+ */
+export const shouldInterceptContextMenu = (
+  eventPointerType: string | undefined,
+  lastPointerType: string | null
+): boolean => (eventPointerType || lastPointerType) !== "touch";
