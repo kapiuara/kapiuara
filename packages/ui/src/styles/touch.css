@@ -63,6 +63,10 @@
     justify-content: center;
     min-height: var(--capy-tap);
   }
+  /* El calendario tiene ancho fijo (250px): con días de 44px crece a su contenido. */
+  .capy-suave .capy-dp__cal {
+    width: auto;
+  }
   .capy-suave input[type="color"] {
     min-width: var(--capy-tap);
     min-height: var(--capy-tap);
@@ -90,6 +94,7 @@
       .capy-modal__x,
       .capy-toast__x,
       .capy-tour__x,
+      .capy-dp__toggle,
       .capy-shape__close,
       .capy-tag__remove,
       .capysel__chip-x,
