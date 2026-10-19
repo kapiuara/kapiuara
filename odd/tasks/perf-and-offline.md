@@ -1,0 +1,43 @@
+# Feature: performance quick wins + offline support
+
+## Objective
+Act on the 2026-10-19 performance audit (bundle and runtime quick wins) and add offline awareness to `@capy/ui`.
+
+## Problem / why
+- Single-file `dist/suave.js`: importing only `CapyButton` ships ~11.4 KB min / 4.6 KB gz vs 579 B from src (forwardRef/memo calls and singletons not tree-shaken).
+- `CapyTable` column resize commits `widths` on every pointermove (`CapyTable.tsx:682-686`) → every memoized row re-renders; `onWidthsChange` fires per move.
+- `useCapyThemeState` returns a new object each render (`useCapyTheme.ts:134`) used as context value (`CapyShell.tsx:54`).
+- Overlay reposition on capture-phase scroll does layout reads + setState per event without rAF (`CapySelect.tsx:283`, `CapyAutocomplete.tsx:241`, `CapyMenuButton.tsx:85`, `CapyPopover.tsx:115`, `CapyAnnotation.tsx:128`, `CapyTour.tsx:90`).
+- No offline handling anywhere (no `navigator.onLine` / `online` / `offline`).
+
+## Scope / constraints
+- Stacked on `fix/ds-hardening` (unmerged). Branch `perf/bundle-and-offline`.
+- Zero runtime deps. Tokens `--capy-*`. Logic in `*Logic.ts` + vitest. Spanish comments/UI copy, English identifiers. No breaking public API (package entry `@capy/ui` and `@capy/ui/styles.css` keep working).
+
+## Tasks
+- [x] T1. Per-module build — `preserveModules` (root `src`), exports/types still resolve, CSS entry unchanged; measure one-component consumer size before/after.
+- [ ] T2. Table resize — apply widths per animation frame during drag, commit `widths` + `onWidthsChange` on pointerup (keyboard resize unchanged).
+- [ ] T3. Runtime — memoize theme state; one rAF-throttled reposition per frame in overlays (shared helper).
+- [ ] T4. Offline — `useOnlineStatus()` + `CapyOfflineBanner` (feedback), pure logic tested, demo route, barrels, CLAUDE.md/README mention.
+
+## Acceptance criteria
+- `pnpm check` and `pnpm build` green from repo root.
+- T1: one-component consumer bundle measured and substantially smaller; `import { X } from "@capy/ui"` + `@capy/ui/styles.css` still resolve with types.
+- T2/T3/T4 behaviors covered by unit tests (RED→GREEN where runnable) and recorded below.
+
+## Routes
+All tasks delegated to one writer, sequential, one commit per task.
+
+## Delivery
+`ask-on-risk`; forecast ~450 authored lines. Push/PR are the user's call.
+
+## Progress / evidence
+- Branch `perf/bundle-and-offline` created from `fa0ba60`.
+- T1 (`74dcabc`, delegated writer): `build.rolldownOptions.output.preserveModules` + `preserveModulesRoot: "src"`, `entryFileNames` derived from the source path (otherwise names colliding with the homonymous `.css` came out as `CapySelect2.js`). `tsc` declarations now land next to each `.js` (`dist/index.d.ts`); `exports["."]` → `./dist/index.js` + `./dist/index.d.ts`; `./styles.css` → `dist/suave.css` unchanged (single CSS file). Externals as regex (`react*`, `react-dom*`, `lucide-react*`).
+  - esbuild consumer (`--bundle --minify --format=esm`, react/lucide external), resolving `@capy/ui` through package `exports`: only `CapyButton` **11,376 B / 4,647 B gz → 579 B / 330 B gz**; `import *` 157,807 B / 51,982 B gz → 169,047 B / 55,752 B gz (+7%, everything-consumer pays slightly less cross-module minification). rolldown consumer: 593 B / 339 B gz (button), 168,656 B / 51,027 B gz (all).
+  - Types: scratch `tsc --noEmit` consumer (`moduleResolution: bundler`, `skipLibCheck: false`) imports `@capy/ui/styles.css` + components + `ToastStoreOptions` type → exit 0; `@capy/ui` resolved to `dist/index.d.ts`; a `@ts-expect-error` bogus prop confirms real typing.
+  - `pnpm build` (ui) exit 0; `pnpm check` (ui) exit 0, 752 tests. No TDD: build config, verified by measurement.
+  - Not touched (outside edit surface): `MONOREPO.md` still mentions `dist/suave.js`; `packages/ui/PROGRESS.md` historical notes.
+
+## Next step
+T2.
