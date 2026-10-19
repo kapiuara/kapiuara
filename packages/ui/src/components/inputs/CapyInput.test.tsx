@@ -71,3 +71,48 @@ describe("CapyInput clearable (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("CapyInput con label/help/status (DOM)", () => {
+  it("el label nombra al input y la ayuda lo describe", () => {
+    renderSuave(<CapyInput label="Email" help="Usá tu correo institucional" required />);
+    const input = screen.getByRole("textbox", { name: /Email/ });
+    const help = screen.getByText("Usá tu correo institucional");
+    expect(input).toHaveAttribute("aria-describedby", expect.stringContaining(help.id));
+    expect(input).toHaveAccessibleDescription("Usá tu correo institucional");
+    expect(input).toBeRequired();
+    expect(input).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("status err marca aria-invalid; ok no", () => {
+    renderSuave(
+      <>
+        <CapyInput label="Mal" status="err" help="Formato inválido" />
+        <CapyInput label="Bien" status="ok" />
+      </>
+    );
+    expect(screen.getByRole("textbox", { name: "Mal" })).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("textbox", { name: "Mal" })).toHaveAccessibleDescription("Formato inválido");
+    expect(screen.getByRole("textbox", { name: "Bien" })).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("los adornos prefijo/sufijo se suman a la descripción", () => {
+    renderSuave(<CapyInput label="Precio" prefix="$" suffix="ARS" help="Final" />);
+    expect(screen.getByRole("textbox", { name: "Precio" })).toHaveAccessibleDescription("Final $ ARS");
+  });
+
+  it("multiline renderiza un textarea etiquetado", () => {
+    renderSuave(<CapyInput multiline label="Notas" />);
+    expect(screen.getByRole("textbox", { name: "Notas" }).tagName).toBe("TEXTAREA");
+  });
+
+  it("label + help + error no tienen violaciones de axe", async () => {
+    const { container } = renderSuave(
+      <>
+        <CapyInput label="Email" help="Ayuda" required />
+        <CapyInput label="Mal" status="err" help="Formato inválido" />
+        <CapyInput label="Precio" prefix="$" startIcon={<svg />} />
+      </>
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
