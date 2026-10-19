@@ -2,7 +2,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent 
 import { FileText, UploadCloud, X } from "lucide-react";
 import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
 import "./CapyFileUpload.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
@@ -47,7 +47,7 @@ export const CapyFileUpload = ({
   className,
   labels
 }: CapyFileUploadProps) => {
-  const tx = withLabels(DEFAULT_FILE_UPLOAD_LABELS, labels);
+  const tx = useLabels("fileUpload", DEFAULT_FILE_UPLOAD_LABELS, labels);
   const [files, setFiles] = useState<File[]>([]);
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);

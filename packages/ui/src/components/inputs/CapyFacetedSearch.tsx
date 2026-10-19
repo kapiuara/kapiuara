@@ -2,7 +2,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
 import { CapyTag } from "../display/CapyTag";
 import { CapyPopover } from "../overlays/CapyPopover";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { CapyDatePicker } from "./CapyDatePicker";
 import {
   facetKeyAction,
@@ -59,7 +59,7 @@ export type CapyFacetedSearchProps = {
  * y después el último chip, Escape cancela la faceta pendiente.
  */
 export function CapyFacetedSearch({ facets, chips, onText, labels, className = "" }: CapyFacetedSearchProps) {
-  const tx = withLabels(DEFAULT_FACETED_SEARCH_LABELS, labels);
+  const tx = useLabels("facetedSearch", DEFAULT_FACETED_SEARCH_LABELS, labels);
   const id = useId();
   const listId = `${id}-list`;
   const barRef = useRef<HTMLDivElement>(null);

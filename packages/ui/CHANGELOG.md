@@ -5,6 +5,17 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: `CapyLocaleProvider` (sin ruptura)
+
+- `CapyLocaleProvider` (`locale`, `labels`), `useLabels`, `useCapyLocale` y los tipos `CapyLabelRegistry`,
+  `CapyLabelOverrides` y `CapyLocaleProviderProps`. Un solo lugar para localizar o pisar el copy del DS.
+  Precedencia: defaults < provider < prop `labels`. Sin provider, nada cambia.
+- Los 22 componentes con `labels` resuelven sus textos con `useLabels`. `CapyDatePicker` y
+  `CapyDateRangePicker` comparten la clave `calendar`.
+- Corrección: en `CapyTable`, `CapyTableFilter`, `CapyPagination`, `CapyTour` y `CapyCountdown` una
+  clave de `labels` en `undefined` ya no borra el default.
+- `compareSortValues` y `sortRows` aceptan un `locale` opcional; `CapyTable` usa el del provider.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:

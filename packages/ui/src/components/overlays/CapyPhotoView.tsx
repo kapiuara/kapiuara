@@ -11,7 +11,7 @@ import {
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { trapTabKey } from "../../hooks/focusLogic";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { OverlayPortal } from "./overlayPortal";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
@@ -122,7 +122,7 @@ export const CapyPhotoView = ({
   style,
   id
 }: CapyPhotoViewProps) => {
-  const tx = withLabels(DEFAULT_PHOTO_VIEW_LABELS, labels);
+  const tx = useLabels("photoView", DEFAULT_PHOTO_VIEW_LABELS, labels);
   const thumbRef = useRef<HTMLButtonElement>(null);
   const dialogRef = useRef<HTMLDivElement>(null);
   const wasOpened = useRef(false);

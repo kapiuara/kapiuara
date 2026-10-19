@@ -132,9 +132,15 @@ const toComparable = (v: Exclude<SortValue, null | undefined>): number | string 
  * Comparador ascendente. Números y fechas numéricamente; textos con orden natural
  * ("a2" < "a10") sin distinguir mayúsculas/acentos; tipos mezclados como texto.
  * Los vacíos (null/undefined/NaN) van al final; con `direction: "desc"` se invierte el
- * orden de los valores pero los vacíos siguen al final.
+ * orden de los valores pero los vacíos siguen al final. `locale` (BCP 47) define el orden de los
+ * textos; sin valor, el del runtime.
  */
-export const compareSortValues = (a: SortValue, b: SortValue, direction: SortDirection = "asc"): number => {
+export const compareSortValues = (
+  a: SortValue,
+  b: SortValue,
+  direction: SortDirection = "asc",
+  locale?: string
+): number => {
   const an = isNullish(a);
   const bn = isNullish(b);
   if (an || bn) return an && bn ? 0 : an ? 1 : -1;
@@ -142,7 +148,7 @@ export const compareSortValues = (a: SortValue, b: SortValue, direction: SortDir
   const y = toComparable(b as Exclude<SortValue, null | undefined>);
   let r: number;
   if (typeof x === "number" && typeof y === "number") r = x - y;
-  else r = String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: "base" });
+  else r = String(x).localeCompare(String(y), locale, { numeric: true, sensitivity: "base" });
   return direction === "desc" ? -r : r;
 };
 
@@ -150,11 +156,12 @@ export const compareSortValues = (a: SortValue, b: SortValue, direction: SortDir
 export const sortRows = <R>(
   rows: ReadonlyArray<R>,
   getValue: (row: R) => SortValue,
-  direction: SortDirection
+  direction: SortDirection,
+  locale?: string
 ): R[] =>
   rows
     .map((row, index) => ({ row, index, value: getValue(row) }))
-    .sort((p, q) => compareSortValues(p.value, q.value, direction) || p.index - q.index)
+    .sort((p, q) => compareSortValues(p.value, q.value, direction, locale) || p.index - q.index)
     .map((p) => p.row);
 
 /** Ciclo del click en un header: sin orden → asc → desc → sin orden. Otra columna arranca en asc. */

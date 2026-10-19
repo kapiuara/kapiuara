@@ -41,6 +41,7 @@ import { CapySkeleton } from "../feedback/CapySkeleton";
 import { CapyBulkBar } from "../feedback/CapyBulkBar";
 import { CapySelect } from "../inputs/CapySelect";
 import { CapyTableFilter } from "./CapyTableFilter";
+import { useCapyLocale, useLabels } from "../locale/CapyLocaleProvider";
 import { CapyContextMenu, type CapyContextMenuItem } from "../overlays/CapyContextMenu";
 import {
   CHECKBOX_COL_WIDTH,
@@ -451,7 +452,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   mobileCards = false
 }: CapyTableProps<T, K>) {
   type Id = T[K];
-  const text = useMemo(() => ({ ...DEFAULT_TABLE_LABELS, ...labels }), [labels]);
+  const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
+  const locale = useCapyLocale();
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [rowMenuState, setRowMenuState] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
@@ -549,8 +551,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     if (!col || !col.sortable) return filteredRows;
     const getValue = (r: T): SortValue =>
       col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as SortValue);
-    return sortRows(filteredRows, getValue, activeSort.direction);
-  }, [filteredRows, columns, activeSort, manualSort]);
+    return sortRows(filteredRows, getValue, activeSort.direction, locale);
+  }, [filteredRows, columns, activeSort, manualSort, locale]);
 
   /* ---- columnas sticky ---- */
   const lefts = useMemo(
