@@ -1,12 +1,17 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import "./overlays.css";
+import { joinClasses } from "../rootProps";
 
 export type CapyDropdownOption = string | number;
 export type CapyDropdownDrop = "down" | "up";
 
-export type CapyDropdownProps<T extends CapyDropdownOption = CapyDropdownOption> = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor `.capy-dropdown` (chip + menú). */
+export type CapyDropdownProps<T extends CapyDropdownOption = CapyDropdownOption> = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange" | "defaultValue"
+> & {
   /** Opción seleccionada (se muestra en el chip). */
   value: T;
   /** Opciones primitivas; también son la etiqueta visible. */
@@ -41,7 +46,9 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
   icon,
   label,
   drop = "down",
-  minWidth = 170
+  minWidth = 170,
+  className,
+  ...rest
 }: CapyDropdownProps<T>) => {
   const [open, setOpen] = useState(false);
   const btnRef = useRef<HTMLButtonElement>(null);
@@ -88,7 +95,7 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
   };
 
   return (
-    <div className="capy-dropdown">
+    <div {...rest} className={joinClasses("capy-dropdown", className)}>
       <button
         ref={btnRef}
         type="button"
@@ -139,5 +146,3 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
     </div>
   );
 };
-
-export default CapyDropdown;

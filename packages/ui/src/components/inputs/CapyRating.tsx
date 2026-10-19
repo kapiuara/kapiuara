@@ -124,5 +124,3 @@ export const CapyRating = ({
     </div>
   );
 };
-
-export default CapyRating;

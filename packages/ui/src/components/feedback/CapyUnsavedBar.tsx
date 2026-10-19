@@ -1,9 +1,11 @@
+import type { HTMLAttributes } from "react";
 import { CapyButton } from "../inputs/CapyButton";
 import { unsavedCountLabel } from "./unsavedBarLogic";
 import "./CapyUnsavedBar.css";
 import { withLabels } from "../labelsLogic";
 
-export type CapyUnsavedBarProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
+export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
   count?: number;
   onDiscard: () => void;
@@ -14,7 +16,6 @@ export type CapyUnsavedBarProps = {
   discardLabel?: string;
   /** Default "Guardar". */
   saveLabel?: string;
-  className?: string;
   /** Texto del conteo. Default `unsavedCountLabel` ("Cambios sin guardar" / "N cambios sin guardar"). */
   countLabel?: (count?: number) => string;
   /** Textos fijos (nombre de la región y "Guardando…"). */
@@ -42,11 +43,13 @@ export const CapyUnsavedBar = ({
   saveLabel = "Guardar",
   className,
   countLabel = unsavedCountLabel,
-  labels
+  labels,
+  ...rest
 }: CapyUnsavedBarProps) => {
   const tx = withLabels(DEFAULT_UNSAVED_BAR_LABELS, labels);
   return (
     <div
+      {...rest}
       className={`capy-unsaved-bar${className ? ` ${className}` : ""}`}
       role="region"
       aria-label={tx.region}
@@ -66,5 +69,3 @@ export const CapyUnsavedBar = ({
     </div>
   );
 };
-
-export default CapyUnsavedBar;

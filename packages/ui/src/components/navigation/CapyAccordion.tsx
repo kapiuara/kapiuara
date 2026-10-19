@@ -83,5 +83,3 @@ export function CapyAccordion({
     </div>
   );
 }
-
-export default CapyAccordion;

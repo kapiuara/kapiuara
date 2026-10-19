@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { CapyTooltip } from "../overlays/CapyTooltip";
@@ -13,10 +13,12 @@ import {
   type CapyRailVariant
 } from "./railLogic";
 import "./CapyRail.css";
+import { joinClasses } from "../rootProps";
 
 export type { CapyRailEntry, CapyRailItem, CapyRailSeparator, CapyRailVariant };
 
-export type CapyRailProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. */
+export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSelect"> & {
   /** Ítems del rail. Intercalá `{ separator: true }` para dibujar un divisor entre grupos. */
   items: CapyRailEntry[];
   /** id del ítem activo (controlado por la app: derivalo de tu router). */
@@ -31,7 +33,6 @@ export type CapyRailProps = {
    * `compact`: sólo ícono, más angosto; el nombre aparece en un tooltip al hover/foco.
    */
   variant?: CapyRailVariant;
-  "aria-label"?: string;
 };
 
 /**
@@ -46,7 +47,9 @@ export const CapyRail = ({
   brand,
   footer,
   variant = "labeled",
-  "aria-label": ariaLabel = "Navegación principal"
+  "aria-label": ariaLabel = "Navegación principal",
+  className,
+  ...rest
 }: CapyRailProps) => {
   const compact = variant === "compact";
   const withTip = railShowsTooltip(variant);
@@ -101,7 +104,12 @@ export const CapyRail = ({
   };
 
   return (
-    <nav ref={containerRef} className={railClasses({ variant })} aria-label={ariaLabel}>
+    <nav
+      {...rest}
+      ref={containerRef}
+      className={joinClasses(railClasses({ variant }), className)}
+      aria-label={ariaLabel}
+    >
       <span ref={indicatorRef} className="capy-rail__indicator" aria-hidden="true" />
       {brand !== undefined && <div className="capy-rail__brand">{brand}</div>}
       {items.map((entry, i) =>
@@ -121,5 +129,3 @@ export const CapyRail = ({
     </nav>
   );
 };
-
-export default CapyRail;

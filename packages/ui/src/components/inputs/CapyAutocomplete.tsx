@@ -411,5 +411,3 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     </CapyField>
   );
 };
-
-export default CapyAutocomplete;

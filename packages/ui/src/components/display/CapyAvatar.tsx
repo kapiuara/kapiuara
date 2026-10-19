@@ -76,5 +76,3 @@ export function CapyAvatar({
     </span>
   );
 }
-
-export default CapyAvatar;

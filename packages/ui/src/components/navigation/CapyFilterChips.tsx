@@ -71,5 +71,3 @@ export function CapyFilterChips({
     </div>
   );
 }
-
-export default CapyFilterChips;

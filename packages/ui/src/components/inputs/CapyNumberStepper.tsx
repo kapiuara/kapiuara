@@ -147,5 +147,3 @@ export const CapyNumberStepper = ({
     </CapyField>
   );
 };
-
-export default CapyNumberStepper;

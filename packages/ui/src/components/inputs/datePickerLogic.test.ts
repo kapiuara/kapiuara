@@ -17,15 +17,15 @@ const NOW = new Date(2026, 9, 14, 9, 30);
 
 describe("maskInput", () => {
   it("arma dd/mm/aaaa y descarta lo que no es dígito", () => {
-    expect(maskInput("1", "fecha")).toBe("1");
-    expect(maskInput("140", "fecha")).toBe("14/0");
-    expect(maskInput("14102026", "fecha")).toBe("14/10/2026");
-    expect(maskInput("14/10/2026xx99", "fecha")).toBe("14/10/2026");
+    expect(maskInput("1", "date")).toBe("1");
+    expect(maskInput("140", "date")).toBe("14/0");
+    expect(maskInput("14102026", "date")).toBe("14/10/2026");
+    expect(maskInput("14/10/2026xx99", "date")).toBe("14/10/2026");
   });
   it("arma hh:mm para hora", () => {
-    expect(maskInput("0930", "hora")).toBe("09:30");
-    expect(maskInput("093", "hora")).toBe("09:3");
-    expect(maskInput("09301", "hora")).toBe("09:30");
+    expect(maskInput("0930", "time")).toBe("09:30");
+    expect(maskInput("093", "time")).toBe("09:3");
+    expect(maskInput("09301", "time")).toBe("09:30");
   });
   it("arma fecha + hora para datetime", () => {
     expect(maskInput("141020260930", "datetime")).toBe("14/10/2026 09:30");
@@ -35,34 +35,34 @@ describe("maskInput", () => {
 
 describe("formatValue", () => {
   const d = new Date(2026, 0, 5, 7, 4);
-  it("formatea según el tipo", () => {
-    expect(formatValue(d, "fecha")).toBe("05/01/2026");
-    expect(formatValue(d, "hora")).toBe("07:04");
+  it("formatea según el modo", () => {
+    expect(formatValue(d, "date")).toBe("05/01/2026");
+    expect(formatValue(d, "time")).toBe("07:04");
     expect(formatValue(d, "datetime")).toBe("05/01/2026 07:04");
-    expect(formatValue(null, "fecha")).toBe("");
+    expect(formatValue(null, "date")).toBe("");
   });
 });
 
 describe("parseText", () => {
   it("vacío => null, inválido => undefined", () => {
-    expect(parseText("  ", "fecha", null, NOW)).toBeNull();
-    expect(parseText("abc", "fecha", null, NOW)).toBeUndefined();
-    expect(parseText("14/10", "fecha", null, NOW)).toBeUndefined();
+    expect(parseText("  ", "date", null, NOW)).toBeNull();
+    expect(parseText("abc", "date", null, NOW)).toBeUndefined();
+    expect(parseText("14/10", "date", null, NOW)).toBeUndefined();
   });
   it("parsea fecha y año de 2 dígitos", () => {
-    expect(parseText("14/10/2026", "fecha", null, NOW)).toEqual(new Date(2026, 9, 14));
-    expect(parseText("1/2/27", "fecha", null, NOW)).toEqual(new Date(2027, 1, 1));
+    expect(parseText("14/10/2026", "date", null, NOW)).toEqual(new Date(2026, 9, 14));
+    expect(parseText("1/2/27", "date", null, NOW)).toEqual(new Date(2027, 1, 1));
   });
   it("rechaza desbordes en vez de normalizarlos", () => {
-    expect(parseText("31/02/2026", "fecha", null, NOW)).toBeUndefined();
-    expect(parseText("10/13/2026", "fecha", null, NOW)).toBeUndefined();
+    expect(parseText("31/02/2026", "date", null, NOW)).toBeUndefined();
+    expect(parseText("10/13/2026", "date", null, NOW)).toBeUndefined();
     expect(parseText("14/10/2026 25:00", "datetime", null, NOW)).toBeUndefined();
     expect(parseText("14/10/2026 10:75", "datetime", null, NOW)).toBeUndefined();
   });
   it("hora conserva el día del valor actual (o now)", () => {
-    expect(parseText("18:45", "hora", new Date(2026, 0, 1, 1, 1), NOW)).toEqual(new Date(2026, 0, 1, 18, 45));
-    expect(parseText("18:45", "hora", null, NOW)).toEqual(new Date(2026, 9, 14, 18, 45));
-    expect(parseText("18", "hora", null, NOW)).toBeUndefined();
+    expect(parseText("18:45", "time", new Date(2026, 0, 1, 1, 1), NOW)).toEqual(new Date(2026, 0, 1, 18, 45));
+    expect(parseText("18:45", "time", null, NOW)).toEqual(new Date(2026, 9, 14, 18, 45));
+    expect(parseText("18", "time", null, NOW)).toBeUndefined();
   });
   it("datetime sin hora queda a las 00:00", () => {
     expect(parseText("14/10/2026", "datetime", null, NOW)).toEqual(new Date(2026, 9, 14, 0, 0));

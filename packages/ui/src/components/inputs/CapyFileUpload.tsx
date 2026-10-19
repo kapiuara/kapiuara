@@ -142,5 +142,3 @@ export const CapyFileUpload = ({
     </div>
   );
 };
-
-export default CapyFileUpload;

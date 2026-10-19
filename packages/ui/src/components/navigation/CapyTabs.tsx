@@ -121,5 +121,3 @@ export function CapyTabPanel({
     </div>
   );
 }
-
-export default CapyTabs;

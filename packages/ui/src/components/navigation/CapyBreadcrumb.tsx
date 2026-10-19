@@ -32,5 +32,3 @@ export function CapyBreadcrumb({ items, ariaLabel = "Ubicación", className }: C
     </nav>
   );
 }
-
-export default CapyBreadcrumb;

@@ -20,6 +20,7 @@ import {
 import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
 import { withLabels } from "../labelsLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyContextPanelItem = {
   id: string;
@@ -65,33 +66,35 @@ export type CapyContextSectionsProps = {
   hint?: ReactNode;
 };
 
-export type CapyContextPanelProps = CapyContextSectionsProps & {
-  title: ReactNode;
-  /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
-  actions?: ReactNode;
-  /** @deprecated Usá `onToggle`. Se sigue llamando al plegar, por compatibilidad. */
-  onCollapse?: () => void;
-  /** Estado controlado. Si se omite, el panel maneja el suyo. */
-  collapsed?: boolean;
-  /** Estado inicial plegado (no controlado). Por defecto `false`. */
-  defaultCollapsed?: boolean;
-  /** Se llama al plegar (`true`) o desplegar (`false`). */
-  onToggle?: (collapsed: boolean) => void;
-  collapseLabel?: string;
-  /** `aria-label` del botón de reabrir cuando está plegado. */
-  expandLabel?: string;
-  /** Textos fijos (handle de redimensionar). */
-  labels?: Partial<CapyContextPanelLabels>;
-  /** Lado del contenido donde se ubica el panel. Por defecto "left". */
-  side?: "left" | "right";
-  /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */
-  resizable?: boolean;
-  /** Ancho mínimo en px al redimensionar. Por defecto 200. */
-  minWidth?: number;
-  /** Ancho máximo en px al redimensionar. Por defecto 420. */
-  maxWidth?: number;
-  "aria-label"?: string;
-};
+/** `className`/`style`/`id` van al `<aside>` (plegado o no); el ancho redimensionado gana sobre `style`. */
+export type CapyContextPanelProps = CapyContextSectionsProps &
+  CapyRootProps & {
+    title: ReactNode;
+    /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
+    actions?: ReactNode;
+    /** @deprecated Usá `onToggle`. Se sigue llamando al plegar, por compatibilidad. */
+    onCollapse?: () => void;
+    /** Estado controlado. Si se omite, el panel maneja el suyo. */
+    collapsed?: boolean;
+    /** Estado inicial plegado (no controlado). Por defecto `false`. */
+    defaultCollapsed?: boolean;
+    /** Se llama al plegar (`true`) o desplegar (`false`). */
+    onToggle?: (collapsed: boolean) => void;
+    collapseLabel?: string;
+    /** `aria-label` del botón de reabrir cuando está plegado. */
+    expandLabel?: string;
+    /** Textos fijos (handle de redimensionar). */
+    labels?: Partial<CapyContextPanelLabels>;
+    /** Lado del contenido donde se ubica el panel. Por defecto "left". */
+    side?: "left" | "right";
+    /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */
+    resizable?: boolean;
+    /** Ancho mínimo en px al redimensionar. Por defecto 200. */
+    minWidth?: number;
+    /** Ancho máximo en px al redimensionar. Por defecto 420. */
+    maxWidth?: number;
+    "aria-label"?: string;
+  };
 
 const ItemView = ({ item }: { item: CapyContextPanelItem }) => {
   const rich = item.detail !== undefined || item.initials !== undefined;
@@ -204,6 +207,9 @@ export const CapyContextPanel = ({
   maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
   "aria-label": ariaLabel = "Panel contextual",
   labels,
+  className,
+  style,
+  id,
   ...body
 }: CapyContextPanelProps) => {
   const tx = withLabels(DEFAULT_CONTEXT_PANEL_LABELS, labels);
@@ -252,7 +258,12 @@ export const CapyContextPanel = ({
 
   if (isCollapsed) {
     return (
-      <aside className={ctxPanelClasses({ side, collapsed: true })} aria-label={ariaLabel}>
+      <aside
+        id={id}
+        className={joinClasses(ctxPanelClasses({ side, collapsed: true }), className)}
+        style={style}
+        aria-label={ariaLabel}
+      >
         <button
           type="button"
           className="capy-paneltoggle"
@@ -268,10 +279,11 @@ export const CapyContextPanel = ({
   return (
     <aside
       ref={asideRef}
-      className={ctxPanelClasses({ side, resizing })}
+      id={id}
+      className={joinClasses(ctxPanelClasses({ side, resizing }), className)}
       aria-label={ariaLabel}
       data-resizable={resizable || undefined}
-      style={resizable && liveWidth !== null ? { width: liveWidth } : undefined}
+      style={resizable && liveWidth !== null ? { ...style, width: liveWidth } : style}
     >
       {resizable && (
         <div
@@ -310,5 +322,3 @@ export const CapyContextPanel = ({
     </aside>
   );
 };
-
-export default CapyContextPanel;

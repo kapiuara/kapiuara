@@ -312,10 +312,10 @@ export const ActaDemo = () => {
             aria-label={`Asistencia de ${a.nombre}`}
             options={ASISTENCIA}
             value={a.asistencia}
-            isSearchable={false}
+            searchable={false}
             onChange={(v) => {
-              if (typeof v !== "string") return;
-              patch(a.id, { asistencia: v as Asistencia, ...(v === "presente" ? {} : { nota: "" }) });
+              if (v === null) return;
+              patch(a.id, { asistencia: v, ...(v === "presente" ? {} : { nota: "" }) });
             }}
           />
         </div>

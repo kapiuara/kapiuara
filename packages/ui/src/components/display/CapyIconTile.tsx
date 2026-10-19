@@ -52,5 +52,3 @@ export function CapyIconTile({
     </span>
   );
 }
-
-export default CapyIconTile;

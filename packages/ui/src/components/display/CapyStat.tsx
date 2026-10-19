@@ -55,5 +55,3 @@ export function CapyStat({
     </div>
   );
 }
-
-export default CapyStat;

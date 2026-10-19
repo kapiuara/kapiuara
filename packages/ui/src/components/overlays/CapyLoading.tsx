@@ -2,13 +2,21 @@ import { useId } from "react";
 import { createPortal } from "react-dom";
 import { getPortalRoot, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
-export type CapyLoadingProps = {
+/** `className`/`style`/`id` van a la tarjeta del spinner (la capa del `<dialog>` cubre la pantalla). */
+export type CapyLoadingProps = CapyRootProps & {
   open: boolean;
-  mensaje?: string;
+  message?: string;
 };
 
-const LoadingDialog = ({ mensaje, root }: { mensaje: string; root: HTMLElement }) => {
+const LoadingDialog = ({
+  message,
+  root,
+  className,
+  style,
+  id
+}: CapyRootProps & { message: string; root: HTMLElement }) => {
   const msgId = useId();
   // Sin onRequestClose = bloqueante: Escape no lo cierra; el fondo queda inert.
   const { ref, dialogProps } = useNativeDialog();
@@ -23,10 +31,10 @@ const LoadingDialog = ({ mensaje, root }: { mensaje: string; root: HTMLElement }
       tabIndex={-1}
       {...dialogProps}
     >
-      <div className="capy-loading">
+      <div id={id} className={joinClasses("capy-loading", className)} style={style}>
         <span className="capy-spinner" aria-hidden="true" />
         <span id={msgId} className="capy-loading__msg">
-          {mensaje}
+          {message}
         </span>
       </div>
     </dialog>,
@@ -38,9 +46,7 @@ const LoadingDialog = ({ mensaje, root }: { mensaje: string; root: HTMLElement }
  * Overlay bloqueante con spinner Suave + mensaje. Controlado por `open`.
  * Sobre `<dialog>` modal: bloquea clicks, teclado (focus trap) y scroll del body.
  */
-export const CapyLoading = ({ open, mensaje = "Cargando…" }: CapyLoadingProps) => {
+export const CapyLoading = ({ open, message = "Cargando…", ...surface }: CapyLoadingProps) => {
   const root = open ? getPortalRoot() : null;
-  return root ? <LoadingDialog mensaje={mensaje} root={root} /> : null;
+  return root ? <LoadingDialog {...surface} message={message} root={root} /> : null;
 };
-
-export default CapyLoading;

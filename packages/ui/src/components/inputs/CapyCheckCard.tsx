@@ -1,4 +1,4 @@
-import { forwardRef, type InputHTMLAttributes, type ReactNode } from "react";
+import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 
 export type CapyCheckCardProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -10,6 +10,8 @@ export type CapyCheckCardProps = Omit<
   description?: ReactNode;
   /** Estado marcado. Controla también el resaltado de la tarjeta, por eso es obligatorio. */
   checked: boolean;
+  /** Ref al `<input>`. */
+  ref?: Ref<HTMLInputElement>;
 };
 
 /** Clases de la tarjeta. Pura y exportada para testear. */
@@ -17,10 +19,14 @@ export const checkCardClasses = (checked: boolean, className = ""): string =>
   ["capy-checkcard", checked && "capy-checkcard--on", className].filter(Boolean).join(" ");
 
 /** Selección tipo caja (`.capy-checkcard`): checkbox dentro de una tarjeta clickeable. Controlado. */
-export const CapyCheckCard = forwardRef<HTMLInputElement, CapyCheckCardProps>(function CapyCheckCard(
-  { label, description, checked, className, ...rest },
-  ref
-) {
+export const CapyCheckCard = ({
+  label,
+  description,
+  checked,
+  className,
+  ref,
+  ...rest
+}: CapyCheckCardProps) => {
   return (
     <label className={checkCardClasses(checked, className)}>
       <input ref={ref} type="checkbox" checked={checked} {...rest} />
@@ -30,6 +36,4 @@ export const CapyCheckCard = forwardRef<HTMLInputElement, CapyCheckCardProps>(fu
       </div>
     </label>
   );
-});
-
-export default CapyCheckCard;
+};

@@ -75,5 +75,3 @@ export const CapyShell = ({
     </CapyThemeContext.Provider>
   );
 };
-
-export default CapyShell;

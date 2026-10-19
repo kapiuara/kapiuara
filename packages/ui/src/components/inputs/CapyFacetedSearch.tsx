@@ -280,5 +280,3 @@ export function CapyFacetedSearch({ facets, chips, onText, labels, className = "
     </div>
   );
 }
-
-export default CapyFacetedSearch;
