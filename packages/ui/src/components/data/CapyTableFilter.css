@@ -1,0 +1,29 @@
+/* CapyTableFilter: texto + columna con los controles de la librería. */
+.capy-tablefilter {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.capy-tablefilter > .capy-input,
+.capy-suave .capy-tablefilter > .capy-tablefilter__field {
+  flex: 1 1 140px;
+  min-width: 0;
+  max-width: none;
+}
+.capy-suave .capy-tablefilter .capy-tablefilter__col {
+  flex: 0 1 150px;
+  width: 150px;
+  min-width: 110px;
+}
+.capy-tablefilter__count {
+  flex: none;
+  align-self: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--capy-muted);
+  white-space: nowrap;
+}
+.capy-tablefilter__count:empty {
+  display: none;
+}
