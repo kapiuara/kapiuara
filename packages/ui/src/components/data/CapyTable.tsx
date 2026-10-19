@@ -74,7 +74,8 @@ import {
   type ScrollWindow,
   type SortState,
   type SortValue,
-  type TableFilter
+  type TableFilter,
+  rowSelectLabel
 } from "./tableLogic";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
@@ -130,7 +131,10 @@ export type CapyTableCsvOptions = {
 /** Textos de la tabla (accesibilidad y header de acciones). */
 export type CapyTableLabels = {
   selectAll: string;
+  /** Checkbox de una fila sin etiqueta propia: "Seleccionar fila 3". */
   selectRow: string;
+  /** Checkbox de una fila con etiqueta (`rowLabel` o la primera columna): "Seleccionar Ana". */
+  selectRowNamed: string;
   copy: string;
   actions: string;
   moreActions: string;
@@ -153,6 +157,7 @@ export type CapyTableLabels = {
 export const DEFAULT_TABLE_LABELS: CapyTableLabels = {
   selectAll: "Seleccionar todo",
   selectRow: "Seleccionar fila",
+  selectRowNamed: "Seleccionar",
   copy: "Copiar",
   actions: "Acciones",
   moreActions: "Más acciones",
@@ -212,6 +217,11 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = {
   selectable?: boolean;
   /** Con `selectable`: click en cualquier parte de la fila alterna la selección. */
   rowSelect?: boolean;
+  /**
+   * Con `selectable`: etiqueta de la fila para el nombre accesible de su checkbox ("Seleccionar {etiqueta}").
+   * Default: el texto de la primera columna visible si es texto/número; si no, "Seleccionar fila N".
+   */
+  rowLabel?: (row: T) => string;
   /** Selección controlada. Sin esta prop la tabla maneja su propio estado. */
   selectedIds?: ReadonlyArray<T[K]>;
   onSelectionChange?: (ids: Array<T[K]>) => void;
@@ -400,6 +410,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   onCopy,
   selectable = false,
   rowSelect = false,
+  rowLabel,
   selectedIds,
   onSelectionChange,
   bulkActions,
@@ -583,6 +594,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     ? computeVisibleRange({ total: sortedRows.length, rowHeight, ...scrollWin })
     : { start: 0, end: sortedRows.length, padTop: 0, padBottom: 0 };
   const slice = sortedRows.slice(start, end);
+  // Posición absoluta de la fila (para "Seleccionar fila N"): con paginación, suma las páginas previas.
+  const pageOffset = pagination ? Math.max(0, pagination.page - 1) * pagination.pageSize : 0;
 
   const rangeInput = useRef({ total: sortedRows.length, rowHeight });
   rangeInput.current = { total: sortedRows.length, rowHeight };
@@ -982,15 +995,19 @@ export function CapyTable<T, K extends keyof T = keyof T>({
               </tr>
             )}
             {!isLoading &&
-              slice.map((r) => {
+              slice.map((r, i) => {
                 const id = r[keyField];
                 const canSelect = isRowSelectable ? isRowSelectable(r) : true;
+                const position = pageOffset + start + i + 1;
                 return (
                   <TableRow<T, Id>
                     key={id as Key}
                     row={r}
                     id={id}
                     selected={sel.has(id)}
+                    selectLabel={
+                      selectable ? rowSelectLabel(r, visibleColumns, position, text, rowLabel) : ""
+                    }
                     open={expandable && expanded.has(id)}
                     canSelect={canSelect}
                     clickSelect={selectable && rowSelect && canSelect}
@@ -1094,6 +1111,8 @@ type TableRowProps<T, Id> = {
   row: T;
   id: Id;
   selected: boolean;
+  /** Nombre accesible del checkbox de la fila. */
+  selectLabel: string;
   open: boolean;
   canSelect: boolean;
   clickSelect: boolean;
@@ -1124,6 +1143,7 @@ function TableRowImpl<T, Id>({
   row: r,
   id,
   selected,
+  selectLabel,
   open,
   canSelect,
   clickSelect,
@@ -1175,7 +1195,7 @@ function TableRowImpl<T, Id>({
                   if (canSelect) handlers.activate(id, e.shiftKey);
                 }}
                 onChange={() => undefined}
-                aria-label={text.selectRow}
+                aria-label={selectLabel}
               />
             </label>
           </td>
