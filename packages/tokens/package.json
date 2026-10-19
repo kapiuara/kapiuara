@@ -19,6 +19,7 @@
     "build": "tsup",
     "test": "echo \"(no tests)\" && exit 0",
     "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck",
     "build:demo": "echo \"(no demo)\" && exit 0"
   },
   "devDependencies": {

@@ -1,4 +1,4 @@
-# @capy/access (boceto)
+# @capy/access
 
 Motor de permisos **headless** y reutilizable. Define el _puerto_; cada proyecto enchufa su _adaptador_.
 No conoce ningún negocio: no sabe qué es UCU, ni de dónde salen los permisos. Vos se los das.
@@ -32,6 +32,10 @@ const resolve = async () => {
 const puedeVerReportes = useCan("reportes:ver");
 ```
 
+`resolve` puede ser inline: se pide una sola vez al montar y `reload()` usa siempre el último (si hay
+varias cargas en vuelo, gana la más reciente). Si el resolver falla, `ready` pasa a `true`, los chequeos
+niegan todo y `useAccess().error` trae el error, para distinguir "sin permisos" de "no se pudieron cargar".
+
 El filtro de navegación (el "layout de permisos") arma el menú solo con lo visible, y alimenta
 el rail de `@capy/ui` sin acoplarse:
 
@@ -53,4 +57,8 @@ const visible = filterNav(NAV, can); // NAV = tu árbol con { perm } por ítem
 `<Can>` y el filtro son **UX**: esconden lo que no podés usar. **No son la barrera de seguridad.**
 El backend valida SIEMPRE. El front oculta; el server permite.
 
-> Boceto: falta el bundler real (tsup/vite-lib) y tests de `core`/`nav` (son funciones puras, listas para testear).
+## Build y tests
+
+- `pnpm build`: tsup genera `dist/` (ESM + `.d.ts`) para `.`, `./core` y `./nav`.
+- `pnpm test`: vitest sobre `core`, `nav`, el cargador del provider (puro) y `PermissionProvider` (jsdom).
+- `pnpm check`: typecheck + tests (lo corre la CI junto con el resto del monorepo).
