@@ -52,4 +52,4 @@ One PR. The user pre-authorized merge after green CI and an approved review (202
 
 ## Next step
 
-T2.
+Native review, PR and merge.
