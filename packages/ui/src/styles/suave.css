@@ -1066,7 +1066,9 @@
     position: relative;
     width: 760px;
     max-width: 100%;
+    /* `vh` de respaldo; `dvh` sigue a la barra de URL y al teclado en móviles. */
     max-height: 86vh;
+    max-height: 86dvh;
     background: var(--capy-card);
     border-radius: 20px;
     box-shadow: 0 30px 70px rgba(20, 16, 40, 0.4);
