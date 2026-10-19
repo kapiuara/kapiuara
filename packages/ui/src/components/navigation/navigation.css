@@ -195,34 +195,11 @@
 
 /* CapyTabs · indicador deslizante (la píldora blanca que se mueve y redimensiona entre pestañas). */
 .capy-suave {
+  /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
   .capy-tabs__indicator {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    width: 0;
-    height: 0;
     border-radius: 8px;
     background: var(--capy-card);
     box-shadow: 0 1px 3px rgba(60, 55, 110, 0.08);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .capy-tabs__indicator.is-visible {
-    opacity: 1;
-  }
-  /* Recién tras el primer posicionamiento (is-ready) se anima, para evitar el vuelo inicial. */
-  .capy-tabs__indicator.is-ready {
-    transition:
-      transform var(--capy-dur-base) var(--capy-ease),
-      width var(--capy-dur-base) var(--capy-ease),
-      height var(--capy-dur-base) var(--capy-ease),
-      opacity var(--capy-dur-fast) ease;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .capy-tabs__indicator.is-ready {
-      transition: none;
-    }
   }
 }
 
@@ -543,31 +520,9 @@
     position: relative;
     z-index: 1;
   }
+  /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
   .capy-ctxlist__indicator {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    width: 0;
-    height: 0;
     border-radius: 9px;
     background: var(--capy-primary-soft);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .capy-ctxlist__indicator.is-visible {
-    opacity: 1;
-  }
-  .capy-ctxlist__indicator.is-ready {
-    transition:
-      transform var(--capy-dur-base) var(--capy-ease),
-      width var(--capy-dur-base) var(--capy-ease),
-      height var(--capy-dur-base) var(--capy-ease),
-      opacity var(--capy-dur-fast) ease;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .capy-ctxlist__indicator.is-ready {
-      transition: none;
-    }
   }
 }

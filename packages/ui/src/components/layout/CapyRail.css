@@ -78,37 +78,16 @@
     position: relative;
     z-index: 1;
   }
+  /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
   .capy-rail__indicator {
-    position: absolute;
-    top: 0;
-    left: 0;
-    z-index: 0;
-    width: 0;
-    height: 0;
     border-radius: 12px;
     background: var(--capy-primary-soft);
-    opacity: 0;
-    pointer-events: none;
-  }
-  .capy-rail__indicator.is-visible {
-    opacity: 1;
-  }
-  /* La transición sólo existe tras el primer posicionamiento (sin fly-in). */
-  .capy-rail__indicator.is-ready {
-    transition:
-      transform var(--capy-dur-base) var(--capy-ease),
-      width var(--capy-dur-base) var(--capy-ease),
-      height var(--capy-dur-base) var(--capy-ease),
-      opacity var(--capy-dur-fast) ease;
   }
   .capy-rail__item:active {
     transform: scale(0.95);
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .capy-rail__indicator.is-ready {
-      transition: none;
-    }
     .capy-rail__item:active {
       transform: none;
     }
