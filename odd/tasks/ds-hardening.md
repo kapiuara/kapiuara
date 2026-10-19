@@ -18,7 +18,7 @@ Fix the important findings of the 2026-10-19 audit that remain after `ci-and-ds-
 - [x] T1. Access fail-closed — a failed load/reload clears the snapshot (deny all) and exposes `error`; README matches. Tests RED first.
 - [x] T2. Motion single source — literals → tokens, gate covers `::backdrop` and keeps loops spinning, one `prefersReducedMotion` helper that also honors `data-motion`, toast leave timing derived from CSS, shared indicator CSS, reuse `capy-spin`; CLAUDE.md motion notes updated.
 - [x] T3. Touch fallbacks — right-click hook ignores touch long-press; copy button reachable on `(hover: none)` and `:focus-visible`.
-- [ ] T4. Viewport — `vh` → `dvh` with `vh` fallback in overlays; `CapyContextSlot` reacts to crossing the mobile breakpoint.
+- [x] T4. Viewport — `vh` → `dvh` with `vh` fallback in overlays; `CapyContextSlot` reacts to crossing the mobile breakpoint.
 
 ## Later (not in this batch)
 Single positioning engine (`placePopover` for Select/Autocomplete/Tooltip/MenuButton/ContextMenu/Tour), breakpoint/spacing/type tokens, API conventions sweep before 1.0, DOM + a11y tests, a11y backlog B, `@layer capy`, prefixed storage keys, ESLint/Prettier for access/tokens.
@@ -41,5 +41,8 @@ All tasks delegated to one writer, sequential, one commit per task.
 
 - T3 `da8bc1b` (delegated): RED — 4 new `shouldInterceptContextMenu` tests failed (not a function); GREEN 11/11 in `rightClick.test.ts`. Hook tracks last `pointerdown` (capture) and skips `preventDefault` for touch. Copy button revealed on `td:focus-within`, `:focus-visible` and `@media (hover: none)`; verified via CSSOM in headless Chrome (headless reports `hover: none`, so the visual hover-device case could not be emulated). `@capy/ui` `pnpm check`: 749/749.
 
+- T4 `4b2b898` (delegated): `vh` → `dvh` with `vh` fallback in modal (`suave.css`), `CapySplitModal.css` (3), `CapyCommandPalette.css` (2), `overlays.css` (1). RED — `breakpointOpenLogic.test.ts` failed (module missing); GREEN 3/3. `CapyContextSlot` subscribes to `useMediaQuery(SHELL_MOBILE_QUERY)`: entering mobile closes the drawer, leaving restores the last desktop state. Headless resize (Chrome CDP, 1280↔600): desktop open → mobile collapsed → (user opens) → desktop open; user-collapsed on desktop stays collapsed after a 600px round trip. Note: Vite 8 minifies CSS with lightningcss for baseline targets that all support `dvh`, so `dist/suave.css` drops the `vh` fallback (source keeps it).
+- Final: root `pnpm check` green (access 23/23, ui 752/752, 3 pre-existing lint warnings); root `pnpm build` green.
+
 ## Next step
-T4.
+User: review the branch; push/PR are the user's call.
