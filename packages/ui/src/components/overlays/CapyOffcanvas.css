@@ -10,8 +10,8 @@
   --capy-offc-ease: var(--capy-ease);
   --capy-offc-dur-in: var(--capy-dur-slow);
   --capy-offc-dur-out: var(--capy-dur-base);
-  --capy-offc-scrim: rgba(42, 39, 64, 0.42);
-  --capy-offc-scrim-nested: rgba(42, 39, 64, 0.2);
+  --capy-offc-scrim: var(--capy-scrim);
+  --capy-offc-scrim-nested: var(--capy-scrim-soft);
 
   box-sizing: border-box;
   position: fixed;
@@ -45,7 +45,7 @@
 
 /* ---- scrim (::backdrop nativo; el hijo oscurece menos para no "ahogar" el stack) ---- */
 .capy-offc::backdrop {
-  background: var(--capy-offc-scrim, rgba(42, 39, 64, 0.42));
+  background: var(--capy-offc-scrim);
   opacity: 0;
   transition: opacity var(--capy-offc-dur-in, var(--capy-dur-slow)) ease;
 }
@@ -56,7 +56,7 @@
   transition-duration: var(--capy-offc-dur-out, var(--capy-dur-base));
 }
 .capy-offc:not([data-level="0"])::backdrop {
-  background: var(--capy-offc-scrim-nested, rgba(42, 39, 64, 0.2));
+  background: var(--capy-offc-scrim-nested);
 }
 
 /* ---- tarjeta ---- */
@@ -70,7 +70,7 @@
   margin: var(--capy-offc-gap);
   background: var(--capy-card);
   border-radius: var(--capy-radius);
-  box-shadow: 0 24px 60px rgba(20, 16, 40, 0.28);
+  box-shadow: var(--capy-shadow-offcanvas);
   overflow: hidden;
 
   /* desliza desde la derecha + empuje por nivel (variables inyectadas por el componente) */

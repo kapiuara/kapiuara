@@ -1,9 +1,9 @@
 /* CapySelect · combobox nativo. Tokens locales + estilos del control y del menú (portaleado a .capy-suave,
    así que las mismas variables resuelven en ambos). */
 .capy-suave {
-  --capy-select-ring: 0 0 0 3px rgba(84, 87, 224, 0.14);
-  --capy-select-menu-shadow: 0 12px 30px rgba(60, 55, 110, 0.18);
-  --capy-select-on-primary: #fff;
+  --capy-select-ring: var(--capy-ring);
+  --capy-select-menu-shadow: var(--capy-shadow-menu);
+  --capy-select-on-primary: var(--capy-primary-fg);
 
   .capysel {
     --capysel-h: var(--capy-ctl-h);

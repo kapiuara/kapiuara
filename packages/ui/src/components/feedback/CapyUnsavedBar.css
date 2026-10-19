@@ -12,7 +12,7 @@
   color: var(--capy-ink);
   border: 1px solid var(--capy-border);
   border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(60, 55, 110, 0.18);
+  box-shadow: var(--capy-shadow-sm);
   animation: capy-unsaved-in var(--capy-dur-fast) ease-out;
 }
 .capy-suave .capy-unsaved-bar__label {
@@ -35,9 +35,6 @@
   align-items: center;
   gap: 8px;
   flex: none;
-}
-.capy-suave[data-theme="dark"] .capy-unsaved-bar {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 @media (max-width: 480px) {
   .capy-suave .capy-unsaved-bar {

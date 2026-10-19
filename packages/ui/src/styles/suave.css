@@ -139,6 +139,55 @@
   /* Fuente como token (la @font-face la trae fonts.css). */
   --capy-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
 
+  /* Sombras: cada receta es un token (valores exactos de la identidad Suave; recetas distintas
+     quedan como tokens distintos). En claro tiñen de violeta; el tema oscuro las pasa a negro
+     neutro (ver el bloque [data-theme="dark"]). No escribas box-shadow sueltos: usá un token. */
+  --capy-shadow-xs: 0 1px 3px rgba(60, 55, 110, 0.08); /* botón activo de un toggle (persp, topnav) */
+  --capy-shadow-seg: 0 1px 3px rgba(60, 55, 110, 0.1); /* indicador del segmented */
+  --capy-shadow-seg-acct: 0 1px 3px rgba(47, 43, 61, 0.12); /* opción activa del menú de cuenta */
+  --capy-shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.2); /* perilla de switch y slider */
+  --capy-shadow-header: 0 2px 8px rgb(0 0 0 / 0.08); /* page header colapsado */
+  --capy-shadow-card: 0 1px 2px rgba(60, 55, 110, 0.06), 0 6px 18px rgba(60, 55, 110, 0.06);
+  --capy-shadow-sm: 0 8px 24px rgba(60, 55, 110, 0.18); /* barras flotantes (bulk, unsaved, offline) */
+  --capy-shadow-pop: 0 8px 24px rgb(0 0 0 / 14%); /* popover y anotación */
+  --capy-shadow-tip: 0 8px 20px rgba(20, 16, 40, 0.3);
+  --capy-shadow-menu: 0 12px 30px rgba(60, 55, 110, 0.18); /* menú de select y autocomplete */
+  --capy-shadow-menu-lg: 0 14px 34px rgba(60, 55, 110, 0.22); /* menú y toast */
+  --capy-shadow-lg: 0 16px 40px rgba(60, 55, 110, 0.24); /* .capy-pop */
+  --capy-shadow-calendar: 0 16px 40px rgba(60, 55, 110, 0.22); /* popup del date picker */
+  --capy-shadow-ctxmenu: 0 16px 40px rgba(20, 16, 40, 0.24);
+  --capy-shadow-acct: 0 18px 44px rgba(20, 16, 40, 0.28);
+  --capy-shadow-tour: 0 20px 50px rgba(20, 16, 40, 0.32);
+  --capy-shadow-dialog: 0 24px 60px rgba(20, 16, 40, 0.3); /* loading */
+  --capy-shadow-offcanvas: 0 24px 60px rgba(20, 16, 40, 0.28);
+  --capy-shadow-cmdk: 0 24px 60px rgba(40, 35, 90, 0.28);
+  --capy-shadow-photo: 0 24px 70px rgba(0, 0, 0, 0.45);
+  --capy-shadow-modal: 0 30px 70px rgba(20, 16, 40, 0.4); /* modal y split-modal */
+  --capy-shadow-ctxslot: 0 0 40px rgba(30, 25, 70, 0.25); /* panel contextual flotante (móvil) */
+  --capy-shadow-ctxslot-reopen: 0 4px 14px rgba(30, 25, 70, 0.18);
+  --capy-shadow-fab-label: 0 6px 16px rgba(20, 16, 40, 0.22);
+  --capy-shadow-fab-act: 0 6px 16px rgba(60, 55, 110, 0.16);
+  /* Sombras teñidas de primario / peligro (botones, FAB, grow-from-button). */
+  --capy-shadow-primary: 0 4px 12px rgba(84, 87, 224, 0.25);
+  --capy-shadow-primary-hover: 0 6px 16px rgba(84, 87, 224, 0.32);
+  --capy-shadow-danger: 0 4px 12px rgba(176, 34, 64, 0.22);
+  --capy-shadow-fab: 0 4px 12px rgba(84, 87, 224, 0.3);
+  --capy-shadow-fab-main: 0 10px 28px rgba(84, 87, 224, 0.42);
+  --capy-shadow-shape: 0 4px 8px rgba(84, 87, 224, 0.26), 0 10px 24px rgba(84, 87, 224, 0.2);
+  --capy-shadow-shape-open: 0 18px 44px rgba(60, 55, 110, 0.24);
+  /* Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema. */
+  --capy-ring: 0 0 0 3px color-mix(in srgb, var(--capy-primary) 14%, transparent);
+  --capy-ring-success: 0 0 0 3px color-mix(in srgb, var(--capy-success) 15%, transparent);
+  --capy-ring-danger: 0 0 0 3px color-mix(in srgb, var(--capy-danger) 15%, transparent);
+  /* Scrims (fondos de overlays) y sombreado de bordes sticky. */
+  --capy-scrim: rgba(42, 39, 64, 0.42); /* modal, loading, offcanvas */
+  --capy-scrim-soft: rgba(42, 39, 64, 0.2); /* offcanvas anidado */
+  --capy-scrim-tour: rgba(42, 39, 64, 0.55); /* spotlight del tour */
+  --capy-scrim-drawer: rgba(20, 18, 29, 0.45); /* panel contextual (móvil) */
+  --capy-scrim-cmdk: rgba(30, 27, 60, 0.36);
+  --capy-scrim-strong: rgba(20, 16, 40, 0.6); /* visor de foto */
+  --capy-edge-shade: rgba(20, 16, 40, 0.06); /* degradé de columnas sticky */
+
   font-family: var(--capy-font);
   color: var(--capy-ink);
   background: var(--capy-bg);
@@ -379,9 +428,7 @@
   .capy-card {
     background: var(--capy-card);
     border-radius: var(--capy-radius);
-    box-shadow:
-      0 1px 2px rgba(60, 55, 110, 0.06),
-      0 6px 18px rgba(60, 55, 110, 0.06);
+    box-shadow: var(--capy-shadow-card);
   }
 
   /* ---------- Cabecera de persona ---------- */
@@ -447,7 +494,7 @@
     background: var(--capy-primary-soft);
   }
   .capy-pill--muted {
-    color: #6f6c87;
+    color: var(--capy-ink-3);
     background: var(--capy-tab);
   }
 
@@ -471,7 +518,7 @@
     background: var(--capy-primary);
     color: var(--capy-primary-fg);
     border-color: transparent;
-    box-shadow: 0 4px 12px rgba(84, 87, 224, 0.25);
+    box-shadow: var(--capy-shadow-primary);
   }
   .capy-btn--icon {
     width: 40px;
@@ -501,7 +548,7 @@
     z-index: 1;
     font-weight: 700;
     font-size: 13px;
-    color: #6f6c87;
+    color: var(--capy-ink-3);
     background: transparent;
     border: 0;
     border-radius: 8px;
@@ -724,7 +771,7 @@
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(60, 55, 110, 0.24);
+    box-shadow: var(--capy-shadow-lg);
     z-index: var(--capy-z-dropdown);
     overflow: hidden;
     animation: capy-pop var(--capy-dur-fast) ease-out;
@@ -754,7 +801,7 @@
     background: var(--capy-card);
     border: 1px solid var(--capy-line);
     border-radius: 11px;
-    box-shadow: 0 14px 34px rgba(60, 55, 110, 0.22);
+    box-shadow: var(--capy-shadow-menu-lg);
     z-index: calc(var(--capy-z-dropdown) + 1);
     overflow-y: auto;
     max-height: 260px;
@@ -810,7 +857,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 4px 12px rgba(84, 87, 224, 0.3);
+    box-shadow: var(--capy-shadow-fab);
   }
   .capy-dot {
     width: 9px;
@@ -994,7 +1041,7 @@
     gap: 7px;
     font-weight: 700;
     font-size: 13px;
-    color: #6f6c87;
+    color: var(--capy-ink-3);
     background: transparent;
     border: 0;
     border-radius: 8px;
@@ -1005,7 +1052,7 @@
     font-weight: 800;
     color: var(--capy-primary-ink);
     background: var(--capy-card);
-    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.08);
+    box-shadow: var(--capy-shadow-xs);
   }
   .capy-persp__n {
     font-weight: 800;
@@ -1013,7 +1060,7 @@
     padding: 1px 8px;
     border-radius: 999px;
     background: var(--capy-border);
-    color: #6f6c87;
+    color: var(--capy-ink-3);
   }
   .capy-persp__btn--on .capy-persp__n {
     background: var(--capy-primary-soft);
@@ -1055,7 +1102,7 @@
   .capy-modal-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(42, 39, 64, 0.42);
+    background: var(--capy-scrim);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1071,7 +1118,7 @@
     max-height: 86dvh;
     background: var(--capy-card);
     border-radius: 20px;
-    box-shadow: 0 30px 70px rgba(20, 16, 40, 0.4);
+    box-shadow: var(--capy-shadow-modal);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1166,7 +1213,7 @@
     justify-content: space-between;
     gap: 8px;
     background: var(--capy-card);
-    border: 1.5px solid #e4e0f3;
+    border: 1.5px solid var(--capy-border);
     border-radius: 9px;
     padding: 7px 10px;
     font-weight: 700;
@@ -1202,7 +1249,7 @@
     background: var(--capy-danger);
     color: var(--capy-primary-fg);
     border-color: transparent;
-    box-shadow: 0 4px 12px rgba(176, 34, 64, 0.22);
+    box-shadow: var(--capy-shadow-danger);
   }
   .capy-btn--success {
     background: var(--capy-success);
@@ -1322,7 +1369,7 @@
     transform: translateY(-1px);
   }
   .capy-btn--primary:hover:not(:active):not(:disabled) {
-    box-shadow: 0 6px 16px rgba(84, 87, 224, 0.32);
+    box-shadow: var(--capy-shadow-primary-hover);
   }
 
   /* Accesibilidad: sin movimiento, se apagan lifts y press (se mantiene el cambio de color/sombra). */
@@ -1393,7 +1440,7 @@
   .capy-seg__indicator {
     border-radius: 8px;
     background: var(--capy-card);
-    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.1);
+    box-shadow: var(--capy-shadow-seg);
   }
   .capy-seg__btn {
     position: relative;
@@ -1527,21 +1574,21 @@
   }
   .capy-input:focus {
     border-color: var(--capy-primary);
-    box-shadow: 0 0 0 3px rgba(84, 87, 224, 0.14);
+    box-shadow: var(--capy-ring);
   }
   .capy-input--ok {
     border-color: var(--capy-success);
   }
   .capy-input--ok:focus {
     border-color: var(--capy-success);
-    box-shadow: 0 0 0 3px rgba(23, 138, 78, 0.15);
+    box-shadow: var(--capy-ring-success);
   }
   .capy-input--err {
     border-color: var(--capy-danger);
   }
   .capy-input--err:focus {
     border-color: var(--capy-danger);
-    box-shadow: 0 0 0 3px rgba(176, 34, 64, 0.15);
+    box-shadow: var(--capy-ring-danger);
   }
   .capy-input:disabled {
     background: var(--capy-soft);
@@ -1612,21 +1659,21 @@
   }
   .capy-inputbox:focus-within {
     border-color: var(--capy-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-primary) 14%, transparent);
+    box-shadow: var(--capy-ring);
   }
   .capy-inputbox--ok {
     border-color: var(--capy-success);
   }
   .capy-inputbox--ok:focus-within {
     border-color: var(--capy-success);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-success) 15%, transparent);
+    box-shadow: var(--capy-ring-success);
   }
   .capy-inputbox--err {
     border-color: var(--capy-danger);
   }
   .capy-inputbox--err:focus-within {
     border-color: var(--capy-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-danger) 15%, transparent);
+    box-shadow: var(--capy-ring-danger);
   }
   .capy-inputbox.is-disabled {
     background: var(--capy-soft);
@@ -1872,7 +1919,7 @@
     border-radius: 999px;
     background: var(--capy-card);
     transition: transform var(--capy-dur-fast);
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+    box-shadow: var(--capy-shadow-knob);
   }
   .capy-switch input:checked + .capy-switch__track {
     background: var(--capy-primary);
@@ -1903,7 +1950,7 @@
     background: var(--capy-card);
     border: 1.5px solid var(--capy-line);
     border-radius: 13px;
-    box-shadow: 0 14px 34px rgba(60, 55, 110, 0.22);
+    box-shadow: var(--capy-shadow-menu-lg);
     padding: 11px 13px;
     min-width: 260px;
     max-width: 380px;
@@ -2009,7 +2056,7 @@
   .capy-loading-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(42, 39, 64, 0.42);
+    background: var(--capy-scrim);
     z-index: calc(var(--capy-z-modal) + 5);
     display: flex;
     align-items: center;
@@ -2019,7 +2066,7 @@
   .capy-loading {
     background: var(--capy-card);
     border-radius: 18px;
-    box-shadow: 0 24px 60px rgba(20, 16, 40, 0.3);
+    box-shadow: var(--capy-shadow-dialog);
     padding: 28px 36px;
     display: flex;
     flex-direction: column;
@@ -2040,9 +2087,7 @@
     height: 52px;
     border-radius: 999px;
     background: var(--capy-primary);
-    box-shadow:
-      0 4px 8px rgba(84, 87, 224, 0.26),
-      0 10px 24px rgba(84, 87, 224, 0.2);
+    box-shadow: var(--capy-shadow-shape);
     overflow: hidden;
     transition:
       width var(--capy-dur-slow) var(--capy-ease),
@@ -2054,7 +2099,7 @@
   .capy-shape--open {
     border-radius: 16px;
     background: var(--capy-card);
-    box-shadow: 0 18px 44px rgba(60, 55, 110, 0.24);
+    box-shadow: var(--capy-shadow-shape-open);
     border: 1.5px solid var(--capy-line);
   }
   .capy-shape__fab {
@@ -2114,7 +2159,7 @@
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 14px;
-    box-shadow: 0 18px 44px rgba(20, 16, 40, 0.28);
+    box-shadow: var(--capy-shadow-acct);
     overflow: hidden;
     z-index: calc(var(--capy-z-dropdown) + 1);
     animation: capy-pop var(--capy-dur-fast) ease-out;
@@ -2203,7 +2248,57 @@
   .capy-acct__seg button.on {
     color: var(--capy-primary-ink);
     background: var(--capy-card);
-    box-shadow: 0 1px 3px rgba(47, 43, 61, 0.12);
+    box-shadow: var(--capy-shadow-seg-acct);
+  }
+  .capy-acct__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: var(--capy-z-dropdown);
+  }
+  .capy-acct__who {
+    min-width: 0;
+  }
+  .capy-acct__name {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--capy-ink);
+  }
+  .capy-acct__mail {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--capy-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .capy-acct__body {
+    padding: 6px;
+  }
+  .capy-acct__label {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .capy-acct__badge {
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--capy-danger-fg);
+    background: var(--capy-danger);
+    border-radius: 999px;
+    padding: 1px 7px;
+  }
+  .capy-acct__rowlabel {
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--capy-ink-2);
+  }
+  .capy-acct__sep {
+    height: 1px;
+    background: var(--capy-divider);
+    margin: 4px 8px;
+  }
+  .capy-acct__item--danger {
+    color: var(--capy-danger);
   }
 
   /* ---------- Tooltip ---------- */
@@ -2227,7 +2322,7 @@
     pointer-events: none;
     transition: opacity var(--capy-dur-fast) ease;
     z-index: var(--capy-z-tooltip); /* arriba de todo: la escala lo pone sobre toasts y menús */
-    box-shadow: 0 8px 20px rgba(20, 16, 40, 0.3);
+    box-shadow: var(--capy-shadow-tip);
   }
   .capy-tip[data-side="left"] .capy-tip__bubble {
     left: auto;
@@ -2269,7 +2364,7 @@
   .capy-tour__hl {
     position: fixed;
     border-radius: 12px;
-    box-shadow: 0 0 0 9999px rgba(42, 39, 64, 0.55);
+    box-shadow: 0 0 0 9999px var(--capy-scrim-tour);
     transition:
       top var(--capy-dur-fast) ease,
       left var(--capy-dur-fast) ease,
@@ -2281,7 +2376,7 @@
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 14px;
-    box-shadow: 0 20px 50px rgba(20, 16, 40, 0.32);
+    box-shadow: var(--capy-shadow-tour);
     padding: 16px 18px;
     pointer-events: auto;
     animation: capy-pop var(--capy-dur-fast) ease-out;
@@ -2396,7 +2491,7 @@
     bottom: 0;
     width: 16px;
     pointer-events: none;
-    background: linear-gradient(90deg, rgba(20, 16, 40, 0.06), transparent);
+    background: linear-gradient(90deg, var(--capy-edge-shade), transparent);
   }
 
   /* Virtualización: filas de altura fija */
@@ -2518,14 +2613,14 @@
     width: 14px;
     transform: translateX(-100%);
     pointer-events: none;
-    background: linear-gradient(270deg, rgba(20, 16, 40, 0.06), transparent);
+    background: linear-gradient(270deg, var(--capy-edge-shade), transparent);
   }
 
   /* ---------- Visor de foto (anima desde el thumbnail) ---------- */
   .capy-photo-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(20, 16, 40, 0.6);
+    background: var(--capy-scrim-strong);
     z-index: calc(var(--capy-z-modal) + 20);
     opacity: 0;
     transition: opacity var(--capy-dur-base) ease;
@@ -2541,7 +2636,7 @@
     justify-content: center;
     font-weight: 800;
     overflow: hidden;
-    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    box-shadow: var(--capy-shadow-photo);
     transition:
       top var(--capy-dur-slow) var(--capy-ease),
       left var(--capy-dur-slow) var(--capy-ease),
@@ -2741,7 +2836,7 @@
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 12px;
-    box-shadow: 0 16px 40px rgba(20, 16, 40, 0.24);
+    box-shadow: var(--capy-shadow-ctxmenu);
     padding: 6px;
     animation: capy-pop var(--capy-dur-fast) ease-out;
   }
@@ -2824,7 +2919,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 10px 28px rgba(84, 87, 224, 0.42);
+    box-shadow: var(--capy-shadow-fab-main);
     cursor: pointer;
     transition: transform var(--capy-dur-fast);
   }
@@ -2864,7 +2959,7 @@
     font-size: 12px;
     padding: 5px 10px;
     border-radius: 8px;
-    box-shadow: 0 6px 16px rgba(20, 16, 40, 0.22);
+    box-shadow: var(--capy-shadow-fab-label);
   }
   .capy-fab-act__btn {
     width: 46px;
@@ -2876,7 +2971,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 6px 16px rgba(60, 55, 110, 0.16);
+    box-shadow: var(--capy-shadow-fab-act);
     flex: none;
   }
 
@@ -2892,7 +2987,7 @@
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     border-radius: 14px;
-    box-shadow: 0 16px 40px rgba(60, 55, 110, 0.22);
+    box-shadow: var(--capy-shadow-calendar);
     padding: 14px;
     animation: capy-pop var(--capy-dur-fast) ease-out;
     display: flex;
@@ -3129,6 +3224,48 @@
   --capy-neutral-border: #3a3450;
   --capy-tip-bg: var(--capy-ink);
   --capy-tip-fg: var(--capy-bg);
+  /* Sombras en oscuro: negro neutro (el tinte violeta se ve sucio sobre fondo oscuro), con alfas
+     más altas para que la elevación se lea. Misma geometría que en claro. */
+  --capy-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --capy-shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --capy-shadow-seg-acct: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --capy-shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --capy-shadow-header: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --capy-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.3);
+  --capy-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --capy-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --capy-shadow-tip: 0 8px 20px rgba(0, 0, 0, 0.5);
+  --capy-shadow-menu: 0 12px 30px rgba(0, 0, 0, 0.5);
+  --capy-shadow-menu-lg: 0 14px 34px rgba(0, 0, 0, 0.5);
+  --capy-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --capy-shadow-calendar: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --capy-shadow-ctxmenu: 0 16px 40px rgba(0, 0, 0, 0.55);
+  --capy-shadow-acct: 0 18px 44px rgba(0, 0, 0, 0.6);
+  --capy-shadow-tour: 0 20px 50px rgba(0, 0, 0, 0.6);
+  --capy-shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --capy-shadow-offcanvas: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --capy-shadow-cmdk: 0 24px 60px rgba(0, 0, 0, 0.6);
+  --capy-shadow-photo: 0 24px 70px rgba(0, 0, 0, 0.6);
+  --capy-shadow-modal: 0 30px 70px rgba(0, 0, 0, 0.6);
+  --capy-shadow-ctxslot: 0 0 40px rgba(0, 0, 0, 0.6);
+  --capy-shadow-ctxslot-reopen: 0 4px 14px rgba(0, 0, 0, 0.5);
+  --capy-shadow-fab-label: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --capy-shadow-fab-act: 0 6px 16px rgba(0, 0, 0, 0.5);
+  --capy-shadow-primary: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --capy-shadow-primary-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
+  --capy-shadow-danger: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --capy-shadow-fab: 0 4px 12px rgba(0, 0, 0, 0.4);
+  --capy-shadow-fab-main: 0 10px 28px rgba(0, 0, 0, 0.5);
+  --capy-shadow-shape: 0 4px 8px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35);
+  --capy-shadow-shape-open: 0 18px 44px rgba(0, 0, 0, 0.6);
+  /* Los anillos (--capy-ring*) derivan de los colores de estado: no necesitan override. */
+  --capy-scrim: rgba(0, 0, 0, 0.55);
+  --capy-scrim-soft: rgba(0, 0, 0, 0.3);
+  --capy-scrim-tour: rgba(0, 0, 0, 0.65);
+  --capy-scrim-drawer: rgba(0, 0, 0, 0.55);
+  --capy-scrim-cmdk: rgba(0, 0, 0, 0.55);
+  --capy-scrim-strong: rgba(0, 0, 0, 0.7);
+  --capy-edge-shade: rgba(0, 0, 0, 0.35);
 }
 
 /* Keyframes (a nivel raíz; no pueden ir anidadas en .capy-suave) */
