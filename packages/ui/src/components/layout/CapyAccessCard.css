@@ -68,9 +68,12 @@
     font-weight: 600;
     font-size: var(--capy-fs-xs);
     color: var(--capy-muted);
+    /* Hasta 2 líneas: en móvil una sola línea cortaba la descripción. */
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
     overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .capy-accesscard__go {
     flex: none;
