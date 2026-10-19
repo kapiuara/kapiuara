@@ -6,6 +6,6 @@ import react from "@vitejs/plugin-react";
 export default defineConfig({
   root: "demo",
   plugins: [react()],
-  test: { root: "..", include: ["src/**/*.test.ts"] },
+  test: { root: "..", include: ["src/**/*.test.{ts,tsx}"] },
   build: { outDir: "../dist-demo", emptyOutDir: true }
 });
