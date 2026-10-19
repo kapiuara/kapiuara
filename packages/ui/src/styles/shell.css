@@ -27,12 +27,12 @@
   .capy-ctxpanel__actions {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--capy-space-3);
   }
   .capy-ctxlist {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--capy-space-1);
   }
   .capy-ctxdivider {
     height: 1px;
@@ -65,24 +65,24 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: var(--capy-space-5);
   }
   .capy-pagehead {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--capy-space-2);
   }
   .capy-pagehead__sub {
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-muted);
   }
   .capy-topnav {
     display: flex;
-    gap: 4px;
+    gap: var(--capy-space-2);
     background: var(--capy-tab);
-    padding: 4px;
-    border-radius: 11px;
+    padding: var(--capy-space-2);
+    border-radius: var(--capy-radius-group);
     width: fit-content;
     max-width: 100%;
     overflow-x: auto;
@@ -93,22 +93,22 @@
     background: transparent;
     color: var(--capy-ink-3);
     font-weight: 700;
-    font-size: 13px;
-    padding: 7px 14px;
-    border-radius: 8px;
+    font-size: var(--capy-fs-base);
+    padding: 7px var(--capy-space-7);
+    border-radius: var(--capy-radius-sm);
     white-space: nowrap;
   }
   .capy-topnav__btn--on {
     background: var(--capy-card);
     color: var(--capy-primary-ink);
     font-weight: 800;
-    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.08);
+    box-shadow: var(--capy-shadow-xs);
   }
 
   /* ---------------- Responsive: móvil / tablet angosta ---------------- */
   @media (max-width: 1024px) {
     .capy-content {
-      padding: 16px 18px;
+      padding: var(--capy-space-8) var(--capy-space-9);
     }
   }
 
@@ -124,8 +124,8 @@
       justify-content: flex-start;
       border-right: 0;
       border-top: 1px solid var(--capy-line);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
-      gap: 2px;
+      padding: var(--capy-space-3) var(--capy-space-4) calc(var(--capy-space-3) + env(safe-area-inset-bottom));
+      gap: var(--capy-space-1);
       overflow-x: auto;
     }
     .capy-rail__brand {
@@ -149,7 +149,7 @@
       left: 0;
       bottom: 0;
       width: min(86vw, 300px);
-      box-shadow: 0 0 40px rgba(30, 25, 70, 0.25);
+      box-shadow: var(--capy-shadow-ctxslot);
       transition:
         left var(--capy-dur-base) var(--capy-ease),
         visibility 0s linear 0s;
@@ -198,7 +198,7 @@
       position: fixed;
       inset: 0;
       z-index: calc(var(--capy-z-drawer) - 1);
-      background: rgba(20, 18, 29, 0.45);
+      background: var(--capy-scrim-drawer);
       animation: capy-fade var(--capy-dur-fast) ease-out;
     }
     .capy-ctxslot.is-collapsed ~ .capy-ctxslot__backdrop,
@@ -215,7 +215,7 @@
       width: 38px;
       height: 38px;
       background: var(--capy-card);
-      box-shadow: 0 4px 14px rgba(30, 25, 70, 0.18);
+      box-shadow: var(--capy-shadow-ctxslot-reopen);
     }
     .capy-ctxslot.is-collapsed .capy-ctxslot__reopen {
       opacity: 1;
@@ -225,17 +225,17 @@
     }
 
     .capy-content {
-      padding: 58px 14px 16px;
-      gap: 12px;
+      padding: 58px var(--capy-space-7) var(--capy-space-8);
+      gap: var(--capy-space-6);
     }
     .capy-title {
-      font-size: 22px;
+      font-size: var(--capy-fs-3xl);
     }
   }
 
   @media (max-width: 480px) {
     .capy-content {
-      padding: 58px 12px 14px;
+      padding: 58px var(--capy-space-6) var(--capy-space-7);
     }
     .capy-ctxmenu {
       max-width: calc(100vw - 16px);

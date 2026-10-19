@@ -1,19 +1,19 @@
 .capy-suave .acta__crumbs {
   display: flex;
   align-items: center;
-  gap: 6px;
-  font-size: 13px;
+  gap: var(--capy-space-3);
+  font-size: var(--capy-fs-base);
   color: var(--capy-muted);
 }
 .capy-suave .acta__head {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--capy-space-4);
 }
 .capy-suave .acta__titlerow {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--capy-space-5);
   flex-wrap: wrap;
 }
 .capy-suave .acta__title {
@@ -24,18 +24,23 @@
 }
 .capy-suave .acta__meta {
   display: flex;
-  gap: 18px;
+  gap: var(--capy-space-9);
   flex-wrap: wrap;
-  font-size: 13px;
+  font-size: var(--capy-fs-base);
   color: var(--capy-ink-3);
+}
+/* El layout responde al ancho disponible (no al viewport): con rail y panel contextual abiertos,
+   a 1440px quedan ~1030px. Por debajo de 980px la tabla no entra al lado del panel y éste baja. */
+.capy-suave .acta {
+  container-type: inline-size;
 }
 .capy-suave .acta__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
-  gap: 18px;
+  grid-template-columns: minmax(0, 1fr) 260px;
+  gap: var(--capy-space-9);
   align-items: start;
 }
-@media (max-width: 960px) {
+@container (max-width: 980px) {
   .capy-suave .acta__layout {
     grid-template-columns: 1fr;
   }
@@ -43,12 +48,12 @@
 .capy-suave .acta__main {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--capy-space-7);
   min-width: 0;
 }
 .capy-suave .acta__toolbar {
   display: flex;
-  gap: 10px;
+  gap: var(--capy-space-5);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -60,10 +65,10 @@
   border: 1px solid var(--capy-border);
   background: transparent;
   color: var(--capy-ink-3);
-  border-radius: 999px;
-  padding: 4px 12px;
+  border-radius: var(--capy-radius-pill);
+  padding: var(--capy-space-2) var(--capy-space-6);
   font: inherit;
-  font-size: 12.5px;
+  font-size: var(--capy-fs-sm);
   cursor: pointer;
 }
 .capy-suave .acta__chip[aria-pressed="true"] {
@@ -80,13 +85,13 @@
 .capy-suave .acta__side {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--capy-space-7);
   position: sticky;
   top: 12px;
 }
 .capy-suave .acta__actions {
   display: flex;
-  gap: 8px;
+  gap: var(--capy-space-4);
 }
 .capy-suave .acta__actions > :first-child {
   flex: 1;
@@ -94,19 +99,19 @@
 .capy-suave .acta__facts {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  font-size: 13px;
+  gap: var(--capy-space-4);
+  font-size: var(--capy-fs-base);
 }
 .capy-suave .acta__fact {
   display: flex;
   justify-content: space-between;
-  gap: 10px;
+  gap: var(--capy-space-5);
 }
 .capy-suave .acta__fact span:first-child {
   color: var(--capy-muted);
 }
 .capy-suave .acta__circ {
-  font-size: 11px;
+  font-size: var(--capy-fs-2xs);
   letter-spacing: 0.08em;
   color: var(--capy-muted);
   font-weight: 600;
@@ -121,11 +126,11 @@
 .capy-suave .acta__step {
   display: flex;
   align-items: center;
-  gap: 10px;
-  font-size: 13px;
+  gap: var(--capy-space-5);
+  font-size: var(--capy-fs-base);
   color: var(--capy-muted);
   position: relative;
-  padding: 6px 0;
+  padding: var(--capy-space-3) 0;
 }
 .capy-suave .acta__step:not(:last-child)::after {
   content: "";

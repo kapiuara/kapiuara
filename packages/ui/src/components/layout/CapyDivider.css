@@ -9,13 +9,13 @@
   .capy-divider-labeled {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--capy-space-6);
   }
   .capy-divider-labeled > .capy-divider {
     flex: 1;
   }
   .capy-divider-labeled__text {
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     font-weight: 700;
     color: var(--capy-muted);
   }

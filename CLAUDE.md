@@ -20,10 +20,14 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **TypeScript fijado en 6.0.3.** `typescript-eslint` no soporta TS7 todavía. No subir TS sin verificar el soporte del linter.
 - **Cero dependencias de runtime** en `@capy/ui` salvo `react` y `lucide-react`. Antes de agregar una dep, extender lo nativo (ej: se extendió una tabla propia en vez de adoptar `@tanstack/react-table`).
 - **ESLint flat** solo con `rules-of-hooks` + `exhaustive-deps` (reglas de React-Compiler apagadas) + Prettier.
+- **Sin `@layer` en el CSS de Suave (por ahora).** Envolverlo en `@layer capy` haría que los resets sin capa del host (`button`, `a`, `*`, Bootstrap) le ganen a Suave sin importar la especificidad, invertiría los `!important` (el gate de movimiento y las reglas móviles de CapyTable dejarían de poder pisarse) y un `.capy-suave{--capy-primary}` sin capa del host le ganaría al tema oscuro. Además el CSS co-locado importado desde JS necesitaría un wrap por archivo o PostCSS. Se decide aparte.
 
 ## Convenciones de `@capy/ui`
 
 - **Tokens CSS `--capy-*` bajo `.capy-suave`.** Todo color/espaciado/movimiento sale de ahí. No hardcodear valores: usar el token.
+  - Familias (definidas en el bloque de tokens de `suave.css`; las que cambian con el tema tienen override en `.capy-suave[data-theme="dark"]`): superficies/tinta/estado, movimiento (`--capy-ease`, `--capy-dur-*`), capas (`--capy-z-*`), tamaños de control (`--capy-ctl-h*`, `--capy-tap`), espaciado `--capy-space-N` (N × 2px), tipografía `--capy-fs-*` (`3xs`…`4xl` + `caption`/`body`/`ctl-lg`), radios `--capy-radius-*` (`xs`…`xl`, `inner`/`ctl-sm`/`group`, `pill`; `--capy-radius` = 16px), sombras `--capy-shadow-*` (una por receta), anillos de foco `--capy-ring*` (color-mix del estado, sin override) y scrims `--capy-scrim*` / `--capy-edge-shade`.
+  - Las sombras y scrims son violeta en claro y **negro neutro en oscuro**: un componente nuevo usa un token existente o agrega uno con su override oscuro; nunca un `box-shadow` suelto ni un override `[data-theme="dark"]` por componente.
+  - Crudos a propósito: bordes y hairlines de 1/1.5/2px, anchos y offsets de outline, anillos geométricos con color de token (`0 0 0 2px var(--capy-card)`), el spotlight de 9999px del tour, el scrollbar de 10px, z-index locales 0–4, los `calc` del offcanvas, espaciados impares (1/3/5/7/9/11/13/15/17px) y negativos, y tamaños sueltos poco frecuentes.
 - **Lógica pura separada:** cada componente con lógica no trivial tiene su `*Logic.ts` testeado con vitest. El `.tsx` orquesta DOM, el `Logic` decide.
 - **Barrels por categoría** (inputs, data, navigation, overlays, layout, display, feedback).
 - **Atomic / container-presentational.** Contenido rico siempre por props (nada atado a un módulo de negocio).

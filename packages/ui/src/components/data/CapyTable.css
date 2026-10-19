@@ -33,9 +33,9 @@
 .capy-thsort {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--capy-space-3);
   width: 100%;
-  padding: 13px 18px;
+  padding: 13px var(--capy-space-9);
   border: none;
   background: transparent;
   font: inherit;
@@ -66,7 +66,7 @@
 .capy-thsort:focus-visible {
   outline: 2px solid var(--capy-primary);
   outline-offset: -2px;
-  border-radius: 6px;
+  border-radius: var(--capy-radius-xs);
 }
 .capy-table2 thead th.is-align-right .capy-thsort {
   justify-content: flex-end;
@@ -104,7 +104,7 @@
 
 /* Estados (cargando / vacío) */
 .capy-table2 .capy-table-state {
-  padding: 36px 18px;
+  padding: var(--capy-space-18) var(--capy-space-9);
   text-align: center;
   color: var(--capy-muted);
   white-space: normal;
@@ -114,7 +114,7 @@
 }
 .capy-table-spin {
   display: inline-block;
-  margin-right: 8px;
+  margin-right: var(--capy-space-4);
   vertical-align: middle;
   /* Reusa el keyframe global `capy-spin`; con movimiento reducido el gate de suave.css lo deja lento pero vivo. */
   animation: capy-spin 0.8s linear infinite;
@@ -138,7 +138,7 @@
 .capy-expandcol__btn {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--capy-radius-sm);
   border: none;
   background: transparent;
   color: var(--capy-muted);
@@ -156,7 +156,7 @@
   outline-offset: -2px;
 }
 .capy-table2 .capy-subrow > td {
-  padding: 14px 18px 18px;
+  padding: var(--capy-space-7) var(--capy-space-9) var(--capy-space-9);
   background: var(--capy-surface);
   white-space: normal;
 }
@@ -167,21 +167,21 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 12px;
-  padding: 10px 6px 0;
-  font-size: 13px;
+  gap: var(--capy-space-6);
+  padding: var(--capy-space-5) var(--capy-space-3) 0;
+  font-size: var(--capy-fs-base);
   color: var(--capy-muted);
 }
 .capy-tablefoot__l,
 .capy-tablefoot__r {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--capy-space-7);
 }
 .capy-tablefoot__size {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--capy-space-4);
 }
 /* Selector de tamaño de página: CapySelect sm y angosto (sólo el número + caret). */
 .capy-tablefoot__size .capysel {
@@ -191,7 +191,7 @@
 .capy-tablefoot__btn {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
+  border-radius: var(--capy-radius-sm);
   border: none;
   background: transparent;
   color: var(--capy-muted);
@@ -222,15 +222,15 @@
     --card-radius: 14px;
   }
   .capy-table2--card thead th {
-    padding: 10px 18px 12px;
-    font-size: 10.5px;
+    padding: var(--capy-space-5) var(--capy-space-9) var(--capy-space-6);
+    font-size: var(--capy-fs-3xs);
     font-weight: 600;
     letter-spacing: 0.06em;
     color: var(--capy-muted);
     border-bottom: none;
   }
   .capy-table2--card td {
-    padding: 14px 18px;
+    padding: var(--capy-space-7) var(--capy-space-9);
     border-bottom: var(--card-gap) solid var(--capy-card);
     background: var(--capy-surface);
     background-clip: padding-box;
@@ -271,7 +271,7 @@
   }
   /* Footer más aireado, alineado con las filas */
   .capy-table-shell:has(.capy-table2--card) .capy-tablefoot {
-    padding: 12px 14px 0;
+    padding: var(--capy-space-6) var(--capy-space-7) 0;
   }
 }
 
@@ -281,19 +281,17 @@
   .capy-table-shell--card {
     background: var(--capy-card);
     border-radius: var(--capy-radius);
-    box-shadow:
-      0 1px 2px rgba(60, 55, 110, 0.06),
-      0 6px 18px rgba(60, 55, 110, 0.06);
+    box-shadow: var(--capy-shadow-card);
     overflow: hidden;
-    padding: 8px 8px 0;
+    padding: var(--capy-space-4) var(--capy-space-4) 0;
   }
   .capy-table-shell--card:not(:has(.capy-tablefoot)) {
-    padding-bottom: 8px;
+    padding-bottom: var(--capy-space-4);
   }
   /* Footer contenido dentro de la card, separado de las filas por un divisor */
   .capy-table-shell.capy-table-shell--card .capy-tablefoot {
-    margin-top: 8px;
-    padding: 12px 10px;
+    margin-top: var(--capy-space-4);
+    padding: var(--capy-space-6) var(--capy-space-5);
     border-top: 1px solid var(--capy-divider);
   }
   /* Filas skeleton: sin interacción, sin copiar/hover */
@@ -306,11 +304,11 @@
 .capy-tabletools {
   display: flex;
   justify-content: flex-end;
-  padding: 0 0 8px;
+  padding: 0 0 var(--capy-space-4);
 }
 .capy-suave {
   .capy-table-shell--card .capy-tabletools {
-    padding: 4px 6px 8px;
+    padding: var(--capy-space-2) var(--capy-space-3) var(--capy-space-4);
   }
   .capy-tabletools .capy-tabletools__menu {
     left: auto;
@@ -356,7 +354,7 @@
 .capy-tabletools {
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: var(--capy-space-4);
 }
 .capy-tabletools > .capy-tablefilter {
   flex: 1 1 280px;
@@ -380,8 +378,8 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 4px;
-      padding: 0 0 8px;
+      gap: var(--capy-space-2);
+      padding: 0 0 var(--capy-space-4);
     }
     .capy-table2 thead th {
       display: none;
@@ -397,8 +395,8 @@
       max-width: none !important;
     }
     .capy-table2 thead th.is-sortable .capy-thsort {
-      padding: 8px 10px;
-      border-radius: 8px;
+      padding: var(--capy-space-4) var(--capy-space-5);
+      border-radius: var(--capy-radius-sm);
       background: var(--capy-surface);
     }
     .capy-table2 thead .capy-colresize {
@@ -408,10 +406,10 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 8px;
-      padding: 6px 0;
+      margin-bottom: var(--capy-space-4);
+      padding: var(--capy-space-3) 0;
       border: 1px solid var(--capy-divider);
-      border-radius: 12px;
+      border-radius: var(--capy-radius-lg);
       background: var(--capy-card);
       height: auto !important;
     }
@@ -426,12 +424,12 @@
       flex: 1 1 100%;
       justify-content: space-between;
       align-items: center;
-      gap: 12px;
+      gap: var(--capy-space-6);
       position: static !important;
       width: auto !important;
       min-width: 0 !important;
       max-width: none !important;
-      padding: 6px 14px;
+      padding: var(--capy-space-3) var(--capy-space-7);
       border: none;
       border-radius: 0;
       white-space: normal;
@@ -444,7 +442,7 @@
       flex: none;
       max-width: 45%;
       text-align: left;
-      font-size: 10.5px;
+      font-size: var(--capy-fs-3xs);
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;

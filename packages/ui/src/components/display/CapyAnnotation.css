@@ -70,9 +70,9 @@
     z-index: var(--capy-z-popover, 1800);
     width: max-content;
     max-width: min(320px, 80vw);
-    padding: 10px 12px;
+    padding: var(--capy-space-5) var(--capy-space-6);
     border: 1px solid var(--capy-border);
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     background: var(--capy-surface);
     color: var(--capy-ink);
     font-size: 0.875rem;
@@ -80,7 +80,7 @@
     line-height: 1.45;
     text-align: left;
     text-decoration: none;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    box-shadow: var(--capy-shadow-pop);
     transform: translateX(-50%);
     pointer-events: none;
     animation: capy-annotation-in var(--capy-dur-fast) ease-out;
@@ -93,7 +93,7 @@
   }
   .capy-annotation__title {
     display: block;
-    margin-bottom: 2px;
+    margin-bottom: var(--capy-space-1);
     font-weight: 600;
   }
   .capy-annotation__body {

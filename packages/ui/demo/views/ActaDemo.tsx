@@ -289,7 +289,7 @@ export const ActaDemo = () => {
   });
 
   const columns: Column<Alumno>[] = [
-    { key: "id", label: "#", width: 50 },
+    { key: "id", label: "#", width: 44 },
     {
       key: "nombre",
       label: "Alumno",
@@ -321,8 +321,8 @@ export const ActaDemo = () => {
         </div>
       )
     },
-    { key: "escrito", label: "Escrito", width: 80, align: "center", render: (a) => a.escrito || "—" },
-    { key: "oral", label: "Oral", width: 80, align: "center", render: (a) => a.oral || "—" },
+    { key: "escrito", label: "Escrito", width: 72, align: "center", render: (a) => a.escrito || "—" },
+    { key: "oral", label: "Oral", width: 72, align: "center", render: (a) => a.oral || "—" },
     {
       key: "nota",
       label: "Nota final",
@@ -360,7 +360,7 @@ export const ActaDemo = () => {
   ];
 
   return (
-    <div className="capy-stack">
+    <div className="capy-stack acta">
       <div className="acta__head">
         <CapyBreadcrumb
           items={[{ label: "Actas", onClick: () => void volver() }, { label: "ACTA-2026-000338" }]}

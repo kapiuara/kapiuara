@@ -46,7 +46,7 @@
     max-height: 86dvh;
     background: var(--capy-card);
     border-radius: 20px;
-    box-shadow: 0 30px 70px rgba(20, 16, 40, 0.4);
+    box-shadow: var(--capy-shadow-modal);
     display: flex;
     flex-direction: column;
     overflow: hidden;
