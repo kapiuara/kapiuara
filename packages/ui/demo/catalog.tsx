@@ -33,6 +33,7 @@ import { DisplayDemo } from "./views/DisplayDemo";
 import { PaginationDemo } from "./views/PaginationDemo";
 import { AccordionDemo } from "./views/AccordionDemo";
 import { EmptyDemo } from "./views/EmptyDemo";
+import { OfflineDemo } from "./views/OfflineDemo";
 import { DescriptionTagDemo } from "./views/DescriptionTagDemo";
 import { DividerDemo } from "./views/DividerDemo";
 import { AccountMenuDemo } from "./views/AccountMenuDemo";
@@ -144,7 +145,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "flotantes", label: "Flotantes (FAB)", render: () => <FabDemo /> },
       { id: "tour", label: "Tour guiado", render: () => <TourDemo /> },
       { id: "progress", label: "Progress", render: () => <ProgressDemo /> },
-      { id: "empty", label: "Estado vacío", render: () => <EmptyDemo /> }
+      { id: "empty", label: "Estado vacío", render: () => <EmptyDemo /> },
+      { id: "sin-conexion", label: "Sin conexión", render: () => <OfflineDemo /> }
     ]
   },
   {
