@@ -1,9 +1,12 @@
 import { defineConfig } from "vitest/config";
 
-// Filosofía (igual que ucugestionfront): se testea LÓGICA pura, no markup.
+// Dos niveles: LÓGICA pura (`*Logic.test.ts`, el grueso) y tests DOM (`*.test.tsx`) con
+// testing-library + axe para lo que la lógica no cubre: foco, ARIA, teclado, portales.
+// vitest.setup.ts carga polyfills de jsdom (dialog, matchMedia, ResizeObserver…) y matchers.
 export default defineConfig({
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}"]
+    include: ["src/**/*.test.{ts,tsx}"],
+    setupFiles: ["./vitest.setup.ts"]
   }
 });

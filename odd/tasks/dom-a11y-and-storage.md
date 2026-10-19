@@ -1,0 +1,37 @@
+# Feature: DOM + a11y tests and namespaced storage (batch 1 of the full roadmap)
+
+## Objective
+Give `@capy/ui` a DOM-level safety net (render, focus, ARIA, axe) before the larger refactors, and fix the storage-key collision between Suave apps on the same origin.
+
+## Problem / why
+- Only pure logic is tested; nothing covers rendering, focus return, ARIA wiring, portals or the ref contract. Review follow-ups pending: clear button path, `CapyTableFilter` markup, `CapyContextSlot` breakpoint wiring, toast `animationend`, `CapyOfflineBanner` timers.
+- localStorage keys are unprefixed (`v2_theme`, `v2_accent`, `v2_font`, `v2_motion`, `v2_tour_seen` in `useCapyTheme.ts:24-27`, `tourLogic.ts:18`): two Suave apps on one origin share and overwrite each other's preferences.
+
+## Scope / constraints
+- Branch `test/dom-a11y-and-storage` from `main` (`c350e8d`).
+- Test deps are devDependencies only (`@testing-library/react`, `@testing-library/user-event`, an axe runner such as `vitest-axe`/`axe-core`). Zero runtime deps.
+- Storage change must migrate existing values (read legacy key once, write new key, remove legacy) so users keep their theme.
+
+## Tasks
+- [x] T1. Test infra — testing-library + user-event + axe matcher wired in vitest (jsdom already configured); a `renderSuave` helper that mounts inside `.capy-suave`; CLAUDE.md "Flujo de trabajo" mentions DOM tests.
+- [ ] T2. DOM tests for the review follow-ups — CapyInput clear, CapyTableFilter, CapyContextSlot breakpoint, toast exit (`animationend`), CapyOfflineBanner (forceOffline / restored timer), CapyInputGroup ids inside CapyField.
+- [ ] T3. DOM + axe tests for core interactive components — CapyButton, CapyInput (+field), CapySelect (keyboard, aria-expanded/activedescendant), CapyModal/CapyOffcanvas (focus in, Escape, focus return), CapyTabs, CapyTable (sort, selection), CapyMenuButton. Fix any real defect found (or record it for the a11y batch if it is large).
+- [ ] T4. Namespaced storage — configurable namespace (default `capy`) → keys `capy:theme`, `capy:accent`, `capy:font`, `capy:motion`, `capy:tour-seen`; `usePersistentState` keys namespaced the same way; one-time migration from `v2_*`; consumers can set their own namespace (e.g. a prop on the theme state/provider) so two apps on one origin don't collide. Tests RED→GREEN.
+
+## Acceptance criteria
+- `pnpm check` and `pnpm build` green from repo root.
+- New DOM tests run in the normal `pnpm test`; axe reports no violations on the tested components (or each exception is justified in the test).
+- Legacy `v2_*` values migrate on first read.
+
+## Routes
+All tasks delegated to one writer, sequential, one commit per task.
+
+## Delivery
+One PR from this branch. Merge is the user's call.
+
+## Progress / evidence
+- Branch created from `c350e8d`.
+- T1 (delegated writer): devDeps `@testing-library/react@16.3.3`, `@testing-library/dom@10.4.2`, `@testing-library/user-event@14.6.7` (14.6.8 < 2 semanas), `@testing-library/jest-dom@7.0.1`, `axe-core@4.13.0` (4.14.0 justo 14 días; vitest-axe 0.1.0 sin mantener → matcher propio `toHaveNoViolations` en `src/test/axe.ts`). `vitest.setup.ts` (polyfills → matchers → cleanup), polyfills jsdom en `src/test/polyfills.ts` (dialog showModal/close + Escape→cancel, matchMedia controlable `setMediaMatches`, ResizeObserver, IntersectionObserver, scrollIntoView, AnimationEvent), `renderSuave` (+ `withTheme`). 6 tests de infra. `pnpm check` (ui): 808 tests verdes.
+
+## Next step
+T2.
