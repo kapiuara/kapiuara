@@ -117,3 +117,29 @@ describe("useCapyThemeState storage", () => {
     act(() => root.unmount());
   });
 });
+
+describe("useCapyThemeState con namespace que cambia", () => {
+  it("relee las preferencias del namespace nuevo y no lo pisa con las del viejo", () => {
+    localStorage.setItem("a:theme", "dark");
+    localStorage.setItem("b:theme", "light");
+    let setNs: Dispatch<SetStateAction<string>> = () => {};
+    const seen: CapyThemeState[] = [];
+    const Probe = () => {
+      const [ns, set] = useState("a");
+      setNs = set;
+      seen.push(useCapyThemeState({ namespace: ns }));
+      return null;
+    };
+    const host = document.createElement("div");
+    document.body.appendChild(host);
+    const root = createRoot(host);
+    act(() => root.render(<Probe />));
+    expect(seen.at(-1)?.preference).toBe("dark");
+
+    act(() => setNs("b"));
+    expect(seen.at(-1)?.preference).toBe("light");
+    expect(localStorage.getItem("b:theme")).toBe("light");
+    expect(localStorage.getItem("a:theme")).toBe("dark");
+    act(() => root.unmount());
+  });
+});
