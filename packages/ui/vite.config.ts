@@ -1,19 +1,35 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
-// Build de la LIBRERÍA (`pnpm build`). Salida: dist/suave.js + dist/suave.css
-// (+ dist/types vía tsc). El demo tiene su propia config: vite.demo.config.ts.
+// Build de la LIBRERÍA (`pnpm build`). Salida por módulo (preserveModules):
+// dist/index.js + un .js por archivo de src (mismo árbol) + dist/suave.css único
+// (+ .d.ts al lado de cada .js vía tsc). Un módulo por archivo permite que el
+// bundler del consumidor descarte lo que no importa (tree-shaking real).
+// El demo tiene su propia config: vite.demo.config.ts.
 export default defineConfig({
   plugins: [react()],
   build: {
     lib: {
       entry: "src/index.ts",
       formats: ["es"],
-      fileName: () => "suave.js",
       cssFileName: "suave"
     },
-    rollupOptions: {
-      external: ["react", "react-dom", "react/jsx-runtime", "lucide-react"]
+    rolldownOptions: {
+      external: [/^react($|\/)/, /^react-dom($|\/)/, /^lucide-react($|\/)/],
+      output: {
+        preserveModules: true,
+        preserveModulesRoot: "src",
+        // Ruta derivada del archivo fuente: evita que el nombre choque con el
+        // .css homónimo (que se extrae a suave.css) y salga "CapySelect2.js".
+        entryFileNames: (chunk) => {
+          const id = chunk.facadeModuleId?.replace(/\\/g, "/") ?? "";
+          const rel = id
+            .split("/src/")
+            .pop()
+            ?.replace(/\.[cm]?[jt]sx?$/, "");
+          return rel && id.includes("/src/") ? `${rel}.js` : "[name].js";
+        }
+      }
     }
   }
 });
