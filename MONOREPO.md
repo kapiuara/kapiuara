@@ -2,6 +2,8 @@
 
 Monorepo pnpm con los paquetes compartidos del ecosistema.
 
+> `capy` es un nombre provisorio: no se puede usar como marca definitiva (choca con Capy.ai y el scope `@capy` ya está tomado en npm). Ver CLAUDE.md.
+
 ## Paquetes
 
 - `packages/ui` (`@capy/ui`): design system Suave (React 19). Genera `dist/suave.js` y `dist/suave.css`.
