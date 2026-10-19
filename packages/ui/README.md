@@ -4,7 +4,7 @@ Design system **Suave**, extraído del v2 de `ucugestionfront`. React 19 + TypeS
 CSS nativo propio scopeado bajo `.capy-suave` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
-> Paquete privado del monorepo `capy`. El nombre/scope definitivo para publicar todavía no está decidido.
+> Paquete privado del monorepo `capy`. `capy` es un nombre provisorio que no se puede usar como marca definitiva (choca con Capy.ai y el scope `@capy` ya está tomado en npm); el nombre/scope para publicar todavía no está decidido.
 
 ## Comandos
 
