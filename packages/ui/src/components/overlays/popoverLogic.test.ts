@@ -135,6 +135,8 @@ describe("samePlacement", () => {
     expect(samePlacement(p, { ...p })).toBe(true);
     expect(samePlacement(p, { ...p, top: 1 })).toBe(false);
     expect(samePlacement(p, { ...p, width: 10 })).toBe(false);
+    // Annotation usa centerX como left: con left clampeado igual, un ancho distinto lo cambia.
+    expect(samePlacement({ ...p, centerX: 50 }, { ...p, centerX: 70 })).toBe(false);
     expect(samePlacement(null, null)).toBe(true);
     expect(samePlacement(p, null)).toBe(false);
   });
