@@ -1,4 +1,5 @@
 import { defaultStorage, migrateLegacy, storageKey } from "../../hooks/storageLogic";
+import { placePopover } from "../overlays/popoverLogic";
 
 export type TourStep = {
   /** Selector CSS del elemento a destacar. */
@@ -49,19 +50,29 @@ export const highlightBox = (rect: Rect, pad = TOUR_PAD): Box => ({
   height: rect.height + pad * 2
 });
 
-/** Posición del popover: debajo del elemento; arriba si no entra; horizontal clampeado al viewport. */
+/** Esquina del popover cuando el paso no tiene elemento. */
+const TOUR_FALLBACK = { x: 24, y: 24 };
+
+/**
+ * Posición del popover: debajo del elemento; arriba si no entra (aunque arriba haya menos lugar, con
+ * piso `TOUR_GAP`); horizontal clampeado al viewport. Wrapper de `placePopover`.
+ */
 export const popoverPosition = (
   rect: Rect | null,
   viewport: { width: number; height: number },
   size: { width: number; height: number } = { width: TOUR_POP_WIDTH, height: TOUR_POP_HEIGHT }
 ): { top: number; left: number; width: number } => {
-  const width = Math.max(0, Math.min(size.width, viewport.width - TOUR_GAP * 2));
-  if (!rect)
-    return { top: 24, left: Math.max(TOUR_GAP, Math.min(24, viewport.width - width - TOUR_GAP)), width };
-  let top = rect.bottom + TOUR_GAP;
-  if (top + size.height > viewport.height) top = Math.max(TOUR_GAP, rect.top - size.height - TOUR_GAP);
-  const left = Math.max(TOUR_GAP, Math.min(rect.left, viewport.width - width - TOUR_GAP));
-  return { top, left, width };
+  const p = placePopover(rect, size, viewport, {
+    side: "bottom",
+    align: "start",
+    offset: TOUR_GAP,
+    margin: TOUR_GAP,
+    flip: "if-overflow",
+    mainMin: TOUR_GAP,
+    width: { max: size.width },
+    fallback: TOUR_FALLBACK
+  });
+  return { top: p.top, left: p.left, width: p.width ?? 0 };
 };
 
 /** Marca el tour como visto (no-op si el storage no está disponible). */

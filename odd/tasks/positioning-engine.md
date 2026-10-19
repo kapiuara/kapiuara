@@ -1,0 +1,47 @@
+# Feature: single positioning engine (batch 3 of the full roadmap)
+
+## Objective
+
+One source of truth for floating-element placement in `@capy/ui`: the pure `placePopover` engine (`components/overlays/popoverLogic.ts`) plus a `usePlacement` hook, used by every anchored overlay.
+
+## Problem / why
+
+`placePopover` exists, but only CapyPopover and CapyAnnotation use it. Select (`placeMenu`), Autocomplete (`menuPositionFrom`), MenuButton (`placeActionMenu` + `clampMenuLeft`), ContextMenu (`clampMenuPosition`) and Tour (`popoverPosition`) each repeat the flip/clamp math. Six components repeat the measure + `onViewportChange` wiring; only Popover has ResizeObserver, hidden-until-measured and an equality guard. Tooltip has a `prefer` axis-collapse quirk, and Autocomplete never flips, so it opens off-screen near the bottom.
+
+## Scope / constraints
+
+- Branch `refactor/positioning-engine` from `main` (`fc629e1`).
+- Pin current behavior with unit tests BEFORE swapping implementations.
+- Old helpers stay exported as thin wrappers over `placePopover`, so their existing tests stay green.
+- Keep the existing CSS class names and data attributes (`capysel__menu--top/bottom`, `capy-menubtn__menu--{side}--{align}`, `data-side`/`data-align`).
+- Default `dir: "ltr"` keeps the output identical. No new runtime deps. Motion and perf rules from CLAUDE.md apply.
+
+## Tasks
+
+- [x] T1. Engine: extend `placePopover` (anchor Rect | Point | null; options `flip` `auto|keep-if-fits|if-overflow|false`, `shift`, `mainMin`, `width` `content|anchor|min-anchor|{max}`, align `auto`, `dir`; output adds `width`/`minWidth`/`centerX`). Pin the current helpers with characterization tests, then turn them into wrappers.
+- [ ] T2. Hook `usePlacement`: rect + measured or estimated size + `onViewportChange` + ResizeObserver + equality guard + hidden-until-measured. Migrate CapyPopover and CapyAnnotation onto it.
+- [ ] T3. Migrate CapySelect, CapyAutocomplete (gains flip when there's no room below), CapyMenuButton and CapyContextMenu (measured size instead of the estimate, keeping the clamp).
+- [ ] T4. Migrate CapyTour and CapyTooltip (fix the `prefer` axis collapse); DatePicker popover flips up when there's no room below. Update CLAUDE.md ("Rendimiento"/overlays: one engine).
+
+## Acceptance criteria
+
+- `pnpm check` and `pnpm build` green; no positioning math is left outside `popoverLogic.ts`, apart from Fab drag (out of scope).
+- Characterization tests prove identical output for the old helpers. Intentional behavior changes (Autocomplete flip, Tooltip prefer, DatePicker flip) have their own tests.
+- Visual check on the demo build (scratchpad), with screenshots near the viewport edges.
+
+## Routes
+
+All tasks delegated to one writer (2+ non-trivial files per task), sequential, one commit per task. The explorer map is at the scratchpad file `positioning-map.md`.
+
+## Delivery
+
+One PR. The user pre-authorized merge after green CI and an approved review (2026-10-19, unattended run).
+
+## Progress / evidence
+
+- Branch created from `fc629e1`.
+- T1 (delegated writer): characterization tests first (`placementCharacterization.test.ts`, 25 tests GREEN against the old helpers), then `placePopover` extended (Rect | Point | null anchors, `flip` `auto|if-overflow|false`, `shift` `true|false|"both"`, `mainMin`, `width` `content|anchor|min-anchor|{max}`, `align: "auto"`, `dir`, `fallback`; output adds `centerX`/`width`/`minWidth`) plus `samePlacement` and `shiftIntoView`. `placeMenu`, `menuPositionFrom`, `placeActionMenu`, `clampMenuLeft`, `clampMenuPosition`, `popoverPosition` are now thin wrappers; all old and characterization tests stay GREEN (`pnpm --filter @capy/ui check`: 108 files / 1018 tests). Deviation: `keep-if-fits` was not added: MenuButton's "up" rule (`fits(above) || above >= below`) is algebraically identical to `auto`, so a separate policy would be dead code.
+
+## Next step
+
+T2.
