@@ -7,7 +7,8 @@ import { popoverPosition } from "../feedback/tourLogic";
 import { menuPositionFrom } from "../inputs/autocompleteLogic";
 import { placeMenu } from "../inputs/selectLogic";
 import { resolveTooltipSide } from "./CapyTooltip";
-import { clampMenuLeft, placeActionMenu } from "./menuButtonLogic";
+import { ACTION_MENU_PLACEMENT, clampMenuLeft, placeActionMenu } from "./menuButtonLogic";
+import { placePopover } from "./popoverLogic";
 
 describe("placeMenu (CapySelect)", () => {
   const rect = { top: 100, bottom: 130, left: 50, width: 200 };
@@ -204,5 +205,34 @@ describe("resolveTooltipSide (CapyTooltip) — lo que no cambia", () => {
     expect(resolveTooltipSide("right", { top: 100, right: 1150 }, "Hola", 1200)).toBe("left");
     expect(resolveTooltipSide("top", { top: 44, right: 0 }, "Hola", 1200)).toBe("top");
     expect(resolveTooltipSide("top", { top: 43, right: 0 }, "Hola", 1200)).toBe("bottom");
+  });
+});
+
+describe("CapyMenuButton: opciones del motor = placeActionMenu + clampMenuLeft", () => {
+  const vp = { width: 1000, height: 800 };
+  const cases = [
+    { rect: { top: 100, bottom: 130, left: 100, right: 200 }, menu: { width: 160, height: 120 } },
+    { rect: { top: 700, bottom: 730, left: 900, right: 990 }, menu: { width: 160, height: 120 } },
+    { rect: { top: 400, bottom: 430, left: 520, right: 540 }, menu: { width: 600, height: 300 } },
+    { rect: { top: 10, bottom: 40, left: -30, right: 10 }, menu: { width: 1200, height: 50 } }
+  ];
+  it.each(cases)("mismo resultado (%#)", ({ rect, menu }) => {
+    for (const prefer of ["down", "up"] as const) {
+      const old = placeActionMenu(rect, menu, vp, 6, prefer);
+      const p = placePopover(
+        { ...rect, width: rect.right - rect.left, height: rect.bottom - rect.top },
+        menu,
+        vp,
+        {
+          ...ACTION_MENU_PLACEMENT,
+          side: prefer === "up" ? "top" : "bottom",
+          offset: 6
+        }
+      );
+      expect(p.top).toBe(old.top);
+      expect(p.left).toBe(clampMenuLeft(old.left, menu.width, vp.width));
+      expect(p.side).toBe(old.placement);
+      expect(p.align === "end" ? "right" : "left").toBe(old.align);
+    }
   });
 });

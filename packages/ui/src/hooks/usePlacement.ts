@@ -22,6 +22,11 @@ export type UsePlacementOptions = PlacePopoverOptions & {
   estimate?: PopoverSize;
   /** Medir el elemento flotante. Default `true`. */
   measure?: boolean;
+  /**
+   * Ocultar (`visibility: hidden`) hasta la primera medición. Default `true`. Los menús que toman el
+   * foco al abrir lo apagan: un elemento oculto no puede recibir foco.
+   */
+  hideUntilPlaced?: boolean;
 };
 
 export type UsePlacementResult = {
@@ -48,6 +53,7 @@ export function usePlacement({
   floatingRef,
   estimate,
   measure = true,
+  hideUntilPlaced = true,
   ...place
 }: UsePlacementOptions): UsePlacementResult {
   const [placement, setPlacement] = useState<PopoverPlacement | null>(null);
@@ -112,7 +118,7 @@ export function usePlacement({
     left: placement?.left ?? 0,
     width: placement?.width,
     minWidth: placement?.minWidth,
-    visibility: placement ? undefined : "hidden"
+    visibility: placement || !hideUntilPlaced ? undefined : "hidden"
   };
   return { placement, style, update };
 }
