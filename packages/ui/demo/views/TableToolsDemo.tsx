@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
 import { CapyTable, type Column, type TableFilter } from "../../src/components/data/CapyTable";
+import { CapyTableFilter } from "../../src/components/data/CapyTableFilter";
+import { filterRows, filterSearchColumns } from "../../src/components/data/tableLogic";
 import { CapyBadge } from "../../src/components/display/CapyBadge";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
 import { CapySegmented } from "../../src/components/inputs/CapySegmented";
@@ -87,6 +89,20 @@ export const TableToolsDemo = () => {
   const [width, setWidth] = useState("full");
   const [serverFilter, setServerFilter] = useState<TableFilter>({ text: "", column: null });
   const [emitted, setEmitted] = useState(0);
+  // Filtro manejado por la pantalla: la tabla no muestra barra propia, sólo recibe `filter`.
+  const [extFilter, setExtFilter] = useState<TableFilter>({ text: "", column: null });
+  const [estado, setEstado] = useState("todos");
+  const porEstado = useMemo(
+    () => (estado === "todos" ? rows : rows.filter((r) => r.estado === estado)),
+    [rows, estado]
+  );
+  // La misma lógica de coincidencia, usada fuera de la tabla (p. ej. para un resumen).
+  const searchIn = filterSearchColumns(SHORT_COLUMNS, extFilter.column);
+  const coinciden = filterRows(
+    porEstado,
+    (r) => searchIn.map((c) => (c.filterValue ? c.filterValue(r) : r[c.key as keyof Persona])),
+    extFilter.text
+  ).length;
   // Visibilidad y anchos persistidos en localStorage: la preferencia de cada persona
   // sobrevive al refresh (igual que las tablas de UCU). Con key null quedarían en memoria.
   const [visibility, setVisibility, visReset] = usePersistentState<Record<string, boolean>>(
@@ -130,9 +146,10 @@ export const TableToolsDemo = () => {
       </DemoCard>
       <DemoCard title="Filtro de la tabla, exportar CSV y modo tarjeta (mobileCards)">
         <p style={{ margin: "0 0 10px" }}>
-          El filtro busca cada palabra en todas las columnas visibles o en la elegida, sin mayúsculas ni
-          acentos (“ana medicina”). Email queda fuera del filtro y Estado (badge) filtra por su texto. El CSV
-          baja lo filtrado y ordenado. Bajo 600px de ancho la tabla pasa sola a tarjetas.
+          Atajo: `filterable` muestra la barra integrada. El filtro busca cada palabra en todas las columnas
+          visibles o en la elegida, sin mayúsculas ni acentos (“ana medicina”). Email queda fuera del filtro y
+          Estado (badge) filtra por su texto. El CSV baja lo filtrado y ordenado. Bajo 600px de ancho la tabla
+          pasa sola a tarjetas.
         </p>
         <div style={{ marginBottom: 10 }}>
           <CapySegmented
@@ -157,6 +174,28 @@ export const TableToolsDemo = () => {
             maxHeight="52vh"
           />
         </div>
+      </DemoCard>
+      <DemoCard title="Filtro desde la UI de la pantalla (sin la barra de la tabla)">
+        <p style={{ margin: "0 0 10px" }}>
+          La pantalla arma su filtro: un segmentado propio por estado y la barra `CapyTableFilter` puesta
+          afuera, conectada al `filter` controlado de la tabla. Coinciden {coinciden} de {rows.length}.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12, marginBottom: 12 }}>
+          <CapySegmented
+            aria-label="Estado"
+            items={[{ id: "todos", label: "Todos" }, ...ESTADOS.map((e) => ({ id: e, label: e }))]}
+            value={estado}
+            onChange={setEstado}
+          />
+          <CapyTableFilter
+            label="Buscar alumno"
+            value={extFilter}
+            onChange={setExtFilter}
+            columns={SHORT_COLUMNS}
+            count={{ shown: coinciden, total: porEstado.length }}
+          />
+        </div>
+        <CapyTable columns={SHORT_COLUMNS} rows={porEstado} filter={extFilter} maxHeight="40vh" />
       </DemoCard>
       <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">
         <p style={{ margin: "0 0 10px" }}>

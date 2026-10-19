@@ -6,6 +6,7 @@ import {
   csvFileName,
   csvHeaderOf,
   filterRows,
+  filterColumnOptions,
   filterSearchColumns,
   isFilterActive,
   filterTerms,
@@ -497,5 +498,20 @@ describe("isFilterActive", () => {
     expect(isFilterActive({ text: "", column: null })).toBe(false);
     expect(isFilterActive({ text: "   ", column: "nombre" })).toBe(false);
     expect(isFilterActive({ text: "ana", column: null })).toBe(true);
+  });
+});
+
+describe("filterColumnOptions", () => {
+  it("opciones del selector: columnas filtrables con su título (label de texto o key)", () => {
+    expect(
+      filterColumnOptions([
+        { key: "legajo", label: "Legajo" },
+        { key: "foto", label: "Foto", filterable: false },
+        { key: "estado", label: { type: "span" } }
+      ])
+    ).toEqual([
+      { value: "legajo", label: "Legajo" },
+      { value: "estado", label: "estado" }
+    ]);
   });
 });

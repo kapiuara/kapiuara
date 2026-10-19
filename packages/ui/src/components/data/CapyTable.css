@@ -367,33 +367,10 @@
   flex-wrap: wrap;
   gap: 8px;
 }
-.capy-tabletools__filter {
-  display: flex;
-  align-items: center;
-  gap: 6px;
+.capy-tabletools > .capy-tablefilter {
   flex: 1 1 280px;
   max-width: 520px;
   margin-right: auto;
-  min-width: 0;
-}
-.capy-tabletools__filter > .capy-input {
-  flex: 1 1 140px;
-  min-width: 0;
-}
-.capy-suave .capy-tabletools__filter .capy-tabletools__col {
-  flex: 0 1 150px;
-  width: 150px;
-  min-width: 110px;
-}
-.capy-tabletools__count {
-  flex: none;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--capy-muted);
-  white-space: nowrap;
-}
-.capy-tabletools__count:empty {
-  display: none;
 }
 
 /* Modo tarjeta automático (`mobileCards`): bajo 600px de ancho de la tabla, cada fila es una

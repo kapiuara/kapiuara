@@ -357,3 +357,9 @@ export const csvFileName = (name: string | undefined): string => {
   const base = name?.trim() || "tabla";
   return /\.csv$/i.test(base) ? base : `${base}.csv`;
 };
+
+/** Opciones del selector de columna del filtro: las columnas filtrables con su título. */
+export const filterColumnOptions = (
+  columns: ReadonlyArray<{ key: string; label: unknown; filterable?: boolean }>
+): Array<{ value: string; label: string }> =>
+  filterSearchColumns(columns, null).map((c) => ({ value: c.key, label: csvHeaderOf(c) }));

@@ -30,8 +30,8 @@ import {
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { CapySkeleton } from "../feedback/CapySkeleton";
 import { CapyBulkBar } from "../feedback/CapyBulkBar";
-import { CapyInput } from "../inputs/CapyInput";
 import { CapySelect } from "../inputs/CapySelect";
+import { CapyTableFilter } from "./CapyTableFilter";
 import { CapyContextMenu, type CapyContextMenuItem } from "../overlays/CapyContextMenu";
 import {
   CHECKBOX_COL_WIDTH,
@@ -45,7 +45,6 @@ import {
   csvHeaderOf,
   filterRows,
   filterSearchColumns,
-  isFilterActive,
   computeVisibleRange,
   DEFAULT_MIN_COLUMN_WIDTH,
   nextScrollWindow,
@@ -288,9 +287,6 @@ const SKELETON_WIDTHS = [96, 72, 84, 60];
 const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 
 const EMPTY_FILTER: TableFilter = { text: "", column: null };
-/** Valor del selector para "Todas" (las keys de columna nunca lo usan). */
-const ALL_COLUMNS = "\u0000all";
-const sameFilter = (a: TableFilter, b: TableFilter) => a.text === b.text && a.column === b.column;
 
 /** Descarga un texto como archivo (sin permisos de descarga o fuera del navegador no hace nada). */
 const downloadText = (text: string, fileName: string, type: string) => {
@@ -506,34 +502,10 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   const filterControlled = filter !== undefined;
   const [innerFilter, setInnerFilter] = useState<TableFilter>(defaultFilter);
   const activeFilter = filterControlled ? filter : innerFilter;
-  /* Lo que muestra el campo: con `manualFilter` va adelante del filtro emitido (debounce). */
-  const [draft, setDraft] = useState<TableFilter>(activeFilter);
-  const lastEmitted = useRef<TableFilter>(activeFilter);
-  const [syncedFrom, setSyncedFrom] = useState<TableFilter>(activeFilter);
-  if (!sameFilter(syncedFrom, activeFilter)) {
-    setSyncedFrom(activeFilter);
-    /* Un cambio externo pisa el campo; el eco de lo que emitimos no (se seguiría tipeando). */
-    if (!sameFilter(lastEmitted.current, activeFilter)) setDraft(activeFilter);
-  }
-  const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(debounceTimer.current), []);
   const commitFilter = (next: TableFilter) => {
-    clearTimeout(debounceTimer.current);
-    lastEmitted.current = next;
     if (!filterControlled) setInnerFilter(next);
     onFilterChange?.(next);
   };
-  const changeFilter = (next: TableFilter, immediate: boolean) => {
-    setDraft(next);
-    clearTimeout(debounceTimer.current);
-    if (manualFilter && !immediate && filterDebounce > 0)
-      debounceTimer.current = setTimeout(() => commitFilter(next), filterDebounce);
-    else commitFilter(next);
-  };
-  const filterOptions = useMemo(
-    () => filterSearchColumns(visibleColumns, null).map((c) => ({ value: c.key, label: csvHeaderOf(c) })),
-    [visibleColumns]
-  );
   const filteredRows = useMemo<ReadonlyArray<T>>(() => {
     if (manualFilter) return rows;
     const searchIn = filterSearchColumns(visibleColumns, activeFilter.column);
@@ -543,7 +515,6 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       activeFilter.text
     );
   }, [rows, visibleColumns, activeFilter, manualFilter]);
-  const showCount = filterable && !manualFilter && isFilterActive(activeFilter);
 
   const sortedRows = useMemo<ReadonlyArray<T>>(() => {
     if (manualSort || !activeSort) return filteredRows;
@@ -819,31 +790,14 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       {(filterable || exportCsv || (columnToggle && hideableColumns.length > 0)) && (
         <div className="capy-tabletools">
           {filterable && (
-            <div className="capy-tabletools__filter" role="search">
-              <CapyInput
-                type="search"
-                size="sm"
-                aria-label={text.filter}
-                placeholder={text.filterPlaceholder}
-                value={draft.text}
-                onChange={(e) => changeFilter({ ...draft, text: e.target.value }, false)}
-              />
-              <CapySelect
-                size="sm"
-                isSearchable={false}
-                aria-label={text.filterColumn}
-                className="capy-tabletools__col"
-                options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...filterOptions]}
-                value={draft.column ?? ALL_COLUMNS}
-                onChange={(v) => {
-                  if (typeof v === "string")
-                    changeFilter({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
-                }}
-              />
-              <span className="capy-tabletools__count" aria-live="polite">
-                {showCount ? `${sortedRows.length} ${text.of} ${rows.length}` : ""}
-              </span>
-            </div>
+            <CapyTableFilter
+              value={activeFilter}
+              onChange={commitFilter}
+              columns={visibleColumns}
+              count={manualFilter ? undefined : { shown: sortedRows.length, total: rows.length }}
+              debounce={manualFilter ? filterDebounce : 0}
+              labels={text}
+            />
           )}
           {exportCsv && (
             <button type="button" className="capy-filterchip" onClick={downloadCsv}>
