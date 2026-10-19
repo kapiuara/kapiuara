@@ -21,7 +21,10 @@ const asSet = <T>(it: Iterable<T> | undefined): Set<T> => (it instanceof Set ? i
 
 /**
  * Construye los chequeos a partir de los permisos/roles del usuario.
- * Soporta comodín por prefijo: tener "reportes:*" habilita "reportes:admin", "reportes:ver", etc.
+ * Soporta comodín por prefijo en cualquier nivel: "reportes:*" habilita "reportes:admin" y
+ * "reportes:admin:export"; "reportes:admin:*" habilita "reportes:admin:export" pero no "reportes:ver".
+ * Un comodín nunca habilita su propio prefijo ("reportes:*" no habilita "reportes") y NO existe un
+ * "*" pelado que conceda todo: es un string opaco más, que solo coincide consigo mismo.
  * Es pura y sin estado: misma entrada, misma salida. Testeable sin React.
  */
 export const makeChecks = (snapshot: AccessSnapshot): AccessChecks => {
@@ -29,8 +32,11 @@ export const makeChecks = (snapshot: AccessSnapshot): AccessChecks => {
   const roles = asSet(snapshot.roles);
   const can = (perm: Permission): boolean => {
     if (permissions.has(perm)) return true;
-    const i = perm.indexOf(":");
-    return i > 0 && permissions.has(`${perm.slice(0, i)}:*`);
+    // Recorre cada prefijo de derecha a izquierda: "a:b:c" prueba "a:b:*" y después "a:*".
+    for (let i = perm.lastIndexOf(":"); i > 0; i = perm.lastIndexOf(":", i - 1)) {
+      if (permissions.has(`${perm.slice(0, i)}:*`)) return true;
+    }
+    return false;
   };
   return {
     can,

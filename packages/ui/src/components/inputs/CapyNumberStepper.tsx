@@ -5,7 +5,7 @@ import type { CapyFieldStatus } from "./CapyField";
 import { CapyField } from "./CapyField";
 import { inputClasses, type CapyInputSize } from "./CapyInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -61,7 +61,7 @@ export const CapyNumberStepper = ({
   id,
   ...rest
 }: CapyNumberStepperProps) => {
-  const tx = withLabels(DEFAULT_NUMBER_STEPPER_LABELS, labels);
+  const tx = useLabels("numberStepper", DEFAULT_NUMBER_STEPPER_LABELS, labels);
   const autoId = useId();
   const inputId = id ?? autoId;
   const bounds = { min, max, step };

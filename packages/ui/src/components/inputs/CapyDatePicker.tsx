@@ -13,7 +13,7 @@ import {
   monthTitle,
   type CapyCalendarLabels
 } from "./datePickerLogic";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import { CapyCalendarGrid } from "./CapyCalendarGrid";
@@ -71,7 +71,7 @@ export const CapyDatePicker = ({
   labels,
   ref
 }: CapyDatePickerProps) => {
-  const tx = withLabels(DEFAULT_CALENDAR_LABELS, labels);
+  const tx = useLabels("calendar", DEFAULT_CALENDAR_LABELS, labels);
   const field = useCapyField();
   const showCal = hasCalendar(mode);
   const showTime = hasTime(mode);

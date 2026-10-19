@@ -2,7 +2,7 @@ import type { HTMLAttributes } from "react";
 import { CapyButton } from "../inputs/CapyButton";
 import { unsavedCountLabel } from "./unsavedBarLogic";
 import "./CapyUnsavedBar.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
@@ -46,7 +46,7 @@ export const CapyUnsavedBar = ({
   labels,
   ...rest
 }: CapyUnsavedBarProps) => {
-  const tx = withLabels(DEFAULT_UNSAVED_BAR_LABELS, labels);
+  const tx = useLabels("unsavedBar", DEFAULT_UNSAVED_BAR_LABELS, labels);
   return (
     <div
       {...rest}

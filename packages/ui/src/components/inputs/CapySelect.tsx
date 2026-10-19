@@ -35,7 +35,7 @@ import {
 import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import "./CapySelect.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyInputGroup } from "./CapyInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { usePlacement } from "../../hooks/usePlacement";
@@ -168,7 +168,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
   } = props;
   // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
   const onChange = props.onChange as ((value: CapySelectValue) => void) | undefined;
-  const tx = withLabels(DEFAULT_SELECT_LABELS, labels);
+  const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
   // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
   const group = useCapyInputGroup();
   const size = resolveGroupSize(sizeProp, group?.size) ?? "md";

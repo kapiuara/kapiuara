@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import { DEFAULT_CALENDAR_LABELS, monthTitle, type CapyCalendarLabels } from "./datePickerLogic";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import {
   EMPTY_RANGE,
   formatRange,
@@ -69,7 +69,7 @@ export const CapyDateRangePicker = ({
   labels,
   ref
 }: CapyDateRangePickerProps) => {
-  const tx = withLabels(DEFAULT_DATE_RANGE_LABELS, labels);
+  const tx = useLabels("calendar", DEFAULT_DATE_RANGE_LABELS, labels);
   const field = useCapyField();
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<CapyDateRange>(value);

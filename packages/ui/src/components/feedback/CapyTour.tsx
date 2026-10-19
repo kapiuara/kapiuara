@@ -16,6 +16,7 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { trapTabKey } from "../../hooks/focusLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -50,7 +51,7 @@ export type CapyTourProps = CapyRootProps & {
  * el foco vuelve a donde estaba antes de abrir.
  */
 export const CapyTour = ({ steps, open, onClose, markSeen, labels, className, style, id }: CapyTourProps) => {
-  const l = { ...DEFAULT_LABELS, ...labels };
+  const l = useLabels("tour", DEFAULT_LABELS, labels);
   const root = useSuaveRoot();
   const [active, setActive] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);

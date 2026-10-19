@@ -38,12 +38,43 @@ pasa a `true`, se descarta el snapshot anterior y los chequeos niegan todo (fail
 concedidos los permisos previos, p. ej. de otro usuario) y `useAccess().error` trae el error, para
 distinguir "sin permisos" de "no se pudieron cargar". La próxima carga exitosa vuelve `error` a `null`.
 
+### Comodines
+
+El separador es `:`. Un permiso que termina en `:*` habilita todo lo que cuelga de ese prefijo, en
+cualquier nivel. El chequeo recorre cada prefijo de derecha a izquierda (`a:b:c` prueba `a:b:*` y
+después `a:*`).
+
+| El usuario tiene | Habilita                         | No habilita                  |
+| ---------------- | -------------------------------- | ---------------------------- |
+| `reportes:*`     | `reportes:ver`, `reportes:a:b`   | `reportes`, `matricula:ver`  |
+| `reportes:a:*`   | `reportes:a:b`, `reportes:a:b:c` | `reportes:ver`, `reportes:a` |
+
+No existe un `"*"` que conceda todo: es un string opaco más y solo coincide consigo mismo.
+
+### `<Can>` mientras cargan los permisos
+
+Mientras el resolver no respondió (`ready: false`), todo chequeo da `false`. Por defecto `<Can>`
+muestra `fallback` en ese lapso. Si pasás `loading`, muestra eso hasta que esté listo, y el
+"denegado" no parpadea. `fallback` sigue significando "denegado", igual que en `RequirePermission`:
+
+```tsx
+<Can do="matricula:write" loading={<Skeleton />} fallback={<SinAcceso />}>
+  <BotonMatricular />
+</Can>
+```
+
+### Navegación
+
 El filtro de navegación (el "layout de permisos") arma el menú solo con lo visible, y alimenta
-el rail de `@capy/ui` sin acoplarse:
+el rail de `@capy/ui` sin acoplarse. `NavItem<TMeta>` lleva en `meta` lo propio de tu app (ícono,
+ruta…) y `filterNav` lo conserva con su tipo:
 
 ```ts
-import { filterNav } from "@capy/access/nav";
-const visible = filterNav(NAV, can); // NAV = tu árbol con { perm } por ítem
+import { filterNav, type NavItem } from "@capy/access/nav";
+const NAV: NavItem<{ href: string }>[] = [
+  { key: "rep", label: "Reportes", perm: "reportes:ver", meta: { href: "/rep" } }
+];
+const visible = filterNav(NAV, can); // NavItem<{ href: string }>[]
 ```
 
 ## ¿Traigo todo o solo una parte? Las dos, en dos niveles
@@ -62,5 +93,5 @@ El backend valida SIEMPRE. El front oculta; el server permite.
 ## Build y tests
 
 - `pnpm build`: tsup genera `dist/` (ESM + `.d.ts`) para `.`, `./core` y `./nav`.
-- `pnpm test`: vitest sobre `core`, `nav`, el cargador del provider (puro) y `PermissionProvider` (jsdom).
+- `pnpm test`: vitest sobre `core`, `nav`, el cargador del provider (puro), `PermissionProvider`, `<Can>` y `RequirePermission` (jsdom).
 - `pnpm check`: typecheck + tests (lo corre la CI junto con el resto del monorepo).
