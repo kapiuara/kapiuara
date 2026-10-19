@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useState, type HTMLAttributes } from "react";
 import { Wifi, WifiOff } from "lucide-react";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { withLabels } from "../labelsLogic";
@@ -17,7 +17,8 @@ export const DEFAULT_OFFLINE_BANNER_LABELS: CapyOfflineBannerLabels = {
   restored: "Conexión restablecida."
 };
 
-export type CapyOfflineBannerProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la barra; `role="status"` es propio. */
+export type CapyOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Fuerza el estado sin conexión (demo, tests o una verificación propia contra el servidor). */
   forceOffline?: boolean;
   /** Mostrar el aviso breve "Conexión restablecida" al volver. Default true. */
@@ -25,8 +26,6 @@ export type CapyOfflineBannerProps = {
   /** Cuánto dura el aviso de conexión restablecida (ms). Default 3000. */
   restoredDuration?: number;
   labels?: Partial<CapyOfflineBannerLabels>;
-  className?: string;
-  style?: CSSProperties;
 };
 
 /**
@@ -40,7 +39,7 @@ export const CapyOfflineBanner = ({
   restoredDuration = DEFAULT_RESTORED_DURATION,
   labels,
   className,
-  style
+  ...rest
 }: CapyOfflineBannerProps) => {
   const status = useOnlineStatus();
   const online = status.online && !forceOffline;
@@ -60,7 +59,7 @@ export const CapyOfflineBanner = ({
   const tx = withLabels(DEFAULT_OFFLINE_BANNER_LABELS, labels);
   const Icon = phase === "offline" ? WifiOff : Wifi;
   return (
-    <div className={offlineBannerClasses(phase, className)} style={style} role="status" aria-live="polite">
+    <div {...rest} className={offlineBannerClasses(phase, className)} role="status" aria-live="polite">
       <Icon className="capy-offline-banner__icon" size={16} strokeWidth={2.2} aria-hidden="true" />
       <span className="capy-offline-banner__text">{phase === "offline" ? tx.offline : tx.restored}</span>
     </div>

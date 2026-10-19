@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import {
   circleDash,
   clampPercent,
@@ -10,7 +10,8 @@ import "./feedback.css";
 
 export type CapyProgressSize = "sm" | "md" | "lg";
 
-export type CapyProgressProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `role="progressbar"` es del indicador. */
+export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Avance 0–100 (se clampa). */
   value: number;
   variant?: "bar" | "circle";
@@ -22,7 +23,6 @@ export type CapyProgressProps = {
   showValue?: boolean;
   /** Nombre accesible si no hay `label`. */
   ariaLabel?: string;
-  className?: string;
 };
 
 const RING = { sm: 36, md: 56, lg: 84 } as const;
@@ -37,7 +37,8 @@ export function CapyProgress({
   label,
   showValue = false,
   ariaLabel,
-  className
+  className,
+  ...rest
 }: CapyProgressProps) {
   const pct = clampPercent(value);
   const classes = progressClasses({ tone, size, variant, className });
@@ -55,7 +56,7 @@ export function CapyProgress({
     const r = (box - stroke) / 2;
     const { circumference, offset } = circleDash(pct, r);
     return (
-      <div className={classes}>
+      <div {...rest} className={classes}>
         <div className="capy-progress__ring" style={{ width: box, height: box }} {...aria}>
           <svg width={box} height={box} viewBox={`0 0 ${box} ${box}`} aria-hidden>
             <circle className="capy-progress__track" cx={box / 2} cy={box / 2} r={r} strokeWidth={stroke} />
@@ -78,7 +79,7 @@ export function CapyProgress({
   }
 
   return (
-    <div className={classes}>
+    <div {...rest} className={classes}>
       {(label || showValue) && (
         <div className="capy-progress__head">
           {label && <span className="capy-progress__label">{label}</span>}

@@ -1,11 +1,13 @@
-import { useState, type CSSProperties, type ReactNode } from "react";
+import { useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { CapyTooltip, type CapyTooltipSide } from "../overlays/CapyTooltip";
 import "./navigation.css";
+import { joinClasses } from "../rootProps";
 
 export type CapyCollapsiblePanelSide = "left" | "right";
 
-export type CapyCollapsiblePanelProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. */
+export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
   /** Contenido del panel expandido (cuerpo scrolleable). */
   children?: ReactNode;
   /** Contenido de la tira cuando está plegado (usá `CapyCollapsiblePanelStripItem`). */
@@ -24,7 +26,6 @@ export type CapyCollapsiblePanelProps = {
   collapsedWidth?: number | string;
   collapseLabel?: string;
   expandLabel?: string;
-  "aria-label"?: string;
 };
 
 const toCssSize = (v: number | string): string => (typeof v === "number" ? `${v}px` : v);
@@ -46,7 +47,10 @@ export const CapyCollapsiblePanel = ({
   collapsedWidth = 58,
   collapseLabel = "Plegar panel",
   expandLabel = "Desplegar panel",
-  "aria-label": ariaLabel = "Panel lateral"
+  "aria-label": ariaLabel = "Panel lateral",
+  className,
+  style: styleProp,
+  ...rest
 }: CapyCollapsiblePanelProps) => {
   const [inner, setInner] = useState(defaultCollapsed);
   const isCollapsed = collapsed ?? inner;
@@ -62,12 +66,14 @@ export const CapyCollapsiblePanel = ({
   const UnfoldIcon = side === "right" ? ChevronsLeft : ChevronsRight;
 
   const style = {
+    ...styleProp,
     "--cpanel-w": toCssSize(isCollapsed ? collapsedWidth : expandedWidth)
   } as CSSProperties;
 
   return (
     <aside
-      className={`capy-cpanel capy-cpanel--${side}${isCollapsed ? " is-collapsed" : ""}`}
+      {...rest}
+      className={joinClasses(`capy-cpanel capy-cpanel--${side}`, isCollapsed && "is-collapsed", className)}
       style={style}
       aria-label={ariaLabel}
     >

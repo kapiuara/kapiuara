@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { CapyBadge, type CapyBadgeSize, type CapyBadgeTone } from "../display/CapyBadge";
 import { CapyTooltip } from "../overlays/CapyTooltip";
 import {
@@ -15,7 +15,8 @@ import {
 } from "./countdownLogic";
 import "./feedback.css";
 
-export type CapyCountdownProps = {
+/** Native attributes (`id`, `style`, `data-*`…) go to the chip; `role="timer"` and its label are owned. */
+export type CapyCountdownProps = Omit<HTMLAttributes<HTMLSpanElement>, "prefix" | "children" | "role"> & {
   /** Deadline: Date, ISO string or epoch milliseconds. */
   to: CountdownTarget;
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
@@ -30,7 +31,6 @@ export type CapyCountdownProps = {
   labels?: Partial<CountdownLabels>;
   size?: CapyBadgeSize;
   badgeTone?: CapyBadgeTone;
-  className?: string;
 };
 
 /** Live countdown chip: ticks every second and changes color as the deadline approaches. */
@@ -43,7 +43,8 @@ export function CapyCountdown({
   labels,
   size = "md",
   badgeTone = "subtle",
-  className
+  className,
+  ...rest
 }: CapyCountdownProps) {
   const [now, setNow] = useState(() => Date.now());
 
@@ -67,6 +68,7 @@ export function CapyCountdown({
   return (
     <CapyTooltip label={title}>
       <CapyBadge
+        {...rest}
         variant={variant}
         tone={badgeTone}
         size={size}

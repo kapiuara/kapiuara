@@ -11,6 +11,7 @@ import { useCapyTheme, type CapyFontKey, type CapyThemePreference } from "../../
 import { withLabels } from "../labelsLogic";
 import { initialsFrom } from "../display/avatarLogic";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyAccountMenuUser = {
   name: string;
@@ -20,7 +21,8 @@ export type CapyAccountMenuUser = {
   initials?: string;
 };
 
-export type CapyAccountMenuProps = {
+/** `className`/`style` van al menú (`role="menu"`); `id` también (para el `aria-controls` del disparador). */
+export type CapyAccountMenuProps = CapyRootProps & {
   open: boolean;
   onClose: () => void;
   user: CapyAccountMenuUser;
@@ -32,8 +34,6 @@ export type CapyAccountMenuProps = {
   onLogout?: () => void;
   /** Textos del menú. */
   labels?: Partial<CapyAccountMenuLabels>;
-  /** Id del menú (para el `aria-controls` del disparador). */
-  id?: string;
   /**
    * Disparador al que vuelve el foco al cerrar con Escape o al elegir un ítem. Sin él, vuelve al
    * elemento que tenía el foco al abrir (normalmente el botón que lo abrió).
@@ -113,7 +113,9 @@ export function CapyAccountMenu({
   onLogout,
   labels,
   id,
-  triggerRef
+  triggerRef,
+  className,
+  style
 }: CapyAccountMenuProps) {
   const { preference, setPreference, font, setFont } = useCapyTheme();
   const tx = withLabels(DEFAULT_ACCOUNT_MENU_LABELS, labels);
@@ -188,7 +190,8 @@ export function CapyAccountMenu({
       <div
         ref={menuRef}
         id={id}
-        className="capy-acct"
+        className={joinClasses("capy-acct", className)}
+        style={style}
         role="menu"
         aria-label={tx.menu}
         onKeyDown={onMenuKeyDown}

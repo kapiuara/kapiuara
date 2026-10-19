@@ -14,12 +14,14 @@ import { trapTabKey } from "../../hooks/focusLogic";
 import { withLabels } from "../labelsLogic";
 import { OverlayPortal } from "./overlayPortal";
 import "./overlays.css";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 /** closed → opening → open → closing → closed */
 export type CapyPhotoViewState = "closed" | "opening" | "open" | "closing";
 export type CapyPhotoViewEvent = "open" | "ready" | "close" | "end";
 
-export type CapyPhotoViewProps = {
+/** `className`/`style`/`id` van al botón del thumbnail (el visor agrandado es portaleado). */
+export type CapyPhotoViewProps = CapyRootProps & {
   /** Thumbnail (el elemento que se toca y desde el que viaja el visor). */
   children: ReactNode;
   /** Lo que se muestra agrandado (iniciales o una `<img>`). */
@@ -115,7 +117,10 @@ export const CapyPhotoView = ({
   bg = "var(--capy-primary-soft)",
   ink = "var(--capy-primary-ink)",
   label,
-  labels
+  labels,
+  className,
+  style,
+  id
 }: CapyPhotoViewProps) => {
   const tx = withLabels(DEFAULT_PHOTO_VIEW_LABELS, labels);
   const thumbRef = useRef<HTMLButtonElement>(null);
@@ -180,7 +185,9 @@ export const CapyPhotoView = ({
         ref={thumbRef}
         type="button"
         onClick={open}
-        className="capy-photo-thumb"
+        id={id}
+        className={joinClasses("capy-photo-thumb", className)}
+        style={style}
         aria-label={label}
         aria-haspopup="dialog"
       >

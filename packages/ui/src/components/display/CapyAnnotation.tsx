@@ -1,4 +1,12 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode
+} from "react";
 import { createPortal } from "react-dom";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { CapyTooltip } from "../overlays/CapyTooltip";
@@ -11,7 +19,14 @@ import {
 import "./CapyAnnotation.css";
 import { usePlacement } from "../../hooks/usePlacement";
 
-export type CapyAnnotationProps = {
+/**
+ * Atributos nativos (`id`, `style`, `data-*`…) van al término resaltado (el `<span>`/`<button>` que lleva
+ * `className`); el foco, el teclado y `onClick` son propios.
+ */
+export type CapyAnnotationProps = Omit<
+  HTMLAttributes<HTMLElement>,
+  "children" | "onClick" | "onKeyDown" | "onFocus" | "onBlur" | "tabIndex" | "popover"
+> & {
   /** El término resaltado (inline). */
   children: ReactNode;
   /** Texto corto que se muestra al pasar el mouse / enfocar. */
@@ -29,7 +44,6 @@ export type CapyAnnotationProps = {
    * Cierra con click afuera, Escape o al salir de ambos. Default false (hint efímero, sin eventos de mouse).
    */
   interactive?: boolean;
-  className?: string;
   /** Etiqueta accesible si `info`/children no alcanzan. */
   ariaLabel?: string;
 };
@@ -49,7 +63,8 @@ export function CapyAnnotation({
   popover,
   interactive = false,
   className,
-  ariaLabel
+  ariaLabel,
+  ...rest
 }: CapyAnnotationProps) {
   const id = useId();
   const termRef = useRef<HTMLElement>(null);
@@ -129,6 +144,7 @@ export function CapyAnnotation({
   useEffect(() => () => clearTimeout(leaveTimer.current), []);
 
   const common = {
+    ...rest,
     className: classes,
     onKeyDown,
     onClick,

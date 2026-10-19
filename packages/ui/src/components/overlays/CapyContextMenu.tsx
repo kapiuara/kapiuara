@@ -3,13 +3,15 @@ import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
 import { usePlacement } from "../../hooks/usePlacement";
 import { actionableIndexes } from "./menuButtonLogic";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyContextMenuItem =
   | { sep: true }
   | { sep?: false; header: string }
   | { sep?: false; label: string; icon?: ReactNode; onClick?: () => void; danger?: boolean };
 
-export type CapyContextMenuProps = {
+/** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
+export type CapyContextMenuProps = CapyRootProps & {
   /** Posición (clientX/clientY) donde se abrió; se clampea al viewport. */
   x: number;
   y: number;
@@ -25,7 +27,7 @@ const MENU_PADDING = 14;
  * Menú contextual custom (Suave). Se abre con doble click derecho (ver
  * `useGlobalRightClick` / `useDragScroll({ onMenu })`). Montalo condicionalmente.
  */
-export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) => {
+export const CapyContextMenu = ({ x, y, items, onClose, className, style, id }: CapyContextMenuProps) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const enabled = actionableIndexes(items);
 
@@ -89,8 +91,9 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
       />
       {/* left/top/width son dinámicos (posición del cursor): el único inline inevitable */}
       <div
-        className="capy-ctxmenu"
-        style={{ left, top, width: MENU_WIDTH }}
+        id={id}
+        className={joinClasses("capy-ctxmenu", className)}
+        style={{ ...style, left, top, width: MENU_WIDTH }}
         role="menu"
         ref={menuRef}
         onKeyDown={onMenuKeyDown}

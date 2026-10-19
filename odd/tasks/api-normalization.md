@@ -34,7 +34,7 @@ Make the `@capy/ui` public API consistent before the first consumer (ucugestión
 - [x] T1. Remove every `export default` in `src/` and add the ESLint rule. Rename the Select and Table booleans (`multiple`, `searchable`, `clearable`, `disabled`, `loading`) and update their call sites.
 - [x] T2. English identifiers: DatePicker `mode` (`"date" | "time" | "datetime"`, with type `CapyDatePickerMode`), Confirm and UnsavedGuard `variant`, Loading `message`. Type Select's `onChange` as a union keyed on `multiple`, drop the demo casts, and document the onChange convention in CLAUDE.md.
 - [x] T3. Replace `forwardRef` with a `ref` prop in the 8 input components; keep the overloads on CapyInput.
-- [ ] T4. Native passthrough: the 15 components with no `className` get `className`/`style`/`id` (and rest props when the root is a plain element). The display and feedback components that only take `className` get full rest props. Add a type-level test or a DOM test for the passthrough.
+- [x] T4. Native passthrough: the 15 components with no `className` get `className`/`style`/`id` (and rest props when the root is a plain element). The display and feedback components that only take `className` get full rest props. Add a type-level test or a DOM test for the passthrough.
 
 ## Acceptance criteria
 
@@ -58,7 +58,9 @@ Estimated at about 600–800 lines, over the ~400 guideline. Strategy: one PR wi
 - T2 (delegated writer): DatePicker `mode` (`date`/`time`/`datetime`, `CapyDatePickerMode`), Confirm and `UnsavedGuardDialogProps` `variant`, Loading `message`. `CapySelectProps<T, V>` is a union keyed on `multiple` (`CapySelectSingleProps` / `CapySelectMultiProps`); the 8 demo casts and the `typeof v === "string"` guards in Table, Pagination and TableFilter are gone. RED: `CapySelect.types.test.tsx` failed `tsc --noEmit` (7 errors: wrong `onChange` types, unused `@ts-expect-error`); GREEN after the union. Other renames: existing tests renamed are the proof. onChange and naming conventions in CLAUDE.md, CHANGELOG updated. `pnpm check`: green (1041 tests).
 - T2 commit `e2967eb`.
 - T3 (delegated writer): `forwardRef` removed from CapyButton, CapyIconButton, CapyInput (overloads kept, now without `RefAttributes`), CapyTextarea, CapySwitch, CapySlider, CapyCheckCard and `checkControl` (Checkbox/Radio); `ref?: Ref<…>` declared in each props type. Test-first exception: refs already worked through `forwardRef`, so no meaningful RED; new `refProp.test.tsx` (object and callback refs, input/textarea/adorned) guards the migration. CapyMenuButton, CapyMaskedInput and PopoversDemo compile unchanged. `pnpm check`: green (1044 tests); `pnpm build`: green.
+- T3 commit `c41c36e`.
+- T4 (delegated writer): new `components/rootProps.ts` (`CapyRootProps`, `joinClasses`). Full rest (spread before owned props, owned role/ARIA/handlers omitted from the native type) on Annotation, DescriptionList, Timeline, Alert, BulkBar, Countdown, Progress, UnsavedBar, Skeleton, OfflineBanner, Segmented, Rail, CollapsiblePanel, Wizard and Dropdown. `className`/`style`/`id` on the visible surface (documented in JSDoc) for Fab, ToastContainer, Tour, AccountMenu, ContextSlot, ContextPanel, Confirm (CapyModal gained `id`), ContextMenu, Loading, MenuButton, PhotoView, ShapeSheet and Tooltip. RED: `passthrough.test.tsx` failed 6 of 7 before the change (the display/feedback case was written after those components, so it was already green); GREEN 7/7 after. `pnpm check`: green (1052 tests); `pnpm build`: green.
 
 ## Next step
 
-T1.
+All four tasks are done. Next: native review of the branch commits (RDD), then push and open the PR (user decisions).

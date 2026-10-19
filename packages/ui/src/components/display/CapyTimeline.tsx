@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { showConnector, timelineDotClass, type CapyTimelineTone } from "./timelineLogic";
 import "./display.css";
 
@@ -8,15 +8,15 @@ export type CapyTimelineItem = {
   tone?: CapyTimelineTone;
 };
 
-export type CapyTimelineProps = {
+/** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<ol>`. */
+export type CapyTimelineProps = Omit<HTMLAttributes<HTMLOListElement>, "children"> & {
   items: CapyTimelineItem[];
-  className?: string;
 };
 
 /** Línea de tiempo vertical (historial). El último ítem no dibuja conector. */
-export function CapyTimeline({ items, className }: CapyTimelineProps) {
+export function CapyTimeline({ items, className, ...rest }: CapyTimelineProps) {
   return (
-    <ol className={["capy-timeline", className].filter(Boolean).join(" ")}>
+    <ol {...rest} className={["capy-timeline", className].filter(Boolean).join(" ")}>
       {items.map((it, i) => (
         <li key={i} className="capy-timeline__item">
           <div className="capy-timeline__rail" aria-hidden>
