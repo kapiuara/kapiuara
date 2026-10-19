@@ -33,8 +33,10 @@ const puedeVerReportes = useCan("reportes:ver");
 ```
 
 `resolve` puede ser inline: se pide una sola vez al montar y `reload()` usa siempre el último (si hay
-varias cargas en vuelo, gana la más reciente). Si el resolver falla, `ready` pasa a `true`, los chequeos
-niegan todo y `useAccess().error` trae el error, para distinguir "sin permisos" de "no se pudieron cargar".
+varias cargas en vuelo, gana la más reciente). Si una carga falla (la inicial o un `reload()`), `ready`
+pasa a `true`, se descarta el snapshot anterior y los chequeos niegan todo (fail-closed: nunca quedan
+concedidos los permisos previos, p. ej. de otro usuario) y `useAccess().error` trae el error, para
+distinguir "sin permisos" de "no se pudieron cargar". La próxima carga exitosa vuelve `error` a `null`.
 
 El filtro de navegación (el "layout de permisos") arma el menú solo con lo visible, y alimenta
 el rail de `@capy/ui` sin acoplarse:

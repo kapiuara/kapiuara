@@ -19,8 +19,10 @@ export type AccessResolver = () => AccessSnapshot | Promise<AccessSnapshot>;
 export type AccessState = AccessChecks & {
   /**
    * false hasta que el resolver respondió por primera vez (bien o con error).
-   * Si falló, `ready` igual pasa a true y los chequeos niegan todo (o usan el último snapshot bueno):
-   * mirá `error` para distinguir "sin permisos" de "no se pudieron cargar".
+   * Si una carga falla (la inicial o un `reload`), `ready` igual pasa a true, se descarta el
+   * snapshot anterior y los chequeos niegan todo (fail-closed: nunca quedan concedidos los
+   * permisos de antes, p. ej. de otro usuario). Mirá `error` para distinguir "sin permisos"
+   * de "no se pudieron cargar".
    */
   ready: boolean;
   /** Error de la última carga; vuelve a `null` cuando una carga sale bien. */
@@ -94,11 +96,12 @@ export function PermissionProvider({ resolve, children }: { resolve: AccessResol
   const loaderRef = useRef<LatestLoader | null>(null);
 
   useEffect(() => {
+    // Fail-closed: un error descarta el snapshot previo, así ningún chequeo concede por inercia.
     const loader = createLatestLoader((r) =>
-      setLoad((prev) =>
+      setLoad(
         r.ok
           ? { settled: true, snapshot: r.snapshot, error: null }
-          : { settled: true, snapshot: prev.snapshot, error: r.error }
+          : { settled: true, snapshot: null, error: r.error }
       )
     );
     loaderRef.current = loader;
