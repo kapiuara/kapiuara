@@ -86,11 +86,14 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 export const shiftIntoView = (value: number, size: number, viewport: number, margin = 8): number =>
   clamp(value, margin, Math.max(viewport - size - margin, margin));
 
-/** Normaliza un ancla a rect (un punto es un rect de 0×0). */
+/**
+ * Normaliza un ancla a rect (un punto es un rect de 0×0). Se distingue por `top`: un `DOMRect`
+ * también trae `x`/`y`, pero es un rect.
+ */
 const toRect = (anchor: PopoverRect | PopoverPoint): PopoverRect =>
-  "x" in anchor
-    ? { top: anchor.y, bottom: anchor.y, left: anchor.x, right: anchor.x, width: 0, height: 0 }
-    : anchor;
+  "top" in anchor
+    ? anchor
+    : { top: anchor.y, bottom: anchor.y, left: anchor.x, right: anchor.x, width: 0, height: 0 };
 
 /** Ancho seguro: no finito o negativo → 0. */
 const safeWidth = (w: number) => (Number.isFinite(w) && w > 0 ? w : 0);
