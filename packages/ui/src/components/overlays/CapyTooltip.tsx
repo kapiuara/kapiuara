@@ -9,6 +9,7 @@ import {
   type ReactNode
 } from "react";
 import { joinIds } from "../inputs/fieldLogic";
+import { placePopover } from "./popoverLogic";
 import "./overlays.css";
 
 export type CapyTooltipSide = "right" | "left" | "top" | "bottom";
@@ -17,7 +18,7 @@ export type CapyTooltipProps = {
   /** Texto del tooltip. */
   label: string;
   children: ReactNode;
-  /** Lado preferido. top/bottom flipean en vertical; el resto (right/left) en horizontal. */
+  /** Lado preferido: se respeta si entra; si no, va al opuesto. */
   prefer?: CapyTooltipSide;
 };
 
@@ -32,17 +33,34 @@ export const estimateTooltipWidth = (label: string): number =>
   Math.min(BUBBLE_MAX_WIDTH, String(label).length * BUBBLE_CHAR_WIDTH + BUBBLE_PADDING);
 
 /**
- * Lado final del tooltip (auto-flip). Pura: recibe el rect del disparador y el ancho de viewport.
- * top→bottom si no entra arriba; right→left si no entra a la derecha.
+ * Lado final del tooltip (auto-flip) con el motor `placePopover`: se respeta el lado pedido salvo que
+ * la burbuja (tamaño estimado) no entre; entonces va al opuesto. Pura: recibe el rect del disparador y
+ * el viewport (sin `bottom`/`left` se toman `top`/`right`; sin alto de viewport, abajo siempre entra).
  */
 export const resolveTooltipSide = (
   prefer: CapyTooltipSide,
-  rect: Pick<DOMRect, "top" | "right">,
+  rect: Pick<DOMRect, "top" | "right"> & Partial<Pick<DOMRect, "bottom" | "left">>,
   label: string,
-  viewportWidth: number
+  viewportWidth: number,
+  viewportHeight = Number.POSITIVE_INFINITY
 ): CapyTooltipSide => {
-  if (prefer === "top" || prefer === "bottom") return rect.top - BUBBLE_HEIGHT < 0 ? "bottom" : "top";
-  return rect.right + BUBBLE_GAP + estimateTooltipWidth(label) > viewportWidth ? "left" : "right";
+  const bottom = rect.bottom ?? rect.top;
+  const left = rect.left ?? rect.right;
+  const anchor = {
+    top: rect.top,
+    bottom,
+    left,
+    right: rect.right,
+    width: rect.right - left,
+    height: bottom - rect.top
+  };
+  const vertical = prefer === "top" || prefer === "bottom";
+  return placePopover(
+    anchor,
+    { width: estimateTooltipWidth(label), height: BUBBLE_HEIGHT },
+    { width: viewportWidth, height: viewportHeight },
+    { side: prefer, offset: vertical ? 0 : BUBBLE_GAP, flip: "if-overflow", shift: false }
+  ).side;
 };
 
 /** `aria-describedby` del disparador: suma el id del tooltip al que ya traía (sin pisarlo ni repetir). */
@@ -64,7 +82,9 @@ export const CapyTooltip = ({ label, children, prefer = "right" }: CapyTooltipPr
     setDismissed(false);
     const el = ref.current;
     if (!el) return;
-    setSide(resolveTooltipSide(prefer, el.getBoundingClientRect(), label, window.innerWidth));
+    setSide(
+      resolveTooltipSide(prefer, el.getBoundingClientRect(), label, window.innerWidth, window.innerHeight)
+    );
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
