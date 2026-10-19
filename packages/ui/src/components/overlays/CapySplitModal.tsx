@@ -12,7 +12,7 @@ import {
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
 import "./CapySplitModal.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapySplitModalAside = {
   /** Controlled visibility of the aside. */
@@ -68,6 +68,7 @@ export const CapySplitModal = ({
   const asideTitleId = useId();
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
   const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+  const tx = useLabels("splitModal", DEFAULT_SPLIT_MODAL_LABELS, labels);
   const root = getPortalRoot();
   if (!root) return null;
 
@@ -122,7 +123,7 @@ export const CapySplitModal = ({
                 type="button"
                 className="capy-modal__x"
                 onClick={aside.onClose}
-                aria-label={aside.closeLabel ?? withLabels(DEFAULT_SPLIT_MODAL_LABELS, labels).closePanel}
+                aria-label={aside.closeLabel ?? tx.closePanel}
               >
                 <X size={17} strokeWidth={2.2} />
               </button>

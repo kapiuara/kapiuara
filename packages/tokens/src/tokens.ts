@@ -13,7 +13,7 @@ export const tokens = {
   radius: "16px",
   controlHeightSm: "32px",
   controlHeight: "40px",
-  controlHeightLg: "48px",
+  controlHeightLg: "48px"
 } as const;
 
 export type Tokens = typeof tokens;

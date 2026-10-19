@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, expectTypeOf, it } from "vitest";
 import { makeChecks } from "./core";
 import { filterNav, type NavItem } from "./nav";
 
@@ -23,9 +23,7 @@ describe("filterNav", () => {
   });
 
   it("quita un contenedor puro con todos los hijos denegados", () => {
-    const items: NavItem[] = [
-      { key: "g", label: "G", children: [{ key: "c", label: "C", perm: "x:read" }] }
-    ];
+    const items: NavItem[] = [{ key: "g", label: "G", children: [{ key: "c", label: "C", perm: "x:read" }] }];
     expect(filterNav(items, canOf())).toEqual([]);
   });
 
@@ -35,7 +33,14 @@ describe("filterNav", () => {
         key: "g",
         label: "G",
         children: [
-          { key: "h", label: "H", children: [{ key: "i", label: "I", perm: "x:1" }, { key: "j", label: "J", perm: "x:2" }] }
+          {
+            key: "h",
+            label: "H",
+            children: [
+              { key: "i", label: "I", perm: "x:1" },
+              { key: "j", label: "J", perm: "x:2" }
+            ]
+          }
         ]
       }
     ];
@@ -43,9 +48,39 @@ describe("filterNav", () => {
     expect(out[0]!.children![0]!.children!.map((c) => c.key)).toEqual(["j"]);
   });
 
+  it("conserva `meta` tipado (y en runtime) a través de filterNav", () => {
+    type Meta = { icon: string; href: string };
+    const items: NavItem<Meta>[] = [
+      {
+        key: "g",
+        label: "G",
+        meta: { icon: "folder", href: "/g" },
+        children: [{ key: "c", label: "C", perm: "x:1", meta: { icon: "file", href: "/g/c" } }]
+      }
+    ];
+    const out = filterNav(items, canOf("x:1"));
+    // El chequeo de tipos lo hace `tsc` (pnpm typecheck): si `meta` se perdiera, no compila.
+    expectTypeOf(out).toEqualTypeOf<NavItem<Meta>[]>();
+    expectTypeOf(out[0]!.meta).toEqualTypeOf<Meta | undefined>();
+    expectTypeOf(out[0]!.children![0]!.meta).toEqualTypeOf<Meta | undefined>();
+    expect(out[0]!.meta?.href).toBe("/g");
+    expect(out[0]!.children![0]!.meta?.icon).toBe("file");
+  });
+
+  it("sin genérico, `meta` es unknown", () => {
+    expectTypeOf<NavItem["meta"]>().toEqualTypeOf<unknown>();
+  });
+
   it("no muta la entrada", () => {
     const items: NavItem[] = [
-      { key: "g", label: "G", children: [{ key: "c", label: "C", perm: "x:1" }, { key: "d", label: "D" }] }
+      {
+        key: "g",
+        label: "G",
+        children: [
+          { key: "c", label: "C", perm: "x:1" },
+          { key: "d", label: "D" }
+        ]
+      }
     ];
     const snapshot = JSON.parse(JSON.stringify(items));
     filterNav(items, canOf());

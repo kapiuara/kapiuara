@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CapySelect } from "../inputs/CapySelect";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { computePagination } from "./tableLogic";
 import "./CapyTable.css";
 
@@ -47,7 +48,7 @@ export function CapyPagination({
   labels,
   className
 }: CapyPaginationProps) {
-  const text = { ...DEFAULT_LABELS, ...labels };
+  const text = useLabels("pagination", DEFAULT_LABELS, labels);
   const info = computePagination({ page, pageSize, total });
   // Si el padre pasó una página fuera de rango, avisarle la página efectiva.
   useEffect(() => {

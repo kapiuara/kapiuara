@@ -3,7 +3,7 @@ import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
 import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
 import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
 /** `className`/`style`/`id` van al contenedor del panel (`.capy-ctxslot`), no al backdrop móvil. */
@@ -52,7 +52,7 @@ export const CapyContextSlot = ({
   style,
   id
 }: CapyContextSlotProps) => {
-  const tx = withLabels(DEFAULT_CONTEXT_SLOT_LABELS, labels);
+  const tx = useLabels("contextSlot", DEFAULT_CONTEXT_SLOT_LABELS, labels);
   const right = side === "right";
   // Collapsing moves the panel toward its own edge; reopening points back to the content.
   const FoldIcon = right ? ChevronsRight : ChevronsLeft;

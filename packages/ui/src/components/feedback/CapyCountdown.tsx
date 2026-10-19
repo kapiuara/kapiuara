@@ -1,6 +1,7 @@
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { CapyBadge, type CapyBadgeSize, type CapyBadgeTone } from "../display/CapyBadge";
 import { CapyTooltip } from "../overlays/CapyTooltip";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import {
   DEFAULT_LABELS,
   DEFAULT_NEAR_MS,
@@ -50,6 +51,7 @@ export function CapyCountdown({
   ...rest
 }: CapyCountdownProps) {
   const [now, setNow] = useState(() => Date.now());
+  const copy = useLabels("countdown", DEFAULT_LABELS, labels);
 
   useEffect(() => {
     // Effects never run on the server, so the timer is SSR-safe by construction.
@@ -63,7 +65,6 @@ export function CapyCountdown({
 
   const ms = target - now;
   const bucket = bucketFor(ms, nearThresholdMs);
-  const copy = { ...DEFAULT_LABELS, ...labels };
   const variant = resolveTones(tones)[bucket];
   const title = detail ?? describe(ms, copy);
   const showPrefix = prefix && bucket !== "overdue";

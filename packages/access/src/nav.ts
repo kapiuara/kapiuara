@@ -1,24 +1,32 @@
 import type { AccessChecks, Permission } from "./core";
 
-/** Ítem de navegación con su requisito de permiso. `anyOf` = basta con uno. Sin requisito = visible siempre. */
-export type NavItem = {
+/**
+ * Ítem de navegación con su requisito de permiso. `anyOf` = basta con uno. Sin requisito = visible siempre.
+ * `meta` lleva lo propio de cada app (ícono, ruta, badge…) con su tipo: `NavItem<{ href: string }>`.
+ */
+export type NavItem<TMeta = unknown> = {
   key: string;
   label: string;
   perm?: Permission;
   anyOf?: ReadonlyArray<Permission>;
-  children?: ReadonlyArray<NavItem>;
+  meta?: TMeta;
+  children?: ReadonlyArray<NavItem<TMeta>>;
 };
 
-const allowed = (item: NavItem, can: AccessChecks["can"]): boolean =>
+const allowed = <TMeta>(item: NavItem<TMeta>, can: AccessChecks["can"]): boolean =>
   item.perm ? can(item.perm) : item.anyOf ? item.anyOf.some(can) : true;
 
 /**
  * El "layout de permisos": filtra el árbol de navegación dejando solo lo que el usuario puede ver.
  * Un contenedor sin requisito propio se oculta si no le queda ningún hijo visible.
+ * Conserva `meta` (y cualquier otro campo) tal cual, con su tipo.
  * Es pura: alimenta el rail/sidebar de @capy/ui (CapyRail/CapyShell) sin acoplarse a él.
  */
-export const filterNav = (items: ReadonlyArray<NavItem>, can: AccessChecks["can"]): NavItem[] => {
-  const out: NavItem[] = [];
+export const filterNav = <TMeta = unknown>(
+  items: ReadonlyArray<NavItem<TMeta>>,
+  can: AccessChecks["can"]
+): NavItem<TMeta>[] => {
+  const out: NavItem<TMeta>[] = [];
   for (const item of items) {
     if (!allowed(item, can)) continue;
     if (item.children) {

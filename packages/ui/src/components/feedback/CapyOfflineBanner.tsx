@@ -1,7 +1,7 @@
 import { useEffect, useState, type HTMLAttributes } from "react";
 import { Wifi, WifiOff } from "lucide-react";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import {
   DEFAULT_RESTORED_DURATION,
   nextOfflineBannerPhase,
@@ -42,6 +42,7 @@ export const CapyOfflineBanner = ({
   ...rest
 }: CapyOfflineBannerProps) => {
   const status = useOnlineStatus();
+  const tx = useLabels("offlineBanner", DEFAULT_OFFLINE_BANNER_LABELS, labels);
   const online = status.online && !forceOffline;
   const [phase, setPhase] = useState<OfflineBannerPhase>(() => (online ? "hidden" : "offline"));
 
@@ -56,7 +57,6 @@ export const CapyOfflineBanner = ({
   }, [phase, restoredDuration]);
 
   if (phase === "hidden") return null;
-  const tx = withLabels(DEFAULT_OFFLINE_BANNER_LABELS, labels);
   const Icon = phase === "offline" ? WifiOff : Wifi;
   return (
     <div {...rest} className={offlineBannerClasses(phase, className)} role="status" aria-live="polite">

@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { CapyButton } from "../inputs/CapyButton";
 import { selectedCountLabel } from "./bulkBarLogic";
 import "./CapyBulkBar.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
@@ -40,21 +40,24 @@ export const CapyBulkBar = ({
   placement = "bottom",
   labels,
   ...rest
-}: CapyBulkBarProps) => (
-  <div
-    {...rest}
-    className={`capy-bulk-bar${placement === "top" ? " capy-bulk-bar--top" : ""}${className ? ` ${className}` : ""}`}
-    role="region"
-    aria-label={withLabels(DEFAULT_BULK_BAR_LABELS, labels).region}
-  >
-    <span className="capy-bulk-bar__label" aria-live="polite">
-      {countLabel(count)}
-    </span>
-    <div className="capy-bulk-bar__actions">
-      {children}
-      <CapyButton variant="ghost" onClick={onClear}>
-        {clearLabel}
-      </CapyButton>
+}: CapyBulkBarProps) => {
+  const tx = useLabels("bulkBar", DEFAULT_BULK_BAR_LABELS, labels);
+  return (
+    <div
+      {...rest}
+      className={`capy-bulk-bar${placement === "top" ? " capy-bulk-bar--top" : ""}${className ? ` ${className}` : ""}`}
+      role="region"
+      aria-label={tx.region}
+    >
+      <span className="capy-bulk-bar__label" aria-live="polite">
+        {countLabel(count)}
+      </span>
+      <div className="capy-bulk-bar__actions">
+        {children}
+        <CapyButton variant="ghost" onClick={onClear}>
+          {clearLabel}
+        </CapyButton>
+      </div>
     </div>
-  </div>
-);
+  );
+};

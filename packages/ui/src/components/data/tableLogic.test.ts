@@ -163,6 +163,17 @@ describe("computeVisibleRange", () => {
 });
 
 describe("compareSortValues", () => {
+  it("ordena textos según `locale` (sv: ä va después de z; de: junto a la a)", () => {
+    expect(compareSortValues("ä", "z", "asc", "sv")).toBeGreaterThan(0);
+    expect(compareSortValues("ä", "z", "asc", "de")).toBeLessThan(0);
+    expect(sortRows(["ä", "z", "a"], (v) => v, "asc", "sv")).toEqual(["a", "z", "ä"]);
+  });
+  it("un `locale` mal formado no rompe el orden: cae al del runtime", () => {
+    expect(() => compareSortValues("a", "b", "asc", "en_US")).not.toThrow();
+    expect(compareSortValues("a", "b", "asc", "en_US")).toBeLessThan(0);
+    expect(sortRows(["b", "a"], (v) => v, "asc", "")).toEqual(["a", "b"]);
+  });
+
   it("números numéricamente", () => {
     expect(compareSortValues(2, 10)).toBeLessThan(0);
     expect(compareSortValues(2, 10, "desc")).toBeGreaterThan(0);

@@ -19,7 +19,7 @@ import {
 } from "./contextPanelLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyContextPanelItem = {
@@ -212,7 +212,7 @@ export const CapyContextPanel = ({
   id,
   ...body
 }: CapyContextPanelProps) => {
-  const tx = withLabels(DEFAULT_CONTEXT_PANEL_LABELS, labels);
+  const tx = useLabels("contextPanel", DEFAULT_CONTEXT_PANEL_LABELS, labels);
   const [inner, setInner] = useState(defaultCollapsed ?? false);
   // null = untouched: the base CSS width applies.
   const [liveWidth, setLiveWidth] = useState<number | null>(null);

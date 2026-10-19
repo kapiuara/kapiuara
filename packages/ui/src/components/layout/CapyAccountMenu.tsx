@@ -8,7 +8,7 @@ import {
 } from "react";
 import { Bell, LogOut, Settings, User } from "lucide-react";
 import { useCapyTheme, type CapyFontKey, type CapyThemePreference } from "../../hooks/useCapyTheme";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { initialsFrom } from "../display/avatarLogic";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
@@ -118,7 +118,7 @@ export function CapyAccountMenu({
   style
 }: CapyAccountMenuProps) {
   const { preference, setPreference, font, setFont } = useCapyTheme();
-  const tx = withLabels(DEFAULT_ACCOUNT_MENU_LABELS, labels);
+  const tx = useLabels("accountMenu", DEFAULT_ACCOUNT_MENU_LABELS, labels);
   const themeOptions: ReadonlyArray<{ key: CapyThemePreference; label: string }> = [
     { key: "light", label: tx.themeLight },
     { key: "dark", label: tx.themeDark },
