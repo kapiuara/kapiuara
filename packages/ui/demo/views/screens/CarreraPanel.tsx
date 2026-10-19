@@ -24,11 +24,11 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
   if (collapsed) {
     return (
       <div className="scr-carrera-wrap">
-        <aside className="capy-card capy-carrera-strip" aria-label="Contexto de la carrera (plegado)">
+        <aside className="capy-card scr-carrera-strip" aria-label="Contexto de la carrera (plegado)">
           <CapyTooltip label="Desplegar contexto de la carrera">
             <button
               type="button"
-              className="capy-carrera__fold"
+              className="capy-cpanel__fold"
               onClick={onToggle}
               aria-label="Desplegar contexto de la carrera"
             >
@@ -36,12 +36,12 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
             </button>
           </CapyTooltip>
           <CapyTooltip label={nombre}>
-            <span className="capy-carrera__icon">
+            <span className="scr-carrera__icon">
               <GraduationCap size={18} strokeWidth={1.7} />
             </span>
           </CapyTooltip>
           <CapyTooltip label={`Avance ${d.avance}%`}>
-            <div className="capy-carrera-strip__av">{d.avance}%</div>
+            <div className="scr-carrera-strip__av">{d.avance}%</div>
           </CapyTooltip>
           <div className="capy-rail__spacer" />
           <CapyTooltip label="Inscribir a materia">
@@ -63,20 +63,20 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
 
   return (
     <div className="scr-carrera-wrap">
-      <aside className="capy-card capy-carrera" aria-label="Contexto de la carrera">
-        <div className="capy-carrera__head">
-          <div className="capy-carrera__title">
-            <div className="capy-carrera__name">
-              <span className="capy-carrera__icon">
+      <aside className="capy-card scr-carrera" aria-label="Contexto de la carrera">
+        <div className="scr-carrera__head">
+          <div className="scr-carrera__title">
+            <div className="scr-carrera__name">
+              <span className="scr-carrera__icon">
                 <GraduationCap size={17} strokeWidth={1.7} />
               </span>
               <b>{nombre}</b>
             </div>
-            <button type="button" className="capy-carrera__fold" onClick={onToggle} aria-label="Plegar">
+            <button type="button" className="capy-cpanel__fold" onClick={onToggle} aria-label="Plegar">
               «
             </button>
           </div>
-          <div className="capy-carrera__row">
+          <div className="scr-carrera__row">
             <Pill tone="success">● {carrera?.estado ?? "Activo"}</Pill>
             <button
               type="button"
@@ -88,7 +88,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
               <ChevronDown size={12} strokeWidth={2.4} />
             </button>
           </div>
-          <div className="capy-carrera__meta">
+          <div className="scr-carrera__meta">
             {d.plan} · {d.persona.sede} · Legajo {d.legajo}
           </div>
 
@@ -103,7 +103,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
                   className={`capy-pop__item${c.activa ? " capy-pop__item--on" : ""}`}
                   onClick={() => setSelOpen(false)}
                 >
-                  <span className={`capy-carrera__icon scr-carrera__opt${c.activa ? " is-on" : ""}`}>
+                  <span className={`scr-carrera__icon scr-carrera__opt${c.activa ? " is-on" : ""}`}>
                     <GraduationCap size={15} strokeWidth={1.7} />
                   </span>
                   <span className="scr-carrera__optbody">
@@ -121,7 +121,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
           )}
         </div>
 
-        <div className="capy-carrera__body">
+        <div className="scr-carrera__body">
           <div className="capy-avance">
             <div className="capy-row scr-carrera__baseline">
               <span className="capy-ct">Avance</span>

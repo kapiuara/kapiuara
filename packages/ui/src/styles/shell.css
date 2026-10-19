@@ -10,11 +10,6 @@
   width: 100%;
   -webkit-text-size-adjust: 100%;
 
-  /* Contenido: el scroll vive acá. */
-  .capy-content {
-    padding: 18px 26px;
-  }
-
   /* Rail genérico: ítems con ícono + label. */
   .capy-rail__item {
     cursor: pointer;
@@ -50,12 +45,6 @@
   .capy-ctxrec:focus-visible {
     outline: 2px solid var(--capy-primary);
     outline-offset: -2px;
-  }
-  .capy-carrera__fold {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
   }
   .capy-ctxslot__backdrop {
     display: none;

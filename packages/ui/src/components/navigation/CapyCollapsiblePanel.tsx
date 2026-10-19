@@ -74,7 +74,7 @@ export const CapyCollapsiblePanel = ({
       {isCollapsed ? (
         <div className="capy-cpanel__strip">
           <CapyTooltip label={expandLabel} prefer={tooltipSideFor(side)}>
-            <button type="button" className="capy-carrera__fold" onClick={toggle} aria-label={expandLabel}>
+            <button type="button" className="capy-cpanel__fold" onClick={toggle} aria-label={expandLabel}>
               <UnfoldIcon size={15} strokeWidth={2} />
             </button>
           </CapyTooltip>
@@ -84,7 +84,7 @@ export const CapyCollapsiblePanel = ({
         <>
           <div className="capy-cpanel__head">
             <div className="capy-cpanel__header">{header}</div>
-            <button type="button" className="capy-carrera__fold" onClick={toggle} aria-label={collapseLabel}>
+            <button type="button" className="capy-cpanel__fold" onClick={toggle} aria-label={collapseLabel}>
               <FoldIcon size={15} strokeWidth={2} />
             </button>
           </div>
