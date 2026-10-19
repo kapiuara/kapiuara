@@ -25,6 +25,14 @@ export type { CapyUnsavedBarProps, CapyUnsavedBarLabels } from "./CapyUnsavedBar
 export { CapyBulkBar, DEFAULT_BULK_BAR_LABELS } from "./CapyBulkBar";
 export type { CapyBulkBarProps, CapyBulkBarLabels } from "./CapyBulkBar";
 export { selectedCountLabel } from "./bulkBarLogic";
+export { CapyOfflineBanner, DEFAULT_OFFLINE_BANNER_LABELS } from "./CapyOfflineBanner";
+export type { CapyOfflineBannerProps, CapyOfflineBannerLabels } from "./CapyOfflineBanner";
+export {
+  DEFAULT_RESTORED_DURATION,
+  nextOfflineBannerPhase,
+  offlineBannerClasses
+} from "./offlineBannerLogic";
+export type { OfflineBannerPhase } from "./offlineBannerLogic";
 export {
   bucketFor,
   breakdown,

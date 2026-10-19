@@ -28,6 +28,14 @@ import {
   MoreHorizontal
 } from "lucide-react";
 import { useDragScroll } from "../../hooks/useDragScroll";
+import { rafThrottle } from "../../hooks/rafThrottle";
+import {
+  draftStickyLefts,
+  endResizeDrag,
+  moveResizeDrag,
+  startResizeDrag,
+  type ResizeDrag
+} from "./tableResizeLogic";
 import { CapySkeleton } from "../feedback/CapySkeleton";
 import { CapyBulkBar } from "../feedback/CapyBulkBar";
 import { CapySelect } from "../inputs/CapySelect";
@@ -311,6 +319,12 @@ const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
 };
 
 /** Caja de la columna: sin override reproduce el comportamiento original. */
+/** Escapa una key de columna para usarla en un selector de atributo. */
+const cssEscape = (value: string): string =>
+  typeof CSS !== "undefined" && typeof CSS.escape === "function"
+    ? CSS.escape(value)
+    : value.replace(/["\\]/g, "\\$&");
+
 const columnBoxStyle = <T,>(c: Column<T>, kind: "th" | "td", widths: ColumnWidths): CSSProperties => {
   const override = widths[c.key];
   if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
@@ -494,7 +508,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     if (!widthsControlled) setInnerWidths(next);
     onColumnWidthsChange?.(next);
   };
-  const drag = useRef<{ key: string; startX: number; startWidth: number; min: number } | null>(null);
+  const drag = useRef<ResizeDrag | null>(null);
+  const tableRef = useRef<HTMLTableElement>(null);
 
   const visibleColumns = useMemo(() => visibleColumnsOf(columns, visibility), [columns, visibility]);
 
@@ -669,25 +684,84 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   const isResizable = (c: Column<T>) => c.resizable ?? resizableColumns;
   const minOf = (c: Column<T>) => c.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
 
+  /*
+   * Arrastre: el ancho borrador se pinta directo en el DOM (celdas de la columna + `left` de las
+   * sticky) a lo sumo una vez por frame, sin re-renderizar filas. El estado `widths` y
+   * `onColumnWidthsChange` se confirman una sola vez al soltar; al cancelar se restaura el estilo.
+   */
+  const resizeCtx = useRef({ visibleColumns, widths, lefts, offset: 0 });
+  resizeCtx.current = {
+    visibleColumns,
+    widths,
+    lefts,
+    offset: (selectable ? CHECKBOX_COL_WIDTH : 0) + (expandable ? EXPANDER_COL_WIDTH : 0)
+  };
+  /** Estilo inline original (el que puso React) de cada celda tocada durante el arrastre. */
+  const draftTouched = useRef(new Map<HTMLElement, string>());
+  const [paintDraft] = useState(() =>
+    rafThrottle((d: ResizeDrag) => {
+      const table = tableRef.current;
+      if (!table) return;
+      const ctx = resizeCtx.current;
+      const draftLefts = draftStickyLefts(ctx.visibleColumns, ctx.widths, d.key, d.width, ctx.offset);
+      ctx.visibleColumns.forEach((c, i) => {
+        const isTarget = c.key === d.key;
+        if (!isTarget && draftLefts[i] === ctx.lefts[i]) return;
+        const sel = `[data-col="${cssEscape(c.key)}"]`;
+        table
+          .querySelectorAll<HTMLElement>(`:scope > thead > tr > ${sel}, :scope > tbody > tr > ${sel}`)
+          .forEach((cell) => {
+            if (!draftTouched.current.has(cell)) draftTouched.current.set(cell, cell.style.cssText);
+            if (isTarget) {
+              const px = `${d.width}px`;
+              cell.style.width = px;
+              cell.style.minWidth = px;
+              cell.style.maxWidth = px;
+            }
+            const left = draftLefts[i];
+            if (left !== undefined) cell.style.left = `${left}px`;
+          });
+      });
+    })
+  );
+  /** Devuelve a cada celda tocada el estilo de React (antes de confirmar o al cancelar). */
+  const clearDraft = () => {
+    paintDraft.cancel();
+    draftTouched.current.forEach((css, cell) => {
+      cell.style.cssText = css;
+    });
+    draftTouched.current.clear();
+  };
+  useEffect(() => () => paintDraft.cancel(), [paintDraft]);
+
   const startResize = (e: PointerEvent<HTMLDivElement>, c: Column<T>) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
     const th = e.currentTarget.parentElement;
     const startWidth = th ? th.getBoundingClientRect().width : (c.width ?? 120);
-    drag.current = { key: c.key, startX: e.clientX, startWidth, min: minOf(c) };
+    drag.current = startResizeDrag(c.key, e.clientX, startWidth, minOf(c));
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
   const moveResize = (e: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d) return;
-    commitWidths(resizeColumn(widths, d.key, d.startWidth, e.clientX - d.startX, d.min));
+    const next = moveResizeDrag(d, e.clientX);
+    if (!next) return;
+    drag.current = next;
+    paintDraft(next);
   };
 
   const endResize = (e: PointerEvent<HTMLDivElement>) => {
+    const d = drag.current;
     drag.current = null;
     if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    if (!d) return;
+    clearDraft();
+    const final = e.type === "pointercancel" ? d : (moveResizeDrag(d, e.clientX) ?? d);
+    const next = endResizeDrag(final, widths, e.type === "pointercancel" ? "cancel" : "commit");
+    if (next) commitWidths(next);
   };
 
   const keyResize = (e: KeyboardEvent<HTMLDivElement>, c: Column<T>) => {
@@ -761,6 +835,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       {visibleColumns.map((c, i) => (
         <td
           key={c.key}
+          data-col={c.key}
           className={cellClass(c, i === lastSticky)}
           style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths) }}
         >
@@ -856,6 +931,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       )}
       <div className="capy-tablewrap" ref={ref} style={fill ? undefined : { maxHeight }} onScroll={onScroll}>
         <table
+          ref={tableRef}
           className={`capy-table2${virtual ? " is-virtual" : ""}${density === "card" ? " capy-table2--card" : ""}${rowHover ? " capy-table2--hover" : ""}`}
         >
           <thead>
@@ -879,6 +955,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
               {visibleColumns.map((c, i) => (
                 <th
                   key={c.key}
+                  data-col={c.key}
                   className={`${cellClass(c, i === lastSticky)}${c.sortable ? " is-sortable" : ""}`}
                   aria-sort={ariaSort(c)}
                   style={{ left: lefts[i], ...columnBoxStyle(c, "th", widths), textAlign: c.align }}
@@ -1113,6 +1190,7 @@ function TableRowImpl<T, Id>({
         {columns.map((c, i) => (
           <td
             key={c.key}
+            data-col={c.key}
             className={cellClass(c, i === lastSticky)}
             style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
             data-label={

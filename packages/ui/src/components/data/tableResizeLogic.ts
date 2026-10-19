@@ -1,0 +1,68 @@
+// Lógica pura del redimensionado por arrastre de CapyTable (sin React ni DOM).
+// Durante el arrastre el ancho "borrador" se pinta por frame sin tocar el estado;
+// el mapa de anchos se confirma UNA vez al soltar (o se descarta al cancelar).
+import {
+  clampColumnWidth,
+  computeStickyOffsets,
+  effectiveColumnWidth,
+  resizeColumn,
+  type ColumnWidths
+} from "./tableLogic";
+
+/** Arrastre en curso: dónde empezó y el ancho borrador actual (px enteros, ya acotado). */
+export type ResizeDrag = {
+  key: string;
+  startX: number;
+  startWidth: number;
+  min: number;
+  width: number;
+};
+
+export const startResizeDrag = (
+  key: string,
+  startX: number,
+  startWidth: number,
+  min: number
+): ResizeDrag => ({
+  key,
+  startX,
+  startWidth,
+  min,
+  width: clampColumnWidth(startWidth, min)
+});
+
+/** Nuevo borrador para la posición del puntero, o `null` si el ancho no cambió (no hay que pintar). */
+export const moveResizeDrag = (drag: ResizeDrag, clientX: number): ResizeDrag | null => {
+  const width = clampColumnWidth(drag.startWidth + clientX - drag.startX, drag.min);
+  return width === drag.width ? null : { ...drag, width };
+};
+
+/**
+ * Qué confirmar al terminar: el mapa de anchos con el ancho final al soltar, o `null` si no hay
+ * nada que confirmar (se canceló, o se soltó sin cambiar el ancho de partida).
+ */
+export const endResizeDrag = (
+  drag: ResizeDrag,
+  widths: Readonly<ColumnWidths>,
+  reason: "commit" | "cancel"
+): ColumnWidths | null => {
+  if (reason === "cancel") return null;
+  if (drag.width === clampColumnWidth(drag.startWidth, drag.min)) return null;
+  return resizeColumn(widths, drag.key, drag.width, 0, drag.min);
+};
+
+/** `left` de las columnas sticky con el ancho borrador de la columna arrastrada. */
+export const draftStickyLefts = (
+  columns: ReadonlyArray<{ key: string; sticky?: boolean; width?: number }>,
+  widths: Readonly<ColumnWidths>,
+  key: string,
+  width: number,
+  startOffset: number
+): Array<number | undefined> =>
+  computeStickyOffsets(
+    columns.map((c) => ({
+      sticky: c.sticky,
+      width: c.key === key ? width : effectiveColumnWidth(c, widths)
+    })),
+    startOffset
+  );

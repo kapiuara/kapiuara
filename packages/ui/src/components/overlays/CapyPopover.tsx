@@ -18,6 +18,7 @@ import {
   type PopoverSide
 } from "./popoverLogic";
 import "./CapyPopover.css";
+import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type CapyPopoverProps = {
   open: boolean;
@@ -112,14 +113,12 @@ export function CapyPopover({
       return;
     }
     measure();
-    window.addEventListener("scroll", measure, true);
-    window.addEventListener("resize", measure);
+    const stopViewport = onViewportChange(measure);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure());
     if (popRef.current) ro?.observe(popRef.current);
     if (anchorRef.current) ro?.observe(anchorRef.current);
     return () => {
-      window.removeEventListener("scroll", measure, true);
-      window.removeEventListener("resize", measure);
+      stopViewport();
       ro?.disconnect();
     };
   }, [open, root, measure, anchorRef]);
