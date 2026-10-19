@@ -14,7 +14,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 
 ## Decisiones (el porqué)
 
-- **Marca = `capy`** (se descartó "bunny" por choque con bunny.net/CDN). Scopes `@capy/*`. Lo específico de UCU va a `@ucu/*`, fuera de este repo.
+- **`capy` es un nombre provisorio y NO se puede usar como marca definitiva:** choca con Capy.ai (plataforma de agentes de código) y HappyCapy, y el scope `@capy` en npm y el usuario `capy` en GitHub ya están tomados. Los scopes `@capy/*` quedan solo como nombre de trabajo hasta elegir uno nuevo. Antes se había descartado "bunny" por choque con bunny.net/CDN. Lo específico de UCU va a `@ucu/*`, fuera de este repo.
 - **Design system compartido, no copiado.** Suave se distribuye como paquete versionado, NO se copia la carpeta a cada sistema. Consumidores: ucugestión primero, trámites después.
 - **Publicación pendiente.** El repo es privado en GitHub y todavía no hay registry: el nombre/scope definitivo está por decidirse (la marca necesita un nombre único). Mientras tanto todos los paquetes quedan `private: true`, sin changesets ni `publishConfig`.
 - **TypeScript fijado en 6.0.3.** `typescript-eslint` no soporta TS7 todavía. No subir TS sin verificar el soporte del linter.
