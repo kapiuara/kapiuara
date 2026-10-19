@@ -1,0 +1,81 @@
+import { describe, expect, it, vi } from "vitest";
+import { assignRef, fieldControlProps, fieldIds, joinIds } from "./fieldLogic";
+
+describe("joinIds", () => {
+  it("suma ids sin vacíos ni repetidos, en orden", () => {
+    expect(joinIds("a-help", undefined, "", null, false, "b a-help")).toBe("a-help b");
+  });
+  it("sin ids es undefined (no pone el atributo)", () => {
+    expect(joinIds(undefined, "")).toBeUndefined();
+  });
+});
+
+describe("fieldIds", () => {
+  it("usa htmlFor si viene y el id automático si no", () => {
+    expect(fieldIds({ htmlFor: "dni", autoId: "r1", hasHelp: true })).toEqual({
+      controlId: "dni",
+      labelId: "dni-label",
+      helpId: "dni-help"
+    });
+    expect(fieldIds({ autoId: "r1", hasHelp: false })).toEqual({ controlId: "r1", labelId: "r1-label" });
+  });
+  it("respeta un helpId explícito", () => {
+    expect(fieldIds({ autoId: "r1", helpId: "ayuda", hasHelp: true }).helpId).toBe("ayuda");
+  });
+});
+
+describe("fieldControlProps", () => {
+  const ctx = { controlId: "f1", labelId: "f1-label", helpId: "f1-help", required: true, invalid: true };
+
+  it("dentro de un CapyField toma id, ayuda, invalid y required del campo", () => {
+    expect(fieldControlProps(ctx, {})).toEqual({
+      id: "f1",
+      "aria-describedby": "f1-help",
+      "aria-invalid": true,
+      "aria-required": true,
+      "aria-labelledby": undefined
+    });
+  });
+
+  it("lo propio del control gana y la descripción se suma", () => {
+    expect(
+      fieldControlProps(ctx, { id: "x", describedBy: "x-value", invalid: false, required: false })
+    ).toEqual({
+      id: "x",
+      "aria-describedby": "f1-help x-value",
+      "aria-invalid": undefined,
+      "aria-required": undefined,
+      "aria-labelledby": undefined
+    });
+  });
+
+  it("un control que no es <input> se nombra por aria-labelledby (el for del label no le llega)", () => {
+    expect(fieldControlProps(ctx, { labelable: false })["aria-labelledby"]).toBe("f1-label");
+    expect(
+      fieldControlProps(ctx, { labelable: false, ariaLabel: "Sede" })["aria-labelledby"]
+    ).toBeUndefined();
+  });
+
+  it("fuera de un CapyField solo usa lo propio", () => {
+    expect(fieldControlProps(null, { id: "y", describedBy: "y-d", invalid: true })).toEqual({
+      id: "y",
+      "aria-describedby": "y-d",
+      "aria-invalid": true,
+      "aria-required": undefined,
+      "aria-labelledby": undefined
+    });
+  });
+});
+
+describe("assignRef", () => {
+  it("llama a una ref función y llena una ref objeto", () => {
+    const fn = vi.fn();
+    const obj = { current: null as HTMLElement | null };
+    const node = {} as HTMLElement;
+    assignRef(fn, node);
+    assignRef(obj, node);
+    assignRef(undefined, node);
+    expect(fn).toHaveBeenCalledWith(node);
+    expect(obj.current).toBe(node);
+  });
+});

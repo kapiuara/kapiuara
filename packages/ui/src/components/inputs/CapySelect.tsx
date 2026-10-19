@@ -8,7 +8,8 @@ import {
   useState,
   type KeyboardEvent,
   type MouseEvent,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, X } from "lucide-react";
@@ -32,6 +33,8 @@ import {
   type IndexedOption,
   type MenuPlacement
 } from "./selectLogic";
+import { useCapyField } from "./CapyField";
+import { assignRef, fieldControlProps } from "./fieldLogic";
 import "./CapySelect.css";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
@@ -65,6 +68,8 @@ export interface CapySelectProps<T = unknown> {
   id?: string;
   className?: string;
   "aria-label"?: string;
+  /** Ref al elemento enfocable (el input si hay búsqueda; el combobox si no). */
+  ref?: Ref<HTMLElement>;
 }
 
 /** Separación entre el control y su menú, en px. */
@@ -120,11 +125,13 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     name,
     id,
     className,
-    "aria-label": ariaLabel
+    "aria-label": ariaLabel,
+    ref
   } = props;
 
+  const field = useCapyField();
   const autoId = useId();
-  const controlId = id ?? autoId;
+  const controlId = id ?? field?.controlId ?? autoId;
   const listboxId = `${controlId}-listbox`;
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
@@ -141,8 +148,22 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   const [menuPos, setMenuPos] = useState<MenuPlacement>({ top: 0, left: 0, width: 0, placement: "bottom" });
 
   const wrapRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const comboRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const comboRef = useRef<HTMLDivElement | null>(null);
+  const setInputRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      assignRef(ref, node);
+    },
+    [ref]
+  );
+  const setComboRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      comboRef.current = node;
+      assignRef(ref, node);
+    },
+    [ref]
+  );
   const menuRef = useRef<HTMLDivElement>(null);
   const typeahead = useRef<{ buffer: string; timer: ReturnType<typeof setTimeout> | undefined }>({
     buffer: "",
@@ -423,13 +444,18 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   // Comunes al elemento que lleva role="combobox" (el input si hay búsqueda; el div si no).
   const comboAria = {
     role: "combobox" as const,
-    id: controlId,
+    // id, ayuda, invalid y required del `CapyField` que lo envuelve; sin campo, solo lo propio.
+    ...fieldControlProps(field, {
+      id: controlId,
+      describedBy: valueTextId,
+      labelable: isSearchable,
+      ariaLabel
+    }),
     "aria-haspopup": "listbox" as const,
     "aria-expanded": showMenu,
     "aria-controls": showMenu ? listboxId : undefined,
     "aria-activedescendant": showMenu && active >= 0 ? optionId(active) : undefined,
     "aria-label": ariaLabel,
-    "aria-describedby": valueTextId,
     "aria-disabled": isDisabled || undefined,
     "aria-busy": isLoading || undefined
   };
@@ -475,7 +501,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
             {placeholderNode}
             <input
               {...comboAria}
-              ref={inputRef}
+              ref={setInputRef}
               type="text"
               className="capysel__input"
               autoComplete="off"
@@ -490,7 +516,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
         ) : (
           <div
             {...comboAria}
-            ref={comboRef}
+            ref={setComboRef}
             className="capysel__combo"
             tabIndex={isDisabled ? -1 : 0}
             onKeyDown={handleKeyDown}

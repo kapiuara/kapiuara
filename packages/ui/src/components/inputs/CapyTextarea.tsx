@@ -9,7 +9,8 @@ import {
   type TextareaHTMLAttributes
 } from "react";
 import "./inputsExtra.css";
-import { CapyField, type CapyFieldStatus } from "./CapyField";
+import { CapyField, useCapyField, type CapyFieldStatus } from "./CapyField";
+import { fieldControlProps, joinIds } from "./fieldLogic";
 import { inputClasses } from "./CapyInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 
@@ -62,8 +63,10 @@ export const CapyTextarea = forwardRef<HTMLTextAreaElement, CapyTextareaFieldPro
   },
   ref
 ) {
+  const field = useCapyField();
+  const wraps = label != null || Boolean(help);
   const autoId = useId();
-  const controlId = id ?? (label != null || help ? autoId : undefined);
+  const controlId = id ?? (wraps ? autoId : field?.controlId);
   const helpId = help ? `${controlId}-help` : undefined;
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -105,17 +108,19 @@ export const CapyTextarea = forwardRef<HTMLTextAreaElement, CapyTextareaFieldPro
     <textarea
       {...rest}
       ref={setRefs}
-      id={controlId}
+      {...fieldControlProps(wraps ? null : field, {
+        id: controlId,
+        describedBy: joinIds(helpId, rest["aria-describedby"]),
+        invalid: status ? status === "err" : undefined
+      })}
       rows={rows}
       required={required}
-      aria-invalid={status === "err" ? true : undefined}
-      aria-describedby={helpId ?? rest["aria-describedby"]}
       className={textareaClasses({ status, autosize, className })}
       onInput={handleInput}
     />
   );
 
-  if (label == null && !help) return control;
+  if (!wraps) return control;
   return (
     <CapyField
       label={label}

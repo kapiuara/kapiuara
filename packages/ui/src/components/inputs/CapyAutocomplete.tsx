@@ -15,7 +15,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
-import { CapyField } from "./CapyField";
+import { CapyField, useCapyField } from "./CapyField";
+import { assignRef, fieldControlProps, joinIds } from "./fieldLogic";
 import { inputClasses, type CapyInputSize } from "./CapyInput";
 import type { CapyFieldStatus } from "./CapyField";
 import {
@@ -73,6 +74,8 @@ type CapyAutocompleteBaseProps<T> = {
   className?: string;
   /** Ref to the underlying `<input>`. */
   inputRef?: Ref<HTMLInputElement>;
+  /** Same as `inputRef` (React 19 passes `ref` as a prop). */
+  ref?: Ref<HTMLInputElement>;
 };
 
 /** Synchronous suggestions: filtered locally by label. */
@@ -130,6 +133,7 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     fieldClassName,
     className,
     inputRef,
+    ref,
     options,
     loadOptions,
     id,
@@ -139,13 +143,22 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     ...inputRest
   } = props;
 
+  const field = useCapyField();
+  const wraps = label != null || Boolean(help);
   const autoId = useId();
-  const controlId = id ?? autoId;
+  const controlId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
   const listboxId = `${controlId}-listbox`;
   const helpId = help ? `${controlId}-help` : undefined;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
   const getLabel = getLabelProp ?? (defaultGetLabel as (option: T) => string);
+  const setInputRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      assignRef(inputRef, node);
+      assignRef(ref, node);
+    },
+    [inputRef, ref]
+  );
 
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
@@ -302,8 +315,7 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     <div ref={anchorRef} className={["capy-ac", loading && "capy-ac--loading"].filter(Boolean).join(" ")}>
       <input
         {...inputRest}
-        ref={inputRef}
-        id={controlId}
+        ref={setInputRef}
         type="text"
         role="combobox"
         autoComplete="off"
@@ -312,8 +324,11 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
         aria-controls={listboxId}
         aria-activedescendant={showMenu && active >= 0 ? optionId(active) : undefined}
         aria-busy={loading || undefined}
-        aria-invalid={status === "err" ? true : undefined}
-        aria-describedby={helpId ?? inputRest["aria-describedby"]}
+        {...fieldControlProps(wraps ? null : field, {
+          id: controlId,
+          describedBy: joinIds(helpId, inputRest["aria-describedby"]),
+          invalid: status ? status === "err" : undefined
+        })}
         required={required}
         className={inputClasses({ size, status, className })}
         value={value}
@@ -377,7 +392,7 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     </div>
   );
 
-  if (label == null && !help) return control;
+  if (!wraps) return control;
   return (
     <CapyField
       label={label}
