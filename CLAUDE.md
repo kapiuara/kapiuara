@@ -19,7 +19,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **Publicación pendiente.** El repo es privado en GitHub y todavía no hay registry: el nombre/scope definitivo está por decidirse (la marca necesita un nombre único). Mientras tanto todos los paquetes quedan `private: true`, sin changesets ni `publishConfig`.
 - **TypeScript fijado en 6.0.3.** `typescript-eslint` no soporta TS7 todavía. No subir TS sin verificar el soporte del linter.
 - **Cero dependencias de runtime** en `@capy/ui` salvo `react` y `lucide-react`. Antes de agregar una dep, extender lo nativo (ej: se extendió una tabla propia en vez de adoptar `@tanstack/react-table`).
-- **ESLint flat** solo con `rules-of-hooks` + `exhaustive-deps` (reglas de React-Compiler apagadas) + Prettier.
+- **ESLint flat** solo con `rules-of-hooks` + `exhaustive-deps` (reglas de React-Compiler apagadas) + Prettier, igual en todos los paquetes (`@capy/tokens` sin los plugins de React).
 - **Sin `@layer` en el CSS de Suave (por ahora).** Envolverlo en `@layer capy` haría que los resets sin capa del host (`button`, `a`, `*`, Bootstrap) le ganen a Suave sin importar la especificidad, invertiría los `!important` (el gate de movimiento y las reglas móviles de CapyTable dejarían de poder pisarse) y un `.capy-suave{--capy-primary}` sin capa del host le ganaría al tema oscuro. Además el CSS co-locado importado desde JS necesitaría un wrap por archivo o PostCSS. Se decide aparte.
 
 ## Convenciones de `@capy/ui`
@@ -60,7 +60,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 
 ## Flujo de trabajo
 
-- **Gate:** `pnpm check` (desde `capy/` o por paquete). En `@capy/ui` = typecheck + lint + format:check + test; en `@capy/access` = typecheck + test; en `@capy/tokens` = typecheck. Debe quedar verde antes de cerrar.
+- **Gate:** `pnpm check` (desde `capy/` o por paquete). En `@capy/ui` y `@capy/access` = typecheck + lint + format:check + test; en `@capy/tokens` = typecheck + lint + format:check. Cada paquete tiene su `eslint.config.js`, `.prettierrc.json` y `.prettierignore` (copiados de `@capy/ui`, mismas versiones de devDeps: el lockfile no suma paquetes). Debe quedar verde antes de cerrar.
 - **CI:** `.github/workflows/ci.yml` corre en cada push y PR: `pnpm install --frozen-lockfile` + `pnpm check` + `pnpm build`. La versión de pnpm sale de `packageManager` del `package.json` raíz.
 - **Tests DOM:** además de los `*Logic.test.ts`, los `*.test.tsx` montan con `renderSuave` (`src/test/`, raíz `.capy-suave` + `user`) y chequean foco/ARIA/teclado y `await axe(container)` → `toHaveNoViolations()`. jsdom no trae `<dialog>`, `matchMedia`, `ResizeObserver` ni `scrollIntoView`: los polyfills están en `src/test/polyfills.ts` (breakpoints con `setMediaMatches`).
 - **Demo de ui:** `pnpm --filter @capy/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).

@@ -18,7 +18,7 @@ pnpm typecheck      # pnpm -r typecheck
 pnpm test
 pnpm build
 pnpm build:demo
-pnpm check          # gates completos (ui: typecheck + lint + format + test)
+pnpm check          # gates completos (ui/access: typecheck + lint + format + test; tokens: sin test)
 pnpm --filter @capy/ui dev      # demo de ui
 pnpm --filter @capy/access dev  # demo de access
 ```
