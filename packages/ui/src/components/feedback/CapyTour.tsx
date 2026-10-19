@@ -29,7 +29,11 @@ export type CapyTourProps = {
   open: boolean;
   /** Se llama al cerrar (X, Escape o "Listo") y cuando no hay pasos disponibles. */
   onClose: () => void;
-  /** Si se pasa, al cerrar se marca como visto en localStorage con esta clave (`true` = clave por defecto). */
+  /**
+   * Si se pasa, al cerrar se marca como visto en localStorage con esta clave (`true` = `capy:tour-seen`).
+   * Para aislar dos apps del mismo origen usá una clave con namespace, p. ej. `"tramites:tour-seen"`
+   * (las claves `*:tour-seen` heredan el `v2_tour_seen` viejo en la primera lectura).
+   */
   markSeen?: boolean | string;
   labels?: Partial<CapyTourLabels>;
 };

@@ -316,6 +316,9 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   const handleWrapMouseDown = (event: MouseEvent<HTMLDivElement>) => {
     if (isDisabled) return;
     const target = event.target as HTMLElement;
+    // El menú está portaleado pero sus eventos de React burbujean hasta acá: un mousedown en una
+    // opción no debe cerrar el menú antes de su click (si no, elegir con el mouse no hace nada).
+    if (menuRef.current?.contains(target)) return;
     // Los botones internos (quitar chip, limpiar) resuelven en su click; acá solo evitamos perder foco.
     if (target.closest("[data-capysel-action]")) {
       event.preventDefault();

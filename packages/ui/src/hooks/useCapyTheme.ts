@@ -8,10 +8,11 @@ import {
   type CSSProperties
 } from "react";
 import { useMediaQuery } from "./useMediaQuery";
+import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
 
 // Theming de Suave. El tema vive como data-theme en la raíz .capy-suave (scopeado,
 // no toca el theming de la app host). Claro/oscuro + acento + fuente, persistidos
-// en localStorage. Los valores reales de cada tema son tokens CSS (styles/suave.css).
+// en localStorage bajo `${namespace}:*` (default `capy:*`; ver storageLogic.ts). Los valores reales de cada tema son tokens CSS (styles/suave.css).
 export type CapyTheme = "light" | "dark";
 /** Lo que elige la persona: un tema fijo o `system` (sigue a `prefers-color-scheme` del SO). */
 export type CapyThemePreference = CapyTheme | "system";
@@ -21,10 +22,30 @@ export type CapyFontKey = "nunito" | "roboto" | "system";
 /** Movimiento: `auto` sigue al SO (prefers-reduced-motion); `reduced` lo apaga siempre. */
 export type CapyMotion = "auto" | "reduced";
 
-export const THEME_KEY = "v2_theme";
-export const ACCENT_KEY = "v2_accent";
-export const FONT_KEY = "v2_font";
-export const MOTION_KEY = "v2_motion";
+/** Preferencias del tema que se guardan. */
+export type CapyThemeStorageName = "theme" | "accent" | "font" | "motion";
+
+/** Claves de localStorage del tema para un namespace (default `capy` → `capy:theme`…). */
+export const themeStorageKeys = (namespace?: string): Record<CapyThemeStorageName, string> => ({
+  theme: storageKey(namespace, "theme"),
+  accent: storageKey(namespace, "accent"),
+  font: storageKey(namespace, "font"),
+  motion: storageKey(namespace, "motion")
+});
+
+/** Claves viejas (sin namespace): se migran a las nuevas en la primera lectura y se borran. */
+export const LEGACY_THEME_KEYS: Record<CapyThemeStorageName, string> = {
+  theme: "v2_theme",
+  accent: "v2_accent",
+  font: "v2_font",
+  motion: "v2_motion"
+};
+
+/* Claves del namespace por defecto (mismos nombres de siempre; antes valían `v2_*`). */
+export const THEME_KEY = themeStorageKeys().theme;
+export const ACCENT_KEY = themeStorageKeys().accent;
+export const FONT_KEY = themeStorageKeys().font;
+export const MOTION_KEY = themeStorageKeys().motion;
 
 /** Fuentes disponibles. Cambiar la familia es setear el token --capy-font. */
 export const FONTS: Record<CapyFontKey, string> = {
@@ -65,6 +86,17 @@ export const readStored = (key: string, fallback: string): string => {
   }
 };
 
+/**
+ * Lee una preferencia del tema de su namespace. Si quedó la clave vieja `v2_*` la migra antes (la
+ * toma el primer namespace que la lee: esas claves eran compartidas por todo el origen).
+ */
+const readThemeValue = (
+  namespace: string | undefined,
+  name: CapyThemeStorageName,
+  fallback: string
+): string =>
+  readWithLegacy(defaultStorage(), themeStorageKeys(namespace)[name], LEGACY_THEME_KEYS[name]) || fallback;
+
 const writeStored = (key: string, value: string): void => {
   try {
     localStorage.setItem(key, value);
@@ -80,9 +112,9 @@ export const isThemePreference = (v: string): v is CapyThemePreference => isThem
 export const resolveTheme = (preference: CapyThemePreference, systemDark: boolean): CapyTheme =>
   preference === "system" ? (systemDark ? "dark" : "light") : preference;
 
-/** Preferencia guardada (o `light`, el default de siempre). */
-export const readThemePreference = (): CapyThemePreference => {
-  const v = readStored(THEME_KEY, "light");
+/** Preferencia guardada en el namespace (o `light`, el default de siempre). Migra `v2_theme`. */
+export const readThemePreference = (namespace?: string): CapyThemePreference => {
+  const v = readThemeValue(namespace, "theme", "light");
   return isThemePreference(v) ? v : "light";
 };
 
@@ -114,25 +146,47 @@ export const CapyThemeContext = createContext<CapyThemeState>({
   toggleMotion: () => {}
 });
 
+export type CapyThemeStateOptions = {
+  /**
+   * Namespace de las claves de localStorage (default `capy` → `capy:theme`, `capy:accent`…).
+   * Dos apps Suave en el mismo origen pasan uno distinto para no pisarse las preferencias.
+   */
+  namespace?: string;
+};
+
 /** Crea el estado del tema (lo usa CapyShell; usalo directo si armás tu propia raíz). */
-export const useCapyThemeState = (): CapyThemeState => {
-  const [preference, setPreference] = useState<CapyThemePreference>(readThemePreference);
+export const useCapyThemeState = ({ namespace }: CapyThemeStateOptions = {}): CapyThemeState => {
+  const keys = useMemo(() => themeStorageKeys(namespace), [namespace]);
+  const [preference, setPreference] = useState<CapyThemePreference>(() => readThemePreference(namespace));
   const systemDark = useMediaQuery(DARK_SCHEME_QUERY);
   const theme = resolveTheme(preference, systemDark);
-  const [accent, setAccentState] = useState<string>(() => readStored(ACCENT_KEY, ""));
+  const [accent, setAccentState] = useState<string>(() => readThemeValue(namespace, "accent", ""));
   const [font, setFontState] = useState<CapyFontKey>(() => {
-    const v = readStored(FONT_KEY, "nunito");
+    const v = readThemeValue(namespace, "font", "nunito");
     return isFontKey(v) ? v : "nunito";
   });
   const [motion, setMotionState] = useState<CapyMotion>(() => {
-    const v = readStored(MOTION_KEY, "auto");
+    const v = readThemeValue(namespace, "motion", "auto");
     return isMotion(v) ? v : "auto";
   });
 
-  useEffect(() => writeStored(THEME_KEY, preference), [preference]);
-  useEffect(() => writeStored(ACCENT_KEY, accent), [accent]);
-  useEffect(() => writeStored(FONT_KEY, font), [font]);
-  useEffect(() => writeStored(MOTION_KEY, motion), [motion]);
+  // Si cambia el namespace, se releen sus valores antes de escribir: si no, los efectos de abajo
+  // guardarían en las claves nuevas las preferencias del namespace anterior.
+  const [loadedNamespace, setLoadedNamespace] = useState(namespace);
+  if (loadedNamespace !== namespace) {
+    setLoadedNamespace(namespace);
+    setPreference(readThemePreference(namespace));
+    setAccentState(readThemeValue(namespace, "accent", ""));
+    const f = readThemeValue(namespace, "font", "nunito");
+    setFontState(isFontKey(f) ? f : "nunito");
+    const m = readThemeValue(namespace, "motion", "auto");
+    setMotionState(isMotion(m) ? m : "auto");
+  }
+
+  useEffect(() => writeStored(keys.theme, preference), [keys, preference]);
+  useEffect(() => writeStored(keys.accent, accent), [keys, accent]);
+  useEffect(() => writeStored(keys.font, font), [keys, font]);
+  useEffect(() => writeStored(keys.motion, motion), [keys, motion]);
 
   const toggle = useCallback(() => setPreference(toggledPreference(theme)), [theme]);
   const setTheme = useCallback((t: CapyTheme) => setPreference(t), []);
