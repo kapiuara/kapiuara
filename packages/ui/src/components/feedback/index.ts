@@ -4,7 +4,7 @@ export type { CapyAlertProps, CapyAlertVariant } from "./CapyAlert";
 export { CapyToastContainer } from "./CapyToastContainer";
 export type { CapyToastContainerProps } from "./CapyToastContainer";
 export { capyToast, toastStore, createToastStore } from "./toastStore";
-export type { ToastItem, ToastStore, ToastVariant } from "./toastStore";
+export type { ToastItem, ToastStore, ToastStoreOptions, ToastVariant } from "./toastStore";
 export { CapySkeleton } from "./CapySkeleton";
 export type { CapySkeletonProps } from "./CapySkeleton";
 export { CapyFab } from "./CapyFab";
