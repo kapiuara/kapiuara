@@ -1,0 +1,53 @@
+/* CapyOfflineBanner: aviso flotante de conexión (tokens Suave, dark-safe). */
+.capy-suave .capy-offline-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: var(--capy-z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(520px, calc(100vw - 24px));
+  padding: 8px 14px;
+  border: 1px solid var(--capy-warning-border);
+  border-radius: 999px;
+  background: var(--capy-warning-bg);
+  color: var(--capy-warning);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: 0 8px 24px rgba(60, 55, 110, 0.18);
+  transform: translateX(-50%);
+  animation: capy-offline-in var(--capy-dur-base) var(--capy-ease);
+}
+.capy-suave .capy-offline-banner--restored {
+  border-color: var(--capy-success-border);
+  background: var(--capy-success-bg);
+  color: var(--capy-success);
+}
+.capy-suave .capy-offline-banner__icon {
+  flex: none;
+}
+.capy-suave .capy-offline-banner__text {
+  min-width: 0;
+}
+.capy-suave[data-theme="dark"] .capy-offline-banner {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+/* Móvil (breakpoint del shell): el rail pasa a barra inferior → el aviso va arriba, como los toasts. */
+@media (max-width: 768px) {
+  .capy-suave .capy-offline-banner {
+    top: calc(8px + env(safe-area-inset-top));
+    bottom: auto;
+    border-radius: 14px;
+  }
+}
+@keyframes capy-offline-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}

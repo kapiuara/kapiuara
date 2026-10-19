@@ -97,6 +97,16 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
+## Sin conexión
+
+`useOnlineStatus()` devuelve `{ online, since }` (eventos `online`/`offline` de la ventana; en SSR, conectado).
+`CapyOfflineBanner` lo usa para mostrar un aviso flotante mientras no hay conexión y uno breve al volver;
+con conexión no renderiza nada. Textos por `labels`, `forceOffline` para simular o para una verificación propia.
+
+```tsx
+<CapyShell overlays={<CapyOfflineBanner />}>…</CapyShell>
+```
+
 ## Fuente
 
 `src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--capy-font`).

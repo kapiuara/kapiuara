@@ -40,6 +40,14 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - Salidas que esperan a la animación: se derivan del CSS (Offcanvas lee las duraciones computadas con `maxTransitionMs`; el toast se elimina en su `animationend`, con `TOAST_LEAVE_MS` solo como red de seguridad).
 - Indicador deslizante (rail, tabs, ctxlist, segmented): **un solo motor**, `useSlidingIndicator` + `slidingIndicatorLogic.ts`, y **una sola regla CSS** compartida en `suave.css` (geometría, `is-visible`, `is-ready`); cada componente solo define radio/fondo/sombra. Primer posicionamiento sin transición (`is-ready`), luego anima.
 
+### Rendimiento
+
+- **Build por módulo** (`preserveModules`): `dist/index.js` + un `.js`/`.d.ts` por archivo de `src`. Un consumidor paga solo lo que importa (CapyButton solo: ~0,6 kB min). `suave.css` sigue siendo único.
+- **Reubicar overlays en scroll/resize:** siempre `onViewportChange(fn)` (`hooks/rafThrottle.ts`): un recálculo por frame, listeners pasivos, cleanup que cancela el frame. La medición inicial va sincrónica en el `useLayoutEffect`.
+- **Valores de contexto memoizados** (ej. `useCapyThemeState`): un objeto nuevo por render re-renderiza a todos los consumidores.
+- **Resize de columnas de CapyTable:** el borrador se pinta en el DOM por frame; `widths`/`onColumnWidthsChange` se confirman al soltar.
+- **Sin conexión:** `useOnlineStatus()` + `CapyOfflineBanner` (feedback). `navigator.onLine` solo garantiza red local, no que el servidor responda.
+
 ## Flujo de trabajo
 
 - **Gate:** `pnpm check` (desde `capy/` o por paquete). En `@capy/ui` = typecheck + lint + format:check + test; en `@capy/access` = typecheck + test; en `@capy/tokens` = typecheck. Debe quedar verde antes de cerrar.
