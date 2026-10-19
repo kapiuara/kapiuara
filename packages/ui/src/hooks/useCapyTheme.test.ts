@@ -1,5 +1,15 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { FONTS, isFontKey, isTheme, readStored, themeRootStyle } from "./useCapyTheme";
+import {
+  FONTS,
+  isFontKey,
+  isTheme,
+  isThemePreference,
+  readStored,
+  readThemePreference,
+  resolveTheme,
+  themeRootStyle,
+  toggledPreference
+} from "./useCapyTheme";
 
 describe("readStored", () => {
   beforeEach(() => localStorage.clear());
@@ -36,5 +46,32 @@ describe("themeRootStyle", () => {
       "--capy-font": FONTS.system,
       "--capy-primary": "#ff0000"
     });
+  });
+});
+
+describe("tema sistema", () => {
+  it("isThemePreference acepta light, dark y system", () => {
+    expect(isThemePreference("system")).toBe(true);
+    expect(isThemePreference("light")).toBe(true);
+    expect(isThemePreference("dark")).toBe(true);
+    expect(isThemePreference("sepia")).toBe(false);
+  });
+  it("resolveTheme: system sigue al SO; light/dark lo ignoran", () => {
+    expect(resolveTheme("system", true)).toBe("dark");
+    expect(resolveTheme("system", false)).toBe("light");
+    expect(resolveTheme("light", true)).toBe("light");
+    expect(resolveTheme("dark", false)).toBe("dark");
+  });
+  it("readThemePreference: guardado válido, si no light (default de siempre)", () => {
+    localStorage.clear();
+    expect(readThemePreference()).toBe("light");
+    localStorage.setItem("v2_theme", "system");
+    expect(readThemePreference()).toBe("system");
+    localStorage.setItem("v2_theme", "sepia");
+    expect(readThemePreference()).toBe("light");
+  });
+  it("toggledPreference: alterna sobre lo que se ve y queda explícito", () => {
+    expect(toggledPreference("dark")).toBe("light");
+    expect(toggledPreference("light")).toBe("dark");
   });
 });

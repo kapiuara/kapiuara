@@ -19,6 +19,7 @@ import {
 } from "./contextPanelLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
+import { withLabels } from "../labelsLogic";
 
 export type CapyContextPanelItem = {
   id: string;
@@ -79,6 +80,8 @@ export type CapyContextPanelProps = CapyContextSectionsProps & {
   collapseLabel?: string;
   /** `aria-label` del botón de reabrir cuando está plegado. */
   expandLabel?: string;
+  /** Textos fijos (handle de redimensionar). */
+  labels?: Partial<CapyContextPanelLabels>;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
   /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */
@@ -181,6 +184,10 @@ export const CapyContextSections = ({ sections, search, hint }: CapyContextSecti
   </>
 );
 
+export type CapyContextPanelLabels = { resize: string };
+
+export const DEFAULT_CONTEXT_PANEL_LABELS: CapyContextPanelLabels = { resize: "Redimensionar panel" };
+
 /** Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo). */
 export const CapyContextPanel = ({
   title,
@@ -196,8 +203,10 @@ export const CapyContextPanel = ({
   minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
   maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
   "aria-label": ariaLabel = "Panel contextual",
+  labels,
   ...body
 }: CapyContextPanelProps) => {
+  const tx = withLabels(DEFAULT_CONTEXT_PANEL_LABELS, labels);
   const [inner, setInner] = useState(defaultCollapsed ?? false);
   // null = untouched: the base CSS width applies.
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
@@ -269,7 +278,7 @@ export const CapyContextPanel = ({
           className="capy-ctxpanel__resize"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Redimensionar panel"
+          aria-label={tx.resize}
           aria-valuemin={minWidth}
           aria-valuemax={maxWidth}
           aria-valuenow={clampCtxPanelWidth(liveWidth ?? DEFAULT_CTXPANEL_WIDTH, minWidth, maxWidth)}

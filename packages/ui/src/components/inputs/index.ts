@@ -17,7 +17,8 @@ export { CapySwitch } from "./CapySwitch";
 export type { CapySwitchProps } from "./CapySwitch";
 export { CapyCheckCard, checkCardClasses } from "./CapyCheckCard";
 export type { CapyCheckCardProps } from "./CapyCheckCard";
-export { CapySelect, selectClasses } from "./CapySelect";
+export { CapySelect, selectClasses, DEFAULT_SELECT_LABELS } from "./CapySelect";
+export type { CapySelectLabels } from "./CapySelect";
 export type {
   CapySelectProps,
   CapySelectSize,
@@ -26,9 +27,15 @@ export type {
   CapySelectEntry
 } from "./CapySelect";
 export { CapyDatePicker } from "./CapyDatePicker";
+export { DEFAULT_CALENDAR_LABELS, monthTitle } from "./datePickerLogic";
+export type { CapyCalendarLabels } from "./datePickerLogic";
 export type { CapyDatePickerProps, CapyDatePickerTipo } from "./CapyDatePicker";
-export { CapyDateRangePicker } from "./CapyDateRangePicker";
-export type { CapyDateRange, CapyDateRangePickerProps } from "./CapyDateRangePicker";
+export { CapyDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./CapyDateRangePicker";
+export type {
+  CapyDateRange,
+  CapyDateRangePickerProps,
+  CapyDateRangePickerLabels
+} from "./CapyDateRangePicker";
 export { CapyDniInput, CapyCuitInput, CapyCurrencyInput } from "./CapyMaskedInput";
 export type { CapyDniInputProps, CapyCuitInputProps, CapyCurrencyInputProps } from "./CapyMaskedInput";
 export {
@@ -39,8 +46,8 @@ export {
   isValidCuit,
   parseCurrency
 } from "./maskLogic";
-export { CapyFileUpload } from "./CapyFileUpload";
-export type { CapyFileUploadProps } from "./CapyFileUpload";
+export { CapyFileUpload, DEFAULT_FILE_UPLOAD_LABELS } from "./CapyFileUpload";
+export type { CapyFileUploadProps, CapyFileUploadLabels } from "./CapyFileUpload";
 export { CapySegmented } from "./CapySegmented";
 export type {
   CapySegmentedColor,
@@ -52,8 +59,8 @@ export { CapyTextarea, textareaClasses } from "./CapyTextarea";
 export type { CapyTextareaFieldProps } from "./CapyTextarea";
 export { CapySlider, sliderClasses } from "./CapySlider";
 export type { CapySliderProps, CapySliderTone } from "./CapySlider";
-export { CapyNumberStepper, stepperClasses } from "./CapyNumberStepper";
-export type { CapyNumberStepperProps } from "./CapyNumberStepper";
+export { CapyNumberStepper, stepperClasses, DEFAULT_NUMBER_STEPPER_LABELS } from "./CapyNumberStepper";
+export type { CapyNumberStepperProps, CapyNumberStepperLabels } from "./CapyNumberStepper";
 export { CapyRating, ratingClasses } from "./CapyRating";
 export type { CapyRatingProps, CapyRatingSize } from "./CapyRating";
 export { CapyAutocomplete } from "./CapyAutocomplete";

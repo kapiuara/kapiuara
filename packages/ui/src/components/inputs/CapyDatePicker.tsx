@@ -1,8 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import {
-  MESES,
-  WEEKDAYS,
   buildDays,
   formatValue,
   hasCalendar,
@@ -11,8 +9,12 @@ import {
   pad,
   parseText,
   sameDay,
-  type CapyDatePickerTipo
+  type CapyDatePickerTipo,
+  DEFAULT_CALENDAR_LABELS,
+  monthTitle,
+  type CapyCalendarLabels
 } from "./datePickerLogic";
+import { withLabels } from "../labelsLogic";
 import { useCapyField } from "./CapyField";
 import { fieldControlProps } from "./fieldLogic";
 import "./CapyDatePicker.css";
@@ -32,6 +34,8 @@ export type CapyDatePickerProps = {
   name?: string;
   className?: string;
   "aria-label"?: string;
+  /** Textos del calendario (meses, días, botones). */
+  labels?: Partial<CapyCalendarLabels>;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
 };
@@ -60,8 +64,10 @@ export const CapyDatePicker = ({
   name,
   className,
   "aria-label": ariaLabel,
+  labels,
   ref
 }: CapyDatePickerProps) => {
+  const tx = withLabels(DEFAULT_CALENDAR_LABELS, labels);
   const field = useCapyField();
   const showCal = hasCalendar(tipo);
   const showTime = hasTime(tipo);
@@ -157,7 +163,7 @@ export const CapyDatePicker = ({
           type="button"
           className="capy-dp__toggle"
           disabled={disabled}
-          aria-label="Abrir selector"
+          aria-label={tx.openPicker}
           aria-expanded={open}
           onClick={() => setOpen((o) => !o)}
         >
@@ -173,26 +179,24 @@ export const CapyDatePicker = ({
                 <button
                   type="button"
                   className="capy-dp__nav"
-                  aria-label="Mes anterior"
+                  aria-label={tx.prevMonth}
                   onClick={() => shiftMonth(-1)}
                 >
                   <ChevronLeft size={15} strokeWidth={2.2} />
                 </button>
-                <span className="capy-dp__title">
-                  {MESES[view.getMonth()]} {view.getFullYear()}
-                </span>
+                <span className="capy-dp__title">{monthTitle(view, tx.months)}</span>
                 <button
                   type="button"
                   className="capy-dp__nav"
-                  aria-label="Mes siguiente"
+                  aria-label={tx.nextMonth}
                   onClick={() => shiftMonth(1)}
                 >
                   <ChevronRight size={15} strokeWidth={2.2} />
                 </button>
               </div>
               <div className="capy-dp__grid">
-                {WEEKDAYS.map((w) => (
-                  <div key={w} className="capy-dp__wd">
+                {tx.weekdays.map((w, i) => (
+                  <div key={i} className="capy-dp__wd">
                     {w}
                   </div>
                 ))}
@@ -223,7 +227,7 @@ export const CapyDatePicker = ({
                     setOpen(false);
                   }}
                 >
-                  Borrar
+                  {tx.clear}
                 </button>
                 <button
                   type="button"
@@ -234,7 +238,7 @@ export const CapyDatePicker = ({
                     pickDay(d);
                   }}
                 >
-                  Hoy
+                  {tx.today}
                 </button>
               </div>
             </div>

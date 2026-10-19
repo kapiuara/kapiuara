@@ -1,6 +1,13 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
-import { MESES, WEEKDAYS, buildDays, sameDay } from "./datePickerLogic";
+import {
+  buildDays,
+  DEFAULT_CALENDAR_LABELS,
+  monthTitle,
+  sameDay,
+  type CapyCalendarLabels
+} from "./datePickerLogic";
+import { withLabels } from "../labelsLogic";
 import {
   EMPTY_RANGE,
   formatRange,
@@ -18,6 +25,15 @@ import "./CapyDatePicker.css";
 
 export type { CapyDateRange };
 
+/** Textos del rango: los del calendario más la pista de qué punta se está eligiendo. */
+export type CapyDateRangePickerLabels = CapyCalendarLabels & { pickStart: string; pickEnd: string };
+
+export const DEFAULT_DATE_RANGE_LABELS: CapyDateRangePickerLabels = {
+  ...DEFAULT_CALENDAR_LABELS,
+  pickStart: "Elegí la fecha de inicio",
+  pickEnd: "Elegí la fecha de fin"
+};
+
 export type CapyDateRangePickerProps = {
   /** Rango actual (`from`/`to`). Se re-sincroniza cada vez que cambia (componente controlado). */
   value?: CapyDateRange;
@@ -29,6 +45,8 @@ export type CapyDateRangePickerProps = {
   name?: string;
   className?: string;
   "aria-label"?: string;
+  /** Textos del calendario y de la pista. */
+  labels?: Partial<CapyDateRangePickerLabels>;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
 };
@@ -50,8 +68,10 @@ export const CapyDateRangePicker = ({
   name,
   className,
   "aria-label": ariaLabel,
+  labels,
   ref
 }: CapyDateRangePickerProps) => {
+  const tx = withLabels(DEFAULT_DATE_RANGE_LABELS, labels);
   const field = useCapyField();
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<CapyDateRange>(value);
@@ -149,7 +169,7 @@ export const CapyDateRangePicker = ({
           type="button"
           className="capy-dp__toggle"
           disabled={disabled}
-          aria-label="Abrir selector"
+          aria-label={tx.openPicker}
           aria-expanded={open}
           onClick={() => (open ? close() : setOpen(true))}
         >
@@ -164,26 +184,24 @@ export const CapyDateRangePicker = ({
               <button
                 type="button"
                 className="capy-dp__nav"
-                aria-label="Mes anterior"
+                aria-label={tx.prevMonth}
                 onClick={() => shiftMonth(-1)}
               >
                 <ChevronLeft size={15} strokeWidth={2.2} />
               </button>
-              <span className="capy-dp__title">
-                {MESES[view.getMonth()]} {view.getFullYear()}
-              </span>
+              <span className="capy-dp__title">{monthTitle(view, tx.months)}</span>
               <button
                 type="button"
                 className="capy-dp__nav"
-                aria-label="Mes siguiente"
+                aria-label={tx.nextMonth}
                 onClick={() => shiftMonth(1)}
               >
                 <ChevronRight size={15} strokeWidth={2.2} />
               </button>
             </div>
             <div className="capy-dp__grid" onMouseLeave={() => setHover(null)}>
-              {WEEKDAYS.map((w) => (
-                <div key={w} className="capy-dp__wd">
+              {tx.weekdays.map((w, i) => (
+                <div key={i} className="capy-dp__wd">
                   {w}
                 </div>
               ))}
@@ -222,10 +240,10 @@ export const CapyDateRangePicker = ({
                   setOpen(false);
                 }}
               >
-                Borrar
+                {tx.clear}
               </button>
               <span className="capy-dp__hint" aria-live="polite">
-                {picking ? "Elegí la fecha de fin" : "Elegí la fecha de inicio"}
+                {picking ? tx.pickEnd : tx.pickStart}
               </span>
             </div>
           </div>

@@ -36,6 +36,7 @@ import {
 import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import "./CapySelect.css";
+import { withLabels } from "../labelsLogic";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
 
@@ -68,6 +69,8 @@ export interface CapySelectProps<T = unknown> {
   id?: string;
   className?: string;
   "aria-label"?: string;
+  /** Textos fijos (limpiar y quitar chip). */
+  labels?: Partial<CapySelectLabels>;
   /** Ref al elemento enfocable (el input si hay búsqueda; el combobox si no). */
   ref?: Ref<HTMLElement>;
 }
@@ -106,6 +109,15 @@ export const selectClasses = ({
  * Select de Suave: combobox ARIA nativo (sin dependencias). Menú portaleado a `.capy-suave`
  * (escapa tablas/overflow), búsqueda sin acentos, teclado completo, grupos y múltiple con chips.
  */
+export type CapySelectLabels = {
+  /** Botón que vacía la selección. */
+  clear: string;
+  /** Prefijo del quitar de cada chip en modo múltiple ("Quitar Medicina"). */
+  remove: string;
+};
+
+export const DEFAULT_SELECT_LABELS: CapySelectLabels = { clear: "Limpiar selección", remove: "Quitar" };
+
 export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   const {
     options,
@@ -126,8 +138,10 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     id,
     className,
     "aria-label": ariaLabel,
+    labels,
     ref
   } = props;
+  const tx = withLabels(DEFAULT_SELECT_LABELS, labels);
 
   const field = useCapyField();
   const autoId = useId();
@@ -482,7 +496,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
                 tabIndex={-1}
                 data-capysel-action
                 className="capysel__chip-x"
-                aria-label={`Quitar ${opt.label}`}
+                aria-label={`${tx.remove} ${opt.label}`}
                 disabled={isDisabled}
                 onClick={() => removeValue(opt.value)}
               >
@@ -544,7 +558,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
           tabIndex={-1}
           data-capysel-action
           className="capysel__clear"
-          aria-label="Limpiar selección"
+          aria-label={tx.clear}
           onClick={clearAll}
         >
           <X size={15} strokeWidth={2.4} aria-hidden="true" />

@@ -1,5 +1,6 @@
-import { Moon, RotateCcw, Sun, Zap, ZapOff } from "lucide-react";
-import { CapyButton, CapySkeleton, useCapyTheme } from "@capy/ui";
+import { useState } from "react";
+import { Monitor, Moon, RotateCcw, Sun, Zap, ZapOff } from "lucide-react";
+import { CapyButton, CapyDatePicker, CapyNumberStepper, CapySkeleton, useCapyTheme } from "@capy/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -14,28 +15,88 @@ const FONTS: { key: "nunito" | "roboto" | "system"; label: string }[] = [
  * vía useCapyTheme). Antes vivían en una barra arriba del shell; acá quedan en su lugar.
  */
 export const ConfigDemo = () => {
-  const { theme, setTheme, accent, setAccent, font, setFont, motion, setMotion } = useCapyTheme();
+  const { theme, preference, setPreference, accent, setAccent, font, setFont, motion, setMotion } =
+    useCapyTheme();
+  const [fecha, setFecha] = useState<Date | null>(null);
+  const [cantidad, setCantidad] = useState(1);
   return (
     <DemoPage
       title="Configuración"
-      subtitle="Apariencia: tema claro/oscuro, color de acento y tipografía. Se guardan en el navegador."
+      subtitle="Apariencia: tema claro/oscuro/sistema, color de acento y tipografía. Se guardan en el navegador."
     >
       <DemoCard title="Tema">
         <div className="capy-cluster">
           <CapyButton
-            variant={theme === "light" ? "primary" : "default"}
+            variant={preference === "light" ? "primary" : "default"}
+            aria-pressed={preference === "light"}
             icon={<Sun size={16} strokeWidth={2} />}
-            onClick={() => setTheme("light")}
+            onClick={() => setPreference("light")}
           >
             Claro
           </CapyButton>
           <CapyButton
-            variant={theme === "dark" ? "primary" : "default"}
+            variant={preference === "dark" ? "primary" : "default"}
+            aria-pressed={preference === "dark"}
             icon={<Moon size={16} strokeWidth={2} />}
-            onClick={() => setTheme("dark")}
+            onClick={() => setPreference("dark")}
           >
             Oscuro
           </CapyButton>
+          <CapyButton
+            variant={preference === "system" ? "primary" : "default"}
+            aria-pressed={preference === "system"}
+            icon={<Monitor size={16} strokeWidth={2} />}
+            onClick={() => setPreference("system")}
+          >
+            Sistema
+          </CapyButton>
+          <span className="demo-doc">
+            Se ve: {theme === "dark" ? "oscuro" : "claro"}
+            {preference === "system" ? " (lo decide prefers-color-scheme)" : ""}
+          </span>
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Textos fijos (labels)">
+        <p className="demo-doc" style={{ marginTop: 0 }}>
+          Los componentes con texto propio aceptan <code>labels</code> (se pisa por clave). Ejemplo en inglés:
+        </p>
+        <div className="capy-cluster" style={{ alignItems: "flex-start" }}>
+          <CapyDatePicker
+            aria-label="Date"
+            value={fecha}
+            onChange={setFecha}
+            placeholder="dd/mm/yyyy"
+            labels={{
+              openPicker: "Open calendar",
+              prevMonth: "Previous month",
+              nextMonth: "Next month",
+              clear: "Clear",
+              today: "Today",
+              months: [
+                "January",
+                "February",
+                "March",
+                "April",
+                "May",
+                "June",
+                "July",
+                "August",
+                "September",
+                "October",
+                "November",
+                "December"
+              ],
+              weekdays: ["M", "T", "W", "T", "F", "S", "S"]
+            }}
+          />
+          <CapyNumberStepper
+            aria-label="Quantity"
+            value={cantidad}
+            onChange={setCantidad}
+            min={0}
+            labels={{ decrease: "Decrease", increase: "Increase" }}
+          />
         </div>
       </DemoCard>
 
