@@ -1,16 +1,16 @@
-# ds-suave (nombre PROVISIONAL)
+# @capy/ui
 
 Design system **Suave**, extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
-CSS nativo propio scopeado bajo `.v2-suave` (tokens como custom properties). Sin Radix / Bootstrap /
+CSS nativo propio scopeado bajo `.capy-suave` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
-> El nombre `ds-suave` es un placeholder; se decide después (package.json, README, alias `@suave`).
+> Paquete privado del monorepo `capy`. El nombre/scope definitivo para publicar todavía no está decidido.
 
 ## Comandos
 
 | Comando                         | Qué hace                                                                     |
 | ------------------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@suave`      |
+| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@capy/ui`    |
 | `pnpm build`                    | Build de la LIBRERÍA: `dist/suave.js`, `dist/suave.css`, `dist/types/*.d.ts` |
 | `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                 |
 | `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                              |
@@ -30,23 +30,23 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 
 - Props tipadas explícitas (`XxxProps` exportado: los tipos SON el contrato). Defaults en los parámetros.
 - JSX runtime automático: no hace falta `import React`.
-- Nada hardcodeado inline: clases `.v2-*` en `src/styles/` usando tokens `--v2-*`. Inline sólo si es dinámico
+- Nada hardcodeado inline: clases `.capy-*` en `src/styles/` usando tokens `--capy-*`. Inline sólo si es dinámico
   (p. ej. la posición `left/top` del menú contextual).
 - Componentes de comportamiento sobre `<dialog>` nativo cuando aplique.
 - Tests: lógica pura exportada (ej. `buttonClasses`), colocados como `Xxx.test.ts`.
-- Todo CSS nuevo va anidado bajo `.v2-suave { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
-- Los overlays se montan DENTRO de `.v2-suave` (hijos del `V2Shell` o vía su prop `overlays`) para heredar tokens.
-- `.v2-row` ya existe (space-between); para filas con gap usá `.v2-cluster`.
+- Todo CSS nuevo va anidado bajo `.capy-suave { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
+- Los overlays se montan DENTRO de `.capy-suave` (hijos del `CapyShell` o vía su prop `overlays`) para heredar tokens.
+- `.capy-row` ya existe (space-between); para filas con gap usá `.capy-cluster`.
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 
 ## Consumo de estilos
 
-Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `V2Select.css`, `overlays.css`,
-`V2Offcanvas.css`, `feedback.css`, `navigation.css`, `V2Table.css`, etc.) se emite en UN solo archivo:
-`dist/suave.css`, expuesto como `ds-suave/styles.css`. Se importa una vez en la app host:
+Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `CapySelect.css`, `overlays.css`,
+`CapyOffcanvas.css`, `feedback.css`, `navigation.css`, `CapyTable.css`, etc.) se emite en UN solo archivo:
+`dist/suave.css`, expuesto como `@capy/ui/styles.css`. Se importa una vez en la app host:
 
 ```ts
-import "ds-suave/styles.css";
+import "@capy/ui/styles.css";
 import "@fontsource-variable/nunito"; // la fuente NO viene en el CSS de la lib
 ```
 
@@ -55,44 +55,44 @@ extrae a `suave.css`; `suave.js` no contiene imports de CSS.
 
 ## Shell composable (con y sin rail)
 
-`V2Shell` es la raíz `.v2-suave` (tema, acento, fuente, click derecho global) y compone
-`[rail?] [panel?] <main.v2-content>`. Rail y panel son props OPCIONALES e independientes.
+`CapyShell` es la raíz `.capy-suave` (tema, acento, fuente, click derecho global) y compone
+`[rail?] [panel?] <main.capy-content>`. Rail y panel son props OPCIONALES e independientes.
 
 ```tsx
-import { V2Shell, V2Rail, V2ContextSlot, V2PanelItem, V2PanelList } from "ds-suave";
-import "ds-suave/styles.css";            // + importá la fuente: @fontsource-variable/nunito
+import { CapyShell, CapyRail, CapyContextSlot, CapyPanelItem, CapyPanelList } from "@capy/ui";
+import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-variable/nunito
 
 // 1) Con rail + panel contextual
-<V2Shell
-  rail={<V2Rail brand="S" items={items} activeId={activeId} onSelect={go} />}
+<CapyShell
+  rail={<CapyRail brand="S" items={items} activeId={activeId} onSelect={go} />}
   panel={
-    <V2ContextSlot title="Personas">
-      <V2PanelList><V2PanelItem active>Listado</V2PanelItem></V2PanelList>
-    </V2ContextSlot>
+    <CapyContextSlot title="Personas">
+      <CapyPanelList><CapyPanelItem active>Listado</CapyPanelItem></CapyPanelList>
+    </CapyContextSlot>
   }
 >
   <Pagina />
-</V2Shell>
+</CapyShell>
 
 // 2) Sin rail, con panel (otra navegación va en el contenido)
-<V2Shell panel={<V2ContextSlot title="Sección">…</V2ContextSlot>}>
+<CapyShell panel={<CapyContextSlot title="Sección">…</CapyContextSlot>}>
   <MiTopNav />
   <Pagina />
-</V2Shell>
+</CapyShell>
 
 // 3) Sólo contenido
-<V2Shell><Pagina /></V2Shell>
+<CapyShell><Pagina /></CapyShell>
 ```
 
-- `V2Rail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
-- `V2ContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
-  Animación: el ancho colapsa 258px ↔ 44px (`.v2-ctxslot`), el panel entra con `v2-slide-in`.
-- `contextMenuItems` en `V2Shell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
+- `CapyRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
+- `CapyContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
+  Animación: el ancho colapsa 258px ↔ 44px (`.capy-ctxslot`), el panel entra con `capy-slide-in`.
+- `contextMenuItems` en `CapyShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
 ## Fuente
 
-`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--v2-font`).
+`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--capy-font`).
 El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
 importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).

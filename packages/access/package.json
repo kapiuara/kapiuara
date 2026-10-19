@@ -25,6 +25,7 @@
     "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
+    "check": "pnpm typecheck && pnpm test",
     "dev": "vite",
     "build:demo": "vite build"
   },
