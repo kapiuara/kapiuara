@@ -1,6 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
   applyRangeSelection,
+  buildCsv,
+  csvCell,
+  csvFileName,
+  csvHeaderOf,
+  filterRows,
+  filterColumnOptions,
+  filterSearchColumns,
+  isFilterActive,
+  filterTerms,
+  normalizeFilterText,
+  rowMatchesFilter,
   CHECKBOX_COL_WIDTH,
   rangeBetween,
   compareSortValues,
@@ -9,6 +20,7 @@ import {
   lastStickyIndex,
   clampColumnWidth,
   computeVisibleRange,
+  nextScrollWindow,
   effectiveColumnWidth,
   resizeColumn,
   toggleColumnVisibility,
@@ -303,5 +315,203 @@ describe("applyRangeSelection", () => {
   it("quita el tramo conservando lo de afuera", () => {
     const next = applyRangeSelection(new Set(["a", "b", "c", "z"]), ["b", "c"], false);
     expect([...next].sort()).toEqual(["a", "z"]);
+  });
+});
+
+describe("nextScrollWindow", () => {
+  const opts = { total: 1000, rowHeight: 46 };
+  const prev = { scrollTop: 46 * 100, viewHeight: 460 };
+  it("mismo rango visible: devuelve prev (misma referencia, el setState se saltea)", () => {
+    expect(nextScrollWindow(prev, { scrollTop: 46 * 100 + 5, viewHeight: 460 }, opts)).toBe(prev);
+    expect(nextScrollWindow(prev, { scrollTop: 46 * 100 + 45, viewHeight: 460 }, opts)).toBe(prev);
+  });
+  it("cambia la primera fila: devuelve next", () => {
+    const next = { scrollTop: 46 * 101, viewHeight: 460 };
+    expect(nextScrollWindow(prev, next, opts)).toBe(next);
+  });
+  it("cambia el alto visible y entra otra fila: devuelve next", () => {
+    const next = { scrollTop: 46 * 100, viewHeight: 470 };
+    expect(nextScrollWindow(prev, next, opts)).toBe(next);
+  });
+  it("cambia el alto visible sin cambiar el rango: devuelve prev", () => {
+    expect(nextScrollWindow(prev, { scrollTop: 46 * 100, viewHeight: 450 }, opts)).toBe(prev);
+  });
+  it("sin filas no hay rango que cambie: devuelve prev", () => {
+    expect(nextScrollWindow(prev, { scrollTop: 0, viewHeight: 900 }, { total: 0, rowHeight: 46 })).toBe(prev);
+  });
+  it("respeta el buffer recibido", () => {
+    const next = { scrollTop: 46 * 101, viewHeight: 460 };
+    expect(nextScrollWindow(prev, next, { ...opts, buffer: 0 })).toBe(next);
+  });
+});
+
+describe("csvCell", () => {
+  it("vacíos (null/undefined) → cadena vacía", () => {
+    expect(csvCell(null)).toBe("");
+    expect(csvCell(undefined)).toBe("");
+  });
+  it("números, booleanos y textos simples salen tal cual", () => {
+    expect(csvCell(12.5)).toBe("12.5");
+    expect(csvCell(-3)).toBe("-3");
+    expect(csvCell(true)).toBe("true");
+    expect(csvCell("Ana")).toBe("Ana");
+  });
+  it("fechas en ISO", () => {
+    expect(csvCell(new Date(Date.UTC(2026, 9, 18, 12)))).toBe("2026-10-18T12:00:00.000Z");
+  });
+  it("comillas, separador y saltos de línea van entre comillas (comillas duplicadas)", () => {
+    expect(csvCell('Dijo "hola"')).toBe('"Dijo ""hola"""');
+    expect(csvCell("Pérez, Ana")).toBe('"Pérez, Ana"');
+    expect(csvCell("a\nb")).toBe('"a\nb"');
+    expect(csvCell("a\r\nb")).toBe('"a\r\nb"');
+  });
+  it("el separador custom decide qué se cita", () => {
+    expect(csvCell("a;b", ";")).toBe('"a;b"');
+    expect(csvCell("a,b", ";")).toBe("a,b");
+  });
+  it("neutraliza fórmulas (= + - @ tab) en textos con un apóstrofo", () => {
+    expect(csvCell("=SUM(A1:A2)")).toBe("'=SUM(A1:A2)");
+    expect(csvCell("+54 11")).toBe("'+54 11");
+    expect(csvCell("-x")).toBe("'-x");
+    expect(csvCell("@cmd")).toBe("'@cmd");
+    expect(csvCell("\tx")).toBe("'\tx");
+    expect(csvCell('=HYPERLINK("x")')).toBe(`"'=HYPERLINK(""x"")"`);
+  });
+  it("textos que son números (negativos o con signo) no se tocan", () => {
+    expect(csvCell("-12.5")).toBe("-12.5");
+    expect(csvCell("+3")).toBe("+3");
+  });
+});
+
+describe("buildCsv", () => {
+  it("header + filas separadas por CRLF", () => {
+    expect(
+      buildCsv(
+        ["Legajo", "Nombre"],
+        [
+          ["A1", "Pérez, Ana"],
+          ["A2", null]
+        ]
+      )
+    ).toBe('Legajo,Nombre\r\nA1,"Pérez, Ana"\r\nA2,');
+  });
+  it("sin filas devuelve sólo el header", () => {
+    expect(buildCsv(["a", "b"], [])).toBe("a,b");
+  });
+  it("respeta el separador", () => {
+    expect(buildCsv(["a", "b"], [[1, "x;y"]], ";")).toBe('a;b\r\n1;"x;y"');
+  });
+});
+
+describe("csvHeaderOf", () => {
+  it("label de texto, si no la key", () => {
+    expect(csvHeaderOf({ key: "nombre", label: "Nombre" })).toBe("Nombre");
+    expect(csvHeaderOf({ key: "nombre", label: 42 })).toBe("42");
+    expect(csvHeaderOf({ key: "nombre", label: { type: "span" } })).toBe("nombre");
+  });
+});
+
+describe("csvFileName", () => {
+  it("agrega .csv si falta y usa el default", () => {
+    expect(csvFileName(undefined)).toBe("tabla.csv");
+    expect(csvFileName("alumnos")).toBe("alumnos.csv");
+    expect(csvFileName("alumnos.CSV")).toBe("alumnos.CSV");
+  });
+});
+
+describe("normalizeFilterText", () => {
+  it("minúsculas, sin acentos y sin espacios en los bordes", () => {
+    expect(normalizeFilterText("  ÁNGEL Pérez Ñandú ")).toBe("angel perez nandu");
+  });
+});
+
+describe("filterTerms", () => {
+  it("separa por espacios y normaliza; vacío → []", () => {
+    expect(filterTerms("  Ana   MEDICINA ")).toEqual(["ana", "medicina"]);
+    expect(filterTerms("   ")).toEqual([]);
+  });
+});
+
+describe("rowMatchesFilter", () => {
+  const values = ["A1001", "Ana Pérez", "Medicina", 2024, null, new Date(Date.UTC(2026, 0, 2))];
+  it("sin términos todo coincide", () => {
+    expect(rowMatchesFilter(values, [])).toBe(true);
+  });
+  it("cada término tiene que aparecer en alguna columna (Y entre términos)", () => {
+    expect(rowMatchesFilter(values, filterTerms("ana medicina"))).toBe(true);
+    expect(rowMatchesFilter(values, filterTerms("ana derecho"))).toBe(false);
+  });
+  it("ignora mayúsculas y acentos en ambos lados", () => {
+    expect(rowMatchesFilter(values, filterTerms("PEREZ"))).toBe(true);
+    expect(rowMatchesFilter(["Pérez"], filterTerms("pérez"))).toBe(true);
+  });
+  it("busca dentro del texto y en números", () => {
+    expect(rowMatchesFilter(values, filterTerms("1001"))).toBe(true);
+    expect(rowMatchesFilter(values, filterTerms("202"))).toBe(true);
+  });
+  it("un término no puede repartirse entre dos columnas", () => {
+    expect(rowMatchesFilter(["Ana", "Pérez"], filterTerms("anaperez"))).toBe(false);
+  });
+  it("vacíos no coinciden con nada", () => {
+    expect(rowMatchesFilter([null, undefined], filterTerms("null"))).toBe(false);
+  });
+});
+
+describe("filterRows", () => {
+  const rows = [
+    { id: 1, n: "Ana", c: "Medicina" },
+    { id: 2, n: "Bruno", c: "Derecho" },
+    { id: 3, n: "Ána", c: "Derecho" }
+  ];
+  const values = (r: (typeof rows)[number]) => [r.n, r.c];
+  it("sin texto devuelve las mismas filas (misma referencia)", () => {
+    expect(filterRows(rows, values, "  ")).toBe(rows);
+  });
+  it("filtra conservando el orden", () => {
+    expect(filterRows(rows, values, "ana").map((r) => r.id)).toEqual([1, 3]);
+    expect(filterRows(rows, values, "ana derecho").map((r) => r.id)).toEqual([3]);
+    expect(filterRows(rows, values, "zzz")).toEqual([]);
+  });
+});
+
+describe("filterSearchColumns", () => {
+  const cols = [
+    { key: "legajo" },
+    { key: "nombre" },
+    { key: "foto", filterable: false },
+    { key: "estado", filterable: true }
+  ];
+  it("sin columna (Todas): todas las que no se excluyen con filterable: false", () => {
+    expect(filterSearchColumns(cols, null).map((c) => c.key)).toEqual(["legajo", "nombre", "estado"]);
+  });
+  it("con una columna filtrable: sólo esa", () => {
+    expect(filterSearchColumns(cols, "nombre").map((c) => c.key)).toEqual(["nombre"]);
+  });
+  it("columna inexistente, oculta o no filtrable: vuelve a Todas", () => {
+    expect(filterSearchColumns(cols, "foto").map((c) => c.key)).toEqual(["legajo", "nombre", "estado"]);
+    expect(filterSearchColumns(cols, "zzz").map((c) => c.key)).toEqual(["legajo", "nombre", "estado"]);
+  });
+});
+
+describe("isFilterActive", () => {
+  it("activo sólo con texto que tenga algún término", () => {
+    expect(isFilterActive({ text: "", column: null })).toBe(false);
+    expect(isFilterActive({ text: "   ", column: "nombre" })).toBe(false);
+    expect(isFilterActive({ text: "ana", column: null })).toBe(true);
+  });
+});
+
+describe("filterColumnOptions", () => {
+  it("opciones del selector: columnas filtrables con su título (label de texto o key)", () => {
+    expect(
+      filterColumnOptions([
+        { key: "legajo", label: "Legajo" },
+        { key: "foto", label: "Foto", filterable: false },
+        { key: "estado", label: { type: "span" } }
+      ])
+    ).toEqual([
+      { value: "legajo", label: "Legajo" },
+      { value: "estado", label: "estado" }
+    ]);
   });
 });

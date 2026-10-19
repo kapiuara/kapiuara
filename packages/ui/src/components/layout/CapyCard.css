@@ -37,4 +37,23 @@
     margin-top: 0;
     padding: 12px 20px;
   }
+  /* responsive: la card es contenedor; los textos/acciones se reacomodan por su propio ancho. */
+  .capy-card--cq {
+    container: capy-card / inline-size;
+  }
+  @container capy-card (max-width: 359px) {
+    .capy-panelcard__head {
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .capy-panelcard__actions {
+      flex-wrap: wrap;
+    }
+    .capy-panelcard > .capy-card__foot {
+      flex-wrap: wrap;
+    }
+    .capy-panelcard > .capy-card__foot > * {
+      flex: 1 1 auto;
+    }
+  }
 }

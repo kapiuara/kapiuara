@@ -3,6 +3,8 @@ import { Bell, GraduationCap, LayoutGrid, List, Star, Trash2 } from "lucide-reac
 import { CapyCheckbox } from "../../src/components/inputs/CapyCheckbox";
 import { CapyCheckCard } from "../../src/components/inputs/CapyCheckCard";
 import { CapyDatePicker } from "../../src/components/inputs/CapyDatePicker";
+import { CapyDateRangePicker, type CapyDateRange } from "../../src/components/inputs/CapyDateRangePicker";
+import { CapyCuitInput, CapyCurrencyInput, CapyDniInput } from "../../src/components/inputs/CapyMaskedInput";
 import { CapyField } from "../../src/components/inputs/CapyField";
 import { CapyFileUpload } from "../../src/components/inputs/CapyFileUpload";
 import { CapyIconButton } from "../../src/components/inputs/CapyIconButton";
@@ -80,6 +82,14 @@ export const InputsDemo = () => {
   const [fecha, setFecha] = useState<Date | null>(null);
   const [hora, setHora] = useState<Date | null>(null);
   const [dt, setDt] = useState<Date | null>(new Date(2026, 9, 14, 9, 30));
+  const [rango, setRango] = useState<CapyDateRange>({
+    from: new Date(2026, 9, 5),
+    to: new Date(2026, 9, 16)
+  });
+  const [dni, setDni] = useState("12345678");
+  const [cuit, setCuit] = useState("");
+  const [cuitOk, setCuitOk] = useState(false);
+  const [monto, setMonto] = useState<number | null>(1234.56);
   const [radio, setRadio] = useState<"alumno" | "agente">("alumno");
   const [notif, setNotif] = useState(true);
   const [box, setBox] = useState<string[]>(["mat"]);
@@ -151,6 +161,34 @@ export const InputsDemo = () => {
                 placeholder="00.000.000"
               />
               <CapyInput label="Deshabilitado" disabled value="No editable" readOnly />
+            </div>
+          </DemoCard>
+
+          <DemoCard title="Con máscara (Argentina)">
+            <div className="capy-gal__sub">DNI · CUIT con dígito verificador · moneda es-AR</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyDniInput
+                label="Documento (DNI)"
+                value={dni}
+                onValueChange={setDni}
+                help={`Valor: "${dni}"`}
+              />
+              <CapyCuitInput
+                label="CUIT"
+                value={cuit}
+                onValueChange={(digits, valid) => {
+                  setCuit(digits);
+                  setCuitOk(valid);
+                }}
+                status={cuitOk ? "ok" : undefined}
+                help={cuitOk ? "CUIT válido" : "Probá 20-12345678-6 (válido) o 20-12345678-9"}
+              />
+              <CapyCurrencyInput
+                label="Importe"
+                value={monto}
+                onValueChange={setMonto}
+                help={`Valor: ${monto === null ? "null" : monto}`}
+              />
             </div>
           </DemoCard>
 
@@ -256,6 +294,15 @@ export const InputsDemo = () => {
               </CapyField>
               <CapyField label="Fecha y hora">
                 <CapyDatePicker tipo="datetime" value={dt} onChange={setDt} />
+              </CapyField>
+            </div>
+            <div className="capy-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyField
+                label="Período"
+                help={`Desde ${rango.from?.toLocaleDateString("es-AR") ?? "—"} hasta ${rango.to?.toLocaleDateString("es-AR") ?? "—"}`}
+              >
+                <CapyDateRangePicker value={rango} onChange={setRango} />
               </CapyField>
             </div>
             <div className="capy-gal__row">

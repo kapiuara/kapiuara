@@ -3,6 +3,7 @@ import { Copy, Eye, Pencil, Trash2 } from "lucide-react";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
 import { CapyTable, type Column, type MenuItem, type SortState } from "../../src/components/data/CapyTable";
 import { CapySkeleton } from "../../src/components/feedback/CapySkeleton";
+import { CapyCluster } from "../../src/components/layout/CapyCluster";
 import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
 import { DemoPage } from "./DemoPage";
 
@@ -15,6 +16,10 @@ type Alumno = {
   promedio: number | null;
   nota: string;
 };
+
+/* Contador de renders de celda (sólo demo): muestra que mover el scroll dentro del mismo rango no
+   re-renderiza y que, al cambiar el rango, sólo se renderizan las filas que entran. */
+const cellRenders = { count: 0 };
 
 const CARRERAS = ["Medicina", "Arquitectura", "Derecho", "Ingeniería", "Psicología"];
 const NOMBRES = [
@@ -158,6 +163,7 @@ export const DataDemo = () => {
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
+  const [renderCount, setRenderCount] = useState<number | null>(null);
   const [pickedSome, setPickedSome] = useState<number[]>([]);
 
   const rowMenu = (r: Alumno): MenuItem[] => [
@@ -177,6 +183,18 @@ export const DataDemo = () => {
   // Todas las pestañas parten de BASE con la MISMA config sticky (legajo/nombre clavadas): cambiar de
   // pestaña no reordena ni reflowea las columnas. Sticky convive bien con las filas expandibles.
   const sortable: Column<Alumno>[] = BASE.map((c) => ({ ...c, sortable: true }));
+  const counted = useMemo<Column<Alumno>[]>(
+    () =>
+      BASE.map((c) => ({
+        ...c,
+        sortable: true,
+        render: (r: Alumno) => {
+          cellRenders.count += 1;
+          return c.render ? c.render(r) : (r[c.key as keyof Alumno] as ReactNode);
+        }
+      })),
+    []
+  );
   const editable: Column<Alumno>[] = [
     ...BASE.slice(0, 3),
     {
@@ -278,8 +296,28 @@ export const DataDemo = () => {
     ),
     virtual: (
       <>
-        <p className="demo-doc">5.000 filas virtualizadas, ordenable.</p>
-        <CapyTable card columns={sortable} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
+        <p className="demo-doc">
+          5.000 filas virtualizadas, ordenable. El estado se guarda sólo cuando cambia el rango visible y las
+          filas están memoizadas: scrolleá y medí cuántas celdas se renderizaron.
+        </p>
+        <CapyCluster gap={10} align="center">
+          <CapyButton size="sm" onClick={() => setRenderCount(cellRenders.count)}>
+            Medir renders
+          </CapyButton>
+          <CapyButton
+            size="sm"
+            onClick={() => {
+              cellRenders.count = 0;
+              setRenderCount(0);
+            }}
+          >
+            Reiniciar
+          </CapyButton>
+          <span className="demo-doc" data-testid="cell-renders">
+            Celdas renderizadas: {renderCount ?? "—"}
+          </span>
+        </CapyCluster>
+        <CapyTable card columns={counted} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
       </>
     ),
     paging: (

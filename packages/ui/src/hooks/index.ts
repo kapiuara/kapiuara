@@ -2,8 +2,16 @@ export { useDragScroll } from "./useDragScroll";
 export type { UseDragScrollOptions } from "./useDragScroll";
 export { useGlobalRightClick } from "./useGlobalRightClick";
 export type { UseGlobalRightClickOptions } from "./useGlobalRightClick";
-export { FONTS, CapyThemeContext, themeRootStyle, useCapyTheme, useCapyThemeState } from "./useCapyTheme";
-export type { CapyFontKey, CapyMotion, CapyTheme, CapyThemeState } from "./useCapyTheme";
+export {
+  FONTS,
+  CapyThemeContext,
+  DARK_SCHEME_QUERY,
+  resolveTheme,
+  themeRootStyle,
+  useCapyTheme,
+  useCapyThemeState
+} from "./useCapyTheme";
+export type { CapyFontKey, CapyMotion, CapyTheme, CapyThemePreference, CapyThemeState } from "./useCapyTheme";
 export { clampMenuPosition } from "./rightClick";
 
 export { useUnsavedGuard, unsavedGuardHandler } from "./useUnsavedGuard";

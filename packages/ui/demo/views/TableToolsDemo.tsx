@@ -1,6 +1,10 @@
-import { useMemo } from "react";
-import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { useMemo, useState } from "react";
+import { CapyTable, type Column, type TableFilter } from "../../src/components/data/CapyTable";
+import { CapyTableFilter } from "../../src/components/data/CapyTableFilter";
+import { filterRows, filterSearchColumns } from "../../src/components/data/tableLogic";
+import { CapyBadge } from "../../src/components/display/CapyBadge";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
+import { CapySegmented } from "../../src/components/inputs/CapySegmented";
 import { usePersistentState } from "../../src/hooks/usePersistentState";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -63,8 +67,42 @@ const COLUMNS: Column<Persona>[] = [
   { key: "observaciones", label: "Observaciones", flex: true, minWidth: 160 }
 ];
 
+const SHORT_COLUMNS: Column<Persona>[] = [
+  { key: "legajo", label: "Legajo", width: 110, sticky: true, sortable: true },
+  { key: "nombre", label: "Nombre", width: 180, sortable: true },
+  { key: "carrera", label: "Carrera", width: 150, sortable: true },
+  { key: "sede", label: "Sede", width: 120 },
+  {
+    key: "estado",
+    label: "Estado",
+    width: 130,
+    // La celda muestra un badge: el filtro compara contra el texto del estado.
+    render: (r) => <CapyBadge dot>{r.estado}</CapyBadge>,
+    filterValue: (r) => r.estado
+  },
+  { key: "email", label: "Email", flex: true, minWidth: 200, filterable: false }
+];
+
 export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
+  const many = useMemo(() => makeRows(5000), []);
+  const [width, setWidth] = useState("full");
+  const [serverFilter, setServerFilter] = useState<TableFilter>({ text: "", column: null });
+  const [emitted, setEmitted] = useState(0);
+  // Filtro manejado por la pantalla: la tabla no muestra barra propia, sólo recibe `filter`.
+  const [extFilter, setExtFilter] = useState<TableFilter>({ text: "", column: null });
+  const [estado, setEstado] = useState("todos");
+  const porEstado = useMemo(
+    () => (estado === "todos" ? rows : rows.filter((r) => r.estado === estado)),
+    [rows, estado]
+  );
+  // La misma lógica de coincidencia, usada fuera de la tabla (p. ej. para un resumen).
+  const searchIn = filterSearchColumns(SHORT_COLUMNS, extFilter.column);
+  const coinciden = filterRows(
+    porEstado,
+    (r) => searchIn.map((c) => (c.filterValue ? c.filterValue(r) : r[c.key as keyof Persona])),
+    extFilter.text
+  ).length;
   // Visibilidad y anchos persistidos en localStorage: la preferencia de cada persona
   // sobrevive al refresh (igual que las tablas de UCU). Con key null quedarían en memoria.
   const [visibility, setVisibility, visReset] = usePersistentState<Record<string, boolean>>(
@@ -104,6 +142,87 @@ export const TableToolsDemo = () => {
           columnWidths={widths}
           onColumnWidthsChange={setWidths}
           maxHeight="52vh"
+        />
+      </DemoCard>
+      <DemoCard title="Filtro de la tabla, exportar CSV y modo tarjeta (mobileCards)">
+        <p style={{ margin: "0 0 10px" }}>
+          Atajo: `filterable` muestra la barra integrada. El filtro busca cada palabra en todas las columnas
+          visibles o en la elegida, sin mayúsculas ni acentos (“ana medicina”). Email queda fuera del filtro y
+          Estado (badge) filtra por su texto. El CSV baja lo filtrado y ordenado. Bajo 600px de ancho la tabla
+          pasa sola a tarjetas.
+        </p>
+        <div style={{ marginBottom: 10 }}>
+          <CapySegmented
+            aria-label="Ancho del contenedor"
+            items={[
+              { id: "full", label: "Ancho completo" },
+              { id: "narrow", label: "Angosto (360px)" }
+            ]}
+            value={width}
+            onChange={setWidth}
+          />
+        </div>
+        <div style={{ maxWidth: width === "narrow" ? 360 : undefined }}>
+          <CapyTable
+            columns={SHORT_COLUMNS}
+            rows={rows}
+            filterable
+            exportCsv={{ fileName: "alumnos" }}
+            mobileCards
+            selectable
+            renderSubComponent={(r) => <span>{r.observaciones}</span>}
+            maxHeight="52vh"
+          />
+        </div>
+      </DemoCard>
+      <DemoCard title="Filtro desde la UI de la pantalla (sin la barra de la tabla)">
+        <p style={{ margin: "0 0 10px" }}>
+          La pantalla arma su filtro: un segmentado propio por estado y la barra `CapyTableFilter` puesta
+          afuera, conectada al `filter` controlado de la tabla. Coinciden {coinciden} de {rows.length}.
+        </p>
+        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12, marginBottom: 12 }}>
+          <CapySegmented
+            aria-label="Estado"
+            items={[{ id: "todos", label: "Todos" }, ...ESTADOS.map((e) => ({ id: e, label: e }))]}
+            value={estado}
+            onChange={setEstado}
+          />
+          <CapyTableFilter
+            label="Buscar alumno"
+            value={extFilter}
+            onChange={setExtFilter}
+            columns={SHORT_COLUMNS}
+            count={{ shown: coinciden, total: porEstado.length }}
+          />
+        </div>
+        <CapyTable columns={SHORT_COLUMNS} rows={porEstado} filter={extFilter} maxHeight="40vh" />
+      </DemoCard>
+      <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">
+        <p style={{ margin: "0 0 10px" }}>
+          Emitido {emitted} {emitted === 1 ? "vez" : "veces"}: <code>{JSON.stringify(serverFilter)}</code>
+        </p>
+        <CapyTable
+          columns={SHORT_COLUMNS}
+          rows={rows.slice(0, 5)}
+          filterable
+          manualFilter
+          filter={serverFilter}
+          onFilterChange={(f) => {
+            setServerFilter(f);
+            setEmitted((n) => n + 1);
+          }}
+          maxHeight="30vh"
+        />
+      </DemoCard>
+      <DemoCard title="Filtro sobre la tabla virtual (5.000 filas)">
+        <CapyTable
+          columns={SHORT_COLUMNS}
+          rows={many}
+          filterable
+          exportCsv
+          selectable
+          virtual
+          maxHeight="40vh"
         />
       </DemoCard>
     </DemoPage>

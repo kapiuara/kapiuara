@@ -59,3 +59,24 @@ describe("gridProps", () => {
     });
   });
 });
+
+describe("gridProps responsive (container queries)", () => {
+  it("con cols: pasa las columnas por variables CSS en vez de gridTemplateColumns", () => {
+    expect(gridProps({ cols: 4, responsive: true })).toEqual({
+      className: "capy-gridx capy-gridx--cols",
+      style: { "--capy-grid-cols": 4, "--capy-grid-cols-md": 2 }
+    });
+  });
+  it("cols menor a 2: la variante media no supera cols", () => {
+    expect(gridProps({ cols: 1, responsive: true }).style).toEqual({
+      "--capy-grid-cols": 1,
+      "--capy-grid-cols-md": 1
+    });
+  });
+  it("sin cols: igual que sin responsive (auto-fit ya es fluido)", () => {
+    expect(gridProps({ min: 200, responsive: true })).toEqual(gridProps({ min: 200 }));
+  });
+  it("sin responsive no cambia nada", () => {
+    expect(gridProps({ cols: 3 }).style).toEqual({ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" });
+  });
+});

@@ -56,3 +56,29 @@
     }
   }
 }
+
+/* CapyDateRangePicker: tramo entre las puntas con el fondo suave del acento; las puntas usan --sel. */
+.capy-suave {
+  .capy-dp--range .capy-dp__day--in {
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    border-radius: 0;
+  }
+  /* Sin hueco horizontal entre días: el tramo se ve continuo. */
+  .capy-dp--range .capy-dp__grid {
+    column-gap: 0;
+  }
+  .capy-dp--range .capy-dp__day--start {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .capy-dp--range .capy-dp__day--end {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .capy-dp__hint {
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--capy-muted);
+  }
+}

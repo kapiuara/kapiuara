@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { buildDays, formatValue, maskInput, parseText, sameDay } from "./datePickerLogic";
+import {
+  buildDays,
+  DEFAULT_CALENDAR_LABELS,
+  formatValue,
+  maskInput,
+  monthTitle,
+  parseText,
+  sameDay
+} from "./datePickerLogic";
 
 const NOW = new Date(2026, 9, 14, 9, 30);
 
@@ -79,5 +87,18 @@ describe("sameDay", () => {
     expect(sameDay(new Date(2026, 0, 1, 1), new Date(2026, 0, 1, 23))).toBe(true);
     expect(sameDay(new Date(2026, 0, 1), new Date(2026, 0, 2))).toBe(false);
     expect(sameDay(null, new Date())).toBe(false);
+  });
+});
+
+describe("calendarios: textos", () => {
+  it("DEFAULT_CALENDAR_LABELS trae 12 meses y 7 días (arranca en lunes)", () => {
+    expect(DEFAULT_CALENDAR_LABELS.months).toHaveLength(12);
+    expect(DEFAULT_CALENDAR_LABELS.weekdays).toEqual(["L", "M", "X", "J", "V", "S", "D"]);
+    expect(DEFAULT_CALENDAR_LABELS.today).toBe("Hoy");
+  });
+  it("monthTitle usa los meses recibidos", () => {
+    expect(monthTitle(new Date(2026, 9, 18))).toBe("octubre 2026");
+    const en = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    expect(monthTitle(new Date(2026, 9, 18), en)).toBe("Oct 2026");
   });
 });

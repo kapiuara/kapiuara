@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { CapyButton } from "../inputs/CapyButton";
 import { selectedCountLabel } from "./bulkBarLogic";
 import "./CapyBulkBar.css";
+import { withLabels } from "../labelsLogic";
 
 export type CapyBulkBarProps = {
   /** Cantidad de filas seleccionadas. */
@@ -17,7 +18,13 @@ export type CapyBulkBarProps = {
   className?: string;
   /** Borde donde se clava la barra: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   placement?: "top" | "bottom";
+  /** Textos fijos (nombre de la región). */
+  labels?: Partial<CapyBulkBarLabels>;
 };
+
+export type CapyBulkBarLabels = { region: string };
+
+export const DEFAULT_BULK_BAR_LABELS: CapyBulkBarLabels = { region: "Acciones de selección" };
 
 /**
  * Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones
@@ -30,12 +37,13 @@ export const CapyBulkBar = ({
   clearLabel = "Limpiar",
   countLabel = selectedCountLabel,
   className,
-  placement = "bottom"
+  placement = "bottom",
+  labels
 }: CapyBulkBarProps) => (
   <div
     className={`capy-bulk-bar${placement === "top" ? " capy-bulk-bar--top" : ""}${className ? ` ${className}` : ""}`}
     role="region"
-    aria-label="Acciones de selección"
+    aria-label={withLabels(DEFAULT_BULK_BAR_LABELS, labels).region}
   >
     <span className="capy-bulk-bar__label" aria-live="polite">
       {countLabel(count)}

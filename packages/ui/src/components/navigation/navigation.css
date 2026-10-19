@@ -152,12 +152,22 @@
     color: var(--capy-primary-ink);
   }
   .capy-cpanel__stripbtn:focus-visible,
-  .capy-cpanel .capy-carrera__fold:focus-visible {
+  .capy-cpanel__fold:focus-visible {
     outline: 2px solid var(--capy-primary);
     outline-offset: 2px;
   }
-  .capy-cpanel .capy-carrera__fold,
-  .capy-ctxpanel .capy-carrera__fold {
+  /* Botón plegar/desplegar del panel (antes .capy-carrera__fold). */
+  .capy-cpanel__fold {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 7px;
+    border: 1.5px solid var(--capy-border);
+    background: var(--capy-card);
+    color: var(--capy-muted);
+    font-weight: 800;
+    font-size: 13px;
+    flex: none;
     cursor: pointer;
     display: flex;
     align-items: center;

@@ -9,8 +9,8 @@ export type {
   CapyRailSeparator,
   CapyRailVariant
 } from "./CapyRail";
-export { CapyContextSlot } from "./CapyContextSlot";
-export type { CapyContextSlotProps } from "./CapyContextSlot";
+export { CapyContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./CapyContextSlot";
+export type { CapyContextSlotProps, CapyContextSlotLabels } from "./CapyContextSlot";
 export {
   CapyPanelDivider,
   CapyPanelHint,
@@ -24,8 +24,8 @@ export type { CapyCardHeaderProps, CapyCardProps } from "./CapyCard";
 export { cardClasses, hasCardHeader } from "./cardLogic";
 export { CapyDivider, dividerClasses } from "./CapyDivider";
 export type { CapyDividerOrientation, CapyDividerProps } from "./CapyDivider";
-export { CapyAccountMenu } from "./CapyAccountMenu";
-export type { CapyAccountMenuProps, CapyAccountMenuUser } from "./CapyAccountMenu";
+export { CapyAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./CapyAccountMenu";
+export type { CapyAccountMenuProps, CapyAccountMenuUser, CapyAccountMenuLabels } from "./CapyAccountMenu";
 export { CapyAccessCard } from "./CapyAccessCard";
 export type { CapyAccessCardProps } from "./CapyAccessCard";
 export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";

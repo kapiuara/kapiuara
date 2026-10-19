@@ -132,3 +132,13 @@
     grid-template-columns: repeat(4, 1fr);
   }
 }
+
+/* Marco del demo de container queries de Card/Grid/PageHeader. */
+.rd-cq {
+  display: grid;
+  gap: 12px;
+  padding-bottom: 16px;
+}
+.rd-cq > .capy-gridx-cq {
+  padding: 0 16px;
+}

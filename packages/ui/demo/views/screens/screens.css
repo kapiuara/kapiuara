@@ -425,6 +425,91 @@
     flex: none;
   }
 
+  /* Panel de carrera del demo (antes .capy-carrera* en la librería: es dominio de UCU, no Suave). */
+  .scr-carrera {
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+    animation: capy-slide-in var(--capy-dur-fast) ease-out;
+  }
+  .scr-carrera__head {
+    position: relative;
+    padding: 16px 17px 14px;
+    background: var(--capy-surface);
+    border-bottom: 1px solid var(--capy-line);
+  }
+  .scr-carrera__title {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .scr-carrera__name {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+  }
+  .scr-carrera__icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 9px;
+    background: var(--capy-card);
+    color: var(--capy-primary-ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .scr-carrera__name b {
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--capy-ink);
+    line-height: 1.1;
+  }
+  .scr-carrera__row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 9px;
+    flex-wrap: wrap;
+  }
+  .scr-carrera__meta {
+    font-weight: 600;
+    font-size: 11px;
+    color: var(--capy-ink-3);
+    margin-top: 6px;
+  }
+  .scr-carrera__body {
+    padding: 14px 17px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: auto;
+    flex: 1;
+  }
+  /* Panel plegado (tira): el avance va en un badge derecho y legible (el nombre va en el
+     tooltip del ícono, no rotado de costado). */
+  .scr-carrera-strip {
+    width: 58px;
+    flex: none;
+    padding: 14px 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    animation: capy-slide-in var(--capy-dur-fast) ease-out;
+  }
+  .scr-carrera-strip__av {
+    font-weight: 800;
+    font-size: 11px;
+    color: var(--capy-primary-ink);
+    background: var(--capy-primary-soft);
+    border-radius: 8px;
+    padding: 4px 7px;
+  }
+
   /* Panel de carrera (dentro del cuerpo): plegar/desplegar anima el ancho de la columna. */
   .scr-carrera-wrap {
     display: flex;
@@ -432,11 +517,11 @@
     min-height: 0;
     overflow: hidden;
   }
-  .scr-carrera-wrap > .capy-carrera {
+  .scr-carrera-wrap > .scr-carrera {
     flex: none;
     width: 320px;
   }
-  .scr-carrera-wrap > .capy-carrera-strip {
+  .scr-carrera-wrap > .scr-carrera-strip {
     flex: none;
   }
   @media (min-width: 1101px) {
@@ -448,13 +533,13 @@
     .capy-detail-body {
       transition: none;
     }
-    .scr-carrera-wrap > .capy-carrera,
-    .scr-carrera-wrap > .capy-carrera-strip {
+    .scr-carrera-wrap > .scr-carrera,
+    .scr-carrera-wrap > .scr-carrera-strip {
       animation: none;
     }
   }
   @media (max-width: 1100px) {
-    .scr-carrera-wrap > .capy-carrera {
+    .scr-carrera-wrap > .scr-carrera {
       width: auto;
       flex: 1;
     }

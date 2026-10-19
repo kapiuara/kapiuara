@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./overlays.css";
+import { withLabels } from "../labelsLogic";
 
 export type CapyShapeSheetProps = {
   /** Título del panel abierto. */
@@ -13,6 +14,8 @@ export type CapyShapeSheetProps = {
   height?: number;
   /** aria-label del FAB. */
   label?: string;
+  /** Textos fijos (botón cerrar). */
+  labels?: Partial<CapyShapeSheetLabels>;
 };
 
 /** ¿La tecla cierra el panel? */
@@ -26,13 +29,19 @@ export const isOutsideTarget = (root: Node | null, target: EventTarget | null): 
  * "Container transform": el FAB circular se TRANSFORMA en panel (tamaño + radio + color).
  * Cierra con el botón, con click fuera y con Escape.
  */
+export type CapyShapeSheetLabels = { close: string };
+
+export const DEFAULT_SHAPE_SHEET_LABELS: CapyShapeSheetLabels = { close: "Cerrar" };
+
 export const CapyShapeSheet = ({
   title,
   children,
   width = 300,
   height = 250,
-  label = "Abrir"
+  label = "Abrir",
+  labels
 }: CapyShapeSheetProps) => {
+  const tx = withLabels(DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -77,7 +86,7 @@ export const CapyShapeSheet = ({
             type="button"
             className="capy-shape__close"
             onClick={() => setOpen(false)}
-            aria-label="Cerrar"
+            aria-label={tx.close}
           >
             <Minus size={16} strokeWidth={2.4} />
           </button>

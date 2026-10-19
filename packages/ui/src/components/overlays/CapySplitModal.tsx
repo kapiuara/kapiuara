@@ -12,6 +12,7 @@ import {
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
 import "./CapySplitModal.css";
+import { withLabels } from "../labelsLogic";
 
 export type CapySplitModalAside = {
   /** Controlled visibility of the aside. */
@@ -28,7 +29,15 @@ export type CapySplitModalAside = {
   closeLabel?: string;
 };
 
-export type CapySplitModalProps = CapyModalProps & { aside?: CapySplitModalAside };
+export type CapySplitModalLabels = { closePanel: string };
+
+export const DEFAULT_SPLIT_MODAL_LABELS: CapySplitModalLabels = { closePanel: "Cerrar panel" };
+
+export type CapySplitModalProps = CapyModalProps & {
+  aside?: CapySplitModalAside;
+  /** Textos fijos (cerrar del panel lateral sin `closeLabel`). */
+  labels?: Partial<CapySplitModalLabels>;
+};
 
 /**
  * Modal Suave con un panel lateral opcional ("Desglose"). Con `aside` ausente o
@@ -50,6 +59,7 @@ export const CapySplitModal = ({
   closeOnBackdrop = true,
   closeOnEscape = true,
   closeLabel = "Cerrar",
+  labels,
   ariaLabel,
   ariaLabelledBy,
   aside
@@ -112,7 +122,7 @@ export const CapySplitModal = ({
                 type="button"
                 className="capy-modal__x"
                 onClick={aside.onClose}
-                aria-label={aside.closeLabel ?? "Cerrar panel"}
+                aria-label={aside.closeLabel ?? withLabels(DEFAULT_SPLIT_MODAL_LABELS, labels).closePanel}
               >
                 <X size={17} strokeWidth={2.2} />
               </button>

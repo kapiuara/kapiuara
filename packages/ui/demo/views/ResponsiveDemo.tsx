@@ -5,10 +5,15 @@ import { CapyButton } from "../../src/components/inputs/CapyButton";
 import { CapyField } from "../../src/components/inputs/CapyField";
 import { CapyInput } from "../../src/components/inputs/CapyInput";
 import { CapyBadge } from "../../src/components/display/CapyBadge";
+import { CapyTag } from "../../src/components/display/CapyTag";
+import { CapySwitch } from "../../src/components/inputs/CapySwitch";
 import { CapyStat } from "../../src/components/display/CapyStat";
 import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyCard } from "../../src/components/layout/CapyCard";
+import { CapyPageHeader } from "../../src/components/layout/CapyPageHeader";
 import { CapyGrid } from "../../src/components/layout/CapyGrid";
 import { CapyStack } from "../../src/components/layout/CapyStack";
+import { CapyCluster } from "../../src/components/layout/CapyCluster";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 import "./ResponsiveDemo.css";
@@ -37,6 +42,8 @@ const ROWS: Enrollment[] = [
   { id: 4, student: "Diego Ruiz", program: "Ingeniería", status: "Baja", amount: "$ 0" }
 ];
 
+const COARSE_POINTER_QUERY = "(pointer: coarse)";
+
 const STATUS_VARIANT = { Activa: "success", Pendiente: "warning", Baja: "danger" } as const;
 
 const COLUMNS: Column<Enrollment>[] = [
@@ -55,6 +62,9 @@ const COLUMNS: Column<Enrollment>[] = [
 export const ResponsiveDemo = () => {
   const [width, setWidth] = useState<WidthKey>("mobile");
   const windowIsMobile = useMediaQuery(SHELL_MOBILE_QUERY);
+  const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
+  const [tags, setTags] = useState(["Medicina", "Derecho", "Arquitectura"]);
+  const [notify, setNotify] = useState(true);
   const current = WIDTHS.find((w) => w.key === width) ?? WIDTHS[0];
 
   return (
@@ -137,6 +147,54 @@ export const ResponsiveDemo = () => {
         </CapyStack>
       </DemoCard>
 
+      <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
+        <CapyStack gap={12}>
+          <p className="rd-note">
+            Mismo marco: <code>CapyPageHeader</code> (bajo 560px las acciones bajan),{" "}
+            <code>CapyGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
+            <code>CapyCard responsive</code> (bajo 360px apila header y pie).
+          </p>
+          <div className="rd-stage">
+            <div className="rd-frame rd-cq" style={current?.px ? { maxWidth: current.px } : undefined}>
+              <CapyPageHeader
+                title="Inscripciones 2027"
+                subtitle="Resumen del ciclo lectivo"
+                sticky={false}
+                collapseOnScroll={false}
+                actions={
+                  <>
+                    <CapyButton>Exportar</CapyButton>
+                    <CapyButton variant="primary" icon={<Plus size={16} />}>
+                      Nueva inscripción
+                    </CapyButton>
+                  </>
+                }
+              />
+              <CapyGrid responsive cols={4}>
+                {["Medicina", "Derecho", "Arquitectura", "Ingeniería"].map((carrera) => (
+                  <CapyCard
+                    key={carrera}
+                    responsive
+                    title={carrera}
+                    actions={<CapyBadge variant="success">Abierta</CapyBadge>}
+                    footer={
+                      <>
+                        <CapyButton size="sm">Ver</CapyButton>
+                        <CapyButton size="sm" variant="primary">
+                          Inscribir
+                        </CapyButton>
+                      </>
+                    }
+                  >
+                    <span className="rd-note">Cupo 120 · 86 inscriptos</span>
+                  </CapyCard>
+                ))}
+              </CapyGrid>
+            </div>
+          </div>
+        </CapyStack>
+      </DemoCard>
+
       <DemoCard title="Hook useMediaQuery (ventana)">
         <p className="rd-note">
           Este indicador mide la <strong>ventana</strong> del navegador, es independiente del marco de arriba.
@@ -147,6 +205,34 @@ export const ResponsiveDemo = () => {
             {windowIsMobile ? "Ventana en modo móvil" : "Ventana en modo escritorio"}
           </CapyBadge>
         </p>
+      </DemoCard>
+
+      <DemoCard title="Táctil (pointer: coarse)">
+        <p className="rd-note">
+          Con dedo los objetivos llegan a 44px (<code>--capy-tap</code>): los controles crecen y los íconos
+          chicos (quitar tag, cerrar, acciones de fila) suman un área invisible sin cambiar su tamaño visual.
+          Probalo con la emulación táctil de DevTools.
+        </p>
+        <p>
+          <code>{COARSE_POINTER_QUERY}</code>{" "}
+          <CapyBadge variant={coarsePointer ? "warning" : "success"}>
+            {coarsePointer ? "Puntero grueso (táctil)" : "Puntero fino (mouse)"}
+          </CapyBadge>
+        </p>
+        <CapyCluster gap={10} align="center">
+          <CapyButton size="sm">Botón sm</CapyButton>
+          <CapyButton variant="primary">Botón md</CapyButton>
+          <CapySwitch
+            aria-label="Notificaciones"
+            checked={notify}
+            onChange={(e) => setNotify(e.target.checked)}
+          />
+          {tags.map((t) => (
+            <CapyTag key={t} onRemove={() => setTags((prev) => prev.filter((x) => x !== t))}>
+              {t}
+            </CapyTag>
+          ))}
+        </CapyCluster>
       </DemoCard>
     </DemoPage>
   );
