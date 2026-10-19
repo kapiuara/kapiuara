@@ -1,0 +1,182 @@
+import { screen, within } from "@testing-library/react";
+import { useState } from "react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderSuave } from "../../test/renderSuave";
+import { CapyDatePicker } from "./CapyDatePicker";
+import { CapyDateRangePicker, type CapyDateRange } from "./CapyDateRangePicker";
+
+// Sólo se falsea `Date` (no los timers): "hoy" fijo sin tocar a user-event.
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  vi.setSystemTime(new Date(2026, 9, 21, 10, 0));
+});
+afterEach(() => vi.useRealTimers());
+
+const Owner = ({
+  initial = new Date(2026, 9, 19),
+  onChange
+}: {
+  initial?: Date | null;
+  onChange?: (d: Date | null) => void;
+}) => {
+  const [value, setValue] = useState<Date | null>(initial);
+  return (
+    <CapyDatePicker
+      aria-label="Fecha"
+      value={value}
+      onChange={(d) => {
+        setValue(d);
+        onChange?.(d);
+      }}
+    />
+  );
+};
+
+const openWithButton = async (user: ReturnType<typeof renderSuave>["user"]) => {
+  await user.click(screen.getByRole("button", { name: "Abrir selector" }));
+};
+
+describe("CapyDatePicker (DOM)", () => {
+  it("grilla con semántica de grid, días con fecha completa, selección y hoy", async () => {
+    const { user } = renderSuave(<Owner />);
+    await openWithButton(user);
+    const grid = screen.getByRole("grid", { name: "octubre 2026" });
+    expect(within(grid).getAllByRole("row")).toHaveLength(7);
+    expect(within(grid).getAllByRole("columnheader")[0]).toHaveAccessibleName("lunes");
+    const sel = screen.getByRole("gridcell", { name: "lunes 19 de octubre de 2026" });
+    expect(sel).toHaveAttribute("aria-selected", "true");
+    const today = screen.getByRole("gridcell", { name: "miércoles 21 de octubre de 2026" });
+    expect(today).toHaveAttribute("aria-current", "date");
+    expect(today).toHaveAttribute("aria-selected", "false");
+  });
+
+  it("al abrir con el botón enfoca el día elegido (roving tabindex)", async () => {
+    const { user } = renderSuave(<Owner />);
+    await openWithButton(user);
+    const sel = screen.getByRole("gridcell", { name: "lunes 19 de octubre de 2026" });
+    expect(sel).toHaveFocus();
+    expect(sel).toHaveAttribute("tabindex", "0");
+    expect(screen.getByRole("gridcell", { name: "martes 20 de octubre de 2026" })).toHaveAttribute(
+      "tabindex",
+      "-1"
+    );
+  });
+
+  it("sin valor, al abrir enfoca hoy", async () => {
+    const { user } = renderSuave(<Owner initial={null} />);
+    await openWithButton(user);
+    expect(screen.getByRole("gridcell", { name: "miércoles 21 de octubre de 2026" })).toHaveFocus();
+  });
+
+  it("flechas, Home/End y PageUp/PageDown mueven el foco y cambian de mes en los bordes", async () => {
+    const { user } = renderSuave(<Owner />);
+    await openWithButton(user);
+    await user.keyboard("{ArrowRight}");
+    expect(screen.getByRole("gridcell", { name: "martes 20 de octubre de 2026" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("gridcell", { name: "martes 27 de octubre de 2026" })).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(screen.getByRole("gridcell", { name: "domingo 1 de noviembre de 2026" })).toHaveFocus();
+    expect(screen.getByRole("grid", { name: "noviembre 2026" })).toBeInTheDocument();
+    await user.keyboard("{Home}");
+    expect(screen.getByRole("gridcell", { name: "lunes 26 de octubre de 2026" })).toHaveFocus();
+    expect(screen.getByRole("grid", { name: "octubre 2026" })).toBeInTheDocument();
+    await user.keyboard("{PageDown}");
+    expect(screen.getByRole("gridcell", { name: "jueves 26 de noviembre de 2026" })).toHaveFocus();
+    await user.keyboard("{Shift>}{PageUp}{/Shift}");
+    expect(screen.getByRole("grid", { name: "noviembre 2025" })).toBeInTheDocument();
+    expect(screen.getByRole("gridcell", { name: "miércoles 26 de noviembre de 2025" })).toHaveFocus();
+    await user.keyboard("{PageUp}");
+    expect(screen.getByRole("gridcell", { name: "domingo 26 de octubre de 2025" })).toHaveFocus();
+  });
+
+  it("Enter elige el día, cierra y devuelve el foco al campo sin reabrir", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(<Owner onChange={onChange} />);
+    await openWithButton(user);
+    await user.keyboard("{ArrowRight}{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 20));
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveFocus();
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveValue("20/10/2026");
+  });
+
+  it("Espacio también elige", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(<Owner onChange={onChange} />);
+    await openWithButton(user);
+    await user.keyboard("{ArrowLeft}[Space]");
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 18));
+  });
+
+  it("Escape cierra sin cambiar el valor y devuelve el foco al campo", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(<Owner onChange={onChange} />);
+    await openWithButton(user);
+    await user.keyboard("{ArrowRight}{Escape}");
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(onChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveFocus();
+  });
+
+  it("desde el campo, Flecha abajo abre y entra a la grilla", async () => {
+    const { user } = renderSuave(<Owner />);
+    await user.click(screen.getByRole("textbox", { name: "Fecha" }));
+    // Abrir por foco/click deja el foco en el campo para poder tipear.
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("gridcell", { name: "lunes 19 de octubre de 2026" })).toHaveFocus();
+  });
+
+  it("no tiene violaciones de axe con el calendario abierto", async () => {
+    const { user, container } = renderSuave(<Owner />);
+    await openWithButton(user);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+const RangeOwner = ({ onChange }: { onChange?: (r: CapyDateRange) => void }) => {
+  const [value, setValue] = useState<CapyDateRange>({ from: null, to: null });
+  return (
+    <CapyDateRangePicker
+      aria-label="Período"
+      value={value}
+      onChange={(r) => {
+        setValue(r);
+        onChange?.(r);
+      }}
+    />
+  );
+};
+
+describe("CapyDateRangePicker (DOM)", () => {
+  it("comparte la grilla accesible: teclado para elegir inicio y fin", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(<RangeOwner onChange={onChange} />);
+    await openWithButton(user);
+    const today = screen.getByRole("gridcell", { name: "miércoles 21 de octubre de 2026" });
+    expect(today).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(today).toHaveAttribute("aria-selected", "true");
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(onChange).toHaveBeenLastCalledWith({ from: new Date(2026, 9, 21), to: new Date(2026, 9, 28) });
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Período" })).toHaveFocus();
+  });
+
+  it("Escape cierra y devuelve el foco al campo", async () => {
+    const { user } = renderSuave(<RangeOwner />);
+    await openWithButton(user);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Período" })).toHaveFocus();
+  });
+
+  it("no tiene violaciones de axe con el calendario abierto", async () => {
+    const { user, container } = renderSuave(<RangeOwner />);
+    await openWithButton(user);
+    await user.keyboard("{Enter}{ArrowRight}");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

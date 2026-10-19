@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import {
-  buildDays,
   formatValue,
   hasCalendar,
   hasTime,
@@ -16,7 +15,9 @@ import {
 } from "./datePickerLogic";
 import { withLabels } from "../labelsLogic";
 import { useCapyField } from "./CapyField";
-import { fieldControlProps } from "./fieldLogic";
+import { assignRef, fieldControlProps } from "./fieldLogic";
+import { CapyCalendarGrid } from "./CapyCalendarGrid";
+import { useCalendarFocus } from "./useCalendarFocus";
 import "./CapyDatePicker.css";
 
 export type { CapyDatePickerTipo };
@@ -53,6 +54,8 @@ const MINUTES = Array.from({ length: 60 }, (_, m) => m);
  * Date picker propio (sin librería): calendario + hora, Suave y dark-aware.
  * Se puede ELEGIR con el picker o TIPEAR (máscara dd/mm/aaaa, hh:mm; se parsea al salir del campo).
  * Controlado: si `value` cambia desde afuera, el texto, la selección y el mes visible se sincronizan.
+ * Teclado: abrir con el botón (o Flecha abajo en el campo) enfoca el día elegido (u hoy) en la grilla;
+ * Escape cierra y devuelve el foco al campo.
  */
 export const CapyDatePicker = ({
   tipo = "fecha",
@@ -77,6 +80,7 @@ export const CapyDatePicker = ({
   const [text, setText] = useState(() => formatValue(value, tipo));
   const [view, setView] = useState<Date>(() => value ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
+  const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
 
   // Sincroniza con `value` durante el render (patrón recomendado por React, sin efecto ni parpadeo).
   const valueKey = value ? value.getTime() : null;
@@ -124,7 +128,7 @@ export const CapyDatePicker = ({
     const d = new Date(date);
     if (showTime) d.setHours(base.getHours(), base.getMinutes());
     commit(d);
-    if (!showTime) setOpen(false);
+    if (!showTime) returnFocus();
   };
 
   const pickTime = (hh: number | null, mm: number | null) => {
@@ -134,15 +138,16 @@ export const CapyDatePicker = ({
     commit(d);
   };
 
-  const today = new Date();
-  const cells = buildDays(view.getFullYear(), view.getMonth());
   const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
 
   return (
     <div className={["capy-dp", className].filter(Boolean).join(" ")} ref={rootRef}>
       <div className="capy-dp__field">
         <input
-          ref={ref}
+          ref={(el) => {
+            inputRef.current = el;
+            assignRef(ref, el);
+          }}
           {...fieldControlProps(field, { id })}
           name={name}
           className="capy-input capy-dp__input"
@@ -153,10 +158,14 @@ export const CapyDatePicker = ({
           autoComplete="off"
           inputMode="numeric"
           onChange={(e) => setText(maskInput(e.target.value, tipo))}
-          onFocus={() => setOpen(true)}
+          onFocus={openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
             if (e.key === "Escape") setOpen(false);
+            if (e.key === "ArrowDown" && showCal) {
+              e.preventDefault();
+              openFromKeyboard();
+            }
           }}
         />
         <button
@@ -165,14 +174,21 @@ export const CapyDatePicker = ({
           disabled={disabled}
           aria-label={tx.openPicker}
           aria-expanded={open}
-          onClick={() => setOpen((o) => !o)}
+          onClick={() => (open ? setOpen(false) : openFromKeyboard())}
         >
           {showCal ? <Calendar size={16} strokeWidth={1.9} /> : <Clock size={16} strokeWidth={1.9} />}
         </button>
       </div>
 
       {open && !disabled && (
-        <div className="capy-dp__pop">
+        <div
+          className="capy-dp__pop"
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            returnFocus();
+          }}
+        >
           {showCal && (
             <div className="capy-dp__cal">
               <div className="capy-dp__head">
@@ -194,30 +210,16 @@ export const CapyDatePicker = ({
                   <ChevronRight size={15} strokeWidth={2.2} />
                 </button>
               </div>
-              <div className="capy-dp__grid">
-                {tx.weekdays.map((w, i) => (
-                  <div key={i} className="capy-dp__wd">
-                    {w}
-                  </div>
-                ))}
-                {cells.map((c) => (
-                  <button
-                    key={c.date.getTime()}
-                    type="button"
-                    className={[
-                      "capy-dp__day",
-                      c.out && "capy-dp__day--out",
-                      sameDay(c.date, today) && "capy-dp__day--today",
-                      sameDay(c.date, sel) && "capy-dp__day--sel"
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    onClick={() => pickDay(c.date)}
-                  >
-                    {c.day}
-                  </button>
-                ))}
-              </div>
+              <CapyCalendarGrid
+                view={view}
+                onViewChange={setView}
+                labels={tx}
+                focusTarget={sel}
+                focusRequest={focusRequest}
+                isSelected={(d) => sameDay(d, sel)}
+                dayClassName={(d) => sameDay(d, sel) && "capy-dp__day--sel"}
+                onPick={pickDay}
+              />
               <div className="capy-dp__foot">
                 <button
                   type="button"

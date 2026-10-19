@@ -1,12 +1,16 @@
 import { describe, expect, it } from "vitest";
 import {
   buildDays,
+  calendarDayLabel,
+  calendarRows,
   DEFAULT_CALENDAR_LABELS,
   formatValue,
   maskInput,
   monthTitle,
+  moveCalendarFocus,
   parseText,
-  sameDay
+  sameDay,
+  sameMonth
 } from "./datePickerLogic";
 
 const NOW = new Date(2026, 9, 14, 9, 30);
@@ -100,5 +104,69 @@ describe("calendarios: textos", () => {
     expect(monthTitle(new Date(2026, 9, 18))).toBe("octubre 2026");
     const en = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
     expect(monthTitle(new Date(2026, 9, 18), en)).toBe("Oct 2026");
+  });
+});
+
+describe("moveCalendarFocus (navegación de la grilla)", () => {
+  const d = (y: number, m: number, day: number) => new Date(y, m, day);
+  const key = (k: string, shiftKey = false) => ({ key: k, shiftKey });
+
+  it("flechas: ±1 día y ±7 días, cruzando de mes", () => {
+    expect(moveCalendarFocus(d(2026, 9, 19), key("ArrowRight"))).toEqual(d(2026, 9, 20));
+    expect(moveCalendarFocus(d(2026, 9, 1), key("ArrowLeft"))).toEqual(d(2026, 8, 30));
+    expect(moveCalendarFocus(d(2026, 9, 28), key("ArrowDown"))).toEqual(d(2026, 10, 4));
+    expect(moveCalendarFocus(d(2026, 9, 5), key("ArrowUp"))).toEqual(d(2026, 8, 28));
+  });
+
+  it("Home/End: inicio (lunes) y fin (domingo) de la semana", () => {
+    // 2026-10-21 es miércoles.
+    expect(moveCalendarFocus(d(2026, 9, 21), key("Home"))).toEqual(d(2026, 9, 19));
+    expect(moveCalendarFocus(d(2026, 9, 21), key("End"))).toEqual(d(2026, 9, 25));
+    // Domingo 25: Home vuelve al lunes 19; End se queda.
+    expect(moveCalendarFocus(d(2026, 9, 25), key("Home"))).toEqual(d(2026, 9, 19));
+    expect(moveCalendarFocus(d(2026, 9, 25), key("End"))).toEqual(d(2026, 9, 25));
+  });
+
+  it("PageUp/PageDown: ±1 mes, recortando el día al último del mes", () => {
+    expect(moveCalendarFocus(d(2026, 9, 19), key("PageDown"))).toEqual(d(2026, 10, 19));
+    expect(moveCalendarFocus(d(2026, 0, 31), key("PageDown"))).toEqual(d(2026, 1, 28));
+    expect(moveCalendarFocus(d(2026, 0, 15), key("PageUp"))).toEqual(d(2025, 11, 15));
+  });
+
+  it("Shift+PageUp/PageDown: ±1 año (29/02 → 28/02)", () => {
+    expect(moveCalendarFocus(d(2026, 9, 19), key("PageUp", true))).toEqual(d(2025, 9, 19));
+    expect(moveCalendarFocus(d(2028, 1, 29), key("PageDown", true))).toEqual(d(2029, 1, 28));
+  });
+
+  it("otras teclas devuelven undefined", () => {
+    expect(moveCalendarFocus(d(2026, 9, 19), key("a"))).toBeUndefined();
+    expect(moveCalendarFocus(d(2026, 9, 19), key("Enter"))).toBeUndefined();
+  });
+});
+
+describe("calendarDayLabel / calendarRows / sameMonth", () => {
+  it("nombre accesible con la fecha completa en castellano", () => {
+    expect(calendarDayLabel(new Date(2026, 9, 19))).toBe("lunes 19 de octubre de 2026");
+    expect(calendarDayLabel(new Date(2026, 9, 25))).toBe("domingo 25 de octubre de 2026");
+  });
+
+  it("respeta los labels (meses y días)", () => {
+    const labels = {
+      ...DEFAULT_CALENDAR_LABELS,
+      months: DEFAULT_CALENDAR_LABELS.months.map((m) => m.toUpperCase()),
+      weekdayNames: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"]
+    };
+    expect(calendarDayLabel(new Date(2026, 9, 19), labels)).toBe("mon 19 de OCTUBRE de 2026");
+  });
+
+  it("parte la grilla de 42 celdas en 6 semanas de 7", () => {
+    const rows = calendarRows(buildDays(2026, 9));
+    expect(rows).toHaveLength(6);
+    expect(rows.every((r) => r.length === 7)).toBe(true);
+  });
+
+  it("sameMonth compara año y mes", () => {
+    expect(sameMonth(new Date(2026, 9, 1), new Date(2026, 9, 31))).toBe(true);
+    expect(sameMonth(new Date(2026, 9, 1), new Date(2025, 9, 1))).toBe(false);
   });
 });

@@ -82,3 +82,10 @@
     color: var(--capy-muted);
   }
 }
+
+/* Grilla accesible: las filas (`role="row"`) no generan caja; los días siguen siendo ítems de la grilla. */
+.capy-suave {
+  .capy-dp__row {
+    display: contents;
+  }
+}
