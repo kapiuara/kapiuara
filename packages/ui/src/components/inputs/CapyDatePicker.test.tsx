@@ -182,10 +182,11 @@ describe("CapyDateRangePicker (DOM)", () => {
 });
 
 describe("Popover del date picker: da vuelta sin lugar abajo", () => {
+  // Los spies son del prototipo: se restauran aunque falle una aserción.
+  afterEach(() => vi.restoreAllMocks());
+
   const stubLayout = (fieldTop: number) => {
-    const rect = vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (
-      this: HTMLElement
-    ) {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
       const top = this.classList.contains("capy-dp__field") ? fieldTop : 0;
       return {
         top,
@@ -198,27 +199,20 @@ describe("Popover del date picker: da vuelta sin lugar abajo", () => {
         y: top
       } as DOMRect;
     });
-    const height = vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (
-      this: HTMLElement
-    ) {
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
       return this.classList.contains("capy-dp__pop") ? 320 : 0;
     });
-    return () => {
-      rect.mockRestore();
-      height.mockRestore();
-    };
   };
 
   it("abajo con lugar: sin modificador", async () => {
-    const restore = stubLayout(100);
+    stubLayout(100);
     const { user, container } = renderSuave(<Owner />);
     await openWithButton(user);
     expect(container.querySelector(".capy-dp__pop")).not.toHaveClass("capy-dp__pop--up");
-    restore();
   });
 
   it("pegado al borde inferior: abre hacia arriba (date y range)", async () => {
-    const restore = stubLayout(window.innerHeight - 50);
+    stubLayout(window.innerHeight - 50);
     const { user, container, unmount } = renderSuave(<Owner />);
     await openWithButton(user);
     expect(container.querySelector(".capy-dp__pop")).toHaveClass("capy-dp__pop--up");
@@ -226,6 +220,5 @@ describe("Popover del date picker: da vuelta sin lugar abajo", () => {
     const range = renderSuave(<CapyDateRangePicker aria-label="Rango" value={{ from: null, to: null }} />);
     await range.user.click(screen.getByRole("button", { name: "Abrir selector" }));
     expect(range.container.querySelector(".capy-dp__pop")).toHaveClass("capy-dp__pop--up");
-    restore();
   });
 });

@@ -232,7 +232,8 @@ export const samePlacement = (a: PopoverPlacement | null, b: PopoverPlacement | 
     a.side === b.side &&
     a.align === b.align &&
     a.width === b.width &&
-    a.minWidth === b.minWidth);
+    a.minWidth === b.minWidth &&
+    a.centerX === b.centerX);
 
 type Containing = { contains: (node: never) => boolean } | null | undefined;
 
