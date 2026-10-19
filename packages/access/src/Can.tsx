@@ -15,15 +15,20 @@ const check = (a: AccessState, r: AccessRule): boolean =>
 
 /**
  * Muestra `children` solo si el usuario cumple la regla; si no, `fallback` (o nada).
+ * `loading` es opt-in: si se pasa, se muestra mientras los permisos cargan (`ready: false`) en vez
+ * de `fallback`, así el "denegado" no parpadea. Sin `loading`, mientras carga se ve `fallback`.
  * OJO: esto es UX (esconder lo que no podés usar), NO seguridad. El backend SIEMPRE valida.
- *   <Can do="matricula:write"><BotonMatricular /></Can>
+ *   <Can do="matricula:write" loading={<Skeleton />}><BotonMatricular /></Can>
  */
 export function Can({
   children,
   fallback = null,
+  loading,
   ...rule
-}: AccessRule & { children: ReactNode; fallback?: ReactNode }) {
-  return <>{check(useAccess(), rule) ? children : fallback}</>;
+}: AccessRule & { children: ReactNode; fallback?: ReactNode; loading?: ReactNode }) {
+  const a = useAccess();
+  if (loading !== undefined && !a.ready) return <>{loading}</>;
+  return <>{check(a, rule) ? children : fallback}</>;
 }
 
 /**
