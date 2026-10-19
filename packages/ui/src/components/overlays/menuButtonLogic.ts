@@ -1,4 +1,7 @@
 import type { CapyContextMenuItem } from "./CapyContextMenu";
+import { nextEnabledIndex, type MenuNavKey } from "./menuKeyboardLogic";
+
+export type { MenuNavKey } from "./menuKeyboardLogic";
 
 export type MenuButtonPlacement = {
   top: number;
@@ -6,7 +9,6 @@ export type MenuButtonPlacement = {
   placement: "bottom" | "top";
   align?: "left" | "right";
 };
-export type MenuNavKey = "next" | "prev" | "first" | "last";
 
 /** True for non-interactive entries (separators and section headers). */
 export const isStaticMenuItem = (item: CapyContextMenuItem): boolean => item.sep === true || "header" in item;
@@ -16,22 +18,14 @@ export const actionableIndexes = (items: readonly CapyContextMenuItem[]): number
   items.flatMap((it, i) => (isStaticMenuItem(it) ? [] : [i]));
 
 /**
- * Next focused index skipping separators and headers and headers, with wrap. `current` of -1 means nothing focused yet.
+ * Next focused index skipping separators and headers, with wrap. `current` of -1 means nothing focused yet.
  * Returns -1 when there is no actionable item.
  */
 export const nextMenuIndex = (
   current: number,
   dir: MenuNavKey,
   items: readonly CapyContextMenuItem[]
-): number => {
-  const ok = actionableIndexes(items);
-  if (ok.length === 0) return -1;
-  if (dir === "first") return ok[0]!;
-  if (dir === "last") return ok[ok.length - 1]!;
-  const pos = ok.indexOf(current);
-  if (dir === "next") return pos < 0 ? ok[0]! : ok[(pos + 1) % ok.length]!;
-  return pos < 0 ? ok[ok.length - 1]! : ok[(pos - 1 + ok.length) % ok.length]!;
-};
+): number => nextEnabledIndex(current, dir, actionableIndexes(items));
 
 export type MenuAlign = "left" | "right";
 
