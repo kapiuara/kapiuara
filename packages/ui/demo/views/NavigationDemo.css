@@ -1,13 +1,13 @@
 .capy-suave .demo-split {
   display: flex;
   min-height: 220px;
-  border: 1px solid var(--capy-line, #ddd);
-  border-radius: 12px;
+  border: 1px solid var(--capy-line);
+  border-radius: var(--capy-radius-lg);
   overflow: hidden;
 }
 .demo-split__main {
   flex: 1;
-  padding: 16px;
+  padding: var(--capy-space-8);
 }
 .demo-split--ctx {
   height: 460px;

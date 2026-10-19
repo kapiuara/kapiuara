@@ -6,19 +6,19 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: var(--capy-space-6);
+  padding: var(--capy-space-5) var(--capy-space-7);
   background: var(--capy-card);
   color: var(--capy-ink);
   border: 1px solid var(--capy-border);
-  border-radius: 14px;
-  box-shadow: 0 8px 24px rgba(60, 55, 110, 0.18);
+  border-radius: var(--capy-radius-xl);
+  box-shadow: var(--capy-shadow-sm);
   animation: capy-unsaved-in var(--capy-dur-fast) ease-out;
 }
 .capy-suave .capy-unsaved-bar__label {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--capy-space-4);
   font-weight: 600;
   font-size: 0.9rem;
   min-width: 0;
@@ -33,11 +33,8 @@
 .capy-suave .capy-unsaved-bar__actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--capy-space-4);
   flex: none;
-}
-.capy-suave[data-theme="dark"] .capy-unsaved-bar {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 @media (max-width: 480px) {
   .capy-suave .capy-unsaved-bar {

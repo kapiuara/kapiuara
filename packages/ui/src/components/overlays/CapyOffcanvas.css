@@ -10,8 +10,8 @@
   --capy-offc-ease: var(--capy-ease);
   --capy-offc-dur-in: var(--capy-dur-slow);
   --capy-offc-dur-out: var(--capy-dur-base);
-  --capy-offc-scrim: rgba(42, 39, 64, 0.42);
-  --capy-offc-scrim-nested: rgba(42, 39, 64, 0.2);
+  --capy-offc-scrim: var(--capy-scrim);
+  --capy-offc-scrim-nested: var(--capy-scrim-soft);
 
   box-sizing: border-box;
   position: fixed;
@@ -45,6 +45,7 @@
 
 /* ---- scrim (::backdrop nativo; el hijo oscurece menos para no "ahogar" el stack) ---- */
 .capy-offc::backdrop {
+  /* Fallback literal: motores sin herencia de custom properties en ::backdrop. */
   background: var(--capy-offc-scrim, rgba(42, 39, 64, 0.42));
   opacity: 0;
   transition: opacity var(--capy-offc-dur-in, var(--capy-dur-slow)) ease;
@@ -70,7 +71,7 @@
   margin: var(--capy-offc-gap);
   background: var(--capy-card);
   border-radius: var(--capy-radius);
-  box-shadow: 0 24px 60px rgba(20, 16, 40, 0.28);
+  box-shadow: var(--capy-shadow-offcanvas);
   overflow: hidden;
 
   /* desliza desde la derecha + empuje por nivel (variables inyectadas por el componente) */
@@ -139,32 +140,32 @@
 
 /* ---- zonas ---- */
 .capy-offc__head {
-  padding: 18px 22px;
+  padding: var(--capy-space-9) var(--capy-space-11);
   border-bottom: 1px solid var(--capy-divider);
   display: flex;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--capy-space-6);
   flex: none;
 }
 .capy-offc__body {
-  padding: 18px 22px;
+  padding: var(--capy-space-9) var(--capy-space-11);
   overflow: auto;
   overscroll-behavior: contain;
   flex: 1;
   min-height: 0;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: var(--capy-space-6);
 }
 .capy-offc__foot {
-  padding: 14px 22px;
+  padding: var(--capy-space-7) var(--capy-space-11);
   border-top: 1px solid var(--capy-divider);
   background: var(--capy-surface);
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: var(--capy-space-6);
   flex: none;
 }
 

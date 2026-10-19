@@ -27,7 +27,7 @@
     flex: none;
     width: 32px;
     height: 1px;
-    margin: 6px 0;
+    margin: var(--capy-space-3) 0;
     background: var(--capy-line);
   }
   .capy-rail--compact {
@@ -55,7 +55,7 @@
     .capy-rail__sep {
       width: 1px;
       height: 28px;
-      margin: 0 4px;
+      margin: 0 var(--capy-space-2);
       align-self: center;
     }
     .capy-rail--compact {
@@ -80,7 +80,7 @@
   }
   /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
   .capy-rail__indicator {
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     background: var(--capy-primary-soft);
   }
   .capy-rail__item:active {

@@ -4,7 +4,7 @@
   .scr {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--capy-space-7);
     min-width: 0;
     flex: 1;
     min-height: 0;
@@ -18,7 +18,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex-wrap: wrap;
   }
   .scr__head > div {
@@ -27,7 +27,7 @@
   .scr__crumb {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--capy-space-3);
     flex-wrap: wrap;
   }
   .scr__crumb .capy-link {
@@ -35,12 +35,12 @@
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--capy-space-1);
   }
   .scr__actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
     flex-wrap: wrap;
   }
 
@@ -56,7 +56,7 @@
     width: 100%;
     font-family: var(--capy-font);
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink);
   }
   .scr__search input::placeholder {
@@ -73,7 +73,7 @@
 
   /* Tabla de personas */
   .scr__tablecard {
-    padding: 6px 6px 0;
+    padding: var(--capy-space-3) var(--capy-space-3) 0;
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -128,30 +128,30 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
-    padding: 48px 12px;
+    gap: var(--capy-space-3);
+    padding: 48px var(--capy-space-6);
     color: var(--capy-muted);
     text-align: center;
   }
   .scr__empty b {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
   }
   .scr__empty span {
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
   }
   .scr__skeleton {
     display: flex;
     flex-direction: column;
-    gap: 6px;
-    padding: 14px 14px 18px;
+    gap: var(--capy-space-3);
+    padding: var(--capy-space-7) var(--capy-space-7) var(--capy-space-9);
   }
   .scr__skrow {
     display: flex;
     align-items: center;
-    gap: 14px;
-    padding: 8px 0;
+    gap: var(--capy-space-7);
+    padding: var(--capy-space-4) 0;
   }
   .scr__skrow > :nth-child(2) {
     flex: 1;
@@ -160,16 +160,16 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex-wrap: wrap;
-    padding: 12px 12px 14px;
+    padding: var(--capy-space-6) var(--capy-space-6) var(--capy-space-7);
     flex: none;
     border-top: 1px solid var(--capy-line);
   }
   .scr__pag > div {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex-wrap: wrap;
   }
 
@@ -182,7 +182,7 @@
     flex: 1 1 220px;
   }
   .scr__person-head .scr__pills {
-    margin-top: 8px;
+    margin-top: var(--capy-space-4);
   }
   .scr__tabs-wrap {
     overflow-x: auto;
@@ -198,7 +198,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--capy-space-5);
   }
   .scr__rowline > div {
     min-width: 0;
@@ -206,12 +206,12 @@
   .scr__list {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--capy-space-5);
   }
   .scr__grade {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
   }
   .scr__grade b {
     font-weight: 800;
@@ -230,7 +230,7 @@
   }
   .scr-tl__item {
     display: flex;
-    gap: 14px;
+    gap: var(--capy-space-7);
   }
   .scr-tl__rail {
     display: flex;
@@ -238,7 +238,7 @@
     align-items: center;
   }
   .scr-tl__body {
-    padding-bottom: 18px;
+    padding-bottom: var(--capy-space-9);
     min-width: 0;
   }
   .scr-tl__item:last-child .scr-tl__body {
@@ -270,12 +270,12 @@
   .scr-plan {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--capy-space-8);
   }
   .scr-plan__year {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--capy-space-4);
   }
 
   /* Panel de contexto */
@@ -288,7 +288,7 @@
     min-width: 0;
   }
   .scr-ctx__toggle {
-    padding-top: 4px;
+    padding-top: var(--capy-space-2);
   }
 
   /* Detalle · reproduce carrera-detalle (ucugestionfront v2) */
@@ -305,16 +305,16 @@
     gap: 9px;
   }
   .scr__fs11 {
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
   }
   .scr__fs115 {
-    font-size: 11.5px;
+    font-size: var(--capy-fs-caption);
   }
   .scr__fs13 {
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
   }
   .scr__fs135 {
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
   }
   .capy-panelcard .capy-link {
     cursor: pointer;
@@ -346,7 +346,7 @@
   .scr-detail__stack {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--capy-space-7);
     min-height: 0;
   }
   .scr-detail__narrow {
@@ -359,26 +359,26 @@
     flex-wrap: wrap;
   }
   .scr-detail__periodbtn {
-    padding: 8px 13px;
+    padding: var(--capy-space-4) 13px;
   }
   .scr-detail__periodval {
     font-weight: 800;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink);
   }
   .scr-detail__kpis {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 14px;
+    gap: var(--capy-space-7);
   }
   .scr-kpi {
-    padding: 16px 18px;
+    padding: var(--capy-space-8) var(--capy-space-9);
   }
   .scr-kpi__v {
     font-weight: 800;
     font-size: 24px;
     color: var(--capy-ink);
-    margin-top: 4px;
+    margin-top: var(--capy-space-2);
   }
   .scr-cols--cuotas {
     grid-template-columns: 1.4fr 1fr 1fr 1fr 90px;
@@ -391,8 +391,8 @@
     flex-direction: column;
   }
   .scr-plan__row {
-    padding: 11px 2px;
-    gap: 10px;
+    padding: 11px var(--capy-space-1);
+    gap: var(--capy-space-5);
   }
   .scr-plan__row + .scr-plan__row {
     border-top: 1px solid var(--capy-divider);
@@ -404,7 +404,7 @@
   }
   .scr-modal__corr {
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
   }
   .scr-modal__year {
     text-align: right;
@@ -414,11 +414,11 @@
     align-items: flex-start;
     gap: 9px;
     background: var(--capy-info-bg);
-    border-radius: 11px;
+    border-radius: var(--capy-radius-group);
     padding: 11px 13px;
     color: var(--capy-info);
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     line-height: 1.4;
   }
   .scr-modal__note svg {
@@ -436,7 +436,7 @@
   }
   .scr-carrera__head {
     position: relative;
-    padding: 16px 17px 14px;
+    padding: var(--capy-space-8) 17px var(--capy-space-7);
     background: var(--capy-surface);
     border-bottom: 1px solid var(--capy-line);
   }
@@ -454,7 +454,7 @@
   .scr-carrera__icon {
     width: 30px;
     height: 30px;
-    border-radius: 9px;
+    border-radius: var(--capy-radius-ctl-sm);
     background: var(--capy-card);
     color: var(--capy-primary-ink);
     display: flex;
@@ -477,15 +477,15 @@
   }
   .scr-carrera__meta {
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-ink-3);
-    margin-top: 6px;
+    margin-top: var(--capy-space-3);
   }
   .scr-carrera__body {
-    padding: 14px 17px;
+    padding: var(--capy-space-7) 17px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--capy-space-6);
     overflow: auto;
     flex: 1;
   }
@@ -494,20 +494,20 @@
   .scr-carrera-strip {
     width: 58px;
     flex: none;
-    padding: 14px 0;
+    padding: var(--capy-space-7) 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: var(--capy-space-7);
     animation: capy-slide-in var(--capy-dur-fast) ease-out;
   }
   .scr-carrera-strip__av {
     font-weight: 800;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-primary-ink);
     background: var(--capy-primary-soft);
-    border-radius: 8px;
-    padding: 4px 7px;
+    border-radius: var(--capy-radius-sm);
+    padding: var(--capy-space-2) 7px;
   }
 
   /* Panel de carrera (dentro del cuerpo): plegar/desplegar anima el ancho de la columna. */
@@ -554,40 +554,40 @@
   }
   .scr-carrera__pct {
     font-weight: 800;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-primary-ink);
   }
   .scr-carrera__stats {
     font-weight: 700;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-ink-3);
   }
   .scr-carrera__stats b {
     font-weight: 800;
   }
   .scr-carrera__label {
-    margin-bottom: 8px;
+    margin-bottom: var(--capy-space-4);
   }
   .scr-carrera__stack {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--capy-space-4);
   }
   .scr-carrera__stack--tight {
     gap: 7px;
   }
   .scr-carrera__vto-label {
     color: var(--capy-warning);
-    margin-bottom: 2px;
+    margin-bottom: var(--capy-space-1);
   }
   .scr-carrera__vto-main {
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink);
   }
   .scr-carrera__vto-note {
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-muted);
   }
   .scr-carrera__opt {
@@ -607,11 +607,11 @@
   .scr-carrera__optname {
     display: flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--capy-space-3);
   }
   .scr-carrera__optmeta {
     display: block;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
   }
 
   @media (max-width: 1100px) {
@@ -643,10 +643,10 @@
       width: 100%;
     }
     .scr__head .capy-title {
-      font-size: 22px;
+      font-size: var(--capy-fs-3xl);
     }
     .scr__person-head {
-      padding: 14px 16px;
+      padding: var(--capy-space-7) var(--capy-space-8);
     }
     .scr__person-head .scr__actions {
       width: 100%;

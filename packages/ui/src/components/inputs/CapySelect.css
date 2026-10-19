@@ -1,9 +1,9 @@
 /* CapySelect · combobox nativo. Tokens locales + estilos del control y del menú (portaleado a .capy-suave,
    así que las mismas variables resuelven en ambos). */
 .capy-suave {
-  --capy-select-ring: 0 0 0 3px rgba(84, 87, 224, 0.14);
-  --capy-select-menu-shadow: 0 12px 30px rgba(60, 55, 110, 0.18);
-  --capy-select-on-primary: #fff;
+  --capy-select-ring: var(--capy-ring);
+  --capy-select-menu-shadow: var(--capy-shadow-menu);
+  --capy-select-on-primary: var(--capy-primary-fg);
 
   .capysel {
     --capysel-h: var(--capy-ctl-h);
@@ -12,17 +12,17 @@
     box-sizing: border-box;
     display: flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--capy-space-2);
     width: 100%;
     min-height: var(--capysel-h);
-    padding: 2px 8px 2px var(--capysel-pad);
-    border-radius: 10px;
+    padding: var(--capy-space-1) var(--capy-space-4) var(--capy-space-1) var(--capysel-pad);
+    border-radius: var(--capy-radius-md);
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
     color: var(--capy-ink);
     font-family: var(--capy-font);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     cursor: pointer;
     transition:
       border-color var(--capy-dur-fast) ease,
@@ -53,7 +53,7 @@
     flex: 1 1 auto;
     flex-wrap: wrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--capy-space-2);
     min-width: 0;
   }
   .capysel__inputwrap {
@@ -112,17 +112,17 @@
   .capysel__chip {
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--capy-space-1);
     max-width: 100%;
-    padding: 2px 3px 2px 8px;
-    border-radius: 7px;
+    padding: var(--capy-space-1) 3px var(--capy-space-1) var(--capy-space-4);
+    border-radius: var(--capy-radius-inner);
     background: var(--capy-primary-soft);
     color: var(--capy-primary-ink);
     font-weight: 700;
   }
   .capysel--sm .capysel__chip {
     padding-block: 0;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
   }
   .capysel__chip-label {
     overflow: hidden;
@@ -143,7 +143,7 @@
   .capysel__chip-x {
     width: 18px;
     height: 18px;
-    border-radius: 6px;
+    border-radius: var(--capy-radius-xs);
   }
   .capysel__chip-x:hover {
     background: color-mix(in srgb, var(--capy-primary) 18%, transparent);
@@ -154,7 +154,7 @@
     width: 24px;
     height: 24px;
     flex: none;
-    border-radius: 7px;
+    border-radius: var(--capy-radius-inner);
     color: var(--capy-muted-2);
   }
   .capysel__clear:hover {
@@ -165,7 +165,7 @@
     display: inline-flex;
     flex: none;
     align-items: center;
-    padding: 0 2px;
+    padding: 0 var(--capy-space-1);
     color: var(--capy-muted-2);
     pointer-events: none;
     transition: transform var(--capy-dur-fast) ease;
@@ -196,8 +196,8 @@
     position: fixed;
     box-sizing: border-box;
     z-index: var(--capy-z-dropdown);
-    padding: 6px;
-    border-radius: 12px;
+    padding: var(--capy-space-3);
+    border-radius: var(--capy-radius-lg);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     box-shadow: var(--capy-select-menu-shadow);
@@ -228,8 +228,8 @@
     display: none;
   }
   .capysel__group-label {
-    padding: 8px 12px 4px;
-    font-size: 11px;
+    padding: var(--capy-space-4) var(--capy-space-6) var(--capy-space-2);
+    font-size: var(--capy-fs-2xs);
     font-weight: 800;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -238,11 +238,11 @@
   .capysel__opt {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 9px 12px;
-    border-radius: 8px;
+    gap: var(--capy-space-4);
+    padding: 9px var(--capy-space-6);
+    border-radius: var(--capy-radius-sm);
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink);
     cursor: pointer;
   }
@@ -266,9 +266,9 @@
     cursor: not-allowed;
   }
   .capysel__status {
-    padding: 10px 12px;
+    padding: var(--capy-space-5) var(--capy-space-6);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-muted);
   }
 }
