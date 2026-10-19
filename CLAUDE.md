@@ -32,6 +32,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **Barrels por categoría** (inputs, data, navigation, overlays, layout, display, feedback).
 - **Atomic / container-presentational.** Contenido rico siempre por props (nada atado a un módulo de negocio).
 - **Copy e identificadores en inglés** en el código; la UI del design system va en español neutro. Incluye nombres de props y sus valores (`mode="date"`, `variant`, `message`).
+- **`ref` como prop (React 19):** nada de `forwardRef`; cada componente declara `ref?: Ref<HTMLXElement>` en sus props y lo pasa al elemento nativo (CapyInput mantiene sus sobrecargas input/textarea).
 - **Solo exports nombrados:** nada de `export default` en `src/` (lo bloquea ESLint con `no-restricted-syntax`).
 - **Booleanos con estilo nativo:** `disabled`, `multiple`, `clearable`, `searchable`, `loading`; nunca `isX` como prop pública (los predicados `isRowSelectable(row)` son funciones, no flags).
 - **Convención de `onChange`:** los inputs de valor llaman `onChange(value)` con el valor ya tipado (Select: `string | null` o `string[]` según `multiple`; DatePicker: `Date | null`); los wrappers de un control nativo (CapyInput, CapyTextarea, CapySwitch, CapyCheckbox…) pasan el evento `onChange(event)`; CapyAutocomplete usa `onChange(text)` + `onSelect(option)` y CapyMaskedInput `onValueChange`.

@@ -33,3 +33,10 @@ deprecados: TypeScript marca cada uso a migrar.
   según el modo (y ya no hacen falta casts). Genérico opcional `V extends string` para estrechar el
   valor a una unión literal: `CapySelectProps<T, V>`. Nuevos tipos `CapySelectSingleProps`,
   `CapySelectMultiProps` y `CapySelectBaseProps`.
+
+### `ref` como prop (React 19)
+
+- `CapyButton`, `CapyIconButton`, `CapyInput`, `CapyTextarea`, `CapySwitch`, `CapySlider`,
+  `CapyCheckCard`, `CapyCheckbox` y `CapyRadio` dejan `forwardRef`: `ref` es una prop más, declarada
+  en cada `XxxProps`. El uso en JSX no cambia; sí el tipo del componente (ya no es un
+  `ForwardRefExoticComponent`).

@@ -1,4 +1,4 @@
-import { forwardRef, type ButtonHTMLAttributes, type ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
 export type CapyButtonVariant =
   | "default"
@@ -32,6 +32,7 @@ export type CapyButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   /** Ícono (lucide-react) a la izquierda del texto. */
   icon?: ReactNode;
   children?: ReactNode;
+  ref?: Ref<HTMLButtonElement>;
 };
 
 /** Clases de un botón. Pura y exportada: es lo que se testea (no el markup). */
@@ -54,20 +55,18 @@ export const buttonClasses = ({
     .join(" ");
 
 /** Botón base de Suave. Componente mínimo del scaffold: prueba el pipeline end-to-end. */
-export const CapyButton = forwardRef<HTMLButtonElement, CapyButtonProps>(function CapyButton(
-  {
-    variant = "default",
-    size = "md",
-    iconOnly = false,
-    bordered = false,
-    icon,
-    className,
-    type = "button",
-    children,
-    ...rest
-  },
-  ref
-) {
+export const CapyButton = ({
+  variant = "default",
+  size = "md",
+  iconOnly = false,
+  bordered = false,
+  icon,
+  className,
+  type = "button",
+  children,
+  ref,
+  ...rest
+}: CapyButtonProps) => {
   return (
     <button
       ref={ref}
@@ -79,4 +78,4 @@ export const CapyButton = forwardRef<HTMLButtonElement, CapyButtonProps>(functio
       {children}
     </button>
   );
-});
+};
