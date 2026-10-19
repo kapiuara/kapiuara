@@ -70,6 +70,24 @@ export const computeVisibleRange = ({
   return { start, end, padTop: start * rowHeight, padBottom: (total - end) * rowHeight };
 };
 
+/** Lo que la tabla virtual guarda del scroll: posición y alto visible. */
+export type ScrollWindow = { scrollTop: number; viewHeight: number };
+
+/**
+ * Próximo estado de scroll de la tabla virtual: devuelve `prev` (misma referencia) mientras el rango
+ * de filas no cambie, así el `setState` funcional se saltea y el scroll dentro de una fila no
+ * re-renderiza. Sólo cuando entra o sale una fila devuelve `next`.
+ */
+export const nextScrollWindow = (
+  prev: ScrollWindow,
+  next: ScrollWindow,
+  { total, rowHeight, buffer }: { total: number; rowHeight: number; buffer?: number }
+): ScrollWindow => {
+  const a = computeVisibleRange({ total, rowHeight, buffer, ...prev });
+  const b = computeVisibleRange({ total, rowHeight, buffer, ...next });
+  return a.start === b.start && a.end === b.end ? prev : next;
+};
+
 /* ---------- Paginación ---------- */
 
 export type PaginationInput = { page: number; pageSize: number; total: number };

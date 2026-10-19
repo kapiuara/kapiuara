@@ -1,5 +1,5 @@
 import {
-  Fragment,
+  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -40,6 +40,7 @@ import {
   clampColumnWidth,
   computeVisibleRange,
   DEFAULT_MIN_COLUMN_WIDTH,
+  nextScrollWindow,
   effectiveColumnWidth,
   EXPANDER_COL_WIDTH,
   nextSortState,
@@ -54,6 +55,7 @@ import {
   visibleColumnsOf,
   type ColumnVisibility,
   type ColumnWidths,
+  type ScrollWindow,
   type SortState,
   type SortValue
 } from "./tableLogic";
@@ -236,6 +238,52 @@ const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
   onCopy?.(value);
 };
 
+/** Caja de la columna: sin override reproduce el comportamiento original. */
+const columnBoxStyle = <T,>(c: Column<T>, kind: "th" | "td", widths: ColumnWidths): CSSProperties => {
+  const override = widths[c.key];
+  if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
+  if (kind === "th")
+    return {
+      width: c.flex ? "100%" : c.width,
+      minWidth: c.width,
+      maxWidth: c.sticky ? c.width : undefined
+    };
+  return {
+    width: c.sticky ? c.width : c.flex ? "100%" : undefined,
+    maxWidth: c.sticky ? c.width : undefined
+  };
+};
+
+const cellClass = <T,>(c: Column<T>, isLastSticky = false) =>
+  `${c.sticky ? "is-sticky" : ""}${c.sticky && isLastSticky ? " is-sticky-last" : ""}${c.flex ? " is-flex" : ""}${c.align ? ` is-align-${c.align}` : ""}`;
+
+const renderCell = <T,>(
+  c: Column<T>,
+  r: T,
+  text: CapyTableLabels,
+  onCopy: ((value: unknown) => void) | undefined
+): ReactNode => {
+  const content = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+  if (!c.copyable) return content;
+  const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
+  return (
+    <span className="capy-cell">
+      <span className="capy-cell__v">{content}</span>
+      <button
+        type="button"
+        className="capy-cell__copy"
+        aria-label={text.copy}
+        onClick={(e) => {
+          e.stopPropagation();
+          copyToClipboard(value, onCopy);
+        }}
+      >
+        <Copy size={13} strokeWidth={2} />
+      </button>
+    </span>
+  );
+};
+
 const sortIcon = (state: "asc" | "desc" | "none") =>
   state === "asc" ? (
     <ChevronUp size={13} strokeWidth={2.4} />
@@ -301,8 +349,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [rowMenuState, setRowMenuState] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
-  const [scrollTop, setScrollTop] = useState(0);
-  const [viewH, setViewH] = useState(DEFAULT_VIEW_HEIGHT);
+  /* Scroll de la tabla virtual: sólo se guarda cuando cambia el rango visible (ver nextScrollWindow). */
+  const [scrollWin, setScrollWin] = useState<ScrollWindow>({ scrollTop: 0, viewHeight: DEFAULT_VIEW_HEIGHT });
   const ref = useDragScroll({ onMenu: contextMenu ? (x, y) => setMenu({ x, y }) : undefined });
 
   /* ---- selección: controlada si llega `selectedIds`, interna si no ---- */
@@ -417,18 +465,25 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   /* ---- virtualización ---- */
   const { start, end, padTop, padBottom } = virtual
-    ? computeVisibleRange({ total: sortedRows.length, rowHeight, scrollTop, viewHeight: viewH })
+    ? computeVisibleRange({ total: sortedRows.length, rowHeight, ...scrollWin })
     : { start: 0, end: sortedRows.length, padTop: 0, padBottom: 0 };
   const slice = sortedRows.slice(start, end);
 
+  const rangeInput = useRef({ total: sortedRows.length, rowHeight });
+  rangeInput.current = { total: sortedRows.length, rowHeight };
+  const commitScroll = useCallback((el: HTMLElement) => {
+    const next = { scrollTop: el.scrollTop, viewHeight: el.clientHeight || DEFAULT_VIEW_HEIGHT };
+    setScrollWin((prev) => nextScrollWindow(prev, next, rangeInput.current));
+  }, []);
+
   const measure = useCallback(() => {
     const el = ref.current;
-    if (el) setViewH(el.clientHeight || DEFAULT_VIEW_HEIGHT);
-  }, [ref]);
+    if (el) commitScroll(el);
+  }, [ref, commitScroll]);
 
   useLayoutEffect(() => {
     if (virtual) measure();
-  }, [virtual, maxHeight, measure]);
+  }, [virtual, maxHeight, rowHeight, measure]);
 
   useEffect(() => {
     const el = ref.current;
@@ -439,9 +494,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   }, [virtual, ref, measure]);
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
-    if (!virtual) return;
-    setScrollTop(e.currentTarget.scrollTop);
-    setViewH(e.currentTarget.clientHeight);
+    if (virtual) commitScroll(e.currentTarget);
   };
 
   const openRowMenu = (e: MouseEvent<HTMLButtonElement>, row: T) => {
@@ -450,27 +503,17 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     setRowMenuState({ x: b.right, y: b.bottom + 4, items: rowMenu(row) });
   };
 
-  const renderCell = (c: Column<T>, r: T): ReactNode => {
-    const content = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
-    if (!c.copyable) return content;
-    const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
-    return (
-      <span className="capy-cell">
-        <span className="capy-cell__v">{content}</span>
-        <button
-          type="button"
-          className="capy-cell__copy"
-          aria-label={text.copy}
-          onClick={(e) => {
-            e.stopPropagation();
-            copyToClipboard(value, onCopy);
-          }}
-        >
-          <Copy size={13} strokeWidth={2} />
-        </button>
-      </span>
-    );
-  };
+  /* Handlers estables para las filas memoizadas: delegan en la versión del último render. */
+  const latestRowHandlers = useRef({ activateRow, toggleExpanded, openRowMenu });
+  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu };
+  const rowHandlers = useMemo<RowHandlers<T, Id>>(
+    () => ({
+      activate: (id, shift) => latestRowHandlers.current.activateRow(id, shift),
+      toggleExpanded: (id) => latestRowHandlers.current.toggleExpanded(id),
+      openMenu: (e, row) => latestRowHandlers.current.openRowMenu(e, row)
+    }),
+    []
+  );
 
   const headerContent = (c: Column<T>): ReactNode => {
     if (!c.sortable) return c.label;
@@ -497,22 +540,6 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   /* ---- redimensionado ---- */
   const isResizable = (c: Column<T>) => c.resizable ?? resizableColumns;
   const minOf = (c: Column<T>) => c.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
-
-  /** Caja de la columna: sin override reproduce el comportamiento original. */
-  const boxStyle = (c: Column<T>, kind: "th" | "td"): CSSProperties => {
-    const override = widths[c.key];
-    if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
-    if (kind === "th")
-      return {
-        width: c.flex ? "100%" : c.width,
-        minWidth: c.width,
-        maxWidth: c.sticky ? c.width : undefined
-      };
-    return {
-      width: c.sticky ? c.width : c.flex ? "100%" : undefined,
-      maxWidth: c.sticky ? c.width : undefined
-    };
-  };
 
   const startResize = (e: PointerEvent<HTMLDivElement>, c: Column<T>) => {
     if (e.button !== 0) return;
@@ -567,9 +594,6 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     );
   };
 
-  const cellClass = (c: Column<T>, isLastSticky = false) =>
-    `${c.sticky ? "is-sticky" : ""}${c.sticky && isLastSticky ? " is-sticky-last" : ""}${c.flex ? " is-flex" : ""}${c.align ? ` is-align-${c.align}` : ""}`;
-
   const info = pagination ? computePagination(pagination) : null;
   const pagePropOut = pagination && info && info.page !== pagination.page ? info.page : null;
   const onPageChangeRef = useRef(pagination?.onPageChange);
@@ -610,7 +634,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
         <td
           key={c.key}
           className={cellClass(c, i === lastSticky)}
-          style={{ left: lefts[i], ...boxStyle(c, "td") }}
+          style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths) }}
         >
           {skeletonBar(c, i, row)}
         </td>
@@ -711,7 +735,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
                   key={c.key}
                   className={`${cellClass(c, i === lastSticky)}${c.sortable ? " is-sortable" : ""}`}
                   aria-sort={ariaSort(c)}
-                  style={{ left: lefts[i], ...boxStyle(c, "th"), textAlign: c.align }}
+                  style={{ left: lefts[i], ...columnBoxStyle(c, "th", widths), textAlign: c.align }}
                 >
                   {headerContent(c)}
                   {resizeHandle(c)}
@@ -731,96 +755,33 @@ export function CapyTable<T, K extends keyof T = keyof T>({
             {!isLoading &&
               slice.map((r) => {
                 const id = r[keyField];
-                const on = sel.has(id);
-                const open = expandable && expanded.has(id);
                 const canSelect = isRowSelectable ? isRowSelectable(r) : true;
-                const clickSel = selectable && rowSelect && canSelect;
-                const onRowClick = clickSel
-                  ? (e: MouseEvent<HTMLTableRowElement>) => {
-                      if (!(e.target as Element).closest(INTERACTIVE)) activateRow(id, e.shiftKey);
-                    }
-                  : undefined;
-                /* evita que Shift+clic seleccione texto de la página */
-                const onRowMouseDown = clickSel
-                  ? (e: MouseEvent<HTMLTableRowElement>) => {
-                      if (rangeSelect && e.shiftKey) e.preventDefault();
-                    }
-                  : undefined;
                 return (
-                  <Fragment key={id as Key}>
-                    <tr
-                      className={`${on ? "is-selected" : ""}${clickSel ? " is-rowsel" : ""}`}
-                      style={virtual ? { height: rowHeight } : undefined}
-                      onClick={onRowClick}
-                      onMouseDown={onRowMouseDown}
-                    >
-                      {selectable && (
-                        <td className="is-sticky capy-cbcol" style={{ left: 0 }}>
-                          <label className="capy-check capy-check--block">
-                            <input
-                              type="checkbox"
-                              checked={on}
-                              disabled={!canSelect}
-                              onClick={(e) => {
-                                /* el click lleva `shiftKey` (onChange no); el teclado (Espacio) no usa Shift */
-                                if (canSelect) activateRow(id, e.shiftKey);
-                              }}
-                              onChange={() => undefined}
-                              aria-label={text.selectRow}
-                            />
-                          </label>
-                        </td>
-                      )}
-                      {expandable && (
-                        <td className="capy-expandcol">
-                          <button
-                            type="button"
-                            className="capy-expandcol__btn"
-                            aria-label={text.expandRow}
-                            aria-expanded={open}
-                            onClick={() => toggleExpanded(id)}
-                          >
-                            {open ? (
-                              <ChevronDown size={16} strokeWidth={2} />
-                            ) : (
-                              <ChevronRight size={16} strokeWidth={2} />
-                            )}
-                          </button>
-                        </td>
-                      )}
-                      {visibleColumns.map((c, i) => (
-                        <td
-                          key={c.key}
-                          className={cellClass(c, i === lastSticky)}
-                          style={{ left: lefts[i], ...boxStyle(c, "td"), textAlign: c.align }}
-                        >
-                          {renderCell(c, r)}
-                        </td>
-                      ))}
-                      {hasActions && (
-                        <td className="capy-actcol">
-                          <div className="capy-actcol__in">
-                            {actions ? actions(r) : null}
-                            {rowMenu && (
-                              <button
-                                type="button"
-                                className="capy-actcol__dots"
-                                aria-label={text.moreActions}
-                                onClick={(e) => openRowMenu(e, r)}
-                              >
-                                <MoreHorizontal size={16} strokeWidth={2} />
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      )}
-                    </tr>
-                    {open && renderSubComponent && (
-                      <tr className="capy-subrow">
-                        <td colSpan={colSpan}>{renderSubComponent(r)}</td>
-                      </tr>
-                    )}
-                  </Fragment>
+                  <TableRow<T, Id>
+                    key={id as Key}
+                    row={r}
+                    id={id}
+                    selected={sel.has(id)}
+                    open={expandable && expanded.has(id)}
+                    canSelect={canSelect}
+                    clickSelect={selectable && rowSelect && canSelect}
+                    rangeSelect={rangeSelect}
+                    selectable={selectable}
+                    expandable={expandable}
+                    rowHeight={virtual ? rowHeight : undefined}
+                    columns={visibleColumns}
+                    lefts={lefts}
+                    lastSticky={lastSticky}
+                    widths={widths}
+                    text={text}
+                    onCopy={onCopy}
+                    hasActions={hasActions}
+                    actions={actions}
+                    rowMenu={rowMenu}
+                    renderSubComponent={renderSubComponent}
+                    colSpan={colSpan}
+                    handlers={rowHandlers}
+                  />
                 );
               })}
             {!isLoading && sortedRows.length > 0 && padBottom > 0 && (
@@ -893,5 +854,152 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     </div>
   );
 }
+
+type RowHandlers<T, Id> = {
+  activate: (id: Id, shift: boolean) => void;
+  toggleExpanded: (id: Id) => void;
+  openMenu: (e: MouseEvent<HTMLButtonElement>, row: T) => void;
+};
+
+type TableRowProps<T, Id> = {
+  row: T;
+  id: Id;
+  selected: boolean;
+  open: boolean;
+  canSelect: boolean;
+  clickSelect: boolean;
+  rangeSelect: boolean;
+  selectable: boolean;
+  expandable: boolean;
+  rowHeight: number | undefined;
+  columns: ReadonlyArray<Column<T>>;
+  lefts: ReadonlyArray<number | undefined>;
+  lastSticky: number;
+  widths: ColumnWidths;
+  text: CapyTableLabels;
+  onCopy: ((value: unknown) => void) | undefined;
+  hasActions: boolean;
+  actions: ((row: T) => ReactNode) | undefined;
+  rowMenu: ((row: T) => MenuItem[]) | undefined;
+  renderSubComponent: ((row: T) => ReactNode) | undefined;
+  colSpan: number;
+  handlers: RowHandlers<T, Id>;
+};
+
+/**
+ * Fila del body (más su subfila expandida). Memoizada: con props estables (handlers por ref, columnas
+ * y labels memoizados) sólo se re-renderiza la fila cuyo dato, selección o expansión cambió, y al
+ * scrollear la tabla virtual sólo se renderizan las filas que entran al rango.
+ */
+function TableRowImpl<T, Id>({
+  row: r,
+  id,
+  selected,
+  open,
+  canSelect,
+  clickSelect,
+  rangeSelect,
+  selectable,
+  expandable,
+  rowHeight,
+  columns,
+  lefts,
+  lastSticky,
+  widths,
+  text,
+  onCopy,
+  hasActions,
+  actions,
+  rowMenu,
+  renderSubComponent,
+  colSpan,
+  handlers
+}: TableRowProps<T, Id>) {
+  const onRowClick = clickSelect
+    ? (e: MouseEvent<HTMLTableRowElement>) => {
+        if (!(e.target as Element).closest(INTERACTIVE)) handlers.activate(id, e.shiftKey);
+      }
+    : undefined;
+  /* evita que Shift+clic seleccione texto de la página */
+  const onRowMouseDown = clickSelect
+    ? (e: MouseEvent<HTMLTableRowElement>) => {
+        if (rangeSelect && e.shiftKey) e.preventDefault();
+      }
+    : undefined;
+  return (
+    <>
+      <tr
+        className={`${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}`}
+        style={rowHeight !== undefined ? { height: rowHeight } : undefined}
+        onClick={onRowClick}
+        onMouseDown={onRowMouseDown}
+      >
+        {selectable && (
+          <td className="is-sticky capy-cbcol" style={{ left: 0 }}>
+            <label className="capy-check capy-check--block">
+              <input
+                type="checkbox"
+                checked={selected}
+                disabled={!canSelect}
+                onClick={(e) => {
+                  /* el click lleva `shiftKey` (onChange no); el teclado (Espacio) no usa Shift */
+                  if (canSelect) handlers.activate(id, e.shiftKey);
+                }}
+                onChange={() => undefined}
+                aria-label={text.selectRow}
+              />
+            </label>
+          </td>
+        )}
+        {expandable && (
+          <td className="capy-expandcol">
+            <button
+              type="button"
+              className="capy-expandcol__btn"
+              aria-label={text.expandRow}
+              aria-expanded={open}
+              onClick={() => handlers.toggleExpanded(id)}
+            >
+              {open ? <ChevronDown size={16} strokeWidth={2} /> : <ChevronRight size={16} strokeWidth={2} />}
+            </button>
+          </td>
+        )}
+        {columns.map((c, i) => (
+          <td
+            key={c.key}
+            className={cellClass(c, i === lastSticky)}
+            style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
+          >
+            {renderCell(c, r, text, onCopy)}
+          </td>
+        ))}
+        {hasActions && (
+          <td className="capy-actcol">
+            <div className="capy-actcol__in">
+              {actions ? actions(r) : null}
+              {rowMenu && (
+                <button
+                  type="button"
+                  className="capy-actcol__dots"
+                  aria-label={text.moreActions}
+                  onClick={(e) => handlers.openMenu(e, r)}
+                >
+                  <MoreHorizontal size={16} strokeWidth={2} />
+                </button>
+              )}
+            </div>
+          </td>
+        )}
+      </tr>
+      {open && renderSubComponent && (
+        <tr className="capy-subrow">
+          <td colSpan={colSpan}>{renderSubComponent(r)}</td>
+        </tr>
+      )}
+    </>
+  );
+}
+
+const TableRow = memo(TableRowImpl) as typeof TableRowImpl;
 
 export default CapyTable;
