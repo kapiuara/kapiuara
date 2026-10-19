@@ -24,7 +24,6 @@
       .capy-check,
       .capy-checkcard,
       .capy-seg__btn,
-      .capy-pag__btn,
       .capy-persp__btn,
       .capy-topnav__btn,
       .capy-menu__item,
@@ -49,8 +48,7 @@
       .capy-stepper__btn,
       .capy-tablefoot__btn,
       .capy-dp__nav,
-      .capy-dp__day,
-      .capy-week__day
+      .capy-dp__day
     ) {
     min-width: var(--capy-tap);
     min-height: var(--capy-tap);
@@ -83,6 +81,7 @@
       .capysel__chip-x,
       .capy-actcol__in button,
       .capy-expandcol__btn,
+      .capy-cpanel__fold,
       .capy-switch
     ) {
     position: relative;
@@ -100,6 +99,7 @@
       .capysel__chip-x,
       .capy-actcol__in button,
       .capy-expandcol__btn,
+      .capy-cpanel__fold,
       .capy-switch,
       .capy-colresize,
       .capy-ctxpanel__resize
