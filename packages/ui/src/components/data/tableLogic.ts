@@ -363,3 +363,25 @@ export const filterColumnOptions = (
   columns: ReadonlyArray<{ key: string; label: unknown; filterable?: boolean }>
 ): Array<{ value: string; label: string }> =>
   filterSearchColumns(columns, null).map((c) => ({ value: c.key, label: csvHeaderOf(c) }));
+
+/**
+ * Nombre accesible del checkbox de una fila: `"{selectRowNamed} {etiqueta}"` con la etiqueta de
+ * `rowLabel` o, por defecto, el valor primitivo (texto/número no vacío) de la primera columna visible;
+ * si no hay, `"{selectRow} {posición}"` (posición desde 1). Pura.
+ */
+export const rowSelectLabel = <T>(
+  row: T,
+  columns: ReadonlyArray<{ key: string }>,
+  position: number,
+  texts: { selectRow: string; selectRowNamed: string },
+  rowLabel?: (row: T) => string
+): string => {
+  let label: string | undefined;
+  if (rowLabel) label = rowLabel(row);
+  else {
+    const first = columns[0];
+    const value = first ? (row as Record<string, unknown>)[first.key] : undefined;
+    if (typeof value === "string" || typeof value === "number") label = String(value);
+  }
+  return label?.trim() ? `${texts.selectRowNamed} ${label.trim()}` : `${texts.selectRow} ${position}`;
+};

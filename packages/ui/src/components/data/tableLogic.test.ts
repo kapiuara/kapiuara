@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyRangeSelection,
+  rowSelectLabel,
   buildCsv,
   csvCell,
   csvFileName,
@@ -513,5 +514,26 @@ describe("filterColumnOptions", () => {
       { value: "legajo", label: "Legajo" },
       { value: "estado", label: "estado" }
     ]);
+  });
+});
+
+describe("rowSelectLabel", () => {
+  const texts = { selectRow: "Seleccionar fila", selectRowNamed: "Seleccionar" };
+  const cols = [{ key: "name" }, { key: "city" }];
+
+  it("usa rowLabel si se pasa", () => {
+    expect(rowSelectLabel({ name: "Ana" }, cols, 1, texts, (r) => `persona ${r.name}`)).toBe(
+      "Seleccionar persona Ana"
+    );
+  });
+  it("default: el valor primitivo de la primera columna visible", () => {
+    expect(rowSelectLabel({ name: "Ana", city: "Salto" }, cols, 1, texts)).toBe("Seleccionar Ana");
+    expect(rowSelectLabel({ name: 42 }, cols, 1, texts)).toBe("Seleccionar 42");
+  });
+  it("si no es primitivo, vacío o no hay columnas: 'Seleccionar fila N'", () => {
+    expect(rowSelectLabel({ name: { a: 1 } }, cols, 3, texts)).toBe("Seleccionar fila 3");
+    expect(rowSelectLabel({ name: "  " }, cols, 2, texts)).toBe("Seleccionar fila 2");
+    expect(rowSelectLabel({ name: "Ana" }, [], 1, texts)).toBe("Seleccionar fila 1");
+    expect(rowSelectLabel({ name: "Ana" }, cols, 5, texts, () => "")).toBe("Seleccionar fila 5");
   });
 });
