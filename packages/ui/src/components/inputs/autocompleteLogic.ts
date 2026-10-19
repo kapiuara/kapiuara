@@ -1,4 +1,5 @@
 /** Pure logic for CapyAutocomplete: filtering, keyboard navigation, open rules, highlight, stale guard. */
+import { placePopover } from "../overlays/popoverLogic";
 
 /** Lowercase + strip diacritics so "ingenieria" matches "Ingeniería". */
 export const normalizeText = (text: string): string =>
@@ -113,11 +114,17 @@ export type MenuPosition = { top: number; left: number; width: number };
 export const menuPositionFrom = (
   rect: { left: number; bottom: number; width: number },
   gap = 0
-): MenuPosition => ({
-  top: rect.bottom + gap,
-  left: rect.left,
-  width: Number.isFinite(rect.width) && rect.width > 0 ? rect.width : 0
-});
+): MenuPosition => {
+  // Always below: no flip, no clamping. Thin wrapper over `placePopover`.
+  const anchor = { ...rect, top: rect.bottom, right: rect.left + rect.width, height: 0 };
+  const p = placePopover(
+    anchor,
+    { width: 0, height: 0 },
+    { width: Number.POSITIVE_INFINITY, height: Number.POSITIVE_INFINITY },
+    { offset: gap, flip: false, shift: false, width: "anchor" }
+  );
+  return { top: p.top, left: p.left, width: p.width ?? 0 };
+};
 
 /** Text shown as the default label for string-ish options. */
 export const defaultGetLabel = (option: unknown): string => {

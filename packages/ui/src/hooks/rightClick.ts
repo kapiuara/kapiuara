@@ -1,5 +1,6 @@
 // Lógica PURA de la mecánica "click derecho" (drag-scroll + doble click derecho).
 // Separada de los hooks para poder testearla sin DOM de verdad.
+import { placePopover } from "../components/overlays/popoverLogic";
 
 /** Elementos sobre los que el click derecho NO inicia drag (son interactivos). */
 export const INTERACTIVE_SELECTOR =
@@ -17,17 +18,26 @@ export const exceedsDragThreshold = (dx: number, dy: number): boolean =>
 export const isDoubleRightClick = (now: number, last: number): boolean =>
   last > 0 && now - last < DOUBLE_CLICK_MS;
 
-/** Clampea la posición de un menú flotante para que no se salga del viewport. */
+/** Opciones del motor para un menú anclado a un punto: sin vuelta, acotado en ambos ejes. */
+export const POINT_MENU_PLACEMENT = {
+  side: "bottom",
+  align: "start",
+  offset: 0,
+  flip: false,
+  shift: "both"
+} as const;
+
+/** Clampea la posición de un menú flotante para que no se salga del viewport (wrapper de `placePopover`). */
 export const clampMenuPosition = (
   x: number,
   y: number,
   size: { width: number; height: number },
   viewport: { width: number; height: number },
   margin = 8
-): { left: number; top: number } => ({
-  left: Math.max(margin, Math.min(x, viewport.width - size.width - margin)),
-  top: Math.max(margin, Math.min(y, viewport.height - size.height - margin))
-});
+): { left: number; top: number } => {
+  const { left, top } = placePopover({ x, y }, size, viewport, { ...POINT_MENU_PLACEMENT, margin });
+  return { left, top };
+};
 
 /** Primer ancestro (incluido el nodo) que realmente scrollea en X o en Y. */
 export const findScrollableAncestor = (node: EventTarget | null): HTMLElement | null => {
