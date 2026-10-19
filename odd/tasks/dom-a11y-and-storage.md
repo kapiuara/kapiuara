@@ -38,3 +38,10 @@ One PR from this branch. Merge is the user's call.
 
 ## Next step
 Native review / PR (user decision). Follow-up fuera de la superficie: excluir `src/test` en `tsconfig.build.json` (hoy `pnpm build` emite `dist/test/*.d.ts`).
+
+## Review and closing (parent)
+- `400a150` (parent, inline): `src/test` excluded from `tsconfig.build.json` (no `dist/test`), `TOUR_STORAGE_KEY`/`tourStorageKey` exported from feedback barrel.
+- Native review (1 lens, reliability, consent granted) over `main..400a150`: **approved**, acknowledged (lineage `review-1dacee55367076bc`).
+- Advisory WARNING fixed: changing `namespace` at runtime wrote the old namespace's values into the new keys. Fix: re-read on namespace change (reset-on-prop pattern). RED `expected 'dark' to be 'light'` → GREEN; root `pnpm check` exit 0 (ui 907 + 2 todo, access 23).
+- Deferred to the a11y batch: `CapyTabs` tabpanel/aria-controls; `CapyTable` row checkboxes all named "Seleccionar fila".
+- Known behavior: legacy `v2_*` keys were origin-wide; the first app that reads them migrates and deletes them.
