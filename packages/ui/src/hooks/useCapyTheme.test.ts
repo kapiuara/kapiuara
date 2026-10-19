@@ -6,6 +6,7 @@ import {
   isThemePreference,
   readStored,
   readThemePreference,
+  themeStorageKeys,
   resolveTheme,
   themeRootStyle,
   toggledPreference
@@ -14,11 +15,11 @@ import {
 describe("readStored", () => {
   beforeEach(() => localStorage.clear());
   it("devuelve el fallback si no hay valor", () => {
-    expect(readStored("v2_theme", "light")).toBe("light");
+    expect(readStored("capy:theme", "light")).toBe("light");
   });
   it("devuelve el valor guardado", () => {
-    localStorage.setItem("v2_theme", "dark");
-    expect(readStored("v2_theme", "light")).toBe("dark");
+    localStorage.setItem("capy:theme", "dark");
+    expect(readStored("capy:theme", "light")).toBe("dark");
   });
 });
 
@@ -65,13 +66,38 @@ describe("tema sistema", () => {
   it("readThemePreference: guardado válido, si no light (default de siempre)", () => {
     localStorage.clear();
     expect(readThemePreference()).toBe("light");
-    localStorage.setItem("v2_theme", "system");
+    localStorage.setItem("capy:theme", "system");
     expect(readThemePreference()).toBe("system");
-    localStorage.setItem("v2_theme", "sepia");
+    localStorage.setItem("capy:theme", "sepia");
     expect(readThemePreference()).toBe("light");
   });
   it("toggledPreference: alterna sobre lo que se ve y queda explícito", () => {
     expect(toggledPreference("dark")).toBe("light");
     expect(toggledPreference("light")).toBe("dark");
+  });
+});
+
+describe("claves con namespace", () => {
+  beforeEach(() => localStorage.clear());
+  it("themeStorageKeys: default capy:* y namespace propio", () => {
+    expect(themeStorageKeys()).toEqual({
+      theme: "capy:theme",
+      accent: "capy:accent",
+      font: "capy:font",
+      motion: "capy:motion"
+    });
+    expect(themeStorageKeys("tramites").theme).toBe("tramites:theme");
+  });
+  it("readThemePreference migra v2_theme en la primera lectura", () => {
+    localStorage.setItem("v2_theme", "dark");
+    expect(readThemePreference()).toBe("dark");
+    expect(localStorage.getItem("capy:theme")).toBe("dark");
+    expect(localStorage.getItem("v2_theme")).toBeNull();
+  });
+  it("readThemePreference con namespace lee su propia clave", () => {
+    localStorage.setItem("capy:theme", "dark");
+    localStorage.setItem("tramites:theme", "system");
+    expect(readThemePreference("tramites")).toBe("system");
+    expect(readThemePreference()).toBe("dark");
   });
 });

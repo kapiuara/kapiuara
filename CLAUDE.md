@@ -52,6 +52,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 
 - **Gate:** `pnpm check` (desde `capy/` o por paquete). En `@capy/ui` = typecheck + lint + format:check + test; en `@capy/access` = typecheck + test; en `@capy/tokens` = typecheck. Debe quedar verde antes de cerrar.
 - **CI:** `.github/workflows/ci.yml` corre en cada push y PR: `pnpm install --frozen-lockfile` + `pnpm check` + `pnpm build`. La versión de pnpm sale de `packageManager` del `package.json` raíz.
+- **Tests DOM:** además de los `*Logic.test.ts`, los `*.test.tsx` montan con `renderSuave` (`src/test/`, raíz `.capy-suave` + `user`) y chequean foco/ARIA/teclado y `await axe(container)` → `toHaveNoViolations()`. jsdom no trae `<dialog>`, `matchMedia`, `ResizeObserver` ni `scrollIntoView`: los polyfills están en `src/test/polyfills.ts` (breakpoints con `setMediaMatches`).
 - **Demo de ui:** `pnpm --filter @capy/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).
 - Seguimiento de features en `odd/tasks/*.md` (un doc por feature: objetivo, tareas, evidencia).
 

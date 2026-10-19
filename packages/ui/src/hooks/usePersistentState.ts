@@ -1,9 +1,16 @@
 import { useCallback, useEffect, useRef, useState, type Dispatch, type SetStateAction } from "react";
 import { parseStored, serializeStored } from "./persistentStateLogic";
+import { storageKey } from "./storageLogic";
 
 export type PersistentStateOptions = {
   /** Versión del esquema guardado; si no coincide se descarta lo guardado. Default 1. */
   version?: number;
+  /**
+   * Namespace de la clave: con él se guarda en `${namespace}:${key}` (como las claves de Suave,
+   * p. ej. `capy:theme`), así dos apps en el mismo origen no se pisan. Sin él la clave queda tal
+   * cual (compatible con lo guardado antes).
+   */
+  namespace?: string;
 };
 
 const readStorage = <T>(key: string, version: number, fallback: T): T => {
@@ -17,14 +24,17 @@ const readStorage = <T>(key: string, version: number, fallback: T): T => {
 
 /**
  * Estado persistido en localStorage (seguro en SSR y con storage bloqueado).
- * Con `key = null` es estado en memoria puro, sin tocar el storage.
+ * Con `key = null` es estado en memoria puro, sin tocar el storage. Con `options.namespace` la
+ * clave real es `${namespace}:${key}`.
  */
 export const usePersistentState = <T>(
-  key: string | null,
+  rawKey: string | null,
   initialValue: T,
   options?: PersistentStateOptions
 ): [T, Dispatch<SetStateAction<T>>, { clear: () => void }] => {
   const version = options?.version ?? 1;
+  const namespace = options?.namespace;
+  const key = rawKey === null || !namespace ? rawKey : storageKey(namespace, rawKey);
   const [value, setValue] = useState<T>(() =>
     key === null ? initialValue : readStorage(key, version, initialValue)
   );

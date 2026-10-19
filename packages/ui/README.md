@@ -97,6 +97,22 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
+## Preferencias guardadas (namespace)
+
+Las preferencias de Suave van a `localStorage` con namespace: `capy:theme`, `capy:accent`, `capy:font`,
+`capy:motion` y `capy:tour-seen`. Si dos apps Suave comparten origen, cada una pasa el suyo para no pisarse:
+
+```tsx
+<CapyShell storageNamespace="tramites">…</CapyShell>          // tramites:theme, tramites:font…
+useCapyThemeState({ namespace: "tramites" });                 // si armás tu propia raíz
+<CapyTour markSeen="tramites:tour-seen" … />
+usePersistentState("table-cols", {}, { namespace: "tramites" }); // tramites:table-cols
+```
+
+- Las claves viejas sin prefijo (`v2_theme`, `v2_accent`, `v2_font`, `v2_motion`, `v2_tour_seen`) se migran solas en la
+  primera lectura (se copian a la clave nueva y se borran): nadie pierde su tema.
+- `usePersistentState` sin `namespace` sigue usando la clave tal cual (compatible con lo ya guardado).
+
 ## Sin conexión
 
 `useOnlineStatus()` devuelve `{ online, since }` (eventos `online`/`offline` de la ventana; en SSR, conectado).

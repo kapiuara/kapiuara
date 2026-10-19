@@ -1,5 +1,15 @@
-import { describe, expect, it } from "vitest";
-import { filterAvailableSteps, highlightBox, popoverPosition, type Rect, type TourStep } from "./tourLogic";
+import { beforeEach, describe, expect, it } from "vitest";
+import {
+  filterAvailableSteps,
+  hasSeenTour,
+  highlightBox,
+  markTourSeen,
+  popoverPosition,
+  TOUR_STORAGE_KEY,
+  tourStorageKey,
+  type Rect,
+  type TourStep
+} from "./tourLogic";
 
 const step = (element: string): TourStep => ({ element, title: element, description: "" });
 const rect = (o: Partial<Rect>): Rect => ({
@@ -54,5 +64,36 @@ describe("popoverPosition", () => {
   });
   it("sin rect: posición por defecto", () => {
     expect(popoverPosition(null, vp)).toEqual({ top: 24, left: 24, width: 300 });
+  });
+});
+
+describe("tour visto (storage)", () => {
+  beforeEach(() => localStorage.clear());
+
+  it("la clave por defecto es capy:tour-seen", () => {
+    expect(TOUR_STORAGE_KEY).toBe("capy:tour-seen");
+    markTourSeen();
+    expect(localStorage.getItem("capy:tour-seen")).toBe("1");
+    expect(hasSeenTour()).toBe(true);
+  });
+
+  it("migra v2_tour_seen en la primera lectura", () => {
+    localStorage.setItem("v2_tour_seen", "1");
+    expect(hasSeenTour()).toBe(true);
+    expect(localStorage.getItem("capy:tour-seen")).toBe("1");
+    expect(localStorage.getItem("v2_tour_seen")).toBeNull();
+  });
+
+  it("tourStorageKey arma la clave de un namespace propio (también migra la legacy)", () => {
+    expect(tourStorageKey("tramites")).toBe("tramites:tour-seen");
+    expect(hasSeenTour(tourStorageKey("tramites"))).toBe(false);
+    localStorage.setItem("v2_tour_seen", "1");
+    expect(hasSeenTour(tourStorageKey("tramites"))).toBe(true);
+  });
+
+  it("una clave suelta (no namespaced) no toca la legacy", () => {
+    localStorage.setItem("v2_tour_seen", "1");
+    expect(hasSeenTour("mi_tour")).toBe(false);
+    expect(localStorage.getItem("v2_tour_seen")).toBe("1");
   });
 });
