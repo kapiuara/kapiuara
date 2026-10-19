@@ -38,5 +38,3 @@ export function CapyDivider({ orientation = "horizontal", label, className }: Ca
     />
   );
 }
-
-export default CapyDivider;

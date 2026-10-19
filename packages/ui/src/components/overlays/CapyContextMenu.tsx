@@ -124,5 +124,3 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
     </>
   );
 };
-
-export default CapyContextMenu;

@@ -17,5 +17,3 @@ export const CapySwitch = forwardRef<HTMLInputElement, CapySwitchProps>(function
     </label>
   );
 });
-
-export default CapySwitch;

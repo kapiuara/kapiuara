@@ -220,5 +220,3 @@ export const CapyPhotoView = ({
     </>
   );
 };
-
-export default CapyPhotoView;

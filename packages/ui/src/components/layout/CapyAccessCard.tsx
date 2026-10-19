@@ -93,5 +93,3 @@ export const CapyAccessCard = ({
     </div>
   );
 };
-
-export default CapyAccessCard;

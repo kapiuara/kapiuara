@@ -31,5 +31,3 @@ export const CapyCheckCard = forwardRef<HTMLInputElement, CapyCheckCardProps>(fu
     </label>
   );
 });
-
-export default CapyCheckCard;

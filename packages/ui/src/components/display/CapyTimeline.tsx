@@ -32,5 +32,3 @@ export function CapyTimeline({ items, className }: CapyTimelineProps) {
     </ol>
   );
 }
-
-export default CapyTimeline;

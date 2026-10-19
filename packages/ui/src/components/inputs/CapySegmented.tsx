@@ -103,5 +103,3 @@ export const CapySegmented = <Id extends string | number = string>({
     </div>
   );
 };
-
-export default CapySegmented;

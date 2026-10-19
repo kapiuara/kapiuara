@@ -96,7 +96,7 @@ export function CapyTableFilter({
     <CapyInputGroup size={size} className="capy-tablefilter__group">
       <CapySelect
         id={`${inputId}-col`}
-        isSearchable={false}
+        searchable={false}
         aria-label={text.filterColumn}
         className="capy-tablefilter__col"
         options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...options]}
@@ -135,5 +135,3 @@ export function CapyTableFilter({
     </div>
   );
 }
-
-export default CapyTableFilter;

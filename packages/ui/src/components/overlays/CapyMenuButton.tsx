@@ -186,5 +186,3 @@ export const CapyMenuButton = ({
     </span>
   );
 };
-
-export default CapyMenuButton;

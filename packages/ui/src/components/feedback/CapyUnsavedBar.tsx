@@ -66,5 +66,3 @@ export const CapyUnsavedBar = ({
     </div>
   );
 };
-
-export default CapyUnsavedBar;

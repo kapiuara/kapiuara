@@ -139,5 +139,3 @@ export const CapyModal = ({
     root
   );
 };
-
-export default CapyModal;

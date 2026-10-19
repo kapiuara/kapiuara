@@ -44,5 +44,3 @@ export function CapyDescriptionList({
     </dl>
   );
 }
-
-export default CapyDescriptionList;

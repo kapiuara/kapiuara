@@ -271,5 +271,3 @@ const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInp
  */
 export const CapyInput = CapyInputImpl as CapyInputComponent;
 CapyInput.displayName = "CapyInput";
-
-export default CapyInput;

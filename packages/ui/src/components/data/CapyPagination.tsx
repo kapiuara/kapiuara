@@ -64,7 +64,7 @@ export function CapyPagination({
             <span>{text.rowsPerPage}</span>
             <CapySelect
               size="sm"
-              isSearchable={false}
+              searchable={false}
               aria-label={text.rowsPerPage}
               options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
               value={String(pageSize)}
@@ -101,5 +101,3 @@ export function CapyPagination({
     </nav>
   );
 }
-
-export default CapyPagination;

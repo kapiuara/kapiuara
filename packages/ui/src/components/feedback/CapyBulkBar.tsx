@@ -56,5 +56,3 @@ export const CapyBulkBar = ({
     </div>
   </div>
 );
-
-export default CapyBulkBar;

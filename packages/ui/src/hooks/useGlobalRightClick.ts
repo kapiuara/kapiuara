@@ -104,5 +104,3 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
     };
   }, [enabled]);
 };
-
-export default useGlobalRightClick;

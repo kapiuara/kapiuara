@@ -121,5 +121,3 @@ export function CapyPopover({
     </OverlayPortal>
   );
 }
-
-export default CapyPopover;

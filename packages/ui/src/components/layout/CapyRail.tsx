@@ -121,5 +121,3 @@ export const CapyRail = ({
     </nav>
   );
 };
-
-export default CapyRail;
