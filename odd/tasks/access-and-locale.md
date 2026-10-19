@@ -28,7 +28,7 @@
 ## Tasks
 
 - [x] T1. access core: multi-level wildcards (characterization tests first, then the new cases), generic `NavItem`, `<Can loading>`, plus tests for `Can` and `RequirePermission`. Update the access README.
-- [ ] T2. Lint and format for `access` and `tokens`: eslint config, `.prettierrc.json`, `.prettierignore`, scripts, `check` = typecheck + lint + format:check (+ test), and the initial format fixes. CLAUDE.md gate line updated.
+- [x] T2. Lint and format for `access` and `tokens`: eslint config, `.prettierrc.json`, `.prettierignore`, scripts, `check` = typecheck + lint + format:check (+ test), and the initial format fixes. CLAUDE.md gate line updated.
 - [ ] T3. `CapyLocaleProvider`, `useLabels` and `useCapyLocale` (with tests), exported from the barrel. Migrate the 22 `labels` components; the 6 raw-spread ones are fixed along the way. Document it in the README, CLAUDE.md and CHANGELOG.
 
 ## Acceptance criteria
@@ -48,7 +48,8 @@ One PR. Merge is pre-authorized once CI is green and the review approves. Review
 ## Progress / evidence
 
 - Branch created from `e99ccd5`.
-- T1 (route: delegated writer). Characterization tests for the current matcher (exact, `a:*` grants `a:b`/`a:b:c`, not `a`, other prefixes denied) passed before the change. RED: `a:b:*` grants `a:b:c` failed (1 failed, 11 passed); `<Can loading>` while not ready failed (1 failed, 8 passed); `NavItem<Meta>` type test failed `tsc` (`Type 'NavItem' is not generic`). GREEN: `vitest run` 5 files / 40 tests passed, `tsc --noEmit` clean. Bare `"*"` grants nothing (tested).
+- T1 (route: delegated writer). Characterization tests for the current matcher (exact, `a:*` grants `a:b`/`a:b:c`, not `a`, other prefixes denied) passed before the change. RED: `a:b:*` grants `a:b:c` failed (1 failed, 11 passed); `<Can loading>` while not ready failed (1 failed, 8 passed); `NavItem<Meta>` type test failed `tsc` (`Type 'NavItem' is not generic`). GREEN: `vitest run` 5 files / 40 tests passed, `tsc --noEmit` clean. Bare `"*"` grants nothing (tested). Commit `2815677`.
+- T2 (route: delegated writer). devDeps copied from `packages/ui` at the exact same ranges; `pnpm install` reported "Already up to date" and the lockfile `packages:`/`snapshots:` sections are byte-identical before/after (only importer entries added, +42 lines). Initial fixes were format-only (`prettier --write`: access `demo/demo.css`, `vite.config.ts`; tokens `src/tokens.ts`, `tsup.config.ts`); ESLint reported nothing. `pnpm check` green in access (lint + format + 40 tests) and tokens.
 
 ## Next step
 
