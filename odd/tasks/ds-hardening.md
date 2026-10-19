@@ -44,5 +44,16 @@ All tasks delegated to one writer, sequential, one commit per task.
 - T4 `4b2b898` (delegated): `vh` → `dvh` with `vh` fallback in modal (`suave.css`), `CapySplitModal.css` (3), `CapyCommandPalette.css` (2), `overlays.css` (1). RED — `breakpointOpenLogic.test.ts` failed (module missing); GREEN 3/3. `CapyContextSlot` subscribes to `useMediaQuery(SHELL_MOBILE_QUERY)`: entering mobile closes the drawer, leaving restores the last desktop state. Headless resize (Chrome CDP, 1280↔600): desktop open → mobile collapsed → (user opens) → desktop open; user-collapsed on desktop stays collapsed after a 600px round trip. Note: Vite 8 minifies CSS with lightningcss for baseline targets that all support `dvh`, so `dist/suave.css` drops the `vh` fallback (source keeps it).
 - Final: root `pnpm check` green (access 23/23, ui 752/752, 3 pre-existing lint warnings); root `pnpm build` green.
 
+- `e7d5e1c` (parent, inline): export `ToastStoreOptions` from the feedback barrel (writer's edit surface excluded it). Parent spot check: root `pnpm check` exit 0 (access 23, ui 752).
+- Native review (1 lens, reliability, consent granted) over `822ce2f..e7d5e1c`: **approved**, acknowledged (lineage `review-8beb28e47ab250d7`, authority burned).
+- Known limitation: Vite 8's CSS minifier drops the `vh` fallback before `dvh` in `dist/suave.css` (source keeps it). Only matters for browsers without `dvh` (pre Safari 15.4 / Chrome 108).
+
+## Follow-ups (advisory review findings)
+- WARNING: `CapyContextSlot.tsx:69-79` breakpoint wiring (effect order, refs, controlled mode) has no test; only the pure helper is tested.
+- SUGGESTION: toast `animationend` removal untested in DOM (a renamed keyframe would silently fall back to the timer).
+- SUGGESTION: keyboard ContextMenu key after a touch is no longer intercepted (`useGlobalRightClick.ts:76-77`).
+- SUGGESTION: `prefersReducedMotion(from)` doesn't fall back to the document `.capy-suave` when `from` is outside one (`reducedMotion.ts:26`).
+These point to the "DOM tests" item in Later.
+
 ## Next step
-User: review the branch; push/PR are the user's call.
+Push/PR are the user's call. Next batch candidates: DOM + a11y tests (covers the follow-ups), single positioning engine.
