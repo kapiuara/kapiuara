@@ -84,6 +84,15 @@ describe("CapyAccountMenu (DOM)", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  it("Tab cierra y el foco sigue desde el disparador, no cae en body", async () => {
+    const { user } = renderSuave(<Owner />, { withTheme: true });
+    await openMenu(user);
+    await user.tab();
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(document.activeElement).not.toBe(document.body);
+    expect(screen.getByRole("button", { name: "Otro" })).toHaveFocus();
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { user, container } = renderSuave(<Owner />, { withTheme: true });
     await openMenu(user);
