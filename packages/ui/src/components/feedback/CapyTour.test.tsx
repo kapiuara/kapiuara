@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -31,7 +31,46 @@ const Owner = ({ onClose }: { onClose?: () => void }) => {
   );
 };
 
+let bumpRender: () => void = () => {};
+
+/** Padre que pasa `steps` inline (referencia nueva en cada render) y puede re-renderizar desde afuera. */
+const InlineOwner = () => {
+  const [open, setOpen] = useState(false);
+  const [, setTick] = useState(0);
+  bumpRender = () => setTick((t) => t + 1);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Iniciar tour
+      </button>
+      <div id="paso-a">A</div>
+      <div id="paso-b">B</div>
+      <CapyTour
+        steps={[
+          { element: "#paso-a", title: "Primero", description: "Este es el primer paso" },
+          { element: "#paso-b", title: "Segundo", description: "Este es el segundo paso" }
+        ]}
+        open={open}
+        onClose={() => setOpen(false)}
+      />
+    </>
+  );
+};
+
 describe("CapyTour (DOM)", () => {
+  it("un re-render del padre con steps inline no le quita el foco a los botones", async () => {
+    const { user } = renderSuave(<InlineOwner />);
+    await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
+    const dialog = await screen.findByRole("dialog", { name: "Primero" });
+    await waitFor(() => expect(dialog).toHaveFocus());
+    await user.tab();
+    await user.tab();
+    const next = screen.getByRole("button", { name: "Siguiente" });
+    expect(next).toHaveFocus();
+    act(() => bumpRender());
+    expect(next).toHaveFocus();
+  });
+
   it("al abrir y en cada paso el foco va al diálogo del tour", async () => {
     const { user } = renderSuave(<Owner />);
     await user.click(screen.getByRole("button", { name: "Iniciar tour" }));

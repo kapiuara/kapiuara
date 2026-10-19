@@ -170,7 +170,12 @@ export function CapyAccountMenu({
         list.map((_, i) => i)
       );
       list[next]?.focus();
-    } else if (intent.kind === "close" && !intent.returnFocus) onClose();
+    } else if (intent.kind === "close" && !intent.returnFocus) {
+      // Tab: el ítem enfocado se desmonta al cerrar, así que el foco pasa antes al disparador y el Tab
+      // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
+      (triggerRef?.current ?? returnTo.current)?.focus();
+      onClose();
+    }
   };
 
   // Índice de recorrido (`data-menu-index`) en orden visual, para `focusedMenuIndex`.
