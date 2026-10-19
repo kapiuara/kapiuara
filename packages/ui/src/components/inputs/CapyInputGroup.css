@@ -1,0 +1,131 @@
+/* CapyInputGroup · varios controles como UNA caja: el grupo lleva borde, radio (sólo esquinas externas,
+   vía overflow) y anillo de foco (:focus-within); los segmentos van sin borde ni sombra propios y se
+   separan con una línea. Misma escala de alto (--capy-ctl-h*) y tokens que .capy-input / .capysel. */
+.capy-suave {
+  .capy-inputgroup {
+    --capy-inputgroup-h: var(--capy-ctl-h);
+    --capy-inputgroup-pad: 12px;
+    --capy-inputgroup-ico: 16px;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    height: var(--capy-inputgroup-h);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 10px;
+    background: var(--capy-card);
+    overflow: hidden;
+    font: 600 13px var(--capy-font);
+    transition:
+      border-color var(--capy-dur-fast) ease,
+      box-shadow var(--capy-dur-fast) ease;
+  }
+  .capy-inputgroup--sm {
+    --capy-inputgroup-h: var(--capy-ctl-h-sm);
+    --capy-inputgroup-pad: 10px;
+    --capy-inputgroup-ico: 14px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+  .capy-inputgroup--lg {
+    --capy-inputgroup-h: var(--capy-ctl-h-lg);
+    --capy-inputgroup-pad: 14px;
+    --capy-inputgroup-ico: 18px;
+    font-size: 14.5px;
+  }
+  .capy-inputgroup:focus-within {
+    border-color: var(--capy-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-primary) 14%, transparent);
+  }
+  /* Validación: por prop del grupo o porque un input de adentro trae `status`. */
+  .capy-inputgroup--ok,
+  .capy-inputgroup:has(.capy-input--ok, .capy-inputbox--ok) {
+    border-color: var(--capy-success);
+  }
+  .capy-inputgroup--ok:focus-within,
+  .capy-inputgroup:has(.capy-input--ok, .capy-inputbox--ok):focus-within {
+    border-color: var(--capy-success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-success) 15%, transparent);
+  }
+  .capy-inputgroup--err,
+  .capy-inputgroup:has(.capy-input--err, .capy-inputbox--err) {
+    border-color: var(--capy-danger);
+  }
+  .capy-inputgroup--err:focus-within,
+  .capy-inputgroup:has(.capy-input--err, .capy-inputbox--err):focus-within {
+    border-color: var(--capy-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-danger) 15%, transparent);
+  }
+
+  /* Segmentos: sin borde, radio ni sombra propios; llenan el alto del grupo. */
+  .capy-inputgroup > :is(.capy-input, .capy-inputbox, .capysel, .capy-btn, .capy-inputgroup__addon) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .capy-inputgroup
+    > :is(.capy-input, .capy-inputbox, .capysel, .capy-btn, .capy-inputgroup__addon)
+    + :is(.capy-input, .capy-inputbox, .capysel, .capy-btn, .capy-inputgroup__addon) {
+    border-left: 1.5px solid var(--capy-border);
+  }
+  /* El anillo es del grupo: los segmentos no pintan el suyo al enfocarse o abrirse. */
+  .capy-inputgroup > :is(.capy-input, .capy-inputbox, .capysel):is(:focus, :focus-within, .capysel--open) {
+    box-shadow: none;
+  }
+  /* Los campos de texto se estiran; select, botón y addon miden su contenido. */
+  .capy-inputgroup > :is(.capy-input, .capy-inputbox) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .capy-inputgroup > .capysel {
+    width: auto;
+    max-width: 50%;
+  }
+  .capy-inputgroup > .capy-inputgroup__addon {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 0 var(--capy-inputgroup-pad);
+    background: var(--capy-surface);
+    color: var(--capy-muted);
+    font-weight: 700;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .capy-inputgroup__addon svg {
+    width: var(--capy-inputgroup-ico);
+    height: var(--capy-inputgroup-ico);
+  }
+  .capy-inputgroup > .capy-btn {
+    padding: 0 var(--capy-inputgroup-pad);
+    font-size: inherit;
+  }
+  .capy-inputgroup > .capy-btn:disabled {
+    background: var(--capy-soft);
+    color: var(--capy-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .capy-inputgroup > .capy-btn--iconbtn {
+    width: var(--capy-inputgroup-h);
+    padding: 0;
+  }
+  /* Botón pegado: sin lift ni press (se movería fuera de la caja); el hover es de color.
+     La clase repetida sube la especificidad sobre los :hover/:active de .capy-btn. */
+  .capy-inputgroup > .capy-btn.capy-btn:is(:hover, :active):not(:disabled) {
+    transform: none;
+  }
+  .capy-inputgroup > .capy-btn:not(.capy-btn--primary):hover:not(:disabled) {
+    background: var(--capy-surface);
+    color: var(--capy-ink);
+  }
+  .capy-inputgroup > .capy-btn--primary.capy-btn--primary:hover:not(:disabled) {
+    box-shadow: none;
+    background: var(--capy-primary-ink);
+  }
+}

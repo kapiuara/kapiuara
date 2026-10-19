@@ -15,6 +15,8 @@ import {
 import { X } from "lucide-react";
 import { CapyField, useCapyField, type CapyFieldStatus } from "./CapyField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
+import { useCapyInputGroup } from "./CapyInputGroup";
+import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
 import { withLabels } from "../labelsLogic";
 
@@ -118,7 +120,7 @@ type CapyInputComponent = {
 const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInputProps | CapyTextareaProps>(
   function CapyInput(props, ref) {
     const {
-      size,
+      size: sizeProp,
       status,
       num,
       label,
@@ -138,6 +140,8 @@ const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInp
       ...rest
     } = props;
     const field = useCapyField();
+    // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
+    const size = resolveGroupSize(sizeProp, useCapyInputGroup()?.size);
     const adorned = !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable });
     const inputRef = useRef<HTMLInputElement | null>(null);
     const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;

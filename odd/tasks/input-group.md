@@ -16,7 +16,7 @@ Let inputs carry icons/text inside (adornments) and let several controls render 
 ## Tasks
 - [x] T0. Table sticky drag fix — `needsDraftLeftPaint` compares against the last painted `left` (`95bf9fe`). RED 3 failing → GREEN 11/11; `pnpm check` 784.
 - [x] T1. `CapyInput` adornments — `startIcon`/`endIcon` (ReactNode) and `prefix`/`suffix` text, `clearable` optional; a11y (decorative icons `aria-hidden`), sizes sm/md/lg, status colors, disabled. `inputLogic.ts` RED (module missing) → GREEN 8/8; `pnpm check` (ui) 792 tests green; headless check: clear empties a controlled input via native `input` event, focus stays, ring on `:focus-within`.
-- [ ] T2. `CapyInputGroup` — one border/radius/focus ring across segments (input, select, button, text addon); outer corners only; works with sizes; pure class logic tested; demo page.
+- [x] T2. `CapyInputGroup` — one border/radius/focus ring across segments (input, select, button, text addon); outer corners only; works with sizes; pure class logic tested; demo page. `inputGroupLogic.ts` RED (module missing) → GREEN 6/6; `pnpm check` (ui) 798 tests; screenshots `#/inputs/grupo` light/dark/390px reviewed (fresh demo build: dev HMR was stale for `CapySelect.tsx`).
 - [ ] T3. `CapyTableFilter` on the group — column selector as compact prefix ("Todas" default), search icon, clear; same props/behavior.
 
 ## Acceptance criteria
@@ -31,7 +31,9 @@ Single PR from `feat/input-group`. Merge is the user's call.
 
 ## Progress / evidence
 - T0 `95bf9fe` (inline).
-- T1 (delegated writer): `.capy-inputbox` wrapper only when an adornment is present (markup unchanged otherwise); `className` goes to the box when adorned; `prefix` omitted from HTML attrs (RDFa clash); prefix/suffix ids join `aria-describedby`; clear button `aria-label` from `labels.clear` ("Limpiar"), `tabIndex=-1` like CapySelect.
+- T1 `d7b533e` (delegated writer): `.capy-inputbox` wrapper only when an adornment is present (markup unchanged otherwise); `className` goes to the box when adorned; `prefix` omitted from HTML attrs (RDFa clash); prefix/suffix ids join `aria-describedby`; clear button `aria-label` from `labels.clear` ("Limpiar"), `tabIndex=-1` like CapySelect.
+
+- T2 (delegated writer): size propagates by context to `CapyInput`/`CapySelect` (own `size` wins), by CSS to `CapyButton`; group status also via `:has(.capy-input--err, .capy-inputbox--err)`; select menu inside a group gets `capysel__menu--hug` (min-width max-content) so a narrow trigger does not squeeze options.
 
 ## Next step
-T2.
+T3.
