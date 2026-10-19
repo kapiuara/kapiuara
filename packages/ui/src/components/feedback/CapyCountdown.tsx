@@ -15,8 +15,11 @@ import {
 } from "./countdownLogic";
 import "./feedback.css";
 
-/** Native attributes (`id`, `style`, `data-*`…) go to the chip; `role="timer"` and its label are owned. */
-export type CapyCountdownProps = Omit<HTMLAttributes<HTMLSpanElement>, "prefix" | "children" | "role"> & {
+/** Native attributes (`id`, `style`, `data-*`…) go to the chip; `role="timer"` and its label (from `detail`) are owned. */
+export type CapyCountdownProps = Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  "prefix" | "children" | "role" | "aria-label"
+> & {
   /** Deadline: Date, ISO string or epoch milliseconds. */
   to: CountdownTarget;
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */

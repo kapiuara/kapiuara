@@ -5,7 +5,7 @@ import "./CapyBulkBar.css";
 import { withLabels } from "../labelsLogic";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
-export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
+export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Cantidad de filas seleccionadas. */
   count: number;
   /** Vacía la selección. */

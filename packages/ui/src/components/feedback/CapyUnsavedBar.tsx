@@ -5,7 +5,7 @@ import "./CapyUnsavedBar.css";
 import { withLabels } from "../labelsLogic";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
-export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
+export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
   count?: number;
   onDiscard: () => void;

@@ -222,3 +222,22 @@ describe("Popover del date picker: da vuelta sin lugar abajo", () => {
     expect(range.container.querySelector(".capy-dp__pop")).toHaveClass("capy-dp__pop--up");
   });
 });
+
+describe("CapyDatePicker (DOM): placeholder por defecto", () => {
+  it.each([
+    ["date", "dd/mm/aaaa"],
+    ["time", "hh:mm"],
+    ["datetime", "dd/mm/aaaa hh:mm"]
+  ] as const)("modo %s muestra %s", (mode, expected) => {
+    renderSuave(<CapyDatePicker mode={mode} aria-label="Fecha" />);
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", expected);
+  });
+
+  it("sin modo usa el de fecha; el placeholder propio gana", () => {
+    const { unmount } = renderSuave(<CapyDatePicker aria-label="Fecha" />);
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", "dd/mm/aaaa");
+    unmount();
+    renderSuave(<CapyDatePicker aria-label="Fecha" placeholder="Elegí un día" />);
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", "Elegí un día");
+  });
+});
