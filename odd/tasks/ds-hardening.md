@@ -16,7 +16,7 @@ Fix the important findings of the 2026-10-19 audit that remain after `ci-and-ds-
 
 ## Tasks
 - [x] T1. Access fail-closed — a failed load/reload clears the snapshot (deny all) and exposes `error`; README matches. Tests RED first.
-- [ ] T2. Motion single source — literals → tokens, gate covers `::backdrop` and keeps loops spinning, one `prefersReducedMotion` helper that also honors `data-motion`, toast leave timing derived from CSS, shared indicator CSS, reuse `capy-spin`; CLAUDE.md motion notes updated.
+- [x] T2. Motion single source — literals → tokens, gate covers `::backdrop` and keeps loops spinning, one `prefersReducedMotion` helper that also honors `data-motion`, toast leave timing derived from CSS, shared indicator CSS, reuse `capy-spin`; CLAUDE.md motion notes updated.
 - [ ] T3. Touch fallbacks — right-click hook ignores touch long-press; copy button reachable on `(hover: none)` and `:focus-visible`.
 - [ ] T4. Viewport — `vh` → `dvh` with `vh` fallback in overlays; `CapyContextSlot` reacts to crossing the mobile breakpoint.
 
@@ -37,5 +37,7 @@ All tasks delegated to one writer, sequential, one commit per task.
 - Branch `fix/ds-hardening` created from `822ce2f`.
 - T1 `c5932af` (delegated): RED — new test "reload falla tras una carga buena" failed (`can("a:x")` was `true`); GREEN — error branch sets `snapshot: null`; `@capy/access` `pnpm check`: 23/23 tests passed. README + doc comment aligned.
 
+- T2 `a254357` (delegated): RED/GREEN — `reducedMotion.test.ts` failed (module missing) then 5/5; `toastStore.test.ts` 3 new tests failed (`remove` missing, fallback not injectable) then 8/8. CSS: shell literals → `--capy-dur-*`, Offcanvas fallbacks → tokens + `data-motion` collapse, gate covers `*::backdrop`, loops stay `infinite` (2.4s/2.8s), `capy-table-spin` keyframes → `capy-spin`, indicator rule shared once in `suave.css`. `@capy/ui` `pnpm check`: 745/745 tests. Headless (Chrome CDP, demo `#/overlays/dialogos`): with `data-motion="reduced"` spinner `capy-spin infinite 2.4s`, skeleton `infinite 2.8s`; open Offcanvas `::backdrop` and panel `transition-duration: 1e-05s` (normal: `0.4s`). `ToastStoreOptions` type not re-exported from `feedback/index.ts` (outside edit surface).
+
 ## Next step
-T2.
+T3.
