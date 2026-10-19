@@ -26,7 +26,8 @@
     display: none;
   }
   .capy-cmdk::backdrop {
-    background: var(--capy-scrim-cmdk);
+    /* Fallback literal: motores sin herencia de custom properties en ::backdrop. */
+    background: var(--capy-scrim-cmdk, rgba(30, 27, 60, 0.36));
     animation: capy-cmdk-fade var(--capy-dur-fast) ease-out;
   }
   .capy-cmdk__search {

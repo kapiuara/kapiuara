@@ -57,7 +57,8 @@ One PR. Merge is pre-authorized after green CI and an approved review (unattende
 - T4 (delegated writer): the Acta layout answers to its own width (container query, collapses below 980px instead of a 960px viewport media query), the aside is 260px and the `#`/Escrito/Oral columns are a bit narrower; at 1440px the table wrap is 740px with no horizontal overflow (was 700 for 748 of table) and Resultado shows in full. `.capy-accesscard__desc` clamps to 2 lines (at 390px the "Abre otro sistema…" description measures 32px, two full lines). `pnpm check` green.
 - Raw-value count (src + demo CSS, outside token definitions; counts px occurrences), before → after: colors 72 → 0; shadow literals 61 → 6 (geometry-only rings colored by tokens and the 9999px tour spotlight); spacing 612 → 135 (odd px 1–17, five negatives, rare layout sizes 26/38/40/48/58px); font sizes 192 → 16 (9/10/16/18/23/24/26px); radii 172 → 15 (2/3/4/13/15/18/20px).
 - Final screenshots vs baseline: 8 of 16 light shots are pixel-identical; the other 8 differ only by the `#6f6c87` → `--capy-ink-3` fix (tab and pill text) and the Acta layout fix. Dark: shadows and scrims are black-based, and tabs and pills use the dark `--capy-ink-3`.
+- Native review approved (one lens, reliability). Advisory fixes: literal fallbacks restored in the Offcanvas and CommandPalette `::backdrop` (older engines don't inherit custom properties there); ring token scope documented. `--capy-danger-fg` finding was a false positive (defined at suave.css token block, light `#fff` / dark `#1f0b12`); `.capy-acct__item--danger` has no competing hover color.
 
 ## Next step
 
-Parent review of the four commits (native review / RDD per policy), then open the PR from `refactor/css-tokens`.
+PR and merge.

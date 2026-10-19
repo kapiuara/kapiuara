@@ -219,7 +219,9 @@
   --capy-shadow-fab-main: 0 10px 28px rgba(84, 87, 224, 0.42);
   --capy-shadow-shape: 0 4px 8px rgba(84, 87, 224, 0.26), 0 10px 24px rgba(84, 87, 224, 0.2);
   --capy-shadow-shape-open: 0 18px 44px rgba(60, 55, 110, 0.24);
-  /* Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema. */
+  /* Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema.
+     Se resuelve en .capy-suave: un --capy-primary redefinido más abajo en el árbol no lo cambia
+     (el acento de useCapyTheme va en la raíz, así que sí lo sigue). */
   --capy-ring: 0 0 0 3px color-mix(in srgb, var(--capy-primary) 14%, transparent);
   --capy-ring-success: 0 0 0 3px color-mix(in srgb, var(--capy-success) 15%, transparent);
   --capy-ring-danger: 0 0 0 3px color-mix(in srgb, var(--capy-danger) 15%, transparent);
