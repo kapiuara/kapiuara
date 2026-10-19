@@ -50,8 +50,17 @@ export const highlightBox = (rect: Rect, pad = TOUR_PAD): Box => ({
   height: rect.height + pad * 2
 });
 
-/** Esquina del popover cuando el paso no tiene elemento. */
-const TOUR_FALLBACK = { x: 24, y: 24 };
+/** Opciones del motor para el popover del tour (las usa `popoverPosition` y el componente). */
+export const TOUR_PLACEMENT = {
+  side: "bottom",
+  align: "start",
+  offset: TOUR_GAP,
+  margin: TOUR_GAP,
+  flip: "if-overflow",
+  mainMin: TOUR_GAP,
+  // Esquina del popover cuando el paso no tiene elemento.
+  fallback: { x: 24, y: 24 }
+} as const;
 
 /**
  * Posición del popover: debajo del elemento; arriba si no entra (aunque arriba haya menos lugar, con
@@ -62,16 +71,7 @@ export const popoverPosition = (
   viewport: { width: number; height: number },
   size: { width: number; height: number } = { width: TOUR_POP_WIDTH, height: TOUR_POP_HEIGHT }
 ): { top: number; left: number; width: number } => {
-  const p = placePopover(rect, size, viewport, {
-    side: "bottom",
-    align: "start",
-    offset: TOUR_GAP,
-    margin: TOUR_GAP,
-    flip: "if-overflow",
-    mainMin: TOUR_GAP,
-    width: { max: size.width },
-    fallback: TOUR_FALLBACK
-  });
+  const p = placePopover(rect, size, viewport, { ...TOUR_PLACEMENT, width: { max: size.width } });
   return { top: p.top, left: p.left, width: p.width ?? 0 };
 };
 

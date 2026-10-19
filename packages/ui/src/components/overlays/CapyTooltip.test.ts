@@ -23,8 +23,19 @@ describe("resolveTooltipSide", () => {
   it("top flipea a bottom pegado al borde superior", () => {
     expect(resolveTooltipSide("top", { top: 43, right: 0 }, "Hola", 1200)).toBe("bottom");
   });
-  it("bottom resuelve en el eje vertical (fiel al original)", () => {
-    expect(resolveTooltipSide("bottom", { top: 200, right: 0 }, "Hola", 1200)).toBe("top");
+  it("bottom se respeta si hay lugar abajo (antes colapsaba a top)", () => {
+    expect(resolveTooltipSide("bottom", { top: 200, bottom: 230, right: 0 }, "Hola", 1200, 800)).toBe(
+      "bottom"
+    );
+  });
+  it("bottom flipea a top pegado al borde inferior", () => {
+    expect(resolveTooltipSide("bottom", { top: 760, bottom: 790, right: 0 }, "Hola", 1200, 800)).toBe("top");
+  });
+  it("left se respeta si entra a la izquierda (antes colapsaba a right)", () => {
+    expect(resolveTooltipSide("left", { top: 100, left: 300, right: 400 }, "Hola", 1200)).toBe("left");
+  });
+  it("left flipea a right pegado al borde izquierdo", () => {
+    expect(resolveTooltipSide("left", { top: 100, left: 20, right: 60 }, "Hola", 1200)).toBe("right");
   });
 });
 

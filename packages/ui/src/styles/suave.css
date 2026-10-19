@@ -2898,6 +2898,11 @@
     display: flex;
     gap: 12px;
   }
+  /* Sin lugar abajo (lo decide el motor de posicionamiento): abre hacia arriba del campo. */
+  .capy-dp__pop--up {
+    top: auto;
+    bottom: calc(100% + 6px);
+  }
   .capy-dp__cal {
     width: 250px;
   }
