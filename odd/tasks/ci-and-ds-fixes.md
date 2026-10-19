@@ -16,8 +16,8 @@ Act on the 2026-10-19 audit, priorities 1 and 2: a CI gate that covers every pac
 
 ## Tasks
 - [x] T1. CI + full gate — `.github/workflows/ci.yml` (pnpm install --frozen-lockfile, `pnpm check`, `pnpm build`); `check` script in `@capy/access` and `@capy/tokens`; fix stale CLAUDE.md (registry decision, TS2883 line) and stale READMEs (`ds-suave`, `.v2-suave`, `V2Shell`, access "faltan tests").
-- [ ] T2. Bugs — tooltip dark contrast (`suave.css:2023-2024`); `PermissionProvider` stable resolver, error state, reload race (`packages/access/src/context.tsx`), with tests (RED first).
-- [ ] T3. 360px layouts — `.capy-acct` (`suave.css:1930`), `.capy-detail-body` (`suave.css:492`), `.capy-wz--v` (`suave.css:2389`).
+- [x] T2. Bugs — tooltip dark contrast (`suave.css:2023-2024`); `PermissionProvider` stable resolver, error state, reload race (`packages/access/src/context.tsx`), with tests (RED first).
+- [x] T3. 360px layouts — `.capy-acct` (`suave.css:1930`), `.capy-detail-body` (`suave.css:492`), `.capy-wz--v` (`suave.css:2389`).
 
 ## Acceptance criteria
 - `pnpm check` from repo root runs check in all three packages and is green; `pnpm build` green.
@@ -35,6 +35,8 @@ Strategy `ask-on-risk`; forecast ~300 authored lines → single PR from `chore/c
 ## Progress / evidence
 - Branch `chore/ci-and-ds-fixes` created from `main` (16c8fcc).
 - T1 done in `997e764`. `pnpm check` (root): exit 0, runs check in ui, access (typecheck + 12 tests) and tokens (typecheck). `pnpm build` (root): exit 0. `pnpm --filter @capy/ui build`: exit 0 → TS2883 gotcha removed. `pnpm install --frozen-lockfile`: up to date. Access/tokens check = typecheck + test only (no ESLint/Prettier: would need new devDeps/config; deferred). CI not yet observed running on GitHub (not pushed).
+- T2 done in `dee2e5b`. Tooltip: tokens `--capy-tip-bg/--capy-tip-fg` (light `#2a2740`/`#fff` unchanged; dark = `--capy-ink`/`--capy-bg`); headless Chrome computed colors: light rgb(42,39,64)/rgb(255,255,255), dark rgb(236,233,247)/rgb(20,18,29). No RED for CSS (no CSS test runner; checked headless instead). Provider: resolver in ref + `createLatestLoader` (sequence id, dispose on unmount) + `error` in context; `ready` turns true after the first settle, even on error. Helper lives in `context.tsx` because a separate `*Logic.ts` file was outside the authorized edit surface. RED against the original `context.tsx`: 8 failed / 13 passed (incl. "expected vi.fn() to be called 1 times, but got 3 times", "expected false to be true" for ready on rejection). GREEN: 21/21. jsdom added as an `@capy/access` devDep for the provider tests. `pnpm check`: exit 0.
+- T3 done in `3f50d79`. Media queries at 768px (shell breakpoint); new token `--capy-rail-bar-h: 88px` (rail bar measured at 86px in a 360px mobile emulation). Headless Chrome 360x740 against the running demo: account menu left 8 / right 352, bottom 644 < rail top 654, scrollWidth 360; vertical wizard flex-direction column, rail 300px, main 300px (before: row, rail 200px); detail body single column, scrollWidth 360 (the demo already collapsed it at ≤1100px, so this route does not isolate the new DS rule). `pnpm check` + `pnpm build`: exit 0.
 
 ## Next step
-T2.
+Review the branch; push/PR is the user's call. Follow-up: lint/format for access/tokens (needs devDeps/config).
