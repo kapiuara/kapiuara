@@ -1,12 +1,6 @@
 import { useEffect, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
-import {
-  buildDays,
-  DEFAULT_CALENDAR_LABELS,
-  monthTitle,
-  sameDay,
-  type CapyCalendarLabels
-} from "./datePickerLogic";
+import { DEFAULT_CALENDAR_LABELS, monthTitle, type CapyCalendarLabels } from "./datePickerLogic";
 import { withLabels } from "../labelsLogic";
 import {
   EMPTY_RANGE,
@@ -20,7 +14,9 @@ import {
   type CapyDateRange
 } from "./dateRangeLogic";
 import { useCapyField } from "./CapyField";
-import { fieldControlProps } from "./fieldLogic";
+import { assignRef, fieldControlProps } from "./fieldLogic";
+import { CapyCalendarGrid } from "./CapyCalendarGrid";
+import { useCalendarFocus } from "./useCalendarFocus";
 import "./CapyDatePicker.css";
 
 export type { CapyDateRange };
@@ -57,7 +53,8 @@ const rangeKey = (r: CapyDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTi
  * Rango de fechas propio (sin librería), con el mismo look que `CapyDatePicker`. En el calendario, el
  * primer click marca el inicio y el segundo el fin (en cualquier orden; el hover previsualiza). También
  * se puede tipear `dd/mm/aaaa – dd/mm/aaaa` (se parsea al salir del campo). Sólo emite rangos completos
- * o vacío: si se cierra con sólo el inicio elegido, vuelve al último rango.
+ * o vacío: si se cierra con sólo el inicio elegido, vuelve al último rango. Teclado igual que
+ * `CapyDatePicker` (grilla compartida `CapyCalendarGrid`): Enter/Espacio marcan cada punta.
  */
 export const CapyDateRangePicker = ({
   value = EMPTY_RANGE,
@@ -80,6 +77,7 @@ export const CapyDateRangePicker = ({
   const [text, setText] = useState(() => formatRange(value));
   const [view, setView] = useState<Date>(() => value.from ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
+  const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
 
   // Sincroniza con `value` durante el render (mismo patrón que CapyDatePicker).
   const key = rangeKey(value);
@@ -135,12 +133,10 @@ export const CapyDateRangePicker = ({
     setHover(null);
     if (isCompleteRange(next)) {
       commit(next);
-      setOpen(false);
+      returnFocus();
     } else setDraft(next);
   };
 
-  const today = new Date();
-  const cells = buildDays(view.getFullYear(), view.getMonth());
   const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
   const picking = !!draft.from && !draft.to;
 
@@ -148,7 +144,10 @@ export const CapyDateRangePicker = ({
     <div className={["capy-dp", "capy-dp--range", className].filter(Boolean).join(" ")} ref={rootRef}>
       <div className="capy-dp__field">
         <input
-          ref={ref}
+          ref={(el) => {
+            inputRef.current = el;
+            assignRef(ref, el);
+          }}
           {...fieldControlProps(field, { id })}
           name={name}
           className="capy-input capy-dp__input"
@@ -159,10 +158,14 @@ export const CapyDateRangePicker = ({
           autoComplete="off"
           inputMode="numeric"
           onChange={(e) => setText(maskRangeInput(e.target.value))}
-          onFocus={() => setOpen(true)}
+          onFocus={openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
             if (e.key === "Escape") close();
+            if (e.key === "ArrowDown") {
+              e.preventDefault();
+              openFromKeyboard();
+            }
           }}
         />
         <button
@@ -171,14 +174,22 @@ export const CapyDateRangePicker = ({
           disabled={disabled}
           aria-label={tx.openPicker}
           aria-expanded={open}
-          onClick={() => (open ? close() : setOpen(true))}
+          onClick={() => (open ? close() : openFromKeyboard())}
         >
           <Calendar size={16} strokeWidth={1.9} />
         </button>
       </div>
 
       {open && !disabled && (
-        <div className="capy-dp__pop">
+        <div
+          className="capy-dp__pop"
+          onKeyDown={(e) => {
+            if (e.key !== "Escape") return;
+            e.preventDefault();
+            close();
+            returnFocus();
+          }}
+        >
           <div className="capy-dp__cal">
             <div className="capy-dp__head">
               <button
@@ -199,38 +210,26 @@ export const CapyDateRangePicker = ({
                 <ChevronRight size={15} strokeWidth={2.2} />
               </button>
             </div>
-            <div className="capy-dp__grid" onMouseLeave={() => setHover(null)}>
-              {tx.weekdays.map((w, i) => (
-                <div key={i} className="capy-dp__wd">
-                  {w}
-                </div>
-              ))}
-              {cells.map((c) => {
-                const state = rangeDayState(c.date, draft, picking ? hover : null);
+            <CapyCalendarGrid
+              view={view}
+              onViewChange={setView}
+              labels={tx}
+              focusTarget={draft.from}
+              focusRequest={focusRequest}
+              isSelected={(d) => rangeDayState(d, draft, null) !== null}
+              dayClassName={(d) => {
+                const state = rangeDayState(d, draft, picking ? hover : null);
                 const edge = state === "start" || state === "end" || state === "single";
-                return (
-                  <button
-                    key={c.date.getTime()}
-                    type="button"
-                    className={[
-                      "capy-dp__day",
-                      c.out && "capy-dp__day--out",
-                      sameDay(c.date, today) && "capy-dp__day--today",
-                      edge && "capy-dp__day--sel",
-                      state && `capy-dp__day--${state}`
-                    ]
-                      .filter(Boolean)
-                      .join(" ")}
-                    aria-pressed={edge}
-                    onMouseEnter={() => picking && setHover(c.date)}
-                    onFocus={() => picking && setHover(c.date)}
-                    onClick={() => pickDay(c.date)}
-                  >
-                    {c.day}
-                  </button>
-                );
-              })}
-            </div>
+                return [edge && "capy-dp__day--sel", state && `capy-dp__day--${state}`]
+                  .filter(Boolean)
+                  .join(" ");
+              }}
+              onPick={pickDay}
+              onDayHover={(d) => {
+                if (d === null) setHover(null);
+                else if (picking) setHover(d);
+              }}
+            />
             <div className="capy-dp__foot">
               <button
                 type="button"

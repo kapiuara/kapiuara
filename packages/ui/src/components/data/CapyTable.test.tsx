@@ -60,7 +60,7 @@ describe("CapyTable selección (DOM)", () => {
     const { user } = renderSuave(
       <CapyTable columns={columns} rows={rows} selectable onSelectionChange={onSelectionChange} />
     );
-    const rowBoxes = screen.getAllByRole("checkbox", { name: "Seleccionar fila" });
+    const rowBoxes = screen.getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ });
     const all = screen.getByRole("checkbox", { name: "Seleccionar todo" }) as HTMLInputElement;
     expect(rowBoxes).toHaveLength(3);
 
@@ -84,7 +84,9 @@ describe("CapyTable selección (DOM)", () => {
     await user.click(all);
     expect(onSelectionChange).toHaveBeenLastCalledWith([1, 2, 3]);
     expect(all).toBeChecked();
-    screen.getAllByRole("checkbox", { name: "Seleccionar fila" }).forEach((cb) => expect(cb).toBeChecked());
+    screen
+      .getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ })
+      .forEach((cb) => expect(cb).toBeChecked());
     await user.click(all);
     expect(onSelectionChange).toHaveBeenLastCalledWith([]);
   });
@@ -94,14 +96,54 @@ describe("CapyTable selección (DOM)", () => {
     const { user } = renderSuave(
       <CapyTable columns={columns} rows={rows} selectable onSelectionChange={onSelectionChange} />
     );
-    screen.getAllByRole("checkbox", { name: "Seleccionar fila" })[1]!.focus();
+    screen.getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ })[1]!.focus();
     await user.keyboard(" ");
     expect(onSelectionChange).toHaveBeenLastCalledWith([2]);
   });
 
-  // Gap para el batch de a11y: todos los checkboxes de fila se llaman igual ("Seleccionar fila");
-  // un lector no distingue cuál es cuál fuera de la grilla.
-  it.todo("el checkbox de cada fila incluye un identificador de la fila en su nombre accesible");
+  it("el checkbox de cada fila incluye un identificador de la fila en su nombre accesible", () => {
+    renderSuave(<CapyTable columns={columns} rows={rows} selectable />);
+    // Default: el texto de la primera columna visible.
+    expect(screen.getByRole("checkbox", { name: "Seleccionar Bruno" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Seleccionar Ana" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Seleccionar todo" })).toBeInTheDocument();
+  });
+
+  it("rowLabel define el nombre del checkbox de fila", () => {
+    renderSuave(
+      <CapyTable columns={columns} rows={rows} selectable rowLabel={(r) => `${r.name} de ${r.city}`} />
+    );
+    expect(screen.getByRole("checkbox", { name: "Seleccionar Ana de Paysandú" })).toBeInTheDocument();
+  });
+
+  it("si la primera columna no es texto, cae en 'Seleccionar fila N' (con offset de página)", () => {
+    const richColumns = [{ key: "badge", label: "Estado", render: () => <b>ok</b> }, ...columns];
+    const { unmount } = renderSuave(<CapyTable columns={richColumns} rows={rows} selectable />);
+    expect(screen.getByRole("checkbox", { name: "Seleccionar fila 2" })).toBeInTheDocument();
+    unmount();
+    renderSuave(
+      <CapyTable
+        columns={richColumns}
+        rows={rows}
+        selectable
+        pagination={{ page: 2, pageSize: 3, total: 6, onPageChange: () => undefined }}
+      />
+    );
+    expect(screen.getByRole("checkbox", { name: "Seleccionar fila 4" })).toBeInTheDocument();
+  });
+
+  it("los textos salen de labels (selectRowNamed / selectRow)", () => {
+    renderSuave(
+      <CapyTable
+        columns={columns}
+        rows={rows}
+        selectable
+        labels={{ selectRowNamed: "Select", selectAll: "Select all" }}
+      />
+    );
+    expect(screen.getByRole("checkbox", { name: "Select Bruno" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Select all" })).toBeInTheDocument();
+  });
 
   it("con orden y selección no tiene violaciones de axe", async () => {
     const { container } = renderSuave(<CapyTable columns={columns} rows={rows} selectable />);

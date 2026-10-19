@@ -28,6 +28,17 @@ export const MESES = [
 /** Encabezado de la semana: arranca en lunes. */
 export const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"] as const;
 
+/** Nombres completos de los días (lunes primero): nombre accesible de encabezados y días. */
+export const WEEKDAY_NAMES = [
+  "lunes",
+  "martes",
+  "miércoles",
+  "jueves",
+  "viernes",
+  "sábado",
+  "domingo"
+] as const;
+
 /** Textos de los calendarios (`CapyDatePicker`, `CapyDateRangePicker`); se pisan con `labels`. */
 export type CapyCalendarLabels = {
   /** Botón que abre el calendario. */
@@ -41,6 +52,8 @@ export type CapyCalendarLabels = {
   months: ReadonlyArray<string>;
   /** 7 iniciales, lunes primero. */
   weekdays: ReadonlyArray<string>;
+  /** 7 nombres completos, lunes primero (nombre accesible de encabezados y días). */
+  weekdayNames: ReadonlyArray<string>;
 };
 
 export const DEFAULT_CALENDAR_LABELS: CapyCalendarLabels = {
@@ -50,7 +63,8 @@ export const DEFAULT_CALENDAR_LABELS: CapyCalendarLabels = {
   clear: "Borrar",
   today: "Hoy",
   months: MESES,
-  weekdays: WEEKDAYS
+  weekdays: WEEKDAYS,
+  weekdayNames: WEEKDAY_NAMES
 };
 
 /** Título del mes visible: "octubre 2026". */
@@ -68,6 +82,67 @@ export const sameDay = (a: Date | null | undefined, b: Date | null | undefined):
   a.getFullYear() === b.getFullYear() &&
   a.getMonth() === b.getMonth() &&
   a.getDate() === b.getDate();
+
+export const sameMonth = (a: Date, b: Date): boolean =>
+  a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth();
+
+/** Índice del día de la semana con lunes = 0. */
+const weekdayIndex = (d: Date): number => (d.getDay() + 6) % 7;
+
+/**
+ * Nombre accesible de un día de la grilla: "lunes 19 de octubre de 2026". Sale de los `labels`
+ * (meses y días) para que un override de idioma alcance también al lector de pantalla.
+ */
+export const calendarDayLabel = (
+  date: Date,
+  labels: Pick<CapyCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS
+): string =>
+  `${labels.weekdayNames[weekdayIndex(date)] ?? ""} ${date.getDate()} de ${labels.months[date.getMonth()] ?? ""} de ${date.getFullYear()}`;
+
+/** Parte la grilla (42 celdas) en semanas de 7, para las filas del `role="grid"`. */
+export const calendarRows = <T>(cells: readonly T[]): T[][] => {
+  const rows: T[][] = [];
+  for (let i = 0; i < cells.length; i += 7) rows.push(cells.slice(i, i + 7));
+  return rows;
+};
+
+/** Suma meses recortando el día al último del mes destino (31/01 + 1 mes → 28/02). */
+const addMonthsClamped = (d: Date, months: number): Date => {
+  const target = new Date(d.getFullYear(), d.getMonth() + months, 1);
+  const last = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+  return new Date(target.getFullYear(), target.getMonth(), Math.min(d.getDate(), last));
+};
+
+const addDays = (d: Date, days: number): Date => new Date(d.getFullYear(), d.getMonth(), d.getDate() + days);
+
+/**
+ * Día a enfocar en la grilla tras una tecla (patrón WAI-ARIA date picker dialog):
+ * flechas ±1/±7 días, Home/End inicio (lunes) y fin (domingo) de la semana, PageUp/PageDown ±1 mes
+ * y con Shift ±1 año. Devuelve `undefined` si la tecla no navega. El caller cambia de mes si el
+ * resultado cae fuera del visible.
+ */
+export const moveCalendarFocus = (from: Date, e: { key: string; shiftKey?: boolean }): Date | undefined => {
+  switch (e.key) {
+    case "ArrowRight":
+      return addDays(from, 1);
+    case "ArrowLeft":
+      return addDays(from, -1);
+    case "ArrowDown":
+      return addDays(from, 7);
+    case "ArrowUp":
+      return addDays(from, -7);
+    case "Home":
+      return addDays(from, -weekdayIndex(from));
+    case "End":
+      return addDays(from, 6 - weekdayIndex(from));
+    case "PageUp":
+      return addMonthsClamped(from, e.shiftKey ? -12 : -1);
+    case "PageDown":
+      return addMonthsClamped(from, e.shiftKey ? 12 : 1);
+    default:
+      return undefined;
+  }
+};
 
 /** Grilla de 6 semanas (42 celdas) del mes, con semana que arranca en lunes. */
 export const buildDays = (year: number, month: number): CalendarCell[] => {

@@ -105,7 +105,7 @@ export const PopoversDemo = () => {
       </DemoCard>
 
       <DemoCard title="Visor de foto">
-        <CapyPhotoView content="MG">
+        <CapyPhotoView content="MG" label="Ver foto de María García">
           <span className="capy-ptbl__av">MG</span>
         </CapyPhotoView>
       </DemoCard>

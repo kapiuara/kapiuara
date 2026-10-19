@@ -14,9 +14,10 @@ export const AccountMenuDemo = () => {
     >
       <div className="capy-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
         <p style={{ marginBottom: 12 }}>
-          Se ancla abajo a la izquierda (junto al rail). Cierra con click afuera o Escape.
+          Se ancla abajo a la izquierda (junto al rail). Cierra con click afuera o Escape; se recorre con las
+          flechas.
         </p>
-        <CapyButton onClick={() => setOpen((o) => !o)}>
+        <CapyButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Cerrar menú" : "Abrir menú de cuenta"}
         </CapyButton>
       </div>

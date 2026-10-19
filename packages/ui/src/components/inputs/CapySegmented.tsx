@@ -1,6 +1,7 @@
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { CapyTooltip } from "../overlays/CapyTooltip";
+import { nextRadioIndex } from "./segmentedLogic";
 
 export type CapySegmentedVariant = "text" | "icon" | "both";
 export type CapySegmentedColor = "success" | "warning" | "danger" | "info";
@@ -26,7 +27,8 @@ export type CapySegmentedProps<Id extends string | number = string> = {
 };
 
 /**
- * Segmentado / tabs. Un ítem activo con `color` usa ese color (vía `data-color`).
+ * Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex,
+ * flechas con vuelta, Home/End; la flecha marca y enfoca). Un ítem activo con `color` usa ese color (vía `data-color`).
  * En variante `icon` cada tab muestra su label en un tooltip al hover.
  */
 export const CapySegmented = <Id extends string | number = string>({
@@ -40,25 +42,44 @@ export const CapySegmented = <Id extends string | number = string>({
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value,
     deps: [items, variant],
-    findActive: (tablist) => tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
+    findActive: (group) => group.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
   });
+  const currentIndex = items.findIndex((i) => i.id === value);
+
+  const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    const next = nextRadioIndex(items.length, currentIndex, e.key);
+    const target = next === undefined ? undefined : items[next];
+    if (next === undefined || !target) return;
+    e.preventDefault();
+    onChange(target.id);
+    containerRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
+  };
 
   return (
-    <div ref={containerRef} className="capy-seg" role="tablist" aria-label={ariaLabel}>
+    <div
+      ref={containerRef}
+      className="capy-seg"
+      role="radiogroup"
+      aria-label={ariaLabel}
+      onKeyDown={onKeyDown}
+    >
       <span
         ref={indicatorRef}
         className="capy-seg__indicator"
         data-color={activeItem?.color}
         aria-hidden="true"
       />
-      {items.map((it) => {
+      {items.map((it, idx) => {
         const on = value === it.id;
+        // Roving tabindex: el marcado (o el primero si no hay ninguno) es el único tabulable.
+        const tabbable = on || (currentIndex === -1 && idx === 0);
         const btn = (
           <button
             key={it.id}
             type="button"
-            role="tab"
-            aria-selected={on}
+            role="radio"
+            aria-checked={on}
+            tabIndex={tabbable ? 0 : -1}
             aria-label={variant === "icon" ? it.label : undefined}
             className={`capy-seg__btn${on ? " is-on" : ""}`}
             data-color={on && it.color ? it.color : undefined}
