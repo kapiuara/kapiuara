@@ -32,7 +32,9 @@
 .capy-photo-thumb {
   cursor: zoom-in;
   display: inline-flex;
-  /* Es un <button>: sin estilos de botón, se ve como su contenido. */
+  /* Es un <button>: sin estilos de botón, se ve como su contenido (y no se estira en un flex). */
+  width: fit-content;
+  max-width: 100%;
   padding: 0;
   border: 0;
   background: none;
