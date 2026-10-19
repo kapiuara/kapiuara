@@ -7,11 +7,20 @@ export {
   CapyThemeContext,
   DARK_SCHEME_QUERY,
   resolveTheme,
+  themeStorageKeys,
   themeRootStyle,
   useCapyTheme,
   useCapyThemeState
 } from "./useCapyTheme";
-export type { CapyFontKey, CapyMotion, CapyTheme, CapyThemePreference, CapyThemeState } from "./useCapyTheme";
+export type {
+  CapyFontKey,
+  CapyMotion,
+  CapyTheme,
+  CapyThemePreference,
+  CapyThemeState,
+  CapyThemeStateOptions
+} from "./useCapyTheme";
+export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
 export { clampMenuPosition } from "./rightClick";
 
 export { useUnsavedGuard, unsavedGuardHandler } from "./useUnsavedGuard";

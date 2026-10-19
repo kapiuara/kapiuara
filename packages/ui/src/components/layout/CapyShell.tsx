@@ -18,6 +18,11 @@ export type CapyShellProps = {
   overlays?: ReactNode;
   className?: string;
   contentClassName?: string;
+  /**
+   * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `capy`
+   * (`capy:theme`…). Dos apps Suave en el mismo origen pasan uno distinto para no pisarse.
+   */
+  storageNamespace?: string;
 };
 
 /**
@@ -40,9 +45,10 @@ export const CapyShell = ({
   rightClick = true,
   overlays,
   className = "",
-  contentClassName = ""
+  contentClassName = "",
+  storageNamespace
 }: CapyShellProps) => {
-  const themeState = useCapyThemeState();
+  const themeState = useCapyThemeState({ namespace: storageNamespace });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({
