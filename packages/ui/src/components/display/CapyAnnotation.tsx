@@ -19,6 +19,7 @@ import {
 } from "./annotationLogic";
 import { placePopover } from "../overlays/popoverLogic";
 import "./CapyAnnotation.css";
+import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type CapyAnnotationProps = {
   /** El término resaltado (inline). */
@@ -125,12 +126,7 @@ export function CapyAnnotation({
       return;
     }
     measure();
-    window.addEventListener("scroll", measure, true);
-    window.addEventListener("resize", measure);
-    return () => {
-      window.removeEventListener("scroll", measure, true);
-      window.removeEventListener("resize", measure);
-    };
+    return onViewportChange(measure);
   }, [open, measure]);
 
   // Interactive: close on outside press or Escape anywhere (focus may be inside the popover).

@@ -51,3 +51,6 @@ export { useSlidingIndicator } from "./useSlidingIndicator";
 export type { UseSlidingIndicatorOptions, UseSlidingIndicatorResult } from "./useSlidingIndicator";
 export { slidingIndicatorBox } from "./slidingIndicatorLogic";
 export type { SlidingIndicatorBox } from "./slidingIndicatorLogic";
+
+export { rafThrottle, onViewportChange } from "./rafThrottle";
+export type { FrameScheduler, RafThrottled, ViewportChangeOptions, ViewportEventTarget } from "./rafThrottle";

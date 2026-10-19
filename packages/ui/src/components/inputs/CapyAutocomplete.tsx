@@ -31,6 +31,7 @@ import {
   type MenuPosition
 } from "./autocompleteLogic";
 import "./CapyAutocomplete.css";
+import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type CapyAutocompleteRenderContext = {
   /** Current input text (for custom highlighting). */
@@ -238,12 +239,7 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
       if (anchor) setMenuPos(menuPositionFrom(anchor.getBoundingClientRect(), MENU_GAP));
     };
     update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
+    return onViewportChange(update);
   }, [showMenu]);
 
   const choose = useCallback(

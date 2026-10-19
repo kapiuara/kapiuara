@@ -59,3 +59,35 @@ export const rafThrottle = <A extends unknown[]>(
 
   return throttled;
 };
+
+/** Lo mínimo de `window` que usa `onViewportChange` (inyectable en tests). */
+export type ViewportEventTarget = {
+  addEventListener: (type: string, fn: () => void, options: AddEventListenerOptions) => void;
+  removeEventListener: (type: string, fn: () => void, options: EventListenerOptions) => void;
+};
+
+export type ViewportChangeOptions = {
+  /** Default: `window`. */
+  target?: ViewportEventTarget;
+  scheduler?: FrameScheduler;
+};
+
+/**
+ * Corre `fn` a lo sumo una vez por frame ante cualquier scroll (fase de captura: también los
+ * scrollers anidados) o resize. Los listeners son pasivos (nunca llaman a preventDefault).
+ * Devuelve el cleanup: saca los listeners y cancela el frame pendiente. Pensado para reubicar
+ * overlays posicionados con coordenadas de viewport.
+ */
+export const onViewportChange = (fn: () => void, options: ViewportChangeOptions = {}): (() => void) => {
+  const target = options.target ?? (typeof window === "undefined" ? null : window);
+  if (!target) return () => {};
+  const run = rafThrottle(fn, options.scheduler);
+  const onEvent = () => run();
+  target.addEventListener("scroll", onEvent, { capture: true, passive: true });
+  target.addEventListener("resize", onEvent, { passive: true });
+  return () => {
+    target.removeEventListener("scroll", onEvent, { capture: true });
+    target.removeEventListener("resize", onEvent, {});
+    run.cancel();
+  };
+};
