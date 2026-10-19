@@ -84,4 +84,48 @@ describe("PermissionProvider", () => {
     expect(latest?.error).toBe(boom);
     expect(latest?.can("a:x")).toBe(false);
   });
+
+  it("si un reload falla tras una carga buena: descarta el snapshot previo y niega todo", async () => {
+    const boom = new Error("IAM caído");
+    let fail = false;
+    act(() =>
+      root.render(
+        <PermissionProvider
+          resolve={() => (fail ? Promise.reject(boom) : { permissions: ["a:x"], roles: ["admin"] })}
+        >
+          <Probe />
+        </PermissionProvider>
+      )
+    );
+    await flush();
+    expect(latest?.can("a:x")).toBe(true);
+    fail = true;
+    act(() => latest?.reload());
+    await flush();
+    expect(latest?.ready).toBe(true);
+    expect(latest?.error).toBe(boom);
+    expect(latest?.can("a:x")).toBe(false);
+    expect(latest?.canAny(["a:x"])).toBe(false);
+    expect(latest?.hasRole("admin")).toBe(false);
+    expect(latest?.permissions.size).toBe(0);
+  });
+
+  it("una carga buena después de un error limpia `error` y vuelve a conceder", async () => {
+    const boom = new Error("IAM caído");
+    let fail = true;
+    act(() =>
+      root.render(
+        <PermissionProvider resolve={() => (fail ? Promise.reject(boom) : { permissions: ["a:x"] })}>
+          <Probe />
+        </PermissionProvider>
+      )
+    );
+    await flush();
+    expect(latest?.error).toBe(boom);
+    fail = false;
+    act(() => latest?.reload());
+    await flush();
+    expect(latest?.error).toBeNull();
+    expect(latest?.can("a:x")).toBe(true);
+  });
 });

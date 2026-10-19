@@ -22,6 +22,7 @@ export type {
   UnsavedGuardOptions
 } from "./useUnsavedGuard";
 export { SUAVE_ROOT_SELECTOR, resolveSuaveRoot, useSuaveRoot } from "./suaveRoot";
+export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
 export { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";
 
