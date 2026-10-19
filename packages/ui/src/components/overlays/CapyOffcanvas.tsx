@@ -41,6 +41,7 @@ import {
 import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide } from "./offcanvasSide";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyOffcanvas.css";
+import { withLabels } from "../labelsLogic";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -59,6 +60,13 @@ export type CapyOffcanvasCompanion = {
   /** X del encabezado: cierra sólo el acompañante (el padre pone `open: false`). */
   onClose?: () => void;
   closeLabel?: string;
+};
+
+export type CapyOffcanvasLabels = { resize: string; closePanel: string };
+
+export const DEFAULT_OFFCANVAS_LABELS: CapyOffcanvasLabels = {
+  resize: "Redimensionar panel",
+  closePanel: "Cerrar panel"
 };
 
 export type CapyOffcanvasProps = {
@@ -88,6 +96,8 @@ export type CapyOffcanvasProps = {
   closeOnBackdrop?: boolean;
   /** Escape cierra. Default true. */
   closeOnEscape?: boolean;
+  /** Textos fijos (handle de redimensionar, cerrar del acompañante sin `closeLabel`). */
+  labels?: Partial<CapyOffcanvasLabels>;
   closeLabel?: string;
   className?: string;
   /**
@@ -133,6 +143,7 @@ const OffcanvasDialog = ({
   closeOnBackdrop = true,
   closeOnEscape = true,
   closeLabel = "Cerrar",
+  labels,
   className,
   companion,
   resizable = false,
@@ -140,6 +151,7 @@ const OffcanvasDialog = ({
   maxWidth,
   onResize
 }: DialogProps) => {
+  const tx = withLabels(DEFAULT_OFFCANVAS_LABELS, labels);
   const titleId = useId();
   const companionTitleId = useId();
   const side = normalizeSide(sideProp);
@@ -269,7 +281,7 @@ const OffcanvasDialog = ({
           className="capy-offc__resize"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Redimensionar panel"
+          aria-label={tx.resize}
           aria-valuemin={minWidth}
           aria-valuemax={resolveMaxWidth(
             maxWidth,
@@ -321,7 +333,7 @@ const OffcanvasDialog = ({
                 type="button"
                 className="capy-modal__x"
                 onClick={companion.onClose}
-                aria-label={companion.closeLabel ?? "Cerrar panel"}
+                aria-label={companion.closeLabel ?? tx.closePanel}
               >
                 <X size={17} strokeWidth={2.2} />
               </button>

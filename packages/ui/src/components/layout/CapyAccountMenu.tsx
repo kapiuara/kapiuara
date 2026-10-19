@@ -1,6 +1,7 @@
 import { useEffect, type ReactNode } from "react";
 import { Bell, LogOut, Settings, User } from "lucide-react";
-import { useCapyTheme, type CapyFontKey } from "../../hooks/useCapyTheme";
+import { useCapyTheme, type CapyFontKey, type CapyThemePreference } from "../../hooks/useCapyTheme";
+import { withLabels } from "../labelsLogic";
 import { initialsFrom } from "../display/avatarLogic";
 
 export type CapyAccountMenuUser = {
@@ -21,6 +22,33 @@ export type CapyAccountMenuProps = {
   onProfile?: () => void;
   onConfig?: () => void;
   onLogout?: () => void;
+  /** Textos del menú. */
+  labels?: Partial<CapyAccountMenuLabels>;
+};
+
+export type CapyAccountMenuLabels = {
+  notifications: string;
+  profile: string;
+  config: string;
+  theme: string;
+  themeLight: string;
+  themeDark: string;
+  /** Sigue al modo claro/oscuro del sistema operativo. */
+  themeSystem: string;
+  font: string;
+  logout: string;
+};
+
+export const DEFAULT_ACCOUNT_MENU_LABELS: CapyAccountMenuLabels = {
+  notifications: "Notificaciones",
+  profile: "Mi perfil",
+  config: "Configuración",
+  theme: "Tema",
+  themeLight: "Claro",
+  themeDark: "Oscuro",
+  themeSystem: "Sistema",
+  font: "Fuente",
+  logout: "Cerrar sesión"
 };
 
 const ICON = { size: 18, strokeWidth: 1.8 } as const;
@@ -52,10 +80,16 @@ export function CapyAccountMenu({
   onNotifications,
   onProfile,
   onConfig,
-  onLogout
+  onLogout,
+  labels
 }: CapyAccountMenuProps) {
-  const { theme, toggle, font, setFont } = useCapyTheme();
-  const dark = theme === "dark";
+  const { preference, setPreference, font, setFont } = useCapyTheme();
+  const tx = withLabels(DEFAULT_ACCOUNT_MENU_LABELS, labels);
+  const themeOptions: ReadonlyArray<{ key: CapyThemePreference; label: string }> = [
+    { key: "light", label: tx.themeLight },
+    { key: "dark", label: tx.themeDark },
+    { key: "system", label: tx.themeSystem }
+  ];
 
   useEffect(() => {
     if (!open) return;
@@ -104,7 +138,7 @@ export function CapyAccountMenu({
           <button type="button" role="menuitem" className="capy-acct__item" onClick={act(onNotifications)}>
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <Bell {...ICON} color="var(--capy-ink-3)" />
-              Notificaciones
+              {tx.notifications}
             </span>
             {notificationsCount > 0 && (
               <span
@@ -124,38 +158,29 @@ export function CapyAccountMenu({
           <button type="button" role="menuitem" className="capy-acct__item" onClick={act(onProfile)}>
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <User {...ICON} color="var(--capy-ink-3)" />
-              Mi perfil
+              {tx.profile}
             </span>
           </button>
           <button type="button" role="menuitem" className="capy-acct__item" onClick={act(onConfig)}>
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <Settings {...ICON} color="var(--capy-ink-3)" />
-              Configuración
+              {tx.config}
             </span>
           </button>
-          <SegRow label="Tema">
-            <button
-              type="button"
-              className={dark ? "" : "on"}
-              aria-pressed={!dark}
-              onClick={() => {
-                if (dark) toggle();
-              }}
-            >
-              Claro
-            </button>
-            <button
-              type="button"
-              className={dark ? "on" : ""}
-              aria-pressed={dark}
-              onClick={() => {
-                if (!dark) toggle();
-              }}
-            >
-              Oscuro
-            </button>
+          <SegRow label={tx.theme}>
+            {themeOptions.map((o) => (
+              <button
+                key={o.key}
+                type="button"
+                className={preference === o.key ? "on" : ""}
+                aria-pressed={preference === o.key}
+                onClick={() => setPreference(o.key)}
+              >
+                {o.label}
+              </button>
+            ))}
           </SegRow>
-          <SegRow label="Fuente">
+          <SegRow label={tx.font}>
             {FONT_OPTIONS.map((o) => (
               <button
                 key={o.key}
@@ -178,7 +203,7 @@ export function CapyAccountMenu({
           >
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <LogOut {...ICON} color="var(--capy-danger)" />
-              Cerrar sesión
+              {tx.logout}
             </span>
           </button>
         </div>

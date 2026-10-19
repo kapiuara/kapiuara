@@ -2,10 +2,11 @@
 // (el rail y el shell viven en ../layout)
 export { CapyWizard } from "./CapyWizard";
 export type { CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
-export { CapyContextPanel, CapyContextSections } from "./CapyContextPanel";
+export { CapyContextPanel, CapyContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./CapyContextPanel";
 export type {
   CapyContextPanelItem,
   CapyContextPanelProps,
+  CapyContextPanelLabels,
   CapyContextPanelSearch,
   CapyContextPanelSection,
   CapyContextSectionsProps

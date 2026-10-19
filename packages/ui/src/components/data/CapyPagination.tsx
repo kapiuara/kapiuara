@@ -11,13 +11,16 @@ export type CapyPaginationLabels = {
   nextPage: string;
   /** Conector del rango: "1–10 de 42". */
   of: string;
+  /** Nombre de la navegación. */
+  nav: string;
 };
 
 const DEFAULT_LABELS: CapyPaginationLabels = {
   rowsPerPage: "Filas por página",
   prevPage: "Página anterior",
   nextPage: "Página siguiente",
-  of: "de"
+  of: "de",
+  nav: "Paginación"
 };
 
 export type CapyPaginationProps = {
@@ -51,7 +54,7 @@ export function CapyPagination({
     if (info.page !== page) onPageChange(info.page);
   }, [info.page, page, onPageChange]);
   return (
-    <nav className={["capy-tablefoot", className].filter(Boolean).join(" ")} aria-label="Paginación">
+    <nav className={["capy-tablefoot", className].filter(Boolean).join(" ")} aria-label={text.nav}>
       <div className="capy-tablefoot__l">
         <span>
           {info.from}–{info.to} {text.of} {total}

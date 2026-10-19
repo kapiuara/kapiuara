@@ -1,6 +1,7 @@
 import { CapyButton } from "../inputs/CapyButton";
 import { unsavedCountLabel } from "./unsavedBarLogic";
 import "./CapyUnsavedBar.css";
+import { withLabels } from "../labelsLogic";
 
 export type CapyUnsavedBarProps = {
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
@@ -14,6 +15,17 @@ export type CapyUnsavedBarProps = {
   /** Default "Guardar". */
   saveLabel?: string;
   className?: string;
+  /** Texto del conteo. Default `unsavedCountLabel` ("Cambios sin guardar" / "N cambios sin guardar"). */
+  countLabel?: (count?: number) => string;
+  /** Textos fijos (nombre de la región y "Guardando…"). */
+  labels?: Partial<CapyUnsavedBarLabels>;
+};
+
+export type CapyUnsavedBarLabels = { region: string; saving: string };
+
+export const DEFAULT_UNSAVED_BAR_LABELS: CapyUnsavedBarLabels = {
+  region: "Cambios sin guardar",
+  saving: "Guardando…"
 };
 
 /**
@@ -28,26 +40,31 @@ export const CapyUnsavedBar = ({
   saving = false,
   discardLabel = "Descartar",
   saveLabel = "Guardar",
-  className
-}: CapyUnsavedBarProps) => (
-  <div
-    className={`capy-unsaved-bar${className ? ` ${className}` : ""}`}
-    role="region"
-    aria-label="Cambios sin guardar"
-  >
-    <span className="capy-unsaved-bar__label" role="status">
-      <span className="capy-unsaved-bar__dot" aria-hidden="true" />
-      {unsavedCountLabel(count)}
-    </span>
-    <div className="capy-unsaved-bar__actions">
-      <CapyButton variant="ghost" onClick={onDiscard} disabled={saving}>
-        {discardLabel}
-      </CapyButton>
-      <CapyButton variant="primary" onClick={onSave} disabled={saving} aria-busy={saving || undefined}>
-        {saving ? "Guardando…" : saveLabel}
-      </CapyButton>
+  className,
+  countLabel = unsavedCountLabel,
+  labels
+}: CapyUnsavedBarProps) => {
+  const tx = withLabels(DEFAULT_UNSAVED_BAR_LABELS, labels);
+  return (
+    <div
+      className={`capy-unsaved-bar${className ? ` ${className}` : ""}`}
+      role="region"
+      aria-label={tx.region}
+    >
+      <span className="capy-unsaved-bar__label" role="status">
+        <span className="capy-unsaved-bar__dot" aria-hidden="true" />
+        {countLabel(count)}
+      </span>
+      <div className="capy-unsaved-bar__actions">
+        <CapyButton variant="ghost" onClick={onDiscard} disabled={saving}>
+          {discardLabel}
+        </CapyButton>
+        <CapyButton variant="primary" onClick={onSave} disabled={saving} aria-busy={saving || undefined}>
+          {saving ? tx.saving : saveLabel}
+        </CapyButton>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default CapyUnsavedBar;

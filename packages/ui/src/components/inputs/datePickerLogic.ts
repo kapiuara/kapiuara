@@ -28,6 +28,35 @@ export const MESES = [
 /** Encabezado de la semana: arranca en lunes. */
 export const WEEKDAYS = ["L", "M", "X", "J", "V", "S", "D"] as const;
 
+/** Textos de los calendarios (`CapyDatePicker`, `CapyDateRangePicker`); se pisan con `labels`. */
+export type CapyCalendarLabels = {
+  /** Botón que abre el calendario. */
+  openPicker: string;
+  prevMonth: string;
+  nextMonth: string;
+  /** Vaciar el valor. */
+  clear: string;
+  today: string;
+  /** 12 nombres, enero primero. */
+  months: ReadonlyArray<string>;
+  /** 7 iniciales, lunes primero. */
+  weekdays: ReadonlyArray<string>;
+};
+
+export const DEFAULT_CALENDAR_LABELS: CapyCalendarLabels = {
+  openPicker: "Abrir selector",
+  prevMonth: "Mes anterior",
+  nextMonth: "Mes siguiente",
+  clear: "Borrar",
+  today: "Hoy",
+  months: MESES,
+  weekdays: WEEKDAYS
+};
+
+/** Título del mes visible: "octubre 2026". */
+export const monthTitle = (view: Date, months: ReadonlyArray<string> = MESES): string =>
+  `${months[view.getMonth()] ?? ""} ${view.getFullYear()}`;
+
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
 export const hasCalendar = (tipo: CapyDatePickerTipo): boolean => tipo === "fecha" || tipo === "datetime";

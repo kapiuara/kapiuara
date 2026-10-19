@@ -136,7 +136,7 @@ export type CapyTableLabels = {
   filterPlaceholder: string;
   filterColumn: string;
   filterAll: string;
-  /** Separador del contador "N de M" con filtro activo. */
+  /** Conector "N de M": contador del filtro y rango del footer ("1–10 de 42"). */
   of: string;
   exportCsv: string;
 };
@@ -954,7 +954,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
         <div className="capy-tablefoot">
           <div className="capy-tablefoot__l">
             <span>
-              {info.from}–{info.to} de {pagination.total}
+              {info.from}–{info.to} {text.of} {pagination.total}
             </span>
             {pagination.pageSizeOptions && pagination.onPageSizeChange && (
               <div className="capy-tablefoot__size">

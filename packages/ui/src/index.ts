@@ -9,3 +9,4 @@ export * from "./components/feedback";
 export * from "./components/navigation";
 export * from "./components/layout";
 export * from "./hooks";
+export { withLabels } from "./components/labelsLogic";

@@ -2,6 +2,7 @@ import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent 
 import { FileText, UploadCloud, X } from "lucide-react";
 import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
 import "./CapyFileUpload.css";
+import { withLabels } from "../labelsLogic";
 
 export type CapyFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
@@ -14,20 +15,39 @@ export type CapyFileUploadProps = {
   onChange?: (files: File[]) => void;
   disabled?: boolean;
   className?: string;
+  /** Textos fijos de la zona y del botón quitar. */
+  labels?: Partial<CapyFileUploadLabels>;
 };
 
 /**
  * Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
  * La lista vive adentro; `onChange` emite el estado resultante.
  */
+export type CapyFileUploadLabels = {
+  /** Texto de la zona, antes del enlace. */
+  drop: string;
+  /** Enlace para elegir archivos. */
+  choose: string;
+  /** Prefijo del botón quitar ("Quitar archivo.pdf"). */
+  remove: string;
+};
+
+export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
+  drop: "Arrastrá archivos o",
+  choose: "elegí",
+  remove: "Quitar"
+};
+
 export const CapyFileUpload = ({
   multiple = true,
   accept,
   hint = "PDF, JPG, PNG · hasta 10MB",
   onChange,
   disabled = false,
-  className
+  className,
+  labels
 }: CapyFileUploadProps) => {
+  const tx = withLabels(DEFAULT_FILE_UPLOAD_LABELS, labels);
   const [files, setFiles] = useState<File[]>([]);
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -86,7 +106,7 @@ export const CapyFileUpload = ({
         </span>
         <div className="capy-upload__body">
           <div className="capy-upload__t">
-            Arrastrá archivos o <b>elegí</b>
+            {tx.drop} <b>{tx.choose}</b>
           </div>
           <div className="capy-upload__s">{hint}</div>
         </div>
@@ -110,7 +130,7 @@ export const CapyFileUpload = ({
               <span className="capy-upload__size">{formatFileSize(f.size)}</span>
               <button
                 type="button"
-                aria-label={`Quitar ${f.name}`}
+                aria-label={`${tx.remove} ${f.name}`}
                 onClick={() => update(removeFileAt(files, i))}
               >
                 <X size={15} strokeWidth={2.2} />
