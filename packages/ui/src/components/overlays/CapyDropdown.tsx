@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { Check, ChevronDown } from "lucide-react";
+import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import "./overlays.css";
 
 export type CapyDropdownOption = string | number;
@@ -43,13 +44,57 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
   minWidth = 170
 }: CapyDropdownProps<T>) => {
   const [open, setOpen] = useState(false);
+  const btnRef = useRef<HTMLButtonElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const enabled = options.map((_, i) => i);
+
+  const focusItem = (index: number) => {
+    menuRef.current?.querySelector<HTMLElement>(`[data-menu-index="${index}"]`)?.focus();
+  };
+
+  const close = (returnFocus: boolean) => {
+    setOpen(false);
+    if (returnFocus) btnRef.current?.focus();
+  };
+
+  // Al abrir, el foco entra al menú: en la opción elegida (o la primera).
+  useEffect(() => {
+    if (open) focusItem(initialMenuFocus(enabled, options.indexOf(value)));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open
+  }, [open]);
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const intent = menuKeyIntent(event.key);
+    if (intent.kind === "move") {
+      event.preventDefault();
+      focusItem(nextEnabledIndex(focusedMenuIndex(document.activeElement), intent.dir, enabled));
+    } else if (intent.kind === "close") {
+      if (intent.returnFocus) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      close(intent.returnFocus);
+    }
+  };
+
+  const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      setOpen(true);
+    } else if (event.key === "Escape" && open) {
+      event.stopPropagation();
+      close(true);
+    }
+  };
 
   return (
     <div className="capy-dropdown">
       <button
+        ref={btnRef}
         type="button"
         className="capy-filterchip"
         onClick={() => setOpen((o) => !o)}
+        onKeyDown={onTriggerKeyDown}
         aria-haspopup="listbox"
         aria-expanded={open}
       >
@@ -63,17 +108,25 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
         <>
           <div className="capy-dropdown__backdrop" onClick={() => setOpen(false)} />
           {/* minWidth es dinámico (prop): el único inline inevitable */}
-          <div className={dropdownMenuClass(drop)} style={{ minWidth }} role="listbox">
-            {options.map((o) => (
+          <div
+            className={dropdownMenuClass(drop)}
+            style={{ minWidth }}
+            role="listbox"
+            ref={menuRef}
+            onKeyDown={onMenuKeyDown}
+          >
+            {options.map((o, i) => (
               <button
                 key={o}
                 type="button"
                 role="option"
                 aria-selected={o === value}
+                tabIndex={-1}
+                data-menu-index={i}
                 className={dropdownItemClass(o === value)}
                 onClick={() => {
                   onChange(o);
-                  setOpen(false);
+                  close(true);
                 }}
               >
                 {o}

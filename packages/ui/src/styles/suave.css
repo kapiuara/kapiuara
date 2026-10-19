@@ -2454,12 +2454,15 @@
     bottom: auto;
     transform: translateX(-50%);
   }
-  .capy-tip:hover {
+  .capy-tip:hover,
+  .capy-tip:has(:focus-visible) {
     z-index: var(
       --capy-z-tooltip
     ); /* el disparador iguala a la burbuja para que no quede bajo hermanos posteriores */
   }
-  .capy-tip:hover .capy-tip__bubble {
+  /* hover o foco de teclado; Escape lo descarta (data-dismissed) hasta salir o perder el foco */
+  .capy-tip:hover:not([data-dismissed]) .capy-tip__bubble,
+  .capy-tip:has(:focus-visible):not([data-dismissed]) .capy-tip__bubble {
     opacity: 1;
   }
 

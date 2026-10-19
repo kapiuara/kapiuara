@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateTooltipWidth, resolveTooltipSide } from "./CapyTooltip";
+import { estimateTooltipWidth, resolveTooltipSide, tooltipDescribedBy } from "./CapyTooltip";
 
 describe("estimateTooltipWidth", () => {
   it("crece con el largo del texto", () => {
@@ -25,5 +25,20 @@ describe("resolveTooltipSide", () => {
   });
   it("bottom resuelve en el eje vertical (fiel al original)", () => {
     expect(resolveTooltipSide("bottom", { top: 200, right: 0 }, "Hola", 1200)).toBe("top");
+  });
+});
+
+describe("tooltipDescribedBy", () => {
+  it("suma el id del tooltip al aria-describedby del disparador", () => {
+    expect(tooltipDescribedBy("help-1", "tip-1")).toBe("help-1 tip-1");
+  });
+  it("usa solo el del tooltip si el disparador no tenía", () => {
+    expect(tooltipDescribedBy(undefined, "tip-1")).toBe("tip-1");
+  });
+  it("no repite el id si ya estaba", () => {
+    expect(tooltipDescribedBy("tip-1", "tip-1")).toBe("tip-1");
+  });
+  it("ignora valores que no son string", () => {
+    expect(tooltipDescribedBy(42, "tip-1")).toBe("tip-1");
   });
 });
