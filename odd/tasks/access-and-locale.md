@@ -53,7 +53,8 @@ One PR. Merge is pre-authorized once CI is green and the review approves. Review
 
 - T3 (route: delegated writer). RED: new `CapyLocaleProvider.test.tsx` had 7 failing (provider override, provider updates, and the raw-spread cases) before the migration. GREEN: 15/15 locale tests and the `tableLogic` locale case pass; `pnpm check` in ui is 116 files / 1104 tests, ESLint 0 errors (3 warnings that already existed). `rules-of-hooks` caught one hook after an early return (`CapyOfflineBanner`), which was moved up. Deviation: the audit counted 6 raw-spread components, but there are 5 (`CapyTable`, `CapyTableFilter`, `CapyPagination`, `CapyTour`, `CapyCountdown`). Total stays 22 (17 `withLabels` + 5). `tableLogic` sorts with the provider's locale (an optional `locale` argument on `compareSortValues`/`sortRows`). The demo got an English section in `PaginationDemo`. Out of scope: `formatDuration` pluralization and the hardcoded "menos de 1 segundo" in `countdownLogic`.
 - Root verification: `pnpm install --frozen-lockfile` OK, `pnpm check` green in all three packages (access and tokens now run lint + format:check), `pnpm build` OK.
+- Native review approved (one lens, reliability). Advisory fixes: invalid provider `locale` (e.g. `en_US`) no longer throws in table sorting (`safeLocale` with cache; RED `RangeError` → GREEN); access `vite.config.ts` test glob aligned to `*.test.{ts,tsx}` (the `vitest.config.ts` already ran `Can.test.tsx`, so that finding was a false positive); `<Can role>` now tested. Also fixed a flaky CapyPhotoView focus-return test: the restore ran in a passive effect after the dialog unmount, so focus sat on `<body>` for a moment under load; moved to `useLayoutEffect` (4 full runs + 2 root `pnpm check` green).
 
 ## Next step
 
-Review the branch (3 commits from `e99ccd5`), then open the PR.
+PR and merge. Roadmap complete after this.

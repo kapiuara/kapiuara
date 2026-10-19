@@ -168,6 +168,11 @@ describe("compareSortValues", () => {
     expect(compareSortValues("ä", "z", "asc", "de")).toBeLessThan(0);
     expect(sortRows(["ä", "z", "a"], (v) => v, "asc", "sv")).toEqual(["a", "z", "ä"]);
   });
+  it("un `locale` mal formado no rompe el orden: cae al del runtime", () => {
+    expect(() => compareSortValues("a", "b", "asc", "en_US")).not.toThrow();
+    expect(compareSortValues("a", "b", "asc", "en_US")).toBeLessThan(0);
+    expect(sortRows(["b", "a"], (v) => v, "asc", "")).toEqual(["a", "b"]);
+  });
 
   it("números numéricamente", () => {
     expect(compareSortValues(2, 10)).toBeLessThan(0);

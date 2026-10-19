@@ -95,10 +95,12 @@ describe("<Can>", () => {
       <>
         <Can any={["a:x", "b:y"]}>any</Can>
         <Can all={["a:x", "b:y"]}>all</Can>
+        <Can role="admin">admin</Can>
+        <Can role="editor">editor</Can>
       </>
     );
-    await settleWith(d.settle, ["a:x"]);
-    expect(container.textContent).toBe("any");
+    await act(async () => d.settle({ permissions: ["a:x"], roles: ["editor"] }));
+    expect(container.textContent).toBe("anyeditor");
   });
 });
 

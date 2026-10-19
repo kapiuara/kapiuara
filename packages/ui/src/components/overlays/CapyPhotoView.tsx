@@ -160,7 +160,8 @@ export const CapyPhotoView = ({
     return () => window.clearTimeout(id);
   }, [state]);
 
-  useEffect(() => {
+  // Layout effect: el foco vuelve en el mismo commit que desmonta el visor (sin un frame en <body>).
+  useLayoutEffect(() => {
     if (state === "closed") {
       setRect(null);
       setRoot(null);

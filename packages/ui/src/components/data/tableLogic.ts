@@ -135,6 +135,22 @@ const toComparable = (v: Exclude<SortValue, null | undefined>): number | string 
  * orden de los valores pero los vacíos siguen al final. `locale` (BCP 47) define el orden de los
  * textos; sin valor, el del runtime.
  */
+/** `locale` usable por `localeCompare`; uno mal formado (ej. `en_US`) cae al del runtime en vez de lanzar. */
+const safeLocaleCache = new Map<string, string | undefined>();
+export const safeLocale = (locale?: string): string | undefined => {
+  if (!locale) return undefined;
+  // Se llama por comparación dentro del sort: se cachea para no canonicalizar n·log n veces.
+  if (safeLocaleCache.has(locale)) return safeLocaleCache.get(locale);
+  let resolved: string | undefined;
+  try {
+    resolved = Intl.getCanonicalLocales(locale)[0];
+  } catch {
+    resolved = undefined;
+  }
+  safeLocaleCache.set(locale, resolved);
+  return resolved;
+};
+
 export const compareSortValues = (
   a: SortValue,
   b: SortValue,
@@ -148,7 +164,7 @@ export const compareSortValues = (
   const y = toComparable(b as Exclude<SortValue, null | undefined>);
   let r: number;
   if (typeof x === "number" && typeof y === "number") r = x - y;
-  else r = String(x).localeCompare(String(y), locale, { numeric: true, sensitivity: "base" });
+  else r = String(x).localeCompare(String(y), safeLocale(locale), { numeric: true, sensitivity: "base" });
   return direction === "desc" ? -r : r;
 };
 
@@ -158,11 +174,13 @@ export const sortRows = <R>(
   getValue: (row: R) => SortValue,
   direction: SortDirection,
   locale?: string
-): R[] =>
-  rows
+): R[] => {
+  const loc = safeLocale(locale);
+  return rows
     .map((row, index) => ({ row, index, value: getValue(row) }))
-    .sort((p, q) => compareSortValues(p.value, q.value, direction, locale) || p.index - q.index)
+    .sort((p, q) => compareSortValues(p.value, q.value, direction, loc) || p.index - q.index)
     .map((p) => p.row);
+};
 
 /** Ciclo del click en un header: sin orden → asc → desc → sin orden. Otra columna arranca en asc. */
 export const nextSortState = (current: SortState | null | undefined, key: string): SortState | null => {
