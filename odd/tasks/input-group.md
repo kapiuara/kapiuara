@@ -17,7 +17,7 @@ Let inputs carry icons/text inside (adornments) and let several controls render 
 - [x] T0. Table sticky drag fix — `needsDraftLeftPaint` compares against the last painted `left` (`95bf9fe`). RED 3 failing → GREEN 11/11; `pnpm check` 784.
 - [x] T1. `CapyInput` adornments — `startIcon`/`endIcon` (ReactNode) and `prefix`/`suffix` text, `clearable` optional; a11y (decorative icons `aria-hidden`), sizes sm/md/lg, status colors, disabled. `inputLogic.ts` RED (module missing) → GREEN 8/8; `pnpm check` (ui) 792 tests green; headless check: clear empties a controlled input via native `input` event, focus stays, ring on `:focus-within`.
 - [x] T2. `CapyInputGroup` — one border/radius/focus ring across segments (input, select, button, text addon); outer corners only; works with sizes; pure class logic tested; demo page. `inputGroupLogic.ts` RED (module missing) → GREEN 6/6; `pnpm check` (ui) 798 tests; screenshots `#/inputs/grupo` light/dark/390px reviewed (fresh demo build: dev HMR was stale for `CapySelect.tsx`).
-- [ ] T3. `CapyTableFilter` on the group — column selector as compact prefix ("Todas" default), search icon, clear; same props/behavior.
+- [x] T3. `CapyTableFilter` on the group — column selector as compact prefix ("Todas" default), search icon, clear; same props/behavior. Root `pnpm check` green (ui 798, access 23; 3 pre-existing lint warnings), root `pnpm build` exit 0; screenshots `#/data/tabla-tools` desktop + 390px: "ana" → "5 de 30", clear button "Limpiar", no horizontal scroll at 390.
 
 ## Acceptance criteria
 - `pnpm check` and `pnpm build` green from repo root.
@@ -33,7 +33,9 @@ Single PR from `feat/input-group`. Merge is the user's call.
 - T0 `95bf9fe` (inline).
 - T1 `d7b533e` (delegated writer): `.capy-inputbox` wrapper only when an adornment is present (markup unchanged otherwise); `className` goes to the box when adorned; `prefix` omitted from HTML attrs (RDFa clash); prefix/suffix ids join `aria-describedby`; clear button `aria-label` from `labels.clear` ("Limpiar"), `tabIndex=-1` like CapySelect.
 
-- T2 (delegated writer): size propagates by context to `CapyInput`/`CapySelect` (own `size` wins), by CSS to `CapyButton`; group status also via `:has(.capy-input--err, .capy-inputbox--err)`; select menu inside a group gets `capysel__menu--hug` (min-width max-content) so a narrow trigger does not squeeze options.
+- T2 `d05a283` (delegated writer): size propagates by context to `CapyInput`/`CapySelect` (own `size` wins), by CSS to `CapyButton`; group status also via `:has(.capy-input--err, .capy-inputbox--err)`; select menu inside a group gets `capysel__menu--hug` (min-width max-content) so a narrow trigger does not squeeze options.
+
+- T3 (delegated writer): `CapyInputGroup` [`CapySelect` compact (~83px) | `CapyInput` search + `Search` icon + `clearable`]; with `label` the whole group goes in a `CapyField` (label → text input; select gets its own id). Props, debounce, `labels`, count and `role="search"` unchanged; bar wraps (`flex-wrap`).
 
 ## Next step
-T3.
+Native review / PR (user's call).
