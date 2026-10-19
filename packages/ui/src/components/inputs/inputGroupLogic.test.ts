@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { inputGroupAddonClasses, inputGroupClasses, resolveGroupSize } from "./inputGroupLogic";
+import {
+  inputGroupAddonClasses,
+  inputGroupClasses,
+  resolveGroupSize,
+  selectControlId
+} from "./inputGroupLogic";
 
 describe("inputGroupClasses", () => {
   it("base md sin modificadores", () => {
@@ -32,5 +37,23 @@ describe("resolveGroupSize", () => {
   });
   it("fuera de un grupo queda sin definir (cada control usa su default)", () => {
     expect(resolveGroupSize(undefined, undefined)).toBeUndefined();
+  });
+});
+
+describe("selectControlId", () => {
+  it("usa el id explícito si lo hay", () => {
+    expect(selectControlId({ id: "col", fieldControlId: "f1", autoId: "a1", inGroup: true })).toBe("col");
+  });
+
+  it("fuera de un grupo toma el id del CapyField", () => {
+    expect(selectControlId({ fieldControlId: "f1", autoId: "a1", inGroup: false })).toBe("f1");
+  });
+
+  it("dentro de un grupo no reclama el id del CapyField (lo toma el input de texto)", () => {
+    expect(selectControlId({ fieldControlId: "f1", autoId: "a1", inGroup: true })).toBe("a1");
+  });
+
+  it("sin CapyField usa su id automático", () => {
+    expect(selectControlId({ autoId: "a1", inGroup: false })).toBe("a1");
   });
 });

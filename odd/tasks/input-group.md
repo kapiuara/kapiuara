@@ -40,7 +40,7 @@ Single PR from `feat/input-group`. Merge is the user's call.
 - Native review (1 lens, reliability, consent granted) over `main..e4184bc`: **approved**, acknowledged (lineage `review-1239b04acf8fbaf1`, authority burned). Dev server restarted (HMR was stale).
 
 ## Follow-ups (advisory review findings)
-- WARNING: `CapyInputGroup.tsx:42-48` — a group with a CapyInput and a CapySelect (no explicit ids) inside one `CapyField` makes both take the field's `controlId` → duplicate ids. `CapyTableFilter` avoids it (select gets its own id), but the documented pattern hits it.
+- FIXED (`selectControlId`: inside a group the select keeps its own id; RED 4 failing → GREEN 10/10): `CapyInputGroup.tsx:42-48` — a group with a CapyInput and a CapySelect (no explicit ids) inside one `CapyField` makes both take the field's `controlId` → duplicate ids. `CapyTableFilter` avoids it (select gets its own id), but the documented pattern hits it.
 - WARNING: `CapyInput.tsx:179-186` — the clear path (native value setter + synthetic `input` event) has no automated test.
 - SUGGESTION: `CapyTableFilter.tsx:94-96` — rebuilt markup (label path, size via context, clear) has no regression test.
 
