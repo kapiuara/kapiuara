@@ -1,11 +1,10 @@
-import type { CSSProperties } from "react";
+import type { HTMLAttributes } from "react";
 
-export type CapySkeletonProps = {
+/** Atributos nativos (`id`, `data-*`…) van al `<span>`; `style` se combina con las medidas (gana `style`). */
+export type CapySkeletonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   width?: number | string;
   height?: number | string;
   radius?: number | string;
-  className?: string;
-  style?: CSSProperties;
 };
 
 /** Placeholder con shimmer: `{cargando ? <CapySkeleton width="60%" height={16} /> : <Contenido />}`. */
@@ -14,9 +13,11 @@ export const CapySkeleton = ({
   height = 14,
   radius = 8,
   className,
-  style
+  style,
+  ...rest
 }: CapySkeletonProps) => (
   <span
+    {...rest}
     className={`capy-sk${className ? ` ${className}` : ""}`}
     style={{ width, height, borderRadius: radius, ...style }}
     aria-hidden="true"

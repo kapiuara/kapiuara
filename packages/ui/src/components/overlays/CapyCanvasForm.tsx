@@ -116,5 +116,3 @@ export const CapyCanvasForm = ({
     </CapyOffcanvas>
   );
 };
-
-export default CapyCanvasForm;

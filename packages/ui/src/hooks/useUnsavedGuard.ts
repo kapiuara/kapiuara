@@ -14,7 +14,7 @@ export const unsavedGuardHandler = (e: BeforeUnloadLike): string => {
 /** Props listas para esparcir sobre `CapyConfirm` (`<CapyConfirm {...guard.dialogProps} />`). */
 export type UnsavedGuardDialogProps = {
   open: boolean;
-  variante: "warning";
+  variant: "warning";
   title: string;
   message: string;
   confirmLabel: string;
@@ -94,7 +94,7 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
   const dialogProps = useMemo<UnsavedGuardDialogProps>(
     () => ({
       open,
-      variante: "warning",
+      variant: "warning",
       title: title ?? "Tenés cambios sin guardar",
       message: message ?? "Si salís ahora, se van a perder los cambios que no guardaste.",
       confirmLabel: leaveLabel ?? "Descartar y salir",

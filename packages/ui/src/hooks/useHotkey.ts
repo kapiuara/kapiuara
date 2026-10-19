@@ -47,5 +47,3 @@ export const useHotkey = (
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [combo, enabled, preventDefault, allowInInputs]);
 };
-
-export default useHotkey;

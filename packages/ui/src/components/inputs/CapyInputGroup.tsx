@@ -73,5 +73,3 @@ export const CapyInputGroup = ({
 };
 
 CapyInputGroup.Addon = CapyInputGroupAddon;
-
-export default CapyInputGroup;

@@ -1,11 +1,11 @@
 import {
-  forwardRef,
   useCallback,
   useId,
   useLayoutEffect,
   useRef,
   type InputEvent,
   type ReactNode,
+  type Ref,
   type TextareaHTMLAttributes
 } from "react";
 import "./inputsExtra.css";
@@ -29,6 +29,8 @@ export type CapyTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
   autosize?: boolean;
   /** With `autosize`: max visible rows before it scrolls (default: unlimited). */
   maxRows?: number;
+  /** Ref to the `<textarea>`. */
+  ref?: Ref<HTMLTextAreaElement>;
 };
 
 /** Control classes. Pure and exported: this is what gets tested (not the markup). */
@@ -46,23 +48,21 @@ export const textareaClasses = ({
  * Multiline text field of Suave (`.capy-input` + `.capy-textarea`). Works controlled or not.
  * With `autosize` it grows with its content, optionally up to `maxRows`.
  */
-export const CapyTextarea = forwardRef<HTMLTextAreaElement, CapyTextareaFieldProps>(function CapyTextarea(
-  {
-    status,
-    label,
-    required,
-    help,
-    fieldClassName,
-    autosize,
-    maxRows,
-    className,
-    id,
-    rows = 3,
-    onInput,
-    ...rest
-  },
-  ref
-) {
+export const CapyTextarea = ({
+  status,
+  label,
+  required,
+  help,
+  fieldClassName,
+  autosize,
+  maxRows,
+  className,
+  id,
+  rows = 3,
+  onInput,
+  ref,
+  ...rest
+}: CapyTextareaFieldProps) => {
   const field = useCapyField();
   const wraps = label != null || Boolean(help);
   const autoId = useId();
@@ -134,6 +134,4 @@ export const CapyTextarea = forwardRef<HTMLTextAreaElement, CapyTextareaFieldPro
       {control}
     </CapyField>
   );
-});
-
-export default CapyTextarea;
+};

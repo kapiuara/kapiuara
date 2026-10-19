@@ -31,7 +31,12 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **Lógica pura separada:** cada componente con lógica no trivial tiene su `*Logic.ts` testeado con vitest. El `.tsx` orquesta DOM, el `Logic` decide.
 - **Barrels por categoría** (inputs, data, navigation, overlays, layout, display, feedback).
 - **Atomic / container-presentational.** Contenido rico siempre por props (nada atado a un módulo de negocio).
-- **Copy e identificadores en inglés** en el código; la UI del design system va en español neutro.
+- **Copy e identificadores en inglés** en el código; la UI del design system va en español neutro. Incluye nombres de props y sus valores (`mode="date"`, `variant`, `message`).
+- **`ref` como prop (React 19):** nada de `forwardRef`; cada componente declara `ref?: Ref<HTMLXElement>` en sus props y lo pasa al elemento nativo (CapyInput mantiene sus sobrecargas input/textarea).
+- **Solo exports nombrados:** nada de `export default` en `src/` (lo bloquea ESLint con `no-restricted-syntax`).
+- **Booleanos con estilo nativo:** `disabled`, `multiple`, `clearable`, `searchable`, `loading`; nunca `isX` como prop pública (los predicados `isRowSelectable(row)` son funciones, no flags).
+- **Passthrough nativo:** todo componente acepta `className`/`style`/`id`; con raíz plana, `Omit<HTMLAttributes<El>, claves propias> & Props` y `{...rest}` ANTES de las props propias (rol, ARIA y handlers no se pisan; `className` se une con `joinClasses`). Portaleados o compuestos: `CapyRootProps` (`components/rootProps.ts`) en la superficie visible, documentada en el JSDoc. Si una prop propia choca con un atributo nativo (`title`, `popover`, `prefix`, `onToggle`, `onChange`…), se omite del tipo nativo.
+- **Convención de `onChange`:** los inputs de valor llaman `onChange(value)` con el valor ya tipado (Select: `string | null` o `string[]` según `multiple`; DatePicker: `Date | null`); los wrappers de un control nativo (CapyInput, CapyTextarea, CapySwitch, CapyCheckbox…) pasan el evento `onChange(event)`; CapyAutocomplete usa `onChange(text)` + `onSelect(option)` y CapyMaskedInput `onValueChange`.
 
 ### Sistema de movimiento (una sola fuente de verdad)
 

@@ -1,7 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useState, type HTMLAttributes, type ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { CapyButton } from "../inputs/CapyButton";
 import { canJumpTo, clampStep, resolveAdvance } from "./wizardLogic";
+import { joinClasses } from "../rootProps";
 
 export type CapyWizardStep = {
   title: string;
@@ -13,7 +14,8 @@ export type CapyWizardStep = {
 
 export type CapyWizardOrientation = "horizontal" | "vertical";
 
-export type CapyWizardProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
+export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   steps: CapyWizardStep[];
   orientation?: CapyWizardOrientation;
   onFinish?: () => void;
@@ -48,7 +50,9 @@ export const CapyWizard = ({
   nextLabel = "Siguiente",
   step,
   defaultStep = 0,
-  onStepChange
+  onStepChange,
+  className,
+  ...rest
 }: CapyWizardProps) => {
   const [inner, setInner] = useState(defaultStep);
   const i = clampStep(step ?? inner, steps.length);
@@ -106,7 +110,7 @@ export const CapyWizard = ({
 
   if (orientation === "vertical") {
     return (
-      <div className="capy-wz capy-wz--v">
+      <div {...rest} className={joinClasses("capy-wz capy-wz--v", className)}>
         <div className="capy-wz__rail">
           {steps.map((s, idx) => (
             <button
@@ -137,7 +141,7 @@ export const CapyWizard = ({
   }
 
   return (
-    <div className="capy-wz">
+    <div {...rest} className={joinClasses("capy-wz", className)}>
       <div className="capy-wz__steps">
         {steps.map((s, idx) => (
           <button
@@ -158,5 +162,3 @@ export const CapyWizard = ({
     </div>
   );
 };
-
-export default CapyWizard;

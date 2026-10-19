@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Trash2, type LucideProps } from "lucide-re
 import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
 import { CapyModal } from "./CapyModal";
 import "./CapyConfirm.css";
+import type { CapyRootProps } from "../rootProps";
 
 export type CapyConfirmVariant = "danger" | "warning" | "success";
 
@@ -14,13 +15,14 @@ const VARIANTS: Record<CapyConfirmVariant, VariantSpec> = {
   success: { Icon: CheckCircle2, button: "primary", label: "Aceptar" }
 };
 
-export type CapyConfirmProps = {
+/** `className`/`style`/`id` van a la tarjeta del modal. */
+export type CapyConfirmProps = CapyRootProps & {
   open: boolean;
   /** danger (default) · warning · success: define ícono, color y label por defecto. */
-  variante?: CapyConfirmVariant;
+  variant?: CapyConfirmVariant;
   title: string;
   message?: ReactNode;
-  /** Default según variante: Eliminar / Continuar / Aceptar. */
+  /** Default según `variant`: Eliminar / Continuar / Aceptar. */
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
@@ -34,20 +36,26 @@ export type CapyConfirmProps = {
  */
 export const CapyConfirm = ({
   open,
-  variante = "danger",
+  variant = "danger",
   title,
   message,
   confirmLabel,
   cancelLabel = "Cancelar",
   onConfirm,
-  onCancel
+  onCancel,
+  className,
+  style,
+  id
 }: CapyConfirmProps) => {
   const titleId = useId();
   if (!open) return null;
-  const { Icon, button, label } = VARIANTS[variante] ?? VARIANTS.danger;
+  const { Icon, button, label } = VARIANTS[variant] ?? VARIANTS.danger;
 
   return (
     <CapyModal
+      className={className}
+      style={style}
+      id={id}
       size="sm"
       hideHeader
       ariaLabelledBy={titleId}
@@ -63,7 +71,7 @@ export const CapyConfirm = ({
         </>
       }
     >
-      <div className={`capy-confirm__icon capy-confirm__icon--${variante}`}>
+      <div className={`capy-confirm__icon capy-confirm__icon--${variant}`}>
         <Icon size={28} strokeWidth={2} />
       </div>
       <div id={titleId} className="capy-confirm__title">
@@ -73,5 +81,3 @@ export const CapyConfirm = ({
     </CapyModal>
   );
 };
-
-export default CapyConfirm;

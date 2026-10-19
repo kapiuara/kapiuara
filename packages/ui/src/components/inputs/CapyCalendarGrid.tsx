@@ -130,5 +130,3 @@ export const CapyCalendarGrid = ({
     </div>
   );
 };
-
-export default CapyCalendarGrid;

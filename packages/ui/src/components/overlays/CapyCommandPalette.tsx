@@ -227,5 +227,3 @@ const PaletteDialog = ({
  */
 export const CapyCommandPalette = ({ open, ...props }: CapyCommandPaletteProps) =>
   open ? <PaletteDialog {...props} /> : null;
-
-export default CapyCommandPalette;

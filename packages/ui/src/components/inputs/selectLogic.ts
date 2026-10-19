@@ -75,8 +75,8 @@ export const nextActiveIndex = (
 };
 
 /** Normaliza el valor al modo del select: múltiple → `string[]`, simple → `string | null`. */
-export const normalizeValue = (value: CapySelectValue | undefined, isMulti: boolean): CapySelectValue => {
-  if (isMulti) {
+export const normalizeValue = (value: CapySelectValue | undefined, multiple: boolean): CapySelectValue => {
+  if (multiple) {
     if (Array.isArray(value)) return value;
     return value == null ? [] : [value];
   }
@@ -88,9 +88,9 @@ export const normalizeValue = (value: CapySelectValue | undefined, isMulti: bool
 export const toggleValue = (
   value: CapySelectValue | undefined,
   optionValue: string,
-  isMulti: boolean
+  multiple: boolean
 ): CapySelectValue => {
-  if (!isMulti) return optionValue;
+  if (!multiple) return optionValue;
   const current = normalizeValue(value, true) as string[];
   return current.includes(optionValue) ? current.filter((v) => v !== optionValue) : [...current, optionValue];
 };

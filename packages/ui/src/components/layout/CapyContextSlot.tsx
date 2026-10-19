@@ -4,8 +4,10 @@ import "../navigation/navigation.css";
 import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
 import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
 import { withLabels } from "../labelsLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
-export type CapyContextSlotProps = {
+/** `className`/`style`/`id` van al contenedor del panel (`.capy-ctxslot`), no al backdrop móvil. */
+export type CapyContextSlotProps = CapyRootProps & {
   /** Título del panel (cabecera). */
   title: ReactNode;
   /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
@@ -45,7 +47,10 @@ export const CapyContextSlot = ({
   onOpenChange,
   side = "left",
   "aria-label": ariaLabel = "Panel contextual",
-  labels
+  labels,
+  className,
+  style,
+  id
 }: CapyContextSlotProps) => {
   const tx = withLabels(DEFAULT_CONTEXT_SLOT_LABELS, labels);
   const right = side === "right";
@@ -80,7 +85,16 @@ export const CapyContextSlot = ({
 
   return (
     <>
-      <div className={`capy-ctxslot${right ? " capy-ctxslot--right" : ""}${isOpen ? "" : " is-collapsed"}`}>
+      <div
+        id={id}
+        className={joinClasses(
+          "capy-ctxslot",
+          right && "capy-ctxslot--right",
+          !isOpen && "is-collapsed",
+          className
+        )}
+        style={style}
+      >
         <div className="capy-ctxslot__inner">
           <aside className="capy-ctxpanel" aria-label={ariaLabel}>
             <div className="capy-ctxpanel__head">
@@ -114,5 +128,3 @@ export const CapyContextSlot = ({
     </>
   );
 };
-
-export default CapyContextSlot;

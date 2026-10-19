@@ -43,6 +43,24 @@ export default tseslint.config(
     },
   },
 
+  // Library API: named exports only (one canonical name per component, tree-shake friendly).
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ExportDefaultDeclaration",
+          message: "Use named exports only: @capy/ui has no default exports.",
+        },
+        {
+          selector: "ExportSpecifier[exported.name='default']",
+          message: "Use named exports only: @capy/ui has no default exports.",
+        },
+      ],
+    },
+  },
+
   // Demo is an app: react-refresh is a dev-only HMR nicety, not correctness.
   {
     files: ["demo/**/*.{ts,tsx}"],

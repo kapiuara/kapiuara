@@ -74,10 +74,10 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
       }}
     >
       <CapyField label="Medio de pago" required>
-        <CapySelect options={MEDIOS} value={medio} onChange={(v) => setMedio(v as string | null)} />
+        <CapySelect options={MEDIOS} value={medio} onChange={setMedio} />
       </CapyField>
       <CapyField label="Concepto" required>
-        <CapySelect options={CONCEPTOS} value={concepto} onChange={(v) => setConcepto(v as string | null)} />
+        <CapySelect options={CONCEPTOS} value={concepto} onChange={setConcepto} />
       </CapyField>
       <CapyInput label="Importe" num defaultValue="12500" />
       <CapyInput label="Observaciones" placeholder="Opcional" />

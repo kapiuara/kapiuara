@@ -8,7 +8,7 @@ import {
   pad,
   parseText,
   sameDay,
-  type CapyDatePickerTipo,
+  type CapyDatePickerMode,
   DEFAULT_CALENDAR_LABELS,
   monthTitle,
   type CapyCalendarLabels
@@ -21,11 +21,11 @@ import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./CapyDatePicker.css";
 
-export type { CapyDatePickerTipo };
+export type { CapyDatePickerMode };
 
 export type CapyDatePickerProps = {
   /** Qué se elige: sólo fecha, sólo hora, o ambas. */
-  tipo?: CapyDatePickerTipo;
+  mode?: CapyDatePickerMode;
   /** Valor actual. Se re-sincroniza cada vez que cambia (componente controlado). */
   value?: Date | null;
   /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
@@ -42,9 +42,9 @@ export type CapyDatePickerProps = {
   ref?: Ref<HTMLInputElement>;
 };
 
-const DEFAULT_PLACEHOLDER: Record<CapyDatePickerTipo, string> = {
-  fecha: "dd/mm/aaaa",
-  hora: "hh:mm",
+const DEFAULT_PLACEHOLDER: Record<CapyDatePickerMode, string> = {
+  date: "dd/mm/aaaa",
+  time: "hh:mm",
   datetime: "dd/mm/aaaa hh:mm"
 };
 
@@ -59,7 +59,7 @@ const MINUTES = Array.from({ length: 60 }, (_, m) => m);
  * Escape cierra y devuelve el foco al campo.
  */
 export const CapyDatePicker = ({
-  tipo = "fecha",
+  mode = "date",
   value = null,
   onChange,
   placeholder,
@@ -73,12 +73,12 @@ export const CapyDatePicker = ({
 }: CapyDatePickerProps) => {
   const tx = withLabels(DEFAULT_CALENDAR_LABELS, labels);
   const field = useCapyField();
-  const showCal = hasCalendar(tipo);
-  const showTime = hasTime(tipo);
+  const showCal = hasCalendar(mode);
+  const showTime = hasTime(mode);
 
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<Date | null>(value);
-  const [text, setText] = useState(() => formatValue(value, tipo));
+  const [text, setText] = useState(() => formatValue(value, mode));
   const [view, setView] = useState<Date>(() => value ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -88,12 +88,12 @@ export const CapyDatePicker = ({
   // Sincroniza con `value` durante el render (patrón recomendado por React, sin efecto ni parpadeo).
   const valueKey = value ? value.getTime() : null;
   const [syncedKey, setSyncedKey] = useState(valueKey);
-  const [syncedTipo, setSyncedTipo] = useState(tipo);
-  if (syncedKey !== valueKey || syncedTipo !== tipo) {
+  const [syncedMode, setSyncedMode] = useState(mode);
+  if (syncedKey !== valueKey || syncedMode !== mode) {
     setSyncedKey(valueKey);
-    setSyncedTipo(tipo);
+    setSyncedMode(mode);
     setSel(value);
-    setText(formatValue(value, tipo));
+    setText(formatValue(value, mode));
     if (value) setView(value);
   }
 
@@ -107,7 +107,7 @@ export const CapyDatePicker = ({
 
   const commit = (d: Date | null) => {
     setSel(d);
-    setText(formatValue(d, tipo));
+    setText(formatValue(d, mode));
     onChange?.(d);
   };
 
@@ -116,11 +116,11 @@ export const CapyDatePicker = ({
       if (sel) commit(null);
       return;
     }
-    const d = parseText(text, tipo, sel);
+    const d = parseText(text, mode, sel);
     if (d === undefined) {
-      setText(formatValue(sel, tipo));
+      setText(formatValue(sel, mode));
     } else {
-      if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, tipo));
+      if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode));
       else commit(d);
       if (d) setView(d);
     }
@@ -158,12 +158,12 @@ export const CapyDatePicker = ({
           name={name}
           className="capy-input capy-dp__input"
           value={text}
-          placeholder={placeholder ?? DEFAULT_PLACEHOLDER[tipo]}
+          placeholder={placeholder ?? DEFAULT_PLACEHOLDER[mode]}
           disabled={disabled}
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
-          onChange={(e) => setText(maskInput(e.target.value, tipo))}
+          onChange={(e) => setText(maskInput(e.target.value, mode))}
           onFocus={openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
@@ -287,5 +287,3 @@ export const CapyDatePicker = ({
     </div>
   );
 };
-
-export default CapyDatePicker;

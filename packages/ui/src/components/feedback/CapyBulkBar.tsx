@@ -1,10 +1,11 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { CapyButton } from "../inputs/CapyButton";
 import { selectedCountLabel } from "./bulkBarLogic";
 import "./CapyBulkBar.css";
 import { withLabels } from "../labelsLogic";
 
-export type CapyBulkBarProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
+export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Cantidad de filas seleccionadas. */
   count: number;
   /** Vacía la selección. */
@@ -15,7 +16,6 @@ export type CapyBulkBarProps = {
   clearLabel?: string;
   /** Default `selectedCountLabel` ("N seleccionadas"). */
   countLabel?: (n: number) => string;
-  className?: string;
   /** Borde donde se clava la barra: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   placement?: "top" | "bottom";
   /** Textos fijos (nombre de la región). */
@@ -38,9 +38,11 @@ export const CapyBulkBar = ({
   countLabel = selectedCountLabel,
   className,
   placement = "bottom",
-  labels
+  labels,
+  ...rest
 }: CapyBulkBarProps) => (
   <div
+    {...rest}
     className={`capy-bulk-bar${placement === "top" ? " capy-bulk-bar--top" : ""}${className ? ` ${className}` : ""}`}
     role="region"
     aria-label={withLabels(DEFAULT_BULK_BAR_LABELS, labels).region}
@@ -56,5 +58,3 @@ export const CapyBulkBar = ({
     </div>
   </div>
 );
-
-export default CapyBulkBar;

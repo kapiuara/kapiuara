@@ -1,4 +1,4 @@
-import { forwardRef, useId, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
+import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
 
@@ -23,6 +23,8 @@ export type CapySliderProps = Omit<
   formatValue?: (value: number) => string;
   /** Class of the wrapper. `className` goes to the `<input>`. */
   wrapperClassName?: string;
+  /** Ref to the `<input type="range">`. */
+  ref?: Ref<HTMLInputElement>;
 };
 
 /** Wrapper classes. Pure and exported. */
@@ -44,25 +46,23 @@ export const sliderClasses = ({
  * Range slider of Suave. Controlled; emits a number already snapped to `step`.
  * The filled track is driven by the `--capy-slider-pct` custom property.
  */
-export const CapySlider = forwardRef<HTMLInputElement, CapySliderProps>(function CapySlider(
-  {
-    value,
-    onChange,
-    min = 0,
-    max = 100,
-    step = 1,
-    tone,
-    label,
-    showValue,
-    formatValue,
-    wrapperClassName,
-    className,
-    disabled,
-    id,
-    ...rest
-  },
-  ref
-) {
+export const CapySlider = ({
+  value,
+  onChange,
+  min = 0,
+  max = 100,
+  step = 1,
+  tone,
+  label,
+  showValue,
+  formatValue,
+  wrapperClassName,
+  className,
+  disabled,
+  id,
+  ref,
+  ...rest
+}: CapySliderProps) => {
   const autoId = useId();
   const inputId = id ?? autoId;
   const current = clampToStep(value, { min, max, step });
@@ -97,6 +97,4 @@ export const CapySlider = forwardRef<HTMLInputElement, CapySliderProps>(function
       />
     </div>
   );
-});
-
-export default CapySlider;
+};

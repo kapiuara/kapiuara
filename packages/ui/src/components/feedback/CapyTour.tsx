@@ -15,6 +15,7 @@ import {
 import { usePlacement } from "../../hooks/usePlacement";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { trapTabKey } from "../../hooks/focusLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -26,7 +27,8 @@ const DEFAULT_LABELS: CapyTourLabels = {
   of: "de"
 };
 
-export type CapyTourProps = {
+/** `className`/`style`/`id` van al popover del paso (el diálogo); la posición calculada gana sobre `style`. */
+export type CapyTourProps = CapyRootProps & {
   /** Pasos del tour (se saltean los cuyo selector no existe). */
   steps: readonly TourStep[];
   /** Controlado: el tour se muestra mientras sea true. */
@@ -47,7 +49,7 @@ export type CapyTourProps = {
  * Accesible: el popover es un diálogo modal que recibe el foco en cada paso, atrapa Tab, y al cerrar
  * el foco vuelve a donde estaba antes de abrir.
  */
-export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourProps) => {
+export const CapyTour = ({ steps, open, onClose, markSeen, labels, className, style, id }: CapyTourProps) => {
   const l = { ...DEFAULT_LABELS, ...labels };
   const root = useSuaveRoot();
   const [active, setActive] = useState<TourStep[]>([]);
@@ -151,8 +153,9 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
       {box && <div className="capy-tour__hl" style={box} />}
       <div
         ref={popRef}
-        className="capy-tour__pop"
-        style={popStyle}
+        id={id}
+        className={joinClasses("capy-tour__pop", className)}
+        style={{ ...style, ...popStyle }}
         role="dialog"
         aria-modal="true"
         aria-label={step.title}

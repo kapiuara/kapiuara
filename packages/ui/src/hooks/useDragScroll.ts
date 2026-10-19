@@ -91,5 +91,3 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
 
   return ref;
 };
-
-export default useDragScroll;

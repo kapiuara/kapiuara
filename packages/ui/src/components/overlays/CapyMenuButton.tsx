@@ -16,8 +16,10 @@ import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
 import type { CapyContextMenuItem } from "./CapyContextMenu";
 import { ACTION_MENU_PLACEMENT, nextMenuIndex, type MenuNavKey } from "./menuButtonLogic";
 import "./overlays.css";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
-export type CapyMenuButtonProps = {
+/** `className`/`style`/`id` go to the wrapper `<span>` around the trigger (the menu is portaled). */
+export type CapyMenuButtonProps = CapyRootProps & {
   label: ReactNode;
   items: CapyContextMenuItem[];
   /** Icon (lucide-react) shown before the label. */
@@ -40,7 +42,10 @@ export const CapyMenuButton = ({
   icon,
   variant = "default",
   "aria-label": ariaLabel,
-  drop = "down"
+  drop = "down",
+  className,
+  style: wrapStyle,
+  id
 }: CapyMenuButtonProps) => {
   const menuId = useId();
   const [open, setOpen] = useState(false);
@@ -129,7 +134,7 @@ export const CapyMenuButton = ({
   const menuRoot = open ? resolveSuaveRoot(wrapRef.current) : null;
 
   return (
-    <span ref={wrapRef} className="capy-menubtn">
+    <span ref={wrapRef} id={id} className={joinClasses("capy-menubtn", className)} style={wrapStyle}>
       <CapyButton
         ref={btnRef}
         variant={variant}
@@ -186,5 +191,3 @@ export const CapyMenuButton = ({
     </span>
   );
 };
-
-export default CapyMenuButton;

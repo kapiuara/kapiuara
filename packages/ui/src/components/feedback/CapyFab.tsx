@@ -11,6 +11,7 @@ import { Plus } from "lucide-react";
 import "./feedback.css";
 import { clampFabPosition, isDragMove, type FabPosition } from "./fabLogic";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
+import type { CapyRootProps } from "../rootProps";
 
 export type CapyFabAction = {
   label: string;
@@ -20,7 +21,8 @@ export type CapyFabAction = {
 
 export type CapyFabPlacement = "br" | "bl" | "tr" | "tl";
 
-export type CapyFabProps = {
+/** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
+export type CapyFabProps = CapyRootProps & {
   /** Con acciones, el FAB se vuelve speed-dial. */
   actions?: CapyFabAction[];
   icon?: ReactNode;
@@ -40,7 +42,10 @@ export const CapyFab = ({
   label = "Acción",
   onClick,
   position = "br",
-  draggable = false
+  draggable = false,
+  className,
+  style: styleProp,
+  id
 }: CapyFabProps) => {
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<FabPosition | null>(null);
@@ -122,18 +127,19 @@ export const CapyFab = ({
 
   if (!root) return null;
 
-  const style = pos ? { left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : undefined;
+  const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [
     "capy-fab-wrap",
     `capy-fab-wrap--${position}`,
     draggable && "is-draggable",
-    dragging && "is-dragging"
+    dragging && "is-dragging",
+    className
   ]
     .filter(Boolean)
     .join(" ");
 
   return createPortal(
-    <div ref={wrapRef} className={cls} style={style}>
+    <div ref={wrapRef} id={id} className={cls} style={style}>
       {speed && (
         <div className={`capy-fab-actions${open ? " is-open" : ""}`}>
           {actions.map((a) => (

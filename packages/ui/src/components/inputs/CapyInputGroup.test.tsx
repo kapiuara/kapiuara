@@ -15,7 +15,7 @@ const currencies = [
 const Grouped = () => (
   <CapyField label="Monto" help="Sin centavos">
     <CapyInputGroup>
-      <CapySelect aria-label="Moneda" isSearchable={false} options={currencies} defaultValue="ars" />
+      <CapySelect aria-label="Moneda" searchable={false} options={currencies} defaultValue="ars" />
       <CapyInput />
     </CapyInputGroup>
   </CapyField>

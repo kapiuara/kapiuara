@@ -84,5 +84,3 @@ export const CapyField = ({
     </FieldContext.Provider>
   );
 };
-
-export default CapyField;

@@ -11,10 +11,12 @@ import {
 import { joinIds } from "../inputs/fieldLogic";
 import { placePopover } from "./popoverLogic";
 import "./overlays.css";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyTooltipSide = "right" | "left" | "top" | "bottom";
 
-export type CapyTooltipProps = {
+/** `className`/`style`/`id` van al envoltorio `<span class="capy-tip">` del disparador. */
+export type CapyTooltipProps = CapyRootProps & {
   /** Texto del tooltip. */
   label: string;
   children: ReactNode;
@@ -72,7 +74,14 @@ export const tooltipDescribedBy = (existing: unknown, tipId: string): string | u
  * descarta con Escape (WCAG 1.4.13) y el disparador lo referencia por `aria-describedby`. Al abrir mide
  * el disparador y abre del lado con espacio.
  */
-export const CapyTooltip = ({ label, children, prefer = "right" }: CapyTooltipProps) => {
+export const CapyTooltip = ({
+  label,
+  children,
+  prefer = "right",
+  className,
+  style,
+  id
+}: CapyTooltipProps) => {
   const tipId = useId();
   const ref = useRef<HTMLSpanElement>(null);
   const [side, setSide] = useState<CapyTooltipSide>(prefer);
@@ -104,7 +113,9 @@ export const CapyTooltip = ({ label, children, prefer = "right" }: CapyTooltipPr
 
   return (
     <span
-      className="capy-tip"
+      id={id}
+      className={joinClasses("capy-tip", className)}
+      style={style}
       ref={ref}
       data-side={side}
       data-dismissed={dismissed || undefined}
@@ -122,5 +133,3 @@ export const CapyTooltip = ({ label, children, prefer = "right" }: CapyTooltipPr
     </span>
   );
 };
-
-export default CapyTooltip;

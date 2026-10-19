@@ -157,5 +157,3 @@ export const CapySplitModal = ({
     root
   );
 };
-
-export default CapySplitModal;

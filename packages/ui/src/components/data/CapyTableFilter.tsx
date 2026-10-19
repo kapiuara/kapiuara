@@ -96,13 +96,13 @@ export function CapyTableFilter({
     <CapyInputGroup size={size} className="capy-tablefilter__group">
       <CapySelect
         id={`${inputId}-col`}
-        isSearchable={false}
+        searchable={false}
         aria-label={text.filterColumn}
         className="capy-tablefilter__col"
         options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...options]}
         value={draft.column ?? ALL_COLUMNS}
         onChange={(v) => {
-          if (typeof v === "string") change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
+          if (v !== null) change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
         }}
       />
       <CapyInput
@@ -135,5 +135,3 @@ export function CapyTableFilter({
     </div>
   );
 }
-
-export default CapyTableFilter;

@@ -361,7 +361,7 @@ export const DataDemo = () => {
           columns={BASE}
           rows={small.slice(0, 4)}
           maxHeight={260}
-          isLoading={loading}
+          loading={loading}
           loadingRows={5}
         />
         <CapyTable card columns={BASE} rows={[]} maxHeight={200} emptyMessage="No hay alumnos para mostrar" />

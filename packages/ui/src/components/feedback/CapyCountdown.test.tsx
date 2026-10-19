@@ -1,0 +1,36 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { axe } from "../../test/axe";
+import { renderSuave } from "../../test/renderSuave";
+import { CapyCountdown, type CapyCountdownProps } from "./CapyCountdown";
+
+describe("CapyCountdown (DOM): passthrough en el chip", () => {
+  it("id/className/style/data-* llegan al chip; role=timer y su nombre son propios", async () => {
+    const to = Date.now() + 2 * 60 * 60 * 1000;
+    const { container } = renderSuave(
+      <CapyCountdown
+        to={to}
+        detail="Cierre de inscripción"
+        id="cd"
+        className="extra"
+        style={{ marginTop: 3 }}
+        data-testid="cd"
+      />
+    );
+    const chip = screen.getByRole("timer");
+    expect(chip).toBe(screen.getByTestId("cd"));
+    expect(chip).toHaveAttribute("id", "cd");
+    expect(chip).toHaveClass("capy-countdown", "extra");
+    expect(chip).toHaveStyle({ marginTop: "3px" });
+    expect(chip).toHaveAccessibleName("Cierre de inscripción");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("role y aria-label no se aceptan en el tipo", () => {
+    // @ts-expect-error role es propio.
+    const r: CapyCountdownProps = { to: 0, role: "status" };
+    // @ts-expect-error aria-label es propio (lo da `detail`).
+    const l: CapyCountdownProps = { to: 0, "aria-label": "x" };
+    expect([r, l]).toHaveLength(2);
+  });
+});
