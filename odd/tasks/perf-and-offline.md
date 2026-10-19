@@ -18,7 +18,7 @@ Act on the 2026-10-19 performance audit (bundle and runtime quick wins) and add 
 - [x] T1. Per-module build — `preserveModules` (root `src`), exports/types still resolve, CSS entry unchanged; measure one-component consumer size before/after.
 - [x] T2. Table resize — apply widths per animation frame during drag, commit `widths` + `onWidthsChange` on pointerup (keyboard resize unchanged).
 - [x] T3. Runtime — memoize theme state; one rAF-throttled reposition per frame in overlays (shared helper).
-- [ ] T4. Offline — `useOnlineStatus()` + `CapyOfflineBanner` (feedback), pure logic tested, demo route, barrels, CLAUDE.md/README mention.
+- [x] T4. Offline — `useOnlineStatus()` + `CapyOfflineBanner` (feedback), pure logic tested, demo route, barrels, CLAUDE.md/README mention.
 
 ## Acceptance criteria
 - `pnpm check` and `pnpm build` green from repo root.
@@ -45,6 +45,10 @@ All tasks delegated to one writer, sequential, one commit per task.
   - RED: `useCapyThemeState.test.tsx` identity test failed (`Object.is` on two renders); `onViewportChange is not a function` ×3. GREEN: 2/2 and 8/8. `pnpm check` (ui) exit 0, 770 tests (3 pre-existing lint warnings in untouched files).
   - Headless (`#/inputs/campos`, tab Selects): menu–anchor gap 6 px; 10 scroll events in one task → still 56 px (no sync reflow per event) → 6 px after the next frame.
   - **Skipped**: `CapyMenuButton` lives at `src/components/overlays/CapyMenuButton.tsx`, outside the authorized edit surface (`navigation/CapyMenuButton.tsx` was listed). Pending follow-up: swap its listeners for `onViewportChange(update)`.
+- T4 (`9a2c226`, delegated writer): `hooks/onlineStatusLogic.ts` (`readOnline`, `createOnlineStore` with stable snapshot + `since`, `SERVER_ONLINE_STATUS`) + `useOnlineStatus` (`useSyncExternalStore`, one shared store). `feedback/offlineBannerLogic.ts` (phases hidden/offline/restored) + `CapyOfflineBanner` (+ `.css`: warning/success tokens, `--capy-z-toast`, entry with `--capy-dur-base`/`--capy-ease`, reduced motion via the global gate, top placement ≤768px). Labels via `withLabels`; `forceOffline`, `showRestored`, `restoredDuration` (3000 ms), `className`/`style`. Exported from hooks + feedback barrels (root re-exports). Demo `#/feedback/sin-conexion`; README section; CLAUDE.md "Rendimiento" notes.
+  - RED: both logic test files failed to resolve; GREEN 11/11.
+  - Headless: initial none → forceOffline → `--offline` role=status/aria-live=polite with default copy → off → `--restored` → hidden after 3.6 s. CDP `Network.emulateNetworkConditions offline` → banner offline + `useOnlineStatus` online:false; back online → restored.
+- Final gates: root `pnpm check` exit 0 (access 23 tests, ui 781 tests, 3 pre-existing lint warnings; a first run hit vitest worker-start timeouts under machine load, the rerun was clean). Root `pnpm build` exit 0. Button-only consumer still 579 B / 330 B gz.
 
 ## Next step
-T4.
+Review the slice; follow-up: `CapyMenuButton` → `onViewportChange`; `MONOREPO.md` still mentions `dist/suave.js`.
