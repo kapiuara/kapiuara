@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./overlays.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { focusableWithin } from "../../hooks/focusLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
@@ -48,7 +48,7 @@ export const CapyShapeSheet = ({
   style,
   id
 }: CapyShapeSheetProps) => {
-  const tx = withLabels(DEFAULT_SHAPE_SHEET_LABELS, labels);
+  const tx = useLabels("shapeSheet", DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
   const fabRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);

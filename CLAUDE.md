@@ -32,6 +32,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **Barrels por categoría** (inputs, data, navigation, overlays, layout, display, feedback).
 - **Atomic / container-presentational.** Contenido rico siempre por props (nada atado a un módulo de negocio).
 - **Copy e identificadores en inglés** en el código; la UI del design system va en español neutro. Incluye nombres de props y sus valores (`mode="date"`, `variant`, `message`).
+- **Textos por locale:** un componente nuevo con copy propio exporta `DEFAULT_<X>_LABELS`, acepta `labels?: Partial<…>`, suma su clave a `CapyLabelRegistry` (`components/locale/labelRegistry.ts`) y resuelve con `useLabels("<clave>", DEFAULT_…, labels)` en el tope del componente (es un hook: nunca dentro del JSX ni después de un `return`). Precedencia: defaults < `CapyLocaleProvider` < prop.
 - **`ref` como prop (React 19):** nada de `forwardRef`; cada componente declara `ref?: Ref<HTMLXElement>` en sus props y lo pasa al elemento nativo (CapyInput mantiene sus sobrecargas input/textarea).
 - **Solo exports nombrados:** nada de `export default` en `src/` (lo bloquea ESLint con `no-restricted-syntax`).
 - **Booleanos con estilo nativo:** `disabled`, `multiple`, `clearable`, `searchable`, `loading`; nunca `isX` como prop pública (los predicados `isRowSelectable(row)` son funciones, no flags).

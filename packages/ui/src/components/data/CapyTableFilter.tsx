@@ -4,6 +4,7 @@ import { CapyField } from "../inputs/CapyField";
 import { CapyInput, type CapyInputSize } from "../inputs/CapyInput";
 import { CapyInputGroup } from "../inputs/CapyInputGroup";
 import { CapySelect } from "../inputs/CapySelect";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { filterColumnOptions, isFilterActive, type TableFilter } from "./tableLogic";
 import "./CapyTableFilter.css";
 
@@ -64,7 +65,7 @@ export function CapyTableFilter({
   labels,
   className = ""
 }: CapyTableFilterProps) {
-  const text = { ...DEFAULT_TABLE_FILTER_LABELS, ...labels };
+  const text = useLabels("tableFilter", DEFAULT_TABLE_FILTER_LABELS, labels);
   const options = useMemo(() => filterColumnOptions(columns), [columns]);
 
   /* Lo que muestra el campo: con debounce va adelante del valor emitido. */

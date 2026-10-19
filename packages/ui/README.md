@@ -123,6 +123,31 @@ con conexión no renderiza nada. Textos por `labels`, `forceOffline` para simula
 <CapyShell overlays={<CapyOfflineBanner />}>…</CapyShell>
 ```
 
+## Textos y locale
+
+Cada componente con copy propio trae defaults en español y acepta `labels` (parcial, por clave).
+`CapyLocaleProvider` pone el copy de toda una app en un solo lugar. Precedencia por clave:
+defaults del componente < provider < prop `labels`. Una clave en `undefined` no borra el valor anterior.
+Sin provider no cambia nada (costo cero).
+
+```tsx
+// Fuera del render, o memoizado: un objeto nuevo por render re-renderiza a todos.
+const EN: CapyLabelOverrides = {
+  pagination: { of: "of", nextPage: "Next page" },
+  calendar: { pickStart: "Pick a start date" } // lo comparten CapyDatePicker y CapyDateRangePicker
+};
+
+<CapyLocaleProvider locale="en" labels={EN}>
+  <App />
+</CapyLocaleProvider>;
+```
+
+- Las claves están en `CapyLabelRegistry` (una `interface`: una app puede sumar las suyas por module augmentation).
+- `useLabels(key, defaults, labels)` resuelve los textos en un componente; `useCapyLocale()` devuelve el locale
+  (`undefined` = el del runtime). `CapyTable` lo usa para ordenar textos.
+- `CapyTable` le pasa sus textos ya resueltos a su barra de filtro: adentro de una tabla manda la clave `table`.
+- Fuera de alcance por ahora: la pluralización de `formatDuration` (countdown) sigue en español.
+
 ## Fuente
 
 `src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--capy-font`).

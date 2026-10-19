@@ -41,7 +41,7 @@ import {
 import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide } from "./offcanvasSide";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyOffcanvas.css";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -151,7 +151,7 @@ const OffcanvasDialog = ({
   maxWidth,
   onResize
 }: DialogProps) => {
-  const tx = withLabels(DEFAULT_OFFCANVAS_LABELS, labels);
+  const tx = useLabels("offcanvas", DEFAULT_OFFCANVAS_LABELS, labels);
   const titleId = useId();
   const companionTitleId = useId();
   const side = normalizeSide(sideProp);

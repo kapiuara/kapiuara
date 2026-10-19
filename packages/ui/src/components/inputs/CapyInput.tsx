@@ -16,7 +16,7 @@ import { fieldControlProps, joinIds } from "./fieldLogic";
 import { useCapyInputGroup } from "./CapyInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
-import { withLabels } from "../labelsLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyInputSize = "sm" | "md" | "lg";
 
@@ -144,6 +144,7 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
   // Con `multiline` es del textarea; si no, del input (lo garantizan las sobrecargas).
   const ref = refProp as Ref<HTMLInputElement | HTMLTextAreaElement> | undefined;
   const field = useCapyField();
+  const tx = useLabels("input", DEFAULT_INPUT_LABELS, labels);
   // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
   const size = resolveGroupSize(sizeProp, useCapyInputGroup()?.size);
   const adorned = !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable });
@@ -235,7 +236,7 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
           type="button"
           tabIndex={-1}
           className="capy-inputbox__clear"
-          aria-label={withLabels(DEFAULT_INPUT_LABELS, labels).clear}
+          aria-label={tx.clear}
           onClick={clear}
         >
           <X aria-hidden="true" />
