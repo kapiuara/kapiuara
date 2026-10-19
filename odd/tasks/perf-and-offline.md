@@ -17,7 +17,7 @@ Act on the 2026-10-19 performance audit (bundle and runtime quick wins) and add 
 ## Tasks
 - [x] T1. Per-module build — `preserveModules` (root `src`), exports/types still resolve, CSS entry unchanged; measure one-component consumer size before/after.
 - [x] T2. Table resize — apply widths per animation frame during drag, commit `widths` + `onWidthsChange` on pointerup (keyboard resize unchanged).
-- [ ] T3. Runtime — memoize theme state; one rAF-throttled reposition per frame in overlays (shared helper).
+- [x] T3. Runtime — memoize theme state; one rAF-throttled reposition per frame in overlays (shared helper).
 - [ ] T4. Offline — `useOnlineStatus()` + `CapyOfflineBanner` (feedback), pure logic tested, demo route, barrels, CLAUDE.md/README mention.
 
 ## Acceptance criteria
@@ -41,6 +41,10 @@ All tasks delegated to one writer, sequential, one commit per task.
 - T2 (`6381884`, delegated writer): `tableResizeLogic.ts` (`startResizeDrag`/`moveResizeDrag`/`endResizeDrag`/`draftStickyLefts`) + `hooks/rafThrottle.ts` (one call per frame, last args, `cancel`/`flush`, timer fallback without rAF). `CapyTable` paints the draft width straight onto the column cells (`data-col`) and recomputed sticky `left`s once per frame; `widths` + `onColumnWidthsChange` commit once on pointerup; pointercancel/commit first restore React's inline style. Keyboard resize unchanged.
   - RED: both new test files failed to resolve their modules; GREEN: 13/13. `pnpm check` (ui) exit 0, 765 tests.
   - Headless (`#/data/tabla-tools`, 20 pointermoves of 4 px on `nombre`): start 200 px → mid-drag th/td 280 px with **0** `onColumnWidthsChange` commits → after release 280 px, **1** commit, stored `{"nombre":280}`. Cancel path covered by unit test only (CDP cannot synthesize pointercancel).
+- T3 (`fd0db68`, delegated writer): `useCapyThemeState` returns a `useMemo` object (deps: theme, preference, accent, font, motion + stable callbacks); `CapyShell` unchanged. `onViewportChange(fn)` in `hooks/rafThrottle.ts`: capture `scroll` + `resize`, `passive: true`, one `fn` per frame, cleanup removes listeners + cancels the frame. Initial measure stays synchronous in the layout effect. Used in CapySelect, CapyAutocomplete, CapyPopover (ResizeObserver left as is), CapyAnnotation, CapyTour. `rafThrottle`/`onViewportChange` exported from the hooks barrel.
+  - RED: `useCapyThemeState.test.tsx` identity test failed (`Object.is` on two renders); `onViewportChange is not a function` ×3. GREEN: 2/2 and 8/8. `pnpm check` (ui) exit 0, 770 tests (3 pre-existing lint warnings in untouched files).
+  - Headless (`#/inputs/campos`, tab Selects): menu–anchor gap 6 px; 10 scroll events in one task → still 56 px (no sync reflow per event) → 6 px after the next frame.
+  - **Skipped**: `CapyMenuButton` lives at `src/components/overlays/CapyMenuButton.tsx`, outside the authorized edit surface (`navigation/CapyMenuButton.tsx` was listed). Pending follow-up: swap its listeners for `onViewportChange(update)`.
 
 ## Next step
-T3.
+T4.
