@@ -10,6 +10,7 @@ import {
   type Box,
   type TourStep
 } from "./tourLogic";
+import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type CapyTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -86,12 +87,7 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
       setBox(highlightBox(r));
     };
     upd();
-    window.addEventListener("resize", upd);
-    window.addEventListener("scroll", upd, true);
-    return () => {
-      window.removeEventListener("resize", upd);
-      window.removeEventListener("scroll", upd, true);
-    };
+    return onViewportChange(upd);
   }, [step]);
 
   // Escape cierra.

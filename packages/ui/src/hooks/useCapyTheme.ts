@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useState, type CSSProperties } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type CSSProperties
+} from "react";
 import { useMediaQuery } from "./useMediaQuery";
 
 // Theming de Suave. El tema vive como data-theme en la raíz .capy-suave (scopeado,
@@ -131,20 +139,25 @@ export const useCapyThemeState = (): CapyThemeState => {
   const setAccent = useCallback((hex?: string | null) => setAccentState(hex || ""), []);
   const toggleMotion = useCallback(() => setMotionState((m) => (m === "reduced" ? "auto" : "reduced")), []);
 
-  return {
-    theme,
-    preference,
-    accent,
-    font,
-    motion,
-    setTheme,
-    setPreference,
-    toggle,
-    setAccent,
-    setFont: setFontState,
-    setMotion: setMotionState,
-    toggleMotion
-  };
+  /* Memoizado: es el value de CapyThemeContext; un objeto nuevo por render re-renderizaría a
+     todos los consumidores cada vez que se renderiza el shell. */
+  return useMemo(
+    () => ({
+      theme,
+      preference,
+      accent,
+      font,
+      motion,
+      setTheme,
+      setPreference,
+      toggle,
+      setAccent,
+      setFont: setFontState,
+      setMotion: setMotionState,
+      toggleMotion
+    }),
+    [theme, preference, accent, font, motion, setTheme, toggle, setAccent, toggleMotion]
+  );
 };
 
 /** Consume el tema desde cualquier componente dentro de <CapyShell>. */
