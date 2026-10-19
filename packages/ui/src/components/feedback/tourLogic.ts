@@ -1,3 +1,5 @@
+import { defaultStorage, migrateLegacy, storageKey } from "../../hooks/storageLogic";
+
 export type TourStep = {
   /** Selector CSS del elemento a destacar. */
   element: string;
@@ -15,7 +17,12 @@ export type Rect = {
 };
 export type Box = { top: number; left: number; width: number; height: number };
 
-export const TOUR_STORAGE_KEY = "v2_tour_seen";
+const TOUR_KEY_NAME = "tour-seen";
+/** Clave de "tour visto" de un namespace (default `capy` → `capy:tour-seen`). Pasala a `markSeen`. */
+export const tourStorageKey = (namespace?: string): string => storageKey(namespace, TOUR_KEY_NAME);
+export const TOUR_STORAGE_KEY = tourStorageKey();
+/** Clave vieja sin namespace: se migra en la primera lectura de una clave `*:tour-seen`. */
+export const LEGACY_TOUR_STORAGE_KEY = "v2_tour_seen";
 export const TOUR_PAD = 6;
 export const TOUR_POP_WIDTH = 300;
 export const TOUR_POP_HEIGHT = 180;
@@ -67,6 +74,8 @@ export const markTourSeen = (key: string = TOUR_STORAGE_KEY): void => {
 };
 
 export const hasSeenTour = (key: string = TOUR_STORAGE_KEY): boolean => {
+  // Sólo las claves con namespace heredan la legacy; una clave suelta propia es otra cosa.
+  if (key.endsWith(`:${TOUR_KEY_NAME}`)) migrateLegacy(defaultStorage(), LEGACY_TOUR_STORAGE_KEY, key);
   try {
     return localStorage.getItem(key) !== null;
   } catch {
