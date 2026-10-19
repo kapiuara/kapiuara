@@ -1,7 +1,22 @@
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { renderSuave } from "../test/renderSuave";
+import { CapyAnnotation } from "./display/CapyAnnotation";
+import { CapyDescriptionList } from "./display/CapyDescriptionList";
 import { CapyTimeline } from "./display/CapyTimeline";
+import { CapyBulkBar } from "./feedback/CapyBulkBar";
+import { CapyCountdown } from "./feedback/CapyCountdown";
+import { CapyOfflineBanner } from "./feedback/CapyOfflineBanner";
+import { CapySkeleton } from "./feedback/CapySkeleton";
+import { CapyToastContainer } from "./feedback/CapyToastContainer";
+import { CapyTour } from "./feedback/CapyTour";
+import { CapyUnsavedBar } from "./feedback/CapyUnsavedBar";
+import { CapyAccountMenu } from "./layout/CapyAccountMenu";
+import { CapyContextSlot } from "./layout/CapyContextSlot";
+import { CapyContextPanel } from "./navigation/CapyContextPanel";
+import { CapyContextMenu } from "./overlays/CapyContextMenu";
+import { CapyPhotoView } from "./overlays/CapyPhotoView";
+import { CapyShapeSheet } from "./overlays/CapyShapeSheet";
 import { CapyAlert } from "./feedback/CapyAlert";
 import { CapyFab } from "./feedback/CapyFab";
 import { CapyProgress } from "./feedback/CapyProgress";
@@ -113,5 +128,173 @@ describe("passthrough nativo: compuestos y portaleados (className/style/id en la
   it("CapyFab: en el contenedor flotante", () => {
     renderSuave(<CapyFab {...native} label="Nuevo" />);
     expectRoot(document.getElementById("pt"), "capy-fab-wrap");
+  });
+});
+
+describe("passthrough nativo: resto de display/feedback de raíz plana", () => {
+  it("CapyDescriptionList: el style del consumidor se combina con --capy-dl-cols", () => {
+    renderSuave(<CapyDescriptionList {...native} columns={3} items={[{ label: "CUIT", value: "20-1" }]} />);
+    const dl = screen.getByTestId("pt");
+    expect(dl.tagName).toBe("DL");
+    expectRoot(dl, "capy-dl");
+    expect(dl.style.getPropertyValue("--capy-dl-cols")).toBe("3");
+  });
+
+  it("CapySkeleton: style gana sobre las medidas (como promete el JSDoc)", () => {
+    renderSuave(<CapySkeleton {...native} width={100} style={{ width: 40, marginTop: 3 }} />);
+    const sk = screen.getByTestId("pt");
+    expectRoot(sk, "capy-sk");
+    expect(sk).toHaveStyle({ width: "40px" });
+  });
+
+  it("CapyOfflineBanner (forceOffline): en la barra, con role=status propio", () => {
+    renderSuave(<CapyOfflineBanner {...native} forceOffline />);
+    const bar = screen.getByTestId("pt");
+    expectRoot(bar, "capy-offline-banner");
+    expect(bar).toHaveAttribute("role", "status");
+  });
+
+  it("CapyBulkBar y CapyUnsavedBar: en la región, que conserva rol y nombre", () => {
+    const { unmount } = renderSuave(<CapyBulkBar {...native} count={2} onClear={() => {}} />);
+    const bulk = screen.getByTestId("pt");
+    expectRoot(bulk, "capy-bulk-bar");
+    expect(bulk).toHaveAttribute("role", "region");
+    expect(bulk).toHaveAccessibleName();
+    unmount();
+
+    renderSuave(<CapyUnsavedBar {...native} count={1} onDiscard={() => {}} onSave={() => {}} />);
+    const unsaved = screen.getByTestId("pt");
+    expectRoot(unsaved, "capy-unsaved-bar");
+    expect(unsaved).toHaveAttribute("role", "region");
+    expect(unsaved).toHaveAccessibleName();
+  });
+
+  it("CapyCountdown: en el chip (role=timer)", () => {
+    renderSuave(<CapyCountdown {...native} to={Date.now() + 60_000} />);
+    expectRoot(screen.getByRole("timer"), "capy-countdown");
+  });
+
+  it("CapyAnnotation: en el término", () => {
+    renderSuave(
+      <CapyAnnotation {...native} info="Clave">
+        CUIT
+      </CapyAnnotation>
+    );
+    expectRoot(screen.getByTestId("pt"), "capy-annotation");
+  });
+});
+
+describe("passthrough nativo: superficies de compuestos y portaleados", () => {
+  it("CapyToastContainer: en la pila", () => {
+    renderSuave(<CapyToastContainer {...native} />);
+    expectRoot(document.getElementById("pt"), "capy-toasts");
+  });
+
+  it("CapyAccountMenu: en el menú", () => {
+    renderSuave(
+      <CapyAccountMenu {...native} open onClose={() => {}} user={{ name: "Ana Gómez", email: "a@x" }} />
+    );
+    const menu = document.getElementById("pt");
+    expectRoot(menu, "capy-acct");
+    expect(menu).toHaveAttribute("role", "menu");
+  });
+
+  it("CapyContextSlot: en el contenedor del panel", () => {
+    renderSuave(
+      <CapyContextSlot {...native} title="Filtros" defaultOpen>
+        Contenido
+      </CapyContextSlot>
+    );
+    expectRoot(document.getElementById("pt"), "capy-ctxslot");
+  });
+
+  it("CapyPhotoView: en el botón del thumbnail", () => {
+    renderSuave(
+      <CapyPhotoView {...native} content="MG" label="Foto de María">
+        MG
+      </CapyPhotoView>
+    );
+    const thumb = document.getElementById("pt");
+    expectRoot(thumb, "capy-photo-thumb");
+    expect(thumb?.tagName).toBe("BUTTON");
+  });
+});
+
+describe("passthrough nativo: la geometría calculada gana sobre style", () => {
+  const geo = { ...native, style: { marginTop: 3, top: 999, left: 999, width: 999, height: 999 } };
+
+  it("CapyTour: la posición del popover gana; el resto del style llega", () => {
+    renderSuave(
+      <>
+        <div id="paso">A</div>
+        <CapyTour
+          {...geo}
+          open
+          onClose={() => {}}
+          steps={[{ element: "#paso", title: "Uno", description: "Paso" }]}
+        />
+      </>
+    );
+    const pop = screen.getByRole("dialog", { name: "Uno" });
+    expectRoot(pop, "capy-tour__pop");
+    expect(pop.style.top).not.toBe("999px");
+    expect(pop.style.left).not.toBe("999px");
+  });
+
+  it("CapyContextMenu: left/top/width calculados ganan", () => {
+    renderSuave(<CapyContextMenu {...geo} x={10} y={20} items={[{ label: "Copiar" }]} onClose={() => {}} />);
+    const menu = screen.getByRole("menu");
+    expectRoot(menu, "capy-ctxmenu");
+    expect(menu.style.left).not.toBe("999px");
+    expect(menu.style.top).not.toBe("999px");
+    expect(menu.style.width).toBe("210px");
+  });
+
+  it("CapyContextPanel: sin redimensionar respeta style; redimensionado, el ancho gana", () => {
+    renderSuave(
+      <CapyContextPanel
+        {...geo}
+        title="Panel"
+        resizable
+        sections={[{ id: "s", items: [{ id: "a", label: "Uno" }] }]}
+      />
+    );
+    const aside = document.getElementById("pt") as HTMLElement;
+    expectRoot(aside, "capy-ctxpanel");
+    expect(aside.style.width).toBe("999px");
+    fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
+    expect(aside.style.width).not.toBe("999px");
+    expect(aside).toHaveStyle({ marginTop: "3px" });
+  });
+
+  it("CapyShapeSheet: cerrado respeta style; abierto, width/height ganan", async () => {
+    const { user } = renderSuave(
+      <CapyShapeSheet {...geo} title="Rápido" label="Abrir rápido" width={300} height={250}>
+        Hola
+      </CapyShapeSheet>
+    );
+    const shape = document.getElementById("pt") as HTMLElement;
+    expectRoot(shape, "capy-shape");
+    expect(shape.style.width).toBe("999px");
+    await user.click(screen.getByRole("button", { name: "Abrir rápido" }));
+    expect(shape).toHaveStyle({ width: "300px", height: "250px", marginTop: "3px" });
+  });
+
+  it("CapyFab: arrastrado, la posición gana sobre style", () => {
+    renderSuave(<CapyFab {...geo} label="Nuevo" draggable />);
+    const wrap = document.getElementById("pt") as HTMLElement;
+    expect(wrap.style.top).toBe("999px");
+    fireEvent.pointerDown(screen.getByRole("button", { name: "Nuevo" }), {
+      button: 0,
+      clientX: 0,
+      clientY: 0
+    });
+    act(() => {
+      window.dispatchEvent(new MouseEvent("pointermove", { clientX: 30, clientY: 40 }));
+      window.dispatchEvent(new MouseEvent("pointerup"));
+    });
+    expect(wrap.style.top).not.toBe("999px");
+    expect(wrap.style.left).not.toBe("999px");
+    expect(wrap).toHaveStyle({ marginTop: "3px" });
   });
 });

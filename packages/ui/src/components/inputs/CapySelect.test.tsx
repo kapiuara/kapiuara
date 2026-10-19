@@ -114,3 +114,65 @@ describe("CapySelect teclado y ARIA (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("CapySelect: props renombradas (efecto observable)", () => {
+  it("multiple: chips, aria-multiselectable y onChange con array (también [] al limpiar, nunca null)", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(
+      <CapySelect
+        aria-label="Letras"
+        multiple
+        clearable
+        searchable={false}
+        options={options}
+        value={["a", "b"]}
+        onChange={onChange}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Quitar Alfa" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar Beta" })).toBeInTheDocument();
+    await user.click(screen.getByRole("combobox", { name: "Letras" }));
+    expect(screen.getByRole("listbox")).toHaveAttribute("aria-multiselectable", "true");
+    await user.click(screen.getByRole("option", { name: "Gamma" }));
+    expect(onChange).toHaveBeenLastCalledWith(["a", "b", "c"]);
+    await user.click(screen.getByRole("button", { name: "Quitar Alfa" }));
+    expect(onChange).toHaveBeenLastCalledWith(["b"]);
+    await user.click(screen.getByRole("button", { name: "Limpiar selección" }));
+    expect(onChange).toHaveBeenLastCalledWith([]);
+    expect(onChange.mock.calls.every(([v]) => Array.isArray(v))).toBe(true);
+  });
+
+  it("clearable: muestra el botón de limpiar sólo con valor; sin clearable no hay", async () => {
+    const onChange = vi.fn();
+    const { user, unmount } = renderSuave(
+      <CapySelect aria-label="Letra" clearable options={options} value="a" onChange={onChange} />
+    );
+    await user.click(screen.getByRole("button", { name: "Limpiar selección" }));
+    expect(onChange).toHaveBeenCalledWith(null);
+    unmount();
+    renderSuave(<CapySelect aria-label="Letra" options={options} value="a" onChange={() => {}} />);
+    expect(screen.queryByRole("button", { name: "Limpiar selección" })).not.toBeInTheDocument();
+  });
+
+  it("disabled: aria-disabled y el menú no abre", async () => {
+    const { user } = renderSuave(
+      <CapySelect aria-label="Letra" disabled searchable={false} options={options} onChange={() => {}} />
+    );
+    const combo = screen.getByRole("combobox", { name: "Letra" });
+    expect(combo).toHaveAttribute("aria-disabled", "true");
+    await user.click(combo);
+    expect(combo).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+  });
+
+  it("loading: aria-busy y el mensaje de carga en lugar de las opciones", async () => {
+    const { user } = renderSuave(
+      <CapySelect aria-label="Letra" loading searchable={false} options={options} onChange={() => {}} />
+    );
+    const combo = screen.getByRole("combobox", { name: "Letra" });
+    expect(combo).toHaveAttribute("aria-busy", "true");
+    await user.click(combo);
+    expect(screen.getByText("Cargando…")).toBeInTheDocument();
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+  });
+});

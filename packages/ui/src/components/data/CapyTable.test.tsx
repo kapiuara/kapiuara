@@ -150,3 +150,20 @@ describe("CapyTable selección (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("CapyTable: loading", () => {
+  it("con loadingRows=5 (default) dibuja 5 filas skeleton y oculta los datos", () => {
+    const { container } = renderSuave(<CapyTable columns={columns} rows={rows} loading />);
+    expect(container.querySelectorAll("tr.capy-table-skrow")).toHaveLength(5);
+    expect(screen.queryByText("Bruno")).not.toBeInTheDocument();
+  });
+
+  it("con loadingRows=0 muestra el spinner con el mensaje, sin skeleton", () => {
+    const { container } = renderSuave(
+      <CapyTable columns={columns} rows={rows} loading loadingRows={0} loadingMessage="Buscando…" />
+    );
+    expect(container.querySelectorAll("tr.capy-table-skrow")).toHaveLength(0);
+    expect(screen.getByText("Buscando…")).toBeInTheDocument();
+    expect(container.querySelector(".capy-table-spin")).not.toBeNull();
+  });
+});
