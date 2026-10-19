@@ -11,12 +11,17 @@
    componente tenga que cablear nada. Dos disparadores, ambos acá:
    1. `prefers-reduced-motion: reduce` del SO → siempre respetado.
    2. `data-motion="reduced"` en la raíz .capy-suave → toggle in-app (useCapyTheme).
-   Cubre overlays portaleados porque se montan dentro de .capy-suave. */
+   Cubre overlays portaleados porque se montan dentro de .capy-suave, y el
+   `::backdrop` de los `<dialog>` nativos.
+   Excepción: los loops de "cargando" (spinners, skeleton) NO se congelan en el
+   primer cuadro (parecerían colgados); siguen vivos pero lentos. Un loop nuevo
+   se suma a las dos listas de excepción de abajo. */
 @media (prefers-reduced-motion: reduce) {
   .capy-suave,
   .capy-suave *,
   .capy-suave *::before,
-  .capy-suave *::after {
+  .capy-suave *::after,
+  .capy-suave *::backdrop {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
@@ -24,17 +29,36 @@
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
+  .capy-suave .capy-spinner,
+  .capy-suave .capy-table-spin {
+    animation-duration: 2.4s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .capy-suave .capy-sk {
+    animation-duration: 2.8s !important;
+    animation-iteration-count: infinite !important;
+  }
 }
 .capy-suave[data-motion="reduced"],
 .capy-suave[data-motion="reduced"] *,
 .capy-suave[data-motion="reduced"] *::before,
-.capy-suave[data-motion="reduced"] *::after {
+.capy-suave[data-motion="reduced"] *::after,
+.capy-suave[data-motion="reduced"] *::backdrop {
   animation-duration: 0.01ms !important;
   animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
   transition-duration: 0.01ms !important;
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
+}
+.capy-suave[data-motion="reduced"] .capy-spinner,
+.capy-suave[data-motion="reduced"] .capy-table-spin {
+  animation-duration: 2.4s !important;
+  animation-iteration-count: infinite !important;
+}
+.capy-suave[data-motion="reduced"] .capy-sk {
+  animation-duration: 2.8s !important;
+  animation-iteration-count: infinite !important;
 }
 
 .capy-suave {
@@ -1042,7 +1066,9 @@
     position: relative;
     width: 760px;
     max-width: 100%;
+    /* `vh` de respaldo; `dvh` sigue a la barra de URL y al teclado en móviles. */
     max-height: 86vh;
+    max-height: 86dvh;
     background: var(--capy-card);
     border-radius: 20px;
     box-shadow: 0 30px 70px rgba(20, 16, 40, 0.4);
@@ -1330,30 +1356,44 @@
     overflow: visible;
     position: relative;
   }
-  /* Un único pill activo que se desliza entre segmentos (useSlidingIndicator). */
-  .capy-seg__indicator {
+  /* Indicador deslizante (useSlidingIndicator): UNA sola regla compartida por los cuatro
+     consumidores (segmented, rail, tabs, ctxlist). Cada componente pone solo su forma y
+     color (radio, fondo, sombra). El movimiento reducido lo resuelve el gate global. */
+  .capy-seg__indicator,
+  .capy-rail__indicator,
+  .capy-tabs__indicator,
+  .capy-ctxlist__indicator {
     position: absolute;
     top: 0;
     left: 0;
     z-index: 0;
     width: 0;
     height: 0;
-    border-radius: 8px;
-    background: var(--capy-card);
-    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.1);
     opacity: 0;
     pointer-events: none;
   }
-  .capy-seg__indicator.is-visible {
+  .capy-seg__indicator.is-visible,
+  .capy-rail__indicator.is-visible,
+  .capy-tabs__indicator.is-visible,
+  .capy-ctxlist__indicator.is-visible {
     opacity: 1;
   }
   /* Recién tras el primer posicionamiento (is-ready) se anima, para evitar el vuelo inicial. */
-  .capy-seg__indicator.is-ready {
+  .capy-seg__indicator.is-ready,
+  .capy-rail__indicator.is-ready,
+  .capy-tabs__indicator.is-ready,
+  .capy-ctxlist__indicator.is-ready {
     transition:
       transform var(--capy-dur-base) var(--capy-ease),
       width var(--capy-dur-base) var(--capy-ease),
       height var(--capy-dur-base) var(--capy-ease),
       opacity var(--capy-dur-fast) ease;
+  }
+  /* Segmented: pill blanco con sombra suave. */
+  .capy-seg__indicator {
+    border-radius: 8px;
+    background: var(--capy-card);
+    box-shadow: 0 1px 3px rgba(60, 55, 110, 0.1);
   }
   .capy-seg__btn {
     position: relative;
@@ -2257,8 +2297,16 @@
     transition: opacity var(--capy-dur-fast);
     flex: none;
   }
-  .capy-table2 td:hover .capy-cell__copy {
+  /* Se revela al pasar el mouse, al llegar con teclado y siempre en táctil (sin hover). */
+  .capy-table2 td:hover .capy-cell__copy,
+  .capy-table2 td:focus-within .capy-cell__copy,
+  .capy-cell__copy:focus-visible {
     opacity: 1;
+  }
+  @media (hover: none) {
+    .capy-cell__copy {
+      opacity: 1;
+    }
   }
   .capy-cell__copy:hover {
     background: var(--capy-surface);

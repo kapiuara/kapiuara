@@ -3,7 +3,8 @@ import {
   clampMenuPosition,
   exceedsDragThreshold,
   isDoubleRightClick,
-  isInteractiveTarget
+  isInteractiveTarget,
+  shouldInterceptContextMenu
 } from "./rightClick";
 
 describe("exceedsDragThreshold", () => {
@@ -45,5 +46,22 @@ describe("isInteractiveTarget", () => {
     expect(isInteractiveTarget(span)).toBe(true);
     expect(isInteractiveTarget(document.createElement("div"))).toBe(false);
     expect(isInteractiveTarget(null)).toBe(false);
+  });
+});
+
+describe("shouldInterceptContextMenu", () => {
+  it("intercepta el click derecho del mouse", () => {
+    expect(shouldInterceptContextMenu("mouse", "mouse")).toBe(true);
+    expect(shouldInterceptContextMenu(undefined, null)).toBe(true);
+  });
+  it("respeta el long-press táctil (menú nativo de Android) según el evento", () => {
+    expect(shouldInterceptContextMenu("touch", "mouse")).toBe(false);
+  });
+  it("respeta el long-press táctil según el último pointerdown si el evento no trae pointerType", () => {
+    expect(shouldInterceptContextMenu(undefined, "touch")).toBe(false);
+    expect(shouldInterceptContextMenu("", "touch")).toBe(false);
+  });
+  it("el pointerType del evento manda sobre el último registrado", () => {
+    expect(shouldInterceptContextMenu("mouse", "touch")).toBe(true);
   });
 });

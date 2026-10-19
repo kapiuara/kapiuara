@@ -9,6 +9,11 @@ export type ToastItem = {
 };
 
 export const TOAST_DEFAULT_DURATION = 2800;
+/**
+ * Red de seguridad de la salida. El toast se elimina en el `animationend` de `capy-toast-out`
+ * (dura `--capy-dur-fast`, así que el tiempo real sale del token); este timer solo actúa si ese
+ * evento no llega (p. ej. `animation: none` o pestaña en segundo plano). = dur-fast + margen.
+ */
 export const TOAST_LEAVE_MS = 200;
 /** Tope visual de toasts apilados. */
 export const TOAST_MAX = 6;
@@ -18,10 +23,19 @@ export type ToastStore = {
   getSnapshot: () => readonly ToastItem[];
   push: (variant: ToastVariant, message: string, duration?: number) => number;
   dismiss: (id: number) => void;
+  /** Elimina un toast que ya está saliendo (llamalo en el `animationend` de su salida). */
+  remove: (id: number) => void;
+};
+
+export type ToastStoreOptions = {
+  /** Espera máxima de la salida si no llega `animationend` (default `TOAST_LEAVE_MS`). */
+  leaveFallbackMs?: number;
 };
 
 /** Store imperativo e inmutable (compatible con `useSyncExternalStore`). Exportado para testear. */
-export const createToastStore = (): ToastStore => {
+export const createToastStore = ({
+  leaveFallbackMs = TOAST_LEAVE_MS
+}: ToastStoreOptions = {}): ToastStore => {
   let items: readonly ToastItem[] = [];
   let seq = 0;
   const listeners = new Set<() => void>();
@@ -32,10 +46,14 @@ export const createToastStore = (): ToastStore => {
     if (!it || it.leaving) return;
     items = items.map((x) => (x.id === id ? { ...x, leaving: true } : x));
     emit();
-    setTimeout(() => {
-      items = items.filter((x) => x.id !== id);
-      emit();
-    }, TOAST_LEAVE_MS);
+    setTimeout(() => remove(id), leaveFallbackMs);
+  };
+
+  const remove = (id: number) => {
+    // Solo los que están saliendo: el animationend de la entrada no debe borrar nada.
+    if (!items.some((x) => x.id === id && x.leaving)) return;
+    items = items.filter((x) => x.id !== id);
+    emit();
   };
 
   const push: ToastStore["push"] = (variant, message, duration = TOAST_DEFAULT_DURATION) => {
@@ -55,7 +73,8 @@ export const createToastStore = (): ToastStore => {
     },
     getSnapshot: () => items,
     push,
-    dismiss
+    dismiss,
+    remove
   };
 };
 

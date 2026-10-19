@@ -47,13 +47,13 @@
 .capy-offc::backdrop {
   background: var(--capy-offc-scrim, rgba(42, 39, 64, 0.42));
   opacity: 0;
-  transition: opacity var(--capy-offc-dur-in, 0.34s) ease;
+  transition: opacity var(--capy-offc-dur-in, var(--capy-dur-slow)) ease;
 }
 .capy-offc[data-state="open"]::backdrop {
   opacity: 1;
 }
 .capy-offc[data-state="closed"]::backdrop {
-  transition-duration: var(--capy-offc-dur-out, 0.28s);
+  transition-duration: var(--capy-offc-dur-out, var(--capy-dur-base));
 }
 .capy-offc:not([data-level="0"])::backdrop {
   background: var(--capy-offc-scrim-nested, rgba(42, 39, 64, 0.2));
@@ -268,6 +268,8 @@
   }
 }
 
+/* Movimiento reducido (SO o toggle in-app): las duraciones colapsan, así también lo hace
+   el cálculo de `maxTransitionMs` que espera el cierre. */
 @media (prefers-reduced-motion: reduce) {
   .capy-offc,
   .capy-offc__panel {
@@ -278,6 +280,15 @@
   .capy-offc[data-state="closed"]::backdrop {
     transition-duration: 0.01ms;
   }
+}
+.capy-suave[data-motion="reduced"] .capy-offc,
+.capy-suave[data-motion="reduced"] .capy-offc__panel {
+  --capy-offc-dur-in: 0.01ms;
+  --capy-offc-dur-out: 0.01ms;
+}
+.capy-suave[data-motion="reduced"] .capy-offc::backdrop,
+.capy-suave[data-motion="reduced"] .capy-offc[data-state="closed"]::backdrop {
+  transition-duration: 0.01ms;
 }
 
 /* ---- redimensionable: tirador en el borde INTERNO del panel principal ----

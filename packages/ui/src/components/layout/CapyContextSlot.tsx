@@ -1,7 +1,8 @@
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
-import { SHELL_MOBILE_QUERY, matchesQuery } from "../../hooks/useMediaQuery";
+import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
+import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
 import { withLabels } from "../labelsLogic";
 
 export type CapyContextSlotProps = {
@@ -61,6 +62,21 @@ export const CapyContextSlot = ({
     },
     [open, onOpenChange]
   );
+
+  // Cruce del breakpoint móvil (rotar, redimensionar): móvil cierra el drawer; al volver a
+  // desktop se restaura el estado que tenía ahí. Este efecto va ANTES del que recuerda el
+  // estado de desktop, para leerlo antes de que se pise con el cerrado de móvil.
+  const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
+  const wasMobile = useRef(mobile);
+  const lastDesktopOpen = useRef(mobile ? (defaultOpen ?? true) : isOpen);
+  useEffect(() => {
+    const next = openOnBreakpointCross(wasMobile.current, mobile, lastDesktopOpen.current);
+    wasMobile.current = mobile;
+    if (next !== null && next !== isOpen) setOpen(next);
+  }, [mobile, isOpen, setOpen]);
+  useEffect(() => {
+    if (!mobile) lastDesktopOpen.current = isOpen;
+  }, [mobile, isOpen]);
 
   return (
     <>

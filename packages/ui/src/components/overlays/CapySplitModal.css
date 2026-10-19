@@ -43,6 +43,7 @@
     min-height: 0;
     max-width: 100%;
     max-height: 86vh;
+    max-height: 86dvh;
     background: var(--capy-card);
     border-radius: 20px;
     box-shadow: 0 30px 70px rgba(20, 16, 40, 0.4);
@@ -75,10 +76,12 @@
     .capy-splitmodal__aside {
       order: -1;
       max-height: 38vh;
+      max-height: 38dvh;
     }
     .capy-splitmodal--left > .capy-modal,
     .capy-splitmodal--right > .capy-modal {
       max-height: calc(100vh - 48px - 38vh - var(--capy-split-gap));
+      max-height: calc(100dvh - 48px - 38dvh - var(--capy-split-gap));
       min-height: 0;
       flex: 1 1 auto;
     }

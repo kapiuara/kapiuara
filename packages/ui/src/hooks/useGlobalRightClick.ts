@@ -3,7 +3,8 @@ import {
   exceedsDragThreshold,
   findScrollableAncestor,
   isDoubleRightClick,
-  isInteractiveTarget
+  isInteractiveTarget,
+  shouldInterceptContextMenu
 } from "./rightClick";
 
 export type UseGlobalRightClickOptions = {
@@ -17,7 +18,7 @@ export type UseGlobalRightClickOptions = {
  * Interacción GLOBAL con botón derecho (la usa CapyShell):
  *  - arrastrar con el derecho → scrollea el contenedor scrolleable bajo el cursor.
  *  - doble click derecho (sin arrastrar) → `onMenu(x, y)` (menú custom del sistema).
- *  - se suprime siempre el menú nativo del navegador.
+ *  - se suprime el menú nativo del navegador, salvo en táctil (long-press de Android).
  * Los contenedores con `useDragScroll` manejan su propio drag/menú (cortan la propagación).
  */
 export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightClickOptions = {}): void => {
@@ -35,7 +36,11 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
     let startY = 0;
     let sl = 0;
     let st = 0;
+    let lastPointerType: string | null = null;
 
+    const onPointerDown = (e: PointerEvent) => {
+      lastPointerType = e.pointerType;
+    };
     const onDown = (e: MouseEvent) => {
       if (e.button !== 2) return;
       if (isInteractiveTarget(e.target)) return;
@@ -68,6 +73,8 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
       document.body.style.userSelect = "";
     };
     const onCtx = (e: MouseEvent) => {
+      const pointerType = "pointerType" in e ? (e as PointerEvent).pointerType : undefined;
+      if (!shouldInterceptContextMenu(pointerType, lastPointerType)) return; // menú nativo táctil
       e.preventDefault();
       if (moved) {
         moved = false;
@@ -83,11 +90,13 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
       }
     };
 
+    document.addEventListener("pointerdown", onPointerDown, true);
     document.addEventListener("mousedown", onDown);
     window.addEventListener("mousemove", onMove);
     window.addEventListener("mouseup", onUp);
     document.addEventListener("contextmenu", onCtx);
     return () => {
+      document.removeEventListener("pointerdown", onPointerDown, true);
       document.removeEventListener("mousedown", onDown);
       window.removeEventListener("mousemove", onMove);
       window.removeEventListener("mouseup", onUp);

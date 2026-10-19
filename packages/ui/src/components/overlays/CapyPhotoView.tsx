@@ -8,6 +8,7 @@ import {
   type MouseEvent,
   type ReactNode
 } from "react";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { OverlayPortal } from "./overlayPortal";
 import "./overlays.css";
@@ -91,11 +92,6 @@ export const photoFlyStyle = (
   };
 };
 
-const prefersReducedMotion = (): boolean =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /** Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece. */
 export const CapyPhotoView = ({
   children,
@@ -131,7 +127,10 @@ export const CapyPhotoView = ({
   // closing → closed por transitionend (onEnd) o, si no dispara (reduced-motion), por timeout
   useEffect(() => {
     if (state !== "closing") return undefined;
-    const id = window.setTimeout(() => dispatch("end"), photoCloseFallbackDelay(prefersReducedMotion()));
+    const id = window.setTimeout(
+      () => dispatch("end"),
+      photoCloseFallbackDelay(prefersReducedMotion(thumbRef.current))
+    );
     return () => window.clearTimeout(id);
   }, [state]);
 
