@@ -9,6 +9,8 @@ import { CapyTag } from "../../src/components/display/CapyTag";
 import { CapySwitch } from "../../src/components/inputs/CapySwitch";
 import { CapyStat } from "../../src/components/display/CapyStat";
 import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyCard } from "../../src/components/layout/CapyCard";
+import { CapyPageHeader } from "../../src/components/layout/CapyPageHeader";
 import { CapyGrid } from "../../src/components/layout/CapyGrid";
 import { CapyStack } from "../../src/components/layout/CapyStack";
 import { CapyCluster } from "../../src/components/layout/CapyCluster";
@@ -140,6 +142,54 @@ export const ResponsiveDemo = () => {
                   </CapyField>
                 </div>
               </div>
+            </div>
+          </div>
+        </CapyStack>
+      </DemoCard>
+
+      <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
+        <CapyStack gap={12}>
+          <p className="rd-note">
+            Mismo marco: <code>CapyPageHeader</code> (bajo 560px las acciones bajan),{" "}
+            <code>CapyGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
+            <code>CapyCard responsive</code> (bajo 360px apila header y pie).
+          </p>
+          <div className="rd-stage">
+            <div className="rd-frame rd-cq" style={current?.px ? { maxWidth: current.px } : undefined}>
+              <CapyPageHeader
+                title="Inscripciones 2027"
+                subtitle="Resumen del ciclo lectivo"
+                sticky={false}
+                collapseOnScroll={false}
+                actions={
+                  <>
+                    <CapyButton>Exportar</CapyButton>
+                    <CapyButton variant="primary" icon={<Plus size={16} />}>
+                      Nueva inscripción
+                    </CapyButton>
+                  </>
+                }
+              />
+              <CapyGrid responsive cols={4}>
+                {["Medicina", "Derecho", "Arquitectura", "Ingeniería"].map((carrera) => (
+                  <CapyCard
+                    key={carrera}
+                    responsive
+                    title={carrera}
+                    actions={<CapyBadge variant="success">Abierta</CapyBadge>}
+                    footer={
+                      <>
+                        <CapyButton size="sm">Ver</CapyButton>
+                        <CapyButton size="sm" variant="primary">
+                          Inscribir
+                        </CapyButton>
+                      </>
+                    }
+                  >
+                    <span className="rd-note">Cupo 120 · 86 inscriptos</span>
+                  </CapyCard>
+                ))}
+              </CapyGrid>
             </div>
           </div>
         </CapyStack>

@@ -39,6 +39,12 @@ export type CapyCardProps = DivProps & {
   footer?: ReactNode;
   /** Sin padding propio: para contenido a sangre (tablas, listas) con header/footer con su padding. */
   flush?: boolean;
+  /**
+   * La card es contenedor (`container: capy-card`): bajo 360px de ancho el header apila título y
+   * acciones y el pie reparte sus botones. Opt-in porque el contenedor no toma ancho de su contenido
+   * (en un flex que la dimensiona por contenido hay que darle ancho). Default `false`.
+   */
+  responsive?: boolean;
 };
 
 /**
@@ -50,13 +56,14 @@ export function CapyCard({
   actions,
   footer,
   flush = false,
+  responsive = false,
   className,
   children,
   ...rest
 }: CapyCardProps) {
   const shortcut = hasCardHeader(title, actions) || footer != null;
   return (
-    <div className={cardClasses({ flush, className })} {...rest}>
+    <div className={cardClasses({ flush, responsive, className })} {...rest}>
       {hasCardHeader(title, actions) && <CapyCardHeader title={title} actions={actions} />}
       {shortcut ? <CapyCardBody>{children}</CapyCardBody> : children}
       {footer != null && <CapyCardFooter>{footer}</CapyCardFooter>}

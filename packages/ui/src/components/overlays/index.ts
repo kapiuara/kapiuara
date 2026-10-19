@@ -33,3 +33,14 @@ export { CapyCanvasForm } from "./CapyCanvasForm";
 export type { CapyCanvasFormProps } from "./CapyCanvasForm";
 export { CapyCommandPalette } from "./CapyCommandPalette";
 export type { CapyCommand, CapyCommandGroup, CapyCommandPaletteProps } from "./CapyCommandPalette";
+export { CapyPopover } from "./CapyPopover";
+export type { CapyPopoverProps } from "./CapyPopover";
+export { isOutsidePopover, placePopover } from "./popoverLogic";
+export type {
+  PlacePopoverOptions,
+  PopoverAlign,
+  PopoverPlacement,
+  PopoverRect,
+  PopoverSide,
+  PopoverSize
+} from "./popoverLogic";

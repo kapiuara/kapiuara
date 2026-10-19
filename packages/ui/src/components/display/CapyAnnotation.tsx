@@ -17,6 +17,7 @@ import {
   type AnnotationTone,
   type AnnotationUnderline
 } from "./annotationLogic";
+import { placePopover } from "../overlays/popoverLogic";
 import "./CapyAnnotation.css";
 
 export type CapyAnnotationProps = {
@@ -108,19 +109,14 @@ export function CapyAnnotation({
     const r = term.getBoundingClientRect();
     const h = popRef.current?.offsetHeight ?? 0;
     const w = popRef.current?.offsetWidth ?? 0;
-    const below = window.innerHeight - r.bottom;
-    const flip = h > 0 && h + POP_GAP > below && r.top > below;
-    const half = w / 2;
-    const center = r.left + r.width / 2;
-    const left = Math.min(
-      Math.max(center, half + POP_MARGIN),
-      Math.max(window.innerWidth - half - POP_MARGIN, half + POP_MARGIN)
+    const place = placePopover(
+      r,
+      { width: w, height: h },
+      { width: window.innerWidth, height: window.innerHeight },
+      { side: "bottom", align: "center", offset: POP_GAP, margin: POP_MARGIN }
     );
-    setPos({
-      left,
-      top: flip ? Math.max(0, r.top - POP_GAP - h) : r.bottom + POP_GAP,
-      side: flip ? "top" : "bottom"
-    });
+    // The popover CSS centers with translateX(-50%): left is its center, not its edge.
+    setPos({ left: place.left + w / 2, top: place.top, side: place.side === "top" ? "top" : "bottom" });
   }, []);
 
   useLayoutEffect(() => {

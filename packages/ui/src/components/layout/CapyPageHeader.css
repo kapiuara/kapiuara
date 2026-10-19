@@ -68,6 +68,25 @@
   .capy-pageheader--collapsed .capy-pageheader__meta {
     display: none;
   }
+  /* responsive: el header es contenedor; bajo 560px las acciones bajan y el título se achica. */
+  .capy-pageheader--cq {
+    container: capy-pageheader / inline-size;
+    flex-wrap: wrap;
+  }
+  .capy-pageheader--cq > .capy-pageheader__main {
+    flex: 1 1 0;
+  }
+  @container capy-pageheader (max-width: 559px) {
+    .capy-pageheader--cq > .capy-pageheader__main {
+      flex-basis: 100%;
+    }
+    .capy-pageheader__actions {
+      flex-wrap: wrap;
+    }
+    .capy-pageheader__title {
+      font-size: 22px;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
     .capy-pageheader,
     .capy-pageheader__title {
