@@ -39,6 +39,7 @@ import { AccountMenuDemo } from "./views/AccountMenuDemo";
 import { ExternalNavDemo } from "./views/ExternalNavDemo";
 import { HooksDemo } from "./views/HooksDemo";
 import { AutocompleteDemo } from "./views/AutocompleteDemo";
+import { FacetedSearchDemo } from "./views/FacetedSearchDemo";
 import { CanvasFormDemo } from "./views/CanvasFormDemo";
 import { LayoutPrimitivesDemo } from "./views/LayoutPrimitivesDemo";
 import { CommandPaletteDemo } from "./views/CommandPaletteDemo";
@@ -87,6 +88,7 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "campos", label: "Inputs", render: () => <InputsDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
+      { id: "busqueda-facetada", label: "Búsqueda facetada", render: () => <FacetedSearchDemo /> },
       { id: "botones", label: "Botones", render: () => <ButtonsDemo /> }
     ]
   },

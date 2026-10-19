@@ -65,3 +65,14 @@ export { CapyRating, ratingClasses } from "./CapyRating";
 export type { CapyRatingProps, CapyRatingSize } from "./CapyRating";
 export { CapyAutocomplete } from "./CapyAutocomplete";
 export type { CapyAutocompleteProps, CapyAutocompleteRenderContext } from "./CapyAutocomplete";
+export { CapyFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./CapyFacetedSearch";
+export type { CapyFacetedSearchLabels, CapyFacetedSearchProps } from "./CapyFacetedSearch";
+export { facetKeyAction, facetMenuItems } from "./facetedSearchLogic";
+export type {
+  CapyFacet,
+  CapyFacetChip,
+  CapyFacetKind,
+  CapyFacetOption,
+  FacetKeyAction,
+  FacetMenuItem
+} from "./facetedSearchLogic";
