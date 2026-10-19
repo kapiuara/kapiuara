@@ -23,3 +23,12 @@ describe("hasCardHeader", () => {
     expect(hasCardHeader("", "")).toBe(false);
   });
 });
+
+describe("cardClasses responsive", () => {
+  it("agrega la clase de contenedor sólo si se pide", () => {
+    expect(cardClasses({ responsive: true })).toBe("capy-card capy-panelcard capy-card--cq");
+    expect(cardClasses({ flush: true, responsive: false })).toBe(
+      "capy-card capy-panelcard capy-panelcard--flush"
+    );
+  });
+});
