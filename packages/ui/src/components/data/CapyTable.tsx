@@ -31,6 +31,7 @@ import { useDragScroll } from "../../hooks/useDragScroll";
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
   draftStickyLefts,
+  needsDraftLeftPaint,
   endResizeDrag,
   moveResizeDrag,
   startResizeDrag,
@@ -698,6 +699,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   };
   /** Estilo inline original (el que puso React) de cada celda tocada durante el arrastre. */
   const draftTouched = useRef(new Map<HTMLElement, string>());
+  /** `left` pintado por columna durante el arrastre en curso. */
+  const draftPaintedLefts = useRef(new Map<string, number | undefined>());
   const [paintDraft] = useState(() =>
     rafThrottle((d: ResizeDrag) => {
       const table = tableRef.current;
@@ -706,7 +709,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       const draftLefts = draftStickyLefts(ctx.visibleColumns, ctx.widths, d.key, d.width, ctx.offset);
       ctx.visibleColumns.forEach((c, i) => {
         const isTarget = c.key === d.key;
-        if (!isTarget && draftLefts[i] === ctx.lefts[i]) return;
+        const painted = draftPaintedLefts.current.get(c.key);
+        if (!isTarget && !needsDraftLeftPaint(draftLefts[i], ctx.lefts[i], painted)) return;
+        draftPaintedLefts.current.set(c.key, draftLefts[i]);
         const sel = `[data-col="${cssEscape(c.key)}"]`;
         table
           .querySelectorAll<HTMLElement>(`:scope > thead > tr > ${sel}, :scope > tbody > tr > ${sel}`)
@@ -731,6 +736,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       cell.style.cssText = css;
     });
     draftTouched.current.clear();
+    draftPaintedLefts.current.clear();
   };
   useEffect(() => () => paintDraft.cancel(), [paintDraft]);
 

@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { draftStickyLefts, endResizeDrag, moveResizeDrag, startResizeDrag } from "./tableResizeLogic";
+import {
+  draftStickyLefts,
+  endResizeDrag,
+  moveResizeDrag,
+  needsDraftLeftPaint,
+  startResizeDrag
+} from "./tableResizeLogic";
 
 describe("startResizeDrag", () => {
   it("starts from the measured width, clamped and rounded", () => {
@@ -58,5 +64,21 @@ describe("draftStickyLefts", () => {
 
   it("uses committed overrides for the other columns", () => {
     expect(draftStickyLefts(cols, { a: 80 }, "b", 200, 0)).toEqual([0, 80, undefined]);
+  });
+});
+
+describe("needsDraftLeftPaint", () => {
+  it("skips a column whose draft left matches what is already on screen", () => {
+    expect(needsDraftLeftPaint(120, 120, undefined)).toBe(false);
+    expect(needsDraftLeftPaint(160, 120, 160)).toBe(false);
+  });
+
+  it("paints when the draft left moves away from the committed left", () => {
+    expect(needsDraftLeftPaint(160, 120, undefined)).toBe(true);
+  });
+
+  it("repaints back to the committed left after an earlier draft moved it", () => {
+    // Se ensanchó la columna previa (left pintado 160) y se volvió al ancho original (120).
+    expect(needsDraftLeftPaint(120, 120, 160)).toBe(true);
   });
 });
