@@ -1,0 +1,42 @@
+# Feature: accessibility backlog (batch 2 of the full roadmap)
+
+## Objective
+Close the known accessibility gaps in `@capy/ui`, each covered by DOM + axe tests (infra from batch 1).
+
+## Problem / why (audit 2026-10-19 + batch 1 todos)
+- `CapyPhotoView`: thumbnail is a `<span onClick>` (not focusable); viewer has no `role="dialog"`, no Escape, no focus management.
+- `CapyDatePicker`: day buttons lack a full-date accessible name and selected/today state; no grid role, no arrow-key navigation.
+- `CapyTabs`: no `role="tabpanel"` / `aria-controls` / `aria-labelledby` link.
+- `CapySegmented`: uses `tablist`/`tab` for what is a single-choice control (should be `radiogroup`/`radio`), no key handler.
+- `CapyAccountMenu`: `role="menu"` but only Escape works (no arrow navigation / focus management).
+- `CapyTour`: `role="dialog"` with no focus move or trap.
+- `CapyTable`: every row checkbox is named "Seleccionar fila".
+- `CapyShapeSheet`: uses `inert` but no focus move; `CapyAlert` is always `role="status"` even for danger.
+
+## Scope / constraints
+- Branch `fix/a11y-backlog` from `main` (`9199361`).
+- Additive / non-breaking APIs (new optional props allowed, e.g. a row label accessor for the table). Zero runtime deps. Tokens only for any visual change (focus-visible styles).
+- Follow WAI-ARIA Authoring Practices patterns (tabs, radio group, menu button, grid date picker, dialog).
+
+## Tasks
+- [x] T1. Tabs + Segmented — tabpanel wiring (`id`s, `aria-controls`, `aria-labelledby`, panel API that doesn't break current usage); Segmented as `radiogroup` with arrow keys + roving tabindex.
+- [ ] T2. DatePicker — grid semantics, full-date `aria-label`, `aria-selected`/`aria-current="date"`, arrow/Home/End/PageUp/PageDown navigation, focus on open and return on close.
+- [ ] T3. Overlays — PhotoView (button trigger, dialog role, Escape, focus in/return), Tour (focus move + trap + Escape), AccountMenu (menu keyboard via the shared `menuKeyboardLogic`), ShapeSheet focus move.
+- [ ] T4. Table + Alert — row checkbox accessible names (optional `rowLabel` accessor, sensible default), Alert `role="alert"` for danger/warning (polite status otherwise).
+
+## Acceptance criteria
+- `pnpm check` and `pnpm build` green from repo root; batch-1 `it.todo`s for Tabs/Table resolved.
+- Each fixed component has DOM tests (keyboard + ARIA) and passes axe.
+
+## Routes
+All tasks delegated to one writer, sequential, one commit per task.
+
+## Delivery
+One PR. Merge is the user's call.
+
+## Progress / evidence
+- Branch created from `9199361`.
+- T1 (delegated writer): `CapyTabs` gets stable tab ids (`useId` or new optional `idBase`), `aria-controls` only when `idBase` is set, new `CapyTabPanel` (`role="tabpanel"`, `aria-labelledby`, `tabIndex=0`, inactive panels `hidden`) + `tabId`/`tabPanelId` helpers. `CapySegmented` is now `radiogroup`/`radio` + `aria-checked`, roving tabindex, arrows (wrap) + Home/End via `segmentedLogic.nextRadioIndex`. RED: 8 failing tests before implementation; GREEN: `pnpm --filter @capy/ui check` green (921 tests, Tabs `it.todo` resolved).
+
+## Next step
+T1.

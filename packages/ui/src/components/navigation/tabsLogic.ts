@@ -23,3 +23,9 @@ export const nextTabId = (ids: readonly string[], current: string, key: string):
 
 /** Clases de una pestaña. Pura y exportada para testear. */
 export const tabClasses = (on: boolean): string => (on ? "capy-tab capy-tab--on" : "capy-tab");
+
+/** Id del botón de una pestaña, derivado de la base del grupo. Lo usa `aria-labelledby` del panel. */
+export const tabId = (base: string, id: string): string => `${base}-tab-${id}`;
+
+/** Id del `tabpanel` de una pestaña, derivado de la base del grupo. Lo usa `aria-controls` del tab. */
+export const tabPanelId = (base: string, id: string): string => `${base}-panel-${id}`;

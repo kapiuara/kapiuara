@@ -3,7 +3,7 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyTabs } from "./CapyTabs";
+import { CapyTabPanel, CapyTabs } from "./CapyTabs";
 
 const tabs = [
   { id: "datos", label: "Datos" },
@@ -14,6 +14,20 @@ const tabs = [
 const Owner = () => {
   const [active, setActive] = useState("datos");
   return <CapyTabs tabs={tabs} active={active} onChange={setActive} ariaLabel="Secciones" />;
+};
+
+const WithPanels = () => {
+  const [active, setActive] = useState("datos");
+  return (
+    <>
+      <CapyTabs tabs={tabs} active={active} onChange={setActive} ariaLabel="Secciones" idBase="sec" />
+      {tabs.map((t) => (
+        <CapyTabPanel key={t.id} idBase="sec" tabId={t.id} active={t.id === active}>
+          Contenido de {t.id}
+        </CapyTabPanel>
+      ))}
+    </>
+  );
 };
 
 describe("CapyTabs (DOM)", () => {
@@ -57,9 +71,30 @@ describe("CapyTabs (DOM)", () => {
     expect(screen.getByRole("tab", { name: "Documentos" })).toHaveAttribute("aria-selected", "true");
   });
 
-  // Gap conocido para el batch de a11y: CapyTabs no renderiza paneles, así que no hay
-  // `role="tabpanel"` ni `aria-controls`/`aria-labelledby` que los vinculen.
-  it.todo("cada tab apunta a su tabpanel con aria-controls y el panel lo referencia con aria-labelledby");
+  it("cada tab tiene un id estable y, sin paneles, no apunta a ids inexistentes", () => {
+    renderSuave(<Owner />);
+    const datos = screen.getByRole("tab", { name: "Datos" });
+    expect(datos.id).not.toBe("");
+    expect(datos).not.toHaveAttribute("aria-controls");
+  });
+
+  it("cada tab apunta a su tabpanel con aria-controls y el panel lo referencia con aria-labelledby", async () => {
+    const { user, container } = renderSuave(<WithPanels />);
+    const datos = screen.getByRole("tab", { name: "Datos" });
+    const panel = screen.getByRole("tabpanel", { name: "Datos" });
+    expect(datos).toHaveAttribute("id", "sec-tab-datos");
+    expect(datos).toHaveAttribute("aria-controls", "sec-panel-datos");
+    expect(panel).toHaveAttribute("id", "sec-panel-datos");
+    expect(panel).toHaveAttribute("aria-labelledby", "sec-tab-datos");
+    expect(panel).toHaveAttribute("tabindex", "0");
+    expect(panel).toHaveTextContent("Contenido de datos");
+
+    await user.click(screen.getByRole("tab", { name: "Notas" }));
+    expect(screen.getByRole("tabpanel", { name: "Notas" })).toHaveTextContent("Contenido de notas");
+    // Los paneles inactivos existen (las referencias siguen siendo válidas) pero ocultos.
+    expect(container.querySelector("#sec-panel-datos")).toHaveAttribute("hidden");
+    expect(await axe(container)).toHaveNoViolations();
+  });
 
   it("no tiene violaciones de axe", async () => {
     const { container } = renderSuave(<Owner />);
