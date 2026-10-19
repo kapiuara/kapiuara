@@ -1,15 +1,24 @@
 import {
   forwardRef,
   useId,
+  useRef,
+  useState,
+  type ChangeEvent,
   type InputHTMLAttributes,
+  type MouseEvent,
   type ReactElement,
   type ReactNode,
   type Ref,
   type RefAttributes,
   type TextareaHTMLAttributes
 } from "react";
+import { X } from "lucide-react";
 import { CapyField, useCapyField, type CapyFieldStatus } from "./CapyField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
+import { useCapyInputGroup } from "./CapyInputGroup";
+import { resolveGroupSize } from "./inputGroupLogic";
+import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
+import { withLabels } from "../labelsLogic";
 
 export type CapyInputSize = "sm" | "md" | "lg";
 
@@ -31,16 +40,59 @@ type CapyInputOwnProps = {
   fieldClassName?: string;
 };
 
+/** Textos fijos del input (prop `labels`). */
+export type CapyInputLabels = {
+  /** `aria-label` del botón de limpiar. */
+  clear: string;
+};
+
+export const DEFAULT_INPUT_LABELS: CapyInputLabels = { clear: "Limpiar" };
+
+/**
+ * Adornos del input (sólo `<input>`, no `multiline`). Con alguno, el input se envuelve en una caja
+ * (`.capy-inputbox`) que lleva el borde, el fondo y el anillo de foco; sin ninguno el markup es el de siempre.
+ */
+type CapyInputAdornmentProps = {
+  /** Ícono al inicio. Decorativo (`aria-hidden`). */
+  startIcon?: ReactNode;
+  /** Ícono al final. Decorativo (`aria-hidden`). */
+  endIcon?: ReactNode;
+  /** Texto corto antes del valor (`$`, `+54`). Lo leen los lectores (se suma a `aria-describedby`). */
+  prefix?: ReactNode;
+  /** Texto corto después del valor (`kg`, `ARS`). Lo leen los lectores (se suma a `aria-describedby`). */
+  suffix?: ReactNode;
+  /** Botón para vaciar el campo; aparece sólo con valor. Dispara `onChange` con `""` y deja el foco en el input. */
+  clearable?: boolean;
+  /** Avisa que se limpió (además del `onChange`). */
+  onClear?: () => void;
+  /** Textos fijos (botón de limpiar). */
+  labels?: Partial<CapyInputLabels>;
+};
+
+/**
+ * `prefix` se omite de los atributos HTML: el global `prefix` (RDFa) choca con el adorno del mismo nombre.
+ * Con adornos, `className` va a la caja (es la que se ve y ocupa el lugar); sin adornos, al `<input>`.
+ */
 export type CapyInputProps = CapyInputOwnProps &
-  Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & {
+  CapyInputAdornmentProps &
+  Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> & {
     multiline?: false;
   };
 
-export type CapyTextareaProps = CapyInputOwnProps &
-  Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size"> & {
+/** El textarea no lleva adornos. */
+export type CapyTextareaProps = CapyInputOwnProps & { [K in keyof CapyInputAdornmentProps]?: never } & Omit<
+    TextareaHTMLAttributes<HTMLTextAreaElement>,
+    "size" | "prefix"
+  > & {
     /** Renderiza un `<textarea>` en vez de un `<input>`. */
     multiline: true;
   };
+
+/** Vacía un input nativo de forma que React lo vea como un tipeo: así dispara el `onChange` del dueño. */
+const clearNativeInput = (el: HTMLInputElement) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(el, "");
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+};
 
 /** Clases del control. Pura y exportada: es lo que se testea (no el markup). */
 export const inputClasses = ({
@@ -67,22 +119,76 @@ type CapyInputComponent = {
 
 const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInputProps | CapyTextareaProps>(
   function CapyInput(props, ref) {
-    const { size, status, num, label, required, help, fieldClassName, className, multiline, id, ...rest } =
-      props;
+    const {
+      size: sizeProp,
+      status,
+      num,
+      label,
+      required,
+      help,
+      fieldClassName,
+      className,
+      multiline,
+      id,
+      startIcon,
+      endIcon,
+      prefix,
+      suffix,
+      clearable,
+      onClear,
+      labels,
+      ...rest
+    } = props;
     const field = useCapyField();
+    // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
+    const size = resolveGroupSize(sizeProp, useCapyInputGroup()?.size);
+    const adorned = !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable });
+    const inputRef = useRef<HTMLInputElement | null>(null);
+    const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;
+    // No controlado: se sigue si hay texto para mostrar el botón de limpiar.
+    const [innerFilled, setInnerFilled] = useState(() => hasValue(inputRest.defaultValue));
     const wraps = label != null || Boolean(help);
     const autoId = useId();
     const controlId = id ?? (wraps ? autoId : field?.controlId);
     const helpId = help ? `${controlId}-help` : undefined;
+    const affixId = useId();
+    const prefixId = adorned && present(prefix) ? `${affixId}-prefix` : undefined;
+    const suffixId = adorned && present(suffix) ? `${affixId}-suffix` : undefined;
     const a11y = {
       // Si se envuelve solo, el campo es el suyo; si no, toma el del `CapyField` que lo contiene.
       ...fieldControlProps(wraps ? null : field, {
         id: controlId,
-        describedBy: joinIds(helpId, (rest as { "aria-describedby"?: string })["aria-describedby"]),
+        describedBy: joinIds(
+          helpId,
+          (rest as { "aria-describedby"?: string })["aria-describedby"],
+          prefixId,
+          suffixId
+        ),
         invalid: status ? status === "err" : undefined
       }),
       required,
-      className: inputClasses({ size, status, num, className })
+      className: adorned ? "capy-inputbox__control" : inputClasses({ size, status, num, className })
+    };
+
+    const setRefs = (el: HTMLInputElement | null) => {
+      inputRef.current = el;
+      if (typeof ref === "function") ref(el);
+      else if (ref) (ref as { current: HTMLInputElement | HTMLTextAreaElement | null }).current = el;
+    };
+    const filled = inputRest.value !== undefined ? hasValue(inputRest.value) : innerFilled;
+    const clear = () => {
+      const el = inputRef.current;
+      if (!el) return;
+      clearNativeInput(el);
+      setInnerFilled(false);
+      el.focus();
+      onClear?.();
+    };
+    // Un clic en la caja (íconos, prefijo) enfoca el input; el botón de limpiar no le roba el foco.
+    const focusFromBox = (e: MouseEvent<HTMLDivElement>) => {
+      if (e.target === inputRef.current || inputRest.disabled) return;
+      e.preventDefault();
+      inputRef.current?.focus();
     };
 
     const control = multiline ? (
@@ -91,12 +197,54 @@ const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInp
         {...(rest as TextareaHTMLAttributes<HTMLTextAreaElement>)}
         {...a11y}
       />
+    ) : adorned ? (
+      <div
+        className={inputBoxClasses({ size, status, disabled: inputRest.disabled, className })}
+        onMouseDown={focusFromBox}
+      >
+        {present(startIcon) && (
+          <span className="capy-inputbox__icon" aria-hidden="true">
+            {startIcon}
+          </span>
+        )}
+        {present(prefix) && (
+          <span id={prefixId} className="capy-inputbox__affix">
+            {prefix}
+          </span>
+        )}
+        <input
+          ref={setRefs}
+          {...inputRest}
+          {...a11y}
+          onChange={(e: ChangeEvent<HTMLInputElement>) => {
+            setInnerFilled(hasValue(e.target.value));
+            inputRest.onChange?.(e);
+          }}
+        />
+        {present(suffix) && (
+          <span id={suffixId} className="capy-inputbox__affix">
+            {suffix}
+          </span>
+        )}
+        {clearable && filled && !inputRest.disabled && !inputRest.readOnly && (
+          <button
+            type="button"
+            tabIndex={-1}
+            className="capy-inputbox__clear"
+            aria-label={withLabels(DEFAULT_INPUT_LABELS, labels).clear}
+            onClick={clear}
+          >
+            <X aria-hidden="true" />
+          </button>
+        )}
+        {present(endIcon) && (
+          <span className="capy-inputbox__icon" aria-hidden="true">
+            {endIcon}
+          </span>
+        )}
+      </div>
     ) : (
-      <input
-        ref={ref as Ref<HTMLInputElement>}
-        {...(rest as InputHTMLAttributes<HTMLInputElement>)}
-        {...a11y}
-      />
+      <input ref={ref as Ref<HTMLInputElement>} {...inputRest} {...a11y} />
     );
 
     if (!wraps) return control;
@@ -119,6 +267,7 @@ const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInp
 /**
  * Campo de texto de Suave (`.capy-input`). `<input>` por defecto; con `multiline` es un `<textarea>`.
  * Con `label` / `help` se envuelve en un `CapyField` y conecta label, ayuda y `aria-invalid`.
+ * Adornos opcionales (`startIcon`, `endIcon`, `prefix`, `suffix`, `clearable`): ver `CapyInputAdornmentProps`.
  */
 export const CapyInput = CapyInputImpl as CapyInputComponent;
 CapyInput.displayName = "CapyInput";

@@ -17,6 +17,7 @@ import { ButtonsDemo } from "./views/ButtonsDemo";
 import { ContextMenuDemo } from "./views/ContextMenuDemo";
 import { LayoutDemo } from "./views/LayoutDemo";
 import { InputsDemo } from "./views/InputsDemo";
+import { InputGroupDemo } from "./views/InputGroupDemo";
 import { DialogsDemo } from "./views/DialogsDemo";
 import { SplitModalDemo } from "./views/SplitModalDemo";
 import { PopoversDemo } from "./views/PopoversDemo";
@@ -88,6 +89,7 @@ export const CATALOG: CatalogGroup[] = [
     icon: <TextCursorInput {...ICON} />,
     sections: [
       { id: "campos", label: "Inputs", render: () => <InputsDemo /> },
+      { id: "grupo", label: "Grupo de inputs", render: () => <InputGroupDemo /> },
       { id: "autocompletado", label: "Autocompletado", render: () => <AutocompleteDemo /> },
       { id: "busqueda-facetada", label: "Búsqueda facetada", render: () => <FacetedSearchDemo /> },
       { id: "botones", label: "Botones", render: () => <ButtonsDemo /> }

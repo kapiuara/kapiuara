@@ -205,6 +205,11 @@
     animation: capysel-in-bottom var(--capy-dur-fast) ease-out;
     transform-origin: top center;
   }
+  /* Dentro de un CapyInputGroup el trigger suele ser angosto: el menú crece a sus opciones. */
+  .capysel__menu--hug {
+    min-width: max-content;
+    max-width: calc(100vw - 16px);
+  }
   .capysel__menu--top {
     animation-name: capysel-in-top;
     transform-origin: bottom center;

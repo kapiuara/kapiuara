@@ -37,6 +37,8 @@ import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import "./CapySelect.css";
 import { withLabels } from "../labelsLogic";
+import { useCapyInputGroup } from "./CapyInputGroup";
+import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
@@ -131,7 +133,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     isDisabled = false,
     isLoading = false,
     placeholder = "Seleccionar…",
-    size = "md",
+    size: sizeProp,
     renderOption,
     noOptionsMessage = "Sin opciones",
     loadingMessage = "Cargando…",
@@ -143,10 +145,18 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     ref
   } = props;
   const tx = withLabels(DEFAULT_SELECT_LABELS, labels);
+  // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
+  const group = useCapyInputGroup();
+  const size = resolveGroupSize(sizeProp, group?.size) ?? "md";
 
   const field = useCapyField();
   const autoId = useId();
-  const controlId = id ?? field?.controlId ?? autoId;
+  const controlId = selectControlId({
+    id,
+    fieldControlId: field?.controlId,
+    autoId,
+    inGroup: group !== null
+  });
   const listboxId = `${controlId}-listbox`;
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
@@ -576,7 +586,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
           // mousedown prevenido: elegir una opción nunca le saca el foco al control antes del click.
           <div
             ref={menuRef}
-            className={`capysel__menu capysel__menu--${menuPos.placement}`}
+            className={`capysel__menu capysel__menu--${menuPos.placement}${group ? " capysel__menu--hug" : ""}`}
             style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
             onMouseDown={(event) => event.preventDefault()}
           >

@@ -51,6 +51,16 @@ export const endResizeDrag = (
   return resizeColumn(widths, drag.key, drag.width, 0, drag.min);
 };
 
+/**
+ * ¿Hay que repintar el `left` borrador de una columna? Se compara contra lo que está
+ * en pantalla: el último `left` pintado en este arrastre o, si no se pintó, el confirmado.
+ */
+export const needsDraftLeftPaint = (
+  draftLeft: number | undefined,
+  committedLeft: number | undefined,
+  paintedLeft: number | undefined
+): boolean => draftLeft !== (paintedLeft ?? committedLeft);
+
 /** `left` de las columnas sticky con el ancho borrador de la columna arrastrada. */
 export const draftStickyLefts = (
   columns: ReadonlyArray<{ key: string; sticky?: boolean; width?: number }>,
