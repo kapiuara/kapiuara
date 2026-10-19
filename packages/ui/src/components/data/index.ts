@@ -6,9 +6,12 @@ export type {
   SortDirection,
   SortState,
   SortValue,
+  CapyTableCsvOptions,
   CapyTableLabels,
   CapyTableProps
 } from "./CapyTable";
+export { CapyTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./CapyTableFilter";
+export type { CapyTableFilterProps, CapyTableFilterLabels } from "./CapyTableFilter";
 export { CapyPagination } from "./CapyPagination";
 export type { CapyPaginationLabels, CapyPaginationProps } from "./CapyPagination";
 export { computePagination } from "./tableLogic";
@@ -18,6 +21,15 @@ export {
   toggleColumnVisibility,
   clampColumnWidth,
   effectiveColumnWidth,
-  resizeColumn
+  resizeColumn,
+  filterRows,
+  filterSearchColumns,
+  filterColumnOptions,
+  isFilterActive,
+  rowMatchesFilter,
+  filterTerms,
+  normalizeFilterText,
+  buildCsv,
+  csvCell
 } from "./tableLogic";
-export type { ColumnVisibility, ColumnWidths } from "./tableLogic";
+export type { ColumnVisibility, ColumnWidths, TableFilter } from "./tableLogic";

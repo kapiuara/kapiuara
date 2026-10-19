@@ -8,7 +8,8 @@ import {
   type RefAttributes,
   type TextareaHTMLAttributes
 } from "react";
-import { CapyField, type CapyFieldStatus } from "./CapyField";
+import { CapyField, useCapyField, type CapyFieldStatus } from "./CapyField";
+import { fieldControlProps, joinIds } from "./fieldLogic";
 
 export type CapyInputSize = "sm" | "md" | "lg";
 
@@ -68,14 +69,19 @@ const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInp
   function CapyInput(props, ref) {
     const { size, status, num, label, required, help, fieldClassName, className, multiline, id, ...rest } =
       props;
+    const field = useCapyField();
+    const wraps = label != null || Boolean(help);
     const autoId = useId();
-    const controlId = id ?? (label != null || help ? autoId : undefined);
+    const controlId = id ?? (wraps ? autoId : field?.controlId);
     const helpId = help ? `${controlId}-help` : undefined;
     const a11y = {
-      id: controlId,
+      // Si se envuelve solo, el campo es el suyo; si no, toma el del `CapyField` que lo contiene.
+      ...fieldControlProps(wraps ? null : field, {
+        id: controlId,
+        describedBy: joinIds(helpId, (rest as { "aria-describedby"?: string })["aria-describedby"]),
+        invalid: status ? status === "err" : undefined
+      }),
       required,
-      "aria-invalid": status === "err" ? true : undefined,
-      "aria-describedby": helpId ?? (rest as { "aria-describedby"?: string })["aria-describedby"],
       className: inputClasses({ size, status, num, className })
     };
 
@@ -93,7 +99,7 @@ const CapyInputImpl = forwardRef<HTMLInputElement | HTMLTextAreaElement, CapyInp
       />
     );
 
-    if (label == null && !help) return control;
+    if (!wraps) return control;
     return (
       <CapyField
         label={label}

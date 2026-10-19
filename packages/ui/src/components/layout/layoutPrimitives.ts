@@ -99,15 +99,35 @@ export const gridProps = ({
   gap,
   cols,
   min,
+  responsive = false,
   className,
   style
 }: {
   gap?: CapyGap;
   cols?: number;
   min?: number | string;
+  /**
+   * Con `cols`: las columnas bajan con el ancho del contenedor (container queries): 2 bajo 768px,
+   * 1 bajo 480px. Pasa por `--capy-grid-cols` / `--capy-grid-cols-md` en vez de `gridTemplateColumns`.
+   */
+  responsive?: boolean;
   className?: string;
   style?: CSSProperties;
-} = {}): PrimitiveProps => ({
-  className: join("capy-gridx", className),
-  style: { ...compact({ gap: gapValue(gap), gridTemplateColumns: gridColumns(cols, min) }), ...style }
-});
+} = {}): PrimitiveProps => {
+  const fixed = cols !== undefined && Number.isFinite(cols) && cols >= 1 ? Math.floor(cols) : undefined;
+  if (responsive && fixed !== undefined) {
+    return {
+      className: join("capy-gridx", "capy-gridx--cols", className),
+      style: {
+        ...compact({ gap: gapValue(gap) }),
+        "--capy-grid-cols": fixed,
+        "--capy-grid-cols-md": Math.min(fixed, 2),
+        ...style
+      } as CSSProperties
+    };
+  }
+  return {
+    className: join("capy-gridx", className),
+    style: { ...compact({ gap: gapValue(gap), gridTemplateColumns: gridColumns(cols, min) }), ...style }
+  };
+};

@@ -360,3 +360,132 @@
   outline-offset: -2px;
   border-radius: 4px;
 }
+
+/* Barra de herramientas: filtro a la izquierda, botones a la derecha */
+.capy-tabletools {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.capy-tabletools > .capy-tablefilter {
+  flex: 1 1 280px;
+  max-width: 520px;
+  margin-right: auto;
+}
+
+/* Modo tarjeta automático (`mobileCards`): bajo 600px de ancho de la tabla, cada fila es una
+   tarjeta con "columna: valor". Los !important pisan los anchos y offsets sticky inline. */
+.capy-table-shell--cards {
+  container: capy-table / inline-size;
+}
+@container capy-table (max-width: 599px) {
+  .capy-suave .capy-table-shell--cards {
+    .capy-table2,
+    .capy-table2 tbody,
+    .capy-table2 thead {
+      display: block;
+    }
+    .capy-table2 thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 0 0 8px;
+    }
+    .capy-table2 thead th {
+      display: none;
+      position: static;
+      border-bottom: none;
+      background: transparent;
+    }
+    .capy-table2 thead th.capy-cbcol,
+    .capy-table2 thead th.is-sortable {
+      display: block;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+    }
+    .capy-table2 thead th.is-sortable .capy-thsort {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--capy-surface);
+    }
+    .capy-table2 thead .capy-colresize {
+      display: none;
+    }
+    .capy-table2 tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 8px;
+      padding: 6px 0;
+      border: 1px solid var(--capy-divider);
+      border-radius: 12px;
+      background: var(--capy-card);
+      height: auto !important;
+    }
+    .capy-table2 tbody tr.is-selected {
+      background: var(--capy-primary-soft);
+      border-color: var(--capy-primary);
+    }
+    .capy-table2 tbody td,
+    .capy-table2 tbody tr:nth-child(even) td,
+    .capy-table2 tbody tr.is-selected td {
+      display: flex;
+      flex: 1 1 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      position: static !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 6px 14px;
+      border: none;
+      border-radius: 0;
+      white-space: normal;
+      text-align: right !important;
+      overflow-wrap: anywhere;
+      background: transparent;
+    }
+    .capy-table2 tbody td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      max-width: 45%;
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--capy-muted-2);
+    }
+    .capy-table2 td.is-sticky-last::after {
+      content: none;
+    }
+    /* Checkbox, expansor y acciones comparten la primera línea de la tarjeta */
+    /* tr + td: empata en especificidad con la regla de filas pares/elegidas y gana por orden */
+    .capy-table2 tbody tr td.capy-cbcol,
+    .capy-table2 tbody tr td.capy-expandcol,
+    .capy-table2 tbody tr td.capy-actcol {
+      order: -1;
+      flex: none;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .capy-table2 tbody tr td.capy-actcol {
+      margin-left: auto;
+    }
+    .capy-table2 tbody tr.capy-subrow,
+    .capy-table2 tbody tr.capy-table-staterow {
+      display: block;
+    }
+    .capy-table2 tbody tr.capy-subrow > td,
+    .capy-table2 tbody tr.capy-table-staterow > td {
+      display: block;
+      text-align: left !important;
+    }
+    .capy-table2 tbody tr.capy-table-staterow > td {
+      text-align: center !important;
+    }
+  }
+}

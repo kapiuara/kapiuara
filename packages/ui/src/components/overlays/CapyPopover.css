@@ -1,0 +1,35 @@
+/* CapyPopover: superficie flotante anclada a un elemento (primitiva común de popovers). */
+.capy-suave {
+  .capy-popover {
+    position: fixed;
+    z-index: var(--capy-z-popover, 1800);
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    padding: 8px;
+    border: 1px solid var(--capy-border);
+    border-radius: 12px;
+    background: var(--capy-surface);
+    color: var(--capy-ink);
+    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    animation: capy-popover-in var(--capy-dur-fast) ease-out;
+  }
+  .capy-popover:focus {
+    outline: none;
+  }
+}
+
+@keyframes capy-popover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .capy-suave .capy-popover {
+    animation: none;
+  }
+}

@@ -5,6 +5,7 @@ import type { CapyFieldStatus } from "./CapyField";
 import { CapyField } from "./CapyField";
 import { inputClasses, type CapyInputSize } from "./CapyInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
+import { withLabels } from "../labelsLogic";
 
 export type CapyNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -21,6 +22,8 @@ export type CapyNumberStepperProps = Omit<
   help?: ReactNode;
   /** Class of the group wrapper. `className` goes to the `<input>`. */
   wrapperClassName?: string;
+  /** Textos de los botones − y +. */
+  labels?: Partial<CapyNumberStepperLabels>;
 };
 
 /** Wrapper classes. Pure and exported. */
@@ -34,6 +37,13 @@ export const stepperClasses = ({
  * Numeric field with − / + buttons. Controlled. Typing is free while focused and is
  * committed (clamped to bounds) on blur / Enter; the buttons and arrow keys step immediately.
  */
+export type CapyNumberStepperLabels = { decrease: string; increase: string };
+
+export const DEFAULT_NUMBER_STEPPER_LABELS: CapyNumberStepperLabels = {
+  decrease: "Disminuir",
+  increase: "Aumentar"
+};
+
 export const CapyNumberStepper = ({
   value,
   onChange,
@@ -45,11 +55,13 @@ export const CapyNumberStepper = ({
   label,
   help,
   wrapperClassName,
+  labels,
   className,
   disabled,
   id,
   ...rest
 }: CapyNumberStepperProps) => {
+  const tx = withLabels(DEFAULT_NUMBER_STEPPER_LABELS, labels);
   const autoId = useId();
   const inputId = id ?? autoId;
   const bounds = { min, max, step };
@@ -78,7 +90,7 @@ export const CapyNumberStepper = ({
       <button
         type="button"
         className="capy-stepper__btn"
-        aria-label="Disminuir"
+        aria-label={tx.decrease}
         tabIndex={-1}
         disabled={disabled || !canDecrement(value, bounds)}
         onClick={() => stepBy(-1)}
@@ -118,7 +130,7 @@ export const CapyNumberStepper = ({
       <button
         type="button"
         className="capy-stepper__btn"
-        aria-label="Aumentar"
+        aria-label={tx.increase}
         tabIndex={-1}
         disabled={disabled || !canIncrement(value, bounds)}
         onClick={() => stepBy(1)}

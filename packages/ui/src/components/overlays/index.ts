@@ -9,18 +9,18 @@ export { CapyTooltip } from "./CapyTooltip";
 export type { CapyTooltipProps, CapyTooltipSide } from "./CapyTooltip";
 export { CapyPhotoView } from "./CapyPhotoView";
 export type { CapyPhotoViewProps } from "./CapyPhotoView";
-export { CapyShapeSheet } from "./CapyShapeSheet";
-export type { CapyShapeSheetProps } from "./CapyShapeSheet";
+export { CapyShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./CapyShapeSheet";
+export type { CapyShapeSheetProps, CapyShapeSheetLabels } from "./CapyShapeSheet";
 export { CapyModal } from "./CapyModal";
 export type { CapyModalProps, CapyModalSize } from "./CapyModal";
-export { CapySplitModal } from "./CapySplitModal";
-export type { CapySplitModalAside, CapySplitModalProps } from "./CapySplitModal";
+export { CapySplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./CapySplitModal";
+export type { CapySplitModalAside, CapySplitModalProps, CapySplitModalLabels } from "./CapySplitModal";
 export { CapyConfirm } from "./CapyConfirm";
 export type { CapyConfirmProps, CapyConfirmVariant } from "./CapyConfirm";
 export { CapyLoading } from "./CapyLoading";
 export type { CapyLoadingProps } from "./CapyLoading";
-export { CapyOffcanvas } from "./CapyOffcanvas";
-export type { CapyOffcanvasProps, CapyOffcanvasCompanion } from "./CapyOffcanvas";
+export { CapyOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./CapyOffcanvas";
+export type { CapyOffcanvasProps, CapyOffcanvasCompanion, CapyOffcanvasLabels } from "./CapyOffcanvas";
 export { CapyOffcanvasStack, useCapyOffcanvasPanel, useCapyOffcanvasStack } from "./CapyOffcanvasStack";
 export type {
   CapyOffcanvasPanelApi,
@@ -33,3 +33,14 @@ export { CapyCanvasForm } from "./CapyCanvasForm";
 export type { CapyCanvasFormProps } from "./CapyCanvasForm";
 export { CapyCommandPalette } from "./CapyCommandPalette";
 export type { CapyCommand, CapyCommandGroup, CapyCommandPaletteProps } from "./CapyCommandPalette";
+export { CapyPopover } from "./CapyPopover";
+export type { CapyPopoverProps } from "./CapyPopover";
+export { isOutsidePopover, placePopover } from "./popoverLogic";
+export type {
+  PlacePopoverOptions,
+  PopoverAlign,
+  PopoverPlacement,
+  PopoverRect,
+  PopoverSide,
+  PopoverSize
+} from "./popoverLogic";

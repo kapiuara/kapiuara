@@ -2,6 +2,7 @@ import { useCallback, useState, type ReactNode } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
 import { SHELL_MOBILE_QUERY, matchesQuery } from "../../hooks/useMediaQuery";
+import { withLabels } from "../labelsLogic";
 
 export type CapyContextSlotProps = {
   /** Título del panel (cabecera). */
@@ -18,6 +19,8 @@ export type CapyContextSlotProps = {
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
   "aria-label"?: string;
+  /** Textos de plegar/desplegar. */
+  labels?: Partial<CapyContextSlotLabels>;
 };
 
 /**
@@ -25,6 +28,13 @@ export type CapyContextSlotProps = {
  * animación (258px ↔ 44px con botón de reabrir). Móvil: drawer superpuesto con backdrop.
  * Funciona con o sin rail: no depende de él.
  */
+export type CapyContextSlotLabels = { collapse: string; expand: string };
+
+export const DEFAULT_CONTEXT_SLOT_LABELS: CapyContextSlotLabels = {
+  collapse: "Plegar panel",
+  expand: "Desplegar panel"
+};
+
 export const CapyContextSlot = ({
   title,
   actions,
@@ -33,8 +43,10 @@ export const CapyContextSlot = ({
   defaultOpen,
   onOpenChange,
   side = "left",
-  "aria-label": ariaLabel = "Panel contextual"
+  "aria-label": ariaLabel = "Panel contextual",
+  labels
 }: CapyContextSlotProps) => {
+  const tx = withLabels(DEFAULT_CONTEXT_SLOT_LABELS, labels);
   const right = side === "right";
   // Collapsing moves the panel toward its own edge; reopening points back to the content.
   const FoldIcon = right ? ChevronsRight : ChevronsLeft;
@@ -63,7 +75,7 @@ export const CapyContextSlot = ({
                   type="button"
                   className="capy-paneltoggle"
                   onClick={() => setOpen(false)}
-                  aria-label="Plegar panel"
+                  aria-label={tx.collapse}
                 >
                   <FoldIcon size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
@@ -76,7 +88,7 @@ export const CapyContextSlot = ({
           type="button"
           className="capy-paneltoggle capy-ctxslot__reopen"
           onClick={() => setOpen(true)}
-          aria-label="Desplegar panel"
+          aria-label={tx.expand}
         >
           <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
         </button>

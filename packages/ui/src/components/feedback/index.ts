@@ -20,10 +20,10 @@ export { CapyEmpty } from "./CapyEmpty";
 export type { CapyEmptyProps } from "./CapyEmpty";
 export { CapyCountdown } from "./CapyCountdown";
 export type { CapyCountdownProps } from "./CapyCountdown";
-export { CapyUnsavedBar } from "./CapyUnsavedBar";
-export type { CapyUnsavedBarProps } from "./CapyUnsavedBar";
-export { CapyBulkBar } from "./CapyBulkBar";
-export type { CapyBulkBarProps } from "./CapyBulkBar";
+export { CapyUnsavedBar, DEFAULT_UNSAVED_BAR_LABELS } from "./CapyUnsavedBar";
+export type { CapyUnsavedBarProps, CapyUnsavedBarLabels } from "./CapyUnsavedBar";
+export { CapyBulkBar, DEFAULT_BULK_BAR_LABELS } from "./CapyBulkBar";
+export type { CapyBulkBarProps, CapyBulkBarLabels } from "./CapyBulkBar";
 export { selectedCountLabel } from "./bulkBarLogic";
 export {
   bucketFor,

@@ -1,5 +1,7 @@
-import type { ReactNode } from "react";
+import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { clampMenuPosition } from "../../hooks/rightClick";
+import { actionableIndexes } from "./menuButtonLogic";
+import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 
 export type CapyContextMenuItem =
   | { sep: true }
@@ -27,6 +29,41 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
     typeof window === "undefined"
       ? { width: 1200, height: 800 }
       : { width: window.innerWidth, height: window.innerHeight };
+  const menuRef = useRef<HTMLDivElement>(null);
+  const enabled = actionableIndexes(items);
+
+  const focusItem = (index: number) => {
+    menuRef.current?.querySelector<HTMLElement>(`[data-menu-index="${index}"]`)?.focus();
+  };
+
+  // Al montar: guarda dónde estaba el foco y lo lleva al primer ítem. Al desmontar lo devuelve,
+  // salvo que el foco ya se haya ido a otro lado (Tab).
+  useEffect(() => {
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const menu = menuRef.current;
+    focusItem(initialMenuFocus(enabled));
+    return () => {
+      const active = document.activeElement;
+      const focusLost = !active || active === document.body || (menu?.contains(active) ?? false);
+      if (focusLost && previous?.isConnected) previous.focus();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
+  }, []);
+
+  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const intent = menuKeyIntent(event.key);
+    if (intent.kind === "move") {
+      event.preventDefault();
+      focusItem(nextEnabledIndex(focusedMenuIndex(document.activeElement), intent.dir, enabled));
+    } else if (intent.kind === "close") {
+      if (intent.returnFocus) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      onClose();
+    }
+  };
+
   const { left, top } = clampMenuPosition(
     x,
     y,
@@ -45,10 +82,16 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
         }}
       />
       {/* left/top/width son dinámicos (posición del cursor): el único inline inevitable */}
-      <div className="capy-ctxmenu" style={{ left, top, width: MENU_WIDTH }} role="menu">
+      <div
+        className="capy-ctxmenu"
+        style={{ left, top, width: MENU_WIDTH }}
+        role="menu"
+        ref={menuRef}
+        onKeyDown={onMenuKeyDown}
+      >
         {items.map((it, i) =>
           it.sep ? (
-            <div key={`s${i}`} className="capy-ctxmenu__sep" />
+            <div key={`s${i}`} role="separator" className="capy-ctxmenu__sep" />
           ) : "header" in it ? (
             <div key={`h${i}`} role="presentation" className="capy-ctxmenu__header">
               {it.header}
@@ -58,6 +101,8 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
               key={it.label}
               type="button"
               role="menuitem"
+              tabIndex={-1}
+              data-menu-index={i}
               className={`capy-ctxmenu__item${it.danger ? " is-danger" : ""}`}
               onClick={() => {
                 it.onClick?.();

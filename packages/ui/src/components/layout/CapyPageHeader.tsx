@@ -15,6 +15,11 @@ export type CapyPageHeaderProps = {
   sticky?: boolean;
   /** Contenedor con scroll (default: viewport). */
   scrollRoot?: Element | null;
+  /**
+   * Se adapta al ancho de su contenedor (container queries, `container: capy-pageheader`): bajo
+   * 560px las acciones pasan debajo del título y el título se achica. Default `true`.
+   */
+  responsive?: boolean;
   className?: string;
 };
 
@@ -28,12 +33,14 @@ export function CapyPageHeader({
   collapseOnScroll = true,
   sticky = true,
   scrollRoot = null,
+  responsive = true,
   className
 }: CapyPageHeaderProps) {
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const classes = [
     "capy-pageheader",
     sticky && "capy-pageheader--sticky",
+    responsive && "capy-pageheader--cq",
     collapseOnScroll && collapsed && "capy-pageheader--collapsed",
     className
   ]
