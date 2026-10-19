@@ -20,7 +20,7 @@
   }
   .capy-facets:focus-within {
     border-color: var(--capy-primary);
-    box-shadow: 0 0 0 3px rgba(84, 87, 224, 0.14);
+    box-shadow: var(--capy-ring);
   }
   .capy-facets__icon {
     flex: none;

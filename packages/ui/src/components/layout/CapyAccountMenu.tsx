@@ -83,7 +83,7 @@ const SegRow = ({ label, children }: SegProps) => {
   const labelId = useId();
   return (
     <div className="capy-acct__row" role="group" aria-labelledby={labelId}>
-      <span id={labelId} style={{ fontWeight: 700, fontSize: 14, color: "var(--capy-ink-2)" }}>
+      <span id={labelId} className="capy-acct__rowlabel">
         {label}
       </span>
       <div className="capy-acct__seg">{children}</div>
@@ -184,11 +184,7 @@ export function CapyAccountMenu({
 
   return (
     <>
-      <div
-        style={{ position: "fixed", inset: 0, zIndex: "var(--capy-z-dropdown)" }}
-        onClick={onClose}
-        aria-hidden="true"
-      />
+      <div className="capy-acct__backdrop" onClick={onClose} aria-hidden="true" />
       <div
         ref={menuRef}
         id={id}
@@ -199,23 +195,12 @@ export function CapyAccountMenu({
       >
         <div className="capy-acct__head">
           <span className="capy-acct__av">{user.initials ?? initialsFrom(user.name)}</span>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontWeight: 800, fontSize: 14, color: "var(--capy-ink)" }}>{user.name}</div>
-            <div
-              style={{
-                fontWeight: 600,
-                fontSize: 12,
-                color: "var(--capy-muted)",
-                overflow: "hidden",
-                textOverflow: "ellipsis",
-                whiteSpace: "nowrap"
-              }}
-            >
-              {user.role ? `${user.email} · ${user.role}` : user.email}
-            </div>
+          <div className="capy-acct__who">
+            <div className="capy-acct__name">{user.name}</div>
+            <div className="capy-acct__mail">{user.role ? `${user.email} · ${user.role}` : user.email}</div>
           </div>
         </div>
-        <div style={{ padding: 6 }}>
+        <div className="capy-acct__body">
           <button
             type="button"
             role="menuitem"
@@ -223,24 +208,11 @@ export function CapyAccountMenu({
             className="capy-acct__item"
             onClick={act(onNotifications)}
           >
-            <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
+            <span className="capy-acct__label">
               <Bell {...ICON} color="var(--capy-ink-3)" />
               {tx.notifications}
             </span>
-            {notificationsCount > 0 && (
-              <span
-                style={{
-                  fontWeight: 800,
-                  fontSize: 11,
-                  color: "#fff",
-                  background: "var(--capy-danger)",
-                  borderRadius: 999,
-                  padding: "1px 7px"
-                }}
-              >
-                {notificationsCount}
-              </span>
-            )}
+            {notificationsCount > 0 && <span className="capy-acct__badge">{notificationsCount}</span>}
           </button>
           <button
             type="button"
@@ -249,7 +221,7 @@ export function CapyAccountMenu({
             className="capy-acct__item"
             onClick={act(onProfile)}
           >
-            <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
+            <span className="capy-acct__label">
               <User {...ICON} color="var(--capy-ink-3)" />
               {tx.profile}
             </span>
@@ -261,7 +233,7 @@ export function CapyAccountMenu({
             className="capy-acct__item"
             onClick={act(onConfig)}
           >
-            <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
+            <span className="capy-acct__label">
               <Settings {...ICON} color="var(--capy-ink-3)" />
               {tx.config}
             </span>
@@ -296,16 +268,15 @@ export function CapyAccountMenu({
               </button>
             ))}
           </SegRow>
-          <div role="separator" style={{ height: 1, background: "var(--capy-divider)", margin: "4px 8px" }} />
+          <div role="separator" className="capy-acct__sep" />
           <button
             type="button"
             role="menuitem"
             {...itemProps()}
-            className="capy-acct__item"
-            style={{ color: "var(--capy-danger)" }}
+            className="capy-acct__item capy-acct__item--danger"
             onClick={act(onLogout)}
           >
-            <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
+            <span className="capy-acct__label">
               <LogOut {...ICON} color="var(--capy-danger)" />
               {tx.logout}
             </span>

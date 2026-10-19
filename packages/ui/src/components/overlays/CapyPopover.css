@@ -12,7 +12,7 @@
     border-radius: 12px;
     background: var(--capy-surface);
     color: var(--capy-ink);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    box-shadow: var(--capy-shadow-pop);
     animation: capy-popover-in var(--capy-dur-fast) ease-out;
   }
   .capy-popover:focus {

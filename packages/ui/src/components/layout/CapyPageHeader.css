@@ -59,7 +59,7 @@
   .capy-pageheader--collapsed {
     padding: 8px 24px;
     border-bottom-color: var(--capy-border);
-    box-shadow: 0 2px 8px rgb(0 0 0 / 0.08);
+    box-shadow: var(--capy-shadow-header);
   }
   .capy-pageheader--collapsed .capy-pageheader__title {
     font-size: 17px;

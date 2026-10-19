@@ -80,7 +80,7 @@
     line-height: 1.45;
     text-align: left;
     text-decoration: none;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 14%);
+    box-shadow: var(--capy-shadow-pop);
     transform: translateX(-50%);
     pointer-events: none;
     animation: capy-annotation-in var(--capy-dur-fast) ease-out;

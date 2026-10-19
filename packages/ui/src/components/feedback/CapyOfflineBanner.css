@@ -15,7 +15,7 @@
   color: var(--capy-warning);
   font-size: 0.85rem;
   font-weight: 600;
-  box-shadow: 0 8px 24px rgba(60, 55, 110, 0.18);
+  box-shadow: var(--capy-shadow-sm);
   transform: translateX(-50%);
   animation: capy-offline-in var(--capy-dur-base) var(--capy-ease);
 }
@@ -29,9 +29,6 @@
 }
 .capy-suave .capy-offline-banner__text {
   min-width: 0;
-}
-.capy-suave[data-theme="dark"] .capy-offline-banner {
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 /* Móvil (breakpoint del shell): el rail pasa a barra inferior → el aviso va arriba, como los toasts. */
 @media (max-width: 768px) {

@@ -14,7 +14,7 @@
     background: var(--capy-card);
     color: var(--capy-ink);
     font-family: var(--capy-font);
-    box-shadow: 0 24px 60px rgba(40, 35, 90, 0.28);
+    box-shadow: var(--capy-shadow-cmdk);
     overflow: hidden;
     animation: capy-cmdk-in var(--capy-dur-fast) ease-out;
   }
@@ -26,7 +26,7 @@
     display: none;
   }
   .capy-cmdk::backdrop {
-    background: rgba(30, 27, 60, 0.36);
+    background: var(--capy-scrim-cmdk);
     animation: capy-cmdk-fade var(--capy-dur-fast) ease-out;
   }
   .capy-cmdk__search {
@@ -123,13 +123,6 @@
     font-size: 12px;
     font-weight: 600;
     color: var(--capy-muted);
-  }
-
-  &[data-theme="dark"] .capy-cmdk {
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
-  }
-  &[data-theme="dark"] .capy-cmdk::backdrop {
-    background: rgba(0, 0, 0, 0.55);
   }
 }
 

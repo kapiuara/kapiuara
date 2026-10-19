@@ -35,7 +35,7 @@
   }
   .capy-inputgroup:focus-within {
     border-color: var(--capy-primary);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-primary) 14%, transparent);
+    box-shadow: var(--capy-ring);
   }
   /* Validación: por prop del grupo o porque un input de adentro trae `status`. */
   .capy-inputgroup--ok,
@@ -45,7 +45,7 @@
   .capy-inputgroup--ok:focus-within,
   .capy-inputgroup:has(.capy-input--ok, .capy-inputbox--ok):focus-within {
     border-color: var(--capy-success);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-success) 15%, transparent);
+    box-shadow: var(--capy-ring-success);
   }
   .capy-inputgroup--err,
   .capy-inputgroup:has(.capy-input--err, .capy-inputbox--err) {
@@ -54,7 +54,7 @@
   .capy-inputgroup--err:focus-within,
   .capy-inputgroup:has(.capy-input--err, .capy-inputbox--err):focus-within {
     border-color: var(--capy-danger);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-danger) 15%, transparent);
+    box-shadow: var(--capy-ring-danger);
   }
 
   /* Segmentos: sin borde, radio ni sombra propios; llenan el alto del grupo. */
