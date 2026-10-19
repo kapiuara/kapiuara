@@ -16,7 +16,7 @@ Act on the 2026-10-19 performance audit (bundle and runtime quick wins) and add 
 
 ## Tasks
 - [x] T1. Per-module build — `preserveModules` (root `src`), exports/types still resolve, CSS entry unchanged; measure one-component consumer size before/after.
-- [ ] T2. Table resize — apply widths per animation frame during drag, commit `widths` + `onWidthsChange` on pointerup (keyboard resize unchanged).
+- [x] T2. Table resize — apply widths per animation frame during drag, commit `widths` + `onWidthsChange` on pointerup (keyboard resize unchanged).
 - [ ] T3. Runtime — memoize theme state; one rAF-throttled reposition per frame in overlays (shared helper).
 - [ ] T4. Offline — `useOnlineStatus()` + `CapyOfflineBanner` (feedback), pure logic tested, demo route, barrels, CLAUDE.md/README mention.
 
@@ -38,6 +38,9 @@ All tasks delegated to one writer, sequential, one commit per task.
   - Types: scratch `tsc --noEmit` consumer (`moduleResolution: bundler`, `skipLibCheck: false`) imports `@capy/ui/styles.css` + components + `ToastStoreOptions` type → exit 0; `@capy/ui` resolved to `dist/index.d.ts`; a `@ts-expect-error` bogus prop confirms real typing.
   - `pnpm build` (ui) exit 0; `pnpm check` (ui) exit 0, 752 tests. No TDD: build config, verified by measurement.
   - Not touched (outside edit surface): `MONOREPO.md` still mentions `dist/suave.js`; `packages/ui/PROGRESS.md` historical notes.
+- T2 (`6381884`, delegated writer): `tableResizeLogic.ts` (`startResizeDrag`/`moveResizeDrag`/`endResizeDrag`/`draftStickyLefts`) + `hooks/rafThrottle.ts` (one call per frame, last args, `cancel`/`flush`, timer fallback without rAF). `CapyTable` paints the draft width straight onto the column cells (`data-col`) and recomputed sticky `left`s once per frame; `widths` + `onColumnWidthsChange` commit once on pointerup; pointercancel/commit first restore React's inline style. Keyboard resize unchanged.
+  - RED: both new test files failed to resolve their modules; GREEN: 13/13. `pnpm check` (ui) exit 0, 765 tests.
+  - Headless (`#/data/tabla-tools`, 20 pointermoves of 4 px on `nombre`): start 200 px → mid-drag th/td 280 px with **0** `onColumnWidthsChange` commits → after release 280 px, **1** commit, stored `{"nombre":280}`. Cancel path covered by unit test only (CDP cannot synthesize pointercancel).
 
 ## Next step
-T2.
+T3.
