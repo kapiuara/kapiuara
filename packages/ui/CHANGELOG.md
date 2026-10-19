@@ -55,3 +55,8 @@ deprecados: TypeScript marca cada uso a migrar.
   `CapyToastContainer`, `CapyTour`, `CapyAccountMenu`, `CapyContextSlot`, `CapyContextPanel`,
   `CapyConfirm`, `CapyContextMenu`, `CapyLoading`, `CapyMenuButton`, `CapyPhotoView`,
   `CapyShapeSheet` y `CapyTooltip`. `CapyModal` suma `id` (en la tarjeta).
+- `aria-label` nativo queda fuera del tipo donde el componente es dueño del nombre: `CapyAnnotation`
+  (usar `ariaLabel`), `CapyCountdown` (lo da `detail`), `CapyBulkBar` y `CapyUnsavedBar` (usar
+  `labels.region`) y `CapyProgress` (usar `label` o `ariaLabel`, que nombran al `progressbar`; el
+  resto de `aria-*` va al contenedor). En `CapyAnnotation`, un `aria-describedby` propio se suma al
+  del popover en vez de perderse.
