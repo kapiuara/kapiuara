@@ -44,14 +44,38 @@ export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
 
 export type CapySelectSize = "sm" | "md" | "lg";
 
-export interface CapySelectProps<T = unknown> {
-  options: CapySelectEntry<T>[];
-  /** Controlado: `string[]` si `multiple`. */
-  value?: string | string[] | null;
+/** Modo simple (default): el valor es un `string` o `null` (vacío). */
+export type CapySelectSingleProps<V extends string = string> = {
+  multiple?: false;
+  /** Controlado. `null` = sin selección. */
+  value?: V | null;
   /** No controlado: valor inicial. */
-  defaultValue?: string | string[] | null;
-  onChange?: (value: string | string[] | null) => void;
-  multiple?: boolean;
+  defaultValue?: V | null;
+  /** Recibe el valor elegido, o `null` al limpiar. */
+  onChange?: (value: V | null) => void;
+};
+
+/** Modo múltiple: el valor es siempre un arreglo (vacío = sin selección). */
+export type CapySelectMultiProps<V extends string = string> = {
+  multiple: true;
+  /** Controlado. */
+  value?: V[];
+  /** No controlado: valor inicial. */
+  defaultValue?: V[];
+  /** Recibe la selección completa. */
+  onChange?: (value: V[]) => void;
+};
+
+/**
+ * Props de `CapySelect`. El tipo de `value` / `onChange` depende de `multiple`. `T` tipa
+ * `option.data`; `V` permite estrechar el valor a una unión literal (se infiere de `value`/`onChange`).
+ */
+export type CapySelectProps<T = unknown, V extends string = string> = CapySelectBaseProps<T> &
+  (CapySelectSingleProps<V> | CapySelectMultiProps<V>);
+
+/** Props comunes a ambos modos. */
+export interface CapySelectBaseProps<T = unknown> {
+  options: CapySelectEntry<T>[];
   /** Filtrar tipeando. Default `true`. */
   searchable?: boolean;
   clearable?: boolean;
@@ -120,12 +144,11 @@ export type CapySelectLabels = {
 
 export const DEFAULT_SELECT_LABELS: CapySelectLabels = { clear: "Limpiar selección", remove: "Quitar" };
 
-export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
+export const CapySelect = <T = unknown, V extends string = string>(props: CapySelectProps<T, V>) => {
   const {
     options,
     value: valueProp,
     defaultValue,
-    onChange,
     multiple = false,
     searchable = true,
     clearable = false,
@@ -143,6 +166,8 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     labels,
     ref
   } = props;
+  // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
+  const onChange = props.onChange as ((value: CapySelectValue) => void) | undefined;
   const tx = withLabels(DEFAULT_SELECT_LABELS, labels);
   // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
   const group = useCapyInputGroup();

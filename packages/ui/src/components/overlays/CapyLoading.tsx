@@ -5,10 +5,10 @@ import "./CapyModal.css";
 
 export type CapyLoadingProps = {
   open: boolean;
-  mensaje?: string;
+  message?: string;
 };
 
-const LoadingDialog = ({ mensaje, root }: { mensaje: string; root: HTMLElement }) => {
+const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }) => {
   const msgId = useId();
   // Sin onRequestClose = bloqueante: Escape no lo cierra; el fondo queda inert.
   const { ref, dialogProps } = useNativeDialog();
@@ -26,7 +26,7 @@ const LoadingDialog = ({ mensaje, root }: { mensaje: string; root: HTMLElement }
       <div className="capy-loading">
         <span className="capy-spinner" aria-hidden="true" />
         <span id={msgId} className="capy-loading__msg">
-          {mensaje}
+          {message}
         </span>
       </div>
     </dialog>,
@@ -38,7 +38,7 @@ const LoadingDialog = ({ mensaje, root }: { mensaje: string; root: HTMLElement }
  * Overlay bloqueante con spinner Suave + mensaje. Controlado por `open`.
  * Sobre `<dialog>` modal: bloquea clicks, teclado (focus trap) y scroll del body.
  */
-export const CapyLoading = ({ open, mensaje = "Cargando…" }: CapyLoadingProps) => {
+export const CapyLoading = ({ open, message = "Cargando…" }: CapyLoadingProps) => {
   const root = open ? getPortalRoot() : null;
-  return root ? <LoadingDialog mensaje={mensaje} root={root} /> : null;
+  return root ? <LoadingDialog message={message} root={root} /> : null;
 };

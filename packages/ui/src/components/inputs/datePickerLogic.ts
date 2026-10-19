@@ -1,7 +1,7 @@
 // Lógica pura del CapyDatePicker (sin React ni DOM): formato, máscara de teclado,
 // parseo y armado de la grilla del calendario. Es lo que se testea.
 
-export type CapyDatePickerTipo = "fecha" | "hora" | "datetime";
+export type CapyDatePickerMode = "date" | "time" | "datetime";
 
 export type CalendarCell = {
   day: number;
@@ -73,8 +73,8 @@ export const monthTitle = (view: Date, months: ReadonlyArray<string> = MESES): s
 
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
-export const hasCalendar = (tipo: CapyDatePickerTipo): boolean => tipo === "fecha" || tipo === "datetime";
-export const hasTime = (tipo: CapyDatePickerTipo): boolean => tipo === "hora" || tipo === "datetime";
+export const hasCalendar = (mode: CapyDatePickerMode): boolean => mode === "date" || mode === "datetime";
+export const hasTime = (mode: CapyDatePickerMode): boolean => mode === "time" || mode === "datetime";
 
 export const sameDay = (a: Date | null | undefined, b: Date | null | undefined): boolean =>
   !!a &&
@@ -158,24 +158,24 @@ export const buildDays = (year: number, month: number): CalendarCell[] => {
   return cells;
 };
 
-/** `dd/mm/aaaa`, `hh:mm` o `dd/mm/aaaa hh:mm` según el tipo. Vacío si no hay fecha. */
-export const formatValue = (d: Date | null | undefined, tipo: CapyDatePickerTipo): string => {
+/** `dd/mm/aaaa`, `hh:mm` o `dd/mm/aaaa hh:mm` según el modo. Vacío si no hay fecha. */
+export const formatValue = (d: Date | null | undefined, mode: CapyDatePickerMode): string => {
   if (!d) return "";
-  const ds = hasCalendar(tipo) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
-  const ts = hasTime(tipo) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
+  const ds = hasCalendar(mode) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
+  const ts = hasTime(mode) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
   return [ds, ts].filter(Boolean).join(" ");
 };
 
 /** Máscara de teclado: se queda con los dígitos y los reparte en `dd/mm/aaaa hh:mm`. */
-export const maskInput = (raw: string, tipo: CapyDatePickerTipo): string => {
+export const maskInput = (raw: string, mode: CapyDatePickerMode): string => {
   const digits = (raw || "").replace(/\D/g, "");
   let out: string;
-  if (hasCalendar(tipo)) {
+  if (hasCalendar(mode)) {
     const dd = digits.slice(0, 8);
     out = dd.slice(0, 2);
     if (dd.length > 2) out += `/${dd.slice(2, 4)}`;
     if (dd.length > 4) out += `/${dd.slice(4, 8)}`;
-    if (hasTime(tipo)) {
+    if (hasTime(mode)) {
       const tt = digits.slice(8, 12);
       if (tt.length) out += ` ${tt.slice(0, 2)}`;
       if (tt.length > 2) out += `:${tt.slice(2, 4)}`;
@@ -192,20 +192,20 @@ export const maskInput = (raw: string, tipo: CapyDatePickerTipo): string => {
  * Parsea el texto tipeado.
  * - `null`: texto vacío (borrar).
  * - `undefined`: texto inválido (el caller restaura el último valor válido).
- * - `Date`: valor válido. En "hora" parte de `current` (o `now`) y pisa sólo la hora.
+ * - `Date`: valor válido. En "time" parte de `current` (o `now`) y pisa sólo la hora.
  * Años de 2 dígitos se interpretan como 20xx. Rechaza fechas que desbordan
  * (31/02) y horas fuera de rango (25:00) en vez de normalizarlas en silencio.
  */
 export const parseText = (
   str: string,
-  tipo: CapyDatePickerTipo,
+  mode: CapyDatePickerMode,
   current: Date | null = null,
   now: Date = new Date()
 ): Date | null | undefined => {
   const s = (str || "").trim();
   if (!s) return null;
-  const showCal = hasCalendar(tipo);
-  const showTime = hasTime(tipo);
+  const showCal = hasCalendar(mode);
+  const showTime = hasTime(mode);
   const dm = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
   const tm = s.match(/(\d{1,2}):(\d{2})/);
 

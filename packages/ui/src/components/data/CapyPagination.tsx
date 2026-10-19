@@ -69,7 +69,7 @@ export function CapyPagination({
               options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
               value={String(pageSize)}
               onChange={(v) => {
-                if (typeof v === "string") onPageSizeChange(Number(v));
+                if (v !== null) onPageSizeChange(Number(v));
               }}
             />
           </div>

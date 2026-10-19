@@ -288,12 +288,7 @@ export const InputsDemo = () => {
           <DemoCard title="Selects">
             <div className="capy-gal__sub">CapyField envolviendo un control propio</div>
             <CapyField label="Carrera" required help="Se usa para armar el plan" className="capy-field--sel">
-              <CapySelect
-                options={CARRERAS}
-                value={carrera}
-                onChange={(v) => setCarrera(v as string | null)}
-                clearable
-              />
+              <CapySelect options={CARRERAS} value={carrera} onChange={setCarrera} clearable />
             </CapyField>
 
             <div className="capy-gal__sub">Select · tamaños y múltiple</div>
@@ -318,12 +313,7 @@ export const InputsDemo = () => {
               </div>
             </div>
             <CapyField label="Varias carreras" className="capy-field--sel">
-              <CapySelect
-                multiple
-                options={CARRERAS}
-                value={multi}
-                onChange={(v) => setMulti((v as string[] | null) ?? [])}
-              />
+              <CapySelect multiple options={CARRERAS} value={multi} onChange={setMulti} />
             </CapyField>
 
             <div className="capy-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
@@ -331,7 +321,7 @@ export const InputsDemo = () => {
               <CapySelect<CarreraData>
                 options={CARRERAS_RICAS}
                 value={rica}
-                onChange={(v) => setRica(v as string | null)}
+                onChange={setRica}
                 renderOption={renderCarrera}
                 searchable={false}
               />
@@ -342,13 +332,13 @@ export const InputsDemo = () => {
             <div className="capy-gal__sub">Fecha · hora · fecha y hora (se puede tipear)</div>
             <div className="capy-gal__row capy-gal__row--top">
               <CapyField label="Fecha">
-                <CapyDatePicker tipo="fecha" value={fecha} onChange={setFecha} />
+                <CapyDatePicker mode="date" value={fecha} onChange={setFecha} />
               </CapyField>
               <CapyField label="Hora">
-                <CapyDatePicker tipo="hora" value={hora} onChange={setHora} />
+                <CapyDatePicker mode="time" value={hora} onChange={setHora} />
               </CapyField>
               <CapyField label="Fecha y hora">
-                <CapyDatePicker tipo="datetime" value={dt} onChange={setDt} />
+                <CapyDatePicker mode="datetime" value={dt} onChange={setDt} />
               </CapyField>
             </div>
             <div className="capy-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>

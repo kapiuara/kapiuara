@@ -52,13 +52,13 @@ export const rangeDayState = (day: Date, range: CapyDateRange, hover?: Date | nu
 
 /** `dd/mm/aaaa – dd/mm/aaaa`; con sólo el inicio, la primera fecha; vacío sin nada. */
 export const formatRange = (range: CapyDateRange): string =>
-  [formatValue(range.from, "fecha"), formatValue(range.to, "fecha")].filter(Boolean).join(RANGE_SEPARATOR);
+  [formatValue(range.from, "date"), formatValue(range.to, "date")].filter(Boolean).join(RANGE_SEPARATOR);
 
 /** Máscara de teclado: 16 dígitos repartidos en `dd/mm/aaaa – dd/mm/aaaa`. */
 export const maskRangeInput = (raw: string): string => {
   const digits = (raw || "").replace(/\D/g, "").slice(0, 16);
-  const first = maskInput(digits.slice(0, 8), "fecha");
-  const second = maskInput(digits.slice(8), "fecha");
+  const first = maskInput(digits.slice(0, 8), "date");
+  const second = maskInput(digits.slice(8), "date");
   return second ? `${first}${RANGE_SEPARATOR}${second}` : first;
 };
 
@@ -71,8 +71,8 @@ export const parseRangeText = (text: string): CapyDateRange | null | undefined =
   if (!s) return null;
   const parts = s.split(/\s*[–-]\s*/);
   if (parts.length !== 2) return undefined;
-  const a = parseText(parts[0]!, "fecha");
-  const b = parseText(parts[1]!, "fecha");
+  const a = parseText(parts[0]!, "date");
+  const b = parseText(parts[1]!, "date");
   if (!a || !b) return undefined;
   const [from, to] = ordered(a, b);
   return { from, to };

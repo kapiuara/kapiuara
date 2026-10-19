@@ -542,13 +542,13 @@ export const DialogsDemo = () => {
 
       <CapyConfirm
         open={confirm !== null}
-        variante={confirm ?? "danger"}
+        variant={confirm ?? "danger"}
         title="¿Confirmás la acción?"
         message="Esta acción no se puede deshacer."
         onConfirm={() => setConfirm(null)}
         onCancel={() => setConfirm(null)}
       />
-      <CapyLoading open={loading} mensaje="Guardando cambios…" />
+      <CapyLoading open={loading} message="Guardando cambios…" />
     </DemoPage>
   );
 };

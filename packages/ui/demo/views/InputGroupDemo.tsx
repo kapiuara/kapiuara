@@ -52,7 +52,7 @@ export const InputGroupDemo = () => {
               aria-label="Columna"
               options={COLUMNAS}
               value={columna}
-              onChange={(v) => typeof v === "string" && setColumna(v)}
+              onChange={(v) => v !== null && setColumna(v)}
             />
             <CapyInput
               type="search"
@@ -85,7 +85,7 @@ export const InputGroupDemo = () => {
                 aria-label="Moneda"
                 options={MONEDAS}
                 value={moneda}
-                onChange={(v) => typeof v === "string" && setMoneda(v)}
+                onChange={(v) => v !== null && setMoneda(v)}
               />
             </CapyInputGroup>
           </CapyField>

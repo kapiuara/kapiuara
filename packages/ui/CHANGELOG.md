@@ -16,3 +16,20 @@ deprecados: TypeScript marca cada uso a migrar.
 - `CapySelect`: `isMulti` → `multiple`, `isSearchable` → `searchable`, `isClearable` → `clearable`,
   `isDisabled` → `disabled`, `isLoading` → `loading`.
 - `CapyTable`: `isLoading` → `loading`.
+
+### Identificadores en inglés
+
+- `CapyDatePicker`: `tipo` → `mode`, con valores `"fecha"` → `"date"`, `"hora"` → `"time"` y
+  `"datetime"` igual. El tipo `CapyDatePickerTipo` pasa a `CapyDatePickerMode`.
+- `CapyConfirm`: `variante` → `variant`. También `UnsavedGuardDialogProps.variante` → `variant`
+  (las props que `useUnsavedGuard` le pasa a `CapyConfirm`).
+- `CapyLoading`: `mensaje` → `message`.
+
+### `CapySelect` tipado por modo
+
+- `CapySelectProps` es ahora una unión según `multiple`: en modo simple `value`/`defaultValue` son
+  `string | null` y `onChange(value: string | null)`; con `multiple` son `string[]` y
+  `onChange(value: string[])`. Un `onChange` que esperaba `string | string[] | null` debe tiparse
+  según el modo (y ya no hacen falta casts). Genérico opcional `V extends string` para estrechar el
+  valor a una unión literal: `CapySelectProps<T, V>`. Nuevos tipos `CapySelectSingleProps`,
+  `CapySelectMultiProps` y `CapySelectBaseProps`.
