@@ -69,5 +69,3 @@ export function CapyAvatarGroup({
     </div>
   );
 }
-
-export default CapyAvatarGroup;

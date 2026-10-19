@@ -42,5 +42,3 @@ export const CapyLoading = ({ open, mensaje = "Cargando…" }: CapyLoadingProps)
   const root = open ? getPortalRoot() : null;
   return root ? <LoadingDialog mensaje={mensaje} root={root} /> : null;
 };
-
-export default CapyLoading;

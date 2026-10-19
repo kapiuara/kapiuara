@@ -70,5 +70,3 @@ export function CapyCard({
     </div>
   );
 }
-
-export default CapyCard;

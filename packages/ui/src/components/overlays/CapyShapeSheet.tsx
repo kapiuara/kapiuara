@@ -127,5 +127,3 @@ export const CapyShapeSheet = ({
     </div>
   );
 };
-
-export default CapyShapeSheet;

@@ -287,5 +287,3 @@ export const CapyDatePicker = ({
     </div>
   );
 };
-
-export default CapyDatePicker;

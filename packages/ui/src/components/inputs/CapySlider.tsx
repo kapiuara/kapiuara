@@ -98,5 +98,3 @@ export const CapySlider = forwardRef<HTMLInputElement, CapySliderProps>(function
     </div>
   );
 });
-
-export default CapySlider;

@@ -310,5 +310,3 @@ export const CapyContextPanel = ({
     </aside>
   );
 };
-
-export default CapyContextPanel;

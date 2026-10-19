@@ -125,5 +125,3 @@ export const CapyCollapsiblePanelStripItem = ({
     </button>
   </CapyTooltip>
 );
-
-export default CapyCollapsiblePanel;

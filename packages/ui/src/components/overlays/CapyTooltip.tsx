@@ -122,5 +122,3 @@ export const CapyTooltip = ({ label, children, prefer = "right" }: CapyTooltipPr
     </span>
   );
 };
-
-export default CapyTooltip;

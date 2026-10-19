@@ -292,7 +292,7 @@ export const InputsDemo = () => {
                 options={CARRERAS}
                 value={carrera}
                 onChange={(v) => setCarrera(v as string | null)}
-                isClearable
+                clearable
               />
             </CapyField>
 
@@ -319,7 +319,7 @@ export const InputsDemo = () => {
             </div>
             <CapyField label="Varias carreras" className="capy-field--sel">
               <CapySelect
-                isMulti
+                multiple
                 options={CARRERAS}
                 value={multi}
                 onChange={(v) => setMulti((v as string[] | null) ?? [])}
@@ -333,7 +333,7 @@ export const InputsDemo = () => {
                 value={rica}
                 onChange={(v) => setRica(v as string | null)}
                 renderOption={renderCarrera}
-                isSearchable={false}
+                searchable={false}
               />
             </CapyField>
           </DemoCard>

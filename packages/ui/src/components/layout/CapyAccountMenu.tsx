@@ -286,5 +286,3 @@ export function CapyAccountMenu({
     </>
   );
 }
-
-export default CapyAccountMenu;

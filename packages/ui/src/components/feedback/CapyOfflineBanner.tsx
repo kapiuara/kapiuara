@@ -66,5 +66,3 @@ export const CapyOfflineBanner = ({
     </div>
   );
 };
-
-export default CapyOfflineBanner;

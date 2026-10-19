@@ -114,5 +114,3 @@ export const CapyContextSlot = ({
     </>
   );
 };
-
-export default CapyContextSlot;

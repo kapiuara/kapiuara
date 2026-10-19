@@ -241,7 +241,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = {
   /** Footer de paginación (modo servidor/presentacional). */
   pagination?: CapyTablePagination;
   /** Reemplaza las filas por un estado de carga. */
-  isLoading?: boolean;
+  loading?: boolean;
   /** Cantidad de filas skeleton durante la carga (default 5). Con `0` se muestra el spinner con `loadingMessage`. */
   loadingRows?: number;
   /** Envuelve la tabla (y su paginación) en una card. Default `false`. */
@@ -422,7 +422,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   onSortChange,
   manualSort = false,
   pagination,
-  isLoading = false,
+  loading = false,
   loadingRows = DEFAULT_LOADING_ROWS,
   card = false,
   emptyMessage = "Sin resultados",
@@ -987,14 +987,14 @@ export function CapyTable<T, K extends keyof T = keyof T>({
             </tr>
           </thead>
           <tbody>
-            {isLoading && (loadingRows > 0 ? skeletonRows : stateRow(loadingMessage, true))}
-            {!isLoading && sortedRows.length === 0 && stateRow(emptyMessage)}
-            {!isLoading && sortedRows.length > 0 && padTop > 0 && (
+            {loading && (loadingRows > 0 ? skeletonRows : stateRow(loadingMessage, true))}
+            {!loading && sortedRows.length === 0 && stateRow(emptyMessage)}
+            {!loading && sortedRows.length > 0 && padTop > 0 && (
               <tr aria-hidden style={{ height: padTop }}>
                 <td colSpan={colSpan} className="capy-table-pad" />
               </tr>
             )}
-            {!isLoading &&
+            {!loading &&
               slice.map((r, i) => {
                 const id = r[keyField];
                 const canSelect = isRowSelectable ? isRowSelectable(r) : true;
@@ -1030,7 +1030,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
                   />
                 );
               })}
-            {!isLoading && sortedRows.length > 0 && padBottom > 0 && (
+            {!loading && sortedRows.length > 0 && padBottom > 0 && (
               <tr aria-hidden style={{ height: padBottom }}>
                 <td colSpan={colSpan} className="capy-table-pad" />
               </tr>
@@ -1061,7 +1061,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
                 <span>{text.rowsPerPage}</span>
                 <CapySelect
                   size="sm"
-                  isSearchable={false}
+                  searchable={false}
                   aria-label={text.rowsPerPage}
                   options={pagination.pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
                   value={String(pagination.pageSize)}
@@ -1254,5 +1254,3 @@ function TableRowImpl<T, Id>({
 }
 
 const TableRow = memo(TableRowImpl) as typeof TableRowImpl;
-
-export default CapyTable;

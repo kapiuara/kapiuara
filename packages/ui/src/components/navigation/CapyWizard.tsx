@@ -158,5 +158,3 @@ export const CapyWizard = ({
     </div>
   );
 };
-
-export default CapyWizard;

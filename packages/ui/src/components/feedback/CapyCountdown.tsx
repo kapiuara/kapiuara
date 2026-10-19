@@ -82,5 +82,3 @@ export function CapyCountdown({
     </CapyTooltip>
   );
 }
-
-export default CapyCountdown;

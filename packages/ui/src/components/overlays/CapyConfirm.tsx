@@ -73,5 +73,3 @@ export const CapyConfirm = ({
     </CapyModal>
   );
 };
-
-export default CapyConfirm;

@@ -41,5 +41,3 @@ export function CapyTag({
     </span>
   );
 }
-
-export default CapyTag;

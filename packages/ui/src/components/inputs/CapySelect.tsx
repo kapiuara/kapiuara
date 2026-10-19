@@ -46,17 +46,17 @@ export type CapySelectSize = "sm" | "md" | "lg";
 
 export interface CapySelectProps<T = unknown> {
   options: CapySelectEntry<T>[];
-  /** Controlado: `string[]` si `isMulti`. */
+  /** Controlado: `string[]` si `multiple`. */
   value?: string | string[] | null;
   /** No controlado: valor inicial. */
   defaultValue?: string | string[] | null;
   onChange?: (value: string | string[] | null) => void;
-  isMulti?: boolean;
+  multiple?: boolean;
   /** Filtrar tipeando. Default `true`. */
-  isSearchable?: boolean;
-  isClearable?: boolean;
-  isDisabled?: boolean;
-  isLoading?: boolean;
+  searchable?: boolean;
+  clearable?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
   /** Default "Seleccionar…". */
   placeholder?: string;
   /** Escala compartida con inputs y botones (misma altura por token). Default `md`. */
@@ -126,11 +126,11 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     value: valueProp,
     defaultValue,
     onChange,
-    isMulti = false,
-    isSearchable = true,
-    isClearable = false,
-    isDisabled = false,
-    isLoading = false,
+    multiple = false,
+    searchable = true,
+    clearable = false,
+    disabled = false,
+    loading = false,
     placeholder = "Seleccionar…",
     size: sizeProp,
     renderOption,
@@ -162,8 +162,8 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
 
   // Controlado-o-interno: si llega `value` manda el padre; si no, estado interno sembrado por `defaultValue`.
   const isControlled = valueProp !== undefined;
-  const [innerValue, setInnerValue] = useState<CapySelectValue>(() => normalizeValue(defaultValue, isMulti));
-  const current = normalizeValue(isControlled ? valueProp : innerValue, isMulti);
+  const [innerValue, setInnerValue] = useState<CapySelectValue>(() => normalizeValue(defaultValue, multiple));
+  const current = normalizeValue(isControlled ? valueProp : innerValue, multiple);
   const currentValues = useMemo(() => normalizeValue(current, true) as string[], [current]);
 
   const [open, setOpen] = useState(false);
@@ -195,19 +195,19 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
 
   const selected = useMemo(() => selectedOptions(options, current), [options, current]);
   const filtered = useMemo(
-    () => (isSearchable ? filterOptions(options, query) : options),
-    [options, query, isSearchable]
+    () => (searchable ? filterOptions(options, query) : options),
+    [options, query, searchable]
   );
   const flat = useMemo(() => flattenOptions(filtered), [filtered]);
   const rows = useMemo(() => indexEntries(filtered), [filtered]);
   const active = activeIndex >= 0 && activeIndex < flat.length ? activeIndex : -1;
 
-  const showMenu = open && !isDisabled;
+  const showMenu = open && !disabled;
   const hasValue = selected.length > 0;
-  const showQuery = isSearchable && query !== "";
-  const message = isLoading ? loadingMessage : flat.length === 0 ? noOptionsMessage : null;
+  const showQuery = searchable && query !== "";
+  const message = loading ? loadingMessage : flat.length === 0 ? noOptionsMessage : null;
 
-  const focusControl = () => (isSearchable ? inputRef.current : comboRef.current)?.focus();
+  const focusControl = () => (searchable ? inputRef.current : comboRef.current)?.focus();
 
   useEffect(
     () => () => {
@@ -218,11 +218,11 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
 
   // Si se deshabilita con el menú abierto, se cierra.
   useEffect(() => {
-    if (isDisabled) {
+    if (disabled) {
       setOpen(false);
       setQuery("");
     }
-  }, [isDisabled]);
+  }, [disabled]);
 
   const commit = useCallback(
     (next: CapySelectValue) => {
@@ -239,20 +239,20 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   }, []);
 
   const openMenu = (edge: "selected" | "first" | "last" = "selected") => {
-    if (isDisabled) return;
+    if (disabled) return;
     setOpen(true);
     setActiveIndex(initialActiveIndex(flat, currentValues, edge));
   };
 
   const choose = (option: CapySelectOption<T>) => {
     if (option.disabled) return;
-    const next = toggleValue(current, option.value, isMulti);
-    if (!isMulti && next === current) {
+    const next = toggleValue(current, option.value, multiple);
+    if (!multiple && next === current) {
       closeMenu();
       return;
     }
     commit(next);
-    if (isMulti) {
+    if (multiple) {
       // Múltiple: el menú sigue abierto y la búsqueda se limpia para elegir otra.
       setQuery("");
       setActiveIndex(initialActiveIndex(flattenOptions(options), [option.value], "selected"));
@@ -267,7 +267,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   };
 
   const clearAll = () => {
-    commit(isMulti ? [] : null);
+    commit(multiple ? [] : null);
     setQuery("");
     focusControl();
   };
@@ -310,7 +310,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   }, [showMenu, active]);
 
   const handleWrapMouseDown = (event: MouseEvent<HTMLDivElement>) => {
-    if (isDisabled) return;
+    if (disabled) return;
     const target = event.target as HTMLElement;
     // El menú está portaleado pero sus eventos de React burbujean hasta acá: un mousedown en una
     // opción no debe cerrar el menú antes de su click (si no, elegir con el mouse no hace nada).
@@ -354,7 +354,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (isDisabled) return;
+    if (disabled) return;
     switch (event.key) {
       case "ArrowDown":
       case "ArrowUp": {
@@ -378,7 +378,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
           event.preventDefault();
           const option = active >= 0 ? flat[active] : undefined;
           if (option) choose(option);
-        } else if (!isSearchable) {
+        } else if (!searchable) {
           event.preventDefault();
           openMenu();
         }
@@ -386,7 +386,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
       }
       case " ": {
         // En el select sin búsqueda la barra espaciadora abre / elige (en el buscador es un carácter más).
-        if (isSearchable) break;
+        if (searchable) break;
         event.preventDefault();
         if (!open) openMenu();
         else {
@@ -409,14 +409,14 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
         break;
       }
       case "Backspace": {
-        if (isMulti && query === "" && currentValues.length > 0) {
+        if (multiple && query === "" && currentValues.length > 0) {
           event.preventDefault();
           removeValue(currentValues[currentValues.length - 1]!);
         }
         break;
       }
       default: {
-        if (!isSearchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        if (!searchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
           event.preventDefault();
           handleTypeahead(event.key);
         }
@@ -467,7 +467,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     ...fieldControlProps(field, {
       id: controlId,
       describedBy: valueTextId,
-      labelable: isSearchable,
+      labelable: searchable,
       ariaLabel
     }),
     "aria-haspopup": "listbox" as const,
@@ -475,8 +475,8 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     "aria-controls": showMenu ? listboxId : undefined,
     "aria-activedescendant": showMenu && active >= 0 ? optionId(active) : undefined,
     "aria-label": ariaLabel,
-    "aria-disabled": isDisabled || undefined,
-    "aria-busy": isLoading || undefined
+    "aria-disabled": disabled || undefined,
+    "aria-busy": loading || undefined
   };
 
   const placeholderNode = !hasValue && !showQuery && (
@@ -488,11 +488,11 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   return (
     <div
       ref={wrapRef}
-      className={selectClasses({ size, open: showMenu, disabled: isDisabled, multi: isMulti, className })}
+      className={selectClasses({ size, open: showMenu, disabled, multi: multiple, className })}
       onMouseDown={handleWrapMouseDown}
     >
       <div className="capysel__values">
-        {isMulti &&
+        {multiple &&
           selected.map((opt) => (
             <span key={opt.value} className="capysel__chip">
               <span className="capysel__chip-label">{opt.label}</span>
@@ -502,7 +502,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
                 data-capysel-action
                 className="capysel__chip-x"
                 aria-label={`${tx.remove} ${opt.label}`}
-                disabled={isDisabled}
+                disabled={disabled}
                 onClick={() => removeValue(opt.value)}
               >
                 <X size={12} strokeWidth={2.6} aria-hidden="true" />
@@ -510,9 +510,9 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
             </span>
           ))}
 
-        {isSearchable ? (
+        {searchable ? (
           <div className="capysel__inputwrap">
-            {!isMulti && hasValue && !showQuery && (
+            {!multiple && hasValue && !showQuery && (
               <span className="capysel__single" aria-hidden="true">
                 {selected[0]?.label}
               </span>
@@ -525,7 +525,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
               className="capysel__input"
               autoComplete="off"
               aria-autocomplete="list"
-              disabled={isDisabled}
+              disabled={disabled}
               value={query}
               onChange={(event) => handleInputChange(event.target.value)}
               onKeyDown={handleKeyDown}
@@ -537,11 +537,11 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
             {...comboAria}
             ref={setComboRef}
             className="capysel__combo"
-            tabIndex={isDisabled ? -1 : 0}
+            tabIndex={disabled ? -1 : 0}
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
           >
-            {!isMulti && hasValue && (
+            {!multiple && hasValue && (
               <span className="capysel__single" aria-hidden="true">
                 {selected[0]?.label}
               </span>
@@ -556,8 +556,8 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
         {displayLabel(selected, placeholder)}
       </span>
 
-      {isLoading && <span className="capysel__spinner capy-spinner capy-spinner--sm" aria-hidden="true" />}
-      {isClearable && hasValue && !isDisabled && (
+      {loading && <span className="capysel__spinner capy-spinner capy-spinner--sm" aria-hidden="true" />}
+      {clearable && hasValue && !disabled && (
         <button
           type="button"
           tabIndex={-1}
@@ -574,7 +574,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
       </span>
 
       {name &&
-        (isMulti ? (
+        (multiple ? (
           currentValues.map((v) => <input key={v} type="hidden" name={name} value={v} />)
         ) : (
           <input type="hidden" name={name} value={(current as string | null) ?? ""} />
@@ -592,12 +592,12 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
             <ul
               id={listboxId}
               role="listbox"
-              aria-multiselectable={isMulti || undefined}
+              aria-multiselectable={multiple || undefined}
               aria-label={ariaLabel}
               className="capysel__list"
-              hidden={flat.length === 0 || isLoading}
+              hidden={flat.length === 0 || loading}
             >
-              {!isLoading &&
+              {!loading &&
                 rows.map((row) =>
                   row.kind === "option" ? (
                     renderItem(row.item)
@@ -624,5 +624,3 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     </div>
   );
 };
-
-export default CapySelect;

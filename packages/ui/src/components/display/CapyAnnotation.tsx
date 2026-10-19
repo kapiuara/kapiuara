@@ -199,5 +199,3 @@ export function CapyAnnotation({
     </span>
   );
 }
-
-export default CapyAnnotation;

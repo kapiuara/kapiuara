@@ -139,5 +139,3 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
     </div>
   );
 };
-
-export default CapyDropdown;

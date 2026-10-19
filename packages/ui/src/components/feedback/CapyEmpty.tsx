@@ -25,5 +25,3 @@ export function CapyEmpty({ icon, title, description, action, className, ...rest
     </div>
   );
 }
-
-export default CapyEmpty;

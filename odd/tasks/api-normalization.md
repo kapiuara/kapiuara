@@ -1,0 +1,60 @@
+# Feature: API normalization before 1.0 (batch 5 of the full roadmap)
+
+## Objective
+
+Make the `@capy/ui` public API consistent before the first consumer (ucugestión) adopts it.
+
+- `ref` as a prop (React 19).
+- Native prop passthrough on every component.
+- Native-style booleans.
+- English identifiers.
+- A typed Select `onChange`.
+- Named exports only.
+
+## Problem / why (explorer audit 2026-10-19)
+
+- 8 input components use `forwardRef`, while Select, DatePicker, Autocomplete and MaskedInput already take `ref` as a prop.
+- 15 components accept no `className`. About 30 more accept `className` but no rest props.
+- Select uses `isMulti`, `isSearchable`, `isClearable`, `isDisabled` and `isLoading`, and Table uses `isLoading`. The rest of the package uses `disabled`, `multiple` and `clearable`.
+- Some public identifiers are in Spanish:
+  - DatePicker `tipo`, with values `"fecha" | "hora"`.
+  - Confirm `variante` (also in `UnsavedGuardDialogProps`).
+  - Loading `mensaje`.
+- Select `onChange(value: string | string[] | null)` forces casts at 9 demo call sites.
+- 71 files have an `export default` that nobody imports.
+
+## Scope / constraints
+
+- Branch `refactor/api-normalization` from `main` (`3b6866b`).
+- **Rename outright, with no deprecated aliases.** The package is private at 0.0.0 and nothing outside `packages/ui` imports it, so TypeScript flags every call site. Record the breaking changes in a new `packages/ui/CHANGELOG.md` under "Unreleased — Breaking (pre-1.0)".
+- Behavior is unchanged apart from the API surface. No runtime deps. Enforce "no default exports" with ESLint's core `no-restricted-syntax` rule, not a new plugin.
+
+## Tasks
+
+- [x] T1. Remove every `export default` in `src/` and add the ESLint rule. Rename the Select and Table booleans (`multiple`, `searchable`, `clearable`, `disabled`, `loading`) and update their call sites.
+- [ ] T2. English identifiers: DatePicker `mode` (`"date" | "time" | "datetime"`, with type `CapyDatePickerMode`), Confirm and UnsavedGuard `variant`, Loading `message`. Type Select's `onChange` as a union keyed on `multiple`, drop the demo casts, and document the onChange convention in CLAUDE.md.
+- [ ] T3. Replace `forwardRef` with a `ref` prop in the 8 input components; keep the overloads on CapyInput.
+- [ ] T4. Native passthrough: the 15 components with no `className` get `className`/`style`/`id` (and rest props when the root is a plain element). The display and feedback components that only take `className` get full rest props. Add a type-level test or a DOM test for the passthrough.
+
+## Acceptance criteria
+
+- `pnpm check` and `pnpm build` are green.
+- No `forwardRef` or `export default` is left in `src/`. No `is*` public booleans and no Spanish public identifiers remain.
+- Demo code has no Select casts, and the CHANGELOG lists every breaking rename.
+
+## Routes
+
+Everything goes to one delegated writer, sequentially, one commit per task. The explorer map is in the scratchpad at `api-map.md`.
+
+## Delivery
+
+Estimated at about 600–800 lines, over the ~400 guideline. Strategy: one PR with one commit per task. The user is away and asked not to be asked, so the chained-PR question is skipped; the per-task commits keep the PR reviewable. Merge is pre-authorized after green CI and an approved review.
+
+## Progress / evidence
+
+- Branch created from `3b6866b`.
+- T1 (delegated writer): 71 `export default` removed via script; `no-restricted-syntax` (`ExportDefaultDeclaration` + `export { x as default }`) scoped to `src/**` in `packages/ui/eslint.config.js`, verified with an eslint stdin probe (error on a default export). Select `multiple`/`searchable`/`clearable`/`disabled`/`loading`, Table `loading`; call sites in Table, Pagination, TableFilter, tests and demo updated. New `packages/ui/CHANGELOG.md`. Test-first exception: pure renames, the existing tests renamed to the new props are the proof. `pnpm check`: green (1036 tests, 3 pre-existing lint warnings).
+
+## Next step
+
+T1.

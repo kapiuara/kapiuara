@@ -91,5 +91,3 @@ export function CapyProgress({
     </div>
   );
 }
-
-export default CapyProgress;

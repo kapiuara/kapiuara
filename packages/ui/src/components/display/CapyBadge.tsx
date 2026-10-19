@@ -50,5 +50,3 @@ export function CapyBadge({
     </span>
   );
 }
-
-export default CapyBadge;

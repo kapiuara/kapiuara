@@ -415,5 +415,3 @@ export const CapyOffcanvas = ({ open, onExited, ...props }: CapyOffcanvasProps) 
     root
   );
 };
-
-export default CapyOffcanvas;

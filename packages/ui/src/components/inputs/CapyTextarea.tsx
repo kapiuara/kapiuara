@@ -135,5 +135,3 @@ export const CapyTextarea = forwardRef<HTMLTextAreaElement, CapyTextareaFieldPro
     </CapyField>
   );
 });
-
-export default CapyTextarea;

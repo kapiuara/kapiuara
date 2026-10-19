@@ -22,5 +22,3 @@ export const CapyIconButton = forwardRef<HTMLButtonElement, CapyIconButtonProps>
     </button>
   );
 });
-
-export default CapyIconButton;

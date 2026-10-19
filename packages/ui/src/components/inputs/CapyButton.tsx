@@ -80,5 +80,3 @@ export const CapyButton = forwardRef<HTMLButtonElement, CapyButtonProps>(functio
     </button>
   );
 });
-
-export default CapyButton;

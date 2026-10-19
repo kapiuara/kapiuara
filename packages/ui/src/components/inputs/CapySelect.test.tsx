@@ -15,7 +15,7 @@ describe("CapySelect mouse (DOM)", () => {
   it("click en una opción del menú portaleado la elige (el mousedown no cierra el menú antes)", async () => {
     const onChange = vi.fn();
     const { user } = renderSuave(
-      <CapySelect aria-label="Letra" isSearchable={false} options={options} onChange={onChange} />
+      <CapySelect aria-label="Letra" searchable={false} options={options} onChange={onChange} />
     );
     await user.click(screen.getByRole("combobox", { name: "Letra" }));
     await user.click(screen.getByRole("option", { name: "Beta" }));
@@ -35,7 +35,7 @@ describe("CapySelect mouse (DOM)", () => {
 describe("CapySelect teclado y ARIA (DOM)", () => {
   const setup = (onChange = vi.fn()) => {
     const utils = renderSuave(
-      <CapySelect aria-label="Letra" isSearchable={false} options={options} onChange={onChange} />
+      <CapySelect aria-label="Letra" searchable={false} options={options} onChange={onChange} />
     );
     return { ...utils, onChange, combo: screen.getByRole("combobox", { name: "Letra" }) };
   };
@@ -83,7 +83,7 @@ describe("CapySelect teclado y ARIA (DOM)", () => {
 
   it("la opción elegida queda aria-selected al reabrir", async () => {
     const { user } = renderSuave(
-      <CapySelect aria-label="Letra" isSearchable={false} options={options} defaultValue="b" />
+      <CapySelect aria-label="Letra" searchable={false} options={options} defaultValue="b" />
     );
     await user.tab();
     await user.keyboard("{ArrowDown}");
@@ -95,7 +95,7 @@ describe("CapySelect teclado y ARIA (DOM)", () => {
     renderSuave(
       <>
         <CapyField label="Carrera">
-          <CapySelect isSearchable={false} options={options} />
+          <CapySelect searchable={false} options={options} />
         </CapyField>
         <CapyField label="Sede">
           <CapySelect options={options} />

@@ -48,7 +48,7 @@ export const InputGroupDemo = () => {
         <div className="demo-ig">
           <CapyInputGroup aria-label="Buscar por columna">
             <CapySelect
-              isSearchable={false}
+              searchable={false}
               aria-label="Columna"
               options={COLUMNAS}
               value={columna}
@@ -81,7 +81,7 @@ export const InputGroupDemo = () => {
               <CapyInput inputMode="decimal" prefix="$" placeholder="0,00" />
               <CapySelect
                 id="demo-ig-moneda"
-                isSearchable={false}
+                searchable={false}
                 aria-label="Moneda"
                 options={MONEDAS}
                 value={moneda}
@@ -122,12 +122,7 @@ export const InputGroupDemo = () => {
               <span className="capy-sizes__tag">{size}</span>
               <div className="demo-ig">
                 <CapyInputGroup size={size} aria-label={`Búsqueda ${size}`}>
-                  <CapySelect
-                    isSearchable={false}
-                    aria-label="Columna"
-                    options={COLUMNAS}
-                    defaultValue="all"
-                  />
+                  <CapySelect searchable={false} aria-label="Columna" options={COLUMNAS} defaultValue="all" />
                   <CapyInput type="search" aria-label="Texto" placeholder="Filtrar…" startIcon={<Search />} />
                   <CapyButton variant="primary">Buscar</CapyButton>
                 </CapyInputGroup>
