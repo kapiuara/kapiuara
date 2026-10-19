@@ -92,6 +92,10 @@
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
 }
+/* El diálogo recibe el foco en cada paso (para anunciarlo); el anillo queda para sus botones. */
+.capy-tour__pop:focus {
+  outline: none;
+}
 .capy-tour__foot-actions {
   display: flex;
   gap: 8px;

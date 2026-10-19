@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextTabId, tabClasses } from "./tabsLogic";
+import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 
 const IDS = ["a", "b", "c"];
 
@@ -30,5 +30,12 @@ describe("tabClasses", () => {
   it("marca la pestaña activa", () => {
     expect(tabClasses(true)).toBe("capy-tab capy-tab--on");
     expect(tabClasses(false)).toBe("capy-tab");
+  });
+});
+
+describe("tabId / tabPanelId", () => {
+  it("derivan ids vinculados de la base y el id de la pestaña", () => {
+    expect(tabId("sec", "datos")).toBe("sec-tab-datos");
+    expect(tabPanelId("sec", "datos")).toBe("sec-panel-datos");
   });
 });

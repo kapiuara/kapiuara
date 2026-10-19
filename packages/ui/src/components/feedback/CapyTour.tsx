@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./feedback.css";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
@@ -11,6 +11,7 @@ import {
   type TourStep
 } from "./tourLogic";
 import { onViewportChange } from "../../hooks/rafThrottle";
+import { trapTabKey } from "../../hooks/focusLogic";
 
 export type CapyTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -38,7 +39,11 @@ export type CapyTourProps = {
   labels?: Partial<CapyTourLabels>;
 };
 
-/** Tour guiado genérico: spotlight + popover, recalcula en resize/scroll, Escape cierra. */
+/**
+ * Tour guiado genérico: spotlight + popover, recalcula en resize/scroll, Escape cierra.
+ * Accesible: el popover es un diálogo modal que recibe el foco en cada paso, atrapa Tab, y al cerrar
+ * el foco vuelve a donde estaba antes de abrir.
+ */
 export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourProps) => {
   const l = { ...DEFAULT_LABELS, ...labels };
   const root = useSuaveRoot();
@@ -46,6 +51,8 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const [anchor, setAnchor] = useState<DOMRect | null>(null);
+  const popRef = useRef<HTMLDivElement>(null);
+  const descId = useId();
 
   const close = useCallback(() => {
     if (markSeen) markTourSeen(typeof markSeen === "string" ? markSeen : undefined);
@@ -74,6 +81,20 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
   }, [open, stepsSig]);
 
   const step = open ? active[i] : undefined;
+
+  // Recordar el foco previo al abrir y devolverlo al cerrar (o desmontar).
+  useLayoutEffect(() => {
+    if (!open) return undefined;
+    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    return () => {
+      if (prev?.isConnected) prev.focus();
+    };
+  }, [open]);
+
+  // Cada paso nuevo enfoca el diálogo: el lector anuncia su título y descripción.
+  useEffect(() => {
+    if (step && root) popRef.current?.focus();
+  }, [step, root]);
 
   // Medir el elemento del paso y seguirlo en resize/scroll.
   useLayoutEffect(() => {
@@ -112,12 +133,24 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
   return createPortal(
     <div className="capy-tour">
       {box && <div className="capy-tour__hl" style={box} />}
-      <div className="capy-tour__pop" style={pop} role="dialog" aria-label={step.title}>
+      <div
+        ref={popRef}
+        className="capy-tour__pop"
+        style={pop}
+        role="dialog"
+        aria-modal="true"
+        aria-label={step.title}
+        aria-describedby={descId}
+        tabIndex={-1}
+        onKeyDown={(e) => trapTabKey(e, popRef.current)}
+      >
         <button type="button" className="capy-tour__x" onClick={close} aria-label={l.close}>
           ×
         </button>
         <div className="capy-tour__title">{step.title}</div>
-        <div className="capy-tour__desc">{step.description}</div>
+        <div className="capy-tour__desc" id={descId}>
+          {step.description}
+        </div>
         <div className="capy-tour__foot">
           <span className="capy-tour__prog">
             {i + 1} {l.of} {active.length}

@@ -17,9 +17,9 @@ export type {
   CapyCollapsiblePanelSide,
   CapyCollapsiblePanelStripItemProps
 } from "./CapyCollapsiblePanel";
-export { CapyTabs } from "./CapyTabs";
-export type { CapyTabItem, CapyTabsProps } from "./CapyTabs";
-export { nextTabId, tabClasses } from "./tabsLogic";
+export { CapyTabPanel, CapyTabs } from "./CapyTabs";
+export type { CapyTabItem, CapyTabPanelProps, CapyTabsProps } from "./CapyTabs";
+export { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 export { CapyBreadcrumb } from "./CapyBreadcrumb";
 export type { CapyBreadcrumbItem, CapyBreadcrumbProps } from "./CapyBreadcrumb";
 export { breadcrumbKinds } from "./breadcrumbLogic";

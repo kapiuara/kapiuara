@@ -87,7 +87,8 @@ export const ConfigDemo = () => {
                 "November",
                 "December"
               ],
-              weekdays: ["M", "T", "W", "T", "F", "S", "S"]
+              weekdays: ["M", "T", "W", "T", "F", "S", "S"],
+              weekdayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
             }}
           />
           <CapyNumberStepper

@@ -1,8 +1,16 @@
-import { useEffect, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type ReactNode,
+  type RefObject
+} from "react";
 import { Bell, LogOut, Settings, User } from "lucide-react";
 import { useCapyTheme, type CapyFontKey, type CapyThemePreference } from "../../hooks/useCapyTheme";
 import { withLabels } from "../labelsLogic";
 import { initialsFrom } from "../display/avatarLogic";
+import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 
 export type CapyAccountMenuUser = {
   name: string;
@@ -24,6 +32,13 @@ export type CapyAccountMenuProps = {
   onLogout?: () => void;
   /** Textos del menú. */
   labels?: Partial<CapyAccountMenuLabels>;
+  /** Id del menú (para el `aria-controls` del disparador). */
+  id?: string;
+  /**
+   * Disparador al que vuelve el foco al cerrar con Escape o al elegir un ítem. Sin él, vuelve al
+   * elemento que tenía el foco al abrir (normalmente el botón que lo abrió).
+   */
+  triggerRef?: RefObject<HTMLElement | null>;
 };
 
 export type CapyAccountMenuLabels = {
@@ -37,6 +52,8 @@ export type CapyAccountMenuLabels = {
   themeSystem: string;
   font: string;
   logout: string;
+  /** Nombre accesible del menú. */
+  menu: string;
 };
 
 export const DEFAULT_ACCOUNT_MENU_LABELS: CapyAccountMenuLabels = {
@@ -48,7 +65,8 @@ export const DEFAULT_ACCOUNT_MENU_LABELS: CapyAccountMenuLabels = {
   themeDark: "Oscuro",
   themeSystem: "Sistema",
   font: "Fuente",
-  logout: "Cerrar sesión"
+  logout: "Cerrar sesión",
+  menu: "Menú de cuenta"
 };
 
 const ICON = { size: 18, strokeWidth: 1.8 } as const;
@@ -60,17 +78,29 @@ const FONT_OPTIONS: ReadonlyArray<{ key: CapyFontKey; label: string }> = [
 
 type SegProps = { label: string; children: ReactNode };
 
-const SegRow = ({ label, children }: SegProps) => (
-  <div className="capy-acct__row">
-    <span style={{ fontWeight: 700, fontSize: 14, color: "var(--capy-ink-2)" }}>{label}</span>
-    <div className="capy-acct__seg">{children}</div>
-  </div>
-);
+/** Fila de opciones exclusivas (tema, fuente): `group` nombrado por su etiqueta, con `menuitemradio`. */
+const SegRow = ({ label, children }: SegProps) => {
+  const labelId = useId();
+  return (
+    <div className="capy-acct__row" role="group" aria-labelledby={labelId}>
+      <span id={labelId} style={{ fontWeight: 700, fontSize: 14, color: "var(--capy-ink-2)" }}>
+        {label}
+      </span>
+      <div className="capy-acct__seg">{children}</div>
+    </div>
+  );
+};
+
+const ITEM_SELECTOR = '[role="menuitem"], [role="menuitemradio"]';
 
 /**
  * Menú de cuenta: popover que nace del botón "Cuenta" del rail. Controlado por
  * `open`; el tema y la fuente se leen y cambian con `useCapyTheme`. Se cierra con
  * click afuera (backdrop) o Escape.
+ * Patrón WAI-ARIA menu button: al abrir enfoca el primer ítem; flechas (con vuelta), Home/End recorren
+ * `menuitem`/`menuitemradio` (modelo compartido `menuKeyboardLogic`); Escape o elegir un ítem cierran y
+ * devuelven el foco al disparador; Tab cierra y deja seguir el foco. El disparador lo pone el consumidor
+ * (con `aria-haspopup="menu"` y `aria-expanded`).
  */
 export function CapyAccountMenu({
   open,
@@ -81,7 +111,9 @@ export function CapyAccountMenu({
   onProfile,
   onConfig,
   onLogout,
-  labels
+  labels,
+  id,
+  triggerRef
 }: CapyAccountMenuProps) {
   const { preference, setPreference, font, setFont } = useCapyTheme();
   const tx = withLabels(DEFAULT_ACCOUNT_MENU_LABELS, labels);
@@ -91,22 +123,64 @@ export function CapyAccountMenu({
     { key: "system", label: tx.themeSystem }
   ];
 
+  const menuRef = useRef<HTMLDivElement>(null);
+  const returnTo = useRef<HTMLElement | null>(null);
+
+  const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []);
+
+  const closeAndReturn = () => {
+    onClose();
+    (triggerRef?.current ?? returnTo.current)?.focus();
+  };
+  const closeRef = useRef(closeAndReturn);
+  closeRef.current = closeAndReturn;
+
+  // Al abrir: recordar quién tenía el foco y enfocar el primer ítem.
+  useEffect(() => {
+    if (!open) return;
+    returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    menuRef.current?.querySelector<HTMLElement>(ITEM_SELECTOR)?.focus();
+  }, [open]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") closeRef.current();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
-  }, [open, onClose]);
+  }, [open]);
 
   if (!open) return null;
 
-  // Cada acción cierra el menú además de ejecutar su callback.
+  // Cada acción cierra el menú (y devuelve el foco al disparador) además de ejecutar su callback.
   const act = (fn?: () => void) => () => {
     fn?.();
-    onClose();
+    closeAndReturn();
   };
+
+  const onMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const intent = menuKeyIntent(e.key);
+    if (intent.kind === "move") {
+      e.preventDefault();
+      const list = items();
+      const next = nextEnabledIndex(
+        focusedMenuIndex(document.activeElement),
+        intent.dir,
+        list.map((_, i) => i)
+      );
+      list[next]?.focus();
+    } else if (intent.kind === "close" && !intent.returnFocus) {
+      // Tab: el ítem enfocado se desmonta al cerrar, así que el foco pasa antes al disparador y el Tab
+      // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
+      (triggerRef?.current ?? returnTo.current)?.focus();
+      onClose();
+    }
+  };
+
+  // Índice de recorrido (`data-menu-index`) en orden visual, para `focusedMenuIndex`.
+  let itemIndex = 0;
+  const itemProps = () => ({ tabIndex: -1, "data-menu-index": itemIndex++ });
 
   return (
     <>
@@ -115,7 +189,14 @@ export function CapyAccountMenu({
         onClick={onClose}
         aria-hidden="true"
       />
-      <div className="capy-acct" role="menu">
+      <div
+        ref={menuRef}
+        id={id}
+        className="capy-acct"
+        role="menu"
+        aria-label={tx.menu}
+        onKeyDown={onMenuKeyDown}
+      >
         <div className="capy-acct__head">
           <span className="capy-acct__av">{user.initials ?? initialsFrom(user.name)}</span>
           <div style={{ minWidth: 0 }}>
@@ -135,7 +216,13 @@ export function CapyAccountMenu({
           </div>
         </div>
         <div style={{ padding: 6 }}>
-          <button type="button" role="menuitem" className="capy-acct__item" onClick={act(onNotifications)}>
+          <button
+            type="button"
+            role="menuitem"
+            {...itemProps()}
+            className="capy-acct__item"
+            onClick={act(onNotifications)}
+          >
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <Bell {...ICON} color="var(--capy-ink-3)" />
               {tx.notifications}
@@ -155,13 +242,25 @@ export function CapyAccountMenu({
               </span>
             )}
           </button>
-          <button type="button" role="menuitem" className="capy-acct__item" onClick={act(onProfile)}>
+          <button
+            type="button"
+            role="menuitem"
+            {...itemProps()}
+            className="capy-acct__item"
+            onClick={act(onProfile)}
+          >
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <User {...ICON} color="var(--capy-ink-3)" />
               {tx.profile}
             </span>
           </button>
-          <button type="button" role="menuitem" className="capy-acct__item" onClick={act(onConfig)}>
+          <button
+            type="button"
+            role="menuitem"
+            {...itemProps()}
+            className="capy-acct__item"
+            onClick={act(onConfig)}
+          >
             <span style={{ display: "flex", alignItems: "center", gap: 11 }}>
               <Settings {...ICON} color="var(--capy-ink-3)" />
               {tx.config}
@@ -172,8 +271,10 @@ export function CapyAccountMenu({
               <button
                 key={o.key}
                 type="button"
+                role="menuitemradio"
+                {...itemProps()}
                 className={preference === o.key ? "on" : ""}
-                aria-pressed={preference === o.key}
+                aria-checked={preference === o.key}
                 onClick={() => setPreference(o.key)}
               >
                 {o.label}
@@ -185,18 +286,21 @@ export function CapyAccountMenu({
               <button
                 key={o.key}
                 type="button"
+                role="menuitemradio"
+                {...itemProps()}
                 className={font === o.key ? "on" : ""}
-                aria-pressed={font === o.key}
+                aria-checked={font === o.key}
                 onClick={() => setFont(o.key)}
               >
                 {o.label}
               </button>
             ))}
           </SegRow>
-          <div style={{ height: 1, background: "var(--capy-divider)", margin: "4px 8px" }} />
+          <div role="separator" style={{ height: 1, background: "var(--capy-divider)", margin: "4px 8px" }} />
           <button
             type="button"
             role="menuitem"
+            {...itemProps()}
             className="capy-acct__item"
             style={{ color: "var(--capy-danger)" }}
             onClick={act(onLogout)}

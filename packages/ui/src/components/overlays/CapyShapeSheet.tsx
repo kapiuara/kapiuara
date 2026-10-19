@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./overlays.css";
 import { withLabels } from "../labelsLogic";
+import { focusableWithin } from "../../hooks/focusLogic";
 
 export type CapyShapeSheetProps = {
   /** Título del panel abierto. */
@@ -27,7 +28,8 @@ export const isOutsideTarget = (root: Node | null, target: EventTarget | null): 
 
 /**
  * "Container transform": el FAB circular se TRANSFORMA en panel (tamaño + radio + color).
- * Cierra con el botón, con click fuera y con Escape.
+ * Cierra con el botón, con click fuera y con Escape. El panel es un diálogo no modal: al abrir el foco
+ * va al primer enfocable del contenido (o al panel) y al cerrar con el botón o Escape vuelve al FAB.
  */
 export type CapyShapeSheetLabels = { close: string };
 
@@ -43,7 +45,26 @@ export const CapyShapeSheet = ({
 }: CapyShapeSheetProps) => {
   const tx = withLabels(DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
+  const fabRef = useRef<HTMLButtonElement>(null);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const [open, setOpen] = useState(false);
+  // Al cerrar con el botón o Escape el foco vuelve al FAB; con click fuera no se lo roba al destino.
+  const restoreFocus = useRef(false);
+  const dismiss = () => {
+    restoreFocus.current = true;
+    setOpen(false);
+  };
+
+  useEffect(() => {
+    if (open) {
+      (focusableWithin(bodyRef.current)[0] ?? sheetRef.current)?.focus();
+    } else if (restoreFocus.current) {
+      restoreFocus.current = false;
+      fabRef.current?.focus();
+    }
+  }, [open]);
 
   useEffect(() => {
     if (!open) return undefined;
@@ -51,7 +72,10 @@ export const CapyShapeSheet = ({
       if (isOutsideTarget(rootRef.current, e.target)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (isDismissKey(e.key)) setOpen(false);
+      if (isDismissKey(e.key)) {
+        restoreFocus.current = true;
+        setOpen(false);
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -69,6 +93,7 @@ export const CapyShapeSheet = ({
       style={open ? { width, height } : undefined}
     >
       <button
+        ref={fabRef}
         type="button"
         className="capy-shape__fab"
         inert={open}
@@ -79,19 +104,25 @@ export const CapyShapeSheet = ({
         <Plus size={22} strokeWidth={2.4} />
       </button>
 
-      <div className="capy-shape__sheet" inert={!open}>
+      <div
+        ref={sheetRef}
+        className="capy-shape__sheet"
+        inert={!open}
+        role="dialog"
+        aria-labelledby={titleId}
+        tabIndex={-1}
+      >
         <div className="capy-shape__head">
-          <span className="capy-shape__title">{title}</span>
-          <button
-            type="button"
-            className="capy-shape__close"
-            onClick={() => setOpen(false)}
-            aria-label={tx.close}
-          >
+          <span className="capy-shape__title" id={titleId}>
+            {title}
+          </span>
+          <button type="button" className="capy-shape__close" onClick={dismiss} aria-label={tx.close}>
             <Minus size={16} strokeWidth={2.4} />
           </button>
         </div>
-        <div className="capy-shape__body">{children}</div>
+        <div className="capy-shape__body" ref={bodyRef}>
+          {children}
+        </div>
       </div>
     </div>
   );

@@ -32,6 +32,22 @@
 .capy-photo-thumb {
   cursor: zoom-in;
   display: inline-flex;
+  /* Es un <button>: sin estilos de botón, se ve como su contenido (y no se estira en un flex). */
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  border-radius: 999px;
+}
+.capy-photo-thumb:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: 2px;
+}
+.capy-photo-overlay:focus {
+  outline: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .capy-photo-overlay,
@@ -41,6 +57,10 @@
 }
 
 /* ---------- CapyShapeSheet ---------- */
+/* El panel recibe el foco al abrir si su contenido no tiene enfocables; sin anillo sobre el contenedor. */
+.capy-shape__sheet:focus {
+  outline: none;
+}
 .capy-shape {
   max-width: 100%;
 }

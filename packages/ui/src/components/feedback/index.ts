@@ -1,6 +1,6 @@
 // Feedback · alertas, toasts, skeleton, fab, tour…
-export { CapyAlert } from "./CapyAlert";
-export type { CapyAlertProps, CapyAlertVariant } from "./CapyAlert";
+export { CapyAlert, alertRole } from "./CapyAlert";
+export type { CapyAlertProps, CapyAlertRole, CapyAlertVariant } from "./CapyAlert";
 export { CapyToastContainer } from "./CapyToastContainer";
 export type { CapyToastContainerProps } from "./CapyToastContainer";
 export { capyToast, toastStore, createToastStore } from "./toastStore";
