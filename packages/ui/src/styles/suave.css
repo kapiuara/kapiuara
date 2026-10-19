@@ -2169,6 +2169,11 @@
   .capy-acct__item:hover {
     background: var(--capy-surface);
   }
+  .capy-acct__item:focus-visible,
+  .capy-acct__seg button:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: -2px;
+  }
   .capy-acct__item svg {
     flex: none;
   }

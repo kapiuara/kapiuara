@@ -5,11 +5,13 @@ import {
   useRef,
   useState,
   type CSSProperties,
-  type MouseEvent,
+  type SyntheticEvent,
   type ReactNode
 } from "react";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { trapTabKey } from "../../hooks/focusLogic";
+import { withLabels } from "../labelsLogic";
 import { OverlayPortal } from "./overlayPortal";
 import "./overlays.css";
 
@@ -26,7 +28,17 @@ export type CapyPhotoViewProps = {
   bg?: string;
   /** Color del texto del visor agrandado. */
   ink?: string;
+  /**
+   * Nombre accesible del thumbnail (botón) y del visor (diálogo). Sin él, el botón se nombra por su
+   * contenido (alt de la `<img>` o texto) y el visor usa `labels.viewer`.
+   */
+  label?: string;
+  labels?: Partial<CapyPhotoViewLabels>;
 };
+
+export type CapyPhotoViewLabels = { viewer: string };
+
+export const DEFAULT_PHOTO_VIEW_LABELS: CapyPhotoViewLabels = { viewer: "Foto ampliada" };
 
 type Rect = Pick<DOMRect, "top" | "left" | "width" | "height">;
 type Viewport = { width: number; height: number };
@@ -92,19 +104,28 @@ export const photoFlyStyle = (
   };
 };
 
-/** Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece. */
+/**
+ * Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece.
+ * El thumbnail es un botón; el visor es un diálogo modal (foco adentro, Tab atrapado, Escape o click
+ * cierran) y al cerrar el foco vuelve al thumbnail.
+ */
 export const CapyPhotoView = ({
   children,
   content,
   bg = "var(--capy-primary-soft)",
-  ink = "var(--capy-primary-ink)"
+  ink = "var(--capy-primary-ink)",
+  label,
+  labels
 }: CapyPhotoViewProps) => {
-  const thumbRef = useRef<HTMLSpanElement>(null);
+  const tx = withLabels(DEFAULT_PHOTO_VIEW_LABELS, labels);
+  const thumbRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const wasOpened = useRef(false);
   const [state, dispatch] = useReducer(photoViewReducer, "closed");
   const [rect, setRect] = useState<Rect | null>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
-  const open = (e: MouseEvent) => {
+  const open = (e: SyntheticEvent) => {
     e.stopPropagation();
     const el = thumbRef.current;
     if (!el) return;
@@ -112,7 +133,7 @@ export const CapyPhotoView = ({
     setRoot(resolveSuaveRoot(el));
     dispatch("open");
   };
-  const close = (e: MouseEvent) => {
+  const close = (e: SyntheticEvent) => {
     e.stopPropagation();
     dispatch("close");
   };
@@ -138,6 +159,12 @@ export const CapyPhotoView = ({
     if (state === "closed") {
       setRect(null);
       setRoot(null);
+      // Devolver el foco al thumbnail sólo tras un cierre (no en el montaje inicial).
+      if (wasOpened.current) thumbRef.current?.focus();
+      wasOpened.current = false;
+    } else if (state === "opening") {
+      wasOpened.current = true;
+      dialogRef.current?.focus();
     }
   }, [state]);
 
@@ -149,12 +176,33 @@ export const CapyPhotoView = ({
 
   return (
     <>
-      <span ref={thumbRef} onClick={open} className="capy-photo-thumb">
+      <button
+        ref={thumbRef}
+        type="button"
+        onClick={open}
+        className="capy-photo-thumb"
+        aria-label={label}
+        aria-haspopup="dialog"
+      >
         {children}
-      </span>
+      </button>
       {state !== "closed" && (
         <OverlayPortal root={root}>
-          <div className={`capy-photo-overlay${state === "open" ? " is-open" : ""}`} onClick={close}>
+          <div
+            ref={dialogRef}
+            className={`capy-photo-overlay${state === "open" ? " is-open" : ""}`}
+            role="dialog"
+            aria-modal="true"
+            aria-label={label ?? tx.viewer}
+            tabIndex={-1}
+            onClick={close}
+            onKeyDown={(e) => {
+              if (e.key === "Escape") {
+                e.preventDefault();
+                close(e);
+              } else trapTabKey(e, dialogRef.current);
+            }}
+          >
             {/* geometría/colores dinámicos (rect del thumbnail + props): el único inline inevitable */}
             <div
               className="capy-photo-fly"

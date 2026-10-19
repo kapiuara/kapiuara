@@ -1,0 +1,85 @@
+import { screen, waitFor } from "@testing-library/react";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderSuave } from "../../test/renderSuave";
+import { CapyTour } from "./CapyTour";
+
+const STEPS = [
+  { element: "#paso-a", title: "Primero", description: "Este es el primer paso" },
+  { element: "#paso-b", title: "Segundo", description: "Este es el segundo paso" }
+];
+
+const Owner = ({ onClose }: { onClose?: () => void }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Iniciar tour
+      </button>
+      <div id="paso-a">A</div>
+      <div id="paso-b">B</div>
+      <CapyTour
+        steps={STEPS}
+        open={open}
+        onClose={() => {
+          setOpen(false);
+          onClose?.();
+        }}
+      />
+    </>
+  );
+};
+
+describe("CapyTour (DOM)", () => {
+  it("al abrir y en cada paso el foco va al diálogo del tour", async () => {
+    const { user } = renderSuave(<Owner />);
+    await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
+    const first = await screen.findByRole("dialog", { name: "Primero" });
+    await waitFor(() => expect(first).toHaveFocus());
+    expect(first).toHaveAccessibleDescription("Este es el primer paso");
+    await user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await waitFor(() => expect(screen.getByRole("dialog", { name: "Segundo" })).toHaveFocus());
+  });
+
+  it("Tab queda atrapado dentro del diálogo", async () => {
+    const { user } = renderSuave(<Owner />);
+    await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
+    const dialog = await screen.findByRole("dialog", { name: "Primero" });
+    await waitFor(() => expect(dialog).toHaveFocus());
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Siguiente" })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Cerrar" })).toHaveFocus();
+    await user.tab({ shift: true });
+    expect(screen.getByRole("button", { name: "Siguiente" })).toHaveFocus();
+  });
+
+  it("Escape cierra y el foco vuelve a quien abrió el tour", async () => {
+    const onClose = vi.fn();
+    const { user } = renderSuave(<Owner onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
+    await screen.findByRole("dialog");
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalled();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Iniciar tour" })).toHaveFocus();
+  });
+
+  it("al terminar con Listo el foco vuelve a quien abrió el tour", async () => {
+    const { user } = renderSuave(<Owner />);
+    await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
+    await user.click(await screen.findByRole("button", { name: "Siguiente" }));
+    await user.click(screen.getByRole("button", { name: "Listo" }));
+    expect(screen.getByRole("button", { name: "Iniciar tour" })).toHaveFocus();
+  });
+
+  it("no tiene violaciones de axe", async () => {
+    const { user } = renderSuave(<Owner />);
+    await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
+    await screen.findByRole("dialog");
+    expect(await axe(document.body)).toHaveNoViolations();
+  });
+});
