@@ -29,13 +29,18 @@
   font-size: var(--capy-fs-base);
   color: var(--capy-ink-3);
 }
+/* El layout responde al ancho disponible (no al viewport): con rail y panel contextual abiertos,
+   a 1440px quedan ~1030px. Por debajo de 980px la tabla no entra al lado del panel y éste baja. */
+.capy-suave .acta {
+  container-type: inline-size;
+}
 .capy-suave .acta__layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 300px;
+  grid-template-columns: minmax(0, 1fr) 260px;
   gap: var(--capy-space-9);
   align-items: start;
 }
-@media (max-width: 960px) {
+@container (max-width: 980px) {
   .capy-suave .acta__layout {
     grid-template-columns: 1fr;
   }
