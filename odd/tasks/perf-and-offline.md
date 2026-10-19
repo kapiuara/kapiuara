@@ -50,5 +50,14 @@ All tasks delegated to one writer, sequential, one commit per task.
   - Headless: initial none → forceOffline → `--offline` role=status/aria-live=polite with default copy → off → `--restored` → hidden after 3.6 s. CDP `Network.emulateNetworkConditions offline` → banner offline + `useOnlineStatus` online:false; back online → restored.
 - Final gates: root `pnpm check` exit 0 (access 23 tests, ui 781 tests, 3 pre-existing lint warnings; a first run hit vitest worker-start timeouts under machine load, the rerun was clean). Root `pnpm build` exit 0. Button-only consumer still 579 B / 330 B gz.
 
+- `dab54e2` (parent, inline): `CapyMenuButton` → `onViewportChange(update)`; `MONOREPO.md` describes the per-module build. Root `pnpm check` exit 0 (access 23, ui 781).
+- Native review (1 lens, reliability, consent granted) over `fa0ba60..dab54e2`: **approved**, acknowledged (lineage `review-855582d916bf8762`, authority burned).
+
+## Follow-ups (advisory review findings)
+- WARNING: `CapyTable.tsx:709` — during a drag, `paintDraft` compares sticky `left` against the committed value, not the last painted one → a later sticky column can keep a stale `left` for a frame sequence when an earlier one shrinks back.
+- SUGGESTION: `CapyTable.tsx:714` — `clearDraft` restores the cssText saved at first paint; a React re-render mid-drag with new inline styles would be overwritten.
+- SUGGESTION: `rafThrottle.test.ts:74-81` — the "no requestAnimationFrame" fallback test never removes rAF.
+- SUGGESTION: `CapyOfflineBanner.tsx:49-57` — restored→hidden timer, `forceOffline`, `showRestored` untested at component level.
+
 ## Next step
-Review the slice; follow-up: `CapyMenuButton` → `onViewportChange`; `MONOREPO.md` still mentions `dist/suave.js`.
+Push/PR are the user's call. Next: fix the sticky-left drag follow-up; DOM + a11y tests batch.
