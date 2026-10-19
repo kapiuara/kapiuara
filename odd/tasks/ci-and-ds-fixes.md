@@ -38,5 +38,13 @@ Strategy `ask-on-risk`; forecast ~300 authored lines → single PR from `chore/c
 - T2 done in `dee2e5b`. Tooltip: tokens `--capy-tip-bg/--capy-tip-fg` (light `#2a2740`/`#fff` unchanged; dark = `--capy-ink`/`--capy-bg`); headless Chrome computed colors: light rgb(42,39,64)/rgb(255,255,255), dark rgb(236,233,247)/rgb(20,18,29). No RED for CSS (no CSS test runner; checked headless instead). Provider: resolver in ref + `createLatestLoader` (sequence id, dispose on unmount) + `error` in context; `ready` turns true after the first settle, even on error. Helper lives in `context.tsx` because a separate `*Logic.ts` file was outside the authorized edit surface. RED against the original `context.tsx`: 8 failed / 13 passed (incl. "expected vi.fn() to be called 1 times, but got 3 times", "expected false to be true" for ready on rejection). GREEN: 21/21. jsdom added as an `@capy/access` devDep for the provider tests. `pnpm check`: exit 0.
 - T3 done in `3f50d79`. Media queries at 768px (shell breakpoint); new token `--capy-rail-bar-h: 88px` (rail bar measured at 86px in a 360px mobile emulation). Headless Chrome 360x740 against the running demo: account menu left 8 / right 352, bottom 644 < rail top 654, scrollWidth 360; vertical wizard flex-direction column, rail 300px, main 300px (before: row, rail 200px); detail body single column, scrollWidth 360 (the demo already collapsed it at ≤1100px, so this route does not isolate the new DS rule). `pnpm check` + `pnpm build`: exit 0.
 
+- Native review (4 lenses, consent granted) over `main..HEAD` at 6f1959d: **approved** and acknowledged (lineage `review-1b5e08b2ef7cc717`, authority burned). Parent spot check: `pnpm check` exit 0 (ui 737, access 21 tests).
+
+## Follow-ups (advisory review findings, not in this batch)
+- WARNING: a failed `reload()` keeps the previous snapshot (`packages/access/src/context.tsx:97-101`), so after a user switch the old user's permissions stay granted. Should fail closed.
+- WARNING: `packages/access/README.md:35-37` contradicts the error semantics.
+- SUGGESTION: explicit `permissions: contents: read` in CI; `--capy-rail-bar-h` is a measured constant; `reload` has no in-flight signal; rename the load-state variable at `context.tsx:90`.
+- ESLint/Prettier for `@capy/access` and `@capy/tokens` (needs devDeps/config).
+
 ## Next step
-Review the branch; push/PR is the user's call. Follow-up: lint/format for access/tokens (needs devDeps/config).
+Decide on the follow-ups (reload fail-closed recommended); push/PR is the user's call.
