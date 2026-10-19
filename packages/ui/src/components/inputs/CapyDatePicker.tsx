@@ -43,7 +43,7 @@ export type CapyDatePickerProps = {
 };
 
 const DEFAULT_PLACEHOLDER: Record<CapyDatePickerMode, string> = {
-  date: "dd//mm/aaaa",
+  date: "dd/mm/aaaa",
   time: "hh:mm",
   datetime: "dd/mm/aaaa hh:mm"
 };

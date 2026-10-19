@@ -10,8 +10,11 @@ import "./feedback.css";
 
 export type CapyProgressSize = "sm" | "md" | "lg";
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `role="progressbar"` es del indicador. */
-export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+/**
+ * Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor; el `role="progressbar"` y su
+ * nombre son del indicador: se nombra con `label` o `ariaLabel` (por eso `aria-label` nativo no se acepta).
+ */
+export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "aria-label"> & {
   /** Avance 0–100 (se clampa). */
   value: number;
   variant?: "bar" | "circle";

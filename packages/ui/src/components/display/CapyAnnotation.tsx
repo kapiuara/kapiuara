@@ -18,14 +18,16 @@ import {
 } from "./annotationLogic";
 import "./CapyAnnotation.css";
 import { usePlacement } from "../../hooks/usePlacement";
+import { joinIds } from "../inputs/fieldLogic";
 
 /**
- * Atributos nativos (`id`, `style`, `data-*`…) van al término resaltado (el `<span>`/`<button>` que lleva
- * `className`); el foco, el teclado y `onClick` son propios.
+ * Atributos nativos (`id`, `style`, `data-*`, handlers de mouse…) van al término resaltado (el `<span>`/`<button>`
+ * que lleva `className`); el foco, el teclado, `onClick` y el nombre (`ariaLabel`) son propios. Un `aria-describedby`
+ * propio se suma al del popover.
  */
 export type CapyAnnotationProps = Omit<
   HTMLAttributes<HTMLElement>,
-  "children" | "onClick" | "onKeyDown" | "onFocus" | "onBlur" | "tabIndex" | "popover"
+  "children" | "onClick" | "onKeyDown" | "onFocus" | "onBlur" | "tabIndex" | "popover" | "aria-label"
 > & {
   /** El término resaltado (inline). */
   children: ReactNode;
@@ -148,7 +150,8 @@ export function CapyAnnotation({
     className: classes,
     onKeyDown,
     onClick,
-    "aria-label": ariaLabel,
+    // Sólo si se pasa: un aria-label nativo que llegue igual (atributo con guion en JSX) no se borra.
+    ...(ariaLabel !== undefined && { "aria-label": ariaLabel }),
     "data-dismissed": dismissed ? "" : undefined
   };
 
@@ -175,7 +178,7 @@ export function CapyAnnotation({
   const popProps = {
     ...common,
     ref: termRef as never,
-    "aria-describedby": open ? id : undefined,
+    "aria-describedby": joinIds(rest["aria-describedby"], open && id),
     onFocus: show,
     onBlur
   };
