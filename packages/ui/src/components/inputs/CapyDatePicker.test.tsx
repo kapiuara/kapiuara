@@ -180,3 +180,45 @@ describe("CapyDateRangePicker (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("Popover del date picker: da vuelta sin lugar abajo", () => {
+  // Los spies son del prototipo: se restauran aunque falle una aserción.
+  afterEach(() => vi.restoreAllMocks());
+
+  const stubLayout = (fieldTop: number) => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockImplementation(function (this: HTMLElement) {
+      const top = this.classList.contains("capy-dp__field") ? fieldTop : 0;
+      return {
+        top,
+        bottom: top + 36,
+        left: 20,
+        right: 300,
+        width: 280,
+        height: 36,
+        x: 20,
+        y: top
+      } as DOMRect;
+    });
+    vi.spyOn(HTMLElement.prototype, "offsetHeight", "get").mockImplementation(function (this: HTMLElement) {
+      return this.classList.contains("capy-dp__pop") ? 320 : 0;
+    });
+  };
+
+  it("abajo con lugar: sin modificador", async () => {
+    stubLayout(100);
+    const { user, container } = renderSuave(<Owner />);
+    await openWithButton(user);
+    expect(container.querySelector(".capy-dp__pop")).not.toHaveClass("capy-dp__pop--up");
+  });
+
+  it("pegado al borde inferior: abre hacia arriba (date y range)", async () => {
+    stubLayout(window.innerHeight - 50);
+    const { user, container, unmount } = renderSuave(<Owner />);
+    await openWithButton(user);
+    expect(container.querySelector(".capy-dp__pop")).toHaveClass("capy-dp__pop--up");
+    unmount();
+    const range = renderSuave(<CapyDateRangePicker aria-label="Rango" value={{ from: null, to: null }} />);
+    await range.user.click(screen.getByRole("button", { name: "Abrir selector" }));
+    expect(range.container.querySelector(".capy-dp__pop")).toHaveClass("capy-dp__pop--up");
+  });
+});

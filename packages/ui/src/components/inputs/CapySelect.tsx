@@ -23,7 +23,6 @@ import {
   initialActiveIndex,
   nextActiveIndex,
   normalizeValue,
-  placeMenu,
   selectedOptions,
   toggleValue,
   type CapySelectEntry,
@@ -31,7 +30,7 @@ import {
   type CapySelectOption,
   type CapySelectValue,
   type IndexedOption,
-  type MenuPlacement
+  SELECT_MENU_PLACEMENT
 } from "./selectLogic";
 import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
@@ -39,7 +38,7 @@ import "./CapySelect.css";
 import { withLabels } from "../labelsLogic";
 import { useCapyInputGroup } from "./CapyInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
-import { onViewportChange } from "../../hooks/rafThrottle";
+import { usePlacement } from "../../hooks/usePlacement";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
 
@@ -170,7 +169,6 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [menuPos, setMenuPos] = useState<MenuPlacement>({ top: 0, left: 0, width: 0, placement: "bottom" });
 
   const wrapRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
@@ -274,25 +272,23 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
     focusControl();
   };
 
-  // Menú portaleado (fixed, coordenadas de viewport): se mide al abrir y en cada scroll (capture: scrollers
-  // anidados) / resize. Se da vuelta hacia arriba si abajo no entra.
+  // Menú portaleado (fixed, coordenadas de viewport) con el motor único: se mide al abrir, con scroll
+  // (capture: scrollers anidados) / resize y cambios de tamaño. Se da vuelta hacia arriba si abajo no entra.
+  const {
+    placement: menuPlace,
+    style: menuStyle,
+    update: updateMenu
+  } = usePlacement({
+    open: showMenu,
+    anchor: wrapRef,
+    floatingRef: menuRef,
+    ...SELECT_MENU_PLACEMENT,
+    offset: MENU_GAP
+  });
+  // Cambió la cantidad de filas o el mensaje: el alto del menú cambia.
   useLayoutEffect(() => {
-    if (!showMenu) return;
-    const update = () => {
-      const wrap = wrapRef.current;
-      if (!wrap) return;
-      setMenuPos(
-        placeMenu(
-          wrap.getBoundingClientRect(),
-          menuRef.current?.offsetHeight ?? 0,
-          window.innerHeight,
-          MENU_GAP
-        )
-      );
-    };
-    update();
-    return onViewportChange(update);
-  }, [showMenu, flat.length, message]);
+    if (showMenu) updateMenu();
+  }, [showMenu, flat.length, message, updateMenu]);
 
   // Cierre por click fuera (el menú está portaleado, así que no es hijo del wrapper en el DOM).
   useEffect(() => {
@@ -589,8 +585,8 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
           // mousedown prevenido: elegir una opción nunca le saca el foco al control antes del click.
           <div
             ref={menuRef}
-            className={`capysel__menu capysel__menu--${menuPos.placement}${group ? " capysel__menu--hug" : ""}`}
-            style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
+            className={`capysel__menu capysel__menu--${menuPlace?.side === "top" ? "top" : "bottom"}${group ? " capysel__menu--hug" : ""}`}
+            style={menuStyle}
             onMouseDown={(event) => event.preventDefault()}
           >
             <ul

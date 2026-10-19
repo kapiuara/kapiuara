@@ -35,12 +35,16 @@ export { CapyCommandPalette } from "./CapyCommandPalette";
 export type { CapyCommand, CapyCommandGroup, CapyCommandPaletteProps } from "./CapyCommandPalette";
 export { CapyPopover } from "./CapyPopover";
 export type { CapyPopoverProps } from "./CapyPopover";
-export { isOutsidePopover, placePopover } from "./popoverLogic";
+export { isOutsidePopover, placePopover, samePlacement, shiftIntoView } from "./popoverLogic";
 export type {
   PlacePopoverOptions,
   PopoverAlign,
+  PopoverAnchor,
+  PopoverFlip,
   PopoverPlacement,
+  PopoverPoint,
   PopoverRect,
   PopoverSide,
-  PopoverSize
+  PopoverSize,
+  PopoverWidth
 } from "./popoverLogic";

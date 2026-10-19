@@ -11,16 +11,10 @@ import {
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
-import { onViewportChange } from "../../hooks/rafThrottle";
+import { usePlacement } from "../../hooks/usePlacement";
 import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
 import type { CapyContextMenuItem } from "./CapyContextMenu";
-import {
-  clampMenuLeft,
-  nextMenuIndex,
-  placeActionMenu,
-  type MenuButtonPlacement,
-  type MenuNavKey
-} from "./menuButtonLogic";
+import { ACTION_MENU_PLACEMENT, nextMenuIndex, type MenuNavKey } from "./menuButtonLogic";
 import "./overlays.css";
 
 export type CapyMenuButtonProps = {
@@ -50,7 +44,6 @@ export const CapyMenuButton = ({
 }: CapyMenuButtonProps) => {
   const menuId = useId();
   const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState<MenuButtonPlacement>({ top: 0, left: 0, placement: "bottom" });
   const wrapRef = useRef<HTMLSpanElement>(null);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
@@ -64,27 +57,25 @@ export const CapyMenuButton = ({
     menuRef.current?.querySelector<HTMLElement>(`[data-menu-index="${index}"]`)?.focus();
   };
 
-  // Measure on open and on every scroll (capture: nested scrollers) / resize.
+  // Shared engine: measured on open, on every scroll (capture: nested scrollers) / resize and size change.
+  // Same rule as `placeActionMenu` plus the horizontal clamp (`shift`). Not hidden while unmeasured: the
+  // first item takes focus on open.
+  const {
+    placement: pos,
+    style,
+    update
+  } = usePlacement({
+    open,
+    anchor: btnRef,
+    floatingRef: menuRef,
+    ...ACTION_MENU_PLACEMENT,
+    side: drop === "up" ? "top" : "bottom",
+    offset: MENU_GAP,
+    hideUntilPlaced: false
+  });
   useLayoutEffect(() => {
-    if (!open) return;
-    const update = () => {
-      const btn = btnRef.current;
-      if (!btn) return;
-      const placed = placeActionMenu(
-        btn.getBoundingClientRect(),
-        { width: menuRef.current?.offsetWidth ?? 0, height: menuRef.current?.offsetHeight ?? 0 },
-        { width: window.innerWidth, height: window.innerHeight },
-        MENU_GAP,
-        drop
-      );
-      setPos({
-        ...placed,
-        left: clampMenuLeft(placed.left, menuRef.current?.offsetWidth ?? 0, window.innerWidth)
-      });
-    };
-    update();
-    return onViewportChange(update);
-  }, [open, drop, items.length]);
+    if (open) update();
+  }, [open, items.length, update]);
 
   // Outside click: the menu is portaled, so it is not a DOM child of the wrapper.
   useEffect(() => {
@@ -160,8 +151,8 @@ export const CapyMenuButton = ({
             ref={menuRef}
             id={menuId}
             role="menu"
-            className={`capy-ctxmenu capy-menubtn__menu capy-menubtn__menu--${pos.placement} capy-menubtn__menu--${pos.align ?? "left"}`}
-            style={{ top: pos.top, left: pos.left }}
+            className={`capy-ctxmenu capy-menubtn__menu capy-menubtn__menu--${pos?.side === "top" ? "top" : "bottom"} capy-menubtn__menu--${pos?.align === "end" ? "right" : "left"}`}
+            style={style}
             onKeyDown={onMenuKeyDown}
           >
             {items.map((it, i) =>

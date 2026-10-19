@@ -9,6 +9,7 @@ import {
   menuPositionFrom,
   moveActiveIndex,
   normalizeText,
+  placeAutocompleteMenu,
   shouldOpen
 } from "./autocompleteLogic";
 
@@ -185,5 +186,23 @@ describe("menuPositionFrom", () => {
     expect(menuPositionFrom({ left: -20, bottom: -4, width: -10 }).width).toBe(0);
     expect(menuPositionFrom({ left: 0, bottom: 0, width: Number.NaN }).width).toBe(0);
     expect(menuPositionFrom({ left: -20, bottom: -4, width: 10 })).toEqual({ top: -4, left: -20, width: 10 });
+  });
+});
+
+describe("placeAutocompleteMenu (flip intencional)", () => {
+  const rect = { top: 700, bottom: 730, left: 40, width: 300 };
+  it("abajo cuando entra", () => {
+    expect(placeAutocompleteMenu({ ...rect, top: 100, bottom: 130 }, 200, 800, 6)).toEqual({
+      top: 136,
+      left: 40,
+      width: 300,
+      side: "bottom"
+    });
+  });
+  it("sin lugar abajo y más lugar arriba: abre hacia arriba", () => {
+    expect(placeAutocompleteMenu(rect, 200, 800, 6)).toEqual({ top: 494, left: 40, width: 300, side: "top" });
+  });
+  it("sin medir (alto 0) no da vuelta", () => {
+    expect(placeAutocompleteMenu(rect, 0, 800, 6).side).toBe("bottom");
   });
 });
