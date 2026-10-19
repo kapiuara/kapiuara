@@ -11,6 +11,7 @@ export { CapyFab } from "./CapyFab";
 export type { CapyFabAction, CapyFabPlacement, CapyFabProps } from "./CapyFab";
 export { CapyTour, useCapyTour } from "./CapyTour";
 export type { CapyTourLabels, CapyTourProps } from "./CapyTour";
+export { TOUR_STORAGE_KEY, tourStorageKey } from "./tourLogic";
 export type { TourStep } from "./tourLogic";
 export { CapyProgress } from "./CapyProgress";
 export type { CapyProgressProps, CapyProgressSize } from "./CapyProgress";
