@@ -23,12 +23,14 @@ import {
   ChevronsUpDown,
   Columns3,
   Copy,
+  Download,
   Loader2,
   MoreHorizontal
 } from "lucide-react";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { CapySkeleton } from "../feedback/CapySkeleton";
 import { CapyBulkBar } from "../feedback/CapyBulkBar";
+import { CapyInput } from "../inputs/CapyInput";
 import { CapySelect } from "../inputs/CapySelect";
 import { CapyContextMenu, type CapyContextMenuItem } from "../overlays/CapyContextMenu";
 import {
@@ -37,7 +39,13 @@ import {
   computeStickyOffsets,
   lastStickyIndex,
   applyRangeSelection,
+  buildCsv,
   clampColumnWidth,
+  csvFileName,
+  csvHeaderOf,
+  filterRows,
+  filterSearchColumns,
+  isFilterActive,
   computeVisibleRange,
   DEFAULT_MIN_COLUMN_WIDTH,
   nextScrollWindow,
@@ -57,12 +65,13 @@ import {
   type ColumnWidths,
   type ScrollWindow,
   type SortState,
-  type SortValue
+  type SortValue,
+  type TableFilter
 } from "./tableLogic";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
 
-export type { SortDirection, SortState, SortValue } from "./tableLogic";
+export type { SortDirection, SortState, SortValue, TableFilter } from "./tableLogic";
 
 /** Ítem de menú (fila o contextual). Es el mismo tipo que usa `CapyContextMenu`. */
 export type MenuItem = CapyContextMenuItem;
@@ -94,6 +103,20 @@ export type Column<T> = {
   resizable?: boolean;
   /** Ancho mínimo (px) al redimensionar. Default 60. */
   minWidth?: number;
+  /** Entra en el filtro de la tabla (en "Todas" y en el selector de columna). Default `true`. */
+  filterable?: boolean;
+  /** Texto con el que compara el filtro, p. ej. para celdas que muestran un badge (default: `row[key]`). */
+  filterValue?: (row: T) => unknown;
+  /** Valor exportado al CSV (default: `copyValue` o `row[key]`). */
+  csvValue?: (row: T) => unknown;
+};
+
+/** Opciones de "Exportar CSV". */
+export type CapyTableCsvOptions = {
+  /** Nombre del archivo (se agrega `.csv` si falta). Default `"tabla.csv"`. */
+  fileName?: string;
+  /** Separador de campos. Default `","`. */
+  separator?: string;
 };
 
 /** Textos de la tabla (accesibilidad y header de acciones). */
@@ -110,6 +133,13 @@ export type CapyTableLabels = {
   expandRow: string;
   columns: string;
   resizeColumn: string;
+  filter: string;
+  filterPlaceholder: string;
+  filterColumn: string;
+  filterAll: string;
+  /** Separador del contador "N de M" con filtro activo. */
+  of: string;
+  exportCsv: string;
 };
 
 export const DEFAULT_TABLE_LABELS: CapyTableLabels = {
@@ -124,7 +154,13 @@ export const DEFAULT_TABLE_LABELS: CapyTableLabels = {
   nextPage: "Página siguiente",
   expandRow: "Expandir fila",
   columns: "Columnas",
-  resizeColumn: "Redimensionar columna"
+  resizeColumn: "Redimensionar columna",
+  filter: "Filtrar tabla",
+  filterPlaceholder: "Filtrar…",
+  filterColumn: "Columna del filtro",
+  filterAll: "Todas",
+  of: "de",
+  exportCsv: "Exportar CSV"
 };
 
 /** Paginación presentacional: la tabla NO recorta `rows`, el padre pasa la página actual. */
@@ -219,6 +255,28 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = {
   columnWidths?: ColumnWidths;
   defaultColumnWidths?: ColumnWidths;
   onColumnWidthsChange?: (widths: ColumnWidths) => void;
+  /**
+   * Filtro de la tabla: un campo de texto y, al lado, la columna donde buscar ("Todas" por defecto =
+   * columnas visibles con `filterable` distinto de `false`). Cada palabra tiene que aparecer en alguna
+   * de esas columnas, sin distinguir mayúsculas ni acentos. Con filtro activo muestra "N de M".
+   */
+  filterable?: boolean;
+  /** Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. */
+  filter?: TableFilter;
+  defaultFilter?: TableFilter;
+  /** Se llama al cambiar el filtro (con `manualFilter`, con debounce mientras se tipea). */
+  onFilterChange?: (filter: TableFilter) => void;
+  /** Modo servidor: no filtra localmente; sólo emite `onFilterChange` (para backends paginados). */
+  manualFilter?: boolean;
+  /** Debounce (ms) del texto con `manualFilter`. Default 300. */
+  filterDebounce?: number;
+  /** Botón "Exportar CSV": baja las filas filtradas y ordenadas con las columnas visibles. */
+  exportCsv?: boolean | CapyTableCsvOptions;
+  /**
+   * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
+   * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
+   */
+  mobileCards?: boolean;
 };
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
@@ -228,6 +286,24 @@ const DEFAULT_LOADING_ROWS = 5;
 const SKELETON_WIDTHS = [96, 72, 84, 60];
 
 const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
+
+const EMPTY_FILTER: TableFilter = { text: "", column: null };
+/** Valor del selector para "Todas" (las keys de columna nunca lo usan). */
+const ALL_COLUMNS = "\u0000all";
+const sameFilter = (a: TableFilter, b: TableFilter) => a.text === b.text && a.column === b.column;
+
+/** Descarga un texto como archivo (sin permisos de descarga o fuera del navegador no hace nada). */
+const downloadText = (text: string, fileName: string, type: string) => {
+  if (typeof document === "undefined" || typeof URL.createObjectURL !== "function") return;
+  const url = URL.createObjectURL(new Blob([text], { type }));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+};
 
 const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
   try {
@@ -342,7 +418,15 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   resizableColumns = false,
   columnWidths,
   defaultColumnWidths,
-  onColumnWidthsChange
+  onColumnWidthsChange,
+  filterable = false,
+  filter,
+  defaultFilter = EMPTY_FILTER,
+  onFilterChange,
+  manualFilter = false,
+  filterDebounce = 300,
+  exportCsv,
+  mobileCards = false
 }: CapyTableProps<T, K>) {
   type Id = T[K];
   const text = useMemo(() => ({ ...DEFAULT_TABLE_LABELS, ...labels }), [labels]);
@@ -416,17 +500,61 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   };
   const drag = useRef<{ key: string; startX: number; startWidth: number; min: number } | null>(null);
 
+  const visibleColumns = useMemo(() => visibleColumnsOf(columns, visibility), [columns, visibility]);
+
+  /* ---- filtro de la tabla: controlado si llega `filter`, interno si no ---- */
+  const filterControlled = filter !== undefined;
+  const [innerFilter, setInnerFilter] = useState<TableFilter>(defaultFilter);
+  const activeFilter = filterControlled ? filter : innerFilter;
+  /* Lo que muestra el campo: con `manualFilter` va adelante del filtro emitido (debounce). */
+  const [draft, setDraft] = useState<TableFilter>(activeFilter);
+  const lastEmitted = useRef<TableFilter>(activeFilter);
+  const [syncedFrom, setSyncedFrom] = useState<TableFilter>(activeFilter);
+  if (!sameFilter(syncedFrom, activeFilter)) {
+    setSyncedFrom(activeFilter);
+    /* Un cambio externo pisa el campo; el eco de lo que emitimos no (se seguiría tipeando). */
+    if (!sameFilter(lastEmitted.current, activeFilter)) setDraft(activeFilter);
+  }
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(debounceTimer.current), []);
+  const commitFilter = (next: TableFilter) => {
+    clearTimeout(debounceTimer.current);
+    lastEmitted.current = next;
+    if (!filterControlled) setInnerFilter(next);
+    onFilterChange?.(next);
+  };
+  const changeFilter = (next: TableFilter, immediate: boolean) => {
+    setDraft(next);
+    clearTimeout(debounceTimer.current);
+    if (manualFilter && !immediate && filterDebounce > 0)
+      debounceTimer.current = setTimeout(() => commitFilter(next), filterDebounce);
+    else commitFilter(next);
+  };
+  const filterOptions = useMemo(
+    () => filterSearchColumns(visibleColumns, null).map((c) => ({ value: c.key, label: csvHeaderOf(c) })),
+    [visibleColumns]
+  );
+  const filteredRows = useMemo<ReadonlyArray<T>>(() => {
+    if (manualFilter) return rows;
+    const searchIn = filterSearchColumns(visibleColumns, activeFilter.column);
+    return filterRows(
+      rows,
+      (r) => searchIn.map((c) => (c.filterValue ? c.filterValue(r) : readCell(r, c.key))),
+      activeFilter.text
+    );
+  }, [rows, visibleColumns, activeFilter, manualFilter]);
+  const showCount = filterable && !manualFilter && isFilterActive(activeFilter);
+
   const sortedRows = useMemo<ReadonlyArray<T>>(() => {
-    if (manualSort || !activeSort) return rows;
+    if (manualSort || !activeSort) return filteredRows;
     const col = columns.find((c) => c.key === activeSort.key);
-    if (!col || !col.sortable) return rows;
+    if (!col || !col.sortable) return filteredRows;
     const getValue = (r: T): SortValue =>
       col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as SortValue);
-    return sortRows(rows, getValue, activeSort.direction);
-  }, [rows, columns, activeSort, manualSort]);
+    return sortRows(filteredRows, getValue, activeSort.direction);
+  }, [filteredRows, columns, activeSort, manualSort]);
 
   /* ---- columnas sticky ---- */
-  const visibleColumns = useMemo(() => visibleColumnsOf(columns, visibility), [columns, visibility]);
   const lefts = useMemo(
     () =>
       computeStickyOffsets(
@@ -496,6 +624,35 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     if (virtual) commitScroll(e.currentTarget);
   };
+
+  /* Al cambiar el filtro se vuelve arriba: el resultado nuevo empieza en la primera fila. */
+  const firstQuery = useRef(true);
+  useEffect(() => {
+    if (firstQuery.current) {
+      firstQuery.current = false;
+      return;
+    }
+    const el = ref.current;
+    if (el && el.scrollTop > 0) el.scrollTop = 0;
+  }, [activeFilter.text, activeFilter.column, ref]);
+
+  /* ---- exportar CSV: filas filtradas y ordenadas, columnas visibles ---- */
+  const csvOptions = typeof exportCsv === "object" ? exportCsv : {};
+  const downloadCsv = () => {
+    const header = visibleColumns.map(csvHeaderOf);
+    const body = sortedRows.map((r) =>
+      visibleColumns.map((c) =>
+        c.csvValue ? c.csvValue(r) : c.copyValue ? c.copyValue(r) : readCell(r, c.key)
+      )
+    );
+    /* BOM: Excel abre el UTF-8 con acentos bien. */
+    downloadText(
+      `\uFEFF${buildCsv(header, body, csvOptions.separator)}`,
+      csvFileName(csvOptions.fileName),
+      "text/csv;charset=utf-8"
+    );
+  };
+  const cards = mobileCards && !virtual;
 
   const openRowMenu = (e: MouseEvent<HTMLButtonElement>, row: T) => {
     if (!rowMenu) return;
@@ -656,56 +813,91 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   return (
     <div
-      className={`capy-table-shell${card ? " capy-table-shell--card" : ""}${fill ? " capy-table-shell--fill" : ""}${className ? ` ${className}` : ""}`}
+      className={`capy-table-shell${card ? " capy-table-shell--card" : ""}${fill ? " capy-table-shell--fill" : ""}${cards ? " capy-table-shell--cards" : ""}${className ? ` ${className}` : ""}`}
     >
       {bulkActionsPlacement === "top" && bulkBar}
-      {columnToggle && hideableColumns.length > 0 && (
+      {(filterable || exportCsv || (columnToggle && hideableColumns.length > 0)) && (
         <div className="capy-tabletools">
-          <div
-            className="capy-dropdown"
-            onKeyDown={(e) => {
-              if (e.key === "Escape") setToggleOpen(false);
-            }}
-          >
-            <button
-              type="button"
-              className="capy-filterchip"
-              onClick={() => setToggleOpen((o) => !o)}
-              aria-haspopup="menu"
-              aria-expanded={toggleOpen}
-            >
-              <Columns3 size={14} strokeWidth={2.2} />
-              <span className="capy-strong">{text.columns}</span>
-              <ChevronDown size={14} strokeWidth={2.2} color="var(--capy-muted-2)" />
+          {filterable && (
+            <div className="capy-tabletools__filter" role="search">
+              <CapyInput
+                type="search"
+                size="sm"
+                aria-label={text.filter}
+                placeholder={text.filterPlaceholder}
+                value={draft.text}
+                onChange={(e) => changeFilter({ ...draft, text: e.target.value }, false)}
+              />
+              <CapySelect
+                size="sm"
+                isSearchable={false}
+                aria-label={text.filterColumn}
+                className="capy-tabletools__col"
+                options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...filterOptions]}
+                value={draft.column ?? ALL_COLUMNS}
+                onChange={(v) => {
+                  if (typeof v === "string")
+                    changeFilter({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
+                }}
+              />
+              <span className="capy-tabletools__count" aria-live="polite">
+                {showCount ? `${sortedRows.length} ${text.of} ${rows.length}` : ""}
+              </span>
+            </div>
+          )}
+          {exportCsv && (
+            <button type="button" className="capy-filterchip" onClick={downloadCsv}>
+              <Download size={14} strokeWidth={2.2} />
+              <span className="capy-strong">{text.exportCsv}</span>
             </button>
-            {toggleOpen && (
-              <>
-                <div className="capy-dropdown__backdrop" onClick={() => setToggleOpen(false)} />
-                <div
-                  className="capy-menu capy-dropdown__menu capy-dropdown__menu--down capy-tabletools__menu"
-                  role="menu"
-                  aria-label={text.columns}
-                >
-                  {hideableColumns.map((c) => {
-                    const shown = visibility[c.key] !== false;
-                    return (
-                      <button
-                        key={c.key}
-                        type="button"
-                        role="menuitemcheckbox"
-                        aria-checked={shown}
-                        className={`capy-menu__item${shown ? " capy-menu__item--on" : ""}`}
-                        onClick={() => toggleColumn(c.key)}
-                      >
-                        <span>{c.label}</span>
-                        {shown && <Check size={14} strokeWidth={2.6} color="var(--capy-primary)" />}
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
-          </div>
+          )}
+          {columnToggle && hideableColumns.length > 0 && (
+            <div
+              className="capy-dropdown"
+              onKeyDown={(e) => {
+                if (e.key === "Escape") setToggleOpen(false);
+              }}
+            >
+              <button
+                type="button"
+                className="capy-filterchip"
+                onClick={() => setToggleOpen((o) => !o)}
+                aria-haspopup="menu"
+                aria-expanded={toggleOpen}
+              >
+                <Columns3 size={14} strokeWidth={2.2} />
+                <span className="capy-strong">{text.columns}</span>
+                <ChevronDown size={14} strokeWidth={2.2} color="var(--capy-muted-2)" />
+              </button>
+              {toggleOpen && (
+                <>
+                  <div className="capy-dropdown__backdrop" onClick={() => setToggleOpen(false)} />
+                  <div
+                    className="capy-menu capy-dropdown__menu capy-dropdown__menu--down capy-tabletools__menu"
+                    role="menu"
+                    aria-label={text.columns}
+                  >
+                    {hideableColumns.map((c) => {
+                      const shown = visibility[c.key] !== false;
+                      return (
+                        <button
+                          key={c.key}
+                          type="button"
+                          role="menuitemcheckbox"
+                          aria-checked={shown}
+                          className={`capy-menu__item${shown ? " capy-menu__item--on" : ""}`}
+                          onClick={() => toggleColumn(c.key)}
+                        >
+                          <span>{c.label}</span>
+                          {shown && <Check size={14} strokeWidth={2.6} color="var(--capy-primary)" />}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </>
+              )}
+            </div>
+          )}
         </div>
       )}
       <div className="capy-tablewrap" ref={ref} style={fill ? undefined : { maxHeight }} onScroll={onScroll}>
@@ -969,6 +1161,9 @@ function TableRowImpl<T, Id>({
             key={c.key}
             className={cellClass(c, i === lastSticky)}
             style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
+            data-label={
+              typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined
+            }
           >
             {renderCell(c, r, text, onCopy)}
           </td>

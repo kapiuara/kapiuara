@@ -6,6 +6,7 @@ export type {
   SortDirection,
   SortState,
   SortValue,
+  CapyTableCsvOptions,
   CapyTableLabels,
   CapyTableProps
 } from "./CapyTable";
@@ -18,6 +19,12 @@ export {
   toggleColumnVisibility,
   clampColumnWidth,
   effectiveColumnWidth,
-  resizeColumn
+  resizeColumn,
+  filterRows,
+  rowMatchesFilter,
+  filterTerms,
+  normalizeFilterText,
+  buildCsv,
+  csvCell
 } from "./tableLogic";
 export type { ColumnVisibility, ColumnWidths } from "./tableLogic";
