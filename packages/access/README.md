@@ -1,4 +1,4 @@
-# @capy/access (boceto)
+# @capy/access
 
 Motor de permisos **headless** y reutilizable. Define el _puerto_; cada proyecto enchufa su _adaptador_.
 No conoce ningún negocio: no sabe qué es UCU, ni de dónde salen los permisos. Vos se los das.
@@ -53,4 +53,8 @@ const visible = filterNav(NAV, can); // NAV = tu árbol con { perm } por ítem
 `<Can>` y el filtro son **UX**: esconden lo que no podés usar. **No son la barrera de seguridad.**
 El backend valida SIEMPRE. El front oculta; el server permite.
 
-> Boceto: falta el bundler real (tsup/vite-lib) y tests de `core`/`nav` (son funciones puras, listas para testear).
+## Build y tests
+
+- `pnpm build`: tsup genera `dist/` (ESM + `.d.ts`) para `.`, `./core` y `./nav`.
+- `pnpm test`: vitest sobre `core` y `nav` (funciones puras).
+- `pnpm check`: typecheck + tests (lo corre la CI junto con el resto del monorepo).
