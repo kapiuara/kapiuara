@@ -1,4 +1,5 @@
 /** Pure logic for CapyAutocomplete: filtering, keyboard navigation, open rules, highlight, stale guard. */
+import { placePopover } from "../overlays/popoverLogic";
 
 /** Lowercase + strip diacritics so "ingenieria" matches "Ingeniería". */
 export const normalizeText = (text: string): string =>
@@ -113,11 +114,46 @@ export type MenuPosition = { top: number; left: number; width: number };
 export const menuPositionFrom = (
   rect: { left: number; bottom: number; width: number },
   gap = 0
-): MenuPosition => ({
-  top: rect.bottom + gap,
-  left: rect.left,
-  width: Number.isFinite(rect.width) && rect.width > 0 ? rect.width : 0
-});
+): MenuPosition => {
+  // Always below: no flip, no clamping. Thin wrapper over `placePopover`.
+  const anchor = { ...rect, top: rect.bottom, right: rect.left + rect.width, height: 0 };
+  const p = placePopover(
+    anchor,
+    { width: 0, height: 0 },
+    { width: Number.POSITIVE_INFINITY, height: Number.POSITIVE_INFINITY },
+    { offset: gap, flip: false, shift: false, width: "anchor" }
+  );
+  return { top: p.top, left: p.left, width: p.width ?? 0 };
+};
+
+/** Engine options for the autocomplete menu: below the input, input width, flips up, no clamping. */
+export const AUTOCOMPLETE_MENU_PLACEMENT = {
+  side: "bottom",
+  align: "start",
+  flip: "auto",
+  shift: false,
+  width: "anchor"
+} as const;
+
+/**
+ * Menu box under the input that flips above when it does not fit below and there is more room above
+ * (unmeasured height 0 never flips). Same engine options the component uses through `usePlacement`.
+ */
+export const placeAutocompleteMenu = (
+  rect: { top: number; bottom: number; left: number; width: number },
+  menuHeight: number,
+  viewportHeight: number,
+  gap = 0
+): MenuPosition & { side: "top" | "bottom" } => {
+  const anchor = { ...rect, right: rect.left + rect.width, height: rect.bottom - rect.top };
+  const p = placePopover(
+    anchor,
+    { width: 0, height: menuHeight },
+    { width: Number.POSITIVE_INFINITY, height: viewportHeight },
+    { ...AUTOCOMPLETE_MENU_PLACEMENT, offset: gap }
+  );
+  return { top: p.top, left: p.left, width: p.width ?? 0, side: p.side === "top" ? "top" : "bottom" };
+};
 
 /** Text shown as the default label for string-ish options. */
 export const defaultGetLabel = (option: unknown): string => {

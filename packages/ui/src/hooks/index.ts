@@ -63,6 +63,8 @@ export type { SlidingIndicatorBox } from "./slidingIndicatorLogic";
 
 export { rafThrottle, onViewportChange } from "./rafThrottle";
 export type { FrameScheduler, RafThrottled, ViewportChangeOptions, ViewportEventTarget } from "./rafThrottle";
+export { usePlacement } from "./usePlacement";
+export type { UsePlacementOptions, UsePlacementResult } from "./usePlacement";
 
 export { useOnlineStatus } from "./useOnlineStatus";
 export { createOnlineStore, readOnline, SERVER_ONLINE_STATUS } from "./onlineStatusLogic";

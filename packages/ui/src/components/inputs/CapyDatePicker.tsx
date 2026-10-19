@@ -18,6 +18,7 @@ import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import { CapyCalendarGrid } from "./CapyCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
+import { useDatePopSide } from "./useDatePopSide";
 import "./CapyDatePicker.css";
 
 export type { CapyDatePickerTipo };
@@ -80,6 +81,8 @@ export const CapyDatePicker = ({
   const [text, setText] = useState(() => formatValue(value, tipo));
   const [view, setView] = useState<Date>(() => value ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
+  const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
 
   // Sincroniza con `value` durante el render (patrón recomendado por React, sin efecto ni parpadeo).
@@ -140,9 +143,12 @@ export const CapyDatePicker = ({
 
   const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
 
+  // Motor único: el popover inline abre hacia arriba si abajo no entra.
+  const popSide = useDatePopSide(open && !disabled, fieldRef, popRef);
+
   return (
     <div className={["capy-dp", className].filter(Boolean).join(" ")} ref={rootRef}>
-      <div className="capy-dp__field">
+      <div className="capy-dp__field" ref={fieldRef}>
         <input
           ref={(el) => {
             inputRef.current = el;
@@ -182,7 +188,8 @@ export const CapyDatePicker = ({
 
       {open && !disabled && (
         <div
-          className="capy-dp__pop"
+          ref={popRef}
+          className={`capy-dp__pop${popSide === "top" ? " capy-dp__pop--up" : ""}`}
           onKeyDown={(e) => {
             if (e.key !== "Escape") return;
             e.preventDefault();

@@ -1,5 +1,6 @@
 import type { CapyContextMenuItem } from "./CapyContextMenu";
 import { nextEnabledIndex, type MenuNavKey } from "./menuKeyboardLogic";
+import { placePopover, shiftIntoView } from "./popoverLogic";
 
 export type { MenuNavKey } from "./menuKeyboardLogic";
 
@@ -29,11 +30,14 @@ export const nextMenuIndex = (
 
 export type MenuAlign = "left" | "right";
 
+/** Engine options the component uses: auto edge align, flip, and the horizontal clamp (`clampMenuLeft`). */
+export const ACTION_MENU_PLACEMENT = { align: "auto", flip: "auto", shift: true } as const;
+
 /**
  * Menu position (viewport coordinates). Horizontally the menu is anchored to the trigger edge that
  * has room: left-aligned by default, right-aligned when left-align would overflow the viewport or the
  * trigger sits in the right half. Vertically it opens in the preferred direction and flips when it
- * does not fit and the opposite side has more room.
+ * does not fit and the opposite side has more room. Thin wrapper over `placePopover` (`align: "auto"`).
  */
 export const placeActionMenu = (
   rect: { top: number; bottom: number; left: number; right: number },
@@ -43,22 +47,22 @@ export const placeActionMenu = (
   prefer: "down" | "up" = "down",
   margin = 8
 ): MenuButtonPlacement => {
-  const below = viewport.height - rect.bottom;
-  const above = rect.top;
-  const fits = (room: number) => menu.height <= 0 || menu.height + gap <= room;
-  const up = prefer === "up" ? fits(above) || above >= below : !fits(below) && above > below;
-
-  const overflowsRight = menu.width > 0 && rect.left + menu.width > viewport.width - margin;
-  const inRightHalf = (rect.left + rect.right) / 2 > viewport.width / 2;
-  const overflowsLeftWhenRight = menu.width > 0 && rect.right - menu.width < margin;
-  const align: MenuAlign = (overflowsRight || inRightHalf) && !overflowsLeftWhenRight ? "right" : "left";
-  const left = align === "right" ? rect.right - menu.width : rect.left;
-
-  return up
-    ? { top: Math.max(0, rect.top - gap - menu.height), left, placement: "top", align }
-    : { top: rect.bottom + gap, left, placement: "bottom", align };
+  const anchor = { ...rect, width: rect.right - rect.left, height: rect.bottom - rect.top };
+  const p = placePopover(anchor, menu, viewport, {
+    side: prefer === "up" ? "top" : "bottom",
+    align: "auto",
+    offset: gap,
+    margin,
+    shift: false
+  });
+  return {
+    top: p.top,
+    left: p.left,
+    placement: p.side === "top" ? "top" : "bottom",
+    align: p.align === "end" ? "right" : "left"
+  };
 };
 
 /** Last-resort safety net: keeps the menu inside the viewport horizontally. */
 export const clampMenuLeft = (left: number, menuWidth: number, viewportWidth: number, margin = 8): number =>
-  Math.max(margin, Math.min(left, viewportWidth - menuWidth - margin));
+  shiftIntoView(left, menuWidth, viewportWidth, margin);

@@ -1,24 +1,9 @@
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type CSSProperties,
-  type ReactNode,
-  type RefObject
-} from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { usePlacement } from "../../hooks/usePlacement";
 import { OverlayPortal } from "./overlayPortal";
-import {
-  isOutsidePopover,
-  placePopover,
-  type PopoverAlign,
-  type PopoverPlacement,
-  type PopoverSide
-} from "./popoverLogic";
+import { isOutsidePopover, type PopoverAlign, type PopoverSide } from "./popoverLogic";
 import "./CapyPopover.css";
-import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type CapyPopoverProps = {
   open: boolean;
@@ -52,7 +37,8 @@ export type CapyPopoverProps = {
 
 /**
  * Popover anclado: se portalea a la raíz `.capy-suave` (o al `<dialog>` abierto), se posiciona con
- * `placePopover` en coordenadas de viewport y se reubica con scroll, resize y cambios de tamaño.
+ * `usePlacement` (motor `placePopover`) en coordenadas de viewport y se reubica con scroll, resize y
+ * cambios de tamaño.
  * No maneja el foco al abrir: el contenido decide (un input lo conserva, un menú lo toma).
  */
 export function CapyPopover({
@@ -75,7 +61,6 @@ export function CapyPopover({
 }: CapyPopoverProps) {
   const popRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
-  const [place, setPlace] = useState<(PopoverPlacement & { minWidth?: number }) | null>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
     onCloseRef.current = onClose;
@@ -85,43 +70,17 @@ export function CapyPopover({
     setRoot(open ? resolveSuaveRoot(anchorRef.current) : null);
   }, [open, anchorRef]);
 
-  const measure = useCallback(() => {
-    const anchor = anchorRef.current;
-    const pop = popRef.current;
-    if (!anchor || !pop) return;
-    const r = anchor.getBoundingClientRect();
-    const next = placePopover(
-      r,
-      { width: Math.max(pop.offsetWidth, matchAnchorWidth ? r.width : 0), height: pop.offsetHeight },
-      { width: window.innerWidth, height: window.innerHeight },
-      { side, align, offset, margin }
-    );
-    setPlace((prev) =>
-      prev &&
-      prev.top === next.top &&
-      prev.left === next.left &&
-      prev.side === next.side &&
-      prev.minWidth === (matchAnchorWidth ? r.width : undefined)
-        ? prev
-        : { ...next, minWidth: matchAnchorWidth ? r.width : undefined }
-    );
-  }, [anchorRef, side, align, offset, margin, matchAnchorWidth]);
-
-  useLayoutEffect(() => {
-    if (!open || !root) {
-      setPlace(null);
-      return;
-    }
-    measure();
-    const stopViewport = onViewportChange(measure);
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => measure());
-    if (popRef.current) ro?.observe(popRef.current);
-    if (anchorRef.current) ro?.observe(anchorRef.current);
-    return () => {
-      stopViewport();
-      ro?.disconnect();
-    };
-  }, [open, root, measure, anchorRef]);
+  const { placement: place, style } = usePlacement({
+    open,
+    enabled: !!root,
+    anchor: anchorRef,
+    floatingRef: popRef,
+    side,
+    align,
+    offset,
+    margin,
+    width: matchAnchorWidth ? "min-anchor" : "content"
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -144,12 +103,6 @@ export function CapyPopover({
   }, [open, closeOnEscape, closeOnOutside, restoreFocus, anchorRef]);
 
   if (!open) return null;
-  const style: CSSProperties = {
-    top: place?.top ?? 0,
-    left: place?.left ?? 0,
-    minWidth: place?.minWidth,
-    visibility: place ? undefined : "hidden"
-  };
   return (
     <OverlayPortal root={root}>
       <div

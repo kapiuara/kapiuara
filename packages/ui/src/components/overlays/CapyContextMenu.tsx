@@ -1,5 +1,6 @@
-import { useEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
-import { clampMenuPosition } from "../../hooks/rightClick";
+import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
+import { usePlacement } from "../../hooks/usePlacement";
 import { actionableIndexes } from "./menuButtonLogic";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 
@@ -25,10 +26,6 @@ const MENU_PADDING = 14;
  * `useGlobalRightClick` / `useDragScroll({ onMenu })`). Montalo condicionalmente.
  */
 export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) => {
-  const viewport =
-    typeof window === "undefined"
-      ? { width: 1200, height: 800 }
-      : { width: window.innerWidth, height: window.innerHeight };
   const menuRef = useRef<HTMLDivElement>(null);
   const enabled = actionableIndexes(items);
 
@@ -64,12 +61,21 @@ export const CapyContextMenu = ({ x, y, items, onClose }: CapyContextMenuProps) 
     }
   };
 
-  const { left, top } = clampMenuPosition(
-    x,
-    y,
-    { width: MENU_WIDTH, height: items.length * ITEM_HEIGHT + MENU_PADDING },
-    viewport
-  );
+  // Motor único con ancla punto: tamaño medido (el estimado sólo mientras no hay medida), acotado en
+  // ambos ejes y sin vuelta. Visible desde el primer render: el primer ítem toma el foco al montar.
+  const { placement, update } = usePlacement({
+    open: true,
+    anchor: () => ({ x, y }),
+    floatingRef: menuRef,
+    estimate: { width: MENU_WIDTH, height: items.length * ITEM_HEIGHT + MENU_PADDING },
+    ...POINT_MENU_PLACEMENT,
+    hideUntilPlaced: false
+  });
+  useLayoutEffect(() => {
+    update();
+  }, [x, y, items.length, update]);
+  const left = placement?.left ?? x;
+  const top = placement?.top ?? y;
 
   return (
     <>

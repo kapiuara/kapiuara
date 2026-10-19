@@ -6,10 +6,13 @@ import {
   filterAvailableSteps,
   highlightBox,
   markTourSeen,
-  popoverPosition,
+  TOUR_PLACEMENT,
+  TOUR_POP_HEIGHT,
+  TOUR_POP_WIDTH,
   type Box,
   type TourStep
 } from "./tourLogic";
+import { usePlacement } from "../../hooks/usePlacement";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { trapTabKey } from "../../hooks/focusLogic";
 
@@ -50,7 +53,6 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
   const [active, setActive] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
-  const [anchor, setAnchor] = useState<DOMRect | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const descId = useId();
 
@@ -96,24 +98,39 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
     if (step && root) popRef.current?.focus();
   }, [step, root]);
 
-  // Medir el elemento del paso y seguirlo en resize/scroll.
+  // Medir el elemento del paso (spotlight) y seguirlo en resize/scroll.
   useLayoutEffect(() => {
     if (!step) return undefined;
     const el = document.querySelector(step.element);
     if (!el) {
       setBox(null);
-      setAnchor(null);
       return undefined;
     }
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
-    const upd = () => {
-      const r = el.getBoundingClientRect();
-      setAnchor(r);
-      setBox(highlightBox(r));
-    };
+    const upd = () => setBox(highlightBox(el.getBoundingClientRect()));
     upd();
     return onViewportChange(upd);
   }, [step]);
+
+  // Popover con el motor único: tamaño estimado (300×180), debajo del elemento y arriba si no entra;
+  // sin elemento, en la esquina. Visible desde el primer render: recibe el foco en cada paso.
+  const { style: popStyle, update: updatePop } = usePlacement({
+    open: !!step && !!root,
+    anchor: () => {
+      const el = step ? document.querySelector(step.element) : null;
+      return el ? el.getBoundingClientRect() : null;
+    },
+    floatingRef: popRef,
+    measure: false,
+    estimate: { width: TOUR_POP_WIDTH, height: TOUR_POP_HEIGHT },
+    ...TOUR_PLACEMENT,
+    width: { max: TOUR_POP_WIDTH },
+    hideUntilPlaced: false
+  });
+  // Paso nuevo (después del scrollIntoView de arriba): reubicar.
+  useLayoutEffect(() => {
+    if (step) updatePop();
+  }, [step, updatePop]);
 
   // Escape cierra.
   useEffect(() => {
@@ -128,7 +145,6 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
   if (!root || !step) return null;
 
   const last = i === active.length - 1;
-  const pop = popoverPosition(anchor, { width: window.innerWidth, height: window.innerHeight });
 
   return createPortal(
     <div className="capy-tour">
@@ -136,7 +152,7 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels }: CapyTourPro
       <div
         ref={popRef}
         className="capy-tour__pop"
-        style={pop}
+        style={popStyle}
         role="dialog"
         aria-modal="true"
         aria-label={step.title}
