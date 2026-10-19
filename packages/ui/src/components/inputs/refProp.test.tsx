@@ -72,3 +72,16 @@ describe("ref como prop (DOM)", () => {
     expect(slider.current?.type).toBe("range");
   });
 });
+
+describe("ref como prop: callback en CapyInput con adornos", () => {
+  it("recibe el <input> al montar y null al desmontar", () => {
+    const calls: Array<HTMLInputElement | null> = [];
+    const { unmount } = renderSuave(
+      <CapyInput ref={(n: HTMLInputElement | null) => void calls.push(n)} aria-label="Monto" prefix="$" />
+    );
+    expect(calls[0]).toBeInstanceOf(HTMLInputElement);
+    expect(calls[0]).toHaveAccessibleName("Monto");
+    unmount();
+    expect(calls.at(-1)).toBeNull();
+  });
+});
