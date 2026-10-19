@@ -1,20 +1,22 @@
-/* CapyTableFilter: texto + columna con los controles de la librería. */
+/* CapyTableFilter: un CapyInputGroup (columna compacta + texto) y el contador "N de M". */
 .capy-tablefilter {
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
-  gap: 6px;
+  gap: 6px 10px;
   min-width: 0;
 }
-.capy-tablefilter > .capy-input,
+.capy-tablefilter > .capy-inputgroup,
 .capy-suave .capy-tablefilter > .capy-tablefilter__field {
-  flex: 1 1 140px;
+  flex: 1 1 240px;
   min-width: 0;
   max-width: none;
 }
+/* Selector de columna: angosto (es secundario); el menú crece a sus opciones. */
 .capy-suave .capy-tablefilter .capy-tablefilter__col {
-  flex: 0 1 150px;
-  width: 150px;
-  min-width: 110px;
+  flex: none;
+  width: auto;
+  max-width: 40%;
 }
 .capy-tablefilter__count {
   flex: none;

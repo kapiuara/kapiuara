@@ -1572,6 +1572,131 @@
     width: 84px;
     text-align: center;
   }
+  /* Input con adornos (íconos, prefijo/sufijo, limpiar): la caja lleva borde, fondo y anillo de
+     foco (:focus-within), así input + adornos se ven como UN control; el <input> va sin borde.
+     Mismos tokens y medidas que .capy-input. */
+  .capy-inputbox {
+    --capy-inputbox-pad: 12px;
+    --capy-inputbox-ico: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    min-width: 0;
+    height: var(--capy-ctl-h);
+    padding: 0 var(--capy-inputbox-pad);
+    background: var(--capy-card);
+    border: 1.5px solid var(--capy-border);
+    border-radius: 10px;
+    font: 600 13px var(--capy-font);
+    color: var(--capy-ink);
+    cursor: text;
+    transition:
+      border-color var(--capy-dur-fast) ease,
+      box-shadow var(--capy-dur-fast) ease;
+  }
+  .capy-inputbox--sm {
+    --capy-inputbox-pad: 10px;
+    --capy-inputbox-ico: 14px;
+    height: var(--capy-ctl-h-sm);
+    gap: 6px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+  .capy-inputbox--lg {
+    --capy-inputbox-pad: 14px;
+    --capy-inputbox-ico: 18px;
+    height: var(--capy-ctl-h-lg);
+    gap: 10px;
+    font-size: 14.5px;
+  }
+  .capy-inputbox:focus-within {
+    border-color: var(--capy-primary);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-primary) 14%, transparent);
+  }
+  .capy-inputbox--ok {
+    border-color: var(--capy-success);
+  }
+  .capy-inputbox--ok:focus-within {
+    border-color: var(--capy-success);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-success) 15%, transparent);
+  }
+  .capy-inputbox--err {
+    border-color: var(--capy-danger);
+  }
+  .capy-inputbox--err:focus-within {
+    border-color: var(--capy-danger);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--capy-danger) 15%, transparent);
+  }
+  .capy-inputbox.is-disabled {
+    background: var(--capy-soft);
+    color: var(--capy-muted);
+    cursor: not-allowed;
+  }
+  .capy-inputbox__control {
+    flex: 1 1 auto;
+    min-width: 0;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    color: inherit;
+    appearance: none;
+  }
+  .capy-inputbox__control::placeholder {
+    color: var(--capy-muted-2);
+  }
+  .capy-inputbox__control:disabled {
+    cursor: not-allowed;
+  }
+  /* La X nativa de type="search" duplicaría el botón de limpiar. */
+  .capy-inputbox__control::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  .capy-inputbox__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--capy-muted-2);
+  }
+  .capy-inputbox__icon svg,
+  .capy-inputbox__clear svg {
+    width: var(--capy-inputbox-ico);
+    height: var(--capy-inputbox-ico);
+  }
+  .capy-inputbox:focus-within .capy-inputbox__icon {
+    color: var(--capy-primary);
+  }
+  .capy-inputbox__affix {
+    flex: none;
+    color: var(--capy-muted);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .capy-inputbox__clear {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: calc(var(--capy-inputbox-ico) + 8px);
+    height: calc(var(--capy-inputbox-ico) + 8px);
+    margin-inline: -4px;
+    padding: 0;
+    border: 0;
+    border-radius: 7px;
+    background: transparent;
+    color: var(--capy-muted-2);
+    cursor: pointer;
+    transition:
+      color var(--capy-dur-fast) ease,
+      background var(--capy-dur-fast) ease;
+  }
+  .capy-inputbox__clear:hover {
+    color: var(--capy-ink);
+    background: var(--capy-primary-soft);
+  }
   /* Demo de la escala de tamaños (input + select + botón, uno por fila). */
   .capy-sizes {
     display: flex;
@@ -1593,7 +1718,8 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
   }
-  .capy-sizes__row > .capy-input {
+  .capy-sizes__row > .capy-input,
+  .capy-sizes__row > .capy-inputbox {
     width: 200px;
   }
   .capy-sizes__sel {

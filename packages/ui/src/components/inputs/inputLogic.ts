@@ -1,0 +1,56 @@
+// Decisiones puras de CapyInput con adornos (íconos, prefijo/sufijo, botón de limpiar).
+import type { ReactNode } from "react";
+import type { CapyFieldStatus } from "./CapyField";
+
+export type CapyInputBoxSize = "sm" | "md" | "lg";
+
+/** Adornos que obligan a envolver el input en una caja (`.capy-inputbox`). */
+export type CapyInputAdornments = {
+  startIcon?: ReactNode;
+  endIcon?: ReactNode;
+  prefix?: ReactNode;
+  suffix?: ReactNode;
+  clearable?: boolean;
+};
+
+/** ¿El adorno se dibuja? `null`, `undefined`, booleanos y `""` no (React no los pinta). */
+export const present = (node: ReactNode): boolean => node != null && typeof node !== "boolean" && node !== "";
+
+/** ¿Hay algún adorno? Sin adornos el input se renderiza igual que siempre (sin envoltorio). */
+export const hasAdornments = ({
+  startIcon,
+  endIcon,
+  prefix,
+  suffix,
+  clearable
+}: CapyInputAdornments): boolean =>
+  present(startIcon) || present(endIcon) || present(prefix) || present(suffix) || Boolean(clearable);
+
+/** ¿El valor tiene algo? Decide si se muestra el botón de limpiar. */
+export const hasValue = (value: unknown): boolean => {
+  if (value == null) return false;
+  if (Array.isArray(value)) return value.length > 0;
+  return String(value) !== "";
+};
+
+/** Clases de la caja que envuelve input + adornos: es la que lleva borde, fondo y anillo de foco. */
+export const inputBoxClasses = ({
+  size = "md",
+  status,
+  disabled = false,
+  className = ""
+}: {
+  size?: CapyInputBoxSize;
+  status?: CapyFieldStatus;
+  disabled?: boolean;
+  className?: string;
+} = {}): string =>
+  [
+    "capy-inputbox",
+    size !== "md" && `capy-inputbox--${size}`,
+    status && `capy-inputbox--${status}`,
+    disabled && "is-disabled",
+    className
+  ]
+    .filter(Boolean)
+    .join(" ");
