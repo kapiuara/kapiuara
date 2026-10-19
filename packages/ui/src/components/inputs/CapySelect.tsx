@@ -37,6 +37,7 @@ import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import "./CapySelect.css";
 import { withLabels } from "../labelsLogic";
+import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
 
@@ -280,12 +281,7 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
       );
     };
     update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
+    return onViewportChange(update);
   }, [showMenu, flat.length, message]);
 
   // Cierre por click fuera (el menú está portaleado, así que no es hijo del wrapper en el DOM).

@@ -11,6 +11,7 @@ import {
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { onViewportChange } from "../../hooks/rafThrottle";
 import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
 import type { CapyContextMenuItem } from "./CapyContextMenu";
 import {
@@ -82,12 +83,7 @@ export const CapyMenuButton = ({
       });
     };
     update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
-    return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
-    };
+    return onViewportChange(update);
   }, [open, drop, items.length]);
 
   // Outside click: the menu is portaled, so it is not a DOM child of the wrapper.

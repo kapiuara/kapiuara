@@ -6,7 +6,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema.
 
 ## Paquetes
 
-- `packages/ui` (`@capy/ui`): design system Suave (React 19). Genera `dist/suave.js` y `dist/suave.css`.
+- `packages/ui` (`@capy/ui`): design system Suave (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/suave.css`.
 - `packages/access` (`@capy/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
 - `packages/tokens` (`@capy/tokens`): semilla de design tokens (TS + CSS). Por ahora `@capy/ui` mantiene su propia copia en `suave.css`.
 

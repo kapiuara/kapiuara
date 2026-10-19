@@ -8,13 +8,13 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
 ## Comandos
 
-| Comando                         | Qué hace                                                                     |
-| ------------------------------- | ---------------------------------------------------------------------------- |
-| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@capy/ui`    |
-| `pnpm build`                    | Build de la LIBRERÍA: `dist/suave.js`, `dist/suave.css`, `dist/types/*.d.ts` |
-| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                 |
-| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                              |
-| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                    |
+| Comando                         | Qué hace                                                                                |
+| ------------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@capy/ui`               |
+| `pnpm build`                    | Build de la LIBRERÍA: un `.js` + `.d.ts` por módulo (`dist/index.js`), `dist/suave.css` |
+| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                            |
+| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                                         |
+| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                               |
 
 ## Estructura
 
@@ -51,7 +51,13 @@ import "@fontsource-variable/nunito"; // la fuente NO viene en el CSS de la lib
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
-extrae a `suave.css`; `suave.js` no contiene imports de CSS.
+extrae a `suave.css`; los `.js` de `dist/` no contienen imports de CSS.
+
+## Tree-shaking
+
+El build de la librería emite un módulo por archivo fuente (`preserveModules`, raíz `src/`), con su `.d.ts`
+al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `CapyButton` suma ~0,6 kB
+minificados en lugar de ~11 kB con el archivo único anterior.
 
 ## Shell composable (con y sin rail)
 
@@ -90,6 +96,16 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - `contextMenuItems` en `CapyShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
+
+## Sin conexión
+
+`useOnlineStatus()` devuelve `{ online, since }` (eventos `online`/`offline` de la ventana; en SSR, conectado).
+`CapyOfflineBanner` lo usa para mostrar un aviso flotante mientras no hay conexión y uno breve al volver;
+con conexión no renderiza nada. Textos por `labels`, `forceOffline` para simular o para una verificación propia.
+
+```tsx
+<CapyShell overlays={<CapyOfflineBanner />}>…</CapyShell>
+```
 
 ## Fuente
 
