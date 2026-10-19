@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import {
   MESES,
@@ -13,6 +13,8 @@ import {
   sameDay,
   type CapyDatePickerTipo
 } from "./datePickerLogic";
+import { useCapyField } from "./CapyField";
+import { fieldControlProps } from "./fieldLogic";
 import "./CapyDatePicker.css";
 
 export type { CapyDatePickerTipo };
@@ -30,6 +32,8 @@ export type CapyDatePickerProps = {
   name?: string;
   className?: string;
   "aria-label"?: string;
+  /** Ref al `<input>` de texto. */
+  ref?: Ref<HTMLInputElement>;
 };
 
 const DEFAULT_PLACEHOLDER: Record<CapyDatePickerTipo, string> = {
@@ -55,8 +59,10 @@ export const CapyDatePicker = ({
   id,
   name,
   className,
-  "aria-label": ariaLabel
+  "aria-label": ariaLabel,
+  ref
 }: CapyDatePickerProps) => {
+  const field = useCapyField();
   const showCal = hasCalendar(tipo);
   const showTime = hasTime(tipo);
 
@@ -130,7 +136,8 @@ export const CapyDatePicker = ({
     <div className={["capy-dp", className].filter(Boolean).join(" ")} ref={rootRef}>
       <div className="capy-dp__field">
         <input
-          id={id}
+          ref={ref}
+          {...fieldControlProps(field, { id })}
           name={name}
           className="capy-input capy-dp__input"
           value={text}

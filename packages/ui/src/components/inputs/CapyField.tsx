@@ -1,24 +1,31 @@
-import type { ReactNode } from "react";
+import { createContext, useContext, useId, useMemo, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { fieldIds, type CapyFieldContextValue } from "./fieldLogic";
 
 export type CapyFieldStatus = "ok" | "err";
+export type { CapyFieldContextValue };
 
 export type CapyFieldProps = {
   /** Texto de la etiqueta. */
   label?: ReactNode;
-  /** `id` del control que etiqueta (conecta label ↔ input). */
+  /** `id` del control que etiqueta. Opcional: sin él se genera uno y el control lo toma del contexto. */
   htmlFor?: string;
-  /** Agrega el asterisco de obligatorio a la etiqueta. */
+  /** Agrega el asterisco de obligatorio a la etiqueta y `aria-required` al control. */
   required?: boolean;
   /** Texto de ayuda / error bajo el control. */
   help?: ReactNode;
-  /** `id` del texto de ayuda (para `aria-describedby` del control). */
+  /** `id` del texto de ayuda. Opcional: sin él se deriva del id del control. */
   helpId?: string;
-  /** Estado de validación: pinta la ayuda y le pone ícono. */
+  /** Estado de validación: pinta la ayuda y le pone ícono; con `err` el control queda `aria-invalid`. */
   status?: CapyFieldStatus;
   className?: string;
   children: ReactNode;
 };
+
+const FieldContext = createContext<CapyFieldContextValue | null>(null);
+
+/** Lo que el `CapyField` que envuelve al control le pasa (ids, required, invalid); `null` fuera de un campo. */
+export const useCapyField = (): CapyFieldContextValue | null => useContext(FieldContext);
 
 /** Clases del contenedor. Pura y exportada para testear. */
 export const fieldClasses = (className = ""): string => ["capy-field", className].filter(Boolean).join(" ");
@@ -27,33 +34,55 @@ export const fieldClasses = (className = ""): string => ["capy-field", className
 export const helpClasses = (status?: CapyFieldStatus): string =>
   ["capy-help", status && `capy-help--${status}`].filter(Boolean).join(" ");
 
-/** Wrapper de formulario: label + control + ayuda (con ícono si hay estado). */
+/**
+ * Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
+ * Los controles de Suave que van adentro toman del contexto su id, la ayuda (`aria-describedby`),
+ * `aria-invalid` y `aria-required`; no hace falta cablear ids a mano.
+ */
 export const CapyField = ({
   label,
   htmlFor,
   required = false,
   help,
-  helpId,
+  helpId: helpIdProp,
   status,
   className,
   children
-}: CapyFieldProps) => (
-  <div className={fieldClasses(className)}>
-    {label != null && (
-      <label htmlFor={htmlFor}>
-        {label}
-        {required && " *"}
-      </label>
-    )}
-    {children}
-    {help ? (
-      <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
-        {status === "ok" && <CheckCircle2 size={13} strokeWidth={2.2} />}
-        {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
-        {help}
-      </span>
-    ) : null}
-  </div>
-);
+}: CapyFieldProps) => {
+  const autoId = useId();
+  const hasHelp = Boolean(help);
+  const { controlId, labelId, helpId } = fieldIds({ htmlFor, autoId, helpId: helpIdProp, hasHelp });
+  const ctx = useMemo<CapyFieldContextValue>(
+    () => ({
+      controlId,
+      labelId: label != null ? labelId : undefined,
+      helpId,
+      required,
+      invalid: status === "err"
+    }),
+    [controlId, labelId, label, helpId, required, status]
+  );
+
+  return (
+    <FieldContext.Provider value={ctx}>
+      <div className={fieldClasses(className)}>
+        {label != null && (
+          <label id={labelId} htmlFor={controlId}>
+            {label}
+            {required && " *"}
+          </label>
+        )}
+        {children}
+        {hasHelp ? (
+          <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
+            {status === "ok" && <CheckCircle2 size={13} strokeWidth={2.2} />}
+            {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
+            {help}
+          </span>
+        ) : null}
+      </div>
+    </FieldContext.Provider>
+  );
+};
 
 export default CapyField;
