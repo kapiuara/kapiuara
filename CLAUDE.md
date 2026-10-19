@@ -31,10 +31,14 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 
 ### Sistema de movimiento (una sola fuente de verdad)
 
-- Tokens: `--capy-ease`, `--capy-dur-fast|base|slow`. **Toda** duración/curva deriva de ahí (no hay cubic-bezier ni `0.2s` sueltos). Excepciones intencionales: micro-press `0.08s`, loops (spinner), delays.
+- Tokens: `--capy-ease`, `--capy-dur-fast|base|slow`. **Toda** duración deriva de ahí (no hay `0.2s`/`0.3s` sueltos, tampoco como fallback de `var()`). Excepciones intencionales: micro-press `0.08s`, duración de los loops (spinner `0.8s`, shimmer `1.4s`), delays.
+- Curvas: los movimientos (transform, left/right, width/height) usan `var(--capy-ease)`. Para fades/opacidad hoy se aceptan los keywords `ease` / `ease-out` (p. ej. `capy-fade … ease-out`, opacidad del indicador). No agregar `cubic-bezier` sueltos.
 - La animación es **intrínseca al componente y siempre activa**; no depende de la llamada.
-- Switch de accesibilidad: `data-motion="reduced"` en `.capy-suave` (vía `useCapyThemeState`, persistido) + `@media (prefers-reduced-motion)` del SO. Un gate CSS al tope de `suave.css` apaga todo con `!important`.
-- Indicador deslizante (rail, tabs, panel): **un solo motor**, `useSlidingIndicator` + `slidingIndicatorLogic.ts`. Cero duplicación. Primer posicionamiento sin transición (`is-ready`), luego anima.
+- Switch de accesibilidad: `data-motion="reduced"` en `.capy-suave` (vía `useCapyThemeState`, persistido) + `@media (prefers-reduced-motion)` del SO. Un gate CSS al tope de `suave.css` apaga todo con `!important`, incluido el `::backdrop` de los `<dialog>`.
+- Excepción del gate: los loops de carga (`.capy-spinner`, `.capy-table-spin`, `.capy-sk`) **no se congelan** (parecerían colgados): siguen `infinite` pero lentos (2.4s / 2.8s). Un loop nuevo se agrega a las dos listas de excepción del gate. Un solo keyframe de giro: `capy-spin`.
+- En JS: **un solo helper**, `prefersReducedMotion(el?)` (`src/hooks/reducedMotion.ts`), que mira el SO **y** el `data-motion` del `.capy-suave` contenedor. No usar `matchMedia("(prefers-reduced-motion…)")` suelto.
+- Salidas que esperan a la animación: se derivan del CSS (Offcanvas lee las duraciones computadas con `maxTransitionMs`; el toast se elimina en su `animationend`, con `TOAST_LEAVE_MS` solo como red de seguridad).
+- Indicador deslizante (rail, tabs, ctxlist, segmented): **un solo motor**, `useSlidingIndicator` + `slidingIndicatorLogic.ts`, y **una sola regla CSS** compartida en `suave.css` (geometría, `is-visible`, `is-ready`); cada componente solo define radio/fondo/sombra. Primer posicionamiento sin transición (`is-ready`), luego anima.
 
 ## Flujo de trabajo
 

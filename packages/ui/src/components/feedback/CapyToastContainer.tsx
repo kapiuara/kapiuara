@@ -30,7 +30,14 @@ export const CapyToastContainer = ({ closeLabel = "Cerrar" }: CapyToastContainer
       {list.map((t) => {
         const { Icon, color } = CONF[t.variant];
         return (
-          <div key={t.id} className={`capy-toast ${t.leaving ? "capy-toast--out" : "capy-toast--in"}`}>
+          <div
+            key={t.id}
+            className={`capy-toast ${t.leaving ? "capy-toast--out" : "capy-toast--in"}`}
+            // La salida termina cuando termina su animación (duración = token), no por un número fijo.
+            onAnimationEnd={(e) => {
+              if (t.leaving && e.animationName === "capy-toast-out") toastStore.remove(t.id);
+            }}
+          >
             <span className={`capy-toast__icon capy-toast__icon--${t.variant}`}>
               <Icon size={18} strokeWidth={2.2} color={color} />
             </span>

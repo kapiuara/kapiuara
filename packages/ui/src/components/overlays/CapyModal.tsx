@@ -2,6 +2,7 @@ import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Reac
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { modalClasses, type CapyModalSize } from "./dialogUtils";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
@@ -39,11 +40,6 @@ export type CapyModalProps = {
   growFrom?: GrowOrigin | null;
 };
 
-const prefersReducedMotion = (): boolean =>
-  typeof window !== "undefined" &&
-  typeof window.matchMedia === "function" &&
-  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
 /**
  * Modal genérico Suave sobre `<dialog>` nativo (`showModal()`): focus trap,
  * Escape, `inert` del fondo y restauración de foco gratis, más bloqueo de scroll
@@ -77,7 +73,7 @@ export const CapyModal = ({
   // corre antes) y se fija el origen del transform en coordenadas locales.
   useLayoutEffect(() => {
     const card = cardRef.current;
-    if (!growFrom || !card || prefersReducedMotion()) {
+    if (!growFrom || !card || prefersReducedMotion(card)) {
       setGrow(null);
       return;
     }

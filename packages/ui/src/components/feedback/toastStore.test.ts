@@ -42,6 +42,31 @@ describe("toastStore", () => {
     expect(l).toHaveBeenCalledTimes(2);
   });
 
+  it("remove saca al toast apenas termina su animación de salida, sin esperar el fallback", () => {
+    const s = createToastStore();
+    const id = s.push("info", "x");
+    s.dismiss(id);
+    s.remove(id);
+    expect(s.getSnapshot()).toHaveLength(0);
+  });
+
+  it("remove ignora toasts que no están saliendo (p. ej. el animationend de la entrada)", () => {
+    const s = createToastStore();
+    const id = s.push("info", "x");
+    s.remove(id);
+    expect(s.getSnapshot()).toHaveLength(1);
+  });
+
+  it("el fallback de salida es inyectable", () => {
+    const s = createToastStore({ leaveFallbackMs: 50 });
+    const id = s.push("info", "x");
+    s.dismiss(id);
+    vi.advanceTimersByTime(49);
+    expect(s.getSnapshot()).toHaveLength(1);
+    vi.advanceTimersByTime(1);
+    expect(s.getSnapshot()).toHaveLength(0);
+  });
+
   it("unsubscribe deja de notificar", () => {
     const s = createToastStore();
     const l = vi.fn();
