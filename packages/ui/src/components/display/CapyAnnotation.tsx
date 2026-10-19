@@ -1,13 +1,4 @@
-import {
-  useCallback,
-  useEffect,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode
-} from "react";
+import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { CapyTooltip } from "../overlays/CapyTooltip";
@@ -17,9 +8,8 @@ import {
   type AnnotationTone,
   type AnnotationUnderline
 } from "./annotationLogic";
-import { placePopover } from "../overlays/popoverLogic";
 import "./CapyAnnotation.css";
-import { onViewportChange } from "../../hooks/rafThrottle";
+import { usePlacement } from "../../hooks/usePlacement";
 
 export type CapyAnnotationProps = {
   /** El término resaltado (inline). */
@@ -49,8 +39,6 @@ const POP_MARGIN = 8;
 /** Grace period (ms) to travel from the term to the popover before it closes. */
 const LEAVE_DELAY = 150;
 
-type PopPos = { top: number; left: number; side: "top" | "bottom" };
-
 /** Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable. */
 export function CapyAnnotation({
   children,
@@ -69,7 +57,6 @@ export function CapyAnnotation({
   const [dismissed, setDismissed] = useState(false);
   const popRef = useRef<HTMLSpanElement>(null);
   const leaveTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [pos, setPos] = useState<PopPos | null>(null);
 
   const { element, tabIndex, mode } = annotationRole(onClick, popover, info);
   const classes = annotationClasses({ underline, tone, clickable: !!onClick, className });
@@ -104,30 +91,19 @@ export function CapyAnnotation({
   };
 
   // Viewport coordinates measured from the term; flips above when it does not fit below.
-  const measure = useCallback(() => {
-    const term = termRef.current;
-    if (!term) return;
-    const r = term.getBoundingClientRect();
-    const h = popRef.current?.offsetHeight ?? 0;
-    const w = popRef.current?.offsetWidth ?? 0;
-    const place = placePopover(
-      r,
-      { width: w, height: h },
-      { width: window.innerWidth, height: window.innerHeight },
-      { side: "bottom", align: "center", offset: POP_GAP, margin: POP_MARGIN }
-    );
-    // The popover CSS centers with translateX(-50%): left is its center, not its edge.
-    setPos({ left: place.left + w / 2, top: place.top, side: place.side === "top" ? "top" : "bottom" });
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!open) {
-      setPos(null);
-      return;
-    }
-    measure();
-    return onViewportChange(measure);
-  }, [open, measure]);
+  const { placement: place } = usePlacement({
+    open,
+    anchor: termRef,
+    floatingRef: popRef,
+    side: "bottom",
+    align: "center",
+    offset: POP_GAP,
+    margin: POP_MARGIN
+  });
+  // The popover CSS centers with translateX(-50%): left is its center (`centerX`), not its edge.
+  const pos = place
+    ? { top: place.top, left: place.centerX, side: place.side === "top" ? "top" : "bottom" }
+    : null;
 
   // Interactive: close on outside press or Escape anywhere (focus may be inside the popover).
   useEffect(() => {

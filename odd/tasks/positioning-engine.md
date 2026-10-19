@@ -19,7 +19,7 @@ One source of truth for floating-element placement in `@capy/ui`: the pure `plac
 ## Tasks
 
 - [x] T1. Engine: extend `placePopover` (anchor Rect | Point | null; options `flip` `auto|keep-if-fits|if-overflow|false`, `shift`, `mainMin`, `width` `content|anchor|min-anchor|{max}`, align `auto`, `dir`; output adds `width`/`minWidth`/`centerX`). Pin the current helpers with characterization tests, then turn them into wrappers.
-- [ ] T2. Hook `usePlacement`: rect + measured or estimated size + `onViewportChange` + ResizeObserver + equality guard + hidden-until-measured. Migrate CapyPopover and CapyAnnotation onto it.
+- [x] T2. Hook `usePlacement`: rect + measured or estimated size + `onViewportChange` + ResizeObserver + equality guard + hidden-until-measured. Migrate CapyPopover and CapyAnnotation onto it.
 - [ ] T3. Migrate CapySelect, CapyAutocomplete (gains flip when there's no room below), CapyMenuButton and CapyContextMenu (measured size instead of the estimate, keeping the clamp).
 - [ ] T4. Migrate CapyTour and CapyTooltip (fix the `prefer` axis collapse); DatePicker popover flips up when there's no room below. Update CLAUDE.md ("Rendimiento"/overlays: one engine).
 
@@ -41,6 +41,8 @@ One PR. The user pre-authorized merge after green CI and an approved review (202
 
 - Branch created from `fc629e1`.
 - T1 (delegated writer): characterization tests first (`placementCharacterization.test.ts`, 25 tests GREEN against the old helpers), then `placePopover` extended (Rect | Point | null anchors, `flip` `auto|if-overflow|false`, `shift` `true|false|"both"`, `mainMin`, `width` `content|anchor|min-anchor|{max}`, `align: "auto"`, `dir`, `fallback`; output adds `centerX`/`width`/`minWidth`) plus `samePlacement` and `shiftIntoView`. `placeMenu`, `menuPositionFrom`, `placeActionMenu`, `clampMenuLeft`, `clampMenuPosition`, `popoverPosition` are now thin wrappers; all old and characterization tests stay GREEN (`pnpm --filter @capy/ui check`: 108 files / 1018 tests). Deviation: `keep-if-fits` was not added: MenuButton's "up" rule (`fits(above) || above >= below`) is algebraically identical to `auto`, so a separate policy would be dead code.
+- T1 commit: `e88ea6e`.
+- T2 (delegated writer): `hooks/usePlacement.ts` (rect + measured or `estimate` size + `onViewportChange` + `ResizeObserver` on anchor and floating + `samePlacement` guard + `visibility: hidden` until measured; sync first measure in `useLayoutEffect`). CapyPopover (`width: "min-anchor"` for `matchAnchorWidth`) and CapyAnnotation (`centerX`) migrated; Annotation gains ResizeObserver. RED→GREEN: the hook test caught that a real `DOMRect` carries `x`/`y` and was taken as a point; `toRect` now discriminates by `top` (engine test added). `pnpm --filter @capy/ui check`: 109 files / 1024 tests.
 
 ## Next step
 

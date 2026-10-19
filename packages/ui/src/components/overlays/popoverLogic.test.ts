@@ -93,6 +93,10 @@ describe("placePopover: opciones del motor", () => {
       left: 832
     });
   });
+  it("un DOMRect (que trae x/y) sigue siendo un rect, no un punto", () => {
+    const domRect = { ...anchor, x: 200, y: 100 };
+    expect(placePopover(domRect, pop, vp)).toMatchObject({ top: 136, left: 200 });
+  });
   it("ancla null: en fallback (default margin, margin) sin offset", () => {
     expect(placePopover(null, pop, vp)).toMatchObject({ top: 8, left: 8, side: "bottom" });
     expect(placePopover(null, pop, vp, { fallback: { x: 24, y: 30 }, offset: 50 })).toMatchObject({
