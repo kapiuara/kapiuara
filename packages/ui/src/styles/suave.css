@@ -103,6 +103,9 @@
   --capy-ctl-h-sm: 32px;
   --capy-ctl-h: 40px;
   --capy-ctl-h-lg: 48px;
+  /* Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e
+     íconos llegan a este tamaño (WCAG 2.5.5). */
+  --capy-tap: 44px;
   /* Fuente como token (la @font-face la trae fonts.css). */
   --capy-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
 
