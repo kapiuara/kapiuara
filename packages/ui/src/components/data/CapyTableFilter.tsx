@@ -1,5 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { Search } from "lucide-react";
+import { CapyField } from "../inputs/CapyField";
 import { CapyInput, type CapyInputSize } from "../inputs/CapyInput";
+import { CapyInputGroup } from "../inputs/CapyInputGroup";
 import { CapySelect } from "../inputs/CapySelect";
 import { filterColumnOptions, isFilterActive, type TableFilter } from "./tableLogic";
 import "./CapyTableFilter.css";
@@ -45,8 +48,8 @@ const ALL_COLUMNS = "\u0000all";
 const sameFilter = (a: TableFilter, b: TableFilter) => a.text === b.text && a.column === b.column;
 
 /**
- * Barra de filtro de tabla: texto + columna ("Todas" por defecto), con el input y el select de la
- * librería. Es opcional: `CapyTable` la muestra con `filterable`, pero se puede poner en cualquier
+ * Barra de filtro de tabla: un `CapyInputGroup` con el selector de columna compacto adelante ("Todas"
+ * por defecto) y el texto con lupa y botón de limpiar. Es opcional: `CapyTable` la muestra con `filterable`, pero se puede poner en cualquier
  * lugar de la pantalla y conectarla al `filter`/`onFilterChange` de la tabla, o reemplazarla por una
  * UI propia. Con `debounce` el campo va adelante del valor emitido.
  */
@@ -88,20 +91,11 @@ export function CapyTableFilter({
     else emit(next);
   };
 
-  return (
-    <div className={`capy-tablefilter${className ? ` ${className}` : ""}`} role="search">
-      <CapyInput
-        type="search"
-        size={size}
-        label={label}
-        aria-label={label == null ? text.filter : undefined}
-        fieldClassName="capy-tablefilter__field"
-        placeholder={text.filterPlaceholder}
-        value={draft.text}
-        onChange={(e) => change({ ...draft, text: e.target.value }, false)}
-      />
+  const inputId = useId();
+  const group = (
+    <CapyInputGroup size={size} className="capy-tablefilter__group">
       <CapySelect
-        size={size}
+        id={`${inputId}-col`}
         isSearchable={false}
         aria-label={text.filterColumn}
         className="capy-tablefilter__col"
@@ -111,6 +105,30 @@ export function CapyTableFilter({
           if (typeof v === "string") change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
         }}
       />
+      <CapyInput
+        id={inputId}
+        type="search"
+        aria-label={label == null ? text.filter : undefined}
+        placeholder={text.filterPlaceholder}
+        spellCheck={false}
+        startIcon={<Search />}
+        clearable
+        value={draft.text}
+        onChange={(e) => change({ ...draft, text: e.target.value }, false)}
+      />
+    </CapyInputGroup>
+  );
+
+  return (
+    <div className={`capy-tablefilter${className ? ` ${className}` : ""}`} role="search">
+      {/* Con etiqueta visible, el grupo entero va en un `CapyField` (el label apunta al texto). */}
+      {label == null ? (
+        group
+      ) : (
+        <CapyField label={label} htmlFor={inputId} className="capy-tablefilter__field">
+          {group}
+        </CapyField>
+      )}
       <span className="capy-tablefilter__count" aria-live="polite">
         {count && isFilterActive(value) ? `${count.shown} ${text.of} ${count.total}` : ""}
       </span>
