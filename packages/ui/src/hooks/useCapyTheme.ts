@@ -170,6 +170,19 @@ export const useCapyThemeState = ({ namespace }: CapyThemeStateOptions = {}): Ca
     return isMotion(v) ? v : "auto";
   });
 
+  // Si cambia el namespace, se releen sus valores antes de escribir: si no, los efectos de abajo
+  // guardarían en las claves nuevas las preferencias del namespace anterior.
+  const [loadedNamespace, setLoadedNamespace] = useState(namespace);
+  if (loadedNamespace !== namespace) {
+    setLoadedNamespace(namespace);
+    setPreference(readThemePreference(namespace));
+    setAccentState(readThemeValue(namespace, "accent", ""));
+    const f = readThemeValue(namespace, "font", "nunito");
+    setFontState(isFontKey(f) ? f : "nunito");
+    const m = readThemeValue(namespace, "motion", "auto");
+    setMotionState(isMotion(m) ? m : "auto");
+  }
+
   useEffect(() => writeStored(keys.theme, preference), [keys, preference]);
   useEffect(() => writeStored(keys.accent, accent), [keys, accent]);
   useEffect(() => writeStored(keys.font, font), [keys, font]);
