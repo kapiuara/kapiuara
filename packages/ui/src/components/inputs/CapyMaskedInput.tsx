@@ -1,0 +1,215 @@
+import { useCallback, useRef, useState, type ChangeEvent, type Ref } from "react";
+import { CapyInput, type CapyInputProps } from "./CapyInput";
+import { assignRef } from "./fieldLogic";
+import {
+  caretForSignificant,
+  countSignificant,
+  formatCuit,
+  formatCurrency,
+  formatDni,
+  isValidCuit,
+  maskCurrencyInput,
+  onlyDigits,
+  parseCurrency,
+  CUIT_DIGITS,
+  DNI_MAX_DIGITS
+} from "./maskLogic";
+
+/** Props comunes: las de `CapyInput` (label, help, status, size…) salvo el valor, que cada máscara tipa. */
+type MaskedBaseProps = Omit<CapyInputProps, "value" | "defaultValue" | "multiline" | "type"> & {
+  /** Ref al `<input>`. */
+  ref?: Ref<HTMLInputElement>;
+};
+
+/**
+ * Aplica la máscara en el `onChange` conservando la posición del cursor: cuenta los dígitos (y la coma)
+ * antes del cursor y lo vuelve a poner después de la misma cantidad en el texto formateado. Escribe el
+ * valor en el DOM antes del `setState`, así React no lo pisa y el cursor no salta al final.
+ */
+const useMaskedChange = (
+  format: (raw: string) => string,
+  userRef: Ref<HTMLInputElement> | undefined,
+  maxDigits?: number
+) => {
+  const setRef = useCallback((node: HTMLInputElement | null) => assignRef(userRef, node), [userRef]);
+  const apply = (e: ChangeEvent<HTMLInputElement>, current: string): string => {
+    const el = e.target;
+    const caretIn = el.selectionStart ?? el.value.length;
+    // Campo lleno: un dígito de más no corre los del final, se descarta (el cursor queda donde estaba).
+    if (maxDigits !== undefined && onlyDigits(el.value).length > maxDigits) {
+      const back = Math.max(0, caretIn - (el.value.length - current.length));
+      el.value = current;
+      el.setSelectionRange(back, back);
+      return current;
+    }
+    const significant = countSignificant(el.value, caretIn);
+    const next = format(el.value);
+    el.value = next;
+    if (document.activeElement === el) {
+      const caret = caretForSignificant(next, significant);
+      el.setSelectionRange(caret, caret);
+    }
+    return next;
+  };
+  return { setRef, apply };
+};
+
+export type CapyDniInputProps = MaskedBaseProps & {
+  /** Dígitos del DNI (sin puntos). Controlado si viene definido. */
+  value?: string;
+  defaultValue?: string;
+  /** Se llama con los dígitos (sin puntos) en cada cambio. */
+  onValueChange?: (digits: string) => void;
+};
+
+/** DNI argentino con máscara `12.345.678` (7 u 8 dígitos). El valor son sólo los dígitos. */
+export const CapyDniInput = ({
+  value,
+  defaultValue = "",
+  onValueChange,
+  onChange,
+  ref,
+  placeholder = "12.345.678",
+  ...rest
+}: CapyDniInputProps) => {
+  const [inner, setInner] = useState(() => onlyDigits(defaultValue, DNI_MAX_DIGITS));
+  const digits = value !== undefined ? onlyDigits(value, DNI_MAX_DIGITS) : inner;
+  const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS);
+  return (
+    <CapyInput
+      {...rest}
+      ref={setRef}
+      value={formatDni(digits)}
+      placeholder={placeholder}
+      inputMode="numeric"
+      autoComplete="off"
+      onChange={(e) => {
+        const next = onlyDigits(apply(e, formatDni(digits)));
+        if (next !== digits) {
+          if (value === undefined) setInner(next);
+          onValueChange?.(next);
+        }
+        onChange?.(e);
+      }}
+    />
+  );
+};
+
+export type CapyCuitInputProps = MaskedBaseProps & {
+  /** Dígitos del CUIT/CUIL (sin guiones). Controlado si viene definido. */
+  value?: string;
+  defaultValue?: string;
+  /** Se llama con los dígitos y si el CUIT está completo y con dígito verificador correcto. */
+  onValueChange?: (digits: string, valid: boolean) => void;
+  /** Ayuda que se muestra cuando el CUIT está completo pero el dígito verificador no cierra. */
+  invalidMessage?: string;
+};
+
+/**
+ * CUIT/CUIL con máscara `20-12345678-9` y validación del dígito verificador. Completo e inválido → borde
+ * rojo y `aria-invalid` (salvo que `status` venga de afuera); si el campo tiene label o ayuda, muestra
+ * `invalidMessage`.
+ */
+export const CapyCuitInput = ({
+  value,
+  defaultValue = "",
+  onValueChange,
+  onChange,
+  invalidMessage = "CUIT inválido: revisá el dígito verificador",
+  status,
+  help,
+  label,
+  ref,
+  placeholder = "20-12345678-9",
+  ...rest
+}: CapyCuitInputProps) => {
+  const [inner, setInner] = useState(() => onlyDigits(defaultValue, CUIT_DIGITS));
+  const digits = value !== undefined ? onlyDigits(value, CUIT_DIGITS) : inner;
+  const invalid = digits.length === CUIT_DIGITS && !isValidCuit(digits);
+  // Sólo se agrega el mensaje si ya hay CapyField propio: sumarlo cambiaría el árbol y se perdería el foco.
+  const wraps = label != null || Boolean(help);
+  const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS);
+  return (
+    <CapyInput
+      {...rest}
+      ref={setRef}
+      label={label}
+      help={wraps && invalid ? invalidMessage : help}
+      status={status ?? (invalid ? "err" : undefined)}
+      value={formatCuit(digits)}
+      placeholder={placeholder}
+      inputMode="numeric"
+      autoComplete="off"
+      onChange={(e) => {
+        const next = onlyDigits(apply(e, formatCuit(digits)));
+        if (next !== digits) {
+          if (value === undefined) setInner(next);
+          onValueChange?.(next, isValidCuit(next));
+        }
+        onChange?.(e);
+      }}
+    />
+  );
+};
+
+export type CapyCurrencyInputProps = MaskedBaseProps & {
+  /** Importe. Controlado si viene definido (`null` = vacío). */
+  value?: number | null;
+  defaultValue?: number | null;
+  /** Se llama con el importe (`null` si está vacío) cada vez que cambia. */
+  onValueChange?: (value: number | null) => void;
+};
+
+/**
+ * Importe en pesos con formato es-AR (`$ 1.234,56`): puntos de miles automáticos y coma decimal
+ * mientras se tipea; al salir del campo completa los dos decimales. El valor es un `number`.
+ */
+export const CapyCurrencyInput = ({
+  value,
+  defaultValue = null,
+  onValueChange,
+  onChange,
+  onBlur,
+  ref,
+  placeholder = "$ 0,00",
+  ...rest
+}: CapyCurrencyInputProps) => {
+  const [text, setText] = useState(() => formatCurrency(value !== undefined ? value : defaultValue));
+  const emitted = useRef<number | null>(parseCurrency(text));
+
+  // Controlado: si `value` cambia desde afuera y no coincide con lo tipeado, se reformatea (en render).
+  const [synced, setSynced] = useState(value);
+  if (value !== undefined && value !== synced) {
+    setSynced(value);
+    if (value !== parseCurrency(text)) {
+      setText(formatCurrency(value));
+      emitted.current = value;
+    }
+  }
+
+  const { setRef, apply } = useMaskedChange(maskCurrencyInput, ref);
+  return (
+    <CapyInput
+      {...rest}
+      ref={setRef}
+      value={text}
+      placeholder={placeholder}
+      inputMode="decimal"
+      autoComplete="off"
+      onChange={(e) => {
+        const next = apply(e, text);
+        setText(next);
+        const amount = parseCurrency(next);
+        if (amount !== emitted.current) {
+          emitted.current = amount;
+          onValueChange?.(amount);
+        }
+        onChange?.(e);
+      }}
+      onBlur={(e) => {
+        setText(formatCurrency(parseCurrency(text)));
+        onBlur?.(e);
+      }}
+    />
+  );
+};

@@ -27,6 +27,18 @@ export type {
 } from "./CapySelect";
 export { CapyDatePicker } from "./CapyDatePicker";
 export type { CapyDatePickerProps, CapyDatePickerTipo } from "./CapyDatePicker";
+export { CapyDateRangePicker } from "./CapyDateRangePicker";
+export type { CapyDateRange, CapyDateRangePickerProps } from "./CapyDateRangePicker";
+export { CapyDniInput, CapyCuitInput, CapyCurrencyInput } from "./CapyMaskedInput";
+export type { CapyDniInputProps, CapyCuitInputProps, CapyCurrencyInputProps } from "./CapyMaskedInput";
+export {
+  cuitCheckDigit,
+  formatCuit,
+  formatCurrency,
+  formatDni,
+  isValidCuit,
+  parseCurrency
+} from "./maskLogic";
 export { CapyFileUpload } from "./CapyFileUpload";
 export type { CapyFileUploadProps } from "./CapyFileUpload";
 export { CapySegmented } from "./CapySegmented";
