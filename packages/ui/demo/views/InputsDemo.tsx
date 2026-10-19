@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Bell, GraduationCap, LayoutGrid, List, Star, Trash2 } from "lucide-react";
+import { Bell, GraduationCap, LayoutGrid, List, Mail, Search, Star, Trash2 } from "lucide-react";
 import { CapyCheckbox } from "../../src/components/inputs/CapyCheckbox";
 import { CapyCheckCard } from "../../src/components/inputs/CapyCheckCard";
 import { CapyDatePicker } from "../../src/components/inputs/CapyDatePicker";
@@ -99,6 +99,7 @@ export const InputsDemo = () => {
   const [archivos, setArchivos] = useState<File[]>([]);
   const [rica, setRica] = useState<string | null>(CARRERAS_RICAS[0]?.value ?? null);
   const [nota, setNota] = useState("");
+  const [busqueda, setBusqueda] = useState("Pereira");
   const [auto, setAuto] = useState("");
   const [vol, setVol] = useState(40);
   const [minimo, setMinimo] = useState(7.5);
@@ -141,6 +142,60 @@ export const InputsDemo = () => {
                 <span className="capy-sizes__tag">num</span>
                 <CapyInput num defaultValue="8" aria-label="Nota" />
               </div>
+            </div>
+
+            <div className="capy-gal__sub">Input · adornos (íconos, prefijo/sufijo, limpiar)</div>
+            <div className="capy-sizes">
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">sm</span>
+                <CapyInput
+                  size="sm"
+                  type="search"
+                  aria-label="Buscar alumno (chico)"
+                  placeholder="Buscar…"
+                  startIcon={<Search />}
+                  clearable
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                />
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">md</span>
+                <CapyInput
+                  type="search"
+                  aria-label="Buscar alumno"
+                  placeholder="Buscar…"
+                  startIcon={<Search />}
+                  clearable
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                />
+              </div>
+              <div className="capy-sizes__row">
+                <span className="capy-sizes__tag">lg</span>
+                <CapyInput
+                  size="lg"
+                  type="search"
+                  aria-label="Buscar alumno (grande)"
+                  placeholder="Buscar…"
+                  startIcon={<Search />}
+                  clearable
+                  value={busqueda}
+                  onChange={(e) => setBusqueda(e.target.value)}
+                />
+              </div>
+            </div>
+            <div className="capy-gal__row capy-gal__row--top">
+              <CapyInput label="Monto" prefix="$" suffix="ARS" inputMode="decimal" defaultValue="1500" />
+              <CapyInput label="Peso" suffix="kg" inputMode="decimal" placeholder="0" clearable />
+              <CapyInput
+                label="Email institucional"
+                endIcon={<Mail />}
+                status="err"
+                help="Tiene que terminar en @ucu.edu.ar"
+                defaultValue="marcos@gmail"
+              />
+              <CapyInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
             </div>
 
             <div className="capy-gal__sub">Input · label, ayuda y validación</div>
