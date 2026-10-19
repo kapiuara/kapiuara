@@ -127,6 +127,50 @@
      Los overlays anclados abajo (menú de cuenta) se apoyan encima de ella. */
   --capy-rail-bar-h: 88px;
   --capy-radius: 16px;
+  /* Escala de radios. --capy-radius (16px) sigue siendo el de las cards. Los pasos intermedios
+     con rol propio (inner / ctl-sm / group) existen porque se repiten en muchos componentes. */
+  --capy-radius-xs: 6px;
+  --capy-radius-inner: 7px; /* elementos internos de un control chico (chips, clear) */
+  --capy-radius-sm: 8px;
+  --capy-radius-ctl-sm: 9px; /* controles chicos y filas de lista (btn--sm, chips, ítems de ctx) */
+  --capy-radius-md: 10px;
+  --capy-radius-group: 11px; /* contenedores de segmentados, tabs y menús */
+  --capy-radius-lg: 12px;
+  --capy-radius-xl: 14px;
+  --capy-radius-pill: 999px;
+  /* Escala de espaciado (padding, margin, gap) sobre una unidad de 2px: --capy-space-N = N × 2px.
+     Los valores impares (1, 3, 5, 7, 9, 11, 13…) quedan crudos a propósito: compensan bordes de
+     1px o son ajustes ópticos fuera de la grilla. */
+  --capy-space-1: 2px;
+  --capy-space-2: 4px;
+  --capy-space-3: 6px;
+  --capy-space-4: 8px;
+  --capy-space-5: 10px;
+  --capy-space-6: 12px;
+  --capy-space-7: 14px;
+  --capy-space-8: 16px;
+  --capy-space-9: 18px;
+  --capy-space-10: 20px;
+  --capy-space-11: 22px;
+  --capy-space-12: 24px;
+  --capy-space-14: 28px;
+  --capy-space-18: 36px;
+  /* Escala tipográfica (valores exactos de Suave). caption / body / ctl-lg son pasos con rol:
+     texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
+  --capy-fs-3xs: 10.5px;
+  --capy-fs-2xs: 11px;
+  --capy-fs-caption: 11.5px;
+  --capy-fs-xs: 12px;
+  --capy-fs-sm: 12.5px;
+  --capy-fs-base: 13px;
+  --capy-fs-body: 13.5px;
+  --capy-fs-md: 14px;
+  --capy-fs-ctl-lg: 14.5px;
+  --capy-fs-lg: 15px;
+  --capy-fs-xl: 17px;
+  --capy-fs-2xl: 19px;
+  --capy-fs-3xl: 22px;
+  --capy-fs-4xl: 28px;
   /* Escala de tamaños de control (sm / md / lg): inputs, selects y botones la
      comparten, así decís el tamaño y todos los controles coinciden. md es el
      default (--capy-ctl-h). Cambiás estas 3 líneas y escala todo el sistema. */
@@ -214,7 +258,7 @@
   }
   *::-webkit-scrollbar-thumb {
     background: var(--capy-border);
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     border: 2px solid transparent;
     background-clip: padding-box;
   }
@@ -228,9 +272,9 @@
     display: flex;
     align-items: center;
     gap: 11px;
-    padding: 12px 14px;
+    padding: var(--capy-space-6) var(--capy-space-7);
     border: 1.5px solid var(--capy-border);
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     cursor: pointer;
     background: var(--capy-card);
     transition:
@@ -243,12 +287,12 @@
   }
   .capy-checkcard__t {
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-ink);
   }
   .capy-checkcard__s {
     font-weight: 600;
-    font-size: 11.5px;
+    font-size: var(--capy-fs-caption);
     color: var(--capy-ink-3);
   }
 
@@ -258,8 +302,8 @@
     align-items: center;
     gap: 13px;
     border: 2px dashed var(--capy-border);
-    border-radius: 12px;
-    padding: 16px 18px;
+    border-radius: var(--capy-radius-lg);
+    padding: var(--capy-space-8) var(--capy-space-9);
     cursor: pointer;
     background: var(--capy-soft);
     transition:
@@ -275,7 +319,7 @@
   .capy-upload__ico {
     width: 42px;
     height: 42px;
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     background: var(--capy-card);
     color: var(--capy-primary);
     display: flex;
@@ -285,7 +329,7 @@
   }
   .capy-upload__t {
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-ink);
   }
   .capy-upload__t b {
@@ -293,29 +337,29 @@
   }
   .capy-upload__s {
     font-weight: 600;
-    font-size: 11.5px;
+    font-size: var(--capy-fs-caption);
     color: var(--capy-ink-3);
   }
   .capy-upload__list {
     display: flex;
     flex-direction: column;
     gap: 7px;
-    margin-top: 10px;
+    margin-top: var(--capy-space-5);
     max-width: 440px;
   }
   .capy-upload__file {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--capy-space-5);
     background: var(--capy-card);
     border: 1.5px solid var(--capy-border);
-    border-radius: 10px;
-    padding: 9px 12px;
+    border-radius: var(--capy-radius-md);
+    padding: 9px var(--capy-space-6);
   }
   .capy-upload__name {
     flex: 1;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -323,7 +367,7 @@
   }
   .capy-upload__size {
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-muted-2);
     flex: none;
   }
@@ -345,38 +389,38 @@
     flex: none;
     background: var(--capy-card);
     border-right: 1px solid var(--capy-line);
-    padding: 14px 8px;
+    padding: var(--capy-space-7) var(--capy-space-4);
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
+    gap: var(--capy-space-2);
   }
   .capy-rail__brand {
     width: 40px;
     height: 40px;
-    border-radius: 11px;
+    border-radius: var(--capy-radius-group);
     background: var(--capy-primary);
     color: var(--capy-primary-fg);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 17px;
-    margin-bottom: 6px;
+    font-size: var(--capy-fs-xl);
+    margin-bottom: var(--capy-space-3);
   }
   .capy-rail__item {
     width: 76px;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 4px;
-    padding: 9px 2px;
-    border-radius: 12px;
+    gap: var(--capy-space-2);
+    padding: 9px var(--capy-space-1);
+    border-radius: var(--capy-radius-lg);
     border: none;
     background: transparent;
     color: var(--capy-muted);
     font-weight: 700;
-    font-size: 10.5px;
+    font-size: var(--capy-fs-3xs);
   }
   .capy-rail__item--on {
     /* El fondo lo pone el pill deslizante (.capy-rail__indicator); acá sólo el color. */
@@ -389,14 +433,14 @@
   .capy-rail__avatar {
     width: 26px;
     height: 26px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-primary);
     color: var(--capy-primary-fg);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
   }
 
   /* ---------- Franja de persona (plegada) ---------- */
@@ -407,7 +451,7 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    padding: 18px 26px;
+    padding: var(--capy-space-9) 26px;
     gap: 13px;
     overflow-y: auto;
     overflow-x: hidden;
@@ -418,7 +462,7 @@
   }
   .capy-breadcrumb {
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-muted-2);
   }
   .capy-breadcrumb b {
@@ -433,10 +477,10 @@
 
   /* ---------- Cabecera de persona ---------- */
   .capy-personhead {
-    padding: 15px 22px;
+    padding: 15px var(--capy-space-11);
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: var(--capy-space-8);
   }
   .capy-personhead__avatar {
     width: 50px;
@@ -448,7 +492,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 19px;
+    font-size: var(--capy-fs-2xl);
     flex: none;
   }
   .capy-personhead__name {
@@ -458,20 +502,20 @@
   }
   .capy-personhead__sub {
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-muted);
-    margin-top: 2px;
+    margin-top: var(--capy-space-1);
   }
 
   /* ---------- Chips / pills ---------- */
   .capy-pill {
     font-weight: 700;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     display: inline-flex;
     align-items: center;
-    gap: 4px;
+    gap: var(--capy-space-2);
   }
   .capy-pill--success {
     color: var(--capy-success);
@@ -500,11 +544,11 @@
 
   /* ---------- Botones ---------- */
   .capy-btn {
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     min-height: var(--capy-ctl-h);
     padding: 0 15px;
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
     color: var(--capy-ink-2);
@@ -535,10 +579,10 @@
   .capy-tabs {
     position: relative;
     display: flex;
-    gap: 4px;
+    gap: var(--capy-space-2);
     background: var(--capy-tab);
-    padding: 4px;
-    border-radius: 11px;
+    padding: var(--capy-space-2);
+    border-radius: var(--capy-radius-group);
     width: fit-content;
     max-width: 100%;
     overflow-x: auto;
@@ -547,11 +591,11 @@
     position: relative;
     z-index: 1;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-3);
     background: transparent;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     padding: 7px 15px;
     white-space: nowrap;
   }
@@ -567,7 +611,7 @@
   .capy-detail-body {
     display: grid;
     grid-template-columns: 320px 1fr;
-    gap: 16px;
+    gap: var(--capy-space-8);
     flex: 1;
     min-height: 0;
   }
@@ -590,29 +634,29 @@
   .capy-statgrid {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 14px;
+    gap: var(--capy-space-7);
   }
   .capy-statcard {
-    padding: 15px 18px;
+    padding: 15px var(--capy-space-9);
   }
   .capy-statcard__v {
     font-weight: 800;
     font-size: 24px;
     color: var(--capy-ink);
-    margin-top: 4px;
+    margin-top: var(--capy-space-2);
   }
   .capy-statcard__n {
-    font-size: 12px;
-    margin-top: 2px;
+    font-size: var(--capy-fs-xs);
+    margin-top: var(--capy-space-1);
   }
   .capy-stacklist {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--capy-space-5);
   }
   .capy-stacklist--muted {
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-3);
   }
   .capy-dot--success {
@@ -626,11 +670,11 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     grid-template-rows: 1fr 1fr;
-    gap: 14px;
+    gap: var(--capy-space-7);
     min-height: 0;
   }
   .capy-panelcard {
-    padding: 18px 20px;
+    padding: var(--capy-space-9) var(--capy-space-10);
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -643,7 +687,7 @@
   }
   .capy-panelcard__head > span:first-child {
     font-weight: 800;
-    font-size: 15px;
+    font-size: var(--capy-fs-lg);
     color: var(--capy-ink);
   }
   .capy-row {
@@ -657,17 +701,17 @@
   }
   .capy-muted {
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-muted);
   }
   .capy-strong {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink);
   }
   .capy-link {
     font-weight: 700;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-primary-ink);
     text-decoration: none;
     background: none;
@@ -683,9 +727,9 @@
     display: grid;
     grid-template-columns: 1.6fr 1fr 1.1fr 0.9fr 96px;
     align-items: center;
-    column-gap: 12px;
-    padding: 12px 14px;
-    border-radius: 11px;
+    column-gap: var(--capy-space-6);
+    padding: var(--capy-space-6) var(--capy-space-7);
+    border-radius: var(--capy-radius-group);
   }
   .capy-tbl__row:nth-child(even) {
     background: var(--capy-surface);
@@ -693,12 +737,12 @@
   .capy-tbl__head {
     display: grid;
     grid-template-columns: 1.6fr 1fr 1.1fr 0.9fr 96px;
-    column-gap: 12px;
-    padding: 0 14px 8px;
+    column-gap: var(--capy-space-6);
+    padding: 0 var(--capy-space-7) var(--capy-space-4);
   }
   .capy-tbl__head span {
     font-weight: 700;
-    font-size: 10.5px;
+    font-size: var(--capy-fs-3xs);
     letter-spacing: 0.04em;
     color: var(--capy-muted-2);
     text-transform: uppercase;
@@ -707,7 +751,7 @@
   /* ---------- Bloques de panel lateral (título, avance, acceso rápido, vencimiento) ---------- */
   .capy-ct {
     font-weight: 700;
-    font-size: 10.5px;
+    font-size: var(--capy-fs-3xs);
     letter-spacing: 0.05em;
     color: var(--capy-muted-2);
     text-transform: uppercase;
@@ -715,40 +759,40 @@
   .capy-avance {
     background: var(--capy-soft);
     border: 1.5px solid var(--capy-divider);
-    border-radius: 11px;
+    border-radius: var(--capy-radius-group);
     padding: 11px 13px;
   }
   .capy-avance__bar {
     height: 7px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-primary-soft);
-    margin: 6px 0 8px;
+    margin: var(--capy-space-3) 0 var(--capy-space-4);
     overflow: hidden;
   }
   .capy-avance__bar > div {
     height: 100%;
     background: var(--capy-primary);
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
   }
   .capy-qa {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--capy-space-5);
     width: 100%;
     background: var(--capy-soft);
     border: 1.5px solid var(--capy-border);
-    border-radius: 10px;
-    padding: 8px 11px;
+    border-radius: var(--capy-radius-md);
+    padding: var(--capy-space-4) 11px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-2);
     text-align: left;
   }
   .capy-vto {
     margin-top: auto;
     background: var(--capy-warning-bg);
-    border-radius: 11px;
-    padding: 10px 13px;
+    border-radius: var(--capy-radius-group);
+    padding: var(--capy-space-5) 13px;
   }
   .capy-changer {
     display: flex;
@@ -757,20 +801,20 @@
     background: var(--capy-card);
     color: var(--capy-primary-ink);
     border: 1.5px solid var(--capy-border);
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     padding: 3px 9px;
     font-weight: 700;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
   }
   .capy-pop {
     position: absolute;
     top: 100%;
     left: 15px;
     right: 15px;
-    margin-top: 6px;
+    margin-top: var(--capy-space-3);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     box-shadow: var(--capy-shadow-lg);
     z-index: var(--capy-z-dropdown);
     overflow: hidden;
@@ -780,7 +824,7 @@
     display: flex;
     align-items: flex-start;
     gap: 9px;
-    padding: 10px 12px;
+    padding: var(--capy-space-5) var(--capy-space-6);
     border: 0;
     background: transparent;
     width: 100%;
@@ -800,26 +844,26 @@
     left: 0;
     background: var(--capy-card);
     border: 1px solid var(--capy-line);
-    border-radius: 11px;
+    border-radius: var(--capy-radius-group);
     box-shadow: var(--capy-shadow-menu-lg);
     z-index: calc(var(--capy-z-dropdown) + 1);
     overflow-y: auto;
     max-height: 260px;
-    padding: 6px;
+    padding: var(--capy-space-3);
     animation: capy-pop var(--capy-dur-fast) ease-out;
   }
   .capy-menu__item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--capy-space-5);
     width: 100%;
     border: 0;
     background: transparent;
-    padding: 8px 11px;
-    border-radius: 8px;
+    padding: var(--capy-space-4) 11px;
+    border-radius: var(--capy-radius-sm);
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-2);
     text-align: left;
     cursor: pointer;
@@ -836,8 +880,8 @@
   .capy-tl-dot {
     width: 11px;
     height: 11px;
-    border-radius: 999px;
-    margin-top: 4px;
+    border-radius: var(--capy-radius-pill);
+    margin-top: var(--capy-space-2);
     flex: none;
   }
   .capy-tl-line {
@@ -850,7 +894,7 @@
   .capy-fab {
     width: 34px;
     height: 34px;
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     border: none;
     background: var(--capy-primary);
     color: var(--capy-primary-fg);
@@ -862,7 +906,7 @@
   .capy-dot {
     width: 9px;
     height: 9px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
   }
 
   /* ---------- Panel contextual del rail (plegable) ---------- */
@@ -893,12 +937,12 @@
     left: 6px;
     width: 32px;
     height: 32px;
-    border-radius: 9px;
+    border-radius: var(--capy-radius-ctl-sm);
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
     color: var(--capy-primary);
     font-weight: 800;
-    font-size: 15px;
+    font-size: var(--capy-fs-lg);
     cursor: pointer;
     opacity: 0;
     pointer-events: none;
@@ -926,7 +970,7 @@
     width: 258px;
     flex: none;
     background: var(--capy-card);
-    padding: 18px 14px;
+    padding: var(--capy-space-9) var(--capy-space-7);
     display: flex;
     flex-direction: column;
     gap: 13px;
@@ -944,29 +988,29 @@
   }
   .capy-ctxpanel__head > span {
     font-weight: 800;
-    font-size: 19px;
+    font-size: var(--capy-fs-2xl);
     color: var(--capy-ink);
   }
   .capy-ctxsearch {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
     background: var(--capy-soft);
     border: 1.5px solid var(--capy-border);
-    border-radius: 9px;
-    padding: 8px 11px;
+    border-radius: var(--capy-radius-ctl-sm);
+    padding: var(--capy-space-4) 11px;
     color: var(--capy-muted-2);
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
   }
   .capy-ctxitem {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 9px 12px;
-    border-radius: 9px;
+    padding: 9px var(--capy-space-6);
+    border-radius: var(--capy-radius-ctl-sm);
     font-weight: 700;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-ink-2);
     background: transparent;
     border: 0;
@@ -983,8 +1027,8 @@
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 7px 10px;
-    border-radius: 9px;
+    padding: 7px var(--capy-space-5);
+    border-radius: var(--capy-radius-ctl-sm);
     background: transparent;
     border: 0;
     width: 100%;
@@ -997,7 +1041,7 @@
   .capy-ctxrec__av {
     width: 28px;
     height: 28px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1008,12 +1052,12 @@
   .capy-hint {
     display: flex;
     align-items: flex-start;
-    gap: 8px;
+    gap: var(--capy-space-4);
     background: var(--capy-surface);
-    border-radius: 10px;
-    padding: 10px 12px;
+    border-radius: var(--capy-radius-md);
+    padding: var(--capy-space-5) var(--capy-space-6);
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-ink-3);
     line-height: 1.45;
     margin-top: auto;
@@ -1027,10 +1071,10 @@
   }
   .capy-persp {
     display: flex;
-    gap: 4px;
+    gap: var(--capy-space-2);
     background: var(--capy-tab);
-    padding: 4px;
-    border-radius: 11px;
+    padding: var(--capy-space-2);
+    border-radius: var(--capy-radius-group);
     width: fit-content;
     max-width: 100%;
     overflow-x: auto;
@@ -1040,12 +1084,12 @@
     align-items: center;
     gap: 7px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-3);
     background: transparent;
     border: 0;
-    border-radius: 8px;
-    padding: 7px 14px;
+    border-radius: var(--capy-radius-sm);
+    padding: 7px var(--capy-space-7);
     white-space: nowrap;
   }
   .capy-persp__btn--on {
@@ -1056,9 +1100,9 @@
   }
   .capy-persp__n {
     font-weight: 800;
-    font-size: 11px;
-    padding: 1px 8px;
-    border-radius: 999px;
+    font-size: var(--capy-fs-2xs);
+    padding: 1px var(--capy-space-4);
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-border);
     color: var(--capy-ink-3);
   }
@@ -1078,23 +1122,23 @@
     gap: 7px;
     background: var(--capy-card);
     border: 1.5px solid var(--capy-border);
-    border-radius: 9px;
-    padding: 8px 12px;
+    border-radius: var(--capy-radius-ctl-sm);
+    padding: var(--capy-space-4) var(--capy-space-6);
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink-2);
   }
   .capy-ptbl__av {
     width: 36px;
     height: 36px;
-    border-radius: 11px;
+    border-radius: var(--capy-radius-group);
     background: var(--capy-primary-soft);
     color: var(--capy-primary-ink);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     flex: none;
   }
 
@@ -1107,7 +1151,7 @@
     align-items: center;
     justify-content: center;
     z-index: var(--capy-z-modal);
-    padding: 24px;
+    padding: var(--capy-space-12);
   }
   .capy-modal {
     position: relative;
@@ -1144,29 +1188,29 @@
 
   /* ---------- Offcanvas (drawer lateral) ---------- */
   .capy-modal__head {
-    padding: 18px 22px;
+    padding: var(--capy-space-9) var(--capy-space-11);
     border-bottom: 1px solid var(--capy-divider);
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex: none;
   }
   .capy-modal__title {
     font-weight: 800;
-    font-size: 19px;
+    font-size: var(--capy-fs-2xl);
     color: var(--capy-ink);
   }
   .capy-modal__sub {
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-muted);
-    margin-top: 2px;
+    margin-top: var(--capy-space-1);
   }
   .capy-modal__x {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     border: none;
     background: var(--capy-bg);
     color: var(--capy-ink-3);
@@ -1176,32 +1220,32 @@
     flex: none;
   }
   .capy-modal__body {
-    padding: 18px 22px;
+    padding: var(--capy-space-9) var(--capy-space-11);
     overflow: auto;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex: 1;
     min-height: 0;
   }
   .capy-modal__foot {
-    padding: 14px 22px;
+    padding: var(--capy-space-7) var(--capy-space-11);
     border-top: 1px solid var(--capy-divider);
     background: var(--capy-surface);
     display: flex;
     align-items: center;
     justify-content: flex-end;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex: none;
   }
   .capy-mrow {
     display: grid;
     grid-template-columns: 24px 1.5fr 1.3fr 90px;
     align-items: center;
-    column-gap: 12px;
-    padding: 12px 14px;
+    column-gap: var(--capy-space-6);
+    padding: var(--capy-space-6) var(--capy-space-7);
     border: 1.5px solid var(--capy-border);
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
   }
   .capy-mrow--on {
     border-color: var(--capy-primary);
@@ -1211,13 +1255,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--capy-space-4);
     background: var(--capy-card);
     border: 1.5px solid var(--capy-border);
-    border-radius: 9px;
-    padding: 7px 10px;
+    border-radius: var(--capy-radius-ctl-sm);
+    padding: 7px var(--capy-space-5);
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink);
   }
 
@@ -1225,11 +1269,11 @@
   .capy-confirm__icon {
     width: 56px;
     height: 56px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     display: flex;
     align-items: center;
     justify-content: center;
-    margin: 2px auto 10px;
+    margin: var(--capy-space-1) auto var(--capy-space-5);
   }
   .capy-confirm__title {
     font-weight: 800;
@@ -1239,11 +1283,11 @@
   }
   .capy-confirm__msg {
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-muted);
     text-align: center;
     line-height: 1.5;
-    margin-top: 6px;
+    margin-top: var(--capy-space-3);
   }
   .capy-btn--danger {
     background: var(--capy-danger);
@@ -1278,15 +1322,15 @@
   }
   .capy-btn--sm {
     min-height: var(--capy-ctl-h-sm);
-    padding: 0 12px;
-    font-size: 12.5px;
-    border-radius: 9px;
+    padding: 0 var(--capy-space-6);
+    font-size: var(--capy-fs-sm);
+    border-radius: var(--capy-radius-ctl-sm);
   }
   .capy-btn--lg {
     min-height: var(--capy-ctl-h-lg);
-    padding: 0 20px;
-    font-size: 15px;
-    border-radius: 12px;
+    padding: 0 var(--capy-space-10);
+    font-size: var(--capy-fs-lg);
+    border-radius: var(--capy-radius-lg);
   }
   .capy-btn--iconbtn {
     width: 40px;
@@ -1395,10 +1439,10 @@
     display: inline-flex;
     flex-wrap: wrap;
     align-self: flex-start;
-    gap: 4px;
+    gap: var(--capy-space-2);
     background: var(--capy-tab);
-    padding: 4px;
-    border-radius: 11px;
+    padding: var(--capy-space-2);
+    border-radius: var(--capy-radius-group);
     max-width: 100%;
     overflow: visible;
     position: relative;
@@ -1438,7 +1482,7 @@
   }
   /* Segmented: pill blanco con sombra suave. */
   .capy-seg__indicator {
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     background: var(--capy-card);
     box-shadow: var(--capy-shadow-seg);
   }
@@ -1449,11 +1493,11 @@
     align-items: center;
     gap: 7px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-muted);
     background: transparent;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     padding: 7px 13px;
     cursor: pointer;
     white-space: nowrap;
@@ -1474,9 +1518,9 @@
   }
   .capy-seg__n {
     font-weight: 800;
-    font-size: 11px;
-    padding: 1px 8px;
-    border-radius: 999px;
+    font-size: var(--capy-fs-2xs);
+    padding: 1px var(--capy-space-4);
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-border);
     color: var(--capy-muted);
   }
@@ -1530,7 +1574,7 @@
   .capy-gal__row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex-wrap: wrap;
   }
   .capy-gal__row--top {
@@ -1538,7 +1582,7 @@
   }
   .capy-gal__sub {
     font-weight: 800;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     letter-spacing: 0.05em;
     color: var(--capy-muted-2);
     text-transform: uppercase;
@@ -1546,20 +1590,20 @@
   .capy-field {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: var(--capy-space-3);
     max-width: 340px;
   }
   .capy-field > label {
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink-2);
   }
   .capy-input {
     background: var(--capy-card);
     border: 1.5px solid var(--capy-border);
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     height: var(--capy-ctl-h);
-    padding: 0 12px;
+    padding: 0 var(--capy-space-6);
     font: 600 13px var(--capy-font);
     color: var(--capy-ink);
     outline: none;
@@ -1599,20 +1643,20 @@
     height: auto;
     resize: vertical;
     min-height: 64px;
-    padding: 10px 12px;
+    padding: var(--capy-space-5) var(--capy-space-6);
     line-height: 1.5;
   }
   /* Escala de tamaño del input (misma que botones/selects). */
   .capy-input--sm {
     height: var(--capy-ctl-h-sm);
-    padding: 0 10px;
-    font-size: 12.5px;
-    border-radius: 8px;
+    padding: 0 var(--capy-space-5);
+    font-size: var(--capy-fs-sm);
+    border-radius: var(--capy-radius-sm);
   }
   .capy-input--lg {
     height: var(--capy-ctl-h-lg);
-    padding: 0 14px;
-    font-size: 14.5px;
+    padding: 0 var(--capy-space-7);
+    font-size: var(--capy-fs-ctl-lg);
   }
   /* Input numérico/corto: angosto y centrado (notas, cantidades en celdas). */
   .capy-input--num {
@@ -1627,14 +1671,14 @@
     --capy-inputbox-ico: 16px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
     width: 100%;
     min-width: 0;
     height: var(--capy-ctl-h);
     padding: 0 var(--capy-inputbox-pad);
     background: var(--capy-card);
     border: 1.5px solid var(--capy-border);
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     font: 600 13px var(--capy-font);
     color: var(--capy-ink);
     cursor: text;
@@ -1646,16 +1690,16 @@
     --capy-inputbox-pad: 10px;
     --capy-inputbox-ico: 14px;
     height: var(--capy-ctl-h-sm);
-    gap: 6px;
-    font-size: 12.5px;
-    border-radius: 8px;
+    gap: var(--capy-space-3);
+    font-size: var(--capy-fs-sm);
+    border-radius: var(--capy-radius-sm);
   }
   .capy-inputbox--lg {
     --capy-inputbox-pad: 14px;
     --capy-inputbox-ico: 18px;
     height: var(--capy-ctl-h-lg);
-    gap: 10px;
-    font-size: 14.5px;
+    gap: var(--capy-space-5);
+    font-size: var(--capy-fs-ctl-lg);
   }
   .capy-inputbox:focus-within {
     border-color: var(--capy-primary);
@@ -1732,7 +1776,7 @@
     margin-inline: -4px;
     padding: 0;
     border: 0;
-    border-radius: 7px;
+    border-radius: var(--capy-radius-inner);
     background: transparent;
     color: var(--capy-muted-2);
     cursor: pointer;
@@ -1748,19 +1792,19 @@
   .capy-sizes {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--capy-space-6);
     align-items: flex-start;
   }
   .capy-sizes__row {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--capy-space-6);
     flex-wrap: wrap;
   }
   .capy-sizes__tag {
     width: 60px;
     font-weight: 800;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-muted-2);
     text-transform: uppercase;
     letter-spacing: 0.05em;
@@ -1788,19 +1832,19 @@
     flex: none;
     width: 34px;
     height: 34px;
-    border-radius: 9px;
+    border-radius: var(--capy-radius-ctl-sm);
     background: var(--capy-primary-soft);
     color: var(--capy-primary);
   }
   .capy-optrich__t {
     font-weight: 800;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-ink);
     line-height: 1.2;
   }
   .capy-optrich__s {
     font-weight: 600;
-    font-size: 11.5px;
+    font-size: var(--capy-fs-caption);
     color: var(--capy-muted);
   }
   select.capy-input {
@@ -1816,14 +1860,14 @@
       5px 5px,
       5px 5px;
     background-repeat: no-repeat;
-    padding-right: 28px;
+    padding-right: var(--capy-space-14);
   }
   .capy-help {
     display: inline-flex;
     align-items: center;
     gap: 5px;
     font-weight: 700;
-    font-size: 11.5px;
+    font-size: var(--capy-fs-caption);
   }
   .capy-help--ok {
     color: var(--capy-success);
@@ -1836,7 +1880,7 @@
     align-items: center;
     gap: 9px;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-2);
     cursor: pointer;
   }
@@ -1851,7 +1895,7 @@
     height: 19px;
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
-    border-radius: 6px;
+    border-radius: var(--capy-radius-xs);
     cursor: pointer;
     position: relative;
     transition:
@@ -1859,7 +1903,7 @@
       border-color var(--capy-dur-fast);
   }
   .capy-check input[type="radio"] {
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
   }
   .capy-check input:checked,
   .capy-checkcard input:checked {
@@ -1882,7 +1926,7 @@
     content: "";
     position: absolute;
     inset: 4px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-primary-fg);
   }
   .capy-check input:focus-visible {
@@ -1905,7 +1949,7 @@
     position: absolute;
     inset: 0;
     background: var(--capy-border);
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     transition: background var(--capy-dur-fast);
     cursor: pointer;
   }
@@ -1916,7 +1960,7 @@
     left: 3px;
     width: 18px;
     height: 18px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-card);
     transition: transform var(--capy-dur-fast);
     box-shadow: var(--capy-shadow-knob);
@@ -1938,7 +1982,7 @@
     );
     background-size: 400% 100%;
     animation: capy-shimmer 1.4s ease infinite;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     display: block;
   }
 
@@ -1959,7 +2003,7 @@
   .capy-toast__icon {
     width: 32px;
     height: 32px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1968,7 +2012,7 @@
   .capy-toast__msg {
     flex: 1;
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink);
     line-height: 1.35;
   }
@@ -1993,7 +2037,7 @@
     right: 16px;
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--capy-space-5);
     z-index: var(--capy-z-toast);
     pointer-events: none;
     max-width: 92vw;
@@ -2007,7 +2051,7 @@
     display: flex;
     align-items: flex-start;
     gap: 11px;
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     padding: 13px 15px;
   }
   .capy-alert__ico {
@@ -2016,14 +2060,14 @@
   }
   .capy-alert__title {
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink);
   }
   .capy-alert__msg {
     font-weight: 600;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink-3);
-    margin-top: 2px;
+    margin-top: var(--capy-space-1);
     line-height: 1.45;
   }
   .capy-alert--info {
@@ -2043,7 +2087,7 @@
   .capy-spinner {
     width: 46px;
     height: 46px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     border: 4px solid var(--capy-primary-soft);
     border-top-color: var(--capy-primary);
     animation: capy-spin 0.8s linear infinite;
@@ -2067,7 +2111,7 @@
     background: var(--capy-card);
     border-radius: 18px;
     box-shadow: var(--capy-shadow-dialog);
-    padding: 28px 36px;
+    padding: var(--capy-space-14) var(--capy-space-18);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -2076,7 +2120,7 @@
   }
   .capy-loading__msg {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink);
   }
 
@@ -2085,7 +2129,7 @@
     position: relative;
     width: 52px;
     height: 52px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-primary);
     box-shadow: var(--capy-shadow-shape);
     overflow: hidden;
@@ -2097,7 +2141,7 @@
       box-shadow var(--capy-dur-base) ease;
   }
   .capy-shape--open {
-    border-radius: 16px;
+    border-radius: var(--capy-radius);
     background: var(--capy-card);
     box-shadow: var(--capy-shadow-shape-open);
     border: 1.5px solid var(--capy-line);
@@ -2116,10 +2160,10 @@
   .capy-shape__sheet {
     position: absolute;
     inset: 0;
-    padding: 15px 16px;
+    padding: 15px var(--capy-space-8);
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--capy-space-5);
     transition: opacity var(--capy-dur-base) ease 0.1s;
   }
   .capy-shape__head {
@@ -2129,13 +2173,13 @@
   }
   .capy-shape__title {
     font-weight: 800;
-    font-size: 15px;
+    font-size: var(--capy-fs-lg);
     color: var(--capy-ink);
   }
   .capy-shape__close {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     border: 1.5px solid var(--capy-line);
     background: var(--capy-card);
     color: var(--capy-muted);
@@ -2158,7 +2202,7 @@
     width: 290px;
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
-    border-radius: 14px;
+    border-radius: var(--capy-radius-xl);
     box-shadow: var(--capy-shadow-acct);
     overflow: hidden;
     z-index: calc(var(--capy-z-dropdown) + 1);
@@ -2177,23 +2221,23 @@
     }
   }
   .capy-acct__head {
-    padding: 14px 16px;
+    padding: var(--capy-space-7) var(--capy-space-8);
     border-bottom: 1px solid var(--capy-divider);
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--capy-space-5);
   }
   .capy-acct__av {
     width: 38px;
     height: 38px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-primary-soft);
     color: var(--capy-primary-ink);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     flex: none;
   }
   .capy-acct__item {
@@ -2201,12 +2245,12 @@
     align-items: center;
     justify-content: space-between;
     width: 100%;
-    padding: 10px 12px;
+    padding: var(--capy-space-5) var(--capy-space-6);
     border: 0;
     background: transparent;
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink-2);
     text-align: left;
     cursor: pointer;
@@ -2226,23 +2270,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 12px;
+    padding: var(--capy-space-4) var(--capy-space-6);
   }
   .capy-acct__seg {
     display: flex;
     gap: 3px;
     background: var(--capy-tab);
     padding: 3px;
-    border-radius: 9px;
+    border-radius: var(--capy-radius-ctl-sm);
   }
   .capy-acct__seg button {
     font-weight: 700;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-muted);
     background: transparent;
     border: 0;
-    padding: 4px 11px;
-    border-radius: 7px;
+    padding: var(--capy-space-2) 11px;
+    border-radius: var(--capy-radius-inner);
     cursor: pointer;
   }
   .capy-acct__seg button.on {
@@ -2260,19 +2304,19 @@
   }
   .capy-acct__name {
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink);
   }
   .capy-acct__mail {
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
   .capy-acct__body {
-    padding: 6px;
+    padding: var(--capy-space-3);
   }
   .capy-acct__label {
     display: flex;
@@ -2281,21 +2325,21 @@
   }
   .capy-acct__badge {
     font-weight: 800;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-danger-fg);
     background: var(--capy-danger);
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     padding: 1px 7px;
   }
   .capy-acct__rowlabel {
     font-weight: 700;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink-2);
   }
   .capy-acct__sep {
     height: 1px;
     background: var(--capy-divider);
-    margin: 4px 8px;
+    margin: var(--capy-space-2) var(--capy-space-4);
   }
   .capy-acct__item--danger {
     color: var(--capy-danger);
@@ -2314,9 +2358,9 @@
     background: var(--capy-tip-bg);
     color: var(--capy-tip-fg);
     font-weight: 700;
-    font-size: 12px;
-    padding: 6px 10px;
-    border-radius: 8px;
+    font-size: var(--capy-fs-xs);
+    padding: var(--capy-space-3) var(--capy-space-5);
+    border-radius: var(--capy-radius-sm);
     white-space: nowrap;
     opacity: 0;
     pointer-events: none;
@@ -2363,7 +2407,7 @@
   }
   .capy-tour__hl {
     position: fixed;
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     box-shadow: 0 0 0 9999px var(--capy-scrim-tour);
     transition:
       top var(--capy-dur-fast) ease,
@@ -2375,9 +2419,9 @@
     position: fixed;
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
-    border-radius: 14px;
+    border-radius: var(--capy-radius-xl);
     box-shadow: var(--capy-shadow-tour);
-    padding: 16px 18px;
+    padding: var(--capy-space-8) var(--capy-space-9);
     pointer-events: auto;
     animation: capy-pop var(--capy-dur-fast) ease-out;
   }
@@ -2385,14 +2429,14 @@
     font-weight: 800;
     font-size: 16px;
     color: var(--capy-ink);
-    padding-right: 22px;
+    padding-right: var(--capy-space-11);
   }
   .capy-tour__desc {
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-3);
     line-height: 1.5;
-    margin: 6px 0 12px;
+    margin: var(--capy-space-3) 0 var(--capy-space-6);
   }
   .capy-tour__foot {
     display: flex;
@@ -2401,7 +2445,7 @@
   }
   .capy-tour__prog {
     font-weight: 700;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-muted-2);
   }
   .capy-tour__x {
@@ -2419,7 +2463,7 @@
   /* ---------- Tabla custom (columnas fijas + drag scroll) ---------- */
   .capy-tablewrap {
     overflow: auto;
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
   }
   .capy-tablewrap.capy-grabbing {
     cursor: grabbing;
@@ -2440,7 +2484,7 @@
   }
   .capy-table2 th,
   .capy-table2 td {
-    padding: 13px 18px;
+    padding: 13px var(--capy-space-9);
     text-align: left;
     white-space: nowrap;
     vertical-align: middle;
@@ -2454,7 +2498,7 @@
     top: 0;
     background: var(--capy-card);
     font-weight: 700;
-    font-size: 10.5px;
+    font-size: var(--capy-fs-3xs);
     letter-spacing: 0.04em;
     text-transform: uppercase;
     color: var(--capy-muted-2);
@@ -2463,7 +2507,7 @@
   }
   .capy-table2 td {
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-2);
     background: var(--capy-card);
   }
@@ -2505,7 +2549,7 @@
   .capy-cell {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
     max-width: 100%;
   }
   .capy-cell__v {
@@ -2519,7 +2563,7 @@
     cursor: pointer;
     display: flex;
     padding: 3px;
-    border-radius: 6px;
+    border-radius: var(--capy-radius-xs);
     transition: opacity var(--capy-dur-fast);
     flex: none;
   }
@@ -2551,13 +2595,13 @@
   }
   .capy-actcol__in {
     display: flex;
-    gap: 2px;
+    gap: var(--capy-space-1);
     justify-content: flex-end;
   }
   .capy-actcol__in button {
     width: 32px;
     height: 32px;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     border: none;
     background: transparent;
     color: var(--capy-muted);
@@ -2595,13 +2639,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--capy-space-6);
     background: var(--capy-primary-soft);
     border: 1px solid var(--capy-primary);
-    border-radius: 12px;
-    padding: 10px 14px;
+    border-radius: var(--capy-radius-lg);
+    padding: var(--capy-space-5) var(--capy-space-7);
     font-weight: 800;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-primary-ink);
   }
   .capy-actcol::after {
@@ -2655,12 +2699,12 @@
   .capy-step__dot {
     width: 26px;
     height: 26px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     background: var(--capy-tab);
     color: var(--capy-muted);
     flex: none;
@@ -2677,17 +2721,17 @@
   .capy-wz {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--capy-space-8);
   }
   .capy-wz__nav {
     display: flex;
     justify-content: space-between;
     border-top: 1px solid var(--capy-divider);
-    padding-top: 14px;
+    padding-top: var(--capy-space-7);
   }
   .capy-wz--v {
     flex-direction: row;
-    gap: 24px;
+    gap: var(--capy-space-12);
     align-items: flex-start;
   }
   .capy-wz__rail {
@@ -2701,10 +2745,10 @@
     display: flex;
     align-items: flex-start;
     gap: 11px;
-    padding: 10px 11px;
+    padding: var(--capy-space-5) 11px;
     border: none;
     background: transparent;
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     cursor: pointer;
     text-align: left;
   }
@@ -2717,12 +2761,12 @@
   }
   .capy-wz__vlabel b {
     font-weight: 800;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     color: var(--capy-ink);
   }
   .capy-wz__vlabel span {
     font-weight: 600;
-    font-size: 11.5px;
+    font-size: var(--capy-fs-caption);
     color: var(--capy-ink-3);
   }
   .capy-wz__main {
@@ -2730,14 +2774,14 @@
     min-width: 0;
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--capy-space-8);
   }
   /* Angosto: el wizard vertical se apila; los pasos pasan a una fila con scroll horizontal. */
   @media (max-width: 768px) {
     .capy-wz--v {
       flex-direction: column;
       align-items: stretch;
-      gap: 16px;
+      gap: var(--capy-space-8);
     }
     .capy-wz--v .capy-wz__rail {
       flex-direction: row;
@@ -2758,7 +2802,7 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
     position: relative;
     background: transparent;
     border: none;
@@ -2785,7 +2829,7 @@
   .capy-wz__num {
     width: 34px;
     height: 34px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-card);
     border: 2px solid var(--capy-border);
     color: var(--capy-muted);
@@ -2793,7 +2837,7 @@
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     position: relative;
     z-index: 1;
     transition: all var(--capy-dur-fast) ease;
@@ -2811,13 +2855,13 @@
   }
   .capy-wz__st {
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-muted);
     text-align: center;
   }
   .capy-wz__ss {
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-muted-2);
     text-align: center;
   }
@@ -2835,22 +2879,22 @@
     z-index: calc(var(--capy-z-dropdown) + 1);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     box-shadow: var(--capy-shadow-ctxmenu);
-    padding: 6px;
+    padding: var(--capy-space-3);
     animation: capy-pop var(--capy-dur-fast) ease-out;
   }
   .capy-ctxmenu__item {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--capy-space-5);
     width: 100%;
     border: 0;
     background: transparent;
-    padding: 8px 11px;
-    border-radius: 8px;
+    padding: var(--capy-space-4) 11px;
+    border-radius: var(--capy-radius-sm);
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-2);
     text-align: left;
     cursor: pointer;
@@ -2867,7 +2911,7 @@
   .capy-ctxmenu__sep {
     height: 1px;
     background: var(--capy-divider);
-    margin: 4px 6px;
+    margin: var(--capy-space-2) var(--capy-space-3);
   }
 
   /* Botón con borde (combinable con tonal): el borde toma el color del texto */
@@ -2880,7 +2924,7 @@
     position: fixed;
     z-index: var(--capy-z-sticky);
     display: flex;
-    gap: 12px;
+    gap: var(--capy-space-6);
   }
   .capy-fab-wrap--br {
     right: 26px;
@@ -2930,7 +2974,7 @@
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 10px;
+    gap: var(--capy-space-5);
     opacity: 0;
     transform: translateY(10px);
     pointer-events: none;
@@ -2946,7 +2990,7 @@
   .capy-fab-act {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--capy-space-5);
     background: transparent;
     border: none;
     cursor: pointer;
@@ -2956,9 +3000,9 @@
     background: var(--capy-ink);
     color: var(--capy-card);
     font-weight: 700;
-    font-size: 12px;
-    padding: 5px 10px;
-    border-radius: 8px;
+    font-size: var(--capy-fs-xs);
+    padding: 5px var(--capy-space-5);
+    border-radius: var(--capy-radius-sm);
     box-shadow: var(--capy-shadow-fab-label);
   }
   .capy-fab-act__btn {
@@ -2986,12 +3030,12 @@
     z-index: var(--capy-z-dropdown);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
-    border-radius: 14px;
+    border-radius: var(--capy-radius-xl);
     box-shadow: var(--capy-shadow-calendar);
-    padding: 14px;
+    padding: var(--capy-space-7);
     animation: capy-pop var(--capy-dur-fast) ease-out;
     display: flex;
-    gap: 12px;
+    gap: var(--capy-space-6);
   }
   /* Sin lugar abajo (lo decide el motor de posicionamiento): abre hacia arriba del campo. */
   .capy-dp__pop--up {
@@ -3005,18 +3049,18 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 10px;
+    margin-bottom: var(--capy-space-5);
   }
   .capy-dp__title {
     font-weight: 800;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     color: var(--capy-ink);
     text-transform: capitalize;
   }
   .capy-dp__nav {
     width: 28px;
     height: 28px;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
     color: var(--capy-ink-3);
@@ -3028,23 +3072,23 @@
   .capy-dp__grid {
     display: grid;
     grid-template-columns: repeat(7, 1fr);
-    gap: 2px;
+    gap: var(--capy-space-1);
   }
   .capy-dp__wd {
     font-weight: 700;
     font-size: 10px;
     color: var(--capy-muted-2);
     text-align: center;
-    padding: 4px 0;
+    padding: var(--capy-space-2) 0;
     text-transform: uppercase;
   }
   .capy-dp__day {
     height: 30px;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     border: none;
     background: transparent;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink-2);
     cursor: pointer;
   }
@@ -3068,13 +3112,13 @@
   .capy-dp__foot {
     display: flex;
     justify-content: space-between;
-    margin-top: 8px;
+    margin-top: var(--capy-space-4);
   }
   .capy-dp__link {
     background: none;
     border: none;
     font-weight: 700;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-primary-ink);
     cursor: pointer;
   }
@@ -3085,7 +3129,7 @@
   }
   .capy-dp__time-cols {
     display: flex;
-    gap: 6px;
+    gap: var(--capy-space-3);
     flex: 1;
     min-height: 0;
   }
@@ -3095,15 +3139,15 @@
     max-height: 232px;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: var(--capy-space-1);
   }
   .capy-dp__time-opt {
-    padding: 6px;
-    border-radius: 7px;
+    padding: var(--capy-space-3);
+    border-radius: var(--capy-radius-inner);
     border: none;
     background: transparent;
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink-2);
     cursor: pointer;
     text-align: center;
