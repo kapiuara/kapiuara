@@ -40,3 +40,18 @@ deprecados: TypeScript marca cada uso a migrar.
   `CapyCheckCard`, `CapyCheckbox` y `CapyRadio` dejan `forwardRef`: `ref` es una prop más, declarada
   en cada `XxxProps`. El uso en JSX no cambia; sí el tipo del componente (ya no es un
   `ForwardRefExoticComponent`).
+
+### Passthrough de atributos nativos (sin ruptura)
+
+- Todo componente acepta `className`, `style` e `id`. Los de raíz plana aceptan además el resto de
+  los atributos nativos (`data-*`, `aria-*`, handlers), que se aplican antes de las props propias:
+  nunca pisan el rol, el ARIA ni los handlers que el componente necesita, y `className` se suma a las
+  clases base.
+- Rest completo: `CapyAnnotation`, `CapyDescriptionList`, `CapyTimeline`, `CapyAlert`,
+  `CapyBulkBar`, `CapyCountdown`, `CapyProgress`, `CapyUnsavedBar`, `CapySkeleton`,
+  `CapyOfflineBanner`, `CapySegmented`, `CapyRail`, `CapyCollapsiblePanel`, `CapyWizard` y
+  `CapyDropdown`.
+- `className`/`style`/`id` en la superficie visible (cada JSDoc dice en qué elemento): `CapyFab`,
+  `CapyToastContainer`, `CapyTour`, `CapyAccountMenu`, `CapyContextSlot`, `CapyContextPanel`,
+  `CapyConfirm`, `CapyContextMenu`, `CapyLoading`, `CapyMenuButton`, `CapyPhotoView`,
+  `CapyShapeSheet` y `CapyTooltip`. `CapyModal` suma `id` (en la tarjeta).

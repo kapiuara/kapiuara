@@ -1,7 +1,8 @@
-import type { KeyboardEvent, ReactNode } from "react";
+import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { CapyTooltip } from "../overlays/CapyTooltip";
 import { nextRadioIndex } from "./segmentedLogic";
+import { joinClasses } from "../rootProps";
 
 export type CapySegmentedVariant = "text" | "icon" | "both";
 export type CapySegmentedColor = "success" | "warning" | "danger" | "info";
@@ -17,13 +18,16 @@ export type CapySegmentedItem<Id extends string | number = string> = {
   color?: CapySegmentedColor;
 };
 
-export type CapySegmentedProps<Id extends string | number = string> = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */
+export type CapySegmentedProps<Id extends string | number = string> = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange" | "defaultValue" | "role" | "onKeyDown"
+> & {
   items: CapySegmentedItem<Id>[];
   value: Id;
   onChange: (id: Id) => void;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: CapySegmentedVariant;
-  "aria-label"?: string;
 };
 
 /**
@@ -36,7 +40,9 @@ export const CapySegmented = <Id extends string | number = string>({
   value,
   onChange,
   variant = "text",
-  "aria-label": ariaLabel
+  "aria-label": ariaLabel,
+  className,
+  ...rest
 }: CapySegmentedProps<Id>) => {
   const activeItem = items.find((i) => i.id === value);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
@@ -57,8 +63,9 @@ export const CapySegmented = <Id extends string | number = string>({
 
   return (
     <div
+      {...rest}
       ref={containerRef}
-      className="capy-seg"
+      className={joinClasses("capy-seg", className)}
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}

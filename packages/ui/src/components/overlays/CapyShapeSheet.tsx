@@ -3,8 +3,10 @@ import { Minus, Plus } from "lucide-react";
 import "./overlays.css";
 import { withLabels } from "../labelsLogic";
 import { focusableWithin } from "../../hooks/focusLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
-export type CapyShapeSheetProps = {
+/** `className`/`style`/`id` van al contenedor que se transforma; abierto, `width`/`height` ganan sobre `style`. */
+export type CapyShapeSheetProps = CapyRootProps & {
   /** Título del panel abierto. */
   title: string;
   /** Contenido del panel. */
@@ -41,7 +43,10 @@ export const CapyShapeSheet = ({
   width = 300,
   height = 250,
   label = "Abrir",
-  labels
+  labels,
+  className,
+  style,
+  id
 }: CapyShapeSheetProps) => {
   const tx = withLabels(DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -89,8 +94,9 @@ export const CapyShapeSheet = ({
     // width/height del panel abierto son props: el único inline inevitable
     <div
       ref={rootRef}
-      className={`capy-shape${open ? " capy-shape--open" : ""}`}
-      style={open ? { width, height } : undefined}
+      id={id}
+      className={joinClasses("capy-shape", open && "capy-shape--open", className)}
+      style={open ? { ...style, width, height } : style}
     >
       <button
         ref={fabRef}

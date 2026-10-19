@@ -11,7 +11,7 @@ import { CapySlider } from "./CapySlider";
 import { CapySwitch } from "./CapySwitch";
 import { CapyTextarea } from "./CapyTextarea";
 
-// `ref` es una prop común (React 19, sin forwardRef): llega al elemento nativo del control.
+// `ref` es una prop común (React 19, sin envoltorio): llega al elemento nativo del control.
 describe("ref como prop (DOM)", () => {
   it("botones: el ref apunta al <button>", () => {
     const button = createRef<HTMLButtonElement>();

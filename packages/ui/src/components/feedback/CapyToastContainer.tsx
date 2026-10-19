@@ -4,6 +4,7 @@ import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lu
 import "./feedback.css";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
 import { toastStore, type ToastVariant } from "./toastStore";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 type ToastConf = { Icon: ComponentType<LucideProps>; color: string };
 
@@ -14,19 +15,25 @@ const CONF: Record<ToastVariant, ToastConf> = {
   warning: { Icon: AlertTriangle, color: "var(--capy-warning)" }
 };
 
-export type CapyToastContainerProps = {
+/** `className`/`style`/`id` van a la pila de toasts (portaleada a `.capy-suave`). */
+export type CapyToastContainerProps = CapyRootProps & {
   /** Etiqueta accesible del botón de cierre. */
   closeLabel?: string;
 };
 
 /** Montalo una vez en la app: apila los toasts (nunca se encilman) en `.capy-suave`. */
-export const CapyToastContainer = ({ closeLabel = "Cerrar" }: CapyToastContainerProps) => {
+export const CapyToastContainer = ({
+  closeLabel = "Cerrar",
+  className,
+  style,
+  id
+}: CapyToastContainerProps) => {
   const list = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getSnapshot);
   const root = useSuaveRoot();
   if (!root) return null;
 
   return createPortal(
-    <div className="capy-toasts" aria-live="polite">
+    <div id={id} className={joinClasses("capy-toasts", className)} style={style} aria-live="polite">
       {list.map((t) => {
         const { Icon, color } = CONF[t.variant];
         return (

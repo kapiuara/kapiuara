@@ -1,15 +1,15 @@
-import type { ComponentType, ReactNode } from "react";
+import type { ComponentType, HTMLAttributes, ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
 
 export type CapyAlertVariant = "info" | "success" | "warning" | "danger";
 
-export type CapyAlertProps = {
+/** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
+export type CapyAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
   variant?: CapyAlertVariant;
   title?: ReactNode;
   children?: ReactNode;
   /** Acción a la derecha (botón, link). */
   action?: ReactNode;
-  className?: string;
   /**
    * Rol de anuncio. Default: `alert` (asertivo, interrumpe al lector) para `danger`; `status` (cortés)
    * para info/success/warning, porque un aviso inline suele ser contextual y no urgente. Pasar
@@ -41,10 +41,19 @@ const ICO: Record<CapyAlertVariant, { Icon: ComponentType<LucideProps>; color: s
  * Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
  * `danger` se anuncia como `role="alert"`; el resto como `role="status"` (ver `role`).
  */
-export const CapyAlert = ({ variant = "info", title, children, action, className, role }: CapyAlertProps) => {
+export const CapyAlert = ({
+  variant = "info",
+  title,
+  children,
+  action,
+  className,
+  role,
+  ...rest
+}: CapyAlertProps) => {
   const { Icon, color } = ICO[variant] ?? ICO.info;
   return (
     <div
+      {...rest}
       className={`capy-alert capy-alert--${variant}${className ? ` ${className}` : ""}`}
       role={alertRole(variant, role)}
     >

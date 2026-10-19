@@ -3,6 +3,7 @@ import { AlertTriangle, CheckCircle2, Trash2, type LucideProps } from "lucide-re
 import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
 import { CapyModal } from "./CapyModal";
 import "./CapyConfirm.css";
+import type { CapyRootProps } from "../rootProps";
 
 export type CapyConfirmVariant = "danger" | "warning" | "success";
 
@@ -14,7 +15,8 @@ const VARIANTS: Record<CapyConfirmVariant, VariantSpec> = {
   success: { Icon: CheckCircle2, button: "primary", label: "Aceptar" }
 };
 
-export type CapyConfirmProps = {
+/** `className`/`style`/`id` van a la tarjeta del modal. */
+export type CapyConfirmProps = CapyRootProps & {
   open: boolean;
   /** danger (default) · warning · success: define ícono, color y label por defecto. */
   variant?: CapyConfirmVariant;
@@ -40,7 +42,10 @@ export const CapyConfirm = ({
   confirmLabel,
   cancelLabel = "Cancelar",
   onConfirm,
-  onCancel
+  onCancel,
+  className,
+  style,
+  id
 }: CapyConfirmProps) => {
   const titleId = useId();
   if (!open) return null;
@@ -48,6 +53,9 @@ export const CapyConfirm = ({
 
   return (
     <CapyModal
+      className={className}
+      style={style}
+      id={id}
       size="sm"
       hideHeader
       ariaLabelledBy={titleId}

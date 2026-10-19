@@ -24,6 +24,8 @@ export type CapyModalProps = {
   hideHeader?: boolean;
   className?: string;
   style?: CSSProperties;
+  /** id de la tarjeta del modal. */
+  id?: string;
   /** Click en el fondo cierra. Default true. */
   closeOnBackdrop?: boolean;
   /** Escape cierra. Default true. */
@@ -56,6 +58,7 @@ export const CapyModal = ({
   hideHeader = false,
   className = "",
   style,
+  id,
   closeOnBackdrop = true,
   closeOnEscape = true,
   closeLabel = "Cerrar",
@@ -103,6 +106,7 @@ export const CapyModal = ({
     >
       <div
         ref={cardRef}
+        id={id}
         className={`${modalClasses(size, className)}${grow ? " capy-modal--grow" : ""}`}
         style={
           grow

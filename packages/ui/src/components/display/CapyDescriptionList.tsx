@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
 import "./display.css";
 
 export type CapyDescriptionItem = {
@@ -6,13 +6,13 @@ export type CapyDescriptionItem = {
   value: ReactNode;
 };
 
-export type CapyDescriptionListProps = {
+/** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<dl>`. */
+export type CapyDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "children"> & {
   items: CapyDescriptionItem[];
   /** Cantidad de columnas (default 1). */
   columns?: number;
   /** `true`: etiqueta a la izquierda y valor a la derecha, en la misma línea. */
   inline?: boolean;
-  className?: string;
 };
 
 /** Clases de la lista. Pura y exportada. */
@@ -27,13 +27,16 @@ export function CapyDescriptionList({
   items,
   columns = 1,
   inline = false,
-  className
+  className,
+  style,
+  ...rest
 }: CapyDescriptionListProps) {
   const cols = Math.max(1, Math.floor(columns));
   return (
     <dl
+      {...rest}
       className={descriptionListClasses({ inline, className })}
-      style={{ "--capy-dl-cols": cols } as CSSProperties}
+      style={{ ...style, "--capy-dl-cols": cols } as CSSProperties}
     >
       {items.map((it, i) => (
         <div key={i} className="capy-dl__item">
