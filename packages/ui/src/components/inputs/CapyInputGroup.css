@@ -12,7 +12,7 @@
     min-width: 0;
     height: var(--capy-inputgroup-h);
     border: 1.5px solid var(--capy-border);
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     background: var(--capy-card);
     overflow: hidden;
     font: 600 13px var(--capy-font);
@@ -24,14 +24,14 @@
     --capy-inputgroup-h: var(--capy-ctl-h-sm);
     --capy-inputgroup-pad: 10px;
     --capy-inputgroup-ico: 14px;
-    font-size: 12.5px;
-    border-radius: 8px;
+    font-size: var(--capy-fs-sm);
+    border-radius: var(--capy-radius-sm);
   }
   .capy-inputgroup--lg {
     --capy-inputgroup-h: var(--capy-ctl-h-lg);
     --capy-inputgroup-pad: 14px;
     --capy-inputgroup-ico: 18px;
-    font-size: 14.5px;
+    font-size: var(--capy-fs-ctl-lg);
   }
   .capy-inputgroup:focus-within {
     border-color: var(--capy-primary);
@@ -89,7 +89,7 @@
   .capy-inputgroup > .capy-inputgroup__addon {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--capy-space-3);
     padding: 0 var(--capy-inputgroup-pad);
     background: var(--capy-surface);
     color: var(--capy-muted);

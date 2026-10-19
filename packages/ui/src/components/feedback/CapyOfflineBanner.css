@@ -6,11 +6,11 @@
   z-index: var(--capy-z-toast);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--capy-space-4);
   max-width: min(520px, calc(100vw - 24px));
-  padding: 8px 14px;
+  padding: var(--capy-space-4) var(--capy-space-7);
   border: 1px solid var(--capy-warning-border);
-  border-radius: 999px;
+  border-radius: var(--capy-radius-pill);
   background: var(--capy-warning-bg);
   color: var(--capy-warning);
   font-size: 0.85rem;
@@ -35,7 +35,7 @@
   .capy-suave .capy-offline-banner {
     top: calc(8px + env(safe-area-inset-top));
     bottom: auto;
-    border-radius: 14px;
+    border-radius: var(--capy-radius-xl);
   }
 }
 @keyframes capy-offline-in {

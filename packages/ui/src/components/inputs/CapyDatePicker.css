@@ -4,7 +4,7 @@
     position: relative;
   }
   .capy-dp__input {
-    padding-right: 36px;
+    padding-right: var(--capy-space-18);
   }
   .capy-dp__toggle {
     position: absolute;
@@ -12,7 +12,7 @@
     top: 50%;
     transform: translateY(-50%);
     display: flex;
-    padding: 4px;
+    padding: var(--capy-space-2);
     border: none;
     background: transparent;
     cursor: pointer;
@@ -25,7 +25,7 @@
   .capy-dp__toggle:focus-visible {
     outline: 2px solid var(--capy-primary);
     outline-offset: 1px;
-    border-radius: 6px;
+    border-radius: var(--capy-radius-xs);
   }
   .capy-dp__day:focus-visible,
   .capy-dp__nav:focus-visible,
@@ -78,7 +78,7 @@
   }
   .capy-dp__hint {
     font-weight: 600;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-muted);
   }
 }

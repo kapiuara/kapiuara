@@ -7,9 +7,9 @@
     max-width: calc(100vw - 16px);
     max-height: calc(100dvh - 16px);
     overflow: auto;
-    padding: 8px;
+    padding: var(--capy-space-4);
     border: 1px solid var(--capy-border);
-    border-radius: 12px;
+    border-radius: var(--capy-radius-lg);
     background: var(--capy-surface);
     color: var(--capy-ink);
     box-shadow: var(--capy-shadow-pop);
