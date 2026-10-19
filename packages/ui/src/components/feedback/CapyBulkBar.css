@@ -6,12 +6,12 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 10px 14px;
+  gap: var(--capy-space-6);
+  padding: var(--capy-space-5) var(--capy-space-7);
   background: var(--capy-card);
   color: var(--capy-ink);
   border: 1px solid var(--capy-border);
-  border-radius: 14px;
+  border-radius: var(--capy-radius-xl);
   box-shadow: var(--capy-shadow-sm);
   animation: capy-bulk-in var(--capy-dur-fast) ease-out;
 }
@@ -32,7 +32,7 @@
   align-items: center;
   flex-wrap: wrap;
   justify-content: flex-end;
-  gap: 8px;
+  gap: var(--capy-space-4);
 }
 @media (max-width: 480px) {
   .capy-suave .capy-bulk-bar {

@@ -30,7 +30,7 @@ Every color, shadow, scrim, spacing, font size and radius in `@capy/ui` CSS come
 
 - [x] T1. Shadow, ring and scrim tokens, each with a dark override. Fix the dark color bugs (`#6f6c87` → `--capy-ink-3`, `#e4e0f3` → `--capy-border`, Select `#fff` → `--capy-primary-fg`). Move CapyAccountMenu inline styles to classes and use `--capy-danger-fg` for the badge.
 - [x] T2. Spacing, font-size and radius scales. Migrate suave.css.
-- [ ] T3. Migrate the remaining CSS files: CapyTable, navigation, display, shell, CapySelect, CommandPalette, feedback, inputsExtra, PageHeader, Card, FilterChips and the rest. Update CLAUDE.md with the token families and the `@layer` decision.
+- [x] T3. Migrate the remaining CSS files: CapyTable, navigation, display, shell, CapySelect, CommandPalette, feedback, inputsExtra, PageHeader, Card, FilterChips and the rest. Update CLAUDE.md with the token families and the `@layer` decision.
 - [ ] T4. Visual nits: the Acta layout and columns at 1440px, and AccessCard descriptions clamped to 2 lines.
 
 ## Acceptance criteria
@@ -53,6 +53,7 @@ One PR. Merge is pre-authorized after green CI and an approved review (unattende
 - Baseline: demo build + 32 headless screenshots (8 views × 1440/390 × light/dark); a re-run is pixel-identical, so diffs are exact.
 - T1 (delegated writer): 37 shadow/scrim/edge tokens + 3 color-mix rings, each shadow/scrim with a black-based dark override; all box-shadow/scrim literals in src migrated (only the 9999px tour spotlight keeps its geometry, with a token color). Removed the per-component dark overrides (bars, CommandPalette). Dark bugs fixed (`#6f6c87`, `#e4e0f3`, Select on-primary). CapyAccountMenu has no inline styles; the badge uses `--capy-danger-fg`. Light diff vs baseline: identical except the `#6f6c87`→`--capy-ink-3` text (tabs, pills, persp) — the listed fix. Tests: CSS-only, no meaningful RED; `pnpm check` green (1036 tests).
 - T2 (delegated writer): spacing (`--capy-space-1…18`, N × 2px), radius (`xs/inner/sm/ctl-sm/md/group/lg/xl/pill` + `--capy-radius`) and type (`--capy-fs-3xs…4xl` + `caption/body/ctl-lg`) scales; suave.css migrated by an exact-value script (323 replacements). Odd spacing (1/3/5/7/9/11/13/15/17px), negatives and rare sizes (16/18/23/24/26px type, 2/13/15/18/20px radius) stay raw. Screenshots: all 32 pixel-identical to T1. `pnpm check` green. Diff exceeds ~400 lines (mechanical migration).
+- T3 (delegated writer): the same exact-value script migrated the other 35 CSS files (src components, shell.css, touch.css and the demo CSS; 495 replacements); the demo's last raw colors (`#ddd`/`#fff` fallbacks, `#fff` on primary) moved to tokens. CLAUDE.md documents the token families, the black-based dark shadows, the raw-on-purpose list and the no-`@layer` decision. Screenshots: all 32 pixel-identical to T2; `::backdrop` resolves `--capy-scrim-cmdk`/`--capy-scrim` in light and dark (CDP check). `pnpm check` green. Diff exceeds ~400 lines (mechanical migration).
 
 ## Next step
 

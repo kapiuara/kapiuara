@@ -3,7 +3,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 6px 10px;
+  gap: var(--capy-space-3) var(--capy-space-5);
   min-width: 0;
 }
 .capy-tablefilter > .capy-inputgroup,
@@ -21,7 +21,7 @@
 .capy-tablefilter__count {
   flex: none;
   align-self: center;
-  font-size: 12px;
+  font-size: var(--capy-fs-xs);
   font-weight: 600;
   color: var(--capy-muted);
   white-space: nowrap;

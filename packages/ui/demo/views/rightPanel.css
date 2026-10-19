@@ -4,36 +4,36 @@
     display: flex;
     height: 560px;
     border: 1px solid var(--capy-border);
-    border-radius: 14px;
+    border-radius: var(--capy-radius-xl);
     overflow: hidden;
     background: var(--capy-card);
   }
   .rpd__main {
     flex: 1;
     min-width: 0;
-    padding: 18px 20px;
+    padding: var(--capy-space-9) var(--capy-space-10);
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--capy-space-7);
     overflow: auto;
   }
   .rpd__bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 10px;
+    gap: var(--capy-space-5);
     flex-wrap: wrap;
   }
   .rpd__meta {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--capy-space-4);
   }
   .rpd__row {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    font-size: 13px;
+    gap: var(--capy-space-5);
+    font-size: var(--capy-fs-base);
   }
   .rpd__label {
     color: var(--capy-muted);
@@ -46,7 +46,7 @@
   .rpd__side {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: var(--capy-space-7);
     flex: 1;
     min-height: 0;
     overflow-y: auto;

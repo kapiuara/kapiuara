@@ -10,7 +10,7 @@
     margin: 12dvh auto 0;
     padding: 0;
     border: 1px solid var(--capy-border);
-    border-radius: 16px;
+    border-radius: var(--capy-radius);
     background: var(--capy-card);
     color: var(--capy-ink);
     font-family: var(--capy-font);
@@ -32,8 +32,8 @@
   .capy-cmdk__search {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 0 16px;
+    gap: var(--capy-space-5);
+    padding: 0 var(--capy-space-8);
     border-bottom: 1px solid var(--capy-border);
   }
   .capy-cmdk__search-icon {
@@ -43,13 +43,13 @@
   .capy-cmdk__input {
     flex: 1;
     min-width: 0;
-    padding: 16px 0;
+    padding: var(--capy-space-8) 0;
     border: 0;
     outline: 0;
     background: transparent;
     color: var(--capy-ink);
     font: inherit;
-    font-size: 15px;
+    font-size: var(--capy-fs-lg);
     font-weight: 700;
   }
   .capy-cmdk__input::placeholder {
@@ -59,14 +59,14 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 6px;
+    padding: var(--capy-space-3);
   }
   .capy-cmdk__group + .capy-cmdk__group {
-    margin-top: 4px;
+    margin-top: var(--capy-space-2);
   }
   .capy-cmdk__group-label {
-    padding: 10px 12px 4px;
-    font-size: 11px;
+    padding: var(--capy-space-5) var(--capy-space-6) var(--capy-space-2);
+    font-size: var(--capy-fs-2xs);
     font-weight: 800;
     letter-spacing: 0.06em;
     text-transform: uppercase;
@@ -75,10 +75,10 @@
   .capy-cmdk__item {
     display: flex;
     align-items: center;
-    gap: 10px;
-    padding: 9px 12px;
-    border-radius: 10px;
-    font-size: 13px;
+    gap: var(--capy-space-5);
+    padding: 9px var(--capy-space-6);
+    border-radius: var(--capy-radius-md);
+    font-size: var(--capy-fs-base);
     font-weight: 700;
     color: var(--capy-ink);
     cursor: pointer;
@@ -107,20 +107,20 @@
   }
   .capy-cmdk__trailing {
     flex: none;
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     color: var(--capy-muted);
   }
   .capy-cmdk__empty {
-    padding: 28px 12px;
+    padding: var(--capy-space-14) var(--capy-space-6);
     text-align: center;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     font-weight: 700;
     color: var(--capy-muted);
   }
   .capy-cmdk__foot {
-    padding: 9px 16px;
+    padding: 9px var(--capy-space-8);
     border-top: 1px solid var(--capy-border);
-    font-size: 12px;
+    font-size: var(--capy-fs-xs);
     font-weight: 600;
     color: var(--capy-muted);
   }

@@ -4,7 +4,7 @@
   .capy-stackx {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--capy-space-6);
     min-width: 0;
   }
   .capy-clusterx {
@@ -12,13 +12,13 @@
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px;
+    gap: var(--capy-space-6);
     min-width: 0;
   }
   .capy-gridx {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: 12px;
+    gap: var(--capy-space-6);
     min-width: 0;
   }
 }

@@ -8,12 +8,12 @@ body,
 
 /* Helpers del playground (usan los tokens de Suave). */
 .capy-suave .demo-doc {
-  padding: 16px 18px;
+  padding: var(--capy-space-8) var(--capy-space-9);
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--capy-space-4);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--capy-fs-md);
   color: var(--capy-ink-2);
   line-height: 1.5;
 }
@@ -22,22 +22,22 @@ body,
 }
 .capy-suave .demo-doc code {
   background: var(--capy-surface);
-  border-radius: 6px;
-  padding: 1px 6px;
-  font-size: 12.5px;
+  border-radius: var(--capy-radius-xs);
+  padding: 1px var(--capy-space-3);
+  font-size: var(--capy-fs-sm);
   color: var(--capy-primary-ink);
 }
 .capy-suave .demo-dragarea {
   height: 140px;
   overflow: auto;
   border: 1.5px dashed var(--capy-border);
-  border-radius: 12px;
+  border-radius: var(--capy-radius-lg);
   background: var(--capy-soft);
 }
 .capy-suave .demo-dragarea__inner {
   width: 1400px;
   height: 400px;
-  padding: 18px;
+  padding: var(--capy-space-9);
   font-weight: 700;
   color: var(--capy-muted);
 }
@@ -45,7 +45,7 @@ body,
   margin-left: auto;
 }
 .capy-suave .demo-placeholder {
-  padding: 28px;
+  padding: var(--capy-space-14);
   text-align: center;
   font-weight: 700;
   color: var(--capy-muted);
@@ -53,17 +53,17 @@ body,
 .capy-suave .demo-switch {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--capy-space-4);
   font-weight: 700;
-  font-size: 12.5px;
+  font-size: var(--capy-fs-sm);
   color: var(--capy-ink-3);
 }
 
 /* Clases usadas por las páginas de demo y que el sistema no define. */
 .capy-suave .capy-subtitle {
-  margin: 6px 0 0;
+  margin: var(--capy-space-3) 0 0;
   font-weight: 800;
-  font-size: 15px;
+  font-size: var(--capy-fs-lg);
   color: var(--capy-ink-2);
 }
 .capy-suave .capy-chip {
@@ -73,11 +73,11 @@ body,
   min-width: 20px;
   height: 20px;
   padding: 0 7px;
-  border-radius: 999px;
+  border-radius: var(--capy-radius-pill);
   background: var(--capy-primary-soft);
   color: var(--capy-primary-ink);
   font-weight: 800;
-  font-size: 11.5px;
+  font-size: var(--capy-fs-caption);
 }
 
 /* Demo de CapyInputGroup: ancho acotado para que los grupos se lean como un control. */
@@ -89,9 +89,9 @@ body,
 .demo-ig--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: 16px;
+  gap: var(--capy-space-8);
   max-width: none;
-  margin-top: 14px;
+  margin-top: var(--capy-space-7);
 }
 .demo-ig--grid > .capy-field {
   max-width: none;

@@ -1,8 +1,8 @@
 .portal {
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 4px 0 24px;
+  gap: var(--capy-space-8);
+  padding: var(--capy-space-2) 0 var(--capy-space-12);
 }
 .portal__rail {
   display: flex;
@@ -12,7 +12,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: var(--capy-space-6);
   flex-wrap: wrap;
 }
 .portal__search {
@@ -21,21 +21,21 @@
 }
 .portal__num {
   font-family: var(--capy-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
-  font-size: 12.5px;
+  font-size: var(--capy-fs-sm);
   font-weight: 600;
   letter-spacing: 0.01em;
 }
 .portal__todo {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--capy-space-3);
 }
 .portal__todo svg {
   color: var(--capy-primary);
   flex: none;
 }
 .portal__tabn {
-  margin-left: 6px;
+  margin-left: var(--capy-space-3);
   font-variant-numeric: tabular-nums;
   opacity: 0.7;
 }
@@ -43,8 +43,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 6px;
-  padding: 40px 16px;
+  gap: var(--capy-space-3);
+  padding: 40px var(--capy-space-8);
   color: var(--capy-muted);
   text-align: center;
 }

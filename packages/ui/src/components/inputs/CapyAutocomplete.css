@@ -19,8 +19,8 @@
     position: fixed;
     box-sizing: border-box;
     z-index: var(--capy-z-dropdown);
-    padding: 6px;
-    border-radius: 12px;
+    padding: var(--capy-space-3);
+    border-radius: var(--capy-radius-lg);
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
     box-shadow: var(--capy-select-menu-shadow, var(--capy-shadow-menu));
@@ -39,10 +39,10 @@
     display: none;
   }
   .capy-ac__opt {
-    padding: 9px 12px;
-    border-radius: 8px;
+    padding: 9px var(--capy-space-6);
+    border-radius: var(--capy-radius-sm);
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink);
     cursor: pointer;
   }
@@ -55,9 +55,9 @@
     font-weight: 800;
   }
   .capy-ac__status {
-    padding: 10px 12px;
+    padding: var(--capy-space-5) var(--capy-space-6);
     font-weight: 600;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-muted);
   }
 }

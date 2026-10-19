@@ -3,7 +3,7 @@
   .capy-ctxsection {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--capy-space-5);
   }
   .capy-ctxitem__main {
     display: flex;
@@ -12,7 +12,7 @@
     min-width: 0;
   }
   .capy-ctxitem--link {
-    gap: 8px;
+    gap: var(--capy-space-4);
     text-decoration: none;
   }
   .capy-ctxitem--link .capy-ctxitem__main {
@@ -50,12 +50,12 @@
   }
   .capy-ctxrec__name {
     font-weight: 700;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     color: var(--capy-ink-2);
   }
   .capy-ctxrec__sub {
     font-weight: 600;
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     color: var(--capy-muted-2);
   }
   .capy-ctxrec--on .capy-ctxrec__name {
@@ -108,8 +108,8 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 10px;
-    padding: 16px 17px 14px;
+    gap: var(--capy-space-5);
+    padding: var(--capy-space-8) 17px var(--capy-space-7);
     background: var(--capy-surface);
     border-bottom: 1px solid var(--capy-line);
   }
@@ -118,24 +118,24 @@
     flex: 1;
   }
   .capy-cpanel__body {
-    padding: 14px 17px;
+    padding: var(--capy-space-7) 17px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: var(--capy-space-6);
     overflow: auto;
     flex: 1;
   }
   .capy-cpanel__strip {
-    padding: 14px 0;
+    padding: var(--capy-space-7) 0;
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 14px;
+    gap: var(--capy-space-7);
   }
   .capy-cpanel__stripbtn {
     width: 36px;
     height: 36px;
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     border: 0;
     background: transparent;
     color: var(--capy-muted);
@@ -161,12 +161,12 @@
     width: 26px;
     height: 26px;
     padding: 0;
-    border-radius: 7px;
+    border-radius: var(--capy-radius-inner);
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
     color: var(--capy-muted);
     font-weight: 800;
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     flex: none;
     cursor: pointer;
     display: flex;
@@ -180,7 +180,7 @@
   .capy-tabs .capy-tab {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--capy-space-3);
     cursor: pointer;
   }
   .capy-tabs .capy-tab:focus-visible {
@@ -197,7 +197,7 @@
 .capy-suave {
   /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
   .capy-tabs__indicator {
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     background: var(--capy-card);
     box-shadow: var(--capy-shadow-xs);
   }
@@ -210,7 +210,7 @@
     flex-direction: column;
     background: var(--capy-card);
     border: 1px solid var(--capy-border);
-    border-radius: 14px;
+    border-radius: var(--capy-radius-xl);
     overflow: hidden;
   }
   .capy-accordion__item + .capy-accordion__item {
@@ -224,13 +224,13 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--capy-space-6);
     width: 100%;
-    padding: 14px 18px;
+    padding: var(--capy-space-7) var(--capy-space-9);
     border: none;
     background: transparent;
     font-family: inherit;
-    font-size: 14px;
+    font-size: var(--capy-fs-md);
     font-weight: 700;
     color: var(--capy-ink-2);
     text-align: left;
@@ -277,8 +277,8 @@
     overflow: hidden;
   }
   .capy-accordion__content {
-    padding: 2px 18px 16px;
-    font-size: 13.5px;
+    padding: var(--capy-space-1) var(--capy-space-9) var(--capy-space-8);
+    font-size: var(--capy-fs-body);
     line-height: 1.55;
     color: var(--capy-ink-2);
   }
@@ -299,14 +299,14 @@
   .capy-panelgroup__head {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--capy-space-4);
     width: 100%;
-    padding: 9px 12px;
+    padding: 9px var(--capy-space-6);
     border: 0;
-    border-radius: 9px;
+    border-radius: var(--capy-radius-ctl-sm);
     background: transparent;
     font-family: inherit;
-    font-size: 13.5px;
+    font-size: var(--capy-fs-body);
     font-weight: 700;
     color: var(--capy-ink-2);
     text-align: left;
@@ -334,10 +334,10 @@
     margin-left: auto;
     min-width: 20px;
     padding: 1px 7px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-border);
     color: var(--capy-ink-3);
-    font-size: 11px;
+    font-size: var(--capy-fs-2xs);
     font-weight: 800;
     text-align: center;
     font-variant-numeric: tabular-nums;
@@ -377,10 +377,10 @@
     overflow: hidden;
   }
   .capy-panelgroup__body .capy-ctxlist {
-    padding: 2px 0 4px 14px;
+    padding: var(--capy-space-1) 0 var(--capy-space-2) var(--capy-space-7);
   }
   .capy-panelgroup__body .capy-ctxitem {
-    font-size: 13px;
+    font-size: var(--capy-fs-base);
     font-weight: 600;
   }
   @media (prefers-reduced-motion: reduce) {
@@ -403,7 +403,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     border: 1.5px solid var(--capy-border);
     background: var(--capy-card);
     color: var(--capy-muted);
@@ -426,7 +426,7 @@
   .capy-ctxslot .capy-paneltoggle.capy-ctxslot__reopen {
     width: var(--capy-paneltoggle-size);
     height: var(--capy-paneltoggle-size);
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     border: 1.5px solid var(--capy-border);
     color: var(--capy-muted);
     top: 15px;
@@ -455,7 +455,7 @@
   .capy-ctxpanel.is-collapsed {
     width: 56px;
     align-items: center;
-    padding: 14px 8px;
+    padding: var(--capy-space-7) var(--capy-space-4);
     /* La transición de width/padding la define el base .capy-ctxpanel (anima en ambos sentidos). */
   }
   /* Resizable CapyContextPanel: handle on the INNER edge (right for left panel, left for right). */
@@ -522,7 +522,7 @@
   }
   /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
   .capy-ctxlist__indicator {
-    border-radius: 9px;
+    border-radius: var(--capy-radius-ctl-sm);
     background: var(--capy-primary-soft);
   }
 }

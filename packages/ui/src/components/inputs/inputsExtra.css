@@ -14,7 +14,7 @@
     --capy-slider-tone: var(--capy-primary);
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--capy-space-4);
     width: 100%;
     max-width: 340px;
   }
@@ -31,11 +31,11 @@
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--capy-space-6);
   }
   .capy-slider__head > label {
     font-weight: 700;
-    font-size: 12.5px;
+    font-size: var(--capy-fs-sm);
     color: var(--capy-ink-2);
   }
   .capy-slider__value {
@@ -56,7 +56,7 @@
   }
   .capy-slider__input::-webkit-slider-runnable-track {
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: linear-gradient(
       to right,
       var(--capy-slider-tone) var(--capy-slider-pct, 0%),
@@ -65,12 +65,12 @@
   }
   .capy-slider__input::-moz-range-track {
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-border);
   }
   .capy-slider__input::-moz-range-progress {
     height: 6px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-slider-tone);
   }
   .capy-slider__input::-webkit-slider-thumb {
@@ -79,7 +79,7 @@
     width: 18px;
     height: 18px;
     margin-top: -6px; /* centers the 18px thumb on the 6px track */
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-card);
     border: 2.5px solid var(--capy-slider-tone);
     box-shadow: var(--capy-shadow-knob);
@@ -88,7 +88,7 @@
   .capy-slider__input::-moz-range-thumb {
     width: 13px;
     height: 13px;
-    border-radius: 999px;
+    border-radius: var(--capy-radius-pill);
     background: var(--capy-card);
     border: 2.5px solid var(--capy-slider-tone);
     box-shadow: var(--capy-shadow-knob);
@@ -109,7 +109,7 @@
     --capy-stepper-h: var(--capy-ctl-h);
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: var(--capy-space-3);
   }
   .capy-stepper--sm {
     --capy-stepper-h: var(--capy-ctl-h-sm);
@@ -131,7 +131,7 @@
     background: var(--capy-card);
     color: var(--capy-ink-2);
     border: 1.5px solid var(--capy-border);
-    border-radius: 10px;
+    border-radius: var(--capy-radius-md);
     cursor: pointer;
     transition:
       transform 0.08s ease,
@@ -140,7 +140,7 @@
       border-color var(--capy-dur-fast) ease;
   }
   .capy-stepper--sm .capy-stepper__btn {
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
   }
   .capy-stepper__btn:hover:not(:disabled) {
     background: var(--capy-primary-soft);
@@ -165,9 +165,9 @@
     --capy-rating-on: var(--capy-warning);
     display: inline-flex;
     align-items: center;
-    gap: 2px;
+    gap: var(--capy-space-1);
     color: var(--capy-muted-2);
-    border-radius: 8px;
+    border-radius: var(--capy-radius-sm);
     vertical-align: middle;
   }
   .capy-rating__star {
