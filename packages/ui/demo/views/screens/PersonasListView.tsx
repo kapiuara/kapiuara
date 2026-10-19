@@ -240,7 +240,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
             size="sm"
             options={ESTADOS}
             value={estado}
-            onChange={(v) => filtro(setEstado)(v as string | null)}
+            onChange={(v) => filtro(setEstado)(v)}
             clearable
             placeholder="Estado…"
             aria-label="Filtrar por estado"

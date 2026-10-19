@@ -1066,7 +1066,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
                   options={pagination.pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
                   value={String(pagination.pageSize)}
                   onChange={(v) => {
-                    if (typeof v === "string") pagination.onPageSizeChange?.(Number(v));
+                    if (v !== null) pagination.onPageSizeChange?.(Number(v));
                   }}
                 />
               </div>

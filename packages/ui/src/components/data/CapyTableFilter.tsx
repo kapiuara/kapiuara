@@ -102,7 +102,7 @@ export function CapyTableFilter({
         options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...options]}
         value={draft.column ?? ALL_COLUMNS}
         onChange={(v) => {
-          if (typeof v === "string") change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
+          if (v !== null) change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
         }}
       />
       <CapyInput

@@ -25,6 +25,9 @@ export { CapySelect, selectClasses, DEFAULT_SELECT_LABELS } from "./CapySelect";
 export type { CapySelectLabels } from "./CapySelect";
 export type {
   CapySelectProps,
+  CapySelectBaseProps,
+  CapySelectSingleProps,
+  CapySelectMultiProps,
   CapySelectSize,
   CapySelectOption,
   CapySelectGroup,
@@ -33,7 +36,7 @@ export type {
 export { CapyDatePicker } from "./CapyDatePicker";
 export { DEFAULT_CALENDAR_LABELS, monthTitle } from "./datePickerLogic";
 export type { CapyCalendarLabels } from "./datePickerLogic";
-export type { CapyDatePickerProps, CapyDatePickerTipo } from "./CapyDatePicker";
+export type { CapyDatePickerProps, CapyDatePickerMode } from "./CapyDatePicker";
 export { CapyDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./CapyDateRangePicker";
 export type {
   CapyDateRange,

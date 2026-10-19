@@ -314,8 +314,8 @@ export const ActaDemo = () => {
             value={a.asistencia}
             searchable={false}
             onChange={(v) => {
-              if (typeof v !== "string") return;
-              patch(a.id, { asistencia: v as Asistencia, ...(v === "presente" ? {} : { nota: "" }) });
+              if (v === null) return;
+              patch(a.id, { asistencia: v, ...(v === "presente" ? {} : { nota: "" }) });
             }}
           />
         </div>

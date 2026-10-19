@@ -17,10 +17,10 @@ const VARIANTS: Record<CapyConfirmVariant, VariantSpec> = {
 export type CapyConfirmProps = {
   open: boolean;
   /** danger (default) · warning · success: define ícono, color y label por defecto. */
-  variante?: CapyConfirmVariant;
+  variant?: CapyConfirmVariant;
   title: string;
   message?: ReactNode;
-  /** Default según variante: Eliminar / Continuar / Aceptar. */
+  /** Default según `variant`: Eliminar / Continuar / Aceptar. */
   confirmLabel?: string;
   cancelLabel?: string;
   onConfirm: () => void;
@@ -34,7 +34,7 @@ export type CapyConfirmProps = {
  */
 export const CapyConfirm = ({
   open,
-  variante = "danger",
+  variant = "danger",
   title,
   message,
   confirmLabel,
@@ -44,7 +44,7 @@ export const CapyConfirm = ({
 }: CapyConfirmProps) => {
   const titleId = useId();
   if (!open) return null;
-  const { Icon, button, label } = VARIANTS[variante] ?? VARIANTS.danger;
+  const { Icon, button, label } = VARIANTS[variant] ?? VARIANTS.danger;
 
   return (
     <CapyModal
@@ -63,7 +63,7 @@ export const CapyConfirm = ({
         </>
       }
     >
-      <div className={`capy-confirm__icon capy-confirm__icon--${variante}`}>
+      <div className={`capy-confirm__icon capy-confirm__icon--${variant}`}>
         <Icon size={28} strokeWidth={2} />
       </div>
       <div id={titleId} className="capy-confirm__title">

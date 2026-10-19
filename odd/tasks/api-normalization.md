@@ -32,7 +32,7 @@ Make the `@capy/ui` public API consistent before the first consumer (ucugestión
 ## Tasks
 
 - [x] T1. Remove every `export default` in `src/` and add the ESLint rule. Rename the Select and Table booleans (`multiple`, `searchable`, `clearable`, `disabled`, `loading`) and update their call sites.
-- [ ] T2. English identifiers: DatePicker `mode` (`"date" | "time" | "datetime"`, with type `CapyDatePickerMode`), Confirm and UnsavedGuard `variant`, Loading `message`. Type Select's `onChange` as a union keyed on `multiple`, drop the demo casts, and document the onChange convention in CLAUDE.md.
+- [x] T2. English identifiers: DatePicker `mode` (`"date" | "time" | "datetime"`, with type `CapyDatePickerMode`), Confirm and UnsavedGuard `variant`, Loading `message`. Type Select's `onChange` as a union keyed on `multiple`, drop the demo casts, and document the onChange convention in CLAUDE.md.
 - [ ] T3. Replace `forwardRef` with a `ref` prop in the 8 input components; keep the overloads on CapyInput.
 - [ ] T4. Native passthrough: the 15 components with no `className` get `className`/`style`/`id` (and rest props when the root is a plain element). The display and feedback components that only take `className` get full rest props. Add a type-level test or a DOM test for the passthrough.
 
@@ -54,6 +54,8 @@ Estimated at about 600–800 lines, over the ~400 guideline. Strategy: one PR wi
 
 - Branch created from `3b6866b`.
 - T1 (delegated writer): 71 `export default` removed via script; `no-restricted-syntax` (`ExportDefaultDeclaration` + `export { x as default }`) scoped to `src/**` in `packages/ui/eslint.config.js`, verified with an eslint stdin probe (error on a default export). Select `multiple`/`searchable`/`clearable`/`disabled`/`loading`, Table `loading`; call sites in Table, Pagination, TableFilter, tests and demo updated. New `packages/ui/CHANGELOG.md`. Test-first exception: pure renames, the existing tests renamed to the new props are the proof. `pnpm check`: green (1036 tests, 3 pre-existing lint warnings).
+- T1 commit `c3917e2`.
+- T2 (delegated writer): DatePicker `mode` (`date`/`time`/`datetime`, `CapyDatePickerMode`), Confirm and `UnsavedGuardDialogProps` `variant`, Loading `message`. `CapySelectProps<T, V>` is a union keyed on `multiple` (`CapySelectSingleProps` / `CapySelectMultiProps`); the 8 demo casts and the `typeof v === "string"` guards in Table, Pagination and TableFilter are gone. RED: `CapySelect.types.test.tsx` failed `tsc --noEmit` (7 errors: wrong `onChange` types, unused `@ts-expect-error`); GREEN after the union. Other renames: existing tests renamed are the proof. onChange and naming conventions in CLAUDE.md, CHANGELOG updated. `pnpm check`: green (1041 tests).
 
 ## Next step
 
