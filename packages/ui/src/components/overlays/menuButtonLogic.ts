@@ -30,6 +30,9 @@ export const nextMenuIndex = (
 
 export type MenuAlign = "left" | "right";
 
+/** Engine options the component uses: auto edge align, flip, and the horizontal clamp (`clampMenuLeft`). */
+export const ACTION_MENU_PLACEMENT = { align: "auto", flip: "auto", shift: true } as const;
+
 /**
  * Menu position (viewport coordinates). Horizontally the menu is anchored to the trigger edge that
  * has room: left-aligned by default, right-aligned when left-align would overflow the viewport or the

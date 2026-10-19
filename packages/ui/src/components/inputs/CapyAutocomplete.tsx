@@ -25,13 +25,12 @@ import {
   defaultGetLabel,
   filterOptions,
   highlightParts,
-  menuPositionFrom,
+  AUTOCOMPLETE_MENU_PLACEMENT,
   moveActiveIndex,
-  shouldOpen,
-  type MenuPosition
+  shouldOpen
 } from "./autocompleteLogic";
 import "./CapyAutocomplete.css";
-import { onViewportChange } from "../../hooks/rafThrottle";
+import { usePlacement } from "../../hooks/usePlacement";
 
 export type CapyAutocompleteRenderContext = {
   /** Current input text (for custom highlighting). */
@@ -168,7 +167,7 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
   const [tracker] = useState(createRequestTracker);
   const listRef = useRef<HTMLUListElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
-  const [menuPos, setMenuPos] = useState<MenuPosition>({ top: 0, left: 0, width: 0 });
+  const menuRef = useRef<HTMLDivElement>(null);
 
   // Latest async loader/label without re-triggering the debounce effect when the parent passes inline functions.
   const loadRef = useRef(loadOptions);
@@ -231,16 +230,23 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
   const showMenu = open && (loading || visible.length > 0 || showEmpty);
 
   // The menu is portaled (fixed, viewport coordinates) so ancestors with overflow can't clip it:
-  // measure the anchor on open and keep it aligned on any scroll (capture: nested scrollers) / resize.
+  // the shared engine measures it on open, keeps it aligned on any scroll (capture: nested scrollers) /
+  // resize / size change, and flips it above when there is no room below.
+  const {
+    placement: menuPlace,
+    style: menuStyle,
+    update: updateMenu
+  } = usePlacement({
+    open: showMenu,
+    anchor: anchorRef,
+    floatingRef: menuRef,
+    ...AUTOCOMPLETE_MENU_PLACEMENT,
+    offset: MENU_GAP
+  });
+  // Row count / loading changes the menu height.
   useLayoutEffect(() => {
-    if (!showMenu) return;
-    const update = () => {
-      const anchor = anchorRef.current;
-      if (anchor) setMenuPos(menuPositionFrom(anchor.getBoundingClientRect(), MENU_GAP));
-    };
-    update();
-    return onViewportChange(update);
-  }, [showMenu]);
+    if (showMenu) updateMenu();
+  }, [showMenu, visible.length, loading, updateMenu]);
 
   const choose = useCallback(
     (option: T) => {
@@ -338,8 +344,10 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
         createPortal(
           // Mouse-down is prevented so clicking an option never blurs the input before the click lands.
           <div
+            ref={menuRef}
             className="capy-ac__menu"
-            style={{ top: menuPos.top, left: menuPos.left, width: menuPos.width }}
+            data-side={menuPlace?.side ?? "bottom"}
+            style={menuStyle}
             onMouseDown={(event) => event.preventDefault()}
           >
             <ul
