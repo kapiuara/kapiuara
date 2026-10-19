@@ -9,6 +9,7 @@ import {
   lastStickyIndex,
   clampColumnWidth,
   computeVisibleRange,
+  nextScrollWindow,
   effectiveColumnWidth,
   resizeColumn,
   toggleColumnVisibility,
@@ -303,5 +304,32 @@ describe("applyRangeSelection", () => {
   it("quita el tramo conservando lo de afuera", () => {
     const next = applyRangeSelection(new Set(["a", "b", "c", "z"]), ["b", "c"], false);
     expect([...next].sort()).toEqual(["a", "z"]);
+  });
+});
+
+describe("nextScrollWindow", () => {
+  const opts = { total: 1000, rowHeight: 46 };
+  const prev = { scrollTop: 46 * 100, viewHeight: 460 };
+  it("mismo rango visible: devuelve prev (misma referencia, el setState se saltea)", () => {
+    expect(nextScrollWindow(prev, { scrollTop: 46 * 100 + 5, viewHeight: 460 }, opts)).toBe(prev);
+    expect(nextScrollWindow(prev, { scrollTop: 46 * 100 + 45, viewHeight: 460 }, opts)).toBe(prev);
+  });
+  it("cambia la primera fila: devuelve next", () => {
+    const next = { scrollTop: 46 * 101, viewHeight: 460 };
+    expect(nextScrollWindow(prev, next, opts)).toBe(next);
+  });
+  it("cambia el alto visible y entra otra fila: devuelve next", () => {
+    const next = { scrollTop: 46 * 100, viewHeight: 470 };
+    expect(nextScrollWindow(prev, next, opts)).toBe(next);
+  });
+  it("cambia el alto visible sin cambiar el rango: devuelve prev", () => {
+    expect(nextScrollWindow(prev, { scrollTop: 46 * 100, viewHeight: 450 }, opts)).toBe(prev);
+  });
+  it("sin filas no hay rango que cambie: devuelve prev", () => {
+    expect(nextScrollWindow(prev, { scrollTop: 0, viewHeight: 900 }, { total: 0, rowHeight: 46 })).toBe(prev);
+  });
+  it("respeta el buffer recibido", () => {
+    const next = { scrollTop: 46 * 101, viewHeight: 460 };
+    expect(nextScrollWindow(prev, next, { ...opts, buffer: 0 })).toBe(next);
   });
 });
