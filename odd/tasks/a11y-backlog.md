@@ -20,7 +20,7 @@ Close the known accessibility gaps in `@capy/ui`, each covered by DOM + axe test
 
 ## Tasks
 - [x] T1. Tabs + Segmented — tabpanel wiring (`id`s, `aria-controls`, `aria-labelledby`, panel API that doesn't break current usage); Segmented as `radiogroup` with arrow keys + roving tabindex.
-- [ ] T2. DatePicker — grid semantics, full-date `aria-label`, `aria-selected`/`aria-current="date"`, arrow/Home/End/PageUp/PageDown navigation, focus on open and return on close.
+- [x] T2. DatePicker — grid semantics, full-date `aria-label`, `aria-selected`/`aria-current="date"`, arrow/Home/End/PageUp/PageDown navigation, focus on open and return on close.
 - [ ] T3. Overlays — PhotoView (button trigger, dialog role, Escape, focus in/return), Tour (focus move + trap + Escape), AccountMenu (menu keyboard via the shared `menuKeyboardLogic`), ShapeSheet focus move.
 - [ ] T4. Table + Alert — row checkbox accessible names (optional `rowLabel` accessor, sensible default), Alert `role="alert"` for danger/warning (polite status otherwise).
 
@@ -36,7 +36,8 @@ One PR. Merge is the user's call.
 
 ## Progress / evidence
 - Branch created from `9199361`.
-- T1 (delegated writer): `CapyTabs` gets stable tab ids (`useId` or new optional `idBase`), `aria-controls` only when `idBase` is set, new `CapyTabPanel` (`role="tabpanel"`, `aria-labelledby`, `tabIndex=0`, inactive panels `hidden`) + `tabId`/`tabPanelId` helpers. `CapySegmented` is now `radiogroup`/`radio` + `aria-checked`, roving tabindex, arrows (wrap) + Home/End via `segmentedLogic.nextRadioIndex`. RED: 8 failing tests before implementation; GREEN: `pnpm --filter @capy/ui check` green (921 tests, Tabs `it.todo` resolved).
+- T1 (delegated writer): `CapyTabs` gets stable tab ids (`useId` or new optional `idBase`), `aria-controls` only when `idBase` is set, new `CapyTabPanel` (`role="tabpanel"`, `aria-labelledby`, `tabIndex=0`, inactive panels `hidden`) + `tabId`/`tabPanelId` helpers. `CapySegmented` is now `radiogroup`/`radio` + `aria-checked`, roving tabindex, arrows (wrap) + Home/End via `segmentedLogic.nextRadioIndex`. RED: 8 failing tests before implementation; GREEN: `pnpm --filter @capy/ui check` green (921 tests, Tabs `it.todo` resolved). Commit `730c7cb`.
+- T2 (delegated writer): new shared `CapyCalendarGrid` used by `CapyDatePicker` and `CapyDateRangePicker`: `role="grid"` named by month, week rows (`display: contents`), `columnheader`s named with the full weekday, day `gridcell`s with full-date `aria-label` ("lunes 19 de octubre de 2026", built from `labels.months` + new `labels.weekdayNames`), `aria-selected`, `aria-current="date"`, roving tabindex. Keys: arrows ±1/±7, Home/End week start/end, PageUp/PageDown month, Shift+PageUp/PageDown year (pure `moveCalendarFocus` in `datePickerLogic.ts`), Enter/Space select, Escape closes and returns focus to the input (`useCalendarFocus`, without reopening). Opening with the toggle button or ArrowDown in the field focuses the selected day (or today); opening by focusing the field keeps focus there so typing still works. No disabled days exist (no min/max API), so `aria-disabled` is N/A. RED: 19 failing tests; GREEN: `pnpm --filter @capy/ui check` green (942 tests).
 
 ## Next step
-T1.
+T3.
