@@ -44,7 +44,8 @@ const CapyInputGroupAddon = ({ decorative = false, className, children }: CapyIn
  * entre segmentos y un solo anillo de foco cuando cualquiera tiene el foco. Segmentos soportados:
  * `CapyInput` (con o sin adornos), `CapySelect` (el control cerrado), `CapyButton` y `CapyInputGroup.Addon`.
  * Sólo estiliza: cada control conserva su comportamiento. Un `CapyInput` con `label`/`help` no va adentro:
- * envolvé el grupo entero en un `CapyField`.
+ * envolvé el grupo entero en un `CapyField`. Ahí la etiqueta apunta al input de texto; el `CapySelect`
+ * usa su propio id (dale `aria-label`). Con varios inputs de texto, pasales `id` explícitos.
  */
 export const CapyInputGroup = ({
   size,

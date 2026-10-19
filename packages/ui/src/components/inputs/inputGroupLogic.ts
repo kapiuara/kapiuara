@@ -25,3 +25,19 @@ export const inputGroupAddonClasses = (className = ""): string =>
 /** Tamaño de un control dentro de un grupo: el propio gana; si no, el del grupo; fuera de un grupo, nada. */
 export const resolveGroupSize = <S extends string>(own: S | undefined, group: S | undefined): S | undefined =>
   own ?? group;
+
+/**
+ * Id del `CapySelect`. Dentro de un grupo envuelto en un `CapyField` la etiqueta apunta al input
+ * de texto, así que el select no reclama el id del field (evita ids duplicados) y usa el suyo.
+ */
+export const selectControlId = ({
+  id,
+  fieldControlId,
+  autoId,
+  inGroup
+}: {
+  id?: string;
+  fieldControlId?: string;
+  autoId: string;
+  inGroup: boolean;
+}): string => id ?? (inGroup ? undefined : fieldControlId) ?? autoId;

@@ -38,7 +38,7 @@ import { assignRef, fieldControlProps } from "./fieldLogic";
 import "./CapySelect.css";
 import { withLabels } from "../labelsLogic";
 import { useCapyInputGroup } from "./CapyInputGroup";
-import { resolveGroupSize } from "./inputGroupLogic";
+import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { onViewportChange } from "../../hooks/rafThrottle";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
@@ -151,7 +151,12 @@ export const CapySelect = <T = unknown,>(props: CapySelectProps<T>) => {
 
   const field = useCapyField();
   const autoId = useId();
-  const controlId = id ?? field?.controlId ?? autoId;
+  const controlId = selectControlId({
+    id,
+    fieldControlId: field?.controlId,
+    autoId,
+    inGroup: group !== null
+  });
   const listboxId = `${controlId}-listbox`;
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
