@@ -261,3 +261,99 @@ export const resizeColumn = (
   deltaPx: number,
   min = DEFAULT_MIN_COLUMN_WIDTH
 ): ColumnWidths => ({ ...widths, [key]: clampColumnWidth(startWidth + deltaPx, min) });
+
+/* ---------- Filtro de la tabla ---------- */
+
+/** Texto comparable: minúsculas, sin acentos (á → a, ñ → n) y sin espacios en los bordes. */
+export const normalizeFilterText = (text: string): string =>
+  text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+
+/** Términos del filtro (separados por espacios), normalizados. Texto vacío → `[]`. */
+export const filterTerms = (query: string): string[] =>
+  normalizeFilterText(query).split(/\s+/).filter(Boolean);
+
+const filterCellText = (value: unknown): string => {
+  if (value === null || value === undefined) return "";
+  if (value instanceof Date) return Number.isNaN(value.getTime()) ? "" : value.toISOString();
+  return normalizeFilterText(String(value));
+};
+
+/**
+ * La fila coincide si CADA término aparece dentro del valor de ALGUNA columna (Y entre términos,
+ * O entre columnas). Sin términos, todo coincide. Los vacíos no coinciden con nada.
+ */
+export const rowMatchesFilter = (values: ReadonlyArray<unknown>, terms: ReadonlyArray<string>): boolean => {
+  if (terms.length === 0) return true;
+  const texts = values.map(filterCellText);
+  return terms.every((t) => texts.some((v) => v.includes(t)));
+};
+
+/** Filtra sin mutar y conservando el orden. Sin texto devuelve `rows` (misma referencia). */
+export const filterRows = <R>(
+  rows: ReadonlyArray<R>,
+  getValues: (row: R) => ReadonlyArray<unknown>,
+  query: string
+): ReadonlyArray<R> => {
+  const terms = filterTerms(query);
+  if (terms.length === 0) return rows;
+  return rows.filter((r) => rowMatchesFilter(getValues(r), terms));
+};
+
+/** Filtro de la tabla: texto y columna donde buscar (`null` = todas). */
+export type TableFilter = { text: string; column: string | null };
+
+/** Hay filtro si el texto tiene al menos un término. */
+export const isFilterActive = (filter: TableFilter): boolean => filterTerms(filter.text).length > 0;
+
+/**
+ * Columnas donde busca el filtro: la elegida si existe y es filtrable; si no (o con `null`), todas
+ * las que no se excluyen con `filterable: false`.
+ */
+export const filterSearchColumns = <C extends { key: string; filterable?: boolean }>(
+  columns: ReadonlyArray<C>,
+  column: string | null
+): C[] => {
+  const searchable = columns.filter((c) => c.filterable !== false);
+  const chosen = column === null ? undefined : searchable.find((c) => c.key === column);
+  return chosen ? [chosen] : searchable;
+};
+
+/* ---------- Exportar CSV ---------- */
+
+/** Texto que parece un número (con signo opcional): no es una fórmula. */
+const NUMERIC_TEXT = /^[+-]?\d+([.,]\d+)?$/;
+/** Inicios que una planilla interpreta como fórmula (inyección CSV). */
+const FORMULA_START = /^[=+\-@\t\r]/;
+
+/**
+ * Una celda CSV (RFC 4180): vacíos → "", fechas en ISO; cita si tiene comillas, el separador o
+ * saltos de línea. Los textos que empiezan como fórmula (= + - @ tab) llevan un apóstrofo delante.
+ */
+export const csvCell = (value: unknown, separator = ","): string => {
+  if (value === null || value === undefined) return "";
+  let text: string;
+  if (value instanceof Date) text = Number.isNaN(value.getTime()) ? "" : value.toISOString();
+  else text = String(value);
+  if (typeof value === "string" && FORMULA_START.test(text) && !NUMERIC_TEXT.test(text)) text = `'${text}`;
+  return text.includes('"') || text.includes(separator) || /[\r\n]/.test(text)
+    ? `"${text.replace(/"/g, '""')}"`
+    : text;
+};
+
+/** CSV completo: header + filas, líneas separadas por CRLF. */
+export const buildCsv = (
+  header: ReadonlyArray<string>,
+  rows: ReadonlyArray<ReadonlyArray<unknown>>,
+  separator = ","
+): string =>
+  [header, ...rows].map((line) => line.map((v) => csvCell(v, separator)).join(separator)).join("\r\n");
+
+/** Título de la columna en el CSV: el label si es texto o número, si no la key. */
+export const csvHeaderOf = (column: { key: string; label: unknown }): string =>
+  typeof column.label === "string" || typeof column.label === "number" ? String(column.label) : column.key;
+
+/** Nombre del archivo: default "tabla.csv"; agrega ".csv" si falta. */
+export const csvFileName = (name: string | undefined): string => {
+  const base = name?.trim() || "tabla";
+  return /\.csv$/i.test(base) ? base : `${base}.csv`;
+};
