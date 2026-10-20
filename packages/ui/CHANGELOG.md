@@ -5,6 +5,11 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Corregido: accesibilidad detectada por los tests DOM (sin ruptura)
+
+- `CapyDropdown`: el `listbox` no tenía nombre accesible (axe `aria-input-field-name`). Ahora toma el del chip
+  (`aria-labelledby`) y el chip apunta al menú abierto con `aria-controls`.
+
 ### Cambiado: handlers del consumidor encadenados con `preventDefault`
 
 - `CapyTabs` (`onKeyDown`) y `CapyFacetedSearch` (`onMouseDown`): el handler del consumidor corre primero;
