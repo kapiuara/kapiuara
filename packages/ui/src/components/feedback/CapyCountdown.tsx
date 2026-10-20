@@ -1,9 +1,10 @@
 import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
 import { CapyBadge, type CapyBadgeSize, type CapyBadgeTone } from "../display/CapyBadge";
 import { CapyTooltip } from "../overlays/CapyTooltip";
-import { useLabels } from "../locale/CapyLocaleProvider";
+import { useCapyLocale, useLabels } from "../locale/CapyLocaleProvider";
 import {
-  DEFAULT_LABELS,
+  DEFAULT_COUNTDOWN_LABELS,
+  DEFAULT_COUNTDOWN_LOCALE,
   DEFAULT_NEAR_MS,
   bucketFor,
   chipText,
@@ -31,7 +32,7 @@ export type CapyCountdownProps = Omit<
   nearThresholdMs?: number;
   /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
   detail?: string;
-  /** Override the Spanish copy. */
+  /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
   labels?: Partial<CountdownLabels>;
   size?: CapyBadgeSize;
   badgeTone?: CapyBadgeTone;
@@ -51,7 +52,9 @@ export function CapyCountdown({
   ...rest
 }: CapyCountdownProps) {
   const [now, setNow] = useState(() => Date.now());
-  const copy = useLabels("countdown", DEFAULT_LABELS, labels);
+  const copy = useLabels("countdown", DEFAULT_COUNTDOWN_LABELS, labels);
+  // Plural rules follow the provider locale; without one, `es` (the default copy's language).
+  const locale = useCapyLocale() ?? DEFAULT_COUNTDOWN_LOCALE;
 
   useEffect(() => {
     // Effects never run on the server, so the timer is SSR-safe by construction.
@@ -66,7 +69,7 @@ export function CapyCountdown({
   const ms = target - now;
   const bucket = bucketFor(ms, nearThresholdMs);
   const variant = resolveTones(tones)[bucket];
-  const title = detail ?? describe(ms, copy);
+  const title = detail ?? describe(ms, copy, locale);
   const showPrefix = prefix && bucket !== "overdue";
 
   return (

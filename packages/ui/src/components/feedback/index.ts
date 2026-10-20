@@ -35,6 +35,8 @@ export {
 } from "./offlineBannerLogic";
 export type { OfflineBannerPhase } from "./offlineBannerLogic";
 export {
+  DEFAULT_COUNTDOWN_LABELS,
+  DEFAULT_COUNTDOWN_LOCALE,
   bucketFor,
   breakdown,
   chipText,
@@ -50,5 +52,6 @@ export type {
   CountdownLabels,
   CountdownTarget,
   CountdownToneMap,
+  CountdownUnitForms,
   CapyCountdownTone
 } from "./countdownLogic";
