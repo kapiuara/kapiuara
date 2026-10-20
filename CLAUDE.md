@@ -64,7 +64,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 ## Flujo de trabajo
 
 - **Gate:** `pnpm check` (desde `capy/` o por paquete). En `@capy/ui` y `@capy/access` = typecheck + lint + format:check + test; en `@capy/tokens` = typecheck + lint + format:check. Cada paquete tiene su `eslint.config.js`, `.prettierrc.json` y `.prettierignore` (copiados de `@capy/ui`, mismas versiones de devDeps: el lockfile no suma paquetes). Debe quedar verde antes de cerrar.
-- **CI:** `.github/workflows/ci.yml` corre en cada push y PR: `pnpm install --frozen-lockfile` + `pnpm check` + `pnpm build`. La versión de pnpm sale de `packageManager` del `package.json` raíz.
+- **CI:** `.github/workflows/ci.yml` corre en cada push y PR: `pnpm install --frozen-lockfile` + `pnpm check` + `pnpm build` + `pnpm --filter @capy/ui build:demo` (un catálogo roto no mergea); sube `packages/ui/dist-demo` como artefacto `demo` (14 días, sin Pages: el repo es privado). La versión de pnpm sale de `packageManager` del `package.json` raíz.
 - **Tests DOM:** además de los `*Logic.test.ts`, los `*.test.tsx` montan con `renderSuave` (`src/test/`, raíz `.capy-suave` + `user`) y chequean foco/ARIA/teclado y `await axe(container)` → `toHaveNoViolations()`. jsdom no trae `<dialog>`, `matchMedia`, `ResizeObserver` ni `scrollIntoView`: los polyfills están en `src/test/polyfills.ts` (breakpoints con `setMediaMatches`).
 - **Demo de ui:** `pnpm --filter @capy/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).
 - Seguimiento de features en `odd/tasks/*.md` (un doc por feature: objetivo, tareas, evidencia).
