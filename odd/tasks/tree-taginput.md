@@ -31,9 +31,14 @@ Single PR, one commit per task. Route: delegated writer.
 
 - [x] T1 CI demo build (route: delegated writer)
 - [x] T2 CapyTree (route: delegated writer)
-- [ ] T3 CapyTagInput
+- [x] T3 CapyTagInput (route: delegated writer)
 
 ## Progress / evidence
 
 - T1: `ci.yml` runs `pnpm --filter @capy/ui build:demo` after `pnpm build` and uploads `packages/ui/dist-demo` with `actions/upload-artifact@v4` (name `demo`, retention 14 days); CLAUDE.md CI line updated. RED/GREEN: not applicable (CI config, no runnable test). Check: `pnpm --filter @capy/ui build:demo` green locally. Commit: see `git log` (`ci: ...`).
 - T2: `CapyTree` + `treeLogic.ts` (flattenVisible, findAncestors, resolveTabStop, toggles, matchTypeahead, treeKeyAction), CSS in `navigation.css` (chevron uses `--capy-dur-fast` + `--capy-ease`), label key `tree`, navigation barrel, demo view `TreeDemo` (org units, multiple, lazy children). RED: `treeLogic.test.ts` failed before `treeLogic.ts` existed (module not found); GREEN: 24 logic tests + 8 DOM tests (axe) pass. Checks: ui vitest 148 files / 1448 tests green, typecheck clean, lint 0 errors (3 pre-existing warnings), format:check clean, `build:demo` green. Commit: `feat(ui): ...CapyTree`.
+- T3: `CapyTagInput` + `tagInputLogic.ts` (splitTags, hasSeparator, splitDraft, spliceText, addTags with validate/maxTags/dedupe, removeTagAt), `CapyTagInput.css`, label key `tagInput`, inputs barrel, demo view `TagInputDemo`. RED: `tagInputLogic.test.ts` failed before `tagInputLogic.ts` existed (unresolved import); GREEN: 11 logic tests + 10 DOM tests (axe, field contract) pass. Final checks from `capy/`: `pnpm check` green (ui 150 files / 1469 tests, access 5 / 40; 3 pre-existing lint warnings), `pnpm build` green, `pnpm --filter @capy/ui build:demo` green. Commit: `feat(ui): ...CapyTagInput`.
+
+## Next step
+
+Open the PR from `feat/tree-taginput` (human decision).
