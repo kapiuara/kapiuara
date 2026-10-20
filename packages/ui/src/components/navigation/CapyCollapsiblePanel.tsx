@@ -1,4 +1,6 @@
 import {
+  useEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -85,9 +87,18 @@ export const CapyCollapsiblePanel = ({
   const ariaLabel = ariaLabelProp ?? tx.region;
   const [inner, setInner] = useState(defaultCollapsed);
   const isCollapsed = collapsed ?? inner;
+  // The fold button is replaced when the panel toggles: move focus to its counterpart.
+  const foldRef = useRef<HTMLButtonElement>(null);
+  const refocusFold = useRef(false);
+  useEffect(() => {
+    if (!refocusFold.current) return;
+    refocusFold.current = false;
+    foldRef.current?.focus();
+  }, [isCollapsed]);
 
   const toggle = () => {
     const next = !isCollapsed;
+    refocusFold.current = true;
     if (collapsed === undefined) setInner(next);
     onToggle?.(next);
   };
@@ -111,7 +122,13 @@ export const CapyCollapsiblePanel = ({
       {isCollapsed ? (
         <div className="capy-cpanel__strip">
           <CapyTooltip label={expandLabel} prefer={tooltipSideFor(side)}>
-            <button type="button" className="capy-cpanel__fold" onClick={toggle} aria-label={expandLabel}>
+            <button
+              ref={foldRef}
+              type="button"
+              className="capy-cpanel__fold"
+              onClick={toggle}
+              aria-label={expandLabel}
+            >
               <UnfoldIcon size={15} strokeWidth={2} />
             </button>
           </CapyTooltip>
@@ -121,7 +138,13 @@ export const CapyCollapsiblePanel = ({
         <>
           <div className="capy-cpanel__head">
             <div className="capy-cpanel__header">{header}</div>
-            <button type="button" className="capy-cpanel__fold" onClick={toggle} aria-label={collapseLabel}>
+            <button
+              ref={foldRef}
+              type="button"
+              className="capy-cpanel__fold"
+              onClick={toggle}
+              aria-label={collapseLabel}
+            >
               <FoldIcon size={15} strokeWidth={2} />
             </button>
           </div>

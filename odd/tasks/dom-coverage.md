@@ -38,7 +38,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 ## Tasks
 
 - [x] T1 overlays
-- [ ] T2 navigation
+- [x] T2 navigation
 - [ ] T3 inputs
 
 ## Progress / evidence
@@ -46,3 +46,6 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 - T1 overlays (route: delegated writer). New files in `packages/ui/src/components/overlays/`: `CapyTooltip.test.tsx` (6), `CapyPopover.test.tsx` (7), `CapyDropdown.test.tsx` (7), `CapyContextMenu.test.tsx` (6), `CapyCommandPalette.test.tsx` (7), `CapyConfirm.test.tsx` (5 + 1 `it.each` x2), `CapySplitModal.test.tsx` (5), `CapyOffcanvasStack.test.tsx` (7), `CapyCanvasForm.test.tsx` (6), `CapyLoading.test.tsx` (6); `CapyShapeSheet.dom.test.tsx` (existing) +2 (aria-expanded/click outside keeps focus on target, axe closed). Overlays folder: 31 files / 286 tests green.
   - Bug: `CapyDropdown` listbox had no accessible name. RED: axe `aria-input-field-name` on the open menu. GREEN: `aria-labelledby` = chip id, plus `aria-controls` on the chip while open (asserted in the test). CHANGELOG "Corregido".
   - Notes (current behavior, not bugs): Tooltip has no timers (CSS-only show), so no fake timers; Dropdown backdrop click closes without restoring focus to the chip (only Escape/selection restore); ContextMenu `role="menu"` has no accessible name (not required by axe/ARIA for menu).
+- T2 navigation (route: delegated writer). New files in `packages/ui/src/components/navigation/`: `CapyAccordion.test.tsx` (6), `CapyWizard.test.tsx` (6), `CapyCollapsiblePanel.test.tsx` (5), `CapyContextPanel.test.tsx` (7), `CapyFilterChips.test.tsx` (5), `CapyPanelGroup.test.tsx` (5), `CapyBreadcrumb.test.tsx` (5); `CapyPagination` lives in `data/`, so its test is `packages/ui/src/components/data/CapyPagination.test.tsx` (6). navigation/ + Pagination: 16 files / 109 tests green.
+  - Bug: `CapyCollapsiblePanel` and `CapyContextPanel` lost focus on fold/unfold (the clicked toggle unmounts and its counterpart renders in another branch; focus fell to `body`). RED: `expect(getByRole("button", { name: "Desplegar panel" })).toHaveFocus()` failed in both ("Received element with focus: body"). GREEN: one ref on whichever toggle renders + a flag set by the user toggle; an effect on the collapsed state focuses the new toggle. CHANGELOG "Corregido".
+  - Notes (current behavior, not bugs): Accordion has no arrow-key navigation between headers (optional in APG; Tab + Enter/Space covered). Pagination prev/next use native `disabled`, so focus drops when reaching the first/last page. ContextPanel resize handle reports `aria-valuenow` = default width (258) before any interaction instead of the measured width; in jsdom `offsetWidth` is 0, so the test anchors on the first step.
