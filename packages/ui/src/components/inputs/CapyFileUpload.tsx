@@ -1,8 +1,20 @@
-import { useRef, useState, type ChangeEvent, type DragEvent, type KeyboardEvent } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type DragEvent,
+  type FocusEvent,
+  type KeyboardEvent,
+  type Ref
+} from "react";
 import { FileText, UploadCloud, X } from "lucide-react";
 import { formatFileSize, isActivationKey, matchesAccept, mergeFiles, removeFileAt } from "./fileUploadLogic";
 import "./CapyFileUpload.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { useCapyField } from "./CapyField";
+import { fieldControlProps, joinIds } from "./fieldLogic";
 
 export type CapyFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
@@ -17,12 +29,24 @@ export type CapyFileUploadProps = {
   className?: string;
   /** Textos fijos de la zona y del botón quitar. */
   labels?: Partial<CapyFileUploadLabels>;
+  /**
+   * Nombre para formularios nativos: va al `<input type="file">`, que se sincroniza con la lista
+   * (también lo arrastrado) vía `DataTransfer`. Sin `DataTransfer` (navegadores viejos, jsdom) el input
+   * sólo lleva la última elección: en ese caso el host arma el `FormData` con lo que emite `onChange`.
+   */
+  name?: string;
+  /** `id` de la zona. Sin él, lo toma del `CapyField` que la envuelve. */
+  id?: string;
+  /** Se dispara cuando el foco sale de la zona. */
+  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  /** Marca la zona como inválida (`aria-invalid`). Sin la prop, lo toma del `CapyField` (`status="err"`). */
+  invalid?: boolean;
+  /** `id`s extra para `aria-describedby` (se suman a la ayuda del campo y al hint). */
+  "aria-describedby"?: string;
+  /** Ref a la zona (el elemento enfocable, `role="button"`). */
+  ref?: Ref<HTMLDivElement>;
 };
 
-/**
- * Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
- * La lista vive adentro; `onChange` emite el estado resultante.
- */
 export type CapyFileUploadLabels = {
   /** Texto de la zona, antes del enlace. */
   drop: string;
@@ -38,6 +62,12 @@ export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
   remove: "Quitar"
 };
 
+/**
+ * Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
+ * La lista vive adentro; `onChange` emite el estado resultante.
+ * Dentro de un `CapyField` la zona toma id, nombre (label del campo + texto de la zona), ayuda y `aria-invalid`.
+ * No lleva `aria-required` (no es válido en `role="button"`): el obligatorio se ve en el asterisco del label.
+ */
 export const CapyFileUpload = ({
   multiple = true,
   accept,
@@ -45,12 +75,39 @@ export const CapyFileUpload = ({
   onChange,
   disabled = false,
   className,
-  labels
+  labels,
+  name,
+  id,
+  onBlur,
+  invalid,
+  "aria-describedby": describedBy,
+  ref
 }: CapyFileUploadProps) => {
   const tx = useLabels("fileUpload", DEFAULT_FILE_UPLOAD_LABELS, labels);
+  const field = useCapyField();
   const [files, setFiles] = useState<File[]>([]);
   const [over, setOver] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+  const baseId = useId();
+  const titleId = `${baseId}-title`;
+  const hintId = `${baseId}-hint`;
+  // Con el label del campo como nombre, el hint deja de estar en el nombre: pasa a la descripción.
+  const named = Boolean(field?.labelId);
+  const a11y = fieldControlProps(field, {
+    id,
+    describedBy: joinIds(named && hintId, describedBy),
+    invalid
+  });
+
+  // Con `name`, el input nativo refleja la lista completa para que un submit nativo la envíe.
+  useEffect(() => {
+    const input = inputRef.current;
+    if (!name || !input || typeof DataTransfer === "undefined") return;
+    if (files.length === 0 && !input.files?.length) return; // nada que sincronizar
+    const transfer = new DataTransfer();
+    files.forEach((f) => transfer.items.add(f));
+    input.files = transfer.files;
+  }, [files, name]);
 
   const update = (next: File[]) => {
     setFiles(next);
@@ -88,6 +145,12 @@ export const CapyFileUpload = ({
   return (
     <div className={["capy-upload-wrap", className].filter(Boolean).join(" ")}>
       <div
+        ref={ref}
+        id={a11y.id}
+        aria-describedby={a11y["aria-describedby"]}
+        aria-invalid={a11y["aria-invalid"]}
+        aria-labelledby={named ? joinIds(field?.labelId, titleId) : undefined}
+        onBlur={onBlur}
         className={`capy-upload${over ? " is-over" : ""}`}
         onClick={open}
         onKeyDown={onKeyDown}
@@ -105,22 +168,27 @@ export const CapyFileUpload = ({
           <UploadCloud size={22} strokeWidth={1.9} />
         </span>
         <div className="capy-upload__body">
-          <div className="capy-upload__t">
+          <div id={titleId} className="capy-upload__t">
             {tx.drop} <b>{tx.choose}</b>
           </div>
-          <div className="capy-upload__s">{hint}</div>
+          <div id={hintId} className="capy-upload__s">
+            {hint}
+          </div>
         </div>
-        <input
-          ref={inputRef}
-          className="capy-upload__input"
-          type="file"
-          multiple={multiple}
-          accept={accept}
-          disabled={disabled}
-          tabIndex={-1}
-          onChange={onInputChange}
-        />
       </div>
+      {/* Fuera de la zona: un control dentro de `role="button"` sería interactivo anidado. */}
+      <input
+        ref={inputRef}
+        className="capy-upload__input"
+        type="file"
+        hidden
+        name={name}
+        multiple={multiple}
+        accept={accept}
+        disabled={disabled}
+        tabIndex={-1}
+        onChange={onInputChange}
+      />
       {files.length > 0 && (
         <div className="capy-upload__list">
           {files.map((f, i) => (

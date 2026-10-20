@@ -14,6 +14,23 @@ deprecados: TypeScript marca cada uso a migrar.
 - Nueva prop `invalid?: boolean` en los tres. Precedencia: `aria-*` propios > `invalid`/`required` >
   `CapyField`. `name`, `onBlur` y `ref` siguen yendo al `<input>` nativo.
 
+### Agregado: contrato de campo en controles de valor (sin ruptura)
+
+- `CapySlider`, `CapySegmented`, `CapyRating` y `CapyFileUpload` leen el `CapyField` que los envuelve
+  (id, nombre, ayuda, `aria-invalid`; `aria-required` salvo en `CapyFileUpload`, donde no es válido en
+  `role="button"`) y suman `invalid?: boolean`. `onChange(value)` no cambia.
+- `name` con participación en formularios nativos: `CapySlider` lo pasa al range nativo; `CapySegmented`
+  y `CapyRating` renderizan un `<input type="hidden">` con el valor (el de `CapyRating` se deshabilita con
+  el componente); `CapyFileUpload` lo pone en su `<input type="file">` y lo sincroniza con la lista
+  (también lo arrastrado) vía `DataTransfer`; sin `DataTransfer` el host arma el `FormData` desde `onChange`.
+- `onBlur`: `CapySegmented` lo dispara solo cuando el foco sale del grupo; `CapyRating` y
+  `CapyFileUpload` cuando sale del elemento enfocable.
+- `ref`: `CapySegmented` (al `radiogroup`), `CapyRating` (a la raíz) y `CapyFileUpload` (a la zona
+  enfocable). `CapyFileUpload` también acepta `id` y `aria-describedby`.
+- `CapyFileUpload`: el `<input type="file">` sale de la zona `role="button"` (era un control interactivo
+  anidado) y lleva `hidden`.
+- `CapySlider` y `CapyRating` también aceptan `required`.
+
 ### Agregado: `CapyLocaleProvider` (sin ruptura)
 
 - `CapyLocaleProvider` (`locale`, `labels`), `useLabels`, `useCapyLocale` y los tipos `CapyLabelRegistry`,

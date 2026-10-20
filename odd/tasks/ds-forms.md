@@ -36,9 +36,10 @@ Single PR. Route: delegated writer (2+ non-trivial files).
 ## Tasks
 
 - [x] T1 native wrappers
-- [ ] T2 value inputs
+- [x] T2 value inputs
 - [ ] T3 docs + close audit item
 
 ## Progress / evidence
 
-- T1 (delegated writer): `feat(ui): contrato de campo en checkbox, switch y radio`. New pure helper `nativeFieldProps` (fieldLogic) shared by `checkControl` and `CapySwitch`; new `invalid` prop. Radio does not take the field id (a group shares one field; it is named by its own `label`). RED: `fieldContract.test.tsx` 7 failed / 3 passed before the change; GREEN 10/10. `pnpm check` in `@capy/ui`: 120 files, 1161 tests passed.
+- T1 (delegated writer): commit `44fba42` `feat(ui): contrato de campo en checkbox, switch y radio`. New pure helper `nativeFieldProps` (fieldLogic) shared by `checkControl` and `CapySwitch`; new `invalid` prop. Radio does not take the field id (a group shares one field; it is named by its own `label`). RED: `fieldContract.test.tsx` 7 failed / 3 passed before the change; GREEN 10/10. `pnpm check` in `@capy/ui`: 120 files, 1161 tests passed.
+- T2 (delegated writer): `feat(ui): contrato de campo en slider, segmentado, rating y carga de archivos`. Hidden `<input>` for Segmented/Rating, `name` on the native range (Slider) and on the file input (FileUpload, synced from state with `DataTransfer` when available; otherwise the host builds `FormData` from `onChange`). Segmented `onBlur` only when focus leaves the group. FileUpload: file input moved out of the `role="button"` zone (axe `nested-interactive`) and marked `hidden`; no `aria-required` there (not allowed on `role="button"`). RED: `fieldContract.test.tsx` 7 failed / 11 passed (Slider `name`/`onBlur` already worked through native passthrough); GREEN 18/18. `pnpm check` in `@capy/ui`: 120 files, 1169 tests passed.
