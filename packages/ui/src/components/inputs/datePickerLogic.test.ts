@@ -10,6 +10,7 @@ import {
   WEEKDAY_NAMES,
   WEEKDAYS,
   formatValue,
+  formDateValue,
   maskInput,
   monthTitle,
   moveCalendarFocus,
@@ -236,5 +237,15 @@ describe("calendario gregoriano y dígitos latinos", () => {
     const d = new Date(2026, 9, 19);
     expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "fa-IR")).toContain("2026");
     expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "ar-SA")).toContain("2026");
+  });
+});
+
+describe("formDateValue", () => {
+  it("serializa como los inputs nativos según el modo; vacío sin fecha", () => {
+    const d = new Date(2026, 2, 5, 9, 7);
+    expect(formDateValue(d, "date")).toBe("2026-03-05");
+    expect(formDateValue(d, "time")).toBe("09:07");
+    expect(formDateValue(d, "datetime")).toBe("2026-03-05T09:07");
+    expect(formDateValue(null, "date")).toBe("");
   });
 });
