@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode
+} from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import "./overlays.css";
@@ -51,6 +59,9 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
   ...rest
 }: CapyDropdownProps<T>) => {
   const [open, setOpen] = useState(false);
+  const baseId = useId();
+  const btnId = `${baseId}-trigger`;
+  const menuId = `${baseId}-menu`;
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
   const enabled = options.map((_, i) => i);
@@ -98,12 +109,14 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
     <div {...rest} className={joinClasses("capy-dropdown", className)}>
       <button
         ref={btnRef}
+        id={btnId}
         type="button"
         className="capy-filterchip"
         onClick={() => setOpen((o) => !o)}
         onKeyDown={onTriggerKeyDown}
         aria-haspopup="listbox"
         aria-expanded={open}
+        aria-controls={open ? menuId : undefined}
       >
         {icon}
         {label && <span className="capy-dropdown__label">{label}:</span>}
@@ -119,6 +132,8 @@ export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>(
             className={dropdownMenuClass(drop)}
             style={{ minWidth }}
             role="listbox"
+            id={menuId}
+            aria-labelledby={btnId}
             ref={menuRef}
             onKeyDown={onMenuKeyDown}
           >

@@ -1,4 +1,5 @@
 import {
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -245,8 +246,20 @@ export const CapyContextPanel = ({
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const asideRef = useRef<HTMLElement>(null);
   const isCollapsed = resolveCollapsed(collapsed, inner);
+  // The toggle button is replaced when the panel folds/unfolds: move focus to its counterpart.
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  // Pedido de foco del último toggle del usuario (`next` = estado pedido). Siempre provoca un render: en el
+  // layout effect siguiente se enfoca el botón nuevo sólo si el estado cambió de verdad (un padre controlado
+  // puede rechazarlo) y el pedido se descarta igual, así un cambio programático posterior no roba el foco.
+  const [refocusToggle, setRefocusToggle] = useState<{ next: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!refocusToggle) return;
+    if (isCollapsed === refocusToggle.next) toggleRef.current?.focus();
+    setRefocusToggle(null);
+  }, [refocusToggle, isCollapsed]);
 
   const toggle = (next: boolean) => {
+    setRefocusToggle({ next });
     if (collapsed === undefined) setInner(next);
     onToggle?.(next);
     if (next) onCollapse?.();
@@ -290,6 +303,7 @@ export const CapyContextPanel = ({
         aria-label={ariaLabel}
       >
         <button
+          ref={toggleRef}
           type="button"
           className="capy-paneltoggle"
           onClick={() => toggle(false)}
@@ -333,6 +347,7 @@ export const CapyContextPanel = ({
           {actions}
           {canCollapse({ collapsed, defaultCollapsed, onToggle, onCollapse }) && (
             <button
+              ref={toggleRef}
               type="button"
               className="capy-paneltoggle"
               onClick={() => toggle(true)}
