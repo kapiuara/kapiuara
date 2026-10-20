@@ -9,11 +9,11 @@ import {
   parseText,
   sameDay,
   type CapyDatePickerMode,
-  DEFAULT_CALENDAR_LABELS,
+  localizedCalendarLabels,
   monthTitle,
   type CapyCalendarLabels
 } from "./datePickerLogic";
-import { useLabels } from "../locale/CapyLocaleProvider";
+import { useCapyLocale, useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import { CapyCalendarGrid } from "./CapyCalendarGrid";
@@ -71,7 +71,9 @@ export const CapyDatePicker = ({
   labels,
   ref
 }: CapyDatePickerProps) => {
-  const tx = useLabels("calendar", DEFAULT_CALENDAR_LABELS, labels);
+  // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
+  const locale = useCapyLocale();
+  const tx = useLabels("calendar", localizedCalendarLabels(locale), labels);
   const field = useCapyField();
   const showCal = hasCalendar(mode);
   const showTime = hasTime(mode);

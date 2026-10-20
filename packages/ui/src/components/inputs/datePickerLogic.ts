@@ -67,6 +67,72 @@ export const DEFAULT_CALENDAR_LABELS: CapyCalendarLabels = {
   weekdayNames: WEEKDAY_NAMES
 };
 
+/** Nombres del calendario que dependen del locale. */
+export type CapyCalendarNames = Pick<CapyCalendarLabels, "months" | "weekdays" | "weekdayNames">;
+
+const ES_CALENDAR_NAMES: CapyCalendarNames = {
+  months: MESES,
+  weekdays: WEEKDAYS,
+  weekdayNames: WEEKDAY_NAMES
+};
+
+const namesCache = new Map<string, CapyCalendarNames>();
+const labelsCache = new Map<string, CapyCalendarLabels>();
+
+const intlNames = (locale: string): CapyCalendarNames => {
+  const fmt = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+  const month = fmt({ month: "long" });
+  const narrow = fmt({ weekday: "narrow" });
+  const long = fmt({ weekday: "long" });
+  // En castellano los meses van en minúscula (algunas variantes de CLDR, como es-UY, los capitalizan).
+  const spanish = new Intl.Locale(locale).language === "es";
+  const months = Array.from({ length: 12 }, (_, m) => {
+    const name = month.format(Date.UTC(2024, m, 1));
+    return spanish ? name.toLocaleLowerCase(locale) : name;
+  });
+  // 1/1/2024 fue lunes: la semana arranca en lunes, como la grilla.
+  const days = Array.from({ length: 7 }, (_, i) => Date.UTC(2024, 0, 1 + i));
+  return {
+    months,
+    weekdays: days.map((d) => narrow.format(d)),
+    weekdayNames: days.map((d) => long.format(d))
+  };
+};
+
+/**
+ * Meses (largo) y días (inicial y largo, lunes primero) de `Intl.DateTimeFormat` para `locale`.
+ * Sin locale, o con uno inválido, devuelve los nombres en castellano (`MESES`, `WEEKDAYS`,
+ * `WEEKDAY_NAMES`, que coinciden con `Intl` en `es`). Cacheado por locale: seguro en render.
+ */
+export const calendarNames = (locale?: string): CapyCalendarNames => {
+  if (!locale) return ES_CALENDAR_NAMES;
+  let names = namesCache.get(locale);
+  if (!names) {
+    try {
+      names = intlNames(locale);
+    } catch {
+      names = ES_CALENDAR_NAMES;
+    }
+    namesCache.set(locale, names);
+  }
+  return names;
+};
+
+/**
+ * `DEFAULT_CALENDAR_LABELS` con los nombres de `calendarNames(locale)`; sin locale, los defaults
+ * tal cual. Devuelve el mismo objeto por locale (sirve como `defaults` estable de `useLabels`).
+ */
+export const localizedCalendarLabels = (locale?: string): CapyCalendarLabels => {
+  if (!locale) return DEFAULT_CALENDAR_LABELS;
+  let labels = labelsCache.get(locale);
+  if (!labels) {
+    labels = { ...DEFAULT_CALENDAR_LABELS, ...calendarNames(locale) };
+    labelsCache.set(locale, labels);
+  }
+  return labels;
+};
+
 /** Título del mes visible: "octubre 2026". */
 export const monthTitle = (view: Date, months: ReadonlyArray<string> = MESES): string =>
   `${months[view.getMonth()] ?? ""} ${view.getFullYear()}`;

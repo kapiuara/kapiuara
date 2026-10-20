@@ -24,6 +24,10 @@ deprecados: TypeScript marca cada uso a migrar.
   sin provider). `formatDuration(ms, labels?, locale?)` y `describe(ms, labels?, locale?)` suman
   parámetros opcionales; la salida en español no cambia. Nuevos exports: `DEFAULT_COUNTDOWN_LABELS`,
   `DEFAULT_COUNTDOWN_LOCALE` y el tipo `CountdownUnitForms`.
+- `CapyDatePicker`: meses y días (`months`, `weekdays`, `weekdayNames`) salen de
+  `Intl.DateTimeFormat` con el `locale` del provider (cacheado por locale). Sin provider se usan los
+  nombres en castellano de siempre; en castellano los meses quedan en minúscula. Nuevas funciones en
+  `datePickerLogic`: `calendarNames(locale?)` y `localizedCalendarLabels(locale?)`.
 
 ### Exports
 
