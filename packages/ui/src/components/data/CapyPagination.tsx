@@ -38,7 +38,11 @@ export type CapyPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   labels?: Partial<CapyPaginationLabels>;
 };
 
-/** Paginador standalone (rango, anterior/siguiente y tamaño de página). Reusa el footer de la tabla. */
+/**
+ * Paginador standalone (rango, anterior/siguiente y tamaño de página). Reusa el footer de la tabla.
+ * En los extremos, anterior/siguiente quedan `aria-disabled` (siguen enfocables e ignoran la activación)
+ * para que el foco no se pierda al llegar a la primera o la última página.
+ */
 export function CapyPagination({
   page,
   pageSize,
@@ -84,8 +88,10 @@ export function CapyPagination({
           type="button"
           className="capy-tablefoot__btn"
           aria-label={text.prevPage}
-          disabled={!info.canPrev}
-          onClick={() => onPageChange(info.page - 1)}
+          aria-disabled={info.canPrev ? undefined : true}
+          onClick={() => {
+            if (info.canPrev) onPageChange(info.page - 1);
+          }}
         >
           <ChevronLeft size={16} strokeWidth={2} />
         </button>
@@ -96,8 +102,10 @@ export function CapyPagination({
           type="button"
           className="capy-tablefoot__btn"
           aria-label={text.nextPage}
-          disabled={!info.canNext}
-          onClick={() => onPageChange(info.page + 1)}
+          aria-disabled={info.canNext ? undefined : true}
+          onClick={() => {
+            if (info.canNext) onPageChange(info.page + 1);
+          }}
         >
           <ChevronRight size={16} strokeWidth={2} />
         </button>

@@ -19,6 +19,7 @@ Static display/layout pieces (Avatar, Badge, Stack…) stay out: passthrough and
 - T1 Overlays.
 - T2 Navigation.
 - T3 Inputs.
+- T4 Follow-ups from T1-T3: Slider `aria-valuetext`, Pagination focus at the ends, Accordion arrow keys.
 
 Each test file checks the component's documented behavior: open/close, Escape, focus in/out and restore, roving keyboard where it applies, ARIA roles/states, and `axe` with no violations. A bug found by a test is fixed in the same task (RED test first), noted in the evidence.
 
@@ -40,6 +41,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 - [x] T1 overlays
 - [x] T2 navigation
 - [x] T3 inputs
+- [x] T4 a11y follow-ups (slider valuetext, pagination focus, accordion arrows)
 
 ## Progress / evidence
 
@@ -51,3 +53,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
   - Notes (current behavior, not bugs): Accordion has no arrow-key navigation between headers (optional in APG; Tab + Enter/Space covered). Pagination prev/next use native `disabled`, so focus drops when reaching the first/last page. ContextPanel resize handle reports `aria-valuenow` = default width (258) before any interaction instead of the measured width; in jsdom `offsetWidth` is 0, so the test anchors on the first step.
 - T3 inputs (route: delegated writer). New files in `packages/ui/src/components/inputs/`: `CapyAutocomplete.test.tsx` (8, async case with fake timers for the debounce + stale-response guard), `CapyNumberStepper.test.tsx` (6), `CapyMaskedInput.test.tsx` (7: DNI, CUIT, currency), `CapyFacetedSearch.test.tsx` (7), `CapyCheckCard.test.tsx` (5), `CapyDateRangePicker.test.tsx` (6; grid keyboard/Escape/axe already in `CapyDatePicker.test.tsx`, not duplicated), `CapySlider.test.tsx` (5; name/required/FormData already in `fieldContract.test.tsx`). 44 tests, green 3 runs in a row. No bugs found.
   - Notes (current behavior, not bugs): NumberStepper has no Home/End (optional for spinbutton in APG). Slider `formatValue` only affects the visible `<output>`; no `aria-valuetext`, so AT reads the raw number. user-event does not drive arrow keys on `input[type=range]` in jsdom, so the slider change goes through `fireEvent.change`.
+- T4 a11y follow-ups (route: delegated writer, test-first). Pagination, Slider and Accordion notes above are resolved here.
+  - `CapySlider`: RED `aria-valuetext` missing with `formatValue`; GREEN sets it to the formatted value (absent without `formatValue`). +1 test in `CapySlider.test.tsx`.
+  - `CapyPagination`: RED focus test (focus on "next", Enter to last page, focus must stay inside the nav) failed because the button used native `disabled`. GREEN: `aria-disabled="true"` + click guard (APG: keep the control focusable); `CapyTable.css` disabled look extended to `[aria-disabled="true"]`. +2 tests, 2 assertions migrated from `toBeDisabled` to `aria-disabled`; axe clean. CapyTable's own footer still uses native `disabled` (out of this scope, same pattern; follow-up).
+  - `CapyAccordion`: ArrowUp/Down (wrapping) + Home/End between enabled headers of the same accordion (`:scope` selector, nested accordions excluded); ~28 lines. +1 test.
