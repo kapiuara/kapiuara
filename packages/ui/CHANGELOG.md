@@ -5,6 +5,24 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: passthrough verificado en el resto del DS (sin ruptura)
+
+- `passthrough.test.tsx` cubre ahora tabla, grupos, acordeón, chips, tabs, paleta, offcanvas (y su pila),
+  popover, modal, select, selectores de fecha, inputs enmascarados, las piezas solo de props de
+  display/layout y los wrappers de inputs.
+- Raíz plana con resto de atributos nativos: `CapyInputGroup` (antes solo `aria-label`/`aria-labelledby`/
+  `className`/`style`), `CapyAccordion`, `CapyFilterChips` y `CapyTabs` (en ambos `aria-label` nativo gana
+  sobre `ariaLabel`; el `onKeyDown` de `CapyTabs` se encadena), `CapyPanelLabel`/`CapyPanelDivider`/
+  `CapyPanelHint`/`CapyPanelList` (antes solo `children`) y `CapyCollapsiblePanelStripItem` (en el `<button>`).
+- `CapyRootProps`: `CapyTable` (en `.capy-table-shell`) y `CapyCommandPalette` (en el `<dialog>`) suman
+  `style`/`id`.
+- `style` nuevo: `CapyPopover` (la posición calculada gana), `CapySelect`, `CapyDatePicker` y
+  `CapyDateRangePicker` (en el envoltorio; `id` sigue siendo el del control). `CapySlider` ya no descarta
+  el `style` del consumidor (se combina con `--capy-slider-pct`).
+- `CapyPanelItem`: el resto de atributos va antes de las props propias, así `aria-current` (de `active`)
+  y `type` no se pisan.
+- `CapyContextSections` queda fuera: es un fragmento sin elemento raíz.
+
 ### Agregado: passthrough nativo en los componentes que faltaban (sin ruptura)
 
 - Raíz plana (`Omit<HTMLAttributes<…>, …>` + resto de atributos nativos, sin pisar rol/ARIA/handlers

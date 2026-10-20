@@ -78,6 +78,7 @@ import {
   type TableFilter,
   rowSelectLabel
 } from "./tableLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
 
@@ -190,7 +191,8 @@ export type CapyTablePagination = {
   onPageSizeChange?: (size: number) => void;
 };
 
-export type CapyTableProps<T, K extends keyof T = keyof T> = {
+/** `className`/`style`/`id` (`CapyRootProps`) van a la carcasa `.capy-table-shell` (herramientas + tabla + pie). */
+export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   columns: ReadonlyArray<Column<T>>;
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
@@ -204,7 +206,6 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = {
   fill?: boolean;
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   bulkActionsPlacement?: "top" | "bottom";
-  className?: string;
   labels?: Partial<CapyTableLabels>;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
@@ -403,7 +404,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   maxHeight = "58vh",
   fill = false,
   bulkActionsPlacement = "bottom",
-  className = "",
+  className,
+  style,
+  id,
   labels,
   actions,
   rowMenu,
@@ -880,7 +883,15 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   return (
     <div
-      className={`capy-table-shell${card ? " capy-table-shell--card" : ""}${fill ? " capy-table-shell--fill" : ""}${cards ? " capy-table-shell--cards" : ""}${className ? ` ${className}` : ""}`}
+      id={id}
+      style={style}
+      className={joinClasses(
+        "capy-table-shell",
+        card && "capy-table-shell--card",
+        fill && "capy-table-shell--fill",
+        cards && "capy-table-shell--cards",
+        className
+      )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
       {(filterable || exportCsv || (columnToggle && hideableColumns.length > 0)) && (

@@ -1,4 +1,10 @@
-import { useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode
+} from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { CapyTooltip, type CapyTooltipSide } from "../overlays/CapyTooltip";
 import "./navigation.css";
@@ -101,7 +107,11 @@ export const CapyCollapsiblePanel = ({
   );
 };
 
-export type CapyCollapsiblePanelStripItemProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<button>` (no al envoltorio del tooltip). */
+export type CapyCollapsiblePanelStripItemProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "children" | "onClick" | "type"
+> & {
   /** Ícono (lucide-react). */
   icon: ReactNode;
   /** Texto del tooltip y `aria-label`. */
@@ -117,12 +127,15 @@ export const CapyCollapsiblePanelStripItem = ({
   label,
   active = false,
   onClick,
-  side = "right"
+  side = "right",
+  className,
+  ...rest
 }: CapyCollapsiblePanelStripItemProps) => (
   <CapyTooltip label={label} prefer={tooltipSideFor(side)}>
     <button
+      {...rest}
       type="button"
-      className={`capy-cpanel__stripbtn${active ? " is-on" : ""}`}
+      className={joinClasses("capy-cpanel__stripbtn", active && "is-on", className)}
       aria-label={label}
       aria-pressed={active}
       onClick={onClick}
