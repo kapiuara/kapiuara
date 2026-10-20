@@ -1,5 +1,7 @@
 /** Pure time math for CapyCountdown. No DOM, no clock access: `now` is always injected. */
 
+import { withLabels } from "../labelsLogic";
+
 export type CountdownTarget = Date | string | number;
 
 /** Coarse state of a deadline, derived from the remaining milliseconds. */
@@ -106,13 +108,35 @@ const pluralRules = (locale: string): Intl.PluralRules => {
   return rules;
 };
 
-const plural = (n: number, forms: CountdownUnitForms, locale: string): string =>
-  `${n} ${forms[pluralRules(locale).select(n)] ?? forms.other}`;
+type CountdownUnit = "day" | "hour" | "minute" | "second";
+
+/** Every key filled: optional keys of `labels` fall back to the Spanish defaults. */
+const fullLabels = (labels: CountdownLabels): Required<CountdownLabels> =>
+  labels === DEFAULT_COUNTDOWN_LABELS
+    ? DEFAULT_COUNTDOWN_LABELS
+    : withLabels(DEFAULT_COUNTDOWN_LABELS, labels);
+
+/**
+ * "N unit" with the plural form picked by `Intl.PluralRules`. The default (Spanish) forms always use
+ * `es` rules, whatever `locale` says: a host that set a locale without localizing the units must not
+ * get Spanish words with another language's plural rules ("21 segundo" under `ru`).
+ */
+const plural = (
+  n: number,
+  unit: CountdownUnit,
+  labels: Required<CountdownLabels>,
+  locale: string
+): string => {
+  const forms = labels[unit];
+  const rulesLocale = forms === DEFAULT_COUNTDOWN_LABELS[unit] ? DEFAULT_COUNTDOWN_LOCALE : locale;
+  return `${n} ${forms[pluralRules(rulesLocale).select(n)] ?? forms.other}`;
+};
 
 /**
  * Human duration using the two most significant units: "3 días y 4 horas",
  * "5 minutos y 2 segundos", "7 segundos". Zero gives "0 segundos". Unit words and the
- * conjunction come from `labels`; the plural form is picked with `Intl.PluralRules(locale)`.
+ * conjunction come from `labels` (missing keys use the Spanish defaults); the plural form is picked
+ * with `Intl.PluralRules(locale)`, or `es` for the default Spanish unit words.
  */
 export const formatDuration = (
   ms: number,
@@ -120,21 +144,22 @@ export const formatDuration = (
   locale: string = DEFAULT_COUNTDOWN_LOCALE
 ): string => {
   const b = breakdown(ms);
-  const unit = (n: number, forms: CountdownUnitForms) => plural(n, forms, locale);
+  const l = fullLabels(labels);
+  const unit = (n: number, name: CountdownUnit) => plural(n, name, l, locale);
   const parts: string[] = [];
   if (b.days > 0) {
-    parts.push(unit(b.days, labels.day));
-    if (b.hours > 0) parts.push(unit(b.hours, labels.hour));
+    parts.push(unit(b.days, "day"));
+    if (b.hours > 0) parts.push(unit(b.hours, "hour"));
   } else if (b.hours > 0) {
-    parts.push(unit(b.hours, labels.hour));
-    if (b.minutes > 0) parts.push(unit(b.minutes, labels.minute));
+    parts.push(unit(b.hours, "hour"));
+    if (b.minutes > 0) parts.push(unit(b.minutes, "minute"));
   } else if (b.minutes > 0) {
-    parts.push(unit(b.minutes, labels.minute));
-    if (b.seconds > 0) parts.push(unit(b.seconds, labels.second));
+    parts.push(unit(b.minutes, "minute"));
+    if (b.seconds > 0) parts.push(unit(b.seconds, "second"));
   } else {
-    parts.push(unit(b.seconds, labels.second));
+    parts.push(unit(b.seconds, "second"));
   }
-  return parts.join(` ${labels.conjunction} `);
+  return parts.join(` ${l.conjunction} `);
 };
 
 export type CountdownLabels = {
@@ -144,17 +169,18 @@ export type CountdownLabels = {
   overduePrefix: string;
   /** Prefix of the tooltip while running, e.g. "Faltan". */
   remainingPrefix: string;
-  day: CountdownUnitForms;
-  hour: CountdownUnitForms;
-  minute: CountdownUnitForms;
-  second: CountdownUnitForms;
+  // Optional (added later): a missing key uses the Spanish default.
+  day?: CountdownUnitForms;
+  hour?: CountdownUnitForms;
+  minute?: CountdownUnitForms;
+  second?: CountdownUnitForms;
   /** Joins the two units, e.g. "y" in "3 días y 4 horas". */
-  conjunction: string;
+  conjunction?: string;
   /** Remaining time under one second, e.g. "menos de 1 segundo". */
-  lessThanSecond: string;
+  lessThanSecond?: string;
 };
 
-export const DEFAULT_COUNTDOWN_LABELS: CountdownLabels = {
+export const DEFAULT_COUNTDOWN_LABELS: Required<CountdownLabels> = {
   overdue: "Vencido",
   overduePrefix: "Venció hace",
   remainingPrefix: "Faltan",
@@ -186,6 +212,9 @@ export const describe = (
       ? labels.overdue
       : `${labels.overduePrefix} ${formatDuration(ms, labels, locale)}`;
   }
-  const rest = ms < SECOND_MS ? labels.lessThanSecond : formatDuration(ms, labels, locale);
+  const rest =
+    ms < SECOND_MS
+      ? (labels.lessThanSecond ?? DEFAULT_COUNTDOWN_LABELS.lessThanSecond)
+      : formatDuration(ms, labels, locale);
   return `${labels.remainingPrefix} ${rest}`;
 };

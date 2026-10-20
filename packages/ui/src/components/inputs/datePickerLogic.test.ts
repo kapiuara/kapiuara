@@ -219,3 +219,22 @@ describe("calendarNames (Intl)", () => {
     expect(localizedCalendarLabels("en")).toBe(en);
   });
 });
+
+describe("calendario gregoriano y dígitos latinos", () => {
+  const gregory = (locale: string) =>
+    new Intl.DateTimeFormat(locale, {
+      month: "long",
+      timeZone: "UTC",
+      calendar: "gregory",
+      numberingSystem: "latn"
+    }).format(Date.UTC(2024, 0, 1));
+  it("los meses salen del calendario gregoriano aunque el locale use otro (fa-IR)", () => {
+    expect(calendarNames("fa-IR").months[0]).toBe(gregory("fa-IR"));
+    expect(calendarNames("ar-SA").months[0]).toBe(gregory("ar-SA"));
+  });
+  it("el nombre de cada día usa el año gregoriano con dígitos latinos", () => {
+    const d = new Date(2026, 9, 19);
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "fa-IR")).toContain("2026");
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "ar-SA")).toContain("2026");
+  });
+});

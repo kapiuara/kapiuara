@@ -214,3 +214,16 @@ suite("formatDuration con locale", () => {
     expect(describeRemaining(-HOUR_MS, EN_LABELS, "en")).toBe("Overdue by 1 hour");
   });
 });
+
+suite("plural coherente con las palabras", () => {
+  it("con las unidades por defecto (castellano) el plural sigue a `es`, no al locale", () => {
+    expect(formatDuration(21 * SECOND_MS, DEFAULT_LABELS, "ru")).toBe("21 segundos");
+    expect(describeRemaining(21 * MINUTE_MS, DEFAULT_LABELS, "ru")).toBe("Faltan 21 minutos");
+  });
+  it("las seis claves nuevas son opcionales: se completan con los defaults", () => {
+    const legacy: CountdownLabels = { overdue: "Off", overduePrefix: "Off by", remainingPrefix: "Left" };
+    expect(describeRemaining(HOUR_MS, legacy)).toBe("Left 1 hora");
+    expect(describeRemaining(500, legacy)).toBe("Left menos de 1 segundo");
+    expect(formatDuration(HOUR_MS + MINUTE_MS, legacy)).toBe("1 hora y 1 minuto");
+  });
+});

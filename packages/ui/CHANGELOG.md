@@ -20,13 +20,17 @@ deprecados: TypeScript marca cada uso a migrar.
 
 - `CapyCountdown`: las unidades (`day`, `hour`, `minute`, `second`, con formas por categoría de
   `Intl.PluralRules`: `one`/`other` y opcionales `few`/`many`…), la conjunción (`conjunction`) y
-  `lessThanSecond` pasan a `labels` (clave `countdown`); el plural usa el `locale` del provider (`es`
-  sin provider). `formatDuration(ms, labels?, locale?)` y `describe(ms, labels?, locale?)` suman
+  `lessThanSecond` se suman a `labels` (clave `countdown`) como claves opcionales: un objeto con las
+  tres claves de antes sigue compilando y lo que falta sale de los defaults. El plural usa el `locale`
+  del provider (`es` sin provider), salvo para las unidades por defecto en castellano, que siempre usan
+  las reglas de `es`. `formatDuration(ms, labels?, locale?)` y `describe(ms, labels?, locale?)` suman
   parámetros opcionales; la salida en español no cambia. Nuevos exports: `DEFAULT_COUNTDOWN_LABELS`,
   `DEFAULT_COUNTDOWN_LOCALE` y el tipo `CountdownUnitForms`.
 - `CapyDatePicker`: meses y días (`months`, `weekdays`, `weekdayNames`) salen de
   `Intl.DateTimeFormat` con el `locale` del provider (cacheado por locale). Sin provider se usan los
-  nombres en castellano de siempre; en castellano los meses quedan en minúscula. Nuevas funciones en
+  nombres en castellano de siempre; en castellano los meses quedan en minúscula. Siempre calendario
+  gregoriano y dígitos latinos (`calendar: "gregory"`, `numberingSystem: "latn"`), aunque el locale
+  use otro (fa-IR, ar-SA). Nuevas funciones en
   `datePickerLogic`: `calendarNames(locale?)` y `localizedCalendarLabels(locale?)`.
 - `CapyDateRangePicker` también toma meses y días del `locale` del provider. `calendarNames`,
   `localizedCalendarLabels` y el tipo `CapyCalendarNames` se exportan desde el paquete.
@@ -37,7 +41,8 @@ deprecados: TypeScript marca cada uso a migrar.
 ### Agregado: entrada CSS con capa (opt-in, sin ruptura)
 
 - `@capy/ui/styles.layered.css` (`dist/suave.layered.css`): todo `suave.css` dentro de `@layer capy`
-  (`@charset`/`@import` quedan fuera de la capa), generado en `build` por `scripts/layer-css.mjs`.
+  (`@charset`/`@import` quedan fuera de la capa), generado en `build` por `scripts/layer-css.mjs` (transformación pura y testeada en
+  `scripts/layerCss.mjs`).
   Las reglas sin capa del host le ganan sin importar la especificidad, y los `!important` se invierten
   (el gate de movimiento y las reglas móviles de `CapyTable` dejan de imponerse a `!important` sin
   capa). `styles.css` sigue sin capa y sin cambios.

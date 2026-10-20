@@ -76,12 +76,18 @@ const ES_CALENDAR_NAMES: CapyCalendarNames = {
   weekdayNames: WEEKDAY_NAMES
 };
 
+/**
+ * La grilla es gregoriana con números latinos: los nombres y el nombre accesible de cada día se
+ * fuerzan a ese calendario aunque el locale use otro por defecto (persa en fa-IR, dígitos árabes…).
+ */
+const GRID_CALENDAR: Intl.DateTimeFormatOptions = { calendar: "gregory", numberingSystem: "latn" };
+
 const namesCache = new Map<string, CapyCalendarNames>();
 const labelsCache = new Map<string, CapyCalendarLabels>();
 
 const intlNames = (locale: string): CapyCalendarNames => {
   const fmt = (options: Intl.DateTimeFormatOptions) =>
-    new Intl.DateTimeFormat(locale, { ...options, timeZone: "UTC" });
+    new Intl.DateTimeFormat(locale, { ...options, ...GRID_CALENDAR, timeZone: "UTC" });
   const month = fmt({ month: "long" });
   const narrow = fmt({ weekday: "narrow" });
   const long = fmt({ weekday: "long" });
@@ -167,6 +173,7 @@ const dayLabelFormat = (locale: string): Intl.DateTimeFormat | null => {
   try {
     if (new Intl.Locale(locale).language !== "es")
       format = new Intl.DateTimeFormat(locale, {
+        ...GRID_CALENDAR,
         weekday: "long",
         day: "numeric",
         month: "long",

@@ -29,6 +29,7 @@ Close the small follow-ups left after the roadmap: locale-aware duration plurals
 - [x] T2 Month (and weekday, if hardcoded) names derived from `Intl.DateTimeFormat` with the active locale, `es` default identical.
 - [x] T3 Optional `@capy/ui/styles.layered.css` (whole CSS wrapped in `@layer capy`) generated at build, exported in `package.json`, documented.
 - [x] T4 Close the T2 follow-ups: `CapyDateRangePicker` uses the provider locale names, `calendarNames`/`localizedCalendarLabels` re-exported, `calendarDayLabel` via `Intl` for non-`es` locales (`es` template unchanged).
+- [x] T5 Native review advisories: Gregorian calendar + Latin digits in `Intl` names/day labels; default Spanish countdown units always use `es` plural rules; the six new `CountdownLabels` keys optional; range picker spreads only `calendarNames`; `layerCss` extracted as a pure, tested function.
 
 ## Delivery
 
@@ -51,6 +52,11 @@ Strategy: single PR (forecast < 400 lines). Route: delegated writer (2+ non-triv
   - No RED: build-time script, no runnable unit test; structural checks instead.
   - Export named `./styles.layered.css` (mirrors the existing `./styles.css`; the file is `dist/suave.layered.css`). Built `suave.css` has no `@charset`/`@import` today; the script hoists them anyway (regex checked on a sample with `@charset`, `@import url("a;b.css")`, `@import "x.css" layer(y)`).
   - Checks: `pnpm check` and `pnpm build` from `capy/` green; `dist/suave.layered.css` starts with `@layer capy {`.
-- T4 (delegated writer) — commit `feat(ui): locale en el rango de fechas y en el nombre de cada día`.
+- T4 (delegated writer) — commit `b4d1d57` `feat(ui): locale en el rango de fechas y en el nombre de cada día`.
   - RED: 3 new tests failed (`expected 'lunes 19 de octubre de 2026' to be 'Monday, October 19, 2026'`; DatePicker gridcell "Monday, October 19, 2026" not found; RangePicker grid "October 2026" not found), 46 passed.
   - GREEN: `vitest run src/components/inputs/` 323/323; `pnpm check` from `capy/` green. `es`/`es-*`/no-locale day labels keep the "de" template.
+- T5 (delegated writer) — commit `fix(ui): avisos de la revisión: calendario gregoriano, plural por defecto y capa CSS testeada`.
+  - RED: 5 tests failed + 1 file failed to load: `expected 'دی' to be 'ژانویه'` (fa-IR month), `'۱۴۰۵ مهر ۲۷, دوشنبه'` lacks `2026`, `expected '21 segundo' to be '21 segundos'` (ru), `TypeError: Cannot read properties of undefined (reading 'one')` (legacy 3-key labels), provider `ru` accessible name, and `Failed to resolve import "./layerCss.mjs"`.
+  - GREEN: feedback + inputs + scripts 440/440; `pnpm check` and `pnpm build` from `capy/` green; `dist/suave.layered.css` starts with `@layer capy {`.
+  - Item 4: `DEFAULT_DATE_RANGE_LABELS` only adds `pickStart`/`pickEnd` (no key collides with the calendar defaults); switched to `calendarNames` anyway, and the existing range `en` test asserts `pickStart` ("Elegí la fecha de inicio") survives.
+  - Item 5: vitest `include` extended with `scripts/**/*.test.mjs`.
