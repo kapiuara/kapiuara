@@ -37,7 +37,7 @@ export type UnsavedGuard = {
   onStay: () => void;
   /** El usuario elige descartar y salir: cierra y `confirmLeave()` resuelve `true`. */
   onLeave: () => void;
-  /** Props para `CapyConfirm` con el copy "Tenés cambios sin guardar / Quedarme / Descartar y salir". */
+  /** Props para `CapyConfirm` con el copy "Tienes cambios sin guardar / Quedarme / Descartar y salir". */
   dialogProps: UnsavedGuardDialogProps;
 };
 
@@ -95,8 +95,8 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
     () => ({
       open,
       variant: "warning",
-      title: title ?? "Tenés cambios sin guardar",
-      message: message ?? "Si salís ahora, se van a perder los cambios que no guardaste.",
+      title: title ?? "Tienes cambios sin guardar",
+      message: message ?? "Si sales ahora, se van a perder los cambios que no guardaste.",
       confirmLabel: leaveLabel ?? "Descartar y salir",
       cancelLabel: stayLabel ?? "Quedarme",
       onConfirm: onLeave,

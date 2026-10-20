@@ -47,7 +47,7 @@ Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `CapySelect.cs
 
 ```ts
 import "@capy/ui/styles.css";
-import "@fontsource-variable/nunito"; // la fuente NO viene en el CSS de la lib
+import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib (ver "Fuente")
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
@@ -97,6 +97,33 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
+## Tema y color de marca
+
+Todos los colores salen de tokens `--capy-*` en `.capy-suave`; el tema oscuro es `data-theme="dark"` en esa
+raíz. Para usar el color de la marca alcanza con un solo token, `--capy-primary`:
+
+```tsx
+const { setAccent } = useCapyThemeState(); // CapyShell lo aplica en su raíz (y lo guarda en capy:accent)
+setAccent("#0f766e");
+```
+
+```css
+.capy-suave {
+  --capy-primary: #0f766e;
+} /* o directo en CSS, sobre la misma raíz */
+```
+
+- `--capy-primary-ink` (texto), `--capy-primary-soft` / `--capy-primary-bg` (fondos tonales),
+  `--capy-primary-border`, el anillo de foco `--capy-ring` y las sombras teñidas (`--capy-shadow-primary`,
+  `-fab`, `-shape`…) se derivan de `--capy-primary` con `color-mix`, en claro y en oscuro: no hace falta
+  pisarlos. Con el violeta por defecto se ven igual que antes.
+- `--capy-primary-fg` (texto sobre el primario) no se deriva: si el acento es claro, pisalo con un color
+  oscuro para mantener el contraste.
+- Los derivados se resuelven en `.capy-suave`: redefinir `--capy-primary` en un elemento interno no los
+  recolorea. El acento va en la raíz.
+- Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--capy-primary` en
+  `.capy-suave[data-theme="dark"]`.
+
 ## Preferencias guardadas (namespace)
 
 Las preferencias de Suave van a `localStorage` con namespace: `capy:theme`, `capy:accent`, `capy:font`,
@@ -142,6 +169,10 @@ const EN: CapyLabelOverrides = {
 </CapyLocaleProvider>;
 ```
 
+- `link` es una clave compartida: el aviso "(se abre en una pestaña nueva)" de los enlaces con `newTab`
+  (`CapyPanelGroup`, `CapyContextPanel`, `CapyRail`, `CapyAccessCard`).
+- Las props de texto sueltas que ya existían (`cancelLabel` de `CapyWizard`, `label` de `CapyFab`, `aria-label`,
+  `invalidMessage` de `CapyCuitInput`…) siguen ganando sobre `labels` y el provider.
 - Las claves están en `CapyLabelRegistry` (una `interface`: una app puede sumar las suyas por module augmentation).
 - `useLabels(key, defaults, labels)` resuelve los textos en un componente; `useCapyLocale()` devuelve el locale
   (`undefined` = el del runtime). `CapyTable` lo usa para ordenar textos.
@@ -153,3 +184,8 @@ const EN: CapyLabelOverrides = {
 `src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--capy-font`).
 El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
 importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).
+
+- Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@capy/ui` no la instala. Para usar
+  Nunito, la app la agrega (`pnpm add @fontsource-variable/nunito`) y la importa una vez.
+- Sin ella, `--capy-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--capy-font` en la raíz
+  (`setFont` de `useCapyThemeState` elige entre las pilas predefinidas de `FONTS`).

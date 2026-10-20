@@ -47,6 +47,47 @@ deprecados: TypeScript marca cada uso a migrar.
   (el gate de movimiento y las reglas móviles de `CapyTable` dejan de imponerse a `!important` sin
   capa). `styles.css` sigue sin capa y sin cambios.
 
+### Cambiado: el acento recolorea los derivados del primario (sin ruptura)
+
+- `--capy-primary-ink`, `--capy-primary-soft` (y `--capy-primary-bg`) y `--capy-primary-border` dejan de
+  ser hex fijos: se derivan de `--capy-primary` con `color-mix`, en claro y en oscuro. Lo mismo las
+  sombras teñidas en claro (`--capy-shadow-primary`, `-primary-hover`, `-fab`, `-fab-main`, `-shape`).
+  Un acento propio (`setAccent` o `--capy-primary` en la raíz) ya no deja texto, fondos ni bordes en
+  violeta. Con el violeta por defecto la diferencia queda por debajo de ΔE OKLab 0,02.
+- Quien pisaba esos tokens a mano puede seguir haciéndolo; quien dependía de que no siguieran al
+  acento tiene que fijarlos.
+
+### Cambiado: Nunito pasa a peer opcional
+
+- `@fontsource-variable/nunito` sale de `dependencies`: ahora es `peerDependency` opcional (y
+  `devDependency` del demo). La app que use Nunito la instala e importa ella misma, como ya pedía el
+  README; sin ella `--capy-font` cae a `system-ui`. Las dependencias de runtime quedan en `lucide-react`.
+
+### Agregado: más textos por locale y copy neutro (sin ruptura)
+
+- Nuevas claves en `CapyLabelRegistry`, cada una con su `DEFAULT_<X>_LABELS` y tipo exportados:
+  `link` (`newTab`, compartida por `CapyPanelGroup`, `CapyContextPanel`/`CapyContextSections`,
+  `CapyRail` y `CapyAccessCard`), `wizard` (`finish`, `cancel`, `back`, `next`), `fab` (`action`),
+  `rail` (`navigation`), `rating` (`rating`, `of`) y `cuitInput` (`invalid`). Esos componentes suman
+  la prop `labels` (salvo `CapyCuitInput`, cuyo `labels` es el de `CapyInput`: por instancia se usa
+  `invalidMessage`). Las props de texto previas (`finishLabel`, `label`, `aria-label`, `invalidMessage`…)
+  siguen ganando; ya no tienen default propio. En `CapyWizard` un `null` explícito sigue sin renderizar
+  texto: sólo `undefined` cae a `labels`.
+- `CapyRating` deja de tener el "de" fijo en su nombre accesible: sale de `labels.of`.
+- Copy por defecto en español neutro (tuteo en vez de voseo): "Arrastra archivos o elige"
+  (`CapyFileUpload`), "Elige la fecha de inicio/fin" (`CapyDateRangePicker`), "CUIT inválido: revisa el
+  dígito verificador" (`CapyCuitInput`) y "Tienes cambios sin guardar" / "Si sales ahora…"
+  (`useUnsavedGuard`). Si un test del host buscaba el texto viejo, hay que actualizarlo.
+
+### Cambiado: `CapyBreadcrumb` y rezagados del passthrough (sin ruptura)
+
+- `CapyBreadcrumb`: `ref` (al `<nav>`) y rest completo de atributos nativos (`id`, `style`, `data-*`,
+  `aria-*`…) aplicado antes de las props propias. Su nombre accesible sale de `labels.navigation`
+  (clave `breadcrumb`, `DEFAULT_BREADCRUMB_LABELS`, default "Ubicación") o del `aria-label` nativo.
+  `ariaLabel` sigue andando pero queda deprecado.
+- Rest completo también en `CapyDivider` y `CapyRating`; `className`/`style`/`id` en la raíz de
+  `CapyPanelGroup` y en el enlace o botón de `CapyAccessCard`.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:

@@ -14,8 +14,17 @@ import {
 } from "./railLogic";
 import "./CapyRail.css";
 import { joinClasses } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
+import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 
 export type { CapyRailEntry, CapyRailItem, CapyRailSeparator, CapyRailVariant };
+
+export type CapyRailLabels = {
+  /** Nombre accesible del `<nav>` (sin `aria-label`). */
+  navigation: string;
+};
+
+export const DEFAULT_RAIL_LABELS: CapyRailLabels = { navigation: "Navegación principal" };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. */
 export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSelect"> & {
@@ -33,6 +42,8 @@ export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSe
    * `compact`: sólo ícono, más angosto; el nombre aparece en un tooltip al hover/foco.
    */
   variant?: CapyRailVariant;
+  /** Textos fijos; `newTab` sale de la clave compartida `link`. `aria-label` gana sobre `navigation`. */
+  labels?: Partial<CapyRailLabels & CapyLinkLabels>;
 };
 
 /**
@@ -47,10 +58,13 @@ export const CapyRail = ({
   brand,
   footer,
   variant = "labeled",
-  "aria-label": ariaLabel = "Navegación principal",
+  "aria-label": ariaLabel,
+  labels,
   className,
   ...rest
 }: CapyRailProps) => {
+  const tx = useLabels("rail", DEFAULT_RAIL_LABELS, labels);
+  const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   const compact = variant === "compact";
   const withTip = railShowsTooltip(variant);
   // Sólo ítems del rail (excluye el botón de cuenta del footer); en compact el ítem vive dentro de un wrapper.
@@ -79,7 +93,7 @@ export const CapyRail = ({
           {icon}
           {!compact && label}
           {external && <ExternalLink className="capy-rail__ext" size={12} aria-hidden="true" />}
-          {newTab && <span className="capy-rail__sr">(se abre en una pestaña nueva)</span>}
+          {newTab && <span className="capy-rail__sr">{link.newTab}</span>}
         </a>
       ) : (
         <button
@@ -108,7 +122,7 @@ export const CapyRail = ({
       {...rest}
       ref={containerRef}
       className={joinClasses(railClasses({ variant }), className)}
-      aria-label={ariaLabel}
+      aria-label={ariaLabel ?? tx.navigation}
     >
       <span ref={indicatorRef} className="capy-rail__indicator" aria-hidden="true" />
       {brand !== undefined && <div className="capy-rail__brand">{brand}</div>}

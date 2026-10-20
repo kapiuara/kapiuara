@@ -268,6 +268,6 @@ describe("CapyDateRangePicker: locale del provider", () => {
     expect(screen.getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
     expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
     expect(screen.getByRole("gridcell", { name: "Wednesday, October 21, 2026" })).toHaveFocus();
-    expect(screen.getByText("Elegí la fecha de inicio")).toBeInTheDocument();
+    expect(screen.getByText("Elige la fecha de inicio")).toBeInTheDocument();
   });
 });

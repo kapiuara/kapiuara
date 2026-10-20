@@ -1,11 +1,22 @@
-import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from "react";
 import { Star } from "lucide-react";
 import "./inputsExtra.css";
 import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyRatingSize = "sm" | "md" | "lg";
 
-export type CapyRatingProps = {
+export type CapyRatingLabels = {
+  /** Accessible name when there is no `aria-label`. */
+  rating: string;
+  /** Joins value and max: "3 de 5". */
+  of: string;
+};
+
+export const DEFAULT_RATING_LABELS: CapyRatingLabels = { rating: "Calificación", of: "de" };
+
+/** Native attributes (`id`, `style`, `data-*`…) go to the root (slider or image). */
+export type CapyRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "aria-label"> & {
   /** Current rating, 0..max (halves allowed with `allowHalf`). */
   value: number;
   /** Omit to render a read-only (non-interactive) rating. */
@@ -15,8 +26,10 @@ export type CapyRatingProps = {
   disabled?: boolean;
   /** Allow half stars. */
   allowHalf?: boolean;
-  /** Accessible name; defaults to "Calificación". */
+  /** Accessible name; wins over `labels.rating` ("Calificación"). */
   "aria-label"?: string;
+  /** Fixed copy (key `rating`). */
+  labels?: Partial<CapyRatingLabels>;
   className?: string;
 };
 
@@ -52,8 +65,12 @@ export const CapyRating = ({
   disabled = false,
   allowHalf = false,
   className,
-  "aria-label": ariaLabel = "Calificación"
+  labels,
+  "aria-label": ariaLabelProp,
+  ...rest
 }: CapyRatingProps) => {
+  const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
+  const ariaLabel = ariaLabelProp ?? tx.rating;
   const [hover, setHover] = useState<number | null>(null);
   const interactive = onChange !== undefined && !disabled;
   const current = normalizeRating(value, max, allowHalf);
@@ -102,13 +119,14 @@ export const CapyRating = ({
 
   if (!interactive) {
     return (
-      <div className={cls} role="img" aria-label={`${ariaLabel}: ${current} de ${max}`}>
+      <div {...rest} className={cls} role="img" aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}>
         {stars}
       </div>
     );
   }
   return (
     <div
+      {...rest}
       className={cls}
       role="slider"
       tabIndex={0}
@@ -116,7 +134,7 @@ export const CapyRating = ({
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={current}
-      aria-valuetext={`${current} de ${max}`}
+      aria-valuetext={`${current} ${tx.of} ${max}`}
       onKeyDown={onKeyDown}
       onMouseLeave={() => setHover(null)}
     >

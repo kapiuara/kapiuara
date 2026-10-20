@@ -1,7 +1,7 @@
 // Navigation · wizard, panel contextual, paneles colapsables…
 // (el rail y el shell viven en ../layout)
-export { CapyWizard } from "./CapyWizard";
-export type { CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
+export { CapyWizard, DEFAULT_WIZARD_LABELS } from "./CapyWizard";
+export type { CapyWizardLabels, CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
 export { CapyContextPanel, CapyContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./CapyContextPanel";
 export type {
   CapyContextPanelItem,
@@ -20,8 +20,8 @@ export type {
 export { CapyTabPanel, CapyTabs } from "./CapyTabs";
 export type { CapyTabItem, CapyTabPanelProps, CapyTabsProps } from "./CapyTabs";
 export { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
-export { CapyBreadcrumb } from "./CapyBreadcrumb";
-export type { CapyBreadcrumbItem, CapyBreadcrumbProps } from "./CapyBreadcrumb";
+export { CapyBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./CapyBreadcrumb";
+export type { CapyBreadcrumbItem, CapyBreadcrumbLabels, CapyBreadcrumbProps } from "./CapyBreadcrumb";
 export { breadcrumbKinds } from "./breadcrumbLogic";
 export type { BreadcrumbItemKind } from "./breadcrumbLogic";
 export { CapyAccordion } from "./CapyAccordion";

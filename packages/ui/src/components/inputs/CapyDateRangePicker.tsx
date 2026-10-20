@@ -32,8 +32,8 @@ export type CapyDateRangePickerLabels = CapyCalendarLabels & { pickStart: string
 
 export const DEFAULT_DATE_RANGE_LABELS: CapyDateRangePickerLabels = {
   ...DEFAULT_CALENDAR_LABELS,
-  pickStart: "Elegí la fecha de inicio",
-  pickEnd: "Elegí la fecha de fin"
+  pickStart: "Elige la fecha de inicio",
+  pickEnd: "Elige la fecha de fin"
 };
 
 export type CapyDateRangePickerProps = {
