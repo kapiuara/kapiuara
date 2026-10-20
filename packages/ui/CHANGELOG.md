@@ -5,6 +5,18 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: `CapyTagInput` (sin ruptura)
+
+- Campo de varios valores de texto (inputs) que produce `string[]` (`value`/`defaultValue`,
+  `onChange(values)`): cada valor queda como un `CapyTag` quitable. Confirma con Enter, coma, pegando una
+  lista (comas o renglones) o al salir del control; Retroceso con el texto vacío quita la última etiqueta.
+- `validate(text) => string | null` por etiqueta, `maxTags`, duplicados rechazados sin distinguir
+  mayúsculas (`allowDuplicates`, `caseSensitive`): lo rechazado queda en el texto con el mensaje en un
+  `role="alert"` enlazado por `aria-describedby`.
+- Contrato de campo: `name` (un `<input type="hidden">` por valor), `onBlur` cuando el foco sale de todo el
+  control, `ref` al input de texto, `invalid`/`required` y `CapyField`. Textos en la clave `tagInput`
+  (`DEFAULT_TAG_INPUT_LABELS`; el × se nombra "Quitar {etiqueta}"). Lógica pura en `tagInputLogic.ts`.
+
 ### Agregado: `CapyTree` (sin ruptura)
 
 - Árbol jerárquico (navigation) con el patrón WAI-ARIA APG Tree View: `tree`/`treeitem`/`group`,

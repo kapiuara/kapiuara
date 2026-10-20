@@ -13,6 +13,7 @@ import type { CapySelectLabels } from "../inputs/CapySelect";
 import type { CapyNumberStepperLabels } from "../inputs/CapyNumberStepper";
 import type { CapyFileUploadLabels } from "../inputs/CapyFileUpload";
 import type { CapyInputLabels } from "../inputs/CapyInput";
+import type { CapyTagInputLabels } from "../inputs/CapyTagInput";
 import type { CapyContextSlotLabels } from "../layout/CapyContextSlot";
 import type { CapyAccountMenuLabels } from "../layout/CapyAccountMenu";
 import type { CapyOffcanvasLabels } from "../overlays/CapyOffcanvas";
@@ -82,6 +83,7 @@ export interface CapyLabelRegistry {
   table: CapyTableLabels;
   tableFilter: CapyTableFilterLabels;
   tag: CapyTagLabels;
+  tagInput: CapyTagInputLabels;
   toast: CapyToastLabels;
   tour: CapyTourLabels;
   tree: CapyTreeLabels;
