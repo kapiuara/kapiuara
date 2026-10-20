@@ -150,6 +150,93 @@ con conexión no renderiza nada. Textos por `labels`, `forceOffline` para simula
 <CapyShell overlays={<CapyOfflineBanner />}>…</CapyShell>
 ```
 
+## Formularios
+
+El DS no trae motor de validación: la validación es del host (react-hook-form o estado propio). Lo que
+garantiza es un **contrato de campo** común, para cablear cualquier control sin adaptadores:
+
+- `name`: llega al envío nativo del `<form>`. Los controles nativos lo llevan en su `<input>`; los de
+  valor que no lo son (`CapySegmented`, `CapyRating`, `CapySelect`) renderizan un `<input type="hidden">`.
+- `onBlur` y `ref` al elemento enfocable (para que la librería marque `touched` y enfoque el primer error).
+- `invalid`/`required` por prop o desde el `CapyField` que envuelve al control. Precedencia: `aria-*`
+  propios > prop > `CapyField`. Los inputs de texto (`CapyInput`, `CapyTextarea`, `CapyAutocomplete`)
+  usan `status="err"` en vez de `invalid`; `CapySelect`, `CapyDatePicker` y `CapyDateRangePicker` toman
+  el estado solo del `CapyField`.
+- `onChange`: los wrappers nativos (`CapyInput`, `CapyTextarea`, `CapyCheckbox`, `CapySwitch`, `CapyRadio`)
+  pasan el evento; los de valor (`CapySelect`, `CapyDatePicker`, `CapySlider`, `CapySegmented`,
+  `CapyRating`, `CapyFileUpload`) pasan el valor ya tipado.
+
+### `CapyField`
+
+Envuelve un control y le conecta label, ayuda y estado sin cablear ids: el control toma del contexto su id
+(o `aria-labelledby` si no es etiquetable), `aria-describedby` hacia la ayuda, `aria-invalid` con
+`status="err"` y `aria-required` con `required`.
+
+```tsx
+<CapyField label="Turno" help="Elige un turno" status="err" required>
+  <CapySegmented name="turno" items={turnos} value={turno} onChange={setTurno} />
+</CapyField>
+```
+
+Los radios sueltos dentro de un `CapyField` toman ayuda e `invalid`, pero no el id (un grupo comparte el
+campo): cada uno se nombra con su `label`.
+
+### Con react-hook-form
+
+`react-hook-form` no es dependencia del DS; estos son los dos patrones del lado del host.
+
+**Wrappers nativos → `register`.** `register` devuelve `name`, `onChange(event)`, `onBlur` y `ref`, que es
+justo lo que aceptan:
+
+```tsx
+const { register, formState: { errors } } = useForm<Alta>();
+
+<CapyField label="Email" help={errors.email?.message} status={errors.email ? "err" : undefined} required>
+  <CapyInput type="email" {...register("email", { required: "Ingresa tu email" })} />
+</CapyField>
+
+<CapyField label="Acepto los términos" help={errors.terms?.message} status={errors.terms ? "err" : undefined}>
+  <CapyCheckbox {...register("terms", { required: "Tienes que aceptarlos" })} />
+</CapyField>
+```
+
+**Controles de valor → `Controller`.** Se mapea `field` (`value`, `onChange`, `onBlur`, `ref`, `name`) y
+`fieldState.error` al `CapyField`:
+
+```tsx
+<Controller
+  control={control}
+  name="sede"
+  rules={{ required: "Elige una sede" }}
+  render={({ field, fieldState }) => (
+    <CapyField label="Sede" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined} required>
+      <CapySelect
+        name={field.name}
+        ref={field.ref}
+        value={field.value ?? null}
+        onChange={field.onChange}
+        options={sedes}
+      />
+    </CapyField>
+  )}
+/>
+
+<Controller
+  control={control}
+  name="volumen"
+  render={({ field, fieldState }) => (
+    <CapyField label="Volumen" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined}>
+      <CapySlider {...field} />
+    </CapyField>
+  )}
+/>
+```
+
+`CapyDatePicker` sigue el mismo molde que `CapySelect` (`value: Date | null`). `CapySelect`,
+`CapyDatePicker` y `CapyDateRangePicker` todavía no exponen `onBlur`: con `mode: "onBlur"` validan al
+enviar o al cambiar. `CapyFileUpload` sincroniza su `<input type="file">` con la lista vía `DataTransfer`;
+donde no exista, arma el `FormData` con lo que emite `onChange`.
+
 ## Textos y locale
 
 Cada componente con copy propio trae defaults en español y acepta `labels` (parcial, por clave).
