@@ -16,6 +16,7 @@ import {
   flattenVisible,
   isExpandable,
   matchTypeahead,
+  needsChildren,
   resolveTabStop,
   toggleExpandedId,
   toggleSelectedId,
@@ -45,7 +46,10 @@ export type CapyTreeProps = Omit<
   defaultExpanded?: string[];
   /** Nueva lista de expandidos (controlado o no). */
   onExpandedChange?: (expanded: string[]) => void;
-  /** Se dispara al expandir un nodo: el lugar para cargar hijos diferidos (`hasChildren` + `loading`). */
+  /**
+   * Pide los hijos de un nodo diferido: se dispara al expandir un nodo con `hasChildren`, sin `children` y que
+   * no esté `loading`. No se repite para un nodo ya cargado (para seguir cada expansión, `onExpandedChange`).
+   */
   onExpand?: (node: CapyTreeNode) => void;
   /** Controlado: ids seleccionados. */
   selected?: string[];
@@ -64,6 +68,22 @@ export type CapyTreeProps = Omit<
 
 /** Ventana para acumular teclas del type-ahead, en ms. */
 const TYPEAHEAD_MS = 500;
+
+/** Teclas que maneja el árbol: se previenen siempre, aunque en un extremo no hagan nada. */
+const TREE_KEYS = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "Home",
+  "End",
+  "Enter",
+  " ",
+  "*"
+]);
+
+/** Tecla imprimible para el type-ahead: un solo carácter visible (sin espacio). */
+const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() !== "";
 
 /**
  * Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
@@ -99,18 +119,24 @@ export function CapyTree({
   const selected = selectedProp ?? selectedInternal;
   const visible = useMemo(() => flattenVisible(nodes, expanded), [nodes, expanded]);
   const tabStop = resolveTabStop(nodes, visible, focusId, selected);
-  const byId = useMemo(() => new Map(visible.map((v) => [v.node.id, v])), [visible]);
+  // Índice visible de cada nodo: los ids del DOM salen de acá (un `node.id` con espacios rompería
+  // `aria-labelledby`/`aria-describedby`, que son listas separadas por espacios).
+  const byId = useMemo(() => new Map(visible.map((v, index) => [v.node.id, { ...v, index }])), [visible]);
 
+  /** Aplica los expandidos y pide los hijos de los nodos abiertos que todavía no los tienen. */
   const setExpanded = (next: string[], opened: CapyTreeNode[]) => {
     if (expandedProp === undefined) setExpandedInternal(next);
     onExpandedChange?.(next);
-    opened.forEach((n) => onExpand?.(n));
+    opened.filter(needsChildren).forEach((n) => onExpand?.(n));
   };
+
+  const expandNode = (node: CapyTreeNode) => setExpanded([...expanded, node.id], [node]);
+  const collapseNode = (node: CapyTreeNode) => setExpanded(toggleExpandedId(expanded, node.id), []);
 
   const toggleNode = (node: CapyTreeNode) => {
     if (node.disabled || !isExpandable(node)) return;
-    const opening = !expanded.includes(node.id);
-    setExpanded(toggleExpandedId(expanded, node.id), opening ? [node] : []);
+    if (expanded.includes(node.id)) collapseNode(node);
+    else expandNode(node);
   };
 
   const select = (node: CapyTreeNode) => {
@@ -130,23 +156,44 @@ export function CapyTree({
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const current = tabStop;
     if (current === null) return;
-    const action = treeKeyAction({ key: event.key, nodes, visible, focusId: current, expanded });
-    if (action) {
+    if (TREE_KEYS.has(event.key)) {
       event.preventDefault();
-      if (action.type === "focus") focusNode(action.id);
-      else if (action.type === "select") select(byId.get(action.id)!.node);
-      else if (action.type === "expandMany") {
-        const opened = action.ids.map((id) => byId.get(id)?.node).filter((n): n is CapyTreeNode => !!n);
-        setExpanded([...expanded, ...action.ids], opened);
-      } else toggleNode(byId.get(action.id)!.node);
+      const action = treeKeyAction({ key: event.key, nodes, visible, focusId: current, expanded });
+      if (!action) return;
+      switch (action.type) {
+        case "focus":
+          focusNode(action.id);
+          break;
+        case "select": {
+          const node = byId.get(action.id)?.node;
+          if (node) select(node);
+          break;
+        }
+        case "expand": {
+          const node = byId.get(action.id)?.node;
+          if (node) expandNode(node);
+          break;
+        }
+        case "collapse": {
+          const node = byId.get(action.id)?.node;
+          if (node) collapseNode(node);
+          break;
+        }
+        case "expandMany": {
+          const opened = action.ids.flatMap((id) => byId.get(id)?.node ?? []);
+          setExpanded([...expanded, ...action.ids], opened);
+          break;
+        }
+      }
       return;
     }
-    if (event.key.length !== 1 || event.key === " ") return;
+    if (!isTypeaheadKey(event.key)) return;
+    const from = byId.get(current)?.index;
+    if (from === undefined) return;
     const buffer = typeahead.current;
     clearTimeout(buffer.timer);
     buffer.text += event.key;
     buffer.timer = setTimeout(() => (buffer.text = ""), TYPEAHEAD_MS);
-    const from = visible.findIndex((v) => v.node.id === current);
     const match = matchTypeahead(visible, from, buffer.text);
     if (match) {
       event.preventDefault();
@@ -168,8 +215,8 @@ export function CapyTree({
       const isOpen = expandable && expanded.includes(node.id);
       const isSelected = selected.includes(node.id);
       const loading = expandable && node.loading === true;
-      const labelId = `${uid}-l-${node.id}`;
-      const loadingId = `${uid}-w-${node.id}`;
+      const labelId = `${uid}-l-${info.index}`;
+      const loadingId = `${uid}-w-${info.index}`;
       return (
         <li
           key={node.id}

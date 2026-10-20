@@ -19,10 +19,10 @@ describe("hasSeparator", () => {
 
 describe("splitDraft", () => {
   it("returns the finished parts and keeps the text after the last separator as the draft", () => {
-    expect(splitDraft("abc,")).toEqual({ complete: ["abc"], rest: "" });
-    expect(splitDraft("a, b, ca")).toEqual({ complete: ["a", "b"], rest: "ca" });
-    expect(splitDraft("abc")).toEqual({ complete: [], rest: "abc" });
-    expect(splitDraft(",")).toEqual({ complete: [], rest: "" });
+    expect(splitDraft("abc,")).toEqual({ complete: ["abc"], tail: "" });
+    expect(splitDraft("a, b, ca")).toEqual({ complete: ["a", "b"], tail: "ca" });
+    expect(splitDraft("abc")).toEqual({ complete: [], tail: "abc" });
+    expect(splitDraft(",")).toEqual({ complete: [], tail: "" });
   });
 });
 
@@ -61,6 +61,10 @@ describe("addTags", () => {
       values: ["a@x.com"],
       rejected: [{ tag: "nope", reason: "invalid", message: "Correo inválido" }]
     });
+  });
+
+  it("an empty validate message counts as valid (only a non-empty message rejects)", () => {
+    expect(addTags([], ["x"], { validate: () => "" })).toEqual({ values: ["x"], rejected: [] });
   });
 
   it("maxTags stops adding once the limit is reached", () => {

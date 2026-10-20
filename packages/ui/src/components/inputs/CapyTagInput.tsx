@@ -61,7 +61,10 @@ export type CapyTagInputProps = Omit<
   defaultValue?: string[];
   /** Nueva lista de etiquetas. */
   onChange?: (values: string[]) => void;
-  /** Mensaje de error si el texto no sirve como etiqueta; `null` si sirve. Una inválida no se agrega. */
+  /**
+   * Mensaje de error si el texto no sirve como etiqueta; `null` si sirve. Sólo un mensaje no vacío rechaza
+   * (`""` cuenta como válido). Una inválida no se agrega.
+   */
   validate?: (tag: string) => string | null;
   /** Tope de etiquetas. */
   maxTags?: number;
@@ -168,13 +171,13 @@ export function CapyTagInput({
 
   const messageFor = (r: TagRejection): string =>
     r.reason === "invalid"
-      ? (r.message ?? "")
+      ? r.message
       : r.reason === "duplicate"
         ? `${tx.duplicate} ${r.tag}`
-        : `${tx.max} ${maxTags ?? ""}`.trim();
+        : `${tx.max} ${maxTags}`;
 
-  /** Suma candidatos; los rechazados vuelven al texto (antes de `rest`) con el mensaje del primero. */
-  const commit = (candidates: string[], rest = "") => {
+  /** Suma candidatos; los rechazados vuelven al texto (antes de `tail`) con el mensaje del primero. */
+  const commit = (candidates: string[], tail = "") => {
     const { values: next, rejected } = addTags(values, candidates, {
       validate,
       maxTags,
@@ -183,7 +186,7 @@ export function CapyTagInput({
     });
     if (next.length !== values.length) setValues(next);
     setError(rejected[0] ? messageFor(rejected[0]) : null);
-    setDraft([...rejected.map((r) => r.tag), rest].filter(Boolean).join(", "));
+    setDraft([...rejected.map((r) => r.tag), tail].filter(Boolean).join(", "));
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
@@ -193,7 +196,7 @@ export function CapyTagInput({
       setDraft(text);
       return;
     }
-    const { complete, rest: tail } = splitDraft(text);
+    const { complete, tail } = splitDraft(text);
     commit(complete, tail);
   };
 

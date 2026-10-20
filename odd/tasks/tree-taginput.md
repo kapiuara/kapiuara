@@ -32,12 +32,14 @@ Single PR, one commit per task. Route: delegated writer.
 - [x] T1 CI demo build (route: delegated writer)
 - [x] T2 CapyTree (route: delegated writer)
 - [x] T3 CapyTagInput (route: delegated writer)
+- [x] T4 Review advisories (route: delegated writer)
 
 ## Progress / evidence
 
 - T1: `ci.yml` runs `pnpm --filter @capy/ui build:demo` after `pnpm build` and uploads `packages/ui/dist-demo` with `actions/upload-artifact@v4` (name `demo`, retention 14 days); CLAUDE.md CI line updated. RED/GREEN: not applicable (CI config, no runnable test). Check: `pnpm --filter @capy/ui build:demo` green locally. Commit: see `git log` (`ci: ...`).
 - T2: `CapyTree` + `treeLogic.ts` (flattenVisible, findAncestors, resolveTabStop, toggles, matchTypeahead, treeKeyAction), CSS in `navigation.css` (chevron uses `--capy-dur-fast` + `--capy-ease`), label key `tree`, navigation barrel, demo view `TreeDemo` (org units, multiple, lazy children). RED: `treeLogic.test.ts` failed before `treeLogic.ts` existed (module not found); GREEN: 24 logic tests + 8 DOM tests (axe) pass. Checks: ui vitest 148 files / 1448 tests green, typecheck clean, lint 0 errors (3 pre-existing warnings), format:check clean, `build:demo` green. Commit: `feat(ui): ...CapyTree`.
 - T3: `CapyTagInput` + `tagInputLogic.ts` (splitTags, hasSeparator, splitDraft, spliceText, addTags with validate/maxTags/dedupe, removeTagAt), `CapyTagInput.css`, label key `tagInput`, inputs barrel, demo view `TagInputDemo`. RED: `tagInputLogic.test.ts` failed before `tagInputLogic.ts` existed (unresolved import); GREEN: 11 logic tests + 10 DOM tests (axe, field contract) pass. Final checks from `capy/`: `pnpm check` green (ui 150 files / 1469 tests, access 5 / 40; 3 pre-existing lint warnings), `pnpm build` green, `pnpm --filter @capy/ui build:demo` green. Commit: `feat(ui): ...CapyTagInput`.
+- T4 (native review advisories): CapyTree DOM ids from `useId` + visible index (ids with spaces/special chars keep `aria-labelledby`/`aria-describedby`); handled keys (arrows, Home/End, Enter, Space, `*`) always `preventDefault`, `*`/non-printable never feed the type-ahead; `onExpand` only for `needsChildren` nodes (lazy, unloaded, not loading), demo guard removed; explicit action switch, `fromIndex` guarded at the call site with simplified modulo; CapyTagInput `commit(candidates, tail)`, `validate` returning `""` counts as valid, `TagRejection` as a discriminated union (dead fallbacks dropped); logic helpers removed from the public barrels (only `CapyTreeNode` type stays); CI pins `actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2`. RED: 5 new tests failed before the fix (needsChildren, empty validate, odd ids + axe, boundary preventDefault, onExpand contract; the 3 DOM ones re-confirmed against the T2 component); GREEN after. Coverage tests added (pass by design): controlled `selected`, uncontrolled tag input add/remove. Commit: `fix(ui): ...` (T4).
 
 ## Next step
 

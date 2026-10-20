@@ -34,17 +34,7 @@ export type { CapyAccordionItem, CapyAccordionProps } from "./CapyAccordion";
 export { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 export { CapyTree, DEFAULT_TREE_LABELS } from "./CapyTree";
 export type { CapyTreeLabels, CapyTreeProps } from "./CapyTree";
-export {
-  findAncestors,
-  flattenVisible,
-  isExpandable,
-  matchTypeahead,
-  resolveTabStop,
-  toggleExpandedId,
-  toggleSelectedId,
-  treeKeyAction
-} from "./treeLogic";
-export type { CapyTreeKeyAction, CapyTreeNode, CapyTreeVisibleNode } from "./treeLogic";
+export type { CapyTreeNode } from "./treeLogic";
 export { CapyFilterChips, DEFAULT_FILTER_CHIPS_LABELS } from "./CapyFilterChips";
 export type { CapyFilterChipsLabels, CapyFilterChipsProps } from "./CapyFilterChips";
 export { filterChipClasses, activeChipIndex, nextChipIndex, chipAriaLabel } from "./filterChipsLogic";
