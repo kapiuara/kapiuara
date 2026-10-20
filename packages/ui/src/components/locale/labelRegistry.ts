@@ -27,6 +27,16 @@ import type { CapyFabLabels } from "../feedback/CapyFab";
 import type { CapyRatingLabels } from "../inputs/CapyRating";
 import type { CapyCuitInputLabels } from "../inputs/CapyMaskedInput";
 import type { CapyLinkLabels } from "./linkLabels";
+import type { CapyTagLabels } from "../display/CapyTag";
+import type { CapyToastLabels } from "../feedback/CapyToastContainer";
+import type { CapyAutocompleteLabels } from "../inputs/CapyAutocomplete";
+import type { CapyCollapsiblePanelLabels } from "../navigation/CapyCollapsiblePanel";
+import type { CapyFilterChipsLabels } from "../navigation/CapyFilterChips";
+import type { CapyCanvasFormLabels } from "../overlays/CapyCanvasForm";
+import type { CapyCommandPaletteLabels } from "../overlays/CapyCommandPalette";
+import type { CapyConfirmLabels } from "../overlays/CapyConfirm";
+import type { CapyModalLabels } from "../overlays/CapyModal";
+import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 
 /**
  * Clave → tipo de los textos de cada componente. Es una `interface` a propósito: una app puede
@@ -35,12 +45,18 @@ import type { CapyLinkLabels } from "./linkLabels";
  * `calendar` lo comparten `CapyDatePicker` y `CapyDateRangePicker` (este suma `pickStart`/`pickEnd`).
  * `link` lo comparten los enlaces con `newTab` (`CapyPanelGroup`, `CapyContextPanel`, `CapyRail`,
  * `CapyAccessCard`).
+ * `canvasForm` y `unsavedGuard` solo se configuran desde el provider (sin prop `labels` propia).
  */
 export interface CapyLabelRegistry {
   accountMenu: CapyAccountMenuLabels;
+  autocomplete: CapyAutocompleteLabels;
   breadcrumb: CapyBreadcrumbLabels;
   bulkBar: CapyBulkBarLabels;
   calendar: CapyDateRangePickerLabels;
+  canvasForm: CapyCanvasFormLabels;
+  collapsiblePanel: CapyCollapsiblePanelLabels;
+  commandPalette: CapyCommandPaletteLabels;
+  confirm: CapyConfirmLabels;
   contextPanel: CapyContextPanelLabels;
   contextSlot: CapyContextSlotLabels;
   countdown: CountdownLabels;
@@ -48,8 +64,10 @@ export interface CapyLabelRegistry {
   fab: CapyFabLabels;
   facetedSearch: CapyFacetedSearchLabels;
   fileUpload: CapyFileUploadLabels;
+  filterChips: CapyFilterChipsLabels;
   input: CapyInputLabels;
   link: CapyLinkLabels;
+  modal: CapyModalLabels;
   numberStepper: CapyNumberStepperLabels;
   offcanvas: CapyOffcanvasLabels;
   offlineBanner: CapyOfflineBannerLabels;
@@ -62,8 +80,11 @@ export interface CapyLabelRegistry {
   splitModal: CapySplitModalLabels;
   table: CapyTableLabels;
   tableFilter: CapyTableFilterLabels;
+  tag: CapyTagLabels;
+  toast: CapyToastLabels;
   tour: CapyTourLabels;
   unsavedBar: CapyUnsavedBarLabels;
+  unsavedGuard: UnsavedGuardLabels;
   wizard: CapyWizardLabels;
 }
 

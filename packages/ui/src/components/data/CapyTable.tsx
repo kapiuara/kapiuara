@@ -78,6 +78,7 @@ import {
   type TableFilter,
   rowSelectLabel
 } from "./tableLogic";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
 
@@ -131,6 +132,10 @@ export type CapyTableCsvOptions = {
 
 /** Textos de la tabla (accesibilidad y header de acciones). */
 export type CapyTableLabels = {
+  /** Contenido sin filas (lo pisa `emptyMessage`). */
+  empty: string;
+  /** Contenido durante la carga con `loadingRows={0}` (lo pisa `loadingMessage`). */
+  loading: string;
   selectAll: string;
   /** Checkbox de una fila sin etiqueta propia: "Seleccionar fila 3". */
   selectRow: string;
@@ -156,6 +161,8 @@ export type CapyTableLabels = {
 };
 
 export const DEFAULT_TABLE_LABELS: CapyTableLabels = {
+  empty: "Sin resultados",
+  loading: "Cargando…",
   selectAll: "Seleccionar todo",
   selectRow: "Seleccionar fila",
   selectRowNamed: "Seleccionar",
@@ -190,7 +197,8 @@ export type CapyTablePagination = {
   onPageSizeChange?: (size: number) => void;
 };
 
-export type CapyTableProps<T, K extends keyof T = keyof T> = {
+/** `className`/`style`/`id` (`CapyRootProps`) van a la carcasa `.capy-table-shell` (herramientas + tabla + pie). */
+export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   columns: ReadonlyArray<Column<T>>;
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
@@ -204,7 +212,6 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = {
   fill?: boolean;
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   bulkActionsPlacement?: "top" | "bottom";
-  className?: string;
   labels?: Partial<CapyTableLabels>;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
@@ -247,9 +254,9 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = {
   loadingRows?: number;
   /** Envuelve la tabla (y su paginación) en una card. Default `false`. */
   card?: boolean;
-  /** Contenido cuando no hay filas. Default "Sin resultados". */
+  /** Contenido cuando no hay filas. Default `labels.empty` ("Sin resultados"); `null` no muestra nada. */
   emptyMessage?: ReactNode;
-  /** Contenido durante la carga. Default "Cargando…". */
+  /** Contenido durante la carga. Default `labels.loading` ("Cargando…"); `null` no muestra nada. */
   loadingMessage?: ReactNode;
   /** Con `selectable`: define qué filas se pueden seleccionar (default: todas). */
   isRowSelectable?: (row: T) => boolean;
@@ -403,7 +410,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   maxHeight = "58vh",
   fill = false,
   bulkActionsPlacement = "bottom",
-  className = "",
+  className,
+  style,
+  id,
   labels,
   actions,
   rowMenu,
@@ -426,8 +435,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   loading = false,
   loadingRows = DEFAULT_LOADING_ROWS,
   card = false,
-  emptyMessage = "Sin resultados",
-  loadingMessage = "Cargando…",
+  emptyMessage,
+  loadingMessage,
   isRowSelectable,
   renderSubComponent,
   expandedIds,
@@ -453,6 +462,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 }: CapyTableProps<T, K>) {
   type Id = T[K];
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
+  const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
+  const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
   const locale = useCapyLocale();
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -880,7 +891,15 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   return (
     <div
-      className={`capy-table-shell${card ? " capy-table-shell--card" : ""}${fill ? " capy-table-shell--fill" : ""}${cards ? " capy-table-shell--cards" : ""}${className ? ` ${className}` : ""}`}
+      id={id}
+      style={style}
+      className={joinClasses(
+        "capy-table-shell",
+        card && "capy-table-shell--card",
+        fill && "capy-table-shell--fill",
+        cards && "capy-table-shell--cards",
+        className
+      )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
       {(filterable || exportCsv || (columnToggle && hideableColumns.length > 0)) && (
@@ -989,8 +1008,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
             </tr>
           </thead>
           <tbody>
-            {loading && (loadingRows > 0 ? skeletonRows : stateRow(loadingMessage, true))}
-            {!loading && sortedRows.length === 0 && stateRow(emptyMessage)}
+            {loading && (loadingRows > 0 ? skeletonRows : stateRow(loadingContent, true))}
+            {!loading && sortedRows.length === 0 && stateRow(emptyContent)}
             {!loading && sortedRows.length > 0 && padTop > 0 && (
               <tr aria-hidden style={{ height: padTop }}>
                 <td colSpan={colSpan} className="capy-table-pad" />

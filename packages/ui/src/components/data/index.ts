@@ -1,5 +1,5 @@
 // Data · tablas…
-export { CapyTable } from "./CapyTable";
+export { CapyTable, DEFAULT_TABLE_LABELS } from "./CapyTable";
 export type {
   Column,
   MenuItem,

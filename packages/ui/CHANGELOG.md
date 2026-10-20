@@ -5,6 +5,60 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Cambiado: handlers del consumidor encadenados con `preventDefault`
+
+- `CapyTabs` (`onKeyDown`) y `CapyFacetedSearch` (`onMouseDown`): el handler del consumidor corre primero;
+  si llama a `preventDefault()`, el componente saltea su comportamiento interno (navegar entre pestañas /
+  enfocar y abrir el campo). Sin `preventDefault` no cambia nada.
+
+### Agregado: los textos restantes pasan por el locale (sin ruptura)
+
+- Nuevas claves de `CapyLabelRegistry`, cada una con su `DEFAULT_<X>_LABELS` exportado: `tag` (`remove`),
+  `confirm` (`cancel` + confirmar por `variant`), `canvasForm` (`submit`/`cancel`), `toast` y `modal`
+  (`close`), `commandPalette` (`placeholder`/`empty`/`footerHint`), `autocomplete` (`noResults`/`loading`),
+  `filterChips` (`group`), `collapsiblePanel` (`collapse`/`expand`/`region`) y `unsavedGuard` (`title`/
+  `message`/`leave`/`stay`; export desde `hooks`).
+- Campos nuevos en claves existentes: `bulkBar.clear`, `unsavedBar.discard`/`save`, `table.empty`/`loading`
+  (`DEFAULT_TABLE_LABELS` ahora se exporta), `shapeSheet.open`, `splitModal.close`, `offcanvas.close`,
+  `fileUpload.hint`, `select.placeholder`/`noOptions`/`loading`, `contextPanel.collapse`/`expand`/`region` y
+  `contextSlot.region`.
+- Las props viejas siguen ganando (`removeLabel`, `clearLabel`, `closeLabel`, `placeholder`, `aria-label`…);
+  en las de contenido (`emptyMessage`, `loadingMessage`, `footerHint`) solo `undefined` cae al locale y `null`
+  no muestra nada. `CapyCanvasForm` y `useUnsavedGuard` no suman prop `labels`: se configuran desde el
+  provider. Los textos por defecto en español no cambian.
+
+### Agregado: passthrough verificado en el resto del DS (sin ruptura)
+
+- `passthrough.test.tsx` cubre ahora tabla, grupos, acordeón, chips, tabs, paleta, offcanvas (y su pila),
+  popover, modal, select, selectores de fecha, inputs enmascarados, las piezas solo de props de
+  display/layout y los wrappers de inputs.
+- Raíz plana con resto de atributos nativos: `CapyInputGroup` (antes solo `aria-label`/`aria-labelledby`/
+  `className`/`style`), `CapyAccordion`, `CapyFilterChips` y `CapyTabs` (en ambos `aria-label` nativo gana
+  sobre `ariaLabel`; el `onKeyDown` de `CapyTabs` se encadena), `CapyPanelLabel`/`CapyPanelDivider`/
+  `CapyPanelHint`/`CapyPanelList` (antes solo `children`) y `CapyCollapsiblePanelStripItem` (en el `<button>`).
+- `CapyRootProps`: `CapyTable` (en `.capy-table-shell`) y `CapyCommandPalette` (en el `<dialog>`) suman
+  `style`/`id`.
+- `style` nuevo: `CapyPopover` (la posición calculada gana), `CapySelect`, `CapyDatePicker` y
+  `CapyDateRangePicker` (en el envoltorio; `id` sigue siendo el del control). `CapySlider` ya no descarta
+  el `style` del consumidor (se combina con `--capy-slider-pct`).
+- **Cambio de comportamiento:** `CapyPanelItem` esparce el resto de atributos antes de sus props propias,
+  así que un `aria-current` pasado por el consumidor ya no pisa el que sale de `active` (`"page"` o nada):
+  manda `active`, como en el resto del DS (el ARIA propio gana).
+- `CapyContextSections` queda fuera: es un fragmento sin elemento raíz.
+
+### Agregado: passthrough nativo en los componentes que faltaban (sin ruptura)
+
+- Raíz plana (`Omit<HTMLAttributes<…>, …>` + resto de atributos nativos, sin pisar rol/ARIA/handlers
+  propios): `CapyPagination` (en el `<nav>`; `aria-label` gana sobre `labels.nav`), `CapyTableFilter` y
+  `CapyFacetedSearch` (en la región `role="search"`; el `onMouseDown` del consumidor se encadena),
+  `CapyField` (en el contenedor), `CapyPageHeader` (en el `<header>`) y `CapyShell` (en la raíz
+  `.capy-suave`; las variables del tema ganan sobre `style`).
+- `CapyFileUpload`: nueva prop `style` en el envoltorio (como `className`); `id` sigue siendo el de la
+  zona enfocable, así que el passthrough de la raíz no lo incluye.
+- `CapyOffcanvas` (y `CapyCanvasForm`, que lo envuelve): `style` e `id` (`CapyRootProps`) en el
+  `<dialog>`, donde ya caía `className`; las variables calculadas (tamaño, empuje) ganan sobre `style`.
+- `CapySplitModal`: `id` llega a la tarjeta principal (ya aceptaba `className`/`style`).
+
 ### Agregado: contrato de campo en controles de selección (sin ruptura)
 
 - `CapyCheckbox`, `CapySwitch` y `CapyRadio` leen el `CapyField` que los envuelve: ayuda

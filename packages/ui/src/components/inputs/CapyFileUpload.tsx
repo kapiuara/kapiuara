@@ -4,6 +4,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type CSSProperties,
   type DragEvent,
   type FocusEvent,
   type KeyboardEvent,
@@ -15,18 +16,22 @@ import "./CapyFileUpload.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyField } from "./CapyField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
+import { joinClasses } from "../rootProps";
 
 export type CapyFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
   multiple?: boolean;
   /** Como el atributo nativo `accept` (p. ej. `.pdf,image/*`). */
   accept?: string;
-  /** Texto de ayuda bajo el título. */
+  /** Texto de ayuda bajo el título. Gana sobre `labels.hint`. */
   hint?: string;
   /** Emite la lista completa de archivos cada vez que cambia (agregar o quitar). */
   onChange?: (files: File[]) => void;
   disabled?: boolean;
+  /** Clase del envoltorio (zona + lista). */
   className?: string;
+  /** Estilo del envoltorio (zona + lista). */
+  style?: CSSProperties;
   /** Textos fijos de la zona y del botón quitar. */
   labels?: Partial<CapyFileUploadLabels>;
   /**
@@ -35,7 +40,10 @@ export type CapyFileUploadProps = {
    * sólo lleva la última elección: en ese caso el host arma el `FormData` con lo que emite `onChange`.
    */
   name?: string;
-  /** `id` de la zona. Sin él, lo toma del `CapyField` que la envuelve. */
+  /**
+   * `id` de la zona (el control). Sin él, lo toma del `CapyField` que la envuelve. Por eso el
+   * passthrough de la raíz no incluye `id`: `className`/`style` van al envoltorio.
+   */
   id?: string;
   /** Se dispara cuando el foco sale de la zona. */
   onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
@@ -54,12 +62,15 @@ export type CapyFileUploadLabels = {
   choose: string;
   /** Prefijo del botón quitar ("Quitar archivo.pdf"). */
   remove: string;
+  /** Ayuda bajo el título (sin `hint`). */
+  hint: string;
 };
 
 export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
   drop: "Arrastra archivos o",
   choose: "elige",
-  remove: "Quitar"
+  remove: "Quitar",
+  hint: "PDF, JPG, PNG · hasta 10MB"
 };
 
 /**
@@ -71,10 +82,11 @@ export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
 export const CapyFileUpload = ({
   multiple = true,
   accept,
-  hint = "PDF, JPG, PNG · hasta 10MB",
+  hint: hintProp,
   onChange,
   disabled = false,
   className,
+  style,
   labels,
   name,
   id,
@@ -84,6 +96,7 @@ export const CapyFileUpload = ({
   ref
 }: CapyFileUploadProps) => {
   const tx = useLabels("fileUpload", DEFAULT_FILE_UPLOAD_LABELS, labels);
+  const hint = hintProp ?? tx.hint;
   const field = useCapyField();
   const [files, setFiles] = useState<File[]>([]);
   const [over, setOver] = useState(false);
@@ -143,7 +156,7 @@ export const CapyFileUpload = ({
   };
 
   return (
-    <div className={["capy-upload-wrap", className].filter(Boolean).join(" ")}>
+    <div className={joinClasses("capy-upload-wrap", className)} style={style}>
       <div
         ref={ref}
         id={a11y.id}

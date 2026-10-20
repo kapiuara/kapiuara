@@ -23,11 +23,12 @@ export type {
 export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
 export { clampMenuPosition } from "./rightClick";
 
-export { useUnsavedGuard, unsavedGuardHandler } from "./useUnsavedGuard";
+export { useUnsavedGuard, unsavedGuardHandler, DEFAULT_UNSAVED_GUARD_LABELS } from "./useUnsavedGuard";
 export type {
   BeforeUnloadLike,
   UnsavedGuard,
   UnsavedGuardDialogProps,
+  UnsavedGuardLabels,
   UnsavedGuardOptions
 } from "./useUnsavedGuard";
 export { SUAVE_ROOT_SELECTOR, resolveSuaveRoot, useSuaveRoot } from "./suaveRoot";

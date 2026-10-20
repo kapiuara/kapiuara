@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
-import { createRef } from "react";
-import { describe, expect, it } from "vitest";
+import { createRef, useEffect, useRef, type ReactElement } from "react";
+import { describe, expect, it, vi } from "vitest";
 import { renderSuave } from "../test/renderSuave";
 import { CapyAnnotation } from "./display/CapyAnnotation";
 import { CapyDescriptionList } from "./display/CapyDescriptionList";
@@ -36,6 +36,56 @@ import { CapyDropdown } from "./overlays/CapyDropdown";
 import { CapyLoading } from "./overlays/CapyLoading";
 import { CapyMenuButton } from "./overlays/CapyMenuButton";
 import { CapyTooltip } from "./overlays/CapyTooltip";
+import { CapyPagination } from "./data/CapyPagination";
+import { CapyTableFilter } from "./data/CapyTableFilter";
+import { CapyFacetedSearch } from "./inputs/CapyFacetedSearch";
+import { CapyField } from "./inputs/CapyField";
+import { CapyFileUpload } from "./inputs/CapyFileUpload";
+import { CapyPageHeader } from "./layout/CapyPageHeader";
+import { CapyShell } from "./layout/CapyShell";
+import { CapyCanvasForm } from "./overlays/CapyCanvasForm";
+import { CapySplitModal } from "./overlays/CapySplitModal";
+import { CapyTable } from "./data/CapyTable";
+import { CapyInputGroup } from "./inputs/CapyInputGroup";
+import { CapyAccordion } from "./navigation/CapyAccordion";
+import { CapyFilterChips } from "./navigation/CapyFilterChips";
+import { CapyTabs } from "./navigation/CapyTabs";
+import { CapyCommandPalette } from "./overlays/CapyCommandPalette";
+import { CapyOffcanvas } from "./overlays/CapyOffcanvas";
+import { CapyOffcanvasStack, useCapyOffcanvasStack } from "./overlays/CapyOffcanvasStack";
+import { CapyPopover } from "./overlays/CapyPopover";
+import { CapyModal } from "./overlays/CapyModal";
+import { CapySelect } from "./inputs/CapySelect";
+import { CapyDatePicker } from "./inputs/CapyDatePicker";
+import { CapyDateRangePicker } from "./inputs/CapyDateRangePicker";
+import { CapyCuitInput, CapyCurrencyInput, CapyDniInput } from "./inputs/CapyMaskedInput";
+import { CapyAvatar } from "./display/CapyAvatar";
+import { CapyAvatarGroup } from "./display/CapyAvatarGroup";
+import { CapyBadge } from "./display/CapyBadge";
+import { CapyIconTile } from "./display/CapyIconTile";
+import { CapyStat } from "./display/CapyStat";
+import { CapyTag } from "./display/CapyTag";
+import { CapyEmpty } from "./feedback/CapyEmpty";
+import { CapyCard, CapyCardBody, CapyCardFooter, CapyCardHeader } from "./layout/CapyCard";
+import { CapyCluster } from "./layout/CapyCluster";
+import { CapyGrid } from "./layout/CapyGrid";
+import { CapyStack } from "./layout/CapyStack";
+import {
+  CapyPanelDivider,
+  CapyPanelHint,
+  CapyPanelItem,
+  CapyPanelLabel,
+  CapyPanelList
+} from "./layout/CapyPanelParts";
+import { CapyCollapsiblePanelStripItem } from "./navigation/CapyCollapsiblePanel";
+import { CapyInput } from "./inputs/CapyInput";
+import { CapyTextarea } from "./inputs/CapyTextarea";
+import { CapyNumberStepper } from "./inputs/CapyNumberStepper";
+import { CapySlider } from "./inputs/CapySlider";
+import { CapyButton } from "./inputs/CapyButton";
+import { CapyCheckbox } from "./inputs/CapyCheckbox";
+import { CapyRadio } from "./inputs/CapyRadio";
+import { CapySwitch } from "./inputs/CapySwitch";
 
 // Política de passthrough: todo componente acepta className/style/id; los de raíz plana además
 // data-*/aria-* y el resto de atributos nativos. Las props propias (rol, ARIA, clases base) no se pisan.
@@ -375,5 +425,391 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
     expect(wrap.style.top).not.toBe("999px");
     expect(wrap.style.left).not.toBe("999px");
     expect(wrap).toHaveStyle({ marginTop: "3px" });
+  });
+});
+
+describe("passthrough nativo: barrido de convenciones (T1)", () => {
+  it("CapyPagination: rest en el <nav>; aria-label gana sobre labels.nav", () => {
+    const { unmount } = renderSuave(
+      <CapyPagination {...native} page={1} pageSize={10} total={42} onPageChange={() => {}} />
+    );
+    const nav = screen.getByRole("navigation", { name: "Paginación" });
+    expectRoot(nav, "capy-tablefoot");
+    expect(nav).toHaveAttribute("data-testid", "pt");
+    unmount();
+
+    renderSuave(
+      <CapyPagination aria-label="Páginas" page={1} pageSize={10} total={42} onPageChange={() => {}} />
+    );
+    expect(screen.getByRole("navigation", { name: "Páginas" })).toBeInTheDocument();
+  });
+
+  it("CapyTableFilter y CapyFacetedSearch: rest en la región search", () => {
+    const { unmount } = renderSuave(
+      <CapyTableFilter
+        {...native}
+        value={{ text: "", column: null }}
+        onChange={() => {}}
+        columns={[{ key: "a", label: "A" }]}
+      />
+    );
+    const filter = screen.getByRole("search");
+    expectRoot(filter, "capy-tablefilter");
+    expect(filter).toHaveAttribute("data-testid", "pt");
+    unmount();
+
+    renderSuave(<CapyFacetedSearch {...native} facets={[]} chips={[]} onText={() => {}} />);
+    const facets = screen.getByRole("search");
+    expectRoot(facets, "capy-facets");
+    expect(facets).toHaveAttribute("data-testid", "pt");
+  });
+
+  it("CapyField y CapyPageHeader: rest en la raíz", () => {
+    const { unmount } = renderSuave(
+      <CapyField {...native} label="Nombre">
+        <input />
+      </CapyField>
+    );
+    expectRoot(screen.getByTestId("pt"), "capy-field");
+    unmount();
+
+    renderSuave(<CapyPageHeader {...native} title="Personas" />);
+    const header = screen.getByTestId("pt");
+    expect(header.tagName).toBe("HEADER");
+    expectRoot(header, "capy-pageheader");
+  });
+
+  it("CapyFileUpload: className/style en el envoltorio; id sigue yendo a la zona", () => {
+    renderSuave(<CapyFileUpload className="extra" style={{ marginTop: 3 }} id="zona" />);
+    const zone = screen.getByRole("button");
+    expect(zone).toHaveAttribute("id", "zona");
+    const wrap = zone.parentElement;
+    expect(wrap).toHaveClass("capy-upload-wrap", "extra");
+    expect(wrap).toHaveStyle({ marginTop: "3px" });
+  });
+
+  it("CapyShell: rest en la raíz .capy-suave; las variables del tema conviven con style", () => {
+    renderSuave(<CapyShell {...native}>Hola</CapyShell>);
+    const shell = screen.getByTestId("pt");
+    expectRoot(shell, "capy-suave");
+    expect(shell).toHaveAttribute("data-theme");
+    expect(shell.style.getPropertyValue("--capy-font")).not.toBe("");
+  });
+
+  it("CapyCanvasForm: en el <dialog> del offcanvas", () => {
+    renderSuave(
+      <CapyCanvasForm {...native} open title="Editar" onClose={() => {}} onSubmit={() => {}}>
+        <input aria-label="Nombre" />
+      </CapyCanvasForm>
+    );
+    const dialog = document.getElementById("pt") as HTMLElement;
+    expectRoot(dialog, "capy-offc");
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog.style.getPropertyValue("--capy-offc-push-x")).not.toBe("");
+  });
+
+  it("CapySplitModal: en la tarjeta principal", () => {
+    renderSuave(<CapySplitModal {...native} title="Detalle" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "capy-modal");
+  });
+});
+
+describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
+  it("CapyTable: en la carcasa", () => {
+    renderSuave(<CapyTable {...native} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />);
+    expectRoot(document.getElementById("pt"), "capy-table-shell");
+  });
+
+  it("CapyInputGroup, CapyAccordion y CapyTabs: rest en la raíz sin perder el rol", () => {
+    const g = renderSuave(
+      <CapyInputGroup {...native} aria-label="Monto">
+        <CapyInput aria-label="Valor" />
+      </CapyInputGroup>
+    );
+    const group = screen.getByRole("group", { name: "Monto" });
+    expectRoot(group, "capy-inputgroup");
+    expect(group).toHaveAttribute("data-testid", "pt");
+    g.unmount();
+
+    const a = renderSuave(<CapyAccordion {...native} items={[{ id: "a", title: "A", content: "x" }]} />);
+    expectRoot(screen.getByTestId("pt"), "capy-accordion");
+    a.unmount();
+
+    renderSuave(
+      <CapyTabs
+        {...native}
+        ariaLabel="Vistas"
+        tabs={[{ id: "a", label: "A" }]}
+        active="a"
+        onChange={() => {}}
+      />
+    );
+    const tablist = screen.getByRole("tablist", { name: "Vistas" });
+    expectRoot(tablist, "capy-tabs");
+    expect(tablist).toHaveAttribute("data-testid", "pt");
+  });
+
+  it("CapyFilterChips: rest en el grupo; aria-label nativo gana sobre el default", () => {
+    const { unmount } = renderSuave(
+      <CapyFilterChips {...native} items={[{ id: "a", label: "A" }]} value="a" onChange={() => {}} />
+    );
+    const group = screen.getByRole("group", { name: "Filtros" });
+    expectRoot(group, "capy-filterchips");
+    expect(group).toHaveAttribute("data-testid", "pt");
+    unmount();
+
+    renderSuave(<CapyFilterChips aria-label="Estado" items={[]} value="a" onChange={() => {}} />);
+    expect(screen.getByRole("group", { name: "Estado" })).toBeInTheDocument();
+  });
+
+  it("CapyCommandPalette, CapyOffcanvas y CapyModal: en el diálogo / la tarjeta", () => {
+    const c = renderSuave(<CapyCommandPalette {...native} open onClose={() => {}} groups={[]} />);
+    expectRoot(document.getElementById("pt"), "capy-cmdk");
+    c.unmount();
+
+    const o = renderSuave(<CapyOffcanvas {...native} open title="Panel" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "capy-offc");
+    o.unmount();
+
+    renderSuave(<CapyModal {...native} title="Modal" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "capy-modal");
+  });
+
+  it("CapyOffcanvasStack: la config del panel lleva className/style/id al diálogo", () => {
+    const Opener = () => {
+      const stack = useCapyOffcanvasStack();
+      useEffect(() => {
+        stack.push({ ...native, title: "Apilado", content: "x" });
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, []);
+      return null;
+    };
+    renderSuave(
+      <CapyOffcanvasStack>
+        <Opener />
+      </CapyOffcanvasStack>
+    );
+    expectRoot(document.getElementById("pt"), "capy-offc");
+  });
+
+  it("CapyPopover: en la superficie; la posición calculada gana sobre style", () => {
+    const Anchored = () => {
+      const anchor = useRef<HTMLButtonElement>(null);
+      return (
+        <>
+          <button ref={anchor} type="button">
+            Abrir
+          </button>
+          <CapyPopover {...native} style={{ marginTop: 3, top: 999 }} open anchorRef={anchor}>
+            Hola
+          </CapyPopover>
+        </>
+      );
+    };
+    renderSuave(<Anchored />);
+    const pop = document.getElementById("pt") as HTMLElement;
+    expectRoot(pop, "capy-popover");
+    expect(pop.style.top).not.toBe("999px");
+  });
+
+  it("CapySelect y selectores de fecha: className/style en el envoltorio; id sigue en el control", () => {
+    const rendered: Array<[ReactElement, string]> = [
+      [
+        <CapySelect key="s" className="extra" style={{ marginTop: 3 }} id="pt" options={[]} aria-label="S" />,
+        "capysel"
+      ],
+      [
+        <CapyDatePicker key="d" className="extra" style={{ marginTop: 3 }} id="pt" aria-label="D" />,
+        "capy-dp"
+      ],
+      [
+        <CapyDateRangePicker key="r" className="extra" style={{ marginTop: 3 }} id="pt" aria-label="R" />,
+        "capy-dp"
+      ]
+    ];
+    for (const [el, base] of rendered) {
+      const { unmount } = renderSuave(el);
+      const control = document.getElementById("pt") as HTMLElement;
+      const wrap = control.closest(`.${base}`);
+      expect(wrap).toHaveClass("extra");
+      expect(wrap).toHaveStyle({ marginTop: "3px" });
+      unmount();
+    }
+  });
+
+  it("inputs enmascarados: atributos nativos al <input> (vía CapyInput)", () => {
+    for (const el of [
+      <CapyDniInput key="dni" {...native} aria-label="DNI" />,
+      <CapyCuitInput key="cuit" {...native} aria-label="CUIT" />,
+      <CapyCurrencyInput key="cur" {...native} aria-label="Monto" />
+    ]) {
+      const { container, unmount } = renderSuave(el);
+      const input = screen.getByTestId("pt");
+      expect(input.tagName).toBe("INPUT");
+      expect(input).toHaveAttribute("id", "pt");
+      expect(input).toHaveStyle({ marginTop: "3px" });
+      expect(container.querySelector(".extra")).not.toBeNull();
+      unmount();
+    }
+  });
+});
+
+describe("passthrough nativo: piezas solo de props (display/layout)", () => {
+  const cases: Array<[string, ReactElement, string]> = [
+    ["CapyAvatar", <CapyAvatar key="x" {...native} name="Ana Gómez" />, "capy-avatar"],
+    [
+      "CapyAvatarGroup",
+      <CapyAvatarGroup key="x" {...native} items={[{ name: "Ana" }]} />,
+      "capy-avatargroup"
+    ],
+    [
+      "CapyBadge",
+      <CapyBadge key="x" {...native}>
+        Nuevo
+      </CapyBadge>,
+      "capy-badge"
+    ],
+    ["CapyIconTile", <CapyIconTile key="x" {...native} icon={null} />, "capy-icontile"],
+    ["CapyStat", <CapyStat key="x" {...native} label="Alumnos" value={3} />, "capy-statcard"],
+    [
+      "CapyTag",
+      <CapyTag key="x" {...native}>
+        Activo
+      </CapyTag>,
+      "capy-tag"
+    ],
+    ["CapyEmpty", <CapyEmpty key="x" {...native} title="Nada" />, "capy-empty"],
+    ["CapyCard", <CapyCard key="x" {...native} />, "capy-card"],
+    ["CapyCardHeader", <CapyCardHeader key="x" {...native} title="T" />, "capy-panelcard__head"],
+    ["CapyCardBody", <CapyCardBody key="x" {...native} />, "capy-card__body"],
+    ["CapyCardFooter", <CapyCardFooter key="x" {...native} />, "capy-card__foot"],
+    ["CapyCluster", <CapyCluster key="x" {...native} />, "capy-clusterx"],
+    ["CapyGrid", <CapyGrid key="x" {...native} />, "capy-gridx"],
+    ["CapyStack", <CapyStack key="x" {...native} />, "capy-stackx"],
+    [
+      "CapyPanelLabel",
+      <CapyPanelLabel key="x" {...native}>
+        Sección
+      </CapyPanelLabel>,
+      "capy-ct"
+    ],
+    ["CapyPanelDivider", <CapyPanelDivider key="x" {...native} />, "capy-ctxdivider"],
+    [
+      "CapyPanelHint",
+      <CapyPanelHint key="x" {...native}>
+        Ayuda
+      </CapyPanelHint>,
+      "capy-hint"
+    ],
+    [
+      "CapyPanelList",
+      <CapyPanelList key="x" {...native}>
+        x
+      </CapyPanelList>,
+      "capy-ctxlist"
+    ],
+    [
+      "CapyPanelItem",
+      <CapyPanelItem key="x" {...native}>
+        Ítem
+      </CapyPanelItem>,
+      "capy-ctxitem"
+    ],
+    [
+      "CapyCollapsiblePanelStripItem",
+      <CapyCollapsiblePanelStripItem key="x" {...native} icon={null} label="Filtros" />,
+      "capy-cpanel__stripbtn"
+    ]
+  ];
+
+  it.each(cases)("%s: className/style/id en la raíz", (_name, el, base) => {
+    renderSuave(el);
+    expectRoot(document.getElementById("pt"), base);
+  });
+
+  it("CapyPanelItem: rest antes de las props propias (aria-current no se pisa)", () => {
+    renderSuave(
+      <CapyPanelItem active aria-current={false}>
+        Ítem
+      </CapyPanelItem>
+    );
+    expect(screen.getByRole("button")).toHaveAttribute("aria-current", "page");
+  });
+
+  const controls: Array<[string, ReactElement, string]> = [
+    ["CapyInput", <CapyInput key="x" {...native} aria-label="A" />, "INPUT"],
+    ["CapyTextarea", <CapyTextarea key="x" {...native} aria-label="A" />, "TEXTAREA"],
+    ["CapyNumberStepper", <CapyNumberStepper key="x" {...native} value={1} onChange={() => {}} />, "INPUT"],
+    ["CapySlider", <CapySlider key="x" {...native} value={1} onChange={() => {}} aria-label="A" />, "INPUT"],
+    [
+      "CapyButton",
+      <CapyButton key="x" {...native}>
+        Ir
+      </CapyButton>,
+      "BUTTON"
+    ]
+  ];
+
+  it.each(controls)("%s: className/style/id en el control nativo", (_name, el, tag) => {
+    renderSuave(el);
+    const control = document.getElementById("pt") as HTMLElement;
+    expect(control.tagName).toBe(tag);
+    expect(control).toHaveClass("extra");
+    expect(control).toHaveStyle({ marginTop: "3px" });
+  });
+
+  it.each([
+    ["CapyCheckbox", <CapyCheckbox key="x" {...native} label="Acepto" />],
+    ["CapyRadio", <CapyRadio key="x" {...native} label="Uno" />],
+    ["CapySwitch", <CapySwitch key="x" {...native} aria-label="Activo" />]
+  ])("%s: id/style al <input>, className a la etiqueta", (_name, el) => {
+    renderSuave(el);
+    const input = document.getElementById("pt") as HTMLElement;
+    expect(input.tagName).toBe("INPUT");
+    expect(input).toHaveStyle({ marginTop: "3px" });
+    expect(input.closest("label")).toHaveClass("extra");
+  });
+});
+
+describe("handlers propios encadenados: primero el del consumidor; preventDefault saltea el interno", () => {
+  const tabs = [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" }
+  ];
+
+  it("CapyTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
+    const onKeyDown = vi.fn();
+    const onChange = vi.fn();
+    renderSuave(<CapyTabs tabs={tabs} active="a" onChange={onChange} onKeyDown={onKeyDown} />);
+    fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("b");
+  });
+
+  it("CapyTabs onKeyDown con preventDefault: no navega", () => {
+    const onChange = vi.fn();
+    renderSuave(
+      <CapyTabs tabs={tabs} active="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />
+    );
+    fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("CapyFacetedSearch onMouseDown: el del consumidor corre y el foco va al campo", () => {
+    const onMouseDown = vi.fn();
+    renderSuave(<CapyFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={onMouseDown} />);
+    fireEvent.mouseDown(screen.getByRole("search"));
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("combobox")).toHaveFocus();
+  });
+
+  it("CapyFacetedSearch onMouseDown con preventDefault: no enfoca ni abre", () => {
+    renderSuave(
+      <CapyFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={(e) => e.preventDefault()} />
+    );
+    fireEvent.mouseDown(screen.getByRole("search"));
+    const input = screen.getByRole("combobox");
+    expect(input).not.toHaveFocus();
+    expect(input).toHaveAttribute("aria-expanded", "false");
   });
 });

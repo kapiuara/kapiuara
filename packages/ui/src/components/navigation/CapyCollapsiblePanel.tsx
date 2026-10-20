@@ -1,8 +1,30 @@
-import { useState, type CSSProperties, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useState,
+  type ButtonHTMLAttributes,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode
+} from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { CapyTooltip, type CapyTooltipSide } from "../overlays/CapyTooltip";
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
+
+export type CapyCollapsiblePanelLabels = {
+  /** Botón de plegar (sin `collapseLabel`). */
+  collapse: string;
+  /** Botón de desplegar (sin `expandLabel`). */
+  expand: string;
+  /** Nombre del `<aside>` (sin `aria-label`). */
+  region: string;
+};
+
+export const DEFAULT_COLLAPSIBLE_PANEL_LABELS: CapyCollapsiblePanelLabels = {
+  collapse: "Plegar panel",
+  expand: "Desplegar panel",
+  region: "Panel lateral"
+};
 
 export type CapyCollapsiblePanelSide = "left" | "right";
 
@@ -24,8 +46,12 @@ export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "child
   expandedWidth?: number | string;
   /** Ancho de la tira (CSS), por defecto 58px. */
   collapsedWidth?: number | string;
+  /** Gana sobre `labels.collapse`. */
   collapseLabel?: string;
+  /** Gana sobre `labels.expand`. */
   expandLabel?: string;
+  /** Textos fijos (clave `collapsiblePanel`); `aria-label` gana sobre `region`. */
+  labels?: Partial<CapyCollapsiblePanelLabels>;
 };
 
 const toCssSize = (v: number | string): string => (typeof v === "number" ? `${v}px` : v);
@@ -45,13 +71,18 @@ export const CapyCollapsiblePanel = ({
   side = "right",
   expandedWidth = 320,
   collapsedWidth = 58,
-  collapseLabel = "Plegar panel",
-  expandLabel = "Desplegar panel",
-  "aria-label": ariaLabel = "Panel lateral",
+  collapseLabel: collapseLabelProp,
+  expandLabel: expandLabelProp,
+  "aria-label": ariaLabelProp,
+  labels,
   className,
   style: styleProp,
   ...rest
 }: CapyCollapsiblePanelProps) => {
+  const tx = useLabels("collapsiblePanel", DEFAULT_COLLAPSIBLE_PANEL_LABELS, labels);
+  const collapseLabel = collapseLabelProp ?? tx.collapse;
+  const expandLabel = expandLabelProp ?? tx.expand;
+  const ariaLabel = ariaLabelProp ?? tx.region;
   const [inner, setInner] = useState(defaultCollapsed);
   const isCollapsed = collapsed ?? inner;
 
@@ -101,7 +132,11 @@ export const CapyCollapsiblePanel = ({
   );
 };
 
-export type CapyCollapsiblePanelStripItemProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<button>` (no al envoltorio del tooltip). */
+export type CapyCollapsiblePanelStripItemProps = Omit<
+  ButtonHTMLAttributes<HTMLButtonElement>,
+  "children" | "onClick" | "type"
+> & {
   /** Ícono (lucide-react). */
   icon: ReactNode;
   /** Texto del tooltip y `aria-label`. */
@@ -117,12 +152,15 @@ export const CapyCollapsiblePanelStripItem = ({
   label,
   active = false,
   onClick,
-  side = "right"
+  side = "right",
+  className,
+  ...rest
 }: CapyCollapsiblePanelStripItemProps) => (
   <CapyTooltip label={label} prefer={tooltipSideFor(side)}>
     <button
+      {...rest}
       type="button"
-      className={`capy-cpanel__stripbtn${active ? " is-on" : ""}`}
+      className={joinClasses("capy-cpanel__stripbtn", active && "is-on", className)}
       aria-label={label}
       aria-pressed={active}
       onClick={onClick}

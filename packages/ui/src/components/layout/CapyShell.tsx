@@ -1,9 +1,14 @@
-import { useState, type ReactNode } from "react";
+import { useState, type HTMLAttributes, type ReactNode } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import { CapyThemeContext, themeRootStyle, useCapyThemeState } from "../../hooks/useCapyTheme";
 import { CapyContextMenu, type CapyContextMenuItem } from "../overlays/CapyContextMenu";
+import { joinClasses } from "../rootProps";
 
-export type CapyShellProps = {
+/**
+ * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.capy-suave`. `data-theme`/`data-motion`
+ * son propios y las variables del tema (`--capy-font`, `--capy-primary`) ganan sobre `style`.
+ */
+export type CapyShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Navegación principal (típicamente `<CapyRail />`). OPCIONAL. */
   rail?: ReactNode;
   /** Panel contextual (típicamente `<CapyContextSlot />`). OPCIONAL. */
@@ -16,7 +21,6 @@ export type CapyShellProps = {
   rightClick?: boolean;
   /** Montá acá toasts, tours, modales globales: viven DENTRO de `.capy-suave` (heredan tokens). */
   overlays?: ReactNode;
-  className?: string;
   contentClassName?: string;
   /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `capy`
@@ -44,9 +48,11 @@ export const CapyShell = ({
   contextMenuItems,
   rightClick = true,
   overlays,
-  className = "",
+  className,
   contentClassName = "",
-  storageNamespace
+  storageNamespace,
+  style,
+  ...rest
 }: CapyShellProps) => {
   const themeState = useCapyThemeState({ namespace: storageNamespace });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -59,10 +65,11 @@ export const CapyShell = ({
   return (
     <CapyThemeContext.Provider value={themeState}>
       <div
-        className={`capy-suave${className ? ` ${className}` : ""}`}
+        {...rest}
+        className={joinClasses("capy-suave", className)}
         data-theme={themeState.theme}
         data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
-        style={themeRootStyle(themeState)}
+        style={{ ...style, ...themeRootStyle(themeState) }}
       >
         {rail}
         {panel}

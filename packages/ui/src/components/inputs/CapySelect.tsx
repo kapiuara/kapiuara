@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -82,21 +83,23 @@ export interface CapySelectBaseProps<T = unknown> {
   clearable?: boolean;
   disabled?: boolean;
   loading?: boolean;
-  /** Default "Seleccionar…". */
+  /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
   placeholder?: string;
   /** Escala compartida con inputs y botones (misma altura por token). Default `md`. */
   size?: CapySelectSize;
   /** Contenido rico de cada opción en el menú (ícono, título, sub-label). */
   renderOption?: (opt: CapySelectOption<T>) => ReactNode;
-  /** Default "Sin opciones". */
+  /** Gana sobre `labels.noOptions` ("Sin opciones"). */
   noOptionsMessage?: string;
-  /** Default "Cargando…". */
+  /** Gana sobre `labels.loading` ("Cargando…"). */
   loadingMessage?: string;
   name?: string;
+  /** `id` del control enfocable (no del envoltorio): `className`/`style` van al envoltorio. */
   id?: string;
   className?: string;
+  style?: CSSProperties;
   "aria-label"?: string;
-  /** Textos fijos (limpiar y quitar chip). */
+  /** Textos fijos (limpiar, quitar chip, placeholder y estados del menú). */
   labels?: Partial<CapySelectLabels>;
   /** Ref al elemento enfocable (el input si hay búsqueda; el combobox si no). */
   ref?: Ref<HTMLElement>;
@@ -143,9 +146,18 @@ export type CapySelectLabels = {
   clear: string;
   /** Prefijo del quitar de cada chip en modo múltiple ("Quitar Medicina"). */
   remove: string;
+  placeholder: string;
+  noOptions: string;
+  loading: string;
 };
 
-export const DEFAULT_SELECT_LABELS: CapySelectLabels = { clear: "Limpiar selección", remove: "Quitar" };
+export const DEFAULT_SELECT_LABELS: CapySelectLabels = {
+  clear: "Limpiar selección",
+  remove: "Quitar",
+  placeholder: "Seleccionar…",
+  noOptions: "Sin opciones",
+  loading: "Cargando…"
+};
 
 export const CapySelect = <T = unknown, V extends string = string>(props: CapySelectProps<T, V>) => {
   const {
@@ -157,14 +169,15 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     clearable = false,
     disabled = false,
     loading = false,
-    placeholder = "Seleccionar…",
+    placeholder: placeholderProp,
     size: sizeProp,
     renderOption,
-    noOptionsMessage = "Sin opciones",
-    loadingMessage = "Cargando…",
+    noOptionsMessage: noOptionsProp,
+    loadingMessage: loadingProp,
     name,
     id,
     className,
+    style,
     "aria-label": ariaLabel,
     labels,
     ref,
@@ -173,6 +186,9 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
   // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
   const onChange = props.onChange as ((value: CapySelectValue) => void) | undefined;
   const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
+  const placeholder = placeholderProp ?? tx.placeholder;
+  const noOptionsMessage = noOptionsProp ?? tx.noOptions;
+  const loadingMessage = loadingProp ?? tx.loading;
   // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
   const group = useCapyInputGroup();
   const size = resolveGroupSize(sizeProp, group?.size) ?? "md";
@@ -521,6 +537,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     <div
       ref={wrapRef}
       className={selectClasses({ size, open: showMenu, disabled, multi: multiple, className })}
+      style={style}
       onMouseDown={handleWrapMouseDown}
     >
       <div className="capysel__values">
