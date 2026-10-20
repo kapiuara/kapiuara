@@ -1098,8 +1098,10 @@ export function CapyTable<T, K extends keyof T = keyof T>({
               type="button"
               className="capy-tablefoot__btn"
               aria-label={text.prevPage}
-              disabled={!info.canPrev}
-              onClick={() => pagination.onPageChange(info.page - 1)}
+              aria-disabled={info.canPrev ? undefined : true}
+              onClick={() => {
+                if (info.canPrev) pagination.onPageChange(info.page - 1);
+              }}
             >
               <ChevronLeft size={16} strokeWidth={2} />
             </button>
@@ -1110,8 +1112,10 @@ export function CapyTable<T, K extends keyof T = keyof T>({
               type="button"
               className="capy-tablefoot__btn"
               aria-label={text.nextPage}
-              disabled={!info.canNext}
-              onClick={() => pagination.onPageChange(info.page + 1)}
+              aria-disabled={info.canNext ? undefined : true}
+              onClick={() => {
+                if (info.canNext) pagination.onPageChange(info.page + 1);
+              }}
             >
               <ChevronRight size={16} strokeWidth={2} />
             </button>
