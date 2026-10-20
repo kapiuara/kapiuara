@@ -32,9 +32,10 @@ Single PR (may exceed ~400 lines: many small mechanical edits; split per task co
 ## Tasks
 
 - [x] T1 passthrough on the 9 missing
-- [ ] T2 passthrough coverage for the unverified list
+- [x] T2 passthrough coverage for the unverified list
 - [ ] T3 locale leftovers
 
 ## Progress / evidence
 
 - T1 (route: delegated writer). Flat root (`Omit<HTMLAttributes>` + `...rest` before own props): `CapyPagination` (`aria-label` beats `labels.nav`), `CapyTableFilter`, `CapyFacetedSearch` (consumer `onMouseDown` chained), `CapyField`, `CapyPageHeader` (on the `<header>`, not the sentinel), `CapyShell` (theme vars beat `style`). `CapyFileUpload`: `style` on the wrapper; `id` keeps meaning the zone (control), documented. `CapyCanvasForm` needed `CapyOffcanvas` to accept `style`/`id`: added `CapyRootProps` on the offcanvas `<dialog>` (where `className` already landed; computed vars win; internal stack id renamed `stackId`). `CapySplitModal`: `id` now reaches the main card. RED: 7 new passthrough cases failed 7/7; GREEN passthrough 34/34, full ui suite 120 files / 1189 tests; tsc, eslint, prettier on touched files.
+- T2 (route: delegated writer). New cases for the unverified list plus a table-driven case for props-only display/layout pieces and input wrappers. Fixes: flat rest on `CapyInputGroup`, `CapyAccordion`, `CapyFilterChips`, `CapyTabs` (native `aria-label` beats `ariaLabel`; `onKeyDown` chained), panel parts (`CapyPanelLabel/Divider/Hint/List`, via `CtxSlidingList` rest) and `CapyCollapsiblePanelStripItem` (on the button); `CapyRootProps` on `CapyTable` (shell) and `CapyCommandPalette` (dialog); `style` on `CapyPopover` (placement wins), `CapySelect`, `CapyDatePicker`, `CapyDateRangePicker` (wrapper; `id` stays on the control); `CapySlider` merges consumer `style`; `CapyPanelItem` rest moved before own props. `CapyOffcanvas`/`CapyOffcanvasStack`/`CapyModal`, masked inputs and the display/layout pieces already passed (offcanvas fixed in T1). `CapyContextSections` excluded: fragment without a root element. RED: 13 of the new cases failed; GREEN passthrough 71/71, full ui suite 120 files / 1226 tests; tsc, eslint, prettier on touched files.

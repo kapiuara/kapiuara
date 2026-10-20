@@ -11,6 +11,7 @@ import {
 } from "./commandPaletteLogic";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyCommandPalette.css";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyCommand = {
   id: string;
@@ -33,7 +34,8 @@ export type CapyCommandGroup = {
   commands: CapyCommand[];
 };
 
-export type CapyCommandPaletteProps = {
+/** `className`/`style`/`id` (`CapyRootProps`) van al `<dialog>` `.capy-cmdk` (la tarjeta de la paleta). */
+export type CapyCommandPaletteProps = CapyRootProps & {
   /** Controlado. */
   open: boolean;
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
@@ -43,7 +45,6 @@ export type CapyCommandPaletteProps = {
   emptyLabel?: string;
   /** Pie con la ayuda de teclado. Default "↑↓ para moverte · Enter para ir · Esc para cerrar". */
   footerHint?: ReactNode;
-  className?: string;
 };
 
 export const DEFAULT_FOOTER_HINT = "↑↓ para moverte · Enter para ir · Esc para cerrar";
@@ -56,7 +57,9 @@ const PaletteDialog = ({
   placeholder = "Buscar o ir a…",
   emptyLabel = "Sin resultados",
   footerHint = DEFAULT_FOOTER_HINT,
-  className
+  className,
+  style,
+  id
 }: Omit<CapyCommandPaletteProps, "open">) => {
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
@@ -121,7 +124,9 @@ const PaletteDialog = ({
   return createPortal(
     <dialog
       ref={ref}
-      className={`capy-cmdk${className ? ` ${className}` : ""}`}
+      id={id}
+      style={style}
+      className={joinClasses("capy-cmdk", className)}
       aria-modal="true"
       aria-label={placeholder}
       {...dialogProps}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type FocusEvent, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   DEFAULT_CALENDAR_LABELS,
@@ -51,6 +51,8 @@ export type CapyDateRangePickerProps = {
    */
   name?: string;
   className?: string;
+  /** Estilo del envoltorio; `id` es el del campo de texto. */
+  style?: CSSProperties;
   "aria-label"?: string;
   /** Textos del calendario y de la pista. */
   labels?: Partial<CapyDateRangePickerLabels>;
@@ -77,6 +79,7 @@ export const CapyDateRangePicker = ({
   id,
   name,
   className,
+  style,
   "aria-label": ariaLabel,
   labels,
   ref,
@@ -175,6 +178,7 @@ export const CapyDateRangePicker = ({
   return (
     <div
       className={["capy-dp", "capy-dp--range", className].filter(Boolean).join(" ")}
+      style={style}
       ref={rootRef}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);

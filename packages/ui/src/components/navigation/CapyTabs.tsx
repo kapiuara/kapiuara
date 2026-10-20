@@ -1,17 +1,18 @@
 import "./navigation.css";
-import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
+import { joinClasses } from "../rootProps";
 
 export type CapyTabItem = { id: string; label: ReactNode; icon?: ReactNode };
 
-export type CapyTabsProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `role="tablist"`; `aria-label` gana sobre `ariaLabel`. */
+export type CapyTabsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
   tabs: CapyTabItem[];
   /** Id de la pestaña activa (controlado). */
   active: string;
   onChange: (id: string) => void;
   ariaLabel?: string;
-  className?: string;
   /**
    * Base de ids para vincular cada tab con su `CapyTabPanel` (misma `idBase`). Con ella, cada tab
    * lleva `aria-controls`; sin ella, los tabs igual tienen id estable pero no apuntan a paneles
@@ -24,7 +25,17 @@ export type CapyTabsProps = {
  * Pestañas segmentadas de Suave (controladas), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `CapyTabPanel`.
  */
-export function CapyTabs({ tabs, active, onChange, ariaLabel, className, idBase }: CapyTabsProps) {
+export function CapyTabs({
+  tabs,
+  active,
+  onChange,
+  ariaLabel,
+  className,
+  idBase,
+  "aria-label": ariaLabelAttr,
+  onKeyDown: onKeyDownProp,
+  ...rest
+}: CapyTabsProps) {
   const autoBase = useId();
   const base = idBase ?? autoBase;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
@@ -36,6 +47,7 @@ export function CapyTabs({ tabs, active, onChange, ariaLabel, className, idBase 
   });
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    onKeyDownProp?.(e);
     const next = nextTabId(
       tabs.map((t) => t.id),
       active,
@@ -49,10 +61,11 @@ export function CapyTabs({ tabs, active, onChange, ariaLabel, className, idBase 
 
   return (
     <div
+      {...rest}
       ref={containerRef}
-      className={["capy-tabs", className].filter(Boolean).join(" ")}
+      className={joinClasses("capy-tabs", className)}
       role="tablist"
-      aria-label={ariaLabel}
+      aria-label={ariaLabelAttr ?? ariaLabel}
       onKeyDown={onKeyDown}
     >
       <span ref={indicatorRef} className="capy-tabs__indicator" aria-hidden="true" />

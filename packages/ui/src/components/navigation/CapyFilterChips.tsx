@@ -1,4 +1,4 @@
-import { useRef, type KeyboardEvent } from "react";
+import { useRef, type HTMLAttributes, type KeyboardEvent } from "react";
 import {
   activeChipIndex,
   chipAriaLabel,
@@ -7,15 +7,16 @@ import {
   type CapyFilterChipItem
 } from "./filterChipsLogic";
 import "./CapyFilterChips.css";
+import { joinClasses } from "../rootProps";
 
-export type CapyFilterChipsProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `role="group"`; `aria-label` gana sobre `ariaLabel`. */
+export type CapyFilterChipsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
   items: CapyFilterChipItem[];
   /** Id del chip activo. */
   value: string;
   onChange: (id: string) => void;
   size?: "sm" | "md";
   ariaLabel?: string;
-  className?: string;
 };
 
 /**
@@ -28,7 +29,9 @@ export function CapyFilterChips({
   onChange,
   size = "md",
   ariaLabel = "Filtros",
-  className
+  className,
+  "aria-label": ariaLabelAttr,
+  ...rest
 }: CapyFilterChipsProps) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const tabStop = activeChipIndex(items, value);
@@ -42,9 +45,10 @@ export function CapyFilterChips({
 
   return (
     <div
+      {...rest}
       role="group"
-      aria-label={ariaLabel}
-      className={["capy-filterchips", className].filter(Boolean).join(" ")}
+      aria-label={ariaLabelAttr ?? ariaLabel}
+      className={joinClasses("capy-filterchips", className)}
     >
       {items.map((it, i) => (
         <button

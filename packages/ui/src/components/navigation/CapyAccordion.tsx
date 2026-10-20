@@ -1,7 +1,8 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 import "./navigation.css";
+import { joinClasses } from "../rootProps";
 
 export type CapyAccordionItem = {
   id: string;
@@ -10,7 +11,8 @@ export type CapyAccordionItem = {
   disabled?: boolean;
 };
 
-export type CapyAccordionProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. */
+export type CapyAccordionProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange"> & {
   items: CapyAccordionItem[];
   /** `true` (default): un solo ítem abierto a la vez. `false`: abren varios. */
   single?: boolean;
@@ -19,7 +21,6 @@ export type CapyAccordionProps = {
   /** Inicial cuando no es controlado. */
   defaultOpenIds?: string[];
   onChange?: (openIds: string[]) => void;
-  className?: string;
 };
 
 /** Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región. */
@@ -29,7 +30,8 @@ export function CapyAccordion({
   openIds,
   defaultOpenIds = [],
   onChange,
-  className
+  className,
+  ...rest
 }: CapyAccordionProps) {
   const uid = useId();
   const [internal, setInternal] = useState<string[]>(() => normalizeOpenIds(defaultOpenIds, single));
@@ -42,7 +44,7 @@ export function CapyAccordion({
   };
 
   return (
-    <div className={["capy-accordion", className].filter(Boolean).join(" ")}>
+    <div {...rest} className={joinClasses("capy-accordion", className)}>
       {items.map((it) => {
         const isOpen = open.includes(it.id);
         const btnId = `${uid}-b-${it.id}`;

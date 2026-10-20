@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
@@ -93,8 +94,10 @@ export interface CapySelectBaseProps<T = unknown> {
   /** Default "Cargando…". */
   loadingMessage?: string;
   name?: string;
+  /** `id` del control enfocable (no del envoltorio): `className`/`style` van al envoltorio. */
   id?: string;
   className?: string;
+  style?: CSSProperties;
   "aria-label"?: string;
   /** Textos fijos (limpiar y quitar chip). */
   labels?: Partial<CapySelectLabels>;
@@ -165,6 +168,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     name,
     id,
     className,
+    style,
     "aria-label": ariaLabel,
     labels,
     ref,
@@ -521,6 +525,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     <div
       ref={wrapRef}
       className={selectClasses({ size, open: showMenu, disabled, multi: multiple, className })}
+      style={style}
       onMouseDown={handleWrapMouseDown}
     >
       <div className="capysel__values">
