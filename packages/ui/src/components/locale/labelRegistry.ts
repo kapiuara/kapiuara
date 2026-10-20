@@ -21,6 +21,7 @@ import type { CapyShapeSheetLabels } from "../overlays/CapyShapeSheet";
 import type { CapySplitModalLabels } from "../overlays/CapySplitModal";
 import type { CapyContextPanelLabels } from "../navigation/CapyContextPanel";
 import type { CapyWizardLabels } from "../navigation/CapyWizard";
+import type { CapyBreadcrumbLabels } from "../navigation/CapyBreadcrumb";
 import type { CapyRailLabels } from "../layout/CapyRail";
 import type { CapyFabLabels } from "../feedback/CapyFab";
 import type { CapyRatingLabels } from "../inputs/CapyRating";
@@ -37,6 +38,7 @@ import type { CapyLinkLabels } from "./linkLabels";
  */
 export interface CapyLabelRegistry {
   accountMenu: CapyAccountMenuLabels;
+  breadcrumb: CapyBreadcrumbLabels;
   bulkBar: CapyBulkBarLabels;
   calendar: CapyDateRangePickerLabels;
   contextPanel: CapyContextPanelLabels;
