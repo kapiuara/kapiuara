@@ -11,12 +11,12 @@ export { CapyPhotoView, DEFAULT_PHOTO_VIEW_LABELS } from "./CapyPhotoView";
 export type { CapyPhotoViewLabels, CapyPhotoViewProps } from "./CapyPhotoView";
 export { CapyShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./CapyShapeSheet";
 export type { CapyShapeSheetProps, CapyShapeSheetLabels } from "./CapyShapeSheet";
-export { CapyModal } from "./CapyModal";
-export type { CapyModalProps, CapyModalSize } from "./CapyModal";
+export { CapyModal, DEFAULT_MODAL_LABELS } from "./CapyModal";
+export type { CapyModalLabels, CapyModalProps, CapyModalSize } from "./CapyModal";
 export { CapySplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./CapySplitModal";
 export type { CapySplitModalAside, CapySplitModalProps, CapySplitModalLabels } from "./CapySplitModal";
-export { CapyConfirm } from "./CapyConfirm";
-export type { CapyConfirmProps, CapyConfirmVariant } from "./CapyConfirm";
+export { CapyConfirm, DEFAULT_CONFIRM_LABELS } from "./CapyConfirm";
+export type { CapyConfirmLabels, CapyConfirmProps, CapyConfirmVariant } from "./CapyConfirm";
 export { CapyLoading } from "./CapyLoading";
 export type { CapyLoadingProps } from "./CapyLoading";
 export { CapyOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./CapyOffcanvas";
@@ -29,10 +29,15 @@ export type {
 } from "./CapyOffcanvasStack";
 export { OverlayPortal } from "./overlayPortal";
 export type { OverlayPortalProps } from "./overlayPortal";
-export { CapyCanvasForm } from "./CapyCanvasForm";
-export type { CapyCanvasFormProps } from "./CapyCanvasForm";
-export { CapyCommandPalette } from "./CapyCommandPalette";
-export type { CapyCommand, CapyCommandGroup, CapyCommandPaletteProps } from "./CapyCommandPalette";
+export { CapyCanvasForm, DEFAULT_CANVAS_FORM_LABELS } from "./CapyCanvasForm";
+export type { CapyCanvasFormLabels, CapyCanvasFormProps } from "./CapyCanvasForm";
+export { CapyCommandPalette, DEFAULT_COMMAND_PALETTE_LABELS } from "./CapyCommandPalette";
+export type {
+  CapyCommand,
+  CapyCommandGroup,
+  CapyCommandPaletteLabels,
+  CapyCommandPaletteProps
+} from "./CapyCommandPalette";
 export { CapyPopover } from "./CapyPopover";
 export type { CapyPopoverProps } from "./CapyPopover";
 export { isOutsidePopover, placePopover, samePlacement, shiftIntoView } from "./popoverLogic";

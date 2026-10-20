@@ -6,8 +6,13 @@ import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { modalClasses, type CapyModalSize } from "./dialogUtils";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type { CapyModalSize } from "./dialogUtils";
+
+export type CapyModalLabels = { close: string };
+
+export const DEFAULT_MODAL_LABELS: CapyModalLabels = { close: "Cerrar" };
 
 export type CapyModalProps = {
   /** Título del header (también nombra al diálogo para lectores de pantalla). */
@@ -30,7 +35,10 @@ export type CapyModalProps = {
   closeOnBackdrop?: boolean;
   /** Escape cierra. Default true. */
   closeOnEscape?: boolean;
+  /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string;
+  /** Textos fijos (clave `modal`). */
+  labels?: Partial<CapyModalLabels>;
   /** Nombre accesible cuando no hay header visible (default: `title` si es string). */
   ariaLabel?: string;
   /** id de un elemento del contenido que nombra al diálogo (si no hay header). */
@@ -61,12 +69,15 @@ export const CapyModal = ({
   id,
   closeOnBackdrop = true,
   closeOnEscape = true,
-  closeLabel = "Cerrar",
+  closeLabel: closeLabelProp,
+  labels,
   ariaLabel,
   ariaLabelledBy,
   growFrom
 }: CapyModalProps) => {
   const titleId = useId();
+  const tx = useLabels("modal", DEFAULT_MODAL_LABELS, labels);
+  const closeLabel = closeLabelProp ?? tx.close;
   const cardRef = useRef<HTMLDivElement>(null);
   const [grow, setGrow] = useState<{ x: number; y: number } | null>(null);
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });

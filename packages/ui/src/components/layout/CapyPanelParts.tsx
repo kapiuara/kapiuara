@@ -1,21 +1,30 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
+import { joinClasses } from "../rootProps";
 
-/** Etiqueta de sección dentro del panel (mayúsculas chicas). */
-export const CapyPanelLabel = ({ children }: { children: ReactNode }) => (
-  <div className="capy-ct">{children}</div>
+type DivProps = HTMLAttributes<HTMLDivElement>;
+
+/** Etiqueta de sección dentro del panel (mayúsculas chicas). Atributos nativos al `<div>`. */
+export const CapyPanelLabel = ({ className, ...rest }: DivProps) => (
+  <div {...rest} className={joinClasses("capy-ct", className)} />
 );
 
-export const CapyPanelDivider = () => <div className="capy-ctxdivider" />;
-
-/** Texto de ayuda al pie del panel. */
-export const CapyPanelHint = ({ children }: { children: ReactNode }) => (
-  <div className="capy-hint">{children}</div>
+/** Separador del panel. Atributos nativos al `<div>`. */
+export const CapyPanelDivider = ({ className, ...rest }: Omit<DivProps, "children">) => (
+  <div {...rest} className={joinClasses("capy-ctxdivider", className)} />
 );
 
-/** Lista vertical de ítems del panel. */
-export const CapyPanelList = ({ children }: { children: ReactNode }) => (
-  <CtxSlidingList>{children}</CtxSlidingList>
+/** Texto de ayuda al pie del panel. Atributos nativos al `<div>`. */
+export const CapyPanelHint = ({ className, ...rest }: DivProps) => (
+  <div {...rest} className={joinClasses("capy-hint", className)} />
+);
+
+/** Lista vertical de ítems del panel. Atributos nativos al contenedor `.capy-ctxlist`. */
+export const CapyPanelList = ({
+  children,
+  ...rest
+}: Omit<DivProps, "children"> & { children: ReactNode }) => (
+  <CtxSlidingList {...rest}>{children}</CtxSlidingList>
 );
 
 export type CapyPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
@@ -25,20 +34,20 @@ export type CapyPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   children: ReactNode;
 };
 
-/** Ítem de navegación del panel contextual. */
+/** Ítem de navegación del panel contextual. `aria-current` sale de `active`. */
 export const CapyPanelItem = ({
   active = false,
   trailing,
-  className = "",
+  className,
   type = "button",
   children,
   ...rest
 }: CapyPanelItemProps) => (
   <button
-    type={type}
-    className={`capy-ctxitem${active ? " capy-ctxitem--on" : ""}${className ? ` ${className}` : ""}`}
-    aria-current={active ? "page" : undefined}
     {...rest}
+    type={type}
+    className={joinClasses("capy-ctxitem", active && "capy-ctxitem--on", className)}
+    aria-current={active ? "page" : undefined}
   >
     {children}
     {trailing}

@@ -4,15 +4,26 @@ import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
 import { CapyModal } from "./CapyModal";
 import "./CapyConfirm.css";
 import type { CapyRootProps } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyConfirmVariant = "danger" | "warning" | "success";
 
-type VariantSpec = { Icon: ComponentType<LucideProps>; button: CapyButtonVariant; label: string };
+type VariantSpec = { Icon: ComponentType<LucideProps>; button: CapyButtonVariant };
 
 const VARIANTS: Record<CapyConfirmVariant, VariantSpec> = {
-  danger: { Icon: Trash2, button: "danger", label: "Eliminar" },
-  warning: { Icon: AlertTriangle, button: "primary", label: "Continuar" },
-  success: { Icon: CheckCircle2, button: "primary", label: "Aceptar" }
+  danger: { Icon: Trash2, button: "danger" },
+  warning: { Icon: AlertTriangle, button: "primary" },
+  success: { Icon: CheckCircle2, button: "primary" }
+};
+
+/** Textos fijos: cancelar y el confirmar por defecto de cada `variant`. */
+export type CapyConfirmLabels = { cancel: string } & Record<CapyConfirmVariant, string>;
+
+export const DEFAULT_CONFIRM_LABELS: CapyConfirmLabels = {
+  cancel: "Cancelar",
+  danger: "Eliminar",
+  warning: "Continuar",
+  success: "Aceptar"
 };
 
 /** `className`/`style`/`id` van a la tarjeta del modal. */
@@ -22,9 +33,12 @@ export type CapyConfirmProps = CapyRootProps & {
   variant?: CapyConfirmVariant;
   title: string;
   message?: ReactNode;
-  /** Default según `variant`: Eliminar / Continuar / Aceptar. */
+  /** Default según `variant` (`labels.danger`/`warning`/`success`: Eliminar / Continuar / Aceptar). */
   confirmLabel?: string;
+  /** Gana sobre `labels.cancel` ("Cancelar"). */
   cancelLabel?: string;
+  /** Textos fijos (clave `confirm`). */
+  labels?: Partial<CapyConfirmLabels>;
   onConfirm: () => void;
   /** Cancelar, X, Escape o click en el fondo. */
   onCancel: () => void;
@@ -40,7 +54,8 @@ export const CapyConfirm = ({
   title,
   message,
   confirmLabel,
-  cancelLabel = "Cancelar",
+  cancelLabel,
+  labels,
   onConfirm,
   onCancel,
   className,
@@ -48,8 +63,10 @@ export const CapyConfirm = ({
   id
 }: CapyConfirmProps) => {
   const titleId = useId();
+  const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS, labels);
   if (!open) return null;
-  const { Icon, button, label } = VARIANTS[variant] ?? VARIANTS.danger;
+  const known = variant in VARIANTS ? variant : "danger";
+  const { Icon, button } = VARIANTS[known];
 
   return (
     <CapyModal
@@ -63,10 +80,10 @@ export const CapyConfirm = ({
       footer={
         <>
           <CapyButton data-autofocus onClick={onCancel}>
-            {cancelLabel}
+            {cancelLabel ?? tx.cancel}
           </CapyButton>
           <CapyButton variant={button} onClick={onConfirm}>
-            {confirmLabel ?? label}
+            {confirmLabel ?? tx[known]}
           </CapyButton>
         </>
       }

@@ -64,6 +64,7 @@ export const CapySlider = ({
   formatValue,
   wrapperClassName,
   className,
+  style: styleProp,
   disabled,
   id,
   ref,
@@ -115,7 +116,7 @@ export const CapySlider = ({
         step={step}
         value={current}
         disabled={disabled}
-        style={style}
+        style={{ ...styleProp, ...style }}
         onChange={(e) => onChange(clampToStep(Number(e.target.value), { min, max, step }))}
       />
     </div>

@@ -1,4 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject
+} from "react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { OverlayPortal } from "./overlayPortal";
@@ -26,6 +34,8 @@ export type CapyPopoverProps = {
   "aria-label"?: string;
   id?: string;
   className?: string;
+  /** Estilo de la superficie; la posición calculada (`top`/`left`/ancho) gana sobre él. */
+  style?: CSSProperties;
   /** Default `true`. */
   closeOnEscape?: boolean;
   /** Pointerdown fuera del popover y del ancla. Default `true`. */
@@ -54,6 +64,7 @@ export function CapyPopover({
   "aria-label": ariaLabel,
   id,
   className = "",
+  style: styleProp,
   closeOnEscape = true,
   closeOnOutside = true,
   restoreFocus = true,
@@ -114,7 +125,7 @@ export function CapyPopover({
         className={`capy-popover${className ? ` ${className}` : ""}`}
         data-side={place?.side ?? side}
         data-align={align}
-        style={style}
+        style={{ ...styleProp, ...style }}
       >
         {children}
       </div>

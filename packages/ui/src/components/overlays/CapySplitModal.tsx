@@ -29,13 +29,17 @@ export type CapySplitModalAside = {
   closeLabel?: string;
 };
 
-export type CapySplitModalLabels = { closePanel: string };
+/** `close` es la X de la tarjeta principal; `closePanel`, la del panel lateral sin `closeLabel`. */
+export type CapySplitModalLabels = { close: string; closePanel: string };
 
-export const DEFAULT_SPLIT_MODAL_LABELS: CapySplitModalLabels = { closePanel: "Cerrar panel" };
+export const DEFAULT_SPLIT_MODAL_LABELS: CapySplitModalLabels = {
+  close: "Cerrar",
+  closePanel: "Cerrar panel"
+};
 
-export type CapySplitModalProps = CapyModalProps & {
+export type CapySplitModalProps = Omit<CapyModalProps, "labels"> & {
   aside?: CapySplitModalAside;
-  /** Textos fijos (cerrar del panel lateral sin `closeLabel`). */
+  /** Textos fijos (clave `splitModal`): la X principal (sin `closeLabel`) y la del panel lateral. */
   labels?: Partial<CapySplitModalLabels>;
 };
 
@@ -45,6 +49,7 @@ export type CapySplitModalProps = CapyModalProps & {
  * tarjetas juntas, centradas, cada una con su propio scroll. El botón que abre el
  * aside lo pone el consumidor (p. ej. en `footer`). En pantallas angostas (<900px)
  * las tarjetas se apilan en columna.
+ * `className`/`style`/`id` van a la tarjeta principal (como en `CapyModal`).
  */
 export const CapySplitModal = ({
   title,
@@ -56,9 +61,10 @@ export const CapySplitModal = ({
   hideHeader = false,
   className = "",
   style,
+  id,
   closeOnBackdrop = true,
   closeOnEscape = true,
-  closeLabel = "Cerrar",
+  closeLabel: closeLabelProp,
   labels,
   ariaLabel,
   ariaLabelledBy,
@@ -69,6 +75,7 @@ export const CapySplitModal = ({
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
   const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
   const tx = useLabels("splitModal", DEFAULT_SPLIT_MODAL_LABELS, labels);
+  const closeLabel = closeLabelProp ?? tx.close;
   const root = getPortalRoot();
   if (!root) return null;
 
@@ -77,7 +84,7 @@ export const CapySplitModal = ({
   const side = aside?.side ?? "left";
 
   const main = (
-    <div key="main" className={modalClasses(size, className)} style={style}>
+    <div key="main" id={id} className={modalClasses(size, className)} style={style}>
       {hideHeader ? (
         <button
           type="button"

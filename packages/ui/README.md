@@ -270,7 +270,11 @@ const EN: CapyLabelOverrides = {
 - `link` es una clave compartida: el aviso "(se abre en una pestaña nueva)" de los enlaces con `newTab`
   (`CapyPanelGroup`, `CapyContextPanel`, `CapyRail`, `CapyAccessCard`).
 - Las props de texto sueltas que ya existían (`cancelLabel` de `CapyWizard`, `label` de `CapyFab`, `aria-label`,
-  `invalidMessage` de `CapyCuitInput`…) siguen ganando sobre `labels` y el provider.
+  `invalidMessage` de `CapyCuitInput`…) siguen ganando sobre `labels` y el provider. En las de contenido
+  (`ReactNode`, como `emptyMessage` de `CapyTable` o `footerHint` de `CapyCommandPalette`) solo `undefined` cae
+  al provider: `null` no muestra nada.
+- `canvasForm` y `unsavedGuard` se configuran solo desde el provider (`CapyCanvasForm` ya usa `labels` para su
+  `CapyOffcanvas`; el hook tiene sus `options`).
 - Las claves están en `CapyLabelRegistry` (una `interface`: una app puede sumar las suyas por module augmentation).
 - `useLabels(key, defaults, labels)` resuelve los textos en un componente; `useCapyLocale()` devuelve el locale
   (`undefined` = el del runtime). `CapyTable` lo usa para ordenar textos.

@@ -1,20 +1,16 @@
-import { createContext, useContext, useMemo, type CSSProperties, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from "react";
 import type { CapyFieldStatus } from "./CapyField";
 import { inputGroupAddonClasses, inputGroupClasses, type CapyInputGroupSize } from "./inputGroupLogic";
 import "./CapyInputGroup.css";
 
 export type { CapyInputGroupSize };
 
-export type CapyInputGroupProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la caja `role="group"` (el rol es propio). */
+export type CapyInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Escala compartida: los `CapyInput` y `CapySelect` de adentro la toman si no traen `size` propio. */
   size?: CapyInputGroupSize;
   /** Borde de validación del grupo entero (también se pinta solo si un input de adentro tiene `status`). */
   status?: CapyFieldStatus;
-  /** Nombre accesible del grupo (`role="group"`). */
-  "aria-label"?: string;
-  "aria-labelledby"?: string;
-  className?: string;
-  style?: CSSProperties;
   children: ReactNode;
 };
 
@@ -47,25 +43,11 @@ const CapyInputGroupAddon = ({ decorative = false, className, children }: CapyIn
  * envolvé el grupo entero en un `CapyField`. Ahí la etiqueta apunta al input de texto; el `CapySelect`
  * usa su propio id (dale `aria-label`). Con varios inputs de texto, pasales `id` explícitos.
  */
-export const CapyInputGroup = ({
-  size,
-  status,
-  "aria-label": ariaLabel,
-  "aria-labelledby": ariaLabelledBy,
-  className,
-  style,
-  children
-}: CapyInputGroupProps) => {
+export const CapyInputGroup = ({ size, status, className, children, ...rest }: CapyInputGroupProps) => {
   const ctx = useMemo<CapyInputGroupContextValue>(() => ({ size }), [size]);
   return (
     <InputGroupContext.Provider value={ctx}>
-      <div
-        role="group"
-        aria-label={ariaLabel}
-        aria-labelledby={ariaLabelledBy}
-        className={inputGroupClasses({ size, status, className })}
-        style={style}
-      >
+      <div {...rest} role="group" className={inputGroupClasses({ size, status, className })}>
         {children}
       </div>
     </InputGroupContext.Provider>

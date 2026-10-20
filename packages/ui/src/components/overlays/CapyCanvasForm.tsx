@@ -2,6 +2,15 @@ import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type R
 import { CapyButton } from "../inputs/CapyButton";
 import { runSubmit } from "./canvasFormLogic";
 import { CapyOffcanvas, type CapyOffcanvasProps } from "./CapyOffcanvas";
+import { useLabels } from "../locale/CapyLocaleProvider";
+
+/**
+ * Textos de los botones (clave `canvasForm` del provider). No hay prop `labels` propia: `labels` es la
+ * del `CapyOffcanvas`; por componente se usan `submitLabel`/`cancelLabel`.
+ */
+export type CapyCanvasFormLabels = { submit: string; cancel: string };
+
+export const DEFAULT_CANVAS_FORM_LABELS: CapyCanvasFormLabels = { submit: "Guardar", cancel: "Cancelar" };
 
 export type CapyCanvasFormProps = Omit<CapyOffcanvasProps, "footer" | "children" | "onClose"> & {
   /** Pedido de cierre (X, fondo, Escape, Cancelar). Se ignora mientras se está guardando. */
@@ -15,9 +24,9 @@ export type CapyCanvasFormProps = Omit<CapyOffcanvasProps, "footer" | "children"
   onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   /** Recibe el rechazo de `onSubmit`. Sin esto el error se vuelve a lanzar (queda visible en consola). */
   onError?: (error: unknown) => void;
-  /** Texto del botón de envío. Default "Guardar". */
+  /** Texto del botón de envío. Gana sobre la clave `canvasForm.submit` ("Guardar"). */
   submitLabel?: string;
-  /** Texto del botón de cancelar. Default "Cancelar". */
+  /** Texto del botón de cancelar. Gana sobre la clave `canvasForm.cancel` ("Cancelar"). */
   cancelLabel?: string;
   /** Deshabilita el envío (p. ej. formulario inválido o sin cambios). */
   submitDisabled?: boolean;
@@ -39,14 +48,15 @@ export const CapyCanvasForm = ({
   children,
   onSubmit,
   onError,
-  submitLabel = "Guardar",
-  cancelLabel = "Cancelar",
+  submitLabel,
+  cancelLabel,
   submitDisabled = false,
   formId,
   closeOnBackdrop,
   closeOnEscape,
   ...offcanvas
 }: CapyCanvasFormProps) => {
+  const tx = useLabels("canvasForm", DEFAULT_CANVAS_FORM_LABELS);
   const autoId = useId();
   const id = formId ?? `canvas-form-${autoId}`;
   const [submitting, setSubmitting] = useState(false);
@@ -87,7 +97,7 @@ export const CapyCanvasForm = ({
   const footer = (
     <>
       <CapyButton onClick={requestClose} disabled={submitting}>
-        {cancelLabel}
+        {cancelLabel ?? tx.cancel}
       </CapyButton>
       <CapyButton
         variant="primary"
@@ -97,7 +107,7 @@ export const CapyCanvasForm = ({
         aria-busy={submitting}
         icon={submitting ? <span className="capy-spinner capy-spinner--sm" aria-hidden="true" /> : undefined}
       >
-        {submitLabel}
+        {submitLabel ?? tx.submit}
       </CapyButton>
     </>
   );
