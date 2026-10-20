@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { AriaAttributes, Ref } from "react";
 
 /** Lo que un `CapyField` le pasa al control que tiene adentro. */
 export type CapyFieldContextValue = {
@@ -57,6 +57,37 @@ export const fieldControlProps = (
   "aria-required": (own.required ?? ctx?.required) ? (true as const) : undefined,
   "aria-labelledby": own.labelable === false && !own.ariaLabel ? ctx?.labelId : undefined
 });
+
+/**
+ * Atributos de campo de un control nativo (checkbox, switch, radio, range): los `aria-*` propios ganan,
+ * después `invalid`/`required` y por último el `CapyField`. Con `takeId: false` no toma el id del campo:
+ * los radios de un grupo comparten el campo y no pueden repetir id (se nombran con su propio texto).
+ */
+export const nativeFieldProps = (
+  ctx: CapyFieldContextValue | null,
+  own: {
+    id?: string;
+    describedBy?: string;
+    invalid?: boolean;
+    required?: boolean;
+    ariaInvalid?: AriaAttributes["aria-invalid"];
+    ariaRequired?: AriaAttributes["aria-required"];
+    takeId?: boolean;
+  }
+) => {
+  const base = fieldControlProps(ctx, {
+    id: own.id,
+    describedBy: own.describedBy,
+    invalid: own.invalid,
+    required: own.required
+  });
+  return {
+    id: own.takeId === false ? own.id : base.id,
+    "aria-describedby": base["aria-describedby"],
+    "aria-invalid": own.ariaInvalid ?? base["aria-invalid"],
+    "aria-required": own.ariaRequired ?? base["aria-required"]
+  };
+};
 
 /** Asigna un nodo a una ref (función u objeto); sirve para combinar la ref propia con la del usuario. */
 export const assignRef = <T>(ref: Ref<T> | undefined, node: T | null): void => {

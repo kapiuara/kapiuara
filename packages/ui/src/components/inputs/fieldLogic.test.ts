@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { assignRef, fieldControlProps, fieldIds, joinIds } from "./fieldLogic";
+import { assignRef, fieldControlProps, fieldIds, joinIds, nativeFieldProps } from "./fieldLogic";
 
 describe("joinIds", () => {
   it("suma ids sin vacíos ni repetidos, en orden", () => {
@@ -64,6 +64,34 @@ describe("fieldControlProps", () => {
       "aria-required": undefined,
       "aria-labelledby": undefined
     });
+  });
+});
+
+describe("nativeFieldProps", () => {
+  const ctx = { controlId: "f1", labelId: "f1-label", helpId: "f1-help", required: true, invalid: true };
+
+  it("toma id, ayuda, invalid y required del campo", () => {
+    expect(nativeFieldProps(ctx, {})).toEqual({
+      id: "f1",
+      "aria-describedby": "f1-help",
+      "aria-invalid": true,
+      "aria-required": true
+    });
+  });
+
+  it("los aria-* propios ganan sobre invalid/required, y éstos sobre el campo", () => {
+    expect(nativeFieldProps(ctx, { invalid: false, required: false })).toMatchObject({
+      "aria-invalid": undefined,
+      "aria-required": undefined
+    });
+    expect(
+      nativeFieldProps(ctx, { invalid: true, ariaInvalid: "grammar", ariaRequired: "false" })
+    ).toMatchObject({ "aria-invalid": "grammar", "aria-required": "false" });
+  });
+
+  it("con takeId: false no toma el id del campo (radios de un grupo)", () => {
+    expect(nativeFieldProps(ctx, { takeId: false }).id).toBeUndefined();
+    expect(nativeFieldProps(ctx, { takeId: false, id: "r1" }).id).toBe("r1");
   });
 });
 

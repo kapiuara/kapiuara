@@ -1,0 +1,44 @@
+# ds-forms
+
+## Objective
+
+Every form control of `@capy/ui` speaks the same field contract, so a host (ucugestión first) can wire any of them to a form library and get labels, errors and native submission for free.
+
+## Problem
+
+- Only 6 inputs read `CapyField` state (Input, Textarea, Select, DatePicker, DateRangePicker, Autocomplete).
+- Checkbox, Switch, Slider, Segmented, Radio, Rating and FileUpload have no `invalid`/`aria-invalid` and no `onBlur`; Checkbox, Switch, Slider and Segmented have no `name`, so they never reach a native `FormData`.
+- `odd/tasks/ui-forms-audit.md` left the `CapyForm` validation API open.
+
+## Decision on `CapyForm`
+
+No validation engine inside the DS. Validation belongs to the host (react-hook-form or plain state): a DS-owned engine would duplicate it, add API surface and clash with the zero-dependency rule. The DS guarantees the contract instead: every control takes `name`, `onBlur`, `ref` to the focusable element, `invalid`/`required` (directly or from `CapyField`), and value inputs keep `onChange(value)`. The README documents the react-hook-form wiring (`register` for native wrappers, `Controller` for value inputs). Revisit only if two hosts need the same form-level behavior.
+
+## Scope
+
+- T1 Field contract on Checkbox, Switch, Radio (native wrappers): `name`, `onBlur`, `aria-invalid`/`aria-required`/`aria-describedby` from `CapyField` context or props.
+- T2 Field contract on Slider, Segmented, Rating, FileUpload (value inputs): same, plus native form participation (hidden input or native control carrying `name`/value) where the control is not a native input.
+- T3 README "Formularios" section with react-hook-form wiring + update `ui-forms-audit.md` to close the open item with the decision above.
+
+## Constraints
+
+- Zero new runtime deps; no react-hook-form in dependencies (docs only).
+- Existing props and behavior unchanged; `CapyField` context wins only when the prop is absent (same precedence as the existing 6 inputs, `fieldControlProps`).
+
+## Delivery
+
+Single PR. Route: delegated writer (2+ non-trivial files).
+
+## Checks
+
+`pnpm check` and `pnpm build` from `capy/`, green; DOM tests with `renderSuave` + axe for each touched control.
+
+## Tasks
+
+- [x] T1 native wrappers
+- [ ] T2 value inputs
+- [ ] T3 docs + close audit item
+
+## Progress / evidence
+
+- T1 (delegated writer): `feat(ui): contrato de campo en checkbox, switch y radio`. New pure helper `nativeFieldProps` (fieldLogic) shared by `checkControl` and `CapySwitch`; new `invalid` prop. Radio does not take the field id (a group shares one field; it is named by its own `label`). RED: `fieldContract.test.tsx` 7 failed / 3 passed before the change; GREEN 10/10. `pnpm check` in `@capy/ui`: 120 files, 1161 tests passed.

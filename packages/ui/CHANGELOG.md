@@ -5,6 +5,15 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: contrato de campo en controles de selección (sin ruptura)
+
+- `CapyCheckbox`, `CapySwitch` y `CapyRadio` leen el `CapyField` que los envuelve: ayuda
+  (`aria-describedby`), `aria-invalid` (con `status="err"`) y `aria-required`; el checkbox y el switch
+  también toman su id, así el label del campo los nombra. El radio no toma el id (los de un grupo
+  comparten el campo) y se nombra con su `label`.
+- Nueva prop `invalid?: boolean` en los tres. Precedencia: `aria-*` propios > `invalid`/`required` >
+  `CapyField`. `name`, `onBlur` y `ref` siguen yendo al `<input>` nativo.
+
 ### Agregado: `CapyLocaleProvider` (sin ruptura)
 
 - `CapyLocaleProvider` (`locale`, `labels`), `useLabels`, `useCapyLocale` y los tipos `CapyLabelRegistry`,
