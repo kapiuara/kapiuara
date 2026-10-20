@@ -1,0 +1,68 @@
+import { screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderSuave } from "../../test/renderSuave";
+import { CapyCollapsiblePanel, CapyCollapsiblePanelStripItem } from "./CapyCollapsiblePanel";
+
+const Panel = (props: Partial<Parameters<typeof CapyCollapsiblePanel>[0]>) => (
+  <CapyCollapsiblePanel
+    header={<b>Detalle</b>}
+    strip={<CapyCollapsiblePanelStripItem icon={<span />} label="Notas" active />}
+    {...props}
+  >
+    <p>Contenido del panel</p>
+  </CapyCollapsiblePanel>
+);
+
+describe("CapyCollapsiblePanel (DOM)", () => {
+  it("es un aside nombrado; expandido muestra el cuerpo y el botón de plegar", () => {
+    renderSuave(<Panel />);
+    const aside = screen.getByRole("complementary", { name: "Panel lateral" });
+    expect(aside).toHaveTextContent("Contenido del panel");
+    expect(screen.getByRole("button", { name: "Plegar panel" })).toBeInTheDocument();
+  });
+
+  it("plegar muestra la tira y el foco pasa al botón de desplegar (no se pierde)", async () => {
+    const onToggle = vi.fn();
+    const { user } = renderSuave(<Panel onToggle={onToggle} />);
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    expect(onToggle).toHaveBeenLastCalledWith(true);
+    expect(screen.queryByText("Contenido del panel")).not.toBeInTheDocument();
+    const expand = screen.getByRole("button", { name: "Desplegar panel" });
+    expect(expand).toHaveFocus();
+    expect(screen.getByRole("button", { name: "Notas" })).toHaveAttribute("aria-pressed", "true");
+    await user.keyboard("{Enter}");
+    expect(onToggle).toHaveBeenLastCalledWith(false);
+    expect(screen.getByRole("button", { name: "Plegar panel" })).toHaveFocus();
+  });
+
+  it("controlado: sin cambiar collapsed no se pliega", async () => {
+    const onToggle = vi.fn();
+    const { user } = renderSuave(<Panel collapsed={false} onToggle={onToggle} />);
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    expect(onToggle).toHaveBeenCalledWith(true);
+    expect(screen.getByText("Contenido del panel")).toBeInTheDocument();
+  });
+
+  it("el ítem de la tira llama onClick y tiene tooltip con su label", async () => {
+    const onClick = vi.fn();
+    const { user } = renderSuave(
+      <Panel
+        defaultCollapsed
+        strip={<CapyCollapsiblePanelStripItem icon={<span />} label="Adjuntos" onClick={onClick} />}
+      />
+    );
+    const item = screen.getByRole("button", { name: "Adjuntos" });
+    expect(item).toHaveAttribute("aria-pressed", "false");
+    expect(item).toHaveAccessibleDescription("Adjuntos");
+    await user.click(item);
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("no tiene violaciones de axe (expandido y plegado)", async () => {
+    const { container, rerender } = renderSuave(<Panel />);
+    expect(await axe(container)).toHaveNoViolations();
+    rerender(<Panel collapsed />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

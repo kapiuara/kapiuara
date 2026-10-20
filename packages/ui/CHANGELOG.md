@@ -9,6 +9,9 @@ deprecados: TypeScript marca cada uso a migrar.
 
 - `CapyDropdown`: el `listbox` no tenía nombre accesible (axe `aria-input-field-name`). Ahora toma el del chip
   (`aria-labelledby`) y el chip apunta al menú abierto con `aria-controls`.
+- `CapyCollapsiblePanel` y `CapyContextPanel`: al plegar o desplegar, el botón que se tocaba se reemplaza
+  por su contraparte y el foco se perdía (quedaba en `body`). Ahora el foco pasa al botón nuevo
+  (Desplegar/Plegar).
 
 ### Cambiado: handlers del consumidor encadenados con `preventDefault`
 

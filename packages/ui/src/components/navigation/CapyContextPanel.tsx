@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -245,8 +246,17 @@ export const CapyContextPanel = ({
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const asideRef = useRef<HTMLElement>(null);
   const isCollapsed = resolveCollapsed(collapsed, inner);
+  // The toggle button is replaced when the panel folds/unfolds: move focus to its counterpart.
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const refocusToggle = useRef(false);
+  useEffect(() => {
+    if (!refocusToggle.current) return;
+    refocusToggle.current = false;
+    toggleRef.current?.focus();
+  }, [isCollapsed]);
 
   const toggle = (next: boolean) => {
+    refocusToggle.current = true;
     if (collapsed === undefined) setInner(next);
     onToggle?.(next);
     if (next) onCollapse?.();
@@ -290,6 +300,7 @@ export const CapyContextPanel = ({
         aria-label={ariaLabel}
       >
         <button
+          ref={toggleRef}
           type="button"
           className="capy-paneltoggle"
           onClick={() => toggle(false)}
@@ -333,6 +344,7 @@ export const CapyContextPanel = ({
           {actions}
           {canCollapse({ collapsed, defaultCollapsed, onToggle, onCollapse }) && (
             <button
+              ref={toggleRef}
               type="button"
               className="capy-paneltoggle"
               onClick={() => toggle(true)}
