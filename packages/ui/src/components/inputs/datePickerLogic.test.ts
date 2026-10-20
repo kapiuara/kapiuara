@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   buildDays,
   calendarDayLabel,
+  calendarNames,
   calendarRows,
   DEFAULT_CALENDAR_LABELS,
+  localizedCalendarLabels,
+  MESES,
+  WEEKDAY_NAMES,
+  WEEKDAYS,
   formatValue,
   maskInput,
   monthTitle,
@@ -159,6 +164,21 @@ describe("calendarDayLabel / calendarRows / sameMonth", () => {
     expect(calendarDayLabel(new Date(2026, 9, 19), labels)).toBe("mon 19 de OCTUBRE de 2026");
   });
 
+  it("con un locale no castellano usa Intl (sin el molde con ' de ')", () => {
+    const label = calendarDayLabel(new Date(2026, 9, 19), DEFAULT_CALENDAR_LABELS, "en");
+    expect(label).toBe("Monday, October 19, 2026");
+    expect(label).not.toContain(" de ");
+  });
+
+  it("en castellano (o con locale inválido) mantiene el molde actual", () => {
+    const d = new Date(2026, 9, 19);
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "es")).toBe("lunes 19 de octubre de 2026");
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "es-AR")).toBe("lunes 19 de octubre de 2026");
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "no es un locale")).toBe(
+      "lunes 19 de octubre de 2026"
+    );
+  });
+
   it("parte la grilla de 42 celdas en 6 semanas de 7", () => {
     const rows = calendarRows(buildDays(2026, 9));
     expect(rows).toHaveLength(6);
@@ -168,5 +188,53 @@ describe("calendarDayLabel / calendarRows / sameMonth", () => {
   it("sameMonth compara año y mes", () => {
     expect(sameMonth(new Date(2026, 9, 1), new Date(2026, 9, 31))).toBe(true);
     expect(sameMonth(new Date(2026, 9, 1), new Date(2025, 9, 1))).toBe(false);
+  });
+});
+
+describe("calendarNames (Intl)", () => {
+  it("en `es` coincide exacto con las constantes", () => {
+    const es = calendarNames("es");
+    expect(es.months).toEqual(MESES);
+    expect(es.weekdays).toEqual(WEEKDAYS);
+    expect(es.weekdayNames).toEqual(WEEKDAY_NAMES);
+  });
+  it("deriva meses y días del locale, lunes primero", () => {
+    const en = calendarNames("en");
+    expect(en.months[0]).toBe("January");
+    expect(en.months[11]).toBe("December");
+    expect(en.weekdays).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
+    expect(en.weekdayNames[0]).toBe("Monday");
+    expect(en.weekdayNames[6]).toBe("Sunday");
+  });
+  it("sin locale o con uno inválido usa `es`; cachea por locale", () => {
+    expect(calendarNames().months).toEqual(MESES);
+    expect(calendarNames("no es un locale").months).toEqual(MESES);
+    expect(calendarNames("en")).toBe(calendarNames("en"));
+  });
+  it("localizedCalendarLabels: defaults sin locale, nombres del locale con el resto del copy", () => {
+    expect(localizedCalendarLabels()).toBe(DEFAULT_CALENDAR_LABELS);
+    const en = localizedCalendarLabels("en");
+    expect(en.months[9]).toBe("October");
+    expect(en.openPicker).toBe(DEFAULT_CALENDAR_LABELS.openPicker);
+    expect(localizedCalendarLabels("en")).toBe(en);
+  });
+});
+
+describe("calendario gregoriano y dígitos latinos", () => {
+  const gregory = (locale: string) =>
+    new Intl.DateTimeFormat(locale, {
+      month: "long",
+      timeZone: "UTC",
+      calendar: "gregory",
+      numberingSystem: "latn"
+    }).format(Date.UTC(2024, 0, 1));
+  it("los meses salen del calendario gregoriano aunque el locale use otro (fa-IR)", () => {
+    expect(calendarNames("fa-IR").months[0]).toBe(gregory("fa-IR"));
+    expect(calendarNames("ar-SA").months[0]).toBe(gregory("ar-SA"));
+  });
+  it("el nombre de cada día usa el año gregoriano con dígitos latinos", () => {
+    const d = new Date(2026, 9, 19);
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "fa-IR")).toContain("2026");
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "ar-SA")).toContain("2026");
   });
 });

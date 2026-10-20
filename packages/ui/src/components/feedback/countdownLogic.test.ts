@@ -10,6 +10,7 @@ import {
   bucketFor,
   chipText,
   describe as describeRemaining,
+  type CountdownLabels,
   formatClock,
   formatDuration,
   parseTarget,
@@ -176,5 +177,53 @@ suite("describe", () => {
   });
   it("NaN da cadena vacía", () => {
     expect(describeRemaining(Number.NaN)).toBe("");
+  });
+});
+
+const EN_LABELS: CountdownLabels = {
+  overdue: "Overdue",
+  overduePrefix: "Overdue by",
+  remainingPrefix: "Remaining:",
+  day: { one: "day", other: "days" },
+  hour: { one: "hour", other: "hours" },
+  minute: { one: "minute", other: "minutes" },
+  second: { one: "second", other: "seconds" },
+  conjunction: "and",
+  lessThanSecond: "less than 1 second"
+};
+
+suite("formatDuration con locale", () => {
+  it("unidades y conjunción desde las etiquetas, plural por Intl.PluralRules", () => {
+    expect(formatDuration(DAY_MS + HOUR_MS, EN_LABELS, "en")).toBe("1 day and 1 hour");
+    expect(formatDuration(2 * MINUTE_MS, EN_LABELS, "en")).toBe("2 minutes");
+  });
+  it("elige la categoría plural del locale (few/many) y cae en `other` si falta", () => {
+    const pl: CountdownLabels = {
+      ...DEFAULT_LABELS,
+      second: { one: "sekunda", few: "sekundy", many: "sekund", other: "sekundy" }
+    };
+    expect(formatDuration(2 * SECOND_MS, pl, "pl")).toBe("2 sekundy");
+    expect(formatDuration(5 * SECOND_MS, pl, "pl")).toBe("5 sekund");
+    expect(formatDuration(1_000_000 * DAY_MS, DEFAULT_LABELS, "es")).toBe("1000000 días");
+  });
+  it("un locale inválido no rompe: usa las reglas de `es`", () => {
+    expect(formatDuration(SECOND_MS, DEFAULT_LABELS, "no es un locale")).toBe("1 segundo");
+  });
+  it("describe usa las etiquetas y el locale", () => {
+    expect(describeRemaining(500, EN_LABELS, "en")).toBe("Remaining: less than 1 second");
+    expect(describeRemaining(-HOUR_MS, EN_LABELS, "en")).toBe("Overdue by 1 hour");
+  });
+});
+
+suite("plural coherente con las palabras", () => {
+  it("con las unidades por defecto (castellano) el plural sigue a `es`, no al locale", () => {
+    expect(formatDuration(21 * SECOND_MS, DEFAULT_LABELS, "ru")).toBe("21 segundos");
+    expect(describeRemaining(21 * MINUTE_MS, DEFAULT_LABELS, "ru")).toBe("Faltan 21 minutos");
+  });
+  it("las seis claves nuevas son opcionales: se completan con los defaults", () => {
+    const legacy: CountdownLabels = { overdue: "Off", overduePrefix: "Off by", remainingPrefix: "Left" };
+    expect(describeRemaining(HOUR_MS, legacy)).toBe("Left 1 hora");
+    expect(describeRemaining(500, legacy)).toBe("Left menos de 1 segundo");
+    expect(formatDuration(HOUR_MS + MINUTE_MS, legacy)).toBe("1 hora y 1 minuto");
   });
 });
