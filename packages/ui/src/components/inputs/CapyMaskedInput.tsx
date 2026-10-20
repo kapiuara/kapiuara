@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState, type ChangeEvent, type Ref } from "react";
 import { CapyInput, type CapyInputProps } from "./CapyInput";
 import { assignRef } from "./fieldLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import {
   caretForSignificant,
   countSignificant,
@@ -101,8 +102,15 @@ export type CapyCuitInputProps = MaskedBaseProps & {
   defaultValue?: string;
   /** Se llama con los dígitos y si el CUIT está completo y con dígito verificador correcto. */
   onValueChange?: (digits: string, valid: boolean) => void;
-  /** Ayuda que se muestra cuando el CUIT está completo pero el dígito verificador no cierra. */
+  /** Ayuda que se muestra cuando el CUIT está completo pero el dígito verificador no cierra. Gana sobre `invalid` de la clave `cuitInput`. */
   invalidMessage?: string;
+};
+
+/** Textos del CUIT (clave `cuitInput` del provider; por instancia se pisa con `invalidMessage`, porque `labels` es el de `CapyInput`). */
+export type CapyCuitInputLabels = { invalid: string };
+
+export const DEFAULT_CUIT_INPUT_LABELS: CapyCuitInputLabels = {
+  invalid: "CUIT inválido: revisa el dígito verificador"
 };
 
 /**
@@ -115,7 +123,7 @@ export const CapyCuitInput = ({
   defaultValue = "",
   onValueChange,
   onChange,
-  invalidMessage = "CUIT inválido: revisá el dígito verificador",
+  invalidMessage,
   status,
   help,
   label,
@@ -123,6 +131,7 @@ export const CapyCuitInput = ({
   placeholder = "20-12345678-9",
   ...rest
 }: CapyCuitInputProps) => {
+  const tx = useLabels("cuitInput", DEFAULT_CUIT_INPUT_LABELS);
   const [inner, setInner] = useState(() => onlyDigits(defaultValue, CUIT_DIGITS));
   const digits = value !== undefined ? onlyDigits(value, CUIT_DIGITS) : inner;
   const invalid = digits.length === CUIT_DIGITS && !isValidCuit(digits);
@@ -134,7 +143,7 @@ export const CapyCuitInput = ({
       {...rest}
       ref={setRef}
       label={label}
-      help={wraps && invalid ? invalidMessage : help}
+      help={wraps && invalid ? (invalidMessage ?? tx.invalid) : help}
       status={status ?? (invalid ? "err" : undefined)}
       value={formatCuit(digits)}
       placeholder={placeholder}

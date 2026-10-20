@@ -89,12 +89,16 @@
   --capy-z-popover: 1800; /* popovers interactivos (annotation) */
   --capy-z-toast: 2000; /* toasts */
   --capy-z-tooltip: 2100; /* tooltips (lo más alto) */
+  /* Color de marca. ink / soft / border se derivan de --capy-primary con color-mix, así un acento
+     propio (useCapyTheme o un --capy-primary en la raíz) recolorea todo. Las proporciones dejan el
+     violeta por defecto igual que los hex de antes (ΔE OKLab < 0,02: #4345c4, #ecebfb, #cfd0f6).
+     Igual que el anillo, se resuelven en .capy-suave: redefinir --capy-primary más abajo no los cambia. */
   --capy-primary: #5457e0;
-  --capy-primary-ink: #4345c4;
-  --capy-primary-soft: #ecebfb;
+  --capy-primary-ink: color-mix(in oklab, var(--capy-primary) 89%, #000);
+  --capy-primary-soft: color-mix(in srgb, var(--capy-primary) 12%, var(--capy-card));
   --capy-primary-fg: #fff;
   --capy-primary-bg: var(--capy-primary-soft);
-  --capy-primary-border: #cfd0f6;
+  --capy-primary-border: color-mix(in srgb, var(--capy-primary) 28%, var(--capy-card));
   --capy-ink: #342f4a;
   --capy-ink-2: #4a4766;
   --capy-ink-3: #6b688a;
@@ -212,12 +216,14 @@
   --capy-shadow-fab-label: 0 6px 16px rgba(20, 16, 40, 0.22);
   --capy-shadow-fab-act: 0 6px 16px rgba(60, 55, 110, 0.16);
   /* Sombras teñidas de primario / peligro (botones, FAB, grow-from-button). */
-  --capy-shadow-primary: 0 4px 12px rgba(84, 87, 224, 0.25);
-  --capy-shadow-primary-hover: 0 6px 16px rgba(84, 87, 224, 0.32);
+  --capy-shadow-primary: 0 4px 12px color-mix(in srgb, var(--capy-primary) 25%, transparent);
+  --capy-shadow-primary-hover: 0 6px 16px color-mix(in srgb, var(--capy-primary) 32%, transparent);
   --capy-shadow-danger: 0 4px 12px rgba(176, 34, 64, 0.22);
-  --capy-shadow-fab: 0 4px 12px rgba(84, 87, 224, 0.3);
-  --capy-shadow-fab-main: 0 10px 28px rgba(84, 87, 224, 0.42);
-  --capy-shadow-shape: 0 4px 8px rgba(84, 87, 224, 0.26), 0 10px 24px rgba(84, 87, 224, 0.2);
+  --capy-shadow-fab: 0 4px 12px color-mix(in srgb, var(--capy-primary) 30%, transparent);
+  --capy-shadow-fab-main: 0 10px 28px color-mix(in srgb, var(--capy-primary) 42%, transparent);
+  --capy-shadow-shape:
+    0 4px 8px color-mix(in srgb, var(--capy-primary) 26%, transparent),
+    0 10px 24px color-mix(in srgb, var(--capy-primary) 20%, transparent);
   --capy-shadow-shape-open: 0 18px 44px rgba(60, 55, 110, 0.24);
   /* Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema.
      Se resuelve en .capy-suave: un --capy-primary redefinido más abajo en el árbol no lo cambia
@@ -3237,12 +3243,13 @@
   --capy-tab: #2a2539;
   --capy-sk-base: #2a2539;
   --capy-sk-shine: #3a3450;
+  /* Derivados del primario como en claro (violeta por defecto ≈ #b9bbff, #2e2a47, #4a4690). */
   --capy-primary: #8487f2;
-  --capy-primary-ink: #b9bbff;
-  --capy-primary-soft: #2e2a47;
+  --capy-primary-ink: color-mix(in oklab, var(--capy-primary) 57%, #fff);
+  --capy-primary-soft: color-mix(in oklab, var(--capy-primary) 16%, var(--capy-card));
   --capy-primary-fg: #14121d;
   --capy-primary-bg: var(--capy-primary-soft);
-  --capy-primary-border: #4a4690;
+  --capy-primary-border: color-mix(in oklab, var(--capy-primary) 66%, #000);
   --capy-ink: #ece9f7;
   --capy-ink-2: #cdc9e2;
   --capy-ink-3: #b4afca;

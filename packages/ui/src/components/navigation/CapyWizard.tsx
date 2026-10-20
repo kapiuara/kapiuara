@@ -3,6 +3,7 @@ import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { CapyButton } from "../inputs/CapyButton";
 import { canJumpTo, clampStep, resolveAdvance } from "./wizardLogic";
 import { joinClasses } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyWizardStep = {
   title: string;
@@ -14,6 +15,15 @@ export type CapyWizardStep = {
 
 export type CapyWizardOrientation = "horizontal" | "vertical";
 
+export type CapyWizardLabels = { finish: string; cancel: string; back: string; next: string };
+
+export const DEFAULT_WIZARD_LABELS: CapyWizardLabels = {
+  finish: "Finalizar",
+  cancel: "Cancelar",
+  back: "Atrás",
+  next: "Siguiente"
+};
+
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
 export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   steps: CapyWizardStep[];
@@ -21,10 +31,13 @@ export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   onFinish?: () => void;
   /** Se dispara con el botón del primer paso. */
   onCancel?: () => void;
+  /** Contenido del botón final; gana sobre `labels.finish`. Lo mismo `cancelLabel`, `backLabel` y `nextLabel`. */
   finishLabel?: ReactNode;
   cancelLabel?: ReactNode;
   backLabel?: ReactNode;
   nextLabel?: ReactNode;
+  /** Textos fijos de los botones (clave `wizard`). */
+  labels?: Partial<CapyWizardLabels>;
   /** Paso actual (controlado). Si se omite, el wizard maneja su propio estado. */
   step?: number;
   /** Paso inicial no controlado. */
@@ -35,6 +48,9 @@ export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
 
 const ICON = { size: 15, strokeWidth: 2.2 } as const;
 
+// Sólo `undefined` cae al label: un `null` explícito sigue sin renderizar nada.
+const orLabel = (prop: ReactNode, fallback: string): ReactNode => (prop === undefined ? fallback : prop);
+
 /**
  * Form por pasos, inline (para modal, metelo dentro de un modal). Sólo se retrocede por click
  * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar".
@@ -44,16 +60,18 @@ export const CapyWizard = ({
   orientation = "horizontal",
   onFinish,
   onCancel,
-  finishLabel = "Finalizar",
-  cancelLabel = "Cancelar",
-  backLabel = "Atrás",
-  nextLabel = "Siguiente",
+  finishLabel,
+  cancelLabel,
+  backLabel,
+  nextLabel,
+  labels,
   step,
   defaultStep = 0,
   onStepChange,
   className,
   ...rest
 }: CapyWizardProps) => {
+  const tx = useLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
   const [inner, setInner] = useState(defaultStep);
   const i = clampStep(step ?? inner, steps.length);
   const current = steps[i];
@@ -81,20 +99,20 @@ export const CapyWizard = ({
     <div className="capy-wz__nav">
       <CapyButton onClick={i === 0 ? onCancel : () => go(i - 1)}>
         {i === 0 ? (
-          cancelLabel
+          orLabel(cancelLabel, tx.cancel)
         ) : (
           <>
             <ChevronLeft {...ICON} />
-            {backLabel}
+            {orLabel(backLabel, tx.back)}
           </>
         )}
       </CapyButton>
       <CapyButton variant="primary" onClick={advance}>
         {last ? (
-          finishLabel
+          orLabel(finishLabel, tx.finish)
         ) : (
           <>
-            {nextLabel}
+            {orLabel(nextLabel, tx.next)}
             <ChevronRight {...ICON} />
           </>
         )}
