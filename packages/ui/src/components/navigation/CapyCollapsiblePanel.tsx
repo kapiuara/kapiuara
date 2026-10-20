@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type ButtonHTMLAttributes,
@@ -89,16 +89,19 @@ export const CapyCollapsiblePanel = ({
   const isCollapsed = collapsed ?? inner;
   // The fold button is replaced when the panel toggles: move focus to its counterpart.
   const foldRef = useRef<HTMLButtonElement>(null);
-  const refocusFold = useRef(false);
-  useEffect(() => {
-    if (!refocusFold.current) return;
-    refocusFold.current = false;
-    foldRef.current?.focus();
-  }, [isCollapsed]);
+  // Pedido de foco del último toggle del usuario (`next` = estado pedido). Siempre provoca un render: en el
+  // layout effect siguiente se enfoca el botón nuevo sólo si el estado cambió de verdad (un padre controlado
+  // puede rechazarlo) y el pedido se descarta igual, así un cambio programático posterior no roba el foco.
+  const [refocusFold, setRefocusFold] = useState<{ next: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!refocusFold) return;
+    if (isCollapsed === refocusFold.next) foldRef.current?.focus();
+    setRefocusFold(null);
+  }, [refocusFold, isCollapsed]);
 
   const toggle = () => {
     const next = !isCollapsed;
-    refocusFold.current = true;
+    setRefocusFold({ next });
     if (collapsed === undefined) setInner(next);
     onToggle?.(next);
   };

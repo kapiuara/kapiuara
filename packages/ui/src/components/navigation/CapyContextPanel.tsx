@@ -1,5 +1,5 @@
 import {
-  useEffect,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -248,15 +248,18 @@ export const CapyContextPanel = ({
   const isCollapsed = resolveCollapsed(collapsed, inner);
   // The toggle button is replaced when the panel folds/unfolds: move focus to its counterpart.
   const toggleRef = useRef<HTMLButtonElement>(null);
-  const refocusToggle = useRef(false);
-  useEffect(() => {
-    if (!refocusToggle.current) return;
-    refocusToggle.current = false;
-    toggleRef.current?.focus();
-  }, [isCollapsed]);
+  // Pedido de foco del último toggle del usuario (`next` = estado pedido). Siempre provoca un render: en el
+  // layout effect siguiente se enfoca el botón nuevo sólo si el estado cambió de verdad (un padre controlado
+  // puede rechazarlo) y el pedido se descarta igual, así un cambio programático posterior no roba el foco.
+  const [refocusToggle, setRefocusToggle] = useState<{ next: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!refocusToggle) return;
+    if (isCollapsed === refocusToggle.next) toggleRef.current?.focus();
+    setRefocusToggle(null);
+  }, [refocusToggle, isCollapsed]);
 
   const toggle = (next: boolean) => {
-    refocusToggle.current = true;
+    setRefocusToggle({ next });
     if (collapsed === undefined) setInner(next);
     onToggle?.(next);
     if (next) onCollapse?.();
