@@ -127,6 +127,19 @@ export const matchTypeahead = (
   return null;
 };
 
+/** Teclas que maneja `treeKeyAction` (fuente única: el componente las previene aunque no hagan nada). */
+export const TREE_KEYS: ReadonlySet<string> = new Set([
+  "ArrowUp",
+  "ArrowDown",
+  "ArrowLeft",
+  "ArrowRight",
+  "Home",
+  "End",
+  "Enter",
+  " ",
+  "*"
+]);
+
 /** Qué hace una tecla sobre el nodo enfocado (WAI-ARIA APG, Tree View); `null` si no le corresponde. */
 export const treeKeyAction = ({
   key,

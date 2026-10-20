@@ -15,7 +15,8 @@ deprecados: TypeScript marca cada uso a migrar.
   `role="alert"` enlazado por `aria-describedby`.
 - Contrato de campo: `name` (un `<input type="hidden">` por valor), `onBlur` cuando el foco sale de todo el
   control, `ref` al input de texto, `invalid`/`required` y `CapyField`. Textos en la clave `tagInput`
-  (`DEFAULT_TAG_INPUT_LABELS`; el × se nombra "Quitar {etiqueta}"). Lógica pura en `tagInputLogic.ts`.
+  (`DEFAULT_TAG_INPUT_LABELS`; el × se nombra "Quitar {etiqueta}"). Lógica pura en `tagInputLogic.ts`
+  (interna: sus helpers no se exportan).
 
 ### Agregado: `CapyTree` (sin ruptura)
 
@@ -27,8 +28,10 @@ deprecados: TypeScript marca cada uso a migrar.
   `selected` controlados o no (`defaultExpanded`/`defaultSelected`, `onExpandedChange`, `onSelect(ids, node)`),
   `multiple` (`aria-multiselectable`), `renderLabel` para contenido rico y carga diferida con `onExpand` +
   `hasChildren`/`loading` (spinner y `aria-busy`): `onExpand` se llama sólo para un nodo sin `children`
-  cargados que no esté `loading` (para seguir cada expansión, `onExpandedChange`). Textos en la clave `tree` (`DEFAULT_TREE_LABELS`).
-  Lógica pura en `treeLogic.ts`.
+  cargados que no esté `loading` (para seguir cada expansión, `onExpandedChange`). Si la carga falla, el
+  consumidor vuelve a poner `loading: false` (sin `children`) para que el nodo pueda reintentar. Enter/Espacio
+  sobre controles dentro de `renderLabel` se activan de forma nativa. Textos en la clave `tree` (`DEFAULT_TREE_LABELS`).
+  Lógica pura en `treeLogic.ts` (interna: sus helpers no se exportan; sólo el tipo `CapyTreeNode`).
 
 ### Corregido: accesibilidad detectada por los tests DOM (sin ruptura)
 

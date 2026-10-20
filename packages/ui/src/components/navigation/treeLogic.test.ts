@@ -5,6 +5,7 @@ import {
   isExpandable,
   matchTypeahead,
   needsChildren,
+  TREE_KEYS,
   resolveTabStop,
   toggleExpandedId,
   toggleSelectedId,
@@ -45,6 +46,14 @@ describe("isExpandable", () => {
     expect(isExpandable(NODES[2]!)).toBe(true);
     expect(isExpandable(NODES[3]!)).toBe(false);
     expect(isExpandable({ id: "x", label: "X", children: [] })).toBe(false);
+  });
+});
+
+describe("TREE_KEYS", () => {
+  it("lists every key treeKeyAction handles", () => {
+    expect([...TREE_KEYS].sort()).toEqual(
+      ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " ", "*"].sort()
+    );
   });
 });
 
