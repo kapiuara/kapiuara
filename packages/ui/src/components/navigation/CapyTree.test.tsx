@@ -249,4 +249,75 @@ describe("CapyTree (DOM)", () => {
     expect(item("Rectorado")).toHaveAttribute("aria-selected", "false");
     expect(item("Biblioteca")).toHaveAttribute("aria-selected", "true");
   });
+
+  it("a focused disabled parent neither expands nor collapses from the keyboard", async () => {
+    const onExpandedChange = vi.fn();
+    const onExpand = vi.fn();
+    const disabledNodes: CapyTreeNode[] = [
+      { id: "cerrado", label: "Cerrado", disabled: true, hasChildren: true },
+      { id: "abierto", label: "Abierto", disabled: true, children: [{ id: "h", label: "Hijo" }] }
+    ];
+    const { user } = renderSuave(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={disabledNodes}
+        defaultExpanded={["abierto"]}
+        onExpandedChange={onExpandedChange}
+        onExpand={onExpand}
+      />
+    );
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(item("Cerrado")).toHaveAttribute("aria-expanded", "false");
+    await user.keyboard("{ArrowDown}{ArrowLeft}");
+    expect(item("Abierto")).toHaveAttribute("aria-expanded", "true");
+    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(onExpand).not.toHaveBeenCalled();
+  });
+
+  it("* does not duplicate ids already expanded", async () => {
+    const onExpandedChange = vi.fn();
+    const { user } = renderSuave(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={NODES}
+        defaultExpanded={["fac"]}
+        onExpandedChange={onExpandedChange}
+      />
+    );
+    await user.tab();
+    await user.keyboard("*");
+    expect(onExpandedChange).toHaveBeenLastCalledWith(["fac", "rect"]);
+  });
+
+  it("Enter/Space on interactive content from renderLabel activate it natively", async () => {
+    const onAction = vi.fn();
+    const onSelect = vi.fn();
+    const { user } = renderSuave(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={[{ id: "bib", label: "Biblioteca" }]}
+        onSelect={onSelect}
+        renderLabel={(node) => (
+          <>
+            {node.label}
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onAction();
+              }}
+            >
+              Ver
+            </button>
+          </>
+        )}
+      />
+    );
+    screen.getByRole("button", { name: "Ver" }).focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onAction).toHaveBeenCalledTimes(2);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
 });

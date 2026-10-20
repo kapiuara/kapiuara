@@ -17,8 +17,8 @@ import {
   isExpandable,
   matchTypeahead,
   needsChildren,
+  TREE_KEYS,
   resolveTabStop,
-  toggleExpandedId,
   toggleSelectedId,
   treeKeyAction,
   type CapyTreeNode
@@ -49,6 +49,8 @@ export type CapyTreeProps = Omit<
   /**
    * Pide los hijos de un nodo diferido: se dispara al expandir un nodo con `hasChildren`, sin `children` y que
    * no esté `loading`. No se repite para un nodo ya cargado (para seguir cada expansión, `onExpandedChange`).
+   * Si la carga falla, el consumidor tiene que volver a poner `loading: false` (sin `children`) para que el
+   * nodo pueda reintentar al expandirse de nuevo.
    */
   onExpand?: (node: CapyTreeNode) => void;
   /** Controlado: ids seleccionados. */
@@ -59,7 +61,11 @@ export type CapyTreeProps = Omit<
   onSelect?: (selected: string[], node: CapyTreeNode) => void;
   /** Varios seleccionados a la vez (`aria-multiselectable`): Espacio/Enter/clic alternan. */
   multiple?: boolean;
-  /** Contenido rico del nodo (ícono, contador…). El nombre accesible sale de lo que renderiza. */
+  /**
+   * Contenido rico del nodo (ícono, contador…). El nombre accesible sale de lo que renderiza. Si incluye
+   * controles (un botón, un enlace), Enter/Espacio y el type-ahead sobre ellos no los toma el árbol: se activan
+   * de forma nativa. Un clic en ellos sí llega a la fila (que selecciona): usa `stopPropagation` para evitarlo.
+   */
   renderLabel?: (node: CapyTreeNode) => ReactNode;
   /** Textos fijos (clave `tree`). */
   labels?: Partial<CapyTreeLabels>;
@@ -68,19 +74,6 @@ export type CapyTreeProps = Omit<
 
 /** Ventana para acumular teclas del type-ahead, en ms. */
 const TYPEAHEAD_MS = 500;
-
-/** Teclas que maneja el árbol: se previenen siempre, aunque en un extremo no hagan nada. */
-const TREE_KEYS = new Set([
-  "ArrowUp",
-  "ArrowDown",
-  "ArrowLeft",
-  "ArrowRight",
-  "Home",
-  "End",
-  "Enter",
-  " ",
-  "*"
-]);
 
 /** Tecla imprimible para el type-ahead: un solo carácter visible (sin espacio). */
 const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() !== "";
@@ -130,11 +123,20 @@ export function CapyTree({
     opened.filter(needsChildren).forEach((n) => onExpand?.(n));
   };
 
-  const expandNode = (node: CapyTreeNode) => setExpanded([...expanded, node.id], [node]);
-  const collapseNode = (node: CapyTreeNode) => setExpanded(toggleExpandedId(expanded, node.id), []);
+  const canToggle = (node: CapyTreeNode) => !node.disabled && isExpandable(node);
+  const expandNode = (node: CapyTreeNode) => {
+    if (!canToggle(node) || expanded.includes(node.id)) return;
+    setExpanded([...expanded, node.id], [node]);
+  };
+  const collapseNode = (node: CapyTreeNode) => {
+    if (!canToggle(node) || !expanded.includes(node.id)) return;
+    setExpanded(
+      expanded.filter((id) => id !== node.id),
+      []
+    );
+  };
 
   const toggleNode = (node: CapyTreeNode) => {
-    if (node.disabled || !isExpandable(node)) return;
     if (expanded.includes(node.id)) collapseNode(node);
     else expandNode(node);
   };
@@ -156,6 +158,10 @@ export function CapyTree({
     if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return;
     const current = tabStop;
     if (current === null) return;
+    // Enter/Espacio y el type-ahead sólo sobre el treeitem: dentro de un control de `renderLabel` actúan nativos.
+    const onItem = (event.target as HTMLElement).getAttribute("role") === "treeitem";
+    const activates = event.key === "Enter" || event.key === " ";
+    if (!onItem && (activates || isTypeaheadKey(event.key))) return;
     if (TREE_KEYS.has(event.key)) {
       event.preventDefault();
       const action = treeKeyAction({ key: event.key, nodes, visible, focusId: current, expanded });
@@ -180,8 +186,9 @@ export function CapyTree({
           break;
         }
         case "expandMany": {
-          const opened = action.ids.flatMap((id) => byId.get(id)?.node ?? []);
-          setExpanded([...expanded, ...action.ids], opened);
+          const ids = action.ids.filter((id) => !expanded.includes(id));
+          const opened = ids.flatMap((id) => byId.get(id)?.node ?? []);
+          setExpanded([...expanded, ...ids], opened);
           break;
         }
       }
