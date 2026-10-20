@@ -33,6 +33,7 @@ import { CardDemo } from "./views/CardDemo";
 import { DisplayDemo } from "./views/DisplayDemo";
 import { PaginationDemo } from "./views/PaginationDemo";
 import { AccordionDemo } from "./views/AccordionDemo";
+import { TreeDemo } from "./views/TreeDemo";
 import { EmptyDemo } from "./views/EmptyDemo";
 import { OfflineDemo } from "./views/OfflineDemo";
 import { DescriptionTagDemo } from "./views/DescriptionTagDemo";
@@ -118,6 +119,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
       { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
       { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
+      { id: "arbol", label: "Árbol", render: () => <TreeDemo /> },
       { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> }
     ]
   },

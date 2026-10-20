@@ -30,9 +30,10 @@ Single PR, one commit per task. Route: delegated writer.
 ## Tasks
 
 - [x] T1 CI demo build (route: delegated writer)
-- [ ] T2 CapyTree
+- [x] T2 CapyTree (route: delegated writer)
 - [ ] T3 CapyTagInput
 
 ## Progress / evidence
 
 - T1: `ci.yml` runs `pnpm --filter @capy/ui build:demo` after `pnpm build` and uploads `packages/ui/dist-demo` with `actions/upload-artifact@v4` (name `demo`, retention 14 days); CLAUDE.md CI line updated. RED/GREEN: not applicable (CI config, no runnable test). Check: `pnpm --filter @capy/ui build:demo` green locally. Commit: see `git log` (`ci: ...`).
+- T2: `CapyTree` + `treeLogic.ts` (flattenVisible, findAncestors, resolveTabStop, toggles, matchTypeahead, treeKeyAction), CSS in `navigation.css` (chevron uses `--capy-dur-fast` + `--capy-ease`), label key `tree`, navigation barrel, demo view `TreeDemo` (org units, multiple, lazy children). RED: `treeLogic.test.ts` failed before `treeLogic.ts` existed (module not found); GREEN: 24 logic tests + 8 DOM tests (axe) pass. Checks: ui vitest 148 files / 1448 tests green, typecheck clean, lint 0 errors (3 pre-existing warnings), format:check clean, `build:demo` green. Commit: `feat(ui): ...CapyTree`.
