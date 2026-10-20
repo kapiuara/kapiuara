@@ -1,6 +1,8 @@
 import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
+import { useCapyField } from "./CapyField";
+import { nativeFieldProps } from "./fieldLogic";
 
 export type CapySliderTone = "primary" | "success" | "warning" | "danger";
 
@@ -21,6 +23,8 @@ export type CapySliderProps = Omit<
   showValue?: boolean;
   /** Format the shown value (e.g. `(v) => `${v}%``). */
   formatValue?: (value: number) => string;
+  /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `CapyField` (`status="err"`). */
+  invalid?: boolean;
   /** Class of the wrapper. `className` goes to the `<input>`. */
   wrapperClassName?: string;
   /** Ref to the `<input type="range">`. */
@@ -45,6 +49,8 @@ export const sliderClasses = ({
 /**
  * Range slider of Suave. Controlled; emits a number already snapped to `step`.
  * The filled track is driven by the `--capy-slider-pct` custom property.
+ * `name` goes to the native range, so a native `<form>` submits the number. Inside a `CapyField`
+ * (and without its own `label`) it takes the field id, help, `aria-invalid` and `aria-required`.
  */
 export const CapySlider = ({
   value,
@@ -61,10 +67,25 @@ export const CapySlider = ({
   disabled,
   id,
   ref,
+  invalid,
+  required,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
+  "aria-required": ariaRequired,
   ...rest
 }: CapySliderProps) => {
   const autoId = useId();
-  const inputId = id ?? autoId;
+  const field = useCapyField();
+  // With its own `label`, the slider is its own field; otherwise the wrapping `CapyField` names it.
+  const a11y = nativeFieldProps(label != null ? null : field, {
+    id,
+    describedBy,
+    invalid,
+    required,
+    ariaInvalid,
+    ariaRequired
+  });
+  const inputId = a11y.id ?? autoId;
   const current = clampToStep(value, { min, max, step });
   const style = { "--capy-slider-pct": `${percentOf(current, min, max)}%` } as CSSProperties;
   const hasHead = label != null || showValue;
@@ -83,8 +104,10 @@ export const CapySlider = ({
       )}
       <input
         {...rest}
+        {...a11y}
         ref={ref}
         id={inputId}
+        required={required}
         type="range"
         className={["capy-slider__input", className].filter(Boolean).join(" ")}
         min={min}

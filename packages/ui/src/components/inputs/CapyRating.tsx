@@ -1,8 +1,10 @@
-import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from "react";
+import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from "react";
 import { Star } from "lucide-react";
 import "./inputsExtra.css";
 import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { useCapyField } from "./CapyField";
+import { fieldControlProps } from "./fieldLogic";
 
 export type CapyRatingSize = "sm" | "md" | "lg";
 
@@ -31,6 +33,14 @@ export type CapyRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   /** Fixed copy (key `rating`). */
   labels?: Partial<CapyRatingLabels>;
   className?: string;
+  /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
+  name?: string;
+  /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `CapyField` (`status="err"`). */
+  invalid?: boolean;
+  /** Marks the rating required (`aria-required`). Without it, taken from the wrapping `CapyField`. */
+  required?: boolean;
+  /** Ref to the root (the focusable slider when interactive). */
+  ref?: Ref<HTMLDivElement>;
 };
 
 const ICON_PX: Record<CapyRatingSize, number> = { sm: 16, md: 22, lg: 30 };
@@ -56,6 +66,8 @@ export const ratingClasses = ({
  * Star rating of Suave. With `onChange` it is a keyboard-operable slider
  * (arrows, Home, End; click or hover-preview with the mouse; clicking the current
  * value clears it). Without `onChange` it is a read-only image.
+ * Inside a `CapyField` the interactive slider takes the field id, name (`aria-labelledby`), help,
+ * `aria-invalid` and `aria-required`.
  */
 export const CapyRating = ({
   value,
@@ -67,13 +79,30 @@ export const CapyRating = ({
   className,
   labels,
   "aria-label": ariaLabelProp,
+  name,
+  invalid,
+  required,
+  id,
+  "aria-describedby": describedBy,
+  ref,
   ...rest
 }: CapyRatingProps) => {
   const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
-  const ariaLabel = ariaLabelProp ?? tx.rating;
+  const field = useCapyField();
   const [hover, setHover] = useState<number | null>(null);
   const interactive = onChange !== undefined && !disabled;
+  const a11y = fieldControlProps(interactive ? field : null, {
+    id,
+    describedBy,
+    invalid,
+    required,
+    labelable: false,
+    ariaLabel: ariaLabelProp
+  });
+  // Named by the field label when there is one; otherwise by `aria-label` or the default copy.
+  const ariaLabel = ariaLabelProp ?? tx.rating;
   const current = normalizeRating(value, max, allowHalf);
+  const hidden = name ? <input type="hidden" name={name} value={current} disabled={disabled} /> : null;
   const shown = interactive && hover !== null ? hover : current;
   const fills = starFills(shown, max, allowHalf);
   const px = ICON_PX[size];
@@ -119,18 +148,29 @@ export const CapyRating = ({
 
   if (!interactive) {
     return (
-      <div {...rest} className={cls} role="img" aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}>
+      <div
+        {...rest}
+        ref={ref}
+        id={id}
+        aria-describedby={describedBy}
+        className={cls}
+        role="img"
+        aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}
+      >
         {stars}
+        {hidden}
       </div>
     );
   }
   return (
     <div
       {...rest}
+      {...a11y}
+      ref={ref}
       className={cls}
       role="slider"
       tabIndex={0}
-      aria-label={ariaLabel}
+      aria-label={a11y["aria-labelledby"] ? undefined : ariaLabel}
       aria-valuemin={0}
       aria-valuemax={max}
       aria-valuenow={current}
@@ -139,6 +179,7 @@ export const CapyRating = ({
       onMouseLeave={() => setHover(null)}
     >
       {stars}
+      {hidden}
     </div>
   );
 };

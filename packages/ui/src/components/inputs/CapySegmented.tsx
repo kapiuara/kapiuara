@@ -1,8 +1,10 @@
-import type { HTMLAttributes, KeyboardEvent, ReactNode } from "react";
+import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { CapyTooltip } from "../overlays/CapyTooltip";
 import { nextRadioIndex } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
+import { useCapyField } from "./CapyField";
+import { assignRef, fieldControlProps } from "./fieldLogic";
 
 export type CapySegmentedVariant = "text" | "icon" | "both";
 export type CapySegmentedColor = "success" | "warning" | "danger" | "info";
@@ -28,12 +30,23 @@ export type CapySegmentedProps<Id extends string | number = string> = Omit<
   onChange: (id: Id) => void;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: CapySegmentedVariant;
+  /** Name for native forms: renders an `<input type="hidden">` with the selected `id`. */
+  name?: string;
+  /** Fires when focus leaves the group as a whole (moving between options does not count). */
+  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  /** Marks the group invalid (`aria-invalid`). Without it, taken from the wrapping `CapyField` (`status="err"`). */
+  invalid?: boolean;
+  /** Marks the group required (`aria-required`). Without it, taken from the wrapping `CapyField`. */
+  required?: boolean;
+  /** Ref to the `radiogroup`. */
+  ref?: Ref<HTMLDivElement>;
 };
 
 /**
  * Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex,
  * flechas con vuelta, Home/End; la flecha marca y enfoca). Un ítem activo con `color` usa ese color (vía `data-color`).
  * En variante `icon` cada tab muestra su label en un tooltip al hover.
+ * Dentro de un `CapyField` toma id, nombre (`aria-labelledby`), ayuda, `aria-invalid` y `aria-required`.
  */
 export const CapySegmented = <Id extends string | number = string>({
   items,
@@ -42,8 +55,23 @@ export const CapySegmented = <Id extends string | number = string>({
   variant = "text",
   "aria-label": ariaLabel,
   className,
+  name,
+  onBlur,
+  invalid,
+  required,
+  id,
+  "aria-describedby": describedBy,
+  ref,
   ...rest
 }: CapySegmentedProps<Id>) => {
+  const a11y = fieldControlProps(useCapyField(), {
+    id,
+    describedBy,
+    invalid,
+    required,
+    labelable: false,
+    ariaLabel
+  });
   const activeItem = items.find((i) => i.id === value);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value,
@@ -61,14 +89,23 @@ export const CapySegmented = <Id extends string | number = string>({
     containerRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
 
+  const handleBlur = (e: FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.(e);
+  };
+
   return (
     <div
       {...rest}
-      ref={containerRef}
+      {...a11y}
+      ref={(node) => {
+        containerRef.current = node;
+        assignRef(ref, node);
+      }}
       className={joinClasses("capy-seg", className)}
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={onKeyDown}
+      onBlur={handleBlur}
     >
       <span
         ref={indicatorRef}
@@ -107,6 +144,7 @@ export const CapySegmented = <Id extends string | number = string>({
           );
         return btn;
       })}
+      {name && <input type="hidden" name={name} value={String(value)} />}
     </div>
   );
 };
