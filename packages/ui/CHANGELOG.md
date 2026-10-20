@@ -9,8 +9,7 @@ deprecados: TypeScript marca cada uso a migrar.
 
 - `CapyTabs` (`onKeyDown`) y `CapyFacetedSearch` (`onMouseDown`): el handler del consumidor corre primero;
   si llama a `preventDefault()`, el componente saltea su comportamiento interno (navegar entre pestañas /
-  enfocar y abrir el campo). En `CapyTabs` también cuenta un descendiente que ya canceló la tecla. Sin
-  `preventDefault` no cambia nada.
+  enfocar y abrir el campo). Sin `preventDefault` no cambia nada.
 
 ### Agregado: los textos restantes pasan por el locale (sin ruptura)
 
