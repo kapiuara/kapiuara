@@ -39,7 +39,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 
 - [x] T1 overlays
 - [x] T2 navigation
-- [ ] T3 inputs
+- [x] T3 inputs
 
 ## Progress / evidence
 
@@ -49,3 +49,5 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 - T2 navigation (route: delegated writer). New files in `packages/ui/src/components/navigation/`: `CapyAccordion.test.tsx` (6), `CapyWizard.test.tsx` (6), `CapyCollapsiblePanel.test.tsx` (5), `CapyContextPanel.test.tsx` (7), `CapyFilterChips.test.tsx` (5), `CapyPanelGroup.test.tsx` (5), `CapyBreadcrumb.test.tsx` (5); `CapyPagination` lives in `data/`, so its test is `packages/ui/src/components/data/CapyPagination.test.tsx` (6). navigation/ + Pagination: 16 files / 109 tests green.
   - Bug: `CapyCollapsiblePanel` and `CapyContextPanel` lost focus on fold/unfold (the clicked toggle unmounts and its counterpart renders in another branch; focus fell to `body`). RED: `expect(getByRole("button", { name: "Desplegar panel" })).toHaveFocus()` failed in both ("Received element with focus: body"). GREEN: one ref on whichever toggle renders + a flag set by the user toggle; an effect on the collapsed state focuses the new toggle. CHANGELOG "Corregido".
   - Notes (current behavior, not bugs): Accordion has no arrow-key navigation between headers (optional in APG; Tab + Enter/Space covered). Pagination prev/next use native `disabled`, so focus drops when reaching the first/last page. ContextPanel resize handle reports `aria-valuenow` = default width (258) before any interaction instead of the measured width; in jsdom `offsetWidth` is 0, so the test anchors on the first step.
+- T3 inputs (route: delegated writer). New files in `packages/ui/src/components/inputs/`: `CapyAutocomplete.test.tsx` (8, async case with fake timers for the debounce + stale-response guard), `CapyNumberStepper.test.tsx` (6), `CapyMaskedInput.test.tsx` (7: DNI, CUIT, currency), `CapyFacetedSearch.test.tsx` (7), `CapyCheckCard.test.tsx` (5), `CapyDateRangePicker.test.tsx` (6; grid keyboard/Escape/axe already in `CapyDatePicker.test.tsx`, not duplicated), `CapySlider.test.tsx` (5; name/required/FormData already in `fieldContract.test.tsx`). 44 tests, green 3 runs in a row. No bugs found.
+  - Notes (current behavior, not bugs): NumberStepper has no Home/End (optional for spinbutton in APG). Slider `formatValue` only affects the visible `<output>`; no `aria-valuetext`, so AT reads the raw number. user-event does not drive arrow keys on `input[type=range]` in jsdom, so the slider change goes through `fireEvent.change`.
