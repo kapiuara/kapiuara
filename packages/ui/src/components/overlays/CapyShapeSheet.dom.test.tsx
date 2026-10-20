@@ -39,4 +39,31 @@ describe("CapyShapeSheet (DOM)", () => {
     await user.click(screen.getByRole("button", { name: "Abrir info" }));
     expect(await axe(container)).toHaveNoViolations();
   });
+  it("aria-expanded refleja el estado; click afuera cierra sin robarle el foco al destino", async () => {
+    const { user } = renderSuave(
+      <>
+        <CapyShapeSheet title="Nota" label="Abrir nota">
+          <input aria-label="Texto" />
+        </CapyShapeSheet>
+        <input aria-label="Afuera" />
+      </>
+    );
+    const fab = screen.getByRole("button", { name: "Abrir nota" });
+    expect(fab).toHaveAttribute("aria-expanded", "false");
+    await user.click(fab);
+    expect(fab).toHaveAttribute("aria-expanded", "true");
+    const outside = screen.getByRole("textbox", { name: "Afuera" });
+    await user.click(outside);
+    await waitFor(() => expect(fab).toHaveAttribute("aria-expanded", "false"));
+    expect(outside).toHaveFocus();
+  });
+
+  it("no tiene violaciones de axe (cerrado)", async () => {
+    const { container } = renderSuave(
+      <CapyShapeSheet title="Info" label="Abrir info">
+        <p>Sólo texto</p>
+      </CapyShapeSheet>
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
 });
