@@ -34,6 +34,13 @@ export type CapyTreeKeyAction =
 export const isExpandable = (node: CapyTreeNode): boolean =>
   (node.children?.length ?? 0) > 0 || node.hasChildren === true;
 
+/**
+ * ¿Hay que pedir los hijos al expandirlo? Sólo un nodo diferido (`hasChildren`) sin `children` cargados y que
+ * no esté cargando: es cuando `CapyTree` llama a `onExpand`.
+ */
+export const needsChildren = (node: CapyTreeNode): boolean =>
+  node.hasChildren === true && node.children === undefined && node.loading !== true;
+
 /** Aplana el árbol en el orden visual: sólo entran los hijos de nodos expandidos (con todos sus ancestros abiertos). */
 export const flattenVisible = (
   nodes: ReadonlyArray<CapyTreeNode>,
@@ -100,7 +107,8 @@ export const toggleSelectedId = (
 /**
  * Type-ahead: el siguiente nodo visible (después del actual, con vuelta) cuyo texto empieza con `query`, sin
  * mayúsculas ni acentos. Una consulta de varias letras puede quedarse en el actual; repetir la misma letra
- * ("aa") recorre los que empiezan con ella.
+ * ("aa") recorre los que empiezan con ella. Contrato: `fromIndex` es el índice del nodo enfocado en `visible`
+ * (`0 <= fromIndex < visible.length`); quien llama descarta el caso sin nodo enfocado.
  */
 export const matchTypeahead = (
   visible: ReadonlyArray<CapyTreeVisibleNode>,
@@ -113,7 +121,7 @@ export const matchTypeahead = (
   const needle = repeated ? q.charAt(0) : q;
   const start = q.length > 1 && !repeated ? fromIndex : fromIndex + 1;
   for (let step = 0; step < visible.length; step++) {
-    const v = visible[(((start + step) % visible.length) + visible.length) % visible.length];
+    const v = visible[(start + step) % visible.length];
     if (v && normalizeText(v.node.label).startsWith(needle)) return v.node.id;
   }
   return null;

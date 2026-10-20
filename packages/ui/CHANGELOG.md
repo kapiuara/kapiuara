@@ -10,7 +10,7 @@ deprecados: TypeScript marca cada uso a migrar.
 - Campo de varios valores de texto (inputs) que produce `string[]` (`value`/`defaultValue`,
   `onChange(values)`): cada valor queda como un `CapyTag` quitable. Confirma con Enter, coma, pegando una
   lista (comas o renglones) o al salir del control; Retroceso con el texto vacío quita la última etiqueta.
-- `validate(text) => string | null` por etiqueta, `maxTags`, duplicados rechazados sin distinguir
+- `validate(text) => string | null` por etiqueta (sólo un mensaje no vacío rechaza; `""` cuenta como válido), `maxTags`, duplicados rechazados sin distinguir
   mayúsculas (`allowDuplicates`, `caseSensitive`): lo rechazado queda en el texto con el mensaje en un
   `role="alert"` enlazado por `aria-describedby`.
 - Contrato de campo: `name` (un `<input type="hidden">` por valor), `onBlur` cuando el foco sale de todo el
@@ -26,7 +26,8 @@ deprecados: TypeScript marca cada uso a migrar.
 - Datos por props (`nodes: { id, label, children?, hasChildren?, loading?, disabled? }[]`), `expanded` y
   `selected` controlados o no (`defaultExpanded`/`defaultSelected`, `onExpandedChange`, `onSelect(ids, node)`),
   `multiple` (`aria-multiselectable`), `renderLabel` para contenido rico y carga diferida con `onExpand` +
-  `hasChildren`/`loading` (spinner y `aria-busy`). Textos en la clave `tree` (`DEFAULT_TREE_LABELS`).
+  `hasChildren`/`loading` (spinner y `aria-busy`): `onExpand` se llama sólo para un nodo sin `children`
+  cargados que no esté `loading` (para seguir cada expansión, `onExpandedChange`). Textos en la clave `tree` (`DEFAULT_TREE_LABELS`).
   Lógica pura en `treeLogic.ts`.
 
 ### Corregido: accesibilidad detectada por los tests DOM (sin ruptura)

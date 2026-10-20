@@ -151,4 +151,17 @@ describe("CapyTagInput (DOM)", () => {
     fireEvent.keyDown(input(), { key: "Backspace" });
     expect(chips()).toEqual(["a"]);
   });
+
+  it("uncontrolled: adds and removes tags on its own and reports each change", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(
+      <CapyTagInput aria-label="Códigos" defaultValue={["A1"]} onChange={onChange} />
+    );
+    await user.type(input(), "B2{Enter}");
+    expect(chips()).toEqual(["A1", "B2"]);
+    expect(onChange).toHaveBeenLastCalledWith(["A1", "B2"]);
+    await user.click(screen.getByRole("button", { name: "Quitar A1" }));
+    expect(chips()).toEqual(["B2"]);
+    expect(onChange).toHaveBeenLastCalledWith(["B2"]);
+  });
 });

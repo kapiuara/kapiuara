@@ -4,11 +4,11 @@
 const SEPARATOR = /[,\r\n]/;
 const SEPARATORS = /[,\r\n]+/;
 
-export type TagRejectReason = "duplicate" | "invalid" | "max";
-export type TagRejection = { tag: string; reason: TagRejectReason; message?: string };
+export type TagRejection =
+  { tag: string; reason: "invalid"; message: string } | { tag: string; reason: "duplicate" | "max" };
 
 export type AddTagsOptions = {
-  /** Mensaje de error si el texto no es válido; `null` si lo es. */
+  /** Mensaje de error si el texto no es válido; `null` (o `""`) si lo es: sólo un mensaje no vacío rechaza. */
   validate?: (tag: string) => string | null;
   /** Tope de etiquetas. */
   maxTags?: number;
@@ -29,10 +29,10 @@ export const splitTags = (text: string): string[] =>
     .filter(Boolean);
 
 /** Lo escrito hasta el último separador son etiquetas terminadas; lo que sigue queda como borrador. */
-export const splitDraft = (text: string): { complete: string[]; rest: string } => {
+export const splitDraft = (text: string): { complete: string[]; tail: string } => {
   const parts = text.split(SEPARATOR);
-  const rest = (parts.pop() ?? "").trimStart();
-  return { complete: parts.map((t) => t.trim()).filter(Boolean), rest };
+  const tail = (parts.pop() ?? "").trimStart();
+  return { complete: parts.map((t) => t.trim()).filter(Boolean), tail };
 };
 
 /** Reemplaza el rango `[start, end)` de `text` por `insert` (lo que hace un pegado sobre una selección). */
@@ -64,7 +64,8 @@ export const addTags = (
       rejected.push({ tag, reason: "duplicate" });
       continue;
     }
-    const message = validate?.(tag) ?? null;
+    // "" cuenta como válido: sólo un mensaje no vacío rechaza.
+    const message = validate?.(tag) || null;
     if (message !== null) {
       rejected.push({ tag, reason: "invalid", message });
       continue;

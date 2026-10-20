@@ -80,8 +80,6 @@ export { CapyNumberStepper, stepperClasses, DEFAULT_NUMBER_STEPPER_LABELS } from
 export type { CapyNumberStepperProps, CapyNumberStepperLabels } from "./CapyNumberStepper";
 export { CapyTagInput, tagInputClasses, DEFAULT_TAG_INPUT_LABELS } from "./CapyTagInput";
 export type { CapyTagInputProps, CapyTagInputLabels, CapyTagInputSize } from "./CapyTagInput";
-export { addTags, hasSeparator, removeTagAt, splitDraft, splitTags, spliceText } from "./tagInputLogic";
-export type { AddTagsOptions, TagRejectReason, TagRejection } from "./tagInputLogic";
 export { CapyRating, DEFAULT_RATING_LABELS, ratingClasses } from "./CapyRating";
 export type { CapyRatingLabels, CapyRatingProps, CapyRatingSize } from "./CapyRating";
 export { CapyAutocomplete, DEFAULT_AUTOCOMPLETE_LABELS } from "./CapyAutocomplete";

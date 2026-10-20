@@ -4,6 +4,7 @@ import {
   flattenVisible,
   isExpandable,
   matchTypeahead,
+  needsChildren,
   resolveTabStop,
   toggleExpandedId,
   toggleSelectedId,
@@ -44,6 +45,16 @@ describe("isExpandable", () => {
     expect(isExpandable(NODES[2]!)).toBe(true);
     expect(isExpandable(NODES[3]!)).toBe(false);
     expect(isExpandable({ id: "x", label: "X", children: [] })).toBe(false);
+  });
+});
+
+describe("needsChildren", () => {
+  it("is true only for a lazy node whose children were not loaded and are not loading", () => {
+    expect(needsChildren({ id: "a", label: "A", hasChildren: true })).toBe(true);
+    expect(needsChildren({ id: "a", label: "A", hasChildren: true, loading: true })).toBe(false);
+    expect(needsChildren({ id: "a", label: "A", hasChildren: true, children: [] })).toBe(false);
+    expect(needsChildren({ id: "a", label: "A", children: [{ id: "b", label: "B" }] })).toBe(false);
+    expect(needsChildren({ id: "a", label: "A" })).toBe(false);
   });
 });
 

@@ -65,8 +65,8 @@ const LazyTree = () => {
     <CapyTree
       aria-label="Unidades con carga diferida"
       nodes={nodes}
+      // CapyTree sólo llama a onExpand para un nodo sin hijos cargados que no esté cargando.
       onExpand={(node) => {
-        if (node.children) return;
         patch(node.id, { loading: true });
         void fetchInstitutes().then((children) =>
           patch(node.id, {

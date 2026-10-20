@@ -170,4 +170,83 @@ describe("CapyTree (DOM)", () => {
     expect(tree).toHaveClass("capy-tree", "extra");
     expect(item("X")).toHaveAccessibleDescription("Loading…");
   });
+
+  it("ids with spaces or special characters still name and describe each item", async () => {
+    const { container } = renderSuave(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={[{ id: "unidad 1/a#b", label: "Unidad uno", hasChildren: true, loading: true }]}
+        defaultExpanded={["unidad 1/a#b"]}
+      />
+    );
+    const it1 = item("Unidad uno");
+    expect(it1).toHaveAccessibleDescription("Cargando…");
+    expect(it1.getAttribute("aria-labelledby")).not.toMatch(/\s/);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("handled keys are prevented even at the boundaries; * never feeds the type-ahead", async () => {
+    const { user } = renderSuave(<CapyTree aria-label="Unidades" nodes={NODES} />);
+    await user.tab();
+    const prevented: string[] = [];
+    // React handles keydown at the root container: read the result once the event reaches the document.
+    const listen = (e: KeyboardEvent) => {
+      if (e.defaultPrevented) prevented.push(e.key);
+    };
+    document.addEventListener("keydown", listen);
+    // Rectorado is first: Up/Home/Left do nothing but are still handled.
+    await user.keyboard("{ArrowUp}{Home}{ArrowLeft}");
+    await user.keyboard("{End}{ArrowDown}{ArrowRight}");
+    expect(prevented).toEqual(["ArrowUp", "Home", "ArrowLeft", "End", "ArrowDown", "ArrowRight"]);
+    // "*" expands siblings and is not typed into the buffer: "b" right after still jumps to Biblioteca.
+    await user.keyboard("{Home}*b");
+    expect(item("Biblioteca")).toHaveFocus();
+    document.removeEventListener("keydown", listen);
+  });
+
+  it("onExpand is not called for a loading node nor for one whose children are loaded", async () => {
+    const onExpand = vi.fn();
+    const { user, rerender } = renderSuave(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={[{ id: "i", label: "Institutos", hasChildren: true }]}
+        onExpand={onExpand}
+      />
+    );
+    await user.tab();
+    await user.keyboard("{ArrowRight}{ArrowLeft}");
+    expect(onExpand).toHaveBeenCalledTimes(1);
+    rerender(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={[{ id: "i", label: "Institutos", hasChildren: true, loading: true }]}
+        onExpand={onExpand}
+      />
+    );
+    await user.keyboard("{ArrowRight}{ArrowLeft}");
+    expect(onExpand).toHaveBeenCalledTimes(1);
+    rerender(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={[
+          { id: "i", label: "Institutos", hasChildren: true, children: [{ id: "c", label: "Centro" }] }
+        ]}
+        onExpand={onExpand}
+      />
+    );
+    await user.keyboard("{ArrowRight}");
+    expect(item("Centro")).toBeInTheDocument();
+    expect(onExpand).toHaveBeenCalledTimes(1);
+  });
+
+  it("controlled selected: the parent decides", async () => {
+    const onSelect = vi.fn();
+    const { user } = renderSuave(
+      <CapyTree aria-label="Unidades" nodes={NODES} selected={["bib"]} onSelect={onSelect} />
+    );
+    await user.click(screen.getByText("Rectorado"));
+    expect(onSelect).toHaveBeenCalledWith(["rect"], expect.objectContaining({ id: "rect" }));
+    expect(item("Rectorado")).toHaveAttribute("aria-selected", "false");
+    expect(item("Biblioteca")).toHaveAttribute("aria-selected", "true");
+  });
 });
