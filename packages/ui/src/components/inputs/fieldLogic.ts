@@ -89,6 +89,13 @@ export const nativeFieldProps = (
   };
 };
 
+/**
+ * ¿El foco sale del control? `next` es el `relatedTarget` del blur; `containers` son las partes del
+ * control (raíz, menú portaleado…). Sin destino (foco al `body`) cuenta como salida.
+ */
+export const focusLeaves = (next: EventTarget | null, ...containers: (Node | null | undefined)[]): boolean =>
+  !(next instanceof Node && containers.some((c) => c?.contains(next)));
+
 /** Asigna un nodo a una ref (función u objeto); sirve para combinar la ref propia con la del usuario. */
 export const assignRef = <T>(ref: Ref<T> | undefined, node: T | null): void => {
   if (typeof ref === "function") ref(node);

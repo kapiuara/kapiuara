@@ -4,10 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
 import { CapyCheckbox } from "./CapyCheckbox";
+import { CapyDatePicker } from "./CapyDatePicker";
+import { CapyDateRangePicker } from "./CapyDateRangePicker";
 import { CapyField } from "./CapyField";
 import { CapyFileUpload } from "./CapyFileUpload";
 import { CapyRadio } from "./CapyRadio";
 import { CapyRating } from "./CapyRating";
+import { CapySelect } from "./CapySelect";
 import { CapySegmented, type CapySegmentedItem, type CapySegmentedProps } from "./CapySegmented";
 import { CapySlider } from "./CapySlider";
 import { CapySwitch } from "./CapySwitch";
@@ -294,6 +297,119 @@ describe("contrato de campo: CapyFileUpload (DOM)", () => {
 
     await user.tab();
     await user.tab();
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+const sedes = [
+  { value: "cen", label: "Centro" },
+  { value: "nor", label: "Norte" },
+  { value: "sur", label: "Sur" }
+];
+
+describe("contrato de campo: CapySelect (DOM)", () => {
+  it("onBlur no se dispara al elegir en su menú portaleado; sí al salir del control", async () => {
+    const onBlur = vi.fn();
+    const { user } = renderSuave(
+      <form>
+        <CapyField label="Sede">
+          <CapySelect name="sede" options={sedes} defaultValue="cen" onBlur={onBlur} />
+        </CapyField>
+        <button type="button">Otro</button>
+      </form>
+    );
+    const combo = screen.getByRole("combobox", { name: /Sede/ });
+    await user.click(combo);
+    await user.click(screen.getByRole("option", { name: "Norte" }));
+    expect(onBlur).not.toHaveBeenCalled();
+    expect(formEntries("sede")).toEqual(["nor"]);
+    await user.click(screen.getByRole("button", { name: "Otro" }));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+
+  it("name: múltiple como inputs repetidos; sin valor, vacío", () => {
+    renderSuave(
+      <form>
+        <CapySelect aria-label="Sedes" name="sedes" options={sedes} multiple defaultValue={["cen", "sur"]} />
+        <CapySelect aria-label="Una" name="una" options={sedes} />
+      </form>
+    );
+    expect(formEntries("sedes")).toEqual(["cen", "sur"]);
+    expect(formEntries("una")).toEqual([""]);
+  });
+});
+
+describe("contrato de campo: CapyDatePicker (DOM)", () => {
+  it("name serializa ISO (yyyy-mm-dd, hh:mm, yyyy-mm-ddThh:mm) en un input oculto", () => {
+    const d = new Date(2026, 2, 5, 14, 30);
+    renderSuave(
+      <form>
+        <CapyDatePicker aria-label="Fecha" name="fecha" value={d} />
+        <CapyDatePicker aria-label="Hora" name="hora" mode="time" value={d} />
+        <CapyDatePicker aria-label="Turno" name="turno" mode="datetime" value={d} />
+        <CapyDatePicker aria-label="Vacía" name="vacia" />
+      </form>
+    );
+    expect(formEntries("fecha")).toEqual(["2026-03-05"]);
+    expect(formEntries("hora")).toEqual(["14:30"]);
+    expect(formEntries("turno")).toEqual(["2026-03-05T14:30"]);
+    expect(formEntries("vacia")).toEqual([""]);
+    expect(screen.getByRole("textbox", { name: "Fecha" })).not.toHaveAttribute("name");
+  });
+
+  it("onBlur no se dispara al pasar el foco a su calendario; sí al salir del control", async () => {
+    const onBlur = vi.fn();
+    const { user } = renderSuave(
+      <form>
+        <CapyField label="Fecha">
+          <CapyDatePicker name="fecha" onBlur={onBlur} />
+        </CapyField>
+        <button type="button">Otro</button>
+      </form>
+    );
+    await user.click(screen.getByRole("textbox", { name: /Fecha/ }));
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement?.closest(".capy-dp")).not.toBeNull();
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Otro" }));
+    expect(onBlur).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("contrato de campo: CapyDateRangePicker (DOM)", () => {
+  it("name serializa las puntas como name.from / name.to (ISO; vacío sin rango)", () => {
+    renderSuave(
+      <form>
+        <CapyDateRangePicker
+          aria-label="Periodo"
+          name="periodo"
+          value={{ from: new Date(2026, 0, 2), to: new Date(2026, 0, 20) }}
+        />
+        <CapyDateRangePicker aria-label="Otro periodo" name="otro" />
+      </form>
+    );
+    expect(formEntries("periodo.from")).toEqual(["2026-01-02"]);
+    expect(formEntries("periodo.to")).toEqual(["2026-01-20"]);
+    expect(formEntries("otro.from")).toEqual([""]);
+    expect(formEntries("otro.to")).toEqual([""]);
+    expect(formEntries("periodo")).toEqual([]);
+  });
+
+  it("onBlur no se dispara al pasar el foco a su calendario; sí al salir del control", async () => {
+    const onBlur = vi.fn();
+    const { user } = renderSuave(
+      <form>
+        <CapyDateRangePicker aria-label="Periodo" onBlur={onBlur} />
+        <button type="button">Otro</button>
+      </form>
+    );
+    await user.click(screen.getByRole("textbox", { name: "Periodo" }));
+    await user.tab();
+    await user.tab();
+    expect(document.activeElement?.closest(".capy-dp")).not.toBeNull();
+    expect(onBlur).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Otro" }));
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 });

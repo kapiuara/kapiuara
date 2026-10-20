@@ -14,6 +14,17 @@ deprecados: TypeScript marca cada uso a migrar.
 - Nueva prop `invalid?: boolean` en los tres. Precedencia: `aria-*` propios > `invalid`/`required` >
   `CapyField`. `name`, `onBlur` y `ref` siguen yendo al `<input>` nativo.
 
+### Cambiado: `onBlur` y `name` en Select y selectores de fecha
+
+- `CapySelect`, `CapyDatePicker` y `CapyDateRangePicker` aceptan `onBlur`, que se dispara solo cuando
+  el foco sale del control (pasar a su menú portaleado o a su calendario no cuenta; cerrar el calendario
+  con un click afuera también lo dispara).
+- **Ruptura:** `name` de `CapyDatePicker` ya no va al campo de texto (enviaba `dd/mm/aaaa`): ahora es un
+  `<input type="hidden">` con el valor como lo serializa el input nativo (`yyyy-mm-dd`, `hh:mm` o
+  `yyyy-mm-ddThh:mm` según `mode`). `CapyDateRangePicker` envía `name.from` y `name.to` en `yyyy-mm-dd`.
+  Ambos se deshabilitan con el componente. La serialización vive en `formDateValue(date, mode)` (`datePickerLogic`, interno).
+- `CapySelect` ya enviaba su valor por `name` (un input por valor con `multiple`); no cambia.
+
 ### Agregado: contrato de campo en controles de valor (sin ruptura)
 
 - `CapySlider`, `CapySegmented`, `CapyRating` y `CapyFileUpload` leen el `CapyField` que los envuelve
