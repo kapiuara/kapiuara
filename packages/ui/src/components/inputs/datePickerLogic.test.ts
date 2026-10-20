@@ -2,8 +2,13 @@ import { describe, expect, it } from "vitest";
 import {
   buildDays,
   calendarDayLabel,
+  calendarNames,
   calendarRows,
   DEFAULT_CALENDAR_LABELS,
+  localizedCalendarLabels,
+  MESES,
+  WEEKDAY_NAMES,
+  WEEKDAYS,
   formatValue,
   maskInput,
   monthTitle,
@@ -168,5 +173,34 @@ describe("calendarDayLabel / calendarRows / sameMonth", () => {
   it("sameMonth compara año y mes", () => {
     expect(sameMonth(new Date(2026, 9, 1), new Date(2026, 9, 31))).toBe(true);
     expect(sameMonth(new Date(2026, 9, 1), new Date(2025, 9, 1))).toBe(false);
+  });
+});
+
+describe("calendarNames (Intl)", () => {
+  it("en `es` coincide exacto con las constantes", () => {
+    const es = calendarNames("es");
+    expect(es.months).toEqual(MESES);
+    expect(es.weekdays).toEqual(WEEKDAYS);
+    expect(es.weekdayNames).toEqual(WEEKDAY_NAMES);
+  });
+  it("deriva meses y días del locale, lunes primero", () => {
+    const en = calendarNames("en");
+    expect(en.months[0]).toBe("January");
+    expect(en.months[11]).toBe("December");
+    expect(en.weekdays).toEqual(["M", "T", "W", "T", "F", "S", "S"]);
+    expect(en.weekdayNames[0]).toBe("Monday");
+    expect(en.weekdayNames[6]).toBe("Sunday");
+  });
+  it("sin locale o con uno inválido usa `es`; cachea por locale", () => {
+    expect(calendarNames().months).toEqual(MESES);
+    expect(calendarNames("no es un locale").months).toEqual(MESES);
+    expect(calendarNames("en")).toBe(calendarNames("en"));
+  });
+  it("localizedCalendarLabels: defaults sin locale, nombres del locale con el resto del copy", () => {
+    expect(localizedCalendarLabels()).toBe(DEFAULT_CALENDAR_LABELS);
+    const en = localizedCalendarLabels("en");
+    expect(en.months[9]).toBe("October");
+    expect(en.openPicker).toBe(DEFAULT_CALENDAR_LABELS.openPicker);
+    expect(localizedCalendarLabels("en")).toBe(en);
   });
 });

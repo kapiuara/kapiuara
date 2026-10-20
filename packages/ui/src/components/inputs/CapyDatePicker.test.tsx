@@ -3,6 +3,7 @@ import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
+import { CapyLocaleProvider } from "../locale/CapyLocaleProvider";
 import { CapyDatePicker } from "./CapyDatePicker";
 import { CapyDateRangePicker, type CapyDateRange } from "./CapyDateRangePicker";
 
@@ -239,5 +240,18 @@ describe("CapyDatePicker (DOM): placeholder por defecto", () => {
     unmount();
     renderSuave(<CapyDatePicker aria-label="Fecha" placeholder="Elegí un día" />);
     expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", "Elegí un día");
+  });
+});
+
+describe("CapyDatePicker: locale del provider", () => {
+  it("toma meses y días de Intl con el locale activo", async () => {
+    const { user } = renderSuave(
+      <CapyLocaleProvider locale="en">
+        <CapyDatePicker value={new Date(2026, 9, 19)} onChange={() => {}} />
+      </CapyLocaleProvider>
+    );
+    await openWithButton(user);
+    expect(screen.getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
   });
 });
