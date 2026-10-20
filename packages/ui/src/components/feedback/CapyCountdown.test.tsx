@@ -56,3 +56,15 @@ describe("CapyCountdown (DOM): locale", () => {
     expect(screen.getByRole("timer")).toHaveAccessibleName("Remaining: 2 hours");
   });
 });
+
+describe("CapyCountdown (DOM): locale sin textos propios", () => {
+  it("con el locale del provider pero sin unidades localizadas, el plural es el de `es`", () => {
+    const to = Date.now() + 21_500;
+    renderSuave(
+      <CapyLocaleProvider locale="ru">
+        <CapyCountdown to={to} />
+      </CapyLocaleProvider>
+    );
+    expect(screen.getByRole("timer")).toHaveAccessibleName("Faltan 21 segundos");
+  });
+});

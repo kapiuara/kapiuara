@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   DEFAULT_CALENDAR_LABELS,
-  localizedCalendarLabels,
+  calendarNames,
   monthTitle,
   type CapyCalendarLabels
 } from "./datePickerLogic";
@@ -74,13 +74,11 @@ export const CapyDateRangePicker = ({
   labels,
   ref
 }: CapyDateRangePickerProps) => {
-  // Meses y días del locale del provider (`Intl`); sin locale, los defaults tal cual (objeto estable).
+  // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
+  // defaults tal cual (objeto estable).
   const locale = useCapyLocale();
   const defaults = useMemo(
-    () =>
-      locale
-        ? { ...DEFAULT_DATE_RANGE_LABELS, ...localizedCalendarLabels(locale) }
-        : DEFAULT_DATE_RANGE_LABELS,
+    () => (locale ? { ...DEFAULT_DATE_RANGE_LABELS, ...calendarNames(locale) } : DEFAULT_DATE_RANGE_LABELS),
     [locale]
   );
   const tx = useLabels("calendar", defaults, labels);
