@@ -245,7 +245,7 @@ o calendario no cuenta. `CapyFileUpload` sincroniza su `<input type="file">` con
 | `CapyDatePicker`                            | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
 | `CapyDateRangePicker`                       | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
 | `CapySlider` / `CapyRating`                 | el número                                                                         |
-| `CapySegmented`                             | el `id` elegido                                                                   |
+| `CapySegmented`                             | el `id` elegido, siempre (no tiene `disabled`)                                    |
 | `CapyCheckbox` / `CapySwitch` / `CapyRadio` | `value` (o `on`) solo si está marcado                                             |
 
 ## Textos y locale

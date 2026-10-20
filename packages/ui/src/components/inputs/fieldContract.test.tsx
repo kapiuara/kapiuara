@@ -413,3 +413,73 @@ describe("contrato de campo: CapyDateRangePicker (DOM)", () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 });
+
+describe("contrato de campo: revisión (DOM)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  const pickers = [
+    { title: "CapyDatePicker", Picker: CapyDatePicker },
+    { title: "CapyDateRangePicker", Picker: CapyDateRangePicker }
+  ];
+
+  for (const { title, Picker } of pickers) {
+    it(`${title}: con el calendario cerrado, un mousedown afuera no toca el foco del campo`, async () => {
+      const onBlur = vi.fn();
+      const { user } = renderSuave(
+        <div>
+          <Picker aria-label="Fecha" onBlur={onBlur} />
+          <p>Texto suelto</p>
+        </div>
+      );
+      const input = screen.getByRole("textbox", { name: "Fecha" });
+      await user.click(input);
+      await user.keyboard("{Escape}");
+      expect(input).toHaveFocus();
+      fireEvent.mouseDown(screen.getByText("Texto suelto"));
+      expect(input).toHaveFocus();
+      expect(onBlur).not.toHaveBeenCalled();
+    });
+  }
+
+  it("deshabilitados, los selectores de fecha no envían nada", () => {
+    renderSuave(
+      <form>
+        <CapyDatePicker aria-label="Fecha" name="fecha" value={new Date(2026, 2, 5)} disabled />
+        <CapyDateRangePicker
+          aria-label="Periodo"
+          name="periodo"
+          value={{ from: new Date(2026, 0, 2), to: new Date(2026, 0, 20) }}
+          disabled
+        />
+      </form>
+    );
+    expect(formEntries("fecha")).toEqual([]);
+    expect(formEntries("periodo.from")).toEqual([]);
+    expect(formEntries("periodo.to")).toEqual([]);
+  });
+
+  it("CapySelect: opciones, limpiar y quitar chip previenen el mousedown (no roban el foco)", async () => {
+    const { user } = renderSuave(
+      <CapySelect aria-label="Sedes" options={sedes} multiple clearable defaultValue={["cen"]} />
+    );
+    await user.click(screen.getByRole("combobox", { name: "Sedes" }));
+    // `fireEvent` devuelve false cuando el handler llamó a preventDefault.
+    expect(fireEvent.mouseDown(screen.getByRole("option", { name: "Norte" }))).toBe(false);
+    expect(fireEvent.mouseDown(screen.getByRole("button", { name: "Limpiar selección" }))).toBe(false);
+    expect(fireEvent.mouseDown(screen.getByRole("button", { name: "Quitar Centro" }))).toBe(false);
+  });
+
+  it("CapyFileUpload: sin archivos ni en la lista ni en el input, no sincroniza", () => {
+    const created = vi.fn();
+    vi.stubGlobal(
+      "DataTransfer",
+      class {
+        constructor() {
+          created();
+        }
+      }
+    );
+    renderSuave(<CapyFileUpload name="docs" />);
+    expect(created).not.toHaveBeenCalled();
+  });
+});

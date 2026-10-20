@@ -18,7 +18,7 @@ deprecados: TypeScript marca cada uso a migrar.
 
 - `CapySelect`, `CapyDatePicker` y `CapyDateRangePicker` aceptan `onBlur`, que se dispara solo cuando
   el foco sale del control (pasar a su menú portaleado o a su calendario no cuenta; cerrar el calendario
-  con un click afuera también lo dispara).
+  con un click afuera también lo dispara; con el calendario cerrado, un click afuera no toca el foco).
 - **Ruptura:** `name` de `CapyDatePicker` ya no va al campo de texto (enviaba `dd/mm/aaaa`): ahora es un
   `<input type="hidden">` con el valor como lo serializa el input nativo (`yyyy-mm-dd`, `hh:mm` o
   `yyyy-mm-ddThh:mm` según `mode`). `CapyDateRangePicker` envía `name.from` y `name.to` en `yyyy-mm-dd`.

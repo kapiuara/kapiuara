@@ -111,10 +111,10 @@ export const CapyDatePicker = ({
     const onDown = (e: MouseEvent) => {
       const root = rootRef.current;
       if (!root || root.contains(e.target as Node)) return;
-      // Soltar el foco antes de cerrar: si estaba en el calendario, desmontarlo no dispara blur y
-      // `onBlur` nunca llegaría.
+      // Soltar el foco antes de cerrar solo si está en el calendario abierto: desmontarlo no dispara
+      // blur y `onBlur` nunca llegaría. Con el foco en el campo de texto no se toca.
       const active = document.activeElement;
-      if (active instanceof HTMLElement && root.contains(active)) active.blur();
+      if (active instanceof HTMLElement && popRef.current?.contains(active)) active.blur();
       setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
