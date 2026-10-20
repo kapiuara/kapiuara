@@ -15,14 +15,15 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/suave.css"
+    "./styles.css": "./dist/suave.css",
+    "./styles.layered.css": "./dist/suave.layered.css"
   },
   "files": [
     "dist"
   ],
   "scripts": {
     "dev": "vite --config vite.demo.config.ts",
-    "build": "vite build && tsc -p tsconfig.build.json",
+    "build": "vite build && node scripts/layer-css.mjs && tsc -p tsconfig.build.json",
     "build:demo": "vite build --config vite.demo.config.ts",
     "preview": "vite preview --config vite.demo.config.ts",
     "test": "vitest run",

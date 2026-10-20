@@ -29,6 +29,14 @@ deprecados: TypeScript marca cada uso a migrar.
   nombres en castellano de siempre; en castellano los meses quedan en minúscula. Nuevas funciones en
   `datePickerLogic`: `calendarNames(locale?)` y `localizedCalendarLabels(locale?)`.
 
+### Agregado: entrada CSS con capa (opt-in, sin ruptura)
+
+- `@capy/ui/styles.layered.css` (`dist/suave.layered.css`): todo `suave.css` dentro de `@layer capy`
+  (`@charset`/`@import` quedan fuera de la capa), generado en `build` por `scripts/layer-css.mjs`.
+  Las reglas sin capa del host le ganan sin importar la especificidad, y los `!important` se invierten
+  (el gate de movimiento y las reglas móviles de `CapyTable` dejan de imponerse a `!important` sin
+  capa). `styles.css` sigue sin capa y sin cambios.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:

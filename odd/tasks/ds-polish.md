@@ -27,7 +27,7 @@ Close the small follow-ups left after the roadmap: locale-aware duration plurals
 
 - [x] T1 `formatDuration` / countdown plurals via `Intl.PluralRules` + locale, defaults unchanged.
 - [x] T2 Month (and weekday, if hardcoded) names derived from `Intl.DateTimeFormat` with the active locale, `es` default identical.
-- [ ] T3 Optional `@capy/ui/suave.layered.css` (whole CSS wrapped in `@layer capy`) generated at build, exported in `package.json`, documented.
+- [x] T3 Optional `@capy/ui/styles.layered.css` (whole CSS wrapped in `@layer capy`) generated at build, exported in `package.json`, documented.
 
 ## Delivery
 
@@ -42,7 +42,11 @@ Strategy: single PR (forecast < 400 lines). Route: delegated writer (2+ non-triv
 - T1 (delegated writer) — commit `e1ffdac` `feat(ui): plurales de CapyCountdown por Intl.PluralRules y etiquetas`.
   - RED: 4 new tests failed (`expected '1 día y 1 hora' to be '1 day and 1 hour'`, `'2 segundos'` vs `'2 sekundy'`, `menos de 1 segundo` vs `less than 1 second`, provider accessible name), 36 passed.
   - GREEN: `vitest run src/components/feedback/` 109/109; `pnpm --filter @capy/ui check` green. Existing `es` assertions unchanged.
-- T2 (delegated writer) — commit `feat(ui): meses y días del calendario por Intl.DateTimeFormat`.
+- T2 (delegated writer) — commit `6ad5175` `feat(ui): meses y días del calendario por Intl.DateTimeFormat`.
   - RED: 5 new tests failed (`calendarNames is not a function` ×4, grid "October 2026" not found under `CapyLocaleProvider locale="en"`).
   - GREEN: `vitest run src/components/inputs/` 320/320; `pnpm --filter @capy/ui check` green. `es` names equal `MESES`/`WEEKDAYS`/`WEEKDAY_NAMES`.
   - Pending follow-up (outside the authorized surface): `CapyDateRangePicker` still uses `DEFAULT_CALENDAR_LABELS` (one-line switch to `localizedCalendarLabels(useCapyLocale())`); `calendarNames`/`localizedCalendarLabels` not yet re-exported from `inputs/index.ts`; `calendarDayLabel` keeps the Spanish "de" template.
+- T3 (delegated writer) — commit `feat(ui): entrada CSS opcional con @layer capy`.
+  - No RED: build-time script, no runnable unit test; structural checks instead.
+  - Export named `./styles.layered.css` (mirrors the existing `./styles.css`; the file is `dist/suave.layered.css`). Built `suave.css` has no `@charset`/`@import` today; the script hoists them anyway (regex checked on a sample with `@charset`, `@import url("a;b.css")`, `@import "x.css" layer(y)`).
+  - Checks: `pnpm check` and `pnpm build` from `capy/` green; `dist/suave.layered.css` starts with `@layer capy {`.
