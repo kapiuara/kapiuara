@@ -164,6 +164,21 @@ describe("calendarDayLabel / calendarRows / sameMonth", () => {
     expect(calendarDayLabel(new Date(2026, 9, 19), labels)).toBe("mon 19 de OCTUBRE de 2026");
   });
 
+  it("con un locale no castellano usa Intl (sin el molde con ' de ')", () => {
+    const label = calendarDayLabel(new Date(2026, 9, 19), DEFAULT_CALENDAR_LABELS, "en");
+    expect(label).toBe("Monday, October 19, 2026");
+    expect(label).not.toContain(" de ");
+  });
+
+  it("en castellano (o con locale inválido) mantiene el molde actual", () => {
+    const d = new Date(2026, 9, 19);
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "es")).toBe("lunes 19 de octubre de 2026");
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "es-AR")).toBe("lunes 19 de octubre de 2026");
+    expect(calendarDayLabel(d, DEFAULT_CALENDAR_LABELS, "no es un locale")).toBe(
+      "lunes 19 de octubre de 2026"
+    );
+  });
+
   it("parte la grilla de 42 celdas en 6 semanas de 7", () => {
     const rows = calendarRows(buildDays(2026, 9));
     expect(rows).toHaveLength(6);

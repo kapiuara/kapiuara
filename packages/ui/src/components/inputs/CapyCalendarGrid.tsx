@@ -9,6 +9,7 @@ import {
   sameMonth,
   type CapyCalendarLabels
 } from "./datePickerLogic";
+import { useCapyLocale } from "../locale/CapyLocaleProvider";
 
 export type CapyCalendarGridProps = {
   /** Mes visible (cualquier día del mes). */
@@ -49,6 +50,8 @@ export const CapyCalendarGrid = ({
   onPick,
   onDayHover
 }: CapyCalendarGridProps) => {
+  // Nombre accesible de cada día: `Intl` con un locale no castellano; molde con `labels` si no.
+  const locale = useCapyLocale();
   const today = new Date();
   const gridRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState<Date | null>(null);
@@ -104,7 +107,7 @@ export const CapyCalendarGrid = ({
               type="button"
               role="gridcell"
               tabIndex={sameDay(c.date, tabbable) ? 0 : -1}
-              aria-label={calendarDayLabel(c.date, labels)}
+              aria-label={calendarDayLabel(c.date, labels, locale)}
               aria-selected={isSelected(c.date)}
               aria-current={sameDay(c.date, today) ? "date" : undefined}
               className={[
