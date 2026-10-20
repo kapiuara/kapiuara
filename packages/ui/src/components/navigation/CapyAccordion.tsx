@@ -28,6 +28,7 @@ const TRIGGERS =
 
 /** Flechas Arriba/Abajo (con vuelta) y Home/End entre las cabeceras habilitadas de ESTE acordeón. */
 const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
   const root = event.currentTarget.closest(".capy-accordion");
   if (!root) return;
   const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>(TRIGGERS));

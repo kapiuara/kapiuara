@@ -11,7 +11,8 @@ deprecados: TypeScript marca cada uso a migrar.
   (`aria-labelledby`) y el chip apunta al menú abierto con `aria-controls`.
 - `CapyCollapsiblePanel` y `CapyContextPanel`: al plegar o desplegar, el botón que se tocaba se reemplaza
   por su contraparte y el foco se perdía (quedaba en `body`). Ahora el foco pasa al botón nuevo
-  (Desplegar/Plegar).
+  (Desplegar/Plegar). Si un padre controlado rechaza el toggle, el pedido de foco se descarta: un cambio
+  programático posterior de `collapsed` no mueve el foco.
 - `CapySlider`: con `formatValue`, el valor formateado ahora se anuncia (`aria-valuetext` en el range); antes
   el lector leía el número crudo.
 - `CapyPagination`: anterior/siguiente pasan de `disabled` nativo a `aria-disabled="true"` en los extremos
@@ -23,7 +24,8 @@ deprecados: TypeScript marca cada uso a migrar.
 ### Agregado: teclado entre cabeceras de `CapyAccordion` (sin ruptura)
 
 - Flechas Arriba/Abajo (con vuelta) y Home/End mueven el foco entre las cabeceras habilitadas del acordeón
-  (patrón APG); no abren ni cierran.
+  (patrón APG); no abren ni cierran. Con Alt/Ctrl/Meta/Shift no hacen nada (quedan para atajos del
+  navegador o del host) y en acordeones anidados cada uno recorre sólo sus propias cabeceras.
 
 ### Cambiado: handlers del consumidor encadenados con `preventDefault`
 

@@ -73,6 +73,27 @@ describe("CapyContextPanel (DOM)", () => {
     expect(screen.getByRole("button", { name: "Plegar panel" })).toHaveFocus();
   });
 
+  it("si el padre controlado rechaza el toggle, un cambio programático posterior no mueve el foco", async () => {
+    const ui = (collapsed: boolean) => (
+      <>
+        <CapyContextPanel
+          title="Alumno"
+          sections={makeSections()}
+          collapsed={collapsed}
+          onToggle={() => {}}
+        />
+        <input aria-label="Otro campo" />
+      </>
+    );
+    const { user, rerender } = renderSuave(ui(false));
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    const other = screen.getByRole("textbox", { name: "Otro campo" });
+    await user.click(other);
+    rerender(ui(true));
+    expect(screen.getByRole("button", { name: "Desplegar panel" })).not.toHaveFocus();
+    expect(other).toHaveFocus();
+  });
+
   it("sin onToggle/collapsed no ofrece plegar", () => {
     renderSuave(<CapyContextPanel title="Alumno" sections={makeSections()} />);
     expect(screen.queryByRole("button", { name: "Plegar panel" })).not.toBeInTheDocument();

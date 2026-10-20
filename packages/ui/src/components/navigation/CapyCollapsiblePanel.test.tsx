@@ -44,6 +44,26 @@ describe("CapyCollapsiblePanel (DOM)", () => {
     expect(screen.getByText("Contenido del panel")).toBeInTheDocument();
   });
 
+  it("si el padre controlado rechaza el toggle, un cambio programático posterior no mueve el foco", async () => {
+    const { user, rerender } = renderSuave(
+      <>
+        <Panel collapsed={false} onToggle={() => {}} />
+        <input aria-label="Otro campo" />
+      </>
+    );
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    const other = screen.getByRole("textbox", { name: "Otro campo" });
+    await user.click(other);
+    rerender(
+      <>
+        <Panel collapsed onToggle={() => {}} />
+        <input aria-label="Otro campo" />
+      </>
+    );
+    expect(screen.getByRole("button", { name: "Desplegar panel" })).not.toHaveFocus();
+    expect(other).toHaveFocus();
+  });
+
   it("el ítem de la tira llama onClick y tiene tooltip con su label", async () => {
     const onClick = vi.fn();
     const { user } = renderSuave(

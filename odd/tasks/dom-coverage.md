@@ -20,6 +20,7 @@ Static display/layout pieces (Avatar, Badge, Stack…) stay out: passthrough and
 - T2 Navigation.
 - T3 Inputs.
 - T5 CapyTable footer prev/next: same fix as Pagination.
+- T6 Native review advisories: panel refocus flag vs. controlled rejection; Accordion modifier keys and nesting.
 - T4 Follow-ups from T1-T3: Slider `aria-valuetext`, Pagination focus at the ends, Accordion arrow keys.
 
 Each test file checks the component's documented behavior: open/close, Escape, focus in/out and restore, roving keyboard where it applies, ARIA roles/states, and `axe` with no violations. A bug found by a test is fixed in the same task (RED test first), noted in the evidence.
@@ -44,6 +45,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 - [x] T3 inputs
 - [x] T4 a11y follow-ups (slider valuetext, pagination focus, accordion arrows)
 - [x] T5 CapyTable footer prev/next keep focus
+- [x] T6 review advisories (panel refocus, accordion modifiers/nesting)
 
 ## Progress / evidence
 
@@ -60,3 +62,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
   - `CapyPagination`: RED focus test (focus on "next", Enter to last page, focus must stay inside the nav) failed because the button used native `disabled`. GREEN: `aria-disabled="true"` + click guard (APG: keep the control focusable); `CapyTable.css` disabled look extended to `[aria-disabled="true"]`. +2 tests, 2 assertions migrated from `toBeDisabled` to `aria-disabled`; axe clean. CapyTable's own footer was left for T5.
   - `CapyAccordion`: ArrowUp/Down (wrapping) + Home/End between enabled headers of the same accordion (`:scope` selector, nested accordions excluded); ~28 lines. +1 test.
 - T5 CapyTable footer (route: delegated writer, test-first). RED: new test in `packages/ui/src/components/data/CapyTable.test.tsx` ("CapyTable paginación (DOM)": focus on next, Enter to last page, focus kept, inactive buttons `aria-disabled` and ignore activation, axe clean) failed on `aria-disabled="true"` (native `disabled`). GREEN: `aria-disabled` + click guard on prev/next in `CapyTable.tsx`; the disabled look already covers `[aria-disabled="true"]` since T4.
+- T6 native review advisories (route: delegated writer, test-first).
+  - `CapyCollapsiblePanel` / `CapyContextPanel`: the T2 ref flag stayed armed when a controlled parent rejected the toggle, so a later programmatic `collapsed` change stole focus. RED (one test each): parent rejects, focus moves to another input, `collapsed` flips programmatically, fold button must not get focus; both failed. GREEN: the request is now state (`{ next }`), so a render always follows the toggle; the layout effect focuses only if `isCollapsed === next` and clears the request either way.
+  - `CapyAccordion`: RED test with Alt/Ctrl/Meta/Shift + arrows/End failed (focus moved). GREEN: bail out when any modifier is held. Nested-accordion guard test (inner keys stay inside, outer skips inner headers) passed without code change thanks to the `:scope` selector.
+  - navigation/: 108 tests green 3 runs in a row.

@@ -84,6 +84,42 @@ describe("CapyAccordion (DOM)", () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it("con Alt/Ctrl/Meta/Shift las flechas y Home/End no mueven el foco", async () => {
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} />);
+    trigger("Datos personales").focus();
+    for (const combo of [
+      "{Alt>}{ArrowDown}{/Alt}",
+      "{Control>}{End}{/Control}",
+      "{Meta>}{ArrowDown}{/Meta}",
+      "{Shift>}{ArrowDown}{/Shift}"
+    ]) {
+      await user.keyboard(combo);
+      expect(trigger("Datos personales")).toHaveFocus();
+    }
+  });
+
+  it("anidado: las teclas del acordeón interno no salen de él y el externo saltea las cabeceras internas", async () => {
+    const inner: CapyAccordionItem[] = [
+      { id: "i1", title: "Interno 1", content: <p>a</p> },
+      { id: "i2", title: "Interno 2", content: <p>b</p> }
+    ];
+    const outer: CapyAccordionItem[] = [
+      { id: "o1", title: "Externo 1", content: <CapyAccordion items={inner} /> },
+      { id: "o2", title: "Externo 2", content: <p>c</p> }
+    ];
+    const { user } = renderSuave(<CapyAccordion items={outer} defaultOpenIds={["o1"]} />);
+    trigger("Interno 2").focus();
+    await user.keyboard("{ArrowDown}");
+    expect(trigger("Interno 1")).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(trigger("Interno 2")).toHaveFocus();
+    trigger("Externo 1").focus();
+    await user.keyboard("{ArrowDown}");
+    expect(trigger("Externo 2")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(trigger("Externo 1")).toHaveFocus();
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { container } = renderSuave(<CapyAccordion items={ITEMS} defaultOpenIds={["datos"]} />);
     expect(await axe(container)).toHaveNoViolations();
