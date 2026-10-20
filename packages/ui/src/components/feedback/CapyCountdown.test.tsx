@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
 import { CapyLocaleProvider } from "../locale/CapyLocaleProvider";
@@ -58,7 +58,11 @@ describe("CapyCountdown (DOM): locale", () => {
 });
 
 describe("CapyCountdown (DOM): locale sin textos propios", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("con el locale del provider pero sin unidades localizadas, el plural es el de `es`", () => {
+    // Reloj fijo: el resto no depende de cuánto tarde el render.
+    vi.useFakeTimers({ now: new Date("2026-10-19T12:00:00Z"), toFake: ["Date"] });
     const to = Date.now() + 21_500;
     renderSuave(
       <CapyLocaleProvider locale="ru">
