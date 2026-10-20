@@ -78,6 +78,8 @@ export { CapySlider, sliderClasses } from "./CapySlider";
 export type { CapySliderProps, CapySliderTone } from "./CapySlider";
 export { CapyNumberStepper, stepperClasses, DEFAULT_NUMBER_STEPPER_LABELS } from "./CapyNumberStepper";
 export type { CapyNumberStepperProps, CapyNumberStepperLabels } from "./CapyNumberStepper";
+export { CapyTagInput, tagInputClasses, DEFAULT_TAG_INPUT_LABELS } from "./CapyTagInput";
+export type { CapyTagInputProps, CapyTagInputLabels, CapyTagInputSize } from "./CapyTagInput";
 export { CapyRating, DEFAULT_RATING_LABELS, ratingClasses } from "./CapyRating";
 export type { CapyRatingLabels, CapyRatingProps, CapyRatingSize } from "./CapyRating";
 export { CapyAutocomplete, DEFAULT_AUTOCOMPLETE_LABELS } from "./CapyAutocomplete";

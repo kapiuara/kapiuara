@@ -1,0 +1,88 @@
+/* CapyTagInput · campo de varios valores: etiquetas (CapyTag) + input de texto dentro de una caja. */
+.capy-suave {
+  .capy-taginput {
+    display: flex;
+    flex-direction: column;
+    gap: var(--capy-space-2);
+    width: 100%;
+  }
+  .capy-taginput__box {
+    --capy-taginput-h: var(--capy-ctl-h);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--capy-space-2);
+    min-height: var(--capy-taginput-h);
+    padding: var(--capy-space-2) var(--capy-space-4);
+    border: 1.5px solid var(--capy-border);
+    border-radius: var(--capy-radius-md);
+    background: var(--capy-card);
+    color: var(--capy-ink);
+    font-family: var(--capy-font);
+    font-size: var(--capy-fs-base);
+    font-weight: 600;
+    cursor: text;
+    transition:
+      border-color var(--capy-dur-fast) ease,
+      box-shadow var(--capy-dur-fast) ease;
+  }
+  .capy-taginput--sm .capy-taginput__box {
+    --capy-taginput-h: var(--capy-ctl-h-sm);
+    padding-block: var(--capy-space-1);
+  }
+  .capy-taginput--lg .capy-taginput__box {
+    --capy-taginput-h: var(--capy-ctl-h-lg);
+  }
+  .capy-taginput__box:focus-within {
+    border-color: var(--capy-primary);
+    box-shadow: var(--capy-ring);
+  }
+  .capy-taginput--err .capy-taginput__box {
+    border-color: var(--capy-danger);
+  }
+  .capy-taginput--err .capy-taginput__box:focus-within {
+    border-color: var(--capy-danger);
+    box-shadow: var(--capy-ring-danger);
+  }
+  .capy-taginput--disabled .capy-taginput__box {
+    background: var(--capy-soft);
+    color: var(--capy-muted);
+    cursor: not-allowed;
+  }
+  /* La lista no agrega caja propia: sus chips fluyen junto al input. */
+  .capy-taginput__tags {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .capy-taginput__item {
+    display: inline-flex;
+    max-width: 100%;
+  }
+  .capy-taginput__input {
+    flex: 1 1 80px;
+    min-width: 80px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .capy-taginput__input::placeholder {
+    color: var(--capy-muted-2);
+  }
+  .capy-taginput__input:disabled {
+    cursor: not-allowed;
+  }
+  .capy-taginput__error {
+    font-size: var(--capy-fs-sm);
+    font-weight: 600;
+    color: var(--capy-danger);
+  }
+}
