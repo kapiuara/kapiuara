@@ -12,21 +12,23 @@ export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   onSave: () => void;
   /** Guardando: deshabilita ambos botones y marca Guardar como ocupado. */
   saving?: boolean;
-  /** Default "Descartar". */
+  /** Gana sobre `labels.discard` ("Descartar"). */
   discardLabel?: string;
-  /** Default "Guardar". */
+  /** Gana sobre `labels.save` ("Guardar"). */
   saveLabel?: string;
   /** Texto del conteo. Default `unsavedCountLabel` ("Cambios sin guardar" / "N cambios sin guardar"). */
   countLabel?: (count?: number) => string;
-  /** Textos fijos (nombre de la región y "Guardando…"). */
+  /** Textos fijos (nombre de la región, botones y "Guardando…"). */
   labels?: Partial<CapyUnsavedBarLabels>;
 };
 
-export type CapyUnsavedBarLabels = { region: string; saving: string };
+export type CapyUnsavedBarLabels = { region: string; saving: string; discard: string; save: string };
 
 export const DEFAULT_UNSAVED_BAR_LABELS: CapyUnsavedBarLabels = {
   region: "Cambios sin guardar",
-  saving: "Guardando…"
+  saving: "Guardando…",
+  discard: "Descartar",
+  save: "Guardar"
 };
 
 /**
@@ -39,8 +41,8 @@ export const CapyUnsavedBar = ({
   onDiscard,
   onSave,
   saving = false,
-  discardLabel = "Descartar",
-  saveLabel = "Guardar",
+  discardLabel,
+  saveLabel,
   className,
   countLabel = unsavedCountLabel,
   labels,
@@ -60,10 +62,10 @@ export const CapyUnsavedBar = ({
       </span>
       <div className="capy-unsaved-bar__actions">
         <CapyButton variant="ghost" onClick={onDiscard} disabled={saving}>
-          {discardLabel}
+          {discardLabel ?? tx.discard}
         </CapyButton>
         <CapyButton variant="primary" onClick={onSave} disabled={saving} aria-busy={saving || undefined}>
-          {saving ? tx.saving : saveLabel}
+          {saving ? tx.saving : (saveLabel ?? tx.save)}
         </CapyButton>
       </div>
     </div>

@@ -8,6 +8,14 @@ import {
 } from "./filterChipsLogic";
 import "./CapyFilterChips.css";
 import { joinClasses } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
+
+export type CapyFilterChipsLabels = {
+  /** Nombre accesible del grupo. */
+  group: string;
+};
+
+export const DEFAULT_FILTER_CHIPS_LABELS: CapyFilterChipsLabels = { group: "Filtros" };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `role="group"`; `aria-label` gana sobre `ariaLabel`. */
 export type CapyFilterChipsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
@@ -16,7 +24,10 @@ export type CapyFilterChipsProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   value: string;
   onChange: (id: string) => void;
   size?: "sm" | "md";
+  /** Nombre del grupo. Gana sobre `labels.group` ("Filtros"); `aria-label` gana sobre ambos. */
   ariaLabel?: string;
+  /** Textos fijos (clave `filterChips`). */
+  labels?: Partial<CapyFilterChipsLabels>;
 };
 
 /**
@@ -28,11 +39,13 @@ export function CapyFilterChips({
   value,
   onChange,
   size = "md",
-  ariaLabel = "Filtros",
+  ariaLabel,
+  labels,
   className,
   "aria-label": ariaLabelAttr,
   ...rest
 }: CapyFilterChipsProps) {
+  const tx = useLabels("filterChips", DEFAULT_FILTER_CHIPS_LABELS, labels);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const tabStop = activeChipIndex(items, value);
 
@@ -47,7 +60,7 @@ export function CapyFilterChips({
     <div
       {...rest}
       role="group"
-      aria-label={ariaLabelAttr ?? ariaLabel}
+      aria-label={ariaLabelAttr ?? ariaLabel ?? tx.group}
       className={joinClasses("capy-filterchips", className)}
     >
       {items.map((it, i) => (

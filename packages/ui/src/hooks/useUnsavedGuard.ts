@@ -1,5 +1,16 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createLeaveGate, type LeaveGate } from "./unsavedGuardLogic";
+import { useLabels } from "../components/locale/CapyLocaleProvider";
+
+/** Copy del diálogo (clave `unsavedGuard` del provider); las `options` del hook ganan. */
+export type UnsavedGuardLabels = { title: string; message: string; leave: string; stay: string };
+
+export const DEFAULT_UNSAVED_GUARD_LABELS: UnsavedGuardLabels = {
+  title: "Tienes cambios sin guardar",
+  message: "Si sales ahora, se van a perder los cambios que no guardaste.",
+  leave: "Descartar y salir",
+  stay: "Quedarme"
+};
 
 /** Mínimo del evento que necesita el handler (facilita testearlo sin DOM real). */
 export type BeforeUnloadLike = { preventDefault: () => void; returnValue?: unknown };
@@ -90,15 +101,19 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
   const onStay = useCallback(() => gate.settle(false), [gate]);
   const onLeave = useCallback(() => gate.settle(true), [gate]);
 
-  const { title, message, stayLabel, leaveLabel } = options;
+  const tx = useLabels("unsavedGuard", DEFAULT_UNSAVED_GUARD_LABELS);
+  const title = options.title ?? tx.title;
+  const message = options.message ?? tx.message;
+  const leaveLabel = options.leaveLabel ?? tx.leave;
+  const stayLabel = options.stayLabel ?? tx.stay;
   const dialogProps = useMemo<UnsavedGuardDialogProps>(
     () => ({
       open,
       variant: "warning",
-      title: title ?? "Tienes cambios sin guardar",
-      message: message ?? "Si sales ahora, se van a perder los cambios que no guardaste.",
-      confirmLabel: leaveLabel ?? "Descartar y salir",
-      cancelLabel: stayLabel ?? "Quedarme",
+      title,
+      message,
+      confirmLabel: leaveLabel,
+      cancelLabel: stayLabel,
       onConfirm: onLeave,
       onCancel: onStay
     }),
