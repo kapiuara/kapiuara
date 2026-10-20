@@ -5,6 +5,34 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: `CapyTagInput` (sin ruptura)
+
+- Campo de varios valores de texto (inputs) que produce `string[]` (`value`/`defaultValue`,
+  `onChange(values)`): cada valor queda como un `CapyTag` quitable. Confirma con Enter, coma, pegando una
+  lista (comas o renglones) o al salir del control; Retroceso con el texto vacío quita la última etiqueta.
+- `validate(text) => string | null` por etiqueta (sólo un mensaje no vacío rechaza; `""` cuenta como válido), `maxTags`, duplicados rechazados sin distinguir
+  mayúsculas (`allowDuplicates`, `caseSensitive`): lo rechazado queda en el texto con el mensaje en un
+  `role="alert"` enlazado por `aria-describedby`.
+- Contrato de campo: `name` (un `<input type="hidden">` por valor), `onBlur` cuando el foco sale de todo el
+  control, `ref` al input de texto, `invalid`/`required` y `CapyField`. Textos en la clave `tagInput`
+  (`DEFAULT_TAG_INPUT_LABELS`; el × se nombra "Quitar {etiqueta}"). Lógica pura en `tagInputLogic.ts`
+  (interna: sus helpers no se exportan).
+
+### Agregado: `CapyTree` (sin ruptura)
+
+- Árbol jerárquico (navigation) con el patrón WAI-ARIA APG Tree View: `tree`/`treeitem`/`group`,
+  `aria-level`/`aria-setsize`/`aria-posinset`, `aria-expanded` en los padres, `aria-selected` y tabindex
+  itinerante. Teclado: Arriba/Abajo, Derecha abre o baja al primer hijo, Izquierda cierra o sube al padre,
+  Home/End, Enter/Espacio seleccionan, `*` expande los hermanos y escribir salta por type-ahead.
+- Datos por props (`nodes: { id, label, children?, hasChildren?, loading?, disabled? }[]`), `expanded` y
+  `selected` controlados o no (`defaultExpanded`/`defaultSelected`, `onExpandedChange`, `onSelect(ids, node)`),
+  `multiple` (`aria-multiselectable`), `renderLabel` para contenido rico y carga diferida con `onExpand` +
+  `hasChildren`/`loading` (spinner y `aria-busy`): `onExpand` se llama sólo para un nodo sin `children`
+  cargados que no esté `loading` (para seguir cada expansión, `onExpandedChange`). Si la carga falla, el
+  consumidor vuelve a poner `loading: false` (sin `children`) para que el nodo pueda reintentar. Enter/Espacio
+  sobre controles dentro de `renderLabel` se activan de forma nativa. Textos en la clave `tree` (`DEFAULT_TREE_LABELS`).
+  Lógica pura en `treeLogic.ts` (interna: sus helpers no se exportan; sólo el tipo `CapyTreeNode`).
+
 ### Corregido: accesibilidad detectada por los tests DOM (sin ruptura)
 
 - `CapyDropdown`: el `listbox` no tenía nombre accesible (axe `aria-input-field-name`). Ahora toma el del chip
