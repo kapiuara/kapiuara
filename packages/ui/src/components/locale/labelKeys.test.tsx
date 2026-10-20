@@ -85,6 +85,43 @@ describe("components with new label keys", () => {
     expect(screen.getByRole("button", { name: /Siguiente/ })).toBeInTheDocument();
   });
 
+  it("CapyWizard: back and finish from the provider; backLabel/finishLabel win", async () => {
+    const EN_WZ: CapyLabelOverrides = { wizard: { back: "Back", finish: "Finish", next: "Next" } };
+    const first = renderSuave(
+      <CapyLocaleProvider labels={EN_WZ}>
+        <CapyWizard steps={steps} />
+      </CapyLocaleProvider>
+    );
+    await first.user.click(screen.getByRole("button", { name: /Next/ }));
+    expect(screen.getByRole("button", { name: /Back/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Finish" })).toBeInTheDocument();
+    first.unmount();
+
+    const second = renderSuave(
+      <CapyLocaleProvider labels={EN_WZ}>
+        <CapyWizard steps={steps} defaultStep={1} backLabel="Volver" finishLabel="Listo" />
+      </CapyLocaleProvider>
+    );
+    expect(screen.getByRole("button", { name: /Volver/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Listo" })).toBeInTheDocument();
+    second.unmount();
+  });
+
+  it("CapyWizard: an explicit null label renders nothing (no fallback to labels)", () => {
+    const { container, unmount } = renderSuave(
+      <CapyWizard steps={steps} nextLabel={null} cancelLabel={null} />
+    );
+    const [cancel, next] = Array.from(container.querySelectorAll(".capy-wz__nav button"));
+    expect(cancel).toHaveTextContent(/^$/);
+    expect(next).toHaveTextContent(/^$/);
+    unmount();
+
+    const last = renderSuave(
+      <CapyWizard steps={steps} defaultStep={1} backLabel={null} finishLabel={null} />
+    );
+    expect(last.container.querySelector(".capy-wz__nav")).toHaveTextContent(/^$/);
+  });
+
   it("CapyFab: accessible name from the provider; `label` wins", () => {
     const { unmount } = inEn(<CapyFab />);
     expect(screen.getByRole("button", { name: "Action" })).toBeInTheDocument();
