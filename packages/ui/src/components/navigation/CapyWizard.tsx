@@ -48,6 +48,9 @@ export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
 
 const ICON = { size: 15, strokeWidth: 2.2 } as const;
 
+// Sólo `undefined` cae al label: un `null` explícito sigue sin renderizar nada.
+const orLabel = (prop: ReactNode, fallback: string): ReactNode => (prop === undefined ? fallback : prop);
+
 /**
  * Form por pasos, inline (para modal, metelo dentro de un modal). Sólo se retrocede por click
  * en un paso; "Siguiente" respeta `validate()`; el primer paso muestra "Cancelar".
@@ -96,20 +99,20 @@ export const CapyWizard = ({
     <div className="capy-wz__nav">
       <CapyButton onClick={i === 0 ? onCancel : () => go(i - 1)}>
         {i === 0 ? (
-          (cancelLabel ?? tx.cancel)
+          orLabel(cancelLabel, tx.cancel)
         ) : (
           <>
             <ChevronLeft {...ICON} />
-            {backLabel ?? tx.back}
+            {orLabel(backLabel, tx.back)}
           </>
         )}
       </CapyButton>
       <CapyButton variant="primary" onClick={advance}>
         {last ? (
-          (finishLabel ?? tx.finish)
+          orLabel(finishLabel, tx.finish)
         ) : (
           <>
-            {nextLabel ?? tx.next}
+            {orLabel(nextLabel, tx.next)}
             <ChevronRight {...ICON} />
           </>
         )}

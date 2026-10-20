@@ -71,7 +71,8 @@ deprecados: TypeScript marca cada uso a migrar.
   `rail` (`navigation`), `rating` (`rating`, `of`) y `cuitInput` (`invalid`). Esos componentes suman
   la prop `labels` (salvo `CapyCuitInput`, cuyo `labels` es el de `CapyInput`: por instancia se usa
   `invalidMessage`). Las props de texto previas (`finishLabel`, `label`, `aria-label`, `invalidMessage`…)
-  siguen ganando; ya no tienen default propio.
+  siguen ganando; ya no tienen default propio. En `CapyWizard` un `null` explícito sigue sin renderizar
+  texto: sólo `undefined` cae a `labels`.
 - `CapyRating` deja de tener el "de" fijo en su nombre accesible: sale de `labels.of`.
 - Copy por defecto en español neutro (tuteo en vez de voseo): "Arrastra archivos o elige"
   (`CapyFileUpload`), "Elige la fecha de inicio/fin" (`CapyDateRangePicker`), "CUIT inválido: revisa el

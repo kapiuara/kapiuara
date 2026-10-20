@@ -145,6 +145,14 @@ describe("passthrough nativo: CapyBreadcrumb", () => {
 });
 
 describe("passthrough nativo: rezagados de la auditoría", () => {
+  it("CapyDivider con label: rest en el separador etiquetado", () => {
+    renderSuave(<CapyDivider {...native} label="o" />);
+    const sep = screen.getByRole("separator");
+    expectRoot(sep, "capy-divider-labeled");
+    expect(sep).toHaveAttribute("data-testid", "pt");
+    expect(sep).toHaveTextContent("o");
+  });
+
   it("CapyDivider y CapyRating: rest completo sin perder rol ni nombre", () => {
     const { unmount } = renderSuave(<CapyDivider {...native} />);
     const sep = screen.getByRole("separator");
