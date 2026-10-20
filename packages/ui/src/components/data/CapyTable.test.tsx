@@ -1,4 +1,5 @@
 import { screen, within } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
@@ -165,5 +166,46 @@ describe("CapyTable: loading", () => {
     expect(container.querySelectorAll("tr.capy-table-skrow")).toHaveLength(0);
     expect(screen.getByText("Buscando…")).toBeInTheDocument();
     expect(container.querySelector(".capy-table-spin")).not.toBeNull();
+  });
+});
+
+describe("CapyTable paginación (DOM)", () => {
+  const Paged = ({ onPageChange }: { onPageChange: (p: number) => void }) => {
+    const [page, setPage] = useState(1);
+    return (
+      <CapyTable
+        columns={columns}
+        rows={rows}
+        pagination={{
+          page,
+          pageSize: 3,
+          total: 6,
+          onPageChange: (p) => {
+            onPageChange(p);
+            setPage(p);
+          }
+        }}
+      />
+    );
+  };
+
+  it("llegar a la última página no pierde el foco; los botones inactivos quedan aria-disabled e ignoran la activación", async () => {
+    const onPageChange = vi.fn();
+    const { user, container } = renderSuave(<Paged onPageChange={onPageChange} />);
+    const prev = screen.getByRole("button", { name: "Página anterior" });
+    const next = screen.getByRole("button", { name: "Página siguiente" });
+    expect(prev).toHaveAttribute("aria-disabled", "true");
+    expect(next).not.toHaveAttribute("aria-disabled");
+    await user.click(prev);
+    expect(onPageChange).not.toHaveBeenCalled();
+    next.focus();
+    await user.keyboard("{Enter}");
+    expect(onPageChange).toHaveBeenLastCalledWith(2);
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    expect(next).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(onPageChange).toHaveBeenCalledTimes(1);
+    expect(prev).not.toHaveAttribute("aria-disabled");
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

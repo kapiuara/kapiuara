@@ -90,6 +90,7 @@ export const CapySlider = ({
   const current = clampToStep(value, { min, max, step });
   const style = { "--capy-slider-pct": `${percentOf(current, min, max)}%` } as CSSProperties;
   const hasHead = label != null || showValue;
+  const valueText = formatValue ? formatValue(current) : undefined;
 
   return (
     <div className={sliderClasses({ tone, disabled, className: wrapperClassName })}>
@@ -98,7 +99,7 @@ export const CapySlider = ({
           {label != null && <label htmlFor={inputId}>{label}</label>}
           {showValue && (
             <output htmlFor={inputId} className="capy-slider__value">
-              {formatValue ? formatValue(current) : current}
+              {valueText ?? current}
             </output>
           )}
         </div>
@@ -115,6 +116,7 @@ export const CapySlider = ({
         max={max}
         step={step}
         value={current}
+        aria-valuetext={valueText}
         disabled={disabled}
         style={{ ...styleProp, ...style }}
         onChange={(e) => onChange(clampToStep(Number(e.target.value), { min, max, step }))}

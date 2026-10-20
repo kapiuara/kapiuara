@@ -1,4 +1,6 @@
 import {
+  useLayoutEffect,
+  useRef,
   useState,
   type ButtonHTMLAttributes,
   type CSSProperties,
@@ -85,9 +87,21 @@ export const CapyCollapsiblePanel = ({
   const ariaLabel = ariaLabelProp ?? tx.region;
   const [inner, setInner] = useState(defaultCollapsed);
   const isCollapsed = collapsed ?? inner;
+  // The fold button is replaced when the panel toggles: move focus to its counterpart.
+  const foldRef = useRef<HTMLButtonElement>(null);
+  // Pedido de foco del último toggle del usuario (`next` = estado pedido). Siempre provoca un render: en el
+  // layout effect siguiente se enfoca el botón nuevo sólo si el estado cambió de verdad (un padre controlado
+  // puede rechazarlo) y el pedido se descarta igual, así un cambio programático posterior no roba el foco.
+  const [refocusFold, setRefocusFold] = useState<{ next: boolean } | null>(null);
+  useLayoutEffect(() => {
+    if (!refocusFold) return;
+    if (isCollapsed === refocusFold.next) foldRef.current?.focus();
+    setRefocusFold(null);
+  }, [refocusFold, isCollapsed]);
 
   const toggle = () => {
     const next = !isCollapsed;
+    setRefocusFold({ next });
     if (collapsed === undefined) setInner(next);
     onToggle?.(next);
   };
@@ -111,7 +125,13 @@ export const CapyCollapsiblePanel = ({
       {isCollapsed ? (
         <div className="capy-cpanel__strip">
           <CapyTooltip label={expandLabel} prefer={tooltipSideFor(side)}>
-            <button type="button" className="capy-cpanel__fold" onClick={toggle} aria-label={expandLabel}>
+            <button
+              ref={foldRef}
+              type="button"
+              className="capy-cpanel__fold"
+              onClick={toggle}
+              aria-label={expandLabel}
+            >
               <UnfoldIcon size={15} strokeWidth={2} />
             </button>
           </CapyTooltip>
@@ -121,7 +141,13 @@ export const CapyCollapsiblePanel = ({
         <>
           <div className="capy-cpanel__head">
             <div className="capy-cpanel__header">{header}</div>
-            <button type="button" className="capy-cpanel__fold" onClick={toggle} aria-label={collapseLabel}>
+            <button
+              ref={foldRef}
+              type="button"
+              className="capy-cpanel__fold"
+              onClick={toggle}
+              aria-label={collapseLabel}
+            >
               <FoldIcon size={15} strokeWidth={2} />
             </button>
           </div>
