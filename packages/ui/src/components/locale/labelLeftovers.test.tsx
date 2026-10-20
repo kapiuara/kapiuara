@@ -1,6 +1,6 @@
 import { act, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { renderSuave } from "../../test/renderSuave";
 import { useUnsavedGuard } from "../../hooks/useUnsavedGuard";
 import { CapyTable } from "../data/CapyTable";
@@ -66,6 +66,9 @@ const clearToasts = () =>
       toastStore.remove(t.id);
     });
   });
+
+// In afterEach so a failing assertion never leaks toasts into the next test.
+afterEach(clearToasts);
 
 describe("locale leftovers: provider overrides, the old props still win", () => {
   it("CapyTag remove", () => {
@@ -175,7 +178,6 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
       capyToast.info("Hola", 60_000);
     });
     expect(button("Close")).toBeInTheDocument();
-    clearToasts();
   });
 
   it("CapyCommandPalette placeholder/empty/footer; old props win", () => {
@@ -329,7 +331,6 @@ describe("locale leftovers: remaining fields and old props", () => {
       capyToast.info("Hola", 60_000);
     });
     expect(button("Salir")).toBeInTheDocument();
-    clearToasts();
   });
 
   it("CapyContextSlot: aria-label wins over contextSlot.region", () => {
@@ -373,7 +374,6 @@ describe("brand-new keys: the component `labels` prop beats the provider", () =>
       capyToast.info("Hola", 60_000);
     });
     expect(button("Salir")).toBeInTheDocument();
-    clearToasts();
   });
 
   it("CapyCommandPalette and CapyFilterChips", () => {
