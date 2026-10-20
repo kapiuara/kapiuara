@@ -8,6 +8,8 @@ import {
   type AccessCardTone
 } from "./accessCardLogic";
 import "./CapyAccessCard.css";
+import { useLabels } from "../locale/CapyLocaleProvider";
+import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 
 type CommonProps = {
   /** Ícono (lucide-react) dentro del recuadro de color. */
@@ -18,6 +20,8 @@ type CommonProps = {
   /** Abre otro sistema / otra pestaña: cambia el chevron por el ícono de enlace externo. */
   external?: boolean;
   className?: string;
+  /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
+  labels?: Partial<CapyLinkLabels>;
 };
 
 export type CapyAccessCardProps = CommonProps &
@@ -51,8 +55,10 @@ export const CapyAccessCard = ({
   href,
   newTab,
   onClick,
-  className
+  className,
+  labels
 }: CapyAccessCardProps) => {
+  const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   const classes = accessCardClasses({ tone, className });
   const body = (
     <>
@@ -75,7 +81,7 @@ export const CapyAccessCard = ({
     return (
       <a className={classes} href={href} {...linkAttrs({ external, newTab })}>
         {body}
-        {newTab && <span className="capy-accesscard__sr"> (se abre en una pestaña nueva)</span>}
+        {newTab && <span className="capy-accesscard__sr"> {link.newTab}</span>}
       </a>
     );
   }

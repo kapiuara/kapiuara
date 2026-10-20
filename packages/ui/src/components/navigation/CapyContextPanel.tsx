@@ -20,6 +20,7 @@ import {
 import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export type CapyContextPanelItem = {
@@ -64,6 +65,8 @@ export type CapyContextSectionsProps = {
   search?: CapyContextPanelSearch;
   /** Texto de ayuda al pie. */
   hint?: ReactNode;
+  /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
+  labels?: Partial<CapyLinkLabels>;
 };
 
 /** `className`/`style`/`id` van al `<aside>` (plegado o no); el ancho redimensionado gana sobre `style`. */
@@ -83,8 +86,8 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     collapseLabel?: string;
     /** `aria-label` del botón de reabrir cuando está plegado. */
     expandLabel?: string;
-    /** Textos fijos (handle de redimensionar). */
-    labels?: Partial<CapyContextPanelLabels>;
+    /** Textos fijos (handle de redimensionar; `newTab` sale de la clave compartida `link`). */
+    labels?: Partial<CapyContextPanelLabels & CapyLinkLabels>;
     /** Lado del contenido donde se ubica el panel. Por defecto "left". */
     side?: "left" | "right";
     /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */
@@ -96,7 +99,7 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     "aria-label"?: string;
   };
 
-const ItemView = ({ item }: { item: CapyContextPanelItem }) => {
+const ItemView = ({ item, newTabLabel }: { item: CapyContextPanelItem; newTabLabel: string }) => {
   const rich = item.detail !== undefined || item.initials !== undefined;
   const select = () => item.onSelect?.(item.id);
 
@@ -137,7 +140,7 @@ const ItemView = ({ item }: { item: CapyContextPanelItem }) => {
         </span>
         {item.trailing}
         {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
-        {item.newTab && <span className="capy-ctxitem__sr">(se abre en una pestaña nueva)</span>}
+        {item.newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
       </a>
     );
   }
@@ -160,32 +163,35 @@ const ItemView = ({ item }: { item: CapyContextPanelItem }) => {
 };
 
 /** Cuerpo del panel (buscador + secciones + hint). Usalo dentro de `CapyContextSlot` o de `CapyContextPanel`. */
-export const CapyContextSections = ({ sections, search, hint }: CapyContextSectionsProps) => (
-  <>
-    {search && (
-      <input
-        type="search"
-        className="capy-ctxsearch capy-ctxsearch--input"
-        placeholder={search.placeholder}
-        value={search.value}
-        aria-label={search["aria-label"] ?? search.placeholder}
-        onChange={(e) => search.onChange?.(e.target.value)}
-      />
-    )}
-    {sections.map((section, idx) => (
-      <div key={section.id} className="capy-ctxsection">
-        {idx > 0 && <div className="capy-ctxdivider" />}
-        {section.label && <div className="capy-ct">{section.label}</div>}
-        <CtxSlidingList active={section.items.find((i) => i.active === true)?.id ?? null}>
-          {section.items.map((item) => (
-            <ItemView key={item.id} item={item} />
-          ))}
-        </CtxSlidingList>
-      </div>
-    ))}
-    {hint && <div className="capy-hint">{hint}</div>}
-  </>
-);
+export const CapyContextSections = ({ sections, search, hint, labels }: CapyContextSectionsProps) => {
+  const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
+  return (
+    <>
+      {search && (
+        <input
+          type="search"
+          className="capy-ctxsearch capy-ctxsearch--input"
+          placeholder={search.placeholder}
+          value={search.value}
+          aria-label={search["aria-label"] ?? search.placeholder}
+          onChange={(e) => search.onChange?.(e.target.value)}
+        />
+      )}
+      {sections.map((section, idx) => (
+        <div key={section.id} className="capy-ctxsection">
+          {idx > 0 && <div className="capy-ctxdivider" />}
+          {section.label && <div className="capy-ct">{section.label}</div>}
+          <CtxSlidingList active={section.items.find((i) => i.active === true)?.id ?? null}>
+            {section.items.map((item) => (
+              <ItemView key={item.id} item={item} newTabLabel={link.newTab} />
+            ))}
+          </CtxSlidingList>
+        </div>
+      ))}
+      {hint && <div className="capy-hint">{hint}</div>}
+    </>
+  );
+};
 
 export type CapyContextPanelLabels = { resize: string };
 
@@ -318,7 +324,7 @@ export const CapyContextPanel = ({
           )}
         </div>
       </div>
-      <CapyContextSections {...body} />
+      <CapyContextSections {...body} labels={labels} />
     </aside>
   );
 };

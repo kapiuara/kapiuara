@@ -2,6 +2,8 @@ import { useId, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { formatCount, panelGroupClasses, resolveOpen } from "./panelGroupLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
+import { useLabels } from "../locale/CapyLocaleProvider";
+import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import "./navigation.css";
 
 export type CapyPanelGroupItem = {
@@ -37,6 +39,8 @@ export type CapyPanelGroupProps = {
   onOpenChange?: (open: boolean) => void;
   className?: string;
   "aria-label"?: string;
+  /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
+  labels?: Partial<CapyLinkLabels>;
 };
 
 const Count = ({ value }: { value?: number }) => {
@@ -44,7 +48,7 @@ const Count = ({ value }: { value?: number }) => {
   return text === null ? null : <span className="capy-panelgroup__count">{text}</span>;
 };
 
-const SubItem = ({ item }: { item: CapyPanelGroupItem }) => {
+const SubItem = ({ item, newTabLabel }: { item: CapyPanelGroupItem; newTabLabel: string }) => {
   const cls = `capy-ctxitem${item.active ? " capy-ctxitem--on" : ""}`;
   const main = (
     <span className="capy-ctxitem__main">
@@ -66,7 +70,7 @@ const SubItem = ({ item }: { item: CapyPanelGroupItem }) => {
         {main}
         <Count value={item.count} />
         {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
-        {item.newTab && <span className="capy-ctxitem__sr">(se abre en una pestaña nueva)</span>}
+        {item.newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
       </a>
     );
   }
@@ -98,8 +102,10 @@ export function CapyPanelGroup({
   defaultOpen = false,
   onOpenChange,
   className,
-  "aria-label": ariaLabel
+  "aria-label": ariaLabel,
+  labels
 }: CapyPanelGroupProps) {
+  const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   const uid = useId();
   const bodyId = `${uid}-body`;
   const headId = `${uid}-head`;
@@ -140,7 +146,7 @@ export function CapyPanelGroup({
         <div className="capy-panelgroup__clip">
           <CtxSlidingList active={items.find((i) => i.active === true)?.id ?? null}>
             {items.map((item) => (
-              <SubItem key={item.id} item={item} />
+              <SubItem key={item.id} item={item} newTabLabel={link.newTab} />
             ))}
           </CtxSlidingList>
         </div>

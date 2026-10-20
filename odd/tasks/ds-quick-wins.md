@@ -35,10 +35,11 @@ Strategy: single PR, stacked on `feat/ds-polish` (PR #12) and rebased on `main` 
 
 - [x] T1 derived primary tokens + README theming
 - [x] T2 font dependency
-- [ ] T3 i18n leftovers + neutral copy
+- [x] T3 i18n leftovers + neutral copy
 - [ ] T4 Breadcrumb / passthrough stragglers
 
 ## Progress / evidence
 
 - T1 (route: delegated writer). `suave.css`: ink/soft/border derived with `color-mix` from `--capy-primary` (light: ink oklab 89% + #000, soft srgb 12% + card, border srgb 28% + card; dark: ink oklab 57% + #fff, soft oklab 16% + card, border oklab 66% + #000) and the 5 light primary-tinted shadows mix the primary with transparent (exact rgba equivalent). Default violet vs old hex, ΔE OKLab×100: light 1.34 / 0.21 / 0.05, dark 0.85 / 0.29 / 1.68 (all < 2). `themeRootStyle` unchanged (it already sets only `--capy-primary` on the root, where the derived tokens resolve). RED: new `src/styles/primaryTokens.test.ts` failed 3/3 on the old CSS (hex values); GREEN 3/3 after. README "Tema y color de marca" + CHANGELOG. Checks: tsc, eslint, prettier on touched files.
 - T2 (route: delegated writer). `@fontsource-variable/nunito` moved from `dependencies` to `devDependencies` + optional `peerDependencies` (`peerDependenciesMeta`). `pnpm install`: added 0 packages, lockfile 3+/3- lines; `pnpm install --frozen-lockfile` passes. README (consumo de estilos + Fuente) and CHANGELOG updated. RED: none (package metadata, no runnable deterministic test); structural checks: lockfile diff, frozen install, prettier.
+- T3 (route: delegated writer). New registry keys `link` (shared new-tab hint: PanelGroup, ContextPanel/ContextSections, Rail, AccessCard), `wizard`, `fab`, `rail`, `rating` (+ `of`, the hardcoded "de" in its accessible name), `cuitInput`; each with exported `DEFAULT_<X>_LABELS` + type; old text props keep winning (`prop ?? tx.key`). CuitInput has no own `labels` prop (it already forwards `CapyInput` labels): provider key + `invalidMessage`. Voseo → tuteo (no tú/usted precedent in DS copy; tuteo chosen as neutral LatAm UI form): FileUpload, DateRangePicker, CuitInput, useUnsavedGuard. Breadcrumb aria label moved to T4 (same component rewrite). RED: new `locale/labelKeys.test.tsx` + updated DatePicker assertion: 11 failed before implementation; GREEN: full ui suite 119 files / 1141 tests. tsc + eslint (0 errors) + prettier.

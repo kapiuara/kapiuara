@@ -20,12 +20,20 @@ import type { CapyPhotoViewLabels } from "../overlays/CapyPhotoView";
 import type { CapyShapeSheetLabels } from "../overlays/CapyShapeSheet";
 import type { CapySplitModalLabels } from "../overlays/CapySplitModal";
 import type { CapyContextPanelLabels } from "../navigation/CapyContextPanel";
+import type { CapyWizardLabels } from "../navigation/CapyWizard";
+import type { CapyRailLabels } from "../layout/CapyRail";
+import type { CapyFabLabels } from "../feedback/CapyFab";
+import type { CapyRatingLabels } from "../inputs/CapyRating";
+import type { CapyCuitInputLabels } from "../inputs/CapyMaskedInput";
+import type { CapyLinkLabels } from "./linkLabels";
 
 /**
  * Clave → tipo de los textos de cada componente. Es una `interface` a propósito: una app puede
  * sumar sus propias claves por module augmentation (`declare module "@capy/ui" { interface
  * CapyLabelRegistry { … } }`) y usar `useLabels` en sus componentes.
  * `calendar` lo comparten `CapyDatePicker` y `CapyDateRangePicker` (este suma `pickStart`/`pickEnd`).
+ * `link` lo comparten los enlaces con `newTab` (`CapyPanelGroup`, `CapyContextPanel`, `CapyRail`,
+ * `CapyAccessCard`).
  */
 export interface CapyLabelRegistry {
   accountMenu: CapyAccountMenuLabels;
@@ -34,14 +42,19 @@ export interface CapyLabelRegistry {
   contextPanel: CapyContextPanelLabels;
   contextSlot: CapyContextSlotLabels;
   countdown: CountdownLabels;
+  cuitInput: CapyCuitInputLabels;
+  fab: CapyFabLabels;
   facetedSearch: CapyFacetedSearchLabels;
   fileUpload: CapyFileUploadLabels;
   input: CapyInputLabels;
+  link: CapyLinkLabels;
   numberStepper: CapyNumberStepperLabels;
   offcanvas: CapyOffcanvasLabels;
   offlineBanner: CapyOfflineBannerLabels;
   pagination: CapyPaginationLabels;
   photoView: CapyPhotoViewLabels;
+  rail: CapyRailLabels;
+  rating: CapyRatingLabels;
   select: CapySelectLabels;
   shapeSheet: CapyShapeSheetLabels;
   splitModal: CapySplitModalLabels;
@@ -49,6 +62,7 @@ export interface CapyLabelRegistry {
   tableFilter: CapyTableFilterLabels;
   tour: CapyTourLabels;
   unsavedBar: CapyUnsavedBarLabels;
+  wizard: CapyWizardLabels;
 }
 
 /** Overrides por clave que recibe el provider: cada uno parcial. */
