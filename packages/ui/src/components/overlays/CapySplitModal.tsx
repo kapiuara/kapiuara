@@ -45,6 +45,7 @@ export type CapySplitModalProps = CapyModalProps & {
  * tarjetas juntas, centradas, cada una con su propio scroll. El botón que abre el
  * aside lo pone el consumidor (p. ej. en `footer`). En pantallas angostas (<900px)
  * las tarjetas se apilan en columna.
+ * `className`/`style`/`id` van a la tarjeta principal (como en `CapyModal`).
  */
 export const CapySplitModal = ({
   title,
@@ -56,6 +57,7 @@ export const CapySplitModal = ({
   hideHeader = false,
   className = "",
   style,
+  id,
   closeOnBackdrop = true,
   closeOnEscape = true,
   closeLabel = "Cerrar",
@@ -77,7 +79,7 @@ export const CapySplitModal = ({
   const side = aside?.side ?? "left";
 
   const main = (
-    <div key="main" className={modalClasses(size, className)} style={style}>
+    <div key="main" id={id} className={modalClasses(size, className)} style={style}>
       {hideHeader ? (
         <button
           type="button"

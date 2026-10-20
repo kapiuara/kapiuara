@@ -1,10 +1,11 @@
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Search } from "lucide-react";
 import { CapyField } from "../inputs/CapyField";
 import { CapyInput, type CapyInputSize } from "../inputs/CapyInput";
 import { CapyInputGroup } from "../inputs/CapyInputGroup";
 import { CapySelect } from "../inputs/CapySelect";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { joinClasses } from "../rootProps";
 import { filterColumnOptions, isFilterActive, type TableFilter } from "./tableLogic";
 import "./CapyTableFilter.css";
 
@@ -26,7 +27,8 @@ export const DEFAULT_TABLE_FILTER_LABELS: CapyTableFilterLabels = {
   of: "de"
 };
 
-export type CapyTableFilterProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
+export type CapyTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
   /** Filtro actual (`column: null` = todas las columnas). Controlado. */
   value: TableFilter;
   /** Se llama al tipear (con `debounce`, si hay) y al elegir columna (al instante). */
@@ -41,7 +43,6 @@ export type CapyTableFilterProps = {
   label?: ReactNode;
   size?: CapyInputSize;
   labels?: Partial<CapyTableFilterLabels>;
-  className?: string;
 };
 
 /** Valor del selector para "Todas" (las keys de columna nunca lo usan). */
@@ -63,7 +64,8 @@ export function CapyTableFilter({
   label,
   size = "sm",
   labels,
-  className = ""
+  className,
+  ...rest
 }: CapyTableFilterProps) {
   const text = useLabels("tableFilter", DEFAULT_TABLE_FILTER_LABELS, labels);
   const options = useMemo(() => filterColumnOptions(columns), [columns]);
@@ -121,7 +123,7 @@ export function CapyTableFilter({
   );
 
   return (
-    <div className={`capy-tablefilter${className ? ` ${className}` : ""}`} role="search">
+    <div {...rest} className={joinClasses("capy-tablefilter", className)} role="search">
       {/* Con etiqueta visible, el grupo entero va en un `CapyField` (el label apunta al texto). */}
       {label == null ? (
         group

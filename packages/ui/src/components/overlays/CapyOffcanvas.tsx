@@ -42,6 +42,7 @@ import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide }
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyOffcanvas.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { joinClasses, type CapyRootProps } from "../rootProps";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -69,7 +70,11 @@ export const DEFAULT_OFFCANVAS_LABELS: CapyOffcanvasLabels = {
   closePanel: "Cerrar panel"
 };
 
-export type CapyOffcanvasProps = {
+/**
+ * `className`/`style`/`id` (`CapyRootProps`) van al `<dialog>` (`.capy-offc`, el contenedor que
+ * ubica las tarjetas); las variables calculadas (tamaño, empuje) ganan sobre `style`.
+ */
+export type CapyOffcanvasProps = CapyRootProps & {
   /** Controlado. Al pasar a false corre la animación de salida y recién después se desmonta. */
   open: boolean;
   /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
@@ -99,7 +104,6 @@ export type CapyOffcanvasProps = {
   /** Textos fijos (handle de redimensionar, cerrar del acompañante sin `closeLabel`). */
   labels?: Partial<CapyOffcanvasLabels>;
   closeLabel?: string;
-  className?: string;
   /**
    * Panel acompañante opcional, acoplado al lado INTERNO del drawer (a la izquierda de uno
    * `right`, a la derecha de uno `left`), ambos visibles a la vez en el mismo `<dialog>`.
@@ -119,14 +123,14 @@ export type CapyOffcanvasProps = {
 };
 
 type DialogProps = Omit<CapyOffcanvasProps, "open" | "onExited"> & {
-  id: string;
+  stackId: string;
   phase: OffcanvasPhase;
   onEntered: () => void;
   onExited: () => void;
 };
 
 const OffcanvasDialog = ({
-  id,
+  stackId,
   phase,
   onEntered,
   onExited,
@@ -145,6 +149,8 @@ const OffcanvasDialog = ({
   closeLabel = "Cerrar",
   labels,
   className,
+  style: styleProp,
+  id,
   companion,
   resizable = false,
   minWidth = DEFAULT_OFFCANVAS_MIN_WIDTH,
@@ -161,8 +167,8 @@ const OffcanvasDialog = ({
     offcanvasStackStore.getSnapshot,
     offcanvasStackStore.getServerSnapshot
   );
-  const depth = depthOf(stack, id);
-  const level = Math.max(0, levelOf(stack, id));
+  const depth = depthOf(stack, stackId);
+  const level = Math.max(0, levelOf(stack, stackId));
   // Push is computed for the right edge, then mirrored (left) or disabled (top/bottom).
   const { scale, translateX } = pushForSide(side, pushTransform(depth, pushRatio, pushOffset));
 
@@ -213,9 +219,9 @@ const OffcanvasDialog = ({
 
   // Registro en la pila: el orden de montaje = orden de apertura (igual que el top-layer).
   useLayoutEffect(() => {
-    offcanvasStackStore.dispatch({ type: "add", id });
-    return () => offcanvasStackStore.dispatch({ type: "remove", id });
-  }, [id]);
+    offcanvasStackStore.dispatch({ type: "add", id: stackId });
+    return () => offcanvasStackStore.dispatch({ type: "remove", id: stackId });
+  }, [stackId]);
 
   // Entrada: con el <dialog> ya abierto (hook de arriba) se confirma el estado "closed"
   // con un reflow y recién después se pasa a "open" => la transición arranca desde afuera.
@@ -267,6 +273,7 @@ const OffcanvasDialog = ({
   // Con resizable el ancho interno manda sobre la prop estática.
   if (canResize) size.value = `${liveWidth}px`;
   const style = {
+    ...styleProp,
     [size.name]: size.value,
     "--capy-offc-push-x": `${translateX}px`,
     "--capy-offc-push-s": scale
@@ -352,7 +359,8 @@ const OffcanvasDialog = ({
   return (
     <dialog
       ref={ref}
-      className={`capy-offc${resizing ? " is-resizing" : ""}${className ? ` ${className}` : ""}`}
+      id={id}
+      className={joinClasses("capy-offc", resizing && "is-resizing", className)}
       data-side={sideDataAttr(side)}
       data-state={phase === "open" ? "open" : "closed"}
       data-level={level}
@@ -404,7 +412,7 @@ export const CapyOffcanvas = ({ open, onExited, ...props }: CapyOffcanvasProps) 
   return createPortal(
     <OffcanvasDialog
       {...props}
-      id={id}
+      stackId={id}
       phase={phase}
       onEntered={() => dispatch("entered")}
       onExited={() => {

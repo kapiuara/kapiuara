@@ -1,8 +1,9 @@
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
 import { Search } from "lucide-react";
 import { CapyTag } from "../display/CapyTag";
 import { CapyPopover } from "../overlays/CapyPopover";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { joinClasses } from "../rootProps";
 import { CapyDatePicker } from "./CapyDatePicker";
 import {
   facetKeyAction,
@@ -40,7 +41,8 @@ export const DEFAULT_FACETED_SEARCH_LABELS: CapyFacetedSearchLabels = {
   valueOf: "Valor de"
 };
 
-export type CapyFacetedSearchProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
+export type CapyFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Facetas que se pueden elegir (lista, fecha o flag), cada una con su `apply`. */
   facets: ReadonlyArray<CapyFacet>;
   /** Filtros activos, como chips removibles (el estado lo tiene la pantalla). */
@@ -48,7 +50,6 @@ export type CapyFacetedSearchProps = {
   /** Texto libre confirmado con Enter. */
   onText: (text: string) => void;
   labels?: Partial<CapyFacetedSearchLabels>;
-  className?: string;
 };
 
 /**
@@ -58,7 +59,15 @@ export type CapyFacetedSearchProps = {
  * Teclado: flechas y Enter en el desplegable, Backspace con el campo vacío suelta la faceta pendiente
  * y después el último chip, Escape cancela la faceta pendiente.
  */
-export function CapyFacetedSearch({ facets, chips, onText, labels, className = "" }: CapyFacetedSearchProps) {
+export function CapyFacetedSearch({
+  facets,
+  chips,
+  onText,
+  labels,
+  className,
+  onMouseDown,
+  ...rest
+}: CapyFacetedSearchProps) {
   const tx = useLabels("facetedSearch", DEFAULT_FACETED_SEARCH_LABELS, labels);
   const id = useId();
   const listId = `${id}-list`;
@@ -162,10 +171,12 @@ export function CapyFacetedSearch({ facets, chips, onText, labels, className = "
 
   return (
     <div
+      {...rest}
       ref={barRef}
-      className={`capy-facets${className ? ` ${className}` : ""}`}
+      className={joinClasses("capy-facets", className)}
       role="search"
       onMouseDown={(e) => {
+        onMouseDown?.(e);
         if (e.target === e.currentTarget) {
           e.preventDefault();
           inputRef.current?.focus();

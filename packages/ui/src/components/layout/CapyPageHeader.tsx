@@ -1,8 +1,9 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
 import "./CapyPageHeader.css";
 
-export type CapyPageHeaderProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
+export type CapyPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
   title: ReactNode;
   subtitle?: ReactNode;
   meta?: ReactNode;
@@ -20,7 +21,6 @@ export type CapyPageHeaderProps = {
    * 560px las acciones pasan debajo del título y el título se achica. Default `true`.
    */
   responsive?: boolean;
-  className?: string;
 };
 
 /** Cabecera de página que colapsa a barra sticky compacta al hacer scroll. */
@@ -34,7 +34,8 @@ export function CapyPageHeader({
   sticky = true,
   scrollRoot = null,
   responsive = true,
-  className
+  className,
+  ...rest
 }: CapyPageHeaderProps) {
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const classes = [
@@ -50,7 +51,7 @@ export function CapyPageHeader({
   return (
     <>
       <div ref={sentinelRef} className="capy-pageheader__sentinel" aria-hidden />
-      <header className={classes}>
+      <header {...rest} className={classes}>
         <div className="capy-pageheader__main">
           <div className="capy-pageheader__titlerow">
             <h1 className="capy-pageheader__title">{title}</h1>
