@@ -6,6 +6,7 @@ import {
   useMemo,
   useRef,
   useState,
+  type FocusEvent,
   type KeyboardEvent,
   type MouseEvent,
   type ReactNode,
@@ -33,7 +34,7 @@ import {
   SELECT_MENU_PLACEMENT
 } from "./selectLogic";
 import { useCapyField } from "./CapyField";
-import { assignRef, fieldControlProps } from "./fieldLogic";
+import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import "./CapySelect.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyInputGroup } from "./CapyInputGroup";
@@ -99,6 +100,8 @@ export interface CapySelectBaseProps<T = unknown> {
   labels?: Partial<CapySelectLabels>;
   /** Ref al elemento enfocable (el input si hay búsqueda; el combobox si no). */
   ref?: Ref<HTMLElement>;
+  /** Se dispara cuando el foco sale del control (moverse dentro de él o de su menú no cuenta). */
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
 }
 
 /** Separación entre el control y su menú, en px. */
@@ -164,7 +167,8 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     className,
     "aria-label": ariaLabel,
     labels,
-    ref
+    ref,
+    onBlur
   } = props;
   // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
   const onChange = props.onChange as ((value: CapySelectValue) => void) | undefined;
@@ -449,8 +453,11 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     }
   };
 
-  const handleBlur = () => {
+  const handleBlur = (event: FocusEvent<HTMLElement>) => {
+    // El foco que va a una parte del propio control (chip, limpiar, menú portaleado) no es salir.
+    if (!focusLeaves(event.relatedTarget, wrapRef.current, menuRef.current)) return;
     if (open) closeMenu();
+    onBlur?.(event);
   };
 
   const menuRoot = showMenu ? resolveSuaveRoot(wrapRef.current) : null;

@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type Ref } from "react";
+import { useEffect, useMemo, useRef, useState, type FocusEvent, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   DEFAULT_CALENDAR_LABELS,
   calendarNames,
+  formDateValue,
   monthTitle,
   type CapyCalendarLabels
 } from "./datePickerLogic";
@@ -19,7 +20,7 @@ import {
   type CapyDateRange
 } from "./dateRangeLogic";
 import { useCapyField } from "./CapyField";
-import { assignRef, fieldControlProps } from "./fieldLogic";
+import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import { CapyCalendarGrid } from "./CapyCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
@@ -44,6 +45,10 @@ export type CapyDateRangePickerProps = {
   placeholder?: string;
   disabled?: boolean;
   id?: string;
+  /**
+   * Nombre para formularios nativos: dos `<input type="hidden">`, `name.from` y `name.to`, con cada punta en
+   * `yyyy-mm-dd` (vacías sin rango). El campo de texto no lleva `name`.
+   */
   name?: string;
   className?: string;
   "aria-label"?: string;
@@ -51,6 +56,8 @@ export type CapyDateRangePickerProps = {
   labels?: Partial<CapyDateRangePickerLabels>;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
+  /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
+  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
 };
 
 const rangeKey = (r: CapyDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTime() ?? ""}`;
@@ -72,7 +79,8 @@ export const CapyDateRangePicker = ({
   className,
   "aria-label": ariaLabel,
   labels,
-  ref
+  ref,
+  onBlur: onBlurProp
 }: CapyDateRangePickerProps) => {
   // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
   // defaults tal cual (objeto estable).
@@ -115,7 +123,13 @@ export const CapyDateRangePicker = ({
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) closeRef.current();
+      const root = rootRef.current;
+      if (!root || root.contains(e.target as Node)) return;
+      // Soltar el foco antes de cerrar: si estaba en el calendario, desmontarlo no dispara blur y
+      // `onBlur` nunca llegaría.
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && root.contains(active)) active.blur();
+      closeRef.current();
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -159,7 +173,13 @@ export const CapyDateRangePicker = ({
   const popSide = useDatePopSide(open && !disabled, fieldRef, popRef);
 
   return (
-    <div className={["capy-dp", "capy-dp--range", className].filter(Boolean).join(" ")} ref={rootRef}>
+    <div
+      className={["capy-dp", "capy-dp--range", className].filter(Boolean).join(" ")}
+      ref={rootRef}
+      onBlur={(e) => {
+        if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
+      }}
+    >
       <div className="capy-dp__field" ref={fieldRef}>
         <input
           ref={(el) => {
@@ -167,7 +187,6 @@ export const CapyDateRangePicker = ({
             assignRef(ref, el);
           }}
           {...fieldControlProps(field, { id })}
-          name={name}
           className="capy-input capy-dp__input"
           value={text}
           placeholder={placeholder}
@@ -197,6 +216,22 @@ export const CapyDateRangePicker = ({
           <Calendar size={16} strokeWidth={1.9} />
         </button>
       </div>
+      {name && (
+        <>
+          <input
+            type="hidden"
+            name={`${name}.from`}
+            value={formDateValue(sel.from, "date")}
+            disabled={disabled}
+          />
+          <input
+            type="hidden"
+            name={`${name}.to`}
+            value={formDateValue(sel.to, "date")}
+            disabled={disabled}
+          />
+        </>
+      )}
 
       {open && !disabled && (
         <div

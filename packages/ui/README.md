@@ -232,10 +232,21 @@ const { register, formState: { errors } } = useForm<Alta>();
 />
 ```
 
-`CapyDatePicker` sigue el mismo molde que `CapySelect` (`value: Date | null`). `CapySelect`,
-`CapyDatePicker` y `CapyDateRangePicker` todavía no exponen `onBlur`: con `mode: "onBlur"` validan al
-enviar o al cambiar. `CapyFileUpload` sincroniza su `<input type="file">` con la lista vía `DataTransfer`;
-donde no exista, arma el `FormData` con lo que emite `onChange`.
+`CapyDatePicker` sigue el mismo molde que `CapySelect` (`value: Date | null`). `onBlur` de `CapySelect`,
+`CapyDatePicker` y `CapyDateRangePicker` se dispara solo cuando el foco sale del control: pasar a su menú
+o calendario no cuenta. `CapyFileUpload` sincroniza su `<input type="file">` con la lista vía
+`DataTransfer`; donde no exista, arma el `FormData` con lo que emite `onChange`.
+
+**Qué envía cada control con `name`** (inputs ocultos salvo los nativos):
+
+| Control                                     | Valor en el `FormData`                                                            |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `CapySelect`                                | el `value` elegido (vacío sin valor); con `multiple`, un input por valor          |
+| `CapyDatePicker`                            | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
+| `CapyDateRangePicker`                       | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
+| `CapySlider` / `CapyRating`                 | el número                                                                         |
+| `CapySegmented`                             | el `id` elegido                                                                   |
+| `CapyCheckbox` / `CapySwitch` / `CapyRadio` | `value` (o `on`) solo si está marcado                                             |
 
 ## Textos y locale
 

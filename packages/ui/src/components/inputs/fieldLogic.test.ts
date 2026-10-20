@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { assignRef, fieldControlProps, fieldIds, joinIds, nativeFieldProps } from "./fieldLogic";
+import { assignRef, fieldControlProps, fieldIds, focusLeaves, joinIds, nativeFieldProps } from "./fieldLogic";
 
 describe("joinIds", () => {
   it("suma ids sin vacíos ni repetidos, en orden", () => {
@@ -92,6 +92,17 @@ describe("nativeFieldProps", () => {
   it("con takeId: false no toma el id del campo (radios de un grupo)", () => {
     expect(nativeFieldProps(ctx, { takeId: false }).id).toBeUndefined();
     expect(nativeFieldProps(ctx, { takeId: false, id: "r1" }).id).toBe("r1");
+  });
+});
+
+describe("focusLeaves", () => {
+  it("no sale si el destino está dentro de alguna parte del control", () => {
+    const root = document.createElement("div");
+    const menu = document.createElement("div");
+    const inner = menu.appendChild(document.createElement("button"));
+    expect(focusLeaves(inner, root, menu)).toBe(false);
+    expect(focusLeaves(document.createElement("input"), root, menu)).toBe(true);
+    expect(focusLeaves(null, root, null)).toBe(true);
   });
 });
 
