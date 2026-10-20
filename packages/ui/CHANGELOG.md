@@ -63,6 +63,21 @@ deprecados: TypeScript marca cada uso a migrar.
   `devDependency` del demo). La app que use Nunito la instala e importa ella misma, como ya pedía el
   README; sin ella `--capy-font` cae a `system-ui`. Las dependencias de runtime quedan en `lucide-react`.
 
+### Agregado: más textos por locale y copy neutro (sin ruptura)
+
+- Nuevas claves en `CapyLabelRegistry`, cada una con su `DEFAULT_<X>_LABELS` y tipo exportados:
+  `link` (`newTab`, compartida por `CapyPanelGroup`, `CapyContextPanel`/`CapyContextSections`,
+  `CapyRail` y `CapyAccessCard`), `wizard` (`finish`, `cancel`, `back`, `next`), `fab` (`action`),
+  `rail` (`navigation`), `rating` (`rating`, `of`) y `cuitInput` (`invalid`). Esos componentes suman
+  la prop `labels` (salvo `CapyCuitInput`, cuyo `labels` es el de `CapyInput`: por instancia se usa
+  `invalidMessage`). Las props de texto previas (`finishLabel`, `label`, `aria-label`, `invalidMessage`…)
+  siguen ganando; ya no tienen default propio.
+- `CapyRating` deja de tener el "de" fijo en su nombre accesible: sale de `labels.of`.
+- Copy por defecto en español neutro (tuteo en vez de voseo): "Arrastra archivos o elige"
+  (`CapyFileUpload`), "Elige la fecha de inicio/fin" (`CapyDateRangePicker`), "CUIT inválido: revisa el
+  dígito verificador" (`CapyCuitInput`) y "Tienes cambios sin guardar" / "Si sales ahora…"
+  (`useUnsavedGuard`). Si un test del host buscaba el texto viejo, hay que actualizarlo.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:

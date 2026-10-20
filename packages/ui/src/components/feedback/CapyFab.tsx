@@ -12,6 +12,7 @@ import "./feedback.css";
 import { clampFabPosition, isDragMove, type FabPosition } from "./fabLogic";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
 import type { CapyRootProps } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyFabAction = {
   label: string;
@@ -21,13 +22,22 @@ export type CapyFabAction = {
 
 export type CapyFabPlacement = "br" | "bl" | "tr" | "tl";
 
+export type CapyFabLabels = {
+  /** Nombre accesible del botón principal (sin `label`). */
+  action: string;
+};
+
+export const DEFAULT_FAB_LABELS: CapyFabLabels = { action: "Acción" };
+
 /** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
 export type CapyFabProps = CapyRootProps & {
   /** Con acciones, el FAB se vuelve speed-dial. */
   actions?: CapyFabAction[];
   icon?: ReactNode;
-  /** Etiqueta accesible del botón principal. */
+  /** Etiqueta accesible del botón principal; gana sobre `labels.action`. */
   label?: string;
+  /** Textos fijos (clave `fab`). */
+  labels?: Partial<CapyFabLabels>;
   /** Click del botón único (sin `actions`). */
   onClick?: () => void;
   position?: CapyFabPlacement;
@@ -39,7 +49,8 @@ export type CapyFabProps = CapyRootProps & {
 export const CapyFab = ({
   actions = [],
   icon,
-  label = "Acción",
+  label: labelProp,
+  labels,
   onClick,
   position = "br",
   draggable = false,
@@ -47,6 +58,8 @@ export const CapyFab = ({
   style: styleProp,
   id
 }: CapyFabProps) => {
+  const tx = useLabels("fab", DEFAULT_FAB_LABELS, labels);
+  const label = labelProp ?? tx.action;
   const [open, setOpen] = useState(false);
   const [pos, setPos] = useState<FabPosition | null>(null);
   const [dragging, setDragging] = useState(false);

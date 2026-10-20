@@ -33,8 +33,8 @@ export type CapyFileUploadLabels = {
 };
 
 export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
-  drop: "Arrastrá archivos o",
-  choose: "elegí",
+  drop: "Arrastra archivos o",
+  choose: "elige",
   remove: "Quitar"
 };
 

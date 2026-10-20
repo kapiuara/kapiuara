@@ -1,7 +1,7 @@
 // Navigation · wizard, panel contextual, paneles colapsables…
 // (el rail y el shell viven en ../layout)
-export { CapyWizard } from "./CapyWizard";
-export type { CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
+export { CapyWizard, DEFAULT_WIZARD_LABELS } from "./CapyWizard";
+export type { CapyWizardLabels, CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
 export { CapyContextPanel, CapyContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./CapyContextPanel";
 export type {
   CapyContextPanelItem,

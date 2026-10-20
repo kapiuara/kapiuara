@@ -48,8 +48,13 @@ export type {
   CapyDateRangePickerProps,
   CapyDateRangePickerLabels
 } from "./CapyDateRangePicker";
-export { CapyDniInput, CapyCuitInput, CapyCurrencyInput } from "./CapyMaskedInput";
-export type { CapyDniInputProps, CapyCuitInputProps, CapyCurrencyInputProps } from "./CapyMaskedInput";
+export { CapyDniInput, CapyCuitInput, CapyCurrencyInput, DEFAULT_CUIT_INPUT_LABELS } from "./CapyMaskedInput";
+export type {
+  CapyDniInputProps,
+  CapyCuitInputLabels,
+  CapyCuitInputProps,
+  CapyCurrencyInputProps
+} from "./CapyMaskedInput";
 export {
   cuitCheckDigit,
   formatCuit,
@@ -73,8 +78,8 @@ export { CapySlider, sliderClasses } from "./CapySlider";
 export type { CapySliderProps, CapySliderTone } from "./CapySlider";
 export { CapyNumberStepper, stepperClasses, DEFAULT_NUMBER_STEPPER_LABELS } from "./CapyNumberStepper";
 export type { CapyNumberStepperProps, CapyNumberStepperLabels } from "./CapyNumberStepper";
-export { CapyRating, ratingClasses } from "./CapyRating";
-export type { CapyRatingProps, CapyRatingSize } from "./CapyRating";
+export { CapyRating, DEFAULT_RATING_LABELS, ratingClasses } from "./CapyRating";
+export type { CapyRatingLabels, CapyRatingProps, CapyRatingSize } from "./CapyRating";
 export { CapyAutocomplete } from "./CapyAutocomplete";
 export type { CapyAutocompleteProps, CapyAutocompleteRenderContext } from "./CapyAutocomplete";
 export { CapyFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./CapyFacetedSearch";

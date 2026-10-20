@@ -1,9 +1,10 @@
 // Layout · shell composable (rail y panel OPCIONALES) y piezas del panel contextual.
 export { CapyShell } from "./CapyShell";
 export type { CapyShellProps } from "./CapyShell";
-export { CapyRail } from "./CapyRail";
+export { CapyRail, DEFAULT_RAIL_LABELS } from "./CapyRail";
 export type {
   CapyRailItem,
+  CapyRailLabels,
   CapyRailProps,
   CapyRailEntry,
   CapyRailSeparator,
