@@ -5,6 +5,7 @@ import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import "./navigation.css";
+import type { CapyRootProps } from "../rootProps";
 
 export type CapyPanelGroupItem = {
   id: string;
@@ -24,7 +25,8 @@ export type CapyPanelGroupItem = {
   newTab?: boolean;
 };
 
-export type CapyPanelGroupProps = {
+/** `className`/`style`/`id` van al contenedor del grupo; `aria-label` nombra la región de los subítems. */
+export type CapyPanelGroupProps = CapyRootProps & {
   /** Etiqueta de la cabecera del grupo. */
   label: ReactNode;
   /** Contador de la cabecera (p. ej. 92). */
@@ -37,7 +39,6 @@ export type CapyPanelGroupProps = {
   /** Inicial cuando no es controlado. Por defecto `false`. */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  className?: string;
   "aria-label"?: string;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: Partial<CapyLinkLabels>;
@@ -102,6 +103,8 @@ export function CapyPanelGroup({
   defaultOpen = false,
   onOpenChange,
   className,
+  style,
+  id,
   "aria-label": ariaLabel,
   labels
 }: CapyPanelGroupProps) {
@@ -119,7 +122,7 @@ export function CapyPanelGroup({
   };
 
   return (
-    <div className={panelGroupClasses({ open: isOpen, className })}>
+    <div className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
       <button
         type="button"
         id={headId}

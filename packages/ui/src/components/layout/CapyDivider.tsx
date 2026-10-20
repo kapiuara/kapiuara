@@ -1,9 +1,11 @@
-import type { ReactNode } from "react";
+import type { HTMLAttributes, ReactNode } from "react";
+import { joinClasses } from "../rootProps";
 import "./CapyDivider.css";
 
 export type CapyDividerOrientation = "horizontal" | "vertical";
 
-export type CapyDividerProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al separador. */
+export type CapyDividerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   orientation?: CapyDividerOrientation;
   /** Texto centrado entre dos líneas (sólo horizontal). */
   label?: ReactNode;
@@ -20,10 +22,10 @@ export const dividerClasses = ({
     .join(" ");
 
 /** Separador horizontal (opcionalmente con texto) o vertical. */
-export function CapyDivider({ orientation = "horizontal", label, className }: CapyDividerProps) {
+export function CapyDivider({ orientation = "horizontal", label, className, ...rest }: CapyDividerProps) {
   if (orientation === "horizontal" && label != null) {
     return (
-      <div role="separator" className={["capy-divider-labeled", className].filter(Boolean).join(" ")}>
+      <div {...rest} role="separator" className={joinClasses("capy-divider-labeled", className)}>
         <span className="capy-divider" aria-hidden />
         <span className="capy-divider-labeled__text">{label}</span>
         <span className="capy-divider" aria-hidden />
@@ -32,6 +34,7 @@ export function CapyDivider({ orientation = "horizontal", label, className }: Ca
   }
   return (
     <div
+      {...rest}
       role="separator"
       aria-orientation={orientation}
       className={dividerClasses({ orientation, className })}

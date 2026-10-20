@@ -1,4 +1,5 @@
 import { act, fireEvent, screen } from "@testing-library/react";
+import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import { renderSuave } from "../test/renderSuave";
 import { CapyAnnotation } from "./display/CapyAnnotation";
@@ -24,6 +25,12 @@ import { CapySegmented } from "./inputs/CapySegmented";
 import { CapyRail } from "./layout/CapyRail";
 import { CapyCollapsiblePanel } from "./navigation/CapyCollapsiblePanel";
 import { CapyWizard } from "./navigation/CapyWizard";
+import { CapyBreadcrumb } from "./navigation/CapyBreadcrumb";
+import { CapyLocaleProvider } from "./locale/CapyLocaleProvider";
+import { CapyPanelGroup } from "./navigation/CapyPanelGroup";
+import { CapyAccessCard } from "./layout/CapyAccessCard";
+import { CapyDivider } from "./layout/CapyDivider";
+import { CapyRating } from "./inputs/CapyRating";
 import { CapyConfirm } from "./overlays/CapyConfirm";
 import { CapyDropdown } from "./overlays/CapyDropdown";
 import { CapyLoading } from "./overlays/CapyLoading";
@@ -98,6 +105,70 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
 
     renderSuave(<CapyDropdown {...native} value="Activo" options={["Activo", "Baja"]} onChange={() => {}} />);
     expectRoot(screen.getByTestId("pt"), "capy-dropdown");
+  });
+});
+
+describe("passthrough nativo: CapyBreadcrumb", () => {
+  const items = [{ label: "Inicio", onClick: () => {} }, { label: "Ana" }];
+
+  it("rest completo, ref y nombre por defecto en el <nav>", () => {
+    const ref = createRef<HTMLElement>();
+    renderSuave(<CapyBreadcrumb {...native} ref={ref} items={items} />);
+    const nav = screen.getByRole("navigation", { name: "Ubicación" });
+    expectRoot(nav, "capy-breadcrumb");
+    expect(nav).toHaveAttribute("data-testid", "pt");
+    expect(ref.current).toBe(nav);
+  });
+
+  it("nombre: labels del provider < prop labels < aria-label (ariaLabel sigue andando)", () => {
+    const { unmount } = renderSuave(
+      <CapyLocaleProvider labels={{ breadcrumb: { navigation: "Breadcrumb" } }}>
+        <CapyBreadcrumb items={items} />
+      </CapyLocaleProvider>
+    );
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
+    unmount();
+
+    const second = renderSuave(<CapyBreadcrumb items={items} labels={{ navigation: "Ruta" }} />);
+    expect(screen.getByRole("navigation", { name: "Ruta" })).toBeInTheDocument();
+    second.unmount();
+
+    const third = renderSuave(
+      <CapyBreadcrumb items={items} labels={{ navigation: "Ruta" }} aria-label="Migas" />
+    );
+    expect(screen.getByRole("navigation", { name: "Migas" })).toBeInTheDocument();
+    third.unmount();
+
+    renderSuave(<CapyBreadcrumb items={items} ariaLabel="Viejo" />);
+    expect(screen.getByRole("navigation", { name: "Viejo" })).toBeInTheDocument();
+  });
+});
+
+describe("passthrough nativo: rezagados de la auditoría", () => {
+  it("CapyDivider y CapyRating: rest completo sin perder rol ni nombre", () => {
+    const { unmount } = renderSuave(<CapyDivider {...native} />);
+    const sep = screen.getByRole("separator");
+    expectRoot(sep, "capy-divider");
+    expect(sep).toHaveAttribute("data-testid", "pt");
+    unmount();
+
+    renderSuave(<CapyRating {...native} value={2} onChange={() => {}} />);
+    const slider = screen.getByRole("slider", { name: "Calificación" });
+    expectRoot(slider, "capy-rating");
+    expect(slider).toHaveAttribute("data-testid", "pt");
+  });
+
+  it("CapyPanelGroup y CapyAccessCard: className/style/id en la raíz", () => {
+    const { unmount } = renderSuave(<CapyPanelGroup {...native} label="Grupo" items={[]} />);
+    expectRoot(document.getElementById("pt"), "capy-panelgroup");
+    unmount();
+
+    const link = renderSuave(<CapyAccessCard {...native} icon={null} title="Ir" href="/x" />);
+    expectRoot(screen.getByRole("link"), "capy-accesscard");
+    link.unmount();
+
+    renderSuave(<CapyAccessCard {...native} icon={null} title="Ir" onClick={() => {}} />);
+    expectRoot(screen.getByRole("button"), "capy-accesscard");
   });
 });
 

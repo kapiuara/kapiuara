@@ -20,8 +20,8 @@ export type {
 export { CapyTabPanel, CapyTabs } from "./CapyTabs";
 export type { CapyTabItem, CapyTabPanelProps, CapyTabsProps } from "./CapyTabs";
 export { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
-export { CapyBreadcrumb } from "./CapyBreadcrumb";
-export type { CapyBreadcrumbItem, CapyBreadcrumbProps } from "./CapyBreadcrumb";
+export { CapyBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./CapyBreadcrumb";
+export type { CapyBreadcrumbItem, CapyBreadcrumbLabels, CapyBreadcrumbProps } from "./CapyBreadcrumb";
 export { breadcrumbKinds } from "./breadcrumbLogic";
 export type { BreadcrumbItemKind } from "./breadcrumbLogic";
 export { CapyAccordion } from "./CapyAccordion";

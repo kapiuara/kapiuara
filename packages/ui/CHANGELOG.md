@@ -78,6 +78,15 @@ deprecados: TypeScript marca cada uso a migrar.
   dígito verificador" (`CapyCuitInput`) y "Tienes cambios sin guardar" / "Si sales ahora…"
   (`useUnsavedGuard`). Si un test del host buscaba el texto viejo, hay que actualizarlo.
 
+### Cambiado: `CapyBreadcrumb` y rezagados del passthrough (sin ruptura)
+
+- `CapyBreadcrumb`: `ref` (al `<nav>`) y rest completo de atributos nativos (`id`, `style`, `data-*`,
+  `aria-*`…) aplicado antes de las props propias. Su nombre accesible sale de `labels.navigation`
+  (clave `breadcrumb`, `DEFAULT_BREADCRUMB_LABELS`, default "Ubicación") o del `aria-label` nativo.
+  `ariaLabel` sigue andando pero queda deprecado.
+- Rest completo también en `CapyDivider` y `CapyRating`; `className`/`style`/`id` en la raíz de
+  `CapyPanelGroup` y en el enlace o botón de `CapyAccessCard`.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:

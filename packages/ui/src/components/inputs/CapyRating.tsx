@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent, type MouseEvent } from "react";
+import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent } from "react";
 import { Star } from "lucide-react";
 import "./inputsExtra.css";
 import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
@@ -15,7 +15,8 @@ export type CapyRatingLabels = {
 
 export const DEFAULT_RATING_LABELS: CapyRatingLabels = { rating: "Calificación", of: "de" };
 
-export type CapyRatingProps = {
+/** Native attributes (`id`, `style`, `data-*`…) go to the root (slider or image). */
+export type CapyRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "aria-label"> & {
   /** Current rating, 0..max (halves allowed with `allowHalf`). */
   value: number;
   /** Omit to render a read-only (non-interactive) rating. */
@@ -65,7 +66,8 @@ export const CapyRating = ({
   allowHalf = false,
   className,
   labels,
-  "aria-label": ariaLabelProp
+  "aria-label": ariaLabelProp,
+  ...rest
 }: CapyRatingProps) => {
   const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
   const ariaLabel = ariaLabelProp ?? tx.rating;
@@ -117,13 +119,14 @@ export const CapyRating = ({
 
   if (!interactive) {
     return (
-      <div className={cls} role="img" aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}>
+      <div {...rest} className={cls} role="img" aria-label={`${ariaLabel}: ${current} ${tx.of} ${max}`}>
         {stars}
       </div>
     );
   }
   return (
     <div
+      {...rest}
       className={cls}
       role="slider"
       tabIndex={0}
