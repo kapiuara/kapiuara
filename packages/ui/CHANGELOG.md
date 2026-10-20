@@ -12,6 +12,16 @@ deprecados: TypeScript marca cada uso a migrar.
 - `CapyCollapsiblePanel` y `CapyContextPanel`: al plegar o desplegar, el botón que se tocaba se reemplaza
   por su contraparte y el foco se perdía (quedaba en `body`). Ahora el foco pasa al botón nuevo
   (Desplegar/Plegar).
+- `CapySlider`: con `formatValue`, el valor formateado ahora se anuncia (`aria-valuetext` en el range); antes
+  el lector leía el número crudo.
+- `CapyPagination`: anterior/siguiente pasan de `disabled` nativo a `aria-disabled="true"` en los extremos
+  (siguen enfocables e ignoran la activación), así el foco no se pierde al llegar a la primera o la última
+  página. El aspecto inactivo se mantiene (`.capy-tablefoot__btn[aria-disabled="true"]`).
+
+### Agregado: teclado entre cabeceras de `CapyAccordion` (sin ruptura)
+
+- Flechas Arriba/Abajo (con vuelta) y Home/End mueven el foco entre las cabeceras habilitadas del acordeón
+  (patrón APG); no abren ni cierran.
 
 ### Cambiado: handlers del consumidor encadenados con `preventDefault`
 

@@ -1,4 +1,4 @@
-import { useId, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useId, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 import "./navigation.css";
@@ -23,7 +23,32 @@ export type CapyAccordionProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   onChange?: (openIds: string[]) => void;
 };
 
-/** Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región. */
+const TRIGGERS =
+  ":scope > .capy-accordion__item > .capy-accordion__heading > .capy-accordion__trigger:not(:disabled)";
+
+/** Flechas Arriba/Abajo (con vuelta) y Home/End entre las cabeceras habilitadas de ESTE acordeón. */
+const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
+  const root = event.currentTarget.closest(".capy-accordion");
+  if (!root) return;
+  const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>(TRIGGERS));
+  const i = triggers.indexOf(event.currentTarget);
+  const last = triggers.length - 1;
+  const next =
+    event.key === "ArrowDown"
+      ? (i + 1) % triggers.length
+      : event.key === "ArrowUp"
+        ? (i - 1 + triggers.length) % triggers.length
+        : event.key === "Home"
+          ? 0
+          : event.key === "End"
+            ? last
+            : null;
+  if (next === null || i < 0) return;
+  event.preventDefault();
+  triggers[next]?.focus();
+};
+
+/** Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras. */
 export function CapyAccordion({
   items,
   single = true,
@@ -63,6 +88,7 @@ export function CapyAccordion({
                 aria-controls={panelId}
                 disabled={it.disabled}
                 onClick={() => toggle(it.id)}
+                onKeyDown={onTriggerKeyDown}
               >
                 <span className="capy-accordion__title">{it.title}</span>
                 <ChevronDown className="capy-accordion__chevron" size={18} strokeWidth={2} aria-hidden />

@@ -40,8 +40,8 @@ describe("CapyPagination (DOM)", () => {
     const nav = screen.getByRole("navigation", { name: "Paginación" });
     expect(nav).toHaveTextContent("1–10 de 42");
     expect(nav).toHaveTextContent("1 / 5");
-    expect(screen.getByRole("button", { name: "Página anterior" })).toBeDisabled();
-    expect(screen.getByRole("button", { name: "Página siguiente" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Página anterior" })).toHaveAttribute("aria-disabled", "true");
+    expect(screen.getByRole("button", { name: "Página siguiente" })).not.toHaveAttribute("aria-disabled");
   });
 
   it("siguiente/anterior cambian la página y se deshabilitan en los extremos", async () => {
@@ -50,9 +50,32 @@ describe("CapyPagination (DOM)", () => {
     await user.click(screen.getByRole("button", { name: "Página siguiente" }));
     expect(onPageChange).toHaveBeenLastCalledWith(5);
     expect(screen.getByRole("navigation")).toHaveTextContent("41–42 de 42");
-    expect(screen.getByRole("button", { name: "Página siguiente" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Página siguiente" })).toHaveAttribute("aria-disabled", "true");
     await user.click(screen.getByRole("button", { name: "Página anterior" }));
     expect(onPageChange).toHaveBeenLastCalledWith(4);
+  });
+
+  it("llegar a la última página con el teclado no pierde el foco; el botón inactivo ignora la activación", async () => {
+    const onPageChange = vi.fn();
+    const { user } = renderSuave(<Harness initialPage={4} onPageChange={onPageChange} />);
+    const next = screen.getByRole("button", { name: "Página siguiente" });
+    next.focus();
+    await user.keyboard("{Enter}");
+    expect(onPageChange).toHaveBeenLastCalledWith(5);
+    expect(next).toHaveAttribute("aria-disabled", "true");
+    expect(next).toHaveFocus();
+    expect(screen.getByRole("navigation")).toContainElement(document.activeElement as HTMLElement);
+    await user.keyboard("{Enter}");
+    await user.click(next);
+    expect(onPageChange).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("navigation")).toHaveTextContent("5 / 5");
+  });
+
+  it("en la primera página, Anterior es enfocable pero no retrocede", async () => {
+    const onPageChange = vi.fn();
+    const { user } = renderSuave(<Harness onPageChange={onPageChange} />);
+    await user.click(screen.getByRole("button", { name: "Página anterior" }));
+    expect(onPageChange).not.toHaveBeenCalled();
   });
 
   it("una página fuera de rango se avisa con la página efectiva", () => {
@@ -77,7 +100,7 @@ describe("CapyPagination (DOM)", () => {
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
-  it("no tiene violaciones de axe", async () => {
+  it("no tiene violaciones de axe (con un botón inactivo)", async () => {
     const { container } = renderSuave(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
   });

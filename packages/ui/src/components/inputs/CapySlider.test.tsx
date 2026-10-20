@@ -50,6 +50,16 @@ describe("CapySlider (DOM)", () => {
     expect(container.querySelector("output")).toHaveTextContent("70%");
   });
 
+  it("con formatValue anuncia el valor formateado en aria-valuetext; sin él no lo pone", () => {
+    const { rerender } = renderSuave(<Harness />);
+    const slider = screen.getByRole("slider", { name: "Volumen" });
+    expect(slider).toHaveAttribute("aria-valuetext", "40%");
+    fireEvent.change(slider, { target: { value: "60" } });
+    expect(slider).toHaveAttribute("aria-valuetext", "60%");
+    rerender(<CapySlider aria-label="Nivel" value={30} onChange={() => {}} />);
+    expect(screen.getByRole("slider", { name: "Nivel" })).not.toHaveAttribute("aria-valuetext");
+  });
+
   it("un value fuera de rango se acota al mostrarlo", () => {
     renderSuave(<CapySlider aria-label="Nivel" value={250} onChange={() => {}} />);
     expect(screen.getByRole("slider", { name: "Nivel" })).toHaveValue("100");

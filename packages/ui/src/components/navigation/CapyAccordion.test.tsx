@@ -67,6 +67,23 @@ describe("CapyAccordion (DOM)", () => {
     expect(trigger("Baja")).not.toHaveFocus();
   });
 
+  it("flechas Arriba/Abajo (con vuelta) y Home/End mueven el foco entre cabeceras habilitadas", async () => {
+    const onChange = vi.fn();
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} onChange={onChange} />);
+    trigger("Datos personales").focus();
+    await user.keyboard("{ArrowDown}");
+    expect(trigger("Notas")).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(trigger("Datos personales")).toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(trigger("Notas")).toHaveFocus();
+    await user.keyboard("{Home}");
+    expect(trigger("Datos personales")).toHaveFocus();
+    await user.keyboard("{End}");
+    expect(trigger("Notas")).toHaveFocus();
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { container } = renderSuave(<CapyAccordion items={ITEMS} defaultOpenIds={["datos"]} />);
     expect(await axe(container)).toHaveNoViolations();
