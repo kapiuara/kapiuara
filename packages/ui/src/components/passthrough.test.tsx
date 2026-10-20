@@ -36,6 +36,15 @@ import { CapyDropdown } from "./overlays/CapyDropdown";
 import { CapyLoading } from "./overlays/CapyLoading";
 import { CapyMenuButton } from "./overlays/CapyMenuButton";
 import { CapyTooltip } from "./overlays/CapyTooltip";
+import { CapyPagination } from "./data/CapyPagination";
+import { CapyTableFilter } from "./data/CapyTableFilter";
+import { CapyFacetedSearch } from "./inputs/CapyFacetedSearch";
+import { CapyField } from "./inputs/CapyField";
+import { CapyFileUpload } from "./inputs/CapyFileUpload";
+import { CapyPageHeader } from "./layout/CapyPageHeader";
+import { CapyShell } from "./layout/CapyShell";
+import { CapyCanvasForm } from "./overlays/CapyCanvasForm";
+import { CapySplitModal } from "./overlays/CapySplitModal";
 
 // Política de passthrough: todo componente acepta className/style/id; los de raíz plana además
 // data-*/aria-* y el resto de atributos nativos. Las props propias (rol, ARIA, clases base) no se pisan.
@@ -375,5 +384,91 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
     expect(wrap.style.top).not.toBe("999px");
     expect(wrap.style.left).not.toBe("999px");
     expect(wrap).toHaveStyle({ marginTop: "3px" });
+  });
+});
+
+describe("passthrough nativo: barrido de convenciones (T1)", () => {
+  it("CapyPagination: rest en el <nav>; aria-label gana sobre labels.nav", () => {
+    const { unmount } = renderSuave(
+      <CapyPagination {...native} page={1} pageSize={10} total={42} onPageChange={() => {}} />
+    );
+    const nav = screen.getByRole("navigation", { name: "Paginación" });
+    expectRoot(nav, "capy-tablefoot");
+    expect(nav).toHaveAttribute("data-testid", "pt");
+    unmount();
+
+    renderSuave(
+      <CapyPagination aria-label="Páginas" page={1} pageSize={10} total={42} onPageChange={() => {}} />
+    );
+    expect(screen.getByRole("navigation", { name: "Páginas" })).toBeInTheDocument();
+  });
+
+  it("CapyTableFilter y CapyFacetedSearch: rest en la región search", () => {
+    const { unmount } = renderSuave(
+      <CapyTableFilter
+        {...native}
+        value={{ text: "", column: null }}
+        onChange={() => {}}
+        columns={[{ key: "a", label: "A" }]}
+      />
+    );
+    const filter = screen.getByRole("search");
+    expectRoot(filter, "capy-tablefilter");
+    expect(filter).toHaveAttribute("data-testid", "pt");
+    unmount();
+
+    renderSuave(<CapyFacetedSearch {...native} facets={[]} chips={[]} onText={() => {}} />);
+    const facets = screen.getByRole("search");
+    expectRoot(facets, "capy-facets");
+    expect(facets).toHaveAttribute("data-testid", "pt");
+  });
+
+  it("CapyField y CapyPageHeader: rest en la raíz", () => {
+    const { unmount } = renderSuave(
+      <CapyField {...native} label="Nombre">
+        <input />
+      </CapyField>
+    );
+    expectRoot(screen.getByTestId("pt"), "capy-field");
+    unmount();
+
+    renderSuave(<CapyPageHeader {...native} title="Personas" />);
+    const header = screen.getByTestId("pt");
+    expect(header.tagName).toBe("HEADER");
+    expectRoot(header, "capy-pageheader");
+  });
+
+  it("CapyFileUpload: className/style en el envoltorio; id sigue yendo a la zona", () => {
+    renderSuave(<CapyFileUpload className="extra" style={{ marginTop: 3 }} id="zona" />);
+    const zone = screen.getByRole("button");
+    expect(zone).toHaveAttribute("id", "zona");
+    const wrap = zone.parentElement;
+    expect(wrap).toHaveClass("capy-upload-wrap", "extra");
+    expect(wrap).toHaveStyle({ marginTop: "3px" });
+  });
+
+  it("CapyShell: rest en la raíz .capy-suave; las variables del tema conviven con style", () => {
+    renderSuave(<CapyShell {...native}>Hola</CapyShell>);
+    const shell = screen.getByTestId("pt");
+    expectRoot(shell, "capy-suave");
+    expect(shell).toHaveAttribute("data-theme");
+    expect(shell.style.getPropertyValue("--capy-font")).not.toBe("");
+  });
+
+  it("CapyCanvasForm: en el <dialog> del offcanvas", () => {
+    renderSuave(
+      <CapyCanvasForm {...native} open title="Editar" onClose={() => {}} onSubmit={() => {}}>
+        <input aria-label="Nombre" />
+      </CapyCanvasForm>
+    );
+    const dialog = document.getElementById("pt") as HTMLElement;
+    expectRoot(dialog, "capy-offc");
+    expect(dialog.tagName).toBe("DIALOG");
+    expect(dialog.style.getPropertyValue("--capy-offc-push-x")).not.toBe("");
+  });
+
+  it("CapySplitModal: en la tarjeta principal", () => {
+    renderSuave(<CapySplitModal {...native} title="Detalle" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "capy-modal");
   });
 });

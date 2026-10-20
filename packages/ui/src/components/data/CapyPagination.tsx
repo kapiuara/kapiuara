@@ -1,7 +1,8 @@
-import { useEffect } from "react";
+import { useEffect, type HTMLAttributes } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { CapySelect } from "../inputs/CapySelect";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { joinClasses } from "../rootProps";
 import { computePagination } from "./tableLogic";
 import "./CapyTable.css";
 
@@ -24,7 +25,8 @@ const DEFAULT_LABELS: CapyPaginationLabels = {
   nav: "Paginación"
 };
 
-export type CapyPaginationProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`; `aria-label` gana sobre `labels.nav`. */
+export type CapyPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Página actual, desde 1 (se acota al rango válido). */
   page: number;
   pageSize: number;
@@ -34,7 +36,6 @@ export type CapyPaginationProps = {
   pageSizeOptions?: number[];
   onPageSizeChange?: (pageSize: number) => void;
   labels?: Partial<CapyPaginationLabels>;
-  className?: string;
 };
 
 /** Paginador standalone (rango, anterior/siguiente y tamaño de página). Reusa el footer de la tabla. */
@@ -46,7 +47,9 @@ export function CapyPagination({
   pageSizeOptions,
   onPageSizeChange,
   labels,
-  className
+  className,
+  "aria-label": ariaLabel,
+  ...rest
 }: CapyPaginationProps) {
   const text = useLabels("pagination", DEFAULT_LABELS, labels);
   const info = computePagination({ page, pageSize, total });
@@ -55,7 +58,7 @@ export function CapyPagination({
     if (info.page !== page) onPageChange(info.page);
   }, [info.page, page, onPageChange]);
   return (
-    <nav className={["capy-tablefoot", className].filter(Boolean).join(" ")} aria-label={text.nav}>
+    <nav {...rest} className={joinClasses("capy-tablefoot", className)} aria-label={ariaLabel ?? text.nav}>
       <div className="capy-tablefoot__l">
         <span>
           {info.from}–{info.to} {text.of} {total}

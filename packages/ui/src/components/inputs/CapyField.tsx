@@ -1,11 +1,12 @@
-import { createContext, useContext, useId, useMemo, type ReactNode } from "react";
+import { createContext, useContext, useId, useMemo, type HTMLAttributes, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2 } from "lucide-react";
 import { fieldIds, type CapyFieldContextValue } from "./fieldLogic";
 
 export type CapyFieldStatus = "ok" | "err";
 export type { CapyFieldContextValue };
 
-export type CapyFieldProps = {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
+export type CapyFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Texto de la etiqueta. */
   label?: ReactNode;
   /** `id` del control que etiqueta. Opcional: sin él se genera uno y el control lo toma del contexto. */
@@ -18,7 +19,6 @@ export type CapyFieldProps = {
   helpId?: string;
   /** Estado de validación: pinta la ayuda y le pone ícono; con `err` el control queda `aria-invalid`. */
   status?: CapyFieldStatus;
-  className?: string;
   children: ReactNode;
 };
 
@@ -47,7 +47,8 @@ export const CapyField = ({
   helpId: helpIdProp,
   status,
   className,
-  children
+  children,
+  ...rest
 }: CapyFieldProps) => {
   const autoId = useId();
   const hasHelp = Boolean(help);
@@ -65,7 +66,7 @@ export const CapyField = ({
 
   return (
     <FieldContext.Provider value={ctx}>
-      <div className={fieldClasses(className)}>
+      <div {...rest} className={fieldClasses(className)}>
         {label != null && (
           <label id={labelId} htmlFor={controlId}>
             {label}

@@ -5,6 +5,19 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: passthrough nativo en los componentes que faltaban (sin ruptura)
+
+- Raíz plana (`Omit<HTMLAttributes<…>, …>` + resto de atributos nativos, sin pisar rol/ARIA/handlers
+  propios): `CapyPagination` (en el `<nav>`; `aria-label` gana sobre `labels.nav`), `CapyTableFilter` y
+  `CapyFacetedSearch` (en la región `role="search"`; el `onMouseDown` del consumidor se encadena),
+  `CapyField` (en el contenedor), `CapyPageHeader` (en el `<header>`) y `CapyShell` (en la raíz
+  `.capy-suave`; las variables del tema ganan sobre `style`).
+- `CapyFileUpload`: nueva prop `style` en el envoltorio (como `className`); `id` sigue siendo el de la
+  zona enfocable, así que el passthrough de la raíz no lo incluye.
+- `CapyOffcanvas` (y `CapyCanvasForm`, que lo envuelve): `style` e `id` (`CapyRootProps`) en el
+  `<dialog>`, donde ya caía `className`; las variables calculadas (tamaño, empuje) ganan sobre `style`.
+- `CapySplitModal`: `id` llega a la tarjeta principal (ya aceptaba `className`/`style`).
+
 ### Agregado: contrato de campo en controles de selección (sin ruptura)
 
 - `CapyCheckbox`, `CapySwitch` y `CapyRadio` leen el `CapyField` que los envuelve: ayuda
