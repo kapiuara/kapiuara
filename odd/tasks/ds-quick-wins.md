@@ -1,0 +1,43 @@
+# ds-quick-wins
+
+## Objective
+
+Close the quick wins found by the post-roadmap front audit: brand color theming, the font dependency, i18n leftovers and the Breadcrumb API.
+
+## Why
+
+- Overriding the accent only changes `--capy-primary`; `-ink`/`-soft`/`-border` stay hardcoded violet (`suave.css` light and dark blocks), so a brand color renders next to violet.
+- `@fontsource-variable/nunito` is a runtime `dependency` of `@capy/ui`, against the "only react + lucide-react" rule, while the README already asks the host to import the font.
+- Hardcoded Spanish outside `DEFAULT_*_LABELS` ("(se abre en una pestaña nueva)" ×4, default props in Wizard/MaskedInput/Fab/Rail/Breadcrumb/Rating) bypasses `CapyLocaleProvider`; some copy uses voseo against the "español neutro" rule.
+- `CapyBreadcrumb` lacks `ref`/`id`/`style`/passthrough/labels.
+
+## Scope
+
+- T1 Derived primary tokens: `--capy-primary-ink`, `-soft`, `-border` (and any other primary-derived token) computed with `color-mix` from `--capy-primary` in light and dark, default violet visually equivalent; README theming section.
+- T2 Font: `@fontsource-variable/nunito` out of runtime `dependencies` (optional peer + devDependency for the demo), README consistent.
+- T3 i18n leftovers + neutral Spanish copy (labels via `useLabels`, registry keys).
+- T4 `CapyBreadcrumb` (and any other component the passthrough test reveals) follows the API conventions.
+
+## Constraints
+
+- Zero new runtime deps. Default light/dark look unchanged within rounding for the default violet.
+- Default Spanish copy only changes where it was voseo.
+
+## Delivery
+
+Strategy: single PR, stacked on `feat/ds-polish` (PR #12) and rebased on `main` once it merges. Route: delegated writer (2+ non-trivial files).
+
+## Checks
+
+`pnpm check` and `pnpm build` from `capy/`, green.
+
+## Tasks
+
+- [x] T1 derived primary tokens + README theming
+- [ ] T2 font dependency
+- [ ] T3 i18n leftovers + neutral copy
+- [ ] T4 Breadcrumb / passthrough stragglers
+
+## Progress / evidence
+
+- T1 (route: delegated writer). `suave.css`: ink/soft/border derived with `color-mix` from `--capy-primary` (light: ink oklab 89% + #000, soft srgb 12% + card, border srgb 28% + card; dark: ink oklab 57% + #fff, soft oklab 16% + card, border oklab 66% + #000) and the 5 light primary-tinted shadows mix the primary with transparent (exact rgba equivalent). Default violet vs old hex, ΔE OKLab×100: light 1.34 / 0.21 / 0.05, dark 0.85 / 0.29 / 1.68 (all < 2). `themeRootStyle` unchanged (it already sets only `--capy-primary` on the root, where the derived tokens resolve). RED: new `src/styles/primaryTokens.test.ts` failed 3/3 on the old CSS (hex values); GREEN 3/3 after. README "Tema y color de marca" + CHANGELOG. Checks: tsc, eslint, prettier on touched files.

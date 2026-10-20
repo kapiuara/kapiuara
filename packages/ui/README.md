@@ -97,6 +97,33 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
+## Tema y color de marca
+
+Todos los colores salen de tokens `--capy-*` en `.capy-suave`; el tema oscuro es `data-theme="dark"` en esa
+raíz. Para usar el color de la marca alcanza con un solo token, `--capy-primary`:
+
+```tsx
+const { setAccent } = useCapyThemeState(); // CapyShell lo aplica en su raíz (y lo guarda en capy:accent)
+setAccent("#0f766e");
+```
+
+```css
+.capy-suave {
+  --capy-primary: #0f766e;
+} /* o directo en CSS, sobre la misma raíz */
+```
+
+- `--capy-primary-ink` (texto), `--capy-primary-soft` / `--capy-primary-bg` (fondos tonales),
+  `--capy-primary-border`, el anillo de foco `--capy-ring` y las sombras teñidas (`--capy-shadow-primary`,
+  `-fab`, `-shape`…) se derivan de `--capy-primary` con `color-mix`, en claro y en oscuro: no hace falta
+  pisarlos. Con el violeta por defecto se ven igual que antes.
+- `--capy-primary-fg` (texto sobre el primario) no se deriva: si el acento es claro, pisalo con un color
+  oscuro para mantener el contraste.
+- Los derivados se resuelven en `.capy-suave`: redefinir `--capy-primary` en un elemento interno no los
+  recolorea. El acento va en la raíz.
+- Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--capy-primary` en
+  `.capy-suave[data-theme="dark"]`.
+
 ## Preferencias guardadas (namespace)
 
 Las preferencias de Suave van a `localStorage` con namespace: `capy:theme`, `capy:accent`, `capy:font`,

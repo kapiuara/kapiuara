@@ -47,6 +47,16 @@ deprecados: TypeScript marca cada uso a migrar.
   (el gate de movimiento y las reglas móviles de `CapyTable` dejan de imponerse a `!important` sin
   capa). `styles.css` sigue sin capa y sin cambios.
 
+### Cambiado: el acento recolorea los derivados del primario (sin ruptura)
+
+- `--capy-primary-ink`, `--capy-primary-soft` (y `--capy-primary-bg`) y `--capy-primary-border` dejan de
+  ser hex fijos: se derivan de `--capy-primary` con `color-mix`, en claro y en oscuro. Lo mismo las
+  sombras teñidas en claro (`--capy-shadow-primary`, `-primary-hover`, `-fab`, `-fab-main`, `-shape`).
+  Un acento propio (`setAccent` o `--capy-primary` en la raíz) ya no deja texto, fondos ni bordes en
+  violeta. Con el violeta por defecto la diferencia queda por debajo de ΔE OKLab 0,02.
+- Quien pisaba esos tokens a mano puede seguir haciéndolo; quien dependía de que no siguieran al
+  acento tiene que fijarlos.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:
