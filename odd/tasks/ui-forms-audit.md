@@ -15,7 +15,8 @@
 - S9. Popover anclado como primitiva común; container queries en Card, Grid y PageHeader.
 - S10. Búsqueda facetada como input de la librería, "como ejemplo pero no dentro de la tabla por ahora": un solo input donde se tipea texto libre (Enter) o se elige una faceta (lista, fecha, flag) y su valor; cada par queda como chip removible. Controlado y sin saber de tablas ni backends (facetas con opciones, chips activos con su quitar, `onTexto` y el aplicar de cada faceta). Teclado: flechas/Enter en el desplegable, Backspace con el input vacío quita el último chip, Escape cancela la faceta pendiente. Modelo: `BarraFacetada` de trámites. Lógica pura en `*Logic.ts`. En el demo maneja una tabla desde afuera.
 - Supuesto: el nombre `capy` se conserva por ahora (Nico: "por ahora conserva ese nombre").
-- Abierto (decide Nico): tests de render con `@testing-library` + vitest-axe (cambia la filosofía de testear solo lógica); API de validación de `CapyForm`.
+- Abierto (decide Nico): tests de render con `@testing-library` + vitest-axe (cambia la filosofía de testear solo lógica).
+- Cerrado (2026-10-20): API de validación de `CapyForm`. No hay motor de validación en el DS; la validación es del host y el DS garantiza el contrato de campo (`name`, `onBlur`, `ref`, `invalid`/`required` por prop o `CapyField`). Decisión y tareas en `odd/tasks/ds-forms.md`; cableado con react-hook-form en la sección "Formularios" del README de `@capy/ui`.
 
 ## Tareas
 - [x] T1 S1 inline — contexto de `CapyField` (ids automáticos, label/ayuda/invalid/required al control), `aria-describedby` que suma en vez de pisar, `ref` en Select/DatePicker/Autocomplete. `CapyForm` queda para cuando se decida la API de validación.
