@@ -1,0 +1,8 @@
+// Writes the opt-in layered CSS entry: dist/suave.layered.css = the built suave.css wrapped in
+// `@layer capy { … }` (see layerCss.mjs). Runs after `vite build`.
+import { readFileSync, writeFileSync } from "node:fs";
+import { URL } from "node:url";
+import { layerCss } from "./layerCss.mjs";
+
+const dist = new URL("../dist/", import.meta.url);
+writeFileSync(new URL("suave.layered.css", dist), layerCss(readFileSync(new URL("suave.css", dist), "utf8")));

@@ -1,7 +1,8 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
+import { CapyLocaleProvider } from "../locale/CapyLocaleProvider";
 import { CapyCountdown, type CapyCountdownProps } from "./CapyCountdown";
 
 describe("CapyCountdown (DOM): passthrough en el chip", () => {
@@ -32,5 +33,42 @@ describe("CapyCountdown (DOM): passthrough en el chip", () => {
     // @ts-expect-error aria-label es propio (lo da `detail`).
     const l: CapyCountdownProps = { to: 0, "aria-label": "x" };
     expect([r, l]).toHaveLength(2);
+  });
+});
+
+describe("CapyCountdown (DOM): locale", () => {
+  it("toma unidades del provider y el plural de su locale", () => {
+    const to = Date.now() + 2 * 60 * 60 * 1000 + 30_000;
+    renderSuave(
+      <CapyLocaleProvider
+        locale="en"
+        labels={{
+          countdown: {
+            remainingPrefix: "Remaining:",
+            hour: { one: "hour", other: "hours" },
+            conjunction: "and"
+          }
+        }}
+      >
+        <CapyCountdown to={to} />
+      </CapyLocaleProvider>
+    );
+    expect(screen.getByRole("timer")).toHaveAccessibleName("Remaining: 2 hours");
+  });
+});
+
+describe("CapyCountdown (DOM): locale sin textos propios", () => {
+  afterEach(() => vi.useRealTimers());
+
+  it("con el locale del provider pero sin unidades localizadas, el plural es el de `es`", () => {
+    // Reloj fijo: el resto no depende de cuánto tarde el render.
+    vi.useFakeTimers({ now: new Date("2026-10-19T12:00:00Z"), toFake: ["Date"] });
+    const to = Date.now() + 21_500;
+    renderSuave(
+      <CapyLocaleProvider locale="ru">
+        <CapyCountdown to={to} />
+      </CapyLocaleProvider>
+    );
+    expect(screen.getByRole("timer")).toHaveAccessibleName("Faltan 21 segundos");
   });
 });

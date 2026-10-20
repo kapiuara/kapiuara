@@ -67,6 +67,78 @@ export const DEFAULT_CALENDAR_LABELS: CapyCalendarLabels = {
   weekdayNames: WEEKDAY_NAMES
 };
 
+/** Nombres del calendario que dependen del locale. */
+export type CapyCalendarNames = Pick<CapyCalendarLabels, "months" | "weekdays" | "weekdayNames">;
+
+const ES_CALENDAR_NAMES: CapyCalendarNames = {
+  months: MESES,
+  weekdays: WEEKDAYS,
+  weekdayNames: WEEKDAY_NAMES
+};
+
+/**
+ * La grilla es gregoriana con números latinos: los nombres y el nombre accesible de cada día se
+ * fuerzan a ese calendario aunque el locale use otro por defecto (persa en fa-IR, dígitos árabes…).
+ */
+const GRID_CALENDAR: Intl.DateTimeFormatOptions = { calendar: "gregory", numberingSystem: "latn" };
+
+const namesCache = new Map<string, CapyCalendarNames>();
+const labelsCache = new Map<string, CapyCalendarLabels>();
+
+const intlNames = (locale: string): CapyCalendarNames => {
+  const fmt = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { ...options, ...GRID_CALENDAR, timeZone: "UTC" });
+  const month = fmt({ month: "long" });
+  const narrow = fmt({ weekday: "narrow" });
+  const long = fmt({ weekday: "long" });
+  // En castellano los meses van en minúscula (algunas variantes de CLDR, como es-UY, los capitalizan).
+  const spanish = new Intl.Locale(locale).language === "es";
+  const months = Array.from({ length: 12 }, (_, m) => {
+    const name = month.format(Date.UTC(2024, m, 1));
+    return spanish ? name.toLocaleLowerCase(locale) : name;
+  });
+  // 1/1/2024 fue lunes: la semana arranca en lunes, como la grilla.
+  const days = Array.from({ length: 7 }, (_, i) => Date.UTC(2024, 0, 1 + i));
+  return {
+    months,
+    weekdays: days.map((d) => narrow.format(d)),
+    weekdayNames: days.map((d) => long.format(d))
+  };
+};
+
+/**
+ * Meses (largo) y días (inicial y largo, lunes primero) de `Intl.DateTimeFormat` para `locale`.
+ * Sin locale, o con uno inválido, devuelve los nombres en castellano (`MESES`, `WEEKDAYS`,
+ * `WEEKDAY_NAMES`, que coinciden con `Intl` en `es`). Cacheado por locale: seguro en render.
+ */
+export const calendarNames = (locale?: string): CapyCalendarNames => {
+  if (!locale) return ES_CALENDAR_NAMES;
+  let names = namesCache.get(locale);
+  if (!names) {
+    try {
+      names = intlNames(locale);
+    } catch {
+      names = ES_CALENDAR_NAMES;
+    }
+    namesCache.set(locale, names);
+  }
+  return names;
+};
+
+/**
+ * `DEFAULT_CALENDAR_LABELS` con los nombres de `calendarNames(locale)`; sin locale, los defaults
+ * tal cual. Devuelve el mismo objeto por locale (sirve como `defaults` estable de `useLabels`).
+ */
+export const localizedCalendarLabels = (locale?: string): CapyCalendarLabels => {
+  if (!locale) return DEFAULT_CALENDAR_LABELS;
+  let labels = labelsCache.get(locale);
+  if (!labels) {
+    labels = { ...DEFAULT_CALENDAR_LABELS, ...calendarNames(locale) };
+    labelsCache.set(locale, labels);
+  }
+  return labels;
+};
+
 /** Título del mes visible: "octubre 2026". */
 export const monthTitle = (view: Date, months: ReadonlyArray<string> = MESES): string =>
   `${months[view.getMonth()] ?? ""} ${view.getFullYear()}`;
@@ -89,15 +161,46 @@ export const sameMonth = (a: Date, b: Date): boolean =>
 /** Índice del día de la semana con lunes = 0. */
 const weekdayIndex = (d: Date): number => (d.getDay() + 6) % 7;
 
+const dayLabelCache = new Map<string, Intl.DateTimeFormat | null>();
+
+/**
+ * Formato del nombre accesible de un día para un locale no castellano. `null` en castellano (o con un
+ * locale inválido): ahí se usa el molde "lunes 19 de octubre de 2026" con los `labels`.
+ */
+const dayLabelFormat = (locale: string): Intl.DateTimeFormat | null => {
+  if (dayLabelCache.has(locale)) return dayLabelCache.get(locale) ?? null;
+  let format: Intl.DateTimeFormat | null = null;
+  try {
+    if (new Intl.Locale(locale).language !== "es")
+      format = new Intl.DateTimeFormat(locale, {
+        ...GRID_CALENDAR,
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+  } catch {
+    format = null;
+  }
+  dayLabelCache.set(locale, format);
+  return format;
+};
+
 /**
  * Nombre accesible de un día de la grilla: "lunes 19 de octubre de 2026". Sale de los `labels`
- * (meses y días) para que un override de idioma alcance también al lector de pantalla.
+ * (meses y días) para que un override de idioma alcance también al lector de pantalla. Con un
+ * `locale` no castellano usa `Intl.DateTimeFormat` ("Monday, October 19, 2026") e ignora `labels`.
  */
 export const calendarDayLabel = (
   date: Date,
-  labels: Pick<CapyCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS
-): string =>
-  `${labels.weekdayNames[weekdayIndex(date)] ?? ""} ${date.getDate()} de ${labels.months[date.getMonth()] ?? ""} de ${date.getFullYear()}`;
+  labels: Pick<CapyCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS,
+  locale?: string
+): string => {
+  const format = locale ? dayLabelFormat(locale) : null;
+  return format
+    ? format.format(date)
+    : `${labels.weekdayNames[weekdayIndex(date)] ?? ""} ${date.getDate()} de ${labels.months[date.getMonth()] ?? ""} de ${date.getFullYear()}`;
+};
 
 /** Parte la grilla (42 celdas) en semanas de 7, para las filas del `role="grid"`. */
 export const calendarRows = <T>(cells: readonly T[]): T[][] => {
