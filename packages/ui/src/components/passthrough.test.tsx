@@ -1,6 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { createRef, useEffect, useRef, type ReactElement } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderSuave } from "../test/renderSuave";
 import { CapyAnnotation } from "./display/CapyAnnotation";
 import { CapyDescriptionList } from "./display/CapyDescriptionList";
@@ -768,5 +768,48 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
     expect(input.tagName).toBe("INPUT");
     expect(input).toHaveStyle({ marginTop: "3px" });
     expect(input.closest("label")).toHaveClass("extra");
+  });
+});
+
+describe("handlers propios encadenados: primero el del consumidor; preventDefault saltea el interno", () => {
+  const tabs = [
+    { id: "a", label: "A" },
+    { id: "b", label: "B" }
+  ];
+
+  it("CapyTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
+    const onKeyDown = vi.fn();
+    const onChange = vi.fn();
+    renderSuave(<CapyTabs tabs={tabs} active="a" onChange={onChange} onKeyDown={onKeyDown} />);
+    fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
+    expect(onKeyDown).toHaveBeenCalledTimes(1);
+    expect(onChange).toHaveBeenCalledWith("b");
+  });
+
+  it("CapyTabs onKeyDown con preventDefault: no navega", () => {
+    const onChange = vi.fn();
+    renderSuave(
+      <CapyTabs tabs={tabs} active="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />
+    );
+    fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("CapyFacetedSearch onMouseDown: el del consumidor corre y el foco va al campo", () => {
+    const onMouseDown = vi.fn();
+    renderSuave(<CapyFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={onMouseDown} />);
+    fireEvent.mouseDown(screen.getByRole("search"));
+    expect(onMouseDown).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("combobox")).toHaveFocus();
+  });
+
+  it("CapyFacetedSearch onMouseDown con preventDefault: no enfoca ni abre", () => {
+    renderSuave(
+      <CapyFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={(e) => e.preventDefault()} />
+    );
+    fireEvent.mouseDown(screen.getByRole("search"));
+    const input = screen.getByRole("combobox");
+    expect(input).not.toHaveFocus();
+    expect(input).toHaveAttribute("aria-expanded", "false");
   });
 });

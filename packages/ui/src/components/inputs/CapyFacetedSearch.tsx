@@ -177,6 +177,7 @@ export function CapyFacetedSearch({
       role="search"
       onMouseDown={(e) => {
         onMouseDown?.(e);
+        if (e.defaultPrevented) return;
         if (e.target === e.currentTarget) {
           e.preventDefault();
           inputRef.current?.focus();
