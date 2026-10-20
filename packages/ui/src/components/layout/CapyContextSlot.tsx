@@ -31,11 +31,13 @@ export type CapyContextSlotProps = CapyRootProps & {
  * animación (258px ↔ 44px con botón de reabrir). Móvil: drawer superpuesto con backdrop.
  * Funciona con o sin rail: no depende de él.
  */
-export type CapyContextSlotLabels = { collapse: string; expand: string };
+/** `region` es el nombre del panel (sin `aria-label`). */
+export type CapyContextSlotLabels = { collapse: string; expand: string; region: string };
 
 export const DEFAULT_CONTEXT_SLOT_LABELS: CapyContextSlotLabels = {
   collapse: "Plegar panel",
-  expand: "Desplegar panel"
+  expand: "Desplegar panel",
+  region: "Panel contextual"
 };
 
 export const CapyContextSlot = ({
@@ -46,13 +48,14 @@ export const CapyContextSlot = ({
   defaultOpen,
   onOpenChange,
   side = "left",
-  "aria-label": ariaLabel = "Panel contextual",
+  "aria-label": ariaLabelProp,
   labels,
   className,
   style,
   id
 }: CapyContextSlotProps) => {
   const tx = useLabels("contextSlot", DEFAULT_CONTEXT_SLOT_LABELS, labels);
+  const ariaLabel = ariaLabelProp ?? tx.region;
   const right = side === "right";
   // Collapsing moves the panel toward its own edge; reopening points back to the content.
   const FoldIcon = right ? ChevronsRight : ChevronsLeft;

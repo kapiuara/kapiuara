@@ -15,7 +15,7 @@ export type CapyShapeSheetProps = CapyRootProps & {
   width?: number;
   /** Alto del panel abierto (px). */
   height?: number;
-  /** aria-label del FAB. */
+  /** aria-label del FAB. Gana sobre `labels.open` ("Abrir"). */
   label?: string;
   /** Textos fijos (botón cerrar). */
   labels?: Partial<CapyShapeSheetLabels>;
@@ -33,16 +33,16 @@ export const isOutsideTarget = (root: Node | null, target: EventTarget | null): 
  * Cierra con el botón, con click fuera y con Escape. El panel es un diálogo no modal: al abrir el foco
  * va al primer enfocable del contenido (o al panel) y al cerrar con el botón o Escape vuelve al FAB.
  */
-export type CapyShapeSheetLabels = { close: string };
+export type CapyShapeSheetLabels = { close: string; open: string };
 
-export const DEFAULT_SHAPE_SHEET_LABELS: CapyShapeSheetLabels = { close: "Cerrar" };
+export const DEFAULT_SHAPE_SHEET_LABELS: CapyShapeSheetLabels = { close: "Cerrar", open: "Abrir" };
 
 export const CapyShapeSheet = ({
   title,
   children,
   width = 300,
   height = 250,
-  label = "Abrir",
+  label,
   labels,
   className,
   style,
@@ -105,7 +105,7 @@ export const CapyShapeSheet = ({
         inert={open}
         onClick={() => setOpen(true)}
         aria-expanded={open}
-        aria-label={label}
+        aria-label={label ?? tx.open}
       >
         <Plus size={22} strokeWidth={2.4} />
       </button>

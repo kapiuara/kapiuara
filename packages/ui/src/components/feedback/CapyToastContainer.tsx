@@ -5,6 +5,11 @@ import "./feedback.css";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
 import { toastStore, type ToastVariant } from "./toastStore";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
+
+export type CapyToastLabels = { close: string };
+
+export const DEFAULT_TOAST_LABELS: CapyToastLabels = { close: "Cerrar" };
 
 type ToastConf = { Icon: ComponentType<LucideProps>; color: string };
 
@@ -17,17 +22,22 @@ const CONF: Record<ToastVariant, ToastConf> = {
 
 /** `className`/`style`/`id` van a la pila de toasts (portaleada a `.capy-suave`). */
 export type CapyToastContainerProps = CapyRootProps & {
-  /** Etiqueta accesible del botón de cierre. */
+  /** Etiqueta accesible del botón de cierre. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string;
+  /** Textos fijos (clave `toast`). */
+  labels?: Partial<CapyToastLabels>;
 };
 
 /** Montalo una vez en la app: apila los toasts (nunca se encilman) en `.capy-suave`. */
 export const CapyToastContainer = ({
-  closeLabel = "Cerrar",
+  closeLabel: closeLabelProp,
+  labels,
   className,
   style,
   id
 }: CapyToastContainerProps) => {
+  const tx = useLabels("toast", DEFAULT_TOAST_LABELS, labels);
+  const closeLabel = closeLabelProp ?? tx.close;
   const list = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getSnapshot);
   const root = useSuaveRoot();
   if (!root) return null;

@@ -132,6 +132,10 @@ export type CapyTableCsvOptions = {
 
 /** Textos de la tabla (accesibilidad y header de acciones). */
 export type CapyTableLabels = {
+  /** Contenido sin filas (lo pisa `emptyMessage`). */
+  empty: string;
+  /** Contenido durante la carga con `loadingRows={0}` (lo pisa `loadingMessage`). */
+  loading: string;
   selectAll: string;
   /** Checkbox de una fila sin etiqueta propia: "Seleccionar fila 3". */
   selectRow: string;
@@ -157,6 +161,8 @@ export type CapyTableLabels = {
 };
 
 export const DEFAULT_TABLE_LABELS: CapyTableLabels = {
+  empty: "Sin resultados",
+  loading: "Cargando…",
   selectAll: "Seleccionar todo",
   selectRow: "Seleccionar fila",
   selectRowNamed: "Seleccionar",
@@ -248,9 +254,9 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   loadingRows?: number;
   /** Envuelve la tabla (y su paginación) en una card. Default `false`. */
   card?: boolean;
-  /** Contenido cuando no hay filas. Default "Sin resultados". */
+  /** Contenido cuando no hay filas. Default `labels.empty` ("Sin resultados"); `null` no muestra nada. */
   emptyMessage?: ReactNode;
-  /** Contenido durante la carga. Default "Cargando…". */
+  /** Contenido durante la carga. Default `labels.loading` ("Cargando…"); `null` no muestra nada. */
   loadingMessage?: ReactNode;
   /** Con `selectable`: define qué filas se pueden seleccionar (default: todas). */
   isRowSelectable?: (row: T) => boolean;
@@ -429,8 +435,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   loading = false,
   loadingRows = DEFAULT_LOADING_ROWS,
   card = false,
-  emptyMessage = "Sin resultados",
-  loadingMessage = "Cargando…",
+  emptyMessage,
+  loadingMessage,
   isRowSelectable,
   renderSubComponent,
   expandedIds,
@@ -456,6 +462,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 }: CapyTableProps<T, K>) {
   type Id = T[K];
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
+  const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
+  const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
   const locale = useCapyLocale();
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -1000,8 +1008,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
             </tr>
           </thead>
           <tbody>
-            {loading && (loadingRows > 0 ? skeletonRows : stateRow(loadingMessage, true))}
-            {!loading && sortedRows.length === 0 && stateRow(emptyMessage)}
+            {loading && (loadingRows > 0 ? skeletonRows : stateRow(loadingContent, true))}
+            {!loading && sortedRows.length === 0 && stateRow(emptyContent)}
             {!loading && sortedRows.length > 0 && padTop > 0 && (
               <tr aria-hidden style={{ height: padTop }}>
                 <td colSpan={colSpan} className="capy-table-pad" />

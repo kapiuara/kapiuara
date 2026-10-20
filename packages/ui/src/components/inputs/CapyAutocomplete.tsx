@@ -30,6 +30,7 @@ import {
   shouldOpen
 } from "./autocompleteLogic";
 import "./CapyAutocomplete.css";
+import { useLabels } from "../locale/CapyLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
 
 export type CapyAutocompleteRenderContext = {
@@ -60,10 +61,12 @@ type CapyAutocompleteBaseProps<T> = {
   maxResults?: number;
   /** Debounce for `loadOptions`, in ms. Default `250`. */
   debounceMs?: number;
-  /** Empty state copy. */
+  /** Empty state copy. Wins over `labels.noResults` ("Sin resultados"). */
   noResultsText?: string;
-  /** Loading state copy. */
+  /** Loading state copy. Wins over `labels.loading` ("Buscando…"). */
   loadingText?: string;
+  /** Fixed copy (key `autocomplete`). */
+  labels?: Partial<CapyAutocompleteLabels>;
   size?: CapyInputSize;
   status?: CapyFieldStatus;
   label?: ReactNode;
@@ -102,6 +105,13 @@ export type CapyAutocompleteProps<T> = CapyAutocompleteBaseProps<T> &
     | "aria-activedescendant"
   >;
 
+export type CapyAutocompleteLabels = { noResults: string; loading: string };
+
+export const DEFAULT_AUTOCOMPLETE_LABELS: CapyAutocompleteLabels = {
+  noResults: "Sin resultados",
+  loading: "Buscando…"
+};
+
 /** Vertical space between the input and its portaled menu, in px. */
 const MENU_GAP = 6;
 
@@ -123,8 +133,9 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     minChars = 0,
     maxResults = 8,
     debounceMs = 250,
-    noResultsText = "Sin resultados",
-    loadingText = "Buscando…",
+    noResultsText: noResultsProp,
+    loadingText: loadingProp,
+    labels,
     size,
     status,
     label,
@@ -142,6 +153,9 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     onKeyDown,
     ...inputRest
   } = props;
+  const tx = useLabels("autocomplete", DEFAULT_AUTOCOMPLETE_LABELS, labels);
+  const noResultsText = noResultsProp ?? tx.noResults;
+  const loadingText = loadingProp ?? tx.loading;
 
   const field = useCapyField();
   const wraps = label != null || Boolean(help);

@@ -23,7 +23,7 @@ export type CapyFileUploadProps = {
   multiple?: boolean;
   /** Como el atributo nativo `accept` (p. ej. `.pdf,image/*`). */
   accept?: string;
-  /** Texto de ayuda bajo el título. */
+  /** Texto de ayuda bajo el título. Gana sobre `labels.hint`. */
   hint?: string;
   /** Emite la lista completa de archivos cada vez que cambia (agregar o quitar). */
   onChange?: (files: File[]) => void;
@@ -62,12 +62,15 @@ export type CapyFileUploadLabels = {
   choose: string;
   /** Prefijo del botón quitar ("Quitar archivo.pdf"). */
   remove: string;
+  /** Ayuda bajo el título (sin `hint`). */
+  hint: string;
 };
 
 export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
   drop: "Arrastra archivos o",
   choose: "elige",
-  remove: "Quitar"
+  remove: "Quitar",
+  hint: "PDF, JPG, PNG · hasta 10MB"
 };
 
 /**
@@ -79,7 +82,7 @@ export const DEFAULT_FILE_UPLOAD_LABELS: CapyFileUploadLabels = {
 export const CapyFileUpload = ({
   multiple = true,
   accept,
-  hint = "PDF, JPG, PNG · hasta 10MB",
+  hint: hintProp,
   onChange,
   disabled = false,
   className,
@@ -93,6 +96,7 @@ export const CapyFileUpload = ({
   ref
 }: CapyFileUploadProps) => {
   const tx = useLabels("fileUpload", DEFAULT_FILE_UPLOAD_LABELS, labels);
+  const hint = hintProp ?? tx.hint;
   const field = useCapyField();
   const [files, setFiles] = useState<File[]>([]);
   const [over, setOver] = useState(false);

@@ -11,8 +11,13 @@ export type {
   CapyContextPanelSection,
   CapyContextSectionsProps
 } from "./CapyContextPanel";
-export { CapyCollapsiblePanel, CapyCollapsiblePanelStripItem } from "./CapyCollapsiblePanel";
+export {
+  CapyCollapsiblePanel,
+  CapyCollapsiblePanelStripItem,
+  DEFAULT_COLLAPSIBLE_PANEL_LABELS
+} from "./CapyCollapsiblePanel";
 export type {
+  CapyCollapsiblePanelLabels,
   CapyCollapsiblePanelProps,
   CapyCollapsiblePanelSide,
   CapyCollapsiblePanelStripItemProps
@@ -27,8 +32,8 @@ export type { BreadcrumbItemKind } from "./breadcrumbLogic";
 export { CapyAccordion } from "./CapyAccordion";
 export type { CapyAccordionItem, CapyAccordionProps } from "./CapyAccordion";
 export { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
-export { CapyFilterChips } from "./CapyFilterChips";
-export type { CapyFilterChipsProps } from "./CapyFilterChips";
+export { CapyFilterChips, DEFAULT_FILTER_CHIPS_LABELS } from "./CapyFilterChips";
+export type { CapyFilterChipsLabels, CapyFilterChipsProps } from "./CapyFilterChips";
 export { filterChipClasses, activeChipIndex, nextChipIndex, chipAriaLabel } from "./filterChipsLogic";
 export type { CapyFilterChipItem, CapyFilterChipTone } from "./filterChipsLogic";
 export { CapyPanelGroup } from "./CapyPanelGroup";

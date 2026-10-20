@@ -12,19 +12,22 @@ export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" |
   onClear: () => void;
   /** Botones de acción masiva. */
   children?: ReactNode;
-  /** Default "Limpiar". */
+  /** Texto del botón de limpiar. Gana sobre `labels.clear` ("Limpiar"). */
   clearLabel?: string;
   /** Default `selectedCountLabel` ("N seleccionadas"). */
   countLabel?: (n: number) => string;
   /** Borde donde se clava la barra: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   placement?: "top" | "bottom";
-  /** Textos fijos (nombre de la región). */
+  /** Textos fijos (nombre de la región y botón de limpiar). */
   labels?: Partial<CapyBulkBarLabels>;
 };
 
-export type CapyBulkBarLabels = { region: string };
+export type CapyBulkBarLabels = { region: string; clear: string };
 
-export const DEFAULT_BULK_BAR_LABELS: CapyBulkBarLabels = { region: "Acciones de selección" };
+export const DEFAULT_BULK_BAR_LABELS: CapyBulkBarLabels = {
+  region: "Acciones de selección",
+  clear: "Limpiar"
+};
 
 /**
  * Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones
@@ -34,7 +37,7 @@ export const CapyBulkBar = ({
   count,
   onClear,
   children,
-  clearLabel = "Limpiar",
+  clearLabel,
   countLabel = selectedCountLabel,
   className,
   placement = "bottom",
@@ -55,7 +58,7 @@ export const CapyBulkBar = ({
       <div className="capy-bulk-bar__actions">
         {children}
         <CapyButton variant="ghost" onClick={onClear}>
-          {clearLabel}
+          {clearLabel ?? tx.clear}
         </CapyButton>
       </div>
     </div>

@@ -80,8 +80,12 @@ export { CapyNumberStepper, stepperClasses, DEFAULT_NUMBER_STEPPER_LABELS } from
 export type { CapyNumberStepperProps, CapyNumberStepperLabels } from "./CapyNumberStepper";
 export { CapyRating, DEFAULT_RATING_LABELS, ratingClasses } from "./CapyRating";
 export type { CapyRatingLabels, CapyRatingProps, CapyRatingSize } from "./CapyRating";
-export { CapyAutocomplete } from "./CapyAutocomplete";
-export type { CapyAutocompleteProps, CapyAutocompleteRenderContext } from "./CapyAutocomplete";
+export { CapyAutocomplete, DEFAULT_AUTOCOMPLETE_LABELS } from "./CapyAutocomplete";
+export type {
+  CapyAutocompleteLabels,
+  CapyAutocompleteProps,
+  CapyAutocompleteRenderContext
+} from "./CapyAutocomplete";
 export { CapyFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./CapyFacetedSearch";
 export type { CapyFacetedSearchLabels, CapyFacetedSearchProps } from "./CapyFacetedSearch";
 export { facetKeyAction, facetMenuItems } from "./facetedSearchLogic";

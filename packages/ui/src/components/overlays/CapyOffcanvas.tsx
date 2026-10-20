@@ -63,10 +63,12 @@ export type CapyOffcanvasCompanion = {
   closeLabel?: string;
 };
 
-export type CapyOffcanvasLabels = { resize: string; closePanel: string };
+/** `close` es la X del panel (sin `closeLabel`); `closePanel`, la del acompañante. */
+export type CapyOffcanvasLabels = { resize: string; close: string; closePanel: string };
 
 export const DEFAULT_OFFCANVAS_LABELS: CapyOffcanvasLabels = {
   resize: "Redimensionar panel",
+  close: "Cerrar",
   closePanel: "Cerrar panel"
 };
 
@@ -101,8 +103,9 @@ export type CapyOffcanvasProps = CapyRootProps & {
   closeOnBackdrop?: boolean;
   /** Escape cierra. Default true. */
   closeOnEscape?: boolean;
-  /** Textos fijos (handle de redimensionar, cerrar del acompañante sin `closeLabel`). */
+  /** Textos fijos (handle de redimensionar, la X del panel y la del acompañante sin `closeLabel`). */
   labels?: Partial<CapyOffcanvasLabels>;
+  /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string;
   /**
    * Panel acompañante opcional, acoplado al lado INTERNO del drawer (a la izquierda de uno
@@ -146,7 +149,7 @@ const OffcanvasDialog = ({
   pushOffset = DEFAULT_PUSH_OFFSET,
   closeOnBackdrop = true,
   closeOnEscape = true,
-  closeLabel = "Cerrar",
+  closeLabel: closeLabelProp,
   labels,
   className,
   style: styleProp,
@@ -158,6 +161,7 @@ const OffcanvasDialog = ({
   onResize
 }: DialogProps) => {
   const tx = useLabels("offcanvas", DEFAULT_OFFCANVAS_LABELS, labels);
+  const closeLabel = closeLabelProp ?? tx.close;
   const titleId = useId();
   const companionTitleId = useId();
   const side = normalizeSide(sideProp);

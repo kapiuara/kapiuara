@@ -12,6 +12,7 @@ import {
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyCommandPalette.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyCommand = {
   id: string;
@@ -41,26 +42,43 @@ export type CapyCommandPaletteProps = CapyRootProps & {
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
   onClose: () => void;
   groups: CapyCommandGroup[];
+  /** Gana sobre `labels.placeholder` ("Buscar o ir a…"). */
   placeholder?: string;
+  /** Gana sobre `labels.empty` ("Sin resultados"). */
   emptyLabel?: string;
-  /** Pie con la ayuda de teclado. Default "↑↓ para moverte · Enter para ir · Esc para cerrar". */
+  /** Pie con la ayuda de teclado. Default `labels.footerHint`; `null` lo oculta. */
   footerHint?: ReactNode;
+  /** Textos fijos (clave `commandPalette`). */
+  labels?: Partial<CapyCommandPaletteLabels>;
 };
 
 export const DEFAULT_FOOTER_HINT = "↑↓ para moverte · Enter para ir · Esc para cerrar";
+
+export type CapyCommandPaletteLabels = { placeholder: string; empty: string; footerHint: string };
+
+export const DEFAULT_COMMAND_PALETTE_LABELS: CapyCommandPaletteLabels = {
+  placeholder: "Buscar o ir a…",
+  empty: "Sin resultados",
+  footerHint: DEFAULT_FOOTER_HINT
+};
 
 type Entry = CapyCommand & CommandLike;
 
 const PaletteDialog = ({
   onClose,
   groups,
-  placeholder = "Buscar o ir a…",
-  emptyLabel = "Sin resultados",
-  footerHint = DEFAULT_FOOTER_HINT,
+  placeholder: placeholderProp,
+  emptyLabel: emptyLabelProp,
+  footerHint: footerHintProp,
+  labels,
   className,
   style,
   id
 }: Omit<CapyCommandPaletteProps, "open">) => {
+  const tx = useLabels("commandPalette", DEFAULT_COMMAND_PALETTE_LABELS, labels);
+  const placeholder = placeholderProp ?? tx.placeholder;
+  const emptyLabel = emptyLabelProp ?? tx.empty;
+  const footerHint = footerHintProp === undefined ? tx.footerHint : footerHintProp;
   const baseId = useId();
   const listboxId = `${baseId}-listbox`;
   const optionId = (id: string) => `${baseId}-opt-${id}`;

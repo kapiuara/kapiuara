@@ -5,6 +5,22 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: los textos restantes pasan por el locale (sin ruptura)
+
+- Nuevas claves de `CapyLabelRegistry`, cada una con su `DEFAULT_<X>_LABELS` exportado: `tag` (`remove`),
+  `confirm` (`cancel` + confirmar por `variant`), `canvasForm` (`submit`/`cancel`), `toast` y `modal`
+  (`close`), `commandPalette` (`placeholder`/`empty`/`footerHint`), `autocomplete` (`noResults`/`loading`),
+  `filterChips` (`group`), `collapsiblePanel` (`collapse`/`expand`/`region`) y `unsavedGuard` (`title`/
+  `message`/`leave`/`stay`; export desde `hooks`).
+- Campos nuevos en claves existentes: `bulkBar.clear`, `unsavedBar.discard`/`save`, `table.empty`/`loading`
+  (`DEFAULT_TABLE_LABELS` ahora se exporta), `shapeSheet.open`, `splitModal.close`, `offcanvas.close`,
+  `fileUpload.hint`, `select.placeholder`/`noOptions`/`loading`, `contextPanel.collapse`/`expand`/`region` y
+  `contextSlot.region`.
+- Las props viejas siguen ganando (`removeLabel`, `clearLabel`, `closeLabel`, `placeholder`, `aria-label`…);
+  en las de contenido (`emptyMessage`, `loadingMessage`, `footerHint`) solo `undefined` cae al locale y `null`
+  no muestra nada. `CapyCanvasForm` y `useUnsavedGuard` no suman prop `labels`: se configuran desde el
+  provider. Los textos por defecto en español no cambian.
+
 ### Agregado: passthrough verificado en el resto del DS (sin ruptura)
 
 - `passthrough.test.tsx` cubre ahora tabla, grupos, acordeón, chips, tabs, paleta, offcanvas (y su pila),

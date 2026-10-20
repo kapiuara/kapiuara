@@ -86,7 +86,10 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     collapseLabel?: string;
     /** `aria-label` del botón de reabrir cuando está plegado. */
     expandLabel?: string;
-    /** Textos fijos (handle de redimensionar; `newTab` sale de la clave compartida `link`). */
+    /**
+     * Textos fijos (redimensionar, plegar/desplegar, nombre del panel; `newTab` sale de la clave
+     * compartida `link`). `collapseLabel`, `expandLabel` y `aria-label` ganan sobre ellos.
+     */
     labels?: Partial<CapyContextPanelLabels & CapyLinkLabels>;
     /** Lado del contenido donde se ubica el panel. Por defecto "left". */
     side?: "left" | "right";
@@ -193,9 +196,22 @@ export const CapyContextSections = ({ sections, search, hint, labels }: CapyCont
   );
 };
 
-export type CapyContextPanelLabels = { resize: string };
+export type CapyContextPanelLabels = {
+  resize: string;
+  /** Botón de plegar (sin `collapseLabel`). */
+  collapse: string;
+  /** Botón de reabrir (sin `expandLabel`). */
+  expand: string;
+  /** Nombre del `<aside>` (sin `aria-label`). */
+  region: string;
+};
 
-export const DEFAULT_CONTEXT_PANEL_LABELS: CapyContextPanelLabels = { resize: "Redimensionar panel" };
+export const DEFAULT_CONTEXT_PANEL_LABELS: CapyContextPanelLabels = {
+  resize: "Redimensionar panel",
+  collapse: "Plegar panel",
+  expand: "Desplegar panel",
+  region: "Panel contextual"
+};
 
 /** Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo). */
 export const CapyContextPanel = ({
@@ -205,13 +221,13 @@ export const CapyContextPanel = ({
   collapsed,
   defaultCollapsed,
   onToggle,
-  collapseLabel = "Plegar panel",
-  expandLabel = "Desplegar panel",
+  collapseLabel: collapseLabelProp,
+  expandLabel: expandLabelProp,
   side = "left",
   resizable = false,
   minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
   maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
-  "aria-label": ariaLabel = "Panel contextual",
+  "aria-label": ariaLabelProp,
   labels,
   className,
   style,
@@ -219,6 +235,9 @@ export const CapyContextPanel = ({
   ...body
 }: CapyContextPanelProps) => {
   const tx = useLabels("contextPanel", DEFAULT_CONTEXT_PANEL_LABELS, labels);
+  const collapseLabel = collapseLabelProp ?? tx.collapse;
+  const expandLabel = expandLabelProp ?? tx.expand;
+  const ariaLabel = ariaLabelProp ?? tx.region;
   const [inner, setInner] = useState(defaultCollapsed ?? false);
   // null = untouched: the base CSS width applies.
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
