@@ -17,6 +17,8 @@ deprecados: TypeScript marca cada uso a migrar.
 - `CapyPagination`: anterior/siguiente pasan de `disabled` nativo a `aria-disabled="true"` en los extremos
   (siguen enfocables e ignoran la activación), así el foco no se pierde al llegar a la primera o la última
   página. El aspecto inactivo se mantiene (`.capy-tablefoot__btn[aria-disabled="true"]`).
+- `CapyTable`: el mismo arreglo en los botones anterior/siguiente de su paginación (`aria-disabled` + se ignora
+  la activación): el foco no se pierde al llegar a la primera o la última página.
 
 ### Agregado: teclado entre cabeceras de `CapyAccordion` (sin ruptura)
 

@@ -19,6 +19,7 @@ Static display/layout pieces (Avatar, Badge, Stack…) stay out: passthrough and
 - T1 Overlays.
 - T2 Navigation.
 - T3 Inputs.
+- T5 CapyTable footer prev/next: same fix as Pagination.
 - T4 Follow-ups from T1-T3: Slider `aria-valuetext`, Pagination focus at the ends, Accordion arrow keys.
 
 Each test file checks the component's documented behavior: open/close, Escape, focus in/out and restore, roving keyboard where it applies, ARIA roles/states, and `axe` with no violations. A bug found by a test is fixed in the same task (RED test first), noted in the evidence.
@@ -42,6 +43,7 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
 - [x] T2 navigation
 - [x] T3 inputs
 - [x] T4 a11y follow-ups (slider valuetext, pagination focus, accordion arrows)
+- [x] T5 CapyTable footer prev/next keep focus
 
 ## Progress / evidence
 
@@ -55,5 +57,6 @@ Single PR, one commit per task (tests are the bulk; size heuristic not applicabl
   - Notes (current behavior, not bugs): NumberStepper has no Home/End (optional for spinbutton in APG). Slider `formatValue` only affects the visible `<output>`; no `aria-valuetext`, so AT reads the raw number. user-event does not drive arrow keys on `input[type=range]` in jsdom, so the slider change goes through `fireEvent.change`.
 - T4 a11y follow-ups (route: delegated writer, test-first). Pagination, Slider and Accordion notes above are resolved here.
   - `CapySlider`: RED `aria-valuetext` missing with `formatValue`; GREEN sets it to the formatted value (absent without `formatValue`). +1 test in `CapySlider.test.tsx`.
-  - `CapyPagination`: RED focus test (focus on "next", Enter to last page, focus must stay inside the nav) failed because the button used native `disabled`. GREEN: `aria-disabled="true"` + click guard (APG: keep the control focusable); `CapyTable.css` disabled look extended to `[aria-disabled="true"]`. +2 tests, 2 assertions migrated from `toBeDisabled` to `aria-disabled`; axe clean. CapyTable's own footer still uses native `disabled` (out of this scope, same pattern; follow-up).
+  - `CapyPagination`: RED focus test (focus on "next", Enter to last page, focus must stay inside the nav) failed because the button used native `disabled`. GREEN: `aria-disabled="true"` + click guard (APG: keep the control focusable); `CapyTable.css` disabled look extended to `[aria-disabled="true"]`. +2 tests, 2 assertions migrated from `toBeDisabled` to `aria-disabled`; axe clean. CapyTable's own footer was left for T5.
   - `CapyAccordion`: ArrowUp/Down (wrapping) + Home/End between enabled headers of the same accordion (`:scope` selector, nested accordions excluded); ~28 lines. +1 test.
+- T5 CapyTable footer (route: delegated writer, test-first). RED: new test in `packages/ui/src/components/data/CapyTable.test.tsx` ("CapyTable paginación (DOM)": focus on next, Enter to last page, focus kept, inactive buttons `aria-disabled` and ignore activation, axe clean) failed on `aria-disabled="true"` (native `disabled`). GREEN: `aria-disabled` + click guard on prev/next in `CapyTable.tsx`; the disabled look already covers `[aria-disabled="true"]` since T4.
