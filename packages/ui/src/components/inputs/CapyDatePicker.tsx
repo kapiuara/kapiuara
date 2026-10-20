@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type Ref } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type Ref } from "react";
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import {
   formatValue,
+  formDateValue,
   hasCalendar,
   hasTime,
   maskInput,
@@ -15,7 +16,7 @@ import {
 } from "./datePickerLogic";
 import { useCapyLocale, useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyField } from "./CapyField";
-import { assignRef, fieldControlProps } from "./fieldLogic";
+import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import { CapyCalendarGrid } from "./CapyCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
@@ -33,6 +34,10 @@ export type CapyDatePickerProps = {
   placeholder?: string;
   disabled?: boolean;
   id?: string;
+  /**
+   * Nombre para formularios nativos: un `<input type="hidden">` con el valor como lo serializa el input
+   * nativo (`yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode`; vacío sin fecha). El campo de texto no lleva `name`.
+   */
   name?: string;
   className?: string;
   "aria-label"?: string;
@@ -40,6 +45,8 @@ export type CapyDatePickerProps = {
   labels?: Partial<CapyCalendarLabels>;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
+  /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
+  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
 };
 
 const DEFAULT_PLACEHOLDER: Record<CapyDatePickerMode, string> = {
@@ -69,7 +76,8 @@ export const CapyDatePicker = ({
   className,
   "aria-label": ariaLabel,
   labels,
-  ref
+  ref,
+  onBlur: onBlurProp
 }: CapyDatePickerProps) => {
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
   const locale = useCapyLocale();
@@ -101,7 +109,13 @@ export const CapyDatePicker = ({
 
   useEffect(() => {
     const onDown = (e: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(e.target as Node)) setOpen(false);
+      const root = rootRef.current;
+      if (!root || root.contains(e.target as Node)) return;
+      // Soltar el foco antes de cerrar solo si está en el calendario abierto: desmontarlo no dispara
+      // blur y `onBlur` nunca llegaría. Con el foco en el campo de texto no se toca.
+      const active = document.activeElement;
+      if (active instanceof HTMLElement && popRef.current?.contains(active)) active.blur();
+      setOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     return () => document.removeEventListener("mousedown", onDown);
@@ -149,7 +163,13 @@ export const CapyDatePicker = ({
   const popSide = useDatePopSide(open && !disabled, fieldRef, popRef);
 
   return (
-    <div className={["capy-dp", className].filter(Boolean).join(" ")} ref={rootRef}>
+    <div
+      className={["capy-dp", className].filter(Boolean).join(" ")}
+      ref={rootRef}
+      onBlur={(e) => {
+        if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
+      }}
+    >
       <div className="capy-dp__field" ref={fieldRef}>
         <input
           ref={(el) => {
@@ -157,7 +177,6 @@ export const CapyDatePicker = ({
             assignRef(ref, el);
           }}
           {...fieldControlProps(field, { id })}
-          name={name}
           className="capy-input capy-dp__input"
           value={text}
           placeholder={placeholder ?? DEFAULT_PLACEHOLDER[mode]}
@@ -187,6 +206,7 @@ export const CapyDatePicker = ({
           {showCal ? <Calendar size={16} strokeWidth={1.9} /> : <Clock size={16} strokeWidth={1.9} />}
         </button>
       </div>
+      {name && <input type="hidden" name={name} value={formDateValue(sel, mode)} disabled={disabled} />}
 
       {open && !disabled && (
         <div

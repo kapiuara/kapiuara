@@ -269,6 +269,18 @@ export const formatValue = (d: Date | null | undefined, mode: CapyDatePickerMode
   return [ds, ts].filter(Boolean).join(" ");
 };
 
+/**
+ * Valor para formularios nativos, como lo serializan los inputs nativos: `yyyy-mm-dd` (date),
+ * `hh:mm` (time) o `yyyy-mm-ddThh:mm` (datetime-local), en hora local. Vacío si no hay fecha.
+ */
+export const formDateValue = (d: Date | null | undefined, mode: CapyDatePickerMode): string => {
+  if (!d) return "";
+  const ds = `${String(d.getFullYear()).padStart(4, "0")}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const ts = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  if (mode === "time") return ts;
+  return mode === "datetime" ? `${ds}T${ts}` : ds;
+};
+
 /** Máscara de teclado: se queda con los dígitos y los reparte en `dd/mm/aaaa hh:mm`. */
 export const maskInput = (raw: string, mode: CapyDatePickerMode): string => {
   const digits = (raw || "").replace(/\D/g, "");

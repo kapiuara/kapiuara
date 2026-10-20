@@ -5,6 +5,45 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: contrato de campo en controles de selección (sin ruptura)
+
+- `CapyCheckbox`, `CapySwitch` y `CapyRadio` leen el `CapyField` que los envuelve: ayuda
+  (`aria-describedby`), `aria-invalid` (con `status="err"`) y `aria-required`; el checkbox y el switch
+  también toman su id, así el label del campo los nombra. El radio no toma el id (los de un grupo
+  comparten el campo) y se nombra con su `label`.
+- Nueva prop `invalid?: boolean` en los tres. Precedencia: `aria-*` propios > `invalid`/`required` >
+  `CapyField`. `name`, `onBlur` y `ref` siguen yendo al `<input>` nativo.
+
+### Cambiado: `onBlur` y `name` en Select y selectores de fecha
+
+- `CapySelect`, `CapyDatePicker` y `CapyDateRangePicker` aceptan `onBlur`, que se dispara solo cuando
+  el foco sale del control (pasar a su menú portaleado o a su calendario no cuenta). Si el foco estaba
+  dentro del calendario, cerrarlo con un click afuera lo libera y dispara `onBlur`; si estaba en el campo
+  de texto, el componente no toca el foco: `onBlur` llega solo si el click afuera mueve el foco (igual
+  que un input nativo).
+- **Ruptura:** `name` de `CapyDatePicker` ya no va al campo de texto (enviaba `dd/mm/aaaa`): ahora es un
+  `<input type="hidden">` con el valor como lo serializa el input nativo (`yyyy-mm-dd`, `hh:mm` o
+  `yyyy-mm-ddThh:mm` según `mode`). `CapyDateRangePicker` envía `name.from` y `name.to` en `yyyy-mm-dd`.
+  Ambos se deshabilitan con el componente. La serialización vive en `formDateValue(date, mode)` (`datePickerLogic`, interno).
+- `CapySelect` ya enviaba su valor por `name` (un input por valor con `multiple`); no cambia.
+
+### Agregado: contrato de campo en controles de valor (sin ruptura)
+
+- `CapySlider`, `CapySegmented`, `CapyRating` y `CapyFileUpload` leen el `CapyField` que los envuelve
+  (id, nombre, ayuda, `aria-invalid`; `aria-required` salvo en `CapyFileUpload`, donde no es válido en
+  `role="button"`) y suman `invalid?: boolean`. `onChange(value)` no cambia.
+- `name` con participación en formularios nativos: `CapySlider` lo pasa al range nativo; `CapySegmented`
+  y `CapyRating` renderizan un `<input type="hidden">` con el valor (el de `CapyRating` se deshabilita con
+  el componente); `CapyFileUpload` lo pone en su `<input type="file">` y lo sincroniza con la lista
+  (también lo arrastrado) vía `DataTransfer`; sin `DataTransfer` el host arma el `FormData` desde `onChange`.
+- `onBlur`: `CapySegmented` lo dispara solo cuando el foco sale del grupo; `CapyRating` y
+  `CapyFileUpload` cuando sale del elemento enfocable.
+- `ref`: `CapySegmented` (al `radiogroup`), `CapyRating` (a la raíz) y `CapyFileUpload` (a la zona
+  enfocable). `CapyFileUpload` también acepta `id` y `aria-describedby`.
+- `CapyFileUpload`: el `<input type="file">` sale de la zona `role="button"` (era un control interactivo
+  anidado) y lleva `hidden`.
+- `CapySlider` y `CapyRating` también aceptan `required`.
+
 ### Agregado: `CapyLocaleProvider` (sin ruptura)
 
 - `CapyLocaleProvider` (`locale`, `labels`), `useLabels`, `useCapyLocale` y los tipos `CapyLabelRegistry`,
