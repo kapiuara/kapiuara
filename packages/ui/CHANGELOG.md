@@ -5,6 +5,12 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Cambiado: handlers del consumidor encadenados con `preventDefault`
+
+- `CapyTabs` (`onKeyDown`) y `CapyFacetedSearch` (`onMouseDown`): el handler del consumidor corre primero;
+  si llama a `preventDefault()`, el componente saltea su comportamiento interno (navegar entre pestañas /
+  enfocar y abrir el campo). Sin `preventDefault` no cambia nada.
+
 ### Agregado: los textos restantes pasan por el locale (sin ruptura)
 
 - Nuevas claves de `CapyLabelRegistry`, cada una con su `DEFAULT_<X>_LABELS` exportado: `tag` (`remove`),
@@ -35,8 +41,9 @@ deprecados: TypeScript marca cada uso a migrar.
 - `style` nuevo: `CapyPopover` (la posición calculada gana), `CapySelect`, `CapyDatePicker` y
   `CapyDateRangePicker` (en el envoltorio; `id` sigue siendo el del control). `CapySlider` ya no descarta
   el `style` del consumidor (se combina con `--capy-slider-pct`).
-- `CapyPanelItem`: el resto de atributos va antes de las props propias, así `aria-current` (de `active`)
-  y `type` no se pisan.
+- **Cambio de comportamiento:** `CapyPanelItem` esparce el resto de atributos antes de sus props propias,
+  así que un `aria-current` pasado por el consumidor ya no pisa el que sale de `active` (`"page"` o nada):
+  manda `active`, como en el resto del DS (el ARIA propio gana).
 - `CapyContextSections` queda fuera: es un fragmento sin elemento raíz.
 
 ### Agregado: passthrough nativo en los componentes que faltaban (sin ruptura)

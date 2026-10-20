@@ -48,6 +48,7 @@ export function CapyTabs({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
+    if (e.defaultPrevented) return;
     const next = nextTabId(
       tabs.map((t) => t.id),
       active,

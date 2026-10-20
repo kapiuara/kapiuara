@@ -46,7 +46,7 @@ const EN: CapyLabelOverrides = {
   contextPanel: { collapse: "Collapse", expand: "Expand", region: "Context" },
   collapsiblePanel: { collapse: "Collapse side", expand: "Expand side", region: "Side panel" },
   contextSlot: { region: "Context slot" },
-  unsavedGuard: { title: "Unsaved changes", stay: "Stay" }
+  unsavedGuard: { title: "Unsaved changes", stay: "Stay", message: "You will lose them", leave: "Leave" }
 };
 
 const inEn = (node: ReactNode) =>
@@ -57,6 +57,15 @@ const inEn = (node: ReactNode) =>
   );
 
 const button = (name: string | RegExp) => screen.getByRole("button", { name });
+
+// `remove` only drops toasts already leaving: dismiss first.
+const clearToasts = () =>
+  act(() => {
+    toastStore.getSnapshot().forEach((t) => {
+      toastStore.dismiss(t.id);
+      toastStore.remove(t.id);
+    });
+  });
 
 describe("locale leftovers: provider overrides, the old props still win", () => {
   it("CapyTag remove", () => {
@@ -166,9 +175,7 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
       capyToast.info("Hola", 60_000);
     });
     expect(button("Close")).toBeInTheDocument();
-    act(() => {
-      toastStore.getSnapshot().forEach((t) => toastStore.remove(t.id));
-    });
+    clearToasts();
   });
 
   it("CapyCommandPalette placeholder/empty/footer; old props win", () => {
@@ -256,8 +263,154 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
     const { result } = renderHook(() => useUnsavedGuard(true), { wrapper });
     expect(result.current.dialogProps.title).toBe("Unsaved changes");
     expect(result.current.dialogProps.cancelLabel).toBe("Stay");
-    expect(result.current.dialogProps.confirmLabel).toBe("Descartar y salir");
+    expect(result.current.dialogProps.message).toBe("You will lose them");
+    expect(result.current.dialogProps.confirmLabel).toBe("Leave");
     const own = renderHook(() => useUnsavedGuard(true, { title: "Ojo" }), { wrapper });
     expect(own.result.current.dialogProps.title).toBe("Ojo");
+  });
+});
+
+describe("locale leftovers: remaining fields and old props", () => {
+  it("CapySelect noOptions/loading; noOptionsMessage/loadingMessage win", async () => {
+    const first = inEn(<CapySelect aria-label="S" options={[]} />);
+    await first.user.click(screen.getByRole("combobox"));
+    expect(screen.getByText("No options")).toBeInTheDocument();
+    first.unmount();
+    const second = inEn(<CapySelect aria-label="S" options={[]} loading />);
+    await second.user.click(screen.getByRole("combobox"));
+    expect(screen.getByText("Loading options")).toBeInTheDocument();
+    second.unmount();
+    const third = inEn(<CapySelect aria-label="S" options={[]} noOptionsMessage="Nada" />);
+    await third.user.click(screen.getByRole("combobox"));
+    expect(screen.getByText("Nada")).toBeInTheDocument();
+    third.unmount();
+    const fourth = inEn(<CapySelect aria-label="S" options={[]} loading loadingMessage="Esperá" />);
+    await fourth.user.click(screen.getByRole("combobox"));
+    expect(screen.getByText("Esperá")).toBeInTheDocument();
+  });
+
+  it("CapyAutocomplete loading; loadingText wins", async () => {
+    const pending = () => new Promise<string[]>(() => {});
+    const first = inEn(
+      <CapyAutocomplete aria-label="A" value="a" onChange={() => {}} loadOptions={pending} debounceMs={0} />
+    );
+    await first.user.click(screen.getByRole("combobox"));
+    expect(await screen.findByText("Searching…")).toBeInTheDocument();
+    first.unmount();
+    const second = inEn(
+      <CapyAutocomplete
+        aria-label="A"
+        value="a"
+        onChange={() => {}}
+        loadOptions={pending}
+        debounceMs={0}
+        loadingText="Cargando"
+      />
+    );
+    await second.user.click(screen.getByRole("combobox"));
+    expect(await screen.findByText("Cargando")).toBeInTheDocument();
+  });
+
+  it("CapyCommandPalette: emptyLabel wins over commandPalette.empty", () => {
+    inEn(<CapyCommandPalette open onClose={() => {}} groups={[]} emptyLabel="Nada por acá" />);
+    expect(screen.getByText("Nada por acá")).toBeInTheDocument();
+    expect(screen.queryByText("Nothing found")).toBeNull();
+  });
+
+  it("closeLabel wins over offcanvas/toast/splitModal close", () => {
+    const offc = inEn(<CapyOffcanvas open title="O" onClose={() => {}} closeLabel="Salir" />);
+    expect(button("Salir")).toBeInTheDocument();
+    offc.unmount();
+    const split = inEn(<CapySplitModal title="S" onClose={() => {}} closeLabel="Salir" />);
+    expect(button("Salir")).toBeInTheDocument();
+    split.unmount();
+    inEn(<CapyToastContainer closeLabel="Salir" />);
+    act(() => {
+      capyToast.info("Hola", 60_000);
+    });
+    expect(button("Salir")).toBeInTheDocument();
+    clearToasts();
+  });
+
+  it("CapyContextSlot: aria-label wins over contextSlot.region", () => {
+    inEn(
+      <CapyContextSlot title="Slot" defaultOpen aria-label="Módulo">
+        Body
+      </CapyContextSlot>
+    );
+    expect(screen.getByRole("complementary", { name: "Módulo" })).toBeInTheDocument();
+  });
+});
+
+describe("brand-new keys: the component `labels` prop beats the provider", () => {
+  it("CapyTag, CapyModal, CapyConfirm", () => {
+    const tag = inEn(
+      <CapyTag onRemove={() => {}} labels={{ remove: "Sacar" }}>
+        Ana
+      </CapyTag>
+    );
+    expect(button("Sacar")).toBeInTheDocument();
+    tag.unmount();
+    const modal = inEn(<CapyModal title="M" onClose={() => {}} labels={{ close: "Salir" }} />);
+    expect(button("Salir")).toBeInTheDocument();
+    modal.unmount();
+    inEn(
+      <CapyConfirm
+        open
+        title="¿Borrar?"
+        labels={{ cancel: "Volver", danger: "Borrar" }}
+        onConfirm={() => {}}
+        onCancel={() => {}}
+      />
+    );
+    expect(button("Volver")).toBeInTheDocument();
+    expect(button("Borrar")).toBeInTheDocument();
+  });
+
+  it("CapyToastContainer", () => {
+    inEn(<CapyToastContainer labels={{ close: "Salir" }} />);
+    act(() => {
+      capyToast.info("Hola", 60_000);
+    });
+    expect(button("Salir")).toBeInTheDocument();
+    clearToasts();
+  });
+
+  it("CapyCommandPalette and CapyFilterChips", () => {
+    const palette = inEn(
+      <CapyCommandPalette
+        open
+        onClose={() => {}}
+        groups={[]}
+        labels={{ placeholder: "Ir a…", empty: "Nada" }}
+      />
+    );
+    expect(screen.getByPlaceholderText("Ir a…")).toBeInTheDocument();
+    expect(screen.getByText("Nada")).toBeInTheDocument();
+    palette.unmount();
+    inEn(<CapyFilterChips items={[]} value="" onChange={() => {}} labels={{ group: "Estados" }} />);
+    expect(screen.getByRole("group", { name: "Estados" })).toBeInTheDocument();
+  });
+
+  it("CapyAutocomplete", async () => {
+    const { user } = inEn(
+      <CapyAutocomplete
+        aria-label="A"
+        value=""
+        onChange={() => {}}
+        options={[]}
+        labels={{ noResults: "Nada" }}
+      />
+    );
+    await user.click(screen.getByRole("combobox"));
+    expect(screen.getByText("Nada")).toBeInTheDocument();
+  });
+
+  it("CapyCollapsiblePanel", () => {
+    inEn(
+      <CapyCollapsiblePanel labels={{ region: "Lateral", collapse: "Plegar" }}>Body</CapyCollapsiblePanel>
+    );
+    expect(screen.getByRole("complementary", { name: "Lateral" })).toBeInTheDocument();
+    expect(button("Plegar")).toBeInTheDocument();
   });
 });
