@@ -28,6 +28,7 @@ Close the small follow-ups left after the roadmap: locale-aware duration plurals
 - [x] T1 `formatDuration` / countdown plurals via `Intl.PluralRules` + locale, defaults unchanged.
 - [x] T2 Month (and weekday, if hardcoded) names derived from `Intl.DateTimeFormat` with the active locale, `es` default identical.
 - [x] T3 Optional `@capy/ui/styles.layered.css` (whole CSS wrapped in `@layer capy`) generated at build, exported in `package.json`, documented.
+- [x] T4 Close the T2 follow-ups: `CapyDateRangePicker` uses the provider locale names, `calendarNames`/`localizedCalendarLabels` re-exported, `calendarDayLabel` via `Intl` for non-`es` locales (`es` template unchanged).
 
 ## Delivery
 
@@ -45,8 +46,11 @@ Strategy: single PR (forecast < 400 lines). Route: delegated writer (2+ non-triv
 - T2 (delegated writer) — commit `6ad5175` `feat(ui): meses y días del calendario por Intl.DateTimeFormat`.
   - RED: 5 new tests failed (`calendarNames is not a function` ×4, grid "October 2026" not found under `CapyLocaleProvider locale="en"`).
   - GREEN: `vitest run src/components/inputs/` 320/320; `pnpm --filter @capy/ui check` green. `es` names equal `MESES`/`WEEKDAYS`/`WEEKDAY_NAMES`.
-  - Pending follow-up (outside the authorized surface): `CapyDateRangePicker` still uses `DEFAULT_CALENDAR_LABELS` (one-line switch to `localizedCalendarLabels(useCapyLocale())`); `calendarNames`/`localizedCalendarLabels` not yet re-exported from `inputs/index.ts`; `calendarDayLabel` keeps the Spanish "de" template.
-- T3 (delegated writer) — commit `feat(ui): entrada CSS opcional con @layer capy`.
+  - Follow-ups (closed in T4): `CapyDateRangePicker` still uses `DEFAULT_CALENDAR_LABELS` (one-line switch to `localizedCalendarLabels(useCapyLocale())`); `calendarNames`/`localizedCalendarLabels` not yet re-exported from `inputs/index.ts`; `calendarDayLabel` keeps the Spanish "de" template.
+- T3 (delegated writer) — commit `7a78604` `feat(ui): entrada CSS opcional con @layer capy`.
   - No RED: build-time script, no runnable unit test; structural checks instead.
   - Export named `./styles.layered.css` (mirrors the existing `./styles.css`; the file is `dist/suave.layered.css`). Built `suave.css` has no `@charset`/`@import` today; the script hoists them anyway (regex checked on a sample with `@charset`, `@import url("a;b.css")`, `@import "x.css" layer(y)`).
   - Checks: `pnpm check` and `pnpm build` from `capy/` green; `dist/suave.layered.css` starts with `@layer capy {`.
+- T4 (delegated writer) — commit `feat(ui): locale en el rango de fechas y en el nombre de cada día`.
+  - RED: 3 new tests failed (`expected 'lunes 19 de octubre de 2026' to be 'Monday, October 19, 2026'`; DatePicker gridcell "Monday, October 19, 2026" not found; RangePicker grid "October 2026" not found), 46 passed.
+  - GREEN: `vitest run src/components/inputs/` 323/323; `pnpm check` from `capy/` green. `es`/`es-*`/no-locale day labels keep the "de" template.

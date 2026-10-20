@@ -253,5 +253,21 @@ describe("CapyDatePicker: locale del provider", () => {
     await openWithButton(user);
     expect(screen.getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
     expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
+    expect(screen.getByRole("gridcell", { name: "Monday, October 19, 2026" })).toBeInTheDocument();
+  });
+});
+
+describe("CapyDateRangePicker: locale del provider", () => {
+  it("toma meses, días y nombres de día de Intl con el locale activo", async () => {
+    const { user } = renderSuave(
+      <CapyLocaleProvider locale="en">
+        <RangeOwner />
+      </CapyLocaleProvider>
+    );
+    await openWithButton(user);
+    expect(screen.getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
+    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
+    expect(screen.getByRole("gridcell", { name: "Wednesday, October 21, 2026" })).toHaveFocus();
+    expect(screen.getByText("Elegí la fecha de inicio")).toBeInTheDocument();
   });
 });

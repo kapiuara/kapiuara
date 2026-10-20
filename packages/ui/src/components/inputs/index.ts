@@ -34,8 +34,13 @@ export type {
   CapySelectEntry
 } from "./CapySelect";
 export { CapyDatePicker } from "./CapyDatePicker";
-export { DEFAULT_CALENDAR_LABELS, monthTitle } from "./datePickerLogic";
-export type { CapyCalendarLabels } from "./datePickerLogic";
+export {
+  DEFAULT_CALENDAR_LABELS,
+  calendarNames,
+  localizedCalendarLabels,
+  monthTitle
+} from "./datePickerLogic";
+export type { CapyCalendarLabels, CapyCalendarNames } from "./datePickerLogic";
 export type { CapyDatePickerProps, CapyDatePickerMode } from "./CapyDatePicker";
 export { CapyDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./CapyDateRangePicker";
 export type {

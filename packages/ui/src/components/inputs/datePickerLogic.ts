@@ -155,15 +155,45 @@ export const sameMonth = (a: Date, b: Date): boolean =>
 /** Índice del día de la semana con lunes = 0. */
 const weekdayIndex = (d: Date): number => (d.getDay() + 6) % 7;
 
+const dayLabelCache = new Map<string, Intl.DateTimeFormat | null>();
+
+/**
+ * Formato del nombre accesible de un día para un locale no castellano. `null` en castellano (o con un
+ * locale inválido): ahí se usa el molde "lunes 19 de octubre de 2026" con los `labels`.
+ */
+const dayLabelFormat = (locale: string): Intl.DateTimeFormat | null => {
+  if (dayLabelCache.has(locale)) return dayLabelCache.get(locale) ?? null;
+  let format: Intl.DateTimeFormat | null = null;
+  try {
+    if (new Intl.Locale(locale).language !== "es")
+      format = new Intl.DateTimeFormat(locale, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+      });
+  } catch {
+    format = null;
+  }
+  dayLabelCache.set(locale, format);
+  return format;
+};
+
 /**
  * Nombre accesible de un día de la grilla: "lunes 19 de octubre de 2026". Sale de los `labels`
- * (meses y días) para que un override de idioma alcance también al lector de pantalla.
+ * (meses y días) para que un override de idioma alcance también al lector de pantalla. Con un
+ * `locale` no castellano usa `Intl.DateTimeFormat` ("Monday, October 19, 2026") e ignora `labels`.
  */
 export const calendarDayLabel = (
   date: Date,
-  labels: Pick<CapyCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS
-): string =>
-  `${labels.weekdayNames[weekdayIndex(date)] ?? ""} ${date.getDate()} de ${labels.months[date.getMonth()] ?? ""} de ${date.getFullYear()}`;
+  labels: Pick<CapyCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS,
+  locale?: string
+): string => {
+  const format = locale ? dayLabelFormat(locale) : null;
+  return format
+    ? format.format(date)
+    : `${labels.weekdayNames[weekdayIndex(date)] ?? ""} ${date.getDate()} de ${labels.months[date.getMonth()] ?? ""} de ${date.getFullYear()}`;
+};
 
 /** Parte la grilla (42 celdas) en semanas de 7, para las filas del `role="grid"`. */
 export const calendarRows = <T>(cells: readonly T[]): T[][] => {

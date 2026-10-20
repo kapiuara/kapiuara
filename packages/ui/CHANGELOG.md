@@ -28,6 +28,11 @@ deprecados: TypeScript marca cada uso a migrar.
   `Intl.DateTimeFormat` con el `locale` del provider (cacheado por locale). Sin provider se usan los
   nombres en castellano de siempre; en castellano los meses quedan en minúscula. Nuevas funciones en
   `datePickerLogic`: `calendarNames(locale?)` y `localizedCalendarLabels(locale?)`.
+- `CapyDateRangePicker` también toma meses y días del `locale` del provider. `calendarNames`,
+  `localizedCalendarLabels` y el tipo `CapyCalendarNames` se exportan desde el paquete.
+- `calendarDayLabel(date, labels?, locale?)`: con un locale no castellano el nombre accesible de cada
+  día sale de `Intl.DateTimeFormat` ("Monday, October 19, 2026"); en castellano o sin locale sigue el
+  molde "lunes 19 de octubre de 2026". `CapyCalendarGrid` le pasa el locale del provider.
 
 ### Agregado: entrada CSS con capa (opt-in, sin ruptura)
 
