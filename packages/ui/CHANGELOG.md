@@ -57,6 +57,12 @@ deprecados: TypeScript marca cada uso a migrar.
 - Quien pisaba esos tokens a mano puede seguir haciéndolo; quien dependía de que no siguieran al
   acento tiene que fijarlos.
 
+### Cambiado: Nunito pasa a peer opcional
+
+- `@fontsource-variable/nunito` sale de `dependencies`: ahora es `peerDependency` opcional (y
+  `devDependency` del demo). La app que use Nunito la instala e importa ella misma, como ya pedía el
+  README; sin ella `--capy-font` cae a `system-ui`. Las dependencias de runtime quedan en `lucide-react`.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:

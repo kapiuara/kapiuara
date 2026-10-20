@@ -47,7 +47,7 @@ Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `CapySelect.cs
 
 ```ts
 import "@capy/ui/styles.css";
-import "@fontsource-variable/nunito"; // la fuente NO viene en el CSS de la lib
+import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib (ver "Fuente")
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
@@ -180,3 +180,8 @@ const EN: CapyLabelOverrides = {
 `src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--capy-font`).
 El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
 importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).
+
+- Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@capy/ui` no la instala. Para usar
+  Nunito, la app la agrega (`pnpm add @fontsource-variable/nunito`) y la importa una vez.
+- Sin ella, `--capy-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--capy-font` en la raíz
+  (`setFont` de `useCapyThemeState` elige entre las pilas predefinidas de `FONTS`).
