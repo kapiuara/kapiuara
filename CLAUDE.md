@@ -21,6 +21,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **Cero dependencias de runtime** en `@capy/ui` salvo `react` y `lucide-react`. Antes de agregar una dep, extender lo nativo (ej: se extendió una tabla propia en vez de adoptar `@tanstack/react-table`).
 - **ESLint flat** solo con `rules-of-hooks` + `exhaustive-deps` (reglas de React-Compiler apagadas) + Prettier, igual en todos los paquetes (`@capy/tokens` sin los plugins de React).
 - **Sin `@layer` en el CSS de Suave (por ahora).** Envolverlo en `@layer capy` haría que los resets sin capa del host (`button`, `a`, `*`, Bootstrap) le ganen a Suave sin importar la especificidad, invertiría los `!important` (el gate de movimiento y las reglas móviles de CapyTable dejarían de poder pisarse) y un `.capy-suave{--capy-primary}` sin capa del host le ganaría al tema oscuro. Además el CSS co-locado importado desde JS necesitaría un wrap por archivo o PostCSS. Se decide aparte.
+  - **Entrada opt-in con capa:** `@capy/ui/styles.layered.css` (`dist/suave.layered.css`, generado en el build por `scripts/layer-css.mjs`) es el mismo CSS dentro de `@layer capy`, con `@charset`/`@import` subidos fuera de la capa. Es para hosts que quieren que sus reglas ganen sin pelear especificidad; a cambio aplican los costos de arriba: las reglas sin capa del host le ganan siempre y los `!important` se invierten (el gate de movimiento y las reglas móviles de CapyTable pierden su prioridad frente a `!important` sin capa). La entrada por defecto (`styles.css`) no cambia.
 
 ## Convenciones de `@capy/ui`
 
