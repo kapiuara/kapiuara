@@ -32,6 +32,7 @@ import type { CapyToastLabels } from "../feedback/CapyToastContainer";
 import type { CapyAutocompleteLabels } from "../inputs/CapyAutocomplete";
 import type { CapyCollapsiblePanelLabels } from "../navigation/CapyCollapsiblePanel";
 import type { CapyFilterChipsLabels } from "../navigation/CapyFilterChips";
+import type { CapyTreeLabels } from "../navigation/CapyTree";
 import type { CapyCanvasFormLabels } from "../overlays/CapyCanvasForm";
 import type { CapyCommandPaletteLabels } from "../overlays/CapyCommandPalette";
 import type { CapyConfirmLabels } from "../overlays/CapyConfirm";
@@ -83,6 +84,7 @@ export interface CapyLabelRegistry {
   tag: CapyTagLabels;
   toast: CapyToastLabels;
   tour: CapyTourLabels;
+  tree: CapyTreeLabels;
   unsavedBar: CapyUnsavedBarLabels;
   unsavedGuard: UnsavedGuardLabels;
   wizard: CapyWizardLabels;

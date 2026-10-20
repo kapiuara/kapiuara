@@ -5,6 +5,18 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: `CapyTree` (sin ruptura)
+
+- Árbol jerárquico (navigation) con el patrón WAI-ARIA APG Tree View: `tree`/`treeitem`/`group`,
+  `aria-level`/`aria-setsize`/`aria-posinset`, `aria-expanded` en los padres, `aria-selected` y tabindex
+  itinerante. Teclado: Arriba/Abajo, Derecha abre o baja al primer hijo, Izquierda cierra o sube al padre,
+  Home/End, Enter/Espacio seleccionan, `*` expande los hermanos y escribir salta por type-ahead.
+- Datos por props (`nodes: { id, label, children?, hasChildren?, loading?, disabled? }[]`), `expanded` y
+  `selected` controlados o no (`defaultExpanded`/`defaultSelected`, `onExpandedChange`, `onSelect(ids, node)`),
+  `multiple` (`aria-multiselectable`), `renderLabel` para contenido rico y carga diferida con `onExpand` +
+  `hasChildren`/`loading` (spinner y `aria-busy`). Textos en la clave `tree` (`DEFAULT_TREE_LABELS`).
+  Lógica pura en `treeLogic.ts`.
+
 ### Corregido: accesibilidad detectada por los tests DOM (sin ruptura)
 
 - `CapyDropdown`: el `listbox` no tenía nombre accesible (axe `aria-input-field-name`). Ahora toma el del chip
