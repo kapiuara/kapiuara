@@ -82,28 +82,59 @@ export const formatClock = (ms: number): string => {
   return b.days > 0 ? `${b.days}d ${clock}` : clock;
 };
 
-const plural = (n: number, one: string, many: string): string => `${n} ${n === 1 ? one : many}`;
+/** Forms of one unit keyed by `Intl.PluralRules` category; `other` is the fallback. */
+export type CountdownUnitForms = { one: string; other: string } & Partial<
+  Record<Intl.LDMLPluralRule, string>
+>;
+
+/** Locale used for plural rules when none is given (matches the Spanish default copy). */
+export const DEFAULT_COUNTDOWN_LOCALE = "es";
+
+const pluralRulesCache = new Map<string, Intl.PluralRules>();
+
+/** Cached `Intl.PluralRules`; an invalid locale falls back to `es` instead of throwing. */
+const pluralRules = (locale: string): Intl.PluralRules => {
+  let rules = pluralRulesCache.get(locale);
+  if (!rules) {
+    try {
+      rules = new Intl.PluralRules(locale);
+    } catch {
+      rules = new Intl.PluralRules(DEFAULT_COUNTDOWN_LOCALE);
+    }
+    pluralRulesCache.set(locale, rules);
+  }
+  return rules;
+};
+
+const plural = (n: number, forms: CountdownUnitForms, locale: string): string =>
+  `${n} ${forms[pluralRules(locale).select(n)] ?? forms.other}`;
 
 /**
- * Human duration (Spanish) using the two most significant units:
- * "3 días y 4 horas", "5 minutos y 2 segundos", "7 segundos". Zero gives "0 segundos".
+ * Human duration using the two most significant units: "3 días y 4 horas",
+ * "5 minutos y 2 segundos", "7 segundos". Zero gives "0 segundos". Unit words and the
+ * conjunction come from `labels`; the plural form is picked with `Intl.PluralRules(locale)`.
  */
-export const formatDuration = (ms: number): string => {
+export const formatDuration = (
+  ms: number,
+  labels: CountdownLabels = DEFAULT_LABELS,
+  locale: string = DEFAULT_COUNTDOWN_LOCALE
+): string => {
   const b = breakdown(ms);
+  const unit = (n: number, forms: CountdownUnitForms) => plural(n, forms, locale);
   const parts: string[] = [];
   if (b.days > 0) {
-    parts.push(plural(b.days, "día", "días"));
-    if (b.hours > 0) parts.push(plural(b.hours, "hora", "horas"));
+    parts.push(unit(b.days, labels.day));
+    if (b.hours > 0) parts.push(unit(b.hours, labels.hour));
   } else if (b.hours > 0) {
-    parts.push(plural(b.hours, "hora", "horas"));
-    if (b.minutes > 0) parts.push(plural(b.minutes, "minuto", "minutos"));
+    parts.push(unit(b.hours, labels.hour));
+    if (b.minutes > 0) parts.push(unit(b.minutes, labels.minute));
   } else if (b.minutes > 0) {
-    parts.push(plural(b.minutes, "minuto", "minutos"));
-    if (b.seconds > 0) parts.push(plural(b.seconds, "segundo", "segundos"));
+    parts.push(unit(b.minutes, labels.minute));
+    if (b.seconds > 0) parts.push(unit(b.seconds, labels.second));
   } else {
-    parts.push(plural(b.seconds, "segundo", "segundos"));
+    parts.push(unit(b.seconds, labels.second));
   }
-  return parts.join(" y ");
+  return parts.join(` ${labels.conjunction} `);
 };
 
 export type CountdownLabels = {
@@ -113,26 +144,48 @@ export type CountdownLabels = {
   overduePrefix: string;
   /** Prefix of the tooltip while running, e.g. "Faltan". */
   remainingPrefix: string;
+  day: CountdownUnitForms;
+  hour: CountdownUnitForms;
+  minute: CountdownUnitForms;
+  second: CountdownUnitForms;
+  /** Joins the two units, e.g. "y" in "3 días y 4 horas". */
+  conjunction: string;
+  /** Remaining time under one second, e.g. "menos de 1 segundo". */
+  lessThanSecond: string;
 };
 
-export const DEFAULT_LABELS: CountdownLabels = {
+export const DEFAULT_COUNTDOWN_LABELS: CountdownLabels = {
   overdue: "Vencido",
   overduePrefix: "Venció hace",
-  remainingPrefix: "Faltan"
+  remainingPrefix: "Faltan",
+  day: { one: "día", other: "días" },
+  hour: { one: "hora", other: "horas" },
+  minute: { one: "minuto", other: "minutos" },
+  second: { one: "segundo", other: "segundos" },
+  conjunction: "y",
+  lessThanSecond: "menos de 1 segundo"
 };
+
+/** Alias kept for existing imports. */
+export const DEFAULT_LABELS = DEFAULT_COUNTDOWN_LABELS;
 
 /** Short chip text: the ticking clock while running, "Vencido" once the deadline passed. */
 export const chipText = (ms: number, labels: CountdownLabels = DEFAULT_LABELS): string =>
   bucketFor(ms) === "overdue" ? labels.overdue : formatClock(ms);
 
 /** Full sentence for the tooltip / accessible name. */
-export const describe = (ms: number, labels: CountdownLabels = DEFAULT_LABELS): string => {
+export const describe = (
+  ms: number,
+  labels: CountdownLabels = DEFAULT_LABELS,
+  locale: string = DEFAULT_COUNTDOWN_LOCALE
+): string => {
   if (!Number.isFinite(ms)) return "";
   if (ms <= 0) {
     // Less than one whole second past: treat as "just now" instead of "hace 0 segundos".
     return Math.floor(Math.abs(ms) / SECOND_MS) === 0
       ? labels.overdue
-      : `${labels.overduePrefix} ${formatDuration(ms)}`;
+      : `${labels.overduePrefix} ${formatDuration(ms, labels, locale)}`;
   }
-  return `${labels.remainingPrefix} ${ms < SECOND_MS ? "menos de 1 segundo" : formatDuration(ms)}`;
+  const rest = ms < SECOND_MS ? labels.lessThanSecond : formatDuration(ms, labels, locale);
+  return `${labels.remainingPrefix} ${rest}`;
 };

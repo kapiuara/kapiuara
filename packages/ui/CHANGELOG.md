@@ -16,6 +16,15 @@ deprecados: TypeScript marca cada uso a migrar.
   clave de `labels` en `undefined` ya no borra el default.
 - `compareSortValues` y `sortRows` aceptan un `locale` opcional; `CapyTable` usa el del provider.
 
+### Agregado: plurales y nombres por locale (sin ruptura)
+
+- `CapyCountdown`: las unidades (`day`, `hour`, `minute`, `second`, con formas por categoría de
+  `Intl.PluralRules`: `one`/`other` y opcionales `few`/`many`…), la conjunción (`conjunction`) y
+  `lessThanSecond` pasan a `labels` (clave `countdown`); el plural usa el `locale` del provider (`es`
+  sin provider). `formatDuration(ms, labels?, locale?)` y `describe(ms, labels?, locale?)` suman
+  parámetros opcionales; la salida en español no cambia. Nuevos exports: `DEFAULT_COUNTDOWN_LABELS`,
+  `DEFAULT_COUNTDOWN_LOCALE` y el tipo `CountdownUnitForms`.
+
 ### Exports
 
 - Se eliminan todos los `export default` (componentes y hooks). Importar siempre por nombre:
