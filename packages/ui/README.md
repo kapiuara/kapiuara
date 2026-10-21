@@ -194,7 +194,7 @@ const columns: CapyTableColumn<Persona>[] = [
 ## Diálogos imperativos
 
 Para el flujo "preguntar y seguir" (lo que en otros sistemas resuelve SweetAlert) no hace falta estado
-`open` en cada pantalla: montá `CapyDialogHost` una vez (junto a `CapyToastContainer`) y llamá a las
+`open` en cada pantalla: monta `CapyDialogHost` una vez (junto a `CapyToastContainer`) y llama a las
 funciones desde cualquier handler.
 
 ```tsx
@@ -213,11 +213,15 @@ const eliminar = async (persona: Persona) => {
 
 - `capyConfirm(options)` → `Promise<boolean>`: `true` al confirmar, `false` ante Cancelar, X, Escape o fondo.
   Mismas opciones que `CapyConfirm` (`title`, `message`, `variant`, `confirmLabel`, `cancelLabel`).
-- `capyAlert(options)` → `Promise<void>`: aviso con un solo botón; `variant` `success` · `error` · `info` · `warning`.
+- `capyAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `variant` `success` ·
+  `error` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
 - `capyLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
   se muestran como una sola con el mensaje de la más reciente. `capyLoading.run(promesa | fn, message?)` la cierra
-  en el `finally`.
+  en el `finally`. Mientras haya una confirmación o un aviso visible la carga no se dibuja (quedaría encima y no se
+  podría responder); vuelve al vaciarse la cola, así que `capyConfirm` dentro de `capyLoading.run` funciona.
 - Las confirmaciones y avisos se encolan y se muestran de a uno; los pedidos hechos antes de montar el host esperan.
+  Si se encola sin ningún host montado, la consola avisa una vez (`console.warn`) para que la promesa no quede
+  colgada en silencio.
 - Textos: clave `dialog` (`accept`, `loading`) y, para la confirmación, la clave `confirm` de `CapyConfirm`.
 
 ## Select async y creatable
@@ -237,11 +241,15 @@ creación de opciones.
 ```
 
 - `loadOptions(query, { signal })`: se llama tras `loadDelay` ms sin tipear (default 300); el pedido anterior se
-  aborta y una respuesta vieja nunca pisa a una nueva. `options` pasa a ser la lista inicial (query vacía). Si falla,
-  el menú muestra `labels.loadError`.
+  aborta y una respuesta vieja nunca pisa a una nueva. `options` pasa a ser la lista inicial (query vacía). Si falla
+  (rechazo o `throw`), el menú muestra `labels.loadError`; al cerrar y reabrir se vuelve a cargar.
+- Los resultados quedan asociados a su búsqueda: pasar otra identidad de `loadOptions` (p. ej. una función inline)
+  no los invalida ni recarga. Para forzar una recarga, remonta el select con otra `key`.
 - Las opciones elegidas conservan su label aunque ya no estén en la lista cargada.
 - `onCreate(text)`: ofrece `Crear "texto"` cuando ninguna opción coincide exactamente. Si devuelve (o resuelve) una
-  opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`.
+  opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`. Mientras una promesa de
+  `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
+  conserva. Si la promesa se rechaza, el menú muestra `labels.createError` y se puede reintentar.
 
 ## Tema y color de marca
 
