@@ -76,7 +76,9 @@ describe("CapyConfirm (DOM)", () => {
 
   it.each([
     ["warning", "Continuar"],
-    ["success", "Aceptar"]
+    ["success", "Aceptar"],
+    ["info", "Aceptar"],
+    ["question", "Sí"]
   ] as const)("variant %s usa su label de confirmar por defecto", async (variant, label) => {
     const { user } = renderSuave(<Harness variant={variant} />);
     await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
@@ -86,6 +88,28 @@ describe("CapyConfirm (DOM)", () => {
   it("abierto no tiene violaciones de axe", async () => {
     const { user, container } = renderSuave(<Harness />);
     await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("loading deshabilita los botones, marca el de confirmar como ocupado e ignora Escape", async () => {
+    const onClose = vi.fn();
+    const { user } = renderSuave(
+      <CapyConfirm open loading title="¿Enviar?" variant="question" onConfirm={() => {}} onClose={onClose} />
+    );
+    const confirm = screen.getByRole("button", { name: "Sí" });
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("error se muestra en un role=alert dentro del diálogo, sin violaciones de axe", async () => {
+    const { container } = renderSuave(
+      <CapyConfirm open title="¿Guardar?" error="Sin conexión" onConfirm={() => {}} onClose={() => {}} />
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Sin conexión");
     expect(await axe(container)).toHaveNoViolations();
   });
 });
