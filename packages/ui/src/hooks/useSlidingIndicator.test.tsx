@@ -18,7 +18,17 @@ const Probe = () => {
 };
 
 const rect = (width: number) =>
-  ({ x: 0, y: 0, top: 0, left: 0, right: width, bottom: 20, width, height: 20, toJSON: () => ({}) }) as DOMRect;
+  ({
+    x: 0,
+    y: 0,
+    top: 0,
+    left: 0,
+    right: width,
+    bottom: 20,
+    width,
+    height: 20,
+    toJSON: () => ({})
+  }) as DOMRect;
 
 describe("useSlidingIndicator", () => {
   afterEach(() => {
@@ -26,21 +36,48 @@ describe("useSlidingIndicator", () => {
     Reflect.deleteProperty(document, "fonts");
   });
 
-  it("re-measures when a web font finishes loading (item widths change without a resize)", async () => {
-    const fonts = Object.assign(new EventTarget(), { ready: Promise.resolve() });
+  const stubFonts = () => {
+    let resolveReady!: () => void;
+    const ready = new Promise<void>((r) => (resolveReady = r));
+    const fonts = Object.assign(new EventTarget(), { ready });
     Object.defineProperty(document, "fonts", { configurable: true, value: fonts });
+    return { fonts, resolveReady };
+  };
+
+  it("re-measures when fonts become ready and on every font load (item widths change without a resize)", async () => {
+    const { fonts, resolveReady } = stubFonts();
     let width = 40;
     vi.spyOn(HTMLButtonElement.prototype, "getBoundingClientRect").mockImplementation(() => rect(width));
     vi.spyOn(HTMLDivElement.prototype, "getBoundingClientRect").mockImplementation(() => rect(300));
 
     const { getByTestId } = render(<Probe />);
     const indicator = getByTestId("indicator");
-    await fonts.ready;
     expect(indicator.style.width).toBe("40px");
+
+    width = 46;
+    resolveReady();
+    await fonts.ready;
+    await Promise.resolve();
+    expect(indicator.style.width).toBe("46px");
 
     width = 52;
     fonts.dispatchEvent(new Event("loadingdone"));
     expect(indicator.style.width).toBe("52px");
+  });
+
+  it("stops listening on unmount (no measuring after ready or loadingdone)", async () => {
+    const { fonts, resolveReady } = stubFonts();
+    const spy = vi
+      .spyOn(HTMLButtonElement.prototype, "getBoundingClientRect")
+      .mockImplementation(() => rect(40));
+    const { unmount } = render(<Probe />);
+    unmount();
+    const calls = spy.mock.calls.length;
+    resolveReady();
+    await fonts.ready;
+    await Promise.resolve();
+    fonts.dispatchEvent(new Event("loadingdone"));
+    expect(spy.mock.calls.length).toBe(calls);
   });
 
   it("works where document.fonts does not exist", () => {

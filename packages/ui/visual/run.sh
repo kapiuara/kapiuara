@@ -33,7 +33,7 @@ if [ -d /ms-playwright ]; then
   # cambiaron, así el ruido por debajo del umbral no ensucia el diff con PNG idénticos a la vista.
   OLD=$(mktemp -d)
   if [ -d visual/__screenshots__ ]; then mv visual/__screenshots__ "$OLD/"; fi
-  # Si la primera pasada falla o se interrumpe (Ctrl-C), se devuelven las baselines viejas.
+  # Si la primera pasada falla o se interrumpe (Ctrl-C, cierre de la terminal), se devuelven las baselines viejas.
   restore() {
     rm -rf visual/__screenshots__
     if [ -d "$OLD/__screenshots__" ]; then mv "$OLD/__screenshots__" visual/; fi
@@ -41,9 +41,9 @@ if [ -d /ms-playwright ]; then
     echo "ERROR: la actualización falló; las baselines quedaron como estaban." >&2
     exit 1
   }
-  trap restore INT TERM
+  trap restore HUP INT TERM
   pnpm exec playwright test --update-snapshots=all || restore
-  trap - INT TERM
+  trap - HUP INT TERM
   if [ -d "$OLD/__screenshots__" ]; then
     for f in visual/__screenshots__/*.png; do
       old="$OLD/__screenshots__/$(basename "$f")"
