@@ -24,6 +24,7 @@ import type { CapyShapeSheetLabels } from "../overlays/CapyShapeSheet";
 import type { CapySplitModalLabels } from "../overlays/CapySplitModal";
 import type { CapyContextPanelLabels } from "../navigation/CapyContextPanel";
 import type { CapyWizardLabels } from "../navigation/CapyWizard";
+import type { CapyStepsLabels } from "../navigation/CapySteps";
 import type { CapyBreadcrumbLabels } from "../navigation/CapyBreadcrumb";
 import type { CapyRailLabels } from "../layout/CapyRail";
 import type { CapyFabLabels } from "../feedback/CapyFab";
@@ -87,6 +88,7 @@ export interface CapyLabelRegistry {
   select: CapySelectLabels;
   shapeSheet: CapyShapeSheetLabels;
   splitModal: CapySplitModalLabels;
+  steps: CapyStepsLabels;
   table: CapyTableLabels;
   tableFilter: CapyTableFilterLabels;
   tag: CapyTagLabels;

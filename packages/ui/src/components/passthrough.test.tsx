@@ -50,6 +50,7 @@ import { CapyInputGroup } from "./inputs/CapyInputGroup";
 import { CapyAccordion } from "./navigation/CapyAccordion";
 import { CapyFilterChips } from "./navigation/CapyFilterChips";
 import { CapyTabs } from "./navigation/CapyTabs";
+import { CapySteps } from "./navigation/CapySteps";
 import { CapyCommandPalette } from "./overlays/CapyCommandPalette";
 import { CapyOffcanvas } from "./overlays/CapyOffcanvas";
 import { CapyOffcanvasStack, useCapyOffcanvasStack } from "./overlays/CapyOffcanvasStack";
@@ -115,6 +116,14 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     expect(alert).toHaveAttribute("aria-live", "off");
     expect(screen.getByTestId("pr")).toHaveAttribute("id", "pr");
     expect(screen.getByRole("progressbar", { name: "Avance" })).toBeInTheDocument();
+  });
+
+  it("CapySteps: rest y ref en el <ol>", () => {
+    const ref = createRef<HTMLOListElement>();
+    renderSuave(<CapySteps {...native} ref={ref} aria-label="Circuito" steps={[{ id: "a", label: "A" }]} />);
+    const list = screen.getByRole("list", { name: "Circuito" });
+    expectRoot(list, "capy-steps");
+    expect(ref.current).toBe(list);
   });
 
   it("CapySegmented: data-* y clase en el radiogroup sin perder el rol", () => {

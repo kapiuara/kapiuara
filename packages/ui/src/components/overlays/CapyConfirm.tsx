@@ -100,7 +100,7 @@ export const CapyConfirm = ({
       id={id}
       size="sm"
       hideHeader
-      ariaLabelledBy={titleId}
+      aria-labelledby={titleId}
       open
       onClose={requestClose}
       closeOnEscape={!loading}

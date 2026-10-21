@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { resolveSteps, stepsClasses } from "./stepsLogic";
+
+const ids = (...list: string[]) => list.map((id) => ({ id }));
+
+describe("resolveSteps", () => {
+  it("deriva estados desde current: antes completo, current en curso, después pendiente", () => {
+    expect(resolveSteps(ids("a", "b", "c"), "b")).toEqual({
+      statuses: ["complete", "current", "upcoming"],
+      currentIndex: 1
+    });
+  });
+
+  it("el estado explícito de un paso gana sobre el derivado", () => {
+    const steps = [
+      { id: "a" },
+      { id: "b", status: "error" as const },
+      { id: "c", status: "complete" as const }
+    ];
+    expect(resolveSteps(steps, "b")).toEqual({
+      statuses: ["complete", "error", "complete"],
+      currentIndex: 1
+    });
+  });
+
+  it("sin current usa sólo estados explícitos (el resto pendiente) y marca el primer «current»", () => {
+    const steps = [
+      { id: "a", status: "complete" as const },
+      { id: "b", status: "current" as const },
+      { id: "c" }
+    ];
+    expect(resolveSteps(steps, undefined)).toEqual({
+      statuses: ["complete", "current", "upcoming"],
+      currentIndex: 1
+    });
+    expect(resolveSteps(ids("a", "b"), undefined)).toEqual({
+      statuses: ["upcoming", "upcoming"],
+      currentIndex: -1
+    });
+  });
+
+  it("un current que no existe se trata como ausente", () => {
+    expect(resolveSteps(ids("a", "b"), "zz")).toEqual({
+      statuses: ["upcoming", "upcoming"],
+      currentIndex: -1
+    });
+  });
+
+  it("lista vacía", () => {
+    expect(resolveSteps([], "a")).toEqual({ statuses: [], currentIndex: -1 });
+  });
+});
+
+describe("stepsClasses", () => {
+  it("orientación y tamaño", () => {
+    expect(stepsClasses("vertical", "md")).toBe("capy-steps capy-steps--vertical");
+    expect(stepsClasses("horizontal", "sm")).toBe("capy-steps capy-steps--horizontal capy-steps--sm");
+  });
+});

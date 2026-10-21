@@ -27,6 +27,7 @@ import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
 import { NavigationDemo } from "./views/NavigationDemo";
+import { StepsDemo } from "./views/StepsDemo";
 import { ConfigDemo } from "./views/ConfigDemo";
 import { TypographyDemo } from "./views/TypographyDemo";
 import { TabsBreadcrumbDemo } from "./views/TabsBreadcrumbDemo";
@@ -122,6 +123,7 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
       { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
+      { id: "pasos", label: "Pasos (circuito)", render: () => <StepsDemo /> },
       { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
       { id: "arbol", label: "Árbol", render: () => <TreeDemo /> },
       { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> }

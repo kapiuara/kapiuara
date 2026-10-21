@@ -96,6 +96,33 @@ describe("CapyContextMenu (DOM)", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("un ítem disabled se ve atenuado, anuncia aria-disabled, no se ejecuta y las flechas lo saltean", async () => {
+    const onArchive = vi.fn();
+    const onClose = vi.fn();
+    const items: CapyMenuItem[] = [
+      { label: "Editar" },
+      { label: "Archivar", disabled: true, onClick: onArchive },
+      { label: "Eliminar" }
+    ];
+    const { user, container } = renderSuave(
+      <CapyContextMenu open x={0} y={0} items={items} onClose={onClose} />
+    );
+    const archive = screen.getByRole("menuitem", { name: "Archivar" });
+    expect(archive).toHaveAttribute("aria-disabled", "true");
+    expect(archive).toHaveClass("is-disabled");
+    expect(screen.getByRole("menuitem", { name: "Editar" })).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(screen.getByRole("menuitem", { name: "Editar" })).toHaveFocus();
+    await user.click(archive);
+    archive.focus();
+    await user.keyboard("{Enter}");
+    expect(onArchive).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("abierto no tiene violaciones de axe", async () => {
     const { user, container } = renderSuave(<Harness />);
     await openMenu(user);

@@ -53,7 +53,7 @@ const AlertDialog = ({
     <CapyModal
       size="sm"
       hideHeader
-      ariaLabelledBy={titleId}
+      aria-labelledby={titleId}
       open
       onClose={onClose}
       footer={

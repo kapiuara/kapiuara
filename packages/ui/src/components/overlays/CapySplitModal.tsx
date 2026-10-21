@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { modalClasses } from "./dialogUtils";
+import { dialogNameProps, modalClasses } from "./dialogUtils";
 import type { CapyModalProps } from "./CapyModal";
 import {
   resolveAsideWidth,
@@ -71,8 +71,8 @@ const SplitModalDialog = ({
   closeOnEscape = true,
   closeLabel: closeLabelProp,
   labels,
-  ariaLabel,
-  ariaLabelledBy,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   aside
 }: Omit<CapySplitModalProps, "open">) => {
   const titleId = useId();
@@ -84,7 +84,6 @@ const SplitModalDialog = ({
   const root = getPortalRoot();
   if (!root) return null;
 
-  const label = ariaLabel ?? (typeof title === "string" ? title : undefined);
   const asideOpen = aside?.open === true;
   const side = aside?.side ?? "left";
 
@@ -158,8 +157,13 @@ const SplitModalDialog = ({
       ref={ref}
       className="capy-modal-overlay capy-modal-dialog"
       aria-modal="true"
-      aria-labelledby={hideHeader ? ariaLabelledBy : titleId}
-      aria-label={hideHeader && !ariaLabelledBy ? label : undefined}
+      {...dialogNameProps({
+        titleId,
+        title,
+        hideHeader,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledBy
+      })}
       {...dialogProps}
       {...backdrop}
     >
