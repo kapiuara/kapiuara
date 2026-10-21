@@ -24,6 +24,8 @@ export const isSubmitShortcut = (e: {
  */
 export const draftAfterSubmit = (draft: string, sent: string): string => {
   const start = draft.trimStart();
-  if (!start.startsWith(sent)) return draft;
-  return start.slice(sent.length).trimStart();
+  const rest = start.slice(sent.length);
+  // Solo con límite de palabra: "Holanda" no empieza con el envío "Hola".
+  if (!start.startsWith(sent) || (rest !== "" && !/^\s/.test(rest))) return draft;
+  return rest.trimStart();
 };
