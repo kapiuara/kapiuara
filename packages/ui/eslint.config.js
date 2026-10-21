@@ -6,7 +6,7 @@ import prettier from "eslint-config-prettier";
 import globals from "globals";
 
 export default tseslint.config(
-  { ignores: ["dist", "dist-demo", "node_modules", "**/*.d.ts"] },
+  { ignores: ["dist", "dist-demo", "node_modules", "playwright-report", "test-results", "**/*.d.ts"] },
 
   js.configs.recommended,
   ...tseslint.configs.recommended,
@@ -70,7 +70,7 @@ export default tseslint.config(
 
   // Node-land files (build config, tooling).
   {
-    files: ["*.config.{ts,js}", "vitest.config.ts"],
+    files: ["*.config.{ts,js}", "vitest.config.ts", "visual/**/*.ts"],
     languageOptions: { globals: { ...globals.node } },
   },
 
