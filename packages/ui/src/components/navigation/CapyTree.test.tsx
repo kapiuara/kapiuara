@@ -320,4 +320,29 @@ describe("CapyTree (DOM)", () => {
     expect(onAction).toHaveBeenCalledTimes(2);
     expect(onSelect).not.toHaveBeenCalled();
   });
+
+  it("type-ahead ignores keys typed inside a control from renderLabel; arrows stay with the tree", async () => {
+    const { user } = renderSuave(
+      <CapyTree
+        aria-label="Unidades"
+        nodes={[
+          { id: "bib", label: "Biblioteca" },
+          { id: "rect", label: "Rectorado" }
+        ]}
+        renderLabel={(node) => (
+          <>
+            {node.label}
+            {node.id === "bib" && <input aria-label="Nota" />}
+          </>
+        )}
+      />
+    );
+    const input = screen.getByRole("textbox", { name: "Nota" });
+    input.focus();
+    await user.keyboard("r");
+    expect(input).toHaveFocus();
+    expect(input).toHaveValue("r");
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("treeitem", { name: /Rectorado/ })).toHaveFocus();
+  });
 });

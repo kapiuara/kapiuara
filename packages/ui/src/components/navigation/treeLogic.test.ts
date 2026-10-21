@@ -50,10 +50,39 @@ describe("isExpandable", () => {
 });
 
 describe("TREE_KEYS", () => {
-  it("lists every key treeKeyAction handles", () => {
-    expect([...TREE_KEYS].sort()).toEqual(
-      ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Home", "End", "Enter", " ", "*"].sort()
-    );
+  const CANDIDATE_KEYS = [
+    ...TREE_KEYS,
+    "Tab",
+    "Escape",
+    "Backspace",
+    "Delete",
+    "PageUp",
+    "PageDown",
+    "a",
+    "s",
+    "+",
+    "-"
+  ];
+  const STATES: string[][] = [[], ["rect", "fac", "ing"]];
+  const actionKeys = new Set(
+    STATES.flatMap((expanded) =>
+      flattenVisible(NODES, expanded).flatMap(({ node }) =>
+        CANDIDATE_KEYS.filter(
+          (key) =>
+            treeKeyAction({
+              key,
+              nodes: NODES,
+              visible: flattenVisible(NODES, expanded),
+              focusId: node.id,
+              expanded
+            }) !== null
+        )
+      )
+    )
+  );
+
+  it("is exactly the set of keys treeKeyAction acts on", () => {
+    expect([...actionKeys].sort()).toEqual([...TREE_KEYS].sort());
   });
 });
 

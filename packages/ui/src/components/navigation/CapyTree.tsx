@@ -64,7 +64,9 @@ export type CapyTreeProps = Omit<
   /**
    * Contenido rico del nodo (ícono, contador…). El nombre accesible sale de lo que renderiza. Si incluye
    * controles (un botón, un enlace), Enter/Espacio y el type-ahead sobre ellos no los toma el árbol: se activan
-   * de forma nativa. Un clic en ellos sí llega a la fila (que selecciona): usa `stopPropagation` para evitarlo.
+   * de forma nativa. Las flechas, Inicio/Fin y `*` siguen siendo del árbol (mueven el foco entre nodos), así que
+   * un control que las necesite (un input con cursor, un slider) debe frenar su propagación con `stopPropagation`.
+   * Un clic en ellos sí llega a la fila (que selecciona): usa `stopPropagation` para evitarlo.
    */
   renderLabel?: (node: CapyTreeNode) => ReactNode;
   /** Textos fijos (clave `tree`). */
