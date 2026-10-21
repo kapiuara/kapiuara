@@ -4,7 +4,7 @@ import {
   CapyBadge,
   CapyButton,
   CapyTable,
-  type Column,
+  type CapyTableColumn,
   type CapyAvatarColor,
   type CapyBadgeVariant
 } from "@capy/ui";
@@ -91,7 +91,7 @@ export const PersonasCardDemo = () => {
 
   const rows = useMemo(() => PERSONAS.slice((page - 1) * pageSize, page * pageSize), [page, pageSize]);
 
-  const columns: Column<Persona>[] = [
+  const columns: CapyTableColumn<Persona>[] = [
     {
       key: "nombre",
       label: "Persona",
@@ -156,7 +156,7 @@ export const PersonasCardDemo = () => {
       title="Personas (estilo card)"
       subtitle="CapyTable con density='card' + los primitivos CapyBadge y CapyAvatar sobre los tokens semánticos."
     >
-      <CapyTabs tabs={TABS} active={tab} onChange={setTab} ariaLabel="Secciones de personas" />
+      <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
       {tab === "listado" && (
         <DemoCard title="Listado">
           <CapyTable

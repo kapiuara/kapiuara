@@ -70,24 +70,31 @@ import {
   toggleColumnVisibility,
   toggleId,
   visibleColumnsOf,
-  type ColumnVisibility,
-  type ColumnWidths,
+  type CapyTableColumnVisibility,
+  type CapyTableColumnWidths,
   type ScrollWindow,
-  type SortState,
-  type SortValue,
-  type TableFilter,
+  type CapyTableSortState,
+  type CapyTableSortValue,
+  type CapyTableFilterState,
   rowSelectLabel
 } from "./tableLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
 
-export type { SortDirection, SortState, SortValue, TableFilter } from "./tableLogic";
+export type {
+  CapyTableSortDirection,
+  CapyTableSortState,
+  CapyTableSortValue,
+  CapyTableFilterState
+} from "./tableLogic";
 
-/** Columna de `CapyTable<T>`. */
-export type Column<T> = {
-  /** Identifica la columna y, si no hay `render`, es la propiedad de la fila que se muestra. */
-  key: string;
+/** Valor primitivo de una celda para copiar, filtrar o exportar (`null`/`undefined` = vacío). */
+export type CapyTableCellValue = string | number | boolean | null | undefined;
+
+/** Lo común a toda columna de `CapyTable<T>` (todo salvo `key` y `render`). */
+type CapyTableColumnBase<T> = {
+  /** Encabezado de la columna. */
   label: ReactNode;
   /** Ancho en px. En columnas `sticky` fija el ancho y el offset de las siguientes. */
   width?: number;
@@ -95,16 +102,16 @@ export type Column<T> = {
   sticky?: boolean;
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
   flex?: boolean;
+  /** Alineación del contenido de la celda y del encabezado. */
   align?: "left" | "center" | "right";
-  render?: (row: T) => ReactNode;
   /** Muestra el botón copiar al hacer hover sobre la celda. */
   copyable?: boolean;
   /** Valor a copiar (default: `row[key]`). */
-  copyValue?: (row: T) => unknown;
+  copyValue?: (row: T) => CapyTableCellValue;
   /** Click en el header ordena asc/desc/ninguno. */
   sortable?: boolean;
   /** Valor por el que se ordena (default: `row[key]`). */
-  sortValue?: (row: T) => SortValue;
+  sortValue?: (row: T) => CapyTableSortValue;
   /** Se puede ocultar desde el menú "Columnas". Default `true`; con `false` nunca se oculta. */
   hideable?: boolean;
   /** Se puede redimensionar arrastrando el borde. Default: el valor de `resizableColumns`. */
@@ -114,10 +121,30 @@ export type Column<T> = {
   /** Entra en el filtro de la tabla (en "Todas" y en el selector de columna). Default `true`. */
   filterable?: boolean;
   /** Texto con el que compara el filtro, p. ej. para celdas que muestran un badge (default: `row[key]`). */
-  filterValue?: (row: T) => unknown;
+  filterValue?: (row: T) => CapyTableCellValue;
   /** Valor exportado al CSV (default: `copyValue` o `row[key]`). */
-  csvValue?: (row: T) => unknown;
+  csvValue?: (row: T) => CapyTableCellValue;
 };
+
+/**
+ * Columna de `CapyTable<T>`. Sin `render`, `key` tiene que ser una propiedad de la fila (es lo que se
+ * muestra, y un error de tipeo no compila); con `render`, `key` es un identificador libre.
+ */
+export type CapyTableColumn<T> = CapyTableColumnBase<T> &
+  (
+    | {
+        /** Propiedad de la fila que se muestra; también identifica la columna. */
+        key: keyof T & string;
+        /** Sin `render`, la celda muestra `row[key]`. */
+        render?: undefined;
+      }
+    | {
+        /** Identifica la columna (anchos, visibilidad, orden, filtro). */
+        key: string;
+        /** Contenido de la celda. */
+        render: (row: T) => ReactNode;
+      }
+  );
 
 /** Opciones de "Exportar CSV". */
 export type CapyTableCsvOptions = {
@@ -197,7 +224,7 @@ export type CapyTablePagination = {
 /** `className`/`style`/`id` (`CapyRootProps`) van a la carcasa `.capy-table-shell` (herramientas + tabla + pie). */
 export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   /** Definición de columnas (clave, encabezado, render, orden, filtro, ancho…). */
-  columns: ReadonlyArray<Column<T>>;
+  columns: ReadonlyArray<CapyTableColumn<T>>;
   /** Filas a mostrar. */
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
@@ -232,8 +259,8 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   rowLabel?: (row: T) => string;
   /** Selección controlada. Sin esta prop la tabla maneja su propio estado. */
   selectedIds?: ReadonlyArray<T[K]>;
-  /** Recibe los ids seleccionados cada vez que cambia la selección. */
-  onSelectionChange?: (ids: Array<T[K]>) => void;
+  /** Recibe los ids seleccionados cada vez que cambia la selección (controlada o no). */
+  onSelectedIdsChange?: (ids: Array<T[K]>) => void;
   /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. */
   bulkActions?: (ctx: { ids: Array<T[K]>; clear: () => void }) => ReactNode;
   /** Con `selectable`: Shift+clic selecciona (o deselecciona) el rango desde la última fila tildada. Default `true`. */
@@ -243,11 +270,11 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   /** Alto fijo de fila en px para `virtual`. */
   rowHeight?: number;
   /** Orden controlado (`null` = sin orden). Sin esta prop la tabla maneja su propio estado. */
-  sort?: SortState | null;
+  sort?: CapyTableSortState | null;
   /** Orden inicial sin control. */
-  defaultSort?: SortState | null;
+  defaultSort?: CapyTableSortState | null;
   /** Se llama al cambiar el orden desde el header. */
-  onSortChange?: (sort: SortState | null) => void;
+  onSortChange?: (sort: CapyTableSortState | null) => void;
   /** No reordena localmente (el servidor ya ordenó); el header igual emite `onSortChange`. */
   manualSort?: boolean;
   /** Footer de paginación (modo servidor/presentacional). */
@@ -268,8 +295,8 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   renderSubComponent?: (row: T) => ReactNode;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
   expandedIds?: ReadonlyArray<T[K]>;
-  /** Recibe los ids expandidos cada vez que cambia la expansión. */
-  onExpandedChange?: (ids: Array<T[K]>) => void;
+  /** Recibe los ids expandidos cada vez que cambia la expansión (controlada o no). */
+  onExpandedIdsChange?: (ids: Array<T[K]>) => void;
   /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */
   density?: "default" | "card";
   /** Resalta la fila al pasar el mouse (fondo tenue). Opt-in: apagado por defecto. */
@@ -277,19 +304,19 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   /** Muestra el botón "Columnas" (menú para mostrar/ocultar columnas `hideable`). */
   columnToggle?: boolean;
   /** Visibilidad controlada (`key → mostrada`; ausente = visible). Sin esta prop la tabla maneja su estado. */
-  columnVisibility?: ColumnVisibility;
+  columnVisibility?: CapyTableColumnVisibility;
   /** Visibilidad inicial sin control. */
-  defaultColumnVisibility?: ColumnVisibility;
+  defaultColumnVisibility?: CapyTableColumnVisibility;
   /** Se llama al mostrar u ocultar columnas. */
-  onColumnVisibilityChange?: (visibility: ColumnVisibility) => void;
+  onColumnVisibilityChange?: (visibility: CapyTableColumnVisibility) => void;
   /** Habilita el redimensionado por arrastre en todas las columnas (salvo `resizable: false`). */
   resizableColumns?: boolean;
   /** Anchos controlados (`key → px`). Sin esta prop la tabla maneja su estado. */
-  columnWidths?: ColumnWidths;
+  columnWidths?: CapyTableColumnWidths;
   /** Anchos iniciales sin control. */
-  defaultColumnWidths?: ColumnWidths;
+  defaultColumnWidths?: CapyTableColumnWidths;
   /** Se llama al soltar un redimensionado, con los anchos confirmados. */
-  onColumnWidthsChange?: (widths: ColumnWidths) => void;
+  onColumnWidthsChange?: (widths: CapyTableColumnWidths) => void;
   /**
    * Filtro de la tabla: un campo de texto y, al lado, la columna donde buscar ("Todas" por defecto =
    * columnas visibles con `filterable` distinto de `false`). Cada palabra tiene que aparecer en alguna
@@ -297,11 +324,11 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
    */
   filterable?: boolean;
   /** Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. */
-  filter?: TableFilter;
+  filter?: CapyTableFilterState;
   /** Filtro inicial sin control. */
-  defaultFilter?: TableFilter;
+  defaultFilter?: CapyTableFilterState;
   /** Se llama al cambiar el filtro (con `manualFilter`, con debounce mientras se tipea). */
-  onFilterChange?: (filter: TableFilter) => void;
+  onFilterChange?: (filter: CapyTableFilterState) => void;
   /** Modo servidor: no filtra localmente; sólo emite `onFilterChange` (para backends paginados). */
   manualFilter?: boolean;
   /** Debounce (ms) del texto con `manualFilter`. Default 300. */
@@ -323,7 +350,7 @@ const SKELETON_WIDTHS = [96, 72, 84, 60];
 
 const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 
-const EMPTY_FILTER: TableFilter = { text: "", column: null };
+const EMPTY_FILTER: CapyTableFilterState = { text: "", column: null };
 
 /** Descarga un texto como archivo (sin permisos de descarga o fuera del navegador no hace nada). */
 const downloadText = (text: string, fileName: string, type: string) => {
@@ -354,7 +381,11 @@ const cssEscape = (value: string): string =>
     ? CSS.escape(value)
     : value.replace(/["\\]/g, "\\$&");
 
-const columnBoxStyle = <T,>(c: Column<T>, kind: "th" | "td", widths: ColumnWidths): CSSProperties => {
+const columnBoxStyle = <T,>(
+  c: CapyTableColumn<T>,
+  kind: "th" | "td",
+  widths: CapyTableColumnWidths
+): CSSProperties => {
   const override = widths[c.key];
   if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
   if (kind === "th")
@@ -369,11 +400,11 @@ const columnBoxStyle = <T,>(c: Column<T>, kind: "th" | "td", widths: ColumnWidth
   };
 };
 
-const cellClass = <T,>(c: Column<T>, isLastSticky = false) =>
+const cellClass = <T,>(c: CapyTableColumn<T>, isLastSticky = false) =>
   `${c.sticky ? "is-sticky" : ""}${c.sticky && isLastSticky ? " is-sticky-last" : ""}${c.flex ? " is-flex" : ""}${c.align ? ` is-align-${c.align}` : ""}`;
 
 const renderCell = <T,>(
-  c: Column<T>,
+  c: CapyTableColumn<T>,
   r: T,
   text: CapyTableLabels,
   onCopy: ((value: unknown) => void) | undefined
@@ -432,7 +463,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   rowSelect = false,
   rowLabel,
   selectedIds,
-  onSelectionChange,
+  onSelectedIdsChange,
   bulkActions,
   rangeSelect = true,
   virtual = false,
@@ -450,7 +481,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   isRowSelectable,
   renderSubComponent,
   expandedIds,
-  onExpandedChange,
+  onExpandedIdsChange,
   density = "default",
   rowHover = false,
   columnToggle = false,
@@ -493,7 +524,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   );
   const commitSelection = (next: Set<Id>) => {
     if (!selectionControlled) setInnerSel(next);
-    onSelectionChange?.([...next]);
+    onSelectedIdsChange?.([...next]);
   };
 
   const clearSelection = () => commitSelection(new Set());
@@ -504,7 +535,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   /* ---- orden: controlado si llega `sort`, interno si no ---- */
   const sortControlled = sort !== undefined;
-  const [innerSort, setInnerSort] = useState<SortState | null>(defaultSort);
+  const [innerSort, setInnerSort] = useState<CapyTableSortState | null>(defaultSort);
   const activeSort = sortControlled ? sort : innerSort;
   const changeSort = (key: string) => {
     const next = nextSortState(activeSort, key);
@@ -523,12 +554,14 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   const toggleExpanded = (id: Id) => {
     const next = toggleId(expanded, id);
     if (!expandedControlled) setInnerExpanded(next);
-    onExpandedChange?.([...next]);
+    onExpandedIdsChange?.([...next]);
   };
 
   /* ---- visibilidad de columnas: controlada si llega `columnVisibility`, interna si no ---- */
   const visibilityControlled = columnVisibility !== undefined;
-  const [innerVisibility, setInnerVisibility] = useState<ColumnVisibility>(defaultColumnVisibility ?? {});
+  const [innerVisibility, setInnerVisibility] = useState<CapyTableColumnVisibility>(
+    defaultColumnVisibility ?? {}
+  );
   const visibility = visibilityControlled ? columnVisibility : innerVisibility;
   const [toggleOpen, setToggleOpen] = useState(false);
   const toggleColumn = (key: string) => {
@@ -539,9 +572,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   /* ---- anchos de columnas: controlados si llega `columnWidths`, internos si no ---- */
   const widthsControlled = columnWidths !== undefined;
-  const [innerWidths, setInnerWidths] = useState<ColumnWidths>(defaultColumnWidths ?? {});
+  const [innerWidths, setInnerWidths] = useState<CapyTableColumnWidths>(defaultColumnWidths ?? {});
   const widths = widthsControlled ? columnWidths : innerWidths;
-  const commitWidths = (next: ColumnWidths) => {
+  const commitWidths = (next: CapyTableColumnWidths) => {
     if (!widthsControlled) setInnerWidths(next);
     onColumnWidthsChange?.(next);
   };
@@ -552,9 +585,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
 
   /* ---- filtro de la tabla: controlado si llega `filter`, interno si no ---- */
   const filterControlled = filter !== undefined;
-  const [innerFilter, setInnerFilter] = useState<TableFilter>(defaultFilter);
+  const [innerFilter, setInnerFilter] = useState<CapyTableFilterState>(defaultFilter);
   const activeFilter = filterControlled ? filter : innerFilter;
-  const commitFilter = (next: TableFilter) => {
+  const commitFilter = (next: CapyTableFilterState) => {
     if (!filterControlled) setInnerFilter(next);
     onFilterChange?.(next);
   };
@@ -572,8 +605,8 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     if (manualSort || !activeSort) return filteredRows;
     const col = columns.find((c) => c.key === activeSort.key);
     if (!col || !col.sortable) return filteredRows;
-    const getValue = (r: T): SortValue =>
-      col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as SortValue);
+    const getValue = (r: T): CapyTableSortValue =>
+      col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as CapyTableSortValue);
     return sortRows(filteredRows, getValue, activeSort.direction, locale);
   }, [filteredRows, columns, activeSort, manualSort, locale]);
 
@@ -697,7 +730,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     []
   );
 
-  const headerContent = (c: Column<T>): ReactNode => {
+  const headerContent = (c: CapyTableColumn<T>): ReactNode => {
     if (!c.sortable) return c.label;
     const dir = activeSort?.key === c.key ? activeSort.direction : "none";
     return (
@@ -713,15 +746,15 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     );
   };
 
-  const ariaSort = (c: Column<T>): "ascending" | "descending" | "none" | undefined => {
+  const ariaSort = (c: CapyTableColumn<T>): "ascending" | "descending" | "none" | undefined => {
     if (!c.sortable) return undefined;
     if (activeSort?.key !== c.key) return "none";
     return activeSort.direction === "asc" ? "ascending" : "descending";
   };
 
   /* ---- redimensionado ---- */
-  const isResizable = (c: Column<T>) => c.resizable ?? resizableColumns;
-  const minOf = (c: Column<T>) => c.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
+  const isResizable = (c: CapyTableColumn<T>) => c.resizable ?? resizableColumns;
+  const minOf = (c: CapyTableColumn<T>) => c.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
 
   /*
    * Arrastre: el ancho borrador se pinta directo en el DOM (celdas de la columna + `left` de las
@@ -778,7 +811,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   };
   useEffect(() => () => paintDraft.cancel(), [paintDraft]);
 
-  const startResize = (e: PointerEvent<HTMLDivElement>, c: Column<T>) => {
+  const startResize = (e: PointerEvent<HTMLDivElement>, c: CapyTableColumn<T>) => {
     if (e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
@@ -808,7 +841,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     if (next) commitWidths(next);
   };
 
-  const keyResize = (e: KeyboardEvent<HTMLDivElement>, c: Column<T>) => {
+  const keyResize = (e: KeyboardEvent<HTMLDivElement>, c: CapyTableColumn<T>) => {
     if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
     e.preventDefault();
     const th = e.currentTarget.parentElement;
@@ -817,7 +850,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     commitWidths(resizeColumn(widths, c.key, current, delta, minOf(c)));
   };
 
-  const resizeHandle = (c: Column<T>): ReactNode => {
+  const resizeHandle = (c: CapyTableColumn<T>): ReactNode => {
     if (!isResizable(c)) return null;
     const label = typeof c.label === "string" ? ` ${c.label}` : "";
     const now = widths[c.key] ?? c.width;
@@ -858,7 +891,7 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     </tr>
   );
 
-  const skeletonBar = (c: Column<T>, i: number, row: number) => {
+  const skeletonBar = (c: CapyTableColumn<T>, i: number, row: number) => {
     const width = c.flex
       ? `${[70, 55, 80][row % 3]}%`
       : Math.max(
@@ -1158,10 +1191,10 @@ type TableRowProps<T, Id> = {
   selectable: boolean;
   expandable: boolean;
   rowHeight: number | undefined;
-  columns: ReadonlyArray<Column<T>>;
+  columns: ReadonlyArray<CapyTableColumn<T>>;
   lefts: ReadonlyArray<number | undefined>;
   lastSticky: number;
-  widths: ColumnWidths;
+  widths: CapyTableColumnWidths;
   text: CapyTableLabels;
   onCopy: ((value: unknown) => void) | undefined;
   hasActions: boolean;

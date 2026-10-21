@@ -57,49 +57,49 @@ describe("CapyTable orden (DOM)", () => {
 
 describe("CapyTable selección (DOM)", () => {
   it("tildar filas reporta los ids y el 'seleccionar todo' queda indeterminado", async () => {
-    const onSelectionChange = vi.fn();
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderSuave(
-      <CapyTable columns={columns} rows={rows} selectable onSelectionChange={onSelectionChange} />
+      <CapyTable columns={columns} rows={rows} selectable onSelectedIdsChange={onSelectedIdsChange} />
     );
     const rowBoxes = screen.getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ });
     const all = screen.getByRole("checkbox", { name: "Seleccionar todo" }) as HTMLInputElement;
     expect(rowBoxes).toHaveLength(3);
 
     await user.click(rowBoxes[0]!);
-    expect(onSelectionChange).toHaveBeenLastCalledWith([1]);
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([1]);
     expect(rowBoxes[0]).toBeChecked();
     expect(all.indeterminate).toBe(true);
     expect(all).not.toBeChecked();
 
     await user.click(rowBoxes[0]!);
-    expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([]);
     expect(all.indeterminate).toBe(false);
   });
 
   it("'seleccionar todo' tilda y destilda todas las filas", async () => {
-    const onSelectionChange = vi.fn();
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderSuave(
-      <CapyTable columns={columns} rows={rows} selectable onSelectionChange={onSelectionChange} />
+      <CapyTable columns={columns} rows={rows} selectable onSelectedIdsChange={onSelectedIdsChange} />
     );
     const all = screen.getByRole("checkbox", { name: "Seleccionar todo" });
     await user.click(all);
-    expect(onSelectionChange).toHaveBeenLastCalledWith([1, 2, 3]);
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([1, 2, 3]);
     expect(all).toBeChecked();
     screen
       .getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ })
       .forEach((cb) => expect(cb).toBeChecked());
     await user.click(all);
-    expect(onSelectionChange).toHaveBeenLastCalledWith([]);
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([]);
   });
 
   it("Espacio sobre el checkbox de fila también selecciona", async () => {
-    const onSelectionChange = vi.fn();
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderSuave(
-      <CapyTable columns={columns} rows={rows} selectable onSelectionChange={onSelectionChange} />
+      <CapyTable columns={columns} rows={rows} selectable onSelectedIdsChange={onSelectedIdsChange} />
     );
     screen.getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ })[1]!.focus();
     await user.keyboard(" ");
-    expect(onSelectionChange).toHaveBeenLastCalledWith([2]);
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([2]);
   });
 
   it("el checkbox de cada fila incluye un identificador de la fila en su nombre accesible", () => {
@@ -207,5 +207,25 @@ describe("CapyTable paginación (DOM)", () => {
     expect(onPageChange).toHaveBeenCalledTimes(1);
     expect(prev).not.toHaveAttribute("aria-disabled");
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("CapyTable expansión (DOM)", () => {
+  it("onExpandedIdsChange recibe los ids expandidos al abrir y cerrar una fila", async () => {
+    const onExpandedIdsChange = vi.fn();
+    const { user } = renderSuave(
+      <CapyTable
+        columns={columns}
+        rows={rows}
+        renderSubComponent={(r) => `Detalle de ${r.name}`}
+        onExpandedIdsChange={onExpandedIdsChange}
+      />
+    );
+    const [first] = screen.getAllByRole("button", { name: "Expandir fila" });
+    await user.click(first!);
+    expect(onExpandedIdsChange).toHaveBeenLastCalledWith([1]);
+    expect(screen.getByText("Detalle de Bruno")).toBeInTheDocument();
+    await user.click(first!);
+    expect(onExpandedIdsChange).toHaveBeenLastCalledWith([]);
   });
 });
