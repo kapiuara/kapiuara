@@ -2,8 +2,9 @@ import type { ReactNode } from "react";
 
 export type CapyRailVariant = "labeled" | "compact";
 
-export type CapyRailItem = {
-  id: string;
+/** Ítem del rail. `Id` acota los ids (p. ej. una unión de literales). */
+export type CapyRailItem<Id extends string = string> = {
+  id: Id;
   label: string;
   /** Ícono (lucide-react), p. ej. `<Home size={21} strokeWidth={1.8} />`. */
   icon: ReactNode;
@@ -22,9 +23,9 @@ export type CapyRailSeparator = {
   id?: string;
 };
 
-export type CapyRailEntry = CapyRailItem | CapyRailSeparator;
+export type CapyRailEntry<Id extends string = string> = CapyRailItem<Id> | CapyRailSeparator;
 
-export const isRailSeparator = (entry: CapyRailEntry): entry is CapyRailSeparator =>
+export const isRailSeparator = <Id extends string>(entry: CapyRailEntry<Id>): entry is CapyRailSeparator =>
   "separator" in entry && entry.separator === true;
 
 /** Clases del `<nav>`: `compact` agrega el modificador que angosta el rail. */

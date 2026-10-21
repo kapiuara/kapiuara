@@ -27,7 +27,7 @@ describe("CapyAccordion (DOM)", () => {
   it("single (default): abrir uno cierra el otro; Enter/Space desde el teclado", async () => {
     const onChange = vi.fn();
     const { user } = renderSuave(
-      <CapyAccordion items={ITEMS} defaultOpenIds={["datos"]} onChange={onChange} />
+      <CapyAccordion items={ITEMS} defaultOpenIds={["datos"]} onOpenIdsChange={onChange} />
     );
     trigger("Notas").focus();
     await user.keyboard("{Enter}");
@@ -49,7 +49,7 @@ describe("CapyAccordion (DOM)", () => {
 
   it("controlado: el padre decide (sin cambiar openIds no se abre)", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<CapyAccordion items={ITEMS} openIds={[]} onChange={onChange} />);
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} openIds={[]} onOpenIdsChange={onChange} />);
     await user.click(trigger("Notas"));
     expect(onChange).toHaveBeenCalledWith(["notas"]);
     expect(trigger("Notas")).toHaveAttribute("aria-expanded", "false");
@@ -57,7 +57,7 @@ describe("CapyAccordion (DOM)", () => {
 
   it("un ítem deshabilitado no se abre y queda fuera del orden de tabulación", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<CapyAccordion items={ITEMS} onChange={onChange} />);
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} onOpenIdsChange={onChange} />);
     expect(trigger("Baja")).toBeDisabled();
     await user.click(trigger("Baja"));
     expect(onChange).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("CapyAccordion (DOM)", () => {
 
   it("flechas Arriba/Abajo (con vuelta) y Home/End mueven el foco entre cabeceras habilitadas", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<CapyAccordion items={ITEMS} onChange={onChange} />);
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} onOpenIdsChange={onChange} />);
     trigger("Datos personales").focus();
     await user.keyboard("{ArrowDown}");
     expect(trigger("Notas")).toHaveFocus();

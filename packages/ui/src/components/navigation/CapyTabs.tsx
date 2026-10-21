@@ -4,18 +4,23 @@ import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
 
-export type CapyTabItem = { id: string; label: ReactNode; icon?: ReactNode };
+/** Pestaña de `CapyTabs`. `Id` acota los ids (p. ej. una unión de literales). */
+export type CapyTabItem<Id extends string = string> = { id: Id; label: ReactNode; icon?: ReactNode };
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al `role="tablist"`; `aria-label` gana sobre `ariaLabel`. */
-export type CapyTabsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
+/**
+ * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
+ * `tabs` (o del `onChange`), sin escribir el argumento de tipo.
+ */
+export type CapyTabsProps<Id extends string = string> = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange" | "role" | "defaultValue"
+> & {
   /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional. */
-  tabs: CapyTabItem[];
+  tabs: CapyTabItem<Id>[];
   /** Id de la pestaña activa (controlado). */
-  active: string;
+  value: Id;
   /** Se llama con el `id` de la pestaña elegida (click o flechas). */
-  onChange: (id: string) => void;
-  /** Nombre accesible del `tablist`; el `aria-label` nativo gana sobre este. */
-  ariaLabel?: string;
+  onChange: (id: Id) => void;
   /**
    * Base de ids para vincular cada tab con su `CapyTabPanel` (misma `idBase`). Con ella, cada tab
    * lleva `aria-controls`; sin ella, los tabs igual tienen id estable pero no apuntan a paneles
@@ -28,23 +33,21 @@ export type CapyTabsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "o
  * Pestañas segmentadas de Suave (controladas), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `CapyTabPanel`.
  */
-export function CapyTabs({
+export function CapyTabs<Id extends string = string>({
   tabs,
-  active,
+  value,
   onChange,
-  ariaLabel,
   className,
   idBase,
-  "aria-label": ariaLabelAttr,
   onKeyDown: onKeyDownProp,
   ...rest
-}: CapyTabsProps) {
+}: CapyTabsProps<Id>) {
   const autoBase = useId();
   const base = idBase ?? autoBase;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
 
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
-    active,
+    active: value,
     deps: [tabs],
     findActive: (tablist) => tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
   });
@@ -54,7 +57,7 @@ export function CapyTabs({
     if (e.defaultPrevented) return;
     const next = nextTabId(
       tabs.map((t) => t.id),
-      active,
+      value,
       e.key
     );
     if (next === undefined) return;
@@ -69,12 +72,11 @@ export function CapyTabs({
       ref={containerRef}
       className={joinClasses("capy-tabs", className)}
       role="tablist"
-      aria-label={ariaLabelAttr ?? ariaLabel}
       onKeyDown={onKeyDown}
     >
       <span ref={indicatorRef} className="capy-tabs__indicator" aria-hidden="true" />
       {tabs.map((t) => {
-        const on = t.id === active;
+        const on = t.id === value;
         return (
           <button
             key={t.id}

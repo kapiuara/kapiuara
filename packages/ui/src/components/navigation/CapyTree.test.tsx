@@ -80,7 +80,7 @@ describe("CapyTree (DOM)", () => {
   it("selects with Enter/Space and click; disabled nodes do not select", async () => {
     const onSelect = vi.fn();
     const { user } = renderSuave(
-      <CapyTree aria-label="Unidades" nodes={NODES} defaultExpanded={["rect"]} onSelect={onSelect} />
+      <CapyTree aria-label="Unidades" nodes={NODES} defaultExpanded={["rect"]} onSelectedChange={onSelect} />
     );
     await user.tab();
     await user.keyboard("{ArrowDown}{Enter}");
@@ -97,7 +97,7 @@ describe("CapyTree (DOM)", () => {
   it("multiple: aria-multiselectable and Space toggles each node", async () => {
     const onSelect = vi.fn();
     const { user } = renderSuave(
-      <CapyTree aria-label="Unidades" nodes={NODES} multiple onSelect={onSelect} />
+      <CapyTree aria-label="Unidades" nodes={NODES} multiple onSelectedChange={onSelect} />
     );
     expect(screen.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
     await user.tab();
@@ -242,7 +242,7 @@ describe("CapyTree (DOM)", () => {
   it("controlled selected: the parent decides", async () => {
     const onSelect = vi.fn();
     const { user } = renderSuave(
-      <CapyTree aria-label="Unidades" nodes={NODES} selected={["bib"]} onSelect={onSelect} />
+      <CapyTree aria-label="Unidades" nodes={NODES} selected={["bib"]} onSelectedChange={onSelect} />
     );
     await user.click(screen.getByText("Rectorado"));
     expect(onSelect).toHaveBeenCalledWith(["rect"], expect.objectContaining({ id: "rect" }));
@@ -297,7 +297,7 @@ describe("CapyTree (DOM)", () => {
       <CapyTree
         aria-label="Unidades"
         nodes={[{ id: "bib", label: "Biblioteca" }]}
-        onSelect={onSelect}
+        onSelectedChange={onSelect}
         renderLabel={(node) => (
           <>
             {node.label}

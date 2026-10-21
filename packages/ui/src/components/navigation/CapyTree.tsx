@@ -34,32 +34,35 @@ export type CapyTreeLabels = {
 
 export const DEFAULT_TREE_LABELS: CapyTreeLabels = { loading: "Cargando…" };
 
-/** Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `<ul role="tree">`. */
-export type CapyTreeProps = Omit<
+/**
+ * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `<ul role="tree">`. `T` (el `data` de los
+ * nodos) e `Id` se infieren de `nodes`, sin escribir los argumentos de tipo.
+ */
+export type CapyTreeProps<T = unknown, Id extends string = string> = Omit<
   HTMLAttributes<HTMLUListElement>,
   "children" | "onSelect" | "defaultValue" | "onChange"
 > & {
   /** Nodos raíz del árbol, con sus hijos anidados (o cargados al expandir con `onExpand`). */
-  nodes: CapyTreeNode[];
+  nodes: CapyTreeNode<T, Id>[];
   /** Controlado: ids expandidos. */
-  expanded?: string[];
+  expanded?: Id[];
   /** Expandidos al inicio cuando no es controlado. */
-  defaultExpanded?: string[];
+  defaultExpanded?: Id[];
   /** Nueva lista de expandidos (controlado o no). */
-  onExpandedChange?: (expanded: string[]) => void;
+  onExpandedChange?: (expanded: Id[]) => void;
   /**
    * Pide los hijos de un nodo diferido: se dispara al expandir un nodo con `hasChildren`, sin `children` y que
    * no esté `loading`. No se repite para un nodo ya cargado (para seguir cada expansión, `onExpandedChange`).
    * Si la carga falla, el consumidor tiene que volver a poner `loading: false` (sin `children`) para que el
    * nodo pueda reintentar al expandirse de nuevo.
    */
-  onExpand?: (node: CapyTreeNode) => void;
+  onExpand?: (node: CapyTreeNode<T, Id>) => void;
   /** Controlado: ids seleccionados. */
-  selected?: string[];
+  selected?: Id[];
   /** Seleccionados al inicio cuando no es controlado. */
-  defaultSelected?: string[];
-  /** Nueva selección y el nodo que la cambió. */
-  onSelect?: (selected: string[], node: CapyTreeNode) => void;
+  defaultSelected?: Id[];
+  /** Nueva selección (controlado o no) y el nodo que la cambió. */
+  onSelectedChange?: (selected: Id[], node: CapyTreeNode<T, Id>) => void;
   /** Varios seleccionados a la vez (`aria-multiselectable`): Espacio/Enter/clic alternan. */
   multiple?: boolean;
   /**
@@ -69,7 +72,7 @@ export type CapyTreeProps = Omit<
    * un control que las necesite (un input con cursor, un slider) debe frenar su propagación con `stopPropagation`.
    * Un clic en ellos sí llega a la fila (que selecciona): usa `stopPropagation` para evitarlo.
    */
-  renderLabel?: (node: CapyTreeNode) => ReactNode;
+  renderLabel?: (node: CapyTreeNode<T, Id>) => ReactNode;
   /** Textos fijos (clave `tree`). */
   labels?: Partial<CapyTreeLabels>;
   /** Ref al `<ul role="tree">`. */
@@ -87,7 +90,7 @@ const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() 
  * Flechas recorren y abren/cierran, Home/End, Enter/Espacio seleccionan, `*` expande los hermanos y escribir
  * salta al nodo que empieza con ese texto. Los hijos diferidos se piden en `onExpand`.
  */
-export function CapyTree({
+export function CapyTree<T = unknown, Id extends string = string>({
   nodes,
   expanded: expandedProp,
   defaultExpanded = [],
@@ -95,7 +98,7 @@ export function CapyTree({
   onExpand,
   selected: selectedProp,
   defaultSelected = [],
-  onSelect,
+  onSelectedChange,
   multiple = false,
   renderLabel,
   labels,
@@ -103,11 +106,14 @@ export function CapyTree({
   onKeyDown,
   onFocus,
   ...rest
-}: CapyTreeProps) {
+}: CapyTreeProps<T, Id>) {
+  // La lógica pura trabaja con ids `string`; los nodos que recorre son los de `nodes`, así que volver a
+  // `Node`/`Id` en el borde (callbacks y estado) es seguro.
+  type Node = CapyTreeNode<T, Id>;
   const tx = useLabels("tree", DEFAULT_TREE_LABELS, labels);
   const uid = useId();
-  const [expandedInternal, setExpandedInternal] = useState<string[]>(defaultExpanded);
-  const [selectedInternal, setSelectedInternal] = useState<string[]>(defaultSelected);
+  const [expandedInternal, setExpandedInternal] = useState<Id[]>(defaultExpanded);
+  const [selectedInternal, setSelectedInternal] = useState<Id[]>(defaultSelected);
   const [focusId, setFocusId] = useState<string | null>(null);
   const items = useRef(new Map<string, HTMLLIElement>());
   const typeahead = useRef<{ text: string; timer?: ReturnType<typeof setTimeout> }>({ text: "" });
@@ -118,21 +124,24 @@ export function CapyTree({
   const tabStop = resolveTabStop(nodes, visible, focusId, selected);
   // Índice visible de cada nodo: los ids del DOM salen de acá (un `node.id` con espacios rompería
   // `aria-labelledby`/`aria-describedby`, que son listas separadas por espacios).
-  const byId = useMemo(() => new Map(visible.map((v, index) => [v.node.id, { ...v, index }])), [visible]);
+  const byId = useMemo(
+    () => new Map(visible.map((v, index) => [v.node.id, { ...v, node: v.node as Node, index }])),
+    [visible]
+  );
 
   /** Aplica los expandidos y pide los hijos de los nodos abiertos que todavía no los tienen. */
-  const setExpanded = (next: string[], opened: CapyTreeNode[]) => {
+  const setExpanded = (next: Id[], opened: Node[]) => {
     if (expandedProp === undefined) setExpandedInternal(next);
     onExpandedChange?.(next);
     opened.filter(needsChildren).forEach((n) => onExpand?.(n));
   };
 
-  const canToggle = (node: CapyTreeNode) => !node.disabled && isExpandable(node);
-  const expandNode = (node: CapyTreeNode) => {
+  const canToggle = (node: Node) => !node.disabled && isExpandable(node);
+  const expandNode = (node: Node) => {
     if (!canToggle(node) || expanded.includes(node.id)) return;
     setExpanded([...expanded, node.id], [node]);
   };
-  const collapseNode = (node: CapyTreeNode) => {
+  const collapseNode = (node: Node) => {
     if (!canToggle(node) || !expanded.includes(node.id)) return;
     setExpanded(
       expanded.filter((id) => id !== node.id),
@@ -140,16 +149,16 @@ export function CapyTree({
     );
   };
 
-  const toggleNode = (node: CapyTreeNode) => {
+  const toggleNode = (node: Node) => {
     if (expanded.includes(node.id)) collapseNode(node);
     else expandNode(node);
   };
 
-  const select = (node: CapyTreeNode) => {
+  const select = (node: Node) => {
     if (node.disabled) return;
     const next = toggleSelectedId(selected, node.id, multiple);
     if (selectedProp === undefined) setSelectedInternal(next);
-    onSelect?.(next, node);
+    onSelectedChange?.(next, node);
   };
 
   const focusNode = (id: string) => {
@@ -190,7 +199,7 @@ export function CapyTree({
           break;
         }
         case "expandMany": {
-          const ids = action.ids.filter((id) => !expanded.includes(id));
+          const ids = (action.ids as Id[]).filter((id) => !expanded.includes(id));
           const opened = ids.flatMap((id) => byId.get(id)?.node ?? []);
           setExpanded([...expanded, ...ids], opened);
           break;
@@ -218,7 +227,7 @@ export function CapyTree({
     if (id !== undefined) setFocusId(id);
   };
 
-  const renderNodes = (list: CapyTreeNode[]): ReactNode =>
+  const renderNodes = (list: Node[]): ReactNode =>
     list.map((node) => {
       const info = byId.get(node.id);
       if (!info) return null;

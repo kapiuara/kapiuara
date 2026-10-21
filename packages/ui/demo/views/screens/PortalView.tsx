@@ -10,7 +10,7 @@ import {
   CapyTabs,
   capyToast,
   type CapyBadgeVariant,
-  type Column
+  type CapyTableColumn
 } from "@capy/ui";
 import {
   PORTAL_TRAMITES,
@@ -50,7 +50,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
     );
   }, [tab, q]);
 
-  const columns = useMemo<Column<PortalTramite>[]>(
+  const columns = useMemo<CapyTableColumn<PortalTramite>[]>(
     () => [
       {
         key: "numero",
@@ -132,9 +132,9 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
 
       <div className="portal__bar">
         <CapyTabs
-          ariaLabel="Mis trámites"
-          active={tab}
-          onChange={(id) => setTab(id as PortalBucket)}
+          aria-label="Mis trámites"
+          value={tab}
+          onChange={setTab}
           tabs={TABS.map((t) => ({
             id: t.id,
             label: (
