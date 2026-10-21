@@ -7,8 +7,11 @@ import type { CSSProperties } from "react";
  * atributos nativos (`data-*`, `aria-*`, handlers).
  */
 export type CapyRootProps = {
+  /** Clase extra de la superficie visible (se une a las clases propias). */
   className?: string;
+  /** Estilos en línea de la superficie visible. */
   style?: CSSProperties;
+  /** `id` de la superficie visible. */
   id?: string;
 };
 
