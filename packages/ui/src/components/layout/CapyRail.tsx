@@ -26,14 +26,17 @@ export type CapyRailLabels = {
 
 export const DEFAULT_RAIL_LABELS: CapyRailLabels = { navigation: "Navegación principal" };
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. */
-export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSelect"> & {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. `Id` se infiere de `items`. */
+export type CapyRailProps<Id extends string = string> = Omit<
+  HTMLAttributes<HTMLElement>,
+  "children" | "onSelect"
+> & {
   /** Ítems del rail. Intercala `{ separator: true }` para dibujar un divisor entre grupos. */
-  items: CapyRailEntry[];
+  items: CapyRailEntry<Id>[];
   /** id del ítem activo (controlado por la app: derívalo de tu router). */
-  activeId?: string;
+  activeId?: Id;
   /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
-  onSelect?: (id: string) => void;
+  onSelect?: (id: Id) => void;
   /** Marca arriba del rail (logo / inicial). */
   brand?: ReactNode;
   /** Zona inferior (cuenta, tema…). Se pega al fondo del rail. */
@@ -52,7 +55,7 @@ export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSe
  * Es presentacional: no conoce el router; la app pasa `activeId` y `onSelect`.
  * En móvil se convierte en barra inferior (shell.css).
  */
-export const CapyRail = ({
+export const CapyRail = <Id extends string = string>({
   items,
   activeId,
   onSelect,
@@ -63,7 +66,7 @@ export const CapyRail = ({
   labels,
   className,
   ...rest
-}: CapyRailProps) => {
+}: CapyRailProps<Id>) => {
   const tx = useLabels("rail", DEFAULT_RAIL_LABELS, labels);
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   const compact = variant === "compact";
@@ -75,7 +78,7 @@ export const CapyRail = ({
     findActive: (nav) => nav.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
   });
 
-  const renderItem = ({ id, label, icon, href, external, newTab }: CapyRailItem) => {
+  const renderItem = ({ id, label, icon, href, external, newTab }: CapyRailItem<Id>) => {
     const active = activeId === id;
     const current = active ? "page" : undefined;
     // En compact no hay texto visible: el nombre accesible va en aria-label.

@@ -1,7 +1,7 @@
 /** Lógica pura de CapyContextPanel (sin markup). */
 import { clampOffcanvasWidth, widthFromDrag } from "../overlays/offcanvasResize";
 
-export type ContextPanelSide = "left" | "right";
+export type CapyContextPanelSide = "left" | "right";
 
 /** Estado efectivo: el controlado gana; si no hay, el interno. */
 export const resolveCollapsed = (controlled: boolean | undefined, internal: boolean): boolean =>
@@ -14,7 +14,7 @@ export const ctxPanelClasses = ({
   resizing = false,
   className
 }: {
-  side?: ContextPanelSide;
+  side?: CapyContextPanelSide;
   collapsed?: boolean;
   resizing?: boolean;
   className?: string;
@@ -52,7 +52,7 @@ export const clampCtxPanelWidth = (width: number, min: number, max: number): num
 
 /** Width after dragging the inner edge: `left` grows to the right, `right` grows to the left. */
 export const ctxPanelWidthFromDrag = (
-  side: ContextPanelSide,
+  side: CapyContextPanelSide,
   startWidth: number,
   startClientX: number,
   currentClientX: number,
@@ -62,7 +62,7 @@ export const ctxPanelWidthFromDrag = (
 
 /** Arrow keys on the separator (left/right per side). Other keys: null (no change). */
 export const stepCtxPanelWidth = (
-  side: ContextPanelSide,
+  side: CapyContextPanelSide,
   width: number,
   key: string,
   min: number,

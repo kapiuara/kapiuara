@@ -43,7 +43,7 @@ export const AccordionDemo = () => {
 
       <DemoCard title="Controlado">
         <div style={{ maxWidth: 560 }}>
-          <CapyAccordion items={ITEMS} openIds={open} onChange={setOpen} />
+          <CapyAccordion items={ITEMS} openIds={open} onOpenIdsChange={setOpen} />
           <p className="capy-muted" style={{ marginTop: 8 }}>
             Abiertos: {open.length ? open.join(", ") : "ninguno"}
           </p>

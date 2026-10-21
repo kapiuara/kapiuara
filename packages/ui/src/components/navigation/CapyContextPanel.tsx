@@ -24,8 +24,9 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
-export type CapyContextPanelItem = {
-  id: string;
+/** Ítem de una sección del panel. `Id` acota los ids (p. ej. una unión de literales). */
+export type CapyContextPanelItem<Id extends string = string> = {
+  id: Id;
   label: ReactNode;
   /** Segunda línea (si hay `detail` o `initials`, el ítem se dibuja como "reciente"). */
   detail?: ReactNode;
@@ -35,9 +36,8 @@ export type CapyContextPanelItem = {
   icon?: ReactNode;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
-  active?: boolean;
+  /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
   disabled?: boolean;
-  onSelect?: (id: string) => void;
   /** Si se pasa (y el ítem no es "reciente"), se dibuja un enlace real `<a>` en vez de un botón. */
   href?: string;
   /** Destino en otro sistema: agrega el ícono ↗ a la derecha (sólo con `href`). */
@@ -46,11 +46,12 @@ export type CapyContextPanelItem = {
   newTab?: boolean;
 };
 
-export type CapyContextPanelSection = {
+export type CapyContextPanelSection<Id extends string = string> = {
   id: string;
   /** Etiqueta de sección (mayúsculas chicas). */
   label?: ReactNode;
-  items: CapyContextPanelItem[];
+  /** Ítems de la sección, en orden. */
+  items: CapyContextPanelItem<Id>[];
 };
 
 export type CapyContextPanelSearch = {
@@ -60,9 +61,14 @@ export type CapyContextPanelSearch = {
   "aria-label"?: string;
 };
 
-export type CapyContextSectionsProps = {
+/** `Id` (el de los ítems) se infiere de `sections`. */
+export type CapyContextSectionsProps<Id extends string = string> = {
   /** Secciones con sus ítems, en orden; cada una con etiqueta opcional. */
-  sections: CapyContextPanelSection[];
+  sections: CapyContextPanelSection<Id>[];
+  /** Id del ítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. */
+  activeId?: Id;
+  /** Se llama con el `id` del ítem clickeado (no aplica a los enlaces con `href`). */
+  onSelect?: (id: Id) => void;
   /** Buscador opcional sobre las secciones. */
   search?: CapyContextPanelSearch;
   /** Texto de ayuda al pie. */
@@ -72,7 +78,7 @@ export type CapyContextSectionsProps = {
 };
 
 /** `className`/`style`/`id` van al `<aside>` (plegado o no); el ancho redimensionado gana sobre `style`. */
-export type CapyContextPanelProps = CapyContextSectionsProps &
+export type CapyContextPanelProps<Id extends string = string> = CapyContextSectionsProps<Id> &
   CapyRootProps & {
     /** Título de la cabecera del panel. */
     title: ReactNode;
@@ -105,16 +111,23 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     "aria-label"?: string;
   };
 
-const ItemView = ({ item, newTabLabel }: { item: CapyContextPanelItem; newTabLabel: string }) => {
+type ItemViewProps<Id extends string> = {
+  item: CapyContextPanelItem<Id>;
+  active: boolean;
+  onSelect: ((id: Id) => void) | undefined;
+  newTabLabel: string;
+};
+
+const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: ItemViewProps<Id>) => {
   const rich = item.detail !== undefined || item.initials !== undefined;
-  const select = () => item.onSelect?.(item.id);
+  const select = () => onSelect?.(item.id);
 
   if (rich) {
     return (
       <button
         type="button"
-        className={`capy-ctxrec${item.active ? " capy-ctxrec--on" : ""}`}
-        aria-current={item.active ? "page" : undefined}
+        className={`capy-ctxrec${active ? " capy-ctxrec--on" : ""}`}
+        aria-current={active ? "page" : undefined}
         disabled={item.disabled}
         onClick={select}
       >
@@ -133,11 +146,11 @@ const ItemView = ({ item, newTabLabel }: { item: CapyContextPanelItem; newTabLab
   if (item.href !== undefined) {
     return (
       <a
-        className={`capy-ctxitem capy-ctxitem--link${item.active ? " capy-ctxitem--on" : ""}`}
+        className={`capy-ctxitem capy-ctxitem--link${active ? " capy-ctxitem--on" : ""}`}
         href={item.disabled ? undefined : item.href}
         rel="noopener noreferrer"
         target={item.newTab ? "_blank" : undefined}
-        aria-current={item.active ? "page" : undefined}
+        aria-current={active ? "page" : undefined}
         aria-disabled={item.disabled || undefined}
       >
         <span className="capy-ctxitem__main">
@@ -154,8 +167,8 @@ const ItemView = ({ item, newTabLabel }: { item: CapyContextPanelItem; newTabLab
   return (
     <button
       type="button"
-      className={`capy-ctxitem${item.active ? " capy-ctxitem--on" : ""}`}
-      aria-current={item.active ? "page" : undefined}
+      className={`capy-ctxitem${active ? " capy-ctxitem--on" : ""}`}
+      aria-current={active ? "page" : undefined}
       disabled={item.disabled}
       onClick={select}
     >
@@ -169,7 +182,14 @@ const ItemView = ({ item, newTabLabel }: { item: CapyContextPanelItem; newTabLab
 };
 
 /** Cuerpo del panel (buscador + secciones + hint). Usalo dentro de `CapyContextSlot` o de `CapyContextPanel`. */
-export const CapyContextSections = ({ sections, search, hint, labels }: CapyContextSectionsProps) => {
+export const CapyContextSections = <Id extends string = string>({
+  sections,
+  activeId,
+  onSelect,
+  search,
+  hint,
+  labels
+}: CapyContextSectionsProps<Id>) => {
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   return (
     <>
@@ -187,9 +207,15 @@ export const CapyContextSections = ({ sections, search, hint, labels }: CapyCont
         <div key={section.id} className="capy-ctxsection">
           {idx > 0 && <div className="capy-ctxdivider" />}
           {section.label && <div className="capy-ct">{section.label}</div>}
-          <CtxSlidingList active={section.items.find((i) => i.active === true)?.id ?? null}>
+          <CtxSlidingList active={section.items.some((i) => i.id === activeId) ? (activeId ?? null) : null}>
             {section.items.map((item) => (
-              <ItemView key={item.id} item={item} newTabLabel={link.newTab} />
+              <ItemView
+                key={item.id}
+                item={item}
+                active={item.id === activeId}
+                onSelect={onSelect}
+                newTabLabel={link.newTab}
+              />
             ))}
           </CtxSlidingList>
         </div>
@@ -217,7 +243,7 @@ export const DEFAULT_CONTEXT_PANEL_LABELS: CapyContextPanelLabels = {
 };
 
 /** Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo). */
-export const CapyContextPanel = ({
+export const CapyContextPanel = <Id extends string = string>({
   title,
   actions,
   collapsed,
@@ -235,7 +261,7 @@ export const CapyContextPanel = ({
   style,
   id,
   ...body
-}: CapyContextPanelProps) => {
+}: CapyContextPanelProps<Id>) => {
   const tx = useLabels("contextPanel", DEFAULT_CONTEXT_PANEL_LABELS, labels);
   const collapseLabel = collapseLabelProp ?? tx.collapse;
   const expandLabel = expandLabelProp ?? tx.expand;

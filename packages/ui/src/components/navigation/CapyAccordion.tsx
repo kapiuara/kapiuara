@@ -4,25 +4,29 @@ import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
 
-export type CapyAccordionItem = {
-  id: string;
+/** Sección de `CapyAccordion`. `Id` acota los ids (p. ej. una unión de literales). */
+export type CapyAccordionItem<Id extends string = string> = {
+  id: Id;
   title: ReactNode;
   content: ReactNode;
   disabled?: boolean;
 };
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. */
-export type CapyAccordionProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange"> & {
+/** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. `Id` se infiere de `items`. */
+export type CapyAccordionProps<Id extends string = string> = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange"
+> & {
   /** Secciones, en orden; cada una con `id`, título, contenido y `disabled` opcional. */
-  items: CapyAccordionItem[];
+  items: CapyAccordionItem<Id>[];
   /** `true` (default): un solo ítem abierto a la vez. `false`: abren varios. */
   single?: boolean;
-  /** Controlado: ids abiertos. Con `onChange` el padre decide el estado. */
-  openIds?: string[];
+  /** Controlado: ids abiertos. Con `onOpenIdsChange` el padre decide el estado. */
+  openIds?: Id[];
   /** Inicial cuando no es controlado. */
-  defaultOpenIds?: string[];
-  /** Se llama con los ids abiertos después de cada apertura o cierre. */
-  onChange?: (openIds: string[]) => void;
+  defaultOpenIds?: Id[];
+  /** Se llama con los ids abiertos después de cada apertura o cierre (controlado o no). */
+  onOpenIdsChange?: (openIds: Id[]) => void;
 };
 
 const TRIGGERS =
@@ -52,23 +56,23 @@ const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
 };
 
 /** Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras. */
-export function CapyAccordion({
+export function CapyAccordion<Id extends string = string>({
   items,
   single = true,
   openIds,
   defaultOpenIds = [],
-  onChange,
+  onOpenIdsChange,
   className,
   ...rest
-}: CapyAccordionProps) {
+}: CapyAccordionProps<Id>) {
   const uid = useId();
-  const [internal, setInternal] = useState<string[]>(() => normalizeOpenIds(defaultOpenIds, single));
+  const [internal, setInternal] = useState<Id[]>(() => normalizeOpenIds(defaultOpenIds, single));
   const open = normalizeOpenIds(openIds ?? internal, single);
 
-  const toggle = (id: string) => {
+  const toggle = (id: Id) => {
     const next = toggleOpenId(open, id, single);
     if (openIds === undefined) setInternal(next);
-    onChange?.(next);
+    onOpenIdsChange?.(next);
   };
 
   return (
