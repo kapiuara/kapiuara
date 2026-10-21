@@ -1,7 +1,11 @@
 import { useMemo, useState } from "react";
 import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { CapyFacetedSearch } from "../../src/components/inputs/CapyFacetedSearch";
-import type { CapyFacet, CapyFacetChip } from "../../src/components/inputs/facetedSearchLogic";
+import {
+  parseDateRangeValue,
+  type CapyFacet,
+  type CapyFacetChip
+} from "../../src/components/inputs/facetedSearchLogic";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -42,9 +46,19 @@ type Filtros = {
   tipo: string | null;
   estado: string | null;
   desde: string | null;
+  rango: { from: string; to: string } | null;
   urgente: boolean;
 };
-const SIN_FILTROS: Filtros = { texto: "", tipo: null, estado: null, desde: null, urgente: false };
+const SIN_FILTROS: Filtros = {
+  texto: "",
+  tipo: null,
+  estado: null,
+  desde: null,
+  rango: null,
+  urgente: false
+};
+
+const countBy = (key: keyof Tramite, value: string) => ROWS.filter((r) => r[key] === value).length;
 
 /** Búsqueda facetada manejando una tabla desde la pantalla (la barra no sabe de tablas). */
 export const FacetedSearchDemo = () => {
@@ -56,17 +70,23 @@ export const FacetedSearchDemo = () => {
       key: "tipo",
       label: "Tipo",
       kind: "list",
-      options: TIPOS.map((t) => ({ value: t, label: t })),
+      options: TIPOS.map((t) => ({ value: t, label: t, count: countBy("tipo", t) })),
       apply: (v) => set({ tipo: v })
     },
     {
       key: "estado",
       label: "Estado",
       kind: "list",
-      options: ESTADOS.map((e) => ({ value: e, label: e })),
+      options: ESTADOS.map((e) => ({ value: e, label: e, count: countBy("estado", e) })),
       apply: (v) => set({ estado: v })
     },
     { key: "desde", label: "Fecha desde", kind: "date", apply: (v) => set({ desde: v }) },
+    {
+      key: "rango",
+      label: "Fecha (rango)",
+      kind: "dateRange",
+      apply: (v) => set({ rango: parseDateRangeValue(v) })
+    },
     { key: "urgente", label: "Sólo urgentes", kind: "flag", apply: () => set({ urgente: true }) }
   ];
 
@@ -77,6 +97,15 @@ export const FacetedSearchDemo = () => {
       ? [{ key: "estado", label: `Estado: ${f.estado}`, onRemove: () => set({ estado: null }) }]
       : []),
     ...(f.desde ? [{ key: "desde", label: `Desde: ${f.desde}`, onRemove: () => set({ desde: null }) }] : []),
+    ...(f.rango
+      ? [
+          {
+            key: "rango",
+            label: `Fecha: ${f.rango.from} – ${f.rango.to}`,
+            onRemove: () => set({ rango: null })
+          }
+        ]
+      : []),
     ...(f.urgente ? [{ key: "urgente", label: "Urgentes", onRemove: () => set({ urgente: false }) }] : [])
   ];
 
@@ -88,19 +117,25 @@ export const FacetedSearchDemo = () => {
           (!f.tipo || r.tipo === f.tipo) &&
           (!f.estado || r.estado === f.estado) &&
           (!f.desde || r.fecha >= f.desde) &&
+          (!f.rango || (r.fecha >= f.rango.from && r.fecha <= f.rango.to)) &&
           (!f.urgente || r.urgente)
       ),
-    [f.tipo, f.estado, f.desde, f.urgente]
+    [f.tipo, f.estado, f.desde, f.rango, f.urgente]
   );
 
   return (
     <DemoPage
       title="Búsqueda facetada"
-      subtitle="CapyFacetedSearch: texto libre (Enter) o faceta + valor; cada filtro queda como chip. No está dentro de la tabla."
+      subtitle="CapyFacetedSearch: texto libre (Enter) o faceta + valor (lista con conteos, fecha, rango o flag); cada filtro queda como chip y «Limpiar todo» los quita de una. No está dentro de la tabla."
     >
       <DemoCard title="Trámites filtrados desde la pantalla">
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-          <CapyFacetedSearch facets={facets} chips={chips} onText={(q) => set({ texto: q })} />
+          <CapyFacetedSearch
+            facets={facets}
+            chips={chips}
+            onText={(q) => set({ texto: q })}
+            onClearAll={() => setF(SIN_FILTROS)}
+          />
           <CapyTable columns={COLUMNS} rows={rows} filter={{ text: f.texto, column: null }} />
         </div>
       </DemoCard>

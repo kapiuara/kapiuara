@@ -37,6 +37,9 @@ describe("clases de check, checkcard e icon button", () => {
   it("checkcard resalta sólo si está marcada", () => {
     expect(checkCardClasses(false)).toBe("capy-checkcard");
     expect(checkCardClasses(true, "w")).toBe("capy-checkcard capy-checkcard--on w");
+    expect(checkCardClasses(true, "", "radio")).toBe(
+      "capy-checkcard capy-checkcard--radio capy-checkcard--on"
+    );
   });
   it("icon button", () => expect(iconButtonClasses()).toBe("capy-btn capy-btn--icon"));
 });

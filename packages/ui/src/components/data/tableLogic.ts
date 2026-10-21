@@ -182,6 +182,39 @@ export const sortRows = <R>(
     .map((p) => p.row);
 };
 
+/** Lo que `sortRowsByColumn` necesita de una columna (subconjunto de `CapyTableColumn`). */
+export type CapyTableSortColumn<R> = {
+  key: string;
+  sortable?: boolean | undefined;
+  sortValue?: ((row: R) => CapyTableSortValue) | undefined;
+};
+
+/**
+ * Ordena las filas como lo hace la tabla: por `sortValue` de la columna activa o, sin él, por el valor
+ * de la celda (`row[key]`). Sin orden, o si la columna no existe o no es `sortable`, devuelve las mismas
+ * filas (misma referencia). Para paginar del lado del cliente con `manualSort`:
+ * `paginateRows(sortRowsByColumn(rows, columns, sort), page, pageSize)`.
+ */
+export const sortRowsByColumn = <R>(
+  rows: ReadonlyArray<R>,
+  columns: ReadonlyArray<CapyTableSortColumn<R>>,
+  sort: CapyTableSortState | null | undefined,
+  locale?: string
+): ReadonlyArray<R> => {
+  if (!sort) return rows;
+  const col = columns.find((c) => c.key === sort.key);
+  if (!col || !col.sortable) return rows;
+  const getValue = (r: R): CapyTableSortValue =>
+    col.sortValue ? col.sortValue(r) : ((r as Record<string, unknown>)[col.key] as CapyTableSortValue);
+  return sortRows(rows, getValue, sort.direction, locale);
+};
+
+/** Filas de una página (desde 1). Acota la página y el tamaño igual que `computePagination`. */
+export const paginateRows = <R>(rows: ReadonlyArray<R>, page: number, pageSize: number): R[] => {
+  const { from, to } = computePagination({ page, pageSize, total: rows.length });
+  return from === 0 ? [] : rows.slice(from - 1, to);
+};
+
 /** Ciclo del click en un header: sin orden → asc → desc → sin orden. Otra columna arranca en asc. */
 export const nextSortState = (
   current: CapyTableSortState | null | undefined,

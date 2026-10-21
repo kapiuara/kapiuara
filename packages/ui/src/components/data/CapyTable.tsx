@@ -66,7 +66,7 @@ import {
   resizeColumn,
   RESIZE_KEY_STEP,
   selectionState,
-  sortRows,
+  sortRowsByColumn,
   toggleAllIds,
   toggleColumnVisibility,
   toggleId,
@@ -149,11 +149,17 @@ export type CapyTableColumn<T> = CapyTableColumnBase<T> &
   );
 
 /** Opciones de "Exportar CSV". */
-export type CapyTableCsvOptions = {
+export type CapyTableCsvOptions<T = never> = {
   /** Nombre del archivo (se agrega `.csv` si falta). Default `"tabla.csv"`. */
   fileName?: string;
   /** Separador de campos. Default `","`. */
   separator?: string;
+  /**
+   * Filas a exportar en vez de las que muestra la tabla (p. ej. el conjunto completo cuando la tabla
+   * recibe solo una página). Se exportan tal cual, en ese orden; una función se llama al exportar.
+   * Sin esta opción, las filas filtradas y ordenadas que recibe la tabla.
+   */
+  rows?: ReadonlyArray<T> | (() => ReadonlyArray<T>) | undefined;
 };
 
 /** Textos de la tabla (accesibilidad y header de acciones). */
@@ -335,8 +341,11 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   manualFilter?: boolean;
   /** Debounce (ms) del texto con `manualFilter`. Default 300. */
   filterDebounce?: number;
-  /** Botón "Exportar CSV": baja las filas filtradas y ordenadas con las columnas visibles. */
-  exportCsv?: boolean | CapyTableCsvOptions;
+  /**
+   * Botón "Exportar CSV": baja las filas filtradas y ordenadas con las columnas visibles (o las `rows`
+   * de las opciones, para exportar todo cuando la tabla recibe solo una página).
+   */
+  exportCsv?: boolean | CapyTableCsvOptions<T>;
   /**
    * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
@@ -590,14 +599,10 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     );
   }, [rows, visibleColumns, activeFilter, manualFilter]);
 
-  const sortedRows = useMemo<ReadonlyArray<T>>(() => {
-    if (manualSort || !activeSort) return filteredRows;
-    const col = columns.find((c) => c.key === activeSort.key);
-    if (!col || !col.sortable) return filteredRows;
-    const getValue = (r: T): CapyTableSortValue =>
-      col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as CapyTableSortValue);
-    return sortRows(filteredRows, getValue, activeSort.direction, locale);
-  }, [filteredRows, columns, activeSort, manualSort, locale]);
+  const sortedRows = useMemo<ReadonlyArray<T>>(
+    () => (manualSort ? filteredRows : sortRowsByColumn(filteredRows, columns, activeSort, locale)),
+    [filteredRows, columns, activeSort, manualSort, locale]
+  );
 
   /* ---- columnas sticky ---- */
   const lefts = useMemo(
@@ -683,11 +688,13 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     if (el && el.scrollTop > 0) el.scrollTop = 0;
   }, [activeFilter.text, activeFilter.column, ref]);
 
-  /* ---- exportar CSV: filas filtradas y ordenadas, columnas visibles ---- */
-  const csvOptions = typeof exportCsv === "object" ? exportCsv : {};
+  /* ---- exportar CSV: filas filtradas y ordenadas (o `rows` de las opciones), columnas visibles ---- */
+  const csvOptions: CapyTableCsvOptions<T> = typeof exportCsv === "object" ? exportCsv : {};
   const downloadCsv = () => {
     const header = visibleColumns.map(csvHeaderOf);
-    const body = sortedRows.map((r) =>
+    const source = csvOptions.rows;
+    const csvRows = source === undefined ? sortedRows : typeof source === "function" ? source() : source;
+    const body = csvRows.map((r) =>
       visibleColumns.map((c) =>
         c.csvValue ? c.csvValue(r) : c.copyValue ? c.copyValue(r) : readCell(r, c.key)
       )
