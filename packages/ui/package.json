@@ -28,6 +28,8 @@
     "preview": "vite preview --config vite.demo.config.ts",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:visual": "sh visual/run.sh",
+    "test:visual:update": "sh visual/run.sh --update",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
@@ -51,6 +53,7 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/nunito": "^5.3.0",
+    "@playwright/test": "1.63.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/jest-dom": "7.0.1",
     "@testing-library/react": "16.3.3",

@@ -3,3 +3,5 @@ dist-demo
 node_modules
 pnpm-lock.yaml
 *.tsbuildinfo
+playwright-report
+test-results

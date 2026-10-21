@@ -17,5 +17,14 @@
     "types": ["vite/client", "node"],
     "paths": { "@capy/ui": ["./src/index.ts"] }
   },
-  "include": ["src", "demo", "vite.config.ts", "vite.demo.config.ts", "vitest.config.ts", "vitest.setup.ts"]
+  "include": [
+    "src",
+    "demo",
+    "vite.config.ts",
+    "vite.demo.config.ts",
+    "vitest.config.ts",
+    "vitest.setup.ts",
+    "playwright.config.ts",
+    "visual"
+  ]
 }
