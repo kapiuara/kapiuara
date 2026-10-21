@@ -26,6 +26,7 @@ export const ContextMenuDemo = () => {
           items={[
             { label: "Acción uno", onClick: () => {} },
             { label: "Acción dos", onClick: () => {} },
+            { label: "Deshabilitada (sin permiso)", disabled: true, onClick: () => {} },
             { sep: true },
             { label: "Peligrosa", danger: true, onClick: () => {} }
           ]}

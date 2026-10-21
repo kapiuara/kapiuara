@@ -1,6 +1,7 @@
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { joinClasses } from "../rootProps";
+import "./CapyPanelParts.css";
 
 type DivProps = HTMLAttributes<HTMLDivElement>;
 
@@ -33,14 +34,17 @@ export type CapyPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   active?: boolean;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
+  /** Ícono decorativo antes del texto (va en un contenedor `aria-hidden`). */
+  icon?: ReactNode;
   /** Texto del ítem. */
   children: ReactNode;
 };
 
-/** Ítem de navegación del panel contextual. `aria-current` sale de `active`. */
+/** Ítem de navegación del panel contextual. `aria-current` sale de `active`; `icon` va antes del texto. */
 export const CapyPanelItem = ({
   active = false,
   trailing,
+  icon,
   className,
   type = "button",
   children,
@@ -52,7 +56,16 @@ export const CapyPanelItem = ({
     className={joinClasses("capy-ctxitem", active && "capy-ctxitem--on", className)}
     aria-current={active ? "page" : undefined}
   >
-    {children}
+    {icon == null || icon === false ? (
+      children
+    ) : (
+      <span className="capy-ctxitem__lead">
+        <span className="capy-ctxitem__icon" aria-hidden="true">
+          {icon}
+        </span>
+        <span className="capy-ctxitem__label">{children}</span>
+      </span>
+    )}
     {trailing}
   </button>
 );

@@ -5,6 +5,7 @@ import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
 import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** `className`/`style`/`id` van al contenedor del panel (`.capy-ctxslot`), no al backdrop móvil. */
 export type CapyContextSlotProps = CapyRootProps & {
@@ -25,7 +26,7 @@ export type CapyContextSlotProps = CapyRootProps & {
   /** Nombre accesible del `<aside>` del panel; gana sobre `labels.region`. */
   "aria-label"?: string;
   /** Textos de plegar/desplegar. */
-  labels?: Partial<CapyContextSlotLabels>;
+  labels?: CapyLabelsOverride<CapyContextSlotLabels> | undefined;
 };
 
 /**

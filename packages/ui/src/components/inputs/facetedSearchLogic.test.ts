@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   facetKeyAction,
   facetMenuItems,
+  facetOptionName,
+  isDateFacet,
   moveActive,
+  parseDateRangeValue,
+  toDateRangeValue,
   toDateValue,
   type CapyFacet
 } from "./facetedSearchLogic";
@@ -42,6 +46,9 @@ describe("facetMenuItems", () => {
   });
   it("faceta de fecha pendiente: no hay lista (el valor lo da el date picker)", () => {
     expect(facetMenuItems(facets, fecha, "")).toEqual([]);
+  });
+  it("faceta de rango pendiente: tampoco hay lista (decide el calendario de rango)", () => {
+    expect(facetMenuItems(facets, { ...fecha, kind: "dateRange" }, "")).toEqual([]);
   });
   it("lista sin opciones: vacía", () => {
     expect(facetMenuItems(facets, { ...estado, options: undefined }, "")).toEqual([]);
@@ -95,5 +102,35 @@ describe("toDateValue", () => {
   it("fecha local como yyyy-mm-dd", () => {
     expect(toDateValue(new Date(2026, 0, 5, 23, 30))).toBe("2026-01-05");
     expect(toDateValue(new Date(2026, 11, 31))).toBe("2026-12-31");
+  });
+});
+
+describe("toDateRangeValue / parseDateRangeValue", () => {
+  it("rango local como yyyy-mm-dd/yyyy-mm-dd y vuelta", () => {
+    const value = toDateRangeValue(new Date(2026, 2, 1, 22), new Date(2026, 2, 15));
+    expect(value).toBe("2026-03-01/2026-03-15");
+    expect(parseDateRangeValue(value)).toEqual({ from: "2026-03-01", to: "2026-03-15" });
+  });
+  it("un valor sin forma de rango: null", () => {
+    expect(parseDateRangeValue("2026-03-01")).toBe(null);
+    expect(parseDateRangeValue("true")).toBe(null);
+  });
+});
+
+describe("facetOptionName", () => {
+  it("sin count: el label; con count (incluido 0): label, count", () => {
+    expect(facetOptionName({ value: "p", label: "Pendiente" })).toBe("Pendiente");
+    expect(facetOptionName({ value: "p", label: "Pendiente", count: 4 })).toBe("Pendiente, 4");
+    expect(facetOptionName({ value: "p", label: "Pendiente", count: 0 })).toBe("Pendiente, 0");
+  });
+});
+
+describe("isDateFacet", () => {
+  it("fecha y rango se eligen en calendario; lista, flag y nada no", () => {
+    expect(isDateFacet(fecha)).toBe(true);
+    expect(isDateFacet({ ...fecha, kind: "dateRange" })).toBe(true);
+    expect(isDateFacet(estado)).toBe(false);
+    expect(isDateFacet(urgente)).toBe(false);
+    expect(isDateFacet(null)).toBe(false);
   });
 });

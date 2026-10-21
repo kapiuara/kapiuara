@@ -19,7 +19,7 @@ export type UsePlacementOptions = CapyPlacePopoverOptions & {
   /** El elemento flotante: se mide (`offsetWidth/Height`) y se observa su tamaño. */
   floatingRef: RefObject<HTMLElement | null>;
   /** Tamaño a usar mientras no hay medida (o siempre, con `measure: false`). */
-  estimate?: CapyPopoverSize;
+  estimate?: CapyPopoverSize | undefined;
   /** Medir el elemento flotante. Default `true`. */
   measure?: boolean;
   /**

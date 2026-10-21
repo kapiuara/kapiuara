@@ -10,10 +10,10 @@ export const annotationClasses = ({
   clickable = false,
   className = ""
 }: {
-  underline?: CapyAnnotationUnderline;
-  tone?: CapyAnnotationTone;
-  clickable?: boolean;
-  className?: string;
+  underline?: CapyAnnotationUnderline | undefined;
+  tone?: CapyAnnotationTone | undefined;
+  clickable?: boolean | undefined;
+  className?: string | undefined;
 } = {}): string =>
   [
     "capy-annotation",

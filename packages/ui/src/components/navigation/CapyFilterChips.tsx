@@ -9,6 +9,7 @@ import {
 import "./CapyFilterChips.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyFilterChipsLabels = {
   /** Nombre accesible del grupo. */
@@ -34,7 +35,7 @@ export type CapyFilterChipsProps<Id extends string = string> = Omit<
   /** Tamaño de los chips. */
   size?: "sm" | "md";
   /** Textos fijos (clave `filterChips`). */
-  labels?: Partial<CapyFilterChipsLabels>;
+  labels?: CapyLabelsOverride<CapyFilterChipsLabels> | undefined;
 };
 
 /**

@@ -11,6 +11,13 @@ const TABS: CapyTabItem[] = [
   { id: "plan", label: "Plan de estudio" }
 ];
 
+const TABS_COUNT: CapyTabItem[] = [
+  { id: "datos", label: "Datos" },
+  { id: "adjuntos", label: "Adjuntos", count: 3 },
+  { id: "actividad", label: "Actividad", count: 12 },
+  { id: "pendientes", label: "Pendientes", count: 0 }
+];
+
 const TABS_ICON: CapyTabItem[] = [
   { id: "panel", label: "Panel", icon: <LayoutDashboard size={14} /> },
   { id: "docs", label: "Documentos", icon: <FileText size={14} /> },
@@ -20,6 +27,7 @@ const TABS_ICON: CapyTabItem[] = [
 export const TabsBreadcrumbDemo = () => {
   const [tab, setTab] = useState("resumen");
   const [tabIcon, setTabIcon] = useState("panel");
+  const [tabCount, setTabCount] = useState("datos");
   const [last, setLast] = useState("");
 
   return (
@@ -34,6 +42,18 @@ export const TabsBreadcrumbDemo = () => {
 
       <DemoCard title="CapyTabs · con ícono">
         <CapyTabs tabs={TABS_ICON} value={tabIcon} onChange={setTabIcon} aria-label="Vistas" />
+      </DemoCard>
+
+      <DemoCard title="CapyTabs · con contador">
+        <CapyTabs
+          tabs={TABS_COUNT}
+          value={tabCount}
+          onChange={setTabCount}
+          aria-label="Secciones del trámite"
+        />
+        <p className="demo-doc">
+          <code>count</code> pinta una píldora tras el label; el nombre accesible queda «Adjuntos 3».
+        </p>
       </DemoCard>
 
       <DemoCard title="CapyBreadcrumb">

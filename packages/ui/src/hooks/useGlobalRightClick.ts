@@ -9,9 +9,9 @@ import {
 
 export type UseGlobalRightClickOptions = {
   /** Doble click derecho (sin arrastrar) → posición para abrir el menú del sistema. */
-  onMenu?: (x: number, y: number) => void;
+  onMenu?: ((x: number, y: number) => void) | undefined;
   /** Desactivá la mecánica completa (incluida la supresión del menú nativo). */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
 };
 
 /**

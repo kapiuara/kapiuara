@@ -1,14 +1,34 @@
 export type CapyToastVariant = "success" | "error" | "info" | "warning";
 
+/** Botón de acción dentro de un toast ("Ver trámite", "Deshacer"). Al hacer click corre `onClick` y cierra el toast. */
+export type CapyToastAction = {
+  /** Texto del botón. */
+  label: string;
+  /** Qué hace la acción; después el toast se cierra. */
+  onClick: () => void;
+};
+
+/** Opciones de un toast (segundo argumento de `capyToast.success(…)` y compañía). */
+export type CapyToastOptions = {
+  /** Milisegundos hasta que se cierra solo (default `TOAST_DEFAULT_DURATION`, o `TOAST_ACTION_DURATION` con `action`). */
+  duration?: number | undefined;
+  /** Botón de acción del toast. */
+  action?: CapyToastAction | undefined;
+};
+
 export type CapyToastItem = {
   id: number;
   variant: CapyToastVariant;
   message: string;
+  /** Acción opcional (botón dentro del toast). */
+  action?: CapyToastAction;
   /** true durante la animación de salida. */
   leaving: boolean;
 };
 
 export const TOAST_DEFAULT_DURATION = 2800;
+/** Duración por defecto de un toast con acción: más larga, para que dé tiempo a llegar al botón. */
+export const TOAST_ACTION_DURATION = 6000;
 /**
  * Red de seguridad de la salida. El toast se elimina en el `animationend` de `capy-toast-out`
  * (dura `--capy-dur-fast`, así que el tiempo real sale del token); este timer solo actúa si ese
@@ -21,7 +41,8 @@ export const TOAST_MAX = 6;
 export type CapyToastStore = {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => readonly CapyToastItem[];
-  push: (variant: CapyToastVariant, message: string, duration?: number) => number;
+  /** Agrega un toast; el tercer argumento es la duración en ms (firma corta) o las opciones. Devuelve el id. */
+  push: (variant: CapyToastVariant, message: string, options?: number | CapyToastOptions) => number;
   dismiss: (id: number) => void;
   /** Elimina un toast que ya está saliendo (llamalo en el `animationend` de su salida). */
   remove: (id: number) => void;
@@ -56,11 +77,14 @@ export const createToastStore = ({
     emit();
   };
 
-  const push: CapyToastStore["push"] = (variant, message, duration = TOAST_DEFAULT_DURATION) => {
+  const push: CapyToastStore["push"] = (variant, message, options) => {
+    const { duration, action }: CapyToastOptions =
+      typeof options === "number" ? { duration: options } : (options ?? {});
     const id = ++seq;
-    items = [{ id, variant, message, leaving: false }, ...items].slice(0, TOAST_MAX);
+    const item: CapyToastItem = { id, variant, message, leaving: false, ...(action ? { action } : {}) };
+    items = [item, ...items].slice(0, TOAST_MAX);
     emit();
-    setTimeout(() => dismiss(id), duration);
+    setTimeout(() => dismiss(id), duration ?? (action ? TOAST_ACTION_DURATION : TOAST_DEFAULT_DURATION));
     return id;
   };
 
@@ -80,11 +104,16 @@ export const createToastStore = ({
 
 export const toastStore = createToastStore();
 
-/** API imperativa: `capyToast.success("Guardado")` → id. */
+/**
+ * API imperativa: `capyToast.success("Guardado")` → id. El segundo argumento es la duración en ms o
+ * las opciones: `capyToast.success("Trámite creado", { action: { label: "Ver trámite", onClick } })`.
+ */
 export const capyToast = {
-  success: (message: string, duration?: number) => toastStore.push("success", message, duration),
-  error: (message: string, duration?: number) => toastStore.push("error", message, duration),
-  info: (message: string, duration?: number) => toastStore.push("info", message, duration),
-  warning: (message: string, duration?: number) => toastStore.push("warning", message, duration),
+  success: (message: string, options?: number | CapyToastOptions) =>
+    toastStore.push("success", message, options),
+  error: (message: string, options?: number | CapyToastOptions) => toastStore.push("error", message, options),
+  info: (message: string, options?: number | CapyToastOptions) => toastStore.push("info", message, options),
+  warning: (message: string, options?: number | CapyToastOptions) =>
+    toastStore.push("warning", message, options),
   dismiss: (id: number) => toastStore.dismiss(id)
 };

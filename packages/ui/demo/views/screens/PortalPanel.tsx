@@ -11,7 +11,7 @@ import { bucketCount } from "../mock/portal";
 import type { ScreenCtx } from "./shared";
 import "./screens.css";
 
-const Count = ({ n, tone }: { n: number; tone?: "warning" | "danger" }) => (
+const Count = ({ n, tone }: { n: number; tone?: "warning" | "danger" | undefined }) => (
   <CapyBadge size="sm" variant={tone ?? "neutral"}>
     {n}
   </CapyBadge>

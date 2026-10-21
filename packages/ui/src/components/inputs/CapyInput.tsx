@@ -17,25 +17,27 @@ import { useCapyInputGroup } from "./CapyInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
+import "./inputsExtra.css";
 
 export type CapyInputSize = "sm" | "md" | "lg";
 
 /** Props propias de Suave, comunes a input y textarea. */
 type CapyInputOwnProps = {
   /** Escala de control compartida con botones y selects. */
-  size?: CapyInputSize;
+  size?: CapyInputSize | undefined;
   /** Validación: borde verde (`ok`) o rojo (`err`). */
-  status?: CapyFieldStatus;
+  status?: CapyFieldStatus | undefined;
   /** Angosto y centrado (notas, cantidades en celdas). */
-  num?: boolean;
+  num?: boolean | undefined;
   /** Etiqueta. Si hay `label` o `help`, el control se envuelve en un `CapyField`. */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** Agrega el asterisco de obligatorio a la etiqueta. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Ayuda / mensaje de error bajo el control (toma el color de `status`). */
-  help?: ReactNode;
+  help?: ReactNode | undefined;
   /** Clase del `CapyField` contenedor (si lo hay). `className` va al control. */
-  fieldClassName?: string;
+  fieldClassName?: string | undefined;
 };
 
 /** Textos fijos del input (prop `labels`). */
@@ -63,8 +65,14 @@ type CapyInputAdornmentProps = {
   clearable?: boolean;
   /** Avisa que se limpió (además del `onChange`). */
   onClear?: () => void;
+  /**
+   * Atajo de teclado que enfoca el campo (`"/"`, `"Control+K"`), dibujado como `<kbd>` al final mientras el
+   * campo está vacío y anunciado con `aria-keyshortcuts`. Sólo presentación: la app registra la tecla
+   * (p. ej. con `useHotkey`).
+   */
+  shortcut?: string | undefined;
   /** Textos fijos (botón de limpiar). */
-  labels?: Partial<CapyInputLabels>;
+  labels?: CapyLabelsOverride<CapyInputLabels> | undefined;
 };
 
 /**
@@ -102,7 +110,12 @@ export const inputClasses = ({
   status,
   num = false,
   className = ""
-}: { size?: CapyInputSize; status?: CapyFieldStatus; num?: boolean; className?: string } = {}): string =>
+}: {
+  size?: CapyInputSize | undefined;
+  status?: CapyFieldStatus | undefined;
+  num?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   [
     "capy-input",
     size !== "md" && `capy-input--${size}`,
@@ -137,6 +150,7 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
     suffix,
     clearable,
     onClear,
+    shortcut,
     labels,
     ref: refProp,
     ...rest
@@ -147,7 +161,7 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
   const tx = useLabels("input", DEFAULT_INPUT_LABELS, labels);
   // Dentro de un `CapyInputGroup` sin tamaño propio, toma el del grupo.
   const size = resolveGroupSize(sizeProp, useCapyInputGroup()?.size);
-  const adorned = !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable });
+  const adorned = !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable, shortcut });
   const inputRef = useRef<HTMLInputElement | null>(null);
   const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;
   // No controlado: se sigue si hay texto para mostrar el botón de limpiar.
@@ -221,6 +235,7 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
         ref={setRefs}
         {...inputRest}
         {...a11y}
+        aria-keyshortcuts={inputRest["aria-keyshortcuts"] ?? (shortcut || undefined)}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           setInnerFilled(hasValue(e.target.value));
           inputRest.onChange?.(e);
@@ -241,6 +256,11 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
         >
           <X aria-hidden="true" />
         </button>
+      )}
+      {shortcut && !filled && (
+        <kbd className="capy-inputbox__kbd" aria-hidden="true">
+          {shortcut}
+        </kbd>
       )}
       {present(endIcon) && (
         <span className="capy-inputbox__icon" aria-hidden="true">
@@ -271,7 +291,8 @@ const CapyInputImpl = (props: CapyInputProps | CapyTextareaProps) => {
 /**
  * Campo de texto de Suave (`.capy-input`). `<input>` por defecto; con `multiline` es un `<textarea>`.
  * Con `label` / `help` se envuelve en un `CapyField` y conecta label, ayuda y `aria-invalid`.
- * Adornos opcionales (`startIcon`, `endIcon`, `prefix`, `suffix`, `clearable`): ver `CapyInputAdornmentProps`.
+ * Adornos opcionales (`startIcon`, `endIcon`, `prefix`, `suffix`, `clearable`, `shortcut`): ver
+ * `CapyInputAdornmentProps`.
  */
 export const CapyInput = CapyInputImpl as CapyInputComponent;
 CapyInput.displayName = "CapyInput";

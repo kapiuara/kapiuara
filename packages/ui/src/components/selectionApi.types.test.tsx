@@ -1,6 +1,8 @@
 import { createRef } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { CapyTable, type CapyTableColumn } from "./data/CapyTable";
+import { CapyAnnotation } from "./display/CapyAnnotation";
+import { CapyProgress } from "./feedback/CapyProgress";
 import { CapyAutocomplete } from "./inputs/CapyAutocomplete";
 import { CapyRail, type CapyRailItem } from "./layout/CapyRail";
 import { CapyAccordion, type CapyAccordionItem } from "./navigation/CapyAccordion";
@@ -11,6 +13,8 @@ import { CapyPanelGroup, type CapyPanelGroupItem } from "./navigation/CapyPanelG
 import { CapyTabs, type CapyTabItem } from "./navigation/CapyTabs";
 import { CapyTree } from "./navigation/CapyTree";
 import type { CapyTreeNode } from "./navigation/treeLogic";
+import { CapyModal } from "./overlays/CapyModal";
+import { CapySplitModal } from "./overlays/CapySplitModal";
 
 // Test de tipos de la API de selección: lo verifica `tsc --noEmit` (pnpm typecheck). Cada
 // `@ts-expect-error` falla la compilación si el error que espera deja de existir. No se monta nada.
@@ -176,8 +180,23 @@ describe("props duplicadas de las nativas eliminadas", () => {
       <CapyBreadcrumb key="3" items={[]} ariaLabel="Ruta" />,
       // @ts-expect-error `ref` ya llega al input.
       <CapyAutocomplete key="4" value="" onChange={() => {}} options={[]} inputRef={ref} />,
-      <CapyAutocomplete key="5" value="" onChange={() => {}} options={[]} ref={ref} />
+      <CapyAutocomplete key="5" value="" onChange={() => {}} options={[]} ref={ref} />,
+      // @ts-expect-error usa `aria-label`.
+      <CapyProgress key="6" value={10} ariaLabel="Avance" />,
+      // @ts-expect-error usa `aria-label`.
+      <CapyAnnotation key="7" info="i" ariaLabel="Nombre">
+        t
+      </CapyAnnotation>,
+      <CapyProgress key="8" value={10} aria-label="Avance" />,
+      // @ts-expect-error usa `aria-label`.
+      <CapyModal key="9" open onClose={() => {}} ariaLabel="Ficha" />,
+      // @ts-expect-error usa `aria-labelledby`.
+      <CapyModal key="10" open onClose={() => {}} ariaLabelledBy="t" />,
+      // @ts-expect-error usa `aria-label`.
+      <CapySplitModal key="11" open onClose={() => {}} ariaLabel="Ficha" />,
+      <CapyModal key="12" open onClose={() => {}} aria-label="Ficha" aria-labelledby="t" />,
+      <CapySplitModal key="13" open onClose={() => {}} aria-label="Ficha" />
     ];
-    expect(els).toHaveLength(5);
+    expect(els).toHaveLength(13);
   });
 });

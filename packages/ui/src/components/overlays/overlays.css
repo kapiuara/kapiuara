@@ -120,6 +120,13 @@
   cursor: default;
   user-select: none;
 }
+/* Ítem disabled: más específico que las bases (anidadas en .capy-suave), también sobre is-danger. */
+.capy-suave .capy-ctxmenu .capy-ctxmenu__item.is-disabled,
+.capy-suave .capy-ctxmenu .capy-ctxmenu__item.is-disabled:hover {
+  background: transparent;
+  color: var(--capy-muted);
+  cursor: not-allowed;
+}
 .capy-menubtn__menu .capy-ctxmenu__item:focus-visible {
   outline: none;
   background: var(--capy-surface);

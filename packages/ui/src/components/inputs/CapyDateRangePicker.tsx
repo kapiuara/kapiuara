@@ -25,6 +25,7 @@ import { CapyCalendarGrid } from "./CapyCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./CapyDatePicker.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type { CapyDateRange };
 
@@ -39,32 +40,32 @@ export const DEFAULT_DATE_RANGE_LABELS: CapyDateRangePickerLabels = {
 
 export type CapyDateRangePickerProps = {
   /** Rango actual (`from`/`to`). Se re-sincroniza cada vez que cambia (componente controlado). */
-  value?: CapyDateRange;
+  value?: CapyDateRange | undefined;
   /** Se llama con el rango completo (al elegir la segunda fecha o al tipear) o vacío al borrar. */
-  onChange?: (value: CapyDateRange) => void;
+  onChange?: ((value: CapyDateRange) => void) | undefined;
   /** Texto de ejemplo del campo. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Deshabilita el campo y el botón del calendario. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
-  id?: string;
+  id?: string | undefined;
   /**
    * Nombre para formularios nativos: dos `<input type="hidden">`, `name.from` y `name.to`, con cada punta en
    * `yyyy-mm-dd` (vacías sin rango). El campo de texto no lleva `name`.
    */
-  name?: string;
+  name?: string | undefined;
   /** Clase del envoltorio (campo + calendario). */
-  className?: string;
+  className?: string | undefined;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Textos del calendario y de la pista. */
-  labels?: Partial<CapyDateRangePickerLabels>;
+  labels?: CapyLabelsOverride<CapyDateRangePickerLabels> | undefined;
   /** Ref al `<input>` de texto. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
-  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
 };
 
 const rangeKey = (r: CapyDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTime() ?? ""}`;

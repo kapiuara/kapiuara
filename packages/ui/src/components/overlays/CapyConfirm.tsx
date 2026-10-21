@@ -5,6 +5,7 @@ import { CapyModal } from "./CapyModal";
 import "./CapyConfirm.css";
 import type { CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyConfirmVariant = "danger" | "warning" | "success" | "info" | "question";
 
@@ -39,24 +40,24 @@ export type CapyConfirmProps = CapyRootProps & {
   /** Muestra u oculta el diálogo (controlado). */
   open: boolean;
   /** danger (default) · warning · success · info · question: define ícono, color y label por defecto. */
-  variant?: CapyConfirmVariant;
+  variant?: CapyConfirmVariant | undefined;
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título (qué se va a hacer, consecuencias). */
-  message?: ReactNode;
+  message?: ReactNode | undefined;
   /** Default según `variant` (`labels.<variant>`: Eliminar / Continuar / Aceptar / Aceptar / Sí). */
-  confirmLabel?: string;
+  confirmLabel?: string | undefined;
   /** Gana sobre `labels.cancel` ("Cancelar"). */
-  cancelLabel?: string;
+  cancelLabel?: string | undefined;
   /** Textos fijos (clave `confirm`). */
-  labels?: Partial<CapyConfirmLabels>;
+  labels?: CapyLabelsOverride<CapyConfirmLabels> | undefined;
   /**
    * Acción en curso: spinner en el botón de confirmar, los dos botones deshabilitados y ningún
    * cierre (Escape, fondo, X). Default false.
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Error a mostrar dentro del diálogo (`role="alert"`), p. ej. el de una acción que falló. */
-  error?: ReactNode;
+  error?: ReactNode | undefined;
   /** Click en el botón de confirmar. */
   onConfirm: () => void;
   /** Pedido de cierre: Cancelar, X, Escape o click en el fondo. El padre pone `open={false}`. */
@@ -99,7 +100,7 @@ export const CapyConfirm = ({
       id={id}
       size="sm"
       hideHeader
-      ariaLabelledBy={titleId}
+      aria-labelledby={titleId}
       open
       onClose={requestClose}
       closeOnEscape={!loading}

@@ -1,7 +1,7 @@
 import { useId, type CSSProperties, type ReactElement, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { modalClasses } from "./dialogUtils";
+import { dialogNameProps, modalClasses } from "./dialogUtils";
 import type { CapyModalProps } from "./CapyModal";
 import {
   resolveAsideWidth,
@@ -13,6 +13,7 @@ import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDia
 import "./CapyModal.css";
 import "./CapySplitModal.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapySplitModalAside = {
   /** Controlled visibility of the aside. */
@@ -41,7 +42,7 @@ export type CapySplitModalProps = Omit<CapyModalProps, "labels"> & {
   /** Panel lateral acoplado a la tarjeta principal (visibilidad, contenido, lado y ancho). */
   aside?: CapySplitModalAside;
   /** Textos fijos (clave `splitModal`): la X principal (sin `closeLabel`) y la del panel lateral. */
-  labels?: Partial<CapySplitModalLabels>;
+  labels?: CapyLabelsOverride<CapySplitModalLabels> | undefined;
 };
 
 /**
@@ -70,8 +71,8 @@ const SplitModalDialog = ({
   closeOnEscape = true,
   closeLabel: closeLabelProp,
   labels,
-  ariaLabel,
-  ariaLabelledBy,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   aside
 }: Omit<CapySplitModalProps, "open">) => {
   const titleId = useId();
@@ -83,7 +84,6 @@ const SplitModalDialog = ({
   const root = getPortalRoot();
   if (!root) return null;
 
-  const label = ariaLabel ?? (typeof title === "string" ? title : undefined);
   const asideOpen = aside?.open === true;
   const side = aside?.side ?? "left";
 
@@ -157,8 +157,13 @@ const SplitModalDialog = ({
       ref={ref}
       className="capy-modal-overlay capy-modal-dialog"
       aria-modal="true"
-      aria-labelledby={hideHeader ? ariaLabelledBy : titleId}
-      aria-label={hideHeader && !ariaLabelledBy ? label : undefined}
+      {...dialogNameProps({
+        titleId,
+        title,
+        hideHeader,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledBy
+      })}
       {...dialogProps}
       {...backdrop}
     >

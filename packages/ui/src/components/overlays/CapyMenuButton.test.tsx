@@ -46,6 +46,34 @@ describe("CapyMenuButton (DOM)", () => {
     expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveFocus();
   });
 
+  it("un ítem disabled anuncia aria-disabled, no se ejecuta ni cierra y las flechas lo saltean", async () => {
+    const onArchive = vi.fn();
+    const { user } = renderSuave(
+      <CapyMenuButton
+        label="Acciones"
+        items={[
+          { label: "Editar" },
+          { label: "Archivar", disabled: true, onClick: onArchive },
+          { label: "Eliminar" }
+        ]}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Acciones" }));
+    const archive = screen.getByRole("menuitem", { name: "Archivar" });
+    expect(archive).toHaveAttribute("aria-disabled", "true");
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveFocus();
+    await user.click(archive);
+    expect(onArchive).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    // Con el foco en el ítem deshabilitado (el click lo enfoca), Enter y Space tampoco lo ejecutan.
+    archive.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onArchive).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+  });
+
   it("Escape cierra y devuelve el foco al disparador", async () => {
     const { user, trigger } = setup();
     await user.click(trigger);

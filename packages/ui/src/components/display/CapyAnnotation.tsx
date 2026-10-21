@@ -22,12 +22,12 @@ import { joinIds } from "../inputs/fieldLogic";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`, handlers de mouse…) van al término resaltado (el `<span>`/`<button>`
- * que lleva `className`); el foco, el teclado, `onClick` y el nombre (`ariaLabel`) son propios. Un `aria-describedby`
+ * que lleva `className`); el foco, el teclado, `onClick` y el nombre (`aria-label`) van al término. Un `aria-describedby`
  * propio se suma al del popover.
  */
 export type CapyAnnotationProps = Omit<
   HTMLAttributes<HTMLElement>,
-  "children" | "onClick" | "onKeyDown" | "onFocus" | "onBlur" | "tabIndex" | "popover" | "aria-label"
+  "children" | "onClick" | "onKeyDown" | "onFocus" | "onBlur" | "tabIndex" | "popover"
 > & {
   /** El término resaltado (inline). */
   children: ReactNode;
@@ -46,8 +46,6 @@ export type CapyAnnotationProps = Omit<
    * Cierra con click afuera, Escape o al salir de ambos. Default false (hint efímero, sin eventos de mouse).
    */
   interactive?: boolean;
-  /** Etiqueta accesible si `info`/children no alcanzan. */
-  ariaLabel?: string;
 };
 
 const POP_GAP = 8;
@@ -65,7 +63,7 @@ export function CapyAnnotation({
   popover,
   interactive = false,
   className,
-  ariaLabel,
+  "aria-label": ariaLabel,
   ...rest
 }: CapyAnnotationProps) {
   const id = useId();
@@ -150,7 +148,7 @@ export function CapyAnnotation({
     className: classes,
     onKeyDown,
     onClick,
-    // Sólo si se pasa: un aria-label nativo que llegue igual (atributo con guion en JSX) no se borra.
+    // Sólo si se pasa: sin él, el término no lleva un aria-label vacío.
     ...(ariaLabel !== undefined && { "aria-label": ariaLabel }),
     "data-dismissed": dismissed ? "" : undefined
   };

@@ -3,8 +3,8 @@ import type { AriaAttributes, Ref } from "react";
 /** Lo que un `CapyField` le pasa al control que tiene adentro. */
 export type CapyFieldContextValue = {
   controlId: string;
-  labelId?: string;
-  helpId?: string;
+  labelId?: string | undefined;
+  helpId?: string | undefined;
   required: boolean;
   invalid: boolean;
 };
@@ -22,9 +22,9 @@ export const fieldIds = ({
   helpId,
   hasHelp
 }: {
-  htmlFor?: string;
+  htmlFor?: string | undefined;
   autoId: string;
-  helpId?: string;
+  helpId?: string | undefined;
   hasHelp: boolean;
 }): { controlId: string; labelId: string; helpId?: string } => {
   const controlId = htmlFor ?? autoId;
@@ -43,12 +43,12 @@ export const fieldIds = ({
 export const fieldControlProps = (
   ctx: CapyFieldContextValue | null,
   own: {
-    id?: string;
-    describedBy?: string;
-    invalid?: boolean;
-    required?: boolean;
-    labelable?: boolean;
-    ariaLabel?: string;
+    id?: string | undefined;
+    describedBy?: string | undefined;
+    invalid?: boolean | undefined;
+    required?: boolean | undefined;
+    labelable?: boolean | undefined;
+    ariaLabel?: string | undefined;
   }
 ) => ({
   id: own.id ?? ctx?.controlId,
@@ -66,13 +66,13 @@ export const fieldControlProps = (
 export const nativeFieldProps = (
   ctx: CapyFieldContextValue | null,
   own: {
-    id?: string;
-    describedBy?: string;
-    invalid?: boolean;
-    required?: boolean;
-    ariaInvalid?: AriaAttributes["aria-invalid"];
-    ariaRequired?: AriaAttributes["aria-required"];
-    takeId?: boolean;
+    id?: string | undefined;
+    describedBy?: string | undefined;
+    invalid?: boolean | undefined;
+    required?: boolean | undefined;
+    ariaInvalid?: AriaAttributes["aria-invalid"] | undefined;
+    ariaRequired?: AriaAttributes["aria-required"] | undefined;
+    takeId?: boolean | undefined;
   }
 ) => {
   const base = fieldControlProps(ctx, {

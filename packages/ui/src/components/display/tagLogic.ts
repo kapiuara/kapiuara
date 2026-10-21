@@ -4,11 +4,11 @@ export type CapyTagTone = "neutral" | "primary" | "success" | "info" | "warning"
 export type CapyTagSize = "sm" | "md";
 
 export type CapyTagClassesInput = {
-  tone?: CapyTagTone;
-  size?: CapyTagSize;
+  tone?: CapyTagTone | undefined;
+  size?: CapyTagSize | undefined;
   /** Tiene botón de quitar: reserva el espacio del borde derecho. */
-  removable?: boolean;
-  className?: string;
+  removable?: boolean | undefined;
+  className?: string | undefined;
 };
 
 /** Clases de un tag. */

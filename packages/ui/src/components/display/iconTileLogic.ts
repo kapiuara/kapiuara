@@ -17,7 +17,11 @@ export const iconTileClasses = ({
   tone = "primary",
   soft = false,
   className = ""
-}: { tone?: CapyIconTileTone; soft?: boolean; className?: string } = {}): string =>
+}: {
+  tone?: CapyIconTileTone | undefined;
+  soft?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   ["capy-icontile", `capy-icontile--${tone}`, soft && "capy-icontile--soft", className]
     .filter(Boolean)
     .join(" ");

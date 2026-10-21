@@ -91,6 +91,21 @@ describe("CapyModal (DOM)", () => {
     expect(screen.getByRole("dialog", { name: "Bloqueante" })).toHaveAttribute("open");
   });
 
+  it("aria-label y aria-labelledby nativos nombran al diálogo", () => {
+    const { rerender } = renderSuave(
+      <CapyModal open title="Ficha" aria-label="Ficha del alumno" onClose={() => {}}>
+        <p>Contenido</p>
+      </CapyModal>
+    );
+    expect(screen.getByRole("dialog", { name: "Ficha del alumno" })).toBeInTheDocument();
+    rerender(
+      <CapyModal open hideHeader aria-labelledby="propio" onClose={() => {}}>
+        <h2 id="propio">Encabezado propio</h2>
+      </CapyModal>
+    );
+    expect(screen.getByRole("dialog", { name: "Encabezado propio" })).toBeInTheDocument();
+  });
+
   it("hideHeader usa aria-label con el título", () => {
     renderSuave(
       <CapyModal open title="Vista previa" hideHeader onClose={() => {}}>

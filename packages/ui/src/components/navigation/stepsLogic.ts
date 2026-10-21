@@ -1,0 +1,39 @@
+/** Estado de un paso de `CapySteps`. */
+export type CapyStepStatus = "complete" | "current" | "upcoming" | "error";
+
+/** Disposición de `CapySteps`. */
+export type CapyStepsOrientation = "vertical" | "horizontal";
+
+/** Tamaño de `CapySteps`. */
+export type CapyStepsSize = "sm" | "md";
+
+export type ResolvedSteps = {
+  /** Estado final de cada paso, en el orden de entrada. */
+  statuses: CapyStepStatus[];
+  /** Índice que lleva `aria-current="step"` (-1 si ninguno). */
+  currentIndex: number;
+};
+
+/**
+ * Estados de los pasos. Con `current` (id existente): antes = completo, ese = en curso, después =
+ * pendiente. El `status` explícito de un paso gana, salvo `"current"` en otro paso que no es `current`:
+ * hay un solo paso en curso (el que lleva `aria-current`), así que ese se resuelve por posición. Sin
+ * `current` (o con uno que no existe) sólo cuentan los explícitos y el resto queda pendiente; el paso
+ * actual es el primero en curso.
+ */
+export const resolveSteps = <Id extends string>(
+  steps: readonly { id: Id; status?: CapyStepStatus | undefined }[],
+  current: Id | undefined
+): ResolvedSteps => {
+  const at = current === undefined ? -1 : steps.findIndex((s) => s.id === current);
+  const statuses = steps.map((s, i): CapyStepStatus => {
+    if (s.status && !(s.status === "current" && at >= 0 && i !== at)) return s.status;
+    if (at < 0) return "upcoming";
+    return i < at ? "complete" : i === at ? "current" : "upcoming";
+  });
+  return { statuses, currentIndex: at >= 0 ? at : statuses.indexOf("current") };
+};
+
+/** Clases de la lista. Pura y exportada para testear. */
+export const stepsClasses = (orientation: CapyStepsOrientation, size: CapyStepsSize): string =>
+  `capy-steps capy-steps--${orientation}${size === "sm" ? " capy-steps--sm" : ""}`;

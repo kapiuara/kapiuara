@@ -1,5 +1,5 @@
 /** Lo mínimo que la lógica necesita de un paso. */
-export type WizardStepLike = { validate?: () => boolean };
+export type WizardStepLike = { validate?: (() => boolean) | undefined };
 
 export type WizardAdvance = "blocked" | "next" | "finish";
 

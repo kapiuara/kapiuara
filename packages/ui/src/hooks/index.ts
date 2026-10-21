@@ -72,5 +72,12 @@ export { createOnlineStore, readOnline, SERVER_ONLINE_STATUS } from "./onlineSta
 export type { OnlineEventTarget, OnlineStatus, OnlineStore, OnlineStoreOptions } from "./onlineStatusLogic";
 
 export { useObjectUrl } from "./useObjectUrl";
-export { downloadBlob, fileKind, fileNameFromContentDisposition, fileNameFromUrl } from "./downloadLogic";
+export {
+  downloadBlob,
+  fileKind,
+  fileNameFromContentDisposition,
+  fileNameFromUrl,
+  formatFileSize
+} from "./downloadLogic";
 export type { CapyFileKind } from "./downloadLogic";
+export { formatDate, formatRelativeTime, isoDateTime } from "./dateFormat";

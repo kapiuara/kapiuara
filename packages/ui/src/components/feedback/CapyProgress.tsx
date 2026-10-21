@@ -12,9 +12,9 @@ export type CapyProgressSize = "sm" | "md" | "lg";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor; el `role="progressbar"` y su
- * nombre son del indicador: se nombra con `label` o `ariaLabel` (por eso `aria-label` nativo no se acepta).
+ * nombre son del indicador: se nombra con `label` o, si no hay, con `aria-label` (que va al indicador, no al contenedor).
  */
-export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "aria-label"> & {
+export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Avance 0–100 (se clampa). */
   value: number;
   /** Forma: barra horizontal o anillo. */
@@ -27,8 +27,6 @@ export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children" 
   label?: ReactNode;
   /** Muestra el porcentaje (a la derecha de la barra / en el centro del anillo). */
   showValue?: boolean;
-  /** Nombre accesible si no hay `label`. */
-  ariaLabel?: string;
 };
 
 const RING = { sm: 36, md: 56, lg: 84 } as const;
@@ -42,7 +40,7 @@ export function CapyProgress({
   size = "md",
   label,
   showValue = false,
-  ariaLabel,
+  "aria-label": ariaLabel,
   className,
   ...rest
 }: CapyProgressProps) {

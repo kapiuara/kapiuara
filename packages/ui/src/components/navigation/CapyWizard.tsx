@@ -4,13 +4,14 @@ import { CapyButton } from "../inputs/CapyButton";
 import { canJumpTo, clampStep, resolveAdvance } from "./wizardLogic";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyWizardStep = {
   title: string;
-  desc?: ReactNode;
+  desc?: ReactNode | undefined;
   content: ReactNode;
   /** Si devuelve false, "Siguiente"/"Finalizar" NO avanza (validación por paso). */
-  validate?: () => boolean;
+  validate?: (() => boolean) | undefined;
 };
 
 export type CapyWizardOrientation = "horizontal" | "vertical";
@@ -43,7 +44,7 @@ export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   /** Contenido del botón de avanzar; gana sobre `labels.next`. */
   nextLabel?: ReactNode;
   /** Textos fijos de los botones (clave `wizard`). */
-  labels?: Partial<CapyWizardLabels>;
+  labels?: CapyLabelsOverride<CapyWizardLabels> | undefined;
   /** Paso actual (controlado). Si se omite, el wizard maneja su propio estado. */
   step?: number;
   /** Paso inicial no controlado. */

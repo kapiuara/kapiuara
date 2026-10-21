@@ -13,7 +13,7 @@ import { ChevronDown } from "lucide-react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
-import type { CapyMenuItem } from "./CapyContextMenu";
+import { menuItemClass, type CapyMenuItem } from "./CapyContextMenu";
 import { ACTION_MENU_PLACEMENT, nextMenuIndex, type MenuNavKey } from "./menuButtonLogic";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
@@ -178,8 +178,10 @@ export const CapyMenuButton = ({
                   role="menuitem"
                   tabIndex={-1}
                   data-menu-index={i}
-                  className={`capy-ctxmenu__item${it.danger ? " is-danger" : ""}`}
+                  aria-disabled={it.disabled ? "true" : undefined}
+                  className={menuItemClass(it)}
                   onClick={() => {
+                    if (it.disabled) return;
                     close(true);
                     it.onClick?.();
                   }}

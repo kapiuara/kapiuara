@@ -6,6 +6,7 @@ import {
   type CapyTableColumn,
   type CapyTableSortState
 } from "../../src/components/data/CapyTable";
+import { paginateRows, sortRowsByColumn } from "../../src/components/data/tableLogic";
 import type { CapyMenuItem } from "../../src/components/overlays/CapyContextMenu";
 import { CapySkeleton } from "../../src/components/feedback/CapySkeleton";
 import { CapyCluster } from "../../src/components/layout/CapyCluster";
@@ -187,7 +188,7 @@ export const DataDemo = () => {
   );
   // Todas las pestañas parten de BASE con la MISMA config sticky (legajo/nombre clavadas): cambiar de
   // pestaña no reordena ni reflowea las columnas. Sticky convive bien con las filas expandibles.
-  const sortable: CapyTableColumn<Alumno>[] = BASE.map((c) => ({ ...c, sortable: true }));
+  const sortable = useMemo<CapyTableColumn<Alumno>[]>(() => BASE.map((c) => ({ ...c, sortable: true })), []);
   const counted = useMemo<CapyTableColumn<Alumno>[]>(
     () =>
       BASE.map((c) => ({
@@ -218,8 +219,9 @@ export const DataDemo = () => {
     }
   ];
 
-  // Simula la página que devolvería el servidor.
-  const pageRows = big.slice((page - 1) * pageSize, page * pageSize);
+  /* Simula la página que devolvería el servidor. Paginado del lado del cliente con los mismos helpers que usa la tabla: ordenar y recortar. */
+  const sortedBig = useMemo(() => sortRowsByColumn(big, sortable, sort), [big, sortable, sort]);
+  const pageRows = paginateRows(sortedBig, page, pageSize);
   const detail = (r: Alumno) => (
     <CapyTable
       columns={DETAIL}
@@ -328,8 +330,9 @@ export const DataDemo = () => {
     paging: (
       <>
         <p className="demo-doc">
-          Modo servidor: la tabla no recorta las filas, el padre pasa la página actual (acá simulada con
-          slice).
+          Modo servidor: la tabla no recorta las filas, el padre pasa la página actual. Acá se simula en el
+          cliente con <code>paginateRows(sortRowsByColumn(filas, columnas, sort), page, pageSize)</code>, y
+          «Exportar CSV» baja las {big.length} filas con <code>exportCsv.rows</code>, no solo la página.
         </p>
         <CapyTable
           card
@@ -338,7 +341,11 @@ export const DataDemo = () => {
           maxHeight={420}
           manualSort
           sort={sort}
-          onSortChange={setSort}
+          onSortChange={(s) => {
+            setSort(s);
+            setPage(1);
+          }}
+          exportCsv={{ fileName: "alumnos.csv", rows: () => sortedBig }}
           pagination={{
             page,
             pageSize,

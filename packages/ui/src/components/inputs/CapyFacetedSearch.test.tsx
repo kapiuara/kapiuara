@@ -6,7 +6,15 @@ import { renderSuave } from "../../test/renderSuave";
 import { CapyFacetedSearch } from "./CapyFacetedSearch";
 import type { CapyFacet, CapyFacetChip } from "./facetedSearchLogic";
 
-const Harness = ({ onText }: { onText?: (t: string) => void }) => {
+const Harness = ({
+  onText,
+  clearAll = false,
+  onRange
+}: {
+  onText?: (t: string) => void;
+  clearAll?: boolean;
+  onRange?: (v: string) => void;
+}) => {
   const [chips, setChips] = useState<CapyFacetChip[]>([]);
   const add = (key: string, label: string) =>
     setChips((cs) => [
@@ -19,15 +27,31 @@ const Harness = ({ onText }: { onText?: (t: string) => void }) => {
       label: "Estado",
       kind: "list",
       options: [
-        { value: "pend", label: "Pendiente" },
+        { value: "pend", label: "Pendiente", count: 4 },
         { value: "ok", label: "Aprobado" }
       ],
       apply: (v) => add(`estado-${v}`, `Estado: ${v === "ok" ? "Aprobado" : "Pendiente"}`)
     },
     { key: "desde", label: "Fecha desde", kind: "date", apply: (v) => add("desde", `Desde: ${v}`) },
-    { key: "urg", label: "Urgente", kind: "flag", apply: () => add("urg", "Urgente") }
+    { key: "urg", label: "Urgente", kind: "flag", apply: () => add("urg", "Urgente") },
+    {
+      key: "creado",
+      label: "Creado",
+      kind: "dateRange",
+      apply: (v) => {
+        onRange?.(v);
+        add("creado", `Creado: ${v}`);
+      }
+    }
   ];
-  return <CapyFacetedSearch facets={facets} chips={chips} onText={onText ?? (() => {})} />;
+  return (
+    <CapyFacetedSearch
+      facets={facets}
+      chips={chips}
+      onText={onText ?? (() => {})}
+      onClearAll={clearAll ? () => setChips([]) : undefined}
+    />
+  );
 };
 
 const combo = () => screen.getByRole("combobox", { name: "Buscar o filtrar" });
@@ -47,7 +71,8 @@ describe("CapyFacetedSearch (DOM)", () => {
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual([
       "Estado · elegir valor…",
       "Fecha desde · elegir valor…",
-      "Urgente"
+      "Urgente",
+      "Creado · elegir valor…"
     ]);
   });
 
@@ -107,6 +132,50 @@ describe("CapyFacetedSearch (DOM)", () => {
     await waitFor(() => expect(date).toHaveFocus());
     await user.keyboard("{Escape}");
     await waitFor(() => expect(combo()).toHaveFocus());
+  });
+
+  it("una opción con count lo muestra y lo lee (Pendiente, 4); sin count, solo el label", async () => {
+    const { user } = renderSuave(<Harness />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Estado/ }));
+    const pend = screen.getByRole("option", { name: "Pendiente, 4" });
+    expect(pend.querySelector(".capy-facets__count")).toHaveTextContent("4");
+    expect(screen.getByRole("option", { name: "Aprobado" }).querySelector(".capy-facets__count")).toBeNull();
+    await user.click(pend);
+    expect(screen.getByText("Estado: Pendiente")).toBeInTheDocument();
+  });
+
+  it("Limpiar todo: solo con onClearAll y algún chip; llama onClearAll y devuelve el foco", async () => {
+    const { user } = renderSuave(<Harness clearAll />);
+    expect(screen.queryByRole("button", { name: "Limpiar todo" })).not.toBeInTheDocument();
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: "Urgente" }));
+    expect(screen.getByRole("button", { name: "Quitar Urgente" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Limpiar todo" }));
+    expect(screen.queryByRole("button", { name: "Quitar Urgente" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Limpiar todo" })).not.toBeInTheDocument();
+    await waitFor(() => expect(combo()).toHaveFocus());
+  });
+
+  it("sin onClearAll no hay botón Limpiar todo aunque haya chips (comportamiento previo)", async () => {
+    const { user } = renderSuave(<Harness />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: "Urgente" }));
+    expect(screen.getByRole("button", { name: "Quitar Urgente" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Limpiar todo" })).not.toBeInTheDocument();
+  });
+
+  it("una faceta dateRange pide el rango en un solo campo y aplica yyyy-mm-dd/yyyy-mm-dd", async () => {
+    const onRange = vi.fn();
+    const { user } = renderSuave(<Harness onRange={onRange} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Creado/ }));
+    const range = await screen.findByRole("textbox", { name: "Valor de Creado" });
+    await waitFor(() => expect(range).toHaveFocus());
+    await user.type(range, "01/03/2026 – 15/03/2026");
+    await user.tab();
+    expect(onRange).toHaveBeenCalledWith("2026-03-01/2026-03-15");
+    expect(screen.getByText("Creado: 2026-03-01/2026-03-15")).toBeInTheDocument();
   });
 
   it("no tiene violaciones de axe (cerrado, abierto y con chips)", async () => {

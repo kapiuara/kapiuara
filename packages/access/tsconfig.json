@@ -8,6 +8,7 @@
     "declaration": true,
     "outDir": "dist",
     "strict": true,
+    "exactOptionalPropertyTypes": true,
     "noUncheckedIndexedAccess": true,
     "noImplicitOverride": true,
     "noImplicitReturns": true,

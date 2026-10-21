@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyAnnotation, type CapyAnnotationProps } from "./CapyAnnotation";
+import { CapyAnnotation } from "./CapyAnnotation";
 
 const native = { id: "an", className: "extra", style: { marginTop: 3 }, "data-testid": "an" } as const;
 
@@ -61,12 +61,9 @@ describe("CapyAnnotation (DOM): passthrough en el término", () => {
     expect(term.getAttribute("aria-describedby")?.split(" ")).toEqual(["hint", popId]);
   });
 
-  it("aria-label nativo no es aceptado: el nombre lo da ariaLabel", async () => {
-    // @ts-expect-error aria-label es propio (se usa ariaLabel).
-    const bad: CapyAnnotationProps = { "aria-label": "x", info: "y", children: "t" };
-    expect(bad).toBeTruthy();
+  it("aria-label nombra al término", async () => {
     const { container } = renderSuave(
-      <CapyAnnotation ariaLabel="Clave fiscal" info="Ayuda" onClick={() => {}}>
+      <CapyAnnotation aria-label="Clave fiscal" info="Ayuda" onClick={() => {}}>
         CUIT
       </CapyAnnotation>
     );

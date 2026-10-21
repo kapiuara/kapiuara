@@ -328,6 +328,7 @@ const ModalesDemo = () => {
   const [open, setOpen] = useState<ModalChoice | null>(null);
   // Origin of the "from the button" modal; null while that variant is closed.
   const [origin, setOrigin] = useState<string | null>(null);
+  const [namedOpen, setNamedOpen] = useState(false);
   const close = () => setOpen(null);
 
   const openFrom = (event: MouseEvent<HTMLElement>) => {
@@ -368,6 +369,24 @@ const ModalesDemo = () => {
           ))}
         </div>
       </DemoCard>
+
+      <DemoCard title="Modales · sin header, nombrado por el contenido">
+        <p className="demo-doc">
+          Con <code>hideHeader</code> el diálogo toma su nombre de <code>aria-labelledby</code> (o{" "}
+          <code>aria-label</code>), atributos nativos que van directo al <code>&lt;dialog&gt;</code>.
+        </p>
+        <CapyButton onClick={() => setNamedOpen(true)}>Vista previa del comprobante</CapyButton>
+      </DemoCard>
+      <CapyModal
+        open={namedOpen}
+        hideHeader
+        size="sm"
+        aria-labelledby="demo-named-modal-title"
+        onClose={() => setNamedOpen(false)}
+      >
+        <h3 id="demo-named-modal-title">Comprobante 0001-00045</h3>
+        <p className="demo-doc">El lector de pantalla anuncia el diálogo con el título de este contenido.</p>
+      </CapyModal>
 
       {open !== null && open !== "offcanvas" && (
         <CapyModal

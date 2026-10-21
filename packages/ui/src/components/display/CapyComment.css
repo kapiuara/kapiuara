@@ -1,0 +1,80 @@
+/* CapyComment / CapyCommentComposer: hilo de comentarios. */
+.capy-suave {
+  .capy-comment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--capy-space-5);
+  }
+  .capy-comment__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--capy-space-5);
+  }
+  .capy-comment__avatar {
+    flex: none;
+    display: inline-flex;
+  }
+  .capy-comment__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--capy-space-2);
+  }
+  .capy-comment__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--capy-space-1) var(--capy-space-4);
+    font-size: var(--capy-fs-sm);
+  }
+  .capy-comment__author {
+    font-weight: 700;
+    font-size: var(--capy-fs-body);
+    color: var(--capy-ink);
+  }
+  .capy-comment__date,
+  .capy-comment__meta {
+    color: var(--capy-muted);
+  }
+  .capy-comment__body {
+    font-size: var(--capy-fs-body);
+    color: var(--capy-ink-2);
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .capy-comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--capy-space-2);
+  }
+  /* Respuestas: sangría del ancho del avatar (sm = 28px) + el gap; nunca más de un nivel. */
+  .capy-comment__replies {
+    display: flex;
+    flex-direction: column;
+    gap: var(--capy-space-6);
+    padding-left: calc(var(--capy-space-14) + var(--capy-space-5));
+  }
+  .capy-comment__replies .capy-comment__replies {
+    padding-left: 0;
+  }
+
+  .capy-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--capy-space-3);
+  }
+  .capy-composer__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--capy-space-4);
+  }
+  .capy-composer__hint {
+    margin-right: auto;
+    font-size: var(--capy-fs-xs);
+    color: var(--capy-muted);
+  }
+}

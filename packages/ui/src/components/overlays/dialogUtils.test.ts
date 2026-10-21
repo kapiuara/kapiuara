@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   clamp,
   createScrollLock,
+  dialogNameProps,
   maxTransitionMs,
   modalClasses,
   originFromRect,
@@ -96,5 +97,37 @@ describe("originFromRect", () => {
     expect(originFromRect({ left: 10, top: 10, width: 100 }, vp)).toBe("left top");
     expect(originFromRect({ left: 400, top: 250, width: 100 }, vp)).toBe("center center");
     expect(originFromRect({ left: 780, top: 550, width: 100 }, vp)).toBe("right bottom");
+  });
+});
+
+describe("dialogNameProps", () => {
+  const base = { titleId: "t1", title: "Editar", hideHeader: false };
+  it("con header visible, el título nombra vía aria-labelledby", () => {
+    expect(dialogNameProps(base)).toEqual({ "aria-labelledby": "t1", "aria-label": undefined });
+  });
+  it("sin header, el título string pasa a aria-label", () => {
+    expect(dialogNameProps({ ...base, hideHeader: true })).toEqual({
+      "aria-labelledby": undefined,
+      "aria-label": "Editar"
+    });
+  });
+  it("aria-labelledby del consumidor gana siempre", () => {
+    expect(dialogNameProps({ ...base, "aria-labelledby": "x", "aria-label": "Otro" })).toEqual({
+      "aria-labelledby": "x",
+      "aria-label": undefined
+    });
+  });
+  it("aria-label del consumidor gana sobre el título (con o sin header)", () => {
+    expect(dialogNameProps({ ...base, "aria-label": "Ficha" })).toEqual({
+      "aria-labelledby": undefined,
+      "aria-label": "Ficha"
+    });
+    expect(dialogNameProps({ ...base, hideHeader: true, "aria-label": "Ficha" })["aria-label"]).toBe("Ficha");
+  });
+  it("título no string sin header: sin nombre propio", () => {
+    expect(dialogNameProps({ titleId: "t1", title: undefined, hideHeader: true })).toEqual({
+      "aria-labelledby": undefined,
+      "aria-label": undefined
+    });
   });
 });

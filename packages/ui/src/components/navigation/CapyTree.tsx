@@ -26,6 +26,7 @@ import {
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyTreeLabels = {
   /** Descripción de un nodo mientras carga sus hijos. */
@@ -74,7 +75,7 @@ export type CapyTreeProps<T = unknown, Id extends string = string> = Omit<
    */
   renderLabel?: (node: CapyTreeNode<T, Id>) => ReactNode;
   /** Textos fijos (clave `tree`). */
-  labels?: Partial<CapyTreeLabels>;
+  labels?: CapyLabelsOverride<CapyTreeLabels> | undefined;
   /** Ref al `<ul role="tree">`. */
   ref?: Ref<HTMLUListElement>;
 };

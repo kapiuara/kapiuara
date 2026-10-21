@@ -187,6 +187,27 @@
     outline: 2px solid var(--capy-primary);
     outline-offset: 1px;
   }
+  /* Contador de la pestaña: píldora neutra como CapyBadge sm; en la activa toma el primario. */
+  .capy-tabs__count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.6em;
+    padding: 3px var(--capy-space-3);
+    border: 1px solid var(--capy-neutral-border);
+    border-radius: var(--capy-radius-pill);
+    background: var(--capy-neutral-bg);
+    color: var(--capy-neutral);
+    font-size: var(--capy-fs-2xs);
+    font-weight: 600;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+  .capy-tabs .capy-tab--on .capy-tabs__count {
+    background: var(--capy-primary-bg);
+    color: var(--capy-primary);
+    border-color: var(--capy-primary-border);
+  }
   .capy-breadcrumb .capy-link {
     font-size: inherit;
     cursor: pointer;

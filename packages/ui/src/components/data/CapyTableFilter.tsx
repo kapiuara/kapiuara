@@ -8,6 +8,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { filterColumnOptions, isFilterActive, type CapyTableFilterState } from "./tableLogic";
 import "./CapyTableFilter.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Textos de la barra de filtro (los mismos nombres que en `CapyTableLabels`). */
 export type CapyTableFilterLabels = {
@@ -36,15 +37,15 @@ export type CapyTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   /** Columnas para el selector: entran las que no tienen `filterable: false`. */
   columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean }>;
   /** Con filtro activo muestra "N de M" (filas mostradas / total). Sin esto no hay contador. */
-  count?: { shown: number; total: number };
+  count?: { shown: number; total: number } | undefined;
   /** Debounce (ms) del texto; `0` emite en cada tecla. Default `0`. */
-  debounce?: number;
+  debounce?: number | undefined;
   /** Etiqueta visible del campo de texto (lo envuelve en un `CapyField`). Sin ella usa `aria-label`. */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** Tamaño de los controles (`sm` · `md` · `lg`). */
-  size?: CapyInputSize;
+  size?: CapyInputSize | undefined;
   /** Textos fijos (clave `tableFilter`). */
-  labels?: Partial<CapyTableFilterLabels>;
+  labels?: CapyLabelsOverride<CapyTableFilterLabels> | undefined;
 };
 
 /** Valor del selector para "Todas" (las keys de columna nunca lo usan). */

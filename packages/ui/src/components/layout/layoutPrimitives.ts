@@ -44,10 +44,10 @@ export const stackProps = ({
   className,
   style
 }: {
-  gap?: CapyGap;
-  align?: CapyAlign;
-  className?: string;
-  style?: CSSProperties;
+  gap?: CapyGap | undefined;
+  align?: CapyAlign | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
   className: join("capy-stackx", className),
   style: { ...compact({ gap: gapValue(gap), alignItems: align && ALIGN[align] }), ...style }
@@ -62,12 +62,12 @@ export const clusterProps = ({
   className,
   style
 }: {
-  gap?: CapyGap;
-  justify?: CapyClusterJustify;
-  align?: CapyClusterAlign;
-  wrap?: boolean;
-  className?: string;
-  style?: CSSProperties;
+  gap?: CapyGap | undefined;
+  justify?: CapyClusterJustify | undefined;
+  align?: CapyClusterAlign | undefined;
+  wrap?: boolean | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
   className: join("capy-clusterx", className),
   style: {
@@ -103,16 +103,16 @@ export const gridProps = ({
   className,
   style
 }: {
-  gap?: CapyGap;
-  cols?: number;
-  min?: number | string;
+  gap?: CapyGap | undefined;
+  cols?: number | undefined;
+  min?: number | string | undefined;
   /**
    * Con `cols`: las columnas bajan con el ancho del contenedor (container queries): 2 bajo 768px,
    * 1 bajo 480px. Pasa por `--capy-grid-cols` / `--capy-grid-cols-md` en vez de `gridTemplateColumns`.
    */
-  responsive?: boolean;
-  className?: string;
-  style?: CSSProperties;
+  responsive?: boolean | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => {
   const fixed = cols !== undefined && Number.isFinite(cols) && cols >= 1 ? Math.floor(cols) : undefined;
   if (responsive && fixed !== undefined) {

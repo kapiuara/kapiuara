@@ -1,5 +1,12 @@
+import { useState } from "react";
 import {
   CapyAvatar,
+  CapyButton,
+  CapyComment,
+  CapyCommentComposer,
+  CapyFileItem,
+  CapyFileList,
+  CapyIconButton,
   CapyBadge,
   CapyFileViewer,
   CapyStat,
@@ -7,7 +14,18 @@ import {
   type CapyStatTone,
   type CapyTimelineItem
 } from "@capy/ui";
-import { Users, GraduationCap, Clock, Bell, TriangleAlert, Wallet } from "lucide-react";
+import {
+  Users,
+  GraduationCap,
+  Clock,
+  Bell,
+  TriangleAlert,
+  Wallet,
+  Download,
+  ShieldAlert,
+  Trash2
+} from "lucide-react";
+import { capyToast } from "@capy/ui";
 import { CapyIconTile } from "../../src/components/display/CapyIconTile";
 import { CapyAvatarGroup } from "../../src/components/display/CapyAvatarGroup";
 import { DemoCard } from "./DemoCard";
@@ -171,3 +189,125 @@ export const DisplayDemo = () => (
     </DemoCard>
   </DemoPage>
 );
+
+/** Hora de referencia fija de las fechas relativas: el demo y sus capturas no cambian con el reloj. */
+const THREAD_NOW = new Date("2026-10-21T12:00:00Z");
+const hoursAgo = (h: number) => new Date(THREAD_NOW.getTime() - h * 3_600_000);
+
+type DemoComment = { id: number; author: string; date: Date; body: string; replies: DemoComment[] };
+
+const INITIAL_THREAD: DemoComment[] = [
+  {
+    id: 1,
+    author: "Ana Pérez",
+    date: hoursAgo(26),
+    body: "Falta la firma del director en la nota de elevación.",
+    replies: [
+      { id: 2, author: "Bruno Díaz", date: hoursAgo(3), body: "Ya la pedí, la subo hoy.", replies: [] }
+    ]
+  }
+];
+
+/** CapyFileItem/CapyFileList y CapyComment/CapyCommentComposer: adjuntos y un hilo de comentarios. */
+export const FilesCommentsDemo = () => {
+  const [thread, setThread] = useState(INITIAL_THREAD);
+  const [nextId, setNextId] = useState(3);
+  const add = (text: string) => {
+    setThread((list) => [
+      ...list,
+      { id: nextId, author: "Nicolás A.", date: THREAD_NOW, body: text, replies: [] }
+    ]);
+    setNextId((n) => n + 1);
+  };
+
+  return (
+    <DemoPage
+      title="Adjuntos y comentarios"
+      subtitle="Filas de archivo y comentarios de un hilo, con contenido por props."
+    >
+      <DemoCard title="CapyFileList · CapyFileItem">
+        <CapyFileList aria-label="Adjuntos del trámite" style={{ maxWidth: 640 }}>
+          <CapyFileItem
+            name="nota-de-elevacion-firmada-por-el-director.pdf"
+            size={248_320}
+            date={hoursAgo(26)}
+            details={["Nota", "Ana Pérez"]}
+            status={
+              <CapyBadge variant="success" size="sm">
+                Verificado
+              </CapyBadge>
+            }
+            onOpen={() => capyToast.info("Abrirías la vista previa")}
+            actions={
+              <CapyIconButton
+                aria-label="Descargar nota-de-elevacion-firmada-por-el-director.pdf"
+                icon={<Download size={16} />}
+              />
+            }
+          />
+          <CapyFileItem
+            name="dni-frente.jpg"
+            mimeType="image/jpeg"
+            size={1.4 * 1024 * 1024}
+            date={hoursAgo(3)}
+            details={["DNI"]}
+            status={
+              <CapyBadge variant="warning" size="sm">
+                En revisión
+              </CapyBadge>
+            }
+            onOpen={() => capyToast.info("Abrirías la vista previa")}
+            actions={<CapyIconButton aria-label="Quitar dni-frente.jpg" icon={<Trash2 size={16} />} />}
+          />
+          <CapyFileItem
+            name="adjunto.exe"
+            size={512}
+            details={["Otro"]}
+            icon={<ShieldAlert size={18} />}
+            status={
+              <CapyBadge variant="danger" size="sm">
+                Bloqueado
+              </CapyBadge>
+            }
+          />
+        </CapyFileList>
+      </DemoCard>
+
+      <DemoCard title="CapyComment · CapyCommentComposer">
+        <div className="capy-stack" style={{ maxWidth: 640, gap: 16 }}>
+          {thread.map((c) => (
+            <CapyComment
+              key={c.id}
+              author={c.author}
+              date={c.date}
+              now={THREAD_NOW}
+              body={c.body}
+              actions={
+                <CapyButton
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => capyToast.info(`Responder a ${c.author}`)}
+                >
+                  Responder
+                </CapyButton>
+              }
+            >
+              {c.replies.length > 0 &&
+                c.replies.map((r) => (
+                  <CapyComment
+                    key={r.id}
+                    author={r.author}
+                    date={r.date}
+                    now={THREAD_NOW}
+                    body={r.body}
+                    meta="editado"
+                  />
+                ))}
+            </CapyComment>
+          ))}
+          <CapyCommentComposer onSubmit={add} />
+        </div>
+      </DemoCard>
+    </DemoPage>
+  );
+};

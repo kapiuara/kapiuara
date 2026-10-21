@@ -149,6 +149,18 @@ describe("CapyNotificationBell (DOM)", () => {
     expect(time).toHaveAttribute("datetime", date.toISOString());
   });
 
+  it("`now` fija la hora de referencia de las fechas relativas", () => {
+    const now = new Date("2026-10-21T12:00:00Z");
+    renderSuave(
+      <CapyNotificationBell
+        items={[{ id: "x", title: "Hola", date: "2026-10-20T12:00:00Z" }]}
+        now={now}
+        defaultOpen
+      />
+    );
+    expect(panel().querySelector("time")).toHaveTextContent("ayer");
+  });
+
   it("controlado: `open` manda y onOpenChange informa", async () => {
     const onOpenChange = vi.fn();
     const { user } = renderSuave(
