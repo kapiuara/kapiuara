@@ -11,6 +11,7 @@ export type CapyInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   size?: CapyInputGroupSize;
   /** Borde de validación del grupo entero (también se pinta solo si un input de adentro tiene `status`). */
   status?: CapyFieldStatus;
+  /** Controles y adornos del grupo (`CapyInput`, `CapySelect`, `CapyInputGroupAddon`…), en orden. */
   children: ReactNode;
 };
 

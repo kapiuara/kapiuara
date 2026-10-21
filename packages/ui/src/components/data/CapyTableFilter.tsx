@@ -41,7 +41,9 @@ export type CapyTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   debounce?: number;
   /** Etiqueta visible del campo de texto (lo envuelve en un `CapyField`). Sin ella usa `aria-label`. */
   label?: ReactNode;
+  /** Tamaño de los controles (`sm` · `md` · `lg`). */
   size?: CapyInputSize;
+  /** Textos fijos (clave `tableFilter`). */
   labels?: Partial<CapyTableFilterLabels>;
 };
 

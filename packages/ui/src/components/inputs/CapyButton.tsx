@@ -31,7 +31,9 @@ export type CapyButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   bordered?: boolean;
   /** Ícono (lucide-react) a la izquierda del texto. */
   icon?: ReactNode;
+  /** Texto del botón (va a la derecha del `icon`). */
   children?: ReactNode;
+  /** Ref al `<button>` nativo. */
   ref?: Ref<HTMLButtonElement>;
 };
 

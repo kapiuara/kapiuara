@@ -10,6 +10,7 @@ export type CapyTimelineItem = {
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<ol>`. */
 export type CapyTimelineProps = Omit<HTMLAttributes<HTMLOListElement>, "children"> & {
+  /** Eventos en orden de aparición; cada uno con texto, fecha y tono opcionales. */
   items: CapyTimelineItem[];
 };
 

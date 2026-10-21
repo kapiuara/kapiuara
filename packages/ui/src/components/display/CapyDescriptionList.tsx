@@ -8,6 +8,7 @@ export type CapyDescriptionItem = {
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<dl>`. */
 export type CapyDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "children"> & {
+  /** Pares etiqueta/valor; cada uno es un `<dt>`/`<dd>`. */
   items: CapyDescriptionItem[];
   /** Cantidad de columnas (default 1). */
   columns?: number;

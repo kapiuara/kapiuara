@@ -72,7 +72,9 @@ export type CapyTagInputProps = Omit<
   allowDuplicates?: boolean;
   /** Al comparar duplicados, distingue mayúsculas. Default `false`. */
   caseSensitive?: boolean;
+  /** Texto de ejemplo; se oculta cuando ya hay etiquetas. */
   placeholder?: string;
+  /** Deshabilita el control entero (texto y etiquetas). */
   disabled?: boolean;
   /** Escala compartida con inputs y selects. Default `md`. */
   size?: CapyTagInputSize;
@@ -84,8 +86,11 @@ export type CapyTagInputProps = Omit<
   invalid?: boolean;
   /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `CapyField`. */
   required?: boolean;
+  /** Nombre accesible del `<input>` de texto. */
   "aria-label"?: string;
+  /** `id` del elemento que nombra al `<input>` de texto. */
   "aria-labelledby"?: string;
+  /** `id` del elemento que describe al `<input>` de texto (se suma al del mensaje de error propio). */
   "aria-describedby"?: string;
   /** Se dispara cuando el foco sale de todo el control (ir del texto a un × no cuenta). */
   onBlur?: (event: FocusEvent<HTMLElement>) => void;

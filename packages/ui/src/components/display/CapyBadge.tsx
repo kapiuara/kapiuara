@@ -10,9 +10,11 @@ export type CapyBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   variant?: CapyBadgeVariant;
   /** `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`. */
   tone?: CapyBadgeTone;
+  /** Tamaño: `sm` · `md`. */
   size?: CapyBadgeSize;
   /** Punto de color a la izquierda. */
   dot?: boolean;
+  /** Contenido del badge (texto corto o número). */
   children?: ReactNode;
 };
 

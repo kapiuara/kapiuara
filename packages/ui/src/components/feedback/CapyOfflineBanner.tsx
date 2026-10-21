@@ -25,6 +25,7 @@ export type CapyOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   showRestored?: boolean;
   /** Cuánto dura el aviso de conexión restablecida (ms). Default 3000. */
   restoredDuration?: number;
+  /** Textos fijos (clave `offlineBanner`). */
   labels?: Partial<CapyOfflineBannerLabels>;
 };
 

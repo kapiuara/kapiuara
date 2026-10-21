@@ -67,13 +67,19 @@ type CapyAutocompleteBaseProps<T> = {
   loadingText?: string;
   /** Fixed copy (key `autocomplete`). */
   labels?: Partial<CapyAutocompleteLabels>;
+  /** Tamaño del campo: `sm` · `md` · `lg`. */
   size?: CapyInputSize;
+  /** Estado de validación (borde y ayuda); con `label`/`help` lo pinta el `CapyField`. */
   status?: CapyFieldStatus;
+  /** Etiqueta visible; con ella (o `help`) el input se envuelve en un `CapyField`. */
   label?: ReactNode;
+  /** Marca el campo obligatorio (`required` en el input y en el `CapyField`). */
   required?: boolean;
+  /** Texto de ayuda o error bajo el campo. */
   help?: ReactNode;
   /** Class of the `CapyField` wrapper (if `label`/`help`). `className` goes to the input. */
   fieldClassName?: string;
+  /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
   className?: string;
   /** Ref to the underlying `<input>`. */
   inputRef?: Ref<HTMLInputElement>;
@@ -82,10 +88,17 @@ type CapyAutocompleteBaseProps<T> = {
 };
 
 /** Synchronous suggestions: filtered locally by label. */
-type CapyAutocompleteSyncProps<T> = { options: readonly T[]; loadOptions?: never };
+type CapyAutocompleteSyncProps<T> = {
+  /** Sugerencias fijas; se filtran localmente por su texto. Excluye `loadOptions`. */
+  options: readonly T[];
+  /** Solo en el modo asíncrono (excluye `options`). */
+  loadOptions?: never;
+};
 /** Asynchronous suggestions: `loadOptions` owns the filtering; results are not re-filtered. */
 type CapyAutocompleteAsyncProps<T> = {
+  /** Busca las sugerencias para el texto tipeado; el resultado se muestra tal cual (sin refiltrar). */
   loadOptions: (query: string) => Promise<readonly T[]>;
+  /** Solo en el modo síncrono (excluye `loadOptions`). */
   options?: never;
 };
 
