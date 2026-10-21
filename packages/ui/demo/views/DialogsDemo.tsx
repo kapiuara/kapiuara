@@ -432,14 +432,35 @@ const ModalesDemo = () => {
 
 /* ------------------------------- demo principal ------------------------------- */
 
-const CONFIRMS: CapyConfirmVariant[] = ["danger", "warning", "success"];
+const CONFIRMS: CapyConfirmVariant[] = ["danger", "warning", "success", "info", "question"];
 
 /* ------------------------- diálogos imperativos (capyConfirm…) ------------------------- */
 
 const fakeSave = () => new Promise<string>((resolve) => window.setTimeout(() => resolve("Ana Pérez"), 1500));
 
+/** Tarea falsa de 1,2 s que falla la primera vez: muestra el error dentro del diálogo y el reintento. */
+const fakeSend = (attempt: number) =>
+  new Promise<void>((resolve, reject) =>
+    window.setTimeout(
+      () => (attempt === 1 ? reject(new Error("El servidor no respondió. Reintenta.")) : resolve()),
+      1200
+    )
+  );
+
 const ImperativeDemo = () => {
   const [last, setLast] = useState("—");
+  const attempts = useRef(0);
+
+  const askSend = async () => {
+    attempts.current = 0;
+    const ok = await capyConfirm({
+      title: "¿Enviar la solicitud?",
+      message: "La primera vez falla a propósito: reintenta o cancela.",
+      variant: "question",
+      onConfirm: () => fakeSend(++attempts.current)
+    });
+    setLast(ok ? `onConfirm → true (${attempts.current} intentos)` : "onConfirm → false");
+  };
 
   const askDelete = async () => {
     const ok = await capyConfirm({
@@ -477,7 +498,9 @@ const ImperativeDemo = () => {
       <p className="demo-doc">
         Promesas en vez de estado: <code>await capyConfirm(…)</code> devuelve true/false,{" "}
         <code>capyAlert</code> se resuelve al cerrar y <code>capyLoading.run(tarea)</code> cierra la capa en
-        el finally. Los muestra un único <code>&lt;CapyDialogHost /&gt;</code>, de a uno y en orden.
+        el finally. Los muestra un único <code>&lt;CapyDialogHost /&gt;</code>, de a uno y en orden; abrir un
+        diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera la acción y, si
+        falla, deja el error adentro para reintentar.
       </p>
       <div className="capy-cluster">
         <CapyButton variant="tonal-danger" onClick={askDelete}>
@@ -488,6 +511,9 @@ const ImperativeDemo = () => {
           capyLoading.run (1,5 s)
         </CapyButton>
         <CapyButton onClick={queue}>Dos en cola</CapyButton>
+        <CapyButton variant="tonal-primary" onClick={askSend}>
+          onConfirm async (question)
+        </CapyButton>
         <CapyBadge>{last}</CapyBadge>
       </div>
     </DemoCard>

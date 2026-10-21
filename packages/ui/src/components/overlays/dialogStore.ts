@@ -7,12 +7,19 @@ export type CapyConfirmOptions = {
   title: string;
   /** Detalle bajo el título. */
   message?: ReactNode;
-  /** danger (default) · warning · success. */
+  /** danger (default) · warning · success · info · question. */
   variant?: CapyConfirmVariant;
   /** Texto del botón de confirmar (default según `variant`). */
   confirmLabel?: string;
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
   cancelLabel?: string;
+  /**
+   * Acción al confirmar. Mientras corre, el botón de confirmar muestra un spinner, los dos
+   * botones quedan deshabilitados y el diálogo no se cierra. Si resuelve, el diálogo se cierra y
+   * la promesa de `capyConfirm` da `true`; si rechaza, el diálogo sigue abierto con el error
+   * adentro y se puede reintentar o cancelar.
+   */
+  onConfirm?: () => unknown | Promise<unknown>;
 };
 
 export type CapyAlertDialogVariant = "success" | "error" | "info" | "warning";
@@ -66,6 +73,8 @@ export type CapyDialogStore = {
    * respuesta de una confirmación; en un aviso se ignora (siempre resuelve `undefined`).
    */
   settle: (id: number, confirmed: boolean) => void;
+  /** Resuelve toda la cola como cerrada (confirm `false`, alert `undefined`) y cierra las cargas. */
+  closeAll: () => void;
   /** Abre una carga bloqueante. */
   loading: (message?: string) => CapyLoadingHandle;
   /** Abre una carga mientras corre `task` y la cierra al terminar (también si falla). */
@@ -104,6 +113,9 @@ export const createDialogStore = (): CapyDialogStore => {
 
   const enqueue = (request: CapyDialogRequest, resolve: (confirmed: boolean) => void) => {
     queue = [...queue, { request, resolve }];
+    // Como SweetAlert, abrir un diálogo reemplaza a las cargas abiertas: el patrón
+    // `capyLoading(); api().then(() => capyAlert(…))` no deja ninguna detrás.
+    loadings = [];
     commit();
     if (listeners.size > 0 || noHostCheck) return;
     noHostCheck = true;
@@ -121,6 +133,15 @@ export const createDialogStore = (): CapyDialogStore => {
     queue = queue.slice(1);
     // Primero se resuelve: un suscriptor que lanza en el aviso no puede perder la respuesta.
     head.resolve(confirmed);
+    commit();
+  };
+
+  const closeAll = () => {
+    if (queue.length === 0 && loadings.length === 0) return;
+    const settled = queue;
+    queue = [];
+    loadings = [];
+    settled.forEach((p) => p.resolve(false));
     commit();
   };
 
@@ -156,6 +177,7 @@ export const createDialogStore = (): CapyDialogStore => {
     alert: (options) =>
       new Promise<void>((resolve) => enqueue({ id: ++seq, kind: "alert", options }, () => resolve())),
     settle,
+    closeAll,
     loading,
     run: async (task, message) => {
       const handle = loading(message);
@@ -176,6 +198,22 @@ export const capyConfirm = (options: CapyConfirmOptions): Promise<boolean> => di
 
 /** Aviso imperativo con un solo botón: `await capyAlert({ title: "Guardado", variant: "success" })`. */
 export const capyAlert = (options: CapyAlertOptions): Promise<void> => dialogStore.alert(options);
+
+/**
+ * Cierra todo: resuelve los diálogos en cola como cerrados (`capyConfirm` → `false`,
+ * `capyAlert` → `undefined`) y cierra todas las cargas abiertas.
+ */
+export const capyCloseDialogs = (): void => dialogStore.closeAll();
+
+/**
+ * Texto a mostrar por el rechazo de un `onConfirm`: `error.message`, un string, o `String(error)`
+ * para otros valores; `null` si no hay nada que mostrar (el host usa el label `confirm.error`).
+ */
+export const confirmErrorMessage = (error: unknown): string | null => {
+  if (error === null || error === undefined) return null;
+  const text = error instanceof Error ? error.message : String(error);
+  return text === "" ? null : text;
+};
 
 /**
  * Carga bloqueante imperativa: `const h = capyLoading("Guardando…"); … h.close()`, o
