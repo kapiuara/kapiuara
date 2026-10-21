@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 import {
+  CREATE_VALUE,
   createLoadSequencer,
+  isCreateRow,
+  menuItems,
   mergeKnownOptions,
   selectedFromKnown,
   showCreateOption,
@@ -99,5 +102,25 @@ describe("createLoadSequencer", () => {
     expect(req.signal.aborted).toBe(true);
     expect(req.isCurrent()).toBe(false);
     expect(() => seq.cancel()).not.toThrow();
+  });
+});
+
+describe("menuItems", () => {
+  it("aplana y agrega la fila Crear al final cuando corresponde", () => {
+    const items = menuItems(ENTRIES, "Paysandú", true, "Crear “Paysandú”");
+    expect(items.map((o) => o.label)).toEqual(["José", "Salto", "Crear “Paysandú”"]);
+    expect(items.at(-1)?.value).toBe(CREATE_VALUE);
+    expect(isCreateRow(items.at(-1)!)).toBe(true);
+    expect(isCreateRow(items[0]!)).toBe(false);
+  });
+
+  it("sin permiso de crear, con coincidencia exacta o query vacía: solo las opciones", () => {
+    expect(menuItems(ENTRIES, "Paysandú", false, "x")).toHaveLength(2);
+    expect(menuItems(ENTRIES, "salto", true, "x")).toHaveLength(2);
+    expect(menuItems(ENTRIES, " ", true, "x")).toHaveLength(2);
+  });
+
+  it("sin opciones y con query: la única fila es Crear", () => {
+    expect(menuItems([], "nuevo", true, "Crear “nuevo”").map((o) => o.value)).toEqual([CREATE_VALUE]);
   });
 });

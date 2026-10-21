@@ -102,3 +102,25 @@ export const createLoadSequencer = (): CapyLoadSequencer => {
     }
   };
 };
+
+/** Valor interno de la fila "Crear …" (nunca se emite: elegirla llama a `onCreate`). */
+export const CREATE_VALUE = "\u0000capysel-create";
+
+/** Si la opción es la fila "Crear …" agregada por `menuItems`. */
+export const isCreateRow = (option: { value: string }): boolean => option.value === CREATE_VALUE;
+
+/**
+ * Lista navegable del menú: las opciones aplanadas y, si `canCreate` y `showCreateOption` lo permiten, la fila
+ * "Crear …" al final (con índice propio para teclado y `aria-activedescendant`). Única fuente de la regla.
+ */
+export const menuItems = <T>(
+  entries: readonly CapySelectEntry<T>[],
+  query: string,
+  canCreate: boolean,
+  createLabel: string
+): CapySelectOption<T>[] => {
+  const items = flattenOptions(entries);
+  return canCreate && showCreateOption(entries, query)
+    ? [...items, { value: CREATE_VALUE, label: createLabel }]
+    : items;
+};
