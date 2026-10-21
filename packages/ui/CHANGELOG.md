@@ -5,6 +5,18 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: diálogos imperativos, select async/creatable y renombre de marca
+
+- `capyConfirm(options)` → `Promise<boolean>`, `capyAlert(options)` → `Promise<void>` y `capyLoading(message?)`
+  (`{ update, close }`, más `capyLoading.run(tarea, message?)`), mostrados por `CapyDialogHost` (se monta una vez;
+  cola FIFO; la carga se oculta mientras haya un diálogo visible; `console.warn` si se encola sin host). El aviso
+  usa `acceptLabel`. Nueva clave de textos `dialog`. `CapyConfirm.css` suma los íconos `info` y `error`.
+- `CapySelect`: `loadOptions(query, { signal })` + `loadDelay` (búsqueda remota con debounce y aborto de pedidos
+  viejos; un error se reintenta al reabrir) y `onCreate(text)` (opción "Crear", sin reentradas mientras su promesa
+  corre). `options` pasa a ser opcional. Labels nuevos: `loadError`, `createError`, `create`.
+- `pnpm rename-brand <nuevo> [--dry-run]` renombra la marca (`capy`/`Capy`/`CAPY`) en contenido y rutas de todo el
+  repo; un test exige que no aparezca con otra capitalización.
+
 ### Cambiado: API de selección, ids genéricos y tipos con prefijo (ruptura)
 
 Estado controlado con el patrón `X`/`defaultX`/`onXChange(x)`; el valor principal de un control de elección

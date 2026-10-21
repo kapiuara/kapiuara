@@ -17,6 +17,20 @@ export { CapySplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./CapySplitModal";
 export type { CapySplitModalAside, CapySplitModalProps, CapySplitModalLabels } from "./CapySplitModal";
 export { CapyConfirm, DEFAULT_CONFIRM_LABELS } from "./CapyConfirm";
 export type { CapyConfirmLabels, CapyConfirmProps, CapyConfirmVariant } from "./CapyConfirm";
+export { CapyDialogHost, DEFAULT_DIALOG_LABELS } from "./CapyDialogHost";
+export type { CapyDialogHostProps, CapyDialogLabels } from "./CapyDialogHost";
+export { capyAlert, capyConfirm, capyLoading, createDialogStore } from "./dialogStore";
+export type {
+  CapyAlertOptions,
+  CapyAlertDialogVariant,
+  CapyConfirmOptions,
+  CapyDialogRequest,
+  CapyDialogSnapshot,
+  CapyDialogStore,
+  CapyLoadingHandle,
+  CapyLoadingState,
+  CapyLoadingTask
+} from "./dialogStore";
 export { CapyLoading } from "./CapyLoading";
 export type { CapyLoadingProps } from "./CapyLoading";
 export { CapyOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./CapyOffcanvas";

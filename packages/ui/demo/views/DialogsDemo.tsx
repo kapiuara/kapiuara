@@ -1,5 +1,13 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
-import { CapyBadge, CapyButton, CapySegmented, type CapySegmentedItem } from "@capy/ui";
+import {
+  CapyBadge,
+  CapyButton,
+  CapySegmented,
+  capyAlert,
+  capyConfirm,
+  capyLoading,
+  type CapySegmentedItem
+} from "@capy/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@capy/ui".
 import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { CapyConfirm, type CapyConfirmVariant } from "../../src/components/overlays/CapyConfirm";
@@ -426,6 +434,66 @@ const ModalesDemo = () => {
 
 const CONFIRMS: CapyConfirmVariant[] = ["danger", "warning", "success"];
 
+/* ------------------------- diálogos imperativos (capyConfirm…) ------------------------- */
+
+const fakeSave = () => new Promise<string>((resolve) => window.setTimeout(() => resolve("Ana Pérez"), 1500));
+
+const ImperativeDemo = () => {
+  const [last, setLast] = useState("—");
+
+  const askDelete = async () => {
+    const ok = await capyConfirm({
+      title: "¿Eliminar a Ana?",
+      message: "Esta acción no se puede deshacer.",
+      variant: "danger"
+    });
+    setLast(ok ? "capyConfirm → true" : "capyConfirm → false");
+  };
+
+  const notify = async () => {
+    await capyAlert({
+      title: "No se pudo guardar",
+      message: "Revisa la conexión.",
+      variant: "error",
+      acceptLabel: "Entendido"
+    });
+    setLast("capyAlert → cerrado");
+  };
+
+  const save = async () => {
+    const who = await capyLoading.run(fakeSave, "Guardando cambios…");
+    setLast(`capyLoading.run → ${who}`);
+    await capyAlert({ title: "Guardado", message: `Se guardó a ${who}.`, variant: "success" });
+  };
+
+  const queue = () => {
+    void capyAlert({ title: "Primero", variant: "info" });
+    void capyAlert({ title: "Segundo", variant: "warning" });
+    setLast("dos avisos en cola");
+  };
+
+  return (
+    <DemoCard title="Imperativos · capyConfirm / capyAlert / capyLoading">
+      <p className="demo-doc">
+        Promesas en vez de estado: <code>await capyConfirm(…)</code> devuelve true/false,{" "}
+        <code>capyAlert</code> se resuelve al cerrar y <code>capyLoading.run(tarea)</code> cierra la capa en
+        el finally. Los muestra un único <code>&lt;CapyDialogHost /&gt;</code>, de a uno y en orden.
+      </p>
+      <div className="capy-cluster">
+        <CapyButton variant="tonal-danger" onClick={askDelete}>
+          capyConfirm
+        </CapyButton>
+        <CapyButton onClick={notify}>capyAlert (error)</CapyButton>
+        <CapyButton variant="primary" onClick={save}>
+          capyLoading.run (1,5 s)
+        </CapyButton>
+        <CapyButton onClick={queue}>Dos en cola</CapyButton>
+        <CapyBadge>{last}</CapyBadge>
+      </div>
+    </DemoCard>
+  );
+};
+
 const TABS: CapyTabItem[] = [
   { id: "apilable", label: "Offcanvas apilable" },
   { id: "avanzado", label: "Offcanvas avanzado" },
@@ -539,6 +607,7 @@ export const DialogsDemo = () => {
           <DemoCard title="Loading">
             <CapyButton onClick={() => setLoading(true)}>Mostrar 2 s</CapyButton>
           </DemoCard>
+          <ImperativeDemo />
         </>
       )}
 

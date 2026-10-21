@@ -1,5 +1,6 @@
-/* Colores del ícono de CapyConfirm por variante (tokens Suave, sin inline). */
-.capy-confirm__icon--danger {
+/* Colores del ícono de CapyConfirm (y de los avisos de CapyDialogHost) por variante (tokens Suave, sin inline). */
+.capy-confirm__icon--danger,
+.capy-confirm__icon--error {
   background: var(--capy-danger-bg);
   color: var(--capy-danger);
 }
@@ -10,4 +11,8 @@
 .capy-confirm__icon--success {
   background: var(--capy-success-bg);
   color: var(--capy-success);
+}
+.capy-confirm__icon--info {
+  background: var(--capy-info-bg);
+  color: var(--capy-info);
 }

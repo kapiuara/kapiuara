@@ -1,0 +1,189 @@
+import type { ReactNode } from "react";
+import type { CapyConfirmVariant } from "./CapyConfirm";
+
+/** Opciones de `capyConfirm()`: las mismas de `CapyConfirm` sin el estado de apertura. */
+export type CapyConfirmOptions = {
+  /** Pregunta principal (nombra al diálogo). */
+  title: string;
+  /** Detalle bajo el título. */
+  message?: ReactNode;
+  /** danger (default) · warning · success. */
+  variant?: CapyConfirmVariant;
+  /** Texto del botón de confirmar (default según `variant`). */
+  confirmLabel?: string;
+  /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
+  cancelLabel?: string;
+};
+
+export type CapyAlertDialogVariant = "success" | "error" | "info" | "warning";
+
+/** Opciones de `capyAlert()`: aviso con un solo botón. */
+export type CapyAlertOptions = {
+  /** Título del aviso (nombra al diálogo). */
+  title: string;
+  /** Detalle bajo el título. */
+  message?: ReactNode;
+  /** success · error · info (default) · warning: define ícono y color. */
+  variant?: CapyAlertDialogVariant;
+  /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
+  acceptLabel?: string;
+};
+
+/** Pedido en la cola del host: uno por llamada a `capyConfirm`/`capyAlert`. */
+export type CapyDialogRequest =
+  | { id: number; kind: "confirm"; options: CapyConfirmOptions }
+  | { id: number; kind: "alert"; options: CapyAlertOptions };
+
+/** Estado de la capa de carga: el mensaje de la carga abierta más reciente. */
+export type CapyLoadingState = { message: string | undefined };
+
+export type CapyDialogSnapshot = {
+  /** Cabeza de la cola (el diálogo visible) o `null`. */
+  dialog: CapyDialogRequest | null;
+  /** Capa de carga visible o `null` si no hay ninguna abierta. */
+  loading: CapyLoadingState | null;
+};
+
+/** Handle de una carga abierta con `capyLoading()`. */
+export type CapyLoadingHandle = {
+  /** Cambia el mensaje de esta carga. */
+  update: (message: string) => void;
+  /** Cierra esta carga; repetirlo no hace nada. */
+  close: () => void;
+};
+
+export type CapyLoadingTask<T> = Promise<T> | (() => Promise<T>);
+
+export type CapyDialogStore = {
+  subscribe: (listener: () => void) => () => void;
+  getSnapshot: () => CapyDialogSnapshot;
+  /** Encola una confirmación: `true` al confirmar, `false` ante cualquier cierre. */
+  confirm: (options: CapyConfirmOptions) => Promise<boolean>;
+  /** Encola un aviso: se resuelve al cerrarse. */
+  alert: (options: CapyAlertOptions) => Promise<void>;
+  /**
+   * Resuelve la cabeza de la cola (si `id` coincide) y pasa al siguiente. `confirmed` es la
+   * respuesta de una confirmación; en un aviso se ignora (siempre resuelve `undefined`).
+   */
+  settle: (id: number, confirmed: boolean) => void;
+  /** Abre una carga bloqueante. */
+  loading: (message?: string) => CapyLoadingHandle;
+  /** Abre una carga mientras corre `task` y la cierra al terminar (también si falla). */
+  run: <T>(task: CapyLoadingTask<T>, message?: string) => Promise<T>;
+};
+
+type Pending = { request: CapyDialogRequest; resolve: (confirmed: boolean) => void };
+
+/** Avisa (una vez por store) que se encoló un diálogo sin ningún host que lo muestre. */
+const NO_HOST_WARNING =
+  "capyConfirm/capyAlert: no hay ningún CapyDialogHost montado. El diálogo queda en cola hasta que se monte uno.";
+
+/**
+ * Store imperativo para `useSyncExternalStore`: guarda estado mutable en un closure (cola de
+ * diálogos y cargas abiertas) y emite snapshots inmutables. Sin DOM ni React: testeable.
+ */
+export const createDialogStore = (): CapyDialogStore => {
+  let queue: readonly Pending[] = [];
+  let loadings: ReadonlyArray<{ id: number; message: string | undefined }> = [];
+  let seq = 0;
+  let snapshot: CapyDialogSnapshot = { dialog: null, loading: null };
+  const listeners = new Set<() => void>();
+  // Aviso "sin host": se chequea un tick después de encolar (el host se suscribe en su efecto, que puede correr
+  // después del efecto que pidió el diálogo) y se rearma cuando un host se suscribe.
+  let noHostCheck = false;
+  let warnedNoHost = false;
+
+  const commit = () => {
+    const top = loadings[loadings.length - 1];
+    snapshot = {
+      dialog: queue[0]?.request ?? null,
+      loading: top ? { message: top.message } : null
+    };
+    listeners.forEach((l) => l());
+  };
+
+  const enqueue = (request: CapyDialogRequest, resolve: (confirmed: boolean) => void) => {
+    queue = [...queue, { request, resolve }];
+    commit();
+    if (listeners.size > 0 || noHostCheck) return;
+    noHostCheck = true;
+    setTimeout(() => {
+      noHostCheck = false;
+      if (listeners.size > 0 || queue.length === 0 || warnedNoHost) return;
+      warnedNoHost = true;
+      console.warn(NO_HOST_WARNING);
+    }, 0);
+  };
+
+  const settle: CapyDialogStore["settle"] = (id, confirmed) => {
+    const head = queue[0];
+    if (!head || head.request.id !== id) return;
+    queue = queue.slice(1);
+    // Primero se resuelve: un suscriptor que lanza en el aviso no puede perder la respuesta.
+    head.resolve(confirmed);
+    commit();
+  };
+
+  const loading: CapyDialogStore["loading"] = (message) => {
+    const id = ++seq;
+    loadings = [...loadings, { id, message }];
+    commit();
+    return {
+      update: (next) => {
+        if (!loadings.some((l) => l.id === id)) return;
+        loadings = loadings.map((l) => (l.id === id ? { id, message: next } : l));
+        commit();
+      },
+      close: () => {
+        if (!loadings.some((l) => l.id === id)) return;
+        loadings = loadings.filter((l) => l.id !== id);
+        commit();
+      }
+    };
+  };
+
+  return {
+    subscribe: (l) => {
+      listeners.add(l);
+      warnedNoHost = false;
+      return () => {
+        listeners.delete(l);
+      };
+    },
+    getSnapshot: () => snapshot,
+    confirm: (options) =>
+      new Promise<boolean>((resolve) => enqueue({ id: ++seq, kind: "confirm", options }, resolve)),
+    alert: (options) =>
+      new Promise<void>((resolve) => enqueue({ id: ++seq, kind: "alert", options }, () => resolve())),
+    settle,
+    loading,
+    run: async (task, message) => {
+      const handle = loading(message);
+      try {
+        return await (typeof task === "function" ? task() : task);
+      } finally {
+        handle.close();
+      }
+    }
+  };
+};
+
+/** Store global que usan `capyConfirm`/`capyAlert`/`capyLoading` y `CapyDialogHost`. */
+export const dialogStore = createDialogStore();
+
+/** Confirmación imperativa: `if (await capyConfirm({ title: "¿Eliminar?" })) …`. */
+export const capyConfirm = (options: CapyConfirmOptions): Promise<boolean> => dialogStore.confirm(options);
+
+/** Aviso imperativo con un solo botón: `await capyAlert({ title: "Guardado", variant: "success" })`. */
+export const capyAlert = (options: CapyAlertOptions): Promise<void> => dialogStore.alert(options);
+
+/**
+ * Carga bloqueante imperativa: `const h = capyLoading("Guardando…"); … h.close()`, o
+ * `await capyLoading.run(guardar(), "Guardando…")`, que cierra en el `finally`.
+ */
+export const capyLoading = Object.assign(
+  (message?: string): CapyLoadingHandle => dialogStore.loading(message),
+  {
+    run: <T>(task: CapyLoadingTask<T>, message?: string): Promise<T> => dialogStore.run(task, message)
+  }
+);
