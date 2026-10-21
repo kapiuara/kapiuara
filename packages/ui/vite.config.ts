@@ -1,5 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { USE_CLIENT, needsUseClient } from "./scripts/useClient.mjs";
 
 // Build de la LIBRERÍA (`pnpm build`). Salida por módulo (preserveModules):
 // dist/index.js + un .js por archivo de src (mismo árbol) + dist/suave.css único
@@ -18,6 +19,9 @@ export default defineConfig({
       external: [/^react($|\/)/, /^react-dom($|\/)/, /^lucide-react($|\/)/],
       output: {
         preserveModules: true,
+        // "use client" (React Server Components) en cada módulo que importa react; la lógica
+        // pura y el barrel quedan sin directiva. Lo verifica scripts/check-use-client.mjs.
+        banner: (chunk) => (needsUseClient(chunk.imports) ? USE_CLIENT : ""),
         preserveModulesRoot: "src",
         // Ruta derivada del archivo fuente: evita que el nombre choque con el
         // .css homónimo (que se extrae a suave.css) y salga "CapySelect2.js".
