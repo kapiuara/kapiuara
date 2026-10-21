@@ -39,9 +39,9 @@ export const ProgressDemo = () => {
 
       <DemoCard title="Barra · tamaños">
         <div style={{ display: "grid", gap: 14, maxWidth: 480 }}>
-          <CapyProgress size="sm" value={40} ariaLabel="Pequeña" />
-          <CapyProgress size="md" value={60} ariaLabel="Mediana" />
-          <CapyProgress size="lg" value={80} ariaLabel="Grande" />
+          <CapyProgress size="sm" value={40} aria-label="Pequeña" />
+          <CapyProgress size="md" value={60} aria-label="Mediana" />
+          <CapyProgress size="lg" value={80} aria-label="Grande" />
         </div>
       </DemoCard>
 
@@ -62,9 +62,9 @@ export const ProgressDemo = () => {
 
       <DemoCard title="Circular · tamaños">
         <Row>
-          <CapyProgress variant="circle" size="sm" value={40} showValue ariaLabel="Pequeño" />
-          <CapyProgress variant="circle" size="md" value={65} showValue ariaLabel="Mediano" />
-          <CapyProgress variant="circle" size="lg" value={90} showValue ariaLabel="Grande" tone="success" />
+          <CapyProgress variant="circle" size="sm" value={40} showValue aria-label="Pequeño" />
+          <CapyProgress variant="circle" size="md" value={65} showValue aria-label="Mediano" />
+          <CapyProgress variant="circle" size="lg" value={90} showValue aria-label="Grande" tone="success" />
         </Row>
       </DemoCard>
     </DemoPage>

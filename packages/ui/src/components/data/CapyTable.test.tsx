@@ -256,3 +256,34 @@ describe("CapyTable expansión (DOM)", () => {
     expect(screen.getByText("Detalle de Bruno")).toBeInTheDocument();
   });
 });
+
+describe("CapyTable exportar CSV (DOM)", () => {
+  it("descarga un CSV con BOM, en el orden visible y con el nombre pedido", async () => {
+    const create = vi.fn((_blob: Blob) => "blob:fake/csv");
+    const revoke = vi.fn();
+    const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
+    URL.revokeObjectURL = revoke;
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement
+    ) {
+      expect(this.download).toBe("personas.csv");
+      expect(this.href).toBe("blob:fake/csv");
+    });
+    try {
+      const { user } = renderSuave(
+        <CapyTable columns={columns} rows={rows} exportCsv={{ fileName: "personas" }} />
+      );
+      await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
+      expect(click).toHaveBeenCalledTimes(1);
+      const blob = create.mock.calls[0]![0];
+      expect(blob.type).toBe("text/csv;charset=utf-8");
+      const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await blob.arrayBuffer());
+      expect(text).toBe("﻿Nombre,Ciudad\r\nBruno,Salto\r\nAna,Paysandú\r\nCarla,Rivera");
+    } finally {
+      click.mockRestore();
+      URL.createObjectURL = original.create;
+      URL.revokeObjectURL = original.revoke;
+    }
+  });
+});
