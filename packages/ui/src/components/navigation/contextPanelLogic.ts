@@ -37,7 +37,7 @@ export const canCollapse = ({
 }: {
   collapsed?: boolean | undefined;
   defaultCollapsed?: boolean | undefined;
-  onCollapsedChange?: unknown | undefined;
+  onCollapsedChange?: unknown;
 }): boolean => collapsed !== undefined || defaultCollapsed !== undefined || onCollapsedChange !== undefined;
 
 export const DEFAULT_CTXPANEL_WIDTH = 258;
