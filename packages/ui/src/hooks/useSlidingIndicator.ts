@@ -91,9 +91,19 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
     const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
     ro?.observe(container);
     window.addEventListener("resize", measure);
+    // Una fuente web que termina de cargar cambia el ancho de los ítems sin redimensionar el
+    // contenedor (el ResizeObserver no se entera): se re-mide al quedar lista y en cada carga.
+    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    let alive = true;
+    fonts?.addEventListener?.("loadingdone", measure);
+    void fonts?.ready?.then(() => {
+      if (alive) measure();
+    });
     return () => {
+      alive = false;
       ro?.disconnect();
       window.removeEventListener("resize", measure);
+      fonts?.removeEventListener?.("loadingdone", measure);
     };
   }, [measure]);
 
