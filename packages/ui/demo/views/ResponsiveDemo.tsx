@@ -8,7 +8,7 @@ import { CapyBadge } from "../../src/components/display/CapyBadge";
 import { CapyTag } from "../../src/components/display/CapyTag";
 import { CapySwitch } from "../../src/components/inputs/CapySwitch";
 import { CapyStat } from "../../src/components/display/CapyStat";
-import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { CapyCard } from "../../src/components/layout/CapyCard";
 import { CapyPageHeader } from "../../src/components/layout/CapyPageHeader";
 import { CapyGrid } from "../../src/components/layout/CapyGrid";
@@ -46,7 +46,7 @@ const COARSE_POINTER_QUERY = "(pointer: coarse)";
 
 const STATUS_VARIANT = { Activa: "success", Pendiente: "warning", Baja: "danger" } as const;
 
-const COLUMNS: Column<Enrollment>[] = [
+const COLUMNS: CapyTableColumn<Enrollment>[] = [
   { key: "student", label: "Alumno", flex: true },
   { key: "program", label: "Carrera", width: 160 },
   {

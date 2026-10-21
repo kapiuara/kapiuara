@@ -31,8 +31,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
       id: p.id,
       label: p.nombre,
       detail: p.carrera === "—" ? p.sede : p.carrera,
-      initials: p.ini,
-      onSelect: (id) => ctx.go(SCREEN_GROUP, "persona", id)
+      initials: p.ini
     }))
   };
 
@@ -65,7 +64,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
         </CapyPanelItem>
       </CapyPanelList>
       <CapyPanelDivider />
-      <CapyContextSections sections={[recientes]} />
+      <CapyContextSections sections={[recientes]} onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)} />
       <div className="scr-ctx__toggle">{ctx.railToggle}</div>
       <CapyPanelHint>Elegí una persona reciente o usá “Ver” en la tabla para abrir su detalle.</CapyPanelHint>
     </CapyContextSlot>
@@ -81,9 +80,7 @@ export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) =
       id: p.id,
       label: p.nombre,
       detail: p.carrera === "—" ? p.sede : p.carrera,
-      initials: p.ini,
-      active: p.id === d.persona.id,
-      onSelect: (id) => ctx.go(SCREEN_GROUP, "persona", id)
+      initials: p.ini
     }))
   };
   return (
@@ -97,7 +94,11 @@ export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) =
         </CapyPanelItem>
       </CapyPanelList>
       <CapyPanelDivider />
-      <CapyContextSections sections={[recientes]} />
+      <CapyContextSections
+        sections={[recientes]}
+        activeId={d.persona.id}
+        onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)}
+      />
       <div className="scr-ctx__toggle">{ctx.railToggle}</div>
     </CapyContextSlot>
   );

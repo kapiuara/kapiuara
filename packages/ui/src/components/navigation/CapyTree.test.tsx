@@ -78,33 +78,41 @@ describe("CapyTree (DOM)", () => {
   });
 
   it("selects with Enter/Space and click; disabled nodes do not select", async () => {
-    const onSelect = vi.fn();
+    const onSelectedChange = vi.fn();
     const { user } = renderSuave(
-      <CapyTree aria-label="Unidades" nodes={NODES} defaultExpanded={["rect"]} onSelect={onSelect} />
+      <CapyTree
+        aria-label="Unidades"
+        nodes={NODES}
+        defaultExpanded={["rect"]}
+        onSelectedChange={onSelectedChange}
+      />
     );
     await user.tab();
     await user.keyboard("{ArrowDown}{Enter}");
-    expect(onSelect).toHaveBeenLastCalledWith(["sec"], expect.objectContaining({ id: "sec" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["sec"], expect.objectContaining({ id: "sec" }));
     expect(item("Secretaría Académica")).toHaveAttribute("aria-selected", "true");
     await user.keyboard("{ArrowDown} ");
-    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelectedChange).toHaveBeenCalledTimes(1);
     expect(item("Extensión")).toHaveAttribute("aria-disabled", "true");
     await user.click(screen.getByText("Biblioteca"));
-    expect(onSelect).toHaveBeenLastCalledWith(["bib"], expect.objectContaining({ id: "bib" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["bib"], expect.objectContaining({ id: "bib" }));
     expect(item("Biblioteca")).toHaveFocus();
   });
 
   it("multiple: aria-multiselectable and Space toggles each node", async () => {
-    const onSelect = vi.fn();
+    const onSelectedChange = vi.fn();
     const { user } = renderSuave(
-      <CapyTree aria-label="Unidades" nodes={NODES} multiple onSelect={onSelect} />
+      <CapyTree aria-label="Unidades" nodes={NODES} multiple onSelectedChange={onSelectedChange} />
     );
     expect(screen.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
     await user.tab();
     await user.keyboard(" {ArrowDown} ");
-    expect(onSelect).toHaveBeenLastCalledWith(["rect", "fac"], expect.objectContaining({ id: "fac" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(
+      ["rect", "fac"],
+      expect.objectContaining({ id: "fac" })
+    );
     await user.keyboard(" ");
-    expect(onSelect).toHaveBeenLastCalledWith(["rect"], expect.objectContaining({ id: "fac" }));
+    expect(onSelectedChange).toHaveBeenLastCalledWith(["rect"], expect.objectContaining({ id: "fac" }));
   });
 
   it("type-ahead focuses the next node starting with the typed text; * expands siblings", async () => {
@@ -240,12 +248,12 @@ describe("CapyTree (DOM)", () => {
   });
 
   it("controlled selected: the parent decides", async () => {
-    const onSelect = vi.fn();
+    const onSelectedChange = vi.fn();
     const { user } = renderSuave(
-      <CapyTree aria-label="Unidades" nodes={NODES} selected={["bib"]} onSelect={onSelect} />
+      <CapyTree aria-label="Unidades" nodes={NODES} selected={["bib"]} onSelectedChange={onSelectedChange} />
     );
     await user.click(screen.getByText("Rectorado"));
-    expect(onSelect).toHaveBeenCalledWith(["rect"], expect.objectContaining({ id: "rect" }));
+    expect(onSelectedChange).toHaveBeenCalledWith(["rect"], expect.objectContaining({ id: "rect" }));
     expect(item("Rectorado")).toHaveAttribute("aria-selected", "false");
     expect(item("Biblioteca")).toHaveAttribute("aria-selected", "true");
   });
@@ -292,12 +300,12 @@ describe("CapyTree (DOM)", () => {
 
   it("Enter/Space on interactive content from renderLabel activate it natively", async () => {
     const onAction = vi.fn();
-    const onSelect = vi.fn();
+    const onSelectedChange = vi.fn();
     const { user } = renderSuave(
       <CapyTree
         aria-label="Unidades"
         nodes={[{ id: "bib", label: "Biblioteca" }]}
-        onSelect={onSelect}
+        onSelectedChange={onSelectedChange}
         renderLabel={(node) => (
           <>
             {node.label}
@@ -318,7 +326,7 @@ describe("CapyTree (DOM)", () => {
     await user.keyboard("{Enter}");
     await user.keyboard(" ");
     expect(onAction).toHaveBeenCalledTimes(2);
-    expect(onSelect).not.toHaveBeenCalled();
+    expect(onSelectedChange).not.toHaveBeenCalled();
   });
 
   it("type-ahead ignores keys typed inside a control from renderLabel; arrows stay with the tree", async () => {

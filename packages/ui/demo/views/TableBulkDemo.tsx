@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
 import { CapySegmented } from "../../src/components/inputs/CapySegmented";
-import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -28,7 +28,7 @@ const ROWS: Person[] = NAMES.map((name, i) => ({
   year: (i % 5) + 1
 }));
 
-const COLUMNS: Column<Person>[] = [
+const COLUMNS: CapyTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
   { key: "career", label: "Carrera", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
@@ -60,7 +60,7 @@ export const TableBulkDemo = () => {
           rows={ROWS}
           selectable
           selectedIds={selected}
-          onSelectionChange={(ids) => setSelected(ids as number[])}
+          onSelectedIdsChange={(ids) => setSelected(ids as number[])}
           bulkActions={({ ids, clear }) => (
             <>
               <CapyButton

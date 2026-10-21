@@ -1,17 +1,24 @@
 // Lógica pura de CapyTree (sin React): se testea acá, no en el markup.
 import { normalizeText } from "../inputs/selectLogic";
 
-export type CapyTreeNode = {
-  id: string;
+/**
+ * Nodo de `CapyTree`. `T` tipa `data` (el dato de negocio que vuelve en los callbacks y en `renderLabel`);
+ * `Id` acota los ids (p. ej. una unión de literales).
+ */
+export type CapyTreeNode<T = unknown, Id extends string = string> = {
+  id: Id;
   /** Texto del nodo: lo muestra, lo nombra y lo usa el type-ahead (el contenido rico va por `renderLabel`). */
   label: string;
-  children?: CapyTreeNode[];
+  /** Hijos ya cargados. */
+  children?: CapyTreeNode<T, Id>[];
   /** Hijos que todavía no se cargaron: el nodo se puede expandir y `onExpand` los trae. */
   hasChildren?: boolean;
   /** Hijos cargándose (con `hasChildren`): muestra el spinner y marca `aria-busy`. */
   loading?: boolean;
   /** Enfocable pero no se selecciona ni se expande. */
   disabled?: boolean;
+  /** Dato propio del nodo; el árbol no lo lee, sólo lo devuelve en los callbacks y en `renderLabel`. */
+  data?: T;
 };
 
 /** Un nodo visible (sus ancestros están expandidos), con los datos ARIA de su posición. */
@@ -95,11 +102,11 @@ export const toggleExpandedId = (expanded: ReadonlyArray<string>, id: string): s
   expanded.includes(id) ? expanded.filter((x) => x !== id) : [...expanded, id];
 
 /** Selección: en simple reemplaza (re-seleccionar no deselecciona); en múltiple alterna. */
-export const toggleSelectedId = (
-  selected: ReadonlyArray<string>,
-  id: string,
+export const toggleSelectedId = <Id extends string>(
+  selected: ReadonlyArray<Id>,
+  id: Id,
   multiple: boolean
-): string[] => {
+): Id[] => {
   if (!multiple) return [id];
   return selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id];
 };

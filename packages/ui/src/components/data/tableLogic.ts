@@ -90,8 +90,8 @@ export const nextScrollWindow = (
 
 /* ---------- Paginación ---------- */
 
-export type PaginationInput = { page: number; pageSize: number; total: number };
-export type PaginationInfo = {
+export type CapyPaginationInput = { page: number; pageSize: number; total: number };
+export type CapyPaginationInfo = {
   totalPages: number;
   from: number;
   to: number;
@@ -101,7 +101,7 @@ export type PaginationInfo = {
 };
 
 /** Datos del footer de paginación (páginas desde 1). La página se acota al rango válido. */
-export const computePagination = ({ page, pageSize, total }: PaginationInput): PaginationInfo => {
+export const computePagination = ({ page, pageSize, total }: CapyPaginationInput): CapyPaginationInfo => {
   const size = Math.max(1, pageSize);
   const totalPages = Math.max(1, Math.ceil(total / size));
   const clamped = Math.min(Math.max(1, page), totalPages);
@@ -112,17 +112,17 @@ export const computePagination = ({ page, pageSize, total }: PaginationInput): P
 
 /* ---------- Sorting ---------- */
 
-export type SortDirection = "asc" | "desc";
-export type SortState = { key: string; direction: SortDirection };
-export type SortValue = string | number | boolean | Date | null | undefined;
+export type CapyTableSortDirection = "asc" | "desc";
+export type CapyTableSortState = { key: string; direction: CapyTableSortDirection };
+export type CapyTableSortValue = string | number | boolean | Date | null | undefined;
 
-const isNullish = (v: SortValue): v is null | undefined =>
+const isNullish = (v: CapyTableSortValue): v is null | undefined =>
   v === null ||
   v === undefined ||
   (typeof v === "number" && Number.isNaN(v)) ||
   (v instanceof Date && Number.isNaN(v.getTime()));
 
-const toComparable = (v: Exclude<SortValue, null | undefined>): number | string => {
+const toComparable = (v: Exclude<CapyTableSortValue, null | undefined>): number | string => {
   if (v instanceof Date) return v.getTime();
   if (typeof v === "boolean") return v ? 1 : 0;
   return v;
@@ -152,16 +152,16 @@ export const safeLocale = (locale?: string): string | undefined => {
 };
 
 export const compareSortValues = (
-  a: SortValue,
-  b: SortValue,
-  direction: SortDirection = "asc",
+  a: CapyTableSortValue,
+  b: CapyTableSortValue,
+  direction: CapyTableSortDirection = "asc",
   locale?: string
 ): number => {
   const an = isNullish(a);
   const bn = isNullish(b);
   if (an || bn) return an && bn ? 0 : an ? 1 : -1;
-  const x = toComparable(a as Exclude<SortValue, null | undefined>);
-  const y = toComparable(b as Exclude<SortValue, null | undefined>);
+  const x = toComparable(a as Exclude<CapyTableSortValue, null | undefined>);
+  const y = toComparable(b as Exclude<CapyTableSortValue, null | undefined>);
   let r: number;
   if (typeof x === "number" && typeof y === "number") r = x - y;
   else r = String(x).localeCompare(String(y), safeLocale(locale), { numeric: true, sensitivity: "base" });
@@ -171,8 +171,8 @@ export const compareSortValues = (
 /** Ordena sin mutar y de forma estable (empates conservan el orden original). */
 export const sortRows = <R>(
   rows: ReadonlyArray<R>,
-  getValue: (row: R) => SortValue,
-  direction: SortDirection,
+  getValue: (row: R) => CapyTableSortValue,
+  direction: CapyTableSortDirection,
   locale?: string
 ): R[] => {
   const loc = safeLocale(locale);
@@ -183,7 +183,10 @@ export const sortRows = <R>(
 };
 
 /** Ciclo del click en un header: sin orden → asc → desc → sin orden. Otra columna arranca en asc. */
-export const nextSortState = (current: SortState | null | undefined, key: string): SortState | null => {
+export const nextSortState = (
+  current: CapyTableSortState | null | undefined,
+  key: string
+): CapyTableSortState | null => {
   if (!current || current.key !== key) return { key, direction: "asc" };
   return current.direction === "asc" ? { key, direction: "desc" } : null;
 };
@@ -245,19 +248,19 @@ export const applyRangeSelection = <K>(
 /* ---------- Visibilidad de columnas ---------- */
 
 /** Mapa `key → mostrada`. Una clave ausente cuenta como visible. */
-export type ColumnVisibility = Record<string, boolean>;
+export type CapyTableColumnVisibility = Record<string, boolean>;
 
 /** Columnas que se muestran: todas salvo las marcadas explícitamente con `false`. */
 export const visibleColumnsOf = <C extends { key: string }>(
   columns: ReadonlyArray<C>,
-  visibility: Readonly<ColumnVisibility> | undefined
+  visibility: Readonly<CapyTableColumnVisibility> | undefined
 ): C[] => columns.filter((c) => visibility?.[c.key] !== false);
 
 /** Invierte la visibilidad de una columna sin mutar (ausente = visible → pasa a oculta). */
 export const toggleColumnVisibility = (
-  visibility: Readonly<ColumnVisibility> | undefined,
+  visibility: Readonly<CapyTableColumnVisibility> | undefined,
   key: string
-): ColumnVisibility => ({ ...visibility, [key]: visibility?.[key] === false });
+): CapyTableColumnVisibility => ({ ...visibility, [key]: visibility?.[key] === false });
 
 /* ---------- Redimensionado de columnas ---------- */
 
@@ -266,7 +269,7 @@ export const DEFAULT_MIN_COLUMN_WIDTH = 60;
 /** Paso de las flechas del handle de redimensionado (px). */
 export const RESIZE_KEY_STEP = 16;
 
-export type ColumnWidths = Record<string, number>;
+export type CapyTableColumnWidths = Record<string, number>;
 
 /** Acota un ancho al mínimo (redondeado a px enteros). */
 export const clampColumnWidth = (width: number, min = DEFAULT_MIN_COLUMN_WIDTH): number =>
@@ -275,17 +278,17 @@ export const clampColumnWidth = (width: number, min = DEFAULT_MIN_COLUMN_WIDTH):
 /** Ancho efectivo: el override del usuario gana sobre el `width` declarado. */
 export const effectiveColumnWidth = (
   column: { key: string; width?: number },
-  widths: Readonly<ColumnWidths> | undefined
+  widths: Readonly<CapyTableColumnWidths> | undefined
 ): number | undefined => widths?.[column.key] ?? column.width;
 
 /** Mapa de anchos resultante de arrastrar `deltaPx` desde `startWidth`. No muta. */
 export const resizeColumn = (
-  widths: Readonly<ColumnWidths> | undefined,
+  widths: Readonly<CapyTableColumnWidths> | undefined,
   key: string,
   startWidth: number,
   deltaPx: number,
   min = DEFAULT_MIN_COLUMN_WIDTH
-): ColumnWidths => ({ ...widths, [key]: clampColumnWidth(startWidth + deltaPx, min) });
+): CapyTableColumnWidths => ({ ...widths, [key]: clampColumnWidth(startWidth + deltaPx, min) });
 
 /* ---------- Filtro de la tabla ---------- */
 
@@ -325,10 +328,10 @@ export const filterRows = <R>(
 };
 
 /** Filtro de la tabla: texto y columna donde buscar (`null` = todas). */
-export type TableFilter = { text: string; column: string | null };
+export type CapyTableFilterState = { text: string; column: string | null };
 
 /** Hay filtro si el texto tiene al menos un término. */
-export const isFilterActive = (filter: TableFilter): boolean => filterTerms(filter.text).length > 0;
+export const isFilterActive = (filter: CapyTableFilterState): boolean => filterTerms(filter.text).length > 0;
 
 /**
  * Columnas donde busca el filtro: la elegida si existe y es filtrable; si no (o con `null`), todas

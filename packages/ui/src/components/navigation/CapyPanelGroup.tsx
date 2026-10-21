@@ -1,22 +1,23 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { formatCount, panelGroupClasses, resolveOpen } from "./panelGroupLogic";
+import { activeIdIn } from "./activeItemLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import "./navigation.css";
 import type { CapyRootProps } from "../rootProps";
 
-export type CapyPanelGroupItem = {
-  id: string;
+/** Subítem de `CapyPanelGroup`. `Id` acota los ids (p. ej. una unión de literales). */
+export type CapyPanelGroupItem<Id extends string = string> = {
+  id: Id;
   label: ReactNode;
   /** Contador al final del subítem. */
   count?: number;
   /** Ícono (lucide-react) a la izquierda de la etiqueta. */
   icon?: ReactNode;
-  active?: boolean;
+  /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
   disabled?: boolean;
-  onSelect?: (id: string) => void;
   /** Si se pasa, se dibuja un enlace real `<a>` en vez de un botón. */
   href?: string;
   /** Destino en otro sistema: agrega el ícono ↗ (sólo con `href`). */
@@ -25,8 +26,11 @@ export type CapyPanelGroupItem = {
   newTab?: boolean;
 };
 
-/** `className`/`style`/`id` van al contenedor del grupo; `aria-label` nombra la región de los subítems. */
-export type CapyPanelGroupProps = CapyRootProps & {
+/**
+ * `className`/`style`/`id` van al contenedor del grupo; `aria-label` nombra la región de los subítems.
+ * `Id` se infiere de `items`.
+ */
+export type CapyPanelGroupProps<Id extends string = string> = CapyRootProps & {
   /** Etiqueta de la cabecera del grupo. */
   label: ReactNode;
   /** Contador de la cabecera (p. ej. 92). */
@@ -34,7 +38,11 @@ export type CapyPanelGroupProps = CapyRootProps & {
   /** Ícono opcional de la cabecera. */
   icon?: ReactNode;
   /** Subítems que se muestran al abrir el grupo. */
-  items: CapyPanelGroupItem[];
+  items: CapyPanelGroupItem<Id>[];
+  /** Id del subítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. */
+  activeId?: Id;
+  /** Se llama con el `id` del subítem clickeado (no aplica a los enlaces con `href`). */
+  onSelect?: (id: Id) => void;
   /** Controlado. */
   open?: boolean;
   /** Inicial cuando no es controlado. Por defecto `false`. */
@@ -52,8 +60,15 @@ const Count = ({ value }: { value?: number }) => {
   return text === null ? null : <span className="capy-panelgroup__count">{text}</span>;
 };
 
-const SubItem = ({ item, newTabLabel }: { item: CapyPanelGroupItem; newTabLabel: string }) => {
-  const cls = `capy-ctxitem${item.active ? " capy-ctxitem--on" : ""}`;
+type SubItemProps<Id extends string> = {
+  item: CapyPanelGroupItem<Id>;
+  active: boolean;
+  onSelect: ((id: Id) => void) | undefined;
+  newTabLabel: string;
+};
+
+const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: SubItemProps<Id>) => {
+  const cls = `capy-ctxitem${active ? " capy-ctxitem--on" : ""}`;
   const main = (
     <span className="capy-ctxitem__main">
       {item.icon}
@@ -68,7 +83,7 @@ const SubItem = ({ item, newTabLabel }: { item: CapyPanelGroupItem; newTabLabel:
         href={item.disabled ? undefined : item.href}
         rel="noopener noreferrer"
         target={item.newTab ? "_blank" : undefined}
-        aria-current={item.active ? "page" : undefined}
+        aria-current={active ? "page" : undefined}
         aria-disabled={item.disabled || undefined}
       >
         {main}
@@ -83,9 +98,9 @@ const SubItem = ({ item, newTabLabel }: { item: CapyPanelGroupItem; newTabLabel:
     <button
       type="button"
       className={cls}
-      aria-current={item.active ? "page" : undefined}
+      aria-current={active ? "page" : undefined}
       disabled={item.disabled}
-      onClick={() => item.onSelect?.(item.id)}
+      onClick={() => onSelect?.(item.id)}
     >
       {main}
       <Count value={item.count} />
@@ -97,11 +112,13 @@ const SubItem = ({ item, newTabLabel }: { item: CapyPanelGroupItem; newTabLabel:
  * Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron)
  * que muestra u oculta subítems. Abierto interno o controlado.
  */
-export function CapyPanelGroup({
+export function CapyPanelGroup<Id extends string = string>({
   label,
   count,
   icon,
   items,
+  activeId,
+  onSelect,
   open,
   defaultOpen = false,
   onOpenChange,
@@ -110,7 +127,7 @@ export function CapyPanelGroup({
   id,
   "aria-label": ariaLabel,
   labels
-}: CapyPanelGroupProps) {
+}: CapyPanelGroupProps<Id>) {
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   const uid = useId();
   const bodyId = `${uid}-body`;
@@ -150,9 +167,15 @@ export function CapyPanelGroup({
         inert={!isOpen}
       >
         <div className="capy-panelgroup__clip">
-          <CtxSlidingList active={items.find((i) => i.active === true)?.id ?? null}>
+          <CtxSlidingList active={activeIdIn(items, activeId)}>
             {items.map((item) => (
-              <SubItem key={item.id} item={item} newTabLabel={link.newTab} />
+              <SubItem
+                key={item.id}
+                item={item}
+                active={item.id === activeId}
+                onSelect={onSelect}
+                newTabLabel={link.newTab}
+              />
             ))}
           </CtxSlidingList>
         </div>

@@ -17,7 +17,7 @@ export type { CapyDescriptionItem, CapyDescriptionListProps } from "./CapyDescri
 export { CapyTag, DEFAULT_TAG_LABELS } from "./CapyTag";
 export type { CapyTagLabels, CapyTagProps } from "./CapyTag";
 export { tagClasses } from "./tagLogic";
-export type { TagClassesInput, CapyTagSize, CapyTagTone } from "./tagLogic";
+export type { CapyTagClassesInput, CapyTagSize, CapyTagTone } from "./tagLogic";
 export { CapyIconTile } from "./CapyIconTile";
 export type { CapyIconTileProps } from "./CapyIconTile";
 export { iconTileClasses, iconTileSizePx, iconTileRadiusPx } from "./iconTileLogic";
@@ -28,4 +28,4 @@ export { splitAvatarGroup, overflowLabel, avatarOverlapPx } from "./avatarGroupL
 export { CapyAnnotation } from "./CapyAnnotation";
 export type { CapyAnnotationProps } from "./CapyAnnotation";
 export { annotationClasses, annotationRole } from "./annotationLogic";
-export type { AnnotationUnderline, AnnotationTone, AnnotationRole } from "./annotationLogic";
+export type { CapyAnnotationUnderline, CapyAnnotationTone, CapyAnnotationRole } from "./annotationLogic";

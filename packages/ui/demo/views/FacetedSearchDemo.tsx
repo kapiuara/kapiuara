@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { CapyFacetedSearch } from "../../src/components/inputs/CapyFacetedSearch";
 import type { CapyFacet, CapyFacetChip } from "../../src/components/inputs/facetedSearchLogic";
 import { DemoCard } from "./DemoCard";
@@ -28,7 +28,7 @@ const ROWS: Tramite[] = Array.from({ length: 28 }, (_, i) => ({
   urgente: i % 4 === 0
 }));
 
-const COLUMNS: Column<Tramite>[] = [
+const COLUMNS: CapyTableColumn<Tramite>[] = [
   { key: "id", label: "N°", width: 70 },
   { key: "alumno", label: "Alumno", flex: true, minWidth: 160 },
   { key: "tipo", label: "Tipo", width: 170 },

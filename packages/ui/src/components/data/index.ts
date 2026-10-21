@@ -1,10 +1,11 @@
 // Data · tablas…
 export { CapyTable, DEFAULT_TABLE_LABELS } from "./CapyTable";
 export type {
-  Column,
-  SortDirection,
-  SortState,
-  SortValue,
+  CapyTableColumn,
+  CapyTableCellValue,
+  CapyTableSortDirection,
+  CapyTableSortState,
+  CapyTableSortValue,
   CapyTableCsvOptions,
   CapyTableLabels,
   CapyTableProps
@@ -14,7 +15,7 @@ export type { CapyTableFilterProps, CapyTableFilterLabels } from "./CapyTableFil
 export { CapyPagination } from "./CapyPagination";
 export type { CapyPaginationLabels, CapyPaginationProps } from "./CapyPagination";
 export { computePagination } from "./tableLogic";
-export type { PaginationInfo, PaginationInput } from "./tableLogic";
+export type { CapyPaginationInfo, CapyPaginationInput } from "./tableLogic";
 export {
   visibleColumnsOf,
   toggleColumnVisibility,
@@ -31,4 +32,4 @@ export {
   buildCsv,
   csvCell
 } from "./tableLogic";
-export type { ColumnVisibility, ColumnWidths, TableFilter } from "./tableLogic";
+export type { CapyTableColumnVisibility, CapyTableColumnWidths, CapyTableFilterState } from "./tableLogic";

@@ -6,7 +6,7 @@ import {
   computeStickyOffsets,
   effectiveColumnWidth,
   resizeColumn,
-  type ColumnWidths
+  type CapyTableColumnWidths
 } from "./tableLogic";
 
 /** Arrastre en curso: dónde empezó y el ancho borrador actual (px enteros, ya acotado). */
@@ -43,9 +43,9 @@ export const moveResizeDrag = (drag: ResizeDrag, clientX: number): ResizeDrag | 
  */
 export const endResizeDrag = (
   drag: ResizeDrag,
-  widths: Readonly<ColumnWidths>,
+  widths: Readonly<CapyTableColumnWidths>,
   reason: "commit" | "cancel"
-): ColumnWidths | null => {
+): CapyTableColumnWidths | null => {
   if (reason === "cancel") return null;
   if (drag.width === clampColumnWidth(drag.startWidth, drag.min)) return null;
   return resizeColumn(widths, drag.key, drag.width, 0, drag.min);
@@ -64,7 +64,7 @@ export const needsDraftLeftPaint = (
 /** `left` de las columnas sticky con el ancho borrador de la columna arrastrada. */
 export const draftStickyLefts = (
   columns: ReadonlyArray<{ key: string; sticky?: boolean; width?: number }>,
-  widths: Readonly<ColumnWidths>,
+  widths: Readonly<CapyTableColumnWidths>,
   key: string,
   width: number,
   startOffset: number

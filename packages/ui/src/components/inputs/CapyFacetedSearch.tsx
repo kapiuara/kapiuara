@@ -12,7 +12,7 @@ import {
   toDateValue,
   type CapyFacet,
   type CapyFacetChip,
-  type FacetMenuItem
+  type CapyFacetMenuItem
 } from "./facetedSearchLogic";
 import "./CapyFacetedSearch.css";
 
@@ -96,7 +96,7 @@ export function CapyFacetedSearch({
     focusInput();
   };
 
-  const select = (item: FacetMenuItem) => {
+  const select = (item: CapyFacetMenuItem) => {
     if (item.type === "text") {
       onText(item.text);
       finish();

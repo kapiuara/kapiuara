@@ -11,9 +11,9 @@ import {
   describe,
   parseTarget,
   resolveTones,
-  type CountdownLabels,
-  type CountdownTarget,
-  type CountdownToneMap
+  type CapyCountdownLabels,
+  type CapyCountdownTarget,
+  type CapyCountdownToneMap
 } from "./countdownLogic";
 import "./feedback.css";
 
@@ -23,17 +23,17 @@ export type CapyCountdownProps = Omit<
   "prefix" | "children" | "role" | "aria-label"
 > & {
   /** Deadline: Date, ISO string or epoch milliseconds. */
-  to: CountdownTarget;
+  to: CapyCountdownTarget;
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
   prefix?: ReactNode;
   /** Tone per state; unspecified keys keep the defaults (far=info, near=warning, overdue=danger). */
-  tones?: Partial<CountdownToneMap>;
+  tones?: Partial<CapyCountdownToneMap>;
   /** Remaining time at or below which the state becomes "near". Default: 24 h. */
   nearThresholdMs?: number;
   /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
   detail?: string;
   /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
-  labels?: Partial<CountdownLabels>;
+  labels?: Partial<CapyCountdownLabels>;
   /** Tamaño del badge: `sm` · `md`. */
   size?: CapyBadgeSize;
   /** Estilo del badge: `subtle` (fondo suave) o `solid` (color pleno). */

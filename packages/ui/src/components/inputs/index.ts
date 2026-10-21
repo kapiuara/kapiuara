@@ -96,6 +96,6 @@ export type {
   CapyFacetChip,
   CapyFacetKind,
   CapyFacetOption,
-  FacetKeyAction,
-  FacetMenuItem
+  CapyFacetKeyAction,
+  CapyFacetMenuItem
 } from "./facetedSearchLogic";

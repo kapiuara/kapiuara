@@ -158,6 +158,39 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
+## Selección e ids tipados
+
+- Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`CapyTree`: `selected`/`onSelectedChange`,
+  `expanded`/`onExpandedChange`; `CapyTable`: `selectedIds`/`onSelectedIdsChange`,
+  `expandedIds`/`onExpandedIdsChange`; `CapyAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
+- El valor principal de un control de elección es `value` / `onChange(value)` (`CapyTabs`, `CapySegmented`,
+  `CapyFilterChips`, `CapySelect`…).
+- Las listas de navegación reciben `activeId` + `onSelect(id)` (`CapyRail`, `CapyPanelGroup`,
+  `CapyContextPanel`): la app es dueña del activo, normalmente desde el router.
+- Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
+
+```tsx
+type View = "list" | "grid";
+const tabs: CapyTabItem<View>[] = [
+  { id: "list", label: "Lista" },
+  { id: "grid", label: "Grilla" }
+];
+const [view, setView] = useState<View>("list");
+
+<CapyTabs tabs={tabs} value={view} onChange={setView} aria-label="Vista" />;
+
+// `data` vuelve tipado en los callbacks del árbol.
+const nodes: CapyTreeNode<{ code: number }>[] = [{ id: "fcye", label: "FCyE", data: { code: 12 } }];
+<CapyTree nodes={nodes} onSelectedChange={(ids, node) => console.log(ids, node.data?.code)} />;
+
+// Sin `render`, `key` tiene que ser una propiedad de la fila.
+type Persona = { id: number; nombre: string };
+const columns: CapyTableColumn<Persona>[] = [
+  { key: "nombre", label: "Nombre" },
+  { key: "acciones", label: "", render: (p) => <CapyButton>Ver {p.nombre}</CapyButton> }
+];
+```
+
 ## Tema y color de marca
 
 Todos los colores salen de tokens `--capy-*` en `.capy-suave`; el tema oscuro es `data-theme="dark"` en esa

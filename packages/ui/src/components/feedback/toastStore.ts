@@ -1,8 +1,8 @@
-export type ToastVariant = "success" | "error" | "info" | "warning";
+export type CapyToastVariant = "success" | "error" | "info" | "warning";
 
-export type ToastItem = {
+export type CapyToastItem = {
   id: number;
-  variant: ToastVariant;
+  variant: CapyToastVariant;
   message: string;
   /** true durante la animación de salida. */
   leaving: boolean;
@@ -18,16 +18,16 @@ export const TOAST_LEAVE_MS = 200;
 /** Tope visual de toasts apilados. */
 export const TOAST_MAX = 6;
 
-export type ToastStore = {
+export type CapyToastStore = {
   subscribe: (listener: () => void) => () => void;
-  getSnapshot: () => readonly ToastItem[];
-  push: (variant: ToastVariant, message: string, duration?: number) => number;
+  getSnapshot: () => readonly CapyToastItem[];
+  push: (variant: CapyToastVariant, message: string, duration?: number) => number;
   dismiss: (id: number) => void;
   /** Elimina un toast que ya está saliendo (llamalo en el `animationend` de su salida). */
   remove: (id: number) => void;
 };
 
-export type ToastStoreOptions = {
+export type CapyToastStoreOptions = {
   /** Espera máxima de la salida si no llega `animationend` (default `TOAST_LEAVE_MS`). */
   leaveFallbackMs?: number;
 };
@@ -35,8 +35,8 @@ export type ToastStoreOptions = {
 /** Store imperativo e inmutable (compatible con `useSyncExternalStore`). Exportado para testear. */
 export const createToastStore = ({
   leaveFallbackMs = TOAST_LEAVE_MS
-}: ToastStoreOptions = {}): ToastStore => {
-  let items: readonly ToastItem[] = [];
+}: CapyToastStoreOptions = {}): CapyToastStore => {
+  let items: readonly CapyToastItem[] = [];
   let seq = 0;
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
@@ -56,7 +56,7 @@ export const createToastStore = ({
     emit();
   };
 
-  const push: ToastStore["push"] = (variant, message, duration = TOAST_DEFAULT_DURATION) => {
+  const push: CapyToastStore["push"] = (variant, message, duration = TOAST_DEFAULT_DURATION) => {
     const id = ++seq;
     items = [{ id, variant, message, leaving: false }, ...items].slice(0, TOAST_MAX);
     emit();

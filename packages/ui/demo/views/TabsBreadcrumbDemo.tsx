@@ -28,12 +28,12 @@ export const TabsBreadcrumbDemo = () => {
       subtitle="CapyTabs (controlado, con flechas/Home/End) y CapyBreadcrumb sobre .capy-tabs y .capy-breadcrumb."
     >
       <DemoCard title="CapyTabs">
-        <CapyTabs tabs={TABS} active={tab} onChange={setTab} ariaLabel="Secciones" />
+        <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
         <p className="demo-doc">Activa: {tab}</p>
       </DemoCard>
 
       <DemoCard title="CapyTabs · con ícono">
-        <CapyTabs tabs={TABS_ICON} active={tabIcon} onChange={setTabIcon} ariaLabel="Vistas" />
+        <CapyTabs tabs={TABS_ICON} value={tabIcon} onChange={setTabIcon} aria-label="Vistas" />
       </DemoCard>
 
       <DemoCard title="CapyBreadcrumb">

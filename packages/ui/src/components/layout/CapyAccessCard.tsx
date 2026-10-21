@@ -5,7 +5,7 @@ import {
   accessCardClasses,
   isActivationKey,
   linkAttrs,
-  type AccessCardTone
+  type CapyAccessCardTone
 } from "./accessCardLogic";
 import "./CapyAccessCard.css";
 import type { CapyRootProps } from "../rootProps";
@@ -17,7 +17,7 @@ type CommonProps = CapyRootProps & {
   /** Ícono (lucide-react) dentro del recuadro de color. */
   icon: ReactNode;
   /** Rol semántico que define el color del recuadro del ícono. */
-  tone?: AccessCardTone;
+  tone?: CapyAccessCardTone;
   /** Título de la card (nombre del sistema o sección). */
   title: ReactNode;
   /** Texto secundario bajo el título. */
