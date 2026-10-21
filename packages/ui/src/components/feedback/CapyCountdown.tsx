@@ -34,7 +34,9 @@ export type CapyCountdownProps = Omit<
   detail?: string;
   /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
   labels?: Partial<CountdownLabels>;
+  /** Tamaño del badge: `sm` · `md`. */
   size?: CapyBadgeSize;
+  /** Estilo del badge: `subtle` (fondo suave) o `solid` (color pleno). */
   badgeTone?: CapyBadgeTone;
 };
 

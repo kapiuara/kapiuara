@@ -15,7 +15,7 @@
     text-underline-offset: 3px;
     text-decoration-color: var(--capy-annotation-color);
     border-radius: 3px;
-    /* Señala "pasá el mouse que hay más info" (estándar web), no el cursor de texto.
+    /* Señala "pasa el mouse que hay más info" (estándar web), no el cursor de texto.
        El modo --clickable lo pisa más abajo con `pointer`. */
     cursor: help;
   }

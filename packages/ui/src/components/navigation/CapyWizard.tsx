@@ -26,15 +26,21 @@ export const DEFAULT_WIZARD_LABELS: CapyWizardLabels = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
 export type CapyWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
   steps: CapyWizardStep[];
+  /** Disposición del indicador de pasos. */
   orientation?: CapyWizardOrientation;
+  /** Se dispara con el botón del último paso (si su `validate` lo permite). */
   onFinish?: () => void;
   /** Se dispara con el botón del primer paso. */
   onCancel?: () => void;
   /** Contenido del botón final; gana sobre `labels.finish`. Lo mismo `cancelLabel`, `backLabel` y `nextLabel`. */
   finishLabel?: ReactNode;
+  /** Contenido del botón de cancelar (primer paso); gana sobre `labels.cancel`. */
   cancelLabel?: ReactNode;
+  /** Contenido del botón de volver; gana sobre `labels.back`. */
   backLabel?: ReactNode;
+  /** Contenido del botón de avanzar; gana sobre `labels.next`. */
   nextLabel?: ReactNode;
   /** Textos fijos de los botones (clave `wizard`). */
   labels?: Partial<CapyWizardLabels>;

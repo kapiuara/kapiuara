@@ -5,6 +5,7 @@ import "./CapyCard.css";
 type DivProps = Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
 export type CapyCardHeaderProps = DivProps & {
+  /** Título a la izquierda de la cabecera. */
   title?: ReactNode;
   /** Acciones a la derecha (botones, badge, link…). */
   actions?: ReactNode;
@@ -34,6 +35,7 @@ export function CapyCardFooter({ className, ...rest }: DivProps) {
 export type CapyCardProps = DivProps & {
   /** Atajo: si se pasa, renderiza un `CapyCardHeader`. */
   title?: ReactNode;
+  /** Atajo: acciones a la derecha de la cabecera (botones, badge, link…). */
   actions?: ReactNode;
   /** Atajo: si se pasa, renderiza un `CapyCardFooter`. */
   footer?: ReactNode;

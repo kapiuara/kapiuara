@@ -33,12 +33,15 @@ export type CapyPanelGroupProps = CapyRootProps & {
   count?: number;
   /** Ícono opcional de la cabecera. */
   icon?: ReactNode;
+  /** Subítems que se muestran al abrir el grupo. */
   items: CapyPanelGroupItem[];
   /** Controlado. */
   open?: boolean;
   /** Inicial cuando no es controlado. Por defecto `false`. */
   defaultOpen?: boolean;
+  /** Se llama con el estado nuevo al abrir o cerrar el grupo. */
   onOpenChange?: (open: boolean) => void;
+  /** Nombre accesible de la región de subítems; sin él la nombra la cabecera. */
   "aria-label"?: string;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: Partial<CapyLinkLabels>;

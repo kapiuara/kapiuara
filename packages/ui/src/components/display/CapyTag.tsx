@@ -5,8 +5,11 @@ import "./display.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Rol semántico (color). */
   tone?: CapyTagTone;
+  /** Tamaño: `sm` · `md`. */
   size?: CapyTagSize;
+  /** Ícono decorativo a la izquierda del texto. */
   icon?: ReactNode;
   /** Si viene, se muestra un botón × que lo invoca. */
   onRemove?: () => void;
@@ -14,6 +17,7 @@ export type CapyTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   removeLabel?: string;
   /** Textos fijos (clave `tag`). */
   labels?: Partial<CapyTagLabels>;
+  /** Texto del tag. */
   children?: ReactNode;
 };
 

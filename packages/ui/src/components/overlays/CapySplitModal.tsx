@@ -38,6 +38,7 @@ export const DEFAULT_SPLIT_MODAL_LABELS: CapySplitModalLabels = {
 };
 
 export type CapySplitModalProps = Omit<CapyModalProps, "labels"> & {
+  /** Panel lateral acoplado a la tarjeta principal (visibilidad, contenido, lado y ancho). */
   aside?: CapySplitModalAside;
   /** Textos fijos (clave `splitModal`): la X principal (sin `closeLabel`) y la del panel lateral. */
   labels?: Partial<CapySplitModalLabels>;

@@ -11,14 +11,23 @@ export type CapyNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
+  /** Valor actual (controlado). */
   value: number;
+  /** Se llama con el número nuevo, ya acotado a `min`/`max`. */
   onChange: (value: number) => void;
+  /** Mínimo permitido; en el tope el botón − se deshabilita. */
   min?: number;
+  /** Máximo permitido; en el tope el botón + se deshabilita. */
   max?: number;
+  /** Cuánto suman o restan los botones − y +. */
   step?: number;
+  /** Tamaño del control: `sm` · `md` · `lg`. */
   size?: CapyInputSize;
+  /** Estado de validación (borde y ayuda). */
   status?: CapyFieldStatus;
+  /** Etiqueta visible; con ella (o `help`) el control se envuelve en un `CapyField`. */
   label?: ReactNode;
+  /** Texto de ayuda o error bajo el control. */
   help?: ReactNode;
   /** Class of the group wrapper. `className` goes to the `<input>`. */
   wrapperClassName?: string;

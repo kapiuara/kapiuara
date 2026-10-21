@@ -35,6 +35,7 @@ export type CapyPhotoViewProps = CapyRootProps & {
    * contenido (alt de la `<img>` o texto) y el visor usa `labels.viewer`.
    */
   label?: string;
+  /** Textos fijos (clave `photoView`). */
   labels?: Partial<CapyPhotoViewLabels>;
 };
 

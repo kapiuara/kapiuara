@@ -23,14 +23,21 @@ export type CapyAccountMenuUser = {
 
 /** `className`/`style` van al menú (`role="menu"`); `id` también (para el `aria-controls` del disparador). */
 export type CapyAccountMenuProps = CapyRootProps & {
+  /** Muestra u oculta el menú (controlado). */
   open: boolean;
+  /** Pide cerrar el menú (Escape, click afuera o tras elegir una acción); el foco vuelve al disparador. */
   onClose: () => void;
+  /** Usuario de la cabecera: nombre, email, rol e iniciales opcionales. */
   user: CapyAccountMenuUser;
   /** Cantidad de notificaciones sin leer; con 0 o sin valor no se muestra el badge. */
   notificationsCount?: number;
+  /** Click en "Notificaciones"; después el menú se cierra. */
   onNotifications?: () => void;
+  /** Click en "Mi perfil"; después el menú se cierra. */
   onProfile?: () => void;
+  /** Click en "Configuración"; después el menú se cierra. */
   onConfig?: () => void;
+  /** Click en "Cerrar sesión"; después el menú se cierra. */
   onLogout?: () => void;
   /** Textos del menú. */
   labels?: Partial<CapyAccountMenuLabels>;

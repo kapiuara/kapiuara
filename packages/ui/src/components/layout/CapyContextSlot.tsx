@@ -12,15 +12,17 @@ export type CapyContextSlotProps = CapyRootProps & {
   title: ReactNode;
   /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
   actions?: ReactNode;
-  /** Contenido del panel (usá CapyPanelItem, CapyPanelSection…). */
+  /** Contenido del panel (usa CapyPanelItem, CapyPanelSection…). */
   children?: ReactNode;
   /** Estado controlado. Si se omite, el slot maneja su propio estado. */
   open?: boolean;
   /** Estado inicial no controlado. Por defecto: abierto en desktop, cerrado en móvil. */
   defaultOpen?: boolean;
+  /** Se llama con el estado nuevo al plegar o desplegar. */
   onOpenChange?: (open: boolean) => void;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
+  /** Nombre accesible del `<aside>` del panel; gana sobre `labels.region`. */
   "aria-label"?: string;
   /** Textos de plegar/desplegar. */
   labels?: Partial<CapyContextSlotLabels>;

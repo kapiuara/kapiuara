@@ -20,11 +20,15 @@ import { joinClasses, type CapyRootProps } from "../rootProps";
 
 /** `className`/`style`/`id` go to the wrapper `<span>` around the trigger (the menu is portaled). */
 export type CapyMenuButtonProps = CapyRootProps & {
+  /** Texto del botón disparador. */
   label: ReactNode;
+  /** Ítems del menú que se abre al hacer click, en orden. */
   items: CapyContextMenuItem[];
   /** Icon (lucide-react) shown before the label. */
   icon?: ReactNode;
+  /** Variante visual del botón disparador (la de `CapyButton`). */
   variant?: CapyButtonVariant;
+  /** Nombre accesible del botón disparador (p. ej. si `label` es solo un ícono). */
   "aria-label"?: string;
   /** `up` prefers opening upwards; it still flips when it does not fit. */
   drop?: "down" | "up";

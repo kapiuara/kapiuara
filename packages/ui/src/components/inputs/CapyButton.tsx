@@ -25,13 +25,15 @@ export type CapyButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   variant?: CapyButtonVariant;
   /** Escala de control compartida con inputs y selects (sm / md / lg). */
   size?: CapyButtonSize;
-  /** Botón cuadrado sólo de ícono (pasá `aria-label`). */
+  /** Botón cuadrado sólo de ícono (pasa `aria-label`). */
   iconOnly?: boolean;
   /** Borde con el color del texto (`currentColor`). */
   bordered?: boolean;
   /** Ícono (lucide-react) a la izquierda del texto. */
   icon?: ReactNode;
+  /** Texto del botón (va a la derecha del `icon`). */
   children?: ReactNode;
+  /** Ref al `<button>` nativo. */
   ref?: Ref<HTMLButtonElement>;
 };
 
@@ -54,7 +56,7 @@ export const buttonClasses = ({
     .filter(Boolean)
     .join(" ");
 
-/** Botón base de Suave. Componente mínimo del scaffold: prueba el pipeline end-to-end. */
+/** Botón base de Suave: variantes de color, tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
 export const CapyButton = ({
   variant = "default",
   size = "md",

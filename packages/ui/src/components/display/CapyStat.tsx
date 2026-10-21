@@ -6,6 +6,7 @@ import "./display.css";
 export type CapyStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Rótulo en versalitas (ej. "Matriculados"). */
   label: ReactNode;
+  /** Valor principal, en grande (número, monto…). */
   value: ReactNode;
   /** Línea secundaria bajo el valor (variación, período…). */
   note?: ReactNode;

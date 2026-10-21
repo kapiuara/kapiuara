@@ -19,6 +19,7 @@ export type CapyTooltipSide = "right" | "left" | "top" | "bottom";
 export type CapyTooltipProps = CapyRootProps & {
   /** Texto del tooltip. */
   label: string;
+  /** Disparador: el elemento que muestra el tooltip al pasar el mouse o enfocarlo. */
   children: ReactNode;
   /** Lado preferido: se respeta si entra; si no, va al opuesto. */
   prefer?: CapyTooltipSide;

@@ -10,7 +10,7 @@ export type CapySwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
 };
 
 /**
- * Interruptor de Suave (`.capy-switch`). Pasá `aria-label` (no tiene texto propio) o envolvelo en un `CapyField`,
+ * Interruptor de Suave (`.capy-switch`). Pasa `aria-label` (no tiene texto propio) o envuélvelo en un `CapyField`,
  * que le da id (lo nombra su label), ayuda, `aria-invalid` y `aria-required`.
  * Props nativas al `<input role="switch">`; `className` a la etiqueta contenedora.
  */

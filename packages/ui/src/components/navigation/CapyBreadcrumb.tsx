@@ -15,11 +15,16 @@ export const DEFAULT_BREADCRUMB_LABELS: CapyBreadcrumbLabels = { navigation: "Ub
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<nav>`. */
 export type CapyBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  /** Niveles de la ruta, del más general al actual (el último es la página actual). */
   items: CapyBreadcrumbItem[];
-  /** @deprecated Usá `aria-label` (nativo) o `labels.navigation`. Si viene, gana sobre ambos. */
+  /**
+   * Nombre accesible del `<nav>`.
+   * @deprecated Usa `aria-label` (nativo) o `labels.navigation`. Si viene, gana sobre ambos.
+   */
   ariaLabel?: string;
   /** Textos fijos (clave `breadcrumb`). `aria-label` gana sobre `navigation`. */
   labels?: Partial<CapyBreadcrumbLabels>;
+  /** Ref al `<nav>`. */
   ref?: Ref<HTMLElement>;
 };
 

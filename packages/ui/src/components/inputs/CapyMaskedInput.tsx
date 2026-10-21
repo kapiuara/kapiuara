@@ -58,6 +58,7 @@ const useMaskedChange = (
 export type CapyDniInputProps = MaskedBaseProps & {
   /** Dígitos del DNI (sin puntos). Controlado si viene definido. */
   value?: string;
+  /** Dígitos iniciales en modo no controlado (sin `value`). */
   defaultValue?: string;
   /** Se llama con los dígitos (sin puntos) en cada cambio. */
   onValueChange?: (digits: string) => void;
@@ -99,6 +100,7 @@ export const CapyDniInput = ({
 export type CapyCuitInputProps = MaskedBaseProps & {
   /** Dígitos del CUIT/CUIL (sin guiones). Controlado si viene definido. */
   value?: string;
+  /** Dígitos iniciales en modo no controlado (sin `value`). */
   defaultValue?: string;
   /** Se llama con los dígitos y si el CUIT está completo y con dígito verificador correcto. */
   onValueChange?: (digits: string, valid: boolean) => void;
@@ -164,6 +166,7 @@ export const CapyCuitInput = ({
 export type CapyCurrencyInputProps = MaskedBaseProps & {
   /** Importe. Controlado si viene definido (`null` = vacío). */
   value?: number | null;
+  /** Importe inicial en modo no controlado (sin `value`); `null` = vacío. */
   defaultValue?: number | null;
   /** Se llama con el importe (`null` si está vacío) cada vez que cambia. */
   onValueChange?: (value: number | null) => void;

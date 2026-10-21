@@ -34,13 +34,15 @@ export type CapyCollapsiblePanelSide = "left" | "right";
 export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
   /** Contenido del panel expandido (cuerpo scrolleable). */
   children?: ReactNode;
-  /** Contenido de la tira cuando está plegado (usá `CapyCollapsiblePanelStripItem`). */
+  /** Contenido de la tira cuando está plegado (usa `CapyCollapsiblePanelStripItem`). */
   strip?: ReactNode;
   /** Cabecera del panel expandido, a la izquierda del botón de plegar. */
   header?: ReactNode;
   /** Estado controlado. Si se omite, el panel maneja el suyo. */
   collapsed?: boolean;
+  /** Estado inicial plegado (no controlado). */
   defaultCollapsed?: boolean;
+  /** Se llama al plegar (`true`) o desplegar (`false`). */
   onToggle?: (collapsed: boolean) => void;
   /** Borde del layout donde vive: define el sentido de las flechas y el lado del tooltip. */
   side?: CapyCollapsiblePanelSide;
@@ -167,8 +169,11 @@ export type CapyCollapsiblePanelStripItemProps = Omit<
   icon: ReactNode;
   /** Texto del tooltip y `aria-label`. */
   label: string;
+  /** Marca el ícono como activo (resaltado y `aria-pressed`). */
   active?: boolean;
+  /** Click en el ícono. */
   onClick?: () => void;
+  /** Borde donde vive el panel (el mismo `side` del `CapyCollapsiblePanel`): el tooltip abre hacia el interior. */
   side?: CapyCollapsiblePanelSide;
 };
 

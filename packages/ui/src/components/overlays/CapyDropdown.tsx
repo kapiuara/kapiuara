@@ -24,6 +24,7 @@ export type CapyDropdownProps<T extends CapyDropdownOption = CapyDropdownOption>
   value: T;
   /** Opciones primitivas; también son la etiqueta visible. */
   options: T[];
+  /** Se llama con la opción elegida. */
   onChange: (value: T) => void;
   /** Ícono (lucide-react) a la izquierda del chip. */
   icon?: ReactNode;
@@ -45,7 +46,7 @@ export const dropdownItemClass = (selected: boolean): string =>
 
 /**
  * Select liviano (menú simple con la cara del rediseño), ideal para filtros compactos tipo chip.
- * Para selects ricos (búsqueda/multi) usá CapySelect.
+ * Para selects ricos (búsqueda/multi) usa CapySelect.
  */
 export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>({
   value,

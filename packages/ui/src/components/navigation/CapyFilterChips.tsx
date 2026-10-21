@@ -19,10 +19,13 @@ export const DEFAULT_FILTER_CHIPS_LABELS: CapyFilterChipsLabels = { group: "Filt
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `role="group"`; `aria-label` gana sobre `ariaLabel`. */
 export type CapyFilterChipsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
+  /** Chips, en orden; cada uno con `id`, texto y contador opcional. */
   items: CapyFilterChipItem[];
   /** Id del chip activo. */
   value: string;
+  /** Se llama con el `id` del chip elegido. */
   onChange: (id: string) => void;
+  /** Tamaño de los chips. */
   size?: "sm" | "md";
   /** Nombre del grupo. Gana sobre `labels.group` ("Filtros"); `aria-label` gana sobre ambos. */
   ariaLabel?: string;
