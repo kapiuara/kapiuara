@@ -1,9 +1,9 @@
-export type AccessCardTone = "primary" | "success" | "warning" | "danger" | "info";
+export type CapyAccessCardTone = "primary" | "success" | "warning" | "danger" | "info";
 
-export type AccessCardAffordance = "external" | "chevron";
+export type CapyAccessCardAffordance = "external" | "chevron";
 
 /** Which trailing icon to show: a cross-system/new-tab link gets the arrow, in-app navigation the chevron. */
-export const accessCardAffordance = (external: boolean | undefined): AccessCardAffordance =>
+export const accessCardAffordance = (external: boolean | undefined): CapyAccessCardAffordance =>
   external ? "external" : "chevron";
 
 /** Props for the anchor of an `href` card. `newTab` opens `_blank`; external links always get `rel`. */
@@ -17,7 +17,7 @@ export const linkAttrs = (opts: {
   return attrs;
 };
 
-export const accessCardClasses = (opts: { tone?: AccessCardTone; className?: string } = {}): string =>
+export const accessCardClasses = (opts: { tone?: CapyAccessCardTone; className?: string } = {}): string =>
   ["capy-accesscard", `capy-accesscard--${opts.tone ?? "primary"}`, opts.className].filter(Boolean).join(" ");
 
 /** Keys that activate a `role="button"` element. */

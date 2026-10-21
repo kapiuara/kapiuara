@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-export type AnnotationUnderline = "dotted" | "solid" | "none";
-export type AnnotationTone = "primary" | "info" | "warning" | "neutral";
+export type CapyAnnotationUnderline = "dotted" | "solid" | "none";
+export type CapyAnnotationTone = "primary" | "info" | "warning" | "neutral";
 
 /** Clases del término anotado. Pura: es lo que se testea (no el markup). */
 export const annotationClasses = ({
@@ -10,8 +10,8 @@ export const annotationClasses = ({
   clickable = false,
   className = ""
 }: {
-  underline?: AnnotationUnderline;
-  tone?: AnnotationTone;
+  underline?: CapyAnnotationUnderline;
+  tone?: CapyAnnotationTone;
   clickable?: boolean;
   className?: string;
 } = {}): string =>
@@ -25,7 +25,7 @@ export const annotationClasses = ({
     .filter(Boolean)
     .join(" ");
 
-export type AnnotationRole = {
+export type CapyAnnotationRole = {
   /** Elemento HTML del término: button si es clickeable, span si no. */
   element: "span" | "button";
   /** tabIndex a aplicar (el button ya es focuseable; el span lo necesita para el foco por teclado). */
@@ -42,7 +42,7 @@ export const annotationRole = (
   onClick: (() => void) | undefined,
   popover: { title?: ReactNode; body: ReactNode } | undefined,
   info?: ReactNode
-): AnnotationRole => {
+): CapyAnnotationRole => {
   const clickable = typeof onClick === "function";
   const plainText = typeof info === "string" || typeof info === "number" || info === undefined;
   return {

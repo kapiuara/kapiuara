@@ -18,7 +18,7 @@ export type CapyFacet = {
 /** Filtro activo que la barra muestra como chip removible. */
 export type CapyFacetChip = { key: string; label: string; onRemove: () => void };
 
-export type FacetMenuItem =
+export type CapyFacetMenuItem =
   | { type: "text"; text: string }
   | { type: "facet"; facet: CapyFacet }
   | { type: "option"; option: CapyFacetOption };
@@ -33,7 +33,7 @@ export function facetMenuItems(
   facets: ReadonlyArray<CapyFacet>,
   pending: CapyFacet | null,
   input: string
-): FacetMenuItem[] {
+): CapyFacetMenuItem[] {
   const query = normalizeFilterText(input);
   if (pending) {
     if (pending.kind !== "list") return [];
@@ -42,7 +42,7 @@ export function facetMenuItems(
       .map((option) => ({ type: "option", option }));
   }
   const text = input.trim();
-  const items: FacetMenuItem[] = text ? [{ type: "text", text }] : [];
+  const items: CapyFacetMenuItem[] = text ? [{ type: "text", text }] : [];
   for (const facet of facets) if (matches(facet.label, query)) items.push({ type: "facet", facet });
   return items;
 }
@@ -54,14 +54,14 @@ export const moveActive = (index: number, count: number, delta: 1 | -1): number 
   return (index + delta + count) % count;
 };
 
-export type FacetKeyAction =
+export type CapyFacetKeyAction =
   "next" | "prev" | "select" | "text" | "cancel" | "close" | "dropPending" | "removeLast";
 
 /** Qué hace una tecla en el input de la barra. `null` = dejar que el input la maneje. */
 export function facetKeyAction(
   key: string,
   s: { input: string; pending: boolean; active: number; open: boolean; chips: number }
-): FacetKeyAction | null {
+): CapyFacetKeyAction | null {
   switch (key) {
     case "ArrowDown":
       return "next";

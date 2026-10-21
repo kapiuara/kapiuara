@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { CapyBadge, CapyButton, CapySegmented, type CapySegmentedItem } from "@capy/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@capy/ui".
-import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { CapyConfirm, type CapyConfirmVariant } from "../../src/components/overlays/CapyConfirm";
 import { CapyLoading } from "../../src/components/overlays/CapyLoading";
 import { originFromRect } from "../../src/components/overlays/dialogUtils";
@@ -220,7 +220,7 @@ const money = new Intl.NumberFormat("es-UY", {
   maximumFractionDigits: 0
 });
 
-const ARANCEL_COLUMNS: Column<Arancel>[] = [
+const ARANCEL_COLUMNS: CapyTableColumn<Arancel>[] = [
   { key: "concepto", label: "Concepto", flex: true },
   { key: "detalle", label: "Detalle", width: 190 },
   { key: "monto", label: "Monto", width: 130, align: "right", render: (r) => money.format(r.monto) }
@@ -452,7 +452,7 @@ export const DialogsDemo = () => {
       title="Diálogos"
       subtitle="Offcanvas apilable, Modal, Confirm y Loading, todos sobre <dialog> nativo (focus trap, Escape, scroll lock)."
     >
-      <CapyTabs tabs={TABS} active={tab} onChange={setTab} ariaLabel="Tipos de diálogo" />
+      <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
 
       {tab === "apilable" && (
         <>

@@ -13,8 +13,8 @@ import { CapyTooltip } from "../overlays/CapyTooltip";
 import {
   annotationClasses,
   annotationRole,
-  type AnnotationTone,
-  type AnnotationUnderline
+  type CapyAnnotationTone,
+  type CapyAnnotationUnderline
 } from "./annotationLogic";
 import "./CapyAnnotation.css";
 import { usePlacement } from "../../hooks/usePlacement";
@@ -34,9 +34,9 @@ export type CapyAnnotationProps = Omit<
   /** Texto corto que se muestra al pasar el mouse / enfocar. */
   info: ReactNode;
   /** Variante visual del subrayado. Default "dotted". */
-  underline?: AnnotationUnderline;
+  underline?: CapyAnnotationUnderline;
   /** Tono del resaltado (reusa tokens --capy-*). Default "primary". */
-  tone?: AnnotationTone;
+  tone?: CapyAnnotationTone;
   /** Si se pasa, el término es clickeable (cursor pointer + onClick); útil para "ver más". */
   onClick?: () => void;
   /** Contenido rico opcional para un popover (título + cuerpo) en vez del tooltip simple. */
