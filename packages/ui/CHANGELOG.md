@@ -5,6 +5,11 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: `"use client"` en `dist` (sin ruptura)
+
+- Los módulos que importan `react` abren con `"use client"`: se pueden usar desde React Server Components. La lógica pura queda sin directiva. Verificado en cada build (`scripts/check-use-client.mjs`).
+- TypeScript: `noImplicitOverride` y `noImplicitReturns` activados (0 cambios de código).
+
 ### Corregido: indicador deslizante al cargar la fuente (sin ruptura)
 
 - `useSlidingIndicator` (rail, tabs, segmented, ctxlist) vuelve a medir cuando termina de cargar una fuente web (`document.fonts`: `ready` y `loadingdone`). Antes, si medía con la fuente de respaldo, el indicador quedaba corrido unos px hasta el próximo resize.
