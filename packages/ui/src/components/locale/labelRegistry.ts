@@ -30,6 +30,7 @@ import type { CapyRatingLabels } from "../inputs/CapyRating";
 import type { CapyCuitInputLabels } from "../inputs/CapyMaskedInput";
 import type { CapyLinkLabels } from "./linkLabels";
 import type { CapyTagLabels } from "../display/CapyTag";
+import type { CapyFileViewerLabels } from "../display/CapyFileViewer";
 import type { CapyToastLabels } from "../feedback/CapyToastContainer";
 import type { CapyAutocompleteLabels } from "../inputs/CapyAutocomplete";
 import type { CapyCollapsiblePanelLabels } from "../navigation/CapyCollapsiblePanel";
@@ -69,6 +70,7 @@ export interface CapyLabelRegistry {
   fab: CapyFabLabels;
   facetedSearch: CapyFacetedSearchLabels;
   fileUpload: CapyFileUploadLabels;
+  fileViewer: CapyFileViewerLabels;
   filterChips: CapyFilterChipsLabels;
   input: CapyInputLabels;
   link: CapyLinkLabels;

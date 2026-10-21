@@ -70,3 +70,7 @@ export type { UsePlacementOptions, UsePlacementResult } from "./usePlacement";
 export { useOnlineStatus } from "./useOnlineStatus";
 export { createOnlineStore, readOnline, SERVER_ONLINE_STATUS } from "./onlineStatusLogic";
 export type { OnlineEventTarget, OnlineStatus, OnlineStore, OnlineStoreOptions } from "./onlineStatusLogic";
+
+export { useObjectUrl } from "./useObjectUrl";
+export { downloadBlob, fileKind, fileNameFromContentDisposition, fileNameFromUrl } from "./downloadLogic";
+export type { CapyFileKind } from "./downloadLogic";

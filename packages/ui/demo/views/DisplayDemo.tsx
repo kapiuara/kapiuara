@@ -1,6 +1,7 @@
 import {
   CapyAvatar,
   CapyBadge,
+  CapyFileViewer,
   CapyStat,
   CapyTimeline,
   type CapyStatTone,
@@ -42,10 +43,48 @@ const HISTORIAL: CapyTimelineItem[] = [
   { text: "Ingreso a la carrera", date: "01 mar 2025", tone: "muted" }
 ];
 
+/** PDF mínimo válido (una página con un texto); los offsets del xref se calculan acá. */
+const buildDemoPdf = (): Blob => {
+  const content = "BT /F1 18 Tf 40 100 Td (Constancia de alumno regular) Tj ET";
+  const objects = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    "<< /Type /Page /Parent 2 0 R /MediaBox [0 0 420 200] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>",
+    `<< /Length ${content.length} >>\nstream\n${content}\nendstream`,
+    "<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"
+  ];
+  let pdf = "%PDF-1.4\n";
+  const offsets = objects.map((body, i) => {
+    const offset = pdf.length;
+    pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+    return offset;
+  });
+  const xref = pdf.length;
+  pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+  pdf += offsets.map((o) => `${String(o).padStart(10, "0")} 00000 n \n`).join("");
+  pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  return new Blob([pdf], { type: "application/pdf" });
+};
+
+const DEMO_PDF = buildDemoPdf();
+const DEMO_IMAGE = new Blob(
+  [
+    '<svg xmlns="http://www.w3.org/2000/svg" width="320" height="180" viewBox="0 0 320 180">' +
+      '<rect width="320" height="180" rx="16" fill="#ece8f7"/>' +
+      '<circle cx="110" cy="90" r="44" fill="#7c6cf0"/>' +
+      '<rect x="170" y="64" width="110" height="14" rx="7" fill="#7c6cf0" opacity=".6"/>' +
+      '<rect x="170" y="98" width="80" height="14" rx="7" fill="#7c6cf0" opacity=".35"/></svg>'
+  ],
+  { type: "image/svg+xml" }
+);
+const DEMO_CSV = new Blob(["legajo;nombre;nota\n1001;Ana Pérez;9\n1002;Bruno Díaz;7\n"], {
+  type: "text/csv"
+});
+
 export const DisplayDemo = () => (
   <DemoPage
     title="Display"
-    subtitle="Badge, Avatar, Stat (KPI) y Timeline. Badge y Avatar se muestran en «Data · Personas»."
+    subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
   >
     <DemoCard title="CapyStat">
       <div className="capy-statgrid">
@@ -117,6 +156,17 @@ export const DisplayDemo = () => (
             }
           ]}
         />
+      </div>
+    </DemoCard>
+
+    <DemoCard title="CapyFileViewer · PDF desde un Blob">
+      <CapyFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
+    </DemoCard>
+
+    <DemoCard title="CapyFileViewer · imagen y archivo no visualizable">
+      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
+        <CapyFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
+        <CapyFileViewer src={DEMO_CSV} fileName="notas.csv" />
       </div>
     </DemoCard>
   </DemoPage>
