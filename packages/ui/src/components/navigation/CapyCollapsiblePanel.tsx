@@ -34,7 +34,7 @@ export type CapyCollapsiblePanelSide = "left" | "right";
 export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
   /** Contenido del panel expandido (cuerpo scrolleable). */
   children?: ReactNode;
-  /** Contenido de la tira cuando está plegado (usá `CapyCollapsiblePanelStripItem`). */
+  /** Contenido de la tira cuando está plegado (usa `CapyCollapsiblePanelStripItem`). */
   strip?: ReactNode;
   /** Cabecera del panel expandido, a la izquierda del botón de plegar. */
   header?: ReactNode;

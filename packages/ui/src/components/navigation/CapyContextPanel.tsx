@@ -80,7 +80,7 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     actions?: ReactNode;
     /**
      * Se llama al plegar el panel.
-     * @deprecated Usá `onToggle`. Se sigue llamando al plegar, por compatibilidad.
+     * @deprecated Usa `onToggle`. Se sigue llamando al plegar, por compatibilidad.
      */
     onCollapse?: () => void;
     /** Estado controlado. Si se omite, el panel maneja el suyo. */

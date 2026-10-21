@@ -19,7 +19,7 @@ export type CapyBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   items: CapyBreadcrumbItem[];
   /**
    * Nombre accesible del `<nav>`.
-   * @deprecated Usá `aria-label` (nativo) o `labels.navigation`. Si viene, gana sobre ambos.
+   * @deprecated Usa `aria-label` (nativo) o `labels.navigation`. Si viene, gana sobre ambos.
    */
   ariaLabel?: string;
   /** Textos fijos (clave `breadcrumb`). `aria-label` gana sobre `navigation`. */

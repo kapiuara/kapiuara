@@ -189,7 +189,7 @@
 
   /* Sombras: cada receta es un token (valores exactos de la identidad Suave; recetas distintas
      quedan como tokens distintos). En claro tiñen de violeta; el tema oscuro las pasa a negro
-     neutro (ver el bloque [data-theme="dark"]). No escribas box-shadow sueltos: usá un token. */
+     neutro (ver el bloque [data-theme="dark"]). No escribas box-shadow sueltos: usa un token. */
   --capy-shadow-xs: 0 1px 3px rgba(60, 55, 110, 0.08); /* botón activo de un toggle (persp, topnav) */
   --capy-shadow-seg: 0 1px 3px rgba(60, 55, 110, 0.1); /* indicador del segmented */
   --capy-shadow-seg-acct: 0 1px 3px rgba(47, 43, 61, 0.12); /* opción activa del menú de cuenta */

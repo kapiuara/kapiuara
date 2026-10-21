@@ -12,7 +12,7 @@ export type CapyLocaleProviderProps = {
   locale?: string;
   /**
    * Textos por clave del registro, cada uno parcial: `{ table: { empty: "No data" } }`.
-   * Definilo fuera del render (o memoizalo): un objeto nuevo por render re-renderiza a todos.
+   * Defínelo fuera del render (o memoízalo): un objeto nuevo por render re-renderiza a todos.
    */
   labels?: CapyLabelOverrides;
   /** Subárbol que usa estos textos. */

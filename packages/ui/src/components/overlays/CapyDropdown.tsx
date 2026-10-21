@@ -46,7 +46,7 @@ export const dropdownItemClass = (selected: boolean): string =>
 
 /**
  * Select liviano (menú simple con la cara del rediseño), ideal para filtros compactos tipo chip.
- * Para selects ricos (búsqueda/multi) usá CapySelect.
+ * Para selects ricos (búsqueda/multi) usa CapySelect.
  */
 export const CapyDropdown = <T extends CapyDropdownOption = CapyDropdownOption>({
   value,

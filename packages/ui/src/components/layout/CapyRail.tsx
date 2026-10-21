@@ -28,9 +28,9 @@ export const DEFAULT_RAIL_LABELS: CapyRailLabels = { navigation: "Navegación pr
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. */
 export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSelect"> & {
-  /** Ítems del rail. Intercalá `{ separator: true }` para dibujar un divisor entre grupos. */
+  /** Ítems del rail. Intercala `{ separator: true }` para dibujar un divisor entre grupos. */
   items: CapyRailEntry[];
-  /** id del ítem activo (controlado por la app: derivalo de tu router). */
+  /** id del ítem activo (controlado por la app: derívalo de tu router). */
   activeId?: string;
   /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
   onSelect?: (id: string) => void;

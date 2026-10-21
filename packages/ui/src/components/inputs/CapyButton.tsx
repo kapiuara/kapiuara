@@ -25,7 +25,7 @@ export type CapyButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   variant?: CapyButtonVariant;
   /** Escala de control compartida con inputs y selects (sm / md / lg). */
   size?: CapyButtonSize;
-  /** Botón cuadrado sólo de ícono (pasá `aria-label`). */
+  /** Botón cuadrado sólo de ícono (pasa `aria-label`). */
   iconOnly?: boolean;
   /** Borde con el color del texto (`currentColor`). */
   bordered?: boolean;
