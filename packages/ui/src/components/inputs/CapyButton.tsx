@@ -56,7 +56,7 @@ export const buttonClasses = ({
     .filter(Boolean)
     .join(" ");
 
-/** Botón base de Suave. Componente mínimo del scaffold: prueba el pipeline end-to-end. */
+/** Botón base de Suave: variantes de color, tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
 export const CapyButton = ({
   variant = "default",
   size = "md",
