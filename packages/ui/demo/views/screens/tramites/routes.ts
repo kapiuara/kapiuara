@@ -10,7 +10,10 @@ export const TRAMITES_SECTIONS = {
 /** Parámetro de `#/pantallas/tramites/nuevo`: abre el alta desde cualquier pantalla. */
 export const NUEVO_PARAM = "nuevo";
 
-/** Texto del plazo del estado actual: "Día 2 de 3" o "Sin plazo". */
+/**
+ * Texto del plazo del estado actual: "Día N de M" (dentro del plazo), "N días de demora" (lo superó),
+ * "Sin plazo" (el estado no tiene) o "Finalizado" (estado final).
+ */
 export const plazoTexto = (t: Tramite): string => {
   const def = estadoDef(t.tipo, t.estado);
   if (def.final) return "Finalizado";

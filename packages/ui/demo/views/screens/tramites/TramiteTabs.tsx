@@ -1,20 +1,15 @@
 import { useMemo, useState } from "react";
-import {
-  Download,
-  Eye,
-  FileImage,
-  FileText,
-  MessageSquare,
-  Paperclip,
-  PenLine,
-  ShieldAlert
-} from "lucide-react";
+import { Download, Eye, Paperclip, PenLine, ShieldAlert } from "lucide-react";
 import {
   CapyBadge,
   CapyButton,
+  CapyComment,
+  CapyCommentComposer,
   CapyDescriptionList,
   CapyEmpty,
   CapyField,
+  CapyFileItem,
+  CapyFileList,
   CapyFileUpload,
   CapyFileViewer,
   CapyFilterChips,
@@ -22,11 +17,11 @@ import {
   CapyModal,
   CapySelect,
   CapyTable,
-  CapyTextarea,
   CapyTimeline,
   capyConfirm,
   capyToast,
   downloadBlob,
+  formatFileSize,
   type CapyBadgeVariant,
   type CapyDescriptionItem,
   type CapyTableColumn,
@@ -39,7 +34,6 @@ import {
   adjuntoBlob,
   fmtDate,
   fmtDateTime,
-  fmtSize,
   isFinal,
   type Adjunto,
   type Antivirus,
@@ -47,7 +41,15 @@ import {
   type MateriaEquiv,
   type Tramite
 } from "../../mock/tramites";
-import { addAdjunto, addComentario, firmar, getTramite, markAdjuntoLimpio, mockRequest } from "./store";
+import {
+  addAdjunto,
+  addComentario,
+  firmar,
+  getTramite,
+  markAdjuntoLimpio,
+  mockRequest,
+  useTramitesStore
+} from "./store";
 
 /* Contenido */
 
@@ -183,48 +185,45 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
             description="Adjunta el DNI o la documentación que pide el trámite."
           />
         ) : (
-          <ul className="trm-docs">
+          <CapyFileList>
             {t.adjuntos.map((a) => {
               const av = ANTIVIRUS[a.antivirus];
               const bloqueado = a.antivirus === "infectado";
+              const ver = () => setPreview({ a, blob: adjuntoBlob(a) });
               return (
-                <li key={a.id} className="trm-doc">
-                  <span className="trm-doc__icon" aria-hidden>
-                    {bloqueado ? (
-                      <ShieldAlert size={18} />
-                    ) : a.mime.startsWith("image/") ? (
-                      <FileImage size={18} />
-                    ) : (
-                      <FileText size={18} />
-                    )}
-                  </span>
-                  <span className="trm-doc__body">
-                    <span className="capy-strong trm-ellipsis">{a.nombre}</span>
-                    <span className="capy-muted">
-                      {a.tipoDoc} · {fmtSize(a.size)} · {a.subidoPor} · {fmtDate(a.fecha)}
-                    </span>
-                  </span>
-                  <CapyBadge variant={av.tone} size="sm">
-                    {av.label}
-                  </CapyBadge>
-                  <span className="trm-doc__actions">
-                    <CapyIconButton
-                      aria-label={`Ver ${a.nombre}`}
-                      icon={<Eye size={16} />}
-                      disabled={bloqueado}
-                      onClick={() => setPreview({ a, blob: adjuntoBlob(a) })}
-                    />
-                    <CapyIconButton
-                      aria-label={`Descargar ${a.nombre}`}
-                      icon={<Download size={16} />}
-                      disabled={bloqueado}
-                      onClick={() => downloadBlob(adjuntoBlob(a), a.nombre)}
-                    />
-                  </span>
-                </li>
+                <CapyFileItem
+                  key={a.id}
+                  name={a.nombre}
+                  mimeType={a.mime}
+                  size={a.size}
+                  date={a.fecha}
+                  details={[a.tipoDoc, a.subidoPor]}
+                  {...(bloqueado ? { icon: <ShieldAlert size={18} /> } : { onOpen: ver })}
+                  status={
+                    <CapyBadge variant={av.tone} size="sm">
+                      {av.label}
+                    </CapyBadge>
+                  }
+                  actions={
+                    <>
+                      <CapyIconButton
+                        aria-label={`Ver ${a.nombre}`}
+                        icon={<Eye size={16} />}
+                        disabled={bloqueado}
+                        onClick={ver}
+                      />
+                      <CapyIconButton
+                        aria-label={`Descargar ${a.nombre}`}
+                        icon={<Download size={16} />}
+                        disabled={bloqueado}
+                        onClick={() => downloadBlob(adjuntoBlob(a), a.nombre)}
+                      />
+                    </>
+                  }
+                />
               );
             })}
-          </ul>
+          </CapyFileList>
         )}
       </section>
 
@@ -269,7 +268,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
         onClose={() => setPreview(null)}
         size="lg"
         title={preview?.a.nombre ?? "Vista previa"}
-        subtitle={preview ? `${preview.a.tipoDoc} · ${fmtSize(preview.a.size)}` : undefined}
+        {...(preview ? { subtitle: `${preview.a.tipoDoc} · ${formatFileSize(preview.a.size)}` } : {})}
       >
         {preview && <CapyFileViewer src={preview.blob} fileName={preview.a.nombre} height="420px" />}
       </CapyModal>
@@ -291,9 +290,8 @@ const KIND_TONE: Record<EventoKind, CapyTimelineTone> = {
 };
 
 export const ActividadTab = ({ t }: { t: Tramite }) => {
+  const { now } = useTramitesStore();
   const [filtro, setFiltro] = useState<Filtro>("todo");
-  const [texto, setTexto] = useState("");
-  const [tried, setTried] = useState(false);
 
   const entradas = useMemo(() => {
     const ev = t.eventos.map((e) => ({
@@ -322,12 +320,7 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
     date: `${fmtDateTime(e.fecha)} · ${e.autor}`,
     text:
       e.kind === "comentario" ? (
-        <span className="trm-comment">
-          <span className="capy-strong">
-            <MessageSquare size={13} aria-hidden /> {e.autor} comentó
-          </span>
-          <span className="trm-comment__body">{e.cuerpo}</span>
-        </span>
+        <CapyComment author={e.autor} date={e.fecha} now={now} body={e.cuerpo} />
       ) : (
         <span>
           <span className="capy-strong">{e.titulo}</span>
@@ -336,36 +329,20 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
       )
   }));
 
-  const comentar = () => {
-    setTried(true);
-    if (!texto.trim()) return;
-    addComentario(t.id, texto.trim());
-    setTexto("");
-    setTried(false);
+  const comentar = (texto: string) => {
+    addComentario(t.id, texto);
     capyToast.success("Comentario publicado");
   };
 
   return (
     <div className="trm-stack">
       <section className="capy-card trm-section">
-        <CapyTextarea
-          label="Nuevo comentario"
+        <h2 className="trm-h2">Nuevo comentario</h2>
+        <CapyCommentComposer
+          aria-label="Nuevo comentario"
           placeholder="Escribe una nota para el resto de las áreas…"
-          autosize
-          maxRows={6}
-          value={texto}
-          onChange={(e) => setTexto(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) comentar();
-          }}
-          help={tried && !texto.trim() ? "Escribe algo antes de publicar" : "Ctrl+Enter para publicar"}
-          {...(tried && !texto.trim() ? { status: "err" as const } : {})}
+          onSubmit={comentar}
         />
-        <div className="trm-row-end">
-          <CapyButton variant="primary" onClick={comentar}>
-            Comentar
-          </CapyButton>
-        </div>
       </section>
       <section className="capy-card trm-section">
         <div className="trm-section__head">
@@ -400,8 +377,8 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
       <section className="capy-card trm-section">
         <CapyEmpty
           icon={<PenLine size={26} strokeWidth={1.6} />}
-          title="Este trámite no lleva firmas"
-          description="Las licencias y equivalencias se resuelven con el cambio de estado."
+          title="Este trámite no requiere firmas."
+          description="Se resuelve con el cambio de estado."
         />
       </section>
     );

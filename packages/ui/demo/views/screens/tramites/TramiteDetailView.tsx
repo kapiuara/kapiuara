@@ -1,9 +1,8 @@
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 import { SearchX, ChevronLeft, Copy, FileDown, FolderPlus, Forward, Ban, MoreHorizontal } from "lucide-react";
 import {
   CapyAlert,
   CapyEmpty,
-  CapyBadge,
   CapyButton,
   CapyDescriptionList,
   CapyField,
@@ -12,15 +11,17 @@ import {
   CapyModal,
   CapyProgress,
   CapySelect,
+  CapySteps,
   CapyTabPanel,
   CapyTabs,
   CapyTag,
   CapyTextarea,
-  capyAlert,
   capyConfirm,
   capyLoading,
   capyToast,
   downloadBlob,
+  formatRelativeTime,
+  type CapyStep,
   type CapyTabItem
 } from "@capy/ui";
 import {
@@ -30,7 +31,6 @@ import {
   diasEnEstado,
   estadoDef,
   fmtDateTime,
-  fmtRel,
   isDemorado,
   isFinal,
   recorridoHasta,
@@ -48,48 +48,31 @@ import { ActividadTab, ContenidoTab, DocumentosTab, FirmasTab } from "./TramiteT
 type Tab = "contenido" | "documentos" | "actividad" | "firmas";
 const TABS_ID = "trm-detail";
 
-const TabLabel = ({ children, n }: { children: ReactNode; n: number }) => (
-  <span className="trm-tablabel">
-    {children}
-    <CapyBadge size="sm" variant="neutral">
-      {n}
-    </CapyBadge>
-  </span>
-);
-
-/** Pasos del circuito: lo recorrido, el estado actual y lo que falta del camino feliz. */
+/**
+ * Pasos del circuito: lo recorrido, el estado actual y lo que falta del camino feliz. Un final de
+ * rechazo se marca como error y un final de aprobación como completo.
+ */
 const Pasos = ({ t }: { t: Tramite }) => {
   const hecho = recorridoHasta(t.tipo, t.estado);
-  const camino = TIPOS[t.tipo].camino;
-  const resto = camino.filter((s) => !hecho.includes(s) && !isFinal(t));
-  return (
-    <ol className="trm-steps">
-      {[...hecho, ...resto].map((s, i) => {
-        const e = estadoDef(t.tipo, s);
-        const estado = i < hecho.length - 1 ? "done" : i === hecho.length - 1 ? "current" : "next";
-        return (
-          <li
-            key={s}
-            className={`trm-step trm-step--${estado}`}
-            {...(estado === "current" ? { "aria-current": "step" as const } : {})}
-          >
-            <span className={`trm-step__dot trm-step__dot--${e.tone}`} aria-hidden />
-            <span className="trm-step__body">
-              <span className="capy-strong">{e.label}</span>
-              <span className="capy-muted">
-                {e.area}
-                {e.plazoDias !== undefined ? ` · plazo ${e.plazoDias} días` : ""}
-              </span>
-            </span>
-          </li>
-        );
-      })}
-    </ol>
-  );
+  const resto = isFinal(t) ? [] : TIPOS[t.tipo].camino.filter((s) => !hecho.includes(s));
+  const actual = estadoDef(t.tipo, t.estado);
+  const steps: CapyStep[] = [...hecho, ...resto].map((s) => {
+    const e = estadoDef(t.tipo, s);
+    const status =
+      s !== t.estado || !actual.final ? null : actual.outcome === "rejected" ? "error" : "complete";
+    return {
+      id: s,
+      label: e.label,
+      description: `${e.area}${e.plazoDias !== undefined ? ` · plazo ${e.plazoDias} días` : ""}`,
+      ...(status ? { status } : {})
+    };
+  });
+  return <CapySteps aria-label="Pasos del circuito" steps={steps} current={t.estado} size="sm" />;
 };
 
 /** Pantalla Trámites · detalle: contenido, documentos, actividad y firmas, con acciones del circuito. */
 export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) => {
+  const { now } = useTramitesStore();
   const [tab, setTab] = useState<Tab>("contenido");
   const [motivoDe, setMotivoDe] = useState<Transicion | null>(null);
   const [derivarOpen, setDerivarOpen] = useState(false);
@@ -115,9 +98,9 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
 
   const tabs: CapyTabItem<Tab>[] = [
     { id: "contenido", label: "Contenido" },
-    { id: "documentos", label: <TabLabel n={t.adjuntos.length}>Documentos</TabLabel> },
-    { id: "actividad", label: <TabLabel n={t.eventos.length + t.comentarios.length}>Actividad</TabLabel> },
-    { id: "firmas", label: <TabLabel n={t.firmas.length}>Firmas</TabLabel> }
+    { id: "documentos", label: "Documentos", count: t.adjuntos.length },
+    { id: "actividad", label: "Actividad", count: t.eventos.length + t.comentarios.length },
+    { id: "firmas", label: "Firmas", count: t.firmas.length }
   ];
 
   const resumen = () =>
@@ -211,16 +194,12 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                     }
                   },
                   { sep: true },
+                  // El usuario del demo no es de Decanato: la acción se ve, pero no está disponible.
                   {
-                    label: "Anular trámite",
+                    label: "Anular trámite (solo Decanato)",
                     icon: <Ban size={15} />,
                     danger: true,
-                    onClick: () =>
-                      void capyAlert({
-                        title: "Solo Decanato puede anular",
-                        message: "Pide la anulación con un comentario en la pestaña Actividad.",
-                        variant: "info"
-                      })
+                    disabled: true
                   }
                 ]}
               />
@@ -264,7 +243,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                   label: "Mis roles",
                   value: t.misRoles.length ? t.misRoles.map((r) => ROL_LABEL[r]).join(", ") : "Solo lectura"
                 },
-                { label: "Actualizado", value: fmtRel(t.actualizado) }
+                { label: "Actualizado", value: formatRelativeTime(t.actualizado, now) }
               ]}
             />
             {plazo !== undefined && !def.final && (

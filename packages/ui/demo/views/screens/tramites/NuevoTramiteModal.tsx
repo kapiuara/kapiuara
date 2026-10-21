@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { Plus, Search, Trash2 } from "lucide-react";
 import {
   CapyButton,
+  CapyCheckCard,
   CapyDatePicker,
   CapyDescriptionList,
   CapyField,
@@ -12,6 +13,7 @@ import {
   CapySegmented,
   CapySelect,
   CapySplitModal,
+  CapySteps,
   CapySwitch,
   CapyTextarea,
   CapyWizard,
@@ -186,6 +188,7 @@ const asuntoSugerido = (tipo: TipoId, f: Form): string => {
 type Props = {
   open: boolean;
   onClose: () => void;
+  /** "Ver trámite" del toast de alta: abre el trámite creado. */
   onCreated: (t: Tramite) => void;
 };
 
@@ -480,23 +483,26 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               const def = TIPOS[id];
               const on = tipo === id;
               return (
-                <button
+                <CapyCheckCard
                   key={id}
-                  type="button"
-                  role="radio"
-                  aria-checked={on}
-                  className={`trm-type${on ? " trm-type--on" : ""}`}
-                  onClick={() => {
+                  type="radio"
+                  name="trm-tipo"
+                  value={id}
+                  checked={on}
+                  onChange={() => {
                     if (tipo !== id) set({ asunto: "" });
                     setTipo(id);
                   }}
-                >
-                  <span className="trm-type__name">{def.nombre}</span>
-                  <span className="capy-muted">{def.descripcion}</span>
-                  <span className="trm-type__meta">
-                    {def.categoria} · {def.estados.length} estados
-                  </span>
-                </button>
+                  label={def.nombre}
+                  description={
+                    <>
+                      {def.descripcion}
+                      <span className="trm-type__meta">
+                        {def.categoria} · {def.estados.length} estados
+                      </span>
+                    </>
+                  }
+                />
               );
             })}
             {!tiposVisibles.length && <p className="capy-muted">Ningún tipo coincide con la búsqueda.</p>}
@@ -565,9 +571,11 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
     await capyLoading.run(mockDelay(900), "Creando trámite…");
     const t = createTramite({ tipo, asunto, area, datos: datosDe(tipo, f) });
     f.archivos.forEach((file) => addAdjunto(t.id, file, "Otro"));
-    capyToast.success(`Se creó ${t.numero}`);
+    // Se queda en la pantalla actual: el toast ofrece abrir el trámite recién creado.
+    capyToast.success(`Se creó ${t.numero}`, {
+      action: { label: "Ver trámite", onClick: () => onCreated(t) }
+    });
     close();
-    onCreated(t);
   };
 
   const def = tipo ? TIPOS[tipo] : null;
@@ -587,23 +595,19 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         children: def ? (
           <div className="trm-aside">
             <p className="capy-muted">{def.descripcion}</p>
-            <ol className="trm-steps">
-              {def.camino.map((s, i) => {
+            <CapySteps
+              aria-label="Circuito del trámite"
+              size="sm"
+              current={def.camino[0]}
+              steps={def.camino.map((s) => {
                 const e = estadoDef(def.id, s);
-                return (
-                  <li key={s} className={`trm-step${i === 0 ? " trm-step--current" : ""}`}>
-                    <span className="trm-step__dot" aria-hidden />
-                    <span className="trm-step__body">
-                      <span className="capy-strong">{e.label}</span>
-                      <span className="capy-muted">
-                        {e.area}
-                        {e.plazoDias !== undefined ? ` · ${e.plazoDias} días` : ""}
-                      </span>
-                    </span>
-                  </li>
-                );
+                return {
+                  id: s,
+                  label: e.label,
+                  description: `${e.area}${e.plazoDias !== undefined ? ` · ${e.plazoDias} días` : ""}`
+                };
               })}
-            </ol>
+            />
             {f.desde && f.hasta && tipo === "LIC" && (
               <p className="capy-muted">
                 Del {fmtDate(f.desde)} al {fmtDate(f.hasta)}

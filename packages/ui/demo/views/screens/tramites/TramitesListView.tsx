@@ -18,7 +18,11 @@ import {
   type CapyMenuItem,
   type CapySelectOption,
   type CapyTableColumn,
-  type CapyTableSortState
+  type CapyTableSortState,
+  formatRelativeTime,
+  paginateRows,
+  parseDateRangeValue,
+  sortRowsByColumn
 } from "@capy/ui";
 import {
   AREAS,
@@ -27,7 +31,6 @@ import {
   estadoDef,
   fmtDate,
   fmtIso,
-  fmtRel,
   isDemorado,
   transicionesDe,
   type Categoria,
@@ -55,8 +58,8 @@ type Filtros = {
   area: string | null;
   categoria: Categoria | null;
   demorados: boolean;
-  desde: string | null;
-  hasta: string | null;
+  /** Rango de creación (`yyyy-mm-dd`, inclusive), de la faceta `dateRange`. */
+  creado: { from: string; to: string } | null;
 };
 const SIN_FILTROS: Filtros = {
   texto: "",
@@ -65,37 +68,12 @@ const SIN_FILTROS: Filtros = {
   area: null,
   categoria: null,
   demorados: false,
-  desde: null,
-  hasta: null
+  creado: null
 };
 
 const PAGE_SIZES = [10, 20, 50];
 
 const estadoLabel = (t: Tramite) => estadoDef(t.tipo, t.estado).label;
-
-/** Valor de orden de cada columna ordenable (la tabla pagina "en el servidor", así que ordena la pantalla). */
-const SORT_VALUE: Record<string, (t: Tramite) => string | number> = {
-  numero: (t) => t.numero,
-  asunto: (t) => t.asunto,
-  estado: (t) => estadoLabel(t),
-  area: (t) => t.area,
-  actualizado: (t) => t.actualizado.getTime(),
-  creado: (t) => t.creado.getTime()
-};
-
-const sortTramites = (rows: Tramite[], sort: CapyTableSortState | null): Tramite[] => {
-  const get = sort ? SORT_VALUE[sort.key] : undefined;
-  if (!sort || !get) return rows;
-  const dir = sort.direction === "asc" ? 1 : -1;
-  return [...rows].sort((a, b) => {
-    const x = get(a);
-    const y = get(b);
-    return (
-      (typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "es")) *
-      dir
-    );
-  });
-};
 
 const countBy = (rows: Tramite[], key: (t: Tramite) => string) => {
   const m = new Map<string, number>();
@@ -105,7 +83,7 @@ const countBy = (rows: Tramite[], key: (t: Tramite) => string) => {
 
 /** Pantalla Trámites · listado: filtros facetados, tabla paginada con selección y acciones masivas. */
 export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string }) => {
-  const { tramites, simulateError } = useTramitesStore();
+  const { tramites, simulateError, now } = useTramitesStore();
   const [f, setF] = useState<Filtros>(SIN_FILTROS);
   const [sort, setSort] = useState<CapyTableSortState | null>({ key: "actualizado", direction: "desc" });
   const [page, setPage] = useState(1);
@@ -136,15 +114,9 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         (!f.area || t.area === f.area) &&
         (!f.categoria || TIPOS[t.tipo].categoria === f.categoria) &&
         (!f.demorados || isDemorado(t)) &&
-        (!f.desde || fmtIso(t.creado) >= f.desde) &&
-        (!f.hasta || fmtIso(t.creado) <= f.hasta)
+        (!f.creado || (fmtIso(t.creado) >= f.creado.from && fmtIso(t.creado) <= f.creado.to))
     );
   }, [tramites, f]);
-
-  const ordenados = useMemo(() => sortTramites(filtrados, sort), [filtrados, sort]);
-  const totalPages = Math.max(1, Math.ceil(ordenados.length / pageSize));
-  const current = Math.min(page, totalPages);
-  const visibles = ordenados.slice((current - 1) * pageSize, current * pageSize);
 
   // Conteos sobre el total (las facetas muestran cuántos hay de cada valor).
   const facets = useMemo<CapyFacet[]>(() => {
@@ -157,10 +129,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         key: "tipo",
         label: "Tipo",
         kind: "list",
-        options: TIPO_IDS.map((id) => ({
-          value: id,
-          label: `${TIPOS[id].nombre} (${porTipo.get(id) ?? 0})`
-        })),
+        options: TIPO_IDS.map((id) => ({ value: id, label: TIPOS[id].nombre, count: porTipo.get(id) ?? 0 })),
         apply: (v) => set({ tipo: v as TipoId })
       },
       {
@@ -169,14 +138,14 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         kind: "list",
         options: [...porEstado.entries()]
           .sort((a, b) => b[1] - a[1])
-          .map(([e, n]) => ({ value: e, label: `${e} (${n})` })),
+          .map(([e, n]) => ({ value: e, label: e, count: n })),
         apply: (v) => set({ estado: v })
       },
       {
         key: "area",
         label: "Área",
         kind: "list",
-        options: AREAS.map((a) => ({ value: a, label: `${a} (${porArea.get(a) ?? 0})` })),
+        options: AREAS.map((a) => ({ value: a, label: a, count: porArea.get(a) ?? 0 })),
         apply: (v) => set({ area: v })
       },
       {
@@ -185,13 +154,18 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         kind: "list",
         options: (["Académico", "Administrativo"] as const).map((c) => ({
           value: c,
-          label: `${c} (${porCat.get(c) ?? 0})`
+          label: c,
+          count: porCat.get(c) ?? 0
         })),
         apply: (v) => set({ categoria: v as Categoria })
       },
       { key: "demorados", label: "Solo demorados", kind: "flag", apply: () => set({ demorados: true }) },
-      { key: "desde", label: "Creado desde", kind: "date", apply: (v) => set({ desde: v }) },
-      { key: "hasta", label: "Creado hasta", kind: "date", apply: (v) => set({ hasta: v }) }
+      {
+        key: "creado",
+        label: "Creado entre",
+        kind: "dateRange",
+        apply: (v) => set({ creado: parseDateRangeValue(v) })
+      }
     ];
   }, [tramites]);
 
@@ -215,11 +189,14 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     ...(f.demorados
       ? [{ key: "demorados", label: "Demorados", onRemove: () => set({ demorados: false }) }]
       : []),
-    ...(f.desde
-      ? [{ key: "desde", label: `Desde: ${isoToDate(f.desde)}`, onRemove: () => set({ desde: null }) }]
-      : []),
-    ...(f.hasta
-      ? [{ key: "hasta", label: `Hasta: ${isoToDate(f.hasta)}`, onRemove: () => set({ hasta: null }) }]
+    ...(f.creado
+      ? [
+          {
+            key: "creado",
+            label: `Creado: ${isoToDate(f.creado.from)} al ${isoToDate(f.creado.to)}`,
+            onRemove: () => set({ creado: null })
+          }
+        ]
       : [])
   ];
 
@@ -266,6 +243,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       label: "Estado",
       width: 190,
       sortable: true,
+      sortValue: estadoLabel,
       csvValue: (t) => `${estadoLabel(t)}${isDemorado(t) ? " (demorado)" : ""}`,
       render: (t) => (
         <span className="trm-tags">
@@ -300,9 +278,15 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       sortable: true,
       hideable: true,
       csvValue: (t) => fmtDate(t.actualizado),
-      render: (t) => <span className="capy-muted">{fmtRel(t.actualizado)}</span>
+      render: (t) => <span className="capy-muted">{formatRelativeTime(t.actualizado, now)}</span>
     }
   ];
+
+  // Paginado en el cliente: se ordena el conjunto filtrado con la lógica de la tabla y se recorta la página.
+  const ordenados = sortRowsByColumn(filtrados, columns, sort, "es");
+  const totalPages = Math.max(1, Math.ceil(ordenados.length / pageSize));
+  const current = Math.min(page, totalPages);
+  const visibles = paginateRows(ordenados, current, pageSize);
 
   const rowMenu = (t: Tramite): CapyMenuItem[] => [
     { label: "Ver detalle", icon: <Eye size={15} />, onClick: () => go(TRAMITES_SECTIONS.detalle, t.id) },
@@ -371,12 +355,12 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       </div>
 
       <div className="trm-filters">
-        <CapyFacetedSearch facets={facets} chips={chips} onText={(texto) => set({ texto })} />
-        {chips.length > 0 && (
-          <CapyButton size="sm" variant="ghost" onClick={() => set(SIN_FILTROS)}>
-            Limpiar todo
-          </CapyButton>
-        )}
+        <CapyFacetedSearch
+          facets={facets}
+          chips={chips}
+          onText={(texto) => set({ texto })}
+          onClearAll={() => set(SIN_FILTROS)}
+        />
       </div>
 
       <div className="capy-card scr__tablecard">
@@ -403,7 +387,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
             manualSort
             columnToggle
             defaultColumnVisibility={{ categoria: false, creado: false }}
-            exportCsv={{ fileName: "tramites.csv" }}
+            exportCsv={{ fileName: "tramites.csv", rows: () => ordenados }}
             mobileCards
             emptyMessage={
               <CapyEmpty
@@ -540,7 +524,7 @@ const BulkEstadoModal = ({
           <CapyField
             label="Nuevo estado"
             required
-            help="Cada tipo de trámite tiene su propio circuito"
+            help={tried && !to ? "Elige el nuevo estado" : "Cada tipo de trámite tiene su propio circuito"}
             {...(tried && !to ? { status: "err" as const } : {})}
           >
             <CapySelect options={options} value={to} onChange={setTo} />

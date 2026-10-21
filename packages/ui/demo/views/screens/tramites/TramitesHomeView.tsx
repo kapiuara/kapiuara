@@ -3,11 +3,13 @@ import { AlarmClock, CheckCircle2, Hourglass, Inbox, Plus, Search } from "lucide
 import {
   CapyButton,
   CapyEmpty,
+  CapyInput,
   CapyNotificationBell,
   CapySegmented,
   CapyStat,
   CapyTable,
   CapyTag,
+  formatRelativeTime,
   useHotkey,
   type CapySegmentedItem,
   type CapyTableColumn
@@ -17,7 +19,6 @@ import {
   TIPOS,
   TRAMITES_NOW,
   estadoDef,
-  fmtRel,
   isDemorado,
   isFinal,
   meToca,
@@ -32,7 +33,7 @@ type Bandeja = "toca" | "curso" | "demorados";
 
 /** Pantalla "Mi trabajo": lo que te toca hacer hoy. */
 export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
-  const { tramites, notificaciones } = useTramitesStore();
+  const { tramites, notificaciones, now } = useTramitesStore();
   const [bandeja, setBandeja] = useState<Bandeja>("toca");
   const [q, setQ] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
@@ -120,7 +121,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       render: (t) => (
         <div className="trm-cell">
           <span className={isDemorado(t) ? "trm-late" : "capy-strong"}>{plazoTexto(t)}</span>
-          <span className="capy-muted">Actualizado {fmtRel(t.actualizado)}</span>
+          <span className="capy-muted">Actualizado {formatRelativeTime(t.actualizado, now)}</span>
         </div>
       )
     },
@@ -151,20 +152,22 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
           </p>
         </div>
         <div className="scr__actions">
-          <label className="capy-filterchip trm-search">
-            <Search size={15} strokeWidth={1.9} aria-hidden />
-            <input
-              ref={searchRef}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-              placeholder="Buscar número, asunto o persona"
-              aria-label="Buscar en mi trabajo"
-              aria-keyshortcuts="/"
-            />
-            <kbd className="trm-kbd">/</kbd>
-          </label>
+          <CapyInput
+            ref={searchRef}
+            type="search"
+            className="trm-search"
+            startIcon={<Search size={15} strokeWidth={1.9} />}
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            clearable
+            onClear={() => setQ("")}
+            placeholder="Buscar número, asunto o persona"
+            aria-label="Buscar en mi trabajo"
+            shortcut="/"
+          />
           <CapyNotificationBell
             items={notificaciones}
+            now={TRAMITES_NOW}
             onItemSelect={(n) => {
               markNotificacion(n.id);
               const target = notificaciones.find((x) => x.id === n.id);
