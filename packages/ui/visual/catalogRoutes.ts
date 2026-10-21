@@ -23,3 +23,11 @@ export const readCatalogRoutes = (source = readFileSync(CATALOG_FILE, "utf8")): 
     return [...slice.matchAll(SECTION_RE)].map((s) => ({ group: match[1]!, section: s[1]! }));
   });
 };
+
+/**
+ * Rutas con una carga simulada al montar: el spec espera este texto antes de capturar. Una clave
+ * que ya no es una ruta del catálogo la detecta `catalogRoutes.test.ts`.
+ */
+export const READY_TEXT: Readonly<Record<string, string>> = {
+  "pantallas/personas": "Marcos Díaz"
+};
