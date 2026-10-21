@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import {
   AppWindow,
+  BookOpen,
   ClipboardList,
   LayoutGrid,
   MessageSquare,
@@ -14,6 +15,7 @@ import {
   Wrench
 } from "lucide-react";
 import { ButtonsDemo } from "./views/ButtonsDemo";
+import { PropsReference } from "./views/PropsReference";
 import { ContextMenuDemo } from "./views/ContextMenuDemo";
 import { LayoutDemo } from "./views/LayoutDemo";
 import { InputsDemo } from "./views/InputsDemo";
@@ -194,6 +196,12 @@ export const CATALOG: CatalogGroup[] = [
     label: "Hooks / Utilidades",
     icon: <Wrench {...ICON} />,
     sections: [{ id: "hooks", label: "Hooks y utilidades", render: () => <HooksDemo /> }]
+  },
+  {
+    id: "referencia",
+    label: "Referencia",
+    icon: <BookOpen {...ICON} />,
+    sections: [{ id: "props", label: "Referencia de props", render: () => <PropsReference /> }]
   },
   {
     id: "config",

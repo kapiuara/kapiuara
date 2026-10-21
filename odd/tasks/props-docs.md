@@ -14,10 +14,11 @@ Objective: every exported component of `@capy/ui` has a props table (name, type,
 ## Tasks
 
 - [x] T1 extractor + tests (S2, S3) — route: delegated writer (parallel with visual-regression)
-- [ ] T2 demo reference view + virtual module (S4)
+- [x] T2 demo reference view + virtual module (S4)
 - [ ] T3 docs (S5) and checks (S6)
 
 ## Log
 
 - L1 (2026-10-21) User: "hace toodo essto" over the pending list: "Comparación de capturas en el CI (Playwright) … Documentación de props por componente: por ahora hay que leer el demo y el JSDoc. … Pendientes chicos de CapyTree".
 - L2 (2026-10-21) T1: RED observed first (`scripts/propsDoc.test.mjs` failing: module missing, then 7/7 failing on empty output and 2 on new assertions for function-type unions and context exclusion); GREEN 7/7. `scripts/propsDoc.mjs` uses the TypeScript compiler API: exported `Capy*` values with call signatures (React contexts excluded), props merged across union members and overload signatures, native props (declared under node_modules) summarized as `{ count, sources }` with the element-specific interface first. Finding: TypeScript does not attach JSDoc to members of a single-line type literal, so fixtures use multi-line literals. Real source: 94 components extracted in ~2.7 s.
+- L3 (2026-10-21) T2: `scripts/vitePropsDoc.mjs` serves `virtual:capy-props-doc` (typed by `scripts/vitePropsDoc.d.mts` and `demo/propsDoc.d.ts`); new catalog group "Referencia" → "Referencia de props" (`#/referencia/props/<Componente>`), lazy-loaded (`PropsReferenceDemo` chunk 152 kB, main chunk +2 kB; the >500 kB warning on the main chunk already existed). Picker is a searchable `CapySelect` grouped by folder; table: Prop, Tipo, Requerida, Por defecto, Descripción, plus the native passthrough line. Checked: typecheck green, eslint no new warnings, `build:demo` built in ~1.4 s, headless Chrome on `vite preview` renders `#/referencia/props/CapySelect` with its table. Existing demo pages unchanged.

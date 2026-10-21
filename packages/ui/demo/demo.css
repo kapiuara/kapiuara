@@ -103,3 +103,51 @@ body,
 .demo-ig-sizes .capy-sizes__row {
   flex-wrap: nowrap;
 }
+
+/* Referencia de props (views/PropsReferenceDemo.tsx): tabla generada desde el código TS. */
+.demo-props__picker {
+  max-width: 360px;
+}
+.demo-props {
+  display: flex;
+  flex-direction: column;
+  gap: var(--capy-space-5);
+  padding: var(--capy-space-9) var(--capy-space-10);
+  min-width: 0;
+}
+.demo-props__file,
+.demo-props__native,
+.demo-props__missing {
+  color: var(--capy-muted);
+  font-size: var(--capy-fs-caption);
+}
+.demo-props__scroll {
+  overflow-x: auto;
+}
+.demo-props__table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--capy-fs-caption);
+}
+.demo-props__table th,
+.demo-props__table td {
+  padding: var(--capy-space-4) var(--capy-space-5);
+  border-bottom: 1px solid var(--capy-line);
+  text-align: left;
+  vertical-align: top;
+}
+.demo-props__table thead th {
+  color: var(--capy-muted);
+  font-weight: 800;
+  white-space: nowrap;
+}
+.demo-props__table tbody th {
+  white-space: nowrap;
+}
+.demo-props__type {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.demo-props__flag {
+  margin-right: var(--capy-space-3);
+}
