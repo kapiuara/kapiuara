@@ -6,7 +6,9 @@ import { joinClasses, type CapyRootProps } from "../rootProps";
 
 /** `className`/`style`/`id` van a la tarjeta del spinner (la capa del `<dialog>` cubre la pantalla). */
 export type CapyLoadingProps = CapyRootProps & {
+  /** Muestra u oculta la capa de carga (controlado). */
   open: boolean;
+  /** Texto bajo el spinner; también nombra al diálogo. */
   message?: string;
 };
 

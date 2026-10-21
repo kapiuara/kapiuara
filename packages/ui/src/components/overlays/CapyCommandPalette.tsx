@@ -41,6 +41,7 @@ export type CapyCommandPaletteProps = CapyRootProps & {
   open: boolean;
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
   onClose: () => void;
+  /** Secciones de comandos, en orden; la búsqueda filtra dentro de cada una. */
   groups: CapyCommandGroup[];
   /** Gana sobre `labels.placeholder` ("Buscar o ir a…"). */
   placeholder?: string;

@@ -14,6 +14,7 @@ import { isOutsidePopover, type PopoverAlign, type PopoverSide } from "./popover
 import "./CapyPopover.css";
 
 export type CapyPopoverProps = {
+  /** Muestra u oculta el popover (controlado). */
   open: boolean;
   /** Elemento al que se ancla. */
   anchorRef: RefObject<HTMLElement | null>;
@@ -31,8 +32,11 @@ export type CapyPopoverProps = {
   matchAnchorWidth?: boolean;
   /** Default `"dialog"`. */
   role?: string;
+  /** Nombre accesible de la superficie. */
   "aria-label"?: string;
+  /** `id` de la superficie (p. ej. para el `aria-controls` del ancla). */
   id?: string;
+  /** Clase de la superficie. */
   className?: string;
   /** Estilo de la superficie; la posición calculada (`top`/`left`/ancho) gana sobre él. */
   style?: CSSProperties;
@@ -42,6 +46,7 @@ export type CapyPopoverProps = {
   closeOnOutside?: boolean;
   /** Al cerrar con Escape devuelve el foco al ancla. Default `true`. */
   restoreFocus?: boolean;
+  /** Contenido del popover. */
   children: ReactNode;
 };
 

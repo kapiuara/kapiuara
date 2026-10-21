@@ -39,6 +39,7 @@ export type CapyTreeProps = Omit<
   HTMLAttributes<HTMLUListElement>,
   "children" | "onSelect" | "defaultValue" | "onChange"
 > & {
+  /** Nodos raíz del árbol, con sus hijos anidados (o cargados al expandir con `onExpand`). */
   nodes: CapyTreeNode[];
   /** Controlado: ids expandidos. */
   expanded?: string[];
@@ -71,6 +72,7 @@ export type CapyTreeProps = Omit<
   renderLabel?: (node: CapyTreeNode) => ReactNode;
   /** Textos fijos (clave `tree`). */
   labels?: Partial<CapyTreeLabels>;
+  /** Ref al `<ul role="tree">`. */
   ref?: Ref<HTMLUListElement>;
 };
 
