@@ -262,6 +262,18 @@ describe("createDialogStore · un diálogo cierra las cargas", () => {
     expect(store.getSnapshot().loading).toBeNull();
   });
 
+  it("closeAll también cierra la carga de un run en curso; el finally de run cierra sin efecto", async () => {
+    const store = createDialogStore();
+    let finish: () => void = () => {};
+    const done = store.run(new Promise<void>((r) => (finish = r)), "Guardando…");
+    void store.alert({ title: "Error" });
+    store.closeAll();
+    expect(store.getSnapshot()).toEqual({ dialog: null, loading: null });
+    finish();
+    await done;
+    expect(store.getSnapshot().loading).toBeNull();
+  });
+
   it("una carga abierta con un diálogo visible queda en el snapshot y sigue tras cerrarlo", () => {
     const store = createDialogStore();
     void store.confirm({ title: "¿Seguir?" });
