@@ -29,3 +29,5 @@ export { CapyAnnotation } from "./CapyAnnotation";
 export type { CapyAnnotationProps } from "./CapyAnnotation";
 export { annotationClasses, annotationRole } from "./annotationLogic";
 export type { CapyAnnotationUnderline, CapyAnnotationTone, CapyAnnotationRole } from "./annotationLogic";
+export { CapyFileViewer, DEFAULT_FILE_VIEWER_LABELS } from "./CapyFileViewer";
+export type { CapyFileViewerLabels, CapyFileViewerProps } from "./CapyFileViewer";

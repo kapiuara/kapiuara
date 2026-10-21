@@ -3,7 +3,14 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
 import { CapyDialogHost } from "./CapyDialogHost";
-import { capyConfirm, capyLoading, createDialogStore, dialogStore } from "./dialogStore";
+import {
+  capyAlert,
+  capyCloseDialogs,
+  capyConfirm,
+  capyLoading,
+  createDialogStore,
+  dialogStore
+} from "./dialogStore";
 
 // Cada test usa un store propio: nada queda pendiente en el global entre tests.
 const setup = () => {
@@ -46,22 +53,99 @@ describe("CapyDialogHost (DOM)", () => {
     expect(screen.getByRole("button", { name: "Entendido" })).toBeInTheDocument();
   });
 
-  it("con una carga abierta, la confirmación se puede responder y la carga vuelve al vaciarse la cola", async () => {
+  it("abrir una confirmación cierra la carga abierta y no vuelve al responderla", async () => {
     const { store, user } = setup();
-    let handle!: ReturnType<typeof store.loading>;
     let result!: Promise<boolean>;
     act(() => {
-      handle = store.loading("Procesando…");
+      store.loading("Procesando…");
       result = store.confirm({ title: "¿Seguir?" });
     });
-    // La capa bloqueante no se dibuja encima de la confirmación.
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     await user.click(screen.getByRole("button", { name: "Eliminar" }));
     await expect(result).resolves.toBe(true);
-    expect(screen.getByRole("status")).toHaveTextContent("Procesando…");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("una carga abierta con un diálogo visible se muestra al cerrarlo", async () => {
+    const { store, user } = setup();
+    let handle!: ReturnType<typeof store.loading>;
+    act(() => {
+      void store.alert({ title: "Aviso" });
+      handle = store.loading("Guardando…");
+    });
+    // La capa bloqueante no se dibuja encima del aviso.
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+    expect(screen.getByRole("status")).toHaveTextContent("Guardando…");
     act(() => handle.close());
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("onConfirm asíncrono: botones deshabilitados y Escape bloqueado hasta resolver; resuelve true y cierra", async () => {
+    const { store, user } = setup();
+    let finish: () => void = () => {};
+    let result!: Promise<boolean>;
+    act(() => {
+      result = store.confirm({
+        title: "¿Enviar?",
+        variant: "question",
+        onConfirm: () => new Promise<void>((r) => (finish = r))
+      });
+    });
+    const confirm = screen.getByRole("button", { name: "Sí" });
+    await user.click(confirm);
+    expect(confirm).toBeDisabled();
+    expect(confirm).toHaveAttribute("aria-busy", "true");
+    expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
+    await user.keyboard("{Escape}");
+    expect(screen.getByRole("dialog", { name: "¿Enviar?" })).toBeInTheDocument();
+    await act(async () => {
+      finish();
+      await result;
+    });
+    await expect(result).resolves.toBe(true);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("onConfirm que falla deja el diálogo abierto con el error; reintentar con éxito resuelve true", async () => {
+    const { store, user } = setup();
+    let attempts = 0;
+    let result!: Promise<boolean>;
+    act(() => {
+      result = store.confirm({
+        title: "¿Guardar?",
+        variant: "success",
+        onConfirm: async () => {
+          attempts += 1;
+          if (attempts === 1) throw new Error("Sin conexión");
+        }
+      });
+    });
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Sin conexión");
+    expect(screen.getByRole("button", { name: "Aceptar" })).toBeEnabled();
+    await user.click(screen.getByRole("button", { name: "Aceptar" }));
+    await expect(result).resolves.toBe(true);
+    expect(attempts).toBe(2);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("onConfirm que falla sin mensaje muestra el texto por defecto; cancelar resuelve false", async () => {
+    const { store, user, container } = setup();
+    let result!: Promise<boolean>;
+    act(() => {
+      result = store.confirm({
+        title: "¿Borrar?",
+        onConfirm: () => Promise.reject(undefined)
+      });
+    });
+    await user.click(screen.getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent("No se pudo completar la acción");
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    await expect(result).resolves.toBe(false);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
   it("alert enfoca su único botón y se resuelve al cerrarse", async () => {
@@ -184,6 +268,23 @@ describe("CapyDialogHost con el store global (API pública)", () => {
       await result;
     });
     await expect(result).resolves.toBe("ok");
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("capyCloseDialogs cierra el diálogo visible, vacía la cola y cierra las cargas", async () => {
+    renderSuave(<CapyDialogHost />);
+    let first!: Promise<boolean>;
+    let second!: Promise<void>;
+    act(() => {
+      first = capyConfirm({ title: "¿Uno?" });
+      second = capyAlert({ title: "Dos" });
+      capyLoading("Tres");
+    });
+    expect(screen.getByRole("dialog", { name: "¿Uno?" })).toBeInTheDocument();
+    act(() => capyCloseDialogs());
+    await expect(first).resolves.toBe(false);
+    await expect(second).resolves.toBeUndefined();
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 });

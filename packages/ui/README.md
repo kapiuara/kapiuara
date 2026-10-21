@@ -198,7 +198,7 @@ Para el flujo "preguntar y seguir" (lo que en otros sistemas resuelve SweetAlert
 funciones desde cualquier handler.
 
 ```tsx
-import { CapyDialogHost, capyAlert, capyConfirm, capyLoading } from "@capy/ui";
+import { CapyDialogHost, capyAlert, capyCloseDialogs, capyConfirm, capyLoading } from "@capy/ui";
 
 // Una vez, en la raíz de la app (dentro de `.capy-suave`):
 <CapyDialogHost />;
@@ -212,13 +212,38 @@ const eliminar = async (persona: Persona) => {
 ```
 
 - `capyConfirm(options)` → `Promise<boolean>`: `true` al confirmar, `false` ante Cancelar, X, Escape o fondo.
-  Mismas opciones que `CapyConfirm` (`title`, `message`, `variant`, `confirmLabel`, `cancelLabel`).
+  Mismas opciones que `CapyConfirm` (`title`, `message`, `variant` `danger` · `warning` · `success` · `info` ·
+  `question`, `confirmLabel`, `cancelLabel`).
+- `onConfirm` (opcional, en `capyConfirm`): acción que corre al confirmar, como `preConfirm` de SweetAlert. Mientras
+  corre, el botón de confirmar muestra un spinner, los dos botones quedan deshabilitados y Escape/fondo/X no cierran.
+  Si resuelve, el diálogo se cierra y la promesa da `true`; si rechaza, el diálogo sigue abierto con el error adentro
+  (`role="alert"`: `error.message`, o `labels.error` de `confirm`, "No se pudo completar la acción") y se puede
+  reintentar o cancelar (`false`). Un rechazo que no es `Error` ni string muestra el texto por defecto. La promesa
+  tiene que terminar: mientras corre no hay forma de cerrar el diálogo; `capyCloseDialogs()` lo cierra igual
+  (resuelve `false`) pero la acción ya iniciada sigue.
+
+```tsx
+const ok = await capyConfirm({
+  title: "¿Enviar la solicitud?",
+  variant: "question",
+  onConfirm: () => api.enviar(solicitud) // si falla, el mensaje queda en el diálogo
+});
+```
+
 - `capyAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `variant` `success` ·
   `error` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
 - `capyLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
   se muestran como una sola con el mensaje de la más reciente. `capyLoading.run(promesa | fn, message?)` la cierra
-  en el `finally`. Mientras haya una confirmación o un aviso visible la carga no se dibuja (quedaría encima y no se
-  podría responder); vuelve al vaciarse la cola, así que `capyConfirm` dentro de `capyLoading.run` funciona.
+  en el `finally`.
+- Abrir una confirmación o un aviso **cierra las cargas abiertas con `capyLoading()`** (como SweetAlert, que muestra
+  uno por vez): `capyLoading(); api().then(() => capyAlert({ variant: "success", … }))` no deja ninguna carga
+  detrás, y los handles de esas cargas quedan sin efecto. La de `capyLoading.run` no se cierra (la cierra su
+  `finally`): se oculta mientras haya un diálogo y vuelve al responderlo, así
+  `capyLoading.run(async () => { if (await capyConfirm(…)) await guardar(); })` sigue cubriendo `guardar()`.
+  Toda carga abierta con un diálogo visible tampoco se dibuja (quedaría encima y no se podría responder): aparece
+  al vaciarse la cola.
+- `capyCloseDialogs()`: cierra todo. Resuelve los diálogos en cola como cerrados (`capyConfirm` → `false`,
+  `capyAlert` → `undefined`) y cierra todas las cargas (p. ej. al cambiar de ruta o cerrar sesión).
 - Las confirmaciones y avisos se encolan y se muestran de a uno; los pedidos hechos antes de montar el host esperan.
   Si se encola sin ningún host montado, la consola avisa una vez (`console.warn`) para que la promesa no quede
   colgada en silencio.
@@ -250,6 +275,62 @@ creación de opciones.
   opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`. Mientras una promesa de
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
   conserva. Si la promesa se rechaza, el menú muestra `labels.createError` y se puede reintentar.
+
+## Archivos: visor y descarga
+
+`CapyFileViewer` muestra un archivo a partir de una URL o de un Blob (la respuesta de una API), sin dependencias:
+
+```tsx
+<CapyFileViewer src={blob} fileName="constancia.pdf" />
+<CapyFileViewer src="/archivos/foto.jpg" title="Foto del DNI" height="240px" />
+```
+
+- PDF → `<object>`; si el navegador no tiene visor (p. ej. en móviles) se ve un aviso con la descarga. Imágenes →
+  `<img>` (alt = `title` o el nombre); texto plano y JSON → `<iframe sandbox>`; el resto (CSV, Excel, ZIP…) → una
+  tarjeta con el nombre y el botón de descarga.
+- El tipo sale de `type`, del tipo del Blob o de la extensión del nombre/URL. Un Blob recibe una URL temporal que se
+  revoca al cambiarlo o al desmontar. `downloadable={false}` quita la descarga; con una URL hay además un enlace
+  para abrirla en otra pestaña. Textos: clave `fileViewer`.
+- Solo acepta URLs relativas, `http(s):`, `blob:` o `data:` de imagen/PDF; otra (`javascript:`…) muestra el aviso
+  sin enlaces. El PDF por URL va en un `<object>` sin sandbox: si la URL es del mismo origen y el servidor devuelve
+  HTML (un archivo subido con un Content-Type errado), ese HTML corre en el origen de la app. Para archivos subidos
+  por usuarios, pasa un Blob con su `type`.
+
+Para descargar sin mostrar, los helpers de `hooks` reemplazan a `file-saver` y al `<a download>` manual:
+
+```ts
+const res = await fetch(url);
+const name = fileNameFromContentDisposition(res.headers.get("Content-Disposition")) ?? "reporte.xlsx";
+downloadBlob(await res.blob(), name);
+```
+
+`fileNameFromContentDisposition` sigue la RFC 6266 (`filename*=UTF-8''…` gana sobre `filename`) y descarta rutas;
+`fileKind(mimeOrName)` devuelve `"pdf" | "image" | "text" | "other"`; `useObjectUrl(blob)` devuelve una URL temporal
+para usar en tu propio markup.
+
+## Campana de notificaciones
+
+`CapyNotificationBell` (layout) es la campana de la barra superior: badge con las no leídas y un panel con la
+lista. Los datos y el "leído" son de la app; la campana solo avisa.
+
+```tsx
+<CapyNotificationBell
+  items={notificaciones} // { id, title, description?, date?, read?, icon?, href? }
+  onItemSelect={(item) => marcarLeida(item.id)}
+  onMarkAllRead={marcarTodas}
+  onViewAll={() => navigate("/notificaciones")}
+  loading={cargando}
+/>
+```
+
+- Todo ítem sin `read: true` cuenta como no leído: va resaltado y suma al badge (`max`, default 9, muestra "9+").
+  El nombre accesible de la campana lleva el conteo real: "Notificaciones, 3 sin leer".
+- `date` (`Date` o ISO) se muestra relativa con `Intl.RelativeTimeFormat` ("hace 5 minutos", "ayer") en el
+  `locale` del provider (`es` sin provider).
+- Un ítem con `href` es un enlace; `onItemSelect(item, event)` recibe el evento para hacer `preventDefault` y
+  navegar con el router. Elegir un ítem o "Ver todas" cierra el panel.
+- Teclado: al abrir enfoca la primera notificación; flechas, Home y End recorren la lista; Escape cierra y devuelve
+  el foco a la campana. Apertura `open`/`defaultOpen`/`onOpenChange`. Textos: clave `notificationBell`.
 
 ## Tema y color de marca
 

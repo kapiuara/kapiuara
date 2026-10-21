@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  minuteOptions,
   buildDays,
   calendarDayLabel,
   calendarNames,
@@ -247,5 +248,22 @@ describe("formDateValue", () => {
     expect(formDateValue(d, "time")).toBe("09:07");
     expect(formDateValue(d, "datetime")).toBe("2026-03-05T09:07");
     expect(formDateValue(null, "date")).toBe("");
+  });
+});
+
+describe("minuteOptions", () => {
+  it("lista los minutos de a `step` (de a uno por defecto)", () => {
+    expect(minuteOptions()).toHaveLength(60);
+    expect(minuteOptions(15)).toEqual([0, 15, 30, 45]);
+    expect(minuteOptions(5)).toHaveLength(12);
+  });
+  it("suma el minuto elegido si no cae en la grilla (un valor tipeado sigue marcado)", () => {
+    expect(minuteOptions(15, 7)).toEqual([0, 7, 15, 30, 45]);
+    expect(minuteOptions(15, 30)).toEqual([0, 15, 30, 45]);
+  });
+  it("un paso inválido vuelve a 1", () => {
+    expect(minuteOptions(0)).toHaveLength(60);
+    expect(minuteOptions(2.5)).toHaveLength(60);
+    expect(minuteOptions(90)).toHaveLength(60);
   });
 });

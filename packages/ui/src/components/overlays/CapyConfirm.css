@@ -16,3 +16,31 @@
   background: var(--capy-info-bg);
   color: var(--capy-info);
 }
+.capy-confirm__icon--question {
+  background: var(--capy-primary-bg);
+  color: var(--capy-primary);
+}
+
+/* Spinner del botón de confirmar mientras corre un onConfirm asíncrono: toma el color del texto
+   del botón (sobre fondo primario el spinner base no se vería). Sigue siendo .capy-spinner, así
+   el gate de movimiento lo trata como loop de carga. */
+.capy-btn .capy-spinner.capy-confirm__spinner {
+  width: 1em;
+  height: 1em;
+  border-width: 2px;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+}
+
+/* Error de una acción que falló, dentro del diálogo. */
+.capy-confirm__error {
+  margin-top: var(--capy-space-6);
+  padding: var(--capy-space-4) var(--capy-space-6);
+  border: 1px solid var(--capy-danger-border);
+  border-radius: var(--capy-radius-sm);
+  background: var(--capy-danger-bg);
+  color: var(--capy-danger);
+  font-size: var(--capy-fs-body);
+  font-weight: 600;
+  text-align: center;
+}
