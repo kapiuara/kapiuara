@@ -5,6 +5,34 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Cambiado: abrir y cerrar overlays y paneles (ruptura)
+
+Un solo contrato: los overlays descartables son controlados con `open: boolean` + `onClose()` (Escape, fondo,
+X y Cancelar llaman a `onClose`; es requerido donde el usuario puede cerrar). Los paneles persistentes usan
+`X` / `defaultX` / `onXChange(x)`.
+
+| Componente / tipo               | Antes                                                                                     | Ahora                                         |
+| ------------------------------- | ----------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `CapyModal`                     | montaje condicional (`{open && <CapyModal …/>}`)                                          | `open` (requerido)                            |
+| `CapySplitModal`                | montaje condicional                                                                       | `open` (requerido)                            |
+| `CapyContextMenu`               | montaje condicional                                                                       | `open` (requerido)                            |
+| `CapyConfirm`                   | `onCancel`                                                                                | `onClose`                                     |
+| `useUnsavedGuard().dialogProps` | `onCancel`                                                                                | `onClose`                                     |
+| `CapyPopover`                   | `onClose?` (opcional)                                                                     | `onClose` (requerido)                         |
+| `CapyCollapsiblePanel`          | `onToggle(collapsed)`                                                                     | `onCollapsedChange(collapsed)`                |
+| `CapyContextPanel`              | `onToggle(collapsed)` y `onCollapse()` (deprecado)                                        | `onCollapsedChange(collapsed)`                |
+| Ítem de menú                    | `MenuItem` (data) y `CapyContextMenuItem` (overlays)                                      | `CapyMenuItem` (overlays)                     |
+| Portal                          | `OverlayPortal`, `OverlayPortalProps`                                                     | `CapyOverlayPortal`, `CapyOverlayPortalProps` |
+| Posicionamiento                 | `PlacePopoverOptions` y `Popover{Align,Anchor,Flip,Placement,Point,Rect,Side,Size,Width}` | `CapyPlacePopoverOptions` y `CapyPopover…`    |
+
+- Sin cambios (ya cumplían): `CapyOffcanvas`, `CapyCanvasForm`, `CapyCommandPalette`, `CapyTour`,
+  `CapyAccountMenu` (`open` + `onClose`), `CapyContextSlot` y `CapyPanelGroup`
+  (`open`/`defaultOpen`/`onOpenChange`). `CapyOffcanvasStack` es imperativo (`push`/`close`) y conserva el
+  `onClose` opcional de cada panel como aviso.
+- Cada apertura de `CapyModal`, `CapySplitModal` y `CapyContextMenu` monta el contenido de cero, igual que el
+  montaje condicional de antes (foco inicial, estado interno).
+- `CapyCollapsiblePanel` ya no omite el `onToggle` nativo de `HTMLAttributes`: si se pasa, llega al `<aside>`.
+
 ### Agregado: `"use client"` en `dist` (sin ruptura)
 
 - Los módulos que importan `react` abren con `"use client"`: se pueden usar desde React Server Components. La lógica pura queda sin directiva. Verificado en cada build (`scripts/check-use-client.mjs`).
