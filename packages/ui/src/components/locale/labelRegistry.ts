@@ -37,6 +37,7 @@ import type { CapyTreeLabels } from "../navigation/CapyTree";
 import type { CapyCanvasFormLabels } from "../overlays/CapyCanvasForm";
 import type { CapyCommandPaletteLabels } from "../overlays/CapyCommandPalette";
 import type { CapyConfirmLabels } from "../overlays/CapyConfirm";
+import type { CapyDialogLabels } from "../overlays/CapyDialogHost";
 import type { CapyModalLabels } from "../overlays/CapyModal";
 import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 
@@ -63,6 +64,7 @@ export interface CapyLabelRegistry {
   contextSlot: CapyContextSlotLabels;
   countdown: CapyCountdownLabels;
   cuitInput: CapyCuitInputLabels;
+  dialog: CapyDialogLabels;
   fab: CapyFabLabels;
   facetedSearch: CapyFacetedSearchLabels;
   fileUpload: CapyFileUploadLabels;

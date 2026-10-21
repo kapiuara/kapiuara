@@ -3,6 +3,7 @@ import { RotateCcw } from "lucide-react";
 import {
   CapyAccountMenu,
   CapyContextSlot,
+  CapyDialogHost,
   CapyPanelHint,
   CapyPanelItem,
   CapyPanelLabel,
@@ -118,7 +119,18 @@ export const App = () => {
   );
 
   return (
-    <CapyShell rail={rail} panel={panel} contextMenuItems={menuItems} overlays={screen?.overlays}>
+    <CapyShell
+      rail={rail}
+      panel={panel}
+      contextMenuItems={menuItems}
+      overlays={
+        <>
+          {screen?.overlays}
+          {/* Único host de los diálogos imperativos (capyConfirm, capyAlert, capyLoading). */}
+          <CapyDialogHost />
+        </>
+      }
+    >
       {/* Sin rail, la navegación entre grupos pasa a una barra superior. */}
       {!withRail && (
         <div className="capy-cluster">
