@@ -118,6 +118,8 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     expect(alert).toHaveAttribute("aria-live", "off");
     expect(screen.getByTestId("pr")).toHaveAttribute("id", "pr");
     expect(screen.getByRole("progressbar", { name: "Avance" })).toBeInTheDocument();
+    // aria-label nombra al indicador, no al contenedor.
+    expect(screen.getByTestId("pr")).not.toHaveAttribute("aria-label");
   });
 
   it("CapySteps: rest y ref en el <ol>", () => {
