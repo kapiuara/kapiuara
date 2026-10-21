@@ -12,7 +12,7 @@ export type CapyContextSlotProps = CapyRootProps & {
   title: ReactNode;
   /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
   actions?: ReactNode;
-  /** Contenido del panel (usá CapyPanelItem, CapyPanelSection…). */
+  /** Contenido del panel (usa CapyPanelItem, CapyPanelSection…). */
   children?: ReactNode;
   /** Estado controlado. Si se omite, el slot maneja su propio estado. */
   open?: boolean;

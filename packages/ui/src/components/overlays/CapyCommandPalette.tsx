@@ -16,7 +16,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyCommand = {
   id: string;
-  /** Texto visible. También se usa para filtrar (si es un elemento, se extrae su texto; sumá `keywords` si hace falta). */
+  /** Texto visible. También se usa para filtrar (si es un elemento, se extrae su texto; suma `keywords` si hace falta). */
   label: ReactNode;
   icon?: ReactNode;
   /** Contenido a la derecha (atajo, contador, badge…). */

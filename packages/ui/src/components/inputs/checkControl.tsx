@@ -6,7 +6,7 @@ export type CapyCheckControlProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "children"
 > & {
-  /** Texto al lado del control. Sin `label`, pasá `aria-label`. */
+  /** Texto al lado del control. Sin `label`, pasa `aria-label`. */
   label?: ReactNode;
   /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `CapyField` (`status="err"`). */
   invalid?: boolean;
