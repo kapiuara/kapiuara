@@ -145,6 +145,17 @@ export const monthTitle = (view: Date, months: ReadonlyArray<string> = MESES): s
 
 export const pad = (n: number): string => String(n).padStart(2, "0");
 
+/**
+ * Minutos de la columna de hora, de a `step` (entero entre 1 y 59; otro valor vuelve a 1). Si el minuto
+ * elegido no cae en la grilla (p. ej. tipeado), se suma en orden para que siga marcado.
+ */
+export const minuteOptions = (step = 1, selected?: number | null): number[] => {
+  const s = Number.isInteger(step) && step >= 1 && step <= 59 ? step : 1;
+  const list = Array.from({ length: Math.ceil(60 / s) }, (_, i) => i * s);
+  if (selected != null && !list.includes(selected)) list.push(selected);
+  return list.sort((a, b) => a - b);
+};
+
 export const hasCalendar = (mode: CapyDatePickerMode): boolean => mode === "date" || mode === "datetime";
 export const hasTime = (mode: CapyDatePickerMode): boolean => mode === "time" || mode === "datetime";
 
