@@ -8,8 +8,8 @@ export const accessCardAffordance = (external: boolean | undefined): CapyAccessC
 
 /** Props for the anchor of an `href` card. `newTab` opens `_blank`; external links always get `rel`. */
 export const linkAttrs = (opts: {
-  external?: boolean;
-  newTab?: boolean;
+  external?: boolean | undefined;
+  newTab?: boolean | undefined;
 }): { target?: "_blank"; rel?: string } => {
   const attrs: { target?: "_blank"; rel?: string } = {};
   if (opts.newTab) attrs.target = "_blank";
@@ -17,7 +17,9 @@ export const linkAttrs = (opts: {
   return attrs;
 };
 
-export const accessCardClasses = (opts: { tone?: CapyAccessCardTone; className?: string } = {}): string =>
+export const accessCardClasses = (
+  opts: { tone?: CapyAccessCardTone | undefined; className?: string | undefined } = {}
+): string =>
   ["capy-accesscard", `capy-accesscard--${opts.tone ?? "primary"}`, opts.className].filter(Boolean).join(" ");
 
 /** Keys that activate a `role="button"` element. */

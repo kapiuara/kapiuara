@@ -88,6 +88,40 @@ export const fileKind = (mimeOrName: string | null | undefined): CapyFileKind =>
   return "other";
 };
 
+const SIZE_UNITS = ["B", "KB", "MB", "GB", "TB"] as const;
+const sizeFormatters = new Map<string, Intl.NumberFormat>();
+const sizeFormatterFor = (locale: string, digits: number) => {
+  const key = `${locale}|${digits}`;
+  let f = sizeFormatters.get(key);
+  if (!f) {
+    f = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });
+    sizeFormatters.set(key, f);
+  }
+  return f;
+};
+
+/**
+ * Tamaño legible en base 1024: "0 B", "512 B", "1,5 KB", "23 MB", "1,2 GB" (bytes sin decimales; el
+ * resto con un decimal como máximo, según `locale`). Si el redondeo llega a 1024 sube de unidad
+ * ("1 MB", nunca "1024 KB"). Negativo, `NaN` o infinito → "".
+ */
+export const formatFileSize = (bytes: number, locale = "es"): string => {
+  if (!Number.isFinite(bytes) || bytes < 0) return "";
+  let unit = 0;
+  let value = bytes;
+  while (unit < SIZE_UNITS.length - 1 && value >= 1024) {
+    value /= 1024;
+    unit++;
+  }
+  const digits = unit === 0 ? 0 : 1;
+  const factor = 10 ** digits;
+  if (Math.round(value * factor) / factor >= 1024 && unit < SIZE_UNITS.length - 1) {
+    value /= 1024;
+    unit++;
+  }
+  return `${sizeFormatterFor(locale, unit === 0 ? 0 : 1).format(value)} ${SIZE_UNITS[unit]}`;
+};
+
 /** Quita controles C0 y espacios (U+0000–U+0020) de los bordes, como el parser de URL. */
 const stripC0Edges = (value: string): string => {
   let start = 0;

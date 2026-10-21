@@ -14,12 +14,16 @@ export type MenuButtonPlacement = {
 /** True for non-interactive entries (separators and section headers). */
 export const isStaticMenuItem = (item: CapyMenuItem): boolean => item.sep === true || "header" in item;
 
-/** Indexes of the actionable (not separator / header) items, in visual order. */
+/** True for entries keyboard navigation skips: separators, headers and disabled items. */
+const isSkippedMenuItem = (item: CapyMenuItem): boolean =>
+  isStaticMenuItem(item) || ("label" in item && item.disabled === true);
+
+/** Indexes of the actionable (not separator / header / disabled) items, in visual order. */
 export const actionableIndexes = (items: readonly CapyMenuItem[]): number[] =>
-  items.flatMap((it, i) => (isStaticMenuItem(it) ? [] : [i]));
+  items.flatMap((it, i) => (isSkippedMenuItem(it) ? [] : [i]));
 
 /**
- * Next focused index skipping separators and headers, with wrap. `current` of -1 means nothing focused yet.
+ * Next focused index skipping separators, headers and disabled items, with wrap. `current` of -1 means nothing focused yet.
  * Returns -1 when there is no actionable item.
  */
 export const nextMenuIndex = (current: number, dir: MenuNavKey, items: readonly CapyMenuItem[]): number =>

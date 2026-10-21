@@ -41,7 +41,11 @@ export const sliderClasses = ({
   tone = "primary",
   disabled = false,
   className = ""
-}: { tone?: CapySliderTone; disabled?: boolean; className?: string } = {}): string =>
+}: {
+  tone?: CapySliderTone | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   [
     "capy-slider",
     tone !== "primary" && `capy-slider--${tone}`,

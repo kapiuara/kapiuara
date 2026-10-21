@@ -15,6 +15,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { CapyOverlayPortal } from "./overlayPortal";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** closed → opening → open → closing → closed */
 export type CapyPhotoViewState = "closed" | "opening" | "open" | "closing";
@@ -36,7 +37,7 @@ export type CapyPhotoViewProps = CapyRootProps & {
    */
   label?: string;
   /** Textos fijos (clave `photoView`). */
-  labels?: Partial<CapyPhotoViewLabels>;
+  labels?: CapyLabelsOverride<CapyPhotoViewLabels> | undefined;
 };
 
 export type CapyPhotoViewLabels = { viewer: string };

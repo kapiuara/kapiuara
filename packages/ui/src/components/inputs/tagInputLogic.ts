@@ -9,13 +9,13 @@ export type TagRejection =
 
 export type AddTagsOptions = {
   /** Mensaje de error si el texto no es válido; `null` (o `""`) si lo es: sólo un mensaje no vacío rechaza. */
-  validate?: (tag: string) => string | null;
+  validate?: ((tag: string) => string | null) | undefined;
   /** Tope de etiquetas. */
-  maxTags?: number;
+  maxTags?: number | undefined;
   /** Deja repetir etiquetas. Default `false`. */
-  allowDuplicates?: boolean;
+  allowDuplicates?: boolean | undefined;
   /** Al comparar duplicados, distingue mayúsculas. Default `false`. */
-  caseSensitive?: boolean;
+  caseSensitive?: boolean | undefined;
 };
 
 /** ¿El texto tiene una coma o un salto de línea? */

@@ -8,6 +8,7 @@ import { PortalPanel } from "./PortalPanel";
 import { PortalView } from "./PortalView";
 import { DetailPanel, ListPanel } from "./ScreenPanels";
 import type { ScreenCtx } from "./shared";
+import { renderTramites } from "./tramites";
 
 export { SCREEN_GROUP } from "./shared";
 export type { ScreenCtx } from "./shared";
@@ -20,6 +21,8 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
   if (section === "portal") {
     return { panel: <PortalPanel ctx={ctx} />, content: <PortalView ctx={ctx} />, overlays };
   }
+  const tramites = renderTramites(section, param, ctx);
+  if (tramites) return { ...tramites, overlays };
   if (section === "persona") {
     const persona = getPersona(param) ?? PERSONAS[0];
     if (persona) {

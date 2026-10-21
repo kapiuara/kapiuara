@@ -22,6 +22,7 @@ import { CapyCalendarGrid } from "./CapyCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./CapyDatePicker.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type { CapyDatePickerMode };
 
@@ -50,7 +51,7 @@ export type CapyDatePickerProps = {
   /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
   "aria-label"?: string;
   /** Textos del calendario (meses, días, botones). */
-  labels?: Partial<CapyCalendarLabels>;
+  labels?: CapyLabelsOverride<CapyCalendarLabels> | undefined;
   /** Paso de la columna de minutos (`15` → 00, 15, 30, 45). Tipear sigue aceptando cualquier minuto. @default 1 */
   minuteStep?: number;
   /** Ref al `<input>` de texto. */

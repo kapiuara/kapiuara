@@ -43,6 +43,7 @@ import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDia
 import "./CapyOffcanvas.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -84,48 +85,48 @@ export type CapyOffcanvasProps = CapyRootProps & {
   /** Título del header del panel (también nombra al diálogo). */
   title: ReactNode;
   /** Texto secundario bajo el título. */
-  subtitle?: ReactNode;
+  subtitle?: ReactNode | undefined;
   /** Contenido del cuerpo del panel (con scroll propio). */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** Zona fija inferior (botones). */
-  footer?: ReactNode;
+  footer?: ReactNode | undefined;
   /** Borde desde el que se abre. Default `"right"`. */
-  side?: OffcanvasSide;
+  side?: OffcanvasSide | undefined;
   /**
    * Ancho de la tarjeta (sólo `left` / `right`): number (px) o string CSS. Default 520.
    * En mobile ocupa `calc(100% - 20px)`. Se ignora en `top` / `bottom` (ocupan todo el ancho).
    */
-  width?: number | string;
+  width?: number | string | undefined;
   /** Alto de la tarjeta (sólo `top` / `bottom`): number (px) o string CSS. Default `"60vh"`. Se ignora en `left` / `right`. */
-  height?: number | string;
+  height?: number | string | undefined;
   /** Cuánto se achica este panel por cada panel abierto encima (0.04 = 4 %). Default 0.04. */
-  pushRatio?: number;
+  pushRatio?: number | undefined;
   /** Cuánto se corre a la izquierda (px) por nivel, para asomar como carta detrás. Default 16. */
-  pushOffset?: number;
+  pushOffset?: number | undefined;
   /** Click en el fondo cierra. Default true. */
-  closeOnBackdrop?: boolean;
+  closeOnBackdrop?: boolean | undefined;
   /** Escape cierra. Default true. */
-  closeOnEscape?: boolean;
+  closeOnEscape?: boolean | undefined;
   /** Textos fijos (handle de redimensionar, la X del panel y la del acompañante sin `closeLabel`). */
-  labels?: Partial<CapyOffcanvasLabels>;
+  labels?: CapyLabelsOverride<CapyOffcanvasLabels> | undefined;
   /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   /**
    * Panel acompañante opcional, acoplado al lado INTERNO del drawer (a la izquierda de uno
    * `right`, a la derecha de uno `left`), ambos visibles a la vez en el mismo `<dialog>`.
    * Se ignora en `top` / `bottom`. En <900px se apila en columna (acompañante arriba).
    */
-  companion?: CapyOffcanvasCompanion;
+  companion?: CapyOffcanvasCompanion | undefined;
   /** Se llama cuando terminó la animación de salida y el panel se desmontó. */
-  onExited?: () => void;
+  onExited?: (() => void) | undefined;
   /** Ancho regulable arrastrando el borde interno (sólo `left` / `right`). Default false. */
-  resizable?: boolean;
+  resizable?: boolean | undefined;
   /** Ancho mínimo (px) al redimensionar. Default 320. */
-  minWidth?: number;
+  minWidth?: number | undefined;
   /** Ancho máximo (px) al redimensionar. Default: 90 % del viewport al momento de arrastrar. */
-  maxWidth?: number;
+  maxWidth?: number | undefined;
   /** Se llama con el ancho (px) en cada cambio por arrastre o teclado. */
-  onResize?: (width: number) => void;
+  onResize?: ((width: number) => void) | undefined;
 };
 
 type DialogProps = Omit<CapyOffcanvasProps, "open" | "onExited"> & {

@@ -16,6 +16,7 @@ import {
   type CapyAlertDialogVariant,
   type CapyDialogStore
 } from "./dialogStore";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Textos fijos del host: botón de los avisos y mensaje de carga por defecto. */
 export type CapyDialogLabels = { accept: string; loading: string };
@@ -31,7 +32,7 @@ const ALERT_ICONS: Record<CapyAlertDialogVariant, ComponentType<LucideProps>> = 
 
 export type CapyDialogHostProps = {
   /** Textos fijos (clave `dialog`). Las confirmaciones usan la clave `confirm`. */
-  labels?: Partial<CapyDialogLabels>;
+  labels?: CapyLabelsOverride<CapyDialogLabels> | undefined;
   /** Store que atiende (default: el global de `capyConfirm`/`capyAlert`/`capyLoading`). */
   store?: CapyDialogStore;
 };
@@ -52,7 +53,7 @@ const AlertDialog = ({
     <CapyModal
       size="sm"
       hideHeader
-      ariaLabelledBy={titleId}
+      aria-labelledby={titleId}
       open
       onClose={onClose}
       footer={

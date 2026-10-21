@@ -32,6 +32,7 @@ import {
 import "./CapyAutocomplete.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyAutocompleteRenderContext = {
   /** Current input text (for custom highlighting). */
@@ -66,7 +67,7 @@ type CapyAutocompleteBaseProps<T> = {
   /** Loading state copy. Wins over `labels.loading` ("Buscando…"). */
   loadingText?: string;
   /** Fixed copy (key `autocomplete`). */
-  labels?: Partial<CapyAutocompleteLabels>;
+  labels?: CapyLabelsOverride<CapyAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
   size?: CapyInputSize;
   /** Estado de validación (borde y ayuda); con `label`/`help` lo pinta el `CapyField`. */

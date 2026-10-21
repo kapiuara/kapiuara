@@ -27,6 +27,7 @@ import {
   Loader2,
   MoreHorizontal
 } from "lucide-react";
+import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
@@ -65,7 +66,7 @@ import {
   resizeColumn,
   RESIZE_KEY_STEP,
   selectionState,
-  sortRows,
+  sortRowsByColumn,
   toggleAllIds,
   toggleColumnVisibility,
   toggleId,
@@ -76,11 +77,13 @@ import {
   type CapyTableSortState,
   type CapyTableSortValue,
   type CapyTableFilterState,
+  readCell,
   rowSelectLabel
 } from "./tableLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type {
   CapyTableSortDirection,
@@ -147,11 +150,17 @@ export type CapyTableColumn<T> = CapyTableColumnBase<T> &
   );
 
 /** Opciones de "Exportar CSV". */
-export type CapyTableCsvOptions = {
+export type CapyTableCsvOptions<T = never> = {
   /** Nombre del archivo (se agrega `.csv` si falta). Default `"tabla.csv"`. */
   fileName?: string;
   /** Separador de campos. Default `","`. */
   separator?: string;
+  /**
+   * Filas a exportar en vez de las que muestra la tabla (p. ej. el conjunto completo cuando la tabla
+   * recibe solo una página). Se exportan tal cual, en ese orden; una función se llama al exportar.
+   * Sin esta opción, las filas filtradas y ordenadas que recibe la tabla.
+   */
+  rows?: ReadonlyArray<T> | (() => ReadonlyArray<T>) | undefined;
 };
 
 /** Textos de la tabla (accesibilidad y header de acciones). */
@@ -239,7 +248,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   bulkActionsPlacement?: "top" | "bottom";
   /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
-  labels?: Partial<CapyTableLabels>;
+  labels?: CapyLabelsOverride<CapyTableLabels> | undefined;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
   /** Agrega el botón ⋯ en la columna de acciones, con estos ítems. */
@@ -333,8 +342,11 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   manualFilter?: boolean;
   /** Debounce (ms) del texto con `manualFilter`. Default 300. */
   filterDebounce?: number;
-  /** Botón "Exportar CSV": baja las filas filtradas y ordenadas con las columnas visibles. */
-  exportCsv?: boolean | CapyTableCsvOptions;
+  /**
+   * Botón "Exportar CSV": baja las filas filtradas y ordenadas con las columnas visibles (o las `rows`
+   * de las opciones, para exportar todo cuando la tabla recibe solo una página).
+   */
+  exportCsv?: boolean | CapyTableCsvOptions<T>;
   /**
    * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
@@ -348,22 +360,7 @@ const DEFAULT_LOADING_ROWS = 5;
 /** Bar widths (px) cycled across fixed-width columns so skeleton rows don't look uniform. */
 const SKELETON_WIDTHS = [96, 72, 84, 60];
 
-const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
-
 const EMPTY_FILTER: CapyTableFilterState = { text: "", column: null };
-
-/** Descarga un texto como archivo (sin permisos de descarga o fuera del navegador no hace nada). */
-const downloadText = (text: string, fileName: string, type: string) => {
-  if (typeof document === "undefined" || typeof URL.createObjectURL !== "function") return;
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-};
 
 const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
   try {
@@ -601,14 +598,10 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     );
   }, [rows, visibleColumns, activeFilter, manualFilter]);
 
-  const sortedRows = useMemo<ReadonlyArray<T>>(() => {
-    if (manualSort || !activeSort) return filteredRows;
-    const col = columns.find((c) => c.key === activeSort.key);
-    if (!col || !col.sortable) return filteredRows;
-    const getValue = (r: T): CapyTableSortValue =>
-      col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as CapyTableSortValue);
-    return sortRows(filteredRows, getValue, activeSort.direction, locale);
-  }, [filteredRows, columns, activeSort, manualSort, locale]);
+  const sortedRows = useMemo<ReadonlyArray<T>>(
+    () => (manualSort ? filteredRows : sortRowsByColumn(filteredRows, columns, activeSort, locale)),
+    [filteredRows, columns, activeSort, manualSort, locale]
+  );
 
   /* ---- columnas sticky ---- */
   const lefts = useMemo(
@@ -694,20 +687,21 @@ export function CapyTable<T, K extends keyof T = keyof T>({
     if (el && el.scrollTop > 0) el.scrollTop = 0;
   }, [activeFilter.text, activeFilter.column, ref]);
 
-  /* ---- exportar CSV: filas filtradas y ordenadas, columnas visibles ---- */
-  const csvOptions = typeof exportCsv === "object" ? exportCsv : {};
+  /* ---- exportar CSV: filas filtradas y ordenadas (o `rows` de las opciones), columnas visibles ---- */
+  const csvOptions: CapyTableCsvOptions<T> = typeof exportCsv === "object" ? exportCsv : {};
   const downloadCsv = () => {
     const header = visibleColumns.map(csvHeaderOf);
-    const body = sortedRows.map((r) =>
+    const source = csvOptions.rows;
+    const csvRows = source === undefined ? sortedRows : typeof source === "function" ? source() : source;
+    const body = csvRows.map((r) =>
       visibleColumns.map((c) =>
         c.csvValue ? c.csvValue(r) : c.copyValue ? c.copyValue(r) : readCell(r, c.key)
       )
     );
     /* BOM: Excel abre el UTF-8 con acentos bien. */
-    downloadText(
-      `\uFEFF${buildCsv(header, body, csvOptions.separator)}`,
-      csvFileName(csvOptions.fileName),
-      "text/csv;charset=utf-8"
+    downloadBlob(
+      new Blob([`\uFEFF${buildCsv(header, body, csvOptions.separator)}`], { type: "text/csv;charset=utf-8" }),
+      csvFileName(csvOptions.fileName)
     );
   };
   const cards = mobileCards && !virtual;

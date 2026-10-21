@@ -8,7 +8,7 @@ export type RunSubmitHooks = {
   /** Called when an async submit settles, whether it resolved or rejected. */
   onEnd: () => void;
   /** Receives a rejection. When omitted the rejection is re-thrown to the caller. */
-  onError?: (error: unknown) => void;
+  onError?: ((error: unknown) => void) | undefined;
 };
 
 /**

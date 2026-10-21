@@ -104,7 +104,7 @@ export const CapyTooltip = ({
   // Un único elemento hijo es el disparador real (botón, link…): recibe el aria-describedby.
   // Con texto u otros nodos sueltos lo lleva el wrapper.
   const single = isValidElement(children)
-    ? (children as ReactElement<{ "aria-describedby"?: string }>)
+    ? (children as ReactElement<{ "aria-describedby"?: string | undefined }>)
     : null;
   const trigger = single
     ? cloneElement(single, {

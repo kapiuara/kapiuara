@@ -7,11 +7,11 @@ export type CapyDividerOrientation = "horizontal" | "vertical";
 /** Atributos nativos (`id`, `style`, `data-*`…) van al separador. */
 export type CapyDividerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Dirección de la línea; `vertical` separa elementos en una fila. */
-  orientation?: CapyDividerOrientation;
+  orientation?: CapyDividerOrientation | undefined;
   /** Texto centrado entre dos líneas (sólo horizontal). */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** Clase del separador. */
-  className?: string;
+  className?: string | undefined;
 };
 
 /** Clases del divisor. Pura y exportada. */

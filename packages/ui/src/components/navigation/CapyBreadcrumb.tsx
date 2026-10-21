@@ -3,6 +3,7 @@ import { Fragment, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { breadcrumbKinds } from "./breadcrumbLogic";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyBreadcrumbItem = { label: ReactNode; onClick?: () => void };
 
@@ -18,7 +19,7 @@ export type CapyBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   /** Niveles de la ruta, del más general al actual (el último es la página actual). */
   items: CapyBreadcrumbItem[];
   /** Textos fijos (clave `breadcrumb`). `aria-label` gana sobre `navigation`. */
-  labels?: Partial<CapyBreadcrumbLabels>;
+  labels?: CapyLabelsOverride<CapyBreadcrumbLabels> | undefined;
   /** Ref al `<nav>`. */
   ref?: Ref<HTMLElement>;
 };

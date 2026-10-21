@@ -6,6 +6,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { buttonClasses } from "../inputs/CapyButton";
 import { joinClasses } from "../rootProps";
 import "./CapyFileViewer.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyFileViewerProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "title"> & {
   /**
@@ -34,7 +35,7 @@ export type CapyFileViewerProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** Muestra la barra superior con el nombre y las acciones. */
   toolbar?: boolean;
   /** Textos fijos (clave `fileViewer`). */
-  labels?: Partial<CapyFileViewerLabels>;
+  labels?: CapyLabelsOverride<CapyFileViewerLabels> | undefined;
   /** Ref al contenedor raíz. */
   ref?: Ref<HTMLDivElement>;
 };

@@ -7,6 +7,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import "./navigation.css";
 import type { CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Subítem de `CapyPanelGroup`. `Id` acota los ids (p. ej. una unión de literales). */
 export type CapyPanelGroupItem<Id extends string = string> = {
@@ -52,10 +53,10 @@ export type CapyPanelGroupProps<Id extends string = string> = CapyRootProps & {
   /** Nombre accesible de la región de subítems; sin él la nombra la cabecera. */
   "aria-label"?: string;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
-  labels?: Partial<CapyLinkLabels>;
+  labels?: CapyLabelsOverride<CapyLinkLabels> | undefined;
 };
 
-const Count = ({ value }: { value?: number }) => {
+const Count = ({ value }: { value?: number | undefined }) => {
   const text = formatCount(value);
   return text === null ? null : <span className="capy-panelgroup__count">{text}</span>;
 };

@@ -35,8 +35,8 @@ export const canCollapse = ({
   defaultCollapsed,
   onCollapsedChange
 }: {
-  collapsed?: boolean;
-  defaultCollapsed?: boolean;
+  collapsed?: boolean | undefined;
+  defaultCollapsed?: boolean | undefined;
   onCollapsedChange?: unknown;
 }): boolean => collapsed !== undefined || defaultCollapsed !== undefined || onCollapsedChange !== undefined;
 

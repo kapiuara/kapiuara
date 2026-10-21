@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createToastStore, TOAST_LEAVE_MS, TOAST_MAX } from "./toastStore";
+import {
+  createToastStore,
+  TOAST_ACTION_DURATION,
+  TOAST_DEFAULT_DURATION,
+  TOAST_LEAVE_MS,
+  TOAST_MAX
+} from "./toastStore";
 
 describe("toastStore", () => {
   beforeEach(() => vi.useFakeTimers());
@@ -73,5 +79,40 @@ describe("toastStore", () => {
     s.subscribe(l)();
     s.push("info", "x");
     expect(l).not.toHaveBeenCalled();
+  });
+
+  it("la duración como número sigue funcionando (firma previa)", () => {
+    const s = createToastStore();
+    s.push("info", "x", 500);
+    vi.advanceTimersByTime(499);
+    expect(s.getSnapshot()[0]?.leaving).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(s.getSnapshot()[0]?.leaving).toBe(true);
+  });
+
+  it("sin opciones usa la duración por defecto y no trae acción", () => {
+    const s = createToastStore();
+    s.push("info", "x");
+    expect(s.getSnapshot()[0]?.action).toBeUndefined();
+    vi.advanceTimersByTime(TOAST_DEFAULT_DURATION);
+    expect(s.getSnapshot()[0]?.leaving).toBe(true);
+  });
+
+  it("opciones: guarda la acción y, sin duración, espera TOAST_ACTION_DURATION", () => {
+    const s = createToastStore();
+    const onClick = vi.fn();
+    s.push("success", "Creado", { action: { label: "Ver", onClick } });
+    expect(s.getSnapshot()[0]?.action).toEqual({ label: "Ver", onClick });
+    vi.advanceTimersByTime(TOAST_DEFAULT_DURATION);
+    expect(s.getSnapshot()[0]?.leaving).toBe(false);
+    vi.advanceTimersByTime(TOAST_ACTION_DURATION - TOAST_DEFAULT_DURATION);
+    expect(s.getSnapshot()[0]?.leaving).toBe(true);
+  });
+
+  it("opciones: `duration` explícita gana también con acción", () => {
+    const s = createToastStore();
+    s.push("info", "x", { duration: 300, action: { label: "Deshacer", onClick: () => {} } });
+    vi.advanceTimersByTime(300);
+    expect(s.getSnapshot()[0]?.leaving).toBe(true);
   });
 });

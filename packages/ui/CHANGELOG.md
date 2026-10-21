@@ -5,6 +5,28 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: pantallas de Trámites en el demo, CapySteps y huecos que mostraron
+
+- Demo: grupo «Pantallas» suma «Trámites · mi trabajo», «Trámites · listado» y «Trámites · detalle», basadas en el
+  sistema real (tipos con su circuito, áreas, adjuntos, actividad, firmas). Un test DOM recorre los flujos clic a
+  clic (`vitest` ahora incluye `demo/**/*.test.tsx`).
+- `CapySteps` (navigation): pasos de solo lectura de un circuito, vertical u horizontal, con `aria-current="step"` y
+  clave de textos `steps`.
+- `CapyMenuItem.disabled`, `CapyTabItem.count`.
+- `CapyFacetedSearch`: `count` por opción, faceta `kind: "dateRange"` (`toDateRangeValue`/`parseDateRangeValue`) y
+  `onClearAll` («Limpiar todo»).
+- `CapyTable`: se exportan `sortRowsByColumn`, `paginateRows`, `sortRows`, `compareSortValues` y `nextSortState`;
+  `exportCsv.rows` exporta el conjunto completo. La exportación usa `downloadBlob`.
+- `CapyCheckCard type="radio"` (radio nativo) e `invalid`; dentro de `CapyField` toma ayuda, `invalid` y
+  `required`, y ahora muestra anillo de foco.
+- `CapyInput shortcut` (`<kbd>` + `aria-keyshortcuts`).
+- `CapyFileItem`/`CapyFileList`, `CapyComment` y `CapyCommentComposer` (clave de textos `commentComposer`).
+- `capyToast.*(mensaje, { duration, action })`: toast con un botón de acción (dura 6 s por defecto).
+- `hooks`: `formatFileSize`, `formatRelativeTime`, `formatDate`, `isoDateTime`. `CapyNotificationBell now`,
+  `CapyPanelItem icon`.
+- `exactOptionalPropertyTypes` activado en los tres paquetes: las props opcionales que se reenvían aceptan
+  `undefined` explícito (solo amplía tipos). Nuevo tipo `CapyLabelsOverride<L>` para `labels`.
+
 ### Agregado: diálogos imperativos, select async/creatable y renombre de marca
 
 - `capyConfirm(options)` → `Promise<boolean>`, `capyAlert(options)` → `Promise<void>` y `capyLoading(message?)`
@@ -43,6 +65,9 @@ dueña del activo, normalmente desde el router). Sin alias deprecados: TypeScrip
 | `CapyTabs`                                                                                            | `ariaLabel`                        | `aria-label` (nativo)                                                                                                     |
 | `CapyFilterChips`                                                                                     | `ariaLabel`                        | `aria-label` (nativo)                                                                                                     |
 | `CapyBreadcrumb`                                                                                      | `ariaLabel` (deprecada)            | `aria-label` (nativo)                                                                                                     |
+| `CapyProgress`                                                                                        | `ariaLabel`                        | `aria-label` (nativo; nombra al `progressbar`, no al contenedor)                                                          |
+| `CapyAnnotation`                                                                                      | `ariaLabel`                        | `aria-label` (nativo; nombra al término)                                                                                  |
+| `CapyModal`, `CapySplitModal`                                                                         | `ariaLabel`, `ariaLabelledBy`      | `aria-label`, `aria-labelledby` (nativos; `aria-label` nombra al diálogo aunque haya título visible)                      |
 | `CapyAutocomplete`                                                                                    | `inputRef`                         | `ref` (llega al `<input>`)                                                                                                |
 | `CapyTree`                                                                                            | `onSelect(selected, node)`         | `onSelectedChange(selected, node)`                                                                                        |
 | `CapyTable`                                                                                           | `onSelectionChange(ids)`           | `onSelectedIdsChange(ids)`                                                                                                |

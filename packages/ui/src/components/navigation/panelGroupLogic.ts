@@ -14,8 +14,8 @@ export const panelGroupClasses = ({
   className
 }: {
   open: boolean;
-  disabled?: boolean;
-  className?: string;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }): string =>
   ["capy-panelgroup", open && "capy-panelgroup--open", disabled && "capy-panelgroup--disabled", className]
     .filter(Boolean)

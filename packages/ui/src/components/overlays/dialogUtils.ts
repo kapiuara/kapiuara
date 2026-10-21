@@ -14,6 +14,35 @@ export const toCssSize = (size: number | string | undefined, fallback: string): 
   return /^\d+(\.\d+)?$/.test(text) ? `${text}px` : text;
 };
 
+export type DialogNameInput = {
+  /** id del título visible del header. */
+  titleId: string;
+  /** Título del header; si es string sirve de nombre cuando no hay header. */
+  title: unknown;
+  /** Sin header visible. */
+  hideHeader: boolean;
+  "aria-label"?: string | undefined;
+  "aria-labelledby"?: string | undefined;
+};
+
+/**
+ * Nombre accesible de un diálogo (CapyModal, CapySplitModal). Precedencia: `aria-labelledby` del
+ * consumidor > `aria-label` del consumidor > título del header visible (por id) > título string
+ * (sin header). Nunca emite los dos atributos a la vez.
+ */
+export const dialogNameProps = ({
+  titleId,
+  title,
+  hideHeader,
+  "aria-label": label,
+  "aria-labelledby": labelledBy
+}: DialogNameInput): { "aria-labelledby": string | undefined; "aria-label": string | undefined } => {
+  if (labelledBy !== undefined) return { "aria-labelledby": labelledBy, "aria-label": undefined };
+  if (label !== undefined) return { "aria-labelledby": undefined, "aria-label": label };
+  if (!hideHeader) return { "aria-labelledby": titleId, "aria-label": undefined };
+  return { "aria-labelledby": undefined, "aria-label": typeof title === "string" ? title : undefined };
+};
+
 export type CapyModalSize = "sm" | "md" | "lg" | "full";
 
 const MODAL_SIZE_CLASS: Record<CapyModalSize, string> = {

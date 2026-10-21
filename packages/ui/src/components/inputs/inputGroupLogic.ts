@@ -8,7 +8,11 @@ export const inputGroupClasses = ({
   size = "md",
   status,
   className = ""
-}: { size?: CapyInputGroupSize; status?: CapyFieldStatus; className?: string } = {}): string =>
+}: {
+  size?: CapyInputGroupSize | undefined;
+  status?: CapyFieldStatus | undefined;
+  className?: string | undefined;
+} = {}): string =>
   [
     "capy-inputgroup",
     size !== "md" && `capy-inputgroup--${size}`,
@@ -36,8 +40,8 @@ export const selectControlId = ({
   autoId,
   inGroup
 }: {
-  id?: string;
-  fieldControlId?: string;
+  id?: string | undefined;
+  fieldControlId?: string | undefined;
   autoId: string;
   inGroup: boolean;
 }): string => id ?? (inGroup ? undefined : fieldControlId) ?? autoId;

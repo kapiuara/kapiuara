@@ -1,4 +1,5 @@
 // Registro de textos del DS: una clave por componente (o familia) con copy propio.
+import type { CapyLabelsOverride } from "../labelsLogic";
 import type { CapyTableLabels } from "../data/CapyTable";
 import type { CapyTableFilterLabels } from "../data/CapyTableFilter";
 import type { CapyPaginationLabels } from "../data/CapyPagination";
@@ -23,6 +24,7 @@ import type { CapyShapeSheetLabels } from "../overlays/CapyShapeSheet";
 import type { CapySplitModalLabels } from "../overlays/CapySplitModal";
 import type { CapyContextPanelLabels } from "../navigation/CapyContextPanel";
 import type { CapyWizardLabels } from "../navigation/CapyWizard";
+import type { CapyStepsLabels } from "../navigation/CapySteps";
 import type { CapyBreadcrumbLabels } from "../navigation/CapyBreadcrumb";
 import type { CapyRailLabels } from "../layout/CapyRail";
 import type { CapyFabLabels } from "../feedback/CapyFab";
@@ -31,6 +33,7 @@ import type { CapyCuitInputLabels } from "../inputs/CapyMaskedInput";
 import type { CapyLinkLabels } from "./linkLabels";
 import type { CapyTagLabels } from "../display/CapyTag";
 import type { CapyFileViewerLabels } from "../display/CapyFileViewer";
+import type { CapyCommentComposerLabels } from "../display/CapyCommentComposer";
 import type { CapyToastLabels } from "../feedback/CapyToastContainer";
 import type { CapyAutocompleteLabels } from "../inputs/CapyAutocomplete";
 import type { CapyCollapsiblePanelLabels } from "../navigation/CapyCollapsiblePanel";
@@ -61,6 +64,7 @@ export interface CapyLabelRegistry {
   canvasForm: CapyCanvasFormLabels;
   collapsiblePanel: CapyCollapsiblePanelLabels;
   commandPalette: CapyCommandPaletteLabels;
+  commentComposer: CapyCommentComposerLabels;
   confirm: CapyConfirmLabels;
   contextPanel: CapyContextPanelLabels;
   contextSlot: CapyContextSlotLabels;
@@ -86,6 +90,7 @@ export interface CapyLabelRegistry {
   select: CapySelectLabels;
   shapeSheet: CapyShapeSheetLabels;
   splitModal: CapySplitModalLabels;
+  steps: CapyStepsLabels;
   table: CapyTableLabels;
   tableFilter: CapyTableFilterLabels;
   tag: CapyTagLabels;
@@ -98,5 +103,7 @@ export interface CapyLabelRegistry {
   wizard: CapyWizardLabels;
 }
 
-/** Overrides por clave que recibe el provider: cada uno parcial. */
-export type CapyLabelOverrides = { [K in keyof CapyLabelRegistry]?: Partial<CapyLabelRegistry[K]> };
+/** Overrides por clave que recibe el provider: cada uno parcial (una clave en `undefined` no pisa). */
+export type CapyLabelOverrides = {
+  [K in keyof CapyLabelRegistry]?: CapyLabelsOverride<CapyLabelRegistry[K]>;
+};

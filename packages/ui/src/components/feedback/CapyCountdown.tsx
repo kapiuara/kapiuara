@@ -16,6 +16,7 @@ import {
   type CapyCountdownToneMap
 } from "./countdownLogic";
 import "./feedback.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Native attributes (`id`, `style`, `data-*`…) go to the chip; `role="timer"` and its label (from `detail`) are owned. */
 export type CapyCountdownProps = Omit<
@@ -33,7 +34,7 @@ export type CapyCountdownProps = Omit<
   /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
   detail?: string;
   /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
-  labels?: Partial<CapyCountdownLabels>;
+  labels?: CapyLabelsOverride<CapyCountdownLabels> | undefined;
   /** Tamaño del badge: `sm` · `md`. */
   size?: CapyBadgeSize;
   /** Estilo del badge: `subtle` (fondo suave) o `solid` (color pleno). */

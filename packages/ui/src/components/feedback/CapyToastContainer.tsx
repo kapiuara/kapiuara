@@ -6,6 +6,7 @@ import { useSuaveRoot } from "../../hooks/suaveRoot";
 import { toastStore, type CapyToastVariant } from "./toastStore";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyToastLabels = { close: string };
 
@@ -25,7 +26,7 @@ export type CapyToastContainerProps = CapyRootProps & {
   /** Etiqueta accesible del botón de cierre. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string;
   /** Textos fijos (clave `toast`). */
-  labels?: Partial<CapyToastLabels>;
+  labels?: CapyLabelsOverride<CapyToastLabels> | undefined;
 };
 
 /** Montalo una vez en la app: apila los toasts (nunca se encilman) en `.capy-suave`. */
@@ -59,6 +60,22 @@ export const CapyToastContainer = ({
               <Icon size={18} strokeWidth={2.2} color={color} />
             </span>
             <span className="capy-toast__msg">{t.message}</span>
+            {t.action && (
+              <button
+                type="button"
+                className="capy-toast__action"
+                onClick={() => {
+                  // Se cierra aunque la acción lance (el error sigue su curso).
+                  try {
+                    t.action?.onClick();
+                  } finally {
+                    toastStore.dismiss(t.id);
+                  }
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
             <button
               type="button"
               className="capy-toast__x"

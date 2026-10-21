@@ -27,12 +27,13 @@ import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
 import { NavigationDemo } from "./views/NavigationDemo";
+import { StepsDemo } from "./views/StepsDemo";
 import { ConfigDemo } from "./views/ConfigDemo";
 import { TypographyDemo } from "./views/TypographyDemo";
 import { TabsBreadcrumbDemo } from "./views/TabsBreadcrumbDemo";
 import { ProgressDemo } from "./views/ProgressDemo";
 import { CardDemo } from "./views/CardDemo";
-import { DisplayDemo } from "./views/DisplayDemo";
+import { DisplayDemo, FilesCommentsDemo } from "./views/DisplayDemo";
 import { PaginationDemo } from "./views/PaginationDemo";
 import { AccordionDemo } from "./views/AccordionDemo";
 import { TreeDemo } from "./views/TreeDemo";
@@ -122,6 +123,7 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
       { id: "tabs-breadcrumb", label: "Tabs y breadcrumb", render: () => <TabsBreadcrumbDemo /> },
+      { id: "pasos", label: "Pasos (circuito)", render: () => <StepsDemo /> },
       { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
       { id: "arbol", label: "Árbol", render: () => <TreeDemo /> },
       { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> }
@@ -164,7 +166,8 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "stat-timeline", label: "Stat y timeline", render: () => <DisplayDemo /> },
       { id: "descripcion-tag", label: "Descripción y tags", render: () => <DescriptionTagDemo /> },
-      { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> }
+      { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> },
+      { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> }
     ]
   },
   {
@@ -224,7 +227,10 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "portal", label: "Portal (usuario normal)" },
       { id: "personas", label: "Personas · listado" },
-      { id: "persona", label: "Persona · detalle" }
+      { id: "persona", label: "Persona · detalle" },
+      { id: "tramites-inicio", label: "Trámites · mi trabajo" },
+      { id: "tramites", label: "Trámites · listado" },
+      { id: "tramite", label: "Trámites · detalle" }
     ]
   }
 ];

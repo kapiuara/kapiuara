@@ -30,6 +30,8 @@ import {
   nextSortState,
   selectionState,
   sortRows,
+  sortRowsByColumn,
+  paginateRows,
   toggleAllIds,
   toggleId
 } from "./tableLogic";
@@ -212,6 +214,56 @@ describe("sortRows", () => {
   it("es estable en empates", () => {
     expect(sortRows(rows, (r) => r.t, "asc").map((r) => r.id)).toEqual([2, 1, 3, 4]);
     expect(sortRows(rows, (r) => r.t, "desc").map((r) => r.id)).toEqual([4, 1, 3, 2]);
+  });
+});
+
+describe("sortRowsByColumn", () => {
+  type P = { id: number; name: string; age: number | null; born: string };
+  const people: P[] = [
+    { id: 1, name: "bruno", age: 30, born: "2001" },
+    { id: 2, name: "Ana", age: null, born: "1990" },
+    { id: 3, name: "carla", age: 25, born: "1999" }
+  ];
+  const cols = [
+    { key: "name", sortable: true },
+    { key: "age", sortable: true },
+    { key: "born", sortable: true, sortValue: (p: P) => -Number(p.born) },
+    { key: "id" }
+  ];
+  it("ordena por el valor de la celda de la columna (texto natural, vacíos al final)", () => {
+    expect(sortRowsByColumn(people, cols, { key: "name", direction: "asc" }).map((p) => p.id)).toEqual([
+      2, 1, 3
+    ]);
+    expect(sortRowsByColumn(people, cols, { key: "age", direction: "desc" }).map((p) => p.id)).toEqual([
+      1, 3, 2
+    ]);
+  });
+  it("usa sortValue cuando la columna lo trae", () => {
+    expect(sortRowsByColumn(people, cols, { key: "born", direction: "asc" }).map((p) => p.id)).toEqual([
+      1, 3, 2
+    ]);
+  });
+  it("sin orden, columna inexistente o no ordenable: las filas tal cual (misma referencia)", () => {
+    expect(sortRowsByColumn(people, cols, null)).toBe(people);
+    expect(sortRowsByColumn(people, cols, undefined)).toBe(people);
+    expect(sortRowsByColumn(people, cols, { key: "nope", direction: "asc" })).toBe(people);
+    expect(sortRowsByColumn(people, cols, { key: "id", direction: "asc" })).toBe(people);
+  });
+});
+
+describe("paginateRows", () => {
+  const items = [1, 2, 3, 4, 5, 6, 7];
+  it("devuelve la página pedida (páginas desde 1)", () => {
+    expect(paginateRows(items, 1, 3)).toEqual([1, 2, 3]);
+    expect(paginateRows(items, 3, 3)).toEqual([7]);
+  });
+  it("acota la página al rango válido, igual que computePagination", () => {
+    expect(paginateRows(items, 9, 3)).toEqual([7]);
+    expect(paginateRows(items, 0, 3)).toEqual([1, 2, 3]);
+    expect(paginateRows([], 2, 3)).toEqual([]);
+  });
+  it("un pageSize menor a 1 cuenta como 1", () => {
+    expect(paginateRows(items, 2, 0)).toEqual([2]);
   });
 });
 

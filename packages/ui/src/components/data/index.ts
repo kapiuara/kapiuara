@@ -14,8 +14,15 @@ export { CapyTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./CapyTableFilter"
 export type { CapyTableFilterProps, CapyTableFilterLabels } from "./CapyTableFilter";
 export { CapyPagination } from "./CapyPagination";
 export type { CapyPaginationLabels, CapyPaginationProps } from "./CapyPagination";
-export { computePagination } from "./tableLogic";
-export type { CapyPaginationInfo, CapyPaginationInput } from "./tableLogic";
+export {
+  computePagination,
+  paginateRows,
+  sortRows,
+  sortRowsByColumn,
+  compareSortValues,
+  nextSortState
+} from "./tableLogic";
+export type { CapyPaginationInfo, CapyPaginationInput, CapyTableSortColumn } from "./tableLogic";
 export {
   visibleColumnsOf,
   toggleColumnVisibility,

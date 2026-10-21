@@ -17,6 +17,7 @@ import { onViewportChange } from "../../hooks/rafThrottle";
 import { trapTabKey } from "../../hooks/focusLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -43,7 +44,7 @@ export type CapyTourProps = CapyRootProps & {
    */
   markSeen?: boolean | string;
   /** Textos fijos (clave `tour`). */
-  labels?: Partial<CapyTourLabels>;
+  labels?: CapyLabelsOverride<CapyTourLabels> | undefined;
 };
 
 /**

@@ -5,8 +5,20 @@ import { useCapyTheme } from "../../src/hooks/useCapyTheme";
 import { useUnsavedGuard } from "../../src/hooks/useUnsavedGuard";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../src/hooks/useMediaQuery";
 import { useDragScroll } from "../../src/hooks/useDragScroll";
+import { formatFileSize } from "../../src/hooks/downloadLogic";
+import { formatDate, formatRelativeTime } from "../../src/hooks/dateFormat";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
+
+const FORMAT_NOW = new Date("2026-10-21T12:00:00Z");
+const FORMAT_SIZES = [0, 512, 1536, 23 * 1024 * 1024, 1.2 * 1024 ** 3];
+const FORMAT_DATES = [
+  new Date(FORMAT_NOW.getTime() - 20_000),
+  new Date(FORMAT_NOW.getTime() - 5 * 60_000),
+  new Date(FORMAT_NOW.getTime() - 26 * 3_600_000),
+  new Date(FORMAT_NOW.getTime() - 14 * 86_400_000),
+  new Date(FORMAT_NOW.getTime() + 10 * 60_000)
+];
 
 /**
  * Hooks y utilidades de la librería (no son UI). Se muestran aparte de los componentes
@@ -144,6 +156,31 @@ export const HooksDemo = () => {
             </div>
           ))}
         </div>
+      </DemoCard>
+
+      <DemoCard title="formatFileSize · formatRelativeTime · formatDate">
+        <div
+          style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}
+        >
+          <ul className="capy-stack" style={{ margin: 0, paddingLeft: 18 }}>
+            {FORMAT_SIZES.map((bytes) => (
+              <li key={bytes}>
+                <code>{bytes}</code> → {formatFileSize(bytes)}
+              </li>
+            ))}
+          </ul>
+          <ul className="capy-stack" style={{ margin: 0, paddingLeft: 18 }}>
+            {FORMAT_DATES.map((date) => (
+              <li key={date.getTime()}>
+                {formatDate(date, "es", { dateStyle: "medium", timeStyle: "short" })} →{" "}
+                {formatRelativeTime(date, FORMAT_NOW)}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <p className="capy-muted" style={{ marginTop: 8 }}>
+          Referencia fija: {formatDate(FORMAT_NOW, "es", { dateStyle: "long", timeStyle: "short" })}.
+        </p>
       </DemoCard>
     </DemoPage>
   );

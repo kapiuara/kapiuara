@@ -26,10 +26,11 @@ import {
   badgeText,
   bellTriggerLabel,
   notificationDateTime,
-  relativeTime,
   unreadCount
 } from "./notificationBellLogic";
+import { formatRelativeTime } from "../../hooks/dateFormat";
 import "./CapyNotificationBell.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Una notificación de la campana. */
 export type CapyNotification<Id extends string = string> = {
@@ -104,7 +105,9 @@ export type CapyNotificationBellProps<Id extends string = string> = Omit<
   /** Cambio de apertura (campana, Escape, click afuera, elegir un ítem o "Ver todas"). */
   onOpenChange?: (open: boolean) => void;
   /** Textos de la campana y el panel. */
-  labels?: Partial<CapyNotificationBellLabels>;
+  labels?: CapyLabelsOverride<CapyNotificationBellLabels> | undefined;
+  /** Hora de referencia de las fechas relativas (tests y capturas deterministas). Sin valor, el reloj real. */
+  now?: Date | undefined;
   /** Ref al botón de la campana. */
   ref?: Ref<HTMLButtonElement>;
 };
@@ -132,6 +135,7 @@ export function CapyNotificationBell<Id extends string = string>({
   defaultOpen = false,
   onOpenChange,
   labels,
+  now: nowProp,
   ref,
   className,
   onClick,
@@ -244,7 +248,7 @@ export function CapyNotificationBell<Id extends string = string>({
     focusFirst();
   };
 
-  const now = new Date();
+  const now = nowProp ?? new Date();
 
   return (
     <>
@@ -319,7 +323,7 @@ export function CapyNotificationBell<Id extends string = string>({
                         {item.description && <span className="capy-bell__desc">{item.description}</span>}
                         {dateTime !== null && (
                           <time className="capy-bell__date" dateTime={dateTime}>
-                            {relativeTime(item.date!, now, locale)}
+                            {formatRelativeTime(item.date!, now, locale)}
                           </time>
                         )}
                       </span>

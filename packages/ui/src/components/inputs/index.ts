@@ -90,7 +90,13 @@ export type {
 } from "./CapyAutocomplete";
 export { CapyFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./CapyFacetedSearch";
 export type { CapyFacetedSearchLabels, CapyFacetedSearchProps } from "./CapyFacetedSearch";
-export { facetKeyAction, facetMenuItems } from "./facetedSearchLogic";
+export {
+  facetKeyAction,
+  facetMenuItems,
+  parseDateRangeValue,
+  toDateRangeValue,
+  toDateValue
+} from "./facetedSearchLogic";
 export type {
   CapyFacet,
   CapyFacetChip,

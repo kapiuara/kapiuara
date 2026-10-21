@@ -11,3 +11,4 @@ export * from "./components/layout";
 export * from "./components/locale";
 export * from "./hooks";
 export { withLabels } from "./components/labelsLogic";
+export type { CapyLabelsOverride } from "./components/labelsLogic";

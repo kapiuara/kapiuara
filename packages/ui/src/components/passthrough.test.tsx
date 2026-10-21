@@ -5,6 +5,8 @@ import { renderSuave } from "../test/renderSuave";
 import { CapyAnnotation } from "./display/CapyAnnotation";
 import { CapyDescriptionList } from "./display/CapyDescriptionList";
 import { CapyTimeline } from "./display/CapyTimeline";
+import { CapyComment } from "./display/CapyComment";
+import { CapyFileItem, CapyFileList } from "./display/CapyFileItem";
 import { CapyBulkBar } from "./feedback/CapyBulkBar";
 import { CapyCountdown } from "./feedback/CapyCountdown";
 import { CapyOfflineBanner } from "./feedback/CapyOfflineBanner";
@@ -50,6 +52,7 @@ import { CapyInputGroup } from "./inputs/CapyInputGroup";
 import { CapyAccordion } from "./navigation/CapyAccordion";
 import { CapyFilterChips } from "./navigation/CapyFilterChips";
 import { CapyTabs } from "./navigation/CapyTabs";
+import { CapySteps } from "./navigation/CapySteps";
 import { CapyCommandPalette } from "./overlays/CapyCommandPalette";
 import { CapyOffcanvas } from "./overlays/CapyOffcanvas";
 import { CapyOffcanvasStack, useCapyOffcanvasStack } from "./overlays/CapyOffcanvasStack";
@@ -104,7 +107,7 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
       <>
         <CapyTimeline {...native} id="tl" data-testid="tl" items={[{ text: "Alta" }]} />
         <CapyAlert {...native} id="al" data-testid="al" aria-live="off" title="Ojo" />
-        <CapyProgress {...native} data-testid="pr" id="pr" value={40} ariaLabel="Avance" />
+        <CapyProgress {...native} data-testid="pr" id="pr" value={40} aria-label="Avance" />
       </>
     );
     expect(screen.getByTestId("tl")).toHaveClass("capy-timeline", "extra");
@@ -115,6 +118,16 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     expect(alert).toHaveAttribute("aria-live", "off");
     expect(screen.getByTestId("pr")).toHaveAttribute("id", "pr");
     expect(screen.getByRole("progressbar", { name: "Avance" })).toBeInTheDocument();
+    // aria-label nombra al indicador, no al contenedor.
+    expect(screen.getByTestId("pr")).not.toHaveAttribute("aria-label");
+  });
+
+  it("CapySteps: rest y ref en el <ol>", () => {
+    const ref = createRef<HTMLOListElement>();
+    renderSuave(<CapySteps {...native} ref={ref} aria-label="Circuito" steps={[{ id: "a", label: "A" }]} />);
+    const list = screen.getByRole("list", { name: "Circuito" });
+    expectRoot(list, "capy-steps");
+    expect(ref.current).toBe(list);
   });
 
   it("CapySegmented: data-* y clase en el radiogroup sin perder el rol", () => {
@@ -719,6 +732,28 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
         Ítem
       </CapyPanelItem>,
       "capy-ctxitem"
+    ],
+    [
+      "CapyPanelItem con icon",
+      <CapyPanelItem key="x" {...native} icon={<svg />}>
+        Ítem
+      </CapyPanelItem>,
+      "capy-ctxitem"
+    ],
+    ["CapyComment", <CapyComment key="x" {...native} author="Ana" body="Hola" />, "capy-comment"],
+    [
+      "CapyFileList",
+      <CapyFileList key="x" {...native}>
+        <li>a</li>
+      </CapyFileList>,
+      "capy-filelist"
+    ],
+    [
+      "CapyFileItem",
+      <ul key="x">
+        <CapyFileItem {...native} name="a.pdf" />
+      </ul>,
+      "capy-file"
     ],
     [
       "CapyCollapsiblePanelStripItem",

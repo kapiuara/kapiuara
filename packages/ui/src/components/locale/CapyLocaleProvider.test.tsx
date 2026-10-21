@@ -175,7 +175,7 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
 
   it("CapyTour", async () => {
     const steps = [{ element: "#paso-a", title: "Primero", description: "Uno" }];
-    const Tour = ({ labels }: { labels?: { close?: string } }) => (
+    const Tour = ({ labels }: { labels?: { close?: string | undefined } }) => (
       <>
         <div id="paso-a">A</div>
         <CapyTour steps={steps} open onClose={() => {}} labels={labels} />

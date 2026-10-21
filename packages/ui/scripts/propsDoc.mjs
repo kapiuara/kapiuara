@@ -51,7 +51,23 @@ export const createProgramFromConfig = (entry, tsconfigPath) => {
 
 const oneLine = (text) => text.replace(/\s+/g, " ").trim();
 
-const stripUndefined = (text) => text.replace(/\s*\|\s*undefined$/, "").replace(/^undefined\s*\|\s*/, "");
+/** `(x)` → `x` only when one pair of parentheses wraps the whole text (`(a) | (b)` stays). */
+const unwrapParens = (text) => {
+  if (!text.startsWith("(") || !text.endsWith(")")) return text;
+  let depth = 0;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === "(") depth++;
+    else if (text[i] === ")") depth--;
+    if (depth === 0 && i < text.length - 1) return text;
+  }
+  return text.slice(1, -1).trim();
+};
+
+/** Drops `| undefined` (explicit under `exactOptionalPropertyTypes`) and the parentheses it needed. */
+const stripUndefined = (text) => {
+  const stripped = text.replace(/\s*\|\s*undefined$/, "").replace(/^undefined\s*\|\s*/, "");
+  return stripped === text ? text : unwrapParens(stripped);
+};
 
 const isNativeFile = (program, sourceFile) =>
   program.isSourceFileDefaultLibrary(sourceFile) ||
