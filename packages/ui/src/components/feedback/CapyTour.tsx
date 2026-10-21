@@ -42,6 +42,7 @@ export type CapyTourProps = CapyRootProps & {
    * (las claves `*:tour-seen` heredan el `v2_tour_seen` viejo en la primera lectura).
    */
   markSeen?: boolean | string;
+  /** Textos fijos (clave `tour`). */
   labels?: Partial<CapyTourLabels>;
 };
 

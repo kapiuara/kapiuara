@@ -8,7 +8,9 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
   count?: number;
+  /** Click en "Descartar". */
   onDiscard: () => void;
+  /** Click en "Guardar". */
   onSave: () => void;
   /** Guardando: deshabilita ambos botones y marca Guardar como ocupado. */
   saving?: boolean;

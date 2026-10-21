@@ -33,6 +33,7 @@ export const DEFAULT_FAB_LABELS: CapyFabLabels = { action: "Acción" };
 export type CapyFabProps = CapyRootProps & {
   /** Con acciones, el FAB se vuelve speed-dial. */
   actions?: CapyFabAction[];
+  /** Ícono del botón principal. */
   icon?: ReactNode;
   /** Etiqueta accesible del botón principal; gana sobre `labels.action`. */
   label?: string;
@@ -40,6 +41,7 @@ export type CapyFabProps = CapyRootProps & {
   labels?: Partial<CapyFabLabels>;
   /** Click del botón único (sin `actions`). */
   onClick?: () => void;
+  /** Esquina del viewport donde se ubica: `br` · `bl` · `tr` · `tl` (abajo/arriba, derecha/izquierda). */
   position?: CapyFabPlacement;
   /** Permite arrastrarlo (queda siempre dentro del viewport). */
   draggable?: boolean;

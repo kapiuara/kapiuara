@@ -13,6 +13,7 @@ export type { CapyIconTileSize, CapyIconTileTone };
 export type CapyIconTileProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** The icon (e.g. a lucide element). Decorative unless `aria-label` is given. */
   icon: ReactNode;
+  /** Rol semántico que define el color del fondo y del ícono. */
   tone?: CapyIconTileTone;
   /** Softer `*-bg` fill with a tone-colored icon, instead of the solid fill. */
   soft?: boolean;

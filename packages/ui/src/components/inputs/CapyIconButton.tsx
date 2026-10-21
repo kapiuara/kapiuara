@@ -5,6 +5,7 @@ export type CapyIconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   "aria-label": string;
   /** Ícono (lucide-react). Si falta, muestra el glifo `⋯` (acciones de fila). */
   icon?: ReactNode;
+  /** Ref al `<button>` nativo. */
   ref?: Ref<HTMLButtonElement>;
 };
 

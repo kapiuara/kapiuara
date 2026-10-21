@@ -19,6 +19,7 @@ export type CapyFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   helpId?: string;
   /** Estado de validación: pinta la ayuda y le pone ícono; con `err` el control queda `aria-invalid`. */
   status?: CapyFieldStatus;
+  /** El control del campo (input, select…); recibe `id`, `aria-describedby` y estado del contexto. */
   children: ReactNode;
 };
 

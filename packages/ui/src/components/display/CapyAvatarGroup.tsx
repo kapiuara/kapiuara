@@ -11,6 +11,7 @@ export type CapyAvatarGroupItem = {
 };
 
 export type CapyAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Personas a mostrar, en orden; las que pasan de `max` se resumen en "+N". */
   items: readonly CapyAvatarGroupItem[];
   /** Max avatars before the trailing "+N" tile. Default 4. */
   max?: number;

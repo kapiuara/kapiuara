@@ -17,8 +17,11 @@ export type CapyProgressSize = "sm" | "md" | "lg";
 export type CapyProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "aria-label"> & {
   /** Avance 0–100 (se clampa). */
   value: number;
+  /** Forma: barra horizontal o anillo. */
   variant?: "bar" | "circle";
+  /** Color del avance según el significado. */
   tone?: CapyProgressTone;
+  /** Tamaño: grosor de la barra o diámetro del anillo. */
   size?: CapyProgressSize;
   /** Rótulo sobre la barra (o bajo el anillo). */
   label?: ReactNode;

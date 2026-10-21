@@ -5,8 +5,11 @@ export type CapyAlertVariant = "info" | "success" | "warning" | "danger";
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
 export type CapyAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
+  /** Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. */
   variant?: CapyAlertVariant;
+  /** Título en negrita sobre el mensaje. */
   title?: ReactNode;
+  /** Mensaje del aviso. */
   children?: ReactNode;
   /** Acción a la derecha (botón, link). */
   action?: ReactNode;

@@ -23,8 +23,11 @@ export type CapyRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   value: number;
   /** Omit to render a read-only (non-interactive) rating. */
   onChange?: (value: number) => void;
+  /** Cantidad de estrellas (el valor máximo). */
   max?: number;
+  /** Tamaño de las estrellas. */
   size?: CapyRatingSize;
+  /** Deshabilita la interacción (se ve atenuado). */
   disabled?: boolean;
   /** Allow half stars. */
   allowHalf?: boolean;
@@ -32,6 +35,7 @@ export type CapyRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   "aria-label"?: string;
   /** Fixed copy (key `rating`). */
   labels?: Partial<CapyRatingLabels>;
+  /** Clase de la raíz. */
   className?: string;
   /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
   name?: string;
