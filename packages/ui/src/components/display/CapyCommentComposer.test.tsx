@@ -49,8 +49,10 @@ describe("CapyCommentComposer (DOM)", () => {
       expect(submit()).toBeEnabled();
       expect(error).toHaveBeenCalled();
       await user.click(submit());
+      // Lo escrito mientras el envío corre no se borra al resolver.
+      await user.type(box(), " y más");
       await act(async () => settle.resolve());
-      expect(box()).toHaveValue("");
+      expect(box()).toHaveValue("Primero y más");
       expect(onSubmit).toHaveBeenCalledTimes(2);
     } finally {
       error.mockRestore();

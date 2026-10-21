@@ -75,6 +75,10 @@ export type CapyCommentComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaE
  * Compositor de comentarios: textarea que crece con el texto + botón de envío. Ctrl/Cmd+Enter envía,
  * Enter solo hace salto de línea; el botón queda deshabilitado mientras no haya texto.
  */
+/** Promesa o cualquier thenable (otra realm, librerías de deferreds). */
+const isThenable = (value: unknown): value is PromiseLike<unknown> =>
+  typeof (value as { then?: unknown } | null)?.then === "function";
+
 export const CapyCommentComposer = ({
   value: valueProp,
   defaultValue = "",
@@ -112,17 +116,19 @@ export const CapyCommentComposer = ({
 
   const submit = () => {
     if (!canSubmit) return;
-    const result = onSubmit(text.trim());
+    const sent = text.trim();
+    const result = onSubmit(sent);
     boxRef.current?.focus();
-    if (!(result instanceof Promise)) {
+    if (!isThenable(result)) {
       if (valueProp === undefined) setInner("");
       return;
     }
     setPending(true);
-    result
+    // Al resolver se vacía solo si el borrador sigue siendo lo enviado: lo escrito mientras tanto no se pierde.
+    Promise.resolve(result)
       .then(
         () => {
-          if (valueProp === undefined) setInner("");
+          if (valueProp === undefined) setInner((prev) => (prev.trim() === sent ? "" : prev));
         },
         // El error lo maneja quien envía (toast, alerta); acá solo se conserva el borrador.
         (reason: unknown) => console.error(reason)
