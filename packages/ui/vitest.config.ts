@@ -10,8 +10,13 @@ export default defineConfig({
   resolve: { alias: { "@capy/ui": fileURLToPath(new URL("./src/index.ts", import.meta.url)) } },
   test: {
     environment: "jsdom",
-    // visual/: solo los *.test.ts (los *.spec.ts son de Playwright).
-    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs", "visual/**/*.test.ts"],
+    // visual/: solo los *.test.ts (los *.spec.ts son de Playwright). demo/: flujos de las pantallas de ejemplo.
+    include: [
+      "src/**/*.test.{ts,tsx}",
+      "scripts/**/*.test.mjs",
+      "visual/**/*.test.ts",
+      "demo/**/*.test.{ts,tsx}"
+    ],
     setupFiles: ["./vitest.setup.ts"]
   }
 });

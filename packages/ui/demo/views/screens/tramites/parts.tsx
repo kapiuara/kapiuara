@@ -1,0 +1,114 @@
+import { ArrowLeft, FilePlus2, Folder, Inbox, ListChecks } from "lucide-react";
+import {
+  CapyBadge,
+  CapyContextSections,
+  CapyContextSlot,
+  CapyPanelDivider,
+  CapyPanelHint,
+  CapyPanelItem,
+  CapyPanelLabel,
+  CapyPanelList,
+  CapySwitch,
+  CapyTag,
+  type CapyContextPanelSection
+} from "@capy/ui";
+import { estadoDef, isDemorado, meToca, type Tramite } from "../../mock/tramites";
+import { NUEVO_PARAM, TRAMITES_SECTIONS } from "./routes";
+import { SCREEN_GROUP, type ScreenCtx } from "../shared";
+import { setSimulateError, useTramitesStore } from "./store";
+import "./tramites.css";
+
+export const EstadoBadge = ({ t }: { t: Pick<Tramite, "tipo" | "estado"> }) => {
+  const def = estadoDef(t.tipo, t.estado);
+  return (
+    <CapyBadge variant={def.tone} size="sm">
+      {def.label}
+    </CapyBadge>
+  );
+};
+
+export const DemoradoTag = ({ t }: { t: Tramite }) =>
+  isDemorado(t) ? (
+    <CapyTag tone="danger" size="sm">
+      Demorado
+    </CapyTag>
+  ) : null;
+
+type PanelProps = { ctx: ScreenCtx; active: "inicio" | "listado" | "detalle"; currentId?: string };
+
+/** Panel de contexto común de las tres pantallas de Trámites. */
+export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
+  const { tramites, simulateError, carpetas } = useTramitesStore();
+  const go = (section: string, param?: string) => ctx.go(SCREEN_GROUP, section, param);
+  const pendientes = tramites.filter(meToca).length;
+
+  const recientes: CapyContextPanelSection = {
+    id: "recientes",
+    label: "Recientes",
+    items: tramites.slice(0, 4).map((t) => ({ id: t.id, label: t.numero, detail: t.asunto }))
+  };
+
+  return (
+    <CapyContextSlot title="Trámites">
+      <CapyPanelList>
+        {active === "detalle" && (
+          <CapyPanelItem
+            onClick={() => go(TRAMITES_SECTIONS.listado)}
+            trailing={<ArrowLeft size={14} strokeWidth={2} />}
+          >
+            Volver al listado
+          </CapyPanelItem>
+        )}
+        <CapyPanelItem
+          active={active === "inicio"}
+          onClick={() => go(TRAMITES_SECTIONS.inicio)}
+          trailing={
+            <CapyBadge variant="primary" size="sm">
+              {pendientes}
+            </CapyBadge>
+          }
+        >
+          <Inbox size={15} strokeWidth={2} aria-hidden /> Mi trabajo
+        </CapyPanelItem>
+        <CapyPanelItem active={active === "listado"} onClick={() => go(TRAMITES_SECTIONS.listado)}>
+          <ListChecks size={15} strokeWidth={2} aria-hidden /> Todos los trámites
+        </CapyPanelItem>
+        <CapyPanelItem onClick={() => go(TRAMITES_SECTIONS.listado, NUEVO_PARAM)}>
+          <FilePlus2 size={15} strokeWidth={2} aria-hidden /> Nuevo trámite
+        </CapyPanelItem>
+      </CapyPanelList>
+      <CapyPanelDivider />
+      <CapyPanelLabel>Carpetas</CapyPanelLabel>
+      <CapyPanelList>
+        {Object.entries(carpetas).map(([nombre, ids]) => (
+          <CapyPanelItem
+            key={nombre}
+            trailing={
+              <CapyBadge variant="neutral" size="sm">
+                {ids.length}
+              </CapyBadge>
+            }
+          >
+            <Folder size={15} strokeWidth={2} aria-hidden /> {nombre}
+          </CapyPanelItem>
+        ))}
+      </CapyPanelList>
+      <CapyPanelDivider />
+      <CapyContextSections
+        sections={[recientes]}
+        {...(currentId ? { activeId: currentId } : {})}
+        onSelect={(id) => go(TRAMITES_SECTIONS.detalle, id)}
+      />
+      {active === "listado" && (
+        <label className="trm-panel__switch">
+          <CapySwitch checked={simulateError} onChange={(e) => setSimulateError(e.target.checked)} />
+          Simular error de carga
+        </label>
+      )}
+      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <CapyPanelHint>
+        Datos en memoria: los cambios de estado, pases y comentarios duran hasta recargar la página.
+      </CapyPanelHint>
+    </CapyContextSlot>
+  );
+};
