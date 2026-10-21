@@ -5,6 +5,14 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: referencia de props en el demo (sin ruptura)
+
+- Vista **Referencia de props** en el playground (`#/referencia/props/<Componente>`): tabla de props de cada
+  componente exportado (tipo, requerida, default, descripción, `@deprecated`) y resumen de los atributos
+  nativos. Se genera desde el código TypeScript con el compilador (`scripts/propsDoc.mjs`, módulo virtual de
+  Vite); no hay archivos generados en el repo.
+- JSDoc nuevo en props que no lo tenían: `CapyRootProps` (`className`/`style`/`id`), `CapySelect` y `CapyTable`.
+
 ### Agregado: `CapyTagInput` (sin ruptura)
 
 - Campo de varios valores de texto (inputs) que produce `string[]` (`value`/`defaultValue`,

@@ -77,11 +77,15 @@ export type CapySelectProps<T = unknown, V extends string = string> = CapySelect
 
 /** Props comunes a ambos modos. */
 export interface CapySelectBaseProps<T = unknown> {
+  /** Opciones (`{ value, label }`) o grupos (`{ label, options }`). */
   options: CapySelectEntry<T>[];
   /** Filtrar tipeando. Default `true`. */
   searchable?: boolean;
+  /** Muestra el botón de limpiar cuando hay valor. */
   clearable?: boolean;
+  /** Deshabilita el control. */
   disabled?: boolean;
+  /** Estado de carga: spinner en el control y `loadingMessage` en el menú. */
   loading?: boolean;
   /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
   placeholder?: string;
@@ -93,11 +97,15 @@ export interface CapySelectBaseProps<T = unknown> {
   noOptionsMessage?: string;
   /** Gana sobre `labels.loading` ("Cargando…"). */
   loadingMessage?: string;
+  /** Nombre del campo: con `name` el valor viaja en el `<form>` en inputs ocultos. */
   name?: string;
   /** `id` del control enfocable (no del envoltorio): `className`/`style` van al envoltorio. */
   id?: string;
+  /** Clase del envoltorio. */
   className?: string;
+  /** Estilos en línea del envoltorio. */
   style?: CSSProperties;
+  /** Nombre accesible cuando no hay `<label>` asociado (o `CapyField`). */
   "aria-label"?: string;
   /** Textos fijos (limpiar, quitar chip, placeholder y estados del menú). */
   labels?: Partial<CapySelectLabels>;
@@ -159,6 +167,7 @@ export const DEFAULT_SELECT_LABELS: CapySelectLabels = {
   loading: "Cargando…"
 };
 
+/** Select de Suave: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA. */
 export const CapySelect = <T = unknown, V extends string = string>(props: CapySelectProps<T, V>) => {
   const {
     options,
