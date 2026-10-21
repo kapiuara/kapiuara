@@ -1,6 +1,7 @@
 import { useId, useState, type ReactNode } from "react";
 import { ChevronRight, ExternalLink } from "lucide-react";
 import { formatCount, panelGroupClasses, resolveOpen } from "./panelGroupLogic";
+import { activeIdIn } from "./activeItemLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
@@ -166,7 +167,7 @@ export function CapyPanelGroup<Id extends string = string>({
         inert={!isOpen}
       >
         <div className="capy-panelgroup__clip">
-          <CtxSlidingList active={items.some((i) => i.id === activeId) ? (activeId ?? null) : null}>
+          <CtxSlidingList active={activeIdIn(items, activeId)}>
             {items.map((item) => (
               <SubItem
                 key={item.id}

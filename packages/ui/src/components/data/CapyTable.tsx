@@ -90,7 +90,7 @@ export type {
 } from "./tableLogic";
 
 /** Valor primitivo de una celda para copiar, filtrar o exportar (`null`/`undefined` = vacío). */
-export type CapyTableCellValue = string | number | boolean | null | undefined;
+export type CapyTableCellValue = string | number | boolean | Date | null | undefined;
 
 /** Lo común a toda columna de `CapyTable<T>` (todo salvo `key` y `render`). */
 type CapyTableColumnBase<T> = {

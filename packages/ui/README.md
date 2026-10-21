@@ -184,6 +184,7 @@ const nodes: CapyTreeNode<{ code: number }>[] = [{ id: "fcye", label: "FCyE", da
 <CapyTree nodes={nodes} onSelectedChange={(ids, node) => console.log(ids, node.data?.code)} />;
 
 // Sin `render`, `key` tiene que ser una propiedad de la fila.
+type Persona = { id: number; nombre: string };
 const columns: CapyTableColumn<Persona>[] = [
   { key: "nombre", label: "Nombre" },
   { key: "acciones", label: "", render: (p) => <CapyButton>Ver {p.nombre}</CapyButton> }

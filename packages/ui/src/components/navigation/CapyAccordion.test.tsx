@@ -25,17 +25,17 @@ describe("CapyAccordion (DOM)", () => {
   });
 
   it("single (default): abrir uno cierra el otro; Enter/Space desde el teclado", async () => {
-    const onChange = vi.fn();
+    const onOpenIdsChange = vi.fn();
     const { user } = renderSuave(
-      <CapyAccordion items={ITEMS} defaultOpenIds={["datos"]} onOpenIdsChange={onChange} />
+      <CapyAccordion items={ITEMS} defaultOpenIds={["datos"]} onOpenIdsChange={onOpenIdsChange} />
     );
     trigger("Notas").focus();
     await user.keyboard("{Enter}");
-    expect(onChange).toHaveBeenLastCalledWith(["notas"]);
+    expect(onOpenIdsChange).toHaveBeenLastCalledWith(["notas"]);
     expect(trigger("Notas")).toHaveAttribute("aria-expanded", "true");
     expect(trigger("Datos personales")).toHaveAttribute("aria-expanded", "false");
     await user.keyboard(" ");
-    expect(onChange).toHaveBeenLastCalledWith([]);
+    expect(onOpenIdsChange).toHaveBeenLastCalledWith([]);
     expect(trigger("Notas")).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -48,19 +48,21 @@ describe("CapyAccordion (DOM)", () => {
   });
 
   it("controlado: el padre decide (sin cambiar openIds no se abre)", async () => {
-    const onChange = vi.fn();
-    const { user } = renderSuave(<CapyAccordion items={ITEMS} openIds={[]} onOpenIdsChange={onChange} />);
+    const onOpenIdsChange = vi.fn();
+    const { user } = renderSuave(
+      <CapyAccordion items={ITEMS} openIds={[]} onOpenIdsChange={onOpenIdsChange} />
+    );
     await user.click(trigger("Notas"));
-    expect(onChange).toHaveBeenCalledWith(["notas"]);
+    expect(onOpenIdsChange).toHaveBeenCalledWith(["notas"]);
     expect(trigger("Notas")).toHaveAttribute("aria-expanded", "false");
   });
 
   it("un ítem deshabilitado no se abre y queda fuera del orden de tabulación", async () => {
-    const onChange = vi.fn();
-    const { user } = renderSuave(<CapyAccordion items={ITEMS} onOpenIdsChange={onChange} />);
+    const onOpenIdsChange = vi.fn();
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} onOpenIdsChange={onOpenIdsChange} />);
     expect(trigger("Baja")).toBeDisabled();
     await user.click(trigger("Baja"));
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onOpenIdsChange).not.toHaveBeenCalled();
     await user.tab();
     await user.tab();
     await user.tab();
@@ -68,8 +70,8 @@ describe("CapyAccordion (DOM)", () => {
   });
 
   it("flechas Arriba/Abajo (con vuelta) y Home/End mueven el foco entre cabeceras habilitadas", async () => {
-    const onChange = vi.fn();
-    const { user } = renderSuave(<CapyAccordion items={ITEMS} onOpenIdsChange={onChange} />);
+    const onOpenIdsChange = vi.fn();
+    const { user } = renderSuave(<CapyAccordion items={ITEMS} onOpenIdsChange={onOpenIdsChange} />);
     trigger("Datos personales").focus();
     await user.keyboard("{ArrowDown}");
     expect(trigger("Notas")).toHaveFocus();
@@ -81,7 +83,7 @@ describe("CapyAccordion (DOM)", () => {
     expect(trigger("Datos personales")).toHaveFocus();
     await user.keyboard("{End}");
     expect(trigger("Notas")).toHaveFocus();
-    expect(onChange).not.toHaveBeenCalled();
+    expect(onOpenIdsChange).not.toHaveBeenCalled();
   });
 
   it("con Alt/Ctrl/Meta/Shift las flechas y Home/End no mueven el foco", async () => {
