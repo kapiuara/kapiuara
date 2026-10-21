@@ -88,12 +88,23 @@ export const fileKind = (mimeOrName: string | null | undefined): CapyFileKind =>
   return "other";
 };
 
+/** Quita controles C0 y espacios (U+0000–U+0020) de los bordes, como el parser de URL. */
+const stripC0Edges = (value: string): string => {
+  let start = 0;
+  let end = value.length;
+  while (start < end && value.charCodeAt(start) <= 0x20) start++;
+  while (end > start && value.charCodeAt(end - 1) <= 0x20) end--;
+  return value.slice(start, end);
+};
+
 /**
  * URL que se puede poner en un `href`/`data`/`src` del visor: relativa, `http(s):`, `blob:` o un
  * `data:` de imagen o PDF. Rechaza `javascript:` y el resto de los esquemas.
  */
 export const isSafeFileUrl = (url: string): boolean => {
-  const value = url.trim().toLowerCase();
+  // Igual que el parser de URL del navegador: quita tab/salto de línea en cualquier lugar y controles C0 y
+  // espacios en los bordes (si no, `java\tscript:` parecería relativa y el navegador la correría igual).
+  const value = stripC0Edges(url.replace(/[\t\n\r]/g, "")).toLowerCase();
   const scheme = /^([a-z][a-z0-9+.-]*):/.exec(value)?.[1];
   if (scheme === undefined) return true;
   if (scheme === "data") return /^data:(image\/|application\/pdf[;,])/.test(value);

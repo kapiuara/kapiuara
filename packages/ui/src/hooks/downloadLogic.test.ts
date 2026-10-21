@@ -127,7 +127,14 @@ describe("isSafeFileUrl", () => {
     ["javascript:alert(1)", false],
     [" JavaScript:alert(1)", false],
     ["data:text/html,<script></script>", false],
-    ["vbscript:x", false]
+    ["vbscript:x", false],
+    ["java\tscript:alert(1)", false],
+    ["java\nscript:alert(1)", false],
+    ["\u0001javascript:alert(1)", false],
+    ["\u0000 javascript:alert(1)", false],
+    ["java\rscript:alert(1)", false],
+    ["d\tata:text/html,x", false],
+    ["https://x.test/a.pdf\u0001 ", true]
   ] as const)("%s → %s", (url, safe) => {
     expect(isSafeFileUrl(url)).toBe(safe);
   });
