@@ -32,17 +32,17 @@ export type CapySegmentedProps<Id extends string | number = string> = Omit<
   /** Se llama con el `id` de la opción elegida. */
   onChange: (id: Id) => void;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
-  variant?: CapySegmentedVariant;
+  variant?: CapySegmentedVariant | undefined;
   /** Name for native forms: renders an `<input type="hidden">` with the selected `id`. */
-  name?: string;
+  name?: string | undefined;
   /** Fires when focus leaves the group as a whole (moving between options does not count). */
-  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /** Marks the group invalid (`aria-invalid`). Without it, taken from the wrapping `CapyField` (`status="err"`). */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Marks the group required (`aria-required`). Without it, taken from the wrapping `CapyField`. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Ref to the `radiogroup`. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /**

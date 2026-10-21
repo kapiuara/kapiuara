@@ -2,7 +2,7 @@ export type AutosizeBounds = {
   /** Minimum height in px (usually `rows` worth of text). */
   minHeight: number;
   /** Optional maximum height in px; beyond it the textarea scrolls. */
-  maxHeight?: number;
+  maxHeight?: number | undefined;
 };
 
 /**

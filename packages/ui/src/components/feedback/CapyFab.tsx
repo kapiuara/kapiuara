@@ -13,6 +13,7 @@ import { clampFabPosition, isDragMove, type FabPosition } from "./fabLogic";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
 import type { CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyFabAction = {
   label: string;
@@ -32,19 +33,19 @@ export const DEFAULT_FAB_LABELS: CapyFabLabels = { action: "Acción" };
 /** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
 export type CapyFabProps = CapyRootProps & {
   /** Con acciones, el FAB se vuelve speed-dial. */
-  actions?: CapyFabAction[];
+  actions?: CapyFabAction[] | undefined;
   /** Ícono del botón principal. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** Etiqueta accesible del botón principal; gana sobre `labels.action`. */
-  label?: string;
+  label?: string | undefined;
   /** Textos fijos (clave `fab`). */
-  labels?: Partial<CapyFabLabels>;
+  labels?: CapyLabelsOverride<CapyFabLabels> | undefined;
   /** Click del botón único (sin `actions`). */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /** Esquina del viewport donde se ubica: `br` · `bl` · `tr` · `tl` (abajo/arriba, derecha/izquierda). */
-  position?: CapyFabPlacement;
+  position?: CapyFabPlacement | undefined;
   /** Permite arrastrarlo (queda siempre dentro del viewport). */
-  draggable?: boolean;
+  draggable?: boolean | undefined;
 };
 
 /** Botón flotante: único o speed-dial; arrastrable con clamp al viewport; cierra al click afuera / Escape. */

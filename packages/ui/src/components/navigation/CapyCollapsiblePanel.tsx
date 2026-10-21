@@ -12,6 +12,7 @@ import { CapyTooltip, type CapyTooltipSide } from "../overlays/CapyTooltip";
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyCollapsiblePanelLabels = {
   /** Botón de plegar (sin `collapseLabel`). */
@@ -58,7 +59,7 @@ export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "child
   /** Gana sobre `labels.expand`. */
   expandLabel?: string;
   /** Textos fijos (clave `collapsiblePanel`); `aria-label` gana sobre `region`. */
-  labels?: Partial<CapyCollapsiblePanelLabels>;
+  labels?: CapyLabelsOverride<CapyCollapsiblePanelLabels> | undefined;
 };
 
 const toCssSize = (v: number | string): string => (typeof v === "number" ? `${v}px` : v);

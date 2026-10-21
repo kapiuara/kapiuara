@@ -7,6 +7,7 @@ import { modalClasses, type CapyModalSize } from "./dialogUtils";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type { CapyModalSize } from "./dialogUtils";
 
@@ -18,42 +19,42 @@ export type CapyModalProps = {
   /** Muestra u oculta el modal (controlado). Con `false` no se monta nada. */
   open: boolean;
   /** Título del header (también nombra al diálogo para lectores de pantalla). */
-  title?: ReactNode;
+  title?: ReactNode | undefined;
   /** Texto secundario bajo el título. */
-  subtitle?: ReactNode;
+  subtitle?: ReactNode | undefined;
   /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
   onClose: () => void;
   /** Contenido del cuerpo (con scroll propio). */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
   /** Zona fija inferior (botones). */
-  footer?: ReactNode;
+  footer?: ReactNode | undefined;
   /** Ancho: sm 460 · md 760 (default) · lg 980 · full pantalla completa. */
-  size?: CapyModalSize;
+  size?: CapyModalSize | undefined;
   /** Sin header: queda sólo la X flotante (usado por CapyConfirm). */
-  hideHeader?: boolean;
+  hideHeader?: boolean | undefined;
   /** Clase de la tarjeta del modal. */
-  className?: string;
+  className?: string | undefined;
   /** Estilo de la tarjeta del modal. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** id de la tarjeta del modal. */
-  id?: string;
+  id?: string | undefined;
   /** Click en el fondo cierra. Default true. */
-  closeOnBackdrop?: boolean;
+  closeOnBackdrop?: boolean | undefined;
   /** Escape cierra. Default true. */
-  closeOnEscape?: boolean;
+  closeOnEscape?: boolean | undefined;
   /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   /** Textos fijos (clave `modal`). */
-  labels?: Partial<CapyModalLabels>;
+  labels?: CapyLabelsOverride<CapyModalLabels> | undefined;
   /** Nombre accesible cuando no hay header visible (default: `title` si es string). */
-  ariaLabel?: string;
+  ariaLabel?: string | undefined;
   /** id de un elemento del contenido que nombra al diálogo (si no hay header). */
-  ariaLabelledBy?: string;
+  ariaLabelledBy?: string | undefined;
   /**
    * Centro (coordenadas de viewport) del botón que abrió el modal, p. ej. de `useGrowOrigin()`.
    * Con valor, la tarjeta crece desde ahí; sin valor (o con reduced-motion) no cambia nada.
    */
-  growFrom?: GrowOrigin | null;
+  growFrom?: GrowOrigin | null | undefined;
 };
 
 /**

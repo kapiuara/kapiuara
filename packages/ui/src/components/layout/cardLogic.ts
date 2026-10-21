@@ -3,7 +3,11 @@ export const cardClasses = ({
   flush = false,
   responsive = false,
   className = ""
-}: { flush?: boolean; responsive?: boolean; className?: string } = {}): string =>
+}: {
+  flush?: boolean | undefined;
+  responsive?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   ["capy-card", "capy-panelcard", flush && "capy-panelcard--flush", responsive && "capy-card--cq", className]
     .filter(Boolean)
     .join(" ");

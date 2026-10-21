@@ -13,6 +13,7 @@ import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDia
 import "./CapyModal.css";
 import "./CapySplitModal.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapySplitModalAside = {
   /** Controlled visibility of the aside. */
@@ -41,7 +42,7 @@ export type CapySplitModalProps = Omit<CapyModalProps, "labels"> & {
   /** Panel lateral acoplado a la tarjeta principal (visibilidad, contenido, lado y ancho). */
   aside?: CapySplitModalAside;
   /** Textos fijos (clave `splitModal`): la X principal (sin `closeLabel`) y la del panel lateral. */
-  labels?: Partial<CapySplitModalLabels>;
+  labels?: CapyLabelsOverride<CapySplitModalLabels> | undefined;
 };
 
 /**

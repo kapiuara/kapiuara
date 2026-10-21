@@ -13,6 +13,7 @@ import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDia
 import "./CapyCommandPalette.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyCommand = {
   id: string;
@@ -50,7 +51,7 @@ export type CapyCommandPaletteProps = CapyRootProps & {
   /** Pie con la ayuda de teclado. Default `labels.footerHint`; `null` lo oculta. */
   footerHint?: ReactNode;
   /** Textos fijos (clave `commandPalette`). */
-  labels?: Partial<CapyCommandPaletteLabels>;
+  labels?: CapyLabelsOverride<CapyCommandPaletteLabels> | undefined;
 };
 
 export const DEFAULT_FOOTER_HINT = "↑↓ para moverte · Enter para ir · Esc para cerrar";

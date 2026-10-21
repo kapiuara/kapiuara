@@ -26,6 +26,7 @@ import {
 import { CapyTag } from "../display/CapyTag";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyTagInputSize = "sm" | "md" | "lg";
 
@@ -97,7 +98,7 @@ export type CapyTagInputProps = Omit<
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
   /** Textos fijos (clave `tagInput`). */
-  labels?: Partial<CapyTagInputLabels>;
+  labels?: CapyLabelsOverride<CapyTagInputLabels> | undefined;
 };
 
 /** Clases del contenedor. Pura y exportada para testear. */
@@ -107,10 +108,10 @@ export const tagInputClasses = ({
   disabled,
   className
 }: {
-  size?: CapyTagInputSize;
-  invalid?: boolean;
-  disabled?: boolean;
-  className?: string;
+  size?: CapyTagInputSize | undefined;
+  invalid?: boolean | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 }): string =>
   joinClasses(
     "capy-taginput",

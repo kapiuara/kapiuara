@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from "react";
-import { withLabels } from "../labelsLogic";
+import { withLabels, type CapyLabelsOverride } from "../labelsLogic";
 import type { CapyLabelOverrides, CapyLabelRegistry } from "./labelRegistry";
 
 type CapyLocaleValue = { locale: string | undefined; labels: CapyLabelOverrides };
@@ -9,12 +9,12 @@ const LocaleContext = createContext<CapyLocaleValue | null>(null);
 
 export type CapyLocaleProviderProps = {
   /** Locale BCP 47 (`"es-AR"`, `"en"`…) para comparaciones/formatos. Sin valor = el del runtime. */
-  locale?: string;
+  locale?: string | undefined;
   /**
    * Textos por clave del registro, cada uno parcial: `{ table: { empty: "No data" } }`.
    * Defínelo fuera del render (o memoízalo): un objeto nuevo por render re-renderiza a todos.
    */
-  labels?: CapyLabelOverrides;
+  labels?: CapyLabelOverrides | undefined;
   /** Subárbol que usa estos textos. */
   children: ReactNode;
 };
@@ -43,9 +43,9 @@ export const useCapyLocale = (): string | undefined => useContext(LocaleContext)
 export function useLabels<K extends keyof CapyLabelRegistry, L extends Partial<CapyLabelRegistry[K]>>(
   key: K,
   defaults: L,
-  prop?: Partial<L>
+  prop?: CapyLabelsOverride<L>
 ): L {
-  const override = useContext(LocaleContext)?.labels[key] as Partial<L> | undefined;
+  const override = useContext(LocaleContext)?.labels[key] as CapyLabelsOverride<L> | undefined;
   return useMemo(
     () => (override ? withLabels(withLabels(defaults, override), prop) : withLabels(defaults, prop)),
     [defaults, override, prop]

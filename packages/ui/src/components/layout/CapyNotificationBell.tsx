@@ -30,6 +30,7 @@ import {
   unreadCount
 } from "./notificationBellLogic";
 import "./CapyNotificationBell.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Una notificación de la campana. */
 export type CapyNotification<Id extends string = string> = {
@@ -104,7 +105,7 @@ export type CapyNotificationBellProps<Id extends string = string> = Omit<
   /** Cambio de apertura (campana, Escape, click afuera, elegir un ítem o "Ver todas"). */
   onOpenChange?: (open: boolean) => void;
   /** Textos de la campana y el panel. */
-  labels?: Partial<CapyNotificationBellLabels>;
+  labels?: CapyLabelsOverride<CapyNotificationBellLabels> | undefined;
   /** Ref al botón de la campana. */
   ref?: Ref<HTMLButtonElement>;
 };

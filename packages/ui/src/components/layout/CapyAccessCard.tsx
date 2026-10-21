@@ -11,6 +11,7 @@ import "./CapyAccessCard.css";
 import type { CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** `className`/`style`/`id` van al enlace o al botón de la card. */
 type CommonProps = CapyRootProps & {
@@ -25,7 +26,7 @@ type CommonProps = CapyRootProps & {
   /** Abre otro sistema / otra pestaña: cambia el chevron por el ícono de enlace externo. */
   external?: boolean;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
-  labels?: Partial<CapyLinkLabels>;
+  labels?: CapyLabelsOverride<CapyLinkLabels> | undefined;
 };
 
 export type CapyAccessCardProps = CommonProps &

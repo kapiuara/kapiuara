@@ -4,6 +4,7 @@ import "./overlays.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { focusableWithin } from "../../hooks/focusLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** `className`/`style`/`id` van al contenedor que se transforma; abierto, `width`/`height` ganan sobre `style`. */
 export type CapyShapeSheetProps = CapyRootProps & {
@@ -18,7 +19,7 @@ export type CapyShapeSheetProps = CapyRootProps & {
   /** aria-label del FAB. Gana sobre `labels.open` ("Abrir"). */
   label?: string;
   /** Textos fijos (botón cerrar). */
-  labels?: Partial<CapyShapeSheetLabels>;
+  labels?: CapyLabelsOverride<CapyShapeSheetLabels> | undefined;
 };
 
 /** ¿La tecla cierra el panel? */

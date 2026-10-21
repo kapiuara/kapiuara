@@ -11,7 +11,7 @@ export const VIRTUAL_BUFFER = 6;
 
 /* ---------- Sticky ---------- */
 
-export type StickyColumnInfo = { sticky?: boolean; width?: number };
+export type StickyColumnInfo = { sticky?: boolean | undefined; width?: number | undefined };
 
 /**
  * `left` acumulado de cada columna sticky (las no-sticky devuelven `undefined`).
@@ -50,7 +50,7 @@ export type VisibleRangeInput = {
   rowHeight: number;
   scrollTop: number;
   viewHeight: number;
-  buffer?: number;
+  buffer?: number | undefined;
 };
 
 export type VisibleRange = { start: number; end: number; padTop: number; padBottom: number };

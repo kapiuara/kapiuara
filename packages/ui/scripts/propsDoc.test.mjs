@@ -100,6 +100,30 @@ describe("extractPropsDoc", () => {
     expect(prop(button, "ref")).toMatchObject({ type: "Ref<HTMLButtonElement>", description: "" });
   });
 
+  it("drops an explicit `| undefined` (exactOptionalPropertyTypes) and its function parentheses", () => {
+    const doc = docFor({
+      "index.ts": `export * from "./Pick";`,
+      "Pick.tsx": `
+export type CapyPickProps = {
+  /** Picked id. */
+  value?: string | undefined;
+  /** Called on pick. */
+  onPick?: ((id: string) => void) | undefined;
+  /** Grouped union. */
+  mode?: ("a" | "b") | ("c" | "d");
+};
+export const CapyPick = ({ value, onPick, mode }: CapyPickProps) => {
+  void value; void onPick; void mode;
+  return <span />;
+};
+`
+    });
+    const pick = component(doc, "CapyPick");
+    expect(prop(pick, "value")).toMatchObject({ type: "string" });
+    expect(prop(pick, "onPick")).toMatchObject({ type: "(id: string) => void" });
+    expect(prop(pick, "mode")).toMatchObject({ type: '("a" | "b") | ("c" | "d")' });
+  });
+
   it("keeps an own prop that shadows a native attribute", () => {
     const doc = docFor({
       "index.ts": `export * from "./Input";`,

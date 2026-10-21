@@ -8,17 +8,17 @@ export type { CapyFieldContextValue };
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
 export type CapyFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Texto de la etiqueta. */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** `id` del control que etiqueta. Opcional: sin él se genera uno y el control lo toma del contexto. */
-  htmlFor?: string;
+  htmlFor?: string | undefined;
   /** Agrega el asterisco de obligatorio a la etiqueta y `aria-required` al control. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Texto de ayuda / error bajo el control. */
-  help?: ReactNode;
+  help?: ReactNode | undefined;
   /** `id` del texto de ayuda. Opcional: sin él se deriva del id del control. */
-  helpId?: string;
+  helpId?: string | undefined;
   /** Estado de validación: pinta la ayuda y le pone ícono; con `err` el control queda `aria-invalid`. */
-  status?: CapyFieldStatus;
+  status?: CapyFieldStatus | undefined;
   /** El control del campo (input, select…); recibe `id`, `aria-describedby` y estado del contexto. */
   children: ReactNode;
 };

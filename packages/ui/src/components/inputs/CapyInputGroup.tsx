@@ -22,7 +22,7 @@ export type CapyInputGroupAddonProps = {
   children: ReactNode;
 };
 
-type CapyInputGroupContextValue = { size?: CapyInputGroupSize };
+type CapyInputGroupContextValue = { size?: CapyInputGroupSize | undefined };
 
 const InputGroupContext = createContext<CapyInputGroupContextValue | null>(null);
 

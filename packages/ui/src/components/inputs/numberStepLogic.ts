@@ -1,4 +1,4 @@
-export type StepBounds = { min?: number; max?: number; step?: number };
+export type StepBounds = { min?: number | undefined; max?: number | undefined; step?: number | undefined };
 
 const decimals = (n: number): number => {
   const s = String(n);

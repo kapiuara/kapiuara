@@ -22,10 +22,10 @@ export const progressClasses = ({
   variant = "bar",
   className = ""
 }: {
-  tone?: CapyProgressTone;
-  size?: "sm" | "md" | "lg";
-  variant?: "bar" | "circle";
-  className?: string;
+  tone?: CapyProgressTone | undefined;
+  size?: "sm" | "md" | "lg" | undefined;
+  variant?: "bar" | "circle" | undefined;
+  className?: string | undefined;
 } = {}): string =>
   [
     "capy-progress",

@@ -82,6 +82,7 @@ import {
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import "../overlays/overlays.css";
 import "./CapyTable.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type {
   CapyTableSortDirection,
@@ -240,7 +241,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   bulkActionsPlacement?: "top" | "bottom";
   /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
-  labels?: Partial<CapyTableLabels>;
+  labels?: CapyLabelsOverride<CapyTableLabels> | undefined;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
   /** Agrega el botón ⋯ en la columna de acciones, con estos ítems. */

@@ -6,6 +6,7 @@ import { CapyField } from "./CapyField";
 import { inputClasses, type CapyInputSize } from "./CapyInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
@@ -32,14 +33,14 @@ export type CapyNumberStepperProps = Omit<
   /** Class of the group wrapper. `className` goes to the `<input>`. */
   wrapperClassName?: string;
   /** Textos de los botones − y +. */
-  labels?: Partial<CapyNumberStepperLabels>;
+  labels?: CapyLabelsOverride<CapyNumberStepperLabels> | undefined;
 };
 
 /** Wrapper classes. Pure and exported. */
 export const stepperClasses = ({
   size = "md",
   className = ""
-}: { size?: CapyInputSize; className?: string } = {}): string =>
+}: { size?: CapyInputSize | undefined; className?: string | undefined } = {}): string =>
   ["capy-stepper", size !== "md" && `capy-stepper--${size}`, className].filter(Boolean).join(" ");
 
 /**

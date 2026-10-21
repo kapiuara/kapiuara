@@ -17,6 +17,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyField } from "./CapyField";
 import { fieldControlProps, joinIds } from "./fieldLogic";
 import { joinClasses } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
@@ -34,7 +35,7 @@ export type CapyFileUploadProps = {
   /** Estilo del envoltorio (zona + lista). */
   style?: CSSProperties;
   /** Textos fijos de la zona y del botón quitar. */
-  labels?: Partial<CapyFileUploadLabels>;
+  labels?: CapyLabelsOverride<CapyFileUploadLabels> | undefined;
   /**
    * Nombre para formularios nativos: va al `<input type="file">`, que se sincroniza con la lista
    * (también lo arrastrado) vía `DataTransfer`. Sin `DataTransfer` (navegadores viejos, jsdom) el input
