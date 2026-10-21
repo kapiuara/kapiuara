@@ -195,6 +195,9 @@ export type CapyTableSortColumn<R> = {
  * filas (misma referencia). Para paginar del lado del cliente con `manualSort`:
  * `paginateRows(sortRowsByColumn(rows, columns, sort), page, pageSize)`.
  */
+/** Valor crudo de una celda (`row[key]`). Una sola fuente para el orden, el CSV y el render de CapyTable. */
+export const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
+
 export const sortRowsByColumn = <R>(
   rows: ReadonlyArray<R>,
   columns: ReadonlyArray<CapyTableSortColumn<R>>,
@@ -205,7 +208,7 @@ export const sortRowsByColumn = <R>(
   const col = columns.find((c) => c.key === sort.key);
   if (!col || !col.sortable) return rows;
   const getValue = (r: R): CapyTableSortValue =>
-    col.sortValue ? col.sortValue(r) : ((r as Record<string, unknown>)[col.key] as CapyTableSortValue);
+    col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as CapyTableSortValue);
   return sortRows(rows, getValue, sort.direction, locale);
 };
 

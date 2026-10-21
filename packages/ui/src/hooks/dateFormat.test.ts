@@ -45,6 +45,8 @@ describe("isoDateTime", () => {
   it("ISO para un Date válido, el string tal cual y null si la fecha es inválida", () => {
     expect(isoDateTime(new Date("2026-03-01T10:00:00Z"))).toBe("2026-03-01T10:00:00.000Z");
     expect(isoDateTime("2026-03-01")).toBe("2026-03-01");
+    expect(isoDateTime("2026-03-01T10:00:00-03:00")).toBe("2026-03-01T10:00:00-03:00");
+    expect(isoDateTime("March 1, 2026 10:00 UTC")).toBe("2026-03-01T10:00:00.000Z");
     expect(isoDateTime(new Date("no es fecha"))).toBeNull();
     expect(isoDateTime("no es fecha")).toBeNull();
   });

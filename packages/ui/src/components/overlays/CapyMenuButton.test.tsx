@@ -66,6 +66,12 @@ describe("CapyMenuButton (DOM)", () => {
     await user.click(archive);
     expect(onArchive).not.toHaveBeenCalled();
     expect(screen.getByRole("menu")).toBeInTheDocument();
+    // Con el foco en el ítem deshabilitado (el click lo enfoca), Enter y Space tampoco lo ejecutan.
+    archive.focus();
+    await user.keyboard("{Enter}");
+    await user.keyboard(" ");
+    expect(onArchive).not.toHaveBeenCalled();
+    expect(screen.getByRole("menu")).toBeInTheDocument();
   });
 
   it("Escape cierra y devuelve el foco al disparador", async () => {

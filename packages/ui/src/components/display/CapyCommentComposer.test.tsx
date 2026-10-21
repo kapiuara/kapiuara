@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -28,6 +28,33 @@ describe("CapyCommentComposer (DOM)", () => {
     expect(onSubmit).toHaveBeenCalledWith("Hola");
     expect(box()).toHaveValue("");
     expect(box()).toHaveFocus();
+  });
+
+  it("onSubmit asíncrono: ocupado mientras corre, limpia al resolver y conserva el borrador si rechaza", async () => {
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      let settle: { resolve: () => void; reject: (e: unknown) => void } = {
+        resolve: () => {},
+        reject: () => {}
+      };
+      const onSubmit = vi.fn(() => new Promise<void>((resolve, reject) => (settle = { resolve, reject })));
+      const { user } = renderSuave(<CapyCommentComposer onSubmit={onSubmit} />);
+      await user.type(box(), "Primero");
+      await user.click(submit());
+      expect(submit()).toBeDisabled();
+      expect(submit()).toHaveAttribute("aria-busy", "true");
+      expect(box()).toHaveValue("Primero");
+      await act(async () => settle.reject(new Error("Sin conexión")));
+      expect(box()).toHaveValue("Primero");
+      expect(submit()).toBeEnabled();
+      expect(error).toHaveBeenCalled();
+      await user.click(submit());
+      await act(async () => settle.resolve());
+      expect(box()).toHaveValue("");
+      expect(onSubmit).toHaveBeenCalledTimes(2);
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it("Ctrl+Enter y Cmd+Enter envían; Enter solo hace salto de línea; vacío no envía", async () => {

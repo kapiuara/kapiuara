@@ -341,7 +341,7 @@ devuelve "" (o `null` en `isoDateTime`).
 
 `CapyComment` es un comentario de un hilo: avatar, autor, fecha relativa (con la fecha completa en el `title`),
 `body`, `meta` («editado»), `actions` y respuestas como `children` (se indentan un solo nivel). `now` fija la hora
-de referencia. `CapyCommentComposer` es la caja para escribir: `onSubmit(texto)` recibe el texto recortado,
+de referencia. `CapyCommentComposer` es la caja para escribir: `onSubmit(texto)` recibe el texto recortado (si devuelve una promesa, el compositor queda ocupado y se vacía solo si resuelve: un rechazo conserva el borrador),
 Ctrl/⌘ + Enter envía, Enter solo agrega un salto de línea y el botón queda deshabilitado con el texto vacío. Cumple
 el contrato de campo (`name`, `onBlur`, `ref` al textarea, `invalid`/`required`); textos en la clave
 `commentComposer`.

@@ -49,8 +49,12 @@ export type CapyCommentComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaE
   defaultValue?: string | undefined;
   /** Cambio del texto, ya como string. */
   onChange?: ((text: string) => void) | undefined;
-  /** Envío (botón o Ctrl/Cmd+Enter) con el texto recortado. No controlado, el compositor se vacía después. */
-  onSubmit: (text: string) => void;
+  /**
+   * Envío (botón o Ctrl/Cmd+Enter) con el texto recortado. No controlado, el compositor se vacía después;
+   * si devuelve una promesa, queda ocupado mientras corre y se vacía solo si resuelve (si rechaza, el
+   * borrador se conserva para reintentar).
+   */
+  onSubmit: (text: string) => void | Promise<unknown>;
   /** Enviando: bloquea el envío y marca el botón `aria-busy`. */
   loading?: boolean | undefined;
   /** Marca el textarea `aria-invalid` (o lo toma del `CapyField`). */
@@ -97,7 +101,9 @@ export const CapyCommentComposer = ({
   const text = valueProp ?? inner;
   const hintId = useId();
   const boxRef = useRef<HTMLTextAreaElement | null>(null);
-  const canSubmit = canSubmitComment(text, { disabled, loading });
+  const [pending, setPending] = useState(false);
+  const busy = loading || pending;
+  const canSubmit = canSubmitComment(text, { disabled, loading: busy });
 
   const setText = (next: string) => {
     if (valueProp === undefined) setInner(next);
@@ -106,9 +112,22 @@ export const CapyCommentComposer = ({
 
   const submit = () => {
     if (!canSubmit) return;
-    onSubmit(text.trim());
-    if (valueProp === undefined) setInner("");
+    const result = onSubmit(text.trim());
     boxRef.current?.focus();
+    if (!(result instanceof Promise)) {
+      if (valueProp === undefined) setInner("");
+      return;
+    }
+    setPending(true);
+    result
+      .then(
+        () => {
+          if (valueProp === undefined) setInner("");
+        },
+        // El error lo maneja quien envía (toast, alerta); acá solo se conserva el borrador.
+        (reason: unknown) => console.error(reason)
+      )
+      .finally(() => setPending(false));
   };
 
   const handleKeyDown = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
@@ -152,7 +171,7 @@ export const CapyCommentComposer = ({
           variant="primary"
           size="sm"
           disabled={!canSubmit}
-          aria-busy={loading || undefined}
+          aria-busy={busy || undefined}
           onClick={submit}
         >
           {tx.submit}

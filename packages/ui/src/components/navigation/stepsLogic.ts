@@ -16,8 +16,10 @@ export type ResolvedSteps = {
 
 /**
  * Estados de los pasos. Con `current` (id existente): antes = completo, ese = en curso, después =
- * pendiente. El `status` explícito de un paso siempre gana. Sin `current` (o con uno que no existe)
- * sólo cuentan los explícitos y el resto queda pendiente; el paso actual es el primero en curso.
+ * pendiente. El `status` explícito de un paso gana, salvo `"current"` en otro paso que no es `current`:
+ * hay un solo paso en curso (el que lleva `aria-current`), así que ese se resuelve por posición. Sin
+ * `current` (o con uno que no existe) sólo cuentan los explícitos y el resto queda pendiente; el paso
+ * actual es el primero en curso.
  */
 export const resolveSteps = <Id extends string>(
   steps: readonly { id: Id; status?: CapyStepStatus | undefined }[],
@@ -25,7 +27,7 @@ export const resolveSteps = <Id extends string>(
 ): ResolvedSteps => {
   const at = current === undefined ? -1 : steps.findIndex((s) => s.id === current);
   const statuses = steps.map((s, i): CapyStepStatus => {
-    if (s.status) return s.status;
+    if (s.status && !(s.status === "current" && at >= 0 && i !== at)) return s.status;
     if (at < 0) return "upcoming";
     return i < at ? "complete" : i === at ? "current" : "upcoming";
   });

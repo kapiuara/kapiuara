@@ -58,6 +58,30 @@ describe("Trámites (demo, DOM)", () => {
     expect(screen.getByText(/Tipo de licencia/)).toBeInTheDocument();
   });
 
+  it("orden por actualizado (desc) y CSV con todos los trámites filtrados, no solo la página", async () => {
+    const create = vi.fn((_blob: Blob) => "blob:fake/tramites");
+    const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+    URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
+    URL.revokeObjectURL = vi.fn();
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    try {
+      const { user } = mount("tramites");
+      const newest = [...TRAMITES_SEED].sort((a, b) => b.actualizado.getTime() - a.actualizado.getTime())[0]!;
+      const firstRow = screen.getAllByRole("row")[1]!;
+      expect(firstRow).toHaveTextContent(newest.numero);
+      await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
+      const text = new TextDecoder().decode(await create.mock.calls[0]![0].arrayBuffer());
+      const lines = text.split("\r\n");
+      // Encabezado + todos los trámites de la semilla (la tabla muestra solo la primera página).
+      expect(lines).toHaveLength(1 + TRAMITES_SEED.length);
+      expect(lines[1]).toContain(newest.numero);
+    } finally {
+      click.mockRestore();
+      URL.createObjectURL = original.create;
+      URL.revokeObjectURL = original.revoke;
+    }
+  });
+
   it("alta completa de un certificado", async () => {
     const { user } = mount("tramites", "nuevo");
     await user.click(await screen.findByRole("radio", { name: /Certificado de Alumno Regular/ }));

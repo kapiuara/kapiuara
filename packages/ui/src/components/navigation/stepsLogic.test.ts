@@ -23,6 +23,18 @@ describe("resolveSteps", () => {
     });
   });
 
+  it("con current, un «current» explícito en otro paso se resuelve por posición: hay un solo paso en curso", () => {
+    const steps = [
+      { id: "a", status: "current" as const },
+      { id: "b" },
+      { id: "c", status: "current" as const }
+    ];
+    expect(resolveSteps(steps, "b")).toEqual({
+      statuses: ["complete", "current", "upcoming"],
+      currentIndex: 1
+    });
+  });
+
   it("sin current usa sólo estados explícitos (el resto pendiente) y marca el primer «current»", () => {
     const steps = [
       { id: "a", status: "complete" as const },

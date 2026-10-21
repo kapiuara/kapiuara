@@ -60,6 +60,25 @@ describe("CapyCheckCard (DOM)", () => {
     expect(box).not.toBeChecked();
   });
 
+  it("fuera de un CapyField, un id explícito llega al input (checkbox y radio)", () => {
+    renderSuave(
+      <>
+        <CapyCheckCard id="cc-box" label="Beca" checked={false} onChange={() => {}} />
+        <CapyCheckCard
+          id="cc-radio"
+          type="radio"
+          name="p"
+          value="a"
+          label="Anual"
+          checked={false}
+          onChange={() => {}}
+        />
+      </>
+    );
+    expect(screen.getByRole("checkbox", { name: "Beca" })).toHaveAttribute("id", "cc-box");
+    expect(screen.getByRole("radio", { name: "Anual" })).toHaveAttribute("id", "cc-radio");
+  });
+
   it("click en cualquier parte de la tarjeta alterna y resalta", async () => {
     const onToggle = vi.fn();
     const { user, container } = renderSuave(<Harness onToggle={onToggle} />);
