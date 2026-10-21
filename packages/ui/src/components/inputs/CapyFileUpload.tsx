@@ -27,6 +27,7 @@ export type CapyFileUploadProps = {
   hint?: string;
   /** Emite la lista completa de archivos cada vez que cambia (agregar o quitar). */
   onChange?: (files: File[]) => void;
+  /** Deshabilita la zona de carga (no abre el selector ni acepta archivos soltados). */
   disabled?: boolean;
   /** Clase del envoltorio (zona + lista). */
   className?: string;

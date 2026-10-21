@@ -72,7 +72,12 @@ const reducer = (state: readonly Entry[], action: Action) => panelsReducer(state
  * });
  * ```
  */
-export const CapyOffcanvasStack = ({ children }: { children?: ReactNode }) => {
+export const CapyOffcanvasStack = ({
+  children
+}: {
+  /** Subárbol que puede abrir paneles con `useCapyOffcanvasStack`; los paneles se montan después de él. */
+  children?: ReactNode;
+}) => {
   const [panels, dispatch] = useReducer(reducer, [] as readonly Entry[]);
   const panelsRef = useRef(panels);
   useLayoutEffect(() => {

@@ -29,12 +29,17 @@ const DEFAULT_LABELS: CapyPaginationLabels = {
 export type CapyPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Página actual, desde 1 (se acota al rango válido). */
   page: number;
+  /** Filas por página. */
   pageSize: number;
+  /** Total de filas (de todas las páginas); define la cantidad de páginas. */
   total: number;
+  /** Se llama con la página nueva (desde 1) al navegar. */
   onPageChange: (page: number) => void;
   /** El selector de tamaño aparece sólo si vienen `pageSizeOptions` y `onPageSizeChange`. */
   pageSizeOptions?: number[];
+  /** Se llama con el tamaño elegido en el selector; junto con `pageSizeOptions` lo muestra. */
   onPageSizeChange?: (pageSize: number) => void;
+  /** Textos fijos (clave `pagination`). */
   labels?: Partial<CapyPaginationLabels>;
 };
 

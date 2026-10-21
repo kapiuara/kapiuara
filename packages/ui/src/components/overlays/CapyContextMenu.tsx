@@ -14,8 +14,11 @@ export type CapyContextMenuItem =
 export type CapyContextMenuProps = CapyRootProps & {
   /** Posición (clientX/clientY) donde se abrió; se clampea al viewport. */
   x: number;
+  /** Coordenada vertical (clientY) donde se abrió; se clampea al viewport. */
   y: number;
+  /** Ítems del menú, en orden (acciones y separadores). */
   items: CapyContextMenuItem[];
+  /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). */
   onClose: () => void;
 };
 

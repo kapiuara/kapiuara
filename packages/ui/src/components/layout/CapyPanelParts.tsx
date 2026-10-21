@@ -23,14 +23,17 @@ export const CapyPanelHint = ({ className, ...rest }: DivProps) => (
 export const CapyPanelList = ({
   children,
   ...rest
-}: Omit<DivProps, "children"> & { children: ReactNode }) => (
-  <CtxSlidingList {...rest}>{children}</CtxSlidingList>
-);
+}: Omit<DivProps, "children"> & {
+  /** Ítems de la lista (`CapyPanelItem`). */
+  children: ReactNode;
+}) => <CtxSlidingList {...rest}>{children}</CtxSlidingList>;
 
 export type CapyPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  /** Marca el ítem actual (resaltado y `aria-current="page"`). */
   active?: boolean;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
+  /** Texto del ítem. */
   children: ReactNode;
 };
 

@@ -16,8 +16,11 @@ import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 type CommonProps = CapyRootProps & {
   /** Ícono (lucide-react) dentro del recuadro de color. */
   icon: ReactNode;
+  /** Rol semántico que define el color del recuadro del ícono. */
   tone?: AccessCardTone;
+  /** Título de la card (nombre del sistema o sección). */
   title: ReactNode;
+  /** Texto secundario bajo el título. */
   description?: ReactNode;
   /** Abre otro sistema / otra pestaña: cambia el chevron por el ícono de enlace externo. */
   external?: boolean;

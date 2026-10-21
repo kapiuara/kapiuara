@@ -42,17 +42,22 @@ export type CapyDateRangePickerProps = {
   value?: CapyDateRange;
   /** Se llama con el rango completo (al elegir la segunda fecha o al tipear) o vacío al borrar. */
   onChange?: (value: CapyDateRange) => void;
+  /** Texto de ejemplo del campo. */
   placeholder?: string;
+  /** Deshabilita el campo y el botón del calendario. */
   disabled?: boolean;
+  /** `id` del campo de texto (para asociarlo a un `<label>`). */
   id?: string;
   /**
    * Nombre para formularios nativos: dos `<input type="hidden">`, `name.from` y `name.to`, con cada punta en
    * `yyyy-mm-dd` (vacías sin rango). El campo de texto no lleva `name`.
    */
   name?: string;
+  /** Clase del envoltorio (campo + calendario). */
   className?: string;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
   style?: CSSProperties;
+  /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
   "aria-label"?: string;
   /** Textos del calendario y de la pista. */
   labels?: Partial<CapyDateRangePickerLabels>;

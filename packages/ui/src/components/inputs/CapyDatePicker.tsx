@@ -31,17 +31,22 @@ export type CapyDatePickerProps = {
   value?: Date | null;
   /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
   onChange?: (value: Date | null) => void;
+  /** Texto de ejemplo del campo; por defecto depende de `mode` (`dd/mm/aaaa`, `hh:mm`…). */
   placeholder?: string;
+  /** Deshabilita el campo y el botón del calendario. */
   disabled?: boolean;
+  /** `id` del campo de texto (para asociarlo a un `<label>`). */
   id?: string;
   /**
    * Nombre para formularios nativos: un `<input type="hidden">` con el valor como lo serializa el input
    * nativo (`yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode`; vacío sin fecha). El campo de texto no lleva `name`.
    */
   name?: string;
+  /** Clase del envoltorio (campo + calendario). */
   className?: string;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
   style?: CSSProperties;
+  /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
   "aria-label"?: string;
   /** Textos del calendario (meses, días, botones). */
   labels?: Partial<CapyCalendarLabels>;

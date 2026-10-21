@@ -16,7 +16,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 
 export type CapyCommand = {
   id: string;
-  /** Texto visible. También se usa para filtrar (si es un elemento, se extrae su texto; sumá `keywords` si hace falta). */
+  /** Texto visible. También se usa para filtrar (si es un elemento, se extrae su texto; suma `keywords` si hace falta). */
   label: ReactNode;
   icon?: ReactNode;
   /** Contenido a la derecha (atajo, contador, badge…). */
@@ -41,6 +41,7 @@ export type CapyCommandPaletteProps = CapyRootProps & {
   open: boolean;
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
   onClose: () => void;
+  /** Secciones de comandos, en orden; la búsqueda filtra dentro de cada una. */
   groups: CapyCommandGroup[];
   /** Gana sobre `labels.placeholder` ("Buscar o ir a…"). */
   placeholder?: string;

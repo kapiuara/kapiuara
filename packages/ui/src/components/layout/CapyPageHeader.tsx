@@ -4,9 +4,13 @@ import "./CapyPageHeader.css";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type CapyPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
+  /** Título de la página (`<h1>`). */
   title: ReactNode;
+  /** Texto secundario bajo el título. */
   subtitle?: ReactNode;
+  /** Datos breves bajo el subtítulo (fecha, responsable, contadores…). */
   meta?: ReactNode;
+  /** Acciones a la derecha (botones principales de la página). */
   actions?: ReactNode;
   /** Etiqueta/estado inline junto al título. */
   chip?: ReactNode;

@@ -19,8 +19,9 @@ export type CapyShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   contextMenuItems?: CapyContextMenuItem[];
   /** Mecánica global de click derecho (drag-scroll + supresión del menú nativo). */
   rightClick?: boolean;
-  /** Montá acá toasts, tours, modales globales: viven DENTRO de `.capy-suave` (heredan tokens). */
+  /** Monta acá toasts, tours, modales globales: viven DENTRO de `.capy-suave` (heredan tokens). */
   overlays?: ReactNode;
+  /** Clase extra del `<main>` que envuelve el contenido. */
   contentClassName?: string;
   /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `capy`

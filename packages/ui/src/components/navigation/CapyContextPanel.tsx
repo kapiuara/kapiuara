@@ -61,6 +61,7 @@ export type CapyContextPanelSearch = {
 };
 
 export type CapyContextSectionsProps = {
+  /** Secciones con sus ítems, en orden; cada una con etiqueta opcional. */
   sections: CapyContextPanelSection[];
   /** Buscador opcional sobre las secciones. */
   search?: CapyContextPanelSearch;
@@ -73,10 +74,14 @@ export type CapyContextSectionsProps = {
 /** `className`/`style`/`id` van al `<aside>` (plegado o no); el ancho redimensionado gana sobre `style`. */
 export type CapyContextPanelProps = CapyContextSectionsProps &
   CapyRootProps & {
+    /** Título de la cabecera del panel. */
     title: ReactNode;
     /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
     actions?: ReactNode;
-    /** @deprecated Usá `onToggle`. Se sigue llamando al plegar, por compatibilidad. */
+    /**
+     * Se llama al plegar el panel.
+     * @deprecated Usa `onToggle`. Se sigue llamando al plegar, por compatibilidad.
+     */
     onCollapse?: () => void;
     /** Estado controlado. Si se omite, el panel maneja el suyo. */
     collapsed?: boolean;
@@ -84,6 +89,7 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     defaultCollapsed?: boolean;
     /** Se llama al plegar (`true`) o desplegar (`false`). */
     onToggle?: (collapsed: boolean) => void;
+    /** `aria-label` del botón de plegar; gana sobre `labels.collapse`. */
     collapseLabel?: string;
     /** `aria-label` del botón de reabrir cuando está plegado. */
     expandLabel?: string;
@@ -100,6 +106,7 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     minWidth?: number;
     /** Ancho máximo en px al redimensionar. Por defecto 420. */
     maxWidth?: number;
+    /** Nombre accesible del `<aside>`; gana sobre el nombre de `labels`. */
     "aria-label"?: string;
   };
 

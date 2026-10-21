@@ -2,8 +2,11 @@ import type { HTMLAttributes } from "react";
 
 /** Atributos nativos (`id`, `data-*`…) van al `<span>`; `style` se combina con las medidas (gana `style`). */
 export type CapySkeletonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Ancho: número en px o cualquier medida CSS (`"60%"`). */
   width?: number | string;
+  /** Alto: número en px o cualquier medida CSS. */
   height?: number | string;
+  /** Radio del borde: número en px o cualquier medida CSS. */
   radius?: number | string;
 };
 

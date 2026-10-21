@@ -49,6 +49,7 @@ export type CapyFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   chips: ReadonlyArray<CapyFacetChip>;
   /** Texto libre confirmado con Enter. */
   onText: (text: string) => void;
+  /** Textos fijos (clave `facetedSearch`). */
   labels?: Partial<CapyFacetedSearchLabels>;
 };
 

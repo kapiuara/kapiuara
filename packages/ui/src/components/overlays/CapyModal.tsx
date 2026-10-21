@@ -17,9 +17,11 @@ export const DEFAULT_MODAL_LABELS: CapyModalLabels = { close: "Cerrar" };
 export type CapyModalProps = {
   /** Título del header (también nombra al diálogo para lectores de pantalla). */
   title?: ReactNode;
+  /** Texto secundario bajo el título. */
   subtitle?: ReactNode;
   /** Pedido de cierre (X, click en el fondo, Escape). El padre desmonta el modal. */
   onClose: () => void;
+  /** Contenido del cuerpo (con scroll propio). */
   children?: ReactNode;
   /** Zona fija inferior (botones). */
   footer?: ReactNode;
@@ -27,7 +29,9 @@ export type CapyModalProps = {
   size?: CapyModalSize;
   /** Sin header: queda sólo la X flotante (usado por CapyConfirm). */
   hideHeader?: boolean;
+  /** Clase de la tarjeta del modal. */
   className?: string;
+  /** Estilo de la tarjeta del modal. */
   style?: CSSProperties;
   /** id de la tarjeta del modal. */
   id?: string;

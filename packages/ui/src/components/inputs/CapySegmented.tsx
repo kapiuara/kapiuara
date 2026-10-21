@@ -25,8 +25,11 @@ export type CapySegmentedProps<Id extends string | number = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "defaultValue" | "role" | "onKeyDown"
 > & {
+  /** Opciones, en orden; cada una con `id`, `label` y opcionalmente `icon`. */
   items: CapySegmentedItem<Id>[];
+  /** `id` de la opción seleccionada (controlado). */
   value: Id;
+  /** Se llama con el `id` de la opción elegida. */
   onChange: (id: Id) => void;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: CapySegmentedVariant;

@@ -10,10 +10,15 @@ export type CapySliderProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
+  /** Valor actual (controlado). */
   value: number;
+  /** Se llama con el número nuevo al mover el control. */
   onChange: (value: number) => void;
+  /** Mínimo del rango. */
   min?: number;
+  /** Máximo del rango. */
   max?: number;
+  /** Paso entre valores. */
   step?: number;
   /** Color of the filled track and the thumb. */
   tone?: CapySliderTone;

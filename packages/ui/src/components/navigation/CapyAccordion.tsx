@@ -13,6 +13,7 @@ export type CapyAccordionItem = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. */
 export type CapyAccordionProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange"> & {
+  /** Secciones, en orden; cada una con `id`, título, contenido y `disabled` opcional. */
   items: CapyAccordionItem[];
   /** `true` (default): un solo ítem abierto a la vez. `false`: abren varios. */
   single?: boolean;
@@ -20,6 +21,7 @@ export type CapyAccordionProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   openIds?: string[];
   /** Inicial cuando no es controlado. */
   defaultOpenIds?: string[];
+  /** Se llama con los ids abiertos después de cada apertura o cierre. */
   onChange?: (openIds: string[]) => void;
 };
 

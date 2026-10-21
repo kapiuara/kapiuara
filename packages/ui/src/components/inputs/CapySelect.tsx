@@ -48,6 +48,7 @@ export type CapySelectSize = "sm" | "md" | "lg";
 
 /** Modo simple (default): el valor es un `string` o `null` (vacío). */
 export type CapySelectSingleProps<V extends string = string> = {
+  /** Modo simple (`false` u omitido): un solo valor. */
   multiple?: false;
   /** Controlado. `null` = sin selección. */
   value?: V | null;
