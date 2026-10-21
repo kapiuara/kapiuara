@@ -73,6 +73,43 @@ describe("createDialogStore · cola de diálogos", () => {
   });
 });
 
+describe("createDialogStore · sin host y suscriptores que fallan", () => {
+  it("avisa una sola vez por consola si se encola sin ningún host suscripto", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const store = createDialogStore();
+      void store.confirm({ title: "A" });
+      void store.alert({ title: "B" });
+      expect(warn).toHaveBeenCalledTimes(1);
+      expect(String(warn.mock.calls[0]?.[0])).toContain("CapyDialogHost");
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("con un host suscripto no avisa", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const store = createDialogStore();
+      store.subscribe(() => {});
+      void store.confirm({ title: "A" });
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("settle resuelve la promesa antes de avisar: un suscriptor que lanza no la pierde", async () => {
+    const store = createDialogStore();
+    const result = store.confirm({ title: "A" });
+    store.subscribe(() => {
+      throw new Error("suscriptor roto");
+    });
+    expect(() => store.settle(store.getSnapshot().dialog!.id, true)).toThrow("suscriptor roto");
+    await expect(result).resolves.toBe(true);
+  });
+});
+
 describe("createDialogStore · carga", () => {
   it("sin cargas abiertas el snapshot de carga es null", () => {
     expect(createDialogStore().getSnapshot().loading).toBeNull();

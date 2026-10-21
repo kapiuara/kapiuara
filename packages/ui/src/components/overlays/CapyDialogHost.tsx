@@ -55,7 +55,7 @@ const AlertDialog = ({
       onClose={onClose}
       footer={
         <CapyButton data-autofocus variant="primary" onClick={onClose}>
-          {options.confirmLabel ?? acceptLabel}
+          {options.acceptLabel ?? acceptLabel}
         </CapyButton>
       }
     >
@@ -103,7 +103,7 @@ const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }
 export const CapyDialogHost = ({ labels, store = dialogStore }: CapyDialogHostProps) => {
   const tx = useLabels("dialog", DEFAULT_DIALOG_LABELS, labels);
   const { dialog, loading } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const root = loading ? getPortalRoot() : null;
+  const root = loading && !dialog ? getPortalRoot() : null;
 
   return (
     <>
@@ -128,7 +128,9 @@ export const CapyDialogHost = ({ labels, store = dialogStore }: CapyDialogHostPr
           onClose={() => store.settle(dialog.id, false)}
         />
       )}
-      {loading && root && <LoadingDialog message={loading.message ?? tx.loading} root={root} />}
+      {/* Mientras haya un diálogo visible la carga no se dibuja: en la top layer quedaría encima
+          y no se podría responder. Vuelve cuando se vacía la cola. */}
+      {!dialog && loading && root && <LoadingDialog message={loading.message ?? tx.loading} root={root} />}
     </>
   );
 };
