@@ -363,6 +363,7 @@ const ModalesDemo = () => {
 
       {open !== null && open !== "offcanvas" && (
         <CapyModal
+          open
           title={`Modal ${MODAL_OPTIONS.find((o) => o.id === open)?.label.toLowerCase()}`}
           subtitle="Header fijo · cuerpo con scroll · footer fijo"
           size={open}
@@ -400,6 +401,7 @@ const ModalesDemo = () => {
       </CapyOffcanvas>
       {origin !== null && (
         <CapyModal
+          open
           title="Se abrió desde el botón"
           subtitle={`transform-origin: ${origin}`}
           className="capy-modal--origin"
@@ -546,7 +548,7 @@ export const DialogsDemo = () => {
         title="¿Confirmás la acción?"
         message="Esta acción no se puede deshacer."
         onConfirm={() => setConfirm(null)}
-        onCancel={() => setConfirm(null)}
+        onClose={() => setConfirm(null)}
       />
       <CapyLoading open={loading} message="Guardando cambios…" />
     </DemoPage>

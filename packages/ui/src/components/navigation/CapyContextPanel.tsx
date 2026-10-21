@@ -78,17 +78,12 @@ export type CapyContextPanelProps = CapyContextSectionsProps &
     title: ReactNode;
     /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
     actions?: ReactNode;
-    /**
-     * Se llama al plegar el panel.
-     * @deprecated Usa `onToggle`. Se sigue llamando al plegar, por compatibilidad.
-     */
-    onCollapse?: () => void;
     /** Estado controlado. Si se omite, el panel maneja el suyo. */
     collapsed?: boolean;
     /** Estado inicial plegado (no controlado). Por defecto `false`. */
     defaultCollapsed?: boolean;
-    /** Se llama al plegar (`true`) o desplegar (`false`). */
-    onToggle?: (collapsed: boolean) => void;
+    /** Se llama al plegar (`true`) o desplegar (`false`) con el estado pedido. */
+    onCollapsedChange?: (collapsed: boolean) => void;
     /** `aria-label` del botón de plegar; gana sobre `labels.collapse`. */
     collapseLabel?: string;
     /** `aria-label` del botón de reabrir cuando está plegado. */
@@ -225,10 +220,9 @@ export const DEFAULT_CONTEXT_PANEL_LABELS: CapyContextPanelLabels = {
 export const CapyContextPanel = ({
   title,
   actions,
-  onCollapse,
   collapsed,
   defaultCollapsed,
-  onToggle,
+  onCollapsedChange,
   collapseLabel: collapseLabelProp,
   expandLabel: expandLabelProp,
   side = "left",
@@ -268,8 +262,7 @@ export const CapyContextPanel = ({
   const toggle = (next: boolean) => {
     setRefocusToggle({ next });
     if (collapsed === undefined) setInner(next);
-    onToggle?.(next);
-    if (next) onCollapse?.();
+    onCollapsedChange?.(next);
   };
 
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.
@@ -352,7 +345,7 @@ export const CapyContextPanel = ({
         <span>{title}</span>
         <div className="capy-ctxpanel__actions">
           {actions}
-          {canCollapse({ collapsed, defaultCollapsed, onToggle, onCollapse }) && (
+          {canCollapse({ collapsed, defaultCollapsed, onCollapsedChange }) && (
             <button
               ref={toggleRef}
               type="button"

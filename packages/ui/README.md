@@ -61,6 +61,8 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - Tests: lógica pura exportada (ej. `buttonClasses`), colocados como `Xxx.test.ts`.
 - Todo CSS nuevo va anidado bajo `.capy-suave { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
 - Los overlays se montan DENTRO de `.capy-suave` (hijos del `CapyShell` o vía su prop `overlays`) para heredar tokens.
+- Overlays controlados: `open` + `onClose()` (Escape, fondo, X y Cancelar piden cierre); paneles plegables:
+  `collapsed`/`defaultCollapsed`/`onCollapsedChange`. Ej.: `<CapyModal open={open} onClose={() => setOpen(false)}>…</CapyModal>`.
 - `.capy-row` ya existe (space-between); para filas con gap usá `.capy-cluster`.
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 

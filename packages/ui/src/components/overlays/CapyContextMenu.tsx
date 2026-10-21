@@ -5,20 +5,23 @@ import { actionableIndexes } from "./menuButtonLogic";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
-export type CapyContextMenuItem =
+/** Ítem de un menú de acciones (CapyContextMenu, CapyMenuButton, menús de CapyTable y CapyShell). */
+export type CapyMenuItem =
   | { sep: true }
   | { sep?: false; header: string }
   | { sep?: false; label: string; icon?: ReactNode; onClick?: () => void; danger?: boolean };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
 export type CapyContextMenuProps = CapyRootProps & {
+  /** Muestra u oculta el menú (controlado). Con `false` no se monta nada. */
+  open: boolean;
   /** Posición (clientX/clientY) donde se abrió; se clampea al viewport. */
   x: number;
   /** Coordenada vertical (clientY) donde se abrió; se clampea al viewport. */
   y: number;
   /** Ítems del menú, en orden (acciones y separadores). */
-  items: CapyContextMenuItem[];
-  /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). */
+  items: CapyMenuItem[];
+  /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). El padre pone `open={false}`. */
   onClose: () => void;
 };
 
@@ -28,9 +31,21 @@ const MENU_PADDING = 14;
 
 /**
  * Menú contextual custom (Suave). Se abre con doble click derecho (ver
- * `useGlobalRightClick` / `useDragScroll({ onMenu })`). Montalo condicionalmente.
+ * `useGlobalRightClick` / `useDragScroll({ onMenu })`). Controlado con `open` + `onClose`: cada
+ * apertura monta el menú de cero (el foco va al primer ítem y vuelve al cerrar).
  */
-export const CapyContextMenu = ({ x, y, items, onClose, className, style, id }: CapyContextMenuProps) => {
+export const CapyContextMenu = ({ open, ...props }: CapyContextMenuProps) =>
+  open ? <ContextMenuList {...props} /> : null;
+
+const ContextMenuList = ({
+  x,
+  y,
+  items,
+  onClose,
+  className,
+  style,
+  id
+}: Omit<CapyContextMenuProps, "open">) => {
   const menuRef = useRef<HTMLDivElement>(null);
   const enabled = actionableIndexes(items);
 

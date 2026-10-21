@@ -33,7 +33,7 @@ export type UnsavedGuardDialogProps = {
   /** "Descartar y salir". */
   onConfirm: () => void;
   /** "Quedarme" (también X, Escape y click en el fondo). */
-  onCancel: () => void;
+  onClose: () => void;
 };
 
 export type UnsavedGuard = {
@@ -74,7 +74,7 @@ export type UnsavedGuardOptions = {
  * const close = async () => { if (await guard.confirmLeave()) onClose(); };
  * // router: en tu onClick/navigate → if (await guard.confirmLeave()) navigate("/x");
  * return (<>
- *   <CapyModal onClose={close}>…</CapyModal>
+ *   <CapyModal open={open} onClose={close}>…</CapyModal>
  *   <CapyConfirm {...guard.dialogProps} />
  * </>);
  * ```
@@ -115,7 +115,7 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
       confirmLabel: leaveLabel,
       cancelLabel: stayLabel,
       onConfirm: onLeave,
-      onCancel: onStay
+      onClose: onStay
     }),
     [open, title, message, stayLabel, leaveLabel, onLeave, onStay]
   );

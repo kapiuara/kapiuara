@@ -2,7 +2,6 @@
 export { CapyTable, DEFAULT_TABLE_LABELS } from "./CapyTable";
 export type {
   Column,
-  MenuItem,
   SortDirection,
   SortState,
   SortValue,

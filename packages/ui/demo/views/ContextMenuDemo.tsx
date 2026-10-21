@@ -19,6 +19,7 @@ export const ContextMenuDemo = () => {
       <CapyButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</CapyButton>
       {menu && (
         <CapyContextMenu
+          open
           x={menu.x}
           y={menu.y}
           onClose={() => setMenu(null)}
