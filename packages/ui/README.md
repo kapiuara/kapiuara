@@ -15,6 +15,24 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 | `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                            |
 | `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                                         |
 | `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                               |
+| `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                        |
+| `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                               |
+
+### Regresión visual
+
+`pnpm test:visual` compara capturas del demo compilado (`build:demo` + `vite preview`) contra las
+baselines de `visual/__screenshots__/`: Chromium, viewport 1280×800, tema claro en cada sección del
+catálogo (`demo/catalog.tsx`, una sección nueva entra sola) y oscuro en la cáscara, inputs, tabla,
+diálogos y feedback. Reloj fijo, sin animaciones y con las fuentes cargadas.
+
+- Corre **siempre dentro de la imagen** `mcr.microsoft.com/playwright:v1.63.0-noble` (la misma del
+  job `visual` del CI). `visual/run.sh` la levanta con Docker con tu uid, instala las dependencias
+  dentro del contenedor y devuelve el reporte a `playwright-report/` (gitignored). Requiere Docker.
+- Si un cambio visual es intencional, `pnpm test:visual:update` regenera las baselines; revisá los
+  PNG en el diff y commitealos junto al cambio. **Nunca** las regeneres fuera de la imagen (otro SO
+  rasteriza distinto y el CI fallaría).
+- No forma parte de `pnpm check`. Si el job `visual` falla, el artefacto `visual-report` trae el
+  reporte con las diferencias.
 
 ## Estructura
 
