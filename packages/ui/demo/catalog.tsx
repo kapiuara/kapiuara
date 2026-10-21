@@ -224,7 +224,10 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "portal", label: "Portal (usuario normal)" },
       { id: "personas", label: "Personas · listado" },
-      { id: "persona", label: "Persona · detalle" }
+      { id: "persona", label: "Persona · detalle" },
+      { id: "tramites-inicio", label: "Trámites · mi trabajo" },
+      { id: "tramites", label: "Trámites · listado" },
+      { id: "tramite", label: "Trámites · detalle" }
     ]
   }
 ];
