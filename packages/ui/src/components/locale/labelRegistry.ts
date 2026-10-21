@@ -16,6 +16,7 @@ import type { CapyInputLabels } from "../inputs/CapyInput";
 import type { CapyTagInputLabels } from "../inputs/CapyTagInput";
 import type { CapyContextSlotLabels } from "../layout/CapyContextSlot";
 import type { CapyAccountMenuLabels } from "../layout/CapyAccountMenu";
+import type { CapyNotificationBellLabels } from "../layout/CapyNotificationBell";
 import type { CapyOffcanvasLabels } from "../overlays/CapyOffcanvas";
 import type { CapyPhotoViewLabels } from "../overlays/CapyPhotoView";
 import type { CapyShapeSheetLabels } from "../overlays/CapyShapeSheet";
@@ -72,6 +73,7 @@ export interface CapyLabelRegistry {
   input: CapyInputLabels;
   link: CapyLinkLabels;
   modal: CapyModalLabels;
+  notificationBell: CapyNotificationBellLabels;
   numberStepper: CapyNumberStepperLabels;
   offcanvas: CapyOffcanvasLabels;
   offlineBanner: CapyOfflineBannerLabels;
