@@ -264,11 +264,12 @@ describe("CapyTable exportar CSV (DOM)", () => {
     const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
     URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
     URL.revokeObjectURL = revoke;
+    // Se guarda el <a> clickeado y se verifica afuera: un expect dentro del handler fallaría en el evento.
+    let clicked: { download: string; href: string } | null = null;
     const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
       this: HTMLAnchorElement
     ) {
-      expect(this.download).toBe("personas.csv");
-      expect(this.href).toBe("blob:fake/csv");
+      clicked = { download: this.download, href: this.href };
     });
     try {
       const { user } = renderSuave(
@@ -276,10 +277,14 @@ describe("CapyTable exportar CSV (DOM)", () => {
       );
       await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
       expect(click).toHaveBeenCalledTimes(1);
+      expect(clicked).toEqual({ download: "personas.csv", href: "blob:fake/csv" });
       const blob = create.mock.calls[0]![0];
       expect(blob.type).toBe("text/csv;charset=utf-8");
       const text = new TextDecoder("utf-8", { ignoreBOM: true }).decode(await blob.arrayBuffer());
-      expect(text).toBe("﻿Nombre,Ciudad\r\nBruno,Salto\r\nAna,Paysandú\r\nCarla,Rivera");
+      expect(text).toBe("\uFEFFNombre,Ciudad\r\nBruno,Salto\r\nAna,Paysandú\r\nCarla,Rivera");
+      // La URL temporal se revoca en el tick siguiente (se espera antes de restaurar el mock).
+      await new Promise((r) => setTimeout(r, 0));
+      expect(revoke).toHaveBeenCalledWith("blob:fake/csv");
     } finally {
       click.mockRestore();
       URL.createObjectURL = original.create;
@@ -292,14 +297,14 @@ describe("CapyTable exportar CSV (DOM)", () => {
     const text = await captureCsv(
       <CapyTable columns={columns} rows={all.slice(0, 2)} exportCsv={{ rows: all }} />
     );
-    expect(text).toBe("﻿Nombre,Ciudad\r\nBruno,Salto\r\nAna,Paysandú\r\nCarla,Rivera\r\nDiego,Melo");
+    expect(text).toBe("\uFEFFNombre,Ciudad\r\nBruno,Salto\r\nAna,Paysandú\r\nCarla,Rivera\r\nDiego,Melo");
   });
 
   it("exportCsv.rows acepta una función (se llama al exportar)", async () => {
     const getRows = vi.fn(() => rows.slice(2));
     const text = await captureCsv(<CapyTable columns={columns} rows={rows} exportCsv={{ rows: getRows }} />);
     expect(getRows).toHaveBeenCalledTimes(1);
-    expect(text).toBe("﻿Nombre,Ciudad\r\nCarla,Rivera");
+    expect(text).toBe("\uFEFFNombre,Ciudad\r\nCarla,Rivera");
   });
 });
 
