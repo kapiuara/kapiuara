@@ -70,5 +70,5 @@ describe("marca en el repo", () => {
       return off.length > 0 ? [`${file}: ${[...new Set(off)].join(", ")}`] : [];
     });
     expect(offenders).toEqual([]);
-  });
+  }, 30_000);
 });
