@@ -48,8 +48,7 @@ describe("canCollapse", () => {
     expect(canCollapse({ collapsed: true })).toBe(true);
     expect(canCollapse({ defaultCollapsed: false })).toBe(true);
     expect(canCollapse({ defaultCollapsed: true })).toBe(true);
-    expect(canCollapse({ onToggle: fn })).toBe(true);
-    expect(canCollapse({ onCollapse: fn })).toBe(true);
+    expect(canCollapse({ onCollapsedChange: fn })).toBe(true);
   });
 });
 

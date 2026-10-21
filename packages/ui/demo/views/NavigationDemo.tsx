@@ -133,7 +133,7 @@ export const NavigationDemo = () => {
           <div className="demo-split__main">Contenido principal</div>
           <CapyCollapsiblePanel
             collapsed={collapsed}
-            onToggle={setCollapsed}
+            onCollapsedChange={setCollapsed}
             header={<b>Detalle</b>}
             strip={
               <>

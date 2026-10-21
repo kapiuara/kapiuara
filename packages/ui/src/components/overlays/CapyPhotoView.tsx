@@ -12,7 +12,7 @@ import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { trapTabKey } from "../../hooks/focusLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
-import { OverlayPortal } from "./overlayPortal";
+import { CapyOverlayPortal } from "./overlayPortal";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
@@ -196,7 +196,7 @@ export const CapyPhotoView = ({
         {children}
       </button>
       {state !== "closed" && (
-        <OverlayPortal root={root}>
+        <CapyOverlayPortal root={root}>
           <div
             ref={dialogRef}
             className={`capy-photo-overlay${state === "open" ? " is-open" : ""}`}
@@ -224,7 +224,7 @@ export const CapyPhotoView = ({
               {content}
             </div>
           </div>
-        </OverlayPortal>
+        </CapyOverlayPortal>
       )}
     </>
   );

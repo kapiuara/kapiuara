@@ -44,13 +44,13 @@ export type CapyConfirmProps = CapyRootProps & {
   labels?: Partial<CapyConfirmLabels>;
   /** Click en el botón de confirmar. */
   onConfirm: () => void;
-  /** Cancelar, X, Escape o click en el fondo. */
-  onCancel: () => void;
+  /** Pedido de cierre: Cancelar, X, Escape o click en el fondo. El padre pone `open={false}`. */
+  onClose: () => void;
 };
 
 /**
  * Confirmación Suave (envuelve a CapyModal `sm` sin header). Controlada:
- * `open` + `onConfirm` + `onCancel`. El foco inicial cae en "Cancelar".
+ * `open` + `onConfirm` + `onClose`. El foco inicial cae en "Cancelar".
  */
 export const CapyConfirm = ({
   open,
@@ -61,7 +61,7 @@ export const CapyConfirm = ({
   cancelLabel,
   labels,
   onConfirm,
-  onCancel,
+  onClose,
   className,
   style,
   id
@@ -80,10 +80,11 @@ export const CapyConfirm = ({
       size="sm"
       hideHeader
       ariaLabelledBy={titleId}
-      onClose={onCancel}
+      open
+      onClose={onClose}
       footer={
         <>
-          <CapyButton data-autofocus onClick={onCancel}>
+          <CapyButton data-autofocus onClick={onClose}>
             {cancelLabel ?? tx.cancel}
           </CapyButton>
           <CapyButton variant={button} onClick={onConfirm}>

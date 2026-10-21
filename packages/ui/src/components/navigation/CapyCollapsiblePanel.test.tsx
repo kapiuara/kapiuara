@@ -23,31 +23,31 @@ describe("CapyCollapsiblePanel (DOM)", () => {
   });
 
   it("plegar muestra la tira y el foco pasa al botón de desplegar (no se pierde)", async () => {
-    const onToggle = vi.fn();
-    const { user } = renderSuave(<Panel onToggle={onToggle} />);
+    const onCollapsedChange = vi.fn();
+    const { user } = renderSuave(<Panel onCollapsedChange={onCollapsedChange} />);
     await user.click(screen.getByRole("button", { name: "Plegar panel" }));
-    expect(onToggle).toHaveBeenLastCalledWith(true);
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
     expect(screen.queryByText("Contenido del panel")).not.toBeInTheDocument();
     const expand = screen.getByRole("button", { name: "Desplegar panel" });
     expect(expand).toHaveFocus();
     expect(screen.getByRole("button", { name: "Notas" })).toHaveAttribute("aria-pressed", "true");
     await user.keyboard("{Enter}");
-    expect(onToggle).toHaveBeenLastCalledWith(false);
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
     expect(screen.getByRole("button", { name: "Plegar panel" })).toHaveFocus();
   });
 
   it("controlado: sin cambiar collapsed no se pliega", async () => {
-    const onToggle = vi.fn();
-    const { user } = renderSuave(<Panel collapsed={false} onToggle={onToggle} />);
+    const onCollapsedChange = vi.fn();
+    const { user } = renderSuave(<Panel collapsed={false} onCollapsedChange={onCollapsedChange} />);
     await user.click(screen.getByRole("button", { name: "Plegar panel" }));
-    expect(onToggle).toHaveBeenCalledWith(true);
+    expect(onCollapsedChange).toHaveBeenCalledWith(true);
     expect(screen.getByText("Contenido del panel")).toBeInTheDocument();
   });
 
   it("si el padre controlado rechaza el toggle, un cambio programático posterior no mueve el foco", async () => {
     const { user, rerender } = renderSuave(
       <>
-        <Panel collapsed={false} onToggle={() => {}} />
+        <Panel collapsed={false} onCollapsedChange={() => {}} />
         <input aria-label="Otro campo" />
       </>
     );
@@ -56,7 +56,7 @@ describe("CapyCollapsiblePanel (DOM)", () => {
     await user.click(other);
     rerender(
       <>
-        <Panel collapsed onToggle={() => {}} />
+        <Panel collapsed onCollapsedChange={() => {}} />
         <input aria-label="Otro campo" />
       </>
     );

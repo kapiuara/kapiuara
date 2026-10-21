@@ -12,23 +12,43 @@ const Opener = ({ onClose }: { onClose?: () => void }) => {
       <button type="button" onClick={() => setOpen(true)}>
         Abrir
       </button>
-      {open && (
-        <CapyModal
-          title="Editar alumno"
-          onClose={() => {
-            onClose?.();
-            setOpen(false);
-          }}
-          footer={<button type="button">Guardar</button>}
-        >
-          <input aria-label="Nombre" data-autofocus />
-        </CapyModal>
-      )}
+      <CapyModal
+        open={open}
+        title="Editar alumno"
+        onClose={() => {
+          onClose?.();
+          setOpen(false);
+        }}
+        footer={<button type="button">Guardar</button>}
+      >
+        <input aria-label="Nombre" data-autofocus />
+      </CapyModal>
     </>
   );
 };
 
 describe("CapyModal (DOM)", () => {
+  it("open={false} no renderiza nada", () => {
+    renderSuave(
+      <CapyModal open={false} title="Oculto" onClose={() => {}}>
+        <p>Contenido</p>
+      </CapyModal>
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Contenido")).not.toBeInTheDocument();
+  });
+
+  it("se puede reabrir: cada apertura vuelve a mostrar el diálogo con el foco adentro", async () => {
+    const { user } = renderSuave(<Opener />);
+    const opener = screen.getByRole("button", { name: "Abrir" });
+    await user.click(opener);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(opener);
+    expect(screen.getByRole("dialog", { name: "Editar alumno" })).toHaveAttribute("open");
+    expect(screen.getByRole("textbox", { name: "Nombre" })).toHaveFocus();
+  });
+
   it("al abrir es un dialog modal nombrado por su título y el foco entra", async () => {
     const { user } = renderSuave(<Opener />);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
@@ -62,7 +82,7 @@ describe("CapyModal (DOM)", () => {
   it("closeOnEscape={false}: Escape no cierra", async () => {
     const onClose = vi.fn();
     const { user } = renderSuave(
-      <CapyModal title="Bloqueante" onClose={onClose} closeOnEscape={false}>
+      <CapyModal open title="Bloqueante" onClose={onClose} closeOnEscape={false}>
         <button type="button">Ok</button>
       </CapyModal>
     );
@@ -73,7 +93,7 @@ describe("CapyModal (DOM)", () => {
 
   it("hideHeader usa aria-label con el título", () => {
     renderSuave(
-      <CapyModal title="Vista previa" hideHeader onClose={() => {}}>
+      <CapyModal open title="Vista previa" hideHeader onClose={() => {}}>
         <p>Contenido</p>
       </CapyModal>
     );

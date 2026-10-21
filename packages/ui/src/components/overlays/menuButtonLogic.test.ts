@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import type { CapyContextMenuItem } from "./CapyContextMenu";
+import type { CapyMenuItem } from "./CapyContextMenu";
 import { actionableIndexes, clampMenuLeft, nextMenuIndex, placeActionMenu } from "./menuButtonLogic";
 
-const items: CapyContextMenuItem[] = [
+const items: CapyMenuItem[] = [
   { label: "A" },
   { sep: true },
   { header: "H" },

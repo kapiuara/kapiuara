@@ -15,11 +15,13 @@ export type CapyModalLabels = { close: string };
 export const DEFAULT_MODAL_LABELS: CapyModalLabels = { close: "Cerrar" };
 
 export type CapyModalProps = {
+  /** Muestra u oculta el modal (controlado). Con `false` no se monta nada. */
+  open: boolean;
   /** Título del header (también nombra al diálogo para lectores de pantalla). */
   title?: ReactNode;
   /** Texto secundario bajo el título. */
   subtitle?: ReactNode;
-  /** Pedido de cierre (X, click en el fondo, Escape). El padre desmonta el modal. */
+  /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
   onClose: () => void;
   /** Contenido del cuerpo (con scroll propio). */
   children?: ReactNode;
@@ -57,10 +59,13 @@ export type CapyModalProps = {
 /**
  * Modal genérico Suave sobre `<dialog>` nativo (`showModal()`): focus trap,
  * Escape, `inert` del fondo y restauración de foco gratis, más bloqueo de scroll
- * del body. Se monta condicionalmente (`{open && <CapyModal …/>}`) dentro de `.capy-suave`.
+ * del body. Controlado con `open` + `onClose`, dentro de `.capy-suave`; cada apertura
+ * monta el diálogo de cero (foco inicial, estado interno).
  * Zonas: head fijo · body con scroll · footer fijo.
  */
-export const CapyModal = ({
+export const CapyModal = ({ open, ...props }: CapyModalProps) => (open ? <ModalDialog {...props} /> : null);
+
+const ModalDialog = ({
   title,
   subtitle,
   onClose,
@@ -78,7 +83,7 @@ export const CapyModal = ({
   ariaLabel,
   ariaLabelledBy,
   growFrom
-}: CapyModalProps) => {
+}: Omit<CapyModalProps, "open">) => {
   const titleId = useId();
   const tx = useLabels("modal", DEFAULT_MODAL_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;

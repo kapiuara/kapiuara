@@ -64,6 +64,7 @@ export const GrowDemo = () => {
 
       {open && (
         <CapyModal
+          open
           title="Modal que crece"
           subtitle={mode === "on" ? "Nació del botón que clickeaste" : "Animación estándar"}
           size="sm"

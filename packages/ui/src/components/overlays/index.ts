@@ -1,6 +1,6 @@
 // Overlays · menús, modales, offcanvas, dropdown, tooltip, photo view, shape sheet…
 export { CapyContextMenu } from "./CapyContextMenu";
-export type { CapyContextMenuItem, CapyContextMenuProps } from "./CapyContextMenu";
+export type { CapyMenuItem, CapyContextMenuProps } from "./CapyContextMenu";
 export { CapyMenuButton } from "./CapyMenuButton";
 export type { CapyMenuButtonProps } from "./CapyMenuButton";
 export { CapyDropdown } from "./CapyDropdown";
@@ -27,8 +27,8 @@ export type {
   CapyOffcanvasPanelConfig,
   CapyOffcanvasStackApi
 } from "./CapyOffcanvasStack";
-export { OverlayPortal } from "./overlayPortal";
-export type { OverlayPortalProps } from "./overlayPortal";
+export { CapyOverlayPortal } from "./overlayPortal";
+export type { CapyOverlayPortalProps } from "./overlayPortal";
 export { CapyCanvasForm, DEFAULT_CANVAS_FORM_LABELS } from "./CapyCanvasForm";
 export type { CapyCanvasFormLabels, CapyCanvasFormProps } from "./CapyCanvasForm";
 export { CapyCommandPalette, DEFAULT_COMMAND_PALETTE_LABELS } from "./CapyCommandPalette";
@@ -42,14 +42,14 @@ export { CapyPopover } from "./CapyPopover";
 export type { CapyPopoverProps } from "./CapyPopover";
 export { isOutsidePopover, placePopover, samePlacement, shiftIntoView } from "./popoverLogic";
 export type {
-  PlacePopoverOptions,
-  PopoverAlign,
-  PopoverAnchor,
-  PopoverFlip,
-  PopoverPlacement,
-  PopoverPoint,
-  PopoverRect,
-  PopoverSide,
-  PopoverSize,
-  PopoverWidth
+  CapyPlacePopoverOptions,
+  CapyPopoverAlign,
+  CapyPopoverAnchor,
+  CapyPopoverFlip,
+  CapyPopoverPlacement,
+  CapyPopoverPoint,
+  CapyPopoverRect,
+  CapyPopoverSide,
+  CapyPopoverSize,
+  CapyPopoverWidth
 } from "./popoverLogic";

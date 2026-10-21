@@ -52,7 +52,10 @@ export type CapySplitModalProps = Omit<CapyModalProps, "labels"> & {
  * las tarjetas se apilan en columna.
  * `className`/`style`/`id` van a la tarjeta principal (como en `CapyModal`).
  */
-export const CapySplitModal = ({
+export const CapySplitModal = ({ open, ...props }: CapySplitModalProps) =>
+  open ? <SplitModalDialog {...props} /> : null;
+
+const SplitModalDialog = ({
   title,
   subtitle,
   onClose,
@@ -70,7 +73,7 @@ export const CapySplitModal = ({
   ariaLabel,
   ariaLabelledBy,
   aside
-}: CapySplitModalProps) => {
+}: Omit<CapySplitModalProps, "open">) => {
   const titleId = useId();
   const asideTitleId = useId();
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
