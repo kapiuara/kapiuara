@@ -308,6 +308,61 @@ downloadBlob(await res.blob(), name);
 `fileKind(mimeOrName)` devuelve `"pdf" | "image" | "text" | "other"`; `useObjectUrl(blob)` devuelve una URL temporal
 para usar en tu propio markup.
 
+### Adjuntos en lista
+
+`CapyFileList` (`<ul>`) y `CapyFileItem` (`<li>`) muestran una fila por adjunto: ícono según el tipo (MIME o
+extensión), nombre recortado, metadatos («detalles · tamaño · fecha»), un `status` (badge) y `actions`. Con
+`onOpen`, el nombre es un botón (p. ej. para abrir la previa en un `CapyFileViewer`).
+
+```tsx
+<CapyFileList aria-label="Adjuntos">
+  <CapyFileItem
+    name="nota.pdf"
+    size={248320}
+    date={fecha}
+    details={["Nota", "Ana Pérez"]}
+    status={
+      <CapyBadge variant="success" size="sm">
+        Verificado
+      </CapyBadge>
+    }
+    onOpen={verPrevia}
+    actions={<CapyIconButton aria-label="Descargar nota.pdf" icon={<Download />} />}
+  />
+</CapyFileList>
+```
+
+Formateo sin dependencias (en `hooks`): `formatFileSize(1536)` → "1,5 KB" (base 1024, un decimal como máximo);
+`formatRelativeTime(fecha, ahora?, locale?)` → "hace 5 minutos" (trunca, nunca "hace 60 minutos");
+`formatDate(fecha)` → "12 mar 2026"; `isoDateTime(fecha)` da el valor de `<time dateTime>`. Una fecha inválida
+devuelve "" (o `null` en `isoDateTime`).
+
+## Comentarios
+
+`CapyComment` es un comentario de un hilo: avatar, autor, fecha relativa (con la fecha completa en el `title`),
+`body`, `meta` («editado»), `actions` y respuestas como `children` (se indentan un solo nivel). `now` fija la hora
+de referencia. `CapyCommentComposer` es la caja para escribir: `onSubmit(texto)` recibe el texto recortado,
+Ctrl/⌘ + Enter envía, Enter solo agrega un salto de línea y el botón queda deshabilitado con el texto vacío. Cumple
+el contrato de campo (`name`, `onBlur`, `ref` al textarea, `invalid`/`required`); textos en la clave
+`commentComposer`.
+
+```tsx
+<CapyComment author="Ana Pérez" date={fecha} body="Falta la firma." meta="editado">
+  <CapyComment author="Bruno Díaz" date={otra} body="Ya la pedí." />
+</CapyComment>
+<CapyCommentComposer onSubmit={(texto) => agregar(texto)} />
+```
+
+### Toasts con acción
+
+`capyToast.success|error|info|warning(mensaje, opciones?)` acepta `{ duration, action: { label, onClick } }`
+(sigue aceptando un número como duración). La acción es un botón dentro del toast: ejecuta y lo cierra, sin mover
+el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION`).
+
+```ts
+capyToast.success("Trámite creado", { action: { label: "Ver trámite", onClick: () => abrir(id) } });
+```
+
 ## Campana de notificaciones
 
 `CapyNotificationBell` (layout) es la campana de la barra superior: badge con las no leídas y un panel con la
@@ -442,6 +497,9 @@ const ref = useRef<HTMLInputElement>(null);
 useHotkey("/", () => ref.current?.focus());
 <CapyInput ref={ref} type="search" aria-label="Buscar" shortcut="/" clearable />;
 ```
+
+`CapyNotificationBell now={fecha}` fija la hora de referencia de las fechas relativas (tests y capturas).
+`CapyPanelItem icon={<Inbox size={15} />}` suma un ícono decorativo antes del texto.
 
 ## Tema y color de marca
 

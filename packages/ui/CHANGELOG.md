@@ -20,6 +20,10 @@ deprecados: TypeScript marca cada uso a migrar.
 - `CapyCheckCard type="radio"` (radio nativo) e `invalid`; dentro de `CapyField` toma ayuda, `invalid` y
   `required`, y ahora muestra anillo de foco.
 - `CapyInput shortcut` (`<kbd>` + `aria-keyshortcuts`).
+- `CapyFileItem`/`CapyFileList`, `CapyComment` y `CapyCommentComposer` (clave de textos `commentComposer`).
+- `capyToast.*(mensaje, { duration, action })`: toast con un botón de acción (dura 6 s por defecto).
+- `hooks`: `formatFileSize`, `formatRelativeTime`, `formatDate`, `isoDateTime`. `CapyNotificationBell now`,
+  `CapyPanelItem icon`.
 - `exactOptionalPropertyTypes` activado en los tres paquetes: las props opcionales que se reenvían aceptan
   `undefined` explícito (solo amplía tipos). Nuevo tipo `CapyLabelsOverride<L>` para `labels`.
 

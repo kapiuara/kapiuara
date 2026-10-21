@@ -71,6 +71,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `capy`:
 - **Reubicar overlays en scroll/resize:** siempre `onViewportChange(fn)` (`hooks/rafThrottle.ts`), ya incluido en `usePlacement`: un recálculo por frame, listeners pasivos, cleanup que cancela el frame. La medición inicial va sincrónica en el `useLayoutEffect`.
 - **Valores de contexto memoizados** (ej. `useCapyThemeState`): un objeto nuevo por render re-renderiza a todos los consumidores.
 - **Resize de columnas de CapyTable:** el borrador se pinta en el DOM por frame; `widths`/`onColumnWidthsChange` se confirman al soltar.
+- **Fechas y tamaños: una sola fuente.** `formatRelativeTime`/`formatDate`/`isoDateTime` (`hooks/dateFormat.ts`) y `formatFileSize` (`hooks/downloadLogic.ts`). Un componente con fecha relativa acepta `now?` para tests y capturas. No usar `Intl.RelativeTimeFormat` suelto.
 - **Sin conexión:** `useOnlineStatus()` + `CapyOfflineBanner` (feedback). `navigator.onLine` solo garantiza red local, no que el servidor responda.
 
 ## Flujo de trabajo
