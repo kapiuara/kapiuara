@@ -15,7 +15,7 @@ import { assignRef, joinIds } from "../inputs/fieldLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import type { CapyLabelsOverride } from "../labelsLogic";
 import { joinClasses } from "../rootProps";
-import { canSubmitComment, isSubmitShortcut } from "./commentLogic";
+import { canSubmitComment, isSubmitShortcut, draftAfterSubmit } from "./commentLogic";
 import "./CapyComment.css";
 
 export type CapyCommentComposerLabels = {
@@ -54,7 +54,7 @@ export type CapyCommentComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaE
    * si devuelve una promesa, queda ocupado mientras corre y se vacía solo si resuelve (si rechaza, el
    * borrador se conserva para reintentar).
    */
-  onSubmit: (text: string) => void | Promise<unknown>;
+  onSubmit: (text: string) => void | PromiseLike<unknown>;
   /** Enviando: bloquea el envío y marca el botón `aria-busy`. */
   loading?: boolean | undefined;
   /** Marca el textarea `aria-invalid` (o lo toma del `CapyField`). */
@@ -124,11 +124,11 @@ export const CapyCommentComposer = ({
       return;
     }
     setPending(true);
-    // Al resolver se vacía solo si el borrador sigue siendo lo enviado: lo escrito mientras tanto no se pierde.
+    // Al resolver se quita lo enviado: lo escrito mientras tanto se conserva sin repetir lo ya publicado.
     Promise.resolve(result)
       .then(
         () => {
-          if (valueProp === undefined) setInner((prev) => (prev.trim() === sent ? "" : prev));
+          if (valueProp === undefined) setInner((prev) => draftAfterSubmit(prev, sent));
         },
         // El error lo maneja quien envía (toast, alerta); acá solo se conserva el borrador.
         (reason: unknown) => console.error(reason)
