@@ -3,11 +3,11 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyContextMenu, type CapyContextMenuItem } from "./CapyContextMenu";
+import { CapyContextMenu, type CapyMenuItem } from "./CapyContextMenu";
 
 const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) => {
   const [open, setOpen] = useState(false);
-  const items: CapyContextMenuItem[] = [
+  const items: CapyMenuItem[] = [
     { header: "Alumno" },
     { label: "Editar", onClick: onEdit },
     { label: "Duplicar" },
@@ -19,7 +19,7 @@ const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => v
       <button type="button" onClick={() => setOpen(true)}>
         Opciones
       </button>
-      {open && <CapyContextMenu x={40} y={60} items={items} onClose={() => setOpen(false)} />}
+      <CapyContextMenu open={open} x={40} y={60} items={items} onClose={() => setOpen(false)} />
     </>
   );
 };
@@ -30,6 +30,14 @@ const openMenu = async (user: ReturnType<typeof renderSuave>["user"]) => {
 };
 
 describe("CapyContextMenu (DOM)", () => {
+  it("open={false} no renderiza nada", () => {
+    const { container } = renderSuave(
+      <CapyContextMenu open={false} x={0} y={0} items={[{ label: "A" }]} onClose={() => {}} />
+    );
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(container.querySelector(".capy-ctxmenu__backdrop")).toBeNull();
+  });
+
   it("al montar enfoca el primer ítem accionable (saltea header y separador)", async () => {
     const { user } = renderSuave(<Harness />);
     await openMenu(user);
@@ -78,11 +86,11 @@ describe("CapyContextMenu (DOM)", () => {
   it("mousedown o click derecho en el fondo cierran", async () => {
     const onClose = vi.fn();
     const { container, rerender } = renderSuave(
-      <CapyContextMenu x={0} y={0} items={[{ label: "A" }]} onClose={onClose} />
+      <CapyContextMenu open x={0} y={0} items={[{ label: "A" }]} onClose={onClose} />
     );
     fireEvent.mouseDown(container.querySelector(".capy-ctxmenu__backdrop")!);
     expect(onClose).toHaveBeenCalledTimes(1);
-    rerender(<CapyContextMenu x={0} y={0} items={[{ label: "A" }]} onClose={onClose} />);
+    rerender(<CapyContextMenu open x={0} y={0} items={[{ label: "A" }]} onClose={onClose} />);
     const prevented = !fireEvent.contextMenu(container.querySelector(".capy-ctxmenu__backdrop")!);
     expect(prevented).toBe(true);
     expect(onClose).toHaveBeenCalledTimes(2);

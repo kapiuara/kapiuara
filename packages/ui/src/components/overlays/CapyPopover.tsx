@@ -9,8 +9,8 @@ import {
 } from "react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { usePlacement } from "../../hooks/usePlacement";
-import { OverlayPortal } from "./overlayPortal";
-import { isOutsidePopover, type PopoverAlign, type PopoverSide } from "./popoverLogic";
+import { CapyOverlayPortal } from "./overlayPortal";
+import { isOutsidePopover, type CapyPopoverAlign, type CapyPopoverSide } from "./popoverLogic";
 import "./CapyPopover.css";
 
 export type CapyPopoverProps = {
@@ -18,12 +18,12 @@ export type CapyPopoverProps = {
   open: boolean;
   /** Elemento al que se ancla. */
   anchorRef: RefObject<HTMLElement | null>;
-  /** Escape, click afuera (si están habilitados). */
-  onClose?: () => void;
+  /** Pedido de cierre: Escape o click afuera (si están habilitados). El padre pone `open={false}`. */
+  onClose: () => void;
   /** Lado preferido; da vuelta solo si no entra. Default `"bottom"`. */
-  side?: PopoverSide;
+  side?: CapyPopoverSide;
   /** Default `"start"`. */
-  align?: PopoverAlign;
+  align?: CapyPopoverAlign;
   /** Separación con el ancla (px). Default `6`. */
   offset?: number;
   /** Margen mínimo al borde del viewport (px). Default `8`. */
@@ -120,7 +120,7 @@ export function CapyPopover({
 
   if (!open) return null;
   return (
-    <OverlayPortal root={root}>
+    <CapyOverlayPortal root={root}>
       <div
         ref={popRef}
         id={id}
@@ -134,6 +134,6 @@ export function CapyPopover({
       >
         {children}
       </div>
-    </OverlayPortal>
+    </CapyOverlayPortal>
   );
 }

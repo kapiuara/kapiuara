@@ -1,5 +1,6 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { unsavedGuardHandler } from "./useUnsavedGuard";
+import { unsavedGuardHandler, useUnsavedGuard } from "./useUnsavedGuard";
 
 describe("unsavedGuardHandler", () => {
   it("cancela el evento y fija returnValue vacío", () => {
@@ -7,5 +8,15 @@ describe("unsavedGuardHandler", () => {
     expect(unsavedGuardHandler(e)).toBe("");
     expect(e.preventDefault).toHaveBeenCalledOnce();
     expect(e.returnValue).toBe("");
+  });
+});
+
+describe("useUnsavedGuard dialogProps", () => {
+  it("sigue el contrato de CapyConfirm: onClose es quedarse y onConfirm es salir", () => {
+    const { result } = renderHook(() => useUnsavedGuard(true));
+    const { dialogProps, onStay, onLeave } = result.current;
+    expect(dialogProps.onClose).toBe(onStay);
+    expect(dialogProps.onConfirm).toBe(onLeave);
+    expect(dialogProps).not.toHaveProperty("onCancel");
   });
 });

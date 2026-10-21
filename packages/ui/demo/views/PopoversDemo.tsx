@@ -3,7 +3,7 @@ import { Filter } from "lucide-react";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
 import { CapyDropdown } from "../../src/components/overlays/CapyDropdown";
 import { CapyPopover } from "../../src/components/overlays/CapyPopover";
-import type { PopoverAlign, PopoverSide } from "../../src/components/overlays/popoverLogic";
+import type { CapyPopoverAlign, CapyPopoverSide } from "../../src/components/overlays/popoverLogic";
 import { CapyPhotoView } from "../../src/components/overlays/CapyPhotoView";
 import { CapyShapeSheet } from "../../src/components/overlays/CapyShapeSheet";
 import { CapyTooltip } from "../../src/components/overlays/CapyTooltip";
@@ -15,8 +15,8 @@ const PopoverExample = ({
   align,
   label
 }: {
-  side: PopoverSide;
-  align: PopoverAlign;
+  side: CapyPopoverSide;
+  align: CapyPopoverAlign;
   label: string;
 }) => {
   const [open, setOpen] = useState(false);

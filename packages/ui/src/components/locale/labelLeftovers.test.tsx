@@ -105,7 +105,7 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
   });
 
   it("CapyConfirm cancel and variant confirm label", () => {
-    const { unmount } = inEn(<CapyConfirm open title="¿Borrar?" onConfirm={() => {}} onCancel={() => {}} />);
+    const { unmount } = inEn(<CapyConfirm open title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />);
     expect(button("Cancel")).toBeInTheDocument();
     expect(button("Delete")).toBeInTheDocument();
     unmount();
@@ -116,7 +116,7 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
         cancelLabel="Volver"
         confirmLabel="Borrar"
         onConfirm={() => {}}
-        onCancel={() => {}}
+        onClose={() => {}}
       />
     );
     expect(button("Volver")).toBeInTheDocument();
@@ -160,13 +160,13 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
   });
 
   it("close labels: CapyModal, CapySplitModal, CapyOffcanvas, CapyToastContainer", () => {
-    const modal = inEn(<CapyModal title="M" onClose={() => {}} />);
+    const modal = inEn(<CapyModal open title="M" onClose={() => {}} />);
     expect(button("Close")).toBeInTheDocument();
     modal.unmount();
-    const own = inEn(<CapyModal title="M" onClose={() => {}} closeLabel="Salir" />);
+    const own = inEn(<CapyModal open title="M" onClose={() => {}} closeLabel="Salir" />);
     expect(button("Salir")).toBeInTheDocument();
     own.unmount();
-    const split = inEn(<CapySplitModal title="S" onClose={() => {}} />);
+    const split = inEn(<CapySplitModal open title="S" onClose={() => {}} />);
     expect(button("Close")).toBeInTheDocument();
     split.unmount();
     const offc = inEn(<CapyOffcanvas open title="O" onClose={() => {}} />);
@@ -234,7 +234,7 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
   });
 
   it("panels: region names and fold buttons; aria-label and collapseLabel win", () => {
-    const ctx = inEn(<CapyContextPanel title="T" onCollapse={() => {}} sections={[]} />);
+    const ctx = inEn(<CapyContextPanel title="T" onCollapsedChange={() => {}} sections={[]} />);
     expect(screen.getByRole("complementary", { name: "Context" })).toBeInTheDocument();
     expect(button("Collapse")).toBeInTheDocument();
     ctx.unmount();
@@ -323,7 +323,7 @@ describe("locale leftovers: remaining fields and old props", () => {
     const offc = inEn(<CapyOffcanvas open title="O" onClose={() => {}} closeLabel="Salir" />);
     expect(button("Salir")).toBeInTheDocument();
     offc.unmount();
-    const split = inEn(<CapySplitModal title="S" onClose={() => {}} closeLabel="Salir" />);
+    const split = inEn(<CapySplitModal open title="S" onClose={() => {}} closeLabel="Salir" />);
     expect(button("Salir")).toBeInTheDocument();
     split.unmount();
     inEn(<CapyToastContainer closeLabel="Salir" />);
@@ -352,7 +352,7 @@ describe("brand-new keys: the component `labels` prop beats the provider", () =>
     );
     expect(button("Sacar")).toBeInTheDocument();
     tag.unmount();
-    const modal = inEn(<CapyModal title="M" onClose={() => {}} labels={{ close: "Salir" }} />);
+    const modal = inEn(<CapyModal open title="M" onClose={() => {}} labels={{ close: "Salir" }} />);
     expect(button("Salir")).toBeInTheDocument();
     modal.unmount();
     inEn(
@@ -361,7 +361,7 @@ describe("brand-new keys: the component `labels` prop beats the provider", () =>
         title="¿Borrar?"
         labels={{ cancel: "Volver", danger: "Borrar" }}
         onConfirm={() => {}}
-        onCancel={() => {}}
+        onClose={() => {}}
       />
     );
     expect(button("Volver")).toBeInTheDocument();

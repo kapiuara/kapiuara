@@ -345,6 +345,7 @@ const InscribirModal = ({
 
   return (
     <CapyModal
+      open
       title={tipo === "materia" ? "Inscribir a materia" : "Inscribir a mesa"}
       subtitle={subtitle}
       onClose={onClose}
@@ -480,7 +481,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
         title="¿Dar de baja?"
         message={`Se dará de baja a ${baja ?? ""}. Esta acción no se puede deshacer.`}
         confirmLabel="Dar de baja"
-        onCancel={() => setBaja(null)}
+        onClose={() => setBaja(null)}
         onConfirm={() => {
           capyToast.success(`${baja ?? "La materia"} dada de baja`);
           setBaja(null);

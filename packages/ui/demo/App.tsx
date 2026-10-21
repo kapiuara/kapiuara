@@ -10,7 +10,7 @@ import {
   CapyRail,
   CapyShell,
   capyToast,
-  type CapyContextMenuItem
+  type CapyMenuItem
 } from "@capy/ui";
 import { CATALOG } from "./catalog";
 import { useHashRoute } from "./useHashRoute";
@@ -36,7 +36,7 @@ export const App = () => {
   const group = CATALOG.find((g) => g.id === route.group) ?? CATALOG[0]!;
   const section = group.sections.find((s) => s.id === route.section) ?? group.sections[0];
 
-  const menuItems = useMemo<CapyContextMenuItem[]>(
+  const menuItems = useMemo<CapyMenuItem[]>(
     () => [
       {
         label: "Recargar",

@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Copy, Eye, Pencil, Trash2 } from "lucide-react";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
-import { CapyTable, type Column, type MenuItem, type SortState } from "../../src/components/data/CapyTable";
+import { CapyTable, type Column, type SortState } from "../../src/components/data/CapyTable";
+import type { CapyMenuItem } from "../../src/components/overlays/CapyContextMenu";
 import { CapySkeleton } from "../../src/components/feedback/CapySkeleton";
 import { CapyCluster } from "../../src/components/layout/CapyCluster";
 import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
@@ -166,13 +167,13 @@ export const DataDemo = () => {
   const [renderCount, setRenderCount] = useState<number | null>(null);
   const [pickedSome, setPickedSome] = useState<number[]>([]);
 
-  const rowMenu = (r: Alumno): MenuItem[] => [
+  const rowMenu = (r: Alumno): CapyMenuItem[] => [
     { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.legajo}`) },
     { label: "Editar", icon: <Pencil size={15} /> },
     { sep: true },
     { label: "Eliminar", icon: <Trash2 size={15} />, danger: true }
   ];
-  const contextMenu: MenuItem[] = [
+  const contextMenu: CapyMenuItem[] = [
     { label: "Exportar", onClick: () => setCopied("exportar") },
     { label: "Refrescar" }
   ];

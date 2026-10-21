@@ -1,7 +1,7 @@
 import { useState, type HTMLAttributes, type ReactNode } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import { CapyThemeContext, themeRootStyle, useCapyThemeState } from "../../hooks/useCapyTheme";
-import { CapyContextMenu, type CapyContextMenuItem } from "../overlays/CapyContextMenu";
+import { CapyContextMenu, type CapyMenuItem } from "../overlays/CapyContextMenu";
 import { joinClasses } from "../rootProps";
 
 /**
@@ -16,7 +16,7 @@ export type CapyShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** Contenido de la página; va dentro de `<main class="capy-content">` (el que scrollea). */
   children?: ReactNode;
   /** Ítems del menú del sistema (doble click derecho). Sin ítems no se abre menú. */
-  contextMenuItems?: CapyContextMenuItem[];
+  contextMenuItems?: CapyMenuItem[];
   /** Mecánica global de click derecho (drag-scroll + supresión del menú nativo). */
   rightClick?: boolean;
   /** Monta acá toasts, tours, modales globales: viven DENTRO de `.capy-suave` (heredan tokens). */
@@ -77,7 +77,13 @@ export const CapyShell = ({
         <main className={`capy-content${contentClassName ? ` ${contentClassName}` : ""}`}>{children}</main>
         {overlays}
         {menu && contextMenuItems && (
-          <CapyContextMenu x={menu.x} y={menu.y} items={contextMenuItems} onClose={() => setMenu(null)} />
+          <CapyContextMenu
+            open
+            x={menu.x}
+            y={menu.y}
+            items={contextMenuItems}
+            onClose={() => setMenu(null)}
+          />
         )}
       </div>
     </CapyThemeContext.Provider>

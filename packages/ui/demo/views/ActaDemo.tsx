@@ -25,12 +25,12 @@ import {
   capyToast,
   useUnsavedGuard,
   type CapyBadgeVariant,
-  type CapyContextMenuItem,
+  type CapyMenuItem,
   type CapySelectOption
 } from "@capy/ui";
 const act = (name: string) => () => capyToast.info(name);
 
-const MORE_ACTIONS: CapyContextMenuItem[] = [
+const MORE_ACTIONS: CapyMenuItem[] = [
   { label: "Importar planilla", icon: <FileUp size={16} />, onClick: act("Importar planilla") },
   { label: "Traer notas de Campus", icon: <Download size={16} />, onClick: act("Traer notas de Campus") },
   { header: "Acta" },

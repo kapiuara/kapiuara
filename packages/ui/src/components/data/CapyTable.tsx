@@ -42,7 +42,7 @@ import { CapyBulkBar } from "../feedback/CapyBulkBar";
 import { CapySelect } from "../inputs/CapySelect";
 import { CapyTableFilter } from "./CapyTableFilter";
 import { useCapyLocale, useLabels } from "../locale/CapyLocaleProvider";
-import { CapyContextMenu, type CapyContextMenuItem } from "../overlays/CapyContextMenu";
+import { CapyContextMenu, type CapyMenuItem } from "../overlays/CapyContextMenu";
 import {
   CHECKBOX_COL_WIDTH,
   computePagination,
@@ -83,9 +83,6 @@ import "../overlays/overlays.css";
 import "./CapyTable.css";
 
 export type { SortDirection, SortState, SortValue, TableFilter } from "./tableLogic";
-
-/** Ítem de menú (fila o contextual). Es el mismo tipo que usa `CapyContextMenu`. */
-export type MenuItem = CapyContextMenuItem;
 
 /** Columna de `CapyTable<T>`. */
 export type Column<T> = {
@@ -219,9 +216,9 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
   /** Agrega el botón ⋯ en la columna de acciones, con estos ítems. */
-  rowMenu?: (row: T) => MenuItem[];
+  rowMenu?: (row: T) => CapyMenuItem[];
   /** Menú contextual de la tabla (doble click derecho). */
-  contextMenu?: MenuItem[];
+  contextMenu?: CapyMenuItem[];
   /** Se llama tras copiar una celda. */
   onCopy?: (value: unknown) => void;
   /** Columna de checkboxes. */
@@ -480,7 +477,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
   const locale = useCapyLocale();
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
-  const [rowMenuState, setRowMenuState] = useState<{ x: number; y: number; items: MenuItem[] } | null>(null);
+  const [rowMenuState, setRowMenuState] = useState<{ x: number; y: number; items: CapyMenuItem[] } | null>(
+    null
+  );
   /* Scroll de la tabla virtual: sólo se guarda cuando cambia el rango visible (ver nextScrollWindow). */
   const [scrollWin, setScrollWin] = useState<ScrollWindow>({ scrollTop: 0, viewHeight: DEFAULT_VIEW_HEIGHT });
   const ref = useDragScroll({ onMenu: contextMenu ? (x, y) => setMenu({ x, y }) : undefined });
@@ -1072,10 +1071,11 @@ export function CapyTable<T, K extends keyof T = keyof T>({
           </tbody>
         </table>
         {menu && contextMenu && (
-          <CapyContextMenu x={menu.x} y={menu.y} items={contextMenu} onClose={() => setMenu(null)} />
+          <CapyContextMenu open x={menu.x} y={menu.y} items={contextMenu} onClose={() => setMenu(null)} />
         )}
         {rowMenuState && (
           <CapyContextMenu
+            open
             x={rowMenuState.x}
             y={rowMenuState.y}
             items={rowMenuState.items}
@@ -1166,7 +1166,7 @@ type TableRowProps<T, Id> = {
   onCopy: ((value: unknown) => void) | undefined;
   hasActions: boolean;
   actions: ((row: T) => ReactNode) | undefined;
-  rowMenu: ((row: T) => MenuItem[]) | undefined;
+  rowMenu: ((row: T) => CapyMenuItem[]) | undefined;
   renderSubComponent: ((row: T) => ReactNode) | undefined;
   colSpan: number;
   handlers: RowHandlers<T, Id>;

@@ -13,33 +13,42 @@ const Harness = ({ onClose }: { onClose?: () => void }) => {
       <button type="button" onClick={() => setOpen(true)}>
         Ver factura
       </button>
-      {open && (
-        <CapySplitModal
-          title="Factura 0001"
-          onClose={() => {
-            onClose?.();
-            setOpen(false);
-          }}
-          footer={
-            <button type="button" onClick={() => setAsideOpen((o) => !o)}>
-              Desglose
-            </button>
-          }
-          aside={{
-            open: asideOpen,
-            title: "Desglose",
-            onClose: () => setAsideOpen(false),
-            children: <p>Ítems</p>
-          }}
-        >
-          <input aria-label="Monto" data-autofocus />
-        </CapySplitModal>
-      )}
+      <CapySplitModal
+        open={open}
+        title="Factura 0001"
+        onClose={() => {
+          onClose?.();
+          setOpen(false);
+        }}
+        footer={
+          <button type="button" onClick={() => setAsideOpen((o) => !o)}>
+            Desglose
+          </button>
+        }
+        aside={{
+          open: asideOpen,
+          title: "Desglose",
+          onClose: () => setAsideOpen(false),
+          children: <p>Ítems</p>
+        }}
+      >
+        <input aria-label="Monto" data-autofocus />
+      </CapySplitModal>
     </>
   );
 };
 
 describe("CapySplitModal (DOM)", () => {
+  it("open={false} no renderiza nada", () => {
+    renderSuave(
+      <CapySplitModal open={false} title="Oculto" onClose={() => {}}>
+        <p>Contenido</p>
+      </CapySplitModal>
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Contenido")).not.toBeInTheDocument();
+  });
+
   it("sin aside abierto es un modal nombrado por el título con el foco adentro", async () => {
     const { user } = renderSuave(<Harness />);
     await user.click(screen.getByRole("button", { name: "Ver factura" }));
@@ -84,7 +93,7 @@ describe("CapySplitModal (DOM)", () => {
   it("closeOnEscape/closeOnBackdrop en false no piden cierre", async () => {
     const onClose = vi.fn();
     renderSuave(
-      <CapySplitModal title="Fija" onClose={onClose} closeOnEscape={false} closeOnBackdrop={false}>
+      <CapySplitModal open title="Fija" onClose={onClose} closeOnEscape={false} closeOnBackdrop={false}>
         <button type="button">Ok</button>
       </CapySplitModal>
     );

@@ -1,4 +1,4 @@
-import type { CapyContextMenuItem } from "./CapyContextMenu";
+import type { CapyMenuItem } from "./CapyContextMenu";
 import { nextEnabledIndex, type MenuNavKey } from "./menuKeyboardLogic";
 import { placePopover, shiftIntoView } from "./popoverLogic";
 
@@ -12,21 +12,18 @@ export type MenuButtonPlacement = {
 };
 
 /** True for non-interactive entries (separators and section headers). */
-export const isStaticMenuItem = (item: CapyContextMenuItem): boolean => item.sep === true || "header" in item;
+export const isStaticMenuItem = (item: CapyMenuItem): boolean => item.sep === true || "header" in item;
 
 /** Indexes of the actionable (not separator / header) items, in visual order. */
-export const actionableIndexes = (items: readonly CapyContextMenuItem[]): number[] =>
+export const actionableIndexes = (items: readonly CapyMenuItem[]): number[] =>
   items.flatMap((it, i) => (isStaticMenuItem(it) ? [] : [i]));
 
 /**
  * Next focused index skipping separators and headers, with wrap. `current` of -1 means nothing focused yet.
  * Returns -1 when there is no actionable item.
  */
-export const nextMenuIndex = (
-  current: number,
-  dir: MenuNavKey,
-  items: readonly CapyContextMenuItem[]
-): number => nextEnabledIndex(current, dir, actionableIndexes(items));
+export const nextMenuIndex = (current: number, dir: MenuNavKey, items: readonly CapyMenuItem[]): number =>
+  nextEnabledIndex(current, dir, actionableIndexes(items));
 
 export type MenuAlign = "left" | "right";
 

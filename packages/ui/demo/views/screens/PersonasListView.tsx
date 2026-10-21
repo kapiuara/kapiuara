@@ -9,7 +9,7 @@ import {
   capyToast,
   type CapySelectOption,
   type Column,
-  type CapyContextMenuItem
+  type CapyMenuItem
 } from "@capy/ui";
 import { PERSONAS, PERSPECTIVAS } from "../mock/personas";
 import type { Persona, Perspectiva } from "../mock/types";
@@ -160,7 +160,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
     [ver]
   );
 
-  const rowMenu = (p: Persona): CapyContextMenuItem[] => [
+  const rowMenu = (p: Persona): CapyMenuItem[] => [
     { label: "Ver detalle", icon: <Eye size={15} strokeWidth={2} />, onClick: () => ver(p) },
     {
       label: "Cambiar rol",

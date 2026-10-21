@@ -232,7 +232,7 @@ describe("passthrough nativo: rezagados de la auditoría", () => {
 
 describe("passthrough nativo: compuestos y portaleados (className/style/id en la superficie)", () => {
   it("CapyConfirm: en la tarjeta del modal", () => {
-    renderSuave(<CapyConfirm {...native} open title="¿Borrar?" onConfirm={() => {}} onCancel={() => {}} />);
+    renderSuave(<CapyConfirm {...native} open title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />);
     expectRoot(document.getElementById("pt"), "capy-modal");
   });
 
@@ -371,7 +371,9 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   });
 
   it("CapyContextMenu: left/top/width calculados ganan", () => {
-    renderSuave(<CapyContextMenu {...geo} x={10} y={20} items={[{ label: "Copiar" }]} onClose={() => {}} />);
+    renderSuave(
+      <CapyContextMenu {...geo} open x={10} y={20} items={[{ label: "Copiar" }]} onClose={() => {}} />
+    );
     const menu = screen.getByRole("menu");
     expectRoot(menu, "capy-ctxmenu");
     expect(menu.style.left).not.toBe("999px");
@@ -509,7 +511,7 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
   });
 
   it("CapySplitModal: en la tarjeta principal", () => {
-    renderSuave(<CapySplitModal {...native} title="Detalle" onClose={() => {}} />);
+    renderSuave(<CapySplitModal {...native} open title="Detalle" onClose={() => {}} />);
     expectRoot(document.getElementById("pt"), "capy-modal");
   });
 });
@@ -571,7 +573,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
     expectRoot(document.getElementById("pt"), "capy-offc");
     o.unmount();
 
-    renderSuave(<CapyModal {...native} title="Modal" onClose={() => {}} />);
+    renderSuave(<CapyModal {...native} open title="Modal" onClose={() => {}} />);
     expectRoot(document.getElementById("pt"), "capy-modal");
   });
 
@@ -600,7 +602,13 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
           <button ref={anchor} type="button">
             Abrir
           </button>
-          <CapyPopover {...native} style={{ marginTop: 3, top: 999 }} open anchorRef={anchor}>
+          <CapyPopover
+            {...native}
+            style={{ marginTop: 3, top: 999 }}
+            open
+            anchorRef={anchor}
+            onClose={() => {}}
+          >
             Hola
           </CapyPopover>
         </>

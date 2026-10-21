@@ -60,16 +60,16 @@ describe("CapyContextPanel (DOM)", () => {
   });
 
   it("plegar/desplegar mantiene el foco en el botón del panel", async () => {
-    const onToggle = vi.fn();
+    const onCollapsedChange = vi.fn();
     const { user } = renderSuave(
-      <CapyContextPanel title="Alumno" sections={makeSections()} onToggle={onToggle} />
+      <CapyContextPanel title="Alumno" sections={makeSections()} onCollapsedChange={onCollapsedChange} />
     );
     await user.click(screen.getByRole("button", { name: "Plegar panel" }));
-    expect(onToggle).toHaveBeenLastCalledWith(true);
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(true);
     expect(screen.queryByRole("button", { name: "Legajo" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Desplegar panel" })).toHaveFocus();
     await user.keyboard("{Enter}");
-    expect(onToggle).toHaveBeenLastCalledWith(false);
+    expect(onCollapsedChange).toHaveBeenLastCalledWith(false);
     expect(screen.getByRole("button", { name: "Plegar panel" })).toHaveFocus();
   });
 
@@ -80,7 +80,7 @@ describe("CapyContextPanel (DOM)", () => {
           title="Alumno"
           sections={makeSections()}
           collapsed={collapsed}
-          onToggle={() => {}}
+          onCollapsedChange={() => {}}
         />
         <input aria-label="Otro campo" />
       </>
@@ -94,7 +94,7 @@ describe("CapyContextPanel (DOM)", () => {
     expect(other).toHaveFocus();
   });
 
-  it("sin onToggle/collapsed no ofrece plegar", () => {
+  it("sin onCollapsedChange/collapsed no ofrece plegar", () => {
     renderSuave(<CapyContextPanel title="Alumno" sections={makeSections()} />);
     expect(screen.queryByRole("button", { name: "Plegar panel" })).not.toBeInTheDocument();
   });
@@ -126,11 +126,13 @@ describe("CapyContextPanel (DOM)", () => {
         sections={makeSections()}
         search={{ placeholder: "Buscar" }}
         resizable
-        onToggle={() => {}}
+        onCollapsedChange={() => {}}
       />
     );
     expect(await axe(container)).toHaveNoViolations();
-    rerender(<CapyContextPanel title="Alumno" sections={makeSections()} collapsed onToggle={() => {}} />);
+    rerender(
+      <CapyContextPanel title="Alumno" sections={makeSections()} collapsed onCollapsedChange={() => {}} />
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });
