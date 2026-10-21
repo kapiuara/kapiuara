@@ -1,0 +1,254 @@
+// Props reference extractor: reads the TypeScript source of @capy/ui and returns, for every exported
+// `Capy*` component, its own props (type text, required, default, JSDoc, @deprecated) plus a one-line
+// summary of the native attributes it passes through. Consumed by the demo through a Vite virtual
+// module (see vite.demo.config.ts), so nothing generated is committed.
+import { relative } from "node:path";
+import ts from "typescript";
+
+const COMPONENT_NAME = /^Capy[A-Z]/;
+
+/** Options for in-memory fixtures and the fallback when no tsconfig is given. */
+const DEFAULT_OPTIONS = {
+  target: ts.ScriptTarget.ES2022,
+  module: ts.ModuleKind.ESNext,
+  moduleResolution: ts.ModuleResolutionKind.Bundler,
+  jsx: ts.JsxEmit.ReactJSX,
+  lib: ["lib.es2023.d.ts", "lib.dom.d.ts", "lib.dom.iterable.d.ts"],
+  types: [],
+  strict: true,
+  skipLibCheck: true,
+  noEmit: true
+};
+
+/**
+ * Builds a Program whose root files are `sources` ({ absolutePath: text }), served from memory on top
+ * of the real file system (so `react` types still resolve from node_modules). Used by the tests.
+ */
+export const createProgramFromSources = (sources, options = DEFAULT_OPTIONS) => {
+  const host = ts.createCompilerHost(options, true);
+  const has = (file) => Object.prototype.hasOwnProperty.call(sources, file);
+  const { getSourceFile, fileExists, readFile, directoryExists } = host;
+  const dirs = Object.keys(sources).map((file) => file.replace(/[\\/][^\\/]*$/, ""));
+  host.directoryExists = (dir) =>
+    dirs.some((d) => d === dir || d.startsWith(dir + "/")) || (directoryExists?.call(host, dir) ?? true);
+  host.getSourceFile = (file, languageVersion, ...rest) =>
+    has(file)
+      ? ts.createSourceFile(file, sources[file], languageVersion, true)
+      : getSourceFile.call(host, file, languageVersion, ...rest);
+  host.fileExists = (file) => has(file) || fileExists.call(host, file);
+  host.readFile = (file) => (has(file) ? sources[file] : readFile.call(host, file));
+  return ts.createProgram(Object.keys(sources), options, host);
+};
+
+/** Builds a Program for `entry` with the compiler options of `tsconfigPath`. */
+export const createProgramFromConfig = (entry, tsconfigPath) => {
+  const { config, error } = ts.readConfigFile(tsconfigPath, ts.sys.readFile);
+  if (error) throw new Error(ts.flattenDiagnosticMessageText(error.messageText, "\n"));
+  const dir = tsconfigPath.replace(/[\\/][^\\/]*$/, "");
+  const { options } = ts.parseJsonConfigFileContent(config, ts.sys, dir);
+  return ts.createProgram([entry], { ...options, noEmit: true });
+};
+
+const oneLine = (text) => text.replace(/\s+/g, " ").trim();
+
+const stripUndefined = (text) => text.replace(/\s*\|\s*undefined$/, "").replace(/^undefined\s*\|\s*/, "");
+
+const isNativeFile = (program, sourceFile) =>
+  program.isSourceFileDefaultLibrary(sourceFile) ||
+  program.isSourceFileFromExternalLibrary(sourceFile) ||
+  /[\\/]node_modules[\\/]/.test(sourceFile.fileName);
+
+const tagText = (tag) => oneLine(ts.displayPartsToString(tag.text ?? []));
+
+/** Unwraps `X as Y`, `(X)`, `X satisfies Y` and identifiers down to the implementing function. */
+const findImplementation = (checker, node, depth = 0) => {
+  if (!node || depth > 6) return null;
+  if (ts.isFunctionDeclaration(node) || ts.isArrowFunction(node) || ts.isFunctionExpression(node))
+    return node;
+  if (ts.isVariableDeclaration(node)) return findImplementation(checker, node.initializer, depth + 1);
+  if (ts.isAsExpression(node) || ts.isParenthesizedExpression(node) || ts.isSatisfiesExpression(node))
+    return findImplementation(checker, node.expression, depth + 1);
+  if (ts.isIdentifier(node)) {
+    const symbol = checker.getSymbolAtLocation(node);
+    return findImplementation(checker, symbol?.valueDeclaration, depth + 1);
+  }
+  return null;
+};
+
+/** `{ a = 1, b: alias = "x" }` → Map { a → "1", b → '"x"' }. */
+const bindingDefaults = (pattern, into) => {
+  for (const element of pattern.elements) {
+    if (element.dotDotDotToken || !element.initializer) continue;
+    const key = element.propertyName ?? element.name;
+    if (ts.isIdentifier(key) || ts.isStringLiteral(key))
+      into.set(key.text, oneLine(element.initializer.getText()));
+  }
+};
+
+/** Defaults from destructuring the first parameter, or from `const { … } = props` at the top of the body. */
+const destructuringDefaults = (fn) => {
+  const defaults = new Map();
+  const param = fn?.parameters[0];
+  if (!param) return defaults;
+  if (ts.isObjectBindingPattern(param.name)) {
+    bindingDefaults(param.name, defaults);
+  } else if (ts.isIdentifier(param.name) && fn.body && ts.isBlock(fn.body)) {
+    for (const statement of fn.body.statements) {
+      if (!ts.isVariableStatement(statement)) continue;
+      for (const decl of statement.declarationList.declarations) {
+        if (
+          ts.isObjectBindingPattern(decl.name) &&
+          decl.initializer &&
+          ts.isIdentifier(decl.initializer) &&
+          decl.initializer.text === param.name.text
+        )
+          bindingDefaults(decl.name, defaults);
+      }
+    }
+  }
+  return defaults;
+};
+
+/** Object members of a props type: a union contributes each member; `undefined`/`null` are dropped. */
+const propsMembers = (type) =>
+  (type.isUnion() ? type.types : [type]).filter(
+    (t) => !(t.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null | ts.TypeFlags.Void))
+  );
+
+const propTypeText = (checker, prop, decl) => {
+  if (decl && decl.type && (ts.isPropertySignature(decl) || ts.isPropertyDeclaration(decl)))
+    return stripUndefined(oneLine(decl.type.getText()));
+  const type = checker.getTypeOfSymbolAtLocation(prop, decl ?? prop.valueDeclaration);
+  return stripUndefined(checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation));
+};
+
+/** Joins the type texts of a prop seen in several union members; function types get parentheses. */
+const joinTypes = (types) =>
+  types.length === 1 ? types[0] : types.map((t) => (t.includes("=>") ? `(${t})` : t)).join(" | ");
+
+/** Element-specific interfaces first (`ButtonHTMLAttributes`), then the generic ones. */
+const GENERIC_SOURCES = ["HTMLAttributes", "AriaAttributes", "DOMAttributes"];
+const rankSources = (sources) => {
+  const rank = (name) => {
+    const generic = GENERIC_SOURCES.indexOf(name);
+    return generic === -1 ? -1 : generic;
+  };
+  return [...sources].sort((a, b) => rank(a) - rank(b));
+};
+
+/** Documents one component's props from all its call signatures. */
+const componentProps = (program, checker, signatures, impl) => {
+  const own = new Map();
+  const nativeNames = new Set();
+  const nativeSources = [];
+  const members = [];
+
+  for (const signature of signatures) {
+    const param = signature.parameters[0];
+    if (!param) continue;
+    const paramDecl = param.valueDeclaration ?? param.declarations?.[0];
+    members.push(...propsMembers(checker.getTypeOfSymbolAtLocation(param, paramDecl)));
+  }
+
+  for (const member of members) {
+    for (const prop of checker.getPropertiesOfType(member)) {
+      const decls = prop.declarations ?? [];
+      const ownDecls = decls.filter((d) => !isNativeFile(program, d.getSourceFile()));
+      if (ownDecls.length === 0) {
+        nativeNames.add(prop.name);
+        for (const d of decls) {
+          const owner = d.parent;
+          const name =
+            owner && (ts.isInterfaceDeclaration(owner) || ts.isTypeAliasDeclaration(owner))
+              ? owner.name.text
+              : null;
+          if (name && !nativeSources.includes(name)) nativeSources.push(name);
+        }
+        continue;
+      }
+      const decl = ownDecls[0];
+      const typeText = propTypeText(checker, prop, decl);
+      const tags = prop.getJsDocTags(checker);
+      const defaultTag = tags.find((t) => t.name === "default" || t.name === "defaultValue");
+      const deprecatedTag = tags.find((t) => t.name === "deprecated");
+      const description = oneLine(ts.displayPartsToString(prop.getDocumentationComment(checker)));
+      const required = !(prop.flags & ts.SymbolFlags.Optional);
+      const entry = own.get(prop.name);
+      if (!entry) {
+        own.set(prop.name, {
+          name: prop.name,
+          types: [typeText],
+          seen: 1,
+          required,
+          defaultTag: defaultTag ? tagText(defaultTag) : null,
+          description,
+          deprecated: deprecatedTag ? tagText(deprecatedTag) || "Deprecated." : null
+        });
+      } else {
+        if (!entry.types.includes(typeText)) entry.types.push(typeText);
+        entry.seen += 1;
+        entry.required &&= required;
+        entry.defaultTag ??= defaultTag ? tagText(defaultTag) : null;
+        entry.description ||= description;
+        entry.deprecated ??= deprecatedTag ? tagText(deprecatedTag) || "Deprecated." : null;
+      }
+    }
+  }
+
+  // A prop missing from some member of a union is optional overall.
+  for (const entry of own.values()) if (entry.seen < members.length) entry.required = false;
+
+  const defaults = destructuringDefaults(impl);
+  const props = [...own.values()].map((entry) => ({
+    name: entry.name,
+    type: joinTypes(entry.types),
+    required: entry.required,
+    default: entry.defaultTag || defaults.get(entry.name) || null,
+    description: entry.description,
+    deprecated: entry.deprecated
+  }));
+  const native =
+    nativeNames.size > 0 ? { count: nativeNames.size, sources: rankSources(nativeSources) } : null;
+  return { props, native };
+};
+
+/**
+ * Documents every exported `Capy*` component reachable from `entryFile`.
+ * Returns `{ components: [{ name, description, deprecated, file, props, native }] }` sorted by name;
+ * `file` is relative to `root`.
+ */
+export const extractPropsDoc = (program, entryFile, { root = "" } = {}) => {
+  const checker = program.getTypeChecker();
+  const entry = program.getSourceFile(entryFile);
+  if (!entry) throw new Error(`Entry not found in program: ${entryFile}`);
+  const moduleSymbol = checker.getSymbolAtLocation(entry);
+  const exported = moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : [];
+  const components = [];
+
+  for (const exp of exported) {
+    if (!COMPONENT_NAME.test(exp.name)) continue;
+    const symbol = exp.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exp) : exp;
+    if (!(symbol.flags & ts.SymbolFlags.Value)) continue;
+    const decl = symbol.valueDeclaration ?? symbol.declarations?.[0];
+    if (!decl) continue;
+    const type = checker.getTypeOfSymbolAtLocation(symbol, decl);
+    const signatures = type.getCallSignatures();
+    if (signatures.length === 0) continue;
+    // A React context is callable (it is its own Provider) but it is not a component to document.
+    if (type.getProperty("Provider") && type.getProperty("Consumer")) continue;
+
+    const { props, native } = componentProps(program, checker, signatures, findImplementation(checker, decl));
+    const deprecatedTag = symbol.getJsDocTags(checker).find((t) => t.name === "deprecated");
+    components.push({
+      name: exp.name,
+      description: oneLine(ts.displayPartsToString(symbol.getDocumentationComment(checker))),
+      deprecated: deprecatedTag ? tagText(deprecatedTag) || "Deprecated." : null,
+      file: relative(root, decl.getSourceFile().fileName).replace(/\\/g, "/"),
+      props,
+      native
+    });
+  }
+
+  components.sort((a, b) => a.name.localeCompare(b.name));
+  return { components };
+};
