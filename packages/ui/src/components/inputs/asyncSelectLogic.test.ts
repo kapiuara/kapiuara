@@ -1,0 +1,103 @@
+import { describe, expect, it } from "vitest";
+import {
+  createLoadSequencer,
+  mergeKnownOptions,
+  selectedFromKnown,
+  showCreateOption,
+  withCreated
+} from "./asyncSelectLogic";
+import type { CapySelectEntry, CapySelectOption } from "./selectLogic";
+
+const ENTRIES: CapySelectEntry[] = [
+  { value: "jose", label: "José" },
+  { label: "Sedes", options: [{ value: "slt", label: "Salto" }] }
+];
+
+describe("showCreateOption", () => {
+  it("query vacía o solo espacios: no ofrece crear", () => {
+    expect(showCreateOption(ENTRIES, "")).toBe(false);
+    expect(showCreateOption(ENTRIES, "   ")).toBe(false);
+  });
+
+  it("coincidencia exacta sin acentos ni mayúsculas (también dentro de grupos): no ofrece crear", () => {
+    expect(showCreateOption(ENTRIES, "jose")).toBe(false);
+    expect(showCreateOption(ENTRIES, "  SALTO ")).toBe(false);
+  });
+
+  it("coincidencia parcial o ninguna: ofrece crear", () => {
+    expect(showCreateOption(ENTRIES, "jos")).toBe(true);
+    expect(showCreateOption(ENTRIES, "Paysandú")).toBe(true);
+    expect(showCreateOption([], "x")).toBe(true);
+  });
+});
+
+describe("mergeKnownOptions", () => {
+  it("agrega opciones (aplanando grupos) sin perder las conocidas", () => {
+    const start = new Map<string, CapySelectOption>([["a", { value: "a", label: "Alfa" }]]);
+    const next = mergeKnownOptions(start, ENTRIES);
+    expect([...next.keys()]).toEqual(["a", "jose", "slt"]);
+    expect(next.get("slt")?.label).toBe("Salto");
+    expect(start.size).toBe(1);
+  });
+
+  it("la versión nueva de una opción reemplaza a la anterior", () => {
+    const start = new Map<string, CapySelectOption>([["jose", { value: "jose", label: "Jose viejo" }]]);
+    expect(mergeKnownOptions(start, ENTRIES).get("jose")?.label).toBe("José");
+  });
+
+  it("sin cambios devuelve el mismo Map (no fuerza un render)", () => {
+    const start = mergeKnownOptions(new Map(), ENTRIES);
+    expect(mergeKnownOptions(start, ENTRIES)).toBe(start);
+    expect(mergeKnownOptions(start, [{ value: "jose", label: "José" }])).toBe(start);
+    expect(mergeKnownOptions(start, [])).toBe(start);
+  });
+});
+
+describe("selectedFromKnown", () => {
+  const known = mergeKnownOptions(new Map(), ENTRIES);
+
+  it("resuelve en el orden del valor y descarta los desconocidos", () => {
+    expect(selectedFromKnown(known, ["slt", "nope", "jose"]).map((o) => o.label)).toEqual(["Salto", "José"]);
+  });
+
+  it("valor simple y vacío", () => {
+    expect(selectedFromKnown(known, "jose").map((o) => o.value)).toEqual(["jose"]);
+    expect(selectedFromKnown(known, null)).toEqual([]);
+    expect(selectedFromKnown(known, undefined)).toEqual([]);
+  });
+});
+
+describe("withCreated", () => {
+  it("simple: el valor pasa a ser el creado", () => {
+    expect(withCreated("a", "nuevo", false)).toBe("nuevo");
+    expect(withCreated(null, "nuevo", false)).toBe("nuevo");
+  });
+
+  it("múltiple: lo agrega al final y nunca lo quita si ya estaba", () => {
+    expect(withCreated(["a"], "nuevo", true)).toEqual(["a", "nuevo"]);
+    expect(withCreated(["nuevo", "a"], "nuevo", true)).toEqual(["nuevo", "a"]);
+    expect(withCreated(null, "nuevo", true)).toEqual(["nuevo"]);
+  });
+});
+
+describe("createLoadSequencer", () => {
+  it("cada start aborta el pedido anterior y lo vuelve viejo", () => {
+    const seq = createLoadSequencer();
+    const first = seq.start();
+    expect(first.isCurrent()).toBe(true);
+    const second = seq.start();
+    expect(first.signal.aborted).toBe(true);
+    expect(first.isCurrent()).toBe(false);
+    expect(second.signal.aborted).toBe(false);
+    expect(second.isCurrent()).toBe(true);
+  });
+
+  it("cancel aborta el pedido en curso sin empezar otro", () => {
+    const seq = createLoadSequencer();
+    const req = seq.start();
+    seq.cancel();
+    expect(req.signal.aborted).toBe(true);
+    expect(req.isCurrent()).toBe(false);
+    expect(() => seq.cancel()).not.toThrow();
+  });
+});

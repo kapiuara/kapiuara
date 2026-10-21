@@ -34,6 +34,14 @@ import {
   type IndexedOption,
   SELECT_MENU_PLACEMENT
 } from "./selectLogic";
+import {
+  createLoadSequencer,
+  mergeKnownOptions,
+  selectedFromKnown,
+  showCreateOption,
+  withCreated,
+  type CapyKnownOptions
+} from "./asyncSelectLogic";
 import { useCapyField } from "./CapyField";
 import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import "./CapySelect.css";
@@ -78,8 +86,14 @@ export type CapySelectProps<T = unknown, V extends string = string> = CapySelect
 
 /** Props comunes a ambos modos. */
 export interface CapySelectBaseProps<T = unknown> {
-  /** Opciones (`{ value, label }`) o grupos (`{ label, options }`). */
-  options: CapySelectEntry<T>[];
+  /** Opciones (`{ value, label }`) o grupos (`{ label, options }`). Con `loadOptions`, lista inicial para la búsqueda vacía. */
+  options?: CapySelectEntry<T>[];
+  /** Carga async de opciones según lo tipeado (reemplaza al filtro local); se aborta con `signal` si queda vieja. */
+  loadOptions?: (query: string, context: { signal: AbortSignal }) => Promise<CapySelectEntry<T>[]>;
+  /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 300 */
+  loadDelay?: number;
+  /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. */
+  onCreate?: (text: string) => CapySelectOption<T> | void | Promise<CapySelectOption<T> | void>;
   /** Filtrar tipeando. Default `true`. */
   searchable?: boolean;
   /** Muestra el botón de limpiar cuando hay valor. */
@@ -120,6 +134,13 @@ export interface CapySelectBaseProps<T = unknown> {
 const MENU_GAP = 6;
 /** Ventana para acumular teclas del typeahead, en ms. */
 const TYPEAHEAD_MS = 500;
+/** `options` omitido: referencia estable (no invalida los memos en cada render). */
+const NO_OPTIONS: never[] = [];
+/** Valor interno de la opción "Crear …" (nunca se emite: elegirla llama a `onCreate`). */
+const CREATE_VALUE = "\u0000capysel-create";
+
+/** Resultado de la última carga async: para qué búsqueda y si falló. */
+type AsyncResult<T> = { query: string; entries: CapySelectEntry<T>[]; error: boolean };
 
 /** Clases del contenedor. Pura y exportada para testear. */
 export const selectClasses = ({
@@ -158,6 +179,10 @@ export type CapySelectLabels = {
   placeholder: string;
   noOptions: string;
   loading: string;
+  /** Mensaje cuando `loadOptions` falla. */
+  loadError: string;
+  /** Prefijo de la opción que crea un valor nuevo ("Crear “Medicina”"). */
+  create: string;
 };
 
 export const DEFAULT_SELECT_LABELS: CapySelectLabels = {
@@ -165,13 +190,18 @@ export const DEFAULT_SELECT_LABELS: CapySelectLabels = {
   remove: "Quitar",
   placeholder: "Seleccionar…",
   noOptions: "Sin opciones",
-  loading: "Cargando…"
+  loading: "Cargando…",
+  loadError: "No se pudieron cargar las opciones",
+  create: "Crear"
 };
 
 /** Select de Suave: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA. */
 export const CapySelect = <T = unknown, V extends string = string>(props: CapySelectProps<T, V>) => {
   const {
-    options,
+    options = NO_OPTIONS as CapySelectEntry<T>[],
+    loadOptions,
+    loadDelay = 300,
+    onCreate,
     value: valueProp,
     defaultValue,
     multiple = false,
@@ -248,19 +278,93 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     timer: undefined
   });
 
-  const selected = useMemo(() => selectedOptions(options, current), [options, current]);
-  const filtered = useMemo(
-    () => (searchable ? filterOptions(options, query) : options),
-    [options, query, searchable]
+  const isAsync = loadOptions !== undefined;
+  const trimmed = query.trim();
+  const showMenu = open && !disabled;
+
+  // Caché de opciones conocidas (options, cargadas y creadas): el label del valor sobrevive aunque la
+  // opción ya no esté en la lista. Solo en modo async / creatable; el select común resuelve desde `options`.
+  const tracksKnown = isAsync || onCreate !== undefined;
+  const [cache, setCache] = useState<CapyKnownOptions<T>>(() => new Map());
+  const known = useMemo(() => mergeKnownOptions(cache, options), [cache, options]);
+  useEffect(() => {
+    if (tracksKnown) setCache((prev) => mergeKnownOptions(prev, options));
+  }, [tracksKnown, options]);
+
+  // Async: búsqueda vacía con `options` → se muestran tal cual; si no, se carga (con debounce).
+  const needsLoad = isAsync && (trimmed !== "" || options.length === 0);
+  const [asyncResult, setAsyncResult] = useState<AsyncResult<T> | null>(null);
+  const [sequencer] = useState(createLoadSequencer);
+  const hasResult = asyncResult?.query === trimmed;
+  const asyncLoading = needsLoad && showMenu && !hasResult;
+  const loadError = needsLoad && hasResult && asyncResult.error;
+  const isLoading = loading || asyncLoading;
+
+  const selected = useMemo(
+    () => (tracksKnown ? selectedFromKnown(known, current) : selectedOptions(options, current)),
+    [tracksKnown, known, options, current]
   );
-  const flat = useMemo(() => flattenOptions(filtered), [filtered]);
+  const filtered = useMemo(() => {
+    if (needsLoad) return hasResult ? asyncResult.entries : [];
+    if (isAsync) return options;
+    return searchable ? filterOptions(options, query) : options;
+  }, [needsLoad, hasResult, asyncResult, isAsync, options, searchable, query]);
+  const canCreate = onCreate !== undefined && searchable && !isLoading && showCreateOption(filtered, query);
+  // La opción "Crear …" va última en la lista aplanada: tiene índice propio para teclado y aria-activedescendant.
+  const createOption = useMemo<CapySelectOption<T> | null>(
+    () => (canCreate ? { value: CREATE_VALUE, label: `${tx.create} “${trimmed}”` } : null),
+    [canCreate, tx.create, trimmed]
+  );
+  const flat = useMemo(
+    () => (createOption ? [...flattenOptions(filtered), createOption] : flattenOptions(filtered)),
+    [filtered, createOption]
+  );
   const rows = useMemo(() => indexEntries(filtered), [filtered]);
   const active = activeIndex >= 0 && activeIndex < flat.length ? activeIndex : -1;
 
-  const showMenu = open && !disabled;
   const hasValue = selected.length > 0;
   const showQuery = searchable && query !== "";
-  const message = loading ? loadingMessage : flat.length === 0 ? noOptionsMessage : null;
+  const message = isLoading
+    ? loadingMessage
+    : loadError
+      ? tx.loadError
+      : flat.length === 0
+        ? noOptionsMessage
+        : null;
+
+  // Último `loadOptions` sin re-disparar el debounce cuando el padre pasa funciones inline.
+  const loadRef = useRef(loadOptions);
+  useEffect(() => {
+    loadRef.current = loadOptions;
+  });
+
+  // Async: carga con debounce; solo el último pedido escribe (los anteriores se abortan al empezar otro).
+  useEffect(() => {
+    if (!needsLoad || !showMenu || hasResult) return;
+    const timer = setTimeout(() => {
+      const load = loadRef.current;
+      if (!load) return;
+      const request = sequencer.start();
+      load(trimmed, { signal: request.signal }).then(
+        (entries) => {
+          if (!request.isCurrent()) return;
+          setCache((prev) => mergeKnownOptions(prev, entries));
+          setAsyncResult({ query: trimmed, entries, error: false });
+          setActiveIndex(nextActiveIndex(-1, "first", flattenOptions(entries)));
+        },
+        () => {
+          if (request.isCurrent()) setAsyncResult({ query: trimmed, entries: [], error: true });
+        }
+      );
+    }, loadDelay);
+    return () => clearTimeout(timer);
+  }, [needsLoad, showMenu, hasResult, trimmed, loadDelay, sequencer]);
+
+  // Al cerrar o desmontar se aborta el pedido en curso.
+  useEffect(() => {
+    if (!showMenu) sequencer.cancel();
+    return () => sequencer.cancel();
+  }, [showMenu, sequencer]);
 
   const focusControl = () => (searchable ? inputRef.current : comboRef.current)?.focus();
 
@@ -299,22 +403,51 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     setActiveIndex(initialActiveIndex(flat, currentValues, edge));
   };
 
+  // Tras elegir: simple cierra; múltiple sigue abierto con la búsqueda limpia para elegir otra.
+  const afterPick = (optionValue: string | null) => {
+    if (multiple) {
+      setQuery("");
+      setActiveIndex(
+        optionValue === null ? -1 : initialActiveIndex(flattenOptions(options), [optionValue], "selected")
+      );
+      inputRef.current?.focus();
+    } else {
+      closeMenu();
+    }
+  };
+
+  // Valor más reciente para el `onCreate` async (el render que lo lanzó puede haber quedado viejo).
+  const currentRef = useRef(current);
+  useEffect(() => {
+    currentRef.current = current;
+  });
+
+  const create = (text: string) => {
+    const finish = (created: CapySelectOption<T> | void) => {
+      if (created) {
+        setCache((prev) => mergeKnownOptions(prev, [created]));
+        commit(withCreated(currentRef.current, created.value, multiple));
+      }
+      afterPick(created ? created.value : null);
+    };
+    const result = onCreate?.(text);
+    if (result instanceof Promise) void result.then(finish);
+    else finish(result);
+  };
+
   const choose = (option: CapySelectOption<T>) => {
     if (option.disabled) return;
+    if (option === createOption) {
+      create(trimmed);
+      return;
+    }
     const next = toggleValue(current, option.value, multiple);
     if (!multiple && next === current) {
       closeMenu();
       return;
     }
     commit(next);
-    if (multiple) {
-      // Múltiple: el menú sigue abierto y la búsqueda se limpia para elegir otra.
-      setQuery("");
-      setActiveIndex(initialActiveIndex(flattenOptions(options), [option.value], "selected"));
-      inputRef.current?.focus();
-    } else {
-      closeMenu();
-    }
+    afterPick(option.value);
   };
 
   const removeValue = (optionValue: string) => {
@@ -388,7 +521,10 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
   const handleInputChange = (text: string) => {
     setQuery(text);
     setOpen(true);
-    setActiveIndex(nextActiveIndex(-1, "first", flattenOptions(filterOptions(options, text))));
+    // Async: la lista llega con la carga (que fija la activa); sin coincidencias, la activa es "Crear …".
+    const visible = isAsync ? [] : filterOptions(options, text);
+    const creatable = onCreate !== undefined && !isAsync && showCreateOption(visible, text);
+    setActiveIndex(nextActiveIndex(-1, "first", [...flattenOptions(visible), ...(creatable ? [{}] : [])]));
   };
 
   const handleTypeahead = (key: string) => {
@@ -503,6 +639,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
           "capysel__opt",
           isActive && "capysel__opt--active",
           isSelected && "capysel__opt--selected",
+          option === createOption && "capysel__opt--create",
           option.disabled && "capysel__opt--disabled"
         ]
           .filter(Boolean)
@@ -512,7 +649,9 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
         }}
         onClick={() => choose(option)}
       >
-        <span className="capysel__opt-body">{renderOption ? renderOption(option) : option.label}</span>
+        <span className="capysel__opt-body">
+          {renderOption && option !== createOption ? renderOption(option) : option.label}
+        </span>
         {isSelected && <Check className="capysel__check" size={15} strokeWidth={2.4} aria-hidden="true" />}
       </li>
     );
@@ -534,7 +673,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
     "aria-activedescendant": showMenu && active >= 0 ? optionId(active) : undefined,
     "aria-label": ariaLabel,
     "aria-disabled": disabled || undefined,
-    "aria-busy": loading || undefined
+    "aria-busy": isLoading || undefined
   };
 
   const placeholderNode = !hasValue && !showQuery && (
@@ -615,7 +754,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
         {displayLabel(selected, placeholder)}
       </span>
 
-      {loading && <span className="capysel__spinner capy-spinner capy-spinner--sm" aria-hidden="true" />}
+      {isLoading && <span className="capysel__spinner capy-spinner capy-spinner--sm" aria-hidden="true" />}
       {clearable && hasValue && !disabled && (
         <button
           type="button"
@@ -654,9 +793,9 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
               aria-multiselectable={multiple || undefined}
               aria-label={ariaLabel}
               className="capysel__list"
-              hidden={flat.length === 0 || loading}
+              hidden={flat.length === 0 || isLoading}
             >
-              {!loading &&
+              {!isLoading &&
                 rows.map((row) =>
                   row.kind === "option" ? (
                     renderItem(row.item)
@@ -671,6 +810,7 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
                     </li>
                   )
                 )}
+              {createOption && renderItem({ option: createOption, index: flat.length - 1 })}
             </ul>
             {message && (
               <div className="capysel__status" role="status" aria-live="polite">
