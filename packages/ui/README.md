@@ -108,6 +108,10 @@ import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
 extrae a `suave.css`; los `.js` de `dist/` no contienen imports de CSS.
 
+## React Server Components
+
+Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (`*Logic`, helpers de clases) no lleva la directiva y se puede usar en el servidor. El build falla si un módulo que importa `react` queda sin ella.
+
 ## Tree-shaking
 
 El build de la librería emite un módulo por archivo fuente (`preserveModules`, raíz `src/`), con su `.d.ts`
