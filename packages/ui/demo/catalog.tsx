@@ -33,7 +33,7 @@ import { TypographyDemo } from "./views/TypographyDemo";
 import { TabsBreadcrumbDemo } from "./views/TabsBreadcrumbDemo";
 import { ProgressDemo } from "./views/ProgressDemo";
 import { CardDemo } from "./views/CardDemo";
-import { DisplayDemo } from "./views/DisplayDemo";
+import { DisplayDemo, FilesCommentsDemo } from "./views/DisplayDemo";
 import { PaginationDemo } from "./views/PaginationDemo";
 import { AccordionDemo } from "./views/AccordionDemo";
 import { TreeDemo } from "./views/TreeDemo";
@@ -166,7 +166,8 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "stat-timeline", label: "Stat y timeline", render: () => <DisplayDemo /> },
       { id: "descripcion-tag", label: "Descripción y tags", render: () => <DescriptionTagDemo /> },
-      { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> }
+      { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> },
+      { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> }
     ]
   },
   {

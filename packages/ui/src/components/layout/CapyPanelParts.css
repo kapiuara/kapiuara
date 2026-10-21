@@ -1,0 +1,19 @@
+/* CapyPanelItem con ícono: ícono + texto a la izquierda, `trailing` a la derecha. */
+.capy-suave {
+  .capy-ctxitem__lead {
+    display: flex;
+    align-items: center;
+    gap: var(--capy-space-4);
+    min-width: 0;
+  }
+  .capy-ctxitem__icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .capy-ctxitem__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

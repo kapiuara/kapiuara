@@ -1,0 +1,65 @@
+// Fechas para mostrar: relativa ("hace 5 minutos"), absoluta ("12 mar 2026") y el valor ISO del
+// atributo `dateTime` de `<time>`. Pura.
+
+const SECOND = 1000;
+const MINUTE = 60 * SECOND;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const WEEK = 7 * DAY;
+const MONTH = 30 * DAY;
+const YEAR = 365 * DAY;
+
+const formatters = new Map<string, Intl.RelativeTimeFormat>();
+const formatterFor = (locale: string) => {
+  let f = formatters.get(locale);
+  if (!f) {
+    f = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+    formatters.set(locale, f);
+  }
+  return f;
+};
+
+const timeOf = (date: Date | string): number => (typeof date === "string" ? new Date(date) : date).getTime();
+
+/**
+ * Valor del atributo `dateTime` de `<time>`: ISO para un `Date`, el string tal cual; `null` si la
+ * fecha es inválida (`toISOString` lanza con un `Date` inválido y tumbaría el render).
+ */
+export const isoDateTime = (date: Date | string): string | null => {
+  if (!Number.isFinite(timeOf(date))) return null;
+  return typeof date === "string" ? date : date.toISOString();
+};
+
+/**
+ * Fecha relativa a `now` con `Intl.RelativeTimeFormat` ("ahora", "hace 5 minutos", "ayer",
+ * "hace 2 semanas", "dentro de 10 minutos"…). Acepta `Date` o string parseable; una fecha inválida
+ * devuelve "". Trunca en vez de redondear: 59,5 minutos es "hace 59 minutos", nunca "hace 60 minutos".
+ */
+export const formatRelativeTime = (date: Date | string, now: Date = new Date(), locale = "es"): string => {
+  const time = timeOf(date);
+  if (!Number.isFinite(time)) return "";
+  const diff = time - now.getTime();
+  const abs = Math.abs(diff);
+  const rtf = formatterFor(locale);
+  if (abs < MINUTE) return rtf.format(0, "second");
+  if (abs < HOUR) return rtf.format(Math.trunc(diff / MINUTE), "minute");
+  if (abs < DAY) return rtf.format(Math.trunc(diff / HOUR), "hour");
+  if (abs < WEEK) return rtf.format(Math.trunc(diff / DAY), "day");
+  if (abs < MONTH) return rtf.format(Math.trunc(diff / WEEK), "week");
+  if (abs < YEAR) return rtf.format(Math.trunc(diff / MONTH), "month");
+  return rtf.format(Math.trunc(diff / YEAR), "year");
+};
+
+/**
+ * Fecha absoluta con `Intl.DateTimeFormat` (default `{ dateStyle: "medium" }`: "12 mar 2026").
+ * Acepta `Date` o string parseable; una fecha inválida devuelve "".
+ */
+export const formatDate = (
+  date: Date | string,
+  locale = "es",
+  options: Intl.DateTimeFormatOptions = { dateStyle: "medium" }
+): string => {
+  const time = timeOf(date);
+  if (!Number.isFinite(time)) return "";
+  return new Intl.DateTimeFormat(locale, options).format(time);
+};

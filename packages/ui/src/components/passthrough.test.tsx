@@ -5,6 +5,8 @@ import { renderSuave } from "../test/renderSuave";
 import { CapyAnnotation } from "./display/CapyAnnotation";
 import { CapyDescriptionList } from "./display/CapyDescriptionList";
 import { CapyTimeline } from "./display/CapyTimeline";
+import { CapyComment } from "./display/CapyComment";
+import { CapyFileItem, CapyFileList } from "./display/CapyFileItem";
 import { CapyBulkBar } from "./feedback/CapyBulkBar";
 import { CapyCountdown } from "./feedback/CapyCountdown";
 import { CapyOfflineBanner } from "./feedback/CapyOfflineBanner";
@@ -728,6 +730,28 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
         Ítem
       </CapyPanelItem>,
       "capy-ctxitem"
+    ],
+    [
+      "CapyPanelItem con icon",
+      <CapyPanelItem key="x" {...native} icon={<svg />}>
+        Ítem
+      </CapyPanelItem>,
+      "capy-ctxitem"
+    ],
+    ["CapyComment", <CapyComment key="x" {...native} author="Ana" body="Hola" />, "capy-comment"],
+    [
+      "CapyFileList",
+      <CapyFileList key="x" {...native}>
+        <li>a</li>
+      </CapyFileList>,
+      "capy-filelist"
+    ],
+    [
+      "CapyFileItem",
+      <ul key="x">
+        <CapyFileItem {...native} name="a.pdf" />
+      </ul>,
+      "capy-file"
     ],
     [
       "CapyCollapsiblePanelStripItem",

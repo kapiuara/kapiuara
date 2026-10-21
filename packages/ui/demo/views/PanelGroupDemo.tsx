@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { FileText, GraduationCap } from "lucide-react";
+import { FilePlus2, FileText, GraduationCap, Inbox, ListChecks } from "lucide-react";
+import { CapyBadge } from "@capy/ui";
+import { CapyPanelItem, CapyPanelList } from "../../src/components/layout/CapyPanelParts";
 import { CapyPanelGroup } from "../../src/components/navigation/CapyPanelGroup";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -7,6 +9,7 @@ import { DemoPage } from "./DemoPage";
 export const PanelGroupDemo = () => {
   const [estado, setEstado] = useState("acta-todas");
   const [mesasOpen, setMesasOpen] = useState(false);
+  const [seccion, setSeccion] = useState("inicio");
 
   const item = (id: string, label: string, count: number) => ({ id, label, count });
 
@@ -70,6 +73,43 @@ export const PanelGroupDemo = () => {
         <p className="capy-muted" style={{ marginTop: 8 }}>
           Seleccionado: {estado} · Mesas de Examen {mesasOpen ? "abierto" : "cerrado"} (controlado)
         </p>
+      </DemoCard>
+
+      <DemoCard title="CapyPanelItem · con ícono">
+        <aside
+          className="capy-ctxpanel"
+          aria-label="Navegación de trámites"
+          style={{ maxWidth: 300, height: "auto" }}
+        >
+          <CapyPanelList>
+            <CapyPanelItem
+              active={seccion === "inicio"}
+              icon={<Inbox size={15} strokeWidth={2} />}
+              trailing={
+                <CapyBadge variant="primary" size="sm">
+                  4
+                </CapyBadge>
+              }
+              onClick={() => setSeccion("inicio")}
+            >
+              Mi trabajo
+            </CapyPanelItem>
+            <CapyPanelItem
+              active={seccion === "listado"}
+              icon={<ListChecks size={15} strokeWidth={2} />}
+              onClick={() => setSeccion("listado")}
+            >
+              Todos los trámites
+            </CapyPanelItem>
+            <CapyPanelItem
+              active={seccion === "nuevo"}
+              icon={<FilePlus2 size={15} strokeWidth={2} />}
+              onClick={() => setSeccion("nuevo")}
+            >
+              Nuevo trámite
+            </CapyPanelItem>
+          </CapyPanelList>
+        </aside>
       </DemoCard>
     </DemoPage>
   );

@@ -60,6 +60,18 @@ export const CapyToastContainer = ({
               <Icon size={18} strokeWidth={2.2} color={color} />
             </span>
             <span className="capy-toast__msg">{t.message}</span>
+            {t.action && (
+              <button
+                type="button"
+                className="capy-toast__action"
+                onClick={() => {
+                  t.action?.onClick();
+                  toastStore.dismiss(t.id);
+                }}
+              >
+                {t.action.label}
+              </button>
+            )}
             <button
               type="button"
               className="capy-toast__x"
