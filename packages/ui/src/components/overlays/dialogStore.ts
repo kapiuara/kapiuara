@@ -26,7 +26,7 @@ export type CapyAlertOptions = {
   /** success · error · info (default) · warning: define ícono y color. */
   variant?: CapyAlertDialogVariant;
   /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
-  confirmLabel?: string;
+  acceptLabel?: string;
 };
 
 /** Pedido en la cola del host: uno por llamada a `capyConfirm`/`capyAlert`. */
@@ -61,7 +61,10 @@ export type CapyDialogStore = {
   confirm: (options: CapyConfirmOptions) => Promise<boolean>;
   /** Encola un aviso: se resuelve al cerrarse. */
   alert: (options: CapyAlertOptions) => Promise<void>;
-  /** Resuelve la cabeza de la cola (si `id` coincide) y pasa al siguiente. */
+  /**
+   * Resuelve la cabeza de la cola (si `id` coincide) y pasa al siguiente. `confirmed` es la
+   * respuesta de una confirmación; en un aviso se ignora (siempre resuelve `undefined`).
+   */
   settle: (id: number, confirmed: boolean) => void;
   /** Abre una carga bloqueante. */
   loading: (message?: string) => CapyLoadingHandle;
@@ -71,13 +74,21 @@ export type CapyDialogStore = {
 
 type Pending = { request: CapyDialogRequest; resolve: (confirmed: boolean) => void };
 
-/** Store imperativo e inmutable (compatible con `useSyncExternalStore`). Pura: testeable. */
+/** Avisa (una vez por store) que se encoló un diálogo sin ningún host que lo muestre. */
+const NO_HOST_WARNING =
+  "capyConfirm/capyAlert: no hay ningún CapyDialogHost montado. El diálogo queda en cola hasta que se monte uno.";
+
+/**
+ * Store imperativo para `useSyncExternalStore`: guarda estado mutable en un closure (cola de
+ * diálogos y cargas abiertas) y emite snapshots inmutables. Sin DOM ni React: testeable.
+ */
 export const createDialogStore = (): CapyDialogStore => {
   let queue: readonly Pending[] = [];
   let loadings: ReadonlyArray<{ id: number; message: string | undefined }> = [];
   let seq = 0;
   let snapshot: CapyDialogSnapshot = { dialog: null, loading: null };
   const listeners = new Set<() => void>();
+  let warnedNoHost = false;
 
   const commit = () => {
     const top = loadings[loadings.length - 1];
@@ -90,6 +101,10 @@ export const createDialogStore = (): CapyDialogStore => {
 
   const enqueue = (request: CapyDialogRequest, resolve: (confirmed: boolean) => void) => {
     queue = [...queue, { request, resolve }];
+    if (listeners.size === 0 && !warnedNoHost) {
+      warnedNoHost = true;
+      console.warn(NO_HOST_WARNING);
+    }
     commit();
   };
 
@@ -97,8 +112,9 @@ export const createDialogStore = (): CapyDialogStore => {
     const head = queue[0];
     if (!head || head.request.id !== id) return;
     queue = queue.slice(1);
-    commit();
+    // Primero se resuelve: un suscriptor que lanza en el aviso no puede perder la respuesta.
     head.resolve(confirmed);
+    commit();
   };
 
   const loading: CapyDialogStore["loading"] = (message) => {

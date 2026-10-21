@@ -451,7 +451,12 @@ const ImperativeDemo = () => {
   };
 
   const notify = async () => {
-    await capyAlert({ title: "No se pudo guardar", message: "Revisa la conexión.", variant: "error" });
+    await capyAlert({
+      title: "No se pudo guardar",
+      message: "Revisa la conexión.",
+      variant: "error",
+      acceptLabel: "Entendido"
+    });
     setLast("capyAlert → cerrado");
   };
 
