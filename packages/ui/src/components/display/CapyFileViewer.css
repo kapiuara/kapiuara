@@ -1,0 +1,85 @@
+/* CapyFileViewer: barra con nombre y acciones + área del documento. */
+.capy-suave {
+  .capy-file-viewer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--capy-border);
+    border-radius: var(--capy-radius-md);
+    background: var(--capy-card);
+    color: var(--capy-ink);
+  }
+  .capy-file-viewer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--capy-space-4);
+    padding: var(--capy-space-3) var(--capy-space-4) var(--capy-space-3) var(--capy-space-6);
+    border-bottom: 1px solid var(--capy-line);
+    background: var(--capy-surface);
+  }
+  .capy-file-viewer__name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--capy-fs-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .capy-file-viewer__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--capy-space-2);
+  }
+  .capy-file-viewer__actions a,
+  .capy-file-viewer__fallback a {
+    text-decoration: none;
+  }
+  .capy-file-viewer__body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .capy-file-viewer--pdf .capy-file-viewer__body,
+  .capy-file-viewer--text .capy-file-viewer__body {
+    height: var(--capy-file-viewer-h, min(70vh, 640px));
+  }
+  .capy-file-viewer__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .capy-file-viewer__img {
+    display: block;
+    max-width: 100%;
+    max-height: var(--capy-file-viewer-h, min(70vh, 640px));
+    object-fit: contain;
+  }
+  .capy-file-viewer__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--capy-space-3);
+    height: 100%;
+    padding: var(--capy-space-12) var(--capy-space-8);
+    text-align: center;
+  }
+  .capy-file-viewer__fallback-icon {
+    color: var(--capy-muted);
+  }
+  .capy-file-viewer__fallback-name {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .capy-file-viewer__fallback-text {
+    margin: 0;
+    color: var(--capy-ink-3);
+    font-size: var(--capy-fs-sm);
+  }
+}

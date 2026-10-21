@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createDialogStore } from "./dialogStore";
+import { confirmErrorMessage, createDialogStore } from "./dialogStore";
 
 describe("createDialogStore · cola de diálogos", () => {
   it("muestra un diálogo por vez, en orden FIFO", () => {
@@ -216,5 +216,108 @@ describe("createDialogStore · carga", () => {
       })
     ).rejects.toThrow("sync");
     expect(store.getSnapshot().loading).toBeNull();
+  });
+});
+
+describe("createDialogStore · un diálogo cierra las cargas", () => {
+  it.each(["confirm", "alert"] as const)("abrir un %s cierra todas las cargas abiertas", (kind) => {
+    const store = createDialogStore();
+    const a = store.loading("A");
+    store.loading("B");
+    void store[kind]({ title: "Listo" });
+    expect(store.getSnapshot().loading).toBeNull();
+    // Los handles de cargas cerradas quedan sin efecto.
+    a.update("Tarde");
+    a.close();
+    expect(store.getSnapshot().loading).toBeNull();
+    expect(store.getSnapshot().dialog?.options.title).toBe("Listo");
+  });
+
+  it("loading → tarea → aviso de éxito no deja ninguna carga (y run cierra sin efecto)", async () => {
+    const store = createDialogStore();
+    let done!: Promise<void>;
+    await store.run(async () => {
+      done = store.alert({ title: "Guardado", variant: "success" });
+    });
+    expect(store.getSnapshot().loading).toBeNull();
+    expect(store.getSnapshot().dialog?.options.title).toBe("Guardado");
+    store.settle(store.getSnapshot().dialog!.id, false);
+    await expect(done).resolves.toBeUndefined();
+  });
+
+  it("run sigue abierto (oculto) durante un confirm encolado en su tarea y vuelve al responderlo", async () => {
+    const store = createDialogStore();
+    let saved = false;
+    const done = store.run(async () => {
+      const ok = store.confirm({ title: "¿Guardar?" });
+      expect(store.getSnapshot().loading).toEqual({ message: "Guardando…" });
+      store.settle(store.getSnapshot().dialog!.id, true);
+      if (await ok) {
+        expect(store.getSnapshot().loading).toEqual({ message: "Guardando…" });
+        saved = true;
+      }
+    }, "Guardando…");
+    await done;
+    expect(saved).toBe(true);
+    expect(store.getSnapshot().loading).toBeNull();
+  });
+
+  it("closeAll también cierra la carga de un run en curso; el finally de run cierra sin efecto", async () => {
+    const store = createDialogStore();
+    let finish: () => void = () => {};
+    const done = store.run(new Promise<void>((r) => (finish = r)), "Guardando…");
+    void store.alert({ title: "Error" });
+    store.closeAll();
+    expect(store.getSnapshot()).toEqual({ dialog: null, loading: null });
+    finish();
+    await done;
+    expect(store.getSnapshot().loading).toBeNull();
+  });
+
+  it("una carga abierta con un diálogo visible queda en el snapshot y sigue tras cerrarlo", () => {
+    const store = createDialogStore();
+    void store.confirm({ title: "¿Seguir?" });
+    const h = store.loading("Procesando…");
+    expect(store.getSnapshot().loading).toEqual({ message: "Procesando…" });
+    store.settle(store.getSnapshot().dialog!.id, true);
+    expect(store.getSnapshot().dialog).toBeNull();
+    expect(store.getSnapshot().loading).toEqual({ message: "Procesando…" });
+    h.close();
+    expect(store.getSnapshot().loading).toBeNull();
+  });
+});
+
+describe("createDialogStore · closeAll", () => {
+  it("resuelve la cola como cerrada (confirm false, alert undefined) y cierra las cargas", async () => {
+    const store = createDialogStore();
+    const yes = store.confirm({ title: "A" });
+    const info = store.alert({ title: "B" });
+    const h = store.loading("C");
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.closeAll();
+    await expect(yes).resolves.toBe(false);
+    await expect(info).resolves.toBeUndefined();
+    expect(store.getSnapshot()).toEqual({ dialog: null, loading: null });
+    expect(listener).toHaveBeenCalledTimes(1);
+    h.close();
+    store.closeAll();
+    expect(listener).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("confirmErrorMessage", () => {
+  it.each([
+    [new Error("Sin conexión"), "Sin conexión"],
+    ["Fallo del servidor", "Fallo del servidor"],
+    [404, null],
+    [{ message: "x" }, null],
+    [Object.create(null) as unknown, null],
+    [new Error(""), null],
+    [undefined, null],
+    [null, null],
+    ["", null]
+  ] as const)("%s → %s", (error, expected) => {
+    expect(confirmErrorMessage(error)).toBe(expected);
   });
 });

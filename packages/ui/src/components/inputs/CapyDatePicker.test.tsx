@@ -130,6 +130,18 @@ describe("CapyDatePicker (DOM)", () => {
     expect(screen.getByRole("gridcell", { name: "lunes 19 de octubre de 2026" })).toHaveFocus();
   });
 
+  it("minuteStep reduce la columna de minutos y elegir uno arma la hora", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderSuave(
+      <CapyDatePicker aria-label="Hora" mode="time" minuteStep={15} onChange={onChange} />
+    );
+    await openWithButton(user);
+    const minutes = container.querySelectorAll(".capy-dp__time-col:last-child .capy-dp__time-opt");
+    expect([...minutes].map((m) => m.textContent)).toEqual(["00", "15", "30", "45"]);
+    await user.click(minutes[2]!);
+    expect((onChange.mock.lastCall?.[0] as Date).getMinutes()).toBe(30);
+  });
+
   it("no tiene violaciones de axe con el calendario abierto", async () => {
     const { user, container } = renderSuave(<Owner />);
     await openWithButton(user);

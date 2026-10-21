@@ -27,6 +27,13 @@ export { CapyDivider, dividerClasses } from "./CapyDivider";
 export type { CapyDividerOrientation, CapyDividerProps } from "./CapyDivider";
 export { CapyAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./CapyAccountMenu";
 export type { CapyAccountMenuProps, CapyAccountMenuUser, CapyAccountMenuLabels } from "./CapyAccountMenu";
+export { CapyNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./CapyNotificationBell";
+export type {
+  CapyNotification,
+  CapyNotificationBellLabels,
+  CapyNotificationBellProps
+} from "./CapyNotificationBell";
+export { NOTIFICATION_BELL_PLACEMENT, bellTriggerLabel } from "./notificationBellLogic";
 export { CapyAccessCard } from "./CapyAccessCard";
 export type { CapyAccessCardProps } from "./CapyAccessCard";
 export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";

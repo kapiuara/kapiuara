@@ -4,6 +4,7 @@ import {
   formatValue,
   formDateValue,
   hasCalendar,
+  minuteOptions,
   hasTime,
   maskInput,
   pad,
@@ -50,6 +51,8 @@ export type CapyDatePickerProps = {
   "aria-label"?: string;
   /** Textos del calendario (meses, días, botones). */
   labels?: Partial<CapyCalendarLabels>;
+  /** Paso de la columna de minutos (`15` → 00, 15, 30, 45). Tipear sigue aceptando cualquier minuto. @default 1 */
+  minuteStep?: number;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
@@ -63,7 +66,6 @@ const DEFAULT_PLACEHOLDER: Record<CapyDatePickerMode, string> = {
 };
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
-const MINUTES = Array.from({ length: 60 }, (_, m) => m);
 
 /**
  * Date picker propio (sin librería): calendario + hora, Suave y dark-aware.
@@ -84,6 +86,7 @@ export const CapyDatePicker = ({
   style,
   "aria-label": ariaLabel,
   labels,
+  minuteStep = 1,
   ref,
   onBlur: onBlurProp
 }: CapyDatePickerProps) => {
@@ -299,7 +302,7 @@ export const CapyDatePicker = ({
                   ))}
                 </div>
                 <div className="capy-dp__time-col">
-                  {MINUTES.map((m) => (
+                  {minuteOptions(minuteStep, sel?.getMinutes()).map((m) => (
                     <button
                       key={m}
                       type="button"
