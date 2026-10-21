@@ -11,11 +11,23 @@ deprecados: TypeScript marca cada uso a migrar.
   (`{ update, close }`, más `capyLoading.run(tarea, message?)`), mostrados por `CapyDialogHost` (se monta una vez;
   cola FIFO; la carga se oculta mientras haya un diálogo visible; `console.warn` si se encola sin host). El aviso
   usa `acceptLabel`. Nueva clave de textos `dialog`. `CapyConfirm.css` suma los íconos `info` y `error`.
+- Diálogos a la par de SweetAlert: abrir `capyConfirm`/`capyAlert` cierra las cargas abiertas (ya no se ocultan
+  hasta vaciar la cola); `capyConfirm({ onConfirm })` corre una acción asíncrona con spinner en el botón y deja el
+  error adentro para reintentar; `capyCloseDialogs()` resuelve la cola como cerrada y cierra las cargas;
+  `CapyConfirm` suma las variantes `info` y `question` (labels "Aceptar" / "Sí"), las props `loading` y `error`, y
+  el label `error` ("No se pudo completar la acción").
 - `CapySelect`: `loadOptions(query, { signal })` + `loadDelay` (búsqueda remota con debounce y aborto de pedidos
   viejos; un error se reintenta al reabrir) y `onCreate(text)` (opción "Crear", sin reentradas mientras su promesa
   corre). `options` pasa a ser opcional. Labels nuevos: `loadError`, `createError`, `create`.
+- `CapyNotificationBell` (layout): campana con badge de no leídas (`max`, "9+") y panel portaleado con la lista
+  (resaltado de no leídas, fecha relativa, enlaces con `href`), "Marcar todas como leídas", "Ver todas", estados
+  vacío y de carga, y teclado con flechas. Nueva clave de textos `notificationBell`; helpers puros `badgeText`,
+  `relativeTime`, `unreadCount`, `bellTriggerLabel` y `NOTIFICATION_BELL_PLACEMENT`.
 - `pnpm rename-brand <nuevo> [--dry-run]` renombra la marca (`capy`/`Capy`/`CAPY`) en contenido y rutas de todo el
   repo; un test exige que no aparezca con otra capitalización.
+- `CapyFileViewer` (PDF, imagen, texto u otro con descarga; acepta URL o Blob, clave de textos `fileViewer`),
+  `useObjectUrl(blob)` y los helpers `downloadBlob`, `fileNameFromContentDisposition` (RFC 6266), `fileKind` y
+  `fileNameFromUrl`, sin dependencias nuevas.
 
 ### Cambiado: API de selección, ids genéricos y tipos con prefijo (ruptura)
 
