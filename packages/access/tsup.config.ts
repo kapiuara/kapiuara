@@ -17,7 +17,8 @@ export default defineConfig({
     const code = readFileSync(file, "utf8");
     if (!code.startsWith(USE_CLIENT)) writeFileSync(file, `${USE_CLIENT}\n${code}`);
     for (const pure of ["dist/core.js", "dist/nav.js"]) {
-      if (readFileSync(pure, "utf8").includes(USE_CLIENT)) throw new Error(`${pure} no debe llevar "use client"`);
+      if (readFileSync(pure, "utf8").includes(USE_CLIENT))
+        throw new Error(`${pure} no debe llevar "use client"`);
     }
   }
 });
