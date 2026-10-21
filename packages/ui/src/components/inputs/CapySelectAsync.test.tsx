@@ -53,9 +53,9 @@ describe("CapySelect async (loadOptions)", () => {
     expect(combo()).not.toHaveAttribute("aria-busy");
   });
 
-  it('abrir con búsqueda vacía y sin options carga para ""; con options las muestra sin cargar', async () => {
+  it('abrir con búsqueda vacía y sin options carga para ""', async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user, unmount } = renderSuave(
+    const { user } = renderSuave(
       <CapySelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
       fakeTimers()
     );
@@ -64,10 +64,11 @@ describe("CapySelect async (loadOptions)", () => {
     expect(loadOptions).toHaveBeenCalledWith("", expect.anything());
     await act(async () => calls[0]!.resolve([{ value: "a", label: "Artigas" }]));
     expect(optionNames()).toEqual(["Artigas"]);
-    unmount();
+  });
 
-    loadOptions.mockClear();
-    renderSuave(
+  it("abrir con búsqueda vacía y con options las muestra sin cargar", async () => {
+    const { loadOptions } = manualLoader();
+    const { user } = renderSuave(
       <CapySelect
         aria-label="Ciudad"
         loadOptions={loadOptions}
@@ -79,6 +80,38 @@ describe("CapySelect async (loadOptions)", () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(loadOptions).not.toHaveBeenCalled();
     expect(optionNames()).toEqual(["Paysandú"]);
+  });
+
+  it("un error de carga no queda guardado: al cerrar y reabrir se vuelve a cargar", async () => {
+    const { calls, loadOptions } = manualLoader();
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
+      fakeTimers()
+    );
+    await user.click(combo());
+    act(() => vi.advanceTimersByTime(0));
+    await act(async () => calls[0]!.reject(new Error("500")));
+    expect(screen.getByRole("status")).toHaveTextContent("No se pudieron cargar las opciones");
+    await user.keyboard("{Escape}");
+    await user.click(combo());
+    act(() => vi.advanceTimersByTime(0));
+    expect(calls).toHaveLength(2);
+    await act(async () => calls[1]!.resolve([{ value: "a", label: "Artigas" }]));
+    expect(optionNames()).toEqual(["Artigas"]);
+  });
+
+  it("un throw sincrónico de loadOptions va al estado de error (no escapa del timer)", async () => {
+    const loadOptions = vi.fn((): Promise<CapySelectEntry[]> => {
+      throw new Error("boom");
+    });
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
+      fakeTimers()
+    );
+    await user.click(combo());
+    await act(async () => vi.advanceTimersByTime(0));
+    expect(loadOptions).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole("status")).toHaveTextContent("No se pudieron cargar las opciones");
   });
 
   it("una respuesta vieja que llega tarde no pisa la nueva y el pedido viejo se aborta", async () => {
@@ -264,5 +297,96 @@ describe("CapySelect creatable (onCreate)", () => {
     await user.keyboard("Omega");
     expect(screen.getByRole("option", { name: "Crear “Omega”" })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("async + creatable: sin resultados, Crear queda activa y Enter llama onCreate", async () => {
+    const { calls, loadOptions } = manualLoader();
+    const onCreate = vi.fn(() => undefined);
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" loadOptions={loadOptions} onCreate={onCreate} />,
+      fakeTimers()
+    );
+    await user.click(combo());
+    await user.keyboard("nueva");
+    act(() => vi.advanceTimersByTime(300));
+    await act(async () => calls.at(-1)!.resolve([]));
+    const create = screen.getByRole("option", { name: "Crear “nueva”" });
+    expect(combo()).toHaveAttribute("aria-activedescendant", create.id);
+    await user.keyboard("{Enter}");
+    expect(onCreate).toHaveBeenCalledWith("nueva");
+  });
+
+  it("async + creatable: con resultados parciales la activa es la primera opción, no Crear", async () => {
+    const { calls, loadOptions } = manualLoader();
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" loadOptions={loadOptions} onCreate={() => undefined} />,
+      fakeTimers()
+    );
+    await user.click(combo());
+    await user.keyboard("sal");
+    act(() => vi.advanceTimersByTime(300));
+    await act(async () => calls.at(-1)!.resolve([{ value: "slt", label: "Salto" }]));
+    expect(optionNames()).toEqual(["Salto", "Crear “sal”"]);
+    expect(combo()).toHaveAttribute(
+      "aria-activedescendant",
+      screen.getByRole("option", { name: "Salto" }).id
+    );
+  });
+
+  it("onCreate async que falla: muestra createError, conserva lo tipeado y no deja rechazos sin manejar", async () => {
+    const onCreate = vi.fn(() => Promise.reject(new Error("409")));
+    const onChange = vi.fn();
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
+    );
+    await user.click(combo());
+    await user.keyboard("Delta{Enter}");
+    expect(await screen.findByRole("status")).toHaveTextContent("No se pudo crear la opción");
+    expect(combo()).toHaveValue("Delta");
+    expect(onChange).not.toHaveBeenCalled();
+    // Reintentar: la fila Crear sigue disponible.
+    await user.keyboard("{Enter}");
+    expect(onCreate).toHaveBeenCalledTimes(2);
+  });
+
+  it("mientras onCreate async corre: no se reentra, aria-busy y lo tipeado después se conserva", async () => {
+    let resolveCreate: (o: CapySelectOption) => void = () => {};
+    const onCreate = vi.fn(
+      () =>
+        new Promise<CapySelectOption>((resolve) => {
+          resolveCreate = resolve;
+        })
+    );
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" multiple options={options} onCreate={onCreate} />
+    );
+    await user.click(combo());
+    await user.keyboard("Delta");
+    const create = screen.getByRole("option", { name: "Crear “Delta”" });
+    // Dos clicks en el mismo render (antes de que se oculte la fila) y luego Enter: una sola llamada.
+    act(() => {
+      create.click();
+      create.click();
+    });
+    await user.keyboard("{Enter}");
+    expect(onCreate).toHaveBeenCalledTimes(1);
+    expect(combo()).toHaveAttribute("aria-busy", "true");
+    expect(screen.queryByRole("option", { name: /Crear/ })).not.toBeInTheDocument();
+    await user.keyboard("{Backspace}{Backspace}{Backspace}{Backspace}{Backspace}Eps");
+    await act(async () => resolveCreate({ value: "delta", label: "Delta" }));
+    expect(screen.getByRole("button", { name: "Quitar Delta" })).toBeInTheDocument();
+    expect(combo()).toHaveValue("Eps");
+    expect(combo()).not.toHaveAttribute("aria-busy");
+  });
+
+  it("si lo tipeado sigue igual al creado, se limpia la búsqueda al resolver", async () => {
+    const onCreate = vi.fn(async (text: string) => ({ value: text, label: text }));
+    const { user } = renderSuave(
+      <CapySelect aria-label="Ciudad" multiple options={options} onCreate={onCreate} />
+    );
+    await user.click(combo());
+    await user.keyboard("Delta{Enter}");
+    expect(await screen.findByRole("button", { name: "Quitar Delta" })).toBeInTheDocument();
+    expect(combo()).toHaveValue("");
   });
 });
