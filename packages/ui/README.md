@@ -332,6 +332,117 @@ lista. Los datos y el "leído" son de la app; la campana solo avisa.
 - Teclado: al abrir enfoca la primera notificación; flechas, Home y End recorren la lista; Escape cierra y devuelve
   el foco a la campana. Apertura `open`/`defaultOpen`/`onOpenChange`. Textos: clave `notificationBell`.
 
+## Pasos de un circuito
+
+`CapySteps` muestra el avance de un circuito de solo lectura (por ejemplo, los estados de un trámite). Para un
+formulario por pasos usa `CapyWizard`. Con `current`, los pasos anteriores quedan completos y los siguientes
+pendientes; un `status` explícito (`complete` · `current` · `upcoming` · `error`) siempre gana. El paso actual lleva
+`aria-current="step"` y cada estado se anuncia con un texto oculto (clave de textos `steps`). En horizontal se
+acomoda en varias líneas si no entra.
+
+```tsx
+<CapySteps
+  aria-label="Circuito del trámite"
+  current="revision"
+  steps={[
+    { id: "iniciado", label: "Iniciado", description: "Mesa de Entradas" },
+    { id: "revision", label: "En revisión" },
+    { id: "firma", label: "A la firma" }
+  ]}
+/>
+```
+
+## Menús, pestañas y modales
+
+- **Ítem de menú deshabilitado:** `disabled` en un `CapyMenuItem` lo atenúa, lo anuncia con `aria-disabled`, no
+  ejecuta su acción y las flechas lo saltean. Vale para `CapyMenuButton`, `CapyContextMenu` y el menú de fila de
+  `CapyTable`.
+- **Contador en pestañas:** `count` en un `CapyTabItem` muestra una píldora tras el label (también el `0`); el
+  nombre accesible queda «Adjuntos 3».
+- **Nombre accesible de modales:** `CapyModal` y `CapySplitModal` aceptan `aria-label` y `aria-labelledby`
+  nativos, que van al `<dialog>`. Precedencia: `aria-labelledby` > `aria-label` > título visible.
+
+```tsx
+<CapyMenuButton
+  label="Acciones"
+  items={[
+    { label: "Derivar", onClick: derivar },
+    { label: "Anular", disabled: !puedeAnular, onClick: anular }
+  ]}
+/>
+<CapyTabs
+  aria-label="Secciones"
+  value={tab}
+  onChange={setTab}
+  tabs={[{ id: "datos", label: "Datos" }, { id: "adjuntos", label: "Adjuntos", count: 3 }]}
+/>
+```
+
+## Búsqueda facetada y tabla paginada en el cliente
+
+`CapyFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos
+resultados tiene con `count` («Pendiente, 4»). Una faceta `kind: "dateRange"` pide desde/hasta en un solo
+calendario y entrega `yyyy-mm-dd/yyyy-mm-dd` (se lee con `parseDateRangeValue`). Con `onClearAll`, la barra
+muestra «Limpiar todo» mientras haya filtros activos.
+
+```tsx
+const facets: CapyFacet[] = [
+  {
+    key: "estado",
+    label: "Estado",
+    kind: "list",
+    options: [{ value: "pend", label: "Pendiente", count: 4 }],
+    apply: (v) => set({ estado: v })
+  },
+  { key: "creado", label: "Creado", kind: "dateRange", apply: (v) => set({ creado: parseDateRangeValue(v) }) }
+];
+<CapyFacetedSearch facets={facets} chips={chips} onText={(t) => set({ texto: t })} onClearAll={limpiar} />;
+```
+
+La `pagination` de `CapyTable` solo dibuja el pie: los datos los recorta quien la usa (sirve igual para paginar
+en el servidor). Para paginar en el cliente, `sortRowsByColumn` ordena con la misma lógica que la tabla y
+`paginateRows` recorta la página. `exportCsv.rows` (arreglo o función) exporta el conjunto completo, no solo la
+página visible.
+
+```tsx
+const ordenadas = sortRowsByColumn(filas, columnas, sort);
+<CapyTable
+  columns={columnas}
+  rows={paginateRows(ordenadas, page, pageSize)}
+  manualSort
+  sort={sort}
+  onSortChange={setSort}
+  exportCsv={{ fileName: "tramites.csv", rows: () => ordenadas }}
+  pagination={{ page, pageSize, total: filas.length, onPageChange: setPage }}
+/>;
+```
+
+## Tarjetas radio y atajos de teclado
+
+`CapyCheckCard type="radio"` es un radio nativo con forma de tarjeta: las que comparten `name` forman un grupo y
+las flechas mueven la elección. `CapyInput shortcut="/"` muestra la tecla como `<kbd>` mientras el campo está
+vacío y la anuncia con `aria-keyshortcuts`; la tecla la registra la app (por ejemplo con `useHotkey`).
+
+```tsx
+<div role="radiogroup" aria-label="Tipo de trámite">
+  {tipos.map((t) => (
+    <CapyCheckCard
+      key={t.id}
+      type="radio"
+      name="tipo"
+      value={t.id}
+      label={t.nombre}
+      checked={tipo === t.id}
+      onChange={(e) => setTipo(e.target.value)}
+    />
+  ))}
+</div>;
+
+const ref = useRef<HTMLInputElement>(null);
+useHotkey("/", () => ref.current?.focus());
+<CapyInput ref={ref} type="search" aria-label="Buscar" shortcut="/" clearable />;
+```
+
 ## Tema y color de marca
 
 Todos los colores salen de tokens `--capy-*` en `.capy-suave`; el tema oscuro es `data-theme="dark"` en esa
