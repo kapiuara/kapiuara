@@ -46,6 +46,39 @@ const renderCarrera = (o: CapySelectOption<CarreraData>) => (
   </div>
 );
 
+const CIUDADES = [
+  "Artigas",
+  "Canelones",
+  "Colonia del Sacramento",
+  "Durazno",
+  "Florida",
+  "Maldonado",
+  "Melo",
+  "Mercedes",
+  "Minas",
+  "Montevideo",
+  "Paysandú",
+  "Rivera",
+  "Rocha",
+  "Salto",
+  "San José de Mayo",
+  "Tacuarembó",
+  "Treinta y Tres"
+].map((label) => ({ value: label.toLowerCase().replace(/\s+/g, "-"), label }));
+
+/** Búsqueda falsa contra el servidor: tarda ~400 ms y respeta la cancelación. */
+const buscarCiudades = (query: string, { signal }: { signal: AbortSignal }) =>
+  new Promise<CapySelectOption[]>((resolve, reject) => {
+    const timer = setTimeout(() => {
+      const q = query.trim().toLowerCase();
+      resolve(CIUDADES.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 8));
+    }, 400);
+    signal.addEventListener("abort", () => {
+      clearTimeout(timer);
+      reject(new DOMException("Cancelado", "AbortError"));
+    });
+  });
+
 const BOX_OPTS = [
   { id: "mat", nombre: "Inscripción a materias", sub: "Primer cuatrimestre" },
   { id: "exa", nombre: "Inscripción a exámenes", sub: "Mesa de diciembre" },
@@ -98,6 +131,8 @@ export const InputsDemo = () => {
   const [vistaBoth, setVistaBoth] = useState<Vista>("grilla");
   const [archivos, setArchivos] = useState<File[]>([]);
   const [rica, setRica] = useState<string | null>(CARRERAS_RICAS[0]?.value ?? null);
+  const [ciudad, setCiudad] = useState<string | null>(null);
+  const [etiquetas, setEtiquetas] = useState<string[]>(["urgente"]);
   const [nota, setNota] = useState("");
   const [busqueda, setBusqueda] = useState("Pereira");
   const [auto, setAuto] = useState("");
@@ -324,6 +359,29 @@ export const InputsDemo = () => {
                 onChange={setRica}
                 renderOption={renderCarrera}
                 searchable={false}
+              />
+            </CapyField>
+          </DemoCard>
+
+          <DemoCard title="Select async y creatable">
+            <div className="capy-gal__sub">
+              Async · carga al tipear (debounce y cancelación de pedidos viejos)
+            </div>
+            <CapyField label="Ciudad" help={`Valor: ${ciudad ?? "—"}`} className="capy-field--sel">
+              <CapySelect loadOptions={buscarCiudades} value={ciudad} onChange={setCiudad} clearable />
+            </CapyField>
+
+            <div className="capy-gal__sub">Creatable · múltiple (escribe una etiqueta que no exista)</div>
+            <CapyField label="Etiquetas" className="capy-field--sel">
+              <CapySelect
+                multiple
+                options={[
+                  { value: "urgente", label: "Urgente" },
+                  { value: "revisar", label: "Revisar" }
+                ]}
+                value={etiquetas}
+                onChange={setEtiquetas}
+                onCreate={(text) => ({ value: text.toLowerCase(), label: text })}
               />
             </CapyField>
           </DemoCard>

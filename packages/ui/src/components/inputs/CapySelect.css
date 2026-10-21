@@ -257,6 +257,10 @@
     color: var(--capy-primary-ink);
     font-weight: 800;
   }
+  /* "Crear “texto”": última de la lista, con el color de acción. */
+  .capysel__opt--create {
+    color: var(--capy-primary-ink);
+  }
   .capysel__check {
     flex: none;
     color: var(--capy-primary);
