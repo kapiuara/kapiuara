@@ -4,19 +4,44 @@
 #   pnpm --filter @capy/ui test:visual          compara contra las baselines
 #   pnpm --filter @capy/ui test:visual:update   regenera las baselines
 #
-# Fuera del contenedor levanta la imagen con Docker: copia el repo (sin node_modules ni
-# builds) a un directorio del contenedor, instala deps Linux ahí, corre Playwright y
-# devuelve al repo solo las baselines (con --update), el reporte y los resultados.
-# Corre con tu uid, así que no deja archivos de root. Dentro de la imagen (CI, o este
-# mismo script ya en Docker) corre Playwright directo.
+# No acepta otros argumentos. Fuera del contenedor levanta la imagen con Docker (con tu uid,
+# así que no deja archivos de root): copia el repo sin node_modules ni builds a un directorio
+# del contenedor, instala las deps Linux ahí y se vuelve a llamar adentro. Devuelve al repo
+# el reporte, los resultados y, con --update y solo si Playwright terminó bien, las baselines.
+# Dentro de la imagen (CI, o la llamada de adentro) corre Playwright directo.
 set -eu
 
-IMAGE="mcr.microsoft.com/playwright:v1.63.0-noble"
-UPDATE=""
-if [ "${1:-}" = "--update" ]; then UPDATE="--update-snapshots"; fi
+# Misma imagen (por digest) que el job `visual` de .github/workflows/ci.yml.
+IMAGE="mcr.microsoft.com/playwright@sha256:eff16c30e6f3f4af0a03fa4b706120d5e9b0891c344a27d64559aff5900a4a27" # v1.63.0-noble
+
+case "$#:${1:-}" in
+  0:) UPDATE="" ;;
+  1:--update) UPDATE="--update" ;;
+  *)
+    echo "uso: sh visual/run.sh [--update]" >&2
+    exit 2
+    ;;
+esac
 
 if [ -d /ms-playwright ]; then
-  exec pnpm exec playwright test $UPDATE
+  cd "$(dirname "$0")/.."
+  if [ -z "$UPDATE" ]; then
+    exec pnpm exec playwright test
+  fi
+  # --update en dos pasadas: (1) desde cero, para saber qué baselines existen (las huérfanas
+  # quedan afuera); (2) se reponen las viejas que siguen vigentes y solo se reescriben las que
+  # cambiaron, así el ruido por debajo del umbral no ensucia el diff con PNG idénticos a la vista.
+  OLD=$(mktemp -d)
+  if [ -d visual/__screenshots__ ]; then mv visual/__screenshots__ "$OLD/"; fi
+  pnpm exec playwright test --update-snapshots=all
+  if [ -d "$OLD/__screenshots__" ]; then
+    for f in visual/__screenshots__/*.png; do
+      old="$OLD/__screenshots__/$(basename "$f")"
+      if [ -f "$old" ]; then cp "$old" "$f"; fi
+    done
+  fi
+  rm -rf "$OLD"
+  exec pnpm exec playwright test --update-snapshots=changed
 fi
 
 UI_DIR=$(cd "$(dirname "$0")/.." && pwd)
@@ -41,13 +66,19 @@ docker run --rm --ipc=host --init \
     pnpm install --frozen-lockfile --store-dir /pnpm-store --reporter=append-only >/dev/null
     cd packages/ui
     status=0
-    ./node_modules/.bin/playwright test $UPDATE || status=$?
+    sh visual/run.sh $UPDATE || status=$?
     for d in playwright-report test-results; do
       if [ -d "$d" ]; then cp -r "$d" /src/packages/ui/; fi
     done
     if [ -n "$UPDATE" ]; then
-      rm -rf /src/packages/ui/visual/__screenshots__
-      cp -r visual/__screenshots__ /src/packages/ui/visual/
+      if [ "$status" -eq 0 ]; then
+        rm -rf /src/packages/ui/visual/__screenshots__
+        cp -r visual/__screenshots__ /src/packages/ui/visual/
+      else
+        echo "" >&2
+        echo "ERROR: Playwright falló (exit $status); las baselines del repo NO se tocaron." >&2
+        echo "Revisá playwright-report/ y corré test:visual:update de nuevo." >&2
+      fi
     fi
     exit $status
   '

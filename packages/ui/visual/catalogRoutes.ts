@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 export type CatalogRoute = { group: string; section: string };
 
-const CATALOG_FILE = fileURLToPath(new URL("../demo/catalog.tsx", import.meta.url));
+// Sin `new URL(...)`: bajo vitest + jsdom, `URL` es el de jsdom y fileURLToPath lo rechaza.
+const CATALOG_FILE = join(dirname(fileURLToPath(import.meta.url)), "../demo/catalog.tsx");
 
 // Un grupo abre con `{ id, label, icon`; una sección con `{ id, label` (sin icon).
 const GROUP_RE = /\{\s*id: "([^"]+)",\s*label: "[^"]*",\s*icon:/g;

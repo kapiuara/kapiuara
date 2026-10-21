@@ -6,7 +6,8 @@ import { defineConfig } from "vitest/config";
 export default defineConfig({
   test: {
     environment: "jsdom",
-    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs"],
+    // visual/: solo los *.test.ts (los *.spec.ts son de Playwright).
+    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.mjs", "visual/**/*.test.ts"],
     setupFiles: ["./vitest.setup.ts"]
   }
 });
