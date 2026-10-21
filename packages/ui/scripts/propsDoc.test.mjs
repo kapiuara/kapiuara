@@ -111,9 +111,11 @@ export type CapyPickProps = {
   onPick?: ((id: string) => void) | undefined;
   /** Grouped union. */
   mode?: ("a" | "b") | ("c" | "d");
+  /** Grupos con undefined explícito. */
+  kind?: ("a" | "b") | ("c" | "d") | undefined;
 };
-export const CapyPick = ({ value, onPick, mode }: CapyPickProps) => {
-  void value; void onPick; void mode;
+export const CapyPick = ({ value, onPick, mode, kind }: CapyPickProps) => {
+  void value; void onPick; void mode; void kind;
   return <span />;
 };
 `
@@ -122,6 +124,8 @@ export const CapyPick = ({ value, onPick, mode }: CapyPickProps) => {
     expect(prop(pick, "value")).toMatchObject({ type: "string" });
     expect(prop(pick, "onPick")).toMatchObject({ type: "(id: string) => void" });
     expect(prop(pick, "mode")).toMatchObject({ type: '("a" | "b") | ("c" | "d")' });
+    // Sin el `| undefined` quedan dos grupos: los paréntesis externos no se quitan (no envuelven todo).
+    expect(prop(pick, "kind")).toMatchObject({ type: '("a" | "b") | ("c" | "d")' });
   });
 
   it("keeps an own prop that shadows a native attribute", () => {
