@@ -50,6 +50,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyInputGroup } from "./CapyInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { usePlacement } from "../../hooks/usePlacement";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type { CapySelectEntry, CapySelectGroup, CapySelectOption };
 
@@ -124,7 +125,7 @@ export interface CapySelectBaseProps<T = unknown> {
   /** Nombre accesible cuando no hay `<label>` asociado (o `CapyField`). */
   "aria-label"?: string;
   /** Textos fijos (limpiar, quitar chip, placeholder y estados del menú). */
-  labels?: Partial<CapySelectLabels>;
+  labels?: CapyLabelsOverride<CapySelectLabels> | undefined;
   /** Ref al elemento enfocable (el input si hay búsqueda; el combobox si no). */
   ref?: Ref<HTMLElement>;
   /** Se dispara cuando el foco sale del control (moverse dentro de él o de su menú no cuenta). */
@@ -152,11 +153,11 @@ export const selectClasses = ({
   multi,
   className
 }: {
-  size?: CapySelectSize;
-  open?: boolean;
-  disabled?: boolean;
-  multi?: boolean;
-  className?: string;
+  size?: CapySelectSize | undefined;
+  open?: boolean | undefined;
+  disabled?: boolean | undefined;
+  multi?: boolean | undefined;
+  className?: string | undefined;
 }): string =>
   [
     "capysel",

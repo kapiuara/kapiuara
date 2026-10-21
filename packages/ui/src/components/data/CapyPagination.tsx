@@ -5,6 +5,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { computePagination } from "./tableLogic";
 import "./CapyTable.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyPaginationLabels = {
   /** Texto antes del selector de tamaño de página. */
@@ -40,7 +41,7 @@ export type CapyPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   /** Se llama con el tamaño elegido en el selector; junto con `pageSizeOptions` lo muestra. */
   onPageSizeChange?: (pageSize: number) => void;
   /** Textos fijos (clave `pagination`). */
-  labels?: Partial<CapyPaginationLabels>;
+  labels?: CapyLabelsOverride<CapyPaginationLabels> | undefined;
 };
 
 /**

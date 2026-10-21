@@ -6,11 +6,11 @@ export type CapyInputBoxSize = "sm" | "md" | "lg";
 
 /** Adornos que obligan a envolver el input en una caja (`.capy-inputbox`). */
 export type CapyInputAdornments = {
-  startIcon?: ReactNode;
-  endIcon?: ReactNode;
-  prefix?: ReactNode;
-  suffix?: ReactNode;
-  clearable?: boolean;
+  startIcon?: ReactNode | undefined;
+  endIcon?: ReactNode | undefined;
+  prefix?: ReactNode | undefined;
+  suffix?: ReactNode | undefined;
+  clearable?: boolean | undefined;
 };
 
 /** ¿El adorno se dibuja? `null`, `undefined`, booleanos y `""` no (React no los pinta). */
@@ -40,10 +40,10 @@ export const inputBoxClasses = ({
   disabled = false,
   className = ""
 }: {
-  size?: CapyInputBoxSize;
-  status?: CapyFieldStatus;
-  disabled?: boolean;
-  className?: string;
+  size?: CapyInputBoxSize | undefined;
+  status?: CapyFieldStatus | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
 } = {}): string =>
   [
     "capy-inputbox",

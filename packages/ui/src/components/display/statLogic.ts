@@ -7,7 +7,11 @@ export const statClasses = ({
   tone = "neutral",
   hasIcon = false,
   className = ""
-}: { tone?: CapyStatTone; hasIcon?: boolean; className?: string } = {}): string =>
+}: {
+  tone?: CapyStatTone | undefined;
+  hasIcon?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   [
     "capy-card",
     "capy-statcard",

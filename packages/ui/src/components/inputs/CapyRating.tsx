@@ -5,6 +5,7 @@ import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { useCapyField } from "./CapyField";
 import { fieldControlProps } from "./fieldLogic";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyRatingSize = "sm" | "md" | "lg";
 
@@ -34,7 +35,7 @@ export type CapyRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   /** Accessible name; wins over `labels.rating` ("Calificación"). */
   "aria-label"?: string;
   /** Fixed copy (key `rating`). */
-  labels?: Partial<CapyRatingLabels>;
+  labels?: CapyLabelsOverride<CapyRatingLabels> | undefined;
   /** Clase de la raíz. */
   className?: string;
   /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
@@ -55,7 +56,12 @@ export const ratingClasses = ({
   interactive = false,
   disabled = false,
   className = ""
-}: { size?: CapyRatingSize; interactive?: boolean; disabled?: boolean; className?: string } = {}): string =>
+}: {
+  size?: CapyRatingSize | undefined;
+  interactive?: boolean | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   [
     "capy-rating",
     size !== "md" && `capy-rating--${size}`,

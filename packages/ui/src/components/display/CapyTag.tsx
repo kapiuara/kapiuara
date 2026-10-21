@@ -3,22 +3,23 @@ import { X } from "lucide-react";
 import { tagClasses, type CapyTagSize, type CapyTagTone } from "./tagLogic";
 import "./display.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Rol semántico (color). */
-  tone?: CapyTagTone;
+  tone?: CapyTagTone | undefined;
   /** Tamaño: `sm` · `md`. */
-  size?: CapyTagSize;
+  size?: CapyTagSize | undefined;
   /** Ícono decorativo a la izquierda del texto. */
-  icon?: ReactNode;
+  icon?: ReactNode | undefined;
   /** Si viene, se muestra un botón × que lo invoca. */
-  onRemove?: () => void;
+  onRemove?: (() => void) | undefined;
   /** Etiqueta accesible del botón ×. Gana sobre `labels.remove`. */
-  removeLabel?: string;
+  removeLabel?: string | undefined;
   /** Textos fijos (clave `tag`). */
-  labels?: Partial<CapyTagLabels>;
+  labels?: CapyLabelsOverride<CapyTagLabels> | undefined;
   /** Texto del tag. */
-  children?: ReactNode;
+  children?: ReactNode | undefined;
 };
 
 export type CapyTagLabels = {

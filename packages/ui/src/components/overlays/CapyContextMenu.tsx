@@ -9,7 +9,13 @@ import { joinClasses, type CapyRootProps } from "../rootProps";
 export type CapyMenuItem =
   | { sep: true }
   | { sep?: false; header: string }
-  | { sep?: false; label: string; icon?: ReactNode; onClick?: () => void; danger?: boolean };
+  | {
+      sep?: false | undefined;
+      label: string;
+      icon?: ReactNode | undefined;
+      onClick?: (() => void) | undefined;
+      danger?: boolean | undefined;
+    };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
 export type CapyContextMenuProps = CapyRootProps & {

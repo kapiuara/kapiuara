@@ -35,9 +35,9 @@ export const avatarClasses = ({
   role,
   className = ""
 }: {
-  size?: CapyAvatarSize;
+  size?: CapyAvatarSize | undefined;
   role: CapyBadgeVariant;
-  className?: string;
+  className?: string | undefined;
 }): string =>
   [
     "capy-avatar",

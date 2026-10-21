@@ -3,6 +3,7 @@ import { CapyButton } from "../inputs/CapyButton";
 import { unsavedCountLabel } from "./unsavedBarLogic";
 import "./CapyUnsavedBar.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
@@ -21,7 +22,7 @@ export type CapyUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** Texto del conteo. Default `unsavedCountLabel` ("Cambios sin guardar" / "N cambios sin guardar"). */
   countLabel?: (count?: number) => string;
   /** Textos fijos (nombre de la región, botones y "Guardando…"). */
-  labels?: Partial<CapyUnsavedBarLabels>;
+  labels?: CapyLabelsOverride<CapyUnsavedBarLabels> | undefined;
 };
 
 export type CapyUnsavedBarLabels = { region: string; saving: string; discard: string; save: string };

@@ -16,6 +16,7 @@ import "./CapyRail.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type { CapyRailEntry, CapyRailItem, CapyRailSeparator, CapyRailVariant };
 
@@ -47,7 +48,7 @@ export type CapyRailProps<Id extends string = string> = Omit<
    */
   variant?: CapyRailVariant;
   /** Textos fijos; `newTab` sale de la clave compartida `link`. `aria-label` gana sobre `navigation`. */
-  labels?: Partial<CapyRailLabels & CapyLinkLabels>;
+  labels?: CapyLabelsOverride<CapyRailLabels & CapyLinkLabels> | undefined;
 };
 
 /**

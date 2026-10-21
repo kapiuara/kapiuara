@@ -17,25 +17,26 @@ import { useCapyInputGroup } from "./CapyInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyInputSize = "sm" | "md" | "lg";
 
 /** Props propias de Suave, comunes a input y textarea. */
 type CapyInputOwnProps = {
   /** Escala de control compartida con botones y selects. */
-  size?: CapyInputSize;
+  size?: CapyInputSize | undefined;
   /** Validación: borde verde (`ok`) o rojo (`err`). */
-  status?: CapyFieldStatus;
+  status?: CapyFieldStatus | undefined;
   /** Angosto y centrado (notas, cantidades en celdas). */
-  num?: boolean;
+  num?: boolean | undefined;
   /** Etiqueta. Si hay `label` o `help`, el control se envuelve en un `CapyField`. */
-  label?: ReactNode;
+  label?: ReactNode | undefined;
   /** Agrega el asterisco de obligatorio a la etiqueta. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Ayuda / mensaje de error bajo el control (toma el color de `status`). */
-  help?: ReactNode;
+  help?: ReactNode | undefined;
   /** Clase del `CapyField` contenedor (si lo hay). `className` va al control. */
-  fieldClassName?: string;
+  fieldClassName?: string | undefined;
 };
 
 /** Textos fijos del input (prop `labels`). */
@@ -64,7 +65,7 @@ type CapyInputAdornmentProps = {
   /** Avisa que se limpió (además del `onChange`). */
   onClear?: () => void;
   /** Textos fijos (botón de limpiar). */
-  labels?: Partial<CapyInputLabels>;
+  labels?: CapyLabelsOverride<CapyInputLabels> | undefined;
 };
 
 /**
@@ -102,7 +103,12 @@ export const inputClasses = ({
   status,
   num = false,
   className = ""
-}: { size?: CapyInputSize; status?: CapyFieldStatus; num?: boolean; className?: string } = {}): string =>
+}: {
+  size?: CapyInputSize | undefined;
+  status?: CapyFieldStatus | undefined;
+  num?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   [
     "capy-input",
     size !== "md" && `capy-input--${size}`,

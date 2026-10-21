@@ -15,6 +15,7 @@ import {
   type CapyFacetMenuItem
 } from "./facetedSearchLogic";
 import "./CapyFacetedSearch.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyFacetedSearchLabels = {
   /** Nombre accesible del campo. */
@@ -50,7 +51,7 @@ export type CapyFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Texto libre confirmado con Enter. */
   onText: (text: string) => void;
   /** Textos fijos (clave `facetedSearch`). */
-  labels?: Partial<CapyFacetedSearchLabels>;
+  labels?: CapyLabelsOverride<CapyFacetedSearchLabels> | undefined;
 };
 
 /**

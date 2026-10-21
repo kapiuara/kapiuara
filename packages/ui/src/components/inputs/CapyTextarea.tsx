@@ -38,7 +38,11 @@ export const textareaClasses = ({
   status,
   autosize = false,
   className = ""
-}: { status?: CapyFieldStatus; autosize?: boolean; className?: string } = {}): string =>
+}: {
+  status?: CapyFieldStatus | undefined;
+  autosize?: boolean | undefined;
+  className?: string | undefined;
+} = {}): string =>
   inputClasses({
     status,
     className: ["capy-textarea", autosize && "capy-textarea--auto", className].filter(Boolean).join(" ")

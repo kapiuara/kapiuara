@@ -9,6 +9,7 @@ import {
   type CapyOfflineBannerPhase
 } from "./offlineBannerLogic";
 import "./CapyOfflineBanner.css";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyOfflineBannerLabels = { offline: string; restored: string };
 
@@ -26,7 +27,7 @@ export type CapyOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Cuánto dura el aviso de conexión restablecida (ms). Default 3000. */
   restoredDuration?: number;
   /** Textos fijos (clave `offlineBanner`). */
-  labels?: Partial<CapyOfflineBannerLabels>;
+  labels?: CapyLabelsOverride<CapyOfflineBannerLabels> | undefined;
 };
 
 /**

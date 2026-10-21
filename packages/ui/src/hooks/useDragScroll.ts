@@ -3,7 +3,7 @@ import { exceedsDragThreshold, isDoubleRightClick, isInteractiveTarget } from ".
 
 export type UseDragScrollOptions = {
   /** Se dispara con DOBLE click derecho (sin arrastrar): abrir un menú custom ahí. */
-  onMenu?: (x: number, y: number) => void;
+  onMenu?: ((x: number, y: number) => void) | undefined;
 };
 
 /**

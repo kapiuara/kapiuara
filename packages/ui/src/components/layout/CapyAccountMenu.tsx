@@ -12,6 +12,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { initialsFrom } from "../display/avatarLogic";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 export type CapyAccountMenuUser = {
   name: string;
@@ -30,22 +31,22 @@ export type CapyAccountMenuProps = CapyRootProps & {
   /** Usuario de la cabecera: nombre, email, rol e iniciales opcionales. */
   user: CapyAccountMenuUser;
   /** Cantidad de notificaciones sin leer; con 0 o sin valor no se muestra el badge. */
-  notificationsCount?: number;
+  notificationsCount?: number | undefined;
   /** Click en "Notificaciones"; después el menú se cierra. */
-  onNotifications?: () => void;
+  onNotifications?: (() => void) | undefined;
   /** Click en "Mi perfil"; después el menú se cierra. */
-  onProfile?: () => void;
+  onProfile?: (() => void) | undefined;
   /** Click en "Configuración"; después el menú se cierra. */
-  onConfig?: () => void;
+  onConfig?: (() => void) | undefined;
   /** Click en "Cerrar sesión"; después el menú se cierra. */
-  onLogout?: () => void;
+  onLogout?: (() => void) | undefined;
   /** Textos del menú. */
-  labels?: Partial<CapyAccountMenuLabels>;
+  labels?: CapyLabelsOverride<CapyAccountMenuLabels> | undefined;
   /**
    * Disparador al que vuelve el foco al cerrar con Escape o al elegir un ítem. Sin él, vuelve al
    * elemento que tenía el foco al abrir (normalmente el botón que lo abrió).
    */
-  triggerRef?: RefObject<HTMLElement | null>;
+  triggerRef?: RefObject<HTMLElement | null> | undefined;
 };
 
 export type CapyAccountMenuLabels = {

@@ -3,6 +3,7 @@ import { CapyButton } from "../inputs/CapyButton";
 import { selectedCountLabel } from "./bulkBarLogic";
 import "./CapyBulkBar.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
@@ -19,7 +20,7 @@ export type CapyBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" |
   /** Borde donde se clava la barra: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   placement?: "top" | "bottom";
   /** Textos fijos (nombre de la región y botón de limpiar). */
-  labels?: Partial<CapyBulkBarLabels>;
+  labels?: CapyLabelsOverride<CapyBulkBarLabels> | undefined;
 };
 
 export type CapyBulkBarLabels = { region: string; clear: string };

@@ -24,6 +24,7 @@ import "./navigation.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import type { CapyLabelsOverride } from "../labelsLogic";
 
 /** Ítem de una sección del panel. `Id` acota los ids (p. ej. una unión de literales). */
 export type CapyContextPanelItem<Id extends string = string> = {
@@ -78,7 +79,7 @@ export type CapyContextSectionsProps<Id extends string = string> = {
   /** Texto de ayuda al pie. */
   hint?: ReactNode;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
-  labels?: Partial<CapyLinkLabels>;
+  labels?: CapyLabelsOverride<CapyLinkLabels> | undefined;
 };
 
 /** `className`/`style`/`id` van al `<aside>` (plegado o no); el ancho redimensionado gana sobre `style`. */
@@ -102,7 +103,7 @@ export type CapyContextPanelProps<Id extends string = string> = CapyContextSecti
      * Textos fijos (redimensionar, plegar/desplegar, nombre del panel; `newTab` sale de la clave
      * compartida `link`). `collapseLabel`, `expandLabel` y `aria-label` ganan sobre ellos.
      */
-    labels?: Partial<CapyContextPanelLabels & CapyLinkLabels>;
+    labels?: CapyLabelsOverride<CapyContextPanelLabels & CapyLinkLabels> | undefined;
     /** Lado del contenido donde se ubica el panel. Por defecto "left". */
     side?: "left" | "right";
     /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */

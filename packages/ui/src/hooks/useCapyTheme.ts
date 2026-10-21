@@ -151,7 +151,7 @@ export type CapyThemeStateOptions = {
    * Namespace de las claves de localStorage (default `capy` → `capy:theme`, `capy:accent`…).
    * Dos apps Suave en el mismo origen pasan uno distinto para no pisarse las preferencias.
    */
-  namespace?: string;
+  namespace?: string | undefined;
 };
 
 /** Crea el estado del tema (lo usa CapyShell; usalo directo si armás tu propia raíz). */

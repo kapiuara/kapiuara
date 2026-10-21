@@ -1,4 +1,5 @@
 // Registro de textos del DS: una clave por componente (o familia) con copy propio.
+import type { CapyLabelsOverride } from "../labelsLogic";
 import type { CapyTableLabels } from "../data/CapyTable";
 import type { CapyTableFilterLabels } from "../data/CapyTableFilter";
 import type { CapyPaginationLabels } from "../data/CapyPagination";
@@ -98,5 +99,7 @@ export interface CapyLabelRegistry {
   wizard: CapyWizardLabels;
 }
 
-/** Overrides por clave que recibe el provider: cada uno parcial. */
-export type CapyLabelOverrides = { [K in keyof CapyLabelRegistry]?: Partial<CapyLabelRegistry[K]> };
+/** Overrides por clave que recibe el provider: cada uno parcial (una clave en `undefined` no pisa). */
+export type CapyLabelOverrides = {
+  [K in keyof CapyLabelRegistry]?: CapyLabelsOverride<CapyLabelRegistry[K]>;
+};

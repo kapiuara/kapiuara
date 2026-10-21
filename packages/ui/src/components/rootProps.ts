@@ -8,11 +8,11 @@ import type { CSSProperties } from "react";
  */
 export type CapyRootProps = {
   /** Clase extra de la superficie visible (se une a las clases propias). */
-  className?: string;
+  className?: string | undefined;
   /** Estilos en línea de la superficie visible. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** `id` de la superficie visible. */
-  id?: string;
+  id?: string | undefined;
 };
 
 /** Une clases ignorando las vacías. Pura. */

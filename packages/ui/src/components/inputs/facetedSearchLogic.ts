@@ -10,7 +10,7 @@ export type CapyFacet = {
   label: string;
   kind: CapyFacetKind;
   /** Opciones de una faceta `list`. */
-  options?: ReadonlyArray<CapyFacetOption>;
+  options?: ReadonlyArray<CapyFacetOption> | undefined;
   /** Recibe el valor elegido: el `value` de la opción, la fecha como `yyyy-mm-dd`, o `"true"` (flag). */
   apply: (value: string) => void;
 };
