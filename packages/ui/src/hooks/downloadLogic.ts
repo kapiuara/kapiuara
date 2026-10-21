@@ -49,7 +49,8 @@ export const fileNameFromContentDisposition = (header: string | null | undefined
 /** Nombre de archivo del último segmento de una URL (sin query ni hash). `null` para `blob:`/`data:`. */
 export const fileNameFromUrl = (url: string): string | null => {
   if (!url || /^(blob|data):/i.test(url)) return null;
-  const path = url.split(/[?#]/)[0] ?? "";
+  // Sin el origen: `https://host` solo no tiene nombre de archivo (no es "host").
+  const path = (url.split(/[?#]/)[0] ?? "").replace(/^[a-z][a-z0-9+.-]*:\/\/[^/\\]*/i, "");
   const last = baseName(path);
   if (!last) return null;
   try {
@@ -62,7 +63,7 @@ export const fileNameFromUrl = (url: string): string | null => {
 const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "bmp", "svg", "ico"]);
 const TEXT_EXT = new Set(["txt", "log", "json", "md"]);
 const TEXT_MIME = new Set(["text/plain", "application/json"]);
-/** `tipo/subtipo` con un tipo registrado (así `docs/plan.pdf` se lee como ruta, no como MIME). */
+/** `tipo/subtipo` con un tipo registrado. Se prueba después de la extensión: `text/nota.txt` es una ruta. */
 const MIME_RE = /^(application|audio|font|image|message|model|multipart|text|video)\/[a-z0-9.+-]+$/;
 
 /**
@@ -72,20 +73,31 @@ const MIME_RE = /^(application|audio|font|image|message|model|multipart|text|vid
 export const fileKind = (mimeOrName: string | null | undefined): CapyFileKind => {
   const value = (mimeOrName ?? "").trim().toLowerCase();
   if (!value) return "other";
-  const mime = (value.split(";")[0] ?? "").trim();
-  if (MIME_RE.test(mime)) {
-    if (mime === "application/pdf") return "pdf";
-    if (mime.startsWith("image/")) return "image";
-    if (TEXT_MIME.has(mime)) return "text";
-    return "other";
-  }
-  const name = value.split(/[?#]/)[0] ?? "";
+  // Primero la extensión conocida del último segmento; un MIME no trae ninguna (`vnd.ms-excel` no lo es).
+  const name = baseName(value.split(/[?#]/)[0] ?? "");
   const dot = name.lastIndexOf(".");
   const ext = dot < 0 ? "" : name.slice(dot + 1);
   if (ext === "pdf") return "pdf";
   if (IMAGE_EXT.has(ext)) return "image";
   if (TEXT_EXT.has(ext)) return "text";
+  const mime = (value.split(";")[0] ?? "").trim();
+  if (!MIME_RE.test(mime)) return "other";
+  if (mime === "application/pdf") return "pdf";
+  if (mime.startsWith("image/")) return "image";
+  if (TEXT_MIME.has(mime)) return "text";
   return "other";
+};
+
+/**
+ * URL que se puede poner en un `href`/`data`/`src` del visor: relativa, `http(s):`, `blob:` o un
+ * `data:` de imagen o PDF. Rechaza `javascript:` y el resto de los esquemas.
+ */
+export const isSafeFileUrl = (url: string): boolean => {
+  const value = url.trim().toLowerCase();
+  const scheme = /^([a-z][a-z0-9+.-]*):/.exec(value)?.[1];
+  if (scheme === undefined) return true;
+  if (scheme === "data") return /^data:(image\/|application\/pdf[;,])/.test(value);
+  return scheme === "http" || scheme === "https" || scheme === "blob";
 };
 
 /**
