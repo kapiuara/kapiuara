@@ -13,6 +13,11 @@ const DARK_ROUTES: CatalogRoute[] = [
   { group: "feedback", section: "toasts-alertas" }
 ];
 
+/** Rutas con una carga simulada al montar: se espera al contenido final antes de capturar. */
+const READY_TEXT: Record<string, string> = {
+  "pantallas/personas": "Marcos Díaz"
+};
+
 /** Reloj fijo: fechas y cuentas regresivas del demo salen iguales en cada corrida. */
 const FIXED_NOW = new Date("2026-01-15T12:00:00Z");
 
@@ -30,6 +35,8 @@ const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Th
   await page.goto(`/#/${group}/${section}`);
   await expect(page.locator(".capy-suave")).toHaveAttribute("data-theme", theme);
   await page.locator("main.capy-content").waitFor();
+  const ready = READY_TEXT[`${group}/${section}`];
+  if (ready) await page.locator("main.capy-content").getByText(ready).first().waitFor();
   // Con la fuente ya cargada, un `resize` hace que los indicadores deslizantes (useSlidingIndicator)
   // se re-midan: si midieron antes de la fuente, quedaban corridos unos px de forma intermitente.
   await page.evaluate(async () => {
