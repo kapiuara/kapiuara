@@ -31,5 +31,6 @@ describe("draftAfterSubmit", () => {
     expect(draftAfterSubmit("  Hola  ", "Hola")).toBe("");
     expect(draftAfterSubmit("Hola y más", "Hola")).toBe("y más");
     expect(draftAfterSubmit("Otra cosa", "Hola")).toBe("Otra cosa");
+    expect(draftAfterSubmit("Holanda", "Hola")).toBe("Holanda");
   });
 });
