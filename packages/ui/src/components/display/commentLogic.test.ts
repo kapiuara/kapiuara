@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canSubmitComment, isSubmitShortcut } from "./commentLogic";
+import { canSubmitComment, draftAfterSubmit, isSubmitShortcut } from "./commentLogic";
 
 describe("canSubmitComment", () => {
   it("solo con texto que no sea puro espacio", () => {
@@ -22,5 +22,14 @@ describe("isSubmitShortcut", () => {
     expect(isSubmitShortcut({ key: "Enter", ctrlKey: false, metaKey: false })).toBe(false);
     expect(isSubmitShortcut({ key: "a", ctrlKey: true, metaKey: false })).toBe(false);
     expect(isSubmitShortcut({ key: "Enter", ctrlKey: true, metaKey: false, isComposing: true })).toBe(false);
+  });
+});
+
+describe("draftAfterSubmit", () => {
+  it("quita lo enviado del principio, conserva lo escrito después y deja intacto un borrador distinto", () => {
+    expect(draftAfterSubmit("Hola", "Hola")).toBe("");
+    expect(draftAfterSubmit("  Hola  ", "Hola")).toBe("");
+    expect(draftAfterSubmit("Hola y más", "Hola")).toBe("y más");
+    expect(draftAfterSubmit("Otra cosa", "Hola")).toBe("Otra cosa");
   });
 });

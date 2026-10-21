@@ -16,3 +16,14 @@ export const isSubmitShortcut = (e: {
   metaKey: boolean;
   isComposing?: boolean | undefined;
 }): boolean => e.key === "Enter" && (e.ctrlKey || e.metaKey) && !e.isComposing;
+
+/**
+ * Borrador que queda después de un envío que resolvió: lo enviado se quita del principio (lo escrito
+ * mientras el envío corría se conserva, sin repetir lo que ya se publicó); si el borrador cambió de otra
+ * forma, queda como está.
+ */
+export const draftAfterSubmit = (draft: string, sent: string): string => {
+  const start = draft.trimStart();
+  if (!start.startsWith(sent)) return draft;
+  return start.slice(sent.length).trimStart();
+};

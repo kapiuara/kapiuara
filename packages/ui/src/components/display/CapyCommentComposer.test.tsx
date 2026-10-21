@@ -52,11 +52,29 @@ describe("CapyCommentComposer (DOM)", () => {
       // Lo escrito mientras el envío corre no se borra al resolver.
       await user.type(box(), " y más");
       await act(async () => settle.resolve());
-      expect(box()).toHaveValue("Primero y más");
+      expect(box()).toHaveValue("y más");
       expect(onSubmit).toHaveBeenCalledTimes(2);
     } finally {
       error.mockRestore();
     }
+  });
+
+  it("un thenable no nativo también deja el compositor ocupado y limpia al cumplirse", async () => {
+    let fulfil: () => void = () => {};
+    // Thenable mínimo (no es un Promise nativo): solo `then`.
+    const thenable = {
+      then: (ok?: ((value: unknown) => unknown) | null) => {
+        fulfil = () => ok?.(undefined);
+        return thenable;
+      }
+    } as PromiseLike<unknown>;
+    const { user } = renderSuave(<CapyCommentComposer onSubmit={() => thenable} />);
+    await user.type(box(), "Listo");
+    await user.click(submit());
+    expect(submit()).toHaveAttribute("aria-busy", "true");
+    expect(box()).toHaveValue("Listo");
+    await act(async () => fulfil());
+    expect(box()).toHaveValue("");
   });
 
   it("Ctrl+Enter y Cmd+Enter envían; Enter solo hace salto de línea; vacío no envía", async () => {
