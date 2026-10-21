@@ -96,6 +96,26 @@ describe("CapyTabs (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("count pinta una píldora tras el label y el nombre accesible queda «Documentos 3»", async () => {
+    const counted = [
+      { id: "datos", label: "Datos" },
+      { id: "docs", label: "Documentos", count: 3 },
+      { id: "vacio", label: "Pendientes", count: 0 }
+    ];
+    const { container, user } = renderSuave(
+      <CapyTabs tabs={counted} value="datos" onChange={() => {}} aria-label="Secciones" />
+    );
+    const docs = screen.getByRole("tab", { name: "Documentos 3" });
+    expect(docs.querySelector(".capy-tabs__count")).toHaveTextContent("3");
+    expect(screen.getByRole("tab", { name: "Pendientes 0" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "Datos" }).querySelector(".capy-tabs__count")).toBeNull();
+    // El indicador sigue midiendo la pestaña activa (con o sin píldora).
+    expect(container.querySelector(".capy-tabs__indicator")).toBeInTheDocument();
+    await user.tab();
+    await user.keyboard("{ArrowRight}");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { container } = renderSuave(<Owner />);
     expect(await axe(container)).toHaveNoViolations();

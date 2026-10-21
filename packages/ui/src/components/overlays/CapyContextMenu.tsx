@@ -4,6 +4,7 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { actionableIndexes } from "./menuButtonLogic";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
+import "./overlays.css";
 
 /** Ítem de un menú de acciones (CapyContextMenu, CapyMenuButton, menús de CapyTable y CapyShell). */
 export type CapyMenuItem =
@@ -15,6 +16,8 @@ export type CapyMenuItem =
       icon?: ReactNode | undefined;
       onClick?: (() => void) | undefined;
       danger?: boolean | undefined;
+      /** Atenuado y no ejecutable: anuncia `aria-disabled`, ignora click/Enter y las flechas lo saltean. */
+      disabled?: boolean | undefined;
     };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
@@ -30,6 +33,12 @@ export type CapyContextMenuProps = CapyRootProps & {
   /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). El padre pone `open={false}`. */
   onClose: () => void;
 };
+
+/** Clases de un ítem accionable (compartidas por CapyContextMenu y CapyMenuButton). */
+export const menuItemClass = (item: {
+  danger?: boolean | undefined;
+  disabled?: boolean | undefined;
+}): string => joinClasses("capy-ctxmenu__item", item.danger && "is-danger", item.disabled && "is-disabled");
 
 const MENU_WIDTH = 210;
 const ITEM_HEIGHT = 40;
@@ -136,8 +145,10 @@ const ContextMenuList = ({
               role="menuitem"
               tabIndex={-1}
               data-menu-index={i}
-              className={`capy-ctxmenu__item${it.danger ? " is-danger" : ""}`}
+              aria-disabled={it.disabled ? "true" : undefined}
+              className={menuItemClass(it)}
               onClick={() => {
+                if (it.disabled) return;
                 it.onClick?.();
                 onClose();
               }}

@@ -5,7 +5,16 @@ import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
 
 /** Pestaña de `CapyTabs`. `Id` acota los ids (p. ej. una unión de literales). */
-export type CapyTabItem<Id extends string = string> = { id: Id; label: ReactNode; icon?: ReactNode };
+export type CapyTabItem<Id extends string = string> = {
+  /** Id único de la pestaña (es el `value` cuando está activa). */
+  id: Id;
+  /** Texto visible de la pestaña. */
+  label: ReactNode;
+  /** Ícono (lucide-react) antes del label. */
+  icon?: ReactNode | undefined;
+  /** Contador en una píldora tras el label (p. ej. documentos adjuntos); `0` también se muestra. */
+  count?: number | undefined;
+};
 
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
@@ -94,6 +103,12 @@ export function CapyTabs<Id extends string = string>({
           >
             {t.icon}
             {t.label}
+            {t.count !== undefined && (
+              <>
+                {/* El espacio separa label y número en el nombre accesible («Documentos 3»). */}{" "}
+                <span className="capy-tabs__count">{t.count}</span>
+              </>
+            )}
           </button>
         );
       })}

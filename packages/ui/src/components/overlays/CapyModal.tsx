@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
-import { modalClasses, type CapyModalSize } from "./dialogUtils";
+import { dialogNameProps, modalClasses, type CapyModalSize } from "./dialogUtils";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./CapyModal.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
@@ -46,10 +46,10 @@ export type CapyModalProps = {
   closeLabel?: string | undefined;
   /** Textos fijos (clave `modal`). */
   labels?: CapyLabelsOverride<CapyModalLabels> | undefined;
-  /** Nombre accesible cuando no hay header visible (default: `title` si es string). */
-  ariaLabel?: string | undefined;
-  /** id de un elemento del contenido que nombra al diálogo (si no hay header). */
-  ariaLabelledBy?: string | undefined;
+  /** Nombre accesible del diálogo; gana sobre el título (default: el header, o `title` string sin header). */
+  "aria-label"?: string | undefined;
+  /** id de un elemento que nombra al diálogo; gana sobre `aria-label` y el título. */
+  "aria-labelledby"?: string | undefined;
   /**
    * Centro (coordenadas de viewport) del botón que abrió el modal, p. ej. de `useGrowOrigin()`.
    * Con valor, la tarjeta crece desde ahí; sin valor (o con reduced-motion) no cambia nada.
@@ -81,8 +81,8 @@ const ModalDialog = ({
   closeOnEscape = true,
   closeLabel: closeLabelProp,
   labels,
-  ariaLabel,
-  ariaLabelledBy,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   growFrom
 }: Omit<CapyModalProps, "open">) => {
   const titleId = useId();
@@ -113,15 +113,18 @@ const ModalDialog = ({
   const root = getPortalRoot();
   if (!root) return null;
 
-  const label = ariaLabel ?? (typeof title === "string" ? title : undefined);
-
   return createPortal(
     <dialog
       ref={ref}
       className="capy-modal-overlay capy-modal-dialog"
       aria-modal="true"
-      aria-labelledby={hideHeader ? ariaLabelledBy : titleId}
-      aria-label={hideHeader && !ariaLabelledBy ? label : undefined}
+      {...dialogNameProps({
+        titleId,
+        title,
+        hideHeader,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledBy
+      })}
       {...dialogProps}
       {...backdrop}
     >

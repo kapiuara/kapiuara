@@ -2,6 +2,17 @@
 // (el rail y el shell viven en ../layout)
 export { CapyWizard, DEFAULT_WIZARD_LABELS } from "./CapyWizard";
 export type { CapyWizardLabels, CapyWizardOrientation, CapyWizardProps, CapyWizardStep } from "./CapyWizard";
+export { CapySteps, DEFAULT_STEPS_LABELS } from "./CapySteps";
+export type {
+  CapyStep,
+  CapyStepStatus,
+  CapyStepsLabels,
+  CapyStepsOrientation,
+  CapyStepsProps,
+  CapyStepsSize
+} from "./CapySteps";
+export { resolveSteps, stepsClasses } from "./stepsLogic";
+export type { ResolvedSteps } from "./stepsLogic";
 export { CapyContextPanel, CapyContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./CapyContextPanel";
 export type {
   CapyContextPanelItem,
