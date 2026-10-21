@@ -245,6 +245,23 @@ describe("createDialogStore · un diálogo cierra las cargas", () => {
     await expect(done).resolves.toBeUndefined();
   });
 
+  it("run sigue abierto (oculto) durante un confirm encolado en su tarea y vuelve al responderlo", async () => {
+    const store = createDialogStore();
+    let saved = false;
+    const done = store.run(async () => {
+      const ok = store.confirm({ title: "¿Guardar?" });
+      expect(store.getSnapshot().loading).toEqual({ message: "Guardando…" });
+      store.settle(store.getSnapshot().dialog!.id, true);
+      if (await ok) {
+        expect(store.getSnapshot().loading).toEqual({ message: "Guardando…" });
+        saved = true;
+      }
+    }, "Guardando…");
+    await done;
+    expect(saved).toBe(true);
+    expect(store.getSnapshot().loading).toBeNull();
+  });
+
   it("una carga abierta con un diálogo visible queda en el snapshot y sigue tras cerrarlo", () => {
     const store = createDialogStore();
     void store.confirm({ title: "¿Seguir?" });
@@ -281,7 +298,9 @@ describe("confirmErrorMessage", () => {
   it.each([
     [new Error("Sin conexión"), "Sin conexión"],
     ["Fallo del servidor", "Fallo del servidor"],
-    [404, "404"],
+    [404, null],
+    [{ message: "x" }, null],
+    [Object.create(null) as unknown, null],
     [new Error(""), null],
     [undefined, null],
     [null, null],

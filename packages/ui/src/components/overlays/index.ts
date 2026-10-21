@@ -19,14 +19,7 @@ export { CapyConfirm, DEFAULT_CONFIRM_LABELS } from "./CapyConfirm";
 export type { CapyConfirmLabels, CapyConfirmProps, CapyConfirmVariant } from "./CapyConfirm";
 export { CapyDialogHost, DEFAULT_DIALOG_LABELS } from "./CapyDialogHost";
 export type { CapyDialogHostProps, CapyDialogLabels } from "./CapyDialogHost";
-export {
-  capyAlert,
-  capyCloseDialogs,
-  capyConfirm,
-  capyLoading,
-  confirmErrorMessage,
-  createDialogStore
-} from "./dialogStore";
+export { capyAlert, capyCloseDialogs, capyConfirm, capyLoading, createDialogStore } from "./dialogStore";
 export type {
   CapyAlertOptions,
   CapyAlertDialogVariant,

@@ -37,21 +37,33 @@ const formatterFor = (locale: string) => {
   return f;
 };
 
+const timeOf = (date: Date | string): number => (typeof date === "string" ? new Date(date) : date).getTime();
+
+/**
+ * Valor del atributo `dateTime` de `<time>`: ISO para un `Date`, el string tal cual; `null` si la
+ * fecha es inválida (`toISOString` lanza con un `Date` inválido y tumbaría el render).
+ */
+export const notificationDateTime = (date: Date | string): string | null => {
+  if (!Number.isFinite(timeOf(date))) return null;
+  return typeof date === "string" ? date : date.toISOString();
+};
+
 /**
  * Fecha relativa a `now` con `Intl.RelativeTimeFormat` ("ahora", "hace 5 minutos", "ayer",
- * "hace 2 semanas"…). Acepta `Date` o string parseable; una fecha inválida devuelve "".
+ * "hace 2 semanas"…). Acepta `Date` o string parseable; una fecha inválida devuelve "". Trunca en vez de
+ * redondear: 59,5 minutos es "hace 59 minutos", nunca "hace 60 minutos".
  */
 export const relativeTime = (date: Date | string, now: Date = new Date(), locale = "es"): string => {
-  const time = (typeof date === "string" ? new Date(date) : date).getTime();
+  const time = timeOf(date);
   if (!Number.isFinite(time)) return "";
   const diff = time - now.getTime();
   const abs = Math.abs(diff);
   const rtf = formatterFor(locale);
   if (abs < MINUTE) return rtf.format(0, "second");
-  if (abs < HOUR) return rtf.format(Math.round(diff / MINUTE), "minute");
-  if (abs < DAY) return rtf.format(Math.round(diff / HOUR), "hour");
-  if (abs < WEEK) return rtf.format(Math.round(diff / DAY), "day");
-  if (abs < MONTH) return rtf.format(Math.round(diff / WEEK), "week");
-  if (abs < YEAR) return rtf.format(Math.round(diff / MONTH), "month");
-  return rtf.format(Math.round(diff / YEAR), "year");
+  if (abs < HOUR) return rtf.format(Math.trunc(diff / MINUTE), "minute");
+  if (abs < DAY) return rtf.format(Math.trunc(diff / HOUR), "hour");
+  if (abs < WEEK) return rtf.format(Math.trunc(diff / DAY), "day");
+  if (abs < MONTH) return rtf.format(Math.trunc(diff / WEEK), "week");
+  if (abs < YEAR) return rtf.format(Math.trunc(diff / MONTH), "month");
+  return rtf.format(Math.trunc(diff / YEAR), "year");
 };

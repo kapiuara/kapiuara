@@ -153,8 +153,8 @@ const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }
 /**
  * Montalo una vez en la app: muestra los diálogos imperativos (`capyConfirm`, `capyAlert`) de a
  * uno, en orden de llegada, y la capa de carga de `capyLoading` mientras quede alguna abierta.
- * Abrir un diálogo cierra las cargas abiertas. Los pedidos hechos antes de montarlo esperan en
- * la cola.
+ * Abrir un diálogo cierra las cargas de `capyLoading()`; las de `capyLoading.run` se ocultan hasta
+ * que se vacía la cola. Los pedidos hechos antes de montarlo esperan en la cola.
  */
 export const CapyDialogHost = ({ labels, store = dialogStore }: CapyDialogHostProps) => {
   const tx = useLabels("dialog", DEFAULT_DIALOG_LABELS, labels);
@@ -178,9 +178,9 @@ export const CapyDialogHost = ({ labels, store = dialogStore }: CapyDialogHostPr
           onClose={() => store.settle(dialog.id, false)}
         />
       )}
-      {/* Abrir un diálogo cierra las cargas abiertas (en el store). Una carga abierta después,
-          con el diálogo visible, no se dibuja: en la top layer quedaría encima y no se podría
-          responder. Aparece cuando se vacía la cola. */}
+      {/* Abrir un diálogo cierra las cargas de `capyLoading()` (en el store). Las de `run` y las
+          abiertas con el diálogo visible no se dibujan: en la top layer quedarían encima y no se
+          podría responder. Aparecen cuando se vacía la cola. */}
       {!dialog && loading && root && <LoadingDialog message={loading.message ?? tx.loading} root={root} />}
     </>
   );
