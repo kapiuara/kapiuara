@@ -28,10 +28,13 @@ export const DEFAULT_CONFIRM_LABELS: CapyConfirmLabels = {
 
 /** `className`/`style`/`id` van a la tarjeta del modal. */
 export type CapyConfirmProps = CapyRootProps & {
+  /** Muestra u oculta el diálogo (controlado). */
   open: boolean;
   /** danger (default) · warning · success: define ícono, color y label por defecto. */
   variant?: CapyConfirmVariant;
+  /** Pregunta principal (nombra al diálogo). */
   title: string;
+  /** Detalle bajo el título (qué se va a hacer, consecuencias). */
   message?: ReactNode;
   /** Default según `variant` (`labels.danger`/`warning`/`success`: Eliminar / Continuar / Aceptar). */
   confirmLabel?: string;
@@ -39,6 +42,7 @@ export type CapyConfirmProps = CapyRootProps & {
   cancelLabel?: string;
   /** Textos fijos (clave `confirm`). */
   labels?: Partial<CapyConfirmLabels>;
+  /** Click en el botón de confirmar. */
   onConfirm: () => void;
   /** Cancelar, X, Escape o click en el fondo. */
   onCancel: () => void;

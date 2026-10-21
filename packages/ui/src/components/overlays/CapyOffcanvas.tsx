@@ -81,8 +81,11 @@ export type CapyOffcanvasProps = CapyRootProps & {
   open: boolean;
   /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
   onClose: () => void;
+  /** Título del header del panel (también nombra al diálogo). */
   title: ReactNode;
+  /** Texto secundario bajo el título. */
   subtitle?: ReactNode;
+  /** Contenido del cuerpo del panel (con scroll propio). */
   children?: ReactNode;
   /** Zona fija inferior (botones). */
   footer?: ReactNode;

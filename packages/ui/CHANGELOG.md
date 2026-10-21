@@ -16,6 +16,8 @@ deprecados: TypeScript marca cada uso a migrar.
   nativos. Se genera desde el código TypeScript con el compilador (`scripts/propsDoc.mjs`, módulo virtual de
   Vite); no hay archivos generados en el repo.
 - JSDoc nuevo en props que no lo tenían: `CapyRootProps` (`className`/`style`/`id`), `CapySelect` y `CapyTable`.
+- JSDoc en todas las props propias de los componentes exportados (no queda ninguna "Sin descripción"); lo exige
+  el test `scripts/propsDocCoverage.test.mjs`.
 
 ### Agregado: `CapyTagInput` (sin ruptura)
 

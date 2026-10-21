@@ -18,9 +18,11 @@ export type CapyContextSlotProps = CapyRootProps & {
   open?: boolean;
   /** Estado inicial no controlado. Por defecto: abierto en desktop, cerrado en móvil. */
   defaultOpen?: boolean;
+  /** Se llama con el estado nuevo al plegar o desplegar. */
   onOpenChange?: (open: boolean) => void;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
+  /** Nombre accesible del `<aside>` del panel; gana sobre `labels.region`. */
   "aria-label"?: string;
   /** Textos de plegar/desplegar. */
   labels?: Partial<CapyContextSlotLabels>;

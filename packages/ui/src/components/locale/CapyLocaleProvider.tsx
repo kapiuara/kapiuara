@@ -15,6 +15,7 @@ export type CapyLocaleProviderProps = {
    * Definilo fuera del render (o memoizalo): un objeto nuevo por render re-renderiza a todos.
    */
   labels?: CapyLabelOverrides;
+  /** Subárbol que usa estos textos. */
   children: ReactNode;
 };
 

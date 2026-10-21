@@ -24,6 +24,7 @@ export type CapyDropdownProps<T extends CapyDropdownOption = CapyDropdownOption>
   value: T;
   /** Opciones primitivas; también son la etiqueta visible. */
   options: T[];
+  /** Se llama con la opción elegida. */
   onChange: (value: T) => void;
   /** Ícono (lucide-react) a la izquierda del chip. */
   icon?: ReactNode;

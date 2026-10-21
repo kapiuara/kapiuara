@@ -8,10 +8,13 @@ export type CapyTabItem = { id: string; label: ReactNode; icon?: ReactNode };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `role="tablist"`; `aria-label` gana sobre `ariaLabel`. */
 export type CapyTabsProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
+  /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional. */
   tabs: CapyTabItem[];
   /** Id de la pestaña activa (controlado). */
   active: string;
+  /** Se llama con el `id` de la pestaña elegida (click o flechas). */
   onChange: (id: string) => void;
+  /** Nombre accesible del `tablist`; el `aria-label` nativo gana sobre este. */
   ariaLabel?: string;
   /**
    * Base de ids para vincular cada tab con su `CapyTabPanel` (misma `idBase`). Con ella, cada tab
@@ -105,7 +108,9 @@ export type CapyTabPanelProps = {
   active: boolean;
   /** Mantener montado el contenido de los paneles inactivos (conserva su estado). */
   keepMounted?: boolean;
+  /** Clase del panel (`role="tabpanel"`). */
   className?: string;
+  /** Contenido del panel. */
   children?: ReactNode;
 };
 

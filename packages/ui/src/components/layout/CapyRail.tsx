@@ -32,6 +32,7 @@ export type CapyRailProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onSe
   items: CapyRailEntry[];
   /** id del ítem activo (controlado por la app: derivalo de tu router). */
   activeId?: string;
+  /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
   onSelect?: (id: string) => void;
   /** Marca arriba del rail (logo / inicial). */
   brand?: ReactNode;
