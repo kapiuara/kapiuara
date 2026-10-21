@@ -1,5 +1,11 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { downloadBlob, fileKind, fileNameFromContentDisposition, fileNameFromUrl } from "./downloadLogic";
+import {
+  downloadBlob,
+  fileKind,
+  fileNameFromContentDisposition,
+  fileNameFromUrl,
+  isSafeFileUrl
+} from "./downloadLogic";
 
 describe("fileNameFromContentDisposition", () => {
   it("lee filename entre comillas", () => {
@@ -79,6 +85,8 @@ describe("fileKind", () => {
     ["planilla.csv", "other"],
     ["sin-extension", "other"],
     ["docs/plan.pdf", "pdf"],
+    ["application/acta.pdf", "pdf"],
+    ["text/notas.txt", "text"],
     ["https://x.test/files/acta.pdf?token=1#page=2", "pdf"]
   ] as const)("nombre %s → %s", (name, kind) => {
     expect(fileKind(name)).toBe(kind);
@@ -99,9 +107,29 @@ describe("fileNameFromUrl", () => {
 
   it("sin segmento útil, blob: o data: devuelve null", () => {
     expect(fileNameFromUrl("https://x.test/")).toBeNull();
+    expect(fileNameFromUrl("https://x.test")).toBeNull();
+    expect(fileNameFromUrl("https://x.test?a=1")).toBeNull();
     expect(fileNameFromUrl("blob:https://x.test/1234-5678")).toBeNull();
     expect(fileNameFromUrl("data:text/plain,hola")).toBeNull();
     expect(fileNameFromUrl("")).toBeNull();
+  });
+});
+
+describe("isSafeFileUrl", () => {
+  it.each([
+    ["/docs/a.pdf", true],
+    ["acta.pdf", true],
+    ["https://x.test/a.pdf", true],
+    ["HTTP://x.test/a.pdf", true],
+    ["blob:https://x.test/1", true],
+    ["data:image/png;base64,AAAA", true],
+    ["data:application/pdf;base64,AAAA", true],
+    ["javascript:alert(1)", false],
+    [" JavaScript:alert(1)", false],
+    ["data:text/html,<script></script>", false],
+    ["vbscript:x", false]
+  ] as const)("%s → %s", (url, safe) => {
+    expect(isSafeFileUrl(url)).toBe(safe);
   });
 });
 

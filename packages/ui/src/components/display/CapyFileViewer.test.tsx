@@ -46,6 +46,25 @@ describe("CapyFileViewer (DOM)", () => {
     expect(revoke).toHaveBeenCalledWith("blob:fake/1");
   });
 
+  it("Blob octet-stream: el tipo sale de la extensión del nombre", () => {
+    const blob = new Blob(["x"], { type: "application/octet-stream" });
+    const { container } = renderSuave(<CapyFileViewer src={blob} fileName="foto.png" />);
+    expect(container.querySelector("img")).toHaveAttribute("src", "blob:fake/1");
+  });
+
+  it("toolbar={false} quita la barra con el nombre y las acciones", () => {
+    const { container } = renderSuave(<CapyFileViewer src="/docs/acta.pdf" toolbar={false} />);
+    expect(container.querySelector(".capy-file-viewer__bar")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Abrir en otra pestaña" })).toBeNull();
+  });
+
+  it("una URL javascript: no llega a ningún href ni src: muestra el aviso sin enlaces", () => {
+    const { container } = renderSuave(<CapyFileViewer src="javascript:alert(1)//a.pdf" />);
+    expect(container.querySelector("object, img, iframe")).toBeNull();
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+    expect(container).toHaveTextContent("No se puede mostrar este archivo aquí.");
+  });
+
   it("imagen: <img> con alt del title (gana sobre el nombre)", async () => {
     const { container } = renderSuave(<CapyFileViewer src="/f/foto.png" title="Foto del DNI" />);
     expect(screen.getByRole("img", { name: "Foto del DNI" })).toHaveAttribute("src", "/f/foto.png");
