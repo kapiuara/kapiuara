@@ -6,7 +6,7 @@ import type { CapyBulkBarLabels } from "../feedback/CapyBulkBar";
 import type { CapyUnsavedBarLabels } from "../feedback/CapyUnsavedBar";
 import type { CapyOfflineBannerLabels } from "../feedback/CapyOfflineBanner";
 import type { CapyTourLabels } from "../feedback/CapyTour";
-import type { CountdownLabels } from "../feedback/countdownLogic";
+import type { CapyCountdownLabels } from "../feedback/countdownLogic";
 import type { CapyDateRangePickerLabels } from "../inputs/CapyDateRangePicker";
 import type { CapyFacetedSearchLabels } from "../inputs/CapyFacetedSearch";
 import type { CapySelectLabels } from "../inputs/CapySelect";
@@ -61,7 +61,7 @@ export interface CapyLabelRegistry {
   confirm: CapyConfirmLabels;
   contextPanel: CapyContextPanelLabels;
   contextSlot: CapyContextSlotLabels;
-  countdown: CountdownLabels;
+  countdown: CapyCountdownLabels;
   cuitInput: CapyCuitInputLabels;
   fab: CapyFabLabels;
   facetedSearch: CapyFacetedSearchLabels;

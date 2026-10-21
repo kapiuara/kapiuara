@@ -225,11 +225,11 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
     expect(screen.getAllByText("Elegir").length).toBeGreaterThan(0);
   });
 
-  it("CapyFilterChips group name; ariaLabel wins", () => {
+  it("CapyFilterChips group name; aria-label wins", () => {
     const { unmount } = inEn(<CapyFilterChips items={[]} value="" onChange={() => {}} />);
     expect(screen.getByRole("group", { name: "Filters" })).toBeInTheDocument();
     unmount();
-    inEn(<CapyFilterChips items={[]} value="" onChange={() => {}} ariaLabel="Estado" />);
+    inEn(<CapyFilterChips items={[]} value="" onChange={() => {}} aria-label="Estado" />);
     expect(screen.getByRole("group", { name: "Estado" })).toBeInTheDocument();
   });
 

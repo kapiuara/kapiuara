@@ -3,7 +3,7 @@
 export type CapyTagTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
 export type CapyTagSize = "sm" | "md";
 
-export type TagClassesInput = {
+export type CapyTagClassesInput = {
   tone?: CapyTagTone;
   size?: CapyTagSize;
   /** Tiene botón de quitar: reserva el espacio del borde derecho. */
@@ -17,7 +17,7 @@ export const tagClasses = ({
   size = "md",
   removable = false,
   className = ""
-}: TagClassesInput = {}): string =>
+}: CapyTagClassesInput = {}): string =>
   [
     "capy-tag",
     `capy-tag--${tone}`,

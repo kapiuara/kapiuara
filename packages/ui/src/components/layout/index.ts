@@ -30,7 +30,7 @@ export type { CapyAccountMenuProps, CapyAccountMenuUser, CapyAccountMenuLabels }
 export { CapyAccessCard } from "./CapyAccessCard";
 export type { CapyAccessCardProps } from "./CapyAccessCard";
 export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";
-export type { AccessCardTone, AccessCardAffordance } from "./accessCardLogic";
+export type { CapyAccessCardTone, CapyAccessCardAffordance } from "./accessCardLogic";
 export { CapyStack } from "./CapyStack";
 export type { CapyStackProps } from "./CapyStack";
 export { CapyCluster } from "./CapyCluster";

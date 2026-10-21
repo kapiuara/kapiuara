@@ -4,7 +4,7 @@ export type { CapyAlertProps, CapyAlertRole, CapyAlertVariant } from "./CapyAler
 export { CapyToastContainer, DEFAULT_TOAST_LABELS } from "./CapyToastContainer";
 export type { CapyToastContainerProps, CapyToastLabels } from "./CapyToastContainer";
 export { capyToast, toastStore, createToastStore } from "./toastStore";
-export type { ToastItem, ToastStore, ToastStoreOptions, ToastVariant } from "./toastStore";
+export type { CapyToastItem, CapyToastStore, CapyToastStoreOptions, CapyToastVariant } from "./toastStore";
 export { CapySkeleton } from "./CapySkeleton";
 export type { CapySkeletonProps } from "./CapySkeleton";
 export { CapyFab, DEFAULT_FAB_LABELS } from "./CapyFab";
@@ -33,7 +33,7 @@ export {
   nextOfflineBannerPhase,
   offlineBannerClasses
 } from "./offlineBannerLogic";
-export type { OfflineBannerPhase } from "./offlineBannerLogic";
+export type { CapyOfflineBannerPhase } from "./offlineBannerLogic";
 export {
   DEFAULT_COUNTDOWN_LABELS,
   DEFAULT_COUNTDOWN_LOCALE,
@@ -48,10 +48,10 @@ export {
   resolveTones
 } from "./countdownLogic";
 export type {
-  CountdownBucket,
-  CountdownLabels,
-  CountdownTarget,
-  CountdownToneMap,
-  CountdownUnitForms,
+  CapyCountdownBucket,
+  CapyCountdownLabels,
+  CapyCountdownTarget,
+  CapyCountdownToneMap,
+  CapyCountdownUnitForms,
   CapyCountdownTone
 } from "./countdownLogic";

@@ -81,9 +81,7 @@ type CapyAutocompleteBaseProps<T> = {
   fieldClassName?: string;
   /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
   className?: string;
-  /** Ref to the underlying `<input>`. */
-  inputRef?: Ref<HTMLInputElement>;
-  /** Same as `inputRef` (React 19 passes `ref` as a prop). */
+  /** Ref al `<input>` (React 19 pasa `ref` como prop). */
   ref?: Ref<HTMLInputElement>;
 };
 
@@ -156,7 +154,6 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
     help,
     fieldClassName,
     className,
-    inputRef,
     ref,
     options,
     loadOptions,
@@ -181,10 +178,9 @@ export const CapyAutocomplete = <T,>(props: CapyAutocompleteProps<T>) => {
   const getLabel = getLabelProp ?? (defaultGetLabel as (option: T) => string);
   const setInputRef = useCallback(
     (node: HTMLInputElement | null) => {
-      assignRef(inputRef, node);
       assignRef(ref, node);
     },
-    [inputRef, ref]
+    [ref]
   );
 
   const [focused, setFocused] = useState(false);
