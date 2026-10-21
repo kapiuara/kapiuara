@@ -29,6 +29,8 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 ## Convenciones
 
 - Props tipadas explícitas (`XxxProps` exportado: los tipos SON el contrato). Defaults en los parámetros.
+- Cada prop pública lleva una línea de JSDoc (con `@default` si el default no se ve en la desestructuración):
+  es la fuente de la [referencia de props](#referencia-de-props).
 - JSX runtime automático: no hace falta `import React`.
 - Nada hardcodeado inline: clases `.capy-*` en `src/styles/` usando tokens `--capy-*`. Inline sólo si es dinámico
   (p. ej. la posición `left/top` del menú contextual).
@@ -38,6 +40,36 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - Los overlays se montan DENTRO de `.capy-suave` (hijos del `CapyShell` o vía su prop `overlays`) para heredar tokens.
 - `.capy-row` ya existe (space-between); para filas con gap usá `.capy-cluster`.
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
+
+## Referencia de props
+
+El playground trae una vista **Referencia → Referencia de props** (`#/referencia/props/CapyButton`): elige un
+componente y ves la tabla de sus props (nombre, tipo, si es requerida, valor por defecto y descripción) más un
+resumen de los atributos nativos que pasa al elemento.
+
+La tabla se genera desde el código TypeScript en cada `pnpm dev` / `pnpm build:demo` (`scripts/propsDoc.mjs`,
+servido como módulo virtual `virtual:capy-props-doc` por `scripts/vitePropsDoc.mjs`); no hay nada generado en
+el repo, así que no se desactualiza. **La fuente es el JSDoc de cada prop** en el tipo `XxxProps`:
+
+```ts
+export type CapyFooProps = {
+  /** Escala del control. */
+  size?: "sm" | "md" | "lg";
+  /**
+   * Cuántos ítems se muestran antes de "Ver más".
+   * @default 5
+   */
+  limit?: number;
+  /** @deprecated Usa `size`. */
+  compact?: boolean;
+};
+```
+
+- El valor por defecto sale de `@default` o, si no hay, del default en la desestructuración del componente.
+- `@deprecated` marca la prop como obsoleta en la tabla.
+- Las props que vienen de `HTMLAttributes` y compañía no se listan una por una: se resumen en una línea.
+- El JSDoc tiene que ir en un tipo de varias líneas: TypeScript no asocia el comentario a miembros de un tipo
+  escrito en una sola línea (`{ /** … */ a: string }`).
 
 ## Consumo de estilos
 

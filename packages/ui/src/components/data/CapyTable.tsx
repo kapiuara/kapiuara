@@ -199,7 +199,9 @@ export type CapyTablePagination = {
 
 /** `className`/`style`/`id` (`CapyRootProps`) van a la carcasa `.capy-table-shell` (herramientas + tabla + pie). */
 export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
+  /** Definición de columnas (clave, encabezado, render, orden, filtro, ancho…). */
   columns: ReadonlyArray<Column<T>>;
+  /** Filas a mostrar. */
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
   keyField?: K;
@@ -212,6 +214,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   fill?: boolean;
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   bulkActionsPlacement?: "top" | "bottom";
+  /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
   labels?: Partial<CapyTableLabels>;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
@@ -232,6 +235,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   rowLabel?: (row: T) => string;
   /** Selección controlada. Sin esta prop la tabla maneja su propio estado. */
   selectedIds?: ReadonlyArray<T[K]>;
+  /** Recibe los ids seleccionados cada vez que cambia la selección. */
   onSelectionChange?: (ids: Array<T[K]>) => void;
   /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. */
   bulkActions?: (ctx: { ids: Array<T[K]>; clear: () => void }) => ReactNode;
@@ -239,10 +243,13 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   rangeSelect?: boolean;
   /** Renderiza sólo las filas visibles (altura fija `rowHeight`). */
   virtual?: boolean;
+  /** Alto fijo de fila en px para `virtual`. */
   rowHeight?: number;
   /** Orden controlado (`null` = sin orden). Sin esta prop la tabla maneja su propio estado. */
   sort?: SortState | null;
+  /** Orden inicial sin control. */
   defaultSort?: SortState | null;
+  /** Se llama al cambiar el orden desde el header. */
   onSortChange?: (sort: SortState | null) => void;
   /** No reordena localmente (el servidor ya ordenó); el header igual emite `onSortChange`. */
   manualSort?: boolean;
@@ -264,6 +271,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   renderSubComponent?: (row: T) => ReactNode;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
   expandedIds?: ReadonlyArray<T[K]>;
+  /** Recibe los ids expandidos cada vez que cambia la expansión. */
   onExpandedChange?: (ids: Array<T[K]>) => void;
   /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */
   density?: "default" | "card";
@@ -273,13 +281,17 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   columnToggle?: boolean;
   /** Visibilidad controlada (`key → mostrada`; ausente = visible). Sin esta prop la tabla maneja su estado. */
   columnVisibility?: ColumnVisibility;
+  /** Visibilidad inicial sin control. */
   defaultColumnVisibility?: ColumnVisibility;
+  /** Se llama al mostrar u ocultar columnas. */
   onColumnVisibilityChange?: (visibility: ColumnVisibility) => void;
   /** Habilita el redimensionado por arrastre en todas las columnas (salvo `resizable: false`). */
   resizableColumns?: boolean;
   /** Anchos controlados (`key → px`). Sin esta prop la tabla maneja su estado. */
   columnWidths?: ColumnWidths;
+  /** Anchos iniciales sin control. */
   defaultColumnWidths?: ColumnWidths;
+  /** Se llama al soltar un redimensionado, con los anchos confirmados. */
   onColumnWidthsChange?: (widths: ColumnWidths) => void;
   /**
    * Filtro de la tabla: un campo de texto y, al lado, la columna donde buscar ("Todas" por defecto =
@@ -289,6 +301,7 @@ export type CapyTableProps<T, K extends keyof T = keyof T> = CapyRootProps & {
   filterable?: boolean;
   /** Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. */
   filter?: TableFilter;
+  /** Filtro inicial sin control. */
   defaultFilter?: TableFilter;
   /** Se llama al cambiar el filtro (con `manualFilter`, con debounce mientras se tipea). */
   onFilterChange?: (filter: TableFilter) => void;
