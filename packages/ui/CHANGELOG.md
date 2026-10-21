@@ -5,6 +5,10 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Corregido: indicador deslizante al cargar la fuente (sin ruptura)
+
+- `useSlidingIndicator` (rail, tabs, segmented, ctxlist) vuelve a medir cuando termina de cargar una fuente web (`document.fonts`: `ready` y `loadingdone`). Antes, si medía con la fuente de respaldo, el indicador quedaba corrido unos px hasta el próximo resize.
+
 ### Agregado: referencia de props en el demo (sin ruptura)
 
 - Vista **Referencia de props** en el playground (`#/referencia/props/<Componente>`): tabla de props de cada

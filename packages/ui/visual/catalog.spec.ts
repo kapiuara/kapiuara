@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { readCatalogRoutes, type CatalogRoute } from "./catalogRoutes";
+import { READY_TEXT, readCatalogRoutes, type CatalogRoute } from "./catalogRoutes";
 
 type Theme = "light" | "dark";
 
@@ -12,11 +12,6 @@ const DARK_ROUTES: CatalogRoute[] = [
   { group: "overlays", section: "dialogos" },
   { group: "feedback", section: "toasts-alertas" }
 ];
-
-/** Rutas con una carga simulada al montar: se espera al contenido final antes de capturar. */
-const READY_TEXT: Record<string, string> = {
-  "pantallas/personas": "Marcos Díaz"
-};
 
 /** Reloj fijo: fechas y cuentas regresivas del demo salen iguales en cada corrida. */
 const FIXED_NOW = new Date("2026-01-15T12:00:00Z");
@@ -37,11 +32,9 @@ const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Th
   await page.locator("main.capy-content").waitFor();
   const ready = READY_TEXT[`${group}/${section}`];
   if (ready) await page.locator("main.capy-content").getByText(ready).first().waitFor();
-  // Con la fuente ya cargada, un `resize` hace que los indicadores deslizantes (useSlidingIndicator)
-  // se re-midan: si midieron antes de la fuente, quedaban corridos unos px de forma intermitente.
+  // Fuentes listas y dos frames: los indicadores deslizantes se re-miden solos al cargar la fuente.
   await page.evaluate(async () => {
     await document.fonts.ready;
-    window.dispatchEvent(new Event("resize"));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 };
