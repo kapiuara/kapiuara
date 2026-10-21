@@ -33,6 +33,16 @@ describe("CapyContextPanel (DOM)", () => {
     expect(screen.getByRole("button", { name: "Baja" })).toBeDisabled();
   });
 
+  it("activeId es uno para todo el panel: marca solo ese ítem aunque haya varias secciones", () => {
+    const { rerender } = renderSuave(
+      <CapyContextPanel title="Alumno" sections={makeSections()} activeId="ana" />
+    );
+    expect(screen.getByRole("button", { name: /Ana Pérez/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: "Legajo" })).not.toHaveAttribute("aria-current");
+    rerender(<CapyContextPanel title="Alumno" sections={makeSections()} activeId="otro" />);
+    expect(document.querySelectorAll('[aria-current="page"]')).toHaveLength(0);
+  });
+
   it("onSelect recibe el id; los enlaces son <a> reales con aviso de pestaña nueva", async () => {
     const onSelect = vi.fn();
     const { user } = renderSuave(

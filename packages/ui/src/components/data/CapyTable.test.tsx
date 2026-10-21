@@ -228,4 +228,31 @@ describe("CapyTable expansión (DOM)", () => {
     await user.click(first!);
     expect(onExpandedIdsChange).toHaveBeenLastCalledWith([]);
   });
+
+  it("controlado: expandedIds decide qué filas se ven y el callback solo pide el cambio", async () => {
+    const onExpandedIdsChange = vi.fn();
+    const { user, rerender } = renderSuave(
+      <CapyTable
+        columns={columns}
+        rows={rows}
+        renderSubComponent={(r) => `Detalle de ${r.name}`}
+        expandedIds={[]}
+        onExpandedIdsChange={onExpandedIdsChange}
+      />
+    );
+    const [first] = screen.getAllByRole("button", { name: "Expandir fila" });
+    await user.click(first!);
+    expect(onExpandedIdsChange).toHaveBeenLastCalledWith([1]);
+    expect(screen.queryByText("Detalle de Bruno")).not.toBeInTheDocument();
+    rerender(
+      <CapyTable
+        columns={columns}
+        rows={rows}
+        renderSubComponent={(r) => `Detalle de ${r.name}`}
+        expandedIds={[1]}
+        onExpandedIdsChange={onExpandedIdsChange}
+      />
+    );
+    expect(screen.getByText("Detalle de Bruno")).toBeInTheDocument();
+  });
 });

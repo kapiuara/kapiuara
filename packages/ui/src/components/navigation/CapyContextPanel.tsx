@@ -18,6 +18,7 @@ import {
   resolveCollapsed,
   stepCtxPanelWidth
 } from "./contextPanelLogic";
+import { activeIdIn } from "./activeItemLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
@@ -65,7 +66,10 @@ export type CapyContextPanelSearch = {
 export type CapyContextSectionsProps<Id extends string = string> = {
   /** Secciones con sus ítems, en orden; cada una con etiqueta opcional. */
   sections: CapyContextPanelSection<Id>[];
-  /** Id del ítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. */
+  /**
+   * Id del ítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. Es uno solo
+   * para todo el panel: marca la página actual, no una selección por sección.
+   */
   activeId?: Id;
   /** Se llama con el `id` del ítem clickeado (no aplica a los enlaces con `href`). */
   onSelect?: (id: Id) => void;
@@ -207,7 +211,7 @@ export const CapyContextSections = <Id extends string = string>({
         <div key={section.id} className="capy-ctxsection">
           {idx > 0 && <div className="capy-ctxdivider" />}
           {section.label && <div className="capy-ct">{section.label}</div>}
-          <CtxSlidingList active={section.items.some((i) => i.id === activeId) ? (activeId ?? null) : null}>
+          <CtxSlidingList active={activeIdIn(section.items, activeId)}>
             {section.items.map((item) => (
               <ItemView
                 key={item.id}
