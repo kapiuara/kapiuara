@@ -23,16 +23,21 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 `pnpm test:visual` compara capturas del demo compilado (`build:demo` + `vite preview`) contra las
 baselines de `visual/__screenshots__/`: Chromium, viewport 1280×800, tema claro en cada sección del
 catálogo (`demo/catalog.tsx`, una sección nueva entra sola) y oscuro en la cáscara, inputs, tabla,
-diálogos y feedback. Reloj fijo, sin animaciones y con las fuentes cargadas.
+diálogos y feedback. Reloj fijo, sin animaciones y con las fuentes cargadas. Tolerancia: ningún píxel
+distinto (`maxDiffPixels: 0`) con umbral por píxel `0.005`, que alcanza para ver un gris corrido 2–3
+niveles; `0` no es estable (el antialiasing varía entre corridas).
 
 - Corre **siempre dentro de la imagen** `mcr.microsoft.com/playwright:v1.63.0-noble` (la misma del
   job `visual` del CI). `visual/run.sh` la levanta con Docker con tu uid, instala las dependencias
   dentro del contenedor y devuelve el reporte a `playwright-report/` (gitignored). Requiere Docker.
 - Si un cambio visual es intencional, `pnpm test:visual:update` regenera las baselines; revisá los
-  PNG en el diff y commitealos junto al cambio. **Nunca** las regeneres fuera de la imagen (otro SO
+  PNG en el diff y commitealos junto al cambio. Borra las baselines huérfanas (de secciones que ya
+  no existen), reescribe solo las que cambiaron y, si Playwright falla, no toca las del repo. El
+  script no acepta otros argumentos. **Nunca** las regeneres fuera de la imagen (otro SO
   rasteriza distinto y el CI fallaría).
 - No forma parte de `pnpm check`. Si el job `visual` falla, el artefacto `visual-report` trae el
-  reporte con las diferencias.
+  reporte con las diferencias. Un test de vitest (`visual/catalogRoutes.test.ts`) verifica que la
+  lista de rutas leída de `demo/catalog.tsx` coincida con `CATALOG`.
 
 ## Estructura
 

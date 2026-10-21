@@ -8,6 +8,8 @@ const PORT = 4174;
 
 export default defineConfig({
   testDir: "visual",
+  // Los *.test.ts de visual/ son de vitest (p. ej. catalogRoutes.test.ts).
+  testMatch: "*.spec.ts",
   // Sin sufijo de plataforma: las baselines solo existen para la imagen Linux fijada.
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
   outputDir: "test-results",
@@ -16,7 +18,13 @@ export default defineConfig({
   retries: 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   expect: {
-    toHaveScreenshot: { animations: "disabled", caret: "hide", scale: "css", maxDiffPixels: 0 }
+    toHaveScreenshot: {
+      animations: "disabled",
+      caret: "hide",
+      scale: "css",
+      maxDiffPixels: 0,
+      threshold: 0.005
+    }
   },
   use: {
     ...devices["Desktop Chrome"],

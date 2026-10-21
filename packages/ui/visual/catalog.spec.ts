@@ -30,14 +30,14 @@ const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Th
   await page.goto(`/#/${group}/${section}`);
   await expect(page.locator(".capy-suave")).toHaveAttribute("data-theme", theme);
   await page.locator("main.capy-content").waitFor();
-  await page.evaluate(() => document.fonts.ready.then(() => undefined));
+  // Con la fuente ya cargada, un `resize` hace que los indicadores deslizantes (useSlidingIndicator)
+  // se re-midan: si midieron antes de la fuente, quedaban corridos unos px de forma intermitente.
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    window.dispatchEvent(new Event("resize"));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
 };
-
-test("las rutas del catálogo se leen de demo/catalog.tsx", () => {
-  expect(ROUTES.length).toBeGreaterThan(40);
-  expect(ROUTES).toContainEqual({ group: "fundamentos", section: "tipografia" });
-  expect(ROUTES).toContainEqual({ group: "pantallas", section: "persona" });
-});
 
 for (const route of ROUTES) {
   test(`light · ${route.group}/${route.section}`, async ({ page }) => {
