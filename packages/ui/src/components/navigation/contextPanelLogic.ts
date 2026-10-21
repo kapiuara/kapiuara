@@ -33,18 +33,12 @@ export const ctxPanelClasses = ({
 export const canCollapse = ({
   collapsed,
   defaultCollapsed,
-  onToggle,
-  onCollapse
+  onCollapsedChange
 }: {
   collapsed?: boolean;
   defaultCollapsed?: boolean;
-  onToggle?: unknown;
-  onCollapse?: unknown;
-}): boolean =>
-  collapsed !== undefined ||
-  defaultCollapsed !== undefined ||
-  onToggle !== undefined ||
-  onCollapse !== undefined;
+  onCollapsedChange?: unknown;
+}): boolean => collapsed !== undefined || defaultCollapsed !== undefined || onCollapsedChange !== undefined;
 
 export const DEFAULT_CTXPANEL_WIDTH = 258;
 export const DEFAULT_CTXPANEL_MIN_WIDTH = 200;

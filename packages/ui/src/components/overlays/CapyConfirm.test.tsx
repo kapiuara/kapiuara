@@ -8,11 +8,11 @@ import { CapyConfirm, type CapyConfirmVariant } from "./CapyConfirm";
 const Harness = ({
   variant,
   onConfirm,
-  onCancel
+  onClose
 }: {
   variant?: CapyConfirmVariant;
   onConfirm?: () => void;
-  onCancel?: () => void;
+  onClose?: () => void;
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -29,8 +29,8 @@ const Harness = ({
           onConfirm?.();
           setOpen(false);
         }}
-        onCancel={() => {
-          onCancel?.();
+        onClose={() => {
+          onClose?.();
           setOpen(false);
         }}
       />
@@ -49,28 +49,28 @@ describe("CapyConfirm (DOM)", () => {
 
   it("confirmar llama onConfirm y el foco vuelve al disparador", async () => {
     const onConfirm = vi.fn();
-    const onCancel = vi.fn();
-    const { user } = renderSuave(<Harness onConfirm={onConfirm} onCancel={onCancel} />);
+    const onClose = vi.fn();
+    const { user } = renderSuave(<Harness onConfirm={onConfirm} onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Borrar alumno" });
     await user.click(opener);
     await user.click(screen.getByRole("button", { name: "Eliminar" }));
     expect(onConfirm).toHaveBeenCalledTimes(1);
-    expect(onCancel).not.toHaveBeenCalled();
+    expect(onClose).not.toHaveBeenCalled();
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     expect(opener).toHaveFocus();
   });
 
-  it("Escape y Cancelar llaman onCancel", async () => {
-    const onCancel = vi.fn();
-    const { user } = renderSuave(<Harness onCancel={onCancel} />);
+  it("Escape y Cancelar llaman onClose", async () => {
+    const onClose = vi.fn();
+    const { user } = renderSuave(<Harness onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Borrar alumno" });
     await user.click(opener);
     await user.keyboard("{Escape}");
-    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
     expect(opener).toHaveFocus();
     await user.click(opener);
     await user.keyboard("{Enter}");
-    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(onClose).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 

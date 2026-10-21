@@ -2,24 +2,24 @@ import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, typ
 import {
   placePopover,
   samePlacement,
-  type PlacePopoverOptions,
-  type PopoverAnchor,
-  type PopoverPlacement,
-  type PopoverSize
+  type CapyPlacePopoverOptions,
+  type CapyPopoverAnchor,
+  type CapyPopoverPlacement,
+  type CapyPopoverSize
 } from "../components/overlays/popoverLogic";
 import { onViewportChange } from "./rafThrottle";
 
-export type UsePlacementOptions = PlacePopoverOptions & {
+export type UsePlacementOptions = CapyPlacePopoverOptions & {
   /** Sólo se posiciona (y escucha scroll/resize) mientras está abierto. */
   open: boolean;
   /** Condición extra (p. ej. que el portal ya tenga raíz). Default `true`. */
   enabled?: boolean;
   /** Elemento ancla, o función que devuelve el rect/punto/`null` (sin ancla). */
-  anchor: RefObject<HTMLElement | null> | (() => PopoverAnchor);
+  anchor: RefObject<HTMLElement | null> | (() => CapyPopoverAnchor);
   /** El elemento flotante: se mide (`offsetWidth/Height`) y se observa su tamaño. */
   floatingRef: RefObject<HTMLElement | null>;
   /** Tamaño a usar mientras no hay medida (o siempre, con `measure: false`). */
-  estimate?: PopoverSize;
+  estimate?: CapyPopoverSize;
   /** Medir el elemento flotante. Default `true`. */
   measure?: boolean;
   /**
@@ -31,14 +31,15 @@ export type UsePlacementOptions = PlacePopoverOptions & {
 
 export type UsePlacementResult = {
   /** `null` hasta la primera medición (y con `open` en false). */
-  placement: PopoverPlacement | null;
+  placement: CapyPopoverPlacement | null;
   /** `top`/`left`/`width`/`minWidth` listos para `position: fixed`; oculto hasta medir. */
   style: CSSProperties;
   /** Recalcula ya (p. ej. si cambió el contenido sin cambiar de tamaño observable). */
   update: () => void;
 };
 
-const widthKey = (w: PlacePopoverOptions["width"]) => (typeof w === "object" ? `max:${w.max}` : String(w));
+const widthKey = (w: CapyPlacePopoverOptions["width"]) =>
+  typeof w === "object" ? `max:${w.max}` : String(w);
 
 /**
  * Posiciona un elemento flotante con el motor `placePopover`: mide el ancla y el flotante (o usa
@@ -56,7 +57,7 @@ export function usePlacement({
   hideUntilPlaced = true,
   ...place
 }: UsePlacementOptions): UsePlacementResult {
-  const [placement, setPlacement] = useState<PopoverPlacement | null>(null);
+  const [placement, setPlacement] = useState<CapyPopoverPlacement | null>(null);
   const cfg = useRef({ anchor, floatingRef, estimate, measure, place });
   useLayoutEffect(() => {
     cfg.current = { anchor, floatingRef, estimate, measure, place };
@@ -64,7 +65,7 @@ export function usePlacement({
 
   const update = useCallback(() => {
     const { anchor: a, floatingRef: fRef, estimate: est, measure: doMeasure, place: opts } = cfg.current;
-    let target: PopoverAnchor;
+    let target: CapyPopoverAnchor;
     if (typeof a === "function") target = a();
     else if (a.current) target = a.current.getBoundingClientRect();
     else return; // ancla todavía sin montar

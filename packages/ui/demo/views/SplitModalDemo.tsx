@@ -35,6 +35,7 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
 
   return (
     <CapySplitModal
+      open
       title="Nuevo movimiento de caja"
       subtitle="Recibo N.° 34213"
       onClose={onClose}

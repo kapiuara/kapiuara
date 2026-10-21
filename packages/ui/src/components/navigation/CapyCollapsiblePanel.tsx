@@ -30,7 +30,10 @@ export const DEFAULT_COLLAPSIBLE_PANEL_LABELS: CapyCollapsiblePanelLabels = {
 
 export type CapyCollapsiblePanelSide = "left" | "right";
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. */
+/**
+ * Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. El
+ * `onToggle` nativo se omite a propósito: así un `onToggle` viejo (hoy `onCollapsedChange`) no compila.
+ */
 export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
   /** Contenido del panel expandido (cuerpo scrolleable). */
   children?: ReactNode;
@@ -42,8 +45,8 @@ export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "child
   collapsed?: boolean;
   /** Estado inicial plegado (no controlado). */
   defaultCollapsed?: boolean;
-  /** Se llama al plegar (`true`) o desplegar (`false`). */
-  onToggle?: (collapsed: boolean) => void;
+  /** Se llama al plegar (`true`) o desplegar (`false`) con el estado pedido. */
+  onCollapsedChange?: (collapsed: boolean) => void;
   /** Borde del layout donde vive: define el sentido de las flechas y el lado del tooltip. */
   side?: CapyCollapsiblePanelSide;
   /** Ancho expandido (CSS), por defecto 320px. */
@@ -71,7 +74,7 @@ export const CapyCollapsiblePanel = ({
   header,
   collapsed,
   defaultCollapsed = false,
-  onToggle,
+  onCollapsedChange,
   side = "right",
   expandedWidth = 320,
   collapsedWidth = 58,
@@ -105,7 +108,7 @@ export const CapyCollapsiblePanel = ({
     const next = !isCollapsed;
     setRefocusFold({ next });
     if (collapsed === undefined) setInner(next);
-    onToggle?.(next);
+    onCollapsedChange?.(next);
   };
 
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.

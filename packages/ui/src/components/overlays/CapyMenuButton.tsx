@@ -13,7 +13,7 @@ import { ChevronDown } from "lucide-react";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { CapyButton, type CapyButtonVariant } from "../inputs/CapyButton";
-import type { CapyContextMenuItem } from "./CapyContextMenu";
+import type { CapyMenuItem } from "./CapyContextMenu";
 import { ACTION_MENU_PLACEMENT, nextMenuIndex, type MenuNavKey } from "./menuButtonLogic";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
@@ -23,7 +23,7 @@ export type CapyMenuButtonProps = CapyRootProps & {
   /** Texto del botón disparador. */
   label: ReactNode;
   /** Ítems del menú que se abre al hacer click, en orden. */
-  items: CapyContextMenuItem[];
+  items: CapyMenuItem[];
   /** Icon (lucide-react) shown before the label. */
   icon?: ReactNode;
   /** Variante visual del botón disparador (la de `CapyButton`). */
