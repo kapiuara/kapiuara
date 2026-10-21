@@ -1,0 +1,106 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { createRef, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderSuave } from "../../test/renderSuave";
+import { CapyField } from "../inputs/CapyField";
+import { CapyCommentComposer } from "./CapyCommentComposer";
+
+const box = () => screen.getByRole("textbox");
+const submit = () => screen.getByRole("button", { name: "Comentar" });
+
+describe("CapyCommentComposer (DOM)", () => {
+  it("nombre accesible y atajo descripto; el botón arranca deshabilitado", async () => {
+    const { container } = renderSuave(<CapyCommentComposer onSubmit={() => {}} />);
+    expect(box()).toHaveAccessibleName("Comentario");
+    expect(box()).toHaveAttribute("placeholder", "Escribe un comentario…");
+    expect(box()).toHaveAccessibleDescription("Ctrl o ⌘ + Enter para enviar");
+    expect(submit()).toBeDisabled();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("no controlado: envía el texto recortado, limpia y deja el foco en el textarea", async () => {
+    const onSubmit = vi.fn();
+    const { user } = renderSuave(<CapyCommentComposer onSubmit={onSubmit} />);
+    await user.type(box(), "  Hola  ");
+    expect(submit()).toBeEnabled();
+    await user.click(submit());
+    expect(onSubmit).toHaveBeenCalledWith("Hola");
+    expect(box()).toHaveValue("");
+    expect(box()).toHaveFocus();
+  });
+
+  it("Ctrl+Enter y Cmd+Enter envían; Enter solo hace salto de línea; vacío no envía", async () => {
+    const onSubmit = vi.fn();
+    const { user } = renderSuave(<CapyCommentComposer onSubmit={onSubmit} />);
+    await user.click(box());
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(onSubmit).not.toHaveBeenCalled();
+    await user.keyboard("a{Enter}b");
+    expect(box()).toHaveValue("a\nb");
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(onSubmit).toHaveBeenLastCalledWith("a\nb");
+    await user.keyboard("c{Meta>}{Enter}{/Meta}");
+    expect(onSubmit).toHaveBeenLastCalledWith("c");
+  });
+
+  it("controlado: `value` manda, `onChange(text)` informa y no se limpia solo", async () => {
+    const onSubmit = vi.fn();
+    const Host = () => {
+      const [text, setText] = useState("Borrador");
+      return <CapyCommentComposer value={text} onChange={setText} onSubmit={onSubmit} />;
+    };
+    const { user } = renderSuave(<Host />);
+    await user.type(box(), "!");
+    expect(box()).toHaveValue("Borrador!");
+    await user.click(submit());
+    expect(onSubmit).toHaveBeenCalledWith("Borrador!");
+    expect(box()).toHaveValue("Borrador!");
+  });
+
+  it("`loading` y `disabled` bloquean el envío", () => {
+    const onSubmit = vi.fn();
+    const { rerender } = renderSuave(<CapyCommentComposer defaultValue="x" loading onSubmit={onSubmit} />);
+    expect(submit()).toBeDisabled();
+    expect(submit()).toHaveAttribute("aria-busy", "true");
+    fireEvent.keyDown(box(), { key: "Enter", ctrlKey: true });
+    expect(onSubmit).not.toHaveBeenCalled();
+    rerender(<CapyCommentComposer defaultValue="x" disabled onSubmit={onSubmit} />);
+    expect(submit()).toBeDisabled();
+    expect(box()).toBeDisabled();
+  });
+
+  it("contrato de campo: name, onBlur, ref, invalid/required y etiqueta del CapyField", async () => {
+    const ref = createRef<HTMLTextAreaElement>();
+    const onBlur = vi.fn();
+    const { user } = renderSuave(
+      <CapyField label="Observaciones" required>
+        <CapyCommentComposer ref={ref} name="obs" invalid onBlur={onBlur} onSubmit={() => {}} />
+      </CapyField>
+    );
+    expect(box()).toHaveAccessibleName(/Observaciones/);
+    expect(ref.current).toBe(box());
+    expect(box()).toHaveAttribute("name", "obs");
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    expect(box()).toHaveAttribute("aria-required", "true");
+    await user.click(box());
+    await user.tab();
+    expect(onBlur).toHaveBeenCalled();
+  });
+
+  it("labels por prop y className/style al contenedor", () => {
+    renderSuave(
+      <CapyCommentComposer
+        onSubmit={() => {}}
+        labels={{ submit: "Enviar", label: "Respuesta" }}
+        className="extra"
+        style={{ marginTop: 3 }}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Enviar" })).toBeInTheDocument();
+    expect(box()).toHaveAccessibleName("Respuesta");
+    const root = box().closest(".capy-composer");
+    expect(root).toHaveClass("extra");
+    expect(root).toHaveStyle({ marginTop: "3px" });
+  });
+});

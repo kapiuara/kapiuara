@@ -57,9 +57,20 @@ export const ToastsAlertsDemo = () => (
         <CapyButton variant="warning" onClick={() => capyToast.warning("Revisá los datos", 4000)}>
           warning
         </CapyButton>
+        <CapyButton
+          onClick={() =>
+            capyToast.success("Trámite creado", {
+              action: { label: "Ver trámite", onClick: () => capyToast.info("Abrirías el trámite") }
+            })
+          }
+        >
+          con acción
+        </CapyButton>
       </div>
       <span className="capy-muted">
-        Se disparan desde cualquier lado con <code>capyToast</code> y se apilan en una esquina.
+        Se disparan desde cualquier lado con <code>capyToast</code> y se apilan en una esquina. Con{" "}
+        <code>{"{ action: { label, onClick } }"}</code> suman un botón que ejecuta la acción y cierra el
+        toast.
       </span>
     </DemoCard>
 

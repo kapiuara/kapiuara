@@ -10,7 +10,9 @@ import { DemoPage } from "./DemoPage";
 
 const USER = { name: "Nicolás A.", email: "nicolas@ucu.edu.ar", role: "Administrador", initials: "NA" };
 
-const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000);
+// Hora de referencia fija (`now`): las fechas relativas no cambian entre recargas ni en las capturas.
+const NOW = new Date("2026-10-21T12:00:00Z");
+const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000);
 
 const NOTIFICATIONS: CapyNotification[] = [
   {
@@ -40,6 +42,7 @@ const NotificationBellCard = () => {
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <CapyNotificationBell
           items={items}
+          now={NOW}
           onItemSelect={(item) => {
             setItems((list) => list.map((i) => (i.id === item.id ? { ...i, read: true } : i)));
             capyToast.info("Abrir notificación");

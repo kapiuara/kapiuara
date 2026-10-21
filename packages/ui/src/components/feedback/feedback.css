@@ -19,6 +19,26 @@
 .capy-toast {
   min-width: min(260px, 100%);
 }
+.capy-toast__action {
+  flex: none;
+  border: 0;
+  background: transparent;
+  color: var(--capy-primary-ink);
+  font: inherit;
+  font-weight: 700;
+  font-size: var(--capy-fs-sm);
+  padding: var(--capy-space-2) var(--capy-space-4);
+  border-radius: var(--capy-radius-xs);
+  cursor: pointer;
+  transition: background var(--capy-dur-fast) ease;
+}
+.capy-toast__action:hover {
+  background: var(--capy-primary-soft);
+}
+.capy-toast__action:focus-visible {
+  outline: 2px solid var(--capy-primary);
+  outline-offset: 2px;
+}
 @media (max-width: 480px) {
   .capy-toasts {
     left: 12px;

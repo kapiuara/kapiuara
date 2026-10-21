@@ -33,6 +33,7 @@ import type { CapyCuitInputLabels } from "../inputs/CapyMaskedInput";
 import type { CapyLinkLabels } from "./linkLabels";
 import type { CapyTagLabels } from "../display/CapyTag";
 import type { CapyFileViewerLabels } from "../display/CapyFileViewer";
+import type { CapyCommentComposerLabels } from "../display/CapyCommentComposer";
 import type { CapyToastLabels } from "../feedback/CapyToastContainer";
 import type { CapyAutocompleteLabels } from "../inputs/CapyAutocomplete";
 import type { CapyCollapsiblePanelLabels } from "../navigation/CapyCollapsiblePanel";
@@ -63,6 +64,7 @@ export interface CapyLabelRegistry {
   canvasForm: CapyCanvasFormLabels;
   collapsiblePanel: CapyCollapsiblePanelLabels;
   commandPalette: CapyCommandPaletteLabels;
+  commentComposer: CapyCommentComposerLabels;
   confirm: CapyConfirmLabels;
   contextPanel: CapyContextPanelLabels;
   contextSlot: CapyContextSlotLabels;

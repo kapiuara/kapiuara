@@ -4,6 +4,7 @@ import {
   fileKind,
   fileNameFromContentDisposition,
   fileNameFromUrl,
+  formatFileSize,
   isSafeFileUrl
 } from "./downloadLogic";
 
@@ -179,5 +180,29 @@ describe("downloadBlob", () => {
     // @ts-expect-error simulamos un entorno sin la API
     URL.createObjectURL = undefined;
     expect(() => downloadBlob(new Blob(["x"]), "x.txt")).not.toThrow();
+  });
+});
+
+describe("formatFileSize", () => {
+  it("bytes sin decimales y unidades en base 1024 con un decimal como máximo", () => {
+    expect(formatFileSize(0)).toBe("0 B");
+    expect(formatFileSize(512)).toBe("512 B");
+    expect(formatFileSize(1536)).toBe("1,5 KB");
+    expect(formatFileSize(1024)).toBe("1 KB");
+    expect(formatFileSize(23 * 1024 * 1024)).toBe("23 MB");
+    expect(formatFileSize(1.2 * 1024 ** 3)).toBe("1,2 GB");
+    expect(formatFileSize(3 * 1024 ** 4)).toBe("3 TB");
+  });
+  it("si el redondeo llega a 1024 sube de unidad", () => {
+    expect(formatFileSize(1024 * 1024 - 1)).toBe("1 MB");
+    expect(formatFileSize(1023)).toBe("1023 B");
+  });
+  it("respeta el locale", () => {
+    expect(formatFileSize(1536, "en")).toBe("1.5 KB");
+  });
+  it("negativo, NaN o infinito → vacío", () => {
+    expect(formatFileSize(-1)).toBe("");
+    expect(formatFileSize(Number.NaN)).toBe("");
+    expect(formatFileSize(Number.POSITIVE_INFINITY)).toBe("");
   });
 });

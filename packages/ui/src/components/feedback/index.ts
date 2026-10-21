@@ -3,8 +3,21 @@ export { CapyAlert, alertRole } from "./CapyAlert";
 export type { CapyAlertProps, CapyAlertRole, CapyAlertVariant } from "./CapyAlert";
 export { CapyToastContainer, DEFAULT_TOAST_LABELS } from "./CapyToastContainer";
 export type { CapyToastContainerProps, CapyToastLabels } from "./CapyToastContainer";
-export { capyToast, toastStore, createToastStore } from "./toastStore";
-export type { CapyToastItem, CapyToastStore, CapyToastStoreOptions, CapyToastVariant } from "./toastStore";
+export {
+  capyToast,
+  toastStore,
+  createToastStore,
+  TOAST_ACTION_DURATION,
+  TOAST_DEFAULT_DURATION
+} from "./toastStore";
+export type {
+  CapyToastAction,
+  CapyToastItem,
+  CapyToastOptions,
+  CapyToastStore,
+  CapyToastStoreOptions,
+  CapyToastVariant
+} from "./toastStore";
 export { CapySkeleton } from "./CapySkeleton";
 export type { CapySkeletonProps } from "./CapySkeleton";
 export { CapyFab, DEFAULT_FAB_LABELS } from "./CapyFab";
