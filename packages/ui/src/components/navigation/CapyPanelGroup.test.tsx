@@ -4,10 +4,10 @@ import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
 import { CapyPanelGroup, type CapyPanelGroupItem } from "./CapyPanelGroup";
 
-const makeItems = (onSelect = vi.fn()): CapyPanelGroupItem[] => [
-  { id: "activos", label: "Activos", count: 80, active: true, onSelect },
-  { id: "baja", label: "Baja", count: 12, onSelect },
-  { id: "archivo", label: "Archivo", disabled: true, onSelect },
+const makeItems = (): CapyPanelGroupItem[] => [
+  { id: "activos", label: "Activos", count: 80 },
+  { id: "baja", label: "Baja", count: 12 },
+  { id: "archivo", label: "Archivo", disabled: true },
   { id: "sigu", label: "SIGU", href: "https://sigu.example", external: true, newTab: true }
 ];
 
@@ -36,9 +36,17 @@ describe("CapyPanelGroup (DOM)", () => {
     expect(head()).toHaveAttribute("aria-expanded", "false");
   });
 
-  it("subítems: activo con aria-current, onSelect con id, deshabilitado y enlace real", async () => {
+  it("subítems: activeId marca aria-current, onSelect con id, deshabilitado y enlace real", async () => {
     const onSelect = vi.fn();
-    const { user } = renderSuave(<CapyPanelGroup label="Alumnos" defaultOpen items={makeItems(onSelect)} />);
+    const { user } = renderSuave(
+      <CapyPanelGroup
+        label="Alumnos"
+        defaultOpen
+        items={makeItems()}
+        activeId="activos"
+        onSelect={onSelect}
+      />
+    );
     expect(screen.getByRole("button", { name: /Activos/ })).toHaveAttribute("aria-current", "page");
     await user.click(screen.getByRole("button", { name: /Baja/ }));
     expect(onSelect).toHaveBeenCalledWith("baja");

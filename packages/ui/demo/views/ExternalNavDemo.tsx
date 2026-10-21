@@ -26,7 +26,7 @@ const SECTIONS: CapyContextPanelSection[] = [
   {
     id: "main",
     items: [
-      { id: "list", label: "Listado", icon: <FileText size={15} />, active: true },
+      { id: "list", label: "Listado", icon: <FileText size={15} /> },
       {
         id: "wiki",
         label: "Documentación",
@@ -59,7 +59,7 @@ export const ExternalNavDemo = () => {
 
       <DemoCard title="CapyContextPanel con un ítem externo">
         <div className="demo-split demo-split--ctx">
-          <CapyContextPanel title="Personas" sections={SECTIONS} />
+          <CapyContextPanel title="Personas" sections={SECTIONS} activeId="list" />
           <div className="demo-split__main">Contenido principal</div>
         </div>
       </DemoCard>

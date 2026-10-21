@@ -41,7 +41,7 @@ const SECTIONS: CapyContextPanelSection[] = [
   {
     id: "main",
     items: [
-      { id: "list", label: "Listado", icon: <Home size={15} />, active: true },
+      { id: "list", label: "Listado", icon: <Home size={15} /> },
       { id: "new", label: "Nuevo", icon: <FileText size={15} /> },
       { id: "alerts", label: "Requiere atención", trailing: <span className="capy-chip">4</span> }
     ]
@@ -50,7 +50,7 @@ const SECTIONS: CapyContextPanelSection[] = [
     id: "recent",
     label: "Recientes",
     items: [
-      { id: "a", label: "Marcos Díaz", detail: "Contador Público", initials: "MD", active: true },
+      { id: "a", label: "Marcos Díaz", detail: "Contador Público", initials: "MD" },
       { id: "b", label: "Ana Gómez", detail: "Abogacía", initials: "AG" }
     ]
   }
@@ -103,6 +103,7 @@ export const NavigationDemo = () => {
             title="Personas"
             side={side}
             sections={SECTIONS}
+            activeId="list"
             search={{ placeholder: "Buscar persona…" }}
             hint="Contenido 100% parametrizable."
             defaultCollapsed={false}
@@ -121,6 +122,7 @@ export const NavigationDemo = () => {
             title="Personas"
             resizable
             sections={SECTIONS}
+            activeId="list"
             hint="Redimensionable y plegable."
             defaultCollapsed={false}
           />

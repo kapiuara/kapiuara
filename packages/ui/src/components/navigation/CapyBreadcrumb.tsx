@@ -17,11 +17,6 @@ export const DEFAULT_BREADCRUMB_LABELS: CapyBreadcrumbLabels = { navigation: "Ub
 export type CapyBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Niveles de la ruta, del más general al actual (el último es la página actual). */
   items: CapyBreadcrumbItem[];
-  /**
-   * Nombre accesible del `<nav>`.
-   * @deprecated Usa `aria-label` (nativo) o `labels.navigation`. Si viene, gana sobre ambos.
-   */
-  ariaLabel?: string;
   /** Textos fijos (clave `breadcrumb`). `aria-label` gana sobre `navigation`. */
   labels?: Partial<CapyBreadcrumbLabels>;
   /** Ref al `<nav>`. */
@@ -31,7 +26,6 @@ export type CapyBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
 /** Migas de pan de Suave: `Inicio · Personas · Ana Pérez`. El último ítem es la ubicación actual. */
 export function CapyBreadcrumb({
   items,
-  ariaLabel,
   "aria-label": ariaLabelAttr,
   labels,
   className,
@@ -45,7 +39,7 @@ export function CapyBreadcrumb({
       {...rest}
       ref={ref}
       className={joinClasses("capy-breadcrumb", className)}
-      aria-label={ariaLabel ?? ariaLabelAttr ?? tx.navigation}
+      aria-label={ariaLabelAttr ?? tx.navigation}
     >
       {items.map((it, i) => (
         <Fragment key={i}>

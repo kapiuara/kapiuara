@@ -10,7 +10,7 @@ import {
   bucketFor,
   chipText,
   describe as describeRemaining,
-  type CountdownLabels,
+  type CapyCountdownLabels,
   formatClock,
   formatDuration,
   parseTarget,
@@ -180,7 +180,7 @@ suite("describe", () => {
   });
 });
 
-const EN_LABELS: CountdownLabels = {
+const EN_LABELS: CapyCountdownLabels = {
   overdue: "Overdue",
   overduePrefix: "Overdue by",
   remainingPrefix: "Remaining:",
@@ -198,7 +198,7 @@ suite("formatDuration con locale", () => {
     expect(formatDuration(2 * MINUTE_MS, EN_LABELS, "en")).toBe("2 minutes");
   });
   it("elige la categoría plural del locale (few/many) y cae en `other` si falta", () => {
-    const pl: CountdownLabels = {
+    const pl: CapyCountdownLabels = {
       ...DEFAULT_LABELS,
       second: { one: "sekunda", few: "sekundy", many: "sekund", other: "sekundy" }
     };
@@ -221,7 +221,7 @@ suite("plural coherente con las palabras", () => {
     expect(describeRemaining(21 * MINUTE_MS, DEFAULT_LABELS, "ru")).toBe("Faltan 21 minutos");
   });
   it("las seis claves nuevas son opcionales: se completan con los defaults", () => {
-    const legacy: CountdownLabels = { overdue: "Off", overduePrefix: "Off by", remainingPrefix: "Left" };
+    const legacy: CapyCountdownLabels = { overdue: "Off", overduePrefix: "Off by", remainingPrefix: "Left" };
     expect(describeRemaining(HOUR_MS, legacy)).toBe("Left 1 hora");
     expect(describeRemaining(500, legacy)).toBe("Left menos de 1 segundo");
     expect(formatDuration(HOUR_MS + MINUTE_MS, legacy)).toBe("1 hora y 1 minuto");

@@ -5,6 +5,51 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Cambiado: API de selección, ids genéricos y tipos con prefijo (ruptura)
+
+Estado controlado con el patrón `X`/`defaultX`/`onXChange(x)`; el valor principal de un control de elección
+sigue siendo `value`/`onChange(value)`; las listas de navegación usan `activeId` + `onSelect(id)` (la app es
+dueña del activo, normalmente desde el router). Sin alias deprecados: TypeScript marca cada uso a migrar.
+
+| Componente / tipo                                                                                     | Antes                              | Ahora                                                                                                                     |
+| ----------------------------------------------------------------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `CapyTabs`                                                                                            | `active`                           | `value`                                                                                                                   |
+| `CapyTabs`                                                                                            | `ariaLabel`                        | `aria-label` (nativo)                                                                                                     |
+| `CapyFilterChips`                                                                                     | `ariaLabel`                        | `aria-label` (nativo)                                                                                                     |
+| `CapyBreadcrumb`                                                                                      | `ariaLabel` (deprecada)            | `aria-label` (nativo)                                                                                                     |
+| `CapyAutocomplete`                                                                                    | `inputRef`                         | `ref` (llega al `<input>`)                                                                                                |
+| `CapyTree`                                                                                            | `onSelect(selected, node)`         | `onSelectedChange(selected, node)`                                                                                        |
+| `CapyTable`                                                                                           | `onSelectionChange(ids)`           | `onSelectedIdsChange(ids)`                                                                                                |
+| `CapyTable`                                                                                           | `onExpandedChange(ids)`            | `onExpandedIdsChange(ids)`                                                                                                |
+| `CapyAccordion`                                                                                       | `onChange(openIds)`                | `onOpenIdsChange(openIds)`                                                                                                |
+| `CapyPanelGroup`                                                                                      | `active` y `onSelect` en cada ítem | `activeId` y `onSelect(id)` en el componente                                                                              |
+| `CapyContextPanel` / `CapyContextSections`                                                            | `active` y `onSelect` en cada ítem | `activeId` y `onSelect(id)` en el componente                                                                              |
+| `Column<T>`                                                                                           | `Column<T>`                        | `CapyTableColumn<T>`                                                                                                      |
+| `SortDirection` · `SortState` · `SortValue`                                                           | sin prefijo                        | `CapyTableSortDirection` · `CapyTableSortState` · `CapyTableSortValue`                                                    |
+| `ColumnVisibility` · `ColumnWidths`                                                                   | sin prefijo                        | `CapyTableColumnVisibility` · `CapyTableColumnWidths`                                                                     |
+| `TableFilter`                                                                                         | `TableFilter`                      | `CapyTableFilterState` (`CapyTableFilter` es el componente)                                                               |
+| `PaginationInfo` · `PaginationInput`                                                                  | sin prefijo                        | `CapyPaginationInfo` · `CapyPaginationInput`                                                                              |
+| `ToastItem` · `ToastStore` · `ToastStoreOptions` · `ToastVariant`                                     | sin prefijo                        | `CapyToastItem` · `CapyToastStore` · `CapyToastStoreOptions` · `CapyToastVariant`                                         |
+| `CountdownBucket` · `CountdownLabels` · `CountdownTarget` · `CountdownToneMap` · `CountdownUnitForms` | sin prefijo                        | `CapyCountdownBucket` · `CapyCountdownLabels` · `CapyCountdownTarget` · `CapyCountdownToneMap` · `CapyCountdownUnitForms` |
+| `OfflineBannerPhase`                                                                                  | sin prefijo                        | `CapyOfflineBannerPhase`                                                                                                  |
+| `TagClassesInput`                                                                                     | sin prefijo                        | `CapyTagClassesInput`                                                                                                     |
+| `AnnotationUnderline` · `AnnotationTone` · `AnnotationRole`                                           | sin prefijo                        | `CapyAnnotationUnderline` · `CapyAnnotationTone` · `CapyAnnotationRole`                                                   |
+| `FacetKeyAction` · `FacetMenuItem`                                                                    | sin prefijo                        | `CapyFacetKeyAction` · `CapyFacetMenuItem`                                                                                |
+| `AccessCardTone` · `AccessCardAffordance`                                                             | sin prefijo                        | `CapyAccessCardTone` · `CapyAccessCardAffordance`                                                                         |
+| `BreadcrumbItemKind` · `ContextPanelSide`                                                             | sin prefijo                        | `CapyBreadcrumbItemKind` · `CapyContextPanelSide`                                                                         |
+
+- **Ids genéricos** (`Id extends string = string`, inferido de los ítems, sin escribir el argumento de tipo):
+  `CapyTabs`, `CapyFilterChips`, `CapyRail`, `CapyPanelGroup`, `CapyContextPanel`/`CapyContextSections`,
+  `CapyAccordion` y `CapyTree` (y sus tipos de ítem: `CapyTabItem<Id>`, `CapyFilterChipItem<Id>`,
+  `CapyRailItem<Id>`, `CapyPanelGroupItem<Id>`, `CapyContextPanelItem<Id>`, `CapyAccordionItem<Id>`). Con un
+  setter tipado (`(v: View) => void`) un id ajeno no compila.
+- **`CapyTreeNode<T, Id>`** suma `data?: T`: el árbol no lo lee y lo devuelve tipado en `onSelectedChange`,
+  `onExpand` y `renderLabel`.
+- **`CapyTableColumn<T>`**: sin `render`, `key` es `keyof T & string` (un error de tipeo no compila); con
+  `render`, `key` es libre. `copyValue`/`filterValue`/`csvValue` devuelven `CapyTableCellValue`
+  (`string | number | boolean | null | undefined`) en vez de `unknown`.
+- Con un solo `activeId`, `CapyContextPanel` marca un único ítem activo entre todas sus secciones.
+
 ### Cambiado: abrir y cerrar overlays y paneles (ruptura)
 
 Un solo contrato: los overlays descartables son controlados con `open: boolean` + `onClose()` (Escape, fondo,

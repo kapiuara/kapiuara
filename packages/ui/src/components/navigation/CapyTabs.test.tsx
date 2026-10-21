@@ -13,14 +13,14 @@ const tabs = [
 
 const Owner = () => {
   const [active, setActive] = useState("datos");
-  return <CapyTabs tabs={tabs} active={active} onChange={setActive} ariaLabel="Secciones" />;
+  return <CapyTabs tabs={tabs} value={active} onChange={setActive} aria-label="Secciones" />;
 };
 
 const WithPanels = () => {
   const [active, setActive] = useState("datos");
   return (
     <>
-      <CapyTabs tabs={tabs} active={active} onChange={setActive} ariaLabel="Secciones" idBase="sec" />
+      <CapyTabs tabs={tabs} value={active} onChange={setActive} aria-label="Secciones" idBase="sec" />
       {tabs.map((t) => (
         <CapyTabPanel key={t.id} idBase="sec" tabId={t.id} active={t.id === active}>
           Contenido de {t.id}

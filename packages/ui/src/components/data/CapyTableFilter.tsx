@@ -6,7 +6,7 @@ import { CapyInputGroup } from "../inputs/CapyInputGroup";
 import { CapySelect } from "../inputs/CapySelect";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses } from "../rootProps";
-import { filterColumnOptions, isFilterActive, type TableFilter } from "./tableLogic";
+import { filterColumnOptions, isFilterActive, type CapyTableFilterState } from "./tableLogic";
 import "./CapyTableFilter.css";
 
 /** Textos de la barra de filtro (los mismos nombres que en `CapyTableLabels`). */
@@ -30,9 +30,9 @@ export const DEFAULT_TABLE_FILTER_LABELS: CapyTableFilterLabels = {
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type CapyTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
   /** Filtro actual (`column: null` = todas las columnas). Controlado. */
-  value: TableFilter;
+  value: CapyTableFilterState;
   /** Se llama al tipear (con `debounce`, si hay) y al elegir columna (al instante). */
-  onChange: (filter: TableFilter) => void;
+  onChange: (filter: CapyTableFilterState) => void;
   /** Columnas para el selector: entran las que no tienen `filterable: false`. */
   columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean }>;
   /** Con filtro activo muestra "N de M" (filas mostradas / total). Sin esto no hay contador. */
@@ -49,7 +49,8 @@ export type CapyTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
 
 /** Valor del selector para "Todas" (las keys de columna nunca lo usan). */
 const ALL_COLUMNS = "\u0000all";
-const sameFilter = (a: TableFilter, b: TableFilter) => a.text === b.text && a.column === b.column;
+const sameFilter = (a: CapyTableFilterState, b: CapyTableFilterState) =>
+  a.text === b.text && a.column === b.column;
 
 /**
  * Barra de filtro de tabla: un `CapyInputGroup` con el selector de columna compacto adelante ("Todas"
@@ -73,9 +74,9 @@ export function CapyTableFilter({
   const options = useMemo(() => filterColumnOptions(columns), [columns]);
 
   /* Lo que muestra el campo: con debounce va adelante del valor emitido. */
-  const [draft, setDraft] = useState<TableFilter>(value);
-  const lastEmitted = useRef<TableFilter>(value);
-  const [syncedFrom, setSyncedFrom] = useState<TableFilter>(value);
+  const [draft, setDraft] = useState<CapyTableFilterState>(value);
+  const lastEmitted = useRef<CapyTableFilterState>(value);
+  const [syncedFrom, setSyncedFrom] = useState<CapyTableFilterState>(value);
   if (!sameFilter(syncedFrom, value)) {
     setSyncedFrom(value);
     /* Un cambio externo pisa el campo; el eco de lo que emitimos no (se seguiría tipeando). */
@@ -84,12 +85,12 @@ export function CapyTableFilter({
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const emit = (next: TableFilter) => {
+  const emit = (next: CapyTableFilterState) => {
     clearTimeout(timer.current);
     lastEmitted.current = next;
     onChange(next);
   };
-  const change = (next: TableFilter, immediate: boolean) => {
+  const change = (next: CapyTableFilterState, immediate: boolean) => {
     setDraft(next);
     clearTimeout(timer.current);
     if (!immediate && debounce > 0) timer.current = setTimeout(() => emit(next), debounce);

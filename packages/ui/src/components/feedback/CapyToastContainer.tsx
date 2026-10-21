@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
 import "./feedback.css";
 import { useSuaveRoot } from "../../hooks/suaveRoot";
-import { toastStore, type ToastVariant } from "./toastStore";
+import { toastStore, type CapyToastVariant } from "./toastStore";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import { useLabels } from "../locale/CapyLocaleProvider";
 
@@ -13,7 +13,7 @@ export const DEFAULT_TOAST_LABELS: CapyToastLabels = { close: "Cerrar" };
 
 type ToastConf = { Icon: ComponentType<LucideProps>; color: string };
 
-const CONF: Record<ToastVariant, ToastConf> = {
+const CONF: Record<CapyToastVariant, ToastConf> = {
   success: { Icon: CheckCircle2, color: "var(--capy-success)" },
   error: { Icon: XCircle, color: "var(--capy-danger)" },
   info: { Icon: Info, color: "var(--capy-info)" },

@@ -1,7 +1,11 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Copy, Eye, Pencil, Trash2 } from "lucide-react";
 import { CapyButton } from "../../src/components/inputs/CapyButton";
-import { CapyTable, type Column, type SortState } from "../../src/components/data/CapyTable";
+import {
+  CapyTable,
+  type CapyTableColumn,
+  type CapyTableSortState
+} from "../../src/components/data/CapyTable";
 import type { CapyMenuItem } from "../../src/components/overlays/CapyContextMenu";
 import { CapySkeleton } from "../../src/components/feedback/CapySkeleton";
 import { CapyCluster } from "../../src/components/layout/CapyCluster";
@@ -45,7 +49,7 @@ const makeRows = (n: number): Alumno[] =>
     nota: ""
   }));
 
-const BASE: Column<Alumno>[] = [
+const BASE: CapyTableColumn<Alumno>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true },
   { key: "nombre", label: "Nombre", width: 200, sticky: true },
   { key: "carrera", label: "Carrera" },
@@ -60,7 +64,7 @@ const BASE: Column<Alumno>[] = [
 
 type Detalle = { id: number; materia: string; estado: string; nota: number | null };
 
-const DETAIL: Column<Detalle>[] = [
+const DETAIL: CapyTableColumn<Detalle>[] = [
   { key: "materia", label: "Materia" },
   { key: "estado", label: "Estado" },
   { key: "nota", label: "Nota", align: "right", render: (r) => (r.nota === null ? "—" : r.nota) }
@@ -75,7 +79,7 @@ const CUENTAS: Cuenta[] = [
   { id: 3, codigo: "2.1", nombre: "Pasivo corriente", hijas: 4 }
 ];
 
-const CUENTA_COLS: Column<Cuenta>[] = [
+const CUENTA_COLS: CapyTableColumn<Cuenta>[] = [
   { key: "codigo", label: "Código", width: 120 },
   { key: "nombre", label: "Cuenta", flex: true },
   { key: "hijas", label: "Subcuentas", align: "right" }
@@ -83,7 +87,7 @@ const CUENTA_COLS: Column<Cuenta>[] = [
 
 type SubCuenta = { id: number; codigo: string; nombre: string; saldo: number };
 
-const SUB_COLS: Column<SubCuenta>[] = [
+const SUB_COLS: CapyTableColumn<SubCuenta>[] = [
   { key: "codigo", label: "Código", width: 120 },
   { key: "nombre", label: "Subcuenta", flex: true },
   {
@@ -160,7 +164,7 @@ export const DataDemo = () => {
   const [copied, setCopied] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
   const [notes, setNotes] = useState<Record<number, string>>({});
-  const [sort, setSort] = useState<SortState | null>({ key: "promedio", direction: "desc" });
+  const [sort, setSort] = useState<CapyTableSortState | null>({ key: "promedio", direction: "desc" });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
@@ -178,13 +182,13 @@ export const DataDemo = () => {
     { label: "Refrescar" }
   ];
 
-  const full: Column<Alumno>[] = BASE.map((c) =>
+  const full: CapyTableColumn<Alumno>[] = BASE.map((c) =>
     c.key === "carrera" ? { ...c, flex: true, copyable: true } : c
   );
   // Todas las pestañas parten de BASE con la MISMA config sticky (legajo/nombre clavadas): cambiar de
   // pestaña no reordena ni reflowea las columnas. Sticky convive bien con las filas expandibles.
-  const sortable: Column<Alumno>[] = BASE.map((c) => ({ ...c, sortable: true }));
-  const counted = useMemo<Column<Alumno>[]>(
+  const sortable: CapyTableColumn<Alumno>[] = BASE.map((c) => ({ ...c, sortable: true }));
+  const counted = useMemo<CapyTableColumn<Alumno>[]>(
     () =>
       BASE.map((c) => ({
         ...c,
@@ -196,7 +200,7 @@ export const DataDemo = () => {
       })),
     []
   );
-  const editable: Column<Alumno>[] = [
+  const editable: CapyTableColumn<Alumno>[] = [
     ...BASE.slice(0, 3),
     {
       key: "nota",
@@ -276,7 +280,7 @@ export const DataDemo = () => {
           selectable
           rowSelect
           selectedIds={picked}
-          onSelectionChange={setPicked}
+          onSelectedIdsChange={setPicked}
         />
       </>
     ),
@@ -381,7 +385,7 @@ export const DataDemo = () => {
           rowSelect
           isRowSelectable={(r) => r.promedio !== null}
           selectedIds={pickedSome}
-          onSelectionChange={setPickedSome}
+          onSelectedIdsChange={setPickedSome}
         />
       </>
     ),
@@ -422,7 +426,7 @@ export const DataDemo = () => {
       title="Tabla"
       subtitle="CapyTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
     >
-      <CapyTabs tabs={TABS} active={tab} onChange={setTab} ariaLabel="Variantes de tabla" />
+      <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
       {panels[tab]}
     </DemoPage>
   );

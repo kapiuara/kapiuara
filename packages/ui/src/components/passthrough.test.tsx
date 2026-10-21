@@ -170,7 +170,7 @@ describe("passthrough nativo: CapyBreadcrumb", () => {
     expect(ref.current).toBe(nav);
   });
 
-  it("nombre: labels del provider < prop labels < aria-label (ariaLabel sigue andando)", () => {
+  it("nombre: labels del provider < prop labels < aria-label", () => {
     const { unmount } = renderSuave(
       <CapyLocaleProvider labels={{ breadcrumb: { navigation: "Breadcrumb" } }}>
         <CapyBreadcrumb items={items} />
@@ -188,9 +188,6 @@ describe("passthrough nativo: CapyBreadcrumb", () => {
     );
     expect(screen.getByRole("navigation", { name: "Migas" })).toBeInTheDocument();
     third.unmount();
-
-    renderSuave(<CapyBreadcrumb items={items} ariaLabel="Viejo" />);
-    expect(screen.getByRole("navigation", { name: "Viejo" })).toBeInTheDocument();
   });
 });
 
@@ -540,9 +537,9 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
     renderSuave(
       <CapyTabs
         {...native}
-        ariaLabel="Vistas"
+        aria-label="Vistas"
         tabs={[{ id: "a", label: "A" }]}
-        active="a"
+        value="a"
         onChange={() => {}}
       />
     );
@@ -788,7 +785,7 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
   it("CapyTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
     const onKeyDown = vi.fn();
     const onChange = vi.fn();
-    renderSuave(<CapyTabs tabs={tabs} active="a" onChange={onChange} onKeyDown={onKeyDown} />);
+    renderSuave(<CapyTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("b");
@@ -796,9 +793,7 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
 
   it("CapyTabs onKeyDown con preventDefault: no navega", () => {
     const onChange = vi.fn();
-    renderSuave(
-      <CapyTabs tabs={tabs} active="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />
-    );
+    renderSuave(<CapyTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onChange).not.toHaveBeenCalled();
   });

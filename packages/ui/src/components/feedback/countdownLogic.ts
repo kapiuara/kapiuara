@@ -2,15 +2,15 @@
 
 import { withLabels } from "../labelsLogic";
 
-export type CountdownTarget = Date | string | number;
+export type CapyCountdownTarget = Date | string | number;
 
 /** Coarse state of a deadline, derived from the remaining milliseconds. */
-export type CountdownBucket = "far" | "near" | "overdue";
+export type CapyCountdownBucket = "far" | "near" | "overdue";
 
 /** Badge color roles a bucket can map to (mirrors CapyBadge variants). */
 export type CapyCountdownTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
 
-export type CountdownToneMap = Record<CountdownBucket, CapyCountdownTone>;
+export type CapyCountdownToneMap = Record<CapyCountdownBucket, CapyCountdownTone>;
 
 export type CountdownBreakdown = {
   /** True when the target is now or in the past (remaining <= 0). */
@@ -29,14 +29,14 @@ export const DAY_MS = 24 * HOUR_MS;
 /** A deadline within this window is "near" unless overridden. */
 export const DEFAULT_NEAR_MS = DAY_MS;
 
-export const DEFAULT_TONES: CountdownToneMap = {
+export const DEFAULT_TONES: CapyCountdownToneMap = {
   far: "info",
   near: "warning",
   overdue: "danger"
 };
 
 /** Target to epoch milliseconds. Returns `NaN` for anything unparseable. */
-export const parseTarget = (to: CountdownTarget): number => {
+export const parseTarget = (to: CapyCountdownTarget): number => {
   if (to instanceof Date) return to.getTime();
   if (typeof to === "number") return Number.isFinite(to) ? to : NaN;
   if (typeof to === "string" && to.trim() !== "") return new Date(to).getTime();
@@ -44,7 +44,7 @@ export const parseTarget = (to: CountdownTarget): number => {
 };
 
 /** Milliseconds left until `target` (negative once passed). `NaN` for an invalid target. */
-export const remainingMs = (target: CountdownTarget, now: number): number => parseTarget(target) - now;
+export const remainingMs = (target: CapyCountdownTarget, now: number): number => parseTarget(target) - now;
 
 /**
  * Splits a duration into d/h/m/s. Uses the absolute value (the sign only sets `overdue`)
@@ -63,13 +63,13 @@ export const breakdown = (ms: number): CountdownBreakdown => {
 };
 
 /** Which bucket a remaining time falls in. `nearMs` itself is still "near"; <= 0 is overdue. */
-export const bucketFor = (ms: number, nearMs: number = DEFAULT_NEAR_MS): CountdownBucket => {
+export const bucketFor = (ms: number, nearMs: number = DEFAULT_NEAR_MS): CapyCountdownBucket => {
   if (!Number.isFinite(ms) || ms <= 0) return "overdue";
   return ms <= nearMs ? "near" : "far";
 };
 
 /** Merges a partial tone override over the defaults. */
-export const resolveTones = (tones?: Partial<CountdownToneMap>): CountdownToneMap => ({
+export const resolveTones = (tones?: Partial<CapyCountdownToneMap>): CapyCountdownToneMap => ({
   ...DEFAULT_TONES,
   ...tones
 });
@@ -85,7 +85,7 @@ export const formatClock = (ms: number): string => {
 };
 
 /** Forms of one unit keyed by `Intl.PluralRules` category; `other` is the fallback. */
-export type CountdownUnitForms = { one: string; other: string } & Partial<
+export type CapyCountdownUnitForms = { one: string; other: string } & Partial<
   Record<Intl.LDMLPluralRule, string>
 >;
 
@@ -111,7 +111,7 @@ const pluralRules = (locale: string): Intl.PluralRules => {
 type CountdownUnit = "day" | "hour" | "minute" | "second";
 
 /** Every key filled: optional keys of `labels` fall back to the Spanish defaults. */
-const fullLabels = (labels: CountdownLabels): Required<CountdownLabels> =>
+const fullLabels = (labels: CapyCountdownLabels): Required<CapyCountdownLabels> =>
   labels === DEFAULT_COUNTDOWN_LABELS
     ? DEFAULT_COUNTDOWN_LABELS
     : withLabels(DEFAULT_COUNTDOWN_LABELS, labels);
@@ -124,7 +124,7 @@ const fullLabels = (labels: CountdownLabels): Required<CountdownLabels> =>
 const plural = (
   n: number,
   unit: CountdownUnit,
-  labels: Required<CountdownLabels>,
+  labels: Required<CapyCountdownLabels>,
   locale: string
 ): string => {
   const forms = labels[unit];
@@ -140,7 +140,7 @@ const plural = (
  */
 export const formatDuration = (
   ms: number,
-  labels: CountdownLabels = DEFAULT_LABELS,
+  labels: CapyCountdownLabels = DEFAULT_LABELS,
   locale: string = DEFAULT_COUNTDOWN_LOCALE
 ): string => {
   const b = breakdown(ms);
@@ -162,7 +162,7 @@ export const formatDuration = (
   return parts.join(` ${l.conjunction} `);
 };
 
-export type CountdownLabels = {
+export type CapyCountdownLabels = {
   /** Chip text once the deadline passed (shown alone when exactly zero). */
   overdue: string;
   /** Prefix of the overdue elapsed time, e.g. "Venció hace". */
@@ -170,17 +170,17 @@ export type CountdownLabels = {
   /** Prefix of the tooltip while running, e.g. "Faltan". */
   remainingPrefix: string;
   // Optional (added later): a missing key uses the Spanish default.
-  day?: CountdownUnitForms;
-  hour?: CountdownUnitForms;
-  minute?: CountdownUnitForms;
-  second?: CountdownUnitForms;
+  day?: CapyCountdownUnitForms;
+  hour?: CapyCountdownUnitForms;
+  minute?: CapyCountdownUnitForms;
+  second?: CapyCountdownUnitForms;
   /** Joins the two units, e.g. "y" in "3 días y 4 horas". */
   conjunction?: string;
   /** Remaining time under one second, e.g. "menos de 1 segundo". */
   lessThanSecond?: string;
 };
 
-export const DEFAULT_COUNTDOWN_LABELS: Required<CountdownLabels> = {
+export const DEFAULT_COUNTDOWN_LABELS: Required<CapyCountdownLabels> = {
   overdue: "Vencido",
   overduePrefix: "Venció hace",
   remainingPrefix: "Faltan",
@@ -196,13 +196,13 @@ export const DEFAULT_COUNTDOWN_LABELS: Required<CountdownLabels> = {
 export const DEFAULT_LABELS = DEFAULT_COUNTDOWN_LABELS;
 
 /** Short chip text: the ticking clock while running, "Vencido" once the deadline passed. */
-export const chipText = (ms: number, labels: CountdownLabels = DEFAULT_LABELS): string =>
+export const chipText = (ms: number, labels: CapyCountdownLabels = DEFAULT_LABELS): string =>
   bucketFor(ms) === "overdue" ? labels.overdue : formatClock(ms);
 
 /** Full sentence for the tooltip / accessible name. */
 export const describe = (
   ms: number,
-  labels: CountdownLabels = DEFAULT_LABELS,
+  labels: CapyCountdownLabels = DEFAULT_LABELS,
   locale: string = DEFAULT_COUNTDOWN_LOCALE
 ): string => {
   if (!Number.isFinite(ms)) return "";

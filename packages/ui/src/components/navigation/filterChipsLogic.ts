@@ -1,7 +1,8 @@
 export type CapyFilterChipTone = "neutral" | "primary" | "success" | "warning" | "danger";
 
-export type CapyFilterChipItem = {
-  id: string;
+/** Chip de `CapyFilterChips`. `Id` acota los ids (p. ej. una unión de literales). */
+export type CapyFilterChipItem<Id extends string = string> = {
+  id: Id;
   label: string;
   /** Contador opcional en píldora. */
   count?: number;

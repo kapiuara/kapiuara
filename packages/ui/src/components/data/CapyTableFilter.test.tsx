@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
 import { CapyTableFilter, type CapyTableFilterProps } from "./CapyTableFilter";
-import type { TableFilter } from "./tableLogic";
+import type { CapyTableFilterState } from "./tableLogic";
 
 const columns = [
   { key: "name", label: "Nombre" },
@@ -17,8 +17,11 @@ const Owner = ({
   onFilter,
   initial = { text: "", column: null },
   ...props
-}: Partial<CapyTableFilterProps> & { onFilter: (f: TableFilter) => void; initial?: TableFilter }) => {
-  const [filter, setFilter] = useState<TableFilter>(initial);
+}: Partial<CapyTableFilterProps> & {
+  onFilter: (f: CapyTableFilterState) => void;
+  initial?: CapyTableFilterState;
+}) => {
+  const [filter, setFilter] = useState<CapyTableFilterState>(initial);
   return (
     <CapyTableFilter
       columns={columns}

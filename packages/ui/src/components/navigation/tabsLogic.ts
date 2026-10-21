@@ -4,7 +4,11 @@ export type TabsKey = "ArrowRight" | "ArrowLeft" | "Home" | "End";
  * Id de la pestaña a enfocar/activar tras una tecla de navegación (patrón WAI-ARIA tabs).
  * Con wrap en los extremos. Devuelve `undefined` si la tecla no navega o no hay pestañas.
  */
-export const nextTabId = (ids: readonly string[], current: string, key: string): string | undefined => {
+export const nextTabId = <Id extends string>(
+  ids: readonly Id[],
+  current: Id,
+  key: string
+): Id | undefined => {
   if (ids.length === 0) return undefined;
   const i = ids.indexOf(current);
   switch (key) {

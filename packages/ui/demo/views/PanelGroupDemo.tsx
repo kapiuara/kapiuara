@@ -8,13 +8,7 @@ export const PanelGroupDemo = () => {
   const [estado, setEstado] = useState("acta-todas");
   const [mesasOpen, setMesasOpen] = useState(false);
 
-  const item = (id: string, label: string, count: number) => ({
-    id,
-    label,
-    count,
-    active: estado === id,
-    onSelect: setEstado
-  });
+  const item = (id: string, label: string, count: number) => ({ id, label, count });
 
   return (
     <DemoPage
@@ -35,6 +29,8 @@ export const PanelGroupDemo = () => {
           <div className="capy-ctxlist">
             <CapyPanelGroup
               label="Acta de Examen"
+              activeId={estado}
+              onSelect={setEstado}
               count={92}
               icon={<FileText size={16} aria-hidden="true" />}
               defaultOpen
@@ -46,6 +42,8 @@ export const PanelGroupDemo = () => {
             />
             <CapyPanelGroup
               label="Mesas de Examen"
+              activeId={estado}
+              onSelect={setEstado}
               count={18}
               icon={<GraduationCap size={16} aria-hidden="true" />}
               open={mesasOpen}
@@ -58,6 +56,8 @@ export const PanelGroupDemo = () => {
             />
             <CapyPanelGroup
               label="Equivalencias"
+              activeId={estado}
+              onSelect={setEstado}
               count={5}
               items={[
                 item("equiv-todas", "Todas", 5),

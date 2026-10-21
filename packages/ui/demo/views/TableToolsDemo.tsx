@@ -1,5 +1,9 @@
 import { useMemo, useState } from "react";
-import { CapyTable, type Column, type TableFilter } from "../../src/components/data/CapyTable";
+import {
+  CapyTable,
+  type CapyTableColumn,
+  type CapyTableFilterState
+} from "../../src/components/data/CapyTable";
 import { CapyTableFilter } from "../../src/components/data/CapyTableFilter";
 import { filterRows, filterSearchColumns } from "../../src/components/data/tableLogic";
 import { CapyBadge } from "../../src/components/display/CapyBadge";
@@ -54,7 +58,7 @@ const makeRows = (n: number): Persona[] =>
     };
   });
 
-const COLUMNS: Column<Persona>[] = [
+const COLUMNS: CapyTableColumn<Persona>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true, hideable: false },
   { key: "nombre", label: "Nombre", width: 200, sticky: true, hideable: false, sortable: true },
   { key: "documento", label: "Documento", width: 140 },
@@ -67,7 +71,7 @@ const COLUMNS: Column<Persona>[] = [
   { key: "observaciones", label: "Observaciones", flex: true, minWidth: 160 }
 ];
 
-const SHORT_COLUMNS: Column<Persona>[] = [
+const SHORT_COLUMNS: CapyTableColumn<Persona>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, sortable: true },
   { key: "nombre", label: "Nombre", width: 180, sortable: true },
   { key: "carrera", label: "Carrera", width: 150, sortable: true },
@@ -87,10 +91,10 @@ export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
   const many = useMemo(() => makeRows(5000), []);
   const [width, setWidth] = useState("full");
-  const [serverFilter, setServerFilter] = useState<TableFilter>({ text: "", column: null });
+  const [serverFilter, setServerFilter] = useState<CapyTableFilterState>({ text: "", column: null });
   const [emitted, setEmitted] = useState(0);
   // Filtro manejado por la pantalla: la tabla no muestra barra propia, sólo recibe `filter`.
-  const [extFilter, setExtFilter] = useState<TableFilter>({ text: "", column: null });
+  const [extFilter, setExtFilter] = useState<CapyTableFilterState>({ text: "", column: null });
   const [estado, setEstado] = useState("todos");
   const porEstado = useMemo(
     () => (estado === "todos" ? rows : rows.filter((r) => r.estado === estado)),

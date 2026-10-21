@@ -6,7 +6,7 @@ import {
   DEFAULT_RESTORED_DURATION,
   nextOfflineBannerPhase,
   offlineBannerClasses,
-  type OfflineBannerPhase
+  type CapyOfflineBannerPhase
 } from "./offlineBannerLogic";
 import "./CapyOfflineBanner.css";
 
@@ -45,7 +45,7 @@ export const CapyOfflineBanner = ({
   const status = useOnlineStatus();
   const tx = useLabels("offlineBanner", DEFAULT_OFFLINE_BANNER_LABELS, labels);
   const online = status.online && !forceOffline;
-  const [phase, setPhase] = useState<OfflineBannerPhase>(() => (online ? "hidden" : "offline"));
+  const [phase, setPhase] = useState<CapyOfflineBannerPhase>(() => (online ? "hidden" : "offline"));
 
   useEffect(() => {
     setPhase((p) => nextOfflineBannerPhase(p, online, showRestored));

@@ -94,7 +94,7 @@ export const TreeDemo = () => {
             nodes={UNITS}
             defaultExpanded={["facultades", "ingenieria"]}
             selected={selected}
-            onSelect={setSelected}
+            onSelectedChange={setSelected}
             renderLabel={(node) => (
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 {node.children ? <Folder size={14} aria-hidden /> : <Building2 size={14} aria-hidden />}
@@ -111,7 +111,13 @@ export const TreeDemo = () => {
 
       <DemoCard title="Selección múltiple">
         <div style={{ maxWidth: 420 }}>
-          <CapyTree aria-label="Carreras" nodes={UNITS} multiple selected={multi} onSelect={setMulti} />
+          <CapyTree
+            aria-label="Carreras"
+            nodes={UNITS}
+            multiple
+            selected={multi}
+            onSelectedChange={setMulti}
+          />
           <p className="capy-muted" style={{ marginTop: 8 }}>
             Seleccionados: {multi.length ? multi.join(", ") : "ninguno"}
           </p>
