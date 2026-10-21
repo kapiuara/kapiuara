@@ -8,7 +8,7 @@ import {
   CapyTable,
   capyToast,
   type CapySelectOption,
-  type Column,
+  type CapyTableColumn,
   type CapyMenuItem
 } from "@capy/ui";
 import { PERSONAS, PERSPECTIVAS } from "../mock/personas";
@@ -89,7 +89,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
   const { go } = ctx;
   const ver = useCallback((p: Persona) => go(SCREEN_GROUP, "persona", p.id), [go]);
 
-  const columns = useMemo<Column<Persona>[]>(
+  const columns = useMemo<CapyTableColumn<Persona>[]>(
     () => [
       {
         key: "nombre",

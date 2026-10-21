@@ -55,7 +55,7 @@ const MORE_ACTIONS: CapyMenuItem[] = [
 ];
 
 // TODO(ensamblado): cuando overlays/data exporten estos nombres, importar todo desde "@capy/ui".
-import { CapyTable, type Column } from "../../src/components/data/CapyTable";
+import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
 import { CapyFilterChips } from "../../src/components/navigation/CapyFilterChips";
 import { CapyConfirm } from "../../src/components/overlays/CapyConfirm";
 import "./ActaDemo.css";
@@ -288,7 +288,7 @@ export const ActaDemo = () => {
     return filtro === "todos" || resultadoDe(a).label === filtro;
   });
 
-  const columns: Column<Alumno>[] = [
+  const columns: CapyTableColumn<Alumno>[] = [
     { key: "id", label: "#", width: 44 },
     {
       key: "nombre",
@@ -382,7 +382,7 @@ export const ActaDemo = () => {
         </div>
       </div>
 
-      <CapyTabs ariaLabel="Secciones del acta" tabs={TABS} active={tab} onChange={(id) => void goTab(id)} />
+      <CapyTabs aria-label="Secciones del acta" tabs={TABS} value={tab} onChange={(id) => void goTab(id)} />
 
       <div className="acta__layout">
         <div className="acta__main">
@@ -407,7 +407,7 @@ export const ActaDemo = () => {
                   />
                 </div>
                 <CapyFilterChips
-                  ariaLabel="Filtrar por resultado"
+                  aria-label="Filtrar por resultado"
                   size="sm"
                   value={filtro}
                   onChange={(id) => setFiltro(id as (typeof FILTROS)[number]["id"])}
