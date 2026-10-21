@@ -104,7 +104,7 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
       <>
         <CapyTimeline {...native} id="tl" data-testid="tl" items={[{ text: "Alta" }]} />
         <CapyAlert {...native} id="al" data-testid="al" aria-live="off" title="Ojo" />
-        <CapyProgress {...native} data-testid="pr" id="pr" value={40} ariaLabel="Avance" />
+        <CapyProgress {...native} data-testid="pr" id="pr" value={40} aria-label="Avance" />
       </>
     );
     expect(screen.getByTestId("tl")).toHaveClass("capy-timeline", "extra");

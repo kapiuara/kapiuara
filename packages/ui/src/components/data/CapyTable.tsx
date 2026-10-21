@@ -27,6 +27,7 @@ import {
   Loader2,
   MoreHorizontal
 } from "lucide-react";
+import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
@@ -351,19 +352,6 @@ const SKELETON_WIDTHS = [96, 72, 84, 60];
 const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 
 const EMPTY_FILTER: CapyTableFilterState = { text: "", column: null };
-
-/** Descarga un texto como archivo (sin permisos de descarga o fuera del navegador no hace nada). */
-const downloadText = (text: string, fileName: string, type: string) => {
-  if (typeof document === "undefined" || typeof URL.createObjectURL !== "function") return;
-  const url = URL.createObjectURL(new Blob([text], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
-};
 
 const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
   try {
@@ -704,10 +692,9 @@ export function CapyTable<T, K extends keyof T = keyof T>({
       )
     );
     /* BOM: Excel abre el UTF-8 con acentos bien. */
-    downloadText(
-      `\uFEFF${buildCsv(header, body, csvOptions.separator)}`,
-      csvFileName(csvOptions.fileName),
-      "text/csv;charset=utf-8"
+    downloadBlob(
+      new Blob([`\uFEFF${buildCsv(header, body, csvOptions.separator)}`], { type: "text/csv;charset=utf-8" }),
+      csvFileName(csvOptions.fileName)
     );
   };
   const cards = mobileCards && !virtual;

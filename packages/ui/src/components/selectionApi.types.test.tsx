@@ -1,6 +1,8 @@
 import { createRef } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
 import { CapyTable, type CapyTableColumn } from "./data/CapyTable";
+import { CapyAnnotation } from "./display/CapyAnnotation";
+import { CapyProgress } from "./feedback/CapyProgress";
 import { CapyAutocomplete } from "./inputs/CapyAutocomplete";
 import { CapyRail, type CapyRailItem } from "./layout/CapyRail";
 import { CapyAccordion, type CapyAccordionItem } from "./navigation/CapyAccordion";
@@ -176,8 +178,15 @@ describe("props duplicadas de las nativas eliminadas", () => {
       <CapyBreadcrumb key="3" items={[]} ariaLabel="Ruta" />,
       // @ts-expect-error `ref` ya llega al input.
       <CapyAutocomplete key="4" value="" onChange={() => {}} options={[]} inputRef={ref} />,
-      <CapyAutocomplete key="5" value="" onChange={() => {}} options={[]} ref={ref} />
+      <CapyAutocomplete key="5" value="" onChange={() => {}} options={[]} ref={ref} />,
+      // @ts-expect-error usa `aria-label`.
+      <CapyProgress key="6" value={10} ariaLabel="Avance" />,
+      // @ts-expect-error usa `aria-label`.
+      <CapyAnnotation key="7" info="i" ariaLabel="Nombre">
+        t
+      </CapyAnnotation>,
+      <CapyProgress key="8" value={10} aria-label="Avance" />
     ];
-    expect(els).toHaveLength(5);
+    expect(els).toHaveLength(8);
   });
 });
