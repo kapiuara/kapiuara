@@ -338,20 +338,23 @@ describe("CapySelect creatable (onCreate)", () => {
     const onCreate = vi.fn(() => Promise.reject(error));
     const onChange = vi.fn();
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    const { user } = renderSuave(
-      <CapySelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
-    );
-    await user.click(combo());
-    await user.keyboard("Delta{Enter}");
-    expect(await screen.findByRole("status")).toHaveTextContent("No se pudo crear la opción");
-    expect(combo()).toHaveValue("Delta");
-    expect(onChange).not.toHaveBeenCalled();
-    // El motivo queda observable en la consola.
-    expect(logged).toHaveBeenCalledWith(error);
-    // Reintentar: la fila Crear sigue disponible.
-    await user.keyboard("{Enter}");
-    expect(onCreate).toHaveBeenCalledTimes(2);
-    logged.mockRestore();
+    try {
+      const { user } = renderSuave(
+        <CapySelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
+      );
+      await user.click(combo());
+      await user.keyboard("Delta{Enter}");
+      expect(await screen.findByRole("status")).toHaveTextContent("No se pudo crear la opción");
+      expect(combo()).toHaveValue("Delta");
+      expect(onChange).not.toHaveBeenCalled();
+      // El motivo queda observable en la consola.
+      expect(logged).toHaveBeenCalledWith(error);
+      // Reintentar: la fila Crear sigue disponible.
+      await user.keyboard("{Enter}");
+      expect(onCreate).toHaveBeenCalledTimes(2);
+    } finally {
+      logged.mockRestore();
+    }
   });
 
   it("mientras onCreate async corre: no se reentra, aria-busy y lo tipeado después se conserva", async () => {
