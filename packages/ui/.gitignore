@@ -3,3 +3,7 @@ dist
 dist-demo
 *.tsbuildinfo
 .DS_Store
+
+# Regresión visual (Playwright): reporte y resultados locales
+playwright-report/
+test-results/
