@@ -235,6 +235,7 @@
     border-radius: var(--capy-radius-pill);
     background: var(--capy-primary-fg);
   }
+  /* Todas las CheckCard (checkbox y radio): anillo de foco e invalid. */
   .capy-checkcard input:focus-visible {
     outline: 2px solid var(--capy-primary);
     outline-offset: 2px;

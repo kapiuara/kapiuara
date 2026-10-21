@@ -25,9 +25,14 @@ const timeOf = (date: Date | string): number => (typeof date === "string" ? new 
  * Valor del atributo `dateTime` de `<time>`: ISO para un `Date`, el string tal cual; `null` si la
  * fecha es inválida (`toISOString` lanza con un `Date` inválido y tumbaría el render).
  */
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?)?$/;
+
 export const isoDateTime = (date: Date | string): string | null => {
   if (!Number.isFinite(timeOf(date))) return null;
-  return typeof date === "string" ? date : date.toISOString();
+  // Un string ISO (fecha o fecha y hora) va tal cual; otro formato parseable se normaliza a ISO, que es lo
+  // único válido en `<time dateTime>`.
+  if (typeof date === "string" && ISO_DATE_RE.test(date)) return date;
+  return (typeof date === "string" ? new Date(date) : date).toISOString();
 };
 
 /**

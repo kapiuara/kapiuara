@@ -65,8 +65,12 @@ export const CapyToastContainer = ({
                 type="button"
                 className="capy-toast__action"
                 onClick={() => {
-                  t.action?.onClick();
-                  toastStore.dismiss(t.id);
+                  // Se cierra aunque la acción lance (el error sigue su curso).
+                  try {
+                    t.action?.onClick();
+                  } finally {
+                    toastStore.dismiss(t.id);
+                  }
                 }}
               >
                 {t.action.label}

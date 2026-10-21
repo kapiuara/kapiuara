@@ -167,7 +167,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
           />
           <CapyNotificationBell
             items={notificaciones}
-            now={TRAMITES_NOW}
+            now={now}
             onItemSelect={(n) => {
               markNotificacion(n.id);
               const target = notificaciones.find((x) => x.id === n.id);

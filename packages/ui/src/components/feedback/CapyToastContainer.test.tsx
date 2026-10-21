@@ -92,4 +92,32 @@ describe("CapyToastContainer salida (DOM)", () => {
     expect(onClick).toHaveBeenCalledTimes(1);
     expect(toastOf("Trámite creado")).toHaveClass("capy-toast--out");
   });
+
+  it("la acción que lanza igual cierra el toast", () => {
+    renderSuave(<CapyToastContainer />);
+    const onError = (e: ErrorEvent) => e.preventDefault();
+    window.addEventListener("error", onError);
+    const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
+    try {
+      act(() => {
+        capyToast.error("Falló", {
+          action: {
+            label: "Reintentar",
+            onClick: () => {
+              throw new Error("boom");
+            }
+          }
+        });
+      });
+      try {
+        fireEvent.click(screen.getByRole("button", { name: "Reintentar" }));
+      } catch {
+        // Según el entorno, el error del handler se propaga o se reporta en window: da igual acá.
+      }
+      expect(toastOf("Falló")).toHaveClass("capy-toast--out");
+    } finally {
+      consoleError.mockRestore();
+      window.removeEventListener("error", onError);
+    }
+  });
 });

@@ -77,6 +77,7 @@ import {
   type CapyTableSortState,
   type CapyTableSortValue,
   type CapyTableFilterState,
+  readCell,
   rowSelectLabel
 } from "./tableLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
@@ -358,8 +359,6 @@ const DEFAULT_VIEW_HEIGHT = 600;
 const DEFAULT_LOADING_ROWS = 5;
 /** Bar widths (px) cycled across fixed-width columns so skeleton rows don't look uniform. */
 const SKELETON_WIDTHS = [96, 72, 84, 60];
-
-const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 
 const EMPTY_FILTER: CapyTableFilterState = { text: "", column: null };
 
