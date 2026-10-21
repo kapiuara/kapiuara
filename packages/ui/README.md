@@ -191,6 +191,58 @@ const columns: CapyTableColumn<Persona>[] = [
 ];
 ```
 
+## Diálogos imperativos
+
+Para el flujo "preguntar y seguir" (lo que en otros sistemas resuelve SweetAlert) no hace falta estado
+`open` en cada pantalla: montá `CapyDialogHost` una vez (junto a `CapyToastContainer`) y llamá a las
+funciones desde cualquier handler.
+
+```tsx
+import { CapyDialogHost, capyAlert, capyConfirm, capyLoading } from "@capy/ui";
+
+// Una vez, en la raíz de la app (dentro de `.capy-suave`):
+<CapyDialogHost />;
+
+const eliminar = async (persona: Persona) => {
+  if (!(await capyConfirm({ title: `¿Eliminar a ${persona.nombre}?`, message: "No se puede deshacer." })))
+    return;
+  await capyLoading.run(api.eliminar(persona.id), "Eliminando…");
+  await capyAlert({ title: "Eliminado", variant: "success" });
+};
+```
+
+- `capyConfirm(options)` → `Promise<boolean>`: `true` al confirmar, `false` ante Cancelar, X, Escape o fondo.
+  Mismas opciones que `CapyConfirm` (`title`, `message`, `variant`, `confirmLabel`, `cancelLabel`).
+- `capyAlert(options)` → `Promise<void>`: aviso con un solo botón; `variant` `success` · `error` · `info` · `warning`.
+- `capyLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
+  se muestran como una sola con el mensaje de la más reciente. `capyLoading.run(promesa | fn, message?)` la cierra
+  en el `finally`.
+- Las confirmaciones y avisos se encolan y se muestran de a uno; los pedidos hechos antes de montar el host esperan.
+- Textos: clave `dialog` (`accept`, `loading`) y, para la confirmación, la clave `confirm` de `CapyConfirm`.
+
+## Select async y creatable
+
+`CapySelect` cubre los modos de react-select sin dependencias: grupos (`{ label, options }`), búsqueda remota y
+creación de opciones.
+
+```tsx
+<CapySelect
+  aria-label="Ciudad"
+  value={ciudad}
+  onChange={setCiudad}
+  loadOptions={(query, { signal }) => api.ciudades(query, { signal })}
+/>
+
+<CapySelect multiple value={tags} onChange={setTags} options={opciones} onCreate={(text) => crearTag(text)} />
+```
+
+- `loadOptions(query, { signal })`: se llama tras `loadDelay` ms sin tipear (default 300); el pedido anterior se
+  aborta y una respuesta vieja nunca pisa a una nueva. `options` pasa a ser la lista inicial (query vacía). Si falla,
+  el menú muestra `labels.loadError`.
+- Las opciones elegidas conservan su label aunque ya no estén en la lista cargada.
+- `onCreate(text)`: ofrece `Crear "texto"` cuando ninguna opción coincide exactamente. Si devuelve (o resuelve) una
+  opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`.
+
 ## Tema y color de marca
 
 Todos los colores salen de tokens `--capy-*` en `.capy-suave`; el tema oscuro es `data-theme="dark"` en esa
