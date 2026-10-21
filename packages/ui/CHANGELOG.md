@@ -8,7 +8,7 @@ deprecados: TypeScript marca cada uso a migrar.
 ### Agregado: `"use client"` en `dist` (sin ruptura)
 
 - Los módulos que importan `react` abren con `"use client"`: se pueden usar desde React Server Components. La lógica pura queda sin directiva. Verificado en cada build (`scripts/check-use-client.mjs`).
-- TypeScript: `noImplicitOverride` y `noImplicitReturns` activados (0 cambios de código).
+- TypeScript: `noImplicitOverride` y `noImplicitReturns` activados en ui; `@capy/access` y `@capy/tokens` suman `noUncheckedIndexedAccess` y `noImplicitReturns` (0 cambios de código en los tres; `typecheck` verde). `@capy/access` abre su raíz con `"use client"`; `./core` y `./nav` no, y comparten el mismo chunk (una sola instancia).
 
 ### Corregido: indicador deslizante al cargar la fuente (sin ruptura)
 

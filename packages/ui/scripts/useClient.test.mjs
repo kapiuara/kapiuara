@@ -23,6 +23,9 @@ describe("missingUseClient", () => {
     };
     expect(missingUseClient(files)).toEqual(["b.js"]);
   });
+  it("detecta imports minificados (sin espacios)", () => {
+    expect(missingUseClient({ "a.js": 'import{useState as e}from"react";' })).toEqual(["a.js"]);
+  });
   it("acepta comentarios antes de la directiva", () => {
     expect(missingUseClient({ "a.js": `/* empty css */\n${USE_CLIENT}\nimport "react";` })).toEqual([]);
   });
