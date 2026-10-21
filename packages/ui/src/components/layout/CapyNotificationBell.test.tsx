@@ -43,6 +43,17 @@ describe("CapyNotificationBell (DOM)", () => {
     expect(within(panel()).getByRole("link", { name: /Pago aprobado/ })).toHaveAttribute("href", "/pagos/7");
   });
 
+  it("una fecha inválida no tumba el panel: el ítem se muestra sin <time>", async () => {
+    const items: CapyNotification[] = [
+      { id: "x", title: "Fecha rota", date: new Date("no es fecha") },
+      { id: "y", title: "Con fecha", date: new Date() }
+    ];
+    const { user, container } = renderSuave(<CapyNotificationBell items={items} />);
+    await user.click(bell());
+    expect(within(panel()).getByRole("button", { name: /Fecha rota/ })).toBeInTheDocument();
+    expect(container.ownerDocument.querySelectorAll(".capy-bell__date")).toHaveLength(1);
+  });
+
   it("flechas (con vuelta), Home y End recorren las notificaciones", async () => {
     const { user } = renderSuave(<CapyNotificationBell items={ITEMS} />);
     await user.click(bell());

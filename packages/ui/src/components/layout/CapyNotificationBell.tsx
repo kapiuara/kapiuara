@@ -25,6 +25,7 @@ import {
   NOTIFICATION_BELL_PLACEMENT,
   badgeText,
   bellTriggerLabel,
+  notificationDateTime,
   relativeTime,
   unreadCount
 } from "./notificationBellLogic";
@@ -221,6 +222,8 @@ export function CapyNotificationBell<Id extends string = string>({
     const list = itemEls();
     if (list.length === 0) return;
     e.preventDefault();
+    // Mismo motor de teclado que los menús (`data-menu-index` en cada ítem); toda notificación es enfocable,
+    // así que la lista de índices habilitados es la lista completa.
     const next = nextEnabledIndex(
       focusedMenuIndex(document.activeElement),
       intent.dir,
@@ -236,7 +239,8 @@ export function CapyNotificationBell<Id extends string = string>({
 
   const markAll = () => {
     onMarkAllRead?.();
-    // El botón desaparece cuando ya no quedan no leídas: el foco pasa a la lista.
+    // Siempre al primer ítem: si el consumidor marca todas en este render, el botón desaparece y el foco
+    // se perdería; si no (marcado asíncrono), el foco igual queda en la lista, cerca de lo que cambió.
     focusFirst();
   };
 
@@ -298,6 +302,7 @@ export function CapyNotificationBell<Id extends string = string>({
             ) : (
               <ul className="capy-bell__list" aria-labelledby={titleId}>
                 {items.map((item, index) => {
+                  const dateTime = item.date === undefined ? null : notificationDateTime(item.date);
                   const select = (e: ReactMouseEvent<HTMLElement>) => {
                     onItemSelect?.(item, e);
                     closeAndReturn();
@@ -312,12 +317,9 @@ export function CapyNotificationBell<Id extends string = string>({
                       <span className="capy-bell__body">
                         <span className="capy-bell__itemtitle">{item.title}</span>
                         {item.description && <span className="capy-bell__desc">{item.description}</span>}
-                        {item.date !== undefined && (
-                          <time
-                            className="capy-bell__date"
-                            dateTime={item.date instanceof Date ? item.date.toISOString() : item.date}
-                          >
-                            {relativeTime(item.date, now, locale)}
+                        {dateTime !== null && (
+                          <time className="capy-bell__date" dateTime={dateTime}>
+                            {relativeTime(item.date!, now, locale)}
                           </time>
                         )}
                       </span>

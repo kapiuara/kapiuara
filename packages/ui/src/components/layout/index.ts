@@ -33,13 +33,7 @@ export type {
   CapyNotificationBellLabels,
   CapyNotificationBellProps
 } from "./CapyNotificationBell";
-export {
-  NOTIFICATION_BELL_PLACEMENT,
-  badgeText,
-  bellTriggerLabel,
-  relativeTime,
-  unreadCount
-} from "./notificationBellLogic";
+export { NOTIFICATION_BELL_PLACEMENT, bellTriggerLabel } from "./notificationBellLogic";
 export { CapyAccessCard } from "./CapyAccessCard";
 export type { CapyAccessCardProps } from "./CapyAccessCard";
 export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";

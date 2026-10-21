@@ -3,6 +3,7 @@ import {
   NOTIFICATION_BELL_PLACEMENT,
   badgeText,
   bellTriggerLabel,
+  notificationDateTime,
   relativeTime,
   unreadCount
 } from "./notificationBellLogic";
@@ -52,6 +53,13 @@ describe("bellTriggerLabel", () => {
 });
 
 describe("relativeTime", () => {
+  it("trunca cerca del borde de cada unidad en vez de saltar al tope", () => {
+    expect(relativeTime(ago(59.5 * MIN), NOW)).toBe("hace 59 minutos");
+    expect(relativeTime(ago(23.5 * HOUR), NOW)).toBe("hace 23 horas");
+    expect(relativeTime(ago(6.5 * DAY), NOW)).toBe("hace 6 días");
+    expect(relativeTime(ago(359 * DAY), NOW)).toBe("hace 11 meses");
+  });
+
   it("menos de un minuto → ahora", () => {
     expect(relativeTime(ago(20_000), NOW)).toBe("ahora");
   });
@@ -81,5 +89,14 @@ describe("relativeTime", () => {
 describe("NOTIFICATION_BELL_PLACEMENT", () => {
   it("abre debajo, alineado al final del disparador", () => {
     expect(NOTIFICATION_BELL_PLACEMENT).toMatchObject({ side: "bottom", align: "end" });
+  });
+});
+
+describe("notificationDateTime", () => {
+  it("ISO para un Date válido, el string tal cual y null si la fecha es inválida", () => {
+    expect(notificationDateTime(new Date("2026-03-01T10:00:00Z"))).toBe("2026-03-01T10:00:00.000Z");
+    expect(notificationDateTime("2026-03-01")).toBe("2026-03-01");
+    expect(notificationDateTime(new Date("no es fecha"))).toBeNull();
+    expect(notificationDateTime("no es fecha")).toBeNull();
   });
 });
