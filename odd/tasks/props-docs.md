@@ -1,0 +1,23 @@
+# props-docs
+
+Objective: every exported component of `@capy/ui` has a props table (name, type, required, default, description) visible in the demo, generated from the TypeScript source so it never drifts. Branch `feat/props-docs`, single PR, runner vitest (`pnpm --filter @capy/ui test`).
+
+## Specs
+
+- S1 User request (verbatim, from the pending list): "Documentación de props por componente: por ahora hay que leer el demo y el JSDoc." The fix is a generated props reference, not hand-written tables.
+- S2 Extraction from the TS source with the `typescript` devDependency already in the repo (no new dependency): for each exported `Capy*` component, its props type resolved (including `Omit<HTMLAttributes…>` intersections reduced to the component's own props; native passthrough summarized in one line, not every DOM attribute), each prop's type text, optional/required, `@default` or destructuring default, JSDoc description, `@deprecated`.
+- S3 Pure extraction logic in `scripts/propsDoc.mjs` (or `.ts` if the tooling allows), tested with vitest against small in-memory fixtures; the demo consumes it through a Vite virtual module at dev/build time, so nothing generated is committed.
+- S4 Demo: a "Referencia de props" view in the catalog with a component picker (search) and the props table, deep-linkable by hash; the existing demo pages are unchanged except an optional link to the reference.
+- S5 Docs: README section pointing to the reference and explaining that JSDoc on props is the source; CLAUDE.md convention: every public prop carries a JSDoc line (`@default` when the default is not obvious from destructuring).
+- S6 `pnpm check`, `pnpm build`, `pnpm --filter @capy/ui build:demo` green from the repo root.
+
+## Tasks
+
+- [x] T1 extractor + tests (S2, S3) — route: delegated writer (parallel with visual-regression)
+- [ ] T2 demo reference view + virtual module (S4)
+- [ ] T3 docs (S5) and checks (S6)
+
+## Log
+
+- L1 (2026-10-21) User: "hace toodo essto" over the pending list: "Comparación de capturas en el CI (Playwright) … Documentación de props por componente: por ahora hay que leer el demo y el JSDoc. … Pendientes chicos de CapyTree".
+- L2 (2026-10-21) T1: RED observed first (`scripts/propsDoc.test.mjs` failing: module missing, then 7/7 failing on empty output and 2 on new assertions for function-type unions and context exclusion); GREEN 7/7. `scripts/propsDoc.mjs` uses the TypeScript compiler API: exported `Capy*` values with call signatures (React contexts excluded), props merged across union members and overload signatures, native props (declared under node_modules) summarized as `{ count, sources }` with the element-specific interface first. Finding: TypeScript does not attach JSDoc to members of a single-line type literal, so fixtures use multi-line literals. Real source: 94 components extracted in ~2.7 s.
