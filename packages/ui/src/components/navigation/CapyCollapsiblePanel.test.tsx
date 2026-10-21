@@ -85,4 +85,10 @@ describe("CapyCollapsiblePanel (DOM)", () => {
     rerender(<Panel collapsed />);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("un onToggle sin migrar no compila (el nativo está omitido) y no llega al aside", () => {
+    // @ts-expect-error `onToggle` ya no existe: el plegado se escucha con `onCollapsedChange`.
+    renderSuave(<Panel onToggle={() => {}} />);
+    expect(screen.getByRole("complementary")).not.toHaveAttribute("ontoggle");
+  });
 });

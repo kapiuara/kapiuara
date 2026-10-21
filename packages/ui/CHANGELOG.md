@@ -31,7 +31,7 @@ X y Cancelar llaman a `onClose`; es requerido donde el usuario puede cerrar). Lo
   `onClose` opcional de cada panel como aviso.
 - Cada apertura de `CapyModal`, `CapySplitModal` y `CapyContextMenu` monta el contenido de cero, igual que el
   montaje condicional de antes (foco inicial, estado interno).
-- `CapyCollapsiblePanel` ya no omite el `onToggle` nativo de `HTMLAttributes`: si se pasa, llega al `<aside>`.
+- `CapyCollapsiblePanel` sigue omitiendo el `onToggle` nativo: un `onToggle` sin migrar es error de tipos (no se ignora en silencio).
 
 ### Agregado: `"use client"` en `dist` (sin ruptura)
 

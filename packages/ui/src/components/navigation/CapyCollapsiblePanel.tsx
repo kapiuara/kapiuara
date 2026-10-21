@@ -30,8 +30,11 @@ export const DEFAULT_COLLAPSIBLE_PANEL_LABELS: CapyCollapsiblePanelLabels = {
 
 export type CapyCollapsiblePanelSide = "left" | "right";
 
-/** Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. */
-export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+/**
+ * Atributos nativos (`id`, `style`, `data-*`…) van al `<aside>`; `style` convive con el ancho propio. El
+ * `onToggle` nativo se omite a propósito: así un `onToggle` viejo (hoy `onCollapsedChange`) no compila.
+ */
+export type CapyCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
   /** Contenido del panel expandido (cuerpo scrolleable). */
   children?: ReactNode;
   /** Contenido de la tira cuando está plegado (usa `CapyCollapsiblePanelStripItem`). */
