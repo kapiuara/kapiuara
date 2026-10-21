@@ -9,12 +9,15 @@ Branch: feat/alerts-files-notifications · Delivery: ask-on-risk · Runner: vite
 - S4 `minuteStep` on CapyDatePicker time column (time/datetime already exist).
 
 ## Tasks
-- T1 S1 · route: delegated (writer trigger a, parallel with T2/T3) · status: pending
-- T2 S2 · route: delegated (writer trigger a) · status: pending
-- T3 S3 · route: delegated (writer trigger a) · status: pending
-- T4 S4 · route: inline (<100 lines) · status: pending
-- T5 docs + visual baselines · route: inline · status: pending
+- T1 S1 · route: delegated (writer trigger a, parallel with T2/T3) · status: done · e22c507, 2e569e1
+- T2 S2 · route: delegated (writer trigger a) · status: done · 148358e, 66fc392, 0e7ce2b
+- T3 S3 · route: delegated (writer trigger a) · status: done · 8f4aabb, 2e569e1
+- T4 S4 · route: inline (<100 lines) · status: done · 840a5d7
+- T5 docs + visual baselines · route: inline · status: done · 892410c
 
 ## Log
 - L1 (2026-10-21) "entra a /prog/ucu/ucugestionfrot ny analzia el hoos de useCustomAlert o algo asi fiajte los ientes tipos de alertas a ver si aca podemos tner lo mismo  y dal esegui con los bloques"
 - L2 Read-only analysis of ucugestionfront `src/utility/hooks/useCustomAlert.js` and `NotificationDropdown.jsx`; CapyDatePicker already has `mode="time" | "datetime"` (block 3 TimePicker reduces to `minuteStep`).
+- L3 Native review per commit: 840a5d7, e22c507, 8f4aabb, 148358e approved (granted). 892410c (docs only): review start returned `invalid_request`, recorded as unavailable.
+- L4 Correction batch 2e569e1 + 66fc392: run-owned loadings survive a queued dialog (hidden, closeAll still clears them); confirmErrorMessage never throws and is internal; bell guards invalid Date and truncates relative time; bell helpers off the barrel; viewer URL scheme allowlist, fileKind extension-first, host-only URL → null; docs for unsandboxed PDF and onConfirm that must settle. Both approved.
+- L5 Review of 66fc392 found the allowlist bypassable with tab/newline or leading C0 controls; fixed in 0e7ce2b (approved). Gate: typecheck, lint, format OK; ui 1716 tests, access 40; visual 61 passed, no baseline change.
