@@ -90,14 +90,16 @@ describe("CapyDialogHost (DOM)", () => {
     expect(screen.getByRole("dialog", { name: "Segundo" })).toBeInTheDocument();
   });
 
-  it("los pedidos hechos antes de montar el host se muestran al montarlo", () => {
+  it("los pedidos hechos antes de montar el host se muestran al montarlo", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const store = createDialogStore();
       void store.alert({ title: "Temprano" });
-      expect(warn).toHaveBeenCalledTimes(1);
       renderSuave(<CapyDialogHost store={store} />);
       expect(screen.getByRole("dialog", { name: "Temprano" })).toBeInTheDocument();
+      // El host se suscribió antes del chequeo diferido: no hay aviso falso.
+      await new Promise((r) => setTimeout(r, 0));
+      expect(warn).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
     }

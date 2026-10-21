@@ -93,7 +93,7 @@ export interface CapySelectBaseProps<T = unknown> {
   loadOptions?: (query: string, context: { signal: AbortSignal }) => Promise<CapySelectEntry<T>[]>;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 300 */
   loadDelay?: number;
-  /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. */
+  /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
   onCreate?: (text: string) => CapySelectOption<T> | void | Promise<CapySelectOption<T> | void>;
   /** Filtrar tipeando. Default `true`. */
   searchable?: boolean;
@@ -476,9 +476,11 @@ export const CapySelect = <T = unknown, V extends string = string>(props: CapySe
         done();
         finish(created);
       },
-      () => {
+      (reason: unknown) => {
         done();
         setCreateFailed(true);
+        // Se muestra `createError`; el motivo va a la consola para que la falla siga siendo observable.
+        console.error(reason);
       }
     );
   };

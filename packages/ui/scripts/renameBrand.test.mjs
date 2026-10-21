@@ -70,5 +70,6 @@ describe("marca en el repo", () => {
       return off.length > 0 ? [`${file}: ${[...new Set(off)].join(", ")}`] : [];
     });
     expect(offenders).toEqual([]);
+    // Recorre todos los archivos del repo: con la máquina cargada puede pasar los 5 s por defecto.
   }, 30_000);
 });

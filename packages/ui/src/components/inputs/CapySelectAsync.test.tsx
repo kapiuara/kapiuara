@@ -334,8 +334,10 @@ describe("CapySelect creatable (onCreate)", () => {
   });
 
   it("onCreate async que falla: muestra createError, conserva lo tipeado y no deja rechazos sin manejar", async () => {
-    const onCreate = vi.fn(() => Promise.reject(new Error("409")));
+    const error = new Error("409");
+    const onCreate = vi.fn(() => Promise.reject(error));
     const onChange = vi.fn();
+    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     const { user } = renderSuave(
       <CapySelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
     );
@@ -344,9 +346,12 @@ describe("CapySelect creatable (onCreate)", () => {
     expect(await screen.findByRole("status")).toHaveTextContent("No se pudo crear la opción");
     expect(combo()).toHaveValue("Delta");
     expect(onChange).not.toHaveBeenCalled();
+    // El motivo queda observable en la consola.
+    expect(logged).toHaveBeenCalledWith(error);
     // Reintentar: la fila Crear sigue disponible.
     await user.keyboard("{Enter}");
     expect(onCreate).toHaveBeenCalledTimes(2);
+    logged.mockRestore();
   });
 
   it("mientras onCreate async corre: no se reentra, aria-busy y lo tipeado después se conserva", async () => {

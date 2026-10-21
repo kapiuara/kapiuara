@@ -88,6 +88,9 @@ export const createDialogStore = (): CapyDialogStore => {
   let seq = 0;
   let snapshot: CapyDialogSnapshot = { dialog: null, loading: null };
   const listeners = new Set<() => void>();
+  // Aviso "sin host": se chequea un tick después de encolar (el host se suscribe en su efecto, que puede correr
+  // después del efecto que pidió el diálogo) y se rearma cuando un host se suscribe.
+  let noHostCheck = false;
   let warnedNoHost = false;
 
   const commit = () => {
@@ -101,11 +104,15 @@ export const createDialogStore = (): CapyDialogStore => {
 
   const enqueue = (request: CapyDialogRequest, resolve: (confirmed: boolean) => void) => {
     queue = [...queue, { request, resolve }];
-    if (listeners.size === 0 && !warnedNoHost) {
+    commit();
+    if (listeners.size > 0 || noHostCheck) return;
+    noHostCheck = true;
+    setTimeout(() => {
+      noHostCheck = false;
+      if (listeners.size > 0 || queue.length === 0 || warnedNoHost) return;
       warnedNoHost = true;
       console.warn(NO_HOST_WARNING);
-    }
-    commit();
+    }, 0);
   };
 
   const settle: CapyDialogStore["settle"] = (id, confirmed) => {
@@ -138,6 +145,7 @@ export const createDialogStore = (): CapyDialogStore => {
   return {
     subscribe: (l) => {
       listeners.add(l);
+      warnedNoHost = false;
       return () => {
         listeners.delete(l);
       };

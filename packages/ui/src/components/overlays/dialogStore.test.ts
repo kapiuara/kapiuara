@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createDialogStore } from "./dialogStore";
 
 describe("createDialogStore · cola de diálogos", () => {
@@ -74,12 +74,27 @@ describe("createDialogStore · cola de diálogos", () => {
 });
 
 describe("createDialogStore · sin host y suscriptores que fallan", () => {
-  it("avisa una sola vez por consola si se encola sin ningún host suscripto", () => {
+  // Timers falsos: los chequeos diferidos de stores de otros tests no se cuelan en estos.
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  const tick = async () => {
+    vi.advanceTimersByTime(0);
+  };
+
+  it("avisa una sola vez por consola si se encola sin ningún host suscripto", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const store = createDialogStore();
       void store.confirm({ title: "A" });
       void store.alert({ title: "B" });
+      expect(warn).not.toHaveBeenCalled();
+      await tick();
+      void store.alert({ title: "C" });
+      await tick();
       expect(warn).toHaveBeenCalledTimes(1);
       expect(String(warn.mock.calls[0]?.[0])).toContain("CapyDialogHost");
     } finally {
@@ -87,12 +102,43 @@ describe("createDialogStore · sin host y suscriptores que fallan", () => {
     }
   });
 
-  it("con un host suscripto no avisa", () => {
+  it("no avisa si un host se suscribe antes del tick (efecto de montaje que pide un diálogo)", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const store = createDialogStore();
+      void store.confirm({ title: "A" });
+      store.subscribe(() => {});
+      await tick();
+      expect(warn).not.toHaveBeenCalled();
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("vuelve a avisar si el host se desmonta y llegan pedidos nuevos", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      const store = createDialogStore();
+      void store.confirm({ title: "A" });
+      await tick();
+      const off = store.subscribe(() => {});
+      store.settle(store.getSnapshot().dialog!.id, false);
+      off();
+      void store.confirm({ title: "B" });
+      await tick();
+      expect(warn).toHaveBeenCalledTimes(2);
+    } finally {
+      warn.mockRestore();
+    }
+  });
+
+  it("con un host suscripto no avisa", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     try {
       const store = createDialogStore();
       store.subscribe(() => {});
       void store.confirm({ title: "A" });
+      await tick();
       expect(warn).not.toHaveBeenCalled();
     } finally {
       warn.mockRestore();
