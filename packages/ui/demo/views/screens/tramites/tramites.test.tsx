@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within, act } from "@testing-library/react";
 import { CapyDialogHost } from "@capy/ui";
 import { renderSuave } from "../../../../src/test/renderSuave";
 import { renderScreen } from "../index";
+import { TRAMITES_SEED, transicionesDe } from "../../mock/tramites";
+import { resetTramitesStore, setFailNextRequest, setSimulateError } from "./store";
 
 const ctx = { go: vi.fn(), railToggle: null };
 const mount = (section: string, param = "") => {
@@ -19,6 +21,12 @@ const mount = (section: string, param = "") => {
 
 // Recorre las pantallas de Trámites clic a clic: un flujo roto del demo pone `pnpm check` en rojo.
 describe("Trámites (demo, DOM)", () => {
+  // El store es de módulo: cada test arranca de la semilla, sin depender del orden.
+  beforeEach(() => {
+    act(() => resetTramitesStore());
+    ctx.go.mockClear();
+  });
+
   it("mi trabajo", async () => {
     const { user } = mount("tramites-inicio");
     expect(screen.getByText("Hola, Nicolás")).toBeInTheDocument();
@@ -38,6 +46,8 @@ describe("Trámites (demo, DOM)", () => {
     await user.click(screen.getByRole("button", { name: "Cambiar estado" }));
     expect(await screen.findByText("2 trámites seleccionados")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Aplicar" }));
+    // Sin estado destino: el campo obligatorio muestra su error y no se aplica nada.
+    expect(screen.getByText("Elige el nuevo estado")).toBeInTheDocument();
     await user.click(screen.getAllByRole("button", { name: "Cancelar" })[0]!);
     await user.click(screen.getAllByRole("button", { name: /Nuevo trámite/ }).at(-1)!);
     expect(await screen.findByRole("radiogroup", { name: "Tipo de trámite" })).toBeInTheDocument();
@@ -60,16 +70,15 @@ describe("Trámites (demo, DOM)", () => {
     await user.click(screen.getByRole("button", { name: /Siguiente/ }));
     await user.click(screen.getByRole("combobox", { name: /Área de destino/ }));
     await user.click(screen.getByRole("option", { name: "Bedelía" }));
-    ctx.go.mockClear();
     await user.click(screen.getByRole("button", { name: "Crear trámite" }));
-    await waitFor(
-      () => expect(ctx.go).toHaveBeenCalledWith("pantallas", "tramite", expect.stringMatching(/^cert-2026-/)),
-      { timeout: 3000 }
-    );
+    // El alta se queda en el listado; el toast de éxito ofrece abrir el trámite creado.
+    const ver = await screen.findByRole("button", { name: "Ver trámite" }, { timeout: 3000 });
+    expect(ctx.go).not.toHaveBeenCalledWith("pantallas", "tramite", expect.anything());
+    await user.click(ver);
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "tramite", expect.stringMatching(/^cert-2026-/));
   }, 15000);
 
   it("error + reintentar", async () => {
-    const { setSimulateError } = await import("./store");
     act(() => setSimulateError(true));
     const { user } = mount("tramites");
     expect(screen.getByText("No pudimos cargar los trámites")).toBeInTheDocument();
@@ -79,7 +88,7 @@ describe("Trámites (demo, DOM)", () => {
   });
 
   it("detalle: transición falla una vez y luego aplica", async () => {
-    const { TRAMITES_SEED, transicionesDe } = await import("../../mock/tramites");
+    act(() => setFailNextRequest(true));
     const t = TRAMITES_SEED.find((x) => transicionesDe(x).some((tr) => !tr.motivo))!;
     const tr = transicionesDe(t).find((x) => !x.motivo)!;
     const { user } = mount("tramite", t.id);
@@ -95,7 +104,35 @@ describe("Trámites (demo, DOM)", () => {
     await user.click(screen.getByRole("button", { name: "Comentar" }));
     expect(screen.getByText("Hola")).toBeInTheDocument();
     await user.click(screen.getByRole("tab", { name: /Documentos/ }));
-    await user.click(screen.getAllByRole("button", { name: /^Ver / })[0]!);
+    const adjunto = t.adjuntos[0]!;
+    await user.click(screen.getByRole("button", { name: `Ver ${adjunto.nombre}` }));
+    const preview = await screen.findByRole("dialog", { name: adjunto.nombre });
+    expect(within(preview).getByRole("img", { name: adjunto.nombre })).toBeInTheDocument();
+  }, 15000);
+
+  it("firmas: se listan y un rechazo las deja sin firmar", async () => {
+    act(() => setFailNextRequest(false));
+    const t = TRAMITES_SEED.find(
+      (x) => x.tipo === "CERT" && x.estado === "pendiente" && x.firmas.length > 0
+    )!;
+    const { user } = mount("tramite", t.id);
     await user.click(screen.getByRole("tab", { name: /Firmas/ }));
+    const firmas = within(screen.getByRole("tabpanel", { name: /Firmas/ }));
+    for (const f of t.firmas) expect(firmas.getByText(f.firmante)).toBeInTheDocument();
+    expect(firmas.getAllByText("Pendiente")).toHaveLength(t.firmas.length);
+
+    await user.click(screen.getByRole("button", { name: "Rechazar" }));
+    const motivo = await screen.findByRole("dialog", { name: /Rechazar/ });
+    await user.type(within(motivo).getByLabelText(/Motivo/), "Falta el DNI");
+    await user.click(within(motivo).getByRole("button", { name: "Continuar" }));
+    const confirm = await screen.findByRole("dialog", { name: /¿Rechazar\?/ });
+    await user.click(within(confirm).getByRole("button", { name: "Rechazar" }));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: /¿Rechazar/ })).toBeNull(), {
+      timeout: 3000
+    });
+
+    const after = within(screen.getByRole("tabpanel", { name: /Firmas/ }));
+    expect(after.getAllByText("Pendiente")).toHaveLength(t.firmas.length);
+    expect(after.queryByText("Firmada")).toBeNull();
   }, 15000);
 });

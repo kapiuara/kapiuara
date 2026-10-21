@@ -62,19 +62,27 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
         <CapyPanelItem
           active={active === "inicio"}
           onClick={() => go(TRAMITES_SECTIONS.inicio)}
+          icon={<Inbox size={15} strokeWidth={2} />}
           trailing={
             <CapyBadge variant="primary" size="sm">
               {pendientes}
             </CapyBadge>
           }
         >
-          <Inbox size={15} strokeWidth={2} aria-hidden /> Mi trabajo
+          Mi trabajo
         </CapyPanelItem>
-        <CapyPanelItem active={active === "listado"} onClick={() => go(TRAMITES_SECTIONS.listado)}>
-          <ListChecks size={15} strokeWidth={2} aria-hidden /> Todos los trámites
+        <CapyPanelItem
+          active={active === "listado"}
+          onClick={() => go(TRAMITES_SECTIONS.listado)}
+          icon={<ListChecks size={15} strokeWidth={2} />}
+        >
+          Todos los trámites
         </CapyPanelItem>
-        <CapyPanelItem onClick={() => go(TRAMITES_SECTIONS.listado, NUEVO_PARAM)}>
-          <FilePlus2 size={15} strokeWidth={2} aria-hidden /> Nuevo trámite
+        <CapyPanelItem
+          onClick={() => go(TRAMITES_SECTIONS.listado, NUEVO_PARAM)}
+          icon={<FilePlus2 size={15} strokeWidth={2} />}
+        >
+          Nuevo trámite
         </CapyPanelItem>
       </CapyPanelList>
       <CapyPanelDivider />
@@ -83,13 +91,14 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
         {Object.entries(carpetas).map(([nombre, ids]) => (
           <CapyPanelItem
             key={nombre}
+            icon={<Folder size={15} strokeWidth={2} />}
             trailing={
               <CapyBadge variant="neutral" size="sm">
                 {ids.length}
               </CapyBadge>
             }
           >
-            <Folder size={15} strokeWidth={2} aria-hidden /> {nombre}
+            {nombre}
           </CapyPanelItem>
         ))}
       </CapyPanelList>

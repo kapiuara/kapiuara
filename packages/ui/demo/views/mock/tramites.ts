@@ -41,6 +41,8 @@ export const CARRERAS = [
   "Lic. en Enfermería"
 ] as const;
 
+export type EstadoOutcome = "approved" | "rejected";
+
 export type EstadoDef = {
   id: string;
   label: string;
@@ -49,6 +51,11 @@ export type EstadoDef = {
   plazoDias?: number;
   /** Estado terminal (no admite más transiciones). */
   final?: boolean;
+  /**
+   * Resultado de un estado final: `approved` (emitido, resuelta…) firma lo pendiente al llegar;
+   * `rejected` (rechazado, denegada, desistida) deja las firmas sin firmar.
+   */
+  outcome?: EstadoOutcome;
   /** Área donde suele estar el trámite en este estado. */
   area: Area;
   /** Qué tiene que hacer quien lo tiene asignado ("Revisar y emitir"). */
@@ -98,8 +105,15 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         area: "Bedelía",
         accion: "Revisar y emitir"
       },
-      { id: "emitido", label: "Emitido", tone: "success", final: true, area: "Archivo" },
-      { id: "rechazado", label: "Rechazado", tone: "danger", final: true, area: "Archivo" }
+      { id: "emitido", label: "Emitido", tone: "success", final: true, outcome: "approved", area: "Archivo" },
+      {
+        id: "rechazado",
+        label: "Rechazado",
+        tone: "danger",
+        final: true,
+        outcome: "rejected",
+        area: "Archivo"
+      }
     ],
     transiciones: {
       pendiente: [
@@ -143,8 +157,22 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         area: "Secretaría",
         accion: "Resolver equivalencias"
       },
-      { id: "resuelta", label: "Resuelta", tone: "success", final: true, area: "Archivo" },
-      { id: "desistida", label: "Desistida", tone: "danger", final: true, area: "Archivo" }
+      {
+        id: "resuelta",
+        label: "Resuelta",
+        tone: "success",
+        final: true,
+        outcome: "approved",
+        area: "Archivo"
+      },
+      {
+        id: "desistida",
+        label: "Desistida",
+        tone: "danger",
+        final: true,
+        outcome: "rejected",
+        area: "Archivo"
+      }
     ],
     transiciones: {
       presentada: [
@@ -181,8 +209,15 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         accion: "Registrar inicio"
       },
       { id: "en_curso", label: "En curso", tone: "info", area: "Decanato", accion: "Registrar finalización" },
-      { id: "finalizada", label: "Finalizada", tone: "success", final: true, area: "Archivo" },
-      { id: "denegada", label: "Denegada", tone: "danger", final: true, area: "Archivo" }
+      {
+        id: "finalizada",
+        label: "Finalizada",
+        tone: "success",
+        final: true,
+        outcome: "approved",
+        area: "Archivo"
+      },
+      { id: "denegada", label: "Denegada", tone: "danger", final: true, outcome: "rejected", area: "Archivo" }
     ],
     transiciones: {
       solicitada: [
@@ -223,7 +258,14 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         area: "Control Académico",
         accion: "Validar acta"
       },
-      { id: "validado", label: "Validado", tone: "success", final: true, area: "Archivo" },
+      {
+        id: "validado",
+        label: "Validado",
+        tone: "success",
+        final: true,
+        outcome: "approved",
+        area: "Archivo"
+      },
       {
         id: "devuelto",
         label: "Devuelto para corregir",
@@ -461,6 +503,9 @@ export const isDemorado = (
 
 export const isFinal = (t: Pick<Tramite, "tipo" | "estado">): boolean => !!estadoDef(t.tipo, t.estado).final;
 
+/** Estado final que aprueba el trámite: al llegar, las firmas pendientes quedan firmadas. */
+export const isAprobacion = (def: EstadoDef): boolean => def.final === true && def.outcome === "approved";
+
 /** "Te toca a vos": tienes un rol y el trámite sigue abierto. */
 export const meToca = (t: Tramite): boolean => t.misRoles.length > 0 && !isFinal(t);
 
@@ -468,23 +513,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 export const fmtDate = (d: Date) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
 export const fmtDateTime = (d: Date) => `${fmtDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 export const fmtIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-
-/** Fecha relativa a `TRAMITES_NOW` ("hoy", "ayer", "hace 4 días"). */
-export const fmtRel = (d: Date, now = TRAMITES_NOW): string => {
-  const startOf = (x: Date) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
-  const days = Math.round((startOf(now) - startOf(d)) / DAY);
-  if (days <= 0) return "hoy";
-  if (days === 1) return "ayer";
-  if (days < 30) return `hace ${days} días`;
-  return fmtDate(d);
-};
-
-export const fmtSize = (bytes: number): string =>
-  bytes < 1024
-    ? `${bytes} B`
-    : bytes < 1024 * 1024
-      ? `${(bytes / 1024).toFixed(1).replace(".", ",")} KB`
-      : `${(bytes / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
 
 export const ME = "Nicolás A.";
 
@@ -746,8 +774,8 @@ const build = (): Tramite[] => {
                 id: `${id}-f1`,
                 firmante: pick(DOCENTES, i + 3),
                 rol: tipo === "ACTA" ? "Docente a cargo" : "Bedel",
-                firmada: estDef.final === true || estado === "cerrado" || estado === "controlado",
-                ...(estDef.final ? { fecha: estadoDesde } : {})
+                firmada: isAprobacion(estDef) || estado === "cerrado" || estado === "controlado",
+                ...(isAprobacion(estDef) ? { fecha: estadoDesde } : {})
               },
               {
                 id: `${id}-f2`,
@@ -764,7 +792,7 @@ const build = (): Tramite[] => {
                   firmante: "Decanato",
                   rol: "Decano/a",
                   firmada: estado !== "solicitada" && estado !== "denegada",
-                  ...(estado !== "solicitada" ? { fecha: estadoDesde } : {})
+                  ...(estado !== "solicitada" && estado !== "denegada" ? { fecha: estadoDesde } : {})
                 }
               ]
             : [];

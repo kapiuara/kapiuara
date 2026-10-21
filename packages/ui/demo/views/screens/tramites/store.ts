@@ -8,7 +8,9 @@ import {
   TRAMITES_NOW,
   TRAMITES_SEED,
   estadoDef,
+  isAprobacion,
   solicitanteDe,
+  transicionesDe,
   type Adjunto,
   type Area,
   type DatosTramite,
@@ -25,14 +27,19 @@ export type TramitesState = {
   /** Simula que el listado no se puede cargar (toggle del panel). */
   simulateError: boolean;
   carpetas: Record<string, string[]>;
+  /** Reloj del demo: `TRAMITES_NOW` más un minuto por acción. Las fechas relativas se calculan contra él. */
+  now: Date;
 };
 
-let state: TramitesState = {
+const initialState = (): TramitesState => ({
   tramites: TRAMITES_SEED,
   notificaciones: NOTIFICACIONES_SEED,
   simulateError: false,
-  carpetas: Object.fromEntries(CARPETAS.map((c) => [c, []]))
-};
+  carpetas: Object.fromEntries(CARPETAS.map((c) => [c, []])),
+  now: TRAMITES_NOW
+});
+
+let state: TramitesState = initialState();
 
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
@@ -40,7 +47,7 @@ const subscribe = (fn: () => void) => {
   return () => listeners.delete(fn);
 };
 const setState = (patch: Partial<TramitesState>) => {
-  state = { ...state, ...patch };
+  state = { ...state, ...patch, now: clock() };
   listeners.forEach((fn) => fn());
 };
 
@@ -53,7 +60,11 @@ export const useTramitesStore = (): TramitesState =>
 
 /* Reloj del demo: cada acción avanza un minuto desde el "ahora" fijo (determinista). */
 let minutes = 0;
-const tick = () => new Date(TRAMITES_NOW.getTime() + ++minutes * 60_000);
+const clock = () => new Date(TRAMITES_NOW.getTime() + minutes * 60_000);
+const tick = () => {
+  minutes++;
+  return clock();
+};
 let seq = 0;
 const uid = (p: string) => `${p}-${++seq}`;
 
@@ -63,43 +74,55 @@ const patchTramite = (id: string, fn: (t: Tramite) => Tramite) =>
 export const getTramite = (id: string): Tramite | undefined => state.tramites.find((t) => t.id === id);
 
 /* Latencia simulada: la primera acción de la sesión falla para mostrar el error dentro del confirm. */
-let failedOnce = false;
+let failNext = true;
 const wait = (ms: number) => new Promise<void>((r) => window.setTimeout(r, ms));
 export const mockRequest = async (ms = 700): Promise<void> => {
   await wait(ms);
-  if (!failedOnce) {
-    failedOnce = true;
+  if (failNext) {
+    failNext = false;
     throw new Error("El servidor no respondió. Reintenta en unos segundos.");
   }
+};
+/** Hace que la próxima `mockRequest` falle (`true`) o no (`false`). Los tests fijan su precondición con esto. */
+export const setFailNextRequest = (fail: boolean) => {
+  failNext = fail;
 };
 /** Igual que `mockRequest` pero nunca falla (cargas y altas). */
 export const mockDelay = (ms = 700) => wait(ms);
 
+/**
+ * Cambia el estado de un trámite. Regla del pase de área (una sola, mover y registrar van juntos):
+ * si el trámite está en el área del estado de origen y el destino es de otra área, pasa al área del
+ * destino y se registra un "Pase de área"; si alguien lo derivó a otra área, se queda donde está y no
+ * hay pase. Un final de aprobación (`isAprobacion`) firma las firmas pendientes; un rechazo no.
+ */
 export const changeEstado = (id: string, to: string, motivo?: string) =>
   patchTramite(id, (t) => {
     const prev = estadoDef(t.tipo, t.estado);
     const next = estadoDef(t.tipo, to);
     const fecha = tick();
-    const pase =
-      prev.area !== next.area && t.area !== next.area
-        ? [
-            {
-              id: uid("ev"),
-              fecha,
-              kind: "pase" as const,
-              texto: "Pase de área",
-              autor: ME,
-              detalle: `${t.area} → ${next.area}`
-            }
-          ]
-        : [];
+    const pasa = t.area === prev.area && next.area !== t.area;
+    const pase = pasa
+      ? [
+          {
+            id: uid("ev"),
+            fecha,
+            kind: "pase" as const,
+            texto: "Pase de área",
+            autor: ME,
+            detalle: `${t.area} → ${next.area}`
+          }
+        ]
+      : [];
     return {
       ...t,
       estado: to,
       estadoDesde: fecha,
       actualizado: fecha,
-      area: t.area === prev.area ? next.area : t.area,
-      firmas: next.final ? t.firmas.map((f) => ({ ...f, firmada: true, fecha: f.fecha ?? fecha })) : t.firmas,
+      area: pasa ? next.area : t.area,
+      firmas: isAprobacion(next)
+        ? t.firmas.map((f) => ({ ...f, firmada: true, fecha: f.fecha ?? fecha }))
+        : t.firmas,
       eventos: [
         ...t.eventos,
         ...pase,
@@ -120,7 +143,7 @@ export const bulkChangeEstado = (ids: string[], to: string, motivo?: string): nu
   let n = 0;
   for (const id of ids) {
     const t = getTramite(id);
-    if (t && (TIPOS[t.tipo].transiciones[t.estado] ?? []).some((x) => x.to === to)) {
+    if (t && transicionesDe(t).some((x) => x.to === to)) {
       changeEstado(id, to, motivo);
       n++;
     }
@@ -236,6 +259,17 @@ export const createTramite = ({ tipo, asunto, area, datos }: NuevoTramiteInput):
   };
   setState({ tramites: [t, ...state.tramites] });
   return t;
+};
+
+/**
+ * Vuelve todo al estado inicial: semilla, reloj del demo, ids y la falla de la primera acción.
+ * Exportado para los tests (cada uno arranca igual, sin depender del orden).
+ */
+export const resetTramitesStore = () => {
+  minutes = 0;
+  seq = 0;
+  failNext = true;
+  setState(initialState());
 };
 
 export const firmar = (id: string, firmaId: string) =>
