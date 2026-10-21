@@ -1,4 +1,4 @@
-/* CapyTextarea · CapySlider · CapyNumberStepper · CapyRating — only what is not in suave.css. */
+/* CapyTextarea · CapySlider · CapyNumberStepper · CapyRating · CapyCheckCard radio · CapyInput shortcut — only what is not in suave.css. */
 .capy-suave {
   /* ---------- Textarea ---------- */
   .capy-textarea {
@@ -209,5 +209,50 @@
   }
   .capy-rating--lg {
     gap: 3px;
+  }
+
+  /* ---------- CheckCard radio (la caja y el checkbox están en suave.css) ---------- */
+  .capy-checkcard input[type="radio"] {
+    appearance: none;
+    -webkit-appearance: none;
+    margin: 0;
+    flex: none;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid var(--capy-border);
+    border-radius: var(--capy-radius-pill);
+    background: var(--capy-card);
+    cursor: pointer;
+    position: relative;
+    transition:
+      background var(--capy-dur-fast),
+      border-color var(--capy-dur-fast);
+  }
+  .capy-checkcard input[type="radio"]:checked::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border-radius: var(--capy-radius-pill);
+    background: var(--capy-primary-fg);
+  }
+  .capy-checkcard input:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
+  .capy-checkcard:has(input[aria-invalid="true"]) {
+    border-color: var(--capy-danger);
+  }
+
+  /* ---------- CapyInput · atajo (`shortcut`) ---------- */
+  .capy-inputbox__kbd {
+    flex: none;
+    min-width: 20px;
+    padding: 0 var(--capy-space-2);
+    border: 1px solid var(--capy-border);
+    border-radius: var(--capy-radius-xs);
+    background: var(--capy-bg);
+    font: 700 var(--capy-fs-2xs) / 18px var(--capy-font);
+    color: var(--capy-muted);
+    text-align: center;
   }
 }

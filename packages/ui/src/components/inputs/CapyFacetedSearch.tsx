@@ -5,10 +5,14 @@ import { CapyPopover } from "../overlays/CapyPopover";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { CapyDatePicker } from "./CapyDatePicker";
+import { CapyDateRangePicker } from "./CapyDateRangePicker";
 import {
   facetKeyAction,
   facetMenuItems,
+  facetOptionName,
+  isDateFacet,
   moveActive,
+  toDateRangeValue,
   toDateValue,
   type CapyFacet,
   type CapyFacetChip,
@@ -30,6 +34,8 @@ export type CapyFacetedSearchLabels = {
   remove: string;
   /** Prefijo del nombre accesible del campo de fecha ("Valor de Fecha desde"). */
   valueOf: string;
+  /** Botón que quita todos los filtros (con `onClearAll`). */
+  clearAll: string;
 };
 
 export const DEFAULT_FACETED_SEARCH_LABELS: CapyFacetedSearchLabels = {
@@ -39,7 +45,8 @@ export const DEFAULT_FACETED_SEARCH_LABELS: CapyFacetedSearchLabels = {
   pickValue: "elegir valor…",
   empty: "Sin opciones",
   remove: "Quitar",
-  valueOf: "Valor de"
+  valueOf: "Valor de",
+  clearAll: "Limpiar todo"
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
@@ -50,6 +57,11 @@ export type CapyFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   chips: ReadonlyArray<CapyFacetChip>;
   /** Texto libre confirmado con Enter. */
   onText: (text: string) => void;
+  /**
+   * Con esta prop, la barra muestra "Limpiar todo" mientras haya algún chip; al tocarlo se llama una
+   * sola vez (la pantalla vacía sus filtros de una, sin quitar chip por chip).
+   */
+  onClearAll?: (() => void) | undefined;
   /** Textos fijos (clave `facetedSearch`). */
   labels?: CapyLabelsOverride<CapyFacetedSearchLabels> | undefined;
 };
@@ -65,6 +77,7 @@ export function CapyFacetedSearch({
   facets,
   chips,
   onText,
+  onClearAll,
   labels,
   className,
   onMouseDown,
@@ -82,7 +95,7 @@ export function CapyFacetedSearch({
   const [active, setActive] = useState(-1);
 
   const items = facetMenuItems(facets, pending, input);
-  const dating = pending?.kind === "date";
+  const dating = isDateFacet(pending);
   const showMenu = open && !dating;
 
   const focusInput = () => requestAnimationFrame(() => inputRef.current?.focus());
@@ -112,7 +125,7 @@ export function CapyFacetedSearch({
       setInput("");
       setActive(-1);
       setOpen(true);
-      if (item.facet.kind === "date") requestAnimationFrame(() => dateRef.current?.focus());
+      if (isDateFacet(item.facet)) requestAnimationFrame(() => dateRef.current?.focus());
       else focusInput();
     }
   };
@@ -208,15 +221,27 @@ export function CapyFacetedSearch({
       )}
       {dating && pending ? (
         <span className="capy-facets__date" onKeyDown={onDateKeyDown}>
-          <CapyDatePicker
-            ref={dateRef}
-            aria-label={`${tx.valueOf} ${pending.label}`}
-            onChange={(d) => {
-              if (!d) return;
-              pending.apply(toDateValue(d));
-              finish();
-            }}
-          />
+          {pending.kind === "dateRange" ? (
+            <CapyDateRangePicker
+              ref={dateRef}
+              aria-label={`${tx.valueOf} ${pending.label}`}
+              onChange={({ from, to }) => {
+                if (!from || !to) return;
+                pending.apply(toDateRangeValue(from, to));
+                finish();
+              }}
+            />
+          ) : (
+            <CapyDatePicker
+              ref={dateRef}
+              aria-label={`${tx.valueOf} ${pending.label}`}
+              onChange={(d) => {
+                if (!d) return;
+                pending.apply(toDateValue(d));
+                finish();
+              }}
+            />
+          )}
         </span>
       ) : (
         <input
@@ -246,6 +271,19 @@ export function CapyFacetedSearch({
           onKeyDown={onKeyDown}
         />
       )}
+      {onClearAll && chips.length > 0 && (
+        <button
+          type="button"
+          className="capy-facets__clear"
+          onClick={() => {
+            onClearAll();
+            reset();
+            focusInput();
+          }}
+        >
+          {tx.clearAll}
+        </button>
+      )}
       <CapyPopover
         open={showMenu}
         anchorRef={barRef}
@@ -271,6 +309,7 @@ export function CapyFacetedSearch({
             id={optionId(i)}
             role="option"
             aria-selected={i === active}
+            aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
             className={`capy-facets__opt${i === active ? " capy-facets__opt--active" : ""}`}
             onMouseDown={(e) => e.preventDefault()}
             onMouseEnter={() => setActive(i)}
@@ -281,7 +320,14 @@ export function CapyFacetedSearch({
                 {tx.searchFor} “{item.text}”
               </span>
             ) : item.type === "option" ? (
-              <span>{item.option.label}</span>
+              <>
+                <span>{item.option.label}</span>
+                {item.option.count !== undefined && (
+                  <span className="capy-facets__count" aria-hidden="true">
+                    {item.option.count}
+                  </span>
+                )}
+              </>
             ) : (
               <span>
                 <span className="capy-facets__facet">{item.facet.label}</span>

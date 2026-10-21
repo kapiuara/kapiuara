@@ -286,4 +286,37 @@ describe("CapyTable exportar CSV (DOM)", () => {
       URL.revokeObjectURL = original.revoke;
     }
   });
+
+  it("exportCsv.rows exporta el conjunto completo aunque la tabla muestre solo una página", async () => {
+    const all: Row[] = [...rows, { id: 4, name: "Diego", city: "Melo" }];
+    const text = await captureCsv(
+      <CapyTable columns={columns} rows={all.slice(0, 2)} exportCsv={{ rows: all }} />
+    );
+    expect(text).toBe("﻿Nombre,Ciudad\r\nBruno,Salto\r\nAna,Paysandú\r\nCarla,Rivera\r\nDiego,Melo");
+  });
+
+  it("exportCsv.rows acepta una función (se llama al exportar)", async () => {
+    const getRows = vi.fn(() => rows.slice(2));
+    const text = await captureCsv(<CapyTable columns={columns} rows={rows} exportCsv={{ rows: getRows }} />);
+    expect(getRows).toHaveBeenCalledTimes(1);
+    expect(text).toBe("﻿Nombre,Ciudad\r\nCarla,Rivera");
+  });
 });
+
+/** Renderiza, toca "Exportar CSV" y devuelve el texto del CSV generado. */
+async function captureCsv(ui: Parameters<typeof renderSuave>[0]): Promise<string> {
+  const create = vi.fn((_blob: Blob) => "blob:fake/csv");
+  const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
+  URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
+  URL.revokeObjectURL = vi.fn();
+  const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+  try {
+    const { user } = renderSuave(ui);
+    await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
+    return new TextDecoder("utf-8", { ignoreBOM: true }).decode(await create.mock.calls[0]![0].arrayBuffer());
+  } finally {
+    click.mockRestore();
+    URL.createObjectURL = original.create;
+    URL.revokeObjectURL = original.revoke;
+  }
+}

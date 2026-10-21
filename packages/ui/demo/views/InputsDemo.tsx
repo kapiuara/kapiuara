@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Bell, GraduationCap, LayoutGrid, List, Mail, Search, Star, Trash2 } from "lucide-react";
 import { CapyCheckbox } from "../../src/components/inputs/CapyCheckbox";
 import { CapyCheckCard } from "../../src/components/inputs/CapyCheckCard";
@@ -18,6 +18,7 @@ import { CapySlider } from "../../src/components/inputs/CapySlider";
 import { CapySwitch } from "../../src/components/inputs/CapySwitch";
 import { CapyTextarea } from "../../src/components/inputs/CapyTextarea";
 import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
+import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -79,6 +80,11 @@ const buscarCiudades = (query: string, { signal }: { signal: AbortSignal }) =>
     });
   });
 
+const PLANES = [
+  { id: "mensual", nombre: "Pago mensual", sub: "Diez cuotas de marzo a diciembre" },
+  { id: "anual", nombre: "Pago anual", sub: "Un solo pago con 10% de descuento" }
+];
+
 const BOX_OPTS = [
   { id: "mat", nombre: "Inscripción a materias", sub: "Primer cuatrimestre" },
   { id: "exa", nombre: "Inscripción a exámenes", sub: "Mesa de diciembre" },
@@ -126,6 +132,10 @@ export const InputsDemo = () => {
   const [radio, setRadio] = useState<"alumno" | "agente">("alumno");
   const [notif, setNotif] = useState(true);
   const [box, setBox] = useState<string[]>(["mat"]);
+  const [plan, setPlan] = useState("mensual");
+  const atajoRef = useRef<HTMLInputElement>(null);
+  // La app registra la tecla; CapyInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
+  useHotkey("/", () => atajoRef.current?.focus());
   const [estado, setEstado] = useState<Estado>("todos");
   const [vista, setVista] = useState<Vista>("lista");
   const [vistaBoth, setVistaBoth] = useState<Vista>("grilla");
@@ -223,6 +233,15 @@ export const InputsDemo = () => {
             <div className="capy-gal__row capy-gal__row--top">
               <CapyInput label="Monto" prefix="$" suffix="ARS" inputMode="decimal" defaultValue="1500" />
               <CapyInput label="Peso" suffix="kg" inputMode="decimal" placeholder="0" clearable />
+              <CapyInput
+                ref={atajoRef}
+                label="Buscar (atajo /)"
+                type="search"
+                placeholder="Buscar…"
+                startIcon={<Search />}
+                shortcut="/"
+                clearable
+              />
               <CapyInput
                 label="Email institucional"
                 endIcon={<Mail />}
@@ -465,6 +484,21 @@ export const InputsDemo = () => {
                   description={o.sub}
                   checked={box.includes(o.id)}
                   onChange={() => toggleBox(o.id)}
+                />
+              ))}
+            </div>
+            <div className="capy-gal__sub">Selección tipo caja · radio (una de varias, flechas nativas)</div>
+            <div className="capy-stacklist" role="radiogroup" aria-label="Forma de pago">
+              {PLANES.map((o) => (
+                <CapyCheckCard
+                  key={o.id}
+                  type="radio"
+                  name="plan"
+                  value={o.id}
+                  label={o.nombre}
+                  description={o.sub}
+                  checked={plan === o.id}
+                  onChange={(e) => setPlan(e.target.value)}
                 />
               ))}
             </div>

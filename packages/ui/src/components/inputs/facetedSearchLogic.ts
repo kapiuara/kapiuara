@@ -1,9 +1,17 @@
 import { normalizeFilterText } from "../data/tableLogic";
 
-/** `list` abre sus opciones; `date` pide una fecha; `flag` se aplica directo. */
-export type CapyFacetKind = "list" | "date" | "flag";
+/**
+ * `list` abre sus opciones; `date` pide una fecha; `dateRange` pide un rango (desde/hasta) en un solo
+ * calendario; `flag` se aplica directo.
+ */
+export type CapyFacetKind = "list" | "date" | "dateRange" | "flag";
 
-export type CapyFacetOption = { value: string; label: string };
+export type CapyFacetOption = {
+  value: string;
+  label: string;
+  /** Cuántos resultados tiene la opción; se muestra a la derecha y se lee ("Pendiente, 4"). */
+  count?: number | undefined;
+};
 
 export type CapyFacet = {
   key: string;
@@ -11,7 +19,10 @@ export type CapyFacet = {
   kind: CapyFacetKind;
   /** Opciones de una faceta `list`. */
   options?: ReadonlyArray<CapyFacetOption> | undefined;
-  /** Recibe el valor elegido: el `value` de la opción, la fecha como `yyyy-mm-dd`, o `"true"` (flag). */
+  /**
+   * Recibe el valor elegido: el `value` de la opción, la fecha como `yyyy-mm-dd`, el rango como
+   * `yyyy-mm-dd/yyyy-mm-dd` (ver `parseDateRangeValue`) o `"true"` (flag).
+   */
   apply: (value: string) => void;
 };
 
@@ -27,7 +38,8 @@ const matches = (label: string, query: string) => !query || normalizeFilterText(
 
 /**
  * Ítems del desplegable. Sin faceta pendiente: "buscar el texto" (si hay) y las facetas que coinciden.
- * Con una faceta `list` pendiente: sus opciones que coinciden. Con una `date`: nada (decide el calendario).
+ * Con una faceta `list` pendiente: sus opciones que coinciden. Con una `date` o `dateRange`: nada (decide
+ * el calendario).
  */
 export function facetMenuItems(
   facets: ReadonlyArray<CapyFacet>,
@@ -83,3 +95,20 @@ export function facetKeyAction(
 /** Fecha local como `yyyy-mm-dd` (el valor que recibe el `apply` de una faceta `date`). */
 export const toDateValue = (d: Date): string =>
   `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+/** Rango local como `yyyy-mm-dd/yyyy-mm-dd` (intervalo ISO 8601: el valor que recibe una faceta `dateRange`). */
+export const toDateRangeValue = (from: Date, to: Date): string => `${toDateValue(from)}/${toDateValue(to)}`;
+
+/** Separa el valor de una faceta `dateRange` en `{ from, to }` (`yyyy-mm-dd`); `null` si no tiene esa forma. */
+export const parseDateRangeValue = (value: string): { from: string; to: string } | null => {
+  const match = /^(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/.exec(value);
+  return match ? { from: match[1] as string, to: match[2] as string } : null;
+};
+
+/** Nombre accesible de una opción: con `count`, "Pendiente, 4". */
+export const facetOptionName = (option: CapyFacetOption): string =>
+  option.count === undefined ? option.label : `${option.label}, ${option.count}`;
+
+/** ¿El valor de la faceta se elige en un calendario (fecha o rango) en vez del desplegable? */
+export const isDateFacet = (facet: CapyFacet | null): boolean =>
+  facet?.kind === "date" || facet?.kind === "dateRange";

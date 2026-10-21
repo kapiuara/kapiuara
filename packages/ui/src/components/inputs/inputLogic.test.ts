@@ -12,6 +12,10 @@ describe("hasAdornments", () => {
     expect(hasAdornments({ prefix: "$" })).toBe(true);
     expect(hasAdornments({ suffix: "kg" })).toBe(true);
     expect(hasAdornments({ clearable: true })).toBe(true);
+    expect(hasAdornments({ shortcut: "/" })).toBe(true);
+  });
+  it("un atajo vacío no pide el envoltorio", () => {
+    expect(hasAdornments({ shortcut: "" })).toBe(false);
   });
   it("0 es un prefijo válido", () => {
     expect(hasAdornments({ prefix: 0 })).toBe(true);

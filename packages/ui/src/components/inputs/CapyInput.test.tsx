@@ -72,6 +72,41 @@ describe("CapyInput clearable (DOM)", () => {
   });
 });
 
+describe("CapyInput shortcut (DOM)", () => {
+  it("muestra el atajo como <kbd> decorativo y lo anuncia con aria-keyshortcuts", () => {
+    const { container } = renderSuave(<CapyInput aria-label="Buscar" shortcut="/" />);
+    const input = screen.getByRole("textbox", { name: "Buscar" });
+    expect(input).toHaveAttribute("aria-keyshortcuts", "/");
+    const kbd = container.querySelector("kbd.capy-inputbox__kbd");
+    expect(kbd).toHaveTextContent("/");
+    expect(kbd).toHaveAttribute("aria-hidden", "true");
+    expect(container.querySelector(".capy-inputbox")).toContainElement(input);
+  });
+
+  it("se oculta mientras hay texto (deja lugar al valor y al botón de limpiar)", async () => {
+    const { user, container } = renderSuave(<CapyInput aria-label="Buscar" shortcut="/" clearable />);
+    await user.type(screen.getByRole("textbox"), "ana");
+    expect(container.querySelector("kbd")).toBeNull();
+    expect(screen.getByRole("button", { name: "Limpiar" })).toBeInTheDocument();
+  });
+
+  it("un aria-keyshortcuts propio gana; sin shortcut no hay kbd ni caja (markup de siempre)", () => {
+    const { container, rerender } = renderSuave(
+      <CapyInput aria-label="Buscar" shortcut="/" aria-keyshortcuts="Control+K /" />
+    );
+    expect(screen.getByRole("textbox")).toHaveAttribute("aria-keyshortcuts", "Control+K /");
+    rerender(<CapyInput aria-label="Buscar" />);
+    expect(container.querySelector("kbd")).toBeNull();
+    expect(container.querySelector(".capy-inputbox")).toBeNull();
+    expect(screen.getByRole("textbox")).not.toHaveAttribute("aria-keyshortcuts");
+  });
+
+  it("no tiene violaciones de axe", async () => {
+    const { container } = renderSuave(<CapyInput aria-label="Buscar" shortcut="/" />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
 describe("CapyInput con label/help/status (DOM)", () => {
   it("el label nombra al input y la ayuda lo describe", () => {
     renderSuave(<CapyInput label="Email" help="Usá tu correo institucional" required />);
