@@ -2390,6 +2390,7 @@
     position: relative;
     display: inline-flex;
   }
+  /* Sin soporte de popover: burbuja `absolute` dentro del disparador (la recorta un overflow del contenedor). */
   .capy-tip__bubble {
     position: absolute;
     left: calc(100% + 10px);
@@ -2425,6 +2426,41 @@
     top: calc(100% + 8px);
     bottom: auto;
     transform: translateX(-50%);
+  }
+  /* Con popover: top layer + `fixed` en el punto medido al abrir (--capy-tip-x/y): ni el overflow ni un
+     `transform` de un ancestro la recortan o la corren. `inset`/`margin`/`border` anulan el estilo del UA. */
+  @supports selector(:popover-open) {
+    .capy-tip .capy-tip__bubble {
+      position: fixed;
+      inset: auto;
+      left: var(--capy-tip-x, 0);
+      top: var(--capy-tip-y, 0);
+      margin: 0;
+      border: 0;
+      overflow: visible;
+      transform: translateY(-50%);
+    }
+    .capy-tip[data-side="left"] .capy-tip__bubble {
+      left: var(--capy-tip-x, 0);
+      right: auto;
+      top: var(--capy-tip-y, 0);
+      bottom: auto;
+      transform: translate(-100%, -50%);
+    }
+    .capy-tip[data-side="top"] .capy-tip__bubble {
+      left: var(--capy-tip-x, 0);
+      right: auto;
+      top: var(--capy-tip-y, 0);
+      bottom: auto;
+      transform: translate(-50%, -100%);
+    }
+    .capy-tip[data-side="bottom"] .capy-tip__bubble {
+      left: var(--capy-tip-x, 0);
+      right: auto;
+      top: var(--capy-tip-y, 0);
+      bottom: auto;
+      transform: translateX(-50%);
+    }
   }
   .capy-tip:hover,
   .capy-tip:has(:focus-visible) {

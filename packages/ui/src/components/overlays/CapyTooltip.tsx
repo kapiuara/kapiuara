@@ -1,7 +1,9 @@
 import {
   cloneElement,
   isValidElement,
+  useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -10,6 +12,7 @@ import {
 } from "react";
 import { joinIds } from "../inputs/fieldLogic";
 import { placePopover } from "./popoverLogic";
+import { onViewportChange } from "../../hooks/rafThrottle";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
@@ -66,6 +69,36 @@ export const resolveTooltipSide = (
   ).side;
 };
 
+/** Separación entre el disparador y la burbuja: al costado y arriba/abajo. */
+const SIDE_GAP = 10;
+const VERTICAL_GAP = 8;
+
+/**
+ * Punto de la burbuja en coordenadas de viewport según el lado (la burbuja es `position: fixed`, así no la
+ * recorta un contenedor con overflow, como el panel plegado o la zona que scrollea del rail). El CSS la
+ * corre desde ese punto (centrada en el eje que corresponda).
+ */
+export const tooltipAnchor = (
+  side: CapyTooltipSide,
+  rect: Pick<DOMRect, "top" | "bottom" | "left" | "right">
+): { x: number; y: number } => {
+  const midX = (rect.left + rect.right) / 2;
+  const midY = (rect.top + rect.bottom) / 2;
+  if (side === "left") return { x: rect.left - SIDE_GAP, y: midY };
+  if (side === "top") return { x: midX, y: rect.top - VERTICAL_GAP };
+  if (side === "bottom") return { x: midX, y: rect.bottom + VERTICAL_GAP };
+  return { x: rect.right + SIDE_GAP, y: midY };
+};
+
+/** `el.matches(selector)` sin romper donde el selector no existe (navegador viejo, jsdom): `null`. */
+const matchesSafe = (el: Element, selector: string): boolean | null => {
+  try {
+    return el.matches(selector);
+  } catch {
+    return null;
+  }
+};
+
 /** `aria-describedby` del disparador: suma el id del tooltip al que ya traía (sin pisarlo ni repetir). */
 export const tooltipDescribedBy = (existing: unknown, tipId: string): string | undefined =>
   joinIds(typeof existing === "string" ? existing : undefined, tipId);
@@ -88,14 +121,58 @@ export const CapyTooltip = ({
   const [side, setSide] = useState<CapyTooltipSide>(prefer);
   const [dismissed, setDismissed] = useState(false);
 
-  const onEnter = () => {
-    setDismissed(false);
+  const [open, setOpen] = useState(false);
+  // Abierto mientras haya hover O foco: salir con el mouse no lo cierra si el foco sigue en el disparador.
+  const active = useRef({ hover: false, focus: false });
+
+  // Mide el disparador, elige el lado con espacio y fija el punto de la burbuja (coordenadas de viewport).
+  const place = () => {
     const el = ref.current;
     if (!el) return;
-    setSide(
-      resolveTooltipSide(prefer, el.getBoundingClientRect(), label, window.innerWidth, window.innerHeight)
-    );
+    const rect = el.getBoundingClientRect();
+    const next = resolveTooltipSide(prefer, rect, label, window.innerWidth, window.innerHeight);
+    const { x, y } = tooltipAnchor(next, rect);
+    el.style.setProperty("--capy-tip-x", `${Math.round(x)}px`);
+    el.style.setProperty("--capy-tip-y", `${Math.round(y)}px`);
+    setSide(next);
   };
+  const placeRef = useRef(place);
+  useLayoutEffect(() => {
+    placeRef.current = place;
+  });
+
+  // La burbuja va a la top layer (`popover="manual"`): ni el overflow ni un `transform` de un ancestro
+  // (panel del offcanvas, modal animando) la recortan o la corren. Sin soporte de popover, el CSS
+  // (`@supports`) la deja `absolute` dentro del disparador, como antes.
+  const bubbleRef = useRef<HTMLSpanElement>(null);
+  const shown = useRef(false);
+  const showBubble = (show: boolean) => {
+    const bubble = bubbleRef.current;
+    if (!bubble || typeof bubble.showPopover !== "function") return;
+    // Estado real del popover (el navegador puede cerrarlo solo); el ref es el respaldo si el selector no existe.
+    const isOpen = matchesSafe(bubble, ":popover-open") ?? shown.current;
+    if (show && !isOpen) bubble.showPopover();
+    if (!show && isOpen) bubble.hidePopover();
+    shown.current = show;
+  };
+
+  const activate = (via: "hover" | "focus") => {
+    active.current[via] = true;
+    setDismissed(false);
+    setOpen(true);
+    place();
+    showBubble(true);
+  };
+  const deactivate = (via: "hover" | "focus") => {
+    active.current[via] = false;
+    if (active.current.hover || active.current.focus) return;
+    setDismissed(false);
+    setOpen(false);
+    showBubble(false);
+  };
+
+  // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana (con el `place` más reciente).
+  useEffect(() => (open ? onViewportChange(() => placeRef.current()) : undefined), [open]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Escape" && !dismissed) setDismissed(true);
@@ -121,14 +198,17 @@ export const CapyTooltip = ({
       data-side={side}
       data-dismissed={dismissed || undefined}
       aria-describedby={single ? undefined : tipId}
-      onMouseEnter={onEnter}
-      onFocus={onEnter}
-      onMouseLeave={() => setDismissed(false)}
-      onBlur={() => setDismissed(false)}
+      onMouseEnter={() => activate("hover")}
+      // Sólo el foco de teclado lo mantiene abierto (como el CSS): un clic con el mouse no lo deja colgado.
+      onFocus={(event) => {
+        if (matchesSafe(event.target, ":focus-visible") ?? true) activate("focus");
+      }}
+      onMouseLeave={() => deactivate("hover")}
+      onBlur={() => deactivate("focus")}
       onKeyDown={onKeyDown}
     >
       {trigger}
-      <span className="capy-tip__bubble" role="tooltip" id={tipId}>
+      <span ref={bubbleRef} className="capy-tip__bubble" role="tooltip" id={tipId} popover="manual">
         {label}
       </span>
     </span>

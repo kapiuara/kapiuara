@@ -3,6 +3,8 @@ import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "../navigation/navBa
 import type { CapyBadgeVariant } from "../display/CapyBadge";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
+import { MiniNavItem } from "../navigation/MiniNavItem";
+import { useCapyPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
 import "./CapyPanelParts.css";
 
@@ -61,24 +63,42 @@ export const CapyPanelItem = ({
   type = "button",
   children,
   ...rest
-}: CapyPanelItemProps) => (
-  <button
-    {...rest}
-    type={type}
-    className={joinClasses("capy-ctxitem", active && "capy-ctxitem--on", className)}
-    aria-current={active ? "page" : undefined}
-  >
-    {icon == null || icon === false ? (
-      children
-    ) : (
-      <span className="capy-ctxitem__lead">
-        <span className="capy-ctxitem__icon" aria-hidden="true">
-          {icon}
+}: CapyPanelItemProps) => {
+  // Panel plegado en modo mini: sólo el ícono, el aviso en la esquina y un tooltip (sin `trailing`).
+  const { mini } = useCapyPanelMini();
+  if (mini)
+    return (
+      <MiniNavItem
+        {...rest}
+        type={type}
+        className={className}
+        label={children}
+        icon={icon}
+        active={active}
+        badge={badge}
+        badgeTone={badgeTone}
+        badgeLabel={badgeLabel}
+      />
+    );
+  return (
+    <button
+      {...rest}
+      type={type}
+      className={joinClasses("capy-ctxitem", active && "capy-ctxitem--on", className)}
+      aria-current={active ? "page" : undefined}
+    >
+      {icon == null || icon === false ? (
+        children
+      ) : (
+        <span className="capy-ctxitem__lead">
+          <span className="capy-ctxitem__icon" aria-hidden="true">
+            {icon}
+          </span>
+          <span className="capy-ctxitem__label">{children}</span>
         </span>
-        <span className="capy-ctxitem__label">{children}</span>
-      </span>
-    )}
-    <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
-    {trailing}
-  </button>
-);
+      )}
+      <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
+      {trailing}
+    </button>
+  );
+};
