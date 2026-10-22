@@ -7,9 +7,12 @@ import {
   railClasses,
   railItemClasses,
   railShowsTooltip,
+  splitRailEntries,
   type CapyRailEntry,
   type CapyRailItem,
+  type CapyRailPinned,
   type CapyRailSeparator,
+  type CapyRailZone,
   type CapyRailVariant
 } from "./railLogic";
 import "./CapyRail.css";
@@ -18,7 +21,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import type { CapyLabelsOverride } from "../labelsLogic";
 
-export type { CapyRailEntry, CapyRailItem, CapyRailSeparator, CapyRailVariant };
+export type { CapyRailEntry, CapyRailItem, CapyRailPinned, CapyRailSeparator, CapyRailVariant, CapyRailZone };
 
 export type CapyRailLabels = {
   /** Nombre accesible del `<nav>` (sin `aria-label`). */
@@ -32,15 +35,18 @@ export type CapyRailProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLElement>,
   "children" | "onSelect"
 > & {
-  /** Ítems del rail. Intercala `{ separator: true }` para dibujar un divisor entre grupos. */
+  /**
+   * Ítems del rail. Intercala `{ separator: true }` para dibujar un divisor entre grupos. Con `pinned: "start"`
+   * o `"end"` el ítem queda fijo arriba o abajo; el resto va en la zona del medio, la única que scrollea.
+   */
   items: CapyRailEntry<Id>[];
   /** id del ítem activo (controlado por la app: derívalo de tu router). */
   activeId?: Id;
   /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
   onSelect?: (id: Id) => void;
-  /** Marca arriba del rail (logo / inicial). */
+  /** Marca arriba del rail (logo / inicial). Siempre fija. */
   brand?: ReactNode;
-  /** Zona inferior (cuenta, tema…). Se pega al fondo del rail. */
+  /** Zona inferior (cuenta, tema…). Se pega al fondo del rail y siempre queda fija. */
   footer?: ReactNode;
   /**
    * `labeled` (default): ícono + nombre debajo, sin tooltip (la etiqueta ya se ve).
@@ -72,11 +78,14 @@ export const CapyRail = <Id extends string = string>({
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
   const compact = variant === "compact";
   const withTip = railShowsTooltip(variant);
-  // Sólo ítems del rail (excluye el botón de cuenta del footer); en compact el ítem vive dentro de un wrapper.
-  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLElement>({
+  const zones = splitRailEntries(items);
+  // La píldora deslizante vive en la zona que scrollea (mide con su scroll); los ítems fijos activos
+  // pintan su fondo con CSS. En compact el ítem vive dentro de un wrapper.
+  const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: activeId ?? null,
     deps: [items, variant],
-    findActive: (nav) => nav.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
+    // Sólo busca en la zona que scrollea: si el activo es fijo no lo encuentra y el hook oculta la píldora.
+    findActive: (zone) => zone.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
   });
 
   const renderItem = ({ id, label, icon, href, external, newTab }: CapyRailItem<Id>) => {
@@ -122,28 +131,33 @@ export const CapyRail = <Id extends string = string>({
     );
   };
 
+  const renderEntries = (entries: CapyRailEntry<Id>[]) =>
+    entries.map((entry, i) =>
+      isRailSeparator(entry) ? (
+        <div
+          key={entry.id ?? `sep-${i}`}
+          className="capy-rail__sep"
+          role="separator"
+          aria-orientation="horizontal"
+        />
+      ) : (
+        renderItem(entry)
+      )
+    );
+
   return (
     <nav
       {...rest}
-      ref={containerRef}
       className={joinClasses(railClasses({ variant }), className)}
       aria-label={ariaLabel ?? tx.navigation}
     >
-      <span ref={indicatorRef} className="capy-rail__indicator" aria-hidden="true" />
       {brand !== undefined && <div className="capy-rail__brand">{brand}</div>}
-      {items.map((entry, i) =>
-        isRailSeparator(entry) ? (
-          <div
-            key={entry.id ?? `sep-${i}`}
-            className="capy-rail__sep"
-            role="separator"
-            aria-orientation="horizontal"
-          />
-        ) : (
-          renderItem(entry)
-        )
-      )}
-      <div className="capy-rail__spacer" />
+      {zones.start.length > 0 && <div className="capy-rail__start">{renderEntries(zones.start)}</div>}
+      <div ref={containerRef} className="capy-rail__scroll">
+        <span ref={indicatorRef} className="capy-rail__indicator" aria-hidden="true" />
+        {renderEntries(zones.scroll)}
+      </div>
+      {zones.end.length > 0 && <div className="capy-rail__end">{renderEntries(zones.end)}</div>}
       {footer}
     </nav>
   );

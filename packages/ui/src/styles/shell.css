@@ -126,9 +126,23 @@
       border-top: 1px solid var(--capy-line);
       padding: var(--capy-space-3) var(--capy-space-4) calc(var(--capy-space-3) + env(safe-area-inset-bottom));
       gap: var(--capy-space-1);
+    }
+    /* Las zonas pasan a fila: las fijas quedan en los extremos y sólo la del medio scrollea en horizontal. */
+    .capy-rail__start,
+    .capy-rail__scroll,
+    .capy-rail__end {
+      flex-direction: row;
+      gap: var(--capy-space-1);
+    }
+    .capy-rail > .capy-rail__scroll {
+      min-width: 0;
+      margin: calc(-1 * var(--capy-space-2)) 0;
+      padding: var(--capy-space-2) var(--capy-space-1);
       overflow-x: auto;
-      /* Pisa el `overflow-y: auto` del rail de escritorio (suave.css): en la barra solo scroll horizontal. */
       overflow-y: hidden;
+    }
+    .capy-rail__end {
+      padding-top: 0;
     }
     .capy-rail__brand {
       display: none;
@@ -137,9 +151,6 @@
       flex: 1 0 64px;
       width: auto;
       min-width: 64px;
-    }
-    .capy-rail__spacer {
-      display: none;
     }
 
     /* Panel contextual → drawer superpuesto (no empuja el contenido). Se anima con

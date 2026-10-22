@@ -2,6 +2,12 @@ import type { ReactNode } from "react";
 
 export type CapyRailVariant = "labeled" | "compact";
 
+/** Zona fija de un ítem: `start` arriba (bajo la marca), `end` abajo (sobre el footer). */
+export type CapyRailPinned = "start" | "end";
+
+/** Zonas del rail: las dos fijas más la del medio, que scrollea. */
+export type CapyRailZone = CapyRailPinned | "scroll";
+
 /** Ítem del rail. `Id` acota los ids (p. ej. una unión de literales). */
 export type CapyRailItem<Id extends string = string> = {
   id: Id;
@@ -14,6 +20,8 @@ export type CapyRailItem<Id extends string = string> = {
   external?: boolean;
   /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
   newTab?: boolean;
+  /** Fija el ítem arriba (`start`) o abajo (`end`): no se mueve con el scroll. Sin valor, va a la zona del medio. */
+  pinned?: CapyRailPinned | undefined;
 };
 
 /** Divisor entre grupos de ítems: `{ separator: true }` dentro de `items`. */
@@ -21,12 +29,23 @@ export type CapyRailSeparator = {
   separator: true;
   /** Opcional, sólo para estabilizar la `key` si el orden cambia. */
   id?: string;
+  /** Zona del divisor, igual que en los ítems. */
+  pinned?: CapyRailPinned | undefined;
 };
 
 export type CapyRailEntry<Id extends string = string> = CapyRailItem<Id> | CapyRailSeparator;
 
 export const isRailSeparator = <Id extends string>(entry: CapyRailEntry<Id>): entry is CapyRailSeparator =>
   "separator" in entry && entry.separator === true;
+
+/** Reparte las entradas en zona fija de arriba, zona que scrollea y zona fija de abajo (cada una en su orden). */
+export const splitRailEntries = <Id extends string>(
+  entries: CapyRailEntry<Id>[]
+): Record<CapyRailZone, CapyRailEntry<Id>[]> => {
+  const zones: Record<CapyRailZone, CapyRailEntry<Id>[]> = { start: [], scroll: [], end: [] };
+  for (const entry of entries) zones[entry.pinned ?? "scroll"].push(entry);
+  return zones;
+};
 
 /** Clases del `<nav>`: `compact` agrega el modificador que angosta el rail. */
 export const railClasses = ({ variant = "labeled" }: { variant?: CapyRailVariant } = {}): string =>
