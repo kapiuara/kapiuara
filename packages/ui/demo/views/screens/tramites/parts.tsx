@@ -12,7 +12,8 @@ import {
   CapyTag,
   type CapyContextPanelSection
 } from "@capy/ui";
-import { estadoDef, isDemorado, meToca, type Tramite } from "../../mock/tramites";
+import { estadoDef, isDemorado, type Tramite } from "../../mock/tramites";
+import { useTramitesAvisos } from "./avisos";
 import { NUEVO_PARAM, TRAMITES_SECTIONS } from "./routes";
 import { SCREEN_GROUP, type ScreenCtx } from "../shared";
 import { setSimulateError, useTramitesStore } from "./store";
@@ -40,7 +41,8 @@ type PanelProps = { ctx: ScreenCtx; active: "inicio" | "listado" | "detalle"; cu
 export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
   const { tramites, simulateError, carpetas } = useTramitesStore();
   const go = (section: string, param?: string) => ctx.go(SCREEN_GROUP, section, param);
-  const pendientes = tramites.filter(meToca).length;
+  // Mismos números que el rail y "Mi trabajo": salen de una sola fuente (avisos.ts).
+  const { pendientes, demorados } = useTramitesAvisos();
 
   const recientes: CapyContextPanelSection = {
     id: "recientes",
@@ -63,11 +65,8 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
           active={active === "inicio"}
           onClick={() => go(TRAMITES_SECTIONS.inicio)}
           icon={<Inbox size={15} strokeWidth={2} />}
-          trailing={
-            <CapyBadge variant="primary" size="sm">
-              {pendientes}
-            </CapyBadge>
-          }
+          badge={pendientes}
+          badgeLabel={`${pendientes} esperando tu acción`}
         >
           Mi trabajo
         </CapyPanelItem>
@@ -75,6 +74,9 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
           active={active === "listado"}
           onClick={() => go(TRAMITES_SECTIONS.listado)}
           icon={<ListChecks size={15} strokeWidth={2} />}
+          badge={demorados}
+          badgeTone="danger"
+          badgeLabel={`${demorados} demorados`}
         >
           Todos los trámites
         </CapyPanelItem>
