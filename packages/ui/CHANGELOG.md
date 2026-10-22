@@ -5,11 +5,17 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
-### Corregido: rail en ventanas bajas
+### Agregado: zonas fijas en el rail
 
-- `CapyRail` scrollea en vertical cuando sus ítems no entran en el alto (scrollbar oculta). Antes los
-  ítems se comprimían (el logo quedaba como una píldora) y los últimos, como «Cuenta», quedaban fuera de
-  la pantalla. En móvil (barra inferior) sigue scrolleando solo en horizontal.
+- `CapyRailItem.pinned` (`"start" | "end"`): el ítem queda fijo arriba (bajo `brand`) o abajo (sobre `footer`); el
+  resto va en `.capy-rail__scroll`, la única zona que scrollea cuando los ítems no entran en el alto (scrollbar
+  oculta). `brand` y `footer` siempre quedan fijos. Antes los ítems se comprimían (el logo quedaba como una
+  píldora) y los últimos, como «Cuenta», quedaban fuera de la pantalla. En móvil la barra inferior scrollea solo la
+  zona del medio, en horizontal. La píldora deslizante recorre la zona del medio; un ítem fijo activo pinta su
+  fondo.
+- Estructura del `<nav>`: los ítems ya no son hijos directos (van en `.capy-rail__start`, `.capy-rail__scroll` o
+  `.capy-rail__end`) y se quita `.capy-rail__spacer`. Un selector del host como `.capy-rail > .capy-rail__item`
+  deja de aplicar.
 
 ### Agregado: pantallas de Trámites en el demo, CapySteps y huecos que mostraron
 
