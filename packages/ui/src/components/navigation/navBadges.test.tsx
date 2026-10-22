@@ -68,4 +68,26 @@ describe("badges de navegación en paneles (DOM)", () => {
     expect(head.querySelector(".capy-navbadge")).toHaveTextContent("3");
     expect(badgeIn(/Vencidos/)).toHaveTextContent("999+");
   });
+
+  it("ítems enlace (href): el aviso va antes del aviso de pestaña nueva en el nombre", () => {
+    renderSuave(
+      <CapyPanelGroup
+        label="Sistemas"
+        defaultOpen
+        items={[
+          {
+            id: "p",
+            label: "Portal",
+            href: "https://example.org",
+            newTab: true,
+            badge: 2,
+            badgeLabel: "2 avisos"
+          }
+        ]}
+      />
+    );
+    const link = screen.getByRole("link", { name: /Portal/ });
+    expect(link).toHaveAccessibleName("Portal 2 avisos (se abre en una pestaña nueva)");
+    expect(link.querySelector(".capy-navbadge")).toHaveTextContent("2");
+  });
 });

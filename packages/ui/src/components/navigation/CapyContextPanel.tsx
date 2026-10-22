@@ -24,7 +24,7 @@ import "./navigation.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { CapyNavBadge } from "./CapyNavBadge";
-import type { CapyNavBadgeValue } from "./navBadgeLogic";
+import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "./navBadgeLogic";
 import type { CapyBadgeVariant } from "../display/CapyBadge";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import type { CapyLabelsOverride } from "../labelsLogic";
@@ -152,7 +152,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
           <span className="capy-ctxrec__name">{item.label}</span>
           {item.detail !== undefined && <span className="capy-ctxrec__sub">{item.detail}</span>}
         </span>
-        <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
+        <CapyNavBadge
+          value={item.badge}
+          tone={item.badgeTone}
+          label={item.badgeLabel}
+          max={NAV_BADGE_PANEL_MAX}
+        />
         {item.trailing}
       </button>
     );
@@ -172,7 +177,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
           {item.icon}
           {item.label}
         </span>
-        <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
+        <CapyNavBadge
+          value={item.badge}
+          tone={item.badgeTone}
+          label={item.badgeLabel}
+          max={NAV_BADGE_PANEL_MAX}
+        />
         {item.trailing}
         {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
         {item.newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
@@ -192,7 +202,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
         {item.icon}
         {item.label}
       </span>
-      <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
+      <CapyNavBadge
+        value={item.badge}
+        tone={item.badgeTone}
+        label={item.badgeLabel}
+        max={NAV_BADGE_PANEL_MAX}
+      />
       {item.trailing}
     </button>
   );

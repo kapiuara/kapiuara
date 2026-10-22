@@ -97,4 +97,25 @@ describe("CapyRail (DOM)", () => {
       screen.getByRole("button", { name: "Trámites 3 vencidos" }).querySelector(".capy-navbadge__sr")
     ).toBeNull();
   });
+
+  it("badge en un ítem enlace del rail", () => {
+    renderSuave(
+      <CapyRail
+        items={[
+          {
+            id: "p",
+            label: "Portal",
+            icon: null,
+            href: "https://example.org",
+            external: true,
+            badge: "dot",
+            badgeLabel: "Novedades"
+          }
+        ]}
+      />
+    );
+    const link = screen.getByRole("link", { name: /Portal/ });
+    expect(link).toHaveAccessibleName("Portal Novedades");
+    expect(link.querySelector(".capy-navbadge--dot.capy-navbadge--corner")).not.toBeNull();
+  });
 });

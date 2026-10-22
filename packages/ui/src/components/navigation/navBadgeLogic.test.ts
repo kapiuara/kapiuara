@@ -27,6 +27,7 @@ describe("navBadgeA11yText", () => {
   it("usa `label` si está; si no, el número completo (sin tope)", () => {
     expect(navBadgeA11yText(3, "3 trámites vencidos")).toBe("3 trámites vencidos");
     expect(navBadgeA11yText(150)).toBe("150");
+    expect(navBadgeA11yText(4, "  ")).toBe("4");
   });
   it("un dot sin label y un badge que no se dibuja no agregan texto", () => {
     expect(navBadgeA11yText("dot")).toBeNull();

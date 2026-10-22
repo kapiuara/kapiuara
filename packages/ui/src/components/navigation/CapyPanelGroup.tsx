@@ -6,7 +6,7 @@ import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { CapyNavBadge } from "./CapyNavBadge";
-import type { CapyNavBadgeValue } from "./navBadgeLogic";
+import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "./navBadgeLogic";
 import type { CapyBadgeVariant } from "../display/CapyBadge";
 import "./navigation.css";
 import type { CapyRootProps } from "../rootProps";
@@ -103,7 +103,12 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
         aria-disabled={item.disabled || undefined}
       >
         {main}
-        <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
+        <CapyNavBadge
+          value={item.badge}
+          tone={item.badgeTone}
+          label={item.badgeLabel}
+          max={NAV_BADGE_PANEL_MAX}
+        />
         <Count value={item.count} />
         {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
         {item.newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
@@ -120,7 +125,12 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
       onClick={() => onSelect?.(item.id)}
     >
       {main}
-      <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
+      <CapyNavBadge
+        value={item.badge}
+        tone={item.badgeTone}
+        label={item.badgeLabel}
+        max={NAV_BADGE_PANEL_MAX}
+      />
       <Count value={item.count} />
     </button>
   );
@@ -176,7 +186,7 @@ export function CapyPanelGroup<Id extends string = string>({
           {icon}
           {label}
         </span>
-        <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={999} />
+        <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
         <Count value={count} />
         <ChevronRight className="capy-panelgroup__chevron" size={16} strokeWidth={2} aria-hidden="true" />
       </button>

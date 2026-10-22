@@ -52,7 +52,7 @@ export { filterChipClasses, activeChipIndex, nextChipIndex, chipAriaLabel } from
 export type { CapyFilterChipItem, CapyFilterChipTone } from "./filterChipsLogic";
 export { CapyNavBadge } from "./CapyNavBadge";
 export type { CapyNavBadgeProps } from "./CapyNavBadge";
-export { NAV_BADGE_MAX, navBadgeA11yText, navBadgeView } from "./navBadgeLogic";
+export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX, navBadgeA11yText, navBadgeView } from "./navBadgeLogic";
 export type { CapyNavBadgeValue, CapyNavBadgeView } from "./navBadgeLogic";
 export { CapyPanelGroup } from "./CapyPanelGroup";
 export type { CapyPanelGroupItem, CapyPanelGroupProps } from "./CapyPanelGroup";

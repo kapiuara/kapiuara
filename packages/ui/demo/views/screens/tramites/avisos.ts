@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { isDemorado, isFinal, meToca, type Tramite } from "../../mock/tramites";
 import { useTramitesStore } from "./store";
 
-/**
+/*
  * Avisos de Trámites: una sola fuente para la bandeja de "Mi trabajo", el panel y el rail.
  *
  * Patrón de integración: ninguna vista le escribe al rail ni al panel. Las acciones cambian el store
@@ -10,6 +10,7 @@ import { useTramitesStore } from "./store";
  * de ese estado y los ítems de navegación los toman como `badge`. Así el rail, el panel y la pantalla
  * muestran siempre el mismo número.
  */
+/** Bandejas de "Mi trabajo". */
 export type TramitesBandeja = "toca" | "curso" | "demorados";
 
 export const bandejasDe = (tramites: Tramite[]): Record<TramitesBandeja, Tramite[]> => {
