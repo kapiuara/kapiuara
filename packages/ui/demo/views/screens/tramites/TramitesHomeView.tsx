@@ -29,12 +29,10 @@ import { DemoradoTag, EstadoBadge } from "./parts";
 import { NUEVO_PARAM, TRAMITES_SECTIONS, plazoTexto } from "./routes";
 import { markAllNotificaciones, markNotificacion, useTramitesStore } from "./store";
 
-type Bandeja = TramitesBandeja;
-
 /** Pantalla "Mi trabajo": lo que te toca hacer hoy. */
 export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
   const { tramites, notificaciones, now } = useTramitesStore();
-  const [bandeja, setBandeja] = useState<Bandeja>("toca");
+  const [bandeja, setBandeja] = useState<TramitesBandeja>("toca");
   const [q, setQ] = useState("");
   const searchRef = useRef<HTMLInputElement>(null);
   const go = (section: string, param?: string) => ctx.go(SCREEN_GROUP, section, param);
@@ -48,7 +46,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
     (t) => isFinal(t) && t.estadoDesde.getMonth() === TRAMITES_NOW.getMonth()
   ).length;
 
-  const items: CapySegmentedItem<Bandeja>[] = [
+  const items: CapySegmentedItem<TramitesBandeja>[] = [
     { id: "toca", label: "Te toca a ti", count: grupos.toca.length },
     { id: "curso", label: "En curso", count: grupos.curso.length },
     { id: "demorados", label: "Demorados", count: grupos.demorados.length, color: "danger" }
@@ -211,7 +209,12 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       </div>
 
       <div className="trm-scroll-x">
-        <CapySegmented<Bandeja> items={items} value={bandeja} onChange={setBandeja} aria-label="Bandeja" />
+        <CapySegmented<TramitesBandeja>
+          items={items}
+          value={bandeja}
+          onChange={setBandeja}
+          aria-label="TramitesBandeja"
+        />
       </div>
 
       <div className="capy-card scr__tablecard">

@@ -1,5 +1,5 @@
 import { CapyNavBadge } from "../navigation/CapyNavBadge";
-import type { CapyNavBadgeValue } from "../navigation/navBadgeLogic";
+import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "../navigation/navBadgeLogic";
 import type { CapyBadgeVariant } from "../display/CapyBadge";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
@@ -78,7 +78,7 @@ export const CapyPanelItem = ({
         <span className="capy-ctxitem__label">{children}</span>
       </span>
     )}
-    <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={999} />
+    <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
     {trailing}
   </button>
 );

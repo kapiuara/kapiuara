@@ -6,6 +6,9 @@ export type CapyNavBadgeValue = number | "dot";
 /** Tope por defecto del contador: por encima se muestra "99+". */
 export const NAV_BADGE_MAX = 99;
 
+/** Tope de los paneles (ítems de panel y grupos plegables), que tienen más ancho: "999+". */
+export const NAV_BADGE_PANEL_MAX = 999;
+
 export type CapyNavBadgeView = { kind: "dot" } | { kind: "count"; text: string };
 
 type ViewOptions = {
@@ -43,6 +46,7 @@ export const navBadgeA11yText = (
   { showZero = false }: Pick<ViewOptions, "showZero"> = {}
 ): string | null => {
   if (navBadgeView(value, { showZero }) === null) return null;
-  if (label !== undefined) return label;
+  // Un label vacío no dice nada: se cae al número.
+  if (label !== undefined && label.trim() !== "") return label;
   return value === "dot" || value == null ? null : String(countOf(value, showZero));
 };
