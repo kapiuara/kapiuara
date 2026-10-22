@@ -21,15 +21,15 @@ import {
   estadoDef,
   isDemorado,
   isFinal,
-  meToca,
   type Tramite
 } from "../../mock/tramites";
+import { bandejasDe, type TramitesBandeja } from "./avisos";
 import { SCREEN_GROUP, type ScreenCtx } from "../shared";
 import { DemoradoTag, EstadoBadge } from "./parts";
 import { NUEVO_PARAM, TRAMITES_SECTIONS, plazoTexto } from "./routes";
 import { markAllNotificaciones, markNotificacion, useTramitesStore } from "./store";
 
-type Bandeja = "toca" | "curso" | "demorados";
+type Bandeja = TramitesBandeja;
 
 /** Pantalla "Mi trabajo": lo que te toca hacer hoy. */
 export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
@@ -42,14 +42,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
 
   useHotkey("/", () => searchRef.current?.focus());
 
-  const grupos = useMemo(() => {
-    const abiertos = tramites.filter((t) => !isFinal(t));
-    return {
-      toca: tramites.filter(meToca),
-      curso: abiertos.filter((t) => t.misRoles.length === 0),
-      demorados: abiertos.filter((t) => isDemorado(t))
-    } satisfies Record<Bandeja, Tramite[]>;
-  }, [tramites]);
+  const grupos = useMemo(() => bandejasDe(tramites), [tramites]);
 
   const resueltosMes = tramites.filter(
     (t) => isFinal(t) && t.estadoDesde.getMonth() === TRAMITES_NOW.getMonth()

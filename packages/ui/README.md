@@ -174,6 +174,34 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 - `CapyContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
   Animación: el ancho colapsa 258px ↔ 44px (`.capy-ctxslot`), el panel entra con `capy-slide-in`.
 - `contextMenuItems` en `CapyShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
+- Avisos de atención (vencimientos, pendientes): `CapyRailItem`, `CapyPanelItem`, los ítems de
+  `CapyContextSections` y `CapyPanelGroup` (cabecera y subítems) aceptan `badge` (número o `"dot"`), `badgeTone`
+  (variantes de `CapyBadge`: `danger` para vencidos, `warning` para por vencer) y `badgeLabel` (lo que lee un lector
+  de pantalla: "3 trámites vencidos"). Un 0 no dibuja nada; en el rail es una burbuja sobre el ícono (tope "99+") y
+  en los paneles va al final (tope "999+"). En `CapyPanelGroup` convive con `count`, que es el total neutro. La
+  pieza suelta es `CapyNavBadge`.
+- Integración de los avisos: el rail y el panel son presentacionales, ninguna vista los muta. Los avisos salen de
+  una sola fuente compartida (un hook o store al nivel del shell que lee el backend) y los ítems se derivan de ella,
+  igual que `activeId` sale del router. Una vista que resuelve algo cambia esa fuente (o invalida su consulta) y la
+  navegación se recalcula sola:
+
+  ```tsx
+  const avisos = useAvisos(); // { tramites: { demorados: 3 } }, del backend, compartido por contexto
+  const items = BASE_ITEMS.map((i) =>
+    i.id === "tramites"
+      ? {
+          ...i,
+          badge: avisos.tramites.demorados,
+          badgeTone: "danger",
+          badgeLabel: `${avisos.tramites.demorados} vencidos`
+        }
+      : i
+  );
+  ```
+
+  Ejemplo armado en el demo de Trámites (`demo/views/screens/tramites/avisos.ts`): el rail, el panel y "Mi
+  trabajo" muestran el mismo número.
+
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
