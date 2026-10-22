@@ -402,6 +402,12 @@
     flex-direction: column;
     align-items: center;
     gap: var(--capy-space-2);
+    /* Si los ítems no entran en el alto, el rail scrollea en vez de cortar los últimos (Cuenta). */
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .capy-rail > * {
+    flex-shrink: 0;
   }
   .capy-rail__brand {
     width: 40px;
