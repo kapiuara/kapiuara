@@ -12,6 +12,7 @@ import {
   type CapyRailItem,
   type CapyRailPinned,
   type CapyRailSeparator,
+  type CapyRailZone,
   type CapyRailVariant
 } from "./railLogic";
 import "./CapyRail.css";
@@ -20,7 +21,7 @@ import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import type { CapyLabelsOverride } from "../labelsLogic";
 
-export type { CapyRailEntry, CapyRailItem, CapyRailPinned, CapyRailSeparator, CapyRailVariant };
+export type { CapyRailEntry, CapyRailItem, CapyRailPinned, CapyRailSeparator, CapyRailVariant, CapyRailZone };
 
 export type CapyRailLabels = {
   /** Nombre accesible del `<nav>` (sin `aria-label`). */
@@ -83,7 +84,8 @@ export const CapyRail = <Id extends string = string>({
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: activeId ?? null,
     deps: [items, variant],
-    findActive: (nav) => nav.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
+    // Sólo busca en la zona que scrollea: si el activo es fijo no lo encuentra y el hook oculta la píldora.
+    findActive: (zone) => zone.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
   });
 
   const renderItem = ({ id, label, icon, href, external, newTab }: CapyRailItem<Id>) => {

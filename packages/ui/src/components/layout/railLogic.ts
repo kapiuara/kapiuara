@@ -5,6 +5,9 @@ export type CapyRailVariant = "labeled" | "compact";
 /** Zona fija de un ítem: `start` arriba (bajo la marca), `end` abajo (sobre el footer). */
 export type CapyRailPinned = "start" | "end";
 
+/** Zonas del rail: las dos fijas más la del medio, que scrollea. */
+export type CapyRailZone = CapyRailPinned | "scroll";
+
 /** Ítem del rail. `Id` acota los ids (p. ej. una unión de literales). */
 export type CapyRailItem<Id extends string = string> = {
   id: Id;
@@ -38,8 +41,8 @@ export const isRailSeparator = <Id extends string>(entry: CapyRailEntry<Id>): en
 /** Reparte las entradas en zona fija de arriba, zona que scrollea y zona fija de abajo (cada una en su orden). */
 export const splitRailEntries = <Id extends string>(
   entries: CapyRailEntry<Id>[]
-): Record<"start" | "scroll" | "end", CapyRailEntry<Id>[]> => {
-  const zones: Record<"start" | "scroll" | "end", CapyRailEntry<Id>[]> = { start: [], scroll: [], end: [] };
+): Record<CapyRailZone, CapyRailEntry<Id>[]> => {
+  const zones: Record<CapyRailZone, CapyRailEntry<Id>[]> = { start: [], scroll: [], end: [] };
   for (const entry of entries) zones[entry.pinned ?? "scroll"].push(entry);
   return zones;
 };

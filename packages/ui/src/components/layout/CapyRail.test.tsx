@@ -43,4 +43,27 @@ describe("CapyRail (DOM)", () => {
     expect(onSelect).toHaveBeenLastCalledWith("home");
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("la píldora deslizante se oculta cuando el activo pasa a un ítem fijo", () => {
+    const { rerender, container } = renderSuave(<CapyRail items={items} activeId="a" />);
+    const pill = container.querySelector(".capy-rail__indicator")!;
+    expect(pill).toHaveClass("is-visible");
+    rerender(<CapyRail items={items} activeId="cfg" />);
+    expect(pill).not.toHaveClass("is-visible");
+    expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
+  });
+
+  it("un divisor con `pinned` va a su zona fija", () => {
+    renderSuave(
+      <CapyRail
+        items={[
+          { id: "a", label: "Uno", icon: null },
+          { separator: true, pinned: "end" },
+          { id: "cfg", label: "Configuración", icon: null, pinned: "end" }
+        ]}
+      />
+    );
+    expect(document.querySelector(".capy-rail__end [role='separator']")).not.toBeNull();
+    expect(document.querySelector(".capy-rail__scroll [role='separator']")).toBeNull();
+  });
 });
