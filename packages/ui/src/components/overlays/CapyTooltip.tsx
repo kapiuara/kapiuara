@@ -1,6 +1,7 @@
 import {
   cloneElement,
   isValidElement,
+  useEffect,
   useId,
   useRef,
   useState,
@@ -10,6 +11,7 @@ import {
 } from "react";
 import { joinIds } from "../inputs/fieldLogic";
 import { placePopover } from "./popoverLogic";
+import { onViewportChange } from "../../hooks/rafThrottle";
 import "./overlays.css";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 
@@ -66,6 +68,27 @@ export const resolveTooltipSide = (
   ).side;
 };
 
+/** Separación entre el disparador y la burbuja: al costado y arriba/abajo. */
+const SIDE_GAP = 10;
+const VERTICAL_GAP = 8;
+
+/**
+ * Punto de la burbuja en coordenadas de viewport según el lado (la burbuja es `position: fixed`, así no la
+ * recorta un contenedor con overflow, como el panel plegado o la zona que scrollea del rail). El CSS la
+ * corre desde ese punto (centrada en el eje que corresponda).
+ */
+export const tooltipAnchor = (
+  side: CapyTooltipSide,
+  rect: Pick<DOMRect, "top" | "bottom" | "left" | "right">
+): { x: number; y: number } => {
+  const midX = (rect.left + rect.right) / 2;
+  const midY = (rect.top + rect.bottom) / 2;
+  if (side === "left") return { x: rect.left - SIDE_GAP, y: midY };
+  if (side === "top") return { x: midX, y: rect.top - VERTICAL_GAP };
+  if (side === "bottom") return { x: midX, y: rect.bottom + VERTICAL_GAP };
+  return { x: rect.right + SIDE_GAP, y: midY };
+};
+
 /** `aria-describedby` del disparador: suma el id del tooltip al que ya traía (sin pisarlo ni repetir). */
 export const tooltipDescribedBy = (existing: unknown, tipId: string): string | undefined =>
   joinIds(typeof existing === "string" ? existing : undefined, tipId);
@@ -88,14 +111,45 @@ export const CapyTooltip = ({
   const [side, setSide] = useState<CapyTooltipSide>(prefer);
   const [dismissed, setDismissed] = useState(false);
 
-  const onEnter = () => {
-    setDismissed(false);
+  const [open, setOpen] = useState(false);
+
+  // Mide el disparador, elige el lado con espacio y fija el punto de la burbuja (coordenadas de viewport).
+  const place = () => {
     const el = ref.current;
     if (!el) return;
-    setSide(
-      resolveTooltipSide(prefer, el.getBoundingClientRect(), label, window.innerWidth, window.innerHeight)
-    );
+    const rect = el.getBoundingClientRect();
+    const next = resolveTooltipSide(prefer, rect, label, window.innerWidth, window.innerHeight);
+    const { x, y } = tooltipAnchor(next, rect);
+    el.style.setProperty("--capy-tip-x", `${Math.round(x)}px`);
+    el.style.setProperty("--capy-tip-y", `${Math.round(y)}px`);
+    setSide(next);
   };
+
+  // La burbuja va a la top layer (`popover="manual"`): ni el overflow ni un `transform` de un ancestro
+  // (panel del offcanvas, modal animando) la recortan o la corren. Sin soporte, queda `position: fixed`.
+  const bubbleRef = useRef<HTMLSpanElement>(null);
+  const showBubble = (show: boolean) => {
+    const bubble = bubbleRef.current;
+    if (!bubble || typeof bubble.showPopover !== "function") return;
+    const isOpen = bubble.matches(":popover-open");
+    if (show && !isOpen) bubble.showPopover();
+    if (!show && isOpen) bubble.hidePopover();
+  };
+
+  const onEnter = () => {
+    setDismissed(false);
+    setOpen(true);
+    place();
+    showBubble(true);
+  };
+  const onLeave = () => {
+    setDismissed(false);
+    setOpen(false);
+    showBubble(false);
+  };
+
+  // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana.
+  useEffect(() => (open ? onViewportChange(place) : undefined));
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Escape" && !dismissed) setDismissed(true);
@@ -123,12 +177,12 @@ export const CapyTooltip = ({
       aria-describedby={single ? undefined : tipId}
       onMouseEnter={onEnter}
       onFocus={onEnter}
-      onMouseLeave={() => setDismissed(false)}
-      onBlur={() => setDismissed(false)}
+      onMouseLeave={onLeave}
+      onBlur={onLeave}
       onKeyDown={onKeyDown}
     >
       {trigger}
-      <span className="capy-tip__bubble" role="tooltip" id={tipId}>
+      <span ref={bubbleRef} className="capy-tip__bubble" role="tooltip" id={tipId} popover="manual">
         {label}
       </span>
     </span>
