@@ -5,6 +5,9 @@ import { activeIdIn } from "./activeItemLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
+import { CapyNavBadge } from "./CapyNavBadge";
+import type { CapyNavBadgeValue } from "./navBadgeLogic";
+import type { CapyBadgeVariant } from "../display/CapyBadge";
 import "./navigation.css";
 import type { CapyRootProps } from "../rootProps";
 import type { CapyLabelsOverride } from "../labelsLogic";
@@ -13,8 +16,14 @@ import type { CapyLabelsOverride } from "../labelsLogic";
 export type CapyPanelGroupItem<Id extends string = string> = {
   id: Id;
   label: ReactNode;
-  /** Contador al final del subítem. */
+  /** Contador al final del subítem (total neutro; el 0 se muestra). */
   count?: number;
+  /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
+  badge?: CapyNavBadgeValue | undefined;
+  /** Color del aviso, como `CapyBadge` (`danger` para vencidos…). @default "primary" */
+  badgeTone?: CapyBadgeVariant | undefined;
+  /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
+  badgeLabel?: string | undefined;
   /** Ícono (lucide-react) a la izquierda de la etiqueta. */
   icon?: ReactNode;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
@@ -34,8 +43,14 @@ export type CapyPanelGroupItem<Id extends string = string> = {
 export type CapyPanelGroupProps<Id extends string = string> = CapyRootProps & {
   /** Etiqueta de la cabecera del grupo. */
   label: ReactNode;
-  /** Contador de la cabecera (p. ej. 92). */
+  /** Contador de la cabecera (p. ej. 92; total neutro, el 0 se muestra). */
   count?: number;
+  /** Aviso de atención en la cabecera (convive con `count`): contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
+  badge?: CapyNavBadgeValue | undefined;
+  /** Color del aviso, como `CapyBadge` (`danger` para vencidos…). @default "primary" */
+  badgeTone?: CapyBadgeVariant | undefined;
+  /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
+  badgeLabel?: string | undefined;
   /** Ícono opcional de la cabecera. */
   icon?: ReactNode;
   /** Subítems que se muestran al abrir el grupo. */
@@ -88,6 +103,7 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
         aria-disabled={item.disabled || undefined}
       >
         {main}
+        <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
         <Count value={item.count} />
         {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
         {item.newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
@@ -104,6 +120,7 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
       onClick={() => onSelect?.(item.id)}
     >
       {main}
+      <CapyNavBadge value={item.badge} tone={item.badgeTone} label={item.badgeLabel} max={999} />
       <Count value={item.count} />
     </button>
   );
@@ -116,6 +133,9 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
 export function CapyPanelGroup<Id extends string = string>({
   label,
   count,
+  badge,
+  badgeTone,
+  badgeLabel,
   icon,
   items,
   activeId,
@@ -156,6 +176,7 @@ export function CapyPanelGroup<Id extends string = string>({
           {icon}
           {label}
         </span>
+        <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={999} />
         <Count value={count} />
         <ChevronRight className="capy-panelgroup__chevron" size={16} strokeWidth={2} aria-hidden="true" />
       </button>
