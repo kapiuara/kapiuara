@@ -67,4 +67,55 @@ describe("CapyRail (DOM)", () => {
     expect(document.querySelector(".capy-rail__end [role='separator']")).not.toBeNull();
     expect(document.querySelector(".capy-rail__scroll [role='separator']")).toBeNull();
   });
+
+  it("badge: burbuja en el ícono y el aviso suma al nombre del ítem (labeled y compact)", async () => {
+    const withBadge = [
+      {
+        id: "a",
+        label: "Trámites",
+        icon: null,
+        badge: 3,
+        badgeTone: "danger" as const,
+        badgeLabel: "3 vencidos"
+      },
+      { id: "b", label: "Avisos", icon: null, badge: "dot" as const },
+      { id: "c", label: "Vacío", icon: null, badge: 0 }
+    ];
+    const { container, rerender } = renderSuave(<CapyRail items={withBadge} />);
+    expect(screen.getByRole("button", { name: "Trámites 3 vencidos" })).toBeInTheDocument();
+    const bubble = screen.getByRole("button", { name: /Trámites/ }).querySelector(".capy-navbadge")!;
+    expect(bubble).toHaveClass("capy-navbadge--corner", "capy-badge--danger");
+    expect(bubble).toHaveTextContent("3");
+    expect(
+      screen.getByRole("button", { name: "Avisos" }).querySelector(".capy-navbadge--dot")
+    ).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Vacío" }).querySelector(".capy-navbadge")).toBeNull();
+    expect(await axe(container)).toHaveNoViolations();
+    rerender(<CapyRail items={withBadge} variant="compact" />);
+    expect(screen.getByRole("button", { name: "Trámites 3 vencidos" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: "Trámites 3 vencidos" }).querySelector(".capy-navbadge__sr")
+    ).toBeNull();
+  });
+
+  it("badge en un ítem enlace del rail", () => {
+    renderSuave(
+      <CapyRail
+        items={[
+          {
+            id: "p",
+            label: "Portal",
+            icon: null,
+            href: "https://example.org",
+            external: true,
+            badge: "dot",
+            badgeLabel: "Novedades"
+          }
+        ]}
+      />
+    );
+    const link = screen.getByRole("link", { name: /Portal/ });
+    expect(link).toHaveAccessibleName("Portal Novedades");
+    expect(link.querySelector(".capy-navbadge--dot.capy-navbadge--corner")).not.toBeNull();
+  });
 });

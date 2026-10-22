@@ -1,3 +1,6 @@
+import { CapyNavBadge } from "../navigation/CapyNavBadge";
+import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "../navigation/navBadgeLogic";
+import type { CapyBadgeVariant } from "../display/CapyBadge";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { joinClasses } from "../rootProps";
@@ -34,6 +37,12 @@ export type CapyPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   active?: boolean;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
+  /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
+  badge?: CapyNavBadgeValue | undefined;
+  /** Color del aviso, como `CapyBadge` (`danger` para vencidos…). @default "primary" */
+  badgeTone?: CapyBadgeVariant | undefined;
+  /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
+  badgeLabel?: string | undefined;
   /** Ícono decorativo antes del texto (va en un contenedor `aria-hidden`). */
   icon?: ReactNode;
   /** Texto del ítem. */
@@ -44,6 +53,9 @@ export type CapyPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
 export const CapyPanelItem = ({
   active = false,
   trailing,
+  badge,
+  badgeTone,
+  badgeLabel,
   icon,
   className,
   type = "button",
@@ -66,6 +78,7 @@ export const CapyPanelItem = ({
         <span className="capy-ctxitem__label">{children}</span>
       </span>
     )}
+    <CapyNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
     {trailing}
   </button>
 );

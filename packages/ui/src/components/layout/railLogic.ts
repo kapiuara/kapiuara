@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import type { CapyBadgeVariant } from "../display/CapyBadge";
+import type { CapyNavBadgeValue } from "../navigation/navBadgeLogic";
 
 export type CapyRailVariant = "labeled" | "compact";
 
@@ -22,6 +24,12 @@ export type CapyRailItem<Id extends string = string> = {
   newTab?: boolean;
   /** Fija el ítem arriba (`start`) o abajo (`end`): no se mueve con el scroll. Sin valor, va a la zona del medio. */
   pinned?: CapyRailPinned | undefined;
+  /** Aviso sobre el ícono: contador (0 no dibuja nada; tope "99+") o `"dot"` sin número. */
+  badge?: CapyNavBadgeValue | undefined;
+  /** Color del aviso, como `CapyBadge` (`danger` para vencidos…). @default "primary" */
+  badgeTone?: CapyBadgeVariant | undefined;
+  /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
+  badgeLabel?: string | undefined;
 };
 
 /** Divisor entre grupos de ítems: `{ separator: true }` dentro de `items`. */

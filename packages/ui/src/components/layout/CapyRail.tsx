@@ -2,6 +2,8 @@ import type { HTMLAttributes, ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { CapyTooltip } from "../overlays/CapyTooltip";
+import { CapyNavBadge } from "../navigation/CapyNavBadge";
+import { navBadgeA11yText } from "../navigation/navBadgeLogic";
 import {
   isRailSeparator,
   railClasses,
@@ -88,11 +90,32 @@ export const CapyRail = <Id extends string = string>({
     findActive: (zone) => zone.querySelector<HTMLElement>('.capy-rail__item[aria-current="page"]')
   });
 
-  const renderItem = ({ id, label, icon, href, external, newTab }: CapyRailItem<Id>) => {
+  const renderItem = ({
+    id,
+    label,
+    icon,
+    href,
+    external,
+    newTab,
+    badge,
+    badgeTone,
+    badgeLabel
+  }: CapyRailItem<Id>) => {
     const active = activeId === id;
     const current = active ? "page" : undefined;
-    // En compact no hay texto visible: el nombre accesible va en aria-label.
-    const name = compact ? label : undefined;
+    const notice = navBadgeA11yText(badge, badgeLabel);
+    const fullLabel = notice === null ? label : `${label} ${notice}`;
+    // En compact no hay texto visible: el nombre accesible (con el aviso) va en aria-label.
+    const name = compact ? fullLabel : undefined;
+    const bubble = (
+      <CapyNavBadge
+        value={badge}
+        tone={badgeTone}
+        label={badgeLabel}
+        placement="corner"
+        announce={!compact}
+      />
+    );
     const node =
       href !== undefined ? (
         <a
@@ -106,6 +129,7 @@ export const CapyRail = <Id extends string = string>({
         >
           {icon}
           {!compact && label}
+          {bubble}
           {external && <ExternalLink className="capy-rail__ext" size={12} aria-hidden="true" />}
           {newTab && <span className="capy-rail__sr">{link.newTab}</span>}
         </a>
@@ -120,10 +144,11 @@ export const CapyRail = <Id extends string = string>({
         >
           {icon}
           {!compact && label}
+          {bubble}
         </button>
       );
     return withTip ? (
-      <CapyTooltip key={id} label={label}>
+      <CapyTooltip key={id} label={fullLabel}>
         {node}
       </CapyTooltip>
     ) : (

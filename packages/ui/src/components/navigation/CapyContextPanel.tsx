@@ -23,6 +23,9 @@ import { CtxSlidingList } from "./CtxSlidingList";
 import "./navigation.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
+import { CapyNavBadge } from "./CapyNavBadge";
+import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "./navBadgeLogic";
+import type { CapyBadgeVariant } from "../display/CapyBadge";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import type { CapyLabelsOverride } from "../labelsLogic";
 
@@ -38,6 +41,12 @@ export type CapyContextPanelItem<Id extends string = string> = {
   icon?: ReactNode;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
+  /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
+  badge?: CapyNavBadgeValue | undefined;
+  /** Color del aviso, como `CapyBadge` (`danger` para vencidos…). @default "primary" */
+  badgeTone?: CapyBadgeVariant | undefined;
+  /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
+  badgeLabel?: string | undefined;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
   disabled?: boolean;
   /** Si se pasa (y el ítem no es "reciente"), se dibuja un enlace real `<a>` en vez de un botón. */
@@ -143,6 +152,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
           <span className="capy-ctxrec__name">{item.label}</span>
           {item.detail !== undefined && <span className="capy-ctxrec__sub">{item.detail}</span>}
         </span>
+        <CapyNavBadge
+          value={item.badge}
+          tone={item.badgeTone}
+          label={item.badgeLabel}
+          max={NAV_BADGE_PANEL_MAX}
+        />
         {item.trailing}
       </button>
     );
@@ -162,6 +177,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
           {item.icon}
           {item.label}
         </span>
+        <CapyNavBadge
+          value={item.badge}
+          tone={item.badgeTone}
+          label={item.badgeLabel}
+          max={NAV_BADGE_PANEL_MAX}
+        />
         {item.trailing}
         {item.external && <ExternalLink className="capy-ctxitem__ext" size={14} aria-hidden="true" />}
         {item.newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
@@ -181,6 +202,12 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
         {item.icon}
         {item.label}
       </span>
+      <CapyNavBadge
+        value={item.badge}
+        tone={item.badgeTone}
+        label={item.badgeLabel}
+        max={NAV_BADGE_PANEL_MAX}
+      />
       {item.trailing}
     </button>
   );
