@@ -7,8 +7,10 @@ export type {
   CapyRailLabels,
   CapyRailProps,
   CapyRailEntry,
+  CapyRailPinned,
   CapyRailSeparator,
-  CapyRailVariant
+  CapyRailVariant,
+  CapyRailZone
 } from "./CapyRail";
 export { CapyContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./CapyContextSlot";
 export type { CapyContextSlotProps, CapyContextSlotLabels } from "./CapyContextSlot";

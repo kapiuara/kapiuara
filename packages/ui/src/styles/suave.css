@@ -402,12 +402,41 @@
     flex-direction: column;
     align-items: center;
     gap: var(--capy-space-2);
-    /* Si los ítems no entran en el alto, el rail scrollea en vez de cortar los últimos (Cuenta). */
-    overflow-y: auto;
-    scrollbar-width: none;
+    min-height: 0;
   }
   .capy-rail > * {
     flex-shrink: 0;
+  }
+  /* Zonas: marca + `pinned: "start"` arriba y `pinned: "end"` + footer abajo quedan fijas; sólo la del
+     medio scrollea (y empuja la zona de abajo al fondo). */
+  .capy-rail__start,
+  .capy-rail__scroll,
+  .capy-rail__end {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--capy-space-2);
+  }
+  .capy-rail > .capy-rail__scroll {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-self: stretch;
+    /* Se extiende sobre el padding del rail y lo devuelve como propio: el overflow no recorta los ítems
+       (76px) ni su anillo de foco. */
+    margin: calc(-1 * var(--capy-space-2)) calc(-1 * var(--capy-space-4));
+    padding: var(--capy-space-2) var(--capy-space-4);
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .capy-rail__end {
+    padding-top: var(--capy-space-2);
+  }
+  /* La píldora deslizante sólo recorre la zona que scrollea: un ítem fijo activo pinta su fondo. */
+  .capy-rail__start .capy-rail__item--on,
+  .capy-rail__end .capy-rail__item--on {
+    background: var(--capy-primary-soft);
   }
   .capy-rail__brand {
     width: 40px;
@@ -440,9 +469,6 @@
     /* El fondo lo pone el pill deslizante (.capy-rail__indicator); acá sólo el color. */
     background: transparent;
     color: var(--capy-primary-ink);
-  }
-  .capy-rail__spacer {
-    flex: 1;
   }
   .capy-rail__avatar {
     width: 26px;

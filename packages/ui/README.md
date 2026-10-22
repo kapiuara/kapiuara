@@ -152,6 +152,25 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
 ```
 
 - `CapyRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
+- Zonas fijas del rail: `brand` (arriba) y `footer` (abajo) no se mueven nunca. Cada ítem decide con `pinned`:
+  `"start"` lo fija arriba bajo la marca, `"end"` abajo sobre el footer, y sin `pinned` va a la zona del medio, la
+  única que scrollea cuando no entra en el alto (en móvil, la barra inferior scrollea de costado con las fijas en
+  los extremos). Los divisores (`{ separator: true, pinned }`) siguen la misma regla.
+
+  ```tsx
+  <CapyRail
+    brand="S"
+    items={[
+      { id: "inicio", label: "Inicio", icon: <Home size={21} />, pinned: "start" },
+      { id: "tramites", label: "Trámites", icon: <Inbox size={21} /> },
+      { id: "config", label: "Configuración", icon: <Settings size={21} />, pinned: "end" }
+    ]}
+    activeId={activeId}
+    onSelect={go}
+    footer={<AccountButton />}
+  />
+  ```
+
 - `CapyContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
   Animación: el ancho colapsa 258px ↔ 44px (`.capy-ctxslot`), el panel entra con `capy-slide-in`.
 - `contextMenuItems` en `CapyShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
