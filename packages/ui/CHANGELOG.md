@@ -5,6 +5,18 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: panel plegado en modo mini
+
+- `collapsedMode?: "hidden" | "mini"` en `CapyContextSlot` y `CapyContextPanel` (default `"hidden"`, sin cambios).
+  En mini, plegado en desktop, el panel queda como tira de íconos con tooltip (título · aviso) y avisos en la
+  esquina; el clic navega sin desplegar y la cabecera de un `CapyPanelGroup` despliega el panel y abre el grupo.
+  `useCapyPanelMini()` y los tipos `CapyPanelMiniState`/`CapyPanelCollapsedMode` para contenido propio.
+- `CapyTooltip`: la burbuja abre en la top layer (`popover="manual"`) con coordenadas medidas al abrir
+  (`tooltipAnchor`) y sigue al disparador si algo scrollea. Antes era `position: absolute` dentro del disparador:
+  la recortaba cualquier contenedor con overflow (el tooltip del rail `compact` quedaba cortado desde que su zona
+  del medio scrollea) y la corría el `transform` del panel de un offcanvas.
+- Demo: el panel de Trámites usa `collapsedMode="mini"`.
+
 ### Agregado: avisos de atención en la navegación
 
 - `CapyNavBadge` (navigation) y `navBadgeView`/`navBadgeA11yText`: contador o `"dot"`, color por rol de

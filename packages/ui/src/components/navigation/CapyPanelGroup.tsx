@@ -6,6 +6,8 @@ import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { CapyNavBadge } from "./CapyNavBadge";
+import { MiniNavItem } from "./MiniNavItem";
+import { useCapyPanelMini } from "./panelMini";
 import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "./navBadgeLogic";
 import type { CapyBadgeVariant } from "../display/CapyBadge";
 import "./navigation.css";
@@ -166,11 +168,31 @@ export function CapyPanelGroup<Id extends string = string>({
   const [internal, setInternal] = useState(defaultOpen);
   const isOpen = resolveOpen(open, internal);
 
-  const toggle = () => {
-    const next = !isOpen;
+  const setGroupOpen = (next: boolean) => {
     if (open === undefined) setInternal(next);
     onOpenChange?.(next);
   };
+  const toggle = () => setGroupOpen(!isOpen);
+
+  // Panel plegado en modo mini: la cabecera es un ícono con tooltip; tocarla despliega el panel y abre el grupo.
+  const { mini, expand } = useCapyPanelMini();
+  if (mini)
+    return (
+      <div className={panelGroupClasses({ open: false, className })} style={style} id={id}>
+        <MiniNavItem
+          label={label}
+          icon={icon}
+          active={activeIdIn(items, activeId) !== null}
+          badge={badge}
+          badgeTone={badgeTone}
+          badgeLabel={badgeLabel}
+          onClick={() => {
+            expand();
+            if (!isOpen) setGroupOpen(true);
+          }}
+        />
+      </div>
+    );
 
   return (
     <div className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
