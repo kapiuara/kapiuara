@@ -132,4 +132,21 @@ describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
     );
     expect(screen.queryByRole("button", { name: "Alumnos" })).toBeNull();
   });
+
+  it("un ítem enlace en mini es un <a> que navega solo (no llama a onSelect, igual que desplegado)", async () => {
+    const onSelect = vi.fn();
+    const { user } = renderSuave(
+      <CapyContextSlot title="Sistemas" open={false} collapsedMode="mini">
+        <CapyContextSections
+          onSelect={onSelect}
+          sections={[{ id: "s", items: [{ id: "p", label: "Portal", href: "#portal", newTab: true }] }]}
+        />
+      </CapyContextSlot>
+    );
+    const link = screen.getByRole("link", { name: "Portal (se abre en una pestaña nueva)" });
+    expect(link).toHaveAttribute("href", "#portal");
+    expect(link).toHaveClass("capy-ctxitem--mini");
+    await user.click(link);
+    expect(onSelect).not.toHaveBeenCalled();
+  });
 });

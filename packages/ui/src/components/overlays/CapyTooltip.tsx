@@ -3,6 +3,7 @@ import {
   isValidElement,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -112,6 +113,8 @@ export const CapyTooltip = ({
   const [dismissed, setDismissed] = useState(false);
 
   const [open, setOpen] = useState(false);
+  // Abierto mientras haya hover O foco: salir con el mouse no lo cierra si el foco sigue en el disparador.
+  const active = useRef({ hover: false, focus: false });
 
   // Mide el disparador, elige el lado con espacio y fija el punto de la burbuja (coordenadas de viewport).
   const place = () => {
@@ -124,32 +127,41 @@ export const CapyTooltip = ({
     el.style.setProperty("--capy-tip-y", `${Math.round(y)}px`);
     setSide(next);
   };
+  const placeRef = useRef(place);
+  useLayoutEffect(() => {
+    placeRef.current = place;
+  });
 
   // La burbuja va a la top layer (`popover="manual"`): ni el overflow ni un `transform` de un ancestro
-  // (panel del offcanvas, modal animando) la recortan o la corren. Sin soporte, queda `position: fixed`.
+  // (panel del offcanvas, modal animando) la recortan o la corren. Sin soporte de popover, el CSS
+  // (`@supports`) la deja `absolute` dentro del disparador, como antes.
   const bubbleRef = useRef<HTMLSpanElement>(null);
+  const shown = useRef(false);
   const showBubble = (show: boolean) => {
     const bubble = bubbleRef.current;
-    if (!bubble || typeof bubble.showPopover !== "function") return;
-    const isOpen = bubble.matches(":popover-open");
-    if (show && !isOpen) bubble.showPopover();
-    if (!show && isOpen) bubble.hidePopover();
+    if (!bubble || typeof bubble.showPopover !== "function" || shown.current === show) return;
+    if (show) bubble.showPopover();
+    else bubble.hidePopover();
+    shown.current = show;
   };
 
-  const onEnter = () => {
+  const activate = (via: "hover" | "focus") => {
+    active.current[via] = true;
     setDismissed(false);
     setOpen(true);
     place();
     showBubble(true);
   };
-  const onLeave = () => {
+  const deactivate = (via: "hover" | "focus") => {
+    active.current[via] = false;
+    if (active.current.hover || active.current.focus) return;
     setDismissed(false);
     setOpen(false);
     showBubble(false);
   };
 
-  // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana.
-  useEffect(() => (open ? onViewportChange(place) : undefined));
+  // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana (con el `place` más reciente).
+  useEffect(() => (open ? onViewportChange(() => placeRef.current()) : undefined), [open]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Escape" && !dismissed) setDismissed(true);
@@ -175,10 +187,10 @@ export const CapyTooltip = ({
       data-side={side}
       data-dismissed={dismissed || undefined}
       aria-describedby={single ? undefined : tipId}
-      onMouseEnter={onEnter}
-      onFocus={onEnter}
-      onMouseLeave={onLeave}
-      onBlur={onLeave}
+      onMouseEnter={() => activate("hover")}
+      onFocus={() => activate("focus")}
+      onMouseLeave={() => deactivate("hover")}
+      onBlur={() => deactivate("focus")}
       onKeyDown={onKeyDown}
     >
       {trigger}
