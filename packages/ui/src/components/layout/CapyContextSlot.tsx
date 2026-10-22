@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
 import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
 import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useLabels } from "../locale/CapyLocaleProvider";
+import { CapyPanelMiniContext, type CapyPanelMiniState } from "../navigation/panelMini";
+import { resolveMini, type CapyPanelCollapsedMode } from "../navigation/panelMiniLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import type { CapyLabelsOverride } from "../labelsLogic";
 
@@ -23,6 +25,12 @@ export type CapyContextSlotProps = CapyRootProps & {
   onOpenChange?: (open: boolean) => void;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
+  /**
+   * Cómo queda plegado en desktop: `hidden` (default) lo oculta y deja el botón de reabrir; `mini` deja una tira
+   * de íconos (los `CapyPanelItem`, ítems de `CapyContextSections` y cabeceras de `CapyPanelGroup`) con tooltip
+   * y avisos. En móvil siempre es un drawer.
+   */
+  collapsedMode?: CapyPanelCollapsedMode | undefined;
   /** Nombre accesible del `<aside>` del panel; gana sobre `labels.region`. */
   "aria-label"?: string;
   /** Textos de plegar/desplegar. */
@@ -51,6 +59,7 @@ export const CapyContextSlot = ({
   defaultOpen,
   onOpenChange,
   side = "left",
+  collapsedMode = "hidden",
   "aria-label": ariaLabelProp,
   labels,
   className,
@@ -89,6 +98,12 @@ export const CapyContextSlot = ({
     if (!mobile) lastDesktopOpen.current = isOpen;
   }, [mobile, isOpen]);
 
+  const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
+  const miniState = useMemo<CapyPanelMiniState>(
+    () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "left" : "right" }),
+    [mini, setOpen, right]
+  );
+
   return (
     <>
       <div
@@ -97,6 +112,7 @@ export const CapyContextSlot = ({
           "capy-ctxslot",
           right && "capy-ctxslot--right",
           !isOpen && "is-collapsed",
+          mini && "is-mini capy-navmini",
           className
         )}
         style={style}
@@ -117,7 +133,7 @@ export const CapyContextSlot = ({
                 </button>
               </div>
             </div>
-            {children}
+            <CapyPanelMiniContext.Provider value={miniState}>{children}</CapyPanelMiniContext.Provider>
           </aside>
         </div>
         <button

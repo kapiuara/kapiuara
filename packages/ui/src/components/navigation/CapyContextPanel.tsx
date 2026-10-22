@@ -24,6 +24,9 @@ import "./navigation.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { DEFAULT_LINK_LABELS, type CapyLinkLabels } from "../locale/linkLabels";
 import { CapyNavBadge } from "./CapyNavBadge";
+import { MiniNavItem } from "./MiniNavItem";
+import { CapyPanelMiniContext, useCapyPanelMini } from "./panelMini";
+import type { CapyPanelCollapsedMode } from "./panelMiniLogic";
 import { NAV_BADGE_PANEL_MAX, type CapyNavBadgeValue } from "./navBadgeLogic";
 import type { CapyBadgeVariant } from "../display/CapyBadge";
 import { joinClasses, type CapyRootProps } from "../rootProps";
@@ -121,6 +124,11 @@ export type CapyContextPanelProps<Id extends string = string> = CapyContextSecti
     minWidth?: number;
     /** Ancho máximo en px al redimensionar. Por defecto 420. */
     maxWidth?: number;
+    /**
+     * Cómo queda plegado: `hidden` (default) deja sólo el botón de desplegar; `mini` suma debajo los ítems como
+     * íconos con tooltip y avisos.
+     */
+    collapsedMode?: CapyPanelCollapsedMode | undefined;
     /** Nombre accesible del `<aside>`; gana sobre el nombre de `labels`. */
     "aria-label"?: string;
   };
@@ -133,8 +141,27 @@ type ItemViewProps<Id extends string> = {
 };
 
 const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: ItemViewProps<Id>) => {
+  const { mini } = useCapyPanelMini();
   const rich = item.detail !== undefined || item.initials !== undefined;
   const select = () => onSelect?.(item.id);
+
+  if (mini)
+    return (
+      <MiniNavItem
+        label={item.label}
+        icon={item.icon}
+        initials={item.initials}
+        active={active}
+        badge={item.badge}
+        badgeTone={item.badgeTone}
+        badgeLabel={item.badgeLabel}
+        disabled={item.disabled}
+        // Igual que desplegado: un enlace (`href`) navega solo y no llama a `onSelect`.
+        {...(!rich && item.href !== undefined
+          ? { href: item.href, newTab: item.newTab, newTabLabel }
+          : { onClick: select })}
+      />
+    );
 
   if (rich) {
     return (
@@ -284,6 +311,7 @@ export const CapyContextPanel = <Id extends string = string>({
   collapseLabel: collapseLabelProp,
   expandLabel: expandLabelProp,
   side = "left",
+  collapsedMode = "hidden",
   resizable = false,
   minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
   maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
@@ -353,10 +381,15 @@ export const CapyContextPanel = <Id extends string = string>({
   };
 
   if (isCollapsed) {
+    const mini = collapsedMode === "mini";
     return (
       <aside
         id={id}
-        className={joinClasses(ctxPanelClasses({ side, collapsed: true }), className)}
+        className={joinClasses(
+          ctxPanelClasses({ side, collapsed: true }),
+          mini && "is-mini capy-navmini",
+          className
+        )}
         style={style}
         aria-label={ariaLabel}
       >
@@ -369,6 +402,18 @@ export const CapyContextPanel = <Id extends string = string>({
         >
           <UnfoldIcon size={16} strokeWidth={2} aria-hidden="true" />
         </button>
+        {mini && (
+          <CapyPanelMiniContext.Provider
+            value={{
+              mini: true,
+              // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
+              expand: () => toggle(false),
+              tooltipSide: side === "right" ? "left" : "right"
+            }}
+          >
+            <CapyContextSections {...body} labels={labels} />
+          </CapyPanelMiniContext.Provider>
+        )}
       </aside>
     );
   }

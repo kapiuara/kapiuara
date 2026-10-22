@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estimateTooltipWidth, resolveTooltipSide, tooltipDescribedBy } from "./CapyTooltip";
+import { estimateTooltipWidth, resolveTooltipSide, tooltipAnchor, tooltipDescribedBy } from "./CapyTooltip";
 
 describe("estimateTooltipWidth", () => {
   it("crece con el largo del texto", () => {
@@ -51,5 +51,15 @@ describe("tooltipDescribedBy", () => {
   });
   it("ignora valores que no son string", () => {
     expect(tooltipDescribedBy(42, "tip-1")).toBe("tip-1");
+  });
+});
+
+describe("tooltipAnchor", () => {
+  const rect = { top: 100, bottom: 140, left: 20, right: 64 };
+  it("punto de la burbuja en coordenadas de viewport según el lado (sale de cualquier overflow)", () => {
+    expect(tooltipAnchor("right", rect)).toEqual({ x: 74, y: 120 });
+    expect(tooltipAnchor("left", rect)).toEqual({ x: 10, y: 120 });
+    expect(tooltipAnchor("top", rect)).toEqual({ x: 42, y: 92 });
+    expect(tooltipAnchor("bottom", rect)).toEqual({ x: 42, y: 148 });
   });
 });
