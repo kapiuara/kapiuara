@@ -5,6 +5,16 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Agregado: avisos de atención en la navegación
+
+- `CapyNavBadge` (navigation) y `navBadgeView`/`navBadgeA11yText`: contador o `"dot"`, color por rol de
+  `CapyBadge`, tope configurable y texto accesible que se suma al nombre del ítem; un 0 no dibuja nada.
+- `badge`, `badgeTone` y `badgeLabel` en `CapyRailItem` (burbuja sobre el ícono; en `compact` el aviso va en el
+  `aria-label` y el tooltip), `CapyPanelItem`, `CapyContextPanelItem` y `CapyPanelGroup` (cabecera y subítems,
+  junto a `count`). Sin ruptura: todo opcional.
+- Demo: los avisos de Trámites (`avisos.ts`) alimentan el rail (Pantallas, demorados), el panel y "Mi trabajo"
+  desde una sola fuente.
+
 ### Agregado: zonas fijas en el rail
 
 - `CapyRailItem.pinned` (`"start" | "end"`): el ítem queda fijo arriba (bajo `brand`) o abajo (sobre `footer`); el

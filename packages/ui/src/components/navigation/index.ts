@@ -50,6 +50,10 @@ export { CapyFilterChips, DEFAULT_FILTER_CHIPS_LABELS } from "./CapyFilterChips"
 export type { CapyFilterChipsLabels, CapyFilterChipsProps } from "./CapyFilterChips";
 export { filterChipClasses, activeChipIndex, nextChipIndex, chipAriaLabel } from "./filterChipsLogic";
 export type { CapyFilterChipItem, CapyFilterChipTone } from "./filterChipsLogic";
+export { CapyNavBadge } from "./CapyNavBadge";
+export type { CapyNavBadgeProps } from "./CapyNavBadge";
+export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX, navBadgeA11yText, navBadgeView } from "./navBadgeLogic";
+export type { CapyNavBadgeValue, CapyNavBadgeView } from "./navBadgeLogic";
 export { CapyPanelGroup } from "./CapyPanelGroup";
 export type { CapyPanelGroupItem, CapyPanelGroupProps } from "./CapyPanelGroup";
 export { panelGroupClasses, resolveOpen, formatCount, PANEL_GROUP_COUNT_MAX } from "./panelGroupLogic";

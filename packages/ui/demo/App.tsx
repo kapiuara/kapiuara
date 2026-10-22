@@ -16,6 +16,7 @@ import {
 import { CATALOG } from "./catalog";
 import { useHashRoute } from "./useHashRoute";
 import { SCREEN_GROUP, renderScreen } from "./views/screens";
+import { useTramitesAvisos } from "./views/screens/tramites/avisos";
 
 const DEMO_USER = {
   name: "Nicolás A.",
@@ -27,6 +28,7 @@ const DEMO_USER = {
 /** Playground: usa el propio Shell de la librería, con rail y panel (o sin rail). */
 export const App = () => {
   const route = useHashRoute();
+  const avisos = useTramitesAvisos();
   const [withRail, setWithRail] = useState(
     () => new URLSearchParams(window.location.search).get("rail") !== "0"
   ); // ?rail=0 arranca sin rail
@@ -53,13 +55,26 @@ export const App = () => {
     route.go(id, g?.sections[0]?.id ?? "");
   };
 
+  // Los ítems del rail se derivan del estado: Configuración fija abajo (sobre Cuenta) y el aviso de
+  // Pantallas sale de los avisos de Trámites. Ninguna vista muta el rail; cambian el store y esto se recalcula.
+  const railItems = CATALOG.map(({ id, label, icon }) => {
+    if (id === "config") return { id, label, icon, pinned: "end" as const };
+    if (id === SCREEN_GROUP)
+      return {
+        id,
+        label,
+        icon,
+        badge: avisos.demorados,
+        badgeTone: "danger" as const,
+        badgeLabel: `${avisos.demorados} trámites demorados`
+      };
+    return { id, label, icon };
+  });
+
   const rail = withRail ? (
     <CapyRail
       brand="C"
-      items={CATALOG.map(({ id, label, icon }) =>
-        // Configuración queda fija abajo (sobre Cuenta): no se mueve con el scroll del rail.
-        id === "config" ? { id, label, icon, pinned: "end" as const } : { id, label, icon }
-      )}
+      items={railItems}
       activeId={group.id}
       onSelect={goGroup}
       footer={
