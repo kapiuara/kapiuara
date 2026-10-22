@@ -639,3 +639,89 @@
     background: var(--capy-primary-soft);
   }
 }
+
+/* Modo mini del panel plegado (`collapsedMode="mini"`): tira de íconos con tooltip y avisos en la esquina. */
+.capy-suave {
+  .capy-ctxslot.is-mini {
+    width: 60px;
+  }
+  .capy-ctxslot.is-mini .capy-ctxslot__inner {
+    width: 60px;
+    opacity: 1;
+  }
+  /* El botón de desplegar queda arriba de la tira (el que ya muestra el slot plegado), centrado. */
+  .capy-ctxslot.is-mini .capy-ctxslot__reopen {
+    left: 14px;
+  }
+  /* CapyContextPanel plegado en mini: el botón de desplegar va primero, en el flujo de la tira. */
+  .capy-ctxpanel.is-collapsed.capy-navmini {
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .capy-navmini .capy-ctxpanel {
+    width: 60px;
+    padding: 64px var(--capy-space-4) var(--capy-space-7);
+    align-items: center;
+    overflow-x: hidden;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  /* Contenido propio de la app dentro del panel: en la tira sólo quedan las piezas de navegación de capy. */
+  .capy-navmini.capy-ctxslot
+    .capy-ctxpanel
+    > :not(.capy-ctxlist, .capy-ctxsection, .capy-ctxdivider, .capy-panelgroup),
+  .capy-ctxpanel.capy-navmini
+    > :not(.capy-paneltoggle, .capy-ctxlist, .capy-ctxsection, .capy-ctxdivider, .capy-panelgroup) {
+    display: none;
+  }
+  /* Lo que no cabe en una tira de íconos: título, etiquetas de sección, buscador, ayuda y cuerpo de los grupos. */
+  .capy-navmini .capy-ctxpanel__head,
+  .capy-navmini .capy-ct,
+  .capy-navmini .capy-ctxsearch,
+  .capy-navmini .capy-hint,
+  .capy-navmini .capy-panelgroup__body {
+    display: none;
+  }
+  .capy-navmini .capy-ctxdivider {
+    width: 28px;
+    margin-inline: auto;
+  }
+  .capy-navmini .capy-ctxsection,
+  .capy-navmini .capy-ctxlist {
+    align-items: center;
+  }
+  .capy-ctxitem.capy-ctxitem--mini {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  .capy-ctxitem__miniicon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .capy-ctxitem__initial {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border-radius: var(--capy-radius-pill);
+    background: var(--capy-primary-soft);
+    color: var(--capy-primary-ink);
+    font-weight: 800;
+    font-size: var(--capy-fs-3xs);
+  }
+  /* El aviso en mini es la burbuja del rail: más chica, sobre la esquina del ícono. */
+  .capy-ctxitem--mini .capy-badge.capy-navbadge--corner {
+    top: 1px;
+    left: calc(50% + 3px);
+  }
+  .capy-ctxitem--mini .capy-badge.capy-navbadge--corner.capy-navbadge--dot {
+    top: 6px;
+    left: calc(50% + 6px);
+  }
+}

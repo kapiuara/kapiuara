@@ -51,7 +51,8 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
   };
 
   return (
-    <CapyContextSlot title="Trámites">
+    // Plegado queda como tira de íconos con tooltip y avisos (en vez de desaparecer).
+    <CapyContextSlot title="Trámites" collapsedMode="mini">
       <CapyPanelList>
         {active === "detalle" && (
           <CapyPanelItem

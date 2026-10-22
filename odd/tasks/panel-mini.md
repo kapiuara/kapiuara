@@ -12,13 +12,15 @@ Objetivo: que el panel de navegación plegado quede como una tira de íconos con
 
 ## Tasks
 
-- T1 (S4) `CapyTooltip` posiciona la burbuja en `position: fixed` con coordenadas medidas al abrir. inline.
-- T2 (S2, S3) Modo mini en `CapyContextSlot` + contexto + ítems (`CapyPanelItem`, `CapyContextSections`, `CapyPanelGroup`). inline.
-- T3 (S2) `CapyContextPanel` con `collapsedMode="mini"`. inline.
-- T4 (S1) Demo de Trámites con mini; README/CHANGELOG/CLAUDE.md; baselines. inline.
+- [x] T1 (S4) `CapyTooltip` posiciona la burbuja en `position: fixed` con coordenadas medidas al abrir. inline.
+- [x] T2 (S2, S3) Modo mini en `CapyContextSlot` + contexto + ítems (`CapyPanelItem`, `CapyContextSections`, `CapyPanelGroup`). inline.
+- [x] T3 (S2) `CapyContextPanel` con `collapsedMode="mini"`. inline.
+- [x] T4 (S1) Demo de Trámites con mini; README/CHANGELOG/CLAUDE.md; baselines. inline.
 
 ## Log
 
 - L1 (2026-10-22) User: "claro analizalo bien porque la idea es que el panel plegado al hacer hover se vea el tooltip con el titloy el icon o comosea fijate eso bien o como lo harias para queuqede bien?"
 - L2 (2026-10-22) User: "dale si debe funcionar asi entonce que es lo corecto no asi que si"
 - L3 Route: inline (RAM limitada; unidades encadenadas). Hallazgo: `CapyTooltip` usa burbuja `position: absolute` dentro del disparador; `.capy-ctxslot` (overflow hidden) y `.capy-rail__scroll` (overflow-x hidden, PR #30) la recortan → T1.
+- L4 T1 31f5d6a: burbuja `fixed` + top layer (`popover="manual"`), porque el panel del offcanvas siempre tiene `transform` + `will-change` (con sólo `fixed` quedaba corrida). QA Chromium: abre a la derecha del disparador (+10px), centrada.
+- L5 T2–T4: `CapyPanelMiniContext` + `MiniNavItem` (internos), `resolveMini`/`nodeText`/`miniInitial`/`miniTooltipLabel` puros; en mini se oculta el contenido propio de la app. Tests DOM nuevos escritos después de implementar (no hubo RED previo para ellos). Evidencia: ui 186 archivos / 1873 tests verdes; typecheck OK; lint con los 3 warnings previos. QA 5175: tira de 60px, burbujas 22/13, tooltip "Mi trabajo · 22 esperando tu acción" sin recorte. El dev server volvió a servir un módulo viejo (CapyPanelParts.tsx): reiniciado y anotado en CLAUDE.md.

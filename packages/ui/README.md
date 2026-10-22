@@ -202,6 +202,25 @@ import "@capy/ui/styles.css";            // + importá la fuente: @fontsource-va
   Ejemplo armado en el demo de Trámites (`demo/views/screens/tramites/avisos.ts`): el rail, el panel y "Mi
   trabajo" muestran el mismo número.
 
+- Panel plegado en modo mini: `CapyContextSlot` y `CapyContextPanel` aceptan `collapsedMode="mini"` (default
+  `"hidden"`). Plegado en desktop, el panel queda como una tira de íconos: cada `CapyPanelItem`, ítem de
+  `CapyContextSections` y cabecera de `CapyPanelGroup` muestra sólo su ícono (o sus iniciales, o la inicial de la
+  etiqueta), el aviso como burbuja en la esquina y un tooltip con el título y el aviso al pasar el mouse o llegar con
+  Tab. El clic navega sin desplegar; la cabecera de un grupo despliega el panel y abre el grupo. Se ocultan el
+  título, las etiquetas de sección, el buscador, la ayuda y el contenido propio de la app (lo que no sea una pieza
+  de navegación de capy). Un componente propio dentro del panel puede leer el estado con `useCapyPanelMini()`. En
+  móvil el panel sigue siendo un drawer.
+
+  ```tsx
+  <CapyContextSlot title="Trámites" collapsedMode="mini">
+    <CapyPanelList>
+      <CapyPanelItem icon={<Inbox size={15} />} badge={22} badgeLabel="22 esperando tu acción">
+        Mi trabajo
+      </CapyPanelItem>
+    </CapyPanelList>
+  </CapyContextSlot>
+  ```
+
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
