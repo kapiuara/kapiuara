@@ -56,7 +56,10 @@ export const App = () => {
   const rail = withRail ? (
     <CapyRail
       brand="C"
-      items={CATALOG.map(({ id, label, icon }) => ({ id, label, icon }))}
+      items={CATALOG.map(({ id, label, icon }) =>
+        // Configuración queda fija abajo (sobre Cuenta): no se mueve con el scroll del rail.
+        id === "config" ? { id, label, icon, pinned: "end" as const } : { id, label, icon }
+      )}
       activeId={group.id}
       onSelect={goGroup}
       footer={

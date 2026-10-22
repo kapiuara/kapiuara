@@ -43,7 +43,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
           <CapyTooltip label={`Avance ${d.avance}%`}>
             <div className="scr-carrera-strip__av">{d.avance}%</div>
           </CapyTooltip>
-          <div className="capy-rail__spacer" />
+          <div className="scr-carrera-strip__spacer" />
           <CapyTooltip label="Inscribir a materia">
             <button
               type="button"

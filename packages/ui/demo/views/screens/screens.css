@@ -501,6 +501,9 @@
     gap: var(--capy-space-7);
     animation: capy-slide-in var(--capy-dur-fast) ease-out;
   }
+  .scr-carrera-strip__spacer {
+    flex: 1;
+  }
   .scr-carrera-strip__av {
     font-weight: 800;
     font-size: var(--capy-fs-2xs);
