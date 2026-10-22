@@ -156,8 +156,10 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
         badgeTone={item.badgeTone}
         badgeLabel={item.badgeLabel}
         disabled={item.disabled}
-        onClick={select}
-        {...(!rich && item.href !== undefined ? { href: item.href, newTab: item.newTab, newTabLabel } : {})}
+        // Igual que desplegado: un enlace (`href`) navega solo y no llama a `onSelect`.
+        {...(!rich && item.href !== undefined
+          ? { href: item.href, newTab: item.newTab, newTabLabel }
+          : { onClick: select })}
       />
     );
 
@@ -404,6 +406,7 @@ export const CapyContextPanel = <Id extends string = string>({
           <CapyPanelMiniContext.Provider
             value={{
               mini: true,
+              // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
               expand: () => toggle(false),
               tooltipSide: side === "right" ? "left" : "right"
             }}

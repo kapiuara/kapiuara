@@ -32,6 +32,9 @@ type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"
 };
 
 /**
+ * Con `href` se dibuja un `<a>` que navega solo: los atributos de botón (`onClick` incluido) no se le pasan,
+ * igual que un ítem enlace desplegado no llama a `onSelect`.
+ *
  * Ítem de navegación del panel plegado en modo mini: sólo el ícono (o la inicial), el aviso en la esquina y
  * un tooltip con el título y el aviso. La etiqueta sigue en el DOM (oculta a la vista) como nombre accesible.
  */
@@ -82,7 +85,12 @@ export const MiniNavItem = ({
           aria-disabled={disabled || undefined}
         >
           {inner}
-          {newTab && <span className="capy-ctxitem__sr">{newTabLabel}</span>}
+          {newTab && (
+            <>
+              {" "}
+              <span className="capy-ctxitem__sr">{newTabLabel}</span>
+            </>
+          )}
         </a>
       ) : (
         <button

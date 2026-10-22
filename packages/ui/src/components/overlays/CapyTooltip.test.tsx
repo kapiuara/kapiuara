@@ -1,5 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
 import { CapyTooltip } from "./CapyTooltip";
@@ -104,5 +104,38 @@ describe("CapyTooltip (DOM)", () => {
     expect(wrapper.style.getPropertyValue("--capy-tip-x")).toBe("74px");
     expect(wrapper.style.getPropertyValue("--capy-tip-y")).toBe("120px");
     expect(wrapper).toHaveAttribute("data-side", "right");
+  });
+
+  describe("top layer (popover)", () => {
+    const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+    afterEach(() => {
+      delete proto.showPopover;
+      delete proto.hidePopover;
+    });
+
+    it("abre con hover o foco y cierra recién cuando no queda ninguno; al cerrar suelta el scroll", () => {
+      const show = vi.fn();
+      const hide = vi.fn();
+      proto.showPopover = show;
+      proto.hidePopover = hide;
+      const removeSpy = vi.spyOn(window, "removeEventListener");
+      const { container } = renderSuave(
+        <CapyTooltip label="Mi trabajo">
+          <button type="button" aria-label="Mi trabajo" />
+        </CapyTooltip>
+      );
+      const wrapper = container.querySelector<HTMLElement>(".capy-tip")!;
+      const bubble = screen.getByRole("tooltip", { hidden: true });
+      expect(bubble).toHaveAttribute("popover", "manual");
+      fireEvent.mouseEnter(wrapper);
+      fireEvent.focus(wrapper);
+      expect(show).toHaveBeenCalledTimes(1);
+      fireEvent.mouseLeave(wrapper);
+      expect(hide).not.toHaveBeenCalled();
+      fireEvent.blur(wrapper);
+      expect(hide).toHaveBeenCalledTimes(1);
+      expect(removeSpy.mock.calls.some(([type]) => type === "scroll")).toBe(true);
+      removeSpy.mockRestore();
+    });
   });
 });

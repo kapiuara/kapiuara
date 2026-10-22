@@ -642,16 +642,21 @@
 
 /* Modo mini del panel plegado (`collapsedMode="mini"`): tira de íconos con tooltip y avisos en la esquina. */
 .capy-suave {
+  /* Ancho de la tira; el botón de desplegar (32px) se centra a partir de él. */
+  .capy-ctxslot.is-mini,
+  .capy-ctxpanel.capy-navmini {
+    --capy-mini-w: 60px;
+  }
   .capy-ctxslot.is-mini {
-    width: 60px;
+    width: var(--capy-mini-w);
   }
   .capy-ctxslot.is-mini .capy-ctxslot__inner {
-    width: 60px;
+    width: var(--capy-mini-w);
     opacity: 1;
   }
   /* El botón de desplegar queda arriba de la tira (el que ya muestra el slot plegado), centrado. */
   .capy-ctxslot.is-mini .capy-ctxslot__reopen {
-    left: 14px;
+    left: calc((var(--capy-mini-w) - 32px) / 2);
   }
   /* CapyContextPanel plegado en mini: el botón de desplegar va primero, en el flujo de la tira. */
   .capy-ctxpanel.is-collapsed.capy-navmini {
@@ -660,7 +665,7 @@
     scrollbar-width: none;
   }
   .capy-navmini .capy-ctxpanel {
-    width: 60px;
+    width: var(--capy-mini-w);
     padding: 64px var(--capy-space-4) var(--capy-space-7);
     align-items: center;
     overflow-x: hidden;

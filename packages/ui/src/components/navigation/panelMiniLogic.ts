@@ -15,7 +15,11 @@ export const resolveMini = ({
   mobile: boolean;
 }): boolean => collapsedMode === "mini" && !open && !mobile;
 
-/** Texto plano de un `ReactNode` (para el tooltip y la inicial de un ítem cuya etiqueta es JSX). */
+/**
+ * Texto plano de un `ReactNode` (para el tooltip y la inicial de un ítem cuya etiqueta es JSX). Sólo sigue
+ * `children`: una etiqueta que es un componente que arma su texto desde otras props (p. ej. `<T id="…" />`)
+ * da "" (en mini conviene pasar la etiqueta como texto o un ícono).
+ */
 export const nodeText = (node: ReactNode): string => {
   if (node == null || typeof node === "boolean") return "";
   if (typeof node === "string" || typeof node === "number") return String(node);
