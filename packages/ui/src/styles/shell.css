@@ -127,6 +127,7 @@
       padding: var(--capy-space-3) var(--capy-space-4) calc(var(--capy-space-3) + env(safe-area-inset-bottom));
       gap: var(--capy-space-1);
       overflow-x: auto;
+      overflow-y: hidden;
     }
     .capy-rail__brand {
       display: none;

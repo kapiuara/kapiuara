@@ -5,6 +5,12 @@
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
 
+### Corregido: rail en ventanas bajas
+
+- `CapyRail` scrollea en vertical cuando sus ítems no entran en el alto (scrollbar oculta). Antes los
+  ítems se comprimían (el logo quedaba como una píldora) y los últimos, como «Cuenta», quedaban fuera de
+  la pantalla. En móvil (barra inferior) sigue scrolleando solo en horizontal.
+
 ### Agregado: pantallas de Trámites en el demo, CapySteps y huecos que mostraron
 
 - Demo: grupo «Pantallas» suma «Trámites · mi trabajo», «Trámites · listado» y «Trámites · detalle», basadas en el
