@@ -79,4 +79,30 @@ describe("CapyTooltip (DOM)", () => {
     );
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("al abrir fija la burbuja en coordenadas de viewport (no la recorta un contenedor con overflow)", () => {
+    const { container } = renderSuave(
+      <div style={{ overflow: "hidden", width: 40 }}>
+        <CapyTooltip label="Mi trabajo">
+          <button type="button" aria-label="Mi trabajo" />
+        </CapyTooltip>
+      </div>
+    );
+    const wrapper = container.querySelector<HTMLElement>(".capy-tip")!;
+    wrapper.getBoundingClientRect = () => ({
+      top: 100,
+      bottom: 140,
+      left: 20,
+      right: 64,
+      width: 44,
+      height: 40,
+      x: 20,
+      y: 100,
+      toJSON: () => ({})
+    });
+    fireEvent.mouseEnter(wrapper);
+    expect(wrapper.style.getPropertyValue("--capy-tip-x")).toBe("74px");
+    expect(wrapper.style.getPropertyValue("--capy-tip-y")).toBe("120px");
+    expect(wrapper).toHaveAttribute("data-side", "right");
+  });
 });

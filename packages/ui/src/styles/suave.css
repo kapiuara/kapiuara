@@ -2390,10 +2390,16 @@
     position: relative;
     display: inline-flex;
   }
+  /* Fija en el viewport (punto medido al abrir: --capy-tip-x/y) y en la top layer (`popover`): ningún overflow
+     ni transform de un ancestro la recorta o la corre. `inset`/`margin`/`border` anulan el estilo del UA de popover. */
   .capy-tip__bubble {
-    position: absolute;
-    left: calc(100% + 10px);
-    top: 50%;
+    position: fixed;
+    inset: auto;
+    left: var(--capy-tip-x, 0);
+    top: var(--capy-tip-y, 0);
+    margin: 0;
+    border: 0;
+    overflow: visible;
     transform: translateY(-50%);
     background: var(--capy-tip-bg);
     color: var(--capy-tip-fg);
@@ -2409,21 +2415,12 @@
     box-shadow: var(--capy-shadow-tip);
   }
   .capy-tip[data-side="left"] .capy-tip__bubble {
-    left: auto;
-    right: calc(100% + 10px);
+    transform: translate(-100%, -50%);
   }
   .capy-tip[data-side="top"] .capy-tip__bubble {
-    left: 50%;
-    right: auto;
-    top: auto;
-    bottom: calc(100% + 8px);
-    transform: translateX(-50%);
+    transform: translate(-50%, -100%);
   }
   .capy-tip[data-side="bottom"] .capy-tip__bubble {
-    left: 50%;
-    right: auto;
-    top: calc(100% + 8px);
-    bottom: auto;
     transform: translateX(-50%);
   }
   .capy-tip:hover,
