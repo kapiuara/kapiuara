@@ -46,10 +46,11 @@ describe("CapyRail (DOM)", () => {
 
   it("la píldora deslizante se oculta cuando el activo pasa a un ítem fijo", () => {
     const { rerender, container } = renderSuave(<CapyRail items={items} activeId="a" />);
-    const pill = container.querySelector(".capy-rail__indicator")!;
-    expect(pill).toHaveClass("is-visible");
+    const pill = () => container.querySelector(".capy-rail__indicator");
+    expect(pill()).toHaveClass("is-visible");
     rerender(<CapyRail items={items} activeId="cfg" />);
-    expect(pill).not.toHaveClass("is-visible");
+    expect(pill()).toBeInTheDocument();
+    expect(pill()).not.toHaveClass("is-visible");
     expect(container.querySelectorAll('[aria-current="page"]')).toHaveLength(1);
   });
 
