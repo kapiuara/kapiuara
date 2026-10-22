@@ -90,6 +90,15 @@ export const tooltipAnchor = (
   return { x: rect.right + SIDE_GAP, y: midY };
 };
 
+/** `el.matches(selector)` sin romper donde el selector no existe (navegador viejo, jsdom): `null`. */
+const matchesSafe = (el: Element, selector: string): boolean | null => {
+  try {
+    return el.matches(selector);
+  } catch {
+    return null;
+  }
+};
+
 /** `aria-describedby` del disparador: suma el id del tooltip al que ya traía (sin pisarlo ni repetir). */
 export const tooltipDescribedBy = (existing: unknown, tipId: string): string | undefined =>
   joinIds(typeof existing === "string" ? existing : undefined, tipId);
@@ -139,9 +148,11 @@ export const CapyTooltip = ({
   const shown = useRef(false);
   const showBubble = (show: boolean) => {
     const bubble = bubbleRef.current;
-    if (!bubble || typeof bubble.showPopover !== "function" || shown.current === show) return;
-    if (show) bubble.showPopover();
-    else bubble.hidePopover();
+    if (!bubble || typeof bubble.showPopover !== "function") return;
+    // Estado real del popover (el navegador puede cerrarlo solo); el ref es el respaldo si el selector no existe.
+    const isOpen = matchesSafe(bubble, ":popover-open") ?? shown.current;
+    if (show && !isOpen) bubble.showPopover();
+    if (!show && isOpen) bubble.hidePopover();
     shown.current = show;
   };
 
@@ -188,7 +199,10 @@ export const CapyTooltip = ({
       data-dismissed={dismissed || undefined}
       aria-describedby={single ? undefined : tipId}
       onMouseEnter={() => activate("hover")}
-      onFocus={() => activate("focus")}
+      // Sólo el foco de teclado lo mantiene abierto (como el CSS): un clic con el mouse no lo deja colgado.
+      onFocus={(event) => {
+        if (matchesSafe(event.target, ":focus-visible") ?? true) activate("focus");
+      }}
       onMouseLeave={() => deactivate("hover")}
       onBlur={() => deactivate("focus")}
       onKeyDown={onKeyDown}

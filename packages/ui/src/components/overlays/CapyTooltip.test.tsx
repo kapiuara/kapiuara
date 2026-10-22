@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderSuave } from "../../test/renderSuave";
@@ -108,34 +108,93 @@ describe("CapyTooltip (DOM)", () => {
 
   describe("top layer (popover)", () => {
     const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+    const original = {
+      show: Object.getOwnPropertyDescriptor(proto, "showPopover"),
+      hide: Object.getOwnPropertyDescriptor(proto, "hidePopover")
+    };
     afterEach(() => {
-      delete proto.showPopover;
-      delete proto.hidePopover;
+      vi.restoreAllMocks();
+      for (const [key, desc] of [
+        ["showPopover", original.show],
+        ["hidePopover", original.hide]
+      ] as const) {
+        if (desc) Object.defineProperty(proto, key, desc);
+        else delete proto[key];
+      }
     });
 
-    it("abre con hover o foco y cierra recién cuando no queda ninguno; al cerrar suelta el scroll", () => {
-      const show = vi.fn();
-      const hide = vi.fn();
+    // jsdom no trae popover: los stubs llevan el estado y `:popover-open` lo lee (como el navegador).
+    const stubPopover = () => {
+      const opened = new Set<Element>();
+      const show = vi.fn(function (this: Element) {
+        opened.add(this);
+      });
+      const hide = vi.fn(function (this: Element) {
+        opened.delete(this);
+      });
       proto.showPopover = show;
       proto.hidePopover = hide;
-      const removeSpy = vi.spyOn(window, "removeEventListener");
+      const matches = Element.prototype.matches;
+      vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, sel: string) {
+        return sel === ":popover-open" ? opened.has(this) : matches.call(this, sel);
+      });
+      return { show, hide, opened };
+    };
+
+    const renderTip = () => {
       const { container } = renderSuave(
         <CapyTooltip label="Mi trabajo">
           <button type="button" aria-label="Mi trabajo" />
         </CapyTooltip>
       );
-      const wrapper = container.querySelector<HTMLElement>(".capy-tip")!;
-      const bubble = screen.getByRole("tooltip", { hidden: true });
-      expect(bubble).toHaveAttribute("popover", "manual");
+      return {
+        wrapper: container.querySelector<HTMLElement>(".capy-tip")!,
+        button: screen.getByRole("button", { name: "Mi trabajo" })
+      };
+    };
+
+    // jsdom decide `:focus-visible` con su propia heurística: el test fija si el foco es de teclado o de mouse.
+    const setFocusVisible = (el: Element, visible: boolean) => {
+      const matches = Element.prototype.matches;
+      vi.spyOn(el, "matches").mockImplementation((sel) =>
+        sel === ":focus-visible" ? visible : matches.call(el, sel)
+      );
+    };
+
+    it("abre con hover o foco de teclado y cierra recién cuando no queda ninguno; al cerrar suelta el scroll", () => {
+      const { show, hide } = stubPopover();
+      const removeSpy = vi.spyOn(window, "removeEventListener");
+      const { wrapper, button } = renderTip();
+      setFocusVisible(button, true);
+      expect(screen.getByRole("tooltip", { hidden: true })).toHaveAttribute("popover", "manual");
       fireEvent.mouseEnter(wrapper);
-      fireEvent.focus(wrapper);
+      act(() => button.focus());
       expect(show).toHaveBeenCalledTimes(1);
       fireEvent.mouseLeave(wrapper);
       expect(hide).not.toHaveBeenCalled();
-      fireEvent.blur(wrapper);
+      act(() => button.blur());
       expect(hide).toHaveBeenCalledTimes(1);
       expect(removeSpy.mock.calls.some(([type]) => type === "scroll")).toBe(true);
-      removeSpy.mockRestore();
+    });
+
+    it("un clic con el mouse (foco sin :focus-visible) no lo deja abierto al salir", () => {
+      const { hide } = stubPopover();
+      const { wrapper, button } = renderTip();
+      setFocusVisible(button, false);
+      fireEvent.mouseEnter(wrapper);
+      act(() => button.focus());
+      fireEvent.mouseLeave(wrapper);
+      expect(hide).toHaveBeenCalledTimes(1);
+    });
+
+    it("si el navegador lo cerró por su cuenta, el próximo hover lo vuelve a abrir", () => {
+      const { show, opened } = stubPopover();
+      const { wrapper } = renderTip();
+      fireEvent.mouseEnter(wrapper);
+      opened.clear();
+      fireEvent.mouseLeave(wrapper);
+      fireEvent.mouseEnter(wrapper);
+      expect(show).toHaveBeenCalledTimes(2);
     });
   });
 });
