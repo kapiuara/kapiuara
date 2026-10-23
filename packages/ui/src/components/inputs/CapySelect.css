@@ -168,7 +168,7 @@
     padding: 0 var(--capy-space-1);
     color: var(--capy-muted-2);
     pointer-events: none;
-    transition: transform var(--capy-dur-fast) ease;
+    transition: transform var(--capy-dur-fast) var(--capy-ease);
   }
   .capysel--open .capysel__caret {
     transform: rotate(180deg);

@@ -58,7 +58,7 @@ export const CapyBulkBar = ({
       </span>
       <div className="capy-bulk-bar__actions">
         {children}
-        <CapyButton variant="ghost" onClick={onClear}>
+        <CapyButton size="sm" variant="ghost" onClick={onClear}>
           {clearLabel ?? tx.clear}
         </CapyButton>
       </div>

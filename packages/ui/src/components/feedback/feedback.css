@@ -179,7 +179,7 @@
     height: 100%;
     border-radius: var(--capy-radius-pill);
     background: var(--capy-progress-color);
-    transition: width var(--capy-dur-base) ease;
+    transition: width var(--capy-dur-base) var(--capy-ease);
   }
   .capy-progress--circle {
     align-items: center;
