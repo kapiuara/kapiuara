@@ -12,7 +12,7 @@ import {
 } from "@capy/ui";
 import { PERSONAS } from "./../mock/personas";
 import type { PersonaDetalle } from "../mock/types";
-import { SCREEN_GROUP, type ScreenCtx } from "./shared";
+import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
 import "./screens.css";
 
 /** Panel contextual del listado: buscador + navegación + personas recientes. */

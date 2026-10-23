@@ -3,7 +3,8 @@ import { ChevronLeft, Info } from "lucide-react";
 import { CapyButton, CapyConfirm, CapyIconButton, CapyModal, capyToast } from "@capy/ui";
 import type { PersonaDetalle, Tone } from "../mock/types";
 import { CarreraPanel } from "./CarreraPanel";
-import { Pill, SCREEN_GROUP, type ScreenCtx } from "./shared";
+import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
+import { Pill } from "./shared";
 import "./screens.css";
 
 const TABS = [

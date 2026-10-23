@@ -93,6 +93,10 @@ export function CapyAnnotation({
     setOpen(false);
     setDismissed(false);
   };
+  // Latest `hide` for the document listeners below: they read it through the ref so the
+  // effect keeps its [open, interactive] deps instead of re-subscribing on every render.
+  const hideRef = useRef(hide);
+  hideRef.current = hide;
   /** Interactive mode waits a grace period so the pointer can cross the gap into the popover. */
   const hideSoon = () => {
     if (!interactive) return hide();
@@ -125,7 +129,7 @@ export function CapyAnnotation({
     if (!open || !interactive) return;
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
-      if (!termRef.current?.contains(t) && !popRef.current?.contains(t)) hide();
+      if (!termRef.current?.contains(t) && !popRef.current?.contains(t)) hideRef.current();
     };
     const onKey = (e: globalThis.KeyboardEvent) => {
       if (e.key === "Escape") {

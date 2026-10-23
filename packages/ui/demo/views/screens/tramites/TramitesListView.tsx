@@ -37,7 +37,7 @@ import {
   type TipoId,
   type Tramite
 } from "../../mock/tramites";
-import { SCREEN_GROUP, type ScreenCtx } from "../shared";
+import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
 import { NuevoTramiteModal } from "./NuevoTramiteModal";
 import { DemoradoTag, EstadoBadge } from "./parts";
 import { NUEVO_PARAM, TRAMITES_SECTIONS } from "./routes";
