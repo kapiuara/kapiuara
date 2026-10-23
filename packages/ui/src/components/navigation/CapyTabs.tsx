@@ -1,5 +1,14 @@
 import "./navigation.css";
-import { useId, useRef, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useCallback,
+  useId,
+  useLayoutEffect,
+  useRef,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type ReactNode
+} from "react";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
@@ -61,6 +70,27 @@ export function CapyTabs<Id extends string = string>({
     findActive: (tablist) => tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
   });
 
+  // Fade de bordes y "revelar la activa" con el mismo hook que CapyScrollArea. El tablist es a la vez
+  // el contenedor del indicador y el scroller: un callback ref llena los dos refs (el indicador
+  // sigue siendo el motor compartido, sin cambios).
+  const { ref: scrollRef, edges, reveal } = useScrollEdges<HTMLDivElement>({ axis: "x" });
+  const setTablist = useCallback(
+    (node: HTMLDivElement | null) => {
+      containerRef.current = node;
+      scrollRef.current = node;
+    },
+    [containerRef, scrollRef]
+  );
+
+  // La pestaña activa siempre queda a la vista (clic, flechas o `value` externo; sólo al cambiar `value`, para no arrastrar de vuelta un scroll manual en cada render). La primera vez es
+  // instantáneo (sin animar al montar); después anima, salvo movimiento reducido.
+  const revealedOnce = useRef(false);
+  useLayoutEffect(() => {
+    const el = containerRef.current?.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]');
+    if (el) reveal(el, { instant: !revealedOnce.current });
+    revealedOnce.current = true;
+  }, [value, containerRef, reveal]);
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
     if (e.defaultPrevented) return;
@@ -78,8 +108,10 @@ export function CapyTabs<Id extends string = string>({
   return (
     <div
       {...rest}
-      ref={containerRef}
-      className={joinClasses("capy-tabs", className)}
+      ref={setTablist}
+      className={joinClasses("capy-tabs", "capy-fade-x", className)}
+      data-edge-start={edges.start ? "" : undefined}
+      data-edge-end={edges.end ? "" : undefined}
       role="tablist"
       onKeyDown={onKeyDown}
     >
