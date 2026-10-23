@@ -10,6 +10,7 @@ import { Bell, LogOut, Settings, User } from "lucide-react";
 import { useCapyTheme, type CapyFontKey, type CapyThemePreference } from "../../hooks/useCapyTheme";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import { initialsFrom } from "../display/avatarLogic";
+import { useExitPresence } from "../overlays/useExitPresence";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import type { CapyLabelsOverride } from "../labelsLogic";
@@ -135,6 +136,8 @@ export function CapyAccountMenu({
 
   const menuRef = useRef<HTMLDivElement>(null);
   const returnTo = useRef<HTMLElement | null>(null);
+  // Sigue montado mientras anima la salida (el CSS de `data-closing` define la duración).
+  const { present, closing } = useExitPresence(open, menuRef);
 
   const items = () => Array.from(menuRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []);
 
@@ -166,7 +169,7 @@ export function CapyAccountMenu({
     return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
-  if (!open) return null;
+  if (!present) return null;
 
   // Cada acción cierra el menú (y devuelve el foco al disparador) además de ejecutar su callback.
   const act = (fn?: () => void) => () => {
@@ -205,13 +208,20 @@ export function CapyAccountMenu({
 
   return (
     <>
-      <div className="capy-acct__backdrop" onClick={onClose} aria-hidden="true" />
+      <div
+        className="capy-acct__backdrop"
+        data-closing={closing || undefined}
+        onClick={onClose}
+        aria-hidden="true"
+      />
       <div
         ref={menuRef}
         id={id}
         className={joinClasses("capy-acct", className)}
         style={style}
         role="menu"
+        data-closing={closing || undefined}
+        inert={closing || undefined}
         aria-label={tx.menu}
         onKeyDown={onMenuKeyDown}
       >

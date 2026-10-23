@@ -10,6 +10,7 @@ import {
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { CapyOverlayPortal } from "./overlayPortal";
+import { useExitPresence } from "./useExitPresence";
 import { isOutsidePopover, type CapyPopoverAlign, type CapyPopoverSide } from "./popoverLogic";
 import "./CapyPopover.css";
 
@@ -82,12 +83,15 @@ export function CapyPopover({
     onCloseRef.current = onClose;
   });
 
+  // Montado mientras abierto o animando la salida (el CSS de `data-closing` define la duración).
+  const { present, closing } = useExitPresence(open, popRef);
+
   useLayoutEffect(() => {
-    setRoot(open ? resolveSuaveRoot(anchorRef.current) : null);
-  }, [open, anchorRef]);
+    setRoot(present ? resolveSuaveRoot(anchorRef.current) : null);
+  }, [present, anchorRef]);
 
   const { placement: place, style } = usePlacement({
-    open,
+    open: present,
     enabled: !!root,
     anchor: anchorRef,
     floatingRef: popRef,
@@ -118,7 +122,7 @@ export function CapyPopover({
     };
   }, [open, closeOnEscape, closeOnOutside, restoreFocus, anchorRef]);
 
-  if (!open) return null;
+  if (!present) return null;
   return (
     <CapyOverlayPortal root={root}>
       <div
@@ -130,6 +134,7 @@ export function CapyPopover({
         className={`capy-popover${className ? ` ${className}` : ""}`}
         data-side={place?.side ?? side}
         data-align={align}
+        data-closing={closing || undefined}
         style={{ ...styleProp, ...style }}
       >
         {children}

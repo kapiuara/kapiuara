@@ -37,7 +37,7 @@ export const DEFAULT_CONFIRM_LABELS: CapyConfirmLabels = {
 
 /** `className`/`style`/`id` van a la tarjeta del modal. */
 export type CapyConfirmProps = CapyRootProps & {
-  /** Muestra u oculta el diálogo (controlado). */
+  /** Muestra u oculta el diálogo (controlado); al cerrar anima la salida. */
   open: boolean;
   /** danger (default) · warning · success · info · question: define ícono, color y label por defecto. */
   variant?: CapyConfirmVariant | undefined;
@@ -87,7 +87,6 @@ export const CapyConfirm = ({
 }: CapyConfirmProps) => {
   const titleId = useId();
   const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS, labels);
-  if (!open) return null;
   const known = variant in VARIANTS ? variant : "danger";
   const { Icon, button } = VARIANTS[known];
   // Con una acción en curso ningún pedido de cierre llega al padre.
@@ -101,7 +100,7 @@ export const CapyConfirm = ({
       size="sm"
       hideHeader
       aria-labelledby={titleId}
-      open
+      open={open}
       onClose={requestClose}
       closeOnEscape={!loading}
       closeOnBackdrop={!loading}
