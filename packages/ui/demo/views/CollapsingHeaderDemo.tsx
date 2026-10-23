@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { CapyBadge } from "../../src/components/display/CapyBadge";
-import { CapyPageHeader } from "../../src/components/layout/CapyPageHeader";
+import { KapiuaraBadge } from "../../src/components/display/KapiuaraBadge";
+import { KapiuaraPageHeader } from "../../src/components/layout/KapiuaraPageHeader";
 import { DemoPage } from "./DemoPage";
 
 const FILLER = Array.from({ length: 40 }, (_, i) => i + 1);
@@ -18,21 +18,21 @@ export function CollapsingHeaderDemo() {
         style={{
           height: 460,
           overflow: "auto",
-          border: "1px solid var(--capy-border)",
+          border: "1px solid var(--kapiuara-border)",
           borderRadius: 12,
-          background: "var(--capy-card)"
+          background: "var(--kapiuara-card)"
         }}
       >
-        <CapyPageHeader
+        <KapiuaraPageHeader
           title="Instalaciones I"
-          chip={<CapyBadge variant="warning">Devuelto para corregir</CapyBadge>}
+          chip={<KapiuaraBadge variant="warning">Devuelto para corregir</KapiuaraBadge>}
           subtitle="ACTA-2026-000352"
           meta="Última actualización: 15/10/2026 · Facultad de Ingeniería"
           scrollRoot={frame}
         />
         <div style={{ padding: "8px 24px 24px" }}>
           {FILLER.map((n) => (
-            <p key={n} style={{ margin: "0 0 12px", color: "var(--capy-ink-2)" }}>
+            <p key={n} style={{ margin: "0 0 12px", color: "var(--kapiuara-ink-2)" }}>
               Fila {n}. Contenido de relleno para poder scrollear y observar cómo la cabecera se compacta y
               queda fija en la parte superior del marco.
             </p>

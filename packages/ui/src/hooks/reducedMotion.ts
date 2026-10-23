@@ -12,7 +12,7 @@ const defaultMatchMedia = (): MatchMediaLike | null =>
 
 /**
  * ¿Hay que reducir el movimiento? Única fuente de verdad en JS, espejo del gate de `suave.css`:
- * true si el SO pide `prefers-reduced-motion: reduce` O si el `.capy-suave` que contiene a
+ * true si el SO pide `prefers-reduced-motion: reduce` O si el `.kapiuara-suave` que contiene a
  * `from` (o el primero del documento, sin `from`) tiene `data-motion="reduced"` (toggle in-app).
  * `matchMedia` es inyectable para tests; `null` = no disponible (solo decide el toggle).
  */

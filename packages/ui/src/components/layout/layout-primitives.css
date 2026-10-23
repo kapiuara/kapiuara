@@ -1,44 +1,44 @@
-/* Primitivas de layout (CapyStack / CapyCluster / CapyGrid): flex + grid intrínsecos, sin 12 columnas.
+/* Primitivas de layout (KapiuaraStack / KapiuaraCluster / KapiuaraGrid): flex + grid intrínsecos, sin 12 columnas.
    El gap por defecto vive acá; el prop `gap` lo pisa vía style inline. */
-.capy-suave {
-  .capy-stackx {
+.kapiuara-suave {
+  .kapiuara-stackx {
     display: flex;
     flex-direction: column;
-    gap: var(--capy-space-6);
+    gap: var(--kapiuara-space-6);
     min-width: 0;
   }
-  .capy-clusterx {
+  .kapiuara-clusterx {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--capy-space-6);
+    gap: var(--kapiuara-space-6);
     min-width: 0;
   }
-  .capy-gridx {
+  .kapiuara-gridx {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: var(--capy-space-6);
+    gap: var(--kapiuara-space-6);
     min-width: 0;
   }
 }
 
-/* CapyGrid responsive: el wrapper es el contenedor; las columnas fijas bajan con su ancho. */
-.capy-suave {
-  .capy-gridx-cq {
-    container: capy-grid / inline-size;
+/* KapiuaraGrid responsive: el wrapper es el contenedor; las columnas fijas bajan con su ancho. */
+.kapiuara-suave {
+  .kapiuara-gridx-cq {
+    container: kapiuara-grid / inline-size;
     min-width: 0;
   }
-  .capy-gridx--cols {
-    grid-template-columns: repeat(var(--capy-grid-cols), minmax(0, 1fr));
+  .kapiuara-gridx--cols {
+    grid-template-columns: repeat(var(--kapiuara-grid-cols), minmax(0, 1fr));
   }
-  @container capy-grid (max-width: 767px) {
-    .capy-gridx--cols {
-      grid-template-columns: repeat(var(--capy-grid-cols-md), minmax(0, 1fr));
+  @container kapiuara-grid (max-width: 767px) {
+    .kapiuara-gridx--cols {
+      grid-template-columns: repeat(var(--kapiuara-grid-cols-md), minmax(0, 1fr));
     }
   }
-  @container capy-grid (max-width: 479px) {
-    .capy-gridx--cols {
+  @container kapiuara-grid (max-width: 479px) {
+    .kapiuara-gridx--cols {
       grid-template-columns: minmax(0, 1fr);
     }
   }

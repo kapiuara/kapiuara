@@ -16,31 +16,33 @@ const block = (selector: string): string => {
 const tokenValue = (body: string, name: string): string | undefined =>
   new RegExp(`${name}:\\s*([^;]+);`).exec(body)?.[1]?.trim();
 
-const DERIVED = ["--capy-primary-ink", "--capy-primary-soft", "--capy-primary-border"];
+const DERIVED = ["--kapiuara-primary-ink", "--kapiuara-primary-soft", "--kapiuara-primary-border"];
 const TINTED_SHADOWS = [
-  "--capy-shadow-primary",
-  "--capy-shadow-primary-hover",
-  "--capy-shadow-fab",
-  "--capy-shadow-fab-main",
-  "--capy-shadow-shape"
+  "--kapiuara-shadow-primary",
+  "--kapiuara-shadow-primary-hover",
+  "--kapiuara-shadow-fab",
+  "--kapiuara-shadow-fab-main",
+  "--kapiuara-shadow-shape"
 ];
 
-describe("primary-derived tokens follow --capy-primary", () => {
+describe("primary-derived tokens follow --kapiuara-primary", () => {
   it.each([
-    ["light", ".capy-suave"],
-    ["dark", '.capy-suave[data-theme="dark"]']
+    ["light", ".kapiuara-suave"],
+    ["dark", '.kapiuara-suave[data-theme="dark"]']
   ])("%s: ink/soft/border are color-mix of the primary", (_theme, selector) => {
     const body = block(selector);
     for (const name of DERIVED) {
-      expect(tokenValue(body, name), name).toMatch(/^color-mix\(in (srgb|oklab), var\(--capy-primary\) \d+%/);
+      expect(tokenValue(body, name), name).toMatch(
+        /^color-mix\(in (srgb|oklab), var\(--kapiuara-primary\) \d+%/
+      );
     }
   });
 
   it("light: primary-tinted shadows mix the primary instead of a fixed violet", () => {
-    const body = block(".capy-suave");
+    const body = block(".kapiuara-suave");
     for (const name of TINTED_SHADOWS) {
       const value = tokenValue(body, name) ?? "";
-      expect(value, name).toContain("var(--capy-primary)");
+      expect(value, name).toContain("var(--kapiuara-primary)");
       expect(value, name).not.toMatch(/rgba\(84, 87, 224/);
     }
   });

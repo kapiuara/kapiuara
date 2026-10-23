@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { CapyMenuItem } from "./CapyContextMenu";
+import type { KapiuaraMenuItem } from "./KapiuaraContextMenu";
 import {
   actionableIndexes,
   clampMenuLeft,
@@ -12,7 +12,7 @@ import {
   placeActionMenu
 } from "./menuButtonLogic";
 
-const items: CapyMenuItem[] = [
+const items: KapiuaraMenuItem[] = [
   { label: "A" },
   { sep: true },
   { header: "H" },
@@ -42,7 +42,7 @@ describe("nextMenuIndex", () => {
     expect(nextMenuIndex(-1, "next", [{ sep: true }, { header: "H" }])).toBe(-1);
   });
   it("skips disabled items like separators", () => {
-    const withDisabled: CapyMenuItem[] = [{ label: "A" }, { label: "B", disabled: true }, { label: "C" }];
+    const withDisabled: KapiuaraMenuItem[] = [{ label: "A" }, { label: "B", disabled: true }, { label: "C" }];
     expect(actionableIndexes(withDisabled)).toEqual([0, 2]);
     expect(nextMenuIndex(0, "next", withDisabled)).toBe(2);
     expect(nextMenuIndex(2, "prev", withDisabled)).toBe(0);

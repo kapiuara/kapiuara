@@ -12,25 +12,25 @@ import {
   Undo2
 } from "lucide-react";
 import {
-  CapyBadge,
-  CapyBreadcrumb,
-  CapyButton,
-  CapyCard,
-  CapyInput,
-  CapyMenuButton,
-  CapySelect,
-  CapyStat,
-  CapyTabs,
-  CapyUnsavedBar,
-  capyToast,
+  KapiuaraBadge,
+  KapiuaraBreadcrumb,
+  KapiuaraButton,
+  KapiuaraCard,
+  KapiuaraInput,
+  KapiuaraMenuButton,
+  KapiuaraSelect,
+  KapiuaraStat,
+  KapiuaraTabs,
+  KapiuaraUnsavedBar,
+  kapiuaraToast,
   useUnsavedGuard,
-  type CapyBadgeVariant,
-  type CapyMenuItem,
-  type CapySelectOption
-} from "@capy/ui";
-const act = (name: string) => () => capyToast.info(name);
+  type KapiuaraBadgeVariant,
+  type KapiuaraMenuItem,
+  type KapiuaraSelectOption
+} from "@kapiuara/ui";
+const act = (name: string) => () => kapiuaraToast.info(name);
 
-const MORE_ACTIONS: CapyMenuItem[] = [
+const MORE_ACTIONS: KapiuaraMenuItem[] = [
   { label: "Importar planilla", icon: <FileUp size={16} />, onClick: act("Importar planilla") },
   { label: "Traer notas de Campus", icon: <Download size={16} />, onClick: act("Traer notas de Campus") },
   { header: "Acta" },
@@ -54,10 +54,10 @@ const MORE_ACTIONS: CapyMenuItem[] = [
   }
 ];
 
-// TODO(ensamblado): cuando overlays/data exporten estos nombres, importar todo desde "@capy/ui".
-import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
-import { CapyFilterChips } from "../../src/components/navigation/CapyFilterChips";
-import { CapyConfirm } from "../../src/components/overlays/CapyConfirm";
+// TODO(ensamblado): cuando overlays/data exporten estos nombres, importar todo desde "@kapiuara/ui".
+import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
+import { KapiuaraFilterChips } from "../../src/components/navigation/KapiuaraFilterChips";
+import { KapiuaraConfirm } from "../../src/components/overlays/KapiuaraConfirm";
 import "./ActaDemo.css";
 
 type Asistencia = "presente" | "ausente" | "ausente-cert";
@@ -72,7 +72,7 @@ type Alumno = {
   nota: string;
 };
 
-const ASISTENCIA: CapySelectOption[] = [
+const ASISTENCIA: KapiuaraSelectOption[] = [
   { value: "presente", label: "Presente" },
   { value: "ausente", label: "Ausente" },
   { value: "ausente-cert", label: "Ausente c/cert." }
@@ -192,7 +192,7 @@ const INICIAL: Alumno[] = [
 const NOTA_MIN_APROBADO = 3;
 const NOTA_MAX = 12;
 
-type Resultado = { label: string; variant: CapyBadgeVariant };
+type Resultado = { label: string; variant: KapiuaraBadgeVariant };
 
 /** Resultado derivado de asistencia + nota final. */
 const resultadoDe = (a: Pick<Alumno, "asistencia" | "nota">): Resultado => {
@@ -224,7 +224,7 @@ const PASOS = ["Abierto", "Cerrado", "Controlado", "Validado"];
 const Fact = ({ label, value }: { label: string; value: string }) => (
   <div className="acta__fact">
     <span>{label}</span>
-    <span className="capy-strong">{value}</span>
+    <span className="kapiuara-strong">{value}</span>
   </div>
 );
 
@@ -255,7 +255,7 @@ export const ActaDemo = () => {
     window.setTimeout(() => {
       setBase(alumnos);
       setSaving(false);
-      capyToast.success("Acta firmada y guardada");
+      kapiuaraToast.success("Acta firmada y guardada");
     }, 600);
   };
 
@@ -269,7 +269,7 @@ export const ActaDemo = () => {
   const volver = async () => {
     if (!(await guard.confirmLeave())) return;
     setAlumnos(base);
-    capyToast.info("Volverías al listado de actas");
+    kapiuaraToast.info("Volverías al listado de actas");
   };
 
   // Contadores en vivo por resultado (sobre todos los alumnos, sin búsqueda).
@@ -288,7 +288,7 @@ export const ActaDemo = () => {
     return filtro === "todos" || resultadoDe(a).label === filtro;
   });
 
-  const columns: CapyTableColumn<Alumno>[] = [
+  const columns: KapiuaraTableColumn<Alumno>[] = [
     { key: "id", label: "#", width: 44 },
     {
       key: "nombre",
@@ -296,8 +296,8 @@ export const ActaDemo = () => {
       flex: true,
       render: (a) => (
         <div>
-          <div className="capy-strong">{a.nombre}</div>
-          <div className="capy-muted">DNI {a.dni}</div>
+          <div className="kapiuara-strong">{a.nombre}</div>
+          <div className="kapiuara-muted">DNI {a.dni}</div>
         </div>
       )
     },
@@ -307,7 +307,7 @@ export const ActaDemo = () => {
       width: 190,
       render: (a) => (
         <div className="acta__sel">
-          <CapySelect
+          <KapiuaraSelect
             size="sm"
             aria-label={`Asistencia de ${a.nombre}`}
             options={ASISTENCIA}
@@ -329,7 +329,7 @@ export const ActaDemo = () => {
       width: 110,
       render: (a) => (
         <div className="acta__nota">
-          <CapyInput
+          <KapiuaraInput
             size="sm"
             num
             inputMode="numeric"
@@ -351,28 +351,28 @@ export const ActaDemo = () => {
       render: (a) => {
         const r = resultadoDe(a);
         return (
-          <CapyBadge variant={r.variant} dot>
+          <KapiuaraBadge variant={r.variant} dot>
             {r.label}
-          </CapyBadge>
+          </KapiuaraBadge>
         );
       }
     }
   ];
 
   return (
-    <div className="capy-stack acta">
+    <div className="kapiuara-stack acta">
       <div className="acta__head">
-        <CapyBreadcrumb
+        <KapiuaraBreadcrumb
           items={[{ label: "Actas", onClick: () => void volver() }, { label: "ACTA-2026-000338" }]}
         />
         <div className="acta__titlerow">
           <h1 className="acta__title">Derecho Procesal II</h1>
-          <CapyBadge variant="success" dot>
+          <KapiuaraBadge variant="success" dot>
             Abierto
-          </CapyBadge>
-          <CapyBadge variant="neutral" size="sm">
+          </KapiuaraBadge>
+          <KapiuaraBadge variant="neutral" size="sm">
             v1 · original
-          </CapyBadge>
+          </KapiuaraBadge>
         </div>
         <div className="acta__meta">
           <span>Mesa 02/12/2026 · 18:30 · Abogacía · Sede Central</span>
@@ -382,31 +382,36 @@ export const ActaDemo = () => {
         </div>
       </div>
 
-      <CapyTabs aria-label="Secciones del acta" tabs={TABS} value={tab} onChange={(id) => void goTab(id)} />
+      <KapiuaraTabs
+        aria-label="Secciones del acta"
+        tabs={TABS}
+        value={tab}
+        onChange={(id) => void goTab(id)}
+      />
 
       <div className="acta__layout">
         <div className="acta__main">
           {tab === "alumnos" ? (
             <>
-              <div className="capy-statgrid">
-                <CapyStat label="Inscriptos" value={72} />
-                <CapyStat label="Presentes" value={57} />
-                <CapyStat label="Sin examen" value={10} />
-                <CapyStat label="Anulados" value={3} />
-                <CapyStat label="Aprobados" value={35} tone="success" />
-                <CapyStat label="Aplazados" value={22} tone="danger" />
+              <div className="kapiuara-statgrid">
+                <KapiuaraStat label="Inscriptos" value={72} />
+                <KapiuaraStat label="Presentes" value={57} />
+                <KapiuaraStat label="Sin examen" value={10} />
+                <KapiuaraStat label="Anulados" value={3} />
+                <KapiuaraStat label="Aprobados" value={35} tone="success" />
+                <KapiuaraStat label="Aplazados" value={22} tone="danger" />
               </div>
 
               <div className="acta__toolbar">
                 <div className="acta__search">
-                  <CapyInput
+                  <KapiuaraInput
                     placeholder="Buscar por nombre o DNI"
                     aria-label="Buscar alumno"
                     value={busqueda}
                     onChange={(e) => setBusqueda(e.target.value)}
                   />
                 </div>
-                <CapyFilterChips
+                <KapiuaraFilterChips
                   aria-label="Filtrar por resultado"
                   size="sm"
                   value={filtro}
@@ -420,26 +425,26 @@ export const ActaDemo = () => {
                 />
               </div>
 
-              <CapyTable columns={columns} rows={visibles} />
+              <KapiuaraTable columns={columns} rows={visibles} />
             </>
           ) : (
-            <CapyCard>
+            <KapiuaraCard>
               <div className="acta__placeholder">
                 {TABS.find((t) => t.id === tab)?.label}: contenido de ejemplo, sin implementar en esta demo.
               </div>
-            </CapyCard>
+            </KapiuaraCard>
           )}
         </div>
 
         <aside className="acta__side">
-          <CapyCard title="Siguiente paso">
-            <div className="capy-stack">
-              <CapyButton variant="primary" onClick={() => capyToast.info("Cerrar y firmar")}>
+          <KapiuaraCard title="Siguiente paso">
+            <div className="kapiuara-stack">
+              <KapiuaraButton variant="primary" onClick={() => kapiuaraToast.info("Cerrar y firmar")}>
                 Cerrar y firmar
-              </CapyButton>
+              </KapiuaraButton>
               <div className="acta__actions">
-                <CapyButton onClick={() => capyToast.info("Abriendo PDF…")}>Ver PDF</CapyButton>
-                <CapyMenuButton label="Más" variant="ghost" items={MORE_ACTIONS} />
+                <KapiuaraButton onClick={() => kapiuaraToast.info("Abriendo PDF…")}>Ver PDF</KapiuaraButton>
+                <KapiuaraMenuButton label="Más" variant="ghost" items={MORE_ACTIONS} />
               </div>
               <div className="acta__facts">
                 <Fact label="Firmas" value="0/3" />
@@ -448,9 +453,9 @@ export const ActaDemo = () => {
                 <Fact label="Área" value="Abogacía" />
               </div>
             </div>
-          </CapyCard>
+          </KapiuaraCard>
 
-          <CapyCard>
+          <KapiuaraCard>
             <div className="acta__circ">CIRCUITO</div>
             <ol className="acta__steps">
               {PASOS.map((p, i) => (
@@ -460,13 +465,13 @@ export const ActaDemo = () => {
                 </li>
               ))}
             </ol>
-          </CapyCard>
+          </KapiuaraCard>
         </aside>
       </div>
 
       {dirty && (
         <div className="acta__bar">
-          <CapyUnsavedBar
+          <KapiuaraUnsavedBar
             count={changedCount}
             onDiscard={reset}
             onSave={save}
@@ -475,7 +480,7 @@ export const ActaDemo = () => {
           />
         </div>
       )}
-      <CapyConfirm {...guard.dialogProps} />
+      <KapiuaraConfirm {...guard.dialogProps} />
     </div>
   );
 };

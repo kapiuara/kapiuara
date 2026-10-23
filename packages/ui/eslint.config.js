@@ -51,11 +51,11 @@ export default tseslint.config(
         "error",
         {
           selector: "ExportDefaultDeclaration",
-          message: "Use named exports only: @capy/ui has no default exports.",
+          message: "Use named exports only: @kapiuara/ui has no default exports.",
         },
         {
           selector: "ExportSpecifier[exported.name='default']",
-          message: "Use named exports only: @capy/ui has no default exports.",
+          message: "Use named exports only: @kapiuara/ui has no default exports.",
         },
       ],
     },

@@ -1,0 +1,154 @@
+/* KapiuaraCommandPalette · panel flotante centrado sobre <dialog> nativo (top-layer). */
+.kapiuara-suave {
+  .kapiuara-cmdk {
+    box-sizing: border-box;
+    width: min(640px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(520px, calc(100vh - 12vh - 24px));
+    max-height: min(520px, calc(100dvh - 12dvh - 24px));
+    margin: 12vh auto 0;
+    margin: 12dvh auto 0;
+    padding: 0;
+    border: 1px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius);
+    background: var(--kapiuara-card);
+    color: var(--kapiuara-ink);
+    font-family: var(--kapiuara-font);
+    box-shadow: var(--kapiuara-shadow-cmdk);
+    overflow: hidden;
+    animation: kapiuara-cmdk-in var(--kapiuara-dur-fast) ease-out;
+  }
+  .kapiuara-cmdk[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .kapiuara-cmdk:not([open]) {
+    display: none;
+  }
+  .kapiuara-cmdk::backdrop {
+    /* Fallback literal: motores sin herencia de custom properties en ::backdrop. */
+    background: var(--kapiuara-scrim-cmdk, rgba(30, 27, 60, 0.36));
+    animation: kapiuara-cmdk-fade var(--kapiuara-dur-fast) ease-out;
+  }
+  .kapiuara-cmdk__search {
+    display: flex;
+    align-items: center;
+    gap: var(--kapiuara-space-5);
+    padding: 0 var(--kapiuara-space-8);
+    border-bottom: 1px solid var(--kapiuara-border);
+  }
+  .kapiuara-cmdk__search-icon {
+    flex: none;
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-cmdk__input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--kapiuara-space-8) 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--kapiuara-ink);
+    font: inherit;
+    font-size: var(--kapiuara-fs-lg);
+    font-weight: 700;
+  }
+  .kapiuara-cmdk__input::placeholder {
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-cmdk__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--kapiuara-space-3);
+  }
+  .kapiuara-cmdk__group + .kapiuara-cmdk__group {
+    margin-top: var(--kapiuara-space-2);
+  }
+  .kapiuara-cmdk__group-label {
+    padding: var(--kapiuara-space-5) var(--kapiuara-space-6) var(--kapiuara-space-2);
+    font-size: var(--kapiuara-fs-2xs);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-cmdk__item {
+    display: flex;
+    align-items: center;
+    gap: var(--kapiuara-space-5);
+    padding: 9px var(--kapiuara-space-6);
+    border-radius: var(--kapiuara-radius-md);
+    font-size: var(--kapiuara-fs-base);
+    font-weight: 700;
+    color: var(--kapiuara-ink);
+    cursor: pointer;
+  }
+  .kapiuara-cmdk__item--active {
+    background: var(--kapiuara-primary-soft);
+  }
+  .kapiuara-cmdk__item--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapiuara-cmdk__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-cmdk__item--active .kapiuara-cmdk__icon {
+    color: var(--kapiuara-primary-ink);
+  }
+  .kapiuara-cmdk__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapiuara-cmdk__trailing {
+    flex: none;
+    font-size: var(--kapiuara-fs-xs);
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-cmdk__empty {
+    padding: var(--kapiuara-space-14) var(--kapiuara-space-6);
+    text-align: center;
+    font-size: var(--kapiuara-fs-base);
+    font-weight: 700;
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-cmdk__foot {
+    padding: 9px var(--kapiuara-space-8);
+    border-top: 1px solid var(--kapiuara-border);
+    font-size: var(--kapiuara-fs-xs);
+    font-weight: 600;
+    color: var(--kapiuara-muted);
+  }
+}
+
+@keyframes kapiuara-cmdk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kapiuara-cmdk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara-suave .kapiuara-cmdk,
+  .kapiuara-suave .kapiuara-cmdk::backdrop {
+    animation: none;
+  }
+}

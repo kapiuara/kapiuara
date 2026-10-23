@@ -1,4 +1,4 @@
-// Lógica pura del redimensionado de CapyOffcanvas (ancho por arrastre). Sin React ni DOM.
+// Lógica pura del redimensionado de KapiuaraOffcanvas (ancho por arrastre). Sin React ni DOM.
 import type { OffcanvasSide } from "./offcanvasSide";
 
 export const DEFAULT_OFFCANVAS_MIN_WIDTH = 320;

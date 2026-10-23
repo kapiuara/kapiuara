@@ -8,11 +8,11 @@ import {
   parseDateRangeValue,
   toDateRangeValue,
   toDateValue,
-  type CapyFacet
+  type KapiuaraFacet
 } from "./facetedSearchLogic";
 
 const noop = () => {};
-const estado: CapyFacet = {
+const estado: KapiuaraFacet = {
   key: "estado",
   label: "Estado",
   kind: "list",
@@ -23,8 +23,8 @@ const estado: CapyFacet = {
   ],
   apply: noop
 };
-const fecha: CapyFacet = { key: "desde", label: "Fecha desde", kind: "date", apply: noop };
-const urgente: CapyFacet = { key: "urgente", label: "Sólo urgentes", kind: "flag", apply: noop };
+const fecha: KapiuaraFacet = { key: "desde", label: "Fecha desde", kind: "date", apply: noop };
+const urgente: KapiuaraFacet = { key: "urgente", label: "Sólo urgentes", kind: "flag", apply: noop };
 const facets = [estado, fecha, urgente];
 
 describe("facetMenuItems", () => {

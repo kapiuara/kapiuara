@@ -6,14 +6,14 @@ import { propsDocPlugin } from "./scripts/vitePropsDoc.mjs";
 const local = (path: string) => fileURLToPath(new URL(path, import.meta.url));
 
 // App de demo / playground (`pnpm dev`, `pnpm build:demo`). Importa la librería
-// desde el código fuente vía el alias "@capy/ui" (sin pasar por dist).
+// desde el código fuente vía el alias "@kapiuara/ui" (sin pasar por dist).
 export default defineConfig({
   root: "demo",
   base: "./",
   // Puerto fijo: con strictPort un segundo `pnpm dev` falla en vez de caer a otro
   // puerto en silencio (eso dejaba dos servers con el HMR pisado).
   server: { port: 5174, strictPort: true },
-  // `virtual:capy-props-doc`: props reference generated from the TS source (view "Referencia de props").
+  // `virtual:kapiuara-props-doc`: props reference generated from the TS source (view "Referencia de props").
   plugins: [
     react(),
     propsDocPlugin({
@@ -23,7 +23,7 @@ export default defineConfig({
     })
   ],
   resolve: {
-    alias: { "@capy/ui": local("./src/index.ts") }
+    alias: { "@kapiuara/ui": local("./src/index.ts") }
   },
   build: { outDir: "../dist-demo", emptyOutDir: true }
 });

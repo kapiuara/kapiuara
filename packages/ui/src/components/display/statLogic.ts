@@ -1,27 +1,29 @@
-import type { CapyIconTileTone } from "./iconTileLogic";
+import type { KapiuaraIconTileTone } from "./iconTileLogic";
 
-export type CapyStatTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
+export type KapiuaraStatTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
 
-/** Clases de una tarjeta KPI: reutiliza `.capy-card .capy-statcard`; el tono sólo tiñe el valor/nota. */
+/** Clases de una tarjeta KPI: reutiliza `.kapiuara-card .kapiuara-statcard`; el tono sólo tiñe el valor/nota. */
 export const statClasses = ({
   tone = "neutral",
   hasIcon = false,
   className = ""
 }: {
-  tone?: CapyStatTone | undefined;
+  tone?: KapiuaraStatTone | undefined;
   hasIcon?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
-    "capy-card",
-    "capy-statcard",
-    tone !== "neutral" && `capy-statcard--${tone}`,
-    hasIcon && "capy-statcard--icon",
+    "kapiuara-card",
+    "kapiuara-statcard",
+    tone !== "neutral" && `kapiuara-statcard--${tone}`,
+    hasIcon && "kapiuara-statcard--icon",
     className
   ]
     .filter(Boolean)
     .join(" ");
 
 /** Tono del tile: el explícito, si no el del stat (neutral → primary). */
-export const statIconTone = (tone: CapyStatTone = "neutral", iconTone?: CapyIconTileTone): CapyIconTileTone =>
-  iconTone ?? (tone === "neutral" ? "primary" : tone);
+export const statIconTone = (
+  tone: KapiuaraStatTone = "neutral",
+  iconTone?: KapiuaraIconTileTone
+): KapiuaraIconTileTone => iconTone ?? (tone === "neutral" ? "primary" : tone);

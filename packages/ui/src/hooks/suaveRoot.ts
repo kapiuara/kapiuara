@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 
 /** Selector de la raíz de tokens/tema de Suave. */
-export const SUAVE_ROOT_SELECTOR = ".capy-suave";
+export const SUAVE_ROOT_SELECTOR = ".kapiuara-suave";
 
 /**
  * Nodo donde montar overlays (menús, popovers) para que hereden los tokens del tema.
  *
  * Si `from` está dentro de un `<dialog open>` (modal nativo vía `showModal()`), se monta DENTRO
  * de ese dialog: el modal vive en el top-layer y deja todo lo de afuera `inert`, así que un overlay
- * portaleado a `.capy-suave` (hermano del dialog) quedaría pintado debajo y sin poder clickearse.
- * El dialog igual está dentro de `.capy-suave`, por lo que hereda los tokens igual.
+ * portaleado a `.kapiuara-suave` (hermano del dialog) quedaría pintado debajo y sin poder clickearse.
+ * El dialog igual está dentro de `.kapiuara-suave`, por lo que hereda los tokens igual.
  *
- * Si no hay dialog, prefiere el `.capy-suave` ancestro de `from`; si no hay, el primero del
+ * Si no hay dialog, prefiere el `.kapiuara-suave` ancestro de `from`; si no hay, el primero del
  * documento; último recurso: `body`. `null` fuera del navegador (SSR).
  */
 export const resolveSuaveRoot = (from?: Element | null): HTMLElement | null => {

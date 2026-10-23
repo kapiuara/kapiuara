@@ -1,0 +1,114 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderSuave } from "../../test/renderSuave";
+import { KapiuaraSplitModal } from "./KapiuaraSplitModal";
+
+const Harness = ({ onClose }: { onClose?: () => void }) => {
+  const [open, setOpen] = useState(false);
+  const [asideOpen, setAsideOpen] = useState(false);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(true)}>
+        Ver factura
+      </button>
+      <KapiuaraSplitModal
+        open={open}
+        title="Factura 0001"
+        onClose={() => {
+          onClose?.();
+          setOpen(false);
+        }}
+        footer={
+          <button type="button" onClick={() => setAsideOpen((o) => !o)}>
+            Desglose
+          </button>
+        }
+        aside={{
+          open: asideOpen,
+          title: "Desglose",
+          onClose: () => setAsideOpen(false),
+          children: <p>Ítems</p>
+        }}
+      >
+        <input aria-label="Monto" data-autofocus />
+      </KapiuaraSplitModal>
+    </>
+  );
+};
+
+describe("KapiuaraSplitModal (DOM)", () => {
+  it("open={false} no renderiza nada", () => {
+    renderSuave(
+      <KapiuaraSplitModal open={false} title="Oculto" onClose={() => {}}>
+        <p>Contenido</p>
+      </KapiuaraSplitModal>
+    );
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    expect(screen.queryByText("Contenido")).not.toBeInTheDocument();
+  });
+
+  it("sin aside abierto es un modal nombrado por el título con el foco adentro", async () => {
+    const { user } = renderSuave(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Ver factura" }));
+    const dialog = screen.getByRole("dialog", { name: "Factura 0001" });
+    expect(dialog).toHaveAttribute("aria-modal", "true");
+    expect(screen.getByRole("textbox", { name: "Monto" })).toHaveFocus();
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+  });
+
+  it("abrir el aside conserva el estado del contenido principal; su X lo cierra solo a él", async () => {
+    const { user } = renderSuave(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Ver factura" }));
+    await user.type(screen.getByRole("textbox", { name: "Monto" }), "1500");
+    await user.click(screen.getByRole("button", { name: "Desglose" }));
+    expect(screen.getByRole("complementary", { name: "Desglose" })).toHaveTextContent("Ítems");
+    expect(screen.getByRole("textbox", { name: "Monto" })).toHaveValue("1500");
+    await user.click(screen.getByRole("button", { name: "Cerrar panel" }));
+    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Factura 0001" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Monto" })).toHaveValue("1500");
+  });
+
+  it("Escape, la X y el fondo piden cierre; el foco vuelve al disparador", async () => {
+    const onClose = vi.fn();
+    const { user } = renderSuave(<Harness onClose={onClose} />);
+    const opener = screen.getByRole("button", { name: "Ver factura" });
+    await user.click(opener);
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(opener).toHaveFocus();
+    await user.click(opener);
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).toHaveBeenCalledTimes(2);
+    await user.click(opener);
+    const dialog = screen.getByRole("dialog");
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).toHaveBeenCalledTimes(3);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("closeOnEscape/closeOnBackdrop en false no piden cierre", async () => {
+    const onClose = vi.fn();
+    renderSuave(
+      <KapiuaraSplitModal open title="Fija" onClose={onClose} closeOnEscape={false} closeOnBackdrop={false}>
+        <button type="button">Ok</button>
+      </KapiuaraSplitModal>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Fija" });
+    fireEvent.keyDown(screen.getByRole("button", { name: "Ok" }), { key: "Escape" });
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("no tiene violaciones de axe (con y sin aside)", async () => {
+    const { user, container } = renderSuave(<Harness />);
+    await user.click(screen.getByRole("button", { name: "Ver factura" }));
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("button", { name: "Desglose" }));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});

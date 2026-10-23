@@ -1,27 +1,27 @@
-/** Lógica pura de CapyContextPanel (sin markup). */
+/** Lógica pura de KapiuaraContextPanel (sin markup). */
 import { clampOffcanvasWidth, widthFromDrag } from "../overlays/offcanvasResize";
 
-export type CapyContextPanelSide = "left" | "right";
+export type KapiuaraContextPanelSide = "left" | "right";
 
 /** Estado efectivo: el controlado gana; si no hay, el interno. */
 export const resolveCollapsed = (controlled: boolean | undefined, internal: boolean): boolean =>
   controlled ?? internal;
 
-/** Clases del `<aside>`: conserva siempre `capy-ctxpanel--{side}` (el `order` no depende del estado). */
+/** Clases del `<aside>`: conserva siempre `kapiuara-ctxpanel--{side}` (el `order` no depende del estado). */
 export const ctxPanelClasses = ({
   side = "left",
   collapsed = false,
   resizing = false,
   className
 }: {
-  side?: CapyContextPanelSide;
+  side?: KapiuaraContextPanelSide;
   collapsed?: boolean;
   resizing?: boolean;
   className?: string;
 }): string =>
   [
-    "capy-ctxpanel",
-    side === "right" ? "capy-ctxpanel--right" : "",
+    "kapiuara-ctxpanel",
+    side === "right" ? "kapiuara-ctxpanel--right" : "",
     collapsed ? "is-collapsed" : "",
     resizing ? "is-resizing" : "",
     className ?? ""
@@ -52,7 +52,7 @@ export const clampCtxPanelWidth = (width: number, min: number, max: number): num
 
 /** Width after dragging the inner edge: `left` grows to the right, `right` grows to the left. */
 export const ctxPanelWidthFromDrag = (
-  side: CapyContextPanelSide,
+  side: KapiuaraContextPanelSide,
   startWidth: number,
   startClientX: number,
   currentClientX: number,
@@ -62,7 +62,7 @@ export const ctxPanelWidthFromDrag = (
 
 /** Arrow keys on the separator (left/right per side). Other keys: null (no change). */
 export const stepCtxPanelWidth = (
-  side: CapyContextPanelSide,
+  side: KapiuaraContextPanelSide,
   width: number,
   key: string,
   min: number,

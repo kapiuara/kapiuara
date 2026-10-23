@@ -53,7 +53,7 @@ describe("isValidBrand", () => {
 });
 
 describe("marca en el repo", () => {
-  // Invariante del renombre mecánico: la marca aparece solo como `capy`, `Capy` o `CAPY`. Incluye los archivos
+  // Invariante del renombre mecánico: la marca aparece solo como `kapiuara`, `Kapiuara` o `KAPIUARA`. Incluye los archivos
   // nuevos sin commitear (no ignorados), así el error aparece antes de versionarlos.
   it("ningún archivo del repo la escribe con otra capitalización", () => {
     const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();

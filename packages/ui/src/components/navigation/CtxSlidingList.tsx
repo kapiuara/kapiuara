@@ -9,7 +9,7 @@ export type CtxSlidingListProps = Omit<HTMLAttributes<HTMLDivElement>, "children
 };
 
 /**
- * Lista del panel contextual con indicador deslizante (misma mecánica que CapyRail).
+ * Lista del panel contextual con indicador deslizante (misma mecánica que KapiuaraRail).
  * Interno: el ítem activo se detecta por `aria-current="page"`.
  */
 export const CtxSlidingList = ({ active = null, children, className, ...rest }: CtxSlidingListProps) => {
@@ -21,8 +21,8 @@ export const CtxSlidingList = ({ active = null, children, className, ...rest }: 
   });
 
   return (
-    <div {...rest} ref={containerRef} className={joinClasses("capy-ctxlist", className)}>
-      <span ref={indicatorRef} className="capy-ctxlist__indicator" aria-hidden="true" />
+    <div {...rest} ref={containerRef} className={joinClasses("kapiuara-ctxlist", className)}>
+      <span ref={indicatorRef} className="kapiuara-ctxlist__indicator" aria-hidden="true" />
       {children}
     </div>
   );

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, GraduationCap, MapPin, Plus, Search, UserCog } from "lucide-react";
 import {
-  CapyButton,
-  CapyDropdown,
-  CapySelect,
-  CapySkeleton,
-  CapyTable,
-  capyToast,
-  type CapySelectOption,
-  type CapyTableColumn,
-  type CapyMenuItem
-} from "@capy/ui";
+  KapiuaraButton,
+  KapiuaraDropdown,
+  KapiuaraSelect,
+  KapiuaraSkeleton,
+  KapiuaraTable,
+  kapiuaraToast,
+  type KapiuaraSelectOption,
+  type KapiuaraTableColumn,
+  type KapiuaraMenuItem
+} from "@kapiuara/ui";
 import { PERSONAS, PERSPECTIVAS } from "../mock/personas";
 import type { Persona, Perspectiva } from "../mock/types";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
@@ -21,7 +21,7 @@ const TODAS = "Todas";
 const PAGE_SIZES = [5, 10, 20];
 const SEDES = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.sede)))];
 const CARRERAS = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.carrera).filter((c) => c !== "—")))];
-const ESTADOS: CapySelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
+const ESTADOS: KapiuaraSelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
   value: e,
   label: e
 }));
@@ -37,16 +37,16 @@ const TableSkeleton = () => (
   <div className="scr__skeleton" aria-busy="true" aria-label="Cargando personas">
     {Array.from({ length: SKELETON_ROWS }, (_, i) => (
       <div key={i} className="scr__skrow">
-        <CapySkeleton width={36} height={36} radius={11} />
-        <CapySkeleton width="40%" height={14} />
-        <CapySkeleton width={90} height={14} />
-        <CapySkeleton width={70} height={22} radius={999} />
+        <KapiuaraSkeleton width={36} height={36} radius={11} />
+        <KapiuaraSkeleton width="40%" height={14} />
+        <KapiuaraSkeleton width={90} height={14} />
+        <KapiuaraSkeleton width={70} height={22} radius={999} />
       </div>
     ))}
   </div>
 );
 
-/** Pantalla Personas · listado: perspectivas, filtros y CapyTable con datos mock. */
+/** Pantalla Personas · listado: perspectivas, filtros y KapiuaraTable con datos mock. */
 export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
   const [persp, setPersp] = useState<Perspectiva>("alumnos");
   const [busqueda, setBusqueda] = useState("");
@@ -90,7 +90,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
   const { go } = ctx;
   const ver = useCallback((p: Persona) => go(SCREEN_GROUP, "persona", p.id), [go]);
 
-  const columns = useMemo<CapyTableColumn<Persona>[]>(
+  const columns = useMemo<KapiuaraTableColumn<Persona>[]>(
     () => [
       {
         key: "nombre",
@@ -100,10 +100,10 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         sortable: true,
         render: (p) => (
           <div className="scr__person">
-            <span className="capy-ptbl__av">{p.ini}</span>
+            <span className="kapiuara-ptbl__av">{p.ini}</span>
             <div>
-              <div className="capy-strong scr__ellipsis">{p.nombre}</div>
-              <div className="capy-muted">DNI {p.dni}</div>
+              <div className="kapiuara-strong scr__ellipsis">{p.nombre}</div>
+              <div className="kapiuara-muted">DNI {p.dni}</div>
             </div>
           </div>
         )
@@ -131,10 +131,10 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         render: (p) => (
           <div>
             <div className="scr__career">
-              <span className="capy-strong">{p.carrera}</span>
+              <span className="kapiuara-strong">{p.carrera}</span>
               {p.extra && <Pill tone="primary">{p.extra}</Pill>}
             </div>
-            <div className="capy-muted">{p.sede}</div>
+            <div className="kapiuara-muted">{p.sede}</div>
           </div>
         )
       },
@@ -152,68 +152,72 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 70,
         align: "right",
         render: (p) => (
-          <CapyButton size="sm" variant="tonal-primary" onClick={() => ver(p)}>
+          <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => ver(p)}>
             Ver
-          </CapyButton>
+          </KapiuaraButton>
         )
       }
     ],
     [ver]
   );
 
-  const rowMenu = (p: Persona): CapyMenuItem[] => [
+  const rowMenu = (p: Persona): KapiuaraMenuItem[] => [
     { label: "Ver detalle", icon: <Eye size={15} strokeWidth={2} />, onClick: () => ver(p) },
     {
       label: "Cambiar rol",
       icon: <UserCog size={15} strokeWidth={2} />,
-      onClick: () => capyToast.info(`Cambiar rol de ${p.nombre} (demo)`)
+      onClick: () => kapiuaraToast.info(`Cambiar rol de ${p.nombre} (demo)`)
     },
     { sep: true },
-    { label: "Suspender", danger: true, onClick: () => capyToast.warning(`${p.nombre} suspendido (demo)`) }
+    {
+      label: "Suspender",
+      danger: true,
+      onClick: () => kapiuaraToast.warning(`${p.nombre} suspendido (demo)`)
+    }
   ];
 
   return (
     <div className="scr">
       <div className="scr__head">
         <div>
-          <div className="capy-breadcrumb">
+          <div className="kapiuara-breadcrumb">
             Gestión · <b>Personas</b>
           </div>
-          <h1 className="capy-title">Personas</h1>
+          <h1 className="kapiuara-title">Personas</h1>
         </div>
         <div className="scr__actions">
           <div className="scr__railtoggle">{ctx.railToggle}</div>
-          <CapyButton
+          <KapiuaraButton
             variant="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
-            onClick={() => capyToast.success("Nueva persona (demo)")}
+            onClick={() => kapiuaraToast.success("Nueva persona (demo)")}
           >
             Nueva persona
-          </CapyButton>
+          </KapiuaraButton>
         </div>
       </div>
 
       <div className="scr__tabs">
-        <div className="capy-persp" role="tablist" aria-label="Perspectiva">
+        <div className="kapiuara-persp" role="tablist" aria-label="Perspectiva">
           {PERSPECTIVAS.map((x) => (
             <button
               key={x.id}
               type="button"
               role="tab"
               aria-selected={persp === x.id}
-              className={`capy-persp__btn${persp === x.id ? " capy-persp__btn--on" : ""}`}
+              className={`kapiuara-persp__btn${persp === x.id ? " kapiuara-persp__btn--on" : ""}`}
               onClick={() => filtro(setPersp)(x.id)}
             >
               {x.label}
-              <span className="capy-persp__n">{x.total}</span>
+              <span className="kapiuara-persp__n">{x.total}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="capy-filters">
-        <label className="capy-filterchip scr__search">
-          <Search size={15} strokeWidth={1.9} color="var(--capy-muted-2)" />
+      <div className="kapiuara-filters">
+        <label className="kapiuara-filterchip scr__search">
+          <Search size={15} strokeWidth={1.9} color="var(--kapiuara-muted-2)" />
           <input
             value={busqueda}
             onChange={(e) => filtro(setBusqueda)(e.target.value)}
@@ -221,23 +225,23 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
             aria-label="Buscar por nombre o DNI"
           />
         </label>
-        <CapyDropdown
+        <KapiuaraDropdown
           value={sede}
           options={SEDES}
           onChange={filtro(setSede)}
           label="Sede"
-          icon={<MapPin size={15} strokeWidth={1.9} color="var(--capy-primary)" />}
+          icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapiuara-primary)" />}
         />
-        <CapyDropdown
+        <KapiuaraDropdown
           value={carrera}
           options={CARRERAS}
           onChange={filtro(setCarrera)}
           label="Carrera"
           minWidth={200}
-          icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--capy-primary)" />}
+          icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapiuara-primary)" />}
         />
         <div className="scr__select">
-          <CapySelect
+          <KapiuaraSelect
             size="sm"
             options={ESTADOS}
             value={estado}
@@ -249,20 +253,20 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         </div>
       </div>
 
-      <div className="capy-card scr__tablecard">
+      <div className="kapiuara-card scr__tablecard">
         {cargando ? (
           <TableSkeleton />
         ) : visibles.length ? (
-          <CapyTable<Persona>
+          <KapiuaraTable<Persona>
             columns={columns}
             rows={visibles}
             maxHeight="none"
             rowMenu={rowMenu}
-            onCopy={() => capyToast.info("Copiado")}
+            onCopy={() => kapiuaraToast.info("Copiado")}
           />
         ) : (
           <div className="scr__empty">
-            <Search size={28} strokeWidth={1.6} color="var(--capy-muted-2)" />
+            <Search size={28} strokeWidth={1.6} color="var(--kapiuara-muted-2)" />
             <b>Sin resultados</b>
             <span>Probá con otro texto o cambiá los filtros.</span>
           </div>
@@ -271,35 +275,35 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         {!cargando && (
           <div className="scr__pag">
             <div>
-              <span className="capy-muted">Filas</span>
-              <CapyDropdown
+              <span className="kapiuara-muted">Filas</span>
+              <KapiuaraDropdown
                 value={porPagina}
                 options={PAGE_SIZES}
                 onChange={filtro(setPorPagina)}
                 drop="up"
                 minWidth={80}
               />
-              <span className="capy-muted">{filtradas.length} personas</span>
+              <span className="kapiuara-muted">{filtradas.length} personas</span>
             </div>
             <div>
-              <span className="capy-muted">
+              <span className="kapiuara-muted">
                 Página <b>{paginaActual}</b> de {totalPag}
               </span>
-              <CapyButton
+              <KapiuaraButton
                 size="sm"
                 disabled={paginaActual <= 1}
                 icon={<ChevronLeft size={15} strokeWidth={2.2} />}
                 onClick={() => setPagina(paginaActual - 1)}
               >
                 Anterior
-              </CapyButton>
-              <CapyButton
+              </KapiuaraButton>
+              <KapiuaraButton
                 size="sm"
                 disabled={paginaActual >= totalPag}
                 onClick={() => setPagina(paginaActual + 1)}
               >
                 Siguiente <ChevronRight size={15} strokeWidth={2.2} />
-              </CapyButton>
+              </KapiuaraButton>
             </div>
           </div>
         )}

@@ -23,11 +23,11 @@ describe("linkAttrs", () => {
 
 describe("accessCardClasses", () => {
   it("defaults to primary tone", () => {
-    expect(accessCardClasses()).toBe("capy-accesscard capy-accesscard--primary");
+    expect(accessCardClasses()).toBe("kapiuara-accesscard kapiuara-accesscard--primary");
   });
   it("tone and className", () => {
     expect(accessCardClasses({ tone: "warning", className: "x" })).toBe(
-      "capy-accesscard capy-accesscard--warning x"
+      "kapiuara-accesscard kapiuara-accesscard--warning x"
     );
   });
 });

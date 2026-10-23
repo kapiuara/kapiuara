@@ -8,7 +8,7 @@ const fakeMatchMedia = (reduced: boolean) => (query: string) => ({
 
 const mountRoot = (motion?: "reduced") => {
   const root = document.createElement("div");
-  root.className = "capy-suave";
+  root.className = "kapiuara-suave";
   if (motion) root.setAttribute("data-motion", motion);
   const child = document.createElement("span");
   root.appendChild(child);
@@ -27,17 +27,17 @@ describe("prefersReducedMotion", () => {
     expect(prefersReducedMotion(child, fakeMatchMedia(false))).toBe(false);
   });
 
-  it('respeta data-motion="reduced" del .capy-suave ancestro aunque el SO no lo pida', () => {
+  it('respeta data-motion="reduced" del .kapiuara-suave ancestro aunque el SO no lo pida', () => {
     const { child } = mountRoot("reduced");
     expect(prefersReducedMotion(child, fakeMatchMedia(false))).toBe(true);
   });
 
-  it("sin elemento mira el primer .capy-suave del documento", () => {
+  it("sin elemento mira el primer .kapiuara-suave del documento", () => {
     mountRoot("reduced");
     expect(prefersReducedMotion(null, fakeMatchMedia(false))).toBe(true);
   });
 
-  it("sin .capy-suave ni preferencia del SO → false", () => {
+  it("sin .kapiuara-suave ni preferencia del SO → false", () => {
     expect(prefersReducedMotion(document.createElement("div"), fakeMatchMedia(false))).toBe(false);
   });
 

@@ -21,20 +21,22 @@ describe("resolveCollapsed", () => {
 
 describe("ctxPanelClasses", () => {
   it("lado izquierdo expandido por defecto", () => {
-    expect(ctxPanelClasses({})).toBe("capy-ctxpanel");
-    expect(ctxPanelClasses({ side: "left" })).toBe("capy-ctxpanel");
+    expect(ctxPanelClasses({})).toBe("kapiuara-ctxpanel");
+    expect(ctxPanelClasses({ side: "left" })).toBe("kapiuara-ctxpanel");
   });
   it("lado derecho agrega --right", () => {
-    expect(ctxPanelClasses({ side: "right" })).toBe("capy-ctxpanel capy-ctxpanel--right");
+    expect(ctxPanelClasses({ side: "right" })).toBe("kapiuara-ctxpanel kapiuara-ctxpanel--right");
   });
   it("plegado conserva la clase de lado (sin salto de order)", () => {
     expect(ctxPanelClasses({ side: "right", collapsed: true })).toBe(
-      "capy-ctxpanel capy-ctxpanel--right is-collapsed"
+      "kapiuara-ctxpanel kapiuara-ctxpanel--right is-collapsed"
     );
-    expect(ctxPanelClasses({ side: "left", collapsed: true })).toBe("capy-ctxpanel is-collapsed");
+    expect(ctxPanelClasses({ side: "left", collapsed: true })).toBe("kapiuara-ctxpanel is-collapsed");
   });
   it("agrega className al final", () => {
-    expect(ctxPanelClasses({ side: "right", className: "x" })).toBe("capy-ctxpanel capy-ctxpanel--right x");
+    expect(ctxPanelClasses({ side: "right", className: "x" })).toBe(
+      "kapiuara-ctxpanel kapiuara-ctxpanel--right x"
+    );
   });
 });
 
@@ -71,6 +73,6 @@ describe("resizing", () => {
     expect(stepCtxPanelWidth("left", 258, "Enter", 200, 420)).toBeNull();
   });
   it("is-resizing en las clases", () => {
-    expect(ctxPanelClasses({ resizing: true })).toBe("capy-ctxpanel is-resizing");
+    expect(ctxPanelClasses({ resizing: true })).toBe("kapiuara-ctxpanel is-resizing");
   });
 });

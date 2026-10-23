@@ -8,14 +8,14 @@ import {
   revealTarget,
   sameScrollEdges,
   scrollEdges,
-  type CapyScrollAxis,
+  type KapiuaraScrollAxis,
   type ScrollEdges,
   type ScrollMetrics
 } from "./scrollEdgesLogic";
 
 export type UseScrollEdgesOptions = {
   /** Eje que scrollea. Default `"x"`. */
-  axis?: CapyScrollAxis;
+  axis?: KapiuaraScrollAxis;
   /** Tolerancia (px) para decidir si un borde "tiene más". Default 1. */
   tolerance?: number;
   /** Fracción de la zona visible que avanza un page. Default 0.85. */
@@ -35,7 +35,7 @@ export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
   update: () => void;
 };
 
-const metricsOf = (el: HTMLElement, axis: CapyScrollAxis): ScrollMetrics =>
+const metricsOf = (el: HTMLElement, axis: KapiuaraScrollAxis): ScrollMetrics =>
   axis === "x"
     ? { position: el.scrollLeft, clientSize: el.clientWidth, scrollSize: el.scrollWidth }
     : { position: el.scrollTop, clientSize: el.clientHeight, scrollSize: el.scrollHeight };
@@ -43,7 +43,7 @@ const metricsOf = (el: HTMLElement, axis: CapyScrollAxis): ScrollMetrics =>
 const NONE: ScrollEdges = { start: false, end: false };
 
 /**
- * Detecta qué bordes de un scroller tienen más contenido (para el fade de `CapyScrollArea`) y
+ * Detecta qué bordes de un scroller tienen más contenido (para el fade de `KapiuaraScrollArea`) y
  * ofrece paginar y revelar un ítem. Recalcula con scroll/resize vía `onViewportChange` (uno por
  * frame) y con cambios de tamaño del contenedor y de sus hijos vía `ResizeObserver`; la primera
  * medición es sincrónica en el layout effect. Sólo LTR.

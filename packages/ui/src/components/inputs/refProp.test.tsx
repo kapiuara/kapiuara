@@ -1,15 +1,15 @@
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyButton } from "./CapyButton";
-import { CapyCheckbox } from "./CapyCheckbox";
-import { CapyCheckCard } from "./CapyCheckCard";
-import { CapyIconButton } from "./CapyIconButton";
-import { CapyInput } from "./CapyInput";
-import { CapyRadio } from "./CapyRadio";
-import { CapySlider } from "./CapySlider";
-import { CapySwitch } from "./CapySwitch";
-import { CapyTextarea } from "./CapyTextarea";
+import { KapiuaraButton } from "./KapiuaraButton";
+import { KapiuaraCheckbox } from "./KapiuaraCheckbox";
+import { KapiuaraCheckCard } from "./KapiuaraCheckCard";
+import { KapiuaraIconButton } from "./KapiuaraIconButton";
+import { KapiuaraInput } from "./KapiuaraInput";
+import { KapiuaraRadio } from "./KapiuaraRadio";
+import { KapiuaraSlider } from "./KapiuaraSlider";
+import { KapiuaraSwitch } from "./KapiuaraSwitch";
+import { KapiuaraTextarea } from "./KapiuaraTextarea";
 
 // `ref` es una prop común (React 19, sin envoltorio): llega al elemento nativo del control.
 describe("ref como prop (DOM)", () => {
@@ -18,8 +18,8 @@ describe("ref como prop (DOM)", () => {
     const icon = createRef<HTMLButtonElement>();
     renderSuave(
       <>
-        <CapyButton ref={button}>Guardar</CapyButton>
-        <CapyIconButton ref={icon} aria-label="Más acciones" />
+        <KapiuaraButton ref={button}>Guardar</KapiuaraButton>
+        <KapiuaraIconButton ref={icon} aria-label="Más acciones" />
       </>
     );
     expect(button.current).toBeInstanceOf(HTMLButtonElement);
@@ -27,15 +27,15 @@ describe("ref como prop (DOM)", () => {
     expect(icon.current).toHaveAccessibleName("Más acciones");
   });
 
-  it("CapyInput: <input> por defecto y <textarea> con multiline, también con adornos", () => {
+  it("KapiuaraInput: <input> por defecto y <textarea> con multiline, también con adornos", () => {
     const input = createRef<HTMLInputElement>();
     const adorned = createRef<HTMLInputElement>();
     const area = createRef<HTMLTextAreaElement>();
     renderSuave(
       <>
-        <CapyInput ref={input} aria-label="Nombre" />
-        <CapyInput ref={adorned} aria-label="Monto" prefix="$" />
-        <CapyInput ref={area} multiline aria-label="Notas" />
+        <KapiuaraInput ref={input} aria-label="Nombre" />
+        <KapiuaraInput ref={adorned} aria-label="Monto" prefix="$" />
+        <KapiuaraInput ref={area} multiline aria-label="Notas" />
       </>
     );
     expect(input.current).toBeInstanceOf(HTMLInputElement);
@@ -54,13 +54,13 @@ describe("ref como prop (DOM)", () => {
     let callbackNode: HTMLTextAreaElement | null = null;
     renderSuave(
       <>
-        <CapyTextarea ref={area} aria-label="Comentario" />
-        <CapyTextarea ref={(n) => void (callbackNode = n)} aria-label="Otro" />
-        <CapyCheckbox ref={check} label="Acepto" />
-        <CapyRadio ref={radio} label="Opción" />
-        <CapySwitch ref={sw} aria-label="Avisos" />
-        <CapyCheckCard ref={card} label="Tarjeta" checked={false} onChange={() => {}} />
-        <CapySlider ref={slider} aria-label="Volumen" value={10} onChange={() => {}} />
+        <KapiuaraTextarea ref={area} aria-label="Comentario" />
+        <KapiuaraTextarea ref={(n) => void (callbackNode = n)} aria-label="Otro" />
+        <KapiuaraCheckbox ref={check} label="Acepto" />
+        <KapiuaraRadio ref={radio} label="Opción" />
+        <KapiuaraSwitch ref={sw} aria-label="Avisos" />
+        <KapiuaraCheckCard ref={card} label="Tarjeta" checked={false} onChange={() => {}} />
+        <KapiuaraSlider ref={slider} aria-label="Volumen" value={10} onChange={() => {}} />
       </>
     );
     expect(area.current).toBeInstanceOf(HTMLTextAreaElement);
@@ -73,11 +73,11 @@ describe("ref como prop (DOM)", () => {
   });
 });
 
-describe("ref como prop: callback en CapyInput con adornos", () => {
+describe("ref como prop: callback en KapiuaraInput con adornos", () => {
   it("recibe el <input> al montar y null al desmontar", () => {
     const calls: Array<HTMLInputElement | null> = [];
     const { unmount } = renderSuave(
-      <CapyInput ref={(n: HTMLInputElement | null) => void calls.push(n)} aria-label="Monto" prefix="$" />
+      <KapiuaraInput ref={(n: HTMLInputElement | null) => void calls.push(n)} aria-label="Monto" prefix="$" />
     );
     expect(calls[0]).toBeInstanceOf(HTMLInputElement);
     expect(calls[0]).toHaveAccessibleName("Monto");

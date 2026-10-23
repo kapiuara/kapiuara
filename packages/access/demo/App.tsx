@@ -119,7 +119,7 @@ export function App() {
         ))}
       </aside>
       <main>
-        <h1>@capy/access</h1>
+        <h1>@kapiuara/access</h1>
         <PermissionProvider key={serialized} resolve={resolve}>
           <Results />
         </PermissionProvider>

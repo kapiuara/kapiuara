@@ -4,12 +4,12 @@ import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
 import { axe } from "../../test/axe";
 import { setMediaMatches } from "../../test/matchMedia";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyContextPanel, CapyContextSections } from "../navigation/CapyContextPanel";
-import { CapyPanelGroup } from "../navigation/CapyPanelGroup";
-import { CapyContextSlot } from "./CapyContextSlot";
-import { CapyPanelItem, CapyPanelList } from "./CapyPanelParts";
+import { KapiuaraContextPanel, KapiuaraContextSections } from "../navigation/KapiuaraContextPanel";
+import { KapiuaraPanelGroup } from "../navigation/KapiuaraPanelGroup";
+import { KapiuaraContextSlot } from "./KapiuaraContextSlot";
+import { KapiuaraPanelItem, KapiuaraPanelList } from "./KapiuaraPanelParts";
 
-const slot = () => document.querySelector(".capy-ctxslot")!;
+const slot = () => document.querySelector(".kapiuara-ctxslot")!;
 const tipOf = (button: HTMLElement) => document.getElementById(button.getAttribute("aria-describedby") ?? "");
 
 const Panel = (props: {
@@ -18,14 +18,14 @@ const Panel = (props: {
   collapsedMode?: "hidden" | "mini";
   onItem?: () => void;
 }) => (
-  <CapyContextSlot
+  <KapiuaraContextSlot
     title="Trámites"
     open={props.open ?? false}
     {...(props.onOpenChange ? { onOpenChange: props.onOpenChange } : {})}
     collapsedMode={props.collapsedMode ?? "mini"}
   >
-    <CapyPanelList>
-      <CapyPanelItem
+    <KapiuaraPanelList>
+      <KapiuaraPanelItem
         icon={<svg data-testid="ico" />}
         badge={22}
         badgeLabel="22 esperando tu acción"
@@ -33,10 +33,10 @@ const Panel = (props: {
         onClick={props.onItem}
       >
         Mi trabajo
-      </CapyPanelItem>
-      <CapyPanelItem>Urgentes</CapyPanelItem>
-    </CapyPanelList>
-    <CapyContextSections
+      </KapiuaraPanelItem>
+      <KapiuaraPanelItem>Urgentes</KapiuaraPanelItem>
+    </KapiuaraPanelList>
+    <KapiuaraContextSections
       sections={[
         {
           id: "r",
@@ -45,25 +45,25 @@ const Panel = (props: {
         }
       ]}
     />
-    <CapyPanelGroup
+    <KapiuaraPanelGroup
       label="Carpetas"
       icon={<svg />}
       badge="dot"
       badgeLabel="Hay novedades"
       items={[{ id: "u", label: "Urgentes" }]}
     />
-  </CapyContextSlot>
+  </KapiuaraContextSlot>
 );
 
 afterEach(() => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false })));
 
-describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
+describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
   it("plegado: tira de íconos; el nombre accesible conserva título y aviso, y el tooltip los muestra", async () => {
     const { container } = renderSuave(<Panel />);
     expect(slot()).toHaveClass("is-collapsed", "is-mini");
     const item = screen.getByRole("button", { name: "Mi trabajo 22 esperando tu acción" });
-    expect(item).toHaveClass("capy-ctxitem--mini");
-    expect(item.querySelector(".capy-navbadge--corner")).toHaveTextContent("22");
+    expect(item).toHaveClass("kapiuara-ctxitem--mini");
+    expect(item.querySelector(".kapiuara-navbadge--corner")).toHaveTextContent("22");
     expect(item).not.toHaveTextContent("›");
     expect(tipOf(item)).toHaveTextContent("Mi trabajo · 22 esperando tu acción");
     expect(await axe(container)).toHaveNoViolations();
@@ -72,10 +72,10 @@ describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
   it("sin ícono muestra la inicial; un reciente, sus iniciales", () => {
     renderSuave(<Panel />);
     expect(
-      screen.getByRole("button", { name: "Urgentes" }).querySelector(".capy-ctxitem__initial")
+      screen.getByRole("button", { name: "Urgentes" }).querySelector(".kapiuara-ctxitem__initial")
     ).toHaveTextContent("U");
     expect(
-      screen.getByRole("button", { name: "CERT-0001" }).querySelector(".capy-ctxitem__initial")
+      screen.getByRole("button", { name: "CERT-0001" }).querySelector(".kapiuara-ctxitem__initial")
     ).toHaveTextContent("LA");
   });
 
@@ -93,7 +93,7 @@ describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
   it("abierto, en modo hidden o en móvil, los ítems se dibujan normales", () => {
     const { rerender } = renderSuave(<Panel open />);
     expect(slot()).not.toHaveClass("is-mini");
-    expect(screen.getByRole("button", { name: /Mi trabajo/ })).not.toHaveClass("capy-ctxitem--mini");
+    expect(screen.getByRole("button", { name: /Mi trabajo/ })).not.toHaveClass("kapiuara-ctxitem--mini");
     rerender(<Panel collapsedMode="hidden" />);
     expect(slot()).not.toHaveClass("is-mini");
     act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true }));
@@ -101,11 +101,11 @@ describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
     expect(slot()).not.toHaveClass("is-mini");
   });
 
-  it("CapyContextPanel plegado en mini: botón de desplegar arriba y los ítems como íconos; tocar uno selecciona", async () => {
+  it("KapiuaraContextPanel plegado en mini: botón de desplegar arriba y los ítems como íconos; tocar uno selecciona", async () => {
     const onSelect = vi.fn();
     const onCollapsedChange = vi.fn();
     const { user, rerender } = renderSuave(
-      <CapyContextPanel
+      <KapiuaraContextPanel
         title="Personas"
         collapsed
         onCollapsedChange={onCollapsedChange}
@@ -116,14 +116,14 @@ describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
         ]}
       />
     );
-    const aside = document.querySelector(".capy-ctxpanel")!;
+    const aside = document.querySelector(".kapiuara-ctxpanel")!;
     expect(aside).toHaveClass("is-collapsed", "is-mini");
     expect(aside.firstElementChild).toHaveAccessibleName("Desplegar panel");
     await user.click(screen.getByRole("button", { name: "Alumnos 4 nuevos" }));
     expect(onSelect).toHaveBeenCalledWith("a");
     expect(onCollapsedChange).not.toHaveBeenCalled();
     rerender(
-      <CapyContextPanel
+      <KapiuaraContextPanel
         title="Personas"
         collapsed
         onCollapsedChange={onCollapsedChange}
@@ -136,16 +136,16 @@ describe('CapyContextSlot collapsedMode="mini" (DOM)', () => {
   it("un ítem enlace en mini es un <a> que navega solo (no llama a onSelect, igual que desplegado)", async () => {
     const onSelect = vi.fn();
     const { user } = renderSuave(
-      <CapyContextSlot title="Sistemas" open={false} collapsedMode="mini">
-        <CapyContextSections
+      <KapiuaraContextSlot title="Sistemas" open={false} collapsedMode="mini">
+        <KapiuaraContextSections
           onSelect={onSelect}
           sections={[{ id: "s", items: [{ id: "p", label: "Portal", href: "#portal", newTab: true }] }]}
         />
-      </CapyContextSlot>
+      </KapiuaraContextSlot>
     );
     const link = screen.getByRole("link", { name: "Portal (se abre en una pestaña nueva)" });
     expect(link).toHaveAttribute("href", "#portal");
-    expect(link).toHaveClass("capy-ctxitem--mini");
+    expect(link).toHaveClass("kapiuara-ctxitem--mini");
     await user.click(link);
     expect(onSelect).not.toHaveBeenCalled();
   });

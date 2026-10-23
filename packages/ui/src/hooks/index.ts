@@ -4,22 +4,22 @@ export { useGlobalRightClick } from "./useGlobalRightClick";
 export type { UseGlobalRightClickOptions } from "./useGlobalRightClick";
 export {
   FONTS,
-  CapyThemeContext,
+  KapiuaraThemeContext,
   DARK_SCHEME_QUERY,
   resolveTheme,
   themeStorageKeys,
   themeRootStyle,
-  useCapyTheme,
-  useCapyThemeState
-} from "./useCapyTheme";
+  useKapiuaraTheme,
+  useKapiuaraThemeState
+} from "./useKapiuaraTheme";
 export type {
-  CapyFontKey,
-  CapyMotion,
-  CapyTheme,
-  CapyThemePreference,
-  CapyThemeState,
-  CapyThemeStateOptions
-} from "./useCapyTheme";
+  KapiuaraFontKey,
+  KapiuaraMotion,
+  KapiuaraTheme,
+  KapiuaraThemePreference,
+  KapiuaraThemeState,
+  KapiuaraThemeStateOptions
+} from "./useKapiuaraTheme";
 export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
 export { clampMenuPosition } from "./rightClick";
 
@@ -79,7 +79,7 @@ export {
   fileNameFromUrl,
   formatFileSize
 } from "./downloadLogic";
-export type { CapyFileKind } from "./downloadLogic";
+export type { KapiuaraFileKind } from "./downloadLogic";
 export { formatDate, formatRelativeTime, isoDateTime } from "./dateFormat";
 
 export { useScrollEdges } from "./useScrollEdges";
@@ -94,4 +94,4 @@ export {
   sameScrollEdges,
   scrollEdges
 } from "./scrollEdgesLogic";
-export type { CapyScrollAxis, ScrollEdges, ScrollMetrics } from "./scrollEdgesLogic";
+export type { KapiuaraScrollAxis, ScrollEdges, ScrollMetrics } from "./scrollEdgesLogic";

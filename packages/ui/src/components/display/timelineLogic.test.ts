@@ -3,10 +3,10 @@ import { showConnector, timelineDotClass } from "./timelineLogic";
 
 describe("timelineDotClass", () => {
   it("default primary", () => {
-    expect(timelineDotClass()).toBe("capy-tl-dot capy-timeline__dot--primary");
+    expect(timelineDotClass()).toBe("kapiuara-tl-dot kapiuara-timeline__dot--primary");
   });
   it("tono explícito", () => {
-    expect(timelineDotClass("danger")).toBe("capy-tl-dot capy-timeline__dot--danger");
+    expect(timelineDotClass("danger")).toBe("kapiuara-tl-dot kapiuara-timeline__dot--danger");
   });
 });
 

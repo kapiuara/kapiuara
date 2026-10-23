@@ -1,4 +1,4 @@
-// Lógica pura de CapyTable (sin React): se testea acá, no en el markup.
+// Lógica pura de KapiuaraTable (sin React): se testea acá, no en el markup.
 
 /** Ancho de la columna de checkboxes (px). Las columnas sticky arrancan después de ésta. */
 export const CHECKBOX_COL_WIDTH = 46;
@@ -90,8 +90,8 @@ export const nextScrollWindow = (
 
 /* ---------- Paginación ---------- */
 
-export type CapyPaginationInput = { page: number; pageSize: number; total: number };
-export type CapyPaginationInfo = {
+export type KapiuaraPaginationInput = { page: number; pageSize: number; total: number };
+export type KapiuaraPaginationInfo = {
   totalPages: number;
   from: number;
   to: number;
@@ -101,7 +101,11 @@ export type CapyPaginationInfo = {
 };
 
 /** Datos del footer de paginación (páginas desde 1). La página se acota al rango válido. */
-export const computePagination = ({ page, pageSize, total }: CapyPaginationInput): CapyPaginationInfo => {
+export const computePagination = ({
+  page,
+  pageSize,
+  total
+}: KapiuaraPaginationInput): KapiuaraPaginationInfo => {
   const size = Math.max(1, pageSize);
   const totalPages = Math.max(1, Math.ceil(total / size));
   const clamped = Math.min(Math.max(1, page), totalPages);
@@ -112,17 +116,17 @@ export const computePagination = ({ page, pageSize, total }: CapyPaginationInput
 
 /* ---------- Sorting ---------- */
 
-export type CapyTableSortDirection = "asc" | "desc";
-export type CapyTableSortState = { key: string; direction: CapyTableSortDirection };
-export type CapyTableSortValue = string | number | boolean | Date | null | undefined;
+export type KapiuaraTableSortDirection = "asc" | "desc";
+export type KapiuaraTableSortState = { key: string; direction: KapiuaraTableSortDirection };
+export type KapiuaraTableSortValue = string | number | boolean | Date | null | undefined;
 
-const isNullish = (v: CapyTableSortValue): v is null | undefined =>
+const isNullish = (v: KapiuaraTableSortValue): v is null | undefined =>
   v === null ||
   v === undefined ||
   (typeof v === "number" && Number.isNaN(v)) ||
   (v instanceof Date && Number.isNaN(v.getTime()));
 
-const toComparable = (v: Exclude<CapyTableSortValue, null | undefined>): number | string => {
+const toComparable = (v: Exclude<KapiuaraTableSortValue, null | undefined>): number | string => {
   if (v instanceof Date) return v.getTime();
   if (typeof v === "boolean") return v ? 1 : 0;
   return v;
@@ -152,16 +156,16 @@ export const safeLocale = (locale?: string): string | undefined => {
 };
 
 export const compareSortValues = (
-  a: CapyTableSortValue,
-  b: CapyTableSortValue,
-  direction: CapyTableSortDirection = "asc",
+  a: KapiuaraTableSortValue,
+  b: KapiuaraTableSortValue,
+  direction: KapiuaraTableSortDirection = "asc",
   locale?: string
 ): number => {
   const an = isNullish(a);
   const bn = isNullish(b);
   if (an || bn) return an && bn ? 0 : an ? 1 : -1;
-  const x = toComparable(a as Exclude<CapyTableSortValue, null | undefined>);
-  const y = toComparable(b as Exclude<CapyTableSortValue, null | undefined>);
+  const x = toComparable(a as Exclude<KapiuaraTableSortValue, null | undefined>);
+  const y = toComparable(b as Exclude<KapiuaraTableSortValue, null | undefined>);
   let r: number;
   if (typeof x === "number" && typeof y === "number") r = x - y;
   else r = String(x).localeCompare(String(y), safeLocale(locale), { numeric: true, sensitivity: "base" });
@@ -171,8 +175,8 @@ export const compareSortValues = (
 /** Ordena sin mutar y de forma estable (empates conservan el orden original). */
 export const sortRows = <R>(
   rows: ReadonlyArray<R>,
-  getValue: (row: R) => CapyTableSortValue,
-  direction: CapyTableSortDirection,
+  getValue: (row: R) => KapiuaraTableSortValue,
+  direction: KapiuaraTableSortDirection,
   locale?: string
 ): R[] => {
   const loc = safeLocale(locale);
@@ -182,11 +186,11 @@ export const sortRows = <R>(
     .map((p) => p.row);
 };
 
-/** Lo que `sortRowsByColumn` necesita de una columna (subconjunto de `CapyTableColumn`). */
-export type CapyTableSortColumn<R> = {
+/** Lo que `sortRowsByColumn` necesita de una columna (subconjunto de `KapiuaraTableColumn`). */
+export type KapiuaraTableSortColumn<R> = {
   key: string;
   sortable?: boolean | undefined;
-  sortValue?: ((row: R) => CapyTableSortValue) | undefined;
+  sortValue?: ((row: R) => KapiuaraTableSortValue) | undefined;
 };
 
 /**
@@ -195,20 +199,20 @@ export type CapyTableSortColumn<R> = {
  * filas (misma referencia). Para paginar del lado del cliente con `manualSort`:
  * `paginateRows(sortRowsByColumn(rows, columns, sort), page, pageSize)`.
  */
-/** Valor crudo de una celda (`row[key]`). Una sola fuente para el orden, el CSV y el render de CapyTable. */
+/** Valor crudo de una celda (`row[key]`). Una sola fuente para el orden, el CSV y el render de KapiuaraTable. */
 export const readCell = (row: unknown, key: string): unknown => (row as Record<string, unknown>)[key];
 
 export const sortRowsByColumn = <R>(
   rows: ReadonlyArray<R>,
-  columns: ReadonlyArray<CapyTableSortColumn<R>>,
-  sort: CapyTableSortState | null | undefined,
+  columns: ReadonlyArray<KapiuaraTableSortColumn<R>>,
+  sort: KapiuaraTableSortState | null | undefined,
   locale?: string
 ): ReadonlyArray<R> => {
   if (!sort) return rows;
   const col = columns.find((c) => c.key === sort.key);
   if (!col || !col.sortable) return rows;
-  const getValue = (r: R): CapyTableSortValue =>
-    col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as CapyTableSortValue);
+  const getValue = (r: R): KapiuaraTableSortValue =>
+    col.sortValue ? col.sortValue(r) : (readCell(r, col.key) as KapiuaraTableSortValue);
   return sortRows(rows, getValue, sort.direction, locale);
 };
 
@@ -220,9 +224,9 @@ export const paginateRows = <R>(rows: ReadonlyArray<R>, page: number, pageSize: 
 
 /** Ciclo del click en un header: sin orden → asc → desc → sin orden. Otra columna arranca en asc. */
 export const nextSortState = (
-  current: CapyTableSortState | null | undefined,
+  current: KapiuaraTableSortState | null | undefined,
   key: string
-): CapyTableSortState | null => {
+): KapiuaraTableSortState | null => {
   if (!current || current.key !== key) return { key, direction: "asc" };
   return current.direction === "asc" ? { key, direction: "desc" } : null;
 };
@@ -284,19 +288,19 @@ export const applyRangeSelection = <K>(
 /* ---------- Visibilidad de columnas ---------- */
 
 /** Mapa `key → mostrada`. Una clave ausente cuenta como visible. */
-export type CapyTableColumnVisibility = Record<string, boolean>;
+export type KapiuaraTableColumnVisibility = Record<string, boolean>;
 
 /** Columnas que se muestran: todas salvo las marcadas explícitamente con `false`. */
 export const visibleColumnsOf = <C extends { key: string }>(
   columns: ReadonlyArray<C>,
-  visibility: Readonly<CapyTableColumnVisibility> | undefined
+  visibility: Readonly<KapiuaraTableColumnVisibility> | undefined
 ): C[] => columns.filter((c) => visibility?.[c.key] !== false);
 
 /** Invierte la visibilidad de una columna sin mutar (ausente = visible → pasa a oculta). */
 export const toggleColumnVisibility = (
-  visibility: Readonly<CapyTableColumnVisibility> | undefined,
+  visibility: Readonly<KapiuaraTableColumnVisibility> | undefined,
   key: string
-): CapyTableColumnVisibility => ({ ...visibility, [key]: visibility?.[key] === false });
+): KapiuaraTableColumnVisibility => ({ ...visibility, [key]: visibility?.[key] === false });
 
 /* ---------- Redimensionado de columnas ---------- */
 
@@ -305,7 +309,7 @@ export const DEFAULT_MIN_COLUMN_WIDTH = 60;
 /** Paso de las flechas del handle de redimensionado (px). */
 export const RESIZE_KEY_STEP = 16;
 
-export type CapyTableColumnWidths = Record<string, number>;
+export type KapiuaraTableColumnWidths = Record<string, number>;
 
 /** Acota un ancho al mínimo (redondeado a px enteros). */
 export const clampColumnWidth = (width: number, min = DEFAULT_MIN_COLUMN_WIDTH): number =>
@@ -314,17 +318,17 @@ export const clampColumnWidth = (width: number, min = DEFAULT_MIN_COLUMN_WIDTH):
 /** Ancho efectivo: el override del usuario gana sobre el `width` declarado. */
 export const effectiveColumnWidth = (
   column: { key: string; width?: number },
-  widths: Readonly<CapyTableColumnWidths> | undefined
+  widths: Readonly<KapiuaraTableColumnWidths> | undefined
 ): number | undefined => widths?.[column.key] ?? column.width;
 
 /** Mapa de anchos resultante de arrastrar `deltaPx` desde `startWidth`. No muta. */
 export const resizeColumn = (
-  widths: Readonly<CapyTableColumnWidths> | undefined,
+  widths: Readonly<KapiuaraTableColumnWidths> | undefined,
   key: string,
   startWidth: number,
   deltaPx: number,
   min = DEFAULT_MIN_COLUMN_WIDTH
-): CapyTableColumnWidths => ({ ...widths, [key]: clampColumnWidth(startWidth + deltaPx, min) });
+): KapiuaraTableColumnWidths => ({ ...widths, [key]: clampColumnWidth(startWidth + deltaPx, min) });
 
 /* ---------- Filtro de la tabla ---------- */
 
@@ -364,10 +368,11 @@ export const filterRows = <R>(
 };
 
 /** Filtro de la tabla: texto y columna donde buscar (`null` = todas). */
-export type CapyTableFilterState = { text: string; column: string | null };
+export type KapiuaraTableFilterState = { text: string; column: string | null };
 
 /** Hay filtro si el texto tiene al menos un término. */
-export const isFilterActive = (filter: CapyTableFilterState): boolean => filterTerms(filter.text).length > 0;
+export const isFilterActive = (filter: KapiuaraTableFilterState): boolean =>
+  filterTerms(filter.text).length > 0;
 
 /**
  * Columnas donde busca el filtro: la elegida si existe y es filtrable; si no (o con `null`), todas

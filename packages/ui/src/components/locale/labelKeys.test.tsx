@@ -2,20 +2,20 @@ import { screen } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it } from "vitest";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyAccessCard } from "../layout/CapyAccessCard";
-import { CapyRail } from "../layout/CapyRail";
-import { CapyContextPanel } from "../navigation/CapyContextPanel";
-import { CapyPanelGroup } from "../navigation/CapyPanelGroup";
-import { CapyWizard } from "../navigation/CapyWizard";
-import { CapyFab } from "../feedback/CapyFab";
-import { CapyRating } from "../inputs/CapyRating";
-import { CapyCuitInput } from "../inputs/CapyMaskedInput";
-import { CapyFileUpload } from "../inputs/CapyFileUpload";
+import { KapiuaraAccessCard } from "../layout/KapiuaraAccessCard";
+import { KapiuaraRail } from "../layout/KapiuaraRail";
+import { KapiuaraContextPanel } from "../navigation/KapiuaraContextPanel";
+import { KapiuaraPanelGroup } from "../navigation/KapiuaraPanelGroup";
+import { KapiuaraWizard } from "../navigation/KapiuaraWizard";
+import { KapiuaraFab } from "../feedback/KapiuaraFab";
+import { KapiuaraRating } from "../inputs/KapiuaraRating";
+import { KapiuaraCuitInput } from "../inputs/KapiuaraMaskedInput";
+import { KapiuaraFileUpload } from "../inputs/KapiuaraFileUpload";
 import { isValidCuit } from "../inputs/maskLogic";
-import { CapyLocaleProvider } from "./CapyLocaleProvider";
-import type { CapyLabelOverrides } from "./labelRegistry";
+import { KapiuaraLocaleProvider } from "./KapiuaraLocaleProvider";
+import type { KapiuaraLabelOverrides } from "./labelRegistry";
 
-const EN: CapyLabelOverrides = {
+const EN: KapiuaraLabelOverrides = {
   link: { newTab: "(opens in a new tab)" },
   wizard: { cancel: "Cancel", next: "Next" },
   fab: { action: "Action" },
@@ -26,9 +26,9 @@ const EN: CapyLabelOverrides = {
 
 const inEn = (node: ReactNode) =>
   renderSuave(
-    <CapyLocaleProvider locale="en" labels={EN}>
+    <KapiuaraLocaleProvider locale="en" labels={EN}>
       {node}
-    </CapyLocaleProvider>
+    </KapiuaraLocaleProvider>
   );
 
 const LINK = { id: "a", label: "A", href: "/a", newTab: true };
@@ -39,13 +39,19 @@ const BAD_CUIT = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"]
 
 describe("shared `link` key: the new-tab hint", () => {
   const cases: [string, (labels?: { newTab?: string }) => ReactElement][] = [
-    ["CapyPanelGroup", (labels) => <CapyPanelGroup label="G" defaultOpen items={[LINK]} labels={labels} />],
     [
-      "CapyContextPanel",
-      (labels) => <CapyContextPanel title="T" sections={[{ id: "s", items: [LINK] }]} labels={labels} />
+      "KapiuaraPanelGroup",
+      (labels) => <KapiuaraPanelGroup label="G" defaultOpen items={[LINK]} labels={labels} />
     ],
-    ["CapyRail", (labels) => <CapyRail items={[{ ...LINK, icon: null }]} labels={labels} />],
-    ["CapyAccessCard", (labels) => <CapyAccessCard icon={null} title="A" href="/a" newTab labels={labels} />]
+    [
+      "KapiuaraContextPanel",
+      (labels) => <KapiuaraContextPanel title="T" sections={[{ id: "s", items: [LINK] }]} labels={labels} />
+    ],
+    ["KapiuaraRail", (labels) => <KapiuaraRail items={[{ ...LINK, icon: null }]} labels={labels} />],
+    [
+      "KapiuaraAccessCard",
+      (labels) => <KapiuaraAccessCard icon={null} title="A" href="/a" newTab labels={labels} />
+    ]
   ];
 
   it.each(cases)("%s: Spanish default, provider override, prop wins", (_name, render) => {
@@ -68,29 +74,29 @@ describe("components with new label keys", () => {
     { title: "Dos", content: "2" }
   ];
 
-  it("CapyWizard: labels from the provider; the old props still win", () => {
-    const { unmount } = inEn(<CapyWizard steps={steps} />);
+  it("KapiuaraWizard: labels from the provider; the old props still win", () => {
+    const { unmount } = inEn(<KapiuaraWizard steps={steps} />);
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Next/ })).toBeInTheDocument();
     unmount();
 
-    inEn(<CapyWizard steps={steps} cancelLabel="Salir" labels={{ next: "Seguir" }} />);
+    inEn(<KapiuaraWizard steps={steps} cancelLabel="Salir" labels={{ next: "Seguir" }} />);
     expect(screen.getByRole("button", { name: "Salir" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Seguir/ })).toBeInTheDocument();
   });
 
-  it("CapyWizard: Spanish defaults without provider", () => {
-    renderSuave(<CapyWizard steps={steps} />);
+  it("KapiuaraWizard: Spanish defaults without provider", () => {
+    renderSuave(<KapiuaraWizard steps={steps} />);
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Siguiente/ })).toBeInTheDocument();
   });
 
-  it("CapyWizard: back and finish from the provider; backLabel/finishLabel win", async () => {
-    const EN_WZ: CapyLabelOverrides = { wizard: { back: "Back", finish: "Finish", next: "Next" } };
+  it("KapiuaraWizard: back and finish from the provider; backLabel/finishLabel win", async () => {
+    const EN_WZ: KapiuaraLabelOverrides = { wizard: { back: "Back", finish: "Finish", next: "Next" } };
     const first = renderSuave(
-      <CapyLocaleProvider labels={EN_WZ}>
-        <CapyWizard steps={steps} />
-      </CapyLocaleProvider>
+      <KapiuaraLocaleProvider labels={EN_WZ}>
+        <KapiuaraWizard steps={steps} />
+      </KapiuaraLocaleProvider>
     );
     await first.user.click(screen.getByRole("button", { name: /Next/ }));
     expect(screen.getByRole("button", { name: /Back/ })).toBeInTheDocument();
@@ -98,75 +104,75 @@ describe("components with new label keys", () => {
     first.unmount();
 
     const second = renderSuave(
-      <CapyLocaleProvider labels={EN_WZ}>
-        <CapyWizard steps={steps} defaultStep={1} backLabel="Volver" finishLabel="Listo" />
-      </CapyLocaleProvider>
+      <KapiuaraLocaleProvider labels={EN_WZ}>
+        <KapiuaraWizard steps={steps} defaultStep={1} backLabel="Volver" finishLabel="Listo" />
+      </KapiuaraLocaleProvider>
     );
     expect(screen.getByRole("button", { name: /Volver/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Listo" })).toBeInTheDocument();
     second.unmount();
   });
 
-  it("CapyWizard: an explicit null label renders nothing (no fallback to labels)", () => {
+  it("KapiuaraWizard: an explicit null label renders nothing (no fallback to labels)", () => {
     const { container, unmount } = renderSuave(
-      <CapyWizard steps={steps} nextLabel={null} cancelLabel={null} />
+      <KapiuaraWizard steps={steps} nextLabel={null} cancelLabel={null} />
     );
-    const [cancel, next] = Array.from(container.querySelectorAll(".capy-wz__nav button"));
+    const [cancel, next] = Array.from(container.querySelectorAll(".kapiuara-wz__nav button"));
     expect(cancel).toHaveTextContent(/^$/);
     expect(next).toHaveTextContent(/^$/);
     unmount();
 
     const last = renderSuave(
-      <CapyWizard steps={steps} defaultStep={1} backLabel={null} finishLabel={null} />
+      <KapiuaraWizard steps={steps} defaultStep={1} backLabel={null} finishLabel={null} />
     );
-    expect(last.container.querySelector(".capy-wz__nav")).toHaveTextContent(/^$/);
+    expect(last.container.querySelector(".kapiuara-wz__nav")).toHaveTextContent(/^$/);
   });
 
-  it("CapyFab: accessible name from the provider; `label` wins", () => {
-    const { unmount } = inEn(<CapyFab />);
+  it("KapiuaraFab: accessible name from the provider; `label` wins", () => {
+    const { unmount } = inEn(<KapiuaraFab />);
     expect(screen.getByRole("button", { name: "Action" })).toBeInTheDocument();
     unmount();
-    inEn(<CapyFab label="Nuevo" />);
+    inEn(<KapiuaraFab label="Nuevo" />);
     expect(screen.getByRole("button", { name: "Nuevo" })).toBeInTheDocument();
   });
 
-  it("CapyRating: name and value text localized; `aria-label` wins", () => {
-    const { unmount } = inEn(<CapyRating value={3} />);
+  it("KapiuaraRating: name and value text localized; `aria-label` wins", () => {
+    const { unmount } = inEn(<KapiuaraRating value={3} />);
     expect(screen.getByRole("img", { name: "Rating: 3 of 5" })).toBeInTheDocument();
     unmount();
-    inEn(<CapyRating value={2} onChange={() => {}} aria-label="Score" />);
+    inEn(<KapiuaraRating value={2} onChange={() => {}} aria-label="Score" />);
     const slider = screen.getByRole("slider", { name: "Score" });
     expect(slider).toHaveAttribute("aria-valuetext", "2 of 5");
   });
 
-  it("CapyRating: Spanish default", () => {
-    renderSuave(<CapyRating value={3} />);
+  it("KapiuaraRating: Spanish default", () => {
+    renderSuave(<KapiuaraRating value={3} />);
     expect(screen.getByRole("img", { name: "Calificación: 3 de 5" })).toBeInTheDocument();
   });
 
-  it("CapyCuitInput: invalid message from the provider; `invalidMessage` wins; neutral default", () => {
-    const first = renderSuave(<CapyCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
+  it("KapiuaraCuitInput: invalid message from the provider; `invalidMessage` wins; neutral default", () => {
+    const first = renderSuave(<KapiuaraCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
     expect(screen.getByText("CUIT inválido: revisa el dígito verificador")).toBeInTheDocument();
     first.unmount();
-    const en = inEn(<CapyCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
+    const en = inEn(<KapiuaraCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
     expect(screen.getByText("Invalid CUIT")).toBeInTheDocument();
     en.unmount();
-    inEn(<CapyCuitInput label="CUIT" defaultValue={BAD_CUIT} invalidMessage="Revisar" />);
+    inEn(<KapiuaraCuitInput label="CUIT" defaultValue={BAD_CUIT} invalidMessage="Revisar" />);
     expect(screen.getByText("Revisar")).toBeInTheDocument();
   });
 
-  it("CapyRail: navigation name from the provider; `aria-label` wins", () => {
-    const { unmount } = inEn(<CapyRail items={[]} />);
+  it("KapiuaraRail: navigation name from the provider; `aria-label` wins", () => {
+    const { unmount } = inEn(<KapiuaraRail items={[]} />);
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeInTheDocument();
     unmount();
-    inEn(<CapyRail items={[]} aria-label="Sistemas" />);
+    inEn(<KapiuaraRail items={[]} aria-label="Sistemas" />);
     expect(screen.getByRole("navigation", { name: "Sistemas" })).toBeInTheDocument();
   });
 });
 
 describe("neutral Spanish defaults (no voseo)", () => {
-  it("CapyFileUpload", () => {
-    renderSuave(<CapyFileUpload onChange={() => {}} />);
+  it("KapiuaraFileUpload", () => {
+    renderSuave(<KapiuaraFileUpload onChange={() => {}} />);
     expect(screen.getByText(/Arrastra archivos o/)).toBeInTheDocument();
     expect(screen.getByText("elige")).toBeInTheDocument();
   });

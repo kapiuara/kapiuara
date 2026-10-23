@@ -1,8 +1,8 @@
 // Cambio de nombre de la marca (lógica pura). El nombre de trabajo es provisorio: todo el repo lo escribe
-// solo en tres formas (`capy`, `Capy`, `CAPY`), así un renombre es un reemplazo mecánico que conserva la forma.
+// solo en tres formas (`kapiuara`, `Kapiuara`, `KAPIUARA`), así un renombre es un reemplazo mecánico que conserva la forma.
 
 /** Nombre actual de la marca, en minúsculas. El script de renombre lo actualiza junto con el resto. */
-export const BRAND = "capy";
+export const BRAND = "kapiuara";
 
 /** Nombres ajenos que contienen la marca (productos de terceros citados en la documentación): no se tocan. */
 export const THIRD_PARTY = ["Capy.ai", "HappyCapy"];
@@ -10,7 +10,7 @@ export const THIRD_PARTY = ["Capy.ai", "HappyCapy"];
 /** Un nombre nuevo válido: minúsculas, empieza con letra, sin separadores (sirve de scope, prefijo y clase CSS). */
 export const isValidBrand = (name) => /^[a-z][a-z0-9]*$/.test(name);
 
-/** Las tres formas de un nombre: `capy` / `Capy` / `CAPY`. */
+/** Las tres formas de un nombre: `kapiuara` / `Kapiuara` / `KAPIUARA`. */
 export const brandForms = (name) => ({
   lower: name,
   pascal: name.charAt(0).toUpperCase() + name.slice(1),
@@ -51,5 +51,5 @@ export const renameBrand = (text, from, to) => {
   return { text: restore(out), count };
 };
 
-/** Ruta con cada segmento renombrado (`CapyTable.tsx` → `AcmeTable.tsx`). */
+/** Ruta con cada segmento renombrado (`KapiuaraTable.tsx` → `AcmeTable.tsx`). */
 export const renamePath = (path, from, to) => renameBrand(path, from, to).text;

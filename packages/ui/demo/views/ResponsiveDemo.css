@@ -2,30 +2,30 @@
 .rd-picker {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--capy-space-2);
-  padding: var(--capy-space-2);
-  border: 1px solid var(--capy-border);
-  border-radius: var(--capy-radius-md);
-  background: var(--capy-bg);
+  gap: var(--kapiuara-space-2);
+  padding: var(--kapiuara-space-2);
+  border: 1px solid var(--kapiuara-border);
+  border-radius: var(--kapiuara-radius-md);
+  background: var(--kapiuara-bg);
   align-self: flex-start;
 }
 .rd-picker__opt {
-  padding: var(--capy-space-3) var(--capy-space-6);
+  padding: var(--kapiuara-space-3) var(--kapiuara-space-6);
   border: 0;
-  border-radius: var(--capy-radius-inner);
+  border-radius: var(--kapiuara-radius-inner);
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: var(--capy-fs-base);
+  font-size: var(--kapiuara-fs-base);
   cursor: pointer;
 }
 .rd-picker__opt[data-active] {
-  background: var(--capy-primary);
-  color: var(--capy-primary-fg);
+  background: var(--kapiuara-primary);
+  color: var(--kapiuara-primary-fg);
 }
 .rd-note {
   margin: 0;
-  font-size: var(--capy-fs-base);
+  font-size: var(--kapiuara-fs-base);
   opacity: 0.75;
 }
 
@@ -33,10 +33,10 @@
 .rd-stage {
   display: flex;
   justify-content: center;
-  padding: var(--capy-space-8);
-  border-radius: var(--capy-radius-lg);
-  background: var(--capy-bg);
-  border: 1px dashed var(--capy-border);
+  padding: var(--kapiuara-space-8);
+  border-radius: var(--kapiuara-radius-lg);
+  background: var(--kapiuara-bg);
+  border: 1px dashed var(--kapiuara-border);
   overflow: hidden;
 }
 .rd-frame {
@@ -44,9 +44,9 @@
   container-name: rdframe;
   width: 100%;
   min-width: 0;
-  border: 2px solid var(--capy-border);
+  border: 2px solid var(--kapiuara-border);
   border-radius: 18px;
-  background: var(--capy-card);
+  background: var(--kapiuara-card);
   overflow: hidden;
   transition: max-width 0.25s ease;
 }
@@ -55,20 +55,20 @@
 .rd-app {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-8);
-  padding: var(--capy-space-8);
+  gap: var(--kapiuara-space-8);
+  padding: var(--kapiuara-space-8);
 }
 .rd-app__head {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--capy-space-6);
+  gap: var(--kapiuara-space-6);
 }
 .rd-app__title {
   margin: 0;
   font-size: 18px;
 }
-.capy-suave .rd-stats.rd-stats {
+.kapiuara-suave .rd-stats.rd-stats {
   grid-template-columns: 1fr;
 }
 .rd-data__table {
@@ -77,7 +77,7 @@
 .rd-data__cards {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -85,34 +85,34 @@
 .rd-card {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-2);
-  padding: var(--capy-space-6);
-  border: 1px solid var(--capy-border);
-  border-radius: var(--capy-radius-md);
+  gap: var(--kapiuara-space-2);
+  padding: var(--kapiuara-space-6);
+  border: 1px solid var(--kapiuara-border);
+  border-radius: var(--kapiuara-radius-md);
 }
 .rd-card__row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
 }
 .rd-form {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--capy-space-6);
+  gap: var(--kapiuara-space-6);
 }
 
 /* Tablet: 2 columnas de KPIs, tabla visible, formulario en fila. */
 @container rdframe (min-width: 600px) {
   .rd-app {
-    padding: var(--capy-space-12);
+    padding: var(--kapiuara-space-12);
   }
   .rd-app__head {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
-  .capy-suave .rd-stats.rd-stats {
+  .kapiuara-suave .rd-stats.rd-stats {
     grid-template-columns: repeat(2, 1fr);
   }
   .rd-data__table {
@@ -128,7 +128,7 @@
 
 /* Notebook: 4 columnas de KPIs. */
 @container rdframe (min-width: 960px) {
-  .capy-suave .rd-stats.rd-stats {
+  .kapiuara-suave .rd-stats.rd-stats {
     grid-template-columns: repeat(4, 1fr);
   }
 }
@@ -136,9 +136,9 @@
 /* Marco del demo de container queries de Card/Grid/PageHeader. */
 .rd-cq {
   display: grid;
-  gap: var(--capy-space-6);
-  padding-bottom: var(--capy-space-8);
+  gap: var(--kapiuara-space-6);
+  padding-bottom: var(--kapiuara-space-8);
 }
-.rd-cq > .capy-gridx-cq {
-  padding: 0 var(--capy-space-8);
+.rd-cq > .kapiuara-gridx-cq {
+  padding: 0 var(--kapiuara-space-8);
 }

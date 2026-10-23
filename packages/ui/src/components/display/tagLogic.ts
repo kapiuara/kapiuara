@@ -1,11 +1,11 @@
-// Lógica pura de CapyTag (sin React): se testea acá, no en el markup.
+// Lógica pura de KapiuaraTag (sin React): se testea acá, no en el markup.
 
-export type CapyTagTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
-export type CapyTagSize = "sm" | "md";
+export type KapiuaraTagTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
+export type KapiuaraTagSize = "sm" | "md";
 
-export type CapyTagClassesInput = {
-  tone?: CapyTagTone | undefined;
-  size?: CapyTagSize | undefined;
+export type KapiuaraTagClassesInput = {
+  tone?: KapiuaraTagTone | undefined;
+  size?: KapiuaraTagSize | undefined;
   /** Tiene botón de quitar: reserva el espacio del borde derecho. */
   removable?: boolean | undefined;
   className?: string | undefined;
@@ -17,12 +17,12 @@ export const tagClasses = ({
   size = "md",
   removable = false,
   className = ""
-}: CapyTagClassesInput = {}): string =>
+}: KapiuaraTagClassesInput = {}): string =>
   [
-    "capy-tag",
-    `capy-tag--${tone}`,
-    size !== "md" && `capy-tag--${size}`,
-    removable && "capy-tag--removable",
+    "kapiuara-tag",
+    `kapiuara-tag--${tone}`,
+    size !== "md" && `kapiuara-tag--${size}`,
+    removable && "kapiuara-tag--removable",
     className
   ]
     .filter(Boolean)
