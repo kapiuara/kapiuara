@@ -1,0 +1,185 @@
+/* KapiNotificationBell: campana con badge de no leídas y panel de notificaciones. */
+.kapi {
+  .kapi-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--kapi-tap);
+    height: var(--kapi-tap);
+    padding: 0;
+    border: 0;
+    border-radius: var(--kapi-radius-pill);
+    background: transparent;
+    color: var(--kapi-ink-2);
+    cursor: pointer;
+    transition: background var(--kapi-dur-fast) ease;
+  }
+  .kapi-bell:hover,
+  .kapi-bell[aria-expanded="true"] {
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-bell:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+  .kapi-bell__badge {
+    position: absolute;
+    top: var(--kapi-space-1);
+    right: var(--kapi-space-1);
+    min-width: 18px;
+    padding: 1px 5px;
+    box-sizing: border-box;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-danger);
+    color: var(--kapi-danger-fg);
+    box-shadow: 0 0 0 2px var(--kapi-card);
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .kapi-bell__panel {
+    position: fixed;
+    z-index: var(--kapi-z-popover);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    max-width: calc(100vw - 16px);
+    max-height: min(480px, calc(100dvh - 16px));
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    box-shadow: var(--kapi-shadow-pop);
+    overflow: hidden;
+    animation: kapi-fade var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-bell__panel:focus {
+    outline: none;
+  }
+  .kapi-bell__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-4);
+    padding: var(--kapi-space-6) var(--kapi-space-7);
+    border-bottom: 1px solid var(--kapi-divider);
+  }
+  .kapi-bell__title {
+    margin: 0;
+    font-size: var(--kapi-fs-md);
+    font-weight: 800;
+  }
+  .kapi-bell__link {
+    padding: var(--kapi-space-1) var(--kapi-space-2);
+    border: 0;
+    border-radius: var(--kapi-radius-sm);
+    background: transparent;
+    color: var(--kapi-primary-ink);
+    font: inherit;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kapi-bell__link:hover {
+    text-decoration: underline;
+  }
+  .kapi-bell__link:focus-visible,
+  .kapi-bell__item:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-bell__list {
+    margin: 0;
+    padding: var(--kapi-space-2);
+    list-style: none;
+    overflow-y: auto;
+  }
+  .kapi-bell__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapi-space-5);
+    width: 100%;
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--kapi-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .kapi-bell__item:hover {
+    background: var(--kapi-soft);
+  }
+  .kapi-bell__item.is-unread {
+    background: var(--kapi-primary-bg);
+  }
+  .kapi-bell__item.is-unread:hover {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-bell__icon {
+    flex: none;
+    display: inline-flex;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-bell__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+  }
+  .kapi-bell__itemtitle {
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+  }
+  .kapi-bell__desc {
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-bell__date {
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-bell__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: var(--kapi-space-3);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary);
+  }
+  .kapi-bell__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .kapi-bell__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapi-space-4);
+    padding: var(--kapi-space-12) var(--kapi-space-7);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-bell__foot {
+    display: flex;
+    justify-content: center;
+    padding: var(--kapi-space-4);
+    border-top: 1px solid var(--kapi-divider);
+  }
+}

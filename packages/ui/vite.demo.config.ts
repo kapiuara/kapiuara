@@ -13,7 +13,7 @@ export default defineConfig({
   // Puerto fijo: con strictPort un segundo `pnpm dev` falla en vez de caer a otro
   // puerto en silencio (eso dejaba dos servers con el HMR pisado).
   server: { port: 5174, strictPort: true },
-  // `virtual:kapiuara-props-doc`: props reference generated from the TS source (view "Referencia de props").
+  // `virtual:kapi-props-doc`: props reference generated from the TS source (view "Referencia de props").
   plugins: [
     react(),
     propsDocPlugin({

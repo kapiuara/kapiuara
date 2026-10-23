@@ -33,7 +33,7 @@ describe("resolveAsideWidth", () => {
 
 describe("splitModalClasses", () => {
   it("adds the side modifier", () => {
-    expect(splitModalClasses()).toBe("kapiuara-splitmodal kapiuara-splitmodal--left");
-    expect(splitModalClasses("right")).toBe("kapiuara-splitmodal kapiuara-splitmodal--right");
+    expect(splitModalClasses()).toBe("kapi-splitmodal kapi-splitmodal--left");
+    expect(splitModalClasses("right")).toBe("kapi-splitmodal kapi-splitmodal--right");
   });
 });

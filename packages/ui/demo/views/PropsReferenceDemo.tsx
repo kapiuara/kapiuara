@@ -1,17 +1,17 @@
 import { useMemo } from "react";
-import { KapiuaraField, KapiuaraSelect, KapiuaraTag, type KapiuaraSelectGroup } from "@kapiuara/ui";
-import { PROPS_DOC, type ComponentDoc } from "virtual:kapiuara-props-doc";
+import { KapiField, KapiSelect, KapiTag, type KapiSelectGroup } from "@kapiuara/ui";
+import { PROPS_DOC, type ComponentDoc } from "virtual:kapi-props-doc";
 import { DemoPage } from "./DemoPage";
 import { useHashRoute } from "../useHashRoute";
 
-const DEFAULT_COMPONENT = "KapiuaraButton";
+const DEFAULT_COMPONENT = "KapiButton";
 
-/** `components/inputs/KapiuaraButton.tsx` → `inputs`. */
+/** `components/inputs/KapiButton.tsx` → `inputs`. */
 const categoryOf = (doc: ComponentDoc) => doc.file.split("/").at(-2) ?? "otros";
 
 /** Picker options grouped by the folder of each component (same grouping as src/components). */
-const groupByCategory = (docs: ComponentDoc[]): KapiuaraSelectGroup[] => {
-  const groups = new Map<string, KapiuaraSelectGroup>();
+const groupByCategory = (docs: ComponentDoc[]): KapiSelectGroup[] => {
+  const groups = new Map<string, KapiSelectGroup>();
   for (const doc of docs) {
     const label = categoryOf(doc);
     const group = groups.get(label) ?? { label, options: [] };
@@ -46,9 +46,9 @@ const PropsTable = ({ doc }: { doc: ComponentDoc }) => (
             <td>{prop.default === null ? "—" : <code>{prop.default}</code>}</td>
             <td>
               {prop.deprecated !== null && (
-                <KapiuaraTag size="sm" tone="warning" className="demo-props__flag">
+                <KapiTag size="sm" tone="warning" className="demo-props__flag">
                   obsoleta: {prop.deprecated}
-                </KapiuaraTag>
+                </KapiTag>
               )}
               {prop.description || (
                 <span className="demo-props__missing">Sin descripción (falta JSDoc).</span>
@@ -63,7 +63,7 @@ const PropsTable = ({ doc }: { doc: ComponentDoc }) => (
 
 /**
  * "Referencia de props": tabla de props de cada componente exportado, generada desde el código
- * TypeScript (JSDoc incluido) por `scripts/propsDoc.mjs`. Enlazable: `#/referencia/props/KapiuaraButton`.
+ * TypeScript (JSDoc incluido) por `scripts/propsDoc.mjs`. Enlazable: `#/referencia/props/KapiButton`.
  */
 export const PropsReferenceDemo = () => {
   const route = useHashRoute();
@@ -78,24 +78,22 @@ export const PropsReferenceDemo = () => {
       subtitle={`${PROPS_DOC.components.length} componentes. Generada desde el código TypeScript: el JSDoc de cada prop es la fuente.`}
     >
       <div className="demo-props__picker">
-        <KapiuaraField label="Componente">
-          <KapiuaraSelect
+        <KapiField label="Componente">
+          <KapiSelect
             options={options}
             value={selected?.name ?? null}
             onChange={(name) => name && route.go(route.group, route.section, name)}
             placeholder="Busca un componente…"
           />
-        </KapiuaraField>
+        </KapiField>
       </div>
 
       {selected ? (
-        <section className="kapiuara-card demo-props" aria-labelledby="demo-props-title">
-          <h2 id="demo-props-title" className="kapiuara-subtitle">
+        <section className="kapi-card demo-props" aria-labelledby="demo-props-title">
+          <h2 id="demo-props-title" className="kapi-subtitle">
             {selected.name}
           </h2>
-          {selected.deprecated !== null && (
-            <KapiuaraTag tone="warning">Obsoleto: {selected.deprecated}</KapiuaraTag>
-          )}
+          {selected.deprecated !== null && <KapiTag tone="warning">Obsoleto: {selected.deprecated}</KapiTag>}
           {selected.description && <p>{selected.description}</p>}
           <p className="demo-props__file">
             <code>src/{selected.file}</code>

@@ -2,30 +2,30 @@
 .rd-picker {
   display: inline-flex;
   flex-wrap: wrap;
-  gap: var(--kapiuara-space-2);
-  padding: var(--kapiuara-space-2);
-  border: 1px solid var(--kapiuara-border);
-  border-radius: var(--kapiuara-radius-md);
-  background: var(--kapiuara-bg);
+  gap: var(--kapi-space-2);
+  padding: var(--kapi-space-2);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-md);
+  background: var(--kapi-bg);
   align-self: flex-start;
 }
 .rd-picker__opt {
-  padding: var(--kapiuara-space-3) var(--kapiuara-space-6);
+  padding: var(--kapi-space-3) var(--kapi-space-6);
   border: 0;
-  border-radius: var(--kapiuara-radius-inner);
+  border-radius: var(--kapi-radius-inner);
   background: transparent;
   color: inherit;
   font: inherit;
-  font-size: var(--kapiuara-fs-base);
+  font-size: var(--kapi-fs-base);
   cursor: pointer;
 }
 .rd-picker__opt[data-active] {
-  background: var(--kapiuara-primary);
-  color: var(--kapiuara-primary-fg);
+  background: var(--kapi-primary);
+  color: var(--kapi-primary-fg);
 }
 .rd-note {
   margin: 0;
-  font-size: var(--kapiuara-fs-base);
+  font-size: var(--kapi-fs-base);
   opacity: 0.75;
 }
 
@@ -33,10 +33,10 @@
 .rd-stage {
   display: flex;
   justify-content: center;
-  padding: var(--kapiuara-space-8);
-  border-radius: var(--kapiuara-radius-lg);
-  background: var(--kapiuara-bg);
-  border: 1px dashed var(--kapiuara-border);
+  padding: var(--kapi-space-8);
+  border-radius: var(--kapi-radius-lg);
+  background: var(--kapi-bg);
+  border: 1px dashed var(--kapi-border);
   overflow: hidden;
 }
 .rd-frame {
@@ -44,9 +44,9 @@
   container-name: rdframe;
   width: 100%;
   min-width: 0;
-  border: 2px solid var(--kapiuara-border);
+  border: 2px solid var(--kapi-border);
   border-radius: 18px;
-  background: var(--kapiuara-card);
+  background: var(--kapi-card);
   overflow: hidden;
   transition: max-width 0.25s ease;
 }
@@ -55,20 +55,20 @@
 .rd-app {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-8);
-  padding: var(--kapiuara-space-8);
+  gap: var(--kapi-space-8);
+  padding: var(--kapi-space-8);
 }
 .rd-app__head {
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: var(--kapiuara-space-6);
+  gap: var(--kapi-space-6);
 }
 .rd-app__title {
   margin: 0;
   font-size: 18px;
 }
-.kapiuara .rd-stats.rd-stats {
+.kapi .rd-stats.rd-stats {
   grid-template-columns: 1fr;
 }
 .rd-data__table {
@@ -77,7 +77,7 @@
 .rd-data__cards {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-4);
+  gap: var(--kapi-space-4);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -85,34 +85,34 @@
 .rd-card {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-2);
-  padding: var(--kapiuara-space-6);
-  border: 1px solid var(--kapiuara-border);
-  border-radius: var(--kapiuara-radius-md);
+  gap: var(--kapi-space-2);
+  padding: var(--kapi-space-6);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-md);
 }
 .rd-card__row {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  gap: var(--kapiuara-space-4);
+  gap: var(--kapi-space-4);
 }
 .rd-form {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--kapiuara-space-6);
+  gap: var(--kapi-space-6);
 }
 
 /* Tablet: 2 columnas de KPIs, tabla visible, formulario en fila. */
 @container rdframe (min-width: 600px) {
   .rd-app {
-    padding: var(--kapiuara-space-12);
+    padding: var(--kapi-space-12);
   }
   .rd-app__head {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
   }
-  .kapiuara .rd-stats.rd-stats {
+  .kapi .rd-stats.rd-stats {
     grid-template-columns: repeat(2, 1fr);
   }
   .rd-data__table {
@@ -128,7 +128,7 @@
 
 /* Notebook: 4 columnas de KPIs. */
 @container rdframe (min-width: 960px) {
-  .kapiuara .rd-stats.rd-stats {
+  .kapi .rd-stats.rd-stats {
     grid-template-columns: repeat(4, 1fr);
   }
 }
@@ -136,9 +136,9 @@
 /* Marco del demo de container queries de Card/Grid/PageHeader. */
 .rd-cq {
   display: grid;
-  gap: var(--kapiuara-space-6);
-  padding-bottom: var(--kapiuara-space-8);
+  gap: var(--kapi-space-6);
+  padding-bottom: var(--kapi-space-8);
 }
-.rd-cq > .kapiuara-gridx-cq {
-  padding: 0 var(--kapiuara-space-8);
+.rd-cq > .kapi-gridx-cq {
+  padding: 0 var(--kapi-space-8);
 }

@@ -1,44 +1,44 @@
-/* Primitivas de layout (KapiuaraStack / KapiuaraCluster / KapiuaraGrid): flex + grid intrínsecos, sin 12 columnas.
+/* Primitivas de layout (KapiStack / KapiCluster / KapiGrid): flex + grid intrínsecos, sin 12 columnas.
    El gap por defecto vive acá; el prop `gap` lo pisa vía style inline. */
-.kapiuara {
-  .kapiuara-stackx {
+.kapi {
+  .kapi-stackx {
     display: flex;
     flex-direction: column;
-    gap: var(--kapiuara-space-6);
+    gap: var(--kapi-space-6);
     min-width: 0;
   }
-  .kapiuara-clusterx {
+  .kapi-clusterx {
     display: flex;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--kapiuara-space-6);
+    gap: var(--kapi-space-6);
     min-width: 0;
   }
-  .kapiuara-gridx {
+  .kapi-gridx {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
-    gap: var(--kapiuara-space-6);
+    gap: var(--kapi-space-6);
     min-width: 0;
   }
 }
 
-/* KapiuaraGrid responsive: el wrapper es el contenedor; las columnas fijas bajan con su ancho. */
-.kapiuara {
-  .kapiuara-gridx-cq {
-    container: kapiuara-grid / inline-size;
+/* KapiGrid responsive: el wrapper es el contenedor; las columnas fijas bajan con su ancho. */
+.kapi {
+  .kapi-gridx-cq {
+    container: kapi-grid / inline-size;
     min-width: 0;
   }
-  .kapiuara-gridx--cols {
-    grid-template-columns: repeat(var(--kapiuara-grid-cols), minmax(0, 1fr));
+  .kapi-gridx--cols {
+    grid-template-columns: repeat(var(--kapi-grid-cols), minmax(0, 1fr));
   }
-  @container kapiuara-grid (max-width: 767px) {
-    .kapiuara-gridx--cols {
-      grid-template-columns: repeat(var(--kapiuara-grid-cols-md), minmax(0, 1fr));
+  @container kapi-grid (max-width: 767px) {
+    .kapi-gridx--cols {
+      grid-template-columns: repeat(var(--kapi-grid-cols-md), minmax(0, 1fr));
     }
   }
-  @container kapiuara-grid (max-width: 479px) {
-    .kapiuara-gridx--cols {
+  @container kapi-grid (max-width: 479px) {
+    .kapi-gridx--cols {
       grid-template-columns: minmax(0, 1fr);
     }
   }

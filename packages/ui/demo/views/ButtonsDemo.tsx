@@ -1,9 +1,9 @@
 import { Plus, Trash2 } from "lucide-react";
-import { KapiuaraButton, type KapiuaraButtonVariant } from "@kapiuara/ui";
+import { KapiButton, type KapiButtonVariant } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const VARIANTS: KapiuaraButtonVariant[] = [
+const VARIANTS: KapiButtonVariant[] = [
   "default",
   "primary",
   "tonal",
@@ -19,36 +19,36 @@ const VARIANTS: KapiuaraButtonVariant[] = [
 ];
 
 export const ButtonsDemo = () => (
-  <DemoPage title="Botones" subtitle="KapiuaraButton · variantes, tamaños e íconos (lucide-react).">
+  <DemoPage title="Botones" subtitle="KapiButton · variantes, tamaños e íconos (lucide-react).">
     <DemoCard title="Variantes">
-      <div className="kapiuara-cluster">
+      <div className="kapi-cluster">
         {VARIANTS.map((v) => (
-          <KapiuaraButton key={v} variant={v}>
+          <KapiButton key={v} variant={v}>
             {v}
-          </KapiuaraButton>
+          </KapiButton>
         ))}
       </div>
     </DemoCard>
     <DemoCard title="Tamaños">
-      <div className="kapiuara-cluster">
-        <KapiuaraButton variant="primary" size="sm">
+      <div className="kapi-cluster">
+        <KapiButton variant="primary" size="sm">
           Chico
-        </KapiuaraButton>
-        <KapiuaraButton variant="primary">Mediano</KapiuaraButton>
-        <KapiuaraButton variant="primary" size="lg">
+        </KapiButton>
+        <KapiButton variant="primary">Mediano</KapiButton>
+        <KapiButton variant="primary" size="lg">
           Grande
-        </KapiuaraButton>
+        </KapiButton>
       </div>
     </DemoCard>
     <DemoCard title="Íconos y estados">
-      <div className="kapiuara-cluster">
-        <KapiuaraButton variant="primary" icon={<Plus size={16} strokeWidth={2} />}>
+      <div className="kapi-cluster">
+        <KapiButton variant="primary" icon={<Plus size={16} strokeWidth={2} />}>
           Nuevo
-        </KapiuaraButton>
-        <KapiuaraButton variant="tonal-danger" iconOnly aria-label="Eliminar">
+        </KapiButton>
+        <KapiButton variant="tonal-danger" iconOnly aria-label="Eliminar">
           <Trash2 size={16} strokeWidth={2} />
-        </KapiuaraButton>
-        <KapiuaraButton disabled>Deshabilitado</KapiuaraButton>
+        </KapiButton>
+        <KapiButton disabled>Deshabilitado</KapiButton>
       </div>
     </DemoCard>
   </DemoPage>

@@ -26,7 +26,7 @@ export const nextTabId = <Id extends string>(
 };
 
 /** Clases de una pestaña. Pura y exportada para testear. */
-export const tabClasses = (on: boolean): string => (on ? "kapiuara-tab kapiuara-tab--on" : "kapiuara-tab");
+export const tabClasses = (on: boolean): string => (on ? "kapi-tab kapi-tab--on" : "kapi-tab");
 
 /** Id del botón de una pestaña, derivado de la base del grupo. Lo usa `aria-labelledby` del panel. */
 export const tabId = (base: string, id: string): string => `${base}-tab-${id}`;

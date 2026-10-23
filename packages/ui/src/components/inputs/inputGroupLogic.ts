@@ -1,7 +1,7 @@
-// Decisiones puras de KapiuaraInputGroup (clases y tamaño heredado por los segmentos).
-import type { KapiuaraFieldStatus } from "./KapiuaraField";
+// Decisiones puras de KapiInputGroup (clases y tamaño heredado por los segmentos).
+import type { KapiFieldStatus } from "./KapiField";
 
-export type KapiuaraInputGroupSize = "sm" | "md" | "lg";
+export type KapiInputGroupSize = "sm" | "md" | "lg";
 
 /** Clases del grupo: el borde, el radio y el anillo de foco son suyos; los segmentos van sin borde. */
 export const inputGroupClasses = ({
@@ -9,14 +9,14 @@ export const inputGroupClasses = ({
   status,
   className = ""
 }: {
-  size?: KapiuaraInputGroupSize | undefined;
-  status?: KapiuaraFieldStatus | undefined;
+  size?: KapiInputGroupSize | undefined;
+  status?: KapiFieldStatus | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
-    "kapiuara-inputgroup",
-    size !== "md" && `kapiuara-inputgroup--${size}`,
-    status && `kapiuara-inputgroup--${status}`,
+    "kapi-inputgroup",
+    size !== "md" && `kapi-inputgroup--${size}`,
+    status && `kapi-inputgroup--${status}`,
     className
   ]
     .filter(Boolean)
@@ -24,14 +24,14 @@ export const inputGroupClasses = ({
 
 /** Clases del segmento estático (texto o ícono: "https://", "$", una lupa). */
 export const inputGroupAddonClasses = (className = ""): string =>
-  ["kapiuara-inputgroup__addon", className].filter(Boolean).join(" ");
+  ["kapi-inputgroup__addon", className].filter(Boolean).join(" ");
 
 /** Tamaño de un control dentro de un grupo: el propio gana; si no, el del grupo; fuera de un grupo, nada. */
 export const resolveGroupSize = <S extends string>(own: S | undefined, group: S | undefined): S | undefined =>
   own ?? group;
 
 /**
- * Id del `KapiuaraSelect`. Dentro de un grupo envuelto en un `KapiuaraField` la etiqueta apunta al input
+ * Id del `KapiSelect`. Dentro de un grupo envuelto en un `KapiField` la etiqueta apunta al input
  * de texto, así que el select no reclama el id del field (evita ids duplicados) y usa el suyo.
  */
 export const selectControlId = ({

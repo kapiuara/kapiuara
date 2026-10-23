@@ -1,0 +1,75 @@
+/* KapiBulkBar: barra sticky de acciones masivas (tokens del design system, dark-safe). */
+.kapi .kapi-bulk-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: var(--kapi-z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kapi-space-6);
+  padding: var(--kapi-space-5) var(--kapi-space-7);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-xl);
+  box-shadow: var(--kapi-shadow-sm);
+  animation: kapi-bulk-in var(--kapi-dur-fast) ease-out;
+}
+/* Variante arriba: se clava al borde superior y entra desde arriba */
+.kapi .kapi-bulk-bar--top {
+  top: 12px;
+  bottom: auto;
+  animation-name: kapi-bulk-in-top;
+}
+.kapi .kapi-bulk-bar__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 0;
+  color: var(--kapi-primary);
+}
+.kapi .kapi-bulk-bar__actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--kapi-space-4);
+}
+@media (max-width: 480px) {
+  .kapi .kapi-bulk-bar {
+    bottom: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .kapi .kapi-bulk-bar--top {
+    top: 8px;
+    bottom: auto;
+  }
+  .kapi .kapi-bulk-bar__label {
+    flex: 1 1 100%;
+  }
+}
+@keyframes kapi-bulk-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kapi-bulk-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-bulk-bar {
+    animation: none;
+  }
+}

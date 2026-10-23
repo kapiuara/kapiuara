@@ -1,10 +1,10 @@
 import { useCallback, useState } from "react";
 import {
-  KapiuaraAccountMenu,
-  KapiuaraButton,
-  KapiuaraNotificationBell,
-  kapiuaraToast,
-  type KapiuaraNotification
+  KapiAccountMenu,
+  KapiButton,
+  KapiNotificationBell,
+  kapiToast,
+  type KapiNotification
 } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
@@ -14,7 +14,7 @@ const USER = { name: "Nicolás A.", email: "nicolas@ucu.edu.ar", role: "Administ
 const NOW = new Date("2026-10-21T12:00:00Z");
 const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000);
 
-const NOTIFICATIONS: KapiuaraNotification[] = [
+const NOTIFICATIONS: KapiNotification[] = [
   {
     id: "n1",
     title: "Nueva solicitud de acceso",
@@ -34,23 +34,23 @@ const NOTIFICATIONS: KapiuaraNotification[] = [
 const NotificationBellCard = () => {
   const [items, setItems] = useState(NOTIFICATIONS);
   return (
-    <div className="kapiuara-card" style={{ padding: "18px 20px", maxWidth: 480, marginTop: 16 }}>
+    <div className="kapi-card" style={{ padding: "18px 20px", maxWidth: 480, marginTop: 16 }}>
       <p style={{ marginBottom: 12 }}>
-        KapiuaraNotificationBell: badge con las no leídas; al elegir una se marca leída. Flechas para
-        recorrer, Escape para cerrar.
+        KapiNotificationBell: badge con las no leídas; al elegir una se marca leída. Flechas para recorrer,
+        Escape para cerrar.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <KapiuaraNotificationBell
+        <KapiNotificationBell
           items={items}
           now={NOW}
           onItemSelect={(item) => {
             setItems((list) => list.map((i) => (i.id === item.id ? { ...i, read: true } : i)));
-            kapiuaraToast.info("Abrir notificación");
+            kapiToast.info("Abrir notificación");
           }}
           onMarkAllRead={() => setItems((list) => list.map((i) => ({ ...i, read: true })))}
-          onViewAll={() => kapiuaraToast.info("Ver todas las notificaciones")}
+          onViewAll={() => kapiToast.info("Ver todas las notificaciones")}
         />
-        <KapiuaraButton onClick={() => setItems(NOTIFICATIONS)}>Restablecer</KapiuaraButton>
+        <KapiButton onClick={() => setItems(NOTIFICATIONS)}>Restablecer</KapiButton>
       </div>
     </div>
   );
@@ -62,27 +62,27 @@ export const AccountMenuDemo = () => {
   return (
     <DemoPage
       title="Menú de cuenta"
-      subtitle="KapiuaraAccountMenu: popover del botón Cuenta del rail, con tema y fuente en vivo."
+      subtitle="KapiAccountMenu: popover del botón Cuenta del rail, con tema y fuente en vivo."
     >
-      <div className="kapiuara-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
+      <div className="kapi-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
         <p style={{ marginBottom: 12 }}>
           Se ancla abajo a la izquierda (junto al rail). Cierra con click afuera o Escape; se recorre con las
           flechas.
         </p>
-        <KapiuaraButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <KapiButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Cerrar menú" : "Abrir menú de cuenta"}
-        </KapiuaraButton>
+        </KapiButton>
       </div>
       <NotificationBellCard />
-      <KapiuaraAccountMenu
+      <KapiAccountMenu
         open={open}
         onClose={close}
         user={USER}
         notificationsCount={3}
-        onNotifications={() => kapiuaraToast.info("Notificaciones")}
-        onProfile={() => kapiuaraToast.info("Mi perfil")}
-        onConfig={() => kapiuaraToast.info("Configuración")}
-        onLogout={() => kapiuaraToast.info("Cerrar sesión")}
+        onNotifications={() => kapiToast.info("Notificaciones")}
+        onProfile={() => kapiToast.info("Mi perfil")}
+        onConfig={() => kapiToast.info("Configuración")}
+        onLogout={() => kapiToast.info("Cerrar sesión")}
       />
     </DemoPage>
   );

@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { KapiuaraLocaleProvider, KapiuaraPagination, type KapiuaraLabelOverrides } from "@kapiuara/ui";
+import { KapiLocaleProvider, KapiPagination, type KapiLabelOverrides } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
 // Fuera del render: un objeto nuevo por render re-renderizaría a todos los consumidores.
-const ENGLISH: KapiuaraLabelOverrides = {
+const ENGLISH: KapiLabelOverrides = {
   pagination: {
     rowsPerPage: "Rows per page",
     prevPage: "Previous page",
@@ -13,9 +13,7 @@ const ENGLISH: KapiuaraLabelOverrides = {
   }
 };
 
-const SectionTitle = ({ children }: { children: string }) => (
-  <h2 className="kapiuara-subtitle">{children}</h2>
-);
+const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
 
 export const PaginationDemo = () => {
   const [page, setPage] = useState(1);
@@ -24,10 +22,10 @@ export const PaginationDemo = () => {
   const [page3, setPage3] = useState(1);
 
   return (
-    <DemoPage title="Paginación" subtitle="KapiuaraPagination: paginador standalone sobre computePagination.">
+    <DemoPage title="Paginación" subtitle="KapiPagination: paginador standalone sobre computePagination.">
       <SectionTitle>Con selector de tamaño</SectionTitle>
-      <div className="kapiuara-card" style={{ padding: "12px 18px 16px" }}>
-        <KapiuaraPagination
+      <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
+        <KapiPagination
           page={page}
           pageSize={size}
           total={248}
@@ -41,21 +39,21 @@ export const PaginationDemo = () => {
       </div>
 
       <SectionTitle>Mínimo (sin selector)</SectionTitle>
-      <div className="kapiuara-card" style={{ padding: "12px 18px 16px" }}>
-        <KapiuaraPagination page={page2} pageSize={5} total={42} onPageChange={setPage2} />
+      <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
+        <KapiPagination page={page2} pageSize={5} total={42} onPageChange={setPage2} />
       </div>
 
       <SectionTitle>Sin resultados y una sola página</SectionTitle>
-      <div className="kapiuara-card" style={{ padding: "12px 18px 16px", display: "grid", gap: 8 }}>
-        <KapiuaraPagination page={1} pageSize={10} total={0} onPageChange={() => {}} />
-        <KapiuaraPagination page={1} pageSize={10} total={7} onPageChange={() => {}} />
+      <div className="kapi-card" style={{ padding: "12px 18px 16px", display: "grid", gap: 8 }}>
+        <KapiPagination page={1} pageSize={10} total={0} onPageChange={() => {}} />
+        <KapiPagination page={1} pageSize={10} total={7} onPageChange={() => {}} />
       </div>
 
-      <SectionTitle>Textos en inglés con KapiuaraLocaleProvider</SectionTitle>
-      <div className="kapiuara-card" style={{ padding: "12px 18px 16px" }}>
-        <KapiuaraLocaleProvider locale="en" labels={ENGLISH}>
-          <KapiuaraPagination page={page3} pageSize={10} total={248} onPageChange={setPage3} />
-        </KapiuaraLocaleProvider>
+      <SectionTitle>Textos en inglés con KapiLocaleProvider</SectionTitle>
+      <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
+        <KapiLocaleProvider locale="en" labels={ENGLISH}>
+          <KapiPagination page={page3} pageSize={10} total={248} onPageChange={setPage3} />
+        </KapiLocaleProvider>
       </div>
     </DemoPage>
   );

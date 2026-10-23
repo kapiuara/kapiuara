@@ -1,6 +1,6 @@
 // Locale · provider de textos y locale para todo el DS.
-export { KapiuaraLocaleProvider, useKapiuaraLocale, useLabels } from "./KapiuaraLocaleProvider";
-export type { KapiuaraLocaleProviderProps } from "./KapiuaraLocaleProvider";
-export type { KapiuaraLabelOverrides, KapiuaraLabelRegistry } from "./labelRegistry";
+export { KapiLocaleProvider, useKapiLocale, useLabels } from "./KapiLocaleProvider";
+export type { KapiLocaleProviderProps } from "./KapiLocaleProvider";
+export type { KapiLabelOverrides, KapiLabelRegistry } from "./labelRegistry";
 export { DEFAULT_LINK_LABELS } from "./linkLabels";
-export type { KapiuaraLinkLabels } from "./linkLabels";
+export type { KapiLinkLabels } from "./linkLabels";

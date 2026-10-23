@@ -1,13 +1,13 @@
 import type { CSSProperties } from "react";
 
 /** Gap: número = px; string = largo CSS crudo (`"1rem"`, `"var(--x)"`). */
-export type KapiuaraGap = number | string;
+export type KapiGap = number | string;
 
-export type KapiuaraAlign = "start" | "center" | "end" | "stretch";
-export type KapiuaraClusterAlign = KapiuaraAlign | "baseline";
-export type KapiuaraClusterJustify = "start" | "center" | "end" | "between";
+export type KapiAlign = "start" | "center" | "end" | "stretch";
+export type KapiClusterAlign = KapiAlign | "baseline";
+export type KapiClusterJustify = "start" | "center" | "end" | "between";
 
-const ALIGN: Record<KapiuaraClusterAlign, string> = {
+const ALIGN: Record<KapiClusterAlign, string> = {
   start: "flex-start",
   center: "center",
   end: "flex-end",
@@ -15,7 +15,7 @@ const ALIGN: Record<KapiuaraClusterAlign, string> = {
   baseline: "baseline"
 };
 
-const JUSTIFY: Record<KapiuaraClusterJustify, string> = {
+const JUSTIFY: Record<KapiClusterJustify, string> = {
   start: "flex-start",
   center: "center",
   end: "flex-end",
@@ -23,7 +23,7 @@ const JUSTIFY: Record<KapiuaraClusterJustify, string> = {
 };
 
 /** Número -> `Npx`; string -> tal cual; `undefined` -> `undefined` (gana el default del CSS). */
-export const gapValue = (gap: KapiuaraGap | undefined): string | undefined =>
+export const gapValue = (gap: KapiGap | undefined): string | undefined =>
   gap === undefined ? undefined : typeof gap === "number" ? `${gap}px` : gap;
 
 const compact = (style: CSSProperties): CSSProperties =>
@@ -37,23 +37,23 @@ const join = (...parts: Array<string | false | undefined>): string => parts.filt
  */
 type PrimitiveProps = { className: string; style: CSSProperties };
 
-/** Clases + estilo de KapiuaraStack. `style` del usuario pisa al resuelto. */
+/** Clases + estilo de KapiStack. `style` del usuario pisa al resuelto. */
 export const stackProps = ({
   gap,
   align,
   className,
   style
 }: {
-  gap?: KapiuaraGap | undefined;
-  align?: KapiuaraAlign | undefined;
+  gap?: KapiGap | undefined;
+  align?: KapiAlign | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
-  className: join("kapiuara-stackx", className),
+  className: join("kapi-stackx", className),
   style: { ...compact({ gap: gapValue(gap), alignItems: align && ALIGN[align] }), ...style }
 });
 
-/** Clases + estilo de KapiuaraCluster. `wrap` default true. */
+/** Clases + estilo de KapiCluster. `wrap` default true. */
 export const clusterProps = ({
   gap,
   justify,
@@ -62,14 +62,14 @@ export const clusterProps = ({
   className,
   style
 }: {
-  gap?: KapiuaraGap | undefined;
-  justify?: KapiuaraClusterJustify | undefined;
-  align?: KapiuaraClusterAlign | undefined;
+  gap?: KapiGap | undefined;
+  justify?: KapiClusterJustify | undefined;
+  align?: KapiClusterAlign | undefined;
   wrap?: boolean | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
-  className: join("kapiuara-clusterx", className),
+  className: join("kapi-clusterx", className),
   style: {
     ...compact({
       gap: gapValue(gap),
@@ -82,7 +82,7 @@ export const clusterProps = ({
 });
 
 /**
- * `gridTemplateColumns` de KapiuaraGrid. `cols` (entero >= 1) gana sobre `min`.
+ * `gridTemplateColumns` de KapiGrid. `cols` (entero >= 1) gana sobre `min`.
  * `min` usa `auto-fit` con `minmax(min(100%, Npx), 1fr)` para no desbordar en contenedores angostos.
  * Sin ninguno: `undefined` (el CSS aplica un `min` por defecto).
  */
@@ -103,12 +103,12 @@ export const gridProps = ({
   className,
   style
 }: {
-  gap?: KapiuaraGap | undefined;
+  gap?: KapiGap | undefined;
   cols?: number | undefined;
   min?: number | string | undefined;
   /**
    * Con `cols`: las columnas bajan con el ancho del contenedor (container queries): 2 bajo 768px,
-   * 1 bajo 480px. Pasa por `--kapiuara-grid-cols` / `--kapiuara-grid-cols-md` en vez de `gridTemplateColumns`.
+   * 1 bajo 480px. Pasa por `--kapi-grid-cols` / `--kapi-grid-cols-md` en vez de `gridTemplateColumns`.
    */
   responsive?: boolean | undefined;
   className?: string | undefined;
@@ -117,17 +117,17 @@ export const gridProps = ({
   const fixed = cols !== undefined && Number.isFinite(cols) && cols >= 1 ? Math.floor(cols) : undefined;
   if (responsive && fixed !== undefined) {
     return {
-      className: join("kapiuara-gridx", "kapiuara-gridx--cols", className),
+      className: join("kapi-gridx", "kapi-gridx--cols", className),
       style: {
         ...compact({ gap: gapValue(gap) }),
-        "--kapiuara-grid-cols": fixed,
-        "--kapiuara-grid-cols-md": Math.min(fixed, 2),
+        "--kapi-grid-cols": fixed,
+        "--kapi-grid-cols-md": Math.min(fixed, 2),
         ...style
       } as CSSProperties
     };
   }
   return {
-    className: join("kapiuara-gridx", className),
+    className: join("kapi-gridx", className),
     style: { ...compact({ gap: gapValue(gap), gridTemplateColumns: gridColumns(cols, min) }), ...style }
   };
 };

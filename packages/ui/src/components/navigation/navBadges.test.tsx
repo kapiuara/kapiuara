@@ -1,35 +1,35 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderKapiuara } from "../../test/renderKapiuara";
-import { KapiuaraPanelItem, KapiuaraPanelList } from "../layout/KapiuaraPanelParts";
-import { KapiuaraContextSections } from "./KapiuaraContextPanel";
-import { KapiuaraPanelGroup } from "./KapiuaraPanelGroup";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiPanelItem, KapiPanelList } from "../layout/KapiPanelParts";
+import { KapiContextSections } from "./KapiContextPanel";
+import { KapiPanelGroup } from "./KapiPanelGroup";
 
 const badgeIn = (name: RegExp | string) =>
-  screen.getByRole("button", { name }).querySelector(".kapiuara-navbadge");
+  screen.getByRole("button", { name }).querySelector(".kapi-navbadge");
 
 describe("badges de navegación en paneles (DOM)", () => {
-  it("KapiuaraPanelItem: aviso al final, antes de `trailing`, y suma al nombre", async () => {
-    const { container } = renderKapiuara(
-      <KapiuaraPanelList>
-        <KapiuaraPanelItem badge={3} badgeTone="danger" badgeLabel="3 vencidos" trailing={<span>›</span>}>
+  it("KapiPanelItem: aviso al final, antes de `trailing`, y suma al nombre", async () => {
+    const { container } = renderKapi(
+      <KapiPanelList>
+        <KapiPanelItem badge={3} badgeTone="danger" badgeLabel="3 vencidos" trailing={<span>›</span>}>
           Mi trabajo
-        </KapiuaraPanelItem>
-        <KapiuaraPanelItem badge={0}>Carpetas</KapiuaraPanelItem>
-      </KapiuaraPanelList>
+        </KapiPanelItem>
+        <KapiPanelItem badge={0}>Carpetas</KapiPanelItem>
+      </KapiPanelList>
     );
     const item = screen.getByRole("button", { name: /Mi trabajo/ });
     expect(item).toHaveAccessibleName("Mi trabajo 3 vencidos ›");
-    expect(badgeIn(/Mi trabajo/)).toHaveClass("kapiuara-navbadge--inline", "kapiuara-badge--danger");
-    expect(badgeIn(/Mi trabajo/)!.nextElementSibling).toHaveClass("kapiuara-navbadge__sr");
+    expect(badgeIn(/Mi trabajo/)).toHaveClass("kapi-navbadge--inline", "kapi-badge--danger");
+    expect(badgeIn(/Mi trabajo/)!.nextElementSibling).toHaveClass("kapi-navbadge__sr");
     expect(badgeIn("Carpetas")).toBeNull();
     expect(await axe(container)).toHaveNoViolations();
   });
 
-  it("KapiuaraContextSections: el ítem acepta badge igual que el rail", () => {
-    renderKapiuara(
-      <KapiuaraContextSections
+  it("KapiContextSections: el ítem acepta badge igual que el rail", () => {
+    renderKapi(
+      <KapiContextSections
         sections={[
           {
             id: "s",
@@ -47,12 +47,12 @@ describe("badges de navegación en paneles (DOM)", () => {
       />
     );
     expect(screen.getByRole("button", { name: "Por vencer Hay trámites por vencer" })).toBeInTheDocument();
-    expect(badgeIn(/Por vencer/)).toHaveClass("kapiuara-navbadge--dot", "kapiuara-badge--warning");
+    expect(badgeIn(/Por vencer/)).toHaveClass("kapi-navbadge--dot", "kapi-badge--warning");
   });
 
-  it("KapiuaraPanelGroup: `count` (total, muestra 0) y `badge` (atención) conviven en cabecera y subítems", () => {
-    renderKapiuara(
-      <KapiuaraPanelGroup
+  it("KapiPanelGroup: `count` (total, muestra 0) y `badge` (atención) conviven en cabecera y subítems", () => {
+    renderKapi(
+      <KapiPanelGroup
         label="Trámites"
         count={0}
         badge={3}
@@ -64,14 +64,14 @@ describe("badges de navegación en paneles (DOM)", () => {
     );
     const head = screen.getByRole("button", { name: /^Trámites/ });
     expect(head).toHaveAccessibleName("Trámites 3 vencidos 0");
-    expect(head.querySelector(".kapiuara-panelgroup__count")).toHaveTextContent("0");
-    expect(head.querySelector(".kapiuara-navbadge")).toHaveTextContent("3");
+    expect(head.querySelector(".kapi-panelgroup__count")).toHaveTextContent("0");
+    expect(head.querySelector(".kapi-navbadge")).toHaveTextContent("3");
     expect(badgeIn(/Vencidos/)).toHaveTextContent("999+");
   });
 
   it("ítems enlace (href): el aviso va antes del aviso de pestaña nueva en el nombre", () => {
-    renderKapiuara(
-      <KapiuaraPanelGroup
+    renderKapi(
+      <KapiPanelGroup
         label="Sistemas"
         defaultOpen
         items={[
@@ -88,6 +88,6 @@ describe("badges de navegación en paneles (DOM)", () => {
     );
     const link = screen.getByRole("link", { name: /Portal/ });
     expect(link).toHaveAccessibleName("Portal 2 avisos (se abre en una pestaña nueva)");
-    expect(link.querySelector(".kapiuara-navbadge")).toHaveTextContent("2");
+    expect(link.querySelector(".kapi-navbadge")).toHaveTextContent("2");
   });
 });

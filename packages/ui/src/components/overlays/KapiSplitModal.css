@@ -1,0 +1,95 @@
+/* KapiSplitModal · sólo el layout de a pares y la tarjeta del aside.
+   Las tarjetas reutilizan .kapi-modal (kapi.css) y .kapi-modal__head/__title/__x/__body/__foot. */
+.kapi {
+  /* Wrapper dentro del <dialog>. Sin aside no existe a nivel de layout (display: contents),
+     así el modal queda idéntico a KapiModal. */
+  .kapi-splitmodal--single {
+    display: contents;
+  }
+
+  .kapi-splitmodal--left,
+  .kapi-splitmodal--right {
+    --kapi-split-gap: 16px;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: row;
+    align-items: stretch;
+    justify-content: center;
+    gap: var(--kapi-split-gap);
+    min-width: 0;
+    max-width: 100%;
+    max-height: 100%;
+    /* El hueco entre tarjetas sigue contando como "fondo": el click pasa al <dialog>. */
+    pointer-events: none;
+  }
+  .kapi-splitmodal--left > *,
+  .kapi-splitmodal--right > * {
+    pointer-events: auto;
+  }
+
+  /* Ambas tarjetas comparten alto máximo y hacen scroll por su cuenta. */
+  .kapi-splitmodal--left > .kapi-modal,
+  .kapi-splitmodal--right > .kapi-modal {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .kapi-splitmodal__aside {
+    position: relative;
+    flex: 0 1 var(--kapi-split-aside-w, 380px);
+    width: var(--kapi-split-aside-w, 380px);
+    min-width: 0;
+    min-height: 0;
+    max-width: 100%;
+    max-height: 86vh;
+    max-height: 86dvh;
+    background: var(--kapi-card);
+    border-radius: 20px;
+    box-shadow: var(--kapi-shadow-modal);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    animation: kapi-pop var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .kapi-splitmodal__aside > .kapi-modal__body {
+    overscroll-behavior: contain;
+  }
+
+  /* Angosto: columna, aside arriba, cada tarjeta con su scroll; nunca desborda. */
+  @media (max-width: 900px) {
+    .kapi-splitmodal--left,
+    .kapi-splitmodal--right {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      width: 100%;
+      max-height: 100%;
+    }
+    .kapi-splitmodal--left > .kapi-modal,
+    .kapi-splitmodal--right > .kapi-modal,
+    .kapi-splitmodal__aside {
+      width: 100%;
+      max-width: 100%;
+      flex: 0 1 auto;
+    }
+    .kapi-splitmodal__aside {
+      order: -1;
+      max-height: 38vh;
+      max-height: 38dvh;
+    }
+    .kapi-splitmodal--left > .kapi-modal,
+    .kapi-splitmodal--right > .kapi-modal {
+      max-height: calc(100vh - 48px - 38vh - var(--kapi-split-gap));
+      max-height: calc(100dvh - 48px - 38dvh - var(--kapi-split-gap));
+      min-height: 0;
+      flex: 1 1 auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kapi-splitmodal__aside {
+      animation: none;
+    }
+  }
+}

@@ -1,0 +1,31 @@
+/* KapiTableFilter: un KapiInputGroup (columna compacta + texto) y el contador "N de M". */
+.kapi-tablefilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--kapi-space-3) var(--kapi-space-5);
+  min-width: 0;
+}
+.kapi-tablefilter > .kapi-inputgroup,
+.kapi .kapi-tablefilter > .kapi-tablefilter__field {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: none;
+}
+/* Selector de columna: angosto (es secundario); el menú crece a sus opciones. */
+.kapi .kapi-tablefilter .kapi-tablefilter__col {
+  flex: none;
+  width: auto;
+  max-width: 40%;
+}
+.kapi-tablefilter__count {
+  flex: none;
+  align-self: center;
+  font-size: var(--kapi-fs-xs);
+  font-weight: 600;
+  color: var(--kapi-muted);
+  white-space: nowrap;
+}
+.kapi-tablefilter__count:empty {
+  display: none;
+}

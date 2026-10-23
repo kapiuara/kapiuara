@@ -1,4 +1,4 @@
-// Lógica pura de KapiuaraComment / KapiuaraCommentComposer.
+// Lógica pura de KapiComment / KapiCommentComposer.
 
 /** Se puede enviar si hay texto que no sea solo espacio y el compositor no está deshabilitado ni enviando. */
 export const canSubmitComment = (

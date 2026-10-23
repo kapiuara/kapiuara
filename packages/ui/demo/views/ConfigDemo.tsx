@@ -1,12 +1,6 @@
 import { useState } from "react";
 import { Monitor, Moon, RotateCcw, Sun, Zap, ZapOff } from "lucide-react";
-import {
-  KapiuaraButton,
-  KapiuaraDatePicker,
-  KapiuaraNumberStepper,
-  KapiuaraSkeleton,
-  useKapiuaraTheme
-} from "@kapiuara/ui";
+import { KapiButton, KapiDatePicker, KapiNumberStepper, KapiSkeleton, useKapiTheme } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -18,11 +12,11 @@ const FONTS: { key: "nunito" | "roboto" | "system"; label: string }[] = [
 
 /**
  * Preferencias de apariencia del demo: tema, acento y tipografía (persisten en localStorage
- * vía useKapiuaraTheme). Antes vivían en una barra arriba del shell; acá quedan en su lugar.
+ * vía useKapiTheme). Antes vivían en una barra arriba del shell; acá quedan en su lugar.
  */
 export const ConfigDemo = () => {
   const { theme, preference, setPreference, accent, setAccent, font, setFont, motion, setMotion } =
-    useKapiuaraTheme();
+    useKapiTheme();
   const [fecha, setFecha] = useState<Date | null>(null);
   const [cantidad, setCantidad] = useState(1);
   return (
@@ -31,31 +25,31 @@ export const ConfigDemo = () => {
       subtitle="Apariencia: tema claro/oscuro/sistema, color de acento y tipografía. Se guardan en el navegador."
     >
       <DemoCard title="Tema">
-        <div className="kapiuara-cluster">
-          <KapiuaraButton
+        <div className="kapi-cluster">
+          <KapiButton
             variant={preference === "light" ? "primary" : "default"}
             aria-pressed={preference === "light"}
             icon={<Sun size={16} strokeWidth={2} />}
             onClick={() => setPreference("light")}
           >
             Claro
-          </KapiuaraButton>
-          <KapiuaraButton
+          </KapiButton>
+          <KapiButton
             variant={preference === "dark" ? "primary" : "default"}
             aria-pressed={preference === "dark"}
             icon={<Moon size={16} strokeWidth={2} />}
             onClick={() => setPreference("dark")}
           >
             Oscuro
-          </KapiuaraButton>
-          <KapiuaraButton
+          </KapiButton>
+          <KapiButton
             variant={preference === "system" ? "primary" : "default"}
             aria-pressed={preference === "system"}
             icon={<Monitor size={16} strokeWidth={2} />}
             onClick={() => setPreference("system")}
           >
             Sistema
-          </KapiuaraButton>
+          </KapiButton>
           <span className="demo-doc">
             Se ve: {theme === "dark" ? "oscuro" : "claro"}
             {preference === "system" ? " (lo decide prefers-color-scheme)" : ""}
@@ -67,8 +61,8 @@ export const ConfigDemo = () => {
         <p className="demo-doc" style={{ marginTop: 0 }}>
           Los componentes con texto propio aceptan <code>labels</code> (se pisa por clave). Ejemplo en inglés:
         </p>
-        <div className="kapiuara-cluster" style={{ alignItems: "flex-start" }}>
-          <KapiuaraDatePicker
+        <div className="kapi-cluster" style={{ alignItems: "flex-start" }}>
+          <KapiDatePicker
             aria-label="Date"
             value={fecha}
             onChange={setFecha}
@@ -97,7 +91,7 @@ export const ConfigDemo = () => {
               weekdayNames: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
             }}
           />
-          <KapiuaraNumberStepper
+          <KapiNumberStepper
             aria-label="Quantity"
             value={cantidad}
             onChange={setCantidad}
@@ -108,7 +102,7 @@ export const ConfigDemo = () => {
       </DemoCard>
 
       <DemoCard title="Color de acento">
-        <div className="kapiuara-cluster">
+        <div className="kapi-cluster">
           <input
             type="color"
             aria-label="Color de acento"
@@ -116,46 +110,46 @@ export const ConfigDemo = () => {
             onChange={(e) => setAccent(e.target.value)}
           />
           <span className="demo-doc">{accent ? accent : "por defecto (#5457e0)"}</span>
-          <KapiuaraButton
+          <KapiButton
             variant="ghost"
             icon={<RotateCcw size={15} strokeWidth={2} />}
             onClick={() => setAccent("")}
           >
             Restablecer
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </DemoCard>
 
       <DemoCard title="Tipografía">
-        <div className="kapiuara-cluster">
+        <div className="kapi-cluster">
           {FONTS.map((f) => (
-            <KapiuaraButton
+            <KapiButton
               key={f.key}
               variant={font === f.key ? "primary" : "default"}
               onClick={() => setFont(f.key)}
             >
               {f.label}
-            </KapiuaraButton>
+            </KapiButton>
           ))}
         </div>
       </DemoCard>
 
       <DemoCard title="Movimiento">
-        <div className="kapiuara-cluster">
-          <KapiuaraButton
+        <div className="kapi-cluster">
+          <KapiButton
             variant={motion === "auto" ? "primary" : "default"}
             icon={<Zap size={16} strokeWidth={2} />}
             onClick={() => setMotion("auto")}
           >
             Automático
-          </KapiuaraButton>
-          <KapiuaraButton
+          </KapiButton>
+          <KapiButton
             variant={motion === "reduced" ? "primary" : "default"}
             icon={<ZapOff size={16} strokeWidth={2} />}
             onClick={() => setMotion("reduced")}
           >
             Reducido
-          </KapiuaraButton>
+          </KapiButton>
         </div>
         <p className="demo-doc" style={{ marginTop: 10 }}>
           <strong>Automático</strong> sigue la preferencia del sistema; <strong>Reducido</strong> apaga todas
@@ -165,22 +159,22 @@ export const ConfigDemo = () => {
 
       <DemoCard title="Vista previa">
         <div style={{ display: "grid", gap: 12 }}>
-          <p style={{ margin: 0, color: "var(--kapiuara-ink)", fontWeight: 700 }}>
+          <p style={{ margin: 0, color: "var(--kapi-ink)", fontWeight: 700 }}>
             El veloz murciélago hindú comía feliz cardillo y kiwi.
           </p>
-          <p style={{ margin: 0, color: "var(--kapiuara-muted)" }}>
+          <p style={{ margin: 0, color: "var(--kapi-muted)" }}>
             Texto secundario / muted — subtítulos y ayudas.
           </p>
-          <div className="kapiuara-cluster">
-            <KapiuaraButton variant="primary">Primario</KapiuaraButton>
-            <KapiuaraButton>Secundario</KapiuaraButton>
-            <KapiuaraButton variant="success">Éxito</KapiuaraButton>
-            <KapiuaraButton variant="danger">Peligro</KapiuaraButton>
+          <div className="kapi-cluster">
+            <KapiButton variant="primary">Primario</KapiButton>
+            <KapiButton>Secundario</KapiButton>
+            <KapiButton variant="success">Éxito</KapiButton>
+            <KapiButton variant="danger">Peligro</KapiButton>
           </div>
           <div style={{ display: "grid", gap: 8 }}>
-            <KapiuaraSkeleton width="70%" height={16} />
-            <KapiuaraSkeleton width="45%" height={12} />
-            <KapiuaraSkeleton width="90%" height={12} />
+            <KapiSkeleton width="70%" height={16} />
+            <KapiSkeleton width="45%" height={12} />
+            <KapiSkeleton width="90%" height={12} />
           </div>
         </div>
       </DemoCard>

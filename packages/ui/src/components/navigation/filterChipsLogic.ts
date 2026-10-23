@@ -1,25 +1,25 @@
-export type KapiuaraFilterChipTone = "neutral" | "primary" | "success" | "warning" | "danger";
+export type KapiFilterChipTone = "neutral" | "primary" | "success" | "warning" | "danger";
 
-/** Chip de `KapiuaraFilterChips`. `Id` acota los ids (p. ej. una unión de literales). */
-export type KapiuaraFilterChipItem<Id extends string = string> = {
+/** Chip de `KapiFilterChips`. `Id` acota los ids (p. ej. una unión de literales). */
+export type KapiFilterChipItem<Id extends string = string> = {
   id: Id;
   label: string;
   /** Contador opcional en píldora. */
   count?: number;
   /** Color del contador (y del chip activo si no es neutral/primary). */
-  tone?: KapiuaraFilterChipTone;
+  tone?: KapiFilterChipTone;
 };
 
 /** Clases de un chip. Pura: es lo que se testea. */
 export const filterChipClasses = (
-  item: Pick<KapiuaraFilterChipItem, "tone">,
+  item: Pick<KapiFilterChipItem, "tone">,
   active: boolean,
   size: "sm" | "md" = "md"
 ): string =>
   [
-    "kapiuara-filterchip",
-    `kapiuara-filterchip--${item.tone ?? "neutral"}`,
-    size !== "md" && `kapiuara-filterchip--${size}`,
+    "kapi-filterchip",
+    `kapi-filterchip--${item.tone ?? "neutral"}`,
+    size !== "md" && `kapi-filterchip--${size}`,
     active && "is-on"
   ]
     .filter(Boolean)
@@ -55,5 +55,5 @@ export const nextChipIndex = (current: number, length: number, key: string): num
 };
 
 /** Texto accesible del chip: "Aprobados, 7". */
-export const chipAriaLabel = (item: KapiuaraFilterChipItem): string =>
+export const chipAriaLabel = (item: KapiFilterChipItem): string =>
   item.count == null ? item.label : `${item.label}, ${item.count}`;

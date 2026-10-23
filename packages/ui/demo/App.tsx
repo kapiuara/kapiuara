@@ -1,17 +1,17 @@
 import { useCallback, useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import {
-  KapiuaraAccountMenu,
-  KapiuaraContextSlot,
-  KapiuaraDialogHost,
-  KapiuaraPanelHint,
-  KapiuaraPanelItem,
-  KapiuaraPanelLabel,
-  KapiuaraPanelList,
-  KapiuaraRail,
-  KapiuaraShell,
-  kapiuaraToast,
-  type KapiuaraMenuItem
+  KapiAccountMenu,
+  KapiContextSlot,
+  KapiDialogHost,
+  KapiPanelHint,
+  KapiPanelItem,
+  KapiPanelLabel,
+  KapiPanelList,
+  KapiRail,
+  KapiShell,
+  kapiToast,
+  type KapiMenuItem
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
 import { useHashRoute } from "./useHashRoute";
@@ -39,7 +39,7 @@ export const App = () => {
   const group = CATALOG.find((g) => g.id === route.group) ?? CATALOG[0]!;
   const section = group.sections.find((s) => s.id === route.section) ?? group.sections[0];
 
-  const menuItems = useMemo<KapiuaraMenuItem[]>(
+  const menuItems = useMemo<KapiMenuItem[]>(
     () => [
       {
         label: "Recargar",
@@ -72,8 +72,8 @@ export const App = () => {
   });
 
   const rail = withRail ? (
-    <KapiuaraRail
-      brand="C"
+    <KapiRail
+      brand="K"
       items={railItems}
       activeId={group.id}
       onSelect={goGroup}
@@ -81,23 +81,23 @@ export const App = () => {
         <>
           <button
             type="button"
-            className="kapiuara-rail__item kapiuara-rail__item--account"
+            className="kapi-rail__item kapi-rail__item--account"
             aria-haspopup="menu"
             aria-expanded={accountOpen}
             onClick={() => setAccountOpen((o) => !o)}
           >
-            <span className="kapiuara-rail__avatar">NA</span>
+            <span className="kapi-rail__avatar">NA</span>
             Cuenta
           </button>
-          <KapiuaraAccountMenu
+          <KapiAccountMenu
             open={accountOpen}
             onClose={closeAccount}
             user={DEMO_USER}
             notificationsCount={3}
-            onNotifications={() => kapiuaraToast.info("Notificaciones")}
-            onProfile={() => kapiuaraToast.info("Mi perfil")}
-            onConfig={() => kapiuaraToast.info("Configuración")}
-            onLogout={() => kapiuaraToast.info("Cerrar sesión")}
+            onNotifications={() => kapiToast.info("Notificaciones")}
+            onProfile={() => kapiToast.info("Mi perfil")}
+            onConfig={() => kapiToast.info("Configuración")}
+            onLogout={() => kapiToast.info("Cerrar sesión")}
           />
         </>
       }
@@ -120,50 +120,46 @@ export const App = () => {
   const panel = screen ? (
     screen.panel
   ) : (
-    <KapiuaraContextSlot title={group.label}>
-      <KapiuaraPanelLabel>Componentes</KapiuaraPanelLabel>
-      <KapiuaraPanelList>
+    <KapiContextSlot title={group.label}>
+      <KapiPanelLabel>Componentes</KapiPanelLabel>
+      <KapiPanelList>
         {group.sections.map((s) => (
-          <KapiuaraPanelItem
-            key={s.id}
-            active={s.id === section?.id}
-            onClick={() => route.go(group.id, s.id)}
-          >
+          <KapiPanelItem key={s.id} active={s.id === section?.id} onClick={() => route.go(group.id, s.id)}>
             {s.label}
-          </KapiuaraPanelItem>
+          </KapiPanelItem>
         ))}
-      </KapiuaraPanelList>
+      </KapiPanelList>
       {railToggle}
-      <KapiuaraPanelHint>
+      <KapiPanelHint>
         Cada ítem muestra esa familia en vivo. Doble click derecho abre el menú del sistema.
-      </KapiuaraPanelHint>
-    </KapiuaraContextSlot>
+      </KapiPanelHint>
+    </KapiContextSlot>
   );
 
   return (
-    <KapiuaraShell
+    <KapiShell
       rail={rail}
       panel={panel}
       contextMenuItems={menuItems}
       overlays={
         <>
           {screen?.overlays}
-          {/* Único host de los diálogos imperativos (kapiuaraConfirm, kapiuaraAlert, kapiuaraLoading). */}
-          <KapiuaraDialogHost />
+          {/* Único host de los diálogos imperativos (kapiConfirm, kapiAlert, kapiLoading). */}
+          <KapiDialogHost />
         </>
       }
     >
       {/* Sin rail, la navegación entre grupos pasa a una barra superior. */}
       {!withRail && (
-        <div className="kapiuara-cluster">
-          <div className="kapiuara-topnav" role="tablist" aria-label="Grupos">
+        <div className="kapi-cluster">
+          <div className="kapi-topnav" role="tablist" aria-label="Grupos">
             {CATALOG.map((g) => (
               <button
                 key={g.id}
                 type="button"
                 role="tab"
                 aria-selected={g.id === group.id}
-                className={`kapiuara-topnav__btn${g.id === group.id ? " kapiuara-topnav__btn--on" : ""}`}
+                className={`kapi-topnav__btn${g.id === group.id ? " kapi-topnav__btn--on" : ""}`}
                 onClick={() => goGroup(g.id)}
               >
                 {g.label}
@@ -177,10 +173,10 @@ export const App = () => {
       ) : section?.render ? (
         section.render()
       ) : (
-        <div className="kapiuara-card demo-placeholder">
+        <div className="kapi-card demo-placeholder">
           TODO(port): este grupo todavía no tiene componentes portados.
         </div>
       )}
-    </KapiuaraShell>
+    </KapiShell>
   );
 };

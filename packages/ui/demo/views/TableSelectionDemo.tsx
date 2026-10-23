@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
-import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -32,7 +32,7 @@ const ROWS: Person[] = NAMES.map((name, i) => ({
   year: (i % 5) + 1
 }));
 
-const COLUMNS: KapiuaraTableColumn<Person>[] = [
+const COLUMNS: KapiTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
   { key: "career", label: "Carrera", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
@@ -46,13 +46,13 @@ export const TableSelectionDemo = () => {
       subtitle="Tildá una fila, después Shift+clic en otra para seleccionar el rango"
     >
       <DemoCard title="Tabla con selección">
-        <div className="kapiuara-row" style={{ alignItems: "center", gap: 12 }}>
+        <div className="kapi-row" style={{ alignItems: "center", gap: 12 }}>
           <strong>{selected.length} seleccionadas</strong>
-          <KapiuaraButton onClick={() => setSelected([])} disabled={selected.length === 0}>
+          <KapiButton onClick={() => setSelected([])} disabled={selected.length === 0}>
             Limpiar selección
-          </KapiuaraButton>
+          </KapiButton>
         </div>
-        <KapiuaraTable
+        <KapiTable
           columns={COLUMNS}
           rows={ROWS}
           selectable

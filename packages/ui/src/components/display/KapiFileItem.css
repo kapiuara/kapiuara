@@ -1,0 +1,87 @@
+/* KapiFileItem / KapiFileList: filas de adjuntos. */
+.kapi {
+  .kapi-filelist {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .kapi-file {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-5);
+    padding: var(--kapi-space-5) 0;
+  }
+  .kapi-file + .kapi-file {
+    border-top: 1px solid var(--kapi-divider);
+  }
+  .kapi-file__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--kapi-space-18);
+    height: var(--kapi-space-18);
+    border-radius: var(--kapi-radius-sm);
+    background: var(--kapi-primary-bg);
+    color: var(--kapi-primary);
+  }
+  .kapi-file__icon--pdf {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+  }
+  .kapi-file__icon--image {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+  }
+  .kapi-file__icon--text {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-neutral);
+  }
+  .kapi-file__body {
+    flex: 1 1 200px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+    min-width: 0;
+  }
+  .kapi-file__name {
+    font-weight: 700;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 100%;
+  }
+  .kapi-file__name--btn {
+    border: 0;
+    background: transparent;
+    padding: 0;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .kapi-file__name--btn:hover {
+    color: var(--kapi-primary-ink);
+    text-decoration: underline;
+  }
+  .kapi-file__name--btn:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-file__meta {
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+    overflow-wrap: anywhere;
+  }
+  .kapi-file__status,
+  .kapi-file__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    flex: none;
+  }
+}

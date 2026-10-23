@@ -1,4 +1,4 @@
-// Lógica pura de KapiuaraNotificationBell: conteo, badge y nombre accesible. La fecha relativa es
+// Lógica pura de KapiNotificationBell: conteo, badge y nombre accesible. La fecha relativa es
 // `formatRelativeTime` (hooks/dateFormat), compartida con el resto del DS.
 import { isoDateTime } from "../../hooks/dateFormat";
 

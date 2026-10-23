@@ -1,17 +1,17 @@
 /* Tokens núcleo del design system (semilla; espejo de src/tokens.ts). */
 :root {
-  --kapiuara-color-primary: #5457e0;
-  --kapiuara-color-primary-ink: #4345c4;
-  --kapiuara-color-primary-soft: #ecebfb;
-  --kapiuara-color-ink: #342f4a;
-  --kapiuara-color-ink-2: #4a4766;
-  --kapiuara-color-ink-3: #6b688a;
-  --kapiuara-color-muted: #8b88a3;
-  --kapiuara-color-bg: #f4f2fb;
-  --kapiuara-color-card: #ffffff;
-  --kapiuara-color-border: #e7e3f4;
-  --kapiuara-radius: 16px;
-  --kapiuara-control-h-sm: 32px;
-  --kapiuara-control-h: 40px;
-  --kapiuara-control-h-lg: 48px;
+  --kapi-color-primary: #5457e0;
+  --kapi-color-primary-ink: #4345c4;
+  --kapi-color-primary-soft: #ecebfb;
+  --kapi-color-ink: #342f4a;
+  --kapi-color-ink-2: #4a4766;
+  --kapi-color-ink-3: #6b688a;
+  --kapi-color-muted: #8b88a3;
+  --kapi-color-bg: #f4f2fb;
+  --kapi-color-card: #ffffff;
+  --kapi-color-border: #e7e3f4;
+  --kapi-radius: 16px;
+  --kapi-control-h-sm: 32px;
+  --kapi-control-h: 40px;
+  --kapi-control-h-lg: 48px;
 }

@@ -1,18 +1,18 @@
 import { useMemo, useRef, useState } from "react";
 import { AlarmClock, CheckCircle2, Hourglass, Inbox, Plus, Search } from "lucide-react";
 import {
-  KapiuaraButton,
-  KapiuaraEmpty,
-  KapiuaraInput,
-  KapiuaraNotificationBell,
-  KapiuaraSegmented,
-  KapiuaraStat,
-  KapiuaraTable,
-  KapiuaraTag,
+  KapiButton,
+  KapiEmpty,
+  KapiInput,
+  KapiNotificationBell,
+  KapiSegmented,
+  KapiStat,
+  KapiTable,
+  KapiTag,
   formatRelativeTime,
   useHotkey,
-  type KapiuaraSegmentedItem,
-  type KapiuaraTableColumn
+  type KapiSegmentedItem,
+  type KapiTableColumn
 } from "@kapiuara/ui";
 import {
   ROL_LABEL,
@@ -46,7 +46,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
     (t) => isFinal(t) && t.estadoDesde.getMonth() === TRAMITES_NOW.getMonth()
   ).length;
 
-  const items: KapiuaraSegmentedItem<TramitesBandeja>[] = [
+  const items: KapiSegmentedItem<TramitesBandeja>[] = [
     { id: "toca", label: "Te toca a ti", count: grupos.toca.length },
     { id: "curso", label: "En curso", count: grupos.curso.length },
     { id: "demorados", label: "Demorados", count: grupos.demorados.length, color: "danger" }
@@ -59,7 +59,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
     );
   }, [grupos, bandeja, q]);
 
-  const columns: KapiuaraTableColumn<Tramite>[] = [
+  const columns: KapiTableColumn<Tramite>[] = [
     {
       key: "numero",
       label: "Trámite",
@@ -68,7 +68,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       render: (t) => (
         <div className="trm-cell">
           <span className="trm-num">{t.numero}</span>
-          <span className="kapiuara-strong trm-ellipsis">{t.asunto}</span>
+          <span className="kapi-strong trm-ellipsis">{t.asunto}</span>
         </div>
       )
     },
@@ -79,16 +79,16 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       width: 220,
       render: (t) => (
         <div className="trm-cell">
-          <span className="kapiuara-strong">{estadoDef(t.tipo, t.estado).accion ?? "Seguir el trámite"}</span>
+          <span className="kapi-strong">{estadoDef(t.tipo, t.estado).accion ?? "Seguir el trámite"}</span>
           <span className="trm-tags">
             {t.misRoles.length ? (
               t.misRoles.map((r) => (
-                <KapiuaraTag key={r} size="sm" tone="primary">
+                <KapiTag key={r} size="sm" tone="primary">
                   {ROL_LABEL[r]}
-                </KapiuaraTag>
+                </KapiTag>
               ))
             ) : (
-              <span className="kapiuara-muted">{t.area}</span>
+              <span className="kapi-muted">{t.area}</span>
             )}
           </span>
         </div>
@@ -111,8 +111,8 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       width: 150,
       render: (t) => (
         <div className="trm-cell">
-          <span className={isDemorado(t) ? "trm-late" : "kapiuara-strong"}>{plazoTexto(t)}</span>
-          <span className="kapiuara-muted">Actualizado {formatRelativeTime(t.actualizado, now)}</span>
+          <span className={isDemorado(t) ? "trm-late" : "kapi-strong"}>{plazoTexto(t)}</span>
+          <span className="kapi-muted">Actualizado {formatRelativeTime(t.actualizado, now)}</span>
         </div>
       )
     },
@@ -122,9 +122,9 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       width: 110,
       align: "right",
       render: (t) => (
-        <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => ver(t)}>
+        <KapiButton size="sm" variant="tonal-primary" onClick={() => ver(t)}>
           Abrir
-        </KapiuaraButton>
+        </KapiButton>
       )
     }
   ];
@@ -133,17 +133,17 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
     <div className="scr trm">
       <div className="scr__head">
         <div>
-          <div className="kapiuara-breadcrumb">
+          <div className="kapi-breadcrumb">
             Trámites · <b>Mi trabajo</b>
           </div>
-          <h1 className="kapiuara-title">Hola, Nicolás</h1>
-          <p className="kapiuara-muted trm-sub">
+          <h1 className="kapi-title">Hola, Nicolás</h1>
+          <p className="kapi-muted trm-sub">
             Tienes {grupos.toca.length} trámites esperando tu acción y {grupos.demorados.length} demorados en
             la facultad.
           </p>
         </div>
         <div className="scr__actions">
-          <KapiuaraInput
+          <KapiInput
             ref={searchRef}
             type="search"
             className="trm-search"
@@ -156,7 +156,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
             aria-label="Buscar en mi trabajo"
             shortcut="/"
           />
-          <KapiuaraNotificationBell
+          <KapiNotificationBell
             items={notificaciones}
             now={now}
             onItemSelect={(n) => {
@@ -167,39 +167,39 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
             onMarkAllRead={markAllNotificaciones}
             onViewAll={() => go(TRAMITES_SECTIONS.listado)}
           />
-          <KapiuaraButton
+          <KapiButton
             variant="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
             onClick={() => go(TRAMITES_SECTIONS.listado, NUEVO_PARAM)}
           >
             Nuevo trámite
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </div>
 
       <div className="trm-stats">
-        <KapiuaraStat
+        <KapiStat
           label="Te toca a ti"
           value={grupos.toca.length}
           note="Con un rol tuyo asignado"
           tone="primary"
           icon={<Inbox size={18} />}
         />
-        <KapiuaraStat
+        <KapiStat
           label="En curso"
           value={grupos.curso.length}
           note="Abiertos en otras áreas"
           tone="info"
           icon={<Hourglass size={18} />}
         />
-        <KapiuaraStat
+        <KapiStat
           label="Demorados"
           value={grupos.demorados.length}
           note="Superaron el plazo del estado"
           tone="danger"
           icon={<AlarmClock size={18} />}
         />
-        <KapiuaraStat
+        <KapiStat
           label="Resueltos este mes"
           value={resueltosMes}
           note={`De ${Object.keys(TIPOS).length} tipos de trámite`}
@@ -209,7 +209,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       </div>
 
       <div className="trm-scroll-x">
-        <KapiuaraSegmented<TramitesBandeja>
+        <KapiSegmented<TramitesBandeja>
           items={items}
           value={bandeja}
           onChange={setBandeja}
@@ -217,11 +217,11 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
         />
       </div>
 
-      <div className="kapiuara-card scr__tablecard">
+      <div className="kapi-card scr__tablecard">
         {rows.length ? (
-          <KapiuaraTable<Tramite> columns={columns} rows={rows} maxHeight="none" mobileCards />
+          <KapiTable<Tramite> columns={columns} rows={rows} maxHeight="none" mobileCards />
         ) : (
-          <KapiuaraEmpty
+          <KapiEmpty
             icon={<Inbox size={28} strokeWidth={1.6} />}
             title={q ? "Ningún trámite coincide con la búsqueda" : "Nada pendiente por aquí"}
             description={

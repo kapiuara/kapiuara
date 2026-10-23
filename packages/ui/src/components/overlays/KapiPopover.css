@@ -1,0 +1,49 @@
+/* KapiPopover: superficie flotante anclada a un elemento (primitiva común de popovers). */
+.kapi {
+  .kapi-popover {
+    position: fixed;
+    z-index: var(--kapi-z-popover, 1800);
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    padding: var(--kapi-space-4);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    box-shadow: var(--kapi-shadow-pop);
+    animation: kapi-popover-in var(--kapi-dur-fast) ease-out;
+  }
+  /* Salida: useExitPresence mantiene montado el popover hasta el animationend de esta animación. */
+  .kapi-popover[data-closing] {
+    animation: kapi-popover-out var(--kapi-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
+  .kapi-popover:focus {
+    outline: none;
+  }
+}
+
+@keyframes kapi-popover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kapi-popover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-popover,
+  .kapi .kapi-popover[data-closing] {
+    animation: none;
+  }
+}

@@ -1,0 +1,33 @@
+import { useEffect, useState } from "react";
+
+/** Selector de la raíz de tokens/tema del design system. */
+export const KAPI_ROOT_SELECTOR = ".kapi";
+
+/**
+ * Nodo donde montar overlays (menús, popovers) para que hereden los tokens del tema.
+ *
+ * Si `from` está dentro de un `<dialog open>` (modal nativo vía `showModal()`), se monta DENTRO
+ * de ese dialog: el modal vive en el top-layer y deja todo lo de afuera `inert`, así que un overlay
+ * portaleado a `.kapi` (hermano del dialog) quedaría pintado debajo y sin poder clickearse.
+ * El dialog igual está dentro de `.kapi`, por lo que hereda los tokens igual.
+ *
+ * Si no hay dialog, prefiere el `.kapi` ancestro de `from`; si no hay, el primero del
+ * documento; último recurso: `body`. `null` fuera del navegador (SSR).
+ */
+export const resolveKapiRoot = (from?: Element | null): HTMLElement | null => {
+  if (typeof document === "undefined") return null;
+  const openDialog = from?.closest<HTMLElement>("dialog[open]");
+  if (openDialog) return openDialog;
+  return (
+    from?.closest<HTMLElement>(KAPI_ROOT_SELECTOR) ??
+    document.querySelector<HTMLElement>(KAPI_ROOT_SELECTOR) ??
+    document.body
+  );
+};
+
+/** Destino de portal: se resuelve tras montar (seguro para SSR). */
+export const useKapiRoot = (): HTMLElement | null => {
+  const [root, setRoot] = useState<HTMLElement | null>(null);
+  useEffect(() => setRoot(resolveKapiRoot()), []);
+  return root;
+};

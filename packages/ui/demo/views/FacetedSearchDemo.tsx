@@ -1,10 +1,10 @@
 import { useMemo, useState } from "react";
-import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
-import { KapiuaraFacetedSearch } from "../../src/components/inputs/KapiuaraFacetedSearch";
+import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
+import { KapiFacetedSearch } from "../../src/components/inputs/KapiFacetedSearch";
 import {
   parseDateRangeValue,
-  type KapiuaraFacet,
-  type KapiuaraFacetChip
+  type KapiFacet,
+  type KapiFacetChip
 } from "../../src/components/inputs/facetedSearchLogic";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -32,7 +32,7 @@ const ROWS: Tramite[] = Array.from({ length: 28 }, (_, i) => ({
   urgente: i % 4 === 0
 }));
 
-const COLUMNS: KapiuaraTableColumn<Tramite>[] = [
+const COLUMNS: KapiTableColumn<Tramite>[] = [
   { key: "id", label: "N°", width: 70 },
   { key: "alumno", label: "Alumno", flex: true, minWidth: 160 },
   { key: "tipo", label: "Tipo", width: 170 },
@@ -65,7 +65,7 @@ export const FacetedSearchDemo = () => {
   const [f, setF] = useState<Filtros>(SIN_FILTROS);
   const set = (patch: Partial<Filtros>) => setF((prev) => ({ ...prev, ...patch }));
 
-  const facets: KapiuaraFacet[] = [
+  const facets: KapiFacet[] = [
     {
       key: "tipo",
       label: "Tipo",
@@ -90,7 +90,7 @@ export const FacetedSearchDemo = () => {
     { key: "urgente", label: "Sólo urgentes", kind: "flag", apply: () => set({ urgente: true }) }
   ];
 
-  const chips: KapiuaraFacetChip[] = [
+  const chips: KapiFacetChip[] = [
     ...(f.texto ? [{ key: "texto", label: `Texto: ${f.texto}`, onRemove: () => set({ texto: "" }) }] : []),
     ...(f.tipo ? [{ key: "tipo", label: `Tipo: ${f.tipo}`, onRemove: () => set({ tipo: null }) }] : []),
     ...(f.estado
@@ -126,17 +126,17 @@ export const FacetedSearchDemo = () => {
   return (
     <DemoPage
       title="Búsqueda facetada"
-      subtitle="KapiuaraFacetedSearch: texto libre (Enter) o faceta + valor (lista con conteos, fecha, rango o flag); cada filtro queda como chip y «Limpiar todo» los quita de una. No está dentro de la tabla."
+      subtitle="KapiFacetedSearch: texto libre (Enter) o faceta + valor (lista con conteos, fecha, rango o flag); cada filtro queda como chip y «Limpiar todo» los quita de una. No está dentro de la tabla."
     >
       <DemoCard title="Trámites filtrados desde la pantalla">
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
-          <KapiuaraFacetedSearch
+          <KapiFacetedSearch
             facets={facets}
             chips={chips}
             onText={(q) => set({ texto: q })}
             onClearAll={() => setF(SIN_FILTROS)}
           />
-          <KapiuaraTable columns={COLUMNS} rows={rows} filter={{ text: f.texto, column: null }} />
+          <KapiTable columns={COLUMNS} rows={rows} filter={{ text: f.texto, column: null }} />
         </div>
       </DemoCard>
     </DemoPage>

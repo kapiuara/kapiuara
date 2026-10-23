@@ -1,19 +1,19 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../src/hooks/useMediaQuery";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
-import { KapiuaraField } from "../../src/components/inputs/KapiuaraField";
-import { KapiuaraInput } from "../../src/components/inputs/KapiuaraInput";
-import { KapiuaraBadge } from "../../src/components/display/KapiuaraBadge";
-import { KapiuaraTag } from "../../src/components/display/KapiuaraTag";
-import { KapiuaraSwitch } from "../../src/components/inputs/KapiuaraSwitch";
-import { KapiuaraStat } from "../../src/components/display/KapiuaraStat";
-import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
-import { KapiuaraCard } from "../../src/components/layout/KapiuaraCard";
-import { KapiuaraPageHeader } from "../../src/components/layout/KapiuaraPageHeader";
-import { KapiuaraGrid } from "../../src/components/layout/KapiuaraGrid";
-import { KapiuaraStack } from "../../src/components/layout/KapiuaraStack";
-import { KapiuaraCluster } from "../../src/components/layout/KapiuaraCluster";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiField } from "../../src/components/inputs/KapiField";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiBadge } from "../../src/components/display/KapiBadge";
+import { KapiTag } from "../../src/components/display/KapiTag";
+import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
+import { KapiStat } from "../../src/components/display/KapiStat";
+import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
+import { KapiCard } from "../../src/components/layout/KapiCard";
+import { KapiPageHeader } from "../../src/components/layout/KapiPageHeader";
+import { KapiGrid } from "../../src/components/layout/KapiGrid";
+import { KapiStack } from "../../src/components/layout/KapiStack";
+import { KapiCluster } from "../../src/components/layout/KapiCluster";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 import "./ResponsiveDemo.css";
@@ -46,14 +46,14 @@ const COARSE_POINTER_QUERY = "(pointer: coarse)";
 
 const STATUS_VARIANT = { Activa: "success", Pendiente: "warning", Baja: "danger" } as const;
 
-const COLUMNS: KapiuaraTableColumn<Enrollment>[] = [
+const COLUMNS: KapiTableColumn<Enrollment>[] = [
   { key: "student", label: "Alumno", flex: true },
   { key: "program", label: "Carrera", width: 160 },
   {
     key: "status",
     label: "Estado",
     width: 120,
-    render: (r) => <KapiuaraBadge variant={STATUS_VARIANT[r.status]}>{r.status}</KapiuaraBadge>
+    render: (r) => <KapiBadge variant={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
   },
   { key: "amount", label: "Cuota", width: 120, align: "right" }
 ];
@@ -73,7 +73,7 @@ export const ResponsiveDemo = () => {
       subtitle="Elegí un ancho y mirá cómo se reacomoda el contenido del marco."
     >
       <DemoCard title="Ancho de vista previa">
-        <KapiuaraStack gap={12}>
+        <KapiStack gap={12}>
           <div className="rd-picker" role="radiogroup" aria-label="Ancho de vista previa">
             {WIDTHS.map((w) => (
               <button
@@ -101,28 +101,28 @@ export const ResponsiveDemo = () => {
                     <h3 className="rd-app__title">Inscripciones 2027</h3>
                     <p className="rd-note">Resumen del ciclo lectivo</p>
                   </div>
-                  <KapiuaraButton variant="primary" icon={<Plus size={16} />}>
+                  <KapiButton variant="primary" icon={<Plus size={16} />}>
                     Nueva inscripción
-                  </KapiuaraButton>
+                  </KapiButton>
                 </header>
 
-                <KapiuaraGrid className="rd-stats">
-                  <KapiuaraStat label="Matriculados" value="1.248" note="+4,2% vs. 2026" tone="success" />
-                  <KapiuaraStat label="Pendientes" value="86" note="Falta documentación" tone="warning" />
-                  <KapiuaraStat label="Bajas" value="12" note="Últimos 30 días" tone="danger" />
-                  <KapiuaraStat label="Cuota media" value="$ 38.900" note="Todas las carreras" />
-                </KapiuaraGrid>
+                <KapiGrid className="rd-stats">
+                  <KapiStat label="Matriculados" value="1.248" note="+4,2% vs. 2026" tone="success" />
+                  <KapiStat label="Pendientes" value="86" note="Falta documentación" tone="warning" />
+                  <KapiStat label="Bajas" value="12" note="Últimos 30 días" tone="danger" />
+                  <KapiStat label="Cuota media" value="$ 38.900" note="Todas las carreras" />
+                </KapiGrid>
 
                 <div className="rd-data">
                   <div className="rd-data__table">
-                    <KapiuaraTable columns={COLUMNS} rows={ROWS} />
+                    <KapiTable columns={COLUMNS} rows={ROWS} />
                   </div>
                   <ul className="rd-data__cards" aria-label="Inscripciones">
                     {ROWS.map((r) => (
                       <li key={r.id} className="rd-card">
                         <div className="rd-card__row">
                           <strong>{r.student}</strong>
-                          <KapiuaraBadge variant={STATUS_VARIANT[r.status]}>{r.status}</KapiuaraBadge>
+                          <KapiBadge variant={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
                         </div>
                         <div className="rd-card__row rd-note">
                           <span>{r.program}</span>
@@ -134,65 +134,65 @@ export const ResponsiveDemo = () => {
                 </div>
 
                 <div className="rd-form">
-                  <KapiuaraField label="Nombre" htmlFor="rd-name">
-                    <KapiuaraInput id="rd-name" placeholder="Ana" />
-                  </KapiuaraField>
-                  <KapiuaraField label="Apellido" htmlFor="rd-surname">
-                    <KapiuaraInput id="rd-surname" placeholder="Pérez" />
-                  </KapiuaraField>
+                  <KapiField label="Nombre" htmlFor="rd-name">
+                    <KapiInput id="rd-name" placeholder="Ana" />
+                  </KapiField>
+                  <KapiField label="Apellido" htmlFor="rd-surname">
+                    <KapiInput id="rd-surname" placeholder="Pérez" />
+                  </KapiField>
                 </div>
               </div>
             </div>
           </div>
-        </KapiuaraStack>
+        </KapiStack>
       </DemoCard>
 
       <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
-        <KapiuaraStack gap={12}>
+        <KapiStack gap={12}>
           <p className="rd-note">
-            Mismo marco: <code>KapiuaraPageHeader</code> (bajo 560px las acciones bajan),{" "}
-            <code>KapiuaraGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
-            <code>KapiuaraCard responsive</code> (bajo 360px apila header y pie).
+            Mismo marco: <code>KapiPageHeader</code> (bajo 560px las acciones bajan),{" "}
+            <code>KapiGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
+            <code>KapiCard responsive</code> (bajo 360px apila header y pie).
           </p>
           <div className="rd-stage">
             <div className="rd-frame rd-cq" style={current?.px ? { maxWidth: current.px } : undefined}>
-              <KapiuaraPageHeader
+              <KapiPageHeader
                 title="Inscripciones 2027"
                 subtitle="Resumen del ciclo lectivo"
                 sticky={false}
                 collapseOnScroll={false}
                 actions={
                   <>
-                    <KapiuaraButton>Exportar</KapiuaraButton>
-                    <KapiuaraButton variant="primary" icon={<Plus size={16} />}>
+                    <KapiButton>Exportar</KapiButton>
+                    <KapiButton variant="primary" icon={<Plus size={16} />}>
                       Nueva inscripción
-                    </KapiuaraButton>
+                    </KapiButton>
                   </>
                 }
               />
-              <KapiuaraGrid responsive cols={4}>
+              <KapiGrid responsive cols={4}>
                 {["Medicina", "Derecho", "Arquitectura", "Ingeniería"].map((carrera) => (
-                  <KapiuaraCard
+                  <KapiCard
                     key={carrera}
                     responsive
                     title={carrera}
-                    actions={<KapiuaraBadge variant="success">Abierta</KapiuaraBadge>}
+                    actions={<KapiBadge variant="success">Abierta</KapiBadge>}
                     footer={
                       <>
-                        <KapiuaraButton size="sm">Ver</KapiuaraButton>
-                        <KapiuaraButton size="sm" variant="primary">
+                        <KapiButton size="sm">Ver</KapiButton>
+                        <KapiButton size="sm" variant="primary">
                           Inscribir
-                        </KapiuaraButton>
+                        </KapiButton>
                       </>
                     }
                   >
                     <span className="rd-note">Cupo 120 · 86 inscriptos</span>
-                  </KapiuaraCard>
+                  </KapiCard>
                 ))}
-              </KapiuaraGrid>
+              </KapiGrid>
             </div>
           </div>
-        </KapiuaraStack>
+        </KapiStack>
       </DemoCard>
 
       <DemoCard title="Hook useMediaQuery (ventana)">
@@ -201,38 +201,38 @@ export const ResponsiveDemo = () => {
         </p>
         <p>
           <code>{SHELL_MOBILE_QUERY}</code>{" "}
-          <KapiuaraBadge variant={windowIsMobile ? "warning" : "success"}>
+          <KapiBadge variant={windowIsMobile ? "warning" : "success"}>
             {windowIsMobile ? "Ventana en modo móvil" : "Ventana en modo escritorio"}
-          </KapiuaraBadge>
+          </KapiBadge>
         </p>
       </DemoCard>
 
       <DemoCard title="Táctil (pointer: coarse)">
         <p className="rd-note">
-          Con dedo los objetivos llegan a 44px (<code>--kapiuara-tap</code>): los controles crecen y los
-          íconos chicos (quitar tag, cerrar, acciones de fila) suman un área invisible sin cambiar su tamaño
-          visual. Probalo con la emulación táctil de DevTools.
+          Con dedo los objetivos llegan a 44px (<code>--kapi-tap</code>): los controles crecen y los íconos
+          chicos (quitar tag, cerrar, acciones de fila) suman un área invisible sin cambiar su tamaño visual.
+          Probalo con la emulación táctil de DevTools.
         </p>
         <p>
           <code>{COARSE_POINTER_QUERY}</code>{" "}
-          <KapiuaraBadge variant={coarsePointer ? "warning" : "success"}>
+          <KapiBadge variant={coarsePointer ? "warning" : "success"}>
             {coarsePointer ? "Puntero grueso (táctil)" : "Puntero fino (mouse)"}
-          </KapiuaraBadge>
+          </KapiBadge>
         </p>
-        <KapiuaraCluster gap={10} align="center">
-          <KapiuaraButton size="sm">Botón sm</KapiuaraButton>
-          <KapiuaraButton variant="primary">Botón md</KapiuaraButton>
-          <KapiuaraSwitch
+        <KapiCluster gap={10} align="center">
+          <KapiButton size="sm">Botón sm</KapiButton>
+          <KapiButton variant="primary">Botón md</KapiButton>
+          <KapiSwitch
             aria-label="Notificaciones"
             checked={notify}
             onChange={(e) => setNotify(e.target.checked)}
           />
           {tags.map((t) => (
-            <KapiuaraTag key={t} onRemove={() => setTags((prev) => prev.filter((x) => x !== t))}>
+            <KapiTag key={t} onRemove={() => setTags((prev) => prev.filter((x) => x !== t))}>
               {t}
-            </KapiuaraTag>
+            </KapiTag>
           ))}
-        </KapiuaraCluster>
+        </KapiCluster>
       </DemoCard>
     </DemoPage>
   );

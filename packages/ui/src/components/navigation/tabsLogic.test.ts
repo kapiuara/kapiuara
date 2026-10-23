@@ -28,8 +28,8 @@ describe("nextTabId", () => {
 
 describe("tabClasses", () => {
   it("marca la pestaña activa", () => {
-    expect(tabClasses(true)).toBe("kapiuara-tab kapiuara-tab--on");
-    expect(tabClasses(false)).toBe("kapiuara-tab");
+    expect(tabClasses(true)).toBe("kapi-tab kapi-tab--on");
+    expect(tabClasses(false)).toBe("kapi-tab");
   });
 });
 

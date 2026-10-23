@@ -1,0 +1,85 @@
+/* KapiFileViewer: barra con nombre y acciones + área del documento. */
+.kapi {
+  .kapi-file-viewer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+  }
+  .kapi-file-viewer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-4);
+    padding: var(--kapi-space-3) var(--kapi-space-4) var(--kapi-space-3) var(--kapi-space-6);
+    border-bottom: 1px solid var(--kapi-line);
+    background: var(--kapi-surface);
+  }
+  .kapi-file-viewer__name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-file-viewer__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-2);
+  }
+  .kapi-file-viewer__actions a,
+  .kapi-file-viewer__fallback a {
+    text-decoration: none;
+  }
+  .kapi-file-viewer__body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .kapi-file-viewer--pdf .kapi-file-viewer__body,
+  .kapi-file-viewer--text .kapi-file-viewer__body {
+    height: var(--kapi-file-viewer-h, min(70vh, 640px));
+  }
+  .kapi-file-viewer__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .kapi-file-viewer__img {
+    display: block;
+    max-width: 100%;
+    max-height: var(--kapi-file-viewer-h, min(70vh, 640px));
+    object-fit: contain;
+  }
+  .kapi-file-viewer__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapi-space-3);
+    height: 100%;
+    padding: var(--kapi-space-12) var(--kapi-space-8);
+    text-align: center;
+  }
+  .kapi-file-viewer__fallback-icon {
+    color: var(--kapi-muted);
+  }
+  .kapi-file-viewer__fallback-name {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .kapi-file-viewer__fallback-text {
+    margin: 0;
+    color: var(--kapi-ink-3);
+    font-size: var(--kapi-fs-sm);
+  }
+}

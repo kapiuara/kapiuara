@@ -1,0 +1,144 @@
+import { useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { Search } from "lucide-react";
+import { KapiField } from "../inputs/KapiField";
+import { KapiInput, type KapiInputSize } from "../inputs/KapiInput";
+import { KapiInputGroup } from "../inputs/KapiInputGroup";
+import { KapiSelect } from "../inputs/KapiSelect";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import { joinClasses } from "../rootProps";
+import { filterColumnOptions, isFilterActive, type KapiTableFilterState } from "./tableLogic";
+import "./KapiTableFilter.css";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+/** Textos de la barra de filtro (los mismos nombres que en `KapiTableLabels`). */
+export type KapiTableFilterLabels = {
+  filter: string;
+  filterPlaceholder: string;
+  filterColumn: string;
+  filterAll: string;
+  /** Separador del contador "N de M". */
+  of: string;
+};
+
+export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
+  filter: "Filtrar tabla",
+  filterPlaceholder: "Filtrar…",
+  filterColumn: "Columna del filtro",
+  filterAll: "Todas",
+  of: "de"
+};
+
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
+export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
+  /** Filtro actual (`column: null` = todas las columnas). Controlado. */
+  value: KapiTableFilterState;
+  /** Se llama al tipear (con `debounce`, si hay) y al elegir columna (al instante). */
+  onChange: (filter: KapiTableFilterState) => void;
+  /** Columnas para el selector: entran las que no tienen `filterable: false`. */
+  columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean }>;
+  /** Con filtro activo muestra "N de M" (filas mostradas / total). Sin esto no hay contador. */
+  count?: { shown: number; total: number } | undefined;
+  /** Debounce (ms) del texto; `0` emite en cada tecla. Default `0`. */
+  debounce?: number | undefined;
+  /** Etiqueta visible del campo de texto (lo envuelve en un `KapiField`). Sin ella usa `aria-label`. */
+  label?: ReactNode | undefined;
+  /** Tamaño de los controles (`sm` · `md` · `lg`). */
+  size?: KapiInputSize | undefined;
+  /** Textos fijos (clave `tableFilter`). */
+  labels?: KapiLabelsOverride<KapiTableFilterLabels> | undefined;
+};
+
+/** Valor del selector para "Todas" (las keys de columna nunca lo usan). */
+const ALL_COLUMNS = "\u0000all";
+const sameFilter = (a: KapiTableFilterState, b: KapiTableFilterState) =>
+  a.text === b.text && a.column === b.column;
+
+/**
+ * Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas"
+ * por defecto) y el texto con lupa y botón de limpiar. Es opcional: `KapiTable` la muestra con `filterable`, pero se puede poner en cualquier
+ * lugar de la pantalla y conectarla al `filter`/`onFilterChange` de la tabla, o reemplazarla por una
+ * UI propia. Con `debounce` el campo va adelante del valor emitido.
+ */
+export function KapiTableFilter({
+  value,
+  onChange,
+  columns,
+  count,
+  debounce = 0,
+  label,
+  size = "sm",
+  labels,
+  className,
+  ...rest
+}: KapiTableFilterProps) {
+  const text = useLabels("tableFilter", DEFAULT_TABLE_FILTER_LABELS, labels);
+  const options = useMemo(() => filterColumnOptions(columns), [columns]);
+
+  /* Lo que muestra el campo: con debounce va adelante del valor emitido. */
+  const [draft, setDraft] = useState<KapiTableFilterState>(value);
+  const lastEmitted = useRef<KapiTableFilterState>(value);
+  const [syncedFrom, setSyncedFrom] = useState<KapiTableFilterState>(value);
+  if (!sameFilter(syncedFrom, value)) {
+    setSyncedFrom(value);
+    /* Un cambio externo pisa el campo; el eco de lo que emitimos no (se seguiría tipeando). */
+    if (!sameFilter(lastEmitted.current, value)) setDraft(value);
+  }
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const emit = (next: KapiTableFilterState) => {
+    clearTimeout(timer.current);
+    lastEmitted.current = next;
+    onChange(next);
+  };
+  const change = (next: KapiTableFilterState, immediate: boolean) => {
+    setDraft(next);
+    clearTimeout(timer.current);
+    if (!immediate && debounce > 0) timer.current = setTimeout(() => emit(next), debounce);
+    else emit(next);
+  };
+
+  const inputId = useId();
+  const group = (
+    <KapiInputGroup size={size} className="kapi-tablefilter__group">
+      <KapiSelect
+        id={`${inputId}-col`}
+        searchable={false}
+        aria-label={text.filterColumn}
+        className="kapi-tablefilter__col"
+        options={[{ value: ALL_COLUMNS, label: text.filterAll }, ...options]}
+        value={draft.column ?? ALL_COLUMNS}
+        onChange={(v) => {
+          if (v !== null) change({ ...draft, column: v === ALL_COLUMNS ? null : v }, true);
+        }}
+      />
+      <KapiInput
+        id={inputId}
+        type="search"
+        aria-label={label == null ? text.filter : undefined}
+        placeholder={text.filterPlaceholder}
+        spellCheck={false}
+        startIcon={<Search />}
+        clearable
+        value={draft.text}
+        onChange={(e) => change({ ...draft, text: e.target.value }, false)}
+      />
+    </KapiInputGroup>
+  );
+
+  return (
+    <div {...rest} className={joinClasses("kapi-tablefilter", className)} role="search">
+      {/* Con etiqueta visible, el grupo entero va en un `KapiField` (el label apunta al texto). */}
+      {label == null ? (
+        group
+      ) : (
+        <KapiField label={label} htmlFor={inputId} className="kapi-tablefilter__field">
+          {group}
+        </KapiField>
+      )}
+      <span className="kapi-tablefilter__count" aria-live="polite">
+        {count && isFilterActive(value) ? `${count.shown} ${text.of} ${count.total}` : ""}
+      </span>
+    </div>
+  );
+}

@@ -23,11 +23,11 @@ const prop = (comp, name) => comp.props.find((p) => p.name === name);
 const BUTTON = `
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 
-export type KapiuaraButtonVariant = "default" | "primary";
+export type KapiButtonVariant = "default" | "primary";
 
-export type KapiuaraButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
   /** Visual style. */
-  variant?: KapiuaraButtonVariant;
+  variant?: KapiButtonVariant;
   /**
    * Control scale.
    * @default "md"
@@ -42,7 +42,7 @@ export type KapiuaraButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
 };
 
 /** Base button. */
-export const KapiuaraButton = ({ variant = "default", size, bordered = false, label, type = "button", ...rest }: KapiuaraButtonProps) => {
+export const KapiButton = ({ variant = "default", size, bordered = false, label, type = "button", ...rest }: KapiButtonProps) => {
   void size; void bordered; void label; void type; void variant;
   return <button {...rest} />;
 };
@@ -53,7 +53,7 @@ export const buttonClasses = (v: string) => v;
 describe("extractPropsDoc", () => {
   it("documents own props only and summarizes the native passthrough in one entry", () => {
     const doc = docFor({ "index.ts": `export * from "./Button";`, "Button.tsx": BUTTON });
-    const button = component(doc, "KapiuaraButton");
+    const button = component(doc, "KapiButton");
 
     expect(button.description).toBe("Base button.");
     expect(button.file).toBe("Button.tsx");
@@ -77,11 +77,11 @@ describe("extractPropsDoc", () => {
 
   it("reads type text, required flag, JSDoc, @default, destructuring default and @deprecated", () => {
     const doc = docFor({ "index.ts": `export * from "./Button";`, "Button.tsx": BUTTON });
-    const button = component(doc, "KapiuaraButton");
+    const button = component(doc, "KapiButton");
 
     expect(prop(button, "variant")).toEqual({
       name: "variant",
-      type: "KapiuaraButtonVariant",
+      type: "KapiButtonVariant",
       required: false,
       default: '"default"',
       description: "Visual style.",
@@ -104,7 +104,7 @@ describe("extractPropsDoc", () => {
     const doc = docFor({
       "index.ts": `export * from "./Pick";`,
       "Pick.tsx": `
-export type KapiuaraPickProps = {
+export type KapiPickProps = {
   /** Picked id. */
   value?: string | undefined;
   /** Called on pick. */
@@ -114,13 +114,13 @@ export type KapiuaraPickProps = {
   /** Grupos con undefined explícito. */
   kind?: ("a" | "b") | ("c" | "d") | undefined;
 };
-export const KapiuaraPick = ({ value, onPick, mode, kind }: KapiuaraPickProps) => {
+export const KapiPick = ({ value, onPick, mode, kind }: KapiPickProps) => {
   void value; void onPick; void mode; void kind;
   return <span />;
 };
 `
     });
-    const pick = component(doc, "KapiuaraPick");
+    const pick = component(doc, "KapiPick");
     expect(prop(pick, "value")).toMatchObject({ type: "string" });
     expect(prop(pick, "onPick")).toMatchObject({ type: "(id: string) => void" });
     expect(prop(pick, "mode")).toMatchObject({ type: '("a" | "b") | ("c" | "d")' });
@@ -133,16 +133,16 @@ export const KapiuaraPick = ({ value, onPick, mode, kind }: KapiuaraPickProps) =
       "index.ts": `export * from "./Input";`,
       "Input.tsx": `
 import type { InputHTMLAttributes } from "react";
-export type KapiuaraInputProps = InputHTMLAttributes<HTMLInputElement> & {
+export type KapiInputProps = InputHTMLAttributes<HTMLInputElement> & {
   /** Adds the required asterisk. */
   required?: boolean;
 };
-export function KapiuaraInput({ required = false, ...rest }: KapiuaraInputProps) {
+export function KapiInput({ required = false, ...rest }: KapiInputProps) {
   return <input required={required} {...rest} />;
 }
 `
     });
-    const input = component(doc, "KapiuaraInput");
+    const input = component(doc, "KapiInput");
     expect(input.props.map((p) => p.name)).toEqual(["required"]);
     expect(prop(input, "required")).toMatchObject({
       description: "Adds the required asterisk.",
@@ -151,25 +151,25 @@ export function KapiuaraInput({ required = false, ...rest }: KapiuaraInputProps)
     expect(input.native.sources[0]).toBe("InputHTMLAttributes");
   });
 
-  it("lists only exported Kapiuara components (no hooks, helpers, objects, contexts or types)", () => {
+  it("lists only exported Kapi components (no hooks, helpers, objects, contexts or types)", () => {
     const doc = docFor({
       "index.ts": `export * from "./Button"; export * from "./misc";`,
       "Button.tsx": BUTTON,
       "misc.tsx": `
 import { createContext } from "react";
-export const useKapiuaraThing = () => 1;
-export const kapiuaraToast = { info: (m: string) => m };
-export const KAPIUARA_LIMIT = 3;
-export const KapiuaraConfig = { a: 1 };
-export type KapiuaraAlias = { a: string };
+export const useKapiThing = () => 1;
+export const kapiToast = { info: (m: string) => m };
+export const KAPI_LIMIT = 3;
+export const KapiConfig = { a: 1 };
+export type KapiAlias = { a: string };
 export const formatThing = (x: string) => x;
-export const KapiuaraThemeContext = createContext<string>("light");
+export const KapiThemeContext = createContext<string>("light");
 /** No props at all. */
-export const KapiuaraEmptyThing = () => <hr />;
+export const KapiEmptyThing = () => <hr />;
 `
     });
-    expect(doc.components.map((c) => c.name)).toEqual(["KapiuaraButton", "KapiuaraEmptyThing"]);
-    expect(component(doc, "KapiuaraEmptyThing")).toMatchObject({ props: [], native: null });
+    expect(doc.components.map((c) => c.name)).toEqual(["KapiButton", "KapiEmptyThing"]);
+    expect(component(doc, "KapiEmptyThing")).toMatchObject({ props: [], native: null });
   });
 
   it("merges union props: a prop is required only when every member requires it", () => {
@@ -193,14 +193,14 @@ type Multi = Base & {
   value: string[];
   onChange?: (value: string[]) => void;
 };
-export type KapiuaraSelectProps = Single | Multi;
-export const KapiuaraSelect = (props: KapiuaraSelectProps) => {
+export type KapiSelectProps = Single | Multi;
+export const KapiSelect = (props: KapiSelectProps) => {
   const { multiple = false } = props;
   return <select multiple={multiple} />;
 };
 `
     });
-    const select = component(doc, "KapiuaraSelect");
+    const select = component(doc, "KapiSelect");
     expect(select.props.map((p) => p.name)).toEqual(["options", "multiple", "value", "onChange"]);
     // Function types are parenthesized when joined so the union stays readable.
     expect(prop(select, "onChange").type).toBe(
@@ -231,16 +231,16 @@ type InputProps = {
   size?: number;
 };
 type AreaProps = { multiline: true; rows?: number };
-type KapiuaraFieldComponent = {
+type KapiFieldComponent = {
   (props: InputProps): ReactElement;
   (props: AreaProps): ReactElement;
 };
 const Impl = (props: InputProps | AreaProps) => <input data-x={String(props.multiline)} />;
 /** Text field. */
-export const KapiuaraField = Impl as KapiuaraFieldComponent;
+export const KapiField = Impl as KapiFieldComponent;
 `
     });
-    const field = component(doc, "KapiuaraField");
+    const field = component(doc, "KapiField");
     expect(field.props.map((p) => p.name)).toEqual(["multiline", "size", "rows"]);
     expect(prop(field, "multiline")).toMatchObject({ required: false, description: "Single line." });
     expect(field.description).toBe("Text field.");
@@ -249,9 +249,9 @@ export const KapiuaraField = Impl as KapiuaraFieldComponent;
   it("sorts components by name", () => {
     const doc = docFor({
       "index.ts": `export * from "./B"; export * from "./A";`,
-      "A.tsx": `export const KapiuaraAlpha = (_: { a?: string }) => null;`,
-      "B.tsx": `export function KapiuaraBeta(_: { b?: string }) { return null; }`
+      "A.tsx": `export const KapiAlpha = (_: { a?: string }) => null;`,
+      "B.tsx": `export function KapiBeta(_: { b?: string }) { return null; }`
     });
-    expect(doc.components.map((c) => c.name)).toEqual(["KapiuaraAlpha", "KapiuaraBeta"]);
+    expect(doc.components.map((c) => c.name)).toEqual(["KapiAlpha", "KapiBeta"]);
   });
 });

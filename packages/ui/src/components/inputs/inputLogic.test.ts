@@ -51,15 +51,15 @@ describe("hasValue", () => {
 
 describe("inputBoxClasses", () => {
   it("base md sin modificadores", () => {
-    expect(inputBoxClasses()).toBe("kapiuara-inputbox");
-    expect(inputBoxClasses({ size: "md" })).toBe("kapiuara-inputbox");
+    expect(inputBoxClasses()).toBe("kapi-inputbox");
+    expect(inputBoxClasses({ size: "md" })).toBe("kapi-inputbox");
   });
   it("combina tamaño, estado, deshabilitado y clase extra", () => {
     expect(inputBoxClasses({ size: "sm", status: "err", disabled: true, className: "x" })).toBe(
-      "kapiuara-inputbox kapiuara-inputbox--sm kapiuara-inputbox--err is-disabled x"
+      "kapi-inputbox kapi-inputbox--sm kapi-inputbox--err is-disabled x"
     );
     expect(inputBoxClasses({ size: "lg", status: "ok" })).toBe(
-      "kapiuara-inputbox kapiuara-inputbox--lg kapiuara-inputbox--ok"
+      "kapi-inputbox kapi-inputbox--lg kapi-inputbox--ok"
     );
   });
 });

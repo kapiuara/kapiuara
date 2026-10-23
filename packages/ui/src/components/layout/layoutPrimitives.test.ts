@@ -12,18 +12,18 @@ describe("gapValue", () => {
 
 describe("stackProps", () => {
   it("default: sólo clase", () => {
-    expect(stackProps()).toEqual({ className: "kapiuara-stackx", style: {} });
+    expect(stackProps()).toEqual({ className: "kapi-stackx", style: {} });
   });
   it("gap, align, className y style del usuario pisa", () => {
     const r = stackProps({ gap: 16, align: "end", className: "x", style: { gap: "2px", color: "red" } });
-    expect(r.className).toBe("kapiuara-stackx x");
+    expect(r.className).toBe("kapi-stackx x");
     expect(r.style).toEqual({ gap: "2px", alignItems: "flex-end", color: "red" });
   });
 });
 
 describe("clusterProps", () => {
   it("default: wrap, sin estilo", () => {
-    expect(clusterProps()).toEqual({ className: "kapiuara-clusterx", style: {} });
+    expect(clusterProps()).toEqual({ className: "kapi-clusterx", style: {} });
   });
   it("justify between, align baseline, nowrap", () => {
     expect(clusterProps({ justify: "between", align: "baseline", wrap: false, gap: "1rem" }).style).toEqual({
@@ -54,7 +54,7 @@ describe("gridColumns", () => {
 describe("gridProps", () => {
   it("compone clase, gap y columnas", () => {
     expect(gridProps({ gap: 12, cols: 2, className: "g" })).toEqual({
-      className: "kapiuara-gridx g",
+      className: "kapi-gridx g",
       style: { gap: "12px", gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }
     });
   });
@@ -63,14 +63,14 @@ describe("gridProps", () => {
 describe("gridProps responsive (container queries)", () => {
   it("con cols: pasa las columnas por variables CSS en vez de gridTemplateColumns", () => {
     expect(gridProps({ cols: 4, responsive: true })).toEqual({
-      className: "kapiuara-gridx kapiuara-gridx--cols",
-      style: { "--kapiuara-grid-cols": 4, "--kapiuara-grid-cols-md": 2 }
+      className: "kapi-gridx kapi-gridx--cols",
+      style: { "--kapi-grid-cols": 4, "--kapi-grid-cols-md": 2 }
     });
   });
   it("cols menor a 2: la variante media no supera cols", () => {
     expect(gridProps({ cols: 1, responsive: true }).style).toEqual({
-      "--kapiuara-grid-cols": 1,
-      "--kapiuara-grid-cols-md": 1
+      "--kapi-grid-cols": 1,
+      "--kapi-grid-cols-md": 1
     });
   });
   it("sin cols: igual que sin responsive (auto-fit ya es fluido)", () => {
