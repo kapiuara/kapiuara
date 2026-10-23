@@ -39,11 +39,11 @@ export default tseslint.config(
         "error",
         {
           selector: "ExportDefaultDeclaration",
-          message: "Use named exports only: @capy/tokens has no default exports.",
+          message: "Use named exports only: @kapiuara/tokens has no default exports.",
         },
         {
           selector: "ExportSpecifier[exported.name='default']",
-          message: "Use named exports only: @capy/tokens has no default exports.",
+          message: "Use named exports only: @kapiuara/tokens has no default exports.",
         },
       ],
     },

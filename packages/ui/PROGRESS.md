@@ -1,12 +1,12 @@
-# Progreso de @capy/ui — snapshot histórico archivado
+# Progreso de @kapiuara/ui — snapshot histórico archivado
 
-> **Archivado.** Este documento es un snapshot del 2026-10-14, anterior al renombre a `Capy` (cuando el proyecto se llamaba "ds-suave" y usaba `V2*` / `.v2-suave`). **No lo uses como estado actual.**
+> **Archivado.** Este documento es un snapshot del 2026-10-14, anterior al renombre a `Kapiuara` (cuando el proyecto se llamaba "ds-suave" y usaba `V2*` / `.v2-suave`). **No lo uses como estado actual.**
 
 ## Fuentes vigentes
 
 - `odd/tasks/*.md` (raíz del monorepo): seguimiento por feature.
 - `packages/ui/CHANGELOG.md`: qué se publicó.
-- `CLAUDE.md` (raíz): decisiones vigentes. Por ejemplo, el scope es `@capy/*` y `capy` es un nombre de trabajo provisorio, así que la recomendación `@ucu/suave` de abajo quedó superada.
+- `CLAUDE.md` (raíz): decisiones vigentes. Por ejemplo, el scope es `@kapiuara/*` y `kapiuara` es un nombre de trabajo provisorio, así que la recomendación `@ucu/suave` de abajo quedó superada.
 
 Estado real al 2026-10-23: 186 archivos de test (1877 casos, medidos con `vitest run`), el repo está en GitHub y lleva 32 PRs mergeados.
 

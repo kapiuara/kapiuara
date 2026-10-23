@@ -1,25 +1,25 @@
-import { CapyAnnotation } from "../../src/components/display/CapyAnnotation";
-import { capyToast } from "../../src/components/feedback/toastStore";
+import { KapiuaraAnnotation } from "../../src/components/display/KapiuaraAnnotation";
+import { kapiuaraToast } from "../../src/components/feedback/toastStore";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
 export const AnnotationDemo = () => (
   <DemoPage
     title="Término anotado"
-    subtitle="CapyAnnotation: texto resaltado que muestra más info al pasar el mouse o enfocar con teclado."
+    subtitle="KapiuaraAnnotation: texto resaltado que muestra más info al pasar el mouse o enfocar con teclado."
   >
     <DemoCard title="En un párrafo">
       <p style={{ maxWidth: 640, lineHeight: 1.7 }}>
         Para completar tu{" "}
-        <CapyAnnotation info="Documento que acredita la finalización de un trámite.">
+        <KapiuaraAnnotation info="Documento que acredita la finalización de un trámite.">
           constancia
-        </CapyAnnotation>{" "}
+        </KapiuaraAnnotation>{" "}
         de alumno regular, verificá que tu{" "}
-        <CapyAnnotation info="Matrícula vencida: regularizá el pago." tone="warning">
+        <KapiuaraAnnotation info="Matrícula vencida: regularizá el pago." tone="warning">
           matrícula
-        </CapyAnnotation>{" "}
+        </KapiuaraAnnotation>{" "}
         esté al día. El{" "}
-        <CapyAnnotation
+        <KapiuaraAnnotation
           info="Plan de estudios vigente"
           popover={{
             title: "Plan de estudios",
@@ -28,14 +28,14 @@ export const AnnotationDemo = () => (
           tone="info"
         >
           plan vigente
-        </CapyAnnotation>{" "}
+        </KapiuaraAnnotation>{" "}
         se consulta en el portal, o podés{" "}
-        <CapyAnnotation
+        <KapiuaraAnnotation
           info="Abre el detalle del trámite"
-          onClick={() => capyToast.info("Abriendo detalle del trámite")}
+          onClick={() => kapiuaraToast.info("Abriendo detalle del trámite")}
         >
           ver el detalle
-        </CapyAnnotation>
+        </KapiuaraAnnotation>
         .
       </p>
     </DemoCard>
@@ -43,14 +43,14 @@ export const AnnotationDemo = () => (
     <DemoCard title="Hint simple vs. popover interactivo">
       <p style={{ maxWidth: 640, lineHeight: 1.7 }}>
         Hint efímero (default, no se puede entrar):{" "}
-        <CapyAnnotation
+        <KapiuaraAnnotation
           info="Se cierra al salir del término."
           popover={{ title: "Hint", body: "Sólo lectura; desaparece al sacar el mouse." }}
         >
           CUIL
-        </CapyAnnotation>
+        </KapiuaraAnnotation>
         . Popover interactivo (podés entrar y copiar):{" "}
-        <CapyAnnotation
+        <KapiuaraAnnotation
           interactive
           tone="info"
           info="Código de trámite"
@@ -60,32 +60,32 @@ export const AnnotationDemo = () => (
           }}
         >
           código de trámite
-        </CapyAnnotation>
+        </KapiuaraAnnotation>
         .
       </p>
     </DemoCard>
 
     <DemoCard title="Variantes de subrayado y tono">
       <p style={{ display: "flex", flexWrap: "wrap", gap: 20 }}>
-        <CapyAnnotation info="Punteado (default)">dotted</CapyAnnotation>
-        <CapyAnnotation info="Sólido" underline="solid">
+        <KapiuaraAnnotation info="Punteado (default)">dotted</KapiuaraAnnotation>
+        <KapiuaraAnnotation info="Sólido" underline="solid">
           solid
-        </CapyAnnotation>
-        <CapyAnnotation info="Sin subrayado, sólo resaltado al hover" underline="none">
+        </KapiuaraAnnotation>
+        <KapiuaraAnnotation info="Sin subrayado, sólo resaltado al hover" underline="none">
           none
-        </CapyAnnotation>
-        <CapyAnnotation info="Tono primary" tone="primary">
+        </KapiuaraAnnotation>
+        <KapiuaraAnnotation info="Tono primary" tone="primary">
           primary
-        </CapyAnnotation>
-        <CapyAnnotation info="Tono info" tone="info">
+        </KapiuaraAnnotation>
+        <KapiuaraAnnotation info="Tono info" tone="info">
           info
-        </CapyAnnotation>
-        <CapyAnnotation info="Tono warning" tone="warning">
+        </KapiuaraAnnotation>
+        <KapiuaraAnnotation info="Tono warning" tone="warning">
           warning
-        </CapyAnnotation>
-        <CapyAnnotation info="Tono neutral" tone="neutral">
+        </KapiuaraAnnotation>
+        <KapiuaraAnnotation info="Tono neutral" tone="neutral">
           neutral
-        </CapyAnnotation>
+        </KapiuaraAnnotation>
       </p>
     </DemoCard>
   </DemoPage>

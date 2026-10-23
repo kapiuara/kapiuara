@@ -1,16 +1,16 @@
-// Lógica pura de CapyTree (sin React): se testea acá, no en el markup.
+// Lógica pura de KapiuaraTree (sin React): se testea acá, no en el markup.
 import { normalizeText } from "../inputs/selectLogic";
 
 /**
- * Nodo de `CapyTree`. `T` tipa `data` (el dato de negocio que vuelve en los callbacks y en `renderLabel`);
+ * Nodo de `KapiuaraTree`. `T` tipa `data` (el dato de negocio que vuelve en los callbacks y en `renderLabel`);
  * `Id` acota los ids (p. ej. una unión de literales).
  */
-export type CapyTreeNode<T = unknown, Id extends string = string> = {
+export type KapiuaraTreeNode<T = unknown, Id extends string = string> = {
   id: Id;
   /** Texto del nodo: lo muestra, lo nombra y lo usa el type-ahead (el contenido rico va por `renderLabel`). */
   label: string;
   /** Hijos ya cargados. */
-  children?: CapyTreeNode<T, Id>[];
+  children?: KapiuaraTreeNode<T, Id>[];
   /** Hijos que todavía no se cargaron: el nodo se puede expandir y `onExpand` los trae. */
   hasChildren?: boolean;
   /** Hijos cargándose (con `hasChildren`): muestra el spinner y marca `aria-busy`. */
@@ -22,15 +22,15 @@ export type CapyTreeNode<T = unknown, Id extends string = string> = {
 };
 
 /** Un nodo visible (sus ancestros están expandidos), con los datos ARIA de su posición. */
-export type CapyTreeVisibleNode = {
-  node: CapyTreeNode;
+export type KapiuaraTreeVisibleNode = {
+  node: KapiuaraTreeNode;
   level: number;
   setSize: number;
   posInSet: number;
   parentId: string | null;
 };
 
-export type CapyTreeKeyAction =
+export type KapiuaraTreeKeyAction =
   | { type: "focus"; id: string }
   | { type: "expand"; id: string }
   | { type: "collapse"; id: string }
@@ -38,24 +38,24 @@ export type CapyTreeKeyAction =
   | { type: "expandMany"; ids: string[] };
 
 /** ¿Se puede expandir? Con hijos cargados o con `hasChildren` (carga diferida). */
-export const isExpandable = (node: CapyTreeNode): boolean =>
+export const isExpandable = (node: KapiuaraTreeNode): boolean =>
   (node.children?.length ?? 0) > 0 || node.hasChildren === true;
 
 /**
  * ¿Hay que pedir los hijos al expandirlo? Sólo un nodo diferido (`hasChildren`) sin `children` cargados y que
- * no esté cargando: es cuando `CapyTree` llama a `onExpand`.
+ * no esté cargando: es cuando `KapiuaraTree` llama a `onExpand`.
  */
-export const needsChildren = (node: CapyTreeNode): boolean =>
+export const needsChildren = (node: KapiuaraTreeNode): boolean =>
   node.hasChildren === true && node.children === undefined && node.loading !== true;
 
 /** Aplana el árbol en el orden visual: sólo entran los hijos de nodos expandidos (con todos sus ancestros abiertos). */
 export const flattenVisible = (
-  nodes: ReadonlyArray<CapyTreeNode>,
+  nodes: ReadonlyArray<KapiuaraTreeNode>,
   expanded: ReadonlyArray<string>
-): CapyTreeVisibleNode[] => {
+): KapiuaraTreeVisibleNode[] => {
   const open = new Set(expanded);
-  const out: CapyTreeVisibleNode[] = [];
-  const walk = (list: ReadonlyArray<CapyTreeNode>, level: number, parentId: string | null) => {
+  const out: KapiuaraTreeVisibleNode[] = [];
+  const walk = (list: ReadonlyArray<KapiuaraTreeNode>, level: number, parentId: string | null) => {
     list.forEach((node, i) => {
       out.push({ node, level, setSize: list.length, posInSet: i + 1, parentId });
       if (open.has(node.id) && node.children?.length) walk(node.children, level + 1, node.id);
@@ -66,7 +66,7 @@ export const flattenVisible = (
 };
 
 /** Ids de los ancestros de `id`, de la raíz al padre; `null` si el nodo no existe. */
-export const findAncestors = (nodes: ReadonlyArray<CapyTreeNode>, id: string): string[] | null => {
+export const findAncestors = (nodes: ReadonlyArray<KapiuaraTreeNode>, id: string): string[] | null => {
   for (const node of nodes) {
     if (node.id === id) return [];
     if (node.children) {
@@ -82,8 +82,8 @@ export const findAncestors = (nodes: ReadonlyArray<CapyTreeNode>, id: string): s
  * cercano; sin foco previo, el primer seleccionado visible y si no, el primero.
  */
 export const resolveTabStop = (
-  nodes: ReadonlyArray<CapyTreeNode>,
-  visible: ReadonlyArray<CapyTreeVisibleNode>,
+  nodes: ReadonlyArray<KapiuaraTreeNode>,
+  visible: ReadonlyArray<KapiuaraTreeVisibleNode>,
   focusId: string | null,
   selected: ReadonlyArray<string>
 ): string | null => {
@@ -118,7 +118,7 @@ export const toggleSelectedId = <Id extends string>(
  * (`0 <= fromIndex < visible.length`); quien llama descarta el caso sin nodo enfocado.
  */
 export const matchTypeahead = (
-  visible: ReadonlyArray<CapyTreeVisibleNode>,
+  visible: ReadonlyArray<KapiuaraTreeVisibleNode>,
   fromIndex: number,
   query: string
 ): string | null => {
@@ -156,17 +156,17 @@ export const treeKeyAction = ({
   expanded
 }: {
   key: string;
-  nodes: ReadonlyArray<CapyTreeNode>;
-  visible: ReadonlyArray<CapyTreeVisibleNode>;
+  nodes: ReadonlyArray<KapiuaraTreeNode>;
+  visible: ReadonlyArray<KapiuaraTreeVisibleNode>;
   focusId: string;
   expanded: ReadonlyArray<string>;
-}): CapyTreeKeyAction | null => {
+}): KapiuaraTreeKeyAction | null => {
   const i = visible.findIndex((v) => v.node.id === focusId);
   const current = visible[i];
   if (!current) return null;
   const { node } = current;
   const isOpen = expanded.includes(node.id);
-  const focus = (target: CapyTreeVisibleNode | undefined): CapyTreeKeyAction | null =>
+  const focus = (target: KapiuaraTreeVisibleNode | undefined): KapiuaraTreeKeyAction | null =>
     target ? { type: "focus", id: target.node.id } : null;
 
   switch (key) {

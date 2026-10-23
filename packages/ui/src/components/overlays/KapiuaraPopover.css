@@ -1,0 +1,49 @@
+/* KapiuaraPopover: superficie flotante anclada a un elemento (primitiva común de popovers). */
+.kapiuara {
+  .kapiuara-popover {
+    position: fixed;
+    z-index: var(--kapiuara-z-popover, 1800);
+    box-sizing: border-box;
+    max-width: calc(100vw - 16px);
+    max-height: calc(100dvh - 16px);
+    overflow: auto;
+    padding: var(--kapiuara-space-4);
+    border: 1px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-lg);
+    background: var(--kapiuara-surface);
+    color: var(--kapiuara-ink);
+    box-shadow: var(--kapiuara-shadow-pop);
+    animation: kapiuara-popover-in var(--kapiuara-dur-fast) ease-out;
+  }
+  /* Salida: useExitPresence mantiene montado el popover hasta el animationend de esta animación. */
+  .kapiuara-popover[data-closing] {
+    animation: kapiuara-popover-out var(--kapiuara-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
+  .kapiuara-popover:focus {
+    outline: none;
+  }
+}
+
+@keyframes kapiuara-popover-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kapiuara-popover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara .kapiuara-popover,
+  .kapiuara .kapiuara-popover[data-closing] {
+    animation: none;
+  }
+}

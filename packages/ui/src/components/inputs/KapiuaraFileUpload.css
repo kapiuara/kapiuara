@@ -1,0 +1,32 @@
+/* KapiuaraFileUpload · sólo lo que no está en kapiuara.css (antes inline en el original). */
+.kapiuara {
+  .kapiuara-upload-wrap {
+    max-width: 440px;
+    width: 100%;
+  }
+  .kapiuara-upload__input {
+    display: none;
+  }
+  .kapiuara-upload:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: 2px;
+    border-color: var(--kapiuara-primary);
+  }
+  .kapiuara-upload[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .kapiuara-upload__fileico {
+    color: var(--kapiuara-primary);
+    flex: none;
+  }
+  .kapiuara-upload__body {
+    min-width: 0;
+  }
+  .kapiuara-upload__file button:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: 2px;
+    border-radius: var(--kapiuara-radius-xs);
+  }
+}

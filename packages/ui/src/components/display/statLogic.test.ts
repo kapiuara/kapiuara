@@ -3,15 +3,15 @@ import { statClasses, statIconTone } from "./statLogic";
 
 describe("statClasses", () => {
   it("default neutral: sin clase de tono", () => {
-    expect(statClasses()).toBe("capy-card capy-statcard");
+    expect(statClasses()).toBe("kapiuara-card kapiuara-statcard");
   });
   it("tono y className", () => {
     expect(statClasses({ tone: "danger", className: "x" })).toBe(
-      "capy-card capy-statcard capy-statcard--danger x"
+      "kapiuara-card kapiuara-statcard kapiuara-statcard--danger x"
     );
   });
   it("modificador con ícono", () => {
-    expect(statClasses({ hasIcon: true })).toBe("capy-card capy-statcard capy-statcard--icon");
+    expect(statClasses({ hasIcon: true })).toBe("kapiuara-card kapiuara-statcard kapiuara-statcard--icon");
   });
   it("tono del tile", () => {
     expect(statIconTone()).toBe("primary");

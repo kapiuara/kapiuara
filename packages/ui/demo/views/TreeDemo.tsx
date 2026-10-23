@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { Building2, Folder } from "lucide-react";
-import { CapyTree, type CapyTreeNode } from "@capy/ui";
+import { KapiuaraTree, type KapiuaraTreeNode } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const UNITS: CapyTreeNode[] = [
+const UNITS: KapiuaraTreeNode[] = [
   {
     id: "rectorado",
     label: "Rectorado",
@@ -42,7 +42,7 @@ const UNITS: CapyTreeNode[] = [
 
 /** Simula pedir los institutos al servidor la primera vez que se expande el nodo. */
 const fetchInstitutes = () =>
-  new Promise<CapyTreeNode[]>((resolve) =>
+  new Promise<KapiuaraTreeNode[]>((resolve) =>
     setTimeout(
       () =>
         resolve([
@@ -54,18 +54,18 @@ const fetchInstitutes = () =>
   );
 
 const LazyTree = () => {
-  const [nodes, setNodes] = useState<CapyTreeNode[]>([
+  const [nodes, setNodes] = useState<KapiuaraTreeNode[]>([
     { id: "institutos", label: "Institutos", hasChildren: true },
     { id: "centros", label: "Centros", hasChildren: true }
   ]);
-  const patch = (id: string, next: Partial<CapyTreeNode>) =>
+  const patch = (id: string, next: Partial<KapiuaraTreeNode>) =>
     setNodes((list) => list.map((n) => (n.id === id ? { ...n, ...next } : n)));
 
   return (
-    <CapyTree
+    <KapiuaraTree
       aria-label="Unidades con carga diferida"
       nodes={nodes}
-      // CapyTree sólo llama a onExpand para un nodo sin hijos cargados que no esté cargando.
+      // KapiuaraTree sólo llama a onExpand para un nodo sin hijos cargados que no esté cargando.
       onExpand={(node) => {
         patch(node.id, { loading: true });
         void fetchInstitutes().then((children) =>
@@ -85,11 +85,11 @@ export const TreeDemo = () => {
   return (
     <DemoPage
       title="Árbol"
-      subtitle="CapyTree: jerarquías (unidades, carreras) con teclado completo, selección simple o múltiple y carga diferida."
+      subtitle="KapiuaraTree: jerarquías (unidades, carreras) con teclado completo, selección simple o múltiple y carga diferida."
     >
       <DemoCard title="Unidades (selección simple)">
         <div style={{ maxWidth: 420 }}>
-          <CapyTree
+          <KapiuaraTree
             aria-label="Unidades académicas"
             nodes={UNITS}
             defaultExpanded={["facultades", "ingenieria"]}
@@ -102,7 +102,7 @@ export const TreeDemo = () => {
               </span>
             )}
           />
-          <p className="capy-muted" style={{ marginTop: 8 }}>
+          <p className="kapiuara-muted" style={{ marginTop: 8 }}>
             Seleccionado: {selected.join(", ") || "ninguno"}. Usa las flechas, Home/End, * y escribe para
             saltar.
           </p>
@@ -111,14 +111,14 @@ export const TreeDemo = () => {
 
       <DemoCard title="Selección múltiple">
         <div style={{ maxWidth: 420 }}>
-          <CapyTree
+          <KapiuaraTree
             aria-label="Carreras"
             nodes={UNITS}
             multiple
             selected={multi}
             onSelectedChange={setMulti}
           />
-          <p className="capy-muted" style={{ marginTop: 8 }}>
+          <p className="kapiuara-muted" style={{ marginTop: 8 }}>
             Seleccionados: {multi.length ? multi.join(", ") : "ninguno"}
           </p>
         </div>

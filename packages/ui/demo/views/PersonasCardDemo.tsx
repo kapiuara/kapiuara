@@ -1,14 +1,14 @@
 import { useMemo, useState, type ReactNode } from "react";
 import {
-  CapyAvatar,
-  CapyBadge,
-  CapyButton,
-  CapyTable,
-  type CapyTableColumn,
-  type CapyAvatarColor,
-  type CapyBadgeVariant
-} from "@capy/ui";
-import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
+  KapiuaraAvatar,
+  KapiuaraBadge,
+  KapiuaraButton,
+  KapiuaraTable,
+  type KapiuaraTableColumn,
+  type KapiuaraAvatarColor,
+  type KapiuaraBadgeVariant
+} from "@kapiuara/ui";
+import { KapiuaraTabs, type KapiuaraTabItem } from "../../src/components/navigation/KapiuaraTabs";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -24,7 +24,7 @@ type Persona = {
   estado: Estado;
 };
 
-const ESTADO_VARIANT: Record<Estado, CapyBadgeVariant> = {
+const ESTADO_VARIANT: Record<Estado, KapiuaraBadgeVariant> = {
   Activo: "success",
   Egresado: "info",
   Suspendido: "warning",
@@ -62,13 +62,13 @@ const PERSONAS: Persona[] = Array.from({ length: 22 }, (_, i) => ({
   estado: ESTADOS[i % ESTADOS.length] ?? "Activo"
 }));
 
-const VARIANTS: CapyBadgeVariant[] = ["neutral", "primary", "success", "info", "warning", "danger"];
-const COLORS: CapyAvatarColor[] = ["auto", ...VARIANTS];
+const VARIANTS: KapiuaraBadgeVariant[] = ["neutral", "primary", "success", "info", "warning", "danger"];
+const COLORS: KapiuaraAvatarColor[] = ["auto", ...VARIANTS];
 
 /** Primera perspectiva con su variante; el resto se resume en un "+N". */
-const perspectivaVariant = (p: string): CapyBadgeVariant => (p === "Alumno" ? "neutral" : "info");
+const perspectivaVariant = (p: string): KapiuaraBadgeVariant => (p === "Alumno" ? "neutral" : "info");
 
-const TABS: CapyTabItem[] = [
+const TABS: KapiuaraTabItem[] = [
   { id: "listado", label: "Listado" },
   { id: "badges", label: "Badges" },
   { id: "avatares", label: "Avatares" }
@@ -91,17 +91,17 @@ export const PersonasCardDemo = () => {
 
   const rows = useMemo(() => PERSONAS.slice((page - 1) * pageSize, page * pageSize), [page, pageSize]);
 
-  const columns: CapyTableColumn<Persona>[] = [
+  const columns: KapiuaraTableColumn<Persona>[] = [
     {
       key: "nombre",
       label: "Persona",
       width: 240,
       render: (r) => (
         <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-          <CapyAvatar name={r.nombre} />
+          <KapiuaraAvatar name={r.nombre} />
           <div style={{ display: "flex", flexDirection: "column", gap: 2 }}>
-            <strong style={{ fontWeight: 700, color: "var(--capy-ink)" }}>{r.nombre}</strong>
-            <span style={{ fontSize: 12, color: "var(--capy-muted)" }}>DNI {r.dni}</span>
+            <strong style={{ fontWeight: 700, color: "var(--kapiuara-ink)" }}>{r.nombre}</strong>
+            <span style={{ fontSize: 12, color: "var(--kapiuara-muted)" }}>DNI {r.dni}</span>
           </div>
         </div>
       )
@@ -113,11 +113,11 @@ export const PersonasCardDemo = () => {
       render: (r) => (
         <CellRow>
           {r.perspectivas.slice(0, 2).map((p) => (
-            <CapyBadge key={p} variant={perspectivaVariant(p)}>
+            <KapiuaraBadge key={p} variant={perspectivaVariant(p)}>
               {p}
-            </CapyBadge>
+            </KapiuaraBadge>
           ))}
-          {r.perspectivas.length > 2 && <CapyBadge size="sm">+{r.perspectivas.length - 2}</CapyBadge>}
+          {r.perspectivas.length > 2 && <KapiuaraBadge size="sm">+{r.perspectivas.length - 2}</KapiuaraBadge>}
         </CellRow>
       )
     },
@@ -129,7 +129,7 @@ export const PersonasCardDemo = () => {
       render: (r) => (
         <CellRow>
           <span>{r.carreras[0]}</span>
-          {r.carreras.length > 1 && <CapyBadge size="sm">+{r.carreras.length - 1}</CapyBadge>}
+          {r.carreras.length > 1 && <KapiuaraBadge size="sm">+{r.carreras.length - 1}</KapiuaraBadge>}
         </CellRow>
       )
     },
@@ -137,16 +137,16 @@ export const PersonasCardDemo = () => {
       key: "sede",
       label: "Sede",
       width: 140,
-      render: (r) => <span style={{ color: "var(--capy-muted)" }}>{r.sede}</span>
+      render: (r) => <span style={{ color: "var(--kapiuara-muted)" }}>{r.sede}</span>
     },
     {
       key: "estado",
       label: "Estado",
       width: 130,
       render: (r) => (
-        <CapyBadge variant={ESTADO_VARIANT[r.estado]} dot>
+        <KapiuaraBadge variant={ESTADO_VARIANT[r.estado]} dot>
           {r.estado}
-        </CapyBadge>
+        </KapiuaraBadge>
       )
     }
   ];
@@ -154,21 +154,21 @@ export const PersonasCardDemo = () => {
   return (
     <DemoPage
       title="Personas (estilo card)"
-      subtitle="CapyTable con density='card' + los primitivos CapyBadge y CapyAvatar sobre los tokens semánticos."
+      subtitle="KapiuaraTable con density='card' + los primitivos KapiuaraBadge y KapiuaraAvatar sobre los tokens semánticos."
     >
-      <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
+      <KapiuaraTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
       {tab === "listado" && (
         <DemoCard title="Listado">
-          <CapyTable
+          <KapiuaraTable
             keyField="id"
             density="card"
             columns={columns}
             rows={rows}
             maxHeight={640}
             actions={(r) => (
-              <CapyButton size="sm" variant="tonal-primary" onClick={() => setVerPersona(r.nombre)}>
+              <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => setVerPersona(r.nombre)}>
                 Ver
-              </CapyButton>
+              </KapiuaraButton>
             )}
             pagination={{
               page,
@@ -188,32 +188,32 @@ export const PersonasCardDemo = () => {
 
       {tab === "badges" && (
         <>
-          <DemoCard title="CapyBadge · subtle">
+          <DemoCard title="KapiuaraBadge · subtle">
             <Row>
               {VARIANTS.map((v) => (
-                <CapyBadge key={v} variant={v}>
+                <KapiuaraBadge key={v} variant={v}>
                   {v}
-                </CapyBadge>
+                </KapiuaraBadge>
               ))}
             </Row>
           </DemoCard>
 
-          <DemoCard title="CapyBadge · solid">
+          <DemoCard title="KapiuaraBadge · solid">
             <Row>
               {VARIANTS.map((v) => (
-                <CapyBadge key={v} variant={v} tone="solid">
+                <KapiuaraBadge key={v} variant={v} tone="solid">
                   {v}
-                </CapyBadge>
+                </KapiuaraBadge>
               ))}
             </Row>
           </DemoCard>
 
-          <DemoCard title="CapyBadge · tamaño sm y con punto">
+          <DemoCard title="KapiuaraBadge · tamaño sm y con punto">
             <Row>
               {VARIANTS.map((v) => (
-                <CapyBadge key={v} variant={v} size="sm" dot>
+                <KapiuaraBadge key={v} variant={v} size="sm" dot>
                   {v}
-                </CapyBadge>
+                </KapiuaraBadge>
               ))}
             </Row>
           </DemoCard>
@@ -222,29 +222,29 @@ export const PersonasCardDemo = () => {
 
       {tab === "avatares" && (
         <>
-          <DemoCard title="CapyAvatar · tamaños">
+          <DemoCard title="KapiuaraAvatar · tamaños">
             <Row>
-              <CapyAvatar name="Ana Pérez" size="sm" />
-              <CapyAvatar name="Ana Pérez" size="md" />
-              <CapyAvatar name="Ana Pérez" size="lg" />
-              <CapyAvatar name="Ana Pérez" size={64} />
-              <CapyAvatar initials="UCU" size="lg" color="primary" />
-              <CapyAvatar size="md" />
+              <KapiuaraAvatar name="Ana Pérez" size="sm" />
+              <KapiuaraAvatar name="Ana Pérez" size="md" />
+              <KapiuaraAvatar name="Ana Pérez" size="lg" />
+              <KapiuaraAvatar name="Ana Pérez" size={64} />
+              <KapiuaraAvatar initials="UCU" size="lg" color="primary" />
+              <KapiuaraAvatar size="md" />
             </Row>
           </DemoCard>
 
-          <DemoCard title="CapyAvatar · color automático por nombre">
+          <DemoCard title="KapiuaraAvatar · color automático por nombre">
             <Row>
               {NOMBRES.map((n) => (
-                <CapyAvatar key={n} name={n} />
+                <KapiuaraAvatar key={n} name={n} />
               ))}
             </Row>
           </DemoCard>
 
-          <DemoCard title="CapyAvatar · color explícito">
+          <DemoCard title="KapiuaraAvatar · color explícito">
             <Row>
               {COLORS.map((c) => (
-                <CapyAvatar key={c} name="Ana Pérez" color={c} />
+                <KapiuaraAvatar key={c} name="Ana Pérez" color={c} />
               ))}
             </Row>
           </DemoCard>

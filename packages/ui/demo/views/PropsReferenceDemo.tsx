@@ -1,17 +1,17 @@
 import { useMemo } from "react";
-import { CapyField, CapySelect, CapyTag, type CapySelectGroup } from "@capy/ui";
-import { PROPS_DOC, type ComponentDoc } from "virtual:capy-props-doc";
+import { KapiuaraField, KapiuaraSelect, KapiuaraTag, type KapiuaraSelectGroup } from "@kapiuara/ui";
+import { PROPS_DOC, type ComponentDoc } from "virtual:kapiuara-props-doc";
 import { DemoPage } from "./DemoPage";
 import { useHashRoute } from "../useHashRoute";
 
-const DEFAULT_COMPONENT = "CapyButton";
+const DEFAULT_COMPONENT = "KapiuaraButton";
 
-/** `components/inputs/CapyButton.tsx` → `inputs`. */
+/** `components/inputs/KapiuaraButton.tsx` → `inputs`. */
 const categoryOf = (doc: ComponentDoc) => doc.file.split("/").at(-2) ?? "otros";
 
 /** Picker options grouped by the folder of each component (same grouping as src/components). */
-const groupByCategory = (docs: ComponentDoc[]): CapySelectGroup[] => {
-  const groups = new Map<string, CapySelectGroup>();
+const groupByCategory = (docs: ComponentDoc[]): KapiuaraSelectGroup[] => {
+  const groups = new Map<string, KapiuaraSelectGroup>();
   for (const doc of docs) {
     const label = categoryOf(doc);
     const group = groups.get(label) ?? { label, options: [] };
@@ -46,9 +46,9 @@ const PropsTable = ({ doc }: { doc: ComponentDoc }) => (
             <td>{prop.default === null ? "—" : <code>{prop.default}</code>}</td>
             <td>
               {prop.deprecated !== null && (
-                <CapyTag size="sm" tone="warning" className="demo-props__flag">
+                <KapiuaraTag size="sm" tone="warning" className="demo-props__flag">
                   obsoleta: {prop.deprecated}
-                </CapyTag>
+                </KapiuaraTag>
               )}
               {prop.description || (
                 <span className="demo-props__missing">Sin descripción (falta JSDoc).</span>
@@ -63,7 +63,7 @@ const PropsTable = ({ doc }: { doc: ComponentDoc }) => (
 
 /**
  * "Referencia de props": tabla de props de cada componente exportado, generada desde el código
- * TypeScript (JSDoc incluido) por `scripts/propsDoc.mjs`. Enlazable: `#/referencia/props/CapyButton`.
+ * TypeScript (JSDoc incluido) por `scripts/propsDoc.mjs`. Enlazable: `#/referencia/props/KapiuaraButton`.
  */
 export const PropsReferenceDemo = () => {
   const route = useHashRoute();
@@ -78,22 +78,24 @@ export const PropsReferenceDemo = () => {
       subtitle={`${PROPS_DOC.components.length} componentes. Generada desde el código TypeScript: el JSDoc de cada prop es la fuente.`}
     >
       <div className="demo-props__picker">
-        <CapyField label="Componente">
-          <CapySelect
+        <KapiuaraField label="Componente">
+          <KapiuaraSelect
             options={options}
             value={selected?.name ?? null}
             onChange={(name) => name && route.go(route.group, route.section, name)}
             placeholder="Busca un componente…"
           />
-        </CapyField>
+        </KapiuaraField>
       </div>
 
       {selected ? (
-        <section className="capy-card demo-props" aria-labelledby="demo-props-title">
-          <h2 id="demo-props-title" className="capy-subtitle">
+        <section className="kapiuara-card demo-props" aria-labelledby="demo-props-title">
+          <h2 id="demo-props-title" className="kapiuara-subtitle">
             {selected.name}
           </h2>
-          {selected.deprecated !== null && <CapyTag tone="warning">Obsoleto: {selected.deprecated}</CapyTag>}
+          {selected.deprecated !== null && (
+            <KapiuaraTag tone="warning">Obsoleto: {selected.deprecated}</KapiuaraTag>
+          )}
           {selected.description && <p>{selected.description}</p>}
           <p className="demo-props__file">
             <code>src/{selected.file}</code>

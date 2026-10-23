@@ -1,14 +1,14 @@
 import { useMemo, useState } from "react";
 import {
-  CapyTable,
-  type CapyTableColumn,
-  type CapyTableFilterState
-} from "../../src/components/data/CapyTable";
-import { CapyTableFilter } from "../../src/components/data/CapyTableFilter";
+  KapiuaraTable,
+  type KapiuaraTableColumn,
+  type KapiuaraTableFilterState
+} from "../../src/components/data/KapiuaraTable";
+import { KapiuaraTableFilter } from "../../src/components/data/KapiuaraTableFilter";
 import { filterRows, filterSearchColumns } from "../../src/components/data/tableLogic";
-import { CapyBadge } from "../../src/components/display/CapyBadge";
-import { CapyButton } from "../../src/components/inputs/CapyButton";
-import { CapySegmented } from "../../src/components/inputs/CapySegmented";
+import { KapiuaraBadge } from "../../src/components/display/KapiuaraBadge";
+import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
+import { KapiuaraSegmented } from "../../src/components/inputs/KapiuaraSegmented";
 import { usePersistentState } from "../../src/hooks/usePersistentState";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -58,7 +58,7 @@ const makeRows = (n: number): Persona[] =>
     };
   });
 
-const COLUMNS: CapyTableColumn<Persona>[] = [
+const COLUMNS: KapiuaraTableColumn<Persona>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true, hideable: false },
   { key: "nombre", label: "Nombre", width: 200, sticky: true, hideable: false, sortable: true },
   { key: "documento", label: "Documento", width: 140 },
@@ -71,7 +71,7 @@ const COLUMNS: CapyTableColumn<Persona>[] = [
   { key: "observaciones", label: "Observaciones", flex: true, minWidth: 160 }
 ];
 
-const SHORT_COLUMNS: CapyTableColumn<Persona>[] = [
+const SHORT_COLUMNS: KapiuaraTableColumn<Persona>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, sortable: true },
   { key: "nombre", label: "Nombre", width: 180, sortable: true },
   { key: "carrera", label: "Carrera", width: 150, sortable: true },
@@ -81,7 +81,7 @@ const SHORT_COLUMNS: CapyTableColumn<Persona>[] = [
     label: "Estado",
     width: 130,
     // La celda muestra un badge: el filtro compara contra el texto del estado.
-    render: (r) => <CapyBadge dot>{r.estado}</CapyBadge>,
+    render: (r) => <KapiuaraBadge dot>{r.estado}</KapiuaraBadge>,
     filterValue: (r) => r.estado
   },
   { key: "email", label: "Email", flex: true, minWidth: 200, filterable: false }
@@ -91,10 +91,10 @@ export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
   const many = useMemo(() => makeRows(5000), []);
   const [width, setWidth] = useState("full");
-  const [serverFilter, setServerFilter] = useState<CapyTableFilterState>({ text: "", column: null });
+  const [serverFilter, setServerFilter] = useState<KapiuaraTableFilterState>({ text: "", column: null });
   const [emitted, setEmitted] = useState(0);
   // Filtro manejado por la pantalla: la tabla no muestra barra propia, sólo recibe `filter`.
-  const [extFilter, setExtFilter] = useState<CapyTableFilterState>({ text: "", column: null });
+  const [extFilter, setExtFilter] = useState<KapiuaraTableFilterState>({ text: "", column: null });
   const [estado, setEstado] = useState("todos");
   const porEstado = useMemo(
     () => (estado === "todos" ? rows : rows.filter((r) => r.estado === estado)),
@@ -110,11 +110,11 @@ export const TableToolsDemo = () => {
   // Visibilidad y anchos persistidos en localStorage: la preferencia de cada persona
   // sobrevive al refresh (igual que las tablas de UCU). Con key null quedarían en memoria.
   const [visibility, setVisibility, visReset] = usePersistentState<Record<string, boolean>>(
-    "capy-demo:table-cols",
+    "kapiuara-demo:table-cols",
     { telefono: false, documento: false }
   );
   const [widths, setWidths, widthsReset] = usePersistentState<Record<string, number>>(
-    "capy-demo:table-widths",
+    "kapiuara-demo:table-widths",
     {}
   );
 
@@ -125,7 +125,7 @@ export const TableToolsDemo = () => {
     >
       <DemoCard title="Menú “Columnas” + arrastre de bordes (preferencia persistida)">
         <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-          <CapyButton
+          <KapiuaraButton
             size="sm"
             variant="ghost"
             onClick={() => {
@@ -134,9 +134,9 @@ export const TableToolsDemo = () => {
             }}
           >
             Restablecer columnas
-          </CapyButton>
+          </KapiuaraButton>
         </div>
-        <CapyTable
+        <KapiuaraTable
           columns={COLUMNS}
           rows={rows}
           columnToggle
@@ -156,7 +156,7 @@ export const TableToolsDemo = () => {
           pasa sola a tarjetas.
         </p>
         <div style={{ marginBottom: 10 }}>
-          <CapySegmented
+          <KapiuaraSegmented
             aria-label="Ancho del contenedor"
             items={[
               { id: "full", label: "Ancho completo" },
@@ -167,7 +167,7 @@ export const TableToolsDemo = () => {
           />
         </div>
         <div style={{ maxWidth: width === "narrow" ? 360 : undefined }}>
-          <CapyTable
+          <KapiuaraTable
             columns={SHORT_COLUMNS}
             rows={rows}
             filterable
@@ -181,17 +181,17 @@ export const TableToolsDemo = () => {
       </DemoCard>
       <DemoCard title="Filtro desde la UI de la pantalla (sin la barra de la tabla)">
         <p style={{ margin: "0 0 10px" }}>
-          La pantalla arma su filtro: un segmentado propio por estado y la barra `CapyTableFilter` puesta
+          La pantalla arma su filtro: un segmentado propio por estado y la barra `KapiuaraTableFilter` puesta
           afuera, conectada al `filter` controlado de la tabla. Coinciden {coinciden} de {rows.length}.
         </p>
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12, marginBottom: 12 }}>
-          <CapySegmented
+          <KapiuaraSegmented
             aria-label="Estado"
             items={[{ id: "todos", label: "Todos" }, ...ESTADOS.map((e) => ({ id: e, label: e }))]}
             value={estado}
             onChange={setEstado}
           />
-          <CapyTableFilter
+          <KapiuaraTableFilter
             label="Buscar alumno"
             value={extFilter}
             onChange={setExtFilter}
@@ -199,13 +199,13 @@ export const TableToolsDemo = () => {
             count={{ shown: coinciden, total: porEstado.length }}
           />
         </div>
-        <CapyTable columns={SHORT_COLUMNS} rows={porEstado} filter={extFilter} maxHeight="40vh" />
+        <KapiuaraTable columns={SHORT_COLUMNS} rows={porEstado} filter={extFilter} maxHeight="40vh" />
       </DemoCard>
       <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">
         <p style={{ margin: "0 0 10px" }}>
           Emitido {emitted} {emitted === 1 ? "vez" : "veces"}: <code>{JSON.stringify(serverFilter)}</code>
         </p>
-        <CapyTable
+        <KapiuaraTable
           columns={SHORT_COLUMNS}
           rows={rows.slice(0, 5)}
           filterable
@@ -219,7 +219,7 @@ export const TableToolsDemo = () => {
         />
       </DemoCard>
       <DemoCard title="Filtro sobre la tabla virtual (5.000 filas)">
-        <CapyTable
+        <KapiuaraTable
           columns={SHORT_COLUMNS}
           rows={many}
           filterable

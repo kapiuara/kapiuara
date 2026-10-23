@@ -3,12 +3,12 @@ import { activeChipIndex, chipAriaLabel, filterChipClasses, nextChipIndex } from
 
 describe("filterChipClasses", () => {
   it("usa neutral por defecto y marca el activo", () => {
-    expect(filterChipClasses({}, false)).toBe("capy-filterchip capy-filterchip--neutral");
-    expect(filterChipClasses({}, true)).toBe("capy-filterchip capy-filterchip--neutral is-on");
+    expect(filterChipClasses({}, false)).toBe("kapiuara-filterchip kapiuara-filterchip--neutral");
+    expect(filterChipClasses({}, true)).toBe("kapiuara-filterchip kapiuara-filterchip--neutral is-on");
   });
   it("agrega tono y tamaño sm", () => {
     expect(filterChipClasses({ tone: "danger" }, false, "sm")).toBe(
-      "capy-filterchip capy-filterchip--danger capy-filterchip--sm"
+      "kapiuara-filterchip kapiuara-filterchip--danger kapiuara-filterchip--sm"
     );
   });
 });

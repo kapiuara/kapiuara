@@ -1,4 +1,4 @@
-// Lógica pura de CapyAccordion (sin React): se testea acá, no en el markup.
+// Lógica pura de KapiuaraAccordion (sin React): se testea acá, no en el markup.
 
 /** Deja los ids válidos para el modo: `single` conserva sólo el primero; multi quita duplicados. */
 export const normalizeOpenIds = <Id extends string>(ids: ReadonlyArray<Id>, single: boolean): Id[] =>

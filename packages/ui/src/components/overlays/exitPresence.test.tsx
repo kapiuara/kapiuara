@@ -1,6 +1,6 @@
 /*
- * Salida animada de los overlays (CapyModal, CapyConfirm, CapySplitModal, CapyPopover,
- * CapyAccountMenu) con `useExitPresence`.
+ * Salida animada de los overlays (KapiuaraModal, KapiuaraConfirm, KapiuaraSplitModal, KapiuaraPopover,
+ * KapiuaraAccountMenu) con `useExitPresence`.
  *
  * jsdom no aplica CSS ni corre animaciones, y `animationend` no se dispara solo. Por eso:
  *  - `stubExitCss` hace de la hoja de estilos: devuelve una duración de animación para el
@@ -13,12 +13,12 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
-import { CapyAccountMenu } from "../layout/CapyAccountMenu";
-import { CapyConfirm } from "./CapyConfirm";
-import { CapyModal } from "./CapyModal";
-import { CapyPopover } from "./CapyPopover";
-import { CapySplitModal } from "./CapySplitModal";
+import { renderKapiuara } from "../../test/renderKapiuara";
+import { KapiuaraAccountMenu } from "../layout/KapiuaraAccountMenu";
+import { KapiuaraConfirm } from "./KapiuaraConfirm";
+import { KapiuaraModal } from "./KapiuaraModal";
+import { KapiuaraPopover } from "./KapiuaraPopover";
+import { KapiuaraSplitModal } from "./KapiuaraSplitModal";
 import { EXIT_SAFETY_MARGIN_MS } from "./exitPresenceLogic";
 
 const realGetComputedStyle = window.getComputedStyle.bind(window);
@@ -57,9 +57,9 @@ const PopoverCase = ({ open }: { open: boolean }) => {
       <button ref={anchorRef} type="button">
         Ancla
       </button>
-      <CapyPopover open={open} anchorRef={anchorRef} onClose={() => {}} aria-label="Panel">
+      <KapiuaraPopover open={open} anchorRef={anchorRef} onClose={() => {}} aria-label="Panel">
         <input aria-label="Buscar" />
-      </CapyPopover>
+      </KapiuaraPopover>
     </>
   );
 };
@@ -76,40 +76,42 @@ type Case = {
 
 const CASES: Case[] = [
   {
-    name: "CapyModal",
+    name: "KapiuaraModal",
     render: (open) => (
-      <CapyModal open={open} title="Editar" onClose={() => {}}>
+      <KapiuaraModal open={open} title="Editar" onClose={() => {}}>
         <p>Contenido</p>
-      </CapyModal>
+      </KapiuaraModal>
     ),
     query: () => screen.getByRole("dialog", { hidden: true }),
     marker: () => screen.queryByText("Contenido")
   },
   {
-    name: "CapyConfirm",
-    render: (open) => <CapyConfirm open={open} title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />,
+    name: "KapiuaraConfirm",
+    render: (open) => (
+      <KapiuaraConfirm open={open} title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />
+    ),
     query: () => screen.getByRole("dialog", { hidden: true }),
     marker: () => screen.queryByText("¿Borrar?")
   },
   {
-    name: "CapySplitModal",
+    name: "KapiuaraSplitModal",
     render: (open) => (
-      <CapySplitModal open={open} title="Detalle" onClose={() => {}}>
+      <KapiuaraSplitModal open={open} title="Detalle" onClose={() => {}}>
         <p>Contenido</p>
-      </CapySplitModal>
+      </KapiuaraSplitModal>
     ),
     query: () => screen.getByRole("dialog", { hidden: true }),
     marker: () => screen.queryByText("Contenido")
   },
   {
-    name: "CapyPopover",
+    name: "KapiuaraPopover",
     render: (open) => <PopoverCase open={open} />,
     query: () => screen.getByRole("dialog", { name: "Panel", hidden: true }),
     marker: () => screen.queryByLabelText("Buscar")
   },
   {
-    name: "CapyAccountMenu",
-    render: (open) => <CapyAccountMenu open={open} onClose={() => {}} user={USER} />,
+    name: "KapiuaraAccountMenu",
+    render: (open) => <KapiuaraAccountMenu open={open} onClose={() => {}} user={USER} />,
     query: () => screen.getByRole("menu", { hidden: true }),
     marker: () => screen.queryByText("Ana Pérez"),
     withTheme: true
@@ -119,7 +121,7 @@ const CASES: Case[] = [
 describe.each(CASES)("salida animada de $name", (c) => {
   const setup = () => {
     stubExitCss();
-    const utils = renderSuave(c.render(true), { withTheme: c.withTheme ?? false });
+    const utils = renderKapiuara(c.render(true), { withTheme: c.withTheme ?? false });
     expect(c.marker()).toBeInTheDocument();
     return utils;
   };
@@ -157,7 +159,7 @@ describe.each(CASES)("salida animada de $name", (c) => {
 
   it("con data-motion=reduced se desmonta en el acto (no depende de ningún evento)", () => {
     const { rerender } = setup();
-    document.querySelector(".capy-suave")?.setAttribute("data-motion", "reduced");
+    document.querySelector(".kapiuara")?.setAttribute("data-motion", "reduced");
     rerender(c.render(false));
     expect(c.marker()).not.toBeInTheDocument();
   });
@@ -175,16 +177,16 @@ describe.each(CASES)("salida animada de $name", (c) => {
   });
 });
 
-describe("CapyModal saliendo", () => {
+describe("KapiuaraModal saliendo", () => {
   it("no vuelve a avisar al padre: X y fondo son no-ops durante la salida", () => {
     stubExitCss();
     const onClose = vi.fn();
     const ui = (open: boolean) => (
-      <CapyModal open={open} title="Editar" onClose={onClose}>
+      <KapiuaraModal open={open} title="Editar" onClose={onClose}>
         <p>Contenido</p>
-      </CapyModal>
+      </KapiuaraModal>
     );
-    const { rerender } = renderSuave(ui(true));
+    const { rerender } = renderKapiuara(ui(true));
     rerender(ui(false));
     const dialog = screen.getByRole("dialog", { hidden: true });
     fireEvent.click(screen.getByRole("button", { name: "Cerrar", hidden: true }));

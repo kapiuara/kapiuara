@@ -1,0 +1,133 @@
+/* KapiuaraInputGroup · varios controles como UNA caja: el grupo lleva borde, radio (sólo esquinas externas,
+   vía overflow) y anillo de foco (:focus-within); los segmentos van sin borde ni sombra propios y se
+   separan con una línea. Misma escala de alto (--kapiuara-ctl-h*) y tokens que .kapiuara-input / .kapiuarasel. */
+.kapiuara {
+  .kapiuara-inputgroup {
+    --kapiuara-inputgroup-h: var(--kapiuara-ctl-h);
+    --kapiuara-inputgroup-pad: 12px;
+    --kapiuara-inputgroup-ico: 16px;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    height: var(--kapiuara-inputgroup-h);
+    border: 1.5px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-md);
+    background: var(--kapiuara-card);
+    overflow: hidden;
+    font: 600 13px var(--kapiuara-font);
+    transition:
+      border-color var(--kapiuara-dur-fast) ease,
+      box-shadow var(--kapiuara-dur-fast) ease;
+  }
+  .kapiuara-inputgroup--sm {
+    --kapiuara-inputgroup-h: var(--kapiuara-ctl-h-sm);
+    --kapiuara-inputgroup-pad: 10px;
+    --kapiuara-inputgroup-ico: 14px;
+    font-size: var(--kapiuara-fs-sm);
+    border-radius: var(--kapiuara-radius-sm);
+  }
+  .kapiuara-inputgroup--lg {
+    --kapiuara-inputgroup-h: var(--kapiuara-ctl-h-lg);
+    --kapiuara-inputgroup-pad: 14px;
+    --kapiuara-inputgroup-ico: 18px;
+    font-size: var(--kapiuara-fs-ctl-lg);
+  }
+  .kapiuara-inputgroup:focus-within {
+    border-color: var(--kapiuara-primary);
+    box-shadow: var(--kapiuara-ring);
+  }
+  /* Validación: por prop del grupo o porque un input de adentro trae `status`. */
+  .kapiuara-inputgroup--ok,
+  .kapiuara-inputgroup:has(.kapiuara-input--ok, .kapiuara-inputbox--ok) {
+    border-color: var(--kapiuara-success);
+  }
+  .kapiuara-inputgroup--ok:focus-within,
+  .kapiuara-inputgroup:has(.kapiuara-input--ok, .kapiuara-inputbox--ok):focus-within {
+    border-color: var(--kapiuara-success);
+    box-shadow: var(--kapiuara-ring-success);
+  }
+  .kapiuara-inputgroup--err,
+  .kapiuara-inputgroup:has(.kapiuara-input--err, .kapiuara-inputbox--err) {
+    border-color: var(--kapiuara-danger);
+  }
+  .kapiuara-inputgroup--err:focus-within,
+  .kapiuara-inputgroup:has(.kapiuara-input--err, .kapiuara-inputbox--err):focus-within {
+    border-color: var(--kapiuara-danger);
+    box-shadow: var(--kapiuara-ring-danger);
+  }
+
+  /* Segmentos: sin borde, radio ni sombra propios; llenan el alto del grupo. */
+  .kapiuara-inputgroup
+    > :is(.kapiuara-input, .kapiuara-inputbox, .kapiuarasel, .kapiuara-btn, .kapiuara-inputgroup__addon) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .kapiuara-inputgroup
+    > :is(.kapiuara-input, .kapiuara-inputbox, .kapiuarasel, .kapiuara-btn, .kapiuara-inputgroup__addon)
+    + :is(.kapiuara-input, .kapiuara-inputbox, .kapiuarasel, .kapiuara-btn, .kapiuara-inputgroup__addon) {
+    border-left: 1.5px solid var(--kapiuara-border);
+  }
+  /* El anillo es del grupo: los segmentos no pintan el suyo al enfocarse o abrirse. */
+  .kapiuara-inputgroup
+    > :is(.kapiuara-input, .kapiuara-inputbox, .kapiuarasel):is(:focus, :focus-within, .kapiuarasel--open) {
+    box-shadow: none;
+  }
+  /* Los campos de texto se estiran; select, botón y addon miden su contenido. */
+  .kapiuara-inputgroup > :is(.kapiuara-input, .kapiuara-inputbox) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .kapiuara-inputgroup > .kapiuarasel {
+    width: auto;
+    max-width: 50%;
+  }
+  .kapiuara-inputgroup > .kapiuara-inputgroup__addon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapiuara-space-3);
+    padding: 0 var(--kapiuara-inputgroup-pad);
+    background: var(--kapiuara-surface);
+    color: var(--kapiuara-muted);
+    font-weight: 700;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .kapiuara-inputgroup__addon svg {
+    width: var(--kapiuara-inputgroup-ico);
+    height: var(--kapiuara-inputgroup-ico);
+  }
+  .kapiuara-inputgroup > .kapiuara-btn {
+    padding: 0 var(--kapiuara-inputgroup-pad);
+    font-size: inherit;
+  }
+  .kapiuara-inputgroup > .kapiuara-btn:disabled {
+    background: var(--kapiuara-soft);
+    color: var(--kapiuara-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .kapiuara-inputgroup > .kapiuara-btn--iconbtn {
+    width: var(--kapiuara-inputgroup-h);
+    padding: 0;
+  }
+  /* Botón pegado: sin lift ni press (se movería fuera de la caja); el hover es de color.
+     La clase repetida sube la especificidad sobre los :hover/:active de .kapiuara-btn. */
+  .kapiuara-inputgroup > .kapiuara-btn.kapiuara-btn:is(:hover, :active):not(:disabled) {
+    transform: none;
+  }
+  .kapiuara-inputgroup > .kapiuara-btn:not(.kapiuara-btn--primary):hover:not(:disabled) {
+    background: var(--kapiuara-surface);
+    color: var(--kapiuara-ink);
+  }
+  .kapiuara-inputgroup > .kapiuara-btn--primary.kapiuara-btn--primary:hover:not(:disabled) {
+    box-shadow: none;
+    background: var(--kapiuara-primary-ink);
+  }
+}

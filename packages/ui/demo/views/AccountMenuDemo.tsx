@@ -1,11 +1,11 @@
 import { useCallback, useState } from "react";
 import {
-  CapyAccountMenu,
-  CapyButton,
-  CapyNotificationBell,
-  capyToast,
-  type CapyNotification
-} from "@capy/ui";
+  KapiuaraAccountMenu,
+  KapiuaraButton,
+  KapiuaraNotificationBell,
+  kapiuaraToast,
+  type KapiuaraNotification
+} from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
 const USER = { name: "Nicolás A.", email: "nicolas@ucu.edu.ar", role: "Administrador", initials: "NA" };
@@ -14,7 +14,7 @@ const USER = { name: "Nicolás A.", email: "nicolas@ucu.edu.ar", role: "Administ
 const NOW = new Date("2026-10-21T12:00:00Z");
 const minutesAgo = (m: number) => new Date(NOW.getTime() - m * 60_000);
 
-const NOTIFICATIONS: CapyNotification[] = [
+const NOTIFICATIONS: KapiuaraNotification[] = [
   {
     id: "n1",
     title: "Nueva solicitud de acceso",
@@ -34,23 +34,23 @@ const NOTIFICATIONS: CapyNotification[] = [
 const NotificationBellCard = () => {
   const [items, setItems] = useState(NOTIFICATIONS);
   return (
-    <div className="capy-card" style={{ padding: "18px 20px", maxWidth: 480, marginTop: 16 }}>
+    <div className="kapiuara-card" style={{ padding: "18px 20px", maxWidth: 480, marginTop: 16 }}>
       <p style={{ marginBottom: 12 }}>
-        CapyNotificationBell: badge con las no leídas; al elegir una se marca leída. Flechas para recorrer,
-        Escape para cerrar.
+        KapiuaraNotificationBell: badge con las no leídas; al elegir una se marca leída. Flechas para
+        recorrer, Escape para cerrar.
       </p>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <CapyNotificationBell
+        <KapiuaraNotificationBell
           items={items}
           now={NOW}
           onItemSelect={(item) => {
             setItems((list) => list.map((i) => (i.id === item.id ? { ...i, read: true } : i)));
-            capyToast.info("Abrir notificación");
+            kapiuaraToast.info("Abrir notificación");
           }}
           onMarkAllRead={() => setItems((list) => list.map((i) => ({ ...i, read: true })))}
-          onViewAll={() => capyToast.info("Ver todas las notificaciones")}
+          onViewAll={() => kapiuaraToast.info("Ver todas las notificaciones")}
         />
-        <CapyButton onClick={() => setItems(NOTIFICATIONS)}>Restablecer</CapyButton>
+        <KapiuaraButton onClick={() => setItems(NOTIFICATIONS)}>Restablecer</KapiuaraButton>
       </div>
     </div>
   );
@@ -62,27 +62,27 @@ export const AccountMenuDemo = () => {
   return (
     <DemoPage
       title="Menú de cuenta"
-      subtitle="CapyAccountMenu: popover del botón Cuenta del rail, con tema y fuente en vivo."
+      subtitle="KapiuaraAccountMenu: popover del botón Cuenta del rail, con tema y fuente en vivo."
     >
-      <div className="capy-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
+      <div className="kapiuara-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
         <p style={{ marginBottom: 12 }}>
           Se ancla abajo a la izquierda (junto al rail). Cierra con click afuera o Escape; se recorre con las
           flechas.
         </p>
-        <CapyButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <KapiuaraButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Cerrar menú" : "Abrir menú de cuenta"}
-        </CapyButton>
+        </KapiuaraButton>
       </div>
       <NotificationBellCard />
-      <CapyAccountMenu
+      <KapiuaraAccountMenu
         open={open}
         onClose={close}
         user={USER}
         notificationsCount={3}
-        onNotifications={() => capyToast.info("Notificaciones")}
-        onProfile={() => capyToast.info("Mi perfil")}
-        onConfig={() => capyToast.info("Configuración")}
-        onLogout={() => capyToast.info("Cerrar sesión")}
+        onNotifications={() => kapiuaraToast.info("Notificaciones")}
+        onProfile={() => kapiuaraToast.info("Mi perfil")}
+        onConfig={() => kapiuaraToast.info("Configuración")}
+        onLogout={() => kapiuaraToast.info("Cerrar sesión")}
       />
     </DemoPage>
   );

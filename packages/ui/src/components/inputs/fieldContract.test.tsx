@@ -2,38 +2,42 @@ import { fireEvent, screen } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
-import { CapyCheckbox } from "./CapyCheckbox";
-import { CapyDatePicker } from "./CapyDatePicker";
-import { CapyDateRangePicker } from "./CapyDateRangePicker";
-import { CapyField } from "./CapyField";
-import { CapyFileUpload } from "./CapyFileUpload";
-import { CapyRadio } from "./CapyRadio";
-import { CapyRating } from "./CapyRating";
-import { CapySelect } from "./CapySelect";
-import { CapySegmented, type CapySegmentedItem, type CapySegmentedProps } from "./CapySegmented";
-import { CapySlider } from "./CapySlider";
-import { CapySwitch } from "./CapySwitch";
+import { renderKapiuara } from "../../test/renderKapiuara";
+import { KapiuaraCheckbox } from "./KapiuaraCheckbox";
+import { KapiuaraDatePicker } from "./KapiuaraDatePicker";
+import { KapiuaraDateRangePicker } from "./KapiuaraDateRangePicker";
+import { KapiuaraField } from "./KapiuaraField";
+import { KapiuaraFileUpload } from "./KapiuaraFileUpload";
+import { KapiuaraRadio } from "./KapiuaraRadio";
+import { KapiuaraRating } from "./KapiuaraRating";
+import { KapiuaraSelect } from "./KapiuaraSelect";
+import {
+  KapiuaraSegmented,
+  type KapiuaraSegmentedItem,
+  type KapiuaraSegmentedProps
+} from "./KapiuaraSegmented";
+import { KapiuaraSlider } from "./KapiuaraSlider";
+import { KapiuaraSwitch } from "./KapiuaraSwitch";
 
 // Contrato de campo: todo control acepta `name`, `onBlur`, `ref` al enfocable e `invalid`/`required`
-// (prop o `CapyField`). Acá se prueba que lo cumplan los controles fuera de los 6 inputs originales.
+// (prop o `KapiuaraField`). Acá se prueba que lo cumplan los controles fuera de los 6 inputs originales.
 
 /** Valores que vería un submit nativo del primer `<form>` montado. */
 const formEntries = (name: string) => new FormData(document.querySelector("form")!).getAll(name);
 
-describe("contrato de campo: CapyCheckbox y CapySwitch (DOM)", () => {
+describe("contrato de campo: KapiuaraCheckbox y KapiuaraSwitch (DOM)", () => {
   const cases = [
-    { title: "CapyCheckbox", role: "checkbox" as const, Control: CapyCheckbox },
-    { title: "CapySwitch", role: "switch" as const, Control: CapySwitch }
+    { title: "KapiuaraCheckbox", role: "checkbox" as const, Control: KapiuaraCheckbox },
+    { title: "KapiuaraSwitch", role: "switch" as const, Control: KapiuaraSwitch }
   ];
 
   for (const { title, role, Control } of cases) {
-    it(`${title}: el CapyField lo nombra, lo describe y lo marca inválido y obligatorio`, async () => {
-      const { container } = renderSuave(
+    it(`${title}: el KapiuaraField lo nombra, lo describe y lo marca inválido y obligatorio`, async () => {
+      const { container } = renderKapiuara(
         <form>
-          <CapyField label="Acepto los términos" help="Tienes que aceptarlos" status="err" required>
+          <KapiuaraField label="Acepto los términos" help="Tienes que aceptarlos" status="err" required>
             <Control name="terms" />
-          </CapyField>
+          </KapiuaraField>
         </form>
       );
       const control = screen.getByRole(role, { name: /Acepto los términos/ });
@@ -46,11 +50,11 @@ describe("contrato de campo: CapyCheckbox y CapySwitch (DOM)", () => {
 
     it(`${title}: name entra al FormData sólo marcado; onBlur llega`, async () => {
       const onBlur = vi.fn();
-      const { user } = renderSuave(
+      const { user } = renderKapiuara(
         <form>
-          <CapyField label="Avisos">
+          <KapiuaraField label="Avisos">
             <Control name="news" onBlur={onBlur} />
-          </CapyField>
+          </KapiuaraField>
           <button type="button">Otro</button>
         </form>
       );
@@ -61,11 +65,11 @@ describe("contrato de campo: CapyCheckbox y CapySwitch (DOM)", () => {
       expect(onBlur).toHaveBeenCalledTimes(1);
     });
 
-    it(`${title}: las props ganan sobre el CapyField`, () => {
-      renderSuave(
-        <CapyField label="Avisos" status="err" required>
+    it(`${title}: las props ganan sobre el KapiuaraField`, () => {
+      renderKapiuara(
+        <KapiuaraField label="Avisos" status="err" required>
           <Control id="propio" invalid={false} required={false} aria-describedby="extra" />
-        </CapyField>
+        </KapiuaraField>
       );
       const control = screen.getByRole(role);
       expect(control).toHaveAttribute("id", "propio");
@@ -74,21 +78,21 @@ describe("contrato de campo: CapyCheckbox y CapySwitch (DOM)", () => {
       expect(control).toHaveAttribute("aria-describedby", "extra");
     });
 
-    it(`${title}: invalid sin CapyField marca aria-invalid`, () => {
-      renderSuave(<Control aria-label="Suelto" invalid />);
+    it(`${title}: invalid sin KapiuaraField marca aria-invalid`, () => {
+      renderKapiuara(<Control aria-label="Suelto" invalid />);
       expect(screen.getByRole(role, { name: "Suelto" })).toHaveAttribute("aria-invalid", "true");
     });
   }
 });
 
-describe("contrato de campo: CapyRadio (DOM)", () => {
-  it("dentro de un CapyField cada radio toma ayuda, invalid y required sin repetir el id del campo", async () => {
-    const { container } = renderSuave(
+describe("contrato de campo: KapiuaraRadio (DOM)", () => {
+  it("dentro de un KapiuaraField cada radio toma ayuda, invalid y required sin repetir el id del campo", async () => {
+    const { container } = renderKapiuara(
       <form>
-        <CapyField label="Turno" help="Elige un turno" status="err" required>
-          <CapyRadio name="turno" value="m" label="Mañana" />
-          <CapyRadio name="turno" value="t" label="Tarde" />
-        </CapyField>
+        <KapiuaraField label="Turno" help="Elige un turno" status="err" required>
+          <KapiuaraRadio name="turno" value="m" label="Mañana" />
+          <KapiuaraRadio name="turno" value="t" label="Tarde" />
+        </KapiuaraField>
       </form>
     );
     const help = screen.getByText("Elige un turno");
@@ -105,12 +109,12 @@ describe("contrato de campo: CapyRadio (DOM)", () => {
 
   it("name lleva el valor marcado al FormData; onBlur llega; invalid={false} gana", async () => {
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
-        <CapyField label="Turno" status="err">
-          <CapyRadio name="turno" value="m" label="Mañana" onBlur={onBlur} invalid={false} />
-          <CapyRadio name="turno" value="t" label="Tarde" />
-        </CapyField>
+        <KapiuaraField label="Turno" status="err">
+          <KapiuaraRadio name="turno" value="m" label="Mañana" onBlur={onBlur} invalid={false} />
+          <KapiuaraRadio name="turno" value="t" label="Tarde" />
+        </KapiuaraField>
         <button type="button">Otro</button>
       </form>
     );
@@ -124,12 +128,12 @@ describe("contrato de campo: CapyRadio (DOM)", () => {
   });
 });
 
-describe("contrato de campo: CapySlider (DOM)", () => {
-  it("el CapyField lo nombra, lo describe y lo marca inválido y obligatorio", async () => {
-    const { container } = renderSuave(
-      <CapyField label="Volumen" help="Demasiado alto" status="err" required>
-        <CapySlider value={30} onChange={() => {}} />
-      </CapyField>
+describe("contrato de campo: KapiuaraSlider (DOM)", () => {
+  it("el KapiuaraField lo nombra, lo describe y lo marca inválido y obligatorio", async () => {
+    const { container } = renderKapiuara(
+      <KapiuaraField label="Volumen" help="Demasiado alto" status="err" required>
+        <KapiuaraSlider value={30} onChange={() => {}} />
+      </KapiuaraField>
     );
     const slider = screen.getByRole("slider", { name: /Volumen/ });
     expect(slider).toHaveAttribute("aria-invalid", "true");
@@ -143,11 +147,11 @@ describe("contrato de campo: CapySlider (DOM)", () => {
 
   it("name lleva el número al FormData; onBlur llega; invalid={false} gana", async () => {
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
-        <CapyField label="Volumen" status="err">
-          <CapySlider name="vol" value={30} onChange={() => {}} onBlur={onBlur} invalid={false} />
-        </CapyField>
+        <KapiuaraField label="Volumen" status="err">
+          <KapiuaraSlider name="vol" value={30} onChange={() => {}} onBlur={onBlur} invalid={false} />
+        </KapiuaraField>
         <button type="button">Otro</button>
       </form>
     );
@@ -159,23 +163,23 @@ describe("contrato de campo: CapySlider (DOM)", () => {
   });
 });
 
-const segItems: CapySegmentedItem[] = [
+const segItems: KapiuaraSegmentedItem[] = [
   { id: "todos", label: "Todos" },
   { id: "activos", label: "Activos" },
   { id: "bajas", label: "Bajas" }
 ];
 
-const SegOwner = (props: Partial<CapySegmentedProps>) => {
+const SegOwner = (props: Partial<KapiuaraSegmentedProps>) => {
   const [value, setValue] = useState("activos");
-  return <CapySegmented items={segItems} value={value} onChange={setValue} {...props} />;
+  return <KapiuaraSegmented items={segItems} value={value} onChange={setValue} {...props} />;
 };
 
-describe("contrato de campo: CapySegmented (DOM)", () => {
-  it("el CapyField nombra al radiogroup, lo describe y lo marca inválido y obligatorio", async () => {
-    const { container } = renderSuave(
-      <CapyField label="Estado" help="Elige uno" status="err" required>
+describe("contrato de campo: KapiuaraSegmented (DOM)", () => {
+  it("el KapiuaraField nombra al radiogroup, lo describe y lo marca inválido y obligatorio", async () => {
+    const { container } = renderKapiuara(
+      <KapiuaraField label="Estado" help="Elige uno" status="err" required>
         <SegOwner />
-      </CapyField>
+      </KapiuaraField>
     );
     const group = screen.getByRole("radiogroup", { name: /Estado/ });
     expect(group).toHaveAttribute("aria-invalid", "true");
@@ -190,7 +194,7 @@ describe("contrato de campo: CapySegmented (DOM)", () => {
   it("name lleva el valor al FormData; onBlur sólo al salir del grupo; ref al radiogroup", async () => {
     const onBlur = vi.fn();
     const ref = createRef<HTMLDivElement>();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
         <SegOwner aria-label="Estado" name="estado" onBlur={onBlur} ref={ref} invalid />
         <button type="button">Otro</button>
@@ -208,12 +212,12 @@ describe("contrato de campo: CapySegmented (DOM)", () => {
   });
 });
 
-describe("contrato de campo: CapyRating (DOM)", () => {
-  it("el CapyField lo nombra, lo describe y lo marca inválido y obligatorio", async () => {
-    const { container } = renderSuave(
-      <CapyField label="Puntaje" help="Califica la atención" status="err" required>
-        <CapyRating value={0} onChange={() => {}} />
-      </CapyField>
+describe("contrato de campo: KapiuaraRating (DOM)", () => {
+  it("el KapiuaraField lo nombra, lo describe y lo marca inválido y obligatorio", async () => {
+    const { container } = renderKapiuara(
+      <KapiuaraField label="Puntaje" help="Califica la atención" status="err" required>
+        <KapiuaraRating value={0} onChange={() => {}} />
+      </KapiuaraField>
     );
     const slider = screen.getByRole("slider", { name: /Puntaje/ });
     expect(slider).toHaveAttribute("aria-invalid", "true");
@@ -228,9 +232,9 @@ describe("contrato de campo: CapyRating (DOM)", () => {
   it("name lleva el número al FormData (no si está deshabilitado); onBlur y ref llegan", async () => {
     const onBlur = vi.fn();
     const ref = createRef<HTMLDivElement>();
-    const { user, unmount } = renderSuave(
+    const { user, unmount } = renderKapiuara(
       <form>
-        <CapyRating name="score" value={3} onChange={() => {}} onBlur={onBlur} ref={ref} />
+        <KapiuaraRating name="score" value={3} onChange={() => {}} onBlur={onBlur} ref={ref} />
         <button type="button">Otro</button>
       </form>
     );
@@ -241,23 +245,23 @@ describe("contrato de campo: CapyRating (DOM)", () => {
     expect(onBlur).toHaveBeenCalledTimes(1);
     unmount();
 
-    renderSuave(
+    renderKapiuara(
       <form>
-        <CapyRating name="score" value={3} onChange={() => {}} disabled />
+        <KapiuaraRating name="score" value={3} onChange={() => {}} disabled />
       </form>
     );
     expect(formEntries("score")).toEqual([]);
   });
 });
 
-describe("contrato de campo: CapyFileUpload (DOM)", () => {
+describe("contrato de campo: KapiuaraFileUpload (DOM)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it("el CapyField lo nombra, lo describe y lo marca inválido", async () => {
-    const { container } = renderSuave(
-      <CapyField label="Adjuntos" help="Falta el certificado" status="err" required>
-        <CapyFileUpload />
-      </CapyField>
+  it("el KapiuaraField lo nombra, lo describe y lo marca inválido", async () => {
+    const { container } = renderKapiuara(
+      <KapiuaraField label="Adjuntos" help="Falta el certificado" status="err" required>
+        <KapiuaraFileUpload />
+      </KapiuaraField>
     );
     const zone = screen.getByRole("button", { name: /Adjuntos/ });
     expect(zone).toHaveAttribute("aria-invalid", "true");
@@ -280,9 +284,9 @@ describe("contrato de campo: CapyFileUpload (DOM)", () => {
     vi.stubGlobal("DataTransfer", FakeDataTransfer);
     const onBlur = vi.fn();
     const ref = createRef<HTMLDivElement>();
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <form>
-        <CapyFileUpload name="docs" onBlur={onBlur} ref={ref} />
+        <KapiuaraFileUpload name="docs" onBlur={onBlur} ref={ref} />
         <button type="button">Otro</button>
       </form>
     );
@@ -307,14 +311,14 @@ const sedes = [
   { value: "sur", label: "Sur" }
 ];
 
-describe("contrato de campo: CapySelect (DOM)", () => {
+describe("contrato de campo: KapiuaraSelect (DOM)", () => {
   it("onBlur no se dispara al elegir en su menú portaleado; sí al salir del control", async () => {
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
-        <CapyField label="Sede">
-          <CapySelect name="sede" options={sedes} defaultValue="cen" onBlur={onBlur} />
-        </CapyField>
+        <KapiuaraField label="Sede">
+          <KapiuaraSelect name="sede" options={sedes} defaultValue="cen" onBlur={onBlur} />
+        </KapiuaraField>
         <button type="button">Otro</button>
       </form>
     );
@@ -328,10 +332,16 @@ describe("contrato de campo: CapySelect (DOM)", () => {
   });
 
   it("name: múltiple como inputs repetidos; sin valor, vacío", () => {
-    renderSuave(
+    renderKapiuara(
       <form>
-        <CapySelect aria-label="Sedes" name="sedes" options={sedes} multiple defaultValue={["cen", "sur"]} />
-        <CapySelect aria-label="Una" name="una" options={sedes} />
+        <KapiuaraSelect
+          aria-label="Sedes"
+          name="sedes"
+          options={sedes}
+          multiple
+          defaultValue={["cen", "sur"]}
+        />
+        <KapiuaraSelect aria-label="Una" name="una" options={sedes} />
       </form>
     );
     expect(formEntries("sedes")).toEqual(["cen", "sur"]);
@@ -339,15 +349,15 @@ describe("contrato de campo: CapySelect (DOM)", () => {
   });
 });
 
-describe("contrato de campo: CapyDatePicker (DOM)", () => {
+describe("contrato de campo: KapiuaraDatePicker (DOM)", () => {
   it("name serializa ISO (yyyy-mm-dd, hh:mm, yyyy-mm-ddThh:mm) en un input oculto", () => {
     const d = new Date(2026, 2, 5, 14, 30);
-    renderSuave(
+    renderKapiuara(
       <form>
-        <CapyDatePicker aria-label="Fecha" name="fecha" value={d} />
-        <CapyDatePicker aria-label="Hora" name="hora" mode="time" value={d} />
-        <CapyDatePicker aria-label="Turno" name="turno" mode="datetime" value={d} />
-        <CapyDatePicker aria-label="Vacía" name="vacia" />
+        <KapiuaraDatePicker aria-label="Fecha" name="fecha" value={d} />
+        <KapiuaraDatePicker aria-label="Hora" name="hora" mode="time" value={d} />
+        <KapiuaraDatePicker aria-label="Turno" name="turno" mode="datetime" value={d} />
+        <KapiuaraDatePicker aria-label="Vacía" name="vacia" />
       </form>
     );
     expect(formEntries("fecha")).toEqual(["2026-03-05"]);
@@ -359,34 +369,34 @@ describe("contrato de campo: CapyDatePicker (DOM)", () => {
 
   it("onBlur no se dispara al pasar el foco a su calendario; sí al salir del control", async () => {
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
-        <CapyField label="Fecha">
-          <CapyDatePicker name="fecha" onBlur={onBlur} />
-        </CapyField>
+        <KapiuaraField label="Fecha">
+          <KapiuaraDatePicker name="fecha" onBlur={onBlur} />
+        </KapiuaraField>
         <button type="button">Otro</button>
       </form>
     );
     await user.click(screen.getByRole("textbox", { name: /Fecha/ }));
     await user.tab();
     await user.tab();
-    expect(document.activeElement?.closest(".capy-dp")).not.toBeNull();
+    expect(document.activeElement?.closest(".kapiuara-dp")).not.toBeNull();
     expect(onBlur).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Otro" }));
     expect(onBlur).toHaveBeenCalledTimes(1);
   });
 });
 
-describe("contrato de campo: CapyDateRangePicker (DOM)", () => {
+describe("contrato de campo: KapiuaraDateRangePicker (DOM)", () => {
   it("name serializa las puntas como name.from / name.to (ISO; vacío sin rango)", () => {
-    renderSuave(
+    renderKapiuara(
       <form>
-        <CapyDateRangePicker
+        <KapiuaraDateRangePicker
           aria-label="Periodo"
           name="periodo"
           value={{ from: new Date(2026, 0, 2), to: new Date(2026, 0, 20) }}
         />
-        <CapyDateRangePicker aria-label="Otro periodo" name="otro" />
+        <KapiuaraDateRangePicker aria-label="Otro periodo" name="otro" />
       </form>
     );
     expect(formEntries("periodo.from")).toEqual(["2026-01-02"]);
@@ -398,16 +408,16 @@ describe("contrato de campo: CapyDateRangePicker (DOM)", () => {
 
   it("onBlur no se dispara al pasar el foco a su calendario; sí al salir del control", async () => {
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
-        <CapyDateRangePicker aria-label="Periodo" onBlur={onBlur} />
+        <KapiuaraDateRangePicker aria-label="Periodo" onBlur={onBlur} />
         <button type="button">Otro</button>
       </form>
     );
     await user.click(screen.getByRole("textbox", { name: "Periodo" }));
     await user.tab();
     await user.tab();
-    expect(document.activeElement?.closest(".capy-dp")).not.toBeNull();
+    expect(document.activeElement?.closest(".kapiuara-dp")).not.toBeNull();
     expect(onBlur).not.toHaveBeenCalled();
     await user.click(screen.getByRole("button", { name: "Otro" }));
     expect(onBlur).toHaveBeenCalledTimes(1);
@@ -418,14 +428,14 @@ describe("contrato de campo: revisión (DOM)", () => {
   afterEach(() => vi.unstubAllGlobals());
 
   const pickers = [
-    { title: "CapyDatePicker", Picker: CapyDatePicker },
-    { title: "CapyDateRangePicker", Picker: CapyDateRangePicker }
+    { title: "KapiuaraDatePicker", Picker: KapiuaraDatePicker },
+    { title: "KapiuaraDateRangePicker", Picker: KapiuaraDateRangePicker }
   ];
 
   for (const { title, Picker } of pickers) {
     it(`${title}: con el calendario cerrado, un mousedown afuera no toca el foco del campo`, async () => {
       const onBlur = vi.fn();
-      const { user } = renderSuave(
+      const { user } = renderKapiuara(
         <div>
           <Picker aria-label="Fecha" onBlur={onBlur} />
           <p>Texto suelto</p>
@@ -442,10 +452,10 @@ describe("contrato de campo: revisión (DOM)", () => {
   }
 
   it("deshabilitados, los selectores de fecha no envían nada", () => {
-    renderSuave(
+    renderKapiuara(
       <form>
-        <CapyDatePicker aria-label="Fecha" name="fecha" value={new Date(2026, 2, 5)} disabled />
-        <CapyDateRangePicker
+        <KapiuaraDatePicker aria-label="Fecha" name="fecha" value={new Date(2026, 2, 5)} disabled />
+        <KapiuaraDateRangePicker
           aria-label="Periodo"
           name="periodo"
           value={{ from: new Date(2026, 0, 2), to: new Date(2026, 0, 20) }}
@@ -458,9 +468,9 @@ describe("contrato de campo: revisión (DOM)", () => {
     expect(formEntries("periodo.to")).toEqual([]);
   });
 
-  it("CapySelect: opciones, limpiar y quitar chip previenen el mousedown (no roban el foco)", async () => {
-    const { user } = renderSuave(
-      <CapySelect aria-label="Sedes" options={sedes} multiple clearable defaultValue={["cen"]} />
+  it("KapiuaraSelect: opciones, limpiar y quitar chip previenen el mousedown (no roban el foco)", async () => {
+    const { user } = renderKapiuara(
+      <KapiuaraSelect aria-label="Sedes" options={sedes} multiple clearable defaultValue={["cen"]} />
     );
     await user.click(screen.getByRole("combobox", { name: "Sedes" }));
     // `fireEvent` devuelve false cuando el handler llamó a preventDefault.
@@ -469,7 +479,7 @@ describe("contrato de campo: revisión (DOM)", () => {
     expect(fireEvent.mouseDown(screen.getByRole("button", { name: "Quitar Centro" }))).toBe(false);
   });
 
-  it("CapyFileUpload: sin archivos ni en la lista ni en el input, no sincroniza", () => {
+  it("KapiuaraFileUpload: sin archivos ni en la lista ni en el input, no sincroniza", () => {
     const created = vi.fn();
     vi.stubGlobal(
       "DataTransfer",
@@ -479,7 +489,7 @@ describe("contrato de campo: revisión (DOM)", () => {
         }
       }
     );
-    renderSuave(<CapyFileUpload name="docs" />);
+    renderKapiuara(<KapiuaraFileUpload name="docs" />);
     expect(created).not.toHaveBeenCalled();
   });
 });

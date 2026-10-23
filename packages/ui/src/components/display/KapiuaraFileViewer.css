@@ -1,0 +1,85 @@
+/* KapiuaraFileViewer: barra con nombre y acciones + área del documento. */
+.kapiuara {
+  .kapiuara-file-viewer {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-md);
+    background: var(--kapiuara-card);
+    color: var(--kapiuara-ink);
+  }
+  .kapiuara-file-viewer__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapiuara-space-4);
+    padding: var(--kapiuara-space-3) var(--kapiuara-space-4) var(--kapiuara-space-3) var(--kapiuara-space-6);
+    border-bottom: 1px solid var(--kapiuara-line);
+    background: var(--kapiuara-surface);
+  }
+  .kapiuara-file-viewer__name {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--kapiuara-fs-sm);
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapiuara-file-viewer__actions {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--kapiuara-space-2);
+  }
+  .kapiuara-file-viewer__actions a,
+  .kapiuara-file-viewer__fallback a {
+    text-decoration: none;
+  }
+  .kapiuara-file-viewer__body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .kapiuara-file-viewer--pdf .kapiuara-file-viewer__body,
+  .kapiuara-file-viewer--text .kapiuara-file-viewer__body {
+    height: var(--kapiuara-file-viewer-h, min(70vh, 640px));
+  }
+  .kapiuara-file-viewer__frame {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+  .kapiuara-file-viewer__img {
+    display: block;
+    max-width: 100%;
+    max-height: var(--kapiuara-file-viewer-h, min(70vh, 640px));
+    object-fit: contain;
+  }
+  .kapiuara-file-viewer__fallback {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapiuara-space-3);
+    height: 100%;
+    padding: var(--kapiuara-space-12) var(--kapiuara-space-8);
+    text-align: center;
+  }
+  .kapiuara-file-viewer__fallback-icon {
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-file-viewer__fallback-name {
+    margin: 0;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .kapiuara-file-viewer__fallback-text {
+    margin: 0;
+    color: var(--kapiuara-ink-3);
+    font-size: var(--kapiuara-fs-sm);
+  }
+}

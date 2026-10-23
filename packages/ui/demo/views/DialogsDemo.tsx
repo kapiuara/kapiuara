@@ -1,27 +1,27 @@
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 import {
-  CapyBadge,
-  CapyButton,
-  CapySegmented,
-  capyAlert,
-  capyConfirm,
-  capyLoading,
-  type CapySegmentedItem
-} from "@capy/ui";
-// TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@capy/ui".
-import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
-import { CapyConfirm, type CapyConfirmVariant } from "../../src/components/overlays/CapyConfirm";
-import { CapyLoading } from "../../src/components/overlays/CapyLoading";
+  KapiuaraBadge,
+  KapiuaraButton,
+  KapiuaraSegmented,
+  kapiuaraAlert,
+  kapiuaraConfirm,
+  kapiuaraLoading,
+  type KapiuaraSegmentedItem
+} from "@kapiuara/ui";
+// TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@kapiuara/ui".
+import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
+import { KapiuaraConfirm, type KapiuaraConfirmVariant } from "../../src/components/overlays/KapiuaraConfirm";
+import { KapiuaraLoading } from "../../src/components/overlays/KapiuaraLoading";
 import { originFromRect } from "../../src/components/overlays/dialogUtils";
-import { CapyModal, type CapyModalSize } from "../../src/components/overlays/CapyModal";
-import { CapyOffcanvas } from "../../src/components/overlays/CapyOffcanvas";
+import { KapiuaraModal, type KapiuaraModalSize } from "../../src/components/overlays/KapiuaraModal";
+import { KapiuaraOffcanvas } from "../../src/components/overlays/KapiuaraOffcanvas";
 import type { OffcanvasSide } from "../../src/components/overlays/offcanvasSide";
 import {
-  CapyOffcanvasStack,
-  useCapyOffcanvasPanel,
-  useCapyOffcanvasStack
-} from "../../src/components/overlays/CapyOffcanvasStack";
-import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
+  KapiuaraOffcanvasStack,
+  useKapiuaraOffcanvasPanel,
+  useKapiuaraOffcanvasStack
+} from "../../src/components/overlays/KapiuaraOffcanvasStack";
+import { KapiuaraTabs, type KapiuaraTabItem } from "../../src/components/navigation/KapiuaraTabs";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -31,12 +31,12 @@ const LOREM =
 /* ------------------------- paneles encadenados (stack) ------------------------- */
 
 const Level = ({ n }: { n: number }) => {
-  const panel = useCapyOffcanvasPanel(); // handle del panel que contiene este componente
+  const panel = useKapiuaraOffcanvasPanel(); // handle del panel que contiene este componente
   return (
     <>
       <p className="demo-doc">Nivel {panel.level + 1}. Cada panel nuevo empuja al anterior hacia atrás.</p>
       {n < 4 && (
-        <CapyButton
+        <KapiuaraButton
           variant="primary"
           onClick={() =>
             panel.push({
@@ -44,12 +44,12 @@ const Level = ({ n }: { n: number }) => {
               subtitle: `Apilado sobre el nivel ${n}`,
               width: 520 - n * 30,
               content: <Level n={n + 1} />,
-              footer: <CapyButton onClick={() => panel.close()}>Cerrar este</CapyButton>
+              footer: <KapiuaraButton onClick={() => panel.close()}>Cerrar este</KapiuaraButton>
             })
           }
         >
           Abrir panel {n + 1}
-        </CapyButton>
+        </KapiuaraButton>
       )}
       {Array.from({ length: 10 }, (_, i) => (
         <p key={i} className="demo-doc">
@@ -61,22 +61,22 @@ const Level = ({ n }: { n: number }) => {
 };
 
 const StackButtons = () => {
-  const stack = useCapyOffcanvasStack();
+  const stack = useKapiuaraOffcanvasStack();
   const [dirty, setDirty] = useState(false);
   // beforeClose se captura al hacer push; un ref evita el stale closure y lee el dirty actual.
   const dirtyRef = useRef(dirty);
   dirtyRef.current = dirty;
   return (
-    <div className="capy-cluster">
-      <CapyButton
+    <div className="kapiuara-cluster">
+      <KapiuaraButton
         variant="primary"
         onClick={() =>
           stack.push({ title: "Panel 1", subtitle: "Stack imperativo", content: <Level n={1} /> })
         }
       >
         Abrir stack (hasta 4 niveles)
-      </CapyButton>
-      <CapyButton
+      </KapiuaraButton>
+      <KapiuaraButton
         onClick={() =>
           stack.push({
             title: "Con guarda",
@@ -84,18 +84,18 @@ const StackButtons = () => {
             width: "min(640px, 90vw)",
             beforeClose: () => !dirtyRef.current || window.confirm("Hay cambios sin guardar. ¿Cerrar igual?"),
             content: (
-              <CapyButton onClick={() => setDirty((d) => !d)}>
+              <KapiuaraButton onClick={() => setDirty((d) => !d)}>
                 {dirty ? "Marcar limpio" : "Marcar con cambios"}
-              </CapyButton>
+              </KapiuaraButton>
             )
           })
         }
       >
         Panel con guarda (ancho string)
-      </CapyButton>
-      <CapyButton variant="tonal-danger" onClick={stack.closeAll} disabled={stack.size === 0}>
+      </KapiuaraButton>
+      <KapiuaraButton variant="tonal-danger" onClick={stack.closeAll} disabled={stack.size === 0}>
         Cerrar todos ({stack.size})
-      </CapyButton>
+      </KapiuaraButton>
     </div>
   );
 };
@@ -104,7 +104,7 @@ const StackButtons = () => {
 
 type WidthId = "compact" | "normal" | "wide" | "xwide" | "full";
 
-const WIDTH_OPTIONS: Array<CapySegmentedItem<WidthId> & { width: number | string }> = [
+const WIDTH_OPTIONS: Array<KapiuaraSegmentedItem<WidthId> & { width: number | string }> = [
   { id: "compact", label: "Compacto (420)", width: 420 },
   { id: "normal", label: "Normal (520)", width: 520 },
   { id: "wide", label: "Ancho (760)", width: 760 },
@@ -123,27 +123,27 @@ const WidthDemo = () => {
         <code>"min(900px, 90vw)"</code>). El panel nunca toca los bordes: siempre deja un margen, y en mobile
         ocupa casi todo el ancho de forma automática.
       </p>
-      <div className="capy-cluster">
-        <CapySegmented
+      <div className="kapiuara-cluster">
+        <KapiuaraSegmented
           items={WIDTH_OPTIONS}
           value={widthId}
           onChange={setWidthId}
           aria-label="Ancho del offcanvas"
         />
-        <CapyButton variant="primary" onClick={() => setOpen(true)}>
+        <KapiuaraButton variant="primary" onClick={() => setOpen(true)}>
           Abrir con este ancho
-        </CapyButton>
+        </KapiuaraButton>
       </div>
-      <CapyOffcanvas
+      <KapiuaraOffcanvas
         open={open}
         onClose={() => setOpen(false)}
         title="Ancho regulable"
         subtitle={`width = ${JSON.stringify(width)}`}
         width={width}
         footer={
-          <CapyButton variant="primary" onClick={() => setOpen(false)}>
+          <KapiuaraButton variant="primary" onClick={() => setOpen(false)}>
             Cerrar
-          </CapyButton>
+          </KapiuaraButton>
         }
       >
         <p className="demo-doc">
@@ -151,14 +151,14 @@ const WidthDemo = () => {
           para comparar.
         </p>
         <p className="demo-doc">{LOREM}</p>
-      </CapyOffcanvas>
+      </KapiuaraOffcanvas>
     </>
   );
 };
 
 /* ------------------------- lado de apertura ------------------------- */
 
-const SIDE_OPTIONS: Array<CapySegmentedItem<OffcanvasSide>> = [
+const SIDE_OPTIONS: Array<KapiuaraSegmentedItem<OffcanvasSide>> = [
   { id: "right", label: "Derecha" },
   { id: "left", label: "Izquierda" },
   { id: "top", label: "Arriba" },
@@ -176,18 +176,18 @@ const SideDemo = () => {
         <code>width</code>; en arriba y abajo el panel ocupa todo el ancho y manda <code>height</code> (por
         defecto <code>"60vh"</code>).
       </p>
-      <div className="capy-cluster">
-        <CapySegmented
+      <div className="kapiuara-cluster">
+        <KapiuaraSegmented
           items={SIDE_OPTIONS}
           value={side}
           onChange={setSide}
           aria-label="Lado de apertura del offcanvas"
         />
-        <CapyButton variant="primary" onClick={() => setOpen(true)}>
+        <KapiuaraButton variant="primary" onClick={() => setOpen(true)}>
           Abrir
-        </CapyButton>
+        </KapiuaraButton>
       </div>
-      <CapyOffcanvas
+      <KapiuaraOffcanvas
         open={open}
         onClose={() => setOpen(false)}
         title="Lado de apertura"
@@ -195,9 +195,9 @@ const SideDemo = () => {
         side={side}
         height="50vh"
         footer={
-          <CapyButton variant="primary" onClick={() => setOpen(false)}>
+          <KapiuaraButton variant="primary" onClick={() => setOpen(false)}>
             Cerrar
-          </CapyButton>
+          </KapiuaraButton>
         }
       >
         <p className="demo-doc">
@@ -205,7 +205,7 @@ const SideDemo = () => {
             ? "Este panel ocupa todo el ancho y se desliza en vertical. Los paneles apilados en arriba o abajo no se empujan entre sí."
             : "Este panel se desliza en horizontal. Si abrís otro encima, éste se empuja hacia atrás."}
         </p>
-      </CapyOffcanvas>
+      </KapiuaraOffcanvas>
     </>
   );
 };
@@ -228,7 +228,7 @@ const money = new Intl.NumberFormat("es-UY", {
   maximumFractionDigits: 0
 });
 
-const ARANCEL_COLUMNS: CapyTableColumn<Arancel>[] = [
+const ARANCEL_COLUMNS: KapiuaraTableColumn<Arancel>[] = [
   { key: "concepto", label: "Concepto", flex: true },
   { key: "detalle", label: "Detalle", width: 190 },
   { key: "monto", label: "Monto", width: 130, align: "right", render: (r) => money.format(r.monto) }
@@ -247,14 +247,14 @@ const DesgloseDemo = () => {
       <p className="demo-doc">
         Patrón <strong>desglose</strong> (como en Aranceles): un drawer principal que, al tocar
         &quot;Desglose&quot;, abre un panel <strong>compañero pegado al lado</strong> — los dos visibles a la
-        vez, sin que uno tape al otro. Es la prop <code>companion</code> de <code>CapyOffcanvas</code>.
+        vez, sin que uno tape al otro. Es la prop <code>companion</code> de <code>KapiuaraOffcanvas</code>.
       </p>
-      <div className="capy-cluster">
-        <CapyButton variant="primary" onClick={() => setOpen(true)}>
+      <div className="kapiuara-cluster">
+        <KapiuaraButton variant="primary" onClick={() => setOpen(true)}>
           Nuevo movimiento
-        </CapyButton>
+        </KapiuaraButton>
       </div>
-      <CapyOffcanvas
+      <KapiuaraOffcanvas
         open={open}
         onClose={cerrarTodo}
         title="Nuevo movimiento de caja"
@@ -262,12 +262,12 @@ const DesgloseDemo = () => {
         width={460}
         footer={
           <>
-            <CapyButton onClick={() => setDesglose((d) => !d)}>
+            <KapiuaraButton onClick={() => setDesglose((d) => !d)}>
               {desglose ? "Ocultar desglose" : "Desglose"}
-            </CapyButton>
-            <CapyButton variant="primary" onClick={cerrarTodo}>
+            </KapiuaraButton>
+            <KapiuaraButton variant="primary" onClick={cerrarTodo}>
               Registrar
-            </CapyButton>
+            </KapiuaraButton>
           </>
         }
         companion={{
@@ -278,8 +278,8 @@ const DesgloseDemo = () => {
           width: 480,
           children: (
             <>
-              <h4 className="capy-title">Detalle por concepto</h4>
-              <CapyTable columns={ARANCEL_COLUMNS} rows={ARANCELES} card />
+              <h4 className="kapiuara-title">Detalle por concepto</h4>
+              <KapiuaraTable columns={ARANCEL_COLUMNS} rows={ARANCELES} card />
               <p className="demo-doc">
                 <strong>Total: {money.format(total)}</strong>
               </p>
@@ -287,29 +287,29 @@ const DesgloseDemo = () => {
           )
         }}
       >
-        <h4 className="capy-title">Resumen</h4>
-        <div className="capy-cluster">
-          <CapyBadge variant="primary">{ARANCELES.length} conceptos</CapyBadge>
-          <CapyBadge variant="success" dot>
+        <h4 className="kapiuara-title">Resumen</h4>
+        <div className="kapiuara-cluster">
+          <KapiuaraBadge variant="primary">{ARANCELES.length} conceptos</KapiuaraBadge>
+          <KapiuaraBadge variant="success" dot>
             Bonificación aplicada
-          </CapyBadge>
-          <CapyBadge variant="warning" dot>
+          </KapiuaraBadge>
+          <KapiuaraBadge variant="warning" dot>
             2 cuotas pendientes
-          </CapyBadge>
+          </KapiuaraBadge>
         </div>
         <p className="demo-doc">
           Tocá <strong>Desglose</strong> abajo y el panel compañero entra pegado al costado, los dos a la vez.
         </p>
-      </CapyOffcanvas>
+      </KapiuaraOffcanvas>
     </>
   );
 };
 
 /* ------------------------------- modales ------------------------------- */
 
-type ModalChoice = CapyModalSize | "offcanvas";
+type ModalChoice = KapiuaraModalSize | "offcanvas";
 
-const MODAL_OPTIONS: Array<CapySegmentedItem<ModalChoice>> = [
+const MODAL_OPTIONS: Array<KapiuaraSegmentedItem<ModalChoice>> = [
   { id: "sm", label: "Chico" },
   { id: "md", label: "Normal" },
   { id: "lg", label: "Grande" },
@@ -343,16 +343,16 @@ const ModalesDemo = () => {
           Entra con animación (scale + fade). Se cierra con la X, con Escape o haciendo click afuera. Tamaños:
           chico, normal, grande, fullscreen y offcanvas (drawer lateral).
         </p>
-        <div className="capy-cluster">
-          <CapySegmented
+        <div className="kapiuara-cluster">
+          <KapiuaraSegmented
             items={MODAL_OPTIONS}
             value={choice}
             onChange={setChoice}
             aria-label="Tamaño del modal"
           />
-          <CapyButton variant="primary" onClick={() => setOpen(choice)}>
+          <KapiuaraButton variant="primary" onClick={() => setOpen(choice)}>
             Abrir
-          </CapyButton>
+          </KapiuaraButton>
         </div>
       </DemoCard>
 
@@ -361,11 +361,11 @@ const ModalesDemo = () => {
           El modal usa como origen de la animación el lugar del botón que lo abrió (izquierda, centro o
           derecha, arriba o abajo), como un &quot;container transform&quot; aplicado a un modal real.
         </p>
-        <div className="capy-cluster" style={{ justifyContent: "space-between", maxWidth: 760 }}>
+        <div className="kapiuara-cluster" style={{ justifyContent: "space-between", maxWidth: 760 }}>
           {ORIGIN_BUTTONS.map((b) => (
-            <CapyButton key={b.id} variant="primary" onClick={openFrom}>
+            <KapiuaraButton key={b.id} variant="primary" onClick={openFrom}>
               {b.label}
-            </CapyButton>
+            </KapiuaraButton>
           ))}
         </div>
       </DemoCard>
@@ -375,9 +375,9 @@ const ModalesDemo = () => {
           Con <code>hideHeader</code> el diálogo toma su nombre de <code>aria-labelledby</code> (o{" "}
           <code>aria-label</code>), atributos nativos que van directo al <code>&lt;dialog&gt;</code>.
         </p>
-        <CapyButton onClick={() => setNamedOpen(true)}>Vista previa del comprobante</CapyButton>
+        <KapiuaraButton onClick={() => setNamedOpen(true)}>Vista previa del comprobante</KapiuaraButton>
       </DemoCard>
-      <CapyModal
+      <KapiuaraModal
         open={namedOpen}
         hideHeader
         size="sm"
@@ -386,10 +386,10 @@ const ModalesDemo = () => {
       >
         <h3 id="demo-named-modal-title">Comprobante 0001-00045</h3>
         <p className="demo-doc">El lector de pantalla anuncia el diálogo con el título de este contenido.</p>
-      </CapyModal>
+      </KapiuaraModal>
 
       {open !== null && open !== "offcanvas" && (
-        <CapyModal
+        <KapiuaraModal
           open
           title={`Modal ${MODAL_OPTIONS.find((o) => o.id === open)?.label.toLowerCase()}`}
           subtitle="Header fijo · cuerpo con scroll · footer fijo"
@@ -397,10 +397,10 @@ const ModalesDemo = () => {
           onClose={close}
           footer={
             <>
-              <CapyButton onClick={close}>Cancelar</CapyButton>
-              <CapyButton variant="primary" onClick={close}>
+              <KapiuaraButton onClick={close}>Cancelar</KapiuaraButton>
+              <KapiuaraButton variant="primary" onClick={close}>
                 Guardar
-              </CapyButton>
+              </KapiuaraButton>
             </>
           }
         >
@@ -411,39 +411,39 @@ const ModalesDemo = () => {
               una grilla de notas).
             </p>
           )}
-        </CapyModal>
+        </KapiuaraModal>
       )}
-      <CapyOffcanvas
+      <KapiuaraOffcanvas
         open={open === "offcanvas"}
         onClose={close}
         title="Filtros"
         subtitle="Drawer lateral"
         footer={
-          <CapyButton variant="primary" onClick={close}>
+          <KapiuaraButton variant="primary" onClick={close}>
             Aplicar
-          </CapyButton>
+          </KapiuaraButton>
         }
       >
         <p className="demo-doc">{LOREM}</p>
-      </CapyOffcanvas>
+      </KapiuaraOffcanvas>
       {origin !== null && (
-        <CapyModal
+        <KapiuaraModal
           open
           title="Se abrió desde el botón"
           subtitle={`transform-origin: ${origin}`}
-          className="capy-modal--origin"
+          className="kapiuara-modal--origin"
           style={{ transformOrigin: origin }}
           onClose={() => setOrigin(null)}
           footer={
-            <CapyButton variant="primary" onClick={() => setOrigin(null)}>
+            <KapiuaraButton variant="primary" onClick={() => setOrigin(null)}>
               Listo
-            </CapyButton>
+            </KapiuaraButton>
           }
         >
           <p className="demo-doc">
             El modal crece desde la dirección del botón que lo disparó. Probá con cada uno de los tres.
           </p>
-        </CapyModal>
+        </KapiuaraModal>
       )}
     </>
   );
@@ -451,9 +451,9 @@ const ModalesDemo = () => {
 
 /* ------------------------------- demo principal ------------------------------- */
 
-const CONFIRMS: CapyConfirmVariant[] = ["danger", "warning", "success", "info", "question"];
+const CONFIRMS: KapiuaraConfirmVariant[] = ["danger", "warning", "success", "info", "question"];
 
-/* ------------------------- diálogos imperativos (capyConfirm…) ------------------------- */
+/* ------------------------- diálogos imperativos (kapiuaraConfirm…) ------------------------- */
 
 const fakeSave = () => new Promise<string>((resolve) => window.setTimeout(() => resolve("Ana Pérez"), 1500));
 
@@ -472,7 +472,7 @@ const ImperativeDemo = () => {
 
   const askSend = async () => {
     attempts.current = 0;
-    const ok = await capyConfirm({
+    const ok = await kapiuaraConfirm({
       title: "¿Enviar la solicitud?",
       message: "La primera vez falla a propósito: reintenta o cancela.",
       variant: "question",
@@ -482,64 +482,64 @@ const ImperativeDemo = () => {
   };
 
   const askDelete = async () => {
-    const ok = await capyConfirm({
+    const ok = await kapiuaraConfirm({
       title: "¿Eliminar a Ana?",
       message: "Esta acción no se puede deshacer.",
       variant: "danger"
     });
-    setLast(ok ? "capyConfirm → true" : "capyConfirm → false");
+    setLast(ok ? "kapiuaraConfirm → true" : "kapiuaraConfirm → false");
   };
 
   const notify = async () => {
-    await capyAlert({
+    await kapiuaraAlert({
       title: "No se pudo guardar",
       message: "Revisa la conexión.",
       variant: "error",
       acceptLabel: "Entendido"
     });
-    setLast("capyAlert → cerrado");
+    setLast("kapiuaraAlert → cerrado");
   };
 
   const save = async () => {
-    const who = await capyLoading.run(fakeSave, "Guardando cambios…");
-    setLast(`capyLoading.run → ${who}`);
-    await capyAlert({ title: "Guardado", message: `Se guardó a ${who}.`, variant: "success" });
+    const who = await kapiuaraLoading.run(fakeSave, "Guardando cambios…");
+    setLast(`kapiuaraLoading.run → ${who}`);
+    await kapiuaraAlert({ title: "Guardado", message: `Se guardó a ${who}.`, variant: "success" });
   };
 
   const queue = () => {
-    void capyAlert({ title: "Primero", variant: "info" });
-    void capyAlert({ title: "Segundo", variant: "warning" });
+    void kapiuaraAlert({ title: "Primero", variant: "info" });
+    void kapiuaraAlert({ title: "Segundo", variant: "warning" });
     setLast("dos avisos en cola");
   };
 
   return (
-    <DemoCard title="Imperativos · capyConfirm / capyAlert / capyLoading">
+    <DemoCard title="Imperativos · kapiuaraConfirm / kapiuaraAlert / kapiuaraLoading">
       <p className="demo-doc">
-        Promesas en vez de estado: <code>await capyConfirm(…)</code> devuelve true/false,{" "}
-        <code>capyAlert</code> se resuelve al cerrar y <code>capyLoading.run(tarea)</code> cierra la capa en
-        el finally. Los muestra un único <code>&lt;CapyDialogHost /&gt;</code>, de a uno y en orden; abrir un
-        diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera la acción y, si
-        falla, deja el error adentro para reintentar.
+        Promesas en vez de estado: <code>await kapiuaraConfirm(…)</code> devuelve true/false,{" "}
+        <code>kapiuaraAlert</code> se resuelve al cerrar y <code>kapiuaraLoading.run(tarea)</code> cierra la
+        capa en el finally. Los muestra un único <code>&lt;KapiuaraDialogHost /&gt;</code>, de a uno y en
+        orden; abrir un diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera
+        la acción y, si falla, deja el error adentro para reintentar.
       </p>
-      <div className="capy-cluster">
-        <CapyButton variant="tonal-danger" onClick={askDelete}>
-          capyConfirm
-        </CapyButton>
-        <CapyButton onClick={notify}>capyAlert (error)</CapyButton>
-        <CapyButton variant="primary" onClick={save}>
-          capyLoading.run (1,5 s)
-        </CapyButton>
-        <CapyButton onClick={queue}>Dos en cola</CapyButton>
-        <CapyButton variant="tonal-primary" onClick={askSend}>
+      <div className="kapiuara-cluster">
+        <KapiuaraButton variant="tonal-danger" onClick={askDelete}>
+          kapiuaraConfirm
+        </KapiuaraButton>
+        <KapiuaraButton onClick={notify}>kapiuaraAlert (error)</KapiuaraButton>
+        <KapiuaraButton variant="primary" onClick={save}>
+          kapiuaraLoading.run (1,5 s)
+        </KapiuaraButton>
+        <KapiuaraButton onClick={queue}>Dos en cola</KapiuaraButton>
+        <KapiuaraButton variant="tonal-primary" onClick={askSend}>
           onConfirm async (question)
-        </CapyButton>
-        <CapyBadge>{last}</CapyBadge>
+        </KapiuaraButton>
+        <KapiuaraBadge>{last}</KapiuaraBadge>
       </div>
     </DemoCard>
   );
 };
 
-const TABS: CapyTabItem[] = [
+const TABS: KapiuaraTabItem[] = [
   { id: "apilable", label: "Offcanvas apilable" },
   { id: "avanzado", label: "Offcanvas avanzado" },
   { id: "modales", label: "Modales" },
@@ -551,7 +551,7 @@ export const DialogsDemo = () => {
   const [simpleOpen, setSimpleOpen] = useState(false);
   const [declOpen, setDeclOpen] = useState(false);
   const [declChildOpen, setDeclChildOpen] = useState(false);
-  const [confirm, setConfirm] = useState<CapyConfirmVariant | null>(null);
+  const [confirm, setConfirm] = useState<KapiuaraConfirmVariant | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -565,41 +565,41 @@ export const DialogsDemo = () => {
       title="Diálogos"
       subtitle="Offcanvas apilable, Modal, Confirm y Loading, todos sobre <dialog> nativo (focus trap, Escape, scroll lock)."
     >
-      <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
+      <KapiuaraTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
 
       {tab === "apilable" && (
         <>
-          <CapyOffcanvasStack>
+          <KapiuaraOffcanvasStack>
             <DemoCard title="Offcanvas · stack imperativo">
               <StackButtons />
             </DemoCard>
-          </CapyOffcanvasStack>
+          </KapiuaraOffcanvasStack>
 
           <DemoCard title="Offcanvas · declarativo / anidado">
-            <div className="capy-cluster">
-              <CapyButton onClick={() => setSimpleOpen(true)}>Simple (ancho 400)</CapyButton>
-              <CapyButton onClick={() => setDeclOpen(true)}>Con hijo anidado</CapyButton>
+            <div className="kapiuara-cluster">
+              <KapiuaraButton onClick={() => setSimpleOpen(true)}>Simple (ancho 400)</KapiuaraButton>
+              <KapiuaraButton onClick={() => setDeclOpen(true)}>Con hijo anidado</KapiuaraButton>
             </div>
           </DemoCard>
         </>
       )}
 
-      <CapyOffcanvas
+      <KapiuaraOffcanvas
         open={simpleOpen}
         onClose={() => setSimpleOpen(false)}
         title="Filtros"
         subtitle="Panel simple"
         width={400}
         footer={
-          <CapyButton variant="primary" onClick={() => setSimpleOpen(false)}>
+          <KapiuaraButton variant="primary" onClick={() => setSimpleOpen(false)}>
             Aplicar
-          </CapyButton>
+          </KapiuaraButton>
         }
       >
         <p className="demo-doc">{LOREM}</p>
-      </CapyOffcanvas>
+      </KapiuaraOffcanvas>
 
-      <CapyOffcanvas
+      <KapiuaraOffcanvas
         open={declOpen}
         onClose={() => setDeclOpen(false)}
         title="Detalle"
@@ -608,13 +608,18 @@ export const DialogsDemo = () => {
         pushOffset={20}
       >
         <p className="demo-doc">{LOREM}</p>
-        <CapyButton variant="primary" onClick={() => setDeclChildOpen(true)}>
+        <KapiuaraButton variant="primary" onClick={() => setDeclChildOpen(true)}>
           Abrir hijo
-        </CapyButton>
-        <CapyOffcanvas open={declChildOpen} onClose={() => setDeclChildOpen(false)} title="Hijo" width={440}>
+        </KapiuaraButton>
+        <KapiuaraOffcanvas
+          open={declChildOpen}
+          onClose={() => setDeclChildOpen(false)}
+          title="Hijo"
+          width={440}
+        >
           <p className="demo-doc">El padre quedó empujado hacia atrás (pushRatio 0.06 / pushOffset 20).</p>
-        </CapyOffcanvas>
-      </CapyOffcanvas>
+        </KapiuaraOffcanvas>
+      </KapiuaraOffcanvas>
 
       {tab === "avanzado" && (
         <>
@@ -635,9 +640,9 @@ export const DialogsDemo = () => {
       {tab === "confirmacion" && (
         <>
           <DemoCard title="Confirm">
-            <div className="capy-cluster">
+            <div className="kapiuara-cluster">
               {CONFIRMS.map((v) => (
-                <CapyButton
+                <KapiuaraButton
                   key={v}
                   variant={
                     v === "danger" ? "tonal-danger" : v === "warning" ? "tonal-warning" : "tonal-success"
@@ -645,18 +650,18 @@ export const DialogsDemo = () => {
                   onClick={() => setConfirm(v)}
                 >
                   {v}
-                </CapyButton>
+                </KapiuaraButton>
               ))}
             </div>
           </DemoCard>
           <DemoCard title="Loading">
-            <CapyButton onClick={() => setLoading(true)}>Mostrar 2 s</CapyButton>
+            <KapiuaraButton onClick={() => setLoading(true)}>Mostrar 2 s</KapiuaraButton>
           </DemoCard>
           <ImperativeDemo />
         </>
       )}
 
-      <CapyConfirm
+      <KapiuaraConfirm
         open={confirm !== null}
         variant={confirm ?? "danger"}
         title="¿Confirmás la acción?"
@@ -664,7 +669,7 @@ export const DialogsDemo = () => {
         onConfirm={() => setConfirm(null)}
         onClose={() => setConfirm(null)}
       />
-      <CapyLoading open={loading} message="Guardando cambios…" />
+      <KapiuaraLoading open={loading} message="Guardando cambios…" />
     </DemoPage>
   );
 };

@@ -1,26 +1,26 @@
-/* Display Suave: badges y avatares. Los colores salen de los tokens semánticos
-   --capy-{rol}, -fg, -bg y -border (styles/suave.css), que ya cubren claro y oscuro. */
-.capy-suave {
-  /* ---------- CapyBadge ---------- */
-  .capy-badge {
+/* Display: badges y avatares. Los colores salen de los tokens semánticos
+   --kapiuara-{rol}, -fg, -bg y -border (styles/kapiuara.css), que ya cubren claro y oscuro. */
+.kapiuara {
+  /* ---------- KapiuaraBadge ---------- */
+  .kapiuara-badge {
     display: inline-flex;
     align-items: center;
-    gap: var(--capy-space-3);
-    padding: var(--capy-space-2) var(--capy-space-5);
+    gap: var(--kapiuara-space-3);
+    padding: var(--kapiuara-space-2) var(--kapiuara-space-5);
     border: 1px solid transparent;
-    border-radius: var(--capy-radius-pill);
+    border-radius: var(--kapiuara-radius-pill);
     font-family: inherit;
-    font-size: var(--capy-fs-xs);
+    font-size: var(--kapiuara-fs-xs);
     font-weight: 600;
     line-height: 1;
     white-space: nowrap;
   }
-  .capy-badge--sm {
+  .kapiuara-badge--sm {
     gap: 5px;
-    padding: 3px var(--capy-space-4);
-    font-size: var(--capy-fs-2xs);
+    padding: 3px var(--kapiuara-space-4);
+    font-size: var(--kapiuara-fs-2xs);
   }
-  .capy-badge__dot {
+  .kapiuara-badge__dot {
     flex: none;
     width: 6px;
     height: 6px;
@@ -28,67 +28,67 @@
     background: currentColor;
   }
 
-  .capy-badge--neutral {
-    background: var(--capy-neutral-bg);
-    color: var(--capy-neutral);
-    border-color: var(--capy-neutral-border);
+  .kapiuara-badge--neutral {
+    background: var(--kapiuara-neutral-bg);
+    color: var(--kapiuara-neutral);
+    border-color: var(--kapiuara-neutral-border);
   }
-  .capy-badge--primary {
-    background: var(--capy-primary-bg);
-    color: var(--capy-primary);
-    border-color: var(--capy-primary-border);
+  .kapiuara-badge--primary {
+    background: var(--kapiuara-primary-bg);
+    color: var(--kapiuara-primary);
+    border-color: var(--kapiuara-primary-border);
   }
-  .capy-badge--success {
-    background: var(--capy-success-bg);
-    color: var(--capy-success);
-    border-color: var(--capy-success-border);
+  .kapiuara-badge--success {
+    background: var(--kapiuara-success-bg);
+    color: var(--kapiuara-success);
+    border-color: var(--kapiuara-success-border);
   }
-  .capy-badge--info {
-    background: var(--capy-info-bg);
-    color: var(--capy-info);
-    border-color: var(--capy-info-border);
+  .kapiuara-badge--info {
+    background: var(--kapiuara-info-bg);
+    color: var(--kapiuara-info);
+    border-color: var(--kapiuara-info-border);
   }
-  .capy-badge--warning {
-    background: var(--capy-warning-bg);
-    color: var(--capy-warning);
-    border-color: var(--capy-warning-border);
+  .kapiuara-badge--warning {
+    background: var(--kapiuara-warning-bg);
+    color: var(--kapiuara-warning);
+    border-color: var(--kapiuara-warning-border);
   }
-  .capy-badge--danger {
-    background: var(--capy-danger-bg);
-    color: var(--capy-danger);
-    border-color: var(--capy-danger-border);
+  .kapiuara-badge--danger {
+    background: var(--kapiuara-danger-bg);
+    color: var(--kapiuara-danger);
+    border-color: var(--kapiuara-danger-border);
   }
 
-  .capy-badge--solid {
+  .kapiuara-badge--solid {
     border-color: transparent;
   }
-  .capy-badge--solid.capy-badge--neutral {
-    background: var(--capy-neutral);
-    color: var(--capy-neutral-fg);
+  .kapiuara-badge--solid.kapiuara-badge--neutral {
+    background: var(--kapiuara-neutral);
+    color: var(--kapiuara-neutral-fg);
   }
-  .capy-badge--solid.capy-badge--primary {
-    background: var(--capy-primary);
-    color: var(--capy-primary-fg);
+  .kapiuara-badge--solid.kapiuara-badge--primary {
+    background: var(--kapiuara-primary);
+    color: var(--kapiuara-primary-fg);
   }
-  .capy-badge--solid.capy-badge--success {
-    background: var(--capy-success);
-    color: var(--capy-success-fg);
+  .kapiuara-badge--solid.kapiuara-badge--success {
+    background: var(--kapiuara-success);
+    color: var(--kapiuara-success-fg);
   }
-  .capy-badge--solid.capy-badge--info {
-    background: var(--capy-info);
-    color: var(--capy-info-fg);
+  .kapiuara-badge--solid.kapiuara-badge--info {
+    background: var(--kapiuara-info);
+    color: var(--kapiuara-info-fg);
   }
-  .capy-badge--solid.capy-badge--warning {
-    background: var(--capy-warning);
-    color: var(--capy-warning-fg);
+  .kapiuara-badge--solid.kapiuara-badge--warning {
+    background: var(--kapiuara-warning);
+    color: var(--kapiuara-warning-fg);
   }
-  .capy-badge--solid.capy-badge--danger {
-    background: var(--capy-danger);
-    color: var(--capy-danger-fg);
+  .kapiuara-badge--solid.kapiuara-badge--danger {
+    background: var(--kapiuara-danger);
+    color: var(--kapiuara-danger-fg);
   }
 
-  /* ---------- CapyAvatar ---------- */
-  .capy-avatar {
+  /* ---------- KapiuaraAvatar ---------- */
+  .kapiuara-avatar {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -97,210 +97,210 @@
     height: 36px;
     overflow: hidden;
     border-radius: 50%;
-    font-size: var(--capy-fs-body);
+    font-size: var(--kapiuara-fs-body);
     font-weight: 700;
     line-height: 1;
     letter-spacing: 0.02em;
     user-select: none;
   }
-  .capy-avatar--sm {
+  .kapiuara-avatar--sm {
     width: 28px;
     height: 28px;
-    font-size: var(--capy-fs-2xs);
+    font-size: var(--kapiuara-fs-2xs);
   }
-  .capy-avatar--lg {
+  .kapiuara-avatar--lg {
     width: 48px;
     height: 48px;
-    font-size: var(--capy-fs-xl);
+    font-size: var(--kapiuara-fs-xl);
   }
-  .capy-avatar img {
+  .kapiuara-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
     border-radius: 50%;
   }
-  .capy-avatar--neutral {
-    background: var(--capy-neutral-bg);
-    color: var(--capy-neutral);
+  .kapiuara-avatar--neutral {
+    background: var(--kapiuara-neutral-bg);
+    color: var(--kapiuara-neutral);
   }
-  .capy-avatar--primary {
-    background: var(--capy-primary-bg);
-    color: var(--capy-primary);
+  .kapiuara-avatar--primary {
+    background: var(--kapiuara-primary-bg);
+    color: var(--kapiuara-primary);
   }
-  .capy-avatar--success {
-    background: var(--capy-success-bg);
-    color: var(--capy-success);
+  .kapiuara-avatar--success {
+    background: var(--kapiuara-success-bg);
+    color: var(--kapiuara-success);
   }
-  .capy-avatar--info {
-    background: var(--capy-info-bg);
-    color: var(--capy-info);
+  .kapiuara-avatar--info {
+    background: var(--kapiuara-info-bg);
+    color: var(--kapiuara-info);
   }
-  .capy-avatar--warning {
-    background: var(--capy-warning-bg);
-    color: var(--capy-warning);
+  .kapiuara-avatar--warning {
+    background: var(--kapiuara-warning-bg);
+    color: var(--kapiuara-warning);
   }
-  .capy-avatar--danger {
-    background: var(--capy-danger-bg);
-    color: var(--capy-danger);
+  .kapiuara-avatar--danger {
+    background: var(--kapiuara-danger-bg);
+    color: var(--kapiuara-danger);
   }
 }
 
-/* ---------- CapyStat (sobre .capy-statcard de suave.css) ---------- */
-.capy-suave {
-  .capy-statcard--icon {
+/* ---------- KapiuaraStat (sobre .kapiuara-statcard de kapiuara.css) ---------- */
+.kapiuara {
+  .kapiuara-statcard--icon {
     display: flex;
     align-items: center;
-    gap: var(--capy-space-7);
+    gap: var(--kapiuara-space-7);
   }
-  .capy-statcard__body {
+  .kapiuara-statcard__body {
     min-width: 0;
     flex: 1;
   }
-  .capy-statcard--primary .capy-statcard__v {
-    color: var(--capy-primary-ink);
+  .kapiuara-statcard--primary .kapiuara-statcard__v {
+    color: var(--kapiuara-primary-ink);
   }
-  .capy-statcard--success .capy-statcard__v,
-  .capy-statcard--success .capy-statcard__n {
-    color: var(--capy-success);
+  .kapiuara-statcard--success .kapiuara-statcard__v,
+  .kapiuara-statcard--success .kapiuara-statcard__n {
+    color: var(--kapiuara-success);
   }
-  .capy-statcard--info .capy-statcard__v,
-  .capy-statcard--info .capy-statcard__n {
-    color: var(--capy-info);
+  .kapiuara-statcard--info .kapiuara-statcard__v,
+  .kapiuara-statcard--info .kapiuara-statcard__n {
+    color: var(--kapiuara-info);
   }
-  .capy-statcard--warning .capy-statcard__v,
-  .capy-statcard--warning .capy-statcard__n {
-    color: var(--capy-warning);
+  .kapiuara-statcard--warning .kapiuara-statcard__v,
+  .kapiuara-statcard--warning .kapiuara-statcard__n {
+    color: var(--kapiuara-warning);
   }
-  .capy-statcard--danger .capy-statcard__v,
-  .capy-statcard--danger .capy-statcard__n {
-    color: var(--capy-danger);
+  .kapiuara-statcard--danger .kapiuara-statcard__v,
+  .kapiuara-statcard--danger .kapiuara-statcard__n {
+    color: var(--kapiuara-danger);
   }
 
-  /* ---------- CapyTimeline (puntos y conector: .capy-tl-dot / .capy-tl-line de suave.css) ---------- */
-  .capy-timeline {
+  /* ---------- KapiuaraTimeline (puntos y conector: .kapiuara-tl-dot / .kapiuara-tl-line de kapiuara.css) ---------- */
+  .kapiuara-timeline {
     display: flex;
     flex-direction: column;
     margin: 0;
     padding: 0;
     list-style: none;
   }
-  .capy-timeline__item {
+  .kapiuara-timeline__item {
     display: flex;
-    gap: var(--capy-space-7);
+    gap: var(--kapiuara-space-7);
   }
-  .capy-timeline__rail {
+  .kapiuara-timeline__rail {
     display: flex;
     flex-direction: column;
     align-items: center;
   }
-  .capy-timeline__body {
-    padding-bottom: var(--capy-space-9);
+  .kapiuara-timeline__body {
+    padding-bottom: var(--kapiuara-space-9);
     min-width: 0;
   }
-  .capy-timeline__item:last-child .capy-timeline__body {
+  .kapiuara-timeline__item:last-child .kapiuara-timeline__body {
     padding-bottom: 0;
   }
-  .capy-timeline__dot--primary {
-    background: var(--capy-primary);
+  .kapiuara-timeline__dot--primary {
+    background: var(--kapiuara-primary);
   }
-  .capy-timeline__dot--success {
-    background: var(--capy-success);
+  .kapiuara-timeline__dot--success {
+    background: var(--kapiuara-success);
   }
-  .capy-timeline__dot--info {
-    background: var(--capy-info);
+  .kapiuara-timeline__dot--info {
+    background: var(--kapiuara-info);
   }
-  .capy-timeline__dot--warning {
-    background: var(--capy-warning);
+  .kapiuara-timeline__dot--warning {
+    background: var(--kapiuara-warning);
   }
-  .capy-timeline__dot--danger {
-    background: var(--capy-danger);
+  .kapiuara-timeline__dot--danger {
+    background: var(--kapiuara-danger);
   }
-  .capy-timeline__dot--muted {
-    background: var(--capy-muted-2);
+  .kapiuara-timeline__dot--muted {
+    background: var(--kapiuara-muted-2);
   }
 }
 
-/* ---------- CapyDescriptionList ---------- */
-.capy-suave {
-  .capy-dl {
+/* ---------- KapiuaraDescriptionList ---------- */
+.kapiuara {
+  .kapiuara-dl {
     display: grid;
-    grid-template-columns: repeat(var(--capy-dl-cols, 1), minmax(0, 1fr));
-    gap: var(--capy-space-7) var(--capy-space-12);
+    grid-template-columns: repeat(var(--kapiuara-dl-cols, 1), minmax(0, 1fr));
+    gap: var(--kapiuara-space-7) var(--kapiuara-space-12);
     margin: 0;
   }
-  .capy-dl__item {
+  .kapiuara-dl__item {
     display: flex;
     flex-direction: column;
     gap: 3px;
     min-width: 0;
   }
-  .capy-dl__label {
-    font-size: var(--capy-fs-caption);
+  .kapiuara-dl__label {
+    font-size: var(--kapiuara-fs-caption);
     font-weight: 700;
     letter-spacing: 0.02em;
-    color: var(--capy-muted);
+    color: var(--kapiuara-muted);
   }
-  .capy-dl__value {
+  .kapiuara-dl__value {
     margin: 0;
-    font-size: var(--capy-fs-md);
+    font-size: var(--kapiuara-fs-md);
     font-weight: 600;
-    color: var(--capy-ink);
+    color: var(--kapiuara-ink);
     overflow-wrap: anywhere;
   }
-  .capy-dl--inline {
-    gap: 0 var(--capy-space-12);
+  .kapiuara-dl--inline {
+    gap: 0 var(--kapiuara-space-12);
   }
-  .capy-dl--inline .capy-dl__item {
+  .kapiuara-dl--inline .kapiuara-dl__item {
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: var(--capy-space-7);
-    padding: 11px var(--capy-space-1);
-    border-top: 1px solid var(--capy-divider);
+    gap: var(--kapiuara-space-7);
+    padding: 11px var(--kapiuara-space-1);
+    border-top: 1px solid var(--kapiuara-divider);
   }
-  .capy-dl--inline .capy-dl__item:first-child {
+  .kapiuara-dl--inline .kapiuara-dl__item:first-child {
     border-top: none;
   }
-  .capy-dl--inline .capy-dl__value {
+  .kapiuara-dl--inline .kapiuara-dl__value {
     text-align: right;
   }
 
-  /* ---------- CapyTag ---------- */
-  .capy-tag {
+  /* ---------- KapiuaraTag ---------- */
+  .kapiuara-tag {
     display: inline-flex;
     align-items: center;
-    gap: var(--capy-space-3);
+    gap: var(--kapiuara-space-3);
     max-width: 100%;
     padding: 5px 11px;
     border: 1px solid transparent;
-    border-radius: var(--capy-radius-sm);
+    border-radius: var(--kapiuara-radius-sm);
     font-family: inherit;
-    font-size: var(--capy-fs-sm);
+    font-size: var(--kapiuara-fs-sm);
     font-weight: 600;
     line-height: 1.2;
   }
-  .capy-tag--sm {
+  .kapiuara-tag--sm {
     gap: 5px;
-    padding: 3px var(--capy-space-4);
-    font-size: var(--capy-fs-caption);
+    padding: 3px var(--kapiuara-space-4);
+    font-size: var(--kapiuara-fs-caption);
   }
-  .capy-tag--removable {
+  .kapiuara-tag--removable {
     padding-right: 5px;
   }
-  .capy-tag--sm.capy-tag--removable {
-    padding-right: var(--capy-space-2);
+  .kapiuara-tag--sm.kapiuara-tag--removable {
+    padding-right: var(--kapiuara-space-2);
   }
-  .capy-tag__icon {
+  .kapiuara-tag__icon {
     display: inline-flex;
     flex: none;
   }
-  .capy-tag__text {
+  .kapiuara-tag__text {
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .capy-tag__remove {
+  .kapiuara-tag__remove {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -309,127 +309,127 @@
     height: 20px;
     padding: 0;
     border: none;
-    border-radius: var(--capy-radius-xs);
+    border-radius: var(--kapiuara-radius-xs);
     background: transparent;
     color: inherit;
     opacity: 0.7;
     cursor: pointer;
   }
-  .capy-tag--sm .capy-tag__remove {
+  .kapiuara-tag--sm .kapiuara-tag__remove {
     width: 17px;
     height: 17px;
   }
-  .capy-tag__remove:hover {
+  .kapiuara-tag__remove:hover {
     opacity: 1;
     background: color-mix(in srgb, currentColor 14%, transparent);
   }
-  .capy-tag__remove:focus-visible {
-    outline: 2px solid var(--capy-primary);
+  .kapiuara-tag__remove:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
     outline-offset: 1px;
     opacity: 1;
   }
-  .capy-tag--neutral {
-    background: var(--capy-neutral-bg);
-    color: var(--capy-neutral);
-    border-color: var(--capy-neutral-border);
+  .kapiuara-tag--neutral {
+    background: var(--kapiuara-neutral-bg);
+    color: var(--kapiuara-neutral);
+    border-color: var(--kapiuara-neutral-border);
   }
-  .capy-tag--primary {
-    background: var(--capy-primary-bg);
-    color: var(--capy-primary);
-    border-color: var(--capy-primary-border);
+  .kapiuara-tag--primary {
+    background: var(--kapiuara-primary-bg);
+    color: var(--kapiuara-primary);
+    border-color: var(--kapiuara-primary-border);
   }
-  .capy-tag--success {
-    background: var(--capy-success-bg);
-    color: var(--capy-success);
-    border-color: var(--capy-success-border);
+  .kapiuara-tag--success {
+    background: var(--kapiuara-success-bg);
+    color: var(--kapiuara-success);
+    border-color: var(--kapiuara-success-border);
   }
-  .capy-tag--info {
-    background: var(--capy-info-bg);
-    color: var(--capy-info);
-    border-color: var(--capy-info-border);
+  .kapiuara-tag--info {
+    background: var(--kapiuara-info-bg);
+    color: var(--kapiuara-info);
+    border-color: var(--kapiuara-info-border);
   }
-  .capy-tag--warning {
-    background: var(--capy-warning-bg);
-    color: var(--capy-warning);
-    border-color: var(--capy-warning-border);
+  .kapiuara-tag--warning {
+    background: var(--kapiuara-warning-bg);
+    color: var(--kapiuara-warning);
+    border-color: var(--kapiuara-warning-border);
   }
-  .capy-tag--danger {
-    background: var(--capy-danger-bg);
-    color: var(--capy-danger);
-    border-color: var(--capy-danger-border);
+  .kapiuara-tag--danger {
+    background: var(--kapiuara-danger-bg);
+    color: var(--kapiuara-danger);
+    border-color: var(--kapiuara-danger-border);
   }
 }
 
-/* ---------- CapyIconTile (solid tone fill; dark mode follows the tokens) ---------- */
-.capy-suave {
-  .capy-icontile {
+/* ---------- KapiuaraIconTile (solid tone fill; dark mode follows the tokens) ---------- */
+.kapiuara {
+  .kapiuara-icontile {
     display: inline-flex;
     flex: none;
     align-items: center;
     justify-content: center;
   }
-  .capy-icontile > svg {
-    width: var(--capy-icontile-icon, 24px);
-    height: var(--capy-icontile-icon, 24px);
+  .kapiuara-icontile > svg {
+    width: var(--kapiuara-icontile-icon, 24px);
+    height: var(--kapiuara-icontile-icon, 24px);
   }
-  .capy-icontile--neutral {
-    background: var(--capy-neutral);
-    color: var(--capy-neutral-fg);
+  .kapiuara-icontile--neutral {
+    background: var(--kapiuara-neutral);
+    color: var(--kapiuara-neutral-fg);
   }
-  .capy-icontile--primary {
-    background: var(--capy-primary);
-    color: var(--capy-primary-fg);
+  .kapiuara-icontile--primary {
+    background: var(--kapiuara-primary);
+    color: var(--kapiuara-primary-fg);
   }
-  .capy-icontile--success {
-    background: var(--capy-success);
-    color: var(--capy-success-fg);
+  .kapiuara-icontile--success {
+    background: var(--kapiuara-success);
+    color: var(--kapiuara-success-fg);
   }
-  .capy-icontile--info {
-    background: var(--capy-info);
-    color: var(--capy-info-fg);
+  .kapiuara-icontile--info {
+    background: var(--kapiuara-info);
+    color: var(--kapiuara-info-fg);
   }
-  .capy-icontile--warning {
-    background: var(--capy-warning);
-    color: var(--capy-warning-fg);
+  .kapiuara-icontile--warning {
+    background: var(--kapiuara-warning);
+    color: var(--kapiuara-warning-fg);
   }
-  .capy-icontile--danger {
-    background: var(--capy-danger);
-    color: var(--capy-danger-fg);
+  .kapiuara-icontile--danger {
+    background: var(--kapiuara-danger);
+    color: var(--kapiuara-danger-fg);
   }
-  .capy-icontile--soft.capy-icontile--neutral {
-    background: var(--capy-neutral-bg);
-    color: var(--capy-neutral);
+  .kapiuara-icontile--soft.kapiuara-icontile--neutral {
+    background: var(--kapiuara-neutral-bg);
+    color: var(--kapiuara-neutral);
   }
-  .capy-icontile--soft.capy-icontile--primary {
-    background: var(--capy-primary-bg);
-    color: var(--capy-primary);
+  .kapiuara-icontile--soft.kapiuara-icontile--primary {
+    background: var(--kapiuara-primary-bg);
+    color: var(--kapiuara-primary);
   }
-  .capy-icontile--soft.capy-icontile--success {
-    background: var(--capy-success-bg);
-    color: var(--capy-success);
+  .kapiuara-icontile--soft.kapiuara-icontile--success {
+    background: var(--kapiuara-success-bg);
+    color: var(--kapiuara-success);
   }
-  .capy-icontile--soft.capy-icontile--info {
-    background: var(--capy-info-bg);
-    color: var(--capy-info);
+  .kapiuara-icontile--soft.kapiuara-icontile--info {
+    background: var(--kapiuara-info-bg);
+    color: var(--kapiuara-info);
   }
-  .capy-icontile--soft.capy-icontile--warning {
-    background: var(--capy-warning-bg);
-    color: var(--capy-warning);
+  .kapiuara-icontile--soft.kapiuara-icontile--warning {
+    background: var(--kapiuara-warning-bg);
+    color: var(--kapiuara-warning);
   }
-  .capy-icontile--soft.capy-icontile--danger {
-    background: var(--capy-danger-bg);
-    color: var(--capy-danger);
+  .kapiuara-icontile--soft.kapiuara-icontile--danger {
+    background: var(--kapiuara-danger-bg);
+    color: var(--kapiuara-danger);
   }
 
-  /* ---------- CapyAvatarGroup ---------- */
-  .capy-avatargroup {
+  /* ---------- KapiuaraAvatarGroup ---------- */
+  .kapiuara-avatargroup {
     display: inline-flex;
     align-items: center;
   }
-  .capy-avatargroup__item {
-    box-shadow: 0 0 0 2px var(--capy-card);
+  .kapiuara-avatargroup__item {
+    box-shadow: 0 0 0 2px var(--kapiuara-card);
   }
-  .capy-avatargroup__item:not(:first-child) {
-    margin-left: calc(var(--capy-avatargroup-overlap, var(--capy-space-4)) * -1);
+  .kapiuara-avatargroup__item:not(:first-child) {
+    margin-left: calc(var(--kapiuara-avatargroup-overlap, var(--kapiuara-space-4)) * -1);
   }
 }

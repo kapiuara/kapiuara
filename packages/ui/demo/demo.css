@@ -1,4 +1,4 @@
-/* Reset mínimo del host del demo. Los estilos de Suave viven en .capy-suave (src/styles). */
+/* Reset mínimo del host del demo. Los estilos del design system viven en .kapiuara (src/styles). */
 html,
 body,
 #root {
@@ -6,81 +6,81 @@ body,
   height: 100%;
 }
 
-/* Helpers del playground (usan los tokens de Suave). */
-.capy-suave .demo-doc {
-  padding: var(--capy-space-8) var(--capy-space-9);
+/* Helpers del playground (usan los tokens del design system). */
+.kapiuara .demo-doc {
+  padding: var(--kapiuara-space-8) var(--kapiuara-space-9);
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
   font-weight: 600;
-  font-size: var(--capy-fs-md);
-  color: var(--capy-ink-2);
+  font-size: var(--kapiuara-fs-md);
+  color: var(--kapiuara-ink-2);
   line-height: 1.5;
 }
-.capy-suave .demo-doc p {
+.kapiuara .demo-doc p {
   margin: 0;
 }
-.capy-suave .demo-doc code {
-  background: var(--capy-surface);
-  border-radius: var(--capy-radius-xs);
-  padding: 1px var(--capy-space-3);
-  font-size: var(--capy-fs-sm);
-  color: var(--capy-primary-ink);
+.kapiuara .demo-doc code {
+  background: var(--kapiuara-surface);
+  border-radius: var(--kapiuara-radius-xs);
+  padding: 1px var(--kapiuara-space-3);
+  font-size: var(--kapiuara-fs-sm);
+  color: var(--kapiuara-primary-ink);
 }
-.capy-suave .demo-dragarea {
+.kapiuara .demo-dragarea {
   height: 140px;
   overflow: auto;
-  border: 1.5px dashed var(--capy-border);
-  border-radius: var(--capy-radius-lg);
-  background: var(--capy-soft);
+  border: 1.5px dashed var(--kapiuara-border);
+  border-radius: var(--kapiuara-radius-lg);
+  background: var(--kapiuara-soft);
 }
-.capy-suave .demo-dragarea__inner {
+.kapiuara .demo-dragarea__inner {
   width: 1400px;
   height: 400px;
-  padding: var(--capy-space-9);
+  padding: var(--kapiuara-space-9);
   font-weight: 700;
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
 }
-.capy-suave .demo-toolbar {
+.kapiuara .demo-toolbar {
   margin-left: auto;
 }
-.capy-suave .demo-placeholder {
-  padding: var(--capy-space-14);
+.kapiuara .demo-placeholder {
+  padding: var(--kapiuara-space-14);
   text-align: center;
   font-weight: 700;
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
 }
-.capy-suave .demo-switch {
+.kapiuara .demo-switch {
   display: flex;
   align-items: center;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
   font-weight: 700;
-  font-size: var(--capy-fs-sm);
-  color: var(--capy-ink-3);
+  font-size: var(--kapiuara-fs-sm);
+  color: var(--kapiuara-ink-3);
 }
 
 /* Clases usadas por las páginas de demo y que el sistema no define. */
-.capy-suave .capy-subtitle {
-  margin: var(--capy-space-3) 0 0;
+.kapiuara .kapiuara-subtitle {
+  margin: var(--kapiuara-space-3) 0 0;
   font-weight: 800;
-  font-size: var(--capy-fs-lg);
-  color: var(--capy-ink-2);
+  font-size: var(--kapiuara-fs-lg);
+  color: var(--kapiuara-ink-2);
 }
-.capy-suave .capy-chip {
+.kapiuara .kapiuara-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   min-width: 20px;
   height: 20px;
   padding: 0 7px;
-  border-radius: var(--capy-radius-pill);
-  background: var(--capy-primary-soft);
-  color: var(--capy-primary-ink);
+  border-radius: var(--kapiuara-radius-pill);
+  background: var(--kapiuara-primary-soft);
+  color: var(--kapiuara-primary-ink);
   font-weight: 800;
-  font-size: var(--capy-fs-caption);
+  font-size: var(--kapiuara-fs-caption);
 }
 
-/* Demo de CapyInputGroup: ancho acotado para que los grupos se lean como un control. */
+/* Demo de KapiuaraInputGroup: ancho acotado para que los grupos se lean como un control. */
 .demo-ig {
   width: 100%;
   max-width: 480px;
@@ -89,18 +89,18 @@ body,
 .demo-ig--grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
-  gap: var(--capy-space-8);
+  gap: var(--kapiuara-space-8);
   max-width: none;
-  margin-top: var(--capy-space-7);
+  margin-top: var(--kapiuara-space-7);
 }
-.demo-ig--grid > .capy-field {
+.demo-ig--grid > .kapiuara-field {
   max-width: none;
 }
 .demo-ig-sizes {
   align-items: stretch;
   max-width: 560px;
 }
-.demo-ig-sizes .capy-sizes__row {
+.demo-ig-sizes .kapiuara-sizes__row {
   flex-wrap: nowrap;
 }
 
@@ -111,15 +111,15 @@ body,
 .demo-props {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-5);
-  padding: var(--capy-space-9) var(--capy-space-10);
+  gap: var(--kapiuara-space-5);
+  padding: var(--kapiuara-space-9) var(--kapiuara-space-10);
   min-width: 0;
 }
 .demo-props__file,
 .demo-props__native,
 .demo-props__missing {
-  color: var(--capy-muted);
-  font-size: var(--capy-fs-caption);
+  color: var(--kapiuara-muted);
+  font-size: var(--kapiuara-fs-caption);
 }
 .demo-props__scroll {
   overflow-x: auto;
@@ -127,17 +127,17 @@ body,
 .demo-props__table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--capy-fs-caption);
+  font-size: var(--kapiuara-fs-caption);
 }
 .demo-props__table th,
 .demo-props__table td {
-  padding: var(--capy-space-4) var(--capy-space-5);
-  border-bottom: 1px solid var(--capy-line);
+  padding: var(--kapiuara-space-4) var(--kapiuara-space-5);
+  border-bottom: 1px solid var(--kapiuara-line);
   text-align: left;
   vertical-align: top;
 }
 .demo-props__table thead th {
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
   font-weight: 800;
   white-space: nowrap;
 }
@@ -149,5 +149,5 @@ body,
   word-break: break-word;
 }
 .demo-props__flag {
-  margin-right: var(--capy-space-3);
+  margin-right: var(--kapiuara-space-3);
 }

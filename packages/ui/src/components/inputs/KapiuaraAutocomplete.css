@@ -1,0 +1,78 @@
+/* KapiuaraAutocomplete · dropdown portaled under the input; reuses .kapiuara-input and the Select menu look. */
+.kapiuara {
+  .kapiuara-ac {
+    position: relative;
+    width: 100%;
+  }
+  .kapiuara-ac--loading > .kapiuara-input {
+    padding-right: 38px;
+  }
+  .kapiuara-ac__spinner {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    margin-top: -10px;
+    pointer-events: none;
+  }
+  .kapiuara-ac__menu {
+    /* Portaled to .kapiuara; top/left/width come from inline style (viewport coords). */
+    position: fixed;
+    box-sizing: border-box;
+    z-index: var(--kapiuara-z-dropdown);
+    padding: var(--kapiuara-space-3);
+    border-radius: var(--kapiuara-radius-lg);
+    background: var(--kapiuara-card);
+    border: 1px solid var(--kapiuara-border);
+    box-shadow: var(--kapiuara-select-menu-shadow, var(--kapiuara-shadow-menu));
+    font-family: var(--kapiuara-font);
+    transform-origin: top center;
+    animation: kapiuara-ac-in var(--kapiuara-dur-fast) ease-out;
+  }
+  .kapiuara-ac__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 264px;
+    overflow-y: auto;
+  }
+  .kapiuara-ac__list[hidden] {
+    display: none;
+  }
+  .kapiuara-ac__opt {
+    padding: 9px var(--kapiuara-space-6);
+    border-radius: var(--kapiuara-radius-sm);
+    font-weight: 700;
+    font-size: var(--kapiuara-fs-base);
+    color: var(--kapiuara-ink);
+    cursor: pointer;
+  }
+  .kapiuara-ac__opt--active {
+    background: var(--kapiuara-primary-soft);
+  }
+  .kapiuara-ac__mark {
+    background: transparent;
+    color: var(--kapiuara-primary-ink);
+    font-weight: 800;
+  }
+  .kapiuara-ac__status {
+    padding: var(--kapiuara-space-5) var(--kapiuara-space-6);
+    font-weight: 600;
+    font-size: var(--kapiuara-fs-base);
+    color: var(--kapiuara-muted);
+  }
+}
+@keyframes kapiuara-ac-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara .kapiuara-ac__menu {
+    animation: none;
+  }
+}

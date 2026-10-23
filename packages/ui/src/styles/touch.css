@@ -1,130 +1,130 @@
 /* Táctil: con puntero grueso (dedo) los objetivos interactivos llegan a
-   --capy-tap (44px, WCAG 2.5.5). Dos técnicas:
+   --kapiuara-tap (44px, WCAG 2.5.5). Dos técnicas:
    1. Crecer: controles con texto suben su alto mínimo (la escala de controles
-      sm/md pasa a --capy-tap, así inputs, selects, botones y stepper coinciden).
+      sm/md pasa a --kapiuara-tap, así inputs, selects, botones y stepper coinciden).
    2. Área invisible: íconos chicos dentro de composiciones densas (cerrar,
       quitar tag, handles de resize, acciones de fila) conservan su tamaño
-      visual y suman un ::before transparente de --capy-tap centrado, para no
+      visual y suman un ::before transparente de --kapiuara-tap centrado, para no
       cambiar el alto de filas (la tabla virtual depende de un alto fijo).
    Se usan min-* para ganarle a width/height sin pelear especificidad con el
    CSS de cada componente. */
 @media (pointer: coarse) {
-  .capy-suave {
-    --capy-ctl-h-sm: var(--capy-tap);
-    --capy-ctl-h: var(--capy-tap);
+  .kapiuara {
+    --kapiuara-ctl-h-sm: var(--kapiuara-tap);
+    --kapiuara-ctl-h: var(--kapiuara-tap);
   }
 
   /* 1. Crecer */
-  .capy-suave
+  .kapiuara
     :is(
-      .capy-tab,
-      .capy-ctxitem,
-      .capy-ctxsearch,
-      .capy-filterchip,
-      .capy-check,
-      .capy-checkcard,
-      .capy-seg__btn,
-      .capy-persp__btn,
-      .capy-topnav__btn,
-      .capy-menu__item,
-      .capy-pop__item,
-      .capy-acct__item,
-      .capy-cmdk__item,
-      .capy-ctxmenu__item,
-      .capy-ac__opt,
-      .capysel__opt,
-      .capy-facets__opt,
-      .capy-accordion__trigger,
-      .capy-wz__nav,
-      .capy-fab-act__btn,
-      .capy-rail__item,
-      .capy-thsort
+      .kapiuara-tab,
+      .kapiuara-ctxitem,
+      .kapiuara-ctxsearch,
+      .kapiuara-filterchip,
+      .kapiuara-check,
+      .kapiuara-checkcard,
+      .kapiuara-seg__btn,
+      .kapiuara-persp__btn,
+      .kapiuara-topnav__btn,
+      .kapiuara-menu__item,
+      .kapiuara-pop__item,
+      .kapiuara-acct__item,
+      .kapiuara-cmdk__item,
+      .kapiuara-ctxmenu__item,
+      .kapiuara-ac__opt,
+      .kapiuarasel__opt,
+      .kapiuara-facets__opt,
+      .kapiuara-accordion__trigger,
+      .kapiuara-wz__nav,
+      .kapiuara-fab-act__btn,
+      .kapiuara-rail__item,
+      .kapiuara-thsort
     ) {
-    min-height: var(--capy-tap);
+    min-height: var(--kapiuara-tap);
   }
-  .capy-suave
+  .kapiuara
     :is(
-      .capy-btn--icon,
-      .capy-btn--iconbtn,
-      .capy-stepper__btn,
-      .capy-tablefoot__btn,
-      .capy-dp__nav,
-      .capy-dp__day
+      .kapiuara-btn--icon,
+      .kapiuara-btn--iconbtn,
+      .kapiuara-stepper__btn,
+      .kapiuara-tablefoot__btn,
+      .kapiuara-dp__nav,
+      .kapiuara-dp__day
     ) {
-    min-width: var(--capy-tap);
-    min-height: var(--capy-tap);
+    min-width: var(--kapiuara-tap);
+    min-height: var(--kapiuara-tap);
   }
   /* Migas: el link es texto, pero es navegación (no texto corrido). */
-  .capy-suave .capy-breadcrumb .capy-link {
+  .kapiuara .kapiuara-breadcrumb .kapiuara-link {
     display: inline-flex;
     align-items: center;
-    min-width: var(--capy-tap);
+    min-width: var(--kapiuara-tap);
     justify-content: center;
-    min-height: var(--capy-tap);
+    min-height: var(--kapiuara-tap);
   }
   /* El calendario tiene ancho fijo (250px): con días de 44px crece a su contenido. */
-  .capy-suave .capy-dp__cal {
+  .kapiuara .kapiuara-dp__cal {
     width: auto;
   }
-  .capy-suave input[type="color"] {
-    min-width: var(--capy-tap);
-    min-height: var(--capy-tap);
+  .kapiuara input[type="color"] {
+    min-width: var(--kapiuara-tap);
+    min-height: var(--kapiuara-tap);
   }
 
   /* 2. Área invisible */
-  .capy-suave
+  .kapiuara
     :is(
-      .capy-paneltoggle,
-      .capy-modal__x,
-      .capy-toast__x,
-      .capy-shape__close,
-      .capy-tag__remove,
-      .capysel__chip-x,
-      .capy-actcol__in button,
-      .capy-expandcol__btn,
-      .capy-cpanel__fold,
-      .capy-switch
+      .kapiuara-paneltoggle,
+      .kapiuara-modal__x,
+      .kapiuara-toast__x,
+      .kapiuara-shape__close,
+      .kapiuara-tag__remove,
+      .kapiuarasel__chip-x,
+      .kapiuara-actcol__in button,
+      .kapiuara-expandcol__btn,
+      .kapiuara-cpanel__fold,
+      .kapiuara-switch
     ) {
     position: relative;
   }
   /* :where para que los ajustes puntuales de abajo le ganen sin pelear. */
-  .capy-suave
+  .kapiuara
     :where(
-      .capy-paneltoggle,
-      .capy-modal__x,
-      .capy-toast__x,
-      .capy-tour__x,
-      .capy-dp__toggle,
-      .capy-shape__close,
-      .capy-tag__remove,
-      .capysel__chip-x,
-      .capy-actcol__in button,
-      .capy-expandcol__btn,
-      .capy-cpanel__fold,
-      .capy-switch,
-      .capy-colresize,
-      .capy-ctxpanel__resize
+      .kapiuara-paneltoggle,
+      .kapiuara-modal__x,
+      .kapiuara-toast__x,
+      .kapiuara-tour__x,
+      .kapiuara-dp__toggle,
+      .kapiuara-shape__close,
+      .kapiuara-tag__remove,
+      .kapiuarasel__chip-x,
+      .kapiuara-actcol__in button,
+      .kapiuara-expandcol__btn,
+      .kapiuara-cpanel__fold,
+      .kapiuara-switch,
+      .kapiuara-colresize,
+      .kapiuara-ctxpanel__resize
     )::before {
     content: "";
     position: absolute;
     top: 50%;
     left: 50%;
-    width: max(100%, var(--capy-tap));
-    height: max(100%, var(--capy-tap));
+    width: max(100%, var(--kapiuara-tap));
+    height: max(100%, var(--kapiuara-tap));
     transform: translate(-50%, -50%);
   }
   /* El toggle del panel queda junto al handle de resize del panel: gana él. */
-  .capy-suave .capy-paneltoggle {
+  .kapiuara .kapiuara-paneltoggle {
     z-index: 3;
   }
   /* Las acciones de fila van una al lado de la otra: crecen a lo ancho (no
      cambia el alto de fila) y el área invisible sólo agrega alto. */
-  .capy-suave .capy-actcol__in button {
-    min-width: var(--capy-tap);
+  .kapiuara .kapiuara-actcol__in button {
+    min-width: var(--kapiuara-tap);
   }
   /* El handle de columna está en el borde con el header siguiente, que pinta
      encima: el área crece sólo hacia adentro de su propia columna. */
-  .capy-suave .capy-colresize::before {
+  .kapiuara .kapiuara-colresize::before {
     left: auto;
     right: 0;
     transform: translateY(-50%);

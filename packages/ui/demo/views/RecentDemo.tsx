@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { CapyButton } from "../../src/components/inputs/CapyButton";
+import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
 import { useRecent } from "../../src/hooks/useRecent";
 import { DemoPage } from "./DemoPage";
 
@@ -14,7 +14,7 @@ const ENTITIES = [
 const can = (id: string) => !id.startsWith("x-");
 
 export const RecentDemo = () => {
-  const { recents, push, remove, clear } = useRecent("capy-demo:recents", { max: 6 });
+  const { recents, push, remove, clear } = useRecent("kapiuara-demo:recents", { max: 6 });
   const visible = recents.filter((r) => can(r.id));
   const hidden = recents.length - visible.length;
 
@@ -29,29 +29,29 @@ export const RecentDemo = () => {
       title="Recientes"
       subtitle="Comodidad de UX persistida en localStorage. No es un mecanismo de autorización."
     >
-      <div className="capy-card" style={{ padding: 16, display: "grid", gap: 12 }}>
+      <div className="kapiuara-card" style={{ padding: 16, display: "grid", gap: 12 }}>
         <strong>Entidades</strong>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {ENTITIES.map((e) => (
-            <CapyButton key={e.id} onClick={() => open(e.id, e.label)}>
+            <KapiuaraButton key={e.id} onClick={() => open(e.id, e.label)}>
               Abrir {e.label}
-            </CapyButton>
+            </KapiuaraButton>
           ))}
-          <CapyButton
+          <KapiuaraButton
             variant="tonal-warning"
             onClick={() => push({ id: `x-${Date.now()}`, label: "Entidad prohibida (manipulada)" })}
           >
             Simular id manipulado
-          </CapyButton>
+          </KapiuaraButton>
         </div>
       </div>
 
-      <div className="capy-card" style={{ padding: 16, display: "grid", gap: 12, maxWidth: 520 }}>
+      <div className="kapiuara-card" style={{ padding: 16, display: "grid", gap: 12, maxWidth: 520 }}>
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
           <strong>Recientes</strong>
-          <CapyButton size="sm" variant="ghost" onClick={clear} disabled={recents.length === 0}>
+          <KapiuaraButton size="sm" variant="ghost" onClick={clear} disabled={recents.length === 0}>
             Limpiar
-          </CapyButton>
+          </KapiuaraButton>
         </div>
         {visible.length === 0 ? (
           <span>Todavía no abriste nada.</span>
@@ -59,14 +59,14 @@ export const RecentDemo = () => {
           <ul style={{ listStyle: "none", margin: 0, padding: 0, display: "grid", gap: 6 }}>
             {visible.map((r) => (
               <li key={r.id} style={{ display: "flex", gap: 8, alignItems: "center" }}>
-                <CapyButton
+                <KapiuaraButton
                   variant="ghost"
                   style={{ flex: 1, justifyContent: "flex-start" }}
                   onClick={() => open(r.id, r.label)}
                 >
                   {r.label}
-                </CapyButton>
-                <CapyButton
+                </KapiuaraButton>
+                <KapiuaraButton
                   size="sm"
                   variant="ghost"
                   iconOnly
@@ -84,11 +84,11 @@ export const RecentDemo = () => {
         </span>
       </div>
 
-      <div className="capy-card" style={{ padding: 16, maxWidth: 520 }}>
+      <div className="kapiuara-card" style={{ padding: 16, maxWidth: 520 }}>
         <strong>Importante</strong>
         <p style={{ margin: "8px 0 0" }}>
           El id guardado es sólo un puntero. La app SIEMPRE re-chequea permisos al abrir (servidor o
-          @capy/access). Manosear el localStorage no da acceso, igual que tipear la URL a mano.
+          @kapiuara/access). Manosear el localStorage no da acceso, igual que tipear la URL a mano.
         </p>
       </div>
     </DemoPage>

@@ -2,7 +2,7 @@
 // Puro salvo `downloadBlob`, que toca el DOM lo mínimo (un <a> temporal).
 
 /** Cómo se puede mostrar un archivo en el navegador. */
-export type CapyFileKind = "pdf" | "image" | "text" | "other";
+export type KapiuaraFileKind = "pdf" | "image" | "text" | "other";
 
 /** Se queda con el último segmento de una ruta (un nombre de archivo nunca trae directorios). */
 const baseName = (name: string): string => name.split(/[\\/]/).pop() ?? "";
@@ -70,7 +70,7 @@ const MIME_RE = /^(application|audio|font|image|message|model|multipart|text|vid
  * Tipo de visualización a partir de un MIME (`application/pdf`) o de un nombre/URL (`acta.pdf`).
  * `text` es solo texto plano y JSON: CSV, HTML y el resto van a `other` (se descargan).
  */
-export const fileKind = (mimeOrName: string | null | undefined): CapyFileKind => {
+export const fileKind = (mimeOrName: string | null | undefined): KapiuaraFileKind => {
   const value = (mimeOrName ?? "").trim().toLowerCase();
   if (!value) return "other";
   // Primero la extensión conocida del último segmento; un MIME no trae ninguna (`vnd.ms-excel` no lo es).

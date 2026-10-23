@@ -1,0 +1,22 @@
+/* KapiuaraDivider: la línea base `.kapiuara-divider` vive en styles/kapiuara.css; acá van vertical y con texto. */
+.kapiuara {
+  .kapiuara-divider--vertical {
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+    min-height: 1em;
+  }
+  .kapiuara-divider-labeled {
+    display: flex;
+    align-items: center;
+    gap: var(--kapiuara-space-6);
+  }
+  .kapiuara-divider-labeled > .kapiuara-divider {
+    flex: 1;
+  }
+  .kapiuara-divider-labeled__text {
+    font-size: var(--kapiuara-fs-xs);
+    font-weight: 700;
+    color: var(--kapiuara-muted);
+  }
+}

@@ -1,0 +1,46 @@
+/* Colores del ícono de KapiuaraConfirm (y de los avisos de KapiuaraDialogHost) por variante (tokens del design system, sin inline). */
+.kapiuara-confirm__icon--danger,
+.kapiuara-confirm__icon--error {
+  background: var(--kapiuara-danger-bg);
+  color: var(--kapiuara-danger);
+}
+.kapiuara-confirm__icon--warning {
+  background: var(--kapiuara-warning-bg);
+  color: var(--kapiuara-warning);
+}
+.kapiuara-confirm__icon--success {
+  background: var(--kapiuara-success-bg);
+  color: var(--kapiuara-success);
+}
+.kapiuara-confirm__icon--info {
+  background: var(--kapiuara-info-bg);
+  color: var(--kapiuara-info);
+}
+.kapiuara-confirm__icon--question {
+  background: var(--kapiuara-primary-bg);
+  color: var(--kapiuara-primary);
+}
+
+/* Spinner del botón de confirmar mientras corre un onConfirm asíncrono: toma el color del texto
+   del botón (sobre fondo primario el spinner base no se vería). Sigue siendo .kapiuara-spinner, así
+   el gate de movimiento lo trata como loop de carga. */
+.kapiuara-btn .kapiuara-spinner.kapiuara-confirm__spinner {
+  width: 1em;
+  height: 1em;
+  border-width: 2px;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+}
+
+/* Error de una acción que falló, dentro del diálogo. */
+.kapiuara-confirm__error {
+  margin-top: var(--kapiuara-space-6);
+  padding: var(--kapiuara-space-4) var(--kapiuara-space-6);
+  border: 1px solid var(--kapiuara-danger-border);
+  border-radius: var(--kapiuara-radius-sm);
+  background: var(--kapiuara-danger-bg);
+  color: var(--kapiuara-danger);
+  font-size: var(--kapiuara-fs-body);
+  font-weight: 600;
+  text-align: center;
+}

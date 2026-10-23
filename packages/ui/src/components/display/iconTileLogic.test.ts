@@ -22,11 +22,11 @@ describe("iconTileRadiusPx", () => {
 
 describe("iconTileClasses", () => {
   it("defaults to a solid primary tile", () => {
-    expect(iconTileClasses()).toBe("capy-icontile capy-icontile--primary");
+    expect(iconTileClasses()).toBe("kapiuara-icontile kapiuara-icontile--primary");
   });
   it("adds the soft modifier and custom class", () => {
     expect(iconTileClasses({ tone: "danger", soft: true, className: "x" })).toBe(
-      "capy-icontile capy-icontile--danger capy-icontile--soft x"
+      "kapiuara-icontile kapiuara-icontile--danger kapiuara-icontile--soft x"
     );
   });
 });

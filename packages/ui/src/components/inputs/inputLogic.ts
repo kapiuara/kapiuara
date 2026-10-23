@@ -1,11 +1,11 @@
-// Decisiones puras de CapyInput con adornos (íconos, prefijo/sufijo, botón de limpiar, atajo).
+// Decisiones puras de KapiuaraInput con adornos (íconos, prefijo/sufijo, botón de limpiar, atajo).
 import type { ReactNode } from "react";
-import type { CapyFieldStatus } from "./CapyField";
+import type { KapiuaraFieldStatus } from "./KapiuaraField";
 
-export type CapyInputBoxSize = "sm" | "md" | "lg";
+export type KapiuaraInputBoxSize = "sm" | "md" | "lg";
 
-/** Adornos que obligan a envolver el input en una caja (`.capy-inputbox`). */
-export type CapyInputAdornments = {
+/** Adornos que obligan a envolver el input en una caja (`.kapiuara-inputbox`). */
+export type KapiuaraInputAdornments = {
   startIcon?: ReactNode | undefined;
   endIcon?: ReactNode | undefined;
   prefix?: ReactNode | undefined;
@@ -25,7 +25,7 @@ export const hasAdornments = ({
   suffix,
   clearable,
   shortcut
-}: CapyInputAdornments): boolean =>
+}: KapiuaraInputAdornments): boolean =>
   present(startIcon) ||
   present(endIcon) ||
   present(prefix) ||
@@ -47,15 +47,15 @@ export const inputBoxClasses = ({
   disabled = false,
   className = ""
 }: {
-  size?: CapyInputBoxSize | undefined;
-  status?: CapyFieldStatus | undefined;
+  size?: KapiuaraInputBoxSize | undefined;
+  status?: KapiuaraFieldStatus | undefined;
   disabled?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
-    "capy-inputbox",
-    size !== "md" && `capy-inputbox--${size}`,
-    status && `capy-inputbox--${status}`,
+    "kapiuara-inputbox",
+    size !== "md" && `kapiuara-inputbox--${size}`,
+    status && `kapiuara-inputbox--${status}`,
     disabled && "is-disabled",
     className
   ]

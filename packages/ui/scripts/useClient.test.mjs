@@ -3,7 +3,7 @@ import { USE_CLIENT, missingUseClient, needsUseClient } from "./useClient.mjs";
 
 describe("needsUseClient", () => {
   it("marca los módulos que importan react (componentes y hooks)", () => {
-    expect(needsUseClient(["react/jsx-runtime", "./CapyButton.css"])).toBe(true);
+    expect(needsUseClient(["react/jsx-runtime", "./KapiuaraButton.css"])).toBe(true);
     expect(needsUseClient(["react"])).toBe(true);
     expect(needsUseClient(["react-dom"])).toBe(true);
   });
