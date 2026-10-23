@@ -3,6 +3,8 @@ import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
 import { usePlacement } from "../../hooks/usePlacement";
 import { actionableIndexes } from "./menuButtonLogic";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+import { useLabels } from "../locale/CapyLocaleProvider";
+import type { CapyLabelsOverride } from "../labelsLogic";
 import { joinClasses, type CapyRootProps } from "../rootProps";
 import "./overlays.css";
 
@@ -32,7 +34,15 @@ export type CapyContextMenuProps = CapyRootProps & {
   items: CapyMenuItem[];
   /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). El padre pone `open={false}`. */
   onClose: () => void;
+  /** Nombre accesible del menú (`aria-label`). Sin la prop usa `labels.menu`. */
+  "aria-label"?: string | undefined;
+  /** Textos fijos (clave `contextMenu`). */
+  labels?: CapyLabelsOverride<CapyContextMenuLabels> | undefined;
 };
+
+export type CapyContextMenuLabels = { menu: string };
+
+export const DEFAULT_CONTEXT_MENU_LABELS: CapyContextMenuLabels = { menu: "Menú contextual" };
 
 /** Clases de un ítem accionable (compartidas por CapyContextMenu y CapyMenuButton). */
 export const menuItemClass = (item: {
@@ -59,8 +69,11 @@ const ContextMenuList = ({
   onClose,
   className,
   style,
-  id
+  id,
+  labels,
+  "aria-label": ariaLabel
 }: Omit<CapyContextMenuProps, "open">) => {
+  const tx = useLabels("contextMenu", DEFAULT_CONTEXT_MENU_LABELS, labels);
   const menuRef = useRef<HTMLDivElement>(null);
   const enabled = actionableIndexes(items);
 
@@ -128,6 +141,7 @@ const ContextMenuList = ({
         className={joinClasses("capy-ctxmenu", className)}
         style={{ ...style, left, top, width: MENU_WIDTH }}
         role="menu"
+        aria-label={ariaLabel ?? tx.menu}
         ref={menuRef}
         onKeyDown={onMenuKeyDown}
       >

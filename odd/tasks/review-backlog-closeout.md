@@ -45,7 +45,7 @@ de chain antes del primer commit que cruce el presupuesto.
       y corregir la nota de `preserveModules`. `capy-components-parity.md` → corregir
       "repo sin git" y los nombres `V2*`/`.v2-suave`. `PROGRESS.md` → marcarlo como
       snapshot histórico del 2026-10-14 o reemplazarlo por un puntero a los docs vivos.
-- [ ] T2 — **Tanda B: foco visible + teclado en overlays custom** (HIGH, a11y).
+- [x] T2 — **Tanda B: foco visible + teclado en overlays custom** (HIGH, a11y).
       `CapySwitch` `:focus-visible`; `CapyTooltip` `:focus-within` + `aria-describedby`;
       teclado/Escape/flechas/retorno de foco en `CapyDropdown`, `CapyContextMenu`,
       `CapyAccountMenu`, `CapyTour`; `CapyPhotoView` (thumb como `<button>`, viewer con
@@ -137,4 +137,30 @@ repo; pasaba antes de empezar esta feature.
   archivos que la tarea no tocó). Corregido además un dato que el orquestador había
   pasado mal al writer: el banner de `PROGRESS.md` decía "181 archivos (~586 casos)";
   el gate mide 186 y 1877.
-- Commit: (al cerrar T1)
+- **T1** — commit `2e3a3f0` (5 archivos, 238 líneas).
+- **T2** — `CI=true pnpm check` verde, verificado por el orquestador además del writer:
+  **188 archivos de test / 1883 tests pasando** (base: 186 / 1877, +6). eslint
+  `0 errors, 3 warnings` (los mismos 3 preexistentes). prettier limpio.
+  - Gap 1: `.capy-switch input:focus-visible + .capy-switch__track` en `suave.css:2012`,
+    copiando el patrón de `.capy-check`. Orden del DOM verificado en el `.tsx` antes de
+    usar el selector de hermano adyacente.
+  - Gap 2: anillos tematizados en `.capy-menu__item` (~914) y `.capy-ctxmenu__item`
+    standalone (~994) con `outline-offset: -2px` (como `.capy-acct__item`), y en
+    `.capy-tour__x` + `.capy-tour__foot .capy-btn` (~2546) con offset positivo. La regla
+    de MenuButton en `overlays.css:130` quedó intacta y sigue ganando por especificidad.
+    Sin reset genérico de `button:focus-visible`.
+  - Gap 3: `CapyContextMenuLabels` + `DEFAULT_CONTEXT_MENU_LABELS` + clave `contextMenu`
+    en el registry; `aria-label={ariaLabel ?? tx.menu}`. Sin inventar prop `ariaLabel`.
+  - Gap 4: Escape se consume en el `onKeyDown` del contenedor (`preventDefault` +
+    `stopPropagation`) en `CapyAccountMenu` y `CapyTour`; el listener de `document`
+    queda para el Escape con el foco afuera y ahora también hace `preventDefault`.
+  - Tests nuevos: `CapySwitch.test.tsx` (tenía 0, ahora con `axe`), 2 casos en
+    `CapyContextMenu.test.tsx`, y `overlayStacking.test.tsx`.
+  - **Límites de la prueba, declarados:** el caso del menú de cuenta dentro de un
+    `CapyModal` **falla sin el arreglo**, así que es guarda de regresión real. El del
+    tour **pasa igual sin el arreglo** (el popover se portalea fuera del `<dialog>` y el
+    `closest("dialog")` del polyfill de jsdom no lo ve): queda como smoke test y está
+    comentado como tal en el archivo. jsdom no computa `:focus-visible`, así que el
+    anillo del switch está verificado por estructura del DOM, no visualmente — la
+    verificación visual real es la regresión de capturas.
+- Commit: (al cerrar T2)

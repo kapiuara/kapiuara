@@ -42,6 +42,7 @@ import type { CapyTreeLabels } from "../navigation/CapyTree";
 import type { CapyCanvasFormLabels } from "../overlays/CapyCanvasForm";
 import type { CapyCommandPaletteLabels } from "../overlays/CapyCommandPalette";
 import type { CapyConfirmLabels } from "../overlays/CapyConfirm";
+import type { CapyContextMenuLabels } from "../overlays/CapyContextMenu";
 import type { CapyDialogLabels } from "../overlays/CapyDialogHost";
 import type { CapyModalLabels } from "../overlays/CapyModal";
 import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
@@ -66,6 +67,7 @@ export interface CapyLabelRegistry {
   commandPalette: CapyCommandPaletteLabels;
   commentComposer: CapyCommentComposerLabels;
   confirm: CapyConfirmLabels;
+  contextMenu: CapyContextMenuLabels;
   contextPanel: CapyContextPanelLabels;
   contextSlot: CapyContextSlotLabels;
   countdown: CapyCountdownLabels;
