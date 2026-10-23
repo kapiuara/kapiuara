@@ -141,7 +141,12 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels, className, st
   useEffect(() => {
     if (!step) return undefined;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+      if (e.key === "Escape") {
+        // Sin preventDefault, el <dialog> de un CapyModal contenedor también cancelaría (cierra los dos).
+        // Este listener de `document` cubre el Escape con el foco fuera del popover (dentro lo consume onKeyDown).
+        e.preventDefault();
+        close();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -164,7 +169,16 @@ export const CapyTour = ({ steps, open, onClose, markSeen, labels, className, st
         aria-label={step.title}
         aria-describedby={descId}
         tabIndex={-1}
-        onKeyDown={(e) => trapTabKey(e, popRef.current)}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            // Se consume acá para que el <dialog> de un CapyModal contenedor no cierre también.
+            e.preventDefault();
+            e.stopPropagation();
+            close();
+            return;
+          }
+          trapTabKey(e, popRef.current);
+        }}
       >
         <button type="button" className="capy-tour__x" onClick={close} aria-label={l.close}>
           ×

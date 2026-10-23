@@ -911,6 +911,10 @@
   .capy-menu__item:hover {
     background: var(--capy-surface);
   }
+  .capy-menu__item:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: -2px;
+  }
   .capy-menu__item--on {
     color: var(--capy-primary-ink);
     background: var(--capy-primary-soft);
@@ -2005,6 +2009,10 @@
     transition: transform var(--capy-dur-fast);
     box-shadow: var(--capy-shadow-knob);
   }
+  .capy-switch input:focus-visible + .capy-switch__track {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
   .capy-switch input:checked + .capy-switch__track {
     background: var(--capy-primary);
   }
@@ -2535,6 +2543,11 @@
     line-height: 1;
     cursor: pointer;
   }
+  .capy-tour__x:focus-visible,
+  .capy-tour__foot .capy-btn:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: 2px;
+  }
 
   /* ---------- Tabla custom (columnas fijas + drag scroll) ---------- */
   .capy-tablewrap {
@@ -2977,6 +2990,10 @@
   }
   .capy-ctxmenu__item:hover {
     background: var(--capy-surface);
+  }
+  .capy-ctxmenu__item:focus-visible {
+    outline: 2px solid var(--capy-primary);
+    outline-offset: -2px;
   }
   .capy-ctxmenu__item.is-danger {
     color: var(--capy-danger);

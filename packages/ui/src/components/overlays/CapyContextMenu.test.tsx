@@ -128,4 +128,14 @@ describe("CapyContextMenu (DOM)", () => {
     await openMenu(user);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("el menú tiene nombre accesible por defecto y acepta aria-label y labels", () => {
+    const items: CapyMenuItem[] = [{ label: "Editar" }];
+    const { rerender } = renderSuave(<CapyContextMenu open x={0} y={0} items={items} onClose={() => {}} />);
+    expect(screen.getByRole("menu", { name: "Menú contextual" })).toBeInTheDocument();
+    rerender(
+      <CapyContextMenu open x={0} y={0} items={items} onClose={() => {}} aria-label="Acciones de fila" />
+    );
+    expect(screen.getByRole("menu", { name: "Acciones de fila" })).toBeInTheDocument();
+  });
 });

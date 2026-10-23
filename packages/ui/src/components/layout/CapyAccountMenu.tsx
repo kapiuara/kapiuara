@@ -155,7 +155,12 @@ export function CapyAccountMenu({
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") closeRef.current();
+      if (e.key === "Escape") {
+        // Sin preventDefault, el <dialog> de un CapyModal contenedor también cancelaría (cierra los dos).
+        // Este listener de `document` cubre el Escape con el foco fuera del menú (dentro lo consume onKeyDown).
+        e.preventDefault();
+        closeRef.current();
+      }
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
@@ -180,6 +185,12 @@ export function CapyAccountMenu({
         list.map((_, i) => i)
       );
       list[next]?.focus();
+    } else if (intent.kind === "close" && intent.returnFocus) {
+      // Escape con el foco en el menú: se consume acá (preventDefault + stopPropagation) para que ni el
+      // <dialog> de un CapyModal contenedor ni el listener de `document` cierren también lo de afuera.
+      e.preventDefault();
+      e.stopPropagation();
+      closeAndReturn();
     } else if (intent.kind === "close" && !intent.returnFocus) {
       // Tab: el ítem enfocado se desmonta al cerrar, así que el foco pasa antes al disparador y el Tab
       // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
