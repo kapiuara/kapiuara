@@ -65,7 +65,9 @@ describe("resolveSteps", () => {
 
 describe("stepsClasses", () => {
   it("orientación y tamaño", () => {
-    expect(stepsClasses("vertical", "md")).toBe("capy-steps capy-steps--vertical");
-    expect(stepsClasses("horizontal", "sm")).toBe("capy-steps capy-steps--horizontal capy-steps--sm");
+    expect(stepsClasses("vertical", "md")).toBe("kapiuara-steps kapiuara-steps--vertical");
+    expect(stepsClasses("horizontal", "sm")).toBe(
+      "kapiuara-steps kapiuara-steps--horizontal kapiuara-steps--sm"
+    );
   });
 });

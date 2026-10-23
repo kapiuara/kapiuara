@@ -1,4 +1,4 @@
-// Barrel de la librería Suave. Importá también los estilos: `import "<pkg>/styles.css"`.
+// Barrel de la librería. Importá también los estilos: `import "<pkg>/styles.css"`.
 import "./styles/index.css";
 
 export * from "./components/inputs";
@@ -11,4 +11,4 @@ export * from "./components/layout";
 export * from "./components/locale";
 export * from "./hooks";
 export { withLabels } from "./components/labelsLogic";
-export type { CapyLabelsOverride } from "./components/labelsLogic";
+export type { KapiuaraLabelsOverride } from "./components/labelsLogic";

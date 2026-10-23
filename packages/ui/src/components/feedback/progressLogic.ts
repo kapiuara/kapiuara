@@ -1,4 +1,4 @@
-export type CapyProgressTone = "primary" | "success" | "warning" | "danger";
+export type KapiuaraProgressTone = "primary" | "success" | "warning" | "danger";
 
 /** Lleva `value` al rango 0–100. NaN/undefined/Infinity-negativo -> 0; +Infinity -> 100. */
 export const clampPercent = (value: number): number => {
@@ -22,16 +22,16 @@ export const progressClasses = ({
   variant = "bar",
   className = ""
 }: {
-  tone?: CapyProgressTone | undefined;
+  tone?: KapiuaraProgressTone | undefined;
   size?: "sm" | "md" | "lg" | undefined;
   variant?: "bar" | "circle" | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
-    "capy-progress",
-    variant === "circle" && "capy-progress--circle",
-    `capy-progress--${tone}`,
-    size !== "md" && `capy-progress--${size}`,
+    "kapiuara-progress",
+    variant === "circle" && "kapiuara-progress--circle",
+    `kapiuara-progress--${tone}`,
+    size !== "md" && `kapiuara-progress--${size}`,
     className
   ]
     .filter(Boolean)

@@ -1,0 +1,45 @@
+/* KapiuaraNavBadge · geometría del badge de navegación; color y tono salen de .kapiuara-badge (display.css). */
+.kapiuara {
+  .kapiuara-badge.kapiuara-navbadge {
+    flex: none;
+    justify-content: center;
+    min-width: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .kapiuara-badge.kapiuara-navbadge--inline {
+    margin-left: auto;
+  }
+  /* Burbuja sobre la esquina superior derecha del ícono: el ítem que la contiene es `position: relative`. */
+  .kapiuara-badge.kapiuara-navbadge--corner {
+    position: absolute;
+    top: 2px;
+    left: calc(50% + 4px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    font-size: var(--kapiuara-fs-3xs);
+    line-height: 1;
+    box-shadow: 0 0 0 2px var(--kapiuara-card);
+  }
+  .kapiuara-badge.kapiuara-navbadge--dot {
+    min-width: 0;
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border-radius: var(--kapiuara-radius-pill);
+  }
+  .kapiuara-badge.kapiuara-navbadge--corner.kapiuara-navbadge--dot {
+    top: 6px;
+    left: calc(50% + 7px);
+    width: 10px;
+    height: 10px;
+  }
+  .kapiuara-navbadge__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}

@@ -13,10 +13,10 @@ import {
   placeMenu,
   selectedOptions,
   toggleValue,
-  type CapySelectEntry
+  type KapiuaraSelectEntry
 } from "./selectLogic";
 
-const ENTRIES: CapySelectEntry[] = [
+const ENTRIES: KapiuaraSelectEntry[] = [
   { value: "jose", label: "José" },
   {
     label: "Carreras",

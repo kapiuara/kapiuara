@@ -1,168 +1,168 @@
-.capy-suave .acta__crumbs {
+.kapiuara .acta__crumbs {
   display: flex;
   align-items: center;
-  gap: var(--capy-space-3);
-  font-size: var(--capy-fs-base);
-  color: var(--capy-muted);
+  gap: var(--kapiuara-space-3);
+  font-size: var(--kapiuara-fs-base);
+  color: var(--kapiuara-muted);
 }
-.capy-suave .acta__head {
+.kapiuara .acta__head {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
 }
-.capy-suave .acta__titlerow {
+.kapiuara .acta__titlerow {
   display: flex;
   align-items: center;
-  gap: var(--capy-space-5);
+  gap: var(--kapiuara-space-5);
   flex-wrap: wrap;
 }
-.capy-suave .acta__title {
+.kapiuara .acta__title {
   margin: 0;
   font-size: 26px;
   font-weight: 700;
-  color: var(--capy-ink);
+  color: var(--kapiuara-ink);
 }
-.capy-suave .acta__meta {
+.kapiuara .acta__meta {
   display: flex;
-  gap: var(--capy-space-9);
+  gap: var(--kapiuara-space-9);
   flex-wrap: wrap;
-  font-size: var(--capy-fs-base);
-  color: var(--capy-ink-3);
+  font-size: var(--kapiuara-fs-base);
+  color: var(--kapiuara-ink-3);
 }
 /* El layout responde al ancho disponible (no al viewport): con rail y panel contextual abiertos,
    a 1440px quedan ~1030px. Por debajo de 980px la tabla no entra al lado del panel y éste baja. */
-.capy-suave .acta {
+.kapiuara .acta {
   container-type: inline-size;
 }
-.capy-suave .acta__layout {
+.kapiuara .acta__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
-  gap: var(--capy-space-9);
+  gap: var(--kapiuara-space-9);
   align-items: start;
 }
 @container (max-width: 980px) {
-  .capy-suave .acta__layout {
+  .kapiuara .acta__layout {
     grid-template-columns: 1fr;
   }
 }
-.capy-suave .acta__main {
+.kapiuara .acta__main {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-7);
+  gap: var(--kapiuara-space-7);
   min-width: 0;
 }
-.capy-suave .acta__toolbar {
+.kapiuara .acta__toolbar {
   display: flex;
-  gap: var(--capy-space-5);
+  gap: var(--kapiuara-space-5);
   align-items: center;
   flex-wrap: wrap;
 }
-.capy-suave .acta__search {
+.kapiuara .acta__search {
   flex: 1 1 220px;
   max-width: 320px;
 }
-.capy-suave .acta__chip {
-  border: 1px solid var(--capy-border);
+.kapiuara .acta__chip {
+  border: 1px solid var(--kapiuara-border);
   background: transparent;
-  color: var(--capy-ink-3);
-  border-radius: var(--capy-radius-pill);
-  padding: var(--capy-space-2) var(--capy-space-6);
+  color: var(--kapiuara-ink-3);
+  border-radius: var(--kapiuara-radius-pill);
+  padding: var(--kapiuara-space-2) var(--kapiuara-space-6);
   font: inherit;
-  font-size: var(--capy-fs-sm);
+  font-size: var(--kapiuara-fs-sm);
   cursor: pointer;
 }
-.capy-suave .acta__chip[aria-pressed="true"] {
-  background: var(--capy-primary-soft);
-  color: var(--capy-primary-ink);
-  border-color: var(--capy-primary-border);
+.kapiuara .acta__chip[aria-pressed="true"] {
+  background: var(--kapiuara-primary-soft);
+  color: var(--kapiuara-primary-ink);
+  border-color: var(--kapiuara-primary-border);
 }
-.capy-suave .acta__nota {
+.kapiuara .acta__nota {
   width: 76px;
 }
-.capy-suave .acta__sel {
+.kapiuara .acta__sel {
   min-width: 150px;
 }
-.capy-suave .acta__side {
+.kapiuara .acta__side {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-7);
+  gap: var(--kapiuara-space-7);
   position: sticky;
   top: 12px;
 }
-.capy-suave .acta__actions {
+.kapiuara .acta__actions {
   display: flex;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
 }
-.capy-suave .acta__actions > :first-child {
+.kapiuara .acta__actions > :first-child {
   flex: 1;
 }
-.capy-suave .acta__facts {
+.kapiuara .acta__facts {
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-4);
-  font-size: var(--capy-fs-base);
+  gap: var(--kapiuara-space-4);
+  font-size: var(--kapiuara-fs-base);
 }
-.capy-suave .acta__fact {
+.kapiuara .acta__fact {
   display: flex;
   justify-content: space-between;
-  gap: var(--capy-space-5);
+  gap: var(--kapiuara-space-5);
 }
-.capy-suave .acta__fact span:first-child {
-  color: var(--capy-muted);
+.kapiuara .acta__fact span:first-child {
+  color: var(--kapiuara-muted);
 }
-.capy-suave .acta__circ {
-  font-size: var(--capy-fs-2xs);
+.kapiuara .acta__circ {
+  font-size: var(--kapiuara-fs-2xs);
   letter-spacing: 0.08em;
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
   font-weight: 600;
 }
-.capy-suave .acta__steps {
+.kapiuara .acta__steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
 }
-.capy-suave .acta__step {
+.kapiuara .acta__step {
   display: flex;
   align-items: center;
-  gap: var(--capy-space-5);
-  font-size: var(--capy-fs-base);
-  color: var(--capy-muted);
+  gap: var(--kapiuara-space-5);
+  font-size: var(--kapiuara-fs-base);
+  color: var(--kapiuara-muted);
   position: relative;
-  padding: var(--capy-space-3) 0;
+  padding: var(--kapiuara-space-3) 0;
 }
-.capy-suave .acta__step:not(:last-child)::after {
+.kapiuara .acta__step:not(:last-child)::after {
   content: "";
   position: absolute;
   left: 6px;
   top: 24px;
   width: 2px;
   height: 14px;
-  background: var(--capy-line);
+  background: var(--kapiuara-line);
 }
-.capy-suave .acta__dot {
+.kapiuara .acta__dot {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--capy-border);
-  background: var(--capy-surface);
+  border: 2px solid var(--kapiuara-border);
+  background: var(--kapiuara-surface);
 }
-.capy-suave .acta__step--active {
-  color: var(--capy-ink);
+.kapiuara .acta__step--active {
+  color: var(--kapiuara-ink);
   font-weight: 600;
 }
-.capy-suave .acta__step--active .acta__dot {
-  border-color: var(--capy-primary);
-  background: var(--capy-primary);
+.kapiuara .acta__step--active .acta__dot {
+  border-color: var(--kapiuara-primary);
+  background: var(--kapiuara-primary);
 }
-.capy-suave .acta__bar {
+.kapiuara .acta__bar {
   position: sticky;
   bottom: 12px;
   z-index: 5;
 }
-.capy-suave .acta__placeholder {
+.kapiuara .acta__placeholder {
   padding: 40px 0;
   text-align: center;
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
 }

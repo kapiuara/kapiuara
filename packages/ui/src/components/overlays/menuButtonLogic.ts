@@ -1,4 +1,4 @@
-import type { CapyMenuItem } from "./CapyContextMenu";
+import type { KapiuaraMenuItem } from "./KapiuaraContextMenu";
 import { nextEnabledIndex, type MenuNavKey } from "./menuKeyboardLogic";
 import { placePopover, shiftIntoView } from "./popoverLogic";
 
@@ -12,37 +12,37 @@ export type MenuButtonPlacement = {
 };
 
 /** True for non-interactive entries (separators and section headers). */
-export const isStaticMenuItem = (item: CapyMenuItem): boolean => item.sep === true || "header" in item;
+export const isStaticMenuItem = (item: KapiuaraMenuItem): boolean => item.sep === true || "header" in item;
 
 /** True for entries keyboard navigation skips: separators, headers and disabled items. */
-const isSkippedMenuItem = (item: CapyMenuItem): boolean =>
+const isSkippedMenuItem = (item: KapiuaraMenuItem): boolean =>
   isStaticMenuItem(item) || ("label" in item && item.disabled === true);
 
 /** Indexes of the actionable (not separator / header / disabled) items, in visual order. */
-export const actionableIndexes = (items: readonly CapyMenuItem[]): number[] =>
+export const actionableIndexes = (items: readonly KapiuaraMenuItem[]): number[] =>
   items.flatMap((it, i) => (isSkippedMenuItem(it) ? [] : [i]));
 
 /**
  * Next focused index skipping separators, headers and disabled items, with wrap. `current` of -1 means nothing focused yet.
  * Returns -1 when there is no actionable item.
  */
-export const nextMenuIndex = (current: number, dir: MenuNavKey, items: readonly CapyMenuItem[]): number =>
+export const nextMenuIndex = (current: number, dir: MenuNavKey, items: readonly KapiuaraMenuItem[]): number =>
   nextEnabledIndex(current, dir, actionableIndexes(items));
 
-/** Alto de un ítem accionable: padding `--capy-space-4` × 2 + línea de `--capy-fs-base` (overlays/suave.css). */
+/** Alto de un ítem accionable: padding `--kapiuara-space-4` × 2 + línea de `--kapiuara-fs-base` (overlays/kapiuara.css). */
 export const MENU_ITEM_HEIGHT = 40;
-/** Alto de un separador: 1px + margen `--capy-space-2` × 2. */
+/** Alto de un separador: 1px + margen `--kapiuara-space-2` × 2. */
 export const MENU_SEP_HEIGHT = 9;
-/** Alto de un encabezado: padding `--capy-space-4` + `--capy-space-2` + línea de `--capy-fs-2xs` (~14px). */
+/** Alto de un encabezado: padding `--kapiuara-space-4` + `--kapiuara-space-2` + línea de `--kapiuara-fs-2xs` (~14px). */
 export const MENU_HEADER_HEIGHT = 26;
-/** Padding `--capy-space-3` × 2 + borde de 1px × 2 del contenedor del menú. */
+/** Padding `--kapiuara-space-3` × 2 + borde de 1px × 2 del contenedor del menú. */
 export const MENU_PADDING = 14;
 
 /**
  * Alto estimado de un menú según el tipo de cada ítem (separadores y encabezados no miden como una
  * fila). Sólo es el valor provisorio de `usePlacement` hasta que hay medida real.
  */
-export const estimateMenuHeight = (items: readonly CapyMenuItem[]): number =>
+export const estimateMenuHeight = (items: readonly KapiuaraMenuItem[]): number =>
   items.reduce(
     (total, it) =>
       total + (it.sep === true ? MENU_SEP_HEIGHT : "header" in it ? MENU_HEADER_HEIGHT : MENU_ITEM_HEIGHT),

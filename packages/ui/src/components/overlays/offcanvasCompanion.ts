@@ -1,4 +1,4 @@
-// Pure layout helpers for the CapyOffcanvas companion panel. No React, no DOM: this is what gets tested.
+// Pure layout helpers for the KapiuaraOffcanvas companion panel. No React, no DOM: this is what gets tested.
 import { toCssSize } from "./dialogUtils";
 import { isHorizontalSide, type OffcanvasSide } from "./offcanvasSide";
 
@@ -24,4 +24,4 @@ export const isCompanionActive = (side: OffcanvasSide, companion: { open: boolea
 
 /** Class list of the dock wrapper (always present so the main panel never changes parent). */
 export const companionDockClasses = (active: boolean): string =>
-  active ? "capy-offc__dock capy-offc__dock--companion" : "capy-offc__dock";
+  active ? "kapiuara-offc__dock kapiuara-offc__dock--companion" : "kapiuara-offc__dock";

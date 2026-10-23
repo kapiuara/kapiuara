@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
+import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
 import { DemoPage } from "./DemoPage";
 
 type Person = { id: number; name: string; career: string; year: number };
@@ -15,7 +15,7 @@ const ROWS: Person[] = Array.from({ length: 60 }, (_, i) => ({
   year: (i % 5) + 1
 }));
 
-const COLUMNS: CapyTableColumn<Person>[] = [
+const COLUMNS: KapiuaraTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
   { key: "career", label: "Carrera", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
@@ -41,13 +41,13 @@ export const TableFillDemo = () => {
           height: 520,
           display: "flex",
           flexDirection: "column",
-          border: "1px solid var(--capy-border)",
+          border: "1px solid var(--kapiuara-border)",
           borderRadius: 14,
           padding: 8,
           overflow: "hidden"
         }}
       >
-        <CapyTable
+        <KapiuaraTable
           fill
           columns={COLUMNS}
           rows={rows}

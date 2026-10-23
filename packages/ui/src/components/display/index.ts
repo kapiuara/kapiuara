@@ -1,41 +1,50 @@
 // Display · badges, avatares…
-export { CapyBadge, badgeClasses } from "./CapyBadge";
-export type { CapyBadgeProps, CapyBadgeSize, CapyBadgeTone, CapyBadgeVariant } from "./CapyBadge";
-export { CapyAvatar } from "./CapyAvatar";
-export type { CapyAvatarColor, CapyAvatarProps, CapyAvatarSize } from "./CapyAvatar";
+export { KapiuaraBadge, badgeClasses } from "./KapiuaraBadge";
+export type {
+  KapiuaraBadgeProps,
+  KapiuaraBadgeSize,
+  KapiuaraBadgeTone,
+  KapiuaraBadgeVariant
+} from "./KapiuaraBadge";
+export { KapiuaraAvatar } from "./KapiuaraAvatar";
+export type { KapiuaraAvatarColor, KapiuaraAvatarProps, KapiuaraAvatarSize } from "./KapiuaraAvatar";
 export { colorIndexFrom, initialsFrom } from "./avatarLogic";
-export { CapyStat } from "./CapyStat";
-export type { CapyStatProps } from "./CapyStat";
+export { KapiuaraStat } from "./KapiuaraStat";
+export type { KapiuaraStatProps } from "./KapiuaraStat";
 export { statClasses } from "./statLogic";
-export type { CapyStatTone } from "./statLogic";
-export { CapyTimeline } from "./CapyTimeline";
-export type { CapyTimelineItem, CapyTimelineProps } from "./CapyTimeline";
+export type { KapiuaraStatTone } from "./statLogic";
+export { KapiuaraTimeline } from "./KapiuaraTimeline";
+export type { KapiuaraTimelineItem, KapiuaraTimelineProps } from "./KapiuaraTimeline";
 export { showConnector, timelineDotClass } from "./timelineLogic";
-export type { CapyTimelineTone } from "./timelineLogic";
-export { CapyDescriptionList, descriptionListClasses } from "./CapyDescriptionList";
-export type { CapyDescriptionItem, CapyDescriptionListProps } from "./CapyDescriptionList";
-export { CapyTag, DEFAULT_TAG_LABELS } from "./CapyTag";
-export type { CapyTagLabels, CapyTagProps } from "./CapyTag";
+export type { KapiuaraTimelineTone } from "./timelineLogic";
+export { KapiuaraDescriptionList, descriptionListClasses } from "./KapiuaraDescriptionList";
+export type { KapiuaraDescriptionItem, KapiuaraDescriptionListProps } from "./KapiuaraDescriptionList";
+export { KapiuaraTag, DEFAULT_TAG_LABELS } from "./KapiuaraTag";
+export type { KapiuaraTagLabels, KapiuaraTagProps } from "./KapiuaraTag";
 export { tagClasses } from "./tagLogic";
-export type { CapyTagClassesInput, CapyTagSize, CapyTagTone } from "./tagLogic";
-export { CapyIconTile } from "./CapyIconTile";
-export type { CapyIconTileProps } from "./CapyIconTile";
+export type { KapiuaraTagClassesInput, KapiuaraTagSize, KapiuaraTagTone } from "./tagLogic";
+export { KapiuaraIconTile } from "./KapiuaraIconTile";
+export type { KapiuaraIconTileProps } from "./KapiuaraIconTile";
 export { iconTileClasses, iconTileSizePx, iconTileRadiusPx } from "./iconTileLogic";
-export type { CapyIconTileSize, CapyIconTileTone } from "./iconTileLogic";
-export { CapyAvatarGroup } from "./CapyAvatarGroup";
-export type { CapyAvatarGroupItem, CapyAvatarGroupProps } from "./CapyAvatarGroup";
+export type { KapiuaraIconTileSize, KapiuaraIconTileTone } from "./iconTileLogic";
+export { KapiuaraAvatarGroup } from "./KapiuaraAvatarGroup";
+export type { KapiuaraAvatarGroupItem, KapiuaraAvatarGroupProps } from "./KapiuaraAvatarGroup";
 export { splitAvatarGroup, overflowLabel, avatarOverlapPx } from "./avatarGroupLogic";
-export { CapyAnnotation } from "./CapyAnnotation";
-export type { CapyAnnotationProps } from "./CapyAnnotation";
+export { KapiuaraAnnotation } from "./KapiuaraAnnotation";
+export type { KapiuaraAnnotationProps } from "./KapiuaraAnnotation";
 export { annotationClasses, annotationRole } from "./annotationLogic";
-export type { CapyAnnotationUnderline, CapyAnnotationTone, CapyAnnotationRole } from "./annotationLogic";
-export { CapyFileViewer, DEFAULT_FILE_VIEWER_LABELS } from "./CapyFileViewer";
-export type { CapyFileViewerLabels, CapyFileViewerProps } from "./CapyFileViewer";
-export { CapyFileItem, CapyFileList } from "./CapyFileItem";
-export type { CapyFileItemProps, CapyFileListProps } from "./CapyFileItem";
+export type {
+  KapiuaraAnnotationUnderline,
+  KapiuaraAnnotationTone,
+  KapiuaraAnnotationRole
+} from "./annotationLogic";
+export { KapiuaraFileViewer, DEFAULT_FILE_VIEWER_LABELS } from "./KapiuaraFileViewer";
+export type { KapiuaraFileViewerLabels, KapiuaraFileViewerProps } from "./KapiuaraFileViewer";
+export { KapiuaraFileItem, KapiuaraFileList } from "./KapiuaraFileItem";
+export type { KapiuaraFileItemProps, KapiuaraFileListProps } from "./KapiuaraFileItem";
 export { fileItemKind, fileMetaParts } from "./fileItemLogic";
-export { CapyComment } from "./CapyComment";
-export type { CapyCommentProps } from "./CapyComment";
-export { CapyCommentComposer, DEFAULT_COMMENT_COMPOSER_LABELS } from "./CapyCommentComposer";
-export type { CapyCommentComposerLabels, CapyCommentComposerProps } from "./CapyCommentComposer";
+export { KapiuaraComment } from "./KapiuaraComment";
+export type { KapiuaraCommentProps } from "./KapiuaraComment";
+export { KapiuaraCommentComposer, DEFAULT_COMMENT_COMPOSER_LABELS } from "./KapiuaraCommentComposer";
+export type { KapiuaraCommentComposerLabels, KapiuaraCommentComposerProps } from "./KapiuaraCommentComposer";
 export { canSubmitComment, isSubmitShortcut } from "./commentLogic";

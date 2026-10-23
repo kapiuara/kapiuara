@@ -7,10 +7,10 @@ import { BRAND, brandForms, isValidBrand, offCasings, renameBrand, renamePath } 
 describe("renameBrand", () => {
   it("conserva la forma de cada aparición", () => {
     const { lower, pascal, upper } = brandForms(BRAND);
-    const source = `import { ${pascal}Button } from "@${lower}/ui"; .${lower}-suave{--${lower}-primary:red} ${upper}_LIMIT`;
+    const source = `import { ${pascal}Button } from "@${lower}/ui"; .${lower}{--${lower}-primary:red} ${upper}_LIMIT`;
     const { text, count } = renameBrand(source, BRAND, "zorro");
     expect(text).toBe(
-      `import { ZorroButton } from "@zorro/ui"; .zorro-suave{--zorro-primary:red} ZORRO_LIMIT`
+      `import { ZorroButton } from "@zorro/ui"; .zorro{--zorro-primary:red} ZORRO_LIMIT`
     );
     expect(count).toBe(5);
   });
@@ -53,7 +53,7 @@ describe("isValidBrand", () => {
 });
 
 describe("marca en el repo", () => {
-  // Invariante del renombre mecánico: la marca aparece solo como `capy`, `Capy` o `CAPY`. Incluye los archivos
+  // Invariante del renombre mecánico: la marca aparece solo como `kapiuara`, `Kapiuara` o `KAPIUARA`. Incluye los archivos
   // nuevos sin commitear (no ignorados), así el error aparece antes de versionarlos.
   it("ningún archivo del repo la escribe con otra capitalización", () => {
     const root = execFileSync("git", ["rev-parse", "--show-toplevel"], { encoding: "utf8" }).trim();

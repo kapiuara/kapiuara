@@ -27,7 +27,7 @@ describe("fieldIds", () => {
 describe("fieldControlProps", () => {
   const ctx = { controlId: "f1", labelId: "f1-label", helpId: "f1-help", required: true, invalid: true };
 
-  it("dentro de un CapyField toma id, ayuda, invalid y required del campo", () => {
+  it("dentro de un KapiuaraField toma id, ayuda, invalid y required del campo", () => {
     expect(fieldControlProps(ctx, {})).toEqual({
       id: "f1",
       "aria-describedby": "f1-help",
@@ -56,7 +56,7 @@ describe("fieldControlProps", () => {
     ).toBeUndefined();
   });
 
-  it("fuera de un CapyField solo usa lo propio", () => {
+  it("fuera de un KapiuaraField solo usa lo propio", () => {
     expect(fieldControlProps(null, { id: "y", describedBy: "y-d", invalid: true })).toEqual({
       id: "y",
       "aria-describedby": "y-d",

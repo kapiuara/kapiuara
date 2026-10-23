@@ -1,0 +1,91 @@
+/* KapiuaraDatePicker · sólo lo que no está en kapiuara.css (antes inline en el original). */
+.kapiuara {
+  .kapiuara-dp__field {
+    position: relative;
+  }
+  .kapiuara-dp__input {
+    padding-right: var(--kapiuara-space-18);
+  }
+  .kapiuara-dp__toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    padding: var(--kapiuara-space-2);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--kapiuara-muted-2);
+  }
+  .kapiuara-dp__toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .kapiuara-dp__toggle:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: 1px;
+    border-radius: var(--kapiuara-radius-xs);
+  }
+  .kapiuara-dp__day:focus-visible,
+  .kapiuara-dp__nav:focus-visible,
+  .kapiuara-dp__link:focus-visible,
+  .kapiuara-dp__time-opt:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: 1px;
+  }
+
+  /* Mobile: el popover (calendario 250 + hora 118) no entra en una fila → apila y no se sale de la pantalla. */
+  @media (max-width: 560px) {
+    .kapiuara-dp__pop {
+      flex-direction: column;
+      max-width: calc(100vw - 32px);
+    }
+    .kapiuara-dp__cal {
+      width: 100%;
+      min-width: 0;
+    }
+    .kapiuara-dp__time {
+      width: 100%;
+    }
+    .kapiuara-dp__time-col {
+      max-height: 132px;
+    }
+    .kapiuara-dp__day {
+      height: 36px;
+    }
+  }
+}
+
+/* KapiuaraDateRangePicker: tramo entre las puntas con el fondo suave del acento; las puntas usan --sel. */
+.kapiuara {
+  .kapiuara-dp--range .kapiuara-dp__day--in {
+    background: var(--kapiuara-primary-soft);
+    color: var(--kapiuara-primary-ink);
+    border-radius: 0;
+  }
+  /* Sin hueco horizontal entre días: el tramo se ve continuo. */
+  .kapiuara-dp--range .kapiuara-dp__grid {
+    column-gap: 0;
+  }
+  .kapiuara-dp--range .kapiuara-dp__day--start {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .kapiuara-dp--range .kapiuara-dp__day--end {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .kapiuara-dp__hint {
+    font-weight: 600;
+    font-size: var(--kapiuara-fs-xs);
+    color: var(--kapiuara-muted);
+  }
+}
+
+/* Grilla accesible: las filas (`role="row"`) no generan caja; los días siguen siendo ítems de la grilla. */
+.kapiuara {
+  .kapiuara-dp__row {
+    display: contents;
+  }
+}

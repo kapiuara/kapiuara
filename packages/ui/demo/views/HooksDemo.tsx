@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { CapyButton } from "../../src/components/inputs/CapyButton";
-import { CapyConfirm } from "../../src/components/overlays/CapyConfirm";
-import { useCapyTheme } from "../../src/hooks/useCapyTheme";
+import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
+import { KapiuaraConfirm } from "../../src/components/overlays/KapiuaraConfirm";
+import { useKapiuaraTheme } from "../../src/hooks/useKapiuaraTheme";
 import { useUnsavedGuard } from "../../src/hooks/useUnsavedGuard";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../src/hooks/useMediaQuery";
 import { useDragScroll } from "../../src/hooks/useDragScroll";
@@ -25,7 +25,7 @@ const FORMAT_DATES = [
  * porque son lógica reutilizable, no piezas visuales.
  */
 export const HooksDemo = () => {
-  const { theme, font, toggle, setFont } = useCapyTheme();
+  const { theme, font, toggle, setFont } = useKapiuaraTheme();
   const [dirty, setDirty] = useState(false);
   const isMobile = useMediaQuery(SHELL_MOBILE_QUERY);
   const scrollRef = useDragScroll<HTMLDivElement>();
@@ -50,24 +50,24 @@ export const HooksDemo = () => {
 
   return (
     <DemoPage title="Hooks / Utilidades" subtitle="Lógica reutilizable de la librería, no componentes de UI.">
-      <DemoCard title="useCapyTheme">
+      <DemoCard title="useKapiuaraTheme">
         <p className="demo-doc">
           Lee y controla el tema (claro/oscuro, acento, fuente) desde cualquier componente dentro de{" "}
-          <code>CapyShell</code>. Tema actual: <b>{theme}</b> · fuente: <b>{font}</b>.
+          <code>KapiuaraShell</code>. Tema actual: <b>{theme}</b> · fuente: <b>{font}</b>.
         </p>
-        <div className="capy-cluster">
-          <CapyButton size="sm" onClick={toggle}>
+        <div className="kapiuara-cluster">
+          <KapiuaraButton size="sm" onClick={toggle}>
             Cambiar a {theme === "dark" ? "claro" : "oscuro"}
-          </CapyButton>
-          <CapyButton size="sm" variant="tonal-primary" onClick={() => setFont("nunito")}>
+          </KapiuaraButton>
+          <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => setFont("nunito")}>
             Nunito
-          </CapyButton>
-          <CapyButton size="sm" variant="tonal-primary" onClick={() => setFont("roboto")}>
+          </KapiuaraButton>
+          <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => setFont("roboto")}>
             Roboto
-          </CapyButton>
-          <CapyButton size="sm" variant="tonal-primary" onClick={() => setFont("system")}>
+          </KapiuaraButton>
+          <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => setFont("system")}>
             System
-          </CapyButton>
+          </KapiuaraButton>
         </div>
       </DemoCard>
 
@@ -77,7 +77,7 @@ export const HooksDemo = () => {
           del navegador (marcá cambios y apretá <b>F5</b> para probar).{" "}
           <b>(2) Navegación interna y cierre de modales:</b> el hook trae la decisión lista — llamás{" "}
           <code>await guard.confirmLeave()</code> en tu handler y renderizás{" "}
-          <code>&lt;CapyConfirm {"{...guard.dialogProps}"} /&gt;</code>; sólo avanzás si resuelve{" "}
+          <code>&lt;KapiuaraConfirm {"{...guard.dialogProps}"} /&gt;</code>; sólo avanzás si resuelve{" "}
           <code>true</code>. No necesitás tu propio confirm.
         </p>
         <p className="demo-doc">
@@ -85,14 +85,22 @@ export const HooksDemo = () => {
           <b>la nav interna la cablea la app</b>, por eso frena. El rail del playground (izquierda) es
           navegación global del demo y no pasa por el guard, así que ese no te detiene.
         </p>
-        <div className="capy-cluster">
-          <CapyButton size="sm" variant={dirty ? "warning" : "default"} onClick={() => setDirty((d) => !d)}>
+        <div className="kapiuara-cluster">
+          <KapiuaraButton
+            size="sm"
+            variant={dirty ? "warning" : "default"}
+            onClick={() => setDirty((d) => !d)}
+          >
             {dirty ? "Hay cambios sin guardar" : "Marcar cambios sin guardar"}
-          </CapyButton>
+          </KapiuaraButton>
         </div>
-        <nav aria-label="Secciones (nav interna cableada)" className="capy-cluster" style={{ marginTop: 10 }}>
+        <nav
+          aria-label="Secciones (nav interna cableada)"
+          className="kapiuara-cluster"
+          style={{ marginTop: 10 }}
+        >
           {SECTIONS.map((s) => (
-            <CapyButton
+            <KapiuaraButton
               key={s.id}
               size="sm"
               variant={s.id === section ? "primary" : "ghost"}
@@ -100,13 +108,13 @@ export const HooksDemo = () => {
               onClick={() => goTo(s.id)}
             >
               {s.label}
-            </CapyButton>
+            </KapiuaraButton>
           ))}
         </nav>
         <p className="demo-doc" style={{ marginTop: 6 }}>
           Sección actual: <b>{SECTIONS.find((s) => s.id === section)?.label}</b>
         </p>
-        <CapyConfirm {...guard.dialogProps} />
+        <KapiuaraConfirm {...guard.dialogProps} />
       </DemoCard>
 
       <DemoCard title="useMediaQuery">
@@ -132,7 +140,7 @@ export const HooksDemo = () => {
             overflowX: "auto",
             padding: 10,
             borderRadius: 12,
-            background: "var(--capy-surface)",
+            background: "var(--kapiuara-surface)",
             cursor: "grab"
           }}
         >
@@ -147,8 +155,8 @@ export const HooksDemo = () => {
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
-                background: "var(--capy-card)",
-                color: "var(--capy-muted)",
+                background: "var(--kapiuara-card)",
+                color: "var(--kapiuara-muted)",
                 fontWeight: 700
               }}
             >
@@ -162,14 +170,14 @@ export const HooksDemo = () => {
         <div
           style={{ display: "grid", gap: 12, gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))" }}
         >
-          <ul className="capy-stack" style={{ margin: 0, paddingLeft: 18 }}>
+          <ul className="kapiuara-stack" style={{ margin: 0, paddingLeft: 18 }}>
             {FORMAT_SIZES.map((bytes) => (
               <li key={bytes}>
                 <code>{bytes}</code> → {formatFileSize(bytes)}
               </li>
             ))}
           </ul>
-          <ul className="capy-stack" style={{ margin: 0, paddingLeft: 18 }}>
+          <ul className="kapiuara-stack" style={{ margin: 0, paddingLeft: 18 }}>
             {FORMAT_DATES.map((date) => (
               <li key={date.getTime()}>
                 {formatDate(date, "es", { dateStyle: "medium", timeStyle: "short" })} →{" "}
@@ -178,7 +186,7 @@ export const HooksDemo = () => {
             ))}
           </ul>
         </div>
-        <p className="capy-muted" style={{ marginTop: 8 }}>
+        <p className="kapiuara-muted" style={{ marginTop: 8 }}>
           Referencia fija: {formatDate(FORMAT_NOW, "es", { dateStyle: "long", timeStyle: "short" })}.
         </p>
       </DemoCard>

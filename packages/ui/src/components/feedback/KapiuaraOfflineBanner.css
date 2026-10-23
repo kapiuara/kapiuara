@@ -1,0 +1,50 @@
+/* KapiuaraOfflineBanner: aviso flotante de conexión (tokens del design system, dark-safe). */
+.kapiuara .kapiuara-offline-banner {
+  position: fixed;
+  left: 50%;
+  bottom: 16px;
+  z-index: var(--kapiuara-z-toast);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapiuara-space-4);
+  max-width: min(520px, calc(100vw - 24px));
+  padding: var(--kapiuara-space-4) var(--kapiuara-space-7);
+  border: 1px solid var(--kapiuara-warning-border);
+  border-radius: var(--kapiuara-radius-pill);
+  background: var(--kapiuara-warning-bg);
+  color: var(--kapiuara-warning);
+  font-size: 0.85rem;
+  font-weight: 600;
+  box-shadow: var(--kapiuara-shadow-sm);
+  transform: translateX(-50%);
+  animation: kapiuara-offline-in var(--kapiuara-dur-base) var(--kapiuara-ease);
+}
+.kapiuara .kapiuara-offline-banner--restored {
+  border-color: var(--kapiuara-success-border);
+  background: var(--kapiuara-success-bg);
+  color: var(--kapiuara-success);
+}
+.kapiuara .kapiuara-offline-banner__icon {
+  flex: none;
+}
+.kapiuara .kapiuara-offline-banner__text {
+  min-width: 0;
+}
+/* Móvil (breakpoint del shell): el rail pasa a barra inferior → el aviso va arriba, como los toasts. */
+@media (max-width: 768px) {
+  .kapiuara .kapiuara-offline-banner {
+    top: calc(8px + env(safe-area-inset-top));
+    bottom: auto;
+    border-radius: var(--kapiuara-radius-xl);
+  }
+}
+@keyframes kapiuara-offline-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%);
+  }
+}

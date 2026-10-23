@@ -1,0 +1,185 @@
+/* KapiuaraNotificationBell: campana con badge de no leídas y panel de notificaciones. */
+.kapiuara {
+  .kapiuara-bell {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--kapiuara-tap);
+    height: var(--kapiuara-tap);
+    padding: 0;
+    border: 0;
+    border-radius: var(--kapiuara-radius-pill);
+    background: transparent;
+    color: var(--kapiuara-ink-2);
+    cursor: pointer;
+    transition: background var(--kapiuara-dur-fast) ease;
+  }
+  .kapiuara-bell:hover,
+  .kapiuara-bell[aria-expanded="true"] {
+    background: var(--kapiuara-primary-bg);
+    color: var(--kapiuara-primary-ink);
+  }
+  .kapiuara-bell:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: 2px;
+  }
+  .kapiuara-bell__badge {
+    position: absolute;
+    top: var(--kapiuara-space-1);
+    right: var(--kapiuara-space-1);
+    min-width: 18px;
+    padding: 1px 5px;
+    box-sizing: border-box;
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-danger);
+    color: var(--kapiuara-danger-fg);
+    box-shadow: 0 0 0 2px var(--kapiuara-card);
+    font-size: var(--kapiuara-fs-3xs);
+    font-weight: 800;
+    line-height: 1.4;
+    text-align: center;
+  }
+
+  .kapiuara-bell__panel {
+    position: fixed;
+    z-index: var(--kapiuara-z-popover);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 360px;
+    max-width: calc(100vw - 16px);
+    max-height: min(480px, calc(100dvh - 16px));
+    border: 1px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-lg);
+    background: var(--kapiuara-surface);
+    color: var(--kapiuara-ink);
+    box-shadow: var(--kapiuara-shadow-pop);
+    overflow: hidden;
+    animation: kapiuara-fade var(--kapiuara-dur-fast) ease-out;
+  }
+  .kapiuara-bell__panel:focus {
+    outline: none;
+  }
+  .kapiuara-bell__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapiuara-space-4);
+    padding: var(--kapiuara-space-6) var(--kapiuara-space-7);
+    border-bottom: 1px solid var(--kapiuara-divider);
+  }
+  .kapiuara-bell__title {
+    margin: 0;
+    font-size: var(--kapiuara-fs-md);
+    font-weight: 800;
+  }
+  .kapiuara-bell__link {
+    padding: var(--kapiuara-space-1) var(--kapiuara-space-2);
+    border: 0;
+    border-radius: var(--kapiuara-radius-sm);
+    background: transparent;
+    color: var(--kapiuara-primary-ink);
+    font: inherit;
+    font-size: var(--kapiuara-fs-sm);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kapiuara-bell__link:hover {
+    text-decoration: underline;
+  }
+  .kapiuara-bell__link:focus-visible,
+  .kapiuara-bell__item:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: -2px;
+  }
+  .kapiuara-bell__list {
+    margin: 0;
+    padding: var(--kapiuara-space-2);
+    list-style: none;
+    overflow-y: auto;
+  }
+  .kapiuara-bell__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapiuara-space-5);
+    width: 100%;
+    padding: var(--kapiuara-space-5) var(--kapiuara-space-6);
+    box-sizing: border-box;
+    border: 0;
+    border-radius: var(--kapiuara-radius-md);
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+  .kapiuara-bell__item:hover {
+    background: var(--kapiuara-soft);
+  }
+  .kapiuara-bell__item.is-unread {
+    background: var(--kapiuara-primary-bg);
+  }
+  .kapiuara-bell__item.is-unread:hover {
+    background: var(--kapiuara-primary-soft);
+  }
+  .kapiuara-bell__icon {
+    flex: none;
+    display: inline-flex;
+    color: var(--kapiuara-primary-ink);
+  }
+  .kapiuara-bell__body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapiuara-space-1);
+  }
+  .kapiuara-bell__itemtitle {
+    font-size: var(--kapiuara-fs-sm);
+    font-weight: 700;
+  }
+  .kapiuara-bell__desc {
+    font-size: var(--kapiuara-fs-xs);
+    color: var(--kapiuara-ink-2);
+  }
+  .kapiuara-bell__date {
+    font-size: var(--kapiuara-fs-2xs);
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-bell__dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    margin-top: var(--kapiuara-space-3);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-primary);
+  }
+  .kapiuara-bell__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .kapiuara-bell__state {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--kapiuara-space-4);
+    padding: var(--kapiuara-space-12) var(--kapiuara-space-7);
+    color: var(--kapiuara-muted);
+    font-size: var(--kapiuara-fs-sm);
+  }
+  .kapiuara-bell__foot {
+    display: flex;
+    justify-content: center;
+    padding: var(--kapiuara-space-4);
+    border-top: 1px solid var(--kapiuara-divider);
+  }
+}

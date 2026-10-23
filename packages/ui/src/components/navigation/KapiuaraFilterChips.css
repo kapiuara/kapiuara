@@ -1,0 +1,97 @@
+/* KapiuaraFilterChips: fila de píldoras-filtro con contador opcional. */
+.kapiuara .kapiuara-filterchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapiuara-space-3);
+}
+.kapiuara .kapiuara-filterchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--kapiuara-border);
+  background: transparent;
+  color: var(--kapiuara-ink-3);
+  border-radius: var(--kapiuara-radius-pill);
+  padding: 5px var(--kapiuara-space-6);
+  font: inherit;
+  font-size: var(--kapiuara-fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background-color var(--kapiuara-dur-fast) ease,
+    color var(--kapiuara-dur-fast) ease,
+    border-color var(--kapiuara-dur-fast) ease;
+}
+.kapiuara .kapiuara-filterchip--sm {
+  padding: 3px var(--kapiuara-space-5);
+  font-size: var(--kapiuara-fs-xs);
+  gap: var(--kapiuara-space-3);
+}
+.kapiuara .kapiuara-filterchip:hover {
+  background: var(--kapiuara-surface);
+  color: var(--kapiuara-ink);
+}
+.kapiuara .kapiuara-filterchip:focus-visible {
+  outline: 2px solid var(--kapiuara-primary);
+  outline-offset: 2px;
+}
+.kapiuara .kapiuara-filterchip.is-on {
+  background: var(--kapiuara-primary-soft);
+  color: var(--kapiuara-primary-ink);
+  border-color: var(--kapiuara-primary-border);
+}
+.kapiuara .kapiuara-filterchip.is-on.kapiuara-filterchip--success {
+  background: var(--kapiuara-success-bg);
+  color: var(--kapiuara-success);
+  border-color: var(--kapiuara-success);
+}
+.kapiuara .kapiuara-filterchip.is-on.kapiuara-filterchip--warning {
+  background: var(--kapiuara-warning-bg);
+  color: var(--kapiuara-warning);
+  border-color: var(--kapiuara-warning);
+}
+.kapiuara .kapiuara-filterchip.is-on.kapiuara-filterchip--danger {
+  background: var(--kapiuara-danger-bg);
+  color: var(--kapiuara-danger);
+  border-color: var(--kapiuara-danger);
+}
+
+/* Contador */
+.kapiuara .kapiuara-filterchip__count {
+  font-size: var(--kapiuara-fs-2xs);
+  font-weight: 800;
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: var(--kapiuara-radius-pill);
+  text-align: center;
+  background: var(--kapiuara-border);
+  color: var(--kapiuara-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.kapiuara .kapiuara-filterchip--primary .kapiuara-filterchip__count {
+  background: var(--kapiuara-primary-soft);
+  color: var(--kapiuara-primary-ink);
+}
+.kapiuara .kapiuara-filterchip--success .kapiuara-filterchip__count {
+  background: var(--kapiuara-success-bg);
+  color: var(--kapiuara-success);
+}
+.kapiuara .kapiuara-filterchip--warning .kapiuara-filterchip__count {
+  background: var(--kapiuara-warning-bg);
+  color: var(--kapiuara-warning);
+}
+.kapiuara .kapiuara-filterchip--danger .kapiuara-filterchip__count {
+  background: var(--kapiuara-danger-bg);
+  color: var(--kapiuara-danger);
+}
+.kapiuara .kapiuara-filterchip.is-on .kapiuara-filterchip__count {
+  background: var(--kapiuara-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara .kapiuara-filterchip {
+    transition: none;
+  }
+}

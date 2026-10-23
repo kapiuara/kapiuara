@@ -1,4 +1,4 @@
-// Lógica pura del redimensionado por arrastre de CapyTable (sin React ni DOM).
+// Lógica pura del redimensionado por arrastre de KapiuaraTable (sin React ni DOM).
 // Durante el arrastre el ancho "borrador" se pinta por frame sin tocar el estado;
 // el mapa de anchos se confirma UNA vez al soltar (o se descarta al cancelar).
 import {
@@ -6,7 +6,7 @@ import {
   computeStickyOffsets,
   effectiveColumnWidth,
   resizeColumn,
-  type CapyTableColumnWidths
+  type KapiuaraTableColumnWidths
 } from "./tableLogic";
 
 /** Arrastre en curso: dónde empezó y el ancho borrador actual (px enteros, ya acotado). */
@@ -43,9 +43,9 @@ export const moveResizeDrag = (drag: ResizeDrag, clientX: number): ResizeDrag | 
  */
 export const endResizeDrag = (
   drag: ResizeDrag,
-  widths: Readonly<CapyTableColumnWidths>,
+  widths: Readonly<KapiuaraTableColumnWidths>,
   reason: "commit" | "cancel"
-): CapyTableColumnWidths | null => {
+): KapiuaraTableColumnWidths | null => {
   if (reason === "cancel") return null;
   if (drag.width === clampColumnWidth(drag.startWidth, drag.min)) return null;
   return resizeColumn(widths, drag.key, drag.width, 0, drag.min);
@@ -64,7 +64,7 @@ export const needsDraftLeftPaint = (
 /** `left` de las columnas sticky con el ancho borrador de la columna arrastrada. */
 export const draftStickyLefts = (
   columns: ReadonlyArray<{ key: string; sticky?: boolean; width?: number }>,
-  widths: Readonly<CapyTableColumnWidths>,
+  widths: Readonly<KapiuaraTableColumnWidths>,
   key: string,
   width: number,
   startOffset: number

@@ -43,11 +43,11 @@ describe("circleDash", () => {
 
 describe("progressClasses", () => {
   it("default: primary, md, barra", () => {
-    expect(progressClasses()).toBe("capy-progress capy-progress--primary");
+    expect(progressClasses()).toBe("kapiuara-progress kapiuara-progress--primary");
   });
   it("circle, tono, tamaño y className", () => {
     expect(progressClasses({ variant: "circle", tone: "danger", size: "lg", className: "x" })).toBe(
-      "capy-progress capy-progress--circle capy-progress--danger capy-progress--lg x"
+      "kapiuara-progress kapiuara-progress--circle kapiuara-progress--danger kapiuara-progress--lg x"
     );
   });
 });

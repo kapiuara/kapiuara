@@ -1,10 +1,10 @@
-.capy-suave .demo-card {
-  padding: var(--capy-space-8) var(--capy-space-9);
+.kapiuara .demo-card {
+  padding: var(--kapiuara-space-8) var(--kapiuara-space-9);
   display: flex;
   flex-direction: column;
-  gap: var(--capy-space-6);
+  gap: var(--kapiuara-space-6);
   min-width: 0;
 }
-.capy-suave .demo-card > .capy-subtitle {
+.kapiuara .demo-card > .kapiuara-subtitle {
   margin: 0;
 }

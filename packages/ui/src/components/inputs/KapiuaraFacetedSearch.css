@@ -1,0 +1,102 @@
+/* KapiuaraFacetedSearch: campo con chips de filtro + desplegable de facetas (KapiuaraPopover). */
+.kapiuara {
+  .kapiuara-facets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapiuara-space-3);
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--kapiuara-ctl-h);
+    padding: var(--kapiuara-space-2) var(--kapiuara-space-5);
+    border: 1.5px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-md);
+    background: var(--kapiuara-card);
+    color: var(--kapiuara-ink);
+    cursor: text;
+    transition:
+      border-color var(--kapiuara-dur-fast) ease,
+      box-shadow var(--kapiuara-dur-fast) ease;
+  }
+  .kapiuara-facets:focus-within {
+    border-color: var(--kapiuara-primary);
+    box-shadow: var(--kapiuara-ring);
+  }
+  .kapiuara-facets__icon {
+    flex: none;
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-facets__input {
+    flex: 1 1 120px;
+    min-width: 120px;
+    height: calc(var(--kapiuara-ctl-h) - 11px);
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: 600 13px var(--kapiuara-font);
+    color: var(--kapiuara-ink);
+  }
+  .kapiuara-facets__input::placeholder {
+    color: var(--kapiuara-muted-2);
+  }
+  .kapiuara-facets__date {
+    flex: 1 1 160px;
+    min-width: 160px;
+  }
+  .kapiuara-facets__menu {
+    max-height: 260px;
+    padding: var(--kapiuara-space-2);
+  }
+  .kapiuara-facets__opt {
+    display: flex;
+    align-items: center;
+    padding: 9px var(--kapiuara-space-6);
+    border-radius: var(--kapiuara-radius-sm);
+    font-size: var(--kapiuara-fs-base);
+    font-weight: 600;
+    color: var(--kapiuara-ink);
+    cursor: pointer;
+  }
+  .kapiuara-facets__opt--active {
+    background: var(--kapiuara-primary-soft);
+  }
+  .kapiuara-facets__facet {
+    font-weight: 700;
+  }
+  .kapiuara-facets__hint {
+    color: var(--kapiuara-muted);
+    font-size: var(--kapiuara-fs-xs);
+    font-weight: 500;
+  }
+  .kapiuara-facets__count {
+    margin-left: auto;
+    padding-left: var(--kapiuara-space-6);
+    color: var(--kapiuara-muted);
+    font-size: var(--kapiuara-fs-xs);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapiuara-facets__clear {
+    flex: none;
+    margin-left: auto;
+    padding: var(--kapiuara-space-1) var(--kapiuara-space-4);
+    border: 0;
+    border-radius: var(--kapiuara-radius-sm);
+    background: transparent;
+    font: 700 var(--kapiuara-fs-xs) var(--kapiuara-font);
+    color: var(--kapiuara-primary);
+    cursor: pointer;
+  }
+  .kapiuara-facets__clear:hover {
+    background: var(--kapiuara-primary-soft);
+  }
+  .kapiuara-facets__clear:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
+    outline-offset: 2px;
+  }
+  .kapiuara-facets__empty {
+    padding: 9px var(--kapiuara-space-6);
+    font-size: var(--kapiuara-fs-base);
+    color: var(--kapiuara-muted);
+  }
+}

@@ -1,7 +1,7 @@
 // Lógica pura de los badges de navegación (rail, ítems de panel, grupos plegables).
 
 /** Valor de un badge de navegación: un contador o `"dot"` (aviso sin número). */
-export type CapyNavBadgeValue = number | "dot";
+export type KapiuaraNavBadgeValue = number | "dot";
 
 /** Tope por defecto del contador: por encima se muestra "99+". */
 export const NAV_BADGE_MAX = 99;
@@ -9,7 +9,7 @@ export const NAV_BADGE_MAX = 99;
 /** Tope de los paneles (ítems de panel y grupos plegables), que tienen más ancho: "999+". */
 export const NAV_BADGE_PANEL_MAX = 999;
 
-export type CapyNavBadgeView = { kind: "dot" } | { kind: "count"; text: string };
+export type KapiuaraNavBadgeView = { kind: "dot" } | { kind: "count"; text: string };
 
 type ViewOptions = {
   /** Tope visual del contador. */
@@ -26,9 +26,9 @@ const countOf = (value: number, showZero: boolean): number | null => {
 
 /** Qué dibujar: `null` si no hay badge (sin valor, 0 sin `showZero`, negativo o `NaN`). */
 export const navBadgeView = (
-  value: CapyNavBadgeValue | null | undefined,
+  value: KapiuaraNavBadgeValue | null | undefined,
   { max = NAV_BADGE_MAX, showZero = false }: ViewOptions = {}
-): CapyNavBadgeView | null => {
+): KapiuaraNavBadgeView | null => {
   if (value == null) return null;
   if (value === "dot") return { kind: "dot" };
   const n = countOf(value, showZero);
@@ -41,7 +41,7 @@ export const navBadgeView = (
  * `null` si el badge no se dibuja o es un `dot` sin `label` (un punto solo no dice nada a un lector).
  */
 export const navBadgeA11yText = (
-  value: CapyNavBadgeValue | null | undefined,
+  value: KapiuaraNavBadgeValue | null | undefined,
   label?: string,
   { showZero = false }: Pick<ViewOptions, "showZero"> = {}
 ): string | null => {

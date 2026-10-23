@@ -37,15 +37,15 @@ describe("sideDataAttr", () => {
 
 describe("sizeVar", () => {
   it("uses width for left/right and ignores height", () => {
-    expect(sizeVar("right", 400, "30vh", "520px")).toEqual({ name: "--capy-offc-width", value: "400px" });
+    expect(sizeVar("right", 400, "30vh", "520px")).toEqual({ name: "--kapiuara-offc-width", value: "400px" });
     expect(sizeVar("left", undefined, undefined, "520px")).toEqual({
-      name: "--capy-offc-width",
+      name: "--kapiuara-offc-width",
       value: "520px"
     });
   });
   it("uses height for top/bottom and ignores width", () => {
-    expect(sizeVar("top", 999, "40vh", "520px")).toEqual({ name: "--capy-offc-height", value: "40vh" });
-    expect(sizeVar("bottom", 999, 300, "520px")).toEqual({ name: "--capy-offc-height", value: "300px" });
+    expect(sizeVar("top", 999, "40vh", "520px")).toEqual({ name: "--kapiuara-offc-height", value: "40vh" });
+    expect(sizeVar("bottom", 999, 300, "520px")).toEqual({ name: "--kapiuara-offc-height", value: "300px" });
     expect(sizeVar("bottom", 999, undefined, "520px").value).toBe(DEFAULT_OFFCANVAS_HEIGHT);
   });
 });

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within, act } from "@testing-library/react";
-import { CapyDialogHost } from "@capy/ui";
-import { renderSuave } from "../../../../src/test/renderSuave";
+import { KapiuaraDialogHost } from "@kapiuara/ui";
+import { renderKapiuara } from "../../../../src/test/renderKapiuara";
 import { renderScreen } from "../index";
 import { TRAMITES_SEED, transicionesDe } from "../../mock/tramites";
 import { resetTramitesStore, setFailNextRequest, setSimulateError } from "./store";
@@ -9,12 +9,12 @@ import { resetTramitesStore, setFailNextRequest, setSimulateError } from "./stor
 const ctx = { go: vi.fn(), railToggle: null };
 const mount = (section: string, param = "") => {
   const s = renderScreen(section, param, ctx);
-  return renderSuave(
+  return renderKapiuara(
     <>
       {s.panel}
       {s.content}
       {s.overlays}
-      <CapyDialogHost />
+      <KapiuaraDialogHost />
     </>
   );
 };

@@ -1,29 +1,29 @@
 import { useState } from "react";
 import { SearchX, ChevronLeft, Copy, FileDown, FolderPlus, Forward, Ban, MoreHorizontal } from "lucide-react";
 import {
-  CapyAlert,
-  CapyEmpty,
-  CapyButton,
-  CapyDescriptionList,
-  CapyField,
-  CapyInput,
-  CapyMenuButton,
-  CapyModal,
-  CapyProgress,
-  CapySelect,
-  CapySteps,
-  CapyTabPanel,
-  CapyTabs,
-  CapyTag,
-  CapyTextarea,
-  capyConfirm,
-  capyLoading,
-  capyToast,
+  KapiuaraAlert,
+  KapiuaraEmpty,
+  KapiuaraButton,
+  KapiuaraDescriptionList,
+  KapiuaraField,
+  KapiuaraInput,
+  KapiuaraMenuButton,
+  KapiuaraModal,
+  KapiuaraProgress,
+  KapiuaraSelect,
+  KapiuaraSteps,
+  KapiuaraTabPanel,
+  KapiuaraTabs,
+  KapiuaraTag,
+  KapiuaraTextarea,
+  kapiuaraConfirm,
+  kapiuaraLoading,
+  kapiuaraToast,
   downloadBlob,
   formatRelativeTime,
-  type CapyStep,
-  type CapyTabItem
-} from "@capy/ui";
+  type KapiuaraStep,
+  type KapiuaraTabItem
+} from "@kapiuara/ui";
 import {
   AREAS,
   ROL_LABEL,
@@ -56,7 +56,7 @@ const Pasos = ({ t }: { t: Tramite }) => {
   const hecho = recorridoHasta(t.tipo, t.estado);
   const resto = isFinal(t) ? [] : TIPOS[t.tipo].camino.filter((s) => !hecho.includes(s));
   const actual = estadoDef(t.tipo, t.estado);
-  const steps: CapyStep[] = [...hecho, ...resto].map((s) => {
+  const steps: KapiuaraStep[] = [...hecho, ...resto].map((s) => {
     const e = estadoDef(t.tipo, s);
     const status =
       s !== t.estado || !actual.final ? null : actual.outcome === "rejected" ? "error" : "complete";
@@ -67,7 +67,7 @@ const Pasos = ({ t }: { t: Tramite }) => {
       ...(status ? { status } : {})
     };
   });
-  return <CapySteps aria-label="Pasos del circuito" steps={steps} current={t.estado} size="sm" />;
+  return <KapiuaraSteps aria-label="Pasos del circuito" steps={steps} current={t.estado} size="sm" />;
 };
 
 /** Pantalla Trámites · detalle: contenido, documentos, actividad y firmas, con acciones del circuito. */
@@ -83,7 +83,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
 
   const ejecutar = async (tr: Transicion, motivo?: string) => {
     const destino = estadoDef(t.tipo, tr.to);
-    const ok = await capyConfirm({
+    const ok = await kapiuaraConfirm({
       title: `¿${tr.label}?`,
       message: `${t.numero} pasa de «${def.label}» a «${destino.label}».${motivo ? ` Motivo: ${motivo}` : ""}`,
       variant: tr.variant === "danger" ? "danger" : tr.variant === "warning" ? "warning" : "question",
@@ -92,11 +92,11 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
     });
     if (!ok) return false;
     changeEstado(t.id, tr.to, motivo);
-    capyToast.success(`${t.numero}: ${destino.label}`);
+    kapiuaraToast.success(`${t.numero}: ${destino.label}`);
     return true;
   };
 
-  const tabs: CapyTabItem<Tab>[] = [
+  const tabs: KapiuaraTabItem<Tab>[] = [
     { id: "contenido", label: "Contenido" },
     { id: "documentos", label: "Documentos", count: t.adjuntos.length },
     { id: "actividad", label: "Actividad", count: t.eventos.length + t.comentarios.length },
@@ -120,18 +120,18 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
     <div className="scr trm">
       <div className="scr__head">
         <div className="trm-detail__title">
-          <div className="scr__crumb capy-breadcrumb">
-            <button type="button" className="capy-link" onClick={() => go(TRAMITES_SECTIONS.listado)}>
+          <div className="scr__crumb kapiuara-breadcrumb">
+            <button type="button" className="kapiuara-link" onClick={() => go(TRAMITES_SECTIONS.listado)}>
               <ChevronLeft size={14} strokeWidth={2.2} aria-hidden /> Trámites
             </button>
             · <b>{t.numero}</b>
           </div>
-          <h1 className="capy-title">{t.asunto}</h1>
+          <h1 className="kapiuara-title">{t.asunto}</h1>
           <div className="trm-tags">
             <span className="trm-num">{t.numero}</span>
             <EstadoBadge t={t} />
             <DemoradoTag t={t} />
-            <CapyTag size="sm">{TIPOS[t.tipo].categoria}</CapyTag>
+            <KapiuaraTag size="sm">{TIPOS[t.tipo].categoria}</KapiuaraTag>
           </div>
         </div>
       </div>
@@ -139,7 +139,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
       <div className="trm-detail">
         <div className="trm-detail__main">
           <div className="trm-scroll-x">
-            <CapyTabs<Tab>
+            <KapiuaraTabs<Tab>
               tabs={tabs}
               value={tab}
               onChange={setTab}
@@ -147,25 +147,25 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
               aria-label="Secciones del trámite"
             />
           </div>
-          <CapyTabPanel idBase={TABS_ID} tabId="contenido" active={tab === "contenido"}>
+          <KapiuaraTabPanel idBase={TABS_ID} tabId="contenido" active={tab === "contenido"}>
             <ContenidoTab t={t} />
-          </CapyTabPanel>
-          <CapyTabPanel idBase={TABS_ID} tabId="documentos" active={tab === "documentos"}>
+          </KapiuaraTabPanel>
+          <KapiuaraTabPanel idBase={TABS_ID} tabId="documentos" active={tab === "documentos"}>
             <DocumentosTab t={t} />
-          </CapyTabPanel>
-          <CapyTabPanel idBase={TABS_ID} tabId="actividad" active={tab === "actividad"}>
+          </KapiuaraTabPanel>
+          <KapiuaraTabPanel idBase={TABS_ID} tabId="actividad" active={tab === "actividad"}>
             <ActividadTab t={t} />
-          </CapyTabPanel>
-          <CapyTabPanel idBase={TABS_ID} tabId="firmas" active={tab === "firmas"}>
+          </KapiuaraTabPanel>
+          <KapiuaraTabPanel idBase={TABS_ID} tabId="firmas" active={tab === "firmas"}>
             <FirmasTab t={t} />
-          </CapyTabPanel>
+          </KapiuaraTabPanel>
         </div>
 
         <aside className="trm-detail__aside" aria-label="Acciones y datos clave">
-          <section className="capy-card trm-section">
+          <section className="kapiuara-card trm-section">
             <div className="trm-section__head">
               <h2 className="trm-h2">Acciones</h2>
-              <CapyMenuButton
+              <KapiuaraMenuButton
                 label="Más"
                 variant="ghost"
                 icon={<MoreHorizontal size={16} />}
@@ -176,7 +176,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                     icon: <Copy size={15} />,
                     onClick: () => {
                       void navigator.clipboard?.writeText(t.numero).catch(() => undefined);
-                      capyToast.info(`${t.numero} copiado`);
+                      kapiuaraToast.info(`${t.numero} copiado`);
                     }
                   },
                   {
@@ -190,7 +190,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                     icon: <FolderPlus size={15} />,
                     onClick: () => {
                       addToCarpeta("Urgentes", [t.id]);
-                      capyToast.success("Agregado a «Urgentes»");
+                      kapiuaraToast.success("Agregado a «Urgentes»");
                     }
                   },
                   { sep: true },
@@ -207,34 +207,34 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
             {transiciones.length ? (
               <div className="trm-actions">
                 {transiciones.map((tr) => (
-                  <CapyButton
+                  <KapiuaraButton
                     key={tr.to}
                     variant={tr.variant}
                     onClick={() => (tr.motivo ? setMotivoDe(tr) : void ejecutar(tr))}
                   >
                     {tr.label}
-                  </CapyButton>
+                  </KapiuaraButton>
                 ))}
               </div>
             ) : (
-              <CapyAlert variant="success" title="Trámite finalizado">
+              <KapiuaraAlert variant="success" title="Trámite finalizado">
                 Quedó «{def.label}». Ya no admite cambios de estado.
-              </CapyAlert>
+              </KapiuaraAlert>
             )}
             {!isFinal(t) && (
-              <CapyButton
+              <KapiuaraButton
                 variant="outline-primary"
                 icon={<Forward size={15} />}
                 onClick={() => setDerivarOpen(true)}
               >
                 Derivar a área
-              </CapyButton>
+              </KapiuaraButton>
             )}
           </section>
 
-          <section className="capy-card trm-section">
+          <section className="kapiuara-card trm-section">
             <h2 className="trm-h2">Datos clave</h2>
-            <CapyDescriptionList
+            <KapiuaraDescriptionList
               items={[
                 { label: "Área actual", value: t.area },
                 { label: "Plazo", value: plazoTexto(t) },
@@ -247,7 +247,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
               ]}
             />
             {plazo !== undefined && !def.final && (
-              <CapyProgress
+              <KapiuaraProgress
                 value={Math.min(100, Math.round((dias / plazo) * 100))}
                 tone={demorado ? "danger" : dias >= plazo - 1 ? "warning" : "primary"}
                 size="sm"
@@ -257,7 +257,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
             )}
           </section>
 
-          <section className="capy-card trm-section">
+          <section className="kapiuara-card trm-section">
             <h2 className="trm-h2">Pasos del circuito</h2>
             <Pasos t={t} />
           </section>
@@ -304,21 +304,21 @@ const MotivoModal = ({
     setTried(false);
   };
   return (
-    <CapyModal
+    <KapiuaraModal
       open={tr !== null}
       onClose={close}
       title={tr?.label ?? ""}
       subtitle={t.numero}
       footer={
         <>
-          <CapyButton onClick={close}>Cancelar</CapyButton>
-          <CapyButton variant={tr?.variant ?? "primary"} onClick={submit}>
+          <KapiuaraButton onClick={close}>Cancelar</KapiuaraButton>
+          <KapiuaraButton variant={tr?.variant ?? "primary"} onClick={submit}>
             Continuar
-          </CapyButton>
+          </KapiuaraButton>
         </>
       }
     >
-      <CapyTextarea
+      <KapiuaraTextarea
         label="Motivo"
         required
         autosize
@@ -327,7 +327,7 @@ const MotivoModal = ({
         onChange={(e) => setMotivo(e.target.value)}
         {...(tried && !motivo.trim() ? { status: "err" as const, help: "El motivo es obligatorio" } : {})}
       />
-    </CapyModal>
+    </KapiuaraModal>
   );
 };
 
@@ -344,42 +344,42 @@ const DerivarModal = ({ t, open, onClose }: { t: Tramite; open: boolean; onClose
   const submit = async () => {
     setTried(true);
     if (!destino) return;
-    await capyLoading.run(mockDelay(800), "Derivando…");
+    await kapiuaraLoading.run(mockDelay(800), "Derivando…");
     derivar(t.id, destino, motivo.trim());
-    capyToast.success(`Derivado a ${destino}`);
+    kapiuaraToast.success(`Derivado a ${destino}`);
     close();
   };
   return (
-    <CapyModal
+    <KapiuaraModal
       open={open}
       onClose={close}
       title="Derivar a área"
       subtitle={`${t.numero} · ${t.asunto}`}
       footer={
         <>
-          <CapyButton onClick={close}>Cancelar</CapyButton>
-          <CapyButton variant="primary" icon={<Forward size={15} />} onClick={() => void submit()}>
+          <KapiuaraButton onClick={close}>Cancelar</KapiuaraButton>
+          <KapiuaraButton variant="primary" icon={<Forward size={15} />} onClick={() => void submit()}>
             Derivar
-          </CapyButton>
+          </KapiuaraButton>
         </>
       }
     >
       <div className="trm-form trm-form--single">
-        <CapyInput label="Desde" value={t.area} readOnly />
-        <CapyField
+        <KapiuaraInput label="Desde" value={t.area} readOnly />
+        <KapiuaraField
           label="Área destino"
           required
           {...(tried && !destino
             ? { status: "err" as const, help: "Elige el área que recibe el trámite" }
             : {})}
         >
-          <CapySelect
+          <KapiuaraSelect
             options={AREAS.filter((a) => a !== t.area).map((a) => ({ value: a, label: a }))}
             value={destino}
             onChange={(v) => setDestino((v as Area | null) ?? null)}
           />
-        </CapyField>
-        <CapyTextarea
+        </KapiuaraField>
+        <KapiuaraTextarea
           label="Motivo del pase"
           autosize
           placeholder="Opcional: queda en la actividad"
@@ -387,7 +387,7 @@ const DerivarModal = ({ t, open, onClose }: { t: Tramite; open: boolean; onClose
           onChange={(e) => setMotivo(e.target.value)}
         />
       </div>
-    </CapyModal>
+    </KapiuaraModal>
   );
 };
 
@@ -398,14 +398,14 @@ export const TramiteDetailRoute = ({ id, ctx }: { id: string; ctx: ScreenCtx }) 
   if (!t)
     return (
       <div className="scr trm">
-        <CapyEmpty
+        <KapiuaraEmpty
           icon={<SearchX size={28} strokeWidth={1.6} />}
           title="No encontramos ese trámite"
           description={`No hay ningún trámite con el identificador «${id}».`}
           action={
-            <CapyButton onClick={() => ctx.go(SCREEN_GROUP, TRAMITES_SECTIONS.listado)}>
+            <KapiuaraButton onClick={() => ctx.go(SCREEN_GROUP, TRAMITES_SECTIONS.listado)}>
               Ir al listado
-            </CapyButton>
+            </KapiuaraButton>
           }
         />
       </div>

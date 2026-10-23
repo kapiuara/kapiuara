@@ -1,9 +1,9 @@
 /** Lado del ancla donde se abre el popover. */
-export type CapyPopoverSide = "top" | "bottom" | "left" | "right";
+export type KapiuaraPopoverSide = "top" | "bottom" | "left" | "right";
 /** Alineación en el eje cruzado: inicio, centro o fin del ancla. */
-export type CapyPopoverAlign = "start" | "center" | "end";
+export type KapiuaraPopoverAlign = "start" | "center" | "end";
 
-export type CapyPopoverRect = {
+export type KapiuaraPopoverRect = {
   top: number;
   bottom: number;
   left: number;
@@ -11,11 +11,11 @@ export type CapyPopoverRect = {
   width: number;
   height: number;
 };
-export type CapyPopoverSize = { width: number; height: number };
+export type KapiuaraPopoverSize = { width: number; height: number };
 /** Ancla puntual (p. ej. la posición del click derecho). */
-export type CapyPopoverPoint = { x: number; y: number };
+export type KapiuaraPopoverPoint = { x: number; y: number };
 /** Rect, punto o `null` (sin ancla: se usa `fallback`). */
-export type CapyPopoverAnchor = CapyPopoverRect | CapyPopoverPoint | null;
+export type KapiuaraPopoverAnchor = KapiuaraPopoverRect | KapiuaraPopoverPoint | null;
 
 /**
  * Cuándo da vuelta al lado opuesto en el eje principal:
@@ -23,7 +23,7 @@ export type CapyPopoverAnchor = CapyPopoverRect | CapyPopoverPoint | null;
  * - `"if-overflow"`: siempre que no entre, sin mirar el otro lado ni si está medido.
  * - `false`: nunca.
  */
-export type CapyPopoverFlip = "auto" | "if-overflow" | false;
+export type KapiuaraPopoverFlip = "auto" | "if-overflow" | false;
 
 /**
  * Ancho del popover:
@@ -32,19 +32,19 @@ export type CapyPopoverFlip = "auto" | "if-overflow" | false;
  * - `"min-anchor"`: al menos el del ancla (salida `minWidth`).
  * - `{ max }`: fijo, `max` acotado al viewport menos los márgenes (salida `width`).
  */
-export type CapyPopoverWidth = "content" | "anchor" | "min-anchor" | { max: number };
+export type KapiuaraPopoverWidth = "content" | "anchor" | "min-anchor" | { max: number };
 
-export type CapyPlacePopoverOptions = {
+export type KapiuaraPlacePopoverOptions = {
   /** Lado preferido. Default `"bottom"`. */
-  side?: CapyPopoverSide;
+  side?: KapiuaraPopoverSide;
   /** Default `"start"`. `"auto"` elige inicio o fin del ancla según el lugar (menús de acciones). */
-  align?: CapyPopoverAlign | "auto";
+  align?: KapiuaraPopoverAlign | "auto";
   /** Separación (px) entre ancla y popover. Default `6`. */
   offset?: number;
   /** Margen mínimo (px) al borde del viewport en el eje cruzado. Default `8`. */
   margin?: number;
   /** Default `"auto"`. */
-  flip?: CapyPopoverFlip;
+  flip?: KapiuaraPopoverFlip;
   /**
    * Acotar al viewport con `margin`: `true` sólo el eje cruzado (default), `"both"` también el
    * principal, `false` nada.
@@ -53,18 +53,18 @@ export type CapyPlacePopoverOptions = {
   /** Piso (px) de la posición hacia arriba/izquierda en el eje principal. Default `0`. */
   mainMin?: number;
   /** Default `"content"`. */
-  width?: CapyPopoverWidth;
+  width?: KapiuaraPopoverWidth;
   /** Dirección del texto: en `"rtl"` el inicio/fin horizontal se espeja. Default `"ltr"`. */
   dir?: "ltr" | "rtl";
   /** Esquina donde va el popover sin ancla (`null`). Default `{ x: margin, y: margin }`. */
-  fallback?: CapyPopoverPoint;
+  fallback?: KapiuaraPopoverPoint;
 };
 
-export type CapyPopoverPlacement = {
+export type KapiuaraPopoverPlacement = {
   top: number;
   left: number;
-  side: CapyPopoverSide;
-  align: CapyPopoverAlign;
+  side: KapiuaraPopoverSide;
+  align: KapiuaraPopoverAlign;
   /** Centro horizontal del popover (para CSS que centra con `translateX(-50%)`). */
   centerX: number;
   /** Con `width: "anchor"` o `{ max }`. */
@@ -73,7 +73,7 @@ export type CapyPopoverPlacement = {
   minWidth?: number;
 };
 
-const OPPOSITE: Record<CapyPopoverSide, CapyPopoverSide> = {
+const OPPOSITE: Record<KapiuaraPopoverSide, KapiuaraPopoverSide> = {
   top: "bottom",
   bottom: "top",
   left: "right",
@@ -90,7 +90,7 @@ export const shiftIntoView = (value: number, size: number, viewport: number, mar
  * Normaliza un ancla a rect (un punto es un rect de 0×0). Se distingue por `top`: un `DOMRect`
  * también trae `x`/`y`, pero es un rect.
  */
-const toRect = (anchor: CapyPopoverRect | CapyPopoverPoint): CapyPopoverRect =>
+const toRect = (anchor: KapiuaraPopoverRect | KapiuaraPopoverPoint): KapiuaraPopoverRect =>
   "top" in anchor
     ? anchor
     : { top: anchor.y, bottom: anchor.y, left: anchor.x, right: anchor.x, width: 0, height: 0 };
@@ -99,7 +99,7 @@ const toRect = (anchor: CapyPopoverRect | CapyPopoverPoint): CapyPopoverRect =>
 const safeWidth = (w: number) => (Number.isFinite(w) && w > 0 ? w : 0);
 
 /** Espacio libre del ancla al borde del viewport en ese lado. */
-const roomOn = (side: CapyPopoverSide, a: CapyPopoverRect, vp: CapyPopoverSize) =>
+const roomOn = (side: KapiuaraPopoverSide, a: KapiuaraPopoverRect, vp: KapiuaraPopoverSize) =>
   side === "bottom"
     ? vp.height - a.bottom
     : side === "top"
@@ -108,7 +108,13 @@ const roomOn = (side: CapyPopoverSide, a: CapyPopoverRect, vp: CapyPopoverSize) 
         ? vp.width - a.right
         : a.left;
 
-const shouldFlip = (flip: CapyPopoverFlip, main: number, offset: number, room: number, opposite: number) =>
+const shouldFlip = (
+  flip: KapiuaraPopoverFlip,
+  main: number,
+  offset: number,
+  room: number,
+  opposite: number
+) =>
   flip === "auto"
     ? main > 0 && main + offset > room && opposite > room
     : flip === "if-overflow"
@@ -126,7 +132,8 @@ const autoAlign = (start: number, length: number, size: number, viewport: number
   return (overflowsEnd || inSecondHalf) && !overflowsStartWhenEnd ? "end" : "start";
 };
 
-const mirror = (a: CapyPopoverAlign): CapyPopoverAlign => (a === "start" ? "end" : a === "end" ? "start" : a);
+const mirror = (a: KapiuaraPopoverAlign): KapiuaraPopoverAlign =>
+  a === "start" ? "end" : a === "end" ? "start" : a;
 
 /**
  * Motor único de posicionamiento (coordenadas de viewport, `position: fixed`) de un elemento
@@ -135,9 +142,9 @@ const mirror = (a: CapyPopoverAlign): CapyPopoverAlign => (a === "start" ? "end"
  * `margin` (`shift`). Puro: el tamaño puede venir medido o estimado.
  */
 export function placePopover(
-  anchor: CapyPopoverAnchor,
-  popover: CapyPopoverSize,
-  viewport: CapyPopoverSize,
+  anchor: KapiuaraPopoverAnchor,
+  popover: KapiuaraPopoverSize,
+  viewport: KapiuaraPopoverSize,
   {
     side = "bottom",
     align = "start",
@@ -149,8 +156,8 @@ export function placePopover(
     width: widthMode = "content",
     dir = "ltr",
     fallback = { x: margin, y: margin }
-  }: CapyPlacePopoverOptions = {}
-): CapyPopoverPlacement {
+  }: KapiuaraPlacePopoverOptions = {}
+): KapiuaraPopoverPlacement {
   const rect = anchor ? toRect(anchor) : null;
   const vertical = side === "top" || side === "bottom";
 
@@ -173,7 +180,7 @@ export function placePopover(
   let final = side;
   let mainPos: number;
   let cross: number;
-  let resolved: CapyPopoverAlign;
+  let resolved: KapiuaraPopoverAlign;
   if (!rect) {
     // Sin ancla: en la esquina `fallback`, sin offset ni vuelta.
     mainPos = vertical ? fallback.y : fallback.x;
@@ -216,7 +223,7 @@ export function placePopover(
 
   const top = vertical ? mainPos : crossPos;
   const left = vertical ? crossPos : mainPos;
-  const out: CapyPopoverPlacement = {
+  const out: KapiuaraPopoverPlacement = {
     top,
     left,
     side: final,
@@ -229,7 +236,10 @@ export function placePopover(
 }
 
 /** ¿Dos ubicaciones son iguales? (guarda de igualdad para no re-renderizar en loop). */
-export const samePlacement = (a: CapyPopoverPlacement | null, b: CapyPopoverPlacement | null): boolean =>
+export const samePlacement = (
+  a: KapiuaraPopoverPlacement | null,
+  b: KapiuaraPopoverPlacement | null
+): boolean =>
   a === b ||
   (!!a &&
     !!b &&

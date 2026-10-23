@@ -1,11 +1,11 @@
-// Props reference extractor: reads the TypeScript source of @capy/ui and returns, for every exported
-// `Capy*` component, its own props (type text, required, default, JSDoc, @deprecated) plus a one-line
+// Props reference extractor: reads the TypeScript source of @kapiuara/ui and returns, for every exported
+// `Kapiuara*` component, its own props (type text, required, default, JSDoc, @deprecated) plus a one-line
 // summary of the native attributes it passes through. Consumed by the demo through a Vite virtual
 // module (see vite.demo.config.ts), so nothing generated is committed.
 import { relative } from "node:path";
 import ts from "typescript";
 
-const COMPONENT_NAME = /^Capy[A-Z]/;
+const COMPONENT_NAME = /^Kapiuara[A-Z]/;
 
 /** Options for in-memory fixtures and the fallback when no tsconfig is given. */
 const DEFAULT_OPTIONS = {
@@ -229,7 +229,7 @@ const componentProps = (program, checker, signatures, impl) => {
 };
 
 /**
- * Documents every exported `Capy*` component reachable from `entryFile`.
+ * Documents every exported `Kapiuara*` component reachable from `entryFile`.
  * Returns `{ components: [{ name, description, deprecated, file, props, native }] }` sorted by name;
  * `file` is relative to `root`.
  */

@@ -1,0 +1,117 @@
+/* KapiuaraAnnotation: término resaltado inline con info al hover/foco. */
+.kapiuara {
+  .kapiuara-annotation {
+    --kapiuara-annotation-color: var(--kapiuara-primary);
+    position: relative;
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--kapiuara-annotation-color);
+    border-radius: 3px;
+    /* Señala "pasa el mouse que hay más info" (estándar web), no el cursor de texto.
+       El modo --clickable lo pisa más abajo con `pointer`. */
+    cursor: help;
+  }
+  .kapiuara-annotation--primary {
+    --kapiuara-annotation-color: var(--kapiuara-primary);
+  }
+  .kapiuara-annotation--info {
+    --kapiuara-annotation-color: var(--kapiuara-info);
+  }
+  .kapiuara-annotation--warning {
+    --kapiuara-annotation-color: var(--kapiuara-warning);
+  }
+  .kapiuara-annotation--neutral {
+    --kapiuara-annotation-color: var(--kapiuara-muted);
+  }
+  .kapiuara-annotation--dotted {
+    text-decoration-style: dotted;
+  }
+  .kapiuara-annotation--solid {
+    text-decoration-style: solid;
+  }
+  .kapiuara-annotation--none {
+    text-decoration-line: none;
+  }
+  .kapiuara-annotation--clickable {
+    cursor: pointer;
+  }
+  .kapiuara-annotation:hover,
+  .kapiuara-annotation:focus-visible {
+    background: color-mix(in srgb, var(--kapiuara-annotation-color) 12%, transparent);
+  }
+  .kapiuara-annotation:focus-visible {
+    outline: 2px solid var(--kapiuara-annotation-color);
+    outline-offset: 2px;
+  }
+
+  /* Tooltip simple (KapiuaraTooltip): suma el foco por teclado y el cierre con Escape. */
+  .kapiuara-annotation:focus-visible + .kapiuara-tip__bubble {
+    opacity: 1;
+  }
+  .kapiuara-annotation[data-dismissed] + .kapiuara-tip__bubble {
+    opacity: 0 !important;
+  }
+
+  /* Popover portaleado a .kapiuara, position fixed con coordenadas de viewport */
+  .kapiuara-annotation-wrap {
+    position: relative;
+    display: inline;
+  }
+  .kapiuara-annotation__pop {
+    position: fixed;
+    z-index: var(--kapiuara-z-popover, 1800);
+    width: max-content;
+    max-width: min(320px, 80vw);
+    padding: var(--kapiuara-space-5) var(--kapiuara-space-6);
+    border: 1px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-lg);
+    background: var(--kapiuara-surface);
+    color: var(--kapiuara-ink);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    box-shadow: var(--kapiuara-shadow-pop);
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: kapiuara-annotation-in var(--kapiuara-dur-fast) ease-out;
+  }
+  .kapiuara-annotation__pop[data-interactive] {
+    pointer-events: auto;
+    user-select: text;
+    cursor: auto;
+    outline: none;
+  }
+  .kapiuara-annotation__title {
+    display: block;
+    margin-bottom: var(--kapiuara-space-1);
+    font-weight: 600;
+  }
+  .kapiuara-annotation__body {
+    display: block;
+  }
+}
+
+@keyframes kapiuara-annotation-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara .kapiuara-annotation__pop {
+    animation: none;
+  }
+}

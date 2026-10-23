@@ -1,50 +1,50 @@
-/* CapyTextarea · CapySlider · CapyNumberStepper · CapyRating · CapyCheckCard radio · CapyInput shortcut — only what is not in suave.css. */
-.capy-suave {
+/* KapiuaraTextarea · KapiuaraSlider · KapiuaraNumberStepper · KapiuaraRating · KapiuaraCheckCard radio · KapiuaraInput shortcut — only what is not in kapiuara.css. */
+.kapiuara {
   /* ---------- Textarea ---------- */
-  .capy-textarea {
+  .kapiuara-textarea {
     min-height: 76px;
   }
-  .capy-textarea--auto {
+  .kapiuara-textarea--auto {
     resize: none;
     overflow-y: hidden;
   }
 
   /* ---------- Slider ---------- */
-  .capy-slider {
-    --capy-slider-tone: var(--capy-primary);
+  .kapiuara-slider {
+    --kapiuara-slider-tone: var(--kapiuara-primary);
     display: flex;
     flex-direction: column;
-    gap: var(--capy-space-4);
+    gap: var(--kapiuara-space-4);
     width: 100%;
     max-width: 340px;
   }
-  .capy-slider--success {
-    --capy-slider-tone: var(--capy-success);
+  .kapiuara-slider--success {
+    --kapiuara-slider-tone: var(--kapiuara-success);
   }
-  .capy-slider--warning {
-    --capy-slider-tone: var(--capy-warning);
+  .kapiuara-slider--warning {
+    --kapiuara-slider-tone: var(--kapiuara-warning);
   }
-  .capy-slider--danger {
-    --capy-slider-tone: var(--capy-danger);
+  .kapiuara-slider--danger {
+    --kapiuara-slider-tone: var(--kapiuara-danger);
   }
-  .capy-slider__head {
+  .kapiuara-slider__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--capy-space-6);
+    gap: var(--kapiuara-space-6);
   }
-  .capy-slider__head > label {
+  .kapiuara-slider__head > label {
     font-weight: 700;
-    font-size: var(--capy-fs-sm);
-    color: var(--capy-ink-2);
+    font-size: var(--kapiuara-fs-sm);
+    color: var(--kapiuara-ink-2);
   }
-  .capy-slider__value {
+  .kapiuara-slider__value {
     margin-left: auto;
-    font: 700 12.5px var(--capy-font);
-    color: var(--capy-slider-tone);
+    font: 700 12.5px var(--kapiuara-font);
+    color: var(--kapiuara-slider-tone);
     font-variant-numeric: tabular-nums;
   }
-  .capy-slider__input {
+  .kapiuara-slider__input {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
@@ -54,206 +54,206 @@
     cursor: pointer;
     outline: none;
   }
-  .capy-slider__input::-webkit-slider-runnable-track {
+  .kapiuara-slider__input::-webkit-slider-runnable-track {
     height: 6px;
-    border-radius: var(--capy-radius-pill);
+    border-radius: var(--kapiuara-radius-pill);
     background: linear-gradient(
       to right,
-      var(--capy-slider-tone) var(--capy-slider-pct, 0%),
-      var(--capy-border) var(--capy-slider-pct, 0%)
+      var(--kapiuara-slider-tone) var(--kapiuara-slider-pct, 0%),
+      var(--kapiuara-border) var(--kapiuara-slider-pct, 0%)
     );
   }
-  .capy-slider__input::-moz-range-track {
+  .kapiuara-slider__input::-moz-range-track {
     height: 6px;
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-border);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-border);
   }
-  .capy-slider__input::-moz-range-progress {
+  .kapiuara-slider__input::-moz-range-progress {
     height: 6px;
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-slider-tone);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-slider-tone);
   }
-  .capy-slider__input::-webkit-slider-thumb {
+  .kapiuara-slider__input::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 18px;
     height: 18px;
     margin-top: -6px; /* centers the 18px thumb on the 6px track */
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-card);
-    border: 2.5px solid var(--capy-slider-tone);
-    box-shadow: var(--capy-shadow-knob);
-    transition: box-shadow var(--capy-dur-fast) ease;
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-card);
+    border: 2.5px solid var(--kapiuara-slider-tone);
+    box-shadow: var(--kapiuara-shadow-knob);
+    transition: box-shadow var(--kapiuara-dur-fast) ease;
   }
-  .capy-slider__input::-moz-range-thumb {
+  .kapiuara-slider__input::-moz-range-thumb {
     width: 13px;
     height: 13px;
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-card);
-    border: 2.5px solid var(--capy-slider-tone);
-    box-shadow: var(--capy-shadow-knob);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-card);
+    border: 2.5px solid var(--kapiuara-slider-tone);
+    box-shadow: var(--kapiuara-shadow-knob);
   }
-  .capy-slider__input:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--capy-slider-tone) 22%, transparent);
+  .kapiuara-slider__input:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kapiuara-slider-tone) 22%, transparent);
   }
-  .capy-slider__input:focus-visible::-moz-range-thumb {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--capy-slider-tone) 22%, transparent);
+  .kapiuara-slider__input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kapiuara-slider-tone) 22%, transparent);
   }
-  .capy-slider--disabled .capy-slider__input {
+  .kapiuara-slider--disabled .kapiuara-slider__input {
     cursor: not-allowed;
     opacity: 0.5;
   }
 
   /* ---------- Number stepper ---------- */
-  .capy-stepper {
-    --capy-stepper-h: var(--capy-ctl-h);
+  .kapiuara-stepper {
+    --kapiuara-stepper-h: var(--kapiuara-ctl-h);
     display: inline-flex;
     align-items: center;
-    gap: var(--capy-space-3);
+    gap: var(--kapiuara-space-3);
   }
-  .capy-stepper--sm {
-    --capy-stepper-h: var(--capy-ctl-h-sm);
+  .kapiuara-stepper--sm {
+    --kapiuara-stepper-h: var(--kapiuara-ctl-h-sm);
   }
-  .capy-stepper--lg {
-    --capy-stepper-h: var(--capy-ctl-h-lg);
+  .kapiuara-stepper--lg {
+    --kapiuara-stepper-h: var(--kapiuara-ctl-h-lg);
   }
-  .capy-stepper__input.capy-input--num {
+  .kapiuara-stepper__input.kapiuara-input--num {
     width: 64px;
   }
-  .capy-stepper__btn {
+  .kapiuara-stepper__btn {
     flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--capy-stepper-h);
-    height: var(--capy-stepper-h);
+    width: var(--kapiuara-stepper-h);
+    height: var(--kapiuara-stepper-h);
     padding: 0;
-    background: var(--capy-card);
-    color: var(--capy-ink-2);
-    border: 1.5px solid var(--capy-border);
-    border-radius: var(--capy-radius-md);
+    background: var(--kapiuara-card);
+    color: var(--kapiuara-ink-2);
+    border: 1.5px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-md);
     cursor: pointer;
     transition:
       transform 0.08s ease,
-      background var(--capy-dur-fast) ease,
-      color var(--capy-dur-fast) ease,
-      border-color var(--capy-dur-fast) ease;
+      background var(--kapiuara-dur-fast) ease,
+      color var(--kapiuara-dur-fast) ease,
+      border-color var(--kapiuara-dur-fast) ease;
   }
-  .capy-stepper--sm .capy-stepper__btn {
-    border-radius: var(--capy-radius-sm);
+  .kapiuara-stepper--sm .kapiuara-stepper__btn {
+    border-radius: var(--kapiuara-radius-sm);
   }
-  .capy-stepper__btn:hover:not(:disabled) {
-    background: var(--capy-primary-soft);
-    color: var(--capy-primary-ink);
-    border-color: var(--capy-primary-border);
+  .kapiuara-stepper__btn:hover:not(:disabled) {
+    background: var(--kapiuara-primary-soft);
+    color: var(--kapiuara-primary-ink);
+    border-color: var(--kapiuara-primary-border);
   }
-  .capy-stepper__btn:active:not(:disabled) {
+  .kapiuara-stepper__btn:active:not(:disabled) {
     transform: scale(0.95);
   }
-  .capy-stepper__btn:focus-visible {
-    outline: 2px solid var(--capy-primary);
+  .kapiuara-stepper__btn:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
     outline-offset: 2px;
   }
-  .capy-stepper__btn:disabled {
-    background: var(--capy-soft);
-    color: var(--capy-muted-2);
+  .kapiuara-stepper__btn:disabled {
+    background: var(--kapiuara-soft);
+    color: var(--kapiuara-muted-2);
     cursor: not-allowed;
   }
 
   /* ---------- Rating ---------- */
-  .capy-rating {
-    --capy-rating-on: var(--capy-warning);
+  .kapiuara-rating {
+    --kapiuara-rating-on: var(--kapiuara-warning);
     display: inline-flex;
     align-items: center;
-    gap: var(--capy-space-1);
-    color: var(--capy-muted-2);
-    border-radius: var(--capy-radius-sm);
+    gap: var(--kapiuara-space-1);
+    color: var(--kapiuara-muted-2);
+    border-radius: var(--kapiuara-radius-sm);
     vertical-align: middle;
   }
-  .capy-rating__star {
+  .kapiuara-rating__star {
     position: relative;
     display: inline-flex;
     line-height: 0;
   }
-  .capy-rating__base {
+  .kapiuara-rating__base {
     display: block;
   }
   /* Overlay clipped by width: 50% gives the half star without a second icon. */
-  .capy-rating__fill {
+  .kapiuara-rating__fill {
     position: absolute;
     inset: 0 auto 0 0;
     overflow: hidden;
-    color: var(--capy-rating-on);
+    color: var(--kapiuara-rating-on);
   }
-  .capy-rating__fill > svg {
+  .kapiuara-rating__fill > svg {
     display: block;
     max-width: none;
   }
-  .capy-rating__star[data-fill="full"] .capy-rating__base,
-  .capy-rating__star[data-fill="half"] .capy-rating__base {
-    color: var(--capy-rating-on);
+  .kapiuara-rating__star[data-fill="full"] .kapiuara-rating__base,
+  .kapiuara-rating__star[data-fill="half"] .kapiuara-rating__base {
+    color: var(--kapiuara-rating-on);
   }
-  .capy-rating--interactive {
+  .kapiuara-rating--interactive {
     cursor: pointer;
   }
-  .capy-rating--interactive:focus-visible {
-    outline: 2px solid var(--capy-primary);
+  .kapiuara-rating--interactive:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
     outline-offset: 3px;
   }
-  .capy-rating--disabled {
+  .kapiuara-rating--disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .capy-rating--sm {
+  .kapiuara-rating--sm {
     gap: 1px;
   }
-  .capy-rating--lg {
+  .kapiuara-rating--lg {
     gap: 3px;
   }
 
-  /* ---------- CheckCard radio (la caja y el checkbox están en suave.css) ---------- */
-  .capy-checkcard input[type="radio"] {
+  /* ---------- CheckCard radio (la caja y el checkbox están en kapiuara.css) ---------- */
+  .kapiuara-checkcard input[type="radio"] {
     appearance: none;
     -webkit-appearance: none;
     margin: 0;
     flex: none;
     width: 19px;
     height: 19px;
-    border: 1.5px solid var(--capy-border);
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-card);
+    border: 1.5px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-card);
     cursor: pointer;
     position: relative;
     transition:
-      background var(--capy-dur-fast),
-      border-color var(--capy-dur-fast);
+      background var(--kapiuara-dur-fast),
+      border-color var(--kapiuara-dur-fast);
   }
-  .capy-checkcard input[type="radio"]:checked::after {
+  .kapiuara-checkcard input[type="radio"]:checked::after {
     content: "";
     position: absolute;
     inset: 4px;
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-primary-fg);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-primary-fg);
   }
   /* Todas las CheckCard (checkbox y radio): anillo de foco e invalid. */
-  .capy-checkcard input:focus-visible {
-    outline: 2px solid var(--capy-primary);
+  .kapiuara-checkcard input:focus-visible {
+    outline: 2px solid var(--kapiuara-primary);
     outline-offset: 2px;
   }
-  .capy-checkcard:has(input[aria-invalid="true"]) {
-    border-color: var(--capy-danger);
+  .kapiuara-checkcard:has(input[aria-invalid="true"]) {
+    border-color: var(--kapiuara-danger);
   }
 
-  /* ---------- CapyInput · atajo (`shortcut`) ---------- */
-  .capy-inputbox__kbd {
+  /* ---------- KapiuaraInput · atajo (`shortcut`) ---------- */
+  .kapiuara-inputbox__kbd {
     flex: none;
     min-width: 20px;
-    padding: 0 var(--capy-space-2);
-    border: 1px solid var(--capy-border);
-    border-radius: var(--capy-radius-xs);
-    background: var(--capy-bg);
-    font: 700 var(--capy-fs-2xs) / 18px var(--capy-font);
-    color: var(--capy-muted);
+    padding: 0 var(--kapiuara-space-2);
+    border: 1px solid var(--kapiuara-border);
+    border-radius: var(--kapiuara-radius-xs);
+    background: var(--kapiuara-bg);
+    font: 700 var(--kapiuara-fs-2xs) / 18px var(--kapiuara-font);
+    color: var(--kapiuara-muted);
     text-align: center;
   }
 }
