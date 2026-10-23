@@ -7,11 +7,8 @@ import { PersonasListView } from "./PersonasListView";
 import { PortalPanel } from "./PortalPanel";
 import { PortalView } from "./PortalView";
 import { DetailPanel, ListPanel } from "./ScreenPanels";
-import type { ScreenCtx } from "./shared";
+import type { ScreenCtx } from "./screenCtx";
 import { renderTramites } from "./tramites";
-
-export { SCREEN_GROUP } from "./shared";
-export type { ScreenCtx } from "./shared";
 
 export type ScreenRender = { panel: ReactNode; content: ReactNode; overlays: ReactNode };
 
