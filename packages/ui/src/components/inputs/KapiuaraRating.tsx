@@ -76,7 +76,7 @@ export const ratingClasses = ({
     .join(" ");
 
 /**
- * Star rating of Suave. With `onChange` it is a keyboard-operable slider
+ * Star rating. With `onChange` it is a keyboard-operable slider
  * (arrows, Home, End; click or hover-preview with the mouse; clicking the current
  * value clears it). Without `onChange` it is a read-only image.
  * Inside a `KapiuaraField` the interactive slider takes the field id, name (`aria-labelledby`), help,

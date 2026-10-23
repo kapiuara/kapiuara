@@ -1,4 +1,4 @@
-/* Offcanvas Suave sobre <dialog> nativo.
+/* Offcanvas sobre <dialog> nativo.
    Estructura:  dialog.kapiuara-offc (cascarón a pantalla completa, recibe el click de fondo)
                   └ .kapiuara-offc__panel (la tarjeta flotante que se desliza)
    Anima SÓLO transform y opacity. La salida corre con data-state="closed" y el

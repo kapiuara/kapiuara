@@ -1,5 +1,5 @@
 /* ========================================================================
-   Identidad "Suave" · tokens + estilos base de los componentes
+   Tokens + estilos base de los componentes
    Portado tal cual de ucugestionfront (layouts/v2/v2.scss). CSS plano con
    nesting nativo, SCOPEADO bajo .kapiuara: nada se escribe en :root ni en
    <body>, así convive con cualquier app host. Tokens = custom properties.
@@ -7,7 +7,7 @@
    ======================================================================== */
 
 /* ====== Switch global de movimiento (UNA sola fuente de verdad) ======
-   Apaga TODA animación/transición de Suave desde un único lugar, sin que cada
+   Apaga TODA animación/transición del design system desde un único lugar, sin que cada
    componente tenga que cablear nada. Dos disparadores, ambos acá:
    1. `prefers-reduced-motion: reduce` del SO → siempre respetado.
    2. `data-motion="reduced"` en la raíz .kapiuara → toggle in-app (useKapiuaraTheme).
@@ -159,7 +159,7 @@
   --kapiuara-space-12: 24px;
   --kapiuara-space-14: 28px;
   --kapiuara-space-18: 36px;
-  /* Escala tipográfica (valores exactos de Suave). caption / body / ctl-lg son pasos con rol:
+  /* Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol:
      texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
   --kapiuara-fs-3xs: 10.5px;
   --kapiuara-fs-2xs: 11px;
@@ -191,7 +191,7 @@
   /* Fuente como token (la @font-face la trae fonts.css). */
   --kapiuara-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
 
-  /* Sombras: cada receta es un token (valores exactos de la identidad Suave; recetas distintas
+  /* Sombras: cada receta es un token (valores exactos del diseño portado; recetas distintas
      quedan como tokens distintos). En claro tiñen de violeta; el tema oscuro las pasa a negro
      neutro (ver el bloque [data-theme="dark"]). No escribas box-shadow sueltos: usa un token. */
   --kapiuara-shadow-xs: 0 1px 3px rgba(60, 55, 110, 0.08); /* botón activo de un toggle (persp, topnav) */
@@ -255,7 +255,7 @@
     font-family: inherit;
   }
 
-  /* Box-sizing + scrollbar custom (fino, redondeado, Suave) */
+  /* Box-sizing + scrollbar custom (fino, redondeado) */
   * {
     box-sizing: border-box;
     scrollbar-width: thin;
@@ -919,7 +919,7 @@
     background: var(--kapiuara-primary-soft);
   }
 
-  /* ---------- Dropdown select Suave (KapiuaraDropdown) ---------- */
+  /* ---------- Dropdown select (KapiuaraDropdown) ---------- */
   .kapiuara-menu {
     position: absolute;
     left: 0;
@@ -2080,7 +2080,7 @@
     display: block;
   }
 
-  /* ---------- Toast Suave (sistema 100% custom) ---------- */
+  /* ---------- Toast (sistema 100% custom) ---------- */
   .kapiuara-toast {
     display: flex;
     align-items: center;

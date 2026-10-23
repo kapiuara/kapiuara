@@ -1,4 +1,4 @@
-/** Tokens núcleo de la identidad Suave (semilla; espejo de tokens.css). */
+/** Tokens núcleo del design system (semilla; espejo de tokens.css). */
 export const tokens = {
   colorPrimary: "#5457e0",
   colorPrimaryInk: "#4345c4",

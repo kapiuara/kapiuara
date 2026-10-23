@@ -35,7 +35,7 @@ export const badgeClasses = ({
     .filter(Boolean)
     .join(" ");
 
-/** Pastilla de estado/etiqueta de Suave, con los tokens semánticos por rol. */
+/** Pastilla de estado/etiqueta, con los tokens semánticos por rol. */
 export function KapiuaraBadge({
   variant = "neutral",
   tone = "subtle",

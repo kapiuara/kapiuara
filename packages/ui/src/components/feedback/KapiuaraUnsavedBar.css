@@ -1,4 +1,4 @@
-/* KapiuaraUnsavedBar: barra sticky de cambios sin guardar (tokens Suave, dark-safe). */
+/* KapiuaraUnsavedBar: barra sticky de cambios sin guardar (tokens del design system, dark-safe). */
 .kapiuara .kapiuara-unsaved-bar {
   position: sticky;
   bottom: 12px;

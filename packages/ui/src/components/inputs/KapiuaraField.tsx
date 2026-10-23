@@ -38,7 +38,7 @@ export const helpClasses = (status?: KapiuaraFieldStatus): string =>
 
 /**
  * Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
- * Los controles de Suave que van adentro toman del contexto su id, la ayuda (`aria-describedby`),
+ * Los controles del design system que van adentro toman del contexto su id, la ayuda (`aria-describedby`),
  * `aria-invalid` y `aria-required`; no hace falta cablear ids a mano.
  */
 export const KapiuaraField = ({

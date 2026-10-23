@@ -1,9 +1,9 @@
-// Claves de localStorage con namespace (lógica pura). Todas las preferencias de Suave viven
-// como `${namespace}:${nombre}` (default `kapiuara:theme`, `kapiuara:tour-seen`…): dos apps Suave en el
+// Claves de localStorage con namespace (lógica pura). Todas las preferencias del design system viven
+// como `${namespace}:${nombre}` (default `kapiuara:theme`, `kapiuara:tour-seen`…): dos apps del design system en el
 // mismo origen pueden aislarse pasando su propio namespace. Las claves viejas sin prefijo
 // (`v2_*`) se migran una sola vez en la primera lectura.
 
-/** Namespace por defecto de las claves de Suave. */
+/** Namespace por defecto de las claves del design system. */
 export const DEFAULT_STORAGE_NAMESPACE = "kapiuara";
 
 /** Lo mínimo de `Storage` que se usa (inyectable para testear). */

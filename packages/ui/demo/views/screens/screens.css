@@ -1,5 +1,5 @@
 /* Estilos de las PANTALLAS de ejemplo del demo (no forman parte de la librería).
-   Sólo componen clases .kapiuara-* existentes y tokens de Suave. */
+   Sólo componen clases .kapiuara-* existentes y tokens del design system. */
 .kapiuara {
   .scr {
     display: flex;
@@ -425,7 +425,7 @@
     flex: none;
   }
 
-  /* Panel de carrera del demo (antes .kapiuara-carrera* en la librería: es dominio de UCU, no Suave). */
+  /* Panel de carrera del demo (antes .kapiuara-carrera* en la librería: es dominio de UCU, no del design system). */
   .scr-carrera {
     padding: 0;
     display: flex;

@@ -48,7 +48,7 @@ export type KapiuaraTabsProps<Id extends string = string> = Omit<
 };
 
 /**
- * Pestañas segmentadas de Suave (controladas), con navegación por teclado (activación automática).
+ * Pestañas segmentadas (controladas), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `KapiuaraTabPanel`.
  */
 export function KapiuaraTabs<Id extends string = string>({

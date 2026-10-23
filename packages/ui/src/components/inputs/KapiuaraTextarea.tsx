@@ -51,7 +51,7 @@ export const textareaClasses = ({
   });
 
 /**
- * Multiline text field of Suave (`.kapiuara-input` + `.kapiuara-textarea`). Works controlled or not.
+ * Multiline text field of the design system (`.kapiuara-input` + `.kapiuara-textarea`). Works controlled or not.
  * With `autosize` it grows with its content, optionally up to `maxRows`.
  */
 export const KapiuaraTextarea = ({

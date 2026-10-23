@@ -247,7 +247,7 @@ const PaletteDialog = ({
 };
 
 /**
- * Paleta de comandos Suave ("Buscar o ir a…", típicamente con Ctrl/Cmd+K — ver `useHotkey`).
+ * Paleta de comandos ("Buscar o ir a…", típicamente con Ctrl/Cmd+K — ver `useHotkey`).
  * Panel flotante centrado sobre `<dialog>` nativo (`showModal()`): top-layer, focus trap, Escape y
  * restauración de foco los da el navegador. Búsqueda por subcadena sobre el texto del `label` y los
  * `keywords`; resultados agrupados; ↑/↓ recorren los comandos de todos los grupos, Enter elige.

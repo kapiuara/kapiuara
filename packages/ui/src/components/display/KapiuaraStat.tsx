@@ -22,7 +22,7 @@ export type KapiuaraStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   iconSize?: KapiuaraIconTileSize;
 };
 
-/** Tarjeta de KPI de Suave. Agrupalas en un `.kapiuara-statgrid` para una fila responsive. */
+/** Tarjeta de KPI. Agrupalas en un `.kapiuara-statgrid` para una fila responsive. */
 export function KapiuaraStat({
   label,
   value,

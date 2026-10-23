@@ -54,7 +54,7 @@ export const menuItemClass = (item: {
 const MENU_WIDTH = 210;
 
 /**
- * Menú contextual custom (Suave). Se abre con doble click derecho (ver
+ * Menú contextual custom. Se abre con doble click derecho (ver
  * `useGlobalRightClick` / `useDragScroll({ onMenu })`). Controlado con `open` + `onClose`: cada
  * apertura monta el menú de cero (el foco va al primer ítem y vuelve al cerrar).
  */

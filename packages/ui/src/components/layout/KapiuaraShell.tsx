@@ -25,13 +25,13 @@ export type KapiuaraShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   contentClassName?: string;
   /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `kapiuara`
-   * (`kapiuara:theme`…). Dos apps Suave en el mismo origen pasan uno distinto para no pisarse.
+   * (`kapiuara:theme`…). Dos apps del design system en el mismo origen pasan uno distinto para no pisarse.
    */
   storageNamespace?: string;
 };
 
 /**
- * Marco de la app Suave. Es la raíz `.kapiuara` (tokens, tema, fuente) y compone:
+ * Marco de la app. Es la raíz `.kapiuara` (tokens, tema, fuente) y compone:
  *
  *   [rail?] [panel?] <main.kapiuara-content>
  *

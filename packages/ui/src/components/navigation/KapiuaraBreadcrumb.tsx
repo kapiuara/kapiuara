@@ -24,7 +24,7 @@ export type KapiuaraBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "childre
   ref?: Ref<HTMLElement>;
 };
 
-/** Migas de pan de Suave: `Inicio · Personas · Ana Pérez`. El último ítem es la ubicación actual. */
+/** Migas de pan: `Inicio · Personas · Ana Pérez`. El último ítem es la ubicación actual. */
 export function KapiuaraBreadcrumb({
   items,
   "aria-label": ariaLabelAttr,

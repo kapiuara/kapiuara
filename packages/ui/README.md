@@ -1,6 +1,6 @@
 # @kapiuara/ui
 
-Design system **Suave**, extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
+Design system extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
 CSS nativo propio scopeado bajo `.kapiuara` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
@@ -607,8 +607,8 @@ setAccent("#0f766e");
 
 ## Preferencias guardadas (namespace)
 
-Las preferencias de Suave van a `localStorage` con namespace: `kapiuara:theme`, `kapiuara:accent`, `kapiuara:font`,
-`kapiuara:motion` y `kapiuara:tour-seen`. Si dos apps Suave comparten origen, cada una pasa el suyo para no pisarse:
+Las preferencias del design system van a `localStorage` con namespace: `kapiuara:theme`, `kapiuara:accent`, `kapiuara:font`,
+`kapiuara:motion` y `kapiuara:tour-seen`. Si dos apps del design system comparten origen, cada una pasa el suyo para no pisarse:
 
 ```tsx
 <KapiuaraShell storageNamespace="tramites">…</KapiuaraShell>          // tramites:theme, tramites:font…

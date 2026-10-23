@@ -1,4 +1,4 @@
-/* Reset mínimo del host del demo. Los estilos de Suave viven en .kapiuara (src/styles). */
+/* Reset mínimo del host del demo. Los estilos del design system viven en .kapiuara (src/styles). */
 html,
 body,
 #root {
@@ -6,7 +6,7 @@ body,
   height: 100%;
 }
 
-/* Helpers del playground (usan los tokens de Suave). */
+/* Helpers del playground (usan los tokens del design system). */
 .kapiuara .demo-doc {
   padding: var(--kapiuara-space-8) var(--kapiuara-space-9);
   display: flex;
