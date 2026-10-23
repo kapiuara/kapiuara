@@ -42,7 +42,9 @@ término gastado que generaba las colisiones.
   conserva la forma `kapi'yva` y variantes como `kapiygua`. Cita a Houaiss para el
   portugués _capivara_ desde el tupí `kapii` ("pasto") + `gwara` ("comedor").
 
-Ojo: las URLs de estas fuentes contienen `capybara` y el renombre mecánico no respeta límites de palabra, así que después de cualquier renombre hay que revisarlas a mano (así se rompieron dos en un renombre anterior).
+Ojo: las URLs de estas fuentes contienen `capybara` y el renombre mecánico no respeta
+límites de palabra, así que después de cualquier renombre hay que revisarlas a mano (así se
+rompieron dos en un renombre anterior).
 
 **Lectura descartada:** varias páginas de baja calidad (guías de pronunciación
 duplicadas en dominios no relacionados) afirman que significa "señor de los pastos"
@@ -138,8 +140,8 @@ los dos tokens con otra capitalización.
 | Organización de GitHub                  | **hecha** — `github.com/kapiuara`                |
 | Repo                                    | **transferido** — `github.com/kapiuara/kapiuara` |
 | Organización de npm y scope `@kapiuara` | **hecha**, plan gratuito                         |
-| Renombre del código                     | **hecho** — PRs #41 y #42                        |
-| Dominios                                | **pendiente**, ver abajo                         |
+| Renombre del código                     | **hecho** — PRs #41, #42 y #44                   |
+| Dominios                                | **`kapiuara.com` hecho**, `.dev` pendiente       |
 
 La reserva del scope de npm se verificó contra el registry, que era el único eje que no
 se podía confirmar durante la búsqueda:
@@ -162,11 +164,12 @@ Cuando se publique, el token de npm para CI tiene que ser **granular** (limitado
 el 2FA. Un token classic de acceso completo puede publicar _y administrar otros tokens_:
 es mucho más poder del que necesita un pipeline.
 
-## Dominios (pendiente)
+## Dominios
 
-Plan: registrar **`kapiuara.com`** como ancla de marca y **`kapiuara.dev`** como seguro, y
-servir el catálogo del design system en el subdominio **`ui.kapiuara.com`**. Un dominio
-alcanza para todos los subdominios que haga falta.
+**`kapiuara.com` está registrado** desde el 2026-10-23 en Cloudflare Registrar, con
+vencimiento el 2027-10-23 (verificado por RDAP). Falta **`kapiuara.dev`** como seguro —
+al 2026-10-23 sigue libre— y apuntar el catálogo del design system al subdominio
+**`ui.kapiuara.com`**. Un dominio alcanza para todos los subdominios que haga falta.
 
 ### Dónde registrarlo
 
