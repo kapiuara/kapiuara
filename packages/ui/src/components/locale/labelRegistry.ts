@@ -27,6 +27,7 @@ import type { CapyWizardLabels } from "../navigation/CapyWizard";
 import type { CapyStepsLabels } from "../navigation/CapySteps";
 import type { CapyBreadcrumbLabels } from "../navigation/CapyBreadcrumb";
 import type { CapyRailLabels } from "../layout/CapyRail";
+import type { CapyScrollAreaLabels } from "../layout/CapyScrollArea";
 import type { CapyFabLabels } from "../feedback/CapyFab";
 import type { CapyRatingLabels } from "../inputs/CapyRating";
 import type { CapyCuitInputLabels } from "../inputs/CapyMaskedInput";
@@ -89,6 +90,7 @@ export interface CapyLabelRegistry {
   photoView: CapyPhotoViewLabels;
   rail: CapyRailLabels;
   rating: CapyRatingLabels;
+  scrollArea: CapyScrollAreaLabels;
   select: CapySelectLabels;
   shapeSheet: CapyShapeSheetLabels;
   splitModal: CapySplitModalLabels;

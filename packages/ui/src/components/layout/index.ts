@@ -49,3 +49,5 @@ export type { CapyGridProps } from "./CapyGrid";
 export type { CapyGap, CapyAlign, CapyClusterAlign, CapyClusterJustify } from "./layoutPrimitives";
 export { CapyPageHeader } from "./CapyPageHeader";
 export type { CapyPageHeaderProps } from "./CapyPageHeader";
+export { CapyScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./CapyScrollArea";
+export type { CapyScrollAreaLabels, CapyScrollAreaProps } from "./CapyScrollArea";
