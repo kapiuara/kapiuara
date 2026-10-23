@@ -56,7 +56,7 @@ export const buttonClasses = ({
     .filter(Boolean)
     .join(" ");
 
-/** Botón base de Suave: variantes de color, tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
+/** Botón base: variantes de color, tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
 export const KapiuaraButton = ({
   variant = "default",
   size = "md",

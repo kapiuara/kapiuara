@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-/** Selector de la raíz de tokens/tema de Suave. */
+/** Selector de la raíz de tokens/tema del design system. */
 export const KAPIUARA_ROOT_SELECTOR = ".kapiuara";
 
 /**

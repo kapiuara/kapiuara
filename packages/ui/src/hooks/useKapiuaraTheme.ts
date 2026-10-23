@@ -10,7 +10,7 @@ import {
 import { useMediaQuery } from "./useMediaQuery";
 import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
 
-// Theming de Suave. El tema vive como data-theme en la raíz .kapiuara (scopeado,
+// Theming. El tema vive como data-theme en la raíz .kapiuara (scopeado,
 // no toca el theming de la app host). Claro/oscuro + acento + fuente, persistidos
 // en localStorage bajo `${namespace}:*` (default `kapiuara:*`; ver storageLogic.ts). Los valores reales de cada tema son tokens CSS (styles/kapiuara.css).
 export type KapiuaraTheme = "light" | "dark";
@@ -150,7 +150,7 @@ export const KapiuaraThemeContext = createContext<KapiuaraThemeState>({
 export type KapiuaraThemeStateOptions = {
   /**
    * Namespace de las claves de localStorage (default `kapiuara` → `kapiuara:theme`, `kapiuara:accent`…).
-   * Dos apps Suave en el mismo origen pasan uno distinto para no pisarse las preferencias.
+   * Dos apps del design system en el mismo origen pasan uno distinto para no pisarse las preferencias.
    */
   namespace?: string | undefined;
 };

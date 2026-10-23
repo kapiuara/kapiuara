@@ -1,4 +1,4 @@
-/* Display Suave: badges y avatares. Los colores salen de los tokens semánticos
+/* Display: badges y avatares. Los colores salen de los tokens semánticos
    --kapiuara-{rol}, -fg, -bg y -border (styles/kapiuara.css), que ya cubren claro y oscuro. */
 .kapiuara {
   /* ---------- KapiuaraBadge ---------- */

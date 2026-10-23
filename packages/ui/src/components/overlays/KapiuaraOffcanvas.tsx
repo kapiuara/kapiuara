@@ -385,7 +385,7 @@ const OffcanvasDialog = ({
 };
 
 /**
- * Offcanvas Suave: tarjeta flotante que entra desde un borde (`side`, default la
+ * Offcanvas: tarjeta flotante que entra desde un borde (`side`, default la
  * derecha; también izquierda, arriba o abajo), sobre `<dialog>`
  * nativo (`showModal()`): focus trap, Escape, `::backdrop`, `inert` del fondo y
  * restauración de foco los da el navegador.

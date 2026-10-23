@@ -7,10 +7,10 @@ import { BRAND, brandForms, isValidBrand, offCasings, renameBrand, renamePath } 
 describe("renameBrand", () => {
   it("conserva la forma de cada aparición", () => {
     const { lower, pascal, upper } = brandForms(BRAND);
-    const source = `import { ${pascal}Button } from "@${lower}/ui"; .${lower}-suave{--${lower}-primary:red} ${upper}_LIMIT`;
+    const source = `import { ${pascal}Button } from "@${lower}/ui"; .${lower}{--${lower}-primary:red} ${upper}_LIMIT`;
     const { text, count } = renameBrand(source, BRAND, "zorro");
     expect(text).toBe(
-      `import { ZorroButton } from "@zorro/ui"; .zorro-suave{--zorro-primary:red} ZORRO_LIMIT`
+      `import { ZorroButton } from "@zorro/ui"; .zorro{--zorro-primary:red} ZORRO_LIMIT`
     );
     expect(count).toBe(5);
   });

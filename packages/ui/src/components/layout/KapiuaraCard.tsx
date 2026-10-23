@@ -56,7 +56,7 @@ export type KapiuaraCardProps = DivProps & {
 };
 
 /**
- * Card de Suave. Dos formas de uso: props (`title`/`actions`/`footer` + children)
+ * Card. Dos formas de uso: props (`title`/`actions`/`footer` + children)
  * o composición con `KapiuaraCardHeader`, `KapiuaraCardBody` y `KapiuaraCardFooter`.
  */
 export function KapiuaraCard({

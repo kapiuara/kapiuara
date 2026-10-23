@@ -13,7 +13,7 @@ export type KapiuaraSwitchProps = Omit<
 };
 
 /**
- * Interruptor de Suave (`.kapiuara-switch`). Pasa `aria-label` (no tiene texto propio) o envuélvelo en un `KapiuaraField`,
+ * Interruptor (`.kapiuara-switch`). Pasa `aria-label` (no tiene texto propio) o envuélvelo en un `KapiuaraField`,
  * que le da id (lo nombra su label), ayuda, `aria-invalid` y `aria-required`.
  * Props nativas al `<input role="switch">`; `className` a la etiqueta contenedora.
  */

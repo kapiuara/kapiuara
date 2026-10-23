@@ -1,4 +1,4 @@
-/** Keyboard model shared by every Suave menu (MenuButton, Dropdown, ContextMenu). Pure. */
+/** Keyboard model shared by every menu (MenuButton, Dropdown, ContextMenu). Pure. */
 export type MenuNavKey = "next" | "prev" | "first" | "last";
 
 export type MenuKeyIntent =

@@ -45,7 +45,7 @@ const LoadingDialog = ({
 };
 
 /**
- * Overlay bloqueante con spinner Suave + mensaje. Controlado por `open`.
+ * Overlay bloqueante con spinner + mensaje. Controlado por `open`.
  * Sobre `<dialog>` modal: bloquea clicks, teclado (focus trap) y scroll del body.
  */
 export const KapiuaraLoading = ({ open, message = "Cargando…", ...surface }: KapiuaraLoadingProps) => {

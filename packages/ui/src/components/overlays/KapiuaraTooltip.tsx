@@ -104,7 +104,7 @@ export const tooltipDescribedBy = (existing: unknown, tipId: string): string | u
   joinIds(typeof existing === "string" ? existing : undefined, tipId);
 
 /**
- * Tooltip Suave para íconos sueltos. Se muestra con hover y con foco de teclado (`:focus-visible`), se
+ * Tooltip para íconos sueltos. Se muestra con hover y con foco de teclado (`:focus-visible`), se
  * descarta con Escape (WCAG 1.4.13) y el disparador lo referencia por `aria-describedby`. Al abrir mide
  * el disparador y abre del lado con espacio.
  */

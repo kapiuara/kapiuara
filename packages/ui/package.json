@@ -2,7 +2,7 @@
   "name": "@kapiuara/ui",
   "private": true,
   "version": "0.0.0",
-  "description": "Design system Suave (React 19 + TS), publicado como @kapiuara/ui.",
+  "description": "Design system (React 19 + TS), publicado como @kapiuara/ui.",
   "type": "module",
   "sideEffects": [
     "**/*.css"

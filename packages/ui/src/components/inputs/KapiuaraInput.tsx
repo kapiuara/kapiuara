@@ -22,7 +22,7 @@ import "./inputsExtra.css";
 
 export type KapiuaraInputSize = "sm" | "md" | "lg";
 
-/** Props propias de Suave, comunes a input y textarea. */
+/** Props propias del design system, comunes a input y textarea. */
 type KapiuaraInputOwnProps = {
   /** Escala de control compartida con botones y selects. */
   size?: KapiuaraInputSize | undefined;
@@ -288,7 +288,7 @@ const KapiuaraInputImpl = (props: KapiuaraInputProps | KapiuaraTextareaProps) =>
 };
 
 /**
- * Campo de texto de Suave (`.kapiuara-input`). `<input>` por defecto; con `multiline` es un `<textarea>`.
+ * Campo de texto (`.kapiuara-input`). `<input>` por defecto; con `multiline` es un `<textarea>`.
  * Con `label` / `help` se envuelve en un `KapiuaraField` y conecta label, ayuda y `aria-invalid`.
  * Adornos opcionales (`startIcon`, `endIcon`, `prefix`, `suffix`, `clearable`, `shortcut`): ver
  * `KapiuaraInputAdornmentProps`.

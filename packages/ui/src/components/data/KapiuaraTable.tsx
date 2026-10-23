@@ -437,7 +437,7 @@ const sortIcon = (state: "asc" | "desc" | "none") =>
   );
 
 /**
- * Tabla de Suave: header y columnas sticky, selección (controlada o interna), ordenamiento
+ * Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento
  * por header, columna de acciones fija, copiar por celda, virtualización de altura fija,
  * drag-scroll con click derecho y menú contextual con doble click derecho.
  */

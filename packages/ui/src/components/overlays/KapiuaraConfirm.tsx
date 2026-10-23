@@ -68,7 +68,7 @@ export type KapiuaraConfirmProps = KapiuaraRootProps & {
 };
 
 /**
- * Confirmación Suave (envuelve a KapiuaraModal `sm` sin header). Controlada:
+ * Confirmación (envuelve a KapiuaraModal `sm` sin header). Controlada:
  * `open` + `onConfirm` + `onClose`. El foco inicial cae en "Cancelar". `loading` y `error`
  * representan una acción asíncrona en curso o fallida (los usa `KapiuaraDialogHost`).
  */

@@ -1,4 +1,4 @@
-/* Colores del ícono de KapiuaraConfirm (y de los avisos de KapiuaraDialogHost) por variante (tokens Suave, sin inline). */
+/* Colores del ícono de KapiuaraConfirm (y de los avisos de KapiuaraDialogHost) por variante (tokens del design system, sin inline). */
 .kapiuara-confirm__icon--danger,
 .kapiuara-confirm__icon--error {
   background: var(--kapiuara-danger-bg);

@@ -56,7 +56,7 @@ export const sliderClasses = ({
     .join(" ");
 
 /**
- * Range slider of Suave. Controlled; emits a number already snapped to `step`.
+ * Range slider of the design system. Controlled; emits a number already snapped to `step`.
  * The filled track is driven by the `--kapiuara-slider-pct` custom property.
  * `name` goes to the native range, so a native `<form>` submits the number. Inside a `KapiuaraField`
  * (and without its own `label`) it takes the field id, help, `aria-invalid` and `aria-required`.

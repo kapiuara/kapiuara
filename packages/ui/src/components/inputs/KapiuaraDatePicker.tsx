@@ -69,7 +69,7 @@ const DEFAULT_PLACEHOLDER: Record<KapiuaraDatePickerMode, string> = {
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
 /**
- * Date picker propio (sin librería): calendario + hora, Suave y dark-aware.
+ * Date picker propio (sin librería): calendario + hora, dark-aware.
  * Se puede ELEGIR con el picker o TIPEAR (máscara dd/mm/aaaa, hh:mm; se parsea al salir del campo).
  * Controlado: si `value` cambia desde afuera, el texto, la selección y el mes visible se sincronizan.
  * Teclado: abrir con el botón (o Flecha abajo en el campo) enfoca el día elegido (u hoy) en la grilla;

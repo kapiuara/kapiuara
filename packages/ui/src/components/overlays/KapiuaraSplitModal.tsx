@@ -47,7 +47,7 @@ export type KapiuaraSplitModalProps = Omit<KapiuaraModalProps, "labels"> & {
 };
 
 /**
- * Modal Suave con un panel lateral opcional ("Desglose"). Con `aside` ausente o
+ * Modal con un panel lateral opcional ("Desglose"). Con `aside` ausente o
  * `aside.open === false` es idéntico a KapiuaraModal; con `aside.open` muestra ambas
  * tarjetas juntas, centradas, cada una con su propio scroll. El botón que abre el
  * aside lo pone el consumidor (p. ej. en `footer`). En pantallas angostas (<900px)

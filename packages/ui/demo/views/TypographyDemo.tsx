@@ -29,7 +29,7 @@ const sample: CSSProperties = { margin: 0 };
 export const TypographyDemo = () => (
   <DemoPage
     title="Tipografía"
-    subtitle="Escala tipográfica de Suave: títulos, texto y código. La familia se cambia en Configuración."
+    subtitle="Escala tipográfica: títulos, texto y código. La familia se cambia en Configuración."
   >
     <SectionTitle>Títulos</SectionTitle>
     <div className="kapiuara-card" style={{ padding: 16, display: "grid", gap: 12 }}>

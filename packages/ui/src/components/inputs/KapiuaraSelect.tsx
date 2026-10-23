@@ -171,7 +171,7 @@ export const selectClasses = ({
     .join(" ");
 
 /**
- * Select de Suave: combobox ARIA nativo (sin dependencias). Menú portaleado a `.kapiuara`
+ * Select: combobox ARIA nativo (sin dependencias). Menú portaleado a `.kapiuara`
  * (escapa tablas/overflow), búsqueda sin acentos, teclado completo, grupos y múltiple con chips.
  */
 export type KapiuaraSelectLabels = {
@@ -201,7 +201,7 @@ export const DEFAULT_SELECT_LABELS: KapiuaraSelectLabels = {
   create: "Crear"
 };
 
-/** Select de Suave: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA. */
+/** Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA. */
 export const KapiuaraSelect = <T = unknown, V extends string = string>(props: KapiuaraSelectProps<T, V>) => {
   const {
     options = NO_OPTIONS as KapiuaraSelectEntry<T>[],

@@ -6,7 +6,7 @@ export type PersistentStateOptions = {
   /** Versión del esquema guardado; si no coincide se descarta lo guardado. Default 1. */
   version?: number;
   /**
-   * Namespace de la clave: con él se guarda en `${namespace}:${key}` (como las claves de Suave,
+   * Namespace de la clave: con él se guarda en `${namespace}:${key}` (como las claves del design system,
    * p. ej. `kapiuara:theme`), así dos apps en el mismo origen no se pisan. Sin él la clave queda tal
    * cual (compatible con lo guardado antes).
    */
