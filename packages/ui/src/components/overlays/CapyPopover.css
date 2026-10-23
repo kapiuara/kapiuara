@@ -15,6 +15,11 @@
     box-shadow: var(--capy-shadow-pop);
     animation: capy-popover-in var(--capy-dur-fast) ease-out;
   }
+  /* Salida: useExitPresence mantiene montado el popover hasta el animationend de esta animación. */
+  .capy-popover[data-closing] {
+    animation: capy-popover-out var(--capy-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
   .capy-popover:focus {
     outline: none;
   }
@@ -28,8 +33,17 @@
     opacity: 1;
   }
 }
+@keyframes capy-popover-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
-  .capy-suave .capy-popover {
+  .capy-suave .capy-popover,
+  .capy-suave .capy-popover[data-closing] {
     animation: none;
   }
 }

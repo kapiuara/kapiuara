@@ -1,4 +1,4 @@
-import { useId, type CSSProperties, type ReactElement, type ReactNode } from "react";
+import { useId, useRef, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { dialogNameProps, modalClasses } from "./dialogUtils";
@@ -10,6 +10,7 @@ import {
   type CapySplitModalSide
 } from "./splitModalLayout";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { useExitPresence } from "./useExitPresence";
 import "./CapyModal.css";
 import "./CapySplitModal.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
@@ -53,13 +54,24 @@ export type CapySplitModalProps = Omit<CapyModalProps, "labels"> & {
  * las tarjetas se apilan en columna.
  * `className`/`style`/`id` van a la tarjeta principal (como en `CapyModal`).
  */
-export const CapySplitModal = ({ open, ...props }: CapySplitModalProps) =>
-  open ? <SplitModalDialog {...props} /> : null;
+export const CapySplitModal = ({ open, ...props }: CapySplitModalProps) => {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const { present, closing } = useExitPresence(open, dialogRef);
+  return present ? <SplitModalDialog {...props} dialogRef={dialogRef} closing={closing} /> : null;
+};
+
+/** Props internas de `SplitModalDialog` (no son API pública). */
+type SplitModalDialogProps = Omit<CapySplitModalProps, "open"> & {
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  closing: boolean;
+};
+
+const noop = () => {};
 
 const SplitModalDialog = ({
   title,
   subtitle,
-  onClose,
+  onClose: onCloseProp,
   children,
   footer,
   size = "md",
@@ -73,8 +85,12 @@ const SplitModalDialog = ({
   labels,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
-  aside
-}: Omit<CapySplitModalProps, "open">) => {
+  aside,
+  dialogRef,
+  closing
+}: SplitModalDialogProps) => {
+  // Saliendo ya no hay nada que cerrar: Escape, fondo y botones no vuelven a avisar al padre.
+  const onClose = closing ? noop : onCloseProp;
   const titleId = useId();
   const asideTitleId = useId();
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
@@ -154,8 +170,12 @@ const SplitModalDialog = ({
 
   return createPortal(
     <dialog
-      ref={ref}
+      ref={(node) => {
+        ref.current = node;
+        dialogRef.current = node;
+      }}
       className="capy-modal-overlay capy-modal-dialog"
+      data-closing={closing || undefined}
       aria-modal="true"
       {...dialogNameProps({
         titleId,

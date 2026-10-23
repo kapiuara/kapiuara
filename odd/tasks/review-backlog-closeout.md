@@ -63,7 +63,7 @@ de chain antes del primer commit que cruce el presupuesto.
       Edge-fade con `mask-image` en vez de chevrons, eje X o Y, fade sólo del lado que
       tiene más contenido, click en el borde para paginar. Integrar en `CapyTabs`
       (scrollear el tab activo a la vista). Lógica pura en `scrollEdgesLogic.ts` + tests.
-- [ ] T6 — **Motion T5: exit animations** de los overlays que hoy desmontan sin salida,
+- [x] T6 — **Motion T5: exit animations** de los overlays que hoy desmontan sin salida,
       derivando la duración del CSS (como ya hace `CapyOffcanvas` con `maxTransitionMs`).
 
 ## Contradicción a resolver en T4
@@ -250,4 +250,58 @@ repo; pasaba antes de empezar esta feature.
     paginado, reduced-motion), no que la máscara se vea bien, que el scroll suave anime,
     que el indicador deslizante quede alineado al scrollear la tablist, ni cómo reporta
     `scrollLeft` fraccionario un navegador real. Eso es pasada visual.
-- Commit: (al cerrar T5)
+- **T5** — commit `dd5ae07` (15 archivos, 1045 líneas).
+- **T6** — `CI=true pnpm check` verde (verificado por el orquestador): **193 archivos /
+  1974 tests** (base 191 / 1943, +31). eslint `0 errors, 3 warnings`. prettier limpio.
+  `pnpm build` ✓ con `"use client" verificado en dist (204 módulos)`.
+  - Un solo helper, `useExitPresence(open, ref)`, con sus partes puras en
+    `exitPresenceLogic.ts` (`nextExitPhase`, `exitWaitMs`, `EXIT_SAFETY_MARGIN_MS = 100`)
+    y tests propios. La espera sale del CSS computado (el mayor entre animación y
+    transición, vía el `maxTransitionMs` que ya existía), termina en el
+    `animationend`/`transitionend` del propio elemento y usa el timer sólo de red.
+  - **Cero tests existentes tocados**, y el motivo es de diseño: si el elemento no tiene
+    animación que esperar o `prefersReducedMotion(el)` es true, cierra en el mismo
+    commit. Por eso las aserciones de "desaparece ya" siguen siendo válidas. El
+    presupuesto de tests del brief nunca entró en juego.
+  - Con salida: `CapyModal`, `CapyConfirm` (envuelve a Modal), `CapySplitModal`,
+    `CapyPopover` (queda porteado y posicionado mientras cierra; `usePlacement` recibe
+    `present` en vez de `open`) y `CapyAccountMenu` (el menú va a `inert` y el backdrop a
+    `pointer-events: none`; la lógica de Escape de `771dc97` quedó intacta y
+    `overlayStacking.test.tsx` pasa).
+  - CSS: `@keyframes capy-fade-out` en `suave.css` y `capy-popover-out` en
+    `CapyPopover.css`, los dos con `var(--capy-dur-fast)` + `ease-in` (fade, keyword
+    permitido). Ninguna prop pública cambió de firma.
+  - **Sin salida a propósito, declarado:** los diálogos imperativos
+    (`capyConfirm`/`capyAlert` vía `CapyDialogHost`), porque el host desmonta el diálogo
+    apenas se resuelve el store y `CapyConfirm` nunca ve `open=false` — arreglarlo es
+    otro cambio. `LoadingDialog`, que es bloqueante. Y no se tocó `useNativeDialog`: el
+    `<dialog>` queda en la top layer durante la salida y el foco vuelve al disparador al
+    final en vez de al principio.
+  - **Límites de prueba:** jsdom no aplica CSS ni dispara eventos de animación. Hay un
+    stub de `getComputedStyle` (150ms) y los `animationend` se disparan a mano, y el
+    encabezado del archivo lo dice. Los tests prueban la máquina de estados, el origen
+    del evento, el timer y el camino de reduced-motion; **no** prueban que los keyframes
+    existan ni se vean bien, ni el comportamiento real del `<dialog>` nativo.
+
+## Regresión visual (check que estaba declarado pendiente)
+
+Corrida dentro de la imagen fijada de Playwright vía Docker, como exige `CLAUDE.md`
+(nunca con un Playwright local). Primero se corrió **sin** actualizar, para mirar los
+diffs antes de aceptarlos:
+
+- 6 diffs sobre 67, **todos de T5 y todos intencionales**, verificados mirando las
+  imágenes: `data/tabla` claro y oscuro (la fila de tabs ahora se desvanece en el borde
+  final en vez de cortarse de golpe; el borde de inicio **no** se desvanece, correcto),
+  `cáscara` claro y oscuro (la lista de componentes se corre una fila por la entrada
+  nueva del catálogo), `referencia/props` (el componente nuevo entra en la referencia
+  generada) y `layout/scroll-area` (vista nueva, sin baseline previa).
+- Baselines regeneradas sólo después de esa verificación: 5 modificadas + 1 nueva.
+  Re-corrida limpia: **67 passed**.
+- **Dato a tener en cuenta:** el cambio de T4 (barras a `size="sm"`) **no aparece en
+  ninguna captura**, así que esa parte no queda cubierta por la regresión visual.
+- `packages/ui/test-results/` está en el `.gitignore`, así que los artefactos de la
+  corrida no entran al commit.
+
+## Evidencia (continuación)
+
+- Commit de T6: (al cerrar)
