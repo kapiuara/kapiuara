@@ -59,7 +59,7 @@ de chain antes del primer commit que cruce el presupuesto.
       → tokens; hex sueltos (`#6f6c87`→ink-3, `#e4e0f3`→border, rings índigo→`color-mix`);
       `UnsavedBar`/`BulkBar` a `size="sm"`; borrar la regla muerta de reduced-motion de
       `PhotoView`; a11y LOW sueltos (roving tabindex en `CapySegmented`).
-- [ ] T5 — **`CapyScrollArea` + `useScrollEdges`** (único pendiente limpio de liveness).
+- [x] T5 — **`CapyScrollArea` + `useScrollEdges`** (único pendiente limpio de liveness).
       Edge-fade con `mask-image` en vez de chevrons, eje X o Y, fade sólo del lado que
       tiene más contenido, click en el borde para paginar. Integrar en `CapyTabs`
       (scrollear el tab activo a la vista). Lógica pura en `scrollEdgesLogic.ts` + tests.
@@ -215,4 +215,39 @@ repo; pasaba antes de empezar esta feature.
     hacerlo **sólo dentro de la imagen fijada de Playwright** (`visual/run.sh`), no con
     un Playwright local, y `test:visual` no es parte de `pnpm check`. Queda para la
     pasada visual antes del PR.
-- Commit: (al cerrar T4)
+- **T4** — commit `bbc7a23` (6 archivos).
+- **T5** — `CI=true pnpm check` verde (verificado por el orquestador): **191 archivos /
+  1943 tests** (base 188 / 1897, +46). eslint `0 errors, 3 warnings`. prettier limpio.
+  `CI=true pnpm build` exit 0 con `"use client" verificado en dist (202 módulos)` y el
+  CSS nuevo presente en `dist/suave.css` y `dist/suave.layered.css`. `build:demo` verde.
+  - `scrollEdgesLogic.ts` (puro): `scrollEdges(metrics, tolerance = 1)` → `{start, end}`;
+    la tolerancia cubre posiciones fraccionarias y el overscroll elástico. `pageSize` =
+    85% del visible con mínimo 1px, `pageTarget` clampea a `[0, max]`, `revealTarget`
+    mueve lo mínimo y alinea al inicio si el ítem no entra.
+  - `useScrollEdges<E>(options?)`: `axis`, `tolerance`, `pageFraction`; devuelve `ref`,
+    `edges`, `scrollByPage`, `reveal`, `update`. Recalcula **sólo** por
+    `onViewportChange` + `ResizeObserver` (elemento e hijos directos); primera medición
+    sincrónica en `useLayoutEffect`. Scroll programático suave salvo
+    `prefersReducedMotion(el)` o `instant`.
+  - `CapyScrollArea`: raíz wrapper + viewport interno con `tabIndex=0`; fade por
+    `mask-image` compartido (`.capy-fade-x`/`.capy-fade-y`) manejado con
+    `data-edge-start`/`data-edge-end`; botones de paginado transparentes sólo del lado
+    que tiene más, con `aria-label` desde el registry (clave `scrollArea`) y
+    `tabIndex=-1` porque el viewport ya scrollea con flechas.
+  - Tokens nuevos: `--capy-scroll-fade: 32px` y `--capy-mask-opaque: #000` (la máscara
+    sólo usa alpha, así que no lleva override oscuro).
+  - `CapyTabs`: la tablist es el scroller, así que un callback ref alimenta el container
+    de `useSlidingIndicator` **y** el ref de scroll; el motor del indicador y su CSS
+    quedaron intactos. `reveal` del tab activo en layout effect, primera vez instantáneo.
+    `tabs` queda fuera de las deps a propósito: con un array inline, la lista volvía
+    sola después de un scroll manual. **Mutación verificada por el writer:** con `tabs`
+    en las deps, el test se pone rojo.
+  - **RTL queda afuera, declarado:** `scrollLeft` es negativo en RTL y no se pudo
+    verificar por navegador, así que el logic está documentado como LTR-only. El fade y
+    el paginado van a estar mal en RTL. Es una limitación conocida, no un olvido.
+  - **Límites de prueba:** jsdom no tiene layout, así que la geometría está mockeada: los
+    tests prueban lógica y cableado (atributos, llamadas a `scrollTo`, targets de
+    paginado, reduced-motion), no que la máscara se vea bien, que el scroll suave anime,
+    que el indicador deslizante quede alineado al scrollear la tablist, ni cómo reporta
+    `scrollLeft` fraccionario un navegador real. Eso es pasada visual.
+- Commit: (al cerrar T5)

@@ -184,6 +184,10 @@
   /* Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e
      íconos llegan a este tamaño (WCAG 2.5.5). */
   --capy-tap: 44px;
+  /* Fade de bordes de un scroller (CapyScrollArea, CapyTabs): ancho del degradé y de la zona de
+     click-para-paginar. La máscara sólo usa el canal alfa: el color es irrelevante (sin override oscuro). */
+  --capy-scroll-fade: 32px;
+  --capy-mask-opaque: #000;
   /* Fuente como token (la @font-face la trae fonts.css). */
   --capy-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
 
@@ -613,6 +617,43 @@
     color: var(--capy-ink-3);
     font-weight: 800;
     font-size: 16px;
+  }
+
+  /* ---------- Fade de bordes de un scroller (mask-image) ----------
+     Un solo motor para CapyScrollArea y CapyTabs: el hook `useScrollEdges` marca `data-edge-start` /
+     `data-edge-end` sólo en el lado con más contenido y la máscara desvanece ese lado. */
+  .capy-fade-x,
+  .capy-fade-y {
+    --capy-fade-s: 0px;
+    --capy-fade-e: 0px;
+  }
+  .capy-fade-x[data-edge-start],
+  .capy-fade-y[data-edge-start] {
+    --capy-fade-s: var(--capy-scroll-fade);
+  }
+  .capy-fade-x[data-edge-end],
+  .capy-fade-y[data-edge-end] {
+    --capy-fade-e: var(--capy-scroll-fade);
+  }
+  .capy-fade-x[data-edge-start],
+  .capy-fade-x[data-edge-end] {
+    mask-image: linear-gradient(
+      to right,
+      transparent 0,
+      var(--capy-mask-opaque) var(--capy-fade-s),
+      var(--capy-mask-opaque) calc(100% - var(--capy-fade-e)),
+      transparent 100%
+    );
+  }
+  .capy-fade-y[data-edge-start],
+  .capy-fade-y[data-edge-end] {
+    mask-image: linear-gradient(
+      to bottom,
+      transparent 0,
+      var(--capy-mask-opaque) var(--capy-fade-s),
+      var(--capy-mask-opaque) calc(100% - var(--capy-fade-e)),
+      transparent 100%
+    );
   }
 
   /* ---------- Tabs segmentadas ---------- */

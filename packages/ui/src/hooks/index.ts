@@ -81,3 +81,17 @@ export {
 } from "./downloadLogic";
 export type { CapyFileKind } from "./downloadLogic";
 export { formatDate, formatRelativeTime, isoDateTime } from "./dateFormat";
+
+export { useScrollEdges } from "./useScrollEdges";
+export type { UseScrollEdgesOptions, UseScrollEdgesResult } from "./useScrollEdges";
+export {
+  DEFAULT_PAGE_FRACTION,
+  DEFAULT_SCROLL_EDGE_TOLERANCE,
+  maxScroll,
+  pageSize,
+  pageTarget,
+  revealTarget,
+  sameScrollEdges,
+  scrollEdges
+} from "./scrollEdgesLogic";
+export type { CapyScrollAxis, ScrollEdges, ScrollMetrics } from "./scrollEdgesLogic";
