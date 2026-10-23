@@ -1,5 +1,6 @@
 {
   "name": "@capy/tokens",
+  "private": true,
   "version": "0.1.0",
   "description": "Semilla de design tokens compartidos (TS + CSS).",
   "type": "module",

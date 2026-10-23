@@ -1,5 +1,6 @@
 {
   "name": "@capy/access",
+  "private": true,
   "version": "0.1.0",
   "description": "Motor de permisos headless y reutilizable (puerto + adaptador). No conoce ningún negocio.",
   "type": "module",
