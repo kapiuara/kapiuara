@@ -2,9 +2,9 @@
 
 **Objetivo:** llevar `@capy/ui` al nivel de un design system maduro (MUI/Chakra/Radix/shadcn) agregando los componentes que faltan, priorizando los que ya existen como markup suelto en las pantallas (formalizarlos = mejor código + paridad).
 
-**Estándar por componente (acceptance):** TS tipado + exportado, CSS bajo `.v2-suave` con tokens + dark mode (reusar lo existente, no duplicar), lógica pura separada + vitest cuando haya lógica, barrel export en su categoría + `src/index.ts`, demo navegable en el catálogo. `pnpm check` + `pnpm build:demo` verdes. No romper pantallas existentes.
+**Estándar por componente (acceptance):** TS tipado + exportado, CSS bajo `.capy-suave` con tokens + dark mode (reusar lo existente, no duplicar), lógica pura separada + vitest cuando haya lógica, barrel export en su categoría + `src/index.ts`, demo navegable en el catálogo. `pnpm check` + `pnpm build:demo` verdes. No romper pantallas existentes.
 
-**Nota:** repo sin git; mirror Engram pendiente (cwd resuelve a proyectos ajenos → `ambiguous_project`). Se mantiene sólo este archivo por ahora.
+**Nota:** el repo está bajo git (remoto `github.com/nicolas-arquiel/capy`, 32 PRs mergeados). Mirror Engram: el seguimiento vive en este archivo.
 
 ## Inventario existente (no duplicar)
 Inputs: Button, IconButton, Input, Field, Select, Checkbox, Radio, Switch, Segmented, DatePicker, FileUpload, CheckCard.
@@ -13,76 +13,76 @@ Overlays: Modal, Confirm, Offcanvas(+Stack), Dropdown, Tooltip, ContextMenu, Loa
 Layout: Shell, Rail, ContextSlot. Navigation: Wizard, ContextPanel, CollapsiblePanel.
 
 ## Ola 1 — estructurales (ya hay CSS/markup suelto) ✅ HECHA (218 tests, build verde)
-- [x] V2Tabs — `navigation/V2Tabs.tsx` + `tabsLogic.ts`/test. Reusa `.v2-tabs`/`.v2-tab`. Bonus: roving tabindex + flechas/Home/End.
-- [x] V2Progress — `feedback/V2Progress.tsx` + `progressLogic.ts`/test. Lineal + `variant="circle"` (SVG). CSS `.v2-progress*` nuevo (4 tonos, 3 tamaños, reduced-motion).
-- [x] V2Card — `layout/V2Card.tsx` + `cardLogic.ts`/test. API doble: props (`title`/`actions`/`footer`/`flush`) y compuesta (`V2CardHeader/Body/Footer`).
-- [x] V2Stat — `display/V2Stat.tsx` + `statLogic.ts`/test. Reusa `.v2-statcard`; agrega `--{tone}`.
-- [x] V2Breadcrumb — `navigation/V2Breadcrumb.tsx` + `breadcrumbLogic.ts`/test. Reusa `.v2-breadcrumb`.
-- [x] V2Timeline — `display/V2Timeline.tsx` + `timelineLogic.ts`/test. CSS `.v2-timeline*` nuevo (el `.scr-tl` era sólo del demo).
+- [x] CapyTabs — `navigation/CapyTabs.tsx` + `tabsLogic.ts`/test. Reusa `.capy-tabs`/`.capy-tab`. Bonus: roving tabindex + flechas/Home/End.
+- [x] CapyProgress — `feedback/CapyProgress.tsx` + `progressLogic.ts`/test. Lineal + `variant="circle"` (SVG). CSS `.capy-progress*` nuevo (4 tonos, 3 tamaños, reduced-motion).
+- [x] CapyCard — `layout/CapyCard.tsx` + `cardLogic.ts`/test. API doble: props (`title`/`actions`/`footer`/`flush`) y compuesta (`CapyCardHeader/Body/Footer`).
+- [x] CapyStat — `display/CapyStat.tsx` + `statLogic.ts`/test. Reusa `.capy-statcard`; agrega `--{tone}`.
+- [x] CapyBreadcrumb — `navigation/CapyBreadcrumb.tsx` + `breadcrumbLogic.ts`/test. Reusa `.capy-breadcrumb`.
+- [x] CapyTimeline — `display/CapyTimeline.tsx` + `timelineLogic.ts`/test. CSS `.capy-timeline*` nuevo (el `.scr-tl` era sólo del demo).
 - Catálogo: grupo nuevo "Display" (Stat+Timeline); Tabs/Breadcrumb→Navegación; Progress→Feedback; Card→Layout. No se tocaron pantallas.
 - Pendiente de ojo: render visual (SVG ring, flush card, íconos en tabs), dark mode, tonos de Stat.
 
 ## Ola 2 — utilitarios ✅ HECHA (242 tests, build verde)
-- [x] V2Pagination — `data/V2Pagination.tsx`. Reusa `computePagination` + `.v2-tablefoot` (CSS de librería).
-- [x] V2Accordion — `navigation/V2Accordion.tsx` + `accordionLogic.ts`/test. single/multi, controlado o no, anim grid-rows + reduced-motion.
-- [x] V2Empty — `feedback/V2Empty.tsx`. CSS `.v2-empty*` propio (el `.scr__empty` era demo-only).
-- [x] V2DescriptionList — `display/V2DescriptionList.tsx` + test. CSS `.v2-dl*` (soporta columnas; `.v2-kv` era sólo inline).
-- [x] V2Divider — `layout/V2Divider.tsx` + test. Reusa `.v2-divider`; agrega vertical + con label.
-- [x] V2Tag — `display/V2Tag.tsx` + `tagLogic.ts`/test. Chip removible (× con `removeLabel`), tonos/tamaños como Badge.
+- [x] CapyPagination — `data/CapyPagination.tsx`. Reusa `computePagination` + `.capy-tablefoot` (CSS de librería).
+- [x] CapyAccordion — `navigation/CapyAccordion.tsx` + `accordionLogic.ts`/test. single/multi, controlado o no, anim grid-rows + reduced-motion.
+- [x] CapyEmpty — `feedback/CapyEmpty.tsx`. CSS `.capy-empty*` propio (el `.scr__empty` era demo-only).
+- [x] CapyDescriptionList — `display/CapyDescriptionList.tsx` + test. CSS `.capy-dl*` (soporta columnas; `.capy-kv` era sólo inline).
+- [x] CapyDivider — `layout/CapyDivider.tsx` + test. Reusa `.capy-divider`; agrega vertical + con label.
+- [x] CapyTag — `display/CapyTag.tsx` + `tagLogic.ts`/test. Chip removible (× con `removeLabel`), tonos/tamaños como Badge.
 - Catálogo: Paginación→Data, Acordeón→Navegación, Estado vacío→Feedback, Divisor→Layout, "Descripción y tags"→Display.
 
 ## Ola 3 — inputs que faltan ✅ HECHA (281 tests, build verde)
-- [x] V2Textarea — `inputs/V2Textarea.tsx` + `textareaLogic.ts`/test. Autosize + maxRows. (tipo `V2TextareaFieldProps` por choque con `V2TextareaProps` de V2Input.)
-- [x] V2Slider — `inputs/V2Slider.tsx` + `sliderLogic.ts`/test. Range con valor snappeado al step, 4 tonos.
-- [x] V2NumberStepper — `inputs/V2NumberStepper.tsx` + `numberStepLogic.ts`/test. Tipeo libre, commit clamped en blur/Enter; +/- y flechas.
-- [x] V2Rating — `inputs/V2Rating.tsx` + `ratingLogic.ts`/test. Estrellas (lucide), allowHalf, role=slider interactivo / role=img read-only.
+- [x] CapyTextarea — `inputs/CapyTextarea.tsx` + `textareaLogic.ts`/test. Autosize + maxRows. (tipo `CapyTextareaFieldProps` por choque con `CapyTextareaProps` de CapyInput.)
+- [x] CapySlider — `inputs/CapySlider.tsx` + `sliderLogic.ts`/test. Range con valor snappeado al step, 4 tonos.
+- [x] CapyNumberStepper — `inputs/CapyNumberStepper.tsx` + `numberStepLogic.ts`/test. Tipeo libre, commit clamped en blur/Enter; +/- y flechas.
+- [x] CapyRating — `inputs/CapyRating.tsx` + `ratingLogic.ts`/test. Estrellas (lucide), allowHalf, role=slider interactivo / role=img read-only.
 - CSS nuevo en `inputs/inputsExtra.css` (sólo tokens → dark mode automático). Demo: "Textarea, slider y rating" en grupo Inputs.
 
 ## Extras (pedidos puntuales del usuario) ✅
-- [x] V2AccountMenu — `layout/V2AccountMenu.tsx`. Popover del botón "Cuenta" del rail (header usuario, Notificaciones+badge, Mi perfil, Configuración, Tema/Fuente vía useV2Theme, Cerrar sesión). Reusa `.v2-acct*` ya en librería. Cableado en demo/App.tsx. Portado de ucu `AccountMenu.jsx`.
-- [x] V2SplitModal — `overlays/V2SplitModal.tsx` + `splitModalLayout.ts`/test. Modal con `aside` configurable (side/width/title/footer/open/onClose) lado a lado, scroll independiente, colapsa a columna <900px. Sin aside = idéntico a V2Modal (`display:contents`). Reusa chrome de V2Modal. Patrón "Desglose" (#95/#96).
+- [x] CapyAccountMenu — `layout/CapyAccountMenu.tsx`. Popover del botón "Cuenta" del rail (header usuario, Notificaciones+badge, Mi perfil, Configuración, Tema/Fuente vía useCapyThemeState, Cerrar sesión). Reusa `.capy-acct*` ya en librería. Cableado en demo/App.tsx. Portado de ucu `AccountMenu.jsx`.
+- [x] CapySplitModal — `overlays/CapySplitModal.tsx` + `splitModalLayout.ts`/test. Modal con `aside` configurable (side/width/title/footer/open/onClose) lado a lado, scroll independiente, colapsa a columna <900px. Sin aside = idéntico a CapyModal (`display:contents`). Reusa chrome de CapyModal. Patrón "Desglose" (#95/#96).
 
 ## Estado: COMPLETO — 18 componentes nuevos (3 olas + 2 extras). 287 tests, pnpm check + build:demo verdes.
 Pendiente SOLO de revisión visual del usuario (dark mode, slider thumb, half-star, autosize, split layout/colapso). Mirror Engram pendiente (ambiguous_project).
-Deuda conocida pre-existente: `.v2-modal__foot` usa `#fcfbff` hardcodeado (no token) → footer de modales puede verse raro en dark mode. Afecta a TODOS los modales, no sólo SplitModal.
+Deuda conocida pre-existente: `.capy-modal__foot` usa `#fcfbff` hardcodeado (no token) → footer de modales puede verse raro en dark mode. Afecta a TODOS los modales, no sólo SplitModal.
 
 ## Ajuste DataDemo (#98/#99) ✅
-- [x] V2Table `card?: boolean` (default false) → `.v2-table-shell--card` con look de `.v2-card` (bg/radio/sombra, overflow hidden, padding). Footer contenido con divisor. No toca las 4 pantallas consumidoras (ninguna pasa `card`; PersonasListView ya tiene su propia card).
-- [x] Loading con skeleton reusando `V2Skeleton`: `loadingRows?: number` (default 5). `isLoading` mantiene el thead y renderiza N filas skeleton (barra 14px/radio 6; flex col en %, resto en px cap por width; check 16px, expander vacío, acciones barra chica). `loadingRows={0}` vuelve al spinner viejo. Empty intacto.
+- [x] CapyTable `card?: boolean` (default false) → `.capy-table-shell--card` con look de `.capy-card` (bg/radio/sombra, overflow hidden, padding). Footer contenido con divisor. No toca las 4 pantallas consumidoras (ninguna pasa `card`; PersonasListView ya tiene su propia card).
+- [x] Loading con skeleton reusando `CapySkeleton`: `loadingRows?: number` (default 5). `isLoading` mantiene el thead y renderiza N filas skeleton (barra 14px/radio 6; flex col en %, resto en px cap por width; check 16px, expander vacío, acciones barra chica). `loadingRows={0}` vuelve al spinner viejo. Empty intacto.
 - [x] DataDemo: todas las tablas top-level con `card`; la de carga con `loadingRows={5}`. 287 tests, build:demo verde.
-- Pendiente de ojo: look de la card + footer, anchos de las barras skeleton sobre `--v2-surface`, dark mode, sticky header dentro de `overflow:hidden`.
+- Pendiente de ojo: look de la card + footer, anchos de las barras skeleton sobre `--capy-surface`, dark mode, sticky header dentro de `overflow:hidden`.
 
 ## Ronda paridad catálogo (QA visual contra gestion /v2/componentes) ✅
-- [x] Tabla → tabs (DataDemo): 10 variantes en pestañas (V2Tabs) en vez de apiladas.
-- [x] V2Table expandible ASYNC: renderSubComponent monta sólo al abrir (lazy, línea 574) → consulta + skeleton hasta resolver. Tab "Expandible async" (cuentas → subcuentas). Control del consumidor.
+- [x] Tabla → tabs (DataDemo): 10 variantes en pestañas (CapyTabs) en vez de apiladas.
+- [x] CapyTable expandible ASYNC: renderSubComponent monta sólo al abrir (lazy, línea 574) → consulta + skeleton hasta resolver. Tab "Expandible async" (cuentas → subcuentas). Control del consumidor.
 - [x] Apoyo de card en demos: `demo/views/DemoCard.tsx` + `demo-card.css` compartidos; InputsDemo (11 secciones) y NavigationDemo los usan. Se acabó lo "pelado". DemoPage NO envuelve en card (por eso faltaba).
 - [x] Inputs: fusionado InputsExtra → una sola página ordenada (texto, texto largo, selects c/ opciones ricas, fechas/horas, opciones, segmentado, archivos, slider, stepper, rating). Las fechas/selects estaban pero enterradas. InputsExtraDemo borrado.
 - [x] FAB demo (FeedbackDemo): controles posición/draggable/single-vs-speed-dial (como Flotantes de gestion). Componente ya tenía todo.
 - [x] Offcanvas: ancho regulable (demo) + desglose COMO OFFCANVAS (no modal) + `side` 4 bordes (right default/left/top/bottom, `height` para top/bottom, helper `offcanvasSide.ts` +10 tests, stacking left espejado, top/bottom sin push). Stack pasa side/height solo (spread).
-- [x] Modales demo: tamaños sm/md/lg/full + offcanvas + "desde el botón" (helper `originFromRect` en dialogUtils, `.v2-modal--origin` ya existía). Sin tocar mecánica del modal.
-- [x] Panel Personas (ScreenPanels ListPanel): buscador + Nueva persona + Requiere atención (badge 4) + recientes filtrables, como ucu #105. V2ContextPanel ya era parametrizable.
-- [x] V2ContextPanel/V2ContextSlot `side: left|right` (default left): placement por order flex, borde correcto, chevron flip. Demo con toggle en NavigationDemo.
+- [x] Modales demo: tamaños sm/md/lg/full + offcanvas + "desde el botón" (helper `originFromRect` en dialogUtils, `.capy-modal--origin` ya existía). Sin tocar mecánica del modal.
+- [x] Panel Personas (ScreenPanels ListPanel): buscador + Nueva persona + Requiere atención (badge 4) + recientes filtrables, como ucu #105. CapyContextPanel ya era parametrizable.
+- [x] CapyContextPanel/CapyContextSlot `side: left|right` (default left): placement por order flex, borde correcto, chevron flip. Demo con toggle en NavigationDemo.
 - 296 tests, build:demo verde.
 
 ## Ronda "hacé todo eso" ✅ (349 tests, build verde)
-- [x] V2IconTile (display): cuadrado tintado, `tone` + `soft` + `size`. Solid = fill tono + ícono contrastante (dark-mode safe, modelo KpiCard). +logic+test.
-- [x] V2AvatarGroup (display): avatares solapados + "+N", reusa V2Avatar. +logic+test.
-- [x] Links externos first-class: V2RailItem y V2ContextPanelItem ganan `href`/`external`/`newTab` → `<a target=_blank rel=noopener>` + ícono ExternalLink. Items button sin cambios.
-- [x] V2AccessCard (layout): port de AccesoDirectoCard, `href|onClick`, external → ExternalLink vs ChevronRight. +logic+test. Demo nueva ExternalNavDemo.
-- [x] V2Countdown (feedback): chip con tono por umbral (far/near/overdue), tick 1s, SSR-safe. countdownLogic +33 tests.
-- [x] Grupo "Hooks / Utilidades" en catálogo: HooksDemo (useV2Theme, useUnsavedGuard, useMediaQuery, useDragScroll). useUnsavedGuard sacado de NavigationDemo.
+- [x] CapyIconTile (display): cuadrado tintado, `tone` + `soft` + `size`. Solid = fill tono + ícono contrastante (dark-mode safe, modelo KpiCard). +logic+test.
+- [x] CapyAvatarGroup (display): avatares solapados + "+N", reusa CapyAvatar. +logic+test.
+- [x] Links externos first-class: CapyRailItem y CapyContextPanelItem ganan `href`/`external`/`newTab` → `<a target=_blank rel=noopener>` + ícono ExternalLink. Items button sin cambios.
+- [x] CapyAccessCard (layout): port de AccesoDirectoCard, `href|onClick`, external → ExternalLink vs ChevronRight. +logic+test. Demo nueva ExternalNavDemo.
+- [x] CapyCountdown (feedback): chip con tono por umbral (far/near/overdue), tick 1s, SSR-safe. countdownLogic +33 tests.
+- [x] Grupo "Hooks / Utilidades" en catálogo: HooksDemo (useCapyThemeState, useUnsavedGuard, useMediaQuery, useDragScroll). useUnsavedGuard sacado de NavigationDemo.
 - [x] Catálogo reordenado (flujo tipo gestion, SIN aplanar a 12: se mantiene agrupación por categoría que escala mejor; capy es superset). Fundamentos→Inputs→Data→Navegación→Overlays→Feedback→Display→Layout→Hooks→Config→Pantallas.
 - Barrels por categoría actualizados (display/layout/feedback index.ts). Writers NO tocaron index.ts/catalog.tsx (consolidación en una sola pasada para evitar clobber sin git).
 
 ## Ronda CanvasForm + Autocomplete ✅ (381 tests, build verde)
-- [x] V2CanvasForm (overlays): form dentro de V2Offcanvas, footer Guardar/Cancelar, submit async con estado busy (bloquea cierre/backdrop/Escape mientras guarda). Footer submitea el form del body vía `type=submit form={id}`. Zero-dep (sin RHF). canvasFormLogic +test. Demo "Formulario en offcanvas" (overlays).
-- [x] V2Autocomplete<T> (inputs): typeahead free-text, options sync O loadOptions async (debounce 250ms + guard de respuestas stale vía request-id). Teclado ARIA combobox (↑↓ wrap, Enter, Esc), loading/empty. autocompleteLogic +26 tests. Demo "Autocompletado" (inputs, sync + async).
+- [x] CapyCanvasForm (overlays): form dentro de CapyOffcanvas, footer Guardar/Cancelar, submit async con estado busy (bloquea cierre/backdrop/Escape mientras guarda). Footer submitea el form del body vía `type=submit form={id}`. Zero-dep (sin RHF). canvasFormLogic +test. Demo "Formulario en offcanvas" (overlays).
+- [x] CapyAutocomplete<T> (inputs): typeahead free-text, options sync O loadOptions async (debounce 250ms + guard de respuestas stale vía request-id). Teclado ARIA combobox (↑↓ wrap, Enter, Esc), loading/empty. autocompleteLogic +26 tests. Demo "Autocompletado" (inputs, sync + async).
 - Barrels overlays/inputs + 2 secciones en catálogo (consolidación en una pasada).
 
 ## Pasada QA de código ✅ (385 tests)
 - Revisión CSS nuevo: CERO colores hardcodeados → dark mode OK por tokens. Anillo de AvatarGroup = color de card (convencional, se usa dentro de cards). IconTile: solid tone bg + tone-fg, OK.
-- [x] FIX Autocomplete dropdown: se recortaba (absolute). Ahora portaleado al root `.v2-suave` (`resolveSuaveRoot`), `position:fixed`, z-index 9999, reposiciona en scroll(capture)+resize. menuPositionFrom() +4 tests. Consistente con V2Select.
-- LIMITACIÓN conocida (compartida con V2Select): un dropdown portaleado al root queda DEBAJO de un `<dialog>` top-layer (V2Modal/V2Offcanvas usan showModal). O sea Autocomplete DENTRO de un offcanvas/modal (p.ej. en V2CanvasForm) renderiza el menú detrás. No bitea en el demo (no se usa así). Fix real = portalear al top-layer del dialog; pendiente si se necesita autocomplete-en-offcanvas.
+- [x] FIX Autocomplete dropdown: se recortaba (absolute). Ahora portaleado al root `.capy-suave` (`resolveSuaveRoot`), `position:fixed`, z-index 9999, reposiciona en scroll(capture)+resize. menuPositionFrom() +4 tests. Consistente con CapySelect.
+- LIMITACIÓN conocida (compartida con CapySelect): un dropdown portaleado al root queda DEBAJO de un `<dialog>` top-layer (CapyModal/CapyOffcanvas usan showModal). O sea Autocomplete DENTRO de un offcanvas/modal (p.ej. en CapyCanvasForm) renderiza el menú detrás. No bitea en el demo (no se usa así). Fix real = portalear al top-layer del dialog; pendiente si se necesita autocomplete-en-offcanvas.
 
 ## Pendiente (nice-to-have, no pedido)
 - [ ] Reorden LITERAL a 12 secciones planas (si el user lo prefiere al agrupado por categoría).

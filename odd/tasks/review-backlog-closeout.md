@@ -1,0 +1,140 @@
+# Cierre del review backlog — `@capy/ui`
+
+**Objetivo:** cerrar todo lo que quedó abierto en los docs de seguimiento: las tandas
+B, C2 y D del review de 2026-10-16, los pendientes reales de `motion-unification.md`
+y de `capy-liveness-select-portal.md`, y poner los docs desactualizados al día para
+que el seguimiento vuelva a ser confiable.
+
+**Problema:** 5 de 36 docs tienen items sin tachar, pero 4 de ellos reportan como
+pendiente trabajo que ya está en `main` (nombres `V2*` previos al renombre, `react-select`
+que ya no está en el lockfile, `preserveModules` registrado como "rechazado" cuando
+`vite.config.ts:21` lo tiene activado). Un doc que miente es peor que no tener doc:
+obliga a verificar los otros 30 contra el código antes de confiar en ellos.
+
+**Por qué:** el gate (`pnpm check`) protege el código pero nada protege los docs, así
+que la desincronización es silenciosa y acumulativa.
+
+**Autorizado por:** Nico ("hacelo en el orden que mejor te parezca completo", 2026-10-23).
+
+**TDD:** off (design system). Fuente: `odd/tasks/ui-review-backlog.md` y el resto de los
+docs del repo. Runner: `vitest` (`pnpm check` = typecheck + lint + format:check + test).
+
+**RDD:** off (decidido global, leído con `gentle-ai review mode status`). Sin ceremonia de
+review; checks funcionales ordinarios por tarea.
+
+**Topología:** un writer por tarea, serializado. Sin writers en paralelo.
+
+**Estrategia de entrega:** `ask-on-risk`. Forecast inicial: ~1.400 líneas autoradas
+(supera el presupuesto de ~400), así que se parte en slices y se pregunta la estrategia
+de chain antes del primer commit que cruce el presupuesto.
+
+## Alcance autorizado
+
+`packages/ui/src`, `packages/ui/demo`, `odd/tasks/*.md`, `packages/ui/PROGRESS.md`,
+`packages/ui/odd-colors-badge-card.md`. Sin dependencias nuevas. Sin tocar
+`@capy/access` ni `@capy/tokens`.
+
+## Tareas
+
+- [x] T1 — **Docs al día** (riesgo cero, sin código). `odd-colors-badge-card.md` → todo
+      hecho (verificado: tokens `-fg`/`-border` por rol en `suave.css`, `badgeClasses` +
+      `CapyBadgeTone` en `CapyBadge.tsx`, `avatarLogic.ts` + test, `density="card"` en
+      `CapyTable.tsx:310`, `PersonasCardDemo.tsx`). `capy-liveness-select-portal.md` →
+      tachar lo hecho (CapySelect propio, 4 call sites, `react-select` fuera del lockfile,
+      tokens de movimiento, `useSlidingIndicator`, zonas fijas del rail, `CapyPanelGroup`)
+      y corregir la nota de `preserveModules`. `capy-components-parity.md` → corregir
+      "repo sin git" y los nombres `V2*`/`.v2-suave`. `PROGRESS.md` → marcarlo como
+      snapshot histórico del 2026-10-14 o reemplazarlo por un puntero a los docs vivos.
+- [ ] T2 — **Tanda B: foco visible + teclado en overlays custom** (HIGH, a11y).
+      `CapySwitch` `:focus-visible`; `CapyTooltip` `:focus-within` + `aria-describedby`;
+      teclado/Escape/flechas/retorno de foco en `CapyDropdown`, `CapyContextMenu`,
+      `CapyAccountMenu`, `CapyTour`; `CapyPhotoView` (thumb como `<button>`, viewer con
+      `role="dialog"` + Escape + retorno de foco). Tests DOM con `renderSuave` + `axe`.
+- [ ] T3 — **Tanda C2: correctness**. `CapySelect` multi re-medir; `CapyAutocomplete`
+      flash + flip/clamp; `CapyDatePicker` `focusout` + desync en modo controlado;
+      `CapyPhotoView` salto de radio (999→24) + rect viejo en scroll/resize;
+      `CapyContextMenu` alto estimado + colisión de `key`.
+- [ ] T4 — **Tanda D: tokens / polish** (LOW-MED). `ease`/`ease-out` → `var(--capy-ease)`
+      (~40 sitios, respetando la excepción documentada de fades); sombras/scrims repetidos
+      → tokens; hex sueltos (`#6f6c87`→ink-3, `#e4e0f3`→border, rings índigo→`color-mix`);
+      `UnsavedBar`/`BulkBar` a `size="sm"`; borrar la regla muerta de reduced-motion de
+      `PhotoView`; a11y LOW sueltos (roving tabindex en `CapySegmented`).
+- [ ] T5 — **`CapyScrollArea` + `useScrollEdges`** (único pendiente limpio de liveness).
+      Edge-fade con `mask-image` en vez de chevrons, eje X o Y, fade sólo del lado que
+      tiene más contenido, click en el borde para paginar. Integrar en `CapyTabs`
+      (scrollear el tab activo a la vista). Lógica pura en `scrollEdgesLogic.ts` + tests.
+- [ ] T6 — **Motion T5: exit animations** de los overlays que hoy desmontan sin salida,
+      derivando la duración del CSS (como ya hace `CapyOffcanvas` con `maxTransitionMs`).
+
+## Contradicción a resolver en T4
+
+`motion-unification.md` T4 dice que `PhotoView` "sigue animando bajo reduced-motion";
+`ui-review-backlog.md` item D dice "PhotoView regla reduced-motion muerta (borrar)".
+Se decide leyendo el CSS y el gate, no eligiendo un doc.
+
+## Criterios de aceptación
+
+- `pnpm check` verde (typecheck + lint + format:check + test) después de cada tarea.
+- `pnpm --filter @capy/ui build:demo` verde antes de cerrar.
+- Ningún componente nuevo sin JSDoc por prop (lo exige `propsDocCoverage.test.mjs`).
+- Cero dependencias de runtime nuevas.
+- Regresión visual: `test:visual` sólo dentro de la imagen fijada de Playwright; si T4/T5
+  cambian capturas, regenerar baselines ahí y commitear los PNG.
+
+## Progreso
+
+- **T1 HECHO.** Ruta: delegada (writer). Trigger: regla de writer (4 docs). Los 4 docs
+  quedaron al día. `odd-colors-badge-card.md`: 6/6 tachadas, naming `V2*` → `Capy*`.
+  `capy-liveness-select-portal.md`: 7 cajas tachadas, Wave 2 cerrada, nota de
+  `preserveModules` corregida; `CapyScrollArea`/`useScrollEdges` quedan sin tachar y
+  apuntan a T5 de este doc. `capy-components-parity.md`: nota "repo sin git" y naming
+  corregidos, 0 cajas tocadas (sus 2 items son opcionales). `PROGRESS.md`: banner de
+  snapshot archivado (2026-10-14, pre-renombre) + los 5 pendientes heredados preservados.
+- **Micro-interacciones (Wave 3 de liveness) quedan sin tachar a propósito:** hay
+  evidencia del hover lift (`suave.css:1453`) y del guard de reduced-motion, pero no de
+  entradas de menú/overlay, acordeón ni checks/switches, y el CHANGELOG no las menciona.
+  Falta una auditoría; no se tacha lo que no se verificó.
+
+## Hallazgos que cambian el alcance planeado
+
+1. **La tanda B es mucho más chica de lo que dice el doc.** Tooltip, Dropdown,
+   ContextMenu, AccountMenu, Tour y PhotoView ya tienen teclado, ARIA y retorno de foco
+   correctos, todos reusando `menuKeyboardLogic`, con 4 a 10 tests cada uno y test de
+   `axe`. Gaps reales: (a) `CapySwitch` sin `:focus-visible` — el input está oculto con
+   `opacity:0` (`suave.css:1983`) y el track no tiene regla; copiar el patrón de
+   `.capy-check` (`:1972`); (b) anillos sin tematizar en `.capy-menu__item`,
+   `.capy-ctxmenu__item` standalone y botones del Tour; (c) `CapyContextMenu` con
+   `role="menu"` sin nombre accesible; (d) Escape global apilado.
+2. **Escape global (confirmado).** `CapyAccountMenu.tsx:155` y `CapyTour.tsx:141`
+   escuchan `keydown` en `document` sin `preventDefault`. `CapyModal` usa `<dialog>`
+   nativo con `showModal()`, así que Escape también dispara su `cancel`: con un account
+   menu abierto dentro de un modal, Escape cierra los dos. `CapyPhotoView.tsx:209` ya
+   resuelve bien el patrón (`preventDefault` y después `close`).
+3. **T4 es 4 sitios, no ~40.** De 47 easings crudos en CSS, sólo 4 son movimiento
+   (`feedback.css:182`, `navigation.css:277`, `navigation.css:469`,
+   `CapySelect.css:171`). Los otros 43 son fades/opacidad, y `CLAUDE.md` los acepta
+   explícitamente. Convertir los 40 rompería la convención documentada.
+4. **Los hex sueltos del item D ya no existen.** 0 matches de `#6f6c87` y `#e4e0f3`.
+5. **La contradicción de PhotoView se resuelve: los dos docs estaban viejos.**
+   `suave.css:2752` tiene todo el movimiento con `var(--capy-ease)` y el fade con
+   keyword (permitido); no hay regla muerta de reduced-motion que borrar, y
+   `CapyPhotoView.tsx:77` ya resuelve reduced-motion con `photoCloseFallbackDelay`. Lo
+   que queda de PhotoView es correctness (radio 999→24, rect viejo en scroll/resize),
+   que vive en T3.
+
+## Nota de entorno
+
+`pnpm` aborta sin TTY (`ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY`) cuando quiere
+recrear `node_modules`. Se destraba con `CI=true pnpm <script>`. No es un problema del
+repo; pasaba antes de empezar esta feature.
+
+## Evidencia
+
+- **T1** — `pnpm check` verde con los 4 docs cambiados: **186 archivos de test, 1877
+  tests pasando**, prettier `All matched files use Prettier code style!`, eslint
+  `0 errors, 3 warnings` (los 3 preexistentes, en `demo/views/screens/index.tsx`,
+  `demo/views/screens/shared.tsx` y `src/components/display/CapyAnnotation.tsx:142`,
+  archivos que la tarea no tocó). Corregido además un dato que el orquestador había
+  pasado mal al writer: el banner de `PROGRESS.md` decía "181 archivos (~586 casos)";
+  el gate mide 186 y 1877.
+- Commit: (al cerrar T1)

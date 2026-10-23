@@ -7,15 +7,15 @@ Big multi-wave effort (user gave full go: "hacé todo completo, moderno, cómodo
 - [x] Portal (normal-user) demo screen: `demo/views/screens/PortalView.tsx` + `PortalPanel.tsx` + `mock/portal.ts` + `portal.css`; wired in `screens/index.tsx` (`section === "portal"`) + catalog "pantallas" group. Route `#/pantallas/portal`. Composes shell+rail+panel+PageHeader+Stat+Tabs+Input+Table+Badge+Countdown+Button. Verified render (8 rows, "Buen día, Lucía").
 - Gotcha: dev server HMR served a stale "navRef is not defined" during the rail rewrite; source was fine (build:demo green). Fix = restart dev server.
 
-## Wave 2 — IN PROGRESS: own CapySelect (drop react-select)
-- [ ] Rewrite `CapySelect` as a native accessible combobox (no react-select). FULL parity with used + classic features: single/multi, searchable on/off, clearable, disabled, loading, groups, rich option render, sizes, portal menu that escapes overflow, full keyboard + ARIA. Pure logic in `selectLogic.ts` + tests.
-- [ ] Migrate 4 call sites: InputsDemo, ActaDemo, SplitModalDemo, screens/PersonasListView (react-select value = option objects → new API = string values).
-- [ ] Orchestrator: remove `react-select` from package.json deps + vite external; update inputs barrel; `preserveModules` in vite.config for fine tree-shaking; verify build (lib d.ts) + check + QA all call sites.
+## Wave 2 — DONE ✅ (2026-10-23): own CapySelect (drop react-select)
+- [x] Rewrite `CapySelect` as a native accessible combobox (no react-select). FULL parity with used + classic features: single/multi, searchable on/off, clearable, disabled, loading, groups, rich option render, sizes, portal menu that escapes overflow, full keyboard + ARIA. Pure logic in `selectLogic.ts` + tests. Evidencia: `CapySelect.tsx` + `selectLogic.ts` en `packages/ui/src/components/inputs/`.
+- [x] Migrate 4 call sites: InputsDemo, ActaDemo, SplitModalDemo, screens/PersonasListView (react-select value = option objects → new API = string values). Evidencia: los 4 migrados (InputsDemo, ActaDemo, SplitModalDemo, screens/PersonasListView).
+- [x] Orchestrator: remove `react-select` from package.json deps + vite external; update inputs barrel; `preserveModules` in vite.config for fine tree-shaking; verify build (lib d.ts) + check + QA all call sites. Evidencia (2026-10-23): 0 coincidencias de `react-select` en `pnpm-lock.yaml` y en `packages/ui/package.json`; `preserveModules` activo en `vite.config.ts`.
 
 ## Wave 2 progress
 - [x] CapySelect own (react-select removed from src/demo/package.json/vite). 527 tests green, lib build (d.ts) green. QA: portal menu, multi chips, Acta-in-table escapes overflow, keyboard. ✅
 - [x] Pagination page-size → CapySelect sm (fixed #131 too-big + #135 native OS menu). BOTH CapyTable internal footer (CapyTable.tsx:823) AND CapyPagination.tsx had a native `<select class=capy-input>`; replaced both. QA: 85×32 compact, themed `capysel__list` menu. ✅
-- [x] preserveModules — EVALUATED & REJECTED (2026-10-16). Build makes ONE suave.js (ESM, sideEffects:["**/*.css"]) + ONE suave.css (cssFileName:"suave"). A single side-effect-free ESM bundle already tree-shakes by export in the consumer's bundler; preserveModules would fight `cssFileName` (fragment/break the single stylesheet — a deliberate DS design decision) for marginal gain. Keep single-bundle.
+- [x] preserveModules — **CORREGIDO 2026-10-23.** Esta nota decía "evaluado y rechazado (2026-10-16), single bundle"; era incorrecto. `packages/ui/vite.config.ts` tiene `preserveModules: true` (línea 21) con `preserveModulesRoot: "src"` (línea 25): el build es por módulo (`dist/index.js` + un `.js`/`.d.ts` por archivo de `src`) y `suave.css` sigue siendo único. Está documentado como decisión vigente en el `CLAUDE.md` raíz.
 - [x] Pruned pnpm-lock — `pnpm install --lockfile-only`; 0 react-select references remain.
 
 ## BIG BACKLOG (accumulated from rapid user QA 2026-10-16) — organized
@@ -27,14 +27,16 @@ Big multi-wave effort (user gave full go: "hacé todo completo, moderno, cómodo
 
 **Overflow / scroll**
 - [ ] `CapyScrollArea` + `useScrollEdges`: modern edge-fade (mask-image gradient) instead of chevrons, X or Y, fade only on the side with more, click-edge-to-page. Integrate into CapyTabs (auto-scroll active tab into view) + reusable for tables/rail (#128/#129).
+  - **Sigue abierto** (verificado 2026-10-23: no existe ningún archivo `CapyScrollArea`/`useScrollEdges` bajo `packages/ui/src`). Lo asume `odd/tasks/review-backlog-closeout.md` T5.
 
 **Motion / "hacelo más vivo"**
-- [ ] Motion tokens (`--capy-ease`, `--capy-dur-*`).
-- [ ] Shared sliding indicator: factor rail pill → `useSlidingIndicator`, reuse in CapyTabs (underline slides) + panel active item. Same motion everywhere = coherent.
+- [x] Motion tokens (`--capy-ease`, `--capy-dur-*`). Evidencia: `--capy-ease` y `--capy-dur-*` en `suave.css`.
+- [x] Shared sliding indicator: factor rail pill → `useSlidingIndicator`, reuse in CapyTabs (underline slides) + panel active item. Same motion everywhere = coherent. Evidencia: `src/hooks/useSlidingIndicator.ts` + `slidingIndicatorLogic.ts`.
 - [ ] System-wide micro-interactions (button press/hover, input focus, card hover-lift, menu/overlay entrances, accordion, checks/switches). Reduced-motion safe. Intentional only.
+  - **Sin cerrar por falta de evidencia (2026-10-23):** el Slice 4 de Wave 3 solo cubre botón (hover lift), input (transición del ring) y card (`.capy-card--hoverable`, opt-in) más el guard de reduced-motion (verificado en `suave.css`). No hay evidencia en este doc ni en `CHANGELOG.md` de entradas de menú/overlay, accordion ni checks/switches; falta auditarlos antes de marcar.
 
 **Rail**
-- [ ] Fixed zones: brand (top) + items (scroll) + account footer (always visible). Today: single flex column + spacer, no overflow handling.
+- [x] Fixed zones: brand (top) + items (scroll) + account footer (always visible). Today: single flex column + spacer, no overflow handling. Evidencia: entregado en PR #30 (`feat/rail-pinned`), `CapyRailItem.pinned`.
 
 **Panel / shell — mostly DONE ✅ (535 tests, check green, QA ok) [user said "hacelo"]**
 - [x] Filter chips WITH counts (#137): `CapyFilterChips` (navigation) — pills + count badge + tone, roving-tabindex keyboard. Replaced Acta inline filters; live counts "Todos 12 / Aprobados 7 / Aplazados 2 / Ausentes 3". Verified.
@@ -56,5 +58,5 @@ Big multi-wave effort (user gave full go: "hacé todo completo, moderno, cómodo
 - [x] Slice 4 (2026-10-16): micro-interacciones sutiles (suave.css). Botón: ya tenía press (:active scale .95), le agregué **hover lift** `translateY(-1px)` (solo `:hover:not(:active):not(:disabled)` para no pisar el press) + sombra más fuerte en primary hover. Input: `.capy-input` ahora tiene `transition: border-color/box-shadow var(--capy-dur-fast)` → el ring de foco crece suave (antes aparecía de golpe). Card: `.capy-card--hoverable` **opt-in** (lift -2px + sombra; NO forzado en cards de display). **Guard `prefers-reduced-motion`** nuevo que apaga lifts Y el press (antes el press no se desactivaba). QA: botón idle none→hover translateY(-1px), input transition 0.15s + ring, sin errores. **558 tests verde, check limpio.** → MOVIMIENTO COMPLETO (tokens + motor compartido rail/tabs/panel + micro-interacciones).
 
 ## Backlog (from user Qs, verified gaps 2026-10-16)
-- [ ] Rail FIXED zones: brand (top) + items (scroll) + account footer (always visible). Today rail is one flex column with spacer, no overflow handling → footer falls off with many items. Needs 3-zone layout.
-- [ ] Panel collapsible groups (`CapyPanelGroup`): header with count + nested sub-items (trámites "Académico → Acta de Examen (92) → Todas/Abierto/…"). Today only flat `CapyPanelItem` + trailing count; `CapyAccordion` exists but not integrated into panel.
+- [x] Rail FIXED zones: brand (top) + items (scroll) + account footer (always visible). Today rail is one flex column with spacer, no overflow handling → footer falls off with many items. Needs 3-zone layout. Entregado en PR #30 (`feat/rail-pinned`), `CapyRailItem.pinned`.
+- [x] Panel collapsible groups (`CapyPanelGroup`): header with count + nested sub-items (trámites "Académico → Acta de Examen (92) → Todas/Abierto/…"). Today only flat `CapyPanelItem` + trailing count; `CapyAccordion` exists but not integrated into panel. Entregado en PR #31: `CapyPanelGroup.tsx` (ver también el ítem ya cerrado arriba).
