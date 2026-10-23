@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { CapyMenuItem } from "./CapyContextMenu";
-import { actionableIndexes, clampMenuLeft, nextMenuIndex, placeActionMenu } from "./menuButtonLogic";
+import {
+  actionableIndexes,
+  clampMenuLeft,
+  estimateMenuHeight,
+  MENU_HEADER_HEIGHT,
+  MENU_ITEM_HEIGHT,
+  MENU_PADDING,
+  MENU_SEP_HEIGHT,
+  nextMenuIndex,
+  placeActionMenu
+} from "./menuButtonLogic";
 
 const items: CapyMenuItem[] = [
   { label: "A" },
@@ -100,5 +110,22 @@ describe("clampMenuLeft", () => {
   });
   it("never goes below the margin", () => {
     expect(clampMenuLeft(-50, 220, 1400)).toBe(8);
+  });
+});
+
+describe("estimateMenuHeight", () => {
+  it("empty list is just the container padding", () => {
+    expect(estimateMenuHeight([])).toBe(MENU_PADDING);
+  });
+  it("only actionable items: one row each", () => {
+    expect(estimateMenuHeight([{ label: "A" }, { label: "B", disabled: true }])).toBe(
+      MENU_PADDING + 2 * MENU_ITEM_HEIGHT
+    );
+  });
+  it("separators and headers do not count as a full row", () => {
+    expect(estimateMenuHeight(items)).toBe(
+      MENU_PADDING + 3 * MENU_ITEM_HEIGHT + MENU_SEP_HEIGHT + MENU_HEADER_HEIGHT
+    );
+    expect(estimateMenuHeight(items)).toBeLessThan(MENU_PADDING + items.length * MENU_ITEM_HEIGHT);
   });
 });
