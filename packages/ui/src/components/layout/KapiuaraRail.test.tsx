@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraRail } from "./KapiuaraRail";
 
 const items = [
@@ -19,7 +19,7 @@ const zoneOf = (name: string) =>
 
 describe("KapiuaraRail (DOM)", () => {
   it("los ítems con `pinned` van a las zonas fijas y el resto a la zona que scrollea", () => {
-    renderSuave(<KapiuaraRail items={items} brand="C" footer={<button type="button">Cuenta</button>} />);
+    renderKapiuara(<KapiuaraRail items={items} brand="C" footer={<button type="button">Cuenta</button>} />);
     expect(zoneOf("Inicio")).toHaveClass("kapiuara-rail__start");
     expect(zoneOf("Uno")).toHaveClass("kapiuara-rail__scroll");
     expect(zoneOf("Dos")).toHaveClass("kapiuara-rail__scroll");
@@ -32,14 +32,14 @@ describe("KapiuaraRail (DOM)", () => {
   });
 
   it("sin ítems fijos no dibuja zonas vacías", () => {
-    renderSuave(<KapiuaraRail items={[{ id: "a", label: "Uno", icon: null }]} />);
+    renderKapiuara(<KapiuaraRail items={[{ id: "a", label: "Uno", icon: null }]} />);
     expect(document.querySelector(".kapiuara-rail__start")).toBeNull();
     expect(document.querySelector(".kapiuara-rail__end")).toBeNull();
   });
 
   it("un ítem fijo activo se marca y selecciona igual que uno del medio", async () => {
     const onSelect = vi.fn();
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraRail items={items} activeId="cfg" onSelect={onSelect} />
     );
     expect(screen.getByRole("button", { name: "Configuración" })).toHaveAttribute("aria-current", "page");
@@ -49,7 +49,7 @@ describe("KapiuaraRail (DOM)", () => {
   });
 
   it("la píldora deslizante se oculta cuando el activo pasa a un ítem fijo", () => {
-    const { rerender, container } = renderSuave(<KapiuaraRail items={items} activeId="a" />);
+    const { rerender, container } = renderKapiuara(<KapiuaraRail items={items} activeId="a" />);
     const pill = () => container.querySelector(".kapiuara-rail__indicator");
     expect(pill()).toHaveClass("is-visible");
     rerender(<KapiuaraRail items={items} activeId="cfg" />);
@@ -59,7 +59,7 @@ describe("KapiuaraRail (DOM)", () => {
   });
 
   it("un divisor con `pinned` va a su zona fija", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraRail
         items={[
           { id: "a", label: "Uno", icon: null },
@@ -85,7 +85,7 @@ describe("KapiuaraRail (DOM)", () => {
       { id: "b", label: "Avisos", icon: null, badge: "dot" as const },
       { id: "c", label: "Vacío", icon: null, badge: 0 }
     ];
-    const { container, rerender } = renderSuave(<KapiuaraRail items={withBadge} />);
+    const { container, rerender } = renderKapiuara(<KapiuaraRail items={withBadge} />);
     expect(screen.getByRole("button", { name: "Trámites 3 vencidos" })).toBeInTheDocument();
     const bubble = screen.getByRole("button", { name: /Trámites/ }).querySelector(".kapiuara-navbadge")!;
     expect(bubble).toHaveClass("kapiuara-navbadge--corner", "kapiuara-badge--danger");
@@ -103,7 +103,7 @@ describe("KapiuaraRail (DOM)", () => {
   });
 
   it("badge en un ítem enlace del rail", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraRail
         items={[
           {

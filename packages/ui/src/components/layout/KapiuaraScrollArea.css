@@ -1,5 +1,5 @@
-/* KapiuaraScrollArea: la máscara de fade (.kapiuara-fade-x / .kapiuara-fade-y) es compartida y vive en styles/suave.css. */
-.kapiuara-suave {
+/* KapiuaraScrollArea: la máscara de fade (.kapiuara-fade-x / .kapiuara-fade-y) es compartida y vive en styles/kapiuara.css. */
+.kapiuara {
   .kapiuara-scroll-area {
     position: relative;
     min-width: 0;

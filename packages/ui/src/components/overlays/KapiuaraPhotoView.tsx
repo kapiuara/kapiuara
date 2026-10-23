@@ -10,7 +10,7 @@ import {
 } from "react";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { onViewportChange } from "../../hooks/rafThrottle";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { trapTabKey } from "../../hooks/focusLogic";
 import { useLabels } from "../locale/KapiuaraLocaleProvider";
 import { KapiuaraOverlayPortal } from "./overlayPortal";
@@ -167,7 +167,7 @@ export const KapiuaraPhotoView = ({
     // Lo que se ve es el contenido del thumbnail (el botón sólo trae un radio de píldora por CSS).
     const visual = el.firstElementChild ?? el;
     setThumbRadius(parseThumbRadius(getComputedStyle(visual).borderRadius, r));
-    setRoot(resolveSuaveRoot(el));
+    setRoot(resolveKapiuaraRoot(el));
     dispatch("open");
   };
   const close = (e: SyntheticEvent) => {

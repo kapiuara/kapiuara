@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraFacetedSearch } from "./KapiuaraFacetedSearch";
 import type { KapiuaraFacet, KapiuaraFacetChip } from "./facetedSearchLogic";
 
@@ -62,7 +62,7 @@ const activeOption = () => {
 
 describe("KapiuaraFacetedSearch (DOM)", () => {
   it("es una región search; al enfocar el combobox abre el listbox de facetas", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     expect(screen.getByRole("search")).toBeInTheDocument();
     await user.click(combo());
     expect(combo()).toHaveAttribute("aria-expanded", "true");
@@ -78,7 +78,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
 
   it("texto libre + Enter llama onText y limpia", async () => {
     const onText = vi.fn();
-    const { user } = renderSuave(<Harness onText={onText} />);
+    const { user } = renderKapiuara(<Harness onText={onText} />);
     await user.click(combo());
     await user.keyboard("ana{Enter}");
     expect(onText).toHaveBeenCalledWith("ana");
@@ -86,7 +86,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("flechas + Enter: faceta lista → opción → chip removible; el foco vuelve al campo", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(combo());
     await user.keyboard("{ArrowDown}");
     expect(activeOption()).toHaveTextContent("Estado");
@@ -103,7 +103,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("una faceta flag se aplica directo; Backspace con el campo vacío quita el último chip", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: "Urgente" }));
     expect(screen.getByText("Urgente")).toBeInTheDocument();
@@ -113,7 +113,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("Escape suelta la faceta pendiente y, sin pendiente, cierra el menú", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: /Estado/ }));
     expect(screen.getByRole("listbox", { name: "Estado" })).toBeInTheDocument();
@@ -125,7 +125,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("una faceta fecha muestra su campo nombrado y Escape vuelve al combobox", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: /Fecha desde/ }));
     const date = await screen.findByRole("textbox", { name: "Valor de Fecha desde" });
@@ -135,7 +135,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("una opción con count lo muestra y lo lee (Pendiente, 4); sin count, solo el label", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: /Estado/ }));
     const pend = screen.getByRole("option", { name: "Pendiente, 4" });
@@ -148,7 +148,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("Limpiar todo: solo con onClearAll y algún chip; llama onClearAll y devuelve el foco", async () => {
-    const { user } = renderSuave(<Harness clearAll />);
+    const { user } = renderKapiuara(<Harness clearAll />);
     expect(screen.queryByRole("button", { name: "Limpiar todo" })).not.toBeInTheDocument();
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: "Urgente" }));
@@ -160,7 +160,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("sin onClearAll no hay botón Limpiar todo aunque haya chips (comportamiento previo)", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: "Urgente" }));
     expect(screen.getByRole("button", { name: "Quitar Urgente" })).toBeInTheDocument();
@@ -169,7 +169,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
 
   it("una faceta dateRange pide el rango en un solo campo y aplica yyyy-mm-dd/yyyy-mm-dd", async () => {
     const onRange = vi.fn();
-    const { user } = renderSuave(<Harness onRange={onRange} />);
+    const { user } = renderKapiuara(<Harness onRange={onRange} />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: /Creado/ }));
     const range = await screen.findByRole("textbox", { name: "Valor de Creado" });
@@ -181,7 +181,7 @@ describe("KapiuaraFacetedSearch (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (cerrado, abierto y con chips)", async () => {
-    const { user, container } = renderSuave(<Harness />);
+    const { user, container } = renderKapiuara(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
     await user.click(combo());
     expect(await axe(container)).toHaveNoViolations();

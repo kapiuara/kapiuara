@@ -1,5 +1,5 @@
 /* KapiuaraTagInput · campo de varios valores: etiquetas (KapiuaraTag) + input de texto dentro de una caja. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-taginput {
     display: flex;
     flex-direction: column;

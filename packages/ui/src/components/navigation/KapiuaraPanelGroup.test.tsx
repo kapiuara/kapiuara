@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraPanelGroup, type KapiuaraPanelGroupItem } from "./KapiuaraPanelGroup";
 
 const makeItems = (): KapiuaraPanelGroupItem[] => [
@@ -15,7 +15,7 @@ const head = () => screen.getByRole("button", { name: /Alumnos/ });
 
 describe("KapiuaraPanelGroup (DOM)", () => {
   it("cerrado por defecto: aria-expanded=false y la región queda inert", () => {
-    renderSuave(<KapiuaraPanelGroup label="Alumnos" count={92} items={makeItems()} />);
+    renderKapiuara(<KapiuaraPanelGroup label="Alumnos" count={92} items={makeItems()} />);
     expect(head()).toHaveAttribute("aria-expanded", "false");
     const region = screen.getByRole("region", { name: /Alumnos/ });
     expect(head()).toHaveAttribute("aria-controls", region.id);
@@ -24,7 +24,7 @@ describe("KapiuaraPanelGroup (DOM)", () => {
 
   it("click o teclado en la cabecera abre y cierra", async () => {
     const onOpenChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraPanelGroup label="Alumnos" items={makeItems()} onOpenChange={onOpenChange} />
     );
     await user.click(head());
@@ -38,7 +38,7 @@ describe("KapiuaraPanelGroup (DOM)", () => {
 
   it("subítems: activeId marca aria-current, onSelect con id, deshabilitado y enlace real", async () => {
     const onSelect = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraPanelGroup
         label="Alumnos"
         defaultOpen
@@ -58,7 +58,7 @@ describe("KapiuaraPanelGroup (DOM)", () => {
 
   it("controlado: open manda; aria-label nombra la región", async () => {
     const onOpenChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraPanelGroup
         label="Alumnos"
         aria-label="Filtros de alumnos"
@@ -74,7 +74,7 @@ describe("KapiuaraPanelGroup (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (cerrado y abierto)", async () => {
-    const { container, user } = renderSuave(
+    const { container, user } = renderKapiuara(
       <KapiuaraPanelGroup label="Alumnos" count={92} items={makeItems()} />
     );
     expect(await axe(container)).toHaveNoViolations();

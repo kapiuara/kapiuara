@@ -1,5 +1,5 @@
-/* Navigation · sólo lo que no está en suave.css (ContextPanel / CollapsiblePanel). */
-.kapiuara-suave {
+/* Navigation · sólo lo que no está en kapiuara.css (ContextPanel / CollapsiblePanel). */
+.kapiuara {
   .kapiuara-ctxsection {
     display: flex;
     flex-direction: column;
@@ -175,8 +175,8 @@
   }
 }
 
-/* KapiuaraTabs / KapiuaraBreadcrumb · extras sobre .kapiuara-tab y .kapiuara-breadcrumb (base en suave.css). */
-.kapiuara-suave {
+/* KapiuaraTabs / KapiuaraBreadcrumb · extras sobre .kapiuara-tab y .kapiuara-breadcrumb (base en kapiuara.css). */
+.kapiuara {
   .kapiuara-tabs .kapiuara-tab {
     display: inline-flex;
     align-items: center;
@@ -215,8 +215,8 @@
 }
 
 /* KapiuaraTabs · indicador deslizante (la píldora blanca que se mueve y redimensiona entre pestañas). */
-.kapiuara-suave {
-  /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
+.kapiuara {
+  /* Geometría, visibilidad y transición: regla compartida del indicador en kapiuara.css. */
   .kapiuara-tabs__indicator {
     border-radius: var(--kapiuara-radius-sm);
     background: var(--kapiuara-card);
@@ -225,7 +225,7 @@
 }
 
 /* ---------- KapiuaraAccordion ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-accordion {
     display: flex;
     flex-direction: column;
@@ -312,7 +312,7 @@
 }
 
 /* ---------- KapiuaraTree ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-tree,
   .kapiuara-tree__group {
     margin: 0;
@@ -406,7 +406,7 @@
 }
 
 /* ---------- KapiuaraPanelGroup ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-panelgroup {
     display: flex;
     flex-direction: column;
@@ -508,7 +508,7 @@
 
 /* Botón plegar/desplegar de paneles contextuales (KapiuaraContextSlot y KapiuaraContextPanel).
    Una sola clase para ambos; el tamaño sale de --kapiuara-paneltoggle-size. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-paneltoggle {
     --kapiuara-paneltoggle-size: 30px;
     width: var(--kapiuara-paneltoggle-size);
@@ -537,7 +537,7 @@
     outline: 2px solid var(--kapiuara-primary);
     outline-offset: 2px;
   }
-  /* El botón de reabrir conserva su posicionamiento (shell.css/suave.css), pero hereda el aspecto. */
+  /* El botón de reabrir conserva su posicionamiento (shell.css/kapiuara.css), pero hereda el aspecto. */
   .kapiuara-ctxslot .kapiuara-paneltoggle.kapiuara-ctxslot__reopen {
     width: var(--kapiuara-paneltoggle-size);
     height: var(--kapiuara-paneltoggle-size);
@@ -626,7 +626,7 @@
 }
 
 /* Indicador deslizante de las listas del panel (mismo motor que KapiuaraRail). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-ctxlist {
     position: relative;
   }
@@ -635,7 +635,7 @@
     position: relative;
     z-index: 1;
   }
-  /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
+  /* Geometría, visibilidad y transición: regla compartida del indicador en kapiuara.css. */
   .kapiuara-ctxlist__indicator {
     border-radius: var(--kapiuara-radius-ctl-sm);
     background: var(--kapiuara-primary-soft);
@@ -643,7 +643,7 @@
 }
 
 /* Modo mini del panel plegado (`collapsedMode="mini"`): tira de íconos con tooltip y avisos en la esquina. */
-.kapiuara-suave {
+.kapiuara {
   /* Ancho de la tira; el botón de desplegar (32px) se centra a partir de él. */
   .kapiuara-ctxslot.is-mini,
   .kapiuara-ctxpanel.kapiuara-navmini {

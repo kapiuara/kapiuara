@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraPanelItem, KapiuaraPanelList } from "../layout/KapiuaraPanelParts";
 import { KapiuaraContextSections } from "./KapiuaraContextPanel";
 import { KapiuaraPanelGroup } from "./KapiuaraPanelGroup";
@@ -11,7 +11,7 @@ const badgeIn = (name: RegExp | string) =>
 
 describe("badges de navegación en paneles (DOM)", () => {
   it("KapiuaraPanelItem: aviso al final, antes de `trailing`, y suma al nombre", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraPanelList>
         <KapiuaraPanelItem badge={3} badgeTone="danger" badgeLabel="3 vencidos" trailing={<span>›</span>}>
           Mi trabajo
@@ -28,7 +28,7 @@ describe("badges de navegación en paneles (DOM)", () => {
   });
 
   it("KapiuaraContextSections: el ítem acepta badge igual que el rail", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraContextSections
         sections={[
           {
@@ -51,7 +51,7 @@ describe("badges de navegación en paneles (DOM)", () => {
   });
 
   it("KapiuaraPanelGroup: `count` (total, muestra 0) y `badge` (atención) conviven en cabecera y subítems", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraPanelGroup
         label="Trámites"
         count={0}
@@ -70,7 +70,7 @@ describe("badges de navegación en paneles (DOM)", () => {
   });
 
   it("ítems enlace (href): el aviso va antes del aviso de pestaña nueva en el nombre", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraPanelGroup
         label="Sistemas"
         defaultOpen

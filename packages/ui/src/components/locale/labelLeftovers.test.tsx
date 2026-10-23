@@ -1,7 +1,7 @@
 import { act, renderHook, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { useUnsavedGuard } from "../../hooks/useUnsavedGuard";
 import { KapiuaraTable } from "../data/KapiuaraTable";
 import { KapiuaraTag } from "../display/KapiuaraTag";
@@ -50,7 +50,7 @@ const EN: KapiuaraLabelOverrides = {
 };
 
 const inEn = (node: ReactNode) =>
-  renderSuave(
+  renderKapiuara(
     <KapiuaraLocaleProvider locale="en" labels={EN}>
       {node}
     </KapiuaraLocaleProvider>

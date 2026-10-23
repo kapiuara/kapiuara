@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraContextMenu, type KapiuaraMenuItem } from "./KapiuaraContextMenu";
 
 const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) => {
@@ -24,14 +24,14 @@ const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => v
   );
 };
 
-const openMenu = async (user: ReturnType<typeof renderSuave>["user"]) => {
+const openMenu = async (user: ReturnType<typeof renderKapiuara>["user"]) => {
   await user.click(screen.getByRole("button", { name: "Opciones" }));
   return screen.getByRole("menu");
 };
 
 describe("KapiuaraContextMenu (DOM)", () => {
   it("open={false} no renderiza nada", () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraContextMenu open={false} x={0} y={0} items={[{ label: "A" }]} onClose={() => {}} />
     );
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -39,7 +39,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
   });
 
   it("al montar enfoca el primer ítem accionable (saltea header y separador)", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await openMenu(user);
     expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
       "Editar",
@@ -51,7 +51,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
   });
 
   it("flechas recorren con vuelta; Home/End a los extremos", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await openMenu(user);
     await user.keyboard("{ArrowUp}");
     expect(screen.getByRole("menuitem", { name: "Eliminar" })).toHaveFocus();
@@ -65,7 +65,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
 
   it("Enter ejecuta la acción, cierra y el foco vuelve a donde estaba", async () => {
     const onDelete = vi.fn();
-    const { user } = renderSuave(<Harness onDelete={onDelete} />);
+    const { user } = renderKapiuara(<Harness onDelete={onDelete} />);
     await openMenu(user);
     await user.keyboard("{End}{Enter}");
     expect(onDelete).toHaveBeenCalledTimes(1);
@@ -75,7 +75,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
 
   it("Escape cierra y devuelve el foco", async () => {
     const onEdit = vi.fn();
-    const { user } = renderSuave(<Harness onEdit={onEdit} />);
+    const { user } = renderKapiuara(<Harness onEdit={onEdit} />);
     await openMenu(user);
     await user.keyboard("{Escape}");
     expect(onEdit).not.toHaveBeenCalled();
@@ -85,7 +85,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
 
   it("mousedown o click derecho en el fondo cierran", async () => {
     const onClose = vi.fn();
-    const { container, rerender } = renderSuave(
+    const { container, rerender } = renderKapiuara(
       <KapiuaraContextMenu open x={0} y={0} items={[{ label: "A" }]} onClose={onClose} />
     );
     fireEvent.mouseDown(container.querySelector(".kapiuara-ctxmenu__backdrop")!);
@@ -104,7 +104,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
       { label: "Archivar", disabled: true, onClick: onArchive },
       { label: "Eliminar" }
     ];
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraContextMenu open x={0} y={0} items={items} onClose={onClose} />
     );
     const archive = screen.getByRole("menuitem", { name: "Archivar" });
@@ -124,14 +124,14 @@ describe("KapiuaraContextMenu (DOM)", () => {
   });
 
   it("abierto no tiene violaciones de axe", async () => {
-    const { user, container } = renderSuave(<Harness />);
+    const { user, container } = renderKapiuara(<Harness />);
     await openMenu(user);
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("el menú tiene nombre accesible por defecto y acepta aria-label y labels", () => {
     const items: KapiuaraMenuItem[] = [{ label: "Editar" }];
-    const { rerender } = renderSuave(
+    const { rerender } = renderKapiuara(
       <KapiuaraContextMenu open x={0} y={0} items={items} onClose={() => {}} />
     );
     expect(screen.getByRole("menu", { name: "Menú contextual" })).toBeInTheDocument();
@@ -146,7 +146,7 @@ describe("KapiuaraContextMenu (DOM)", () => {
     const error = vi.spyOn(console, "error").mockImplementation(() => {});
     const first = vi.fn();
     const second = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraContextMenu
         open
         x={0}

@@ -1,18 +1,18 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraButton } from "./KapiuaraButton";
 
 describe("KapiuaraButton (DOM)", () => {
   it("es type=button por defecto (no envía formularios sin querer)", () => {
-    renderSuave(<KapiuaraButton>Guardar</KapiuaraButton>);
+    renderKapiuara(<KapiuaraButton>Guardar</KapiuaraButton>);
     expect(screen.getByRole("button", { name: "Guardar" })).toHaveAttribute("type", "button");
   });
 
   it("deshabilitado no dispara onClick ni recibe foco por teclado", async () => {
     const onClick = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraButton disabled onClick={onClick}>
         Guardar
       </KapiuaraButton>
@@ -27,7 +27,7 @@ describe("KapiuaraButton (DOM)", () => {
 
   it("Enter y Espacio lo activan", async () => {
     const onClick = vi.fn();
-    const { user } = renderSuave(<KapiuaraButton onClick={onClick}>Guardar</KapiuaraButton>);
+    const { user } = renderKapiuara(<KapiuaraButton onClick={onClick}>Guardar</KapiuaraButton>);
     await user.tab();
     await user.keyboard("{Enter}");
     await user.keyboard(" ");
@@ -35,7 +35,7 @@ describe("KapiuaraButton (DOM)", () => {
   });
 
   it("estado de carga vía aria-busy + disabled (no hay prop `loading` propia)", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraButton disabled aria-busy="true">
         Guardando…
       </KapiuaraButton>
@@ -45,7 +45,7 @@ describe("KapiuaraButton (DOM)", () => {
   });
 
   it("sólo ícono con aria-label no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <>
         <KapiuaraButton variant="primary">Guardar</KapiuaraButton>
         <KapiuaraButton iconOnly aria-label="Cerrar" icon={<svg aria-hidden="true" />} />

@@ -2,7 +2,7 @@ import { act, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTableFilter, type KapiuaraTableFilterProps } from "./KapiuaraTableFilter";
 import type { KapiuaraTableFilterState } from "./tableLogic";
 
@@ -43,7 +43,7 @@ afterEach(() => {
 });
 
 const setup = (ui: React.ReactElement) =>
-  renderSuave(ui, { user: { advanceTimers: (ms) => vi.advanceTimersByTime(ms) } });
+  renderKapiuara(ui, { user: { advanceTimers: (ms) => vi.advanceTimersByTime(ms) } });
 
 describe("KapiuaraTableFilter (DOM)", () => {
   it("renderiza un grupo con el selector de columna y el campo de búsqueda", () => {
@@ -127,10 +127,10 @@ describe("KapiuaraTableFilter (DOM)", () => {
 
   it("no tiene violaciones de axe (con y sin etiqueta visible)", async () => {
     vi.useRealTimers();
-    const { container, unmount } = renderSuave(<Owner onFilter={() => {}} />);
+    const { container, unmount } = renderKapiuara(<Owner onFilter={() => {}} />);
     expect(await axe(container)).toHaveNoViolations();
     unmount();
-    const labelled = renderSuave(<Owner onFilter={() => {}} label="Buscar" />);
+    const labelled = renderKapiuara(<Owner onFilter={() => {}} label="Buscar" />);
     expect(await axe(labelled.container)).toHaveNoViolations();
   });
 });

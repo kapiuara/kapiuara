@@ -1,7 +1,7 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraSteps } from "./KapiuaraSteps";
 
 const circuit = [
@@ -13,7 +13,7 @@ const circuit = [
 
 describe("KapiuaraSteps (DOM)", () => {
   it("es una lista ordenada con un ítem por paso y aria-current en el actual", () => {
-    renderSuave(<KapiuaraSteps steps={circuit} current="revision" aria-label="Circuito del trámite" />);
+    renderKapiuara(<KapiuaraSteps steps={circuit} current="revision" aria-label="Circuito del trámite" />);
     const list = screen.getByRole("list", { name: "Circuito del trámite" });
     expect(list.tagName).toBe("OL");
     const items = within(list).getAllByRole("listitem");
@@ -24,7 +24,7 @@ describe("KapiuaraSteps (DOM)", () => {
   });
 
   it("anuncia el estado de cada paso con texto oculto (labels por defecto)", () => {
-    renderSuave(<KapiuaraSteps steps={circuit} current="revision" />);
+    renderKapiuara(<KapiuaraSteps steps={circuit} current="revision" />);
     const items = screen.getAllByRole("listitem");
     expect(items[0]).toHaveTextContent("Completado");
     expect(items[1]).toHaveTextContent("En curso");
@@ -34,7 +34,7 @@ describe("KapiuaraSteps (DOM)", () => {
   });
 
   it("status explícito gana (error) y labels parciales pisan los defaults", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraSteps
         steps={[
           { id: "a", label: "Iniciado" },
@@ -52,7 +52,7 @@ describe("KapiuaraSteps (DOM)", () => {
   });
 
   it("orientación horizontal y tamaño sm por clase; passthrough nativo en el <ol>", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraSteps
         steps={circuit}
         orientation="horizontal"
@@ -69,7 +69,7 @@ describe("KapiuaraSteps (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (vertical y horizontal)", async () => {
-    const { container, rerender } = renderSuave(
+    const { container, rerender } = renderKapiuara(
       <KapiuaraSteps steps={circuit} current="firma" aria-label="Circuito" />
     );
     expect(await axe(container)).toHaveNoViolations();

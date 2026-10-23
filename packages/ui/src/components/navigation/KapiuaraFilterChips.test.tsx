@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraFilterChips } from "./KapiuaraFilterChips";
 import type { KapiuaraFilterChipItem } from "./filterChipsLogic";
 
@@ -30,7 +30,7 @@ const chips = () => screen.getAllByRole("button");
 
 describe("KapiuaraFilterChips (DOM)", () => {
   it("es un grupo nombrado de toggles; sólo el activo está en el orden de tabulación", () => {
-    renderSuave(<Harness />);
+    renderKapiuara(<Harness />);
     expect(screen.getByRole("group", { name: "Filtros" })).toBeInTheDocument();
     const [todos, activos, baja] = chips();
     expect(activos).toHaveAttribute("aria-pressed", "true");
@@ -41,7 +41,7 @@ describe("KapiuaraFilterChips (DOM)", () => {
   });
 
   it("el contador forma parte del nombre accesible (y la píldora visual se oculta)", () => {
-    renderSuave(<Harness />);
+    renderKapiuara(<Harness />);
     const [todos] = chips();
     expect(todos!.getAttribute("aria-label")).toMatch(/Todos/);
     expect(todos!.getAttribute("aria-label")).toMatch(/92/);
@@ -50,7 +50,7 @@ describe("KapiuaraFilterChips (DOM)", () => {
 
   it("Tab entra al chip activo; flechas (con vuelta) y Home/End mueven el foco sin elegir", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Harness onChange={onChange} />);
+    const { user } = renderKapiuara(<Harness onChange={onChange} />);
     const [todos, activos, baja] = chips();
     await user.tab();
     expect(activos).toHaveFocus();
@@ -69,7 +69,7 @@ describe("KapiuaraFilterChips (DOM)", () => {
 
   it("Enter/Space o click eligen y mueven el tab stop", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Harness onChange={onChange} />);
+    const { user } = renderKapiuara(<Harness onChange={onChange} />);
     await user.tab();
     await user.keyboard("{ArrowRight}{Enter}");
     expect(onChange).toHaveBeenLastCalledWith("baja");
@@ -84,7 +84,7 @@ describe("KapiuaraFilterChips (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<Harness />);
+    const { container } = renderKapiuara(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

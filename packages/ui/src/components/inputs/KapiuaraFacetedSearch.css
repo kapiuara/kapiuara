@@ -1,5 +1,5 @@
 /* KapiuaraFacetedSearch: campo con chips de filtro + desplegable de facetas (KapiuaraPopover). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-facets {
     display: flex;
     flex-wrap: wrap;

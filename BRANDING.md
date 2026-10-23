@@ -117,7 +117,7 @@ de GitHub**: `ysyry`, `kangy`, `vevui`, `guapy`, `yvoty`, `panambi`, `arai`,
 
 La marca se escribe **solo** como `kapiuara`, `Kapiuara` o `KAPIUARA`: scope de npm,
 prefijo de componentes y tipos (`KapiuaraButton`, `KapiuaraTableColumn`), clases y
-tokens CSS (`--kapiuara-*`, `.kapiuara-suave`), claves de localStorage
+tokens CSS (`--kapiuara-*`, `.kapiuara`), claves de localStorage
 (`kapiuara:theme`), nombres de archivo. `renameBrand.test.mjs` pone `pnpm check` en
 rojo si algún archivo la escribe con otra capitalización.
 

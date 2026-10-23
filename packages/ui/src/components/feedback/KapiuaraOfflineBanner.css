@@ -1,5 +1,5 @@
 /* KapiuaraOfflineBanner: aviso flotante de conexión (tokens Suave, dark-safe). */
-.kapiuara-suave .kapiuara-offline-banner {
+.kapiuara .kapiuara-offline-banner {
   position: fixed;
   left: 50%;
   bottom: 16px;
@@ -19,20 +19,20 @@
   transform: translateX(-50%);
   animation: kapiuara-offline-in var(--kapiuara-dur-base) var(--kapiuara-ease);
 }
-.kapiuara-suave .kapiuara-offline-banner--restored {
+.kapiuara .kapiuara-offline-banner--restored {
   border-color: var(--kapiuara-success-border);
   background: var(--kapiuara-success-bg);
   color: var(--kapiuara-success);
 }
-.kapiuara-suave .kapiuara-offline-banner__icon {
+.kapiuara .kapiuara-offline-banner__icon {
   flex: none;
 }
-.kapiuara-suave .kapiuara-offline-banner__text {
+.kapiuara .kapiuara-offline-banner__text {
   min-width: 0;
 }
 /* Móvil (breakpoint del shell): el rail pasa a barra inferior → el aviso va arriba, como los toasts. */
 @media (max-width: 768px) {
-  .kapiuara-suave .kapiuara-offline-banner {
+  .kapiuara .kapiuara-offline-banner {
     top: calc(8px + env(safe-area-inset-top));
     bottom: auto;
     border-radius: var(--kapiuara-radius-xl);

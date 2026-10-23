@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAccountMenu } from "./KapiuaraAccountMenu";
 
 const USER = { name: "Ana Pérez", email: "ana@ejemplo.com" };
@@ -20,21 +20,21 @@ const Owner = ({ onProfile }: { onProfile?: () => void }) => {
   );
 };
 
-const openMenu = async (user: ReturnType<typeof renderSuave>["user"]) => {
+const openMenu = async (user: ReturnType<typeof renderKapiuara>["user"]) => {
   await user.click(screen.getByRole("button", { name: "Cuenta" }));
   return screen.getByRole("menu", { name: "Menú de cuenta" });
 };
 
 describe("KapiuaraAccountMenu (DOM)", () => {
   it("al abrir enfoca el primer ítem; los ítems salen del orden de tabulación", async () => {
-    const { user } = renderSuave(<Owner />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     expect(screen.getByRole("menuitem", { name: "Notificaciones" })).toHaveFocus();
     expect(screen.getByRole("menuitem", { name: "Mi perfil" })).toHaveAttribute("tabindex", "-1");
   });
 
   it("flechas (con vuelta), Home y End recorren todos los ítems", async () => {
-    const { user } = renderSuave(<Owner />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("menuitem", { name: "Mi perfil" })).toHaveFocus();
@@ -49,7 +49,7 @@ describe("KapiuaraAccountMenu (DOM)", () => {
   });
 
   it("tema y fuente son menuitemradio agrupados con aria-checked", async () => {
-    const { user } = renderSuave(<Owner />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     const group = screen.getByRole("group", { name: "Tema" });
     expect(group).toBeInTheDocument();
@@ -60,7 +60,7 @@ describe("KapiuaraAccountMenu (DOM)", () => {
   });
 
   it("Escape cierra y devuelve el foco al disparador", async () => {
-    const { user } = renderSuave(<Owner />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -69,7 +69,7 @@ describe("KapiuaraAccountMenu (DOM)", () => {
 
   it("elegir un ítem lo ejecuta, cierra y devuelve el foco", async () => {
     const onProfile = vi.fn();
-    const { user } = renderSuave(<Owner onProfile={onProfile} />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner onProfile={onProfile} />, { withTheme: true });
     await openMenu(user);
     await user.keyboard("{ArrowDown}{Enter}");
     expect(onProfile).toHaveBeenCalled();
@@ -78,14 +78,14 @@ describe("KapiuaraAccountMenu (DOM)", () => {
   });
 
   it("Tab cierra el menú", async () => {
-    const { user } = renderSuave(<Owner />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     await user.tab();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
   it("Tab cierra y el foco sigue desde el disparador, no cae en body", async () => {
-    const { user } = renderSuave(<Owner />, { withTheme: true });
+    const { user } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     await user.tab();
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("KapiuaraAccountMenu (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { user, container } = renderSuave(<Owner />, { withTheme: true });
+    const { user, container } = renderKapiuara(<Owner />, { withTheme: true });
     await openMenu(user);
     expect(await axe(container)).toHaveNoViolations();
   });

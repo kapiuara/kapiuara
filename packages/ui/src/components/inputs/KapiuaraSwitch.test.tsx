@@ -1,17 +1,17 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraSwitch } from "./KapiuaraSwitch";
 
 describe("KapiuaraSwitch (DOM)", () => {
   it("sin violaciones de axe", async () => {
-    const { container } = renderSuave(<KapiuaraSwitch aria-label="Notificaciones" />);
+    const { container } = renderKapiuara(<KapiuaraSwitch aria-label="Notificaciones" />);
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("se llega con Tab y el track (único elemento visible) queda como hermano inmediato del input enfocado", async () => {
-    const { user, container } = renderSuave(<KapiuaraSwitch aria-label="Notificaciones" />);
+    const { user, container } = renderKapiuara(<KapiuaraSwitch aria-label="Notificaciones" />);
     await user.tab();
     const input = screen.getByRole("switch", { name: "Notificaciones" });
     expect(input).toHaveFocus();
@@ -21,7 +21,7 @@ describe("KapiuaraSwitch (DOM)", () => {
   });
 
   it("Espacio lo alterna", async () => {
-    const { user } = renderSuave(<KapiuaraSwitch aria-label="Notificaciones" />);
+    const { user } = renderKapiuara(<KapiuaraSwitch aria-label="Notificaciones" />);
     await user.tab();
     await user.keyboard(" ");
     expect(screen.getByRole("switch")).toBeChecked();

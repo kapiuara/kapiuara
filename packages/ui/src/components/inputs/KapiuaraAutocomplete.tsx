@@ -14,7 +14,7 @@ import {
   type Ref
 } from "react";
 import { createPortal } from "react-dom";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { KapiuaraField, useKapiuaraField } from "./KapiuaraField";
 import { assignRef, fieldControlProps, joinIds } from "./fieldLogic";
 import { inputClasses, type KapiuaraInputSize } from "./KapiuaraInput";
@@ -335,7 +335,7 @@ export const KapiuaraAutocomplete = <T,>(props: KapiuaraAutocompleteProps<T>) =>
     onBlur?.(event);
   };
 
-  const menuRoot = showMenu ? resolveSuaveRoot(anchorRef.current) : null;
+  const menuRoot = showMenu ? resolveKapiuaraRoot(anchorRef.current) : null;
 
   const control = (
     <div

@@ -1,7 +1,7 @@
 /* ========================================================================
    Identidad "Suave" · tokens + estilos base de los componentes
    Portado tal cual de ucugestionfront (layouts/v2/v2.scss). CSS plano con
-   nesting nativo, SCOPEADO bajo .kapiuara-suave: nada se escribe en :root ni en
+   nesting nativo, SCOPEADO bajo .kapiuara: nada se escribe en :root ni en
    <body>, así convive con cualquier app host. Tokens = custom properties.
    La fuente se carga en fonts.css; el shell/responsive vive en shell.css.
    ======================================================================== */
@@ -10,18 +10,18 @@
    Apaga TODA animación/transición de Suave desde un único lugar, sin que cada
    componente tenga que cablear nada. Dos disparadores, ambos acá:
    1. `prefers-reduced-motion: reduce` del SO → siempre respetado.
-   2. `data-motion="reduced"` en la raíz .kapiuara-suave → toggle in-app (useKapiuaraTheme).
-   Cubre overlays portaleados porque se montan dentro de .kapiuara-suave, y el
+   2. `data-motion="reduced"` en la raíz .kapiuara → toggle in-app (useKapiuaraTheme).
+   Cubre overlays portaleados porque se montan dentro de .kapiuara, y el
    `::backdrop` de los `<dialog>` nativos.
    Excepción: los loops de "cargando" (spinners, skeleton) NO se congelan en el
    primer cuadro (parecerían colgados); siguen vivos pero lentos. Un loop nuevo
    se suma a las dos listas de excepción de abajo. */
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave,
-  .kapiuara-suave *,
-  .kapiuara-suave *::before,
-  .kapiuara-suave *::after,
-  .kapiuara-suave *::backdrop {
+  .kapiuara,
+  .kapiuara *,
+  .kapiuara *::before,
+  .kapiuara *::after,
+  .kapiuara *::backdrop {
     animation-duration: 0.01ms !important;
     animation-delay: 0ms !important;
     animation-iteration-count: 1 !important;
@@ -29,21 +29,21 @@
     transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
-  .kapiuara-suave .kapiuara-spinner,
-  .kapiuara-suave .kapiuara-table-spin {
+  .kapiuara .kapiuara-spinner,
+  .kapiuara .kapiuara-table-spin {
     animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
   }
-  .kapiuara-suave .kapiuara-sk {
+  .kapiuara .kapiuara-sk {
     animation-duration: 2.8s !important;
     animation-iteration-count: infinite !important;
   }
 }
-.kapiuara-suave[data-motion="reduced"],
-.kapiuara-suave[data-motion="reduced"] *,
-.kapiuara-suave[data-motion="reduced"] *::before,
-.kapiuara-suave[data-motion="reduced"] *::after,
-.kapiuara-suave[data-motion="reduced"] *::backdrop {
+.kapiuara[data-motion="reduced"],
+.kapiuara[data-motion="reduced"] *,
+.kapiuara[data-motion="reduced"] *::before,
+.kapiuara[data-motion="reduced"] *::after,
+.kapiuara[data-motion="reduced"] *::backdrop {
   animation-duration: 0.01ms !important;
   animation-delay: 0ms !important;
   animation-iteration-count: 1 !important;
@@ -51,17 +51,17 @@
   transition-delay: 0ms !important;
   scroll-behavior: auto !important;
 }
-.kapiuara-suave[data-motion="reduced"] .kapiuara-spinner,
-.kapiuara-suave[data-motion="reduced"] .kapiuara-table-spin {
+.kapiuara[data-motion="reduced"] .kapiuara-spinner,
+.kapiuara[data-motion="reduced"] .kapiuara-table-spin {
   animation-duration: 2.4s !important;
   animation-iteration-count: infinite !important;
 }
-.kapiuara-suave[data-motion="reduced"] .kapiuara-sk {
+.kapiuara[data-motion="reduced"] .kapiuara-sk {
   animation-duration: 2.8s !important;
   animation-iteration-count: infinite !important;
 }
 
-.kapiuara-suave {
+.kapiuara {
   --kapiuara-bg: #f4f2fb;
   --kapiuara-card: #ffffff;
   --kapiuara-surface: #f6f5fd;
@@ -92,7 +92,7 @@
   /* Color de marca. ink / soft / border se derivan de --kapiuara-primary con color-mix, así un acento
      propio (useKapiuaraTheme o un --kapiuara-primary en la raíz) recolorea todo. Las proporciones dejan el
      violeta por defecto igual que los hex de antes (ΔE OKLab < 0,02: #4345c4, #ecebfb, #cfd0f6).
-     Igual que el anillo, se resuelven en .kapiuara-suave: redefinir --kapiuara-primary más abajo no los cambia. */
+     Igual que el anillo, se resuelven en .kapiuara: redefinir --kapiuara-primary más abajo no los cambia. */
   --kapiuara-primary: #5457e0;
   --kapiuara-primary-ink: color-mix(in oklab, var(--kapiuara-primary) 89%, #000);
   --kapiuara-primary-soft: color-mix(in srgb, var(--kapiuara-primary) 12%, var(--kapiuara-card));
@@ -230,7 +230,7 @@
     0 10px 24px color-mix(in srgb, var(--kapiuara-primary) 20%, transparent);
   --kapiuara-shadow-shape-open: 0 18px 44px rgba(60, 55, 110, 0.24);
   /* Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema.
-     Se resuelve en .kapiuara-suave: un --kapiuara-primary redefinido más abajo en el árbol no lo cambia
+     Se resuelve en .kapiuara: un --kapiuara-primary redefinido más abajo en el árbol no lo cambia
      (el acento de useKapiuaraTheme va en la raíz, así que sí lo sigue). */
   --kapiuara-ring: 0 0 0 3px color-mix(in srgb, var(--kapiuara-primary) 14%, transparent);
   --kapiuara-ring-success: 0 0 0 3px color-mix(in srgb, var(--kapiuara-success) 15%, transparent);
@@ -3368,10 +3368,10 @@
   }
 }
 
-/* Tema oscuro v2: mismo sistema, otro set de tokens (scopeado a .kapiuara-suave).
+/* Tema oscuro v2: mismo sistema, otro set de tokens (scopeado a .kapiuara).
    Los cambios de color de acento se hacen sobrescribiendo --kapiuara-primary inline
    en la raíz (ver KapiuaraShell + useKapiuaraTheme). */
-.kapiuara-suave[data-theme="dark"] {
+.kapiuara[data-theme="dark"] {
   --kapiuara-bg: #14121d;
   --kapiuara-card: #1e1b2b;
   --kapiuara-surface: #262137;
@@ -3460,7 +3460,7 @@
   --kapiuara-edge-shade: rgba(0, 0, 0, 0.35);
 }
 
-/* Keyframes (a nivel raíz; no pueden ir anidadas en .kapiuara-suave) */
+/* Keyframes (a nivel raíz; no pueden ir anidadas en .kapiuara) */
 @keyframes kapiuara-fade {
   from {
     opacity: 0;

@@ -2,7 +2,7 @@ import { useSyncExternalStore, type ComponentType } from "react";
 import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
 import "./feedback.css";
-import { useSuaveRoot } from "../../hooks/suaveRoot";
+import { useKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { toastStore, type KapiuaraToastVariant } from "./toastStore";
 import { joinClasses, type KapiuaraRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiuaraLocaleProvider";
@@ -21,7 +21,7 @@ const CONF: Record<KapiuaraToastVariant, ToastConf> = {
   warning: { Icon: AlertTriangle, color: "var(--kapiuara-warning)" }
 };
 
-/** `className`/`style`/`id` van a la pila de toasts (portaleada a `.kapiuara-suave`). */
+/** `className`/`style`/`id` van a la pila de toasts (portaleada a `.kapiuara`). */
 export type KapiuaraToastContainerProps = KapiuaraRootProps & {
   /** Etiqueta accesible del botón de cierre. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string;
@@ -29,7 +29,7 @@ export type KapiuaraToastContainerProps = KapiuaraRootProps & {
   labels?: KapiuaraLabelsOverride<KapiuaraToastLabels> | undefined;
 };
 
-/** Montalo una vez en la app: apila los toasts (nunca se encilman) en `.kapiuara-suave`. */
+/** Montalo una vez en la app: apila los toasts (nunca se encilman) en `.kapiuara`. */
 export const KapiuaraToastContainer = ({
   closeLabel: closeLabelProp,
   labels,
@@ -40,7 +40,7 @@ export const KapiuaraToastContainer = ({
   const tx = useLabels("toast", DEFAULT_TOAST_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
   const list = useSyncExternalStore(toastStore.subscribe, toastStore.getSnapshot, toastStore.getSnapshot);
-  const root = useSuaveRoot();
+  const root = useKapiuaraRoot();
   if (!root) return null;
 
   return createPortal(

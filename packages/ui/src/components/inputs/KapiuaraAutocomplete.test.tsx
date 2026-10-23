@@ -2,7 +2,7 @@ import { act, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAutocomplete, type KapiuaraAutocompleteProps } from "./KapiuaraAutocomplete";
 
 const CITIES = ["Paraná", "Concepción del Uruguay", "Concordia", "Gualeguaychú"];
@@ -39,7 +39,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
   });
 
   it("al enfocar abre el listbox; escribir filtra y resalta el fragmento", async () => {
-    const { user } = renderSuave(<Sync />);
+    const { user } = renderKapiuara(<Sync />);
     expect(combo()).toHaveAttribute("aria-expanded", "false");
     await user.click(combo());
     expect(combo()).toHaveAttribute("aria-expanded", "true");
@@ -54,7 +54,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
 
   it("flechas mueven la opción activa (aria-activedescendant) y Enter elige y cierra", async () => {
     const onSelect = vi.fn();
-    const { user } = renderSuave(<Sync onSelect={onSelect} />);
+    const { user } = renderKapiuara(<Sync onSelect={onSelect} />);
     await user.click(combo());
     await user.keyboard("conc");
     expect(combo()).not.toHaveAttribute("aria-activedescendant");
@@ -71,7 +71,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
   });
 
   it("Escape cierra sin borrar; ArrowDown lo vuelve a abrir", async () => {
-    const { user } = renderSuave(<Sync />);
+    const { user } = renderKapiuara(<Sync />);
     await user.click(combo());
     await user.keyboard("par{Escape}");
     expect(combo()).toHaveAttribute("aria-expanded", "false");
@@ -82,7 +82,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
 
   it("click en una opción la elige sin perder el foco; fillOnSelect={false} no toca el texto", async () => {
     const onSelect = vi.fn();
-    const { user } = renderSuave(<Sync onSelect={onSelect} fillOnSelect={false} />);
+    const { user } = renderKapiuara(<Sync onSelect={onSelect} fillOnSelect={false} />);
     await user.click(combo());
     await user.click(screen.getByRole("option", { name: "Paraná" }));
     expect(onSelect).toHaveBeenCalledWith("Paraná");
@@ -91,7 +91,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
   });
 
   it("sin coincidencias anuncia el estado vacío; minChars demora la apertura", async () => {
-    const { user } = renderSuave(<Sync minChars={2} />);
+    const { user } = renderKapiuara(<Sync minChars={2} />);
     await user.click(combo());
     expect(combo()).toHaveAttribute("aria-expanded", "false");
     await user.keyboard("x");
@@ -101,7 +101,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
   });
 
   it("al salir del campo se cierra", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <>
         <Sync />
         <button type="button">Otro</button>
@@ -127,7 +127,9 @@ describe("KapiuaraAutocomplete (DOM)", () => {
         <KapiuaraAutocomplete label="Ciudad" value={value} onChange={setValue} loadOptions={loadOptions} />
       );
     };
-    const { user } = renderSuave(<Async />, { user: { advanceTimers: (ms) => vi.advanceTimersByTime(ms) } });
+    const { user } = renderKapiuara(<Async />, {
+      user: { advanceTimers: (ms) => vi.advanceTimersByTime(ms) }
+    });
     await user.click(combo());
     await user.keyboard("co");
     expect(screen.getByRole("status")).toHaveTextContent("Buscando…");
@@ -144,7 +146,7 @@ describe("KapiuaraAutocomplete (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (cerrado, abierto y vacío)", async () => {
-    const { user, container } = renderSuave(<Sync />);
+    const { user, container } = renderKapiuara(<Sync />);
     expect(await axe(container)).toHaveNoViolations();
     await user.click(combo());
     expect(await axe(container)).toHaveNoViolations();

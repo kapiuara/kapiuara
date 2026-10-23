@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { alertRole, KapiuaraAlert } from "./KapiuaraAlert";
 
 describe("alertRole", () => {
@@ -20,12 +20,12 @@ describe("alertRole", () => {
 
 describe("KapiuaraAlert (DOM)", () => {
   it("danger se anuncia como alert", () => {
-    renderSuave(<KapiuaraAlert variant="danger" title="Error al guardar" />);
+    renderKapiuara(<KapiuaraAlert variant="danger" title="Error al guardar" />);
     expect(screen.getByRole("alert")).toHaveTextContent("Error al guardar");
   });
 
   it("info/success/warning son status", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraAlert variant="info">Info</KapiuaraAlert>
         <KapiuaraAlert variant="success">Ok</KapiuaraAlert>
@@ -37,7 +37,7 @@ describe("KapiuaraAlert (DOM)", () => {
   });
 
   it("role se puede pisar (incluido 'none' para contenido estático)", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraAlert variant="warning" role="alert">
           Sesión por vencer
@@ -52,7 +52,7 @@ describe("KapiuaraAlert (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <>
         <KapiuaraAlert variant="danger" title="Error" />
         <KapiuaraAlert variant="info">Info</KapiuaraAlert>

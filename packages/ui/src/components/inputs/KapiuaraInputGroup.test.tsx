@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraField } from "./KapiuaraField";
 import { KapiuaraInput } from "./KapiuaraInput";
 import { KapiuaraInputGroup } from "./KapiuaraInputGroup";
@@ -23,13 +23,13 @@ const Grouped = () => (
 
 describe("KapiuaraInputGroup dentro de KapiuaraField (DOM)", () => {
   it("no repite ids entre el select y el input", () => {
-    const { container } = renderSuave(<Grouped />);
+    const { container } = renderKapiuara(<Grouped />);
     const ids = Array.from(container.querySelectorAll("[id]"), (el) => el.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 
   it("la etiqueta del campo apunta al input de texto, no al select", () => {
-    renderSuave(<Grouped />);
+    renderKapiuara(<Grouped />);
     const input = screen.getByLabelText("Monto");
     expect(input.tagName).toBe("INPUT");
     expect(input).toHaveAttribute("aria-describedby", expect.stringContaining("help"));
@@ -38,7 +38,7 @@ describe("KapiuaraInputGroup dentro de KapiuaraField (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<Grouped />);
+    const { container } = renderKapiuara(<Grouped />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraLocaleProvider } from "../locale/KapiuaraLocaleProvider";
 import { KapiuaraFileViewer } from "./KapiuaraFileViewer";
 
@@ -20,7 +20,7 @@ afterEach(() => {
 
 describe("KapiuaraFileViewer (DOM)", () => {
   it("PDF por URL: <object> con fallback de descarga, barra con descargar y abrir en otra pestaña", async () => {
-    const { container } = renderSuave(<KapiuaraFileViewer src="/docs/plan%20de%20estudio.pdf" />);
+    const { container } = renderKapiuara(<KapiuaraFileViewer src="/docs/plan%20de%20estudio.pdf" />);
     const obj = container.querySelector("object")!;
     expect(obj).toHaveAttribute("type", "application/pdf");
     expect(obj).toHaveAttribute("data", "/docs/plan%20de%20estudio.pdf");
@@ -38,7 +38,7 @@ describe("KapiuaraFileViewer (DOM)", () => {
 
   it("Blob: usa la URL temporal, toma el tipo del Blob y no ofrece abrir en otra pestaña", () => {
     const blob = new Blob(["%PDF-1.4"], { type: "application/pdf" });
-    const { container, unmount } = renderSuave(<KapiuaraFileViewer src={blob} fileName="acta.pdf" />);
+    const { container, unmount } = renderKapiuara(<KapiuaraFileViewer src={blob} fileName="acta.pdf" />);
     expect(container.querySelector("object")).toHaveAttribute("data", "blob:fake/1");
     expect(screen.queryByRole("link", { name: "Abrir en otra pestaña" })).toBeNull();
     expect(screen.getAllByRole("link", { name: /Descargar/ })[0]).toHaveAttribute("href", "blob:fake/1");
@@ -48,31 +48,31 @@ describe("KapiuaraFileViewer (DOM)", () => {
 
   it("Blob octet-stream: el tipo sale de la extensión del nombre", () => {
     const blob = new Blob(["x"], { type: "application/octet-stream" });
-    const { container } = renderSuave(<KapiuaraFileViewer src={blob} fileName="foto.png" />);
+    const { container } = renderKapiuara(<KapiuaraFileViewer src={blob} fileName="foto.png" />);
     expect(container.querySelector("img")).toHaveAttribute("src", "blob:fake/1");
   });
 
   it("toolbar={false} quita la barra con el nombre y las acciones", () => {
-    const { container } = renderSuave(<KapiuaraFileViewer src="/docs/acta.pdf" toolbar={false} />);
+    const { container } = renderKapiuara(<KapiuaraFileViewer src="/docs/acta.pdf" toolbar={false} />);
     expect(container.querySelector(".kapiuara-file-viewer__bar")).toBeNull();
     expect(screen.queryByRole("link", { name: "Abrir en otra pestaña" })).toBeNull();
   });
 
   it("una URL javascript: no llega a ningún href ni src: muestra el aviso sin enlaces", () => {
-    const { container } = renderSuave(<KapiuaraFileViewer src="javascript:alert(1)//a.pdf" />);
+    const { container } = renderKapiuara(<KapiuaraFileViewer src="javascript:alert(1)//a.pdf" />);
     expect(container.querySelector("object, img, iframe")).toBeNull();
     expect(screen.queryAllByRole("link")).toHaveLength(0);
     expect(container).toHaveTextContent("No se puede mostrar este archivo aquí.");
   });
 
   it("imagen: <img> con alt del title (gana sobre el nombre)", async () => {
-    const { container } = renderSuave(<KapiuaraFileViewer src="/f/foto.png" title="Foto del DNI" />);
+    const { container } = renderKapiuara(<KapiuaraFileViewer src="/f/foto.png" title="Foto del DNI" />);
     expect(screen.getByRole("img", { name: "Foto del DNI" })).toHaveAttribute("src", "/f/foto.png");
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("texto: <iframe> aislado con título", () => {
-    renderSuave(<KapiuaraFileViewer src="/f/log" type="text/plain" fileName="servidor.log" />);
+    renderKapiuara(<KapiuaraFileViewer src="/f/log" type="text/plain" fileName="servidor.log" />);
     const frame = document.querySelector("iframe")!;
     expect(frame).toHaveAttribute("title", "servidor.log");
     expect(frame).toHaveAttribute("sandbox", "");
@@ -81,7 +81,7 @@ describe("KapiuaraFileViewer (DOM)", () => {
 
   it("otro tipo: tarjeta con el nombre, aviso y botón de descarga", async () => {
     const blob = new Blob(["a;b"], { type: "text/csv" });
-    const { container } = renderSuave(<KapiuaraFileViewer src={blob} fileName="notas.csv" />);
+    const { container } = renderKapiuara(<KapiuaraFileViewer src={blob} fileName="notas.csv" />);
     expect(container.querySelector("object, img, iframe")).toBeNull();
     expect(screen.getByText("No se puede mostrar este archivo aquí.")).toBeInTheDocument();
     expect(screen.getAllByText("notas.csv").length).toBeGreaterThanOrEqual(1);
@@ -90,12 +90,12 @@ describe("KapiuaraFileViewer (DOM)", () => {
   });
 
   it("downloadable={false} quita la descarga de la barra y del fallback", () => {
-    renderSuave(<KapiuaraFileViewer src="/f/x.zip" downloadable={false} />);
+    renderKapiuara(<KapiuaraFileViewer src="/f/x.zip" downloadable={false} />);
     expect(screen.queryByRole("link", { name: /Descargar/ })).toBeNull();
   });
 
   it("height va a la variable CSS; passthrough de id/className/style/data-*", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraFileViewer
         src="/f/a.pdf"
         height="320px"
@@ -113,7 +113,7 @@ describe("KapiuaraFileViewer (DOM)", () => {
   });
 
   it("textos por labels y por KapiuaraLocaleProvider", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ fileViewer: { openNewTab: "Open in new tab" } }}>
         <KapiuaraFileViewer src="/f/a.zip" labels={{ download: "Download" }} />
       </KapiuaraLocaleProvider>

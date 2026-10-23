@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraCanvasForm } from "./KapiuaraCanvasForm";
 
 const deferred = () => {
@@ -17,7 +17,7 @@ const deferred = () => {
 describe("KapiuaraCanvasForm (DOM)", () => {
   it("es un dialog nombrado con el form en el cuerpo; Guardar envía el form vía el atributo form", async () => {
     const onSubmit = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraCanvasForm open title="Nuevo alumno" onClose={() => {}} onSubmit={onSubmit}>
         <input aria-label="Nombre" name="nombre" />
       </KapiuaraCanvasForm>
@@ -32,7 +32,7 @@ describe("KapiuaraCanvasForm (DOM)", () => {
 
   it("Enter en un campo envía", async () => {
     const onSubmit = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraCanvasForm open title="Nuevo" onClose={() => {}} onSubmit={onSubmit}>
         <input aria-label="Nombre" />
       </KapiuaraCanvasForm>
@@ -45,7 +45,7 @@ describe("KapiuaraCanvasForm (DOM)", () => {
     const pending = deferred();
     const onSubmit = vi.fn(() => pending.promise);
     const onClose = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraCanvasForm open title="Nuevo" onClose={onClose} onSubmit={onSubmit}>
         <input aria-label="Nombre" />
       </KapiuaraCanvasForm>
@@ -68,7 +68,7 @@ describe("KapiuaraCanvasForm (DOM)", () => {
   it("un rechazo va a onError y libera el footer", async () => {
     const pending = deferred();
     const onError = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraCanvasForm
         open
         title="Nuevo"
@@ -87,7 +87,7 @@ describe("KapiuaraCanvasForm (DOM)", () => {
 
   it("Cancelar y Escape piden cierre; submitDisabled deshabilita Guardar", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraCanvasForm
         open
         title="Nuevo"
@@ -109,7 +109,7 @@ describe("KapiuaraCanvasForm (DOM)", () => {
   });
 
   it("abierto no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraCanvasForm open title="Nuevo alumno" onClose={() => {}} onSubmit={() => {}}>
         <input aria-label="Nombre" />
       </KapiuaraCanvasForm>

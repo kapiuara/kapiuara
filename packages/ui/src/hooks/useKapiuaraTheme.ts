@@ -10,9 +10,9 @@ import {
 import { useMediaQuery } from "./useMediaQuery";
 import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
 
-// Theming de Suave. El tema vive como data-theme en la raíz .kapiuara-suave (scopeado,
+// Theming de Suave. El tema vive como data-theme en la raíz .kapiuara (scopeado,
 // no toca el theming de la app host). Claro/oscuro + acento + fuente, persistidos
-// en localStorage bajo `${namespace}:*` (default `kapiuara:*`; ver storageLogic.ts). Los valores reales de cada tema son tokens CSS (styles/suave.css).
+// en localStorage bajo `${namespace}:*` (default `kapiuara:*`; ver storageLogic.ts). Los valores reales de cada tema son tokens CSS (styles/kapiuara.css).
 export type KapiuaraTheme = "light" | "dark";
 /** Lo que elige la persona: un tema fijo o `system` (sigue a `prefers-color-scheme` del SO). */
 export type KapiuaraThemePreference = KapiuaraTheme | "system";
@@ -125,7 +125,7 @@ export const toggledPreference = (shown: KapiuaraTheme): KapiuaraTheme =>
 export const isFontKey = (v: string): v is KapiuaraFontKey => v in FONTS;
 export const isMotion = (v: string): v is KapiuaraMotion => v === "auto" || v === "reduced";
 
-/** Style de la raíz .kapiuara-suave derivado del estado (fuente + acento como tokens). */
+/** Style de la raíz .kapiuara derivado del estado (fuente + acento como tokens). */
 export const themeRootStyle = (state: Pick<KapiuaraThemeState, "font" | "accent">): CSSProperties =>
   ({
     "--kapiuara-font": FONTS[state.font] ?? FONTS.nunito,

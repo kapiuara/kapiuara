@@ -17,7 +17,7 @@ describe("KapiuaraShell storageNamespace (DOM)", () => {
       </KapiuaraShell>
     );
     expect(screen.getByTestId("theme")).toHaveTextContent("dark");
-    expect(document.querySelector(".kapiuara-suave")).toHaveAttribute("data-theme", "dark");
+    expect(document.querySelector(".kapiuara")).toHaveAttribute("data-theme", "dark");
   });
 
   it("sin namespace usa kapiuara:* (y migra v2_theme)", () => {

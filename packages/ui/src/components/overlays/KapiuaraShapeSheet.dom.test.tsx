@@ -1,12 +1,12 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraShapeSheet } from "./KapiuaraShapeSheet";
 
 describe("KapiuaraShapeSheet (DOM)", () => {
   it("al abrir enfoca el primer enfocable del contenido; Escape cierra y vuelve al FAB", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraShapeSheet title="Acción rápida" label="Abrir acción rápida">
         <input aria-label="Nombre" />
       </KapiuaraShapeSheet>
@@ -19,7 +19,7 @@ describe("KapiuaraShapeSheet (DOM)", () => {
   });
 
   it("sin enfocables en el contenido, enfoca el panel; cerrar con el botón vuelve al FAB", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraShapeSheet title="Info" label="Abrir info">
         <p>Sólo texto</p>
       </KapiuaraShapeSheet>
@@ -31,7 +31,7 @@ describe("KapiuaraShapeSheet (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (abierto)", async () => {
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraShapeSheet title="Info" label="Abrir info">
         <p>Sólo texto</p>
       </KapiuaraShapeSheet>
@@ -40,7 +40,7 @@ describe("KapiuaraShapeSheet (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
   it("aria-expanded refleja el estado; click afuera cierra sin robarle el foco al destino", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <>
         <KapiuaraShapeSheet title="Nota" label="Abrir nota">
           <input aria-label="Texto" />
@@ -59,7 +59,7 @@ describe("KapiuaraShapeSheet (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (cerrado)", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraShapeSheet title="Info" label="Abrir info">
         <p>Sólo texto</p>
       </KapiuaraShapeSheet>

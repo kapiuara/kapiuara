@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraConfirm, type KapiuaraConfirmVariant } from "./KapiuaraConfirm";
 
 const Harness = ({
@@ -40,7 +40,7 @@ const Harness = ({
 
 describe("KapiuaraConfirm (DOM)", () => {
   it("abre un dialog nombrado por el título con el foco en Cancelar", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
     expect(screen.getByRole("dialog", { name: "¿Eliminar a Ana?" })).toHaveAttribute("open");
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus();
@@ -50,7 +50,7 @@ describe("KapiuaraConfirm (DOM)", () => {
   it("confirmar llama onConfirm y el foco vuelve al disparador", async () => {
     const onConfirm = vi.fn();
     const onClose = vi.fn();
-    const { user } = renderSuave(<Harness onConfirm={onConfirm} onClose={onClose} />);
+    const { user } = renderKapiuara(<Harness onConfirm={onConfirm} onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Borrar alumno" });
     await user.click(opener);
     await user.click(screen.getByRole("button", { name: "Eliminar" }));
@@ -62,7 +62,7 @@ describe("KapiuaraConfirm (DOM)", () => {
 
   it("Escape y Cancelar llaman onClose", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(<Harness onClose={onClose} />);
+    const { user } = renderKapiuara(<Harness onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Borrar alumno" });
     await user.click(opener);
     await user.keyboard("{Escape}");
@@ -80,20 +80,20 @@ describe("KapiuaraConfirm (DOM)", () => {
     ["info", "Aceptar"],
     ["question", "Sí"]
   ] as const)("variant %s usa su label de confirmar por defecto", async (variant, label) => {
-    const { user } = renderSuave(<Harness variant={variant} />);
+    const { user } = renderKapiuara(<Harness variant={variant} />);
     await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
     expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
   });
 
   it("abierto no tiene violaciones de axe", async () => {
-    const { user, container } = renderSuave(<Harness />);
+    const { user, container } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("loading deshabilita los botones, marca el de confirmar como ocupado e ignora Escape", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraConfirm
         open
         loading
@@ -113,7 +113,7 @@ describe("KapiuaraConfirm (DOM)", () => {
   });
 
   it("error se muestra en un role=alert dentro del diálogo, sin violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraConfirm open title="¿Guardar?" error="Sin conexión" onConfirm={() => {}} onClose={() => {}} />
     );
     expect(screen.getByRole("alert")).toHaveTextContent("Sin conexión");

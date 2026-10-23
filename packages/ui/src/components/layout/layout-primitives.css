@@ -1,6 +1,6 @@
 /* Primitivas de layout (KapiuaraStack / KapiuaraCluster / KapiuaraGrid): flex + grid intrínsecos, sin 12 columnas.
    El gap por defecto vive acá; el prop `gap` lo pisa vía style inline. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-stackx {
     display: flex;
     flex-direction: column;
@@ -24,7 +24,7 @@
 }
 
 /* KapiuaraGrid responsive: el wrapper es el contenedor; las columnas fijas bajan con su ancho. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-gridx-cq {
     container: kapiuara-grid / inline-size;
     min-width: 0;

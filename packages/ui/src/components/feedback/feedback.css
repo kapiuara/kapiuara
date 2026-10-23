@@ -1,4 +1,4 @@
-/* Estilos nuevos del grupo Feedback (los base viven en styles/suave.css). */
+/* Estilos nuevos del grupo Feedback (los base viven en styles/kapiuara.css). */
 .kapiuara-toast__icon--success {
   background: var(--kapiuara-success-bg);
 }
@@ -74,35 +74,35 @@
 }
 
 /* Speed-dial del FAB: crece desde el botón principal (origen según el rincón). */
-.kapiuara-suave .kapiuara-fab-wrap--br .kapiuara-fab-actions {
+.kapiuara .kapiuara-fab-wrap--br .kapiuara-fab-actions {
   transform-origin: bottom right;
 }
-.kapiuara-suave .kapiuara-fab-wrap--bl .kapiuara-fab-actions {
+.kapiuara .kapiuara-fab-wrap--bl .kapiuara-fab-actions {
   transform-origin: bottom left;
 }
-.kapiuara-suave .kapiuara-fab-wrap--tr .kapiuara-fab-actions {
+.kapiuara .kapiuara-fab-wrap--tr .kapiuara-fab-actions {
   transform-origin: top right;
 }
-.kapiuara-suave .kapiuara-fab-wrap--tl .kapiuara-fab-actions {
+.kapiuara .kapiuara-fab-wrap--tl .kapiuara-fab-actions {
   transform-origin: top left;
 }
-.kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions {
+.kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions {
   transform: translateY(10px) scale(0.85);
   transition:
     opacity var(--kapiuara-dur-fast) ease,
     transform var(--kapiuara-dur-base) var(--kapiuara-ease);
 }
-.kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
+.kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
   transform: translateY(0) scale(1);
 }
-.kapiuara-suave .kapiuara-fab-wrap--tr .kapiuara-fab-actions:not(.is-open),
-.kapiuara-suave .kapiuara-fab-wrap--tl .kapiuara-fab-actions:not(.is-open) {
+.kapiuara .kapiuara-fab-wrap--tr .kapiuara-fab-actions:not(.is-open),
+.kapiuara .kapiuara-fab-wrap--tl .kapiuara-fab-actions:not(.is-open) {
   transform: translateY(-10px) scale(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions,
-  .kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
+  .kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions,
+  .kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
     transform: none;
     transition: opacity var(--kapiuara-dur-fast) linear;
   }
@@ -129,7 +129,7 @@
 }
 
 /* ---------- KapiuaraProgress ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-progress {
     --kapiuara-progress-color: var(--kapiuara-primary);
     --kapiuara-progress-h: 8px;
@@ -226,7 +226,7 @@
 }
 
 /* ---------- KapiuaraCountdown (colors come from KapiuaraBadge variants) ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-countdown {
     gap: var(--kapiuara-space-3);
     white-space: nowrap;
@@ -240,7 +240,7 @@
 }
 
 /* ---------- KapiuaraEmpty ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-empty {
     display: flex;
     flex-direction: column;

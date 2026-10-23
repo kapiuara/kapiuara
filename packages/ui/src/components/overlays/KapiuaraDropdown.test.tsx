@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraDropdown } from "./KapiuaraDropdown";
 
 const OPTIONS = ["Activo", "Inactivo", "Baja"];
@@ -26,7 +26,7 @@ const trigger = () => screen.getByRole("button", { name: /Estado/ });
 
 describe("KapiuaraDropdown (DOM)", () => {
   it("click abre el listbox con el foco en la opción elegida", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     expect(trigger()).toHaveAttribute("aria-expanded", "false");
     expect(trigger()).toHaveAttribute("aria-haspopup", "listbox");
     await user.click(trigger());
@@ -39,7 +39,7 @@ describe("KapiuaraDropdown (DOM)", () => {
   });
 
   it("flechas recorren las opciones (con vuelta) y Home/End van a los extremos", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(trigger());
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("option", { name: "Baja" })).toHaveFocus();
@@ -55,7 +55,7 @@ describe("KapiuaraDropdown (DOM)", () => {
 
   it("Enter elige la opción, cierra y devuelve el foco al chip", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Harness onChange={onChange} />);
+    const { user } = renderKapiuara(<Harness onChange={onChange} />);
     await user.click(trigger());
     await user.keyboard("{ArrowDown}{Enter}");
     expect(onChange).toHaveBeenCalledWith("Baja");
@@ -66,7 +66,7 @@ describe("KapiuaraDropdown (DOM)", () => {
 
   it("Escape cierra sin cambiar y devuelve el foco", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Harness onChange={onChange} />);
+    const { user } = renderKapiuara(<Harness onChange={onChange} />);
     await user.click(trigger());
     await user.keyboard("{Escape}");
     expect(onChange).not.toHaveBeenCalled();
@@ -75,7 +75,7 @@ describe("KapiuaraDropdown (DOM)", () => {
   });
 
   it("ArrowDown en el chip cerrado abre el menú", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     trigger().focus();
     await user.keyboard("{ArrowDown}");
     expect(screen.getByRole("listbox")).toBeInTheDocument();
@@ -84,7 +84,7 @@ describe("KapiuaraDropdown (DOM)", () => {
 
   it("click en el fondo cierra sin elegir", async () => {
     const onChange = vi.fn();
-    const { user, container } = renderSuave(<Harness onChange={onChange} />);
+    const { user, container } = renderKapiuara(<Harness onChange={onChange} />);
     await user.click(trigger());
     await user.click(container.querySelector(".kapiuara-dropdown__backdrop")!);
     expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
@@ -92,7 +92,7 @@ describe("KapiuaraDropdown (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (cerrado y abierto)", async () => {
-    const { user, container } = renderSuave(<Harness />);
+    const { user, container } = renderKapiuara(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
     await user.click(trigger());
     expect(await axe(container)).toHaveNoViolations();

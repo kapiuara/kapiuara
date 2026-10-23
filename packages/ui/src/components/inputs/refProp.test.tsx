@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraButton } from "./KapiuaraButton";
 import { KapiuaraCheckbox } from "./KapiuaraCheckbox";
 import { KapiuaraCheckCard } from "./KapiuaraCheckCard";
@@ -16,7 +16,7 @@ describe("ref como prop (DOM)", () => {
   it("botones: el ref apunta al <button>", () => {
     const button = createRef<HTMLButtonElement>();
     const icon = createRef<HTMLButtonElement>();
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraButton ref={button}>Guardar</KapiuaraButton>
         <KapiuaraIconButton ref={icon} aria-label="Más acciones" />
@@ -31,7 +31,7 @@ describe("ref como prop (DOM)", () => {
     const input = createRef<HTMLInputElement>();
     const adorned = createRef<HTMLInputElement>();
     const area = createRef<HTMLTextAreaElement>();
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraInput ref={input} aria-label="Nombre" />
         <KapiuaraInput ref={adorned} aria-label="Monto" prefix="$" />
@@ -52,7 +52,7 @@ describe("ref como prop (DOM)", () => {
     const slider = createRef<HTMLInputElement>();
     // Callback ref: también sigue funcionando.
     let callbackNode: HTMLTextAreaElement | null = null;
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraTextarea ref={area} aria-label="Comentario" />
         <KapiuaraTextarea ref={(n) => void (callbackNode = n)} aria-label="Otro" />
@@ -76,7 +76,7 @@ describe("ref como prop (DOM)", () => {
 describe("ref como prop: callback en KapiuaraInput con adornos", () => {
   it("recibe el <input> al montar y null al desmontar", () => {
     const calls: Array<HTMLInputElement | null> = [];
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraInput ref={(n: HTMLInputElement | null) => void calls.push(n)} aria-label="Monto" prefix="$" />
     );
     expect(calls[0]).toBeInstanceOf(HTMLInputElement);

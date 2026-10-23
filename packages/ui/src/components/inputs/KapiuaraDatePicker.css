@@ -1,5 +1,5 @@
-/* KapiuaraDatePicker · sólo lo que no está en suave.css (antes inline en el original). */
-.kapiuara-suave {
+/* KapiuaraDatePicker · sólo lo que no está en kapiuara.css (antes inline en el original). */
+.kapiuara {
   .kapiuara-dp__field {
     position: relative;
   }
@@ -58,7 +58,7 @@
 }
 
 /* KapiuaraDateRangePicker: tramo entre las puntas con el fondo suave del acento; las puntas usan --sel. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-dp--range .kapiuara-dp__day--in {
     background: var(--kapiuara-primary-soft);
     color: var(--kapiuara-primary-ink);
@@ -84,7 +84,7 @@
 }
 
 /* Grilla accesible: las filas (`role="row"`) no generan caja; los días siguen siendo ítems de la grilla. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-dp__row {
     display: contents;
   }

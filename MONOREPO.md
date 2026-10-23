@@ -6,9 +6,9 @@ Monorepo pnpm con los paquetes compartidos del ecosistema.
 
 ## Paquetes
 
-- `packages/ui` (`@kapiuara/ui`): design system Suave (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/suave.css`.
+- `packages/ui` (`@kapiuara/ui`): design system Suave (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/kapiuara.css`.
 - `packages/access` (`@kapiuara/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
-- `packages/tokens` (`@kapiuara/tokens`): semilla de design tokens (TS + CSS). Por ahora `@kapiuara/ui` mantiene su propia copia en `suave.css`.
+- `packages/tokens` (`@kapiuara/tokens`): semilla de design tokens (TS + CSS). Por ahora `@kapiuara/ui` mantiene su propia copia en `kapiuara.css`.
 
 ## Comandos (desde `kapiuara/`)
 

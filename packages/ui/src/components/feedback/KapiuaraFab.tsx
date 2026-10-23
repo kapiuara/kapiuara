@@ -10,7 +10,7 @@ import { createPortal } from "react-dom";
 import { Plus } from "lucide-react";
 import "./feedback.css";
 import { clampFabPosition, isDragMove, type FabPosition } from "./fabLogic";
-import { useSuaveRoot } from "../../hooks/suaveRoot";
+import { useKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import type { KapiuaraRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiuaraLocaleProvider";
 import type { KapiuaraLabelsOverride } from "../labelsLogic";
@@ -68,7 +68,7 @@ export const KapiuaraFab = ({
   const [dragging, setDragging] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
-  const root = useSuaveRoot();
+  const root = useKapiuaraRoot();
   const speed = actions.length > 0;
 
   const clampNow = useCallback((p: FabPosition): FabPosition => {

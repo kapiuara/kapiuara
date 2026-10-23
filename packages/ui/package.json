@@ -15,8 +15,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/suave.css",
-    "./styles.layered.css": "./dist/suave.layered.css"
+    "./styles.css": "./dist/kapiuara.css",
+    "./styles.layered.css": "./dist/kapiuara.layered.css"
   },
   "files": [
     "dist"

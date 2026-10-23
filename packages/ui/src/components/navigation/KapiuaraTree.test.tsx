@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTree } from "./KapiuaraTree";
 import type { KapiuaraTreeNode } from "./treeLogic";
 
@@ -30,7 +30,7 @@ const item = (name: string) => screen.getByRole("treeitem", { name });
 
 describe("KapiuaraTree (DOM)", () => {
   it("renders the APG tree structure with levels, positions and no axe violations", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraTree aria-label="Unidades" nodes={NODES} defaultExpanded={["fac"]} defaultSelected={["eco"]} />
     );
     const tree = screen.getByRole("tree", { name: "Unidades" });
@@ -54,7 +54,7 @@ describe("KapiuaraTree (DOM)", () => {
   });
 
   it("moves with arrows, opens with Right, closes and climbs with Left, Home/End", async () => {
-    const { user } = renderSuave(<KapiuaraTree aria-label="Unidades" nodes={NODES} />);
+    const { user } = renderKapiuara(<KapiuaraTree aria-label="Unidades" nodes={NODES} />);
     await user.tab();
     expect(item("Rectorado")).toHaveFocus();
     await user.keyboard("{ArrowDown}");
@@ -79,7 +79,7 @@ describe("KapiuaraTree (DOM)", () => {
 
   it("selects with Enter/Space and click; disabled nodes do not select", async () => {
     const onSelectedChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={NODES}
@@ -101,7 +101,7 @@ describe("KapiuaraTree (DOM)", () => {
 
   it("multiple: aria-multiselectable and Space toggles each node", async () => {
     const onSelectedChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree aria-label="Unidades" nodes={NODES} multiple onSelectedChange={onSelectedChange} />
     );
     expect(screen.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
@@ -116,7 +116,7 @@ describe("KapiuaraTree (DOM)", () => {
   });
 
   it("type-ahead focuses the next node starting with the typed text; * expands siblings", async () => {
-    const { user } = renderSuave(<KapiuaraTree aria-label="Unidades" nodes={NODES} />);
+    const { user } = renderKapiuara(<KapiuaraTree aria-label="Unidades" nodes={NODES} />);
     await user.tab();
     await user.keyboard("b");
     expect(item("Biblioteca")).toHaveFocus();
@@ -127,7 +127,7 @@ describe("KapiuaraTree (DOM)", () => {
 
   it("controlled expanded: the parent decides; clicking the chevron asks to toggle", async () => {
     const onExpandedChange = vi.fn();
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraTree aria-label="Unidades" nodes={NODES} expanded={[]} onExpandedChange={onExpandedChange} />
     );
     await user.click(container.querySelectorAll(".kapiuara-tree__toggle")[1]!);
@@ -151,7 +151,7 @@ describe("KapiuaraTree (DOM)", () => {
         />
       );
     };
-    const { user, container } = renderSuave(<Lazy />);
+    const { user, container } = renderKapiuara(<Lazy />);
     await user.tab();
     await user.keyboard("{ArrowRight}");
     const inst = item("Institutos");
@@ -162,7 +162,7 @@ describe("KapiuaraTree (DOM)", () => {
   });
 
   it("passes native attributes to the root and labels override the copy", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         id="arbol"
@@ -180,7 +180,7 @@ describe("KapiuaraTree (DOM)", () => {
   });
 
   it("ids with spaces or special characters still name and describe each item", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={[{ id: "unidad 1/a#b", label: "Unidad uno", hasChildren: true, loading: true }]}
@@ -194,7 +194,7 @@ describe("KapiuaraTree (DOM)", () => {
   });
 
   it("handled keys are prevented even at the boundaries; * never feeds the type-ahead", async () => {
-    const { user } = renderSuave(<KapiuaraTree aria-label="Unidades" nodes={NODES} />);
+    const { user } = renderKapiuara(<KapiuaraTree aria-label="Unidades" nodes={NODES} />);
     await user.tab();
     const prevented: string[] = [];
     // React handles keydown at the root container: read the result once the event reaches the document.
@@ -214,7 +214,7 @@ describe("KapiuaraTree (DOM)", () => {
 
   it("onExpand is not called for a loading node nor for one whose children are loaded", async () => {
     const onExpand = vi.fn();
-    const { user, rerender } = renderSuave(
+    const { user, rerender } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={[{ id: "i", label: "Institutos", hasChildren: true }]}
@@ -249,7 +249,7 @@ describe("KapiuaraTree (DOM)", () => {
 
   it("controlled selected: the parent decides", async () => {
     const onSelectedChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={NODES}
@@ -270,7 +270,7 @@ describe("KapiuaraTree (DOM)", () => {
       { id: "cerrado", label: "Cerrado", disabled: true, hasChildren: true },
       { id: "abierto", label: "Abierto", disabled: true, children: [{ id: "h", label: "Hijo" }] }
     ];
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={disabledNodes}
@@ -290,7 +290,7 @@ describe("KapiuaraTree (DOM)", () => {
 
   it("* does not duplicate ids already expanded", async () => {
     const onExpandedChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={NODES}
@@ -306,7 +306,7 @@ describe("KapiuaraTree (DOM)", () => {
   it("Enter/Space on interactive content from renderLabel activate it natively", async () => {
     const onAction = vi.fn();
     const onSelectedChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={[{ id: "bib", label: "Biblioteca" }]}
@@ -335,7 +335,7 @@ describe("KapiuaraTree (DOM)", () => {
   });
 
   it("type-ahead ignores keys typed inside a control from renderLabel; arrows stay with the tree", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTree
         aria-label="Unidades"
         nodes={[

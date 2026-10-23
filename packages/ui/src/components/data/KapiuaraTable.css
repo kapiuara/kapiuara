@@ -1,4 +1,4 @@
-/* KapiuaraTable: estilos nuevos (sorting, relleno de virtualización, checkbox de header). Las bases viven en styles/suave.css. */
+/* KapiuaraTable: estilos nuevos (sorting, relleno de virtualización, checkbox de header). Las bases viven en styles/kapiuara.css. */
 
 .kapiuara-check--block {
   display: flex;
@@ -82,23 +82,23 @@
 }
 
 /* Gutter estable: el ancho del contenido no salta cuando aparece/desaparece la barra vertical */
-.kapiuara-suave .kapiuara-tablewrap {
+.kapiuara .kapiuara-tablewrap {
   scrollbar-gutter: stable;
 }
 
 /* Modo `fill`: llena el alto del padre; el área de filas scrollea y el footer queda abajo.
    Sólo rellena si el PADRE tiene alto definido. */
-.kapiuara-suave .kapiuara-table-shell--fill {
+.kapiuara .kapiuara-table-shell--fill {
   height: 100%;
   min-height: 0;
 }
-.kapiuara-suave .kapiuara-table-shell--fill > .kapiuara-tablewrap {
+.kapiuara .kapiuara-table-shell--fill > .kapiuara-tablewrap {
   flex: 1 1 0;
   min-height: 0;
   overflow: auto;
 }
-.kapiuara-suave .kapiuara-table-shell--fill > .kapiuara-tablefoot,
-.kapiuara-suave .kapiuara-table-shell--fill > .kapiuara-tabletools {
+.kapiuara .kapiuara-table-shell--fill > .kapiuara-tablefoot,
+.kapiuara .kapiuara-table-shell--fill > .kapiuara-tabletools {
   flex: none;
 }
 
@@ -116,7 +116,7 @@
   display: inline-block;
   margin-right: var(--kapiuara-space-4);
   vertical-align: middle;
-  /* Reusa el keyframe global `kapiuara-spin`; con movimiento reducido el gate de suave.css lo deja lento pero vivo. */
+  /* Reusa el keyframe global `kapiuara-spin`; con movimiento reducido el gate de kapiuara.css lo deja lento pero vivo. */
   animation: kapiuara-spin 0.8s linear infinite;
 }
 
@@ -214,10 +214,10 @@
   outline-offset: -2px;
 }
 
-/* Densidad "card": filas blandas tipo listado. Anidado en .kapiuara-suave para ganarle en
-   especificidad a las bases de suave.css. El gap entre filas es un borde del color de
+/* Densidad "card": filas blandas tipo listado. Anidado en .kapiuara para ganarle en
+   especificidad a las bases de kapiuara.css. El gap entre filas es un borde del color de
    la card (no border-spacing), así header y columnas sticky siguen siendo opacos. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-table2--card {
     --card-gap: 8px;
     --card-radius: 14px;
@@ -278,7 +278,7 @@
 
 /* Shell como card (prop `card`): mismo look que .kapiuara-card. El scroll sigue en .kapiuara-tablewrap,
    así el header sticky funciona igual; overflow:hidden sólo recorta las esquinas. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-table-shell--card {
     background: var(--kapiuara-card);
     border-radius: var(--kapiuara-radius);
@@ -307,7 +307,7 @@
   justify-content: flex-end;
   padding: 0 0 var(--kapiuara-space-4);
 }
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-table-shell--card .kapiuara-tabletools {
     padding: var(--kapiuara-space-2) var(--kapiuara-space-3) var(--kapiuara-space-4);
   }
@@ -369,7 +369,7 @@
   container: kapiuara-table / inline-size;
 }
 @container kapiuara-table (max-width: 599px) {
-  .kapiuara-suave .kapiuara-table-shell--cards {
+  .kapiuara .kapiuara-table-shell--cards {
     .kapiuara-table2,
     .kapiuara-table2 tbody,
     .kapiuara-table2 thead {

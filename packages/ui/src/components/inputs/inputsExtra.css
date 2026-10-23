@@ -1,5 +1,5 @@
-/* KapiuaraTextarea · KapiuaraSlider · KapiuaraNumberStepper · KapiuaraRating · KapiuaraCheckCard radio · KapiuaraInput shortcut — only what is not in suave.css. */
-.kapiuara-suave {
+/* KapiuaraTextarea · KapiuaraSlider · KapiuaraNumberStepper · KapiuaraRating · KapiuaraCheckCard radio · KapiuaraInput shortcut — only what is not in kapiuara.css. */
+.kapiuara {
   /* ---------- Textarea ---------- */
   .kapiuara-textarea {
     min-height: 76px;
@@ -211,7 +211,7 @@
     gap: 3px;
   }
 
-  /* ---------- CheckCard radio (la caja y el checkbox están en suave.css) ---------- */
+  /* ---------- CheckCard radio (la caja y el checkbox están en kapiuara.css) ---------- */
   .kapiuara-checkcard input[type="radio"] {
     appearance: none;
     -webkit-appearance: none;

@@ -8,7 +8,7 @@ import {
   type ReactNode
 } from "react";
 import { createPortal } from "react-dom";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { KapiuaraTooltip } from "../overlays/KapiuaraTooltip";
 import {
   annotationClasses,
@@ -184,7 +184,7 @@ export function KapiuaraAnnotation({
     onFocus: show,
     onBlur
   };
-  const root = open ? resolveSuaveRoot(termRef.current) : null;
+  const root = open ? resolveKapiuaraRoot(termRef.current) : null;
 
   return (
     <span className="kapiuara-annotation-wrap" onMouseEnter={show} onMouseLeave={hideSoon}>

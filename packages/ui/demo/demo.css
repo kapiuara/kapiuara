@@ -1,4 +1,4 @@
-/* Reset mínimo del host del demo. Los estilos de Suave viven en .kapiuara-suave (src/styles). */
+/* Reset mínimo del host del demo. Los estilos de Suave viven en .kapiuara (src/styles). */
 html,
 body,
 #root {
@@ -7,7 +7,7 @@ body,
 }
 
 /* Helpers del playground (usan los tokens de Suave). */
-.kapiuara-suave .demo-doc {
+.kapiuara .demo-doc {
   padding: var(--kapiuara-space-8) var(--kapiuara-space-9);
   display: flex;
   flex-direction: column;
@@ -17,40 +17,40 @@ body,
   color: var(--kapiuara-ink-2);
   line-height: 1.5;
 }
-.kapiuara-suave .demo-doc p {
+.kapiuara .demo-doc p {
   margin: 0;
 }
-.kapiuara-suave .demo-doc code {
+.kapiuara .demo-doc code {
   background: var(--kapiuara-surface);
   border-radius: var(--kapiuara-radius-xs);
   padding: 1px var(--kapiuara-space-3);
   font-size: var(--kapiuara-fs-sm);
   color: var(--kapiuara-primary-ink);
 }
-.kapiuara-suave .demo-dragarea {
+.kapiuara .demo-dragarea {
   height: 140px;
   overflow: auto;
   border: 1.5px dashed var(--kapiuara-border);
   border-radius: var(--kapiuara-radius-lg);
   background: var(--kapiuara-soft);
 }
-.kapiuara-suave .demo-dragarea__inner {
+.kapiuara .demo-dragarea__inner {
   width: 1400px;
   height: 400px;
   padding: var(--kapiuara-space-9);
   font-weight: 700;
   color: var(--kapiuara-muted);
 }
-.kapiuara-suave .demo-toolbar {
+.kapiuara .demo-toolbar {
   margin-left: auto;
 }
-.kapiuara-suave .demo-placeholder {
+.kapiuara .demo-placeholder {
   padding: var(--kapiuara-space-14);
   text-align: center;
   font-weight: 700;
   color: var(--kapiuara-muted);
 }
-.kapiuara-suave .demo-switch {
+.kapiuara .demo-switch {
   display: flex;
   align-items: center;
   gap: var(--kapiuara-space-4);
@@ -60,13 +60,13 @@ body,
 }
 
 /* Clases usadas por las páginas de demo y que el sistema no define. */
-.kapiuara-suave .kapiuara-subtitle {
+.kapiuara .kapiuara-subtitle {
   margin: var(--kapiuara-space-3) 0 0;
   font-weight: 800;
   font-size: var(--kapiuara-fs-lg);
   color: var(--kapiuara-ink-2);
 }
-.kapiuara-suave .kapiuara-chip {
+.kapiuara .kapiuara-chip {
   display: inline-flex;
   align-items: center;
   justify-content: center;

@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraModal } from "./KapiuaraModal";
 
 const Opener = ({ onClose }: { onClose?: () => void }) => {
@@ -29,7 +29,7 @@ const Opener = ({ onClose }: { onClose?: () => void }) => {
 
 describe("KapiuaraModal (DOM)", () => {
   it("open={false} no renderiza nada", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraModal open={false} title="Oculto" onClose={() => {}}>
         <p>Contenido</p>
       </KapiuaraModal>
@@ -39,7 +39,7 @@ describe("KapiuaraModal (DOM)", () => {
   });
 
   it("se puede reabrir: cada apertura vuelve a mostrar el diálogo con el foco adentro", async () => {
-    const { user } = renderSuave(<Opener />);
+    const { user } = renderKapiuara(<Opener />);
     const opener = screen.getByRole("button", { name: "Abrir" });
     await user.click(opener);
     await user.keyboard("{Escape}");
@@ -50,7 +50,7 @@ describe("KapiuaraModal (DOM)", () => {
   });
 
   it("al abrir es un dialog modal nombrado por su título y el foco entra", async () => {
-    const { user } = renderSuave(<Opener />);
+    const { user } = renderKapiuara(<Opener />);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     const dialog = screen.getByRole("dialog", { name: "Editar alumno" });
     expect(dialog).toHaveAttribute("open");
@@ -61,7 +61,7 @@ describe("KapiuaraModal (DOM)", () => {
 
   it("Escape cierra y el foco vuelve al botón que lo abrió", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(<Opener onClose={onClose} />);
+    const { user } = renderKapiuara(<Opener onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Abrir" });
     await user.click(opener);
     await user.keyboard("{Escape}");
@@ -71,7 +71,7 @@ describe("KapiuaraModal (DOM)", () => {
   });
 
   it("el botón Cerrar cierra y devuelve el foco", async () => {
-    const { user } = renderSuave(<Opener />);
+    const { user } = renderKapiuara(<Opener />);
     const opener = screen.getByRole("button", { name: "Abrir" });
     await user.click(opener);
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
@@ -81,7 +81,7 @@ describe("KapiuaraModal (DOM)", () => {
 
   it("closeOnEscape={false}: Escape no cierra", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraModal open title="Bloqueante" onClose={onClose} closeOnEscape={false}>
         <button type="button">Ok</button>
       </KapiuaraModal>
@@ -92,7 +92,7 @@ describe("KapiuaraModal (DOM)", () => {
   });
 
   it("aria-label y aria-labelledby nativos nombran al diálogo", () => {
-    const { rerender } = renderSuave(
+    const { rerender } = renderKapiuara(
       <KapiuaraModal open title="Ficha" aria-label="Ficha del alumno" onClose={() => {}}>
         <p>Contenido</p>
       </KapiuaraModal>
@@ -107,7 +107,7 @@ describe("KapiuaraModal (DOM)", () => {
   });
 
   it("hideHeader usa aria-label con el título", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraModal open title="Vista previa" hideHeader onClose={() => {}}>
         <p>Contenido</p>
       </KapiuaraModal>
@@ -116,7 +116,7 @@ describe("KapiuaraModal (DOM)", () => {
   });
 
   it("abierto no tiene violaciones de axe", async () => {
-    const { user } = renderSuave(<Opener />);
+    const { user } = renderKapiuara(<Opener />);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(await axe(document.body)).toHaveNoViolations();
   });

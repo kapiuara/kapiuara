@@ -1,6 +1,6 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraOfflineBanner, DEFAULT_OFFLINE_BANNER_LABELS } from "./KapiuaraOfflineBanner";
 
 const { offline: OFFLINE, restored: RESTORED } = DEFAULT_OFFLINE_BANNER_LABELS;
@@ -30,12 +30,12 @@ const goOnline = () =>
 
 describe("KapiuaraOfflineBanner (DOM)", () => {
   it("con conexión no renderiza nada", () => {
-    renderSuave(<KapiuaraOfflineBanner />);
+    renderKapiuara(<KapiuaraOfflineBanner />);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
   it("forceOffline muestra el aviso; al soltarlo avisa el restablecimiento y lo oculta tras restoredDuration", () => {
-    const { rerender } = renderSuave(<KapiuaraOfflineBanner forceOffline restoredDuration={1500} />);
+    const { rerender } = renderKapiuara(<KapiuaraOfflineBanner forceOffline restoredDuration={1500} />);
     expect(screen.getByRole("status")).toHaveTextContent(OFFLINE);
 
     rerender(<KapiuaraOfflineBanner forceOffline={false} restoredDuration={1500} />);
@@ -48,7 +48,7 @@ describe("KapiuaraOfflineBanner (DOM)", () => {
   });
 
   it("sigue los eventos reales offline/online de la ventana", () => {
-    renderSuave(<KapiuaraOfflineBanner />);
+    renderKapiuara(<KapiuaraOfflineBanner />);
     goOffline();
     expect(screen.getByRole("status")).toHaveTextContent(OFFLINE);
     goOnline();
@@ -58,7 +58,7 @@ describe("KapiuaraOfflineBanner (DOM)", () => {
   });
 
   it("con showRestored={false} se oculta apenas vuelve la conexión", () => {
-    renderSuave(<KapiuaraOfflineBanner showRestored={false} />);
+    renderKapiuara(<KapiuaraOfflineBanner showRestored={false} />);
     goOffline();
     expect(screen.getByRole("status")).toBeInTheDocument();
     goOnline();

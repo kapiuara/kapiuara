@@ -5,12 +5,12 @@ import { useKapiuaraTheme } from "../hooks/useKapiuaraTheme";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { axe } from "./axe";
 import { setMediaMatches } from "./matchMedia";
-import { renderSuave } from "./renderSuave";
+import { renderKapiuara } from "./renderKapiuara";
 
-describe("renderSuave (infra de tests DOM)", () => {
-  it("monta dentro de una raíz .kapiuara-suave", () => {
-    renderSuave(<button type="button">Hola</button>);
-    expect(screen.getByRole("button", { name: "Hola" }).closest(".kapiuara-suave")).not.toBeNull();
+describe("renderKapiuara (infra de tests DOM)", () => {
+  it("monta dentro de una raíz .kapiuara", () => {
+    renderKapiuara(<button type="button">Hola</button>);
+    expect(screen.getByRole("button", { name: "Hola" }).closest(".kapiuara")).not.toBeNull();
   });
 
   it("withTheme provee el contexto del tema y data-theme en la raíz", async () => {
@@ -22,23 +22,23 @@ describe("renderSuave (infra de tests DOM)", () => {
         </button>
       );
     };
-    const { user } = renderSuave(<Probe />, { withTheme: true });
+    const { user } = renderKapiuara(<Probe />, { withTheme: true });
     const button = screen.getByRole("button");
     expect(button).toHaveTextContent("light");
     await user.click(button);
     expect(button).toHaveTextContent("dark");
-    expect(button.closest(".kapiuara-suave")).toHaveAttribute("data-theme", "dark");
+    expect(button.closest(".kapiuara")).toHaveAttribute("data-theme", "dark");
   });
 });
 
 describe("axe matcher", () => {
   it("pasa con markup accesible", async () => {
-    const { container } = renderSuave(<button type="button">Guardar</button>);
+    const { container } = renderKapiuara(<button type="button">Guardar</button>);
     expect(await axe(container)).toHaveNoViolations();
   });
 
   it("detecta violaciones (botón sin nombre accesible)", async () => {
-    const { container } = renderSuave(<button type="button" />);
+    const { container } = renderKapiuara(<button type="button" />);
     const results = await axe(container);
     expect(results.violations.map((v) => v.id)).toContain("button-name");
     expect(() => expect(results).toHaveNoViolations()).toThrow(/button-name/);
@@ -48,7 +48,7 @@ describe("axe matcher", () => {
 describe("polyfills de jsdom", () => {
   it("matchMedia controlable avisa cambios a useMediaQuery", () => {
     const Probe = () => <span>{useMediaQuery("(max-width: 768px)") ? "mobile" : "desktop"}</span>;
-    renderSuave(<Probe />);
+    renderKapiuara(<Probe />);
     expect(screen.getByText("desktop")).toBeInTheDocument();
     act(() => setMediaMatches({ "(max-width: 768px)": true }));
     expect(screen.getByText("mobile")).toBeInTheDocument();
@@ -70,7 +70,7 @@ describe("polyfills de jsdom", () => {
         </>
       );
     };
-    renderSuave(<Probe />);
+    renderKapiuara(<Probe />);
     const dialog = screen.getByTestId("dlg") as HTMLDialogElement;
     act(() => dialog.showModal());
     expect(dialog.open).toBe(true);

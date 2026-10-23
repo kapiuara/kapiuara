@@ -1,6 +1,6 @@
 /* Display Suave: badges y avatares. Los colores salen de los tokens semánticos
-   --kapiuara-{rol}, -fg, -bg y -border (styles/suave.css), que ya cubren claro y oscuro. */
-.kapiuara-suave {
+   --kapiuara-{rol}, -fg, -bg y -border (styles/kapiuara.css), que ya cubren claro y oscuro. */
+.kapiuara {
   /* ---------- KapiuaraBadge ---------- */
   .kapiuara-badge {
     display: inline-flex;
@@ -145,8 +145,8 @@
   }
 }
 
-/* ---------- KapiuaraStat (sobre .kapiuara-statcard de suave.css) ---------- */
-.kapiuara-suave {
+/* ---------- KapiuaraStat (sobre .kapiuara-statcard de kapiuara.css) ---------- */
+.kapiuara {
   .kapiuara-statcard--icon {
     display: flex;
     align-items: center;
@@ -176,7 +176,7 @@
     color: var(--kapiuara-danger);
   }
 
-  /* ---------- KapiuaraTimeline (puntos y conector: .kapiuara-tl-dot / .kapiuara-tl-line de suave.css) ---------- */
+  /* ---------- KapiuaraTimeline (puntos y conector: .kapiuara-tl-dot / .kapiuara-tl-line de kapiuara.css) ---------- */
   .kapiuara-timeline {
     display: flex;
     flex-direction: column;
@@ -221,7 +221,7 @@
 }
 
 /* ---------- KapiuaraDescriptionList ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-dl {
     display: grid;
     grid-template-columns: repeat(var(--kapiuara-dl-cols, 1), minmax(0, 1fr));
@@ -361,7 +361,7 @@
 }
 
 /* ---------- KapiuaraIconTile (solid tone fill; dark mode follows the tokens) ---------- */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-icontile {
     display: inline-flex;
     flex: none;

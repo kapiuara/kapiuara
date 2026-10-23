@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTable } from "./KapiuaraTable";
 
 type Row = { id: number; name: string; city: string };
@@ -29,7 +29,7 @@ const bodyNames = () =>
 
 describe("KapiuaraTable orden (DOM)", () => {
   it("el header ordenable alterna aria-sort none → ascending → descending → none", async () => {
-    const { user } = renderSuave(<KapiuaraTable columns={columns} rows={rows} />);
+    const { user } = renderKapiuara(<KapiuaraTable columns={columns} rows={rows} />);
     const th = screen.getByRole("columnheader", { name: /Nombre/ });
     const sortButton = within(th).getByRole("button");
     expect(th).toHaveAttribute("aria-sort", "none");
@@ -48,7 +48,7 @@ describe("KapiuaraTable orden (DOM)", () => {
   });
 
   it("las columnas no ordenables no llevan aria-sort ni botón", () => {
-    renderSuave(<KapiuaraTable columns={columns} rows={rows} />);
+    renderKapiuara(<KapiuaraTable columns={columns} rows={rows} />);
     const th = screen.getByRole("columnheader", { name: "Ciudad" });
     expect(th).not.toHaveAttribute("aria-sort");
     expect(within(th).queryByRole("button")).not.toBeInTheDocument();
@@ -58,7 +58,7 @@ describe("KapiuaraTable orden (DOM)", () => {
 describe("KapiuaraTable selección (DOM)", () => {
   it("tildar filas reporta los ids y el 'seleccionar todo' queda indeterminado", async () => {
     const onSelectedIdsChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTable columns={columns} rows={rows} selectable onSelectedIdsChange={onSelectedIdsChange} />
     );
     const rowBoxes = screen.getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ });
@@ -78,7 +78,7 @@ describe("KapiuaraTable selección (DOM)", () => {
 
   it("'seleccionar todo' tilda y destilda todas las filas", async () => {
     const onSelectedIdsChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTable columns={columns} rows={rows} selectable onSelectedIdsChange={onSelectedIdsChange} />
     );
     const all = screen.getByRole("checkbox", { name: "Seleccionar todo" });
@@ -94,7 +94,7 @@ describe("KapiuaraTable selección (DOM)", () => {
 
   it("Espacio sobre el checkbox de fila también selecciona", async () => {
     const onSelectedIdsChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTable columns={columns} rows={rows} selectable onSelectedIdsChange={onSelectedIdsChange} />
     );
     screen.getAllByRole("checkbox", { name: /^Seleccionar (Bruno|Ana|Carla)$/ })[1]!.focus();
@@ -103,7 +103,7 @@ describe("KapiuaraTable selección (DOM)", () => {
   });
 
   it("el checkbox de cada fila incluye un identificador de la fila en su nombre accesible", () => {
-    renderSuave(<KapiuaraTable columns={columns} rows={rows} selectable />);
+    renderKapiuara(<KapiuaraTable columns={columns} rows={rows} selectable />);
     // Default: el texto de la primera columna visible.
     expect(screen.getByRole("checkbox", { name: "Seleccionar Bruno" })).toBeInTheDocument();
     expect(screen.getByRole("checkbox", { name: "Seleccionar Ana" })).toBeInTheDocument();
@@ -111,7 +111,7 @@ describe("KapiuaraTable selección (DOM)", () => {
   });
 
   it("rowLabel define el nombre del checkbox de fila", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTable columns={columns} rows={rows} selectable rowLabel={(r) => `${r.name} de ${r.city}`} />
     );
     expect(screen.getByRole("checkbox", { name: "Seleccionar Ana de Paysandú" })).toBeInTheDocument();
@@ -119,10 +119,10 @@ describe("KapiuaraTable selección (DOM)", () => {
 
   it("si la primera columna no es texto, cae en 'Seleccionar fila N' (con offset de página)", () => {
     const richColumns = [{ key: "badge", label: "Estado", render: () => <b>ok</b> }, ...columns];
-    const { unmount } = renderSuave(<KapiuaraTable columns={richColumns} rows={rows} selectable />);
+    const { unmount } = renderKapiuara(<KapiuaraTable columns={richColumns} rows={rows} selectable />);
     expect(screen.getByRole("checkbox", { name: "Seleccionar fila 2" })).toBeInTheDocument();
     unmount();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTable
         columns={richColumns}
         rows={rows}
@@ -134,7 +134,7 @@ describe("KapiuaraTable selección (DOM)", () => {
   });
 
   it("los textos salen de labels (selectRowNamed / selectRow)", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTable
         columns={columns}
         rows={rows}
@@ -147,20 +147,20 @@ describe("KapiuaraTable selección (DOM)", () => {
   });
 
   it("con orden y selección no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<KapiuaraTable columns={columns} rows={rows} selectable />);
+    const { container } = renderKapiuara(<KapiuaraTable columns={columns} rows={rows} selectable />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });
 
 describe("KapiuaraTable: loading", () => {
   it("con loadingRows=5 (default) dibuja 5 filas skeleton y oculta los datos", () => {
-    const { container } = renderSuave(<KapiuaraTable columns={columns} rows={rows} loading />);
+    const { container } = renderKapiuara(<KapiuaraTable columns={columns} rows={rows} loading />);
     expect(container.querySelectorAll("tr.kapiuara-table-skrow")).toHaveLength(5);
     expect(screen.queryByText("Bruno")).not.toBeInTheDocument();
   });
 
   it("con loadingRows=0 muestra el spinner con el mensaje, sin skeleton", () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraTable columns={columns} rows={rows} loading loadingRows={0} loadingMessage="Buscando…" />
     );
     expect(container.querySelectorAll("tr.kapiuara-table-skrow")).toHaveLength(0);
@@ -191,7 +191,7 @@ describe("KapiuaraTable paginación (DOM)", () => {
 
   it("llegar a la última página no pierde el foco; los botones inactivos quedan aria-disabled e ignoran la activación", async () => {
     const onPageChange = vi.fn();
-    const { user, container } = renderSuave(<Paged onPageChange={onPageChange} />);
+    const { user, container } = renderKapiuara(<Paged onPageChange={onPageChange} />);
     const prev = screen.getByRole("button", { name: "Página anterior" });
     const next = screen.getByRole("button", { name: "Página siguiente" });
     expect(prev).toHaveAttribute("aria-disabled", "true");
@@ -213,7 +213,7 @@ describe("KapiuaraTable paginación (DOM)", () => {
 describe("KapiuaraTable expansión (DOM)", () => {
   it("onExpandedIdsChange recibe los ids expandidos al abrir y cerrar una fila", async () => {
     const onExpandedIdsChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTable
         columns={columns}
         rows={rows}
@@ -231,7 +231,7 @@ describe("KapiuaraTable expansión (DOM)", () => {
 
   it("controlado: expandedIds decide qué filas se ven y el callback solo pide el cambio", async () => {
     const onExpandedIdsChange = vi.fn();
-    const { user, rerender } = renderSuave(
+    const { user, rerender } = renderKapiuara(
       <KapiuaraTable
         columns={columns}
         rows={rows}
@@ -272,7 +272,7 @@ describe("KapiuaraTable exportar CSV (DOM)", () => {
       clicked = { download: this.download, href: this.href };
     });
     try {
-      const { user } = renderSuave(
+      const { user } = renderKapiuara(
         <KapiuaraTable columns={columns} rows={rows} exportCsv={{ fileName: "personas" }} />
       );
       await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
@@ -311,14 +311,14 @@ describe("KapiuaraTable exportar CSV (DOM)", () => {
 });
 
 /** Renderiza, toca "Exportar CSV" y devuelve el texto del CSV generado. */
-async function captureCsv(ui: Parameters<typeof renderSuave>[0]): Promise<string> {
+async function captureCsv(ui: Parameters<typeof renderKapiuara>[0]): Promise<string> {
   const create = vi.fn((_blob: Blob) => "blob:fake/csv");
   const original = { create: URL.createObjectURL, revoke: URL.revokeObjectURL };
   URL.createObjectURL = create as unknown as typeof URL.createObjectURL;
   URL.revokeObjectURL = vi.fn();
   const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
   try {
-    const { user } = renderSuave(ui);
+    const { user } = renderKapiuara(ui);
     await user.click(screen.getByRole("button", { name: "Exportar CSV" }));
     return new TextDecoder("utf-8", { ignoreBOM: true }).decode(await create.mock.calls[0]![0].arrayBuffer());
   } finally {

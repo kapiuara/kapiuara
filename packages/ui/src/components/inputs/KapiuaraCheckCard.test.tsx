@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraCheckCard } from "./KapiuaraCheckCard";
 import { KapiuaraField } from "./KapiuaraField";
 
@@ -54,14 +54,14 @@ const Harness = ({ onToggle, disabled }: { onToggle?: (v: boolean) => void; disa
 
 describe("KapiuaraCheckCard (DOM)", () => {
   it("es un checkbox nombrado por toda la tarjeta (título + detalle)", () => {
-    renderSuave(<Harness />);
+    renderKapiuara(<Harness />);
     const box = screen.getByRole("checkbox", { name: /Beca/ });
     expect(box).toHaveAccessibleName("Beca Descuento del 50%");
     expect(box).not.toBeChecked();
   });
 
   it("fuera de un KapiuaraField, un id explícito llega al input (checkbox y radio)", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraCheckCard id="cc-box" label="Beca" checked={false} onChange={() => {}} />
         <KapiuaraCheckCard
@@ -81,7 +81,7 @@ describe("KapiuaraCheckCard (DOM)", () => {
 
   it("click en cualquier parte de la tarjeta alterna y resalta", async () => {
     const onToggle = vi.fn();
-    const { user, container } = renderSuave(<Harness onToggle={onToggle} />);
+    const { user, container } = renderKapiuara(<Harness onToggle={onToggle} />);
     await user.click(screen.getByText("Descuento del 50%"));
     expect(onToggle).toHaveBeenLastCalledWith(true);
     expect(screen.getByRole("checkbox")).toBeChecked();
@@ -90,7 +90,7 @@ describe("KapiuaraCheckCard (DOM)", () => {
 
   it("Space desde el teclado alterna", async () => {
     const onToggle = vi.fn();
-    const { user } = renderSuave(<Harness onToggle={onToggle} />);
+    const { user } = renderKapiuara(<Harness onToggle={onToggle} />);
     await user.tab();
     expect(screen.getByRole("checkbox")).toHaveFocus();
     await user.keyboard(" ");
@@ -101,21 +101,21 @@ describe("KapiuaraCheckCard (DOM)", () => {
 
   it("deshabilitada no alterna", async () => {
     const onToggle = vi.fn();
-    const { user } = renderSuave(<Harness onToggle={onToggle} disabled />);
+    const { user } = renderKapiuara(<Harness onToggle={onToggle} disabled />);
     await user.click(screen.getByText("Beca"));
     expect(onToggle).not.toHaveBeenCalled();
     expect(screen.getByRole("checkbox")).toBeDisabled();
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<Harness />);
+    const { container } = renderKapiuara(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });
 
 describe("KapiuaraCheckCard type=radio (DOM)", () => {
   it("son radios nativos agrupados por name, nombrados por la tarjeta", () => {
-    renderSuave(<RadioHarness />);
+    renderKapiuara(<RadioHarness />);
     const radios = screen.getAllByRole("radio");
     expect(radios).toHaveLength(3);
     radios.forEach((r) => expect(r).toHaveAttribute("name", "plan"));
@@ -125,7 +125,7 @@ describe("KapiuaraCheckCard type=radio (DOM)", () => {
 
   it("click en otra tarjeta la elige y mueve el resaltado", async () => {
     const onPick = vi.fn();
-    const { user, container } = renderSuave(<RadioHarness onPick={onPick} />);
+    const { user, container } = renderKapiuara(<RadioHarness onPick={onPick} />);
     await user.click(screen.getByText("Dos meses gratis"));
     expect(onPick).toHaveBeenLastCalledWith("anual");
     expect(screen.getByRole("radio", { name: /Anual/ })).toBeChecked();
@@ -137,7 +137,7 @@ describe("KapiuaraCheckCard type=radio (DOM)", () => {
 
   it("flechas mueven la elección como un grupo de radios nativo (un solo tab stop)", async () => {
     const onPick = vi.fn();
-    const { user } = renderSuave(<RadioHarness onPick={onPick} />);
+    const { user } = renderKapiuara(<RadioHarness onPick={onPick} />);
     await user.tab();
     expect(screen.getByRole("radio", { name: /Mensual/ })).toHaveFocus();
     await user.keyboard("{ArrowDown}");
@@ -148,7 +148,7 @@ describe("KapiuaraCheckCard type=radio (DOM)", () => {
   });
 
   it("invalid marca aria-invalid; dentro de un KapiuaraField toma ayuda y obligatorio sin robar el id", () => {
-    const { rerender } = renderSuave(<RadioHarness invalid />);
+    const { rerender } = renderKapiuara(<RadioHarness invalid />);
     screen.getAllByRole("radio").forEach((r) => expect(r).toHaveAttribute("aria-invalid", "true"));
     rerender(
       <KapiuaraField label="Plan" help="Elige uno" status="err" required>
@@ -163,7 +163,7 @@ describe("KapiuaraCheckCard type=radio (DOM)", () => {
   });
 
   it("name lleva el valor elegido al FormData", async () => {
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <form>
         <RadioHarness />
       </form>
@@ -177,7 +177,7 @@ describe("KapiuaraCheckCard type=radio (DOM)", () => {
   it("required y onBlur llegan al input; ref apunta al input", async () => {
     const onBlur = vi.fn();
     const ref = { current: null as HTMLInputElement | null };
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraCheckCard
         type="radio"
         name="x"
@@ -199,7 +199,7 @@ describe("KapiuaraCheckCard type=radio (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<RadioHarness />);
+    const { container } = renderKapiuara(<RadioHarness />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

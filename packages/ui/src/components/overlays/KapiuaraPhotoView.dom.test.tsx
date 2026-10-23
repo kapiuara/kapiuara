@@ -1,7 +1,7 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraPhotoView } from "./KapiuaraPhotoView";
 
 const View = () => (
@@ -12,7 +12,7 @@ const View = () => (
 
 describe("KapiuaraPhotoView (DOM)", () => {
   it("el thumbnail es un botón nombrado y enfocable", async () => {
-    const { user } = renderSuave(<View />);
+    const { user } = renderKapiuara(<View />);
     await user.tab();
     expect(screen.getByRole("button", { name: "Foto de María García" })).toHaveFocus();
     expect(screen.getByRole("button", { name: "Foto de María García" })).toHaveAttribute(
@@ -22,7 +22,7 @@ describe("KapiuaraPhotoView (DOM)", () => {
   });
 
   it("Enter abre un diálogo modal nombrado con el foco adentro; Escape cierra y devuelve el foco", async () => {
-    const { user } = renderSuave(<View />);
+    const { user } = renderKapiuara(<View />);
     await user.tab();
     await user.keyboard("{Enter}");
     const dialog = await screen.findByRole("dialog", { name: "Foto de María García" });
@@ -37,7 +37,7 @@ describe("KapiuaraPhotoView (DOM)", () => {
   });
 
   it("sin label, el visor usa el nombre por defecto", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraPhotoView content="MG">
         <img alt="Avatar de Ana" src="data:," />
       </KapiuaraPhotoView>
@@ -47,7 +47,7 @@ describe("KapiuaraPhotoView (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (cerrado y abierto)", async () => {
-    const { user, container } = renderSuave(<View />);
+    const { user, container } = renderKapiuara(<View />);
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "Foto de María García" }));
     await screen.findByRole("dialog");
@@ -55,7 +55,7 @@ describe("KapiuaraPhotoView (DOM)", () => {
   });
 
   it("el vuelo de cierre parte del radio real del thumbnail (no de una píldora fija)", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraPhotoView content="MG" label="Foto">
         <span style={{ borderRadius: "6px" }}>MG</span>
       </KapiuaraPhotoView>
@@ -67,7 +67,7 @@ describe("KapiuaraPhotoView (DOM)", () => {
   });
 
   it("refresca el rect del thumbnail con resize mientras está abierto", async () => {
-    const { user } = renderSuave(<View />);
+    const { user } = renderKapiuara(<View />);
     const thumb = screen.getByRole("button", { name: "Foto de María García" });
     const rectAt = (top: number) =>
       ({ top, left: 20, width: 40, height: 40, right: 60, bottom: top + 40, x: 20, y: top }) as DOMRect;

@@ -282,13 +282,13 @@
     transition-duration: 0.01ms;
   }
 }
-.kapiuara-suave[data-motion="reduced"] .kapiuara-offc,
-.kapiuara-suave[data-motion="reduced"] .kapiuara-offc__panel {
+.kapiuara[data-motion="reduced"] .kapiuara-offc,
+.kapiuara[data-motion="reduced"] .kapiuara-offc__panel {
   --kapiuara-offc-dur-in: 0.01ms;
   --kapiuara-offc-dur-out: 0.01ms;
 }
-.kapiuara-suave[data-motion="reduced"] .kapiuara-offc::backdrop,
-.kapiuara-suave[data-motion="reduced"] .kapiuara-offc[data-state="closed"]::backdrop {
+.kapiuara[data-motion="reduced"] .kapiuara-offc::backdrop,
+.kapiuara[data-motion="reduced"] .kapiuara-offc[data-state="closed"]::backdrop {
   transition-duration: 0.01ms;
 }
 

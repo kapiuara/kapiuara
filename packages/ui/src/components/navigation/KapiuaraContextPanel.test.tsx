@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraContextPanel, type KapiuaraContextPanelSection } from "./KapiuaraContextPanel";
 
 const makeSections = (): KapiuaraContextPanelSection[] => [
@@ -26,7 +26,7 @@ const makeSections = (): KapiuaraContextPanelSection[] => [
 
 describe("KapiuaraContextPanel (DOM)", () => {
   it("es un aside nombrado con el ítem activo marcado con aria-current=page", () => {
-    renderSuave(<KapiuaraContextPanel title="Alumno" sections={makeSections()} activeId="legajo" />);
+    renderKapiuara(<KapiuaraContextPanel title="Alumno" sections={makeSections()} activeId="legajo" />);
     expect(screen.getByRole("complementary", { name: "Panel contextual" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Legajo" })).toHaveAttribute("aria-current", "page");
     expect(screen.getByRole("button", { name: "Notas" })).not.toHaveAttribute("aria-current");
@@ -34,7 +34,7 @@ describe("KapiuaraContextPanel (DOM)", () => {
   });
 
   it("activeId es uno para todo el panel: marca solo ese ítem aunque haya varias secciones", () => {
-    const { rerender } = renderSuave(
+    const { rerender } = renderKapiuara(
       <KapiuaraContextPanel title="Alumno" sections={makeSections()} activeId="ana" />
     );
     expect(screen.getByRole("button", { name: /Ana Pérez/ })).toHaveAttribute("aria-current", "page");
@@ -45,7 +45,7 @@ describe("KapiuaraContextPanel (DOM)", () => {
 
   it("onSelect recibe el id; los enlaces son <a> reales con aviso de pestaña nueva", async () => {
     const onSelect = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraContextPanel title="Alumno" sections={makeSections()} onSelect={onSelect} />
     );
     await user.click(screen.getByRole("button", { name: "Notas" }));
@@ -60,7 +60,7 @@ describe("KapiuaraContextPanel (DOM)", () => {
 
   it("el buscador reporta el texto", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraContextPanel
         title="Alumno"
         sections={makeSections()}
@@ -73,7 +73,7 @@ describe("KapiuaraContextPanel (DOM)", () => {
 
   it("plegar/desplegar mantiene el foco en el botón del panel", async () => {
     const onCollapsedChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraContextPanel title="Alumno" sections={makeSections()} onCollapsedChange={onCollapsedChange} />
     );
     await user.click(screen.getByRole("button", { name: "Plegar panel" }));
@@ -97,7 +97,7 @@ describe("KapiuaraContextPanel (DOM)", () => {
         <input aria-label="Otro campo" />
       </>
     );
-    const { user, rerender } = renderSuave(ui(false));
+    const { user, rerender } = renderKapiuara(ui(false));
     await user.click(screen.getByRole("button", { name: "Plegar panel" }));
     const other = screen.getByRole("textbox", { name: "Otro campo" });
     await user.click(other);
@@ -107,12 +107,12 @@ describe("KapiuaraContextPanel (DOM)", () => {
   });
 
   it("sin onCollapsedChange/collapsed no ofrece plegar", () => {
-    renderSuave(<KapiuaraContextPanel title="Alumno" sections={makeSections()} />);
+    renderKapiuara(<KapiuaraContextPanel title="Alumno" sections={makeSections()} />);
     expect(screen.queryByRole("button", { name: "Plegar panel" })).not.toBeInTheDocument();
   });
 
   it("resizable: separador enfocable con valores ARIA que cambia con las flechas", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraContextPanel
         title="Alumno"
         sections={makeSections()}
@@ -138,7 +138,7 @@ describe("KapiuaraContextPanel (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (desplegado con buscador y plegado)", async () => {
-    const { container, rerender } = renderSuave(
+    const { container, rerender } = renderKapiuara(
       <KapiuaraContextPanel
         title="Alumno"
         sections={makeSections()}

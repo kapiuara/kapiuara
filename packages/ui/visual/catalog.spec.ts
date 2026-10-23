@@ -28,7 +28,7 @@ const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Th
   }, theme);
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await page.goto(`/#/${group}/${section}`);
-  await expect(page.locator(".kapiuara-suave")).toHaveAttribute("data-theme", theme);
+  await expect(page.locator(".kapiuara")).toHaveAttribute("data-theme", theme);
   await page.locator("main.kapiuara-content").waitFor();
   const ready = READY_TEXT[`${group}/${section}`];
   if (ready) await page.locator("main.kapiuara-content").getByText(ready).first().waitFor();

@@ -1,7 +1,7 @@
 import { act, fireEvent } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTabs } from "./KapiuaraTabs";
 
 /*
@@ -63,7 +63,7 @@ function Harness() {
 
 describe("KapiuaraTabs con scroll (geometría simulada)", () => {
   it("al desbordar marca `data-edge-end` y lleva la clase de fade", () => {
-    const { getByRole } = renderSuave(<Harness />);
+    const { getByRole } = renderKapiuara(<Harness />);
     const list = getByRole("tablist");
     expect(list).toHaveClass("kapiuara-fade-x");
     expect(list).toHaveAttribute("data-edge-end");
@@ -71,7 +71,7 @@ describe("KapiuaraTabs con scroll (geometría simulada)", () => {
   });
 
   it("al activar una pestaña fuera de vista pide scrollear a ella (anima) y no antes", async () => {
-    const { getByRole, user } = renderSuave(<Harness />);
+    const { getByRole, user } = renderKapiuara(<Harness />);
     const list = getByRole("tablist");
     layoutTabs(list);
     const spy = vi.fn();
@@ -83,7 +83,7 @@ describe("KapiuaraTabs con scroll (geometría simulada)", () => {
   });
 
   it("una pestaña ya visible no dispara scroll", async () => {
-    const { getByRole, user } = renderSuave(<Harness />);
+    const { getByRole, user } = renderKapiuara(<Harness />);
     const list = getByRole("tablist");
     layoutTabs(list);
     const spy = vi.fn();
@@ -93,7 +93,7 @@ describe("KapiuaraTabs con scroll (geometría simulada)", () => {
   });
 
   it("el scroll del usuario no se revierte en un re-render sin cambio de `value`", async () => {
-    const { getByRole, user } = renderSuave(<Harness />);
+    const { getByRole, user } = renderKapiuara(<Harness />);
     const list = getByRole("tablist");
     layoutTabs(list);
     const spy = vi.fn();

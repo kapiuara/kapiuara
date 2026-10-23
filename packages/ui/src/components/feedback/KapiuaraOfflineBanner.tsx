@@ -33,7 +33,7 @@ export type KapiuaraOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "c
 /**
  * Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline`
  * vía `useOnlineStatus`). Con conexión no renderiza nada; al volver muestra un aviso breve.
- * Montala una vez, dentro de `.kapiuara-suave` (p. ej. en `overlays` de KapiuaraShell).
+ * Montala una vez, dentro de `.kapiuara` (p. ej. en `overlays` de KapiuaraShell).
  */
 export const KapiuaraOfflineBanner = ({
   forceOffline = false,

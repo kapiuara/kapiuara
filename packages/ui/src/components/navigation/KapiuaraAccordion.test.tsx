@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAccordion, type KapiuaraAccordionItem } from "./KapiuaraAccordion";
 
 const ITEMS: KapiuaraAccordionItem[] = [
@@ -14,7 +14,7 @@ const trigger = (name: string) => screen.getByRole("button", { name });
 
 describe("KapiuaraAccordion (DOM)", () => {
   it("cada disparador es un botón en un heading que controla su región nombrada", () => {
-    renderSuave(<KapiuaraAccordion items={ITEMS} defaultOpenIds={["datos"]} />);
+    renderKapiuara(<KapiuaraAccordion items={ITEMS} defaultOpenIds={["datos"]} />);
     const btn = trigger("Datos personales");
     expect(btn.closest("h3")).not.toBeNull();
     expect(btn).toHaveAttribute("aria-expanded", "true");
@@ -26,7 +26,7 @@ describe("KapiuaraAccordion (DOM)", () => {
 
   it("single (default): abrir uno cierra el otro; Enter/Space desde el teclado", async () => {
     const onOpenIdsChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraAccordion items={ITEMS} defaultOpenIds={["datos"]} onOpenIdsChange={onOpenIdsChange} />
     );
     trigger("Notas").focus();
@@ -40,7 +40,7 @@ describe("KapiuaraAccordion (DOM)", () => {
   });
 
   it("single={false}: varios abiertos a la vez", async () => {
-    const { user } = renderSuave(<KapiuaraAccordion items={ITEMS} single={false} />);
+    const { user } = renderKapiuara(<KapiuaraAccordion items={ITEMS} single={false} />);
     await user.click(trigger("Datos personales"));
     await user.click(trigger("Notas"));
     expect(trigger("Datos personales")).toHaveAttribute("aria-expanded", "true");
@@ -49,7 +49,7 @@ describe("KapiuaraAccordion (DOM)", () => {
 
   it("controlado: el padre decide (sin cambiar openIds no se abre)", async () => {
     const onOpenIdsChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraAccordion items={ITEMS} openIds={[]} onOpenIdsChange={onOpenIdsChange} />
     );
     await user.click(trigger("Notas"));
@@ -59,7 +59,7 @@ describe("KapiuaraAccordion (DOM)", () => {
 
   it("un ítem deshabilitado no se abre y queda fuera del orden de tabulación", async () => {
     const onOpenIdsChange = vi.fn();
-    const { user } = renderSuave(<KapiuaraAccordion items={ITEMS} onOpenIdsChange={onOpenIdsChange} />);
+    const { user } = renderKapiuara(<KapiuaraAccordion items={ITEMS} onOpenIdsChange={onOpenIdsChange} />);
     expect(trigger("Baja")).toBeDisabled();
     await user.click(trigger("Baja"));
     expect(onOpenIdsChange).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ describe("KapiuaraAccordion (DOM)", () => {
 
   it("flechas Arriba/Abajo (con vuelta) y Home/End mueven el foco entre cabeceras habilitadas", async () => {
     const onOpenIdsChange = vi.fn();
-    const { user } = renderSuave(<KapiuaraAccordion items={ITEMS} onOpenIdsChange={onOpenIdsChange} />);
+    const { user } = renderKapiuara(<KapiuaraAccordion items={ITEMS} onOpenIdsChange={onOpenIdsChange} />);
     trigger("Datos personales").focus();
     await user.keyboard("{ArrowDown}");
     expect(trigger("Notas")).toHaveFocus();
@@ -87,7 +87,7 @@ describe("KapiuaraAccordion (DOM)", () => {
   });
 
   it("con Alt/Ctrl/Meta/Shift las flechas y Home/End no mueven el foco", async () => {
-    const { user } = renderSuave(<KapiuaraAccordion items={ITEMS} />);
+    const { user } = renderKapiuara(<KapiuaraAccordion items={ITEMS} />);
     trigger("Datos personales").focus();
     for (const combo of [
       "{Alt>}{ArrowDown}{/Alt}",
@@ -109,7 +109,7 @@ describe("KapiuaraAccordion (DOM)", () => {
       { id: "o1", title: "Externo 1", content: <KapiuaraAccordion items={inner} /> },
       { id: "o2", title: "Externo 2", content: <p>c</p> }
     ];
-    const { user } = renderSuave(<KapiuaraAccordion items={outer} defaultOpenIds={["o1"]} />);
+    const { user } = renderKapiuara(<KapiuaraAccordion items={outer} defaultOpenIds={["o1"]} />);
     trigger("Interno 2").focus();
     await user.keyboard("{ArrowDown}");
     expect(trigger("Interno 1")).toHaveFocus();
@@ -123,7 +123,7 @@ describe("KapiuaraAccordion (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<KapiuaraAccordion items={ITEMS} defaultOpenIds={["datos"]} />);
+    const { container } = renderKapiuara(<KapiuaraAccordion items={ITEMS} defaultOpenIds={["datos"]} />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

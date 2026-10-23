@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { createRef, useEffect, useRef, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../test/renderSuave";
+import { renderKapiuara } from "../test/renderKapiuara";
 import { KapiuaraAnnotation } from "./display/KapiuaraAnnotation";
 import { KapiuaraDescriptionList } from "./display/KapiuaraDescriptionList";
 import { KapiuaraTimeline } from "./display/KapiuaraTimeline";
@@ -108,7 +108,7 @@ const expectRoot = (el: Element | null, baseClass: string) => {
 
 describe("passthrough nativo: raíz plana (rest completo)", () => {
   it("display/feedback: Timeline, Alert, Progress", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraTimeline {...native} id="tl" data-testid="tl" items={[{ text: "Alta" }]} />
         <KapiuaraAlert {...native} id="al" data-testid="al" aria-live="off" title="Ojo" />
@@ -129,7 +129,7 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
 
   it("KapiuaraSteps: rest y ref en el <ol>", () => {
     const ref = createRef<HTMLOListElement>();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraSteps {...native} ref={ref} aria-label="Circuito" steps={[{ id: "a", label: "A" }]} />
     );
     const list = screen.getByRole("list", { name: "Circuito" });
@@ -138,7 +138,7 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
   });
 
   it("KapiuaraSegmented: data-* y clase en el radiogroup sin perder el rol", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraSegmented
         {...native}
         aria-label="Vista"
@@ -156,24 +156,24 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
   });
 
   it("KapiuaraRail, KapiuaraCollapsiblePanel, KapiuaraWizard y KapiuaraDropdown", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraRail {...native} items={[{ id: "x", label: "Inicio", icon: null }]} />
     );
     expectRoot(screen.getByRole("navigation", { name: "Navegación principal" }), "kapiuara-rail");
     unmount();
 
-    const panel = renderSuave(<KapiuaraCollapsiblePanel {...native}>Contenido</KapiuaraCollapsiblePanel>);
+    const panel = renderKapiuara(<KapiuaraCollapsiblePanel {...native}>Contenido</KapiuaraCollapsiblePanel>);
     const aside = screen.getByRole("complementary", { name: "Panel lateral" });
     expectRoot(aside, "kapiuara-cpanel");
     // El ancho propio (--cpanel-w) convive con el style del consumidor.
     expect(aside.style.getPropertyValue("--cpanel-w")).toBe("320px");
     panel.unmount();
 
-    const wizard = renderSuave(<KapiuaraWizard {...native} steps={[{ title: "Uno", content: "Paso" }]} />);
+    const wizard = renderKapiuara(<KapiuaraWizard {...native} steps={[{ title: "Uno", content: "Paso" }]} />);
     expectRoot(screen.getByTestId("pt"), "kapiuara-wz");
     wizard.unmount();
 
-    renderSuave(
+    renderKapiuara(
       <KapiuaraDropdown {...native} value="Activo" options={["Activo", "Baja"]} onChange={() => {}} />
     );
     expectRoot(screen.getByTestId("pt"), "kapiuara-dropdown");
@@ -185,7 +185,7 @@ describe("passthrough nativo: KapiuaraBreadcrumb", () => {
 
   it("rest completo, ref y nombre por defecto en el <nav>", () => {
     const ref = createRef<HTMLElement>();
-    renderSuave(<KapiuaraBreadcrumb {...native} ref={ref} items={items} />);
+    renderKapiuara(<KapiuaraBreadcrumb {...native} ref={ref} items={items} />);
     const nav = screen.getByRole("navigation", { name: "Ubicación" });
     expectRoot(nav, "kapiuara-breadcrumb");
     expect(nav).toHaveAttribute("data-testid", "pt");
@@ -193,7 +193,7 @@ describe("passthrough nativo: KapiuaraBreadcrumb", () => {
   });
 
   it("nombre: labels del provider < prop labels < aria-label", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraLocaleProvider labels={{ breadcrumb: { navigation: "Breadcrumb" } }}>
         <KapiuaraBreadcrumb items={items} />
       </KapiuaraLocaleProvider>
@@ -201,11 +201,11 @@ describe("passthrough nativo: KapiuaraBreadcrumb", () => {
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
     unmount();
 
-    const second = renderSuave(<KapiuaraBreadcrumb items={items} labels={{ navigation: "Ruta" }} />);
+    const second = renderKapiuara(<KapiuaraBreadcrumb items={items} labels={{ navigation: "Ruta" }} />);
     expect(screen.getByRole("navigation", { name: "Ruta" })).toBeInTheDocument();
     second.unmount();
 
-    const third = renderSuave(
+    const third = renderKapiuara(
       <KapiuaraBreadcrumb items={items} labels={{ navigation: "Ruta" }} aria-label="Migas" />
     );
     expect(screen.getByRole("navigation", { name: "Migas" })).toBeInTheDocument();
@@ -215,7 +215,7 @@ describe("passthrough nativo: KapiuaraBreadcrumb", () => {
 
 describe("passthrough nativo: rezagados de la auditoría", () => {
   it("KapiuaraDivider con label: rest en el separador etiquetado", () => {
-    renderSuave(<KapiuaraDivider {...native} label="o" />);
+    renderKapiuara(<KapiuaraDivider {...native} label="o" />);
     const sep = screen.getByRole("separator");
     expectRoot(sep, "kapiuara-divider-labeled");
     expect(sep).toHaveAttribute("data-testid", "pt");
@@ -223,47 +223,47 @@ describe("passthrough nativo: rezagados de la auditoría", () => {
   });
 
   it("KapiuaraDivider y KapiuaraRating: rest completo sin perder rol ni nombre", () => {
-    const { unmount } = renderSuave(<KapiuaraDivider {...native} />);
+    const { unmount } = renderKapiuara(<KapiuaraDivider {...native} />);
     const sep = screen.getByRole("separator");
     expectRoot(sep, "kapiuara-divider");
     expect(sep).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderSuave(<KapiuaraRating {...native} value={2} onChange={() => {}} />);
+    renderKapiuara(<KapiuaraRating {...native} value={2} onChange={() => {}} />);
     const slider = screen.getByRole("slider", { name: "Calificación" });
     expectRoot(slider, "kapiuara-rating");
     expect(slider).toHaveAttribute("data-testid", "pt");
   });
 
   it("KapiuaraPanelGroup y KapiuaraAccessCard: className/style/id en la raíz", () => {
-    const { unmount } = renderSuave(<KapiuaraPanelGroup {...native} label="Grupo" items={[]} />);
+    const { unmount } = renderKapiuara(<KapiuaraPanelGroup {...native} label="Grupo" items={[]} />);
     expectRoot(document.getElementById("pt"), "kapiuara-panelgroup");
     unmount();
 
-    const link = renderSuave(<KapiuaraAccessCard {...native} icon={null} title="Ir" href="/x" />);
+    const link = renderKapiuara(<KapiuaraAccessCard {...native} icon={null} title="Ir" href="/x" />);
     expectRoot(screen.getByRole("link"), "kapiuara-accesscard");
     link.unmount();
 
-    renderSuave(<KapiuaraAccessCard {...native} icon={null} title="Ir" onClick={() => {}} />);
+    renderKapiuara(<KapiuaraAccessCard {...native} icon={null} title="Ir" onClick={() => {}} />);
     expectRoot(screen.getByRole("button"), "kapiuara-accesscard");
   });
 });
 
 describe("passthrough nativo: compuestos y portaleados (className/style/id en la superficie)", () => {
   it("KapiuaraConfirm: en la tarjeta del modal", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraConfirm {...native} open title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />
     );
     expectRoot(document.getElementById("pt"), "kapiuara-modal");
   });
 
   it("KapiuaraLoading: en la tarjeta del spinner", () => {
-    renderSuave(<KapiuaraLoading {...native} open />);
+    renderKapiuara(<KapiuaraLoading {...native} open />);
     expectRoot(document.getElementById("pt"), "kapiuara-loading");
   });
 
   it("KapiuaraTooltip y KapiuaraMenuButton: en el envoltorio del disparador", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraTooltip {...native} label="Ayuda">
         <button type="button">?</button>
       </KapiuaraTooltip>
@@ -271,19 +271,19 @@ describe("passthrough nativo: compuestos y portaleados (className/style/id en la
     expectRoot(document.getElementById("pt"), "kapiuara-tip");
     unmount();
 
-    renderSuave(<KapiuaraMenuButton {...native} label="Acciones" items={[{ label: "Editar" }]} />);
+    renderKapiuara(<KapiuaraMenuButton {...native} label="Acciones" items={[{ label: "Editar" }]} />);
     expectRoot(document.getElementById("pt"), "kapiuara-menubtn");
   });
 
   it("KapiuaraFab: en el contenedor flotante", () => {
-    renderSuave(<KapiuaraFab {...native} label="Nuevo" />);
+    renderKapiuara(<KapiuaraFab {...native} label="Nuevo" />);
     expectRoot(document.getElementById("pt"), "kapiuara-fab-wrap");
   });
 });
 
 describe("passthrough nativo: resto de display/feedback de raíz plana", () => {
   it("KapiuaraDescriptionList: el style del consumidor se combina con --kapiuara-dl-cols", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraDescriptionList {...native} columns={3} items={[{ label: "CUIT", value: "20-1" }]} />
     );
     const dl = screen.getByTestId("pt");
@@ -293,28 +293,28 @@ describe("passthrough nativo: resto de display/feedback de raíz plana", () => {
   });
 
   it("KapiuaraSkeleton: style gana sobre las medidas (como promete el JSDoc)", () => {
-    renderSuave(<KapiuaraSkeleton {...native} width={100} style={{ width: 40, marginTop: 3 }} />);
+    renderKapiuara(<KapiuaraSkeleton {...native} width={100} style={{ width: 40, marginTop: 3 }} />);
     const sk = screen.getByTestId("pt");
     expectRoot(sk, "kapiuara-sk");
     expect(sk).toHaveStyle({ width: "40px" });
   });
 
   it("KapiuaraOfflineBanner (forceOffline): en la barra, con role=status propio", () => {
-    renderSuave(<KapiuaraOfflineBanner {...native} forceOffline />);
+    renderKapiuara(<KapiuaraOfflineBanner {...native} forceOffline />);
     const bar = screen.getByTestId("pt");
     expectRoot(bar, "kapiuara-offline-banner");
     expect(bar).toHaveAttribute("role", "status");
   });
 
   it("KapiuaraBulkBar y KapiuaraUnsavedBar: en la región, que conserva rol y nombre", () => {
-    const { unmount } = renderSuave(<KapiuaraBulkBar {...native} count={2} onClear={() => {}} />);
+    const { unmount } = renderKapiuara(<KapiuaraBulkBar {...native} count={2} onClear={() => {}} />);
     const bulk = screen.getByTestId("pt");
     expectRoot(bulk, "kapiuara-bulk-bar");
     expect(bulk).toHaveAttribute("role", "region");
     expect(bulk).toHaveAccessibleName();
     unmount();
 
-    renderSuave(<KapiuaraUnsavedBar {...native} count={1} onDiscard={() => {}} onSave={() => {}} />);
+    renderKapiuara(<KapiuaraUnsavedBar {...native} count={1} onDiscard={() => {}} onSave={() => {}} />);
     const unsaved = screen.getByTestId("pt");
     expectRoot(unsaved, "kapiuara-unsaved-bar");
     expect(unsaved).toHaveAttribute("role", "region");
@@ -322,12 +322,12 @@ describe("passthrough nativo: resto de display/feedback de raíz plana", () => {
   });
 
   it("KapiuaraCountdown: en el chip (role=timer)", () => {
-    renderSuave(<KapiuaraCountdown {...native} to={Date.now() + 60_000} />);
+    renderKapiuara(<KapiuaraCountdown {...native} to={Date.now() + 60_000} />);
     expectRoot(screen.getByRole("timer"), "kapiuara-countdown");
   });
 
   it("KapiuaraAnnotation: en el término", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraAnnotation {...native} info="Clave">
         CUIT
       </KapiuaraAnnotation>
@@ -338,12 +338,12 @@ describe("passthrough nativo: resto de display/feedback de raíz plana", () => {
 
 describe("passthrough nativo: superficies de compuestos y portaleados", () => {
   it("KapiuaraToastContainer: en la pila", () => {
-    renderSuave(<KapiuaraToastContainer {...native} />);
+    renderKapiuara(<KapiuaraToastContainer {...native} />);
     expectRoot(document.getElementById("pt"), "kapiuara-toasts");
   });
 
   it("KapiuaraAccountMenu: en el menú", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraAccountMenu {...native} open onClose={() => {}} user={{ name: "Ana Gómez", email: "a@x" }} />
     );
     const menu = document.getElementById("pt");
@@ -352,7 +352,7 @@ describe("passthrough nativo: superficies de compuestos y portaleados", () => {
   });
 
   it("KapiuaraContextSlot: en el contenedor del panel", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraContextSlot {...native} title="Filtros" defaultOpen>
         Contenido
       </KapiuaraContextSlot>
@@ -361,7 +361,7 @@ describe("passthrough nativo: superficies de compuestos y portaleados", () => {
   });
 
   it("KapiuaraPhotoView: en el botón del thumbnail", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraPhotoView {...native} content="MG" label="Foto de María">
         MG
       </KapiuaraPhotoView>
@@ -376,7 +376,7 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   const geo = { ...native, style: { marginTop: 3, top: 999, left: 999, width: 999, height: 999 } };
 
   it("KapiuaraTour: la posición del popover gana; el resto del style llega", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <div id="paso">A</div>
         <KapiuaraTour
@@ -394,7 +394,7 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   });
 
   it("KapiuaraContextMenu: left/top/width calculados ganan", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraContextMenu {...geo} open x={10} y={20} items={[{ label: "Copiar" }]} onClose={() => {}} />
     );
     const menu = screen.getByRole("menu");
@@ -405,7 +405,7 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   });
 
   it("KapiuaraContextPanel: sin redimensionar respeta style; redimensionado, el ancho gana", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraContextPanel
         {...geo}
         title="Panel"
@@ -422,7 +422,7 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   });
 
   it("KapiuaraShapeSheet: cerrado respeta style; abierto, width/height ganan", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraShapeSheet {...geo} title="Rápido" label="Abrir rápido" width={300} height={250}>
         Hola
       </KapiuaraShapeSheet>
@@ -435,7 +435,7 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   });
 
   it("KapiuaraFab: arrastrado, la posición gana sobre style", () => {
-    renderSuave(<KapiuaraFab {...geo} label="Nuevo" draggable />);
+    renderKapiuara(<KapiuaraFab {...geo} label="Nuevo" draggable />);
     const wrap = document.getElementById("pt") as HTMLElement;
     expect(wrap.style.top).toBe("999px");
     fireEvent.pointerDown(screen.getByRole("button", { name: "Nuevo" }), {
@@ -455,7 +455,7 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
 
 describe("passthrough nativo: barrido de convenciones (T1)", () => {
   it("KapiuaraPagination: rest en el <nav>; aria-label gana sobre labels.nav", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraPagination {...native} page={1} pageSize={10} total={42} onPageChange={() => {}} />
     );
     const nav = screen.getByRole("navigation", { name: "Paginación" });
@@ -463,14 +463,14 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
     expect(nav).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderSuave(
+    renderKapiuara(
       <KapiuaraPagination aria-label="Páginas" page={1} pageSize={10} total={42} onPageChange={() => {}} />
     );
     expect(screen.getByRole("navigation", { name: "Páginas" })).toBeInTheDocument();
   });
 
   it("KapiuaraTableFilter y KapiuaraFacetedSearch: rest en la región search", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraTableFilter
         {...native}
         value={{ text: "", column: null }}
@@ -483,14 +483,14 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
     expect(filter).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderSuave(<KapiuaraFacetedSearch {...native} facets={[]} chips={[]} onText={() => {}} />);
+    renderKapiuara(<KapiuaraFacetedSearch {...native} facets={[]} chips={[]} onText={() => {}} />);
     const facets = screen.getByRole("search");
     expectRoot(facets, "kapiuara-facets");
     expect(facets).toHaveAttribute("data-testid", "pt");
   });
 
   it("KapiuaraField y KapiuaraPageHeader: rest en la raíz", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraField {...native} label="Nombre">
         <input />
       </KapiuaraField>
@@ -498,14 +498,14 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
     expectRoot(screen.getByTestId("pt"), "kapiuara-field");
     unmount();
 
-    renderSuave(<KapiuaraPageHeader {...native} title="Personas" />);
+    renderKapiuara(<KapiuaraPageHeader {...native} title="Personas" />);
     const header = screen.getByTestId("pt");
     expect(header.tagName).toBe("HEADER");
     expectRoot(header, "kapiuara-pageheader");
   });
 
   it("KapiuaraFileUpload: className/style en el envoltorio; id sigue yendo a la zona", () => {
-    renderSuave(<KapiuaraFileUpload className="extra" style={{ marginTop: 3 }} id="zona" />);
+    renderKapiuara(<KapiuaraFileUpload className="extra" style={{ marginTop: 3 }} id="zona" />);
     const zone = screen.getByRole("button");
     expect(zone).toHaveAttribute("id", "zona");
     const wrap = zone.parentElement;
@@ -513,16 +513,16 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
     expect(wrap).toHaveStyle({ marginTop: "3px" });
   });
 
-  it("KapiuaraShell: rest en la raíz .kapiuara-suave; las variables del tema conviven con style", () => {
-    renderSuave(<KapiuaraShell {...native}>Hola</KapiuaraShell>);
+  it("KapiuaraShell: rest en la raíz .kapiuara; las variables del tema conviven con style", () => {
+    renderKapiuara(<KapiuaraShell {...native}>Hola</KapiuaraShell>);
     const shell = screen.getByTestId("pt");
-    expectRoot(shell, "kapiuara-suave");
+    expectRoot(shell, "kapiuara");
     expect(shell).toHaveAttribute("data-theme");
     expect(shell.style.getPropertyValue("--kapiuara-font")).not.toBe("");
   });
 
   it("KapiuaraCanvasForm: en el <dialog> del offcanvas", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraCanvasForm {...native} open title="Editar" onClose={() => {}} onSubmit={() => {}}>
         <input aria-label="Nombre" />
       </KapiuaraCanvasForm>
@@ -534,21 +534,21 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
   });
 
   it("KapiuaraSplitModal: en la tarjeta principal", () => {
-    renderSuave(<KapiuaraSplitModal {...native} open title="Detalle" onClose={() => {}} />);
+    renderKapiuara(<KapiuaraSplitModal {...native} open title="Detalle" onClose={() => {}} />);
     expectRoot(document.getElementById("pt"), "kapiuara-modal");
   });
 });
 
 describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
   it("KapiuaraTable: en la carcasa", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTable {...native} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
     );
     expectRoot(document.getElementById("pt"), "kapiuara-table-shell");
   });
 
   it("KapiuaraInputGroup, KapiuaraAccordion y KapiuaraTabs: rest en la raíz sin perder el rol", () => {
-    const g = renderSuave(
+    const g = renderKapiuara(
       <KapiuaraInputGroup {...native} aria-label="Monto">
         <KapiuaraInput aria-label="Valor" />
       </KapiuaraInputGroup>
@@ -558,11 +558,13 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
     expect(group).toHaveAttribute("data-testid", "pt");
     g.unmount();
 
-    const a = renderSuave(<KapiuaraAccordion {...native} items={[{ id: "a", title: "A", content: "x" }]} />);
+    const a = renderKapiuara(
+      <KapiuaraAccordion {...native} items={[{ id: "a", title: "A", content: "x" }]} />
+    );
     expectRoot(screen.getByTestId("pt"), "kapiuara-accordion");
     a.unmount();
 
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTabs
         {...native}
         aria-label="Vistas"
@@ -577,7 +579,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
   });
 
   it("KapiuaraFilterChips: rest en el grupo; aria-label nativo gana sobre el default", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraFilterChips {...native} items={[{ id: "a", label: "A" }]} value="a" onChange={() => {}} />
     );
     const group = screen.getByRole("group", { name: "Filtros" });
@@ -585,20 +587,20 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
     expect(group).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderSuave(<KapiuaraFilterChips aria-label="Estado" items={[]} value="a" onChange={() => {}} />);
+    renderKapiuara(<KapiuaraFilterChips aria-label="Estado" items={[]} value="a" onChange={() => {}} />);
     expect(screen.getByRole("group", { name: "Estado" })).toBeInTheDocument();
   });
 
   it("KapiuaraCommandPalette, KapiuaraOffcanvas y KapiuaraModal: en el diálogo / la tarjeta", () => {
-    const c = renderSuave(<KapiuaraCommandPalette {...native} open onClose={() => {}} groups={[]} />);
+    const c = renderKapiuara(<KapiuaraCommandPalette {...native} open onClose={() => {}} groups={[]} />);
     expectRoot(document.getElementById("pt"), "kapiuara-cmdk");
     c.unmount();
 
-    const o = renderSuave(<KapiuaraOffcanvas {...native} open title="Panel" onClose={() => {}} />);
+    const o = renderKapiuara(<KapiuaraOffcanvas {...native} open title="Panel" onClose={() => {}} />);
     expectRoot(document.getElementById("pt"), "kapiuara-offc");
     o.unmount();
 
-    renderSuave(<KapiuaraModal {...native} open title="Modal" onClose={() => {}} />);
+    renderKapiuara(<KapiuaraModal {...native} open title="Modal" onClose={() => {}} />);
     expectRoot(document.getElementById("pt"), "kapiuara-modal");
   });
 
@@ -611,7 +613,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
       }, []);
       return null;
     };
-    renderSuave(
+    renderKapiuara(
       <KapiuaraOffcanvasStack>
         <Opener />
       </KapiuaraOffcanvasStack>
@@ -639,7 +641,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
         </>
       );
     };
-    renderSuave(<Anchored />);
+    renderKapiuara(<Anchored />);
     const pop = document.getElementById("pt") as HTMLElement;
     expectRoot(pop, "kapiuara-popover");
     expect(pop.style.top).not.toBe("999px");
@@ -668,7 +670,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
       ]
     ];
     for (const [el, base] of rendered) {
-      const { unmount } = renderSuave(el);
+      const { unmount } = renderKapiuara(el);
       const control = document.getElementById("pt") as HTMLElement;
       const wrap = control.closest(`.${base}`);
       expect(wrap).toHaveClass("extra");
@@ -683,7 +685,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
       <KapiuaraCuitInput key="cuit" {...native} aria-label="CUIT" />,
       <KapiuaraCurrencyInput key="cur" {...native} aria-label="Monto" />
     ]) {
-      const { container, unmount } = renderSuave(el);
+      const { container, unmount } = renderKapiuara(el);
       const input = screen.getByTestId("pt");
       expect(input.tagName).toBe("INPUT");
       expect(input).toHaveAttribute("id", "pt");
@@ -785,12 +787,12 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
   ];
 
   it.each(cases)("%s: className/style/id en la raíz", (_name, el, base) => {
-    renderSuave(el);
+    renderKapiuara(el);
     expectRoot(document.getElementById("pt"), base);
   });
 
   it("KapiuaraPanelItem: rest antes de las props propias (aria-current no se pisa)", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraPanelItem active aria-current={false}>
         Ítem
       </KapiuaraPanelItem>
@@ -821,7 +823,7 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
   ];
 
   it.each(controls)("%s: className/style/id en el control nativo", (_name, el, tag) => {
-    renderSuave(el);
+    renderKapiuara(el);
     const control = document.getElementById("pt") as HTMLElement;
     expect(control.tagName).toBe(tag);
     expect(control).toHaveClass("extra");
@@ -833,7 +835,7 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
     ["KapiuaraRadio", <KapiuaraRadio key="x" {...native} label="Uno" />],
     ["KapiuaraSwitch", <KapiuaraSwitch key="x" {...native} aria-label="Activo" />]
   ])("%s: id/style al <input>, className a la etiqueta", (_name, el) => {
-    renderSuave(el);
+    renderKapiuara(el);
     const input = document.getElementById("pt") as HTMLElement;
     expect(input.tagName).toBe("INPUT");
     expect(input).toHaveStyle({ marginTop: "3px" });
@@ -850,7 +852,7 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
   it("KapiuaraTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
     const onKeyDown = vi.fn();
     const onChange = vi.fn();
-    renderSuave(<KapiuaraTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
+    renderKapiuara(<KapiuaraTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("b");
@@ -858,7 +860,7 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
 
   it("KapiuaraTabs onKeyDown con preventDefault: no navega", () => {
     const onChange = vi.fn();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />
     );
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
@@ -867,14 +869,16 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
 
   it("KapiuaraFacetedSearch onMouseDown: el del consumidor corre y el foco va al campo", () => {
     const onMouseDown = vi.fn();
-    renderSuave(<KapiuaraFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={onMouseDown} />);
+    renderKapiuara(
+      <KapiuaraFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={onMouseDown} />
+    );
     fireEvent.mouseDown(screen.getByRole("search"));
     expect(onMouseDown).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("combobox")).toHaveFocus();
   });
 
   it("KapiuaraFacetedSearch onMouseDown con preventDefault: no enfoca ni abre", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraFacetedSearch
         facets={[]}
         chips={[]}

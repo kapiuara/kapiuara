@@ -69,7 +69,7 @@ export type KapiuaraModalProps = {
 /**
  * Modal genérico Suave sobre `<dialog>` nativo (`showModal()`): focus trap,
  * Escape, `inert` del fondo y restauración de foco gratis, más bloqueo de scroll
- * del body. Controlado con `open` + `onClose`, dentro de `.kapiuara-suave`; cada apertura
+ * del body. Controlado con `open` + `onClose`, dentro de `.kapiuara`; cada apertura
  * monta el diálogo de cero (foco inicial, estado interno).
  * Al cerrar anima la salida (la duración sale del CSS, `useExitPresence`) y luego se desmonta; sin
  * movimiento (reduced-motion) se desmonta de inmediato.

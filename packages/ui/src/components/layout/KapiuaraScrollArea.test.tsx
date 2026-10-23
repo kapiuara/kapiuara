@@ -1,7 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { resetMatchMedia, setMediaMatches } from "../../test/matchMedia";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { KapiuaraLocaleProvider } from "../locale/KapiuaraLocaleProvider";
@@ -51,7 +51,7 @@ const scrollTo = async (el: HTMLElement, left: number) => {
 
 describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   it("al inicio: marca sólo el borde final y ofrece sólo la zona de siguiente", () => {
-    const { container } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     const vp = viewportOf(container);
     expect(vp).not.toHaveAttribute("data-edge-start");
     expect(vp).toHaveAttribute("data-edge-end");
@@ -62,7 +62,7 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
 
   it("sin desborde no marca ningún borde ni muestra zonas de paginado", () => {
     geo.scrollWidth = 200;
-    const { container } = renderSuave(<KapiuaraScrollArea>corto</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(<KapiuaraScrollArea>corto</KapiuaraScrollArea>);
     const vp = viewportOf(container);
     expect(vp).not.toHaveAttribute("data-edge-start");
     expect(vp).not.toHaveAttribute("data-edge-end");
@@ -70,7 +70,7 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   });
 
   it("al scrollear actualiza los bordes (medio y final)", async () => {
-    const { container } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     const vp = viewportOf(container);
     await scrollTo(vp, 300);
     expect(vp).toHaveAttribute("data-edge-start");
@@ -84,24 +84,24 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   it("eje y: usa alto y la clase de fade vertical", () => {
     geo.clientHeight = 100;
     geo.scrollHeight = 500;
-    const { container } = renderSuave(<KapiuaraScrollArea axis="y">contenido</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(<KapiuaraScrollArea axis="y">contenido</KapiuaraScrollArea>);
     expect(container.querySelector(".kapiuara-scroll-area")).toHaveAttribute("data-axis", "y");
     expect(viewportOf(container)).toHaveClass("kapiuara-fade-y");
     expect(viewportOf(container)).toHaveAttribute("data-edge-end");
   });
 
   it("fade={false} no pone la clase de máscara", () => {
-    const { container } = renderSuave(<KapiuaraScrollArea fade={false}>contenido</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(<KapiuaraScrollArea fade={false}>contenido</KapiuaraScrollArea>);
     expect(viewportOf(container).className).not.toMatch(/kapiuara-fade/);
   });
 
   it("paging={false} no renderiza zonas de borde", () => {
-    renderSuave(<KapiuaraScrollArea paging={false}>contenido</KapiuaraScrollArea>);
+    renderKapiuara(<KapiuaraScrollArea paging={false}>contenido</KapiuaraScrollArea>);
     expect(screen.queryAllByRole("button")).toHaveLength(0);
   });
 
   it("click en la zona del borde final scrollea un page (170px) hacia adelante", async () => {
-    const { container, user } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container, user } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     const vp = viewportOf(container);
     const spy = vi.fn();
     vp.scrollTo = spy as unknown as typeof vp.scrollTo;
@@ -110,7 +110,7 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   });
 
   it("click en la zona del borde inicial vuelve un page y se acota en 0", async () => {
-    const { container, user } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container, user } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     const vp = viewportOf(container);
     await scrollTo(vp, 100);
     const spy = vi.fn();
@@ -121,7 +121,7 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
 
   it("con movimiento reducido (SO) el page es instantáneo", async () => {
     setMediaMatches((q) => q.includes("prefers-reduced-motion"));
-    const { container, user } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container, user } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     const spy = vi.fn();
     viewportOf(container).scrollTo = spy as unknown as HTMLElement["scrollTo"];
     await user.click(screen.getByRole("button", { name: "Ver contenido siguiente" }));
@@ -129,7 +129,7 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   });
 
   it("sin Element.scrollTo (jsdom) cae a asignar scrollLeft", async () => {
-    const { container, user } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container, user } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     const vp = viewportOf(container);
     expect(typeof vp.scrollTo).not.toBe("function");
     await user.click(screen.getByRole("button", { name: "Ver contenido siguiente" }));
@@ -137,7 +137,7 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   });
 
   it("los textos se resuelven por el registro de locale", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ scrollArea: { next: "Next page" } }}>
         <KapiuaraScrollArea>contenido</KapiuaraScrollArea>
       </KapiuaraLocaleProvider>
@@ -146,14 +146,14 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   });
 
   it("la prop labels gana sobre el provider", () => {
-    renderSuave(<KapiuaraScrollArea labels={{ next: "Siguiente" }}>contenido</KapiuaraScrollArea>);
+    renderKapiuara(<KapiuaraScrollArea labels={{ next: "Siguiente" }}>contenido</KapiuaraScrollArea>);
     expect(screen.getByRole("button", { name: "Siguiente" })).toBeInTheDocument();
   });
 
   it("passthrough: className/id/style/data al contenedor y refs a cada elemento", () => {
     const ref = { current: null as HTMLDivElement | null };
     const viewportRef = { current: null as HTMLDivElement | null };
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraScrollArea
         id="x"
         className="mi"
@@ -174,12 +174,14 @@ describe("KapiuaraScrollArea (DOM, geometría simulada)", () => {
   });
 
   it("la zona que scrollea es enfocable (scroll con el teclado)", () => {
-    const { container } = renderSuave(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(<KapiuaraScrollArea>contenido</KapiuaraScrollArea>);
     expect(viewportOf(container)).toHaveAttribute("tabindex", "0");
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<KapiuaraScrollArea aria-label="Lista">contenido</KapiuaraScrollArea>);
+    const { container } = renderKapiuara(
+      <KapiuaraScrollArea aria-label="Lista">contenido</KapiuaraScrollArea>
+    );
     expect(await axe(container)).toHaveNoViolations();
   });
 });
@@ -197,7 +199,7 @@ function Probe({ onReady }: { onReady: (r: ReturnType<typeof useScrollEdges<HTML
 describe("useScrollEdges (geometría simulada)", () => {
   it("reveal mueve lo mínimo para dejar el ítem a la vista", () => {
     let api!: ReturnType<typeof useScrollEdges<HTMLDivElement>>;
-    const { container } = renderSuave(<Probe onReady={(r) => (api = r)} />);
+    const { container } = renderKapiuara(<Probe onReady={(r) => (api = r)} />);
     const vp = viewportOf(container);
     vp.scrollLeft = 300;
     vp.getBoundingClientRect = () => ({ left: 10, right: 210, top: 0, bottom: 100 }) as DOMRect;
