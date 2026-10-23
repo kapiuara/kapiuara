@@ -3,7 +3,9 @@ import {
   PHOTO_CLOSE_FALLBACK_MS,
   photoCloseFallbackDelay,
   photoFlyStyle,
+  parseThumbRadius,
   photoViewReducer,
+  sameRect,
   type CapyPhotoViewEvent,
   type CapyPhotoViewState
 } from "./CapyPhotoView";
@@ -74,7 +76,38 @@ describe("photoFlyStyle", () => {
       });
     }
   });
+  it("usa el radio del thumbnail como punto de partida y de regreso", () => {
+    for (const st of ["opening", "closing"] as const) {
+      expect(photoFlyStyle(st, rect, { width: 1000, height: 800 }, 6).borderRadius).toBe(6);
+    }
+    expect(photoFlyStyle("open", rect, { width: 1000, height: 800 }, 6).borderRadius).toBe(24);
+  });
+  it("sin radio explícito cae a píldora", () => {
+    expect(photoFlyStyle("opening", rect, { width: 1000, height: 800 }).borderRadius).toBe(999);
+  });
   it("sin rect devuelve vacío", () => {
     expect(photoFlyStyle("opening", null, { width: 1000, height: 800 })).toEqual({});
+  });
+});
+
+describe("parseThumbRadius", () => {
+  const size = { width: 40, height: 60 };
+  it("px", () => expect(parseThumbRadius("12px", size)).toBe(12));
+  it("cuadrado (0px) no se convierte en píldora", () => expect(parseThumbRadius("0px", size)).toBe(0));
+  it("porcentaje contra el lado menor", () => expect(parseThumbRadius("50%", size)).toBe(20));
+  it("toma el primer valor de una lista", () => expect(parseThumbRadius("8px 4px 2px 1px", size)).toBe(8));
+  it("sin valor legible usa el respaldo", () => {
+    expect(parseThumbRadius("", size)).toBe(999);
+    expect(parseThumbRadius("2rem", size, 7)).toBe(7);
+  });
+});
+
+describe("sameRect", () => {
+  const a = { top: 1, left: 2, width: 3, height: 4 };
+  it("compara por valor", () => {
+    expect(sameRect(a, { ...a })).toBe(true);
+    expect(sameRect(a, { ...a, top: 9 })).toBe(false);
+    expect(sameRect(null, null)).toBe(true);
+    expect(sameRect(a, null)).toBe(false);
   });
 });
