@@ -8,8 +8,8 @@ type DemoCardProps = {
 
 /** Card backing for a showcase group inside a demo page. */
 export const DemoCard = ({ title, children }: DemoCardProps) => (
-  <section className="capy-card demo-card">
-    {title && <h2 className="capy-subtitle">{title}</h2>}
+  <section className="kapiuara-card demo-card">
+    {title && <h2 className="kapiuara-subtitle">{title}</h2>}
     {children}
   </section>
 );

@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { screen, waitFor, within, act } from "@testing-library/react";
-import { CapyDialogHost } from "@capy/ui";
+import { KapiuaraDialogHost } from "@kapiuara/ui";
 import { renderSuave } from "../../../../src/test/renderSuave";
 import { renderScreen } from "../index";
 import { TRAMITES_SEED, transicionesDe } from "../../mock/tramites";
@@ -14,7 +14,7 @@ const mount = (section: string, param = "") => {
       {s.panel}
       {s.content}
       {s.overlays}
-      <CapyDialogHost />
+      <KapiuaraDialogHost />
     </>
   );
 };

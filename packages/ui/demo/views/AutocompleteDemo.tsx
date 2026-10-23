@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CapyAutocomplete } from "../../src/components/inputs/CapyAutocomplete";
+import { KapiuaraAutocomplete } from "../../src/components/inputs/KapiuaraAutocomplete";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -46,7 +46,7 @@ export const AutocompleteDemo = () => {
       subtitle="Texto libre con sugerencias navegables con teclado: opciones locales o carga asíncrona."
     >
       <DemoCard title="Opciones locales (síncrono)">
-        <CapyAutocomplete
+        <KapiuaraAutocomplete
           label="Carrera"
           placeholder="Escribí para buscar una carrera…"
           help="Usá las flechas para moverte, Enter para elegir y Esc para cerrar."
@@ -58,13 +58,13 @@ export const AutocompleteDemo = () => {
           options={CARRERAS}
           onSelect={setElegida}
         />
-        <p className="capy-pagehead__sub">
+        <p className="kapiuara-pagehead__sub">
           {elegida ? `Elegiste: ${elegida}` : "Todavía no elegiste ninguna sugerencia."}
         </p>
       </DemoCard>
 
       <DemoCard title="Carga asíncrona (con espera simulada)">
-        <CapyAutocomplete<Alumno>
+        <KapiuaraAutocomplete<Alumno>
           label="Alumno"
           placeholder="Buscar alumno por nombre…"
           help="Las búsquedas esperan 250 ms desde la última tecla y tardan unos 600 ms en responder."
@@ -81,11 +81,11 @@ export const AutocompleteDemo = () => {
           renderOption={(a) => (
             <>
               <div>{a.nombre}</div>
-              <div className="capy-pagehead__sub">{a.carrera}</div>
+              <div className="kapiuara-pagehead__sub">{a.carrera}</div>
             </>
           )}
         />
-        <p className="capy-pagehead__sub">
+        <p className="kapiuara-pagehead__sub">
           {alumnoElegido
             ? `Elegiste: ${alumnoElegido.nombre} (${alumnoElegido.carrera})`
             : "Todavía no elegiste ningún alumno."}

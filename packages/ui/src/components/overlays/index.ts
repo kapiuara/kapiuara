@@ -1,69 +1,87 @@
 // Overlays · menús, modales, offcanvas, dropdown, tooltip, photo view, shape sheet…
-export { CapyContextMenu } from "./CapyContextMenu";
-export type { CapyMenuItem, CapyContextMenuProps } from "./CapyContextMenu";
-export { CapyMenuButton } from "./CapyMenuButton";
-export type { CapyMenuButtonProps } from "./CapyMenuButton";
-export { CapyDropdown } from "./CapyDropdown";
-export type { CapyDropdownDrop, CapyDropdownOption, CapyDropdownProps } from "./CapyDropdown";
-export { CapyTooltip } from "./CapyTooltip";
-export type { CapyTooltipProps, CapyTooltipSide } from "./CapyTooltip";
-export { CapyPhotoView, DEFAULT_PHOTO_VIEW_LABELS } from "./CapyPhotoView";
-export type { CapyPhotoViewLabels, CapyPhotoViewProps } from "./CapyPhotoView";
-export { CapyShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./CapyShapeSheet";
-export type { CapyShapeSheetProps, CapyShapeSheetLabels } from "./CapyShapeSheet";
-export { CapyModal, DEFAULT_MODAL_LABELS } from "./CapyModal";
-export type { CapyModalLabels, CapyModalProps, CapyModalSize } from "./CapyModal";
-export { CapySplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./CapySplitModal";
-export type { CapySplitModalAside, CapySplitModalProps, CapySplitModalLabels } from "./CapySplitModal";
-export { CapyConfirm, DEFAULT_CONFIRM_LABELS } from "./CapyConfirm";
-export type { CapyConfirmLabels, CapyConfirmProps, CapyConfirmVariant } from "./CapyConfirm";
-export { CapyDialogHost, DEFAULT_DIALOG_LABELS } from "./CapyDialogHost";
-export type { CapyDialogHostProps, CapyDialogLabels } from "./CapyDialogHost";
-export { capyAlert, capyCloseDialogs, capyConfirm, capyLoading, createDialogStore } from "./dialogStore";
+export { KapiuaraContextMenu } from "./KapiuaraContextMenu";
+export type { KapiuaraMenuItem, KapiuaraContextMenuProps } from "./KapiuaraContextMenu";
+export { KapiuaraMenuButton } from "./KapiuaraMenuButton";
+export type { KapiuaraMenuButtonProps } from "./KapiuaraMenuButton";
+export { KapiuaraDropdown } from "./KapiuaraDropdown";
+export type { KapiuaraDropdownDrop, KapiuaraDropdownOption, KapiuaraDropdownProps } from "./KapiuaraDropdown";
+export { KapiuaraTooltip } from "./KapiuaraTooltip";
+export type { KapiuaraTooltipProps, KapiuaraTooltipSide } from "./KapiuaraTooltip";
+export { KapiuaraPhotoView, DEFAULT_PHOTO_VIEW_LABELS } from "./KapiuaraPhotoView";
+export type { KapiuaraPhotoViewLabels, KapiuaraPhotoViewProps } from "./KapiuaraPhotoView";
+export { KapiuaraShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./KapiuaraShapeSheet";
+export type { KapiuaraShapeSheetProps, KapiuaraShapeSheetLabels } from "./KapiuaraShapeSheet";
+export { KapiuaraModal, DEFAULT_MODAL_LABELS } from "./KapiuaraModal";
+export type { KapiuaraModalLabels, KapiuaraModalProps, KapiuaraModalSize } from "./KapiuaraModal";
+export { KapiuaraSplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./KapiuaraSplitModal";
 export type {
-  CapyAlertOptions,
-  CapyAlertDialogVariant,
-  CapyConfirmOptions,
-  CapyDialogRequest,
-  CapyDialogSnapshot,
-  CapyDialogStore,
-  CapyLoadingHandle,
-  CapyLoadingState,
-  CapyLoadingTask
+  KapiuaraSplitModalAside,
+  KapiuaraSplitModalProps,
+  KapiuaraSplitModalLabels
+} from "./KapiuaraSplitModal";
+export { KapiuaraConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiuaraConfirm";
+export type { KapiuaraConfirmLabels, KapiuaraConfirmProps, KapiuaraConfirmVariant } from "./KapiuaraConfirm";
+export { KapiuaraDialogHost, DEFAULT_DIALOG_LABELS } from "./KapiuaraDialogHost";
+export type { KapiuaraDialogHostProps, KapiuaraDialogLabels } from "./KapiuaraDialogHost";
+export {
+  kapiuaraAlert,
+  kapiuaraCloseDialogs,
+  kapiuaraConfirm,
+  kapiuaraLoading,
+  createDialogStore
 } from "./dialogStore";
-export { CapyLoading } from "./CapyLoading";
-export type { CapyLoadingProps } from "./CapyLoading";
-export { CapyOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./CapyOffcanvas";
-export type { CapyOffcanvasProps, CapyOffcanvasCompanion, CapyOffcanvasLabels } from "./CapyOffcanvas";
-export { CapyOffcanvasStack, useCapyOffcanvasPanel, useCapyOffcanvasStack } from "./CapyOffcanvasStack";
 export type {
-  CapyOffcanvasPanelApi,
-  CapyOffcanvasPanelConfig,
-  CapyOffcanvasStackApi
-} from "./CapyOffcanvasStack";
-export { CapyOverlayPortal } from "./overlayPortal";
-export type { CapyOverlayPortalProps } from "./overlayPortal";
-export { CapyCanvasForm, DEFAULT_CANVAS_FORM_LABELS } from "./CapyCanvasForm";
-export type { CapyCanvasFormLabels, CapyCanvasFormProps } from "./CapyCanvasForm";
-export { CapyCommandPalette, DEFAULT_COMMAND_PALETTE_LABELS } from "./CapyCommandPalette";
+  KapiuaraAlertOptions,
+  KapiuaraAlertDialogVariant,
+  KapiuaraConfirmOptions,
+  KapiuaraDialogRequest,
+  KapiuaraDialogSnapshot,
+  KapiuaraDialogStore,
+  KapiuaraLoadingHandle,
+  KapiuaraLoadingState,
+  KapiuaraLoadingTask
+} from "./dialogStore";
+export { KapiuaraLoading } from "./KapiuaraLoading";
+export type { KapiuaraLoadingProps } from "./KapiuaraLoading";
+export { KapiuaraOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./KapiuaraOffcanvas";
 export type {
-  CapyCommand,
-  CapyCommandGroup,
-  CapyCommandPaletteLabels,
-  CapyCommandPaletteProps
-} from "./CapyCommandPalette";
-export { CapyPopover } from "./CapyPopover";
-export type { CapyPopoverProps } from "./CapyPopover";
+  KapiuaraOffcanvasProps,
+  KapiuaraOffcanvasCompanion,
+  KapiuaraOffcanvasLabels
+} from "./KapiuaraOffcanvas";
+export {
+  KapiuaraOffcanvasStack,
+  useKapiuaraOffcanvasPanel,
+  useKapiuaraOffcanvasStack
+} from "./KapiuaraOffcanvasStack";
+export type {
+  KapiuaraOffcanvasPanelApi,
+  KapiuaraOffcanvasPanelConfig,
+  KapiuaraOffcanvasStackApi
+} from "./KapiuaraOffcanvasStack";
+export { KapiuaraOverlayPortal } from "./overlayPortal";
+export type { KapiuaraOverlayPortalProps } from "./overlayPortal";
+export { KapiuaraCanvasForm, DEFAULT_CANVAS_FORM_LABELS } from "./KapiuaraCanvasForm";
+export type { KapiuaraCanvasFormLabels, KapiuaraCanvasFormProps } from "./KapiuaraCanvasForm";
+export { KapiuaraCommandPalette, DEFAULT_COMMAND_PALETTE_LABELS } from "./KapiuaraCommandPalette";
+export type {
+  KapiuaraCommand,
+  KapiuaraCommandGroup,
+  KapiuaraCommandPaletteLabels,
+  KapiuaraCommandPaletteProps
+} from "./KapiuaraCommandPalette";
+export { KapiuaraPopover } from "./KapiuaraPopover";
+export type { KapiuaraPopoverProps } from "./KapiuaraPopover";
 export { isOutsidePopover, placePopover, samePlacement, shiftIntoView } from "./popoverLogic";
 export type {
-  CapyPlacePopoverOptions,
-  CapyPopoverAlign,
-  CapyPopoverAnchor,
-  CapyPopoverFlip,
-  CapyPopoverPlacement,
-  CapyPopoverPoint,
-  CapyPopoverRect,
-  CapyPopoverSide,
-  CapyPopoverSize,
-  CapyPopoverWidth
+  KapiuaraPlacePopoverOptions,
+  KapiuaraPopoverAlign,
+  KapiuaraPopoverAnchor,
+  KapiuaraPopoverFlip,
+  KapiuaraPopoverPlacement,
+  KapiuaraPopoverPoint,
+  KapiuaraPopoverRect,
+  KapiuaraPopoverSide,
+  KapiuaraPopoverSize,
+  KapiuaraPopoverWidth
 } from "./popoverLogic";

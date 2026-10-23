@@ -11,9 +11,9 @@ export const DATE_POP_PLACEMENT = {
 } as const;
 
 /**
- * Lado del popover inline de CapyDatePicker / CapyDateRangePicker según el motor único: mide el campo
+ * Lado del popover inline de KapiuaraDatePicker / KapiuaraDateRangePicker según el motor único: mide el campo
  * y el popover, se reubica con scroll/resize/tamaño. Sólo decide el lado (el CSS posiciona con
- * `capy-dp__pop--up`); no lo oculta mientras mide porque el foco entra al calendario al abrir.
+ * `kapiuara-dp__pop--up`); no lo oculta mientras mide porque el foco entra al calendario al abrir.
  */
 export const useDatePopSide = (
   open: boolean,

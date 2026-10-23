@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { Bell, FileText, GraduationCap, Home, Inbox, Send, Settings, Users } from "lucide-react";
-import { CapyButton } from "../../src/components/inputs/CapyButton";
-import { CapyCommandPalette, type CapyCommandGroup } from "../../src/components/overlays/CapyCommandPalette";
-import { capyToast } from "../../src/components/feedback/toastStore";
+import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
+import {
+  KapiuaraCommandPalette,
+  type KapiuaraCommandGroup
+} from "../../src/components/overlays/KapiuaraCommandPalette";
+import { kapiuaraToast } from "../../src/components/feedback/toastStore";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const run = (name: string) => () => capyToast.info(`Ejecutaste: ${name}`);
+const run = (name: string) => () => kapiuaraToast.info(`Ejecutaste: ${name}`);
 
-const GROUPS: CapyCommandGroup[] = [
+const GROUPS: KapiuaraCommandGroup[] = [
   {
     id: "go",
     label: "IR A",
@@ -72,12 +75,12 @@ export const CommandPaletteDemo = () => {
       subtitle="Buscar o ir a… con Ctrl/Cmd+K: resultados agrupados y navegación con teclado."
     >
       <DemoCard title="Probala">
-        <CapyButton onClick={() => setOpen(true)}>Abrir paleta (Ctrl+K)</CapyButton>
-        <p className="capy-pagehead__sub">
+        <KapiuaraButton onClick={() => setOpen(true)}>Abrir paleta (Ctrl+K)</KapiuaraButton>
+        <p className="kapiuara-pagehead__sub">
           La paleta es presentacional: la app le pasa sólo los comandos que el usuario puede ver.
         </p>
       </DemoCard>
-      <CapyCommandPalette open={open} onClose={() => setOpen(false)} groups={GROUPS} />
+      <KapiuaraCommandPalette open={open} onClose={() => setOpen(false)} groups={GROUPS} />
     </DemoPage>
   );
 };

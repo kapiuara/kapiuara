@@ -1,19 +1,19 @@
 import { useState } from "react";
 import {
-  CapyAvatar,
-  CapyButton,
-  CapyComment,
-  CapyCommentComposer,
-  CapyFileItem,
-  CapyFileList,
-  CapyIconButton,
-  CapyBadge,
-  CapyFileViewer,
-  CapyStat,
-  CapyTimeline,
-  type CapyStatTone,
-  type CapyTimelineItem
-} from "@capy/ui";
+  KapiuaraAvatar,
+  KapiuaraButton,
+  KapiuaraComment,
+  KapiuaraCommentComposer,
+  KapiuaraFileItem,
+  KapiuaraFileList,
+  KapiuaraIconButton,
+  KapiuaraBadge,
+  KapiuaraFileViewer,
+  KapiuaraStat,
+  KapiuaraTimeline,
+  type KapiuaraStatTone,
+  type KapiuaraTimelineItem
+} from "@kapiuara/ui";
 import {
   Users,
   GraduationCap,
@@ -25,13 +25,13 @@ import {
   ShieldAlert,
   Trash2
 } from "lucide-react";
-import { capyToast } from "@capy/ui";
-import { CapyIconTile } from "../../src/components/display/CapyIconTile";
-import { CapyAvatarGroup } from "../../src/components/display/CapyAvatarGroup";
+import { kapiuaraToast } from "@kapiuara/ui";
+import { KapiuaraIconTile } from "../../src/components/display/KapiuaraIconTile";
+import { KapiuaraAvatarGroup } from "../../src/components/display/KapiuaraAvatarGroup";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const TONES: CapyStatTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
+const TONES: KapiuaraStatTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
 
 const TILE_ICONS = {
   neutral: Bell,
@@ -52,7 +52,7 @@ const PEOPLE = [
   { name: "Gala Ruiz" }
 ];
 
-const HISTORIAL: CapyTimelineItem[] = [
+const HISTORIAL: KapiuaraTimelineItem[] = [
   { text: "Inscripción a Cálculo II", date: "12 mar 2026", tone: "primary" },
   { text: "Aprobó Álgebra (9)", date: "02 mar 2026", tone: "success" },
   { text: "Cambio de plan de estudio", date: "15 feb 2026", tone: "info" },
@@ -104,24 +104,24 @@ export const DisplayDemo = () => (
     title="Display"
     subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
   >
-    <DemoCard title="CapyStat">
-      <div className="capy-statgrid">
-        <CapyStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
-        <CapyStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
-        <CapyStat label="Bajas" value="12" note="Último mes" tone="danger" />
-        <CapyStat label="Sin nota" value="—" />
+    <DemoCard title="KapiuaraStat">
+      <div className="kapiuara-statgrid">
+        <KapiuaraStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
+        <KapiuaraStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
+        <KapiuaraStat label="Bajas" value="12" note="Último mes" tone="danger" />
+        <KapiuaraStat label="Sin nota" value="—" />
       </div>
     </DemoCard>
 
-    <DemoCard title="CapyStat · tonos">
-      <div className="capy-statgrid">
+    <DemoCard title="KapiuaraStat · tonos">
+      <div className="kapiuara-statgrid">
         {TONES.map((t) => (
-          <CapyStat key={t} label={t} value="128" note="Nota secundaria" tone={t} />
+          <KapiuaraStat key={t} label={t} value="128" note="Nota secundaria" tone={t} />
         ))}
       </div>
     </DemoCard>
 
-    <DemoCard title="CapyIconTile · sólido y suave">
+    <DemoCard title="KapiuaraIconTile · sólido y suave">
       <div style={{ display: "grid", gap: 16 }}>
         {[false, true].map((soft) => (
           <div
@@ -130,44 +130,44 @@ export const DisplayDemo = () => (
           >
             {TONES.map((t) => {
               const Icon = TILE_ICONS[t];
-              return <CapyIconTile key={t} tone={t} soft={soft} icon={<Icon />} />;
+              return <KapiuaraIconTile key={t} tone={t} soft={soft} icon={<Icon />} />;
             })}
           </div>
         ))}
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-          <CapyIconTile size="sm" icon={<Users />} />
-          <CapyIconTile size="md" icon={<Users />} />
-          <CapyIconTile size="lg" icon={<Users />} />
-          <CapyIconTile size={72} tone="success" icon={<GraduationCap />} />
+          <KapiuaraIconTile size="sm" icon={<Users />} />
+          <KapiuaraIconTile size="md" icon={<Users />} />
+          <KapiuaraIconTile size="lg" icon={<Users />} />
+          <KapiuaraIconTile size={72} tone="success" icon={<GraduationCap />} />
         </div>
       </div>
     </DemoCard>
 
-    <DemoCard title="CapyAvatarGroup">
+    <DemoCard title="KapiuaraAvatarGroup">
       <div style={{ display: "grid", gap: 16 }}>
-        <CapyAvatarGroup items={PEOPLE.slice(0, 3)} size="sm" />
-        <CapyAvatarGroup items={PEOPLE} />
-        <CapyAvatarGroup items={PEOPLE} max={3} size="lg" />
-        <CapyAvatarGroup items={PEOPLE} max={2} size={44} />
+        <KapiuaraAvatarGroup items={PEOPLE.slice(0, 3)} size="sm" />
+        <KapiuaraAvatarGroup items={PEOPLE} />
+        <KapiuaraAvatarGroup items={PEOPLE} max={3} size="lg" />
+        <KapiuaraAvatarGroup items={PEOPLE} max={2} size={44} />
       </div>
     </DemoCard>
 
-    <DemoCard title="CapyTimeline">
+    <DemoCard title="KapiuaraTimeline">
       <div style={{ maxWidth: 480 }}>
-        <CapyTimeline items={HISTORIAL} />
+        <KapiuaraTimeline items={HISTORIAL} />
       </div>
     </DemoCard>
 
-    <DemoCard title="CapyTimeline · mínimo (sin fecha ni tono) y con nodos">
+    <DemoCard title="KapiuaraTimeline · mínimo (sin fecha ni tono) y con nodos">
       <div style={{ maxWidth: 480 }}>
-        <CapyTimeline
+        <KapiuaraTimeline
           items={[
             { text: "Solo texto" },
             {
               text: (
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <CapyAvatar name="Ana Pérez" size="sm" /> Ana asignó el trámite{" "}
-                  <CapyBadge size="sm">Nuevo</CapyBadge>
+                  <KapiuaraAvatar name="Ana Pérez" size="sm" /> Ana asignó el trámite{" "}
+                  <KapiuaraBadge size="sm">Nuevo</KapiuaraBadge>
                 </span>
               ),
               date: "Hoy"
@@ -177,14 +177,14 @@ export const DisplayDemo = () => (
       </div>
     </DemoCard>
 
-    <DemoCard title="CapyFileViewer · PDF desde un Blob">
-      <CapyFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
+    <DemoCard title="KapiuaraFileViewer · PDF desde un Blob">
+      <KapiuaraFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
     </DemoCard>
 
-    <DemoCard title="CapyFileViewer · imagen y archivo no visualizable">
+    <DemoCard title="KapiuaraFileViewer · imagen y archivo no visualizable">
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
-        <CapyFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
-        <CapyFileViewer src={DEMO_CSV} fileName="notas.csv" />
+        <KapiuaraFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
+        <KapiuaraFileViewer src={DEMO_CSV} fileName="notas.csv" />
       </div>
     </DemoCard>
   </DemoPage>
@@ -208,7 +208,7 @@ const INITIAL_THREAD: DemoComment[] = [
   }
 ];
 
-/** CapyFileItem/CapyFileList y CapyComment/CapyCommentComposer: adjuntos y un hilo de comentarios. */
+/** KapiuaraFileItem/KapiuaraFileList y KapiuaraComment/KapiuaraCommentComposer: adjuntos y un hilo de comentarios. */
 export const FilesCommentsDemo = () => {
   const [thread, setThread] = useState(INITIAL_THREAD);
   const [nextId, setNextId] = useState(3);
@@ -225,76 +225,76 @@ export const FilesCommentsDemo = () => {
       title="Adjuntos y comentarios"
       subtitle="Filas de archivo y comentarios de un hilo, con contenido por props."
     >
-      <DemoCard title="CapyFileList · CapyFileItem">
-        <CapyFileList aria-label="Adjuntos del trámite" style={{ maxWidth: 640 }}>
-          <CapyFileItem
+      <DemoCard title="KapiuaraFileList · KapiuaraFileItem">
+        <KapiuaraFileList aria-label="Adjuntos del trámite" style={{ maxWidth: 640 }}>
+          <KapiuaraFileItem
             name="nota-de-elevacion-firmada-por-el-director.pdf"
             size={248_320}
             date={hoursAgo(26)}
             details={["Nota", "Ana Pérez"]}
             status={
-              <CapyBadge variant="success" size="sm">
+              <KapiuaraBadge variant="success" size="sm">
                 Verificado
-              </CapyBadge>
+              </KapiuaraBadge>
             }
-            onOpen={() => capyToast.info("Abrirías la vista previa")}
+            onOpen={() => kapiuaraToast.info("Abrirías la vista previa")}
             actions={
-              <CapyIconButton
+              <KapiuaraIconButton
                 aria-label="Descargar nota-de-elevacion-firmada-por-el-director.pdf"
                 icon={<Download size={16} />}
               />
             }
           />
-          <CapyFileItem
+          <KapiuaraFileItem
             name="dni-frente.jpg"
             mimeType="image/jpeg"
             size={1.4 * 1024 * 1024}
             date={hoursAgo(3)}
             details={["DNI"]}
             status={
-              <CapyBadge variant="warning" size="sm">
+              <KapiuaraBadge variant="warning" size="sm">
                 En revisión
-              </CapyBadge>
+              </KapiuaraBadge>
             }
-            onOpen={() => capyToast.info("Abrirías la vista previa")}
-            actions={<CapyIconButton aria-label="Quitar dni-frente.jpg" icon={<Trash2 size={16} />} />}
+            onOpen={() => kapiuaraToast.info("Abrirías la vista previa")}
+            actions={<KapiuaraIconButton aria-label="Quitar dni-frente.jpg" icon={<Trash2 size={16} />} />}
           />
-          <CapyFileItem
+          <KapiuaraFileItem
             name="adjunto.exe"
             size={512}
             details={["Otro"]}
             icon={<ShieldAlert size={18} />}
             status={
-              <CapyBadge variant="danger" size="sm">
+              <KapiuaraBadge variant="danger" size="sm">
                 Bloqueado
-              </CapyBadge>
+              </KapiuaraBadge>
             }
           />
-        </CapyFileList>
+        </KapiuaraFileList>
       </DemoCard>
 
-      <DemoCard title="CapyComment · CapyCommentComposer">
-        <div className="capy-stack" style={{ maxWidth: 640, gap: 16 }}>
+      <DemoCard title="KapiuaraComment · KapiuaraCommentComposer">
+        <div className="kapiuara-stack" style={{ maxWidth: 640, gap: 16 }}>
           {thread.map((c) => (
-            <CapyComment
+            <KapiuaraComment
               key={c.id}
               author={c.author}
               date={c.date}
               now={THREAD_NOW}
               body={c.body}
               actions={
-                <CapyButton
+                <KapiuaraButton
                   size="sm"
                   variant="ghost"
-                  onClick={() => capyToast.info(`Responder a ${c.author}`)}
+                  onClick={() => kapiuaraToast.info(`Responder a ${c.author}`)}
                 >
                   Responder
-                </CapyButton>
+                </KapiuaraButton>
               }
             >
               {c.replies.length > 0 &&
                 c.replies.map((r) => (
-                  <CapyComment
+                  <KapiuaraComment
                     key={r.id}
                     author={r.author}
                     date={r.date}
@@ -303,9 +303,9 @@ export const FilesCommentsDemo = () => {
                     meta="editado"
                   />
                 ))}
-            </CapyComment>
+            </KapiuaraComment>
           ))}
-          <CapyCommentComposer onSubmit={add} />
+          <KapiuaraCommentComposer onSubmit={add} />
         </div>
       </DemoCard>
     </DemoPage>

@@ -20,7 +20,7 @@ const allowed = <TMeta>(item: NavItem<TMeta>, can: AccessChecks["can"]): boolean
  * El "layout de permisos": filtra el árbol de navegación dejando solo lo que el usuario puede ver.
  * Un contenedor sin requisito propio se oculta si no le queda ningún hijo visible.
  * Conserva `meta` (y cualquier otro campo) tal cual, con su tipo.
- * Es pura: alimenta el rail/sidebar de @capy/ui (CapyRail/CapyShell) sin acoplarse a él.
+ * Es pura: alimenta el rail/sidebar de @kapiuara/ui (KapiuaraRail/KapiuaraShell) sin acoplarse a él.
  */
 export const filterNav = <TMeta = unknown>(
   items: ReadonlyArray<NavItem<TMeta>>,

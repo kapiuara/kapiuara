@@ -7,7 +7,7 @@ export type PersistentStateOptions = {
   version?: number;
   /**
    * Namespace de la clave: con él se guarda en `${namespace}:${key}` (como las claves de Suave,
-   * p. ej. `capy:theme`), así dos apps en el mismo origen no se pisan. Sin él la clave queda tal
+   * p. ej. `kapiuara:theme`), así dos apps en el mismo origen no se pisan. Sin él la clave queda tal
    * cual (compatible con lo guardado antes).
    */
   namespace?: string;

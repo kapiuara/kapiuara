@@ -1,15 +1,15 @@
 // Claves de localStorage con namespace (lógica pura). Todas las preferencias de Suave viven
-// como `${namespace}:${nombre}` (default `capy:theme`, `capy:tour-seen`…): dos apps Suave en el
+// como `${namespace}:${nombre}` (default `kapiuara:theme`, `kapiuara:tour-seen`…): dos apps Suave en el
 // mismo origen pueden aislarse pasando su propio namespace. Las claves viejas sin prefijo
 // (`v2_*`) se migran una sola vez en la primera lectura.
 
 /** Namespace por defecto de las claves de Suave. */
-export const DEFAULT_STORAGE_NAMESPACE = "capy";
+export const DEFAULT_STORAGE_NAMESPACE = "kapiuara";
 
 /** Lo mínimo de `Storage` que se usa (inyectable para testear). */
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/** `${namespace}:${name}`; sin namespace (o vacío) usa `capy`. */
+/** `${namespace}:${name}`; sin namespace (o vacío) usa `kapiuara`. */
 export const storageKey = (namespace: string | undefined, name: string): string =>
   `${namespace || DEFAULT_STORAGE_NAMESPACE}:${name}`;
 

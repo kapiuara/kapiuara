@@ -1,8 +1,8 @@
-# Cierre del review backlog — `@capy/ui`
+# Cierre del review backlog — `@kapiuara/ui`
 
 **Objetivo:** cerrar todo lo que quedó abierto en los docs de seguimiento: las tandas
 B, C2 y D del review de 2026-10-16, los pendientes reales de `motion-unification.md`
-y de `capy-liveness-select-portal.md`, y poner los docs desactualizados al día para
+y de `kapiuara-liveness-select-portal.md`, y poner los docs desactualizados al día para
 que el seguimiento vuelva a ser confiable.
 
 **Problema:** 5 de 36 docs tienen items sin tachar, pero 4 de ellos reportan como
@@ -32,39 +32,39 @@ de chain antes del primer commit que cruce el presupuesto.
 
 `packages/ui/src`, `packages/ui/demo`, `odd/tasks/*.md`, `packages/ui/PROGRESS.md`,
 `packages/ui/odd-colors-badge-card.md`. Sin dependencias nuevas. Sin tocar
-`@capy/access` ni `@capy/tokens`.
+`@kapiuara/access` ni `@kapiuara/tokens`.
 
 ## Tareas
 
 - [x] T1 — **Docs al día** (riesgo cero, sin código). `odd-colors-badge-card.md` → todo
       hecho (verificado: tokens `-fg`/`-border` por rol en `suave.css`, `badgeClasses` +
-      `CapyBadgeTone` en `CapyBadge.tsx`, `avatarLogic.ts` + test, `density="card"` en
-      `CapyTable.tsx:310`, `PersonasCardDemo.tsx`). `capy-liveness-select-portal.md` →
-      tachar lo hecho (CapySelect propio, 4 call sites, `react-select` fuera del lockfile,
-      tokens de movimiento, `useSlidingIndicator`, zonas fijas del rail, `CapyPanelGroup`)
-      y corregir la nota de `preserveModules`. `capy-components-parity.md` → corregir
+      `KapiuaraBadgeTone` en `KapiuaraBadge.tsx`, `avatarLogic.ts` + test, `density="card"` en
+      `KapiuaraTable.tsx:310`, `PersonasCardDemo.tsx`). `kapiuara-liveness-select-portal.md` →
+      tachar lo hecho (KapiuaraSelect propio, 4 call sites, `react-select` fuera del lockfile,
+      tokens de movimiento, `useSlidingIndicator`, zonas fijas del rail, `KapiuaraPanelGroup`)
+      y corregir la nota de `preserveModules`. `kapiuara-components-parity.md` → corregir
       "repo sin git" y los nombres `V2*`/`.v2-suave`. `PROGRESS.md` → marcarlo como
       snapshot histórico del 2026-10-14 o reemplazarlo por un puntero a los docs vivos.
 - [x] T2 — **Tanda B: foco visible + teclado en overlays custom** (HIGH, a11y).
-      `CapySwitch` `:focus-visible`; `CapyTooltip` `:focus-within` + `aria-describedby`;
-      teclado/Escape/flechas/retorno de foco en `CapyDropdown`, `CapyContextMenu`,
-      `CapyAccountMenu`, `CapyTour`; `CapyPhotoView` (thumb como `<button>`, viewer con
+      `KapiuaraSwitch` `:focus-visible`; `KapiuaraTooltip` `:focus-within` + `aria-describedby`;
+      teclado/Escape/flechas/retorno de foco en `KapiuaraDropdown`, `KapiuaraContextMenu`,
+      `KapiuaraAccountMenu`, `KapiuaraTour`; `KapiuaraPhotoView` (thumb como `<button>`, viewer con
       `role="dialog"` + Escape + retorno de foco). Tests DOM con `renderSuave` + `axe`.
-- [x] T3 — **Tanda C2: correctness**. `CapySelect` multi re-medir; `CapyAutocomplete`
-      flash + flip/clamp; `CapyDatePicker` `focusout` + desync en modo controlado;
-      `CapyPhotoView` salto de radio (999→24) + rect viejo en scroll/resize;
-      `CapyContextMenu` alto estimado + colisión de `key`.
-- [x] T4 — **Tanda D: tokens / polish** (LOW-MED). `ease`/`ease-out` → `var(--capy-ease)`
+- [x] T3 — **Tanda C2: correctness**. `KapiuaraSelect` multi re-medir; `KapiuaraAutocomplete`
+      flash + flip/clamp; `KapiuaraDatePicker` `focusout` + desync en modo controlado;
+      `KapiuaraPhotoView` salto de radio (999→24) + rect viejo en scroll/resize;
+      `KapiuaraContextMenu` alto estimado + colisión de `key`.
+- [x] T4 — **Tanda D: tokens / polish** (LOW-MED). `ease`/`ease-out` → `var(--kapiuara-ease)`
       (~40 sitios, respetando la excepción documentada de fades); sombras/scrims repetidos
       → tokens; hex sueltos (`#6f6c87`→ink-3, `#e4e0f3`→border, rings índigo→`color-mix`);
       `UnsavedBar`/`BulkBar` a `size="sm"`; borrar la regla muerta de reduced-motion de
-      `PhotoView`; a11y LOW sueltos (roving tabindex en `CapySegmented`).
-- [x] T5 — **`CapyScrollArea` + `useScrollEdges`** (único pendiente limpio de liveness).
+      `PhotoView`; a11y LOW sueltos (roving tabindex en `KapiuaraSegmented`).
+- [x] T5 — **`KapiuaraScrollArea` + `useScrollEdges`** (único pendiente limpio de liveness).
       Edge-fade con `mask-image` en vez de chevrons, eje X o Y, fade sólo del lado que
-      tiene más contenido, click en el borde para paginar. Integrar en `CapyTabs`
+      tiene más contenido, click en el borde para paginar. Integrar en `KapiuaraTabs`
       (scrollear el tab activo a la vista). Lógica pura en `scrollEdgesLogic.ts` + tests.
 - [x] T6 — **Motion T5: exit animations** de los overlays que hoy desmontan sin salida,
-      derivando la duración del CSS (como ya hace `CapyOffcanvas` con `maxTransitionMs`).
+      derivando la duración del CSS (como ya hace `KapiuaraOffcanvas` con `maxTransitionMs`).
 
 ## Contradicción a resolver en T4
 
@@ -75,7 +75,7 @@ Se decide leyendo el CSS y el gate, no eligiendo un doc.
 ## Criterios de aceptación
 
 - `pnpm check` verde (typecheck + lint + format:check + test) después de cada tarea.
-- `pnpm --filter @capy/ui build:demo` verde antes de cerrar.
+- `pnpm --filter @kapiuara/ui build:demo` verde antes de cerrar.
 - Ningún componente nuevo sin JSDoc por prop (lo exige `propsDocCoverage.test.mjs`).
 - Cero dependencias de runtime nuevas.
 - Regresión visual: `test:visual` sólo dentro de la imagen fijada de Playwright; si T4/T5
@@ -84,10 +84,10 @@ Se decide leyendo el CSS y el gate, no eligiendo un doc.
 ## Progreso
 
 - **T1 HECHO.** Ruta: delegada (writer). Trigger: regla de writer (4 docs). Los 4 docs
-  quedaron al día. `odd-colors-badge-card.md`: 6/6 tachadas, naming `V2*` → `Capy*`.
-  `capy-liveness-select-portal.md`: 7 cajas tachadas, Wave 2 cerrada, nota de
-  `preserveModules` corregida; `CapyScrollArea`/`useScrollEdges` quedan sin tachar y
-  apuntan a T5 de este doc. `capy-components-parity.md`: nota "repo sin git" y naming
+  quedaron al día. `odd-colors-badge-card.md`: 6/6 tachadas, naming `V2*` → `Kapiuara*`.
+  `kapiuara-liveness-select-portal.md`: 7 cajas tachadas, Wave 2 cerrada, nota de
+  `preserveModules` corregida; `KapiuaraScrollArea`/`useScrollEdges` quedan sin tachar y
+  apuntan a T5 de este doc. `kapiuara-components-parity.md`: nota "repo sin git" y naming
   corregidos, 0 cajas tocadas (sus 2 items son opcionales). `PROGRESS.md`: banner de
   snapshot archivado (2026-10-14, pre-renombre) + los 5 pendientes heredados preservados.
 - **Micro-interacciones (Wave 3 de liveness) quedan sin tachar a propósito:** hay
@@ -100,25 +100,25 @@ Se decide leyendo el CSS y el gate, no eligiendo un doc.
 1. **La tanda B es mucho más chica de lo que dice el doc.** Tooltip, Dropdown,
    ContextMenu, AccountMenu, Tour y PhotoView ya tienen teclado, ARIA y retorno de foco
    correctos, todos reusando `menuKeyboardLogic`, con 4 a 10 tests cada uno y test de
-   `axe`. Gaps reales: (a) `CapySwitch` sin `:focus-visible` — el input está oculto con
+   `axe`. Gaps reales: (a) `KapiuaraSwitch` sin `:focus-visible` — el input está oculto con
    `opacity:0` (`suave.css:1983`) y el track no tiene regla; copiar el patrón de
-   `.capy-check` (`:1972`); (b) anillos sin tematizar en `.capy-menu__item`,
-   `.capy-ctxmenu__item` standalone y botones del Tour; (c) `CapyContextMenu` con
+   `.kapiuara-check` (`:1972`); (b) anillos sin tematizar en `.kapiuara-menu__item`,
+   `.kapiuara-ctxmenu__item` standalone y botones del Tour; (c) `KapiuaraContextMenu` con
    `role="menu"` sin nombre accesible; (d) Escape global apilado.
-2. **Escape global (confirmado).** `CapyAccountMenu.tsx:155` y `CapyTour.tsx:141`
-   escuchan `keydown` en `document` sin `preventDefault`. `CapyModal` usa `<dialog>`
+2. **Escape global (confirmado).** `KapiuaraAccountMenu.tsx:155` y `KapiuaraTour.tsx:141`
+   escuchan `keydown` en `document` sin `preventDefault`. `KapiuaraModal` usa `<dialog>`
    nativo con `showModal()`, así que Escape también dispara su `cancel`: con un account
-   menu abierto dentro de un modal, Escape cierra los dos. `CapyPhotoView.tsx:209` ya
+   menu abierto dentro de un modal, Escape cierra los dos. `KapiuaraPhotoView.tsx:209` ya
    resuelve bien el patrón (`preventDefault` y después `close`).
 3. **T4 es 4 sitios, no ~40.** De 47 easings crudos en CSS, sólo 4 son movimiento
    (`feedback.css:182`, `navigation.css:277`, `navigation.css:469`,
-   `CapySelect.css:171`). Los otros 43 son fades/opacidad, y `CLAUDE.md` los acepta
+   `KapiuaraSelect.css:171`). Los otros 43 son fades/opacidad, y `CLAUDE.md` los acepta
    explícitamente. Convertir los 40 rompería la convención documentada.
 4. **Los hex sueltos del item D ya no existen.** 0 matches de `#6f6c87` y `#e4e0f3`.
 5. **La contradicción de PhotoView se resuelve: los dos docs estaban viejos.**
-   `suave.css:2752` tiene todo el movimiento con `var(--capy-ease)` y el fade con
+   `suave.css:2752` tiene todo el movimiento con `var(--kapiuara-ease)` y el fade con
    keyword (permitido); no hay regla muerta de reduced-motion que borrar, y
-   `CapyPhotoView.tsx:77` ya resuelve reduced-motion con `photoCloseFallbackDelay`. Lo
+   `KapiuaraPhotoView.tsx:77` ya resuelve reduced-motion con `photoCloseFallbackDelay`. Lo
    que queda de PhotoView es correctness (radio 999→24, rect viejo en scroll/resize),
    que vive en T3.
 
@@ -133,7 +133,7 @@ repo; pasaba antes de empezar esta feature.
 - **T1** — `pnpm check` verde con los 4 docs cambiados: **186 archivos de test, 1877
   tests pasando**, prettier `All matched files use Prettier code style!`, eslint
   `0 errors, 3 warnings` (los 3 preexistentes, en `demo/views/screens/index.tsx`,
-  `demo/views/screens/shared.tsx` y `src/components/display/CapyAnnotation.tsx:142`,
+  `demo/views/screens/shared.tsx` y `src/components/display/KapiuaraAnnotation.tsx:142`,
   archivos que la tarea no tocó). Corregido además un dato que el orquestador había
   pasado mal al writer: el banner de `PROGRESS.md` decía "181 archivos (~586 casos)";
   el gate mide 186 y 1877.
@@ -141,23 +141,23 @@ repo; pasaba antes de empezar esta feature.
 - **T2** — `CI=true pnpm check` verde, verificado por el orquestador además del writer:
   **188 archivos de test / 1883 tests pasando** (base: 186 / 1877, +6). eslint
   `0 errors, 3 warnings` (los mismos 3 preexistentes). prettier limpio.
-  - Gap 1: `.capy-switch input:focus-visible + .capy-switch__track` en `suave.css:2012`,
-    copiando el patrón de `.capy-check`. Orden del DOM verificado en el `.tsx` antes de
+  - Gap 1: `.kapiuara-switch input:focus-visible + .kapiuara-switch__track` en `suave.css:2012`,
+    copiando el patrón de `.kapiuara-check`. Orden del DOM verificado en el `.tsx` antes de
     usar el selector de hermano adyacente.
-  - Gap 2: anillos tematizados en `.capy-menu__item` (~914) y `.capy-ctxmenu__item`
-    standalone (~994) con `outline-offset: -2px` (como `.capy-acct__item`), y en
-    `.capy-tour__x` + `.capy-tour__foot .capy-btn` (~2546) con offset positivo. La regla
+  - Gap 2: anillos tematizados en `.kapiuara-menu__item` (~914) y `.kapiuara-ctxmenu__item`
+    standalone (~994) con `outline-offset: -2px` (como `.kapiuara-acct__item`), y en
+    `.kapiuara-tour__x` + `.kapiuara-tour__foot .kapiuara-btn` (~2546) con offset positivo. La regla
     de MenuButton en `overlays.css:130` quedó intacta y sigue ganando por especificidad.
     Sin reset genérico de `button:focus-visible`.
-  - Gap 3: `CapyContextMenuLabels` + `DEFAULT_CONTEXT_MENU_LABELS` + clave `contextMenu`
+  - Gap 3: `KapiuaraContextMenuLabels` + `DEFAULT_CONTEXT_MENU_LABELS` + clave `contextMenu`
     en el registry; `aria-label={ariaLabel ?? tx.menu}`. Sin inventar prop `ariaLabel`.
   - Gap 4: Escape se consume en el `onKeyDown` del contenedor (`preventDefault` +
-    `stopPropagation`) en `CapyAccountMenu` y `CapyTour`; el listener de `document`
+    `stopPropagation`) en `KapiuaraAccountMenu` y `KapiuaraTour`; el listener de `document`
     queda para el Escape con el foco afuera y ahora también hace `preventDefault`.
-  - Tests nuevos: `CapySwitch.test.tsx` (tenía 0, ahora con `axe`), 2 casos en
-    `CapyContextMenu.test.tsx`, y `overlayStacking.test.tsx`.
+  - Tests nuevos: `KapiuaraSwitch.test.tsx` (tenía 0, ahora con `axe`), 2 casos en
+    `KapiuaraContextMenu.test.tsx`, y `overlayStacking.test.tsx`.
   - **Límites de la prueba, declarados:** el caso del menú de cuenta dentro de un
-    `CapyModal` **falla sin el arreglo**, así que es guarda de regresión real. El del
+    `KapiuaraModal` **falla sin el arreglo**, así que es guarda de regresión real. El del
     tour **pasa igual sin el arreglo** (el popover se portalea fuera del `<dialog>` y el
     `closest("dialog")` del polyfill de jsdom no lo ve): queda como smoke test y está
     comentado como tal en el archivo. jsdom no computa `:focus-visible`, así que el
@@ -167,13 +167,13 @@ repo; pasaba antes de empezar esta feature.
 - **T3** — `CI=true pnpm check` verde, verificado por el orquestador: **188 archivos /
   1897 tests** (base 188 / 1883, +14). eslint `0 errors, 3 warnings` (los mismos 3).
   prettier limpio.
-  - Bug 1: `CapyContextMenu.tsx:118` usa `estimateMenuHeight(items)`, función pura
+  - Bug 1: `KapiuaraContextMenu.tsx:118` usa `estimateMenuHeight(items)`, función pura
     exportada en `menuButtonLogic.ts` con constante por tipo de ítem (ítem 40,
     separador 9 = 1px + 2×4px, header 26, padding 14). El alto del header es una
     aproximación declarada: el `line-height` no está en el CSS. Es un *estimate* y
     `usePlacement` re-mide igual, así que la aproximación es aceptable acá.
   - Bug 2: `key={it.label}` → `` key={`m${i}`} `` (`:155`), al estilo de `s${i}`/`h${i}`.
-    `CapyMenuItem` no tiene `id`, así que no había clave estable que preferir.
+    `KapiuaraMenuItem` no tiene `id`, así que no había clave estable que preferir.
   - Bug 3: `photoFlyStyle` recibe `thumbRadius` (default `PHOTO_PILL_RADIUS` = 999) y
     sigue sin tocar el DOM; el componente lee el radio computado al abrir.
     `parseThumbRadius` (pura) resuelve px y porcentajes y cae a 999 si no puede leer.
@@ -181,11 +181,11 @@ repo; pasaba antes de empezar esta feature.
     (helper del repo) y sólo actualiza si el rect cambió (`sameRect`), así que no
     re-renderiza ni dispara la transición de apertura, y no toca la máquina de estados.
   - **Los 3 items "verify-first" ya estaban cerrados, no se tocó código que funciona:**
-    `CapySelect` multi re-mide porque el ancla es `wrapRef` (el contenedor que crece con
+    `KapiuaraSelect` multi re-mide porque el ancla es `wrapRef` (el contenedor que crece con
     los chips) y `usePlacement.ts:109-110` lo observa con `ResizeObserver`, más un
-    `useLayoutEffect` que llama a `updateMenu()`. `CapyAutocomplete` no tiene flash
+    `useLayoutEffect` que llama a `updateMenu()`. `KapiuaraAutocomplete` no tiene flash
     porque `hideUntilPlaced` vale `true` por defecto (`usePlacement.ts:58`).
-    `CapyDatePicker` ya filtra con `focusLeaves` (`:182-183`) y sincroniza el valor
+    `KapiuaraDatePicker` ya filtra con `focusLeaves` (`:182-183`) y sincroniza el valor
     controlado en render con `syncedKey`/`syncedMode` (~`:107-115`).
   - **Mutación verificada por el orquestador:** con `key={it.label}` restaurada, el test
     "dos ítems con la misma etiqueta no chocan de key" **falla** (React avisa
@@ -196,20 +196,20 @@ repo; pasaba antes de empezar esta feature.
 - **T3** — commit `0e2bce7` (8 archivos).
 - **T4** — ruta: inline (4 ediciones de una línea + 3 props). `CI=true pnpm check` verde:
   **188 archivos / 1897 tests**, eslint `0 errors, 3 warnings`, prettier limpio.
-  - Easing de movimiento: los 4 sitios reales pasan a `var(--capy-ease)`
+  - Easing de movimiento: los 4 sitios reales pasan a `var(--kapiuara-ease)`
     (`feedback.css:182` ancho de la barra de progreso, `navigation.css:277` y `:469`
-    chevrons de accordion y panelgroup, `CapySelect.css:171` caret). Queda **cero**
+    chevrons de accordion y panelgroup, `KapiuaraSelect.css:171` caret). Queda **cero**
     movimiento con keyword crudo. Los 43 restantes son fades/opacidad y se dejan como
     están porque `CLAUDE.md` los acepta explícitamente — el doc original pedía "~40
     sitios", que habría roto la convención.
-  - `CapyUnsavedBar` y `CapyBulkBar`: sus `CapyButton` pasan a `size="sm"` (el footer se
+  - `KapiuaraUnsavedBar` y `KapiuaraBulkBar`: sus `KapiuaraButton` pasan a `size="sm"` (el footer se
     veía gigante contra la app real). Prettier reacomodó la línea del botón primario.
   - **Ya estaban cerrados, nada que hacer:** sombras y scrims (0 `box-shadow` con
     `rgba()` literal, todo tokenizado), hex sueltos (0 matches de `#6f6c87` y
-    `#e4e0f3`), roving tabindex de `CapySegmented` (`:129`, con `radiogroup`/`radio` y
+    `#e4e0f3`), roving tabindex de `KapiuaraSegmented` (`:129`, con `radiogroup`/`radio` y
     flechas), y la "regla muerta de reduced-motion" de PhotoView (no existe: no hay
-    `CapyPhotoView.css`, los estilos viven en `suave.css:2740-2768` y el movimiento ya
-    usa `var(--capy-ease)`).
+    `KapiuaraPhotoView.css`, los estilos viven en `suave.css:2740-2768` y el movimiento ya
+    usa `var(--kapiuara-ease)`).
   - **Check pendiente declarado:** bajar las barras a `sm` cambia píxeles, así que la
     regresión visual va a diferir. No se regeneraron baselines: `CLAUDE.md` exige
     hacerlo **sólo dentro de la imagen fijada de Playwright** (`visual/run.sh`), no con
@@ -229,14 +229,14 @@ repo; pasaba antes de empezar esta feature.
     `onViewportChange` + `ResizeObserver` (elemento e hijos directos); primera medición
     sincrónica en `useLayoutEffect`. Scroll programático suave salvo
     `prefersReducedMotion(el)` o `instant`.
-  - `CapyScrollArea`: raíz wrapper + viewport interno con `tabIndex=0`; fade por
-    `mask-image` compartido (`.capy-fade-x`/`.capy-fade-y`) manejado con
+  - `KapiuaraScrollArea`: raíz wrapper + viewport interno con `tabIndex=0`; fade por
+    `mask-image` compartido (`.kapiuara-fade-x`/`.kapiuara-fade-y`) manejado con
     `data-edge-start`/`data-edge-end`; botones de paginado transparentes sólo del lado
     que tiene más, con `aria-label` desde el registry (clave `scrollArea`) y
     `tabIndex=-1` porque el viewport ya scrollea con flechas.
-  - Tokens nuevos: `--capy-scroll-fade: 32px` y `--capy-mask-opaque: #000` (la máscara
+  - Tokens nuevos: `--kapiuara-scroll-fade: 32px` y `--kapiuara-mask-opaque: #000` (la máscara
     sólo usa alpha, así que no lleva override oscuro).
-  - `CapyTabs`: la tablist es el scroller, así que un callback ref alimenta el container
+  - `KapiuaraTabs`: la tablist es el scroller, así que un callback ref alimenta el container
     de `useSlidingIndicator` **y** el ref de scroll; el motor del indicador y su CSS
     quedaron intactos. `reveal` del tab activo en layout effect, primera vez instantáneo.
     `tabs` queda fuera de las deps a propósito: con un array inline, la lista volvía
@@ -263,17 +263,17 @@ repo; pasaba antes de empezar esta feature.
     animación que esperar o `prefersReducedMotion(el)` es true, cierra en el mismo
     commit. Por eso las aserciones de "desaparece ya" siguen siendo válidas. El
     presupuesto de tests del brief nunca entró en juego.
-  - Con salida: `CapyModal`, `CapyConfirm` (envuelve a Modal), `CapySplitModal`,
-    `CapyPopover` (queda porteado y posicionado mientras cierra; `usePlacement` recibe
-    `present` en vez de `open`) y `CapyAccountMenu` (el menú va a `inert` y el backdrop a
+  - Con salida: `KapiuaraModal`, `KapiuaraConfirm` (envuelve a Modal), `KapiuaraSplitModal`,
+    `KapiuaraPopover` (queda porteado y posicionado mientras cierra; `usePlacement` recibe
+    `present` en vez de `open`) y `KapiuaraAccountMenu` (el menú va a `inert` y el backdrop a
     `pointer-events: none`; la lógica de Escape de `771dc97` quedó intacta y
     `overlayStacking.test.tsx` pasa).
-  - CSS: `@keyframes capy-fade-out` en `suave.css` y `capy-popover-out` en
-    `CapyPopover.css`, los dos con `var(--capy-dur-fast)` + `ease-in` (fade, keyword
+  - CSS: `@keyframes kapiuara-fade-out` en `suave.css` y `kapiuara-popover-out` en
+    `KapiuaraPopover.css`, los dos con `var(--kapiuara-dur-fast)` + `ease-in` (fade, keyword
     permitido). Ninguna prop pública cambió de firma.
   - **Sin salida a propósito, declarado:** los diálogos imperativos
-    (`capyConfirm`/`capyAlert` vía `CapyDialogHost`), porque el host desmonta el diálogo
-    apenas se resuelve el store y `CapyConfirm` nunca ve `open=false` — arreglarlo es
+    (`kapiuaraConfirm`/`kapiuaraAlert` vía `KapiuaraDialogHost`), porque el host desmonta el diálogo
+    apenas se resuelve el store y `KapiuaraConfirm` nunca ve `open=false` — arreglarlo es
     otro cambio. `LoadingDialog`, que es bloqueante. Y no se tocó `useNativeDialog`: el
     `<dialog>` queda en la top layer durante la salida y el foco vuelve al disparador al
     final en vez de al principio.

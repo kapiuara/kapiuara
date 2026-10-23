@@ -14,24 +14,24 @@ describe("resolveOpen", () => {
 
 describe("panelGroupClasses", () => {
   it("cerrado: sólo la clase base", () => {
-    expect(panelGroupClasses({ open: false })).toBe("capy-panelgroup");
+    expect(panelGroupClasses({ open: false })).toBe("kapiuara-panelgroup");
   });
   it("abierto agrega el modificador", () => {
-    expect(panelGroupClasses({ open: true })).toBe("capy-panelgroup capy-panelgroup--open");
+    expect(panelGroupClasses({ open: true })).toBe("kapiuara-panelgroup kapiuara-panelgroup--open");
   });
   it("deshabilitado agrega el modificador", () => {
     expect(panelGroupClasses({ open: false, disabled: true })).toBe(
-      "capy-panelgroup capy-panelgroup--disabled"
+      "kapiuara-panelgroup kapiuara-panelgroup--disabled"
     );
   });
   it("combina estados y respeta className al final", () => {
     expect(panelGroupClasses({ open: true, disabled: true, className: "extra" })).toBe(
-      "capy-panelgroup capy-panelgroup--open capy-panelgroup--disabled extra"
+      "kapiuara-panelgroup kapiuara-panelgroup--open kapiuara-panelgroup--disabled extra"
     );
   });
   it("ignora className vacío o indefinido", () => {
-    expect(panelGroupClasses({ open: false, className: "" })).toBe("capy-panelgroup");
-    expect(panelGroupClasses({ open: false, className: undefined })).toBe("capy-panelgroup");
+    expect(panelGroupClasses({ open: false, className: "" })).toBe("kapiuara-panelgroup");
+    expect(panelGroupClasses({ open: false, className: undefined })).toBe("kapiuara-panelgroup");
   });
 });
 

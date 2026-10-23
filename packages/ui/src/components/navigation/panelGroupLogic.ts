@@ -1,4 +1,4 @@
-// Lógica pura de CapyPanelGroup (sin React): se testea acá, no en el markup.
+// Lógica pura de KapiuaraPanelGroup (sin React): se testea acá, no en el markup.
 
 /** Tope visual del contador: por encima se muestra "999+". */
 export const PANEL_GROUP_COUNT_MAX = 999;
@@ -17,7 +17,12 @@ export const panelGroupClasses = ({
   disabled?: boolean | undefined;
   className?: string | undefined;
 }): string =>
-  ["capy-panelgroup", open && "capy-panelgroup--open", disabled && "capy-panelgroup--disabled", className]
+  [
+    "kapiuara-panelgroup",
+    open && "kapiuara-panelgroup--open",
+    disabled && "kapiuara-panelgroup--disabled",
+    className
+  ]
     .filter(Boolean)
     .join(" ");
 

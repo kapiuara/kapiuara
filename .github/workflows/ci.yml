@@ -21,7 +21,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
-      - run: pnpm --filter @capy/ui build:demo
+      - run: pnpm --filter @kapiuara/ui build:demo
 
       # Repo privado: sin Pages. El demo compilado queda como artefacto del workflow.
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
@@ -31,7 +31,7 @@ jobs:
           retention-days: 14
 
   # Regresión visual del catálogo (ver CLAUDE.md, "Flujo de trabajo"): misma imagen que
-  # `pnpm --filter @capy/ui test:visual` en local, así las baselines coinciden.
+  # `pnpm --filter @kapiuara/ui test:visual` en local, así las baselines coinciden.
   visual:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -46,7 +46,7 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
       # Dentro de la imagen, visual/run.sh corre Playwright directo (build:demo + vite preview).
-      - run: pnpm --filter @capy/ui test:visual
+      - run: pnpm --filter @kapiuara/ui test:visual
 
       - if: failure()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2

@@ -1,53 +1,62 @@
 // Layout · shell composable (rail y panel OPCIONALES) y piezas del panel contextual.
-export { CapyShell } from "./CapyShell";
-export type { CapyShellProps } from "./CapyShell";
-export { CapyRail, DEFAULT_RAIL_LABELS } from "./CapyRail";
+export { KapiuaraShell } from "./KapiuaraShell";
+export type { KapiuaraShellProps } from "./KapiuaraShell";
+export { KapiuaraRail, DEFAULT_RAIL_LABELS } from "./KapiuaraRail";
 export type {
-  CapyRailItem,
-  CapyRailLabels,
-  CapyRailProps,
-  CapyRailEntry,
-  CapyRailPinned,
-  CapyRailSeparator,
-  CapyRailVariant,
-  CapyRailZone
-} from "./CapyRail";
-export { CapyContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./CapyContextSlot";
-export type { CapyContextSlotProps, CapyContextSlotLabels } from "./CapyContextSlot";
+  KapiuaraRailItem,
+  KapiuaraRailLabels,
+  KapiuaraRailProps,
+  KapiuaraRailEntry,
+  KapiuaraRailPinned,
+  KapiuaraRailSeparator,
+  KapiuaraRailVariant,
+  KapiuaraRailZone
+} from "./KapiuaraRail";
+export { KapiuaraContextSlot, DEFAULT_CONTEXT_SLOT_LABELS } from "./KapiuaraContextSlot";
+export type { KapiuaraContextSlotProps, KapiuaraContextSlotLabels } from "./KapiuaraContextSlot";
 export {
-  CapyPanelDivider,
-  CapyPanelHint,
-  CapyPanelItem,
-  CapyPanelLabel,
-  CapyPanelList
-} from "./CapyPanelParts";
-export type { CapyPanelItemProps } from "./CapyPanelParts";
-export { CapyCard, CapyCardBody, CapyCardFooter, CapyCardHeader } from "./CapyCard";
-export type { CapyCardHeaderProps, CapyCardProps } from "./CapyCard";
+  KapiuaraPanelDivider,
+  KapiuaraPanelHint,
+  KapiuaraPanelItem,
+  KapiuaraPanelLabel,
+  KapiuaraPanelList
+} from "./KapiuaraPanelParts";
+export type { KapiuaraPanelItemProps } from "./KapiuaraPanelParts";
+export { KapiuaraCard, KapiuaraCardBody, KapiuaraCardFooter, KapiuaraCardHeader } from "./KapiuaraCard";
+export type { KapiuaraCardHeaderProps, KapiuaraCardProps } from "./KapiuaraCard";
 export { cardClasses, hasCardHeader } from "./cardLogic";
-export { CapyDivider, dividerClasses } from "./CapyDivider";
-export type { CapyDividerOrientation, CapyDividerProps } from "./CapyDivider";
-export { CapyAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./CapyAccountMenu";
-export type { CapyAccountMenuProps, CapyAccountMenuUser, CapyAccountMenuLabels } from "./CapyAccountMenu";
-export { CapyNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./CapyNotificationBell";
+export { KapiuaraDivider, dividerClasses } from "./KapiuaraDivider";
+export type { KapiuaraDividerOrientation, KapiuaraDividerProps } from "./KapiuaraDivider";
+export { KapiuaraAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiuaraAccountMenu";
 export type {
-  CapyNotification,
-  CapyNotificationBellLabels,
-  CapyNotificationBellProps
-} from "./CapyNotificationBell";
+  KapiuaraAccountMenuProps,
+  KapiuaraAccountMenuUser,
+  KapiuaraAccountMenuLabels
+} from "./KapiuaraAccountMenu";
+export { KapiuaraNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiuaraNotificationBell";
+export type {
+  KapiuaraNotification,
+  KapiuaraNotificationBellLabels,
+  KapiuaraNotificationBellProps
+} from "./KapiuaraNotificationBell";
 export { NOTIFICATION_BELL_PLACEMENT, bellTriggerLabel } from "./notificationBellLogic";
-export { CapyAccessCard } from "./CapyAccessCard";
-export type { CapyAccessCardProps } from "./CapyAccessCard";
+export { KapiuaraAccessCard } from "./KapiuaraAccessCard";
+export type { KapiuaraAccessCardProps } from "./KapiuaraAccessCard";
 export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";
-export type { CapyAccessCardTone, CapyAccessCardAffordance } from "./accessCardLogic";
-export { CapyStack } from "./CapyStack";
-export type { CapyStackProps } from "./CapyStack";
-export { CapyCluster } from "./CapyCluster";
-export type { CapyClusterProps } from "./CapyCluster";
-export { CapyGrid } from "./CapyGrid";
-export type { CapyGridProps } from "./CapyGrid";
-export type { CapyGap, CapyAlign, CapyClusterAlign, CapyClusterJustify } from "./layoutPrimitives";
-export { CapyPageHeader } from "./CapyPageHeader";
-export type { CapyPageHeaderProps } from "./CapyPageHeader";
-export { CapyScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./CapyScrollArea";
-export type { CapyScrollAreaLabels, CapyScrollAreaProps } from "./CapyScrollArea";
+export type { KapiuaraAccessCardTone, KapiuaraAccessCardAffordance } from "./accessCardLogic";
+export { KapiuaraStack } from "./KapiuaraStack";
+export type { KapiuaraStackProps } from "./KapiuaraStack";
+export { KapiuaraCluster } from "./KapiuaraCluster";
+export type { KapiuaraClusterProps } from "./KapiuaraCluster";
+export { KapiuaraGrid } from "./KapiuaraGrid";
+export type { KapiuaraGridProps } from "./KapiuaraGrid";
+export type {
+  KapiuaraGap,
+  KapiuaraAlign,
+  KapiuaraClusterAlign,
+  KapiuaraClusterJustify
+} from "./layoutPrimitives";
+export { KapiuaraPageHeader } from "./KapiuaraPageHeader";
+export type { KapiuaraPageHeaderProps } from "./KapiuaraPageHeader";
+export { KapiuaraScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./KapiuaraScrollArea";
+export type { KapiuaraScrollAreaLabels, KapiuaraScrollAreaProps } from "./KapiuaraScrollArea";

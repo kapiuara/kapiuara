@@ -1,0 +1,351 @@
+/* Offcanvas Suave sobre <dialog> nativo.
+   Estructura:  dialog.kapiuara-offc (cascarón a pantalla completa, recibe el click de fondo)
+                  └ .kapiuara-offc__panel (la tarjeta flotante que se desliza)
+   Anima SÓLO transform y opacity. La salida corre con data-state="closed" y el
+   componente espera `transitionend` del panel antes de desmontar. */
+
+.kapiuara-offc {
+  --kapiuara-offc-gap: 10px;
+  /* Movimiento derivado de la fuente de verdad compartida (ya no hay tokens propios). */
+  --kapiuara-offc-ease: var(--kapiuara-ease);
+  --kapiuara-offc-dur-in: var(--kapiuara-dur-slow);
+  --kapiuara-offc-dur-out: var(--kapiuara-dur-base);
+  --kapiuara-offc-scrim: var(--kapiuara-scrim);
+  --kapiuara-offc-scrim-nested: var(--kapiuara-scrim-soft);
+
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+}
+
+.kapiuara-offc[open] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.kapiuara-offc:focus {
+  outline: none;
+}
+
+/* Mientras sale no recibe clicks (evita doble cierre). */
+.kapiuara-offc[data-state="closed"] {
+  pointer-events: none;
+}
+
+/* ---- scrim (::backdrop nativo; el hijo oscurece menos para no "ahogar" el stack) ---- */
+.kapiuara-offc::backdrop {
+  /* Fallback literal: motores sin herencia de custom properties en ::backdrop. */
+  background: var(--kapiuara-offc-scrim, rgba(42, 39, 64, 0.42));
+  opacity: 0;
+  transition: opacity var(--kapiuara-offc-dur-in, var(--kapiuara-dur-slow)) ease;
+}
+.kapiuara-offc[data-state="open"]::backdrop {
+  opacity: 1;
+}
+.kapiuara-offc[data-state="closed"]::backdrop {
+  transition-duration: var(--kapiuara-offc-dur-out, var(--kapiuara-dur-base));
+}
+.kapiuara-offc:not([data-level="0"])::backdrop {
+  background: var(--kapiuara-offc-scrim-nested, rgba(42, 39, 64, 0.2));
+}
+
+/* ---- tarjeta ---- */
+.kapiuara-offc__panel {
+  --kapiuara-offc-enter-x: 0px;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: min(var(--kapiuara-offc-width, 520px), calc(100% - 2 * var(--kapiuara-offc-gap)));
+  margin: var(--kapiuara-offc-gap);
+  background: var(--kapiuara-card);
+  border-radius: var(--kapiuara-radius);
+  box-shadow: var(--kapiuara-shadow-offcanvas);
+  overflow: hidden;
+
+  /* desliza desde la derecha + empuje por nivel (variables inyectadas por el componente) */
+  transform: translateX(var(--kapiuara-offc-enter-x)) translateX(var(--kapiuara-offc-push-x, 0px))
+    scale(var(--kapiuara-offc-push-s, 1));
+  transform-origin: left center;
+  transition:
+    transform var(--kapiuara-offc-dur-in) var(--kapiuara-offc-ease),
+    opacity var(--kapiuara-offc-dur-in) linear;
+  will-change: transform, opacity;
+}
+
+.kapiuara-offc[data-state="closed"] .kapiuara-offc__panel {
+  --kapiuara-offc-enter-x: calc(100% + 2 * var(--kapiuara-offc-gap) + 16px);
+  opacity: 0;
+  transition-duration: var(--kapiuara-offc-dur-out);
+}
+.kapiuara-offc[data-state="open"] .kapiuara-offc__panel {
+  opacity: 1;
+}
+
+/* ---- lados (data-side; el default "right" no emite atributo y usa las reglas de arriba) ----
+   left:       espejo de right (ancla izquierda, entra por -X). `width` manda.
+   top/bottom: ancho completo menos márgenes, entra por Y. `height` manda (--kapiuara-offc-height).
+   Sin empuje vertical: el componente fuerza push-x = 0 y push-s = 1 en top/bottom. */
+.kapiuara-offc[data-side="left"][open] {
+  justify-content: flex-start;
+}
+.kapiuara-offc[data-side="left"] .kapiuara-offc__panel {
+  transform-origin: right center;
+}
+.kapiuara-offc[data-side="left"][data-state="closed"] .kapiuara-offc__panel {
+  --kapiuara-offc-enter-x: calc(-1 * (100% + 2 * var(--kapiuara-offc-gap) + 16px));
+}
+
+.kapiuara-offc[data-side="top"][open],
+.kapiuara-offc[data-side="bottom"][open] {
+  flex-direction: column;
+  align-items: stretch;
+}
+.kapiuara-offc[data-side="top"][open] {
+  justify-content: flex-start;
+}
+.kapiuara-offc[data-side="bottom"][open] {
+  justify-content: flex-end;
+}
+.kapiuara-offc[data-side="top"] .kapiuara-offc__panel,
+.kapiuara-offc[data-side="bottom"] .kapiuara-offc__panel {
+  --kapiuara-offc-enter-y: 0px;
+  width: calc(100% - 2 * var(--kapiuara-offc-gap));
+  height: min(var(--kapiuara-offc-height, 60vh), calc(100% - 2 * var(--kapiuara-offc-gap)));
+  transform: translateY(var(--kapiuara-offc-enter-y));
+}
+.kapiuara-offc[data-side="top"] .kapiuara-offc__panel {
+  transform-origin: center bottom;
+}
+.kapiuara-offc[data-side="bottom"] .kapiuara-offc__panel {
+  transform-origin: center top;
+}
+.kapiuara-offc[data-side="top"][data-state="closed"] .kapiuara-offc__panel {
+  --kapiuara-offc-enter-y: calc(-1 * (100% + 2 * var(--kapiuara-offc-gap) + 16px));
+}
+.kapiuara-offc[data-side="bottom"][data-state="closed"] .kapiuara-offc__panel {
+  --kapiuara-offc-enter-y: calc(100% + 2 * var(--kapiuara-offc-gap) + 16px);
+}
+
+/* ---- zonas ---- */
+.kapiuara-offc__head {
+  padding: var(--kapiuara-space-9) var(--kapiuara-space-11);
+  border-bottom: 1px solid var(--kapiuara-divider);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kapiuara-space-6);
+  flex: none;
+}
+.kapiuara-offc__body {
+  padding: var(--kapiuara-space-9) var(--kapiuara-space-11);
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapiuara-space-6);
+}
+.kapiuara-offc__foot {
+  padding: var(--kapiuara-space-7) var(--kapiuara-space-11);
+  border-top: 1px solid var(--kapiuara-divider);
+  background: var(--kapiuara-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kapiuara-space-6);
+  flex: none;
+}
+
+/* ---- companion (panel acoplado junto al drawer, mismo <dialog>) ----
+   .kapiuara-offc__dock envuelve siempre al panel principal (así nunca cambia de padre y no se
+   remonta). Sin companion es `display: contents`: el layout queda idéntico al de antes.
+   Con companion es una fila flex pegada al borde: right = [companion | main],
+   left = [main | companion]. Ambos a alto completo, cada uno con su scroll. */
+.kapiuara-offc__dock {
+  display: contents;
+}
+.kapiuara-offc__dock--companion {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  /* El hueco entre tarjetas cuenta como fondo: el click pasa al <dialog>. */
+  pointer-events: none;
+}
+.kapiuara-offc__dock--companion > * {
+  pointer-events: auto;
+}
+.kapiuara-offc__dock--companion > .kapiuara-offc__panel {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.kapiuara-offc__dock--companion > .kapiuara-offc__panel:not(.kapiuara-offc__companion) {
+  width: var(--kapiuara-offc-width, 520px);
+}
+.kapiuara-offc__companion {
+  --kapiuara-offc-companion-from: calc(100% + var(--kapiuara-offc-gap));
+  width: var(--kapiuara-offc-companion-w, 400px);
+  /* El hueco entre tarjetas es una sola vez el gap (el del panel principal). */
+  margin-right: 0;
+  transform-origin: center;
+  animation: kapiuara-offc-companion-in var(--kapiuara-offc-dur-in) var(--kapiuara-offc-ease) both;
+}
+.kapiuara-offc[data-side="left"] .kapiuara-offc__companion {
+  --kapiuara-offc-companion-from: calc(-1 * (100% + var(--kapiuara-offc-gap)));
+  margin-right: var(--kapiuara-offc-gap);
+  margin-left: 0;
+}
+@keyframes kapiuara-offc-companion-in {
+  from {
+    transform: translateX(var(--kapiuara-offc-companion-from));
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Angosto: columna, companion arriba, cada tarjeta con su scroll; nunca desborda. */
+@media (max-width: 900px) {
+  .kapiuara-offc__dock--companion {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-height: 100%;
+  }
+  .kapiuara-offc__dock--companion > .kapiuara-offc__panel,
+  .kapiuara-offc__dock--companion > .kapiuara-offc__panel:not(.kapiuara-offc__companion) {
+    width: calc(100% - 2 * var(--kapiuara-offc-gap));
+  }
+  .kapiuara-offc__dock--companion > .kapiuara-offc__companion {
+    order: -1;
+    margin: var(--kapiuara-offc-gap) var(--kapiuara-offc-gap) 0;
+    max-height: 38%;
+    --kapiuara-offc-companion-from: 0px;
+  }
+  .kapiuara-offc__dock--companion > .kapiuara-offc__panel:not(.kapiuara-offc__companion) {
+    flex: 1 1 auto;
+  }
+  .kapiuara-offc__companion {
+    animation-name: kapiuara-offc-companion-in-y;
+  }
+}
+@keyframes kapiuara-offc-companion-in-y {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara-offc__companion {
+    animation: none;
+  }
+}
+
+/* ---- mobile: casi todo el ancho, siempre a 10px de los bordes ---- */
+@media (max-width: 768px) {
+  .kapiuara-offc__panel {
+    width: calc(100% - 2 * var(--kapiuara-offc-gap));
+  }
+}
+
+/* Movimiento reducido (SO o toggle in-app): las duraciones colapsan, así también lo hace
+   el cálculo de `maxTransitionMs` que espera el cierre. */
+@media (prefers-reduced-motion: reduce) {
+  .kapiuara-offc,
+  .kapiuara-offc__panel {
+    --kapiuara-offc-dur-in: 0.01ms;
+    --kapiuara-offc-dur-out: 0.01ms;
+  }
+  .kapiuara-offc::backdrop,
+  .kapiuara-offc[data-state="closed"]::backdrop {
+    transition-duration: 0.01ms;
+  }
+}
+.kapiuara-suave[data-motion="reduced"] .kapiuara-offc,
+.kapiuara-suave[data-motion="reduced"] .kapiuara-offc__panel {
+  --kapiuara-offc-dur-in: 0.01ms;
+  --kapiuara-offc-dur-out: 0.01ms;
+}
+.kapiuara-suave[data-motion="reduced"] .kapiuara-offc::backdrop,
+.kapiuara-suave[data-motion="reduced"] .kapiuara-offc[data-state="closed"]::backdrop {
+  transition-duration: 0.01ms;
+}
+
+/* ---- redimensionable: tirador en el borde INTERNO del panel principal ----
+   right => borde izquierdo; left => borde derecho. Mientras se arrastra no hay transición. */
+.kapiuara-offc__panel {
+  position: relative;
+}
+.kapiuara-offc__resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.kapiuara-offc[data-side="left"] .kapiuara-offc__resize {
+  left: auto;
+  right: 0;
+}
+.kapiuara-offc__resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 2px;
+  background: var(--kapiuara-divider);
+  opacity: 0;
+  transition: opacity var(--kapiuara-dur-fast) ease;
+}
+.kapiuara-offc[data-side="left"] .kapiuara-offc__resize::after {
+  left: auto;
+  right: 3px;
+}
+.kapiuara-offc__resize:hover::after,
+.kapiuara-offc__resize:focus-visible::after,
+.kapiuara-offc.is-resizing .kapiuara-offc__resize::after {
+  opacity: 1;
+}
+.kapiuara-offc__resize:focus-visible::after {
+  background: currentColor;
+}
+.kapiuara-offc.is-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+.kapiuara-offc.is-resizing .kapiuara-offc__panel {
+  transition: none;
+}
+@media (max-width: 768px) {
+  .kapiuara-offc__resize {
+    display: none;
+  }
+}

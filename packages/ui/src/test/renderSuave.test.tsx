@@ -1,21 +1,21 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { useCapyTheme } from "../hooks/useCapyTheme";
+import { useKapiuaraTheme } from "../hooks/useKapiuaraTheme";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { axe } from "./axe";
 import { setMediaMatches } from "./matchMedia";
 import { renderSuave } from "./renderSuave";
 
 describe("renderSuave (infra de tests DOM)", () => {
-  it("monta dentro de una raíz .capy-suave", () => {
+  it("monta dentro de una raíz .kapiuara-suave", () => {
     renderSuave(<button type="button">Hola</button>);
-    expect(screen.getByRole("button", { name: "Hola" }).closest(".capy-suave")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Hola" }).closest(".kapiuara-suave")).not.toBeNull();
   });
 
   it("withTheme provee el contexto del tema y data-theme en la raíz", async () => {
     const Probe = () => {
-      const { theme, toggle } = useCapyTheme();
+      const { theme, toggle } = useKapiuaraTheme();
       return (
         <button type="button" onClick={toggle}>
           {theme}
@@ -27,7 +27,7 @@ describe("renderSuave (infra de tests DOM)", () => {
     expect(button).toHaveTextContent("light");
     await user.click(button);
     expect(button).toHaveTextContent("dark");
-    expect(button.closest(".capy-suave")).toHaveAttribute("data-theme", "dark");
+    expect(button.closest(".kapiuara-suave")).toHaveAttribute("data-theme", "dark");
   });
 });
 

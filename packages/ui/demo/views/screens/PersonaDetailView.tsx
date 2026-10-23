@@ -1,6 +1,12 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ChevronLeft, Info } from "lucide-react";
-import { CapyButton, CapyConfirm, CapyIconButton, CapyModal, capyToast } from "@capy/ui";
+import {
+  KapiuaraButton,
+  KapiuaraConfirm,
+  KapiuaraIconButton,
+  KapiuaraModal,
+  kapiuaraToast
+} from "@kapiuara/ui";
 import type { PersonaDetalle, Tone } from "../mock/types";
 import { CarreraPanel } from "./CarreraPanel";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
@@ -30,8 +36,8 @@ const PanelCard = ({
   className?: string;
   children: ReactNode;
 }) => (
-  <div className={`capy-card capy-panelcard ${className}`.trim()}>
-    <div className="capy-panelcard__head">
+  <div className={`kapiuara-card kapiuara-panelcard ${className}`.trim()}>
+    <div className="kapiuara-panelcard__head">
       <span>{title}</span>
       {badge && <Pill tone={badge.tone}>{badge.text}</Pill>}
       {action}
@@ -53,7 +59,7 @@ const Divided = <T,>({
   <div className={`scr__list${tight ? " scr__list--tight" : ""}`}>
     {items.map((it, i) => (
       <Fragment key={i}>
-        {i > 0 && <div className="capy-divider" />}
+        {i > 0 && <div className="kapiuara-divider" />}
         {render(it)}
       </Fragment>
     ))}
@@ -61,14 +67,14 @@ const Divided = <T,>({
 );
 
 const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => void }) => (
-  <div className="capy-grid2x2">
+  <div className="kapiuara-grid2x2">
     <PanelCard title="Materias en curso" badge={{ tone: "primary", text: String(d.materiasEnCurso.length) }}>
       <Divided
         items={d.materiasEnCurso}
         render={(m) => (
           <div>
-            <div className="capy-strong">{m.nombre}</div>
-            <div className="capy-muted">{m.detalle}</div>
+            <div className="kapiuara-strong">{m.nombre}</div>
+            <div className="kapiuara-muted">{m.detalle}</div>
           </div>
         )}
       />
@@ -77,10 +83,10 @@ const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => voi
       <Divided
         items={d.proximasMesas}
         render={(m) => (
-          <div className="capy-row">
+          <div className="kapiuara-row">
             <div>
-              <div className="capy-strong">{m.nombre}</div>
-              <div className="capy-muted">{m.fecha}</div>
+              <div className="kapiuara-strong">{m.nombre}</div>
+              <div className="kapiuara-muted">{m.fecha}</div>
             </div>
             <Pill tone={m.tone}>{m.estado}</Pill>
           </div>
@@ -90,7 +96,7 @@ const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => voi
     <PanelCard
       title="Últimas calificaciones"
       action={
-        <button type="button" className="capy-link" onClick={onHistorial}>
+        <button type="button" className="kapiuara-link" onClick={onHistorial}>
           Ver historial
         </button>
       }
@@ -99,8 +105,8 @@ const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => voi
         tight
         items={d.ultimasCalificaciones}
         render={(c) => (
-          <div className="capy-row">
-            <span className="capy-strong scr__fs13">{c.materia}</span>
+          <div className="kapiuara-row">
+            <span className="kapiuara-strong scr__fs13">{c.materia}</span>
             <span className={`scr__grade scr__grade--${c.tone}`}>
               <b>{c.nota}</b>
               <Pill tone={c.tone}>{c.estado}</Pill>
@@ -110,7 +116,7 @@ const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => voi
       />
     </PanelCard>
     <PanelCard title="Última actividad">
-      <div className="capy-stacklist capy-stacklist--muted scr__list--tight">
+      <div className="kapiuara-stacklist kapiuara-stacklist--muted scr__list--tight">
         {d.ultimaActividad.map((a) => (
           <div key={a}>{a}</div>
         ))}
@@ -122,42 +128,46 @@ const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => voi
 /** Celda "materia + subtítulo" de las tablas de inscripciones. */
 const TwoLine = ({ main, sub }: { main: string; sub: string }) => (
   <div>
-    <div className="capy-strong">{main}</div>
-    <div className="capy-muted scr__fs11">{sub}</div>
+    <div className="kapiuara-strong">{main}</div>
+    <div className="kapiuara-muted scr__fs11">{sub}</div>
   </div>
 );
 
 const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: string) => void }) => (
   <div className="scr-detail__stack">
     <div className="scr-detail__period">
-      <div className="capy-btn scr-detail__periodbtn">
-        <span className="capy-muted">Período</span>
+      <div className="kapiuara-btn scr-detail__periodbtn">
+        <span className="kapiuara-muted">Período</span>
         <span className="scr-detail__periodval">2026 · 2º cuat.</span>
       </div>
-      <span className="capy-muted">Para inscribir usá las acciones del panel de la carrera →</span>
+      <span className="kapiuara-muted">Para inscribir usá las acciones del panel de la carrera →</span>
     </div>
 
     <PanelCard
       title="Cursado · materias inscriptas"
       badge={{ tone: "primary", text: String(d.cursado.length) }}
     >
-      <div className="capy-tbl__head">
+      <div className="kapiuara-tbl__head">
         <span>Materia</span>
         <span>Comisión</span>
         <span>Horario</span>
         <span>Estado</span>
         <span />
       </div>
-      <div className="capy-tbl">
+      <div className="kapiuara-tbl">
         {d.cursado.map((c) => (
-          <div key={c.id} className="capy-tbl__row">
+          <div key={c.id} className="kapiuara-tbl__row">
             <TwoLine main={c.materia} sub={c.anio} />
-            <span className="capy-strong scr__fs13">{c.comision}</span>
-            <span className="capy-muted scr__fs13">{c.horario}</span>
+            <span className="kapiuara-strong scr__fs13">{c.comision}</span>
+            <span className="kapiuara-muted scr__fs13">{c.horario}</span>
             <span>
               <Pill tone={c.tone}>{c.estado}</Pill>
             </span>
-            <button type="button" className="capy-link scr-link--danger" onClick={() => onBaja(c.materia)}>
+            <button
+              type="button"
+              className="kapiuara-link scr-link--danger"
+              onClick={() => onBaja(c.materia)}
+            >
               Dar de baja
             </button>
           </div>
@@ -166,27 +176,27 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
     </PanelCard>
 
     <PanelCard title="Mesas de examen" badge={{ tone: "warning", text: String(d.mesas.length) }}>
-      <div className="capy-tbl__head">
+      <div className="kapiuara-tbl__head">
         <span>Materia</span>
         <span>Fecha</span>
         <span>Turno</span>
         <span>Estado</span>
         <span />
       </div>
-      <div className="capy-tbl">
+      <div className="kapiuara-tbl">
         {d.mesas.map((m) => (
-          <div key={m.id} className="capy-tbl__row">
+          <div key={m.id} className="kapiuara-tbl__row">
             <TwoLine main={m.materia} sub={m.tipo} />
-            <span className="capy-strong scr__fs13">{m.fecha}</span>
-            <span className="capy-muted scr__fs13">{m.turno}</span>
+            <span className="kapiuara-strong scr__fs13">{m.fecha}</span>
+            <span className="kapiuara-muted scr__fs13">{m.turno}</span>
             <span>
               <Pill tone={m.tone}>{m.estado}</Pill>
             </span>
             <button
               type="button"
-              className={`capy-link${m.accionDanger ? " scr-link--danger" : ""}`}
+              className={`kapiuara-link${m.accionDanger ? " scr-link--danger" : ""}`}
               onClick={() =>
-                m.accionDanger ? onBaja(m.materia) : capyToast.info(`${m.accion} ${m.materia} (demo)`)
+                m.accionDanger ? onBaja(m.materia) : kapiuaraToast.info(`${m.accion} ${m.materia} (demo)`)
               }
             >
               {m.accion}
@@ -204,12 +214,12 @@ const Historial = ({ d }: { d: PersonaDetalle }) => (
       {d.historial.map((e) => (
         <div key={e.fecha + e.texto} className="scr-tl__item">
           <div className="scr-tl__rail">
-            <span className={`capy-tl-dot scr-tl__dot--${e.tone}`} />
-            <span className="capy-tl-line" />
+            <span className={`kapiuara-tl-dot scr-tl__dot--${e.tone}`} />
+            <span className="kapiuara-tl-line" />
           </div>
           <div className="scr-tl__body">
-            <div className="capy-strong scr__fs135">{e.texto}</div>
-            <div className="capy-muted scr__fs115">{e.fecha}</div>
+            <div className="kapiuara-strong scr__fs135">{e.texto}</div>
+            <div className="kapiuara-muted scr__fs115">{e.fecha}</div>
           </div>
         </div>
       ))}
@@ -223,8 +233,8 @@ const PlanEstudio = ({ d }: { d: PersonaDetalle }) => (
       <PanelCard key={g.anio} title={g.anio} badge={{ tone: "primary", text: String(g.materias.length) }}>
         <div className="scr-plan__rows">
           {g.materias.map((m) => (
-            <div key={m.nombre} className="capy-row scr-plan__row">
-              <span className="capy-strong scr__fs135">{m.nombre}</span>
+            <div key={m.nombre} className="kapiuara-row scr-plan__row">
+              <span className="kapiuara-strong scr__fs135">{m.nombre}</span>
               <Pill tone={m.tone}>{m.estado}</Pill>
             </div>
           ))}
@@ -235,10 +245,10 @@ const PlanEstudio = ({ d }: { d: PersonaDetalle }) => (
 );
 
 const Kpi = ({ label, valor, nota, tone }: { label: string; valor: string; nota: string; tone?: Tone }) => (
-  <div className="capy-card scr-kpi">
-    <div className="capy-ct">{label}</div>
+  <div className="kapiuara-card scr-kpi">
+    <div className="kapiuara-ct">{label}</div>
     <div className={`scr-kpi__v${tone ? ` scr-tone--${tone}` : ""}`}>{valor}</div>
-    <div className="capy-muted">{nota}</div>
+    <div className="kapiuara-muted">{nota}</div>
   </div>
 );
 
@@ -254,29 +264,29 @@ const Aranceles = ({ d }: { d: PersonaDetalle }) => {
       <PanelCard
         title="Cuotas 2026"
         action={
-          <button type="button" className="capy-link">
+          <button type="button" className="kapiuara-link">
             Descargar cuenta cte.
           </button>
         }
       >
-        <div className="capy-tbl__head scr-cols--cuotas">
+        <div className="kapiuara-tbl__head scr-cols--cuotas">
           <span>Concepto</span>
           <span>Vencimiento</span>
           <span>Importe</span>
           <span>Estado</span>
           <span />
         </div>
-        <div className="capy-tbl">
+        <div className="kapiuara-tbl">
           {a.cuotas.map((c) => (
-            <div key={c.concepto} className="capy-tbl__row scr-cols--cuotas">
-              <span className="capy-strong">{c.concepto}</span>
-              <span className="capy-muted scr__fs13">{c.vto}</span>
-              <span className="capy-strong scr__fs13">{c.importe}</span>
+            <div key={c.concepto} className="kapiuara-tbl__row scr-cols--cuotas">
+              <span className="kapiuara-strong">{c.concepto}</span>
+              <span className="kapiuara-muted scr__fs13">{c.vto}</span>
+              <span className="kapiuara-strong scr__fs13">{c.importe}</span>
               <span>
                 <Pill tone={c.tone}>{c.estado}</Pill>
               </span>
               {c.accion ? (
-                <button type="button" className="capy-link">
+                <button type="button" className="kapiuara-link">
                   {c.accion}
                 </button>
               ) : (
@@ -298,21 +308,21 @@ const Documentacion = ({ d }: { d: PersonaDetalle }) => {
       badge={{ tone: "warning", text: `${pendientes} pendiente${pendientes === 1 ? "" : "s"}` }}
       className="scr-detail__narrow"
     >
-      <div className="capy-tbl__head scr-cols--docs">
+      <div className="kapiuara-tbl__head scr-cols--docs">
         <span>Documento</span>
         <span>Estado</span>
         <span>Fecha</span>
         <span />
       </div>
-      <div className="capy-tbl">
+      <div className="kapiuara-tbl">
         {d.documentacion.map((x) => (
-          <div key={x.doc} className="capy-tbl__row scr-cols--docs">
-            <span className="capy-strong">{x.doc}</span>
+          <div key={x.doc} className="kapiuara-tbl__row scr-cols--docs">
+            <span className="kapiuara-strong">{x.doc}</span>
             <span>
               <Pill tone={x.tone}>{x.estado}</Pill>
             </span>
-            <span className="capy-muted scr__fs13">{x.fecha}</span>
-            <button type="button" className="capy-link">
+            <span className="kapiuara-muted scr__fs13">{x.fecha}</span>
+            <button type="button" className="kapiuara-link">
               Ver
             </button>
           </div>
@@ -340,29 +350,29 @@ const InscribirModal = ({
   const [sel, setSel] = useState<string[]>(["fin1", "cos"]);
   const toggle = (id: string) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
   const confirmar = () => {
-    capyToast.success(`Inscripción confirmada (${sel.length})`);
+    kapiuaraToast.success(`Inscripción confirmada (${sel.length})`);
     onClose();
   };
 
   return (
-    <CapyModal
+    <KapiuaraModal
       open
       title={tipo === "materia" ? "Inscribir a materia" : "Inscribir a mesa"}
       subtitle={subtitle}
       onClose={onClose}
       footer={
         <>
-          <CapyButton onClick={onClose}>Cancelar</CapyButton>
-          <CapyButton variant="primary" onClick={confirmar}>
+          <KapiuaraButton onClick={onClose}>Cancelar</KapiuaraButton>
+          <KapiuaraButton variant="primary" onClick={confirmar}>
             Confirmar inscripción ({sel.length})
-          </CapyButton>
+          </KapiuaraButton>
         </>
       }
     >
-      <div className="capy-ct">Habilitadas para cursar</div>
+      <div className="kapiuara-ct">Habilitadas para cursar</div>
       <div className="scr-detail__stack">
         {MATERIAS_HABILITADAS.map((m) => (
-          <div key={m.id} className={`capy-mrow${sel.includes(m.id) ? " capy-mrow--on" : ""}`}>
+          <div key={m.id} className={`kapiuara-mrow${sel.includes(m.id) ? " kapiuara-mrow--on" : ""}`}>
             <input
               type="checkbox"
               className="scr-modal__check"
@@ -371,13 +381,13 @@ const InscribirModal = ({
               aria-label={m.nombre}
             />
             <div>
-              <div className="capy-strong">{m.nombre}</div>
+              <div className="kapiuara-strong">{m.nombre}</div>
               <div className={`scr-modal__corr scr-tone--${m.ok ? "success" : "warning"}`}>
                 {m.ok ? "● Correlativas OK" : "Requiere correlativa"}
               </div>
             </div>
-            <div className="capy-msel">{m.com}</div>
-            <span className="capy-muted scr-modal__year">3º año</span>
+            <div className="kapiuara-msel">{m.com}</div>
+            <span className="kapiuara-muted scr-modal__year">3º año</span>
           </div>
         ))}
         <div className="scr-modal__note">
@@ -388,7 +398,7 @@ const InscribirModal = ({
           </span>
         </div>
       </div>
-    </CapyModal>
+    </KapiuaraModal>
   );
 };
 
@@ -402,8 +412,8 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
   return (
     <div className="scr">
       <div className="scr__head">
-        <div className="scr__crumb capy-breadcrumb">
-          <button type="button" className="capy-link" onClick={() => ctx.go(SCREEN_GROUP, "personas")}>
+        <div className="scr__crumb kapiuara-breadcrumb">
+          <button type="button" className="kapiuara-link" onClick={() => ctx.go(SCREEN_GROUP, "personas")}>
             <ChevronLeft size={14} strokeWidth={2.4} />
             Personas
           </button>
@@ -412,36 +422,39 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
         <div className="scr__railtoggle">{ctx.railToggle}</div>
       </div>
 
-      <div className="capy-card capy-personhead scr__person-head">
-        <div className="capy-personhead__avatar">{d.persona.ini}</div>
-        <div className="capy-personhead__txt">
+      <div className="kapiuara-card kapiuara-personhead scr__person-head">
+        <div className="kapiuara-personhead__avatar">{d.persona.ini}</div>
+        <div className="kapiuara-personhead__txt">
           <div className="scr__namerow">
-            <span className="capy-personhead__name">{d.persona.nombre}</span>
+            <span className="kapiuara-personhead__name">{d.persona.nombre}</span>
             {d.persona.roles.map((r) => (
               <Pill key={r.label} tone={r.tone}>
                 {r.label}
               </Pill>
             ))}
           </div>
-          <div className="capy-personhead__sub">
+          <div className="kapiuara-personhead__sub">
             DNI {d.persona.dni} · {d.email} · {d.ciudad}
           </div>
         </div>
         <div className="scr__actions scr__actions--nowrap">
-          <CapyButton onClick={() => capyToast.info("Editar persona (demo)")}>Editar</CapyButton>
-          <CapyIconButton aria-label="Más acciones" onClick={() => capyToast.info("Más acciones (demo)")} />
+          <KapiuaraButton onClick={() => kapiuaraToast.info("Editar persona (demo)")}>Editar</KapiuaraButton>
+          <KapiuaraIconButton
+            aria-label="Más acciones"
+            onClick={() => kapiuaraToast.info("Más acciones (demo)")}
+          />
         </div>
       </div>
 
       <div className="scr__tabs-wrap">
-        <div className="capy-tabs" role="tablist" aria-label="Secciones">
+        <div className="kapiuara-tabs" role="tablist" aria-label="Secciones">
           {TABS.map((t) => (
             <button
               key={t}
               type="button"
               role="tab"
               aria-selected={tab === t}
-              className={`capy-tab${tab === t ? " capy-tab--on" : ""}`}
+              className={`kapiuara-tab${tab === t ? " kapiuara-tab--on" : ""}`}
               onClick={() => setTab(t)}
             >
               {t}
@@ -450,7 +463,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
         </div>
       </div>
 
-      <div className={`capy-detail-body${panelCollapsed ? " capy-detail-body--collapsed" : ""}`}>
+      <div className={`kapiuara-detail-body${panelCollapsed ? " kapiuara-detail-body--collapsed" : ""}`}>
         <CarreraPanel
           d={d}
           collapsed={panelCollapsed}
@@ -458,7 +471,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
           onInscribirMateria={() => setModal("materia")}
           onInscribirMesa={() => setModal("mesa")}
         />
-        <div className="capy-detail-content">
+        <div className="kapiuara-detail-content">
           {tab === "Resumen" && <Resumen d={d} onHistorial={() => setTab("Historial")} />}
           {tab === "Inscripciones" && <Inscripciones d={d} onBaja={setBaja} />}
           {tab === "Historial" && <Historial d={d} />}
@@ -476,7 +489,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
         />
       )}
 
-      <CapyConfirm
+      <KapiuaraConfirm
         open={baja !== null}
         variant="danger"
         title="¿Dar de baja?"
@@ -484,7 +497,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
         confirmLabel="Dar de baja"
         onClose={() => setBaja(null)}
         onConfirm={() => {
-          capyToast.success(`${baja ?? "La materia"} dada de baja`);
+          kapiuaraToast.success(`${baja ?? "La materia"} dada de baja`);
           setBaja(null);
         }}
       />

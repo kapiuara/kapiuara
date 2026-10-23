@@ -1,279 +1,279 @@
 /* Estilos nuevos del grupo Feedback (los base viven en styles/suave.css). */
-.capy-toast__icon--success {
-  background: var(--capy-success-bg);
+.kapiuara-toast__icon--success {
+  background: var(--kapiuara-success-bg);
 }
-.capy-toast__icon--error {
-  background: var(--capy-danger-bg);
+.kapiuara-toast__icon--error {
+  background: var(--kapiuara-danger-bg);
 }
-.capy-toast__icon--info {
-  background: var(--capy-info-bg);
+.kapiuara-toast__icon--info {
+  background: var(--kapiuara-info-bg);
 }
-.capy-toast__icon--warning {
-  background: var(--capy-warning-bg);
+.kapiuara-toast__icon--warning {
+  background: var(--kapiuara-warning-bg);
 }
-.capy-toast__x:focus-visible {
-  outline: 2px solid var(--capy-primary);
+.kapiuara-toast__x:focus-visible {
+  outline: 2px solid var(--kapiuara-primary);
   outline-offset: 2px;
-  border-radius: var(--capy-radius-xs);
+  border-radius: var(--kapiuara-radius-xs);
 }
-.capy-toast {
+.kapiuara-toast {
   min-width: min(260px, 100%);
 }
-.capy-toast__action {
+.kapiuara-toast__action {
   flex: none;
   border: 0;
   background: transparent;
-  color: var(--capy-primary-ink);
+  color: var(--kapiuara-primary-ink);
   font: inherit;
   font-weight: 700;
-  font-size: var(--capy-fs-sm);
-  padding: var(--capy-space-2) var(--capy-space-4);
-  border-radius: var(--capy-radius-xs);
+  font-size: var(--kapiuara-fs-sm);
+  padding: var(--kapiuara-space-2) var(--kapiuara-space-4);
+  border-radius: var(--kapiuara-radius-xs);
   cursor: pointer;
-  transition: background var(--capy-dur-fast) ease;
+  transition: background var(--kapiuara-dur-fast) ease;
 }
-.capy-toast__action:hover {
-  background: var(--capy-primary-soft);
+.kapiuara-toast__action:hover {
+  background: var(--kapiuara-primary-soft);
 }
-.capy-toast__action:focus-visible {
-  outline: 2px solid var(--capy-primary);
+.kapiuara-toast__action:focus-visible {
+  outline: 2px solid var(--kapiuara-primary);
   outline-offset: 2px;
 }
 @media (max-width: 480px) {
-  .capy-toasts {
+  .kapiuara-toasts {
     left: 12px;
     right: 12px;
     top: 12px;
     max-width: none;
   }
-  .capy-toast {
+  .kapiuara-toast {
     max-width: none;
   }
 }
 
-.capy-alert__body {
+.kapiuara-alert__body {
   flex: 1;
   min-width: 0;
 }
 
-.capy-fab-main__ico {
+.kapiuara-fab-main__ico {
   display: flex;
-  transition: transform var(--capy-dur-fast);
+  transition: transform var(--kapiuara-dur-fast);
 }
-.capy-fab-main__ico.is-open {
+.kapiuara-fab-main__ico.is-open {
   transform: rotate(45deg);
 }
-.capy-fab-wrap.is-draggable .capy-fab-main {
+.kapiuara-fab-wrap.is-draggable .kapiuara-fab-main {
   touch-action: none;
 }
-.capy-fab-wrap.is-dragging {
+.kapiuara-fab-wrap.is-dragging {
   user-select: none;
 }
-.capy-fab-wrap.is-dragging .capy-fab-main {
+.kapiuara-fab-wrap.is-dragging .kapiuara-fab-main {
   cursor: grabbing;
 }
 
 /* Speed-dial del FAB: crece desde el botón principal (origen según el rincón). */
-.capy-suave .capy-fab-wrap--br .capy-fab-actions {
+.kapiuara-suave .kapiuara-fab-wrap--br .kapiuara-fab-actions {
   transform-origin: bottom right;
 }
-.capy-suave .capy-fab-wrap--bl .capy-fab-actions {
+.kapiuara-suave .kapiuara-fab-wrap--bl .kapiuara-fab-actions {
   transform-origin: bottom left;
 }
-.capy-suave .capy-fab-wrap--tr .capy-fab-actions {
+.kapiuara-suave .kapiuara-fab-wrap--tr .kapiuara-fab-actions {
   transform-origin: top right;
 }
-.capy-suave .capy-fab-wrap--tl .capy-fab-actions {
+.kapiuara-suave .kapiuara-fab-wrap--tl .kapiuara-fab-actions {
   transform-origin: top left;
 }
-.capy-suave .capy-fab-wrap .capy-fab-actions {
+.kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions {
   transform: translateY(10px) scale(0.85);
   transition:
-    opacity var(--capy-dur-fast) ease,
-    transform var(--capy-dur-base) var(--capy-ease);
+    opacity var(--kapiuara-dur-fast) ease,
+    transform var(--kapiuara-dur-base) var(--kapiuara-ease);
 }
-.capy-suave .capy-fab-wrap .capy-fab-actions.is-open {
+.kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
   transform: translateY(0) scale(1);
 }
-.capy-suave .capy-fab-wrap--tr .capy-fab-actions:not(.is-open),
-.capy-suave .capy-fab-wrap--tl .capy-fab-actions:not(.is-open) {
+.kapiuara-suave .kapiuara-fab-wrap--tr .kapiuara-fab-actions:not(.is-open),
+.kapiuara-suave .kapiuara-fab-wrap--tl .kapiuara-fab-actions:not(.is-open) {
   transform: translateY(-10px) scale(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .capy-suave .capy-fab-wrap .capy-fab-actions,
-  .capy-suave .capy-fab-wrap .capy-fab-actions.is-open {
+  .kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions,
+  .kapiuara-suave .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
     transform: none;
-    transition: opacity var(--capy-dur-fast) linear;
+    transition: opacity var(--kapiuara-dur-fast) linear;
   }
 }
 
-.capy-tour__pop {
+.kapiuara-tour__pop {
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
 }
 /* El diálogo recibe el foco en cada paso (para anunciarlo); el anillo queda para sus botones. */
-.capy-tour__pop:focus {
+.kapiuara-tour__pop:focus {
   outline: none;
 }
-.capy-tour__foot-actions {
+.kapiuara-tour__foot-actions {
   display: flex;
-  gap: var(--capy-space-4);
+  gap: var(--kapiuara-space-4);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .capy-fab-main__ico,
-  .capy-tour__hl {
+  .kapiuara-fab-main__ico,
+  .kapiuara-tour__hl {
     transition: none;
   }
 }
 
-/* ---------- CapyProgress ---------- */
-.capy-suave {
-  .capy-progress {
-    --capy-progress-color: var(--capy-primary);
-    --capy-progress-h: 8px;
+/* ---------- KapiuaraProgress ---------- */
+.kapiuara-suave {
+  .kapiuara-progress {
+    --kapiuara-progress-color: var(--kapiuara-primary);
+    --kapiuara-progress-h: 8px;
     display: flex;
     flex-direction: column;
-    gap: var(--capy-space-3);
+    gap: var(--kapiuara-space-3);
     min-width: 0;
   }
-  .capy-progress--success {
-    --capy-progress-color: var(--capy-success);
+  .kapiuara-progress--success {
+    --kapiuara-progress-color: var(--kapiuara-success);
   }
-  .capy-progress--warning {
-    --capy-progress-color: var(--capy-warning);
+  .kapiuara-progress--warning {
+    --kapiuara-progress-color: var(--kapiuara-warning);
   }
-  .capy-progress--danger {
-    --capy-progress-color: var(--capy-danger);
+  .kapiuara-progress--danger {
+    --kapiuara-progress-color: var(--kapiuara-danger);
   }
-  .capy-progress--sm {
-    --capy-progress-h: 5px;
+  .kapiuara-progress--sm {
+    --kapiuara-progress-h: 5px;
   }
-  .capy-progress--lg {
-    --capy-progress-h: 12px;
+  .kapiuara-progress--lg {
+    --kapiuara-progress-h: 12px;
   }
-  .capy-progress__head {
+  .kapiuara-progress__head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--capy-space-5);
+    gap: var(--kapiuara-space-5);
   }
-  .capy-progress__label {
+  .kapiuara-progress__label {
     font-weight: 700;
-    font-size: var(--capy-fs-base);
-    color: var(--capy-ink-2);
+    font-size: var(--kapiuara-fs-base);
+    color: var(--kapiuara-ink-2);
   }
-  .capy-progress__value {
+  .kapiuara-progress__value {
     font-weight: 800;
-    font-size: var(--capy-fs-base);
-    color: var(--capy-ink);
+    font-size: var(--kapiuara-fs-base);
+    color: var(--kapiuara-ink);
   }
-  .capy-progress__bar {
-    height: var(--capy-progress-h);
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-primary-soft);
+  .kapiuara-progress__bar {
+    height: var(--kapiuara-progress-h);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-primary-soft);
     overflow: hidden;
   }
-  .capy-progress__fill {
+  .kapiuara-progress__fill {
     height: 100%;
-    border-radius: var(--capy-radius-pill);
-    background: var(--capy-progress-color);
-    transition: width var(--capy-dur-base) var(--capy-ease);
+    border-radius: var(--kapiuara-radius-pill);
+    background: var(--kapiuara-progress-color);
+    transition: width var(--kapiuara-dur-base) var(--kapiuara-ease);
   }
-  .capy-progress--circle {
+  .kapiuara-progress--circle {
     align-items: center;
     width: fit-content;
   }
-  .capy-progress__ring {
+  .kapiuara-progress__ring {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .capy-progress__track {
+  .kapiuara-progress__track {
     fill: none;
-    stroke: var(--capy-primary-soft);
+    stroke: var(--kapiuara-primary-soft);
   }
-  .capy-progress__arc {
+  .kapiuara-progress__arc {
     fill: none;
-    stroke: var(--capy-progress-color);
+    stroke: var(--kapiuara-progress-color);
     stroke-linecap: round;
-    transition: stroke-dashoffset var(--capy-dur-base) ease;
+    transition: stroke-dashoffset var(--kapiuara-dur-base) ease;
   }
-  .capy-progress__center {
+  .kapiuara-progress__center {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: var(--capy-fs-xs);
-    color: var(--capy-ink);
+    font-size: var(--kapiuara-fs-xs);
+    color: var(--kapiuara-ink);
   }
-  .capy-progress--lg .capy-progress__center {
+  .kapiuara-progress--lg .kapiuara-progress__center {
     font-size: 16px;
   }
-  .capy-progress--sm .capy-progress__center {
+  .kapiuara-progress--sm .kapiuara-progress__center {
     font-size: 9px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .capy-progress__fill,
-    .capy-progress__arc {
+    .kapiuara-progress__fill,
+    .kapiuara-progress__arc {
       transition: none;
     }
   }
 }
 
-/* ---------- CapyCountdown (colors come from CapyBadge variants) ---------- */
-.capy-suave {
-  .capy-countdown {
-    gap: var(--capy-space-3);
+/* ---------- KapiuaraCountdown (colors come from KapiuaraBadge variants) ---------- */
+.kapiuara-suave {
+  .kapiuara-countdown {
+    gap: var(--kapiuara-space-3);
     white-space: nowrap;
   }
-  .capy-countdown__prefix {
+  .kapiuara-countdown__prefix {
     font-weight: 600;
   }
-  .capy-countdown__time {
+  .kapiuara-countdown__time {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* ---------- CapyEmpty ---------- */
-.capy-suave {
-  .capy-empty {
+/* ---------- KapiuaraEmpty ---------- */
+.kapiuara-suave {
+  .kapiuara-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--capy-space-3);
-    padding: 40px var(--capy-space-8);
+    gap: var(--kapiuara-space-3);
+    padding: 40px var(--kapiuara-space-8);
     text-align: center;
-    color: var(--capy-muted);
+    color: var(--kapiuara-muted);
   }
-  .capy-empty__icon {
+  .kapiuara-empty__icon {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 56px;
     height: 56px;
-    margin-bottom: var(--capy-space-4);
+    margin-bottom: var(--kapiuara-space-4);
     border-radius: 50%;
-    background: var(--capy-primary-soft);
-    color: var(--capy-primary-ink);
+    background: var(--kapiuara-primary-soft);
+    color: var(--kapiuara-primary-ink);
   }
-  .capy-empty__title {
-    font-size: var(--capy-fs-lg);
+  .kapiuara-empty__title {
+    font-size: var(--kapiuara-fs-lg);
     font-weight: 700;
-    color: var(--capy-ink);
+    color: var(--kapiuara-ink);
   }
-  .capy-empty__desc {
+  .kapiuara-empty__desc {
     max-width: 42ch;
-    font-size: var(--capy-fs-base);
+    font-size: var(--kapiuara-fs-base);
     font-weight: 600;
     line-height: 1.5;
-    color: var(--capy-muted);
+    color: var(--kapiuara-muted);
   }
-  .capy-empty__action {
-    margin-top: var(--capy-space-6);
+  .kapiuara-empty__action {
+    margin-top: var(--kapiuara-space-6);
   }
 }

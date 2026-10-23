@@ -3,11 +3,11 @@ import { cardClasses, hasCardHeader } from "./cardLogic";
 
 describe("cardClasses", () => {
   it("default: card con padding", () => {
-    expect(cardClasses()).toBe("capy-card capy-panelcard");
+    expect(cardClasses()).toBe("kapiuara-card kapiuara-panelcard");
   });
   it("flush y className", () => {
     expect(cardClasses({ flush: true, className: "x" })).toBe(
-      "capy-card capy-panelcard capy-panelcard--flush x"
+      "kapiuara-card kapiuara-panelcard kapiuara-panelcard--flush x"
     );
   });
 });
@@ -26,9 +26,9 @@ describe("hasCardHeader", () => {
 
 describe("cardClasses responsive", () => {
   it("agrega la clase de contenedor sólo si se pide", () => {
-    expect(cardClasses({ responsive: true })).toBe("capy-card capy-panelcard capy-card--cq");
+    expect(cardClasses({ responsive: true })).toBe("kapiuara-card kapiuara-panelcard kapiuara-card--cq");
     expect(cardClasses({ flush: true, responsive: false })).toBe(
-      "capy-card capy-panelcard capy-panelcard--flush"
+      "kapiuara-card kapiuara-panelcard kapiuara-panelcard--flush"
     );
   });
 });

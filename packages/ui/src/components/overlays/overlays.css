@@ -1,35 +1,35 @@
 /* Overlays Suave: estilos nuevos de Dropdown, Photo view y Shape sheet. Las bases viven en styles/suave.css. */
 
-/* ---------- CapyDropdown ---------- */
-.capy-dropdown {
+/* ---------- KapiuaraDropdown ---------- */
+.kapiuara-dropdown {
   position: relative;
 }
-.capy-dropdown__label {
-  color: var(--capy-muted);
+.kapiuara-dropdown__label {
+  color: var(--kapiuara-muted);
   font-weight: 600;
 }
-.capy-dropdown__value {
-  font-size: var(--capy-fs-sm);
+.kapiuara-dropdown__value {
+  font-size: var(--kapiuara-fs-sm);
 }
-.capy-dropdown__backdrop {
+.kapiuara-dropdown__backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--capy-z-dropdown);
+  z-index: var(--kapiuara-z-dropdown);
 }
-.capy-dropdown__menu {
+.kapiuara-dropdown__menu {
   max-width: calc(100vw - 16px);
 }
-.capy-dropdown__menu--down {
+.kapiuara-dropdown__menu--down {
   top: 100%;
-  margin-top: var(--capy-space-3);
+  margin-top: var(--kapiuara-space-3);
 }
-.capy-dropdown__menu--up {
+.kapiuara-dropdown__menu--up {
   bottom: 100%;
-  margin-bottom: var(--capy-space-3);
+  margin-bottom: var(--kapiuara-space-3);
 }
 
-/* ---------- CapyPhotoView ---------- */
-.capy-photo-thumb {
+/* ---------- KapiuaraPhotoView ---------- */
+.kapiuara-photo-thumb {
   cursor: zoom-in;
   display: inline-flex;
   /* Es un <button>: sin estilos de botón, se ve como su contenido (y no se estira en un flex). */
@@ -40,94 +40,94 @@
   background: none;
   color: inherit;
   font: inherit;
-  border-radius: var(--capy-radius-pill);
+  border-radius: var(--kapiuara-radius-pill);
 }
-.capy-photo-thumb:focus-visible {
-  outline: 2px solid var(--capy-primary);
+.kapiuara-photo-thumb:focus-visible {
+  outline: 2px solid var(--kapiuara-primary);
   outline-offset: 2px;
 }
-.capy-photo-overlay:focus {
+.kapiuara-photo-overlay:focus {
   outline: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .capy-photo-overlay,
-  .capy-photo-fly {
+  .kapiuara-photo-overlay,
+  .kapiuara-photo-fly {
     transition: none;
   }
 }
 
-/* ---------- CapyShapeSheet ---------- */
+/* ---------- KapiuaraShapeSheet ---------- */
 /* El panel recibe el foco al abrir si su contenido no tiene enfocables; sin anillo sobre el contenedor. */
-.capy-shape__sheet:focus {
+.kapiuara-shape__sheet:focus {
   outline: none;
 }
-.capy-shape {
+.kapiuara-shape {
   max-width: 100%;
 }
-.capy-shape__fab {
+.kapiuara-shape__fab {
   opacity: 1;
   pointer-events: auto;
 }
-.capy-shape--open .capy-shape__fab {
+.kapiuara-shape--open .kapiuara-shape__fab {
   opacity: 0;
   pointer-events: none;
 }
-.capy-shape__sheet {
+.kapiuara-shape__sheet {
   opacity: 0;
   pointer-events: none;
 }
-.capy-shape--open .capy-shape__sheet {
+.kapiuara-shape--open .kapiuara-shape__sheet {
   opacity: 1;
   pointer-events: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  .capy-shape,
-  .capy-shape__fab,
-  .capy-shape__sheet {
+  .kapiuara-shape,
+  .kapiuara-shape__fab,
+  .kapiuara-shape__sheet {
     transition: none;
   }
 }
 
-/* ---------- CapyMenuButton ---------- */
-.capy-menubtn {
+/* ---------- KapiuaraMenuButton ---------- */
+.kapiuara-menubtn {
   display: inline-flex;
 }
-.capy-menubtn__menu {
+.kapiuara-menubtn__menu {
   min-width: 220px;
   max-height: min(70vh, 480px);
   max-height: min(70dvh, 480px);
   overflow-y: auto;
 }
-.capy-menubtn__menu--top {
+.kapiuara-menubtn__menu--top {
   transform-origin: bottom left;
 }
-.capy-menubtn__menu--bottom {
+.kapiuara-menubtn__menu--bottom {
   transform-origin: top left;
 }
-.capy-menubtn__menu--right.capy-menubtn__menu--top {
+.kapiuara-menubtn__menu--right.kapiuara-menubtn__menu--top {
   transform-origin: bottom right;
 }
-.capy-menubtn__menu--right.capy-menubtn__menu--bottom {
+.kapiuara-menubtn__menu--right.kapiuara-menubtn__menu--bottom {
   transform-origin: top right;
 }
-.capy-ctxmenu__header {
-  padding: var(--capy-space-4) var(--capy-space-6) var(--capy-space-2);
-  font-size: var(--capy-fs-2xs);
+.kapiuara-ctxmenu__header {
+  padding: var(--kapiuara-space-4) var(--kapiuara-space-6) var(--kapiuara-space-2);
+  font-size: var(--kapiuara-fs-2xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
   cursor: default;
   user-select: none;
 }
-/* Ítem disabled: más específico que las bases (anidadas en .capy-suave), también sobre is-danger. */
-.capy-suave .capy-ctxmenu .capy-ctxmenu__item.is-disabled,
-.capy-suave .capy-ctxmenu .capy-ctxmenu__item.is-disabled:hover {
+/* Ítem disabled: más específico que las bases (anidadas en .kapiuara-suave), también sobre is-danger. */
+.kapiuara-suave .kapiuara-ctxmenu .kapiuara-ctxmenu__item.is-disabled,
+.kapiuara-suave .kapiuara-ctxmenu .kapiuara-ctxmenu__item.is-disabled:hover {
   background: transparent;
-  color: var(--capy-muted);
+  color: var(--kapiuara-muted);
   cursor: not-allowed;
 }
-.capy-menubtn__menu .capy-ctxmenu__item:focus-visible {
+.kapiuara-menubtn__menu .kapiuara-ctxmenu__item:focus-visible {
   outline: none;
-  background: var(--capy-surface);
+  background: var(--kapiuara-surface);
 }

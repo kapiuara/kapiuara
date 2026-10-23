@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createLeaveGate, type LeaveGate } from "./unsavedGuardLogic";
-import { useLabels } from "../components/locale/CapyLocaleProvider";
+import { useLabels } from "../components/locale/KapiuaraLocaleProvider";
 
 /** Copy del diálogo (clave `unsavedGuard` del provider); las `options` del hook ganan. */
 export type UnsavedGuardLabels = { title: string; message: string; leave: string; stay: string };
@@ -22,7 +22,7 @@ export const unsavedGuardHandler = (e: BeforeUnloadLike): string => {
   return "";
 };
 
-/** Props listas para esparcir sobre `CapyConfirm` (`<CapyConfirm {...guard.dialogProps} />`). */
+/** Props listas para esparcir sobre `KapiuaraConfirm` (`<KapiuaraConfirm {...guard.dialogProps} />`). */
 export type UnsavedGuardDialogProps = {
   open: boolean;
   variant: "warning";
@@ -48,7 +48,7 @@ export type UnsavedGuard = {
   onStay: () => void;
   /** El usuario elige descartar y salir: cierra y `confirmLeave()` resuelve `true`. */
   onLeave: () => void;
-  /** Props para `CapyConfirm` con el copy "Tienes cambios sin guardar / Quedarme / Descartar y salir". */
+  /** Props para `KapiuaraConfirm` con el copy "Tienes cambios sin guardar / Quedarme / Descartar y salir". */
   dialogProps: UnsavedGuardDialogProps;
 };
 
@@ -67,15 +67,15 @@ export type UnsavedGuardOptions = {
  * 2. Navegación interna y cierre de modales: la librería NO puede interceptar un router
  *    arbitrario, así que expone la maquinaria de decisión. La app llama
  *    `await confirmLeave()` en sus handlers de navegación / cierre y sólo avanza si
- *    resuelve `true`. Se renderiza el diálogo reusando `CapyConfirm`:
+ *    resuelve `true`. Se renderiza el diálogo reusando `KapiuaraConfirm`:
  *
  * ```tsx
  * const guard = useUnsavedGuard(dirty);
  * const close = async () => { if (await guard.confirmLeave()) onClose(); };
  * // router: en tu onClick/navigate → if (await guard.confirmLeave()) navigate("/x");
  * return (<>
- *   <CapyModal open={open} onClose={close}>…</CapyModal>
- *   <CapyConfirm {...guard.dialogProps} />
+ *   <KapiuaraModal open={open} onClose={close}>…</KapiuaraModal>
+ *   <KapiuaraConfirm {...guard.dialogProps} />
  * </>);
  * ```
  */

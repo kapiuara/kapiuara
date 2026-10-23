@@ -1,0 +1,310 @@
+import {
+  useCallback,
+  useId,
+  useRef,
+  useState,
+  type ChangeEvent,
+  type ClipboardEvent,
+  type FocusEvent,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type MouseEvent,
+  type Ref
+} from "react";
+import "./KapiuaraTagInput.css";
+import { useKapiuaraField } from "./KapiuaraField";
+import { assignRef, fieldControlProps, focusLeaves, joinIds } from "./fieldLogic";
+import {
+  addTags,
+  hasSeparator,
+  removeTagAt,
+  splitDraft,
+  splitTags,
+  spliceText,
+  type TagRejection
+} from "./tagInputLogic";
+import { KapiuaraTag } from "../display/KapiuaraTag";
+import { joinClasses } from "../rootProps";
+import { useLabels } from "../locale/KapiuaraLocaleProvider";
+import type { KapiuaraLabelsOverride } from "../labelsLogic";
+
+export type KapiuaraTagInputSize = "sm" | "md" | "lg";
+
+export type KapiuaraTagInputLabels = {
+  /** Prefijo del botón × de cada etiqueta ("Quitar ana@x.com"). */
+  remove: string;
+  /** Mensaje al repetir una etiqueta (va seguido de la etiqueta). */
+  duplicate: string;
+  /** Mensaje al llegar a `maxTags` (va seguido del tope). */
+  max: string;
+};
+
+export const DEFAULT_TAG_INPUT_LABELS: KapiuaraTagInputLabels = {
+  remove: "Quitar",
+  duplicate: "Ya está en la lista:",
+  max: "Llegaste al máximo de"
+};
+
+/** Lo que va al `<input>` de texto y no al contenedor. */
+type InputOwnedKeys = "id" | "aria-label" | "aria-labelledby" | "aria-describedby";
+
+/**
+ * Atributos nativos (`className`, `style`, `data-*`…) van al contenedor; `id` y los `aria-*` de nombre y
+ * descripción van al `<input>` de texto (el enfocable, el que nombra el `KapiuaraField`).
+ */
+export type KapiuaraTagInputProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange" | "onBlur" | "defaultValue" | InputOwnedKeys
+> & {
+  /** Controlado: etiquetas actuales. */
+  value?: string[];
+  /** Etiquetas iniciales cuando no es controlado. */
+  defaultValue?: string[];
+  /** Nueva lista de etiquetas. */
+  onChange?: (values: string[]) => void;
+  /**
+   * Mensaje de error si el texto no sirve como etiqueta; `null` si sirve. Sólo un mensaje no vacío rechaza
+   * (`""` cuenta como válido). Una inválida no se agrega.
+   */
+  validate?: (tag: string) => string | null;
+  /** Tope de etiquetas. */
+  maxTags?: number;
+  /** Deja repetir etiquetas. Default `false`. */
+  allowDuplicates?: boolean;
+  /** Al comparar duplicados, distingue mayúsculas. Default `false`. */
+  caseSensitive?: boolean;
+  /** Texto de ejemplo; se oculta cuando ya hay etiquetas. */
+  placeholder?: string;
+  /** Deshabilita el control entero (texto y etiquetas). */
+  disabled?: boolean;
+  /** Escala compartida con inputs y selects. Default `md`. */
+  size?: KapiuaraTagInputSize;
+  /** Con `name`, cada etiqueta viaja en el form como un `<input type="hidden">` con ese nombre. */
+  name?: string;
+  /** `id` del `<input>` de texto. */
+  id?: string;
+  /** Marca el control inválido (`aria-invalid`). Sin la prop, lo toma del `KapiuaraField`. */
+  invalid?: boolean;
+  /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiuaraField`. */
+  required?: boolean;
+  /** Nombre accesible del `<input>` de texto. */
+  "aria-label"?: string;
+  /** `id` del elemento que nombra al `<input>` de texto. */
+  "aria-labelledby"?: string;
+  /** `id` del elemento que describe al `<input>` de texto (se suma al del mensaje de error propio). */
+  "aria-describedby"?: string;
+  /** Se dispara cuando el foco sale de todo el control (ir del texto a un × no cuenta). */
+  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  /** Ref al `<input>` de texto. */
+  ref?: Ref<HTMLInputElement>;
+  /** Textos fijos (clave `tagInput`). */
+  labels?: KapiuaraLabelsOverride<KapiuaraTagInputLabels> | undefined;
+};
+
+/** Clases del contenedor. Pura y exportada para testear. */
+export const tagInputClasses = ({
+  size = "md",
+  invalid,
+  disabled,
+  className
+}: {
+  size?: KapiuaraTagInputSize | undefined;
+  invalid?: boolean | undefined;
+  disabled?: boolean | undefined;
+  className?: string | undefined;
+}): string =>
+  joinClasses(
+    "kapiuara-taginput",
+    size !== "md" && `kapiuara-taginput--${size}`,
+    invalid && "kapiuara-taginput--err",
+    disabled && "kapiuara-taginput--disabled",
+    className
+  );
+
+/**
+ * Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta. Se confirma con
+ * Enter, coma, pegando una lista (separada por comas o renglones) o al salir del control; Retroceso con el
+ * texto vacío quita la última. `validate`, `maxTags` y los duplicados rechazan con un mensaje y dejan el
+ * texto para corregirlo.
+ */
+export function KapiuaraTagInput({
+  value,
+  defaultValue = [],
+  onChange,
+  validate,
+  maxTags,
+  allowDuplicates,
+  caseSensitive,
+  placeholder,
+  disabled = false,
+  size = "md",
+  name,
+  id,
+  invalid,
+  required,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
+  "aria-describedby": ariaDescribedBy,
+  onBlur,
+  ref,
+  labels,
+  className,
+  onClick,
+  ...rest
+}: KapiuaraTagInputProps) {
+  const tx = useLabels("tagInput", DEFAULT_TAG_INPUT_LABELS, labels);
+  const field = useKapiuaraField();
+  const errorId = useId();
+  const [internal, setInternal] = useState<string[]>(defaultValue);
+  const [draft, setDraft] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement | null>(null);
+  const values = value ?? internal;
+
+  const setInputRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      inputRef.current = node;
+      assignRef(ref, node);
+    },
+    [ref]
+  );
+
+  const setValues = (next: string[]) => {
+    if (value === undefined) setInternal(next);
+    onChange?.(next);
+  };
+
+  const messageFor = (r: TagRejection): string =>
+    r.reason === "invalid"
+      ? r.message
+      : r.reason === "duplicate"
+        ? `${tx.duplicate} ${r.tag}`
+        : `${tx.max} ${maxTags}`;
+
+  /** Suma candidatos; los rechazados vuelven al texto (antes de `tail`) con el mensaje del primero. */
+  const commit = (candidates: string[], tail = "") => {
+    const { values: next, rejected } = addTags(values, candidates, {
+      validate,
+      maxTags,
+      allowDuplicates,
+      caseSensitive
+    });
+    if (next.length !== values.length) setValues(next);
+    setError(rejected[0] ? messageFor(rejected[0]) : null);
+    setDraft([...rejected.map((r) => r.tag), tail].filter(Boolean).join(", "));
+  };
+
+  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const text = event.target.value;
+    setError(null);
+    if (!hasSeparator(text)) {
+      setDraft(text);
+      return;
+    }
+    const { complete, tail } = splitDraft(text);
+    commit(complete, tail);
+  };
+
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (disabled) return;
+    if (event.key === "Enter" && draft.trim()) {
+      event.preventDefault();
+      commit(splitTags(draft));
+    } else if (event.key === "Backspace" && draft === "" && values.length > 0) {
+      event.preventDefault();
+      setError(null);
+      setValues(removeTagAt(values, values.length - 1));
+    }
+  };
+
+  const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    const pasted = event.clipboardData.getData("text");
+    if (!hasSeparator(pasted)) return;
+    event.preventDefault();
+    const el = event.currentTarget;
+    const full = spliceText(
+      draft,
+      el.selectionStart ?? draft.length,
+      el.selectionEnd ?? draft.length,
+      pasted
+    );
+    commit(splitTags(full));
+  };
+
+  const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
+    if (!focusLeaves(event.relatedTarget, rootRef.current)) return;
+    if (draft.trim()) commit(splitTags(draft));
+    onBlur?.(event);
+  };
+
+  const handleClick = (event: MouseEvent<HTMLDivElement>) => {
+    onClick?.(event);
+    if (event.defaultPrevented || disabled) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest("button, input")) inputRef.current?.focus();
+  };
+
+  const remove = (index: number) => {
+    setError(null);
+    setValues(removeTagAt(values, index));
+    inputRef.current?.focus();
+  };
+
+  const isInvalid = error !== null || (invalid ?? field?.invalid ?? false);
+
+  return (
+    <div
+      {...rest}
+      ref={rootRef}
+      className={tagInputClasses({ size, invalid: isInvalid, disabled, className })}
+      onClick={handleClick}
+      onBlur={handleBlur}
+    >
+      <div className="kapiuara-taginput__box">
+        {values.length > 0 && (
+          <ul className="kapiuara-taginput__tags">
+            {values.map((tag, i) => (
+              <li key={`${i}-${tag}`} className="kapiuara-taginput__item">
+                <KapiuaraTag
+                  tone="primary"
+                  size={size === "sm" ? "sm" : "md"}
+                  onRemove={disabled ? undefined : () => remove(i)}
+                  removeLabel={`${tx.remove} ${tag}`}
+                >
+                  {tag}
+                </KapiuaraTag>
+              </li>
+            ))}
+          </ul>
+        )}
+        <input
+          ref={setInputRef}
+          type="text"
+          className="kapiuara-taginput__input"
+          {...fieldControlProps(field, {
+            id,
+            describedBy: joinIds(error !== null && errorId, ariaDescribedBy),
+            invalid: isInvalid,
+            required
+          })}
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabelledBy}
+          placeholder={values.length ? undefined : placeholder}
+          value={draft}
+          disabled={disabled}
+          enterKeyHint="enter"
+          onChange={handleChange}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+        />
+      </div>
+      {error !== null && (
+        <span id={errorId} className="kapiuara-taginput__error" role="alert">
+          {error}
+        </span>
+      )}
+      {name && values.map((tag, i) => <input key={`${i}-${tag}`} type="hidden" name={name} value={tag} />)}
+    </div>
+  );
+}

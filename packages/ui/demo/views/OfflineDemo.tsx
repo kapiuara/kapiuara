@@ -1,8 +1,10 @@
 import { useState } from "react";
-import { CapyOfflineBanner, CapySwitch, useOnlineStatus } from "@capy/ui";
+import { KapiuaraOfflineBanner, KapiuaraSwitch, useOnlineStatus } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
-const SectionTitle = ({ children }: { children: string }) => <h2 className="capy-subtitle">{children}</h2>;
+const SectionTitle = ({ children }: { children: string }) => (
+  <h2 className="kapiuara-subtitle">{children}</h2>
+);
 
 export const OfflineDemo = () => {
   const [simulated, setSimulated] = useState(false);
@@ -10,29 +12,31 @@ export const OfflineDemo = () => {
   return (
     <DemoPage
       title="Sin conexión"
-      subtitle="useOnlineStatus + CapyOfflineBanner: aviso discreto al perder la conexión y uno breve al volver."
+      subtitle="useOnlineStatus + KapiuaraOfflineBanner: aviso discreto al perder la conexión y uno breve al volver."
     >
       <SectionTitle>Simular</SectionTitle>
-      <div className="capy-card">
-        <div className="capy-cluster">
-          <CapySwitch
+      <div className="kapiuara-card">
+        <div className="kapiuara-cluster">
+          <KapiuaraSwitch
             checked={simulated}
             onChange={(e) => setSimulated(e.target.checked)}
             aria-label="Simular sin conexión"
           />
           <span>Simular sin conexión (prop forceOffline)</span>
         </div>
-        <p className="capy-muted">También responde a la red real: probá el modo offline de las DevTools.</p>
+        <p className="kapiuara-muted">
+          También responde a la red real: probá el modo offline de las DevTools.
+        </p>
       </div>
 
       <SectionTitle>useOnlineStatus()</SectionTitle>
-      <div className="capy-card">
+      <div className="kapiuara-card">
         <code>
           online: {String(online)} · since: {since === null ? "null" : new Date(since).toLocaleTimeString()}
         </code>
       </div>
 
-      <CapyOfflineBanner forceOffline={simulated} />
+      <KapiuaraOfflineBanner forceOffline={simulated} />
     </DemoPage>
   );
 };

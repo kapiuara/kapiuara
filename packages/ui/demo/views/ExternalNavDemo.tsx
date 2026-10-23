@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { BookOpen, FileText, Globe, Home, Users } from "lucide-react";
-import { CapyAccessCard } from "../../src/components/layout/CapyAccessCard";
-import { CapyRail } from "../../src/components/layout/CapyRail";
+import { KapiuaraAccessCard } from "../../src/components/layout/KapiuaraAccessCard";
+import { KapiuaraRail } from "../../src/components/layout/KapiuaraRail";
 import {
-  CapyContextPanel,
-  type CapyContextPanelSection
-} from "../../src/components/navigation/CapyContextPanel";
+  KapiuaraContextPanel,
+  type KapiuaraContextPanelSection
+} from "../../src/components/navigation/KapiuaraContextPanel";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -22,7 +22,7 @@ const RAIL_ITEMS = [
   }
 ];
 
-const SECTIONS: CapyContextPanelSection[] = [
+const SECTIONS: KapiuaraContextPanelSection[] = [
   {
     id: "main",
     items: [
@@ -46,33 +46,33 @@ export const ExternalNavDemo = () => {
   return (
     <DemoPage
       title="Navegación externa"
-      subtitle="Ítems de Rail y ContextPanel que enlazan a otro sistema, y CapyAccessCard."
+      subtitle="Ítems de Rail y ContextPanel que enlazan a otro sistema, y KapiuaraAccessCard."
     >
-      <DemoCard title="CapyRail con un ítem externo (href + external + newTab)">
+      <DemoCard title="KapiuaraRail con un ítem externo (href + external + newTab)">
         <div style={{ display: "flex", height: 300 }}>
-          <CapyRail items={RAIL_ITEMS} activeId={active} onSelect={setActive} brand="C" />
+          <KapiuaraRail items={RAIL_ITEMS} activeId={active} onSelect={setActive} brand="C" />
         </div>
         <p className="demo-doc">
           Los ítems sin <code>href</code> siguen siendo botones; con <code>href</code> son enlaces reales.
         </p>
       </DemoCard>
 
-      <DemoCard title="CapyContextPanel con un ítem externo">
+      <DemoCard title="KapiuaraContextPanel con un ítem externo">
         <div className="demo-split demo-split--ctx">
-          <CapyContextPanel title="Personas" sections={SECTIONS} activeId="list" />
+          <KapiuaraContextPanel title="Personas" sections={SECTIONS} activeId="list" />
           <div className="demo-split__main">Contenido principal</div>
         </div>
       </DemoCard>
 
-      <DemoCard title="CapyAccessCard · interno vs. externo">
-        <div className="capy-stacklist">
-          <CapyAccessCard
+      <DemoCard title="KapiuaraAccessCard · interno vs. externo">
+        <div className="kapiuara-stacklist">
+          <KapiuaraAccessCard
             icon={<Users size={22} />}
             title="Personas"
             description="Navega dentro de la aplicación"
             onClick={() => setMsg("Acceso interno activado")}
           />
-          <CapyAccessCard
+          <KapiuaraAccessCard
             tone="success"
             icon={<BookOpen size={22} />}
             title="Documentación"
@@ -81,7 +81,7 @@ export const ExternalNavDemo = () => {
             external
             newTab
           />
-          <CapyAccessCard
+          <KapiuaraAccessCard
             tone="info"
             icon={<Globe size={22} />}
             title="Enlace interno con href"

@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { CapyButton } from "../../src/components/inputs/CapyButton";
-import { CapySegmented } from "../../src/components/inputs/CapySegmented";
-import { CapyTable, type CapyTableColumn } from "../../src/components/data/CapyTable";
+import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
+import { KapiuaraSegmented } from "../../src/components/inputs/KapiuaraSegmented";
+import { KapiuaraTable, type KapiuaraTableColumn } from "../../src/components/data/KapiuaraTable";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -28,7 +28,7 @@ const ROWS: Person[] = NAMES.map((name, i) => ({
   year: (i % 5) + 1
 }));
 
-const COLUMNS: CapyTableColumn<Person>[] = [
+const COLUMNS: KapiuaraTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
   { key: "career", label: "Carrera", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
@@ -45,7 +45,7 @@ export const TableBulkDemo = () => {
       subtitle="Seleccioná filas: aparece una barra sticky con acciones sobre la selección"
     >
       <DemoCard title="Barra de acciones masivas">
-        <CapySegmented<Placement>
+        <KapiuaraSegmented<Placement>
           aria-label="Posición de la barra de acciones"
           items={[
             { id: "top", label: "Arriba" },
@@ -54,7 +54,7 @@ export const TableBulkDemo = () => {
           value={placement}
           onChange={setPlacement}
         />
-        <CapyTable
+        <KapiuaraTable
           bulkActionsPlacement={placement}
           columns={COLUMNS}
           rows={ROWS}
@@ -63,23 +63,23 @@ export const TableBulkDemo = () => {
           onSelectedIdsChange={(ids) => setSelected(ids as number[])}
           bulkActions={({ ids, clear }) => (
             <>
-              <CapyButton
+              <KapiuaraButton
                 onClick={() => {
                   window.alert(`Exportar ${ids.length} filas: ${ids.join(", ")}`);
                   clear();
                 }}
               >
                 Exportar
-              </CapyButton>
-              <CapyButton
+              </KapiuaraButton>
+              <KapiuaraButton
                 onClick={() => {
                   window.alert(`Cambiar estado de ${ids.length} filas: ${ids.join(", ")}`);
                   clear();
                 }}
               >
                 Cambiar estado
-              </CapyButton>
-              <CapyButton
+              </KapiuaraButton>
+              <KapiuaraButton
                 variant="danger"
                 onClick={() => {
                   window.alert(`Eliminar ${ids.length} filas: ${ids.join(", ")}`);
@@ -87,7 +87,7 @@ export const TableBulkDemo = () => {
                 }}
               >
                 Eliminar
-              </CapyButton>
+              </KapiuaraButton>
             </>
           )}
         />

@@ -1,0 +1,80 @@
+/* KapiuaraComment / KapiuaraCommentComposer: hilo de comentarios. */
+.kapiuara-suave {
+  .kapiuara-comment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapiuara-space-5);
+  }
+  .kapiuara-comment__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapiuara-space-5);
+  }
+  .kapiuara-comment__avatar {
+    flex: none;
+    display: inline-flex;
+  }
+  .kapiuara-comment__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapiuara-space-2);
+  }
+  .kapiuara-comment__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--kapiuara-space-1) var(--kapiuara-space-4);
+    font-size: var(--kapiuara-fs-sm);
+  }
+  .kapiuara-comment__author {
+    font-weight: 700;
+    font-size: var(--kapiuara-fs-body);
+    color: var(--kapiuara-ink);
+  }
+  .kapiuara-comment__date,
+  .kapiuara-comment__meta {
+    color: var(--kapiuara-muted);
+  }
+  .kapiuara-comment__body {
+    font-size: var(--kapiuara-fs-body);
+    color: var(--kapiuara-ink-2);
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .kapiuara-comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapiuara-space-2);
+  }
+  /* Respuestas: sangría del ancho del avatar (sm = 28px) + el gap; nunca más de un nivel. */
+  .kapiuara-comment__replies {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapiuara-space-6);
+    padding-left: calc(var(--kapiuara-space-14) + var(--kapiuara-space-5));
+  }
+  .kapiuara-comment__replies .kapiuara-comment__replies {
+    padding-left: 0;
+  }
+
+  .kapiuara-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapiuara-space-3);
+  }
+  .kapiuara-composer__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--kapiuara-space-4);
+  }
+  .kapiuara-composer__hint {
+    margin-right: auto;
+    font-size: var(--kapiuara-fs-xs);
+    color: var(--kapiuara-muted);
+  }
+}

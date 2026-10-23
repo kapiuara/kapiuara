@@ -1,28 +1,35 @@
 import { useRef, useState } from "react";
 import { Bell, GraduationCap, LayoutGrid, List, Mail, Search, Star, Trash2 } from "lucide-react";
-import { CapyCheckbox } from "../../src/components/inputs/CapyCheckbox";
-import { CapyCheckCard } from "../../src/components/inputs/CapyCheckCard";
-import { CapyDatePicker } from "../../src/components/inputs/CapyDatePicker";
-import { CapyDateRangePicker, type CapyDateRange } from "../../src/components/inputs/CapyDateRangePicker";
-import { CapyCuitInput, CapyCurrencyInput, CapyDniInput } from "../../src/components/inputs/CapyMaskedInput";
-import { CapyField } from "../../src/components/inputs/CapyField";
-import { CapyFileUpload } from "../../src/components/inputs/CapyFileUpload";
-import { CapyIconButton } from "../../src/components/inputs/CapyIconButton";
-import { CapyInput } from "../../src/components/inputs/CapyInput";
-import { CapyNumberStepper } from "../../src/components/inputs/CapyNumberStepper";
-import { CapyRadio } from "../../src/components/inputs/CapyRadio";
-import { CapyRating } from "../../src/components/inputs/CapyRating";
-import { CapySegmented, type CapySegmentedItem } from "../../src/components/inputs/CapySegmented";
-import { CapySelect, type CapySelectOption } from "../../src/components/inputs/CapySelect";
-import { CapySlider } from "../../src/components/inputs/CapySlider";
-import { CapySwitch } from "../../src/components/inputs/CapySwitch";
-import { CapyTextarea } from "../../src/components/inputs/CapyTextarea";
-import { CapyTabs, type CapyTabItem } from "../../src/components/navigation/CapyTabs";
+import { KapiuaraCheckbox } from "../../src/components/inputs/KapiuaraCheckbox";
+import { KapiuaraCheckCard } from "../../src/components/inputs/KapiuaraCheckCard";
+import { KapiuaraDatePicker } from "../../src/components/inputs/KapiuaraDatePicker";
+import {
+  KapiuaraDateRangePicker,
+  type KapiuaraDateRange
+} from "../../src/components/inputs/KapiuaraDateRangePicker";
+import {
+  KapiuaraCuitInput,
+  KapiuaraCurrencyInput,
+  KapiuaraDniInput
+} from "../../src/components/inputs/KapiuaraMaskedInput";
+import { KapiuaraField } from "../../src/components/inputs/KapiuaraField";
+import { KapiuaraFileUpload } from "../../src/components/inputs/KapiuaraFileUpload";
+import { KapiuaraIconButton } from "../../src/components/inputs/KapiuaraIconButton";
+import { KapiuaraInput } from "../../src/components/inputs/KapiuaraInput";
+import { KapiuaraNumberStepper } from "../../src/components/inputs/KapiuaraNumberStepper";
+import { KapiuaraRadio } from "../../src/components/inputs/KapiuaraRadio";
+import { KapiuaraRating } from "../../src/components/inputs/KapiuaraRating";
+import { KapiuaraSegmented, type KapiuaraSegmentedItem } from "../../src/components/inputs/KapiuaraSegmented";
+import { KapiuaraSelect, type KapiuaraSelectOption } from "../../src/components/inputs/KapiuaraSelect";
+import { KapiuaraSlider } from "../../src/components/inputs/KapiuaraSlider";
+import { KapiuaraSwitch } from "../../src/components/inputs/KapiuaraSwitch";
+import { KapiuaraTextarea } from "../../src/components/inputs/KapiuaraTextarea";
+import { KapiuaraTabs, type KapiuaraTabItem } from "../../src/components/navigation/KapiuaraTabs";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const CARRERAS: CapySelectOption[] = [
+const CARRERAS: KapiuaraSelectOption[] = [
   { value: "arq", label: "Arquitectura" },
   { value: "med", label: "Medicina" },
   { value: "inf", label: "Ingeniería en Informática" },
@@ -30,19 +37,19 @@ const CARRERAS: CapySelectOption[] = [
 ];
 
 type CarreraData = { sub: string };
-const CARRERAS_RICAS: CapySelectOption<CarreraData>[] = [
+const CARRERAS_RICAS: KapiuaraSelectOption<CarreraData>[] = [
   { value: "cont", label: "Contador Público", data: { sub: "Plan 2019 · Salto · Activo" } },
   { value: "admin", label: "Lic. en Administración", data: { sub: "Plan 2021 · Salto · Activo" } },
   { value: "sist", label: "Ing. en Sistemas", data: { sub: "Plan 2020 · Montevideo · Egresado" } }
 ];
-const renderCarrera = (o: CapySelectOption<CarreraData>) => (
-  <div className="capy-optrich">
-    <span className="capy-optrich__ico">
+const renderCarrera = (o: KapiuaraSelectOption<CarreraData>) => (
+  <div className="kapiuara-optrich">
+    <span className="kapiuara-optrich__ico">
       <GraduationCap size={17} strokeWidth={1.9} />
     </span>
     <div>
-      <div className="capy-optrich__t">{o.label}</div>
-      <div className="capy-optrich__s">{o.data?.sub}</div>
+      <div className="kapiuara-optrich__t">{o.label}</div>
+      <div className="kapiuara-optrich__s">{o.data?.sub}</div>
     </div>
   </div>
 );
@@ -69,7 +76,7 @@ const CIUDADES = [
 
 /** Búsqueda falsa contra el servidor: tarda ~400 ms y respeta la cancelación. */
 const buscarCiudades = (query: string, { signal }: { signal: AbortSignal }) =>
-  new Promise<CapySelectOption[]>((resolve, reject) => {
+  new Promise<KapiuaraSelectOption[]>((resolve, reject) => {
     const timer = setTimeout(() => {
       const q = query.trim().toLowerCase();
       resolve(CIUDADES.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 8));
@@ -92,7 +99,7 @@ const BOX_OPTS = [
 ];
 
 type Estado = "todos" | "activos" | "pendientes" | "baja";
-const ESTADOS: CapySegmentedItem<Estado>[] = [
+const ESTADOS: KapiuaraSegmentedItem<Estado>[] = [
   { id: "todos", label: "Todos", count: 128 },
   { id: "activos", label: "Activos", count: 96, color: "success" },
   { id: "pendientes", label: "Pendientes", count: 24, color: "warning" },
@@ -100,13 +107,13 @@ const ESTADOS: CapySegmentedItem<Estado>[] = [
 ];
 
 type Vista = "lista" | "grilla" | "favoritos";
-const VISTAS: CapySegmentedItem<Vista>[] = [
+const VISTAS: KapiuaraSegmentedItem<Vista>[] = [
   { id: "lista", label: "Lista", icon: <List size={15} strokeWidth={2} /> },
   { id: "grilla", label: "Grilla", icon: <LayoutGrid size={15} strokeWidth={2} /> },
   { id: "favoritos", label: "Favoritos", icon: <Star size={15} strokeWidth={2} /> }
 ];
 
-const TABS: CapyTabItem[] = [
+const TABS: KapiuaraTabItem[] = [
   { id: "texto", label: "Texto" },
   { id: "selects", label: "Selects y fechas" },
   { id: "opciones", label: "Opciones y archivos" },
@@ -121,7 +128,7 @@ export const InputsDemo = () => {
   const [fecha, setFecha] = useState<Date | null>(null);
   const [hora, setHora] = useState<Date | null>(null);
   const [dt, setDt] = useState<Date | null>(new Date(2026, 9, 14, 9, 30));
-  const [rango, setRango] = useState<CapyDateRange>({
+  const [rango, setRango] = useState<KapiuaraDateRange>({
     from: new Date(2026, 9, 5),
     to: new Date(2026, 9, 16)
   });
@@ -134,7 +141,7 @@ export const InputsDemo = () => {
   const [box, setBox] = useState<string[]>(["mat"]);
   const [plan, setPlan] = useState("mensual");
   const atajoRef = useRef<HTMLInputElement>(null);
-  // La app registra la tecla; CapyInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
+  // La app registra la tecla; KapiuaraInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
   useHotkey("/", () => atajoRef.current?.focus());
   const [estado, setEstado] = useState<Estado>("todos");
   const [vista, setVista] = useState<Vista>("lista");
@@ -165,35 +172,35 @@ export const InputsDemo = () => {
       title="Inputs"
       subtitle="Toda la familia de inputs en un solo lugar: texto, selects, fechas, opciones, archivos, slider, stepper y rating."
     >
-      <CapyTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
+      <KapiuaraTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
       {tab === "texto" && (
         <>
           <DemoCard title="Texto y números">
-            <div className="capy-gal__sub">Input · tamaños</div>
-            <div className="capy-sizes">
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">sm</span>
-                <CapyInput size="sm" placeholder="Chico" aria-label="Chico" />
+            <div className="kapiuara-gal__sub">Input · tamaños</div>
+            <div className="kapiuara-sizes">
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">sm</span>
+                <KapiuaraInput size="sm" placeholder="Chico" aria-label="Chico" />
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">md</span>
-                <CapyInput placeholder="Mediano" aria-label="Mediano" />
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">md</span>
+                <KapiuaraInput placeholder="Mediano" aria-label="Mediano" />
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">lg</span>
-                <CapyInput size="lg" placeholder="Grande" aria-label="Grande" />
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">lg</span>
+                <KapiuaraInput size="lg" placeholder="Grande" aria-label="Grande" />
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">num</span>
-                <CapyInput num defaultValue="8" aria-label="Nota" />
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">num</span>
+                <KapiuaraInput num defaultValue="8" aria-label="Nota" />
               </div>
             </div>
 
-            <div className="capy-gal__sub">Input · adornos (íconos, prefijo/sufijo, limpiar)</div>
-            <div className="capy-sizes">
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">sm</span>
-                <CapyInput
+            <div className="kapiuara-gal__sub">Input · adornos (íconos, prefijo/sufijo, limpiar)</div>
+            <div className="kapiuara-sizes">
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">sm</span>
+                <KapiuaraInput
                   size="sm"
                   type="search"
                   aria-label="Buscar alumno (chico)"
@@ -204,9 +211,9 @@ export const InputsDemo = () => {
                   onChange={(e) => setBusqueda(e.target.value)}
                 />
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">md</span>
-                <CapyInput
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">md</span>
+                <KapiuaraInput
                   type="search"
                   aria-label="Buscar alumno"
                   placeholder="Buscar…"
@@ -216,9 +223,9 @@ export const InputsDemo = () => {
                   onChange={(e) => setBusqueda(e.target.value)}
                 />
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">lg</span>
-                <CapyInput
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">lg</span>
+                <KapiuaraInput
                   size="lg"
                   type="search"
                   aria-label="Buscar alumno (grande)"
@@ -230,10 +237,10 @@ export const InputsDemo = () => {
                 />
               </div>
             </div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyInput label="Monto" prefix="$" suffix="ARS" inputMode="decimal" defaultValue="1500" />
-              <CapyInput label="Peso" suffix="kg" inputMode="decimal" placeholder="0" clearable />
-              <CapyInput
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraInput label="Monto" prefix="$" suffix="ARS" inputMode="decimal" defaultValue="1500" />
+              <KapiuaraInput label="Peso" suffix="kg" inputMode="decimal" placeholder="0" clearable />
+              <KapiuaraInput
                 ref={atajoRef}
                 label="Buscar (atajo /)"
                 type="search"
@@ -242,25 +249,25 @@ export const InputsDemo = () => {
                 shortcut="/"
                 clearable
               />
-              <CapyInput
+              <KapiuaraInput
                 label="Email institucional"
                 endIcon={<Mail />}
                 status="err"
                 help="Tiene que terminar en @ucu.edu.ar"
                 defaultValue="marcos@gmail"
               />
-              <CapyInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
+              <KapiuaraInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
             </div>
 
-            <div className="capy-gal__sub">Input · label, ayuda y validación</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyInput
+            <div className="kapiuara-gal__sub">Input · label, ayuda y validación</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraInput
                 label="Correcto"
                 defaultValue="marcos.diaz@ucu.edu.ar"
                 status="ok"
                 help="Email válido"
               />
-              <CapyInput
+              <KapiuaraInput
                 label="DNI"
                 required
                 value={email}
@@ -269,20 +276,20 @@ export const InputsDemo = () => {
                 help={dniOk ? "DNI válido" : "DNI incompleto (00.000.000)"}
                 placeholder="00.000.000"
               />
-              <CapyInput label="Deshabilitado" disabled value="No editable" readOnly />
+              <KapiuaraInput label="Deshabilitado" disabled value="No editable" readOnly />
             </div>
           </DemoCard>
 
           <DemoCard title="Con máscara (Argentina)">
-            <div className="capy-gal__sub">DNI · CUIT con dígito verificador · moneda es-AR</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyDniInput
+            <div className="kapiuara-gal__sub">DNI · CUIT con dígito verificador · moneda es-AR</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraDniInput
                 label="Documento (DNI)"
                 value={dni}
                 onValueChange={setDni}
                 help={`Valor: "${dni}"`}
               />
-              <CapyCuitInput
+              <KapiuaraCuitInput
                 label="CUIT"
                 value={cuit}
                 onValueChange={(digits, valid) => {
@@ -292,7 +299,7 @@ export const InputsDemo = () => {
                 status={cuitOk ? "ok" : undefined}
                 help={cuitOk ? "CUIT válido" : "Probá 20-12345678-6 (válido) o 20-12345678-9"}
               />
-              <CapyCurrencyInput
+              <KapiuaraCurrencyInput
                 label="Importe"
                 value={monto}
                 onValueChange={setMonto}
@@ -302,9 +309,9 @@ export const InputsDemo = () => {
           </DemoCard>
 
           <DemoCard title="Texto largo">
-            <div className="capy-gal__sub">Textarea · fijo, validación y deshabilitado</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyTextarea
+            <div className="kapiuara-gal__sub">Textarea · fijo, validación y deshabilitado</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraTextarea
                 label="Observaciones"
                 placeholder="Escribí una nota…"
                 value={nota}
@@ -312,7 +319,7 @@ export const InputsDemo = () => {
                 help={`${nota.length}/200 caracteres`}
                 maxLength={200}
               />
-              <CapyTextarea
+              <KapiuaraTextarea
                 label="Motivo"
                 required
                 status="err"
@@ -320,11 +327,11 @@ export const InputsDemo = () => {
                 help="El motivo es obligatorio"
                 placeholder="Contanos el motivo"
               />
-              <CapyTextarea label="Deshabilitado" disabled value="No editable" readOnly />
+              <KapiuaraTextarea label="Deshabilitado" disabled value="No editable" readOnly />
             </div>
 
-            <div className="capy-gal__sub">Textarea · autosize (hasta 6 filas)</div>
-            <CapyTextarea
+            <div className="kapiuara-gal__sub">Textarea · autosize (hasta 6 filas)</div>
+            <KapiuaraTextarea
               autosize
               rows={2}
               maxRows={6}
@@ -332,7 +339,7 @@ export const InputsDemo = () => {
               placeholder="Crece mientras escribís…"
               value={auto}
               onChange={(e) => setAuto(e.target.value)}
-              fieldClassName="capy-field--wide"
+              fieldClassName="kapiuara-field--wide"
             />
           </DemoCard>
         </>
@@ -340,59 +347,64 @@ export const InputsDemo = () => {
       {tab === "selects" && (
         <>
           <DemoCard title="Selects">
-            <div className="capy-gal__sub">CapyField envolviendo un control propio</div>
-            <CapyField label="Carrera" required help="Se usa para armar el plan" className="capy-field--sel">
-              <CapySelect options={CARRERAS} value={carrera} onChange={setCarrera} clearable />
-            </CapyField>
+            <div className="kapiuara-gal__sub">KapiuaraField envolviendo un control propio</div>
+            <KapiuaraField
+              label="Carrera"
+              required
+              help="Se usa para armar el plan"
+              className="kapiuara-field--sel"
+            >
+              <KapiuaraSelect options={CARRERAS} value={carrera} onChange={setCarrera} clearable />
+            </KapiuaraField>
 
-            <div className="capy-gal__sub">Select · tamaños y múltiple</div>
-            <div className="capy-sizes">
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">sm</span>
-                <div className="capy-sizes__sel">
-                  <CapySelect size="sm" options={CARRERAS} />
+            <div className="kapiuara-gal__sub">Select · tamaños y múltiple</div>
+            <div className="kapiuara-sizes">
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">sm</span>
+                <div className="kapiuara-sizes__sel">
+                  <KapiuaraSelect size="sm" options={CARRERAS} />
                 </div>
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">md</span>
-                <div className="capy-sizes__sel">
-                  <CapySelect options={CARRERAS} />
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">md</span>
+                <div className="kapiuara-sizes__sel">
+                  <KapiuaraSelect options={CARRERAS} />
                 </div>
               </div>
-              <div className="capy-sizes__row">
-                <span className="capy-sizes__tag">lg</span>
-                <div className="capy-sizes__sel">
-                  <CapySelect size="lg" options={CARRERAS} />
+              <div className="kapiuara-sizes__row">
+                <span className="kapiuara-sizes__tag">lg</span>
+                <div className="kapiuara-sizes__sel">
+                  <KapiuaraSelect size="lg" options={CARRERAS} />
                 </div>
               </div>
             </div>
-            <CapyField label="Varias carreras" className="capy-field--sel">
-              <CapySelect multiple options={CARRERAS} value={multi} onChange={setMulti} />
-            </CapyField>
+            <KapiuaraField label="Varias carreras" className="kapiuara-field--sel">
+              <KapiuaraSelect multiple options={CARRERAS} value={multi} onChange={setMulti} />
+            </KapiuaraField>
 
-            <div className="capy-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
-            <CapyField label="Carrera" className="capy-field--sel">
-              <CapySelect<CarreraData>
+            <div className="kapiuara-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
+            <KapiuaraField label="Carrera" className="kapiuara-field--sel">
+              <KapiuaraSelect<CarreraData>
                 options={CARRERAS_RICAS}
                 value={rica}
                 onChange={setRica}
                 renderOption={renderCarrera}
                 searchable={false}
               />
-            </CapyField>
+            </KapiuaraField>
           </DemoCard>
 
           <DemoCard title="Select async y creatable">
-            <div className="capy-gal__sub">
+            <div className="kapiuara-gal__sub">
               Async · carga al tipear (debounce y cancelación de pedidos viejos)
             </div>
-            <CapyField label="Ciudad" help={`Valor: ${ciudad ?? "—"}`} className="capy-field--sel">
-              <CapySelect loadOptions={buscarCiudades} value={ciudad} onChange={setCiudad} clearable />
-            </CapyField>
+            <KapiuaraField label="Ciudad" help={`Valor: ${ciudad ?? "—"}`} className="kapiuara-field--sel">
+              <KapiuaraSelect loadOptions={buscarCiudades} value={ciudad} onChange={setCiudad} clearable />
+            </KapiuaraField>
 
-            <div className="capy-gal__sub">Creatable · múltiple (escribe una etiqueta que no exista)</div>
-            <CapyField label="Etiquetas" className="capy-field--sel">
-              <CapySelect
+            <div className="kapiuara-gal__sub">Creatable · múltiple (escribe una etiqueta que no exista)</div>
+            <KapiuaraField label="Etiquetas" className="kapiuara-field--sel">
+              <KapiuaraSelect
                 multiple
                 options={[
                   { value: "urgente", label: "Urgente" },
@@ -402,38 +414,38 @@ export const InputsDemo = () => {
                 onChange={setEtiquetas}
                 onCreate={(text) => ({ value: text.toLowerCase(), label: text })}
               />
-            </CapyField>
+            </KapiuaraField>
           </DemoCard>
 
           <DemoCard title="Fechas y horas">
-            <div className="capy-gal__sub">Fecha · hora · fecha y hora (se puede tipear)</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyField label="Fecha">
-                <CapyDatePicker mode="date" value={fecha} onChange={setFecha} />
-              </CapyField>
-              <CapyField label="Hora">
-                <CapyDatePicker mode="time" value={hora} onChange={setHora} />
-              </CapyField>
-              <CapyField label="Fecha y hora">
-                <CapyDatePicker mode="datetime" value={dt} onChange={setDt} />
-              </CapyField>
+            <div className="kapiuara-gal__sub">Fecha · hora · fecha y hora (se puede tipear)</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraField label="Fecha">
+                <KapiuaraDatePicker mode="date" value={fecha} onChange={setFecha} />
+              </KapiuaraField>
+              <KapiuaraField label="Hora">
+                <KapiuaraDatePicker mode="time" value={hora} onChange={setHora} />
+              </KapiuaraField>
+              <KapiuaraField label="Fecha y hora">
+                <KapiuaraDatePicker mode="datetime" value={dt} onChange={setDt} />
+              </KapiuaraField>
             </div>
-            <div className="capy-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyField
+            <div className="kapiuara-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraField
                 label="Período"
                 help={`Desde ${rango.from?.toLocaleDateString("es-AR") ?? "—"} hasta ${rango.to?.toLocaleDateString("es-AR") ?? "—"}`}
               >
-                <CapyDateRangePicker value={rango} onChange={setRango} />
-              </CapyField>
+                <KapiuaraDateRangePicker value={rango} onChange={setRango} />
+              </KapiuaraField>
             </div>
-            <div className="capy-gal__row">
-              <CapyIconButton
+            <div className="kapiuara-gal__row">
+              <KapiuaraIconButton
                 aria-label="Poner hoy"
                 icon={<Star size={16} strokeWidth={2} />}
                 onClick={() => setFecha(new Date())}
               />
-              <span className="capy-muted">
+              <span className="kapiuara-muted">
                 Controlado: este botón setea la fecha desde afuera (
                 {fecha ? fecha.toLocaleDateString("es-UY") : "vacía"}).
               </span>
@@ -444,41 +456,41 @@ export const InputsDemo = () => {
       {tab === "opciones" && (
         <>
           <DemoCard title="Opciones">
-            <div className="capy-gal__sub">Checkbox · Radio · Switch</div>
-            <div className="capy-gal__row">
-              <CapyCheckbox label="Libre deuda" defaultChecked />
-              <CapyCheckbox label="Solo activos" />
-              <CapyCheckbox label="Deshabilitado" disabled />
+            <div className="kapiuara-gal__sub">Checkbox · Radio · Switch</div>
+            <div className="kapiuara-gal__row">
+              <KapiuaraCheckbox label="Libre deuda" defaultChecked />
+              <KapiuaraCheckbox label="Solo activos" />
+              <KapiuaraCheckbox label="Deshabilitado" disabled />
             </div>
-            <div className="capy-gal__row">
-              <CapyRadio
+            <div className="kapiuara-gal__row">
+              <KapiuaraRadio
                 name="rol"
                 label="Alumno"
                 checked={radio === "alumno"}
                 onChange={() => setRadio("alumno")}
               />
-              <CapyRadio
+              <KapiuaraRadio
                 name="rol"
                 label="Agente"
                 checked={radio === "agente"}
                 onChange={() => setRadio("agente")}
               />
             </div>
-            <div className="capy-gal__row">
-              <CapySwitch
+            <div className="kapiuara-gal__row">
+              <KapiuaraSwitch
                 aria-label="Notificaciones"
                 checked={notif}
                 onChange={(e) => setNotif(e.target.checked)}
               />
-              <span className="capy-muted">
+              <span className="kapiuara-muted">
                 {notif ? "Notificaciones activadas" : "Notificaciones apagadas"}
               </span>
             </div>
 
-            <div className="capy-gal__sub">Selección tipo caja</div>
-            <div className="capy-stacklist">
+            <div className="kapiuara-gal__sub">Selección tipo caja</div>
+            <div className="kapiuara-stacklist">
               {BOX_OPTS.map((o) => (
-                <CapyCheckCard
+                <KapiuaraCheckCard
                   key={o.id}
                   label={o.nombre}
                   description={o.sub}
@@ -487,10 +499,12 @@ export const InputsDemo = () => {
                 />
               ))}
             </div>
-            <div className="capy-gal__sub">Selección tipo caja · radio (una de varias, flechas nativas)</div>
-            <div className="capy-stacklist" role="radiogroup" aria-label="Forma de pago">
+            <div className="kapiuara-gal__sub">
+              Selección tipo caja · radio (una de varias, flechas nativas)
+            </div>
+            <div className="kapiuara-stacklist" role="radiogroup" aria-label="Forma de pago">
               {PLANES.map((o) => (
-                <CapyCheckCard
+                <KapiuaraCheckCard
                   key={o.id}
                   type="radio"
                   name="plan"
@@ -505,16 +519,16 @@ export const InputsDemo = () => {
           </DemoCard>
 
           <DemoCard title="Segmentado">
-            <div className="capy-gal__sub">Segmentado</div>
-            <CapySegmented items={ESTADOS} value={estado} onChange={setEstado} aria-label="Estado" />
-            <CapySegmented
+            <div className="kapiuara-gal__sub">Segmentado</div>
+            <KapiuaraSegmented items={ESTADOS} value={estado} onChange={setEstado} aria-label="Estado" />
+            <KapiuaraSegmented
               items={VISTAS}
               value={vista}
               onChange={setVista}
               variant="icon"
               aria-label="Vista"
             />
-            <CapySegmented
+            <KapiuaraSegmented
               items={VISTAS}
               value={vistaBoth}
               onChange={setVistaBoth}
@@ -524,25 +538,25 @@ export const InputsDemo = () => {
           </DemoCard>
 
           <DemoCard title="Archivos">
-            <div className="capy-gal__sub">Carga de archivos</div>
-            <CapyFileUpload onChange={setArchivos} />
-            <span className="capy-muted">onChange emitió {archivos.length} archivo(s).</span>
+            <div className="kapiuara-gal__sub">Carga de archivos</div>
+            <KapiuaraFileUpload onChange={setArchivos} />
+            <span className="kapiuara-muted">onChange emitió {archivos.length} archivo(s).</span>
           </DemoCard>
         </>
       )}
       {tab === "numericos" && (
         <>
           <DemoCard title="Slider">
-            <div className="capy-gal__sub">Slider · etiqueta y valor</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapySlider
+            <div className="kapiuara-gal__sub">Slider · etiqueta y valor</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraSlider
                 label="Volumen"
                 showValue
                 formatValue={(v) => `${v}%`}
                 value={vol}
                 onChange={setVol}
               />
-              <CapySlider
+              <KapiuaraSlider
                 label="Nota mínima"
                 showValue
                 min={1}
@@ -551,21 +565,27 @@ export const InputsDemo = () => {
                 value={minimo}
                 onChange={setMinimo}
               />
-              <CapySlider label="Deshabilitado" showValue value={30} onChange={() => {}} disabled />
+              <KapiuaraSlider label="Deshabilitado" showValue value={30} onChange={() => {}} disabled />
             </div>
 
-            <div className="capy-gal__sub">Slider · tonos</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapySlider tone="success" aria-label="Éxito" showValue value={ok} onChange={setOk} />
-              <CapySlider tone="warning" aria-label="Aviso" showValue value={warn} onChange={setWarn} />
-              <CapySlider tone="danger" aria-label="Peligro" showValue value={danger} onChange={setDanger} />
+            <div className="kapiuara-gal__sub">Slider · tonos</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraSlider tone="success" aria-label="Éxito" showValue value={ok} onChange={setOk} />
+              <KapiuaraSlider tone="warning" aria-label="Aviso" showValue value={warn} onChange={setWarn} />
+              <KapiuaraSlider
+                tone="danger"
+                aria-label="Peligro"
+                showValue
+                value={danger}
+                onChange={setDanger}
+              />
             </div>
           </DemoCard>
 
           <DemoCard title="Stepper numérico">
-            <div className="capy-gal__sub">Stepper numérico · tamaños, límites y decimales</div>
-            <div className="capy-gal__row capy-gal__row--top">
-              <CapyNumberStepper
+            <div className="kapiuara-gal__sub">Stepper numérico · tamaños, límites y decimales</div>
+            <div className="kapiuara-gal__row kapiuara-gal__row--top">
+              <KapiuaraNumberStepper
                 size="sm"
                 aria-label="Chico"
                 value={creditos}
@@ -573,14 +593,14 @@ export const InputsDemo = () => {
                 min={0}
                 max={8}
               />
-              <CapyNumberStepper
+              <KapiuaraNumberStepper
                 label="Créditos (0–8)"
                 value={creditos}
                 onChange={setCreditos}
                 min={0}
                 max={8}
               />
-              <CapyNumberStepper
+              <KapiuaraNumberStepper
                 size="lg"
                 aria-label="Grande"
                 value={cupos}
@@ -588,7 +608,7 @@ export const InputsDemo = () => {
                 min={0}
                 step={5}
               />
-              <CapyNumberStepper
+              <KapiuaraNumberStepper
                 label="Paso decimal"
                 value={decimal}
                 onChange={setDecimal}
@@ -596,46 +616,50 @@ export const InputsDemo = () => {
                 min={0}
                 max={2}
               />
-              <CapyNumberStepper label="Deshabilitado" value={3} onChange={() => {}} disabled />
+              <KapiuaraNumberStepper label="Deshabilitado" value={3} onChange={() => {}} disabled />
             </div>
           </DemoCard>
 
           <DemoCard title="Rating">
-            <div className="capy-gal__sub">Rating · interactivo, medias estrellas y tamaños</div>
-            <div className="capy-gal__row">
-              <CapyRating value={stars} onChange={setStars} />
-              <span className="capy-muted">{stars} de 5 (clic en el valor actual lo borra)</span>
+            <div className="kapiuara-gal__sub">Rating · interactivo, medias estrellas y tamaños</div>
+            <div className="kapiuara-gal__row">
+              <KapiuaraRating value={stars} onChange={setStars} />
+              <span className="kapiuara-muted">{stars} de 5 (clic en el valor actual lo borra)</span>
             </div>
-            <div className="capy-gal__row">
-              <CapyRating
+            <div className="kapiuara-gal__row">
+              <KapiuaraRating
                 value={half}
                 onChange={setHalf}
                 allowHalf
                 size="lg"
                 aria-label="Calificación con medias"
               />
-              <span className="capy-muted">{half} de 5</span>
+              <span className="kapiuara-muted">{half} de 5</span>
             </div>
-            <div className="capy-gal__row">
-              <CapyRating value={2} onChange={() => {}} size="sm" aria-label="Chico" />
-              <CapyRating value={4} onChange={() => {}} max={10} size="sm" aria-label="Diez estrellas" />
+            <div className="kapiuara-gal__row">
+              <KapiuaraRating value={2} onChange={() => {}} size="sm" aria-label="Chico" />
+              <KapiuaraRating value={4} onChange={() => {}} max={10} size="sm" aria-label="Diez estrellas" />
             </div>
 
-            <div className="capy-gal__sub">Rating · solo lectura y deshabilitado</div>
-            <div className="capy-gal__row">
-              <CapyRating value={4} />
-              <CapyRating value={2.5} allowHalf />
-              <CapyRating value={0} />
-              <CapyRating value={3} onChange={() => {}} disabled />
+            <div className="kapiuara-gal__sub">Rating · solo lectura y deshabilitado</div>
+            <div className="kapiuara-gal__row">
+              <KapiuaraRating value={4} />
+              <KapiuaraRating value={2.5} allowHalf />
+              <KapiuaraRating value={0} />
+              <KapiuaraRating value={3} onChange={() => {}} disabled />
             </div>
           </DemoCard>
 
           <DemoCard title="Botón de ícono">
-            <div className="capy-gal__sub">Botón de ícono</div>
-            <div className="capy-cluster">
-              <CapyIconButton aria-label="Más acciones" />
-              <CapyIconButton aria-label="Notificaciones" icon={<Bell size={16} strokeWidth={2} />} />
-              <CapyIconButton aria-label="Eliminar" icon={<Trash2 size={16} strokeWidth={2} />} disabled />
+            <div className="kapiuara-gal__sub">Botón de ícono</div>
+            <div className="kapiuara-cluster">
+              <KapiuaraIconButton aria-label="Más acciones" />
+              <KapiuaraIconButton aria-label="Notificaciones" icon={<Bell size={16} strokeWidth={2} />} />
+              <KapiuaraIconButton
+                aria-label="Eliminar"
+                icon={<Trash2 size={16} strokeWidth={2} />}
+                disabled
+              />
             </div>
           </DemoCard>
         </>

@@ -1,0 +1,31 @@
+/* KapiuaraTableFilter: un KapiuaraInputGroup (columna compacta + texto) y el contador "N de M". */
+.kapiuara-tablefilter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--kapiuara-space-3) var(--kapiuara-space-5);
+  min-width: 0;
+}
+.kapiuara-tablefilter > .kapiuara-inputgroup,
+.kapiuara-suave .kapiuara-tablefilter > .kapiuara-tablefilter__field {
+  flex: 1 1 240px;
+  min-width: 0;
+  max-width: none;
+}
+/* Selector de columna: angosto (es secundario); el menú crece a sus opciones. */
+.kapiuara-suave .kapiuara-tablefilter .kapiuara-tablefilter__col {
+  flex: none;
+  width: auto;
+  max-width: 40%;
+}
+.kapiuara-tablefilter__count {
+  flex: none;
+  align-self: center;
+  font-size: var(--kapiuara-fs-xs);
+  font-weight: 600;
+  color: var(--kapiuara-muted);
+  white-space: nowrap;
+}
+.kapiuara-tablefilter__count:empty {
+  display: none;
+}

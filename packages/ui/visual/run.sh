@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
-# Regresión visual de @capy/ui dentro de la imagen fijada de Playwright.
+# Regresión visual de @kapiuara/ui dentro de la imagen fijada de Playwright.
 #
-#   pnpm --filter @capy/ui test:visual          compara contra las baselines
-#   pnpm --filter @capy/ui test:visual:update   regenera las baselines
+#   pnpm --filter @kapiuara/ui test:visual          compara contra las baselines
+#   pnpm --filter @kapiuara/ui test:visual:update   regenera las baselines
 #
 # No acepta otros argumentos. Fuera del contenedor levanta la imagen con Docker (con tu uid,
 # así que no deja archivos de root): copia el repo sin node_modules ni builds a un directorio
@@ -56,7 +56,7 @@ fi
 
 UI_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO=$(cd "$UI_DIR/../.." && pwd)
-STORE="${XDG_CACHE_HOME:-$HOME/.cache}/capy-visual/pnpm-store"
+STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapiuara-visual/pnpm-store"
 mkdir -p "$STORE"
 rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 

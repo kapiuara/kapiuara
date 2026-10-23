@@ -1,5 +1,5 @@
 /** Eje de scroll. */
-export type CapyScrollAxis = "x" | "y";
+export type KapiuaraScrollAxis = "x" | "y";
 
 /** Geometría de scroll de un eje (los valores del navegador: pueden ser fraccionarios). */
 export type ScrollMetrics = {

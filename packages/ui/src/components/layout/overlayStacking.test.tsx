@@ -1,25 +1,25 @@
 import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
-import { CapyTour } from "../feedback/CapyTour";
-import { CapyModal } from "../overlays/CapyModal";
+import { KapiuaraTour } from "../feedback/KapiuaraTour";
+import { KapiuaraModal } from "../overlays/KapiuaraModal";
 import { renderSuave } from "../../test/renderSuave";
-import { CapyAccountMenu } from "./CapyAccountMenu";
+import { KapiuaraAccountMenu } from "./KapiuaraAccountMenu";
 
 const MenuInModal = () => {
   const [modal, setModal] = useState(true);
   const [menu, setMenu] = useState(false);
   return (
-    <CapyModal open={modal} title="Editar alumno" onClose={() => setModal(false)}>
+    <KapiuaraModal open={modal} title="Editar alumno" onClose={() => setModal(false)}>
       <button type="button" onClick={() => setMenu(true)}>
         Cuenta
       </button>
-      <CapyAccountMenu
+      <KapiuaraAccountMenu
         open={menu}
         onClose={() => setMenu(false)}
         user={{ name: "Ana Pérez", email: "a@b.c" }}
       />
-    </CapyModal>
+    </KapiuaraModal>
   );
 };
 
@@ -27,16 +27,16 @@ const TourInModal = () => {
   const [modal, setModal] = useState(true);
   const [tour, setTour] = useState(false);
   return (
-    <CapyModal open={modal} title="Editar alumno" onClose={() => setModal(false)}>
+    <KapiuaraModal open={modal} title="Editar alumno" onClose={() => setModal(false)}>
       <button type="button" id="paso" onClick={() => setTour(true)}>
         Iniciar
       </button>
-      <CapyTour
+      <KapiuaraTour
         open={tour}
         onClose={() => setTour(false)}
         steps={[{ element: "#paso", title: "Primero", description: "Paso uno" }]}
       />
-    </CapyModal>
+    </KapiuaraModal>
   );
 };
 

@@ -18,20 +18,20 @@ const FIXED_NOW = new Date("2026-01-15T12:00:00Z");
 
 /**
  * Abre una ruta del catálogo en un estado determinista: tema y movimiento reducido vía las claves
- * de localStorage de useCapyThemeState (`capy:theme`, `capy:motion`), reloj fijo y fuentes cargadas.
+ * de localStorage de useKapiuaraThemeState (`kapiuara:theme`, `kapiuara:motion`), reloj fijo y fuentes cargadas.
  */
 const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Theme) => {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.addInitScript((t) => {
-    localStorage.setItem("capy:theme", t);
-    localStorage.setItem("capy:motion", "reduced");
+    localStorage.setItem("kapiuara:theme", t);
+    localStorage.setItem("kapiuara:motion", "reduced");
   }, theme);
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
   await page.goto(`/#/${group}/${section}`);
-  await expect(page.locator(".capy-suave")).toHaveAttribute("data-theme", theme);
-  await page.locator("main.capy-content").waitFor();
+  await expect(page.locator(".kapiuara-suave")).toHaveAttribute("data-theme", theme);
+  await page.locator("main.kapiuara-content").waitFor();
   const ready = READY_TEXT[`${group}/${section}`];
-  if (ready) await page.locator("main.capy-content").getByText(ready).first().waitFor();
+  if (ready) await page.locator("main.kapiuara-content").getByText(ready).first().waitFor();
   // Fuentes listas y dos frames: los indicadores deslizantes se re-miden solos al cargar la fuente.
   await page.evaluate(async () => {
     await document.fonts.ready;
@@ -42,7 +42,7 @@ const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Th
 for (const route of ROUTES) {
   test(`light · ${route.group}/${route.section}`, async ({ page }) => {
     await openRoute(page, route, "light");
-    await expect(page.locator("main.capy-content")).toHaveScreenshot(
+    await expect(page.locator("main.kapiuara-content")).toHaveScreenshot(
       `light-${route.group}-${route.section}.png`
     );
   });
@@ -58,7 +58,7 @@ for (const theme of ["light", "dark"] as const) {
 for (const route of DARK_ROUTES) {
   test(`dark · ${route.group}/${route.section}`, async ({ page }) => {
     await openRoute(page, route, "dark");
-    await expect(page.locator("main.capy-content")).toHaveScreenshot(
+    await expect(page.locator("main.kapiuara-content")).toHaveScreenshot(
       `dark-${route.group}-${route.section}.png`
     );
   });

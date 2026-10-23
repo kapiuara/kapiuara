@@ -2,9 +2,9 @@
 //
 //   pnpm rename-brand <nuevo> [--dry-run]
 //
-// Conserva la forma de cada aparición (`capy` → `nuevo`, `Capy` → `Nuevo`, `CAPY` → `NUEVO`): scopes
-// `@capy/*`, componentes `Capy*`, clases y tokens CSS `capy-*` / `--capy-*`, claves de localStorage
-// `capy:*`, nombres de archivo. Saltea binarios. Después: `pnpm install`, `pnpm -r format` y `pnpm check`, y revisar a mano
+// Conserva la forma de cada aparición (`kapiuara` → `nuevo`, `Kapiuara` → `Nuevo`, `KAPIUARA` → `NUEVO`): scopes
+// `@kapiuara/*`, componentes `Kapiuara*`, clases y tokens CSS `kapiuara-*` / `--kapiuara-*`, claves de localStorage
+// `kapiuara:*`, nombres de archivo. Saltea binarios. Después: `pnpm install`, `pnpm -r format` y `pnpm check`, y revisar a mano
 // los textos que hablan del nombre en sí (CLAUDE.md, MONOREPO.md, README).
 import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";

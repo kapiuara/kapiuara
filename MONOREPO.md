@@ -1,16 +1,16 @@
-# capy
+# kapiuara
 
 Monorepo pnpm con los paquetes compartidos del ecosistema.
 
-> `capy` es un nombre provisorio: no se puede usar como marca definitiva (choca con Capy.ai y el scope `@capy` ya está tomado en npm). Ver CLAUDE.md.
+> `kapiuara` es un nombre provisorio: no se puede usar como marca definitiva (choca con Capy.ai y el scope `@kapiuara` ya está tomado en npm). Ver CLAUDE.md.
 
 ## Paquetes
 
-- `packages/ui` (`@capy/ui`): design system Suave (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/suave.css`.
-- `packages/access` (`@capy/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
-- `packages/tokens` (`@capy/tokens`): semilla de design tokens (TS + CSS). Por ahora `@capy/ui` mantiene su propia copia en `suave.css`.
+- `packages/ui` (`@kapiuara/ui`): design system Suave (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/suave.css`.
+- `packages/access` (`@kapiuara/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
+- `packages/tokens` (`@kapiuara/tokens`): semilla de design tokens (TS + CSS). Por ahora `@kapiuara/ui` mantiene su propia copia en `suave.css`.
 
-## Comandos (desde `capy/`)
+## Comandos (desde `kapiuara/`)
 
 ```
 pnpm install
@@ -19,8 +19,8 @@ pnpm test
 pnpm build
 pnpm build:demo
 pnpm check          # gates completos (ui/access: typecheck + lint + format + test; tokens: sin test)
-pnpm --filter @capy/ui dev      # demo de ui
-pnpm --filter @capy/access dev  # demo de access
+pnpm --filter @kapiuara/ui dev      # demo de ui
+pnpm --filter @kapiuara/access dev  # demo de access
 pnpm rename-brand <nuevo> --dry-run  # renombre de la marca (ver CLAUDE.md)
 ```
 

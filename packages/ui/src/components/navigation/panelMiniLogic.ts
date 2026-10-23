@@ -2,7 +2,7 @@
 import { isValidElement, type ReactNode } from "react";
 
 /** Cómo queda el panel plegado: `hidden` lo oculta (con botón de reabrir); `mini` deja una tira de íconos. */
-export type CapyPanelCollapsedMode = "hidden" | "mini";
+export type KapiuaraPanelCollapsedMode = "hidden" | "mini";
 
 /** El panel se dibuja en mini sólo plegado, con `collapsedMode="mini"` y fuera de móvil (ahí es un drawer). */
 export const resolveMini = ({
@@ -10,7 +10,7 @@ export const resolveMini = ({
   open,
   mobile
 }: {
-  collapsedMode?: CapyPanelCollapsedMode | undefined;
+  collapsedMode?: KapiuaraPanelCollapsedMode | undefined;
   open: boolean;
   mobile: boolean;
 }): boolean => collapsedMode === "mini" && !open && !mobile;

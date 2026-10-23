@@ -7,9 +7,9 @@ elegir un nombre sin chequear colisiones.
 
 ## Por qué se cambia
 
-`capy` no sirve como marca definitiva: choca con **Capy.ai** (plataforma de agentes
+`capy` no servía como marca definitiva: chocaba con **Capy.ai** (plataforma de agentes
 de código) y con **HappyCapy**, y tanto el scope `@capy` en npm como el usuario
-`capy` en GitHub ya están tomados. Antes se había descartado "bunny" por el choque
+`capy` en GitHub ya estaban tomados. Antes se había descartado "bunny" por el choque
 con bunny.net/CDN.
 
 ## Qué significa
@@ -102,9 +102,9 @@ Todos estaban técnicamente libres; se descartaron por razones de fondo.
 
 | Candidato                                        | Por qué no                                                                                                                                                                                      |
 | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pyaguapy`                                       | Significa "paz / sosiego" en guaraní, semánticamente ideal para un design system llamado _Suave_, pero empieza con `py`: `@pyaguapy/ui` sugiere Python a una audiencia de JS/TS.                |
+| `pyaguapy`                                       | Significa "paz / sosiego" en guaraní, semánticamente ideal para un design system, pero empieza con `py`: `@pyaguapy/ui` sugiere Python a una audiencia de JS/TS.                                |
 | `kyreyi`                                         | El significado está en disputa entre las fuentes: una lo da como "óptimo", otra como "ganas, deseo". No se adopta una marca cuyo significado no se puede afirmar.                               |
-| `kapiui`, `kapiyvui`, `kapisuave`                | Hornean el nombre de un paquete hijo (`ui`) o del design system (`suave`) en el nombre paraguas, que tiene que cubrir también `tokens`, `access` y lo que venga.                                |
+| `kapiui`, `kapiyvui`, `kapisuave`                | Hornean el nombre de un paquete hijo (`ui`) o del design system en el nombre paraguas, que tiene que cubrir también `tokens`, `access` y lo que venga.                                          |
 | `aguyje` ("gracias"), `kaaguy` ("bosque")        | `.com` tomado.                                                                                                                                                                                  |
 | `kapiyva`, `kapiva`, `kapiba`, `kapyba`, `kapiy` | Usuario de GitHub tomado.                                                                                                                                                                       |
 | `kapiygua`, `kapiyba`                            | Libres en todos los ejes y con la misma raíz; `kapiuara` se eligió por tener el respaldo etimológico más fuerte y por no arrastrar la secuencia `ygua`, difícil de deletrear fuera del guaraní. |

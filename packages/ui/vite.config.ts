@@ -24,7 +24,7 @@ export default defineConfig({
         banner: (chunk) => (needsUseClient(chunk.imports) ? USE_CLIENT : ""),
         preserveModulesRoot: "src",
         // Ruta derivada del archivo fuente: evita que el nombre choque con el
-        // .css homónimo (que se extrae a suave.css) y salga "CapySelect2.js".
+        // .css homónimo (que se extrae a suave.css) y salga "KapiuaraSelect2.js".
         entryFileNames: (chunk) => {
           const id = chunk.facadeModuleId?.replace(/\\/g, "/") ?? "";
           const rel = id
