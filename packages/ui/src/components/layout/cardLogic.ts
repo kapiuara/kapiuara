@@ -1,4 +1,4 @@
-/** Clases de KapiuaraCard: base `.kapiuara-card` + padding del `.kapiuara-panelcard` salvo `flush`. */
+/** Clases de KapiCard: base `.kapi-card` + padding del `.kapi-panelcard` salvo `flush`. */
 export const cardClasses = ({
   flush = false,
   responsive = false,
@@ -8,13 +8,7 @@ export const cardClasses = ({
   responsive?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
-  [
-    "kapiuara-card",
-    "kapiuara-panelcard",
-    flush && "kapiuara-panelcard--flush",
-    responsive && "kapiuara-card--cq",
-    className
-  ]
+  ["kapi-card", "kapi-panelcard", flush && "kapi-panelcard--flush", responsive && "kapi-card--cq", className]
     .filter(Boolean)
     .join(" ");
 

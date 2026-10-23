@@ -3,7 +3,7 @@ import react from "@vitejs/plugin-react";
 import { USE_CLIENT, needsUseClient } from "./scripts/useClient.mjs";
 
 // Build de la LIBRERÍA (`pnpm build`). Salida por módulo (preserveModules):
-// dist/index.js + un .js por archivo de src (mismo árbol) + dist/kapiuara.css único
+// dist/index.js + un .js por archivo de src (mismo árbol) + dist/kapi.css único
 // (+ .d.ts al lado de cada .js vía tsc). Un módulo por archivo permite que el
 // bundler del consumidor descarte lo que no importa (tree-shaking real).
 // El demo tiene su propia config: vite.demo.config.ts.
@@ -13,7 +13,7 @@ export default defineConfig({
     lib: {
       entry: "src/index.ts",
       formats: ["es"],
-      cssFileName: "kapiuara"
+      cssFileName: "kapi"
     },
     rolldownOptions: {
       external: [/^react($|\/)/, /^react-dom($|\/)/, /^lucide-react($|\/)/],
@@ -24,7 +24,7 @@ export default defineConfig({
         banner: (chunk) => (needsUseClient(chunk.imports) ? USE_CLIENT : ""),
         preserveModulesRoot: "src",
         // Ruta derivada del archivo fuente: evita que el nombre choque con el
-        // .css homónimo (que se extrae a kapiuara.css) y salga "KapiuaraSelect2.js".
+        // .css homónimo (que se extrae a kapi.css) y salga "KapiSelect2.js".
         entryFileNames: (chunk) => {
           const id = chunk.facadeModuleId?.replace(/\\/g, "/") ?? "";
           const rel = id

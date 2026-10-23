@@ -1,27 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { tagClasses, type KapiuaraTagTone } from "./tagLogic";
+import { tagClasses, type KapiTagTone } from "./tagLogic";
 
-const TONES: KapiuaraTagTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
+const TONES: KapiTagTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
 
 describe("tagClasses", () => {
   it("default: neutral, md", () => {
-    expect(tagClasses()).toBe("kapiuara-tag kapiuara-tag--neutral");
+    expect(tagClasses()).toBe("kapi-tag kapi-tag--neutral");
   });
   it.each(TONES)("tono %s", (tone) => {
-    expect(tagClasses({ tone })).toBe(`kapiuara-tag kapiuara-tag--${tone}`);
+    expect(tagClasses({ tone })).toBe(`kapi-tag kapi-tag--${tone}`);
   });
   it("size sm agrega la clase; md no", () => {
-    expect(tagClasses({ size: "sm" })).toBe("kapiuara-tag kapiuara-tag--neutral kapiuara-tag--sm");
+    expect(tagClasses({ size: "sm" })).toBe("kapi-tag kapi-tag--neutral kapi-tag--sm");
     expect(tagClasses({ size: "md" })).not.toContain("--md");
   });
   it("removable agrega el modificador", () => {
-    expect(tagClasses({ removable: true })).toBe(
-      "kapiuara-tag kapiuara-tag--neutral kapiuara-tag--removable"
-    );
+    expect(tagClasses({ removable: true })).toBe("kapi-tag kapi-tag--neutral kapi-tag--removable");
   });
   it("combina todo y respeta className", () => {
     expect(tagClasses({ tone: "danger", size: "sm", removable: true, className: "x" })).toBe(
-      "kapiuara-tag kapiuara-tag--danger kapiuara-tag--sm kapiuara-tag--removable x"
+      "kapi-tag kapi-tag--danger kapi-tag--sm kapi-tag--removable x"
     );
   });
 });

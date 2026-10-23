@@ -1,0 +1,74 @@
+import type { HTMLAttributes, ReactNode } from "react";
+import { cardClasses, hasCardHeader } from "./cardLogic";
+import "./KapiCard.css";
+
+type DivProps = Omit<HTMLAttributes<HTMLDivElement>, "title">;
+
+export type KapiCardHeaderProps = DivProps & {
+  /** Título a la izquierda de la cabecera. */
+  title?: ReactNode;
+  /** Acciones a la derecha (botones, badge, link…). */
+  actions?: ReactNode;
+};
+
+/** Cabecera de card: título a la izquierda, acciones a la derecha. */
+export function KapiCardHeader({ title, actions, className, children, ...rest }: KapiCardHeaderProps) {
+  return (
+    <div className={["kapi-panelcard__head", className].filter(Boolean).join(" ")} {...rest}>
+      {title != null && <span>{title}</span>}
+      {children}
+      {actions != null && <span className="kapi-panelcard__actions">{actions}</span>}
+    </div>
+  );
+}
+
+/** Cuerpo de card (ocupa el alto restante). */
+export function KapiCardBody({ className, ...rest }: DivProps) {
+  return <div className={["kapi-card__body", className].filter(Boolean).join(" ")} {...rest} />;
+}
+
+/** Pie de card, con separador superior y acciones alineadas a la derecha. */
+export function KapiCardFooter({ className, ...rest }: DivProps) {
+  return <div className={["kapi-card__foot", className].filter(Boolean).join(" ")} {...rest} />;
+}
+
+export type KapiCardProps = DivProps & {
+  /** Atajo: si se pasa, renderiza un `KapiCardHeader`. */
+  title?: ReactNode;
+  /** Atajo: acciones a la derecha de la cabecera (botones, badge, link…). */
+  actions?: ReactNode;
+  /** Atajo: si se pasa, renderiza un `KapiCardFooter`. */
+  footer?: ReactNode;
+  /** Sin padding propio: para contenido a sangre (tablas, listas) con header/footer con su padding. */
+  flush?: boolean;
+  /**
+   * La card es contenedor (`container: kapi-card`): bajo 360px de ancho el header apila título y
+   * acciones y el pie reparte sus botones. Opt-in porque el contenedor no toma ancho de su contenido
+   * (en un flex que la dimensiona por contenido hay que darle ancho). Default `false`.
+   */
+  responsive?: boolean;
+};
+
+/**
+ * Card. Dos formas de uso: props (`title`/`actions`/`footer` + children)
+ * o composición con `KapiCardHeader`, `KapiCardBody` y `KapiCardFooter`.
+ */
+export function KapiCard({
+  title,
+  actions,
+  footer,
+  flush = false,
+  responsive = false,
+  className,
+  children,
+  ...rest
+}: KapiCardProps) {
+  const shortcut = hasCardHeader(title, actions) || footer != null;
+  return (
+    <div className={cardClasses({ flush, responsive, className })} {...rest}>
+      {hasCardHeader(title, actions) && <KapiCardHeader title={title} actions={actions} />}
+      {shortcut ? <KapiCardBody>{children}</KapiCardBody> : children}
+      {footer != null && <KapiCardFooter>{footer}</KapiCardFooter>}
+    </div>
+  );
+}

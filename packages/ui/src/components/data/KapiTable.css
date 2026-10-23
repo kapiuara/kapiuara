@@ -1,0 +1,481 @@
+/* KapiTable: estilos nuevos (sorting, relleno de virtualización, checkbox de header). Las bases viven en styles/kapi.css. */
+
+.kapi-check--block {
+  display: flex;
+}
+.kapi-table2 .kapi-table-pad {
+  padding: 0;
+}
+
+/* Checkbox indeterminado (selección parcial) */
+.kapi-check input[type="checkbox"]:indeterminate {
+  background: var(--kapi-primary);
+  border-color: var(--kapi-primary);
+}
+.kapi-check input[type="checkbox"]:indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border: none;
+  border-radius: 2px;
+  background: var(--kapi-primary-fg);
+  transform: none;
+}
+
+/* Header ordenable: mismo look que el header, con ícono de estado */
+.kapi-table2 thead th.is-sortable {
+  padding: 0;
+}
+.kapi-thsort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-3);
+  width: 100%;
+  padding: 13px var(--kapi-space-9);
+  border: none;
+  background: transparent;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  white-space: inherit;
+}
+.kapi-thsort svg {
+  flex: none;
+  opacity: 0.45;
+  transition: opacity var(--kapi-dur-fast);
+}
+.kapi-thsort:hover {
+  color: var(--kapi-primary-ink);
+}
+.kapi-thsort:hover svg {
+  opacity: 1;
+}
+.kapi-thsort.is-active {
+  color: var(--kapi-primary-ink);
+}
+.kapi-thsort.is-active svg {
+  opacity: 1;
+}
+.kapi-thsort:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: -2px;
+  border-radius: var(--kapi-radius-xs);
+}
+.kapi-table2 thead th.is-align-right .kapi-thsort {
+  justify-content: flex-end;
+}
+.kapi-table2 thead th.is-align-center .kapi-thsort {
+  justify-content: center;
+}
+
+/* Shell: scroll wrap + footer (el footer queda fuera del scroll) */
+.kapi-table-shell {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Gutter estable: el ancho del contenido no salta cuando aparece/desaparece la barra vertical */
+.kapi .kapi-tablewrap {
+  scrollbar-gutter: stable;
+}
+
+/* Modo `fill`: llena el alto del padre; el área de filas scrollea y el footer queda abajo.
+   Sólo rellena si el PADRE tiene alto definido. */
+.kapi .kapi-table-shell--fill {
+  height: 100%;
+  min-height: 0;
+}
+.kapi .kapi-table-shell--fill > .kapi-tablewrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: auto;
+}
+.kapi .kapi-table-shell--fill > .kapi-tablefoot,
+.kapi .kapi-table-shell--fill > .kapi-tabletools {
+  flex: none;
+}
+
+/* Estados (cargando / vacío) */
+.kapi-table2 .kapi-table-state {
+  padding: var(--kapi-space-18) var(--kapi-space-9);
+  text-align: center;
+  color: var(--kapi-muted);
+  white-space: normal;
+}
+.kapi-table-state > span {
+  vertical-align: middle;
+}
+.kapi-table-spin {
+  display: inline-block;
+  margin-right: var(--kapi-space-4);
+  vertical-align: middle;
+  /* Reusa el keyframe global `kapi-spin`; con movimiento reducido el gate de kapi.css lo deja lento pero vivo. */
+  animation: kapi-spin 0.8s linear infinite;
+}
+
+/* Checkbox deshabilitado (fila no seleccionable) */
+.kapi-check input[type="checkbox"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Fila expandible */
+.kapi-table2 .kapi-expandcol {
+  width: 44px;
+  min-width: 44px;
+  max-width: 44px;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: center;
+}
+.kapi-expandcol__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--kapi-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--kapi-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.kapi-expandcol__btn:hover {
+  background: var(--kapi-surface);
+  color: var(--kapi-primary-ink);
+}
+.kapi-expandcol__btn:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: -2px;
+}
+.kapi-table2 .kapi-subrow > td {
+  padding: var(--kapi-space-7) var(--kapi-space-9) var(--kapi-space-9);
+  background: var(--kapi-surface);
+  white-space: normal;
+}
+
+/* Footer de paginación */
+.kapi-tablefoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--kapi-space-6);
+  padding: var(--kapi-space-5) var(--kapi-space-3) 0;
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-muted);
+}
+.kapi-tablefoot__l,
+.kapi-tablefoot__r {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-7);
+}
+.kapi-tablefoot__size {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-4);
+}
+/* Selector de tamaño de página: KapiSelect sm y angosto (sólo el número + caret). */
+.kapi-tablefoot__size .kapisel {
+  width: auto;
+  min-width: 68px;
+}
+.kapi-tablefoot__btn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--kapi-radius-sm);
+  border: none;
+  background: transparent;
+  color: var(--kapi-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.kapi-tablefoot__btn:hover:not(:disabled, [aria-disabled="true"]) {
+  background: var(--kapi-surface);
+  color: var(--kapi-primary-ink);
+}
+.kapi-tablefoot__btn:disabled,
+.kapi-tablefoot__btn[aria-disabled="true"] {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+.kapi-tablefoot__btn:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: -2px;
+}
+
+/* Densidad "card": filas blandas tipo listado. Anidado en .kapi para ganarle en
+   especificidad a las bases de kapi.css. El gap entre filas es un borde del color de
+   la card (no border-spacing), así header y columnas sticky siguen siendo opacos. */
+.kapi {
+  .kapi-table2--card {
+    --card-gap: 8px;
+    --card-radius: 14px;
+  }
+  .kapi-table2--card thead th {
+    padding: var(--kapi-space-5) var(--kapi-space-9) var(--kapi-space-6);
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--kapi-muted);
+    border-bottom: none;
+  }
+  .kapi-table2--card td {
+    padding: var(--kapi-space-7) var(--kapi-space-9);
+    border-bottom: var(--card-gap) solid var(--kapi-card);
+    background: var(--kapi-surface);
+    background-clip: padding-box;
+    transition: background-color var(--kapi-dur-fast);
+  }
+  .kapi-table2--card tbody tr:nth-child(even) td {
+    background: var(--kapi-surface);
+  }
+  .kapi-table2--card.kapi-table2--hover tbody tr:hover td {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-table2--card tbody tr.is-selected td {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-table2--card tbody tr td:first-child {
+    border-top-left-radius: var(--card-radius);
+    border-bottom-left-radius: var(--card-radius);
+  }
+  .kapi-table2--card tbody tr td:last-child {
+    border-top-right-radius: var(--card-radius);
+    border-bottom-right-radius: var(--card-radius);
+  }
+  .kapi-table2--card .kapi-subrow > td {
+    border-radius: var(--card-radius);
+    background: var(--kapi-surface);
+  }
+  /* Con sticky, la sombra lateral no necesita cortarse en las puntas redondeadas */
+  .kapi-table2--card td.is-sticky::after {
+    border-radius: 0;
+  }
+  .kapi-table2--card.is-virtual td {
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+  .kapi-table2--card .kapi-table-staterow td {
+    background: transparent;
+    border-bottom: none;
+  }
+  /* Footer más aireado, alineado con las filas */
+  .kapi-table-shell:has(.kapi-table2--card) .kapi-tablefoot {
+    padding: var(--kapi-space-6) var(--kapi-space-7) 0;
+  }
+}
+
+/* Shell como card (prop `card`): mismo look que .kapi-card. El scroll sigue en .kapi-tablewrap,
+   así el header sticky funciona igual; overflow:hidden sólo recorta las esquinas. */
+.kapi {
+  .kapi-table-shell--card {
+    background: var(--kapi-card);
+    border-radius: var(--kapi-radius);
+    box-shadow: var(--kapi-shadow-card);
+    overflow: hidden;
+    padding: var(--kapi-space-4) var(--kapi-space-4) 0;
+  }
+  .kapi-table-shell--card:not(:has(.kapi-tablefoot)) {
+    padding-bottom: var(--kapi-space-4);
+  }
+  /* Footer contenido dentro de la card, separado de las filas por un divisor */
+  .kapi-table-shell.kapi-table-shell--card .kapi-tablefoot {
+    margin-top: var(--kapi-space-4);
+    padding: var(--kapi-space-6) var(--kapi-space-5);
+    border-top: 1px solid var(--kapi-divider);
+  }
+  /* Filas skeleton: sin interacción, sin copiar/hover */
+  .kapi-table-skrow td {
+    pointer-events: none;
+  }
+}
+
+/* Barra de herramientas (botón "Columnas") */
+.kapi-tabletools {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 0 var(--kapi-space-4);
+}
+.kapi {
+  .kapi-table-shell--card .kapi-tabletools {
+    padding: var(--kapi-space-2) var(--kapi-space-3) var(--kapi-space-4);
+  }
+  .kapi-tabletools .kapi-tabletools__menu {
+    left: auto;
+    right: 0;
+    min-width: 190px;
+  }
+}
+
+/* Handle de redimensionado: franja en el borde derecho del header */
+.kapi-colresize {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 9px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  z-index: 1;
+}
+.kapi-colresize::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  bottom: 25%;
+  right: 3px;
+  width: 2px;
+  border-radius: 2px;
+  background: var(--kapi-line);
+  transition: background-color var(--kapi-dur-fast);
+}
+.kapi-colresize:hover::after,
+.kapi-colresize:active::after {
+  background: var(--kapi-primary);
+}
+.kapi-colresize:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: -2px;
+  border-radius: 4px;
+}
+
+/* Barra de herramientas: filtro a la izquierda, botones a la derecha */
+.kapi-tabletools {
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--kapi-space-4);
+}
+.kapi-tabletools > .kapi-tablefilter {
+  flex: 1 1 280px;
+  max-width: 520px;
+  margin-right: auto;
+}
+
+/* Modo tarjeta automático (`mobileCards`): bajo 600px de ancho de la tabla, cada fila es una
+   tarjeta con "columna: valor". Los !important pisan los anchos y offsets sticky inline. */
+.kapi-table-shell--cards {
+  container: kapi-table / inline-size;
+}
+@container kapi-table (max-width: 599px) {
+  .kapi .kapi-table-shell--cards {
+    .kapi-table2,
+    .kapi-table2 tbody,
+    .kapi-table2 thead {
+      display: block;
+    }
+    .kapi-table2 thead tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--kapi-space-2);
+      padding: 0 0 var(--kapi-space-4);
+    }
+    .kapi-table2 thead th {
+      display: none;
+      position: static;
+      border-bottom: none;
+      background: transparent;
+    }
+    .kapi-table2 thead th.kapi-cbcol,
+    .kapi-table2 thead th.is-sortable {
+      display: block;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+    }
+    .kapi-table2 thead th.is-sortable .kapi-thsort {
+      padding: var(--kapi-space-4) var(--kapi-space-5);
+      border-radius: var(--kapi-radius-sm);
+      background: var(--kapi-surface);
+    }
+    .kapi-table2 thead .kapi-colresize {
+      display: none;
+    }
+    .kapi-table2 tbody tr {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: var(--kapi-space-4);
+      padding: var(--kapi-space-3) 0;
+      border: 1px solid var(--kapi-divider);
+      border-radius: var(--kapi-radius-lg);
+      background: var(--kapi-card);
+      height: auto !important;
+    }
+    .kapi-table2 tbody tr.is-selected {
+      background: var(--kapi-primary-soft);
+      border-color: var(--kapi-primary);
+    }
+    .kapi-table2 tbody td,
+    .kapi-table2 tbody tr:nth-child(even) td,
+    .kapi-table2 tbody tr.is-selected td {
+      display: flex;
+      flex: 1 1 100%;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--kapi-space-6);
+      position: static !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: var(--kapi-space-3) var(--kapi-space-7);
+      border: none;
+      border-radius: 0;
+      white-space: normal;
+      text-align: right !important;
+      overflow-wrap: anywhere;
+      background: transparent;
+    }
+    .kapi-table2 tbody td[data-label]::before {
+      content: attr(data-label);
+      flex: none;
+      max-width: 45%;
+      text-align: left;
+      font-size: var(--kapi-fs-3xs);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--kapi-muted-2);
+    }
+    .kapi-table2 td.is-sticky-last::after {
+      content: none;
+    }
+    /* Checkbox, expansor y acciones comparten la primera línea de la tarjeta */
+    /* tr + td: empata en especificidad con la regla de filas pares/elegidas y gana por orden */
+    .kapi-table2 tbody tr td.kapi-cbcol,
+    .kapi-table2 tbody tr td.kapi-expandcol,
+    .kapi-table2 tbody tr td.kapi-actcol {
+      order: -1;
+      flex: none;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+    .kapi-table2 tbody tr td.kapi-actcol {
+      margin-left: auto;
+    }
+    .kapi-table2 tbody tr.kapi-subrow,
+    .kapi-table2 tbody tr.kapi-table-staterow {
+      display: block;
+    }
+    .kapi-table2 tbody tr.kapi-subrow > td,
+    .kapi-table2 tbody tr.kapi-table-staterow > td {
+      display: block;
+      text-align: left !important;
+    }
+    .kapi-table2 tbody tr.kapi-table-staterow > td {
+      text-align: center !important;
+    }
+  }
+}

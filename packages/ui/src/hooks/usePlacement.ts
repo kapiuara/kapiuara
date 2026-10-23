@@ -2,24 +2,24 @@ import { useCallback, useLayoutEffect, useRef, useState, type CSSProperties, typ
 import {
   placePopover,
   samePlacement,
-  type KapiuaraPlacePopoverOptions,
-  type KapiuaraPopoverAnchor,
-  type KapiuaraPopoverPlacement,
-  type KapiuaraPopoverSize
+  type KapiPlacePopoverOptions,
+  type KapiPopoverAnchor,
+  type KapiPopoverPlacement,
+  type KapiPopoverSize
 } from "../components/overlays/popoverLogic";
 import { onViewportChange } from "./rafThrottle";
 
-export type UsePlacementOptions = KapiuaraPlacePopoverOptions & {
+export type UsePlacementOptions = KapiPlacePopoverOptions & {
   /** Sólo se posiciona (y escucha scroll/resize) mientras está abierto. */
   open: boolean;
   /** Condición extra (p. ej. que el portal ya tenga raíz). Default `true`. */
   enabled?: boolean;
   /** Elemento ancla, o función que devuelve el rect/punto/`null` (sin ancla). */
-  anchor: RefObject<HTMLElement | null> | (() => KapiuaraPopoverAnchor);
+  anchor: RefObject<HTMLElement | null> | (() => KapiPopoverAnchor);
   /** El elemento flotante: se mide (`offsetWidth/Height`) y se observa su tamaño. */
   floatingRef: RefObject<HTMLElement | null>;
   /** Tamaño a usar mientras no hay medida (o siempre, con `measure: false`). */
-  estimate?: KapiuaraPopoverSize | undefined;
+  estimate?: KapiPopoverSize | undefined;
   /** Medir el elemento flotante. Default `true`. */
   measure?: boolean;
   /**
@@ -31,14 +31,14 @@ export type UsePlacementOptions = KapiuaraPlacePopoverOptions & {
 
 export type UsePlacementResult = {
   /** `null` hasta la primera medición (y con `open` en false). */
-  placement: KapiuaraPopoverPlacement | null;
+  placement: KapiPopoverPlacement | null;
   /** `top`/`left`/`width`/`minWidth` listos para `position: fixed`; oculto hasta medir. */
   style: CSSProperties;
   /** Recalcula ya (p. ej. si cambió el contenido sin cambiar de tamaño observable). */
   update: () => void;
 };
 
-const widthKey = (w: KapiuaraPlacePopoverOptions["width"]) =>
+const widthKey = (w: KapiPlacePopoverOptions["width"]) =>
   typeof w === "object" ? `max:${w.max}` : String(w);
 
 /**
@@ -57,7 +57,7 @@ export function usePlacement({
   hideUntilPlaced = true,
   ...place
 }: UsePlacementOptions): UsePlacementResult {
-  const [placement, setPlacement] = useState<KapiuaraPopoverPlacement | null>(null);
+  const [placement, setPlacement] = useState<KapiPopoverPlacement | null>(null);
   const cfg = useRef({ anchor, floatingRef, estimate, measure, place });
   useLayoutEffect(() => {
     cfg.current = { anchor, floatingRef, estimate, measure, place };
@@ -65,7 +65,7 @@ export function usePlacement({
 
   const update = useCallback(() => {
     const { anchor: a, floatingRef: fRef, estimate: est, measure: doMeasure, place: opts } = cfg.current;
-    let target: KapiuaraPopoverAnchor;
+    let target: KapiPopoverAnchor;
     if (typeof a === "function") target = a();
     else if (a.current) target = a.current.getBoundingClientRect();
     else return; // ancla todavía sin montar

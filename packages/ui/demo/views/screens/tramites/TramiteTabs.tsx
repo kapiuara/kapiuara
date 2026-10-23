@@ -1,32 +1,32 @@
 import { useMemo, useState } from "react";
 import { Download, Eye, Paperclip, PenLine, ShieldAlert } from "lucide-react";
 import {
-  KapiuaraBadge,
-  KapiuaraButton,
-  KapiuaraComment,
-  KapiuaraCommentComposer,
-  KapiuaraDescriptionList,
-  KapiuaraEmpty,
-  KapiuaraField,
-  KapiuaraFileItem,
-  KapiuaraFileList,
-  KapiuaraFileUpload,
-  KapiuaraFileViewer,
-  KapiuaraFilterChips,
-  KapiuaraIconButton,
-  KapiuaraModal,
-  KapiuaraSelect,
-  KapiuaraTable,
-  KapiuaraTimeline,
-  kapiuaraConfirm,
-  kapiuaraToast,
+  KapiBadge,
+  KapiButton,
+  KapiComment,
+  KapiCommentComposer,
+  KapiDescriptionList,
+  KapiEmpty,
+  KapiField,
+  KapiFileItem,
+  KapiFileList,
+  KapiFileUpload,
+  KapiFileViewer,
+  KapiFilterChips,
+  KapiIconButton,
+  KapiModal,
+  KapiSelect,
+  KapiTable,
+  KapiTimeline,
+  kapiConfirm,
+  kapiToast,
   downloadBlob,
   formatFileSize,
-  type KapiuaraBadgeVariant,
-  type KapiuaraDescriptionItem,
-  type KapiuaraTableColumn,
-  type KapiuaraTimelineItem,
-  type KapiuaraTimelineTone
+  type KapiBadgeVariant,
+  type KapiDescriptionItem,
+  type KapiTableColumn,
+  type KapiTimelineItem,
+  type KapiTimelineTone
 } from "@kapiuara/ui";
 import {
   TIPOS,
@@ -53,7 +53,7 @@ import {
 
 /* Contenido */
 
-const MATERIA_COLUMNS: KapiuaraTableColumn<MateriaEquiv & { id: string }>[] = [
+const MATERIA_COLUMNS: KapiTableColumn<MateriaEquiv & { id: string }>[] = [
   { key: "nombre", label: "Materia", flex: true, width: 220 },
   { key: "nota", label: "Nota", width: 80, align: "right" },
   { key: "anio", label: "Año", width: 80, align: "right" },
@@ -66,7 +66,7 @@ const MATERIA_COLUMNS: KapiuaraTableColumn<MateriaEquiv & { id: string }>[] = [
   }
 ];
 
-const datosItems = (t: Tramite): KapiuaraDescriptionItem[] => {
+const datosItems = (t: Tramite): KapiDescriptionItem[] => {
   const d = t.datos;
   switch (d.kind) {
     case "CERT":
@@ -110,14 +110,14 @@ const datosItems = (t: Tramite): KapiuaraDescriptionItem[] => {
 
 export const ContenidoTab = ({ t }: { t: Tramite }) => (
   <div className="trm-stack">
-    <section className="kapiuara-card trm-section">
+    <section className="kapi-card trm-section">
       <h2 className="trm-h2">Datos de la solicitud</h2>
-      <KapiuaraDescriptionList items={datosItems(t)} columns={2} />
+      <KapiDescriptionList items={datosItems(t)} columns={2} />
     </section>
     {t.datos.kind === "EQUIV" && (
-      <section className="kapiuara-card trm-section">
+      <section className="kapi-card trm-section">
         <h2 className="trm-h2">Materias a reconocer</h2>
-        <KapiuaraTable
+        <KapiTable
           columns={MATERIA_COLUMNS}
           rows={t.datos.materias.map((m, i) => ({ ...m, id: String(i) }))}
           maxHeight="none"
@@ -125,9 +125,9 @@ export const ContenidoTab = ({ t }: { t: Tramite }) => (
         />
       </section>
     )}
-    <section className="kapiuara-card trm-section">
+    <section className="kapi-card trm-section">
       <h2 className="trm-h2">Trámite</h2>
-      <KapiuaraDescriptionList
+      <KapiDescriptionList
         columns={2}
         items={[
           { label: "Tipo", value: TIPOS[t.tipo].nombre },
@@ -142,7 +142,7 @@ export const ContenidoTab = ({ t }: { t: Tramite }) => (
 
 /* Documentos */
 
-const ANTIVIRUS: Record<Antivirus, { label: string; tone: KapiuaraBadgeVariant }> = {
+const ANTIVIRUS: Record<Antivirus, { label: string; tone: KapiBadgeVariant }> = {
   limpio: { label: "Sin amenazas", tone: "success" },
   pendiente: { label: "Analizando…", tone: "warning" },
   infectado: { label: "Bloqueado", tone: "danger" }
@@ -160,9 +160,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
     setTried(true);
     if (!tipoDoc || !files.length) return;
     files.forEach((file) => addAdjunto(t.id, file, tipoDoc));
-    kapiuaraToast.success(
-      files.length === 1 ? "Documento adjuntado" : `${files.length} documentos adjuntados`
-    );
+    kapiToast.success(files.length === 1 ? "Documento adjuntado" : `${files.length} documentos adjuntados`);
     // El antivirus simulado termina en un momento y lo marca limpio.
     const id = t.id;
     window.setTimeout(() => {
@@ -178,22 +176,22 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
 
   return (
     <div className="trm-stack">
-      <section className="kapiuara-card trm-section">
+      <section className="kapi-card trm-section">
         <h2 className="trm-h2">Adjuntos</h2>
         {t.adjuntos.length === 0 ? (
-          <KapiuaraEmpty
+          <KapiEmpty
             icon={<Paperclip size={26} strokeWidth={1.6} />}
             title="Todavía no hay documentos"
             description="Adjunta el DNI o la documentación que pide el trámite."
           />
         ) : (
-          <KapiuaraFileList>
+          <KapiFileList>
             {t.adjuntos.map((a) => {
               const av = ANTIVIRUS[a.antivirus];
               const bloqueado = a.antivirus === "infectado";
               const ver = () => setPreview({ a, blob: adjuntoBlob(a) });
               return (
-                <KapiuaraFileItem
+                <KapiFileItem
                   key={a.id}
                   name={a.nombre}
                   mimeType={a.mime}
@@ -202,19 +200,19 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
                   details={[a.tipoDoc, a.subidoPor]}
                   {...(bloqueado ? { icon: <ShieldAlert size={18} /> } : { onOpen: ver })}
                   status={
-                    <KapiuaraBadge variant={av.tone} size="sm">
+                    <KapiBadge variant={av.tone} size="sm">
                       {av.label}
-                    </KapiuaraBadge>
+                    </KapiBadge>
                   }
                   actions={
                     <>
-                      <KapiuaraIconButton
+                      <KapiIconButton
                         aria-label={`Ver ${a.nombre}`}
                         icon={<Eye size={16} />}
                         disabled={bloqueado}
                         onClick={ver}
                       />
-                      <KapiuaraIconButton
+                      <KapiIconButton
                         aria-label={`Descargar ${a.nombre}`}
                         icon={<Download size={16} />}
                         disabled={bloqueado}
@@ -225,22 +223,22 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
                 />
               );
             })}
-          </KapiuaraFileList>
+          </KapiFileList>
         )}
       </section>
 
       {!isFinal(t) && (
-        <section className="kapiuara-card trm-section">
+        <section className="kapi-card trm-section">
           <h2 className="trm-h2">Adjuntar documento</h2>
           <div className="trm-form">
-            <KapiuaraField
+            <KapiField
               label="Tipo de documento"
               required
               {...(tried && !tipoDoc ? { status: "err" as const } : {})}
             >
-              <KapiuaraSelect options={TIPO_DOC_OPTIONS} value={tipoDoc} onChange={setTipoDoc} />
-            </KapiuaraField>
-            <KapiuaraField
+              <KapiSelect options={TIPO_DOC_OPTIONS} value={tipoDoc} onChange={setTipoDoc} />
+            </KapiField>
+            <KapiField
               label="Archivo"
               required
               className="trm-form__wide"
@@ -248,32 +246,32 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
                 ? { status: "err" as const, help: "Elige al menos un archivo" }
                 : {})}
             >
-              <KapiuaraFileUpload
+              <KapiFileUpload
                 key={uploadKey}
                 multiple
                 accept=".pdf,.png,.jpg,.jpeg,.txt"
                 hint="PDF, imagen o texto · hasta 10 MB"
                 onChange={setFiles}
               />
-            </KapiuaraField>
+            </KapiField>
           </div>
           <div className="trm-row-end">
-            <KapiuaraButton variant="primary" icon={<Paperclip size={15} />} onClick={adjuntar}>
+            <KapiButton variant="primary" icon={<Paperclip size={15} />} onClick={adjuntar}>
               Adjuntar
-            </KapiuaraButton>
+            </KapiButton>
           </div>
         </section>
       )}
 
-      <KapiuaraModal
+      <KapiModal
         open={preview !== null}
         onClose={() => setPreview(null)}
         size="lg"
         title={preview?.a.nombre ?? "Vista previa"}
         {...(preview ? { subtitle: `${preview.a.tipoDoc} · ${formatFileSize(preview.a.size)}` } : {})}
       >
-        {preview && <KapiuaraFileViewer src={preview.blob} fileName={preview.a.nombre} height="420px" />}
-      </KapiuaraModal>
+        {preview && <KapiFileViewer src={preview.blob} fileName={preview.a.nombre} height="420px" />}
+      </KapiModal>
     </div>
   );
 };
@@ -282,7 +280,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
 
 type Filtro = "todo" | "cambios" | "comentarios";
 
-const KIND_TONE: Record<EventoKind, KapiuaraTimelineTone> = {
+const KIND_TONE: Record<EventoKind, KapiTimelineTone> = {
   creado: "primary",
   estado: "info",
   pase: "warning",
@@ -317,39 +315,39 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
     filtro === "todo" ? true : filtro === "comentarios" ? e.kind === "comentario" : e.kind !== "comentario"
   );
 
-  const items: KapiuaraTimelineItem[] = visibles.map((e) => ({
+  const items: KapiTimelineItem[] = visibles.map((e) => ({
     tone: KIND_TONE[e.kind],
     date: `${fmtDateTime(e.fecha)} · ${e.autor}`,
     text:
       e.kind === "comentario" ? (
-        <KapiuaraComment author={e.autor} date={e.fecha} now={now} body={e.cuerpo} />
+        <KapiComment author={e.autor} date={e.fecha} now={now} body={e.cuerpo} />
       ) : (
         <span>
-          <span className="kapiuara-strong">{e.titulo}</span>
-          {e.cuerpo ? <span className="kapiuara-muted"> · {e.cuerpo}</span> : null}
+          <span className="kapi-strong">{e.titulo}</span>
+          {e.cuerpo ? <span className="kapi-muted"> · {e.cuerpo}</span> : null}
         </span>
       )
   }));
 
   const comentar = (texto: string) => {
     addComentario(t.id, texto);
-    kapiuaraToast.success("Comentario publicado");
+    kapiToast.success("Comentario publicado");
   };
 
   return (
     <div className="trm-stack">
-      <section className="kapiuara-card trm-section">
+      <section className="kapi-card trm-section">
         <h2 className="trm-h2">Nuevo comentario</h2>
-        <KapiuaraCommentComposer
+        <KapiCommentComposer
           aria-label="Nuevo comentario"
           placeholder="Escribe una nota para el resto de las áreas…"
           onSubmit={comentar}
         />
       </section>
-      <section className="kapiuara-card trm-section">
+      <section className="kapi-card trm-section">
         <div className="trm-section__head">
           <h2 className="trm-h2">Actividad</h2>
-          <KapiuaraFilterChips<Filtro>
+          <KapiFilterChips<Filtro>
             size="sm"
             value={filtro}
             onChange={setFiltro}
@@ -361,9 +359,9 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
           />
         </div>
         {items.length ? (
-          <KapiuaraTimeline items={items} />
+          <KapiTimeline items={items} />
         ) : (
-          <p className="kapiuara-muted">Sin comentarios todavía.</p>
+          <p className="kapi-muted">Sin comentarios todavía.</p>
         )}
       </section>
     </div>
@@ -376,8 +374,8 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
   const puedeFirmar = t.misRoles.includes("firmante") && !isFinal(t);
   if (!t.firmas.length)
     return (
-      <section className="kapiuara-card trm-section">
-        <KapiuaraEmpty
+      <section className="kapi-card trm-section">
+        <KapiEmpty
           icon={<PenLine size={26} strokeWidth={1.6} />}
           title="Este trámite no requiere firmas."
           description="Se resuelve con el cambio de estado."
@@ -385,7 +383,7 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
       </section>
     );
   return (
-    <section className="kapiuara-card trm-section">
+    <section className="kapi-card trm-section">
       <h2 className="trm-h2">Firmas</h2>
       <ul className="trm-docs">
         {t.firmas.map((f) => (
@@ -394,21 +392,21 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
               <PenLine size={18} />
             </span>
             <span className="trm-doc__body">
-              <span className="kapiuara-strong">{f.firmante}</span>
-              <span className="kapiuara-muted">
+              <span className="kapi-strong">{f.firmante}</span>
+              <span className="kapi-muted">
                 {f.rol}
                 {f.fecha && f.firmada ? ` · ${fmtDateTime(f.fecha)}` : ""}
               </span>
             </span>
-            <KapiuaraBadge variant={f.firmada ? "success" : "warning"} size="sm">
+            <KapiBadge variant={f.firmada ? "success" : "warning"} size="sm">
               {f.firmada ? "Firmada" : "Pendiente"}
-            </KapiuaraBadge>
+            </KapiBadge>
             {!f.firmada && puedeFirmar && (
-              <KapiuaraButton
+              <KapiButton
                 size="sm"
                 variant="tonal-primary"
                 onClick={async () => {
-                  const ok = await kapiuaraConfirm({
+                  const ok = await kapiConfirm({
                     title: "¿Firmar digitalmente?",
                     message: `Firmas como ${f.rol} en ${t.numero}.`,
                     variant: "question",
@@ -417,12 +415,12 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
                   });
                   if (ok) {
                     firmar(t.id, f.id);
-                    kapiuaraToast.success("Firma registrada");
+                    kapiToast.success("Firma registrada");
                   }
                 }}
               >
                 Firmar
-              </KapiuaraButton>
+              </KapiButton>
             )}
           </li>
         ))}

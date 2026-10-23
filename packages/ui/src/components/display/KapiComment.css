@@ -1,0 +1,80 @@
+/* KapiComment / KapiCommentComposer: hilo de comentarios. */
+.kapi {
+  .kapi-comment {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-comment__row {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-comment__avatar {
+    flex: none;
+    display: inline-flex;
+  }
+  .kapi-comment__main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+  }
+  .kapi-comment__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--kapi-space-1) var(--kapi-space-4);
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-comment__author {
+    font-weight: 700;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink);
+  }
+  .kapi-comment__date,
+  .kapi-comment__meta {
+    color: var(--kapi-muted);
+  }
+  .kapi-comment__body {
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink-2);
+    line-height: 1.5;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+  .kapi-comment__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-2);
+  }
+  /* Respuestas: sangría del ancho del avatar (sm = 28px) + el gap; nunca más de un nivel. */
+  .kapi-comment__replies {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-6);
+    padding-left: calc(var(--kapi-space-14) + var(--kapi-space-5));
+  }
+  .kapi-comment__replies .kapi-comment__replies {
+    padding-left: 0;
+  }
+
+  .kapi-composer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-composer__foot {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-4);
+  }
+  .kapi-composer__hint {
+    margin-right: auto;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+  }
+}

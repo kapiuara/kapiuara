@@ -1,5 +1,5 @@
 // Types of the virtual module served by scripts/vitePropsDoc.mjs (see scripts/propsDoc.mjs).
-declare module "virtual:kapiuara-props-doc" {
+declare module "virtual:kapi-props-doc" {
   export type PropDoc = {
     name: string;
     /** Type text as written in the source (`| undefined` stripped). */

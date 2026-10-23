@@ -1,18 +1,18 @@
 import { useState } from "react";
 import {
-  KapiuaraAvatar,
-  KapiuaraButton,
-  KapiuaraComment,
-  KapiuaraCommentComposer,
-  KapiuaraFileItem,
-  KapiuaraFileList,
-  KapiuaraIconButton,
-  KapiuaraBadge,
-  KapiuaraFileViewer,
-  KapiuaraStat,
-  KapiuaraTimeline,
-  type KapiuaraStatTone,
-  type KapiuaraTimelineItem
+  KapiAvatar,
+  KapiButton,
+  KapiComment,
+  KapiCommentComposer,
+  KapiFileItem,
+  KapiFileList,
+  KapiIconButton,
+  KapiBadge,
+  KapiFileViewer,
+  KapiStat,
+  KapiTimeline,
+  type KapiStatTone,
+  type KapiTimelineItem
 } from "@kapiuara/ui";
 import {
   Users,
@@ -25,13 +25,13 @@ import {
   ShieldAlert,
   Trash2
 } from "lucide-react";
-import { kapiuaraToast } from "@kapiuara/ui";
-import { KapiuaraIconTile } from "../../src/components/display/KapiuaraIconTile";
-import { KapiuaraAvatarGroup } from "../../src/components/display/KapiuaraAvatarGroup";
+import { kapiToast } from "@kapiuara/ui";
+import { KapiIconTile } from "../../src/components/display/KapiIconTile";
+import { KapiAvatarGroup } from "../../src/components/display/KapiAvatarGroup";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const TONES: KapiuaraStatTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
+const TONES: KapiStatTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
 
 const TILE_ICONS = {
   neutral: Bell,
@@ -52,7 +52,7 @@ const PEOPLE = [
   { name: "Gala Ruiz" }
 ];
 
-const HISTORIAL: KapiuaraTimelineItem[] = [
+const HISTORIAL: KapiTimelineItem[] = [
   { text: "Inscripción a Cálculo II", date: "12 mar 2026", tone: "primary" },
   { text: "Aprobó Álgebra (9)", date: "02 mar 2026", tone: "success" },
   { text: "Cambio de plan de estudio", date: "15 feb 2026", tone: "info" },
@@ -104,24 +104,24 @@ export const DisplayDemo = () => (
     title="Display"
     subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
   >
-    <DemoCard title="KapiuaraStat">
-      <div className="kapiuara-statgrid">
-        <KapiuaraStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
-        <KapiuaraStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
-        <KapiuaraStat label="Bajas" value="12" note="Último mes" tone="danger" />
-        <KapiuaraStat label="Sin nota" value="—" />
+    <DemoCard title="KapiStat">
+      <div className="kapi-statgrid">
+        <KapiStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
+        <KapiStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
+        <KapiStat label="Bajas" value="12" note="Último mes" tone="danger" />
+        <KapiStat label="Sin nota" value="—" />
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiuaraStat · tonos">
-      <div className="kapiuara-statgrid">
+    <DemoCard title="KapiStat · tonos">
+      <div className="kapi-statgrid">
         {TONES.map((t) => (
-          <KapiuaraStat key={t} label={t} value="128" note="Nota secundaria" tone={t} />
+          <KapiStat key={t} label={t} value="128" note="Nota secundaria" tone={t} />
         ))}
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiuaraIconTile · sólido y suave">
+    <DemoCard title="KapiIconTile · sólido y suave">
       <div style={{ display: "grid", gap: 16 }}>
         {[false, true].map((soft) => (
           <div
@@ -130,44 +130,44 @@ export const DisplayDemo = () => (
           >
             {TONES.map((t) => {
               const Icon = TILE_ICONS[t];
-              return <KapiuaraIconTile key={t} tone={t} soft={soft} icon={<Icon />} />;
+              return <KapiIconTile key={t} tone={t} soft={soft} icon={<Icon />} />;
             })}
           </div>
         ))}
         <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-          <KapiuaraIconTile size="sm" icon={<Users />} />
-          <KapiuaraIconTile size="md" icon={<Users />} />
-          <KapiuaraIconTile size="lg" icon={<Users />} />
-          <KapiuaraIconTile size={72} tone="success" icon={<GraduationCap />} />
+          <KapiIconTile size="sm" icon={<Users />} />
+          <KapiIconTile size="md" icon={<Users />} />
+          <KapiIconTile size="lg" icon={<Users />} />
+          <KapiIconTile size={72} tone="success" icon={<GraduationCap />} />
         </div>
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiuaraAvatarGroup">
+    <DemoCard title="KapiAvatarGroup">
       <div style={{ display: "grid", gap: 16 }}>
-        <KapiuaraAvatarGroup items={PEOPLE.slice(0, 3)} size="sm" />
-        <KapiuaraAvatarGroup items={PEOPLE} />
-        <KapiuaraAvatarGroup items={PEOPLE} max={3} size="lg" />
-        <KapiuaraAvatarGroup items={PEOPLE} max={2} size={44} />
+        <KapiAvatarGroup items={PEOPLE.slice(0, 3)} size="sm" />
+        <KapiAvatarGroup items={PEOPLE} />
+        <KapiAvatarGroup items={PEOPLE} max={3} size="lg" />
+        <KapiAvatarGroup items={PEOPLE} max={2} size={44} />
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiuaraTimeline">
+    <DemoCard title="KapiTimeline">
       <div style={{ maxWidth: 480 }}>
-        <KapiuaraTimeline items={HISTORIAL} />
+        <KapiTimeline items={HISTORIAL} />
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiuaraTimeline · mínimo (sin fecha ni tono) y con nodos">
+    <DemoCard title="KapiTimeline · mínimo (sin fecha ni tono) y con nodos">
       <div style={{ maxWidth: 480 }}>
-        <KapiuaraTimeline
+        <KapiTimeline
           items={[
             { text: "Solo texto" },
             {
               text: (
                 <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <KapiuaraAvatar name="Ana Pérez" size="sm" /> Ana asignó el trámite{" "}
-                  <KapiuaraBadge size="sm">Nuevo</KapiuaraBadge>
+                  <KapiAvatar name="Ana Pérez" size="sm" /> Ana asignó el trámite{" "}
+                  <KapiBadge size="sm">Nuevo</KapiBadge>
                 </span>
               ),
               date: "Hoy"
@@ -177,14 +177,14 @@ export const DisplayDemo = () => (
       </div>
     </DemoCard>
 
-    <DemoCard title="KapiuaraFileViewer · PDF desde un Blob">
-      <KapiuaraFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
+    <DemoCard title="KapiFileViewer · PDF desde un Blob">
+      <KapiFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
     </DemoCard>
 
-    <DemoCard title="KapiuaraFileViewer · imagen y archivo no visualizable">
+    <DemoCard title="KapiFileViewer · imagen y archivo no visualizable">
       <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
-        <KapiuaraFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
-        <KapiuaraFileViewer src={DEMO_CSV} fileName="notas.csv" />
+        <KapiFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
+        <KapiFileViewer src={DEMO_CSV} fileName="notas.csv" />
       </div>
     </DemoCard>
   </DemoPage>
@@ -208,7 +208,7 @@ const INITIAL_THREAD: DemoComment[] = [
   }
 ];
 
-/** KapiuaraFileItem/KapiuaraFileList y KapiuaraComment/KapiuaraCommentComposer: adjuntos y un hilo de comentarios. */
+/** KapiFileItem/KapiFileList y KapiComment/KapiCommentComposer: adjuntos y un hilo de comentarios. */
 export const FilesCommentsDemo = () => {
   const [thread, setThread] = useState(INITIAL_THREAD);
   const [nextId, setNextId] = useState(3);
@@ -225,76 +225,76 @@ export const FilesCommentsDemo = () => {
       title="Adjuntos y comentarios"
       subtitle="Filas de archivo y comentarios de un hilo, con contenido por props."
     >
-      <DemoCard title="KapiuaraFileList · KapiuaraFileItem">
-        <KapiuaraFileList aria-label="Adjuntos del trámite" style={{ maxWidth: 640 }}>
-          <KapiuaraFileItem
+      <DemoCard title="KapiFileList · KapiFileItem">
+        <KapiFileList aria-label="Adjuntos del trámite" style={{ maxWidth: 640 }}>
+          <KapiFileItem
             name="nota-de-elevacion-firmada-por-el-director.pdf"
             size={248_320}
             date={hoursAgo(26)}
             details={["Nota", "Ana Pérez"]}
             status={
-              <KapiuaraBadge variant="success" size="sm">
+              <KapiBadge variant="success" size="sm">
                 Verificado
-              </KapiuaraBadge>
+              </KapiBadge>
             }
-            onOpen={() => kapiuaraToast.info("Abrirías la vista previa")}
+            onOpen={() => kapiToast.info("Abrirías la vista previa")}
             actions={
-              <KapiuaraIconButton
+              <KapiIconButton
                 aria-label="Descargar nota-de-elevacion-firmada-por-el-director.pdf"
                 icon={<Download size={16} />}
               />
             }
           />
-          <KapiuaraFileItem
+          <KapiFileItem
             name="dni-frente.jpg"
             mimeType="image/jpeg"
             size={1.4 * 1024 * 1024}
             date={hoursAgo(3)}
             details={["DNI"]}
             status={
-              <KapiuaraBadge variant="warning" size="sm">
+              <KapiBadge variant="warning" size="sm">
                 En revisión
-              </KapiuaraBadge>
+              </KapiBadge>
             }
-            onOpen={() => kapiuaraToast.info("Abrirías la vista previa")}
-            actions={<KapiuaraIconButton aria-label="Quitar dni-frente.jpg" icon={<Trash2 size={16} />} />}
+            onOpen={() => kapiToast.info("Abrirías la vista previa")}
+            actions={<KapiIconButton aria-label="Quitar dni-frente.jpg" icon={<Trash2 size={16} />} />}
           />
-          <KapiuaraFileItem
+          <KapiFileItem
             name="adjunto.exe"
             size={512}
             details={["Otro"]}
             icon={<ShieldAlert size={18} />}
             status={
-              <KapiuaraBadge variant="danger" size="sm">
+              <KapiBadge variant="danger" size="sm">
                 Bloqueado
-              </KapiuaraBadge>
+              </KapiBadge>
             }
           />
-        </KapiuaraFileList>
+        </KapiFileList>
       </DemoCard>
 
-      <DemoCard title="KapiuaraComment · KapiuaraCommentComposer">
-        <div className="kapiuara-stack" style={{ maxWidth: 640, gap: 16 }}>
+      <DemoCard title="KapiComment · KapiCommentComposer">
+        <div className="kapi-stack" style={{ maxWidth: 640, gap: 16 }}>
           {thread.map((c) => (
-            <KapiuaraComment
+            <KapiComment
               key={c.id}
               author={c.author}
               date={c.date}
               now={THREAD_NOW}
               body={c.body}
               actions={
-                <KapiuaraButton
+                <KapiButton
                   size="sm"
                   variant="ghost"
-                  onClick={() => kapiuaraToast.info(`Responder a ${c.author}`)}
+                  onClick={() => kapiToast.info(`Responder a ${c.author}`)}
                 >
                   Responder
-                </KapiuaraButton>
+                </KapiButton>
               }
             >
               {c.replies.length > 0 &&
                 c.replies.map((r) => (
-                  <KapiuaraComment
+                  <KapiComment
                     key={r.id}
                     author={r.author}
                     date={r.date}
@@ -303,9 +303,9 @@ export const FilesCommentsDemo = () => {
                     meta="editado"
                   />
                 ))}
-            </KapiuaraComment>
+            </KapiComment>
           ))}
-          <KapiuaraCommentComposer onSubmit={add} />
+          <KapiCommentComposer onSubmit={add} />
         </div>
       </DemoCard>
     </DemoPage>

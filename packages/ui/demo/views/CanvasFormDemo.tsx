@@ -1,8 +1,8 @@
 import { useState, type FormEvent } from "react";
-import { KapiuaraButton, KapiuaraInput, kapiuaraToast } from "@kapiuara/ui";
-// TODO(ensamblado): cuando overlays/index.ts exporte KapiuaraCanvasForm, importarlo desde "@kapiuara/ui".
-import { KapiuaraToastContainer } from "../../src/components/feedback/KapiuaraToastContainer";
-import { KapiuaraCanvasForm } from "../../src/components/overlays/KapiuaraCanvasForm";
+import { KapiButton, KapiInput, kapiToast } from "@kapiuara/ui";
+// TODO(ensamblado): cuando overlays/index.ts exporte KapiCanvasForm, importarlo desde "@kapiuara/ui".
+import { KapiToastContainer } from "../../src/components/feedback/KapiToastContainer";
+import { KapiCanvasForm } from "../../src/components/overlays/KapiCanvasForm";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -20,7 +20,7 @@ export const CanvasFormDemo = () => {
     const data = new FormData(event.currentTarget);
     await wait(SAVE_DELAY_MS);
     if (failNext) throw new Error("Falla simulada");
-    kapiuaraToast.success(`Guardado: ${String(data.get("nombre"))}`);
+    kapiToast.success(`Guardado: ${String(data.get("nombre"))}`);
     setNombre("");
     setEmail("");
     setOpen(false);
@@ -29,39 +29,39 @@ export const CanvasFormDemo = () => {
   return (
     <DemoPage
       title="Formulario en offcanvas"
-      subtitle="KapiuaraCanvasForm: un form dentro de un panel lateral con footer fijo y envío asíncrono."
+      subtitle="KapiCanvasForm: un form dentro de un panel lateral con footer fijo y envío asíncrono."
     >
-      <KapiuaraToastContainer />
+      <KapiToastContainer />
       <DemoCard title="Alta con guardado asíncrono">
         <p className="demo-doc">
           Guardar simula una llamada de {SAVE_DELAY_MS} ms. Mientras tanto el footer queda deshabilitado, el
           botón muestra el spinner y el panel no se puede cerrar. Al terminar, el padre cierra y avisa con un
           toast. También se envía con Enter desde un campo.
         </p>
-        <div className="kapiuara-cluster">
-          <KapiuaraButton variant="primary" onClick={() => setOpen(true)}>
+        <div className="kapi-cluster">
+          <KapiButton variant="primary" onClick={() => setOpen(true)}>
             Nueva persona
-          </KapiuaraButton>
-          <KapiuaraButton
+          </KapiButton>
+          <KapiButton
             variant={failNext ? "tonal-danger" : "default"}
             onClick={() => setFailNext((f) => !f)}
             aria-pressed={failNext}
           >
             {failNext ? "El próximo guardado falla" : "El próximo guardado funciona"}
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </DemoCard>
 
-      <KapiuaraCanvasForm
+      <KapiCanvasForm
         open={open}
         onClose={() => setOpen(false)}
         title="Nueva persona"
         subtitle="Completá los datos y guardá"
         width={460}
         onSubmit={save}
-        onError={() => kapiuaraToast.error("No se pudo guardar. Probá de nuevo.")}
+        onError={() => kapiToast.error("No se pudo guardar. Probá de nuevo.")}
       >
-        <KapiuaraInput
+        <KapiInput
           label="Nombre"
           name="nombre"
           required
@@ -69,7 +69,7 @@ export const CanvasFormDemo = () => {
           onChange={(e) => setNombre(e.target.value)}
           placeholder="Ana Pérez"
         />
-        <KapiuaraInput
+        <KapiInput
           label="Email"
           name="email"
           type="email"
@@ -79,7 +79,7 @@ export const CanvasFormDemo = () => {
           placeholder="ana@ejemplo.com"
           help="Usamos este correo para las notificaciones."
         />
-      </KapiuaraCanvasForm>
+      </KapiCanvasForm>
     </DemoPage>
   );
 };

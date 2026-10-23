@@ -1,12 +1,12 @@
-import type { KapiuaraBadgeVariant } from "./KapiuaraBadge";
+import type { KapiBadgeVariant } from "./KapiBadge";
 
-export type KapiuaraIconTileTone = KapiuaraBadgeVariant;
-export type KapiuaraIconTileSize = "sm" | "md" | "lg" | number;
+export type KapiIconTileTone = KapiBadgeVariant;
+export type KapiIconTileSize = "sm" | "md" | "lg" | number;
 
 const SIZE_PX = { sm: 36, md: 48, lg: 56 } as const;
 
 /** Tile edge in px; named sizes map to a fixed scale, numbers are clamped to >= 16. */
-export const iconTileSizePx = (size: KapiuaraIconTileSize = "md"): number =>
+export const iconTileSizePx = (size: KapiIconTileSize = "md"): number =>
   typeof size === "number" ? Math.max(16, Math.round(size)) : SIZE_PX[size];
 
 /** Corner radius that scales with the tile (about 27%, never below 8px). */
@@ -18,10 +18,10 @@ export const iconTileClasses = ({
   soft = false,
   className = ""
 }: {
-  tone?: KapiuaraIconTileTone | undefined;
+  tone?: KapiIconTileTone | undefined;
   soft?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
-  ["kapiuara-icontile", `kapiuara-icontile--${tone}`, soft && "kapiuara-icontile--soft", className]
+  ["kapi-icontile", `kapi-icontile--${tone}`, soft && "kapi-icontile--soft", className]
     .filter(Boolean)
     .join(" ");

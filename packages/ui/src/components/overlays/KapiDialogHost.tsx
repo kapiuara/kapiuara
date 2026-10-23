@@ -1,0 +1,188 @@
+import { useId, useRef, useState, useSyncExternalStore, type ComponentType } from "react";
+import { createPortal } from "react-dom";
+import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
+import { KapiButton } from "../inputs/KapiButton";
+import { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";
+import { KapiModal } from "./KapiModal";
+import { getPortalRoot, useNativeDialog } from "./useNativeDialog";
+import "./KapiConfirm.css";
+import "./KapiModal.css";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import {
+  confirmErrorMessage,
+  dialogStore,
+  type KapiAlertOptions,
+  type KapiConfirmOptions,
+  type KapiAlertDialogVariant,
+  type KapiDialogStore
+} from "./dialogStore";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+/** Textos fijos del host: botón de los avisos y mensaje de carga por defecto. */
+export type KapiDialogLabels = { accept: string; loading: string };
+
+export const DEFAULT_DIALOG_LABELS: KapiDialogLabels = { accept: "Aceptar", loading: "Cargando…" };
+
+const ALERT_ICONS: Record<KapiAlertDialogVariant, ComponentType<LucideProps>> = {
+  success: CheckCircle2,
+  error: XCircle,
+  info: Info,
+  warning: AlertTriangle
+};
+
+export type KapiDialogHostProps = {
+  /** Textos fijos (clave `dialog`). Las confirmaciones usan la clave `confirm`. */
+  labels?: KapiLabelsOverride<KapiDialogLabels> | undefined;
+  /** Store que atiende (default: el global de `kapiConfirm`/`kapiAlert`/`kapiLoading`). */
+  store?: KapiDialogStore;
+};
+
+const AlertDialog = ({
+  options,
+  acceptLabel,
+  onClose
+}: {
+  options: KapiAlertOptions;
+  acceptLabel: string;
+  onClose: () => void;
+}) => {
+  const titleId = useId();
+  const variant = options.variant && options.variant in ALERT_ICONS ? options.variant : "info";
+  const Icon = ALERT_ICONS[variant];
+  return (
+    <KapiModal
+      size="sm"
+      hideHeader
+      aria-labelledby={titleId}
+      open
+      onClose={onClose}
+      footer={
+        <KapiButton data-autofocus variant="primary" onClick={onClose}>
+          {options.acceptLabel ?? acceptLabel}
+        </KapiButton>
+      }
+    >
+      <div className={`kapi-confirm__icon kapi-confirm__icon--${variant}`}>
+        <Icon size={28} strokeWidth={2} />
+      </div>
+      <div id={titleId} className="kapi-confirm__title">
+        {options.title}
+      </div>
+      {options.message && <div className="kapi-confirm__msg">{options.message}</div>}
+    </KapiModal>
+  );
+};
+
+type ConfirmState = { busy: boolean; error: string | null };
+
+/**
+ * Confirmación de la cola. Con `onConfirm` corre la acción antes de resolver: spinner y botones
+ * deshabilitados mientras tanto; si falla, el error queda adentro y se puede reintentar.
+ */
+const ConfirmDialog = ({
+  options,
+  onSettle
+}: {
+  options: KapiConfirmOptions;
+  onSettle: (confirmed: boolean) => void;
+}) => {
+  const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS);
+  const [state, setState] = useState<ConfirmState>({ busy: false, error: null });
+  // Guarda sincrónica contra doble click antes de que se pinte el estado ocupado.
+  const busyRef = useRef(false);
+
+  const confirm = () => {
+    const action = options.onConfirm;
+    if (!action) return onSettle(true);
+    if (busyRef.current) return;
+    busyRef.current = true;
+    setState({ busy: true, error: null });
+    // new Promise atrapa también un throw sincrónico de la acción.
+    new Promise((resolve) => resolve(action())).then(
+      () => {
+        busyRef.current = false;
+        onSettle(true);
+      },
+      (error: unknown) => {
+        busyRef.current = false;
+        setState({ busy: false, error: confirmErrorMessage(error) ?? tx.error });
+      }
+    );
+  };
+
+  return (
+    <KapiConfirm
+      open
+      title={options.title}
+      message={options.message}
+      variant={options.variant}
+      confirmLabel={options.confirmLabel}
+      cancelLabel={options.cancelLabel}
+      loading={state.busy}
+      error={state.error ?? undefined}
+      onConfirm={confirm}
+      onClose={() => onSettle(false)}
+    />
+  );
+};
+
+const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }) => {
+  const msgId = useId();
+  // Sin onRequestClose = bloqueante: Escape no lo cierra, no hay X y el fondo queda inert.
+  const { ref, dialogProps } = useNativeDialog();
+  return createPortal(
+    <dialog
+      ref={ref}
+      className="kapi-loading-overlay kapi-loading-dialog"
+      aria-modal="true"
+      aria-busy="true"
+      aria-labelledby={msgId}
+      tabIndex={-1}
+      {...dialogProps}
+    >
+      <div className="kapi-loading">
+        <span className="kapi-spinner" aria-hidden="true" />
+        <span id={msgId} className="kapi-loading__msg" role="status">
+          {message}
+        </span>
+      </div>
+    </dialog>,
+    root
+  );
+};
+
+/**
+ * Montalo una vez en la app: muestra los diálogos imperativos (`kapiConfirm`, `kapiAlert`) de a
+ * uno, en orden de llegada, y la capa de carga de `kapiLoading` mientras quede alguna abierta.
+ * Abrir un diálogo cierra las cargas de `kapiLoading()`; las de `kapiLoading.run` se ocultan hasta
+ * que se vacía la cola. Los pedidos hechos antes de montarlo esperan en la cola.
+ */
+export const KapiDialogHost = ({ labels, store = dialogStore }: KapiDialogHostProps) => {
+  const tx = useLabels("dialog", DEFAULT_DIALOG_LABELS, labels);
+  const { dialog, loading } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
+  const root = loading && !dialog ? getPortalRoot() : null;
+
+  return (
+    <>
+      {dialog?.kind === "confirm" && (
+        <ConfirmDialog
+          key={dialog.id}
+          options={dialog.options}
+          onSettle={(confirmed) => store.settle(dialog.id, confirmed)}
+        />
+      )}
+      {dialog?.kind === "alert" && (
+        <AlertDialog
+          key={dialog.id}
+          options={dialog.options}
+          acceptLabel={tx.accept}
+          onClose={() => store.settle(dialog.id, false)}
+        />
+      )}
+      {/* Abrir un diálogo cierra las cargas de `kapiLoading()` (en el store). Las de `run` y las
+          abiertas con el diálogo visible no se dibujan: en la top layer quedarían encima y no se
+          podría responder. Aparecen cuando se vacía la cola. */}
+      {!dialog && loading && root && <LoadingDialog message={loading.message ?? tx.loading} root={root} />}
+    </>
+  );
+};

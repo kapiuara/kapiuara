@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { FilePlus2, FileText, GraduationCap, Inbox, ListChecks } from "lucide-react";
-import { KapiuaraBadge } from "@kapiuara/ui";
-import { KapiuaraPanelItem, KapiuaraPanelList } from "../../src/components/layout/KapiuaraPanelParts";
-import { KapiuaraPanelGroup } from "../../src/components/navigation/KapiuaraPanelGroup";
+import { KapiBadge } from "@kapiuara/ui";
+import { KapiPanelItem, KapiPanelList } from "../../src/components/layout/KapiPanelParts";
+import { KapiPanelGroup } from "../../src/components/navigation/KapiPanelGroup";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -16,21 +16,21 @@ export const PanelGroupDemo = () => {
   return (
     <DemoPage
       title="Grupo de panel"
-      subtitle="KapiuaraPanelGroup: disclosure para el panel contextual, con contador y subítems."
+      subtitle="KapiPanelGroup: disclosure para el panel contextual, con contador y subítems."
     >
       <DemoCard title="Panel de trámites">
-        {/* .kapiuara-ctxpanel es un panel de shell full-height (height: 100%); dentro de la card
+        {/* .kapi-ctxpanel es un panel de shell full-height (height: 100%); dentro de la card
             del showcase se ajusta a su contenido para no desbordar el borde inferior. */}
         <aside
-          className="kapiuara-ctxpanel"
+          className="kapi-ctxpanel"
           aria-label="Trámites académicos"
           style={{ maxWidth: 300, height: "auto" }}
         >
-          <div className="kapiuara-ctxpanel__head">
+          <div className="kapi-ctxpanel__head">
             <span>Trámites</span>
           </div>
-          <div className="kapiuara-ctxlist">
-            <KapiuaraPanelGroup
+          <div className="kapi-ctxlist">
+            <KapiPanelGroup
               label="Acta de Examen"
               activeId={estado}
               onSelect={setEstado}
@@ -43,7 +43,7 @@ export const PanelGroupDemo = () => {
                 item("acta-cerrado", "Cerrado", 52)
               ]}
             />
-            <KapiuaraPanelGroup
+            <KapiPanelGroup
               label="Mesas de Examen"
               activeId={estado}
               onSelect={setEstado}
@@ -57,7 +57,7 @@ export const PanelGroupDemo = () => {
                 item("mesas-finalizada", "Finalizada", 7)
               ]}
             />
-            <KapiuaraPanelGroup
+            <KapiPanelGroup
               label="Equivalencias"
               activeId={estado}
               onSelect={setEstado}
@@ -70,45 +70,45 @@ export const PanelGroupDemo = () => {
             />
           </div>
         </aside>
-        <p className="kapiuara-muted" style={{ marginTop: 8 }}>
+        <p className="kapi-muted" style={{ marginTop: 8 }}>
           Seleccionado: {estado} · Mesas de Examen {mesasOpen ? "abierto" : "cerrado"} (controlado)
         </p>
       </DemoCard>
 
-      <DemoCard title="KapiuaraPanelItem · con ícono">
+      <DemoCard title="KapiPanelItem · con ícono">
         <aside
-          className="kapiuara-ctxpanel"
+          className="kapi-ctxpanel"
           aria-label="Navegación de trámites"
           style={{ maxWidth: 300, height: "auto" }}
         >
-          <KapiuaraPanelList>
-            <KapiuaraPanelItem
+          <KapiPanelList>
+            <KapiPanelItem
               active={seccion === "inicio"}
               icon={<Inbox size={15} strokeWidth={2} />}
               trailing={
-                <KapiuaraBadge variant="primary" size="sm">
+                <KapiBadge variant="primary" size="sm">
                   4
-                </KapiuaraBadge>
+                </KapiBadge>
               }
               onClick={() => setSeccion("inicio")}
             >
               Mi trabajo
-            </KapiuaraPanelItem>
-            <KapiuaraPanelItem
+            </KapiPanelItem>
+            <KapiPanelItem
               active={seccion === "listado"}
               icon={<ListChecks size={15} strokeWidth={2} />}
               onClick={() => setSeccion("listado")}
             >
               Todos los trámites
-            </KapiuaraPanelItem>
-            <KapiuaraPanelItem
+            </KapiPanelItem>
+            <KapiPanelItem
               active={seccion === "nuevo"}
               icon={<FilePlus2 size={15} strokeWidth={2} />}
               onClick={() => setSeccion("nuevo")}
             >
               Nuevo trámite
-            </KapiuaraPanelItem>
-          </KapiuaraPanelList>
+            </KapiPanelItem>
+          </KapiPanelList>
         </aside>
       </DemoCard>
     </DemoPage>

@@ -1,6 +1,6 @@
 import { useState } from "react";
-import { KapiuaraButton } from "@kapiuara/ui";
-import { KapiuaraOffcanvas, DEFAULT_OFFCANVAS_WIDTH } from "../../src/components/overlays/KapiuaraOffcanvas";
+import { KapiButton } from "@kapiuara/ui";
+import { KapiOffcanvas, DEFAULT_OFFCANVAS_WIDTH } from "../../src/components/overlays/KapiOffcanvas";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -17,13 +17,13 @@ export const OffcanvasResizeDemo = () => {
       subtitle="Arrastrá el borde izquierdo del panel (o usá las flechas con el tirador enfocado)."
     >
       <DemoCard title="Drawer derecho resizable">
-        <div className="kapiuara-cluster">
-          <KapiuaraButton variant="primary" onClick={() => setOpen(true)}>
+        <div className="kapi-cluster">
+          <KapiButton variant="primary" onClick={() => setOpen(true)}>
             Abrir panel
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </DemoCard>
-      <KapiuaraOffcanvas
+      <KapiOffcanvas
         open={open}
         onClose={() => setOpen(false)}
         title="Panel regulable"
@@ -34,9 +34,9 @@ export const OffcanvasResizeDemo = () => {
         maxWidth={MAX}
         onResize={setWidth}
         footer={
-          <KapiuaraButton variant="primary" onClick={() => setOpen(false)}>
+          <KapiButton variant="primary" onClick={() => setOpen(false)}>
             Cerrar
-          </KapiuaraButton>
+          </KapiButton>
         }
       >
         <p className="demo-doc">
@@ -45,7 +45,7 @@ export const OffcanvasResizeDemo = () => {
         <p className="demo-doc">
           Mínimo: {MIN}px · Máximo: {MAX}px
         </p>
-      </KapiuaraOffcanvas>
+      </KapiOffcanvas>
     </DemoPage>
   );
 };

@@ -13,14 +13,14 @@ describe("railLogic", () => {
     expect(isRailSeparator({ id: "a", label: "A", icon: null })).toBe(false);
   });
   it("clases del rail por variante", () => {
-    expect(railClasses()).toBe("kapiuara-rail");
-    expect(railClasses({ variant: "labeled" })).toBe("kapiuara-rail");
-    expect(railClasses({ variant: "compact" })).toBe("kapiuara-rail kapiuara-rail--compact");
+    expect(railClasses()).toBe("kapi-rail");
+    expect(railClasses({ variant: "labeled" })).toBe("kapi-rail");
+    expect(railClasses({ variant: "compact" })).toBe("kapi-rail kapi-rail--compact");
   });
   it("clases del ítem", () => {
-    expect(railItemClasses()).toBe("kapiuara-rail__item");
+    expect(railItemClasses()).toBe("kapi-rail__item");
     expect(railItemClasses({ active: true, link: true })).toBe(
-      "kapiuara-rail__item kapiuara-rail__item--on kapiuara-rail__item--link"
+      "kapi-rail__item kapi-rail__item--on kapi-rail__item--link"
     );
   });
   it("tooltip sólo en compact", () => {

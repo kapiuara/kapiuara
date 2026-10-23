@@ -1,19 +1,19 @@
-/** Lógica pura de KapiuaraSelect async / creatable: caché de opciones conocidas, opción "Crear" y secuencia de pedidos. */
+/** Lógica pura de KapiSelect async / creatable: caché de opciones conocidas, opción "Crear" y secuencia de pedidos. */
 import { createRequestTracker } from "./autocompleteLogic";
 import {
   flattenOptions,
   normalizeText,
   normalizeValue,
   toggleValue,
-  type KapiuaraSelectEntry,
-  type KapiuaraSelectOption,
-  type KapiuaraSelectValue
+  type KapiSelectEntry,
+  type KapiSelectOption,
+  type KapiSelectValue
 } from "./selectLogic";
 
 /** Opciones conocidas por valor: así los seleccionados conservan su label aunque salgan de la lista. */
-export type KapiuaraKnownOptions<T = unknown> = ReadonlyMap<string, KapiuaraSelectOption<T>>;
+export type KapiKnownOptions<T = unknown> = ReadonlyMap<string, KapiSelectOption<T>>;
 
-const sameOption = <T>(a: KapiuaraSelectOption<T>, b: KapiuaraSelectOption<T>): boolean =>
+const sameOption = <T>(a: KapiSelectOption<T>, b: KapiSelectOption<T>): boolean =>
   a === b || (a.label === b.label && a.disabled === b.disabled && a.data === b.data);
 
 /**
@@ -21,10 +21,10 @@ const sameOption = <T>(a: KapiuaraSelectOption<T>, b: KapiuaraSelectOption<T>): 
  * anterior. Sin cambios devuelve el mismo `Map` (un `setState` con él no re-renderiza).
  */
 export const mergeKnownOptions = <T>(
-  known: KapiuaraKnownOptions<T>,
-  entries: readonly KapiuaraSelectEntry<T>[]
-): KapiuaraKnownOptions<T> => {
-  let next: Map<string, KapiuaraSelectOption<T>> | null = null;
+  known: KapiKnownOptions<T>,
+  entries: readonly KapiSelectEntry<T>[]
+): KapiKnownOptions<T> => {
+  let next: Map<string, KapiSelectOption<T>> | null = null;
   for (const option of flattenOptions(entries)) {
     const existing = (next ?? known).get(option.value);
     if (existing && sameOption(existing, option)) continue;
@@ -36,10 +36,10 @@ export const mergeKnownOptions = <T>(
 
 /** Opciones seleccionadas resueltas desde la caché, en el orden del valor (los valores desconocidos se omiten). */
 export const selectedFromKnown = <T>(
-  known: KapiuaraKnownOptions<T>,
-  value: KapiuaraSelectValue | undefined
-): KapiuaraSelectOption<T>[] => {
-  const result: KapiuaraSelectOption<T>[] = [];
+  known: KapiKnownOptions<T>,
+  value: KapiSelectValue | undefined
+): KapiSelectOption<T>[] => {
+  const result: KapiSelectOption<T>[] = [];
   for (const v of normalizeValue(value, true) as string[]) {
     const option = known.get(v);
     if (option) result.push(option);
@@ -51,7 +51,7 @@ export const selectedFromKnown = <T>(
  * Ofrecer "Crear …": la búsqueda (sin espacios de borde) no está vacía y ninguna opción visible tiene
  * exactamente ese label (sin distinguir mayúsculas ni acentos).
  */
-export const showCreateOption = <T>(entries: readonly KapiuaraSelectEntry<T>[], query: string): boolean => {
+export const showCreateOption = <T>(entries: readonly KapiSelectEntry<T>[], query: string): boolean => {
   const q = normalizeText(query.trim());
   if (!q) return false;
   return !flattenOptions(entries).some((option) => normalizeText(option.label.trim()) === q);
@@ -59,32 +59,32 @@ export const showCreateOption = <T>(entries: readonly KapiuaraSelectEntry<T>[], 
 
 /** Valor tras crear una opción: simple → la creada; múltiple → se agrega (nunca se quita si ya estaba). */
 export const withCreated = (
-  value: KapiuaraSelectValue | undefined,
+  value: KapiSelectValue | undefined,
   createdValue: string,
   multiple: boolean
-): KapiuaraSelectValue => {
+): KapiSelectValue => {
   if (multiple && (normalizeValue(value, true) as string[]).includes(createdValue)) {
     return normalizeValue(value, true);
   }
   return toggleValue(value, createdValue, multiple);
 };
 
-export type KapiuaraLoadRequest = {
+export type KapiLoadRequest = {
   /** Señal para cancelar el pedido (se aborta al empezar otro, al cerrar o al desmontar). */
   signal: AbortSignal;
   /** Si el pedido sigue siendo el último y no se abortó: solo entonces puede escribir resultados. */
   isCurrent: () => boolean;
 };
 
-export type KapiuaraLoadSequencer = {
+export type KapiLoadSequencer = {
   /** Empieza un pedido: aborta el anterior y lo vuelve viejo. */
-  start: () => KapiuaraLoadRequest;
+  start: () => KapiLoadRequest;
   /** Aborta el pedido en curso sin empezar otro. */
   cancel: () => void;
 };
 
 /** Secuencia de cargas: un `AbortController` por pedido más el guardia de respuestas fuera de orden. */
-export const createLoadSequencer = (): KapiuaraLoadSequencer => {
+export const createLoadSequencer = (): KapiLoadSequencer => {
   const tracker = createRequestTracker();
   let controller: AbortController | null = null;
   return {
@@ -104,7 +104,7 @@ export const createLoadSequencer = (): KapiuaraLoadSequencer => {
 };
 
 /** Valor interno de la fila "Crear …" (nunca se emite: elegirla llama a `onCreate`). */
-export const CREATE_VALUE = "\u0000kapiuarasel-create";
+export const CREATE_VALUE = "\u0000kapisel-create";
 
 /** Si la opción es la fila "Crear …" agregada por `menuItems`. */
 export const isCreateRow = (option: { value: string }): boolean => option.value === CREATE_VALUE;
@@ -114,11 +114,11 @@ export const isCreateRow = (option: { value: string }): boolean => option.value 
  * "Crear …" al final (con índice propio para teclado y `aria-activedescendant`). Única fuente de la regla.
  */
 export const menuItems = <T>(
-  entries: readonly KapiuaraSelectEntry<T>[],
+  entries: readonly KapiSelectEntry<T>[],
   query: string,
   canCreate: boolean,
   createLabel: string
-): KapiuaraSelectOption<T>[] => {
+): KapiSelectOption<T>[] => {
   const items = flattenOptions(entries);
   return canCreate && showCreateOption(entries, query)
     ? [...items, { value: CREATE_VALUE, label: createLabel }]

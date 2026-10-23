@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, GraduationCap, MapPin, Plus, Search, UserCog } from "lucide-react";
 import {
-  KapiuaraButton,
-  KapiuaraDropdown,
-  KapiuaraSelect,
-  KapiuaraSkeleton,
-  KapiuaraTable,
-  kapiuaraToast,
-  type KapiuaraSelectOption,
-  type KapiuaraTableColumn,
-  type KapiuaraMenuItem
+  KapiButton,
+  KapiDropdown,
+  KapiSelect,
+  KapiSkeleton,
+  KapiTable,
+  kapiToast,
+  type KapiSelectOption,
+  type KapiTableColumn,
+  type KapiMenuItem
 } from "@kapiuara/ui";
 import { PERSONAS, PERSPECTIVAS } from "../mock/personas";
 import type { Persona, Perspectiva } from "../mock/types";
@@ -21,7 +21,7 @@ const TODAS = "Todas";
 const PAGE_SIZES = [5, 10, 20];
 const SEDES = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.sede)))];
 const CARRERAS = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.carrera).filter((c) => c !== "—")))];
-const ESTADOS: KapiuaraSelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
+const ESTADOS: KapiSelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
   value: e,
   label: e
 }));
@@ -37,16 +37,16 @@ const TableSkeleton = () => (
   <div className="scr__skeleton" aria-busy="true" aria-label="Cargando personas">
     {Array.from({ length: SKELETON_ROWS }, (_, i) => (
       <div key={i} className="scr__skrow">
-        <KapiuaraSkeleton width={36} height={36} radius={11} />
-        <KapiuaraSkeleton width="40%" height={14} />
-        <KapiuaraSkeleton width={90} height={14} />
-        <KapiuaraSkeleton width={70} height={22} radius={999} />
+        <KapiSkeleton width={36} height={36} radius={11} />
+        <KapiSkeleton width="40%" height={14} />
+        <KapiSkeleton width={90} height={14} />
+        <KapiSkeleton width={70} height={22} radius={999} />
       </div>
     ))}
   </div>
 );
 
-/** Pantalla Personas · listado: perspectivas, filtros y KapiuaraTable con datos mock. */
+/** Pantalla Personas · listado: perspectivas, filtros y KapiTable con datos mock. */
 export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
   const [persp, setPersp] = useState<Perspectiva>("alumnos");
   const [busqueda, setBusqueda] = useState("");
@@ -90,7 +90,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
   const { go } = ctx;
   const ver = useCallback((p: Persona) => go(SCREEN_GROUP, "persona", p.id), [go]);
 
-  const columns = useMemo<KapiuaraTableColumn<Persona>[]>(
+  const columns = useMemo<KapiTableColumn<Persona>[]>(
     () => [
       {
         key: "nombre",
@@ -100,10 +100,10 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         sortable: true,
         render: (p) => (
           <div className="scr__person">
-            <span className="kapiuara-ptbl__av">{p.ini}</span>
+            <span className="kapi-ptbl__av">{p.ini}</span>
             <div>
-              <div className="kapiuara-strong scr__ellipsis">{p.nombre}</div>
-              <div className="kapiuara-muted">DNI {p.dni}</div>
+              <div className="kapi-strong scr__ellipsis">{p.nombre}</div>
+              <div className="kapi-muted">DNI {p.dni}</div>
             </div>
           </div>
         )
@@ -131,10 +131,10 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         render: (p) => (
           <div>
             <div className="scr__career">
-              <span className="kapiuara-strong">{p.carrera}</span>
+              <span className="kapi-strong">{p.carrera}</span>
               {p.extra && <Pill tone="primary">{p.extra}</Pill>}
             </div>
-            <div className="kapiuara-muted">{p.sede}</div>
+            <div className="kapi-muted">{p.sede}</div>
           </div>
         )
       },
@@ -152,27 +152,27 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 70,
         align: "right",
         render: (p) => (
-          <KapiuaraButton size="sm" variant="tonal-primary" onClick={() => ver(p)}>
+          <KapiButton size="sm" variant="tonal-primary" onClick={() => ver(p)}>
             Ver
-          </KapiuaraButton>
+          </KapiButton>
         )
       }
     ],
     [ver]
   );
 
-  const rowMenu = (p: Persona): KapiuaraMenuItem[] => [
+  const rowMenu = (p: Persona): KapiMenuItem[] => [
     { label: "Ver detalle", icon: <Eye size={15} strokeWidth={2} />, onClick: () => ver(p) },
     {
       label: "Cambiar rol",
       icon: <UserCog size={15} strokeWidth={2} />,
-      onClick: () => kapiuaraToast.info(`Cambiar rol de ${p.nombre} (demo)`)
+      onClick: () => kapiToast.info(`Cambiar rol de ${p.nombre} (demo)`)
     },
     { sep: true },
     {
       label: "Suspender",
       danger: true,
-      onClick: () => kapiuaraToast.warning(`${p.nombre} suspendido (demo)`)
+      onClick: () => kapiToast.warning(`${p.nombre} suspendido (demo)`)
     }
   ];
 
@@ -180,44 +180,44 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
     <div className="scr">
       <div className="scr__head">
         <div>
-          <div className="kapiuara-breadcrumb">
+          <div className="kapi-breadcrumb">
             Gestión · <b>Personas</b>
           </div>
-          <h1 className="kapiuara-title">Personas</h1>
+          <h1 className="kapi-title">Personas</h1>
         </div>
         <div className="scr__actions">
           <div className="scr__railtoggle">{ctx.railToggle}</div>
-          <KapiuaraButton
+          <KapiButton
             variant="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
-            onClick={() => kapiuaraToast.success("Nueva persona (demo)")}
+            onClick={() => kapiToast.success("Nueva persona (demo)")}
           >
             Nueva persona
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </div>
 
       <div className="scr__tabs">
-        <div className="kapiuara-persp" role="tablist" aria-label="Perspectiva">
+        <div className="kapi-persp" role="tablist" aria-label="Perspectiva">
           {PERSPECTIVAS.map((x) => (
             <button
               key={x.id}
               type="button"
               role="tab"
               aria-selected={persp === x.id}
-              className={`kapiuara-persp__btn${persp === x.id ? " kapiuara-persp__btn--on" : ""}`}
+              className={`kapi-persp__btn${persp === x.id ? " kapi-persp__btn--on" : ""}`}
               onClick={() => filtro(setPersp)(x.id)}
             >
               {x.label}
-              <span className="kapiuara-persp__n">{x.total}</span>
+              <span className="kapi-persp__n">{x.total}</span>
             </button>
           ))}
         </div>
       </div>
 
-      <div className="kapiuara-filters">
-        <label className="kapiuara-filterchip scr__search">
-          <Search size={15} strokeWidth={1.9} color="var(--kapiuara-muted-2)" />
+      <div className="kapi-filters">
+        <label className="kapi-filterchip scr__search">
+          <Search size={15} strokeWidth={1.9} color="var(--kapi-muted-2)" />
           <input
             value={busqueda}
             onChange={(e) => filtro(setBusqueda)(e.target.value)}
@@ -225,23 +225,23 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
             aria-label="Buscar por nombre o DNI"
           />
         </label>
-        <KapiuaraDropdown
+        <KapiDropdown
           value={sede}
           options={SEDES}
           onChange={filtro(setSede)}
           label="Sede"
-          icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapiuara-primary)" />}
+          icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
-        <KapiuaraDropdown
+        <KapiDropdown
           value={carrera}
           options={CARRERAS}
           onChange={filtro(setCarrera)}
           label="Carrera"
           minWidth={200}
-          icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapiuara-primary)" />}
+          icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <div className="scr__select">
-          <KapiuaraSelect
+          <KapiSelect
             size="sm"
             options={ESTADOS}
             value={estado}
@@ -253,20 +253,20 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         </div>
       </div>
 
-      <div className="kapiuara-card scr__tablecard">
+      <div className="kapi-card scr__tablecard">
         {cargando ? (
           <TableSkeleton />
         ) : visibles.length ? (
-          <KapiuaraTable<Persona>
+          <KapiTable<Persona>
             columns={columns}
             rows={visibles}
             maxHeight="none"
             rowMenu={rowMenu}
-            onCopy={() => kapiuaraToast.info("Copiado")}
+            onCopy={() => kapiToast.info("Copiado")}
           />
         ) : (
           <div className="scr__empty">
-            <Search size={28} strokeWidth={1.6} color="var(--kapiuara-muted-2)" />
+            <Search size={28} strokeWidth={1.6} color="var(--kapi-muted-2)" />
             <b>Sin resultados</b>
             <span>Probá con otro texto o cambiá los filtros.</span>
           </div>
@@ -275,35 +275,35 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         {!cargando && (
           <div className="scr__pag">
             <div>
-              <span className="kapiuara-muted">Filas</span>
-              <KapiuaraDropdown
+              <span className="kapi-muted">Filas</span>
+              <KapiDropdown
                 value={porPagina}
                 options={PAGE_SIZES}
                 onChange={filtro(setPorPagina)}
                 drop="up"
                 minWidth={80}
               />
-              <span className="kapiuara-muted">{filtradas.length} personas</span>
+              <span className="kapi-muted">{filtradas.length} personas</span>
             </div>
             <div>
-              <span className="kapiuara-muted">
+              <span className="kapi-muted">
                 Página <b>{paginaActual}</b> de {totalPag}
               </span>
-              <KapiuaraButton
+              <KapiButton
                 size="sm"
                 disabled={paginaActual <= 1}
                 icon={<ChevronLeft size={15} strokeWidth={2.2} />}
                 onClick={() => setPagina(paginaActual - 1)}
               >
                 Anterior
-              </KapiuaraButton>
-              <KapiuaraButton
+              </KapiButton>
+              <KapiButton
                 size="sm"
                 disabled={paginaActual >= totalPag}
                 onClick={() => setPagina(paginaActual + 1)}
               >
                 Siguiente <ChevronRight size={15} strokeWidth={2.2} />
-              </KapiuaraButton>
+              </KapiButton>
             </div>
           </div>
         )}

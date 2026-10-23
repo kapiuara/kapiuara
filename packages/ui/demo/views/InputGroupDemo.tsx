@@ -1,20 +1,20 @@
 import { useState } from "react";
 import { Copy, Link2, Search } from "lucide-react";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
-import { KapiuaraField } from "../../src/components/inputs/KapiuaraField";
-import { KapiuaraInput } from "../../src/components/inputs/KapiuaraInput";
-import { KapiuaraInputGroup } from "../../src/components/inputs/KapiuaraInputGroup";
-import { KapiuaraSelect, type KapiuaraSelectOption } from "../../src/components/inputs/KapiuaraSelect";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiField } from "../../src/components/inputs/KapiField";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiInputGroup } from "../../src/components/inputs/KapiInputGroup";
+import { KapiSelect, type KapiSelectOption } from "../../src/components/inputs/KapiSelect";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const COLUMNAS: KapiuaraSelectOption[] = [
+const COLUMNAS: KapiSelectOption[] = [
   { value: "all", label: "Todas" },
   { value: "nombre", label: "Nombre" },
   { value: "carrera", label: "Carrera" },
   { value: "dni", label: "DNI" }
 ];
-const MONEDAS: KapiuaraSelectOption[] = [
+const MONEDAS: KapiSelectOption[] = [
   { value: "ARS", label: "ARS" },
   { value: "USD", label: "USD" }
 ];
@@ -32,9 +32,9 @@ export const InputGroupDemo = () => {
       subtitle="Varios controles como una sola caja: un borde, un anillo de foco y separadores entre segmentos. Input, select, botón y addon de texto o ícono."
     >
       <DemoCard title="Búsqueda">
-        <div className="kapiuara-gal__sub">Input con ícono y limpiar (sin grupo)</div>
+        <div className="kapi-gal__sub">Input con ícono y limpiar (sin grupo)</div>
         <div className="demo-ig">
-          <KapiuaraInput
+          <KapiInput
             type="search"
             aria-label="Buscar alumno"
             placeholder="Buscar alumno…"
@@ -44,17 +44,17 @@ export const InputGroupDemo = () => {
             onChange={(e) => setBusqueda(e.target.value)}
           />
         </div>
-        <div className="kapiuara-gal__sub">Select + input (búsqueda por columna)</div>
+        <div className="kapi-gal__sub">Select + input (búsqueda por columna)</div>
         <div className="demo-ig">
-          <KapiuaraInputGroup aria-label="Buscar por columna">
-            <KapiuaraSelect
+          <KapiInputGroup aria-label="Buscar por columna">
+            <KapiSelect
               searchable={false}
               aria-label="Columna"
               options={COLUMNAS}
               value={columna}
               onChange={(v) => v !== null && setColumna(v)}
             />
-            <KapiuaraInput
+            <KapiInput
               type="search"
               aria-label="Texto a buscar"
               placeholder="Filtrar…"
@@ -63,23 +63,23 @@ export const InputGroupDemo = () => {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
             />
-          </KapiuaraInputGroup>
+          </KapiInputGroup>
         </div>
       </DemoCard>
 
       <DemoCard title="Montos, links y acciones">
         <div className="demo-ig demo-ig--grid">
-          <KapiuaraField label="Monto">
-            <KapiuaraInputGroup>
-              <KapiuaraInputGroup.Addon>$</KapiuaraInputGroup.Addon>
-              <KapiuaraInput inputMode="decimal" placeholder="0,00" defaultValue="1.500,00" />
-              <KapiuaraInputGroup.Addon>ARS</KapiuaraInputGroup.Addon>
-            </KapiuaraInputGroup>
-          </KapiuaraField>
-          <KapiuaraField label="Monto con moneda">
-            <KapiuaraInputGroup>
-              <KapiuaraInput inputMode="decimal" prefix="$" placeholder="0,00" />
-              <KapiuaraSelect
+          <KapiField label="Monto">
+            <KapiInputGroup>
+              <KapiInputGroup.Addon>$</KapiInputGroup.Addon>
+              <KapiInput inputMode="decimal" placeholder="0,00" defaultValue="1.500,00" />
+              <KapiInputGroup.Addon>ARS</KapiInputGroup.Addon>
+            </KapiInputGroup>
+          </KapiField>
+          <KapiField label="Monto con moneda">
+            <KapiInputGroup>
+              <KapiInput inputMode="decimal" prefix="$" placeholder="0,00" />
+              <KapiSelect
                 id="demo-ig-moneda"
                 searchable={false}
                 aria-label="Moneda"
@@ -87,21 +87,21 @@ export const InputGroupDemo = () => {
                 value={moneda}
                 onChange={(v) => v !== null && setMoneda(v)}
               />
-            </KapiuaraInputGroup>
-          </KapiuaraField>
-          <KapiuaraField label="Sitio web">
-            <KapiuaraInputGroup>
-              <KapiuaraInputGroup.Addon>
+            </KapiInputGroup>
+          </KapiField>
+          <KapiField label="Sitio web">
+            <KapiInputGroup>
+              <KapiInputGroup.Addon>
                 <Link2 aria-hidden="true" />
                 https://
-              </KapiuaraInputGroup.Addon>
-              <KapiuaraInput placeholder="ucu.edu.ar" />
-            </KapiuaraInputGroup>
-          </KapiuaraField>
-          <KapiuaraField label="Enlace para compartir">
-            <KapiuaraInputGroup>
-              <KapiuaraInput readOnly value="https://kapiuara.ucu.edu.ar/i/9f2k" />
-              <KapiuaraButton
+              </KapiInputGroup.Addon>
+              <KapiInput placeholder="ucu.edu.ar" />
+            </KapiInputGroup>
+          </KapiField>
+          <KapiField label="Enlace para compartir">
+            <KapiInputGroup>
+              <KapiInput readOnly value="https://kapi.ucu.edu.ar/i/9f2k" />
+              <KapiButton
                 icon={<Copy size={15} />}
                 onClick={() => {
                   setCopiado(true);
@@ -109,51 +109,41 @@ export const InputGroupDemo = () => {
                 }}
               >
                 {copiado ? "Copiado" : "Copiar"}
-              </KapiuaraButton>
-            </KapiuaraInputGroup>
-          </KapiuaraField>
+              </KapiButton>
+            </KapiInputGroup>
+          </KapiField>
         </div>
       </DemoCard>
 
       <DemoCard title="Tamaños, validación y deshabilitado">
-        <div className="kapiuara-sizes demo-ig-sizes">
+        <div className="kapi-sizes demo-ig-sizes">
           {SIZES.map((size) => (
-            <div key={size} className="kapiuara-sizes__row">
-              <span className="kapiuara-sizes__tag">{size}</span>
+            <div key={size} className="kapi-sizes__row">
+              <span className="kapi-sizes__tag">{size}</span>
               <div className="demo-ig">
-                <KapiuaraInputGroup size={size} aria-label={`Búsqueda ${size}`}>
-                  <KapiuaraSelect
-                    searchable={false}
-                    aria-label="Columna"
-                    options={COLUMNAS}
-                    defaultValue="all"
-                  />
-                  <KapiuaraInput
-                    type="search"
-                    aria-label="Texto"
-                    placeholder="Filtrar…"
-                    startIcon={<Search />}
-                  />
-                  <KapiuaraButton variant="primary">Buscar</KapiuaraButton>
-                </KapiuaraInputGroup>
+                <KapiInputGroup size={size} aria-label={`Búsqueda ${size}`}>
+                  <KapiSelect searchable={false} aria-label="Columna" options={COLUMNAS} defaultValue="all" />
+                  <KapiInput type="search" aria-label="Texto" placeholder="Filtrar…" startIcon={<Search />} />
+                  <KapiButton variant="primary">Buscar</KapiButton>
+                </KapiInputGroup>
               </div>
             </div>
           ))}
         </div>
         <div className="demo-ig demo-ig--grid">
-          <KapiuaraField label="CUIT" status="err" help="Dígito verificador inválido">
-            <KapiuaraInputGroup>
-              <KapiuaraInputGroup.Addon>CUIT</KapiuaraInputGroup.Addon>
-              <KapiuaraInput status="err" defaultValue="20-12345678-0" />
-            </KapiuaraInputGroup>
-          </KapiuaraField>
-          <KapiuaraField label="Deshabilitado">
-            <KapiuaraInputGroup>
-              <KapiuaraInputGroup.Addon>$</KapiuaraInputGroup.Addon>
-              <KapiuaraInput disabled value="2.000,00" readOnly />
-              <KapiuaraButton disabled>Aplicar</KapiuaraButton>
-            </KapiuaraInputGroup>
-          </KapiuaraField>
+          <KapiField label="CUIT" status="err" help="Dígito verificador inválido">
+            <KapiInputGroup>
+              <KapiInputGroup.Addon>CUIT</KapiInputGroup.Addon>
+              <KapiInput status="err" defaultValue="20-12345678-0" />
+            </KapiInputGroup>
+          </KapiField>
+          <KapiField label="Deshabilitado">
+            <KapiInputGroup>
+              <KapiInputGroup.Addon>$</KapiInputGroup.Addon>
+              <KapiInput disabled value="2.000,00" readOnly />
+              <KapiButton disabled>Aplicar</KapiButton>
+            </KapiInputGroup>
+          </KapiField>
         </div>
       </DemoCard>
     </DemoPage>

@@ -1,0 +1,19 @@
+/* KapiPanelItem con ícono: ícono + texto a la izquierda, `trailing` a la derecha. */
+.kapi {
+  .kapi-ctxitem__lead {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    min-width: 0;
+  }
+  .kapi-ctxitem__icon {
+    display: inline-flex;
+    flex: none;
+  }
+  .kapi-ctxitem__label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

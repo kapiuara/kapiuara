@@ -10,10 +10,10 @@ export const DemoPage = ({
   subtitle?: string;
   children: ReactNode;
 }) => (
-  <div className="kapiuara-stack">
-    <div className="kapiuara-pagehead">
-      <h1 className="kapiuara-title">{title}</h1>
-      {subtitle && <p className="kapiuara-pagehead__sub">{subtitle}</p>}
+  <div className="kapi-stack">
+    <div className="kapi-pagehead">
+      <h1 className="kapi-title">{title}</h1>
+      {subtitle && <p className="kapi-pagehead__sub">{subtitle}</p>}
     </div>
     {children}
   </div>

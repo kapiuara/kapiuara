@@ -1,25 +1,25 @@
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
-import { renderKapiuara } from "../../test/renderKapiuara";
-import { KapiuaraButton } from "./KapiuaraButton";
-import { KapiuaraCheckbox } from "./KapiuaraCheckbox";
-import { KapiuaraCheckCard } from "./KapiuaraCheckCard";
-import { KapiuaraIconButton } from "./KapiuaraIconButton";
-import { KapiuaraInput } from "./KapiuaraInput";
-import { KapiuaraRadio } from "./KapiuaraRadio";
-import { KapiuaraSlider } from "./KapiuaraSlider";
-import { KapiuaraSwitch } from "./KapiuaraSwitch";
-import { KapiuaraTextarea } from "./KapiuaraTextarea";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiButton } from "./KapiButton";
+import { KapiCheckbox } from "./KapiCheckbox";
+import { KapiCheckCard } from "./KapiCheckCard";
+import { KapiIconButton } from "./KapiIconButton";
+import { KapiInput } from "./KapiInput";
+import { KapiRadio } from "./KapiRadio";
+import { KapiSlider } from "./KapiSlider";
+import { KapiSwitch } from "./KapiSwitch";
+import { KapiTextarea } from "./KapiTextarea";
 
 // `ref` es una prop común (React 19, sin envoltorio): llega al elemento nativo del control.
 describe("ref como prop (DOM)", () => {
   it("botones: el ref apunta al <button>", () => {
     const button = createRef<HTMLButtonElement>();
     const icon = createRef<HTMLButtonElement>();
-    renderKapiuara(
+    renderKapi(
       <>
-        <KapiuaraButton ref={button}>Guardar</KapiuaraButton>
-        <KapiuaraIconButton ref={icon} aria-label="Más acciones" />
+        <KapiButton ref={button}>Guardar</KapiButton>
+        <KapiIconButton ref={icon} aria-label="Más acciones" />
       </>
     );
     expect(button.current).toBeInstanceOf(HTMLButtonElement);
@@ -27,15 +27,15 @@ describe("ref como prop (DOM)", () => {
     expect(icon.current).toHaveAccessibleName("Más acciones");
   });
 
-  it("KapiuaraInput: <input> por defecto y <textarea> con multiline, también con adornos", () => {
+  it("KapiInput: <input> por defecto y <textarea> con multiline, también con adornos", () => {
     const input = createRef<HTMLInputElement>();
     const adorned = createRef<HTMLInputElement>();
     const area = createRef<HTMLTextAreaElement>();
-    renderKapiuara(
+    renderKapi(
       <>
-        <KapiuaraInput ref={input} aria-label="Nombre" />
-        <KapiuaraInput ref={adorned} aria-label="Monto" prefix="$" />
-        <KapiuaraInput ref={area} multiline aria-label="Notas" />
+        <KapiInput ref={input} aria-label="Nombre" />
+        <KapiInput ref={adorned} aria-label="Monto" prefix="$" />
+        <KapiInput ref={area} multiline aria-label="Notas" />
       </>
     );
     expect(input.current).toBeInstanceOf(HTMLInputElement);
@@ -52,15 +52,15 @@ describe("ref como prop (DOM)", () => {
     const slider = createRef<HTMLInputElement>();
     // Callback ref: también sigue funcionando.
     let callbackNode: HTMLTextAreaElement | null = null;
-    renderKapiuara(
+    renderKapi(
       <>
-        <KapiuaraTextarea ref={area} aria-label="Comentario" />
-        <KapiuaraTextarea ref={(n) => void (callbackNode = n)} aria-label="Otro" />
-        <KapiuaraCheckbox ref={check} label="Acepto" />
-        <KapiuaraRadio ref={radio} label="Opción" />
-        <KapiuaraSwitch ref={sw} aria-label="Avisos" />
-        <KapiuaraCheckCard ref={card} label="Tarjeta" checked={false} onChange={() => {}} />
-        <KapiuaraSlider ref={slider} aria-label="Volumen" value={10} onChange={() => {}} />
+        <KapiTextarea ref={area} aria-label="Comentario" />
+        <KapiTextarea ref={(n) => void (callbackNode = n)} aria-label="Otro" />
+        <KapiCheckbox ref={check} label="Acepto" />
+        <KapiRadio ref={radio} label="Opción" />
+        <KapiSwitch ref={sw} aria-label="Avisos" />
+        <KapiCheckCard ref={card} label="Tarjeta" checked={false} onChange={() => {}} />
+        <KapiSlider ref={slider} aria-label="Volumen" value={10} onChange={() => {}} />
       </>
     );
     expect(area.current).toBeInstanceOf(HTMLTextAreaElement);
@@ -73,11 +73,11 @@ describe("ref como prop (DOM)", () => {
   });
 });
 
-describe("ref como prop: callback en KapiuaraInput con adornos", () => {
+describe("ref como prop: callback en KapiInput con adornos", () => {
   it("recibe el <input> al montar y null al desmontar", () => {
     const calls: Array<HTMLInputElement | null> = [];
-    const { unmount } = renderKapiuara(
-      <KapiuaraInput ref={(n: HTMLInputElement | null) => void calls.push(n)} aria-label="Monto" prefix="$" />
+    const { unmount } = renderKapi(
+      <KapiInput ref={(n: HTMLInputElement | null) => void calls.push(n)} aria-label="Monto" prefix="$" />
     );
     expect(calls[0]).toBeInstanceOf(HTMLInputElement);
     expect(calls[0]).toHaveAccessibleName("Monto");

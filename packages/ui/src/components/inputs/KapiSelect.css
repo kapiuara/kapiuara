@@ -1,0 +1,308 @@
+/* KapiSelect · combobox nativo. Tokens locales + estilos del control y del menú (portaleado a .kapi,
+   así que las mismas variables resuelven en ambos). */
+.kapi {
+  --kapi-select-ring: var(--kapi-ring);
+  --kapi-select-menu-shadow: var(--kapi-shadow-menu);
+  --kapi-select-on-primary: var(--kapi-primary-fg);
+
+  .kapisel {
+    --kapisel-h: var(--kapi-ctl-h);
+    --kapisel-pad: 12px;
+    position: relative;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    width: 100%;
+    min-height: var(--kapisel-h);
+    padding: var(--kapi-space-1) var(--kapi-space-4) var(--kapi-space-1) var(--kapisel-pad);
+    border-radius: var(--kapi-radius-md);
+    border: 1.5px solid var(--kapi-border);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    font-family: var(--kapi-font);
+    font-weight: 600;
+    font-size: var(--kapi-fs-base);
+    cursor: pointer;
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapisel--sm {
+    --kapisel-h: var(--kapi-ctl-h-sm);
+    --kapisel-pad: 10px;
+  }
+  .kapisel--lg {
+    --kapisel-h: var(--kapi-ctl-h-lg);
+    --kapisel-pad: 14px;
+  }
+  .kapisel:focus-within,
+  .kapisel--open {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-select-ring);
+  }
+  .kapisel--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  /* Valores: chips (múltiple) + input / combo. */
+  .kapisel__values {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    min-width: 0;
+  }
+  .kapisel__inputwrap {
+    display: grid;
+    flex: 1 1 40px;
+    min-width: 40px;
+  }
+  .kapisel__inputwrap > * {
+    grid-area: 1 / 1;
+    min-width: 0;
+  }
+  .kapisel__single,
+  .kapisel__placeholder {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  .kapisel__single {
+    color: var(--kapi-ink);
+  }
+  .kapisel__placeholder {
+    color: var(--kapi-muted-2);
+  }
+  .kapisel__input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 2px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    background: transparent;
+    color: var(--kapi-ink);
+    font: inherit;
+    cursor: inherit;
+  }
+  .kapisel--disabled .kapisel__input {
+    cursor: not-allowed;
+  }
+  .kapisel__combo {
+    display: grid;
+    flex: 1 1 40px;
+    min-width: 40px;
+    min-height: 1.5em;
+    align-items: center;
+    outline: none;
+  }
+  .kapisel__combo > * {
+    grid-area: 1 / 1;
+  }
+
+  /* Chips (múltiple). */
+  .kapisel__chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-1);
+    max-width: 100%;
+    padding: var(--kapi-space-1) 3px var(--kapi-space-1) var(--kapi-space-4);
+    border-radius: var(--kapi-radius-inner);
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+    font-weight: 700;
+  }
+  .kapisel--sm .kapisel__chip {
+    padding-block: 0;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapisel__chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapisel__chip-x,
+  .kapisel__clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+  .kapisel__chip-x {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapisel__chip-x:hover {
+    background: color-mix(in srgb, var(--kapi-primary) 18%, transparent);
+  }
+
+  /* Indicadores. */
+  .kapisel__clear {
+    width: 24px;
+    height: 24px;
+    flex: none;
+    border-radius: var(--kapi-radius-inner);
+    color: var(--kapi-muted-2);
+  }
+  .kapisel__clear:hover {
+    color: var(--kapi-ink);
+    background: var(--kapi-primary-soft);
+  }
+  .kapisel__caret {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    padding: 0 var(--kapi-space-1);
+    color: var(--kapi-muted-2);
+    pointer-events: none;
+    transition: transform var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapisel--open .kapisel__caret {
+    transform: rotate(180deg);
+  }
+  .kapisel__spinner {
+    flex: none;
+    pointer-events: none;
+  }
+
+  /* Texto solo para lectores de pantalla. */
+  .kapisel__sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* Menú (portaleado, fixed; top/left/width inline en coordenadas de viewport). */
+  .kapisel__menu {
+    position: fixed;
+    box-sizing: border-box;
+    z-index: var(--kapi-z-dropdown);
+    padding: var(--kapi-space-3);
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    box-shadow: var(--kapi-select-menu-shadow);
+    font-family: var(--kapi-font);
+    animation: kapisel-in-bottom var(--kapi-dur-fast) ease-out;
+    transform-origin: top center;
+  }
+  /* Dentro de un KapiInputGroup el trigger suele ser angosto: el menú crece a sus opciones. */
+  .kapisel__menu--hug {
+    min-width: max-content;
+    max-width: calc(100vw - 16px);
+  }
+  .kapisel__menu--top {
+    animation-name: kapisel-in-top;
+    transform-origin: bottom center;
+  }
+  .kapisel__list,
+  .kapisel__group-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .kapisel__list {
+    max-height: 264px;
+    overflow-y: auto;
+  }
+  .kapisel__list[hidden] {
+    display: none;
+  }
+  .kapisel__group-label {
+    padding: var(--kapi-space-4) var(--kapi-space-6) var(--kapi-space-2);
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--kapi-muted-2);
+  }
+  .kapisel__opt {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    padding: 9px var(--kapi-space-6);
+    border-radius: var(--kapi-radius-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink);
+    cursor: pointer;
+  }
+  .kapisel__opt-body {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .kapisel__opt--active {
+    background: var(--kapi-primary-soft);
+  }
+  .kapisel__opt--selected {
+    color: var(--kapi-primary-ink);
+    font-weight: 800;
+  }
+  /* "Crear “texto”": última de la lista, con el color de acción. */
+  .kapisel__opt--create {
+    color: var(--kapi-primary-ink);
+  }
+  .kapisel__check {
+    flex: none;
+    color: var(--kapi-primary);
+  }
+  .kapisel__opt--disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .kapisel__status {
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    font-weight: 600;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-muted);
+  }
+}
+
+@keyframes kapisel-in-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes kapisel-in-top {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapisel,
+  .kapi .kapisel__caret {
+    transition: none;
+  }
+  .kapi .kapisel__menu {
+    animation: none;
+  }
+}

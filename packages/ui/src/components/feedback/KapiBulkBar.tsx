@@ -1,0 +1,67 @@
+import type { HTMLAttributes, ReactNode } from "react";
+import { KapiButton } from "../inputs/KapiButton";
+import { selectedCountLabel } from "./bulkBarLogic";
+import "./KapiBulkBar.css";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+/** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
+export type KapiBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
+  /** Cantidad de filas seleccionadas. */
+  count: number;
+  /** Vacía la selección. */
+  onClear: () => void;
+  /** Botones de acción masiva. */
+  children?: ReactNode;
+  /** Texto del botón de limpiar. Gana sobre `labels.clear` ("Limpiar"). */
+  clearLabel?: string;
+  /** Default `selectedCountLabel` ("N seleccionadas"). */
+  countLabel?: (n: number) => string;
+  /** Borde donde se clava la barra: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
+  placement?: "top" | "bottom";
+  /** Textos fijos (nombre de la región y botón de limpiar). */
+  labels?: KapiLabelsOverride<KapiBulkBarLabels> | undefined;
+};
+
+export type KapiBulkBarLabels = { region: string; clear: string };
+
+export const DEFAULT_BULK_BAR_LABELS: KapiBulkBarLabels = {
+  region: "Acciones de selección",
+  clear: "Limpiar"
+};
+
+/**
+ * Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones
+ * que pase el consumidor y un botón "Limpiar" (ghost). Renderizala sólo con selección.
+ */
+export const KapiBulkBar = ({
+  count,
+  onClear,
+  children,
+  clearLabel,
+  countLabel = selectedCountLabel,
+  className,
+  placement = "bottom",
+  labels,
+  ...rest
+}: KapiBulkBarProps) => {
+  const tx = useLabels("bulkBar", DEFAULT_BULK_BAR_LABELS, labels);
+  return (
+    <div
+      {...rest}
+      className={`kapi-bulk-bar${placement === "top" ? " kapi-bulk-bar--top" : ""}${className ? ` ${className}` : ""}`}
+      role="region"
+      aria-label={tx.region}
+    >
+      <span className="kapi-bulk-bar__label" aria-live="polite">
+        {countLabel(count)}
+      </span>
+      <div className="kapi-bulk-bar__actions">
+        {children}
+        <KapiButton size="sm" variant="ghost" onClick={onClear}>
+          {clearLabel ?? tx.clear}
+        </KapiButton>
+      </div>
+    </div>
+  );
+};

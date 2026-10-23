@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-export type KapiuaraAnnotationUnderline = "dotted" | "solid" | "none";
-export type KapiuaraAnnotationTone = "primary" | "info" | "warning" | "neutral";
+export type KapiAnnotationUnderline = "dotted" | "solid" | "none";
+export type KapiAnnotationTone = "primary" | "info" | "warning" | "neutral";
 
 /** Clases del término anotado. Pura: es lo que se testea (no el markup). */
 export const annotationClasses = ({
@@ -10,39 +10,39 @@ export const annotationClasses = ({
   clickable = false,
   className = ""
 }: {
-  underline?: KapiuaraAnnotationUnderline | undefined;
-  tone?: KapiuaraAnnotationTone | undefined;
+  underline?: KapiAnnotationUnderline | undefined;
+  tone?: KapiAnnotationTone | undefined;
   clickable?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
-    "kapiuara-annotation",
-    `kapiuara-annotation--${tone}`,
-    `kapiuara-annotation--${underline}`,
-    clickable && "kapiuara-annotation--clickable",
+    "kapi-annotation",
+    `kapi-annotation--${tone}`,
+    `kapi-annotation--${underline}`,
+    clickable && "kapi-annotation--clickable",
     className
   ]
     .filter(Boolean)
     .join(" ");
 
-export type KapiuaraAnnotationRole = {
+export type KapiAnnotationRole = {
   /** Elemento HTML del término: button si es clickeable, span si no. */
   element: "span" | "button";
   /** tabIndex a aplicar (el button ya es focuseable; el span lo necesita para el foco por teclado). */
   tabIndex: number | undefined;
-  /** "tooltip" = KapiuaraTooltip simple; "popover" = burbuja local con título/cuerpo. */
+  /** "tooltip" = KapiTooltip simple; "popover" = burbuja local con título/cuerpo. */
   mode: "tooltip" | "popover";
 };
 
 /**
  * Decide elemento y modo. Popover si hay `popover` o si `info` no es texto plano
- * (KapiuaraTooltip sólo acepta string).
+ * (KapiTooltip sólo acepta string).
  */
 export const annotationRole = (
   onClick: (() => void) | undefined,
   popover: { title?: ReactNode; body: ReactNode } | undefined,
   info?: ReactNode
-): KapiuaraAnnotationRole => {
+): KapiAnnotationRole => {
   const clickable = typeof onClick === "function";
   const plainText = typeof info === "string" || typeof info === "number" || info === undefined;
   return {

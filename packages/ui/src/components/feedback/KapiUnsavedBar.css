@@ -1,0 +1,63 @@
+/* KapiUnsavedBar: barra sticky de cambios sin guardar (tokens del design system, dark-safe). */
+.kapi .kapi-unsaved-bar {
+  position: sticky;
+  bottom: 12px;
+  z-index: var(--kapi-z-sticky);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kapi-space-6);
+  padding: var(--kapi-space-5) var(--kapi-space-7);
+  background: var(--kapi-card);
+  color: var(--kapi-ink);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-xl);
+  box-shadow: var(--kapi-shadow-sm);
+  animation: kapi-unsaved-in var(--kapi-dur-fast) ease-out;
+}
+.kapi .kapi-unsaved-bar__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-4);
+  font-weight: 600;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.kapi .kapi-unsaved-bar__dot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--kapi-warning);
+}
+.kapi .kapi-unsaved-bar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-4);
+  flex: none;
+}
+@media (max-width: 480px) {
+  .kapi .kapi-unsaved-bar {
+    bottom: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+  .kapi .kapi-unsaved-bar__label {
+    flex: 1 1 100%;
+  }
+}
+@keyframes kapi-unsaved-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-unsaved-bar {
+    animation: none;
+  }
+}

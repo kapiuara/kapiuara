@@ -1,11 +1,11 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import "./navigation.css";
-import type { KapiuaraBadgeVariant } from "../display/KapiuaraBadge";
-import { KapiuaraTooltip } from "../overlays/KapiuaraTooltip";
+import type { KapiBadgeVariant } from "../display/KapiBadge";
+import { KapiTooltip } from "../overlays/KapiTooltip";
 import { joinClasses } from "../rootProps";
-import { KapiuaraNavBadge } from "./KapiuaraNavBadge";
-import { navBadgeA11yText, type KapiuaraNavBadgeValue } from "./navBadgeLogic";
-import { useKapiuaraPanelMini } from "./panelMini";
+import { KapiNavBadge } from "./KapiNavBadge";
+import { navBadgeA11yText, type KapiNavBadgeValue } from "./navBadgeLogic";
+import { useKapiPanelMini } from "./panelMini";
 import { miniInitial, miniTooltipLabel, nodeText } from "./panelMiniLogic";
 
 type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
@@ -18,9 +18,9 @@ type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"
   /** Ítem actual. */
   active?: boolean | undefined;
   /** Aviso en la esquina del ícono. */
-  badge?: KapiuaraNavBadgeValue | undefined;
+  badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso. */
-  badgeTone?: KapiuaraBadgeVariant | undefined;
+  badgeTone?: KapiBadgeVariant | undefined;
   /** Texto accesible del aviso. */
   badgeLabel?: string | undefined;
   /** Enlace real en vez de botón. */
@@ -54,35 +54,30 @@ export const MiniNavItem = ({
   type = "button",
   ...rest
 }: MiniNavItemProps) => {
-  const { tooltipSide } = useKapiuaraPanelMini();
+  const { tooltipSide } = useKapiPanelMini();
   const text = nodeText(label);
   const tip = miniTooltipLabel(text, navBadgeA11yText(badge, badgeLabel));
-  const cls = joinClasses(
-    "kapiuara-ctxitem",
-    "kapiuara-ctxitem--mini",
-    active && "kapiuara-ctxitem--on",
-    className
-  );
+  const cls = joinClasses("kapi-ctxitem", "kapi-ctxitem--mini", active && "kapi-ctxitem--on", className);
   const mark =
     icon == null || icon === false ? (
-      <span className="kapiuara-ctxitem__initial">{initials ?? miniInitial(text)}</span>
+      <span className="kapi-ctxitem__initial">{initials ?? miniInitial(text)}</span>
     ) : (
       icon
     );
   const inner = (
     <>
-      <span className="kapiuara-ctxitem__miniicon" aria-hidden="true">
+      <span className="kapi-ctxitem__miniicon" aria-hidden="true">
         {mark}
       </span>
-      <span className="kapiuara-ctxitem__sr">{label}</span>
-      <KapiuaraNavBadge value={badge} tone={badgeTone} label={badgeLabel} placement="corner" />
+      <span className="kapi-ctxitem__sr">{label}</span>
+      <KapiNavBadge value={badge} tone={badgeTone} label={badgeLabel} placement="corner" />
     </>
   );
   return (
-    <KapiuaraTooltip label={tip} prefer={tooltipSide}>
+    <KapiTooltip label={tip} prefer={tooltipSide}>
       {href !== undefined ? (
         <a
-          className={joinClasses(cls, "kapiuara-ctxitem--link")}
+          className={joinClasses(cls, "kapi-ctxitem--link")}
           href={disabled ? undefined : href}
           rel="noopener noreferrer"
           target={newTab ? "_blank" : undefined}
@@ -93,7 +88,7 @@ export const MiniNavItem = ({
           {newTab && (
             <>
               {" "}
-              <span className="kapiuara-ctxitem__sr">{newTabLabel}</span>
+              <span className="kapi-ctxitem__sr">{newTabLabel}</span>
             </>
           )}
         </a>
@@ -108,6 +103,6 @@ export const MiniNavItem = ({
           {inner}
         </button>
       )}
-    </KapiuaraTooltip>
+    </KapiTooltip>
   );
 };

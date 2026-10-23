@@ -4,7 +4,7 @@ import { rectCenter, type GrowOrigin } from "./growOriginLogic";
 export type { GrowOrigin } from "./growOriginLogic";
 
 /**
- * Captura el centro del botón disparador para que un overlay (p. ej. `KapiuaraModal`
+ * Captura el centro del botón disparador para que un overlay (p. ej. `KapiModal`
  * con `growFrom`) "crezca" desde ahí. Uso: `onClick={(e) => { grow.capture(e); setOpen(true); }}`
  * y `grow.clear()` al cerrar.
  */

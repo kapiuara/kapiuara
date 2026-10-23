@@ -1,57 +1,52 @@
 // Feedback · alertas, toasts, skeleton, fab, tour…
-export { KapiuaraAlert, alertRole } from "./KapiuaraAlert";
-export type { KapiuaraAlertProps, KapiuaraAlertRole, KapiuaraAlertVariant } from "./KapiuaraAlert";
-export { KapiuaraToastContainer, DEFAULT_TOAST_LABELS } from "./KapiuaraToastContainer";
-export type { KapiuaraToastContainerProps, KapiuaraToastLabels } from "./KapiuaraToastContainer";
+export { KapiAlert, alertRole } from "./KapiAlert";
+export type { KapiAlertProps, KapiAlertRole, KapiAlertVariant } from "./KapiAlert";
+export { KapiToastContainer, DEFAULT_TOAST_LABELS } from "./KapiToastContainer";
+export type { KapiToastContainerProps, KapiToastLabels } from "./KapiToastContainer";
 export {
-  kapiuaraToast,
+  kapiToast,
   toastStore,
   createToastStore,
   TOAST_ACTION_DURATION,
   TOAST_DEFAULT_DURATION
 } from "./toastStore";
 export type {
-  KapiuaraToastAction,
-  KapiuaraToastItem,
-  KapiuaraToastOptions,
-  KapiuaraToastStore,
-  KapiuaraToastStoreOptions,
-  KapiuaraToastVariant
+  KapiToastAction,
+  KapiToastItem,
+  KapiToastOptions,
+  KapiToastStore,
+  KapiToastStoreOptions,
+  KapiToastVariant
 } from "./toastStore";
-export { KapiuaraSkeleton } from "./KapiuaraSkeleton";
-export type { KapiuaraSkeletonProps } from "./KapiuaraSkeleton";
-export { KapiuaraFab, DEFAULT_FAB_LABELS } from "./KapiuaraFab";
-export type {
-  KapiuaraFabAction,
-  KapiuaraFabLabels,
-  KapiuaraFabPlacement,
-  KapiuaraFabProps
-} from "./KapiuaraFab";
-export { KapiuaraTour, useKapiuaraTour } from "./KapiuaraTour";
-export type { KapiuaraTourLabels, KapiuaraTourProps } from "./KapiuaraTour";
+export { KapiSkeleton } from "./KapiSkeleton";
+export type { KapiSkeletonProps } from "./KapiSkeleton";
+export { KapiFab, DEFAULT_FAB_LABELS } from "./KapiFab";
+export type { KapiFabAction, KapiFabLabels, KapiFabPlacement, KapiFabProps } from "./KapiFab";
+export { KapiTour, useKapiTour } from "./KapiTour";
+export type { KapiTourLabels, KapiTourProps } from "./KapiTour";
 export { TOUR_STORAGE_KEY, tourStorageKey } from "./tourLogic";
 export type { TourStep } from "./tourLogic";
-export { KapiuaraProgress } from "./KapiuaraProgress";
-export type { KapiuaraProgressProps, KapiuaraProgressSize } from "./KapiuaraProgress";
+export { KapiProgress } from "./KapiProgress";
+export type { KapiProgressProps, KapiProgressSize } from "./KapiProgress";
 export { circleDash, clampPercent, formatPercent, progressClasses } from "./progressLogic";
-export type { KapiuaraProgressTone } from "./progressLogic";
-export { KapiuaraEmpty } from "./KapiuaraEmpty";
-export type { KapiuaraEmptyProps } from "./KapiuaraEmpty";
-export { KapiuaraCountdown } from "./KapiuaraCountdown";
-export type { KapiuaraCountdownProps } from "./KapiuaraCountdown";
-export { KapiuaraUnsavedBar, DEFAULT_UNSAVED_BAR_LABELS } from "./KapiuaraUnsavedBar";
-export type { KapiuaraUnsavedBarProps, KapiuaraUnsavedBarLabels } from "./KapiuaraUnsavedBar";
-export { KapiuaraBulkBar, DEFAULT_BULK_BAR_LABELS } from "./KapiuaraBulkBar";
-export type { KapiuaraBulkBarProps, KapiuaraBulkBarLabels } from "./KapiuaraBulkBar";
+export type { KapiProgressTone } from "./progressLogic";
+export { KapiEmpty } from "./KapiEmpty";
+export type { KapiEmptyProps } from "./KapiEmpty";
+export { KapiCountdown } from "./KapiCountdown";
+export type { KapiCountdownProps } from "./KapiCountdown";
+export { KapiUnsavedBar, DEFAULT_UNSAVED_BAR_LABELS } from "./KapiUnsavedBar";
+export type { KapiUnsavedBarProps, KapiUnsavedBarLabels } from "./KapiUnsavedBar";
+export { KapiBulkBar, DEFAULT_BULK_BAR_LABELS } from "./KapiBulkBar";
+export type { KapiBulkBarProps, KapiBulkBarLabels } from "./KapiBulkBar";
 export { selectedCountLabel } from "./bulkBarLogic";
-export { KapiuaraOfflineBanner, DEFAULT_OFFLINE_BANNER_LABELS } from "./KapiuaraOfflineBanner";
-export type { KapiuaraOfflineBannerProps, KapiuaraOfflineBannerLabels } from "./KapiuaraOfflineBanner";
+export { KapiOfflineBanner, DEFAULT_OFFLINE_BANNER_LABELS } from "./KapiOfflineBanner";
+export type { KapiOfflineBannerProps, KapiOfflineBannerLabels } from "./KapiOfflineBanner";
 export {
   DEFAULT_RESTORED_DURATION,
   nextOfflineBannerPhase,
   offlineBannerClasses
 } from "./offlineBannerLogic";
-export type { KapiuaraOfflineBannerPhase } from "./offlineBannerLogic";
+export type { KapiOfflineBannerPhase } from "./offlineBannerLogic";
 export {
   DEFAULT_COUNTDOWN_LABELS,
   DEFAULT_COUNTDOWN_LOCALE,
@@ -66,10 +61,10 @@ export {
   resolveTones
 } from "./countdownLogic";
 export type {
-  KapiuaraCountdownBucket,
-  KapiuaraCountdownLabels,
-  KapiuaraCountdownTarget,
-  KapiuaraCountdownToneMap,
-  KapiuaraCountdownUnitForms,
-  KapiuaraCountdownTone
+  KapiCountdownBucket,
+  KapiCountdownLabels,
+  KapiCountdownTarget,
+  KapiCountdownToneMap,
+  KapiCountdownUnitForms,
+  KapiCountdownTone
 } from "./countdownLogic";

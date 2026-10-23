@@ -32,15 +32,19 @@ término gastado que generaba las colisiones.
 
 ### Fuentes
 
-- [Wiktionary — _capybara_](https://www.wiktionary.com/wiki/capybara): traza el inglés
+- [Wiktionary — _capybara_](https://en.wiktionary.org/wiki/capybara): traza el inglés
   _capybara_ ← español _capibara_ ← portugués _capivara_ ← tupí antiguo `kapi'iûara`,
   glosado como _"grass eater"_.
-- [Wikipedia — _Capybara_](https://Www.wikipedia.org/wiki/Capybara): desglosa
+- [Wikipedia — _Capybara_](https://en.wikipedia.org/wiki/Capybara): desglosa
   `ka'apiûara` como `kaá` + `píi` + `ú` + `ara`, "el que come hojas delgadas".
 - [RAE, diccionario histórico — _capibara_](https://www.rae.es/dhle/capibara): registra
   el español _capibara_ como préstamo del guaraní y documenta que el guaraní actual
   conserva la forma `kapi'yva` y variantes como `kapiygua`. Cita a Houaiss para el
   portugués _capivara_ desde el tupí `kapii` ("pasto") + `gwara` ("comedor").
+
+Ojo: las URLs de estas fuentes contienen `capybara` y el renombre mecánico no respeta
+límites de palabra, así que después de cualquier renombre hay que revisarlas a mano (así se
+rompieron dos en un renombre anterior).
 
 **Lectura descartada:** varias páginas de baja calidad (guías de pronunciación
 duplicadas en dominios no relacionados) afirman que significa "señor de los pastos"
@@ -115,11 +119,18 @@ de GitHub**: `ysyry`, `kangy`, `vevui`, `guapy`, `yvoty`, `panambi`, `arai`,
 
 ## Cómo se escribe
 
-La marca se escribe **solo** como `kapiuara`, `Kapiuara` o `KAPIUARA`: scope de npm,
-prefijo de componentes y tipos (`KapiuaraButton`, `KapiuaraTableColumn`), clases y
-tokens CSS (`--kapiuara-*`, `.kapiuara`), claves de localStorage
-(`kapiuara:theme`), nombres de archivo. `renameBrand.test.mjs` pone `pnpm check` en
-rojo si algún archivo la escribe con otra capitalización.
+Son dos tokens distintos, cada uno con su comando:
+
+- **Marca `kapiuara`** (`kapiuara` / `Kapiuara` / `KAPIUARA`): el scope de npm
+  (`@kapiuara/ui`), el dominio, la organización y el repo de GitHub. Se renombra con
+  `pnpm rename-brand <nuevo> [--dry-run]`.
+- **Prefijo de código `kapi`** (`kapi` / `Kapi` / `KAPI`): componentes y tipos
+  (`KapiButton`, `KapiTableColumn`), clases y tokens CSS (`--kapi-*`, `.kapi`), claves de
+  localStorage (`kapi:theme`) y nombres de archivo. Se renombra con
+  `pnpm rename-prefix <nuevo> [--dry-run]`.
+
+`renameBrand.test.mjs` pone `pnpm check` en rojo si algún archivo escribe cualquiera de
+los dos tokens con otra capitalización.
 
 ## Estado
 
@@ -129,8 +140,8 @@ rojo si algún archivo la escribe con otra capitalización.
 | Organización de GitHub                  | **hecha** — `github.com/kapiuara`                |
 | Repo                                    | **transferido** — `github.com/kapiuara/kapiuara` |
 | Organización de npm y scope `@kapiuara` | **hecha**, plan gratuito                         |
-| Renombre del código                     | **hecho** — PRs #41 y #42                        |
-| Dominios                                | **pendiente**, ver abajo                         |
+| Renombre del código                     | **hecho** — PRs #41, #42 y #44                   |
+| Dominios                                | **`kapiuara.com` hecho**, `.dev` pendiente       |
 
 La reserva del scope de npm se verificó contra el registry, que era el único eje que no
 se podía confirmar durante la búsqueda:
@@ -153,11 +164,12 @@ Cuando se publique, el token de npm para CI tiene que ser **granular** (limitado
 el 2FA. Un token classic de acceso completo puede publicar _y administrar otros tokens_:
 es mucho más poder del que necesita un pipeline.
 
-## Dominios (pendiente)
+## Dominios
 
-Plan: registrar **`kapiuara.com`** como ancla de marca y **`kapiuara.dev`** como seguro, y
-servir el catálogo del design system en el subdominio **`ui.kapiuara.com`**. Un dominio
-alcanza para todos los subdominios que haga falta.
+**`kapiuara.com` está registrado** desde el 2026-10-23 en Cloudflare Registrar, con
+vencimiento el 2027-10-23 (verificado por RDAP). Falta **`kapiuara.dev`** como seguro —
+al 2026-10-23 sigue libre— y apuntar el catálogo del design system al subdominio
+**`ui.kapiuara.com`**. Un dominio alcanza para todos los subdominios que haga falta.
 
 ### Dónde registrarlo
 

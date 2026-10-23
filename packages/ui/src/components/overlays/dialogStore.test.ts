@@ -96,7 +96,7 @@ describe("createDialogStore · sin host y suscriptores que fallan", () => {
       void store.alert({ title: "C" });
       await tick();
       expect(warn).toHaveBeenCalledTimes(1);
-      expect(String(warn.mock.calls[0]?.[0])).toContain("KapiuaraDialogHost");
+      expect(String(warn.mock.calls[0]?.[0])).toContain("KapiDialogHost");
     } finally {
       warn.mockRestore();
     }

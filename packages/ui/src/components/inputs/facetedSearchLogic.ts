@@ -4,21 +4,21 @@ import { normalizeFilterText } from "../data/tableLogic";
  * `list` abre sus opciones; `date` pide una fecha; `dateRange` pide un rango (desde/hasta) en un solo
  * calendario; `flag` se aplica directo.
  */
-export type KapiuaraFacetKind = "list" | "date" | "dateRange" | "flag";
+export type KapiFacetKind = "list" | "date" | "dateRange" | "flag";
 
-export type KapiuaraFacetOption = {
+export type KapiFacetOption = {
   value: string;
   label: string;
   /** Cuántos resultados tiene la opción; se muestra a la derecha y se lee ("Pendiente, 4"). */
   count?: number | undefined;
 };
 
-export type KapiuaraFacet = {
+export type KapiFacet = {
   key: string;
   label: string;
-  kind: KapiuaraFacetKind;
+  kind: KapiFacetKind;
   /** Opciones de una faceta `list`. */
-  options?: ReadonlyArray<KapiuaraFacetOption> | undefined;
+  options?: ReadonlyArray<KapiFacetOption> | undefined;
   /**
    * Recibe el valor elegido: el `value` de la opción, la fecha como `yyyy-mm-dd`, el rango como
    * `yyyy-mm-dd/yyyy-mm-dd` (ver `parseDateRangeValue`) o `"true"` (flag).
@@ -27,12 +27,12 @@ export type KapiuaraFacet = {
 };
 
 /** Filtro activo que la barra muestra como chip removible. */
-export type KapiuaraFacetChip = { key: string; label: string; onRemove: () => void };
+export type KapiFacetChip = { key: string; label: string; onRemove: () => void };
 
-export type KapiuaraFacetMenuItem =
+export type KapiFacetMenuItem =
   | { type: "text"; text: string }
-  | { type: "facet"; facet: KapiuaraFacet }
-  | { type: "option"; option: KapiuaraFacetOption };
+  | { type: "facet"; facet: KapiFacet }
+  | { type: "option"; option: KapiFacetOption };
 
 const matches = (label: string, query: string) => !query || normalizeFilterText(label).includes(query);
 
@@ -42,10 +42,10 @@ const matches = (label: string, query: string) => !query || normalizeFilterText(
  * el calendario).
  */
 export function facetMenuItems(
-  facets: ReadonlyArray<KapiuaraFacet>,
-  pending: KapiuaraFacet | null,
+  facets: ReadonlyArray<KapiFacet>,
+  pending: KapiFacet | null,
   input: string
-): KapiuaraFacetMenuItem[] {
+): KapiFacetMenuItem[] {
   const query = normalizeFilterText(input);
   if (pending) {
     if (pending.kind !== "list") return [];
@@ -54,7 +54,7 @@ export function facetMenuItems(
       .map((option) => ({ type: "option", option }));
   }
   const text = input.trim();
-  const items: KapiuaraFacetMenuItem[] = text ? [{ type: "text", text }] : [];
+  const items: KapiFacetMenuItem[] = text ? [{ type: "text", text }] : [];
   for (const facet of facets) if (matches(facet.label, query)) items.push({ type: "facet", facet });
   return items;
 }
@@ -66,14 +66,14 @@ export const moveActive = (index: number, count: number, delta: 1 | -1): number 
   return (index + delta + count) % count;
 };
 
-export type KapiuaraFacetKeyAction =
+export type KapiFacetKeyAction =
   "next" | "prev" | "select" | "text" | "cancel" | "close" | "dropPending" | "removeLast";
 
 /** Qué hace una tecla en el input de la barra. `null` = dejar que el input la maneje. */
 export function facetKeyAction(
   key: string,
   s: { input: string; pending: boolean; active: number; open: boolean; chips: number }
-): KapiuaraFacetKeyAction | null {
+): KapiFacetKeyAction | null {
   switch (key) {
     case "ArrowDown":
       return "next";
@@ -106,9 +106,9 @@ export const parseDateRangeValue = (value: string): { from: string; to: string }
 };
 
 /** Nombre accesible de una opción: con `count`, "Pendiente, 4". */
-export const facetOptionName = (option: KapiuaraFacetOption): string =>
+export const facetOptionName = (option: KapiFacetOption): string =>
   option.count === undefined ? option.label : `${option.label}, ${option.count}`;
 
 /** ¿El valor de la faceta se elige en un calendario (fecha o rango) en vez del desplegable? */
-export const isDateFacet = (facet: KapiuaraFacet | null): boolean =>
+export const isDateFacet = (facet: KapiFacet | null): boolean =>
   facet?.kind === "date" || facet?.kind === "dateRange";

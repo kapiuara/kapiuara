@@ -1,168 +1,168 @@
-.kapiuara .acta__crumbs {
+.kapi .acta__crumbs {
   display: flex;
   align-items: center;
-  gap: var(--kapiuara-space-3);
-  font-size: var(--kapiuara-fs-base);
-  color: var(--kapiuara-muted);
+  gap: var(--kapi-space-3);
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-muted);
 }
-.kapiuara .acta__head {
+.kapi .acta__head {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-4);
+  gap: var(--kapi-space-4);
 }
-.kapiuara .acta__titlerow {
+.kapi .acta__titlerow {
   display: flex;
   align-items: center;
-  gap: var(--kapiuara-space-5);
+  gap: var(--kapi-space-5);
   flex-wrap: wrap;
 }
-.kapiuara .acta__title {
+.kapi .acta__title {
   margin: 0;
   font-size: 26px;
   font-weight: 700;
-  color: var(--kapiuara-ink);
+  color: var(--kapi-ink);
 }
-.kapiuara .acta__meta {
+.kapi .acta__meta {
   display: flex;
-  gap: var(--kapiuara-space-9);
+  gap: var(--kapi-space-9);
   flex-wrap: wrap;
-  font-size: var(--kapiuara-fs-base);
-  color: var(--kapiuara-ink-3);
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-ink-3);
 }
 /* El layout responde al ancho disponible (no al viewport): con rail y panel contextual abiertos,
    a 1440px quedan ~1030px. Por debajo de 980px la tabla no entra al lado del panel y éste baja. */
-.kapiuara .acta {
+.kapi .acta {
   container-type: inline-size;
 }
-.kapiuara .acta__layout {
+.kapi .acta__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
-  gap: var(--kapiuara-space-9);
+  gap: var(--kapi-space-9);
   align-items: start;
 }
 @container (max-width: 980px) {
-  .kapiuara .acta__layout {
+  .kapi .acta__layout {
     grid-template-columns: 1fr;
   }
 }
-.kapiuara .acta__main {
+.kapi .acta__main {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-7);
+  gap: var(--kapi-space-7);
   min-width: 0;
 }
-.kapiuara .acta__toolbar {
+.kapi .acta__toolbar {
   display: flex;
-  gap: var(--kapiuara-space-5);
+  gap: var(--kapi-space-5);
   align-items: center;
   flex-wrap: wrap;
 }
-.kapiuara .acta__search {
+.kapi .acta__search {
   flex: 1 1 220px;
   max-width: 320px;
 }
-.kapiuara .acta__chip {
-  border: 1px solid var(--kapiuara-border);
+.kapi .acta__chip {
+  border: 1px solid var(--kapi-border);
   background: transparent;
-  color: var(--kapiuara-ink-3);
-  border-radius: var(--kapiuara-radius-pill);
-  padding: var(--kapiuara-space-2) var(--kapiuara-space-6);
+  color: var(--kapi-ink-3);
+  border-radius: var(--kapi-radius-pill);
+  padding: var(--kapi-space-2) var(--kapi-space-6);
   font: inherit;
-  font-size: var(--kapiuara-fs-sm);
+  font-size: var(--kapi-fs-sm);
   cursor: pointer;
 }
-.kapiuara .acta__chip[aria-pressed="true"] {
-  background: var(--kapiuara-primary-soft);
-  color: var(--kapiuara-primary-ink);
-  border-color: var(--kapiuara-primary-border);
+.kapi .acta__chip[aria-pressed="true"] {
+  background: var(--kapi-primary-soft);
+  color: var(--kapi-primary-ink);
+  border-color: var(--kapi-primary-border);
 }
-.kapiuara .acta__nota {
+.kapi .acta__nota {
   width: 76px;
 }
-.kapiuara .acta__sel {
+.kapi .acta__sel {
   min-width: 150px;
 }
-.kapiuara .acta__side {
+.kapi .acta__side {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-7);
+  gap: var(--kapi-space-7);
   position: sticky;
   top: 12px;
 }
-.kapiuara .acta__actions {
+.kapi .acta__actions {
   display: flex;
-  gap: var(--kapiuara-space-4);
+  gap: var(--kapi-space-4);
 }
-.kapiuara .acta__actions > :first-child {
+.kapi .acta__actions > :first-child {
   flex: 1;
 }
-.kapiuara .acta__facts {
+.kapi .acta__facts {
   display: flex;
   flex-direction: column;
-  gap: var(--kapiuara-space-4);
-  font-size: var(--kapiuara-fs-base);
+  gap: var(--kapi-space-4);
+  font-size: var(--kapi-fs-base);
 }
-.kapiuara .acta__fact {
+.kapi .acta__fact {
   display: flex;
   justify-content: space-between;
-  gap: var(--kapiuara-space-5);
+  gap: var(--kapi-space-5);
 }
-.kapiuara .acta__fact span:first-child {
-  color: var(--kapiuara-muted);
+.kapi .acta__fact span:first-child {
+  color: var(--kapi-muted);
 }
-.kapiuara .acta__circ {
-  font-size: var(--kapiuara-fs-2xs);
+.kapi .acta__circ {
+  font-size: var(--kapi-fs-2xs);
   letter-spacing: 0.08em;
-  color: var(--kapiuara-muted);
+  color: var(--kapi-muted);
   font-weight: 600;
 }
-.kapiuara .acta__steps {
+.kapi .acta__steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
 }
-.kapiuara .acta__step {
+.kapi .acta__step {
   display: flex;
   align-items: center;
-  gap: var(--kapiuara-space-5);
-  font-size: var(--kapiuara-fs-base);
-  color: var(--kapiuara-muted);
+  gap: var(--kapi-space-5);
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-muted);
   position: relative;
-  padding: var(--kapiuara-space-3) 0;
+  padding: var(--kapi-space-3) 0;
 }
-.kapiuara .acta__step:not(:last-child)::after {
+.kapi .acta__step:not(:last-child)::after {
   content: "";
   position: absolute;
   left: 6px;
   top: 24px;
   width: 2px;
   height: 14px;
-  background: var(--kapiuara-line);
+  background: var(--kapi-line);
 }
-.kapiuara .acta__dot {
+.kapi .acta__dot {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  border: 2px solid var(--kapiuara-border);
-  background: var(--kapiuara-surface);
+  border: 2px solid var(--kapi-border);
+  background: var(--kapi-surface);
 }
-.kapiuara .acta__step--active {
-  color: var(--kapiuara-ink);
+.kapi .acta__step--active {
+  color: var(--kapi-ink);
   font-weight: 600;
 }
-.kapiuara .acta__step--active .acta__dot {
-  border-color: var(--kapiuara-primary);
-  background: var(--kapiuara-primary);
+.kapi .acta__step--active .acta__dot {
+  border-color: var(--kapi-primary);
+  background: var(--kapi-primary);
 }
-.kapiuara .acta__bar {
+.kapi .acta__bar {
   position: sticky;
   bottom: 12px;
   z-index: 5;
 }
-.kapiuara .acta__placeholder {
+.kapi .acta__placeholder {
   padding: 40px 0;
   text-align: center;
-  color: var(--kapiuara-muted);
+  color: var(--kapi-muted);
 }

@@ -1,12 +1,12 @@
 import { useRef, useState } from "react";
 import { Filter } from "lucide-react";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
-import { KapiuaraDropdown } from "../../src/components/overlays/KapiuaraDropdown";
-import { KapiuaraPopover } from "../../src/components/overlays/KapiuaraPopover";
-import type { KapiuaraPopoverAlign, KapiuaraPopoverSide } from "../../src/components/overlays/popoverLogic";
-import { KapiuaraPhotoView } from "../../src/components/overlays/KapiuaraPhotoView";
-import { KapiuaraShapeSheet } from "../../src/components/overlays/KapiuaraShapeSheet";
-import { KapiuaraTooltip } from "../../src/components/overlays/KapiuaraTooltip";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiDropdown } from "../../src/components/overlays/KapiDropdown";
+import { KapiPopover } from "../../src/components/overlays/KapiPopover";
+import type { KapiPopoverAlign, KapiPopoverSide } from "../../src/components/overlays/popoverLogic";
+import { KapiPhotoView } from "../../src/components/overlays/KapiPhotoView";
+import { KapiShapeSheet } from "../../src/components/overlays/KapiShapeSheet";
+import { KapiTooltip } from "../../src/components/overlays/KapiTooltip";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -15,18 +15,18 @@ const PopoverExample = ({
   align,
   label
 }: {
-  side: KapiuaraPopoverSide;
-  align: KapiuaraPopoverAlign;
+  side: KapiPopoverSide;
+  align: KapiPopoverAlign;
   label: string;
 }) => {
   const [open, setOpen] = useState(false);
   const anchorRef = useRef<HTMLButtonElement>(null);
   return (
     <>
-      <KapiuaraButton ref={anchorRef} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+      <KapiButton ref={anchorRef} aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         {label}
-      </KapiuaraButton>
-      <KapiuaraPopover
+      </KapiButton>
+      <KapiPopover
         open={open}
         anchorRef={anchorRef}
         onClose={() => setOpen(false)}
@@ -39,11 +39,11 @@ const PopoverExample = ({
             {side} / {align}
           </strong>
           <span>Se da vuelta si no entra y se acota al viewport. Escape o click afuera cierra.</span>
-          <KapiuaraButton size="sm" onClick={() => setOpen(false)}>
+          <KapiButton size="sm" onClick={() => setOpen(false)}>
             Listo
-          </KapiuaraButton>
+          </KapiButton>
         </div>
-      </KapiuaraPopover>
+      </KapiPopover>
     </>
   );
 };
@@ -58,18 +58,18 @@ export const PopoversDemo = () => {
   return (
     <DemoPage
       title="Popovers y visores"
-      subtitle="KapiuaraDropdown, KapiuaraPopover (primitiva anclada), KapiuaraTooltip (auto-flip), KapiuaraPhotoView (FLIP) y KapiuaraShapeSheet (cierra con click fuera y Escape)."
+      subtitle="KapiDropdown, KapiPopover (primitiva anclada), KapiTooltip (auto-flip), KapiPhotoView (FLIP) y KapiShapeSheet (cierra con click fuera y Escape)."
     >
       <DemoCard title="Dropdown">
-        <div className="kapiuara-filters">
-          <KapiuaraDropdown
+        <div className="kapi-filters">
+          <KapiDropdown
             value={estado}
             options={ESTADOS}
             onChange={setEstado}
             label="Estado"
             icon={<Filter size={14} />}
           />
-          <KapiuaraDropdown
+          <KapiDropdown
             value={porPagina}
             options={PAGINAS}
             onChange={setPorPagina}
@@ -80,8 +80,8 @@ export const PopoversDemo = () => {
         </div>
       </DemoCard>
 
-      <DemoCard title="Popover anclado (KapiuaraPopover)">
-        <div className="kapiuara-filters">
+      <DemoCard title="Popover anclado (KapiPopover)">
+        <div className="kapi-filters">
           <PopoverExample side="bottom" align="start" label="Abajo · inicio" />
           <PopoverExample side="top" align="center" label="Arriba · centro" />
           <PopoverExample side="right" align="start" label="Derecha" />
@@ -90,30 +90,30 @@ export const PopoversDemo = () => {
       </DemoCard>
 
       <DemoCard title="Tooltip">
-        <div className="kapiuara-filters">
-          <KapiuaraTooltip label="A la derecha (flipea a la izquierda en el borde)">
-            <KapiuaraButton iconOnly aria-label="Derecha">
+        <div className="kapi-filters">
+          <KapiTooltip label="A la derecha (flipea a la izquierda en el borde)">
+            <KapiButton iconOnly aria-label="Derecha">
               <Filter size={16} />
-            </KapiuaraButton>
-          </KapiuaraTooltip>
-          <KapiuaraTooltip label="Arriba (flipea abajo en el borde)" prefer="top">
-            <KapiuaraButton iconOnly aria-label="Arriba">
+            </KapiButton>
+          </KapiTooltip>
+          <KapiTooltip label="Arriba (flipea abajo en el borde)" prefer="top">
+            <KapiButton iconOnly aria-label="Arriba">
               <Filter size={16} />
-            </KapiuaraButton>
-          </KapiuaraTooltip>
+            </KapiButton>
+          </KapiTooltip>
         </div>
       </DemoCard>
 
       <DemoCard title="Visor de foto">
-        <KapiuaraPhotoView content="MG" label="Ver foto de María García">
-          <span className="kapiuara-ptbl__av">MG</span>
-        </KapiuaraPhotoView>
+        <KapiPhotoView content="MG" label="Ver foto de María García">
+          <span className="kapi-ptbl__av">MG</span>
+        </KapiPhotoView>
       </DemoCard>
 
       <DemoCard title="Hoja de acción">
-        <KapiuaraShapeSheet title="Acción rápida" label="Abrir acción rápida">
+        <KapiShapeSheet title="Acción rápida" label="Abrir acción rápida">
           Hacé click fuera o presioná Escape para cerrar.
-        </KapiuaraShapeSheet>
+        </KapiShapeSheet>
       </DemoCard>
     </DemoPage>
   );

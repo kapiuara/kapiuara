@@ -9,9 +9,9 @@ import {
   showCreateOption,
   withCreated
 } from "./asyncSelectLogic";
-import type { KapiuaraSelectEntry, KapiuaraSelectOption } from "./selectLogic";
+import type { KapiSelectEntry, KapiSelectOption } from "./selectLogic";
 
-const ENTRIES: KapiuaraSelectEntry[] = [
+const ENTRIES: KapiSelectEntry[] = [
   { value: "jose", label: "José" },
   { label: "Sedes", options: [{ value: "slt", label: "Salto" }] }
 ];
@@ -36,7 +36,7 @@ describe("showCreateOption", () => {
 
 describe("mergeKnownOptions", () => {
   it("agrega opciones (aplanando grupos) sin perder las conocidas", () => {
-    const start = new Map<string, KapiuaraSelectOption>([["a", { value: "a", label: "Alfa" }]]);
+    const start = new Map<string, KapiSelectOption>([["a", { value: "a", label: "Alfa" }]]);
     const next = mergeKnownOptions(start, ENTRIES);
     expect([...next.keys()]).toEqual(["a", "jose", "slt"]);
     expect(next.get("slt")?.label).toBe("Salto");
@@ -44,7 +44,7 @@ describe("mergeKnownOptions", () => {
   });
 
   it("la versión nueva de una opción reemplaza a la anterior", () => {
-    const start = new Map<string, KapiuaraSelectOption>([["jose", { value: "jose", label: "Jose viejo" }]]);
+    const start = new Map<string, KapiSelectOption>([["jose", { value: "jose", label: "Jose viejo" }]]);
     expect(mergeKnownOptions(start, ENTRIES).get("jose")?.label).toBe("José");
   });
 

@@ -1,20 +1,20 @@
 import { useMemo, useState } from "react";
 import { Copy, Pencil, Share2 } from "lucide-react";
-import { KapiuaraButton } from "@kapiuara/ui";
-import { KapiuaraSegmented, type KapiuaraSegmentedItem } from "../../src/components/inputs/KapiuaraSegmented";
+import { KapiButton } from "@kapiuara/ui";
+import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
 // Imports directos hasta que el barrel de feedback exporte estos componentes.
-import { KapiuaraAlert, type KapiuaraAlertVariant } from "../../src/components/feedback/KapiuaraAlert";
-import { KapiuaraFab, type KapiuaraFabPlacement } from "../../src/components/feedback/KapiuaraFab";
-import { KapiuaraCountdown } from "../../src/components/feedback/KapiuaraCountdown";
-import { KapiuaraSkeleton } from "../../src/components/feedback/KapiuaraSkeleton";
-import { KapiuaraToastContainer } from "../../src/components/feedback/KapiuaraToastContainer";
-import { KapiuaraTour, useKapiuaraTour } from "../../src/components/feedback/KapiuaraTour";
-import { kapiuaraToast } from "../../src/components/feedback/toastStore";
+import { KapiAlert, type KapiAlertVariant } from "../../src/components/feedback/KapiAlert";
+import { KapiFab, type KapiFabPlacement } from "../../src/components/feedback/KapiFab";
+import { KapiCountdown } from "../../src/components/feedback/KapiCountdown";
+import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
+import { KapiToastContainer } from "../../src/components/feedback/KapiToastContainer";
+import { KapiTour, useKapiTour } from "../../src/components/feedback/KapiTour";
+import { kapiToast } from "../../src/components/feedback/toastStore";
 import type { TourStep } from "../../src/components/feedback/tourLogic";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 
-const ALERTS: { variant: KapiuaraAlertVariant; title: string; msg: string }[] = [
+const ALERTS: { variant: KapiAlertVariant; title: string; msg: string }[] = [
   { variant: "info", title: "Información", msg: "Los cambios se aplican al guardar." },
   { variant: "success", title: "Listo", msg: "La inscripción se registró correctamente." },
   { variant: "warning", title: "Atención", msg: "Faltan documentos por presentar." },
@@ -24,17 +24,17 @@ const ALERTS: { variant: KapiuaraAlertVariant; title: string; msg: string }[] = 
 type FabMode = "single" | "dial";
 type FabDrag = "draggable" | "fixed";
 
-const FAB_POSITIONS: KapiuaraSegmentedItem<KapiuaraFabPlacement>[] = [
+const FAB_POSITIONS: KapiSegmentedItem<KapiFabPlacement>[] = [
   { id: "br", label: "Abajo der." },
   { id: "bl", label: "Abajo izq." },
   { id: "tr", label: "Arriba der." },
   { id: "tl", label: "Arriba izq." }
 ];
-const FAB_DRAG: KapiuaraSegmentedItem<FabDrag>[] = [
+const FAB_DRAG: KapiSegmentedItem<FabDrag>[] = [
   { id: "draggable", label: "Draggable" },
   { id: "fixed", label: "Fijo" }
 ];
-const FAB_MODES: KapiuaraSegmentedItem<FabMode>[] = [
+const FAB_MODES: KapiSegmentedItem<FabMode>[] = [
   { id: "single", label: "Botón único" },
   { id: "dial", label: "Speed-dial" }
 ];
@@ -42,49 +42,49 @@ const FAB_MODES: KapiuaraSegmentedItem<FabMode>[] = [
 /** Toasts (disparadores globales) y alertas inline, cada uno en su card. */
 export const ToastsAlertsDemo = () => (
   <DemoPage title="Toasts y alertas" subtitle="Notificaciones efímeras (toast) y banners inline (alert).">
-    <KapiuaraToastContainer />
+    <KapiToastContainer />
     <DemoCard title="Toasts">
-      <div className="kapiuara-cluster">
-        <KapiuaraButton variant="success" onClick={() => kapiuaraToast.success("Guardado")}>
+      <div className="kapi-cluster">
+        <KapiButton variant="success" onClick={() => kapiToast.success("Guardado")}>
           success
-        </KapiuaraButton>
-        <KapiuaraButton variant="danger" onClick={() => kapiuaraToast.error("Algo falló")}>
+        </KapiButton>
+        <KapiButton variant="danger" onClick={() => kapiToast.error("Algo falló")}>
           error
-        </KapiuaraButton>
-        <KapiuaraButton variant="info" onClick={() => kapiuaraToast.info("Dato útil")}>
+        </KapiButton>
+        <KapiButton variant="info" onClick={() => kapiToast.info("Dato útil")}>
           info
-        </KapiuaraButton>
-        <KapiuaraButton variant="warning" onClick={() => kapiuaraToast.warning("Revisá los datos", 4000)}>
+        </KapiButton>
+        <KapiButton variant="warning" onClick={() => kapiToast.warning("Revisá los datos", 4000)}>
           warning
-        </KapiuaraButton>
-        <KapiuaraButton
+        </KapiButton>
+        <KapiButton
           onClick={() =>
-            kapiuaraToast.success("Trámite creado", {
-              action: { label: "Ver trámite", onClick: () => kapiuaraToast.info("Abrirías el trámite") }
+            kapiToast.success("Trámite creado", {
+              action: { label: "Ver trámite", onClick: () => kapiToast.info("Abrirías el trámite") }
             })
           }
         >
           con acción
-        </KapiuaraButton>
+        </KapiButton>
       </div>
-      <span className="kapiuara-muted">
-        Se disparan desde cualquier lado con <code>kapiuaraToast</code> y se apilan en una esquina. Con{" "}
+      <span className="kapi-muted">
+        Se disparan desde cualquier lado con <code>kapiToast</code> y se apilan en una esquina. Con{" "}
         <code>{"{ action: { label, onClick } }"}</code> suman un botón que ejecuta la acción y cierra el
         toast.
       </span>
     </DemoCard>
 
     <DemoCard title="Alertas">
-      <div className="kapiuara-stack">
+      <div className="kapi-stack">
         {ALERTS.map((a) => (
-          <KapiuaraAlert
+          <KapiAlert
             key={a.variant}
             variant={a.variant}
             title={a.title}
-            action={<KapiuaraButton size="sm">Ver</KapiuaraButton>}
+            action={<KapiButton size="sm">Ver</KapiButton>}
           >
             {a.msg}
-          </KapiuaraAlert>
+          </KapiAlert>
         ))}
       </div>
     </DemoCard>
@@ -95,12 +95,12 @@ export const ToastsAlertsDemo = () => (
 export const SkeletonDemo = () => (
   <DemoPage title="Skeleton" subtitle="Placeholders animados mientras llega el contenido.">
     <DemoCard title="Formas">
-      <div className="kapiuara-stack">
-        <KapiuaraSkeleton width="60%" height={16} />
-        <KapiuaraSkeleton height={36} radius={11} />
-        <KapiuaraSkeleton width={48} height={48} radius={999} />
+      <div className="kapi-stack">
+        <KapiSkeleton width="60%" height={16} />
+        <KapiSkeleton height={36} radius={11} />
+        <KapiSkeleton width={48} height={48} radius={999} />
       </div>
-      <span className="kapiuara-muted">
+      <span className="kapi-muted">
         Ajustá <code>width</code>, <code>height</code> y <code>radius</code> para calcar la pieza que
         reemplaza.
       </span>
@@ -126,11 +126,11 @@ export const CountdownDemo = () => {
       subtitle="Chip que tictaquea solo y cambia de tono según cuánto falta."
     >
       <DemoCard title="Estados por umbral">
-        <div className="kapiuara-cluster">
-          <KapiuaraCountdown to={countdowns.far} prefix="Cierra en" />
-          <KapiuaraCountdown to={countdowns.near} prefix="Cierra en" />
-          <KapiuaraCountdown to={countdowns.overdue} prefix="Cierra en" />
-          <KapiuaraCountdown
+        <div className="kapi-cluster">
+          <KapiCountdown to={countdowns.far} prefix="Cierra en" />
+          <KapiCountdown to={countdowns.near} prefix="Cierra en" />
+          <KapiCountdown to={countdowns.overdue} prefix="Cierra en" />
+          <KapiCountdown
             to={countdowns.near}
             prefix="Inscripción"
             tones={{ near: "danger" }}
@@ -140,7 +140,7 @@ export const CountdownDemo = () => {
             size="sm"
           />
         </div>
-        <span className="kapiuara-muted">
+        <span className="kapi-muted">
           Lejos (más de 24 h) usa tono info, cerca usa warning y vencido usa danger. Con <code>tones</code> y{" "}
           <code>nearThresholdMs</code> se ajustan los colores y el umbral; pasá el mouse para ver el detalle.
         </span>
@@ -151,7 +151,7 @@ export const CountdownDemo = () => {
 
 /** Botón flotante: posición, arrastre y speed-dial. */
 export const FabDemo = () => {
-  const [fabPos, setFabPos] = useState<KapiuaraFabPlacement>("br");
+  const [fabPos, setFabPos] = useState<KapiFabPlacement>("br");
   const [fabDrag, setFabDrag] = useState<FabDrag>("draggable");
   const [fabMode, setFabMode] = useState<FabMode>("dial");
 
@@ -160,25 +160,20 @@ export const FabDemo = () => {
       title="Flotantes (FAB)"
       subtitle="Botón de acción flotante con posición, arrastre y speed-dial."
     >
-      <KapiuaraToastContainer />
+      <KapiToastContainer />
       <DemoCard title="Controles">
-        <div className="kapiuara-stack">
-          <div className="kapiuara-cluster">
-            <KapiuaraSegmented
-              items={FAB_POSITIONS}
-              value={fabPos}
-              onChange={setFabPos}
-              aria-label="Posición"
-            />
-            <KapiuaraSegmented items={FAB_DRAG} value={fabDrag} onChange={setFabDrag} aria-label="Arrastre" />
-            <KapiuaraSegmented items={FAB_MODES} value={fabMode} onChange={setFabMode} aria-label="Modo" />
+        <div className="kapi-stack">
+          <div className="kapi-cluster">
+            <KapiSegmented items={FAB_POSITIONS} value={fabPos} onChange={setFabPos} aria-label="Posición" />
+            <KapiSegmented items={FAB_DRAG} value={fabDrag} onChange={setFabDrag} aria-label="Arrastre" />
+            <KapiSegmented items={FAB_MODES} value={fabMode} onChange={setFabMode} aria-label="Modo" />
           </div>
-          <span className="kapiuara-muted">
+          <span className="kapi-muted">
             El FAB aparece en la esquina elegida. <code>position</code> (br, bl, tr, tl) y{" "}
             <code>draggable</code> son props simples. Con Draggable podés moverlo, siempre dentro de la
             pantalla; en modo Fijo no se arrastra.
           </span>
-          <span className="kapiuara-muted">
+          <span className="kapi-muted">
             Botón único: sin <code>actions</code>, ejecuta <code>onClick</code>. Speed-dial: al pasar{" "}
             <code>actions</code>, tocá el + para desplegar las acciones (se cierra con Escape o al hacer click
             afuera).
@@ -186,21 +181,21 @@ export const FabDemo = () => {
         </div>
       </DemoCard>
 
-      <KapiuaraFab
+      <KapiFab
         key={`${fabPos}-${fabDrag}-${fabMode}`}
         position={fabPos}
         draggable={fabDrag === "draggable"}
         label="Acciones"
-        onClick={() => kapiuaraToast.info("Botón único")}
+        onClick={() => kapiToast.info("Botón único")}
         actions={
           fabMode === "dial"
             ? [
-                { label: "Editar", icon: <Pencil size={18} />, onClick: () => kapiuaraToast.info("Editar") },
-                { label: "Copiar", icon: <Copy size={18} />, onClick: () => kapiuaraToast.info("Copiar") },
+                { label: "Editar", icon: <Pencil size={18} />, onClick: () => kapiToast.info("Editar") },
+                { label: "Copiar", icon: <Copy size={18} />, onClick: () => kapiToast.info("Copiar") },
                 {
                   label: "Compartir",
                   icon: <Share2 size={18} />,
-                  onClick: () => kapiuaraToast.info("Compartir")
+                  onClick: () => kapiToast.info("Compartir")
                 }
               ]
             : undefined
@@ -212,7 +207,7 @@ export const FabDemo = () => {
 
 /** Tour guiado paso a paso; los selectores inexistentes se saltean. */
 export const TourDemo = () => {
-  const tour = useKapiuaraTour();
+  const tour = useKapiTour();
   const steps = useMemo<TourStep[]>(
     () => [
       { element: "#tour-a", title: "Primer punto", description: "El tour resalta este bloque y lo explica." },
@@ -227,22 +222,22 @@ export const TourDemo = () => {
       title="Tour guiado"
       subtitle="Recorrido paso a paso que resalta elementos reales de la pantalla."
     >
-      <KapiuaraTour steps={steps} open={tour.open} onClose={tour.close} />
+      <KapiTour steps={steps} open={tour.open} onClose={tour.close} />
       <DemoCard title="Recorrido">
-        <div className="kapiuara-cluster">
-          <KapiuaraButton variant="primary" onClick={tour.start}>
+        <div className="kapi-cluster">
+          <KapiButton variant="primary" onClick={tour.start}>
             Iniciar tour
-          </KapiuaraButton>
+          </KapiButton>
         </div>
-        <div className="kapiuara-cluster" style={{ marginTop: 12 }}>
-          <span id="tour-a" className="kapiuara-chip">
+        <div className="kapi-cluster" style={{ marginTop: 12 }}>
+          <span id="tour-a" className="kapi-chip">
             Punto A
           </span>
-          <span id="tour-b" className="kapiuara-chip">
+          <span id="tour-b" className="kapi-chip">
             Punto B
           </span>
         </div>
-        <span className="kapiuara-muted">
+        <span className="kapi-muted">
           Cada paso apunta a un selector. Si el elemento no existe (como el tercer paso), el tour lo salta sin
           romperse.
         </span>

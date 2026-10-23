@@ -1,6 +1,6 @@
 /* Mock del sistema de Trámites (UCU): tipos, circuitos de estados, áreas y ~32 trámites deterministas.
    Nada depende del reloj real: todas las fechas salen de `TRAMITES_NOW`. */
-import type { KapiuaraBadgeVariant } from "@kapiuara/ui";
+import type { KapiBadgeVariant } from "@kapiuara/ui";
 
 /** "Ahora" fijo del demo: fechas relativas y demoras salen iguales en cada corrida. */
 export const TRAMITES_NOW = new Date(2026, 9, 21, 10, 0);
@@ -12,7 +12,7 @@ export const daysAgo = (days: number, hours = 0): Date =>
 export type TipoId = "CERT" | "EQUIV" | "LIC" | "ACTA";
 export type Categoria = "Académico" | "Administrativo";
 export type Rol = "revisor" | "firmante" | "bedelia";
-export type EstadoTone = KapiuaraBadgeVariant;
+export type EstadoTone = KapiBadgeVariant;
 
 export const ROL_LABEL: Record<Rol, string> = {
   revisor: "Revisor",

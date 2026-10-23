@@ -1,11 +1,11 @@
 import { useState } from "react";
-import { KapiuaraButton, KapiuaraSteps, type KapiuaraStep } from "@kapiuara/ui";
+import { KapiButton, KapiSteps, type KapiStep } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
 type Estado = "iniciado" | "revision" | "firma" | "notificado" | "archivado";
 
-const CIRCUITO: KapiuaraStep<Estado>[] = [
+const CIRCUITO: KapiStep<Estado>[] = [
   { id: "iniciado", label: "Iniciado", description: "Mesa de entradas · 03/10" },
   { id: "revision", label: "En revisión", description: "Secretaría Académica" },
   { id: "firma", label: "A la firma", description: "Decanato" },
@@ -22,26 +22,26 @@ export const StepsDemo = () => {
   return (
     <DemoPage
       title="Pasos (circuito)"
-      subtitle="KapiuaraSteps: progreso de solo lectura de un circuito (p. ej. los estados de un trámite). Para un formulario por pasos, KapiuaraWizard."
+      subtitle="KapiSteps: progreso de solo lectura de un circuito (p. ej. los estados de un trámite). Para un formulario por pasos, KapiWizard."
     >
       <DemoCard title="Vertical (default) con current">
-        <KapiuaraSteps steps={CIRCUITO} current={actual} aria-label="Circuito del trámite" />
-        <div className="kapiuara-cluster">
-          <KapiuaraButton disabled={i <= 0} onClick={() => setActual(ORDEN[i - 1] ?? actual)}>
+        <KapiSteps steps={CIRCUITO} current={actual} aria-label="Circuito del trámite" />
+        <div className="kapi-cluster">
+          <KapiButton disabled={i <= 0} onClick={() => setActual(ORDEN[i - 1] ?? actual)}>
             Retroceder
-          </KapiuaraButton>
-          <KapiuaraButton
+          </KapiButton>
+          <KapiButton
             variant="primary"
             disabled={i >= ORDEN.length - 1}
             onClick={() => setActual(ORDEN[i + 1] ?? actual)}
           >
             Avanzar
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </DemoCard>
 
       <DemoCard title="Horizontal (se parte en líneas si no entra)">
-        <KapiuaraSteps
+        <KapiSteps
           steps={CIRCUITO}
           current={actual}
           orientation="horizontal"
@@ -50,7 +50,7 @@ export const StepsDemo = () => {
       </DemoCard>
 
       <DemoCard title="Estado explícito: error y tamaño sm">
-        <KapiuaraSteps
+        <KapiSteps
           size="sm"
           aria-label="Circuito con observación"
           steps={[

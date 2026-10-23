@@ -1,15 +1,15 @@
 // Claves de localStorage con namespace (lógica pura). Todas las preferencias del design system viven
-// como `${namespace}:${nombre}` (default `kapiuara:theme`, `kapiuara:tour-seen`…): dos apps del design system en el
+// como `${namespace}:${nombre}` (default `kapi:theme`, `kapi:tour-seen`…): dos apps del design system en el
 // mismo origen pueden aislarse pasando su propio namespace. Las claves viejas sin prefijo
 // (`v2_*`) se migran una sola vez en la primera lectura.
 
 /** Namespace por defecto de las claves del design system. */
-export const DEFAULT_STORAGE_NAMESPACE = "kapiuara";
+export const DEFAULT_STORAGE_NAMESPACE = "kapi";
 
 /** Lo mínimo de `Storage` que se usa (inyectable para testear). */
 export type StorageLike = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/** `${namespace}:${name}`; sin namespace (o vacío) usa `kapiuara`. */
+/** `${namespace}:${name}`; sin namespace (o vacío) usa `kapi`. */
 export const storageKey = (namespace: string | undefined, name: string): string =>
   `${namespace || DEFAULT_STORAGE_NAMESPACE}:${name}`;
 

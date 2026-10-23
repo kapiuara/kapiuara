@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
-import type { KapiuaraConfirmVariant } from "./KapiuaraConfirm";
+import type { KapiConfirmVariant } from "./KapiConfirm";
 
-/** Opciones de `kapiuaraConfirm()`: las mismas de `KapiuaraConfirm` sin el estado de apertura. */
-export type KapiuaraConfirmOptions = {
+/** Opciones de `kapiConfirm()`: las mismas de `KapiConfirm` sin el estado de apertura. */
+export type KapiConfirmOptions = {
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título. */
   message?: ReactNode;
   /** danger (default) · warning · success · info · question. */
-  variant?: KapiuaraConfirmVariant;
+  variant?: KapiConfirmVariant;
   /** Texto del botón de confirmar (default según `variant`). */
   confirmLabel?: string;
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
@@ -16,60 +16,60 @@ export type KapiuaraConfirmOptions = {
   /**
    * Acción al confirmar. Mientras corre, el botón de confirmar muestra un spinner, los dos
    * botones quedan deshabilitados y el diálogo no se cierra. Si resuelve, el diálogo se cierra y
-   * la promesa de `kapiuaraConfirm` da `true`; si rechaza, el diálogo sigue abierto con el error
+   * la promesa de `kapiConfirm` da `true`; si rechaza, el diálogo sigue abierto con el error
    * adentro y se puede reintentar o cancelar. La promesa tiene que terminar: mientras corre no hay
-   * forma de cerrar el diálogo. `kapiuaraCloseDialogs()` lo cierra igual y resuelve `false`, pero la
+   * forma de cerrar el diálogo. `kapiCloseDialogs()` lo cierra igual y resuelve `false`, pero la
    * acción ya iniciada sigue su curso.
    */
   onConfirm?: () => unknown | Promise<unknown>;
 };
 
-export type KapiuaraAlertDialogVariant = "success" | "error" | "info" | "warning";
+export type KapiAlertDialogVariant = "success" | "error" | "info" | "warning";
 
-/** Opciones de `kapiuaraAlert()`: aviso con un solo botón. */
-export type KapiuaraAlertOptions = {
+/** Opciones de `kapiAlert()`: aviso con un solo botón. */
+export type KapiAlertOptions = {
   /** Título del aviso (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título. */
   message?: ReactNode;
   /** success · error · info (default) · warning: define ícono y color. */
-  variant?: KapiuaraAlertDialogVariant;
+  variant?: KapiAlertDialogVariant;
   /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
   acceptLabel?: string;
 };
 
-/** Pedido en la cola del host: uno por llamada a `kapiuaraConfirm`/`kapiuaraAlert`. */
-export type KapiuaraDialogRequest =
-  | { id: number; kind: "confirm"; options: KapiuaraConfirmOptions }
-  | { id: number; kind: "alert"; options: KapiuaraAlertOptions };
+/** Pedido en la cola del host: uno por llamada a `kapiConfirm`/`kapiAlert`. */
+export type KapiDialogRequest =
+  | { id: number; kind: "confirm"; options: KapiConfirmOptions }
+  | { id: number; kind: "alert"; options: KapiAlertOptions };
 
 /** Estado de la capa de carga: el mensaje de la carga abierta más reciente. */
-export type KapiuaraLoadingState = { message: string | undefined };
+export type KapiLoadingState = { message: string | undefined };
 
-export type KapiuaraDialogSnapshot = {
+export type KapiDialogSnapshot = {
   /** Cabeza de la cola (el diálogo visible) o `null`. */
-  dialog: KapiuaraDialogRequest | null;
+  dialog: KapiDialogRequest | null;
   /** Capa de carga visible o `null` si no hay ninguna abierta. */
-  loading: KapiuaraLoadingState | null;
+  loading: KapiLoadingState | null;
 };
 
-/** Handle de una carga abierta con `kapiuaraLoading()`. */
-export type KapiuaraLoadingHandle = {
+/** Handle de una carga abierta con `kapiLoading()`. */
+export type KapiLoadingHandle = {
   /** Cambia el mensaje de esta carga. */
   update: (message: string) => void;
   /** Cierra esta carga; repetirlo no hace nada. */
   close: () => void;
 };
 
-export type KapiuaraLoadingTask<T> = Promise<T> | (() => Promise<T>);
+export type KapiLoadingTask<T> = Promise<T> | (() => Promise<T>);
 
-export type KapiuaraDialogStore = {
+export type KapiDialogStore = {
   subscribe: (listener: () => void) => () => void;
-  getSnapshot: () => KapiuaraDialogSnapshot;
+  getSnapshot: () => KapiDialogSnapshot;
   /** Encola una confirmación: `true` al confirmar, `false` ante cualquier cierre. */
-  confirm: (options: KapiuaraConfirmOptions) => Promise<boolean>;
+  confirm: (options: KapiConfirmOptions) => Promise<boolean>;
   /** Encola un aviso: se resuelve al cerrarse. */
-  alert: (options: KapiuaraAlertOptions) => Promise<void>;
+  alert: (options: KapiAlertOptions) => Promise<void>;
   /**
    * Resuelve la cabeza de la cola (si `id` coincide) y pasa al siguiente. `confirmed` es la
    * respuesta de una confirmación; en un aviso se ignora (siempre resuelve `undefined`).
@@ -78,30 +78,30 @@ export type KapiuaraDialogStore = {
   /** Resuelve toda la cola como cerrada (confirm `false`, alert `undefined`) y cierra las cargas. */
   closeAll: () => void;
   /** Abre una carga bloqueante. Encolar un diálogo la cierra (como SweetAlert). */
-  loading: (message?: string) => KapiuaraLoadingHandle;
+  loading: (message?: string) => KapiLoadingHandle;
   /**
    * Abre una carga mientras corre `task` y la cierra al terminar (también si falla). Un diálogo
    * encolado durante la tarea la oculta en vez de cerrarla: vuelve al cerrarse el diálogo.
    */
-  run: <T>(task: KapiuaraLoadingTask<T>, message?: string) => Promise<T>;
+  run: <T>(task: KapiLoadingTask<T>, message?: string) => Promise<T>;
 };
 
-type Pending = { request: KapiuaraDialogRequest; resolve: (confirmed: boolean) => void };
+type Pending = { request: KapiDialogRequest; resolve: (confirmed: boolean) => void };
 
 /** Avisa (una vez por store) que se encoló un diálogo sin ningún host que lo muestre. */
 const NO_HOST_WARNING =
-  "kapiuaraConfirm/kapiuaraAlert: no hay ningún KapiuaraDialogHost montado. El diálogo queda en cola hasta que se monte uno.";
+  "kapiConfirm/kapiAlert: no hay ningún KapiDialogHost montado. El diálogo queda en cola hasta que se monte uno.";
 
 /**
  * Store imperativo para `useSyncExternalStore`: guarda estado mutable en un closure (cola de
  * diálogos y cargas abiertas) y emite snapshots inmutables. Sin DOM ni React: testeable.
  */
-export const createDialogStore = (): KapiuaraDialogStore => {
+export const createDialogStore = (): KapiDialogStore => {
   let queue: readonly Pending[] = [];
   // `owned`: la abrió `run`, que la cierra al terminar su tarea; abrir un diálogo no la reemplaza.
   let loadings: ReadonlyArray<{ id: number; message: string | undefined; owned: boolean }> = [];
   let seq = 0;
-  let snapshot: KapiuaraDialogSnapshot = { dialog: null, loading: null };
+  let snapshot: KapiDialogSnapshot = { dialog: null, loading: null };
   const listeners = new Set<() => void>();
   // Aviso "sin host": se chequea un tick después de encolar (el host se suscribe en su efecto, que puede correr
   // después del efecto que pidió el diálogo) y se rearma cuando un host se suscribe.
@@ -117,11 +117,11 @@ export const createDialogStore = (): KapiuaraDialogStore => {
     listeners.forEach((l) => l());
   };
 
-  const enqueue = (request: KapiuaraDialogRequest, resolve: (confirmed: boolean) => void) => {
+  const enqueue = (request: KapiDialogRequest, resolve: (confirmed: boolean) => void) => {
     queue = [...queue, { request, resolve }];
-    // Como SweetAlert, abrir un diálogo reemplaza a las cargas abiertas con `kapiuaraLoading()`: el patrón
-    // `kapiuaraLoading(); api().then(() => kapiuaraAlert(…))` no deja ninguna detrás. Las de `run` siguen (ocultas
-    // mientras haya un diálogo): `kapiuaraLoading.run(async () => { if (await kapiuaraConfirm(…)) await save(); })`.
+    // Como SweetAlert, abrir un diálogo reemplaza a las cargas abiertas con `kapiLoading()`: el patrón
+    // `kapiLoading(); api().then(() => kapiAlert(…))` no deja ninguna detrás. Las de `run` siguen (ocultas
+    // mientras haya un diálogo): `kapiLoading.run(async () => { if (await kapiConfirm(…)) await save(); })`.
     loadings = loadings.filter((l) => l.owned);
     commit();
     if (listeners.size > 0 || noHostCheck) return;
@@ -134,7 +134,7 @@ export const createDialogStore = (): KapiuaraDialogStore => {
     }, 0);
   };
 
-  const settle: KapiuaraDialogStore["settle"] = (id, confirmed) => {
+  const settle: KapiDialogStore["settle"] = (id, confirmed) => {
     const head = queue[0];
     if (!head || head.request.id !== id) return;
     queue = queue.slice(1);
@@ -152,7 +152,7 @@ export const createDialogStore = (): KapiuaraDialogStore => {
     commit();
   };
 
-  const open = (message: string | undefined, owned: boolean): KapiuaraLoadingHandle => {
+  const open = (message: string | undefined, owned: boolean): KapiLoadingHandle => {
     const id = ++seq;
     loadings = [...loadings, { id, message, owned }];
     commit();
@@ -170,7 +170,7 @@ export const createDialogStore = (): KapiuaraDialogStore => {
     };
   };
 
-  const loading: KapiuaraDialogStore["loading"] = (message) => open(message, false);
+  const loading: KapiDialogStore["loading"] = (message) => open(message, false);
 
   return {
     subscribe: (l) => {
@@ -199,21 +199,20 @@ export const createDialogStore = (): KapiuaraDialogStore => {
   };
 };
 
-/** Store global que usan `kapiuaraConfirm`/`kapiuaraAlert`/`kapiuaraLoading` y `KapiuaraDialogHost`. */
+/** Store global que usan `kapiConfirm`/`kapiAlert`/`kapiLoading` y `KapiDialogHost`. */
 export const dialogStore = createDialogStore();
 
-/** Confirmación imperativa: `if (await kapiuaraConfirm({ title: "¿Eliminar?" })) …`. */
-export const kapiuaraConfirm = (options: KapiuaraConfirmOptions): Promise<boolean> =>
-  dialogStore.confirm(options);
+/** Confirmación imperativa: `if (await kapiConfirm({ title: "¿Eliminar?" })) …`. */
+export const kapiConfirm = (options: KapiConfirmOptions): Promise<boolean> => dialogStore.confirm(options);
 
-/** Aviso imperativo con un solo botón: `await kapiuaraAlert({ title: "Guardado", variant: "success" })`. */
-export const kapiuaraAlert = (options: KapiuaraAlertOptions): Promise<void> => dialogStore.alert(options);
+/** Aviso imperativo con un solo botón: `await kapiAlert({ title: "Guardado", variant: "success" })`. */
+export const kapiAlert = (options: KapiAlertOptions): Promise<void> => dialogStore.alert(options);
 
 /**
- * Cierra todo: resuelve los diálogos en cola como cerrados (`kapiuaraConfirm` → `false`,
- * `kapiuaraAlert` → `undefined`) y cierra todas las cargas abiertas.
+ * Cierra todo: resuelve los diálogos en cola como cerrados (`kapiConfirm` → `false`,
+ * `kapiAlert` → `undefined`) y cierra todas las cargas abiertas.
  */
-export const kapiuaraCloseDialogs = (): void => dialogStore.closeAll();
+export const kapiCloseDialogs = (): void => dialogStore.closeAll();
 
 /**
  * Texto a mostrar por el rechazo de un `onConfirm`: `error.message` o el string rechazado; `null`
@@ -225,12 +224,12 @@ export const confirmErrorMessage = (error: unknown): string | null => {
 };
 
 /**
- * Carga bloqueante imperativa: `const h = kapiuaraLoading("Guardando…"); … h.close()`, o
- * `await kapiuaraLoading.run(guardar(), "Guardando…")`, que cierra en el `finally`.
+ * Carga bloqueante imperativa: `const h = kapiLoading("Guardando…"); … h.close()`, o
+ * `await kapiLoading.run(guardar(), "Guardando…")`, que cierra en el `finally`.
  */
-export const kapiuaraLoading = Object.assign(
-  (message?: string): KapiuaraLoadingHandle => dialogStore.loading(message),
+export const kapiLoading = Object.assign(
+  (message?: string): KapiLoadingHandle => dialogStore.loading(message),
   {
-    run: <T>(task: KapiuaraLoadingTask<T>, message?: string): Promise<T> => dialogStore.run(task, message)
+    run: <T>(task: KapiLoadingTask<T>, message?: string): Promise<T> => dialogStore.run(task, message)
   }
 );

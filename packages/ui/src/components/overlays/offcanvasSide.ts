@@ -1,4 +1,4 @@
-// Pure per-side logic for KapiuaraOffcanvas (opening edge). No React or DOM.
+// Pure per-side logic for KapiOffcanvas (opening edge). No React or DOM.
 import { toCssSize } from "./dialogUtils";
 import type { PushTransform } from "./offcanvasStack";
 
@@ -26,7 +26,7 @@ export const sideDataAttr = (side: OffcanvasSide): OffcanvasSide | undefined =>
 
 /**
  * Which CSS variable carries the panel's cross-size, and its value:
- * left/right use `width` (`--kapiuara-offc-width`); top/bottom use `height` (`--kapiuara-offc-height`)
+ * left/right use `width` (`--kapi-offc-width`); top/bottom use `height` (`--kapi-offc-height`)
  * and ignore `width` altogether.
  */
 export const sizeVar = (
@@ -34,10 +34,10 @@ export const sizeVar = (
   width: number | string | undefined,
   height: number | string | undefined,
   defaultWidth: string
-): { name: "--kapiuara-offc-width" | "--kapiuara-offc-height"; value: string } =>
+): { name: "--kapi-offc-width" | "--kapi-offc-height"; value: string } =>
   isHorizontalSide(side)
-    ? { name: "--kapiuara-offc-width", value: toCssSize(width, defaultWidth) }
-    : { name: "--kapiuara-offc-height", value: toCssSize(height, DEFAULT_OFFCANVAS_HEIGHT) };
+    ? { name: "--kapi-offc-width", value: toCssSize(width, defaultWidth) }
+    : { name: "--kapi-offc-height", value: toCssSize(height, DEFAULT_OFFCANVAS_HEIGHT) };
 
 /**
  * Adapts the stack push (computed for the right edge: shrink + shift LEFT) per side.

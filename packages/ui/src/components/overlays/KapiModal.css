@@ -1,0 +1,63 @@
+/* Diálogos modales sobre <dialog> nativo (KapiModal / KapiConfirm / KapiLoading).
+   El <dialog> ES el overlay (conserva .kapi-modal-overlay / .kapi-loading-overlay de
+   kapi.css); acá sólo se neutraliza el estilo por defecto del navegador. */
+
+.kapi-modal-dialog,
+.kapi-loading-dialog {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border: 0;
+  color: inherit;
+  overflow: visible;
+}
+
+/* kapi.css fija display:flex sobre .kapi-modal-overlay: no debe mostrarse sin showModal(). */
+.kapi .kapi-modal-dialog:not([open]),
+.kapi .kapi-loading-dialog:not([open]) {
+  display: none;
+}
+
+.kapi-modal-dialog::backdrop,
+.kapi-loading-dialog::backdrop {
+  background: transparent;
+}
+
+.kapi-loading-dialog:focus {
+  outline: none;
+}
+
+/* Cerrar flotante cuando no hay header (KapiConfirm). */
+.kapi .kapi-modal__x--float {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+/* "Crecer desde el botón" (container-transform-lite): el origen lo fija KapiModal
+   con --kapi-grow-x/--kapi-grow-y (px, locales a la tarjeta). Aditivo sobre la
+   animación base de kapi.css; mayor especificidad para pisarla. */
+@keyframes kapi-grow-in {
+  from {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.kapi .kapi-modal.kapi-modal--grow {
+  transform-origin: var(--kapi-grow-x, 50%) var(--kapi-grow-y, 50%);
+  animation: kapi-grow-in var(--kapi-dur-fast) ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-modal.kapi-modal--grow {
+    animation: none;
+  }
+}

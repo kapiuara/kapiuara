@@ -1,0 +1,96 @@
+import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
+import { KapiBadge, type KapiBadgeSize, type KapiBadgeTone } from "../display/KapiBadge";
+import { KapiTooltip } from "../overlays/KapiTooltip";
+import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
+import {
+  DEFAULT_COUNTDOWN_LABELS,
+  DEFAULT_COUNTDOWN_LOCALE,
+  DEFAULT_NEAR_MS,
+  bucketFor,
+  chipText,
+  describe,
+  parseTarget,
+  resolveTones,
+  type KapiCountdownLabels,
+  type KapiCountdownTarget,
+  type KapiCountdownToneMap
+} from "./countdownLogic";
+import "./feedback.css";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+/** Native attributes (`id`, `style`, `data-*`…) go to the chip; `role="timer"` and its label (from `detail`) are owned. */
+export type KapiCountdownProps = Omit<
+  HTMLAttributes<HTMLSpanElement>,
+  "prefix" | "children" | "role" | "aria-label"
+> & {
+  /** Deadline: Date, ISO string or epoch milliseconds. */
+  to: KapiCountdownTarget;
+  /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
+  prefix?: ReactNode;
+  /** Tone per state; unspecified keys keep the defaults (far=info, near=warning, overdue=danger). */
+  tones?: Partial<KapiCountdownToneMap>;
+  /** Remaining time at or below which the state becomes "near". Default: 24 h. */
+  nearThresholdMs?: number;
+  /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
+  detail?: string;
+  /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
+  labels?: KapiLabelsOverride<KapiCountdownLabels> | undefined;
+  /** Tamaño del badge: `sm` · `md`. */
+  size?: KapiBadgeSize;
+  /** Estilo del badge: `subtle` (fondo suave) o `solid` (color pleno). */
+  badgeTone?: KapiBadgeTone;
+};
+
+/** Live countdown chip: ticks every second and changes color as the deadline approaches. */
+export function KapiCountdown({
+  to,
+  prefix,
+  tones,
+  nearThresholdMs = DEFAULT_NEAR_MS,
+  detail,
+  labels,
+  size = "md",
+  badgeTone = "subtle",
+  className,
+  ...rest
+}: KapiCountdownProps) {
+  const [now, setNow] = useState(() => Date.now());
+  const copy = useLabels("countdown", DEFAULT_COUNTDOWN_LABELS, labels);
+  // Plural rules follow the provider locale; without one, `es` (the default copy's language).
+  const locale = useKapiLocale() ?? DEFAULT_COUNTDOWN_LOCALE;
+
+  useEffect(() => {
+    // Effects never run on the server, so the timer is SSR-safe by construction.
+    setNow(Date.now());
+    const id = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, [to]);
+
+  const target = parseTarget(to);
+  if (!Number.isFinite(target)) return null;
+
+  const ms = target - now;
+  const bucket = bucketFor(ms, nearThresholdMs);
+  const variant = resolveTones(tones)[bucket];
+  const title = detail ?? describe(ms, copy, locale);
+  const showPrefix = prefix && bucket !== "overdue";
+
+  return (
+    <KapiTooltip label={title}>
+      <KapiBadge
+        {...rest}
+        variant={variant}
+        tone={badgeTone}
+        size={size}
+        className={["kapi-countdown", className].filter(Boolean).join(" ")}
+        data-state={bucket}
+        role="timer"
+        aria-label={title}
+        suppressHydrationWarning
+      >
+        {showPrefix && <span className="kapi-countdown__prefix">{prefix}</span>}
+        <span className="kapi-countdown__time">{chipText(ms, copy)}</span>
+      </KapiBadge>
+    </KapiTooltip>
+  );
+}
