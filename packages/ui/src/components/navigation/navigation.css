@@ -274,7 +274,7 @@
   .capy-accordion__chevron {
     flex: none;
     color: var(--capy-muted);
-    transition: transform var(--capy-dur-fast) ease;
+    transition: transform var(--capy-dur-fast) var(--capy-ease);
   }
   .capy-accordion__item--open .capy-accordion__chevron {
     transform: rotate(180deg);
@@ -466,7 +466,7 @@
   .capy-panelgroup__chevron {
     flex: none;
     color: var(--capy-muted);
-    transition: transform var(--capy-dur-fast) ease;
+    transition: transform var(--capy-dur-fast) var(--capy-ease);
   }
   .capy-panelgroup--open .capy-panelgroup__chevron {
     transform: rotate(90deg);
