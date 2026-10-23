@@ -304,4 +304,47 @@ diffs antes de aceptarlos:
 
 ## Evidencia (continuación)
 
-- Commit de T6: (al cerrar)
+- Commit de T6: `02e9ed9` (12 archivos, 485 líneas), reordenado desde `5bbcd25`.
+- Commit de baselines: `1bb1e29`, reordenado desde `34a541d` para que viaje con T5.
+
+## Entrega: cadena de PRs apilados
+
+Estrategia elegida por el usuario: **stacked a `main`** (cada slice puede entrar solo).
+Total de la rama: 50 archivos, +2214/−118 (~2332 líneas autoradas), muy por encima del
+presupuesto de ~400, así que se partió en 6 PRs.
+
+**Reordenamiento necesario:** el job `visual` de `.github/workflows/ci.yml` corre en cada
+PR. Con la historia original, las baselines quedaban en el último commit, así que los PRs
+de T5 y T6 habrían fallado el visual por baselines que todavía no habían llegado. Se movió
+el commit de baselines para que viaje con T5, que es el que cambia los píxeles, y se
+verificó corriendo `test:visual` en ese punto exacto: **67 passed sin T6 en el árbol**, lo
+que confirma además que T6 no mueve un píxel en estado estable.
+
+| PR | Rama | Base | Presupuesto |
+|----|------|------|-------------|
+| #33 | `feat/docs-sync` | `main` | 306 / 400 |
+| #34 | `feat/a11y-focus-escape` | `feat/docs-sync` | 202 / 400 |
+| #35 | `fix/contextmenu-photoview` | `feat/a11y-focus-escape` | 237 / 400 |
+| #36 | `refactor/motion-tokens` | `fix/contextmenu-photoview` | 46 / 400 |
+| #37 | `feat/scroll-area` | `refactor/motion-tokens` | **1050** ⚠️ |
+| #38 | `feat/overlay-exit` | `feat/scroll-area` | **511** ⚠️ |
+
+Los diffs de GitHub coinciden exactamente con la medición local en los 6: ninguno está
+contaminado con trabajo de otro slice.
+
+**`size:exception` recomendado para #37 y #38.** Se hizo una sola pasada honesta de
+slicing, como manda la regla, y ningún corte cohesivo entra en 400:
+
+- #37: de 1050 líneas, **470 son tests**. Partir el hook del componente dejaría
+  `useScrollEdges` sin consumidor en `main` (código muerto) y el componente sin su
+  integración con Tabs. La regla prohíbe explícitamente sacar tests para entrar.
+- #38: de 511, ~300 son tests. Partirlo por overlay duplicaría la máquina de estados en
+  cada componente, que es justo lo que el helper compartido evita.
+
+**Verificación por punto de la cadena** (no sólo en la punta): se corrió la regresión
+visual en el tip de cada slice — 66 passed en `771dc97`, `0e2bce7` y `bbc7a23` (66 es el
+número correcto antes de que T5 sume su vista), y 67 en `1bb1e29` y en la punta. Así cada
+PR de la cadena tiene CI verde por separado, no sólo el acumulado.
+
+**Pendiente, decisión del usuario:** `origin/feat/api-selection` quedó mergeada en `main`
+(PR #25) y es una rama muerta borrable. No se tocó.
