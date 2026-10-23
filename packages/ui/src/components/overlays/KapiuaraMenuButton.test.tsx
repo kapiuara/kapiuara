@@ -1,13 +1,13 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraMenuButton } from "./KapiuaraMenuButton";
 
 const setup = () => {
   const onEdit = vi.fn();
   const onDelete = vi.fn();
-  const utils = renderSuave(
+  const utils = renderKapiuara(
     <KapiuaraMenuButton
       label="Acciones"
       items={[
@@ -48,7 +48,7 @@ describe("KapiuaraMenuButton (DOM)", () => {
 
   it("un ítem disabled anuncia aria-disabled, no se ejecuta ni cierra y las flechas lo saltean", async () => {
     const onArchive = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraMenuButton
         label="Acciones"
         items={[

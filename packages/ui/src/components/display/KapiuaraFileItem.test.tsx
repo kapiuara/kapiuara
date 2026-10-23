@@ -2,12 +2,12 @@ import { screen } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraFileItem, KapiuaraFileList } from "./KapiuaraFileItem";
 
 describe("KapiuaraFileItem (DOM)", () => {
   it("fila completa: ícono decorativo, nombre con title, meta, estado y acciones", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraFileList aria-label="Adjuntos">
         <KapiuaraFileItem
           name="constancia-de-alumno-regular.pdf"
@@ -42,7 +42,7 @@ describe("KapiuaraFileItem (DOM)", () => {
 
   it("con `onOpen` el nombre es un botón que lo llama; sin él es texto", async () => {
     const onOpen = vi.fn();
-    const { user, rerender } = renderSuave(
+    const { user, rerender } = renderKapiuara(
       <KapiuaraFileList>
         <KapiuaraFileItem name="foto.png" onOpen={onOpen} />
       </KapiuaraFileList>
@@ -59,7 +59,7 @@ describe("KapiuaraFileItem (DOM)", () => {
   });
 
   it("el tipo sale de `mimeType` o del nombre; `icon` lo pisa", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraFileList>
         <KapiuaraFileItem name="scan" mimeType="image/jpeg" />
         <KapiuaraFileItem name="nota.txt" />
@@ -74,7 +74,7 @@ describe("KapiuaraFileItem (DOM)", () => {
 
   it("passthrough nativo y ref al <li>; rest antes de las clases propias", () => {
     const ref = createRef<HTMLLIElement>();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraFileList className="extra-list" id="fl">
         <KapiuaraFileItem
           ref={ref}

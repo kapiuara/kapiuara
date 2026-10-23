@@ -9,13 +9,13 @@
    Se usan min-* para ganarle a width/height sin pelear especificidad con el
    CSS de cada componente. */
 @media (pointer: coarse) {
-  .kapiuara-suave {
+  .kapiuara {
     --kapiuara-ctl-h-sm: var(--kapiuara-tap);
     --kapiuara-ctl-h: var(--kapiuara-tap);
   }
 
   /* 1. Crecer */
-  .kapiuara-suave
+  .kapiuara
     :is(
       .kapiuara-tab,
       .kapiuara-ctxitem,
@@ -42,7 +42,7 @@
     ) {
     min-height: var(--kapiuara-tap);
   }
-  .kapiuara-suave
+  .kapiuara
     :is(
       .kapiuara-btn--icon,
       .kapiuara-btn--iconbtn,
@@ -55,7 +55,7 @@
     min-height: var(--kapiuara-tap);
   }
   /* Migas: el link es texto, pero es navegación (no texto corrido). */
-  .kapiuara-suave .kapiuara-breadcrumb .kapiuara-link {
+  .kapiuara .kapiuara-breadcrumb .kapiuara-link {
     display: inline-flex;
     align-items: center;
     min-width: var(--kapiuara-tap);
@@ -63,16 +63,16 @@
     min-height: var(--kapiuara-tap);
   }
   /* El calendario tiene ancho fijo (250px): con días de 44px crece a su contenido. */
-  .kapiuara-suave .kapiuara-dp__cal {
+  .kapiuara .kapiuara-dp__cal {
     width: auto;
   }
-  .kapiuara-suave input[type="color"] {
+  .kapiuara input[type="color"] {
     min-width: var(--kapiuara-tap);
     min-height: var(--kapiuara-tap);
   }
 
   /* 2. Área invisible */
-  .kapiuara-suave
+  .kapiuara
     :is(
       .kapiuara-paneltoggle,
       .kapiuara-modal__x,
@@ -88,7 +88,7 @@
     position: relative;
   }
   /* :where para que los ajustes puntuales de abajo le ganen sin pelear. */
-  .kapiuara-suave
+  .kapiuara
     :where(
       .kapiuara-paneltoggle,
       .kapiuara-modal__x,
@@ -114,17 +114,17 @@
     transform: translate(-50%, -50%);
   }
   /* El toggle del panel queda junto al handle de resize del panel: gana él. */
-  .kapiuara-suave .kapiuara-paneltoggle {
+  .kapiuara .kapiuara-paneltoggle {
     z-index: 3;
   }
   /* Las acciones de fila van una al lado de la otra: crecen a lo ancho (no
      cambia el alto de fila) y el área invisible sólo agrega alto. */
-  .kapiuara-suave .kapiuara-actcol__in button {
+  .kapiuara .kapiuara-actcol__in button {
     min-width: var(--kapiuara-tap);
   }
   /* El handle de columna está en el borde con el header siguiente, que pinta
      encima: el área crece sólo hacia adentro de su propia columna. */
-  .kapiuara-suave .kapiuara-colresize::before {
+  .kapiuara .kapiuara-colresize::before {
     left: auto;
     right: 0;
     transform: translateY(-50%);

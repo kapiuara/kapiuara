@@ -68,7 +68,7 @@
   margin: 0;
   font-size: 18px;
 }
-.kapiuara-suave .rd-stats.rd-stats {
+.kapiuara .rd-stats.rd-stats {
   grid-template-columns: 1fr;
 }
 .rd-data__table {
@@ -112,7 +112,7 @@
     align-items: center;
     justify-content: space-between;
   }
-  .kapiuara-suave .rd-stats.rd-stats {
+  .kapiuara .rd-stats.rd-stats {
     grid-template-columns: repeat(2, 1fr);
   }
   .rd-data__table {
@@ -128,7 +128,7 @@
 
 /* Notebook: 4 columnas de KPIs. */
 @container rdframe (min-width: 960px) {
-  .kapiuara-suave .rd-stats.rd-stats {
+  .kapiuara .rd-stats.rd-stats {
     grid-template-columns: repeat(4, 1fr);
   }
 }

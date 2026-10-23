@@ -6,7 +6,7 @@
 
 ## Tasks
 
-- [x] T1 — Tokens semánticos pragmáticos por rol `{solid, fg, subtle-bg, border}` en claro y oscuro. Evidencia: `--kapiuara-{primary,success,warning,danger,info}-{fg,border}` en `src/styles/suave.css`. La capa "subtle" quedó resuelta con `color-mix` y la ruta `--kapiuara-badge--solid`, sin un token `-subtle` aparte (cumple la intención pragmática).
+- [x] T1 — Tokens semánticos pragmáticos por rol `{solid, fg, subtle-bg, border}` en claro y oscuro. Evidencia: `--kapiuara-{primary,success,warning,danger,info}-{fg,border}` en `src/styles/kapiuara.css`. La capa "subtle" quedó resuelta con `color-mix` y la ruta `--kapiuara-badge--solid`, sin un token `-subtle` aparte (cumple la intención pragmática).
 - [x] T2 — `KapiuaraBadge` (variants semánticas + tono subtle/solid) con `badgeClasses` puro + tests. Evidencia: `badgeClasses()` y `KapiuaraBadgeTone = "subtle" | "solid"` en `src/components/display/KapiuaraBadge.tsx`.
 - [x] T3 — `KapiuaraAvatar` (iniciales desde nombre, color determinístico opcional, imagen) con lógica pura de iniciales + tests. Evidencia: `src/components/display/avatarLogic.ts` + `avatarLogic.test.ts`.
 - [x] T4 — `KapiuaraTable` densidad "card" (prop visual, sin tocar la lógica). Evidencia: `density?: "default" | "card"` en `src/components/data/KapiuaraTable.tsx` (:310) y prop `card?: boolean` del shell (:296).

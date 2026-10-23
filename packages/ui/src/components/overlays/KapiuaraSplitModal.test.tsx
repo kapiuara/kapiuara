@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraSplitModal } from "./KapiuaraSplitModal";
 
 const Harness = ({ onClose }: { onClose?: () => void }) => {
@@ -40,7 +40,7 @@ const Harness = ({ onClose }: { onClose?: () => void }) => {
 
 describe("KapiuaraSplitModal (DOM)", () => {
   it("open={false} no renderiza nada", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraSplitModal open={false} title="Oculto" onClose={() => {}}>
         <p>Contenido</p>
       </KapiuaraSplitModal>
@@ -50,7 +50,7 @@ describe("KapiuaraSplitModal (DOM)", () => {
   });
 
   it("sin aside abierto es un modal nombrado por el título con el foco adentro", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Ver factura" }));
     const dialog = screen.getByRole("dialog", { name: "Factura 0001" });
     expect(dialog).toHaveAttribute("aria-modal", "true");
@@ -59,7 +59,7 @@ describe("KapiuaraSplitModal (DOM)", () => {
   });
 
   it("abrir el aside conserva el estado del contenido principal; su X lo cierra solo a él", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Ver factura" }));
     await user.type(screen.getByRole("textbox", { name: "Monto" }), "1500");
     await user.click(screen.getByRole("button", { name: "Desglose" }));
@@ -73,7 +73,7 @@ describe("KapiuaraSplitModal (DOM)", () => {
 
   it("Escape, la X y el fondo piden cierre; el foco vuelve al disparador", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(<Harness onClose={onClose} />);
+    const { user } = renderKapiuara(<Harness onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Ver factura" });
     await user.click(opener);
     await user.keyboard("{Escape}");
@@ -92,7 +92,7 @@ describe("KapiuaraSplitModal (DOM)", () => {
 
   it("closeOnEscape/closeOnBackdrop en false no piden cierre", async () => {
     const onClose = vi.fn();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraSplitModal open title="Fija" onClose={onClose} closeOnEscape={false} closeOnBackdrop={false}>
         <button type="button">Ok</button>
       </KapiuaraSplitModal>
@@ -105,7 +105,7 @@ describe("KapiuaraSplitModal (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (con y sin aside)", async () => {
-    const { user, container } = renderSuave(<Harness />);
+    const { user, container } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Ver factura" }));
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "Desglose" }));

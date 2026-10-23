@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraToastContainer } from "./KapiuaraToastContainer";
 import { kapiuaraToast, TOAST_LEAVE_MS } from "./toastStore";
 
@@ -19,7 +19,7 @@ afterEach(() => {
 
 describe("KapiuaraToastContainer salida (DOM)", () => {
   it("al vencer pasa a salida y se elimina en el animationend de kapiuara-toast-out", () => {
-    renderSuave(<KapiuaraToastContainer />);
+    renderKapiuara(<KapiuaraToastContainer />);
     act(() => {
       kapiuaraToast.success("Guardado", 1000);
     });
@@ -38,7 +38,7 @@ describe("KapiuaraToastContainer salida (DOM)", () => {
   });
 
   it("sin animationend, el timer de respaldo lo elimina", () => {
-    renderSuave(<KapiuaraToastContainer />);
+    renderKapiuara(<KapiuaraToastContainer />);
     let id = 0;
     act(() => {
       id = kapiuaraToast.info("Hola");
@@ -52,7 +52,7 @@ describe("KapiuaraToastContainer salida (DOM)", () => {
   });
 
   it("el botón de cerrar inicia la salida", () => {
-    renderSuave(<KapiuaraToastContainer closeLabel="Cerrar aviso" />);
+    renderKapiuara(<KapiuaraToastContainer closeLabel="Cerrar aviso" />);
     act(() => {
       kapiuaraToast.error("Falló");
     });
@@ -61,7 +61,7 @@ describe("KapiuaraToastContainer salida (DOM)", () => {
   });
 
   it("sin acción solo está el botón de cerrar (llamada con string, como antes)", () => {
-    renderSuave(<KapiuaraToastContainer />);
+    renderKapiuara(<KapiuaraToastContainer />);
     act(() => {
       kapiuaraToast.info("Listo");
     });
@@ -71,7 +71,7 @@ describe("KapiuaraToastContainer salida (DOM)", () => {
 
   it("la acción es un botón real: ejecuta onClick, cierra el toast y no roba el foco", async () => {
     const onClick = vi.fn();
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <>
         <button type="button">Antes</button>
         <KapiuaraToastContainer />
@@ -94,7 +94,7 @@ describe("KapiuaraToastContainer salida (DOM)", () => {
   });
 
   it("la acción que lanza igual cierra el toast", () => {
-    renderSuave(<KapiuaraToastContainer />);
+    renderKapiuara(<KapiuaraToastContainer />);
     const onError = (e: ErrorEvent) => e.preventDefault();
     window.addEventListener("error", onError);
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});

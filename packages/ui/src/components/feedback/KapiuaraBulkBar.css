@@ -1,5 +1,5 @@
 /* KapiuaraBulkBar: barra sticky de acciones masivas (tokens Suave, dark-safe). */
-.kapiuara-suave .kapiuara-bulk-bar {
+.kapiuara .kapiuara-bulk-bar {
   position: sticky;
   bottom: 12px;
   z-index: var(--kapiuara-z-sticky);
@@ -16,18 +16,18 @@
   animation: kapiuara-bulk-in var(--kapiuara-dur-fast) ease-out;
 }
 /* Variante arriba: se clava al borde superior y entra desde arriba */
-.kapiuara-suave .kapiuara-bulk-bar--top {
+.kapiuara .kapiuara-bulk-bar--top {
   top: 12px;
   bottom: auto;
   animation-name: kapiuara-bulk-in-top;
 }
-.kapiuara-suave .kapiuara-bulk-bar__label {
+.kapiuara .kapiuara-bulk-bar__label {
   font-weight: 600;
   font-size: 0.9rem;
   min-width: 0;
   color: var(--kapiuara-primary);
 }
-.kapiuara-suave .kapiuara-bulk-bar__actions {
+.kapiuara .kapiuara-bulk-bar__actions {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -35,16 +35,16 @@
   gap: var(--kapiuara-space-4);
 }
 @media (max-width: 480px) {
-  .kapiuara-suave .kapiuara-bulk-bar {
+  .kapiuara .kapiuara-bulk-bar {
     bottom: 8px;
     flex-wrap: wrap;
     justify-content: flex-end;
   }
-  .kapiuara-suave .kapiuara-bulk-bar--top {
+  .kapiuara .kapiuara-bulk-bar--top {
     top: 8px;
     bottom: auto;
   }
-  .kapiuara-suave .kapiuara-bulk-bar__label {
+  .kapiuara .kapiuara-bulk-bar__label {
     flex: 1 1 100%;
   }
 }
@@ -69,7 +69,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuara-bulk-bar {
+  .kapiuara .kapiuara-bulk-bar {
     animation: none;
   }
 }

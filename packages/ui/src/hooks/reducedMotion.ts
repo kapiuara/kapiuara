@@ -1,4 +1,4 @@
-import { SUAVE_ROOT_SELECTOR } from "./suaveRoot";
+import { KAPIUARA_ROOT_SELECTOR } from "./kapiuaraRoot";
 
 /** Media query del SO para movimiento reducido. */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
@@ -11,8 +11,8 @@ const defaultMatchMedia = (): MatchMediaLike | null =>
     : null;
 
 /**
- * ¿Hay que reducir el movimiento? Única fuente de verdad en JS, espejo del gate de `suave.css`:
- * true si el SO pide `prefers-reduced-motion: reduce` O si el `.kapiuara-suave` que contiene a
+ * ¿Hay que reducir el movimiento? Única fuente de verdad en JS, espejo del gate de `kapiuara.css`:
+ * true si el SO pide `prefers-reduced-motion: reduce` O si el `.kapiuara` que contiene a
  * `from` (o el primero del documento, sin `from`) tiene `data-motion="reduced"` (toggle in-app).
  * `matchMedia` es inyectable para tests; `null` = no disponible (solo decide el toggle).
  */
@@ -22,6 +22,6 @@ export const prefersReducedMotion = (
 ): boolean => {
   if (matchMedia?.(REDUCED_MOTION_QUERY).matches) return true;
   if (typeof document === "undefined") return false;
-  const root = from ? from.closest(SUAVE_ROOT_SELECTOR) : document.querySelector(SUAVE_ROOT_SELECTOR);
+  const root = from ? from.closest(KAPIUARA_ROOT_SELECTOR) : document.querySelector(KAPIUARA_ROOT_SELECTOR);
   return root?.getAttribute("data-motion") === "reduced";
 };

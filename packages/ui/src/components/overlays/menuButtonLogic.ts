@@ -29,7 +29,7 @@ export const actionableIndexes = (items: readonly KapiuaraMenuItem[]): number[] 
 export const nextMenuIndex = (current: number, dir: MenuNavKey, items: readonly KapiuaraMenuItem[]): number =>
   nextEnabledIndex(current, dir, actionableIndexes(items));
 
-/** Alto de un ítem accionable: padding `--kapiuara-space-4` × 2 + línea de `--kapiuara-fs-base` (overlays/suave.css). */
+/** Alto de un ítem accionable: padding `--kapiuara-space-4` × 2 + línea de `--kapiuara-fs-base` (overlays/kapiuara.css). */
 export const MENU_ITEM_HEIGHT = 40;
 /** Alto de un separador: 1px + margen `--kapiuara-space-2` × 2. */
 export const MENU_SEP_HEIGHT = 9;

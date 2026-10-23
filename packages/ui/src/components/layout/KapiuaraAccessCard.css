@@ -1,5 +1,5 @@
 /* KapiuaraAccessCard · card de acceso directo (interno vs. externo). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-accesscard {
     --ac-fg: var(--kapiuara-primary-ink);
     --ac-bg: var(--kapiuara-primary-soft);

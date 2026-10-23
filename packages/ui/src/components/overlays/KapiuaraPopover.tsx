@@ -7,7 +7,7 @@ import {
   type ReactNode,
   type RefObject
 } from "react";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { KapiuaraOverlayPortal } from "./overlayPortal";
 import { useExitPresence } from "./useExitPresence";
@@ -52,7 +52,7 @@ export type KapiuaraPopoverProps = {
 };
 
 /**
- * Popover anclado: se portalea a la raíz `.kapiuara-suave` (o al `<dialog>` abierto), se posiciona con
+ * Popover anclado: se portalea a la raíz `.kapiuara` (o al `<dialog>` abierto), se posiciona con
  * `usePlacement` (motor `placePopover`) en coordenadas de viewport y se reubica con scroll, resize y
  * cambios de tamaño.
  * No maneja el foco al abrir: el contenido decide (un input lo conserva, un menú lo toma).
@@ -87,7 +87,7 @@ export function KapiuaraPopover({
   const { present, closing } = useExitPresence(open, popRef);
 
   useLayoutEffect(() => {
-    setRoot(present ? resolveSuaveRoot(anchorRef.current) : null);
+    setRoot(present ? resolveKapiuaraRoot(anchorRef.current) : null);
   }, [present, anchorRef]);
 
   const { placement: place, style } = usePlacement({

@@ -1,5 +1,5 @@
 /* KapiuaraAnnotation: término resaltado inline con info al hover/foco. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-annotation {
     --kapiuara-annotation-color: var(--kapiuara-primary);
     position: relative;
@@ -60,7 +60,7 @@
     opacity: 0 !important;
   }
 
-  /* Popover portaleado a .kapiuara-suave, position fixed con coordenadas de viewport */
+  /* Popover portaleado a .kapiuara, position fixed con coordenadas de viewport */
   .kapiuara-annotation-wrap {
     position: relative;
     display: inline;
@@ -111,7 +111,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuara-annotation__pop {
+  .kapiuara .kapiuara-annotation__pop {
     animation: none;
   }
 }

@@ -1,7 +1,7 @@
 import { act, screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { axe } from "../../test/axe";
 import { KapiuaraSelect, type KapiuaraSelectEntry, type KapiuaraSelectOption } from "./KapiuaraSelect";
 
@@ -39,7 +39,7 @@ afterEach(() => {
 describe("KapiuaraSelect async (loadOptions)", () => {
   it("carga tras el debounce con lo tipeado, muestra el spinner y luego las opciones", async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} />,
       fakeTimers()
     );
@@ -58,7 +58,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it('abrir con búsqueda vacía y sin options carga para ""', async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
       fakeTimers()
     );
@@ -71,7 +71,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("abrir con búsqueda vacía y con options las muestra sin cargar", async () => {
     const { loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         loadOptions={loadOptions}
@@ -87,7 +87,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("un error de carga no queda guardado: al cerrar y reabrir se vuelve a cargar", async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
       fakeTimers()
     );
@@ -107,7 +107,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
     const loadOptions = vi.fn((): Promise<KapiuaraSelectEntry[]> => {
       throw new Error("boom");
     });
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
       fakeTimers()
     );
@@ -119,7 +119,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("una respuesta vieja que llega tarde no pisa la nueva y el pedido viejo se aborta", async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         loadOptions={loadOptions}
@@ -141,7 +141,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("si la carga falla muestra loadError en la región de estado", async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         loadOptions={loadOptions}
@@ -159,7 +159,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("al desmontar aborta el pedido en curso", async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user, unmount } = renderSuave(
+    const { user, unmount } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} loadDelay={0} />,
       fakeTimers()
     );
@@ -184,7 +184,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
         />
       );
     };
-    const { user } = renderSuave(<Multi />, fakeTimers());
+    const { user } = renderKapiuara(<Multi />, fakeTimers());
     await user.click(combo());
     await user.keyboard("sa");
     act(() => vi.advanceTimersByTime(300));
@@ -200,7 +200,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("controlado: el label se conserva aunque el valor salga de options", () => {
     const loadOptions = vi.fn(() => new Promise<KapiuaraSelectEntry[]>(() => {}));
-    const { rerender } = renderSuave(
+    const { rerender } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         loadOptions={loadOptions}
@@ -215,7 +215,7 @@ describe("KapiuaraSelect async (loadOptions)", () => {
 
   it("la prop loading externa sigue funcionando junto a loadOptions", async () => {
     const loadOptions = vi.fn(() => Promise.resolve([]));
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         loading
@@ -241,7 +241,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
       label: text
     }));
     const onChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
     );
     await user.click(combo());
@@ -257,7 +257,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
 
   it("múltiple con onCreate async: la opción resuelta se agrega como chip", async () => {
     const onCreate = vi.fn(async (text: string) => ({ value: `new-${text}`, label: text }));
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         multiple
@@ -277,7 +277,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
   it("onCreate sin retorno: no cambia el valor (el consumidor actualiza options/value)", async () => {
     const onCreate = vi.fn(() => undefined);
     const onChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
     );
     await user.click(combo());
@@ -287,7 +287,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
   });
 
   it("con coincidencia exacta (sin acentos ni mayúsculas) no ofrece crear; con parcial va al final", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Ciudad"
         options={[{ value: "j", label: "José" }]}
@@ -304,7 +304,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
 
   it("no ofrece crear mientras carga", async () => {
     const { loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} onCreate={() => undefined} />,
       fakeTimers()
     );
@@ -314,7 +314,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
   });
 
   it("sin violaciones de axe con la opción de crear visible", async () => {
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" options={options} onCreate={() => undefined} />
     );
     await user.click(combo());
@@ -326,7 +326,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
   it("async + creatable: sin resultados, Crear queda activa y Enter llama onCreate", async () => {
     const { calls, loadOptions } = manualLoader();
     const onCreate = vi.fn(() => undefined);
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} onCreate={onCreate} />,
       fakeTimers()
     );
@@ -342,7 +342,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
 
   it("async + creatable: con resultados parciales la activa es la primera opción, no Crear", async () => {
     const { calls, loadOptions } = manualLoader();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" loadOptions={loadOptions} onCreate={() => undefined} />,
       fakeTimers()
     );
@@ -363,7 +363,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
     const onChange = vi.fn();
     const logged = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
-      const { user } = renderSuave(
+      const { user } = renderKapiuara(
         <KapiuaraSelect aria-label="Ciudad" options={options} onCreate={onCreate} onChange={onChange} />
       );
       await user.click(combo());
@@ -389,7 +389,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
           resolveCreate = resolve;
         })
     );
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" multiple options={options} onCreate={onCreate} />
     );
     await user.click(combo());
@@ -413,7 +413,7 @@ describe("KapiuaraSelect creatable (onCreate)", () => {
 
   it("si lo tipeado sigue igual al creado, se limpia la búsqueda al resolver", async () => {
     const onCreate = vi.fn(async (text: string) => ({ value: text, label: text }));
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Ciudad" multiple options={options} onCreate={onCreate} />
     );
     await user.click(combo());

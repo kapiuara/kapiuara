@@ -1,7 +1,7 @@
 import { act, renderHook, screen } from "@testing-library/react";
 import { useState, type ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTable } from "../data/KapiuaraTable";
 import { KapiuaraTableFilter } from "../data/KapiuaraTableFilter";
 import { KapiuaraPagination } from "../data/KapiuaraPagination";
@@ -79,7 +79,7 @@ describe("useKapiuaraLocale", () => {
 
 describe("KapiuaraLocaleProvider en componentes", () => {
   it("un override del provider aparece en el componente y la prop `labels` le gana", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ numberStepper: { decrease: "Less", increase: "More" } }}>
         <KapiuaraNumberStepper value={1} onChange={() => {}} labels={{ increase: "Plus" }} />
       </KapiuaraLocaleProvider>
@@ -89,7 +89,7 @@ describe("KapiuaraLocaleProvider en componentes", () => {
   });
 
   it("sin provider no cambia nada", () => {
-    renderSuave(<KapiuaraBulkBar count={2} onClear={() => {}} />);
+    renderKapiuara(<KapiuaraBulkBar count={2} onClear={() => {}} />);
     expect(screen.getByRole("region", { name: "Acciones de selección" })).toBeInTheDocument();
   });
 
@@ -104,7 +104,7 @@ describe("KapiuaraLocaleProvider en componentes", () => {
         </KapiuaraLocaleProvider>
       );
     };
-    renderSuave(<Host />);
+    renderKapiuara(<Host />);
     expect(screen.getByRole("region", { name: "Bulk" })).toBeInTheDocument();
     act(() => setLabels({ bulkBar: { region: "Selection actions" } }));
     expect(screen.getByRole("region", { name: "Selection actions" })).toBeInTheDocument();
@@ -120,12 +120,12 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
   ];
 
   it("KapiuaraTable", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraTable columns={columns} rows={rows} selectable labels={{ selectAll: undefined }} />
     );
     expect(screen.getByRole("checkbox", { name: "Seleccionar todo" })).toBeInTheDocument();
     unmount();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ table: { selectAll: "Select all" } }}>
         <KapiuaraTable columns={columns} rows={rows} selectable />
       </KapiuaraLocaleProvider>
@@ -135,7 +135,7 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
 
   it("KapiuaraTableFilter", () => {
     const value = { text: "", column: null };
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraTableFilter
         columns={columns}
         value={value}
@@ -145,7 +145,7 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
     );
     expect(screen.getByRole("searchbox", { name: "Filtrar tabla" })).toBeInTheDocument();
     unmount();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ tableFilter: { filter: "Filter table" } }}>
         <KapiuaraTableFilter columns={columns} value={value} onChange={() => {}} />
       </KapiuaraLocaleProvider>
@@ -154,7 +154,7 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
   });
 
   it("KapiuaraPagination", () => {
-    const { unmount } = renderSuave(
+    const { unmount } = renderKapiuara(
       <KapiuaraPagination
         page={1}
         pageSize={10}
@@ -165,7 +165,7 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
     );
     expect(screen.getByRole("navigation", { name: "Paginación" })).toBeInTheDocument();
     unmount();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ pagination: { nav: "Pagination" } }}>
         <KapiuaraPagination page={1} pageSize={10} total={42} onPageChange={() => {}} />
       </KapiuaraLocaleProvider>
@@ -175,10 +175,10 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
 
   it("KapiuaraCountdown", () => {
     const past = Date.now() - 1000;
-    const { unmount } = renderSuave(<KapiuaraCountdown to={past} labels={{ overdue: undefined }} />);
+    const { unmount } = renderKapiuara(<KapiuaraCountdown to={past} labels={{ overdue: undefined }} />);
     expect(screen.getByRole("timer")).toHaveTextContent("Vencido");
     unmount();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ countdown: { overdue: "Overdue" } }}>
         <KapiuaraCountdown to={past} />
       </KapiuaraLocaleProvider>
@@ -194,10 +194,10 @@ describe("ex raw-spread: provider y `undefined` en la prop", () => {
         <KapiuaraTour steps={steps} open onClose={() => {}} labels={labels} />
       </>
     );
-    const { unmount } = renderSuave(<Tour labels={{ close: undefined }} />);
+    const { unmount } = renderKapiuara(<Tour labels={{ close: undefined }} />);
     expect(await screen.findByRole("button", { name: "Cerrar" })).toBeInTheDocument();
     unmount();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider labels={{ tour: { close: "Close" } }}>
         <Tour />
       </KapiuaraLocaleProvider>

@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraSegmented, type KapiuaraSegmentedItem } from "./KapiuaraSegmented";
 
 const items: KapiuaraSegmentedItem[] = [
@@ -26,14 +26,14 @@ const Owner = ({ variant }: { variant?: "text" | "icon" }) => {
 
 describe("KapiuaraSegmented (DOM)", () => {
   it("es un radiogroup nombrado con el valor actual marcado", () => {
-    renderSuave(<Owner />);
+    renderKapiuara(<Owner />);
     expect(screen.getByRole("radiogroup", { name: "Estado" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Todos" })).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("radio", { name: "Activos" })).toHaveAttribute("aria-checked", "false");
   });
 
   it("roving tabindex: sólo el marcado entra al orden de tabulación", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     expect(screen.getByRole("radio", { name: "Todos" })).toHaveAttribute("tabindex", "0");
     expect(screen.getByRole("radio", { name: "Activos" })).toHaveAttribute("tabindex", "-1");
     await user.tab();
@@ -41,7 +41,7 @@ describe("KapiuaraSegmented (DOM)", () => {
   });
 
   it("flechas (con vuelta), Home y End mueven selección y foco", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await user.tab();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("radio", { name: "Activos" })).toHaveAttribute("aria-checked", "true");
@@ -61,13 +61,13 @@ describe("KapiuaraSegmented (DOM)", () => {
   });
 
   it("click selecciona", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await user.click(screen.getByRole("radio", { name: "Bajas" }));
     expect(screen.getByRole("radio", { name: "Bajas" })).toHaveAttribute("aria-checked", "true");
   });
 
   it("variante icon: los radios se nombran por su label y navegan igual", async () => {
-    const { user, container } = renderSuave(<Owner variant="icon" />);
+    const { user, container } = renderKapiuara(<Owner variant="icon" />);
     await user.tab();
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("radio", { name: "Activos" })).toHaveFocus();
@@ -75,7 +75,7 @@ describe("KapiuaraSegmented (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<Owner />);
+    const { container } = renderKapiuara(<Owner />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

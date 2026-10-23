@@ -7,13 +7,13 @@
   min-width: 0;
 }
 .kapiuara-tablefilter > .kapiuara-inputgroup,
-.kapiuara-suave .kapiuara-tablefilter > .kapiuara-tablefilter__field {
+.kapiuara .kapiuara-tablefilter > .kapiuara-tablefilter__field {
   flex: 1 1 240px;
   min-width: 0;
   max-width: none;
 }
 /* Selector de columna: angosto (es secundario); el menú crece a sus opciones. */
-.kapiuara-suave .kapiuara-tablefilter .kapiuara-tablefilter__col {
+.kapiuara .kapiuara-tablefilter .kapiuara-tablefilter__col {
   flex: none;
   width: auto;
   max-width: 40%;

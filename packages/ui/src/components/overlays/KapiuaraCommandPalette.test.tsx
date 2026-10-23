@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraCommandPalette, type KapiuaraCommandGroup } from "./KapiuaraCommandPalette";
 
 const makeGroups = (spies: Record<string, () => void> = {}): KapiuaraCommandGroup[] => [
@@ -62,7 +62,7 @@ const activeOption = () => {
 
 describe("KapiuaraCommandPalette (DOM)", () => {
   it("abre un dialog modal con el foco en el combobox y el primer comando activo", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Buscar" }));
     const dialog = screen.getByRole("dialog", { name: "Buscar o ir a…" });
     expect(dialog).toHaveAttribute("open");
@@ -74,7 +74,7 @@ describe("KapiuaraCommandPalette (DOM)", () => {
   });
 
   it("flechas saltean los deshabilitados y cruzan grupos; Home/End a los extremos", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Buscar" }));
     await user.keyboard("{ArrowDown}");
     expect(activeOption()).toHaveTextContent("Nuevo trámite");
@@ -87,7 +87,7 @@ describe("KapiuaraCommandPalette (DOM)", () => {
   });
 
   it("filtra por texto y keywords; sin resultados muestra el estado vacío", async () => {
-    const { user } = renderSuave(<Harness />);
+    const { user } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Buscar" }));
     await user.keyboard("crear");
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Nuevo trámite"]);
@@ -103,7 +103,7 @@ describe("KapiuaraCommandPalette (DOM)", () => {
   it("Enter ejecuta el comando activo, cierra y el foco vuelve al disparador", async () => {
     const nuevo = vi.fn();
     const onClose = vi.fn();
-    const { user } = renderSuave(<Harness groups={makeGroups({ nuevo })} onClose={onClose} />);
+    const { user } = renderKapiuara(<Harness groups={makeGroups({ nuevo })} onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Buscar" });
     await user.click(opener);
     await user.keyboard("{ArrowDown}{Enter}");
@@ -116,7 +116,7 @@ describe("KapiuaraCommandPalette (DOM)", () => {
   it("click en un comando lo ejecuta; en uno deshabilitado no", async () => {
     const alumnos = vi.fn();
     const docentes = vi.fn();
-    const { user } = renderSuave(<Harness groups={makeGroups({ alumnos, docentes })} />);
+    const { user } = renderKapiuara(<Harness groups={makeGroups({ alumnos, docentes })} />);
     await user.click(screen.getByRole("button", { name: "Buscar" }));
     await user.click(screen.getByRole("option", { name: "Docentes" }));
     expect(docentes).not.toHaveBeenCalled();
@@ -128,7 +128,7 @@ describe("KapiuaraCommandPalette (DOM)", () => {
 
   it("Escape y click en el fondo piden cierre y el foco vuelve", async () => {
     const onClose = vi.fn();
-    const { user } = renderSuave(<Harness onClose={onClose} />);
+    const { user } = renderKapiuara(<Harness onClose={onClose} />);
     const opener = screen.getByRole("button", { name: "Buscar" });
     await user.click(opener);
     await user.keyboard("{Escape}");
@@ -143,7 +143,7 @@ describe("KapiuaraCommandPalette (DOM)", () => {
   });
 
   it("abierto (con resultados y vacío) no tiene violaciones de axe", async () => {
-    const { user, container } = renderSuave(<Harness />);
+    const { user, container } = renderKapiuara(<Harness />);
     await user.click(screen.getByRole("button", { name: "Buscar" }));
     expect(await axe(container)).toHaveNoViolations();
     await user.keyboard("zzz");

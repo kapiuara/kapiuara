@@ -1,28 +1,28 @@
-.kapiuara-suave .acta__crumbs {
+.kapiuara .acta__crumbs {
   display: flex;
   align-items: center;
   gap: var(--kapiuara-space-3);
   font-size: var(--kapiuara-fs-base);
   color: var(--kapiuara-muted);
 }
-.kapiuara-suave .acta__head {
+.kapiuara .acta__head {
   display: flex;
   flex-direction: column;
   gap: var(--kapiuara-space-4);
 }
-.kapiuara-suave .acta__titlerow {
+.kapiuara .acta__titlerow {
   display: flex;
   align-items: center;
   gap: var(--kapiuara-space-5);
   flex-wrap: wrap;
 }
-.kapiuara-suave .acta__title {
+.kapiuara .acta__title {
   margin: 0;
   font-size: 26px;
   font-weight: 700;
   color: var(--kapiuara-ink);
 }
-.kapiuara-suave .acta__meta {
+.kapiuara .acta__meta {
   display: flex;
   gap: var(--kapiuara-space-9);
   flex-wrap: wrap;
@@ -31,37 +31,37 @@
 }
 /* El layout responde al ancho disponible (no al viewport): con rail y panel contextual abiertos,
    a 1440px quedan ~1030px. Por debajo de 980px la tabla no entra al lado del panel y éste baja. */
-.kapiuara-suave .acta {
+.kapiuara .acta {
   container-type: inline-size;
 }
-.kapiuara-suave .acta__layout {
+.kapiuara .acta__layout {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 260px;
   gap: var(--kapiuara-space-9);
   align-items: start;
 }
 @container (max-width: 980px) {
-  .kapiuara-suave .acta__layout {
+  .kapiuara .acta__layout {
     grid-template-columns: 1fr;
   }
 }
-.kapiuara-suave .acta__main {
+.kapiuara .acta__main {
   display: flex;
   flex-direction: column;
   gap: var(--kapiuara-space-7);
   min-width: 0;
 }
-.kapiuara-suave .acta__toolbar {
+.kapiuara .acta__toolbar {
   display: flex;
   gap: var(--kapiuara-space-5);
   align-items: center;
   flex-wrap: wrap;
 }
-.kapiuara-suave .acta__search {
+.kapiuara .acta__search {
   flex: 1 1 220px;
   max-width: 320px;
 }
-.kapiuara-suave .acta__chip {
+.kapiuara .acta__chip {
   border: 1px solid var(--kapiuara-border);
   background: transparent;
   color: var(--kapiuara-ink-3);
@@ -71,59 +71,59 @@
   font-size: var(--kapiuara-fs-sm);
   cursor: pointer;
 }
-.kapiuara-suave .acta__chip[aria-pressed="true"] {
+.kapiuara .acta__chip[aria-pressed="true"] {
   background: var(--kapiuara-primary-soft);
   color: var(--kapiuara-primary-ink);
   border-color: var(--kapiuara-primary-border);
 }
-.kapiuara-suave .acta__nota {
+.kapiuara .acta__nota {
   width: 76px;
 }
-.kapiuara-suave .acta__sel {
+.kapiuara .acta__sel {
   min-width: 150px;
 }
-.kapiuara-suave .acta__side {
+.kapiuara .acta__side {
   display: flex;
   flex-direction: column;
   gap: var(--kapiuara-space-7);
   position: sticky;
   top: 12px;
 }
-.kapiuara-suave .acta__actions {
+.kapiuara .acta__actions {
   display: flex;
   gap: var(--kapiuara-space-4);
 }
-.kapiuara-suave .acta__actions > :first-child {
+.kapiuara .acta__actions > :first-child {
   flex: 1;
 }
-.kapiuara-suave .acta__facts {
+.kapiuara .acta__facts {
   display: flex;
   flex-direction: column;
   gap: var(--kapiuara-space-4);
   font-size: var(--kapiuara-fs-base);
 }
-.kapiuara-suave .acta__fact {
+.kapiuara .acta__fact {
   display: flex;
   justify-content: space-between;
   gap: var(--kapiuara-space-5);
 }
-.kapiuara-suave .acta__fact span:first-child {
+.kapiuara .acta__fact span:first-child {
   color: var(--kapiuara-muted);
 }
-.kapiuara-suave .acta__circ {
+.kapiuara .acta__circ {
   font-size: var(--kapiuara-fs-2xs);
   letter-spacing: 0.08em;
   color: var(--kapiuara-muted);
   font-weight: 600;
 }
-.kapiuara-suave .acta__steps {
+.kapiuara .acta__steps {
   list-style: none;
   margin: 0;
   padding: 0;
   display: flex;
   flex-direction: column;
 }
-.kapiuara-suave .acta__step {
+.kapiuara .acta__step {
   display: flex;
   align-items: center;
   gap: var(--kapiuara-space-5);
@@ -132,7 +132,7 @@
   position: relative;
   padding: var(--kapiuara-space-3) 0;
 }
-.kapiuara-suave .acta__step:not(:last-child)::after {
+.kapiuara .acta__step:not(:last-child)::after {
   content: "";
   position: absolute;
   left: 6px;
@@ -141,27 +141,27 @@
   height: 14px;
   background: var(--kapiuara-line);
 }
-.kapiuara-suave .acta__dot {
+.kapiuara .acta__dot {
   width: 14px;
   height: 14px;
   border-radius: 50%;
   border: 2px solid var(--kapiuara-border);
   background: var(--kapiuara-surface);
 }
-.kapiuara-suave .acta__step--active {
+.kapiuara .acta__step--active {
   color: var(--kapiuara-ink);
   font-weight: 600;
 }
-.kapiuara-suave .acta__step--active .acta__dot {
+.kapiuara .acta__step--active .acta__dot {
   border-color: var(--kapiuara-primary);
   background: var(--kapiuara-primary);
 }
-.kapiuara-suave .acta__bar {
+.kapiuara .acta__bar {
   position: sticky;
   bottom: 12px;
   z-index: 5;
 }
-.kapiuara-suave .acta__placeholder {
+.kapiuara .acta__placeholder {
   padding: 40px 0;
   text-align: center;
   color: var(--kapiuara-muted);

@@ -3,7 +3,7 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { KapiuaraTour } from "../feedback/KapiuaraTour";
 import { KapiuaraModal } from "../overlays/KapiuaraModal";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAccountMenu } from "./KapiuaraAccountMenu";
 
 const MenuInModal = () => {
@@ -42,7 +42,7 @@ const TourInModal = () => {
 
 describe("Escape con overlays apilados (DOM)", () => {
   it("un Escape cierra solo el menú de cuenta y el modal sigue abierto", async () => {
-    const { user } = renderSuave(<MenuInModal />);
+    const { user } = renderKapiuara(<MenuInModal />);
     await user.click(screen.getByRole("button", { name: "Cuenta" }));
     expect(screen.getByRole("menu", { name: "Menú de cuenta" })).toBeInTheDocument();
     await user.keyboard("{Escape}");
@@ -57,7 +57,7 @@ describe("Escape con overlays apilados (DOM)", () => {
   // popover se portalea fuera del `<dialog>` y el `closest("dialog")` del polyfill de jsdom no lo ve.
   // El caso del menú de cuenta (arriba) sí falla sin el arreglo y es el que cubre la regresión.
   it("un Escape cierra solo el tour y el modal sigue abierto", async () => {
-    const { user } = renderSuave(<TourInModal />);
+    const { user } = renderKapiuara(<TourInModal />);
     await user.click(screen.getByRole("button", { name: "Iniciar" }));
     expect(screen.getByRole("dialog", { name: "Primero" })).toBeInTheDocument();
     await user.keyboard("{Escape}");

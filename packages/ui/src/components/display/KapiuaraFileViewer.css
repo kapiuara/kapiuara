@@ -1,5 +1,5 @@
 /* KapiuaraFileViewer: barra con nombre y acciones + área del documento. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-file-viewer {
     display: flex;
     flex-direction: column;

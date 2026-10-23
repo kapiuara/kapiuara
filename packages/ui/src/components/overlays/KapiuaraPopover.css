@@ -1,5 +1,5 @@
 /* KapiuaraPopover: superficie flotante anclada a un elemento (primitiva común de popovers). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-popover {
     position: fixed;
     z-index: var(--kapiuara-z-popover, 1800);
@@ -42,8 +42,8 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuara-popover,
-  .kapiuara-suave .kapiuara-popover[data-closing] {
+  .kapiuara .kapiuara-popover,
+  .kapiuara .kapiuara-popover[data-closing] {
     animation: none;
   }
 }

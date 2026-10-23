@@ -1,12 +1,12 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraPanelItem, KapiuaraPanelList } from "./KapiuaraPanelParts";
 
 describe("KapiuaraPanelItem (DOM)", () => {
   it("sin `icon` el contenido queda igual que antes: hijos y luego `trailing`", () => {
-    renderSuave(<KapiuaraPanelItem trailing={<span data-testid="t">3</span>}>Bandeja</KapiuaraPanelItem>);
+    renderKapiuara(<KapiuaraPanelItem trailing={<span data-testid="t">3</span>}>Bandeja</KapiuaraPanelItem>);
     const button = screen.getByRole("button", { name: /^Bandeja/ });
     expect(button.querySelector(".kapiuara-ctxitem__icon")).toBeNull();
     expect(button.firstChild).toHaveTextContent("Bandeja");
@@ -14,7 +14,7 @@ describe("KapiuaraPanelItem (DOM)", () => {
   });
 
   it("`icon` va adelante en un contenedor aria-hidden y no cambia el nombre accesible", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraPanelList>
         <KapiuaraPanelItem active icon={<svg data-testid="ico" />} trailing={<span>3</span>}>
           Mi trabajo

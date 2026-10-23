@@ -1,14 +1,14 @@
 import { screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraLocaleProvider } from "../locale/KapiuaraLocaleProvider";
 import { KapiuaraCountdown, type KapiuaraCountdownProps } from "./KapiuaraCountdown";
 
 describe("KapiuaraCountdown (DOM): passthrough en el chip", () => {
   it("id/className/style/data-* llegan al chip; role=timer y su nombre son propios", async () => {
     const to = Date.now() + 2 * 60 * 60 * 1000;
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraCountdown
         to={to}
         detail="Cierre de inscripción"
@@ -39,7 +39,7 @@ describe("KapiuaraCountdown (DOM): passthrough en el chip", () => {
 describe("KapiuaraCountdown (DOM): locale", () => {
   it("toma unidades del provider y el plural de su locale", () => {
     const to = Date.now() + 2 * 60 * 60 * 1000 + 30_000;
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider
         locale="en"
         labels={{
@@ -64,7 +64,7 @@ describe("KapiuaraCountdown (DOM): locale sin textos propios", () => {
     // Reloj fijo: el resto no depende de cuánto tarde el render.
     vi.useFakeTimers({ now: new Date("2026-10-19T12:00:00Z"), toFake: ["Date"] });
     const to = Date.now() + 21_500;
-    renderSuave(
+    renderKapiuara(
       <KapiuaraLocaleProvider locale="ru">
         <KapiuaraCountdown to={to} />
       </KapiuaraLocaleProvider>

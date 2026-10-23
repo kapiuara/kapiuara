@@ -1,5 +1,5 @@
 /* KapiuaraPanelItem con ícono: ícono + texto a la izquierda, `trailing` a la derecha. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-ctxitem__lead {
     display: flex;
     align-items: center;

@@ -1,5 +1,5 @@
-/* KapiuaraDivider: la línea base `.kapiuara-divider` vive en styles/suave.css; acá van vertical y con texto. */
-.kapiuara-suave {
+/* KapiuaraDivider: la línea base `.kapiuara-divider` vive en styles/kapiuara.css; acá van vertical y con texto. */
+.kapiuara {
   .kapiuara-divider--vertical {
     align-self: stretch;
     width: 1px;

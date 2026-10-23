@@ -13,7 +13,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAccountMenu } from "../layout/KapiuaraAccountMenu";
 import { KapiuaraConfirm } from "./KapiuaraConfirm";
 import { KapiuaraModal } from "./KapiuaraModal";
@@ -121,7 +121,7 @@ const CASES: Case[] = [
 describe.each(CASES)("salida animada de $name", (c) => {
   const setup = () => {
     stubExitCss();
-    const utils = renderSuave(c.render(true), { withTheme: c.withTheme ?? false });
+    const utils = renderKapiuara(c.render(true), { withTheme: c.withTheme ?? false });
     expect(c.marker()).toBeInTheDocument();
     return utils;
   };
@@ -159,7 +159,7 @@ describe.each(CASES)("salida animada de $name", (c) => {
 
   it("con data-motion=reduced se desmonta en el acto (no depende de ningún evento)", () => {
     const { rerender } = setup();
-    document.querySelector(".kapiuara-suave")?.setAttribute("data-motion", "reduced");
+    document.querySelector(".kapiuara")?.setAttribute("data-motion", "reduced");
     rerender(c.render(false));
     expect(c.marker()).not.toBeInTheDocument();
   });
@@ -186,7 +186,7 @@ describe("KapiuaraModal saliendo", () => {
         <p>Contenido</p>
       </KapiuaraModal>
     );
-    const { rerender } = renderSuave(ui(true));
+    const { rerender } = renderKapiuara(ui(true));
     rerender(ui(false));
     const dialog = screen.getByRole("dialog", { hidden: true });
     fireEvent.click(screen.getByRole("button", { name: "Cerrar", hidden: true }));

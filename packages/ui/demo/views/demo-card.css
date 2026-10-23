@@ -1,10 +1,10 @@
-.kapiuara-suave .demo-card {
+.kapiuara .demo-card {
   padding: var(--kapiuara-space-8) var(--kapiuara-space-9);
   display: flex;
   flex-direction: column;
   gap: var(--kapiuara-space-6);
   min-width: 0;
 }
-.kapiuara-suave .demo-card > .kapiuara-subtitle {
+.kapiuara .demo-card > .kapiuara-subtitle {
   margin: 0;
 }

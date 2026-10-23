@@ -5,7 +5,7 @@ import { KapiuaraContextMenu, type KapiuaraMenuItem } from "../overlays/Kapiuara
 import { joinClasses } from "../rootProps";
 
 /**
- * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapiuara-suave`. `data-theme`/`data-motion`
+ * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapiuara`. `data-theme`/`data-motion`
  * son propios y las variables del tema (`--kapiuara-font`, `--kapiuara-primary`) ganan sobre `style`.
  */
 export type KapiuaraShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -19,7 +19,7 @@ export type KapiuaraShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
   contextMenuItems?: KapiuaraMenuItem[];
   /** Mecánica global de click derecho (drag-scroll + supresión del menú nativo). */
   rightClick?: boolean;
-  /** Monta acá toasts, tours, modales globales: viven DENTRO de `.kapiuara-suave` (heredan tokens). */
+  /** Monta acá toasts, tours, modales globales: viven DENTRO de `.kapiuara` (heredan tokens). */
   overlays?: ReactNode;
   /** Clase extra del `<main>` que envuelve el contenido. */
   contentClassName?: string;
@@ -31,7 +31,7 @@ export type KapiuaraShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"
 };
 
 /**
- * Marco de la app Suave. Es la raíz `.kapiuara-suave` (tokens, tema, fuente) y compone:
+ * Marco de la app Suave. Es la raíz `.kapiuara` (tokens, tema, fuente) y compone:
  *
  *   [rail?] [panel?] <main.kapiuara-content>
  *
@@ -67,7 +67,7 @@ export const KapiuaraShell = ({
     <KapiuaraThemeContext.Provider value={themeState}>
       <div
         {...rest}
-        className={joinClasses("kapiuara-suave", className)}
+        className={joinClasses("kapiuara", className)}
         data-theme={themeState.theme}
         data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
         style={{ ...style, ...themeRootStyle(themeState) }}

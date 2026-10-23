@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraLocaleProvider } from "../locale/KapiuaraLocaleProvider";
 import { KapiuaraComment } from "./KapiuaraComment";
 
@@ -10,7 +10,7 @@ const NOW = new Date("2026-10-21T12:00:00Z");
 
 describe("KapiuaraComment (DOM)", () => {
   it("autor, avatar, fecha relativa con <time dateTime>, cuerpo, meta y acciones", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraComment
         author="Ana Pérez"
         date="2026-10-21T11:55:00Z"
@@ -39,7 +39,7 @@ describe("KapiuaraComment (DOM)", () => {
   });
 
   it("respuestas anidadas en `children`, dentro de su contenedor", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraComment author="Ana" body="Pregunta" now={NOW}>
         <KapiuaraComment author="Bruno" body="Respuesta" now={NOW} />
       </KapiuaraComment>
@@ -51,7 +51,7 @@ describe("KapiuaraComment (DOM)", () => {
   });
 
   it("fecha inválida o sin fecha: no hay <time>; `avatar` pisa al KapiuaraAvatar; respeta el locale", () => {
-    const { rerender } = renderSuave(<KapiuaraComment author="Sistema" body="x" date="no es fecha" />);
+    const { rerender } = renderKapiuara(<KapiuaraComment author="Sistema" body="x" date="no es fecha" />);
     expect(document.querySelector("time")).toBeNull();
     rerender(<KapiuaraComment author="Sistema" body="x" avatar={<span data-testid="own" />} />);
     expect(screen.getByTestId("own").closest(".kapiuara-comment__avatar")).not.toBeNull();
@@ -66,7 +66,7 @@ describe("KapiuaraComment (DOM)", () => {
 
   it("passthrough nativo y ref al <article>", () => {
     const ref = createRef<HTMLElement>();
-    renderSuave(
+    renderKapiuara(
       <KapiuaraComment
         ref={ref}
         author="Ana"

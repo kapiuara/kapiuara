@@ -10,7 +10,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { KapiuaraButton, type KapiuaraButtonVariant } from "../inputs/KapiuaraButton";
 import { menuItemClass, type KapiuaraMenuItem } from "./KapiuaraContextMenu";
@@ -37,7 +37,7 @@ export type KapiuaraMenuButtonProps = KapiuaraRootProps & {
 const MENU_GAP = 6;
 
 /**
- * Button that opens an action menu anchored to its left or right edge (whichever has room). The menu is portaled to `.kapiuara-suave`
+ * Button that opens an action menu anchored to its left or right edge (whichever has room). The menu is portaled to `.kapiuara`
  * (escapes overflow), positioned `fixed` and flips up/down when it does not fit.
  */
 export const KapiuaraMenuButton = ({
@@ -135,7 +135,7 @@ export const KapiuaraMenuButton = ({
     }
   };
 
-  const menuRoot = open ? resolveSuaveRoot(wrapRef.current) : null;
+  const menuRoot = open ? resolveKapiuaraRoot(wrapRef.current) : null;
 
   return (
     <span ref={wrapRef} id={id} className={joinClasses("kapiuara-menubtn", className)} style={wrapStyle}>

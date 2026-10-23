@@ -2,7 +2,7 @@ import { act, fireEvent, screen } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraField } from "../inputs/KapiuaraField";
 import { KapiuaraCommentComposer } from "./KapiuaraCommentComposer";
 
@@ -11,7 +11,7 @@ const submit = () => screen.getByRole("button", { name: "Comentar" });
 
 describe("KapiuaraCommentComposer (DOM)", () => {
   it("nombre accesible y atajo descripto; el botón arranca deshabilitado", async () => {
-    const { container } = renderSuave(<KapiuaraCommentComposer onSubmit={() => {}} />);
+    const { container } = renderKapiuara(<KapiuaraCommentComposer onSubmit={() => {}} />);
     expect(box()).toHaveAccessibleName("Comentario");
     expect(box()).toHaveAttribute("placeholder", "Escribe un comentario…");
     expect(box()).toHaveAccessibleDescription("Ctrl o ⌘ + Enter para enviar");
@@ -21,7 +21,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
 
   it("no controlado: envía el texto recortado, limpia y deja el foco en el textarea", async () => {
     const onSubmit = vi.fn();
-    const { user } = renderSuave(<KapiuaraCommentComposer onSubmit={onSubmit} />);
+    const { user } = renderKapiuara(<KapiuaraCommentComposer onSubmit={onSubmit} />);
     await user.type(box(), "  Hola  ");
     expect(submit()).toBeEnabled();
     await user.click(submit());
@@ -38,7 +38,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
         reject: () => {}
       };
       const onSubmit = vi.fn(() => new Promise<void>((resolve, reject) => (settle = { resolve, reject })));
-      const { user } = renderSuave(<KapiuaraCommentComposer onSubmit={onSubmit} />);
+      const { user } = renderKapiuara(<KapiuaraCommentComposer onSubmit={onSubmit} />);
       await user.type(box(), "Primero");
       await user.click(submit());
       expect(submit()).toBeDisabled();
@@ -68,7 +68,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
         return thenable;
       }
     } as PromiseLike<unknown>;
-    const { user } = renderSuave(<KapiuaraCommentComposer onSubmit={() => thenable} />);
+    const { user } = renderKapiuara(<KapiuaraCommentComposer onSubmit={() => thenable} />);
     await user.type(box(), "Listo");
     await user.click(submit());
     expect(submit()).toHaveAttribute("aria-busy", "true");
@@ -79,7 +79,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
 
   it("Ctrl+Enter y Cmd+Enter envían; Enter solo hace salto de línea; vacío no envía", async () => {
     const onSubmit = vi.fn();
-    const { user } = renderSuave(<KapiuaraCommentComposer onSubmit={onSubmit} />);
+    const { user } = renderKapiuara(<KapiuaraCommentComposer onSubmit={onSubmit} />);
     await user.click(box());
     await user.keyboard("{Control>}{Enter}{/Control}");
     expect(onSubmit).not.toHaveBeenCalled();
@@ -97,7 +97,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
       const [text, setText] = useState("Borrador");
       return <KapiuaraCommentComposer value={text} onChange={setText} onSubmit={onSubmit} />;
     };
-    const { user } = renderSuave(<Host />);
+    const { user } = renderKapiuara(<Host />);
     await user.type(box(), "!");
     expect(box()).toHaveValue("Borrador!");
     await user.click(submit());
@@ -107,7 +107,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
 
   it("`loading` y `disabled` bloquean el envío", () => {
     const onSubmit = vi.fn();
-    const { rerender } = renderSuave(
+    const { rerender } = renderKapiuara(
       <KapiuaraCommentComposer defaultValue="x" loading onSubmit={onSubmit} />
     );
     expect(submit()).toBeDisabled();
@@ -122,7 +122,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
   it("contrato de campo: name, onBlur, ref, invalid/required y etiqueta del KapiuaraField", async () => {
     const ref = createRef<HTMLTextAreaElement>();
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraField label="Observaciones" required>
         <KapiuaraCommentComposer ref={ref} name="obs" invalid onBlur={onBlur} onSubmit={() => {}} />
       </KapiuaraField>
@@ -138,7 +138,7 @@ describe("KapiuaraCommentComposer (DOM)", () => {
   });
 
   it("labels por prop y className/style al contenedor", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraCommentComposer
         onSubmit={() => {}}
         labels={{ submit: "Enviar", label: "Respuesta" }}

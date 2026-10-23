@@ -1,7 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAnnotation } from "./KapiuaraAnnotation";
 
 const native = { id: "an", className: "extra", style: { marginTop: 3 }, "data-testid": "an" } as const;
@@ -13,7 +13,7 @@ describe("KapiuaraAnnotation (DOM): passthrough en el término", () => {
     ["span (popover)", { popover: { body: "Detalle" } }],
     ["button (popover)", { popover: { body: "Detalle" }, onClick: () => {} }]
   ] as const)("%s recibe id/className/style/data-*", (_, extra) => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraAnnotation {...native} {...extra} info="Ayuda">
         CUIT
       </KapiuaraAnnotation>
@@ -26,7 +26,7 @@ describe("KapiuaraAnnotation (DOM): passthrough en el término", () => {
 
   it("el onMouseEnter del consumidor se llama y no rompe el hover del popover", async () => {
     const onMouseEnter = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraAnnotation data-testid="an" popover={{ body: "Detalle" }} info="x" onMouseEnter={onMouseEnter}>
         CUIT
       </KapiuaraAnnotation>
@@ -40,7 +40,7 @@ describe("KapiuaraAnnotation (DOM): passthrough en el término", () => {
     ["span", {}],
     ["button", { onClick: () => {} }]
   ] as const)("popover %s: suma el aria-describedby del consumidor al del popover", (_, extra) => {
-    renderSuave(
+    renderKapiuara(
       <>
         <span id="hint">Pista</span>
         <KapiuaraAnnotation
@@ -62,7 +62,7 @@ describe("KapiuaraAnnotation (DOM): passthrough en el término", () => {
   });
 
   it("aria-label nombra al término", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraAnnotation aria-label="Clave fiscal" info="Ayuda" onClick={() => {}}>
         CUIT
       </KapiuaraAnnotation>

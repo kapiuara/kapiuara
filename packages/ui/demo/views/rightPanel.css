@@ -1,5 +1,5 @@
 /* Demo "Panel derecho (plegable)": detalle de trámite con resumen a la derecha. */
-.kapiuara-suave {
+.kapiuara {
   .rpd__frame {
     display: flex;
     height: 560px;

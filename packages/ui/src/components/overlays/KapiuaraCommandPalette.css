@@ -1,5 +1,5 @@
 /* KapiuaraCommandPalette · panel flotante centrado sobre <dialog> nativo (top-layer). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-cmdk {
     box-sizing: border-box;
     width: min(640px, calc(100vw - 24px));
@@ -147,8 +147,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuara-cmdk,
-  .kapiuara-suave .kapiuara-cmdk::backdrop {
+  .kapiuara .kapiuara-cmdk,
+  .kapiuara .kapiuara-cmdk::backdrop {
     animation: none;
   }
 }

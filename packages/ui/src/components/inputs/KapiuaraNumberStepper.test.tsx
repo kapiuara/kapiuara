@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraNumberStepper, type KapiuaraNumberStepperProps } from "./KapiuaraNumberStepper";
 
 const Harness = ({
@@ -33,7 +33,7 @@ const spin = () => screen.getByRole("spinbutton", { name: "Cuotas" });
 
 describe("KapiuaraNumberStepper (DOM)", () => {
   it("es un spinbutton nombrado con valor y límites; los botones quedan fuera del tab", () => {
-    renderSuave(<Harness />);
+    renderKapiuara(<Harness />);
     expect(spin()).toHaveAttribute("aria-valuenow", "2");
     expect(spin()).toHaveAttribute("aria-valuemin", "1");
     expect(spin()).toHaveAttribute("aria-valuemax", "5");
@@ -43,7 +43,7 @@ describe("KapiuaraNumberStepper (DOM)", () => {
 
   it("flechas Arriba/Abajo pasan de a un paso y respetan los límites", async () => {
     const onValue = vi.fn();
-    const { user } = renderSuave(<Harness initial={4} onValue={onValue} />);
+    const { user } = renderKapiuara(<Harness initial={4} onValue={onValue} />);
     await user.click(spin());
     await user.keyboard("{ArrowUp}");
     expect(spin()).toHaveAttribute("aria-valuenow", "5");
@@ -56,7 +56,7 @@ describe("KapiuaraNumberStepper (DOM)", () => {
   });
 
   it("los botones − / + pasan de a un paso y se deshabilitan en el mínimo", async () => {
-    const { user } = renderSuave(<Harness initial={2} />);
+    const { user } = renderKapiuara(<Harness initial={2} />);
     await user.click(screen.getByRole("button", { name: "Disminuir" }));
     expect(spin()).toHaveValue("1");
     expect(screen.getByRole("button", { name: "Disminuir" })).toBeDisabled();
@@ -66,7 +66,7 @@ describe("KapiuaraNumberStepper (DOM)", () => {
 
   it("el texto libre se confirma acotado al salir o con Enter; basura vuelve al valor", async () => {
     const onValue = vi.fn();
-    const { user } = renderSuave(<Harness onValue={onValue} />);
+    const { user } = renderKapiuara(<Harness onValue={onValue} />);
     await user.clear(spin());
     await user.type(spin(), "9{Enter}");
     expect(onValue).toHaveBeenLastCalledWith(5);
@@ -79,14 +79,14 @@ describe("KapiuaraNumberStepper (DOM)", () => {
   });
 
   it("status=err marca aria-invalid; disabled deshabilita todo", () => {
-    renderSuave(<Harness status="err" disabled />);
+    renderKapiuara(<Harness status="err" disabled />);
     expect(spin()).toHaveAttribute("aria-invalid", "true");
     expect(spin()).toBeDisabled();
     expect(screen.getByRole("button", { name: "Aumentar" })).toBeDisabled();
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<Harness help="Entre 1 y 5" />);
+    const { container } = renderKapiuara(<Harness help="Entre 1 y 5" />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

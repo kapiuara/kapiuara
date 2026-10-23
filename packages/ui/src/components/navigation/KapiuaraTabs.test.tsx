@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTabPanel, KapiuaraTabs } from "./KapiuaraTabs";
 
 const tabs = [
@@ -32,14 +32,14 @@ const WithPanels = () => {
 
 describe("KapiuaraTabs (DOM)", () => {
   it("tablist nombrado con la pestaña activa seleccionada", () => {
-    renderSuave(<Owner />);
+    renderKapiuara(<Owner />);
     expect(screen.getByRole("tablist", { name: "Secciones" })).toBeInTheDocument();
     expect(screen.getByRole("tab", { name: "Datos" })).toHaveAttribute("aria-selected", "true");
     expect(screen.getByRole("tab", { name: "Notas" })).toHaveAttribute("aria-selected", "false");
   });
 
   it("roving tabindex: sólo la activa entra al orden de tabulación", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     expect(screen.getByRole("tab", { name: "Datos" })).toHaveAttribute("tabindex", "0");
     expect(screen.getByRole("tab", { name: "Notas" })).toHaveAttribute("tabindex", "-1");
     await user.tab();
@@ -47,7 +47,7 @@ describe("KapiuaraTabs (DOM)", () => {
   });
 
   it("las flechas (con vuelta), Home y End mueven selección y foco", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await user.tab();
     await user.keyboard("{ArrowRight}");
     const notas = screen.getByRole("tab", { name: "Notas" });
@@ -66,20 +66,20 @@ describe("KapiuaraTabs (DOM)", () => {
   });
 
   it("click selecciona", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await user.click(screen.getByRole("tab", { name: "Documentos" }));
     expect(screen.getByRole("tab", { name: "Documentos" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("cada tab tiene un id estable y, sin paneles, no apunta a ids inexistentes", () => {
-    renderSuave(<Owner />);
+    renderKapiuara(<Owner />);
     const datos = screen.getByRole("tab", { name: "Datos" });
     expect(datos.id).not.toBe("");
     expect(datos).not.toHaveAttribute("aria-controls");
   });
 
   it("cada tab apunta a su tabpanel con aria-controls y el panel lo referencia con aria-labelledby", async () => {
-    const { user, container } = renderSuave(<WithPanels />);
+    const { user, container } = renderKapiuara(<WithPanels />);
     const datos = screen.getByRole("tab", { name: "Datos" });
     const panel = screen.getByRole("tabpanel", { name: "Datos" });
     expect(datos).toHaveAttribute("id", "sec-tab-datos");
@@ -102,7 +102,7 @@ describe("KapiuaraTabs (DOM)", () => {
       { id: "docs", label: "Documentos", count: 3 },
       { id: "vacio", label: "Pendientes", count: 0 }
     ];
-    const { container, user } = renderSuave(
+    const { container, user } = renderKapiuara(
       <KapiuaraTabs tabs={counted} value="datos" onChange={() => {}} aria-label="Secciones" />
     );
     const docs = screen.getByRole("tab", { name: "Documentos 3" });
@@ -117,7 +117,7 @@ describe("KapiuaraTabs (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<Owner />);
+    const { container } = renderKapiuara(<Owner />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

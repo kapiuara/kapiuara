@@ -1,6 +1,6 @@
-/* KapiuaraSelect · combobox nativo. Tokens locales + estilos del control y del menú (portaleado a .kapiuara-suave,
+/* KapiuaraSelect · combobox nativo. Tokens locales + estilos del control y del menú (portaleado a .kapiuara,
    así que las mismas variables resuelven en ambos). */
-.kapiuara-suave {
+.kapiuara {
   --kapiuara-select-ring: var(--kapiuara-ring);
   --kapiuara-select-menu-shadow: var(--kapiuara-shadow-menu);
   --kapiuara-select-on-primary: var(--kapiuara-primary-fg);
@@ -298,11 +298,11 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuarasel,
-  .kapiuara-suave .kapiuarasel__caret {
+  .kapiuara .kapiuarasel,
+  .kapiuara .kapiuarasel__caret {
     transition: none;
   }
-  .kapiuara-suave .kapiuarasel__menu {
+  .kapiuara .kapiuarasel__menu {
     animation: none;
   }
 }

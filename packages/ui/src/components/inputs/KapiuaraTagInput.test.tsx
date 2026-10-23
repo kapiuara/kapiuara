@@ -2,7 +2,7 @@ import { fireEvent, screen } from "@testing-library/react";
 import { createRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraField } from "./KapiuaraField";
 import { KapiuaraTagInput, type KapiuaraTagInputProps } from "./KapiuaraTagInput";
 
@@ -30,7 +30,7 @@ const isEmail = (t: string) => (t.includes("@") ? null : "Ingresa un correo vál
 describe("KapiuaraTagInput (DOM)", () => {
   it("commits with Enter and comma, and has no axe violations", async () => {
     const onChange = vi.fn();
-    const { user, container } = renderSuave(<Controlled onChange={onChange} />);
+    const { user, container } = renderKapiuara(<Controlled onChange={onChange} />);
     await user.type(input(), "ana@x.com{Enter}beto@x.com,");
     expect(onChange).toHaveBeenLastCalledWith(["ana@x.com", "beto@x.com"]);
     expect(chips()).toEqual(["ana@x.com", "beto@x.com"]);
@@ -39,7 +39,7 @@ describe("KapiuaraTagInput (DOM)", () => {
   });
 
   it("paste splits on commas and newlines", async () => {
-    const { user } = renderSuave(<Controlled />);
+    const { user } = renderKapiuara(<Controlled />);
     await user.click(input());
     await user.paste("a@x.com, b@x.com\nc@x.com");
     expect(chips()).toEqual(["a@x.com", "b@x.com", "c@x.com"]);
@@ -47,7 +47,7 @@ describe("KapiuaraTagInput (DOM)", () => {
   });
 
   it("Backspace on an empty input removes the last tag", async () => {
-    const { user } = renderSuave(<Controlled initial={["a", "b"]} />);
+    const { user } = renderKapiuara(<Controlled initial={["a", "b"]} />);
     await user.click(input());
     await user.keyboard("{Backspace}");
     expect(chips()).toEqual(["a"]);
@@ -56,7 +56,7 @@ describe("KapiuaraTagInput (DOM)", () => {
   });
 
   it("each chip has a remove button named after its tag; removing returns focus to the input", async () => {
-    const { user } = renderSuave(<Controlled initial={["ana@x.com", "beto@x.com"]} />);
+    const { user } = renderKapiuara(<Controlled initial={["ana@x.com", "beto@x.com"]} />);
     await user.click(screen.getByRole("button", { name: "Quitar ana@x.com" }));
     expect(chips()).toEqual(["beto@x.com"]);
     expect(input()).toHaveFocus();
@@ -64,7 +64,7 @@ describe("KapiuaraTagInput (DOM)", () => {
 
   it("an invalid tag shows the validate message, stays in the input and is not committed", async () => {
     const onChange = vi.fn();
-    const { user, container } = renderSuave(<Controlled validate={isEmail} onChange={onChange} />);
+    const { user, container } = renderKapiuara(<Controlled validate={isEmail} onChange={onChange} />);
     await user.type(input(), "nope{Enter}");
     expect(onChange).not.toHaveBeenCalled();
     expect(input()).toHaveValue("nope");
@@ -78,7 +78,7 @@ describe("KapiuaraTagInput (DOM)", () => {
   });
 
   it("duplicates (case-insensitive) and maxTags are rejected with a message", async () => {
-    const { user } = renderSuave(<Controlled initial={["Ana"]} maxTags={2} />);
+    const { user } = renderKapiuara(<Controlled initial={["Ana"]} maxTags={2} />);
     await user.type(input(), "ana{Enter}");
     expect(screen.getByRole("alert")).toHaveTextContent("Ya está en la lista");
     await user.clear(input());
@@ -89,7 +89,7 @@ describe("KapiuaraTagInput (DOM)", () => {
 
   it("field contract: name renders one hidden input per value; onBlur fires only when focus leaves", async () => {
     const onBlur = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <form>
         <Controlled name="emails" initial={["a@x.com", "b@x.com"]} onBlur={onBlur} />
         <button type="button">Otro</button>
@@ -110,7 +110,7 @@ describe("KapiuaraTagInput (DOM)", () => {
 
   it("ref points to the text input; KapiuaraField names, describes and marks it invalid/required", async () => {
     const ref = createRef<HTMLInputElement>();
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraField label="Correos" help="Separa con coma" status="err" required>
         <KapiuaraTagInput ref={ref} defaultValue={["a@x.com"]} />
       </KapiuaraField>
@@ -124,7 +124,7 @@ describe("KapiuaraTagInput (DOM)", () => {
   });
 
   it("invalid/required props without a field; passthrough on the wrapper; labels override the copy", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraTagInput
         aria-label="Códigos"
         invalid
@@ -145,7 +145,7 @@ describe("KapiuaraTagInput (DOM)", () => {
   });
 
   it("disabled: no typing, no remove buttons, still submits nothing extra", () => {
-    renderSuave(<KapiuaraTagInput aria-label="Correos" disabled defaultValue={["a"]} />);
+    renderKapiuara(<KapiuaraTagInput aria-label="Correos" disabled defaultValue={["a"]} />);
     expect(input()).toBeDisabled();
     expect(screen.queryByRole("button")).toBeNull();
     fireEvent.keyDown(input(), { key: "Backspace" });
@@ -154,7 +154,7 @@ describe("KapiuaraTagInput (DOM)", () => {
 
   it("uncontrolled: adds and removes tags on its own and reports each change", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraTagInput aria-label="Códigos" defaultValue={["A1"]} onChange={onChange} />
     );
     await user.type(input(), "B2{Enter}");

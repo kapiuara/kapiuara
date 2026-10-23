@@ -1,7 +1,7 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraDialogHost } from "./KapiuaraDialogHost";
 import {
   kapiuaraAlert,
@@ -15,7 +15,7 @@ import {
 // Cada test usa un store propio: nada queda pendiente en el global entre tests.
 const setup = () => {
   const store = createDialogStore();
-  const view = renderSuave(<KapiuaraDialogHost store={store} />);
+  const view = renderKapiuara(<KapiuaraDialogHost store={store} />);
   return { store, ...view };
 };
 
@@ -179,7 +179,7 @@ describe("KapiuaraDialogHost (DOM)", () => {
     try {
       const store = createDialogStore();
       void store.alert({ title: "Temprano" });
-      renderSuave(<KapiuaraDialogHost store={store} />);
+      renderKapiuara(<KapiuaraDialogHost store={store} />);
       expect(screen.getByRole("dialog", { name: "Temprano" })).toBeInTheDocument();
       // El host se suscribió antes del chequeo diferido: no hay aviso falso.
       await new Promise((r) => setTimeout(r, 0));
@@ -207,7 +207,7 @@ describe("KapiuaraDialogHost (DOM)", () => {
 
   it("labels cambia el botón de los avisos y el mensaje de carga por defecto", async () => {
     const store = createDialogStore();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraDialogHost store={store} labels={{ accept: "Entendido", loading: "Un momento…" }} />
     );
     act(() => {
@@ -245,7 +245,7 @@ describe("KapiuaraDialogHost con el store global (API pública)", () => {
   });
 
   it("kapiuaraConfirm se muestra en el host sin store y resuelve true al confirmar", async () => {
-    const { user } = renderSuave(<KapiuaraDialogHost />);
+    const { user } = renderKapiuara(<KapiuaraDialogHost />);
     let result!: Promise<boolean>;
     act(() => {
       result = kapiuaraConfirm({ title: "¿Archivar?", variant: "warning" });
@@ -256,7 +256,7 @@ describe("KapiuaraDialogHost con el store global (API pública)", () => {
   });
 
   it("kapiuaraLoading.run muestra la carga mientras corre la tarea y la cierra al terminar", async () => {
-    renderSuave(<KapiuaraDialogHost />);
+    renderKapiuara(<KapiuaraDialogHost />);
     let finish: (v: string) => void = () => {};
     let result!: Promise<string>;
     act(() => {
@@ -272,7 +272,7 @@ describe("KapiuaraDialogHost con el store global (API pública)", () => {
   });
 
   it("kapiuaraCloseDialogs cierra el diálogo visible, vacía la cola y cierra las cargas", async () => {
-    renderSuave(<KapiuaraDialogHost />);
+    renderKapiuara(<KapiuaraDialogHost />);
     let first!: Promise<boolean>;
     let second!: Promise<void>;
     act(() => {

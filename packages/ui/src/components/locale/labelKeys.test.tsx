@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraAccessCard } from "../layout/KapiuaraAccessCard";
 import { KapiuaraRail } from "../layout/KapiuaraRail";
 import { KapiuaraContextPanel } from "../navigation/KapiuaraContextPanel";
@@ -25,7 +25,7 @@ const EN: KapiuaraLabelOverrides = {
 };
 
 const inEn = (node: ReactNode) =>
-  renderSuave(
+  renderKapiuara(
     <KapiuaraLocaleProvider locale="en" labels={EN}>
       {node}
     </KapiuaraLocaleProvider>
@@ -55,7 +55,7 @@ describe("shared `link` key: the new-tab hint", () => {
   ];
 
   it.each(cases)("%s: Spanish default, provider override, prop wins", (_name, render) => {
-    const { unmount } = renderSuave(render());
+    const { unmount } = renderKapiuara(render());
     expect(screen.getByText(/\(se abre en una pestaña nueva\)/)).toBeInTheDocument();
     unmount();
 
@@ -86,14 +86,14 @@ describe("components with new label keys", () => {
   });
 
   it("KapiuaraWizard: Spanish defaults without provider", () => {
-    renderSuave(<KapiuaraWizard steps={steps} />);
+    renderKapiuara(<KapiuaraWizard steps={steps} />);
     expect(screen.getByRole("button", { name: "Cancelar" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Siguiente/ })).toBeInTheDocument();
   });
 
   it("KapiuaraWizard: back and finish from the provider; backLabel/finishLabel win", async () => {
     const EN_WZ: KapiuaraLabelOverrides = { wizard: { back: "Back", finish: "Finish", next: "Next" } };
-    const first = renderSuave(
+    const first = renderKapiuara(
       <KapiuaraLocaleProvider labels={EN_WZ}>
         <KapiuaraWizard steps={steps} />
       </KapiuaraLocaleProvider>
@@ -103,7 +103,7 @@ describe("components with new label keys", () => {
     expect(screen.getByRole("button", { name: "Finish" })).toBeInTheDocument();
     first.unmount();
 
-    const second = renderSuave(
+    const second = renderKapiuara(
       <KapiuaraLocaleProvider labels={EN_WZ}>
         <KapiuaraWizard steps={steps} defaultStep={1} backLabel="Volver" finishLabel="Listo" />
       </KapiuaraLocaleProvider>
@@ -114,7 +114,7 @@ describe("components with new label keys", () => {
   });
 
   it("KapiuaraWizard: an explicit null label renders nothing (no fallback to labels)", () => {
-    const { container, unmount } = renderSuave(
+    const { container, unmount } = renderKapiuara(
       <KapiuaraWizard steps={steps} nextLabel={null} cancelLabel={null} />
     );
     const [cancel, next] = Array.from(container.querySelectorAll(".kapiuara-wz__nav button"));
@@ -122,7 +122,7 @@ describe("components with new label keys", () => {
     expect(next).toHaveTextContent(/^$/);
     unmount();
 
-    const last = renderSuave(
+    const last = renderKapiuara(
       <KapiuaraWizard steps={steps} defaultStep={1} backLabel={null} finishLabel={null} />
     );
     expect(last.container.querySelector(".kapiuara-wz__nav")).toHaveTextContent(/^$/);
@@ -146,12 +146,12 @@ describe("components with new label keys", () => {
   });
 
   it("KapiuaraRating: Spanish default", () => {
-    renderSuave(<KapiuaraRating value={3} />);
+    renderKapiuara(<KapiuaraRating value={3} />);
     expect(screen.getByRole("img", { name: "Calificación: 3 de 5" })).toBeInTheDocument();
   });
 
   it("KapiuaraCuitInput: invalid message from the provider; `invalidMessage` wins; neutral default", () => {
-    const first = renderSuave(<KapiuaraCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
+    const first = renderKapiuara(<KapiuaraCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
     expect(screen.getByText("CUIT inválido: revisa el dígito verificador")).toBeInTheDocument();
     first.unmount();
     const en = inEn(<KapiuaraCuitInput label="CUIT" defaultValue={BAD_CUIT} />);
@@ -172,7 +172,7 @@ describe("components with new label keys", () => {
 
 describe("neutral Spanish defaults (no voseo)", () => {
   it("KapiuaraFileUpload", () => {
-    renderSuave(<KapiuaraFileUpload onChange={() => {}} />);
+    renderKapiuara(<KapiuaraFileUpload onChange={() => {}} />);
     expect(screen.getByText(/Arrastra archivos o/)).toBeInTheDocument();
     expect(screen.getByText("elige")).toBeInTheDocument();
   });

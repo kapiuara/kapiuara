@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraWizard, type KapiuaraWizardStep } from "./KapiuaraWizard";
 
 const makeSteps = (validate?: () => boolean): KapiuaraWizardStep[] => [
@@ -15,7 +15,7 @@ const stepButton = (name: string) => screen.getByRole("button", { name: new RegE
 describe("KapiuaraWizard (DOM)", () => {
   it("marca el paso actual con aria-current=step y el primer paso ofrece Cancelar", async () => {
     const onCancel = vi.fn();
-    const { user } = renderSuave(<KapiuaraWizard steps={makeSteps()} onCancel={onCancel} />);
+    const { user } = renderKapiuara(<KapiuaraWizard steps={makeSteps()} onCancel={onCancel} />);
     expect(stepButton("Datos")).toHaveAttribute("aria-current", "step");
     expect(stepButton("Domicilio")).not.toHaveAttribute("aria-current");
     expect(screen.getByText("Paso datos")).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe("KapiuaraWizard (DOM)", () => {
   it("Siguiente avanza, Atrás retrocede y el último paso termina con Finalizar", async () => {
     const onFinish = vi.fn();
     const onStepChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraWizard steps={makeSteps()} onFinish={onFinish} onStepChange={onStepChange} />
     );
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
@@ -43,7 +43,7 @@ describe("KapiuaraWizard (DOM)", () => {
 
   it("validate() en false bloquea el avance", async () => {
     const validate = vi.fn(() => false);
-    const { user } = renderSuave(<KapiuaraWizard steps={makeSteps(validate)} />);
+    const { user } = renderKapiuara(<KapiuaraWizard steps={makeSteps(validate)} />);
     await user.click(screen.getByRole("button", { name: "Siguiente" }));
     expect(validate).toHaveBeenCalledTimes(1);
     expect(stepButton("Datos")).toHaveAttribute("aria-current", "step");
@@ -51,7 +51,7 @@ describe("KapiuaraWizard (DOM)", () => {
 
   it("por click sólo se salta hacia atrás, nunca adelante", async () => {
     const onStepChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraWizard steps={makeSteps()} defaultStep={1} onStepChange={onStepChange} />
     );
     await user.click(stepButton("Confirmar"));
@@ -63,7 +63,7 @@ describe("KapiuaraWizard (DOM)", () => {
 
   it("controlado: step manda y vertical también marca aria-current", async () => {
     const onStepChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraWizard steps={makeSteps()} step={2} orientation="vertical" onStepChange={onStepChange} />
     );
     expect(stepButton("Confirmar")).toHaveAttribute("aria-current", "step");
@@ -73,7 +73,7 @@ describe("KapiuaraWizard (DOM)", () => {
   });
 
   it("no tiene violaciones de axe (horizontal y vertical)", async () => {
-    const { container, rerender } = renderSuave(<KapiuaraWizard steps={makeSteps()} defaultStep={1} />);
+    const { container, rerender } = renderKapiuara(<KapiuaraWizard steps={makeSteps()} defaultStep={1} />);
     expect(await axe(container)).toHaveNoViolations();
     rerender(<KapiuaraWizard steps={makeSteps()} defaultStep={1} orientation="vertical" />);
     expect(await axe(container)).toHaveNoViolations();

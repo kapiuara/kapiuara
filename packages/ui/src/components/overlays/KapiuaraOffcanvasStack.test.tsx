@@ -1,7 +1,7 @@
 import { screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import {
   KapiuaraOffcanvasStack,
   useKapiuaraOffcanvasPanel,
@@ -56,7 +56,7 @@ const App = ({
 };
 
 const setup = (props: Parameters<typeof App>[0] = {}) =>
-  renderSuave(
+  renderKapiuara(
     <KapiuaraOffcanvasStack>
       <App {...props} />
     </KapiuaraOffcanvasStack>
@@ -127,7 +127,7 @@ describe("KapiuaraOffcanvasStack (DOM)", () => {
 
   it("useKapiuaraOffcanvasStack fuera del provider tira un error claro", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
-    expect(() => renderSuave(<App />)).toThrow(/falta <KapiuaraOffcanvasStack>/);
+    expect(() => renderKapiuara(<App />)).toThrow(/falta <KapiuaraOffcanvasStack>/);
     spy.mockRestore();
   });
 

@@ -1,5 +1,5 @@
 /* KapiuaraNavBadge · geometría del badge de navegación; color y tono salen de .kapiuara-badge (display.css). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-badge.kapiuara-navbadge {
     flex: none;
     justify-content: center;

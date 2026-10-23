@@ -1,7 +1,7 @@
 /* KapiuaraInputGroup · varios controles como UNA caja: el grupo lleva borde, radio (sólo esquinas externas,
    vía overflow) y anillo de foco (:focus-within); los segmentos van sin borde ni sombra propios y se
    separan con una línea. Misma escala de alto (--kapiuara-ctl-h*) y tokens que .kapiuara-input / .kapiuarasel. */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-inputgroup {
     --kapiuara-inputgroup-h: var(--kapiuara-ctl-h);
     --kapiuara-inputgroup-pad: 12px;

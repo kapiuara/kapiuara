@@ -279,7 +279,7 @@ X y Cancelar llaman a `onClose`; es requerido donde el usuario puede cerrar). Lo
   propios): `KapiuaraPagination` (en el `<nav>`; `aria-label` gana sobre `labels.nav`), `KapiuaraTableFilter` y
   `KapiuaraFacetedSearch` (en la región `role="search"`; el `onMouseDown` del consumidor se encadena),
   `KapiuaraField` (en el contenedor), `KapiuaraPageHeader` (en el `<header>`) y `KapiuaraShell` (en la raíz
-  `.kapiuara-suave`; las variables del tema ganan sobre `style`).
+  `.kapiuara`; las variables del tema ganan sobre `style`).
 - `KapiuaraFileUpload`: nueva prop `style` en el envoltorio (como `className`); `id` sigue siendo el de la
   zona enfocable, así que el passthrough de la raíz no lo incluye.
 - `KapiuaraOffcanvas` (y `KapiuaraCanvasForm`, que lo envuelve): `style` e `id` (`KapiuaraRootProps`) en el
@@ -360,7 +360,7 @@ X y Cancelar llaman a `onClose`; es requerido donde el usuario puede cerrar). Lo
 
 ### Agregado: entrada CSS con capa (opt-in, sin ruptura)
 
-- `@kapiuara/ui/styles.layered.css` (`dist/suave.layered.css`): todo `suave.css` dentro de `@layer kapiuara`
+- `@kapiuara/ui/styles.layered.css` (`dist/kapiuara.layered.css`): todo `kapiuara.css` dentro de `@layer kapiuara`
   (`@charset`/`@import` quedan fuera de la capa), generado en `build` por `scripts/layer-css.mjs` (transformación pura y testeada en
   `scripts/layerCss.mjs`).
   Las reglas sin capa del host le ganan sin importar la especificidad, y los `!important` se invierten

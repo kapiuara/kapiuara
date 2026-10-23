@@ -1,10 +1,10 @@
 /* ========================================================================
    Shell de layout (KapiuaraShell / KapiuaraRail / KapiuaraContextSlot / KapiuaraContent) + responsive.
-   Todo scopeado bajo .kapiuara-suave. Rail y panel son OPCIONALES: el shell es un
+   Todo scopeado bajo .kapiuara. Rail y panel son OPCIONALES: el shell es un
    flex-row [rail?][panel?][content]; sin rail/panel sólo queda el contenido.
    Breakpoint móvil: 768px (ver también SHELL_MOBILE_QUERY en el código).
    ======================================================================== */
-.kapiuara-suave {
+.kapiuara {
   height: 100vh;
   height: 100dvh;
   width: 100%;

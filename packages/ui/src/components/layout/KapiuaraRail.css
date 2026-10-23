@@ -1,5 +1,5 @@
-/* KapiuaraRail · extras para ítems enlace (base en styles/suave.css y shell.css). */
-.kapiuara-suave {
+/* KapiuaraRail · extras para ítems enlace (base en styles/kapiuara.css y shell.css). */
+.kapiuara {
   .kapiuara-rail__item--link {
     position: relative;
     text-decoration: none;
@@ -22,7 +22,7 @@
 }
 
 /* Separador entre grupos + variante compact (sólo ícono, tooltip al hover/foco). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-rail__sep {
     flex: none;
     width: 32px;
@@ -70,7 +70,7 @@
 }
 
 /* Píldora activa deslizante + feedback de press. Los ítems quedan por encima (z-index 1). */
-.kapiuara-suave {
+.kapiuara {
   .kapiuara-rail {
     position: relative;
   }
@@ -78,7 +78,7 @@
     position: relative;
     z-index: 1;
   }
-  /* Geometría, visibilidad y transición: regla compartida del indicador en suave.css. */
+  /* Geometría, visibilidad y transición: regla compartida del indicador en kapiuara.css. */
   .kapiuara-rail__indicator {
     border-radius: var(--kapiuara-radius-lg);
     background: var(--kapiuara-primary-soft);

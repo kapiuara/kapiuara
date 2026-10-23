@@ -1,12 +1,12 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraBreadcrumb } from "./KapiuaraBreadcrumb";
 
 describe("KapiuaraBreadcrumb (DOM)", () => {
   const setup = (onHome = vi.fn()) => {
-    const utils = renderSuave(
+    const utils = renderKapiuara(
       <KapiuaraBreadcrumb
         items={[{ label: "Inicio", onClick: onHome }, { label: "Personas" }, { label: "Ana Pérez" }]}
       />
@@ -41,7 +41,7 @@ describe("KapiuaraBreadcrumb (DOM)", () => {
   });
 
   it("aria-label nativo gana sobre el default", () => {
-    renderSuave(<KapiuaraBreadcrumb aria-label="Migas" items={[{ label: "Inicio" }]} />);
+    renderKapiuara(<KapiuaraBreadcrumb aria-label="Migas" items={[{ label: "Inicio" }]} />);
     expect(screen.getByRole("navigation", { name: "Migas" })).toBeInTheDocument();
   });
 

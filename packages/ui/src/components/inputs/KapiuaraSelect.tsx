@@ -15,7 +15,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { Check, ChevronDown, X } from "lucide-react";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import {
   displayLabel,
   filterOptions,
@@ -171,7 +171,7 @@ export const selectClasses = ({
     .join(" ");
 
 /**
- * Select de Suave: combobox ARIA nativo (sin dependencias). Menú portaleado a `.kapiuara-suave`
+ * Select de Suave: combobox ARIA nativo (sin dependencias). Menú portaleado a `.kapiuara`
  * (escapa tablas/overflow), búsqueda sin acentos, teclado completo, grupos y múltiple con chips.
  */
 export type KapiuaraSelectLabels = {
@@ -683,7 +683,7 @@ export const KapiuaraSelect = <T = unknown, V extends string = string>(props: Ka
     onBlur?.(event);
   };
 
-  const menuRoot = showMenu ? resolveSuaveRoot(wrapRef.current) : null;
+  const menuRoot = showMenu ? resolveKapiuaraRoot(wrapRef.current) : null;
 
   const renderItem = ({ option, index }: IndexedOption<T>) => {
     const isSelected = currentValues.includes(option.value);

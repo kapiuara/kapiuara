@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import "./feedback.css";
-import { useSuaveRoot } from "../../hooks/suaveRoot";
+import { useKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import {
   filterAvailableSteps,
   highlightBox,
@@ -63,7 +63,7 @@ export const KapiuaraTour = ({
   id
 }: KapiuaraTourProps) => {
   const l = useLabels("tour", DEFAULT_LABELS, labels);
-  const root = useSuaveRoot();
+  const root = useKapiuaraRoot();
   const [active, setActive] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);

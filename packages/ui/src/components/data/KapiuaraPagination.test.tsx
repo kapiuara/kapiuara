@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraPagination } from "./KapiuaraPagination";
 
 const Harness = ({
@@ -36,7 +36,7 @@ const Harness = ({
 
 describe("KapiuaraPagination (DOM)", () => {
   it("es un nav nombrado con el rango y la página actual", () => {
-    renderSuave(<Harness />);
+    renderKapiuara(<Harness />);
     const nav = screen.getByRole("navigation", { name: "Paginación" });
     expect(nav).toHaveTextContent("1–10 de 42");
     expect(nav).toHaveTextContent("1 / 5");
@@ -46,7 +46,7 @@ describe("KapiuaraPagination (DOM)", () => {
 
   it("siguiente/anterior cambian la página y se deshabilitan en los extremos", async () => {
     const onPageChange = vi.fn();
-    const { user } = renderSuave(<Harness initialPage={4} onPageChange={onPageChange} />);
+    const { user } = renderKapiuara(<Harness initialPage={4} onPageChange={onPageChange} />);
     await user.click(screen.getByRole("button", { name: "Página siguiente" }));
     expect(onPageChange).toHaveBeenLastCalledWith(5);
     expect(screen.getByRole("navigation")).toHaveTextContent("41–42 de 42");
@@ -57,7 +57,7 @@ describe("KapiuaraPagination (DOM)", () => {
 
   it("llegar a la última página con el teclado no pierde el foco; el botón inactivo ignora la activación", async () => {
     const onPageChange = vi.fn();
-    const { user } = renderSuave(<Harness initialPage={4} onPageChange={onPageChange} />);
+    const { user } = renderKapiuara(<Harness initialPage={4} onPageChange={onPageChange} />);
     const next = screen.getByRole("button", { name: "Página siguiente" });
     next.focus();
     await user.keyboard("{Enter}");
@@ -73,20 +73,20 @@ describe("KapiuaraPagination (DOM)", () => {
 
   it("en la primera página, Anterior es enfocable pero no retrocede", async () => {
     const onPageChange = vi.fn();
-    const { user } = renderSuave(<Harness onPageChange={onPageChange} />);
+    const { user } = renderKapiuara(<Harness onPageChange={onPageChange} />);
     await user.click(screen.getByRole("button", { name: "Página anterior" }));
     expect(onPageChange).not.toHaveBeenCalled();
   });
 
   it("una página fuera de rango se avisa con la página efectiva", () => {
     const onPageChange = vi.fn();
-    renderSuave(<KapiuaraPagination page={99} pageSize={10} total={42} onPageChange={onPageChange} />);
+    renderKapiuara(<KapiuaraPagination page={99} pageSize={10} total={42} onPageChange={onPageChange} />);
     expect(onPageChange).toHaveBeenCalledWith(5);
   });
 
   it("el selector de tamaño cambia el pageSize", async () => {
     const onPageSizeChange = vi.fn();
-    const { user } = renderSuave(<Harness onPageSizeChange={onPageSizeChange} />);
+    const { user } = renderKapiuara(<Harness onPageSizeChange={onPageSizeChange} />);
     await user.click(screen.getByRole("combobox", { name: "Filas por página" }));
     await user.click(screen.getByRole("option", { name: "25" }));
     expect(onPageSizeChange).toHaveBeenCalledWith(25);
@@ -94,14 +94,14 @@ describe("KapiuaraPagination (DOM)", () => {
   });
 
   it("sin onPageSizeChange no muestra el selector", () => {
-    renderSuave(
+    renderKapiuara(
       <KapiuaraPagination page={1} pageSize={10} total={42} onPageChange={() => {}} pageSizeOptions={[10]} />
     );
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
   });
 
   it("no tiene violaciones de axe (con un botón inactivo)", async () => {
-    const { container } = renderSuave(<Harness />);
+    const { container } = renderKapiuara(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });

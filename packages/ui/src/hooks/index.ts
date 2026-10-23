@@ -31,7 +31,7 @@ export type {
   UnsavedGuardLabels,
   UnsavedGuardOptions
 } from "./useUnsavedGuard";
-export { SUAVE_ROOT_SELECTOR, resolveSuaveRoot, useSuaveRoot } from "./suaveRoot";
+export { KAPIUARA_ROOT_SELECTOR, resolveKapiuaraRoot, useKapiuaraRoot } from "./kapiuaraRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
 export { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";

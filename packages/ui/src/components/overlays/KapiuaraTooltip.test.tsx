@@ -1,12 +1,12 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraTooltip } from "./KapiuaraTooltip";
 
 describe("KapiuaraTooltip (DOM)", () => {
   it("el disparador único queda descripto por el tooltip, sumando su aria-describedby previo", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <span id="hint">Atajo: E</span>
         <KapiuaraTooltip label="Editar">
@@ -22,13 +22,13 @@ describe("KapiuaraTooltip (DOM)", () => {
   });
 
   it("con contenido que no es un elemento único, el envoltorio lleva el aria-describedby", () => {
-    const { container } = renderSuave(<KapiuaraTooltip label="Ayuda">texto suelto</KapiuaraTooltip>);
+    const { container } = renderKapiuara(<KapiuaraTooltip label="Ayuda">texto suelto</KapiuaraTooltip>);
     const wrapper = container.querySelector(".kapiuara-tip");
     expect(wrapper).toHaveAttribute("aria-describedby", screen.getByRole("tooltip", { hidden: true }).id);
   });
 
   it("Escape lo descarta mientras tiene foco; al salir y volver se rearma", async () => {
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <>
         <KapiuaraTooltip label="Borrar">
           <button type="button" aria-label="Borrar" />
@@ -49,7 +49,7 @@ describe("KapiuaraTooltip (DOM)", () => {
   });
 
   it("hover con Escape descarta y mouseleave rearma", async () => {
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraTooltip label="Info">
         <button type="button" aria-label="Info" />
       </KapiuaraTooltip>
@@ -63,7 +63,7 @@ describe("KapiuaraTooltip (DOM)", () => {
   });
 
   it("data-side arranca en el lado preferido", () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraTooltip label="Arriba" prefer="top">
         <button type="button" aria-label="X" />
       </KapiuaraTooltip>
@@ -72,7 +72,7 @@ describe("KapiuaraTooltip (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraTooltip label="Editar">
         <button type="button" aria-label="Editar" />
       </KapiuaraTooltip>
@@ -81,7 +81,7 @@ describe("KapiuaraTooltip (DOM)", () => {
   });
 
   it("al abrir fija la burbuja en coordenadas de viewport (no la recorta un contenedor con overflow)", () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <div style={{ overflow: "hidden", width: 40 }}>
         <KapiuaraTooltip label="Mi trabajo">
           <button type="button" aria-label="Mi trabajo" />
@@ -142,7 +142,7 @@ describe("KapiuaraTooltip (DOM)", () => {
     };
 
     const renderTip = () => {
-      const { container } = renderSuave(
+      const { container } = renderKapiuara(
         <KapiuaraTooltip label="Mi trabajo">
           <button type="button" aria-label="Mi trabajo" />
         </KapiuaraTooltip>

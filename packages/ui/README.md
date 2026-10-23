@@ -1,22 +1,22 @@
 # @kapiuara/ui
 
 Design system **Suave**, extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
-CSS nativo propio scopeado bajo `.kapiuara-suave` (tokens como custom properties). Sin Radix / Bootstrap /
+CSS nativo propio scopeado bajo `.kapiuara` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
 > Paquete privado del monorepo `kapiuara`. `kapiuara` es un nombre provisorio que no se puede usar como marca definitiva (choca con Capy.ai y el scope `@kapiuara` ya está tomado en npm); el nombre/scope para publicar todavía no está decidido.
 
 ## Comandos
 
-| Comando                         | Qué hace                                                                                |
-| ------------------------------- | --------------------------------------------------------------------------------------- |
-| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@kapiuara/ui`           |
-| `pnpm build`                    | Build de la LIBRERÍA: un `.js` + `.d.ts` por módulo (`dist/index.js`), `dist/suave.css` |
-| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                            |
-| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                                         |
-| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                               |
-| `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                        |
-| `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                               |
+| Comando                         | Qué hace                                                                                   |
+| ------------------------------- | ------------------------------------------------------------------------------------------ |
+| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@kapiuara/ui`              |
+| `pnpm build`                    | Build de la LIBRERÍA: un `.js` + `.d.ts` por módulo (`dist/index.js`), `dist/kapiuara.css` |
+| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                               |
+| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                                            |
+| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                                  |
+| `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                           |
+| `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                                  |
 
 ### Regresión visual
 
@@ -44,7 +44,7 @@ niveles; `0` no es estable (el antialiasing varía entre corridas).
 ```
 src/components/{inputs,overlays,data,feedback,navigation,layout}/   # un index.ts por tema
 src/hooks/        # mecánicas: drag-scroll, click derecho global, tema, media query
-src/styles/       # suave.css (tokens + componentes), shell.css (shell + responsive), fonts.css
+src/styles/       # kapiuara.css (tokens + componentes), shell.css (shell + responsive), fonts.css
 src/index.ts      # barrel: re-exporta todo
 demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, views/
 ```
@@ -59,8 +59,8 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
   (p. ej. la posición `left/top` del menú contextual).
 - Componentes de comportamiento sobre `<dialog>` nativo cuando aplique.
 - Tests: lógica pura exportada (ej. `buttonClasses`), colocados como `Xxx.test.ts`.
-- Todo CSS nuevo va anidado bajo `.kapiuara-suave { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
-- Los overlays se montan DENTRO de `.kapiuara-suave` (hijos del `KapiuaraShell` o vía su prop `overlays`) para heredar tokens.
+- Todo CSS nuevo va anidado bajo `.kapiuara { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
+- Los overlays se montan DENTRO de `.kapiuara` (hijos del `KapiuaraShell` o vía su prop `overlays`) para heredar tokens.
 - Overlays controlados: `open` + `onClose()` (Escape, fondo, X y Cancelar piden cierre); paneles plegables:
   `collapsed`/`defaultCollapsed`/`onCollapsedChange`. Ej.: `<KapiuaraModal open={open} onClose={() => setOpen(false)}>…</KapiuaraModal>`.
 - `.kapiuara-row` ya existe (space-between); para filas con gap usá `.kapiuara-cluster`.
@@ -100,7 +100,7 @@ export type KapiuaraFooProps = {
 
 Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `KapiuaraSelect.css`, `overlays.css`,
 `KapiuaraOffcanvas.css`, `feedback.css`, `navigation.css`, `KapiuaraTable.css`, etc.) se emite en UN solo archivo:
-`dist/suave.css`, expuesto como `@kapiuara/ui/styles.css`. Se importa una vez en la app host:
+`dist/kapiuara.css`, expuesto como `@kapiuara/ui/styles.css`. Se importa una vez en la app host:
 
 ```ts
 import "@kapiuara/ui/styles.css";
@@ -108,7 +108,7 @@ import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib 
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
-extrae a `suave.css`; los `.js` de `dist/` no contienen imports de CSS.
+extrae a `kapiuara.css`; los `.js` de `dist/` no contienen imports de CSS.
 
 ## React Server Components
 
@@ -122,7 +122,7 @@ minificados en lugar de ~11 kB con el archivo único anterior.
 
 ## Shell composable (con y sin rail)
 
-`KapiuaraShell` es la raíz `.kapiuara-suave` (tema, acento, fuente, click derecho global) y compone
+`KapiuaraShell` es la raíz `.kapiuara` (tema, acento, fuente, click derecho global) y compone
 `[rail?] [panel?] <main.kapiuara-content>`. Rail y panel son props OPCIONALES e independientes.
 
 ```tsx
@@ -272,7 +272,7 @@ import {
   kapiuaraLoading
 } from "@kapiuara/ui";
 
-// Una vez, en la raíz de la app (dentro de `.kapiuara-suave`):
+// Una vez, en la raíz de la app (dentro de `.kapiuara`):
 <KapiuaraDialogHost />;
 
 const eliminar = async (persona: Persona) => {
@@ -580,7 +580,7 @@ useHotkey("/", () => ref.current?.focus());
 
 ## Tema y color de marca
 
-Todos los colores salen de tokens `--kapiuara-*` en `.kapiuara-suave`; el tema oscuro es `data-theme="dark"` en esa
+Todos los colores salen de tokens `--kapiuara-*` en `.kapiuara`; el tema oscuro es `data-theme="dark"` en esa
 raíz. Para usar el color de la marca alcanza con un solo token, `--kapiuara-primary`:
 
 ```tsx
@@ -589,7 +589,7 @@ setAccent("#0f766e");
 ```
 
 ```css
-.kapiuara-suave {
+.kapiuara {
   --kapiuara-primary: #0f766e;
 } /* o directo en CSS, sobre la misma raíz */
 ```
@@ -600,10 +600,10 @@ setAccent("#0f766e");
   pisarlos. Con el violeta por defecto se ven igual que antes.
 - `--kapiuara-primary-fg` (texto sobre el primario) no se deriva: si el acento es claro, pisalo con un color
   oscuro para mantener el contraste.
-- Los derivados se resuelven en `.kapiuara-suave`: redefinir `--kapiuara-primary` en un elemento interno no los
+- Los derivados se resuelven en `.kapiuara`: redefinir `--kapiuara-primary` en un elemento interno no los
   recolorea. El acento va en la raíz.
 - Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--kapiuara-primary` en
-  `.kapiuara-suave[data-theme="dark"]`.
+  `.kapiuara[data-theme="dark"]`.
 
 ## Preferencias guardadas (namespace)
 

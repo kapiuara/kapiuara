@@ -1,7 +1,7 @@
 import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraDateRangePicker, type KapiuaraDateRange } from "./KapiuaraDateRangePicker";
 
 // Keyboard on the grid, Escape and axe live in KapiuaraDatePicker.test.tsx; this file covers the rest.
@@ -44,7 +44,7 @@ const day = (name: string) => screen.getByRole("gridcell", { name });
 
 describe("KapiuaraDateRangePicker (DOM)", () => {
   it("el botón refleja aria-expanded y la pista anuncia qué punta se elige", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     expect(toggle()).toHaveAttribute("aria-expanded", "false");
     await user.click(toggle());
     expect(toggle()).toHaveAttribute("aria-expanded", "true");
@@ -55,7 +55,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
 
   it("con el mouse, dos clicks en cualquier orden forman el rango ordenado y cierran", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Owner onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner onChange={onChange} />);
     await user.click(toggle());
     await user.click(day("viernes 23 de octubre de 2026"));
     expect(onChange).not.toHaveBeenCalled();
@@ -69,7 +69,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
   it("cerrar con sólo el inicio elegido (click afuera) vuelve al último rango", async () => {
     const onChange = vi.fn();
     const initial = { from: new Date(2026, 9, 1), to: new Date(2026, 9, 5) };
-    const { user } = renderSuave(<Owner initial={initial} onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner initial={initial} onChange={onChange} />);
     await user.click(toggle());
     await user.click(day("martes 20 de octubre de 2026"));
     await user.click(screen.getByRole("button", { name: "Afuera" }));
@@ -80,7 +80,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
 
   it("tipear un rango lo emite al salir del campo; texto inválido vuelve al anterior", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Owner onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner onChange={onChange} />);
     await user.click(field());
     await user.keyboard("{Escape}");
     await user.type(field(), "0110202610102026");
@@ -97,7 +97,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
   it("Borrar vacía el rango y cierra", async () => {
     const onChange = vi.fn();
     const initial = { from: new Date(2026, 9, 1), to: new Date(2026, 9, 5) };
-    const { user } = renderSuave(<Owner initial={initial} onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner initial={initial} onChange={onChange} />);
     await user.click(toggle());
     await user.click(screen.getByRole("button", { name: "Borrar" }));
     expect(onChange).toHaveBeenCalledWith({ from: null, to: null });
@@ -106,7 +106,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
   });
 
   it("deshabilitado no abre", async () => {
-    const { user } = renderSuave(<Owner disabled />);
+    const { user } = renderKapiuara(<Owner disabled />);
     expect(field()).toBeDisabled();
     expect(toggle()).toBeDisabled();
     await user.click(toggle());

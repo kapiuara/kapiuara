@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
 import { axe } from "../../test/axe";
 import { setMediaMatches } from "../../test/matchMedia";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraContextPanel, KapiuaraContextSections } from "../navigation/KapiuaraContextPanel";
 import { KapiuaraPanelGroup } from "../navigation/KapiuaraPanelGroup";
 import { KapiuaraContextSlot } from "./KapiuaraContextSlot";
@@ -59,7 +59,7 @@ afterEach(() => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false })));
 
 describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
   it("plegado: tira de íconos; el nombre accesible conserva título y aviso, y el tooltip los muestra", async () => {
-    const { container } = renderSuave(<Panel />);
+    const { container } = renderKapiuara(<Panel />);
     expect(slot()).toHaveClass("is-collapsed", "is-mini");
     const item = screen.getByRole("button", { name: "Mi trabajo 22 esperando tu acción" });
     expect(item).toHaveClass("kapiuara-ctxitem--mini");
@@ -70,7 +70,7 @@ describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
   });
 
   it("sin ícono muestra la inicial; un reciente, sus iniciales", () => {
-    renderSuave(<Panel />);
+    renderKapiuara(<Panel />);
     expect(
       screen.getByRole("button", { name: "Urgentes" }).querySelector(".kapiuara-ctxitem__initial")
     ).toHaveTextContent("U");
@@ -82,7 +82,7 @@ describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
   it("clic en un ítem navega sin desplegar; la cabecera de un grupo despliega el panel y abre el grupo", async () => {
     const onItem = vi.fn();
     const onOpenChange = vi.fn();
-    const { user } = renderSuave(<Panel onItem={onItem} onOpenChange={onOpenChange} />);
+    const { user } = renderKapiuara(<Panel onItem={onItem} onOpenChange={onOpenChange} />);
     await user.click(screen.getByRole("button", { name: /Mi trabajo/ }));
     expect(onItem).toHaveBeenCalledTimes(1);
     expect(onOpenChange).not.toHaveBeenCalled();
@@ -91,7 +91,7 @@ describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
   });
 
   it("abierto, en modo hidden o en móvil, los ítems se dibujan normales", () => {
-    const { rerender } = renderSuave(<Panel open />);
+    const { rerender } = renderKapiuara(<Panel open />);
     expect(slot()).not.toHaveClass("is-mini");
     expect(screen.getByRole("button", { name: /Mi trabajo/ })).not.toHaveClass("kapiuara-ctxitem--mini");
     rerender(<Panel collapsedMode="hidden" />);
@@ -104,7 +104,7 @@ describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
   it("KapiuaraContextPanel plegado en mini: botón de desplegar arriba y los ítems como íconos; tocar uno selecciona", async () => {
     const onSelect = vi.fn();
     const onCollapsedChange = vi.fn();
-    const { user, rerender } = renderSuave(
+    const { user, rerender } = renderKapiuara(
       <KapiuaraContextPanel
         title="Personas"
         collapsed
@@ -135,7 +135,7 @@ describe('KapiuaraContextSlot collapsedMode="mini" (DOM)', () => {
 
   it("un ítem enlace en mini es un <a> que navega solo (no llama a onSelect, igual que desplegado)", async () => {
     const onSelect = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraContextSlot title="Sistemas" open={false} collapsedMode="mini">
         <KapiuaraContextSections
           onSelect={onSelect}

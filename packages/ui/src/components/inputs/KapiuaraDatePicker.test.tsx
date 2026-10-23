@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraLocaleProvider } from "../locale/KapiuaraLocaleProvider";
 import { KapiuaraDatePicker } from "./KapiuaraDatePicker";
 import { KapiuaraDateRangePicker, type KapiuaraDateRange } from "./KapiuaraDateRangePicker";
@@ -34,13 +34,13 @@ const Owner = ({
   );
 };
 
-const openWithButton = async (user: ReturnType<typeof renderSuave>["user"]) => {
+const openWithButton = async (user: ReturnType<typeof renderKapiuara>["user"]) => {
   await user.click(screen.getByRole("button", { name: "Abrir selector" }));
 };
 
 describe("KapiuaraDatePicker (DOM)", () => {
   it("grilla con semántica de grid, días con fecha completa, selección y hoy", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await openWithButton(user);
     const grid = screen.getByRole("grid", { name: "octubre 2026" });
     expect(within(grid).getAllByRole("row")).toHaveLength(7);
@@ -53,7 +53,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
   });
 
   it("al abrir con el botón enfoca el día elegido (roving tabindex)", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await openWithButton(user);
     const sel = screen.getByRole("gridcell", { name: "lunes 19 de octubre de 2026" });
     expect(sel).toHaveFocus();
@@ -65,13 +65,13 @@ describe("KapiuaraDatePicker (DOM)", () => {
   });
 
   it("sin valor, al abrir enfoca hoy", async () => {
-    const { user } = renderSuave(<Owner initial={null} />);
+    const { user } = renderKapiuara(<Owner initial={null} />);
     await openWithButton(user);
     expect(screen.getByRole("gridcell", { name: "miércoles 21 de octubre de 2026" })).toHaveFocus();
   });
 
   it("flechas, Home/End y PageUp/PageDown mueven el foco y cambian de mes en los bordes", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await openWithButton(user);
     await user.keyboard("{ArrowRight}");
     expect(screen.getByRole("gridcell", { name: "martes 20 de octubre de 2026" })).toHaveFocus();
@@ -94,7 +94,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
 
   it("Enter elige el día, cierra y devuelve el foco al campo sin reabrir", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Owner onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner onChange={onChange} />);
     await openWithButton(user);
     await user.keyboard("{ArrowRight}{Enter}");
     expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 20));
@@ -105,7 +105,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
 
   it("Espacio también elige", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Owner onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner onChange={onChange} />);
     await openWithButton(user);
     await user.keyboard("{ArrowLeft}[Space]");
     expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 9, 18));
@@ -113,7 +113,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
 
   it("Escape cierra sin cambiar el valor y devuelve el foco al campo", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<Owner onChange={onChange} />);
+    const { user } = renderKapiuara(<Owner onChange={onChange} />);
     await openWithButton(user);
     await user.keyboard("{ArrowRight}{Escape}");
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
@@ -122,7 +122,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
   });
 
   it("desde el campo, Flecha abajo abre y entra a la grilla", async () => {
-    const { user } = renderSuave(<Owner />);
+    const { user } = renderKapiuara(<Owner />);
     await user.click(screen.getByRole("textbox", { name: "Fecha" }));
     // Abrir por foco/click deja el foco en el campo para poder tipear.
     expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveFocus();
@@ -132,7 +132,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
 
   it("minuteStep reduce la columna de minutos y elegir uno arma la hora", async () => {
     const onChange = vi.fn();
-    const { user, container } = renderSuave(
+    const { user, container } = renderKapiuara(
       <KapiuaraDatePicker aria-label="Hora" mode="time" minuteStep={15} onChange={onChange} />
     );
     await openWithButton(user);
@@ -143,7 +143,7 @@ describe("KapiuaraDatePicker (DOM)", () => {
   });
 
   it("no tiene violaciones de axe con el calendario abierto", async () => {
-    const { user, container } = renderSuave(<Owner />);
+    const { user, container } = renderKapiuara(<Owner />);
     await openWithButton(user);
     expect(await axe(container)).toHaveNoViolations();
   });
@@ -166,7 +166,7 @@ const RangeOwner = ({ onChange }: { onChange?: (r: KapiuaraDateRange) => void })
 describe("KapiuaraDateRangePicker (DOM)", () => {
   it("comparte la grilla accesible: teclado para elegir inicio y fin", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<RangeOwner onChange={onChange} />);
+    const { user } = renderKapiuara(<RangeOwner onChange={onChange} />);
     await openWithButton(user);
     const today = screen.getByRole("gridcell", { name: "miércoles 21 de octubre de 2026" });
     expect(today).toHaveFocus();
@@ -179,7 +179,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
   });
 
   it("Escape cierra y devuelve el foco al campo", async () => {
-    const { user } = renderSuave(<RangeOwner />);
+    const { user } = renderKapiuara(<RangeOwner />);
     await openWithButton(user);
     await user.keyboard("{Escape}");
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
@@ -187,7 +187,7 @@ describe("KapiuaraDateRangePicker (DOM)", () => {
   });
 
   it("no tiene violaciones de axe con el calendario abierto", async () => {
-    const { user, container } = renderSuave(<RangeOwner />);
+    const { user, container } = renderKapiuara(<RangeOwner />);
     await openWithButton(user);
     await user.keyboard("{Enter}{ArrowRight}");
     expect(await axe(container)).toHaveNoViolations();
@@ -219,18 +219,18 @@ describe("Popover del date picker: da vuelta sin lugar abajo", () => {
 
   it("abajo con lugar: sin modificador", async () => {
     stubLayout(100);
-    const { user, container } = renderSuave(<Owner />);
+    const { user, container } = renderKapiuara(<Owner />);
     await openWithButton(user);
     expect(container.querySelector(".kapiuara-dp__pop")).not.toHaveClass("kapiuara-dp__pop--up");
   });
 
   it("pegado al borde inferior: abre hacia arriba (date y range)", async () => {
     stubLayout(window.innerHeight - 50);
-    const { user, container, unmount } = renderSuave(<Owner />);
+    const { user, container, unmount } = renderKapiuara(<Owner />);
     await openWithButton(user);
     expect(container.querySelector(".kapiuara-dp__pop")).toHaveClass("kapiuara-dp__pop--up");
     unmount();
-    const range = renderSuave(
+    const range = renderKapiuara(
       <KapiuaraDateRangePicker aria-label="Rango" value={{ from: null, to: null }} />
     );
     await range.user.click(screen.getByRole("button", { name: "Abrir selector" }));
@@ -244,22 +244,22 @@ describe("KapiuaraDatePicker (DOM): placeholder por defecto", () => {
     ["time", "hh:mm"],
     ["datetime", "dd/mm/aaaa hh:mm"]
   ] as const)("modo %s muestra %s", (mode, expected) => {
-    renderSuave(<KapiuaraDatePicker mode={mode} aria-label="Fecha" />);
+    renderKapiuara(<KapiuaraDatePicker mode={mode} aria-label="Fecha" />);
     expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", expected);
   });
 
   it("sin modo usa el de fecha; el placeholder propio gana", () => {
-    const { unmount } = renderSuave(<KapiuaraDatePicker aria-label="Fecha" />);
+    const { unmount } = renderKapiuara(<KapiuaraDatePicker aria-label="Fecha" />);
     expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", "dd/mm/aaaa");
     unmount();
-    renderSuave(<KapiuaraDatePicker aria-label="Fecha" placeholder="Elegí un día" />);
+    renderKapiuara(<KapiuaraDatePicker aria-label="Fecha" placeholder="Elegí un día" />);
     expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("placeholder", "Elegí un día");
   });
 });
 
 describe("KapiuaraDatePicker: locale del provider", () => {
   it("toma meses y días de Intl con el locale activo", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraLocaleProvider locale="en">
         <KapiuaraDatePicker value={new Date(2026, 9, 19)} onChange={() => {}} />
       </KapiuaraLocaleProvider>
@@ -273,7 +273,7 @@ describe("KapiuaraDatePicker: locale del provider", () => {
 
 describe("KapiuaraDateRangePicker: locale del provider", () => {
   it("toma meses, días y nombres de día de Intl con el locale activo", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraLocaleProvider locale="en">
         <RangeOwner />
       </KapiuaraLocaleProvider>

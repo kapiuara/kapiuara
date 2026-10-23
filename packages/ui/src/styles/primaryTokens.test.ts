@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 // Read from disk: vitest strips CSS imports (even ?raw) to an empty string.
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "suave.css"), "utf8");
+const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "kapiuara.css"), "utf8");
 
 /** Body of the first block whose selector is exactly `selector` (no nested braces in token blocks). */
 const block = (selector: string): string => {
@@ -27,8 +27,8 @@ const TINTED_SHADOWS = [
 
 describe("primary-derived tokens follow --kapiuara-primary", () => {
   it.each([
-    ["light", ".kapiuara-suave"],
-    ["dark", '.kapiuara-suave[data-theme="dark"]']
+    ["light", ".kapiuara"],
+    ["dark", '.kapiuara[data-theme="dark"]']
   ])("%s: ink/soft/border are color-mix of the primary", (_theme, selector) => {
     const body = block(selector);
     for (const name of DERIVED) {
@@ -39,7 +39,7 @@ describe("primary-derived tokens follow --kapiuara-primary", () => {
   });
 
   it("light: primary-tinted shadows mix the primary instead of a fixed violet", () => {
-    const body = block(".kapiuara-suave");
+    const body = block(".kapiuara");
     for (const name of TINTED_SHADOWS) {
       const value = tokenValue(body, name) ?? "";
       expect(value, name).toContain("var(--kapiuara-primary)");

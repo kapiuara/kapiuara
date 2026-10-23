@@ -1,6 +1,6 @@
 /* Diálogos modales sobre <dialog> nativo (KapiuaraModal / KapiuaraConfirm / KapiuaraLoading).
    El <dialog> ES el overlay (conserva .kapiuara-modal-overlay / .kapiuara-loading-overlay de
-   suave.css); acá sólo se neutraliza el estilo por defecto del navegador. */
+   kapiuara.css); acá sólo se neutraliza el estilo por defecto del navegador. */
 
 .kapiuara-modal-dialog,
 .kapiuara-loading-dialog {
@@ -15,9 +15,9 @@
   overflow: visible;
 }
 
-/* suave.css fija display:flex sobre .kapiuara-modal-overlay: no debe mostrarse sin showModal(). */
-.kapiuara-suave .kapiuara-modal-dialog:not([open]),
-.kapiuara-suave .kapiuara-loading-dialog:not([open]) {
+/* kapiuara.css fija display:flex sobre .kapiuara-modal-overlay: no debe mostrarse sin showModal(). */
+.kapiuara .kapiuara-modal-dialog:not([open]),
+.kapiuara .kapiuara-loading-dialog:not([open]) {
   display: none;
 }
 
@@ -31,7 +31,7 @@
 }
 
 /* Cerrar flotante cuando no hay header (KapiuaraConfirm). */
-.kapiuara-suave .kapiuara-modal__x--float {
+.kapiuara .kapiuara-modal__x--float {
   position: absolute;
   top: 14px;
   right: 14px;
@@ -39,7 +39,7 @@
 
 /* "Crecer desde el botón" (container-transform-lite): el origen lo fija KapiuaraModal
    con --kapiuara-grow-x/--kapiuara-grow-y (px, locales a la tarjeta). Aditivo sobre la
-   animación base de suave.css; mayor especificidad para pisarla. */
+   animación base de kapiuara.css; mayor especificidad para pisarla. */
 @keyframes kapiuara-grow-in {
   from {
     opacity: 0;
@@ -51,13 +51,13 @@
   }
 }
 
-.kapiuara-suave .kapiuara-modal.kapiuara-modal--grow {
+.kapiuara .kapiuara-modal.kapiuara-modal--grow {
   transform-origin: var(--kapiuara-grow-x, 50%) var(--kapiuara-grow-y, 50%);
   animation: kapiuara-grow-in var(--kapiuara-dur-fast) ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-suave .kapiuara-modal.kapiuara-modal--grow {
+  .kapiuara .kapiuara-modal.kapiuara-modal--grow {
     animation: none;
   }
 }

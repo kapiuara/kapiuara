@@ -13,7 +13,7 @@ import {
   type Ref
 } from "react";
 import { Bell } from "lucide-react";
-import { resolveSuaveRoot } from "../../hooks/suaveRoot";
+import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useKapiuaraLocale, useLabels } from "../locale/KapiuaraLocaleProvider";
 import { assignRef, focusLeaves } from "../inputs/fieldLogic";
@@ -119,7 +119,7 @@ const focusFirstIn = (panel: HTMLElement | null) =>
 
 /**
  * Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`)
- * portaleado a `.kapiuara-suave` y posicionado con `usePlacement`. Al abrir enfoca la primera notificación;
+ * portaleado a `.kapiuara` y posicionado con `usePlacement`. Al abrir enfoca la primera notificación;
  * las flechas, Home y End recorren la lista (con vuelta); Escape cierra y devuelve el foco a la campana;
  * click afuera o sacar el foco del panel lo cierran.
  */
@@ -166,7 +166,7 @@ export function KapiuaraNotificationBell<Id extends string = string>({
   });
 
   useLayoutEffect(() => {
-    setRoot(open ? resolveSuaveRoot(triggerRef.current) : null);
+    setRoot(open ? resolveKapiuaraRoot(triggerRef.current) : null);
   }, [open]);
 
   const { style: placeStyle } = usePlacement({

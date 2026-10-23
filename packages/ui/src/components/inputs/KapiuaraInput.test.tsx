@@ -2,7 +2,7 @@ import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraInput } from "./KapiuaraInput";
 
 /** Input controlado que reporta cada valor recibido en onChange. */
@@ -24,14 +24,14 @@ const Controlled = ({ onValue, onClear }: { onValue: (v: string) => void; onClea
 
 describe("KapiuaraInput clearable (DOM)", () => {
   it("sin valor no muestra el botón de limpiar", () => {
-    renderSuave(<Controlled onValue={() => {}} />);
+    renderKapiuara(<Controlled onValue={() => {}} />);
     expect(screen.queryByRole("button", { name: "Limpiar" })).not.toBeInTheDocument();
   });
 
   it("tipear y limpiar llama onChange con '' y deja el foco en el input", async () => {
     const onValue = vi.fn();
     const onClear = vi.fn();
-    const { user } = renderSuave(<Controlled onValue={onValue} onClear={onClear} />);
+    const { user } = renderKapiuara(<Controlled onValue={onValue} onClear={onClear} />);
     const input = screen.getByRole("textbox", { name: "Nombre" });
 
     await user.type(input, "ana");
@@ -46,7 +46,7 @@ describe("KapiuaraInput clearable (DOM)", () => {
   });
 
   it("no controlado: el botón aparece al tipear y vacía el campo", async () => {
-    const { user } = renderSuave(<KapiuaraInput aria-label="Buscar" clearable />);
+    const { user } = renderKapiuara(<KapiuaraInput aria-label="Buscar" clearable />);
     const input = screen.getByRole("textbox", { name: "Buscar" });
     await user.type(input, "x");
     await user.click(screen.getByRole("button", { name: "Limpiar" }));
@@ -55,7 +55,7 @@ describe("KapiuaraInput clearable (DOM)", () => {
   });
 
   it("no ofrece limpiar si está deshabilitado o es de sólo lectura", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraInput aria-label="A" clearable disabled value="x" onChange={() => {}} />
         <KapiuaraInput aria-label="B" clearable readOnly value="x" />
@@ -65,7 +65,7 @@ describe("KapiuaraInput clearable (DOM)", () => {
   });
 
   it("con valor y botón de limpiar no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <KapiuaraInput aria-label="Nombre" clearable value="ana" onChange={() => {}} />
     );
     expect(await axe(container)).toHaveNoViolations();
@@ -74,7 +74,7 @@ describe("KapiuaraInput clearable (DOM)", () => {
 
 describe("KapiuaraInput shortcut (DOM)", () => {
   it("muestra el atajo como <kbd> decorativo y lo anuncia con aria-keyshortcuts", () => {
-    const { container } = renderSuave(<KapiuaraInput aria-label="Buscar" shortcut="/" />);
+    const { container } = renderKapiuara(<KapiuaraInput aria-label="Buscar" shortcut="/" />);
     const input = screen.getByRole("textbox", { name: "Buscar" });
     expect(input).toHaveAttribute("aria-keyshortcuts", "/");
     const kbd = container.querySelector("kbd.kapiuara-inputbox__kbd");
@@ -84,14 +84,14 @@ describe("KapiuaraInput shortcut (DOM)", () => {
   });
 
   it("se oculta mientras hay texto (deja lugar al valor y al botón de limpiar)", async () => {
-    const { user, container } = renderSuave(<KapiuaraInput aria-label="Buscar" shortcut="/" clearable />);
+    const { user, container } = renderKapiuara(<KapiuaraInput aria-label="Buscar" shortcut="/" clearable />);
     await user.type(screen.getByRole("textbox"), "ana");
     expect(container.querySelector("kbd")).toBeNull();
     expect(screen.getByRole("button", { name: "Limpiar" })).toBeInTheDocument();
   });
 
   it("un aria-keyshortcuts propio gana; sin shortcut no hay kbd ni caja (markup de siempre)", () => {
-    const { container, rerender } = renderSuave(
+    const { container, rerender } = renderKapiuara(
       <KapiuaraInput aria-label="Buscar" shortcut="/" aria-keyshortcuts="Control+K /" />
     );
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-keyshortcuts", "Control+K /");
@@ -102,14 +102,14 @@ describe("KapiuaraInput shortcut (DOM)", () => {
   });
 
   it("no tiene violaciones de axe", async () => {
-    const { container } = renderSuave(<KapiuaraInput aria-label="Buscar" shortcut="/" />);
+    const { container } = renderKapiuara(<KapiuaraInput aria-label="Buscar" shortcut="/" />);
     expect(await axe(container)).toHaveNoViolations();
   });
 });
 
 describe("KapiuaraInput con label/help/status (DOM)", () => {
   it("el label nombra al input y la ayuda lo describe", () => {
-    renderSuave(<KapiuaraInput label="Email" help="Usá tu correo institucional" required />);
+    renderKapiuara(<KapiuaraInput label="Email" help="Usá tu correo institucional" required />);
     const input = screen.getByRole("textbox", { name: /Email/ });
     const help = screen.getByText("Usá tu correo institucional");
     expect(input).toHaveAttribute("aria-describedby", expect.stringContaining(help.id));
@@ -119,7 +119,7 @@ describe("KapiuaraInput con label/help/status (DOM)", () => {
   });
 
   it("status err marca aria-invalid; ok no", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraInput label="Mal" status="err" help="Formato inválido" />
         <KapiuaraInput label="Bien" status="ok" />
@@ -131,17 +131,17 @@ describe("KapiuaraInput con label/help/status (DOM)", () => {
   });
 
   it("los adornos prefijo/sufijo se suman a la descripción", () => {
-    renderSuave(<KapiuaraInput label="Precio" prefix="$" suffix="ARS" help="Final" />);
+    renderKapiuara(<KapiuaraInput label="Precio" prefix="$" suffix="ARS" help="Final" />);
     expect(screen.getByRole("textbox", { name: "Precio" })).toHaveAccessibleDescription("Final $ ARS");
   });
 
   it("multiline renderiza un textarea etiquetado", () => {
-    renderSuave(<KapiuaraInput multiline label="Notas" />);
+    renderKapiuara(<KapiuaraInput multiline label="Notas" />);
     expect(screen.getByRole("textbox", { name: "Notas" }).tagName).toBe("TEXTAREA");
   });
 
   it("label + help + error no tienen violaciones de axe", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <>
         <KapiuaraInput label="Email" help="Ayuda" required />
         <KapiuaraInput label="Mal" status="err" help="Formato inválido" />

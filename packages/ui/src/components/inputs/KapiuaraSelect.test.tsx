@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { axe } from "../../test/axe";
 import { KapiuaraField } from "./KapiuaraField";
 import { KapiuaraSelect } from "./KapiuaraSelect";
@@ -14,7 +14,7 @@ const options = [
 describe("KapiuaraSelect mouse (DOM)", () => {
   it("click en una opción del menú portaleado la elige (el mousedown no cierra el menú antes)", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Letra" searchable={false} options={options} onChange={onChange} />
     );
     await user.click(screen.getByRole("combobox", { name: "Letra" }));
@@ -25,7 +25,9 @@ describe("KapiuaraSelect mouse (DOM)", () => {
 
   it("con búsqueda, click en una opción también la elige", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(<KapiuaraSelect aria-label="Letra" options={options} onChange={onChange} />);
+    const { user } = renderKapiuara(
+      <KapiuaraSelect aria-label="Letra" options={options} onChange={onChange} />
+    );
     await user.click(screen.getByRole("combobox", { name: "Letra" }));
     await user.click(screen.getByRole("option", { name: "Gamma" }));
     expect(onChange).toHaveBeenCalledWith("c");
@@ -34,7 +36,7 @@ describe("KapiuaraSelect mouse (DOM)", () => {
 
 describe("KapiuaraSelect teclado y ARIA (DOM)", () => {
   const setup = (onChange = vi.fn()) => {
-    const utils = renderSuave(
+    const utils = renderKapiuara(
       <KapiuaraSelect aria-label="Letra" searchable={false} options={options} onChange={onChange} />
     );
     return { ...utils, onChange, combo: screen.getByRole("combobox", { name: "Letra" }) };
@@ -82,7 +84,7 @@ describe("KapiuaraSelect teclado y ARIA (DOM)", () => {
   });
 
   it("la opción elegida queda aria-selected al reabrir", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Letra" searchable={false} options={options} defaultValue="b" />
     );
     await user.tab();
@@ -92,7 +94,7 @@ describe("KapiuaraSelect teclado y ARIA (DOM)", () => {
   });
 
   it("dentro de un KapiuaraField el label nombra al combobox (con y sin búsqueda)", () => {
-    renderSuave(
+    renderKapiuara(
       <>
         <KapiuaraField label="Carrera">
           <KapiuaraSelect searchable={false} options={options} />
@@ -118,7 +120,7 @@ describe("KapiuaraSelect teclado y ARIA (DOM)", () => {
 describe("KapiuaraSelect: props renombradas (efecto observable)", () => {
   it("multiple: chips, aria-multiselectable y onChange con array (también [] al limpiar, nunca null)", async () => {
     const onChange = vi.fn();
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect
         aria-label="Letras"
         multiple
@@ -144,18 +146,18 @@ describe("KapiuaraSelect: props renombradas (efecto observable)", () => {
 
   it("clearable: muestra el botón de limpiar sólo con valor; sin clearable no hay", async () => {
     const onChange = vi.fn();
-    const { user, unmount } = renderSuave(
+    const { user, unmount } = renderKapiuara(
       <KapiuaraSelect aria-label="Letra" clearable options={options} value="a" onChange={onChange} />
     );
     await user.click(screen.getByRole("button", { name: "Limpiar selección" }));
     expect(onChange).toHaveBeenCalledWith(null);
     unmount();
-    renderSuave(<KapiuaraSelect aria-label="Letra" options={options} value="a" onChange={() => {}} />);
+    renderKapiuara(<KapiuaraSelect aria-label="Letra" options={options} value="a" onChange={() => {}} />);
     expect(screen.queryByRole("button", { name: "Limpiar selección" })).not.toBeInTheDocument();
   });
 
   it("disabled: aria-disabled y el menú no abre", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Letra" disabled searchable={false} options={options} onChange={() => {}} />
     );
     const combo = screen.getByRole("combobox", { name: "Letra" });
@@ -166,7 +168,7 @@ describe("KapiuaraSelect: props renombradas (efecto observable)", () => {
   });
 
   it("loading: aria-busy y el mensaje de carga en lugar de las opciones", async () => {
-    const { user } = renderSuave(
+    const { user } = renderKapiuara(
       <KapiuaraSelect aria-label="Letra" loading searchable={false} options={options} onChange={() => {}} />
     );
     const combo = screen.getByRole("combobox", { name: "Letra" });

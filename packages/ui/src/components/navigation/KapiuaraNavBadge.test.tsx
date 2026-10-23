@@ -1,12 +1,12 @@
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
-import { renderSuave } from "../../test/renderSuave";
+import { renderKapiuara } from "../../test/renderKapiuara";
 import { KapiuaraNavBadge } from "./KapiuaraNavBadge";
 
 describe("KapiuaraNavBadge (DOM)", () => {
   it("lo visible es aria-hidden y el label suma al nombre del contenedor", async () => {
-    const { container } = renderSuave(
+    const { container } = renderKapiuara(
       <button type="button">
         Trámites
         <KapiuaraNavBadge value={3} tone="danger" label="3 trámites vencidos" />
@@ -21,7 +21,7 @@ describe("KapiuaraNavBadge (DOM)", () => {
   });
 
   it("corner es sólido; dot no tiene número; 0 no dibuja nada", () => {
-    const { container, rerender } = renderSuave(<KapiuaraNavBadge value={120} placement="corner" />);
+    const { container, rerender } = renderKapiuara(<KapiuaraNavBadge value={120} placement="corner" />);
     expect(container.querySelector(".kapiuara-navbadge")).toHaveClass(
       "kapiuara-badge--solid",
       "kapiuara-navbadge--corner"

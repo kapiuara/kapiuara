@@ -1,6 +1,6 @@
 /* Estilos de las PANTALLAS de ejemplo del demo (no forman parte de la librería).
    Sólo componen clases .kapiuara-* existentes y tokens de Suave. */
-.kapiuara-suave {
+.kapiuara {
   .scr {
     display: flex;
     flex-direction: column;
