@@ -52,13 +52,13 @@ su derivación. La lectura respaldada es "comedor de pasto".
 Verificado el 2026-10-23 contra las fuentes autoritativas de cada eje, no contra
 revendedores ni buscadores de dominios:
 
-| Eje                                                 | Fuente consultada                                    | Resultado                       |
-| --------------------------------------------------- | ---------------------------------------------------- | ------------------------------- |
-| Usuario/org de GitHub                               | `github.com/kapiuara`                                | HTTP 404 → **libre**            |
-| Paquete npm suelto                                  | `registry.npmjs.org/kapiuara`                        | HTTP 404 → **libre**            |
-| `kapiuara.com`                                      | **RDAP de Verisign** (registro autoritativo del TLD) | HTTP 404 + NXDOMAIN → **libre** |
-| `.dev` `.io` `.app` `.sh` `.design` `.com.uy` `.uy` | RDAP                                                 | todos 404 → **libres**          |
-| Conflictos de marca/producto                        | búsqueda web                                         | cero resultados                 |
+| Eje                                 | Fuente consultada                                    | Resultado                       |
+| ----------------------------------- | ---------------------------------------------------- | ------------------------------- |
+| Usuario/org de GitHub               | `github.com/kapiuara`                                | HTTP 404 → **libre**            |
+| Paquete npm suelto                  | `registry.npmjs.org/kapiuara`                        | HTTP 404 → **libre**            |
+| `kapiuara.com`                      | **RDAP de Verisign** (registro autoritativo del TLD) | HTTP 404 + NXDOMAIN → **libre** |
+| `.dev` `.io` `.app` `.sh` `.design` | RDAP                                                 | todos 404 → **libres**          |
+| Conflictos de marca/producto        | búsqueda web                                         | cero resultados                 |
 
 Los conflictos más cercanos encontrados fueron **KAIRUKU** (software de gestión de
 ventas de productos médicos, Canadá) y **KIPAWA** (DAMA S.P.A., ropa y software).
@@ -121,22 +121,81 @@ tokens CSS (`--kapiuara-*`, `.kapiuara`), claves de localStorage
 (`kapiuara:theme`), nombres de archivo. `renameBrand.test.mjs` pone `pnpm check` en
 rojo si algún archivo la escribe con otra capitalización.
 
-## Pendiente
+## Estado
 
-- [ ] Reservar el scope creando la organización `kapiuara` en la web de npmjs.com,
-      con el plan gratuito.
-- [ ] Decidir el registro antes de publicar. **Hoy nada se publica:** los tres
-      paquetes son `private: true`, sin changesets y sin `publishConfig`, y así
-      quedan. Para abrirlo al público más adelante alcanza con sacar `private`,
-      agregar `publishConfig` y sumar changesets; el plan gratuito de la organización
-      ya cubre paquetes públicos ilimitados, así que no hay nada que pagar ni que
-      rehacer.
-- [ ] Registrar `kapiuara.com` (ancla de marca) y `kapiuara.dev`.
-- [ ] Crear la **organización** `kapiuara` en GitHub y mover los repos ahí. No una
-      cuenta personal nueva: los [términos de servicio de GitHub](https://docs.github.com/en/site-policy/github-terms/github-terms-of-service)
-      permiten una sola cuenta gratuita por persona.
-- [ ] Ejecutar el renombre mecánico: `pnpm rename-brand kapiuara --dry-run` primero,
-      después sin el flag, y luego `pnpm install` + `pnpm -r format` + `pnpm check`.
-      Ver "Renombre mecánico" en `CLAUDE.md`. **Ojo:** cambia las claves de
-      localStorage, así que los usuarios pierden el tema y la preferencia de
-      movimiento una vez.
+| Eje                                     | Estado                                           |
+| --------------------------------------- | ------------------------------------------------ |
+| Nombre                                  | **`kapiuara`**, elegido el 2026-10-23            |
+| Organización de GitHub                  | **hecha** — `github.com/kapiuara`                |
+| Repo                                    | **transferido** — `github.com/kapiuara/kapiuara` |
+| Organización de npm y scope `@kapiuara` | **hecha**, plan gratuito                         |
+| Renombre del código                     | **hecho** — PRs #41 y #42                        |
+| Dominios                                | **pendiente**, ver abajo                         |
+
+La reserva del scope de npm se verificó contra el registry, que era el único eje que no
+se podía confirmar durante la búsqueda:
+
+```
+GET https://registry.npmjs.org/-/whoami           -> 200  nicolas.arquiel
+GET https://registry.npmjs.org/-/org/kapiuara/user -> 200  {"nicolas.arquiel": "owner"}
+GET https://registry.npmjs.org/@kapiuara%2Fui      -> 404  (nada publicado, correcto)
+```
+
+### Publicación
+
+Nada se publica todavía: los tres paquetes son `private: true`, sin changesets y sin
+`publishConfig`. Para abrirlo al público más adelante alcanza con sacar `private`, agregar
+`publishConfig` y sumar changesets; el plan gratuito de la organización ya cubre paquetes
+públicos ilimitados, así que no hay nada que pagar ni que rehacer.
+
+Cuando se publique, el token de npm para CI tiene que ser **granular** (limitado al scope
+`@kapiuara`, con read+write solo de paquetes) o de tipo **automation**, que además saltea
+el 2FA. Un token classic de acceso completo puede publicar _y administrar otros tokens_:
+es mucho más poder del que necesita un pipeline.
+
+## Dominios (pendiente)
+
+Plan: registrar **`kapiuara.com`** como ancla de marca y **`kapiuara.dev`** como seguro, y
+servir el catálogo del design system en el subdominio **`ui.kapiuara.com`**. Un dominio
+alcanza para todos los subdominios que haga falta.
+
+### Dónde registrarlo
+
+**Cloudflare Registrar**, y el motivo no es el precio de hoy sino el de dentro de diez
+años: cobra el costo mayorista del registro más la tasa de ICANN, **sin markup, también en
+la renovación**. La trampa habitual de los registradores es primer año regalado y
+renovación carísima, y una marca se tiene una década.
+
+**Contra honesto:** solo registra dominios que usen **DNS de Cloudflare**. Es lock-in: para
+mover el DNS a otro proveedor habría que transferir el dominio. Acá casi no pesa, porque el
+subdominio `ui.kapiuara.com` necesita DNS de todas formas y el de Cloudflare es gratis.
+
+**Alternativa:** **Porkbun**, si ese lock-in molesta. Funciona con DNS externo y cubre más
+TLDs, a cambio de unos centavos más por año.
+
+Precios de referencia, de **comparadores terceros y no de fuentes primarias**: Cloudflare
+~USD 10,46 el `.com` y ~12,20 el `.dev`; Porkbun ~10,37 y ~12,48. Las cifras varían entre
+sitios, así que **el precio real sale del checkout del registrador**, no de esta tabla.
+
+### `.com.ar` y `.ar`
+
+Es **opcional y no hace falta**. La marca cubre paquetes de npm y un design system con
+audiencia internacional: ahí el `.com` es el ancla y el ccTLD no agrega nada. Si igual se
+lo quiere, hay que saber tres cosas:
+
+1. **No se compra en Cloudflare ni en Porkbun.** Se registra directo en
+   [NIC Argentina](https://nic.ar/es/ayuda/instructivos/registro-de-dominio), que es un
+   trámite aparte.
+2. **Pide CUIT/CUIL y Clave Fiscal.** La página oficial de NIC dice **nivel 2 o superior**;
+   varias guías de terceros afirman nivel 3. Las fuentes se contradicen: hay que
+   confirmarlo en nic.ar. Quien no es residente usa ID y contraseña en lugar de Clave
+   Fiscal.
+3. **Precio:** una guía de 2026 (con 127 días de antigüedad al consultarla) da
+   AR$ 8.500/año el `.com.ar` y AR$ 25.500/año el `.ar`; otros sitios dan cifras bastante
+   distintas. Ninguna es oficial. El precio real sale del buscador de NIC. La renovación
+   tiene 45 días de gracia.
+
+**Disponibilidad sin verificar:** `kapiuara.com.ar`, `kapiuara.ar` y `kapiuara.net.ar` dan
+NXDOMAIN en DNS, pero eso es **evidencia débil**: un dominio registrado y sin usar también
+da NXDOMAIN. La zona `.ar` no se sirve por RDAP y los endpoints públicos de nic.ar
+devuelven 404, así que el único chequeo que vale es el buscador de NIC estando logueado.
