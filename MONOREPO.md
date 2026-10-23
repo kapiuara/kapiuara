@@ -2,7 +2,7 @@
 
 Monorepo pnpm con los paquetes compartidos del ecosistema.
 
-> `kapiuara` es un nombre provisorio: no se puede usar como marca definitiva (choca con Capy.ai y el scope `@kapiuara` ya está tomado en npm). Ver CLAUDE.md.
+> La marca es `kapiuara`. Su significado, las fuentes y la evidencia de disponibilidad están en `BRANDING.md`. Los paquetes siguen `private: true`: el scope de npm todavía no está confirmado.
 
 ## Paquetes
 
