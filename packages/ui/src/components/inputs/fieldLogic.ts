@@ -1,7 +1,7 @@
 import type { AriaAttributes, Ref } from "react";
 
-/** Lo que un `KapiuaraField` le pasa al control que tiene adentro. */
-export type KapiuaraFieldContextValue = {
+/** Lo que un `KapiField` le pasa al control que tiene adentro. */
+export type KapiFieldContextValue = {
   controlId: string;
   labelId?: string | undefined;
   helpId?: string | undefined;
@@ -41,7 +41,7 @@ export const fieldIds = ({
  * con `aria-labelledby`, porque el `for` del label no le llega; salvo que ya tenga `aria-label`.
  */
 export const fieldControlProps = (
-  ctx: KapiuaraFieldContextValue | null,
+  ctx: KapiFieldContextValue | null,
   own: {
     id?: string | undefined;
     describedBy?: string | undefined;
@@ -60,11 +60,11 @@ export const fieldControlProps = (
 
 /**
  * Atributos de campo de un control nativo (checkbox, switch, radio, range): los `aria-*` propios ganan,
- * después `invalid`/`required` y por último el `KapiuaraField`. Con `takeId: false` no toma el id del campo:
+ * después `invalid`/`required` y por último el `KapiField`. Con `takeId: false` no toma el id del campo:
  * los radios de un grupo comparten el campo y no pueden repetir id (se nombran con su propio texto).
  */
 export const nativeFieldProps = (
-  ctx: KapiuaraFieldContextValue | null,
+  ctx: KapiFieldContextValue | null,
   own: {
     id?: string | undefined;
     describedBy?: string | undefined;

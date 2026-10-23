@@ -1,4 +1,4 @@
-/** Pure logic for KapiuaraAutocomplete: filtering, keyboard navigation, open rules, highlight, stale guard. */
+/** Pure logic for KapiAutocomplete: filtering, keyboard navigation, open rules, highlight, stale guard. */
 import { placePopover } from "../overlays/popoverLogic";
 
 /** Lowercase + strip diacritics so "ingenieria" matches "Ingeniería". */

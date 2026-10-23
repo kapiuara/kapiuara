@@ -23,9 +23,9 @@ describe("nextOfflineBannerPhase", () => {
 
 describe("offlineBannerClasses", () => {
   it("adds the phase modifier and the extra class", () => {
-    expect(offlineBannerClasses("offline")).toBe("kapiuara-offline-banner kapiuara-offline-banner--offline");
+    expect(offlineBannerClasses("offline")).toBe("kapi-offline-banner kapi-offline-banner--offline");
     expect(offlineBannerClasses("restored", "mine")).toBe(
-      "kapiuara-offline-banner kapiuara-offline-banner--restored mine"
+      "kapi-offline-banner kapi-offline-banner--restored mine"
     );
   });
 });

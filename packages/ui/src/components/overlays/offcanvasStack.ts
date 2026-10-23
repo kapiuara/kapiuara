@@ -87,7 +87,7 @@ export const createStackStore = () => {
   };
 };
 
-/** Singleton compartido por todos los `KapiuaraOffcanvas` de la página. */
+/** Singleton compartido por todos los `KapiOffcanvas` de la página. */
 export const offcanvasStackStore = createStackStore();
 
 /* ---------------------- ciclo de vida de UN panel (fases) ----------------- */

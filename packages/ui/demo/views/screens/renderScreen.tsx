@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { KapiuaraToastContainer } from "@kapiuara/ui";
+import { KapiToastContainer } from "@kapiuara/ui";
 import { getPersona, PERSONAS } from "../mock/personas";
 import { getPersonaDetalle } from "../mock/personaDetalle";
 import { PersonaDetailView } from "./PersonaDetailView";
@@ -14,7 +14,7 @@ export type ScreenRender = { panel: ReactNode; content: ReactNode; overlays: Rea
 
 /** Resuelve la pantalla para una ruta `#/pantallas/<section>[/<id>]`. */
 export const renderScreen = (section: string, param: string, ctx: ScreenCtx): ScreenRender => {
-  const overlays = <KapiuaraToastContainer />;
+  const overlays = <KapiToastContainer />;
   if (section === "portal") {
     return { panel: <PortalPanel ctx={ctx} />, content: <PortalView ctx={ctx} />, overlays };
   }

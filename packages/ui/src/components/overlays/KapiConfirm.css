@@ -1,0 +1,46 @@
+/* Colores del ícono de KapiConfirm (y de los avisos de KapiDialogHost) por variante (tokens del design system, sin inline). */
+.kapi-confirm__icon--danger,
+.kapi-confirm__icon--error {
+  background: var(--kapi-danger-bg);
+  color: var(--kapi-danger);
+}
+.kapi-confirm__icon--warning {
+  background: var(--kapi-warning-bg);
+  color: var(--kapi-warning);
+}
+.kapi-confirm__icon--success {
+  background: var(--kapi-success-bg);
+  color: var(--kapi-success);
+}
+.kapi-confirm__icon--info {
+  background: var(--kapi-info-bg);
+  color: var(--kapi-info);
+}
+.kapi-confirm__icon--question {
+  background: var(--kapi-primary-bg);
+  color: var(--kapi-primary);
+}
+
+/* Spinner del botón de confirmar mientras corre un onConfirm asíncrono: toma el color del texto
+   del botón (sobre fondo primario el spinner base no se vería). Sigue siendo .kapi-spinner, así
+   el gate de movimiento lo trata como loop de carga. */
+.kapi-btn .kapi-spinner.kapi-confirm__spinner {
+  width: 1em;
+  height: 1em;
+  border-width: 2px;
+  border-color: color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+}
+
+/* Error de una acción que falló, dentro del diálogo. */
+.kapi-confirm__error {
+  margin-top: var(--kapi-space-6);
+  padding: var(--kapi-space-4) var(--kapi-space-6);
+  border: 1px solid var(--kapi-danger-border);
+  border-radius: var(--kapi-radius-sm);
+  background: var(--kapi-danger-bg);
+  color: var(--kapi-danger);
+  font-size: var(--kapi-fs-body);
+  font-weight: 600;
+  text-align: center;
+}

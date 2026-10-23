@@ -15,8 +15,8 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
-    "./styles.css": "./dist/kapiuara.css",
-    "./styles.layered.css": "./dist/kapiuara.layered.css"
+    "./styles.css": "./dist/kapi.css",
+    "./styles.layered.css": "./dist/kapi.layered.css"
   },
   "files": [
     "dist"

@@ -1,7 +1,7 @@
 import { act, render } from "@testing-library/react";
 import { useRef } from "react";
 import { afterEach, describe, expect, it } from "vitest";
-import type { KapiuaraPopoverAnchor } from "../components/overlays/popoverLogic";
+import type { KapiPopoverAnchor } from "../components/overlays/popoverLogic";
 import { usePlacement, type UsePlacementResult } from "./usePlacement";
 
 const rect = (top: number, left: number, width = 100, height = 30) =>
@@ -20,7 +20,7 @@ function Harness({
   open: boolean;
   anchorRect?: DOMRect;
   size?: { width: number; height: number };
-  point?: () => KapiuaraPopoverAnchor;
+  point?: () => KapiPopoverAnchor;
   estimate?: { width: number; height: number };
 }) {
   const anchorRef = useRef<HTMLButtonElement>(null);

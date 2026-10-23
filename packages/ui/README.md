@@ -1,22 +1,22 @@
 # @kapiuara/ui
 
 Design system extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
-CSS nativo propio scopeado bajo `.kapiuara` (tokens como custom properties). Sin Radix / Bootstrap /
+CSS nativo propio scopeado bajo `.kapi` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
-> Paquete privado del monorepo `kapiuara`. Todavía no se publica: es `private: true` y el scope `@kapiuara` en npm está sin confirmar. Ver `BRANDING.md` en la raíz del repo.
+> Paquete privado del monorepo `kapiuara`. Todavía no se publica: es `private: true` y no hay nada publicado en el scope `@kapiuara` de npm. Ver `BRANDING.md` en la raíz del repo.
 
 ## Comandos
 
-| Comando                         | Qué hace                                                                                   |
-| ------------------------------- | ------------------------------------------------------------------------------------------ |
-| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@kapiuara/ui`              |
-| `pnpm build`                    | Build de la LIBRERÍA: un `.js` + `.d.ts` por módulo (`dist/index.js`), `dist/kapiuara.css` |
-| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                               |
-| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                                            |
-| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                                  |
-| `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                           |
-| `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                                  |
+| Comando                         | Qué hace                                                                               |
+| ------------------------------- | -------------------------------------------------------------------------------------- |
+| `pnpm dev`                      | Playground (demo/) en dev server, usa `src/` directo vía alias `@kapiuara/ui`          |
+| `pnpm build`                    | Build de la LIBRERÍA: un `.js` + `.d.ts` por módulo (`dist/index.js`), `dist/kapi.css` |
+| `pnpm build:demo`               | Build estático del playground → `dist-demo/`                                           |
+| `pnpm test` / `pnpm test:watch` | Vitest (lógica pura, no markup)                                                        |
+| `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                              |
+| `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                       |
+| `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                              |
 
 ### Regresión visual
 
@@ -44,7 +44,7 @@ niveles; `0` no es estable (el antialiasing varía entre corridas).
 ```
 src/components/{inputs,overlays,data,feedback,navigation,layout}/   # un index.ts por tema
 src/hooks/        # mecánicas: drag-scroll, click derecho global, tema, media query
-src/styles/       # kapiuara.css (tokens + componentes), shell.css (shell + responsive), fonts.css
+src/styles/       # kapi.css (tokens + componentes), shell.css (shell + responsive), fonts.css
 src/index.ts      # barrel: re-exporta todo
 demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, views/
 ```
@@ -55,29 +55,29 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - Cada prop pública lleva una línea de JSDoc (con `@default` si el default no se ve en la desestructuración):
   es la fuente de la [referencia de props](#referencia-de-props).
 - JSX runtime automático: no hace falta `import React`.
-- Nada hardcodeado inline: clases `.kapiuara-*` en `src/styles/` usando tokens `--kapiuara-*`. Inline sólo si es dinámico
+- Nada hardcodeado inline: clases `.kapi-*` en `src/styles/` usando tokens `--kapi-*`. Inline sólo si es dinámico
   (p. ej. la posición `left/top` del menú contextual).
 - Componentes de comportamiento sobre `<dialog>` nativo cuando aplique.
 - Tests: lógica pura exportada (ej. `buttonClasses`), colocados como `Xxx.test.ts`.
-- Todo CSS nuevo va anidado bajo `.kapiuara { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
-- Los overlays se montan DENTRO de `.kapiuara` (hijos del `KapiuaraShell` o vía su prop `overlays`) para heredar tokens.
+- Todo CSS nuevo va anidado bajo `.kapi { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
+- Los overlays se montan DENTRO de `.kapi` (hijos del `KapiShell` o vía su prop `overlays`) para heredar tokens.
 - Overlays controlados: `open` + `onClose()` (Escape, fondo, X y Cancelar piden cierre); paneles plegables:
-  `collapsed`/`defaultCollapsed`/`onCollapsedChange`. Ej.: `<KapiuaraModal open={open} onClose={() => setOpen(false)}>…</KapiuaraModal>`.
-- `.kapiuara-row` ya existe (space-between); para filas con gap usá `.kapiuara-cluster`.
+  `collapsed`/`defaultCollapsed`/`onCollapsedChange`. Ej.: `<KapiModal open={open} onClose={() => setOpen(false)}>…</KapiModal>`.
+- `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 
 ## Referencia de props
 
-El playground trae una vista **Referencia → Referencia de props** (`#/referencia/props/KapiuaraButton`): elige un
+El playground trae una vista **Referencia → Referencia de props** (`#/referencia/props/KapiButton`): elige un
 componente y ves la tabla de sus props (nombre, tipo, si es requerida, valor por defecto y descripción) más un
 resumen de los atributos nativos que pasa al elemento.
 
 La tabla se genera desde el código TypeScript en cada `pnpm dev` / `pnpm build:demo` (`scripts/propsDoc.mjs`,
-servido como módulo virtual `virtual:kapiuara-props-doc` por `scripts/vitePropsDoc.mjs`); no hay nada generado en
+servido como módulo virtual `virtual:kapi-props-doc` por `scripts/vitePropsDoc.mjs`); no hay nada generado en
 el repo, así que no se desactualiza. **La fuente es el JSDoc de cada prop** en el tipo `XxxProps`:
 
 ```ts
-export type KapiuaraFooProps = {
+export type KapiFooProps = {
   /** Escala del control. */
   size?: "sm" | "md" | "lg";
   /**
@@ -98,9 +98,9 @@ export type KapiuaraFooProps = {
 
 ## Consumo de estilos
 
-Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `KapiuaraSelect.css`, `overlays.css`,
-`KapiuaraOffcanvas.css`, `feedback.css`, `navigation.css`, `KapiuaraTable.css`, etc.) se emite en UN solo archivo:
-`dist/kapiuara.css`, expuesto como `@kapiuara/ui/styles.css`. Se importa una vez en la app host:
+Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `KapiSelect.css`, `overlays.css`,
+`KapiOffcanvas.css`, `feedback.css`, `navigation.css`, `KapiTable.css`, etc.) se emite en UN solo archivo:
+`dist/kapi.css`, expuesto como `@kapiuara/ui/styles.css`. Se importa una vez en la app host:
 
 ```ts
 import "@kapiuara/ui/styles.css";
@@ -108,7 +108,7 @@ import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib 
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
-extrae a `kapiuara.css`; los `.js` de `dist/` no contienen imports de CSS.
+extrae a `kapi.css`; los `.js` de `dist/` no contienen imports de CSS.
 
 ## React Server Components
 
@@ -117,48 +117,48 @@ Cada módulo que usa React abre con `"use client"` en `dist`, así que los compo
 ## Tree-shaking
 
 El build de la librería emite un módulo por archivo fuente (`preserveModules`, raíz `src/`), con su `.d.ts`
-al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `KapiuaraButton` suma ~0,6 kB
+al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `KapiButton` suma ~0,6 kB
 minificados en lugar de ~11 kB con el archivo único anterior.
 
 ## Shell composable (con y sin rail)
 
-`KapiuaraShell` es la raíz `.kapiuara` (tema, acento, fuente, click derecho global) y compone
-`[rail?] [panel?] <main.kapiuara-content>`. Rail y panel son props OPCIONALES e independientes.
+`KapiShell` es la raíz `.kapi` (tema, acento, fuente, click derecho global) y compone
+`[rail?] [panel?] <main.kapi-content>`. Rail y panel son props OPCIONALES e independientes.
 
 ```tsx
-import { KapiuaraShell, KapiuaraRail, KapiuaraContextSlot, KapiuaraPanelItem, KapiuaraPanelList } from "@kapiuara/ui";
+import { KapiShell, KapiRail, KapiContextSlot, KapiPanelItem, KapiPanelList } from "@kapiuara/ui";
 import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsource-variable/nunito
 
 // 1) Con rail + panel contextual
-<KapiuaraShell
-  rail={<KapiuaraRail brand="S" items={items} activeId={activeId} onSelect={go} />}
+<KapiShell
+  rail={<KapiRail brand="S" items={items} activeId={activeId} onSelect={go} />}
   panel={
-    <KapiuaraContextSlot title="Personas">
-      <KapiuaraPanelList><KapiuaraPanelItem active>Listado</KapiuaraPanelItem></KapiuaraPanelList>
-    </KapiuaraContextSlot>
+    <KapiContextSlot title="Personas">
+      <KapiPanelList><KapiPanelItem active>Listado</KapiPanelItem></KapiPanelList>
+    </KapiContextSlot>
   }
 >
   <Pagina />
-</KapiuaraShell>
+</KapiShell>
 
 // 2) Sin rail, con panel (otra navegación va en el contenido)
-<KapiuaraShell panel={<KapiuaraContextSlot title="Sección">…</KapiuaraContextSlot>}>
+<KapiShell panel={<KapiContextSlot title="Sección">…</KapiContextSlot>}>
   <MiTopNav />
   <Pagina />
-</KapiuaraShell>
+</KapiShell>
 
 // 3) Sólo contenido
-<KapiuaraShell><Pagina /></KapiuaraShell>
+<KapiShell><Pagina /></KapiShell>
 ```
 
-- `KapiuaraRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
+- `KapiRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
 - Zonas fijas del rail: `brand` (arriba) y `footer` (abajo) no se mueven nunca. Cada ítem decide con `pinned`:
   `"start"` lo fija arriba bajo la marca, `"end"` abajo sobre el footer, y sin `pinned` va a la zona del medio, la
   única que scrollea cuando no entra en el alto (en móvil, la barra inferior scrollea de costado con las fijas en
   los extremos). Los divisores (`{ separator: true, pinned }`) siguen la misma regla.
 
   ```tsx
-  <KapiuaraRail
+  <KapiRail
     brand="S"
     items={[
       { id: "inicio", label: "Inicio", icon: <Home size={21} />, pinned: "start" },
@@ -171,15 +171,15 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   />
   ```
 
-- `KapiuaraContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
-  Animación: el ancho colapsa 258px ↔ 44px (`.kapiuara-ctxslot`), el panel entra con `kapiuara-slide-in`.
-- `contextMenuItems` en `KapiuaraShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
-- Avisos de atención (vencimientos, pendientes): `KapiuaraRailItem`, `KapiuaraPanelItem`, los ítems de
-  `KapiuaraContextSections` y `KapiuaraPanelGroup` (cabecera y subítems) aceptan `badge` (número o `"dot"`), `badgeTone`
-  (variantes de `KapiuaraBadge`: `danger` para vencidos, `warning` para por vencer) y `badgeLabel` (lo que lee un lector
+- `KapiContextSlot`: plegable. Controlado (`open`/`onOpenChange`) o no (`defaultOpen`; por defecto abierto en desktop y cerrado en móvil).
+  Animación: el ancho colapsa 258px ↔ 44px (`.kapi-ctxslot`), el panel entra con `kapi-slide-in`.
+- `contextMenuItems` en `KapiShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
+- Avisos de atención (vencimientos, pendientes): `KapiRailItem`, `KapiPanelItem`, los ítems de
+  `KapiContextSections` y `KapiPanelGroup` (cabecera y subítems) aceptan `badge` (número o `"dot"`), `badgeTone`
+  (variantes de `KapiBadge`: `danger` para vencidos, `warning` para por vencer) y `badgeLabel` (lo que lee un lector
   de pantalla: "3 trámites vencidos"). Un 0 no dibuja nada; en el rail es una burbuja sobre el ícono (tope "99+") y
-  en los paneles va al final (tope "999+"). En `KapiuaraPanelGroup` convive con `count`, que es el total neutro. La
-  pieza suelta es `KapiuaraNavBadge`.
+  en los paneles va al final (tope "999+"). En `KapiPanelGroup` convive con `count`, que es el total neutro. La
+  pieza suelta es `KapiNavBadge`.
 - Integración de los avisos: el rail y el panel son presentacionales, ninguna vista los muta. Los avisos salen de
   una sola fuente compartida (un hook o store al nivel del shell que lee el backend) y los ítems se derivan de ella,
   igual que `activeId` sale del router. Una vista que resuelve algo cambia esa fuente (o invalida su consulta) y la
@@ -202,23 +202,23 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   Ejemplo armado en el demo de Trámites (`demo/views/screens/tramites/avisos.ts`): el rail, el panel y "Mi
   trabajo" muestran el mismo número.
 
-- Panel plegado en modo mini: `KapiuaraContextSlot` y `KapiuaraContextPanel` aceptan `collapsedMode="mini"` (default
-  `"hidden"`). Plegado en desktop, el panel queda como una tira de íconos: cada `KapiuaraPanelItem`, ítem de
-  `KapiuaraContextSections` y cabecera de `KapiuaraPanelGroup` muestra sólo su ícono (o sus iniciales, o la inicial de la
+- Panel plegado en modo mini: `KapiContextSlot` y `KapiContextPanel` aceptan `collapsedMode="mini"` (default
+  `"hidden"`). Plegado en desktop, el panel queda como una tira de íconos: cada `KapiPanelItem`, ítem de
+  `KapiContextSections` y cabecera de `KapiPanelGroup` muestra sólo su ícono (o sus iniciales, o la inicial de la
   etiqueta), el aviso como burbuja en la esquina y un tooltip con el título y el aviso al pasar el mouse o llegar con
   Tab. El clic navega sin desplegar; la cabecera de un grupo despliega el panel y abre el grupo. Se ocultan el
   título, las etiquetas de sección, el buscador, la ayuda y el contenido propio de la app (lo que no sea una pieza
-  de navegación de kapiuara). Un componente propio dentro del panel puede leer el estado con `useKapiuaraPanelMini()`. En
+  de navegación de kapi). Un componente propio dentro del panel puede leer el estado con `useKapiPanelMini()`. En
   móvil el panel sigue siendo un drawer.
 
   ```tsx
-  <KapiuaraContextSlot title="Trámites" collapsedMode="mini">
-    <KapiuaraPanelList>
-      <KapiuaraPanelItem icon={<Inbox size={15} />} badge={22} badgeLabel="22 esperando tu acción">
+  <KapiContextSlot title="Trámites" collapsedMode="mini">
+    <KapiPanelList>
+      <KapiPanelItem icon={<Inbox size={15} />} badge={22} badgeLabel="22 esperando tu acción">
         Mi trabajo
-      </KapiuaraPanelItem>
-    </KapiuaraPanelList>
-  </KapiuaraContextSlot>
+      </KapiPanelItem>
+    </KapiPanelList>
+  </KapiContextSlot>
   ```
 
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
@@ -226,115 +226,109 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 
 ## Selección e ids tipados
 
-- Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiuaraTree`: `selected`/`onSelectedChange`,
-  `expanded`/`onExpandedChange`; `KapiuaraTable`: `selectedIds`/`onSelectedIdsChange`,
-  `expandedIds`/`onExpandedIdsChange`; `KapiuaraAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
-- El valor principal de un control de elección es `value` / `onChange(value)` (`KapiuaraTabs`, `KapiuaraSegmented`,
-  `KapiuaraFilterChips`, `KapiuaraSelect`…).
-- Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiuaraRail`, `KapiuaraPanelGroup`,
-  `KapiuaraContextPanel`): la app es dueña del activo, normalmente desde el router.
+- Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiTree`: `selected`/`onSelectedChange`,
+  `expanded`/`onExpandedChange`; `KapiTable`: `selectedIds`/`onSelectedIdsChange`,
+  `expandedIds`/`onExpandedIdsChange`; `KapiAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
+- El valor principal de un control de elección es `value` / `onChange(value)` (`KapiTabs`, `KapiSegmented`,
+  `KapiFilterChips`, `KapiSelect`…).
+- Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
+  `KapiContextPanel`): la app es dueña del activo, normalmente desde el router.
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
 
 ```tsx
 type View = "list" | "grid";
-const tabs: KapiuaraTabItem<View>[] = [
+const tabs: KapiTabItem<View>[] = [
   { id: "list", label: "Lista" },
   { id: "grid", label: "Grilla" }
 ];
 const [view, setView] = useState<View>("list");
 
-<KapiuaraTabs tabs={tabs} value={view} onChange={setView} aria-label="Vista" />;
+<KapiTabs tabs={tabs} value={view} onChange={setView} aria-label="Vista" />;
 
 // `data` vuelve tipado en los callbacks del árbol.
-const nodes: KapiuaraTreeNode<{ code: number }>[] = [{ id: "fcye", label: "FCyE", data: { code: 12 } }];
-<KapiuaraTree nodes={nodes} onSelectedChange={(ids, node) => console.log(ids, node.data?.code)} />;
+const nodes: KapiTreeNode<{ code: number }>[] = [{ id: "fcye", label: "FCyE", data: { code: 12 } }];
+<KapiTree nodes={nodes} onSelectedChange={(ids, node) => console.log(ids, node.data?.code)} />;
 
 // Sin `render`, `key` tiene que ser una propiedad de la fila.
 type Persona = { id: number; nombre: string };
-const columns: KapiuaraTableColumn<Persona>[] = [
+const columns: KapiTableColumn<Persona>[] = [
   { key: "nombre", label: "Nombre" },
-  { key: "acciones", label: "", render: (p) => <KapiuaraButton>Ver {p.nombre}</KapiuaraButton> }
+  { key: "acciones", label: "", render: (p) => <KapiButton>Ver {p.nombre}</KapiButton> }
 ];
 ```
 
 ## Diálogos imperativos
 
 Para el flujo "preguntar y seguir" (lo que en otros sistemas resuelve SweetAlert) no hace falta estado
-`open` en cada pantalla: monta `KapiuaraDialogHost` una vez (junto a `KapiuaraToastContainer`) y llama a las
+`open` en cada pantalla: monta `KapiDialogHost` una vez (junto a `KapiToastContainer`) y llama a las
 funciones desde cualquier handler.
 
 ```tsx
-import {
-  KapiuaraDialogHost,
-  kapiuaraAlert,
-  kapiuaraCloseDialogs,
-  kapiuaraConfirm,
-  kapiuaraLoading
-} from "@kapiuara/ui";
+import { KapiDialogHost, kapiAlert, kapiCloseDialogs, kapiConfirm, kapiLoading } from "@kapiuara/ui";
 
-// Una vez, en la raíz de la app (dentro de `.kapiuara`):
-<KapiuaraDialogHost />;
+// Una vez, en la raíz de la app (dentro de `.kapi`):
+<KapiDialogHost />;
 
 const eliminar = async (persona: Persona) => {
-  if (!(await kapiuaraConfirm({ title: `¿Eliminar a ${persona.nombre}?`, message: "No se puede deshacer." })))
+  if (!(await kapiConfirm({ title: `¿Eliminar a ${persona.nombre}?`, message: "No se puede deshacer." })))
     return;
-  await kapiuaraLoading.run(api.eliminar(persona.id), "Eliminando…");
-  await kapiuaraAlert({ title: "Eliminado", variant: "success" });
+  await kapiLoading.run(api.eliminar(persona.id), "Eliminando…");
+  await kapiAlert({ title: "Eliminado", variant: "success" });
 };
 ```
 
-- `kapiuaraConfirm(options)` → `Promise<boolean>`: `true` al confirmar, `false` ante Cancelar, X, Escape o fondo.
-  Mismas opciones que `KapiuaraConfirm` (`title`, `message`, `variant` `danger` · `warning` · `success` · `info` ·
+- `kapiConfirm(options)` → `Promise<boolean>`: `true` al confirmar, `false` ante Cancelar, X, Escape o fondo.
+  Mismas opciones que `KapiConfirm` (`title`, `message`, `variant` `danger` · `warning` · `success` · `info` ·
   `question`, `confirmLabel`, `cancelLabel`).
-- `onConfirm` (opcional, en `kapiuaraConfirm`): acción que corre al confirmar, como `preConfirm` de SweetAlert. Mientras
+- `onConfirm` (opcional, en `kapiConfirm`): acción que corre al confirmar, como `preConfirm` de SweetAlert. Mientras
   corre, el botón de confirmar muestra un spinner, los dos botones quedan deshabilitados y Escape/fondo/X no cierran.
   Si resuelve, el diálogo se cierra y la promesa da `true`; si rechaza, el diálogo sigue abierto con el error adentro
   (`role="alert"`: `error.message`, o `labels.error` de `confirm`, "No se pudo completar la acción") y se puede
   reintentar o cancelar (`false`). Un rechazo que no es `Error` ni string muestra el texto por defecto. La promesa
-  tiene que terminar: mientras corre no hay forma de cerrar el diálogo; `kapiuaraCloseDialogs()` lo cierra igual
+  tiene que terminar: mientras corre no hay forma de cerrar el diálogo; `kapiCloseDialogs()` lo cierra igual
   (resuelve `false`) pero la acción ya iniciada sigue.
 
 ```tsx
-const ok = await kapiuaraConfirm({
+const ok = await kapiConfirm({
   title: "¿Enviar la solicitud?",
   variant: "question",
   onConfirm: () => api.enviar(solicitud) // si falla, el mensaje queda en el diálogo
 });
 ```
 
-- `kapiuaraAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `variant` `success` ·
+- `kapiAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `variant` `success` ·
   `error` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
-- `kapiuaraLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
-  se muestran como una sola con el mensaje de la más reciente. `kapiuaraLoading.run(promesa | fn, message?)` la cierra
+- `kapiLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
+  se muestran como una sola con el mensaje de la más reciente. `kapiLoading.run(promesa | fn, message?)` la cierra
   en el `finally`.
-- Abrir una confirmación o un aviso **cierra las cargas abiertas con `kapiuaraLoading()`** (como SweetAlert, que muestra
-  uno por vez): `kapiuaraLoading(); api().then(() => kapiuaraAlert({ variant: "success", … }))` no deja ninguna carga
-  detrás, y los handles de esas cargas quedan sin efecto. La de `kapiuaraLoading.run` no se cierra (la cierra su
+- Abrir una confirmación o un aviso **cierra las cargas abiertas con `kapiLoading()`** (como SweetAlert, que muestra
+  uno por vez): `kapiLoading(); api().then(() => kapiAlert({ variant: "success", … }))` no deja ninguna carga
+  detrás, y los handles de esas cargas quedan sin efecto. La de `kapiLoading.run` no se cierra (la cierra su
   `finally`): se oculta mientras haya un diálogo y vuelve al responderlo, así
-  `kapiuaraLoading.run(async () => { if (await kapiuaraConfirm(…)) await guardar(); })` sigue cubriendo `guardar()`.
+  `kapiLoading.run(async () => { if (await kapiConfirm(…)) await guardar(); })` sigue cubriendo `guardar()`.
   Toda carga abierta con un diálogo visible tampoco se dibuja (quedaría encima y no se podría responder): aparece
   al vaciarse la cola.
-- `kapiuaraCloseDialogs()`: cierra todo. Resuelve los diálogos en cola como cerrados (`kapiuaraConfirm` → `false`,
-  `kapiuaraAlert` → `undefined`) y cierra todas las cargas (p. ej. al cambiar de ruta o cerrar sesión).
+- `kapiCloseDialogs()`: cierra todo. Resuelve los diálogos en cola como cerrados (`kapiConfirm` → `false`,
+  `kapiAlert` → `undefined`) y cierra todas las cargas (p. ej. al cambiar de ruta o cerrar sesión).
 - Las confirmaciones y avisos se encolan y se muestran de a uno; los pedidos hechos antes de montar el host esperan.
   Si se encola sin ningún host montado, la consola avisa una vez (`console.warn`) para que la promesa no quede
   colgada en silencio.
-- Textos: clave `dialog` (`accept`, `loading`) y, para la confirmación, la clave `confirm` de `KapiuaraConfirm`.
+- Textos: clave `dialog` (`accept`, `loading`) y, para la confirmación, la clave `confirm` de `KapiConfirm`.
 
 ## Select async y creatable
 
-`KapiuaraSelect` cubre los modos de react-select sin dependencias: grupos (`{ label, options }`), búsqueda remota y
+`KapiSelect` cubre los modos de react-select sin dependencias: grupos (`{ label, options }`), búsqueda remota y
 creación de opciones.
 
 ```tsx
-<KapiuaraSelect
+<KapiSelect
   aria-label="Ciudad"
   value={ciudad}
   onChange={setCiudad}
   loadOptions={(query, { signal }) => api.ciudades(query, { signal })}
 />
 
-<KapiuaraSelect multiple value={tags} onChange={setTags} options={opciones} onCreate={(text) => crearTag(text)} />
+<KapiSelect multiple value={tags} onChange={setTags} options={opciones} onCreate={(text) => crearTag(text)} />
 ```
 
 - `loadOptions(query, { signal })`: se llama tras `loadDelay` ms sin tipear (default 300); el pedido anterior se
@@ -350,11 +344,11 @@ creación de opciones.
 
 ## Archivos: visor y descarga
 
-`KapiuaraFileViewer` muestra un archivo a partir de una URL o de un Blob (la respuesta de una API), sin dependencias:
+`KapiFileViewer` muestra un archivo a partir de una URL o de un Blob (la respuesta de una API), sin dependencias:
 
 ```tsx
-<KapiuaraFileViewer src={blob} fileName="constancia.pdf" />
-<KapiuaraFileViewer src="/archivos/foto.jpg" title="Foto del DNI" height="240px" />
+<KapiFileViewer src={blob} fileName="constancia.pdf" />
+<KapiFileViewer src="/archivos/foto.jpg" title="Foto del DNI" height="240px" />
 ```
 
 - PDF → `<object>`; si el navegador no tiene visor (p. ej. en móviles) se ve un aviso con la descarga. Imágenes →
@@ -382,26 +376,26 @@ para usar en tu propio markup.
 
 ### Adjuntos en lista
 
-`KapiuaraFileList` (`<ul>`) y `KapiuaraFileItem` (`<li>`) muestran una fila por adjunto: ícono según el tipo (MIME o
+`KapiFileList` (`<ul>`) y `KapiFileItem` (`<li>`) muestran una fila por adjunto: ícono según el tipo (MIME o
 extensión), nombre recortado, metadatos («detalles · tamaño · fecha»), un `status` (badge) y `actions`. Con
-`onOpen`, el nombre es un botón (p. ej. para abrir la previa en un `KapiuaraFileViewer`).
+`onOpen`, el nombre es un botón (p. ej. para abrir la previa en un `KapiFileViewer`).
 
 ```tsx
-<KapiuaraFileList aria-label="Adjuntos">
-  <KapiuaraFileItem
+<KapiFileList aria-label="Adjuntos">
+  <KapiFileItem
     name="nota.pdf"
     size={248320}
     date={fecha}
     details={["Nota", "Ana Pérez"]}
     status={
-      <KapiuaraBadge variant="success" size="sm">
+      <KapiBadge variant="success" size="sm">
         Verificado
-      </KapiuaraBadge>
+      </KapiBadge>
     }
     onOpen={verPrevia}
-    actions={<KapiuaraIconButton aria-label="Descargar nota.pdf" icon={<Download />} />}
+    actions={<KapiIconButton aria-label="Descargar nota.pdf" icon={<Download />} />}
   />
-</KapiuaraFileList>
+</KapiFileList>
 ```
 
 Formateo sin dependencias (en `hooks`): `formatFileSize(1536)` → "1,5 KB" (base 1024, un decimal como máximo);
@@ -411,37 +405,37 @@ devuelve "" (o `null` en `isoDateTime`).
 
 ## Comentarios
 
-`KapiuaraComment` es un comentario de un hilo: avatar, autor, fecha relativa (con la fecha completa en el `title`),
+`KapiComment` es un comentario de un hilo: avatar, autor, fecha relativa (con la fecha completa en el `title`),
 `body`, `meta` («editado»), `actions` y respuestas como `children` (se indentan un solo nivel). `now` fija la hora
-de referencia. `KapiuaraCommentComposer` es la caja para escribir: `onSubmit(texto)` recibe el texto recortado (si devuelve una promesa, el compositor queda ocupado y se vacía solo si resuelve: un rechazo conserva el borrador),
+de referencia. `KapiCommentComposer` es la caja para escribir: `onSubmit(texto)` recibe el texto recortado (si devuelve una promesa, el compositor queda ocupado y se vacía solo si resuelve: un rechazo conserva el borrador),
 Ctrl/⌘ + Enter envía, Enter solo agrega un salto de línea y el botón queda deshabilitado con el texto vacío. Cumple
 el contrato de campo (`name`, `onBlur`, `ref` al textarea, `invalid`/`required`); textos en la clave
 `commentComposer`.
 
 ```tsx
-<KapiuaraComment author="Ana Pérez" date={fecha} body="Falta la firma." meta="editado">
-  <KapiuaraComment author="Bruno Díaz" date={otra} body="Ya la pedí." />
-</KapiuaraComment>
-<KapiuaraCommentComposer onSubmit={(texto) => agregar(texto)} />
+<KapiComment author="Ana Pérez" date={fecha} body="Falta la firma." meta="editado">
+  <KapiComment author="Bruno Díaz" date={otra} body="Ya la pedí." />
+</KapiComment>
+<KapiCommentComposer onSubmit={(texto) => agregar(texto)} />
 ```
 
 ### Toasts con acción
 
-`kapiuaraToast.success|error|info|warning(mensaje, opciones?)` acepta `{ duration, action: { label, onClick } }`
+`kapiToast.success|error|info|warning(mensaje, opciones?)` acepta `{ duration, action: { label, onClick } }`
 (sigue aceptando un número como duración). La acción es un botón dentro del toast: ejecuta y lo cierra, sin mover
 el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION`).
 
 ```ts
-kapiuaraToast.success("Trámite creado", { action: { label: "Ver trámite", onClick: () => abrir(id) } });
+kapiToast.success("Trámite creado", { action: { label: "Ver trámite", onClick: () => abrir(id) } });
 ```
 
 ## Campana de notificaciones
 
-`KapiuaraNotificationBell` (layout) es la campana de la barra superior: badge con las no leídas y un panel con la
+`KapiNotificationBell` (layout) es la campana de la barra superior: badge con las no leídas y un panel con la
 lista. Los datos y el "leído" son de la app; la campana solo avisa.
 
 ```tsx
-<KapiuaraNotificationBell
+<KapiNotificationBell
   items={notificaciones} // { id, title, description?, date?, read?, icon?, href? }
   onItemSelect={(item) => marcarLeida(item.id)}
   onMarkAllRead={marcarTodas}
@@ -461,14 +455,14 @@ lista. Los datos y el "leído" son de la app; la campana solo avisa.
 
 ## Pasos de un circuito
 
-`KapiuaraSteps` muestra el avance de un circuito de solo lectura (por ejemplo, los estados de un trámite). Para un
-formulario por pasos usa `KapiuaraWizard`. Con `current`, los pasos anteriores quedan completos y los siguientes
+`KapiSteps` muestra el avance de un circuito de solo lectura (por ejemplo, los estados de un trámite). Para un
+formulario por pasos usa `KapiWizard`. Con `current`, los pasos anteriores quedan completos y los siguientes
 pendientes; un `status` explícito (`complete` · `current` · `upcoming` · `error`) siempre gana. El paso actual lleva
 `aria-current="step"` y cada estado se anuncia con un texto oculto (clave de textos `steps`). En horizontal se
 acomoda en varias líneas si no entra.
 
 ```tsx
-<KapiuaraSteps
+<KapiSteps
   aria-label="Circuito del trámite"
   current="revision"
   steps={[
@@ -481,23 +475,23 @@ acomoda en varias líneas si no entra.
 
 ## Menús, pestañas y modales
 
-- **Ítem de menú deshabilitado:** `disabled` en un `KapiuaraMenuItem` lo atenúa, lo anuncia con `aria-disabled`, no
-  ejecuta su acción y las flechas lo saltean. Vale para `KapiuaraMenuButton`, `KapiuaraContextMenu` y el menú de fila de
-  `KapiuaraTable`.
-- **Contador en pestañas:** `count` en un `KapiuaraTabItem` muestra una píldora tras el label (también el `0`); el
+- **Ítem de menú deshabilitado:** `disabled` en un `KapiMenuItem` lo atenúa, lo anuncia con `aria-disabled`, no
+  ejecuta su acción y las flechas lo saltean. Vale para `KapiMenuButton`, `KapiContextMenu` y el menú de fila de
+  `KapiTable`.
+- **Contador en pestañas:** `count` en un `KapiTabItem` muestra una píldora tras el label (también el `0`); el
   nombre accesible queda «Adjuntos 3».
-- **Nombre accesible de modales:** `KapiuaraModal` y `KapiuaraSplitModal` aceptan `aria-label` y `aria-labelledby`
+- **Nombre accesible de modales:** `KapiModal` y `KapiSplitModal` aceptan `aria-label` y `aria-labelledby`
   nativos, que van al `<dialog>`. Precedencia: `aria-labelledby` > `aria-label` > título visible.
 
 ```tsx
-<KapiuaraMenuButton
+<KapiMenuButton
   label="Acciones"
   items={[
     { label: "Derivar", onClick: derivar },
     { label: "Anular", disabled: !puedeAnular, onClick: anular }
   ]}
 />
-<KapiuaraTabs
+<KapiTabs
   aria-label="Secciones"
   value={tab}
   onChange={setTab}
@@ -507,13 +501,13 @@ acomoda en varias líneas si no entra.
 
 ## Búsqueda facetada y tabla paginada en el cliente
 
-`KapiuaraFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos
+`KapiFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos
 resultados tiene con `count` («Pendiente, 4»). Una faceta `kind: "dateRange"` pide desde/hasta en un solo
 calendario y entrega `yyyy-mm-dd/yyyy-mm-dd` (se lee con `parseDateRangeValue`). Con `onClearAll`, la barra
 muestra «Limpiar todo» mientras haya filtros activos.
 
 ```tsx
-const facets: KapiuaraFacet[] = [
+const facets: KapiFacet[] = [
   {
     key: "estado",
     label: "Estado",
@@ -523,22 +517,17 @@ const facets: KapiuaraFacet[] = [
   },
   { key: "creado", label: "Creado", kind: "dateRange", apply: (v) => set({ creado: parseDateRangeValue(v) }) }
 ];
-<KapiuaraFacetedSearch
-  facets={facets}
-  chips={chips}
-  onText={(t) => set({ texto: t })}
-  onClearAll={limpiar}
-/>;
+<KapiFacetedSearch facets={facets} chips={chips} onText={(t) => set({ texto: t })} onClearAll={limpiar} />;
 ```
 
-La `pagination` de `KapiuaraTable` solo dibuja el pie: los datos los recorta quien la usa (sirve igual para paginar
+La `pagination` de `KapiTable` solo dibuja el pie: los datos los recorta quien la usa (sirve igual para paginar
 en el servidor). Para paginar en el cliente, `sortRowsByColumn` ordena con la misma lógica que la tabla y
 `paginateRows` recorta la página. `exportCsv.rows` (arreglo o función) exporta el conjunto completo, no solo la
 página visible.
 
 ```tsx
 const ordenadas = sortRowsByColumn(filas, columnas, sort);
-<KapiuaraTable
+<KapiTable
   columns={columnas}
   rows={paginateRows(ordenadas, page, pageSize)}
   manualSort
@@ -551,14 +540,14 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 
 ## Tarjetas radio y atajos de teclado
 
-`KapiuaraCheckCard type="radio"` es un radio nativo con forma de tarjeta: las que comparten `name` forman un grupo y
-las flechas mueven la elección. `KapiuaraInput shortcut="/"` muestra la tecla como `<kbd>` mientras el campo está
+`KapiCheckCard type="radio"` es un radio nativo con forma de tarjeta: las que comparten `name` forman un grupo y
+las flechas mueven la elección. `KapiInput shortcut="/"` muestra la tecla como `<kbd>` mientras el campo está
 vacío y la anuncia con `aria-keyshortcuts`; la tecla la registra la app (por ejemplo con `useHotkey`).
 
 ```tsx
 <div role="radiogroup" aria-label="Tipo de trámite">
   {tipos.map((t) => (
-    <KapiuaraCheckCard
+    <KapiCheckCard
       key={t.id}
       type="radio"
       name="tipo"
@@ -572,48 +561,48 @@ vacío y la anuncia con `aria-keyshortcuts`; la tecla la registra la app (por ej
 
 const ref = useRef<HTMLInputElement>(null);
 useHotkey("/", () => ref.current?.focus());
-<KapiuaraInput ref={ref} type="search" aria-label="Buscar" shortcut="/" clearable />;
+<KapiInput ref={ref} type="search" aria-label="Buscar" shortcut="/" clearable />;
 ```
 
-`KapiuaraNotificationBell now={fecha}` fija la hora de referencia de las fechas relativas (tests y capturas).
-`KapiuaraPanelItem icon={<Inbox size={15} />}` suma un ícono decorativo antes del texto.
+`KapiNotificationBell now={fecha}` fija la hora de referencia de las fechas relativas (tests y capturas).
+`KapiPanelItem icon={<Inbox size={15} />}` suma un ícono decorativo antes del texto.
 
 ## Tema y color de marca
 
-Todos los colores salen de tokens `--kapiuara-*` en `.kapiuara`; el tema oscuro es `data-theme="dark"` en esa
-raíz. Para usar el color de la marca alcanza con un solo token, `--kapiuara-primary`:
+Todos los colores salen de tokens `--kapi-*` en `.kapi`; el tema oscuro es `data-theme="dark"` en esa
+raíz. Para usar el color de la marca alcanza con un solo token, `--kapi-primary`:
 
 ```tsx
-const { setAccent } = useKapiuaraThemeState(); // KapiuaraShell lo aplica en su raíz (y lo guarda en kapiuara:accent)
+const { setAccent } = useKapiThemeState(); // KapiShell lo aplica en su raíz (y lo guarda en kapi:accent)
 setAccent("#0f766e");
 ```
 
 ```css
-.kapiuara {
-  --kapiuara-primary: #0f766e;
+.kapi {
+  --kapi-primary: #0f766e;
 } /* o directo en CSS, sobre la misma raíz */
 ```
 
-- `--kapiuara-primary-ink` (texto), `--kapiuara-primary-soft` / `--kapiuara-primary-bg` (fondos tonales),
-  `--kapiuara-primary-border`, el anillo de foco `--kapiuara-ring` y las sombras teñidas (`--kapiuara-shadow-primary`,
-  `-fab`, `-shape`…) se derivan de `--kapiuara-primary` con `color-mix`, en claro y en oscuro: no hace falta
+- `--kapi-primary-ink` (texto), `--kapi-primary-soft` / `--kapi-primary-bg` (fondos tonales),
+  `--kapi-primary-border`, el anillo de foco `--kapi-ring` y las sombras teñidas (`--kapi-shadow-primary`,
+  `-fab`, `-shape`…) se derivan de `--kapi-primary` con `color-mix`, en claro y en oscuro: no hace falta
   pisarlos. Con el violeta por defecto se ven igual que antes.
-- `--kapiuara-primary-fg` (texto sobre el primario) no se deriva: si el acento es claro, pisalo con un color
+- `--kapi-primary-fg` (texto sobre el primario) no se deriva: si el acento es claro, pisalo con un color
   oscuro para mantener el contraste.
-- Los derivados se resuelven en `.kapiuara`: redefinir `--kapiuara-primary` en un elemento interno no los
+- Los derivados se resuelven en `.kapi`: redefinir `--kapi-primary` en un elemento interno no los
   recolorea. El acento va en la raíz.
-- Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--kapiuara-primary` en
-  `.kapiuara[data-theme="dark"]`.
+- Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--kapi-primary` en
+  `.kapi[data-theme="dark"]`.
 
 ## Preferencias guardadas (namespace)
 
-Las preferencias del design system van a `localStorage` con namespace: `kapiuara:theme`, `kapiuara:accent`, `kapiuara:font`,
-`kapiuara:motion` y `kapiuara:tour-seen`. Si dos apps del design system comparten origen, cada una pasa el suyo para no pisarse:
+Las preferencias del design system van a `localStorage` con namespace: `kapi:theme`, `kapi:accent`, `kapi:font`,
+`kapi:motion` y `kapi:tour-seen`. Si dos apps del design system comparten origen, cada una pasa el suyo para no pisarse:
 
 ```tsx
-<KapiuaraShell storageNamespace="tramites">…</KapiuaraShell>          // tramites:theme, tramites:font…
-useKapiuaraThemeState({ namespace: "tramites" });                 // si armás tu propia raíz
-<KapiuaraTour markSeen="tramites:tour-seen" … />
+<KapiShell storageNamespace="tramites">…</KapiShell>          // tramites:theme, tramites:font…
+useKapiThemeState({ namespace: "tramites" });                 // si armás tu propia raíz
+<KapiTour markSeen="tramites:tour-seen" … />
 usePersistentState("table-cols", {}, { namespace: "tramites" }); // tramites:table-cols
 ```
 
@@ -624,11 +613,11 @@ usePersistentState("table-cols", {}, { namespace: "tramites" }); // tramites:tab
 ## Sin conexión
 
 `useOnlineStatus()` devuelve `{ online, since }` (eventos `online`/`offline` de la ventana; en SSR, conectado).
-`KapiuaraOfflineBanner` lo usa para mostrar un aviso flotante mientras no hay conexión y uno breve al volver;
+`KapiOfflineBanner` lo usa para mostrar un aviso flotante mientras no hay conexión y uno breve al volver;
 con conexión no renderiza nada. Textos por `labels`, `forceOffline` para simular o para una verificación propia.
 
 ```tsx
-<KapiuaraShell overlays={<KapiuaraOfflineBanner />}>…</KapiuaraShell>
+<KapiShell overlays={<KapiOfflineBanner />}>…</KapiShell>
 ```
 
 ## Formularios
@@ -637,29 +626,29 @@ El DS no trae motor de validación: la validación es del host (react-hook-form 
 garantiza es un **contrato de campo** común, para cablear cualquier control sin adaptadores:
 
 - `name`: llega al envío nativo del `<form>`. Los controles nativos lo llevan en su `<input>`; los de
-  valor que no lo son (`KapiuaraSegmented`, `KapiuaraRating`, `KapiuaraSelect`) renderizan un `<input type="hidden">`.
+  valor que no lo son (`KapiSegmented`, `KapiRating`, `KapiSelect`) renderizan un `<input type="hidden">`.
 - `onBlur` y `ref` al elemento enfocable (para que la librería marque `touched` y enfoque el primer error).
-- `invalid`/`required` por prop o desde el `KapiuaraField` que envuelve al control. Precedencia: `aria-*`
-  propios > prop > `KapiuaraField`. Los inputs de texto (`KapiuaraInput`, `KapiuaraTextarea`, `KapiuaraAutocomplete`)
-  usan `status="err"` en vez de `invalid`; `KapiuaraSelect`, `KapiuaraDatePicker` y `KapiuaraDateRangePicker` toman
-  el estado solo del `KapiuaraField`.
-- `onChange`: los wrappers nativos (`KapiuaraInput`, `KapiuaraTextarea`, `KapiuaraCheckbox`, `KapiuaraSwitch`, `KapiuaraRadio`)
-  pasan el evento; los de valor (`KapiuaraSelect`, `KapiuaraDatePicker`, `KapiuaraSlider`, `KapiuaraSegmented`,
-  `KapiuaraRating`, `KapiuaraFileUpload`) pasan el valor ya tipado.
+- `invalid`/`required` por prop o desde el `KapiField` que envuelve al control. Precedencia: `aria-*`
+  propios > prop > `KapiField`. Los inputs de texto (`KapiInput`, `KapiTextarea`, `KapiAutocomplete`)
+  usan `status="err"` en vez de `invalid`; `KapiSelect`, `KapiDatePicker` y `KapiDateRangePicker` toman
+  el estado solo del `KapiField`.
+- `onChange`: los wrappers nativos (`KapiInput`, `KapiTextarea`, `KapiCheckbox`, `KapiSwitch`, `KapiRadio`)
+  pasan el evento; los de valor (`KapiSelect`, `KapiDatePicker`, `KapiSlider`, `KapiSegmented`,
+  `KapiRating`, `KapiFileUpload`) pasan el valor ya tipado.
 
-### `KapiuaraField`
+### `KapiField`
 
 Envuelve un control y le conecta label, ayuda y estado sin cablear ids: el control toma del contexto su id
 (o `aria-labelledby` si no es etiquetable), `aria-describedby` hacia la ayuda, `aria-invalid` con
 `status="err"` y `aria-required` con `required`.
 
 ```tsx
-<KapiuaraField label="Turno" help="Elige un turno" status="err" required>
-  <KapiuaraSegmented name="turno" items={turnos} value={turno} onChange={setTurno} />
-</KapiuaraField>
+<KapiField label="Turno" help="Elige un turno" status="err" required>
+  <KapiSegmented name="turno" items={turnos} value={turno} onChange={setTurno} />
+</KapiField>
 ```
 
-Los radios sueltos dentro de un `KapiuaraField` toman ayuda e `invalid`, pero no el id (un grupo comparte el
+Los radios sueltos dentro de un `KapiField` toman ayuda e `invalid`, pero no el id (un grupo comparte el
 campo): cada uno se nombra con su `label`.
 
 ### Con react-hook-form
@@ -672,17 +661,17 @@ justo lo que aceptan:
 ```tsx
 const { register, formState: { errors } } = useForm<Alta>();
 
-<KapiuaraField label="Email" help={errors.email?.message} status={errors.email ? "err" : undefined} required>
-  <KapiuaraInput type="email" {...register("email", { required: "Ingresa tu email" })} />
-</KapiuaraField>
+<KapiField label="Email" help={errors.email?.message} status={errors.email ? "err" : undefined} required>
+  <KapiInput type="email" {...register("email", { required: "Ingresa tu email" })} />
+</KapiField>
 
-<KapiuaraField label="Acepto los términos" help={errors.terms?.message} status={errors.terms ? "err" : undefined}>
-  <KapiuaraCheckbox {...register("terms", { required: "Tienes que aceptarlos" })} />
-</KapiuaraField>
+<KapiField label="Acepto los términos" help={errors.terms?.message} status={errors.terms ? "err" : undefined}>
+  <KapiCheckbox {...register("terms", { required: "Tienes que aceptarlos" })} />
+</KapiField>
 ```
 
 **Controles de valor → `Controller`.** Se mapea `field` (`value`, `onChange`, `onBlur`, `ref`, `name`) y
-`fieldState.error` al `KapiuaraField`:
+`fieldState.error` al `KapiField`:
 
 ```tsx
 <Controller
@@ -690,15 +679,15 @@ const { register, formState: { errors } } = useForm<Alta>();
   name="sede"
   rules={{ required: "Elige una sede" }}
   render={({ field, fieldState }) => (
-    <KapiuaraField label="Sede" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined} required>
-      <KapiuaraSelect
+    <KapiField label="Sede" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined} required>
+      <KapiSelect
         name={field.name}
         ref={field.ref}
         value={field.value ?? null}
         onChange={field.onChange}
         options={sedes}
       />
-    </KapiuaraField>
+    </KapiField>
   )}
 />
 
@@ -706,69 +695,69 @@ const { register, formState: { errors } } = useForm<Alta>();
   control={control}
   name="volumen"
   render={({ field, fieldState }) => (
-    <KapiuaraField label="Volumen" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined}>
-      <KapiuaraSlider {...field} />
-    </KapiuaraField>
+    <KapiField label="Volumen" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined}>
+      <KapiSlider {...field} />
+    </KapiField>
   )}
 />
 ```
 
-`KapiuaraDatePicker` sigue el mismo molde que `KapiuaraSelect` (`value: Date | null`). `onBlur` de `KapiuaraSelect`,
-`KapiuaraDatePicker` y `KapiuaraDateRangePicker` se dispara solo cuando el foco sale del control: pasar a su menú
-o calendario no cuenta. `KapiuaraFileUpload` sincroniza su `<input type="file">` con la lista vía
+`KapiDatePicker` sigue el mismo molde que `KapiSelect` (`value: Date | null`). `onBlur` de `KapiSelect`,
+`KapiDatePicker` y `KapiDateRangePicker` se dispara solo cuando el foco sale del control: pasar a su menú
+o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con la lista vía
 `DataTransfer`; donde no exista, arma el `FormData` con lo que emite `onChange`.
 
 **Qué envía cada control con `name`** (inputs ocultos salvo los nativos):
 
-| Control                                                 | Valor en el `FormData`                                                            |
-| ------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `KapiuaraSelect`                                        | el `value` elegido (vacío sin valor); con `multiple`, un input por valor          |
-| `KapiuaraDatePicker`                                    | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
-| `KapiuaraDateRangePicker`                               | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
-| `KapiuaraSlider` / `KapiuaraRating`                     | el número                                                                         |
-| `KapiuaraSegmented`                                     | el `id` elegido, siempre (no tiene `disabled`)                                    |
-| `KapiuaraCheckbox` / `KapiuaraSwitch` / `KapiuaraRadio` | `value` (o `on`) solo si está marcado                                             |
+| Control                                     | Valor en el `FormData`                                                            |
+| ------------------------------------------- | --------------------------------------------------------------------------------- |
+| `KapiSelect`                                | el `value` elegido (vacío sin valor); con `multiple`, un input por valor          |
+| `KapiDatePicker`                            | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
+| `KapiDateRangePicker`                       | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
+| `KapiSlider` / `KapiRating`                 | el número                                                                         |
+| `KapiSegmented`                             | el `id` elegido, siempre (no tiene `disabled`)                                    |
+| `KapiCheckbox` / `KapiSwitch` / `KapiRadio` | `value` (o `on`) solo si está marcado                                             |
 
 ## Textos y locale
 
 Cada componente con copy propio trae defaults en español y acepta `labels` (parcial, por clave).
-`KapiuaraLocaleProvider` pone el copy de toda una app en un solo lugar. Precedencia por clave:
+`KapiLocaleProvider` pone el copy de toda una app en un solo lugar. Precedencia por clave:
 defaults del componente < provider < prop `labels`. Una clave en `undefined` no borra el valor anterior.
 Sin provider no cambia nada (costo cero).
 
 ```tsx
 // Fuera del render, o memoizado: un objeto nuevo por render re-renderiza a todos.
-const EN: KapiuaraLabelOverrides = {
+const EN: KapiLabelOverrides = {
   pagination: { of: "of", nextPage: "Next page" },
-  calendar: { pickStart: "Pick a start date" } // lo comparten KapiuaraDatePicker y KapiuaraDateRangePicker
+  calendar: { pickStart: "Pick a start date" } // lo comparten KapiDatePicker y KapiDateRangePicker
 };
 
-<KapiuaraLocaleProvider locale="en" labels={EN}>
+<KapiLocaleProvider locale="en" labels={EN}>
   <App />
-</KapiuaraLocaleProvider>;
+</KapiLocaleProvider>;
 ```
 
 - `link` es una clave compartida: el aviso "(se abre en una pestaña nueva)" de los enlaces con `newTab`
-  (`KapiuaraPanelGroup`, `KapiuaraContextPanel`, `KapiuaraRail`, `KapiuaraAccessCard`).
-- Las props de texto sueltas que ya existían (`cancelLabel` de `KapiuaraWizard`, `label` de `KapiuaraFab`, `aria-label`,
-  `invalidMessage` de `KapiuaraCuitInput`…) siguen ganando sobre `labels` y el provider. En las de contenido
-  (`ReactNode`, como `emptyMessage` de `KapiuaraTable` o `footerHint` de `KapiuaraCommandPalette`) solo `undefined` cae
+  (`KapiPanelGroup`, `KapiContextPanel`, `KapiRail`, `KapiAccessCard`).
+- Las props de texto sueltas que ya existían (`cancelLabel` de `KapiWizard`, `label` de `KapiFab`, `aria-label`,
+  `invalidMessage` de `KapiCuitInput`…) siguen ganando sobre `labels` y el provider. En las de contenido
+  (`ReactNode`, como `emptyMessage` de `KapiTable` o `footerHint` de `KapiCommandPalette`) solo `undefined` cae
   al provider: `null` no muestra nada.
-- `canvasForm` y `unsavedGuard` se configuran solo desde el provider (`KapiuaraCanvasForm` ya usa `labels` para su
-  `KapiuaraOffcanvas`; el hook tiene sus `options`).
-- Las claves están en `KapiuaraLabelRegistry` (una `interface`: una app puede sumar las suyas por module augmentation).
-- `useLabels(key, defaults, labels)` resuelve los textos en un componente; `useKapiuaraLocale()` devuelve el locale
-  (`undefined` = el del runtime). `KapiuaraTable` lo usa para ordenar textos.
-- `KapiuaraTable` le pasa sus textos ya resueltos a su barra de filtro: adentro de una tabla manda la clave `table`.
+- `canvasForm` y `unsavedGuard` se configuran solo desde el provider (`KapiCanvasForm` ya usa `labels` para su
+  `KapiOffcanvas`; el hook tiene sus `options`).
+- Las claves están en `KapiLabelRegistry` (una `interface`: una app puede sumar las suyas por module augmentation).
+- `useLabels(key, defaults, labels)` resuelve los textos en un componente; `useKapiLocale()` devuelve el locale
+  (`undefined` = el del runtime). `KapiTable` lo usa para ordenar textos.
+- `KapiTable` le pasa sus textos ya resueltos a su barra de filtro: adentro de una tabla manda la clave `table`.
 - Fuera de alcance por ahora: la pluralización de `formatDuration` (countdown) sigue en español.
 
 ## Fuente
 
-`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--kapiuara-font`).
+`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--kapi-font`).
 El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
 importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).
 
 - Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@kapiuara/ui` no la instala. Para usar
   Nunito, la app la agrega (`pnpm add @fontsource-variable/nunito`) y la importa una vez.
-- Sin ella, `--kapiuara-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--kapiuara-font` en la raíz
-  (`setFont` de `useKapiuaraThemeState` elige entre las pilas predefinidas de `FONTS`).
+- Sin ella, `--kapi-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--kapi-font` en la raíz
+  (`setFont` de `useKapiThemeState` elige entre las pilas predefinidas de `FONTS`).

@@ -1,16 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { descriptionListClasses } from "./KapiuaraDescriptionList";
+import { descriptionListClasses } from "./KapiDescriptionList";
 
 describe("descriptionListClasses", () => {
   it("default: apilada", () => {
-    expect(descriptionListClasses()).toBe("kapiuara-dl");
+    expect(descriptionListClasses()).toBe("kapi-dl");
   });
   it("inline agrega el modificador", () => {
-    expect(descriptionListClasses({ inline: true })).toBe("kapiuara-dl kapiuara-dl--inline");
+    expect(descriptionListClasses({ inline: true })).toBe("kapi-dl kapi-dl--inline");
   });
   it("respeta className", () => {
-    expect(descriptionListClasses({ inline: true, className: "x" })).toBe(
-      "kapiuara-dl kapiuara-dl--inline x"
-    );
+    expect(descriptionListClasses({ inline: true, className: "x" })).toBe("kapi-dl kapi-dl--inline x");
   });
 });

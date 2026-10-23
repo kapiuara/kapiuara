@@ -1,16 +1,16 @@
 import { useMemo, useState } from "react";
 import { ArrowRight, Search } from "lucide-react";
 import {
-  KapiuaraBadge,
-  KapiuaraButton,
-  KapiuaraCountdown,
-  KapiuaraInput,
-  KapiuaraPageHeader,
-  KapiuaraTable,
-  KapiuaraTabs,
-  kapiuaraToast,
-  type KapiuaraBadgeVariant,
-  type KapiuaraTableColumn
+  KapiBadge,
+  KapiButton,
+  KapiCountdown,
+  KapiInput,
+  KapiPageHeader,
+  KapiTable,
+  KapiTabs,
+  kapiToast,
+  type KapiBadgeVariant,
+  type KapiTableColumn
 } from "@kapiuara/ui";
 import {
   PORTAL_TRAMITES,
@@ -23,7 +23,7 @@ import {
 import type { ScreenCtx } from "./screenCtx";
 import "./portal.css";
 
-const VARIANT: Record<string, KapiuaraBadgeVariant> = {
+const VARIANT: Record<string, KapiBadgeVariant> = {
   success: "success",
   info: "info",
   warning: "warning",
@@ -50,7 +50,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
     );
   }, [tab, q]);
 
-  const columns = useMemo<KapiuaraTableColumn<PortalTramite>[]>(
+  const columns = useMemo<KapiTableColumn<PortalTramite>[]>(
     () => [
       {
         key: "numero",
@@ -65,7 +65,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         label: "Trámite",
         width: 220,
         sortable: true,
-        render: (t) => <b className="kapiuara-strong">{t.tramite}</b>
+        render: (t) => <b className="kapi-strong">{t.tramite}</b>
       },
       {
         key: "queHacer",
@@ -85,9 +85,9 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 190,
         sortable: true,
         render: (t) => (
-          <KapiuaraBadge variant={VARIANT[t.estadoTone] ?? "neutral"} size="sm" dot>
+          <KapiBadge variant={VARIANT[t.estadoTone] ?? "neutral"} size="sm" dot>
             {t.estado}
-          </KapiuaraBadge>
+          </KapiBadge>
         )
       },
       {
@@ -96,7 +96,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 150,
         render: (t) => {
           const d = plazoDate(t);
-          return d ? <KapiuaraCountdown to={d} size="sm" /> : <span className="kapiuara-muted">—</span>;
+          return d ? <KapiCountdown to={d} size="sm" /> : <span className="kapi-muted">—</span>;
         }
       },
       {
@@ -105,13 +105,13 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 90,
         align: "right",
         render: (t) => (
-          <KapiuaraButton
+          <KapiButton
             size="sm"
             variant="tonal-primary"
-            onClick={() => kapiuaraToast.info(`Abrir ${t.numero} (demo)`)}
+            onClick={() => kapiToast.info(`Abrir ${t.numero} (demo)`)}
           >
             Abrir
-          </KapiuaraButton>
+          </KapiButton>
         )
       }
     ],
@@ -122,7 +122,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
 
   return (
     <div className="portal">
-      <KapiuaraPageHeader
+      <KapiPageHeader
         title="Buen día, Lucía"
         subtitle={`Tenés ${toca} trámites que esperan una acción tuya`}
         actions={<div className="portal__rail">{ctx.railToggle}</div>}
@@ -131,7 +131,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
       />
 
       <div className="portal__bar">
-        <KapiuaraTabs
+        <KapiTabs
           aria-label="Mis trámites"
           value={tab}
           onChange={setTab}
@@ -146,7 +146,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
           }))}
         />
         <div className="portal__search">
-          <KapiuaraInput
+          <KapiInput
             type="search"
             size="sm"
             placeholder="Buscar por número, trámite o estado…"
@@ -157,13 +157,13 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         </div>
       </div>
 
-      <div className="kapiuara-card">
+      <div className="kapi-card">
         {filas.length ? (
-          <KapiuaraTable<PortalTramite>
+          <KapiTable<PortalTramite>
             columns={columns}
             rows={filas}
             maxHeight="none"
-            onCopy={() => kapiuaraToast.info("Número copiado")}
+            onCopy={() => kapiToast.info("Número copiado")}
           />
         ) : (
           <div className="portal__empty">

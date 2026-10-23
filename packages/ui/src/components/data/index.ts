@@ -1,19 +1,19 @@
 // Data · tablas…
-export { KapiuaraTable, DEFAULT_TABLE_LABELS } from "./KapiuaraTable";
+export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export type {
-  KapiuaraTableColumn,
-  KapiuaraTableCellValue,
-  KapiuaraTableSortDirection,
-  KapiuaraTableSortState,
-  KapiuaraTableSortValue,
-  KapiuaraTableCsvOptions,
-  KapiuaraTableLabels,
-  KapiuaraTableProps
-} from "./KapiuaraTable";
-export { KapiuaraTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./KapiuaraTableFilter";
-export type { KapiuaraTableFilterProps, KapiuaraTableFilterLabels } from "./KapiuaraTableFilter";
-export { KapiuaraPagination } from "./KapiuaraPagination";
-export type { KapiuaraPaginationLabels, KapiuaraPaginationProps } from "./KapiuaraPagination";
+  KapiTableColumn,
+  KapiTableCellValue,
+  KapiTableSortDirection,
+  KapiTableSortState,
+  KapiTableSortValue,
+  KapiTableCsvOptions,
+  KapiTableLabels,
+  KapiTableProps
+} from "./KapiTable";
+export { KapiTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./KapiTableFilter";
+export type { KapiTableFilterProps, KapiTableFilterLabels } from "./KapiTableFilter";
+export { KapiPagination } from "./KapiPagination";
+export type { KapiPaginationLabels, KapiPaginationProps } from "./KapiPagination";
 export {
   computePagination,
   paginateRows,
@@ -22,7 +22,7 @@ export {
   compareSortValues,
   nextSortState
 } from "./tableLogic";
-export type { KapiuaraPaginationInfo, KapiuaraPaginationInput, KapiuaraTableSortColumn } from "./tableLogic";
+export type { KapiPaginationInfo, KapiPaginationInput, KapiTableSortColumn } from "./tableLogic";
 export {
   visibleColumnsOf,
   toggleColumnVisibility,
@@ -39,8 +39,4 @@ export {
   buildCsv,
   csvCell
 } from "./tableLogic";
-export type {
-  KapiuaraTableColumnVisibility,
-  KapiuaraTableColumnWidths,
-  KapiuaraTableFilterState
-} from "./tableLogic";
+export type { KapiTableColumnVisibility, KapiTableColumnWidths, KapiTableFilterState } from "./tableLogic";

@@ -1,0 +1,97 @@
+/* KapiFilterChips: fila de píldoras-filtro con contador opcional. */
+.kapi .kapi-filterchips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--kapi-space-3);
+}
+.kapi .kapi-filterchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid var(--kapi-border);
+  background: transparent;
+  color: var(--kapi-ink-3);
+  border-radius: var(--kapi-radius-pill);
+  padding: 5px var(--kapi-space-6);
+  font: inherit;
+  font-size: var(--kapi-fs-base);
+  font-weight: 600;
+  line-height: 1.3;
+  cursor: pointer;
+  transition:
+    background-color var(--kapi-dur-fast) ease,
+    color var(--kapi-dur-fast) ease,
+    border-color var(--kapi-dur-fast) ease;
+}
+.kapi .kapi-filterchip--sm {
+  padding: 3px var(--kapi-space-5);
+  font-size: var(--kapi-fs-xs);
+  gap: var(--kapi-space-3);
+}
+.kapi .kapi-filterchip:hover {
+  background: var(--kapi-surface);
+  color: var(--kapi-ink);
+}
+.kapi .kapi-filterchip:focus-visible {
+  outline: 2px solid var(--kapi-primary);
+  outline-offset: 2px;
+}
+.kapi .kapi-filterchip.is-on {
+  background: var(--kapi-primary-soft);
+  color: var(--kapi-primary-ink);
+  border-color: var(--kapi-primary-border);
+}
+.kapi .kapi-filterchip.is-on.kapi-filterchip--success {
+  background: var(--kapi-success-bg);
+  color: var(--kapi-success);
+  border-color: var(--kapi-success);
+}
+.kapi .kapi-filterchip.is-on.kapi-filterchip--warning {
+  background: var(--kapi-warning-bg);
+  color: var(--kapi-warning);
+  border-color: var(--kapi-warning);
+}
+.kapi .kapi-filterchip.is-on.kapi-filterchip--danger {
+  background: var(--kapi-danger-bg);
+  color: var(--kapi-danger);
+  border-color: var(--kapi-danger);
+}
+
+/* Contador */
+.kapi .kapi-filterchip__count {
+  font-size: var(--kapi-fs-2xs);
+  font-weight: 800;
+  min-width: 20px;
+  padding: 1px 7px;
+  border-radius: var(--kapi-radius-pill);
+  text-align: center;
+  background: var(--kapi-border);
+  color: var(--kapi-ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.kapi .kapi-filterchip--primary .kapi-filterchip__count {
+  background: var(--kapi-primary-soft);
+  color: var(--kapi-primary-ink);
+}
+.kapi .kapi-filterchip--success .kapi-filterchip__count {
+  background: var(--kapi-success-bg);
+  color: var(--kapi-success);
+}
+.kapi .kapi-filterchip--warning .kapi-filterchip__count {
+  background: var(--kapi-warning-bg);
+  color: var(--kapi-warning);
+}
+.kapi .kapi-filterchip--danger .kapi-filterchip__count {
+  background: var(--kapi-danger-bg);
+  color: var(--kapi-danger);
+}
+.kapi .kapi-filterchip.is-on .kapi-filterchip__count {
+  background: var(--kapi-surface);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-filterchip {
+    transition: none;
+  }
+}

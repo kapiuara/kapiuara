@@ -1,4 +1,4 @@
-/** Tonos de pill soportados por las clases `.kapiuara-pill--*`. */
+/** Tonos de pill soportados por las clases `.kapi-pill--*`. */
 export type Tone = "success" | "info" | "warning" | "danger" | "primary" | "muted";
 
 export type Perspectiva = "alumnos" | "agentes" | "campus";

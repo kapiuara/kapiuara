@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, ChevronDown, ClipboardList, FileText, GraduationCap, Plus } from "lucide-react";
-import { KapiuaraTooltip } from "@kapiuara/ui";
+import { KapiTooltip } from "@kapiuara/ui";
 import type { PersonaDetalle } from "../mock/types";
 import { Pill } from "./shared";
 import "./screens.css";
@@ -24,38 +24,38 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
   if (collapsed) {
     return (
       <div className="scr-carrera-wrap">
-        <aside className="kapiuara-card scr-carrera-strip" aria-label="Contexto de la carrera (plegado)">
-          <KapiuaraTooltip label="Desplegar contexto de la carrera">
+        <aside className="kapi-card scr-carrera-strip" aria-label="Contexto de la carrera (plegado)">
+          <KapiTooltip label="Desplegar contexto de la carrera">
             <button
               type="button"
-              className="kapiuara-cpanel__fold"
+              className="kapi-cpanel__fold"
               onClick={onToggle}
               aria-label="Desplegar contexto de la carrera"
             >
               »
             </button>
-          </KapiuaraTooltip>
-          <KapiuaraTooltip label={nombre}>
+          </KapiTooltip>
+          <KapiTooltip label={nombre}>
             <span className="scr-carrera__icon">
               <GraduationCap size={18} strokeWidth={1.7} />
             </span>
-          </KapiuaraTooltip>
-          <KapiuaraTooltip label={`Avance ${d.avance}%`}>
+          </KapiTooltip>
+          <KapiTooltip label={`Avance ${d.avance}%`}>
             <div className="scr-carrera-strip__av">{d.avance}%</div>
-          </KapiuaraTooltip>
+          </KapiTooltip>
           <div className="scr-carrera-strip__spacer" />
-          <KapiuaraTooltip label="Inscribir a materia">
+          <KapiTooltip label="Inscribir a materia">
             <button
               type="button"
-              className="kapiuara-fab"
+              className="kapi-fab"
               aria-label="Inscribir (acción rápida)"
               onClick={onInscribirMateria}
             >
               <Plus size={17} strokeWidth={2.4} />
             </button>
-          </KapiuaraTooltip>
-          <span className="kapiuara-dot kapiuara-dot--success" title="Plan vigente" />
-          <span className="kapiuara-dot kapiuara-dot--warning" title="Próximo vencimiento" />
+          </KapiTooltip>
+          <span className="kapi-dot kapi-dot--success" title="Plan vigente" />
+          <span className="kapi-dot kapi-dot--warning" title="Próximo vencimiento" />
         </aside>
       </div>
     );
@@ -63,7 +63,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
 
   return (
     <div className="scr-carrera-wrap">
-      <aside className="kapiuara-card scr-carrera" aria-label="Contexto de la carrera">
+      <aside className="kapi-card scr-carrera" aria-label="Contexto de la carrera">
         <div className="scr-carrera__head">
           <div className="scr-carrera__title">
             <div className="scr-carrera__name">
@@ -72,7 +72,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
               </span>
               <b>{nombre}</b>
             </div>
-            <button type="button" className="kapiuara-cpanel__fold" onClick={onToggle} aria-label="Plegar">
+            <button type="button" className="kapi-cpanel__fold" onClick={onToggle} aria-label="Plegar">
               «
             </button>
           </div>
@@ -80,7 +80,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
             <Pill tone="success">● {carrera?.estado ?? "Activo"}</Pill>
             <button
               type="button"
-              className="kapiuara-changer"
+              className="kapi-changer"
               onClick={() => setSelOpen((o) => !o)}
               aria-expanded={selOpen}
             >
@@ -93,14 +93,14 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
           </div>
 
           {selOpen && (
-            <div className="kapiuara-pop" role="listbox" aria-label="Carreras de la persona">
+            <div className="kapi-pop" role="listbox" aria-label="Carreras de la persona">
               {d.carreras.map((c) => (
                 <button
                   key={c.nombre}
                   type="button"
                   role="option"
                   aria-selected={c.activa}
-                  className={`kapiuara-pop__item${c.activa ? " kapiuara-pop__item--on" : ""}`}
+                  className={`kapi-pop__item${c.activa ? " kapi-pop__item--on" : ""}`}
                   onClick={() => setSelOpen(false)}
                 >
                   <span className={`scr-carrera__icon scr-carrera__opt${c.activa ? " is-on" : ""}`}>
@@ -108,10 +108,10 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
                   </span>
                   <span className="scr-carrera__optbody">
                     <span className="scr-carrera__optname">
-                      <span className="kapiuara-strong">{c.nombre}</span>
-                      {c.activa && <Check size={14} strokeWidth={2.6} color="var(--kapiuara-primary)" />}
+                      <span className="kapi-strong">{c.nombre}</span>
+                      {c.activa && <Check size={14} strokeWidth={2.6} color="var(--kapi-primary)" />}
                     </span>
-                    <span className="kapiuara-muted scr-carrera__optmeta">
+                    <span className="kapi-muted scr-carrera__optmeta">
                       {c.plan} · {c.sede} · <span className={`scr-tone--${c.tone}`}>{c.estado}</span>
                     </span>
                   </span>
@@ -122,15 +122,15 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
         </div>
 
         <div className="scr-carrera__body">
-          <div className="kapiuara-avance">
-            <div className="kapiuara-row scr-carrera__baseline">
-              <span className="kapiuara-ct">Avance</span>
+          <div className="kapi-avance">
+            <div className="kapi-row scr-carrera__baseline">
+              <span className="kapi-ct">Avance</span>
               <span className="scr-carrera__pct">{d.avance}%</span>
             </div>
-            <div className="kapiuara-avance__bar">
+            <div className="kapi-avance__bar">
               <div style={{ width: `${d.avance}%` }} />
             </div>
-            <div className="kapiuara-row scr-carrera__stats">
+            <div className="kapi-row scr-carrera__stats">
               <span>
                 <b className="scr-tone--success">{d.aprobadas}</b> aprob
               </span>
@@ -144,43 +144,43 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
           </div>
 
           <div>
-            <div className="kapiuara-ct scr-carrera__label">Estado</div>
+            <div className="kapi-ct scr-carrera__label">Estado</div>
             <div className="scr-carrera__stack">
-              <div className="kapiuara-row">
-                <span className="kapiuara-muted">Plan</span>
+              <div className="kapi-row">
+                <span className="kapi-muted">Plan</span>
                 <Pill tone="success">Vigente</Pill>
               </div>
-              <div className="kapiuara-row">
-                <span className="kapiuara-muted">Aranceles</span>
+              <div className="kapi-row">
+                <span className="kapi-muted">Aranceles</span>
                 <Pill tone="info">Al día</Pill>
               </div>
-              <div className="kapiuara-row">
-                <span className="kapiuara-muted">Libre deuda</span>
+              <div className="kapi-row">
+                <span className="kapi-muted">Libre deuda</span>
                 <Pill tone="success">Sí</Pill>
               </div>
             </div>
           </div>
 
           <div>
-            <div className="kapiuara-ct scr-carrera__label">Acciones de la carrera</div>
+            <div className="kapi-ct scr-carrera__label">Acciones de la carrera</div>
             <div className="scr-carrera__stack scr-carrera__stack--tight">
-              <button type="button" className="kapiuara-qa" onClick={onInscribirMateria}>
-                <Plus size={16} strokeWidth={1.9} color="var(--kapiuara-primary)" />
+              <button type="button" className="kapi-qa" onClick={onInscribirMateria}>
+                <Plus size={16} strokeWidth={1.9} color="var(--kapi-primary)" />
                 Inscribir a materia
               </button>
-              <button type="button" className="kapiuara-qa" onClick={onInscribirMesa}>
-                <ClipboardList size={16} strokeWidth={1.9} color="var(--kapiuara-primary)" />
+              <button type="button" className="kapi-qa" onClick={onInscribirMesa}>
+                <ClipboardList size={16} strokeWidth={1.9} color="var(--kapi-primary)" />
                 Inscribir a mesa
               </button>
-              <button type="button" className="kapiuara-qa">
-                <FileText size={16} strokeWidth={1.9} color="var(--kapiuara-primary)" />
+              <button type="button" className="kapi-qa">
+                <FileText size={16} strokeWidth={1.9} color="var(--kapi-primary)" />
                 Certificado · Cuenta cte.
               </button>
             </div>
           </div>
 
-          <div className="kapiuara-vto">
-            <div className="kapiuara-ct scr-carrera__vto-label">Próximo vencimiento</div>
+          <div className="kapi-vto">
+            <div className="kapi-ct scr-carrera__vto-label">Próximo vencimiento</div>
             <div className="scr-carrera__vto-main">
               {d.vencimiento.concepto} · {d.vencimiento.importe}
             </div>

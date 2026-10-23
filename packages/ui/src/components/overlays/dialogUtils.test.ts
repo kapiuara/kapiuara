@@ -31,9 +31,8 @@ describe("toCssSize", () => {
 });
 
 describe("modalClasses", () => {
-  it("md no agrega modificador", () => expect(modalClasses()).toBe("kapiuara-modal"));
-  it("compone tamaño y className", () =>
-    expect(modalClasses("sm", "x")).toBe("kapiuara-modal kapiuara-modal--sm x"));
+  it("md no agrega modificador", () => expect(modalClasses()).toBe("kapi-modal"));
+  it("compone tamaño y className", () => expect(modalClasses("sm", "x")).toBe("kapi-modal kapi-modal--sm x"));
 });
 
 describe("tiempos de transición", () => {

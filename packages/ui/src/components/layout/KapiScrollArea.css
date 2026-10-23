@@ -1,0 +1,57 @@
+/* KapiScrollArea: la máscara de fade (.kapi-fade-x / .kapi-fade-y) es compartida y vive en styles/kapi.css. */
+.kapi {
+  .kapi-scroll-area {
+    position: relative;
+    min-width: 0;
+    min-height: 0;
+  }
+  .kapi-scroll-area__viewport {
+    max-width: 100%;
+    max-height: 100%;
+  }
+  .kapi-scroll-area[data-axis="x"] > .kapi-scroll-area__viewport {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__viewport {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  /* La máscara recorta lo que sale del borde: el anillo de foco va hacia adentro. */
+  .kapi-scroll-area__viewport:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  /* Zonas de click para paginar: transparentes y del ancho/alto del fade. */
+  .kapi-scroll-area__edge {
+    position: absolute;
+    z-index: 1;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+  .kapi-scroll-area[data-axis="x"] > .kapi-scroll-area__edge {
+    top: 0;
+    bottom: 0;
+    width: var(--kapi-scroll-fade);
+  }
+  .kapi-scroll-area[data-axis="x"] > .kapi-scroll-area__edge--start {
+    left: 0;
+  }
+  .kapi-scroll-area[data-axis="x"] > .kapi-scroll-area__edge--end {
+    right: 0;
+  }
+  .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge {
+    left: 0;
+    right: 0;
+    height: var(--kapi-scroll-fade);
+  }
+  .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge--start {
+    top: 0;
+  }
+  .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge--end {
+    bottom: 0;
+  }
+}

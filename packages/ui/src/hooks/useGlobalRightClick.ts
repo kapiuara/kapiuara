@@ -15,7 +15,7 @@ export type UseGlobalRightClickOptions = {
 };
 
 /**
- * Interacción GLOBAL con botón derecho (la usa KapiuaraShell):
+ * Interacción GLOBAL con botón derecho (la usa KapiShell):
  *  - arrastrar con el derecho → scrollea el contenedor scrolleable bajo el cursor.
  *  - doble click derecho (sin arrastrar) → `onMenu(x, y)` (menú custom del sistema).
  *  - se suprime el menú nativo del navegador, salvo en táctil (long-press de Android).

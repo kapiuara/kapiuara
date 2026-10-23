@@ -8,23 +8,23 @@ import {
 
 describe("inputGroupClasses", () => {
   it("base md sin modificadores", () => {
-    expect(inputGroupClasses()).toBe("kapiuara-inputgroup");
-    expect(inputGroupClasses({ size: "md" })).toBe("kapiuara-inputgroup");
+    expect(inputGroupClasses()).toBe("kapi-inputgroup");
+    expect(inputGroupClasses({ size: "md" })).toBe("kapi-inputgroup");
   });
   it("combina tamaño, estado y clase extra", () => {
     expect(inputGroupClasses({ size: "sm", status: "err", className: "x" })).toBe(
-      "kapiuara-inputgroup kapiuara-inputgroup--sm kapiuara-inputgroup--err x"
+      "kapi-inputgroup kapi-inputgroup--sm kapi-inputgroup--err x"
     );
     expect(inputGroupClasses({ size: "lg", status: "ok" })).toBe(
-      "kapiuara-inputgroup kapiuara-inputgroup--lg kapiuara-inputgroup--ok"
+      "kapi-inputgroup kapi-inputgroup--lg kapi-inputgroup--ok"
     );
   });
 });
 
 describe("inputGroupAddonClasses", () => {
   it("base y clase extra", () => {
-    expect(inputGroupAddonClasses()).toBe("kapiuara-inputgroup__addon");
-    expect(inputGroupAddonClasses("w")).toBe("kapiuara-inputgroup__addon w");
+    expect(inputGroupAddonClasses()).toBe("kapi-inputgroup__addon");
+    expect(inputGroupAddonClasses("w")).toBe("kapi-inputgroup__addon w");
   });
 });
 
@@ -45,15 +45,15 @@ describe("selectControlId", () => {
     expect(selectControlId({ id: "col", fieldControlId: "f1", autoId: "a1", inGroup: true })).toBe("col");
   });
 
-  it("fuera de un grupo toma el id del KapiuaraField", () => {
+  it("fuera de un grupo toma el id del KapiField", () => {
     expect(selectControlId({ fieldControlId: "f1", autoId: "a1", inGroup: false })).toBe("f1");
   });
 
-  it("dentro de un grupo no reclama el id del KapiuaraField (lo toma el input de texto)", () => {
+  it("dentro de un grupo no reclama el id del KapiField (lo toma el input de texto)", () => {
     expect(selectControlId({ fieldControlId: "f1", autoId: "a1", inGroup: true })).toBe("a1");
   });
 
-  it("sin KapiuaraField usa su id automático", () => {
+  it("sin KapiField usa su id automático", () => {
     expect(selectControlId({ autoId: "a1", inGroup: false })).toBe("a1");
   });
 });

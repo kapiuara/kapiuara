@@ -1,0 +1,117 @@
+/* KapiAnnotation: término resaltado inline con info al hover/foco. */
+.kapi {
+  .kapi-annotation {
+    --kapi-annotation-color: var(--kapi-primary);
+    position: relative;
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    text-decoration-color: var(--kapi-annotation-color);
+    border-radius: 3px;
+    /* Señala "pasa el mouse que hay más info" (estándar web), no el cursor de texto.
+       El modo --clickable lo pisa más abajo con `pointer`. */
+    cursor: help;
+  }
+  .kapi-annotation--primary {
+    --kapi-annotation-color: var(--kapi-primary);
+  }
+  .kapi-annotation--info {
+    --kapi-annotation-color: var(--kapi-info);
+  }
+  .kapi-annotation--warning {
+    --kapi-annotation-color: var(--kapi-warning);
+  }
+  .kapi-annotation--neutral {
+    --kapi-annotation-color: var(--kapi-muted);
+  }
+  .kapi-annotation--dotted {
+    text-decoration-style: dotted;
+  }
+  .kapi-annotation--solid {
+    text-decoration-style: solid;
+  }
+  .kapi-annotation--none {
+    text-decoration-line: none;
+  }
+  .kapi-annotation--clickable {
+    cursor: pointer;
+  }
+  .kapi-annotation:hover,
+  .kapi-annotation:focus-visible {
+    background: color-mix(in srgb, var(--kapi-annotation-color) 12%, transparent);
+  }
+  .kapi-annotation:focus-visible {
+    outline: 2px solid var(--kapi-annotation-color);
+    outline-offset: 2px;
+  }
+
+  /* Tooltip simple (KapiTooltip): suma el foco por teclado y el cierre con Escape. */
+  .kapi-annotation:focus-visible + .kapi-tip__bubble {
+    opacity: 1;
+  }
+  .kapi-annotation[data-dismissed] + .kapi-tip__bubble {
+    opacity: 0 !important;
+  }
+
+  /* Popover portaleado a .kapi, position fixed con coordenadas de viewport */
+  .kapi-annotation-wrap {
+    position: relative;
+    display: inline;
+  }
+  .kapi-annotation__pop {
+    position: fixed;
+    z-index: var(--kapi-z-popover, 1800);
+    width: max-content;
+    max-width: min(320px, 80vw);
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    font-size: 0.875rem;
+    font-weight: 400;
+    line-height: 1.45;
+    text-align: left;
+    text-decoration: none;
+    box-shadow: var(--kapi-shadow-pop);
+    transform: translateX(-50%);
+    pointer-events: none;
+    animation: kapi-annotation-in var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-annotation__pop[data-interactive] {
+    pointer-events: auto;
+    user-select: text;
+    cursor: auto;
+    outline: none;
+  }
+  .kapi-annotation__title {
+    display: block;
+    margin-bottom: var(--kapi-space-1);
+    font-weight: 600;
+  }
+  .kapi-annotation__body {
+    display: block;
+  }
+}
+
+@keyframes kapi-annotation-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-annotation__pop {
+    animation: none;
+  }
+}

@@ -1,10 +1,10 @@
-/** Pure logic for KapiuaraCommandPalette: matching, filtering, flattening and active-index handling. */
+/** Pure logic for KapiCommandPalette: matching, filtering, flattening and active-index handling. */
 
 /** Lowercase + strip diacritics so "bandeja" matches "Bandejás" and "inicio" matches "Início". */
 export const normalizeText = (text: string): string =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
-/** Minimal shape the logic needs from a command (the component's `KapiuaraCommand` satisfies it). */
+/** Minimal shape the logic needs from a command (the component's `KapiCommand` satisfies it). */
 export type CommandLike = {
   id: string;
   /** Plain-text label used for matching (the component derives it from `label`). */

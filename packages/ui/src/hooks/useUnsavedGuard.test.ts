@@ -12,7 +12,7 @@ describe("unsavedGuardHandler", () => {
 });
 
 describe("useUnsavedGuard dialogProps", () => {
-  it("sigue el contrato de KapiuaraConfirm: onClose es quedarse y onConfirm es salir", () => {
+  it("sigue el contrato de KapiConfirm: onClose es quedarse y onConfirm es salir", () => {
     const { result } = renderHook(() => useUnsavedGuard(true));
     const { dialogProps, onStay, onLeave } = result.current;
     expect(dialogProps.onClose).toBe(onStay);

@@ -1,35 +1,35 @@
-/* Overlays: estilos nuevos de Dropdown, Photo view y Shape sheet. Las bases viven en styles/kapiuara.css. */
+/* Overlays: estilos nuevos de Dropdown, Photo view y Shape sheet. Las bases viven en styles/kapi.css. */
 
-/* ---------- KapiuaraDropdown ---------- */
-.kapiuara-dropdown {
+/* ---------- KapiDropdown ---------- */
+.kapi-dropdown {
   position: relative;
 }
-.kapiuara-dropdown__label {
-  color: var(--kapiuara-muted);
+.kapi-dropdown__label {
+  color: var(--kapi-muted);
   font-weight: 600;
 }
-.kapiuara-dropdown__value {
-  font-size: var(--kapiuara-fs-sm);
+.kapi-dropdown__value {
+  font-size: var(--kapi-fs-sm);
 }
-.kapiuara-dropdown__backdrop {
+.kapi-dropdown__backdrop {
   position: fixed;
   inset: 0;
-  z-index: var(--kapiuara-z-dropdown);
+  z-index: var(--kapi-z-dropdown);
 }
-.kapiuara-dropdown__menu {
+.kapi-dropdown__menu {
   max-width: calc(100vw - 16px);
 }
-.kapiuara-dropdown__menu--down {
+.kapi-dropdown__menu--down {
   top: 100%;
-  margin-top: var(--kapiuara-space-3);
+  margin-top: var(--kapi-space-3);
 }
-.kapiuara-dropdown__menu--up {
+.kapi-dropdown__menu--up {
   bottom: 100%;
-  margin-bottom: var(--kapiuara-space-3);
+  margin-bottom: var(--kapi-space-3);
 }
 
-/* ---------- KapiuaraPhotoView ---------- */
-.kapiuara-photo-thumb {
+/* ---------- KapiPhotoView ---------- */
+.kapi-photo-thumb {
   cursor: zoom-in;
   display: inline-flex;
   /* Es un <button>: sin estilos de botón, se ve como su contenido (y no se estira en un flex). */
@@ -40,94 +40,94 @@
   background: none;
   color: inherit;
   font: inherit;
-  border-radius: var(--kapiuara-radius-pill);
+  border-radius: var(--kapi-radius-pill);
 }
-.kapiuara-photo-thumb:focus-visible {
-  outline: 2px solid var(--kapiuara-primary);
+.kapi-photo-thumb:focus-visible {
+  outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;
 }
-.kapiuara-photo-overlay:focus {
+.kapi-photo-overlay:focus {
   outline: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-photo-overlay,
-  .kapiuara-photo-fly {
+  .kapi-photo-overlay,
+  .kapi-photo-fly {
     transition: none;
   }
 }
 
-/* ---------- KapiuaraShapeSheet ---------- */
+/* ---------- KapiShapeSheet ---------- */
 /* El panel recibe el foco al abrir si su contenido no tiene enfocables; sin anillo sobre el contenedor. */
-.kapiuara-shape__sheet:focus {
+.kapi-shape__sheet:focus {
   outline: none;
 }
-.kapiuara-shape {
+.kapi-shape {
   max-width: 100%;
 }
-.kapiuara-shape__fab {
+.kapi-shape__fab {
   opacity: 1;
   pointer-events: auto;
 }
-.kapiuara-shape--open .kapiuara-shape__fab {
+.kapi-shape--open .kapi-shape__fab {
   opacity: 0;
   pointer-events: none;
 }
-.kapiuara-shape__sheet {
+.kapi-shape__sheet {
   opacity: 0;
   pointer-events: none;
 }
-.kapiuara-shape--open .kapiuara-shape__sheet {
+.kapi-shape--open .kapi-shape__sheet {
   opacity: 1;
   pointer-events: auto;
 }
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-shape,
-  .kapiuara-shape__fab,
-  .kapiuara-shape__sheet {
+  .kapi-shape,
+  .kapi-shape__fab,
+  .kapi-shape__sheet {
     transition: none;
   }
 }
 
-/* ---------- KapiuaraMenuButton ---------- */
-.kapiuara-menubtn {
+/* ---------- KapiMenuButton ---------- */
+.kapi-menubtn {
   display: inline-flex;
 }
-.kapiuara-menubtn__menu {
+.kapi-menubtn__menu {
   min-width: 220px;
   max-height: min(70vh, 480px);
   max-height: min(70dvh, 480px);
   overflow-y: auto;
 }
-.kapiuara-menubtn__menu--top {
+.kapi-menubtn__menu--top {
   transform-origin: bottom left;
 }
-.kapiuara-menubtn__menu--bottom {
+.kapi-menubtn__menu--bottom {
   transform-origin: top left;
 }
-.kapiuara-menubtn__menu--right.kapiuara-menubtn__menu--top {
+.kapi-menubtn__menu--right.kapi-menubtn__menu--top {
   transform-origin: bottom right;
 }
-.kapiuara-menubtn__menu--right.kapiuara-menubtn__menu--bottom {
+.kapi-menubtn__menu--right.kapi-menubtn__menu--bottom {
   transform-origin: top right;
 }
-.kapiuara-ctxmenu__header {
-  padding: var(--kapiuara-space-4) var(--kapiuara-space-6) var(--kapiuara-space-2);
-  font-size: var(--kapiuara-fs-2xs);
+.kapi-ctxmenu__header {
+  padding: var(--kapi-space-4) var(--kapi-space-6) var(--kapi-space-2);
+  font-size: var(--kapi-fs-2xs);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--kapiuara-muted);
+  color: var(--kapi-muted);
   cursor: default;
   user-select: none;
 }
-/* Ítem disabled: más específico que las bases (anidadas en .kapiuara), también sobre is-danger. */
-.kapiuara .kapiuara-ctxmenu .kapiuara-ctxmenu__item.is-disabled,
-.kapiuara .kapiuara-ctxmenu .kapiuara-ctxmenu__item.is-disabled:hover {
+/* Ítem disabled: más específico que las bases (anidadas en .kapi), también sobre is-danger. */
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-disabled,
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-disabled:hover {
   background: transparent;
-  color: var(--kapiuara-muted);
+  color: var(--kapi-muted);
   cursor: not-allowed;
 }
-.kapiuara-menubtn__menu .kapiuara-ctxmenu__item:focus-visible {
+.kapi-menubtn__menu .kapi-ctxmenu__item:focus-visible {
   outline: none;
-  background: var(--kapiuara-surface);
+  background: var(--kapi-surface);
 }

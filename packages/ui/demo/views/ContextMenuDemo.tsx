@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KapiuaraButton, KapiuaraContextMenu, useDragScroll } from "@kapiuara/ui";
+import { KapiButton, KapiContextMenu, useDragScroll } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
 export const ContextMenuDemo = () => {
@@ -16,9 +16,9 @@ export const ContextMenuDemo = () => {
           Área con useDragScroll: hacé doble click derecho o arrastrá con el derecho.
         </div>
       </div>
-      <KapiuaraButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</KapiuaraButton>
+      <KapiButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</KapiButton>
       {menu && (
-        <KapiuaraContextMenu
+        <KapiContextMenu
           open
           x={menu.x}
           y={menu.y}

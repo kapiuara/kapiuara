@@ -1,52 +1,52 @@
 /* Demo "Panel derecho (plegable)": detalle de trámite con resumen a la derecha. */
-.kapiuara {
+.kapi {
   .rpd__frame {
     display: flex;
     height: 560px;
-    border: 1px solid var(--kapiuara-border);
-    border-radius: var(--kapiuara-radius-xl);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-xl);
     overflow: hidden;
-    background: var(--kapiuara-card);
+    background: var(--kapi-card);
   }
   .rpd__main {
     flex: 1;
     min-width: 0;
-    padding: var(--kapiuara-space-9) var(--kapiuara-space-10);
+    padding: var(--kapi-space-9) var(--kapi-space-10);
     display: flex;
     flex-direction: column;
-    gap: var(--kapiuara-space-7);
+    gap: var(--kapi-space-7);
     overflow: auto;
   }
   .rpd__bar {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: var(--kapiuara-space-5);
+    gap: var(--kapi-space-5);
     flex-wrap: wrap;
   }
   .rpd__meta {
     display: flex;
     flex-direction: column;
-    gap: var(--kapiuara-space-4);
+    gap: var(--kapi-space-4);
   }
   .rpd__row {
     display: flex;
     justify-content: space-between;
-    gap: var(--kapiuara-space-5);
-    font-size: var(--kapiuara-fs-base);
+    gap: var(--kapi-space-5);
+    font-size: var(--kapi-fs-base);
   }
   .rpd__label {
-    color: var(--kapiuara-muted);
+    color: var(--kapi-muted);
   }
   .rpd__value {
-    color: var(--kapiuara-ink);
+    color: var(--kapi-ink);
     font-weight: 700;
     text-align: right;
   }
   .rpd__side {
     display: flex;
     flex-direction: column;
-    gap: var(--kapiuara-space-7);
+    gap: var(--kapi-space-7);
     flex: 1;
     min-height: 0;
     overflow-y: auto;
@@ -56,6 +56,6 @@
     align-items: center;
     justify-content: space-between;
     font-weight: 700;
-    color: var(--kapiuara-ink);
+    color: var(--kapi-ink);
   }
 }

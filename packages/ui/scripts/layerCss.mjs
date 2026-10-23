@@ -4,7 +4,7 @@
 const LEADING = /^\s*(@charset\s[^;]*;|@import\s(?:url\([^)]*\)|"[^"]*"|'[^']*'|[^;])*;)/;
 
 /**
- * Wraps a stylesheet in `@layer kapiuara { … }`. Leading `@charset` and `@import` statements are
+ * Wraps a stylesheet in `@layer kapi { … }`. Leading `@charset` and `@import` statements are
  * hoisted above the layer, since they are invalid inside a block.
  * @param {string} css
  * @returns {string}
@@ -17,5 +17,5 @@ export const layerCss = (css) => {
     rest = rest.slice(match[0].length);
   }
   const head = hoisted.length > 0 ? `${hoisted.join("\n")}\n` : "";
-  return `${head}@layer kapiuara {\n${rest.trim()}\n}\n`;
+  return `${head}@layer kapi {\n${rest.trim()}\n}\n`;
 };

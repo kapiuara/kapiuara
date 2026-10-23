@@ -1,0 +1,132 @@
+/* KapiSteps: pasos de un circuito, de solo lectura. Columna por defecto; fila que se parte en líneas
+   (nunca desborda en móvil). La línea que une un paso con el siguiente es el ::after de su cabeza. */
+.kapi .kapi-steps {
+  --kapi-steps-dot: 26px;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-ink-2);
+}
+.kapi .kapi-steps--sm {
+  --kapi-steps-dot: 20px;
+  font-size: var(--kapi-fs-sm);
+}
+.kapi .kapi-steps__item {
+  display: flex;
+  gap: var(--kapi-space-5);
+  min-width: 0;
+}
+.kapi .kapi-steps__head {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: none;
+}
+.kapi .kapi-steps__item:not(:last-child) .kapi-steps__head::after {
+  content: "";
+  flex: 1 1 auto;
+  width: 2px;
+  min-height: var(--kapi-space-6);
+  margin: var(--kapi-space-2) 0;
+  border-radius: var(--kapi-radius-pill);
+  background: var(--kapi-border);
+  transition: background-color var(--kapi-dur-base) ease;
+}
+.kapi .kapi-steps__item.is-complete .kapi-steps__head::after {
+  background: var(--kapi-primary);
+}
+.kapi .kapi-steps__marker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--kapi-steps-dot);
+  height: var(--kapi-steps-dot);
+  border-radius: var(--kapi-radius-pill);
+  background: var(--kapi-tab);
+  color: var(--kapi-muted);
+  font-size: var(--kapi-fs-xs);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color var(--kapi-dur-base) ease,
+    color var(--kapi-dur-base) ease;
+}
+.kapi .kapi-steps--sm .kapi-steps__marker {
+  font-size: var(--kapi-fs-3xs);
+}
+.kapi .kapi-steps__item.is-complete .kapi-steps__marker {
+  background: var(--kapi-primary-soft);
+  color: var(--kapi-primary-ink);
+}
+.kapi .kapi-steps__item.is-current .kapi-steps__marker {
+  background: var(--kapi-primary);
+  color: var(--kapi-primary-fg);
+  box-shadow: var(--kapi-ring);
+}
+.kapi .kapi-steps__item.is-error .kapi-steps__marker {
+  background: var(--kapi-danger);
+  color: var(--kapi-danger-fg);
+}
+.kapi .kapi-steps__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-1);
+  min-width: 0;
+  padding: 3px 0 var(--kapi-space-6);
+}
+.kapi .kapi-steps--sm .kapi-steps__body {
+  padding: 1px 0 var(--kapi-space-4);
+}
+.kapi .kapi-steps__label {
+  font-weight: 700;
+  color: var(--kapi-ink);
+  overflow-wrap: anywhere;
+}
+.kapi .kapi-steps__item.is-upcoming .kapi-steps__label {
+  color: var(--kapi-muted);
+  font-weight: 600;
+}
+.kapi .kapi-steps__item.is-error .kapi-steps__label {
+  color: var(--kapi-danger);
+}
+.kapi .kapi-steps__desc {
+  font-size: var(--kapi-fs-xs);
+  color: var(--kapi-muted);
+  overflow-wrap: anywhere;
+}
+.kapi .kapi-steps__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Horizontal: cada paso es una columna (cabeza arriba, texto abajo) y la línea corre a la derecha. */
+.kapi .kapi-steps--horizontal {
+  flex-direction: row;
+  flex-wrap: wrap;
+  row-gap: var(--kapi-space-4);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__item {
+  flex: 1 1 120px;
+  flex-direction: column;
+  gap: var(--kapi-space-3);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__head {
+  flex-direction: row;
+  align-self: stretch;
+}
+.kapi .kapi-steps--horizontal .kapi-steps__item:not(:last-child) .kapi-steps__head::after {
+  width: auto;
+  height: 2px;
+  min-height: 0;
+  margin: 0 var(--kapi-space-3);
+}
+.kapi .kapi-steps--horizontal .kapi-steps__body {
+  padding: 0 var(--kapi-space-4) 0 0;
+}

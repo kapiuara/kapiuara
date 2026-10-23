@@ -1,9 +1,9 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent, type SyntheticEvent } from "react";
-import { resolveKapiuaraRoot } from "../../hooks/kapiuaraRoot";
+import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { createScrollLock } from "./dialogUtils";
 
-/** Nodo donde se montan los diálogos: la raíz `.kapiuara` (hereda tokens). `null` en SSR. */
-export const getPortalRoot = (): HTMLElement | null => resolveKapiuaraRoot();
+/** Nodo donde se montan los diálogos: la raíz `.kapi` (hereda tokens). `null` en SSR. */
+export const getPortalRoot = (): HTMLElement | null => resolveKapiRoot();
 
 /** Bloqueo de scroll del `body` compartido por todos los diálogos abiertos. */
 const bodyScrollLock = createScrollLock({

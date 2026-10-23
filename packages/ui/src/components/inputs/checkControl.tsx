@@ -1,26 +1,25 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
-import { useKapiuaraField } from "./KapiuaraField";
+import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
 
-export type KapiuaraCheckControlProps = Omit<
+export type KapiCheckControlProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "children"
 > & {
   /** Texto al lado del control. Sin `label`, pasa `aria-label`. */
   label?: ReactNode;
-  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiuaraField` (`status="err"`). */
+  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`status="err"`). */
   invalid?: boolean;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement>;
 };
 
-/** Clases del `<label>` `.kapiuara-check`. Pura y exportada para testear. */
-export const checkClasses = (className = ""): string =>
-  ["kapiuara-check", className].filter(Boolean).join(" ");
+/** Clases del `<label>` `.kapi-check`. Pura y exportada para testear. */
+export const checkClasses = (className = ""): string => ["kapi-check", className].filter(Boolean).join(" ");
 
 /**
- * Base interna de KapiuaraCheckbox y KapiuaraRadio: `<label class="kapiuara-check"><input/>texto</label>`. `className` va a la etiqueta.
- * Dentro de un `KapiuaraField` toma ayuda (`aria-describedby`), `aria-invalid` y `aria-required`; el checkbox también el id
+ * Base interna de KapiCheckbox y KapiRadio: `<label class="kapi-check"><input/>texto</label>`. `className` va a la etiqueta.
+ * Dentro de un `KapiField` toma ayuda (`aria-describedby`), `aria-invalid` y `aria-required`; el checkbox también el id
  * (lo nombra el label del campo). El radio no: los de un grupo comparten el campo y se nombran con su `label`.
  */
 export const createCheckControl = (type: "checkbox" | "radio", displayName: string) => {
@@ -35,8 +34,8 @@ export const createCheckControl = (type: "checkbox" | "radio", displayName: stri
     "aria-invalid": ariaInvalid,
     "aria-required": ariaRequired,
     ...rest
-  }: KapiuaraCheckControlProps) => {
-    const a11y = nativeFieldProps(useKapiuaraField(), {
+  }: KapiCheckControlProps) => {
+    const a11y = nativeFieldProps(useKapiField(), {
       id,
       describedBy,
       invalid,

@@ -1,0 +1,59 @@
+/* KapiCard · extras sobre .kapi-card / .kapi-panelcard (base en styles/kapi.css). */
+.kapi {
+  .kapi-panelcard--flush {
+    padding: 0;
+  }
+  .kapi-panelcard--flush > .kapi-panelcard__head {
+    padding: var(--kapi-space-7) var(--kapi-space-10);
+    margin-bottom: 0;
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-panelcard--flush > .kapi-card__body {
+    padding: 0;
+  }
+  .kapi-panelcard__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-lg);
+    color: var(--kapi-ink);
+  }
+  .kapi-panelcard__actions {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+  }
+  .kapi-card__body {
+    min-width: 0;
+    flex: 1;
+  }
+  .kapi-panelcard > .kapi-card__foot {
+    margin-top: var(--kapi-space-7);
+    padding-top: var(--kapi-space-6);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: var(--kapi-space-4);
+  }
+  .kapi-panelcard--flush > .kapi-card__foot {
+    margin-top: 0;
+    padding: var(--kapi-space-6) var(--kapi-space-10);
+  }
+  /* responsive: la card es contenedor; los textos/acciones se reacomodan por su propio ancho. */
+  .kapi-card--cq {
+    container: kapi-card / inline-size;
+  }
+  @container kapi-card (max-width: 359px) {
+    .kapi-panelcard__head {
+      flex-wrap: wrap;
+      gap: var(--kapi-space-4);
+    }
+    .kapi-panelcard__actions {
+      flex-wrap: wrap;
+    }
+    .kapi-panelcard > .kapi-card__foot {
+      flex-wrap: wrap;
+    }
+    .kapi-panelcard > .kapi-card__foot > * {
+      flex: 1 1 auto;
+    }
+  }
+}

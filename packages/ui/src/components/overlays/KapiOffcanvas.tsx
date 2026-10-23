@@ -1,0 +1,433 @@
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useReducer,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactElement,
+  type ReactNode
+} from "react";
+import { createPortal } from "react-dom";
+import { X } from "lucide-react";
+import { maxTransitionMs } from "./dialogUtils";
+import {
+  DEFAULT_PUSH_OFFSET,
+  DEFAULT_PUSH_RATIO,
+  depthOf,
+  levelOf,
+  offcanvasStackStore,
+  phaseReducer,
+  pushTransform,
+  type OffcanvasPhase
+} from "./offcanvasStack";
+import {
+  companionDockClasses,
+  isCompanionActive,
+  resolveCompanionOrder,
+  resolveCompanionWidth
+} from "./offcanvasCompanion";
+import {
+  DEFAULT_OFFCANVAS_MIN_WIDTH,
+  resolveInitialWidth,
+  resolveMaxWidth,
+  stepOffcanvasWidth,
+  widthFromDrag
+} from "./offcanvasResize";
+import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide } from "./offcanvasSide";
+import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import "./KapiOffcanvas.css";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import { joinClasses, type KapiRootProps } from "../rootProps";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+export const DEFAULT_OFFCANVAS_WIDTH = 520;
+/** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
+const EXIT_FALLBACK_MS = 120;
+
+export type KapiOffcanvasCompanion = {
+  /** Controlado. Con true el panel se acopla junto al drawer, en el mismo borde. */
+  open: boolean;
+  children: ReactNode;
+  title?: ReactNode;
+  subtitle?: ReactNode;
+  /** Ancho: number (px) o string CSS. Default 400. */
+  width?: number | string;
+  /** Zona fija inferior del panel acompañante. */
+  footer?: ReactNode;
+  /** X del encabezado: cierra sólo el acompañante (el padre pone `open: false`). */
+  onClose?: () => void;
+  closeLabel?: string;
+};
+
+/** `close` es la X del panel (sin `closeLabel`); `closePanel`, la del acompañante. */
+export type KapiOffcanvasLabels = { resize: string; close: string; closePanel: string };
+
+export const DEFAULT_OFFCANVAS_LABELS: KapiOffcanvasLabels = {
+  resize: "Redimensionar panel",
+  close: "Cerrar",
+  closePanel: "Cerrar panel"
+};
+
+/**
+ * `className`/`style`/`id` (`KapiRootProps`) van al `<dialog>` (`.kapi-offc`, el contenedor que
+ * ubica las tarjetas); las variables calculadas (tamaño, empuje) ganan sobre `style`.
+ */
+export type KapiOffcanvasProps = KapiRootProps & {
+  /** Controlado. Al pasar a false corre la animación de salida y recién después se desmonta. */
+  open: boolean;
+  /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
+  onClose: () => void;
+  /** Título del header del panel (también nombra al diálogo). */
+  title: ReactNode;
+  /** Texto secundario bajo el título. */
+  subtitle?: ReactNode | undefined;
+  /** Contenido del cuerpo del panel (con scroll propio). */
+  children?: ReactNode | undefined;
+  /** Zona fija inferior (botones). */
+  footer?: ReactNode | undefined;
+  /** Borde desde el que se abre. Default `"right"`. */
+  side?: OffcanvasSide | undefined;
+  /**
+   * Ancho de la tarjeta (sólo `left` / `right`): number (px) o string CSS. Default 520.
+   * En mobile ocupa `calc(100% - 20px)`. Se ignora en `top` / `bottom` (ocupan todo el ancho).
+   */
+  width?: number | string | undefined;
+  /** Alto de la tarjeta (sólo `top` / `bottom`): number (px) o string CSS. Default `"60vh"`. Se ignora en `left` / `right`. */
+  height?: number | string | undefined;
+  /** Cuánto se achica este panel por cada panel abierto encima (0.04 = 4 %). Default 0.04. */
+  pushRatio?: number | undefined;
+  /** Cuánto se corre a la izquierda (px) por nivel, para asomar como carta detrás. Default 16. */
+  pushOffset?: number | undefined;
+  /** Click en el fondo cierra. Default true. */
+  closeOnBackdrop?: boolean | undefined;
+  /** Escape cierra. Default true. */
+  closeOnEscape?: boolean | undefined;
+  /** Textos fijos (handle de redimensionar, la X del panel y la del acompañante sin `closeLabel`). */
+  labels?: KapiLabelsOverride<KapiOffcanvasLabels> | undefined;
+  /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
+  closeLabel?: string | undefined;
+  /**
+   * Panel acompañante opcional, acoplado al lado INTERNO del drawer (a la izquierda de uno
+   * `right`, a la derecha de uno `left`), ambos visibles a la vez en el mismo `<dialog>`.
+   * Se ignora en `top` / `bottom`. En <900px se apila en columna (acompañante arriba).
+   */
+  companion?: KapiOffcanvasCompanion | undefined;
+  /** Se llama cuando terminó la animación de salida y el panel se desmontó. */
+  onExited?: (() => void) | undefined;
+  /** Ancho regulable arrastrando el borde interno (sólo `left` / `right`). Default false. */
+  resizable?: boolean | undefined;
+  /** Ancho mínimo (px) al redimensionar. Default 320. */
+  minWidth?: number | undefined;
+  /** Ancho máximo (px) al redimensionar. Default: 90 % del viewport al momento de arrastrar. */
+  maxWidth?: number | undefined;
+  /** Se llama con el ancho (px) en cada cambio por arrastre o teclado. */
+  onResize?: ((width: number) => void) | undefined;
+};
+
+type DialogProps = Omit<KapiOffcanvasProps, "open" | "onExited"> & {
+  stackId: string;
+  phase: OffcanvasPhase;
+  onEntered: () => void;
+  onExited: () => void;
+};
+
+const OffcanvasDialog = ({
+  stackId,
+  phase,
+  onEntered,
+  onExited,
+  onClose,
+  title,
+  subtitle,
+  children,
+  footer,
+  side: sideProp,
+  width = DEFAULT_OFFCANVAS_WIDTH,
+  height,
+  pushRatio = DEFAULT_PUSH_RATIO,
+  pushOffset = DEFAULT_PUSH_OFFSET,
+  closeOnBackdrop = true,
+  closeOnEscape = true,
+  closeLabel: closeLabelProp,
+  labels,
+  className,
+  style: styleProp,
+  id,
+  companion,
+  resizable = false,
+  minWidth = DEFAULT_OFFCANVAS_MIN_WIDTH,
+  maxWidth,
+  onResize
+}: DialogProps) => {
+  const tx = useLabels("offcanvas", DEFAULT_OFFCANVAS_LABELS, labels);
+  const closeLabel = closeLabelProp ?? tx.close;
+  const titleId = useId();
+  const companionTitleId = useId();
+  const side = normalizeSide(sideProp);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const stack = useSyncExternalStore(
+    offcanvasStackStore.subscribe,
+    offcanvasStackStore.getSnapshot,
+    offcanvasStackStore.getServerSnapshot
+  );
+  const depth = depthOf(stack, stackId);
+  const level = Math.max(0, levelOf(stack, stackId));
+  // Push is computed for the right edge, then mirrored (left) or disabled (top/bottom).
+  const { scale, translateX } = pushForSide(side, pushTransform(depth, pushRatio, pushOffset));
+
+  // Redimensionado: ancho vivo sembrado desde `width` (un string no numérico cae al default).
+  const [liveWidth, setLiveWidth] = useState(() => resolveInitialWidth(width, DEFAULT_OFFCANVAS_WIDTH));
+  const [resizing, setResizing] = useState(false);
+  const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
+  const onResizeRef = useRef(onResize);
+  onResizeRef.current = onResize;
+
+  const applyWidth = (next: number) => {
+    setLiveWidth(next);
+    if (next !== liveWidth) onResizeRef.current?.(next);
+  };
+  const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    // Se parte del ancho real renderizado (puede estar limitado por el viewport).
+    const rendered = panelRef.current?.offsetWidth ?? liveWidth;
+    dragRef.current = { startX: e.clientX, startWidth: rendered };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setResizing(true);
+    e.preventDefault();
+  };
+  const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    const max = resolveMaxWidth(maxWidth, window.innerWidth);
+    applyWidth(widthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, max));
+  };
+  const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    setResizing(false);
+  };
+  const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const max = resolveMaxWidth(maxWidth, window.innerWidth);
+    const next = stepOffcanvasWidth(side, liveWidth, e.key, minWidth, max);
+    if (next === null) return;
+    e.preventDefault();
+    e.stopPropagation();
+    applyWidth(next);
+  };
+
+  const canClose = phase === "open";
+  const requestClose = canClose ? onClose : undefined;
+  const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? requestClose : undefined });
+  const backdrop = useBackdropClose(closeOnBackdrop ? requestClose : undefined);
+
+  // Registro en la pila: el orden de montaje = orden de apertura (igual que el top-layer).
+  useLayoutEffect(() => {
+    offcanvasStackStore.dispatch({ type: "add", id: stackId });
+    return () => offcanvasStackStore.dispatch({ type: "remove", id: stackId });
+  }, [stackId]);
+
+  // Entrada: con el <dialog> ya abierto (hook de arriba) se confirma el estado "closed"
+  // con un reflow y recién después se pasa a "open" => la transición arranca desde afuera.
+  const onEnteredRef = useRef(onEntered);
+  onEnteredRef.current = onEntered;
+  useLayoutEffect(() => {
+    void panelRef.current?.getBoundingClientRect();
+    onEnteredRef.current();
+  }, []);
+
+  // Salida: esperar el transitionend real del panel (con respaldo por timer).
+  const onExitedRef = useRef(onExited);
+  onExitedRef.current = onExited;
+  useEffect(() => {
+    if (phase !== "exit") return undefined;
+    const panel = panelRef.current;
+    if (!panel) {
+      onExitedRef.current();
+      return undefined;
+    }
+    const style = getComputedStyle(panel);
+    const total = maxTransitionMs(style.transitionDuration, style.transitionDelay);
+    if (total <= 0) {
+      onExitedRef.current();
+      return undefined;
+    }
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      onExitedRef.current();
+    };
+    const onEnd = (e: TransitionEvent) => {
+      if (e.target === panel && e.propertyName === "transform") finish();
+    };
+    panel.addEventListener("transitionend", onEnd);
+    const timer = window.setTimeout(finish, total + EXIT_FALLBACK_MS);
+    return () => {
+      done = true;
+      panel.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(timer);
+    };
+  }, [phase]);
+
+  // Dinámicos por naturaleza (tamaño del usuario + empuje calculado): únicas variables inline.
+  // `side="right"` (default) produce exactamente las mismas variables que antes.
+  const canResize = resizable && (side === "left" || side === "right");
+  const size = sizeVar(side, width, height, `${DEFAULT_OFFCANVAS_WIDTH}px`);
+  // Con resizable el ancho interno manda sobre la prop estática.
+  if (canResize) size.value = `${liveWidth}px`;
+  const style = {
+    ...styleProp,
+    [size.name]: size.value,
+    "--kapi-offc-push-x": `${translateX}px`,
+    "--kapi-offc-push-s": scale
+  } as CSSProperties;
+
+  // top/bottom ignore the companion: a second panel cannot dock "beside" a full-width strip.
+  const companionActive = isCompanionActive(side, companion);
+  const mainPanel = (
+    <div key="main" ref={panelRef} className="kapi-offc__panel">
+      {canResize && (
+        <div
+          className="kapi-offc__resize"
+          role="separator"
+          aria-orientation="vertical"
+          aria-label={tx.resize}
+          aria-valuemin={minWidth}
+          aria-valuemax={resolveMaxWidth(
+            maxWidth,
+            typeof window === "undefined" ? undefined : window.innerWidth
+          )}
+          aria-valuenow={liveWidth}
+          tabIndex={0}
+          onPointerDown={onHandleDown}
+          onPointerMove={onHandleMove}
+          onPointerUp={onHandleUp}
+          onPointerCancel={onHandleUp}
+          onKeyDown={onHandleKey}
+        />
+      )}
+      <div className="kapi-offc__head">
+        <div>
+          <div id={titleId} className="kapi-modal__title">
+            {title}
+          </div>
+          {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
+        </div>
+        <button type="button" className="kapi-modal__x" onClick={requestClose} aria-label={closeLabel}>
+          <X size={17} strokeWidth={2.2} />
+        </button>
+      </div>
+      <div className="kapi-offc__body">{children}</div>
+      {footer && <div className="kapi-offc__foot">{footer}</div>}
+    </div>
+  );
+  const companionPanel =
+    companion && companionActive ? (
+      <div
+        key="companion"
+        className="kapi-offc__panel kapi-offc__companion"
+        role="complementary"
+        aria-labelledby={companion.title ? companionTitleId : undefined}
+        style={{ "--kapi-offc-companion-w": resolveCompanionWidth(companion.width) } as CSSProperties}
+      >
+        {(companion.title || companion.onClose) && (
+          <div className="kapi-offc__head">
+            <div>
+              <div id={companionTitleId} className="kapi-modal__title">
+                {companion.title}
+              </div>
+              {companion.subtitle && <div className="kapi-modal__sub">{companion.subtitle}</div>}
+            </div>
+            {companion.onClose && (
+              <button
+                type="button"
+                className="kapi-modal__x"
+                onClick={companion.onClose}
+                aria-label={companion.closeLabel ?? tx.closePanel}
+              >
+                <X size={17} strokeWidth={2.2} />
+              </button>
+            )}
+          </div>
+        )}
+        <div className="kapi-offc__body">{companion.children}</div>
+        {companion.footer && <div className="kapi-offc__foot">{companion.footer}</div>}
+      </div>
+    ) : null;
+  // Keyed siblings under one stable parent: toggling the companion never remounts the main panel.
+  const panels = resolveCompanionOrder(side)
+    .map((p) => (p === "main" ? mainPanel : companionPanel))
+    .filter((p): p is ReactElement => p !== null);
+
+  return (
+    <dialog
+      ref={ref}
+      id={id}
+      className={joinClasses("kapi-offc", resizing && "is-resizing", className)}
+      data-side={sideDataAttr(side)}
+      data-state={phase === "open" ? "open" : "closed"}
+      data-level={level}
+      data-pushed={depth > 0 ? "" : undefined}
+      aria-modal="true"
+      aria-labelledby={titleId}
+      style={style}
+      {...dialogProps}
+      {...backdrop}
+    >
+      <div className={companionDockClasses(companionActive)}>{panels}</div>
+    </dialog>
+  );
+};
+
+/**
+ * Offcanvas: tarjeta flotante que entra desde un borde (`side`, default la
+ * derecha; también izquierda, arriba o abajo), sobre `<dialog>`
+ * nativo (`showModal()`): focus trap, Escape, `::backdrop`, `inert` del fondo y
+ * restauración de foco los da el navegador.
+ *
+ * Es APILABLE: abrir otro `KapiOffcanvas` mientras éste está abierto (anidado
+ * declarativamente, o vía `KapiOffcanvasStack` / `useKapiOffcanvasStack`) empuja
+ * este panel hacia atrás (escala + corrimiento, `pushRatio` / `pushOffset`). El
+ * orden visual lo resuelve el top-layer del navegador (sin z-index).
+ * El empuje aplica a `right` y `left` (espejado); en `top` / `bottom` los paneles
+ * apilados no se empujan entre sí (el apilado vertical queda fuera de alcance).
+ */
+export const KapiOffcanvas = ({ open, onExited, ...props }: KapiOffcanvasProps) => {
+  const id = useId();
+  const [phase, dispatch] = useReducer(phaseReducer, "unmounted" as OffcanvasPhase);
+  const onExitedRef = useRef(onExited);
+  onExitedRef.current = onExited;
+
+  useLayoutEffect(() => {
+    dispatch(open ? "open" : "close");
+  }, [open]);
+
+  // Un panel que se está cerrando deja de empujar al de abajo desde ese mismo instante.
+  useLayoutEffect(() => {
+    if (phase === "exit" || phase === "open") {
+      offcanvasStackStore.dispatch({ type: "mark", id, state: phase === "exit" ? "closing" : "open" });
+    }
+  }, [phase, id]);
+
+  const root = getPortalRoot();
+  if (phase === "unmounted" || !root) return null;
+
+  return createPortal(
+    <OffcanvasDialog
+      {...props}
+      stackId={id}
+      phase={phase}
+      onEntered={() => dispatch("entered")}
+      onExited={() => {
+        dispatch("exited");
+        onExitedRef.current?.();
+      }}
+    />,
+    root
+  );
+};

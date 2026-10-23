@@ -1,4 +1,4 @@
-// Lógica pura de KapiuaraTagInput (sin React): se testea acá, no en el markup.
+// Lógica pura de KapiTagInput (sin React): se testea acá, no en el markup.
 
 /** Separadores de etiquetas: coma y salto de línea. */
 const SEPARATOR = /[,\r\n]/;

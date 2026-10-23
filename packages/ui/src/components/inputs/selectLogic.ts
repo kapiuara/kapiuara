@@ -1,19 +1,19 @@
-/** Lógica pura de KapiuaraSelect: aplanado, filtro, navegación por teclado, valor y posicionamiento del menú. */
+/** Lógica pura de KapiSelect: aplanado, filtro, navegación por teclado, valor y posicionamiento del menú. */
 import { placePopover } from "../overlays/popoverLogic";
 
-export type KapiuaraSelectOption<T = unknown> = {
+export type KapiSelectOption<T = unknown> = {
   value: string;
   label: string;
   disabled?: boolean;
   data?: T;
 };
-export type KapiuaraSelectGroup<T = unknown> = { label: string; options: KapiuaraSelectOption<T>[] };
-export type KapiuaraSelectEntry<T = unknown> = KapiuaraSelectOption<T> | KapiuaraSelectGroup<T>;
+export type KapiSelectGroup<T = unknown> = { label: string; options: KapiSelectOption<T>[] };
+export type KapiSelectEntry<T = unknown> = KapiSelectOption<T> | KapiSelectGroup<T>;
 
 /** Valor público del select: `string` (simple), `string[]` (múltiple) o `null` (vacío). */
-export type KapiuaraSelectValue = string | string[] | null;
+export type KapiSelectValue = string | string[] | null;
 
-export const isGroup = <T>(entry: KapiuaraSelectEntry<T>): entry is KapiuaraSelectGroup<T> =>
+export const isGroup = <T>(entry: KapiSelectEntry<T>): entry is KapiSelectGroup<T> =>
   "options" in entry && Array.isArray(entry.options);
 
 /** Minúsculas + sin diacríticos: "jose" matchea "José". */
@@ -24,7 +24,7 @@ export const normalizeText = (text: string): string =>
     .toLowerCase();
 
 /** Aplana grupos en una lista de opciones (orden visual = orden de navegación por teclado). */
-export const flattenOptions = <T>(entries: readonly KapiuaraSelectEntry<T>[]): KapiuaraSelectOption<T>[] =>
+export const flattenOptions = <T>(entries: readonly KapiSelectEntry<T>[]): KapiSelectOption<T>[] =>
   entries.flatMap((entry) => (isGroup(entry) ? entry.options : [entry]));
 
 /**
@@ -32,13 +32,13 @@ export const flattenOptions = <T>(entries: readonly KapiuaraSelectEntry<T>[]): K
  * matchean y se descartan si quedan vacíos. Query vacía = sin filtro.
  */
 export const filterOptions = <T>(
-  entries: readonly KapiuaraSelectEntry<T>[],
+  entries: readonly KapiSelectEntry<T>[],
   query: string
-): KapiuaraSelectEntry<T>[] => {
+): KapiSelectEntry<T>[] => {
   const q = normalizeText(query.trim());
   if (!q) return [...entries];
-  const matches = (opt: KapiuaraSelectOption<T>) => normalizeText(opt.label).includes(q);
-  const result: KapiuaraSelectEntry<T>[] = [];
+  const matches = (opt: KapiSelectOption<T>) => normalizeText(opt.label).includes(q);
+  const result: KapiSelectEntry<T>[] = [];
   for (const entry of entries) {
     if (isGroup(entry)) {
       const options = entry.options.filter(matches);
@@ -80,10 +80,7 @@ export const nextActiveIndex = (
 };
 
 /** Normaliza el valor al modo del select: múltiple → `string[]`, simple → `string | null`. */
-export const normalizeValue = (
-  value: KapiuaraSelectValue | undefined,
-  multiple: boolean
-): KapiuaraSelectValue => {
+export const normalizeValue = (value: KapiSelectValue | undefined, multiple: boolean): KapiSelectValue => {
   if (multiple) {
     if (Array.isArray(value)) return value;
     return value == null ? [] : [value];
@@ -94,10 +91,10 @@ export const normalizeValue = (
 
 /** Valor resultante de elegir una opción: simple → la opción; múltiple → la agrega o la quita. */
 export const toggleValue = (
-  value: KapiuaraSelectValue | undefined,
+  value: KapiSelectValue | undefined,
   optionValue: string,
   multiple: boolean
-): KapiuaraSelectValue => {
+): KapiSelectValue => {
   if (!multiple) return optionValue;
   const current = normalizeValue(value, true) as string[];
   return current.includes(optionValue) ? current.filter((v) => v !== optionValue) : [...current, optionValue];
@@ -105,12 +102,12 @@ export const toggleValue = (
 
 /** Opciones seleccionadas, en el orden del valor (así los chips respetan el orden de selección). */
 export const selectedOptions = <T>(
-  entries: readonly KapiuaraSelectEntry<T>[],
-  value: KapiuaraSelectValue | undefined
-): KapiuaraSelectOption<T>[] => {
+  entries: readonly KapiSelectEntry<T>[],
+  value: KapiSelectValue | undefined
+): KapiSelectOption<T>[] => {
   const wanted = normalizeValue(value, true) as string[];
   const flat = flattenOptions(entries);
-  const result: KapiuaraSelectOption<T>[] = [];
+  const result: KapiSelectOption<T>[] = [];
   for (const v of wanted) {
     const opt = flat.find((o) => o.value === v);
     if (opt) result.push(opt);
@@ -124,7 +121,7 @@ export const displayLabel = (selected: readonly { label: string }[], placeholder
 
 /** Índice activo al abrir el menú: la primera seleccionada habilitada, o el borde pedido. */
 export const initialActiveIndex = (
-  items: readonly KapiuaraSelectOption<unknown>[],
+  items: readonly KapiSelectOption<unknown>[],
   selectedValues: readonly string[],
   edge: "selected" | "first" | "last" = "selected"
 ): number => {
@@ -140,7 +137,7 @@ export const initialActiveIndex = (
  * Con un solo carácter cicla desde la siguiente a `from`; con más, extiende el prefijo desde la actual.
  */
 export const findTypeaheadIndex = (
-  items: readonly KapiuaraSelectOption<unknown>[],
+  items: readonly KapiSelectOption<unknown>[],
   buffer: string,
   from: number
 ): number => {
@@ -156,13 +153,13 @@ export const findTypeaheadIndex = (
   return -1;
 };
 
-export type IndexedOption<T> = { option: KapiuaraSelectOption<T>; index: number };
+export type IndexedOption<T> = { option: KapiSelectOption<T>; index: number };
 export type IndexedRow<T> =
   | { kind: "option"; key: string; item: IndexedOption<T> }
   | { kind: "group"; key: string; label: string; items: IndexedOption<T>[] };
 
 /** Asigna a cada opción su índice en la lista aplanada, conservando la estructura de grupos para renderizar. */
-export const indexEntries = <T>(entries: readonly KapiuaraSelectEntry<T>[]): IndexedRow<T>[] => {
+export const indexEntries = <T>(entries: readonly KapiSelectEntry<T>[]): IndexedRow<T>[] => {
   let index = 0;
   return entries.map((entry, i) => {
     if (isGroup(entry)) {

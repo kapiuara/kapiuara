@@ -56,7 +56,7 @@ fi
 
 UI_DIR=$(cd "$(dirname "$0")/.." && pwd)
 REPO=$(cd "$UI_DIR/../.." && pwd)
-STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapiuara-visual/pnpm-store"
+STORE="${XDG_CACHE_HOME:-$HOME/.cache}/kapi-visual/pnpm-store"
 mkdir -p "$STORE"
 rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 

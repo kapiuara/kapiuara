@@ -1,76 +1,67 @@
-import {
-  KapiuaraBadge,
-  KapiuaraButton,
-  KapiuaraCard,
-  KapiuaraCardBody,
-  KapiuaraCardFooter,
-  KapiuaraCardHeader
-} from "@kapiuara/ui";
+import { KapiBadge, KapiButton, KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
-const SectionTitle = ({ children }: { children: string }) => (
-  <h2 className="kapiuara-subtitle">{children}</h2>
-);
+const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
 
 const ROWS = ["Cálculo I", "Álgebra", "Programación II"];
 
 export const CardDemo = () => (
   <DemoPage
     title="Card"
-    subtitle="KapiuaraCard por props (title/actions/footer) o por composición de sus piezas."
+    subtitle="KapiCard por props (title/actions/footer) o por composición de sus piezas."
   >
     <SectionTitle>Solo contenido</SectionTitle>
-    <KapiuaraCard>
+    <KapiCard>
       <p className="demo-doc">Card simple, sin cabecera ni pie.</p>
-    </KapiuaraCard>
+    </KapiCard>
 
     <SectionTitle>Por props · título, acciones y pie</SectionTitle>
-    <KapiuaraCard
+    <KapiCard
       title="Inscripciones vigentes"
-      actions={<KapiuaraBadge variant="primary">3</KapiuaraBadge>}
+      actions={<KapiBadge variant="primary">3</KapiBadge>}
       footer={
         <>
-          <KapiuaraButton size="sm">Cancelar</KapiuaraButton>
-          <KapiuaraButton size="sm" variant="primary">
+          <KapiButton size="sm">Cancelar</KapiButton>
+          <KapiButton size="sm" variant="primary">
             Guardar
-          </KapiuaraButton>
+          </KapiButton>
         </>
       }
     >
-      <div className="kapiuara-stacklist">
+      <div className="kapi-stacklist">
         {ROWS.map((r) => (
-          <span key={r} className="kapiuara-strong">
+          <span key={r} className="kapi-strong">
             {r}
           </span>
         ))}
       </div>
-    </KapiuaraCard>
+    </KapiCard>
 
     <SectionTitle>Composición</SectionTitle>
-    <KapiuaraCard>
-      <KapiuaraCardHeader title="Aranceles" actions={<KapiuaraButton size="sm">Ver todo</KapiuaraButton>} />
-      <KapiuaraCardBody>
-        <p className="demo-doc">Cuerpo libre dentro de KapiuaraCardBody.</p>
-      </KapiuaraCardBody>
-      <KapiuaraCardFooter>
-        <span className="kapiuara-muted">Actualizado hoy</span>
-      </KapiuaraCardFooter>
-    </KapiuaraCard>
+    <KapiCard>
+      <KapiCardHeader title="Aranceles" actions={<KapiButton size="sm">Ver todo</KapiButton>} />
+      <KapiCardBody>
+        <p className="demo-doc">Cuerpo libre dentro de KapiCardBody.</p>
+      </KapiCardBody>
+      <KapiCardFooter>
+        <span className="kapi-muted">Actualizado hoy</span>
+      </KapiCardFooter>
+    </KapiCard>
 
     <SectionTitle>flush · contenido a sangre</SectionTitle>
-    <KapiuaraCard flush title="Materias" footer={<span className="kapiuara-muted">3 materias</span>}>
+    <KapiCard flush title="Materias" footer={<span className="kapi-muted">3 materias</span>}>
       {ROWS.map((r) => (
         <div
           key={r}
-          className="kapiuara-row"
-          style={{ padding: "12px 20px", borderBottom: "1px solid var(--kapiuara-line)" }}
+          className="kapi-row"
+          style={{ padding: "12px 20px", borderBottom: "1px solid var(--kapi-line)" }}
         >
-          <span className="kapiuara-strong">{r}</span>
-          <KapiuaraBadge variant="success" size="sm">
+          <span className="kapi-strong">{r}</span>
+          <KapiBadge variant="success" size="sm">
             Aprobada
-          </KapiuaraBadge>
+          </KapiBadge>
         </div>
       ))}
-    </KapiuaraCard>
+    </KapiCard>
   </DemoPage>
 );

@@ -50,7 +50,7 @@ describe("supportsCompanion / isCompanionActive", () => {
 
 describe("companionDockClasses", () => {
   it("adds the companion modifier only when active", () => {
-    expect(companionDockClasses(false)).toBe("kapiuara-offc__dock");
-    expect(companionDockClasses(true)).toBe("kapiuara-offc__dock kapiuara-offc__dock--companion");
+    expect(companionDockClasses(false)).toBe("kapi-offc__dock");
+    expect(companionDockClasses(true)).toBe("kapi-offc__dock kapi-offc__dock--companion");
   });
 });

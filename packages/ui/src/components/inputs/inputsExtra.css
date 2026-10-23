@@ -1,50 +1,50 @@
-/* KapiuaraTextarea · KapiuaraSlider · KapiuaraNumberStepper · KapiuaraRating · KapiuaraCheckCard radio · KapiuaraInput shortcut — only what is not in kapiuara.css. */
-.kapiuara {
+/* KapiTextarea · KapiSlider · KapiNumberStepper · KapiRating · KapiCheckCard radio · KapiInput shortcut — only what is not in kapi.css. */
+.kapi {
   /* ---------- Textarea ---------- */
-  .kapiuara-textarea {
+  .kapi-textarea {
     min-height: 76px;
   }
-  .kapiuara-textarea--auto {
+  .kapi-textarea--auto {
     resize: none;
     overflow-y: hidden;
   }
 
   /* ---------- Slider ---------- */
-  .kapiuara-slider {
-    --kapiuara-slider-tone: var(--kapiuara-primary);
+  .kapi-slider {
+    --kapi-slider-tone: var(--kapi-primary);
     display: flex;
     flex-direction: column;
-    gap: var(--kapiuara-space-4);
+    gap: var(--kapi-space-4);
     width: 100%;
     max-width: 340px;
   }
-  .kapiuara-slider--success {
-    --kapiuara-slider-tone: var(--kapiuara-success);
+  .kapi-slider--success {
+    --kapi-slider-tone: var(--kapi-success);
   }
-  .kapiuara-slider--warning {
-    --kapiuara-slider-tone: var(--kapiuara-warning);
+  .kapi-slider--warning {
+    --kapi-slider-tone: var(--kapi-warning);
   }
-  .kapiuara-slider--danger {
-    --kapiuara-slider-tone: var(--kapiuara-danger);
+  .kapi-slider--danger {
+    --kapi-slider-tone: var(--kapi-danger);
   }
-  .kapiuara-slider__head {
+  .kapi-slider__head {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    gap: var(--kapiuara-space-6);
+    gap: var(--kapi-space-6);
   }
-  .kapiuara-slider__head > label {
+  .kapi-slider__head > label {
     font-weight: 700;
-    font-size: var(--kapiuara-fs-sm);
-    color: var(--kapiuara-ink-2);
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink-2);
   }
-  .kapiuara-slider__value {
+  .kapi-slider__value {
     margin-left: auto;
-    font: 700 12.5px var(--kapiuara-font);
-    color: var(--kapiuara-slider-tone);
+    font: 700 12.5px var(--kapi-font);
+    color: var(--kapi-slider-tone);
     font-variant-numeric: tabular-nums;
   }
-  .kapiuara-slider__input {
+  .kapi-slider__input {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
@@ -54,206 +54,206 @@
     cursor: pointer;
     outline: none;
   }
-  .kapiuara-slider__input::-webkit-slider-runnable-track {
+  .kapi-slider__input::-webkit-slider-runnable-track {
     height: 6px;
-    border-radius: var(--kapiuara-radius-pill);
+    border-radius: var(--kapi-radius-pill);
     background: linear-gradient(
       to right,
-      var(--kapiuara-slider-tone) var(--kapiuara-slider-pct, 0%),
-      var(--kapiuara-border) var(--kapiuara-slider-pct, 0%)
+      var(--kapi-slider-tone) var(--kapi-slider-pct, 0%),
+      var(--kapi-border) var(--kapi-slider-pct, 0%)
     );
   }
-  .kapiuara-slider__input::-moz-range-track {
+  .kapi-slider__input::-moz-range-track {
     height: 6px;
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-border);
   }
-  .kapiuara-slider__input::-moz-range-progress {
+  .kapi-slider__input::-moz-range-progress {
     height: 6px;
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-slider-tone);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-slider-tone);
   }
-  .kapiuara-slider__input::-webkit-slider-thumb {
+  .kapi-slider__input::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
     width: 18px;
     height: 18px;
     margin-top: -6px; /* centers the 18px thumb on the 6px track */
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-card);
-    border: 2.5px solid var(--kapiuara-slider-tone);
-    box-shadow: var(--kapiuara-shadow-knob);
-    transition: box-shadow var(--kapiuara-dur-fast) ease;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    border: 2.5px solid var(--kapi-slider-tone);
+    box-shadow: var(--kapi-shadow-knob);
+    transition: box-shadow var(--kapi-dur-fast) ease;
   }
-  .kapiuara-slider__input::-moz-range-thumb {
+  .kapi-slider__input::-moz-range-thumb {
     width: 13px;
     height: 13px;
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-card);
-    border: 2.5px solid var(--kapiuara-slider-tone);
-    box-shadow: var(--kapiuara-shadow-knob);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    border: 2.5px solid var(--kapi-slider-tone);
+    box-shadow: var(--kapi-shadow-knob);
   }
-  .kapiuara-slider__input:focus-visible::-webkit-slider-thumb {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kapiuara-slider-tone) 22%, transparent);
+  .kapi-slider__input:focus-visible::-webkit-slider-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kapi-slider-tone) 22%, transparent);
   }
-  .kapiuara-slider__input:focus-visible::-moz-range-thumb {
-    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kapiuara-slider-tone) 22%, transparent);
+  .kapi-slider__input:focus-visible::-moz-range-thumb {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--kapi-slider-tone) 22%, transparent);
   }
-  .kapiuara-slider--disabled .kapiuara-slider__input {
+  .kapi-slider--disabled .kapi-slider__input {
     cursor: not-allowed;
     opacity: 0.5;
   }
 
   /* ---------- Number stepper ---------- */
-  .kapiuara-stepper {
-    --kapiuara-stepper-h: var(--kapiuara-ctl-h);
+  .kapi-stepper {
+    --kapi-stepper-h: var(--kapi-ctl-h);
     display: inline-flex;
     align-items: center;
-    gap: var(--kapiuara-space-3);
+    gap: var(--kapi-space-3);
   }
-  .kapiuara-stepper--sm {
-    --kapiuara-stepper-h: var(--kapiuara-ctl-h-sm);
+  .kapi-stepper--sm {
+    --kapi-stepper-h: var(--kapi-ctl-h-sm);
   }
-  .kapiuara-stepper--lg {
-    --kapiuara-stepper-h: var(--kapiuara-ctl-h-lg);
+  .kapi-stepper--lg {
+    --kapi-stepper-h: var(--kapi-ctl-h-lg);
   }
-  .kapiuara-stepper__input.kapiuara-input--num {
+  .kapi-stepper__input.kapi-input--num {
     width: 64px;
   }
-  .kapiuara-stepper__btn {
+  .kapi-stepper__btn {
     flex: none;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: var(--kapiuara-stepper-h);
-    height: var(--kapiuara-stepper-h);
+    width: var(--kapi-stepper-h);
+    height: var(--kapi-stepper-h);
     padding: 0;
-    background: var(--kapiuara-card);
-    color: var(--kapiuara-ink-2);
-    border: 1.5px solid var(--kapiuara-border);
-    border-radius: var(--kapiuara-radius-md);
+    background: var(--kapi-card);
+    color: var(--kapi-ink-2);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
     cursor: pointer;
     transition:
       transform 0.08s ease,
-      background var(--kapiuara-dur-fast) ease,
-      color var(--kapiuara-dur-fast) ease,
-      border-color var(--kapiuara-dur-fast) ease;
+      background var(--kapi-dur-fast) ease,
+      color var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease;
   }
-  .kapiuara-stepper--sm .kapiuara-stepper__btn {
-    border-radius: var(--kapiuara-radius-sm);
+  .kapi-stepper--sm .kapi-stepper__btn {
+    border-radius: var(--kapi-radius-sm);
   }
-  .kapiuara-stepper__btn:hover:not(:disabled) {
-    background: var(--kapiuara-primary-soft);
-    color: var(--kapiuara-primary-ink);
-    border-color: var(--kapiuara-primary-border);
+  .kapi-stepper__btn:hover:not(:disabled) {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+    border-color: var(--kapi-primary-border);
   }
-  .kapiuara-stepper__btn:active:not(:disabled) {
+  .kapi-stepper__btn:active:not(:disabled) {
     transform: scale(0.95);
   }
-  .kapiuara-stepper__btn:focus-visible {
-    outline: 2px solid var(--kapiuara-primary);
+  .kapi-stepper__btn:focus-visible {
+    outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
   }
-  .kapiuara-stepper__btn:disabled {
-    background: var(--kapiuara-soft);
-    color: var(--kapiuara-muted-2);
+  .kapi-stepper__btn:disabled {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted-2);
     cursor: not-allowed;
   }
 
   /* ---------- Rating ---------- */
-  .kapiuara-rating {
-    --kapiuara-rating-on: var(--kapiuara-warning);
+  .kapi-rating {
+    --kapi-rating-on: var(--kapi-warning);
     display: inline-flex;
     align-items: center;
-    gap: var(--kapiuara-space-1);
-    color: var(--kapiuara-muted-2);
-    border-radius: var(--kapiuara-radius-sm);
+    gap: var(--kapi-space-1);
+    color: var(--kapi-muted-2);
+    border-radius: var(--kapi-radius-sm);
     vertical-align: middle;
   }
-  .kapiuara-rating__star {
+  .kapi-rating__star {
     position: relative;
     display: inline-flex;
     line-height: 0;
   }
-  .kapiuara-rating__base {
+  .kapi-rating__base {
     display: block;
   }
   /* Overlay clipped by width: 50% gives the half star without a second icon. */
-  .kapiuara-rating__fill {
+  .kapi-rating__fill {
     position: absolute;
     inset: 0 auto 0 0;
     overflow: hidden;
-    color: var(--kapiuara-rating-on);
+    color: var(--kapi-rating-on);
   }
-  .kapiuara-rating__fill > svg {
+  .kapi-rating__fill > svg {
     display: block;
     max-width: none;
   }
-  .kapiuara-rating__star[data-fill="full"] .kapiuara-rating__base,
-  .kapiuara-rating__star[data-fill="half"] .kapiuara-rating__base {
-    color: var(--kapiuara-rating-on);
+  .kapi-rating__star[data-fill="full"] .kapi-rating__base,
+  .kapi-rating__star[data-fill="half"] .kapi-rating__base {
+    color: var(--kapi-rating-on);
   }
-  .kapiuara-rating--interactive {
+  .kapi-rating--interactive {
     cursor: pointer;
   }
-  .kapiuara-rating--interactive:focus-visible {
-    outline: 2px solid var(--kapiuara-primary);
+  .kapi-rating--interactive:focus-visible {
+    outline: 2px solid var(--kapi-primary);
     outline-offset: 3px;
   }
-  .kapiuara-rating--disabled {
+  .kapi-rating--disabled {
     opacity: 0.5;
     cursor: not-allowed;
   }
-  .kapiuara-rating--sm {
+  .kapi-rating--sm {
     gap: 1px;
   }
-  .kapiuara-rating--lg {
+  .kapi-rating--lg {
     gap: 3px;
   }
 
-  /* ---------- CheckCard radio (la caja y el checkbox están en kapiuara.css) ---------- */
-  .kapiuara-checkcard input[type="radio"] {
+  /* ---------- CheckCard radio (la caja y el checkbox están en kapi.css) ---------- */
+  .kapi-checkcard input[type="radio"] {
     appearance: none;
     -webkit-appearance: none;
     margin: 0;
     flex: none;
     width: 19px;
     height: 19px;
-    border: 1.5px solid var(--kapiuara-border);
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-card);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
     cursor: pointer;
     position: relative;
     transition:
-      background var(--kapiuara-dur-fast),
-      border-color var(--kapiuara-dur-fast);
+      background var(--kapi-dur-fast),
+      border-color var(--kapi-dur-fast);
   }
-  .kapiuara-checkcard input[type="radio"]:checked::after {
+  .kapi-checkcard input[type="radio"]:checked::after {
     content: "";
     position: absolute;
     inset: 4px;
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-primary-fg);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-fg);
   }
   /* Todas las CheckCard (checkbox y radio): anillo de foco e invalid. */
-  .kapiuara-checkcard input:focus-visible {
-    outline: 2px solid var(--kapiuara-primary);
+  .kapi-checkcard input:focus-visible {
+    outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
   }
-  .kapiuara-checkcard:has(input[aria-invalid="true"]) {
-    border-color: var(--kapiuara-danger);
+  .kapi-checkcard:has(input[aria-invalid="true"]) {
+    border-color: var(--kapi-danger);
   }
 
-  /* ---------- KapiuaraInput · atajo (`shortcut`) ---------- */
-  .kapiuara-inputbox__kbd {
+  /* ---------- KapiInput · atajo (`shortcut`) ---------- */
+  .kapi-inputbox__kbd {
     flex: none;
     min-width: 20px;
-    padding: 0 var(--kapiuara-space-2);
-    border: 1px solid var(--kapiuara-border);
-    border-radius: var(--kapiuara-radius-xs);
-    background: var(--kapiuara-bg);
-    font: 700 var(--kapiuara-fs-2xs) / 18px var(--kapiuara-font);
-    color: var(--kapiuara-muted);
+    padding: 0 var(--kapi-space-2);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-bg);
+    font: 700 var(--kapi-fs-2xs) / 18px var(--kapi-font);
+    color: var(--kapi-muted);
     text-align: center;
   }
 }

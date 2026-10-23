@@ -1,0 +1,96 @@
+/* KapiPageHeader · cabecera que colapsa a barra sticky al scrollear. */
+.kapi {
+  .kapi-pageheader__sentinel {
+    height: 1px;
+    margin-bottom: -1px;
+    pointer-events: none;
+  }
+  .kapi-pageheader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-8);
+    padding: var(--kapi-space-10) var(--kapi-space-12);
+    background: var(--kapi-card);
+    border-bottom: 1px solid transparent;
+    box-shadow: none;
+    transition:
+      padding var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease,
+      border-color var(--kapi-dur-fast) ease;
+  }
+  .kapi-pageheader--sticky {
+    position: sticky;
+    top: 0;
+    z-index: var(--kapi-z-sticky);
+  }
+  .kapi-pageheader__main {
+    min-width: 0;
+  }
+  .kapi-pageheader__titlerow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-pageheader__title {
+    margin: 0;
+    font-size: var(--kapi-fs-4xl);
+    line-height: 1.2;
+    color: var(--kapi-ink);
+    transition: font-size var(--kapi-dur-fast) ease;
+  }
+  .kapi-pageheader__subtitle {
+    margin-top: var(--kapi-space-2);
+    color: var(--kapi-ink-2);
+    font-size: var(--kapi-fs-md);
+  }
+  .kapi-pageheader__meta {
+    margin-top: var(--kapi-space-4);
+    color: var(--kapi-ink-2);
+    font-size: var(--kapi-fs-base);
+  }
+  .kapi-pageheader__actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: var(--kapi-space-4);
+  }
+  .kapi-pageheader--collapsed {
+    padding: var(--kapi-space-4) var(--kapi-space-12);
+    border-bottom-color: var(--kapi-border);
+    box-shadow: var(--kapi-shadow-header);
+  }
+  .kapi-pageheader--collapsed .kapi-pageheader__title {
+    font-size: var(--kapi-fs-xl);
+  }
+  .kapi-pageheader--collapsed .kapi-pageheader__subtitle,
+  .kapi-pageheader--collapsed .kapi-pageheader__meta {
+    display: none;
+  }
+  /* responsive: el header es contenedor; bajo 560px las acciones bajan y el título se achica. */
+  .kapi-pageheader--cq {
+    container: kapi-pageheader / inline-size;
+    flex-wrap: wrap;
+  }
+  .kapi-pageheader--cq > .kapi-pageheader__main {
+    flex: 1 1 0;
+  }
+  @container kapi-pageheader (max-width: 559px) {
+    .kapi-pageheader--cq > .kapi-pageheader__main {
+      flex-basis: 100%;
+    }
+    .kapi-pageheader__actions {
+      flex-wrap: wrap;
+    }
+    .kapi-pageheader__title {
+      font-size: var(--kapi-fs-3xl);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kapi-pageheader,
+    .kapi-pageheader__title {
+      transition: none;
+    }
+  }
+}
