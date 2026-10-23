@@ -138,4 +138,30 @@ describe("CapyContextMenu (DOM)", () => {
     );
     expect(screen.getByRole("menu", { name: "Acciones de fila" })).toBeInTheDocument();
   });
+
+  it("dos ítems con la misma etiqueta no chocan de key y cada uno actúa por su cuenta", async () => {
+    // Con `key={label}` React avisa de keys duplicadas y puede reusar el nodo equivocado.
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const first = vi.fn();
+    const second = vi.fn();
+    const { user } = renderSuave(
+      <CapyContextMenu
+        open
+        x={0}
+        y={0}
+        items={[{ label: "Ver", onClick: first }, { sep: true }, { label: "Ver", onClick: second }]}
+        onClose={() => {}}
+      />
+    );
+    const rows = screen.getAllByRole("menuitem", { name: "Ver" });
+    expect(rows).toHaveLength(2);
+    expect(rows[0]).toHaveFocus();
+    await user.keyboard("{ArrowDown}");
+    expect(rows[1]).toHaveFocus();
+    await user.click(rows[1]!);
+    expect(second).toHaveBeenCalledTimes(1);
+    expect(first).not.toHaveBeenCalled();
+    expect(error.mock.calls.flat().join(" ")).not.toMatch(/same key/);
+    error.mockRestore();
+  });
 });

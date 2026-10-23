@@ -50,7 +50,7 @@ de chain antes del primer commit que cruce el presupuesto.
       teclado/Escape/flechas/retorno de foco en `CapyDropdown`, `CapyContextMenu`,
       `CapyAccountMenu`, `CapyTour`; `CapyPhotoView` (thumb como `<button>`, viewer con
       `role="dialog"` + Escape + retorno de foco). Tests DOM con `renderSuave` + `axe`.
-- [ ] T3 — **Tanda C2: correctness**. `CapySelect` multi re-medir; `CapyAutocomplete`
+- [x] T3 — **Tanda C2: correctness**. `CapySelect` multi re-medir; `CapyAutocomplete`
       flash + flip/clamp; `CapyDatePicker` `focusout` + desync en modo controlado;
       `CapyPhotoView` salto de radio (999→24) + rect viejo en scroll/resize;
       `CapyContextMenu` alto estimado + colisión de `key`.
@@ -163,4 +163,34 @@ repo; pasaba antes de empezar esta feature.
     comentado como tal en el archivo. jsdom no computa `:focus-visible`, así que el
     anillo del switch está verificado por estructura del DOM, no visualmente — la
     verificación visual real es la regresión de capturas.
-- Commit: (al cerrar T2)
+- **T2** — commit `771dc97` (9 archivos, 196 líneas).
+- **T3** — `CI=true pnpm check` verde, verificado por el orquestador: **188 archivos /
+  1897 tests** (base 188 / 1883, +14). eslint `0 errors, 3 warnings` (los mismos 3).
+  prettier limpio.
+  - Bug 1: `CapyContextMenu.tsx:118` usa `estimateMenuHeight(items)`, función pura
+    exportada en `menuButtonLogic.ts` con constante por tipo de ítem (ítem 40,
+    separador 9 = 1px + 2×4px, header 26, padding 14). El alto del header es una
+    aproximación declarada: el `line-height` no está en el CSS. Es un *estimate* y
+    `usePlacement` re-mide igual, así que la aproximación es aceptable acá.
+  - Bug 2: `key={it.label}` → `` key={`m${i}`} `` (`:155`), al estilo de `s${i}`/`h${i}`.
+    `CapyMenuItem` no tiene `id`, así que no había clave estable que preferir.
+  - Bug 3: `photoFlyStyle` recibe `thumbRadius` (default `PHOTO_PILL_RADIUS` = 999) y
+    sigue sin tocar el DOM; el componente lee el radio computado al abrir.
+    `parseThumbRadius` (pura) resuelve px y porcentajes y cae a 999 si no puede leer.
+  - Bug 4: con el visor abierto, un efecto re-mide el thumbnail vía `onViewportChange`
+    (helper del repo) y sólo actualiza si el rect cambió (`sameRect`), así que no
+    re-renderiza ni dispara la transición de apertura, y no toca la máquina de estados.
+  - **Los 3 items "verify-first" ya estaban cerrados, no se tocó código que funciona:**
+    `CapySelect` multi re-mide porque el ancla es `wrapRef` (el contenedor que crece con
+    los chips) y `usePlacement.ts:109-110` lo observa con `ResizeObserver`, más un
+    `useLayoutEffect` que llama a `updateMenu()`. `CapyAutocomplete` no tiene flash
+    porque `hideUntilPlaced` vale `true` por defecto (`usePlacement.ts:58`).
+    `CapyDatePicker` ya filtra con `focusLeaves` (`:182-183`) y sincroniza el valor
+    controlado en render con `syncedKey`/`syncedMode` (~`:107-115`).
+  - **Mutación verificada por el orquestador:** con `key={it.label}` restaurada, el test
+    "dos ítems con la misma etiqueta no chocan de key" **falla** (React avisa
+    "Encountered two children with the same key"). Es guarda de regresión real, no un
+    test que pasa igual. Los tests de PhotoView los mutó el writer.
+  - Límite declarado: el test del rect mockea `getBoundingClientRect` porque jsdom no
+    tiene layout; prueba el cableado, no un reflow real.
+- Commit: (al cerrar T3)

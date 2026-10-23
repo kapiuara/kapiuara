@@ -9,6 +9,7 @@ import {
   type ReactNode
 } from "react";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
+import { onViewportChange } from "../../hooks/rafThrottle";
 import { resolveSuaveRoot } from "../../hooks/suaveRoot";
 import { trapTabKey } from "../../hooks/focusLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
@@ -53,6 +54,8 @@ const PHOTO_MARGIN = 16;
 const PHOTO_TARGET_FONT = 92;
 const PHOTO_TARGET_RADIUS = 24;
 const THUMB_FONT_RATIO = 0.42;
+/** Radio de respaldo del thumbnail cuando no se puede leer el real (círculo/píldora). */
+export const PHOTO_PILL_RADIUS = 999;
 /** Si `transitionend` no llega al cerrar, se completa el cierre después de este tiempo. */
 export const PHOTO_CLOSE_FALLBACK_MS = 450;
 
@@ -77,11 +80,33 @@ export const photoViewReducer = (
 export const photoCloseFallbackDelay = (reducedMotion: boolean): number =>
   reducedMotion ? 0 : PHOTO_CLOSE_FALLBACK_MS;
 
+/**
+ * Radio en px de una esquina a partir del `border-radius` computado (`"12px"`, `"50%"`, `"50% 50%"`…):
+ * toma el primer valor y resuelve el porcentaje contra el lado menor. Sin valor legible, `fallback`.
+ */
+export const parseThumbRadius = (
+  value: string,
+  size: Pick<DOMRect, "width" | "height">,
+  fallback = PHOTO_PILL_RADIUS
+): number => {
+  const first = value.trim().split(/[\s/]+/)[0] ?? "";
+  const n = Number.parseFloat(first);
+  if (!Number.isFinite(n) || n < 0) return fallback;
+  if (first.endsWith("%")) return (n / 100) * Math.min(size.width, size.height);
+  return first.endsWith("px") || first === String(n) ? n : fallback;
+};
+
+/** Dos rects iguales en lo que usa el visor (evita re-renders al refrescar sin cambios). */
+export const sameRect = (a: Rect | null, b: Rect | null): boolean =>
+  a === b ||
+  (!!a && !!b && a.top === b.top && a.left === b.left && a.width === b.width && a.height === b.height);
+
 /** Geometría del elemento que viaja: el thumbnail (cerrado/abriendo/cerrando) o el centro (abierto). */
 export const photoFlyStyle = (
   state: CapyPhotoViewState,
   rect: Rect | null,
-  viewport: Viewport
+  viewport: Viewport,
+  thumbRadius: number = PHOTO_PILL_RADIUS
 ): CSSProperties => {
   if (state === "open") {
     const size = Math.max(
@@ -103,7 +128,7 @@ export const photoFlyStyle = (
     left: rect.left,
     width: rect.width,
     height: rect.height,
-    borderRadius: 999,
+    borderRadius: thumbRadius,
     fontSize: rect.height * THUMB_FONT_RATIO
   };
 };
@@ -130,13 +155,18 @@ export const CapyPhotoView = ({
   const wasOpened = useRef(false);
   const [state, dispatch] = useReducer(photoViewReducer, "closed");
   const [rect, setRect] = useState<Rect | null>(null);
+  const [thumbRadius, setThumbRadius] = useState(PHOTO_PILL_RADIUS);
   const [root, setRoot] = useState<HTMLElement | null>(null);
 
   const open = (e: SyntheticEvent) => {
     e.stopPropagation();
     const el = thumbRef.current;
     if (!el) return;
-    setRect(el.getBoundingClientRect());
+    const r = el.getBoundingClientRect();
+    setRect(r);
+    // Lo que se ve es el contenido del thumbnail (el botón sólo trae un radio de píldora por CSS).
+    const visual = el.firstElementChild ?? el;
+    setThumbRadius(parseThumbRadius(getComputedStyle(visual).borderRadius, r));
     setRoot(resolveSuaveRoot(el));
     dispatch("open");
   };
@@ -151,6 +181,19 @@ export const CapyPhotoView = ({
     const id = requestAnimationFrame(() => dispatch("ready"));
     return () => cancelAnimationFrame(id);
   }, [state]);
+
+  // Mientras el visor existe, el rect del thumbnail se refresca con scroll/resize (un cálculo por
+  // frame): si no, el vuelo de cierre iría a donde el thumbnail estaba al abrir.
+  const isClosed = state === "closed";
+  useEffect(() => {
+    if (isClosed) return undefined;
+    return onViewportChange(() => {
+      const el = thumbRef.current;
+      if (!el) return;
+      const next = el.getBoundingClientRect();
+      setRect((prev) => (sameRect(prev, next) ? prev : next));
+    });
+  }, [isClosed]);
 
   // closing → closed por transitionend (onEnd) o, si no dispara (reduced-motion), por timeout
   useEffect(() => {
@@ -180,7 +223,7 @@ export const CapyPhotoView = ({
     typeof window === "undefined"
       ? { width: 1200, height: 800 }
       : { width: window.innerWidth, height: window.innerHeight };
-  const fly = photoFlyStyle(state, rect, viewport);
+  const fly = photoFlyStyle(state, rect, viewport, thumbRadius);
 
   return (
     <>

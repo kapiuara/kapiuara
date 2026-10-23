@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
 import { usePlacement } from "../../hooks/usePlacement";
-import { actionableIndexes } from "./menuButtonLogic";
+import { actionableIndexes, estimateMenuHeight } from "./menuButtonLogic";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import type { CapyLabelsOverride } from "../labelsLogic";
@@ -51,8 +51,6 @@ export const menuItemClass = (item: {
 }): string => joinClasses("capy-ctxmenu__item", item.danger && "is-danger", item.disabled && "is-disabled");
 
 const MENU_WIDTH = 210;
-const ITEM_HEIGHT = 40;
-const MENU_PADDING = 14;
 
 /**
  * Menú contextual custom (Suave). Se abre con doble click derecho (ver
@@ -115,7 +113,7 @@ const ContextMenuList = ({
     open: true,
     anchor: () => ({ x, y }),
     floatingRef: menuRef,
-    estimate: { width: MENU_WIDTH, height: items.length * ITEM_HEIGHT + MENU_PADDING },
+    estimate: { width: MENU_WIDTH, height: estimateMenuHeight(items) },
     ...POINT_MENU_PLACEMENT,
     hideUntilPlaced: false
   });
@@ -154,7 +152,7 @@ const ContextMenuList = ({
             </div>
           ) : (
             <button
-              key={it.label}
+              key={`m${i}`}
               type="button"
               role="menuitem"
               tabIndex={-1}
