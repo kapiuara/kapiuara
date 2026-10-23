@@ -1,0 +1,88 @@
+/* KapiTagInput · campo de varios valores: etiquetas (KapiTag) + input de texto dentro de una caja. */
+.kapi {
+  .kapi-taginput {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    width: 100%;
+  }
+  .kapi-taginput__box {
+    --kapi-taginput-h: var(--kapi-ctl-h);
+    box-sizing: border-box;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    min-height: var(--kapi-taginput-h);
+    padding: var(--kapi-space-2) var(--kapi-space-4);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    font-family: var(--kapi-font);
+    font-size: var(--kapi-fs-base);
+    font-weight: 600;
+    cursor: text;
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapi-taginput--sm .kapi-taginput__box {
+    --kapi-taginput-h: var(--kapi-ctl-h-sm);
+    padding-block: var(--kapi-space-1);
+  }
+  .kapi-taginput--lg .kapi-taginput__box {
+    --kapi-taginput-h: var(--kapi-ctl-h-lg);
+  }
+  .kapi-taginput__box:focus-within {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-ring);
+  }
+  .kapi-taginput--err .kapi-taginput__box {
+    border-color: var(--kapi-danger);
+  }
+  .kapi-taginput--err .kapi-taginput__box:focus-within {
+    border-color: var(--kapi-danger);
+    box-shadow: var(--kapi-ring-danger);
+  }
+  .kapi-taginput--disabled .kapi-taginput__box {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
+    cursor: not-allowed;
+  }
+  /* La lista no agrega caja propia: sus chips fluyen junto al input. */
+  .kapi-taginput__tags {
+    display: contents;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-taginput__item {
+    display: inline-flex;
+    max-width: 100%;
+  }
+  .kapi-taginput__input {
+    flex: 1 1 80px;
+    min-width: 80px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    box-shadow: none;
+    appearance: none;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+  }
+  .kapi-taginput__input::placeholder {
+    color: var(--kapi-muted-2);
+  }
+  .kapi-taginput__input:disabled {
+    cursor: not-allowed;
+  }
+  .kapi-taginput__error {
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    color: var(--kapi-danger);
+  }
+}

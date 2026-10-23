@@ -1,21 +1,21 @@
 import { useState } from "react";
 import { Bell, FileText, Home, Settings } from "lucide-react";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
-import { KapiuaraInput } from "../../src/components/inputs/KapiuaraInput";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
 import {
-  KapiuaraCollapsiblePanel,
-  KapiuaraCollapsiblePanelStripItem
-} from "../../src/components/navigation/KapiuaraCollapsiblePanel";
+  KapiCollapsiblePanel,
+  KapiCollapsiblePanelStripItem
+} from "../../src/components/navigation/KapiCollapsiblePanel";
 import {
-  KapiuaraContextPanel,
-  type KapiuaraContextPanelSection
-} from "../../src/components/navigation/KapiuaraContextPanel";
-import { KapiuaraWizard, type KapiuaraWizardStep } from "../../src/components/navigation/KapiuaraWizard";
+  KapiContextPanel,
+  type KapiContextPanelSection
+} from "../../src/components/navigation/KapiContextPanel";
+import { KapiWizard, type KapiWizardStep } from "../../src/components/navigation/KapiWizard";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 import "./NavigationDemo.css";
 
-const useSteps = (): KapiuaraWizardStep[] => {
+const useSteps = (): KapiWizardStep[] => {
   const [name, setName] = useState("");
   return [
     {
@@ -23,7 +23,7 @@ const useSteps = (): KapiuaraWizardStep[] => {
       desc: "Quién sos",
       validate: () => name.trim().length > 0,
       content: (
-        <KapiuaraInput
+        <KapiInput
           label="Nombre"
           required
           placeholder="Escribí tu nombre para avanzar"
@@ -37,13 +37,13 @@ const useSteps = (): KapiuaraWizardStep[] => {
   ];
 };
 
-const SECTIONS: KapiuaraContextPanelSection[] = [
+const SECTIONS: KapiContextPanelSection[] = [
   {
     id: "main",
     items: [
       { id: "list", label: "Listado", icon: <Home size={15} /> },
       { id: "new", label: "Nuevo", icon: <FileText size={15} /> },
-      { id: "alerts", label: "Requiere atención", trailing: <span className="kapiuara-chip">4</span> }
+      { id: "alerts", label: "Requiere atención", trailing: <span className="kapi-chip">4</span> }
     ]
   },
   {
@@ -65,9 +65,9 @@ export const NavigationDemo = () => {
   const stepsV = useSteps();
 
   return (
-    <DemoPage title="Navegación" subtitle="KapiuaraWizard, KapiuaraContextPanel y KapiuaraCollapsiblePanel.">
+    <DemoPage title="Navegación" subtitle="KapiWizard, KapiContextPanel y KapiCollapsiblePanel.">
       <DemoCard title={`Wizard horizontal (paso controlado: ${step + 1})`}>
-        <KapiuaraWizard
+        <KapiWizard
           steps={steps}
           step={step}
           onStepChange={setStep}
@@ -78,7 +78,7 @@ export const NavigationDemo = () => {
       </DemoCard>
 
       <DemoCard title="Wizard vertical (estado interno)">
-        <KapiuaraWizard
+        <KapiWizard
           steps={stepsV}
           orientation="vertical"
           finishLabel="Guardar"
@@ -87,19 +87,19 @@ export const NavigationDemo = () => {
       </DemoCard>
 
       <DemoCard
-        title={`KapiuaraContextPanel (todo por props, lado: ${side === "left" ? "izquierda" : "derecha"})`}
+        title={`KapiContextPanel (todo por props, lado: ${side === "left" ? "izquierda" : "derecha"})`}
       >
-        <div className="kapiuara-cluster">
-          <KapiuaraButton onClick={() => setSide((s) => (s === "left" ? "right" : "left"))}>
+        <div className="kapi-cluster">
+          <KapiButton onClick={() => setSide((s) => (s === "left" ? "right" : "left"))}>
             Mover panel a la {side === "left" ? "derecha" : "izquierda"}
-          </KapiuaraButton>
+          </KapiButton>
           <span>
             <code>side</code> es una prop común (<code>&quot;left&quot;</code> o{" "}
-            <code>&quot;right&quot;</code>); también existe en <code>KapiuaraContextSlot</code>.
+            <code>&quot;right&quot;</code>); también existe en <code>KapiContextSlot</code>.
           </span>
         </div>
         <div className="demo-split demo-split--ctx">
-          <KapiuaraContextPanel
+          <KapiContextPanel
             title="Personas"
             side={side}
             sections={SECTIONS}
@@ -112,13 +112,13 @@ export const NavigationDemo = () => {
         </div>
       </DemoCard>
 
-      <DemoCard title="KapiuaraContextPanel redimensionable (resizable)">
+      <DemoCard title="KapiContextPanel redimensionable (resizable)">
         <p>
           Arrastrá el borde derecho del panel (o usá ←/→ con el foco en el separador). Entre 200 y 420 px;
           sigue siendo plegable.
         </p>
         <div className="demo-split demo-split--ctx" data-testid="ctx-resizable-demo">
-          <KapiuaraContextPanel
+          <KapiContextPanel
             title="Personas"
             resizable
             sections={SECTIONS}
@@ -130,22 +130,22 @@ export const NavigationDemo = () => {
         </div>
       </DemoCard>
 
-      <DemoCard title="KapiuaraCollapsiblePanel">
+      <DemoCard title="KapiCollapsiblePanel">
         <div className="demo-split">
           <div className="demo-split__main">Contenido principal</div>
-          <KapiuaraCollapsiblePanel
+          <KapiCollapsiblePanel
             collapsed={collapsed}
             onCollapsedChange={setCollapsed}
             header={<b>Detalle</b>}
             strip={
               <>
-                <KapiuaraCollapsiblePanelStripItem icon={<Bell size={17} />} label="Avisos" />
-                <KapiuaraCollapsiblePanelStripItem icon={<Settings size={17} />} label="Ajustes" active />
+                <KapiCollapsiblePanelStripItem icon={<Bell size={17} />} label="Avisos" />
+                <KapiCollapsiblePanelStripItem icon={<Settings size={17} />} label="Ajustes" active />
               </>
             }
           >
             <p>Cuerpo del panel expandido.</p>
-          </KapiuaraCollapsiblePanel>
+          </KapiCollapsiblePanel>
         </div>
       </DemoCard>
     </DemoPage>

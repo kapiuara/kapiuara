@@ -1,279 +1,279 @@
-/* Estilos nuevos del grupo Feedback (los base viven en styles/kapiuara.css). */
-.kapiuara-toast__icon--success {
-  background: var(--kapiuara-success-bg);
+/* Estilos nuevos del grupo Feedback (los base viven en styles/kapi.css). */
+.kapi-toast__icon--success {
+  background: var(--kapi-success-bg);
 }
-.kapiuara-toast__icon--error {
-  background: var(--kapiuara-danger-bg);
+.kapi-toast__icon--error {
+  background: var(--kapi-danger-bg);
 }
-.kapiuara-toast__icon--info {
-  background: var(--kapiuara-info-bg);
+.kapi-toast__icon--info {
+  background: var(--kapi-info-bg);
 }
-.kapiuara-toast__icon--warning {
-  background: var(--kapiuara-warning-bg);
+.kapi-toast__icon--warning {
+  background: var(--kapi-warning-bg);
 }
-.kapiuara-toast__x:focus-visible {
-  outline: 2px solid var(--kapiuara-primary);
+.kapi-toast__x:focus-visible {
+  outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;
-  border-radius: var(--kapiuara-radius-xs);
+  border-radius: var(--kapi-radius-xs);
 }
-.kapiuara-toast {
+.kapi-toast {
   min-width: min(260px, 100%);
 }
-.kapiuara-toast__action {
+.kapi-toast__action {
   flex: none;
   border: 0;
   background: transparent;
-  color: var(--kapiuara-primary-ink);
+  color: var(--kapi-primary-ink);
   font: inherit;
   font-weight: 700;
-  font-size: var(--kapiuara-fs-sm);
-  padding: var(--kapiuara-space-2) var(--kapiuara-space-4);
-  border-radius: var(--kapiuara-radius-xs);
+  font-size: var(--kapi-fs-sm);
+  padding: var(--kapi-space-2) var(--kapi-space-4);
+  border-radius: var(--kapi-radius-xs);
   cursor: pointer;
-  transition: background var(--kapiuara-dur-fast) ease;
+  transition: background var(--kapi-dur-fast) ease;
 }
-.kapiuara-toast__action:hover {
-  background: var(--kapiuara-primary-soft);
+.kapi-toast__action:hover {
+  background: var(--kapi-primary-soft);
 }
-.kapiuara-toast__action:focus-visible {
-  outline: 2px solid var(--kapiuara-primary);
+.kapi-toast__action:focus-visible {
+  outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;
 }
 @media (max-width: 480px) {
-  .kapiuara-toasts {
+  .kapi-toasts {
     left: 12px;
     right: 12px;
     top: 12px;
     max-width: none;
   }
-  .kapiuara-toast {
+  .kapi-toast {
     max-width: none;
   }
 }
 
-.kapiuara-alert__body {
+.kapi-alert__body {
   flex: 1;
   min-width: 0;
 }
 
-.kapiuara-fab-main__ico {
+.kapi-fab-main__ico {
   display: flex;
-  transition: transform var(--kapiuara-dur-fast);
+  transition: transform var(--kapi-dur-fast);
 }
-.kapiuara-fab-main__ico.is-open {
+.kapi-fab-main__ico.is-open {
   transform: rotate(45deg);
 }
-.kapiuara-fab-wrap.is-draggable .kapiuara-fab-main {
+.kapi-fab-wrap.is-draggable .kapi-fab-main {
   touch-action: none;
 }
-.kapiuara-fab-wrap.is-dragging {
+.kapi-fab-wrap.is-dragging {
   user-select: none;
 }
-.kapiuara-fab-wrap.is-dragging .kapiuara-fab-main {
+.kapi-fab-wrap.is-dragging .kapi-fab-main {
   cursor: grabbing;
 }
 
 /* Speed-dial del FAB: crece desde el botón principal (origen según el rincón). */
-.kapiuara .kapiuara-fab-wrap--br .kapiuara-fab-actions {
+.kapi .kapi-fab-wrap--br .kapi-fab-actions {
   transform-origin: bottom right;
 }
-.kapiuara .kapiuara-fab-wrap--bl .kapiuara-fab-actions {
+.kapi .kapi-fab-wrap--bl .kapi-fab-actions {
   transform-origin: bottom left;
 }
-.kapiuara .kapiuara-fab-wrap--tr .kapiuara-fab-actions {
+.kapi .kapi-fab-wrap--tr .kapi-fab-actions {
   transform-origin: top right;
 }
-.kapiuara .kapiuara-fab-wrap--tl .kapiuara-fab-actions {
+.kapi .kapi-fab-wrap--tl .kapi-fab-actions {
   transform-origin: top left;
 }
-.kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions {
+.kapi .kapi-fab-wrap .kapi-fab-actions {
   transform: translateY(10px) scale(0.85);
   transition:
-    opacity var(--kapiuara-dur-fast) ease,
-    transform var(--kapiuara-dur-base) var(--kapiuara-ease);
+    opacity var(--kapi-dur-fast) ease,
+    transform var(--kapi-dur-base) var(--kapi-ease);
 }
-.kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
+.kapi .kapi-fab-wrap .kapi-fab-actions.is-open {
   transform: translateY(0) scale(1);
 }
-.kapiuara .kapiuara-fab-wrap--tr .kapiuara-fab-actions:not(.is-open),
-.kapiuara .kapiuara-fab-wrap--tl .kapiuara-fab-actions:not(.is-open) {
+.kapi .kapi-fab-wrap--tr .kapi-fab-actions:not(.is-open),
+.kapi .kapi-fab-wrap--tl .kapi-fab-actions:not(.is-open) {
   transform: translateY(-10px) scale(0.85);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions,
-  .kapiuara .kapiuara-fab-wrap .kapiuara-fab-actions.is-open {
+  .kapi .kapi-fab-wrap .kapi-fab-actions,
+  .kapi .kapi-fab-wrap .kapi-fab-actions.is-open {
     transform: none;
-    transition: opacity var(--kapiuara-dur-fast) linear;
+    transition: opacity var(--kapi-dur-fast) linear;
   }
 }
 
-.kapiuara-tour__pop {
+.kapi-tour__pop {
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
 }
 /* El diálogo recibe el foco en cada paso (para anunciarlo); el anillo queda para sus botones. */
-.kapiuara-tour__pop:focus {
+.kapi-tour__pop:focus {
   outline: none;
 }
-.kapiuara-tour__foot-actions {
+.kapi-tour__foot-actions {
   display: flex;
-  gap: var(--kapiuara-space-4);
+  gap: var(--kapi-space-4);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapiuara-fab-main__ico,
-  .kapiuara-tour__hl {
+  .kapi-fab-main__ico,
+  .kapi-tour__hl {
     transition: none;
   }
 }
 
-/* ---------- KapiuaraProgress ---------- */
-.kapiuara {
-  .kapiuara-progress {
-    --kapiuara-progress-color: var(--kapiuara-primary);
-    --kapiuara-progress-h: 8px;
+/* ---------- KapiProgress ---------- */
+.kapi {
+  .kapi-progress {
+    --kapi-progress-color: var(--kapi-primary);
+    --kapi-progress-h: 8px;
     display: flex;
     flex-direction: column;
-    gap: var(--kapiuara-space-3);
+    gap: var(--kapi-space-3);
     min-width: 0;
   }
-  .kapiuara-progress--success {
-    --kapiuara-progress-color: var(--kapiuara-success);
+  .kapi-progress--success {
+    --kapi-progress-color: var(--kapi-success);
   }
-  .kapiuara-progress--warning {
-    --kapiuara-progress-color: var(--kapiuara-warning);
+  .kapi-progress--warning {
+    --kapi-progress-color: var(--kapi-warning);
   }
-  .kapiuara-progress--danger {
-    --kapiuara-progress-color: var(--kapiuara-danger);
+  .kapi-progress--danger {
+    --kapi-progress-color: var(--kapi-danger);
   }
-  .kapiuara-progress--sm {
-    --kapiuara-progress-h: 5px;
+  .kapi-progress--sm {
+    --kapi-progress-h: 5px;
   }
-  .kapiuara-progress--lg {
-    --kapiuara-progress-h: 12px;
+  .kapi-progress--lg {
+    --kapi-progress-h: 12px;
   }
-  .kapiuara-progress__head {
+  .kapi-progress__head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    gap: var(--kapiuara-space-5);
+    gap: var(--kapi-space-5);
   }
-  .kapiuara-progress__label {
+  .kapi-progress__label {
     font-weight: 700;
-    font-size: var(--kapiuara-fs-base);
-    color: var(--kapiuara-ink-2);
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
   }
-  .kapiuara-progress__value {
+  .kapi-progress__value {
     font-weight: 800;
-    font-size: var(--kapiuara-fs-base);
-    color: var(--kapiuara-ink);
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink);
   }
-  .kapiuara-progress__bar {
-    height: var(--kapiuara-progress-h);
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-primary-soft);
+  .kapi-progress__bar {
+    height: var(--kapi-progress-h);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary-soft);
     overflow: hidden;
   }
-  .kapiuara-progress__fill {
+  .kapi-progress__fill {
     height: 100%;
-    border-radius: var(--kapiuara-radius-pill);
-    background: var(--kapiuara-progress-color);
-    transition: width var(--kapiuara-dur-base) var(--kapiuara-ease);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-progress-color);
+    transition: width var(--kapi-dur-base) var(--kapi-ease);
   }
-  .kapiuara-progress--circle {
+  .kapi-progress--circle {
     align-items: center;
     width: fit-content;
   }
-  .kapiuara-progress__ring {
+  .kapi-progress__ring {
     position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
   }
-  .kapiuara-progress__track {
+  .kapi-progress__track {
     fill: none;
-    stroke: var(--kapiuara-primary-soft);
+    stroke: var(--kapi-primary-soft);
   }
-  .kapiuara-progress__arc {
+  .kapi-progress__arc {
     fill: none;
-    stroke: var(--kapiuara-progress-color);
+    stroke: var(--kapi-progress-color);
     stroke-linecap: round;
-    transition: stroke-dashoffset var(--kapiuara-dur-base) ease;
+    transition: stroke-dashoffset var(--kapi-dur-base) ease;
   }
-  .kapiuara-progress__center {
+  .kapi-progress__center {
     position: absolute;
     inset: 0;
     display: flex;
     align-items: center;
     justify-content: center;
     font-weight: 800;
-    font-size: var(--kapiuara-fs-xs);
-    color: var(--kapiuara-ink);
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-ink);
   }
-  .kapiuara-progress--lg .kapiuara-progress__center {
+  .kapi-progress--lg .kapi-progress__center {
     font-size: 16px;
   }
-  .kapiuara-progress--sm .kapiuara-progress__center {
+  .kapi-progress--sm .kapi-progress__center {
     font-size: 9px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .kapiuara-progress__fill,
-    .kapiuara-progress__arc {
+    .kapi-progress__fill,
+    .kapi-progress__arc {
       transition: none;
     }
   }
 }
 
-/* ---------- KapiuaraCountdown (colors come from KapiuaraBadge variants) ---------- */
-.kapiuara {
-  .kapiuara-countdown {
-    gap: var(--kapiuara-space-3);
+/* ---------- KapiCountdown (colors come from KapiBadge variants) ---------- */
+.kapi {
+  .kapi-countdown {
+    gap: var(--kapi-space-3);
     white-space: nowrap;
   }
-  .kapiuara-countdown__prefix {
+  .kapi-countdown__prefix {
     font-weight: 600;
   }
-  .kapiuara-countdown__time {
+  .kapi-countdown__time {
     font-variant-numeric: tabular-nums;
   }
 }
 
-/* ---------- KapiuaraEmpty ---------- */
-.kapiuara {
-  .kapiuara-empty {
+/* ---------- KapiEmpty ---------- */
+.kapi {
+  .kapi-empty {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--kapiuara-space-3);
-    padding: 40px var(--kapiuara-space-8);
+    gap: var(--kapi-space-3);
+    padding: 40px var(--kapi-space-8);
     text-align: center;
-    color: var(--kapiuara-muted);
+    color: var(--kapi-muted);
   }
-  .kapiuara-empty__icon {
+  .kapi-empty__icon {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 56px;
     height: 56px;
-    margin-bottom: var(--kapiuara-space-4);
+    margin-bottom: var(--kapi-space-4);
     border-radius: 50%;
-    background: var(--kapiuara-primary-soft);
-    color: var(--kapiuara-primary-ink);
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
   }
-  .kapiuara-empty__title {
-    font-size: var(--kapiuara-fs-lg);
+  .kapi-empty__title {
+    font-size: var(--kapi-fs-lg);
     font-weight: 700;
-    color: var(--kapiuara-ink);
+    color: var(--kapi-ink);
   }
-  .kapiuara-empty__desc {
+  .kapi-empty__desc {
     max-width: 42ch;
-    font-size: var(--kapiuara-fs-base);
+    font-size: var(--kapi-fs-base);
     font-weight: 600;
     line-height: 1.5;
-    color: var(--kapiuara-muted);
+    color: var(--kapi-muted);
   }
-  .kapiuara-empty__action {
-    margin-top: var(--kapiuara-space-6);
+  .kapi-empty__action {
+    margin-top: var(--kapi-space-6);
   }
 }

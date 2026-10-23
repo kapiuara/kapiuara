@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
  * elemento caen. Los componentes con un elemento raíz plano aceptan además el resto de los
  * atributos nativos (`data-*`, `aria-*`, handlers).
  */
-export type KapiuaraRootProps = {
+export type KapiRootProps = {
   /** Clase extra de la superficie visible (se une a las clases propias). */
   className?: string | undefined;
   /** Estilos en línea de la superficie visible. */

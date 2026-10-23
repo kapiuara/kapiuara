@@ -48,7 +48,7 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
       const dy = e.pageY - startY;
       if (!moved && exceedsDragThreshold(dx, dy)) {
         moved = true;
-        el.classList.add("kapiuara-grabbing");
+        el.classList.add("kapi-grabbing");
       }
       if (moved) {
         e.preventDefault();
@@ -58,7 +58,7 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
     };
     const onUp = () => {
       down = false;
-      el.classList.remove("kapiuara-grabbing");
+      el.classList.remove("kapi-grabbing");
     };
     const onContext = (e: MouseEvent) => {
       e.preventDefault(); // siempre suprimimos el menú nativo acá

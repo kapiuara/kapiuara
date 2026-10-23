@@ -1,16 +1,16 @@
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Copy, Eye, Pencil, Trash2 } from "lucide-react";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
 import {
-  KapiuaraTable,
-  type KapiuaraTableColumn,
-  type KapiuaraTableSortState
-} from "../../src/components/data/KapiuaraTable";
+  KapiTable,
+  type KapiTableColumn,
+  type KapiTableSortState
+} from "../../src/components/data/KapiTable";
 import { paginateRows, sortRowsByColumn } from "../../src/components/data/tableLogic";
-import type { KapiuaraMenuItem } from "../../src/components/overlays/KapiuaraContextMenu";
-import { KapiuaraSkeleton } from "../../src/components/feedback/KapiuaraSkeleton";
-import { KapiuaraCluster } from "../../src/components/layout/KapiuaraCluster";
-import { KapiuaraTabs, type KapiuaraTabItem } from "../../src/components/navigation/KapiuaraTabs";
+import type { KapiMenuItem } from "../../src/components/overlays/KapiContextMenu";
+import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
+import { KapiCluster } from "../../src/components/layout/KapiCluster";
+import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 import { DemoPage } from "./DemoPage";
 
 type Alumno = {
@@ -50,7 +50,7 @@ const makeRows = (n: number): Alumno[] =>
     nota: ""
   }));
 
-const BASE: KapiuaraTableColumn<Alumno>[] = [
+const BASE: KapiTableColumn<Alumno>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true },
   { key: "nombre", label: "Nombre", width: 200, sticky: true },
   { key: "carrera", label: "Carrera" },
@@ -65,7 +65,7 @@ const BASE: KapiuaraTableColumn<Alumno>[] = [
 
 type Detalle = { id: number; materia: string; estado: string; nota: number | null };
 
-const DETAIL: KapiuaraTableColumn<Detalle>[] = [
+const DETAIL: KapiTableColumn<Detalle>[] = [
   { key: "materia", label: "Materia" },
   { key: "estado", label: "Estado" },
   { key: "nota", label: "Nota", align: "right", render: (r) => (r.nota === null ? "—" : r.nota) }
@@ -80,7 +80,7 @@ const CUENTAS: Cuenta[] = [
   { id: 3, codigo: "2.1", nombre: "Pasivo corriente", hijas: 4 }
 ];
 
-const CUENTA_COLS: KapiuaraTableColumn<Cuenta>[] = [
+const CUENTA_COLS: KapiTableColumn<Cuenta>[] = [
   { key: "codigo", label: "Código", width: 120 },
   { key: "nombre", label: "Cuenta", flex: true },
   { key: "hijas", label: "Subcuentas", align: "right" }
@@ -88,7 +88,7 @@ const CUENTA_COLS: KapiuaraTableColumn<Cuenta>[] = [
 
 type SubCuenta = { id: number; codigo: string; nombre: string; saldo: number };
 
-const SUB_COLS: KapiuaraTableColumn<SubCuenta>[] = [
+const SUB_COLS: KapiTableColumn<SubCuenta>[] = [
   { key: "codigo", label: "Código", width: 120 },
   { key: "nombre", label: "Subcuenta", flex: true },
   {
@@ -115,7 +115,7 @@ const fetchSubcuentas = (cuenta: Cuenta): Promise<SubCuenta[]> =>
   });
 
 /**
- * Sub-componente async de fila expandible: monta recién al abrir la fila (KapiuaraTable llama a
+ * Sub-componente async de fila expandible: monta recién al abrir la fila (KapiTable llama a
  * `renderSubComponent` sólo cuando está expandida), dispara la consulta y muestra skeleton
  * hasta que resuelve. El control es del consumidor: cuándo consulta y qué muestra mientras tanto.
  */
@@ -137,15 +137,15 @@ const SubcuentasAsync = ({ cuenta }: { cuenta: Cuenta }) => {
     return (
       <div style={{ display: "flex", flexDirection: "column", gap: 10, padding: "4px 2px" }}>
         {Array.from({ length: cuenta.hijas }, (_, i) => (
-          <KapiuaraSkeleton key={i} height={16} radius={6} />
+          <KapiSkeleton key={i} height={16} radius={6} />
         ))}
       </div>
     );
   }
-  return <KapiuaraTable columns={SUB_COLS} rows={data} maxHeight={240} />;
+  return <KapiTable columns={SUB_COLS} rows={data} maxHeight={240} />;
 };
 
-const TABS: KapiuaraTabItem[] = [
+const TABS: KapiTabItem[] = [
   { id: "full", label: "Completa" },
   { id: "select", label: "Selección" },
   { id: "editable", label: "Editables" },
@@ -165,34 +165,31 @@ export const DataDemo = () => {
   const [copied, setCopied] = useState("");
   const [picked, setPicked] = useState<number[]>([]);
   const [notes, setNotes] = useState<Record<number, string>>({});
-  const [sort, setSort] = useState<KapiuaraTableSortState | null>({ key: "promedio", direction: "desc" });
+  const [sort, setSort] = useState<KapiTableSortState | null>({ key: "promedio", direction: "desc" });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [loading, setLoading] = useState(false);
   const [renderCount, setRenderCount] = useState<number | null>(null);
   const [pickedSome, setPickedSome] = useState<number[]>([]);
 
-  const rowMenu = (r: Alumno): KapiuaraMenuItem[] => [
+  const rowMenu = (r: Alumno): KapiMenuItem[] => [
     { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.legajo}`) },
     { label: "Editar", icon: <Pencil size={15} /> },
     { sep: true },
     { label: "Eliminar", icon: <Trash2 size={15} />, danger: true }
   ];
-  const contextMenu: KapiuaraMenuItem[] = [
+  const contextMenu: KapiMenuItem[] = [
     { label: "Exportar", onClick: () => setCopied("exportar") },
     { label: "Refrescar" }
   ];
 
-  const full: KapiuaraTableColumn<Alumno>[] = BASE.map((c) =>
+  const full: KapiTableColumn<Alumno>[] = BASE.map((c) =>
     c.key === "carrera" ? { ...c, flex: true, copyable: true } : c
   );
   // Todas las pestañas parten de BASE con la MISMA config sticky (legajo/nombre clavadas): cambiar de
   // pestaña no reordena ni reflowea las columnas. Sticky convive bien con las filas expandibles.
-  const sortable = useMemo<KapiuaraTableColumn<Alumno>[]>(
-    () => BASE.map((c) => ({ ...c, sortable: true })),
-    []
-  );
-  const counted = useMemo<KapiuaraTableColumn<Alumno>[]>(
+  const sortable = useMemo<KapiTableColumn<Alumno>[]>(() => BASE.map((c) => ({ ...c, sortable: true })), []);
+  const counted = useMemo<KapiTableColumn<Alumno>[]>(
     () =>
       BASE.map((c) => ({
         ...c,
@@ -204,7 +201,7 @@ export const DataDemo = () => {
       })),
     []
   );
-  const editable: KapiuaraTableColumn<Alumno>[] = [
+  const editable: KapiTableColumn<Alumno>[] = [
     ...BASE.slice(0, 3),
     {
       key: "nota",
@@ -212,7 +209,7 @@ export const DataDemo = () => {
       width: 240,
       render: (r) => (
         <input
-          className="kapiuara-input"
+          className="kapi-input"
           value={notes[r.id] ?? ""}
           placeholder="Escribí una nota…"
           aria-label={`Nota de ${r.nombre}`}
@@ -226,7 +223,7 @@ export const DataDemo = () => {
   const sortedBig = useMemo(() => sortRowsByColumn(big, sortable, sort), [big, sortable, sort]);
   const pageRows = paginateRows(sortedBig, page, pageSize);
   const detail = (r: Alumno) => (
-    <KapiuaraTable
+    <KapiTable
       columns={DETAIL}
       rows={[
         { id: 1, materia: "Cálculo I", estado: "Aprobada", nota: 8 },
@@ -243,7 +240,7 @@ export const DataDemo = () => {
         <p className="demo-doc">
           Sticky + copiar por celda + rowMenu (⋯) + menú contextual (doble click derecho).
         </p>
-        <KapiuaraTable
+        <KapiTable
           card
           keyField="id"
           columns={full}
@@ -269,14 +266,14 @@ export const DataDemo = () => {
       <>
         <p className="demo-doc">Selección controlada + barra de acciones masivas.</p>
         {picked.length > 0 && (
-          <div className="kapiuara-bulkbar">
+          <div className="kapi-bulkbar">
             <span>{picked.length} seleccionadas</span>
-            <KapiuaraButton size="sm" onClick={() => setPicked([])}>
+            <KapiButton size="sm" onClick={() => setPicked([])}>
               Limpiar
-            </KapiuaraButton>
+            </KapiButton>
           </div>
         )}
-        <KapiuaraTable
+        <KapiTable
           card
           keyField="id"
           columns={BASE}
@@ -292,7 +289,7 @@ export const DataDemo = () => {
     editable: (
       <>
         <p className="demo-doc">Celdas con inputs editables.</p>
-        <KapiuaraTable card columns={editable} rows={small.slice(0, 6)} maxHeight={320} selectable />
+        <KapiTable card columns={editable} rows={small.slice(0, 6)} maxHeight={320} selectable />
       </>
     ),
     sort: (
@@ -301,14 +298,7 @@ export const DataDemo = () => {
           Click en un header: asc, desc, sin orden. Orden actual:{" "}
           {sort ? `${sort.key} ${sort.direction}` : "ninguno"}. Los vacíos van siempre al final.
         </p>
-        <KapiuaraTable
-          card
-          columns={sortable}
-          rows={small}
-          maxHeight={360}
-          sort={sort}
-          onSortChange={setSort}
-        />
+        <KapiTable card columns={sortable} rows={small} maxHeight={360} sort={sort} onSortChange={setSort} />
       </>
     ),
     virtual: (
@@ -317,11 +307,11 @@ export const DataDemo = () => {
           5.000 filas virtualizadas, ordenable. El estado se guarda sólo cuando cambia el rango visible y las
           filas están memoizadas: scrolleá y medí cuántas celdas se renderizaron.
         </p>
-        <KapiuaraCluster gap={10} align="center">
-          <KapiuaraButton size="sm" onClick={() => setRenderCount(cellRenders.count)}>
+        <KapiCluster gap={10} align="center">
+          <KapiButton size="sm" onClick={() => setRenderCount(cellRenders.count)}>
             Medir renders
-          </KapiuaraButton>
-          <KapiuaraButton
+          </KapiButton>
+          <KapiButton
             size="sm"
             onClick={() => {
               cellRenders.count = 0;
@@ -329,12 +319,12 @@ export const DataDemo = () => {
             }}
           >
             Reiniciar
-          </KapiuaraButton>
+          </KapiButton>
           <span className="demo-doc" data-testid="cell-renders">
             Celdas renderizadas: {renderCount ?? "—"}
           </span>
-        </KapiuaraCluster>
-        <KapiuaraTable card columns={counted} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
+        </KapiCluster>
+        <KapiTable card columns={counted} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
       </>
     ),
     paging: (
@@ -344,7 +334,7 @@ export const DataDemo = () => {
           cliente con <code>paginateRows(sortRowsByColumn(filas, columnas, sort), page, pageSize)</code>, y
           «Exportar CSV» baja las {big.length} filas con <code>exportCsv.rows</code>, no solo la página.
         </p>
-        <KapiuaraTable
+        <KapiTable
           card
           columns={sortable}
           rows={pageRows}
@@ -373,12 +363,12 @@ export const DataDemo = () => {
     states: (
       <>
         <p className="demo-doc">El estado de carga usa filas skeleton; el vacío, un mensaje.</p>
-        <div className="kapiuara-bulkbar">
-          <KapiuaraButton size="sm" onClick={() => setLoading((v) => !v)}>
+        <div className="kapi-bulkbar">
+          <KapiButton size="sm" onClick={() => setLoading((v) => !v)}>
             {loading ? "Dejar de cargar" : "Simular carga"}
-          </KapiuaraButton>
+          </KapiButton>
         </div>
-        <KapiuaraTable
+        <KapiTable
           card
           columns={BASE}
           rows={small.slice(0, 4)}
@@ -386,19 +376,13 @@ export const DataDemo = () => {
           loading={loading}
           loadingRows={5}
         />
-        <KapiuaraTable
-          card
-          columns={BASE}
-          rows={[]}
-          maxHeight={200}
-          emptyMessage="No hay alumnos para mostrar"
-        />
+        <KapiTable card columns={BASE} rows={[]} maxHeight={200} emptyMessage="No hay alumnos para mostrar" />
       </>
     ),
     lockrows: (
       <>
         <p className="demo-doc">Filas no seleccionables (las que no tienen promedio).</p>
-        <KapiuaraTable
+        <KapiTable
           card
           keyField="id"
           columns={BASE}
@@ -415,7 +399,7 @@ export const DataDemo = () => {
     expand: (
       <>
         <p className="demo-doc">Fila expandible con tabla anidada.</p>
-        <KapiuaraTable
+        <KapiTable
           card
           keyField="id"
           columns={BASE}
@@ -432,7 +416,7 @@ export const DataDemo = () => {
           y muestra skeleton hasta que resuelve. Hasta que no responde, no aparecen las subcuentas. El control
           (cuándo consultar, qué mostrar mientras tanto) es del consumidor.
         </p>
-        <KapiuaraTable
+        <KapiTable
           card
           keyField="id"
           columns={CUENTA_COLS}
@@ -447,9 +431,9 @@ export const DataDemo = () => {
   return (
     <DemoPage
       title="Tabla"
-      subtitle="KapiuaraTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
+      subtitle="KapiTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
     >
-      <KapiuaraTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
+      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
       {panels[tab]}
     </DemoPage>
   );

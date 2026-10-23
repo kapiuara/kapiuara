@@ -1,14 +1,14 @@
 import { useState } from "react";
 import { ArrowLeft, UserPlus } from "lucide-react";
 import {
-  KapiuaraBadge,
-  KapiuaraContextSections,
-  KapiuaraContextSlot,
-  KapiuaraPanelDivider,
-  KapiuaraPanelHint,
-  KapiuaraPanelItem,
-  KapiuaraPanelList,
-  type KapiuaraContextPanelSection
+  KapiBadge,
+  KapiContextSections,
+  KapiContextSlot,
+  KapiPanelDivider,
+  KapiPanelHint,
+  KapiPanelItem,
+  KapiPanelList,
+  type KapiContextPanelSection
 } from "@kapiuara/ui";
 import { PERSONAS } from "./../mock/personas";
 import type { PersonaDetalle } from "../mock/types";
@@ -24,7 +24,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
     ? base.filter((p) => p.nombre.toLowerCase().includes(q.trim().toLowerCase()))
     : base.slice(0, 4);
 
-  const recientes: KapiuaraContextPanelSection = {
+  const recientes: KapiContextPanelSection = {
     id: "recientes",
     label: "Recientes",
     items: filtradas.map((p) => ({
@@ -36,49 +36,44 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
   };
 
   return (
-    <KapiuaraContextSlot title="Personas">
+    <KapiContextSlot title="Personas">
       <input
         type="search"
-        className="kapiuara-ctxsearch kapiuara-ctxsearch--input"
+        className="kapi-ctxsearch kapi-ctxsearch--input"
         placeholder="Buscar persona…"
         value={q}
         aria-label="Buscar persona"
         onChange={(e) => setQ(e.target.value)}
       />
-      <KapiuaraPanelList>
-        <KapiuaraPanelItem active>Listado</KapiuaraPanelItem>
-        <KapiuaraPanelItem
+      <KapiPanelList>
+        <KapiPanelItem active>Listado</KapiPanelItem>
+        <KapiPanelItem
           onClick={() => ctx.go(SCREEN_GROUP, "personas")}
           trailing={<UserPlus size={14} strokeWidth={2} />}
         >
           Nueva persona
-        </KapiuaraPanelItem>
-        <KapiuaraPanelItem
+        </KapiPanelItem>
+        <KapiPanelItem
           trailing={
-            <KapiuaraBadge variant="warning" size="sm">
+            <KapiBadge variant="warning" size="sm">
               4
-            </KapiuaraBadge>
+            </KapiBadge>
           }
         >
           Requiere atención
-        </KapiuaraPanelItem>
-      </KapiuaraPanelList>
-      <KapiuaraPanelDivider />
-      <KapiuaraContextSections
-        sections={[recientes]}
-        onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)}
-      />
+        </KapiPanelItem>
+      </KapiPanelList>
+      <KapiPanelDivider />
+      <KapiContextSections sections={[recientes]} onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)} />
       <div className="scr-ctx__toggle">{ctx.railToggle}</div>
-      <KapiuaraPanelHint>
-        Elegí una persona reciente o usá “Ver” en la tabla para abrir su detalle.
-      </KapiuaraPanelHint>
-    </KapiuaraContextSlot>
+      <KapiPanelHint>Elegí una persona reciente o usá “Ver” en la tabla para abrir su detalle.</KapiPanelHint>
+    </KapiContextSlot>
   );
 };
 
 /** Panel contextual del detalle: sigue siendo la navegación de "Personas" (la carrera vive en el cuerpo). */
 export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
-  const recientes: KapiuaraContextPanelSection = {
+  const recientes: KapiContextPanelSection = {
     id: "recientes",
     label: "Recientes",
     items: PERSONAS.slice(0, 4).map((p) => ({
@@ -89,22 +84,22 @@ export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) =
     }))
   };
   return (
-    <KapiuaraContextSlot title="Personas">
-      <KapiuaraPanelList>
-        <KapiuaraPanelItem
+    <KapiContextSlot title="Personas">
+      <KapiPanelList>
+        <KapiPanelItem
           onClick={() => ctx.go(SCREEN_GROUP, "personas")}
           trailing={<ArrowLeft size={14} strokeWidth={2} />}
         >
           Volver al listado
-        </KapiuaraPanelItem>
-      </KapiuaraPanelList>
-      <KapiuaraPanelDivider />
-      <KapiuaraContextSections
+        </KapiPanelItem>
+      </KapiPanelList>
+      <KapiPanelDivider />
+      <KapiContextSections
         sections={[recientes]}
         activeId={d.persona.id}
         onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)}
       />
       <div className="scr-ctx__toggle">{ctx.railToggle}</div>
-    </KapiuaraContextSlot>
+    </KapiContextSlot>
   );
 };

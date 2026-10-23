@@ -1,18 +1,18 @@
-.kapiuara .demo-split {
+.kapi .demo-split {
   display: flex;
   min-height: 220px;
-  border: 1px solid var(--kapiuara-line);
-  border-radius: var(--kapiuara-radius-lg);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-lg);
   overflow: hidden;
 }
 .demo-split__main {
   flex: 1;
-  padding: var(--kapiuara-space-8);
+  padding: var(--kapi-space-8);
 }
 .demo-split--ctx {
   height: 460px;
 }
 /* El panel plegado deja salir los tooltips de la tira. */
-.demo-split:has(.kapiuara-cpanel.is-collapsed) {
+.demo-split:has(.kapi-cpanel.is-collapsed) {
   overflow: visible;
 }

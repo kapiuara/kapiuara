@@ -1,4 +1,4 @@
-// Lógica pura del KapiuaraFileUpload (sin React ni DOM).
+// Lógica pura del KapiFileUpload (sin React ni DOM).
 
 /** Tamaño legible en KB (como el original: sin decimales). */
 export const formatFileSize = (bytes: number): string =>

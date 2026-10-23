@@ -1,0 +1,78 @@
+/* KapiAutocomplete · dropdown portaled under the input; reuses .kapi-input and the Select menu look. */
+.kapi {
+  .kapi-ac {
+    position: relative;
+    width: 100%;
+  }
+  .kapi-ac--loading > .kapi-input {
+    padding-right: 38px;
+  }
+  .kapi-ac__spinner {
+    position: absolute;
+    top: 50%;
+    right: 12px;
+    margin-top: -10px;
+    pointer-events: none;
+  }
+  .kapi-ac__menu {
+    /* Portaled to .kapi; top/left/width come from inline style (viewport coords). */
+    position: fixed;
+    box-sizing: border-box;
+    z-index: var(--kapi-z-dropdown);
+    padding: var(--kapi-space-3);
+    border-radius: var(--kapi-radius-lg);
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-border);
+    box-shadow: var(--kapi-select-menu-shadow, var(--kapi-shadow-menu));
+    font-family: var(--kapi-font);
+    transform-origin: top center;
+    animation: kapi-ac-in var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-ac__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 264px;
+    overflow-y: auto;
+  }
+  .kapi-ac__list[hidden] {
+    display: none;
+  }
+  .kapi-ac__opt {
+    padding: 9px var(--kapi-space-6);
+    border-radius: var(--kapi-radius-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink);
+    cursor: pointer;
+  }
+  .kapi-ac__opt--active {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-ac__mark {
+    background: transparent;
+    color: var(--kapi-primary-ink);
+    font-weight: 800;
+  }
+  .kapi-ac__status {
+    padding: var(--kapi-space-5) var(--kapi-space-6);
+    font-weight: 600;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-muted);
+  }
+}
+@keyframes kapi-ac-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-ac__menu {
+    animation: none;
+  }
+}

@@ -1,0 +1,22 @@
+/* KapiDivider: la línea base `.kapi-divider` vive en styles/kapi.css; acá van vertical y con texto. */
+.kapi {
+  .kapi-divider--vertical {
+    align-self: stretch;
+    width: 1px;
+    height: auto;
+    min-height: 1em;
+  }
+  .kapi-divider-labeled {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-6);
+  }
+  .kapi-divider-labeled > .kapi-divider {
+    flex: 1;
+  }
+  .kapi-divider-labeled__text {
+    font-size: var(--kapi-fs-xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+}

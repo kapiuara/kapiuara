@@ -32,15 +32,17 @@ término gastado que generaba las colisiones.
 
 ### Fuentes
 
-- [Wiktionary — _capybara_](https://www.wiktionary.com/wiki/capybara): traza el inglés
+- [Wiktionary — _capybara_](https://en.wiktionary.org/wiki/capybara): traza el inglés
   _capybara_ ← español _capibara_ ← portugués _capivara_ ← tupí antiguo `kapi'iûara`,
   glosado como _"grass eater"_.
-- [Wikipedia — _Capybara_](https://Www.wikipedia.org/wiki/Capybara): desglosa
+- [Wikipedia — _Capybara_](https://en.wikipedia.org/wiki/Capybara): desglosa
   `ka'apiûara` como `kaá` + `píi` + `ú` + `ara`, "el que come hojas delgadas".
 - [RAE, diccionario histórico — _capibara_](https://www.rae.es/dhle/capibara): registra
   el español _capibara_ como préstamo del guaraní y documenta que el guaraní actual
   conserva la forma `kapi'yva` y variantes como `kapiygua`. Cita a Houaiss para el
   portugués _capivara_ desde el tupí `kapii` ("pasto") + `gwara` ("comedor").
+
+Ojo: las URLs de estas fuentes contienen `capybara` y el renombre mecánico no respeta límites de palabra, así que después de cualquier renombre hay que revisarlas a mano (así se rompieron dos en un renombre anterior).
 
 **Lectura descartada:** varias páginas de baja calidad (guías de pronunciación
 duplicadas en dominios no relacionados) afirman que significa "señor de los pastos"
@@ -115,11 +117,18 @@ de GitHub**: `ysyry`, `kangy`, `vevui`, `guapy`, `yvoty`, `panambi`, `arai`,
 
 ## Cómo se escribe
 
-La marca se escribe **solo** como `kapiuara`, `Kapiuara` o `KAPIUARA`: scope de npm,
-prefijo de componentes y tipos (`KapiuaraButton`, `KapiuaraTableColumn`), clases y
-tokens CSS (`--kapiuara-*`, `.kapiuara`), claves de localStorage
-(`kapiuara:theme`), nombres de archivo. `renameBrand.test.mjs` pone `pnpm check` en
-rojo si algún archivo la escribe con otra capitalización.
+Son dos tokens distintos, cada uno con su comando:
+
+- **Marca `kapiuara`** (`kapiuara` / `Kapiuara` / `KAPIUARA`): el scope de npm
+  (`@kapiuara/ui`), el dominio, la organización y el repo de GitHub. Se renombra con
+  `pnpm rename-brand <nuevo> [--dry-run]`.
+- **Prefijo de código `kapi`** (`kapi` / `Kapi` / `KAPI`): componentes y tipos
+  (`KapiButton`, `KapiTableColumn`), clases y tokens CSS (`--kapi-*`, `.kapi`), claves de
+  localStorage (`kapi:theme`) y nombres de archivo. Se renombra con
+  `pnpm rename-prefix <nuevo> [--dry-run]`.
+
+`renameBrand.test.mjs` pone `pnpm check` en rojo si algún archivo escribe cualquiera de
+los dos tokens con otra capitalización.
 
 ## Estado
 

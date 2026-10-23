@@ -1,0 +1,32 @@
+/* KapiFileUpload · sólo lo que no está en kapi.css (antes inline en el original). */
+.kapi {
+  .kapi-upload-wrap {
+    max-width: 440px;
+    width: 100%;
+  }
+  .kapi-upload__input {
+    display: none;
+  }
+  .kapi-upload:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+    border-color: var(--kapi-primary);
+  }
+  .kapi-upload[aria-disabled="true"] {
+    opacity: 0.6;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+  .kapi-upload__fileico {
+    color: var(--kapi-primary);
+    flex: none;
+  }
+  .kapi-upload__body {
+    min-width: 0;
+  }
+  .kapi-upload__file button:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+    border-radius: var(--kapi-radius-xs);
+  }
+}

@@ -1,0 +1,351 @@
+/* Offcanvas sobre <dialog> nativo.
+   Estructura:  dialog.kapi-offc (cascarón a pantalla completa, recibe el click de fondo)
+                  └ .kapi-offc__panel (la tarjeta flotante que se desliza)
+   Anima SÓLO transform y opacity. La salida corre con data-state="closed" y el
+   componente espera `transitionend` del panel antes de desmontar. */
+
+.kapi-offc {
+  --kapi-offc-gap: 10px;
+  /* Movimiento derivado de la fuente de verdad compartida (ya no hay tokens propios). */
+  --kapi-offc-ease: var(--kapi-ease);
+  --kapi-offc-dur-in: var(--kapi-dur-slow);
+  --kapi-offc-dur-out: var(--kapi-dur-base);
+  --kapi-offc-scrim: var(--kapi-scrim);
+  --kapi-offc-scrim-nested: var(--kapi-scrim-soft);
+
+  box-sizing: border-box;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: hidden;
+}
+
+.kapi-offc[open] {
+  display: flex;
+  justify-content: flex-end;
+  align-items: stretch;
+}
+
+.kapi-offc:focus {
+  outline: none;
+}
+
+/* Mientras sale no recibe clicks (evita doble cierre). */
+.kapi-offc[data-state="closed"] {
+  pointer-events: none;
+}
+
+/* ---- scrim (::backdrop nativo; el hijo oscurece menos para no "ahogar" el stack) ---- */
+.kapi-offc::backdrop {
+  /* Fallback literal: motores sin herencia de custom properties en ::backdrop. */
+  background: var(--kapi-offc-scrim, rgba(42, 39, 64, 0.42));
+  opacity: 0;
+  transition: opacity var(--kapi-offc-dur-in, var(--kapi-dur-slow)) ease;
+}
+.kapi-offc[data-state="open"]::backdrop {
+  opacity: 1;
+}
+.kapi-offc[data-state="closed"]::backdrop {
+  transition-duration: var(--kapi-offc-dur-out, var(--kapi-dur-base));
+}
+.kapi-offc:not([data-level="0"])::backdrop {
+  background: var(--kapi-offc-scrim-nested, rgba(42, 39, 64, 0.2));
+}
+
+/* ---- tarjeta ---- */
+.kapi-offc__panel {
+  --kapi-offc-enter-x: 0px;
+
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: min(var(--kapi-offc-width, 520px), calc(100% - 2 * var(--kapi-offc-gap)));
+  margin: var(--kapi-offc-gap);
+  background: var(--kapi-card);
+  border-radius: var(--kapi-radius);
+  box-shadow: var(--kapi-shadow-offcanvas);
+  overflow: hidden;
+
+  /* desliza desde la derecha + empuje por nivel (variables inyectadas por el componente) */
+  transform: translateX(var(--kapi-offc-enter-x)) translateX(var(--kapi-offc-push-x, 0px))
+    scale(var(--kapi-offc-push-s, 1));
+  transform-origin: left center;
+  transition:
+    transform var(--kapi-offc-dur-in) var(--kapi-offc-ease),
+    opacity var(--kapi-offc-dur-in) linear;
+  will-change: transform, opacity;
+}
+
+.kapi-offc[data-state="closed"] .kapi-offc__panel {
+  --kapi-offc-enter-x: calc(100% + 2 * var(--kapi-offc-gap) + 16px);
+  opacity: 0;
+  transition-duration: var(--kapi-offc-dur-out);
+}
+.kapi-offc[data-state="open"] .kapi-offc__panel {
+  opacity: 1;
+}
+
+/* ---- lados (data-side; el default "right" no emite atributo y usa las reglas de arriba) ----
+   left:       espejo de right (ancla izquierda, entra por -X). `width` manda.
+   top/bottom: ancho completo menos márgenes, entra por Y. `height` manda (--kapi-offc-height).
+   Sin empuje vertical: el componente fuerza push-x = 0 y push-s = 1 en top/bottom. */
+.kapi-offc[data-side="left"][open] {
+  justify-content: flex-start;
+}
+.kapi-offc[data-side="left"] .kapi-offc__panel {
+  transform-origin: right center;
+}
+.kapi-offc[data-side="left"][data-state="closed"] .kapi-offc__panel {
+  --kapi-offc-enter-x: calc(-1 * (100% + 2 * var(--kapi-offc-gap) + 16px));
+}
+
+.kapi-offc[data-side="top"][open],
+.kapi-offc[data-side="bottom"][open] {
+  flex-direction: column;
+  align-items: stretch;
+}
+.kapi-offc[data-side="top"][open] {
+  justify-content: flex-start;
+}
+.kapi-offc[data-side="bottom"][open] {
+  justify-content: flex-end;
+}
+.kapi-offc[data-side="top"] .kapi-offc__panel,
+.kapi-offc[data-side="bottom"] .kapi-offc__panel {
+  --kapi-offc-enter-y: 0px;
+  width: calc(100% - 2 * var(--kapi-offc-gap));
+  height: min(var(--kapi-offc-height, 60vh), calc(100% - 2 * var(--kapi-offc-gap)));
+  transform: translateY(var(--kapi-offc-enter-y));
+}
+.kapi-offc[data-side="top"] .kapi-offc__panel {
+  transform-origin: center bottom;
+}
+.kapi-offc[data-side="bottom"] .kapi-offc__panel {
+  transform-origin: center top;
+}
+.kapi-offc[data-side="top"][data-state="closed"] .kapi-offc__panel {
+  --kapi-offc-enter-y: calc(-1 * (100% + 2 * var(--kapi-offc-gap) + 16px));
+}
+.kapi-offc[data-side="bottom"][data-state="closed"] .kapi-offc__panel {
+  --kapi-offc-enter-y: calc(100% + 2 * var(--kapi-offc-gap) + 16px);
+}
+
+/* ---- zonas ---- */
+.kapi-offc__head {
+  padding: var(--kapi-space-9) var(--kapi-space-11);
+  border-bottom: 1px solid var(--kapi-divider);
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--kapi-space-6);
+  flex: none;
+}
+.kapi-offc__body {
+  padding: var(--kapi-space-9) var(--kapi-space-11);
+  overflow: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-6);
+}
+.kapi-offc__foot {
+  padding: var(--kapi-space-7) var(--kapi-space-11);
+  border-top: 1px solid var(--kapi-divider);
+  background: var(--kapi-surface);
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--kapi-space-6);
+  flex: none;
+}
+
+/* ---- companion (panel acoplado junto al drawer, mismo <dialog>) ----
+   .kapi-offc__dock envuelve siempre al panel principal (así nunca cambia de padre y no se
+   remonta). Sin companion es `display: contents`: el layout queda idéntico al de antes.
+   Con companion es una fila flex pegada al borde: right = [companion | main],
+   left = [main | companion]. Ambos a alto completo, cada uno con su scroll. */
+.kapi-offc__dock {
+  display: contents;
+}
+.kapi-offc__dock--companion {
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+  /* El hueco entre tarjetas cuenta como fondo: el click pasa al <dialog>. */
+  pointer-events: none;
+}
+.kapi-offc__dock--companion > * {
+  pointer-events: auto;
+}
+.kapi-offc__dock--companion > .kapi-offc__panel {
+  flex: 0 1 auto;
+  min-height: 0;
+}
+.kapi-offc__dock--companion > .kapi-offc__panel:not(.kapi-offc__companion) {
+  width: var(--kapi-offc-width, 520px);
+}
+.kapi-offc__companion {
+  --kapi-offc-companion-from: calc(100% + var(--kapi-offc-gap));
+  width: var(--kapi-offc-companion-w, 400px);
+  /* El hueco entre tarjetas es una sola vez el gap (el del panel principal). */
+  margin-right: 0;
+  transform-origin: center;
+  animation: kapi-offc-companion-in var(--kapi-offc-dur-in) var(--kapi-offc-ease) both;
+}
+.kapi-offc[data-side="left"] .kapi-offc__companion {
+  --kapi-offc-companion-from: calc(-1 * (100% + var(--kapi-offc-gap)));
+  margin-right: var(--kapi-offc-gap);
+  margin-left: 0;
+}
+@keyframes kapi-offc-companion-in {
+  from {
+    transform: translateX(var(--kapi-offc-companion-from));
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* Angosto: columna, companion arriba, cada tarjeta con su scroll; nunca desborda. */
+@media (max-width: 900px) {
+  .kapi-offc__dock--companion {
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    max-height: 100%;
+  }
+  .kapi-offc__dock--companion > .kapi-offc__panel,
+  .kapi-offc__dock--companion > .kapi-offc__panel:not(.kapi-offc__companion) {
+    width: calc(100% - 2 * var(--kapi-offc-gap));
+  }
+  .kapi-offc__dock--companion > .kapi-offc__companion {
+    order: -1;
+    margin: var(--kapi-offc-gap) var(--kapi-offc-gap) 0;
+    max-height: 38%;
+    --kapi-offc-companion-from: 0px;
+  }
+  .kapi-offc__dock--companion > .kapi-offc__panel:not(.kapi-offc__companion) {
+    flex: 1 1 auto;
+  }
+  .kapi-offc__companion {
+    animation-name: kapi-offc-companion-in-y;
+  }
+}
+@keyframes kapi-offc-companion-in-y {
+  from {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapi-offc__companion {
+    animation: none;
+  }
+}
+
+/* ---- mobile: casi todo el ancho, siempre a 10px de los bordes ---- */
+@media (max-width: 768px) {
+  .kapi-offc__panel {
+    width: calc(100% - 2 * var(--kapi-offc-gap));
+  }
+}
+
+/* Movimiento reducido (SO o toggle in-app): las duraciones colapsan, así también lo hace
+   el cálculo de `maxTransitionMs` que espera el cierre. */
+@media (prefers-reduced-motion: reduce) {
+  .kapi-offc,
+  .kapi-offc__panel {
+    --kapi-offc-dur-in: 0.01ms;
+    --kapi-offc-dur-out: 0.01ms;
+  }
+  .kapi-offc::backdrop,
+  .kapi-offc[data-state="closed"]::backdrop {
+    transition-duration: 0.01ms;
+  }
+}
+.kapi[data-motion="reduced"] .kapi-offc,
+.kapi[data-motion="reduced"] .kapi-offc__panel {
+  --kapi-offc-dur-in: 0.01ms;
+  --kapi-offc-dur-out: 0.01ms;
+}
+.kapi[data-motion="reduced"] .kapi-offc::backdrop,
+.kapi[data-motion="reduced"] .kapi-offc[data-state="closed"]::backdrop {
+  transition-duration: 0.01ms;
+}
+
+/* ---- redimensionable: tirador en el borde INTERNO del panel principal ----
+   right => borde izquierdo; left => borde derecho. Mientras se arrastra no hay transición. */
+.kapi-offc__panel {
+  position: relative;
+}
+.kapi-offc__resize {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 10px;
+  z-index: 1;
+  cursor: col-resize;
+  touch-action: none;
+  outline: none;
+}
+.kapi-offc[data-side="left"] .kapi-offc__resize {
+  left: auto;
+  right: 0;
+}
+.kapi-offc__resize::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 3px;
+  width: 4px;
+  height: 40px;
+  margin-top: -20px;
+  border-radius: 2px;
+  background: var(--kapi-divider);
+  opacity: 0;
+  transition: opacity var(--kapi-dur-fast) ease;
+}
+.kapi-offc[data-side="left"] .kapi-offc__resize::after {
+  left: auto;
+  right: 3px;
+}
+.kapi-offc__resize:hover::after,
+.kapi-offc__resize:focus-visible::after,
+.kapi-offc.is-resizing .kapi-offc__resize::after {
+  opacity: 1;
+}
+.kapi-offc__resize:focus-visible::after {
+  background: currentColor;
+}
+.kapi-offc.is-resizing {
+  user-select: none;
+  cursor: col-resize;
+}
+.kapi-offc.is-resizing .kapi-offc__panel {
+  transition: none;
+}
+@media (max-width: 768px) {
+  .kapi-offc__resize {
+    display: none;
+  }
+}

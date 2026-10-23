@@ -1,24 +1,24 @@
 import { useEffect, useMemo, useState } from "react";
 import { Eye, FolderPlus, Plus, RefreshCw, SearchX, ServerCrash, Shuffle } from "lucide-react";
 import {
-  KapiuaraAlert,
-  KapiuaraButton,
-  KapiuaraEmpty,
-  KapiuaraFacetedSearch,
-  KapiuaraField,
-  KapiuaraMenuButton,
-  KapiuaraModal,
-  KapiuaraSelect,
-  KapiuaraTable,
-  KapiuaraTextarea,
-  kapiuaraConfirm,
-  kapiuaraToast,
-  type KapiuaraFacet,
-  type KapiuaraFacetChip,
-  type KapiuaraMenuItem,
-  type KapiuaraSelectOption,
-  type KapiuaraTableColumn,
-  type KapiuaraTableSortState,
+  KapiAlert,
+  KapiButton,
+  KapiEmpty,
+  KapiFacetedSearch,
+  KapiField,
+  KapiMenuButton,
+  KapiModal,
+  KapiSelect,
+  KapiTable,
+  KapiTextarea,
+  kapiConfirm,
+  kapiToast,
+  type KapiFacet,
+  type KapiFacetChip,
+  type KapiMenuItem,
+  type KapiSelectOption,
+  type KapiTableColumn,
+  type KapiTableSortState,
   formatRelativeTime,
   paginateRows,
   parseDateRangeValue,
@@ -85,7 +85,7 @@ const countBy = (rows: Tramite[], key: (t: Tramite) => string) => {
 export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string }) => {
   const { tramites, simulateError, now } = useTramitesStore();
   const [f, setF] = useState<Filtros>(SIN_FILTROS);
-  const [sort, setSort] = useState<KapiuaraTableSortState | null>({ key: "actualizado", direction: "desc" });
+  const [sort, setSort] = useState<KapiTableSortState | null>({ key: "actualizado", direction: "desc" });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [selected, setSelected] = useState<string[]>([]);
@@ -119,7 +119,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
   }, [tramites, f]);
 
   // Conteos sobre el total (las facetas muestran cuántos hay de cada valor).
-  const facets = useMemo<KapiuaraFacet[]>(() => {
+  const facets = useMemo<KapiFacet[]>(() => {
     const porTipo = countBy(tramites, (t) => t.tipo);
     const porEstado = countBy(tramites, estadoLabel);
     const porArea = countBy(tramites, (t) => t.area);
@@ -174,7 +174,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     return fmtDate(new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1));
   };
 
-  const chips: KapiuaraFacetChip[] = [
+  const chips: KapiFacetChip[] = [
     ...(f.texto ? [{ key: "texto", label: `Texto: ${f.texto}`, onRemove: () => set({ texto: "" }) }] : []),
     ...(f.tipo
       ? [{ key: "tipo", label: `Tipo: ${TIPOS[f.tipo].nombre}`, onRemove: () => set({ tipo: null }) }]
@@ -204,11 +204,10 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     setLoading(true);
     await mockDelay(1200);
     setLoading(false);
-    if (simulateError)
-      kapiuaraToast.error("Sigue sin responder: apaga «Simular error de carga» en el panel.");
+    if (simulateError) kapiToast.error("Sigue sin responder: apaga «Simular error de carga» en el panel.");
   };
 
-  const columns: KapiuaraTableColumn<Tramite>[] = [
+  const columns: KapiTableColumn<Tramite>[] = [
     {
       key: "numero",
       label: "Número",
@@ -219,7 +218,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       render: (t) => (
         <button
           type="button"
-          className="kapiuara-link trm-num trm-linkbtn"
+          className="kapi-link trm-num trm-linkbtn"
           onClick={() => go(TRAMITES_SECTIONS.detalle, t.id)}
         >
           {t.numero}
@@ -234,8 +233,8 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       sortable: true,
       render: (t) => (
         <div className="trm-cell">
-          <span className="kapiuara-strong trm-ellipsis">{t.asunto}</span>
-          <span className="kapiuara-muted trm-ellipsis">{TIPOS[t.tipo].nombre}</span>
+          <span className="kapi-strong trm-ellipsis">{t.asunto}</span>
+          <span className="kapi-muted trm-ellipsis">{TIPOS[t.tipo].nombre}</span>
         </div>
       )
     },
@@ -261,7 +260,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       width: 130,
       hideable: true,
       csvValue: (t) => TIPOS[t.tipo].categoria,
-      render: (t) => <span className="kapiuara-muted">{TIPOS[t.tipo].categoria}</span>
+      render: (t) => <span className="kapi-muted">{TIPOS[t.tipo].categoria}</span>
     },
     {
       key: "creado",
@@ -279,7 +278,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       sortable: true,
       hideable: true,
       csvValue: (t) => fmtDate(t.actualizado),
-      render: (t) => <span className="kapiuara-muted">{formatRelativeTime(t.actualizado, now)}</span>
+      render: (t) => <span className="kapi-muted">{formatRelativeTime(t.actualizado, now)}</span>
     }
   ];
 
@@ -289,21 +288,21 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
   const current = Math.min(page, totalPages);
   const visibles = paginateRows(ordenados, current, pageSize);
 
-  const rowMenu = (t: Tramite): KapiuaraMenuItem[] => [
+  const rowMenu = (t: Tramite): KapiMenuItem[] => [
     { label: "Ver detalle", icon: <Eye size={15} />, onClick: () => go(TRAMITES_SECTIONS.detalle, t.id) },
     {
       label: "Agregar a «Urgentes»",
       icon: <FolderPlus size={15} />,
       onClick: () => {
         addToCarpeta("Urgentes", [t.id]);
-        kapiuaraToast.success(`${t.numero} quedó en «Urgentes»`);
+        kapiToast.success(`${t.numero} quedó en «Urgentes»`);
       }
     }
   ];
 
   const bulkActions = ({ ids, clear }: { ids: string[]; clear: () => void }) => (
     <>
-      <KapiuaraMenuButton
+      <KapiMenuButton
         label="Agregar a carpeta"
         icon={<FolderPlus size={15} />}
         drop="up"
@@ -311,26 +310,26 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
           label: c,
           onClick: () => {
             addToCarpeta(c, ids);
-            kapiuaraToast.success(`${ids.length} trámites agregados a «${c}»`);
+            kapiToast.success(`${ids.length} trámites agregados a «${c}»`);
             clear();
           }
         }))}
       />
-      <KapiuaraButton size="sm" variant="primary" icon={<Shuffle size={15} />} onClick={() => setBulk(ids)}>
+      <KapiButton size="sm" variant="primary" icon={<Shuffle size={15} />} onClick={() => setBulk(ids)}>
         Cambiar estado
-      </KapiuaraButton>
+      </KapiButton>
     </>
   );
 
   const errorView = (
-    <KapiuaraEmpty
+    <KapiEmpty
       icon={<ServerCrash size={28} strokeWidth={1.6} />}
       title="No pudimos cargar los trámites"
       description="El servidor no respondió. Revisa tu conexión y vuelve a intentarlo."
       action={
-        <KapiuaraButton variant="primary" icon={<RefreshCw size={15} />} onClick={() => void reintentar()}>
+        <KapiButton variant="primary" icon={<RefreshCw size={15} />} onClick={() => void reintentar()}>
           Reintentar
-        </KapiuaraButton>
+        </KapiButton>
       }
     />
   );
@@ -339,24 +338,24 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     <div className="scr trm">
       <div className="scr__head">
         <div>
-          <div className="kapiuara-breadcrumb">
+          <div className="kapi-breadcrumb">
             Trámites · <b>Listado</b>
           </div>
-          <h1 className="kapiuara-title">Todos los trámites</h1>
+          <h1 className="kapi-title">Todos los trámites</h1>
         </div>
         <div className="scr__actions">
-          <KapiuaraButton
+          <KapiButton
             variant="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
             onClick={() => setNuevoOpen(true)}
           >
             Nuevo trámite
-          </KapiuaraButton>
+          </KapiButton>
         </div>
       </div>
 
       <div className="trm-filters">
-        <KapiuaraFacetedSearch
+        <KapiFacetedSearch
           facets={facets}
           chips={chips}
           onText={(texto) => set({ texto })}
@@ -364,11 +363,11 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         />
       </div>
 
-      <div className="kapiuara-card scr__tablecard">
+      <div className="kapi-card scr__tablecard">
         {simulateError && !loading ? (
           errorView
         ) : (
-          <KapiuaraTable<Tramite, "id">
+          <KapiTable<Tramite, "id">
             columns={columns}
             rows={visibles}
             loading={loading}
@@ -391,14 +390,14 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
             exportCsv={{ fileName: "tramites.csv", rows: () => ordenados }}
             mobileCards
             emptyMessage={
-              <KapiuaraEmpty
+              <KapiEmpty
                 icon={<SearchX size={28} strokeWidth={1.6} />}
                 title="Ningún trámite con estos filtros"
                 description="Quita algún filtro o búscalo por número."
                 action={
-                  <KapiuaraButton size="sm" onClick={() => set(SIN_FILTROS)}>
+                  <KapiButton size="sm" onClick={() => set(SIN_FILTROS)}>
                     Limpiar todo
-                  </KapiuaraButton>
+                  </KapiButton>
                 }
               />
             }
@@ -464,7 +463,7 @@ const BulkEstadoModal = ({
       });
     })
   );
-  const options: KapiuaraSelectOption[] = [...destinos.entries()].map(([id, d]) => ({
+  const options: KapiSelectOption[] = [...destinos.entries()].map(([id, d]) => ({
     value: id,
     label: `${d.label} · aplica a ${d.n} de ${list.length}`
   }));
@@ -481,7 +480,7 @@ const BulkEstadoModal = ({
   const aplicar = async () => {
     setTried(true);
     if (!to || !elegido || faltaMotivo) return;
-    const ok = await kapiuaraConfirm({
+    const ok = await kapiConfirm({
       title: `¿Cambiar a «${elegido.label}»?`,
       message: `Se aplica a ${elegido.n} de los ${list.length} trámites elegidos; el resto no admite ese cambio.`,
       variant: "warning",
@@ -494,7 +493,7 @@ const BulkEstadoModal = ({
       to,
       motivo.trim() || undefined
     );
-    kapiuaraToast.success(`Se cambió el estado de ${n} trámites`);
+    kapiToast.success(`Se cambió el estado de ${n} trámites`);
     setTo(null);
     setMotivo("");
     setTried(false);
@@ -502,36 +501,36 @@ const BulkEstadoModal = ({
   };
 
   return (
-    <KapiuaraModal
+    <KapiModal
       open={ids !== null}
       onClose={close}
       title="Cambiar estado"
       subtitle={`${list.length} trámites seleccionados`}
       footer={
         <>
-          <KapiuaraButton onClick={close}>Cancelar</KapiuaraButton>
-          <KapiuaraButton variant="primary" onClick={() => void aplicar()}>
+          <KapiButton onClick={close}>Cancelar</KapiButton>
+          <KapiButton variant="primary" onClick={() => void aplicar()}>
             Aplicar
-          </KapiuaraButton>
+          </KapiButton>
         </>
       }
     >
       <div className="trm-form trm-form--single">
         {options.length === 0 ? (
-          <KapiuaraAlert variant="warning" title="Sin cambios posibles">
+          <KapiAlert variant="warning" title="Sin cambios posibles">
             Los trámites elegidos ya están en un estado final.
-          </KapiuaraAlert>
+          </KapiAlert>
         ) : (
-          <KapiuaraField
+          <KapiField
             label="Nuevo estado"
             required
             help={tried && !to ? "Elige el nuevo estado" : "Cada tipo de trámite tiene su propio circuito"}
             {...(tried && !to ? { status: "err" as const } : {})}
           >
-            <KapiuaraSelect options={options} value={to} onChange={setTo} />
-          </KapiuaraField>
+            <KapiSelect options={options} value={to} onChange={setTo} />
+          </KapiField>
         )}
-        <KapiuaraTextarea
+        <KapiTextarea
           label="Motivo"
           required={!!elegido?.motivo}
           help={elegido?.motivo ? "Obligatorio para este cambio" : "Opcional: queda en la actividad"}
@@ -541,6 +540,6 @@ const BulkEstadoModal = ({
           {...(tried && faltaMotivo ? { status: "err" as const } : {})}
         />
       </div>
-    </KapiuaraModal>
+    </KapiModal>
   );
 };

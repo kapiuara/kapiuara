@@ -14,24 +14,24 @@ describe("resolveOpen", () => {
 
 describe("panelGroupClasses", () => {
   it("cerrado: sólo la clase base", () => {
-    expect(panelGroupClasses({ open: false })).toBe("kapiuara-panelgroup");
+    expect(panelGroupClasses({ open: false })).toBe("kapi-panelgroup");
   });
   it("abierto agrega el modificador", () => {
-    expect(panelGroupClasses({ open: true })).toBe("kapiuara-panelgroup kapiuara-panelgroup--open");
+    expect(panelGroupClasses({ open: true })).toBe("kapi-panelgroup kapi-panelgroup--open");
   });
   it("deshabilitado agrega el modificador", () => {
     expect(panelGroupClasses({ open: false, disabled: true })).toBe(
-      "kapiuara-panelgroup kapiuara-panelgroup--disabled"
+      "kapi-panelgroup kapi-panelgroup--disabled"
     );
   });
   it("combina estados y respeta className al final", () => {
     expect(panelGroupClasses({ open: true, disabled: true, className: "extra" })).toBe(
-      "kapiuara-panelgroup kapiuara-panelgroup--open kapiuara-panelgroup--disabled extra"
+      "kapi-panelgroup kapi-panelgroup--open kapi-panelgroup--disabled extra"
     );
   });
   it("ignora className vacío o indefinido", () => {
-    expect(panelGroupClasses({ open: false, className: "" })).toBe("kapiuara-panelgroup");
-    expect(panelGroupClasses({ open: false, className: undefined })).toBe("kapiuara-panelgroup");
+    expect(panelGroupClasses({ open: false, className: "" })).toBe("kapi-panelgroup");
+    expect(panelGroupClasses({ open: false, className: undefined })).toBe("kapi-panelgroup");
   });
 });
 

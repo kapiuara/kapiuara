@@ -6,11 +6,11 @@ import { clampMenuPosition } from "../../hooks/rightClick";
 import { popoverPosition } from "../feedback/tourLogic";
 import { menuPositionFrom } from "../inputs/autocompleteLogic";
 import { placeMenu } from "../inputs/selectLogic";
-import { resolveTooltipSide } from "./KapiuaraTooltip";
+import { resolveTooltipSide } from "./KapiTooltip";
 import { ACTION_MENU_PLACEMENT, clampMenuLeft, placeActionMenu } from "./menuButtonLogic";
 import { placePopover } from "./popoverLogic";
 
-describe("placeMenu (KapiuaraSelect)", () => {
+describe("placeMenu (KapiSelect)", () => {
   const rect = { top: 100, bottom: 130, left: 50, width: 200 };
   it("abajo con gap 6 y ancho del control", () => {
     expect(placeMenu(rect, 150, 800)).toEqual({ top: 136, left: 50, width: 200, placement: "bottom" });
@@ -49,7 +49,7 @@ describe("placeMenu (KapiuaraSelect)", () => {
   });
 });
 
-describe("menuPositionFrom (KapiuaraAutocomplete)", () => {
+describe("menuPositionFrom (KapiAutocomplete)", () => {
   it("siempre abajo, sin flip ni acotar", () => {
     expect(menuPositionFrom({ left: 10, bottom: 50, width: 120 }, 4)).toEqual({
       top: 54,
@@ -65,7 +65,7 @@ describe("menuPositionFrom (KapiuaraAutocomplete)", () => {
   });
 });
 
-describe("placeActionMenu (KapiuaraMenuButton)", () => {
+describe("placeActionMenu (KapiMenuButton)", () => {
   const vp = { width: 1000, height: 800 };
   const menu = { width: 160, height: 120 };
   const rect = { top: 100, bottom: 130, left: 100, right: 200 };
@@ -136,7 +136,7 @@ describe("placeActionMenu (KapiuaraMenuButton)", () => {
   });
 });
 
-describe("clampMenuLeft (KapiuaraMenuButton)", () => {
+describe("clampMenuLeft (KapiMenuButton)", () => {
   it("acota al viewport con margen", () => {
     expect(clampMenuLeft(100, 160, 1000)).toBe(100);
     expect(clampMenuLeft(950, 160, 1000)).toBe(832);
@@ -146,7 +146,7 @@ describe("clampMenuLeft (KapiuaraMenuButton)", () => {
   });
 });
 
-describe("clampMenuPosition (KapiuaraContextMenu, ancla punto)", () => {
+describe("clampMenuPosition (KapiContextMenu, ancla punto)", () => {
   const vp = { width: 1000, height: 800 };
   it("acota ambos ejes y nunca da vuelta", () => {
     expect(clampMenuPosition(100, 100, { width: 200, height: 300 }, vp)).toEqual({ left: 100, top: 100 });
@@ -157,7 +157,7 @@ describe("clampMenuPosition (KapiuaraContextMenu, ancla punto)", () => {
   });
 });
 
-describe("popoverPosition (KapiuaraTour)", () => {
+describe("popoverPosition (KapiTour)", () => {
   const vp = { width: 1000, height: 800 };
   const rect = (r: { top: number; bottom: number; left: number }) => ({
     ...r,
@@ -199,7 +199,7 @@ describe("popoverPosition (KapiuaraTour)", () => {
   });
 });
 
-describe("resolveTooltipSide (KapiuaraTooltip) — lo que no cambia", () => {
+describe("resolveTooltipSide (KapiTooltip) — lo que no cambia", () => {
   it("right y top conservan su resolución", () => {
     expect(resolveTooltipSide("right", { top: 100, right: 100 }, "Hola", 1200)).toBe("right");
     expect(resolveTooltipSide("right", { top: 100, right: 1150 }, "Hola", 1200)).toBe("left");
@@ -208,7 +208,7 @@ describe("resolveTooltipSide (KapiuaraTooltip) — lo que no cambia", () => {
   });
 });
 
-describe("KapiuaraMenuButton: opciones del motor = placeActionMenu + clampMenuLeft", () => {
+describe("KapiMenuButton: opciones del motor = placeActionMenu + clampMenuLeft", () => {
   const vp = { width: 1000, height: 800 };
   const cases = [
     { rect: { top: 100, bottom: 130, left: 100, right: 200 }, menu: { width: 160, height: 120 } },

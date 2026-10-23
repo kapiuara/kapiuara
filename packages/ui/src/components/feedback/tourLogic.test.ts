@@ -70,17 +70,17 @@ describe("popoverPosition", () => {
 describe("tour visto (storage)", () => {
   beforeEach(() => localStorage.clear());
 
-  it("la clave por defecto es kapiuara:tour-seen", () => {
-    expect(TOUR_STORAGE_KEY).toBe("kapiuara:tour-seen");
+  it("la clave por defecto es kapi:tour-seen", () => {
+    expect(TOUR_STORAGE_KEY).toBe("kapi:tour-seen");
     markTourSeen();
-    expect(localStorage.getItem("kapiuara:tour-seen")).toBe("1");
+    expect(localStorage.getItem("kapi:tour-seen")).toBe("1");
     expect(hasSeenTour()).toBe(true);
   });
 
   it("migra v2_tour_seen en la primera lectura", () => {
     localStorage.setItem("v2_tour_seen", "1");
     expect(hasSeenTour()).toBe(true);
-    expect(localStorage.getItem("kapiuara:tour-seen")).toBe("1");
+    expect(localStorage.getItem("kapi:tour-seen")).toBe("1");
     expect(localStorage.getItem("v2_tour_seen")).toBeNull();
   });
 

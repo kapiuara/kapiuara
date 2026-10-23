@@ -26,7 +26,7 @@ export type DialogNameInput = {
 };
 
 /**
- * Nombre accesible de un diálogo (KapiuaraModal, KapiuaraSplitModal). Precedencia: `aria-labelledby` del
+ * Nombre accesible de un diálogo (KapiModal, KapiSplitModal). Precedencia: `aria-labelledby` del
  * consumidor > `aria-label` del consumidor > título del header visible (por id) > título string
  * (sin header). Nunca emite los dos atributos a la vez.
  */
@@ -43,23 +43,23 @@ export const dialogNameProps = ({
   return { "aria-labelledby": undefined, "aria-label": typeof title === "string" ? title : undefined };
 };
 
-export type KapiuaraModalSize = "sm" | "md" | "lg" | "full";
+export type KapiModalSize = "sm" | "md" | "lg" | "full";
 
-const MODAL_SIZE_CLASS: Record<KapiuaraModalSize, string> = {
-  sm: " kapiuara-modal--sm",
+const MODAL_SIZE_CLASS: Record<KapiModalSize, string> = {
+  sm: " kapi-modal--sm",
   md: "",
-  lg: " kapiuara-modal--lg",
-  full: " kapiuara-modal--full"
+  lg: " kapi-modal--lg",
+  full: " kapi-modal--full"
 };
 
 /** Clases de la tarjeta del modal (mismas del original). */
-export const modalClasses = (size: KapiuaraModalSize = "md", className = ""): string =>
-  `kapiuara-modal${MODAL_SIZE_CLASS[size] ?? ""}${className ? ` ${className}` : ""}`;
+export const modalClasses = (size: KapiModalSize = "md", className = ""): string =>
+  `kapi-modal${MODAL_SIZE_CLASS[size] ?? ""}${className ? ` ${className}` : ""}`;
 
 /**
  * transform-origin ("x y") a partir del rect de un botón disparador y el viewport:
  * tercios izquierdo/centro/derecho y arriba/centro/abajo. Se pasa al modal vía
- * `className="kapiuara-modal--origin"` + `style={{ transformOrigin }}` para que "crezca"
+ * `className="kapi-modal--origin"` + `style={{ transformOrigin }}` para que "crezca"
  * desde el botón (misma heurística de la referencia).
  */
 export const originFromRect = (

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { KapiuaraButton, KapiuaraField, KapiuaraTagInput } from "@kapiuara/ui";
+import { KapiButton, KapiField, KapiTagInput } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -14,7 +14,7 @@ export const TagInputDemo = () => {
   return (
     <DemoPage
       title="Etiquetas de texto"
-      subtitle="KapiuaraTagInput: varios valores en un campo. Confirma con Enter, coma, pegando una lista o al salir."
+      subtitle="KapiTagInput: varios valores en un campo. Confirma con Enter, coma, pegando una lista o al salir."
     >
       <DemoCard title="Correos con validación">
         <form
@@ -24,27 +24,27 @@ export const TagInputDemo = () => {
             setSent(new FormData(event.currentTarget).getAll("destinatarios") as string[]);
           }}
         >
-          <KapiuaraField
+          <KapiField
             label="Destinatarios"
             help="Separa con coma o pega una lista (uno por renglón)."
             required
             style={{ maxWidth: "none" }}
           >
-            <KapiuaraTagInput
+            <KapiTagInput
               name="destinatarios"
               value={emails}
               onChange={setEmails}
               validate={validateEmail}
               placeholder="nombre@ucu.edu.ar"
             />
-          </KapiuaraField>
+          </KapiField>
           <div style={{ marginTop: 12 }}>
-            <KapiuaraButton type="submit" variant="primary">
+            <KapiButton type="submit" variant="primary">
               Enviar
-            </KapiuaraButton>
+            </KapiButton>
           </div>
           {sent && (
-            <p className="kapiuara-muted" style={{ marginTop: 8 }}>
+            <p className="kapi-muted" style={{ marginTop: 8 }}>
               El form envió: {sent.length ? sent.join(", ") : "nada"}
             </p>
           )}
@@ -53,7 +53,7 @@ export const TagInputDemo = () => {
 
       <DemoCard title="Códigos con tope (máximo 3) y tamaño chico">
         <div style={{ maxWidth: 420 }}>
-          <KapiuaraTagInput
+          <KapiTagInput
             aria-label="Códigos de materia"
             size="sm"
             maxTags={3}
@@ -66,7 +66,7 @@ export const TagInputDemo = () => {
 
       <DemoCard title="Deshabilitado">
         <div style={{ maxWidth: 420 }}>
-          <KapiuaraTagInput aria-label="Etiquetas fijas" disabled defaultValue={["lectura", "auditoría"]} />
+          <KapiTagInput aria-label="Etiquetas fijas" disabled defaultValue={["lectura", "auditoría"]} />
         </div>
       </DemoCard>
     </DemoPage>

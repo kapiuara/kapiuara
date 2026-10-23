@@ -1,35 +1,28 @@
 import { useRef, useState } from "react";
 import { Bell, GraduationCap, LayoutGrid, List, Mail, Search, Star, Trash2 } from "lucide-react";
-import { KapiuaraCheckbox } from "../../src/components/inputs/KapiuaraCheckbox";
-import { KapiuaraCheckCard } from "../../src/components/inputs/KapiuaraCheckCard";
-import { KapiuaraDatePicker } from "../../src/components/inputs/KapiuaraDatePicker";
-import {
-  KapiuaraDateRangePicker,
-  type KapiuaraDateRange
-} from "../../src/components/inputs/KapiuaraDateRangePicker";
-import {
-  KapiuaraCuitInput,
-  KapiuaraCurrencyInput,
-  KapiuaraDniInput
-} from "../../src/components/inputs/KapiuaraMaskedInput";
-import { KapiuaraField } from "../../src/components/inputs/KapiuaraField";
-import { KapiuaraFileUpload } from "../../src/components/inputs/KapiuaraFileUpload";
-import { KapiuaraIconButton } from "../../src/components/inputs/KapiuaraIconButton";
-import { KapiuaraInput } from "../../src/components/inputs/KapiuaraInput";
-import { KapiuaraNumberStepper } from "../../src/components/inputs/KapiuaraNumberStepper";
-import { KapiuaraRadio } from "../../src/components/inputs/KapiuaraRadio";
-import { KapiuaraRating } from "../../src/components/inputs/KapiuaraRating";
-import { KapiuaraSegmented, type KapiuaraSegmentedItem } from "../../src/components/inputs/KapiuaraSegmented";
-import { KapiuaraSelect, type KapiuaraSelectOption } from "../../src/components/inputs/KapiuaraSelect";
-import { KapiuaraSlider } from "../../src/components/inputs/KapiuaraSlider";
-import { KapiuaraSwitch } from "../../src/components/inputs/KapiuaraSwitch";
-import { KapiuaraTextarea } from "../../src/components/inputs/KapiuaraTextarea";
-import { KapiuaraTabs, type KapiuaraTabItem } from "../../src/components/navigation/KapiuaraTabs";
+import { KapiCheckbox } from "../../src/components/inputs/KapiCheckbox";
+import { KapiCheckCard } from "../../src/components/inputs/KapiCheckCard";
+import { KapiDatePicker } from "../../src/components/inputs/KapiDatePicker";
+import { KapiDateRangePicker, type KapiDateRange } from "../../src/components/inputs/KapiDateRangePicker";
+import { KapiCuitInput, KapiCurrencyInput, KapiDniInput } from "../../src/components/inputs/KapiMaskedInput";
+import { KapiField } from "../../src/components/inputs/KapiField";
+import { KapiFileUpload } from "../../src/components/inputs/KapiFileUpload";
+import { KapiIconButton } from "../../src/components/inputs/KapiIconButton";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiNumberStepper } from "../../src/components/inputs/KapiNumberStepper";
+import { KapiRadio } from "../../src/components/inputs/KapiRadio";
+import { KapiRating } from "../../src/components/inputs/KapiRating";
+import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
+import { KapiSelect, type KapiSelectOption } from "../../src/components/inputs/KapiSelect";
+import { KapiSlider } from "../../src/components/inputs/KapiSlider";
+import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
+import { KapiTextarea } from "../../src/components/inputs/KapiTextarea";
+import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const CARRERAS: KapiuaraSelectOption[] = [
+const CARRERAS: KapiSelectOption[] = [
   { value: "arq", label: "Arquitectura" },
   { value: "med", label: "Medicina" },
   { value: "inf", label: "Ingeniería en Informática" },
@@ -37,19 +30,19 @@ const CARRERAS: KapiuaraSelectOption[] = [
 ];
 
 type CarreraData = { sub: string };
-const CARRERAS_RICAS: KapiuaraSelectOption<CarreraData>[] = [
+const CARRERAS_RICAS: KapiSelectOption<CarreraData>[] = [
   { value: "cont", label: "Contador Público", data: { sub: "Plan 2019 · Salto · Activo" } },
   { value: "admin", label: "Lic. en Administración", data: { sub: "Plan 2021 · Salto · Activo" } },
   { value: "sist", label: "Ing. en Sistemas", data: { sub: "Plan 2020 · Montevideo · Egresado" } }
 ];
-const renderCarrera = (o: KapiuaraSelectOption<CarreraData>) => (
-  <div className="kapiuara-optrich">
-    <span className="kapiuara-optrich__ico">
+const renderCarrera = (o: KapiSelectOption<CarreraData>) => (
+  <div className="kapi-optrich">
+    <span className="kapi-optrich__ico">
       <GraduationCap size={17} strokeWidth={1.9} />
     </span>
     <div>
-      <div className="kapiuara-optrich__t">{o.label}</div>
-      <div className="kapiuara-optrich__s">{o.data?.sub}</div>
+      <div className="kapi-optrich__t">{o.label}</div>
+      <div className="kapi-optrich__s">{o.data?.sub}</div>
     </div>
   </div>
 );
@@ -76,7 +69,7 @@ const CIUDADES = [
 
 /** Búsqueda falsa contra el servidor: tarda ~400 ms y respeta la cancelación. */
 const buscarCiudades = (query: string, { signal }: { signal: AbortSignal }) =>
-  new Promise<KapiuaraSelectOption[]>((resolve, reject) => {
+  new Promise<KapiSelectOption[]>((resolve, reject) => {
     const timer = setTimeout(() => {
       const q = query.trim().toLowerCase();
       resolve(CIUDADES.filter((c) => c.label.toLowerCase().includes(q)).slice(0, 8));
@@ -99,7 +92,7 @@ const BOX_OPTS = [
 ];
 
 type Estado = "todos" | "activos" | "pendientes" | "baja";
-const ESTADOS: KapiuaraSegmentedItem<Estado>[] = [
+const ESTADOS: KapiSegmentedItem<Estado>[] = [
   { id: "todos", label: "Todos", count: 128 },
   { id: "activos", label: "Activos", count: 96, color: "success" },
   { id: "pendientes", label: "Pendientes", count: 24, color: "warning" },
@@ -107,13 +100,13 @@ const ESTADOS: KapiuaraSegmentedItem<Estado>[] = [
 ];
 
 type Vista = "lista" | "grilla" | "favoritos";
-const VISTAS: KapiuaraSegmentedItem<Vista>[] = [
+const VISTAS: KapiSegmentedItem<Vista>[] = [
   { id: "lista", label: "Lista", icon: <List size={15} strokeWidth={2} /> },
   { id: "grilla", label: "Grilla", icon: <LayoutGrid size={15} strokeWidth={2} /> },
   { id: "favoritos", label: "Favoritos", icon: <Star size={15} strokeWidth={2} /> }
 ];
 
-const TABS: KapiuaraTabItem[] = [
+const TABS: KapiTabItem[] = [
   { id: "texto", label: "Texto" },
   { id: "selects", label: "Selects y fechas" },
   { id: "opciones", label: "Opciones y archivos" },
@@ -128,7 +121,7 @@ export const InputsDemo = () => {
   const [fecha, setFecha] = useState<Date | null>(null);
   const [hora, setHora] = useState<Date | null>(null);
   const [dt, setDt] = useState<Date | null>(new Date(2026, 9, 14, 9, 30));
-  const [rango, setRango] = useState<KapiuaraDateRange>({
+  const [rango, setRango] = useState<KapiDateRange>({
     from: new Date(2026, 9, 5),
     to: new Date(2026, 9, 16)
   });
@@ -141,7 +134,7 @@ export const InputsDemo = () => {
   const [box, setBox] = useState<string[]>(["mat"]);
   const [plan, setPlan] = useState("mensual");
   const atajoRef = useRef<HTMLInputElement>(null);
-  // La app registra la tecla; KapiuaraInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
+  // La app registra la tecla; KapiInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
   useHotkey("/", () => atajoRef.current?.focus());
   const [estado, setEstado] = useState<Estado>("todos");
   const [vista, setVista] = useState<Vista>("lista");
@@ -172,35 +165,35 @@ export const InputsDemo = () => {
       title="Inputs"
       subtitle="Toda la familia de inputs en un solo lugar: texto, selects, fechas, opciones, archivos, slider, stepper y rating."
     >
-      <KapiuaraTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
+      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
       {tab === "texto" && (
         <>
           <DemoCard title="Texto y números">
-            <div className="kapiuara-gal__sub">Input · tamaños</div>
-            <div className="kapiuara-sizes">
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">sm</span>
-                <KapiuaraInput size="sm" placeholder="Chico" aria-label="Chico" />
+            <div className="kapi-gal__sub">Input · tamaños</div>
+            <div className="kapi-sizes">
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">sm</span>
+                <KapiInput size="sm" placeholder="Chico" aria-label="Chico" />
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">md</span>
-                <KapiuaraInput placeholder="Mediano" aria-label="Mediano" />
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">md</span>
+                <KapiInput placeholder="Mediano" aria-label="Mediano" />
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">lg</span>
-                <KapiuaraInput size="lg" placeholder="Grande" aria-label="Grande" />
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">lg</span>
+                <KapiInput size="lg" placeholder="Grande" aria-label="Grande" />
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">num</span>
-                <KapiuaraInput num defaultValue="8" aria-label="Nota" />
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">num</span>
+                <KapiInput num defaultValue="8" aria-label="Nota" />
               </div>
             </div>
 
-            <div className="kapiuara-gal__sub">Input · adornos (íconos, prefijo/sufijo, limpiar)</div>
-            <div className="kapiuara-sizes">
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">sm</span>
-                <KapiuaraInput
+            <div className="kapi-gal__sub">Input · adornos (íconos, prefijo/sufijo, limpiar)</div>
+            <div className="kapi-sizes">
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">sm</span>
+                <KapiInput
                   size="sm"
                   type="search"
                   aria-label="Buscar alumno (chico)"
@@ -211,9 +204,9 @@ export const InputsDemo = () => {
                   onChange={(e) => setBusqueda(e.target.value)}
                 />
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">md</span>
-                <KapiuaraInput
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">md</span>
+                <KapiInput
                   type="search"
                   aria-label="Buscar alumno"
                   placeholder="Buscar…"
@@ -223,9 +216,9 @@ export const InputsDemo = () => {
                   onChange={(e) => setBusqueda(e.target.value)}
                 />
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">lg</span>
-                <KapiuaraInput
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">lg</span>
+                <KapiInput
                   size="lg"
                   type="search"
                   aria-label="Buscar alumno (grande)"
@@ -237,10 +230,10 @@ export const InputsDemo = () => {
                 />
               </div>
             </div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraInput label="Monto" prefix="$" suffix="ARS" inputMode="decimal" defaultValue="1500" />
-              <KapiuaraInput label="Peso" suffix="kg" inputMode="decimal" placeholder="0" clearable />
-              <KapiuaraInput
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiInput label="Monto" prefix="$" suffix="ARS" inputMode="decimal" defaultValue="1500" />
+              <KapiInput label="Peso" suffix="kg" inputMode="decimal" placeholder="0" clearable />
+              <KapiInput
                 ref={atajoRef}
                 label="Buscar (atajo /)"
                 type="search"
@@ -249,25 +242,25 @@ export const InputsDemo = () => {
                 shortcut="/"
                 clearable
               />
-              <KapiuaraInput
+              <KapiInput
                 label="Email institucional"
                 endIcon={<Mail />}
                 status="err"
                 help="Tiene que terminar en @ucu.edu.ar"
                 defaultValue="marcos@gmail"
               />
-              <KapiuaraInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
+              <KapiInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
             </div>
 
-            <div className="kapiuara-gal__sub">Input · label, ayuda y validación</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraInput
+            <div className="kapi-gal__sub">Input · label, ayuda y validación</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiInput
                 label="Correcto"
                 defaultValue="marcos.diaz@ucu.edu.ar"
                 status="ok"
                 help="Email válido"
               />
-              <KapiuaraInput
+              <KapiInput
                 label="DNI"
                 required
                 value={email}
@@ -276,20 +269,20 @@ export const InputsDemo = () => {
                 help={dniOk ? "DNI válido" : "DNI incompleto (00.000.000)"}
                 placeholder="00.000.000"
               />
-              <KapiuaraInput label="Deshabilitado" disabled value="No editable" readOnly />
+              <KapiInput label="Deshabilitado" disabled value="No editable" readOnly />
             </div>
           </DemoCard>
 
           <DemoCard title="Con máscara (Argentina)">
-            <div className="kapiuara-gal__sub">DNI · CUIT con dígito verificador · moneda es-AR</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraDniInput
+            <div className="kapi-gal__sub">DNI · CUIT con dígito verificador · moneda es-AR</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiDniInput
                 label="Documento (DNI)"
                 value={dni}
                 onValueChange={setDni}
                 help={`Valor: "${dni}"`}
               />
-              <KapiuaraCuitInput
+              <KapiCuitInput
                 label="CUIT"
                 value={cuit}
                 onValueChange={(digits, valid) => {
@@ -299,7 +292,7 @@ export const InputsDemo = () => {
                 status={cuitOk ? "ok" : undefined}
                 help={cuitOk ? "CUIT válido" : "Probá 20-12345678-6 (válido) o 20-12345678-9"}
               />
-              <KapiuaraCurrencyInput
+              <KapiCurrencyInput
                 label="Importe"
                 value={monto}
                 onValueChange={setMonto}
@@ -309,9 +302,9 @@ export const InputsDemo = () => {
           </DemoCard>
 
           <DemoCard title="Texto largo">
-            <div className="kapiuara-gal__sub">Textarea · fijo, validación y deshabilitado</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraTextarea
+            <div className="kapi-gal__sub">Textarea · fijo, validación y deshabilitado</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiTextarea
                 label="Observaciones"
                 placeholder="Escribí una nota…"
                 value={nota}
@@ -319,7 +312,7 @@ export const InputsDemo = () => {
                 help={`${nota.length}/200 caracteres`}
                 maxLength={200}
               />
-              <KapiuaraTextarea
+              <KapiTextarea
                 label="Motivo"
                 required
                 status="err"
@@ -327,11 +320,11 @@ export const InputsDemo = () => {
                 help="El motivo es obligatorio"
                 placeholder="Contanos el motivo"
               />
-              <KapiuaraTextarea label="Deshabilitado" disabled value="No editable" readOnly />
+              <KapiTextarea label="Deshabilitado" disabled value="No editable" readOnly />
             </div>
 
-            <div className="kapiuara-gal__sub">Textarea · autosize (hasta 6 filas)</div>
-            <KapiuaraTextarea
+            <div className="kapi-gal__sub">Textarea · autosize (hasta 6 filas)</div>
+            <KapiTextarea
               autosize
               rows={2}
               maxRows={6}
@@ -339,7 +332,7 @@ export const InputsDemo = () => {
               placeholder="Crece mientras escribís…"
               value={auto}
               onChange={(e) => setAuto(e.target.value)}
-              fieldClassName="kapiuara-field--wide"
+              fieldClassName="kapi-field--wide"
             />
           </DemoCard>
         </>
@@ -347,64 +340,59 @@ export const InputsDemo = () => {
       {tab === "selects" && (
         <>
           <DemoCard title="Selects">
-            <div className="kapiuara-gal__sub">KapiuaraField envolviendo un control propio</div>
-            <KapiuaraField
-              label="Carrera"
-              required
-              help="Se usa para armar el plan"
-              className="kapiuara-field--sel"
-            >
-              <KapiuaraSelect options={CARRERAS} value={carrera} onChange={setCarrera} clearable />
-            </KapiuaraField>
+            <div className="kapi-gal__sub">KapiField envolviendo un control propio</div>
+            <KapiField label="Carrera" required help="Se usa para armar el plan" className="kapi-field--sel">
+              <KapiSelect options={CARRERAS} value={carrera} onChange={setCarrera} clearable />
+            </KapiField>
 
-            <div className="kapiuara-gal__sub">Select · tamaños y múltiple</div>
-            <div className="kapiuara-sizes">
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">sm</span>
-                <div className="kapiuara-sizes__sel">
-                  <KapiuaraSelect size="sm" options={CARRERAS} />
+            <div className="kapi-gal__sub">Select · tamaños y múltiple</div>
+            <div className="kapi-sizes">
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">sm</span>
+                <div className="kapi-sizes__sel">
+                  <KapiSelect size="sm" options={CARRERAS} />
                 </div>
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">md</span>
-                <div className="kapiuara-sizes__sel">
-                  <KapiuaraSelect options={CARRERAS} />
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">md</span>
+                <div className="kapi-sizes__sel">
+                  <KapiSelect options={CARRERAS} />
                 </div>
               </div>
-              <div className="kapiuara-sizes__row">
-                <span className="kapiuara-sizes__tag">lg</span>
-                <div className="kapiuara-sizes__sel">
-                  <KapiuaraSelect size="lg" options={CARRERAS} />
+              <div className="kapi-sizes__row">
+                <span className="kapi-sizes__tag">lg</span>
+                <div className="kapi-sizes__sel">
+                  <KapiSelect size="lg" options={CARRERAS} />
                 </div>
               </div>
             </div>
-            <KapiuaraField label="Varias carreras" className="kapiuara-field--sel">
-              <KapiuaraSelect multiple options={CARRERAS} value={multi} onChange={setMulti} />
-            </KapiuaraField>
+            <KapiField label="Varias carreras" className="kapi-field--sel">
+              <KapiSelect multiple options={CARRERAS} value={multi} onChange={setMulti} />
+            </KapiField>
 
-            <div className="kapiuara-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
-            <KapiuaraField label="Carrera" className="kapiuara-field--sel">
-              <KapiuaraSelect<CarreraData>
+            <div className="kapi-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
+            <KapiField label="Carrera" className="kapi-field--sel">
+              <KapiSelect<CarreraData>
                 options={CARRERAS_RICAS}
                 value={rica}
                 onChange={setRica}
                 renderOption={renderCarrera}
                 searchable={false}
               />
-            </KapiuaraField>
+            </KapiField>
           </DemoCard>
 
           <DemoCard title="Select async y creatable">
-            <div className="kapiuara-gal__sub">
+            <div className="kapi-gal__sub">
               Async · carga al tipear (debounce y cancelación de pedidos viejos)
             </div>
-            <KapiuaraField label="Ciudad" help={`Valor: ${ciudad ?? "—"}`} className="kapiuara-field--sel">
-              <KapiuaraSelect loadOptions={buscarCiudades} value={ciudad} onChange={setCiudad} clearable />
-            </KapiuaraField>
+            <KapiField label="Ciudad" help={`Valor: ${ciudad ?? "—"}`} className="kapi-field--sel">
+              <KapiSelect loadOptions={buscarCiudades} value={ciudad} onChange={setCiudad} clearable />
+            </KapiField>
 
-            <div className="kapiuara-gal__sub">Creatable · múltiple (escribe una etiqueta que no exista)</div>
-            <KapiuaraField label="Etiquetas" className="kapiuara-field--sel">
-              <KapiuaraSelect
+            <div className="kapi-gal__sub">Creatable · múltiple (escribe una etiqueta que no exista)</div>
+            <KapiField label="Etiquetas" className="kapi-field--sel">
+              <KapiSelect
                 multiple
                 options={[
                   { value: "urgente", label: "Urgente" },
@@ -414,38 +402,38 @@ export const InputsDemo = () => {
                 onChange={setEtiquetas}
                 onCreate={(text) => ({ value: text.toLowerCase(), label: text })}
               />
-            </KapiuaraField>
+            </KapiField>
           </DemoCard>
 
           <DemoCard title="Fechas y horas">
-            <div className="kapiuara-gal__sub">Fecha · hora · fecha y hora (se puede tipear)</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraField label="Fecha">
-                <KapiuaraDatePicker mode="date" value={fecha} onChange={setFecha} />
-              </KapiuaraField>
-              <KapiuaraField label="Hora">
-                <KapiuaraDatePicker mode="time" value={hora} onChange={setHora} />
-              </KapiuaraField>
-              <KapiuaraField label="Fecha y hora">
-                <KapiuaraDatePicker mode="datetime" value={dt} onChange={setDt} />
-              </KapiuaraField>
+            <div className="kapi-gal__sub">Fecha · hora · fecha y hora (se puede tipear)</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiField label="Fecha">
+                <KapiDatePicker mode="date" value={fecha} onChange={setFecha} />
+              </KapiField>
+              <KapiField label="Hora">
+                <KapiDatePicker mode="time" value={hora} onChange={setHora} />
+              </KapiField>
+              <KapiField label="Fecha y hora">
+                <KapiDatePicker mode="datetime" value={dt} onChange={setDt} />
+              </KapiField>
             </div>
-            <div className="kapiuara-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraField
+            <div className="kapi-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiField
                 label="Período"
                 help={`Desde ${rango.from?.toLocaleDateString("es-AR") ?? "—"} hasta ${rango.to?.toLocaleDateString("es-AR") ?? "—"}`}
               >
-                <KapiuaraDateRangePicker value={rango} onChange={setRango} />
-              </KapiuaraField>
+                <KapiDateRangePicker value={rango} onChange={setRango} />
+              </KapiField>
             </div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraIconButton
+            <div className="kapi-gal__row">
+              <KapiIconButton
                 aria-label="Poner hoy"
                 icon={<Star size={16} strokeWidth={2} />}
                 onClick={() => setFecha(new Date())}
               />
-              <span className="kapiuara-muted">
+              <span className="kapi-muted">
                 Controlado: este botón setea la fecha desde afuera (
                 {fecha ? fecha.toLocaleDateString("es-UY") : "vacía"}).
               </span>
@@ -456,41 +444,41 @@ export const InputsDemo = () => {
       {tab === "opciones" && (
         <>
           <DemoCard title="Opciones">
-            <div className="kapiuara-gal__sub">Checkbox · Radio · Switch</div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraCheckbox label="Libre deuda" defaultChecked />
-              <KapiuaraCheckbox label="Solo activos" />
-              <KapiuaraCheckbox label="Deshabilitado" disabled />
+            <div className="kapi-gal__sub">Checkbox · Radio · Switch</div>
+            <div className="kapi-gal__row">
+              <KapiCheckbox label="Libre deuda" defaultChecked />
+              <KapiCheckbox label="Solo activos" />
+              <KapiCheckbox label="Deshabilitado" disabled />
             </div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraRadio
+            <div className="kapi-gal__row">
+              <KapiRadio
                 name="rol"
                 label="Alumno"
                 checked={radio === "alumno"}
                 onChange={() => setRadio("alumno")}
               />
-              <KapiuaraRadio
+              <KapiRadio
                 name="rol"
                 label="Agente"
                 checked={radio === "agente"}
                 onChange={() => setRadio("agente")}
               />
             </div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraSwitch
+            <div className="kapi-gal__row">
+              <KapiSwitch
                 aria-label="Notificaciones"
                 checked={notif}
                 onChange={(e) => setNotif(e.target.checked)}
               />
-              <span className="kapiuara-muted">
+              <span className="kapi-muted">
                 {notif ? "Notificaciones activadas" : "Notificaciones apagadas"}
               </span>
             </div>
 
-            <div className="kapiuara-gal__sub">Selección tipo caja</div>
-            <div className="kapiuara-stacklist">
+            <div className="kapi-gal__sub">Selección tipo caja</div>
+            <div className="kapi-stacklist">
               {BOX_OPTS.map((o) => (
-                <KapiuaraCheckCard
+                <KapiCheckCard
                   key={o.id}
                   label={o.nombre}
                   description={o.sub}
@@ -499,12 +487,10 @@ export const InputsDemo = () => {
                 />
               ))}
             </div>
-            <div className="kapiuara-gal__sub">
-              Selección tipo caja · radio (una de varias, flechas nativas)
-            </div>
-            <div className="kapiuara-stacklist" role="radiogroup" aria-label="Forma de pago">
+            <div className="kapi-gal__sub">Selección tipo caja · radio (una de varias, flechas nativas)</div>
+            <div className="kapi-stacklist" role="radiogroup" aria-label="Forma de pago">
               {PLANES.map((o) => (
-                <KapiuaraCheckCard
+                <KapiCheckCard
                   key={o.id}
                   type="radio"
                   name="plan"
@@ -519,16 +505,16 @@ export const InputsDemo = () => {
           </DemoCard>
 
           <DemoCard title="Segmentado">
-            <div className="kapiuara-gal__sub">Segmentado</div>
-            <KapiuaraSegmented items={ESTADOS} value={estado} onChange={setEstado} aria-label="Estado" />
-            <KapiuaraSegmented
+            <div className="kapi-gal__sub">Segmentado</div>
+            <KapiSegmented items={ESTADOS} value={estado} onChange={setEstado} aria-label="Estado" />
+            <KapiSegmented
               items={VISTAS}
               value={vista}
               onChange={setVista}
               variant="icon"
               aria-label="Vista"
             />
-            <KapiuaraSegmented
+            <KapiSegmented
               items={VISTAS}
               value={vistaBoth}
               onChange={setVistaBoth}
@@ -538,25 +524,25 @@ export const InputsDemo = () => {
           </DemoCard>
 
           <DemoCard title="Archivos">
-            <div className="kapiuara-gal__sub">Carga de archivos</div>
-            <KapiuaraFileUpload onChange={setArchivos} />
-            <span className="kapiuara-muted">onChange emitió {archivos.length} archivo(s).</span>
+            <div className="kapi-gal__sub">Carga de archivos</div>
+            <KapiFileUpload onChange={setArchivos} />
+            <span className="kapi-muted">onChange emitió {archivos.length} archivo(s).</span>
           </DemoCard>
         </>
       )}
       {tab === "numericos" && (
         <>
           <DemoCard title="Slider">
-            <div className="kapiuara-gal__sub">Slider · etiqueta y valor</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraSlider
+            <div className="kapi-gal__sub">Slider · etiqueta y valor</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiSlider
                 label="Volumen"
                 showValue
                 formatValue={(v) => `${v}%`}
                 value={vol}
                 onChange={setVol}
               />
-              <KapiuaraSlider
+              <KapiSlider
                 label="Nota mínima"
                 showValue
                 min={1}
@@ -565,27 +551,21 @@ export const InputsDemo = () => {
                 value={minimo}
                 onChange={setMinimo}
               />
-              <KapiuaraSlider label="Deshabilitado" showValue value={30} onChange={() => {}} disabled />
+              <KapiSlider label="Deshabilitado" showValue value={30} onChange={() => {}} disabled />
             </div>
 
-            <div className="kapiuara-gal__sub">Slider · tonos</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraSlider tone="success" aria-label="Éxito" showValue value={ok} onChange={setOk} />
-              <KapiuaraSlider tone="warning" aria-label="Aviso" showValue value={warn} onChange={setWarn} />
-              <KapiuaraSlider
-                tone="danger"
-                aria-label="Peligro"
-                showValue
-                value={danger}
-                onChange={setDanger}
-              />
+            <div className="kapi-gal__sub">Slider · tonos</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiSlider tone="success" aria-label="Éxito" showValue value={ok} onChange={setOk} />
+              <KapiSlider tone="warning" aria-label="Aviso" showValue value={warn} onChange={setWarn} />
+              <KapiSlider tone="danger" aria-label="Peligro" showValue value={danger} onChange={setDanger} />
             </div>
           </DemoCard>
 
           <DemoCard title="Stepper numérico">
-            <div className="kapiuara-gal__sub">Stepper numérico · tamaños, límites y decimales</div>
-            <div className="kapiuara-gal__row kapiuara-gal__row--top">
-              <KapiuaraNumberStepper
+            <div className="kapi-gal__sub">Stepper numérico · tamaños, límites y decimales</div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiNumberStepper
                 size="sm"
                 aria-label="Chico"
                 value={creditos}
@@ -593,14 +573,14 @@ export const InputsDemo = () => {
                 min={0}
                 max={8}
               />
-              <KapiuaraNumberStepper
+              <KapiNumberStepper
                 label="Créditos (0–8)"
                 value={creditos}
                 onChange={setCreditos}
                 min={0}
                 max={8}
               />
-              <KapiuaraNumberStepper
+              <KapiNumberStepper
                 size="lg"
                 aria-label="Grande"
                 value={cupos}
@@ -608,7 +588,7 @@ export const InputsDemo = () => {
                 min={0}
                 step={5}
               />
-              <KapiuaraNumberStepper
+              <KapiNumberStepper
                 label="Paso decimal"
                 value={decimal}
                 onChange={setDecimal}
@@ -616,50 +596,46 @@ export const InputsDemo = () => {
                 min={0}
                 max={2}
               />
-              <KapiuaraNumberStepper label="Deshabilitado" value={3} onChange={() => {}} disabled />
+              <KapiNumberStepper label="Deshabilitado" value={3} onChange={() => {}} disabled />
             </div>
           </DemoCard>
 
           <DemoCard title="Rating">
-            <div className="kapiuara-gal__sub">Rating · interactivo, medias estrellas y tamaños</div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraRating value={stars} onChange={setStars} />
-              <span className="kapiuara-muted">{stars} de 5 (clic en el valor actual lo borra)</span>
+            <div className="kapi-gal__sub">Rating · interactivo, medias estrellas y tamaños</div>
+            <div className="kapi-gal__row">
+              <KapiRating value={stars} onChange={setStars} />
+              <span className="kapi-muted">{stars} de 5 (clic en el valor actual lo borra)</span>
             </div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraRating
+            <div className="kapi-gal__row">
+              <KapiRating
                 value={half}
                 onChange={setHalf}
                 allowHalf
                 size="lg"
                 aria-label="Calificación con medias"
               />
-              <span className="kapiuara-muted">{half} de 5</span>
+              <span className="kapi-muted">{half} de 5</span>
             </div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraRating value={2} onChange={() => {}} size="sm" aria-label="Chico" />
-              <KapiuaraRating value={4} onChange={() => {}} max={10} size="sm" aria-label="Diez estrellas" />
+            <div className="kapi-gal__row">
+              <KapiRating value={2} onChange={() => {}} size="sm" aria-label="Chico" />
+              <KapiRating value={4} onChange={() => {}} max={10} size="sm" aria-label="Diez estrellas" />
             </div>
 
-            <div className="kapiuara-gal__sub">Rating · solo lectura y deshabilitado</div>
-            <div className="kapiuara-gal__row">
-              <KapiuaraRating value={4} />
-              <KapiuaraRating value={2.5} allowHalf />
-              <KapiuaraRating value={0} />
-              <KapiuaraRating value={3} onChange={() => {}} disabled />
+            <div className="kapi-gal__sub">Rating · solo lectura y deshabilitado</div>
+            <div className="kapi-gal__row">
+              <KapiRating value={4} />
+              <KapiRating value={2.5} allowHalf />
+              <KapiRating value={0} />
+              <KapiRating value={3} onChange={() => {}} disabled />
             </div>
           </DemoCard>
 
           <DemoCard title="Botón de ícono">
-            <div className="kapiuara-gal__sub">Botón de ícono</div>
-            <div className="kapiuara-cluster">
-              <KapiuaraIconButton aria-label="Más acciones" />
-              <KapiuaraIconButton aria-label="Notificaciones" icon={<Bell size={16} strokeWidth={2} />} />
-              <KapiuaraIconButton
-                aria-label="Eliminar"
-                icon={<Trash2 size={16} strokeWidth={2} />}
-                disabled
-              />
+            <div className="kapi-gal__sub">Botón de ícono</div>
+            <div className="kapi-cluster">
+              <KapiIconButton aria-label="Más acciones" />
+              <KapiIconButton aria-label="Notificaciones" icon={<Bell size={16} strokeWidth={2} />} />
+              <KapiIconButton aria-label="Eliminar" icon={<Trash2 size={16} strokeWidth={2} />} disabled />
             </div>
           </DemoCard>
         </>

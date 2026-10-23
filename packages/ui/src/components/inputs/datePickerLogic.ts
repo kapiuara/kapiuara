@@ -1,7 +1,7 @@
-// Lógica pura del KapiuaraDatePicker (sin React ni DOM): formato, máscara de teclado,
+// Lógica pura del KapiDatePicker (sin React ni DOM): formato, máscara de teclado,
 // parseo y armado de la grilla del calendario. Es lo que se testea.
 
-export type KapiuaraDatePickerMode = "date" | "time" | "datetime";
+export type KapiDatePickerMode = "date" | "time" | "datetime";
 
 export type CalendarCell = {
   day: number;
@@ -39,8 +39,8 @@ export const WEEKDAY_NAMES = [
   "domingo"
 ] as const;
 
-/** Textos de los calendarios (`KapiuaraDatePicker`, `KapiuaraDateRangePicker`); se pisan con `labels`. */
-export type KapiuaraCalendarLabels = {
+/** Textos de los calendarios (`KapiDatePicker`, `KapiDateRangePicker`); se pisan con `labels`. */
+export type KapiCalendarLabels = {
   /** Botón que abre el calendario. */
   openPicker: string;
   prevMonth: string;
@@ -56,7 +56,7 @@ export type KapiuaraCalendarLabels = {
   weekdayNames: ReadonlyArray<string>;
 };
 
-export const DEFAULT_CALENDAR_LABELS: KapiuaraCalendarLabels = {
+export const DEFAULT_CALENDAR_LABELS: KapiCalendarLabels = {
   openPicker: "Abrir selector",
   prevMonth: "Mes anterior",
   nextMonth: "Mes siguiente",
@@ -68,9 +68,9 @@ export const DEFAULT_CALENDAR_LABELS: KapiuaraCalendarLabels = {
 };
 
 /** Nombres del calendario que dependen del locale. */
-export type KapiuaraCalendarNames = Pick<KapiuaraCalendarLabels, "months" | "weekdays" | "weekdayNames">;
+export type KapiCalendarNames = Pick<KapiCalendarLabels, "months" | "weekdays" | "weekdayNames">;
 
-const ES_CALENDAR_NAMES: KapiuaraCalendarNames = {
+const ES_CALENDAR_NAMES: KapiCalendarNames = {
   months: MESES,
   weekdays: WEEKDAYS,
   weekdayNames: WEEKDAY_NAMES
@@ -82,10 +82,10 @@ const ES_CALENDAR_NAMES: KapiuaraCalendarNames = {
  */
 const GRID_CALENDAR: Intl.DateTimeFormatOptions = { calendar: "gregory", numberingSystem: "latn" };
 
-const namesCache = new Map<string, KapiuaraCalendarNames>();
-const labelsCache = new Map<string, KapiuaraCalendarLabels>();
+const namesCache = new Map<string, KapiCalendarNames>();
+const labelsCache = new Map<string, KapiCalendarLabels>();
 
-const intlNames = (locale: string): KapiuaraCalendarNames => {
+const intlNames = (locale: string): KapiCalendarNames => {
   const fmt = (options: Intl.DateTimeFormatOptions) =>
     new Intl.DateTimeFormat(locale, { ...options, ...GRID_CALENDAR, timeZone: "UTC" });
   const month = fmt({ month: "long" });
@@ -111,7 +111,7 @@ const intlNames = (locale: string): KapiuaraCalendarNames => {
  * Sin locale, o con uno inválido, devuelve los nombres en castellano (`MESES`, `WEEKDAYS`,
  * `WEEKDAY_NAMES`, que coinciden con `Intl` en `es`). Cacheado por locale: seguro en render.
  */
-export const calendarNames = (locale?: string): KapiuaraCalendarNames => {
+export const calendarNames = (locale?: string): KapiCalendarNames => {
   if (!locale) return ES_CALENDAR_NAMES;
   let names = namesCache.get(locale);
   if (!names) {
@@ -129,7 +129,7 @@ export const calendarNames = (locale?: string): KapiuaraCalendarNames => {
  * `DEFAULT_CALENDAR_LABELS` con los nombres de `calendarNames(locale)`; sin locale, los defaults
  * tal cual. Devuelve el mismo objeto por locale (sirve como `defaults` estable de `useLabels`).
  */
-export const localizedCalendarLabels = (locale?: string): KapiuaraCalendarLabels => {
+export const localizedCalendarLabels = (locale?: string): KapiCalendarLabels => {
   if (!locale) return DEFAULT_CALENDAR_LABELS;
   let labels = labelsCache.get(locale);
   if (!labels) {
@@ -156,8 +156,8 @@ export const minuteOptions = (step = 1, selected?: number | null): number[] => {
   return list.sort((a, b) => a - b);
 };
 
-export const hasCalendar = (mode: KapiuaraDatePickerMode): boolean => mode === "date" || mode === "datetime";
-export const hasTime = (mode: KapiuaraDatePickerMode): boolean => mode === "time" || mode === "datetime";
+export const hasCalendar = (mode: KapiDatePickerMode): boolean => mode === "date" || mode === "datetime";
+export const hasTime = (mode: KapiDatePickerMode): boolean => mode === "time" || mode === "datetime";
 
 export const sameDay = (a: Date | null | undefined, b: Date | null | undefined): boolean =>
   !!a &&
@@ -204,7 +204,7 @@ const dayLabelFormat = (locale: string): Intl.DateTimeFormat | null => {
  */
 export const calendarDayLabel = (
   date: Date,
-  labels: Pick<KapiuaraCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS,
+  labels: Pick<KapiCalendarLabels, "months" | "weekdayNames"> = DEFAULT_CALENDAR_LABELS,
   locale?: string
 ): string => {
   const format = locale ? dayLabelFormat(locale) : null;
@@ -273,7 +273,7 @@ export const buildDays = (year: number, month: number): CalendarCell[] => {
 };
 
 /** `dd/mm/aaaa`, `hh:mm` o `dd/mm/aaaa hh:mm` según el modo. Vacío si no hay fecha. */
-export const formatValue = (d: Date | null | undefined, mode: KapiuaraDatePickerMode): string => {
+export const formatValue = (d: Date | null | undefined, mode: KapiDatePickerMode): string => {
   if (!d) return "";
   const ds = hasCalendar(mode) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
   const ts = hasTime(mode) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
@@ -284,7 +284,7 @@ export const formatValue = (d: Date | null | undefined, mode: KapiuaraDatePicker
  * Valor para formularios nativos, como lo serializan los inputs nativos: `yyyy-mm-dd` (date),
  * `hh:mm` (time) o `yyyy-mm-ddThh:mm` (datetime-local), en hora local. Vacío si no hay fecha.
  */
-export const formDateValue = (d: Date | null | undefined, mode: KapiuaraDatePickerMode): string => {
+export const formDateValue = (d: Date | null | undefined, mode: KapiDatePickerMode): string => {
   if (!d) return "";
   const ds = `${String(d.getFullYear()).padStart(4, "0")}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
   const ts = `${pad(d.getHours())}:${pad(d.getMinutes())}`;
@@ -293,7 +293,7 @@ export const formDateValue = (d: Date | null | undefined, mode: KapiuaraDatePick
 };
 
 /** Máscara de teclado: se queda con los dígitos y los reparte en `dd/mm/aaaa hh:mm`. */
-export const maskInput = (raw: string, mode: KapiuaraDatePickerMode): string => {
+export const maskInput = (raw: string, mode: KapiDatePickerMode): string => {
   const digits = (raw || "").replace(/\D/g, "");
   let out: string;
   if (hasCalendar(mode)) {
@@ -324,7 +324,7 @@ export const maskInput = (raw: string, mode: KapiuaraDatePickerMode): string => 
  */
 export const parseText = (
   str: string,
-  mode: KapiuaraDatePickerMode,
+  mode: KapiDatePickerMode,
   current: Date | null = null,
   now: Date = new Date()
 ): Date | null | undefined => {

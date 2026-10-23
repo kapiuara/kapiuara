@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
-import { KapiuaraDescriptionList, KapiuaraTag, type KapiuaraTagTone } from "@kapiuara/ui";
+import { KapiDescriptionList, KapiTag, type KapiTagTone } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const TONES: KapiuaraTagTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
+const TONES: KapiTagTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
 
 const DATOS = [
   { label: "Nombre", value: "Ana Pérez" },
@@ -20,56 +20,56 @@ export const DescriptionTagDemo = () => {
   return (
     <DemoPage
       title="Descripción y tags"
-      subtitle="KapiuaraDescriptionList (clave/valor) y KapiuaraTag (chip removible)."
+      subtitle="KapiDescriptionList (clave/valor) y KapiTag (chip removible)."
     >
-      <DemoCard title="KapiuaraDescriptionList · apilada">
+      <DemoCard title="KapiDescriptionList · apilada">
         <div style={{ maxWidth: 420 }}>
-          <KapiuaraDescriptionList items={DATOS.slice(0, 4)} />
+          <KapiDescriptionList items={DATOS.slice(0, 4)} />
         </div>
       </DemoCard>
 
-      <DemoCard title="KapiuaraDescriptionList · 3 columnas">
-        <KapiuaraDescriptionList items={DATOS} columns={3} />
+      <DemoCard title="KapiDescriptionList · 3 columnas">
+        <KapiDescriptionList items={DATOS} columns={3} />
       </DemoCard>
 
-      <DemoCard title="KapiuaraDescriptionList · inline">
+      <DemoCard title="KapiDescriptionList · inline">
         <div style={{ maxWidth: 420 }}>
-          <KapiuaraDescriptionList items={DATOS.slice(0, 4)} inline />
+          <KapiDescriptionList items={DATOS.slice(0, 4)} inline />
         </div>
       </DemoCard>
 
-      <DemoCard title="KapiuaraTag · tonos">
+      <DemoCard title="KapiTag · tonos">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {TONES.map((t) => (
-            <KapiuaraTag key={t} tone={t}>
+            <KapiTag key={t} tone={t}>
               {t}
-            </KapiuaraTag>
+            </KapiTag>
           ))}
         </div>
       </DemoCard>
 
-      <DemoCard title="KapiuaraTag · tamaño sm e ícono">
+      <DemoCard title="KapiTag · tamaño sm e ícono">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center" }}>
-          <KapiuaraTag size="sm" tone="primary">
+          <KapiTag size="sm" tone="primary">
             Pequeño
-          </KapiuaraTag>
-          <KapiuaraTag tone="info" icon={<BookOpen size={13} />}>
+          </KapiTag>
+          <KapiTag tone="info" icon={<BookOpen size={13} />}>
             Con ícono
-          </KapiuaraTag>
-          <KapiuaraTag size="sm" tone="success" icon={<BookOpen size={11} />} onRemove={() => {}}>
+          </KapiTag>
+          <KapiTag size="sm" tone="success" icon={<BookOpen size={11} />} onRemove={() => {}}>
             Sm + ícono + ×
-          </KapiuaraTag>
+          </KapiTag>
         </div>
       </DemoCard>
 
-      <DemoCard title="KapiuaraTag · removibles">
+      <DemoCard title="KapiTag · removibles">
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
           {tags.map((t) => (
-            <KapiuaraTag key={t} tone="primary" onRemove={() => setTags((p) => p.filter((x) => x !== t))}>
+            <KapiTag key={t} tone="primary" onRemove={() => setTags((p) => p.filter((x) => x !== t))}>
               {t}
-            </KapiuaraTag>
+            </KapiTag>
           ))}
-          {tags.length === 0 && <span className="kapiuara-muted">Sin tags</span>}
+          {tags.length === 0 && <span className="kapi-muted">Sin tags</span>}
         </div>
       </DemoCard>
     </DemoPage>

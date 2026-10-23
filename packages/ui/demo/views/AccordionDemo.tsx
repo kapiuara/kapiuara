@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { KapiuaraAccordion, type KapiuaraAccordionItem } from "@kapiuara/ui";
+import { KapiAccordion, type KapiAccordionItem } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const ITEMS: KapiuaraAccordionItem[] = [
+const ITEMS: KapiAccordionItem[] = [
   {
     id: "inscripcion",
     title: "¿Cómo me inscribo a una materia?",
@@ -27,24 +27,24 @@ export const AccordionDemo = () => {
   return (
     <DemoPage
       title="Acordeón"
-      subtitle="KapiuaraAccordion: un ítem abierto a la vez o varios; interno o controlado."
+      subtitle="KapiAccordion: un ítem abierto a la vez o varios; interno o controlado."
     >
       <DemoCard title="Un ítem abierto (por defecto)">
         <div style={{ maxWidth: 560 }}>
-          <KapiuaraAccordion items={ITEMS} defaultOpenIds={["inscripcion"]} />
+          <KapiAccordion items={ITEMS} defaultOpenIds={["inscripcion"]} />
         </div>
       </DemoCard>
 
       <DemoCard title="Varios ítems abiertos">
         <div style={{ maxWidth: 560 }}>
-          <KapiuaraAccordion items={ITEMS} single={false} defaultOpenIds={["inscripcion", "baja"]} />
+          <KapiAccordion items={ITEMS} single={false} defaultOpenIds={["inscripcion", "baja"]} />
         </div>
       </DemoCard>
 
       <DemoCard title="Controlado">
         <div style={{ maxWidth: 560 }}>
-          <KapiuaraAccordion items={ITEMS} openIds={open} onOpenIdsChange={setOpen} />
-          <p className="kapiuara-muted" style={{ marginTop: 8 }}>
+          <KapiAccordion items={ITEMS} openIds={open} onOpenIdsChange={setOpen} />
+          <p className="kapi-muted" style={{ marginTop: 8 }}>
             Abiertos: {open.length ? open.join(", ") : "ninguno"}
           </p>
         </div>

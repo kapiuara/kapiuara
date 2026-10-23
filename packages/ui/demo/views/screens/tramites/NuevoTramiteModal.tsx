@@ -1,25 +1,25 @@
 import { useCallback, useMemo, useState } from "react";
 import { Plus, Search, Trash2 } from "lucide-react";
 import {
-  KapiuaraButton,
-  KapiuaraCheckCard,
-  KapiuaraDatePicker,
-  KapiuaraDescriptionList,
-  KapiuaraField,
-  KapiuaraFileUpload,
-  KapiuaraIconButton,
-  KapiuaraInput,
-  KapiuaraNumberStepper,
-  KapiuaraSegmented,
-  KapiuaraSelect,
-  KapiuaraSplitModal,
-  KapiuaraSteps,
-  KapiuaraSwitch,
-  KapiuaraTextarea,
-  KapiuaraWizard,
-  kapiuaraLoading,
-  kapiuaraToast,
-  type KapiuaraSelectOption
+  KapiButton,
+  KapiCheckCard,
+  KapiDatePicker,
+  KapiDescriptionList,
+  KapiField,
+  KapiFileUpload,
+  KapiIconButton,
+  KapiInput,
+  KapiNumberStepper,
+  KapiSegmented,
+  KapiSelect,
+  KapiSplitModal,
+  KapiSteps,
+  KapiSwitch,
+  KapiTextarea,
+  KapiWizard,
+  kapiLoading,
+  kapiToast,
+  type KapiSelectOption
 } from "@kapiuara/ui";
 import {
   ALUMNOS,
@@ -44,7 +44,7 @@ import {
 } from "../../mock/tramites";
 import { addAdjunto, createTramite, mockDelay } from "./store";
 
-const opts = (list: readonly string[]): KapiuaraSelectOption[] => list.map((v) => ({ value: v, label: v }));
+const opts = (list: readonly string[]): KapiSelectOption[] => list.map((v) => ({ value: v, label: v }));
 const AREA_OPTIONS = opts(AREAS);
 const CARRERA_OPTIONS = opts(CARRERAS);
 const MOTIVO_OPTIONS = opts(MOTIVOS_CERT);
@@ -52,7 +52,7 @@ const LICENCIA_OPTIONS = opts(TIPOS_LICENCIA);
 const MATERIA_OPTIONS = opts(MATERIAS);
 
 /** Opciones iniciales del select async (antes de tipear). */
-const ALUMNO_INICIALES: KapiuaraSelectOption<Alumno>[] = ALUMNOS.slice(0, 5).map((a) => ({
+const ALUMNO_INICIALES: KapiSelectOption<Alumno>[] = ALUMNOS.slice(0, 5).map((a) => ({
   value: a.numero,
   label: `${alumnoLabel(a)} · N.º ${a.numero}`,
   data: a
@@ -234,8 +234,8 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
 
   const alumnoValue = f.alumno?.numero ?? null;
   const alumnoField = (
-    <KapiuaraField label="Alumno" required help="Busca por apellido, DNI o N.º de alumno" {...err("alumno")}>
-      <KapiuaraSelect<Alumno>
+    <KapiField label="Alumno" required help="Busca por apellido, DNI o N.º de alumno" {...err("alumno")}>
+      <KapiSelect<Alumno>
         options={ALUMNO_INICIALES}
         loadOptions={loadAlumnos}
         value={alumnoValue}
@@ -246,18 +246,18 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         clearable
         placeholder="Escribe para buscar…"
       />
-    </KapiuaraField>
+    </KapiField>
   );
 
   const carreraField = (
-    <KapiuaraField label="Carrera" required {...err("carrera")}>
-      <KapiuaraSelect
+    <KapiField label="Carrera" required {...err("carrera")}>
+      <KapiSelect
         options={CARRERA_OPTIONS}
         value={f.carrera}
         onChange={(v) => set({ carrera: v })}
         searchable
       />
-    </KapiuaraField>
+    </KapiField>
   );
 
   const formFor = (t: TipoId) => {
@@ -267,7 +267,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
           <div className="trm-form">
             {alumnoField}
             {f.alumno && (
-              <KapiuaraDescriptionList
+              <KapiDescriptionList
                 className="trm-form__wide"
                 columns={3}
                 items={[
@@ -278,27 +278,23 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               />
             )}
             {carreraField}
-            <KapiuaraField label="Motivo" required {...err("motivo")}>
-              <KapiuaraSelect
-                options={MOTIVO_OPTIONS}
-                value={f.motivo}
-                onChange={(v) => set({ motivo: v })}
-              />
-            </KapiuaraField>
-            <KapiuaraInput
+            <KapiField label="Motivo" required {...err("motivo")}>
+              <KapiSelect options={MOTIVO_OPTIONS} value={f.motivo} onChange={(v) => set({ motivo: v })} />
+            </KapiField>
+            <KapiInput
               label="Destinatario"
               placeholder="A quien corresponda"
               value={f.destinatario}
               onChange={(e) => set({ destinatario: e.target.value })}
             />
-            <KapiuaraNumberStepper
+            <KapiNumberStepper
               label="Copias"
               min={1}
               max={5}
               value={f.copias}
               onChange={(copias) => set({ copias })}
             />
-            <KapiuaraTextarea
+            <KapiTextarea
               fieldClassName="trm-form__wide"
               label="Observaciones"
               autosize
@@ -312,40 +308,40 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
           <div className="trm-form">
             {alumnoField}
             {carreraField}
-            <KapiuaraInput
+            <KapiInput
               label="Institución de origen"
               required
               value={f.institucion}
               onChange={(e) => set({ institucion: e.target.value })}
               {...err("institucion")}
             />
-            <KapiuaraInput
+            <KapiInput
               label="Carrera de origen"
               value={f.carreraOrigen}
               onChange={(e) => set({ carreraOrigen: e.target.value })}
             />
             <fieldset className="trm-form__wide trm-materias">
-              <legend className="kapiuara-strong">Materias aprobadas</legend>
+              <legend className="kapi-strong">Materias aprobadas</legend>
               {f.materias.map((m, i) => {
                 const upd = (patch: Partial<MateriaEquiv>) =>
                   set({ materias: f.materias.map((x, j) => (j === i ? { ...x, ...patch } : x)) });
                 return (
                   <div key={i} className="trm-materias__row">
-                    <KapiuaraInput
+                    <KapiInput
                       aria-label={`Materia ${i + 1}`}
                       placeholder="Nombre de la materia"
                       value={m.nombre}
                       onChange={(e) => upd({ nombre: e.target.value })}
                       {...(intentado[1] && !m.nombre.trim() ? { status: "err" as const } : {})}
                     />
-                    <KapiuaraNumberStepper
+                    <KapiNumberStepper
                       aria-label={`Nota de la materia ${i + 1}`}
                       min={4}
                       max={10}
                       value={m.nota}
                       onChange={(nota) => upd({ nota })}
                     />
-                    <KapiuaraInput
+                    <KapiInput
                       aria-label={`Año de la materia ${i + 1}`}
                       type="number"
                       num
@@ -354,7 +350,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                       value={m.anio}
                       onChange={(e) => upd({ anio: Number(e.target.value) })}
                     />
-                    <KapiuaraInput
+                    <KapiInput
                       aria-label={`Carga horaria de la materia ${i + 1}`}
                       type="number"
                       num
@@ -362,7 +358,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                       value={m.cargaHoraria}
                       onChange={(e) => upd({ cargaHoraria: Number(e.target.value) })}
                     />
-                    <KapiuaraIconButton
+                    <KapiIconButton
                       aria-label={`Quitar materia ${i + 1}`}
                       icon={<Trash2 size={15} />}
                       disabled={f.materias.length === 1}
@@ -371,21 +367,21 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                   </div>
                 );
               })}
-              <KapiuaraButton
+              <KapiButton
                 size="sm"
                 variant="tonal-primary"
                 icon={<Plus size={14} />}
                 onClick={() => set({ materias: [...f.materias, { ...EMPTY.materias[0]! }] })}
               >
                 Agregar materia
-              </KapiuaraButton>
+              </KapiButton>
             </fieldset>
           </div>
         );
       case "LIC":
         return (
           <div className="trm-form">
-            <KapiuaraInput
+            <KapiInput
               label="Docente"
               required
               placeholder="Apellido y nombre"
@@ -393,29 +389,29 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               onChange={(e) => set({ docente: e.target.value })}
               {...err("docente")}
             />
-            <KapiuaraField label="Tipo de licencia" required {...err("tipoLicencia")}>
-              <KapiuaraSelect
+            <KapiField label="Tipo de licencia" required {...err("tipoLicencia")}>
+              <KapiSelect
                 options={LICENCIA_OPTIONS}
                 value={f.tipoLicencia}
                 onChange={(v) => set({ tipoLicencia: v })}
               />
-            </KapiuaraField>
-            <KapiuaraField label="Desde" required {...err("desde")}>
-              <KapiuaraDatePicker value={f.desde} onChange={(desde) => set({ desde })} />
-            </KapiuaraField>
-            <KapiuaraField
+            </KapiField>
+            <KapiField label="Desde" required {...err("desde")}>
+              <KapiDatePicker value={f.desde} onChange={(desde) => set({ desde })} />
+            </KapiField>
+            <KapiField
               label="Hasta"
               required
               help={f.desde && f.hasta && f.hasta < f.desde ? "Tiene que ser posterior a «Desde»" : undefined}
               {...err("hasta")}
             >
-              <KapiuaraDatePicker value={f.hasta} onChange={(hasta) => set({ hasta })} />
-            </KapiuaraField>
+              <KapiDatePicker value={f.hasta} onChange={(hasta) => set({ hasta })} />
+            </KapiField>
             <label className="trm-switch trm-form__wide">
-              <KapiuaraSwitch checked={f.conGoce} onChange={(e) => set({ conGoce: e.target.checked })} />
+              <KapiSwitch checked={f.conGoce} onChange={(e) => set({ conGoce: e.target.checked })} />
               Con goce de haberes
             </label>
-            <KapiuaraTextarea
+            <KapiTextarea
               fieldClassName="trm-form__wide"
               label="Motivo"
               autosize
@@ -427,17 +423,17 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
       case "ACTA":
         return (
           <div className="trm-form">
-            <KapiuaraField label="Materia" required {...err("materia")}>
-              <KapiuaraSelect
+            <KapiField label="Materia" required {...err("materia")}>
+              <KapiSelect
                 options={MATERIA_OPTIONS}
                 value={f.materia}
                 onChange={(v) => set({ materia: v })}
                 searchable
               />
-            </KapiuaraField>
+            </KapiField>
             {carreraField}
-            <KapiuaraField label="Llamado">
-              <KapiuaraSegmented<"1" | "2">
+            <KapiField label="Llamado">
+              <KapiSegmented<"1" | "2">
                 items={[
                   { id: "1", label: "1º llamado" },
                   { id: "2", label: "2º llamado" }
@@ -445,15 +441,15 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                 value={f.llamado}
                 onChange={(llamado) => set({ llamado })}
               />
-            </KapiuaraField>
-            <KapiuaraField label="Fecha de la mesa" required {...err("fechaMesa")}>
-              <KapiuaraDatePicker
+            </KapiField>
+            <KapiField label="Fecha de la mesa" required {...err("fechaMesa")}>
+              <KapiDatePicker
                 mode="datetime"
                 value={f.fechaMesa}
                 onChange={(fechaMesa) => set({ fechaMesa })}
               />
-            </KapiuaraField>
-            <KapiuaraInput
+            </KapiField>
+            <KapiInput
               label="Docente a cargo"
               value={f.docente}
               onChange={(e) => set({ docente: e.target.value })}
@@ -473,7 +469,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
       },
       content: (
         <div className="trm-types">
-          <KapiuaraInput
+          <KapiInput
             startIcon={<Search size={15} />}
             placeholder="Buscar tipo de trámite"
             aria-label="Buscar tipo de trámite"
@@ -487,7 +483,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               const def = TIPOS[id];
               const on = tipo === id;
               return (
-                <KapiuaraCheckCard
+                <KapiCheckCard
                   key={id}
                   type="radio"
                   name="trm-tipo"
@@ -509,7 +505,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                 />
               );
             })}
-            {!tiposVisibles.length && <p className="kapiuara-muted">Ningún tipo coincide con la búsqueda.</p>}
+            {!tiposVisibles.length && <p className="kapi-muted">Ningún tipo coincide con la búsqueda.</p>}
           </div>
           {intentado[0] && !tipo && (
             <p className="trm-error" role="alert">
@@ -537,32 +533,32 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
       },
       content: (
         <div className="trm-form">
-          <KapiuaraField
+          <KapiField
             label="Área de destino"
             required
             help="La primera área que recibe el trámite"
             {...errArea}
           >
-            <KapiuaraSelect
+            <KapiSelect
               options={AREA_OPTIONS}
               value={f.area}
               onChange={(v) => set({ area: (v as Area | null) ?? null })}
             />
-          </KapiuaraField>
-          <KapiuaraInput
+          </KapiField>
+          <KapiInput
             label="Asunto"
             help="Es el título que todos ven en el listado"
             value={f.asunto || (tipo ? asuntoSugerido(tipo, f) : "")}
             onChange={(e) => set({ asunto: e.target.value })}
           />
-          <KapiuaraField label="Adjuntos (opcional)" className="trm-form__wide">
-            <KapiuaraFileUpload
+          <KapiField label="Adjuntos (opcional)" className="trm-form__wide">
+            <KapiFileUpload
               multiple
               accept=".pdf,.png,.jpg,.txt"
               hint="PDF, imagen o texto · hasta 10 MB"
               onChange={(archivos) => set({ archivos })}
             />
-          </KapiuaraField>
+          </KapiField>
         </div>
       )
     }
@@ -572,11 +568,11 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
     if (!tipo || !f.area) return;
     const area = f.area;
     const asunto = f.asunto.trim() || asuntoSugerido(tipo, f);
-    await kapiuaraLoading.run(mockDelay(900), "Creando trámite…");
+    await kapiLoading.run(mockDelay(900), "Creando trámite…");
     const t = createTramite({ tipo, asunto, area, datos: datosDe(tipo, f) });
     f.archivos.forEach((file) => addAdjunto(t.id, file, "Otro"));
     // Se queda en la pantalla actual: el toast ofrece abrir el trámite recién creado.
-    kapiuaraToast.success(`Se creó ${t.numero}`, {
+    kapiToast.success(`Se creó ${t.numero}`, {
       action: { label: "Ver trámite", onClick: () => onCreated(t) }
     });
     close();
@@ -585,7 +581,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
   const def = tipo ? TIPOS[tipo] : null;
 
   return (
-    <KapiuaraSplitModal
+    <KapiSplitModal
       open={open}
       onClose={close}
       size="lg"
@@ -598,8 +594,8 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         title: "Circuito del trámite",
         children: def ? (
           <div className="trm-aside">
-            <p className="kapiuara-muted">{def.descripcion}</p>
-            <KapiuaraSteps
+            <p className="kapi-muted">{def.descripcion}</p>
+            <KapiSteps
               aria-label="Circuito del trámite"
               size="sm"
               current={def.camino[0]}
@@ -613,7 +609,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               })}
             />
             {f.desde && f.hasta && tipo === "LIC" && (
-              <p className="kapiuara-muted">
+              <p className="kapi-muted">
                 Del {fmtDate(f.desde)} al {fmtDate(f.hasta)}
               </p>
             )}
@@ -621,7 +617,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         ) : null
       }}
     >
-      <KapiuaraWizard
+      <KapiWizard
         steps={steps}
         step={step}
         onStepChange={setStep}
@@ -629,6 +625,6 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         onFinish={() => void finish()}
         finishLabel="Crear trámite"
       />
-    </KapiuaraSplitModal>
+    </KapiSplitModal>
   );
 };

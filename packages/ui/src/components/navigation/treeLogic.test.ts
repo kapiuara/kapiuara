@@ -10,10 +10,10 @@ import {
   toggleExpandedId,
   toggleSelectedId,
   treeKeyAction,
-  type KapiuaraTreeNode
+  type KapiTreeNode
 } from "./treeLogic";
 
-const NODES: KapiuaraTreeNode[] = [
+const NODES: KapiTreeNode[] = [
   {
     id: "rect",
     label: "Rectorado",
@@ -242,7 +242,7 @@ describe("treeKeyAction", () => {
   it("a disabled node is focusable but neither selects nor expands", () => {
     expect(act("ArrowDown", "sec", ["rect"])).toEqual({ type: "focus", id: "ext" });
     expect(act("Enter", "ext", ["rect"])).toBeNull();
-    const disabledParent: KapiuaraTreeNode[] = [
+    const disabledParent: KapiTreeNode[] = [
       { id: "p", label: "P", disabled: true, children: [{ id: "c", label: "C" }] }
     ];
     expect(

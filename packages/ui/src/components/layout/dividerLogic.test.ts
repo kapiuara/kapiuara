@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { dividerClasses } from "./KapiuaraDivider";
+import { dividerClasses } from "./KapiDivider";
 
 describe("dividerClasses", () => {
-  it("default: horizontal reutiliza .kapiuara-divider", () => {
-    expect(dividerClasses()).toBe("kapiuara-divider");
+  it("default: horizontal reutiliza .kapi-divider", () => {
+    expect(dividerClasses()).toBe("kapi-divider");
   });
   it("vertical agrega el modificador", () => {
-    expect(dividerClasses({ orientation: "vertical" })).toBe("kapiuara-divider kapiuara-divider--vertical");
+    expect(dividerClasses({ orientation: "vertical" })).toBe("kapi-divider kapi-divider--vertical");
   });
   it("respeta className", () => {
-    expect(dividerClasses({ className: "x" })).toBe("kapiuara-divider x");
+    expect(dividerClasses({ className: "x" })).toBe("kapi-divider x");
   });
 });

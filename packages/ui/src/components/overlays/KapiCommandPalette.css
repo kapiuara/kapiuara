@@ -1,0 +1,154 @@
+/* KapiCommandPalette · panel flotante centrado sobre <dialog> nativo (top-layer). */
+.kapi {
+  .kapi-cmdk {
+    box-sizing: border-box;
+    width: min(640px, calc(100vw - 24px));
+    max-width: none;
+    max-height: min(520px, calc(100vh - 12vh - 24px));
+    max-height: min(520px, calc(100dvh - 12dvh - 24px));
+    margin: 12vh auto 0;
+    margin: 12dvh auto 0;
+    padding: 0;
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    font-family: var(--kapi-font);
+    box-shadow: var(--kapi-shadow-cmdk);
+    overflow: hidden;
+    animation: kapi-cmdk-in var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-cmdk[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .kapi-cmdk:not([open]) {
+    display: none;
+  }
+  .kapi-cmdk::backdrop {
+    /* Fallback literal: motores sin herencia de custom properties en ::backdrop. */
+    background: var(--kapi-scrim-cmdk, rgba(30, 27, 60, 0.36));
+    animation: kapi-cmdk-fade var(--kapi-dur-fast) ease-out;
+  }
+  .kapi-cmdk__search {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    padding: 0 var(--kapi-space-8);
+    border-bottom: 1px solid var(--kapi-border);
+  }
+  .kapi-cmdk__search-icon {
+    flex: none;
+    color: var(--kapi-muted);
+  }
+  .kapi-cmdk__input {
+    flex: 1;
+    min-width: 0;
+    padding: var(--kapi-space-8) 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--kapi-ink);
+    font: inherit;
+    font-size: var(--kapi-fs-lg);
+    font-weight: 700;
+  }
+  .kapi-cmdk__input::placeholder {
+    color: var(--kapi-muted);
+  }
+  .kapi-cmdk__list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: var(--kapi-space-3);
+  }
+  .kapi-cmdk__group + .kapi-cmdk__group {
+    margin-top: var(--kapi-space-2);
+  }
+  .kapi-cmdk__group-label {
+    padding: var(--kapi-space-5) var(--kapi-space-6) var(--kapi-space-2);
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kapi-muted);
+  }
+  .kapi-cmdk__item {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+    padding: 9px var(--kapi-space-6);
+    border-radius: var(--kapi-radius-md);
+    font-size: var(--kapi-fs-base);
+    font-weight: 700;
+    color: var(--kapi-ink);
+    cursor: pointer;
+  }
+  .kapi-cmdk__item--active {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-cmdk__item--disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-cmdk__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapi-muted);
+  }
+  .kapi-cmdk__item--active .kapi-cmdk__icon {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-cmdk__label {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-cmdk__trailing {
+    flex: none;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+  }
+  .kapi-cmdk__empty {
+    padding: var(--kapi-space-14) var(--kapi-space-6);
+    text-align: center;
+    font-size: var(--kapi-fs-base);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  .kapi-cmdk__foot {
+    padding: 9px var(--kapi-space-8);
+    border-top: 1px solid var(--kapi-border);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 600;
+    color: var(--kapi-muted);
+  }
+}
+
+@keyframes kapi-cmdk-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes kapi-cmdk-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kapi .kapi-cmdk,
+  .kapi .kapi-cmdk::backdrop {
+    animation: none;
+  }
+}

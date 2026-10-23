@@ -1,22 +1,22 @@
 import { useState } from "react";
 import { ListTree } from "lucide-react";
-import { KapiuaraBadge } from "../../src/components/display/KapiuaraBadge";
-import { KapiuaraAlert } from "../../src/components/feedback/KapiuaraAlert";
-import { KapiuaraButton } from "../../src/components/inputs/KapiuaraButton";
-import { KapiuaraField } from "../../src/components/inputs/KapiuaraField";
-import { KapiuaraInput } from "../../src/components/inputs/KapiuaraInput";
-import { KapiuaraSelect, type KapiuaraSelectOption } from "../../src/components/inputs/KapiuaraSelect";
-import { KapiuaraSplitModal } from "../../src/components/overlays/KapiuaraSplitModal";
+import { KapiBadge } from "../../src/components/display/KapiBadge";
+import { KapiAlert } from "../../src/components/feedback/KapiAlert";
+import { KapiButton } from "../../src/components/inputs/KapiButton";
+import { KapiField } from "../../src/components/inputs/KapiField";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
+import { KapiSelect, type KapiSelectOption } from "../../src/components/inputs/KapiSelect";
+import { KapiSplitModal } from "../../src/components/overlays/KapiSplitModal";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const MEDIOS: KapiuaraSelectOption[] = [
+const MEDIOS: KapiSelectOption[] = [
   { value: "efe", label: "Efectivo" },
   { value: "tra", label: "Transferencia" },
   { value: "che", label: "Cheque" }
 ];
 
-const CONCEPTOS: KapiuaraSelectOption[] = [
+const CONCEPTOS: KapiSelectOption[] = [
   { value: "cuo", label: "Cuota mensual" },
   { value: "mat", label: "Matrícula" },
   { value: "otr", label: "Otros conceptos" }
@@ -34,24 +34,24 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
   const [concepto, setConcepto] = useState<string | null>(null);
 
   return (
-    <KapiuaraSplitModal
+    <KapiSplitModal
       open
       title="Nuevo movimiento de caja"
       subtitle="Recibo N.° 34213"
       onClose={onClose}
       footer={
         <>
-          <KapiuaraButton
+          <KapiButton
             variant={desglose ? "primary" : "default"}
             onClick={() => setDesglose((v) => !v)}
             style={{ marginRight: "auto" }}
           >
             <ListTree size={16} strokeWidth={2} /> Desglose
-          </KapiuaraButton>
-          <KapiuaraButton onClick={onClose}>Cancelar</KapiuaraButton>
-          <KapiuaraButton variant="primary" onClick={onClose}>
+          </KapiButton>
+          <KapiButton onClick={onClose}>Cancelar</KapiButton>
+          <KapiButton variant="primary" onClick={onClose}>
             Registrar
-          </KapiuaraButton>
+          </KapiButton>
         </>
       }
       aside={{
@@ -63,36 +63,36 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
           <>
             <p className="demo-doc">Seleccioná uno o más débitos para ver el desglose.</p>
             {DEBITOS.map((d) => (
-              <div key={d.id} className="kapiuara-cluster" style={{ justifyContent: "space-between" }}>
+              <div key={d.id} className="kapi-cluster" style={{ justifyContent: "space-between" }}>
                 <span>
                   {d.concepto} · {d.periodo}
                 </span>
-                <KapiuaraBadge>Pendiente</KapiuaraBadge>
+                <KapiBadge>Pendiente</KapiBadge>
               </div>
             ))}
           </>
         )
       }}
     >
-      <KapiuaraField label="Medio de pago" required>
-        <KapiuaraSelect options={MEDIOS} value={medio} onChange={setMedio} />
-      </KapiuaraField>
-      <KapiuaraField label="Concepto" required>
-        <KapiuaraSelect options={CONCEPTOS} value={concepto} onChange={setConcepto} />
-      </KapiuaraField>
-      <KapiuaraInput label="Importe" num defaultValue="12500" />
-      <KapiuaraInput label="Observaciones" placeholder="Opcional" />
-      <KapiuaraAlert variant="info" title="Importe a imputar">
+      <KapiField label="Medio de pago" required>
+        <KapiSelect options={MEDIOS} value={medio} onChange={setMedio} />
+      </KapiField>
+      <KapiField label="Concepto" required>
+        <KapiSelect options={CONCEPTOS} value={concepto} onChange={setConcepto} />
+      </KapiField>
+      <KapiInput label="Importe" num defaultValue="12500" />
+      <KapiInput label="Observaciones" placeholder="Opcional" />
+      <KapiAlert variant="info" title="Importe a imputar">
         El monto se distribuye entre los débitos seleccionados, del más antiguo al más reciente.
-      </KapiuaraAlert>
+      </KapiAlert>
       {Array.from({ length: 6 }, (_, i) => (
-        <KapiuaraInput
+        <KapiInput
           key={i}
           label={`Referencia ${i + 1}`}
           placeholder="Campo de relleno para probar el scroll"
         />
       ))}
-    </KapiuaraSplitModal>
+    </KapiSplitModal>
   );
 };
 
@@ -102,18 +102,18 @@ export const SplitModalDemo = () => {
   return (
     <DemoPage
       title="Modal con desglose"
-      subtitle="KapiuaraSplitModal: un modal que puede abrir un panel lateral opcional. Ambos se ven a la vez y cada cuerpo hace scroll por su cuenta."
+      subtitle="KapiSplitModal: un modal que puede abrir un panel lateral opcional. Ambos se ven a la vez y cada cuerpo hace scroll por su cuenta."
     >
       <DemoCard title="Abrir modal con desglose">
-        <div className="kapiuara-cluster">
-          <KapiuaraButton variant="primary" onClick={() => setSide("left")}>
+        <div className="kapi-cluster">
+          <KapiButton variant="primary" onClick={() => setSide("left")}>
             Abrir (aside a la izquierda)
-          </KapiuaraButton>
-          <KapiuaraButton onClick={() => setSide("right")}>Abrir (aside a la derecha)</KapiuaraButton>
+          </KapiButton>
+          <KapiButton onClick={() => setSide("right")}>Abrir (aside a la derecha)</KapiButton>
         </div>
         <p className="demo-doc">
           Dentro del modal, el botón «Desglose» del footer alterna <code>aside.open</code>. Con el aside
-          cerrado el componente se ve y se comporta como KapiuaraModal. Por debajo de 900 px las tarjetas se
+          cerrado el componente se ve y se comporta como KapiModal. Por debajo de 900 px las tarjetas se
           apilan en columna.
         </p>
       </DemoCard>

@@ -1,0 +1,131 @@
+/* KapiInputGroup · varios controles como UNA caja: el grupo lleva borde, radio (sólo esquinas externas,
+   vía overflow) y anillo de foco (:focus-within); los segmentos van sin borde ni sombra propios y se
+   separan con una línea. Misma escala de alto (--kapi-ctl-h*) y tokens que .kapi-input / .kapisel. */
+.kapi {
+  .kapi-inputgroup {
+    --kapi-inputgroup-h: var(--kapi-ctl-h);
+    --kapi-inputgroup-pad: 12px;
+    --kapi-inputgroup-ico: 16px;
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    min-width: 0;
+    height: var(--kapi-inputgroup-h);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-md);
+    background: var(--kapi-card);
+    overflow: hidden;
+    font: 600 13px var(--kapi-font);
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapi-inputgroup--sm {
+    --kapi-inputgroup-h: var(--kapi-ctl-h-sm);
+    --kapi-inputgroup-pad: 10px;
+    --kapi-inputgroup-ico: 14px;
+    font-size: var(--kapi-fs-sm);
+    border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-inputgroup--lg {
+    --kapi-inputgroup-h: var(--kapi-ctl-h-lg);
+    --kapi-inputgroup-pad: 14px;
+    --kapi-inputgroup-ico: 18px;
+    font-size: var(--kapi-fs-ctl-lg);
+  }
+  .kapi-inputgroup:focus-within {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-ring);
+  }
+  /* Validación: por prop del grupo o porque un input de adentro trae `status`. */
+  .kapi-inputgroup--ok,
+  .kapi-inputgroup:has(.kapi-input--ok, .kapi-inputbox--ok) {
+    border-color: var(--kapi-success);
+  }
+  .kapi-inputgroup--ok:focus-within,
+  .kapi-inputgroup:has(.kapi-input--ok, .kapi-inputbox--ok):focus-within {
+    border-color: var(--kapi-success);
+    box-shadow: var(--kapi-ring-success);
+  }
+  .kapi-inputgroup--err,
+  .kapi-inputgroup:has(.kapi-input--err, .kapi-inputbox--err) {
+    border-color: var(--kapi-danger);
+  }
+  .kapi-inputgroup--err:focus-within,
+  .kapi-inputgroup:has(.kapi-input--err, .kapi-inputbox--err):focus-within {
+    border-color: var(--kapi-danger);
+    box-shadow: var(--kapi-ring-danger);
+  }
+
+  /* Segmentos: sin borde, radio ni sombra propios; llenan el alto del grupo. */
+  .kapi-inputgroup > :is(.kapi-input, .kapi-inputbox, .kapisel, .kapi-btn, .kapi-inputgroup__addon) {
+    flex: none;
+    height: auto;
+    min-height: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .kapi-inputgroup
+    > :is(.kapi-input, .kapi-inputbox, .kapisel, .kapi-btn, .kapi-inputgroup__addon)
+    + :is(.kapi-input, .kapi-inputbox, .kapisel, .kapi-btn, .kapi-inputgroup__addon) {
+    border-left: 1.5px solid var(--kapi-border);
+  }
+  /* El anillo es del grupo: los segmentos no pintan el suyo al enfocarse o abrirse. */
+  .kapi-inputgroup > :is(.kapi-input, .kapi-inputbox, .kapisel):is(:focus, :focus-within, .kapisel--open) {
+    box-shadow: none;
+  }
+  /* Los campos de texto se estiran; select, botón y addon miden su contenido. */
+  .kapi-inputgroup > :is(.kapi-input, .kapi-inputbox) {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+  }
+  .kapi-inputgroup > .kapisel {
+    width: auto;
+    max-width: 50%;
+  }
+  .kapi-inputgroup > .kapi-inputgroup__addon {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    padding: 0 var(--kapi-inputgroup-pad);
+    background: var(--kapi-surface);
+    color: var(--kapi-muted);
+    font-weight: 700;
+    white-space: nowrap;
+    user-select: none;
+  }
+  .kapi-inputgroup__addon svg {
+    width: var(--kapi-inputgroup-ico);
+    height: var(--kapi-inputgroup-ico);
+  }
+  .kapi-inputgroup > .kapi-btn {
+    padding: 0 var(--kapi-inputgroup-pad);
+    font-size: inherit;
+  }
+  .kapi-inputgroup > .kapi-btn:disabled {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
+    box-shadow: none;
+    cursor: not-allowed;
+  }
+  .kapi-inputgroup > .kapi-btn--iconbtn {
+    width: var(--kapi-inputgroup-h);
+    padding: 0;
+  }
+  /* Botón pegado: sin lift ni press (se movería fuera de la caja); el hover es de color.
+     La clase repetida sube la especificidad sobre los :hover/:active de .kapi-btn. */
+  .kapi-inputgroup > .kapi-btn.kapi-btn:is(:hover, :active):not(:disabled) {
+    transform: none;
+  }
+  .kapi-inputgroup > .kapi-btn:not(.kapi-btn--primary):hover:not(:disabled) {
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+  }
+  .kapi-inputgroup > .kapi-btn--primary.kapi-btn--primary:hover:not(:disabled) {
+    box-shadow: none;
+    background: var(--kapi-primary-ink);
+  }
+}

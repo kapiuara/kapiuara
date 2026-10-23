@@ -1,0 +1,91 @@
+/* KapiDatePicker · sólo lo que no está en kapi.css (antes inline en el original). */
+.kapi {
+  .kapi-dp__field {
+    position: relative;
+  }
+  .kapi-dp__input {
+    padding-right: var(--kapi-space-18);
+  }
+  .kapi-dp__toggle {
+    position: absolute;
+    right: 6px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    padding: var(--kapi-space-2);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: var(--kapi-muted-2);
+  }
+  .kapi-dp__toggle:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+  }
+  .kapi-dp__toggle:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 1px;
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-dp__day:focus-visible,
+  .kapi-dp__nav:focus-visible,
+  .kapi-dp__link:focus-visible,
+  .kapi-dp__time-opt:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 1px;
+  }
+
+  /* Mobile: el popover (calendario 250 + hora 118) no entra en una fila → apila y no se sale de la pantalla. */
+  @media (max-width: 560px) {
+    .kapi-dp__pop {
+      flex-direction: column;
+      max-width: calc(100vw - 32px);
+    }
+    .kapi-dp__cal {
+      width: 100%;
+      min-width: 0;
+    }
+    .kapi-dp__time {
+      width: 100%;
+    }
+    .kapi-dp__time-col {
+      max-height: 132px;
+    }
+    .kapi-dp__day {
+      height: 36px;
+    }
+  }
+}
+
+/* KapiDateRangePicker: tramo entre las puntas con el fondo suave del acento; las puntas usan --sel. */
+.kapi {
+  .kapi-dp--range .kapi-dp__day--in {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+    border-radius: 0;
+  }
+  /* Sin hueco horizontal entre días: el tramo se ve continuo. */
+  .kapi-dp--range .kapi-dp__grid {
+    column-gap: 0;
+  }
+  .kapi-dp--range .kapi-dp__day--start {
+    border-start-end-radius: 0;
+    border-end-end-radius: 0;
+  }
+  .kapi-dp--range .kapi-dp__day--end {
+    border-start-start-radius: 0;
+    border-end-start-radius: 0;
+  }
+  .kapi-dp__hint {
+    font-weight: 600;
+    font-size: var(--kapi-fs-xs);
+    color: var(--kapi-muted);
+  }
+}
+
+/* Grilla accesible: las filas (`role="row"`) no generan caja; los días siguen siendo ítems de la grilla. */
+.kapi {
+  .kapi-dp__row {
+    display: contents;
+  }
+}

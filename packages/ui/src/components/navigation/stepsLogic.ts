@@ -1,15 +1,15 @@
-/** Estado de un paso de `KapiuaraSteps`. */
-export type KapiuaraStepStatus = "complete" | "current" | "upcoming" | "error";
+/** Estado de un paso de `KapiSteps`. */
+export type KapiStepStatus = "complete" | "current" | "upcoming" | "error";
 
-/** Disposición de `KapiuaraSteps`. */
-export type KapiuaraStepsOrientation = "vertical" | "horizontal";
+/** Disposición de `KapiSteps`. */
+export type KapiStepsOrientation = "vertical" | "horizontal";
 
-/** Tamaño de `KapiuaraSteps`. */
-export type KapiuaraStepsSize = "sm" | "md";
+/** Tamaño de `KapiSteps`. */
+export type KapiStepsSize = "sm" | "md";
 
 export type ResolvedSteps = {
   /** Estado final de cada paso, en el orden de entrada. */
-  statuses: KapiuaraStepStatus[];
+  statuses: KapiStepStatus[];
   /** Índice que lleva `aria-current="step"` (-1 si ninguno). */
   currentIndex: number;
 };
@@ -22,11 +22,11 @@ export type ResolvedSteps = {
  * actual es el primero en curso.
  */
 export const resolveSteps = <Id extends string>(
-  steps: readonly { id: Id; status?: KapiuaraStepStatus | undefined }[],
+  steps: readonly { id: Id; status?: KapiStepStatus | undefined }[],
   current: Id | undefined
 ): ResolvedSteps => {
   const at = current === undefined ? -1 : steps.findIndex((s) => s.id === current);
-  const statuses = steps.map((s, i): KapiuaraStepStatus => {
+  const statuses = steps.map((s, i): KapiStepStatus => {
     if (s.status && !(s.status === "current" && at >= 0 && i !== at)) return s.status;
     if (at < 0) return "upcoming";
     return i < at ? "complete" : i === at ? "current" : "upcoming";
@@ -35,5 +35,5 @@ export const resolveSteps = <Id extends string>(
 };
 
 /** Clases de la lista. Pura y exportada para testear. */
-export const stepsClasses = (orientation: KapiuaraStepsOrientation, size: KapiuaraStepsSize): string =>
-  `kapiuara-steps kapiuara-steps--${orientation}${size === "sm" ? " kapiuara-steps--sm" : ""}`;
+export const stepsClasses = (orientation: KapiStepsOrientation, size: KapiStepsSize): string =>
+  `kapi-steps kapi-steps--${orientation}${size === "sm" ? " kapi-steps--sm" : ""}`;

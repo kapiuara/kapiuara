@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { PanelRightOpen } from "lucide-react";
 import {
-  KapiuaraBadge,
-  KapiuaraButton,
-  KapiuaraContextSlot,
-  KapiuaraPanelDivider,
-  KapiuaraTable,
-  KapiuaraTimeline,
-  type KapiuaraTimelineItem
+  KapiBadge,
+  KapiButton,
+  KapiContextSlot,
+  KapiPanelDivider,
+  KapiTable,
+  KapiTimeline,
+  type KapiTimelineItem
 } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 import "./rightPanel.css";
@@ -21,7 +21,7 @@ const DOCUMENTOS: Documento[] = [
   { id: 4, nombre: "Constancia de materias aprobadas", estado: "Entregado", fecha: "11/09/2026" }
 ];
 
-const CIRCUITO: KapiuaraTimelineItem[] = [
+const CIRCUITO: KapiTimelineItem[] = [
   { text: "Presentación", date: "02/09/2026", tone: "success" },
   { text: "Designación de tribunal", date: "09/09/2026", tone: "success" },
   { text: "Firmas del tribunal", date: "En curso", tone: "primary" },
@@ -47,14 +47,14 @@ export const RightPanelDemo = () => {
       <div className="rpd__frame">
         <div className="rpd__main">
           <div className="rpd__bar">
-            <h2 className="kapiuara-title">Trámite 2026-0412 · Defensa de tesis</h2>
+            <h2 className="kapi-title">Trámite 2026-0412 · Defensa de tesis</h2>
             {!open && (
-              <KapiuaraButton variant="ghost" size="sm" onClick={() => setOpen(true)}>
+              <KapiButton variant="ghost" size="sm" onClick={() => setOpen(true)}>
                 <PanelRightOpen size={15} aria-hidden="true" /> Mostrar resumen
-              </KapiuaraButton>
+              </KapiButton>
             )}
           </div>
-          <KapiuaraTable
+          <KapiTable
             columns={[
               { key: "nombre", label: "Documento", flex: true },
               { key: "estado", label: "Estado", width: 120 },
@@ -63,7 +63,7 @@ export const RightPanelDemo = () => {
             rows={DOCUMENTOS}
           />
         </div>
-        <KapiuaraContextSlot
+        <KapiContextSlot
           side="right"
           title="Resumen"
           aria-label="Resumen del trámite"
@@ -71,14 +71,14 @@ export const RightPanelDemo = () => {
           onOpenChange={setOpen}
         >
           <div className="rpd__side">
-            <KapiuaraButton variant="primary">Siguiente paso: firmar acta</KapiuaraButton>
+            <KapiButton variant="primary">Siguiente paso: firmar acta</KapiButton>
             <div className="rpd__sign">
               <span>Firmas</span>
-              <KapiuaraBadge variant="warning" size="sm">
+              <KapiBadge variant="warning" size="sm">
                 1/3
-              </KapiuaraBadge>
+              </KapiBadge>
             </div>
-            <KapiuaraPanelDivider />
+            <KapiPanelDivider />
             <div className="rpd__meta">
               {METADATA.map(([label, value]) => (
                 <div key={label} className="rpd__row">
@@ -87,11 +87,11 @@ export const RightPanelDemo = () => {
                 </div>
               ))}
             </div>
-            <KapiuaraPanelDivider />
-            <div className="kapiuara-ct">Circuito</div>
-            <KapiuaraTimeline items={CIRCUITO} />
+            <KapiPanelDivider />
+            <div className="kapi-ct">Circuito</div>
+            <KapiTimeline items={CIRCUITO} />
           </div>
-        </KapiuaraContextSlot>
+        </KapiContextSlot>
       </div>
     </DemoPage>
   );

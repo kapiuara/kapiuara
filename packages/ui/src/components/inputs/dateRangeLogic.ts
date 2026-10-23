@@ -1,10 +1,10 @@
 import { formatValue, maskInput, parseText, sameDay } from "./datePickerLogic";
 
-/* Rango de fechas (KapiuaraDateRangePicker). Lógica pura; reutiliza la de KapiuaraDatePicker. */
+/* Rango de fechas (KapiDateRangePicker). Lógica pura; reutiliza la de KapiDatePicker. */
 
-export type KapiuaraDateRange = { from: Date | null; to: Date | null };
+export type KapiDateRange = { from: Date | null; to: Date | null };
 
-export const EMPTY_RANGE: KapiuaraDateRange = { from: null, to: null };
+export const EMPTY_RANGE: KapiDateRange = { from: null, to: null };
 
 /** Separador visible entre las dos fechas. */
 export const RANGE_SEPARATOR = " – ";
@@ -15,17 +15,17 @@ const startOfDay = (date: Date): Date => new Date(date.getFullYear(), date.getMo
 const ordered = (a: Date, b: Date): [Date, Date] => (startOfDay(a) <= startOfDay(b) ? [a, b] : [b, a]);
 
 /** Rango con las dos puntas. */
-export const isCompleteRange = (range: KapiuaraDateRange): boolean => !!range.from && !!range.to;
+export const isCompleteRange = (range: KapiDateRange): boolean => !!range.from && !!range.to;
 
 /** Mismo rango, comparando por día. */
-export const sameRange = (a: KapiuaraDateRange, b: KapiuaraDateRange): boolean =>
+export const sameRange = (a: KapiDateRange, b: KapiDateRange): boolean =>
   (a.from ? sameDay(a.from, b.from) : !b.from) && (a.to ? sameDay(a.to, b.to) : !b.to);
 
 /**
  * Click en un día del calendario: el primero arranca el rango, el segundo lo cierra (ordenando las
  * puntas). Con un rango ya completo, el click empieza uno nuevo.
  */
-export const pickRangeDay = (range: KapiuaraDateRange, day: Date): KapiuaraDateRange => {
+export const pickRangeDay = (range: KapiDateRange, day: Date): KapiDateRange => {
   const picked = startOfDay(day);
   if (!range.from || range.to) return { from: picked, to: null };
   const [from, to] = ordered(range.from, picked);
@@ -38,7 +38,7 @@ export type RangeDayState = "start" | "end" | "in" | "single" | null;
  * Cómo se pinta un día: extremo inicial/final, intermedio, rango de un día o nada. Con sólo el inicio
  * elegido, `hover` previsualiza el rango hacia el día bajo el puntero (en cualquier dirección).
  */
-export const rangeDayState = (day: Date, range: KapiuaraDateRange, hover?: Date | null): RangeDayState => {
+export const rangeDayState = (day: Date, range: KapiDateRange, hover?: Date | null): RangeDayState => {
   if (!range.from) return null;
   const end = range.to ?? hover ?? null;
   if (!end) return sameDay(day, range.from) ? "single" : null;
@@ -51,7 +51,7 @@ export const rangeDayState = (day: Date, range: KapiuaraDateRange, hover?: Date 
 };
 
 /** `dd/mm/aaaa – dd/mm/aaaa`; con sólo el inicio, la primera fecha; vacío sin nada. */
-export const formatRange = (range: KapiuaraDateRange): string =>
+export const formatRange = (range: KapiDateRange): string =>
   [formatValue(range.from, "date"), formatValue(range.to, "date")].filter(Boolean).join(RANGE_SEPARATOR);
 
 /** Máscara de teclado: 16 dígitos repartidos en `dd/mm/aaaa – dd/mm/aaaa`. */
@@ -66,7 +66,7 @@ export const maskRangeInput = (raw: string): string => {
  * Parsea el texto tipeado. `null`: vacío (borrar). `undefined`: incompleto o inválido (el caller
  * restaura el último rango válido). Si las fechas vienen invertidas, las ordena.
  */
-export const parseRangeText = (text: string): KapiuaraDateRange | null | undefined => {
+export const parseRangeText = (text: string): KapiDateRange | null | undefined => {
   const s = (text || "").trim();
   if (!s) return null;
   const parts = s.split(/\s*[–-]\s*/);

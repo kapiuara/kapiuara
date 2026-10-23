@@ -4,22 +4,22 @@ export { useGlobalRightClick } from "./useGlobalRightClick";
 export type { UseGlobalRightClickOptions } from "./useGlobalRightClick";
 export {
   FONTS,
-  KapiuaraThemeContext,
+  KapiThemeContext,
   DARK_SCHEME_QUERY,
   resolveTheme,
   themeStorageKeys,
   themeRootStyle,
-  useKapiuaraTheme,
-  useKapiuaraThemeState
-} from "./useKapiuaraTheme";
+  useKapiTheme,
+  useKapiThemeState
+} from "./useKapiTheme";
 export type {
-  KapiuaraFontKey,
-  KapiuaraMotion,
-  KapiuaraTheme,
-  KapiuaraThemePreference,
-  KapiuaraThemeState,
-  KapiuaraThemeStateOptions
-} from "./useKapiuaraTheme";
+  KapiFontKey,
+  KapiMotion,
+  KapiTheme,
+  KapiThemePreference,
+  KapiThemeState,
+  KapiThemeStateOptions
+} from "./useKapiTheme";
 export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
 export { clampMenuPosition } from "./rightClick";
 
@@ -31,7 +31,7 @@ export type {
   UnsavedGuardLabels,
   UnsavedGuardOptions
 } from "./useUnsavedGuard";
-export { KAPIUARA_ROOT_SELECTOR, resolveKapiuaraRoot, useKapiuaraRoot } from "./kapiuaraRoot";
+export { KAPI_ROOT_SELECTOR, resolveKapiRoot, useKapiRoot } from "./kapiRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
 export { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";
@@ -79,7 +79,7 @@ export {
   fileNameFromUrl,
   formatFileSize
 } from "./downloadLogic";
-export type { KapiuaraFileKind } from "./downloadLogic";
+export type { KapiFileKind } from "./downloadLogic";
 export { formatDate, formatRelativeTime, isoDateTime } from "./dateFormat";
 
 export { useScrollEdges } from "./useScrollEdges";
@@ -94,4 +94,4 @@ export {
   sameScrollEdges,
   scrollEdges
 } from "./scrollEdgesLogic";
-export type { KapiuaraScrollAxis, ScrollEdges, ScrollMetrics } from "./scrollEdgesLogic";
+export type { KapiScrollAxis, ScrollEdges, ScrollMetrics } from "./scrollEdgesLogic";

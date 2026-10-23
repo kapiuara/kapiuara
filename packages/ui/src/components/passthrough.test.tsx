@@ -1,99 +1,94 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { createRef, useEffect, useRef, type ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { renderKapiuara } from "../test/renderKapiuara";
-import { KapiuaraAnnotation } from "./display/KapiuaraAnnotation";
-import { KapiuaraDescriptionList } from "./display/KapiuaraDescriptionList";
-import { KapiuaraTimeline } from "./display/KapiuaraTimeline";
-import { KapiuaraComment } from "./display/KapiuaraComment";
-import { KapiuaraFileItem, KapiuaraFileList } from "./display/KapiuaraFileItem";
-import { KapiuaraBulkBar } from "./feedback/KapiuaraBulkBar";
-import { KapiuaraCountdown } from "./feedback/KapiuaraCountdown";
-import { KapiuaraOfflineBanner } from "./feedback/KapiuaraOfflineBanner";
-import { KapiuaraSkeleton } from "./feedback/KapiuaraSkeleton";
-import { KapiuaraToastContainer } from "./feedback/KapiuaraToastContainer";
-import { KapiuaraTour } from "./feedback/KapiuaraTour";
-import { KapiuaraUnsavedBar } from "./feedback/KapiuaraUnsavedBar";
-import { KapiuaraAccountMenu } from "./layout/KapiuaraAccountMenu";
-import { KapiuaraContextSlot } from "./layout/KapiuaraContextSlot";
-import { KapiuaraContextPanel } from "./navigation/KapiuaraContextPanel";
-import { KapiuaraContextMenu } from "./overlays/KapiuaraContextMenu";
-import { KapiuaraPhotoView } from "./overlays/KapiuaraPhotoView";
-import { KapiuaraShapeSheet } from "./overlays/KapiuaraShapeSheet";
-import { KapiuaraAlert } from "./feedback/KapiuaraAlert";
-import { KapiuaraFab } from "./feedback/KapiuaraFab";
-import { KapiuaraProgress } from "./feedback/KapiuaraProgress";
-import { KapiuaraSegmented } from "./inputs/KapiuaraSegmented";
-import { KapiuaraRail } from "./layout/KapiuaraRail";
-import { KapiuaraCollapsiblePanel } from "./navigation/KapiuaraCollapsiblePanel";
-import { KapiuaraWizard } from "./navigation/KapiuaraWizard";
-import { KapiuaraBreadcrumb } from "./navigation/KapiuaraBreadcrumb";
-import { KapiuaraLocaleProvider } from "./locale/KapiuaraLocaleProvider";
-import { KapiuaraPanelGroup } from "./navigation/KapiuaraPanelGroup";
-import { KapiuaraAccessCard } from "./layout/KapiuaraAccessCard";
-import { KapiuaraDivider } from "./layout/KapiuaraDivider";
-import { KapiuaraRating } from "./inputs/KapiuaraRating";
-import { KapiuaraConfirm } from "./overlays/KapiuaraConfirm";
-import { KapiuaraDropdown } from "./overlays/KapiuaraDropdown";
-import { KapiuaraLoading } from "./overlays/KapiuaraLoading";
-import { KapiuaraMenuButton } from "./overlays/KapiuaraMenuButton";
-import { KapiuaraTooltip } from "./overlays/KapiuaraTooltip";
-import { KapiuaraPagination } from "./data/KapiuaraPagination";
-import { KapiuaraTableFilter } from "./data/KapiuaraTableFilter";
-import { KapiuaraFacetedSearch } from "./inputs/KapiuaraFacetedSearch";
-import { KapiuaraField } from "./inputs/KapiuaraField";
-import { KapiuaraFileUpload } from "./inputs/KapiuaraFileUpload";
-import { KapiuaraPageHeader } from "./layout/KapiuaraPageHeader";
-import { KapiuaraShell } from "./layout/KapiuaraShell";
-import { KapiuaraCanvasForm } from "./overlays/KapiuaraCanvasForm";
-import { KapiuaraSplitModal } from "./overlays/KapiuaraSplitModal";
-import { KapiuaraTable } from "./data/KapiuaraTable";
-import { KapiuaraInputGroup } from "./inputs/KapiuaraInputGroup";
-import { KapiuaraAccordion } from "./navigation/KapiuaraAccordion";
-import { KapiuaraFilterChips } from "./navigation/KapiuaraFilterChips";
-import { KapiuaraTabs } from "./navigation/KapiuaraTabs";
-import { KapiuaraSteps } from "./navigation/KapiuaraSteps";
-import { KapiuaraCommandPalette } from "./overlays/KapiuaraCommandPalette";
-import { KapiuaraOffcanvas } from "./overlays/KapiuaraOffcanvas";
-import { KapiuaraOffcanvasStack, useKapiuaraOffcanvasStack } from "./overlays/KapiuaraOffcanvasStack";
-import { KapiuaraPopover } from "./overlays/KapiuaraPopover";
-import { KapiuaraModal } from "./overlays/KapiuaraModal";
-import { KapiuaraSelect } from "./inputs/KapiuaraSelect";
-import { KapiuaraDatePicker } from "./inputs/KapiuaraDatePicker";
-import { KapiuaraDateRangePicker } from "./inputs/KapiuaraDateRangePicker";
-import { KapiuaraCuitInput, KapiuaraCurrencyInput, KapiuaraDniInput } from "./inputs/KapiuaraMaskedInput";
-import { KapiuaraAvatar } from "./display/KapiuaraAvatar";
-import { KapiuaraAvatarGroup } from "./display/KapiuaraAvatarGroup";
-import { KapiuaraBadge } from "./display/KapiuaraBadge";
-import { KapiuaraIconTile } from "./display/KapiuaraIconTile";
-import { KapiuaraStat } from "./display/KapiuaraStat";
-import { KapiuaraTag } from "./display/KapiuaraTag";
-import { KapiuaraEmpty } from "./feedback/KapiuaraEmpty";
+import { renderKapi } from "../test/renderKapi";
+import { KapiAnnotation } from "./display/KapiAnnotation";
+import { KapiDescriptionList } from "./display/KapiDescriptionList";
+import { KapiTimeline } from "./display/KapiTimeline";
+import { KapiComment } from "./display/KapiComment";
+import { KapiFileItem, KapiFileList } from "./display/KapiFileItem";
+import { KapiBulkBar } from "./feedback/KapiBulkBar";
+import { KapiCountdown } from "./feedback/KapiCountdown";
+import { KapiOfflineBanner } from "./feedback/KapiOfflineBanner";
+import { KapiSkeleton } from "./feedback/KapiSkeleton";
+import { KapiToastContainer } from "./feedback/KapiToastContainer";
+import { KapiTour } from "./feedback/KapiTour";
+import { KapiUnsavedBar } from "./feedback/KapiUnsavedBar";
+import { KapiAccountMenu } from "./layout/KapiAccountMenu";
+import { KapiContextSlot } from "./layout/KapiContextSlot";
+import { KapiContextPanel } from "./navigation/KapiContextPanel";
+import { KapiContextMenu } from "./overlays/KapiContextMenu";
+import { KapiPhotoView } from "./overlays/KapiPhotoView";
+import { KapiShapeSheet } from "./overlays/KapiShapeSheet";
+import { KapiAlert } from "./feedback/KapiAlert";
+import { KapiFab } from "./feedback/KapiFab";
+import { KapiProgress } from "./feedback/KapiProgress";
+import { KapiSegmented } from "./inputs/KapiSegmented";
+import { KapiRail } from "./layout/KapiRail";
+import { KapiCollapsiblePanel } from "./navigation/KapiCollapsiblePanel";
+import { KapiWizard } from "./navigation/KapiWizard";
+import { KapiBreadcrumb } from "./navigation/KapiBreadcrumb";
+import { KapiLocaleProvider } from "./locale/KapiLocaleProvider";
+import { KapiPanelGroup } from "./navigation/KapiPanelGroup";
+import { KapiAccessCard } from "./layout/KapiAccessCard";
+import { KapiDivider } from "./layout/KapiDivider";
+import { KapiRating } from "./inputs/KapiRating";
+import { KapiConfirm } from "./overlays/KapiConfirm";
+import { KapiDropdown } from "./overlays/KapiDropdown";
+import { KapiLoading } from "./overlays/KapiLoading";
+import { KapiMenuButton } from "./overlays/KapiMenuButton";
+import { KapiTooltip } from "./overlays/KapiTooltip";
+import { KapiPagination } from "./data/KapiPagination";
+import { KapiTableFilter } from "./data/KapiTableFilter";
+import { KapiFacetedSearch } from "./inputs/KapiFacetedSearch";
+import { KapiField } from "./inputs/KapiField";
+import { KapiFileUpload } from "./inputs/KapiFileUpload";
+import { KapiPageHeader } from "./layout/KapiPageHeader";
+import { KapiShell } from "./layout/KapiShell";
+import { KapiCanvasForm } from "./overlays/KapiCanvasForm";
+import { KapiSplitModal } from "./overlays/KapiSplitModal";
+import { KapiTable } from "./data/KapiTable";
+import { KapiInputGroup } from "./inputs/KapiInputGroup";
+import { KapiAccordion } from "./navigation/KapiAccordion";
+import { KapiFilterChips } from "./navigation/KapiFilterChips";
+import { KapiTabs } from "./navigation/KapiTabs";
+import { KapiSteps } from "./navigation/KapiSteps";
+import { KapiCommandPalette } from "./overlays/KapiCommandPalette";
+import { KapiOffcanvas } from "./overlays/KapiOffcanvas";
+import { KapiOffcanvasStack, useKapiOffcanvasStack } from "./overlays/KapiOffcanvasStack";
+import { KapiPopover } from "./overlays/KapiPopover";
+import { KapiModal } from "./overlays/KapiModal";
+import { KapiSelect } from "./inputs/KapiSelect";
+import { KapiDatePicker } from "./inputs/KapiDatePicker";
+import { KapiDateRangePicker } from "./inputs/KapiDateRangePicker";
+import { KapiCuitInput, KapiCurrencyInput, KapiDniInput } from "./inputs/KapiMaskedInput";
+import { KapiAvatar } from "./display/KapiAvatar";
+import { KapiAvatarGroup } from "./display/KapiAvatarGroup";
+import { KapiBadge } from "./display/KapiBadge";
+import { KapiIconTile } from "./display/KapiIconTile";
+import { KapiStat } from "./display/KapiStat";
+import { KapiTag } from "./display/KapiTag";
+import { KapiEmpty } from "./feedback/KapiEmpty";
+import { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./layout/KapiCard";
+import { KapiCluster } from "./layout/KapiCluster";
+import { KapiGrid } from "./layout/KapiGrid";
+import { KapiStack } from "./layout/KapiStack";
 import {
-  KapiuaraCard,
-  KapiuaraCardBody,
-  KapiuaraCardFooter,
-  KapiuaraCardHeader
-} from "./layout/KapiuaraCard";
-import { KapiuaraCluster } from "./layout/KapiuaraCluster";
-import { KapiuaraGrid } from "./layout/KapiuaraGrid";
-import { KapiuaraStack } from "./layout/KapiuaraStack";
-import {
-  KapiuaraPanelDivider,
-  KapiuaraPanelHint,
-  KapiuaraPanelItem,
-  KapiuaraPanelLabel,
-  KapiuaraPanelList
-} from "./layout/KapiuaraPanelParts";
-import { KapiuaraCollapsiblePanelStripItem } from "./navigation/KapiuaraCollapsiblePanel";
-import { KapiuaraInput } from "./inputs/KapiuaraInput";
-import { KapiuaraTextarea } from "./inputs/KapiuaraTextarea";
-import { KapiuaraNumberStepper } from "./inputs/KapiuaraNumberStepper";
-import { KapiuaraSlider } from "./inputs/KapiuaraSlider";
-import { KapiuaraButton } from "./inputs/KapiuaraButton";
-import { KapiuaraCheckbox } from "./inputs/KapiuaraCheckbox";
-import { KapiuaraRadio } from "./inputs/KapiuaraRadio";
-import { KapiuaraSwitch } from "./inputs/KapiuaraSwitch";
+  KapiPanelDivider,
+  KapiPanelHint,
+  KapiPanelItem,
+  KapiPanelLabel,
+  KapiPanelList
+} from "./layout/KapiPanelParts";
+import { KapiCollapsiblePanelStripItem } from "./navigation/KapiCollapsiblePanel";
+import { KapiInput } from "./inputs/KapiInput";
+import { KapiTextarea } from "./inputs/KapiTextarea";
+import { KapiNumberStepper } from "./inputs/KapiNumberStepper";
+import { KapiSlider } from "./inputs/KapiSlider";
+import { KapiButton } from "./inputs/KapiButton";
+import { KapiCheckbox } from "./inputs/KapiCheckbox";
+import { KapiRadio } from "./inputs/KapiRadio";
+import { KapiSwitch } from "./inputs/KapiSwitch";
 
 // Política de passthrough: todo componente acepta className/style/id; los de raíz plana además
 // data-*/aria-* y el resto de atributos nativos. Las props propias (rol, ARIA, clases base) no se pisan.
@@ -108,17 +103,17 @@ const expectRoot = (el: Element | null, baseClass: string) => {
 
 describe("passthrough nativo: raíz plana (rest completo)", () => {
   it("display/feedback: Timeline, Alert, Progress", () => {
-    renderKapiuara(
+    renderKapi(
       <>
-        <KapiuaraTimeline {...native} id="tl" data-testid="tl" items={[{ text: "Alta" }]} />
-        <KapiuaraAlert {...native} id="al" data-testid="al" aria-live="off" title="Ojo" />
-        <KapiuaraProgress {...native} data-testid="pr" id="pr" value={40} aria-label="Avance" />
+        <KapiTimeline {...native} id="tl" data-testid="tl" items={[{ text: "Alta" }]} />
+        <KapiAlert {...native} id="al" data-testid="al" aria-live="off" title="Ojo" />
+        <KapiProgress {...native} data-testid="pr" id="pr" value={40} aria-label="Avance" />
       </>
     );
-    expect(screen.getByTestId("tl")).toHaveClass("kapiuara-timeline", "extra");
+    expect(screen.getByTestId("tl")).toHaveClass("kapi-timeline", "extra");
     expect(screen.getByTestId("tl").tagName).toBe("OL");
     const alert = screen.getByTestId("al");
-    expect(alert).toHaveClass("kapiuara-alert", "extra");
+    expect(alert).toHaveClass("kapi-alert", "extra");
     expect(alert).toHaveAttribute("role", "status");
     expect(alert).toHaveAttribute("aria-live", "off");
     expect(screen.getByTestId("pr")).toHaveAttribute("id", "pr");
@@ -127,19 +122,17 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     expect(screen.getByTestId("pr")).not.toHaveAttribute("aria-label");
   });
 
-  it("KapiuaraSteps: rest y ref en el <ol>", () => {
+  it("KapiSteps: rest y ref en el <ol>", () => {
     const ref = createRef<HTMLOListElement>();
-    renderKapiuara(
-      <KapiuaraSteps {...native} ref={ref} aria-label="Circuito" steps={[{ id: "a", label: "A" }]} />
-    );
+    renderKapi(<KapiSteps {...native} ref={ref} aria-label="Circuito" steps={[{ id: "a", label: "A" }]} />);
     const list = screen.getByRole("list", { name: "Circuito" });
-    expectRoot(list, "kapiuara-steps");
+    expectRoot(list, "kapi-steps");
     expect(ref.current).toBe(list);
   });
 
-  it("KapiuaraSegmented: data-* y clase en el radiogroup sin perder el rol", () => {
-    renderKapiuara(
-      <KapiuaraSegmented
+  it("KapiSegmented: data-* y clase en el radiogroup sin perder el rol", () => {
+    renderKapi(
+      <KapiSegmented
         {...native}
         aria-label="Vista"
         items={[
@@ -151,62 +144,60 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
       />
     );
     const group = screen.getByRole("radiogroup", { name: "Vista" });
-    expectRoot(group, "kapiuara-seg");
+    expectRoot(group, "kapi-seg");
     expect(group).toHaveAttribute("data-testid", "pt");
   });
 
-  it("KapiuaraRail, KapiuaraCollapsiblePanel, KapiuaraWizard y KapiuaraDropdown", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraRail {...native} items={[{ id: "x", label: "Inicio", icon: null }]} />
+  it("KapiRail, KapiCollapsiblePanel, KapiWizard y KapiDropdown", () => {
+    const { unmount } = renderKapi(
+      <KapiRail {...native} items={[{ id: "x", label: "Inicio", icon: null }]} />
     );
-    expectRoot(screen.getByRole("navigation", { name: "Navegación principal" }), "kapiuara-rail");
+    expectRoot(screen.getByRole("navigation", { name: "Navegación principal" }), "kapi-rail");
     unmount();
 
-    const panel = renderKapiuara(<KapiuaraCollapsiblePanel {...native}>Contenido</KapiuaraCollapsiblePanel>);
+    const panel = renderKapi(<KapiCollapsiblePanel {...native}>Contenido</KapiCollapsiblePanel>);
     const aside = screen.getByRole("complementary", { name: "Panel lateral" });
-    expectRoot(aside, "kapiuara-cpanel");
+    expectRoot(aside, "kapi-cpanel");
     // El ancho propio (--cpanel-w) convive con el style del consumidor.
     expect(aside.style.getPropertyValue("--cpanel-w")).toBe("320px");
     panel.unmount();
 
-    const wizard = renderKapiuara(<KapiuaraWizard {...native} steps={[{ title: "Uno", content: "Paso" }]} />);
-    expectRoot(screen.getByTestId("pt"), "kapiuara-wz");
+    const wizard = renderKapi(<KapiWizard {...native} steps={[{ title: "Uno", content: "Paso" }]} />);
+    expectRoot(screen.getByTestId("pt"), "kapi-wz");
     wizard.unmount();
 
-    renderKapiuara(
-      <KapiuaraDropdown {...native} value="Activo" options={["Activo", "Baja"]} onChange={() => {}} />
-    );
-    expectRoot(screen.getByTestId("pt"), "kapiuara-dropdown");
+    renderKapi(<KapiDropdown {...native} value="Activo" options={["Activo", "Baja"]} onChange={() => {}} />);
+    expectRoot(screen.getByTestId("pt"), "kapi-dropdown");
   });
 });
 
-describe("passthrough nativo: KapiuaraBreadcrumb", () => {
+describe("passthrough nativo: KapiBreadcrumb", () => {
   const items = [{ label: "Inicio", onClick: () => {} }, { label: "Ana" }];
 
   it("rest completo, ref y nombre por defecto en el <nav>", () => {
     const ref = createRef<HTMLElement>();
-    renderKapiuara(<KapiuaraBreadcrumb {...native} ref={ref} items={items} />);
+    renderKapi(<KapiBreadcrumb {...native} ref={ref} items={items} />);
     const nav = screen.getByRole("navigation", { name: "Ubicación" });
-    expectRoot(nav, "kapiuara-breadcrumb");
+    expectRoot(nav, "kapi-breadcrumb");
     expect(nav).toHaveAttribute("data-testid", "pt");
     expect(ref.current).toBe(nav);
   });
 
   it("nombre: labels del provider < prop labels < aria-label", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraLocaleProvider labels={{ breadcrumb: { navigation: "Breadcrumb" } }}>
-        <KapiuaraBreadcrumb items={items} />
-      </KapiuaraLocaleProvider>
+    const { unmount } = renderKapi(
+      <KapiLocaleProvider labels={{ breadcrumb: { navigation: "Breadcrumb" } }}>
+        <KapiBreadcrumb items={items} />
+      </KapiLocaleProvider>
     );
     expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
     unmount();
 
-    const second = renderKapiuara(<KapiuaraBreadcrumb items={items} labels={{ navigation: "Ruta" }} />);
+    const second = renderKapi(<KapiBreadcrumb items={items} labels={{ navigation: "Ruta" }} />);
     expect(screen.getByRole("navigation", { name: "Ruta" })).toBeInTheDocument();
     second.unmount();
 
-    const third = renderKapiuara(
-      <KapiuaraBreadcrumb items={items} labels={{ navigation: "Ruta" }} aria-label="Migas" />
+    const third = renderKapi(
+      <KapiBreadcrumb items={items} labels={{ navigation: "Ruta" }} aria-label="Migas" />
     );
     expect(screen.getByRole("navigation", { name: "Migas" })).toBeInTheDocument();
     third.unmount();
@@ -214,160 +205,156 @@ describe("passthrough nativo: KapiuaraBreadcrumb", () => {
 });
 
 describe("passthrough nativo: rezagados de la auditoría", () => {
-  it("KapiuaraDivider con label: rest en el separador etiquetado", () => {
-    renderKapiuara(<KapiuaraDivider {...native} label="o" />);
+  it("KapiDivider con label: rest en el separador etiquetado", () => {
+    renderKapi(<KapiDivider {...native} label="o" />);
     const sep = screen.getByRole("separator");
-    expectRoot(sep, "kapiuara-divider-labeled");
+    expectRoot(sep, "kapi-divider-labeled");
     expect(sep).toHaveAttribute("data-testid", "pt");
     expect(sep).toHaveTextContent("o");
   });
 
-  it("KapiuaraDivider y KapiuaraRating: rest completo sin perder rol ni nombre", () => {
-    const { unmount } = renderKapiuara(<KapiuaraDivider {...native} />);
+  it("KapiDivider y KapiRating: rest completo sin perder rol ni nombre", () => {
+    const { unmount } = renderKapi(<KapiDivider {...native} />);
     const sep = screen.getByRole("separator");
-    expectRoot(sep, "kapiuara-divider");
+    expectRoot(sep, "kapi-divider");
     expect(sep).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderKapiuara(<KapiuaraRating {...native} value={2} onChange={() => {}} />);
+    renderKapi(<KapiRating {...native} value={2} onChange={() => {}} />);
     const slider = screen.getByRole("slider", { name: "Calificación" });
-    expectRoot(slider, "kapiuara-rating");
+    expectRoot(slider, "kapi-rating");
     expect(slider).toHaveAttribute("data-testid", "pt");
   });
 
-  it("KapiuaraPanelGroup y KapiuaraAccessCard: className/style/id en la raíz", () => {
-    const { unmount } = renderKapiuara(<KapiuaraPanelGroup {...native} label="Grupo" items={[]} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-panelgroup");
+  it("KapiPanelGroup y KapiAccessCard: className/style/id en la raíz", () => {
+    const { unmount } = renderKapi(<KapiPanelGroup {...native} label="Grupo" items={[]} />);
+    expectRoot(document.getElementById("pt"), "kapi-panelgroup");
     unmount();
 
-    const link = renderKapiuara(<KapiuaraAccessCard {...native} icon={null} title="Ir" href="/x" />);
-    expectRoot(screen.getByRole("link"), "kapiuara-accesscard");
+    const link = renderKapi(<KapiAccessCard {...native} icon={null} title="Ir" href="/x" />);
+    expectRoot(screen.getByRole("link"), "kapi-accesscard");
     link.unmount();
 
-    renderKapiuara(<KapiuaraAccessCard {...native} icon={null} title="Ir" onClick={() => {}} />);
-    expectRoot(screen.getByRole("button"), "kapiuara-accesscard");
+    renderKapi(<KapiAccessCard {...native} icon={null} title="Ir" onClick={() => {}} />);
+    expectRoot(screen.getByRole("button"), "kapi-accesscard");
   });
 });
 
 describe("passthrough nativo: compuestos y portaleados (className/style/id en la superficie)", () => {
-  it("KapiuaraConfirm: en la tarjeta del modal", () => {
-    renderKapiuara(
-      <KapiuaraConfirm {...native} open title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />
-    );
-    expectRoot(document.getElementById("pt"), "kapiuara-modal");
+  it("KapiConfirm: en la tarjeta del modal", () => {
+    renderKapi(<KapiConfirm {...native} open title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "kapi-modal");
   });
 
-  it("KapiuaraLoading: en la tarjeta del spinner", () => {
-    renderKapiuara(<KapiuaraLoading {...native} open />);
-    expectRoot(document.getElementById("pt"), "kapiuara-loading");
+  it("KapiLoading: en la tarjeta del spinner", () => {
+    renderKapi(<KapiLoading {...native} open />);
+    expectRoot(document.getElementById("pt"), "kapi-loading");
   });
 
-  it("KapiuaraTooltip y KapiuaraMenuButton: en el envoltorio del disparador", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraTooltip {...native} label="Ayuda">
+  it("KapiTooltip y KapiMenuButton: en el envoltorio del disparador", () => {
+    const { unmount } = renderKapi(
+      <KapiTooltip {...native} label="Ayuda">
         <button type="button">?</button>
-      </KapiuaraTooltip>
+      </KapiTooltip>
     );
-    expectRoot(document.getElementById("pt"), "kapiuara-tip");
+    expectRoot(document.getElementById("pt"), "kapi-tip");
     unmount();
 
-    renderKapiuara(<KapiuaraMenuButton {...native} label="Acciones" items={[{ label: "Editar" }]} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-menubtn");
+    renderKapi(<KapiMenuButton {...native} label="Acciones" items={[{ label: "Editar" }]} />);
+    expectRoot(document.getElementById("pt"), "kapi-menubtn");
   });
 
-  it("KapiuaraFab: en el contenedor flotante", () => {
-    renderKapiuara(<KapiuaraFab {...native} label="Nuevo" />);
-    expectRoot(document.getElementById("pt"), "kapiuara-fab-wrap");
+  it("KapiFab: en el contenedor flotante", () => {
+    renderKapi(<KapiFab {...native} label="Nuevo" />);
+    expectRoot(document.getElementById("pt"), "kapi-fab-wrap");
   });
 });
 
 describe("passthrough nativo: resto de display/feedback de raíz plana", () => {
-  it("KapiuaraDescriptionList: el style del consumidor se combina con --kapiuara-dl-cols", () => {
-    renderKapiuara(
-      <KapiuaraDescriptionList {...native} columns={3} items={[{ label: "CUIT", value: "20-1" }]} />
-    );
+  it("KapiDescriptionList: el style del consumidor se combina con --kapi-dl-cols", () => {
+    renderKapi(<KapiDescriptionList {...native} columns={3} items={[{ label: "CUIT", value: "20-1" }]} />);
     const dl = screen.getByTestId("pt");
     expect(dl.tagName).toBe("DL");
-    expectRoot(dl, "kapiuara-dl");
-    expect(dl.style.getPropertyValue("--kapiuara-dl-cols")).toBe("3");
+    expectRoot(dl, "kapi-dl");
+    expect(dl.style.getPropertyValue("--kapi-dl-cols")).toBe("3");
   });
 
-  it("KapiuaraSkeleton: style gana sobre las medidas (como promete el JSDoc)", () => {
-    renderKapiuara(<KapiuaraSkeleton {...native} width={100} style={{ width: 40, marginTop: 3 }} />);
+  it("KapiSkeleton: style gana sobre las medidas (como promete el JSDoc)", () => {
+    renderKapi(<KapiSkeleton {...native} width={100} style={{ width: 40, marginTop: 3 }} />);
     const sk = screen.getByTestId("pt");
-    expectRoot(sk, "kapiuara-sk");
+    expectRoot(sk, "kapi-sk");
     expect(sk).toHaveStyle({ width: "40px" });
   });
 
-  it("KapiuaraOfflineBanner (forceOffline): en la barra, con role=status propio", () => {
-    renderKapiuara(<KapiuaraOfflineBanner {...native} forceOffline />);
+  it("KapiOfflineBanner (forceOffline): en la barra, con role=status propio", () => {
+    renderKapi(<KapiOfflineBanner {...native} forceOffline />);
     const bar = screen.getByTestId("pt");
-    expectRoot(bar, "kapiuara-offline-banner");
+    expectRoot(bar, "kapi-offline-banner");
     expect(bar).toHaveAttribute("role", "status");
   });
 
-  it("KapiuaraBulkBar y KapiuaraUnsavedBar: en la región, que conserva rol y nombre", () => {
-    const { unmount } = renderKapiuara(<KapiuaraBulkBar {...native} count={2} onClear={() => {}} />);
+  it("KapiBulkBar y KapiUnsavedBar: en la región, que conserva rol y nombre", () => {
+    const { unmount } = renderKapi(<KapiBulkBar {...native} count={2} onClear={() => {}} />);
     const bulk = screen.getByTestId("pt");
-    expectRoot(bulk, "kapiuara-bulk-bar");
+    expectRoot(bulk, "kapi-bulk-bar");
     expect(bulk).toHaveAttribute("role", "region");
     expect(bulk).toHaveAccessibleName();
     unmount();
 
-    renderKapiuara(<KapiuaraUnsavedBar {...native} count={1} onDiscard={() => {}} onSave={() => {}} />);
+    renderKapi(<KapiUnsavedBar {...native} count={1} onDiscard={() => {}} onSave={() => {}} />);
     const unsaved = screen.getByTestId("pt");
-    expectRoot(unsaved, "kapiuara-unsaved-bar");
+    expectRoot(unsaved, "kapi-unsaved-bar");
     expect(unsaved).toHaveAttribute("role", "region");
     expect(unsaved).toHaveAccessibleName();
   });
 
-  it("KapiuaraCountdown: en el chip (role=timer)", () => {
-    renderKapiuara(<KapiuaraCountdown {...native} to={Date.now() + 60_000} />);
-    expectRoot(screen.getByRole("timer"), "kapiuara-countdown");
+  it("KapiCountdown: en el chip (role=timer)", () => {
+    renderKapi(<KapiCountdown {...native} to={Date.now() + 60_000} />);
+    expectRoot(screen.getByRole("timer"), "kapi-countdown");
   });
 
-  it("KapiuaraAnnotation: en el término", () => {
-    renderKapiuara(
-      <KapiuaraAnnotation {...native} info="Clave">
+  it("KapiAnnotation: en el término", () => {
+    renderKapi(
+      <KapiAnnotation {...native} info="Clave">
         CUIT
-      </KapiuaraAnnotation>
+      </KapiAnnotation>
     );
-    expectRoot(screen.getByTestId("pt"), "kapiuara-annotation");
+    expectRoot(screen.getByTestId("pt"), "kapi-annotation");
   });
 });
 
 describe("passthrough nativo: superficies de compuestos y portaleados", () => {
-  it("KapiuaraToastContainer: en la pila", () => {
-    renderKapiuara(<KapiuaraToastContainer {...native} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-toasts");
+  it("KapiToastContainer: en la pila", () => {
+    renderKapi(<KapiToastContainer {...native} />);
+    expectRoot(document.getElementById("pt"), "kapi-toasts");
   });
 
-  it("KapiuaraAccountMenu: en el menú", () => {
-    renderKapiuara(
-      <KapiuaraAccountMenu {...native} open onClose={() => {}} user={{ name: "Ana Gómez", email: "a@x" }} />
+  it("KapiAccountMenu: en el menú", () => {
+    renderKapi(
+      <KapiAccountMenu {...native} open onClose={() => {}} user={{ name: "Ana Gómez", email: "a@x" }} />
     );
     const menu = document.getElementById("pt");
-    expectRoot(menu, "kapiuara-acct");
+    expectRoot(menu, "kapi-acct");
     expect(menu).toHaveAttribute("role", "menu");
   });
 
-  it("KapiuaraContextSlot: en el contenedor del panel", () => {
-    renderKapiuara(
-      <KapiuaraContextSlot {...native} title="Filtros" defaultOpen>
+  it("KapiContextSlot: en el contenedor del panel", () => {
+    renderKapi(
+      <KapiContextSlot {...native} title="Filtros" defaultOpen>
         Contenido
-      </KapiuaraContextSlot>
+      </KapiContextSlot>
     );
-    expectRoot(document.getElementById("pt"), "kapiuara-ctxslot");
+    expectRoot(document.getElementById("pt"), "kapi-ctxslot");
   });
 
-  it("KapiuaraPhotoView: en el botón del thumbnail", () => {
-    renderKapiuara(
-      <KapiuaraPhotoView {...native} content="MG" label="Foto de María">
+  it("KapiPhotoView: en el botón del thumbnail", () => {
+    renderKapi(
+      <KapiPhotoView {...native} content="MG" label="Foto de María">
         MG
-      </KapiuaraPhotoView>
+      </KapiPhotoView>
     );
     const thumb = document.getElementById("pt");
-    expectRoot(thumb, "kapiuara-photo-thumb");
+    expectRoot(thumb, "kapi-photo-thumb");
     expect(thumb?.tagName).toBe("BUTTON");
   });
 });
@@ -375,11 +362,11 @@ describe("passthrough nativo: superficies de compuestos y portaleados", () => {
 describe("passthrough nativo: la geometría calculada gana sobre style", () => {
   const geo = { ...native, style: { marginTop: 3, top: 999, left: 999, width: 999, height: 999 } };
 
-  it("KapiuaraTour: la posición del popover gana; el resto del style llega", () => {
-    renderKapiuara(
+  it("KapiTour: la posición del popover gana; el resto del style llega", () => {
+    renderKapi(
       <>
         <div id="paso">A</div>
-        <KapiuaraTour
+        <KapiTour
           {...geo}
           open
           onClose={() => {}}
@@ -388,25 +375,25 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
       </>
     );
     const pop = screen.getByRole("dialog", { name: "Uno" });
-    expectRoot(pop, "kapiuara-tour__pop");
+    expectRoot(pop, "kapi-tour__pop");
     expect(pop.style.top).not.toBe("999px");
     expect(pop.style.left).not.toBe("999px");
   });
 
-  it("KapiuaraContextMenu: left/top/width calculados ganan", () => {
-    renderKapiuara(
-      <KapiuaraContextMenu {...geo} open x={10} y={20} items={[{ label: "Copiar" }]} onClose={() => {}} />
+  it("KapiContextMenu: left/top/width calculados ganan", () => {
+    renderKapi(
+      <KapiContextMenu {...geo} open x={10} y={20} items={[{ label: "Copiar" }]} onClose={() => {}} />
     );
     const menu = screen.getByRole("menu");
-    expectRoot(menu, "kapiuara-ctxmenu");
+    expectRoot(menu, "kapi-ctxmenu");
     expect(menu.style.left).not.toBe("999px");
     expect(menu.style.top).not.toBe("999px");
     expect(menu.style.width).toBe("210px");
   });
 
-  it("KapiuaraContextPanel: sin redimensionar respeta style; redimensionado, el ancho gana", () => {
-    renderKapiuara(
-      <KapiuaraContextPanel
+  it("KapiContextPanel: sin redimensionar respeta style; redimensionado, el ancho gana", () => {
+    renderKapi(
+      <KapiContextPanel
         {...geo}
         title="Panel"
         resizable
@@ -414,28 +401,28 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
       />
     );
     const aside = document.getElementById("pt") as HTMLElement;
-    expectRoot(aside, "kapiuara-ctxpanel");
+    expectRoot(aside, "kapi-ctxpanel");
     expect(aside.style.width).toBe("999px");
     fireEvent.keyDown(screen.getByRole("separator"), { key: "ArrowRight" });
     expect(aside.style.width).not.toBe("999px");
     expect(aside).toHaveStyle({ marginTop: "3px" });
   });
 
-  it("KapiuaraShapeSheet: cerrado respeta style; abierto, width/height ganan", async () => {
-    const { user } = renderKapiuara(
-      <KapiuaraShapeSheet {...geo} title="Rápido" label="Abrir rápido" width={300} height={250}>
+  it("KapiShapeSheet: cerrado respeta style; abierto, width/height ganan", async () => {
+    const { user } = renderKapi(
+      <KapiShapeSheet {...geo} title="Rápido" label="Abrir rápido" width={300} height={250}>
         Hola
-      </KapiuaraShapeSheet>
+      </KapiShapeSheet>
     );
     const shape = document.getElementById("pt") as HTMLElement;
-    expectRoot(shape, "kapiuara-shape");
+    expectRoot(shape, "kapi-shape");
     expect(shape.style.width).toBe("999px");
     await user.click(screen.getByRole("button", { name: "Abrir rápido" }));
     expect(shape).toHaveStyle({ width: "300px", height: "250px", marginTop: "3px" });
   });
 
-  it("KapiuaraFab: arrastrado, la posición gana sobre style", () => {
-    renderKapiuara(<KapiuaraFab {...geo} label="Nuevo" draggable />);
+  it("KapiFab: arrastrado, la posición gana sobre style", () => {
+    renderKapi(<KapiFab {...geo} label="Nuevo" draggable />);
     const wrap = document.getElementById("pt") as HTMLElement;
     expect(wrap.style.top).toBe("999px");
     fireEvent.pointerDown(screen.getByRole("button", { name: "Nuevo" }), {
@@ -454,24 +441,24 @@ describe("passthrough nativo: la geometría calculada gana sobre style", () => {
 });
 
 describe("passthrough nativo: barrido de convenciones (T1)", () => {
-  it("KapiuaraPagination: rest en el <nav>; aria-label gana sobre labels.nav", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraPagination {...native} page={1} pageSize={10} total={42} onPageChange={() => {}} />
+  it("KapiPagination: rest en el <nav>; aria-label gana sobre labels.nav", () => {
+    const { unmount } = renderKapi(
+      <KapiPagination {...native} page={1} pageSize={10} total={42} onPageChange={() => {}} />
     );
     const nav = screen.getByRole("navigation", { name: "Paginación" });
-    expectRoot(nav, "kapiuara-tablefoot");
+    expectRoot(nav, "kapi-tablefoot");
     expect(nav).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderKapiuara(
-      <KapiuaraPagination aria-label="Páginas" page={1} pageSize={10} total={42} onPageChange={() => {}} />
+    renderKapi(
+      <KapiPagination aria-label="Páginas" page={1} pageSize={10} total={42} onPageChange={() => {}} />
     );
     expect(screen.getByRole("navigation", { name: "Páginas" })).toBeInTheDocument();
   });
 
-  it("KapiuaraTableFilter y KapiuaraFacetedSearch: rest en la región search", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraTableFilter
+  it("KapiTableFilter y KapiFacetedSearch: rest en la región search", () => {
+    const { unmount } = renderKapi(
+      <KapiTableFilter
         {...native}
         value={{ text: "", column: null }}
         onChange={() => {}}
@@ -479,93 +466,89 @@ describe("passthrough nativo: barrido de convenciones (T1)", () => {
       />
     );
     const filter = screen.getByRole("search");
-    expectRoot(filter, "kapiuara-tablefilter");
+    expectRoot(filter, "kapi-tablefilter");
     expect(filter).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderKapiuara(<KapiuaraFacetedSearch {...native} facets={[]} chips={[]} onText={() => {}} />);
+    renderKapi(<KapiFacetedSearch {...native} facets={[]} chips={[]} onText={() => {}} />);
     const facets = screen.getByRole("search");
-    expectRoot(facets, "kapiuara-facets");
+    expectRoot(facets, "kapi-facets");
     expect(facets).toHaveAttribute("data-testid", "pt");
   });
 
-  it("KapiuaraField y KapiuaraPageHeader: rest en la raíz", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraField {...native} label="Nombre">
+  it("KapiField y KapiPageHeader: rest en la raíz", () => {
+    const { unmount } = renderKapi(
+      <KapiField {...native} label="Nombre">
         <input />
-      </KapiuaraField>
+      </KapiField>
     );
-    expectRoot(screen.getByTestId("pt"), "kapiuara-field");
+    expectRoot(screen.getByTestId("pt"), "kapi-field");
     unmount();
 
-    renderKapiuara(<KapiuaraPageHeader {...native} title="Personas" />);
+    renderKapi(<KapiPageHeader {...native} title="Personas" />);
     const header = screen.getByTestId("pt");
     expect(header.tagName).toBe("HEADER");
-    expectRoot(header, "kapiuara-pageheader");
+    expectRoot(header, "kapi-pageheader");
   });
 
-  it("KapiuaraFileUpload: className/style en el envoltorio; id sigue yendo a la zona", () => {
-    renderKapiuara(<KapiuaraFileUpload className="extra" style={{ marginTop: 3 }} id="zona" />);
+  it("KapiFileUpload: className/style en el envoltorio; id sigue yendo a la zona", () => {
+    renderKapi(<KapiFileUpload className="extra" style={{ marginTop: 3 }} id="zona" />);
     const zone = screen.getByRole("button");
     expect(zone).toHaveAttribute("id", "zona");
     const wrap = zone.parentElement;
-    expect(wrap).toHaveClass("kapiuara-upload-wrap", "extra");
+    expect(wrap).toHaveClass("kapi-upload-wrap", "extra");
     expect(wrap).toHaveStyle({ marginTop: "3px" });
   });
 
-  it("KapiuaraShell: rest en la raíz .kapiuara; las variables del tema conviven con style", () => {
-    renderKapiuara(<KapiuaraShell {...native}>Hola</KapiuaraShell>);
+  it("KapiShell: rest en la raíz .kapi; las variables del tema conviven con style", () => {
+    renderKapi(<KapiShell {...native}>Hola</KapiShell>);
     const shell = screen.getByTestId("pt");
-    expectRoot(shell, "kapiuara");
+    expectRoot(shell, "kapi");
     expect(shell).toHaveAttribute("data-theme");
-    expect(shell.style.getPropertyValue("--kapiuara-font")).not.toBe("");
+    expect(shell.style.getPropertyValue("--kapi-font")).not.toBe("");
   });
 
-  it("KapiuaraCanvasForm: en el <dialog> del offcanvas", () => {
-    renderKapiuara(
-      <KapiuaraCanvasForm {...native} open title="Editar" onClose={() => {}} onSubmit={() => {}}>
+  it("KapiCanvasForm: en el <dialog> del offcanvas", () => {
+    renderKapi(
+      <KapiCanvasForm {...native} open title="Editar" onClose={() => {}} onSubmit={() => {}}>
         <input aria-label="Nombre" />
-      </KapiuaraCanvasForm>
+      </KapiCanvasForm>
     );
     const dialog = document.getElementById("pt") as HTMLElement;
-    expectRoot(dialog, "kapiuara-offc");
+    expectRoot(dialog, "kapi-offc");
     expect(dialog.tagName).toBe("DIALOG");
-    expect(dialog.style.getPropertyValue("--kapiuara-offc-push-x")).not.toBe("");
+    expect(dialog.style.getPropertyValue("--kapi-offc-push-x")).not.toBe("");
   });
 
-  it("KapiuaraSplitModal: en la tarjeta principal", () => {
-    renderKapiuara(<KapiuaraSplitModal {...native} open title="Detalle" onClose={() => {}} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-modal");
+  it("KapiSplitModal: en la tarjeta principal", () => {
+    renderKapi(<KapiSplitModal {...native} open title="Detalle" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "kapi-modal");
   });
 });
 
 describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
-  it("KapiuaraTable: en la carcasa", () => {
-    renderKapiuara(
-      <KapiuaraTable {...native} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
-    );
-    expectRoot(document.getElementById("pt"), "kapiuara-table-shell");
+  it("KapiTable: en la carcasa", () => {
+    renderKapi(<KapiTable {...native} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />);
+    expectRoot(document.getElementById("pt"), "kapi-table-shell");
   });
 
-  it("KapiuaraInputGroup, KapiuaraAccordion y KapiuaraTabs: rest en la raíz sin perder el rol", () => {
-    const g = renderKapiuara(
-      <KapiuaraInputGroup {...native} aria-label="Monto">
-        <KapiuaraInput aria-label="Valor" />
-      </KapiuaraInputGroup>
+  it("KapiInputGroup, KapiAccordion y KapiTabs: rest en la raíz sin perder el rol", () => {
+    const g = renderKapi(
+      <KapiInputGroup {...native} aria-label="Monto">
+        <KapiInput aria-label="Valor" />
+      </KapiInputGroup>
     );
     const group = screen.getByRole("group", { name: "Monto" });
-    expectRoot(group, "kapiuara-inputgroup");
+    expectRoot(group, "kapi-inputgroup");
     expect(group).toHaveAttribute("data-testid", "pt");
     g.unmount();
 
-    const a = renderKapiuara(
-      <KapiuaraAccordion {...native} items={[{ id: "a", title: "A", content: "x" }]} />
-    );
-    expectRoot(screen.getByTestId("pt"), "kapiuara-accordion");
+    const a = renderKapi(<KapiAccordion {...native} items={[{ id: "a", title: "A", content: "x" }]} />);
+    expectRoot(screen.getByTestId("pt"), "kapi-accordion");
     a.unmount();
 
-    renderKapiuara(
-      <KapiuaraTabs
+    renderKapi(
+      <KapiTabs
         {...native}
         aria-label="Vistas"
         tabs={[{ id: "a", label: "A" }]}
@@ -574,54 +557,54 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
       />
     );
     const tablist = screen.getByRole("tablist", { name: "Vistas" });
-    expectRoot(tablist, "kapiuara-tabs");
+    expectRoot(tablist, "kapi-tabs");
     expect(tablist).toHaveAttribute("data-testid", "pt");
   });
 
-  it("KapiuaraFilterChips: rest en el grupo; aria-label nativo gana sobre el default", () => {
-    const { unmount } = renderKapiuara(
-      <KapiuaraFilterChips {...native} items={[{ id: "a", label: "A" }]} value="a" onChange={() => {}} />
+  it("KapiFilterChips: rest en el grupo; aria-label nativo gana sobre el default", () => {
+    const { unmount } = renderKapi(
+      <KapiFilterChips {...native} items={[{ id: "a", label: "A" }]} value="a" onChange={() => {}} />
     );
     const group = screen.getByRole("group", { name: "Filtros" });
-    expectRoot(group, "kapiuara-filterchips");
+    expectRoot(group, "kapi-filterchips");
     expect(group).toHaveAttribute("data-testid", "pt");
     unmount();
 
-    renderKapiuara(<KapiuaraFilterChips aria-label="Estado" items={[]} value="a" onChange={() => {}} />);
+    renderKapi(<KapiFilterChips aria-label="Estado" items={[]} value="a" onChange={() => {}} />);
     expect(screen.getByRole("group", { name: "Estado" })).toBeInTheDocument();
   });
 
-  it("KapiuaraCommandPalette, KapiuaraOffcanvas y KapiuaraModal: en el diálogo / la tarjeta", () => {
-    const c = renderKapiuara(<KapiuaraCommandPalette {...native} open onClose={() => {}} groups={[]} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-cmdk");
+  it("KapiCommandPalette, KapiOffcanvas y KapiModal: en el diálogo / la tarjeta", () => {
+    const c = renderKapi(<KapiCommandPalette {...native} open onClose={() => {}} groups={[]} />);
+    expectRoot(document.getElementById("pt"), "kapi-cmdk");
     c.unmount();
 
-    const o = renderKapiuara(<KapiuaraOffcanvas {...native} open title="Panel" onClose={() => {}} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-offc");
+    const o = renderKapi(<KapiOffcanvas {...native} open title="Panel" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "kapi-offc");
     o.unmount();
 
-    renderKapiuara(<KapiuaraModal {...native} open title="Modal" onClose={() => {}} />);
-    expectRoot(document.getElementById("pt"), "kapiuara-modal");
+    renderKapi(<KapiModal {...native} open title="Modal" onClose={() => {}} />);
+    expectRoot(document.getElementById("pt"), "kapi-modal");
   });
 
-  it("KapiuaraOffcanvasStack: la config del panel lleva className/style/id al diálogo", () => {
+  it("KapiOffcanvasStack: la config del panel lleva className/style/id al diálogo", () => {
     const Opener = () => {
-      const stack = useKapiuaraOffcanvasStack();
+      const stack = useKapiOffcanvasStack();
       useEffect(() => {
         stack.push({ ...native, title: "Apilado", content: "x" });
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, []);
       return null;
     };
-    renderKapiuara(
-      <KapiuaraOffcanvasStack>
+    renderKapi(
+      <KapiOffcanvasStack>
         <Opener />
-      </KapiuaraOffcanvasStack>
+      </KapiOffcanvasStack>
     );
-    expectRoot(document.getElementById("pt"), "kapiuara-offc");
+    expectRoot(document.getElementById("pt"), "kapi-offc");
   });
 
-  it("KapiuaraPopover: en la superficie; la posición calculada gana sobre style", () => {
+  it("KapiPopover: en la superficie; la posición calculada gana sobre style", () => {
     const Anchored = () => {
       const anchor = useRef<HTMLButtonElement>(null);
       return (
@@ -629,7 +612,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
           <button ref={anchor} type="button">
             Abrir
           </button>
-          <KapiuaraPopover
+          <KapiPopover
             {...native}
             style={{ marginTop: 3, top: 999 }}
             open
@@ -637,40 +620,33 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
             onClose={() => {}}
           >
             Hola
-          </KapiuaraPopover>
+          </KapiPopover>
         </>
       );
     };
-    renderKapiuara(<Anchored />);
+    renderKapi(<Anchored />);
     const pop = document.getElementById("pt") as HTMLElement;
-    expectRoot(pop, "kapiuara-popover");
+    expectRoot(pop, "kapi-popover");
     expect(pop.style.top).not.toBe("999px");
   });
 
-  it("KapiuaraSelect y selectores de fecha: className/style en el envoltorio; id sigue en el control", () => {
+  it("KapiSelect y selectores de fecha: className/style en el envoltorio; id sigue en el control", () => {
     const rendered: Array<[ReactElement, string]> = [
       [
-        <KapiuaraSelect
-          key="s"
-          className="extra"
-          style={{ marginTop: 3 }}
-          id="pt"
-          options={[]}
-          aria-label="S"
-        />,
-        "kapiuarasel"
+        <KapiSelect key="s" className="extra" style={{ marginTop: 3 }} id="pt" options={[]} aria-label="S" />,
+        "kapisel"
       ],
       [
-        <KapiuaraDatePicker key="d" className="extra" style={{ marginTop: 3 }} id="pt" aria-label="D" />,
-        "kapiuara-dp"
+        <KapiDatePicker key="d" className="extra" style={{ marginTop: 3 }} id="pt" aria-label="D" />,
+        "kapi-dp"
       ],
       [
-        <KapiuaraDateRangePicker key="r" className="extra" style={{ marginTop: 3 }} id="pt" aria-label="R" />,
-        "kapiuara-dp"
+        <KapiDateRangePicker key="r" className="extra" style={{ marginTop: 3 }} id="pt" aria-label="R" />,
+        "kapi-dp"
       ]
     ];
     for (const [el, base] of rendered) {
-      const { unmount } = renderKapiuara(el);
+      const { unmount } = renderKapi(el);
       const control = document.getElementById("pt") as HTMLElement;
       const wrap = control.closest(`.${base}`);
       expect(wrap).toHaveClass("extra");
@@ -679,13 +655,13 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
     }
   });
 
-  it("inputs enmascarados: atributos nativos al <input> (vía KapiuaraInput)", () => {
+  it("inputs enmascarados: atributos nativos al <input> (vía KapiInput)", () => {
     for (const el of [
-      <KapiuaraDniInput key="dni" {...native} aria-label="DNI" />,
-      <KapiuaraCuitInput key="cuit" {...native} aria-label="CUIT" />,
-      <KapiuaraCurrencyInput key="cur" {...native} aria-label="Monto" />
+      <KapiDniInput key="dni" {...native} aria-label="DNI" />,
+      <KapiCuitInput key="cuit" {...native} aria-label="CUIT" />,
+      <KapiCurrencyInput key="cur" {...native} aria-label="Monto" />
     ]) {
-      const { container, unmount } = renderKapiuara(el);
+      const { container, unmount } = renderKapi(el);
       const input = screen.getByTestId("pt");
       expect(input.tagName).toBe("INPUT");
       expect(input).toHaveAttribute("id", "pt");
@@ -698,132 +674,124 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
 
 describe("passthrough nativo: piezas solo de props (display/layout)", () => {
   const cases: Array<[string, ReactElement, string]> = [
-    ["KapiuaraAvatar", <KapiuaraAvatar key="x" {...native} name="Ana Gómez" />, "kapiuara-avatar"],
+    ["KapiAvatar", <KapiAvatar key="x" {...native} name="Ana Gómez" />, "kapi-avatar"],
     [
-      "KapiuaraAvatarGroup",
-      <KapiuaraAvatarGroup key="x" {...native} items={[{ name: "Ana" }]} />,
-      "kapiuara-avatargroup"
+      "KapiAvatarGroup",
+      <KapiAvatarGroup key="x" {...native} items={[{ name: "Ana" }]} />,
+      "kapi-avatargroup"
     ],
     [
-      "KapiuaraBadge",
-      <KapiuaraBadge key="x" {...native}>
+      "KapiBadge",
+      <KapiBadge key="x" {...native}>
         Nuevo
-      </KapiuaraBadge>,
-      "kapiuara-badge"
+      </KapiBadge>,
+      "kapi-badge"
     ],
-    ["KapiuaraIconTile", <KapiuaraIconTile key="x" {...native} icon={null} />, "kapiuara-icontile"],
-    ["KapiuaraStat", <KapiuaraStat key="x" {...native} label="Alumnos" value={3} />, "kapiuara-statcard"],
+    ["KapiIconTile", <KapiIconTile key="x" {...native} icon={null} />, "kapi-icontile"],
+    ["KapiStat", <KapiStat key="x" {...native} label="Alumnos" value={3} />, "kapi-statcard"],
     [
-      "KapiuaraTag",
-      <KapiuaraTag key="x" {...native}>
+      "KapiTag",
+      <KapiTag key="x" {...native}>
         Activo
-      </KapiuaraTag>,
-      "kapiuara-tag"
+      </KapiTag>,
+      "kapi-tag"
     ],
-    ["KapiuaraEmpty", <KapiuaraEmpty key="x" {...native} title="Nada" />, "kapiuara-empty"],
-    ["KapiuaraCard", <KapiuaraCard key="x" {...native} />, "kapiuara-card"],
-    ["KapiuaraCardHeader", <KapiuaraCardHeader key="x" {...native} title="T" />, "kapiuara-panelcard__head"],
-    ["KapiuaraCardBody", <KapiuaraCardBody key="x" {...native} />, "kapiuara-card__body"],
-    ["KapiuaraCardFooter", <KapiuaraCardFooter key="x" {...native} />, "kapiuara-card__foot"],
-    ["KapiuaraCluster", <KapiuaraCluster key="x" {...native} />, "kapiuara-clusterx"],
-    ["KapiuaraGrid", <KapiuaraGrid key="x" {...native} />, "kapiuara-gridx"],
-    ["KapiuaraStack", <KapiuaraStack key="x" {...native} />, "kapiuara-stackx"],
+    ["KapiEmpty", <KapiEmpty key="x" {...native} title="Nada" />, "kapi-empty"],
+    ["KapiCard", <KapiCard key="x" {...native} />, "kapi-card"],
+    ["KapiCardHeader", <KapiCardHeader key="x" {...native} title="T" />, "kapi-panelcard__head"],
+    ["KapiCardBody", <KapiCardBody key="x" {...native} />, "kapi-card__body"],
+    ["KapiCardFooter", <KapiCardFooter key="x" {...native} />, "kapi-card__foot"],
+    ["KapiCluster", <KapiCluster key="x" {...native} />, "kapi-clusterx"],
+    ["KapiGrid", <KapiGrid key="x" {...native} />, "kapi-gridx"],
+    ["KapiStack", <KapiStack key="x" {...native} />, "kapi-stackx"],
     [
-      "KapiuaraPanelLabel",
-      <KapiuaraPanelLabel key="x" {...native}>
+      "KapiPanelLabel",
+      <KapiPanelLabel key="x" {...native}>
         Sección
-      </KapiuaraPanelLabel>,
-      "kapiuara-ct"
+      </KapiPanelLabel>,
+      "kapi-ct"
     ],
-    ["KapiuaraPanelDivider", <KapiuaraPanelDivider key="x" {...native} />, "kapiuara-ctxdivider"],
+    ["KapiPanelDivider", <KapiPanelDivider key="x" {...native} />, "kapi-ctxdivider"],
     [
-      "KapiuaraPanelHint",
-      <KapiuaraPanelHint key="x" {...native}>
+      "KapiPanelHint",
+      <KapiPanelHint key="x" {...native}>
         Ayuda
-      </KapiuaraPanelHint>,
-      "kapiuara-hint"
+      </KapiPanelHint>,
+      "kapi-hint"
     ],
     [
-      "KapiuaraPanelList",
-      <KapiuaraPanelList key="x" {...native}>
+      "KapiPanelList",
+      <KapiPanelList key="x" {...native}>
         x
-      </KapiuaraPanelList>,
-      "kapiuara-ctxlist"
+      </KapiPanelList>,
+      "kapi-ctxlist"
     ],
     [
-      "KapiuaraPanelItem",
-      <KapiuaraPanelItem key="x" {...native}>
+      "KapiPanelItem",
+      <KapiPanelItem key="x" {...native}>
         Ítem
-      </KapiuaraPanelItem>,
-      "kapiuara-ctxitem"
+      </KapiPanelItem>,
+      "kapi-ctxitem"
     ],
     [
-      "KapiuaraPanelItem con icon",
-      <KapiuaraPanelItem key="x" {...native} icon={<svg />}>
+      "KapiPanelItem con icon",
+      <KapiPanelItem key="x" {...native} icon={<svg />}>
         Ítem
-      </KapiuaraPanelItem>,
-      "kapiuara-ctxitem"
+      </KapiPanelItem>,
+      "kapi-ctxitem"
     ],
-    ["KapiuaraComment", <KapiuaraComment key="x" {...native} author="Ana" body="Hola" />, "kapiuara-comment"],
+    ["KapiComment", <KapiComment key="x" {...native} author="Ana" body="Hola" />, "kapi-comment"],
     [
-      "KapiuaraFileList",
-      <KapiuaraFileList key="x" {...native}>
+      "KapiFileList",
+      <KapiFileList key="x" {...native}>
         <li>a</li>
-      </KapiuaraFileList>,
-      "kapiuara-filelist"
+      </KapiFileList>,
+      "kapi-filelist"
     ],
     [
-      "KapiuaraFileItem",
+      "KapiFileItem",
       <ul key="x">
-        <KapiuaraFileItem {...native} name="a.pdf" />
+        <KapiFileItem {...native} name="a.pdf" />
       </ul>,
-      "kapiuara-file"
+      "kapi-file"
     ],
     [
-      "KapiuaraCollapsiblePanelStripItem",
-      <KapiuaraCollapsiblePanelStripItem key="x" {...native} icon={null} label="Filtros" />,
-      "kapiuara-cpanel__stripbtn"
+      "KapiCollapsiblePanelStripItem",
+      <KapiCollapsiblePanelStripItem key="x" {...native} icon={null} label="Filtros" />,
+      "kapi-cpanel__stripbtn"
     ]
   ];
 
   it.each(cases)("%s: className/style/id en la raíz", (_name, el, base) => {
-    renderKapiuara(el);
+    renderKapi(el);
     expectRoot(document.getElementById("pt"), base);
   });
 
-  it("KapiuaraPanelItem: rest antes de las props propias (aria-current no se pisa)", () => {
-    renderKapiuara(
-      <KapiuaraPanelItem active aria-current={false}>
+  it("KapiPanelItem: rest antes de las props propias (aria-current no se pisa)", () => {
+    renderKapi(
+      <KapiPanelItem active aria-current={false}>
         Ítem
-      </KapiuaraPanelItem>
+      </KapiPanelItem>
     );
     expect(screen.getByRole("button")).toHaveAttribute("aria-current", "page");
   });
 
   const controls: Array<[string, ReactElement, string]> = [
-    ["KapiuaraInput", <KapiuaraInput key="x" {...native} aria-label="A" />, "INPUT"],
-    ["KapiuaraTextarea", <KapiuaraTextarea key="x" {...native} aria-label="A" />, "TEXTAREA"],
+    ["KapiInput", <KapiInput key="x" {...native} aria-label="A" />, "INPUT"],
+    ["KapiTextarea", <KapiTextarea key="x" {...native} aria-label="A" />, "TEXTAREA"],
+    ["KapiNumberStepper", <KapiNumberStepper key="x" {...native} value={1} onChange={() => {}} />, "INPUT"],
+    ["KapiSlider", <KapiSlider key="x" {...native} value={1} onChange={() => {}} aria-label="A" />, "INPUT"],
     [
-      "KapiuaraNumberStepper",
-      <KapiuaraNumberStepper key="x" {...native} value={1} onChange={() => {}} />,
-      "INPUT"
-    ],
-    [
-      "KapiuaraSlider",
-      <KapiuaraSlider key="x" {...native} value={1} onChange={() => {}} aria-label="A" />,
-      "INPUT"
-    ],
-    [
-      "KapiuaraButton",
-      <KapiuaraButton key="x" {...native}>
+      "KapiButton",
+      <KapiButton key="x" {...native}>
         Ir
-      </KapiuaraButton>,
+      </KapiButton>,
       "BUTTON"
     ]
   ];
 
   it.each(controls)("%s: className/style/id en el control nativo", (_name, el, tag) => {
-    renderKapiuara(el);
+    renderKapi(el);
     const control = document.getElementById("pt") as HTMLElement;
     expect(control.tagName).toBe(tag);
     expect(control).toHaveClass("extra");
@@ -831,11 +799,11 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
   });
 
   it.each([
-    ["KapiuaraCheckbox", <KapiuaraCheckbox key="x" {...native} label="Acepto" />],
-    ["KapiuaraRadio", <KapiuaraRadio key="x" {...native} label="Uno" />],
-    ["KapiuaraSwitch", <KapiuaraSwitch key="x" {...native} aria-label="Activo" />]
+    ["KapiCheckbox", <KapiCheckbox key="x" {...native} label="Acepto" />],
+    ["KapiRadio", <KapiRadio key="x" {...native} label="Uno" />],
+    ["KapiSwitch", <KapiSwitch key="x" {...native} aria-label="Activo" />]
   ])("%s: id/style al <input>, className a la etiqueta", (_name, el) => {
-    renderKapiuara(el);
+    renderKapi(el);
     const input = document.getElementById("pt") as HTMLElement;
     expect(input.tagName).toBe("INPUT");
     expect(input).toHaveStyle({ marginTop: "3px" });
@@ -849,42 +817,33 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
     { id: "b", label: "B" }
   ];
 
-  it("KapiuaraTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
+  it("KapiTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
     const onKeyDown = vi.fn();
     const onChange = vi.fn();
-    renderKapiuara(<KapiuaraTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
+    renderKapi(<KapiTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("b");
   });
 
-  it("KapiuaraTabs onKeyDown con preventDefault: no navega", () => {
+  it("KapiTabs onKeyDown con preventDefault: no navega", () => {
     const onChange = vi.fn();
-    renderKapiuara(
-      <KapiuaraTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />
-    );
+    renderKapi(<KapiTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it("KapiuaraFacetedSearch onMouseDown: el del consumidor corre y el foco va al campo", () => {
+  it("KapiFacetedSearch onMouseDown: el del consumidor corre y el foco va al campo", () => {
     const onMouseDown = vi.fn();
-    renderKapiuara(
-      <KapiuaraFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={onMouseDown} />
-    );
+    renderKapi(<KapiFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={onMouseDown} />);
     fireEvent.mouseDown(screen.getByRole("search"));
     expect(onMouseDown).toHaveBeenCalledTimes(1);
     expect(screen.getByRole("combobox")).toHaveFocus();
   });
 
-  it("KapiuaraFacetedSearch onMouseDown con preventDefault: no enfoca ni abre", () => {
-    renderKapiuara(
-      <KapiuaraFacetedSearch
-        facets={[]}
-        chips={[]}
-        onText={() => {}}
-        onMouseDown={(e) => e.preventDefault()}
-      />
+  it("KapiFacetedSearch onMouseDown con preventDefault: no enfoca ni abre", () => {
+    renderKapi(
+      <KapiFacetedSearch facets={[]} chips={[]} onText={() => {}} onMouseDown={(e) => e.preventDefault()} />
     );
     fireEvent.mouseDown(screen.getByRole("search"));
     const input = screen.getByRole("combobox");
