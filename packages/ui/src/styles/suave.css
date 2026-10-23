@@ -1471,6 +1471,11 @@
   .capy-modal {
     animation: capy-pop var(--capy-dur-base) var(--capy-ease);
   }
+  /* Salida: useExitPresence mantiene montado el overlay hasta el animationend de esta animación. */
+  .capy-modal-overlay[data-closing] {
+    animation: capy-fade-out var(--capy-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
   .capy-ctxpanel {
     animation: capy-slide-in var(--capy-dur-fast) ease-out;
   }
@@ -2296,6 +2301,14 @@
     overflow: hidden;
     z-index: calc(var(--capy-z-dropdown) + 1);
     animation: capy-pop var(--capy-dur-fast) ease-out;
+  }
+  /* Salida: useExitPresence mantiene montado el menú hasta el animationend de esta animación. */
+  .capy-acct[data-closing] {
+    animation: capy-fade-out var(--capy-dur-fast) ease-in forwards;
+    pointer-events: none;
+  }
+  .capy-acct__backdrop[data-closing] {
+    pointer-events: none;
   }
   /* Móvil (≤ 768px, mismo breakpoint que el shell): el rail es barra inferior, así que el menú
      ocupa el ancho con márgenes laterales y se apoya encima de la barra (respeta el safe area). */
@@ -3454,6 +3467,14 @@
   }
   to {
     opacity: 1;
+  }
+}
+@keyframes capy-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 @keyframes capy-pop {

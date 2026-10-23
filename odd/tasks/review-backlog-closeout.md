@@ -63,7 +63,7 @@ de chain antes del primer commit que cruce el presupuesto.
       Edge-fade con `mask-image` en vez de chevrons, eje X o Y, fade sólo del lado que
       tiene más contenido, click en el borde para paginar. Integrar en `CapyTabs`
       (scrollear el tab activo a la vista). Lógica pura en `scrollEdgesLogic.ts` + tests.
-- [ ] T6 — **Motion T5: exit animations** de los overlays que hoy desmontan sin salida,
+- [x] T6 — **Motion T5: exit animations** de los overlays que hoy desmontan sin salida,
       derivando la duración del CSS (como ya hace `CapyOffcanvas` con `maxTransitionMs`).
 
 ## Contradicción a resolver en T4
@@ -250,4 +250,101 @@ repo; pasaba antes de empezar esta feature.
     paginado, reduced-motion), no que la máscara se vea bien, que el scroll suave anime,
     que el indicador deslizante quede alineado al scrollear la tablist, ni cómo reporta
     `scrollLeft` fraccionario un navegador real. Eso es pasada visual.
-- Commit: (al cerrar T5)
+- **T5** — commit `dd5ae07` (15 archivos, 1045 líneas).
+- **T6** — `CI=true pnpm check` verde (verificado por el orquestador): **193 archivos /
+  1974 tests** (base 191 / 1943, +31). eslint `0 errors, 3 warnings`. prettier limpio.
+  `pnpm build` ✓ con `"use client" verificado en dist (204 módulos)`.
+  - Un solo helper, `useExitPresence(open, ref)`, con sus partes puras en
+    `exitPresenceLogic.ts` (`nextExitPhase`, `exitWaitMs`, `EXIT_SAFETY_MARGIN_MS = 100`)
+    y tests propios. La espera sale del CSS computado (el mayor entre animación y
+    transición, vía el `maxTransitionMs` que ya existía), termina en el
+    `animationend`/`transitionend` del propio elemento y usa el timer sólo de red.
+  - **Cero tests existentes tocados**, y el motivo es de diseño: si el elemento no tiene
+    animación que esperar o `prefersReducedMotion(el)` es true, cierra en el mismo
+    commit. Por eso las aserciones de "desaparece ya" siguen siendo válidas. El
+    presupuesto de tests del brief nunca entró en juego.
+  - Con salida: `CapyModal`, `CapyConfirm` (envuelve a Modal), `CapySplitModal`,
+    `CapyPopover` (queda porteado y posicionado mientras cierra; `usePlacement` recibe
+    `present` en vez de `open`) y `CapyAccountMenu` (el menú va a `inert` y el backdrop a
+    `pointer-events: none`; la lógica de Escape de `771dc97` quedó intacta y
+    `overlayStacking.test.tsx` pasa).
+  - CSS: `@keyframes capy-fade-out` en `suave.css` y `capy-popover-out` en
+    `CapyPopover.css`, los dos con `var(--capy-dur-fast)` + `ease-in` (fade, keyword
+    permitido). Ninguna prop pública cambió de firma.
+  - **Sin salida a propósito, declarado:** los diálogos imperativos
+    (`capyConfirm`/`capyAlert` vía `CapyDialogHost`), porque el host desmonta el diálogo
+    apenas se resuelve el store y `CapyConfirm` nunca ve `open=false` — arreglarlo es
+    otro cambio. `LoadingDialog`, que es bloqueante. Y no se tocó `useNativeDialog`: el
+    `<dialog>` queda en la top layer durante la salida y el foco vuelve al disparador al
+    final en vez de al principio.
+  - **Límites de prueba:** jsdom no aplica CSS ni dispara eventos de animación. Hay un
+    stub de `getComputedStyle` (150ms) y los `animationend` se disparan a mano, y el
+    encabezado del archivo lo dice. Los tests prueban la máquina de estados, el origen
+    del evento, el timer y el camino de reduced-motion; **no** prueban que los keyframes
+    existan ni se vean bien, ni el comportamiento real del `<dialog>` nativo.
+
+## Regresión visual (check que estaba declarado pendiente)
+
+Corrida dentro de la imagen fijada de Playwright vía Docker, como exige `CLAUDE.md`
+(nunca con un Playwright local). Primero se corrió **sin** actualizar, para mirar los
+diffs antes de aceptarlos:
+
+- 6 diffs sobre 67, **todos de T5 y todos intencionales**, verificados mirando las
+  imágenes: `data/tabla` claro y oscuro (la fila de tabs ahora se desvanece en el borde
+  final en vez de cortarse de golpe; el borde de inicio **no** se desvanece, correcto),
+  `cáscara` claro y oscuro (la lista de componentes se corre una fila por la entrada
+  nueva del catálogo), `referencia/props` (el componente nuevo entra en la referencia
+  generada) y `layout/scroll-area` (vista nueva, sin baseline previa).
+- Baselines regeneradas sólo después de esa verificación: 5 modificadas + 1 nueva.
+  Re-corrida limpia: **67 passed**.
+- **Dato a tener en cuenta:** el cambio de T4 (barras a `size="sm"`) **no aparece en
+  ninguna captura**, así que esa parte no queda cubierta por la regresión visual.
+- `packages/ui/test-results/` está en el `.gitignore`, así que los artefactos de la
+  corrida no entran al commit.
+
+## Evidencia (continuación)
+
+- Commit de T6: `02e9ed9` (12 archivos, 485 líneas), reordenado desde `5bbcd25`.
+- Commit de baselines: `1bb1e29`, reordenado desde `34a541d` para que viaje con T5.
+
+## Entrega: cadena de PRs apilados
+
+Estrategia elegida por el usuario: **stacked a `main`** (cada slice puede entrar solo).
+Total de la rama: 50 archivos, +2214/−118 (~2332 líneas autoradas), muy por encima del
+presupuesto de ~400, así que se partió en 6 PRs.
+
+**Reordenamiento necesario:** el job `visual` de `.github/workflows/ci.yml` corre en cada
+PR. Con la historia original, las baselines quedaban en el último commit, así que los PRs
+de T5 y T6 habrían fallado el visual por baselines que todavía no habían llegado. Se movió
+el commit de baselines para que viaje con T5, que es el que cambia los píxeles, y se
+verificó corriendo `test:visual` en ese punto exacto: **67 passed sin T6 en el árbol**, lo
+que confirma además que T6 no mueve un píxel en estado estable.
+
+| PR | Rama | Base | Presupuesto |
+|----|------|------|-------------|
+| #33 | `feat/docs-sync` | `main` | 306 / 400 |
+| #34 | `feat/a11y-focus-escape` | `feat/docs-sync` | 202 / 400 |
+| #35 | `fix/contextmenu-photoview` | `feat/a11y-focus-escape` | 237 / 400 |
+| #36 | `refactor/motion-tokens` | `fix/contextmenu-photoview` | 46 / 400 |
+| #37 | `feat/scroll-area` | `refactor/motion-tokens` | **1050** ⚠️ |
+| #38 | `feat/overlay-exit` | `feat/scroll-area` | **511** ⚠️ |
+
+Los diffs de GitHub coinciden exactamente con la medición local en los 6: ninguno está
+contaminado con trabajo de otro slice.
+
+**`size:exception` recomendado para #37 y #38.** Se hizo una sola pasada honesta de
+slicing, como manda la regla, y ningún corte cohesivo entra en 400:
+
+- #37: de 1050 líneas, **470 son tests**. Partir el hook del componente dejaría
+  `useScrollEdges` sin consumidor en `main` (código muerto) y el componente sin su
+  integración con Tabs. La regla prohíbe explícitamente sacar tests para entrar.
+- #38: de 511, ~300 son tests. Partirlo por overlay duplicaría la máquina de estados en
+  cada componente, que es justo lo que el helper compartido evita.
+
+**Verificación por punto de la cadena** (no sólo en la punta): se corrió la regresión
+visual en el tip de cada slice — 66 passed en `771dc97`, `0e2bce7` y `bbc7a23` (66 es el
+número correcto antes de que T5 sume su vista), y 67 en `1bb1e29` y en la punta. Así cada
+PR de la cadena tiene CI verde por separado, no sólo el acumulado.
+
+**Pendiente, decisión del usuario:** `origin/feat/api-selection` quedó mergeada en `main`
+(PR #25) y es una rama muerta borrable. No se tocó.

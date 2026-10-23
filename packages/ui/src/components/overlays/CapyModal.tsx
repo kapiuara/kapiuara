@@ -1,10 +1,19 @@
-import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import {
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject
+} from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { dialogNameProps, modalClasses, type CapyModalSize } from "./dialogUtils";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { useExitPresence } from "./useExitPresence";
 import "./CapyModal.css";
 import { useLabels } from "../locale/CapyLocaleProvider";
 import type { CapyLabelsOverride } from "../labelsLogic";
@@ -16,7 +25,7 @@ export type CapyModalLabels = { close: string };
 export const DEFAULT_MODAL_LABELS: CapyModalLabels = { close: "Cerrar" };
 
 export type CapyModalProps = {
-  /** Muestra u oculta el modal (controlado). Con `false` no se monta nada. */
+  /** Muestra u oculta el modal (controlado). Con `false` anima la salida y se desmonta. */
   open: boolean;
   /** Título del header (también nombra al diálogo para lectores de pantalla). */
   title?: ReactNode | undefined;
@@ -62,14 +71,28 @@ export type CapyModalProps = {
  * Escape, `inert` del fondo y restauración de foco gratis, más bloqueo de scroll
  * del body. Controlado con `open` + `onClose`, dentro de `.capy-suave`; cada apertura
  * monta el diálogo de cero (foco inicial, estado interno).
+ * Al cerrar anima la salida (la duración sale del CSS, `useExitPresence`) y luego se desmonta; sin
+ * movimiento (reduced-motion) se desmonta de inmediato.
  * Zonas: head fijo · body con scroll · footer fijo.
  */
-export const CapyModal = ({ open, ...props }: CapyModalProps) => (open ? <ModalDialog {...props} /> : null);
+export const CapyModal = ({ open, ...props }: CapyModalProps) => {
+  const dialogRef = useRef<HTMLDialogElement | null>(null);
+  const { present, closing } = useExitPresence(open, dialogRef);
+  return present ? <ModalDialog {...props} dialogRef={dialogRef} closing={closing} /> : null;
+};
+
+/** Props internas de `ModalDialog` (no son API pública). */
+type ModalDialogProps = Omit<CapyModalProps, "open"> & {
+  dialogRef: RefObject<HTMLDialogElement | null>;
+  closing: boolean;
+};
+
+const noop = () => {};
 
 const ModalDialog = ({
   title,
   subtitle,
-  onClose,
+  onClose: onCloseProp,
   children,
   footer,
   size = "md",
@@ -83,8 +106,12 @@ const ModalDialog = ({
   labels,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
-  growFrom
-}: Omit<CapyModalProps, "open">) => {
+  growFrom,
+  dialogRef,
+  closing
+}: ModalDialogProps) => {
+  // Saliendo ya no hay nada que cerrar: Escape, fondo y botones no vuelven a avisar al padre.
+  const onClose = closing ? noop : onCloseProp;
   const titleId = useId();
   const tx = useLabels("modal", DEFAULT_MODAL_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
@@ -115,8 +142,12 @@ const ModalDialog = ({
 
   return createPortal(
     <dialog
-      ref={ref}
+      ref={(node) => {
+        ref.current = node;
+        dialogRef.current = node;
+      }}
       className="capy-modal-overlay capy-modal-dialog"
+      data-closing={closing || undefined}
       aria-modal="true"
       {...dialogNameProps({
         titleId,
