@@ -26,8 +26,9 @@ Big multi-wave effort (user gave full go: "hacé todo completo, moderno, cómodo
 - Minor: TableFillDemo explanatory copy wraps awkwardly around `<code>` chips (cosmetic demo prose).
 
 **Overflow / scroll**
-- [ ] `CapyScrollArea` + `useScrollEdges`: modern edge-fade (mask-image gradient) instead of chevrons, X or Y, fade only on the side with more, click-edge-to-page. Integrate into CapyTabs (auto-scroll active tab into view) + reusable for tables/rail (#128/#129).
-  - **Sigue abierto** (verificado 2026-10-23: no existe ningún archivo `CapyScrollArea`/`useScrollEdges` bajo `packages/ui/src`). Lo asume `odd/tasks/review-backlog-closeout.md` T5.
+- [x] `CapyScrollArea` + `useScrollEdges`: modern edge-fade (mask-image gradient) instead of chevrons, X or Y, fade only on the side with more, click-edge-to-page. Integrate into CapyTabs (auto-scroll active tab into view) + reusable for tables/rail (#128/#129).
+  - **HECHO** (PR #37, commit `dd5ae07`). `src/hooks/scrollEdgesLogic.ts` (puro, con tolerancia para posiciones fraccionarias y overscroll elástico), `src/hooks/useScrollEdges.ts` (recalcula sólo por `onViewportChange` + `ResizeObserver`) y `src/components/layout/CapyScrollArea.tsx` (fade por `mask-image`, paginado por click en el borde). Integrado en `CapyTabs` sin tocar el motor del indicador deslizante: un callback ref alimenta los dos. Queda reusable para tablas y rail.
+  - **RTL queda afuera, declarado:** `scrollLeft` es negativo en RTL y no se pudo verificar por navegador, así que el logic está documentado como LTR-only.
 
 **Motion / "hacelo más vivo"**
 - [x] Motion tokens (`--capy-ease`, `--capy-dur-*`). Evidencia: `--capy-ease` y `--capy-dur-*` en `suave.css`.

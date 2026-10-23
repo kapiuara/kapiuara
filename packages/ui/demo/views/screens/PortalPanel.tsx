@@ -8,7 +8,7 @@ import {
   CapyPanelList
 } from "@capy/ui";
 import { bucketCount } from "../mock/portal";
-import type { ScreenCtx } from "./shared";
+import type { ScreenCtx } from "./screenCtx";
 import "./screens.css";
 
 const Count = ({ n, tone }: { n: number; tone?: "warning" | "danger" | undefined }) => (

@@ -13,7 +13,8 @@ import {
 } from "@capy/ui";
 import { PERSONAS, PERSPECTIVAS } from "../mock/personas";
 import type { Persona, Perspectiva } from "../mock/types";
-import { Pill, SCREEN_GROUP, type ScreenCtx } from "./shared";
+import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
+import { Pill } from "./shared";
 import "./screens.css";
 
 const TODAS = "Todas";

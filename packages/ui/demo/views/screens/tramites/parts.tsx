@@ -15,7 +15,7 @@ import {
 import { estadoDef, isDemorado, type Tramite } from "../../mock/tramites";
 import { useTramitesAvisos } from "./avisos";
 import { NUEVO_PARAM, TRAMITES_SECTIONS } from "./routes";
-import { SCREEN_GROUP, type ScreenCtx } from "../shared";
+import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
 import { setSimulateError, useTramitesStore } from "./store";
 import "./tramites.css";
 

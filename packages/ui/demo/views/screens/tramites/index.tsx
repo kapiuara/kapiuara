@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ScreenCtx } from "../shared";
+import type { ScreenCtx } from "../screenCtx";
 import { TramitesPanel } from "./parts";
 import { TRAMITES_SECTIONS } from "./routes";
 import { TramiteDetailRoute } from "./TramiteDetailView";

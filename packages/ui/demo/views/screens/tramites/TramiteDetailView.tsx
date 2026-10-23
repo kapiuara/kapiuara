@@ -39,7 +39,7 @@ import {
   type Transicion,
   type Tramite
 } from "../../mock/tramites";
-import { SCREEN_GROUP, type ScreenCtx } from "../shared";
+import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
 import { DemoradoTag, EstadoBadge } from "./parts";
 import { TRAMITES_SECTIONS, plazoTexto } from "./routes";
 import { addToCarpeta, changeEstado, derivar, mockDelay, mockRequest, useTramitesStore } from "./store";

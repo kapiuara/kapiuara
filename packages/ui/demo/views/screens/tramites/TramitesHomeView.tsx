@@ -24,7 +24,7 @@ import {
   type Tramite
 } from "../../mock/tramites";
 import { bandejasDe, type TramitesBandeja } from "./avisos";
-import { SCREEN_GROUP, type ScreenCtx } from "../shared";
+import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
 import { DemoradoTag, EstadoBadge } from "./parts";
 import { NUEVO_PARAM, TRAMITES_SECTIONS, plazoTexto } from "./routes";
 import { markAllNotificaciones, markNotificacion, useTramitesStore } from "./store";

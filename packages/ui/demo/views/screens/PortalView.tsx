@@ -20,7 +20,7 @@ import {
   type PortalBucket,
   type PortalTramite
 } from "../mock/portal";
-import type { ScreenCtx } from "./shared";
+import type { ScreenCtx } from "./screenCtx";
 import "./portal.css";
 
 const VARIANT: Record<string, CapyBadgeVariant> = {
