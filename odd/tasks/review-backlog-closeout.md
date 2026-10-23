@@ -54,7 +54,7 @@ de chain antes del primer commit que cruce el presupuesto.
       flash + flip/clamp; `CapyDatePicker` `focusout` + desync en modo controlado;
       `CapyPhotoView` salto de radio (999→24) + rect viejo en scroll/resize;
       `CapyContextMenu` alto estimado + colisión de `key`.
-- [ ] T4 — **Tanda D: tokens / polish** (LOW-MED). `ease`/`ease-out` → `var(--capy-ease)`
+- [x] T4 — **Tanda D: tokens / polish** (LOW-MED). `ease`/`ease-out` → `var(--capy-ease)`
       (~40 sitios, respetando la excepción documentada de fades); sombras/scrims repetidos
       → tokens; hex sueltos (`#6f6c87`→ink-3, `#e4e0f3`→border, rings índigo→`color-mix`);
       `UnsavedBar`/`BulkBar` a `size="sm"`; borrar la regla muerta de reduced-motion de
@@ -193,4 +193,26 @@ repo; pasaba antes de empezar esta feature.
     test que pasa igual. Los tests de PhotoView los mutó el writer.
   - Límite declarado: el test del rect mockea `getBoundingClientRect` porque jsdom no
     tiene layout; prueba el cableado, no un reflow real.
-- Commit: (al cerrar T3)
+- **T3** — commit `0e2bce7` (8 archivos).
+- **T4** — ruta: inline (4 ediciones de una línea + 3 props). `CI=true pnpm check` verde:
+  **188 archivos / 1897 tests**, eslint `0 errors, 3 warnings`, prettier limpio.
+  - Easing de movimiento: los 4 sitios reales pasan a `var(--capy-ease)`
+    (`feedback.css:182` ancho de la barra de progreso, `navigation.css:277` y `:469`
+    chevrons de accordion y panelgroup, `CapySelect.css:171` caret). Queda **cero**
+    movimiento con keyword crudo. Los 43 restantes son fades/opacidad y se dejan como
+    están porque `CLAUDE.md` los acepta explícitamente — el doc original pedía "~40
+    sitios", que habría roto la convención.
+  - `CapyUnsavedBar` y `CapyBulkBar`: sus `CapyButton` pasan a `size="sm"` (el footer se
+    veía gigante contra la app real). Prettier reacomodó la línea del botón primario.
+  - **Ya estaban cerrados, nada que hacer:** sombras y scrims (0 `box-shadow` con
+    `rgba()` literal, todo tokenizado), hex sueltos (0 matches de `#6f6c87` y
+    `#e4e0f3`), roving tabindex de `CapySegmented` (`:129`, con `radiogroup`/`radio` y
+    flechas), y la "regla muerta de reduced-motion" de PhotoView (no existe: no hay
+    `CapyPhotoView.css`, los estilos viven en `suave.css:2740-2768` y el movimiento ya
+    usa `var(--capy-ease)`).
+  - **Check pendiente declarado:** bajar las barras a `sm` cambia píxeles, así que la
+    regresión visual va a diferir. No se regeneraron baselines: `CLAUDE.md` exige
+    hacerlo **sólo dentro de la imagen fijada de Playwright** (`visual/run.sh`), no con
+    un Playwright local, y `test:visual` no es parte de `pnpm check`. Queda para la
+    pasada visual antes del PR.
+- Commit: (al cerrar T4)

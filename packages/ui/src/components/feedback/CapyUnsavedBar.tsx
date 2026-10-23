@@ -64,10 +64,16 @@ export const CapyUnsavedBar = ({
         {countLabel(count)}
       </span>
       <div className="capy-unsaved-bar__actions">
-        <CapyButton variant="ghost" onClick={onDiscard} disabled={saving}>
+        <CapyButton size="sm" variant="ghost" onClick={onDiscard} disabled={saving}>
           {discardLabel ?? tx.discard}
         </CapyButton>
-        <CapyButton variant="primary" onClick={onSave} disabled={saving} aria-busy={saving || undefined}>
+        <CapyButton
+          size="sm"
+          variant="primary"
+          onClick={onSave}
+          disabled={saving}
+          aria-busy={saving || undefined}
+        >
           {saving ? tx.saving : (saveLabel ?? tx.save)}
         </CapyButton>
       </div>
