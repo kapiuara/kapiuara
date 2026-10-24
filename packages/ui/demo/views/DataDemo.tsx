@@ -201,23 +201,25 @@ export const DataDemo = () => {
       })),
     []
   );
-  const editable: KapiTableColumn<Alumno>[] = [
-    ...BASE.slice(0, 3),
-    {
-      key: "nota",
-      label: "Observación",
-      width: 240,
-      render: (r) => (
-        <input
-          className="kapi-input"
-          value={notes[r.id] ?? ""}
-          placeholder="Escribí una nota…"
-          aria-label={`Nota de ${r.nombre}`}
-          onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
-        />
-      )
-    }
-  ];
+  /* El valor vive en `notes`, fuera de la fila: es lo que hace que un input funcione también en la
+     tabla virtual, donde la fila se desmonta al salir del rango visible. Una sola definición, usada
+     por la pestaña "Editables" y por la virtual. */
+  const noteColumn: KapiTableColumn<Alumno> = {
+    key: "nota",
+    label: "Observación",
+    width: 240,
+    render: (r) => (
+      <input
+        className="kapi-input"
+        value={notes[r.id] ?? ""}
+        placeholder="Escribí una nota…"
+        aria-label={`Nota de ${r.nombre}`}
+        onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
+      />
+    )
+  };
+  const editable: KapiTableColumn<Alumno>[] = [...BASE.slice(0, 3), noteColumn];
+  const countedWithNote: KapiTableColumn<Alumno>[] = [...counted, noteColumn];
 
   /* Simula la página que devolvería el servidor. Paginado del lado del cliente con los mismos helpers que usa la tabla: ordenar y recortar. */
   const sortedBig = useMemo(() => sortRowsByColumn(big, sortable, sort), [big, sortable, sort]);
@@ -304,8 +306,14 @@ export const DataDemo = () => {
     virtual: (
       <>
         <p className="demo-doc">
-          5.000 filas virtualizadas, ordenable. El estado se guarda sólo cuando cambia el rango visible y las
-          filas están memoizadas: scrolleá y medí cuántas celdas se renderizaron.
+          5.000 filas virtualizadas, ordenable, seleccionable y con una columna editable. El estado se guarda
+          sólo cuando cambia el rango visible y las filas están memoizadas: scrolleá y medí cuántas celdas se
+          renderizaron.
+        </p>
+        <p className="demo-doc">
+          La columna <strong>Observación</strong> muestra el cuidado que pide virtualizar: la fila se desmonta
+          al salir del rango visible, así que el valor del input no puede vivir en la fila. Acá vive en el
+          estado de la pantalla, indexado por id, y por eso sobrevive al scroll y al cambio de pestaña.
         </p>
         <KapiCluster gap={10} align="center">
           <KapiButton size="sm" onClick={() => setRenderCount(cellRenders.count)}>
@@ -324,7 +332,15 @@ export const DataDemo = () => {
             Celdas renderizadas: {renderCount ?? "—"}
           </span>
         </KapiCluster>
-        <KapiTable card columns={counted} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
+        <KapiTable
+          card
+          columns={countedWithNote}
+          rows={big}
+          maxHeight={360}
+          virtual
+          rowHeight={46}
+          selectable
+        />
       </>
     ),
     paging: (
