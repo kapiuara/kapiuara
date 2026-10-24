@@ -86,7 +86,7 @@ Deuda conocida pre-existente: `.kapiuara-modal__foot` usa `#fcfbff` hardcodeado 
 
 ## Pendiente (nice-to-have, no pedido)
 - [ ] Reorden LITERAL a 12 secciones planas (si el user lo prefiere al agrupado por categoría).
-- [ ] Autocomplete dentro de dialog top-layer (si hace falta).
+- [x] Autocomplete dentro de dialog top-layer (si hace falta). **YA FUNCIONABA; lo que faltaba era la prueba (2026-10-24).** `KapiAutocomplete` portalea su menú a `resolveKapiRoot(anchor)` (`src/hooks/kapiRoot.ts`), que ante un `dialog[open]` ancestro devuelve **el dialog** justamente porque está en la top layer: portalear al `.kapi` hermano dejaría el menú pintado debajo y sin poder clickearse, y el z-index no sirve de nada contra la top layer. `KapiSelect` usa el mismo helper. El hueco real era de cobertura: `kapiRoot.test.ts` tenía 2 tests y **ninguno** cubría la rama del dialog, que es la razón de ser del helper. Se agregaron: dos unitarios (prefiere el dialog abierto sobre el ancestro `.kapi`; ignora un dialog cerrado) y uno de integración en `KapiAutocomplete.test.tsx` que monta el combo dentro de un `<dialog open>`, abre el menú y exige que el listbox quede dentro del dialog, con axe limpio.
 - Pendiente pasada VISUAL del user en browser (dark mode, animaciones de los 4 lados del offcanvas, grow-from-button del modal, tick del countdown).
 
 ## Nota useUnsavedGuard (NO es bug)
