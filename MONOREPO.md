@@ -8,7 +8,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema.
 
 - `packages/ui` (`@kapiuara/ui`): design system (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/kapi.css`.
 - `packages/access` (`@kapiuara/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
-- `packages/tokens` (`@kapiuara/tokens`): semilla de design tokens (TS + CSS). Por ahora `@kapiuara/ui` mantiene su propia copia en `kapi.css`.
+- `packages/tokens` (`@kapiuara/tokens`): fuente única de verdad de los design tokens. `tokens.css` se escribe a mano (147 tokens `--kapi-*` + overrides oscuros, scopeados a `.kapi`) y `src/tokens.ts` se genera desde él. `@kapiuara/ui` lo importa; el build lo inlinea en `dist/kapi.css`.
 
 ## Comandos (desde la raíz del repo)
 
@@ -18,11 +18,12 @@ pnpm typecheck      # pnpm -r typecheck
 pnpm test
 pnpm build
 pnpm build:demo
-pnpm check          # gates completos (ui/access: typecheck + lint + format + test; tokens: sin test)
+pnpm check          # gates completos: typecheck + lint + format + test en los tres paquetes
 pnpm --filter @kapiuara/ui dev      # demo de ui
 pnpm --filter @kapiuara/access dev  # demo de access
 pnpm rename-brand <nuevo> --dry-run  # renombre de la marca `kapiuara` (ver CLAUDE.md)
 pnpm rename-prefix <nuevo> --dry-run # renombre del prefijo de código `kapi` (ver CLAUDE.md)
+pnpm --filter @kapiuara/tokens gen   # regenera src/tokens.ts desde tokens.css
 ```
 
 ## Nota

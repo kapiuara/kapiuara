@@ -1,19 +1,429 @@
-/** Tokens núcleo del design system (semilla; espejo de tokens.css). */
-export const tokens = {
-  colorPrimary: "#5457e0",
-  colorPrimaryInk: "#4345c4",
-  colorPrimarySoft: "#ecebfb",
-  colorInk: "#342f4a",
-  colorInk2: "#4a4766",
-  colorInk3: "#6b688a",
-  colorMuted: "#8b88a3",
-  colorBg: "#f4f2fb",
-  colorCard: "#ffffff",
-  colorBorder: "#e7e3f4",
-  radius: "16px",
-  controlHeightSm: "32px",
-  controlHeight: "40px",
-  controlHeightLg: "48px"
-} as const;
+// GENERADO desde tokens.css por scripts/gen-tokens.mjs. No editar a mano: corré
+// `pnpm --filter @kapiuara/tokens gen`. `pnpm check` falla si este archivo quedó desactualizado.
 
-export type Tokens = typeof tokens;
+/** Nombre de un token CSS del design system. */
+export type KapiTokenName =
+  | "--kapi-bg"
+  | "--kapi-card"
+  | "--kapi-surface"
+  | "--kapi-line"
+  | "--kapi-soft"
+  | "--kapi-border"
+  | "--kapi-divider"
+  | "--kapi-tab"
+  | "--kapi-sk-base"
+  | "--kapi-sk-shine"
+  | "--kapi-ease"
+  | "--kapi-dur-fast"
+  | "--kapi-dur-base"
+  | "--kapi-dur-slow"
+  | "--kapi-z-base"
+  | "--kapi-z-sticky"
+  | "--kapi-z-drawer"
+  | "--kapi-z-modal"
+  | "--kapi-z-dropdown"
+  | "--kapi-z-popover"
+  | "--kapi-z-toast"
+  | "--kapi-z-tooltip"
+  | "--kapi-primary"
+  | "--kapi-primary-ink"
+  | "--kapi-primary-soft"
+  | "--kapi-primary-fg"
+  | "--kapi-primary-bg"
+  | "--kapi-primary-border"
+  | "--kapi-ink"
+  | "--kapi-ink-2"
+  | "--kapi-ink-3"
+  | "--kapi-muted"
+  | "--kapi-muted-2"
+  | "--kapi-success"
+  | "--kapi-success-bg"
+  | "--kapi-success-fg"
+  | "--kapi-success-border"
+  | "--kapi-info"
+  | "--kapi-info-bg"
+  | "--kapi-info-fg"
+  | "--kapi-info-border"
+  | "--kapi-warning"
+  | "--kapi-warning-bg"
+  | "--kapi-warning-fg"
+  | "--kapi-warning-border"
+  | "--kapi-danger"
+  | "--kapi-danger-bg"
+  | "--kapi-danger-fg"
+  | "--kapi-danger-border"
+  | "--kapi-neutral"
+  | "--kapi-neutral-fg"
+  | "--kapi-neutral-bg"
+  | "--kapi-neutral-border"
+  | "--kapi-tip-bg"
+  | "--kapi-tip-fg"
+  | "--kapi-rail-bar-h"
+  | "--kapi-radius"
+  | "--kapi-radius-xs"
+  | "--kapi-radius-inner"
+  | "--kapi-radius-sm"
+  | "--kapi-radius-ctl-sm"
+  | "--kapi-radius-md"
+  | "--kapi-radius-group"
+  | "--kapi-radius-lg"
+  | "--kapi-radius-xl"
+  | "--kapi-radius-pill"
+  | "--kapi-space-1"
+  | "--kapi-space-2"
+  | "--kapi-space-3"
+  | "--kapi-space-4"
+  | "--kapi-space-5"
+  | "--kapi-space-6"
+  | "--kapi-space-7"
+  | "--kapi-space-8"
+  | "--kapi-space-9"
+  | "--kapi-space-10"
+  | "--kapi-space-11"
+  | "--kapi-space-12"
+  | "--kapi-space-14"
+  | "--kapi-space-18"
+  | "--kapi-fs-3xs"
+  | "--kapi-fs-2xs"
+  | "--kapi-fs-caption"
+  | "--kapi-fs-xs"
+  | "--kapi-fs-sm"
+  | "--kapi-fs-base"
+  | "--kapi-fs-body"
+  | "--kapi-fs-md"
+  | "--kapi-fs-ctl-lg"
+  | "--kapi-fs-lg"
+  | "--kapi-fs-xl"
+  | "--kapi-fs-2xl"
+  | "--kapi-fs-3xl"
+  | "--kapi-fs-4xl"
+  | "--kapi-ctl-h-sm"
+  | "--kapi-ctl-h"
+  | "--kapi-ctl-h-lg"
+  | "--kapi-tap"
+  | "--kapi-scroll-fade"
+  | "--kapi-mask-opaque"
+  | "--kapi-font"
+  | "--kapi-shadow-xs"
+  | "--kapi-shadow-seg"
+  | "--kapi-shadow-seg-acct"
+  | "--kapi-shadow-knob"
+  | "--kapi-shadow-header"
+  | "--kapi-shadow-card"
+  | "--kapi-shadow-sm"
+  | "--kapi-shadow-pop"
+  | "--kapi-shadow-tip"
+  | "--kapi-shadow-menu"
+  | "--kapi-shadow-menu-lg"
+  | "--kapi-shadow-lg"
+  | "--kapi-shadow-calendar"
+  | "--kapi-shadow-ctxmenu"
+  | "--kapi-shadow-acct"
+  | "--kapi-shadow-tour"
+  | "--kapi-shadow-dialog"
+  | "--kapi-shadow-offcanvas"
+  | "--kapi-shadow-cmdk"
+  | "--kapi-shadow-photo"
+  | "--kapi-shadow-modal"
+  | "--kapi-shadow-ctxslot"
+  | "--kapi-shadow-ctxslot-reopen"
+  | "--kapi-shadow-fab-label"
+  | "--kapi-shadow-fab-act"
+  | "--kapi-shadow-primary"
+  | "--kapi-shadow-primary-hover"
+  | "--kapi-shadow-danger"
+  | "--kapi-shadow-fab"
+  | "--kapi-shadow-fab-main"
+  | "--kapi-shadow-shape"
+  | "--kapi-shadow-shape-open"
+  | "--kapi-ring"
+  | "--kapi-ring-success"
+  | "--kapi-ring-danger"
+  | "--kapi-scrim"
+  | "--kapi-scrim-soft"
+  | "--kapi-scrim-tour"
+  | "--kapi-scrim-drawer"
+  | "--kapi-scrim-cmdk"
+  | "--kapi-scrim-strong"
+  | "--kapi-edge-shade";
+
+/** Valores del tema claro, por nombre de token. Espejo del bloque `.kapi` de tokens.css. */
+export const tokens: Readonly<Record<KapiTokenName, string>> = {
+  "--kapi-bg": "#f4f2fb",
+  "--kapi-card": "#ffffff",
+  "--kapi-surface": "#f6f5fd",
+  "--kapi-line": "#ece8f7",
+  "--kapi-soft": "#faf9fe",
+  "--kapi-border": "#e7e3f4",
+  "--kapi-divider": "#f2eff9",
+  "--kapi-tab": "#eeedf3",
+  "--kapi-sk-base": "#e9e6f3",
+  "--kapi-sk-shine": "#f8f6ff",
+  /** Movimiento: curva y duraciones compartidas por todo el sistema (indicadores, hovers, overlays). No cambian con el tema. Respetadas por prefers-reduced-motion. */
+  "--kapi-ease": "cubic-bezier(0.4, 0, 0.2, 1)",
+  "--kapi-dur-fast": "0.15s",
+  "--kapi-dur-base": "0.28s",
+  "--kapi-dur-slow": "0.4s",
+  /** Jerarquía de capas (z-index). Subí por esta escala; no inventes números sueltos. Cada overlay toma el token de su capa y, si hay sub-capas internas, suma offsets chicos (p. ej. backdrop = var(--kapi-z-modal), diálogo = calc(var(--kapi-z-modal) + 1)). */
+  "--kapi-z-base": "0",
+  /** headers sticky de tabla, rails fijos */
+  "--kapi-z-sticky": "100",
+  /** offcanvas y paneles laterales (+ su backdrop) */
+  "--kapi-z-drawer": "500",
+  /** modales, confirm, split-modal (+ backdrop) */
+  "--kapi-z-modal": "1000",
+  /** menús: select, dropdown, context menu, menu button — ARRIBA del modal (un select dentro de un modal se ve) */
+  "--kapi-z-dropdown": "1500",
+  /** popovers interactivos (annotation) */
+  "--kapi-z-popover": "1800",
+  /** toasts */
+  "--kapi-z-toast": "2000",
+  /** tooltips (lo más alto) */
+  "--kapi-z-tooltip": "2100",
+  /** Color de marca. ink / soft / border se derivan de --kapi-primary con color-mix, así un acento propio (useKapiTheme o un --kapi-primary en la raíz) recolorea todo. Las proporciones dejan el violeta por defecto igual que los hex de antes (ΔE OKLab < 0,02: #4345c4, #ecebfb, #cfd0f6). Igual que el anillo, se resuelven en .kapi: redefinir --kapi-primary más abajo no los cambia. */
+  "--kapi-primary": "#5457e0",
+  "--kapi-primary-ink": "color-mix(in oklab, var(--kapi-primary) 89%, #000)",
+  "--kapi-primary-soft": "color-mix(in srgb, var(--kapi-primary) 12%, var(--kapi-card))",
+  "--kapi-primary-fg": "#fff",
+  "--kapi-primary-bg": "var(--kapi-primary-soft)",
+  "--kapi-primary-border": "color-mix(in srgb, var(--kapi-primary) 28%, var(--kapi-card))",
+  "--kapi-ink": "#342f4a",
+  "--kapi-ink-2": "#4a4766",
+  "--kapi-ink-3": "#6b688a",
+  "--kapi-muted": "#8b88a3",
+  "--kapi-muted-2": "#9a97b3",
+  "--kapi-success": "#137a44",
+  "--kapi-success-bg": "#e6f6ee",
+  "--kapi-success-fg": "#fff",
+  "--kapi-success-border": "#b5e3cb",
+  "--kapi-info": "#1b649f",
+  "--kapi-info-bg": "#e4f2fb",
+  "--kapi-info-fg": "#fff",
+  "--kapi-info-border": "#b6d9f1",
+  "--kapi-warning": "#9a580b",
+  "--kapi-warning-bg": "#fdf0e0",
+  "--kapi-warning-fg": "#fff",
+  "--kapi-warning-border": "#f1d3a6",
+  "--kapi-danger": "#b02240",
+  "--kapi-danger-bg": "#fde8ef",
+  "--kapi-danger-fg": "#fff",
+  "--kapi-danger-border": "#f5bccb",
+  "--kapi-neutral": "#6b688a",
+  "--kapi-neutral-fg": "#fff",
+  "--kapi-neutral-bg": "#f1f0f6",
+  "--kapi-neutral-border": "#e0dded",
+  /** Tooltip: superficie invertida (oscura en claro, clara en oscuro) para que siempre contraste. */
+  "--kapi-tip-bg": "#2a2740",
+  "--kapi-tip-fg": "#fff",
+  /** Alto de la barra inferior del rail en móvil (≤ 768px, ítem táctil + padding; ver shell.css). Los overlays anclados abajo (menú de cuenta) se apoyan encima de ella. */
+  "--kapi-rail-bar-h": "88px",
+  "--kapi-radius": "16px",
+  /** Escala de radios. --kapi-radius (16px) sigue siendo el de las cards. Los pasos intermedios con rol propio (inner / ctl-sm / group) existen porque se repiten en muchos componentes. */
+  "--kapi-radius-xs": "6px",
+  /** elementos internos de un control chico (chips, clear) */
+  "--kapi-radius-inner": "7px",
+  "--kapi-radius-sm": "8px",
+  /** controles chicos y filas de lista (btn--sm, chips, ítems de ctx) */
+  "--kapi-radius-ctl-sm": "9px",
+  "--kapi-radius-md": "10px",
+  /** contenedores de segmentados, tabs y menús */
+  "--kapi-radius-group": "11px",
+  "--kapi-radius-lg": "12px",
+  "--kapi-radius-xl": "14px",
+  "--kapi-radius-pill": "999px",
+  /** Escala de espaciado (padding, margin, gap) sobre una unidad de 2px: --kapi-space-N = N × 2px. Los valores impares (1, 3, 5, 7, 9, 11, 13…) quedan crudos a propósito: compensan bordes de 1px o son ajustes ópticos fuera de la grilla. */
+  "--kapi-space-1": "2px",
+  "--kapi-space-2": "4px",
+  "--kapi-space-3": "6px",
+  "--kapi-space-4": "8px",
+  "--kapi-space-5": "10px",
+  "--kapi-space-6": "12px",
+  "--kapi-space-7": "14px",
+  "--kapi-space-8": "16px",
+  "--kapi-space-9": "18px",
+  "--kapi-space-10": "20px",
+  "--kapi-space-11": "22px",
+  "--kapi-space-12": "24px",
+  "--kapi-space-14": "28px",
+  "--kapi-space-18": "36px",
+  /** Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol: texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
+  "--kapi-fs-3xs": "10.5px",
+  "--kapi-fs-2xs": "11px",
+  "--kapi-fs-caption": "11.5px",
+  "--kapi-fs-xs": "12px",
+  "--kapi-fs-sm": "12.5px",
+  "--kapi-fs-base": "13px",
+  "--kapi-fs-body": "13.5px",
+  "--kapi-fs-md": "14px",
+  "--kapi-fs-ctl-lg": "14.5px",
+  "--kapi-fs-lg": "15px",
+  "--kapi-fs-xl": "17px",
+  "--kapi-fs-2xl": "19px",
+  "--kapi-fs-3xl": "22px",
+  "--kapi-fs-4xl": "28px",
+  /** Escala de tamaños de control (sm / md / lg): inputs, selects y botones la comparten, así decís el tamaño y todos los controles coinciden. md es el default (--kapi-ctl-h). Cambiás estas 3 líneas y escala todo el sistema. */
+  "--kapi-ctl-h-sm": "32px",
+  "--kapi-ctl-h": "40px",
+  "--kapi-ctl-h-lg": "48px",
+  /** Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e íconos llegan a este tamaño (WCAG 2.5.5). */
+  "--kapi-tap": "44px",
+  /** Fade de bordes de un scroller (KapiScrollArea, KapiTabs): ancho del degradé y de la zona de click-para-paginar. La máscara sólo usa el canal alfa: el color es irrelevante (sin override oscuro). */
+  "--kapi-scroll-fade": "32px",
+  "--kapi-mask-opaque": "#000",
+  /** Fuente como token (la @font-face la trae fonts.css). */
+  "--kapi-font": '"Nunito Variable", "Nunito", system-ui, sans-serif',
+  /** botón activo de un toggle (persp, topnav) */
+  "--kapi-shadow-xs": "0 1px 3px rgba(60, 55, 110, 0.08)",
+  /** indicador del segmented */
+  "--kapi-shadow-seg": "0 1px 3px rgba(60, 55, 110, 0.1)",
+  /** opción activa del menú de cuenta */
+  "--kapi-shadow-seg-acct": "0 1px 3px rgba(47, 43, 61, 0.12)",
+  /** perilla de switch y slider */
+  "--kapi-shadow-knob": "0 1px 3px rgba(0, 0, 0, 0.2)",
+  /** page header colapsado */
+  "--kapi-shadow-header": "0 2px 8px rgb(0 0 0 / 0.08)",
+  "--kapi-shadow-card": "0 1px 2px rgba(60, 55, 110, 0.06), 0 6px 18px rgba(60, 55, 110, 0.06)",
+  /** barras flotantes (bulk, unsaved, offline) */
+  "--kapi-shadow-sm": "0 8px 24px rgba(60, 55, 110, 0.18)",
+  /** popover y anotación */
+  "--kapi-shadow-pop": "0 8px 24px rgb(0 0 0 / 14%)",
+  "--kapi-shadow-tip": "0 8px 20px rgba(20, 16, 40, 0.3)",
+  /** menú de select y autocomplete */
+  "--kapi-shadow-menu": "0 12px 30px rgba(60, 55, 110, 0.18)",
+  /** menú y toast */
+  "--kapi-shadow-menu-lg": "0 14px 34px rgba(60, 55, 110, 0.22)",
+  /** .kapi-pop */
+  "--kapi-shadow-lg": "0 16px 40px rgba(60, 55, 110, 0.24)",
+  /** popup del date picker */
+  "--kapi-shadow-calendar": "0 16px 40px rgba(60, 55, 110, 0.22)",
+  "--kapi-shadow-ctxmenu": "0 16px 40px rgba(20, 16, 40, 0.24)",
+  "--kapi-shadow-acct": "0 18px 44px rgba(20, 16, 40, 0.28)",
+  "--kapi-shadow-tour": "0 20px 50px rgba(20, 16, 40, 0.32)",
+  /** loading */
+  "--kapi-shadow-dialog": "0 24px 60px rgba(20, 16, 40, 0.3)",
+  "--kapi-shadow-offcanvas": "0 24px 60px rgba(20, 16, 40, 0.28)",
+  "--kapi-shadow-cmdk": "0 24px 60px rgba(40, 35, 90, 0.28)",
+  "--kapi-shadow-photo": "0 24px 70px rgba(0, 0, 0, 0.45)",
+  /** modal y split-modal */
+  "--kapi-shadow-modal": "0 30px 70px rgba(20, 16, 40, 0.4)",
+  /** panel contextual flotante (móvil) */
+  "--kapi-shadow-ctxslot": "0 0 40px rgba(30, 25, 70, 0.25)",
+  "--kapi-shadow-ctxslot-reopen": "0 4px 14px rgba(30, 25, 70, 0.18)",
+  "--kapi-shadow-fab-label": "0 6px 16px rgba(20, 16, 40, 0.22)",
+  "--kapi-shadow-fab-act": "0 6px 16px rgba(60, 55, 110, 0.16)",
+  /** Sombras teñidas de primario / peligro (botones, FAB, grow-from-button). */
+  "--kapi-shadow-primary": "0 4px 12px color-mix(in srgb, var(--kapi-primary) 25%, transparent)",
+  "--kapi-shadow-primary-hover": "0 6px 16px color-mix(in srgb, var(--kapi-primary) 32%, transparent)",
+  "--kapi-shadow-danger": "0 4px 12px rgba(176, 34, 64, 0.22)",
+  "--kapi-shadow-fab": "0 4px 12px color-mix(in srgb, var(--kapi-primary) 30%, transparent)",
+  "--kapi-shadow-fab-main": "0 10px 28px color-mix(in srgb, var(--kapi-primary) 42%, transparent)",
+  "--kapi-shadow-shape":
+    "0 4px 8px color-mix(in srgb, var(--kapi-primary) 26%, transparent), 0 10px 24px color-mix(in srgb, var(--kapi-primary) 20%, transparent)",
+  "--kapi-shadow-shape-open": "0 18px 44px rgba(60, 55, 110, 0.24)",
+  /** Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema. Se resuelve en .kapi: un --kapi-primary redefinido más abajo en el árbol no lo cambia (el acento de useKapiTheme va en la raíz, así que sí lo sigue). */
+  "--kapi-ring": "0 0 0 3px color-mix(in srgb, var(--kapi-primary) 14%, transparent)",
+  "--kapi-ring-success": "0 0 0 3px color-mix(in srgb, var(--kapi-success) 15%, transparent)",
+  "--kapi-ring-danger": "0 0 0 3px color-mix(in srgb, var(--kapi-danger) 15%, transparent)",
+  /** modal, loading, offcanvas */
+  "--kapi-scrim": "rgba(42, 39, 64, 0.42)",
+  /** offcanvas anidado */
+  "--kapi-scrim-soft": "rgba(42, 39, 64, 0.2)",
+  /** spotlight del tour */
+  "--kapi-scrim-tour": "rgba(42, 39, 64, 0.55)",
+  /** panel contextual (móvil) */
+  "--kapi-scrim-drawer": "rgba(20, 18, 29, 0.45)",
+  "--kapi-scrim-cmdk": "rgba(30, 27, 60, 0.36)",
+  /** visor de foto */
+  "--kapi-scrim-strong": "rgba(20, 16, 40, 0.6)",
+  /** degradé de columnas sticky */
+  "--kapi-edge-shade": "rgba(20, 16, 40, 0.06)"
+};
+
+/** Overrides del tema oscuro: sólo los tokens que cambian en `.kapi[data-theme="dark"]`. */
+export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
+  "--kapi-bg": "#14121d",
+  "--kapi-card": "#1e1b2b",
+  "--kapi-surface": "#262137",
+  "--kapi-line": "#322d45",
+  "--kapi-soft": "#241f33",
+  "--kapi-border": "#3a3450",
+  "--kapi-divider": "#2a2539",
+  "--kapi-tab": "#2a2539",
+  "--kapi-sk-base": "#2a2539",
+  "--kapi-sk-shine": "#3a3450",
+  /** Derivados del primario como en claro (violeta por defecto ≈ #b9bbff, #2e2a47, #4a4690). */
+  "--kapi-primary": "#8487f2",
+  "--kapi-primary-ink": "color-mix(in oklab, var(--kapi-primary) 57%, #fff)",
+  "--kapi-primary-soft": "color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card))",
+  "--kapi-primary-fg": "#14121d",
+  "--kapi-primary-bg": "var(--kapi-primary-soft)",
+  "--kapi-primary-border": "color-mix(in oklab, var(--kapi-primary) 66%, #000)",
+  "--kapi-ink": "#ece9f7",
+  "--kapi-ink-2": "#cdc9e2",
+  "--kapi-ink-3": "#b4afca",
+  "--kapi-muted": "#9a95b5",
+  "--kapi-muted-2": "#807b9c",
+  "--kapi-success": "#4ec98a",
+  "--kapi-success-bg": "#163020",
+  "--kapi-success-fg": "#0f1a14",
+  "--kapi-success-border": "#25573a",
+  "--kapi-info": "#6bb6ef",
+  "--kapi-info-bg": "#16293a",
+  "--kapi-info-fg": "#0e1822",
+  "--kapi-info-border": "#28526f",
+  "--kapi-warning": "#e0a44e",
+  "--kapi-warning-bg": "#352810",
+  "--kapi-warning-fg": "#1f1608",
+  "--kapi-warning-border": "#6a4a1c",
+  "--kapi-danger": "#f06a8a",
+  "--kapi-danger-bg": "#351521",
+  "--kapi-danger-fg": "#1f0b12",
+  "--kapi-danger-border": "#6b2a3f",
+  "--kapi-neutral": "#a39ebd",
+  "--kapi-neutral-fg": "#14121d",
+  "--kapi-neutral-bg": "#2a2539",
+  "--kapi-neutral-border": "#3a3450",
+  "--kapi-tip-bg": "var(--kapi-ink)",
+  "--kapi-tip-fg": "var(--kapi-bg)",
+  /** Sombras en oscuro: negro neutro (el tinte violeta se ve sucio sobre fondo oscuro), con alfas más altas para que la elevación se lea. Misma geometría que en claro. */
+  "--kapi-shadow-xs": "0 1px 3px rgba(0, 0, 0, 0.4)",
+  "--kapi-shadow-seg": "0 1px 3px rgba(0, 0, 0, 0.45)",
+  "--kapi-shadow-seg-acct": "0 1px 3px rgba(0, 0, 0, 0.45)",
+  "--kapi-shadow-knob": "0 1px 3px rgba(0, 0, 0, 0.45)",
+  "--kapi-shadow-header": "0 2px 8px rgba(0, 0, 0, 0.4)",
+  "--kapi-shadow-card": "0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.3)",
+  "--kapi-shadow-sm": "0 8px 24px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-pop": "0 8px 24px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-tip": "0 8px 20px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-menu": "0 12px 30px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-menu-lg": "0 14px 34px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-lg": "0 16px 40px rgba(0, 0, 0, 0.55)",
+  "--kapi-shadow-calendar": "0 16px 40px rgba(0, 0, 0, 0.55)",
+  "--kapi-shadow-ctxmenu": "0 16px 40px rgba(0, 0, 0, 0.55)",
+  "--kapi-shadow-acct": "0 18px 44px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-tour": "0 20px 50px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-dialog": "0 24px 60px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-offcanvas": "0 24px 60px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-cmdk": "0 24px 60px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-photo": "0 24px 70px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-modal": "0 30px 70px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-ctxslot": "0 0 40px rgba(0, 0, 0, 0.6)",
+  "--kapi-shadow-ctxslot-reopen": "0 4px 14px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-fab-label": "0 6px 16px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-fab-act": "0 6px 16px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-primary": "0 4px 12px rgba(0, 0, 0, 0.4)",
+  "--kapi-shadow-primary-hover": "0 6px 16px rgba(0, 0, 0, 0.45)",
+  "--kapi-shadow-danger": "0 4px 12px rgba(0, 0, 0, 0.4)",
+  "--kapi-shadow-fab": "0 4px 12px rgba(0, 0, 0, 0.4)",
+  "--kapi-shadow-fab-main": "0 10px 28px rgba(0, 0, 0, 0.5)",
+  "--kapi-shadow-shape": "0 4px 8px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35)",
+  "--kapi-shadow-shape-open": "0 18px 44px rgba(0, 0, 0, 0.6)",
+  /** Los anillos (--kapi-ring*) derivan de los colores de estado: no necesitan override. */
+  "--kapi-scrim": "rgba(0, 0, 0, 0.55)",
+  "--kapi-scrim-soft": "rgba(0, 0, 0, 0.3)",
+  "--kapi-scrim-tour": "rgba(0, 0, 0, 0.65)",
+  "--kapi-scrim-drawer": "rgba(0, 0, 0, 0.55)",
+  "--kapi-scrim-cmdk": "rgba(0, 0, 0, 0.55)",
+  "--kapi-scrim-strong": "rgba(0, 0, 0, 0.7)",
+  "--kapi-edge-shade": "rgba(0, 0, 0, 0.35)"
+};
