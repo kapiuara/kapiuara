@@ -144,6 +144,7 @@
   --kapi-mask-opaque: #000;
   /* Fuente como token (la @font-face la trae fonts.css). */
   --kapi-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
+  --kapi-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* código y teclas */
 
   /* Sombras: cada receta es un token (valores exactos del diseño portado; recetas distintas
      quedan como tokens distintos). En claro tiñen de violeta; el tema oscuro las pasa a negro

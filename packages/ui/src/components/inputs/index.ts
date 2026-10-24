@@ -33,6 +33,7 @@ export type {
   KapiSelectGroup,
   KapiSelectEntry
 } from "./KapiSelect";
+export { KapiCalendar } from "./KapiCalendar";
 export { KapiDatePicker } from "./KapiDatePicker";
 export {
   DEFAULT_CALENDAR_LABELS,
@@ -41,6 +42,7 @@ export {
   monthTitle
 } from "./datePickerLogic";
 export type { KapiCalendarLabels, KapiCalendarNames } from "./datePickerLogic";
+export type { KapiCalendarProps } from "./KapiCalendar";
 export type { KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
 export { KapiDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./KapiDateRangePicker";
 export type {

@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { Bell, GraduationCap, LayoutGrid, List, Mail, Search, Star, Trash2 } from "lucide-react";
 import { KapiCheckbox } from "../../src/components/inputs/KapiCheckbox";
 import { KapiCheckCard } from "../../src/components/inputs/KapiCheckCard";
+import { KapiCalendar } from "../../src/components/inputs/KapiCalendar";
 import { KapiDatePicker } from "../../src/components/inputs/KapiDatePicker";
 import { KapiDateRangePicker, type KapiDateRange } from "../../src/components/inputs/KapiDateRangePicker";
 import { KapiCuitInput, KapiCurrencyInput, KapiDniInput } from "../../src/components/inputs/KapiMaskedInput";
@@ -426,6 +427,13 @@ export const InputsDemo = () => {
               >
                 <KapiDateRangePicker value={rango} onChange={setRango} />
               </KapiField>
+            </div>
+            <div className="kapi-gal__sub">
+              Calendario suelto (<code className="kapi-code">KapiCalendar</code>): el mismo motor, sin campo
+              que abrir. Comparte estado con la fecha de arriba, así que se mueven juntos.
+            </div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiCalendar value={fecha} onChange={setFecha} />
             </div>
             <div className="kapi-gal__row">
               <KapiIconButton
