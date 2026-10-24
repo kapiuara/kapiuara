@@ -110,6 +110,7 @@ export type KapiTokenName =
   | "--kapi-shadow-knob"
   | "--kapi-shadow-header"
   | "--kapi-shadow-card"
+  | "--kapi-shadow-card-hover"
   | "--kapi-shadow-sm"
   | "--kapi-shadow-pop"
   | "--kapi-shadow-tip"
@@ -283,6 +284,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   /** page header colapsado */
   "--kapi-shadow-header": "0 2px 8px rgb(0 0 0 / 0.08)",
   "--kapi-shadow-card": "0 1px 2px rgba(60, 55, 110, 0.06), 0 6px 18px rgba(60, 55, 110, 0.06)",
+  /** card interactiva en hover: un paso más de elevación */
+  "--kapi-shadow-card-hover": "0 2px 4px rgba(60, 55, 110, 0.08), 0 12px 28px rgba(60, 55, 110, 0.12)",
   /** barras flotantes (bulk, unsaved, offline) */
   "--kapi-shadow-sm": "0 8px 24px rgba(60, 55, 110, 0.18)",
   /** popover y anotación */
@@ -392,6 +395,7 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-shadow-knob": "0 1px 3px rgba(0, 0, 0, 0.45)",
   "--kapi-shadow-header": "0 2px 8px rgba(0, 0, 0, 0.4)",
   "--kapi-shadow-card": "0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.3)",
+  "--kapi-shadow-card-hover": "0 2px 4px rgba(0, 0, 0, 0.45), 0 12px 28px rgba(0, 0, 0, 0.45)",
   "--kapi-shadow-sm": "0 8px 24px rgba(0, 0, 0, 0.5)",
   "--kapi-shadow-pop": "0 8px 24px rgba(0, 0, 0, 0.5)",
   "--kapi-shadow-tip": "0 8px 20px rgba(0, 0, 0, 0.5)",

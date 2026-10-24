@@ -32,3 +32,15 @@ describe("cardClasses responsive", () => {
     );
   });
 });
+
+describe("cardClasses interactive", () => {
+  it("agrega la clase del hover-lift sólo si se pide", () => {
+    expect(cardClasses({ interactive: true })).toBe("kapi-card kapi-panelcard kapi-card--interactive");
+    expect(cardClasses({ interactive: false })).toBe("kapi-card kapi-panelcard");
+  });
+  it("se combina con las demás y className queda al final", () => {
+    expect(cardClasses({ flush: true, responsive: true, interactive: true, className: "x" })).toBe(
+      "kapi-card kapi-panelcard kapi-panelcard--flush kapi-card--cq kapi-card--interactive x"
+    );
+  });
+});
