@@ -37,6 +37,24 @@
     margin-top: 0;
     padding: var(--kapi-space-6) var(--kapi-space-10);
   }
+  /* Card interactiva (opt-in con `interactive`): hover-lift. Mismo idiom que el botón —
+     lift sutil que cede ante el press — con la elevación en su token (`--kapi-shadow-card-hover`,
+     con override oscuro) en vez de un box-shadow suelto. El destino lo pone el consumidor. */
+  .kapi-card--interactive {
+    cursor: pointer;
+    transition:
+      transform var(--kapi-dur-fast) var(--kapi-ease),
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapi-card--interactive:hover:not(:active) {
+    transform: translateY(-2px);
+    box-shadow: var(--kapi-shadow-card-hover);
+  }
+  .kapi-card--interactive:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+
   /* responsive: la card es contenedor; los textos/acciones se reacomodan por su propio ancho. */
   .kapi-card--cq {
     container: kapi-card / inline-size;

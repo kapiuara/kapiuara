@@ -151,6 +151,7 @@ const TABS: KapiTabItem[] = [
   { id: "editable", label: "Editables" },
   { id: "sort", label: "Ordenar" },
   { id: "virtual", label: "Virtualizada" },
+  { id: "virtual-edit", label: "Virtualizada + editable" },
   { id: "paging", label: "Paginación" },
   { id: "states", label: "Carga / vacío" },
   { id: "lockrows", label: "No seleccionables" },
@@ -201,9 +202,11 @@ export const DataDemo = () => {
       })),
     []
   );
-  const editable: KapiTableColumn<Alumno>[] = [
-    ...BASE.slice(0, 3),
-    {
+  /* El valor vive en `notes`, fuera de la fila: es lo que hace que un input funcione también en la
+     tabla virtual, donde la fila se desmonta al salir del rango visible. Una sola definición, usada
+     por la pestaña "Editables" y por la virtual. */
+  const noteColumn = useMemo<KapiTableColumn<Alumno>>(
+    () => ({
       key: "nota",
       label: "Observación",
       width: 240,
@@ -216,8 +219,12 @@ export const DataDemo = () => {
           onChange={(e) => setNotes((n) => ({ ...n, [r.id]: e.target.value }))}
         />
       )
-    }
-  ];
+    }),
+    [notes]
+  );
+  /* Memoizadas: en la tabla virtual una identidad nueva de columnas por render volvería a dibujar
+     las celdas visibles sin que haya cambiado nada. Depende de `notes` porque la celda lo muestra. */
+  const editable = useMemo<KapiTableColumn<Alumno>[]>(() => [...BASE.slice(0, 3), noteColumn], [noteColumn]);
 
   /* Simula la página que devolvería el servidor. Paginado del lado del cliente con los mismos helpers que usa la tabla: ordenar y recortar. */
   const sortedBig = useMemo(() => sortRowsByColumn(big, sortable, sort), [big, sortable, sort]);
@@ -325,6 +332,22 @@ export const DataDemo = () => {
           </span>
         </KapiCluster>
         <KapiTable card columns={counted} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
+      </>
+    ),
+    "virtual-edit": (
+      <>
+        <p className="demo-doc">
+          Virtualización, selección y una columna editable a la vez. Es la combinación que pide cuidado: con{" "}
+          <code>virtual</code> la fila se <strong>desmonta</strong> al salir del rango visible, así que el
+          valor del input no puede vivir en la fila. Acá vive en el estado de la pantalla, indexado por id, y
+          por eso sobrevive al scroll y al cambio de pestaña.
+        </p>
+        <p className="demo-doc">
+          El precio es que tipear invalida las celdas visibles y las vuelve a dibujar: la celda depende del
+          valor. Por eso esta tabla va aparte de la pestaña <strong>Virtualizada</strong>, que mide renders y
+          quedaría contaminada.
+        </p>
+        <KapiTable card columns={editable} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
       </>
     ),
     paging: (

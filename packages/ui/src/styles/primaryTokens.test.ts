@@ -1,16 +1,18 @@
+import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-// Read from disk: vitest strips CSS imports (even ?raw) to an empty string.
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "kapi.css"), "utf8");
+// Los tokens son de @kapiuara/tokens, no de kapi.css: se leen del paquete (resuelto por su
+// export map) para testear la fuente de verdad y no una copia. Desde disco porque vitest
+// vacía los imports de CSS, incluso con ?raw. Dónde viven los tokens: tokensSource.test.ts.
+const require = createRequire(import.meta.url);
+const tokensCss = readFileSync(require.resolve("@kapiuara/tokens/tokens.css"), "utf8");
 
 /** Body of the first block whose selector is exactly `selector` (no nested braces in token blocks). */
 const block = (selector: string): string => {
-  const start = css.indexOf(`${selector} {`);
+  const start = tokensCss.indexOf(`${selector} {`);
   if (start < 0) throw new Error(`missing block ${selector}`);
-  return css.slice(start, css.indexOf("}", start));
+  return tokensCss.slice(start, tokensCss.indexOf("}", start));
 };
 
 const tokenValue = (body: string, name: string): string | undefined =>

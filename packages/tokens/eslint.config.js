@@ -49,9 +49,9 @@ export default tseslint.config(
     },
   },
 
-  // Node-land files (build config, tooling).
+  // Node-land files (build config, tooling, the tokens.ts generator).
   {
-    files: ["*.config.{ts,js}"],
+    files: ["*.config.{ts,js}", "scripts/**/*.mjs"],
     languageOptions: { globals: { ...globals.node } },
   },
 
