@@ -86,10 +86,4 @@
   .kapi-rail__item:active {
     transform: scale(0.95);
   }
-
-  @media (prefers-reduced-motion: reduce) {
-    .kapi-rail__item:active {
-      transform: none;
-    }
-  }
 }
