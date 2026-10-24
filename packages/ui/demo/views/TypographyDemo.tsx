@@ -3,24 +3,6 @@ import { DemoPage } from "./DemoPage";
 
 const SectionTitle = ({ children }: { children: string }) => <h2 className="kapi-subtitle">{children}</h2>;
 
-const MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
-
-const codeStyle: CSSProperties = {
-  fontFamily: MONO,
-  fontSize: 12.5,
-  background: "var(--kapi-surface)",
-  color: "var(--kapi-ink)",
-  padding: "2px 6px",
-  borderRadius: 6
-};
-
-const kbdStyle: CSSProperties = {
-  ...codeStyle,
-  border: "1px solid var(--kapi-line)",
-  borderBottomWidth: 2,
-  fontWeight: 700
-};
-
 const sample: CSSProperties = { margin: 0 };
 
 /** Escala tipográfica real del sistema: clases .kapi-* existentes + HTML semántico. */
@@ -61,11 +43,13 @@ export const TypographyDemo = () => (
     <SectionTitle>Código</SectionTitle>
     <div className="kapi-card" style={{ padding: 16, display: "grid", gap: 12 }}>
       <p style={{ ...sample, color: "var(--kapi-ink-2)" }}>
-        Usá <code style={codeStyle}>KapiTable</code> con{" "}
-        <code style={codeStyle}>density=&quot;card&quot;</code> para filas suaves.
+        <code className="kapi-code">kapi-code</code> para código en línea: usá{" "}
+        <code className="kapi-code">KapiTable</code> con{" "}
+        <code className="kapi-code">density=&quot;card&quot;</code> para filas suaves.
       </p>
       <p style={{ ...sample, color: "var(--kapi-ink-2)" }}>
-        Atajo: <kbd style={kbdStyle}>Ctrl</kbd> + <kbd style={kbdStyle}>K</kbd>
+        <code className="kapi-code">kapi-kbd</code> para teclas. Atajo: <kbd className="kapi-kbd">Ctrl</kbd> +{" "}
+        <kbd className="kapi-kbd">K</kbd>
       </p>
     </div>
   </DemoPage>

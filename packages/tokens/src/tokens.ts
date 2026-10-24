@@ -104,6 +104,7 @@ export type KapiTokenName =
   | "--kapi-scroll-fade"
   | "--kapi-mask-opaque"
   | "--kapi-font"
+  | "--kapi-font-mono"
   | "--kapi-shadow-xs"
   | "--kapi-shadow-seg"
   | "--kapi-shadow-seg-acct"
@@ -273,6 +274,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-mask-opaque": "#000",
   /** Fuente como token (la @font-face la trae fonts.css). */
   "--kapi-font": '"Nunito Variable", "Nunito", system-ui, sans-serif',
+  /** código y teclas */
+  "--kapi-font-mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
   /** botón activo de un toggle (persp, topnav) */
   "--kapi-shadow-xs": "0 1px 3px rgba(60, 55, 110, 0.08)",
   /** indicador del segmented */

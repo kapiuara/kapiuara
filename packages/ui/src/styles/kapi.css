@@ -643,6 +643,34 @@
     font-size: var(--kapi-fs-md);
     color: var(--kapi-ink);
   }
+  /* Código en línea y teclas. Son primitivas de texto, como .kapi-muted / .kapi-strong: no tienen
+     componente propio porque no llevan lógica, sólo `<code class="kapi-code">` y
+     `<kbd class="kapi-kbd">`. El fondo y el borde salen de tokens con override oscuro, así que
+     acompañan al tema solos.
+     Ojo: `.kapi-inputbox__kbd` (el atajo dentro de un KapiInput) NO usa estas clases y es a
+     propósito. Es una pista compacta dentro del campo: más plana y apagada para no competir con
+     el contenido, con alto de línea y ancho mínimo propios para alinear dentro del control.
+     Compartir la base no ahorraría nada: habría que pisarle fondo, borde, tipografía y tamaño. */
+  .kapi-code {
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-sm);
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    padding: 2px var(--kapi-space-3);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-kbd {
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    padding: 2px var(--kapi-space-3);
+    border: 1px solid var(--kapi-line);
+    /* Borde inferior más grueso: lee como una tecla física. */
+    border-bottom-width: 2px;
+    border-radius: var(--kapi-radius-xs);
+  }
   .kapi-link {
     font-weight: 700;
     font-size: var(--kapi-fs-xs);
