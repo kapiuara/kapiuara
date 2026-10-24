@@ -8,7 +8,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema.
 
 - `packages/ui` (`@kapiuara/ui`): design system (React 19). Genera un `.js` + `.d.ts` por módulo en `dist/` (entrada `dist/index.js`) y un único `dist/kapi.css`.
 - `packages/access` (`@kapiuara/access`): motor de permisos headless (core, nav, contexto React y `<Can>`).
-- `packages/tokens` (`@kapiuara/tokens`): fuente única de verdad de los design tokens. `tokens.css` se escribe a mano (147 tokens `--kapi-*` + overrides oscuros, scopeados a `.kapi`) y `src/tokens.ts` se genera desde él. `@kapiuara/ui` lo importa; el build lo inlinea en `dist/kapi.css`.
+- `packages/tokens` (`@kapiuara/tokens`): fuente única de verdad de los design tokens. `tokens.css` se escribe a mano (tokens `--kapi-*` + overrides oscuros, scopeados a `.kapi`) y `src/tokens.ts` se genera desde él. `@kapiuara/ui` lo importa; el build lo inlinea en `dist/kapi.css`.
 
 ## Comandos (desde la raíz del repo)
 

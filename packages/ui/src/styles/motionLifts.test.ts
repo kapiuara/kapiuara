@@ -7,6 +7,10 @@ import { describe, expect, it } from "vitest";
 // entero en el gate del tope de kapi.css. Apagar las duraciones no alcanza: un `transform` de
 // :hover/:active se aplicaría igual, de golpe. Este test exige que CADA lift o micro-press esté
 // en las dos listas del gate, así no se puede agregar uno nuevo que el switch no apague.
+//
+// La comprobación es de pertenencia a la lista de selectores de cada regla del gate, no una
+// búsqueda de texto en el archivo: si fuera `includes`, cualquier aparición suelta del selector
+// en otra regla alcanzaría para dar por cubierto un lift que el gate no apaga.
 // Desde disco porque vitest vacía los imports de CSS.
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 
@@ -19,42 +23,54 @@ const cssFiles = (dir: string): string[] =>
 
 const kapiCss = readFileSync(join(SRC, "styles", "kapi.css"), "utf8");
 
-/** Selectores de :hover/:active que aplican un transform real (`none` no mueve nada). */
+/** Quita los comentarios para que un `{`, un `;` o un selector citado dentro de uno no confunda. */
+const withoutComments = (css: string): string => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/**
+ * Selectores de :hover/:active que aplican un transform real (`none` no mueve nada).
+ * El valor puede ocupar varias líneas y la última declaración puede no llevar `;`.
+ */
 const liftSelectors = (css: string): string[] => {
-  const lines = css.split("\n");
   const found: string[] = [];
-  let pending: string[] = [];
-  lines.forEach((raw, index) => {
-    const line = raw.trim();
-    if (line.endsWith("{")) {
-      const group = [...pending, line.slice(0, -1).trim()].join(" ").replace(/\s+/g, " ").trim();
-      pending = [];
-      // Una regla puede listar varios selectores: cada uno se cubre por separado en el gate.
-      const selectors = group
-        .split(",")
-        .map((part) => part.trim())
-        .filter((part) => /:hover|:active/.test(part));
-      if (selectors.length === 0) return;
-      // Declaraciones propias de la regla: hasta su primer cierre (los lifts son hojas).
-      for (let i = index + 1; i < lines.length; i += 1) {
-        const body = lines[i]?.trim() ?? "";
-        if (body.startsWith("}")) break;
-        const match = /^transform:\s*([^;]+);/.exec(body);
-        if (match && match[1] && !match[1].startsWith("none")) {
-          found.push(...selectors);
-          break;
-        }
-      }
-      return;
+  const clean = withoutComments(css);
+  const rule = /([^{}]+)\{([^{}]*)\}/g;
+  for (let m = rule.exec(clean); m !== null; m = rule.exec(clean)) {
+    const group = (m[1] ?? "").replace(/\s+/g, " ").trim();
+    const body = m[2] ?? "";
+    const transform = /(?:^|[;{\s])transform:\s*([^;}]+)/.exec(body);
+    if (!transform || transform[1]?.trim().startsWith("none")) continue;
+    for (const part of group.split(",").map((p) => p.trim())) {
+      if (!/:hover|:active/.test(part)) continue;
+      // Un lift se puede escribir anidado bajo `.kapi {` o a nivel raíz con `.kapi ` adelante:
+      // se normaliza para comparar siempre contra la misma forma.
+      found.push(part.replace(/^\.kapi\s+/, ""));
     }
-    if (line.endsWith(",")) pending.push(line);
-    else pending = [];
-  });
+  }
   return [...new Set(found)];
 };
 
-const GATE_OS = ".kapi ";
-const GATE_IN_APP = '.kapi[data-motion="reduced"] ';
+/**
+ * Lista de selectores de la regla del gate que apaga los lifts, buscada por su declaración.
+ * `inside` filtra cuál de las dos: la del SO está dentro del `@media`, la in-app a nivel raíz.
+ */
+const gateList = (prefix: string): string[] => {
+  const clean = withoutComments(kapiCss);
+  const rule = /([^{}]+)\{([^{}]*)\}/g;
+  for (let m = rule.exec(clean); m !== null; m = rule.exec(clean)) {
+    const body = m[2] ?? "";
+    if (!/transform:\s*none\s*!important/.test(body)) continue;
+    const list = (m[1] ?? "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .split(",")
+      .map((p) => p.trim());
+    if (list.every((s) => s.startsWith(prefix))) return list;
+  }
+  return [];
+};
+
+const OS_PREFIX = ".kapi .";
+const IN_APP_PREFIX = '.kapi[data-motion="reduced"] ';
 
 describe("el switch de movimiento apaga todos los lifts y micro-press", () => {
   const selectors = liftSelectors(
@@ -68,15 +84,20 @@ describe("el switch de movimiento apaga todos los lifts y micro-press", () => {
   });
 
   it.each([
-    ["el disparador del SO", GATE_OS],
-    ["el disparador in-app", GATE_IN_APP]
-  ])("cada lift está en la lista de %s", (_label, prefix) => {
-    const missing = selectors.filter((selector) => !kapiCss.includes(`${prefix}${selector}`));
+    ["el disparador del SO", OS_PREFIX, ".kapi "],
+    ["el disparador in-app", IN_APP_PREFIX, IN_APP_PREFIX]
+  ])("cada lift está en la lista de %s", (_label, findPrefix, selectorPrefix) => {
+    const list = gateList(findPrefix);
+    expect(list.length, "no se encontró la regla del gate").toBeGreaterThan(5);
+    const missing = selectors.filter((selector) => !list.includes(`${selectorPrefix}${selector}`));
     expect(missing, `faltan en el gate: ${missing.join(", ")}`).toEqual([]);
   });
 
-  it("el gate los apaga con !important, porque precede a las reglas que los definen", () => {
-    const gateRules = kapiCss.match(/transform: none !important;/g) ?? [];
-    expect(gateRules).toHaveLength(2);
+  it("las dos listas cubren exactamente los mismos selectores", () => {
+    // Sin RegExp: el prefijo in-app trae `[`, `]` y `"`, que como patrón serían una clase.
+    const strip = (prefix: string) => (s: string) => (s.startsWith(prefix) ? s.slice(prefix.length) : s);
+    const os = gateList(OS_PREFIX).map(strip(".kapi "));
+    const inApp = gateList(IN_APP_PREFIX).map(strip(IN_APP_PREFIX));
+    expect([...os].sort()).toEqual([...inApp].sort());
   });
 });

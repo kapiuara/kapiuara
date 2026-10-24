@@ -10,7 +10,7 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
 
 - `@kapiuara/ui` — design system (React 19). Es el paquete maduro y el 1er consumidor real.
 - `@kapiuara/access` — motor de permisos headless (core + nav + contexto React + `<Can>`), patrón puerto/adaptador.
-- `@kapiuara/tokens` — **fuente única de verdad de los design tokens** (147 tokens `--kapi-*` + overrides de tema oscuro). `@kapiuara/ui` los consume; ya no hay copia duplicada.
+- `@kapiuara/tokens` — **fuente única de verdad de los design tokens** (`--kapi-*`, claro + overrides de tema oscuro; el conteo exacto vive en su README, verificado por test). `@kapiuara/ui` los consume; ya no hay copia duplicada.
 
 ## Decisiones (el porqué)
 
