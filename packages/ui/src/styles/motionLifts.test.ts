@@ -51,7 +51,8 @@ const liftSelectors = (css: string): string[] => {
 
 /**
  * Lista de selectores de la regla del gate que apaga los lifts, buscada por su declaración.
- * `inside` filtra cuál de las dos: la del SO está dentro del `@media`, la in-app a nivel raíz.
+ * `prefix` elige cuál de las dos listas: los selectores de la del SO empiezan con `.kapi .`, los de
+ * la in-app con `.kapi[data-motion="reduced"] `.
  */
 const gateList = (prefix: string): string[] => {
   const clean = withoutComments(kapiCss);
