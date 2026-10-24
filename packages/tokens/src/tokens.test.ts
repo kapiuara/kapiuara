@@ -12,8 +12,9 @@ describe("superficie pública de @kapiuara/tokens", () => {
     const primary: string = tokens["--kapi-primary"];
     expect(primary).toMatch(/^#[0-9a-f]{6}$/i);
     // El tipo existe y acepta un nombre real: si se cayera del módulo, esto no compila.
+    // Se verifica la forma, no el valor: un alto de control nuevo no debería romper este test.
     const name: KapiTokenName = "--kapi-ctl-h";
-    expect(tokens[name]).toBe("40px");
+    expect(tokens[name]).toMatch(/^\d+(\.\d+)?px$/);
   });
 
   it("nombra todas sus claves con el prefijo --kapi-", () => {
