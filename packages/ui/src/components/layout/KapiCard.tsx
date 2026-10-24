@@ -47,6 +47,12 @@ export type KapiCardProps = DivProps & {
    * (en un flex que la dimensiona por contenido hay que darle ancho). Default `false`.
    */
   responsive?: boolean;
+  /**
+   * La card responde al puntero: cursor, hover-lift y anillo de foco. Es sólo presentación —
+   * el destino lo pone el consumidor (`onClick` con `role`/`tabIndex`, o un enlace adentro).
+   * Default `false`: una card de panel estática no se mueve. Sin movimiento, el lift se apaga.
+   */
+  interactive?: boolean;
 };
 
 /**
@@ -59,13 +65,14 @@ export function KapiCard({
   footer,
   flush = false,
   responsive = false,
+  interactive = false,
   className,
   children,
   ...rest
 }: KapiCardProps) {
   const shortcut = hasCardHeader(title, actions) || footer != null;
   return (
-    <div className={cardClasses({ flush, responsive, className })} {...rest}>
+    <div className={cardClasses({ flush, responsive, interactive, className })} {...rest}>
       {hasCardHeader(title, actions) && <KapiCardHeader title={title} actions={actions} />}
       {shortcut ? <KapiCardBody>{children}</KapiCardBody> : children}
       {footer != null && <KapiCardFooter>{footer}</KapiCardFooter>}

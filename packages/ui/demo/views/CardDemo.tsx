@@ -63,5 +63,25 @@ export const CardDemo = () => (
         </div>
       ))}
     </KapiCard>
+
+    <SectionTitle>interactive · hover-lift</SectionTitle>
+    <KapiCard
+      interactive
+      title="Plan de estudios"
+      actions={<KapiBadge variant="primary">2026</KapiBadge>}
+      footer={
+        <KapiButton size="sm" variant="primary">
+          Abrir
+        </KapiButton>
+      }
+    >
+      <p className="demo-doc">
+        Con <code>interactive</code> la card toma cursor, hover-lift y anillo de foco. Es sólo presentación:
+        el destino lo pone el consumidor, con un botón o enlace adentro (como el del pie) o con{" "}
+        <code>onClick</code> más <code>role</code> y <code>tabIndex</code> en la card. Si lo que necesitás es
+        una card de acceso ya accesible, usá <code>KapiAccessCard</code>. Sin movimiento, el lift se apaga y
+        queda sólo el cambio de sombra.
+      </p>
+    </KapiCard>
   </DemoPage>
 );

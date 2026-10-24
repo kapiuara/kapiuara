@@ -1,10 +1,17 @@
 /* ========================================================================
-   Tokens + estilos base de los componentes
+   Estilos base de los componentes
    Portado tal cual de ucugestionfront (layouts/v2/v2.scss). CSS plano con
    nesting nativo, SCOPEADO bajo .kapi: nada se escribe en :root ni en
-   <body>, así convive con cualquier app host. Tokens = custom properties.
+   <body>, así convive con cualquier app host.
+   Los tokens (custom properties) NO viven acá: son de @kapiuara/tokens y
+   entran por el @import de abajo, que Vite inlinea en el build.
    La fuente se carga en fonts.css; el shell/responsive vive en shell.css.
    ======================================================================== */
+
+/* Tokens del design system: claro + oscuro, scopeados a .kapi (ver
+   packages/tokens/tokens.css). Va al tope porque @import sólo vale antes de
+   cualquier regla; Vite lo inlinea, así dist/kapi.css sigue siendo un archivo. */
+@import "@kapiuara/tokens/tokens.css";
 
 /* ====== Switch global de movimiento (UNA sola fuente de verdad) ======
    Apaga TODA animación/transición del design system desde un único lugar, sin que cada
@@ -15,7 +22,11 @@
    `::backdrop` de los `<dialog>` nativos.
    Excepción: los loops de "cargando" (spinners, skeleton) NO se congelan en el
    primer cuadro (parecerían colgados); siguen vivos pero lentos. Un loop nuevo
-   se suma a las dos listas de excepción de abajo. */
+   se suma a las dos listas de excepción de abajo.
+   Además de las duraciones, acá se apagan los lifts y los micro-press: apagar la
+   transición sola no alcanza, porque un `transform` de :hover/:active se aplicaría
+   igual, de golpe. Queda el cambio de color/sombra. Un lift nuevo se suma a las dos
+   listas de abajo; lo exige motionLifts.test.ts. */
 @media (prefers-reduced-motion: reduce) {
   .kapi,
   .kapi *,
@@ -37,6 +48,18 @@
   .kapi .kapi-sk {
     animation-duration: 2.8s !important;
     animation-iteration-count: infinite !important;
+  }
+  .kapi .kapi-btn:hover:not(:active):not(:disabled),
+  .kapi .kapi-fab:hover:not(:active):not(:disabled),
+  .kapi .kapi-card--interactive:hover:not(:active),
+  .kapi .kapi-accesscard:hover,
+  .kapi .kapi-btn:active,
+  .kapi .kapi-qa:active,
+  .kapi .kapi-fab:active,
+  .kapi .kapi-fab-main:active,
+  .kapi .kapi-stepper__btn:active:not(:disabled),
+  .kapi .kapi-rail__item:active {
+    transform: none !important;
   }
 }
 .kapi[data-motion="reduced"],
@@ -60,190 +83,20 @@
   animation-duration: 2.8s !important;
   animation-iteration-count: infinite !important;
 }
+.kapi[data-motion="reduced"] .kapi-btn:hover:not(:active):not(:disabled),
+.kapi[data-motion="reduced"] .kapi-fab:hover:not(:active):not(:disabled),
+.kapi[data-motion="reduced"] .kapi-card--interactive:hover:not(:active),
+.kapi[data-motion="reduced"] .kapi-accesscard:hover,
+.kapi[data-motion="reduced"] .kapi-btn:active,
+.kapi[data-motion="reduced"] .kapi-qa:active,
+.kapi[data-motion="reduced"] .kapi-fab:active,
+.kapi[data-motion="reduced"] .kapi-fab-main:active,
+.kapi[data-motion="reduced"] .kapi-stepper__btn:active:not(:disabled),
+.kapi[data-motion="reduced"] .kapi-rail__item:active {
+  transform: none !important;
+}
 
 .kapi {
-  --kapi-bg: #f4f2fb;
-  --kapi-card: #ffffff;
-  --kapi-surface: #f6f5fd;
-  --kapi-line: #ece8f7;
-  --kapi-soft: #faf9fe;
-  --kapi-border: #e7e3f4;
-  --kapi-divider: #f2eff9;
-  --kapi-tab: #eeedf3;
-  --kapi-sk-base: #e9e6f3;
-  --kapi-sk-shine: #f8f6ff;
-  /* Movimiento: curva y duraciones compartidas por todo el sistema (indicadores,
-     hovers, overlays). No cambian con el tema. Respetadas por prefers-reduced-motion. */
-  --kapi-ease: cubic-bezier(0.4, 0, 0.2, 1);
-  --kapi-dur-fast: 0.15s;
-  --kapi-dur-base: 0.28s;
-  --kapi-dur-slow: 0.4s;
-  /* Jerarquía de capas (z-index). Subí por esta escala; no inventes números sueltos.
-     Cada overlay toma el token de su capa y, si hay sub-capas internas, suma offsets chicos
-     (p. ej. backdrop = var(--kapi-z-modal), diálogo = calc(var(--kapi-z-modal) + 1)). */
-  --kapi-z-base: 0;
-  --kapi-z-sticky: 100; /* headers sticky de tabla, rails fijos */
-  --kapi-z-drawer: 500; /* offcanvas y paneles laterales (+ su backdrop) */
-  --kapi-z-modal: 1000; /* modales, confirm, split-modal (+ backdrop) */
-  --kapi-z-dropdown: 1500; /* menús: select, dropdown, context menu, menu button — ARRIBA del modal (un select dentro de un modal se ve) */
-  --kapi-z-popover: 1800; /* popovers interactivos (annotation) */
-  --kapi-z-toast: 2000; /* toasts */
-  --kapi-z-tooltip: 2100; /* tooltips (lo más alto) */
-  /* Color de marca. ink / soft / border se derivan de --kapi-primary con color-mix, así un acento
-     propio (useKapiTheme o un --kapi-primary en la raíz) recolorea todo. Las proporciones dejan el
-     violeta por defecto igual que los hex de antes (ΔE OKLab < 0,02: #4345c4, #ecebfb, #cfd0f6).
-     Igual que el anillo, se resuelven en .kapi: redefinir --kapi-primary más abajo no los cambia. */
-  --kapi-primary: #5457e0;
-  --kapi-primary-ink: color-mix(in oklab, var(--kapi-primary) 89%, #000);
-  --kapi-primary-soft: color-mix(in srgb, var(--kapi-primary) 12%, var(--kapi-card));
-  --kapi-primary-fg: #fff;
-  --kapi-primary-bg: var(--kapi-primary-soft);
-  --kapi-primary-border: color-mix(in srgb, var(--kapi-primary) 28%, var(--kapi-card));
-  --kapi-ink: #342f4a;
-  --kapi-ink-2: #4a4766;
-  --kapi-ink-3: #6b688a;
-  --kapi-muted: #8b88a3;
-  --kapi-muted-2: #9a97b3;
-  --kapi-success: #137a44;
-  --kapi-success-bg: #e6f6ee;
-  --kapi-success-fg: #fff;
-  --kapi-success-border: #b5e3cb;
-  --kapi-info: #1b649f;
-  --kapi-info-bg: #e4f2fb;
-  --kapi-info-fg: #fff;
-  --kapi-info-border: #b6d9f1;
-  --kapi-warning: #9a580b;
-  --kapi-warning-bg: #fdf0e0;
-  --kapi-warning-fg: #fff;
-  --kapi-warning-border: #f1d3a6;
-  --kapi-danger: #b02240;
-  --kapi-danger-bg: #fde8ef;
-  --kapi-danger-fg: #fff;
-  --kapi-danger-border: #f5bccb;
-  --kapi-neutral: #6b688a;
-  --kapi-neutral-fg: #fff;
-  --kapi-neutral-bg: #f1f0f6;
-  --kapi-neutral-border: #e0dded;
-  /* Tooltip: superficie invertida (oscura en claro, clara en oscuro) para que siempre contraste. */
-  --kapi-tip-bg: #2a2740;
-  --kapi-tip-fg: #fff;
-  /* Alto de la barra inferior del rail en móvil (≤ 768px, ítem táctil + padding; ver shell.css).
-     Los overlays anclados abajo (menú de cuenta) se apoyan encima de ella. */
-  --kapi-rail-bar-h: 88px;
-  --kapi-radius: 16px;
-  /* Escala de radios. --kapi-radius (16px) sigue siendo el de las cards. Los pasos intermedios
-     con rol propio (inner / ctl-sm / group) existen porque se repiten en muchos componentes. */
-  --kapi-radius-xs: 6px;
-  --kapi-radius-inner: 7px; /* elementos internos de un control chico (chips, clear) */
-  --kapi-radius-sm: 8px;
-  --kapi-radius-ctl-sm: 9px; /* controles chicos y filas de lista (btn--sm, chips, ítems de ctx) */
-  --kapi-radius-md: 10px;
-  --kapi-radius-group: 11px; /* contenedores de segmentados, tabs y menús */
-  --kapi-radius-lg: 12px;
-  --kapi-radius-xl: 14px;
-  --kapi-radius-pill: 999px;
-  /* Escala de espaciado (padding, margin, gap) sobre una unidad de 2px: --kapi-space-N = N × 2px.
-     Los valores impares (1, 3, 5, 7, 9, 11, 13…) quedan crudos a propósito: compensan bordes de
-     1px o son ajustes ópticos fuera de la grilla. */
-  --kapi-space-1: 2px;
-  --kapi-space-2: 4px;
-  --kapi-space-3: 6px;
-  --kapi-space-4: 8px;
-  --kapi-space-5: 10px;
-  --kapi-space-6: 12px;
-  --kapi-space-7: 14px;
-  --kapi-space-8: 16px;
-  --kapi-space-9: 18px;
-  --kapi-space-10: 20px;
-  --kapi-space-11: 22px;
-  --kapi-space-12: 24px;
-  --kapi-space-14: 28px;
-  --kapi-space-18: 36px;
-  /* Escala tipográfica (valores exactos del diseño portado). caption / body / ctl-lg son pasos con rol:
-     texto secundario de opciones, texto de cuerpo de ítems ricos y campo grande. */
-  --kapi-fs-3xs: 10.5px;
-  --kapi-fs-2xs: 11px;
-  --kapi-fs-caption: 11.5px;
-  --kapi-fs-xs: 12px;
-  --kapi-fs-sm: 12.5px;
-  --kapi-fs-base: 13px;
-  --kapi-fs-body: 13.5px;
-  --kapi-fs-md: 14px;
-  --kapi-fs-ctl-lg: 14.5px;
-  --kapi-fs-lg: 15px;
-  --kapi-fs-xl: 17px;
-  --kapi-fs-2xl: 19px;
-  --kapi-fs-3xl: 22px;
-  --kapi-fs-4xl: 28px;
-  /* Escala de tamaños de control (sm / md / lg): inputs, selects y botones la
-     comparten, así decís el tamaño y todos los controles coinciden. md es el
-     default (--kapi-ctl-h). Cambiás estas 3 líneas y escala todo el sistema. */
-  --kapi-ctl-h-sm: 32px;
-  --kapi-ctl-h: 40px;
-  --kapi-ctl-h-lg: 48px;
-  /* Objetivo táctil mínimo: con puntero grueso (touch.css) los controles e
-     íconos llegan a este tamaño (WCAG 2.5.5). */
-  --kapi-tap: 44px;
-  /* Fade de bordes de un scroller (KapiScrollArea, KapiTabs): ancho del degradé y de la zona de
-     click-para-paginar. La máscara sólo usa el canal alfa: el color es irrelevante (sin override oscuro). */
-  --kapi-scroll-fade: 32px;
-  --kapi-mask-opaque: #000;
-  /* Fuente como token (la @font-face la trae fonts.css). */
-  --kapi-font: "Nunito Variable", "Nunito", system-ui, sans-serif;
-
-  /* Sombras: cada receta es un token (valores exactos del diseño portado; recetas distintas
-     quedan como tokens distintos). En claro tiñen de violeta; el tema oscuro las pasa a negro
-     neutro (ver el bloque [data-theme="dark"]). No escribas box-shadow sueltos: usa un token. */
-  --kapi-shadow-xs: 0 1px 3px rgba(60, 55, 110, 0.08); /* botón activo de un toggle (persp, topnav) */
-  --kapi-shadow-seg: 0 1px 3px rgba(60, 55, 110, 0.1); /* indicador del segmented */
-  --kapi-shadow-seg-acct: 0 1px 3px rgba(47, 43, 61, 0.12); /* opción activa del menú de cuenta */
-  --kapi-shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.2); /* perilla de switch y slider */
-  --kapi-shadow-header: 0 2px 8px rgb(0 0 0 / 0.08); /* page header colapsado */
-  --kapi-shadow-card: 0 1px 2px rgba(60, 55, 110, 0.06), 0 6px 18px rgba(60, 55, 110, 0.06);
-  --kapi-shadow-sm: 0 8px 24px rgba(60, 55, 110, 0.18); /* barras flotantes (bulk, unsaved, offline) */
-  --kapi-shadow-pop: 0 8px 24px rgb(0 0 0 / 14%); /* popover y anotación */
-  --kapi-shadow-tip: 0 8px 20px rgba(20, 16, 40, 0.3);
-  --kapi-shadow-menu: 0 12px 30px rgba(60, 55, 110, 0.18); /* menú de select y autocomplete */
-  --kapi-shadow-menu-lg: 0 14px 34px rgba(60, 55, 110, 0.22); /* menú y toast */
-  --kapi-shadow-lg: 0 16px 40px rgba(60, 55, 110, 0.24); /* .kapi-pop */
-  --kapi-shadow-calendar: 0 16px 40px rgba(60, 55, 110, 0.22); /* popup del date picker */
-  --kapi-shadow-ctxmenu: 0 16px 40px rgba(20, 16, 40, 0.24);
-  --kapi-shadow-acct: 0 18px 44px rgba(20, 16, 40, 0.28);
-  --kapi-shadow-tour: 0 20px 50px rgba(20, 16, 40, 0.32);
-  --kapi-shadow-dialog: 0 24px 60px rgba(20, 16, 40, 0.3); /* loading */
-  --kapi-shadow-offcanvas: 0 24px 60px rgba(20, 16, 40, 0.28);
-  --kapi-shadow-cmdk: 0 24px 60px rgba(40, 35, 90, 0.28);
-  --kapi-shadow-photo: 0 24px 70px rgba(0, 0, 0, 0.45);
-  --kapi-shadow-modal: 0 30px 70px rgba(20, 16, 40, 0.4); /* modal y split-modal */
-  --kapi-shadow-ctxslot: 0 0 40px rgba(30, 25, 70, 0.25); /* panel contextual flotante (móvil) */
-  --kapi-shadow-ctxslot-reopen: 0 4px 14px rgba(30, 25, 70, 0.18);
-  --kapi-shadow-fab-label: 0 6px 16px rgba(20, 16, 40, 0.22);
-  --kapi-shadow-fab-act: 0 6px 16px rgba(60, 55, 110, 0.16);
-  /* Sombras teñidas de primario / peligro (botones, FAB, grow-from-button). */
-  --kapi-shadow-primary: 0 4px 12px color-mix(in srgb, var(--kapi-primary) 25%, transparent);
-  --kapi-shadow-primary-hover: 0 6px 16px color-mix(in srgb, var(--kapi-primary) 32%, transparent);
-  --kapi-shadow-danger: 0 4px 12px rgba(176, 34, 64, 0.22);
-  --kapi-shadow-fab: 0 4px 12px color-mix(in srgb, var(--kapi-primary) 30%, transparent);
-  --kapi-shadow-fab-main: 0 10px 28px color-mix(in srgb, var(--kapi-primary) 42%, transparent);
-  --kapi-shadow-shape:
-    0 4px 8px color-mix(in srgb, var(--kapi-primary) 26%, transparent),
-    0 10px 24px color-mix(in srgb, var(--kapi-primary) 20%, transparent);
-  --kapi-shadow-shape-open: 0 18px 44px rgba(60, 55, 110, 0.24);
-  /* Anillo de foco de los campos: derivado del color de estado, sigue al acento y al tema.
-     Se resuelve en .kapi: un --kapi-primary redefinido más abajo en el árbol no lo cambia
-     (el acento de useKapiTheme va en la raíz, así que sí lo sigue). */
-  --kapi-ring: 0 0 0 3px color-mix(in srgb, var(--kapi-primary) 14%, transparent);
-  --kapi-ring-success: 0 0 0 3px color-mix(in srgb, var(--kapi-success) 15%, transparent);
-  --kapi-ring-danger: 0 0 0 3px color-mix(in srgb, var(--kapi-danger) 15%, transparent);
-  /* Scrims (fondos de overlays) y sombreado de bordes sticky. */
-  --kapi-scrim: rgba(42, 39, 64, 0.42); /* modal, loading, offcanvas */
-  --kapi-scrim-soft: rgba(42, 39, 64, 0.2); /* offcanvas anidado */
-  --kapi-scrim-tour: rgba(42, 39, 64, 0.55); /* spotlight del tour */
-  --kapi-scrim-drawer: rgba(20, 18, 29, 0.45); /* panel contextual (móvil) */
-  --kapi-scrim-cmdk: rgba(30, 27, 60, 0.36);
-  --kapi-scrim-strong: rgba(20, 16, 40, 0.6); /* visor de foto */
-  --kapi-edge-shade: rgba(20, 16, 40, 0.06); /* degradé de columnas sticky */
-
   font-family: var(--kapi-font);
   color: var(--kapi-ink);
   background: var(--kapi-bg);
@@ -789,6 +642,34 @@
     font-weight: 700;
     font-size: var(--kapi-fs-md);
     color: var(--kapi-ink);
+  }
+  /* Código en línea y teclas. Son primitivas de texto, como .kapi-muted / .kapi-strong: no tienen
+     componente propio porque no llevan lógica, sólo `<code class="kapi-code">` y
+     `<kbd class="kapi-kbd">`. El fondo y el borde salen de tokens con override oscuro, así que
+     acompañan al tema solos.
+     Ojo: `.kapi-inputbox__kbd` (el atajo dentro de un KapiInput) NO usa estas clases y es a
+     propósito. Es una pista compacta dentro del campo: más plana y apagada para no competir con
+     el contenido, con alto de línea y ancho mínimo propios para alinear dentro del control.
+     Compartir la base no ahorraría nada: habría que pisarle fondo, borde, tipografía y tamaño. */
+  .kapi-code {
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-sm);
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    padding: 2px var(--kapi-space-3);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .kapi-kbd {
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    background: var(--kapi-surface);
+    color: var(--kapi-ink);
+    padding: 2px var(--kapi-space-3);
+    border: 1px solid var(--kapi-line);
+    /* Borde inferior más grueso: lee como una tecla física. */
+    border-bottom-width: 2px;
+    border-radius: var(--kapi-radius-xs);
   }
   .kapi-link {
     font-weight: 700;
@@ -1504,19 +1385,6 @@
   }
   .kapi-btn--primary:hover:not(:active):not(:disabled) {
     box-shadow: var(--kapi-shadow-primary-hover);
-  }
-
-  /* Accesibilidad: sin movimiento, se apagan lifts y press (se mantiene el cambio de color/sombra). */
-  @media (prefers-reduced-motion: reduce) {
-    .kapi-btn:hover:not(:active):not(:disabled),
-    .kapi-fab:hover:not(:active):not(:disabled) {
-      transform: none;
-    }
-    .kapi-btn:active,
-    .kapi-qa:active,
-    .kapi-fab:active {
-      transform: none;
-    }
   }
 
   /* ---------- Segmentado reutilizable ---------- */
@@ -3366,98 +3234,6 @@
     opacity: 1;
     transform: translateY(0);
   }
-}
-
-/* Tema oscuro v2: mismo sistema, otro set de tokens (scopeado a .kapi).
-   Los cambios de color de acento se hacen sobrescribiendo --kapi-primary inline
-   en la raíz (ver KapiShell + useKapiTheme). */
-.kapi[data-theme="dark"] {
-  --kapi-bg: #14121d;
-  --kapi-card: #1e1b2b;
-  --kapi-surface: #262137;
-  --kapi-line: #322d45;
-  --kapi-soft: #241f33;
-  --kapi-border: #3a3450;
-  --kapi-divider: #2a2539;
-  --kapi-tab: #2a2539;
-  --kapi-sk-base: #2a2539;
-  --kapi-sk-shine: #3a3450;
-  /* Derivados del primario como en claro (violeta por defecto ≈ #b9bbff, #2e2a47, #4a4690). */
-  --kapi-primary: #8487f2;
-  --kapi-primary-ink: color-mix(in oklab, var(--kapi-primary) 57%, #fff);
-  --kapi-primary-soft: color-mix(in oklab, var(--kapi-primary) 16%, var(--kapi-card));
-  --kapi-primary-fg: #14121d;
-  --kapi-primary-bg: var(--kapi-primary-soft);
-  --kapi-primary-border: color-mix(in oklab, var(--kapi-primary) 66%, #000);
-  --kapi-ink: #ece9f7;
-  --kapi-ink-2: #cdc9e2;
-  --kapi-ink-3: #b4afca;
-  --kapi-muted: #9a95b5;
-  --kapi-muted-2: #807b9c;
-  --kapi-success: #4ec98a;
-  --kapi-success-bg: #163020;
-  --kapi-success-fg: #0f1a14;
-  --kapi-success-border: #25573a;
-  --kapi-info: #6bb6ef;
-  --kapi-info-bg: #16293a;
-  --kapi-info-fg: #0e1822;
-  --kapi-info-border: #28526f;
-  --kapi-warning: #e0a44e;
-  --kapi-warning-bg: #352810;
-  --kapi-warning-fg: #1f1608;
-  --kapi-warning-border: #6a4a1c;
-  --kapi-danger: #f06a8a;
-  --kapi-danger-bg: #351521;
-  --kapi-danger-fg: #1f0b12;
-  --kapi-danger-border: #6b2a3f;
-  --kapi-neutral: #a39ebd;
-  --kapi-neutral-fg: #14121d;
-  --kapi-neutral-bg: #2a2539;
-  --kapi-neutral-border: #3a3450;
-  --kapi-tip-bg: var(--kapi-ink);
-  --kapi-tip-fg: var(--kapi-bg);
-  /* Sombras en oscuro: negro neutro (el tinte violeta se ve sucio sobre fondo oscuro), con alfas
-     más altas para que la elevación se lea. Misma geometría que en claro. */
-  --kapi-shadow-xs: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --kapi-shadow-seg: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --kapi-shadow-seg-acct: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --kapi-shadow-knob: 0 1px 3px rgba(0, 0, 0, 0.45);
-  --kapi-shadow-header: 0 2px 8px rgba(0, 0, 0, 0.4);
-  --kapi-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.3);
-  --kapi-shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-tip: 0 8px 20px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-menu: 0 12px 30px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-menu-lg: 0 14px 34px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-lg: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --kapi-shadow-calendar: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --kapi-shadow-ctxmenu: 0 16px 40px rgba(0, 0, 0, 0.55);
-  --kapi-shadow-acct: 0 18px 44px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-tour: 0 20px 50px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-dialog: 0 24px 60px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-offcanvas: 0 24px 60px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-cmdk: 0 24px 60px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-photo: 0 24px 70px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-modal: 0 30px 70px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-ctxslot: 0 0 40px rgba(0, 0, 0, 0.6);
-  --kapi-shadow-ctxslot-reopen: 0 4px 14px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-fab-label: 0 6px 16px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-fab-act: 0 6px 16px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-primary: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --kapi-shadow-primary-hover: 0 6px 16px rgba(0, 0, 0, 0.45);
-  --kapi-shadow-danger: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --kapi-shadow-fab: 0 4px 12px rgba(0, 0, 0, 0.4);
-  --kapi-shadow-fab-main: 0 10px 28px rgba(0, 0, 0, 0.5);
-  --kapi-shadow-shape: 0 4px 8px rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.35);
-  --kapi-shadow-shape-open: 0 18px 44px rgba(0, 0, 0, 0.6);
-  /* Los anillos (--kapi-ring*) derivan de los colores de estado: no necesitan override. */
-  --kapi-scrim: rgba(0, 0, 0, 0.55);
-  --kapi-scrim-soft: rgba(0, 0, 0, 0.3);
-  --kapi-scrim-tour: rgba(0, 0, 0, 0.65);
-  --kapi-scrim-drawer: rgba(0, 0, 0, 0.55);
-  --kapi-scrim-cmdk: rgba(0, 0, 0, 0.55);
-  --kapi-scrim-strong: rgba(0, 0, 0, 0.7);
-  --kapi-edge-shade: rgba(0, 0, 0, 0.35);
 }
 
 /* Keyframes (a nivel raíz; no pueden ir anidadas en .kapi) */

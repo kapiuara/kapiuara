@@ -46,12 +46,46 @@
 ## QA backlog de la ráfaga de Nico (fuera de movimiento, pendiente)
 - [x] KapiuaraUnsavedBar: el footer quedó "gigante" vs la app real. HECHO (PR #36, commit `bbc7a23`): sus `KapiuaraButton` (y los de `KapiuaraBulkBar`) pasan a `size="sm"`, que era la causa del alto. **Ojo:** el cambio no aparece en ninguna captura del catálogo, así que no queda cubierto por la regresión visual; confirmar en pantalla.
 - [x] useUnsavedGuard: demo con nav interna cableada. NO es bug del hook: `beforeunload` sólo cubre recarga/cierre de pestaña; la nav interna la cablea la app con `await confirmLeave()` (la librería no intercepta un router arbitrario). El rail del playground es nav global y no pasa por el guard → no frena. FIX: mini-rail de secciones en el demo cuya navegación pasa por `goTo`→`confirmLeave`; verificado headless (nav limpia pasa sin alerta, con cambios abre el confirm, Quedarme se queda, Descartar navega). 581 tests. Commit 3499020.
-- [ ] KapiuaraAccessCard: confirmar en pixeles si se ve "más oscura" (por CSS es --kapiuara-card blanco).
+- [x] KapiuaraAccessCard: confirmar en pixeles si se ve "más oscura" (por CSS es --kapiuara-card blanco). **CONFIRMADO Y RESUELTO (2026-10-24).** Medido sobre la baseline que ya existía, `visual/__screenshots__/light-layout-external-nav.png`: se localizó la card por su borde (`--kapi-border` #e7e3f4, filas y=724 y y=784) y su interior es **83,2% #ffffff puro** (el resto es antialiasing de texto). O sea que el fondo siempre fue blanco, como decía el CSS. **La percepción tenía otra causa:** `.kapi-accesscard` nunca seteaba `box-shadow`, así que era una card blanca **plana** al lado de `.kapi-card`, que sí tiene `--kapi-shadow-card` — no se veía más oscura, se veía hundida. Y el CSS ya declaraba `box-shadow` en su `transition` sin que nada lo seteara nunca: código muerto que delataba la intención original. Fix: `.kapi-accesscard:hover` toma la misma elevación que `.kapi-card--interactive` (`--kapi-shadow-card-hover`) y el mismo `translateY(-2px)`, con `transform` sumado a la transición. Decisión de diseño reversible en una línea si no gusta.
 - [x] KapiuaraPanelGroup: overflow en su demo — CAUSA: `.kapiuara-ctxpanel` tiene `height:100%` (panel de shell full-height) y dentro de la DemoCard estiraba a 800px (viewport) desbordando 229px. FIX: `height:auto` inline en el aside del demo (verificado headless: aside 308px, 64px de aire bajo la card; 581 tests). DECISIÓN abierta: ¿fundir el grupo plegable dentro de KapiuaraContextPanel?
-- [ ] Tabla: ejemplo virtualizado con inputs + seleccionable (demo).
-- [ ] Pantalla /flujos/acta: la tabla no matchea los cambios de la app real de trámites (revisar).
+- [x] Tabla: ejemplo virtualizado con inputs + seleccionable (demo). **HECHO (2026-10-24).** Ya existían por separado la pestaña "Virtualizada" (5.000 filas, `virtual` + `selectable`) y la "Editables" (inputs en celda); faltaba la combinación, que es la que tiene el filo: con `virtual` la fila se **desmonta** al salir del rango visible, así que el valor del input no puede vivir en la fila. Se extrajo la columna `noteColumn` a una sola definición, memoizada, y la combinación vive en su **propia** pestaña, "Virtualizada + editable", con el valor en el estado de la pantalla indexado por id. Va aparte a propósito: meterla en la pestaña "Virtualizada" contaminaba su instrumento de render-count, porque tipear invalida las celdas visibles (la celda depende del valor). Ese detalle lo señaló un finding consultivo de la revisión (`R3-virtual-columns-identity`). Lo prueba `demo/views/DataDemo.test.tsx` (3 tests): que virtualiza (dibuja un puñado de filas, no 5.000), que es seleccionable y editable a la vez, y que el valor tipeado sobrevive al desmontaje de la fila (se cambia de pestaña, que desmonta la tabla entera, y vuelve con el valor). Sobre baselines: mientras la tabla vivía en la pestaña "Virtualizada" no movía ninguna (el tab por defecto es "Completa"). Al mudarla a su **propia** pestaña, la barra de tabs cambió y sí movieron dos, `light-data-tabla.png` y `dark-data-tabla.png`: actualizadas y re-verificadas 67/67.
+- [x] Pantalla /flujos/acta: la tabla no matchea los cambios de la app real de trámites (revisar). **CERRADO por decisión del usuario (2026-10-24)**, textual: _"lo de acta man es una demo no debe ser anda raro sol oes demo de como se veria pero n oalgo real en si"_. La premisa del ítem era comparar contra la app real de trámites, y la pantalla no pretende espejarla: es una demo de cómo se vería. Se verificó que no hubiera un defecto aparte de la comparación: `ActaDemo.tsx` renderiza, está cubierta por la baseline `light-flujos-acta.png` y pasa la regresión visual.
 
 ## Hecho hoy (antes de esta feature)
 - Sombra sticky: solo la última columna fija la dibuja (is-sticky-last). 561 tests.
 - Tabla "llenar alto": 20 filas con paginado real, sin vacío.
 - KapiuaraAnnotation: `cursor: help` en hover (en vez del I-beam de texto).
+
+## Consolidación del gate de lifts (2026-10-24)
+
+Auditoría del switch de movimiento, a partir de un hover-lift nuevo en `KapiCard`. `CLAUDE.md`
+promete dos disparadores (`data-motion="reduced"` in-app + `@media (prefers-reduced-motion)` del
+SO), pero los `transform` de `:hover`/`:active` no lo cumplían: el gate global apaga las
+**duraciones**, y un transform se aplica igual, de golpe.
+
+Estado que se encontró (nomenclatura nueva, prefijo `kapi`):
+
+| lift / press | cobertura previa |
+| --- | --- |
+| `.kapi-btn:hover`, `.kapi-fab:hover` (`translateY(-1px)`) | sólo el disparador del SO |
+| `.kapi-btn:active`, `.kapi-qa:active`, `.kapi-fab:active` (`scale(.95)`) | sólo el disparador del SO |
+| `.kapi-rail__item:active` (`scale(.95)`) | sólo el SO, en un `@media` local de `KapiRail.css` |
+| `.kapi-fab-main:active` (`scale(.93)`) | **ninguna** |
+| `.kapi-stepper__btn:active` (`scale(.95)`) | **ninguna** |
+
+Ahora los 10 selectores (los de arriba, `.kapi-card--interactive:hover` y `.kapi-accesscard:hover`) viven en las **dos**
+listas del gate del tope de `kapi.css`, que es su hogar documentado, y se apagan con
+`transform: none !important` — el `!important` hace falta porque el gate precede a las reglas que
+definen los lifts, y con igual especificidad ganaría el lift por orden. Se borraron el reset viejo
+de `kapi.css` (que cubría 5 selectores y vivía lejos del gate), el `@media` local de `KapiRail.css`
+y los dos de `KapiCard.css`. También se quitó `.kapi-card--interactive:active { translateY(0) }`,
+redundante: `:hover:not(:active)` ya excluye el press.
+
+Lo sostiene `src/styles/motionLifts.test.ts`: escanea todo el CSS, junta cada selector de
+`:hover`/`:active` con un `transform` real (ignora `none`) y exige que esté en las dos listas. Se
+verificó que puede fallar: un lift sin cobertura lo pone en rojo y lo nombra.
+
+Evidencia: `pnpm check` verde (tokens 19, access 40, ui 1998 tests / 197 archivos), `build` y
+`build:demo` verdes, regresión visual 67/67 con las baselines sin tocar (las capturas no toman
+hover ni `:active`). El diff del CSS emitido contra `abf1a70` da exactamente 9 diferencias, todas
+intencionales: las 5 reglas del hover-lift de la card y las 4 del movimiento de esta consolidación.

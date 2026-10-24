@@ -2,13 +2,22 @@
 export const cardClasses = ({
   flush = false,
   responsive = false,
+  interactive = false,
   className = ""
 }: {
   flush?: boolean | undefined;
   responsive?: boolean | undefined;
+  interactive?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
-  ["kapi-card", "kapi-panelcard", flush && "kapi-panelcard--flush", responsive && "kapi-card--cq", className]
+  [
+    "kapi-card",
+    "kapi-panelcard",
+    flush && "kapi-panelcard--flush",
+    responsive && "kapi-card--cq",
+    interactive && "kapi-card--interactive",
+    className
+  ]
     .filter(Boolean)
     .join(" ");
 

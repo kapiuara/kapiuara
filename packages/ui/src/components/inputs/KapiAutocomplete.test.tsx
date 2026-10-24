@@ -38,6 +38,24 @@ describe("KapiAutocomplete (DOM)", () => {
     vi.useRealTimers();
   });
 
+  // Dentro de un `<dialog>` abierto el menú tiene que portalear AL dialog: está en la top layer,
+  // así que un menú portaleado al `.kapi` hermano quedaría pintado debajo y sin poder clickearse
+  // (lo resuelve `resolveKapiRoot`). El z-index no alcanza: la top layer le gana a cualquiera.
+  it("dentro de un dialog abierto, el menú se dibuja dentro del dialog", async () => {
+    const { user, container } = renderKapi(
+      <dialog open data-testid="dlg">
+        <Sync />
+      </dialog>
+    );
+    const dialog = screen.getByTestId("dlg");
+    await user.click(combo());
+    const listbox = screen.getByRole("listbox");
+    expect(dialog.contains(listbox)).toBe(true);
+    // Y no quedó suelto en la raíz `.kapi`, que es el caso que se veía mal.
+    expect(listbox.closest("dialog")).toBe(dialog);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("al enfocar abre el listbox; escribir filtra y resalta el fragmento", async () => {
     const { user } = renderKapi(<Sync />);
     expect(combo()).toHaveAttribute("aria-expanded", "false");

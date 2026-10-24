@@ -44,7 +44,7 @@ niveles; `0` no es estable (el antialiasing varía entre corridas).
 ```
 src/components/{inputs,overlays,data,feedback,navigation,layout}/   # un index.ts por tema
 src/hooks/        # mecánicas: drag-scroll, click derecho global, tema, media query
-src/styles/       # kapi.css (tokens + componentes), shell.css (shell + responsive), fonts.css
+src/styles/       # kapi.css (componentes; importa los tokens de @kapiuara/tokens), shell.css, fonts.css
 src/index.ts      # barrel: re-exporta todo
 demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, views/
 ```
@@ -98,9 +98,11 @@ export type KapiFooProps = {
 
 ## Consumo de estilos
 
-Todo el CSS (tokens, shell y el CSS co-locado de cada componente: `KapiSelect.css`, `overlays.css`,
-`KapiOffcanvas.css`, `feedback.css`, `navigation.css`, `KapiTable.css`, etc.) se emite en UN solo archivo:
-`dist/kapi.css`, expuesto como `@kapiuara/ui/styles.css`. Se importa una vez en la app host:
+Todo el CSS (los tokens de `@kapiuara/tokens`, el shell y el CSS co-locado de cada componente:
+`KapiSelect.css`, `overlays.css`, `KapiOffcanvas.css`, `feedback.css`, `navigation.css`, `KapiTable.css`,
+etc.) se emite en UN solo archivo: `dist/kapi.css`, expuesto como `@kapiuara/ui/styles.css`. El build
+inlinea el `@import` de los tokens, así que la app host **no** instala `@kapiuara/tokens`. Se importa
+una vez en la app host:
 
 ```ts
 import "@kapiuara/ui/styles.css";
