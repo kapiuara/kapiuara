@@ -50,19 +50,9 @@
     transform: translateY(-2px);
     box-shadow: var(--kapi-shadow-card-hover);
   }
-  .kapi-card--interactive:active {
-    transform: translateY(0);
-  }
   .kapi-card--interactive:focus-visible {
     outline: 2px solid var(--kapi-primary);
     outline-offset: 2px;
-  }
-  /* Accesibilidad: sin movimiento se apaga el lift y queda sólo el cambio de sombra.
-     El gate global apaga las duraciones, pero un transform se aplicaría igual (de golpe). */
-  @media (prefers-reduced-motion: reduce) {
-    .kapi-card--interactive:hover:not(:active) {
-      transform: none;
-    }
   }
 
   /* responsive: la card es contenedor; los textos/acciones se reacomodan por su propio ancho. */
@@ -84,10 +74,4 @@
       flex: 1 1 auto;
     }
   }
-}
-
-/* El switch in-app (`data-motion="reduced"` en la raíz) apaga el lift igual que el del SO.
-   Va a nivel raíz porque el atributo vive en el `.kapi` contenedor, no en la card. */
-.kapi[data-motion="reduced"] .kapi-card--interactive:hover:not(:active) {
-  transform: none;
 }

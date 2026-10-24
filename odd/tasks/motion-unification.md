@@ -55,3 +55,37 @@
 - Sombra sticky: solo la última columna fija la dibuja (is-sticky-last). 561 tests.
 - Tabla "llenar alto": 20 filas con paginado real, sin vacío.
 - KapiuaraAnnotation: `cursor: help` en hover (en vez del I-beam de texto).
+
+## Consolidación del gate de lifts (2026-10-24)
+
+Auditoría del switch de movimiento, a partir de un hover-lift nuevo en `KapiCard`. `CLAUDE.md`
+promete dos disparadores (`data-motion="reduced"` in-app + `@media (prefers-reduced-motion)` del
+SO), pero los `transform` de `:hover`/`:active` no lo cumplían: el gate global apaga las
+**duraciones**, y un transform se aplica igual, de golpe.
+
+Estado que se encontró (nomenclatura nueva, prefijo `kapi`):
+
+| lift / press | cobertura previa |
+| --- | --- |
+| `.kapi-btn:hover`, `.kapi-fab:hover` (`translateY(-1px)`) | sólo el disparador del SO |
+| `.kapi-btn:active`, `.kapi-qa:active`, `.kapi-fab:active` (`scale(.95)`) | sólo el disparador del SO |
+| `.kapi-rail__item:active` (`scale(.95)`) | sólo el SO, en un `@media` local de `KapiRail.css` |
+| `.kapi-fab-main:active` (`scale(.93)`) | **ninguna** |
+| `.kapi-stepper__btn:active` (`scale(.95)`) | **ninguna** |
+
+Ahora los 9 selectores (los de arriba más `.kapi-card--interactive:hover`) viven en las **dos**
+listas del gate del tope de `kapi.css`, que es su hogar documentado, y se apagan con
+`transform: none !important` — el `!important` hace falta porque el gate precede a las reglas que
+definen los lifts, y con igual especificidad ganaría el lift por orden. Se borraron el reset viejo
+de `kapi.css` (que cubría 5 selectores y vivía lejos del gate), el `@media` local de `KapiRail.css`
+y los dos de `KapiCard.css`. También se quitó `.kapi-card--interactive:active { translateY(0) }`,
+redundante: `:hover:not(:active)` ya excluye el press.
+
+Lo sostiene `src/styles/motionLifts.test.ts`: escanea todo el CSS, junta cada selector de
+`:hover`/`:active` con un `transform` real (ignora `none`) y exige que esté en las dos listas. Se
+verificó que puede fallar: un lift sin cobertura lo pone en rojo y lo nombra.
+
+Evidencia: `pnpm check` verde (tokens 19, access 40, ui 1998 tests / 197 archivos), `build` y
+`build:demo` verdes, regresión visual 67/67 con las baselines sin tocar (las capturas no toman
+hover ni `:active`). El diff del CSS emitido contra `abf1a70` da exactamente 9 diferencias, todas
+intencionales: las 5 reglas del hover-lift de la card y las 4 del movimiento de esta consolidación.

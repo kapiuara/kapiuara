@@ -22,7 +22,11 @@
    `::backdrop` de los `<dialog>` nativos.
    Excepción: los loops de "cargando" (spinners, skeleton) NO se congelan en el
    primer cuadro (parecerían colgados); siguen vivos pero lentos. Un loop nuevo
-   se suma a las dos listas de excepción de abajo. */
+   se suma a las dos listas de excepción de abajo.
+   Además de las duraciones, acá se apagan los lifts y los micro-press: apagar la
+   transición sola no alcanza, porque un `transform` de :hover/:active se aplicaría
+   igual, de golpe. Queda el cambio de color/sombra. Un lift nuevo se suma a las dos
+   listas de abajo; lo exige motionLifts.test.ts. */
 @media (prefers-reduced-motion: reduce) {
   .kapi,
   .kapi *,
@@ -45,6 +49,17 @@
     animation-duration: 2.8s !important;
     animation-iteration-count: infinite !important;
   }
+  .kapi .kapi-btn:hover:not(:active):not(:disabled),
+  .kapi .kapi-fab:hover:not(:active):not(:disabled),
+  .kapi .kapi-card--interactive:hover:not(:active),
+  .kapi .kapi-btn:active,
+  .kapi .kapi-qa:active,
+  .kapi .kapi-fab:active,
+  .kapi .kapi-fab-main:active,
+  .kapi .kapi-stepper__btn:active:not(:disabled),
+  .kapi .kapi-rail__item:active {
+    transform: none !important;
+  }
 }
 .kapi[data-motion="reduced"],
 .kapi[data-motion="reduced"] *,
@@ -66,6 +81,17 @@
 .kapi[data-motion="reduced"] .kapi-sk {
   animation-duration: 2.8s !important;
   animation-iteration-count: infinite !important;
+}
+.kapi[data-motion="reduced"] .kapi-btn:hover:not(:active):not(:disabled),
+.kapi[data-motion="reduced"] .kapi-fab:hover:not(:active):not(:disabled),
+.kapi[data-motion="reduced"] .kapi-card--interactive:hover:not(:active),
+.kapi[data-motion="reduced"] .kapi-btn:active,
+.kapi[data-motion="reduced"] .kapi-qa:active,
+.kapi[data-motion="reduced"] .kapi-fab:active,
+.kapi[data-motion="reduced"] .kapi-fab-main:active,
+.kapi[data-motion="reduced"] .kapi-stepper__btn:active:not(:disabled),
+.kapi[data-motion="reduced"] .kapi-rail__item:active {
+  transform: none !important;
 }
 
 .kapi {
@@ -1329,19 +1355,6 @@
   }
   .kapi-btn--primary:hover:not(:active):not(:disabled) {
     box-shadow: var(--kapi-shadow-primary-hover);
-  }
-
-  /* Accesibilidad: sin movimiento, se apagan lifts y press (se mantiene el cambio de color/sombra). */
-  @media (prefers-reduced-motion: reduce) {
-    .kapi-btn:hover:not(:active):not(:disabled),
-    .kapi-fab:hover:not(:active):not(:disabled) {
-      transform: none;
-    }
-    .kapi-btn:active,
-    .kapi-qa:active,
-    .kapi-fab:active {
-      transform: none;
-    }
   }
 
   /* ---------- Segmentado reutilizable ---------- */
