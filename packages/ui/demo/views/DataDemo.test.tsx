@@ -3,11 +3,12 @@ import { describe, expect, it } from "vitest";
 import { renderKapi } from "../../src/test/renderKapi";
 import { DataDemo } from "./DataDemo";
 
-// La pestaña "Virtualizada" combina virtualización, selección y una columna editable. Lo que hay
-// que proteger es el valor del input: con `virtual` la fila se desmonta al salir del rango visible,
-// así que si el estado viviera en la fila se perdería. Vive en la pantalla, indexado por id.
+// La pestaña "Virtualizada + editable" combina virtualización, selección e inputs en celda. Lo que
+// hay que proteger es el valor del input: con `virtual` la fila se desmonta al salir del rango
+// visible, así que si el estado viviera en la fila se perdería. Vive en la pantalla, indexado por id.
+// Va aparte de la pestaña "Virtualizada", que mide renders y quedaría contaminada por el tipeo.
 const openVirtual = async (user: ReturnType<typeof renderKapi>["user"]) => {
-  await user.click(screen.getByRole("tab", { name: "Virtualizada" }));
+  await user.click(screen.getByRole("tab", { name: "Virtualizada + editable" }));
 };
 
 describe("DataDemo · tabla virtual con inputs", () => {

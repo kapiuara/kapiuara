@@ -32,11 +32,16 @@ const collapse = (text) =>
     .filter(Boolean)
     .join(" ");
 
-/** Body of the block whose selector is exactly `selector`; token blocks never nest. */
+/**
+ * Body of the block whose selector is exactly `selector`; token blocks never nest.
+ * Anchored at the start of a line: the blocks sit at column 0, so a selector quoted inside an
+ * indented comment (the header mentions both of them) can never be picked up as the block.
+ */
 const blockBody = (css, selector) => {
-  const open = css.indexOf(`${selector} {`);
-  if (open < 0) throw new Error(`tokens.css: missing block \`${selector}\``);
-  const start = open + `${selector} {`.length;
+  const anchored = new RegExp(`^${selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")} \\{`, "m");
+  const found = anchored.exec(css);
+  if (!found) throw new Error(`tokens.css: missing block \`${selector}\``);
+  const start = found.index + found[0].length;
   const end = css.indexOf("}", start);
   if (end < 0) throw new Error(`tokens.css: block \`${selector}\` is never closed`);
   return css.slice(start, end);

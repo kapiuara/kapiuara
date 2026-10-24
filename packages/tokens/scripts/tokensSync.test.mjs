@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
@@ -47,6 +49,23 @@ describe("the real tokens.css", () => {
     for (const name of ["--kapi-bg", "--kapi-card", "--kapi-ink", "--kapi-border"]) {
       expect(names, name).toContain(name);
     }
+  });
+});
+
+describe("el README declara los números reales", () => {
+  // El conteo vive en un solo lugar (el README del paquete) y se verifica acá, así que las guías
+  // de arriba no lo repiten y no pueden volver a divergir. Vive en este archivo y no en
+  // src/tokens.test.ts porque ese entra en el typecheck y el paquete no trae `@types/node`.
+  const readme = readFileSync(join(dirname(TOKENS_CSS_PATH), "README.md"), "utf8");
+  const { light, dark } = parseTokensCss(css);
+
+  it.each([
+    ["el total de tokens", /\*\*(\d+) tokens\*\*/, () => light.length],
+    ["cuántos cambian con el tema", /\*\*(\d+)\*\* cambian con el tema/, () => dark.length]
+  ])("%s coincide con tokens.css (si agregás un token, actualizalo)", (label, pattern, actual) => {
+    const declared = pattern.exec(readme)?.[1];
+    expect(declared, `el README dejó de declarar ${label}`).toBeDefined();
+    expect(Number(declared)).toBe(actual());
   });
 });
 
