@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { ButtonsDemo } from "./views/ButtonsDemo";
 import { PropsReference } from "./views/PropsReference";
+import { Playground } from "./views/Playground";
 import { ContextMenuDemo } from "./views/ContextMenuDemo";
 import { LayoutDemo } from "./views/LayoutDemo";
 import { InputsDemo } from "./views/InputsDemo";
@@ -206,7 +207,10 @@ export const CATALOG: CatalogGroup[] = [
     id: "referencia",
     label: "Referencia",
     icon: <BookOpen {...ICON} />,
-    sections: [{ id: "props", label: "Referencia de props", render: () => <PropsReference /> }]
+    sections: [
+      { id: "playground", label: "Playground", render: () => <Playground /> },
+      { id: "props", label: "Referencia de props", render: () => <PropsReference /> }
+    ]
   },
   {
     id: "config",
