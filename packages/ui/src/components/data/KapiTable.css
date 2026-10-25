@@ -416,7 +416,7 @@
     }
     .kapi-table2 tbody tr.is-selected {
       background: var(--kapi-primary-soft);
-      border-color: var(--kapi-primary);
+      border-color: var(--kapi-primary-ink);
     }
     .kapi-table2 tbody td,
     .kapi-table2 tbody tr:nth-child(even) td,

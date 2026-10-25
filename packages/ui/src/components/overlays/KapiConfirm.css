@@ -18,7 +18,7 @@
 }
 .kapi-confirm__icon--question {
   background: var(--kapi-primary-bg);
-  color: var(--kapi-primary);
+  color: var(--kapi-primary-ink);
 }
 
 /* Spinner del botón de confirmar mientras corre un onConfirm asíncrono: toma el color del texto

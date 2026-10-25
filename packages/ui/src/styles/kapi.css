@@ -147,7 +147,7 @@
       background var(--kapi-dur-fast);
   }
   .kapi-checkcard--on {
-    border-color: var(--kapi-primary);
+    border-color: var(--kapi-primary-ink);
     background: var(--kapi-primary-soft);
   }
   .kapi-checkcard__t {
@@ -178,7 +178,7 @@
   }
   .kapi-upload:hover,
   .kapi-upload.is-over {
-    border-color: var(--kapi-primary);
+    border-color: var(--kapi-primary-ink);
     background: var(--kapi-primary-soft);
   }
   .kapi-upload__ico {
@@ -1807,7 +1807,7 @@
     height: 34px;
     border-radius: var(--kapi-radius-ctl-sm);
     background: var(--kapi-primary-soft);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
   }
   .kapi-optrich__t {
     font-weight: 800;

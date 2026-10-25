@@ -170,9 +170,9 @@ repo; pasaba antes de empezar esta feature.
   - Bug 1: `KapiuaraContextMenu.tsx:118` usa `estimateMenuHeight(items)`, función pura
     exportada en `menuButtonLogic.ts` con constante por tipo de ítem (ítem 40,
     separador 9 = 1px + 2×4px, header 26, padding 14). El alto del header es una
-    aproximación declarada: el `line-height` no está en el CSS. Es un *estimate* y
+    aproximación declarada: el `line-height` no está en el CSS. Es un _estimate_ y
     `usePlacement` re-mide igual, así que la aproximación es aceptable acá.
-  - Bug 2: `key={it.label}` → `` key={`m${i}`} `` (`:155`), al estilo de `s${i}`/`h${i}`.
+  - Bug 2: `key={it.label}` → ``key={`m${i}`}`` (`:155`), al estilo de `s${i}`/`h${i}`.
     `KapiuaraMenuItem` no tiene `id`, así que no había clave estable que preferir.
   - Bug 3: `photoFlyStyle` recibe `thumbRadius` (default `PHOTO_PILL_RADIUS` = 999) y
     sigue sin tocar el DOM; el componente lee el radio computado al abrir.
@@ -320,14 +320,14 @@ el commit de baselines para que viaje con T5, que es el que cambia los píxeles,
 verificó corriendo `test:visual` en ese punto exacto: **67 passed sin T6 en el árbol**, lo
 que confirma además que T6 no mueve un píxel en estado estable.
 
-| PR | Rama | Base | Presupuesto |
-|----|------|------|-------------|
-| #33 | `feat/docs-sync` | `main` | 306 / 400 |
-| #34 | `feat/a11y-focus-escape` | `feat/docs-sync` | 202 / 400 |
-| #35 | `fix/contextmenu-photoview` | `feat/a11y-focus-escape` | 237 / 400 |
-| #36 | `refactor/motion-tokens` | `fix/contextmenu-photoview` | 46 / 400 |
-| #37 | `feat/scroll-area` | `refactor/motion-tokens` | **1050** ⚠️ |
-| #38 | `feat/overlay-exit` | `feat/scroll-area` | **511** ⚠️ |
+| PR  | Rama                        | Base                        | Presupuesto |
+| --- | --------------------------- | --------------------------- | ----------- |
+| #33 | `feat/docs-sync`            | `main`                      | 306 / 400   |
+| #34 | `feat/a11y-focus-escape`    | `feat/docs-sync`            | 202 / 400   |
+| #35 | `fix/contextmenu-photoview` | `feat/a11y-focus-escape`    | 237 / 400   |
+| #36 | `refactor/motion-tokens`    | `fix/contextmenu-photoview` | 46 / 400    |
+| #37 | `feat/scroll-area`          | `refactor/motion-tokens`    | **1050** ⚠️ |
+| #38 | `feat/overlay-exit`         | `feat/scroll-area`          | **511** ⚠️  |
 
 Los diffs de GitHub coinciden exactamente con la medición local en los 6: ninguno está
 contaminado con trabajo de otro slice.

@@ -5,6 +5,7 @@
 **TDD:** off (demo/design-system; se valida con `pnpm check` + QA headless en localhost:5174). Runner: vitest.
 
 ## Hallazgos del audit (2026-10-16)
+
 - Tokens compartidos `--kapiuara-ease`, `--kapiuara-dur-fast/base/slow` existen (suave.css:21-24) pero se usan en **4 lugares**; ~35 sitios tienen duración/curva hardcodeadas (3 cubic-bezier distintos repetidos). `--kapiuara-dur-slow` sin uso.
 - Offcanvas tiene tokens PROPIOS (`--kapiuara-offc-ease`, `--kapiuara-offc-dur-in/out`).
 - ContextPanel no anima al abrir: la transición está solo en `.is-collapsed` (navigation.css:468-473); al desplegar cae al base sin transición → salta. Fix: transición en `.kapiuara-ctxpanel` base + mantener contenido montado (opacity) como hace KapiuaraContextSlot.
@@ -14,6 +15,7 @@
 - Hook-point del switch: `data-motion="reduced"` en `.kapiuara-suave` (KapiuaraShell.tsx:55-59) vía `useKapiuaraThemeState` (hooks/useKapiuaraTheme.ts), con MOTION_KEY persistido; catch-all CSS que apaga todo; OR con el `prefers-reduced-motion` del SO; paths JS (KapiuaraModal.tsx:43-45, KapiuaraPhotoView.tsx:96-98) leen el atributo.
 
 ## Tareas
+
 - [x] T1 — Backbone (HECHO, verificado headless). `motion: auto|reduced` en useKapiuaraThemeState + MOTION_KEY persistido; `data-motion="reduced"` en el root (KapiuaraShell); regla CSS única al tope de suave.css que apaga toda animación/transición (via `@media prefers-reduced-motion` del SO + `[data-motion="reduced"]` in-app), `!important` → de paso mata el bug de especificidad de PhotoView/ShapeSheet; toggle "Movimiento" (Automático/Reducido) en ConfigDemo; `KapiuaraMotion` exportado en el barrel. 561 tests verdes. QA: data-motion null→reduced→null y transición 0.15s→1e-05s→0.15s. PENDIENTE menor: que los paths JS (KapiuaraModal grow, KapiuaraPhotoView FLIP) lean el flag para saltarse el setup (hoy la CSS igual los hace instantáneos, así que es sólo ahorro de trabajo, no visual).
 - [x] T2 — Unificar tokens (HECHO, verificado headless: fast=0.15s base=0.28s slow=0.4s ease=cubic-bezier(0.4,0,0.2,1) resuelven en `.kapiuara-suave`):
   - [x] Tanda 1 — EASES: las 3 cubic-bezier custom `(0.2,0.8,0.2,1)`/`(0.16,0.84,0.44,1)`/`(0.2,0.84,0.4,1)` → `var(--kapiuara-ease)` en los 6 archivos (sd modo literal). Queda sólo la definición de `--kapiuara-ease`. Check verde, 561 tests.
@@ -25,25 +27,30 @@
 - [x] T5 — exit animations de los overlays que hoy desmontan sin salida. HECHO (PR #38, commit `02e9ed9`). Un solo helper, `useExitPresence(open, ref)`, con su lógica pura en `exitPresenceLogic.ts`. La espera sale del CSS computado reusando `maxTransitionMs`, termina en el `animationend`/`transitionend` del propio elemento y deja el timer de red. Con salida: Modal, Confirm, SplitModal, Popover y AccountMenu. **Cero tests existentes tocados**, porque si no hay animación que esperar o hay reduced-motion cierra en el mismo commit. Quedan sin salida a propósito los diálogos imperativos (`KapiuaraDialogHost` desmonta apenas se resuelve el store) y `LoadingDialog`, que es bloqueante.
 
 ## Bugs del motor encontrados y arreglados
+
 - [x] useSlidingIndicator: el indicador deslizante "bajaba desde el ítem viejo" al reaparecer. Causa: cuando el activo se iba de una lista (pasa a otra sección), `measure()` sacaba `is-visible` pero conservaba `is-ready` + la posición vieja; al volver, animaba el traslado desde ahí. Fix: al ocultar (`el` null) sacar también `is-ready` → la próxima aparición coloca el indicador de una (snap) en el ítem nuevo. Beneficia rail/tabs/panel (motor compartido). Verificado headless con los pasos de Nico (portal: Te toca a vos → Administrativo → Todos mis trámites): sección1 queda `is-ready:false` al perder el activo y reaparece en 117px sin deslizar. Check verde.
 
 ## Infra: dev server HMR roto (2026-10-16)
+
 - SÍNTOMA: Nico reportaba que el select no mostraba el valor elegido y que un dropdown abría "en el lugar equivocado" (detached, arriba). En server limpio headless NINGUNO reproduce: elegir Arquitectura → trigger muestra "Arquitectura"; 2do select abre su menú con dx=0, gapY=6 bajo su disparador. El componente KapiuaraSelect está bien.
 - CAUSA REAL: había DOS `pnpm dev` corriendo a la vez; el HMR quedó congelado (último update 05:23am) y Vite caía en silencio entre 5173/5174 (sin `server.port`). La pestaña de Nico (5174) estaba atada al server podrido → renderizaba JS/CSS viejo e inconsistente.
 - FIX: maté los duplicados, dejé UN solo server, y fijé el demo a `server: { port: 5174, strictPort: true }` (vite.demo.config.ts) → un segundo `pnpm dev` ahora falla fuerte en vez de forkear y pisar el HMR. Nico: UN hard reload de localhost:5174.
 
 ## Bug del motor: slide entre listas distintas (2026-10-16)
+
 - SÍNTOMA: al cambiar de categoría en el rail (ej. Navegación → Fundamentos) la lista del panel lateral se reemplaza y el indicador DESLIZABA desde la posición vieja hasta el nuevo activo, en vez de aparecer de una.
 - CAUSA: `useSlidingIndicator` conservaba `is-ready` al cambiar `children` (deps), así que el cambio de transform se animaba aunque la lista fuera otra. El fix anterior solo cubría "el activo se va de la lista" (findActive null).
 - FIX: `prevActiveRef` guarda el último nodo activo. En `measure`, si el nodo previo existe y quedó `!isConnected` (la lista se reemplazó), se saca `is-ready` → snap. Si sigue montado (misma lista, el activo se movió) → se mantiene → slide. Verificado headless (MutationObserver, reduced-motion off): categoría = is-ready off→transform→on (snap); within-list = is-ready on durante el cambio (slide). 577 tests verdes.
 
 ## Jerarquía de z-index (2026-10-16)
+
 - Escala de tokens en suave.css: `--kapiuara-z-sticky(100)/drawer(500)/modal(1000)/dropdown(1500)/popover(1800)/toast(2000)/tooltip(2100)`. OJO: **dropdown va ARRIBA del modal** (un select/menú dentro de un modal legacy tiene que verse); al principio estaba al revés y se corrigió.
 - [x] REMAPEO COMPLETO (2026-10-16): los 26 overlays globales migrados al token (25 CSS + 1 inline en KapiuaraAccountMenu.tsx). Bandas: sticky = pageheader/bulkbar/unsavedbar/fab; drawer = ctxslot (+backdrop/reopen con `-1`/`-2`) y off-overlay legacy; modal = modal-overlay legacy + loading/tour/photo con offsets `+5/+10/+20`; dropdown = select, autocomplete, `.kapiuara-menu`, `.kapiuara-pop`, datepicker, ctxmenu-backdrop, account-backdrop (ctxmenu y account panel en `+1`); toast = toasts; tooltip = tip-bubble/tip-hover/rail-tip. Los z-index LOCALES (0-4: celdas de tabla, píldoras de rail/tabs/segmented, grips de resize, número del wizard) NO se tocaron.
 - Verificado headless en server FRESCO (el HMR viejo daba valores stale — gotcha del repo): toasts 2000, tip 2100, ctxmenu/acct 1501, photo 1020, loading 1005, tour 1010, select/autocomplete 1500, modal 1000, fab 100. Relaciones OK: select>modal, toast>modal, tooltip>menús. `pnpm check` verde (581 tests).
 - CAMBIOS DE COMPORTAMIENTO (intencionales, mejoras): toasts pasan de 80 (enterrados bajo casi todo) a 2000 (visibles sobre modales); tooltips de 1000 (bajo el select 9999) a 2100 (arriba de todo). Casos de regresión sólo si dos overlays raros coexisten (photo vs ctxmenu, account vs modal legacy) → improbables.
 
 ## QA backlog de la ráfaga de Nico (fuera de movimiento, pendiente)
+
 - [x] KapiuaraUnsavedBar: el footer quedó "gigante" vs la app real. HECHO (PR #36, commit `bbc7a23`): sus `KapiuaraButton` (y los de `KapiuaraBulkBar`) pasan a `size="sm"`, que era la causa del alto. **Ojo:** el cambio no aparece en ninguna captura del catálogo, así que no queda cubierto por la regresión visual; confirmar en pantalla.
 - [x] useUnsavedGuard: demo con nav interna cableada. NO es bug del hook: `beforeunload` sólo cubre recarga/cierre de pestaña; la nav interna la cablea la app con `await confirmLeave()` (la librería no intercepta un router arbitrario). El rail del playground es nav global y no pasa por el guard → no frena. FIX: mini-rail de secciones en el demo cuya navegación pasa por `goTo`→`confirmLeave`; verificado headless (nav limpia pasa sin alerta, con cambios abre el confirm, Quedarme se queda, Descartar navega). 581 tests. Commit 3499020.
 - [x] KapiuaraAccessCard: confirmar en pixeles si se ve "más oscura" (por CSS es --kapiuara-card blanco). **CONFIRMADO Y RESUELTO (2026-10-24).** Medido sobre la baseline que ya existía, `visual/__screenshots__/light-layout-external-nav.png`: se localizó la card por su borde (`--kapi-border` #e7e3f4, filas y=724 y y=784) y su interior es **83,2% #ffffff puro** (el resto es antialiasing de texto). O sea que el fondo siempre fue blanco, como decía el CSS. **La percepción tenía otra causa:** `.kapi-accesscard` nunca seteaba `box-shadow`, así que era una card blanca **plana** al lado de `.kapi-card`, que sí tiene `--kapi-shadow-card` — no se veía más oscura, se veía hundida. Y el CSS ya declaraba `box-shadow` en su `transition` sin que nada lo seteara nunca: código muerto que delataba la intención original. Fix: `.kapi-accesscard:hover` toma la misma elevación que `.kapi-card--interactive` (`--kapi-shadow-card-hover`) y el mismo `translateY(-2px)`, con `transform` sumado a la transición. Decisión de diseño reversible en una línea si no gusta.
@@ -52,6 +59,7 @@
 - [x] Pantalla /flujos/acta: la tabla no matchea los cambios de la app real de trámites (revisar). **CERRADO por decisión del usuario (2026-10-24)**, textual: _"lo de acta man es una demo no debe ser anda raro sol oes demo de como se veria pero n oalgo real en si"_. La premisa del ítem era comparar contra la app real de trámites, y la pantalla no pretende espejarla: es una demo de cómo se vería. Se verificó que no hubiera un defecto aparte de la comparación: `ActaDemo.tsx` renderiza, está cubierta por la baseline `light-flujos-acta.png` y pasa la regresión visual.
 
 ## Hecho hoy (antes de esta feature)
+
 - Sombra sticky: solo la última columna fija la dibuja (is-sticky-last). 561 tests.
 - Tabla "llenar alto": 20 filas con paginado real, sin vacío.
 - KapiuaraAnnotation: `cursor: help` en hover (en vez del I-beam de texto).
@@ -65,13 +73,13 @@ SO), pero los `transform` de `:hover`/`:active` no lo cumplían: el gate global 
 
 Estado que se encontró (nomenclatura nueva, prefijo `kapi`):
 
-| lift / press | cobertura previa |
-| --- | --- |
-| `.kapi-btn:hover`, `.kapi-fab:hover` (`translateY(-1px)`) | sólo el disparador del SO |
-| `.kapi-btn:active`, `.kapi-qa:active`, `.kapi-fab:active` (`scale(.95)`) | sólo el disparador del SO |
-| `.kapi-rail__item:active` (`scale(.95)`) | sólo el SO, en un `@media` local de `KapiRail.css` |
-| `.kapi-fab-main:active` (`scale(.93)`) | **ninguna** |
-| `.kapi-stepper__btn:active` (`scale(.95)`) | **ninguna** |
+| lift / press                                                             | cobertura previa                                   |
+| ------------------------------------------------------------------------ | -------------------------------------------------- |
+| `.kapi-btn:hover`, `.kapi-fab:hover` (`translateY(-1px)`)                | sólo el disparador del SO                          |
+| `.kapi-btn:active`, `.kapi-qa:active`, `.kapi-fab:active` (`scale(.95)`) | sólo el disparador del SO                          |
+| `.kapi-rail__item:active` (`scale(.95)`)                                 | sólo el SO, en un `@media` local de `KapiRail.css` |
+| `.kapi-fab-main:active` (`scale(.93)`)                                   | **ninguna**                                        |
+| `.kapi-stepper__btn:active` (`scale(.95)`)                               | **ninguna**                                        |
 
 Ahora los 10 selectores (los de arriba, `.kapi-card--interactive:hover` y `.kapi-accesscard:hover`) viven en las **dos**
 listas del gate del tope de `kapi.css`, que es su hogar documentado, y se apagan con
