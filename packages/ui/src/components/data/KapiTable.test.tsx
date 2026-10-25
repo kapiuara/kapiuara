@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -325,3 +325,58 @@ async function captureCsv(ui: Parameters<typeof renderKapi>[0]): Promise<string>
     URL.revokeObjectURL = original.revoke;
   }
 }
+
+/*
+ * Accesibilidad de la tabla que jsdom sí puede verificar. El contraste no va acá a propósito:
+ * `src/test/axe.ts` desactiva esa regla porque jsdom no resuelve colores; eso lo cubre
+ * `visual/a11y.spec.ts`, que corre en Chromium real.
+ */
+describe("accesibilidad estructural", () => {
+  const resizeHandleOf = (container: HTMLElement, key: string) =>
+    container.querySelector<HTMLElement>(`.kapi-colresize[data-col="${key}"]`)!;
+
+  it("el separador publica el ancho declarado de la columna", () => {
+    // `aria-valuemin` sin `aria-valuenow` deja un splitter enfocable sin valor (axe: aria-required-attr).
+    const withWidth = [{ key: "name" as const, label: "Nombre", width: 240 }, columns[1]!];
+    const { container } = renderKapi(<KapiTable columns={withWidth} rows={rows} resizableColumns />);
+    const handle = resizeHandleOf(container, "name");
+    expect(handle).toHaveAttribute("aria-valuemin", "60");
+    expect(handle).toHaveAttribute("aria-valuenow", "240");
+  });
+
+  it("sin ancho declarado cae al mínimo, que es relleno y no el ancho real", () => {
+    /* jsdom no hace layout, así que `getBoundingClientRect()` devuelve 0 y la medición se descarta:
+       es exactamente el estado del primer pintado en un navegador. El valor publicado es el mínimo,
+       no un ancho; lo que se pinea acá es que el atributo nunca falte. */
+    const { container } = renderKapi(<KapiTable columns={columns} rows={rows} resizableColumns />);
+    expect(resizeHandleOf(container, "name")).toHaveAttribute("aria-valuenow", "60");
+  });
+
+  it("al enfocar el tirador mide el ancho real del th y lo publica", () => {
+    /* El camino que recorre el navegador y jsdom no: se simula el layout sobre el `th` y se enfoca
+       el tirador, que es cuando un lector va a leer el valor. Sin la medición esto queda en 60. */
+    const { container } = renderKapi(<KapiTable columns={columns} rows={rows} resizableColumns />);
+    const handle = resizeHandleOf(container, "name");
+    vi.spyOn(handle.parentElement!, "getBoundingClientRect").mockReturnValue({ width: 312 } as DOMRect);
+
+    fireEvent.focus(handle);
+
+    expect(handle).toHaveAttribute("aria-valuenow", "312");
+  });
+
+  it("la cabecera de la columna de expandir tiene texto para lectores de pantalla", () => {
+    const { container } = renderKapi(
+      <KapiTable columns={columns} rows={rows} renderSubComponent={(r) => <p>{r.city}</p>} />
+    );
+    const head = container.querySelector("thead th.kapi-expandcol");
+    expect(head).not.toBeNull();
+    expect(head).toHaveTextContent("Expandir");
+    expect(head!.querySelector(".kapi-sr-only")).not.toBeNull();
+  });
+
+  it("la región con scroll de la tabla es alcanzable por teclado", () => {
+    // Siempre recorta (maxHeight por defecto), así que sin tabIndex un teclado no puede recorrerla.
+    const { container } = renderKapi(<KapiTable columns={columns} rows={rows} />);
+    expect(container.querySelector(".kapi-tablewrap")).toHaveAttribute("tabindex", "0");
+  });
+});

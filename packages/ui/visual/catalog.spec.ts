@@ -1,7 +1,6 @@
-import { expect, test, type Page } from "@playwright/test";
-import { READY_TEXT, readCatalogRoutes, type CatalogRoute } from "./catalogRoutes";
-
-type Theme = "light" | "dark";
+import { expect, test } from "@playwright/test";
+import { readCatalogRoutes, type CatalogRoute } from "./catalogRoutes";
+import { openRoute } from "./openRoute";
 
 const ROUTES = readCatalogRoutes();
 
@@ -12,32 +11,6 @@ const DARK_ROUTES: CatalogRoute[] = [
   { group: "overlays", section: "dialogos" },
   { group: "feedback", section: "toasts-alertas" }
 ];
-
-/** Reloj fijo: fechas y cuentas regresivas del demo salen iguales en cada corrida. */
-const FIXED_NOW = new Date("2026-01-15T12:00:00Z");
-
-/**
- * Abre una ruta del catálogo en un estado determinista: tema y movimiento reducido vía las claves
- * de localStorage de useKapiThemeState (`kapi:theme`, `kapi:motion`), reloj fijo y fuentes cargadas.
- */
-const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Theme) => {
-  await page.clock.setFixedTime(FIXED_NOW);
-  await page.addInitScript((t) => {
-    localStorage.setItem("kapi:theme", t);
-    localStorage.setItem("kapi:motion", "reduced");
-  }, theme);
-  await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-  await page.goto(`/#/${group}/${section}`);
-  await expect(page.locator(".kapi")).toHaveAttribute("data-theme", theme);
-  await page.locator("main.kapi-content").waitFor();
-  const ready = READY_TEXT[`${group}/${section}`];
-  if (ready) await page.locator("main.kapi-content").getByText(ready).first().waitFor();
-  // Fuentes listas y dos frames: los indicadores deslizantes se re-miden solos al cargar la fuente.
-  await page.evaluate(async () => {
-    await document.fonts.ready;
-    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
-  });
-};
 
 for (const route of ROUTES) {
   test(`light · ${route.group}/${route.section}`, async ({ page }) => {

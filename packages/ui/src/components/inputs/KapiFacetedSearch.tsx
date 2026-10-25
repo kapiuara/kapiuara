@@ -24,6 +24,9 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 export type KapiFacetedSearchLabels = {
   /** Nombre accesible del campo. */
   input: string;
+  /** Nombre accesible de la región `role="search"`. Dos búsquedas en la misma página son
+   *  indistinguibles sin él; `aria-label` del consumidor lo pisa. */
+  region: string;
   placeholder: string;
   /** "Buscar “texto”" en el desplegable. */
   searchFor: string;
@@ -40,6 +43,7 @@ export type KapiFacetedSearchLabels = {
 
 export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   input: "Buscar o filtrar",
+  region: "Búsqueda",
   placeholder: "Buscar o filtrar…",
   searchFor: "Buscar",
   pickValue: "elegir valor…",
@@ -81,6 +85,7 @@ export function KapiFacetedSearch({
   labels,
   className,
   onMouseDown,
+  "aria-label": ariaLabel,
   ...rest
 }: KapiFacetedSearchProps) {
   const tx = useLabels("facetedSearch", DEFAULT_FACETED_SEARCH_LABELS, labels);
@@ -190,6 +195,7 @@ export function KapiFacetedSearch({
       ref={barRef}
       className={joinClasses("kapi-facets", className)}
       role="search"
+      aria-label={ariaLabel ?? tx.region}
       onMouseDown={(e) => {
         onMouseDown?.(e);
         if (e.defaultPrevented) return;

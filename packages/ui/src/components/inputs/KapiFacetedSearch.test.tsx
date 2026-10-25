@@ -187,3 +187,16 @@ describe("KapiFacetedSearch (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("nombre accesible de la región", () => {
+  it("nombra la región role=search por defecto", () => {
+    // Sin nombre, dos búsquedas en la misma página son indistinguibles (axe: landmark-unique).
+    renderKapi(<KapiFacetedSearch facets={[]} chips={[]} onText={() => {}} />);
+    expect(screen.getByRole("search")).toHaveAccessibleName("Búsqueda");
+  });
+
+  it("el aria-label del consumidor gana", () => {
+    renderKapi(<KapiFacetedSearch facets={[]} chips={[]} onText={() => {}} aria-label="Filtrar trámites" />);
+    expect(screen.getByRole("search")).toHaveAccessibleName("Filtrar trámites");
+  });
+});
