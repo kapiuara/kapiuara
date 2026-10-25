@@ -4,7 +4,7 @@ Design system extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vit
 CSS nativo propio scopeado bajo `.kapi` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
-> Paquete privado del monorepo `kapiuara`. Todavía no se publica: es `private: true` y no hay nada publicado en el scope `@kapiuara` de npm. Ver `BRANDING.md` en la raíz del repo.
+> Publicado en npm como `@kapiuara/ui` (`0.1.0`, público): `npm i @kapiuara/ui`. El repo sigue siendo privado y el tarball lleva sólo `dist`. Ver `BRANDING.md` en la raíz del repo.
 
 ## Comandos
 

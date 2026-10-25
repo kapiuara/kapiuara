@@ -2,7 +2,7 @@
 
 Monorepo pnpm con los paquetes compartidos del ecosistema.
 
-> La marca es `kapiuara`. Su significado, las fuentes y la evidencia de disponibilidad están en `BRANDING.md`. Los paquetes siguen `private: true`: todavía no hay nada publicado (el scope `@kapiuara` en npm ya existe).
+> La marca es `kapiuara`. Su significado, las fuentes y la evidencia de disponibilidad están en `BRANDING.md`. `@kapiuara/ui` está publicado en npm (`0.1.0`, público); `@kapiuara/access` y `@kapiuara/tokens` siguen `private: true`.
 
 ## Paquetes
 
