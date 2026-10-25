@@ -61,6 +61,11 @@ export function KapiAvatar({
 }: KapiAvatarProps) {
   const role =
     color === "auto" ? (AVATAR_ROLES[colorIndexFrom(name, AVATAR_ROLES.length)] ?? "neutral") : color;
+  /* `role="img"` saca el texto del árbol de accesibilidad: sin rótulo, las iniciales se ven pero
+     no se leen y axe lo marca como imagen sin alternativa (`role-img-alt`, seria). El mejor rótulo
+     es el nombre completo; si no hay, las iniciales que se muestran; y si no hay nada que decir, el
+     avatar no se declara imagen y su texto se lee como texto. */
+  const label = name || initials || "";
   const px = typeof size === "number" ? size : undefined;
   const sizeStyle: CSSProperties | undefined =
     px === undefined ? style : { width: px, height: px, fontSize: Math.round(px * 0.38), ...style };
@@ -68,8 +73,8 @@ export function KapiAvatar({
     <span
       className={avatarClasses({ size, role, className })}
       style={sizeStyle}
-      role={src ? undefined : "img"}
-      aria-label={src ? undefined : name || undefined}
+      role={src || !label ? undefined : "img"}
+      aria-label={src || !label ? undefined : label}
       {...rest}
     >
       {src ? <img src={src} alt={name} /> : (initials ?? initialsFrom(name))}
