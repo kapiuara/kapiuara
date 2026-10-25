@@ -2,6 +2,7 @@
   "name": "@kapiuara/tokens",
   "private": true,
   "version": "0.1.0",
+  "license": "UNLICENSED",
   "description": "Semilla de design tokens compartidos (TS + CSS).",
   "type": "module",
   "sideEffects": false,
