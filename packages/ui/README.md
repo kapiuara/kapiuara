@@ -4,7 +4,17 @@ Design system extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vit
 CSS nativo propio scopeado bajo `.kapi` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
-> Publicado en npm como `@kapiuara/ui` (`0.1.0`, público): `npm i @kapiuara/ui`. El repo sigue siendo privado y el tarball lleva sólo `dist`. Ver `BRANDING.md` en la raíz del repo.
+> Publicado en npm como `@kapiuara/ui`, público. El repo sigue siendo privado y el tarball lleva sólo
+> `dist`. Ver `BRANDING.md` en la raíz del repo.
+>
+> ```sh
+> pnpm add @kapiuara/ui react react-dom lucide-react
+> ```
+>
+> **Cero dependencias de runtime:** los cuatro paquetes de arriba son `peerDependencies`, así que la
+> app controla sus versiones y nunca termina con dos copias de React ni de los íconos.
+> `lucide-react` es obligatoria (la usan 45 archivos de la librería);
+> `@fontsource-variable/nunito` es opcional, y sin ella `--kapi-font` cae a `system-ui`.
 
 ## Comandos
 
