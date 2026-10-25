@@ -230,7 +230,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "tramites", label: "Trámites · listado" },
       { id: "tramite", label: "Trámites · detalle" },
       { id: "docente", label: "Docente · mi panel" },
-      { id: "acta", label: "Acta de examen" }
+      { id: "acta", label: "Acta de examen" },
+      { id: "inscripcion", label: "Inscripción · aspirante" }
     ]
   }
 ];
