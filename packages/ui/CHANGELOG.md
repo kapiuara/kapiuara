@@ -1,6 +1,18 @@
 # Changelog — @kapiuara/ui
 
-## Unreleased
+## 0.3.0 — Tres rupturas de nombres y dependencias, antes del primer consumidor
+
+Normalización de la API pública mientras todavía es gratis: la librería tiene un solo consumidor y
+sigue en pre-1.0. Las tres rupturas van juntas para que la migración sea un solo paso.
+
+Qué hay que hacer al actualizar:
+
+```sh
+pnpm add @kapiuara/ui react react-dom lucide-react
+```
+
+Y migrar los nombres de las tres secciones de abajo. No hay alias deprecados a propósito:
+TypeScript marca cada uso.
 
 ### Breaking: `lucide-react` pasa a `peerDependency`
 
