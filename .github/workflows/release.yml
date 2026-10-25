@@ -1,12 +1,15 @@
 name: Release
 
-# Publica `@kapiuara/ui` en npm al empujar un tag `ui-vX.Y.Z`. El tag es la ÚNICA forma de disparar
-# un release: así la versión que sale del registro es siempre un commit nombrado en git, y no "lo que
-# había en la máquina de alguien". El prefijo `ui-` existe porque el monorepo tiene tres paquetes y
-# sólo éste se publica; el día que se publique otro, lleva su propio prefijo y su propio workflow.
+# Publica un paquete del monorepo en npm al empujar un tag `<paquete>-vX.Y.Z`. El tag es la ÚNICA
+# forma de disparar un release: así la versión que sale del registro es siempre un commit nombrado
+# en git, y no "lo que había en la máquina de alguien".
 #
-# Para cortar un release: subir la versión en `packages/ui/package.json` con su commit
-# (`chore(ui): preparar … para publicar`), mergear, y recién entonces taggear ese commit:
+# El nombre del paquete sale del propio tag: `ui-v0.3.0` publica `packages/ui` como `@kapiuara/ui`,
+# y `tokens-v0.1.0` publica `packages/tokens`. Para sumar un paquete, se agrega su patrón al
+# trigger de abajo y nada más; el resto del workflow ya es genérico.
+#
+# Para cortar un release: subir la versión en el `package.json` del paquete con su commit
+# (`chore(<paquete>): preparar … para publicar`), mergear, y recién entonces taggear ese commit:
 #   git tag ui-v0.3.0 && git push origin ui-v0.3.0
 #
 # Requisito: el secret `NPM_TOKEN` del repo, un token de publicación de npm con permiso sobre el
@@ -15,6 +18,7 @@ on:
   push:
     tags:
       - "ui-v*"
+      - "tokens-v*"
 
 # Sólo lectura del repo: lo único que este workflow escribe está en npm, con NPM_TOKEN.
 permissions:
@@ -39,14 +43,31 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
+      # El tag manda: `<paquete>-v<versión>`. Se parte una sola vez y de acá salen los dos guards y
+      # el publish, así que no hay forma de que un paso mire un paquete y otro paso mire otro.
+      - name: Leer el paquete y la versión del tag
+        id: target
+        run: |
+          pkg="${GITHUB_REF_NAME%%-v*}"
+          version="${GITHUB_REF_NAME#*-v}"
+          if [ ! -f "packages/$pkg/package.json" ]; then
+            echo "::error::el tag nombra el paquete '$pkg' y no existe packages/$pkg/package.json"
+            exit 1
+          fi
+          echo "pkg=$pkg" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "paquete: $pkg · versión del tag: $version"
+
       # Guard 1. El error que este workflow existe para evitar: taggear una versión distinta de la
       # que dice el paquete. Publicado es inmutable, así que equivocarse acá quema el número.
       - name: El tag coincide con la versión del paquete
+        env:
+          PKG: ${{ steps.target.outputs.pkg }}
+          TAG_VERSION: ${{ steps.target.outputs.version }}
         run: |
-          tag_version="${GITHUB_REF_NAME#ui-v}"
-          pkg_version="$(node -p "require('./packages/ui/package.json').version")"
-          if [ "$tag_version" != "$pkg_version" ]; then
-            echo "::error::el tag dice $tag_version y packages/ui/package.json dice $pkg_version"
+          pkg_version="$(node -p "require('./packages/$PKG/package.json').version")"
+          if [ "$TAG_VERSION" != "$pkg_version" ]; then
+            echo "::error::el tag dice $TAG_VERSION y packages/$PKG/package.json dice $pkg_version"
             exit 1
           fi
           echo "versión a publicar: $pkg_version"
@@ -56,28 +77,31 @@ jobs:
       # duplicados igual; esto es para que el error sea legible. Cualquier respuesta que no sea
       # 404 ni 200 falla cerrado: si no se puede saber, no se publica.
       - name: La versión no está publicada todavía
+        env:
+          PKG: ${{ steps.target.outputs.pkg }}
+          VERSION: ${{ steps.target.outputs.version }}
         run: |
-          version="${GITHUB_REF_NAME#ui-v}"
           code="$(curl -sS -o /dev/null -w '%{http_code}' \
-            "https://registry.npmjs.org/@kapiuara%2Fui/$version")"
+            "https://registry.npmjs.org/@kapiuara%2F$PKG/$VERSION")"
           case "$code" in
-            404) echo "$version está libre en el registro" ;;
-            200) echo "::error::@kapiuara/ui@$version ya está publicada; las versiones son inmutables"; exit 1 ;;
-            *)   echo "::error::el registro contestó HTTP $code; no se puede saber si $version existe"; exit 1 ;;
+            404) echo "@kapiuara/$PKG@$VERSION está libre en el registro" ;;
+            200) echo "::error::@kapiuara/$PKG@$VERSION ya está publicada; las versiones son inmutables"; exit 1 ;;
+            *)   echo "::error::el registro contestó HTTP $code; no se puede saber si existe"; exit 1 ;;
           esac
 
-      # El gate completo antes de publicar: un release no sale en rojo. La regresión visual no corre
-      # acá (necesita la imagen de Playwright y ya corrió en `ci.yml` sobre este mismo commit al
-      # pasar por main); lo que se taggea es un commit de main, no una rama suelta.
+      # El gate completo antes de publicar: un release no sale en rojo. Corre sobre los tres
+      # paquetes, no sólo el que se publica, porque comparten tokens y lockfile. La regresión
+      # visual no corre acá (necesita la imagen de Playwright y ya corrió en `ci.yml` sobre este
+      # mismo commit al pasar por main); lo que se taggea es un commit de main, no una rama suelta.
       - run: pnpm check
 
       # `pnpm publish` desde el directorio del paquete, NO `pnpm --filter … publish`: la forma
       # filtrada SALTEA en silencio un paquete cuya versión ya existe ("There are no new packages
       # that should be published") y termina en verde sin publicar nada, que es justo el fallo que
-      # un release no puede tener. El `prepublishOnly` del paquete construye el `dist` acá.
+      # un release no puede tener. El `prepublishOnly` del paquete construye su `dist` acá.
       # `--no-git-checks` porque el checkout de un tag es un HEAD desacoplado y pnpm, si no,
       # rechaza publicar por no estar en la rama de publicación.
       - run: pnpm publish --no-git-checks
-        working-directory: packages/ui
+        working-directory: packages/${{ steps.target.outputs.pkg }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
