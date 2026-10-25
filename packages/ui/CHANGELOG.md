@@ -1,9 +1,52 @@
 # Changelog — @kapiuara/ui
 
-## Unreleased — Breaking (pre-1.0)
+## 0.2.0 — Accesibilidad: contraste AA y controles alcanzables
+
+Primera versión con el gate de contraste puesto. Los tokens de texto se movieron para llegar al
+4.5:1 de AA, así que **el texto secundario cambia de color en todos los consumidores**: no rompe la
+API, pero se ve.
+
+### Tokens de texto a AA
+
+- Claro: `--kapi-ink-3` `#6b688a` → `#585577`, `--kapi-muted` `#8b88a3` → `#5f5c7e`,
+  `--kapi-muted-2` `#9a97b3` → `#666385`, `--kapi-neutral` `#6b688a` → `#666385`. La rampa queda
+  monótona y cada valor se midió contra el PEOR fondo donde aparece, no contra el blanco.
+- Oscuro: `--kapi-muted` `#9a95b5` → `#a29dbd`, `--kapi-muted-2` `#807b9c` → `#9c97b8`.
+- 12 reglas que usaban `--kapi-primary` crudo como color de texto sobre un fondo soft pasan a
+  `--kapi-primary-ink`, que es la tinta que ese fondo tiene designada. Ojo con el prefijo
+  compartido: `--kapi-primary-fg` NO es la pareja de `--kapi-primary-bg`, y juntarlos daba 1.18:1.
+
+### Agregado
+
+- Primitiva `.kapi-sr-only` para texto sólo de lectores de pantalla. Recorta a 1px en vez de
+  `display: none`, que lo sacaría también del árbol de accesibilidad.
+- `labels.region` en `KapiTable` (lo reenvía al filtro sin renombrarlo), `KapiTableFilter` y
+  `KapiFacetedSearch`, para nombrar su región `role="search"`. Dos tablas filtrables en la misma
+  página necesitan nombres distintos para que sus regiones se distingan.
+
+### Arreglado
+
+- `main.kapi-content` y `.kapi-tablewrap` son alcanzables por teclado (`tabIndex={0}`): una región
+  que scrollea sin nada enfocable adentro dejaba a un teclado sin forma de recorrerla (WCAG 2.1.1).
+  El costo es una parada de tabulación por página, que además sirve de destino de salto.
+- Las cabeceras de las columnas de acciones y de expansión de `KapiTable` tienen nombre accesible.
+- El `aria-valuenow` de los tiradores de redimensionado informa el ancho medido cuando la columna
+  no tiene uno fijado, en vez del mínimo.
+
+### Interno
+
+- `visual/a11y.spec.ts`: corre axe con `color-contrast` ACTIVADA sobre todas las rutas del catálogo
+  en los dos temas. Es el único lugar del pipeline con Chromium real y los estilos aplicados; los
+  tests DOM no pueden medir contraste porque jsdom no resuelve colores computados.
+- `src/publicApi.test.ts` fija la superficie pública del barrel nombre por nombre.
+
+## 0.1.0 — Breaking (pre-1.0)
 
 Normalización de la API pública antes del primer consumidor. Se renombra directamente, sin alias
 deprecados: TypeScript marca cada uso a migrar.
+
+> Todo lo de esta sección se publicó en `0.1.0`. La `0.1.1` sólo agregó el `LICENSE` al tarball y
+> corrigió documentación: no cambió código.
 
 ### Agregado: panel plegado en modo mini
 
