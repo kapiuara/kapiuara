@@ -75,6 +75,21 @@ describe("extractPropsDoc", () => {
     expect(prop(button, "type")).toBeUndefined();
   });
 
+  it("resolves a prop's literal union even when an alias hides it, and nothing else", () => {
+    const doc = docFor({ "index.ts": `export * from "./Button";`, "Button.tsx": BUTTON });
+    const button = component(doc, "KapiButton");
+
+    // `variant` se escribe como `KapiButtonVariant`: el texto no dice los valores, el tipo sí.
+    expect(prop(button, "variant").type).toBe("KapiButtonVariant");
+    expect(prop(button, "variant").literals).toEqual(["default", "primary"]);
+    // Una unión escrita en el lugar da lo mismo.
+    expect(prop(button, "size").literals).toEqual(["sm", "md", "lg"]);
+    // Lo que no es una unión de literales de texto no es una elección.
+    expect(prop(button, "bordered").literals).toBeNull();
+    expect(prop(button, "label").literals).toBeNull();
+    expect(prop(button, "ref").literals).toBeNull();
+  });
+
   it("reads type text, required flag, JSDoc, @default, destructuring default and @deprecated", () => {
     const doc = docFor({ "index.ts": `export * from "./Button";`, "Button.tsx": BUTTON });
     const button = component(doc, "KapiButton");
@@ -82,6 +97,7 @@ describe("extractPropsDoc", () => {
     expect(prop(button, "variant")).toEqual({
       name: "variant",
       type: "KapiButtonVariant",
+      literals: ["default", "primary"],
       required: false,
       default: '"default"',
       description: "Visual style.",

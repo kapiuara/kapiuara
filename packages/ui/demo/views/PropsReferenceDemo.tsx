@@ -1,25 +1,11 @@
 import { useMemo } from "react";
-import { KapiField, KapiSelect, KapiTag, type KapiSelectGroup } from "@kapiuara/ui";
+import { KapiField, KapiSelect, KapiTag } from "@kapiuara/ui";
 import { PROPS_DOC, type ComponentDoc } from "virtual:kapi-props-doc";
 import { DemoPage } from "./DemoPage";
+import { groupByCategory } from "./propsDocLogic";
 import { useHashRoute } from "../useHashRoute";
 
 const DEFAULT_COMPONENT = "KapiButton";
-
-/** `components/inputs/KapiButton.tsx` → `inputs`. */
-const categoryOf = (doc: ComponentDoc) => doc.file.split("/").at(-2) ?? "otros";
-
-/** Picker options grouped by the folder of each component (same grouping as src/components). */
-const groupByCategory = (docs: ComponentDoc[]): KapiSelectGroup[] => {
-  const groups = new Map<string, KapiSelectGroup>();
-  for (const doc of docs) {
-    const label = categoryOf(doc);
-    const group = groups.get(label) ?? { label, options: [] };
-    group.options.push({ value: doc.name, label: doc.name });
-    groups.set(label, group);
-  }
-  return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label));
-};
 
 const PropsTable = ({ doc }: { doc: ComponentDoc }) => (
   <div className="demo-props__scroll">
