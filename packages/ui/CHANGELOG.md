@@ -1,5 +1,28 @@
 # Changelog — @kapiuara/ui
 
+## Unreleased
+
+### Breaking: dos helpers de countdown se renombran en la superficie pública
+
+Siguen la política pre-1.0 de esta librería: se renombra directo, sin alias deprecado, y TypeScript
+marca cada uso a migrar.
+
+| Antes       | Ahora                |
+| ----------- | -------------------- |
+| `describe`  | `describeCountdown`  |
+| `breakdown` | `countdownBreakdown` |
+
+`describe` chocaba con el global del runner de tests: el auto-import de un editor lo ofrecía desde
+`@kapiuara/ui` dentro de un archivo de tests. `breakdown` no decía de qué hablaba. Los nombres
+cambian **sólo en la salida del barril**; dentro de `feedback/` la lógica sigue llamándose igual, y
+`countdownLogic.ts` no se toca.
+
+Los otros siete helpers de countdown (`bucketFor`, `chipText`, `formatClock`, `formatDuration`,
+`parseTarget`, `remainingMs`, `resolveTones`) **no** se tocan: que un helper público lleve o no el
+dominio en el nombre es una decisión de estilo abierta en esta librería, no un defecto. La propia
+convención está mezclada a propósito (`formatDate`, `formatRelativeTime` y `formatFileSize` son
+genéricos y documentados como tales).
+
 ## 0.2.0 — Accesibilidad: contraste AA y controles alcanzables
 
 Primera versión con el gate de contraste puesto. Los tokens de texto se movieron para llegar al
