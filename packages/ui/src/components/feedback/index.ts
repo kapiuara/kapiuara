@@ -25,7 +25,7 @@ export type { KapiFabAction, KapiFabLabels, KapiFabPlacement, KapiFabProps } fro
 export { KapiTour, useKapiTour } from "./KapiTour";
 export type { KapiTourLabels, KapiTourProps } from "./KapiTour";
 export { TOUR_STORAGE_KEY, tourStorageKey } from "./tourLogic";
-export type { TourStep } from "./tourLogic";
+export type { TourStep as KapiTourStep } from "./tourLogic";
 export { KapiProgress } from "./KapiProgress";
 export type { KapiProgressProps, KapiProgressSize } from "./KapiProgress";
 export { circleDash, clampPercent, formatPercent, progressClasses } from "./progressLogic";
