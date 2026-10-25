@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## Unreleased
+## 0.3.1 — Arreglo de accesibilidad en `KapiAvatar`
 
 ### Arreglado: `KapiAvatar` sin `name` era una imagen muda
 
