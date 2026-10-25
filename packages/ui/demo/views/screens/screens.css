@@ -677,3 +677,20 @@
 .kapi .demo-docente__aviso {
   border-left: 3px solid var(--kapi-warning);
 }
+
+/* Inscripción: el grupo de radios se agrupa en un fieldset sin la caja del navegador. */
+.kapi .demo-insc__fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.kapi .demo-insc__fieldset > legend {
+  padding: 0 0 var(--kapi-space-2);
+}
+
+.kapi .demo-insc__checks {
+  display: grid;
+  gap: var(--kapi-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
