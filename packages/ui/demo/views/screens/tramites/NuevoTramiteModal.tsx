@@ -407,10 +407,14 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
             >
               <KapiDatePicker value={f.hasta} onChange={(hasta) => set({ hasta })} />
             </KapiField>
-            <label className="trm-switch trm-form__wide">
-              <KapiSwitch checked={f.conGoce} onChange={(e) => set({ conGoce: e.target.checked })} />
+            <span className="trm-switch trm-form__wide">
+              <KapiSwitch
+                checked={f.conGoce}
+                onChange={(e) => set({ conGoce: e.target.checked })}
+                aria-label="Con goce de haberes"
+              />
               Con goce de haberes
-            </label>
+            </span>
             <KapiTextarea
               fieldClassName="trm-form__wide"
               label="Motivo"

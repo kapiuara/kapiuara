@@ -112,10 +112,14 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
         onSelect={(id) => go(TRAMITES_SECTIONS.detalle, id)}
       />
       {active === "listado" && (
-        <label className="trm-panel__switch">
-          <KapiSwitch checked={simulateError} onChange={(e) => setSimulateError(e.target.checked)} />
+        <span className="trm-panel__switch">
+          <KapiSwitch
+            checked={simulateError}
+            onChange={(e) => setSimulateError(e.target.checked)}
+            aria-label="Simular error de carga"
+          />
           Simular error de carga
-        </label>
+        </span>
       )}
       <div className="scr-ctx__toggle">{ctx.railToggle}</div>
       <KapiPanelHint>
