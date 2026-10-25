@@ -9,9 +9,6 @@ body,
 /* Helpers del playground (usan los tokens del design system). */
 .kapi .demo-doc {
   padding: var(--kapi-space-8) var(--kapi-space-9);
-  display: flex;
-  flex-direction: column;
-  gap: var(--kapi-space-4);
   font-weight: 600;
   font-size: var(--kapi-fs-md);
   color: var(--kapi-ink-2);
