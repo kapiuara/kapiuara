@@ -15,6 +15,7 @@ export function CollapsingHeaderDemo() {
     >
       <div
         ref={setFrame}
+        tabIndex={0}
         style={{
           height: 460,
           overflow: "auto",
