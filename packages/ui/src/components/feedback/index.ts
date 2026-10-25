@@ -51,9 +51,13 @@ export {
   DEFAULT_COUNTDOWN_LABELS,
   DEFAULT_COUNTDOWN_LOCALE,
   bucketFor,
-  breakdown,
+  // Renombrados sólo acá, en la salida: adentro de `feedback/` los nombres cortos se leen bien,
+  // pero como nombres públicos de la librería no dicen de qué hablan. `describe` además choca con
+  // el global del runner de tests, así que el auto-import de un editor lo ofrece dentro de un
+  // archivo de tests. La lógica sigue llamándose igual en `countdownLogic.ts`.
+  breakdown as countdownBreakdown,
   chipText,
-  describe,
+  describe as describeCountdown,
   formatClock,
   formatDuration,
   parseTarget,
