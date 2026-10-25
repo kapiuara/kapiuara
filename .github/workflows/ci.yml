@@ -1,7 +1,18 @@
 name: CI
 
 on:
+  # Una corrida por cambio, no dos. `push` sin filtros disparaba en TODA rama, así que una rama con
+  # PR abierto corría el pipeline completo dos veces (una por `push`, otra por `pull_request`), job
+  # `visual` de Docker incluido. Acotado a `main`, el PR lo cubre `pull_request` y el merge lo cubre
+  # este `push`.
+  #
+  # Declarar `branches` además saca los tags del trigger, que es lo que hace falta desde que existe
+  # `release.yml`: antes, empujar `ui-vX.Y.Z` arrancaba este workflow entero en paralelo al release.
+  #
+  # Contrapartida asumida: una rama sin PR ya no tiene CI. Acá todo entra por PR, así que no se
+  # pierde cobertura; si alguna vez hace falta probar una rama suelta, se abre el PR en draft.
   push:
+    branches: [main]
   pull_request:
 
 jobs:
