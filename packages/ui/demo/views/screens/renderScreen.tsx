@@ -6,6 +6,8 @@ import { PersonaDetailView } from "./PersonaDetailView";
 import { PersonasListView } from "./PersonasListView";
 import { ActaDemo } from "../ActaDemo";
 import { ActaPanel } from "./ActaPanel";
+import { InscripcionPanel } from "./InscripcionPanel";
+import { InscripcionView } from "./InscripcionView";
 import { DocentePanel } from "./DocentePanel";
 import { DocenteView } from "./DocenteView";
 import { PortalPanel } from "./PortalPanel";
@@ -24,6 +26,13 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
   }
   if (section === "acta") {
     return { panel: <ActaPanel ctx={ctx} />, content: <ActaDemo />, overlays };
+  }
+  if (section === "inscripcion") {
+    return {
+      panel: <InscripcionPanel ctx={ctx} />,
+      content: <InscripcionView ctx={ctx} />,
+      overlays
+    };
   }
   if (section === "docente") {
     return { panel: <DocentePanel ctx={ctx} />, content: <DocenteView ctx={ctx} />, overlays };
