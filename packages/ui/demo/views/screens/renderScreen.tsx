@@ -4,6 +4,10 @@ import { getPersona, PERSONAS } from "../mock/personas";
 import { getPersonaDetalle } from "../mock/personaDetalle";
 import { PersonaDetailView } from "./PersonaDetailView";
 import { PersonasListView } from "./PersonasListView";
+import { ActaDemo } from "../ActaDemo";
+import { ActaPanel } from "./ActaPanel";
+import { DocentePanel } from "./DocentePanel";
+import { DocenteView } from "./DocenteView";
 import { PortalPanel } from "./PortalPanel";
 import { PortalView } from "./PortalView";
 import { DetailPanel, ListPanel } from "./ScreenPanels";
@@ -17,6 +21,12 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
   const overlays = <KapiToastContainer />;
   if (section === "portal") {
     return { panel: <PortalPanel ctx={ctx} />, content: <PortalView ctx={ctx} />, overlays };
+  }
+  if (section === "acta") {
+    return { panel: <ActaPanel ctx={ctx} />, content: <ActaDemo />, overlays };
+  }
+  if (section === "docente") {
+    return { panel: <DocentePanel ctx={ctx} />, content: <DocenteView ctx={ctx} />, overlays };
   }
   const tramites = renderTramites(section, param, ctx);
   if (tramites) return { ...tramites, overlays };
