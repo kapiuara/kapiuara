@@ -100,6 +100,7 @@ export const NavigationDemo = () => {
         </div>
         <div className="demo-split demo-split--ctx">
           <KapiContextPanel
+            aria-label="Panel contextual (lado configurable)"
             title="Personas"
             side={side}
             sections={SECTIONS}
@@ -119,6 +120,7 @@ export const NavigationDemo = () => {
         </p>
         <div className="demo-split demo-split--ctx" data-testid="ctx-resizable-demo">
           <KapiContextPanel
+            aria-label="Panel contextual redimensionable"
             title="Personas"
             resizable
             sections={SECTIONS}

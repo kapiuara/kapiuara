@@ -41,7 +41,7 @@ import {
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
 import { KapiSelect } from "../inputs/KapiSelect";
-import { KapiTableFilter } from "./KapiTableFilter";
+import { DEFAULT_TABLE_FILTER_LABELS, KapiTableFilter } from "./KapiTableFilter";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import {
@@ -187,6 +187,10 @@ export type KapiTableLabels = {
   columns: string;
   resizeColumn: string;
   filter: string;
+  /** Nombre accesible de la región `role="search"` del filtro. Dos tablas filtrables en la misma
+   *  página necesitan nombres distintos para que sus regiones se distingan. Se reenvía tal cual a
+   *  `KapiTableFilter`, que define el default. */
+  region: string;
   filterPlaceholder: string;
   filterColumn: string;
   filterAll: string;
@@ -196,6 +200,8 @@ export type KapiTableLabels = {
 };
 
 export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
+  // El default de la región lo define el filtro: acá sólo se reenvía, para no duplicar el texto.
+  region: DEFAULT_TABLE_FILTER_LABELS.region,
   empty: "Sin resultados",
   loading: "Cargando…",
   selectAll: "Seleccionar todo",
@@ -763,10 +769,15 @@ export function KapiTable<T, K extends keyof T = keyof T>({
    */
   const [measuredWidths, setMeasuredWidths] = useState<Record<string, number>>({});
   /**
-   * Valor que publica `aria-valuenow`, en orden: el ancho declarado, el medido del `th`, y —si no
-   * hay ninguno todavía— el MÍNIMO de la columna. Ese último caso no es el ancho actual: es el
-   * relleno que mantiene válido al separador (un splitter enfocable sin `aria-valuenow` es ARIA
-   * inválida) hasta que el primer `useLayoutEffect` mide. Dura un pintado.
+   * Valor que publica `aria-valuenow`, en este orden: el ancho confirmado por un redimensionado
+   * (`widths`), el declarado en la columna (`c.width`), el medido del `th`, y —si no hay ninguno—
+   * el MÍNIMO de la columna.
+   *
+   * Ese último caso NO es el ancho actual: es relleno para que el separador siga siendo ARIA válida
+   * (un splitter enfocable sin `aria-valuenow` no lo es). Normalmente dura hasta el primer
+   * `useLayoutEffect`, pero `measureColumns` descarta cualquier medición de ancho 0, así que una
+   * tabla montada dentro de un contenedor oculto o colapsado sigue publicando el mínimo hasta que
+   * algo vuelva a medir: un cambio de columnas o de anchos, o el foco en el tirador.
    */
   const announcedWidth = (c: KapiTableColumn<T>): number =>
     clampColumnWidth(widths[c.key] ?? c.width ?? measuredWidths[c.key] ?? minOf(c), minOf(c));
@@ -774,7 +785,9 @@ export function KapiTable<T, K extends keyof T = keyof T>({
     const table = tableRef.current;
     if (!table) return;
     const next: Record<string, number> = {};
-    for (const handle of table.querySelectorAll<HTMLElement>(".kapi-colresize[data-col]")) {
+    /* Sólo la cabecera propia: una tabla anidada por `renderSubComponent` vive dentro de un
+       `td` y aportaría tiradores con `data-col` que chocan con los de esta. */
+    for (const handle of table.querySelectorAll<HTMLElement>(":scope > thead .kapi-colresize[data-col]")) {
       const key = handle.dataset.col;
       const width = handle.parentElement?.getBoundingClientRect().width;
       if (key && width) next[key] = Math.round(width);

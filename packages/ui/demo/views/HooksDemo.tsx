@@ -126,6 +126,7 @@ export const HooksDemo = () => {
         </p>
         <div
           ref={scrollRef}
+          tabIndex={0}
           style={{
             display: "flex",
             gap: 10,

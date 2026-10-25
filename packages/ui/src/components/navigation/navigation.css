@@ -205,7 +205,7 @@
   }
   .kapi-tabs .kapi-tab--on .kapi-tabs__count {
     background: var(--kapi-primary-bg);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
     border-color: var(--kapi-primary-border);
   }
   .kapi-breadcrumb .kapi-link {
@@ -529,7 +529,7 @@
   .kapi-paneltoggle:hover {
     background: var(--kapi-primary-soft);
     color: var(--kapi-primary-ink);
-    border-color: var(--kapi-primary);
+    border-color: var(--kapi-primary-ink);
   }
   .kapi-paneltoggle:focus-visible {
     outline: 2px solid var(--kapi-primary);

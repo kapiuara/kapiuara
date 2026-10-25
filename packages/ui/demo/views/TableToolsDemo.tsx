@@ -171,6 +171,7 @@ export const TableToolsDemo = () => {
             columns={SHORT_COLUMNS}
             rows={rows}
             filterable
+            labels={{ region: "Filtro de la tabla de alumnos" }}
             exportCsv={{ fileName: "alumnos" }}
             mobileCards
             selectable
@@ -192,6 +193,7 @@ export const TableToolsDemo = () => {
             onChange={setEstado}
           />
           <KapiTableFilter
+            aria-label="Filtro externo de alumnos"
             label="Buscar alumno"
             value={extFilter}
             onChange={setExtFilter}
@@ -209,6 +211,7 @@ export const TableToolsDemo = () => {
           columns={SHORT_COLUMNS}
           rows={rows.slice(0, 5)}
           filterable
+          labels={{ region: "Filtro del ejemplo contra servidor" }}
           manualFilter
           filter={serverFilter}
           onFilterChange={(f) => {
@@ -223,6 +226,7 @@ export const TableToolsDemo = () => {
           columns={SHORT_COLUMNS}
           rows={many}
           filterable
+          labels={{ region: "Filtro de la tabla virtualizada" }}
           exportCsv
           selectable
           virtual
