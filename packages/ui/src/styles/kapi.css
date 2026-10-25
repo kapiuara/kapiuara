@@ -671,6 +671,21 @@
     border-bottom-width: 2px;
     border-radius: var(--kapi-radius-xs);
   }
+  /* Texto sólo para lectores de pantalla. Es una primitiva de texto como .kapi-code / .kapi-kbd:
+     no tiene componente porque no lleva lógica. El recorte a 1px es lo que lo distingue de
+     `display: none` y `visibility: hidden`, que lo sacarían también del árbol de accesibilidad;
+     `white-space: nowrap` evita que un texto largo fuerce scroll en el contenedor. */
+  .kapi-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
   .kapi-link {
     font-weight: 700;
     font-size: var(--kapi-fs-xs);

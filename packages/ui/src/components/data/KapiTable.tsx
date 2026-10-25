@@ -182,6 +182,8 @@ export type KapiTableLabels = {
   prevPage: string;
   nextPage: string;
   expandRow: string;
+  /** Cabecera de la columna de expandir: no se ve, la leen los lectores de pantalla. */
+  expandColumn: string;
   columns: string;
   resizeColumn: string;
   filter: string;
@@ -207,6 +209,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   prevPage: "Página anterior",
   nextPage: "Página siguiente",
   expandRow: "Expandir fila",
+  expandColumn: "Expandir",
   columns: "Columnas",
   resizeColumn: "Redimensionar columna",
   filter: "Filtrar tabla",
@@ -753,6 +756,41 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   const minOf = (c: KapiTableColumn<T>) => c.minWidth ?? DEFAULT_MIN_COLUMN_WIDTH;
 
   /*
+   * `aria-valuenow` del separador es obligatorio (es un splitter enfocable), pero una columna sin
+   * ancho explícito no tiene valor hasta que el navegador la reparte. Se mide del `th` después de
+   * pintar y se refresca al enfocar el tirador, que es justo cuando un lector lo va a leer.
+   * Sólo alimenta el valor accesible: el ancho real lo sigue decidiendo el layout de la tabla.
+   */
+  const [measuredWidths, setMeasuredWidths] = useState<Record<string, number>>({});
+  /**
+   * Valor que publica `aria-valuenow`, en orden: el ancho declarado, el medido del `th`, y —si no
+   * hay ninguno todavía— el MÍNIMO de la columna. Ese último caso no es el ancho actual: es el
+   * relleno que mantiene válido al separador (un splitter enfocable sin `aria-valuenow` es ARIA
+   * inválida) hasta que el primer `useLayoutEffect` mide. Dura un pintado.
+   */
+  const announcedWidth = (c: KapiTableColumn<T>): number =>
+    clampColumnWidth(widths[c.key] ?? c.width ?? measuredWidths[c.key] ?? minOf(c), minOf(c));
+  const measureColumns = useCallback(() => {
+    const table = tableRef.current;
+    if (!table) return;
+    const next: Record<string, number> = {};
+    for (const handle of table.querySelectorAll<HTMLElement>(".kapi-colresize[data-col]")) {
+      const key = handle.dataset.col;
+      const width = handle.parentElement?.getBoundingClientRect().width;
+      if (key && width) next[key] = Math.round(width);
+    }
+    /* El efecto corre cada vez que cambian las columnas o los anchos y siempre arma un objeto
+       nuevo; sin comparar su contenido, cada corrida publicaría una referencia distinta y
+       re-renderizaría la tabla entera para el mismo valor. */
+    setMeasuredWidths((prev) => {
+      const keys = Object.keys(next);
+      const same = keys.length === Object.keys(prev).length && keys.every((k) => prev[k] === next[k]);
+      return same ? prev : next;
+    });
+  }, []);
+  useLayoutEffect(measureColumns, [measureColumns, visibleColumns, widths]);
+
+  /*
    * Arrastre: el ancho borrador se pinta directo en el DOM (celdas de la columna + `left` de las
    * sticky) a lo sumo una vez por frame, sin re-renderizar filas. El estado `widths` y
    * `onColumnWidthsChange` se confirman una sola vez al soltar; al cancelar se restaura el estilo.
@@ -849,16 +887,17 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   const resizeHandle = (c: KapiTableColumn<T>): ReactNode => {
     if (!isResizable(c)) return null;
     const label = typeof c.label === "string" ? ` ${c.label}` : "";
-    const now = widths[c.key] ?? c.width;
     return (
       <div
         role="separator"
         aria-orientation="vertical"
         aria-label={`${text.resizeColumn}${label}`}
         aria-valuemin={minOf(c)}
-        aria-valuenow={now === undefined ? undefined : clampColumnWidth(now, minOf(c))}
+        aria-valuenow={announcedWidth(c)}
         tabIndex={0}
         className="kapi-colresize"
+        data-col={c.key}
+        onFocus={measureColumns}
         onPointerDown={(e) => startResize(e, c)}
         onPointerMove={moveResize}
         onPointerUp={endResize}
@@ -1010,7 +1049,15 @@ export function KapiTable<T, K extends keyof T = keyof T>({
           )}
         </div>
       )}
-      <div className="kapi-tablewrap" ref={ref} style={fill ? undefined : { maxHeight }} onScroll={onScroll}>
+      {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
+          tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
+      <div
+        className="kapi-tablewrap"
+        ref={ref}
+        tabIndex={0}
+        style={fill ? undefined : { maxHeight }}
+        onScroll={onScroll}
+      >
         <table
           ref={tableRef}
           className={`kapi-table2${virtual ? " is-virtual" : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}`}
@@ -1032,7 +1079,11 @@ export function KapiTable<T, K extends keyof T = keyof T>({
                   </label>
                 </th>
               )}
-              {expandable && <th className="kapi-expandcol" />}
+              {expandable && (
+                <th className="kapi-expandcol">
+                  <span className="kapi-sr-only">{text.expandColumn}</span>
+                </th>
+              )}
               {visibleColumns.map((c, i) => (
                 <th
                   key={c.key}
