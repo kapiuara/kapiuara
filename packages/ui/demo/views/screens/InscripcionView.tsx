@@ -24,6 +24,7 @@ import {
 import {
   CARRERAS,
   DOCUMENTACION,
+  documentoDisponible,
   MODALIDADES,
   getCarrera,
   matricula,
@@ -86,14 +87,24 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
   /* La validación vive acá y no en el wizard: `validate` sólo dice sí o no, así que el paso
      guarda sus propios mensajes antes de devolver false. Sin eso el botón no haría nada y el
      aspirante no sabría por qué. */
-  const validarIdentidad = (): boolean => {
+  /* Asíncrono a propósito: lo local se chequea acá mismo, pero "¿este documento ya está
+     inscripto?" sólo lo sabe el servidor. Mientras espera, el wizard deja los botones ocupados. */
+  const validarIdentidad = async (): Promise<boolean> => {
     const e: Record<string, string> = {};
     if (form.dni.replace(/\D/g, "").length < 7) e.dni = "Son 7 u 8 dígitos.";
     if (!form.nombre.trim()) e.nombre = "Obligatorio.";
     if (!form.apellido.trim()) e.apellido = "Obligatorio.";
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(form.email)) e.email = "Revisá el correo.";
-    setErrores(e);
-    return Object.keys(e).length === 0;
+    if (Object.keys(e).length > 0) {
+      setErrores(e);
+      return false;
+    }
+    if (!(await documentoDisponible(form.dni))) {
+      setErrores({ dni: "Ese documento ya tiene una inscripción abierta." });
+      return false;
+    }
+    setErrores({});
+    return true;
   };
 
   const validarCarrera = (): boolean => {
@@ -120,7 +131,11 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       validate: validarIdentidad,
       content: (
         <KapiGrid min={240} gap="4">
-          <KapiField label="Documento" {...campo("dni")}>
+          <KapiField
+            label="Documento"
+            help="Probá con 30111222: el chequeo contra el servidor lo rechaza."
+            {...campo("dni")}
+          >
             <KapiDniInput value={form.dni} onValueChange={(v) => set("dni", v)} />
           </KapiField>
           <KapiField label="CUIT / CUIL" help="Opcional: si no lo tenés, lo completa la secretaría.">

@@ -1,5 +1,5 @@
 /** Lo mínimo que la lógica necesita de un paso. */
-export type WizardStepLike = { validate?: (() => boolean) | undefined };
+export type WizardStepLike = { validate?: (() => boolean | Promise<boolean>) | undefined };
 
 export type WizardAdvance = "blocked" | "next" | "finish";
 
@@ -12,10 +12,25 @@ export const clampStep = (index: number, total: number): number => {
 /** Sólo se puede saltar hacia atrás por click (nunca adelante). */
 export const canJumpTo = (target: number, current: number): boolean => target < current;
 
-/** Qué pasa al apretar "Siguiente": respeta `validate()` del paso actual. */
-export const resolveAdvance = (steps: readonly WizardStepLike[], current: number): WizardAdvance => {
+/**
+ * Un `validate` que devuelve una promesa. Se mira el `then` y no `instanceof Promise`: un
+ * consumidor puede devolver la promesa de otra realm o de una librería, y seguiría siendo
+ * esperable.
+ */
+export const isThenable = (value: unknown): value is Promise<boolean> =>
+  typeof (value as { then?: unknown } | null | undefined)?.then === "function";
+
+/**
+ * Qué pasa al apretar "Siguiente", una vez que YA se sabe si el paso dio por válido. No llama a
+ * `validate`: quien la llama decide si esperó una promesa o no, y así esta función queda pura y
+ * sirve igual para el camino sincrónico y para el asíncrono.
+ */
+export const resolveAdvance = (
+  steps: readonly WizardStepLike[],
+  current: number,
+  valid: boolean
+): WizardAdvance => {
   const step = steps[current];
-  if (!step) return "blocked";
-  if (step.validate && !step.validate()) return "blocked";
+  if (!step || !valid) return "blocked";
   return current >= steps.length - 1 ? "finish" : "next";
 };

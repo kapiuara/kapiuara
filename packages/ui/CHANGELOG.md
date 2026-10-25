@@ -1,5 +1,40 @@
 # Changelog — @kapiuara/ui
 
+## Unreleased
+
+### Agregado: cada paso de `KapiWizard` puede validar contra el servidor
+
+`validate` de un paso ahora puede devolver una promesa:
+
+```tsx
+{
+  title: "Identidad",
+  validate: async () => {
+    if (!local()) return false;          // lo que se sabe acá, se resuelve acá
+    return documentoDisponible(dni);     // esto sólo lo sabe el servidor
+  }
+}
+```
+
+Es **por paso**, así que un mismo wizard puede mezclar pasos sincrónicos con otros que consultan.
+Mientras una promesa resuelve, el wizard:
+
+- cambia el botón de avanzar por "Validando…", lo deshabilita y le pone `aria-busy`,
+- deshabilita también "Atrás"/"Cancelar",
+- **ignora un segundo click**, así que no se dispara dos veces,
+- y **descarta un resultado que llega tarde** si el usuario ya se movió de paso.
+
+Una promesa **rechazada** se trata como `false`: no avanza y el botón vuelve a estar usable, en vez
+de quedar colgado.
+
+**El camino sincrónico no cambia:** un `validate` que devuelve `boolean` sigue avanzando en el mismo
+tick, sin pasar por una promesa. Hay un test que lo fija.
+
+### Breaking menor: `KapiWizardLabels` suma `validating`
+
+Si declarabas el tipo completo a mano, hay que agregar la clave. Pasarlo por `labels` no cambia:
+sigue siendo parcial.
+
 ## 0.3.1 — Arreglo de accesibilidad en `KapiAvatar`
 
 ### Arreglado: `KapiAvatar` sin `name` era una imagen muda
