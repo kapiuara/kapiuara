@@ -56,3 +56,15 @@ export const getCarrera = (id: string): Carrera | undefined => CARRERAS.find((c)
 
 /** Lo que paga al inscribirse: la matrícula es un porcentaje del arancel de la carrera. */
 export const matricula = (carrera: Carrera): number => Math.round(carrera.arancel * 0.3);
+
+/** Documentos que "el servidor" ya tiene inscriptos, para mostrar una validación asíncrona. */
+const YA_INSCRIPTOS = ["30111222", "28999888"];
+
+/**
+ * Chequeo que sólo puede hacer el servidor: si el documento ya está inscripto. Demora a propósito,
+ * para que se vea el estado ocupado del wizard mientras espera.
+ */
+export const documentoDisponible = (dni: string): Promise<boolean> =>
+  new Promise((resolve) => {
+    setTimeout(() => resolve(!YA_INSCRIPTOS.includes(dni.replace(/\D/g, ""))), 600);
+  });

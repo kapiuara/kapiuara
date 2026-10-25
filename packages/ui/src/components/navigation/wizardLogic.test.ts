@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { canJumpTo, clampStep, resolveAdvance } from "./wizardLogic";
+import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
 
 describe("clampStep", () => {
   it("acota al rango válido", () => {
@@ -22,21 +22,35 @@ describe("canJumpTo", () => {
 });
 
 describe("resolveAdvance", () => {
-  it("avanza sin validate y termina en el último paso", () => {
+  it("avanza con el paso válido y termina en el último", () => {
     const steps = [{}, {}, {}];
-    expect(resolveAdvance(steps, 0)).toBe("next");
-    expect(resolveAdvance(steps, 2)).toBe("finish");
+    expect(resolveAdvance(steps, 0, true)).toBe("next");
+    expect(resolveAdvance(steps, 2, true)).toBe("finish");
   });
-  it("bloquea si validate devuelve false", () => {
-    const validate = vi.fn(() => false);
-    expect(resolveAdvance([{ validate }, {}], 0)).toBe("blocked");
-    expect(validate).toHaveBeenCalledOnce();
-  });
-  it("también valida el último paso antes de finalizar", () => {
-    expect(resolveAdvance([{}, { validate: () => false }], 1)).toBe("blocked");
-    expect(resolveAdvance([{}, { validate: () => true }], 1)).toBe("finish");
+  it("bloquea cuando el paso no dio por válido, incluso en el último", () => {
+    expect(resolveAdvance([{}, {}], 0, false)).toBe("blocked");
+    expect(resolveAdvance([{}, {}], 1, false)).toBe("blocked");
   });
   it("bloquea si el paso no existe", () => {
-    expect(resolveAdvance([], 0)).toBe("blocked");
+    expect(resolveAdvance([], 0, true)).toBe("blocked");
+  });
+  it("no llama a `validate`: eso lo hace quien sabe si hay que esperar una promesa", () => {
+    const validate = vi.fn(() => false);
+    expect(resolveAdvance([{ validate }, {}], 0, true)).toBe("next");
+    expect(validate).not.toHaveBeenCalled();
+  });
+});
+
+describe("isThenable", () => {
+  it("reconoce una promesa y cualquier cosa con `then`", () => {
+    expect(isThenable(Promise.resolve(true))).toBe(true);
+    expect(isThenable({ then: () => {} })).toBe(true);
+  });
+  it("no se confunde con lo que no se puede esperar", () => {
+    expect(isThenable(true)).toBe(false);
+    expect(isThenable(null)).toBe(false);
+    expect(isThenable(undefined)).toBe(false);
+    expect(isThenable({})).toBe(false);
+    expect(isThenable(() => true)).toBe(false);
   });
 });

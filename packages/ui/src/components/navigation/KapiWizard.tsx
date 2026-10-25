@@ -1,7 +1,7 @@
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useRef, useState, type HTMLAttributes, type ReactNode } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
-import { canJumpTo, clampStep, resolveAdvance } from "./wizardLogic";
+import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -10,19 +10,32 @@ export type KapiWizardStep = {
   title: string;
   desc?: ReactNode | undefined;
   content: ReactNode;
-  /** Si devuelve false, "Siguiente"/"Finalizar" NO avanza (validación por paso). */
-  validate?: (() => boolean) | undefined;
+  /**
+   * Si devuelve `false`, "Siguiente"/"Finalizar" NO avanza. Puede devolver una promesa: mientras
+   * resuelve, el wizard marca los botones como ocupados y no deja volver a apretar. Cada paso
+   * decide por su cuenta, así que un wizard puede mezclar pasos sincrónicos con otros que
+   * consultan al servidor. Una promesa rechazada se trata como `false`: no avanza.
+   */
+  validate?: (() => boolean | Promise<boolean>) | undefined;
 };
 
 export type KapiWizardOrientation = "horizontal" | "vertical";
 
-export type KapiWizardLabels = { finish: string; cancel: string; back: string; next: string };
+export type KapiWizardLabels = {
+  finish: string;
+  cancel: string;
+  back: string;
+  next: string;
+  /** Reemplaza al texto de avanzar mientras un `validate` asíncrono está resolviendo. */
+  validating: string;
+};
 
 export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
   finish: "Finalizar",
   cancel: "Cancelar",
   back: "Atrás",
-  next: "Siguiente"
+  next: "Siguiente",
+  validating: "Validando…"
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
@@ -80,7 +93,13 @@ export const KapiWizard = ({
 }: KapiWizardProps) => {
   const tx = useLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
   const [inner, setInner] = useState(defaultStep);
+  const [pending, setPending] = useState(false);
+  /* El índice en vivo y un contador de corridas: una validación asíncrona puede resolver cuando el
+     usuario ya se movió de paso, y ese resultado no tiene que empujar el wizard a ningún lado. */
+  const runId = useRef(0);
+  const liveStep = useRef(0);
   const i = clampStep(step ?? inner, steps.length);
+  liveStep.current = i;
   const current = steps[i];
   if (!current) return null;
   const last = i === steps.length - 1;
@@ -96,15 +115,38 @@ export const KapiWizard = ({
     if (canJumpTo(idx, i)) go(idx);
   };
 
-  const advance = () => {
-    const outcome = resolveAdvance(steps, i);
-    if (outcome === "next") go(i + 1);
+  const apply = (from: number, valid: boolean) => {
+    const outcome = resolveAdvance(steps, from, valid);
+    if (outcome === "next") go(from + 1);
     else if (outcome === "finish") onFinish?.();
+  };
+
+  const settle = (token: number, from: number, valid: boolean) => {
+    if (token !== runId.current) return; // la reemplazó otra corrida
+    setPending(false);
+    if (from !== liveStep.current) return; // el usuario ya se fue de ese paso
+    apply(from, valid);
+  };
+
+  const advance = () => {
+    if (pending) return; // un segundo click no dispara otra validación
+    const result = current.validate ? current.validate() : true;
+    if (!isThenable(result)) {
+      apply(i, Boolean(result));
+      return;
+    }
+    const token = (runId.current += 1);
+    const from = i;
+    setPending(true);
+    result.then(
+      (ok) => settle(token, from, Boolean(ok)),
+      () => settle(token, from, false) // una promesa rechazada no avanza
+    );
   };
 
   const nav = (
     <div className="kapi-wz__nav">
-      <KapiButton onClick={i === 0 ? onCancel : () => go(i - 1)}>
+      <KapiButton onClick={i === 0 ? onCancel : () => go(i - 1)} disabled={pending}>
         {i === 0 ? (
           orLabel(cancelLabel, tx.cancel)
         ) : (
@@ -114,8 +156,10 @@ export const KapiWizard = ({
           </>
         )}
       </KapiButton>
-      <KapiButton variant="primary" onClick={advance}>
-        {last ? (
+      <KapiButton variant="primary" onClick={advance} disabled={pending} aria-busy={pending || undefined}>
+        {pending ? (
+          tx.validating
+        ) : last ? (
           orLabel(finishLabel, tx.finish)
         ) : (
           <>
