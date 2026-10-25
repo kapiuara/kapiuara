@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Breaking: `lucide-react` pasa a `peerDependency`
+
+La app consumidora la instala explícitamente:
+
+```sh
+pnpm add @kapiuara/ui react react-dom lucide-react
+```
+
+Era una `dependency`, así que `@kapiuara/ui` arrastraba su propia copia: con eso el consumidor
+heredaba el major que eligiéramos nosotros y, si ya usaba `lucide-react` en otra versión, terminaba
+con **dos copias de los íconos** en el árbol. Como peer, la versión la decide la app.
+
+No es opcional: la usan 45 archivos de la librería. La de Nunito sigue siendo peer **opcional**.
+
+Con esto el `package.json` ya no tiene bloque `dependencies`: **cero dependencias de runtime**.
+
 ### Breaking: los 25 tipos públicos sin prefijo `Kapi` lo llevan
 
 La convención del repo es que todo tipo exportado lleve prefijo `Kapi`, con una sola excepción
