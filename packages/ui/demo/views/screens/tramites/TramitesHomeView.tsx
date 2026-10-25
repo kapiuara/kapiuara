@@ -118,7 +118,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
     },
     {
       key: "ir",
-      label: "",
+      label: <span className="kapi-sr-only">Ir</span>,
       width: 110,
       align: "right",
       render: (t) => (

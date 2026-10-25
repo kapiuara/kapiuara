@@ -28,13 +28,13 @@ breaking change para todo el que lo use.
 
 ## El reparto
 
-| Dónde | Token |
-| --- | --- |
-| Scope de npm, dominio, organización, repo | `kapiuara` |
-| Componentes y tipos | `Kapi*` |
-| Tokens y clases CSS, clase raíz, `@layer` | `kapi` |
-| Claves de `localStorage` | `kapi:*` |
-| Nombres de archivo | `Kapi*`, `kapi.css` |
+| Dónde                                     | Token               |
+| ----------------------------------------- | ------------------- |
+| Scope de npm, dominio, organización, repo | `kapiuara`          |
+| Componentes y tipos                       | `Kapi*`             |
+| Tokens y clases CSS, clase raíz, `@layer` | `kapi`              |
+| Claves de `localStorage`                  | `kapi:*`            |
+| Nombres de archivo                        | `Kapi*`, `kapi.css` |
 
 ## La trampa
 

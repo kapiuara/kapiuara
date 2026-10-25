@@ -4,6 +4,7 @@
 **TDD:** lógica pura con vitest (RED→GREEN en `*Logic.ts`); el markup se valida con `pnpm check` + QA headless del demo (puerto 5175: el 5174 lo ocupa otro proyecto).
 
 ## Specs
+
 - S1. Formularios (prioridad 1 de la auditoría): "`KapiuaraField` con `useId` y un contexto que conecte label, ayuda, `aria-invalid` y `aria-required`; reenvío de `ref` en Select, DatePicker y Autocomplete; un `KapiuaraForm` opcional."
 - S2. Accesibilidad de Tooltip (foco, `aria-describedby`), Dropdown y ContextMenu (Escape, flechas, manejo del foco).
 - S3. Táctil: `@media (pointer: coarse)` que lleve los objetivos a 44 px.
@@ -19,6 +20,7 @@
 - Cerrado (2026-10-20): API de validación de `KapiuaraForm`. No hay motor de validación en el DS; la validación es del host y el DS garantiza el contrato de campo (`name`, `onBlur`, `ref`, `invalid`/`required` por prop o `KapiuaraField`). Decisión y tareas en `odd/tasks/ds-forms.md`; cableado con react-hook-form en la sección "Formularios" del README de `@kapiuara/ui`.
 
 ## Tareas
+
 - [x] T1 S1 inline — contexto de `KapiuaraField` (ids automáticos, label/ayuda/invalid/required al control), `aria-describedby` que suma en vez de pisar, `ref` en Select/DatePicker/Autocomplete. `KapiuaraForm` queda para cuando se decida la API de validación.
 - [x] T2 S2 delegated — Tooltip con foco de teclado, `aria-describedby` y Escape; Dropdown y ContextMenu con teclado (flechas/Home/End/Escape/Tab) y manejo del foco, sobre `menuKeyboardLogic.ts` compartido con MenuButton.
 - [x] T3 S3 delegated (26d179b) — `touch.css` con `@media (pointer: coarse)`: la escala de controles sm/md pasa a `--kapiuara-tap` (44px) y los demás objetivos crecen o suman un área invisible de 44px.
@@ -32,6 +34,7 @@
 - [x] T10 S10 delegated (ver L17) — `KapiuaraFacetedSearch` en `inputs/` (texto libre, facetas lista/fecha/flag como chips), demo manejando una tabla desde la pantalla.
 
 ## Log
+
 - L1 (2026-10-18) Nico: "dale, arreglá lo de la librería empezando por formularios por ahora conserva ese nombre".
 - L2 (2026-10-18) T1: `fieldLogic.ts` (joinIds, fieldIds, fieldControlProps, assignRef) RED→GREEN 9 tests. `KapiuaraField` genera ids con `useId`, le pone id al label y los pasa por contexto (`useKapiuaraField`); Input/Textarea/Autocomplete/Select/DatePicker los toman cuando no se envuelven solos; `aria-describedby` suma (antes la ayuda pisaba el del usuario); Select sin búsqueda (div) se nombra por `aria-labelledby`. `ref` como prop (React 19) en Select (elemento enfocable), DatePicker (input) y Autocomplete (alias de `inputRef`). `pnpm check` verde (595 tests; 3 warnings de lint preexistentes). QA headless (CDP, demo 5175, pestaña "Selects y fechas"): 6/6 campos con nombre (5 por `for`, 1 por `aria-labelledby`), ayuda y `aria-required` conectados; antes esos labels salían sin `for`. `KapiuaraForm` pendiente de decidir la API de validación.
 - L3 (2026-10-18) T2: `menuKeyboardLogic.ts` (menuKeyIntent, nextEnabledIndex, initialMenuFocus, focusedMenuIndex) y `tooltipDescribedBy` RED (módulo inexistente + 4 tests fallando) → GREEN; `nextMenuIndex` de MenuButton delega en `nextEnabledIndex` (sin duplicar). Tooltip: id con `useId`, el hijo único recibe `aria-describedby` sumado (`joinIds`), visible con `:hover` y `:has(:focus-visible)`, Escape lo descarta (`data-dismissed`) hasta salir/perder foco; sin keyframes ni duraciones nuevas. Dropdown: ArrowDown/Up en el chip abre, foco en la opción elegida (o la primera), flechas/Home/End, Escape cierra y devuelve el foco al chip, Tab cierra. ContextMenu: foco al primer ítem al montar, flechas saltan separadores, Escape cierra y devuelve el foco al elemento previo, separadores con `role="separator"`. Props públicas sin cambios. `pnpm check` verde (609 tests; 3 warnings de lint preexistentes). QA headless (CDP, demo 5175, `#/overlays/popovers` y `#/overlays/menu-contextual`): tooltip con Tab → opacidad 1 y `aria-describedby` apunta al `role=tooltip`, Escape → 0; dropdown abre con ArrowDown, foco "Todos"→"Activos"→End "Egresados", Escape cierra y foco vuelve al chip, Space elige; context menu foco "Acción uno", ArrowDown salta el separador, wrap en ambos sentidos, Escape cierra y el foco vuelve al botón que lo abrió.

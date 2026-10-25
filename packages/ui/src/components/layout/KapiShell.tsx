@@ -74,7 +74,13 @@ export const KapiShell = ({
       >
         {rail}
         {panel}
-        <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`}>{children}</main>
+        {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
+            consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
+            (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
+            salto. */}
+        <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`} tabIndex={0}>
+          {children}
+        </main>
         {overlays}
         {menu && contextMenuItems && (
           <KapiContextMenu

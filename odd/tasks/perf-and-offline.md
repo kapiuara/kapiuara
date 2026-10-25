@@ -1,9 +1,11 @@
 # Feature: performance quick wins + offline support
 
 ## Objective
+
 Act on the 2026-10-19 performance audit (bundle and runtime quick wins) and add offline awareness to `@kapiuara/ui`.
 
 ## Problem / why
+
 - Single-file `dist/suave.js`: importing only `KapiuaraButton` ships ~11.4 KB min / 4.6 KB gz vs 579 B from src (forwardRef/memo calls and singletons not tree-shaken).
 - `KapiuaraTable` column resize commits `widths` on every pointermove (`KapiuaraTable.tsx:682-686`) → every memoized row re-renders; `onWidthsChange` fires per move.
 - `useKapiuaraThemeState` returns a new object each render (`useKapiuaraTheme.ts:134`) used as context value (`KapiuaraShell.tsx:54`).
@@ -11,27 +13,33 @@ Act on the 2026-10-19 performance audit (bundle and runtime quick wins) and add 
 - No offline handling anywhere (no `navigator.onLine` / `online` / `offline`).
 
 ## Scope / constraints
+
 - Stacked on `fix/ds-hardening` (unmerged). Branch `perf/bundle-and-offline`.
 - Zero runtime deps. Tokens `--kapiuara-*`. Logic in `*Logic.ts` + vitest. Spanish comments/UI copy, English identifiers. No breaking public API (package entry `@kapiuara/ui` and `@kapiuara/ui/styles.css` keep working).
 
 ## Tasks
+
 - [x] T1. Per-module build — `preserveModules` (root `src`), exports/types still resolve, CSS entry unchanged; measure one-component consumer size before/after.
 - [x] T2. Table resize — apply widths per animation frame during drag, commit `widths` + `onWidthsChange` on pointerup (keyboard resize unchanged).
 - [x] T3. Runtime — memoize theme state; one rAF-throttled reposition per frame in overlays (shared helper).
 - [x] T4. Offline — `useOnlineStatus()` + `KapiuaraOfflineBanner` (feedback), pure logic tested, demo route, barrels, CLAUDE.md/README mention.
 
 ## Acceptance criteria
+
 - `pnpm check` and `pnpm build` green from repo root.
 - T1: one-component consumer bundle measured and substantially smaller; `import { X } from "@kapiuara/ui"` + `@kapiuara/ui/styles.css` still resolve with types.
 - T2/T3/T4 behaviors covered by unit tests (RED→GREEN where runnable) and recorded below.
 
 ## Routes
+
 All tasks delegated to one writer, sequential, one commit per task.
 
 ## Delivery
+
 `ask-on-risk`; forecast ~450 authored lines. Push/PR are the user's call.
 
 ## Progress / evidence
+
 - Branch `perf/bundle-and-offline` created from `fa0ba60`.
 - T1 (`74dcabc`, delegated writer): `build.rolldownOptions.output.preserveModules` + `preserveModulesRoot: "src"`, `entryFileNames` derived from the source path (otherwise names colliding with the homonymous `.css` came out as `KapiuaraSelect2.js`). `tsc` declarations now land next to each `.js` (`dist/index.d.ts`); `exports["."]` → `./dist/index.js` + `./dist/index.d.ts`; `./styles.css` → `dist/suave.css` unchanged (single CSS file). Externals as regex (`react*`, `react-dom*`, `lucide-react*`).
   - esbuild consumer (`--bundle --minify --format=esm`, react/lucide external), resolving `@kapiuara/ui` through package `exports`: only `KapiuaraButton` **11,376 B / 4,647 B gz → 579 B / 330 B gz**; `import *` 157,807 B / 51,982 B gz → 169,047 B / 55,752 B gz (+7%, everything-consumer pays slightly less cross-module minification). rolldown consumer: 593 B / 339 B gz (button), 168,656 B / 51,027 B gz (all).
@@ -54,10 +62,12 @@ All tasks delegated to one writer, sequential, one commit per task.
 - Native review (1 lens, reliability, consent granted) over `fa0ba60..dab54e2`: **approved**, acknowledged (lineage `review-855582d916bf8762`, authority burned).
 
 ## Follow-ups (advisory review findings)
+
 - WARNING: `KapiuaraTable.tsx:709` — during a drag, `paintDraft` compares sticky `left` against the committed value, not the last painted one → a later sticky column can keep a stale `left` for a frame sequence when an earlier one shrinks back.
 - SUGGESTION: `KapiuaraTable.tsx:714` — `clearDraft` restores the cssText saved at first paint; a React re-render mid-drag with new inline styles would be overwritten.
 - SUGGESTION: `rafThrottle.test.ts:74-81` — the "no requestAnimationFrame" fallback test never removes rAF.
 - SUGGESTION: `KapiuaraOfflineBanner.tsx:49-57` — restored→hidden timer, `forceOffline`, `showRestored` untested at component level.
 
 ## Next step
+
 Push/PR are the user's call. Next: fix the sticky-left drag follow-up; DOM + a11y tests batch.

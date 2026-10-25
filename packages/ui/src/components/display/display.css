@@ -35,7 +35,7 @@
   }
   .kapi-badge--primary {
     background: var(--kapi-primary-bg);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
     border-color: var(--kapi-primary-border);
   }
   .kapi-badge--success {
@@ -125,7 +125,7 @@
   }
   .kapi-avatar--primary {
     background: var(--kapi-primary-bg);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
   }
   .kapi-avatar--success {
     background: var(--kapi-success-bg);
@@ -335,7 +335,7 @@
   }
   .kapi-tag--primary {
     background: var(--kapi-primary-bg);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
     border-color: var(--kapi-primary-border);
   }
   .kapi-tag--success {
@@ -402,7 +402,7 @@
   }
   .kapi-icontile--soft.kapi-icontile--primary {
     background: var(--kapi-primary-bg);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
   }
   .kapi-icontile--soft.kapi-icontile--success {
     background: var(--kapi-success-bg);

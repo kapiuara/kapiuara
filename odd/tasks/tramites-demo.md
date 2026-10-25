@@ -4,12 +4,14 @@ Objective: close the small pending items, add a full "Trámites" demo screen tha
 Branch: `feat/tramites-demo` · Delivery: ask-on-risk (single PR unless a slice exceeds ~400 lines of src) · Runner: vitest (`--maxWorkers=1|2`), `pnpm check` in pieces, visual via Docker.
 
 ## Specs
+
 - S1 Small pending items: "hace los chciso" — KapiuaraTable `downloadText` → `downloadBlob`; `ariaLabel` → native `aria-label` in KapiuaraProgress/KapiuaraAnnotation; `exactOptionalPropertyTypes`.
 - S2 "luego otra pantalla de demo sin romper nio eleimiar lo que hay uqe sea lo de tramites por ejemplo probar ocmpleto full todo" — a Trámites screen (based on the real ucu/tramites front: Mi trabajo, lista, detalle, nuevo trámite, derivar, adjuntos, actividad) under the demo "Pantallas" group; existing screens and sections stay untouched.
 - S3 "fiajte todo lo qeu podes bucar o mejroar o agregar o ajutar y agregar ocmepote" — find and add missing components or improvements the Trámites screen reveals, with tests and docs.
 - S4 "queiro que quede completo todo bien doceutmand full" — docs (README, CHANGELOG, CLAUDE.md where it applies) and a detailed final report.
 
 ## Tasks
+
 - T1 S1 downloadBlob + aria-label · route: inline · status: done · 5a268b1
 - T2 S1 exactOptionalPropertyTypes · route: delegated (writer trigger a, parallel with T3, disjoint surfaces) · status: done · 7ede134
 - T3 S2 Trámites demo screen · route: delegated (writer trigger a) · status: done · 0050354
@@ -21,6 +23,7 @@ Branch: `feat/tramites-demo` · Delivery: ask-on-risk (single PR unless a slice 
 - T5 S4 docs, visual baselines, review corrections, PR · route: inline · status: done · 995d4de, 876a3b0, 1882dcb, 9b486a6
 
 ## Log
+
 - L1 (2026-10-21) "hace los chciso leugo otra pantalla de demo sin romper nio eleimiar lo que hay uqe sea lo de tramites por ejemplo probar ocmpleto full todo"
 - L2 (2026-10-21) "y oahrao em voy te dej oacaro agnzal a fond otodo compelto fiajte todo lo qeu podes bucar o mejroar o agregar o ajutar y agregar ocmepote no l oqeu sea yo ahroa me voy te dejo acarrog de todo queir oqeu al vovler tengas un detalle de todo lo qeu hcisite ademas siempre grnated ahce todo completo full de todo queiro que quede completo todo bien doceutmand full yo me voy de dejo acargo"
 - L3 Read-only map of ucu/tramites frontend (routes, entities, states, UI patterns, mock values) by an explorer; used as the T3 handoff.

@@ -28,7 +28,7 @@ encima del presupuesto de ~400 líneas, y no hay corte cohesivo posible.
       Ruta: inline (una invocación de script testeado + gate).
 - [x] **T2 — Revisión a mano de los textos que hablan del nombre.** HECHO (commit `5b14384`). El script
       reemplaza las tres capitalizaciones en todo archivo versionado, así que
-      destruye las menciones *históricas* a `capy` en `BRANDING.md` y `CLAUDE.md`,
+      destruye las menciones _históricas_ a `capy` en `BRANDING.md` y `CLAUDE.md`,
       que existen justamente para explicar por qué se dejó ese nombre. Hay que
       restaurarlas a mano.
       Ruta: inline (2 archivos de documentación, ya entendidos).
@@ -77,7 +77,7 @@ encima del presupuesto de ~400 líneas, y no hay corte cohesivo posible.
 
 ### T2 — textos históricos (commit `5b14384`)
 
-El script reescribió las menciones *históricas* a `capy` en `BRANDING.md` y `CLAUDE.md`,
+El script reescribió las menciones _históricas_ a `capy` en `BRANDING.md` y `CLAUDE.md`,
 que existen justamente para explicar por qué se descartó ese nombre, y las dejó diciendo
 cosas falsas ("`kapiuara` no sirve como marca definitiva: choca con Capy.ai"). Restauradas
 a mano. El test repo-wide de capitalización solo vigila la marca **actual**, así que
@@ -108,7 +108,7 @@ El repo se transfirió a `kapiuara/kapiuara` y el remote local ya apunta ahí, p
 propietario de recursos y este se emitió para la cuenta personal, así que es ciego a la
 organización. Evidencia: `GET /orgs/kapiuara` → 403, `GET /user/orgs` → lista vacía,
 `git ls-remote` → `403 Write access to repository not granted`. Hace falta un token nuevo
-con la organización como *resource owner*, o que el push lo haga una sesión con acceso.
+con la organización como _resource owner_, o que el push lo haga una sesión con acceso.
 
 ### T3 — prosa de "Suave" (writer delegado)
 
@@ -121,8 +121,8 @@ comentarios y JSDoc pide criterio frase por frase, no un patrón.
   suave", "sombra suave", "filas suaves"). Correcto: no son la marca. Un reemplazo global
   las habría destruido.
 - **Avisó de tres frases que quedaban huérfanas** y tenía razón: `(valores exactos de
-  Suave)` → `(valores exactos)` pierde el referente. Restaurado como `(valores exactos del
-  diseño portado)`, que es lo que nombra el encabezado del archivo ("Portado tal cual de
+Suave)` → `(valores exactos)` pierde el referente. Restaurado como `(valores exactos del
+diseño portado)`, que es lo que nombra el encabezado del archivo ("Portado tal cual de
   ucugestionfront").
 
 `renameBrand.test.mjs`: el fixture pasó de `.${lower}-suave{` a `.${lower}{`. Sigue

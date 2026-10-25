@@ -58,6 +58,7 @@ export const TabsBreadcrumbDemo = () => {
 
       <DemoCard title="KapiBreadcrumb">
         <KapiBreadcrumb
+          aria-label="Ubicación de ejemplo con tres niveles"
           items={[
             { label: "Personas", onClick: () => setLast("Personas") },
             { label: "Ana Pérez", onClick: () => setLast("Ana Pérez") },
@@ -65,9 +66,13 @@ export const TabsBreadcrumbDemo = () => {
           ]}
         />
         <KapiBreadcrumb
+          aria-label="Ubicación de ejemplo con dos niveles"
           items={[{ label: "Inicio", onClick: () => setLast("Inicio") }, { label: "Configuración" }]}
         />
-        <KapiBreadcrumb items={[{ label: "Solo la ubicación actual" }]} />
+        <KapiBreadcrumb
+          aria-label="Ubicación de ejemplo con un solo nivel"
+          items={[{ label: "Solo la ubicación actual" }]}
+        />
         {last && <p className="demo-doc">Último clic: {last}</p>}
       </DemoCard>
     </DemoPage>

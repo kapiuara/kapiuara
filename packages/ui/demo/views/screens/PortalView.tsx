@@ -101,7 +101,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
       },
       {
         key: "abrir",
-        label: "",
+        label: <span className="kapi-sr-only">Abrir</span>,
         width: 90,
         align: "right",
         render: (t) => (

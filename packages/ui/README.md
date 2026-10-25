@@ -66,6 +66,43 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 
+## Accesibilidad: nombrar lo que se repite
+
+Los componentes que emiten un **landmark** traen un nombre por defecto. Si ponés **dos del mismo tipo
+en la misma página**, dejan de distinguirse para un lector de pantalla y hay que nombrarlos:
+
+| Componente                      | Landmark | Nombre por defecto     | Cómo se pisa                       |
+| ------------------------------- | -------- | ---------------------- | ---------------------------------- |
+| `KapiRail`                      | `nav`    | "Navegación principal" | `aria-label` o `labels.navigation` |
+| `KapiContextSlot`               | `aside`  | "Panel contextual"     | `aria-label` o `labels.region`     |
+| `KapiBreadcrumb`                | `nav`    | "Ubicación"            | `aria-label` o `labels.navigation` |
+| `KapiPagination`                | `nav`    | "Paginación"           | `aria-label` o `labels.nav`        |
+| `KapiTableFilter`               | `search` | "Filtro de la tabla"   | `aria-label` o `labels.region`     |
+| `KapiFacetedSearch`             | `search` | "Búsqueda"             | `aria-label` o `labels.region`     |
+| `KapiTable` (su filtro interno) | `search` | "Filtro de la tabla"   | `labels.region`                    |
+
+```tsx
+<KapiTable columns={columns} rows={alumnos} filterable labels={{ region: "Filtro de alumnos" }} />
+<KapiTable columns={columns} rows={cursos} filterable labels={{ region: "Filtro de cursos" }} />
+```
+
+Para texto que sólo tienen que leer los lectores de pantalla (la cabecera de una columna de acción,
+por ejemplo) está la clase `.kapi-sr-only`:
+
+```tsx
+{ key: "abrir", label: <span className="kapi-sr-only">Abrir</span>, width: 90, align: "right", render: … }
+```
+
+### Paradas de tabulación de las regiones con scroll
+
+`main.kapi-content` (el contenedor que scrollea de `KapiShell`) y `.kapi-tablewrap` llevan
+`tabIndex={0}`. Es deliberado: una región que scrollea y no tiene nada enfocable adentro deja a un
+teclado sin forma de recorrerla. El costo es **una parada de tabulación por página** en el `main`,
+que además sirve de destino de salto.
+
+El contraste de los tokens de texto se verifica en `visual/a11y.spec.ts` (axe en Chromium real); los
+tests DOM no pueden hacerlo porque jsdom no resuelve colores computados.
+
 ## Referencia de props
 
 El playground trae una vista **Referencia → Referencia de props** (`#/referencia/props/KapiButton`): elige un

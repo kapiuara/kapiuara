@@ -374,6 +374,17 @@ describe("accesibilidad estructural", () => {
     expect(head!.querySelector(".kapi-sr-only")).not.toBeNull();
   });
 
+  it("nombra la región de búsqueda del filtro, y labels.region la pisa", () => {
+    // Dos tablas filtrables en la misma página necesitan nombres distintos (axe: landmark-unique).
+    const { unmount } = renderKapi(<KapiTable columns={columns} rows={rows} filterable />);
+    expect(screen.getByRole("search")).toHaveAccessibleName("Filtro de la tabla");
+    unmount();
+    renderKapi(
+      <KapiTable columns={columns} rows={rows} filterable labels={{ region: "Filtro de alumnos" }} />
+    );
+    expect(screen.getByRole("search")).toHaveAccessibleName("Filtro de alumnos");
+  });
+
   it("la región con scroll de la tabla es alcanzable por teclado", () => {
     // Siempre recorta (maxHeight por defecto), así que sin tabIndex un teclado no puede recorrerla.
     const { container } = renderKapi(<KapiTable columns={columns} rows={rows} />);

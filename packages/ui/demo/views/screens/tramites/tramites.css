@@ -60,7 +60,9 @@
   }
   .trm-late {
     font-weight: 700;
-    color: var(--kapi-danger-fg);
+    /* --kapi-danger-fg es la tinta SOBRE el rojo sólido (casi negro en oscuro): como texto suelto
+       queda invisible. El rojo de texto es --kapi-danger, que acompaña al tema. */
+    color: var(--kapi-danger);
   }
 
   .trm-filters {
