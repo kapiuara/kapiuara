@@ -12,7 +12,7 @@ export type {
   KapiStepsSize
 } from "./KapiSteps";
 export { resolveSteps, stepsClasses } from "./stepsLogic";
-export type { ResolvedSteps } from "./stepsLogic";
+export type { ResolvedSteps as KapiResolvedSteps } from "./stepsLogic";
 export { KapiContextPanel, KapiContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./KapiContextPanel";
 export type {
   KapiContextPanelItem,

@@ -18,6 +18,47 @@ No es opcional: la usan 45 archivos de la librería. La de Nunito sigue siendo p
 
 Con esto el `package.json` ya no tiene bloque `dependencies`: **cero dependencias de runtime**.
 
+### Breaking: los 25 tipos públicos sin prefijo `Kapi` lo llevan
+
+La convención del repo es que todo tipo exportado lleve prefijo `Kapi`, con una sola excepción
+documentada: los `Use…Options` / `Use…Result`, que siguen el nombre de su hook. Veinticinco tipos no
+la cumplían y quedaban en la API pública con nombres demasiado generales para el espacio de nombres
+de un consumidor: `Stored`, `ScrollEdges`, `GrowRect`, `OnlineStatus`, `TourStep`…
+
+| Antes                     | Ahora                         |
+| ------------------------- | ----------------------------- |
+| `BeforeUnloadLike`        | `KapiBeforeUnloadLike`        |
+| `FrameScheduler`          | `KapiFrameScheduler`          |
+| `GrowOrigin`              | `KapiGrowOrigin`              |
+| `GrowRect`                | `KapiGrowRect`                |
+| `OnlineEventTarget`       | `KapiOnlineEventTarget`       |
+| `OnlineStatus`            | `KapiOnlineStatus`            |
+| `OnlineStore`             | `KapiOnlineStore`             |
+| `OnlineStoreOptions`      | `KapiOnlineStoreOptions`      |
+| `PersistentStateOptions`  | `KapiPersistentStateOptions`  |
+| `RafThrottled`            | `KapiRafThrottled`            |
+| `RecentEntry`             | `KapiRecentEntry`             |
+| `ResolvedSteps`           | `KapiResolvedSteps`           |
+| `ScrollCollapseOptions`   | `KapiScrollCollapseOptions`   |
+| `ScrollCollapseResult`    | `KapiScrollCollapseResult`    |
+| `ScrollEdges`             | `KapiScrollEdges`             |
+| `ScrollMetrics`           | `KapiScrollMetrics`           |
+| `SlidingIndicatorBox`     | `KapiSlidingIndicatorBox`     |
+| `Stored`                  | `KapiStored`                  |
+| `TourStep`                | `KapiTourStep`                |
+| `UnsavedGuard`            | `KapiUnsavedGuard`            |
+| `UnsavedGuardDialogProps` | `KapiUnsavedGuardDialogProps` |
+| `UnsavedGuardLabels`      | `KapiUnsavedGuardLabels`      |
+| `UnsavedGuardOptions`     | `KapiUnsavedGuardOptions`     |
+| `ViewportChangeOptions`   | `KapiViewportChangeOptions`   |
+| `ViewportEventTarget`     | `KapiViewportEventTarget`     |
+
+El prefijo va **en la salida del barril**, con `as`: adentro de sus módulos los tipos se siguen
+llamando corto, que ahí se lee bien, y ni un archivo de lógica se tocó. Son tres barriles
+modificados (`hooks`, `navigation`, `feedback`).
+
+Queda en cero la lista de tipos sin prefijo: 341 públicos = 330 con `Kapi` + 11 de hooks.
+
 ### Breaking: dos helpers de countdown se renombran en la superficie pública
 
 Siguen la política pre-1.0 de esta librería: se renombra directo, sin alias deprecado, y TypeScript

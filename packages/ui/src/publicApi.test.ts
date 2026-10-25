@@ -428,8 +428,8 @@ describe("superficie pública", () => {
  * que leerlos alcanza. Si algún día uno declara `export type X = …` adentro, hay que sumarlo acá.
  *
  * Los `Use…Options` / `Use…Result` NO son una excepción olvidada: `CLAUDE.md` los documenta
- * ("los tipos de opciones de hooks siguen el nombre del hook"). El tercer grupo sí incumple la
- * convención de prefijo `Kapi`; está separado para que se vea, y ordenarlo es un breaking aparte. */
+ * ("los tipos de opciones de hooks siguen el nombre del hook"). Fuera de ésos, todo lleva prefijo
+ * `Kapi`: si aparece un grupo nuevo acá, es que algo se exportó sin seguir la convención. */
 const BARRELS = [
   "./components/inputs/index.ts",
   "./components/overlays/index.ts",
@@ -444,7 +444,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (305)
+  // Tipos y componentes con prefijo Kapi (330)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -475,6 +475,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBadgeSize",
   "KapiBadgeTone",
   "KapiBadgeVariant",
+  "KapiBeforeUnloadLike",
   "KapiBreadcrumbItem",
   "KapiBreadcrumbItemKind",
   "KapiBreadcrumbLabels",
@@ -577,8 +578,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFilterChipsLabels",
   "KapiFilterChipsProps",
   "KapiFontKey",
+  "KapiFrameScheduler",
   "KapiGap",
   "KapiGridProps",
+  "KapiGrowOrigin",
+  "KapiGrowRect",
   "KapiIconButtonProps",
   "KapiIconTileProps",
   "KapiIconTileSize",
@@ -621,6 +625,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiOfflineBannerLabels",
   "KapiOfflineBannerPhase",
   "KapiOfflineBannerProps",
+  "KapiOnlineEventTarget",
+  "KapiOnlineStatus",
+  "KapiOnlineStore",
+  "KapiOnlineStoreOptions",
   "KapiOverlayPortalProps",
   "KapiPageHeaderProps",
   "KapiPaginationInfo",
@@ -632,6 +640,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiPanelGroupProps",
   "KapiPanelItemProps",
   "KapiPanelMiniState",
+  "KapiPersistentStateOptions",
   "KapiPhotoViewLabels",
   "KapiPhotoViewProps",
   "KapiPlacePopoverOptions",
@@ -649,6 +658,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiProgressSize",
   "KapiProgressTone",
   "KapiRadioProps",
+  "KapiRafThrottled",
   "KapiRailEntry",
   "KapiRailItem",
   "KapiRailLabels",
@@ -660,9 +670,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRatingLabels",
   "KapiRatingProps",
   "KapiRatingSize",
+  "KapiRecentEntry",
+  "KapiResolvedSteps",
   "KapiScrollAreaLabels",
   "KapiScrollAreaProps",
   "KapiScrollAxis",
+  "KapiScrollCollapseOptions",
+  "KapiScrollCollapseResult",
+  "KapiScrollEdges",
+  "KapiScrollMetrics",
   "KapiSegmentedColor",
   "KapiSegmentedItem",
   "KapiSegmentedProps",
@@ -682,6 +698,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSkeletonProps",
   "KapiSliderProps",
   "KapiSliderTone",
+  "KapiSlidingIndicatorBox",
   "KapiSplitModalAside",
   "KapiSplitModalLabels",
   "KapiSplitModalProps",
@@ -694,6 +711,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiStepsOrientation",
   "KapiStepsProps",
   "KapiStepsSize",
+  "KapiStored",
   "KapiSwitchProps",
   "KapiTabItem",
   "KapiTabPanelProps",
@@ -741,11 +759,18 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTooltipSide",
   "KapiTourLabels",
   "KapiTourProps",
+  "KapiTourStep",
   "KapiTreeLabels",
   "KapiTreeNode",
   "KapiTreeProps",
   "KapiUnsavedBarLabels",
   "KapiUnsavedBarProps",
+  "KapiUnsavedGuard",
+  "KapiUnsavedGuardDialogProps",
+  "KapiUnsavedGuardLabels",
+  "KapiUnsavedGuardOptions",
+  "KapiViewportChangeOptions",
+  "KapiViewportEventTarget",
   "KapiWizardLabels",
   "KapiWizardOrientation",
   "KapiWizardProps",
@@ -762,34 +787,7 @@ const PUBLIC_TYPE_NAMES = [
   "UseScrollEdgesOptions",
   "UseScrollEdgesResult",
   "UseSlidingIndicatorOptions",
-  "UseSlidingIndicatorResult",
-
-  // Sin prefijo: no siguen la convención de CLAUDE.md (ver el comentario de arriba) (25)
-  "BeforeUnloadLike",
-  "FrameScheduler",
-  "GrowOrigin",
-  "GrowRect",
-  "OnlineEventTarget",
-  "OnlineStatus",
-  "OnlineStore",
-  "OnlineStoreOptions",
-  "PersistentStateOptions",
-  "RafThrottled",
-  "RecentEntry",
-  "ResolvedSteps",
-  "ScrollCollapseOptions",
-  "ScrollCollapseResult",
-  "ScrollEdges",
-  "ScrollMetrics",
-  "SlidingIndicatorBox",
-  "Stored",
-  "TourStep",
-  "UnsavedGuard",
-  "UnsavedGuardDialogProps",
-  "UnsavedGuardLabels",
-  "UnsavedGuardOptions",
-  "ViewportChangeOptions",
-  "ViewportEventTarget"
+  "UseSlidingIndicatorResult"
 ];
 
 const TYPE_EXPORT_BLOCK = /export\s+type\s*\{([^}]*)\}\s*from/g;

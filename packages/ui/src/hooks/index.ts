@@ -24,12 +24,15 @@ export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
 export { clampMenuPosition } from "./rightClick";
 
 export { useUnsavedGuard, unsavedGuardHandler, DEFAULT_UNSAVED_GUARD_LABELS } from "./useUnsavedGuard";
+// Prefijo `Kapi` en la salida, como pide la convención: estos tipos viajan en la API pública y sin
+// prefijo son nombres demasiado generales para el espacio de nombres de un consumidor (`Stored`,
+// `ScrollEdges`, `GrowRect`). Adentro de `hooks/` se siguen llamando corto, que ahí se lee bien.
 export type {
-  BeforeUnloadLike,
-  UnsavedGuard,
-  UnsavedGuardDialogProps,
-  UnsavedGuardLabels,
-  UnsavedGuardOptions
+  BeforeUnloadLike as KapiBeforeUnloadLike,
+  UnsavedGuard as KapiUnsavedGuard,
+  UnsavedGuardDialogProps as KapiUnsavedGuardDialogProps,
+  UnsavedGuardLabels as KapiUnsavedGuardLabels,
+  UnsavedGuardOptions as KapiUnsavedGuardOptions
 } from "./useUnsavedGuard";
 export { KAPI_ROOT_SELECTOR, resolveKapiRoot, useKapiRoot } from "./kapiRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
@@ -40,36 +43,46 @@ export { useHotkey } from "./useHotkey";
 export type { UseHotkeyOptions } from "./useHotkey";
 
 export { usePersistentState } from "./usePersistentState";
-export type { PersistentStateOptions } from "./usePersistentState";
+export type { PersistentStateOptions as KapiPersistentStateOptions } from "./usePersistentState";
 export { serializeStored, parseStored } from "./persistentStateLogic";
-export type { Stored } from "./persistentStateLogic";
+export type { Stored as KapiStored } from "./persistentStateLogic";
 export { useRecent } from "./useRecent";
 export type { UseRecentOptions, UseRecentResult } from "./useRecent";
 export { addRecentEntry, removeRecentEntry } from "./recentLogic";
-export type { RecentEntry } from "./recentLogic";
+export type { RecentEntry as KapiRecentEntry } from "./recentLogic";
 
 export { useGrowOrigin } from "./useGrowOrigin";
 export { rectCenter, originWithinCard } from "./growOriginLogic";
-export type { GrowOrigin, GrowRect } from "./growOriginLogic";
+export type { GrowOrigin as KapiGrowOrigin, GrowRect as KapiGrowRect } from "./growOriginLogic";
 
 export { useScrollCollapse } from "./useScrollCollapse";
-export type { ScrollCollapseResult } from "./useScrollCollapse";
+export type { ScrollCollapseResult as KapiScrollCollapseResult } from "./useScrollCollapse";
 export { collapsedFromIntersection, normalizeRootMargin, DEFAULT_ROOT_MARGIN } from "./scrollCollapseLogic";
-export type { ScrollCollapseOptions } from "./scrollCollapseLogic";
+export type { ScrollCollapseOptions as KapiScrollCollapseOptions } from "./scrollCollapseLogic";
 
 export { useSlidingIndicator } from "./useSlidingIndicator";
 export type { UseSlidingIndicatorOptions, UseSlidingIndicatorResult } from "./useSlidingIndicator";
 export { slidingIndicatorBox } from "./slidingIndicatorLogic";
-export type { SlidingIndicatorBox } from "./slidingIndicatorLogic";
+export type { SlidingIndicatorBox as KapiSlidingIndicatorBox } from "./slidingIndicatorLogic";
 
 export { rafThrottle, onViewportChange } from "./rafThrottle";
-export type { FrameScheduler, RafThrottled, ViewportChangeOptions, ViewportEventTarget } from "./rafThrottle";
+export type {
+  FrameScheduler as KapiFrameScheduler,
+  RafThrottled as KapiRafThrottled,
+  ViewportChangeOptions as KapiViewportChangeOptions,
+  ViewportEventTarget as KapiViewportEventTarget
+} from "./rafThrottle";
 export { usePlacement } from "./usePlacement";
 export type { UsePlacementOptions, UsePlacementResult } from "./usePlacement";
 
 export { useOnlineStatus } from "./useOnlineStatus";
 export { createOnlineStore, readOnline, SERVER_ONLINE_STATUS } from "./onlineStatusLogic";
-export type { OnlineEventTarget, OnlineStatus, OnlineStore, OnlineStoreOptions } from "./onlineStatusLogic";
+export type {
+  OnlineEventTarget as KapiOnlineEventTarget,
+  OnlineStatus as KapiOnlineStatus,
+  OnlineStore as KapiOnlineStore,
+  OnlineStoreOptions as KapiOnlineStoreOptions
+} from "./onlineStatusLogic";
 
 export { useObjectUrl } from "./useObjectUrl";
 export {
@@ -94,4 +107,8 @@ export {
   sameScrollEdges,
   scrollEdges
 } from "./scrollEdgesLogic";
-export type { KapiScrollAxis, ScrollEdges, ScrollMetrics } from "./scrollEdgesLogic";
+export type {
+  KapiScrollAxis,
+  ScrollEdges as KapiScrollEdges,
+  ScrollMetrics as KapiScrollMetrics
+} from "./scrollEdgesLogic";
