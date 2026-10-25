@@ -1,11 +1,20 @@
 {
   "name": "@kapiuara/tokens",
-  "private": true,
   "version": "0.1.0",
+  "publishConfig": {
+    "access": "public"
+  },
   "license": "UNLICENSED",
-  "description": "Semilla de design tokens compartidos (TS + CSS).",
+  "description": "Fuente única de verdad de los design tokens --kapi-* (TS + CSS).",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kapiuara/kapiuara.git",
+    "directory": "packages/tokens"
+  },
   "type": "module",
   "sideEffects": false,
+  "main": "./dist/tokens.js",
+  "types": "./dist/tokens.d.ts",
   "exports": {
     ".": {
       "types": "./dist/tokens.d.ts",
@@ -19,6 +28,7 @@
   ],
   "scripts": {
     "build": "tsup",
+    "prepublishOnly": "pnpm build",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
