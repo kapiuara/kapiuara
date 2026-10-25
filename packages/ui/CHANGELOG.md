@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## Unreleased
+
+### Arreglado: `KapiAvatar` sin `name` era una imagen muda
+
+Con `initials` y sin `name`, el avatar quedaba con `role="img"` y **sin nombre accesible**. Ese rol
+saca el texto del árbol de accesibilidad, así que las iniciales se veían pero no se leían: para un
+lector de pantalla era un elemento mudo, y para axe una violación seria (`role-img-alt`).
+
+Ahora el rótulo es el nombre completo; si no hay, las iniciales que se muestran; y si no hay nada
+que decir, el avatar **no se declara imagen** y su texto se lee como texto.
+
+Lo encontró el gate de accesibilidad al sumar una pantalla nueva al catálogo, no una revisión a
+mano.
+
 ## 0.3.0 — Tres rupturas de nombres y dependencias, antes del primer consumidor
 
 Normalización de la API pública mientras todavía es gratis: la librería tiene un solo consumidor y

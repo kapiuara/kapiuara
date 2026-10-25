@@ -662,3 +662,18 @@
     }
   }
 }
+
+/* Panel docente: la comisión muestra su cupo debajo de su nombre y estado. */
+.kapi .demo-docente__comision {
+  display: grid;
+  gap: var(--kapi-space-3);
+  padding: var(--kapi-space-4) 0;
+}
+
+.kapi .demo-docente__comision + .demo-docente__comision {
+  border-top: 1px solid var(--kapi-border);
+}
+
+.kapi .demo-docente__aviso {
+  border-left: 3px solid var(--kapi-warning);
+}

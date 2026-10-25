@@ -2,7 +2,6 @@ import type { ReactNode } from "react";
 import {
   AppWindow,
   BookOpen,
-  ClipboardList,
   LayoutGrid,
   MessageSquare,
   Navigation,
@@ -52,7 +51,6 @@ import { FacetedSearchDemo } from "./views/FacetedSearchDemo";
 import { CanvasFormDemo } from "./views/CanvasFormDemo";
 import { LayoutPrimitivesDemo } from "./views/LayoutPrimitivesDemo";
 import { CommandPaletteDemo } from "./views/CommandPaletteDemo";
-import { ActaDemo } from "./views/ActaDemo";
 import { TableToolsDemo } from "./views/TableToolsDemo";
 import { TableSelectionDemo } from "./views/TableSelectionDemo";
 import { TableBulkDemo } from "./views/TableBulkDemo";
@@ -219,12 +217,6 @@ export const CATALOG: CatalogGroup[] = [
     sections: [{ id: "apariencia", label: "Apariencia (tema, acento, fuente)", render: () => <ConfigDemo /> }]
   },
   {
-    id: "flujos",
-    label: "Flujos",
-    icon: <ClipboardList {...ICON} />,
-    sections: [{ id: "acta", label: "Acta de trámite", render: () => <ActaDemo /> }]
-  },
-  {
     id: "pantallas",
     label: "Pantallas",
     icon: <AppWindow {...ICON} />,
@@ -236,7 +228,9 @@ export const CATALOG: CatalogGroup[] = [
       { id: "persona", label: "Persona · detalle" },
       { id: "tramites-inicio", label: "Trámites · mi trabajo" },
       { id: "tramites", label: "Trámites · listado" },
-      { id: "tramite", label: "Trámites · detalle" }
+      { id: "tramite", label: "Trámites · detalle" },
+      { id: "docente", label: "Docente · mi panel" },
+      { id: "acta", label: "Acta de examen" }
     ]
   }
 ];
