@@ -148,3 +148,65 @@ body,
 .demo-props__flag {
   margin-right: var(--kapi-space-3);
 }
+
+/* Playground: vista y controles lado a lado mientras entren; abajo, una sola columna. */
+.kapi .demo-play {
+  display: grid;
+  gap: var(--kapi-space-6);
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .kapi .demo-play {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* El componente se dibuja centrado y con aire: es lo que se viene a mirar. */
+.kapi .demo-play__stage {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  padding: var(--kapi-space-6);
+  border-radius: var(--kapi-radius-inner);
+  background: var(--kapi-soft);
+}
+
+.kapi .demo-play__code {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--kapi-space-3);
+  align-items: start;
+  margin-top: var(--kapi-space-4);
+}
+
+.kapi .demo-play__pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--kapi-space-4);
+  border: 1px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-inner);
+  background: var(--kapi-card);
+  font-family: var(--kapi-font-mono);
+  font-size: var(--kapi-fs-caption);
+  line-height: 1.6;
+}
+
+.kapi .demo-play__controls {
+  display: grid;
+  gap: var(--kapi-space-5);
+}
+
+.kapi .demo-play__fixedlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kapi-space-2);
+}
+
+.kapi .demo-play__fixed {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--kapi-space-2);
+  font-size: var(--kapi-fs-caption);
+}

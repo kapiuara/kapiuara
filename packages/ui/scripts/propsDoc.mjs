@@ -138,6 +138,25 @@ const propTypeText = (checker, prop, decl) => {
   return stripUndefined(checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation));
 };
 
+/**
+ * The string-literal members of a prop's RESOLVED type, or `null` when it isn't a union of them.
+ * `type` above is the text as written, so an alias like `KapiButtonVariant` hides its values; esto
+ * los recupera para que el playground pueda ofrecer la lista real en vez de una caja de texto.
+ * Cualquier miembro que no sea literal de texto descarta la prop entera: una elección parcial
+ * mentiría sobre lo que el tipo acepta.
+ */
+const propLiterals = (checker, prop, decl) => {
+  const type = checker.getTypeOfSymbolAtLocation(prop, decl ?? prop.valueDeclaration);
+  const parts = type.isUnion() ? type.types : [type];
+  const values = [];
+  for (const part of parts) {
+    if (part.flags & (ts.TypeFlags.Undefined | ts.TypeFlags.Null)) continue;
+    if (!part.isStringLiteral()) return null;
+    if (!values.includes(part.value)) values.push(part.value);
+  }
+  return values.length > 0 ? values : null;
+};
+
 /** Joins the type texts of a prop seen in several union members; function types get parentheses. */
 const joinTypes = (types) =>
   types.length === 1 ? types[0] : types.map((t) => (t.includes("=>") ? `(${t})` : t)).join(" | ");
@@ -184,6 +203,7 @@ const componentProps = (program, checker, signatures, impl) => {
       }
       const decl = ownDecls[0];
       const typeText = propTypeText(checker, prop, decl);
+      const literals = propLiterals(checker, prop, decl);
       const tags = prop.getJsDocTags(checker);
       const defaultTag = tags.find((t) => t.name === "default" || t.name === "defaultValue");
       const deprecatedTag = tags.find((t) => t.name === "deprecated");
@@ -194,6 +214,7 @@ const componentProps = (program, checker, signatures, impl) => {
         own.set(prop.name, {
           name: prop.name,
           types: [typeText],
+          literals,
           seen: 1,
           required,
           defaultTag: defaultTag ? tagText(defaultTag) : null,
@@ -202,6 +223,7 @@ const componentProps = (program, checker, signatures, impl) => {
         });
       } else {
         if (!entry.types.includes(typeText)) entry.types.push(typeText);
+        if ((entry.literals ?? []).join("|") !== (literals ?? []).join("|")) entry.literals = null;
         entry.seen += 1;
         entry.required &&= required;
         entry.defaultTag ??= defaultTag ? tagText(defaultTag) : null;
@@ -218,6 +240,7 @@ const componentProps = (program, checker, signatures, impl) => {
   const props = [...own.values()].map((entry) => ({
     name: entry.name,
     type: joinTypes(entry.types),
+    literals: entry.literals,
     required: entry.required,
     default: entry.defaultTag || defaults.get(entry.name) || null,
     description: entry.description,
