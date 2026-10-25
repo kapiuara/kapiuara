@@ -73,6 +73,7 @@ export const App = () => {
 
   const rail = withRail ? (
     <KapiRail
+      aria-label="Navegación del catálogo"
       brand="K"
       items={railItems}
       activeId={group.id}
@@ -120,7 +121,7 @@ export const App = () => {
   const panel = screen ? (
     screen.panel
   ) : (
-    <KapiContextSlot title={group.label}>
+    <KapiContextSlot aria-label="Secciones del catálogo" title={group.label}>
       <KapiPanelLabel>Componentes</KapiPanelLabel>
       <KapiPanelList>
         {group.sections.map((s) => (

@@ -22,8 +22,44 @@ const ITEMS: KapiAccordionItem[] = [
   { id: "bloqueado", title: "Sección deshabilitada", content: "No se puede abrir.", disabled: true }
 ];
 
+const ITEMS_MULTI: KapiAccordionItem[] = [
+  {
+    id: "beca",
+    title: "¿Cómo pido una beca?",
+    content: "Desde Trámites > Becas, adjuntá la documentación y seguí el estado desde el mismo trámite."
+  },
+  {
+    id: "constancia",
+    title: "Constancias y certificados",
+    content: "Las constancias de alumno regular se emiten en el momento; los analíticos tardan 72 horas."
+  },
+  {
+    id: "equivalencias",
+    title: "Equivalencias de otra institución",
+    content: "Presentá el programa sellado de cada materia. La comisión responde dentro del cuatrimestre."
+  }
+];
+
+const ITEMS_CONTROLLED: KapiAccordionItem[] = [
+  {
+    id: "clave",
+    title: "Olvidé mi clave de acceso",
+    content: "Usá «Recuperar clave» con tu correo institucional; el enlace vence a las dos horas."
+  },
+  {
+    id: "mail",
+    title: "No me llegan los avisos por correo",
+    content: "Revisá la carpeta de no deseados y confirmá tu dirección en Configuración > Notificaciones."
+  },
+  {
+    id: "soporte",
+    title: "Contactar a soporte",
+    content: "Mesa de ayuda responde de lunes a viernes de 9 a 18; dejá tu número de trámite."
+  }
+];
+
 export const AccordionDemo = () => {
-  const [open, setOpen] = useState<string[]>(["arancel"]);
+  const [open, setOpen] = useState<string[]>(["soporte"]);
   return (
     <DemoPage
       title="Acordeón"
@@ -37,13 +73,13 @@ export const AccordionDemo = () => {
 
       <DemoCard title="Varios ítems abiertos">
         <div style={{ maxWidth: 560 }}>
-          <KapiAccordion items={ITEMS} single={false} defaultOpenIds={["inscripcion", "baja"]} />
+          <KapiAccordion items={ITEMS_MULTI} single={false} defaultOpenIds={["beca", "constancia"]} />
         </div>
       </DemoCard>
 
       <DemoCard title="Controlado">
         <div style={{ maxWidth: 560 }}>
-          <KapiAccordion items={ITEMS} openIds={open} onOpenIdsChange={setOpen} />
+          <KapiAccordion items={ITEMS_CONTROLLED} openIds={open} onOpenIdsChange={setOpen} />
           <p className="kapi-muted" style={{ marginTop: 8 }}>
             Abiertos: {open.length ? open.join(", ") : "ninguno"}
           </p>

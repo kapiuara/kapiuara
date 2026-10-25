@@ -25,7 +25,7 @@
     height: var(--kapi-space-18);
     border-radius: var(--kapi-radius-sm);
     background: var(--kapi-primary-bg);
-    color: var(--kapi-primary);
+    color: var(--kapi-primary-ink);
   }
   .kapi-file__icon--pdf {
     background: var(--kapi-danger-bg);

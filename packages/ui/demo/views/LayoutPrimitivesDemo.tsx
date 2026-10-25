@@ -8,7 +8,7 @@ const Box = ({ children }: { children: ReactNode }) => (
   <div
     style={{
       background: "var(--kapi-primary-bg)",
-      color: "var(--kapi-primary-fg)",
+      color: "var(--kapi-primary-ink)",
       borderRadius: "var(--kapi-radius)",
       padding: "12px 16px",
       fontWeight: 600,

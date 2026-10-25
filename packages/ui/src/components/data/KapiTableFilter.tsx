@@ -18,6 +18,9 @@ export type KapiTableFilterLabels = {
   filterAll: string;
   /** Separador del contador "N de M". */
   of: string;
+  /** Nombre accesible de la región `role="search"`. Dos filtros en la misma página son
+   *  indistinguibles sin él; `aria-label` del consumidor lo pisa. */
+  region: string;
 };
 
 export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
@@ -25,7 +28,8 @@ export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
   filterPlaceholder: "Filtrar…",
   filterColumn: "Columna del filtro",
   filterAll: "Todas",
-  of: "de"
+  of: "de",
+  region: "Filtro de la tabla"
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
@@ -69,6 +73,7 @@ export function KapiTableFilter({
   size = "sm",
   labels,
   className,
+  "aria-label": ariaLabel,
   ...rest
 }: KapiTableFilterProps) {
   const text = useLabels("tableFilter", DEFAULT_TABLE_FILTER_LABELS, labels);
@@ -127,7 +132,12 @@ export function KapiTableFilter({
   );
 
   return (
-    <div {...rest} className={joinClasses("kapi-tablefilter", className)} role="search">
+    <div
+      {...rest}
+      className={joinClasses("kapi-tablefilter", className)}
+      role="search"
+      aria-label={ariaLabel ?? text.region}
+    >
       {/* Con etiqueta visible, el grupo entero va en un `KapiField` (el label apunta al texto). */}
       {label == null ? (
         group

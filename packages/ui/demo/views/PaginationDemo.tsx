@@ -26,6 +26,7 @@ export const PaginationDemo = () => {
       <SectionTitle>Con selector de tamaño</SectionTitle>
       <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
         <KapiPagination
+          aria-label="Paginación con selector de tamaño"
           page={page}
           pageSize={size}
           total={248}
@@ -40,19 +41,43 @@ export const PaginationDemo = () => {
 
       <SectionTitle>Mínimo (sin selector)</SectionTitle>
       <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
-        <KapiPagination page={page2} pageSize={5} total={42} onPageChange={setPage2} />
+        <KapiPagination
+          aria-label="Paginación compacta"
+          page={page2}
+          pageSize={5}
+          total={42}
+          onPageChange={setPage2}
+        />
       </div>
 
       <SectionTitle>Sin resultados y una sola página</SectionTitle>
       <div className="kapi-card" style={{ padding: "12px 18px 16px", display: "grid", gap: 8 }}>
-        <KapiPagination page={1} pageSize={10} total={0} onPageChange={() => {}} />
-        <KapiPagination page={1} pageSize={10} total={7} onPageChange={() => {}} />
+        <KapiPagination
+          aria-label="Paginación sin resultados"
+          page={1}
+          pageSize={10}
+          total={0}
+          onPageChange={() => {}}
+        />
+        <KapiPagination
+          aria-label="Paginación de una sola página"
+          page={1}
+          pageSize={10}
+          total={7}
+          onPageChange={() => {}}
+        />
       </div>
 
       <SectionTitle>Textos en inglés con KapiLocaleProvider</SectionTitle>
       <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
         <KapiLocaleProvider locale="en" labels={ENGLISH}>
-          <KapiPagination page={page3} pageSize={10} total={248} onPageChange={setPage3} />
+          <KapiPagination
+            aria-label="Paginación con salto de página"
+            page={page3}
+            pageSize={10}
+            total={248}
+            onPageChange={setPage3}
+          />
         </KapiLocaleProvider>
       </div>
     </DemoPage>
