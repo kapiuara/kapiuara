@@ -12,7 +12,10 @@
   `deriveTheme` sobre el tema claro u oscuro que se ve, así que alternar el tema recalcula lo derivado.
   `themeRootStyle(state, brand?)` suma un segundo parámetro opcional y ahora emite `--kapi-font` más lo que
   derive el tema; sin tema ni acento sigue emitiendo sólo la fuente. `KapiThemeStorageName` suma `"customTheme"`.
-  Un `font` dentro de los colores del tema gana sobre la fuente elegida con `setFont`.
+  La fuente se resuelve así: default < `font` de la marca < la que eligió la persona con `setFont` (`fontChosen`,
+  que es "hay `kapi:font` guardada") < `font` del tema propio. `kapi:font` ya no se escribe al montar, sólo
+  tras un `setFont`. Aviso para quien edite el tema propio: gana sobre el acento, así que al fijar un `primary`
+  propio conviene limpiar el acento con `setAccent(null)`.
 - `checkThemeContrast(tokens, { threshold })` recibe un mapa de tokens ya resuelto y devuelve los pares de texto
   sobre fondo que no llegan al umbral (4.5:1 por defecto), cada uno con su razón medida, del peor al mejor. Es lo
   que permite avisar que una paleta propia es ilegible: la regresión de accesibilidad de CI sólo cubre los dos
@@ -50,8 +53,8 @@
 
 - **Cambio de comportamiento visible:** fijar un acento ya no deja `--kapi-primary-fg` en `#fff`. Ahora se calcula
   por luminancia, así que un acento claro (amarillo, lima) da texto oscuro sobre el botón en vez de blanco
-  ilegible. Además el acento pasa por `deriveTheme`: se normaliza a hex y un valor que no es hex ni `rgb()`
-  (p. ej. un nombre como `red`) se ignora en vez de copiarse tal cual.
+  ilegible. Un acento que `parseColor` no entiende (p. ej. `red` o `hsl()`) sigue funcionando: se emite tal cual como
+  `--kapi-primary` y sólo se omite el `--kapi-primary-fg` calculado.
 
 - `KapiComposer` es una sola superficie. Antes dibujaba el adjuntar, el campo y el emoji como cajas sueltas con
   su borde cada una, y se leía como una barra de herramientas. Ahora `leading`, el textarea y `trailing` viven

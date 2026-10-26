@@ -112,7 +112,7 @@ describe("useKapiThemeState storage", () => {
     expect(localStorage.getItem("gestion:theme")).toBe("dark");
     expect(localStorage.getItem("tramites:theme")).toBe("light");
     expect(localStorage.getItem("tramites:font")).toBe("roboto");
-    expect(localStorage.getItem("gestion:font")).toBe("nunito");
+    expect(localStorage.getItem("gestion:font")).toBeNull(); // nobody chose one: the key is not written
     expect(localStorage.getItem("kapi:theme")).toBeNull();
     act(() => root.unmount());
   });
@@ -179,5 +179,24 @@ describe("useKapiThemeState customTheme", () => {
     const probe = mountProbe();
     expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
     probe.unmount();
+  });
+});
+
+describe("useKapiThemeState fontChosen", () => {
+  it("no escribe kapi:font al montar y fontChosen es false", () => {
+    const probe = mountProbe();
+    expect(probe.seen[probe.seen.length - 1]!.fontChosen).toBe(false);
+    expect(localStorage.getItem("kapi:font")).toBeNull();
+    probe.unmount();
+  });
+  it("setFont marca la elección y la guarda; al remontar sigue elegida", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setFont("roboto"));
+    expect(probe.seen[probe.seen.length - 1]!.fontChosen).toBe(true);
+    expect(localStorage.getItem("kapi:font")).toBe("roboto");
+    probe.unmount();
+    const again = mountProbe();
+    expect(again.seen[again.seen.length - 1]!.fontChosen).toBe(true);
+    again.unmount();
   });
 });
