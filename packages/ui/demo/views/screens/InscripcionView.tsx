@@ -75,6 +75,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
   const [form, setForm] = useState<Form>(VACIO);
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [enviada, setEnviada] = useState(false);
+  const [comprobando, setComprobando] = useState(false);
 
   const set = <K extends keyof Form>(key: K, value: Form[K]) => {
     setForm((f) => ({ ...f, [key]: value }));
@@ -99,9 +100,14 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       setErrores(e);
       return false;
     }
-    if (!(await documentoDisponible(form.dni))) {
-      setErrores({ dni: "Ese documento ya tiene una inscripción abierta." });
-      return false;
+    setComprobando(true);
+    try {
+      if (!(await documentoDisponible(form.dni))) {
+        setErrores({ dni: "Ese documento ya tiene una inscripción abierta." });
+        return false;
+      }
+    } finally {
+      setComprobando(false);
     }
     setErrores({});
     return true;
@@ -133,8 +139,12 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
         <KapiGrid min={240} gap="4">
           <KapiField
             label="Documento"
-            help="Probá con 30111222: el chequeo contra el servidor lo rechaza."
-            {...campo("dni")}
+            help={
+              comprobando
+                ? "Comprobando contra el padrón…"
+                : "Probá con 30111222: el chequeo contra el servidor lo rechaza."
+            }
+            {...(comprobando ? { status: "pending" as const } : campo("dni"))}
           >
             <KapiDniInput value={form.dni} onValueChange={(v) => set("dni", v)} />
           </KapiField>

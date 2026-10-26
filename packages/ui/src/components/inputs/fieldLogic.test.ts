@@ -25,7 +25,14 @@ describe("fieldIds", () => {
 });
 
 describe("fieldControlProps", () => {
-  const ctx = { controlId: "f1", labelId: "f1-label", helpId: "f1-help", required: true, invalid: true };
+  const ctx = {
+    controlId: "f1",
+    labelId: "f1-label",
+    helpId: "f1-help",
+    required: true,
+    invalid: true,
+    busy: false
+  };
 
   it("dentro de un KapiField toma id, ayuda, invalid y required del campo", () => {
     expect(fieldControlProps(ctx, {})).toEqual({
@@ -33,6 +40,7 @@ describe("fieldControlProps", () => {
       "aria-describedby": "f1-help",
       "aria-invalid": true,
       "aria-required": true,
+      "aria-busy": undefined,
       "aria-labelledby": undefined
     });
   });
@@ -45,6 +53,7 @@ describe("fieldControlProps", () => {
       "aria-describedby": "f1-help x-value",
       "aria-invalid": undefined,
       "aria-required": undefined,
+      "aria-busy": undefined,
       "aria-labelledby": undefined
     });
   });
@@ -62,13 +71,21 @@ describe("fieldControlProps", () => {
       "aria-describedby": "y-d",
       "aria-invalid": true,
       "aria-required": undefined,
+      "aria-busy": undefined,
       "aria-labelledby": undefined
     });
   });
 });
 
 describe("nativeFieldProps", () => {
-  const ctx = { controlId: "f1", labelId: "f1-label", helpId: "f1-help", required: true, invalid: true };
+  const ctx = {
+    controlId: "f1",
+    labelId: "f1-label",
+    helpId: "f1-help",
+    required: true,
+    invalid: true,
+    busy: false
+  };
 
   it("toma id, ayuda, invalid y required del campo", () => {
     expect(nativeFieldProps(ctx, {})).toEqual({
