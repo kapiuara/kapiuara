@@ -713,9 +713,9 @@ setCustomTheme({ primary: "#b45309" }); // gana sobre la marca, color por color
 Precedencia, de menor a mayor: `brandTheme`, acento (`setAccent`), tema propio (`setCustomTheme`). Los colores
 pasan por `deriveTheme` sobre el tema claro u oscuro que se ve, y sólo se emiten las familias que alguien fijó.
 La fuente va: default < `font` de la marca < la que eligió la persona con `setFont` < `font` del tema propio.
-Ojo con el acento: el tema propio gana sobre él, así que al fijar un `primary` propio hay que limpiar el acento
-(`setAccent(null)`); si no queda como estado muerto y reaparece al resetear el tema propio. Un acento que no es hex
-ni `rgb()` (`red`) se emite tal cual y sólo se omite `--kapi-primary-fg`. Pasa `brandTheme` estable (constante de módulo o `useMemo`):
+Ojo: el tema propio gana sobre el acento y sobre el selector de fuente. Al fijar un `primary` o un `font`
+propios hay que limpiar el acento (`setAccent(null)`) y no contradecir el selector; si no, ese valor queda como
+estado muerto y reaparece al resetear el tema propio. Pasa `brandTheme` estable (constante de módulo o `useMemo`):
 un objeto nuevo por render vuelve a derivar el tema.
 
 ## Preferencias guardadas (namespace)
