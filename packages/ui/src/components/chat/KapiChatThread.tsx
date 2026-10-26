@@ -1,0 +1,143 @@
+import { useCallback, useLayoutEffect, useRef, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
+import { assignRef } from "../inputs/fieldLogic";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import { KapiNavBadge } from "../navigation/KapiNavBadge";
+import { joinClasses } from "../rootProps";
+import { shouldFollowBottom } from "./chatLogic";
+import "./chat.css";
+
+/** Textos de la píldora de mensajes nuevos. */
+export type KapiChatThreadLabels = {
+  /** Texto de la píldora (el número de nuevos va aparte, en el badge). */
+  unseen: string;
+  /** Acción de la píldora: bajar al final del hilo. */
+  toBottom: string;
+};
+
+export const DEFAULT_CHAT_THREAD_LABELS: KapiChatThreadLabels = {
+  unseen: "Mensajes nuevos",
+  toBottom: "Ir al final del hilo"
+};
+
+/**
+ * Atributos nativos (`className`, `style`, `id`, `data-*`…) van al contenedor; el contenido scrollea en
+ * una zona interior enfocable (`ref`).
+ */
+export type KapiChatThreadProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Los renglones del hilo (burbujas y separadores), en orden. */
+  children: ReactNode;
+  /** Mensajes nuevos que el usuario todavía no vio; con el hilo despegado del fondo dibuja la píldora. @default 0 */
+  unseen?: number | undefined;
+  /** Cambiá este valor para bajar al fondo sí o sí (p. ej. al enviar un mensaje propio). */
+  followKey?: string | number | undefined;
+  /** Avisa cuando el usuario llega al fondo o se despega de él. */
+  onAtBottomChange?: ((atBottom: boolean) => void) | undefined;
+  /** Textos de la píldora de mensajes nuevos (clave `chatThread`). */
+  labels?: KapiLabelsOverride<KapiChatThreadLabels> | undefined;
+  /** Ref al elemento que scrollea. */
+  ref?: Ref<HTMLDivElement>;
+};
+
+/**
+ * Hilo de chat que scrollea: sigue al fondo cuando entra contenido (salvo que el usuario haya subido a
+ * leer), baja siempre al cambiar `followKey` y muestra una píldora con los mensajes nuevos cuando está
+ * despegado del fondo. La detección de scroll es `useScrollEdges` (`edges.end === false` es "al fondo").
+ */
+export const KapiChatThread = ({
+  children,
+  unseen = 0,
+  followKey,
+  onAtBottomChange,
+  labels,
+  ref,
+  className,
+  ...rest
+}: KapiChatThreadProps) => {
+  const tx = useLabels("chatThread", DEFAULT_CHAT_THREAD_LABELS, labels);
+  const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  const contentRef = useRef<HTMLDivElement>(null);
+  const atBottom = !edges.end;
+
+  // "Estaba al fondo" ANTES de que crezca el contenido: se actualiza sólo cuando se commitea un cambio de
+  // `edges`, así que durante el aviso del ResizeObserver todavía guarda el valor previo al crecimiento.
+  const wasAtBottom = useRef(true);
+  useLayoutEffect(() => {
+    wasAtBottom.current = atBottom;
+  }, [atBottom]);
+
+  const setRefs = useCallback(
+    (node: HTMLDivElement | null) => {
+      scrollRef.current = node;
+      assignRef(ref, node);
+    },
+    [scrollRef, ref]
+  );
+
+  const scrollToBottom = useCallback(
+    (instant: boolean) => {
+      const el = scrollRef.current;
+      if (!el) return;
+      const behavior: ScrollBehavior = instant || prefersReducedMotion(el) ? "auto" : "smooth";
+      if (typeof el.scrollTo === "function") el.scrollTo({ top: el.scrollHeight, behavior });
+      else el.scrollTop = el.scrollHeight;
+    },
+    [scrollRef]
+  );
+
+  // Un hilo recién montado empieza en el último mensaje, sin animar.
+  useLayoutEffect(() => {
+    scrollToBottom(true);
+  }, [scrollToBottom]);
+
+  // Crece el contenido: baja sólo si el usuario estaba al fondo.
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => {
+      if (shouldFollowBottom({ atBottom: wasAtBottom.current, outgoing: false })) scrollToBottom(false);
+    });
+    ro.observe(content);
+    return () => ro.disconnect();
+  }, [scrollToBottom]);
+
+  // `followKey` cambia (no en el primer render): baja sí o sí.
+  const lastKey = useRef(followKey);
+  useLayoutEffect(() => {
+    if (Object.is(lastKey.current, followKey)) return;
+    lastKey.current = followKey;
+    if (shouldFollowBottom({ atBottom: wasAtBottom.current, outgoing: true })) scrollToBottom(false);
+  }, [followKey, scrollToBottom]);
+
+  // Avisa sólo cuando el valor cambia, no en cada scroll.
+  const reported = useRef(true);
+  useLayoutEffect(() => {
+    if (reported.current === atBottom) return;
+    reported.current = atBottom;
+    onAtBottomChange?.(atBottom);
+  }, [atBottom, onAtBottomChange]);
+
+  const showPill = !atBottom && unseen > 0;
+  return (
+    <div {...rest} className={joinClasses("kapi-chatthread", className)}>
+      <div ref={setRefs} className="kapi-chatthread__scroll" tabIndex={0}>
+        <div ref={contentRef} className="kapi-chatthread__content">
+          {children}
+        </div>
+      </div>
+      {showPill && (
+        <button
+          type="button"
+          className="kapi-chatthread__pill"
+          aria-label={`${tx.unseen}: ${unseen}. ${tx.toBottom}`}
+          onClick={() => scrollToBottom(false)}
+        >
+          <span aria-hidden="true">{tx.unseen}</span>
+          <KapiNavBadge value={unseen} announce={false} />
+        </button>
+      )}
+    </div>
+  );
+};

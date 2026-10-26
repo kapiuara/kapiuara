@@ -97,7 +97,7 @@ publicar nada.
 - [x] **T2 — `KapiMessageBubble`** + CSS co-locado + test DOM con axe + types test.
       Entrante/saliente, agrupación, hora, estado de entrega, cita de respuesta, slot de
       adjunto. Ruta: delegada (componente + CSS + 2 tests).
-- [ ] **T3 — `KapiChatThread`** + CSS + tests. Scroll, separadores de día, pegado al
+- [x] **T3 — `KapiChatThread`** + CSS + tests. Scroll, separadores de día, pegado al
       fondo sobre `useScrollEdges`, píldora de mensajes nuevos. Ruta: delegada.
 - [ ] **T4 — `KapiComposer`** + CSS + tests. Textarea que crece, Enter envía, slots de
       adjunto, envío con promesa. Ruta: delegada.
@@ -194,7 +194,43 @@ Evidencia verificada por el orquestador:
 Anotado, no es defecto: la hora cae en su propio renglón en vez de ir inline al final del texto
 como WhatsApp. Es CSS, no estructura; se puede cambiar después sin tocar la API.
 
-Siguiente: T3, `KapiChatThread`.
+**T3 hecha.** Ruta: delegada. `KapiChatThread` + `KapiChatDivider`, sus tests, el types test,
+`passthrough.test.tsx`, labels (`chatThread`) y la sección `thread` del demo.
+
+El hilo reutiliza `useScrollEdges` (`edges.end === false` es "al fondo") y delega la decisión de
+seguir al fondo en `shouldFollowBottom` de T1, incluso para el caso "mensaje propio", que siempre
+da `true`. La regla vive en un solo lugar con su test, no repartida en `if`s por componente.
+
+El punto fino: "estaba al fondo" se guarda en un ref actualizado al commitear `edges`, no leyendo
+el scroll dentro del aviso del `ResizeObserver`. Cuando entra un mensaje el contenido crece y el
+scroll deja de estar al fondo en ese mismo instante; preguntarlo después siempre contesta que no,
+y nunca seguirías al usuario. Funciona por el orden de los observers: el del hook se registra
+primero y su `setState` no actualiza el ref sincrónicamente, así que el del hilo corre después en
+el mismo lote con el valor previo.
+
+**Defecto de T1 encontrado y corregido acá.** El escritor tuvo que llamar
+`groupChatMessages<string, DemoMessage>(…)` en el demo. Funcionaba, pero `CLAUDE.md:64` exige que
+el id se infiera de los ítems y **nunca** obligar a escribir el argumento de tipo. La causa:
+`firstUnreadId: "m7"` participaba de la inferencia y anclaba `Id` al literal, peleando con el
+`string` de los mensajes. Arreglo: `firstUnreadId?: NoInfer<Id> | null | undefined`. El demo ahora
+llama sin argumentos de tipo, y el invariante queda fijado en `chatLogic.types.test.tsx` con un
+`@ts-expect-error` incluido.
+
+Evidencia verificada por el orquestador:
+
+- `CI=true pnpm check`: verde. `ui` 213 archivos / 2124 tests, `access` 40, `tokens` 25.
+- `test:visual:update` en la imagen fijada: **204 pasados**, `a11y.spec.ts` con `color-contrast`
+  incluido.
+- Baseline `light-chat-thread.png` inspeccionada: los separadores de día salen de `formatDayLabel`
+  ("ayer" / "hoy"), el marcador de no leídos cuenta 3, y la regla del hueco se ve en píxeles —
+  Lucía aparece nombrada dos veces porque entre 08:41 y 08:55 hay 14 minutos contra un corte de 5.
+
+Honestidad sobre los tests: jsdom no calcula layout, así que `scrollHeight`/`clientHeight` valen 0
+y el hilo queda siempre "al fondo". El caso despegado usa una simulación explícita de métricas,
+comentada como tal. No se prueban en jsdom el scroll real, el orden de los avisos del
+`ResizeObserver` ni el CSS de la píldora; eso lo cubre el gate de Chromium.
+
+Siguiente: T4, `KapiComposer`.
 
 ## Hallazgo lateral (no es parte de esta feature)
 
