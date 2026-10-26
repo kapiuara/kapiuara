@@ -12,7 +12,7 @@
 - `deriveTheme({ base, colors })` calcula, a partir de hasta diez valores (`bg`, `card`, `line`, `primary`, `ink`,
   `success`, `info`, `warning`, `danger` y `font`), el mapa de overrides de tokens de un tema propio: superficies,
   rampa de tinta, `-bg`/`-border`/`-fg` de los cuatro estados y del neutro, `--kapi-primary-fg`, tooltip y scrims.
-  Un color que falta o no se entiende cae al del tema base. La rampa de tinta se frena por contraste: nunca baja
+  Un color que falta o no se entiende cae al del tema base para el cálculo, pero lo derivado se emite por familia, sólo si el usuario fijó alguna de sus entradas (fijar sólo el primario da `--kapi-primary` y `--kapi-primary-fg`, nada más), para no pisar los valores afinados a mano. La rampa de tinta se frena por contraste: nunca baja
   de 4.5:1 contra las superficies con texto. No emite los doce tokens que ya derivan solos del primario por
   `color-mix()` ni toca sombras, radios, espaciado o tipografía, y **no reproduce** el tema claro del repo, que
   está hecho a mano. `tokens.css` no cambia. Tipos nuevos: `KapiCustomTheme` y `KapiThemeColors`.

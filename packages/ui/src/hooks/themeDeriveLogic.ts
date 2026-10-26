@@ -125,10 +125,20 @@ const rgba = (color: KapiRgbColor, alpha: number): string =>
   `rgba(${Math.round(color.r)}, ${Math.round(color.g)}, ${Math.round(color.b)}, ${alpha})`;
 
 /**
- * Derives the full override map for a user theme: surfaces, the ink ramp, the semantic `-bg` /
- * `-border` / `-fg` families, neutral, tooltip and scrims. Colors that are unset or can't be
- * parsed fall back to the base theme's; alpha is ignored (colors are treated as opaque). Only
- * values the user actually set are echoed back as tokens; everything derived is always emitted.
+ * Derives the override map for a user theme. Colors that are unset or can't be parsed fall back
+ * to the base theme's for the math; alpha is ignored (colors are treated as opaque). The values
+ * the user set are echoed back as tokens.
+ *
+ * Derived tokens are emitted PER FAMILY, only when an input they depend on was actually set,
+ * because emitting more overwrites hand-tuned values the user never asked to change (setting just
+ * the accent must touch nothing but `--kapi-primary`, as `accent` does today):
+ *  - surfaces (`surface`, `soft`, `border`, `divider`, `tab`, `sk-base`, `sk-shine`): `bg`, `card` or `line`;
+ *  - ink ramp (`ink-2`, `ink-3`, `muted`, `muted-2`) and neutral (`neutral` + `-bg`/`-border`/`-fg`, which
+ *    follow `muted-2`): `ink`, or any surface input (the contrast cap depends on the surfaces);
+ *  - each state (`success`/`info`/`warning`/`danger` with `-bg`, `-border`, `-fg`): that state's color;
+ *  - `--kapi-primary-fg`: `primary`;
+ *  - tooltip (`tip-bg`, `tip-fg`): `ink`; scrims (`scrim*`, `edge-shade`): `ink` on a light base (on a dark
+ *    base they are neutral black and equal the base theme's, so they are never emitted).
  *
  * The ink ramp is capped by contrast: each step lightens toward the background, but stops where
  * it would drop under 4.5:1 against any surface that carries text. That cap is what makes a user
@@ -140,9 +150,13 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<KapiTokenNam
   const out: Partial<Record<KapiTokenName, string>> = {};
 
   const color = {} as Record<ColorKey, KapiRgbColor>;
+  const set = new Set<ColorKey>();
   for (const key of COLOR_KEYS) {
     const parsed = theme.colors[key] === undefined ? null : parseColor(theme.colors[key] as string);
-    if (parsed) out[`--kapi-${key}` as KapiTokenName] = formatHex(parsed);
+    if (parsed) {
+      set.add(key);
+      out[`--kapi-${key}` as KapiTokenName] = formatHex(parsed);
+    }
     color[key] = opaque(parsed ?? (parseColor(defaults[key]) as KapiRgbColor));
   }
   const font = theme.colors.font?.trim();
@@ -150,57 +164,68 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<KapiTokenNam
 
   const { bg, card, line, ink } = color;
   const hex = (c: KapiRgbColor): string => formatHex(c);
+  const surfacesSet = set.has("bg") || set.has("card") || set.has("line");
+  const rampSet = surfacesSet || set.has("ink");
 
   // Surfaces.
   const surface = mixColors(bg, card, 60);
   const soft = mixColors(bg, card, 30);
   const border = mixColors(line, ink, 92);
   const tab = mixColors(bg, ink, 96);
-  out["--kapi-surface"] = hex(surface);
-  out["--kapi-soft"] = hex(soft);
-  out["--kapi-border"] = hex(border);
-  out["--kapi-divider"] = hex(mixColors(line, card, 50));
-  out["--kapi-tab"] = hex(tab);
-  out["--kapi-sk-base"] = hex(mixColors(bg, ink, 94));
-  out["--kapi-sk-shine"] = hex(dark ? border : mixColors(card, bg, 50));
+  if (surfacesSet) {
+    out["--kapi-surface"] = hex(surface);
+    out["--kapi-soft"] = hex(soft);
+    out["--kapi-border"] = hex(border);
+    out["--kapi-divider"] = hex(mixColors(line, card, 50));
+    out["--kapi-tab"] = hex(tab);
+    out["--kapi-sk-base"] = hex(mixColors(bg, ink, 94));
+    out["--kapi-sk-shine"] = hex(dark ? border : mixColors(card, bg, 50));
+  }
 
   // Ink ramp, capped against every surface that carries text.
   const textSurfaces = [bg, card, surface, soft, tab];
   const ramp = {} as Record<keyof typeof INK_RAMP_STEPS, KapiRgbColor>;
   for (const [name, pct] of Object.entries(INK_RAMP_STEPS) as [keyof typeof INK_RAMP_STEPS, number][]) {
     ramp[name] = toward(ink, bg, pct, textSurfaces);
-    out[name] = hex(ramp[name]);
+    if (rampSet) out[name] = hex(ramp[name]);
   }
 
   // Foreground of the solid brand color.
-  out["--kapi-primary-fg"] = hex(readableForeground(color.primary, FG_CANDIDATES));
+  if (set.has("primary")) out["--kapi-primary-fg"] = hex(readableForeground(color.primary, FG_CANDIDATES));
 
   // Semantic families: tinted background, border and the ink that sits on the SOLID color.
-  const families: [string, KapiRgbColor][] = SEMANTIC.map((name) => [name, color[name]]);
-  families.push(["neutral", ramp["--kapi-muted-2"]]);
+  const families: [string, KapiRgbColor][] = SEMANTIC.filter((name) => set.has(name)).map((name) => [
+    name,
+    color[name]
+  ]);
+  if (rampSet) families.push(["neutral", ramp["--kapi-muted-2"]]);
   for (const [name, solid] of families) {
     out[`--kapi-${name}-bg` as KapiTokenName] = hex(mixColors(solid, card, dark ? 16 : 12));
     out[`--kapi-${name}-border` as KapiTokenName] = hex(mixColors(solid, card, dark ? 35 : 28));
     out[`--kapi-${name}-fg` as KapiTokenName] = hex(readableForeground(solid, FG_CANDIDATES));
   }
-  out["--kapi-neutral"] = hex(ramp["--kapi-muted-2"]);
+  if (rampSet) out["--kapi-neutral"] = hex(ramp["--kapi-muted-2"]);
 
   // Tooltip: the inverted surface is the ink itself.
-  out["--kapi-tip-bg"] = hex(ink);
-  out["--kapi-tip-fg"] = hex(readableForeground(ink, FG_CANDIDATES));
+  if (set.has("ink")) {
+    out["--kapi-tip-bg"] = hex(ink);
+    out["--kapi-tip-fg"] = hex(readableForeground(ink, FG_CANDIDATES));
+  }
 
   // Scrims: a darkened ink on light themes, neutral black on dark ones.
   const scrim = dark ? BLACK : mixColors(ink, BLACK, 60);
   const alphas = dark
     ? { base: 0.55, soft: 0.3, tour: 0.65, drawer: 0.55, cmdk: 0.55, strong: 0.7, edge: 0.35 }
     : { base: 0.42, soft: 0.2, tour: 0.55, drawer: 0.45, cmdk: 0.36, strong: 0.6, edge: 0.06 };
-  out["--kapi-scrim"] = rgba(scrim, alphas.base);
-  out["--kapi-scrim-soft"] = rgba(scrim, alphas.soft);
-  out["--kapi-scrim-tour"] = rgba(scrim, alphas.tour);
-  out["--kapi-scrim-drawer"] = rgba(scrim, alphas.drawer);
-  out["--kapi-scrim-cmdk"] = rgba(scrim, alphas.cmdk);
-  out["--kapi-scrim-strong"] = rgba(scrim, alphas.strong);
-  out["--kapi-edge-shade"] = rgba(scrim, alphas.edge);
+  if (set.has("ink") && !dark) {
+    out["--kapi-scrim"] = rgba(scrim, alphas.base);
+    out["--kapi-scrim-soft"] = rgba(scrim, alphas.soft);
+    out["--kapi-scrim-tour"] = rgba(scrim, alphas.tour);
+    out["--kapi-scrim-drawer"] = rgba(scrim, alphas.drawer);
+    out["--kapi-scrim-cmdk"] = rgba(scrim, alphas.cmdk);
+    out["--kapi-scrim-strong"] = rgba(scrim, alphas.strong);
+    out["--kapi-edge-shade"] = rgba(scrim, alphas.edge);
+  }
 
   return out;
 };
