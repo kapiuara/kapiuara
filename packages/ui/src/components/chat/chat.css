@@ -200,3 +200,44 @@
     outline-offset: 2px;
   }
 }
+
+/* ---------- KapiComposer ---------- */
+.kapi {
+  /* La barra al pie del hilo: acciones y envío se alinean al fondo para que, al crecer el campo, queden abajo. */
+  .kapi-chatcomposer {
+    box-sizing: border-box;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--kapi-space-3);
+    padding: var(--kapi-space-4) var(--kapi-space-6);
+    background: var(--kapi-card);
+    /* Hairline de 1px: separa la barra del hilo. */
+    border-top: 1px solid var(--kapi-border);
+  }
+  .kapi-chatcomposer__side {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--kapi-space-2);
+    flex: none;
+  }
+  /* El selector lleva el tipo a propósito: `textarea.kapi-input` (kapi.css) declara `resize: vertical`
+     con más especificidad que cualquier clase suelta, así que `.kapi-chatcomposer__input` sola perdería
+     y el campo mostraría el agarre de redimensionar. Un campo que crece solo no se estira a mano. */
+  textarea.kapi-chatcomposer__input {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+  }
+  /* Dos clases: le ganan al fondo neutro de `.kapi-btn--icon`, que se declara después de `--primary`. */
+  .kapi-chatcomposer__send.kapi-btn--icon {
+    flex: none;
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+    border-color: transparent;
+  }
+  .kapi-chatcomposer__send.kapi-btn--icon:disabled {
+    background: var(--kapi-bg);
+    color: var(--kapi-ink-3);
+    border-color: var(--kapi-border);
+  }
+}

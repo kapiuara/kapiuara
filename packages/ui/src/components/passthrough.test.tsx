@@ -9,6 +9,7 @@ import { KapiComment } from "./display/KapiComment";
 import { KapiMessageBubble } from "./chat/KapiMessageBubble";
 import { KapiChatDivider } from "./chat/KapiChatDivider";
 import { KapiChatThread } from "./chat/KapiChatThread";
+import { KapiComposer } from "./chat/KapiComposer";
 import { KapiFileItem, KapiFileList } from "./display/KapiFileItem";
 import { KapiBulkBar } from "./feedback/KapiBulkBar";
 import { KapiCountdown } from "./feedback/KapiCountdown";
@@ -789,6 +790,16 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
   it.each(cases)("%s: className/style/id en la raíz", (_name, el, base) => {
     renderKapi(el);
     expectRoot(document.getElementById("pt"), base);
+  });
+
+  it("KapiComposer: className/style a la barra; id y data-* al textarea", () => {
+    renderKapi(<KapiComposer {...native} onSubmit={() => {}} />);
+    const box = screen.getByRole("textbox");
+    const root = box.closest(".kapi-chatcomposer");
+    expect(root).toHaveClass("kapi-chatcomposer", "extra");
+    expect(root).toHaveStyle({ marginTop: "3px" });
+    expect(box).toHaveAttribute("id", "pt");
+    expect(box).toHaveAttribute("data-testid", "pt");
   });
 
   it("KapiPanelItem: rest antes de las props propias (aria-current no se pisa)", () => {
