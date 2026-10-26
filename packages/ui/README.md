@@ -608,6 +608,11 @@ resultados tiene con `count` («Pendiente, 4»). Una faceta `kind: "dateRange"` 
 calendario y entrega `yyyy-mm-dd/yyyy-mm-dd` (se lee con `parseDateRangeValue`). Con `onClearAll`, la barra
 muestra «Limpiar todo» mientras haya filtros activos.
 
+Opcional: una faceta con `operators` (`["contains", "startsWith"]`, `["gte", "lte"]`…) deja elegir cómo comparar
+antes del valor, y `apply` recibe `(value, operator)`. Con dos o más operadores el menú ofrece el paso; con uno
+solo, o sin `operators`, no se pregunta y `operator` es ese mismo (o `"eq"`). El chip dice la comparación si le
+pasas `operator` («Fecha mayor que: 2026-01-01»).
+
 ```tsx
 const facets: KapiFacet[] = [
   {

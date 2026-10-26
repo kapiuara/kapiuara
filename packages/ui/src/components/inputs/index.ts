@@ -95,6 +95,7 @@ export type { KapiFacetedSearchLabels, KapiFacetedSearchProps } from "./KapiFace
 export {
   facetKeyAction,
   facetMenuItems,
+  facetOperators,
   parseDateRangeValue,
   toDateRangeValue,
   toDateValue
@@ -105,5 +106,6 @@ export type {
   KapiFacetKind,
   KapiFacetOption,
   KapiFacetKeyAction,
-  KapiFacetMenuItem
+  KapiFacetMenuItem,
+  KapiFacetOperator
 } from "./facetedSearchLogic";

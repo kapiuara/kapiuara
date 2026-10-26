@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   facetChipText,
+  facetOperators,
   facetKeyAction,
   facetMenuItems,
   facetOptionName,
@@ -53,6 +54,57 @@ describe("facetMenuItems", () => {
   });
   it("lista sin opciones: vacía", () => {
     expect(facetMenuItems(facets, { ...estado, options: undefined }, "")).toEqual([]);
+  });
+});
+
+describe("facetOperators", () => {
+  it("sin operators o vacío: sólo eq", () => {
+    expect(facetOperators(estado)).toEqual(["eq"]);
+    expect(facetOperators({ operators: [] })).toEqual(["eq"]);
+  });
+  it("con operators: los declarados, en su orden", () => {
+    expect(facetOperators({ operators: ["gte", "lte"] })).toEqual(["gte", "lte"]);
+  });
+});
+
+describe("facetMenuItems con operadores", () => {
+  const nombre: KapiFacet = {
+    key: "nombre",
+    label: "Nombre",
+    kind: "list",
+    options: [{ value: "a", label: "Ana" }],
+    operators: ["contains", "startsWith"],
+    apply: noop
+  };
+  const solo: KapiFacet = { ...nombre, operators: ["contains"] };
+
+  it("dos o más operadores y ninguno elegido: ofrece los operadores", () => {
+    const expected = [
+      { type: "operator", operator: "contains", facet: nombre },
+      { type: "operator", operator: "startsWith", facet: nombre }
+    ];
+    expect(facetMenuItems([nombre], nombre, "")).toEqual(expected);
+    expect(facetMenuItems([nombre], nombre, "", undefined, null)).toEqual(expected);
+  });
+  it("con el operador ya elegido: sigue el menú de siempre", () => {
+    expect(facetMenuItems([nombre], nombre, "", undefined, "contains")).toEqual([
+      { type: "option", option: { value: "a", label: "Ana" } }
+    ]);
+  });
+  it("con un solo operador: no hay paso de elección", () => {
+    expect(facetMenuItems([solo], solo, "")).toEqual([
+      { type: "option", option: { value: "a", label: "Ana" } }
+    ]);
+  });
+  it("sin operators: igual que siempre, aunque se pase un operador", () => {
+    expect(facetMenuItems(facets, estado, "")).toHaveLength(3);
+    expect(facetMenuItems(facets, estado, "", undefined, "eq")).toHaveLength(3);
+  });
+  it("una faceta de fecha con operadores ofrece el paso; sin faceta pendiente no cambia nada", () => {
+    const fechaOp: KapiFacet = { ...fecha, operators: ["gte", "lte"] };
+    expect(facetMenuItems([fechaOp], fechaOp, "")).toHaveLength(2);
+    expect(facetMenuItems([fechaOp], fechaOp, "", undefined, "gte")).toEqual([]);
+    expect(facetMenuItems([fechaOp], null, "")).toEqual([{ type: "facet", facet: fechaOp }]);
   });
 });
 
@@ -146,5 +198,25 @@ describe("facetChipText", () => {
   it("un value vacío o de puros espacios cuenta como ausente", () => {
     expect(facetChipText({ label: "Carrera", value: "" })).toBe("Carrera");
     expect(facetChipText({ label: "Carrera", value: "  " })).toBe("Carrera");
+  });
+});
+
+describe("facetChipText con operador", () => {
+  it("eq o sin operador: igual que siempre", () => {
+    expect(facetChipText({ label: "Fecha", value: "2026-01-01", operator: "eq" }, "es")).toBe(
+      "Fecha: 2026-01-01"
+    );
+    expect(facetChipText({ label: "Fecha", value: "2026-01-01" }, "es")).toBe("Fecha: 2026-01-01");
+  });
+  it("otro operador: dice cuál es, con el texto que le pasan", () => {
+    expect(facetChipText({ label: "Fecha", value: "2026-01-01", operator: "gt" }, "mayor que")).toBe(
+      "Fecha mayor que: 2026-01-01"
+    );
+  });
+  it("sin valor: el operador igual se dice", () => {
+    expect(facetChipText({ label: "Urgente", operator: "ne" }, "no es")).toBe("Urgente no es");
+  });
+  it("sin texto de operador: no inventa nada", () => {
+    expect(facetChipText({ label: "Fecha", value: "x", operator: "gt" })).toBe("Fecha: x");
   });
 });

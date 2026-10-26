@@ -224,3 +224,149 @@ describe("chip con value", () => {
     expect(screen.getByRole("button", { name: "Quitar Urgentes" })).toBeInTheDocument();
   });
 });
+
+describe("operadores de la faceta", () => {
+  type Call = [string, string];
+  const OpHarness = ({ calls }: { calls: Call[] }) => {
+    const [chips, setChips] = useState<KapiFacetChip[]>([]);
+    const add = (facet: string, label: string, v: string, op: KapiFacetChip["operator"]) => {
+      calls.push([v, op ?? ""]);
+      setChips((cs) => [
+        ...cs,
+        { key: `${facet}-${v}`, label, value: v, operator: op, onRemove: () => setChips([]) }
+      ]);
+    };
+    const facets: KapiFacet[] = [
+      {
+        key: "nombre",
+        label: "Nombre",
+        kind: "list",
+        options: [{ value: "ana", label: "Ana" }],
+        operators: ["contains", "startsWith"],
+        apply: (v, op) => add("nombre", "Nombre", v, op)
+      },
+      {
+        key: "fecha",
+        label: "Fecha",
+        kind: "date",
+        operators: ["gte", "lte"],
+        apply: (v, op) => add("fecha", "Fecha", v, op)
+      },
+      {
+        key: "flag",
+        label: "Urgente",
+        kind: "flag",
+        operators: ["eq", "ne"],
+        apply: (v, op) => add("flag", "Urgente", v, op)
+      },
+      {
+        key: "uno",
+        label: "Código",
+        kind: "list",
+        options: [{ value: "x", label: "X1" }],
+        operators: ["startsWith"],
+        apply: (v, op) => add("uno", "Código", v, op)
+      },
+      {
+        key: "plain",
+        label: "Estado",
+        kind: "list",
+        options: [{ value: "p", label: "Pendiente" }],
+        apply: (v, op) => add("plain", "Estado", v, op)
+      }
+    ];
+    return <KapiFacetedSearch facets={facets} chips={chips} onText={() => {}} />;
+  };
+
+  it("con teclado: faceta → operador → valor; el chip dice la comparación y apply recibe ambos", async () => {
+    const calls: Call[] = [];
+    const { user } = renderKapi(<OpHarness calls={calls} />);
+    await user.click(combo());
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(screen.getByRole("listbox", { name: "Nombre: Cómo comparar" })).toBeInTheDocument();
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["contiene", "empieza con"]);
+    await user.keyboard("{ArrowDown}{ArrowDown}{Enter}");
+    expect(screen.getByRole("listbox", { name: "Nombre" })).toBeInTheDocument();
+    expect(screen.getByText("Nombre empieza con:")).toBeInTheDocument();
+    await user.keyboard("{ArrowDown}{Enter}");
+    expect(calls).toEqual([["ana", "startsWith"]]);
+    expect(screen.getByText("Nombre empieza con: ana")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar Nombre empieza con: ana" })).toBeInTheDocument();
+  });
+
+  it("con mouse: el mismo camino de dos pasos", async () => {
+    const calls: Call[] = [];
+    const { user } = renderKapi(<OpHarness calls={calls} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Nombre/ }));
+    await user.click(screen.getByRole("option", { name: "contiene" }));
+    await user.click(screen.getByRole("option", { name: "Ana" }));
+    expect(calls).toEqual([["ana", "contains"]]);
+  });
+
+  it("Backspace con el campo vacío suelta primero el operador y después la faceta", async () => {
+    const { user } = renderKapi(<OpHarness calls={[]} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Nombre/ }));
+    await user.click(screen.getByRole("option", { name: "contiene" }));
+    expect(screen.getByText("Nombre contiene:")).toBeInTheDocument();
+    await user.keyboard("{Backspace}");
+    expect(screen.getByText("Nombre:")).toBeInTheDocument();
+    expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["contiene", "empieza con"]);
+    await user.keyboard("{Backspace}");
+    expect(screen.queryByText("Nombre:")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("option")).toHaveLength(5);
+  });
+
+  it("una faceta de fecha muestra el calendario recién después de elegir la comparación", async () => {
+    const { user } = renderKapi(<OpHarness calls={[]} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Fecha/ }));
+    expect(screen.queryByRole("textbox", { name: "Valor de Fecha" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "mayor o igual que" }));
+    expect(await screen.findByRole("textbox", { name: "Valor de Fecha" })).toBeInTheDocument();
+  });
+
+  it("una faceta flag con operadores aplica apenas se elige la comparación", async () => {
+    const calls: Call[] = [];
+    const { user } = renderKapi(<OpHarness calls={calls} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: "Urgente" }));
+    expect(calls).toEqual([]);
+    await user.click(screen.getByRole("option", { name: "no es" }));
+    expect(calls).toEqual([["true", "ne"]]);
+    expect(screen.getByText("Urgente no es: true")).toBeInTheDocument();
+  });
+
+  it("con un solo operador no se pregunta, pero apply lo recibe", async () => {
+    const calls: Call[] = [];
+    const { user } = renderKapi(<OpHarness calls={calls} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Código/ }));
+    expect(screen.getByRole("listbox", { name: "Código" })).toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "X1" }));
+    expect(calls).toEqual([["x", "startsWith"]]);
+  });
+
+  it("una faceta sin operators no cambió: sin paso extra, chip sin comparación, apply con eq", async () => {
+    const calls: Call[] = [];
+    const { user } = renderKapi(<OpHarness calls={calls} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Estado/ }));
+    expect(screen.getByRole("listbox", { name: "Estado" })).toBeInTheDocument();
+    expect(screen.getByText("Estado:")).toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: "Pendiente" }));
+    expect(calls).toEqual([["p", "eq"]]);
+    expect(screen.getByText("Estado: p")).toBeInTheDocument();
+  });
+
+  it("no tiene violaciones de axe eligiendo la comparación ni con el chip puesto", async () => {
+    const { user, container } = renderKapi(<OpHarness calls={[]} />);
+    await user.click(combo());
+    await user.click(screen.getByRole("option", { name: /Nombre/ }));
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("option", { name: "contiene" }));
+    await user.click(screen.getByRole("option", { name: "Ana" }));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
