@@ -171,4 +171,57 @@ acá para no mezclar, va aparte.
 - Sin capturas visuales: E1 no toca ningún componente, CSS ni el demo, así que no hay baseline que
   pueda moverse. Correrlas no probaría nada.
 
-**E2 y E3 no arrancan hasta que E1 esté mergeada.**
+## E2 — el cableado
+
+Cuatro commits: `fdb7a8f` (`useKapiThemeState` persiste un tema propio y `themeRootStyle` emite lo
+derivado), `9afa3ed` (`KapiShell` acepta `brandTheme`, el acento pasa por `deriveTheme`), `cc8d0d2`
+y `8b4819b` (los dos arreglos de abajo).
+
+**Precedencia, de menor a mayor:** default < tema de marca (`brandTheme`) < acento < tema propio
+(`customTheme`). Es el modelo de Chrome y es lo que se pidió: identidad del producto, ajustes de la
+persona encima. La fuente sigue la misma idea: default < `brand.font` < la que eligió la persona
+(`fontChosen`) < `customTheme.font`.
+
+La base de `deriveTheme` sale del tema visible, así que alternar claro/oscuro recalcula lo derivado
+con los mismos colores del usuario.
+
+### Dos regresiones que el escritor reportó y se corrigieron
+
+- **La fuente estaba invertida.** El `font` de la marca le ganaba a `setFont`, o sea la marca pisaba
+  una elección explícita de la persona. El escritor diagnosticó bien el problema (`state.font`
+  siempre tiene valor, así que no se distingue "elegida" de "por defecto") pero la señal ya existía
+  y él mismo la escribía: **la clave `kapi:font` en localStorage**. Ahora esa clave sólo se escribe
+  después de un `setFont`, y `fontChosen` la lee.
+- **Un acento que `parseColor` no entiende se descartaba.** `setAccent("red")` andaba antes y dejó
+  de andar: `red` es un color CSS perfectamente válido, el que no lo entiende es nuestro parser,
+  que sólo hace hex y `rgb()`. Eso convertía una limitación nuestra en pérdida de datos del
+  consumidor. Se degrada con elegancia: el valor se emite tal cual —el navegador lo entiende y los
+  doce derivados siguen funcionando porque `color-mix` los resuelve él— y se saltea **sólo** el
+  `--kapi-primary-fg` calculado, que es lo único que necesita los números.
+  La segunda vuelta cerró la asimetría: la regla vale venga del acento, de la marca o del tema
+  propio, resuelta **una sola vez** después de apilar las capas, en vez de tres casos especiales.
+  Está escrita en un solo lugar, el JSDoc de `themeRootStyle`.
+
+### Cambio de comportamiento visible, a propósito
+
+`--kapi-primary-fg` se calcula por luminancia. Antes era `#fff` fijo, así que un acento claro daba
+texto blanco ilegible sobre el botón. Es un arreglo, pero se ve. Con el violeta por defecto no
+cambia nada.
+
+### Efecto de arrastre, documentado y sin migración
+
+Quien ya tenga la app instalada tiene `kapi:font` escrita aunque nunca haya elegido fuente, así que
+para esa gente `fontChosen` da `true` y la fuente de una marca nueva no aplica hasta que elija una o
+limpie el storage. **No se arregla con una migración a propósito:** borrar la clave cuando coincide
+con el default también borraría la elección deliberada de quien eligió el default, y no hay forma de
+distinguirlas. Un arreglo que pisa decisiones reales es peor que la molestia que resuelve.
+
+### Deuda que hereda E3
+
+El acento y `customTheme.primary` son dos almacenes para el mismo dato, y lo mismo pasa con la
+fuente. Quien tenga un acento guardado y después fije un primario propio deja el acento como estado
+muerto, que reaparece al resetear el tema. La pantalla de Configuración tiene que resolverlo: al
+fijar un primario propio corresponde limpiar el acento con `setAccent(null)`. Queda anotado en el
+JSDoc, el README y el CHANGELOG.
+
+**E3 no arranca hasta que E2 esté mergeada.**

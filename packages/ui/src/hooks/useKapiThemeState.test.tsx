@@ -79,7 +79,7 @@ describe("useKapiThemeState storage", () => {
       "system",
       "reduced"
     ]);
-    for (const name of ["theme", "accent", "font", "motion"]) {
+    for (const name of ["theme", "accent", "font", "motion", "customTheme"]) {
       expect(localStorage.getItem(`v2_${name}`)).toBeNull();
     }
     expect(localStorage.getItem("kapi:theme")).toBe("dark");
@@ -112,7 +112,7 @@ describe("useKapiThemeState storage", () => {
     expect(localStorage.getItem("gestion:theme")).toBe("dark");
     expect(localStorage.getItem("tramites:theme")).toBe("light");
     expect(localStorage.getItem("tramites:font")).toBe("roboto");
-    expect(localStorage.getItem("gestion:font")).toBe("nunito");
+    expect(localStorage.getItem("gestion:font")).toBeNull(); // nobody chose one: the key is not written
     expect(localStorage.getItem("kapi:theme")).toBeNull();
     act(() => root.unmount());
   });
@@ -141,5 +141,62 @@ describe("useKapiThemeState con namespace que cambia", () => {
     expect(localStorage.getItem("b:theme")).toBe("light");
     expect(localStorage.getItem("a:theme")).toBe("dark");
     act(() => root.unmount());
+  });
+});
+
+describe("useKapiThemeState customTheme", () => {
+  it("empieza vacío y es estable entre renders", () => {
+    const probe = mountProbe();
+    probe.bump();
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
+    probe.unmount();
+  });
+
+  it("guarda el tema como JSON y lo relee", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setCustomTheme({ primary: "#0f766e", bg: "#101010" }));
+    expect(JSON.parse(localStorage.getItem("kapi:customTheme")!)).toEqual({
+      primary: "#0f766e",
+      bg: "#101010"
+    });
+    probe.unmount();
+    const again = mountProbe();
+    expect(again.seen[again.seen.length - 1]!.customTheme).toEqual({ primary: "#0f766e", bg: "#101010" });
+    again.unmount();
+  });
+
+  it("setCustomTheme(null) lo borra", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setCustomTheme({ primary: "#0f766e" }));
+    act(() => probe.seen[probe.seen.length - 1]!.setCustomTheme(null));
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
+    expect(localStorage.getItem("kapi:customTheme")).toBe("");
+    probe.unmount();
+  });
+
+  it.each(["{not json", "null", "[1]", '"x"', "42"])("ignora en silencio el JSON inválido %j", (raw) => {
+    localStorage.setItem("kapi:customTheme", raw);
+    const probe = mountProbe();
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
+    probe.unmount();
+  });
+});
+
+describe("useKapiThemeState fontChosen", () => {
+  it("no escribe kapi:font al montar y fontChosen es false", () => {
+    const probe = mountProbe();
+    expect(probe.seen[probe.seen.length - 1]!.fontChosen).toBe(false);
+    expect(localStorage.getItem("kapi:font")).toBeNull();
+    probe.unmount();
+  });
+  it("setFont marca la elección y la guarda; al remontar sigue elegida", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setFont("roboto"));
+    expect(probe.seen[probe.seen.length - 1]!.fontChosen).toBe(true);
+    expect(localStorage.getItem("kapi:font")).toBe("roboto");
+    probe.unmount();
+    const again = mountProbe();
+    expect(again.seen[again.seen.length - 1]!.fontChosen).toBe(true);
+    again.unmount();
   });
 });

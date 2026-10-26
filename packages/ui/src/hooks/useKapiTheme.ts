@@ -9,6 +9,15 @@ import {
 } from "react";
 import { useMediaQuery } from "./useMediaQuery";
 import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
+import { parseColor } from "./colorLogic";
+import { deriveTheme, type KapiThemeColors } from "./themeDeriveLogic";
+import {
+  mergeThemeColors,
+  NO_THEME_COLORS,
+  parseStoredThemeColors,
+  sanitizeThemeColors,
+  serializeThemeColors
+} from "./themeColorsLogic";
 
 // Theming. El tema vive como data-theme en la raíz .kapi (scopeado,
 // no toca el theming de la app host). Claro/oscuro + acento + fuente, persistidos
@@ -23,18 +32,19 @@ export type KapiFontKey = "nunito" | "roboto" | "system";
 export type KapiMotion = "auto" | "reduced";
 
 /** Preferencias del tema que se guardan. */
-export type KapiThemeStorageName = "theme" | "accent" | "font" | "motion";
+export type KapiThemeStorageName = "theme" | "accent" | "font" | "motion" | "customTheme";
 
 /** Claves de localStorage del tema para un namespace (default `kapi` → `kapi:theme`…). */
 export const themeStorageKeys = (namespace?: string): Record<KapiThemeStorageName, string> => ({
   theme: storageKey(namespace, "theme"),
   accent: storageKey(namespace, "accent"),
   font: storageKey(namespace, "font"),
-  motion: storageKey(namespace, "motion")
+  motion: storageKey(namespace, "motion"),
+  customTheme: storageKey(namespace, "customTheme")
 });
 
 /** Claves viejas (sin namespace): se migran a las nuevas en la primera lectura y se borran. */
-export const LEGACY_THEME_KEYS: Record<KapiThemeStorageName, string> = {
+export const LEGACY_THEME_KEYS: Partial<Record<KapiThemeStorageName, string>> = {
   theme: "v2_theme",
   accent: "v2_accent",
   font: "v2_font",
@@ -61,7 +71,16 @@ export type KapiThemeState = {
   preference: KapiThemePreference;
   /** Color de acento (hex) o "" para el primario por defecto. */
   accent: string;
+  /**
+   * Colores que fijó la persona (se aplican sobre el tema de marca y el acento); `{}` si no hay.
+   * Ojo: gana sobre `accent` y sobre la fuente del selector. Quien fije un `primary` propio debería limpiar
+   * el acento (`setAccent(null)`); quien fije un `font` propio, no dejarlo en contradicción con `font`
+   * (el selector). Si no, ese valor queda como estado muerto y reaparece al resetear el tema propio.
+   */
+  customTheme: KapiThemeColors;
   font: KapiFontKey;
+  /** `true` si la persona eligió una fuente (hay `kapi:font` guardada); si no, la de la marca manda. */
+  fontChosen: boolean;
   /** Preferencia de movimiento del usuario (independiente del `prefers-reduced-motion` del SO). */
   motion: KapiMotion;
   /** Fija un tema (deja de seguir al SO). */
@@ -71,6 +90,11 @@ export type KapiThemeState = {
   /** Alterna sobre el tema que se ve y lo deja fijo. */
   toggle: () => void;
   setAccent: (hex?: string | null) => void;
+  /**
+   * Fija los colores propios (reemplaza los anteriores); `null` o `{}` los borra. Gana sobre el acento:
+   * al fijar un `primary` o un `font` propios corresponde reconciliar el acento y el selector de fuente.
+   */
+  setCustomTheme: (colors?: KapiThemeColors | null) => void;
   setFont: (f: KapiFontKey) => void;
   setMotion: (m: KapiMotion) => void;
   /** Alterna entre `auto` y `reduced`. */
@@ -124,23 +148,50 @@ export const toggledPreference = (shown: KapiTheme): KapiTheme => (shown === "da
 export const isFontKey = (v: string): v is KapiFontKey => v in FONTS;
 export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "reduced";
 
-/** Style de la raíz .kapi derivado del estado (fuente + acento como tokens). */
-export const themeRootStyle = (state: Pick<KapiThemeState, "font" | "accent">): CSSProperties =>
-  ({
+/**
+ * Style de la raíz .kapi derivado del estado. Los colores se apilan de menor a mayor prioridad:
+ * `brand` (la identidad del producto), el acento y `customTheme` (lo que fijó la persona); todo
+ * pasa por `deriveTheme` sobre la base `theme` (claro si falta). Sin colores sólo sale `--kapi-font`.
+ * Fuente: default < `brand.font` < la fuente que eligió la persona (`fontChosen`) < `customTheme.font`.
+ *
+ * Un `primary` que `parseColor` no entiende (`red`, `hsl()`: sólo lee hex y `rgb()`), venga del acento, de
+ * la marca o del tema propio, se emite tal cual como `--kapi-primary` y se omite sólo el
+ * `--kapi-primary-fg` calculado, que es lo único que necesita los números.
+ */
+export const themeRootStyle = (
+  state: Pick<KapiThemeState, "font" | "accent"> &
+    Partial<Pick<KapiThemeState, "theme" | "customTheme" | "fontChosen">>,
+  brand?: KapiThemeColors
+): CSSProperties => {
+  // A chosen font beats the brand's; `customTheme.font` is applied on top by the merge below.
+  const brandColors = state.fontChosen && brand ? { ...brand, font: undefined } : brand;
+  const colors = mergeThemeColors(
+    brandColors,
+    state.accent ? { primary: state.accent } : null,
+    state.customTheme
+  );
+  const rawPrimary = colors.primary && !parseColor(colors.primary) ? colors.primary : undefined;
+  if (rawPrimary) delete colors.primary;
+  return {
     "--kapi-font": FONTS[state.font] ?? FONTS.nunito,
-    ...(state.accent ? { "--kapi-primary": state.accent } : {})
-  }) as CSSProperties;
+    ...deriveTheme({ base: state.theme ?? "light", colors }),
+    ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {})
+  } as CSSProperties;
+};
 
 export const KapiThemeContext = createContext<KapiThemeState>({
   theme: "light",
   preference: "light",
   accent: "",
+  customTheme: NO_THEME_COLORS,
   font: "nunito",
+  fontChosen: false,
   motion: "auto",
   setTheme: () => {},
   setPreference: () => {},
   toggle: () => {},
   setAccent: () => {},
+  setCustomTheme: () => {},
   setFont: () => {},
   setMotion: () => {},
   toggleMotion: () => {}
@@ -161,6 +212,14 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
   const systemDark = useMediaQuery(DARK_SCHEME_QUERY);
   const theme = resolveTheme(preference, systemDark);
   const [accent, setAccentState] = useState<string>(() => readThemeValue(namespace, "accent", ""));
+  const [customTheme, setCustomThemeState] = useState<KapiThemeColors>(() =>
+    parseStoredThemeColors(readThemeValue(namespace, "customTheme", ""))
+  );
+  // A stored `kapi:font` means the person picked one. Without it the brand's font applies, so the
+  // key is only written after an explicit `setFont` (never on mount).
+  const [fontChosen, setFontChosen] = useState<boolean>(() =>
+    isFontKey(readThemeValue(namespace, "font", ""))
+  );
   const [font, setFontState] = useState<KapiFontKey>(() => {
     const v = readThemeValue(namespace, "font", "nunito");
     return isFontKey(v) ? v : "nunito";
@@ -177,20 +236,33 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
     setLoadedNamespace(namespace);
     setPreference(readThemePreference(namespace));
     setAccentState(readThemeValue(namespace, "accent", ""));
+    setCustomThemeState(parseStoredThemeColors(readThemeValue(namespace, "customTheme", "")));
     const f = readThemeValue(namespace, "font", "nunito");
     setFontState(isFontKey(f) ? f : "nunito");
+    setFontChosen(isFontKey(readThemeValue(namespace, "font", "")));
     const m = readThemeValue(namespace, "motion", "auto");
     setMotionState(isMotion(m) ? m : "auto");
   }
 
   useEffect(() => writeStored(keys.theme, preference), [keys, preference]);
   useEffect(() => writeStored(keys.accent, accent), [keys, accent]);
-  useEffect(() => writeStored(keys.font, font), [keys, font]);
+  useEffect(() => writeStored(keys.customTheme, serializeThemeColors(customTheme)), [keys, customTheme]);
+  useEffect(() => {
+    if (fontChosen) writeStored(keys.font, font);
+  }, [keys, font, fontChosen]);
   useEffect(() => writeStored(keys.motion, motion), [keys, motion]);
 
   const toggle = useCallback(() => setPreference(toggledPreference(theme)), [theme]);
   const setTheme = useCallback((t: KapiTheme) => setPreference(t), []);
   const setAccent = useCallback((hex?: string | null) => setAccentState(hex || ""), []);
+  const setCustomTheme = useCallback(
+    (colors?: KapiThemeColors | null) => setCustomThemeState(sanitizeThemeColors(colors)),
+    []
+  );
+  const setFont = useCallback((f: KapiFontKey) => {
+    setFontState(f);
+    setFontChosen(true);
+  }, []);
   const toggleMotion = useCallback(() => setMotionState((m) => (m === "reduced" ? "auto" : "reduced")), []);
 
   /* Memoizado: es el value de KapiThemeContext; un objeto nuevo por render re-renderizaría a
@@ -200,17 +272,34 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
       theme,
       preference,
       accent,
+      customTheme,
       font,
+      fontChosen,
       motion,
       setTheme,
       setPreference,
       toggle,
       setAccent,
-      setFont: setFontState,
+      setCustomTheme,
+      setFont,
       setMotion: setMotionState,
       toggleMotion
     }),
-    [theme, preference, accent, font, motion, setTheme, toggle, setAccent, toggleMotion]
+    [
+      theme,
+      preference,
+      accent,
+      customTheme,
+      font,
+      fontChosen,
+      motion,
+      setTheme,
+      toggle,
+      setAccent,
+      setCustomTheme,
+      setFont,
+      toggleMotion
+    ]
   );
 };
 
