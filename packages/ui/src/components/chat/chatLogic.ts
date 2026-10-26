@@ -110,3 +110,18 @@ export const groupChatMessages = <Id extends string, M extends KapiChatMessage<I
  */
 export const shouldFollowBottom = (state: { atBottom: boolean; outgoing: boolean }): boolean =>
   state.atBottom || state.outgoing;
+
+/** Textos que necesita `typingText`; estructuralmente son los de `KapiTypingIndicatorLabels`. */
+type TypingTextLabels = { one: string; many: string; someone: string };
+
+/**
+ * Texto del indicador de escritura, o `null` si no escribe nadie. Una persona con nombre usa `one`
+ * (`{name}`); dos o más usan `many` (`{count}` con la cantidad de personas); un nombre vacío o de solo
+ * espacios es una persona sin nombre y usa `someone`.
+ */
+export const typingText = (names: readonly string[] | undefined, labels: TypingTextLabels): string | null => {
+  if (names === undefined || names.length === 0) return null;
+  if (names.length > 1) return labels.many.replaceAll("{count}", () => String(names.length));
+  const name = (names[0] ?? "").trim();
+  return name === "" ? labels.someone : labels.one.replaceAll("{name}", () => name);
+};

@@ -103,7 +103,7 @@ publicar nada.
       adjunto, envío con promesa. Ruta: delegada.
 - [x] **T5 — `KapiChatList`** + CSS + tests. Avatar, nombre, preview, hora, no leídos
       con `KapiNavBadge`, activa. Ruta: delegada.
-- [ ] **T6 — `KapiTypingIndicator` + cierre de la familia.** Componente chico, barrel
+- [x] **T6 — `KapiTypingIndicator` + cierre de la familia.** Componente chico, barrel
       `chat/index.ts`, `export *` en `src/index.ts`, `BARRELS` en `publicApi.test.ts`,
       ambas listas de `publicApi.test.ts`, `labelRegistry`, `passthrough.test.tsx`,
       `labelKeys.test.tsx` / `labelLeftovers.test.tsx`, categoría en CLAUDE.md, README,
@@ -143,6 +143,11 @@ publicar nada.
   `id:` y `label:` seguidos y sin `icon:`, o el parseo la pierde sin avisar.
 - Las baselines no se generan solas en CI: `test:visual:update` dentro de Docker.
 - `*Logic.test.ts` corre en entorno `node`: sin `document`, `localStorage` ni `navigator`.
+
+## Estado: COMPLETA
+
+Las seis tareas entregadas y mergeadas a `main`, una por PR. Queda el tag `ui-v0.6.0` para publicar,
+que lo corta el mantenedor sobre el commit de `main`.
 
 ## Progreso
 
@@ -291,7 +296,32 @@ Evidencia verificada por el orquestador:
   preview largos, el contador topea en "99+", el ítem deshabilitado se ve apagado y el activo
   resaltado. El escritor avisó que no había mirado el layout en un navegador; esto lo cubre.
 
-Siguiente: T6, cierre de la familia.
+**T6 hecha. La feature está completa.** Ruta: delegada. `KapiTypingIndicator` + `typingText` puro,
+la sección `typing` del demo, la pantalla `pantallas/chat` que compone toda la familia, README,
+CHANGELOG `0.6.0`, bump de `package.json` y la regla de `NoInfer` escrita en CLAUDE.md.
+
+El indicador quedó en **las dos** listas de excepción del gate de movimiento (`kapi.css:52` en el
+`@media (prefers-reduced-motion)` y `kapi.css:90` en `.kapi[data-motion="reduced"]`), a 2.4s e
+`infinite`. Los loops de carga de este repo no se congelan: un indicador de "escribiendo" congelado
+no se ve apagado, se ve colgado.
+
+**Agujero encontrado en el propio gate de la API.** `publicApi.test.ts` comparaba con `Set`, así que
+un nombre repetido en la lista fijada pasaba sin ruido; T5 había dejado dos duplicados y el test
+estaba verde. Se agregó un guard de duplicados a las dos listas.
+
+**El primer guard que escribí estaba roto y lo encontró el test de mutación**: `Set.prototype.add`
+devuelve el Set, no un booleano, así que `!seen.add(name)` es siempre `false` y el filtro nunca
+encontraba nada. Pasaba por construcción. Reescrito con `indexOf(name) !== i` y verificado por
+mutación en las dos direcciones: limpio pasa, con un duplicado inyectado falla nombrando
+`typingText`.
+
+Evidencia verificada por el orquestador:
+
+- `CI=true pnpm check`: verde. `ui` 220 archivos / 2195 tests, `access` 40, `tokens` 25.
+- `CI=true pnpm build`: verde, `"use client" verificado en dist (212 módulos)`.
+- `test:visual:update` en la imagen fijada: **216 pasados**, `a11y.spec.ts` incluido.
+- Baselines nuevas `light-chat-typing.png` y `light-pantallas-chat.png` inspeccionadas: la pantalla
+  compone hilo, separadores de día, marcador de no leídos, indicador de escritura y composer.
 
 ## Hallazgo lateral (no es parte de esta feature)
 

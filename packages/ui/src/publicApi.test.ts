@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (112)
+  // Componentes, contextos y constantes con prefijo Kapi (113)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -132,6 +132,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTooltip",
   "KapiTour",
   "KapiTree",
+  "KapiTypingIndicator",
   "KapiUnsavedBar",
   "KapiWizard",
 
@@ -162,7 +163,7 @@ const PUBLIC_RUNTIME_API = [
   "useSlidingIndicator",
   "useUnsavedGuard",
 
-  // Textos y valores por defecto (55)
+  // Textos y valores por defecto (56)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -172,7 +173,6 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_COLLAPSIBLE_PANEL_LABELS",
   "DEFAULT_COMMAND_PALETTE_LABELS",
   "DEFAULT_COMMENT_COMPOSER_LABELS",
-  "DEFAULT_CHAT_LIST_LABELS",
   "DEFAULT_COMPOSER_LABELS",
   "DEFAULT_CONFIRM_LABELS",
   "DEFAULT_CONTEXT_PANEL_LABELS",
@@ -216,6 +216,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_TAG_LABELS",
   "DEFAULT_TOAST_LABELS",
   "DEFAULT_TREE_LABELS",
+  "DEFAULT_TYPING_INDICATOR_LABELS",
   "DEFAULT_UNSAVED_BAR_LABELS",
   "DEFAULT_UNSAVED_GUARD_LABELS",
   "DEFAULT_WIZARD_LABELS",
@@ -242,7 +243,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (164)
+  // Helpers y lógica pura (165)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -404,6 +405,7 @@ const PUBLIC_RUNTIME_API = [
   "toggleColumnVisibility",
   "toggleOpenId",
   "tourStorageKey",
+  "typingText",
   "unsavedGuardHandler",
   "visibleColumnsOf",
   "withLabels"
@@ -423,6 +425,12 @@ describe("superficie pública", () => {
 
   it("no expone un export default", () => {
     expect(Object.keys(api)).not.toContain("default");
+  });
+
+  // Las comparaciones de arriba usan `Set`, así que un nombre repetido en la lista fijada pasaba sin
+  // ruido: la lista dejaba de ser un inventario fiel y los conteos de los comentarios se desfasaban.
+  it("la lista fijada no repite nombres", () => {
+    expect(PUBLIC_RUNTIME_API.filter((name, i) => PUBLIC_RUNTIME_API.indexOf(name) !== i)).toEqual([]);
   });
 });
 
@@ -458,7 +466,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (347)
+  // Tipos y componentes con prefijo Kapi (349)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -506,7 +514,6 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCanvasFormProps",
   "KapiCardHeaderProps",
   "KapiCardProps",
-  "KapiChatConversation",
   "KapiChatDividerProps",
   "KapiChatDividerTone",
   "KapiChatEntry",
@@ -795,6 +802,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTreeLabels",
   "KapiTreeNode",
   "KapiTreeProps",
+  "KapiTypingIndicatorLabels",
+  "KapiTypingIndicatorProps",
   "KapiUnsavedBarLabels",
   "KapiUnsavedBarProps",
   "KapiUnsavedGuard",
@@ -853,6 +862,10 @@ describe("superficie pública de tipos", () => {
       added: actual.filter((name) => !pinned.has(name)),
       removed: PUBLIC_TYPE_NAMES.filter((name) => !live.has(name))
     }).toEqual({ added: [], removed: [] });
+  });
+
+  it("la lista fijada no repite nombres", () => {
+    expect(PUBLIC_TYPE_NAMES.filter((name, i) => PUBLIC_TYPE_NAMES.indexOf(name) !== i)).toEqual([]);
   });
 
   it("cada barril aporta tipos, así que el parseo no se rompió en silencio", () => {
