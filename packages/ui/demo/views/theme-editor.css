@@ -1,0 +1,62 @@
+.kapi .demo-theme {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-8);
+}
+.kapi .demo-theme__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--kapi-space-7);
+}
+.kapi .demo-theme__label {
+  font-weight: 700;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-ink-2);
+}
+.kapi .demo-theme__note {
+  margin: 0;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-ink-2);
+}
+.kapi .demo-theme__error {
+  margin: 0;
+  font-size: var(--kapi-fs-sm);
+  font-weight: 700;
+  color: var(--kapi-danger);
+}
+.kapi .demo-theme input[type="color"] {
+  width: 44px;
+  height: 32px;
+  padding: 0;
+  cursor: pointer;
+}
+.kapi .demo-theme__preview {
+  background: var(--kapi-bg);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-lg);
+  padding: var(--kapi-space-8);
+}
+.kapi .demo-theme__surface {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-6);
+  background: var(--kapi-card);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-md);
+  padding: var(--kapi-space-8);
+}
+.kapi .demo-theme__sample {
+  margin: 0;
+}
+.kapi .demo-theme__report {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-6);
+}
+.kapi .demo-theme__failures {
+  margin: 0;
+  padding-left: var(--kapi-space-9);
+  color: var(--kapi-ink);
+  font-size: var(--kapi-fs-sm);
+  line-height: 1.6;
+}
