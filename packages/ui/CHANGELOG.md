@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Arreglado: `expandable` hacía más altas TODAS las filas de la tabla
+
+El botón de expandir mide 32px y una línea de texto ~18px, así que la fila tomaba el alto del botón:
+la misma tabla con `expandable` quedaba 8px más alta por fila que sin él. Medido en el catálogo:
+58px contra 50px con los mismos datos.
+
+Ahora el botón se centra fuera del flujo, así que conserva su tamaño —hace falta para poder
+apuntarlo, y en puntero grueso `touch.css` le da los 44px— pero no empuja la fila.
+
 ### Agregado: `KapiField` tiene un estado para mientras valida
 
 `status` suma `"pending"`, al lado de `"ok"` y `"err"`:
