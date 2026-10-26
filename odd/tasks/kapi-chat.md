@@ -101,7 +101,7 @@ publicar nada.
       fondo sobre `useScrollEdges`, píldora de mensajes nuevos. Ruta: delegada.
 - [x] **T4 — `KapiComposer`** + CSS + tests. Textarea que crece, Enter envía, slots de
       adjunto, envío con promesa. Ruta: delegada.
-- [ ] **T5 — `KapiChatList`** + CSS + tests. Avatar, nombre, preview, hora, no leídos
+- [x] **T5 — `KapiChatList`** + CSS + tests. Avatar, nombre, preview, hora, no leídos
       con `KapiNavBadge`, activa. Ruta: delegada.
 - [ ] **T6 — `KapiTypingIndicator` + cierre de la familia.** Componente chico, barrel
       `chat/index.ts`, `export *` en `src/index.ts`, `BARRELS` en `publicApi.test.ts`,
@@ -268,7 +268,30 @@ Evidencia verificada por el orquestador:
   contraste del botón deshabilitado que marcó el escritor no se materializó.
 - Baseline `light-chat-composer.png` comparada antes y después del arreglo: el agarre desapareció.
 
-Siguiente: T5, `KapiChatList`.
+**T5 hecha.** Ruta: delegada. `KapiChatList` + tests + types test + `passthrough.test.tsx` +
+labels (`chatList`) + sección `list` del demo.
+
+Reutilizado como exige el repo: `KapiAvatar` (iniciales por `initialsFrom`, no un `slice` a mano),
+`KapiNavBadge` para el contador —CLAUDE.md lo fija para todo aviso de navegación— y `KapiEmpty`
+para el estado vacío. Teclado y `aria-current` copiados de `KapiPanelItem`: botones en orden
+natural de tabulación, sin flechas, para no inventar un modelo distinto al del repo.
+
+**`NoInfer` hizo falta otra vez, ahora en `activeId`.** Sin él, un literal sumaba un candidato a
+`Id` y el componente aceptaba un id que no existe en `items`. Es el mismo patrón que `firstUnreadId`
+en T1: segunda aparición en la misma feature, así que vale como regla y no como anécdota — **toda
+prop opcional que lleve un `Id` ya inferido desde los ítems va en `NoInfer`**. Fijado con dos
+`@ts-expect-error` en el types test.
+
+Evidencia verificada por el orquestador:
+
+- Los 32 tokens `--kapi-*` de `chat.css` existen. Cero `!important`, cero `transform` colado.
+- `CI=true pnpm check`: verde. `ui` 217 archivos / 2164 tests, `access` 40, `tokens` 25.
+- `test:visual:update` en la imagen fijada: **210 pasados**, `a11y.spec.ts` incluido.
+- Baseline `light-chat-list.png` inspeccionada: el ellipsis recorta de verdad el nombre y el
+  preview largos, el contador topea en "99+", el ítem deshabilitado se ve apagado y el activo
+  resaltado. El escritor avisó que no había mirado el layout en un navegador; esto lo cubre.
+
+Siguiente: T6, cierre de la familia.
 
 ## Hallazgo lateral (no es parte de esta feature)
 
