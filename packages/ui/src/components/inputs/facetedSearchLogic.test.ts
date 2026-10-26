@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  facetChipText,
   facetKeyAction,
   facetMenuItems,
   facetOptionName,
@@ -132,5 +133,18 @@ describe("isDateFacet", () => {
     expect(isDateFacet(estado)).toBe(false);
     expect(isDateFacet(urgente)).toBe(false);
     expect(isDateFacet(null)).toBe(false);
+  });
+});
+
+describe("facetChipText", () => {
+  it("con value dice `label: value`", () => {
+    expect(facetChipText({ label: "Carrera", value: "Abogacía" })).toBe("Carrera: Abogacía");
+  });
+  it("sin value dice sólo el label, como antes", () => {
+    expect(facetChipText({ label: "Urgentes" })).toBe("Urgentes");
+  });
+  it("un value vacío o de puros espacios cuenta como ausente", () => {
+    expect(facetChipText({ label: "Carrera", value: "" })).toBe("Carrera");
+    expect(facetChipText({ label: "Carrera", value: "  " })).toBe("Carrera");
   });
 });

@@ -8,6 +8,7 @@ import { joinClasses } from "../rootProps";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 import {
+  facetChipText,
   facetKeyAction,
   facetMenuItems,
   facetOptionName,
@@ -305,9 +306,9 @@ export function KapiFacetedSearch({
             chip.onRemove();
             focusInput();
           }}
-          removeLabel={`${tx.remove} ${chip.label}`}
+          removeLabel={`${tx.remove} ${facetChipText(chip)}`}
         >
-          {chip.label}
+          {facetChipText(chip)}
         </KapiTag>
       ))}
       {pending && (
