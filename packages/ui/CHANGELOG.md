@@ -1,5 +1,38 @@
 # Changelog — @kapiuara/ui
 
+## Unreleased
+
+### Agregado: una faceta puede traer sus valores del servidor
+
+`KapiFacet` suma `loadOptions`, con la misma forma que `KapiSelect`:
+
+```ts
+{
+  key: "carrera",
+  label: "Carrera",
+  kind: "list",
+  loadOptions: (query, { signal }) => fetch(`/carreras?q=${query}`, { signal }).then((r) => r.json())
+}
+```
+
+Antes `options` tenía que venir entero de antemano, así que una faceta con cientos de valores no se
+podía hacer.
+
+**Reemplaza al filtro local**: lo que devuelve se muestra tal cual, porque el que filtró fue el
+servidor. Reusa el mismo secuenciador que `KapiSelect`, así que trae lo mismo sin reimplementarlo:
+
+- espera tras la última tecla (`loadDelay`, 300 ms por defecto),
+- aborta el pedido anterior al empezar otro, al cerrar el menú y al desmontar,
+- **una respuesta que llega tarde no pisa a la nueva**,
+- un `throw` sincrónico cuenta como rechazo, en vez de escaparse del timer.
+
+Si la carga falla, el menú **lo dice** en vez de quedar como "sin opciones", que es lo que haría
+pensar que no hay valores. Al cerrar se olvida el error, así que volver a abrir reintenta.
+
+### Breaking menor: `KapiFacetedSearchLabels` suma `loading` y `loadError`
+
+Sólo afecta a quien declare el tipo completo a mano.
+
 ## 0.4.0 — Validación asíncrona de formularios, de punta a punta
 
 Un formulario que consulta al servidor ya se puede armar entero con la librería: el paso del wizard

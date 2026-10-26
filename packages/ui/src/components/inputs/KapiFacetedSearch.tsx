@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { createLoadSequencer } from "./asyncSelectLogic";
 import { Search } from "lucide-react";
 import { KapiTag } from "../display/KapiTag";
 import { KapiPopover } from "../overlays/KapiPopover";
@@ -16,7 +17,8 @@ import {
   toDateValue,
   type KapiFacet,
   type KapiFacetChip,
-  type KapiFacetMenuItem
+  type KapiFacetMenuItem,
+  type KapiFacetOption
 } from "./facetedSearchLogic";
 import "./KapiFacetedSearch.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -39,6 +41,10 @@ export type KapiFacetedSearchLabels = {
   valueOf: string;
   /** Botón que quita todos los filtros (con `onClearAll`). */
   clearAll: string;
+  /** Mientras `loadOptions` de la faceta está resolviendo. */
+  loading: string;
+  /** Cuando `loadOptions` falla: el menú lo dice en vez de quedar vacío, que parece "sin datos". */
+  loadError: string;
 };
 
 export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
@@ -50,7 +56,17 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   empty: "Sin opciones",
   remove: "Quitar",
   valueOf: "Valor de",
-  clearAll: "Limpiar todo"
+  clearAll: "Limpiar todo",
+  loading: "Buscando…",
+  loadError: "No se pudieron cargar los valores"
+};
+
+/** Lo último que devolvió `loadOptions`, atado a la faceta y al texto que lo pidieron. */
+type AsyncFacetResult = {
+  key: string;
+  query: string;
+  options: ReadonlyArray<KapiFacetOption>;
+  error: boolean;
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
@@ -61,6 +77,8 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   chips: ReadonlyArray<KapiFacetChip>;
   /** Texto libre confirmado con Enter. */
   onText: (text: string) => void;
+  /** Espera tras la última tecla antes de llamar a `loadOptions` de la faceta, en ms. @default 300 */
+  loadDelay?: number;
   /**
    * Con esta prop, la barra muestra "Limpiar todo" mientras haya algún chip; al tocarlo se llama una
    * sola vez (la pantalla vacía sus filtros de una, sin quitar chip por chip).
@@ -82,6 +100,7 @@ export function KapiFacetedSearch({
   chips,
   onText,
   onClearAll,
+  loadDelay = 300,
   labels,
   className,
   onMouseDown,
@@ -98,10 +117,65 @@ export function KapiFacetedSearch({
   const [pending, setPending] = useState<KapiFacet | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
+  const [loaded, setLoaded] = useState<AsyncFacetResult | null>(null);
+  const [sequencer] = useState(createLoadSequencer);
 
-  const items = facetMenuItems(facets, pending, input);
+  const query = input.trim();
+  const needsLoad = typeof pending?.loadOptions === "function";
+  // El resultado sirve sólo si es de ESTA faceta y de ESTE texto; si no, hay que pedir de nuevo.
+  const fresh = needsLoad && loaded?.key === pending?.key && loaded?.query === query ? loaded : null;
+  const loading = needsLoad && !fresh;
+
+  const items = facetMenuItems(facets, pending, input, fresh && !fresh.error ? fresh.options : undefined);
+
+  // Lo último que se pidió, leído dentro del timer sin re-armarlo en cada tecla.
   const dating = isDateFacet(pending);
   const showMenu = open && !dating;
+
+  const loadRef = useRef(pending?.loadOptions);
+  useEffect(() => {
+    loadRef.current = pending?.loadOptions;
+  });
+
+  /* Carga con debounce: sólo el último pedido escribe, los anteriores se abortan al empezar otro.
+     Mismo camino que `KapiSelect`, que ya tiene el guardia de respuestas fuera de orden. */
+  useEffect(() => {
+    if (!needsLoad || !showMenu || fresh) return;
+    const facetKey = pending?.key ?? "";
+    const timer = setTimeout(() => {
+      const load = loadRef.current;
+      if (!load) return;
+      const request = sequencer.start();
+      let result: Promise<ReadonlyArray<KapiFacetOption>>;
+      try {
+        result = load(query, { signal: request.signal });
+      } catch (error) {
+        // Un throw sincrónico se trata como rechazo: si no, escaparía del timer.
+        result = Promise.reject(error);
+      }
+      result.then(
+        (options) => {
+          if (!request.isCurrent()) return;
+          setLoaded({ key: facetKey, query, options, error: false });
+          setActive(-1);
+        },
+        () => {
+          if (request.isCurrent()) setLoaded({ key: facetKey, query, options: [], error: true });
+        }
+      );
+    }, loadDelay);
+    return () => clearTimeout(timer);
+  }, [needsLoad, showMenu, fresh, query, loadDelay, pending?.key, sequencer]);
+
+  /* Al cerrar, al cambiar de faceta y al desmontar se aborta lo que esté en vuelo. El error se
+     olvida para que volver a abrir reintente en vez de quedar pegado. */
+  useEffect(() => {
+    if (!showMenu || !pending) {
+      sequencer.cancel();
+      setLoaded((prev) => (prev?.error ? null : prev));
+    }
+    return () => sequencer.cancel();
+  }, [showMenu, pending, sequencer]);
 
   const focusInput = () => requestAnimationFrame(() => inputRef.current?.focus());
   const reset = () => {
@@ -302,46 +376,54 @@ export function KapiFacetedSearch({
         restoreFocus={false}
         className="kapi-facets__menu"
       >
-        {items.length === 0 && <div className="kapi-facets__empty">{tx.empty}</div>}
-        {items.map((item, i) => (
-          <div
-            key={
-              item.type === "facet"
-                ? `f-${item.facet.key}`
-                : item.type === "option"
-                  ? `o-${item.option.value}`
-                  : "t"
-            }
-            id={optionId(i)}
-            role="option"
-            aria-selected={i === active}
-            aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
-            className={`kapi-facets__opt${i === active ? " kapi-facets__opt--active" : ""}`}
-            onMouseDown={(e) => e.preventDefault()}
-            onMouseEnter={() => setActive(i)}
-            onClick={() => select(item)}
-          >
-            {item.type === "text" ? (
-              <span>
-                {tx.searchFor} “{item.text}”
-              </span>
-            ) : item.type === "option" ? (
-              <>
-                <span>{item.option.label}</span>
-                {item.option.count !== undefined && (
-                  <span className="kapi-facets__count" aria-hidden="true">
-                    {item.option.count}
-                  </span>
-                )}
-              </>
-            ) : (
-              <span>
-                <span className="kapi-facets__facet">{item.facet.label}</span>
-                {item.facet.kind !== "flag" && <span className="kapi-facets__hint"> · {tx.pickValue}</span>}
-              </span>
-            )}
-          </div>
-        ))}
+        {loading && <div className="kapi-facets__empty">{tx.loading}</div>}
+        {!loading && fresh?.error && (
+          <div className="kapi-facets__empty kapi-facets__empty--err">{tx.loadError}</div>
+        )}
+        {!loading && !fresh?.error && items.length === 0 && (
+          <div className="kapi-facets__empty">{tx.empty}</div>
+        )}
+        {!loading &&
+          !fresh?.error &&
+          items.map((item, i) => (
+            <div
+              key={
+                item.type === "facet"
+                  ? `f-${item.facet.key}`
+                  : item.type === "option"
+                    ? `o-${item.option.value}`
+                    : "t"
+              }
+              id={optionId(i)}
+              role="option"
+              aria-selected={i === active}
+              aria-label={item.type === "option" ? facetOptionName(item.option) : undefined}
+              className={`kapi-facets__opt${i === active ? " kapi-facets__opt--active" : ""}`}
+              onMouseDown={(e) => e.preventDefault()}
+              onMouseEnter={() => setActive(i)}
+              onClick={() => select(item)}
+            >
+              {item.type === "text" ? (
+                <span>
+                  {tx.searchFor} “{item.text}”
+                </span>
+              ) : item.type === "option" ? (
+                <>
+                  <span>{item.option.label}</span>
+                  {item.option.count !== undefined && (
+                    <span className="kapi-facets__count" aria-hidden="true">
+                      {item.option.count}
+                    </span>
+                  )}
+                </>
+              ) : (
+                <span>
+                  <span className="kapi-facets__facet">{item.facet.label}</span>
+                  {item.facet.kind !== "flag" && <span className="kapi-facets__hint"> · {tx.pickValue}</span>}
+                </span>
+              )}
+            </div>
+          ))}
       </KapiPopover>
     </div>
   );
