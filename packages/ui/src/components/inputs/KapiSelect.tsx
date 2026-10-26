@@ -94,6 +94,13 @@ export interface KapiSelectBaseProps<T = unknown> {
   loadOptions?: (query: string, context: { signal: AbortSignal }) => Promise<KapiSelectEntry<T>[]>;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 300 */
   loadDelay?: number;
+  /**
+   * Cambiar este valor tira el resultado cacheado y vuelve a pedir. Es la única forma de refrescar
+   * lo que cargó `loadOptions`, porque ese estado vive adentro del componente y el consumidor no
+   * lo puede alcanzar. Los datos que el consumidor YA tiene (filas, opciones estáticas) se
+   * refrescan pasando props nuevas: para eso no hace falta esto.
+   */
+  reloadKey?: unknown;
   /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
   onCreate?: (text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>;
   /** Filtrar tipeando. Default `true`. */
@@ -207,6 +214,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     options = NO_OPTIONS as KapiSelectEntry<T>[],
     loadOptions,
     loadDelay = 300,
+    reloadKey,
     onCreate,
     value: valueProp,
     defaultValue,
@@ -306,8 +314,17 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   // Los resultados quedan asociados a su búsqueda: una nueva identidad de `loadOptions` no los invalida
   // (con funciones inline recargaría en cada render). Un error se descarta al cerrar el menú.
   const needsLoad = isAsync && (trimmed !== "" || options.length === 0);
-  const [asyncResult, setAsyncResult] = useState<AsyncResult<T> | null>(null);
   const [sequencer] = useState(createLoadSequencer);
+  const [asyncResult, setAsyncResult] = useState<AsyncResult<T> | null>(null);
+  /* Un `reloadKey` nuevo invalida lo cargado: el efecto de abajo ve que no hay resultado para la
+     consulta actual y vuelve a pedir. En el primer render no hay nada que tirar. */
+  const lastReload = useRef(reloadKey);
+  useEffect(() => {
+    if (Object.is(lastReload.current, reloadKey)) return;
+    lastReload.current = reloadKey;
+    sequencer.cancel();
+    setAsyncResult(null);
+  }, [reloadKey, sequencer]);
   const hasResult = asyncResult?.query === trimmed;
   const asyncLoading = needsLoad && showMenu && !hasResult;
   const loadError = needsLoad && hasResult && asyncResult.error;
