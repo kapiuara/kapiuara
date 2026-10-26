@@ -35,7 +35,21 @@ export type KapiFacet = {
 };
 
 /** Filtro activo que la barra muestra como chip removible. */
-export type KapiFacetChip = { key: string; label: string; onRemove: () => void };
+export type KapiFacetChip = {
+  key: string;
+  label: string;
+  /** Valor elegido de la faceta: el chip dice `label: value`. Sin valor (o vacío) dice sólo `label`. */
+  value?: string | undefined;
+  onRemove: () => void;
+};
+
+/**
+ * Texto del chip: `label: value` cuando hay valor, `label` solo cuando no. Un valor vacío o de puros
+ * espacios cuenta como ausente, para no dibujar un "Carrera: " colgado. Lo usan el texto visible y el
+ * nombre accesible del botón de quitar, así dos chips de la misma faceta no suenan idénticos.
+ */
+export const facetChipText = (chip: Pick<KapiFacetChip, "label" | "value">): string =>
+  chip.value !== undefined && chip.value.trim() !== "" ? `${chip.label}: ${chip.value}` : chip.label;
 
 export type KapiFacetMenuItem =
   | { type: "text"; text: string }

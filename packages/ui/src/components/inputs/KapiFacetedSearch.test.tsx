@@ -200,3 +200,27 @@ describe("nombre accesible de la región", () => {
     expect(screen.getByRole("search")).toHaveAccessibleName("Filtrar trámites");
   });
 });
+
+describe("chip con value", () => {
+  it("dibuja `label: value` y el botón de quitar lo anuncia igual", () => {
+    const chips = [
+      { key: "carrera", label: "Carrera", value: "Abogacía", onRemove: () => {} },
+      { key: "carrera", label: "Carrera", value: "Civil", onRemove: () => {} }
+    ];
+    renderKapi(<KapiFacetedSearch facets={[]} chips={chips} onText={() => {}} />);
+    expect(screen.getByText("Carrera: Abogacía")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar Carrera: Abogacía" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Quitar Carrera: Civil" })).toBeInTheDocument();
+  });
+
+  it("sin value dibuja el label solo", () => {
+    renderKapi(
+      <KapiFacetedSearch
+        facets={[]}
+        chips={[{ key: "u", label: "Urgentes", onRemove: () => {} }]}
+        onText={() => {}}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Quitar Urgentes" })).toBeInTheDocument();
+  });
+});

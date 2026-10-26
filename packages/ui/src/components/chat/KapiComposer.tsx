@@ -78,8 +78,8 @@ export type KapiComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
 };
 
 /**
- * Campo de escritura de un chat: una barra al pie del hilo con un textarea que crece, acciones a los lados
- * y un botón de envío. Enter envía y Shift+Enter hace salto de línea (`submitOn="modifier"` invierte el
+ * Campo de escritura de un chat: una barra al pie del hilo con una superficie (textarea que crece y acciones a
+ * los lados) y, afuera, el botón de envío. Enter envía y Shift+Enter hace salto de línea (`submitOn="modifier"` invierte el
  * contrato: Ctrl/Cmd+Enter envía). Comparte la lógica de envío con `KapiCommentComposer`.
  */
 export const KapiComposer = ({
@@ -145,32 +145,34 @@ export const KapiComposer = ({
 
   return (
     <div className={joinClasses("kapi-chatcomposer", className)} style={style}>
-      {leading != null && <div className="kapi-chatcomposer__side">{leading}</div>}
-      <KapiTextarea
-        {...rest}
-        ref={(el) => {
-          boxRef.current = el;
-          assignRef(ref, el);
-        }}
-        className="kapi-chatcomposer__input"
-        autosize
-        maxRows={maxRows}
-        rows={rows}
-        value={text}
-        disabled={disabled}
-        placeholder={placeholder ?? tx.placeholder}
-        aria-label={named ? ariaLabel : tx.label}
-        aria-labelledby={ariaLabelledBy}
-        aria-describedby={joinIds(ariaDescribedBy, hintId)}
-        {...(required !== undefined ? { required } : {})}
-        {...(invalid ? { status: "err" as const } : {})}
-        onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
-        onKeyDown={handleKeyDown}
-      />
-      <span id={hintId} className="kapi-sr-only">
-        {tx.shortcut}
-      </span>
-      {trailing != null && <div className="kapi-chatcomposer__side">{trailing}</div>}
+      <div className="kapi-chatcomposer__field">
+        {leading != null && <div className="kapi-chatcomposer__side">{leading}</div>}
+        <KapiTextarea
+          {...rest}
+          ref={(el) => {
+            boxRef.current = el;
+            assignRef(ref, el);
+          }}
+          className="kapi-chatcomposer__input"
+          autosize
+          maxRows={maxRows}
+          rows={rows}
+          value={text}
+          disabled={disabled}
+          placeholder={placeholder ?? tx.placeholder}
+          aria-label={named ? ariaLabel : tx.label}
+          aria-labelledby={ariaLabelledBy}
+          aria-describedby={joinIds(ariaDescribedBy, hintId)}
+          {...(required !== undefined ? { required } : {})}
+          {...(invalid ? { status: "err" as const } : {})}
+          onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
+          onKeyDown={handleKeyDown}
+        />
+        <span id={hintId} className="kapi-sr-only">
+          {tx.shortcut}
+        </span>
+        {trailing != null && <div className="kapi-chatcomposer__side">{trailing}</div>}
+      </div>
       <KapiIconButton
         className="kapi-chatcomposer__send"
         icon={<Send size={18} aria-hidden="true" />}
