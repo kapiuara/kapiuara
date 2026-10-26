@@ -4,6 +4,11 @@
 
 ### Agregado
 
+- `checkThemeContrast(tokens, { threshold })` recibe un mapa de tokens ya resuelto y devuelve los pares de texto
+  sobre fondo que no llegan al umbral (4.5:1 por defecto), cada uno con su razón medida, del peor al mejor. Es lo
+  que permite avisar que una paleta propia es ilegible: la regresión de accesibilidad de CI sólo cubre los dos
+  temas que entrega el repo. Salta los pares con tokens ausentes o que no son un color plano (`color-mix()`,
+  `var()`). Tipos nuevos: `KapiThemeContrastFailure` y `KapiThemeContrastOptions`.
 - `deriveTheme({ base, colors })` calcula, a partir de hasta diez valores (`bg`, `card`, `line`, `primary`, `ink`,
   `success`, `info`, `warning`, `danger` y `font`), el mapa de overrides de tokens de un tema propio: superficies,
   rampa de tinta, `-bg`/`-border`/`-fg` de los cuatro estados y del neutro, `--kapi-primary-fg`, tooltip y scrims.
