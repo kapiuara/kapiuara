@@ -23,7 +23,7 @@ for (const route of ROUTES) {
 
 for (const theme of ["light", "dark"] as const) {
   test(`${theme} · cáscara (rail + panel + contenido)`, async ({ page }) => {
-    await openRoute(page, { group: "navigation", section: "shell" }, theme);
+    await openRoute(page, { group: "estructura", section: "shell" }, theme);
     await expect(page).toHaveScreenshot(`${theme}-shell.png`);
   });
 }

@@ -124,7 +124,7 @@ export const CATALOG: CatalogGroup[] = [
     ]
   },
   {
-    id: "navigation",
+    id: "estructura",
     label: "Estructura",
     icon: <Navigation {...ICON} />,
     sections: [
