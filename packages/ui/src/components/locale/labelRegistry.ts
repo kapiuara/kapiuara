@@ -47,6 +47,7 @@ import type { KapiContextMenuLabels } from "../overlays/KapiContextMenu";
 import type { KapiDialogLabels } from "../overlays/KapiDialogHost";
 import type { KapiModalLabels } from "../overlays/KapiModal";
 import type { KapiMessageBubbleLabels } from "../chat/KapiMessageBubble";
+import type { KapiChatThreadLabels } from "../chat/KapiChatThread";
 import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 
 /**
@@ -65,6 +66,7 @@ export interface KapiLabelRegistry {
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;
   canvasForm: KapiCanvasFormLabels;
+  chatThread: KapiChatThreadLabels;
   collapsiblePanel: KapiCollapsiblePanelLabels;
   commandPalette: KapiCommandPaletteLabels;
   commentComposer: KapiCommentComposerLabels;

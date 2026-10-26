@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (108)
+  // Componentes, contextos y constantes con prefijo Kapi (110)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -40,6 +40,8 @@ const PUBLIC_RUNTIME_API = [
   "KapiCardBody",
   "KapiCardFooter",
   "KapiCardHeader",
+  "KapiChatDivider",
+  "KapiChatThread",
   "KapiCheckCard",
   "KapiCheckbox",
   "KapiCluster",
@@ -158,7 +160,7 @@ const PUBLIC_RUNTIME_API = [
   "useSlidingIndicator",
   "useUnsavedGuard",
 
-  // Textos y valores por defecto (52)
+  // Textos y valores por defecto (53)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -183,6 +185,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILTER_CHIPS_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
+  "DEFAULT_CHAT_THREAD_LABELS",
   "DEFAULT_MESSAGE_BUBBLE_LABELS",
   "DEFAULT_MODAL_LABELS",
   "DEFAULT_NOTIFICATION_BELL_LABELS",
@@ -450,7 +453,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (338)
+  // Tipos y componentes con prefijo Kapi (342)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -498,11 +501,15 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCanvasFormProps",
   "KapiCardHeaderProps",
   "KapiCardProps",
+  "KapiChatDividerProps",
+  "KapiChatDividerTone",
   "KapiChatEntry",
   "KapiChatGroupOptions",
   "KapiChatGrouping",
   "KapiChatMessage",
   "KapiChatStatus",
+  "KapiChatThreadLabels",
+  "KapiChatThreadProps",
   "KapiCheckCardProps",
   "KapiCheckboxProps",
   "KapiClusterAlign",

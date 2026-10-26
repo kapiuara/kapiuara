@@ -106,3 +106,97 @@
     color: var(--kapi-danger);
   }
 }
+
+/* ---------- KapiChatDivider y KapiChatThread ---------- */
+.kapi {
+  /* KapiChatDivider: una línea con el texto en una cápsula; `unread` lo pinta con el acento. */
+  .kapi-chatdiv {
+    --chatdiv-line: var(--kapi-border);
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    margin-block: var(--kapi-space-6);
+  }
+  .kapi-chatdiv::before,
+  .kapi-chatdiv::after {
+    content: "";
+    flex: 1;
+    /* Hairline de 1px. */
+    height: 1px;
+    background: var(--chatdiv-line);
+  }
+  .kapi-chatdiv__label {
+    padding: var(--kapi-space-1) var(--kapi-space-5);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-caption);
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+  }
+  .kapi-chatdiv[data-tone="unread"] {
+    --chatdiv-line: var(--kapi-primary-border);
+  }
+  .kapi-chatdiv[data-tone="unread"] .kapi-chatdiv__label {
+    border-color: var(--kapi-primary-border);
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+
+  /* KapiChatThread: la raíz posiciona la píldora y la zona interior scrollea (así la píldora no scrollea). */
+  .kapi-chatthread {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+  .kapi-chatthread__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+  .kapi-chatthread__scroll:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-chatthread__content {
+    display: flex;
+    flex-direction: column;
+    min-height: 100%;
+    /* Un hilo corto se apoya abajo, como en un chat. */
+    justify-content: flex-end;
+    padding: var(--kapi-space-6);
+  }
+  .kapi-chatthread__pill {
+    position: absolute;
+    inset-inline: 0;
+    bottom: var(--kapi-space-6);
+    z-index: 1;
+    width: fit-content;
+    margin-inline: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    padding: var(--kapi-space-2) var(--kapi-space-6);
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-card);
+    box-shadow: var(--kapi-shadow-sm);
+    color: var(--kapi-ink);
+    font: inherit;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .kapi-chatthread__pill:hover {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-chatthread__pill:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+}
