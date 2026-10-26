@@ -331,4 +331,55 @@
   .kapi-chatlist__bottom .kapi-navbadge {
     flex: none;
   }
+
+  /* ---------- KapiTypingIndicator ---------- */
+  .kapi-typing {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    min-width: 0;
+    padding: var(--kapi-space-2) var(--kapi-space-6);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 500;
+  }
+  .kapi-typing__dots {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: var(--kapi-space-1);
+  }
+  /* Loop de "escribiendo": no se congela con movimiento reducido (parecería colgado), así que está en las
+     dos listas de excepción del gate de kapi.css. Pulsa sólo la opacidad: no hay desplazamiento que reducir. */
+  .kapi-typing__dot {
+    width: 6px;
+    height: 6px;
+    border-radius: var(--kapi-radius-pill);
+    background: currentColor;
+    animation: kapi-typing-pulse 1.2s var(--kapi-ease) infinite;
+  }
+  .kapi-typing__dot:nth-child(2) {
+    animation-delay: 0.2s;
+  }
+  .kapi-typing__dot:nth-child(3) {
+    animation-delay: 0.4s;
+  }
+  .kapi-typing__text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+@keyframes kapi-typing-pulse {
+  0%,
+  80%,
+  100% {
+    opacity: 0.25;
+  }
+  40% {
+    opacity: 1;
+  }
 }

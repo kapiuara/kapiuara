@@ -10,6 +10,7 @@ import { KapiMessageBubble } from "./chat/KapiMessageBubble";
 import { KapiChatDivider } from "./chat/KapiChatDivider";
 import { KapiChatList } from "./chat/KapiChatList";
 import { KapiChatThread } from "./chat/KapiChatThread";
+import { KapiTypingIndicator } from "./chat/KapiTypingIndicator";
 import { KapiComposer } from "./chat/KapiComposer";
 import { KapiFileItem, KapiFileList } from "./display/KapiFileItem";
 import { KapiBulkBar } from "./feedback/KapiBulkBar";
@@ -772,6 +773,7 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
       </KapiChatThread>,
       "kapi-chatthread"
     ],
+    ["KapiTypingIndicator", <KapiTypingIndicator key="x" {...native} names={["Ana"]} />, "kapi-typing"],
     [
       "KapiFileList",
       <KapiFileList key="x" {...native}>

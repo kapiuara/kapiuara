@@ -52,7 +52,7 @@ niveles; `0` no es estable (el antialiasing varía entre corridas).
 ## Estructura
 
 ```
-src/components/{inputs,overlays,data,feedback,navigation,layout}/   # un index.ts por tema
+src/components/{inputs,overlays,data,feedback,navigation,layout,chat}/   # un index.ts por tema
 src/hooks/        # mecánicas: drag-scroll, click derecho global, tema, media query
 src/styles/       # kapi.css (componentes; importa los tokens de @kapiuara/tokens), shell.css, fonts.css
 src/index.ts      # barrel: re-exporta todo
@@ -477,6 +477,59 @@ el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION
 ```ts
 kapiToast.success("Trámite creado", { action: { label: "Ver trámite", onClick: () => abrir(id) } });
 ```
+
+## Chat
+
+La familia de chat está en `src/components/chat/` y se importa del paquete como el resto. Son seis piezas
+chicas que se componen; ninguna sabe de red, de usuarios ni de tu modelo de mensajes.
+
+- `KapiMessageBubble`: una burbuja (entrante o saliente), con hora, estado de entrega, cita de respuesta y un
+  slot para adjuntos. Su `grouping` redondea las esquinas de una corrida del mismo autor.
+- `KapiChatThread`: la zona que scrollea. Sigue al fondo cuando entra un mensaje, **no** mueve el scroll si el
+  usuario subió a leer (lo avisa con una píldora, `unseen`) y baja siempre al cambiar `followKey`.
+- `KapiChatDivider`: el separador de día o de no leídos (`tone="unread"`).
+- `KapiComposer`: el campo de escritura al pie. Textarea que crece, acciones a los lados (`leading`/`trailing`)
+  y botón de envío.
+- `KapiChatList`: la lista de conversaciones (avatar, nombre, hora, preview y contador de no leídos). La app es
+  dueña de la conversación activa: `activeId` + `onSelect(id)`.
+- `KapiTypingIndicator`: el aviso «Fulano está escribiendo…». `names` vacío no dibuja nada.
+
+La lógica es pura y va aparte: `groupChatMessages` convierte los mensajes (en orden cronológico) en renglones
+(`day`, `unread`, `message`) y decide la posición de cada burbuja dentro de su corrida; `formatDayLabel` pone
+«hoy», «ayer» o el día de la semana al separador. El tipo de tu mensaje extiende `KapiChatMessage`
+(`id`, `authorId`, `at`, `status?`) con lo que quieras.
+
+```tsx
+const entries = groupChatMessages(messages, { meId: "yo", firstUnreadId });
+
+<KapiChatThread followKey={sent} unseen={unseen}>
+  {entries.map((e) =>
+    e.kind === "day" ? (
+      <KapiChatDivider key={e.key}>{formatDayLabel(e.at)}</KapiChatDivider>
+    ) : e.kind === "unread" ? (
+      <KapiChatDivider key={e.key} tone="unread">{`${e.count} sin leer`}</KapiChatDivider>
+    ) : (
+      <KapiMessageBubble key={e.key} outgoing={e.outgoing} grouping={e.grouping} time={hora(e.message.at)}>
+        {e.message.text}
+      </KapiMessageBubble>
+    )
+  )}
+</KapiChatThread>
+<KapiTypingIndicator names={escribiendo} />
+<KapiComposer onSubmit={(texto) => enviar(texto)} />
+```
+
+**El atajo de envío:** en `KapiComposer` Enter envía y Shift + Enter hace un salto de línea (`submitOn="enter"`,
+el valor por defecto; `submitOn="modifier"` lo pasa a Ctrl/⌘ + Enter). `KapiCommentComposer` **no cambia**: sigue
+enviando con Ctrl/⌘ + Enter y Enter solo agrega un salto de línea. Como con el resto, `onSubmit` puede devolver una
+promesa: el campo queda ocupado y se vacía solo si resuelve.
+
+`KapiTypingIndicator` es una región `aria-live="polite"`: un lector de pantalla anuncia quién escribe sin mover el
+foco. Sus puntos son un loop que **no se congela** con movimiento reducido (parecería colgado): sigue vivo pero
+lento, como el spinner. Textos en las claves `messageBubble`, `chatThread`, `composer`, `chatList` y
+`typingIndicator`. Fuera de alcance, a propósito: virtualizar historiales largos, el transporte en tiempo real, el
+picker de emojis, las notas de voz y el visor de media; son infraestructura de la app. Un ejemplo completo está en
+el demo, en Pantallas · «Chat · mensajería».
 
 ## Campana de notificaciones
 

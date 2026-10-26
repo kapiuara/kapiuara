@@ -1,0 +1,26 @@
+/* Pantalla de Chat del demo (no forma parte de la librería). Sólo compone la familia de chat con tokens. */
+.kapi {
+  .chatscr {
+    min-width: 0;
+  }
+  .chatscr__sub {
+    margin: var(--kapi-space-2) 0 0;
+    font-size: var(--kapi-fs-sm);
+  }
+  .chatscr__box {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid var(--kapi-border);
+    border-radius: var(--kapi-radius);
+    background: var(--kapi-bg);
+  }
+  /* El hilo necesita una altura acotada para scrollear. */
+  .chatscr__thread {
+    height: clamp(320px, 54vh, 600px);
+  }
+  .chatscr__box .kapi-typing {
+    flex: none;
+  }
+}
