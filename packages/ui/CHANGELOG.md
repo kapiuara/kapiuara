@@ -49,6 +49,16 @@ Shift + Enter no). El evento suma `shiftKey?` opcional. Sin el segundo parámetr
 
 Pantallas · «Chat · mensajería» compone toda la familia, y la sección «Está escribiendo» muestra el indicador.
 
+### Arreglado: el `autosize` de `KapiTextarea` ya no muestra el agarre de redimensionar
+
+`.kapi-textarea--auto { resize: none }` no hacía nada. `textarea.kapi-input` declara
+`resize: vertical` y, por llevar el tipo en el selector, gana por especificidad (0,2,1) a cualquier
+clase suelta (0,2,0); como `textareaClasses` envuelve a `inputClasses`, el elemento siempre lleva
+`kapi-input`. El resultado era un campo que crece solo y además se podía estirar a mano.
+
+La regla ahora se escribe `textarea.kapi-textarea--auto`. Alcanza a todo `KapiTextarea` con
+`autosize`, incluido el `KapiCommentComposer`.
+
 ## 0.5.0 — Lo que el componente carga solo, ahora se puede recargar
 
 ### Agregado: `reloadKey` para volver a pedir lo que el componente cargó solo
