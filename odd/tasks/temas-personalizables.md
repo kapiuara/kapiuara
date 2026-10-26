@@ -242,3 +242,39 @@ colores del navegador en `resolveTokenColors.ts`), montado en `ConfigDemo`. Reem
 - Verificado en Chromium real: el estado inicial mide los 27 tokens, y un primario amarillo sobre
   tarjeta blanca sale reportado (1,07:1).
 - Pendiente del orquestador: `test:visual:update` en Docker para la ruta `config/apariencia`.
+
+## Evidencia de E3 verificada por el orquestador
+
+- `CI=true pnpm check`: verde, corrido por el orquestador. `ui` 229 archivos / **2353** tests (eran
+  227 / 2332), `access` 40, `tokens` 25.
+- `test:visual:update` en la imagen fijada: **216 pasados** en las dos pasadas, y se movió **una
+  sola** baseline, `light-config-apariencia.png`, que es la ruta que cambió. `a11y.spec.ts` incluido,
+  o sea la pantalla nueva pasa el gate de contraste real en Chromium.
+- Captura inspeccionada a mano: los nueve colores con muestra, hex y marca de "por defecto", más
+  tipografía. El copy dice "El color de marca reemplaza al antiguo acento", así que la dualidad que
+  heredó E3 queda resuelta también en la UI, no sólo en el código.
+- El informe no miente cuando no puede medir: `ThemeEditor.test.tsx:130-131` afirma que aparece
+  "No se pudo medir el contraste" **y** que NO aparece "Sin fallos de contraste". La segunda mitad
+  es la que importa: descarta el falso "todo bien".
+
+### El escritor corrigió el encargo, y tenía razón
+
+El encargo decía resolver los tokens con `getPropertyValue`. Es insuficiente: sobre una custom
+property devuelve el texto **declarado** (`color-mix(...)`), no el color computado, así que
+`checkThemeContrast` los habría salteado igual. Se resuelve con un elemento sonda (`color:
+var(--token)`) y un canvas de 1px que normaliza `oklab()` y `color()` a `rgb()`. Verificado en
+Chromium real: mide los 27 tokens, y un primario amarillo sobre tarjeta blanca sale reportado en
+1,07:1.
+
+### Segunda aparición de la misma trampa de build
+
+El demo pasó a importar `tokens`/`tokensDark` como **valor** para los defaults de los controles, así
+que `build:demo` quedó necesitando el `dist` de `@kapiuara/tokens`. Lo traicionero: el job `check`
+del CI **habría pasado**, porque `pnpm check` ya construye tokens; sólo reventaba el job `visual`,
+que compila el demo en un contenedor limpio. Una falla en un único job y sin relación aparente con
+el cambio.
+
+Se detectó **antes de empujar**, reconociendo el patrón (dependencia nueva hacia un paquete que hay
+que construir) y reproduciéndolo en veinte segundos: borrar `packages/tokens/dist` y correr
+`build:demo`. Arreglado igual que la vez anterior y documentado en `CLAUDE.md`.
+
