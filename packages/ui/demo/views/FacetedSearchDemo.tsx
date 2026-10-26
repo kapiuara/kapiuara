@@ -188,8 +188,11 @@ export const FacetedSearchDemo = () => {
         </p>
         <KapiFacetedSearch
           facets={FACETAS_REMOTAS}
+          // `value` hace que el chip diga faceta Y valor: con sólo `label`, dos carreras elegidas dan dos
+          // chips idénticos que dicen "Carrera". La key lleva el valor por el mismo motivo: `key` sola se
+          // repite entre chips de la misma faceta.
           chips={remotos.map((c) => ({
-            key: c.key,
+            key: `${c.key}:${c.value}`,
             label: c.label,
             value: c.value,
             onRemove: () => setRemotos((prev) => prev.filter((x) => x.value !== c.value))

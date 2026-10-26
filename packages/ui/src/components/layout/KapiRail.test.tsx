@@ -1,6 +1,7 @@
-import { screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { act, fireEvent, screen } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
+import { resetMatchMedia, setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiRail } from "./KapiRail";
 
@@ -117,5 +118,83 @@ describe("KapiRail (DOM)", () => {
     const link = screen.getByRole("link", { name: /Portal/ });
     expect(link).toHaveAccessibleName("Portal Novedades");
     expect(link.querySelector(".kapi-navbadge--dot.kapi-navbadge--corner")).not.toBeNull();
+  });
+});
+
+/*
+ * jsdom no tiene layout: las medidas de scroll valen 0 y los bordes dan siempre `false`. Se simula la
+ * geometría con getters en el prototipo, sólo para la zona que scrollea (así vale ya en la primera
+ * medición, que es sincrónica). Lo que esto NO prueba: que el fade se vea, que no recorte el anillo de foco
+ * ni la píldora; eso lo cubre la regresión visual.
+ */
+describe("KapiRail (DOM, fade de scroll con geometría simulada)", () => {
+  const geo = { clientHeight: 300, scrollHeight: 900, clientWidth: 300, scrollWidth: 300 };
+  const onScrollZone = (el: HTMLElement) => el.classList.contains("kapi-rail__scroll");
+
+  beforeEach(() => {
+    for (const key of Object.keys(geo) as Array<keyof typeof geo>) {
+      Object.defineProperty(HTMLElement.prototype, key, {
+        configurable: true,
+        get(this: HTMLElement) {
+          return onScrollZone(this) ? geo[key] : 0;
+        }
+      });
+    }
+  });
+  afterEach(() => {
+    for (const key of Object.keys(geo)) {
+      // Restaura el getter de jsdom (devuelve 0).
+      Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => 0 });
+    }
+    Object.assign(geo, { clientHeight: 300, scrollHeight: 900, clientWidth: 300, scrollWidth: 300 });
+    resetMatchMedia();
+  });
+
+  const zone = () => document.querySelector<HTMLElement>(".kapi-rail__scroll")!;
+  const scrollTo = async (prop: "scrollTop" | "scrollLeft", value: number) => {
+    zone()[prop] = value;
+    await act(async () => {
+      fireEvent.scroll(zone());
+      await new Promise((r) => requestAnimationFrame(() => r(null)));
+    });
+  };
+
+  it("usa el fade compartido: al inicio avisa sólo hacia abajo; en medio, a los dos lados; al fondo, sólo hacia arriba", async () => {
+    renderKapi(<KapiRail items={items} />);
+    expect(zone()).toHaveClass("kapi-fade-y");
+    expect(zone()).not.toHaveAttribute("data-edge-start");
+    expect(zone()).toHaveAttribute("data-edge-end");
+    await scrollTo("scrollTop", 300);
+    expect(zone()).toHaveAttribute("data-edge-start");
+    expect(zone()).toHaveAttribute("data-edge-end");
+    await scrollTo("scrollTop", 600);
+    expect(zone()).toHaveAttribute("data-edge-start");
+    expect(zone()).not.toHaveAttribute("data-edge-end");
+  });
+
+  it("sin desborde no avisa en ningún lado", () => {
+    geo.scrollHeight = 300;
+    renderKapi(<KapiRail items={items} />);
+    expect(zone()).not.toHaveAttribute("data-edge-start");
+    expect(zone()).not.toHaveAttribute("data-edge-end");
+  });
+
+  it("en la barra inferior móvil el fade es horizontal y mide el eje x", async () => {
+    geo.scrollHeight = 300;
+    geo.scrollWidth = 900;
+    setMediaMatches({ "(max-width: 768px)": true });
+    renderKapi(<KapiRail items={items} />);
+    expect(zone()).toHaveClass("kapi-fade-x");
+    expect(zone()).not.toHaveClass("kapi-fade-y");
+    expect(zone()).not.toHaveAttribute("data-edge-start");
+    expect(zone()).toHaveAttribute("data-edge-end");
+    await scrollTo("scrollLeft", 600);
+    expect(zone()).toHaveAttribute("data-edge-start");
+    expect(zone()).not.toHaveAttribute("data-edge-end");
+  });
+
+  it("el fade no agrega nada al árbol de accesibilidad", async () => {
+    const { container } = renderKapi(<KapiRail items={items} />);
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

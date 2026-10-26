@@ -3,7 +3,9 @@ import {
   clampMenuPosition,
   exceedsDragThreshold,
   isDoubleRightClick,
+  findScrollableAncestor,
   isInteractiveTarget,
+  scrollableAxes,
   shouldInterceptContextMenu
 } from "./rightClick";
 
@@ -63,5 +65,54 @@ describe("shouldInterceptContextMenu", () => {
   });
   it("el pointerType del evento manda sobre el último registrado", () => {
     expect(shouldInterceptContextMenu("mouse", "touch")).toBe(true);
+  });
+});
+
+/** jsdom no tiene layout: las medidas de scroll se fijan a mano en el elemento. */
+const box = (overflow: string, { w, h }: { w: boolean; h: boolean }) => {
+  const el = document.createElement("div");
+  // jsdom no expande el shorthand `overflow` a `overflow-x/y`: se escriben los dos.
+  el.style.overflowX = overflow;
+  el.style.overflowY = overflow;
+  Object.defineProperty(el, "clientWidth", { configurable: true, value: 100 });
+  Object.defineProperty(el, "clientHeight", { configurable: true, value: 100 });
+  Object.defineProperty(el, "scrollWidth", { configurable: true, value: w ? 300 : 100 });
+  Object.defineProperty(el, "scrollHeight", { configurable: true, value: h ? 300 : 100 });
+  return el;
+};
+
+describe("scrollableAxes", () => {
+  it("sólo Y: overflow-x hidden con desborde horizontal NO cuenta como eje de scroll", () => {
+    const el = box("auto", { w: true, h: true });
+    el.style.overflowX = "hidden";
+    expect(scrollableAxes(el)).toEqual({ x: false, y: true });
+  });
+
+  it("sólo X", () => {
+    const el = box("auto", { w: true, h: true });
+    el.style.overflowY = "hidden";
+    expect(scrollableAxes(el)).toEqual({ x: true, y: false });
+  });
+
+  it("los dos ejes", () => {
+    expect(scrollableAxes(box("auto", { w: true, h: true }))).toEqual({ x: true, y: true });
+    expect(scrollableAxes(box("scroll", { w: true, h: true }))).toEqual({ x: true, y: true });
+  });
+
+  it("ninguno: sin desborde, o con overflow que no scrollea", () => {
+    expect(scrollableAxes(box("auto", { w: false, h: false }))).toEqual({ x: false, y: false });
+    expect(scrollableAxes(box("hidden", { w: true, h: true }))).toEqual({ x: false, y: false });
+    expect(scrollableAxes(box("visible", { w: true, h: true }))).toEqual({ x: false, y: false });
+  });
+});
+
+describe("findScrollableAncestor", () => {
+  it("sube hasta el primer ancestro que scrollea en algún eje", () => {
+    const outer = box("auto", { w: false, h: true });
+    const inner = box("hidden", { w: true, h: true });
+    outer.appendChild(inner);
+    document.body.appendChild(outer);
+    expect(findScrollableAncestor(inner)).toBe(outer);
+    outer.remove();
   });
 });

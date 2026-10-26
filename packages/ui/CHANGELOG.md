@@ -1,5 +1,34 @@
 # Changelog — @kapiuara/ui
 
+## 0.7.0
+
+### Agregado
+
+- `KapiFacetChip` acepta `value?: string`. Con valor, el chip dibuja `label: value` (y el botón de quitar lo
+  anuncia igual: "Quitar Carrera: Abogacía"); sin valor, o vacío, dibuja `label` solo, exactamente como antes.
+  Sin esto, dos chips de la misma faceta decían lo mismo en pantalla y en el lector de pantalla. Compatible
+  hacia atrás: un chip con el texto armado a mano en `label` sigue funcionando. La construcción vive en
+  `facetChipText` (lógica pura, no exportada).
+
+### Corregido
+
+- `KapiComposer` es una sola superficie. Antes dibujaba el adjuntar, el campo y el emoji como cajas sueltas con
+  su borde cada una, y se leía como una barra de herramientas. Ahora `leading`, el textarea y `trailing` viven
+  dentro de un único campo (`kapi-chatcomposer__field`, con el borde, el radio y el fondo de `.kapi-inputbox`) y
+  el botón de enviar queda afuera. El anillo de foco pasa a la superficie (`:focus-within`), los botones de las
+  acciones se ven fantasma (sin borde ni fondo en reposo) y el estado `invalid` y `disabled` también se
+  marcan en la superficie. Sin cambios de props.
+- `KapiRail` avisa que hay más contenido. Su zona del medio scrolleaba sin barra visible, así que con
+  suficientes grupos (o una pantalla baja) los últimos quedaban cortados al medio y sin ninguna pista de que
+  existían. Ahora usa el fade compartido del design system (`kapi-fade-y`, `mask-image`, que maneja
+  `useScrollEdges`): desvanece los ítems hacia el borde que tiene más contenido, así que se lee igual sobre
+  cualquier fondo y en los dos temas. En la barra inferior móvil, donde la zona scrollea en horizontal,
+  usa `kapi-fade-x`.
+- Los botones de `leading` y `trailing` de `KapiComposer` ya no se levantan al pasar el mouse. Dentro de la
+  superficie son fantasma (sin borde ni fondo), así que el `translateY(-1px)` de `.kapi-btn:hover` movía un
+  botón que no tenía nada que levantar. Se anulan el `transform` y la sombra del hover; el cambio de fondo
+  sigue siendo el feedback y el foco visible no cambia.
+
 ## 0.6.0 — Familia de chat
 
 Sin rupturas: todo lo nuevo es aditivo. Lo único que cambió de lo existente es que `isSubmitShortcut` acepta

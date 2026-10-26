@@ -49,7 +49,7 @@ const PropsTable = ({ doc }: { doc: ComponentDoc }) => (
 
 /**
  * "Referencia de props": tabla de props de cada componente exportado, generada desde el código
- * TypeScript (JSDoc incluido) por `scripts/propsDoc.mjs`. Enlazable: `#/referencia/props/KapiButton`.
+ * TypeScript (JSDoc incluido) por `scripts/propsDoc.mjs`. Enlazable: `#/fundamentos/props/KapiButton`.
  */
 export const PropsReferenceDemo = () => {
   const route = useHashRoute();
