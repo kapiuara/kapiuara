@@ -6,6 +6,10 @@ import { normalizeFilterText } from "../data/tableLogic";
  */
 export type KapiFacetKind = "list" | "date" | "dateRange" | "flag";
 
+/** Comparación que se aplica al valor de una faceta. `eq` es la de siempre. */
+export type KapiFacetOperator =
+  "eq" | "ne" | "contains" | "startsWith" | "endsWith" | "gt" | "gte" | "lt" | "lte";
+
 export type KapiFacetOption = {
   value: string;
   label: string;
@@ -28,11 +32,21 @@ export type KapiFacet = {
     | ((query: string, context: { signal: AbortSignal }) => Promise<ReadonlyArray<KapiFacetOption>>)
     | undefined;
   /**
-   * Recibe el valor elegido: el `value` de la opción, la fecha como `yyyy-mm-dd`, el rango como
-   * `yyyy-mm-dd/yyyy-mm-dd` (ver `parseDateRangeValue`) o `"true"` (flag).
+   * Comparaciones que el usuario puede elegir antes del valor. Ausente o vacío equivale a `["eq"]`:
+   * no hay paso extra. Con una sola no se pregunta; con dos o más, el menú ofrece el paso.
    */
-  apply: (value: string) => void;
+  operators?: ReadonlyArray<KapiFacetOperator> | undefined;
+  /**
+   * Recibe el valor elegido (el `value` de la opción, la fecha como `yyyy-mm-dd`, el rango como
+   * `yyyy-mm-dd/yyyy-mm-dd` (ver `parseDateRangeValue`) o `"true"` (flag)) y la comparación elegida
+   * (`"eq"` si la faceta no declara `operators`).
+   */
+  apply: (value: string, operator: KapiFacetOperator) => void;
 };
+
+/** Operadores de la faceta: los declarados si hay al menos uno, si no `["eq"]`. */
+export const facetOperators = (facet: Pick<KapiFacet, "operators">): ReadonlyArray<KapiFacetOperator> =>
+  facet.operators && facet.operators.length > 0 ? facet.operators : ["eq"];
 
 /** Filtro activo que la barra muestra como chip removible. */
 export type KapiFacetChip = {
@@ -40,38 +54,56 @@ export type KapiFacetChip = {
   label: string;
   /** Valor elegido de la faceta: el chip dice `label: value`. Sin valor (o vacío) dice sólo `label`. */
   value?: string | undefined;
+  /** Comparación del filtro: el chip la dice ("Fecha mayor que: …"). Sin ella, o con `eq`, no dice nada. */
+  operator?: KapiFacetOperator | undefined;
   onRemove: () => void;
 };
 
 /**
  * Texto del chip: `label: value` cuando hay valor, `label` solo cuando no. Un valor vacío o de puros
- * espacios cuenta como ausente, para no dibujar un "Carrera: " colgado. Lo usan el texto visible y el
- * nombre accesible del botón de quitar, así dos chips de la misma faceta no suenan idénticos.
+ * espacios cuenta como ausente, para no dibujar un "Carrera: " colgado. Con un operador que no es `eq`
+ * suma su texto: `label operatorText: value`. La función es pura: recibe el texto del operador ya
+ * resuelto (traducido), no lo traduce. Lo usan el texto visible y el nombre accesible del botón de
+ * quitar, así dos chips de la misma faceta no suenan idénticos.
  */
-export const facetChipText = (chip: Pick<KapiFacetChip, "label" | "value">): string =>
-  chip.value !== undefined && chip.value.trim() !== "" ? `${chip.label}: ${chip.value}` : chip.label;
+export const facetChipText = (
+  chip: Pick<KapiFacetChip, "label" | "value" | "operator">,
+  operatorText?: string | undefined
+): string => {
+  const head =
+    chip.operator && chip.operator !== "eq" && operatorText ? `${chip.label} ${operatorText}` : chip.label;
+  return chip.value !== undefined && chip.value.trim() !== "" ? `${head}: ${chip.value}` : head;
+};
 
 export type KapiFacetMenuItem =
   | { type: "text"; text: string }
   | { type: "facet"; facet: KapiFacet }
-  | { type: "option"; option: KapiFacetOption };
+  | { type: "option"; option: KapiFacetOption }
+  | { type: "operator"; operator: KapiFacetOperator; facet: KapiFacet };
 
 const matches = (label: string, query: string) => !query || normalizeFilterText(label).includes(query);
 
 /**
  * Ítems del desplegable. Sin faceta pendiente: "buscar el texto" (si hay) y las facetas que coinciden.
  * Con una faceta `list` pendiente: sus opciones que coinciden. Con una `date` o `dateRange`: nada (decide
- * el calendario).
+ * el calendario). Con una faceta pendiente de dos o más operadores y ninguno elegido (`operator` ausente o
+ * `null`): los operadores a elegir, antes que cualquier valor.
  */
 export function facetMenuItems(
   facets: ReadonlyArray<KapiFacet>,
   pending: KapiFacet | null,
   input: string,
   /** Opciones ya cargadas para la faceta pendiente. Si vienen, NO se filtran de nuevo: filtró el servidor. */
-  loaded?: ReadonlyArray<KapiFacetOption> | undefined
+  loaded?: ReadonlyArray<KapiFacetOption> | undefined,
+  /** Operador ya elegido para la faceta pendiente; sin él, y con 2 o más, el menú pide elegirlo. */
+  operator?: KapiFacetOperator | null | undefined
 ): KapiFacetMenuItem[] {
   const query = normalizeFilterText(input);
   if (pending) {
+    const operators = facetOperators(pending);
+    if (operators.length >= 2 && !operator) {
+      return operators.map((op) => ({ type: "operator", operator: op, facet: pending }));
+    }
     if (pending.kind !== "list") return [];
     if (loaded) return loaded.map((option) => ({ type: "option", option }));
     return (pending.options ?? [])

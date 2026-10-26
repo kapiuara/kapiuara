@@ -9,6 +9,7 @@ import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker } from "./KapiDateRangePicker";
 import {
   facetChipText,
+  facetOperators,
   facetKeyAction,
   facetMenuItems,
   facetOptionName,
@@ -19,6 +20,7 @@ import {
   type KapiFacet,
   type KapiFacetChip,
   type KapiFacetMenuItem,
+  type KapiFacetOperator,
   type KapiFacetOption
 } from "./facetedSearchLogic";
 import "./KapiFacetedSearch.css";
@@ -46,6 +48,26 @@ export type KapiFacetedSearchLabels = {
   loading: string;
   /** Cuando `loadOptions` falla: el menú lo dice en vez de quedar vacío, que parece "sin datos". */
   loadError: string;
+  /** Nombre accesible del desplegable mientras se elige la comparación ("Estado: Cómo comparar"). */
+  pickOperator: string;
+  /** Comparación `eq`. */
+  operatorEq: string;
+  /** Comparación `ne`. */
+  operatorNe: string;
+  /** Comparación `contains`. */
+  operatorContains: string;
+  /** Comparación `startsWith`. */
+  operatorStartsWith: string;
+  /** Comparación `endsWith`. */
+  operatorEndsWith: string;
+  /** Comparación `gt`. */
+  operatorGt: string;
+  /** Comparación `gte`. */
+  operatorGte: string;
+  /** Comparación `lt`. */
+  operatorLt: string;
+  /** Comparación `lte`. */
+  operatorLte: string;
 };
 
 export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
@@ -59,7 +81,17 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   valueOf: "Valor de",
   clearAll: "Limpiar todo",
   loading: "Buscando…",
-  loadError: "No se pudieron cargar los valores"
+  loadError: "No se pudieron cargar los valores",
+  pickOperator: "Cómo comparar",
+  operatorEq: "es",
+  operatorNe: "no es",
+  operatorContains: "contiene",
+  operatorStartsWith: "empieza con",
+  operatorEndsWith: "termina con",
+  operatorGt: "mayor que",
+  operatorGte: "mayor o igual que",
+  operatorLt: "menor que",
+  operatorLte: "menor o igual que"
 };
 
 /** Lo último que devolvió `loadOptions`, atado a la faceta y al texto que lo pidieron. */
@@ -100,8 +132,9 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
  * Búsqueda facetada (patrón Gmail/Jira): un solo campo donde se tipea texto libre (Enter) o se elige
  * una faceta y su valor; cada filtro activo queda como chip removible. Tonta a propósito: recibe las
  * facetas y los chips, y avisa con `onText` y el `apply` de cada faceta; no sabe de tablas ni backends.
- * Teclado: flechas y Enter en el desplegable, Backspace con el campo vacío suelta la faceta pendiente
- * y después el último chip, Escape cancela la faceta pendiente.
+ * Si la faceta declara `operators` (dos o más), antes del valor se elige cómo comparar.
+ * Teclado: flechas y Enter en el desplegable, Backspace con el campo vacío suelta el operador elegido,
+ * después la faceta pendiente y después el último chip, Escape cancela la faceta pendiente.
  */
 export function KapiFacetedSearch({
   facets,
@@ -124,6 +157,8 @@ export function KapiFacetedSearch({
   const dateRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState<KapiFacet | null>(null);
+  /* Comparación elegida para la faceta pendiente; `null` mientras falta elegirla. */
+  const [operator, setOperator] = useState<KapiFacetOperator | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
   const [loaded, setLoaded] = useState<AsyncFacetResult | null>(null);
@@ -138,15 +173,35 @@ export function KapiFacetedSearch({
   }, [reloadKey, sequencer]);
 
   const query = input.trim();
-  const needsLoad = typeof pending?.loadOptions === "function";
+  const awaitingOperator = !!pending && facetOperators(pending).length >= 2 && operator === null;
+  const needsLoad = typeof pending?.loadOptions === "function" && !awaitingOperator;
+  const operatorText: Record<KapiFacetOperator, string> = {
+    eq: tx.operatorEq,
+    ne: tx.operatorNe,
+    contains: tx.operatorContains,
+    startsWith: tx.operatorStartsWith,
+    endsWith: tx.operatorEndsWith,
+    gt: tx.operatorGt,
+    gte: tx.operatorGte,
+    lt: tx.operatorLt,
+    lte: tx.operatorLte
+  };
+  const chipText = (chip: KapiFacetChip) =>
+    facetChipText(chip, chip.operator ? operatorText[chip.operator] : undefined);
   // El resultado sirve sólo si es de ESTA faceta y de ESTE texto; si no, hay que pedir de nuevo.
   const fresh = needsLoad && loaded?.key === pending?.key && loaded?.query === query ? loaded : null;
   const loading = needsLoad && !fresh;
 
-  const items = facetMenuItems(facets, pending, input, fresh && !fresh.error ? fresh.options : undefined);
+  const items = facetMenuItems(
+    facets,
+    pending,
+    input,
+    fresh && !fresh.error ? fresh.options : undefined,
+    operator
+  );
 
   // Lo último que se pidió, leído dentro del timer sin re-armarlo en cada tecla.
-  const dating = isDateFacet(pending);
+  const dating = isDateFacet(pending) && !awaitingOperator;
   const showMenu = open && !dating;
 
   const loadRef = useRef(pending?.loadOptions);
@@ -198,6 +253,7 @@ export function KapiFacetedSearch({
   const reset = () => {
     setInput("");
     setPending(null);
+    setOperator(null);
     setActive(-1);
   };
   const finish = () => {
@@ -206,23 +262,55 @@ export function KapiFacetedSearch({
     focusInput();
   };
 
+  /* Con la faceta y la comparación resueltas: un flag aplica ya; el resto pide su valor. */
+  const chooseOperator = (facet: KapiFacet, chosen: KapiFacetOperator) => {
+    if (facet.kind === "flag") {
+      facet.apply("true", chosen);
+      finish();
+      return;
+    }
+    setPending(facet);
+    setOperator(chosen);
+    setInput("");
+    setActive(-1);
+    setOpen(true);
+    if (isDateFacet(facet)) requestAnimationFrame(() => dateRef.current?.focus());
+    else focusInput();
+  };
+
+  /* Backspace con el campo vacío: suelta primero la comparación y recién después la faceta. */
+  const dropLast = () => {
+    if (operator !== null && pending && facetOperators(pending).length >= 2) setOperator(null);
+    else {
+      setPending(null);
+      setOperator(null);
+    }
+    setActive(-1);
+    focusInput();
+  };
+
   const select = (item: KapiFacetMenuItem) => {
     if (item.type === "text") {
       onText(item.text);
       finish();
     } else if (item.type === "option") {
-      pending?.apply(item.option.value);
+      pending?.apply(item.option.value, operator ?? "eq");
       finish();
-    } else if (item.facet.kind === "flag") {
-      item.facet.apply("true");
-      finish();
+    } else if (item.type === "operator") {
+      chooseOperator(item.facet, item.operator);
     } else {
-      setPending(item.facet);
-      setInput("");
-      setActive(-1);
-      setOpen(true);
-      if (isDateFacet(item.facet)) requestAnimationFrame(() => dateRef.current?.focus());
-      else focusInput();
+      const operators = facetOperators(item.facet);
+      if (operators.length >= 2) {
+        // Falta elegir cómo comparar: el valor (o el calendario) viene después.
+        setPending(item.facet);
+        setOperator(null);
+        setInput("");
+        setActive(-1);
+        setOpen(true);
+        focusInput();
+      } else {
+        chooseOperator(item.facet, operators[0] ?? "eq");
+      }
     }
   };
 
@@ -259,8 +347,7 @@ export function KapiFacetedSearch({
         setActive(-1);
         break;
       case "dropPending":
-        setPending(null);
-        setActive(-1);
+        dropLast();
         break;
       case "removeLast":
         chips[chips.length - 1]?.onRemove();
@@ -271,10 +358,13 @@ export function KapiFacetedSearch({
   /* En el campo de fecha: Escape cancela y Backspace con el campo vacío suelta la faceta. */
   const onDateKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
     const empty = (e.target as HTMLInputElement).value === "";
-    if (e.key === "Escape" || (e.key === "Backspace" && empty)) {
+    if (e.key === "Escape") {
       e.preventDefault();
       reset();
       focusInput();
+    } else if (e.key === "Backspace" && empty) {
+      e.preventDefault();
+      dropLast();
     }
   };
 
@@ -306,14 +396,15 @@ export function KapiFacetedSearch({
             chip.onRemove();
             focusInput();
           }}
-          removeLabel={`${tx.remove} ${facetChipText(chip)}`}
+          removeLabel={`${tx.remove} ${chipText(chip)}`}
         >
-          {facetChipText(chip)}
+          {chipText(chip)}
         </KapiTag>
       ))}
       {pending && (
         <KapiTag size="sm" tone="primary" className="kapi-facets__pending">
-          {pending.label}:
+          {pending.label}
+          {operator && operator !== "eq" ? ` ${operatorText[operator]}` : ""}:
         </KapiTag>
       )}
       {dating && pending ? (
@@ -324,7 +415,7 @@ export function KapiFacetedSearch({
               aria-label={`${tx.valueOf} ${pending.label}`}
               onChange={({ from, to }) => {
                 if (!from || !to) return;
-                pending.apply(toDateRangeValue(from, to));
+                pending.apply(toDateRangeValue(from, to), operator ?? "eq");
                 finish();
               }}
             />
@@ -334,7 +425,7 @@ export function KapiFacetedSearch({
               aria-label={`${tx.valueOf} ${pending.label}`}
               onChange={(d) => {
                 if (!d) return;
-                pending.apply(toDateValue(d));
+                pending.apply(toDateValue(d), operator ?? "eq");
                 finish();
               }}
             />
@@ -388,7 +479,9 @@ export function KapiFacetedSearch({
         matchAnchorWidth
         role="listbox"
         id={listId}
-        aria-label={pending ? pending.label : tx.input}
+        aria-label={
+          pending ? (awaitingOperator ? `${pending.label}: ${tx.pickOperator}` : pending.label) : tx.input
+        }
         closeOnEscape={false}
         restoreFocus={false}
         className="kapi-facets__menu"
@@ -409,7 +502,9 @@ export function KapiFacetedSearch({
                   ? `f-${item.facet.key}`
                   : item.type === "option"
                     ? `o-${item.option.value}`
-                    : "t"
+                    : item.type === "operator"
+                      ? `op-${item.operator}`
+                      : "t"
               }
               id={optionId(i)}
               role="option"
@@ -424,6 +519,8 @@ export function KapiFacetedSearch({
                 <span>
                   {tx.searchFor} “{item.text}”
                 </span>
+              ) : item.type === "operator" ? (
+                <span>{operatorText[item.operator]}</span>
               ) : item.type === "option" ? (
                 <>
                   <span>{item.option.label}</span>
