@@ -99,4 +99,8 @@
     font-size: var(--kapi-fs-base);
     color: var(--kapi-muted);
   }
+  /* Que la carga falle no es lo mismo que no haya valores: se distingue con el color del estado. */
+  .kapi-facets__empty--err {
+    color: var(--kapi-danger);
+  }
 }

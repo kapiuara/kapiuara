@@ -17,8 +17,16 @@ export type KapiFacet = {
   key: string;
   label: string;
   kind: KapiFacetKind;
-  /** Opciones de una faceta `list`. */
+  /** Opciones de una faceta `list`, cuando se conocen de antemano. */
   options?: ReadonlyArray<KapiFacetOption> | undefined;
+  /**
+   * Carga de opciones según lo tipeado, para una faceta `list` cuyos valores vive en el servidor.
+   * REEMPLAZA al filtro local: lo que devuelve se muestra tal cual, porque el que filtró fue el
+   * servidor. Se aborta con `signal` cuando empieza otro pedido, al cerrar el menú o al desmontar.
+   */
+  loadOptions?:
+    | ((query: string, context: { signal: AbortSignal }) => Promise<ReadonlyArray<KapiFacetOption>>)
+    | undefined;
   /**
    * Recibe el valor elegido: el `value` de la opción, la fecha como `yyyy-mm-dd`, el rango como
    * `yyyy-mm-dd/yyyy-mm-dd` (ver `parseDateRangeValue`) o `"true"` (flag).
@@ -44,11 +52,14 @@ const matches = (label: string, query: string) => !query || normalizeFilterText(
 export function facetMenuItems(
   facets: ReadonlyArray<KapiFacet>,
   pending: KapiFacet | null,
-  input: string
+  input: string,
+  /** Opciones ya cargadas para la faceta pendiente. Si vienen, NO se filtran de nuevo: filtró el servidor. */
+  loaded?: ReadonlyArray<KapiFacetOption> | undefined
 ): KapiFacetMenuItem[] {
   const query = normalizeFilterText(input);
   if (pending) {
     if (pending.kind !== "list") return [];
+    if (loaded) return loaded.map((option) => ({ type: "option", option }));
     return (pending.options ?? [])
       .filter((option) => matches(option.label, query))
       .map((option) => ({ type: "option", option }));

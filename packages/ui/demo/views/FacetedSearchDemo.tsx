@@ -61,6 +61,14 @@ const SIN_FILTROS: Filtros = {
 const countBy = (key: keyof Tramite, value: string) => ROWS.filter((r) => r[key] === value).length;
 
 /** Búsqueda facetada manejando una tabla desde la pantalla (la barra no sabe de tablas). */
+const CARRERAS_REMOTAS = [
+  { value: "inf", label: "Ingeniería en Informática" },
+  { value: "civ", label: "Ingeniería Civil" },
+  { value: "psi", label: "Licenciatura en Psicología" },
+  { value: "der", label: "Abogacía" },
+  { value: "con", label: "Contador Público" }
+];
+
 export const FacetedSearchDemo = () => {
   const [f, setF] = useState<Filtros>(SIN_FILTROS);
   const set = (patch: Partial<Filtros>) => setF((prev) => ({ ...prev, ...patch }));
@@ -123,6 +131,37 @@ export const FacetedSearchDemo = () => {
     [f.tipo, f.estado, f.desde, f.rango, f.urgente]
   );
 
+  const [remotos, setRemotos] = useState<{ key: string; label: string; value: string }[]>([]);
+
+  const FACETAS_REMOTAS = useMemo(
+    () => [
+      {
+        key: "carrera",
+        label: "Carrera",
+        kind: "list" as const,
+        loadOptions: async (query: string, { signal }: { signal: AbortSignal }) => {
+          // Un servidor de mentira: demora y filtra él, como haría el de verdad.
+          await new Promise((r) => setTimeout(r, 450));
+          if (signal.aborted) return [];
+          const q = query.trim().toLowerCase();
+          return CARRERAS_REMOTAS.filter((c) => !q || c.label.toLowerCase().includes(q));
+        },
+        apply: (value: string) => {
+          const op = CARRERAS_REMOTAS.find((c) => c.value === value);
+          if (op) setRemotos((prev) => [...prev, { key: "carrera", label: "Carrera", value: op.label }]);
+        }
+      },
+      {
+        key: "caido",
+        label: "Servicio caído",
+        kind: "list" as const,
+        loadOptions: () => Promise.reject(new Error("502")),
+        apply: () => {}
+      }
+    ],
+    []
+  );
+
   return (
     <DemoPage
       title="Búsqueda facetada"
@@ -138,6 +177,26 @@ export const FacetedSearchDemo = () => {
           />
           <KapiTable columns={COLUMNS} rows={rows} filter={{ text: f.texto, column: null }} />
         </div>
+      </DemoCard>
+
+      <DemoCard title="Valores que vienen del servidor (loadOptions)">
+        <p className="demo-doc">
+          Una faceta con cientos de valores no se manda entera al navegador: <code>loadOptions</code> los pide
+          según lo tipeado, con espera tras la última tecla. El pedido anterior se aborta, y una respuesta que
+          llega tarde no pisa a la nueva. Elegí <strong>Carrera</strong> y escribí;
+          <strong> Servicio caído</strong> muestra qué pasa cuando la carga falla.
+        </p>
+        <KapiFacetedSearch
+          facets={FACETAS_REMOTAS}
+          chips={remotos.map((c) => ({
+            key: c.key,
+            label: c.label,
+            value: c.value,
+            onRemove: () => setRemotos((prev) => prev.filter((x) => x.value !== c.value))
+          }))}
+          onText={() => {}}
+          aria-label="Búsqueda con valores remotos"
+        />
       </DemoCard>
     </DemoPage>
   );
