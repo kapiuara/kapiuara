@@ -39,3 +39,4 @@ export type { KapiCommentProps } from "./KapiComment";
 export { KapiCommentComposer, DEFAULT_COMMENT_COMPOSER_LABELS } from "./KapiCommentComposer";
 export type { KapiCommentComposerLabels, KapiCommentComposerProps } from "./KapiCommentComposer";
 export { canSubmitComment, isSubmitShortcut } from "./commentLogic";
+export type { KapiSubmitShortcut } from "./commentLogic";

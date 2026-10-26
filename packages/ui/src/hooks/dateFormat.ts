@@ -55,6 +55,27 @@ export const formatRelativeTime = (date: Date | string, now: Date = new Date(), 
   return rtf.format(Math.trunc(diff / YEAR), "year");
 };
 
+const startOfDay = (d: Date): number => new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+
+/**
+ * Etiqueta de un día para separadores de un hilo, según el día local respecto de `now`: hoy y ayer salen de
+ * `Intl.RelativeTimeFormat` con `numeric: "auto"` ("hoy", "ayer"); de 2 a 6 días atrás, el nombre del día
+ * ("miércoles"); más viejo, día y mes ("12 de marzo") y, de otro año, día, mes y año. Una fecha inválida
+ * devuelve "".
+ */
+export const formatDayLabel = (date: Date, now: Date = new Date(), locale = "es"): string => {
+  if (!Number.isFinite(date.getTime())) return "";
+  // Diferencia en días de calendario (no en 24 h), redondeada por si el día tiene 23 o 25 h (cambio de hora).
+  const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
+  if (days >= 0 && days <= 1) return formatterFor(locale).format(-days, "day");
+  if (days >= 2 && days <= 6) return new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date);
+  const sameYear = date.getFullYear() === now.getFullYear();
+  return new Intl.DateTimeFormat(
+    locale,
+    sameYear ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }
+  ).format(date);
+};
+
 /**
  * Fecha absoluta con `Intl.DateTimeFormat` (default `{ dateStyle: "medium" }`: "12 mar 2026").
  * Acepta `Date` o string parseable; una fecha inválida devuelve "".

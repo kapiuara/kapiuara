@@ -1,0 +1,173 @@
+# kapi-chat — familia de componentes de chat en `@kapiuara/ui`
+
+## Objetivo
+
+Agregar una familia de componentes de chat (estilo WhatsApp Web) a la API pública de
+`@kapiuara/ui`, reutilizable desde cualquier app del ecosistema, más una pantalla de
+ejemplo en el demo que la componga.
+
+## Problema
+
+El design system no tiene nada para conversación en tiempo real. `KapiComment` cubre
+hilos de comentarios (bloque con avatar, autor y fecha, anidado), que es otro patrón:
+no hay burbuja, ni agrupación por autor, ni estado de entrega, ni un campo de envío
+con Enter.
+
+## Alcance autorizado
+
+Cinco componentes + lógica pura + pantalla demo. **Fuera de alcance, explícito:**
+virtualización de historiales largos, transporte en tiempo real, picker de emojis,
+notas de voz y visor de media. Son infraestructura de app, no design system.
+
+## Decisión de ubicación
+
+Categoría nueva `src/components/chat/`. Conversación no es un primitivo de `display/`:
+es una superficie compuesta. Costo conocido y acotado (4 puntos de contacto, ver T6).
+
+## Análisis de reutilización
+
+Criterio: **reutilizar** si resuelve el problema sin pisarle nada; **extender** si le
+falta algo que sirve a todos sus usos, no sólo al chat; **construir** si para reusarlo
+habría que pisarle fondo, borde, tipografía y tamaño.
+
+### Se reutiliza tal cual (costo cero)
+
+| Pieza | Export | Para qué |
+|---|---|---|
+| Avatar | `KapiAvatar`, `initialsFrom`, `colorIndexFrom` | lista de conversaciones y burbujas agrupadas |
+| Textarea que crece | `KapiTextarea` (`autosize`, `maxRows`), `autosizeHeight` | el campo de escritura del composer |
+| Aviso de no leídos | `KapiNavBadge` | contador en la lista de conversaciones |
+| Menú de mensaje | `KapiContextMenu`, `KapiMenuButton`, `KapiMenuItem` | responder, copiar, eliminar |
+| Adjuntos | `KapiFileItem`, `KapiFileList`, `formatFileSize`, `KapiPhotoView` | contenido de la burbuja, vía slot |
+| Estado vacío | `KapiEmpty` | "elegí una conversación" |
+| Carga | `KapiSkeleton` | historial cargando |
+| Detección de scroll | `useScrollEdges` (`edges.end === false` ⇒ está al fondo) | decidir auto-scroll y píldora de nuevos |
+| Movimiento | `prefersReducedMotion`, tokens `--kapi-ease` / `--kapi-dur-*` | indicador de escritura |
+
+`KapiNavBadge` no es opcional: CLAUDE.md ya fija que todo aviso de navegación lo dibuja
+ese componente y que no se arma un `KapiBadge` a mano en `trailing`.
+
+Lo mismo para fechas: `formatRelativeTime` / `formatDate` (`hooks/dateFormat.ts`) son la
+única fuente. No se usa `Intl.RelativeTimeFormat` suelto.
+
+### Se extiende
+
+| Pieza | Qué le falta | Por qué es extender y no contaminar |
+|---|---|---|
+| `isSubmitShortcut` (`display/commentLogic.ts`) | está fijo en Ctrl/Cmd+Enter; el chat necesita Enter envía / Shift+Enter salta línea | un composer necesita elegir su atajo; la distinción sirve a cualquier campo de envío, no sólo al chat. Se agrega un segundo parámetro opcional, retrocompatible |
+| `hooks/dateFormat.ts` | no hay etiqueta de día ("Hoy", "Ayer", "miércoles") para el separador del hilo | el repo exige una sola fuente de formato de fecha; el helper va ahí o se duplica el problema |
+
+### Se construye nuevo (y por qué NO se reutiliza lo parecido)
+
+| Nuevo | Lo parecido que existe | Por qué no sirve |
+|---|---|---|
+| `KapiMessageBubble` | `KapiComment` | un comentario es un bloque alineado a la izquierda con avatar + autor + cuerpo. Una burbuja es asimétrica, teñida, cambia de lado según el autor, se agrupa con la anterior y lleva estado de entrega. Reusar implicaría pisar fondo, borde, alineación, radio y espaciado: el criterio de "construir" en estado puro |
+| `KapiComposer` | `KapiCommentComposer` | comparte el 90% del comportamiento, pero el chrome es otro: botón "Comentar", texto de ayuda del atajo debajo del control, sin slots de adjunto. Se reutiliza su **lógica** (`canSubmitComment`, `isSubmitShortcut` extendido) y su textarea; el chrome se escribe nuevo |
+| `KapiChatList` | `KapiPanelItem` | `KapiPanelItem` es una fila de una línea (ícono + label + trailing) con modo `mini` que colapsa a sólo ícono. Un ítem de conversación es de dos líneas (nombre + hora arriba, preview + no leídos abajo) con avatar. No hay forma de lograrlo sin pelearle el layout |
+| `KapiChatThread` | `KapiScrollArea` | el hilo necesita viewport propio por el pegado al fondo y los separadores de día. Se reutiliza `useScrollEdges`, no el chrome de paginado/fade |
+| `KapiTypingIndicator` | `KapiSpinner` | un spinner es un loader, no tres puntos. Es chico, pero necesita `aria-live` y labels con singular/plural, así que es componente y no una clase como `.kapi-kbd` |
+
+### Lo que no existe en el repo y se confirma
+
+Burbuja, composer de chat, lista de conversaciones, pegado al fondo, separador de día,
+estado de entrega, indicador de escritura y virtualizador. Nada de esto estaba.
+
+## Modo TDD
+
+El repo no declara un modo TDD en ninguna configuración, y no hubo elección explícita del
+usuario. Se aplica la convención del repo: tests junto al código en el mismo commit, y el
+gate (`pnpm check`) verde antes de cerrar. **No se afirma RED previo**, porque no se observó.
+Runner: `vitest` (`pnpm --filter @kapiuara/ui test`).
+
+## Entrega
+
+Forecast: ~2200 líneas autoradas (altas + bajas), muy por encima del presupuesto de 400.
+Estrategia de entrega: PRs encadenados, uno por tarea. Estrategia de cadena elegida:
+**`stacked-to-main`** — cada tarea entra a `main` por su cuenta. Es seguro porque el release
+lo corta un tag (`ui-vX.Y.Z`), no un merge: `main` sostiene la familia a medio hacer sin
+publicar nada.
+
+## Tareas
+
+- [x] **T1 — `chatLogic.ts` + tests.** Agrupar por día, agrupar burbujas consecutivas del
+      mismo autor, decidir si corresponde auto-scroll (si el usuario subió a leer, no se
+      le tira el scroll al fondo), resolver el separador de no leídos. Extender
+      `isSubmitShortcut` con el modo y `dateFormat` con la etiqueta de día.
+      Ruta: inline (lógica pura, sin DOM). Checks: `pnpm check`.
+- [ ] **T2 — `KapiMessageBubble`** + CSS co-locado + test DOM con axe + types test.
+      Entrante/saliente, agrupación, hora, estado de entrega, cita de respuesta, slot de
+      adjunto. Ruta: delegada (componente + CSS + 2 tests).
+- [ ] **T3 — `KapiChatThread`** + CSS + tests. Scroll, separadores de día, pegado al
+      fondo sobre `useScrollEdges`, píldora de mensajes nuevos. Ruta: delegada.
+- [ ] **T4 — `KapiComposer`** + CSS + tests. Textarea que crece, Enter envía, slots de
+      adjunto, envío con promesa. Ruta: delegada.
+- [ ] **T5 — `KapiChatList`** + CSS + tests. Avatar, nombre, preview, hora, no leídos
+      con `KapiNavBadge`, activa. Ruta: delegada.
+- [ ] **T6 — `KapiTypingIndicator` + cierre de la familia.** Componente chico, barrel
+      `chat/index.ts`, `export *` en `src/index.ts`, `BARRELS` en `publicApi.test.ts`,
+      ambas listas de `publicApi.test.ts`, `labelRegistry`, `passthrough.test.tsx`,
+      `labelKeys.test.tsx` / `labelLeftovers.test.tsx`, categoría en CLAUDE.md, README,
+      CHANGELOG + bump, pantalla demo en el grupo Pantallas, baselines visuales en Docker.
+
+## Criterios de aceptación
+
+- `CI=true pnpm check` verde, `pnpm build` y `pnpm build:demo` verdes.
+- `pnpm --filter @kapiuara/ui test:visual` verde **dentro de la imagen fijada**, con las
+  baselines nuevas commiteadas.
+- El gate de a11y (`visual/a11y.spec.ts`, axe con `color-contrast` en Chromium real) pasa
+  en claro y oscuro. **Riesgo identificado:** las burbujas son superficies teñidas; su
+  texto tiene que llegar a AA con tokens, nunca con colores sueltos.
+- Todo color, espaciado y duración sale de tokens `--kapi-*`.
+
+## Trampas registradas (del mapeo del repo)
+
+- `motionLifts.test.ts`: todo `transform` en `:hover`/`:active` va en las listas del gate
+  de movimiento; un loop `infinite` nuevo (los puntos del indicador) va en las **dos**
+  listas de excepción.
+- `publicApi.test.ts`: los tipos se parsean con una regex sobre bloques
+  `export type { … } from`, así que los tipos van siempre en un export aparte.
+- El archivo CSS no puede llamarse igual que el `.tsx` (genera nombres de salida raros).
+- `readCatalogRoutes()` lee `catalog.tsx` como **texto**: una sección se escribe con
+  `id:` y `label:` seguidos y sin `icon:`, o el parseo la pierde sin avisar.
+- Las baselines no se generan solas en CI: `test:visual:update` dentro de Docker.
+- `*Logic.test.ts` corre en entorno `node`: sin `document`, `localStorage` ni `navigator`.
+
+## Progreso
+
+**T1 hecha.** Ruta: delegada (11 archivos, por encima del umbral de 2 archivos no triviales).
+
+Entregado:
+
+- `src/components/chat/chatLogic.ts` — `groupChatMessages` y `shouldFollowBottom`, más los
+  tipos `KapiChatStatus`, `KapiChatMessage`, `KapiChatGrouping`, `KapiChatEntry` y
+  `KapiChatGroupOptions`. Sin imports de React: corre en el proyecto `logic` de vitest.
+- `src/components/chat/chatLogic.test.ts` — una prueba por regla del contrato de agrupación.
+- Categoría nueva `chat/` cableada: barrel propio, `export *` en `src/index.ts`, `BARRELS` y
+  las dos listas de `publicApi.test.ts`, y la palabra en CLAUDE.md.
+- `isSubmitShortcut` extendido con `KapiSubmitShortcut` (`"modifier"` default | `"enter"`),
+  retrocompatible: `KapiCommentComposer` no cambia de comportamiento.
+- `formatDayLabel` en `hooks/dateFormat.ts`, apoyado en `Intl` (sin texto en español a mano).
+
+Evidencia verificada por el orquestador, no sólo reportada por el escritor:
+
+- `CI=true pnpm check`: verde. `@kapiuara/ui` 207 archivos / 2078 tests, `@kapiuara/access`
+  40 tests, `@kapiuara/tokens` 25 tests, Prettier limpio en los tres.
+- `CI=true pnpm build`: verde, `"use client" verificado en dist (206 módulos)`.
+- `CI=true pnpm --filter @kapiuara/ui build:demo`: verde.
+
+Decisiones tomadas durante T1 que no estaban en el plan:
+
+- `isSubmitShortcut` acepta además `shiftKey?: boolean | undefined` en el evento: sin eso el
+  modo `"enter"` no puede distinguir Shift+Enter. Es aditivo, los llamadores no cambian.
+- `formatDayLabel` cuenta días de **calendario local** con redondeo, no bloques de 24 h, para
+  que un día de 23 o 25 h (cambio de hora) no corra la etiqueta.
+- `formatDayLabel` no capitaliza, porque ningún helper de fecha del repo lo hace.
+- Se corrigieron los conteos de tipos públicos de CLAUDE.md (341/330 → 347/336), que el
+  cambio de API dejaba obsoletos.
+
+Siguiente: T2, `KapiMessageBubble`.
+
+## Hallazgo lateral (no es parte de esta feature)
+
+El rail del demo scrollea con `overflow-y: auto` y `scrollbar-width: none`. A 1280×800 el
+ítem "Pantallas" queda abajo del fold sin ninguna pista de que haya más. Anotado, sin tocar.
