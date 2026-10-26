@@ -99,7 +99,7 @@ publicar nada.
       adjunto. Ruta: delegada (componente + CSS + 2 tests).
 - [x] **T3 — `KapiChatThread`** + CSS + tests. Scroll, separadores de día, pegado al
       fondo sobre `useScrollEdges`, píldora de mensajes nuevos. Ruta: delegada.
-- [ ] **T4 — `KapiComposer`** + CSS + tests. Textarea que crece, Enter envía, slots de
+- [x] **T4 — `KapiComposer`** + CSS + tests. Textarea que crece, Enter envía, slots de
       adjunto, envío con promesa. Ruta: delegada.
 - [ ] **T5 — `KapiChatList`** + CSS + tests. Avatar, nombre, preview, hora, no leídos
       con `KapiNavBadge`, activa. Ruta: delegada.
@@ -108,6 +108,18 @@ publicar nada.
       ambas listas de `publicApi.test.ts`, `labelRegistry`, `passthrough.test.tsx`,
       `labelKeys.test.tsx` / `labelLeftovers.test.tsx`, categoría en CLAUDE.md, README,
       CHANGELOG + bump, pantalla demo en el grupo Pantallas, baselines visuales en Docker.
+
+## Seguimiento abierto (fuera del alcance de esta feature, decisión del usuario)
+
+- **T7 — extraer `useSubmitDraft`.** `KapiCommentComposer` y `KapiComposer` duplican ~25 líneas del
+  orquestador de envío (promesa, `pending`, `draftAfterSubmit`). No es lógica pura, así que no se
+  podía importar. Hoy no duele; el riesgo es que un arreglo en uno no llegue al otro y diverjan.
+  PR chico y propio, porque toca un componente publicado.
+- **T8 — `resize: none` muerto en `KapiTextarea`.** `.kapi-textarea--auto { resize: none }`
+  (`inputsExtra.css:8`) pierde contra `textarea.kapi-input { resize: vertical }` (`kapi.css:1617`)
+  por especificidad. **Todo `KapiTextarea` con `autosize` del paquete publicado muestra el agarre de
+  redimensionar.** El arreglo es ponerle el tipo al selector, pero cambia un componente publicado y
+  mueve baselines, así que merece su propio PR y su línea de CHANGELOG.
 
 ## Criterios de aceptación
 
@@ -230,7 +242,33 @@ y el hilo queda siempre "al fondo". El caso despegado usa una simulación explí
 comentada como tal. No se prueban en jsdom el scroll real, el orden de los avisos del
 `ResizeObserver` ni el CSS de la píldora; eso lo cubre el gate de Chromium.
 
-Siguiente: T4, `KapiComposer`.
+**T4 hecha.** Ruta: delegada. `KapiComposer` + sus tests + types test + `passthrough.test.tsx` +
+labels (`composer`) + sección `composer` del demo.
+
+Reutilizado sin tocar: `canSubmitComment`, `isSubmitShortcut` (con el modo de T1), `draftAfterSubmit`,
+`KapiTextarea` con `autosize`/`maxRows`, `KapiIconButton`, `useKapiField`, `assignRef`, `joinIds` y
+`.kapi-sr-only`. Escrito de cero: sólo el chrome (barra, slots, botón de envío) y el orquestador de
+envío, que no es lógica pura porque toca estado de React.
+
+El default es `submitOn="enter"`: Enter envía, Shift+Enter salta línea. `KapiCommentComposer` sigue
+en `"modifier"` y no cambió de comportamiento.
+
+**Bug de CSS encontrado y acotado.** La regla `.kapi-chatcomposer__input { resize: none }` no hacía
+nada: `textarea.kapi-input` en `kapi.css:1617` declara `resize: vertical` con un selector de tipo
+(0,2,1 con el anidado) que le gana a cualquier clase suelta (0,2,0), y `textareaClasses` envuelve a
+`inputClasses`, así que el elemento sale con `kapi-input` puesto. El campo mostraba el agarre de
+redimensionar pese al `autosize`. Arreglado **sólo en el composer**, con el tipo en el selector y un
+comentario que explica por qué no se puede simplificar.
+
+Evidencia verificada por el orquestador:
+
+- Los 26 tokens `--kapi-*` de `chat.css` existen.
+- `CI=true pnpm check`: verde. `ui` 215 archivos / 2145 tests, `access` 40, `tokens` 25.
+- `test:visual:update` en la imagen fijada: **207 pasados**, `a11y.spec.ts` incluido. El riesgo de
+  contraste del botón deshabilitado que marcó el escritor no se materializó.
+- Baseline `light-chat-composer.png` comparada antes y después del arreglo: el agarre desapareció.
+
+Siguiente: T5, `KapiChatList`.
 
 ## Hallazgo lateral (no es parte de esta feature)
 
