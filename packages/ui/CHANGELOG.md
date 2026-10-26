@@ -2,6 +2,14 @@
 
 ## 0.7.0
 
+### Agregado
+
+- `KapiFacetChip` acepta `value?: string`. Con valor, el chip dibuja `label: value` (y el botón de quitar lo
+  anuncia igual: "Quitar Carrera: Abogacía"); sin valor, o vacío, dibuja `label` solo, exactamente como antes.
+  Sin esto, dos chips de la misma faceta decían lo mismo en pantalla y en el lector de pantalla. Compatible
+  hacia atrás: un chip con el texto armado a mano en `label` sigue funcionando. La construcción vive en
+  `facetChipText` (lógica pura, no exportada).
+
 ### Corregido
 
 - `KapiComposer` es una sola superficie. Antes dibujaba el adjuntar, el campo y el emoji como cajas sueltas con
