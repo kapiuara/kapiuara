@@ -6,21 +6,10 @@
 
 - `KapiRail` avisa que hay más contenido. Su zona del medio scrolleaba sin barra visible, así que con
   suficientes grupos (o una pantalla baja) los últimos quedaban cortados al medio y sin ninguna pista de que
-  existían. Ahora dibuja un degradé arriba y otro abajo, cada uno sólo cuando hay más contenido hacia ese lado
-  (`useScrollEdges`, token `--kapi-edge-shade`, que ya trae su versión oscura). Son decorativos
-  (`aria-hidden`, sin interceptar el puntero). En la barra inferior móvil no se dibujan: ahí scrollea en
-  horizontal.
-- El campo de `KapiComposer` es una barra de una línea. Heredaba de `textarea.kapi-input` un mínimo de 64px y un
-  texto de peso 600, así que con una línea escrita el campo era un formulario con el texto pegado arriba y más
-  pesado que el mensaje en el que se convierte. Ahora una línea mide `--kapi-ctl-h` (40px, con el texto
-  centrado) y usa el cuerpo, el interlineado y el peso de la burbuja. `KapiCommentComposer` no cambia.
-- `useDragScroll` y `useGlobalRightClick` (el arrastre con el botón derecho) sólo mueven los ejes que realmente
-  scrollean. Antes, si un contenedor scrolleaba en un eje, escribían `scrollLeft` y `scrollTop` los dos: con
-  `overflow-x: hidden; overflow-y: auto` y aunque sea un píxel de desborde horizontal, el arrastre corría el
-  contenido en X, un eje que el autor había declarado sin scroll (`hidden` no impide el scroll programático,
-  sólo lo esconde). Ahora cada eje se escribe únicamente si su `overflow` es `auto`/`scroll` y hay desborde; se
-  mide una vez al apretar el botón. Para quien ya scrolleaba en los dos ejes (como `KapiTable`) no cambia nada.
-  Se exporta el helper puro `scrollableAxes` sólo dentro del paquete (no es parte de la API pública).
+  existían. Ahora usa el fade compartido del design system (`kapi-fade-y`, `mask-image`, que maneja
+  `useScrollEdges`): desvanece los ítems hacia el borde que tiene más contenido, así que se lee igual sobre
+  cualquier fondo y en los dos temas. En la barra inferior móvil, donde la zona scrollea en horizontal,
+  usa `kapi-fade-x`.
 
 ## 0.6.0 — Familia de chat
 
