@@ -232,7 +232,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (161)
+  // Helpers y lógica pura (164)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -293,11 +293,13 @@ const PUBLIC_RUNTIME_API = [
   "formatCuit",
   "formatCurrency",
   "formatDate",
+  "formatDayLabel",
   "formatDni",
   "formatDuration",
   "formatFileSize",
   "formatPercent",
   "formatRelativeTime",
+  "groupChatMessages",
   "hasAdornments",
   "hasCardHeader",
   "helpClasses",
@@ -366,6 +368,7 @@ const PUBLIC_RUNTIME_API = [
   "selectedCountLabel",
   "serializeStored",
   "shiftIntoView",
+  "shouldFollowBottom",
   "showConnector",
   "sliderClasses",
   "slidingIndicatorBox",
@@ -435,6 +438,7 @@ const BARRELS = [
   "./components/overlays/index.ts",
   "./components/data/index.ts",
   "./components/display/index.ts",
+  "./components/chat/index.ts",
   "./components/feedback/index.ts",
   "./components/navigation/index.ts",
   "./components/layout/index.ts",
@@ -444,7 +448,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (330)
+  // Tipos y componentes con prefijo Kapi (336)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -492,6 +496,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCanvasFormProps",
   "KapiCardHeaderProps",
   "KapiCardProps",
+  "KapiChatEntry",
+  "KapiChatGroupOptions",
+  "KapiChatGrouping",
+  "KapiChatMessage",
+  "KapiChatStatus",
   "KapiCheckCardProps",
   "KapiCheckboxProps",
   "KapiClusterAlign",
@@ -712,6 +721,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiStepsProps",
   "KapiStepsSize",
   "KapiStored",
+  "KapiSubmitShortcut",
   "KapiSwitchProps",
   "KapiTabItem",
   "KapiTabPanelProps",
