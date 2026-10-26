@@ -220,13 +220,11 @@
     gap: var(--kapi-space-2);
     flex: none;
   }
-  /* El selector lleva el tipo a propósito: `textarea.kapi-input` (kapi.css) declara `resize: vertical`
-     con más especificidad que cualquier clase suelta, así que `.kapi-chatcomposer__input` sola perdería
-     y el campo mostraría el agarre de redimensionar. Un campo que crece solo no se estira a mano. */
-  textarea.kapi-chatcomposer__input {
+  /* El `resize: none` ya no se repite acá: lo resuelve `textarea.kapi-textarea--auto` en
+     `inputsExtra.css`, que es donde vive el contrato del textarea que crece. */
+  .kapi-chatcomposer__input {
     flex: 1;
     min-width: 0;
-    resize: none;
   }
   /* Dos clases: le ganan al fondo neutro de `.kapi-btn--icon`, que se declara después de `--primary`. */
   .kapi-chatcomposer__send.kapi-btn--icon {
