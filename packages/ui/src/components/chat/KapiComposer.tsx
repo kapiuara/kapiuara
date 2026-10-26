@@ -1,8 +1,6 @@
 import { Send } from "lucide-react";
 import {
   useId,
-  useRef,
-  useState,
   type ChangeEvent,
   type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -10,12 +8,8 @@ import {
   type Ref,
   type TextareaHTMLAttributes
 } from "react";
-import {
-  canSubmitComment,
-  draftAfterSubmit,
-  isSubmitShortcut,
-  type KapiSubmitShortcut
-} from "../display/commentLogic";
+import { isSubmitShortcut, type KapiSubmitShortcut } from "../display/commentLogic";
+import { useSubmitDraft } from "../../hooks/useSubmitDraft";
 import { useKapiField } from "../inputs/KapiField";
 import { KapiIconButton } from "../inputs/KapiIconButton";
 import { KapiTextarea } from "../inputs/KapiTextarea";
@@ -83,10 +77,6 @@ export type KapiComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   ref?: Ref<HTMLTextAreaElement>;
 };
 
-/** Promesa o cualquier thenable (otra realm, librerías de deferreds). */
-const isThenable = (value: unknown): value is PromiseLike<unknown> =>
-  typeof (value as { then?: unknown } | null)?.then === "function";
-
 /**
  * Campo de escritura de un chat: una barra al pie del hilo con un textarea que crece, acciones a los lados
  * y un botón de envío. Enter envía y Shift+Enter hace salto de línea (`submitOn="modifier"` invierte el
@@ -94,7 +84,7 @@ const isThenable = (value: unknown): value is PromiseLike<unknown> =>
  */
 export const KapiComposer = ({
   value: valueProp,
-  defaultValue = "",
+  defaultValue,
   onChange,
   onSubmit,
   submitOn = "enter",
@@ -119,40 +109,15 @@ export const KapiComposer = ({
 }: KapiComposerProps) => {
   const tx = useLabels("composer", DEFAULT_COMPOSER_LABELS, labels);
   const field = useKapiField();
-  const [inner, setInner] = useState(defaultValue);
-  const text = valueProp ?? inner;
   const hintId = useId();
-  const boxRef = useRef<HTMLTextAreaElement | null>(null);
-  const [pending, setPending] = useState(false);
-  const busy = loading || pending;
-  const canSubmit = canSubmitComment(text, { disabled, loading: busy });
-
-  const setText = (next: string) => {
-    if (valueProp === undefined) setInner(next);
-    onChange?.(next);
-  };
-
-  const submit = () => {
-    if (!canSubmit) return;
-    const sent = text.trim();
-    const result = onSubmit(sent);
-    boxRef.current?.focus();
-    if (!isThenable(result)) {
-      if (valueProp === undefined) setInner("");
-      return;
-    }
-    setPending(true);
-    // Al resolver se quita lo enviado: lo escrito mientras tanto se conserva sin repetir lo ya publicado.
-    Promise.resolve(result)
-      .then(
-        () => {
-          if (valueProp === undefined) setInner((prev) => draftAfterSubmit(prev, sent));
-        },
-        // El error lo maneja quien envía (toast, alerta); acá solo se conserva el borrador.
-        (reason: unknown) => console.error(reason)
-      )
-      .finally(() => setPending(false));
-  };
+  const { text, setText, submit, busy, canSubmit, boxRef } = useSubmitDraft({
+    value: valueProp,
+    defaultValue,
+    onChange,
+    onSubmit,
+    disabled,
+    loading
+  });
 
   const handleKeyDown = (e: ReactKeyboardEvent<HTMLTextAreaElement>) => {
     onKeyDown?.(e);
