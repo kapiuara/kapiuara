@@ -1,6 +1,7 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
+import { resetMatchMedia, setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiRail } from "./KapiRail";
 
@@ -121,13 +122,13 @@ describe("KapiRail (DOM)", () => {
 });
 
 /*
- * jsdom no tiene layout: `scrollHeight`/`clientHeight` valen 0 y los bordes dan siempre `false`. Se simula
- * la geometría con getters en el prototipo, sólo para la zona que scrollea (así vale ya en la primera
- * medición, que es sincrónica). Lo que esto NO prueba: que el degradé se vea, que quede por encima de los
- * ítems ni que no tape la píldora; eso lo cubre la regresión visual.
+ * jsdom no tiene layout: las medidas de scroll valen 0 y los bordes dan siempre `false`. Se simula la
+ * geometría con getters en el prototipo, sólo para la zona que scrollea (así vale ya en la primera
+ * medición, que es sincrónica). Lo que esto NO prueba: que el fade se vea, que no recorte el anillo de foco
+ * ni la píldora; eso lo cubre la regresión visual.
  */
-describe("KapiRail (DOM, aviso de scroll con geometría simulada)", () => {
-  const geo = { clientHeight: 300, scrollHeight: 900 };
+describe("KapiRail (DOM, fade de scroll con geometría simulada)", () => {
+  const geo = { clientHeight: 300, scrollHeight: 900, clientWidth: 300, scrollWidth: 300 };
   const onScrollZone = (el: HTMLElement) => el.classList.contains("kapi-rail__scroll");
 
   beforeEach(() => {
@@ -145,43 +146,55 @@ describe("KapiRail (DOM, aviso de scroll con geometría simulada)", () => {
       // Restaura el getter de jsdom (devuelve 0).
       Object.defineProperty(HTMLElement.prototype, key, { configurable: true, get: () => 0 });
     }
-    geo.clientHeight = 300;
-    geo.scrollHeight = 900;
+    Object.assign(geo, { clientHeight: 300, scrollHeight: 900, clientWidth: 300, scrollWidth: 300 });
+    resetMatchMedia();
   });
 
-  const shade = (edge: "start" | "end") => document.querySelector<HTMLElement>(`.kapi-rail__shade--${edge}`)!;
-  const scrollTo = async (top: number) => {
-    const zone = document.querySelector<HTMLElement>(".kapi-rail__scroll")!;
-    zone.scrollTop = top;
+  const zone = () => document.querySelector<HTMLElement>(".kapi-rail__scroll")!;
+  const scrollTo = async (prop: "scrollTop" | "scrollLeft", value: number) => {
+    zone()[prop] = value;
     await act(async () => {
-      fireEvent.scroll(zone);
+      fireEvent.scroll(zone());
       await new Promise((r) => requestAnimationFrame(() => r(null)));
     });
   };
 
-  it("al inicio avisa sólo hacia abajo; en medio, hacia los dos lados; al fondo, sólo hacia arriba", async () => {
+  it("usa el fade compartido: al inicio avisa sólo hacia abajo; en medio, a los dos lados; al fondo, sólo hacia arriba", async () => {
     renderKapi(<KapiRail items={items} />);
-    expect(shade("start")).not.toHaveClass("is-visible");
-    expect(shade("end")).toHaveClass("is-visible");
-    await scrollTo(300);
-    expect(shade("start")).toHaveClass("is-visible");
-    expect(shade("end")).toHaveClass("is-visible");
-    await scrollTo(600);
-    expect(shade("start")).toHaveClass("is-visible");
-    expect(shade("end")).not.toHaveClass("is-visible");
+    expect(zone()).toHaveClass("kapi-fade-y");
+    expect(zone()).not.toHaveAttribute("data-edge-start");
+    expect(zone()).toHaveAttribute("data-edge-end");
+    await scrollTo("scrollTop", 300);
+    expect(zone()).toHaveAttribute("data-edge-start");
+    expect(zone()).toHaveAttribute("data-edge-end");
+    await scrollTo("scrollTop", 600);
+    expect(zone()).toHaveAttribute("data-edge-start");
+    expect(zone()).not.toHaveAttribute("data-edge-end");
   });
 
   it("sin desborde no avisa en ningún lado", () => {
     geo.scrollHeight = 300;
     renderKapi(<KapiRail items={items} />);
-    expect(shade("start")).not.toHaveClass("is-visible");
-    expect(shade("end")).not.toHaveClass("is-visible");
+    expect(zone()).not.toHaveAttribute("data-edge-start");
+    expect(zone()).not.toHaveAttribute("data-edge-end");
   });
 
-  it("los degradés son decorativos y no entran al árbol de accesibilidad", async () => {
+  it("en la barra inferior móvil el fade es horizontal y mide el eje x", async () => {
+    geo.scrollHeight = 300;
+    geo.scrollWidth = 900;
+    setMediaMatches({ "(max-width: 768px)": true });
+    renderKapi(<KapiRail items={items} />);
+    expect(zone()).toHaveClass("kapi-fade-x");
+    expect(zone()).not.toHaveClass("kapi-fade-y");
+    expect(zone()).not.toHaveAttribute("data-edge-start");
+    expect(zone()).toHaveAttribute("data-edge-end");
+    await scrollTo("scrollLeft", 600);
+    expect(zone()).toHaveAttribute("data-edge-start");
+    expect(zone()).not.toHaveAttribute("data-edge-end");
+  });
+
+  it("el fade no agrega nada al árbol de accesibilidad", async () => {
     const { container } = renderKapi(<KapiRail items={items} />);
-    expect(shade("start")).toHaveAttribute("aria-hidden", "true");
-    expect(shade("end")).toHaveAttribute("aria-hidden", "true");
     expect(await axe(container)).toHaveNoViolations();
   });
 });

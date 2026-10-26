@@ -68,9 +68,5 @@ export const railItemClasses = ({
     .filter(Boolean)
     .join(" ");
 
-/** Clases del degradé que avisa que la zona que scrollea tiene más contenido hacia `edge`. */
-export const railShadeClasses = (edge: "start" | "end", visible: boolean): string =>
-  ["kapi-rail__shade", `kapi-rail__shade--${edge}`, visible && "is-visible"].filter(Boolean).join(" ");
-
 /** a11y: sólo `compact` muestra tooltip; en `labeled` la etiqueta ya es visible (sería redundante). */
 export const railShowsTooltip = (variant: KapiRailVariant = "labeled"): boolean => variant === "compact";

@@ -1,5 +1,6 @@
 import { useCallback, type HTMLAttributes, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
+import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { KapiTooltip } from "../overlays/KapiTooltip";
@@ -9,7 +10,6 @@ import {
   isRailSeparator,
   railClasses,
   railItemClasses,
-  railShadeClasses,
   railShowsTooltip,
   splitRailEntries,
   type KapiRailEntry,
@@ -92,8 +92,10 @@ export const KapiRail = <Id extends string = string>({
     findActive: (zone) => zone.querySelector<HTMLElement>('.kapi-rail__item[aria-current="page"]')
   });
 
-  // La misma zona scrollea y aloja la píldora: un solo nodo, dos refs. Los bordes avisan que hay más.
-  const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  // La misma zona scrollea y aloja la píldora: un solo nodo, dos refs. Los bordes avisan que hay más con el
+  // fade compartido (`kapi-fade-*`). Scrollea en vertical, salvo en la barra inferior móvil (horizontal).
+  const axis = useMediaQuery(SHELL_MOBILE_QUERY) ? "x" : "y";
+  const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis });
   const setScroll = useCallback(
     (el: HTMLDivElement | null) => {
       containerRef.current = el;
@@ -190,11 +192,14 @@ export const KapiRail = <Id extends string = string>({
     >
       {brand !== undefined && <div className="kapi-rail__brand">{brand}</div>}
       {zones.start.length > 0 && <div className="kapi-rail__start">{renderEntries(zones.start)}</div>}
-      <div ref={setScroll} className="kapi-rail__scroll">
-        <span className={railShadeClasses("start", edges.start)} aria-hidden="true" />
+      <div
+        ref={setScroll}
+        className={`kapi-rail__scroll kapi-fade-${axis}`}
+        data-edge-start={edges.start ? "" : undefined}
+        data-edge-end={edges.end ? "" : undefined}
+      >
         <span ref={indicatorRef} className="kapi-rail__indicator" aria-hidden="true" />
         {renderEntries(zones.scroll)}
-        <span className={railShadeClasses("end", edges.end)} aria-hidden="true" />
       </div>
       {zones.end.length > 0 && <div className="kapi-rail__end">{renderEntries(zones.end)}</div>}
       {footer}
