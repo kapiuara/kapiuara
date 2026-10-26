@@ -46,6 +46,7 @@ import type { KapiConfirmLabels } from "../overlays/KapiConfirm";
 import type { KapiContextMenuLabels } from "../overlays/KapiContextMenu";
 import type { KapiDialogLabels } from "../overlays/KapiDialogHost";
 import type { KapiModalLabels } from "../overlays/KapiModal";
+import type { KapiMessageBubbleLabels } from "../chat/KapiMessageBubble";
 import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 
 /**
@@ -81,6 +82,7 @@ export interface KapiLabelRegistry {
   filterChips: KapiFilterChipsLabels;
   input: KapiInputLabels;
   link: KapiLinkLabels;
+  messageBubble: KapiMessageBubbleLabels;
   modal: KapiModalLabels;
   notificationBell: KapiNotificationBellLabels;
   numberStepper: KapiNumberStepperLabels;

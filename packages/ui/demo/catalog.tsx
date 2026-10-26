@@ -3,6 +3,7 @@ import {
   AppWindow,
   BookOpen,
   LayoutGrid,
+  MessageCircle,
   MessageSquare,
   Navigation,
   Settings,
@@ -63,6 +64,7 @@ import { ResponsiveDemo } from "./views/ResponsiveDemo";
 import { CollapsingHeaderDemo } from "./views/CollapsingHeaderDemo";
 import { RightPanelDemo } from "./views/RightPanelDemo";
 import { PanelGroupDemo } from "./views/PanelGroupDemo";
+import { ChatBubbleDemo } from "./views/ChatBubbleDemo";
 
 export type CatalogSection = { id: string; label: string; render?: () => ReactNode };
 /** `screens`: el grupo son pantallas completas (con su propio panel de contexto), no un catálogo de componentes. */
@@ -209,6 +211,12 @@ export const CATALOG: CatalogGroup[] = [
       { id: "playground", label: "Playground", render: () => <Playground /> },
       { id: "props", label: "Referencia de props", render: () => <PropsReference /> }
     ]
+  },
+  {
+    id: "chat",
+    label: "Chat",
+    icon: <MessageCircle {...ICON} />,
+    sections: [{ id: "bubble", label: "Burbuja de mensaje", render: () => <ChatBubbleDemo /> }]
   },
   {
     id: "config",
