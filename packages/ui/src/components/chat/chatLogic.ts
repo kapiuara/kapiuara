@@ -30,8 +30,12 @@ export type KapiChatGroupOptions<Id extends string = string> = {
   meId: string;
   /** Hueco máximo, en milisegundos, para agrupar dos mensajes seguidos del mismo autor. @default 300000 */
   groupGapMs?: number | undefined;
-  /** Id del primer mensaje no leído; antes de él se emite el marcador de no leídos. */
-  firstUnreadId?: Id | null | undefined;
+  /**
+   * Id del primer mensaje no leído; antes de él se emite el marcador de no leídos. Va en `NoInfer`
+   * para que `Id` salga sólo de los mensajes: si participara de la inferencia, pasarle un literal
+   * (`"m7"`) lo ancla a ese literal y obliga al consumidor a escribir el argumento de tipo a mano.
+   */
+  firstUnreadId?: NoInfer<Id> | null | undefined;
 };
 
 const DEFAULT_GROUP_GAP_MS = 5 * 60 * 1000;
