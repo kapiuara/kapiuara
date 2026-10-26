@@ -122,3 +122,6 @@ export type {
   ScrollEdges as KapiScrollEdges,
   ScrollMetrics as KapiScrollMetrics
 } from "./scrollEdgesLogic";
+
+export { deriveTheme } from "./themeDeriveLogic";
+export type { KapiCustomTheme, KapiThemeColors } from "./themeDeriveLogic";
