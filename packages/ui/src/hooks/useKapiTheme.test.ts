@@ -74,9 +74,36 @@ describe("themeRootStyle", () => {
     expect(light["--kapi-ink-2"]).not.toBe(dark["--kapi-ink-2"]);
     expect(light["--kapi-ink"]).toBe(dark["--kapi-ink"]);
   });
-  it("una fuente dentro del tema gana sobre la elegida", () => {
-    const style = themeRootStyle({ font: "roboto", accent: "", customTheme: { font: "Georgia, serif" } });
-    expect((style as Record<string, string>)["--kapi-font"]).toBe("Georgia, serif");
+  it("fuente: default < marca < elección de la persona < tema propio", () => {
+    const font = (state: object, brand?: object) =>
+      (themeRootStyle({ font: "roboto", accent: "", ...state }, brand) as Record<string, string>)[
+        "--kapi-font"
+      ];
+    expect(font({})).toBe(FONTS.roboto);
+    expect(font({ fontChosen: false }, { font: "Georgia, serif" })).toBe("Georgia, serif");
+    expect(font({ fontChosen: true }, { font: "Georgia, serif" })).toBe(FONTS.roboto);
+    expect(font({ fontChosen: true, customTheme: { font: "Courier" } }, { font: "Georgia" })).toBe("Courier");
+  });
+  it("un acento que parseColor no entiende se emite igual, sin --kapi-primary-fg", () => {
+    const style = themeRootStyle({ font: "nunito", accent: "red" }) as Record<string, string>;
+    expect(style["--kapi-primary"]).toBe("red");
+    expect(style).not.toHaveProperty("--kapi-primary-fg");
+  });
+  it("un acento no parseable pisa el primario de la marca y no hereda su -fg", () => {
+    const style = themeRootStyle({ font: "nunito", accent: "red" }, { primary: "#0f766e" }) as Record<
+      string,
+      string
+    >;
+    expect(style["--kapi-primary"]).toBe("red");
+    expect(style).not.toHaveProperty("--kapi-primary-fg");
+  });
+  it("el primario del tema propio gana sobre un acento no parseable", () => {
+    const style = themeRootStyle({
+      font: "nunito",
+      accent: "red",
+      customTheme: { primary: "#0000ff" }
+    }) as Record<string, string>;
+    expect(style["--kapi-primary"]).toBe("#0000ff");
   });
 });
 

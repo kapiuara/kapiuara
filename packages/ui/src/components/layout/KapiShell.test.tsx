@@ -79,6 +79,17 @@ describe("KapiShell brandTheme (DOM)", () => {
     expect(root().style.getPropertyValue("--kapi-ink-2")).not.toBe(light);
   });
 
+  it("la fuente de la marca manda hasta que la persona elige una", () => {
+    renderKapi(<KapiShell rightClick={false} brandTheme={{ font: "Georgia, serif" }} />);
+    expect(root().style.getPropertyValue("--kapi-font")).toBe("Georgia, serif");
+  });
+
+  it("la fuente elegida por la persona gana sobre la de la marca", () => {
+    localStorage.setItem("kapi:font", "roboto");
+    renderKapi(<KapiShell rightClick={false} brandTheme={{ font: "Georgia, serif" }} />);
+    expect(root().style.getPropertyValue("--kapi-font")).toContain("Roboto");
+  });
+
   it("no tiene violaciones de accesibilidad", async () => {
     const { container } = renderKapi(
       <KapiShell rightClick={false} brandTheme={{ primary: "#0f766e" }}>
