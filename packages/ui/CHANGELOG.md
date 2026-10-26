@@ -4,6 +4,10 @@
 
 ### Agregado
 
+- Matemática de color pura, sin DOM y sin dependencias, para validar paletas propias: `parseColor` (hex de 3, 6 y
+  8 dígitos, `rgb()` y `rgba()`; devuelve `null` si no entiende), `relativeLuminance` y `contrastRatio` (WCAG
+  2.1), `mixColors` (mezcla en sRGB), `readableForeground` (el candidato de mayor contraste) y `formatHex`.
+  Tipo nuevo: `KapiRgbColor`. Es la base de los temas personalizables.
 - `KapiFacetedSearch` puede dejar elegir **cómo comparar** antes del valor, de forma opcional. `KapiFacet`
   acepta `operators` (`KapiFacetOperator`: `eq`, `ne`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`,
   `lt`, `lte`); con dos o más, el menú suma el paso de elegir la comparación, y con una sola o ninguna no
