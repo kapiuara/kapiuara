@@ -1,0 +1,108 @@
+/* Chat: burbujas, hilo, composer y lista de conversaciones. Los colores salen de tokens que ya
+   cambian con el tema (--kapi-card, --kapi-primary-soft, --kapi-ink, --kapi-muted): sin bloque oscuro propio. */
+.kapi {
+  /* ---------- KapiMessageBubble ---------- */
+  .kapi-bubble {
+    /* El radio chico del borde interno de una corrida es --kapi-radius-xs. */
+    --bubble-radius: var(--kapi-radius-xl);
+    --bubble-radius-inner: var(--kapi-radius-xs);
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    width: fit-content;
+    max-width: min(100%, 34em);
+    margin-top: var(--kapi-space-4);
+    padding: var(--kapi-space-4) var(--kapi-space-6);
+    border-radius: var(--bubble-radius);
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-body);
+    line-height: 1.45;
+    /* Hairline de 1px: separa la burbuja clara del fondo sin sombra. */
+    border: 1px solid var(--kapi-border);
+  }
+  .kapi-bubble:first-child,
+  .kapi-bubble[data-grouping="middle"],
+  .kapi-bubble[data-grouping="last"] {
+    margin-top: var(--kapi-space-1);
+  }
+  .kapi-bubble:first-child {
+    margin-top: 0;
+  }
+  .kapi-bubble[data-direction="out"] {
+    margin-inline-start: auto;
+    background: var(--kapi-primary-soft);
+    border-color: var(--kapi-primary-border);
+  }
+  /* Esquinas del lado del autor: izquierda en entrantes, derecha en salientes. */
+  .kapi-bubble[data-direction="in"][data-grouping="first"] {
+    border-end-start-radius: var(--bubble-radius-inner);
+  }
+  .kapi-bubble[data-direction="in"][data-grouping="middle"] {
+    border-start-start-radius: var(--bubble-radius-inner);
+    border-end-start-radius: var(--bubble-radius-inner);
+  }
+  .kapi-bubble[data-direction="in"][data-grouping="last"] {
+    border-start-start-radius: var(--bubble-radius-inner);
+  }
+  .kapi-bubble[data-direction="out"][data-grouping="first"] {
+    border-end-end-radius: var(--bubble-radius-inner);
+  }
+  .kapi-bubble[data-direction="out"][data-grouping="middle"] {
+    border-start-end-radius: var(--bubble-radius-inner);
+    border-end-end-radius: var(--bubble-radius-inner);
+  }
+  .kapi-bubble[data-direction="out"][data-grouping="last"] {
+    border-start-end-radius: var(--bubble-radius-inner);
+  }
+  .kapi-bubble__author {
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-bubble__reply {
+    min-width: 0;
+    padding: var(--kapi-space-2) var(--kapi-space-4);
+    /* Borde lateral de acento: hairline geométrico de 3px. */
+    border-inline-start: 3px solid var(--kapi-primary);
+    border-radius: var(--kapi-radius-xs);
+    background: color-mix(in srgb, var(--kapi-ink) 6%, transparent);
+    font-size: var(--kapi-fs-sm);
+    overflow-wrap: anywhere;
+  }
+  .kapi-bubble__text {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .kapi-bubble__media {
+    min-width: 0;
+    max-width: 100%;
+  }
+  .kapi-bubble__media img,
+  .kapi-bubble__media video {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border-radius: var(--kapi-radius-sm);
+  }
+  .kapi-bubble__meta {
+    align-self: flex-end;
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-caption);
+    line-height: 1;
+  }
+  .kapi-bubble__status {
+    display: inline-flex;
+    align-items: center;
+  }
+  .kapi-bubble__status[data-status="read"] {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-bubble__status[data-status="failed"] {
+    color: var(--kapi-danger);
+  }
+}

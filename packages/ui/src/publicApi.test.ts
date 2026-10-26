@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (107)
+  // Componentes, contextos y constantes con prefijo Kapi (108)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -80,6 +80,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiLoading",
   "KapiLocaleProvider",
   "KapiMenuButton",
+  "KapiMessageBubble",
   "KapiModal",
   "KapiNavBadge",
   "KapiNotificationBell",
@@ -157,7 +158,7 @@ const PUBLIC_RUNTIME_API = [
   "useSlidingIndicator",
   "useUnsavedGuard",
 
-  // Textos y valores por defecto (51)
+  // Textos y valores por defecto (52)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -182,6 +183,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILTER_CHIPS_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
+  "DEFAULT_MESSAGE_BUBBLE_LABELS",
   "DEFAULT_MODAL_LABELS",
   "DEFAULT_NOTIFICATION_BELL_LABELS",
   "DEFAULT_NUMBER_STEPPER_LABELS",
@@ -448,7 +450,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (336)
+  // Tipos y componentes con prefijo Kapi (338)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -613,6 +615,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiLocaleProviderProps",
   "KapiMenuButtonProps",
   "KapiMenuItem",
+  "KapiMessageBubbleLabels",
+  "KapiMessageBubbleProps",
   "KapiModalLabels",
   "KapiModalProps",
   "KapiModalSize",
