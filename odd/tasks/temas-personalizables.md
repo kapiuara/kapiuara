@@ -80,16 +80,16 @@ y se mergea antes de empezar la siguiente, porque cada una sirve sola.
 
 ## Tareas de E1
 
-- [ ] **T1 — color puro.** `parseColor` (hex de 3/6/8 dígitos y `rgb()`), `relativeLuminance`
+- [x] **T1 — color puro.** `parseColor` (hex de 3/6/8 dígitos y `rgb()`), `relativeLuminance`
       (WCAG 2.1), `contrastRatio`, `mixColors(a, b, pct)` y `readableForeground(bg, candidates)`.
       Checks: tests contra valores de la especificación WCAG, no contra lo que devuelva el código.
-- [ ] **T2 — `deriveTheme`.** De los diez colores al mapa completo de overrides: superficies, rampa
+- [x] **T2 — `deriveTheme`.** De los diez colores al mapa completo de overrides: superficies, rampa
       de tinta con tope por contraste, `-bg`/`-border`/`-fg` de los cuatro semánticos y del primario,
       neutral, tooltip y scrims. Los doce que ya derivan en CSS **no** se emiten.
       Checks: un test fija que `deriveTheme` no emite ningún nombre que `tokens.css` no declare
       (importando `@kapiuara/tokens` sólo en el test), y otro que toda la rampa de tinta pasa 4.5:1
-      sobre la superficie más luminosa del tema derivado.
-- [ ] **T3 — `checkThemeContrast`.** Devuelve los pares que no llegan al umbral, con su razón
+      contra **todas** las superficies que llevan texto del tema derivado.
+- [x] **T3 — `checkThemeContrast`.** Devuelve los pares que no llegan al umbral, con su razón
       medida. Es lo que E3 va a mostrar.
       Checks: un tema deliberadamente malo (primario amarillo) tiene que salir reportado.
 
@@ -97,7 +97,10 @@ y se mergea antes de empezar la siguiente, porque cada una sirve sola.
 
 1. `tokens.css` no cambia ni un byte.
 2. Ningún import de valor desde `@kapiuara/tokens` en `src/` fuera de tests.
-3. `deriveTheme` sobre una base oscura da una rampa de tinta que pasa 4.5:1, verificado por test.
+3. `deriveTheme` da una rampa de tinta que pasa 4.5:1 contra todas las superficies con texto,
+   verificado por test.
+6. `deriveTheme` emite **sólo** las familias cuyas entradas fijó el usuario. Fijar sólo el acento
+   tiene que seguir cambiando el acento y nada más.
 4. Un tema malo sale reportado por `checkThemeContrast`, no en silencio.
 5. `CI=true pnpm check` verde.
 
@@ -106,6 +109,66 @@ y se mergea antes de empezar la siguiente, porque cada una sirve sola.
 No hay modo TDD configurado; la convención es test junto al cambio, en el mismo commit. Runner:
 `CI=true pnpm check`. Todo E1 va al proyecto `logic` (entorno node, sin jsdom).
 
+## Correcciones al diseño, encontradas al implementar
+
+- **El tope de la rampa estaba al revés en este documento.** Decía "la superficie más luminosa", y
+  es falso: la tinta es oscura, así que contra una superficie **más clara** el contraste es *mayor*.
+  El peor caso es la superficie más oscura. Implementado contra **todas** las superficies que llevan
+  texto (`bg`, `card`, `surface`, `soft`, `tab`), que es estrictamente más estricto y cubre las dos
+  lecturas. El comentario de `tokens.css:61-64` usa la lectura permisiva; no se tocó.
+- **`deriveTheme` emite por familia, no todo siempre.** La primera versión emitía el mapa completo
+  aunque el usuario fijara un solo color, y eso **regresaba** una feature que ya funciona: hoy fijar
+  sólo el acento cambia `--kapi-primary` y los doce que derivan de él en CSS, y deja intactas las
+  superficies y la rampa afinadas a mano. Emitir de más pisa valores afinados que nadie pidió
+  cambiar. Ahora cada familia se emite sólo si el usuario fijó alguna de sus entradas, y la rampa
+  además se recalcula si cambiaron las superficies, porque su tope depende de ellas.
+
+## Restricción que hereda E3
+
+`checkThemeContrast` saltea los tokens que no son un color plano (`color-mix()`, `var()`). Para
+medirlos, la pantalla de Configuración tiene que pasarle un mapa **ya resuelto** por el navegador
+(`getComputedStyle`), no los valores declarados. Sin eso, los doce que derivan en CSS quedan sin
+medir justo cuando más importa.
+
 ## Progreso
 
-E1 sin empezar. E2 y E3 no arrancan hasta que E1 esté mergeada.
+**E1 hecha.** Cuatro commits: `f823c7e` (color puro), `b5751b8` (`deriveTheme`), `f6ff45c`
+(`checkThemeContrast`) y `27252aa` (emisión por familia, el arreglo de la regresión de arriba).
+
+Exports nuevos: `parseColor`, `relativeLuminance`, `contrastRatio`, `mixColors`,
+`readableForeground`, `formatHex`, `deriveTheme`, `checkThemeContrast`, más los tipos
+`KapiRgbColor`, `KapiCustomTheme`, `KapiThemeColors`, `KapiThemeContrastFailure` y
+`KapiThemeContrastOptions`.
+
+Qué familia sale con qué entrada: superficies con `bg`/`card`/`line`; rampa de tinta con `ink` o con
+cualquier entrada de superficies (su tope depende de ellas); cada estado con su propio color;
+`--kapi-primary-fg` con `primary`; tooltip con `ink`; scrims con `ink` y **sólo en base clara**
+(en oscura son negro neutro y coinciden con el tema base, así que emitirlos sería ruido); neutro
+sigue a `muted-2`, o sea sale con la rampa.
+
+### Hallazgo lateral
+
+Los conteos de `src/publicApi.test.ts` ya estaban desfasados **antes** de este cambio: decía 165
+helpers y 349 tipos cuando los reales eran 166 y 350. Se recalcularon al insertar. El número que
+`CLAUDE.md` cita en la raíz ("360 tipos públicos, 349 con prefijo") también quedó viejo; no se tocó
+acá para no mezclar, va aparte.
+
+## Evidencia verificada por el orquestador
+
+- `CI=true pnpm check`: verde, corrido por el orquestador. `ui` 226 archivos / **2290** tests (eran
+  223 / 2240: entraron 50), `access` 40, `tokens` 25.
+- `git diff --stat main..HEAD -- packages/tokens`: **vacío**. `tokens.css` no se tocó, que era el
+  criterio de aceptación 1.
+- Imports desde `@kapiuara/tokens`: en `src/` sólo `import type { KapiTokenName }`
+  (`themeDeriveLogic.ts:15`); los dos imports de valor están en archivos `*.test.ts`. La regla de
+  cero dependencias de runtime queda intacta.
+- Los tests de color van contra **referencias externas de la WCAG**, no contra lo que devuelve el
+  código: negro sobre blanco 21:1, `#767676` sobre blanco 4.54:1, `#777777` 4.48:1 (el borde de AA)
+  y luminancia del rojo puro 0.2126.
+- El test de no-regresión del acento usa igualdad exacta sobre las dos bases
+  (`themeDeriveLogic.test.ts:232`): sólo `--kapi-primary` devuelve
+  `["--kapi-primary", "--kapi-primary-fg"]` y nada más.
+- Sin capturas visuales: E1 no toca ningún componente, CSS ni el demo, así que no hay baseline que
+  pueda moverse. Correrlas no probaría nada.
+
+**E2 y E3 no arrancan hasta que E1 esté mergeada.**
