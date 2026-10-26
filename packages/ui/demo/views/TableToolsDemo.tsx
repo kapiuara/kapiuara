@@ -12,6 +12,7 @@ import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
 import { usePersistentState } from "../../src/hooks/usePersistentState";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
+import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 
 type Persona = {
   id: number;
@@ -87,6 +88,14 @@ const SHORT_COLUMNS: KapiTableColumn<Persona>[] = [
   { key: "email", label: "Email", flex: true, minWidth: 200, filterable: false }
 ];
 
+type Tab = "columnas" | "filtrar" | "servidor";
+
+const TABS: KapiTabItem<Tab>[] = [
+  { id: "columnas", label: "Columnas y resize" },
+  { id: "filtrar", label: "Filtrar y exportar" },
+  { id: "servidor", label: "Servidor y volumen" }
+];
+
 export const TableToolsDemo = () => {
   const rows = useMemo(() => makeRows(30), []);
   const many = useMemo(() => makeRows(5000), []);
@@ -118,121 +127,139 @@ export const TableToolsDemo = () => {
     {}
   );
 
+  // Cinco demos de tabla en una vista eran 3,4 pantallas de scroll: se agrupan por lo que muestran.
+  const [tab, setTab] = useState<Tab>("columnas");
+
   return (
     <DemoPage
       title="Columnas: mostrar/ocultar y redimensionar"
       subtitle="Armá una tabla con mucha información y dejá que cada persona elija qué ver. Legajo y Nombre no se pueden ocultar. Lo que elegís se guarda y vuelve tras recargar."
     >
-      <DemoCard title="Menú “Columnas” + arrastre de bordes (preferencia persistida)">
-        <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
-          <KapiButton
-            size="sm"
-            variant="ghost"
-            onClick={() => {
-              visReset.clear();
-              widthsReset.clear();
-            }}
-          >
-            Restablecer columnas
-          </KapiButton>
-        </div>
-        <KapiTable
-          columns={COLUMNS}
-          rows={rows}
-          columnToggle
-          resizableColumns
-          columnVisibility={visibility}
-          onColumnVisibilityChange={setVisibility}
-          columnWidths={widths}
-          onColumnWidthsChange={setWidths}
-          maxHeight="52vh"
-        />
-      </DemoCard>
-      <DemoCard title="Filtro de la tabla, exportar CSV y modo tarjeta (mobileCards)">
-        <p style={{ margin: "0 0 10px" }}>
-          Atajo: `filterable` muestra la barra integrada. El filtro busca cada palabra en todas las columnas
-          visibles o en la elegida, sin mayúsculas ni acentos (“ana medicina”). Email queda fuera del filtro y
-          Estado (badge) filtra por su texto. El CSV baja lo filtrado y ordenado. Bajo 600px de ancho la tabla
-          pasa sola a tarjetas.
-        </p>
-        <div style={{ marginBottom: 10 }}>
-          <KapiSegmented
-            aria-label="Ancho del contenedor"
-            items={[
-              { id: "full", label: "Ancho completo" },
-              { id: "narrow", label: "Angosto (360px)" }
-            ]}
-            value={width}
-            onChange={setWidth}
-          />
-        </div>
-        <div style={{ maxWidth: width === "narrow" ? 360 : undefined }}>
+      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
+      {tab === "columnas" && (
+        <DemoCard title="Menú “Columnas” + arrastre de bordes (preferencia persistida)">
+          <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
+            <KapiButton
+              size="sm"
+              variant="ghost"
+              onClick={() => {
+                visReset.clear();
+                widthsReset.clear();
+              }}
+            >
+              Restablecer columnas
+            </KapiButton>
+          </div>
           <KapiTable
-            columns={SHORT_COLUMNS}
+            columns={COLUMNS}
             rows={rows}
-            filterable
-            labels={{ region: "Filtro de la tabla de alumnos" }}
-            exportCsv={{ fileName: "alumnos" }}
-            mobileCards
-            selectable
-            renderSubComponent={(r) => <span>{r.observaciones}</span>}
+            columnToggle
+            resizableColumns
+            columnVisibility={visibility}
+            onColumnVisibilityChange={setVisibility}
+            columnWidths={widths}
+            onColumnWidthsChange={setWidths}
             maxHeight="52vh"
           />
-        </div>
-      </DemoCard>
-      <DemoCard title="Filtro desde la UI de la pantalla (sin la barra de la tabla)">
-        <p style={{ margin: "0 0 10px" }}>
-          La pantalla arma su filtro: un segmentado propio por estado y la barra `KapiTableFilter` puesta
-          afuera, conectada al `filter` controlado de la tabla. Coinciden {coinciden} de {rows.length}.
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12, marginBottom: 12 }}>
-          <KapiSegmented
-            aria-label="Estado"
-            items={[{ id: "todos", label: "Todos" }, ...ESTADOS.map((e) => ({ id: e, label: e }))]}
-            value={estado}
-            onChange={setEstado}
-          />
-          <KapiTableFilter
-            aria-label="Filtro externo de alumnos"
-            label="Buscar alumno"
-            value={extFilter}
-            onChange={setExtFilter}
-            columns={SHORT_COLUMNS}
-            count={{ shown: coinciden, total: porEstado.length }}
-          />
-        </div>
-        <KapiTable columns={SHORT_COLUMNS} rows={porEstado} filter={extFilter} maxHeight="40vh" />
-      </DemoCard>
-      <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">
-        <p style={{ margin: "0 0 10px" }}>
-          Emitido {emitted} {emitted === 1 ? "vez" : "veces"}: <code>{JSON.stringify(serverFilter)}</code>
-        </p>
-        <KapiTable
-          columns={SHORT_COLUMNS}
-          rows={rows.slice(0, 5)}
-          filterable
-          labels={{ region: "Filtro del ejemplo contra servidor" }}
-          manualFilter
-          filter={serverFilter}
-          onFilterChange={(f) => {
-            setServerFilter(f);
-            setEmitted((n) => n + 1);
-          }}
-          maxHeight="30vh"
-        />
-      </DemoCard>
-      <DemoCard title="Filtro sobre la tabla virtual (5.000 filas)">
-        <KapiTable
-          columns={SHORT_COLUMNS}
-          rows={many}
-          filterable
-          labels={{ region: "Filtro de la tabla virtualizada" }}
-          exportCsv
-          selectable
-          virtual
-          maxHeight="40vh"
-        />
-      </DemoCard>
+        </DemoCard>
+      )}
+
+      {tab === "filtrar" && (
+        <>
+          <DemoCard title="Filtro de la tabla, exportar CSV y modo tarjeta (mobileCards)">
+            <p style={{ margin: "0 0 10px" }}>
+              Atajo: `filterable` muestra la barra integrada. El filtro busca cada palabra en todas las
+              columnas visibles o en la elegida, sin mayúsculas ni acentos (“ana medicina”). Email queda fuera
+              del filtro y Estado (badge) filtra por su texto. El CSV baja lo filtrado y ordenado. Bajo 600px
+              de ancho la tabla pasa sola a tarjetas.
+            </p>
+            <div style={{ marginBottom: 10 }}>
+              <KapiSegmented
+                aria-label="Ancho del contenedor"
+                items={[
+                  { id: "full", label: "Ancho completo" },
+                  { id: "narrow", label: "Angosto (360px)" }
+                ]}
+                value={width}
+                onChange={setWidth}
+              />
+            </div>
+            <div style={{ maxWidth: width === "narrow" ? 360 : undefined }}>
+              <KapiTable
+                columns={SHORT_COLUMNS}
+                rows={rows}
+                filterable
+                labels={{ region: "Filtro de la tabla de alumnos" }}
+                exportCsv={{ fileName: "alumnos" }}
+                mobileCards
+                selectable
+                renderSubComponent={(r) => <span>{r.observaciones}</span>}
+                maxHeight="52vh"
+              />
+            </div>
+          </DemoCard>
+          <DemoCard title="Filtro desde la UI de la pantalla (sin la barra de la tabla)">
+            <p style={{ margin: "0 0 10px" }}>
+              La pantalla arma su filtro: un segmentado propio por estado y la barra `KapiTableFilter` puesta
+              afuera, conectada al `filter` controlado de la tabla. Coinciden {coinciden} de {rows.length}.
+            </p>
+            <div
+              style={{ display: "flex", flexWrap: "wrap", alignItems: "flex-end", gap: 12, marginBottom: 12 }}
+            >
+              <KapiSegmented
+                aria-label="Estado"
+                items={[{ id: "todos", label: "Todos" }, ...ESTADOS.map((e) => ({ id: e, label: e }))]}
+                value={estado}
+                onChange={setEstado}
+              />
+              <KapiTableFilter
+                aria-label="Filtro externo de alumnos"
+                label="Buscar alumno"
+                value={extFilter}
+                onChange={setExtFilter}
+                columns={SHORT_COLUMNS}
+                count={{ shown: coinciden, total: porEstado.length }}
+              />
+            </div>
+            <KapiTable columns={SHORT_COLUMNS} rows={porEstado} filter={extFilter} maxHeight="40vh" />
+          </DemoCard>
+        </>
+      )}
+
+      {tab === "servidor" && (
+        <>
+          <DemoCard title="Modo servidor (manualFilter): sólo emite el filtro, con debounce">
+            <p style={{ margin: "0 0 10px" }}>
+              Emitido {emitted} {emitted === 1 ? "vez" : "veces"}: <code>{JSON.stringify(serverFilter)}</code>
+            </p>
+            <KapiTable
+              columns={SHORT_COLUMNS}
+              rows={rows.slice(0, 5)}
+              filterable
+              labels={{ region: "Filtro del ejemplo contra servidor" }}
+              manualFilter
+              filter={serverFilter}
+              onFilterChange={(f) => {
+                setServerFilter(f);
+                setEmitted((n) => n + 1);
+              }}
+              maxHeight="30vh"
+            />
+          </DemoCard>
+          <DemoCard title="Filtro sobre la tabla virtual (5.000 filas)">
+            <KapiTable
+              columns={SHORT_COLUMNS}
+              rows={many}
+              filterable
+              labels={{ region: "Filtro de la tabla virtualizada" }}
+              exportCsv
+              selectable
+              virtual
+              maxHeight="40vh"
+            />
+          </DemoCard>
+        </>
+      )}
     </DemoPage>
   );
 };
