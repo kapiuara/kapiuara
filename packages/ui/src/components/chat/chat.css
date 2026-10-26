@@ -226,6 +226,19 @@
     flex: 1;
     min-width: 0;
   }
+  /* Con selector de TIPO, a propósito: `textarea.kapi-input` (0,2,1) le gana a cualquier clase suelta (0,2,0) y
+     el elemento siempre lleva `kapi-input`. Escrita sólo con la clase, esta regla no haría nada. Una línea de
+     chat mide una línea y se ve como la burbuja en la que se convierte: mismo cuerpo, mismo interlineado y
+     peso normal. El padding vertical heredado (10px) no cierra en 40px: con `border-box` y el borde de 1.5px
+     una línea mide 10 + 19.6 + 10 + 3 = 42.6px. Se recalcula para que una línea mida exactamente
+     `--kapi-ctl-h` y el texto quede centrado (cuando crece, el autosize suma líneas sobre este mismo padding). */
+  textarea.kapi-chatcomposer__input {
+    min-height: var(--kapi-ctl-h);
+    font-size: var(--kapi-fs-body);
+    font-weight: 400;
+    line-height: 1.45;
+    padding-block: calc((var(--kapi-ctl-h) - 3px - 1.45 * var(--kapi-fs-body)) / 2);
+  }
   /* Dos clases: le ganan al fondo neutro de `.kapi-btn--icon`, que se declara después de `--primary`. */
   .kapi-chatcomposer__send.kapi-btn--icon {
     flex: none;
