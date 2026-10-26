@@ -1,6 +1,12 @@
 # Changelog — @kapiuara/ui
 
-## Unreleased
+## 0.4.0 — Validación asíncrona de formularios, de punta a punta
+
+Un formulario que consulta al servidor ya se puede armar entero con la librería: el paso del wizard
+espera la respuesta y el campo cuenta que está esperando.
+
+Las dos rupturas son de tipos y sólo afectan a quien los declare completos a mano; pasar `labels`
+o usar `KapiField` no cambia.
 
 ### Arreglado: `expandable` hacía más altas TODAS las filas de la tabla
 
