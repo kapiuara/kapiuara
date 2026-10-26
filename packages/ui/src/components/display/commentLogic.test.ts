@@ -25,6 +25,24 @@ describe("isSubmitShortcut", () => {
   });
 });
 
+describe("isSubmitShortcut con modo enter", () => {
+  const key = { key: "Enter", ctrlKey: false, metaKey: false };
+  it("Enter solo envía", () => {
+    expect(isSubmitShortcut(key, "enter")).toBe(true);
+  });
+  it("Shift+Enter, Ctrl+Enter y Cmd+Enter son salto de línea", () => {
+    expect(isSubmitShortcut({ ...key, shiftKey: true }, "enter")).toBe(false);
+    expect(isSubmitShortcut({ ...key, ctrlKey: true }, "enter")).toBe(false);
+    expect(isSubmitShortcut({ ...key, metaKey: true }, "enter")).toBe(false);
+  });
+  it("otra tecla o composición (IME) no envían; el modo explícito modifier = el default", () => {
+    expect(isSubmitShortcut({ ...key, key: "a" }, "enter")).toBe(false);
+    expect(isSubmitShortcut({ ...key, isComposing: true }, "enter")).toBe(false);
+    expect(isSubmitShortcut({ ...key, ctrlKey: true }, "modifier")).toBe(true);
+    expect(isSubmitShortcut(key, "modifier")).toBe(false);
+  });
+});
+
 describe("draftAfterSubmit", () => {
   it("quita lo enviado del principio, conserva lo escrito después y deja intacto un borrador distinto", () => {
     expect(draftAfterSubmit("Hola", "Hola")).toBe("");
