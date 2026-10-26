@@ -10,6 +10,10 @@
   (`useScrollEdges`, token `--kapi-edge-shade`, que ya trae su versión oscura). Son decorativos
   (`aria-hidden`, sin interceptar el puntero). En la barra inferior móvil no se dibujan: ahí scrollea en
   horizontal.
+- El campo de `KapiComposer` es una barra de una línea. Heredaba de `textarea.kapi-input` un mínimo de 64px y un
+  texto de peso 600, así que con una línea escrita el campo era un formulario con el texto pegado arriba y más
+  pesado que el mensaje en el que se convierte. Ahora una línea mide `--kapi-ctl-h` (40px, con el texto
+  centrado) y usa el cuerpo, el interlineado y el peso de la burbuja. `KapiCommentComposer` no cambia.
 
 ## 0.6.0 — Familia de chat
 
