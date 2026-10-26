@@ -243,7 +243,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (173)
+  // Helpers y lógica pura (174)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -263,6 +263,7 @@ const PUBLIC_RUNTIME_API = [
   "canSubmitComment",
   "cardClasses",
   "checkCardClasses",
+  "checkThemeContrast",
   "chipAriaLabel",
   "chipText",
   "circleDash",
@@ -474,7 +475,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (353)
+  // Tipos y componentes con prefijo Kapi (355)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -792,6 +793,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTextareaProps",
   "KapiTheme",
   "KapiThemeColors",
+  "KapiThemeContrastFailure",
+  "KapiThemeContrastOptions",
   "KapiThemePreference",
   "KapiThemeState",
   "KapiThemeStateOptions",
