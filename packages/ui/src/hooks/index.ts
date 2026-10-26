@@ -93,7 +93,7 @@ export {
   formatFileSize
 } from "./downloadLogic";
 export type { KapiFileKind } from "./downloadLogic";
-export { formatDate, formatRelativeTime, isoDateTime } from "./dateFormat";
+export { formatDate, formatDayLabel, formatRelativeTime, isoDateTime } from "./dateFormat";
 
 export { useScrollEdges } from "./useScrollEdges";
 export type { UseScrollEdgesOptions, UseScrollEdgesResult } from "./useScrollEdges";

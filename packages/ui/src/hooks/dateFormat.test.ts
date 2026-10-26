@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDate, formatRelativeTime, isoDateTime } from "./dateFormat";
+import { formatDate, formatDayLabel, formatRelativeTime, isoDateTime } from "./dateFormat";
 
 const NOW = new Date("2026-10-21T12:00:00Z");
 const ago = (ms: number) => new Date(NOW.getTime() - ms);
@@ -62,5 +62,30 @@ describe("formatDate", () => {
   it("fecha inválida → vacío", () => {
     expect(formatDate("no es fecha")).toBe("");
     expect(formatDate(new Date(Number.NaN))).toBe("");
+  });
+});
+
+describe("formatDayLabel", () => {
+  // Fechas locales (sin Z): el día se decide en hora local.
+  const now = new Date("2026-10-21T15:00:00");
+  const label = (iso: string) => formatDayLabel(new Date(iso), now);
+
+  it("hoy y ayer salen de Intl", () => {
+    expect(label("2026-10-21T00:01:00")).toBe("hoy");
+    expect(label("2026-10-20T23:59:00")).toBe("ayer");
+  });
+  it("de 2 a 6 días atrás, el nombre del día", () => {
+    expect(label("2026-10-19T12:00:00")).toBe("lunes");
+    expect(label("2026-10-15T12:00:00")).toBe("jueves");
+  });
+  it("más viejo del mismo año: día y mes", () => {
+    expect(label("2026-10-14T12:00:00")).toBe("14 de octubre");
+    expect(label("2026-03-12T12:00:00")).toBe("12 de marzo");
+  });
+  it("otro año: día, mes y año", () => {
+    expect(label("2025-12-31T12:00:00")).toBe("31 de diciembre de 2025");
+  });
+  it("fecha inválida devuelve vacío", () => {
+    expect(formatDayLabel(new Date("x"), now)).toBe("");
   });
 });
