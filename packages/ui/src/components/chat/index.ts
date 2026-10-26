@@ -1,5 +1,7 @@
 // Chat · lógica pura del hilo, burbujas y composer.
 export { groupChatMessages, shouldFollowBottom } from "./chatLogic";
+export { KapiChatDivider } from "./KapiChatDivider";
+export { DEFAULT_CHAT_THREAD_LABELS, KapiChatThread } from "./KapiChatThread";
 export { DEFAULT_MESSAGE_BUBBLE_LABELS, KapiMessageBubble } from "./KapiMessageBubble";
 export type {
   KapiChatEntry,
@@ -8,4 +10,6 @@ export type {
   KapiChatMessage,
   KapiChatStatus
 } from "./chatLogic";
+export type { KapiChatDividerProps, KapiChatDividerTone } from "./KapiChatDivider";
+export type { KapiChatThreadLabels, KapiChatThreadProps } from "./KapiChatThread";
 export type { KapiMessageBubbleLabels, KapiMessageBubbleProps } from "./KapiMessageBubble";
