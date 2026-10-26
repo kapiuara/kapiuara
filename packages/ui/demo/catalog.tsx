@@ -210,7 +210,9 @@ export const CATALOG: CatalogGroup[] = [
     id: "config",
     label: "Configuración",
     icon: <Settings {...ICON} />,
-    sections: [{ id: "apariencia", label: "Apariencia (tema, acento, fuente)", render: () => <ConfigDemo /> }]
+    sections: [
+      { id: "apariencia", label: "Apariencia (tema, colores, fuente)", render: () => <ConfigDemo /> }
+    ]
   },
   {
     id: "pantallas",
