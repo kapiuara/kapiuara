@@ -135,6 +135,18 @@
   padding-right: 0;
   text-align: center;
 }
+/* El botón conserva su tamaño para que se pueda apuntar, pero NO empuja la fila: se centra fuera
+   del flujo, así una tabla con `expandable` mide lo mismo que la misma tabla sin él. Antes aportaba
+   32px de contenido contra los ~18px de una línea de texto, y cada fila crecía 14px por existir.
+   En puntero grueso, `touch.css` le da el área de 44px sin tocar esto. */
+.kapi-table2 tbody td.kapi-expandcol {
+  position: relative;
+}
+.kapi-table2 tbody td.kapi-expandcol > .kapi-expandcol__btn {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
 .kapi-expandcol__btn {
   width: 32px;
   height: 32px;
