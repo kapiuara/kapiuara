@@ -4,6 +4,12 @@
 
 ### Corregido
 
+- `KapiComposer` es una sola superficie. Antes dibujaba el adjuntar, el campo y el emoji como cajas sueltas con
+  su borde cada una, y se leía como una barra de herramientas. Ahora `leading`, el textarea y `trailing` viven
+  dentro de un único campo (`kapi-chatcomposer__field`, con el borde, el radio y el fondo de `.kapi-inputbox`) y
+  el botón de enviar queda afuera. El anillo de foco pasa a la superficie (`:focus-within`), los botones de las
+  acciones se ven fantasma (sin borde ni fondo en reposo) y el estado `invalid` y `disabled` también se
+  marcan en la superficie. Sin cambios de props.
 - `KapiRail` avisa que hay más contenido. Su zona del medio scrolleaba sin barra visible, así que con
   suficientes grupos (o una pantalla baja) los últimos quedaban cortados al medio y sin ninguna pista de que
   existían. Ahora usa el fade compartido del design system (`kapi-fade-y`, `mask-image`, que maneja

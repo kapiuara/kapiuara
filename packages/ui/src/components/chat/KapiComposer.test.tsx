@@ -21,6 +21,27 @@ describe("KapiComposer (DOM)", () => {
     expect(screen.getByText(DEFAULT_COMPOSER_LABELS.shortcut)).toHaveClass("kapi-sr-only");
   });
 
+  it("el textarea vive dentro de la superficie __field, con las acciones, y el envío queda afuera", async () => {
+    const { container, user } = renderKapi(
+      <KapiComposer
+        onSubmit={() => {}}
+        leading={<button type="button">Adjuntar</button>}
+        trailing={<button type="button">Emoji</button>}
+      />
+    );
+    const field = container.querySelector(".kapi-chatcomposer__field");
+    expect(field).not.toBeNull();
+    expect(field).toContainElement(box());
+    expect(field).toContainElement(screen.getByRole("button", { name: "Adjuntar" }));
+    expect(field).toContainElement(screen.getByRole("button", { name: "Emoji" }));
+    expect(field).not.toContainElement(send());
+    expect(box()).toHaveAccessibleName("Mensaje");
+    await user.click(box());
+    expect(box()).toHaveFocus();
+    expect(field).toContainElement(document.activeElement as HTMLElement);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
   it("Enter envía y Shift+Enter hace salto de línea sin enviar", async () => {
     const onSubmit = vi.fn();
     const { user } = renderKapi(<KapiComposer onSubmit={onSubmit} />);
