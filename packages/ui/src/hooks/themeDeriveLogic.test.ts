@@ -67,15 +67,17 @@ describe("deriveTheme contra tokens.css", () => {
   }
 
   it("los defaults escritos en el módulo coinciden con tokens.css (claro y oscuro)", () => {
-    // Spelling out the ten colors from tokens.css must change nothing but the echoed base values.
+    // Setting ONE color to its tokens.css value must give the same derived tokens as spelling out
+    // all ten: the other nine come from the module's own defaults, so any drift shows up here.
     for (const base of BASES) {
-      const implicit = deriveTheme({ base, colors: {} });
       const explicit = deriveTheme(full(base));
+      for (const [key, value] of Object.entries(full(base).colors)) {
+        const single = deriveTheme({ base, colors: { [key]: value } });
+        for (const [name, got] of Object.entries(single)) {
+          expect(got, `${base} ${key} -> ${name}`).toBe(explicit[name as KapiTokenName]);
+        }
+      }
       const echoed = Object.keys(full(base).colors).map((key) => `--kapi-${key}`);
-      const derivedOnly = Object.fromEntries(
-        Object.entries(explicit).filter(([name]) => !echoed.includes(name))
-      );
-      expect(implicit, base).toEqual(derivedOnly);
       for (const name of echoed)
         expect(explicit[name as KapiTokenName], `${base} ${name}`).toBe(resolvedBase(base)[name]);
     }
@@ -203,11 +205,68 @@ describe("entradas", () => {
     expect(deriveTheme({ base: "light", colors: { font: "  " } })["--kapi-font"]).toBeUndefined();
   });
 
-  it("el tooltip y los scrims siguen a la base", () => {
+  it("el tooltip y los scrims salen de la tinta, y los scrims oscuros no se emiten", () => {
     const light = deriveTheme(full("light"));
     const dark = deriveTheme(full("dark"));
     expect(light["--kapi-tip-bg"]).toBe("#342f4a");
-    expect(dark["--kapi-scrim"]).toBe("rgba(0, 0, 0, 0.55)");
     expect(light["--kapi-scrim"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.42\)$/);
+    expect(dark["--kapi-tip-bg"]).toBe("#ece9f7");
+    expect(dark["--kapi-scrim"]).toBeUndefined();
+  });
+});
+
+describe("deriveTheme emite por familia, sólo lo que el usuario fijó", () => {
+  const SURFACE_NAMES = [
+    "--kapi-surface",
+    "--kapi-soft",
+    "--kapi-border",
+    "--kapi-divider",
+    "--kapi-tab",
+    "--kapi-sk-base",
+    "--kapi-sk-shine"
+  ];
+  const keys = (colors: KapiCustomTheme["colors"], base: "light" | "dark" = "light"): string[] =>
+    Object.keys(deriveTheme({ base, colors })).sort();
+  const NEUTRAL = ["--kapi-neutral", "--kapi-neutral-bg", "--kapi-neutral-border", "--kapi-neutral-fg"];
+
+  it("sólo --kapi-primary: exactamente primary y primary-fg (no-regresión del acento)", () => {
+    for (const base of BASES) {
+      expect(keys({ primary: "#e91e63" }, base)).toEqual(["--kapi-primary", "--kapi-primary-fg"]);
+    }
+  });
+
+  it("sólo --kapi-ink: rampa, neutro, tooltip y scrims; sin superficies ni estados", () => {
+    const names = keys({ ink: "#222222" });
+    expect(names).toEqual(
+      expect.arrayContaining([
+        ...RAMP,
+        ...NEUTRAL,
+        "--kapi-ink",
+        "--kapi-tip-bg",
+        "--kapi-tip-fg",
+        "--kapi-scrim"
+      ])
+    );
+    expect(names.filter((n) => SURFACE_NAMES.includes(n))).toEqual([]);
+    expect(names.filter((n) => /success|info|warning|danger|primary/.test(n))).toEqual([]);
+  });
+
+  it("sólo --kapi-bg: superficies y rampa (el tope se movió), sin estados ni tooltip", () => {
+    const names = keys({ bg: "#fafafa" });
+    expect(names).toEqual(expect.arrayContaining([...SURFACE_NAMES, ...RAMP, "--kapi-bg"]));
+    expect(names.filter((n) => /success|info|warning|danger|primary|tip|scrim/.test(n))).toEqual([]);
+  });
+
+  it("sólo --kapi-danger: danger y sus tres derivados, ningún otro estado", () => {
+    expect(keys({ danger: "#c62828" })).toEqual([
+      "--kapi-danger",
+      "--kapi-danger-bg",
+      "--kapi-danger-border",
+      "--kapi-danger-fg"
+    ]);
+  });
+
+  it("sin colores fijados no emite nada", () => {
+    expect(keys({})).toEqual([]);
   });
 });
