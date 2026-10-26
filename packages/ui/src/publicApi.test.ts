@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (111)
+  // Componentes, contextos y constantes con prefijo Kapi (112)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -41,6 +41,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiCardFooter",
   "KapiCardHeader",
   "KapiChatDivider",
+  "KapiChatList",
   "KapiChatThread",
   "KapiCheckCard",
   "KapiCheckbox",
@@ -161,7 +162,7 @@ const PUBLIC_RUNTIME_API = [
   "useSlidingIndicator",
   "useUnsavedGuard",
 
-  // Textos y valores por defecto (54)
+  // Textos y valores por defecto (55)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -171,6 +172,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_COLLAPSIBLE_PANEL_LABELS",
   "DEFAULT_COMMAND_PALETTE_LABELS",
   "DEFAULT_COMMENT_COMPOSER_LABELS",
+  "DEFAULT_CHAT_LIST_LABELS",
   "DEFAULT_COMPOSER_LABELS",
   "DEFAULT_CONFIRM_LABELS",
   "DEFAULT_CONTEXT_PANEL_LABELS",
@@ -187,6 +189,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILTER_CHIPS_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
+  "DEFAULT_CHAT_LIST_LABELS",
   "DEFAULT_CHAT_THREAD_LABELS",
   "DEFAULT_MESSAGE_BUBBLE_LABELS",
   "DEFAULT_MODAL_LABELS",
@@ -455,7 +458,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (344)
+  // Tipos y componentes con prefijo Kapi (347)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -503,13 +506,17 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCanvasFormProps",
   "KapiCardHeaderProps",
   "KapiCardProps",
+  "KapiChatConversation",
   "KapiChatDividerProps",
   "KapiChatDividerTone",
   "KapiChatEntry",
   "KapiChatGroupOptions",
+  "KapiChatConversation",
   "KapiChatGrouping",
   "KapiChatMessage",
   "KapiChatStatus",
+  "KapiChatListLabels",
+  "KapiChatListProps",
   "KapiChatThreadLabels",
   "KapiChatThreadProps",
   "KapiCheckCardProps",

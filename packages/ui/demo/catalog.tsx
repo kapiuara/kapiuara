@@ -67,6 +67,7 @@ import { PanelGroupDemo } from "./views/PanelGroupDemo";
 import { ChatBubbleDemo } from "./views/ChatBubbleDemo";
 import { ChatThreadDemo } from "./views/ChatThreadDemo";
 import { ChatComposerDemo } from "./views/ChatComposerDemo";
+import { ChatListDemo } from "./views/ChatListDemo";
 
 export type CatalogSection = { id: string; label: string; render?: () => ReactNode };
 /** `screens`: el grupo son pantallas completas (con su propio panel de contexto), no un catálogo de componentes. */
@@ -221,7 +222,8 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "bubble", label: "Burbuja de mensaje", render: () => <ChatBubbleDemo /> },
       { id: "thread", label: "Hilo de mensajes", render: () => <ChatThreadDemo /> },
-      { id: "composer", label: "Campo de escritura", render: () => <ChatComposerDemo /> }
+      { id: "composer", label: "Campo de escritura", render: () => <ChatComposerDemo /> },
+      { id: "list", label: "Lista de conversaciones", render: () => <ChatListDemo /> }
     ]
   },
   {
