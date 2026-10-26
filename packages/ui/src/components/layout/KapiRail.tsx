@@ -1,5 +1,6 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import { useCallback, type HTMLAttributes, type ReactNode } from "react";
 import { ExternalLink } from "lucide-react";
+import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
@@ -8,6 +9,7 @@ import {
   isRailSeparator,
   railClasses,
   railItemClasses,
+  railShadeClasses,
   railShowsTooltip,
   splitRailEntries,
   type KapiRailEntry,
@@ -89,6 +91,16 @@ export const KapiRail = <Id extends string = string>({
     // Sólo busca en la zona que scrollea: si el activo es fijo no lo encuentra y el hook oculta la píldora.
     findActive: (zone) => zone.querySelector<HTMLElement>('.kapi-rail__item[aria-current="page"]')
   });
+
+  // La misma zona scrollea y aloja la píldora: un solo nodo, dos refs. Los bordes avisan que hay más.
+  const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  const setScroll = useCallback(
+    (el: HTMLDivElement | null) => {
+      containerRef.current = el;
+      scrollRef.current = el;
+    },
+    [containerRef, scrollRef]
+  );
 
   const renderItem = ({
     id,
@@ -178,9 +190,11 @@ export const KapiRail = <Id extends string = string>({
     >
       {brand !== undefined && <div className="kapi-rail__brand">{brand}</div>}
       {zones.start.length > 0 && <div className="kapi-rail__start">{renderEntries(zones.start)}</div>}
-      <div ref={containerRef} className="kapi-rail__scroll">
+      <div ref={setScroll} className="kapi-rail__scroll">
+        <span className={railShadeClasses("start", edges.start)} aria-hidden="true" />
         <span ref={indicatorRef} className="kapi-rail__indicator" aria-hidden="true" />
         {renderEntries(zones.scroll)}
+        <span className={railShadeClasses("end", edges.end)} aria-hidden="true" />
       </div>
       {zones.end.length > 0 && <div className="kapi-rail__end">{renderEntries(zones.end)}</div>}
       {footer}

@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 0.7.0
+
+### Corregido
+
+- `KapiRail` avisa que hay más contenido. Su zona del medio scrolleaba sin barra visible, así que con
+  suficientes grupos (o una pantalla baja) los últimos quedaban cortados al medio y sin ninguna pista de que
+  existían. Ahora dibuja un degradé arriba y otro abajo, cada uno sólo cuando hay más contenido hacia ese lado
+  (`useScrollEdges`, token `--kapi-edge-shade`, que ya trae su versión oscura). Son decorativos
+  (`aria-hidden`, sin interceptar el puntero). En la barra inferior móvil no se dibujan: ahí scrollea en
+  horizontal.
+
 ## 0.6.0 — Familia de chat
 
 Sin rupturas: todo lo nuevo es aditivo. Lo único que cambió de lo existente es que `isSubmitShortcut` acepta
