@@ -144,6 +144,10 @@
     .kapi-rail__end {
       padding-top: 0;
     }
+    /* En barra inferior la zona scrollea en horizontal: el degradé vertical no aplica. */
+    .kapi-rail__shade {
+      display: none;
+    }
     .kapi-rail__brand {
       display: none;
     }
