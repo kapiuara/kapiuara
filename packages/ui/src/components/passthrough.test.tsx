@@ -8,6 +8,7 @@ import { KapiTimeline } from "./display/KapiTimeline";
 import { KapiComment } from "./display/KapiComment";
 import { KapiMessageBubble } from "./chat/KapiMessageBubble";
 import { KapiChatDivider } from "./chat/KapiChatDivider";
+import { KapiChatList } from "./chat/KapiChatList";
 import { KapiChatThread } from "./chat/KapiChatThread";
 import { KapiComposer } from "./chat/KapiComposer";
 import { KapiFileItem, KapiFileList } from "./display/KapiFileItem";
@@ -758,6 +759,11 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
         Hoy
       </KapiChatDivider>,
       "kapi-chatdiv"
+    ],
+    [
+      "KapiChatList",
+      <KapiChatList key="x" {...native} items={[{ id: "a", name: "Ana" }]} />,
+      "kapi-chatlist"
     ],
     [
       "KapiChatThread",

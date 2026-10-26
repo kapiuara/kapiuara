@@ -241,3 +241,94 @@
     border-color: var(--kapi-border);
   }
 }
+
+/* ---------- KapiChatList ---------- */
+.kapi {
+  .kapi-chatlist {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+    min-width: 0;
+  }
+  /* `min-width: 0` en cada contenedor flex de la cadena: sin él el contenido no encoge y el ellipsis nunca actúa. */
+  .kapi-chatlist__item {
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-6);
+    width: 100%;
+    min-width: 0;
+    padding: var(--kapi-space-4) var(--kapi-space-6);
+    border: 0;
+    border-radius: var(--kapi-radius-ctl-sm);
+    background: transparent;
+    color: var(--kapi-ink-2);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+    transition: background var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .kapi-chatlist__item:hover:not(:disabled) {
+    background: var(--kapi-soft);
+  }
+  /* Mismo tratamiento del activo que `KapiPanelItem`: fondo lavanda y tinta primaria. */
+  .kapi-chatlist__item--on,
+  .kapi-chatlist__item--on:hover:not(:disabled) {
+    background: var(--kapi-primary-soft);
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-chatlist__item:focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-chatlist__item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-chatlist__avatar {
+    display: flex;
+    flex: none;
+  }
+  .kapi-chatlist__main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+    flex: 1;
+    min-width: 0;
+  }
+  .kapi-chatlist__top,
+  .kapi-chatlist__bottom {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    min-width: 0;
+  }
+  .kapi-chatlist__name,
+  .kapi-chatlist__preview {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-chatlist__name {
+    color: var(--kapi-ink);
+    font-size: var(--kapi-fs-body);
+    font-weight: 700;
+  }
+  .kapi-chatlist__preview {
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 500;
+  }
+  .kapi-chatlist__time {
+    flex: none;
+    color: var(--kapi-muted);
+    font-size: var(--kapi-fs-xs);
+    font-weight: 600;
+  }
+  .kapi-chatlist__bottom .kapi-navbadge {
+    flex: none;
+  }
+}
