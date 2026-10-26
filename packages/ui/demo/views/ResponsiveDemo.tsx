@@ -15,6 +15,7 @@ import { KapiGrid } from "../../src/components/layout/KapiGrid";
 import { KapiStack } from "../../src/components/layout/KapiStack";
 import { KapiCluster } from "../../src/components/layout/KapiCluster";
 import { DemoPage } from "./DemoPage";
+import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 import { DemoCard } from "./DemoCard";
 import "./ResponsiveDemo.css";
 
@@ -59,7 +60,16 @@ const COLUMNS: KapiTableColumn<Enrollment>[] = [
 ];
 
 /** Demo de responsividad: el contenido reacciona al ancho del marco (container queries), no de la ventana. */
+type Tab = "contenedor" | "ventana";
+
+const TABS: KapiTabItem<Tab>[] = [
+  { id: "contenedor", label: "Por contenedor" },
+  { id: "ventana", label: "Ventana y táctil" }
+];
+
 export const ResponsiveDemo = () => {
+  // El control de ancho queda FUERA de las pestañas: todo lo de abajo depende de él.
+  const [tab, setTab] = useState<Tab>("contenedor");
   const [width, setWidth] = useState<WidthKey>("mobile");
   const windowIsMobile = useMediaQuery(SHELL_MOBILE_QUERY);
   const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
@@ -147,93 +157,101 @@ export const ResponsiveDemo = () => {
         </KapiStack>
       </DemoCard>
 
-      <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
-        <KapiStack gap={12}>
-          <p className="rd-note">
-            Mismo marco: <code>KapiPageHeader</code> (bajo 560px las acciones bajan),{" "}
-            <code>KapiGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
-            <code>KapiCard responsive</code> (bajo 360px apila header y pie).
-          </p>
-          <div className="rd-stage">
-            <div className="rd-frame rd-cq" style={current?.px ? { maxWidth: current.px } : undefined}>
-              <KapiPageHeader
-                title="Inscripciones 2027"
-                subtitle="Resumen del ciclo lectivo"
-                sticky={false}
-                collapseOnScroll={false}
-                actions={
-                  <>
-                    <KapiButton>Exportar</KapiButton>
-                    <KapiButton variant="primary" icon={<Plus size={16} />}>
-                      Nueva inscripción
-                    </KapiButton>
-                  </>
-                }
-              />
-              <KapiGrid responsive cols={4}>
-                {["Medicina", "Derecho", "Arquitectura", "Ingeniería"].map((carrera) => (
-                  <KapiCard
-                    key={carrera}
-                    responsive
-                    title={carrera}
-                    actions={<KapiBadge variant="success">Abierta</KapiBadge>}
-                    footer={
-                      <>
-                        <KapiButton size="sm">Ver</KapiButton>
-                        <KapiButton size="sm" variant="primary">
-                          Inscribir
-                        </KapiButton>
-                      </>
-                    }
-                  >
-                    <span className="rd-note">Cupo 120 · 86 inscriptos</span>
-                  </KapiCard>
-                ))}
-              </KapiGrid>
+      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Qué mide el responsive" />
+      {tab === "contenedor" && (
+        <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
+          <KapiStack gap={12}>
+            <p className="rd-note">
+              Mismo marco: <code>KapiPageHeader</code> (bajo 560px las acciones bajan),{" "}
+              <code>KapiGrid responsive</code> con 4 columnas (2 bajo 768px, 1 bajo 480px) y{" "}
+              <code>KapiCard responsive</code> (bajo 360px apila header y pie).
+            </p>
+            <div className="rd-stage">
+              <div className="rd-frame rd-cq" style={current?.px ? { maxWidth: current.px } : undefined}>
+                <KapiPageHeader
+                  title="Inscripciones 2027"
+                  subtitle="Resumen del ciclo lectivo"
+                  sticky={false}
+                  collapseOnScroll={false}
+                  actions={
+                    <>
+                      <KapiButton>Exportar</KapiButton>
+                      <KapiButton variant="primary" icon={<Plus size={16} />}>
+                        Nueva inscripción
+                      </KapiButton>
+                    </>
+                  }
+                />
+                <KapiGrid responsive cols={4}>
+                  {["Medicina", "Derecho", "Arquitectura", "Ingeniería"].map((carrera) => (
+                    <KapiCard
+                      key={carrera}
+                      responsive
+                      title={carrera}
+                      actions={<KapiBadge variant="success">Abierta</KapiBadge>}
+                      footer={
+                        <>
+                          <KapiButton size="sm">Ver</KapiButton>
+                          <KapiButton size="sm" variant="primary">
+                            Inscribir
+                          </KapiButton>
+                        </>
+                      }
+                    >
+                      <span className="rd-note">Cupo 120 · 86 inscriptos</span>
+                    </KapiCard>
+                  ))}
+                </KapiGrid>
+              </div>
             </div>
-          </div>
-        </KapiStack>
-      </DemoCard>
+          </KapiStack>
+        </DemoCard>
+      )}
 
-      <DemoCard title="Hook useMediaQuery (ventana)">
-        <p className="rd-note">
-          Este indicador mide la <strong>ventana</strong> del navegador, es independiente del marco de arriba.
-        </p>
-        <p>
-          <code>{SHELL_MOBILE_QUERY}</code>{" "}
-          <KapiBadge variant={windowIsMobile ? "warning" : "success"}>
-            {windowIsMobile ? "Ventana en modo móvil" : "Ventana en modo escritorio"}
-          </KapiBadge>
-        </p>
-      </DemoCard>
+      {tab === "ventana" && (
+        <>
+          <DemoCard title="Hook useMediaQuery (ventana)">
+            <p className="rd-note">
+              Este indicador mide la <strong>ventana</strong> del navegador, es independiente del marco de
+              arriba.
+            </p>
+            <p>
+              <code>{SHELL_MOBILE_QUERY}</code>{" "}
+              <KapiBadge variant={windowIsMobile ? "warning" : "success"}>
+                {windowIsMobile ? "Ventana en modo móvil" : "Ventana en modo escritorio"}
+              </KapiBadge>
+            </p>
+          </DemoCard>
 
-      <DemoCard title="Táctil (pointer: coarse)">
-        <p className="rd-note">
-          Con dedo los objetivos llegan a 44px (<code>--kapi-tap</code>): los controles crecen y los íconos
-          chicos (quitar tag, cerrar, acciones de fila) suman un área invisible sin cambiar su tamaño visual.
-          Probalo con la emulación táctil de DevTools.
-        </p>
-        <p>
-          <code>{COARSE_POINTER_QUERY}</code>{" "}
-          <KapiBadge variant={coarsePointer ? "warning" : "success"}>
-            {coarsePointer ? "Puntero grueso (táctil)" : "Puntero fino (mouse)"}
-          </KapiBadge>
-        </p>
-        <KapiCluster gap={10} align="center">
-          <KapiButton size="sm">Botón sm</KapiButton>
-          <KapiButton variant="primary">Botón md</KapiButton>
-          <KapiSwitch
-            aria-label="Notificaciones"
-            checked={notify}
-            onChange={(e) => setNotify(e.target.checked)}
-          />
-          {tags.map((t) => (
-            <KapiTag key={t} onRemove={() => setTags((prev) => prev.filter((x) => x !== t))}>
-              {t}
-            </KapiTag>
-          ))}
-        </KapiCluster>
-      </DemoCard>
+          <DemoCard title="Táctil (pointer: coarse)">
+            <p className="rd-note">
+              Con dedo los objetivos llegan a 44px (<code>--kapi-tap</code>): los controles crecen y los
+              íconos chicos (quitar tag, cerrar, acciones de fila) suman un área invisible sin cambiar su
+              tamaño visual. Probalo con la emulación táctil de DevTools.
+            </p>
+            <p>
+              <code>{COARSE_POINTER_QUERY}</code>{" "}
+              <KapiBadge variant={coarsePointer ? "warning" : "success"}>
+                {coarsePointer ? "Puntero grueso (táctil)" : "Puntero fino (mouse)"}
+              </KapiBadge>
+            </p>
+            <KapiCluster gap={10} align="center">
+              <KapiButton size="sm">Botón sm</KapiButton>
+              <KapiButton variant="primary">Botón md</KapiButton>
+              <KapiSwitch
+                aria-label="Notificaciones"
+                checked={notify}
+                onChange={(e) => setNotify(e.target.checked)}
+              />
+              {tags.map((t) => (
+                <KapiTag key={t} onRemove={() => setTags((prev) => prev.filter((x) => x !== t))}>
+                  {t}
+                </KapiTag>
+              ))}
+            </KapiCluster>
+          </DemoCard>
+        </>
+      )}
     </DemoPage>
   );
 };

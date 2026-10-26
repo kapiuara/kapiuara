@@ -30,6 +30,7 @@ import { KapiIconTile } from "../../src/components/display/KapiIconTile";
 import { KapiAvatarGroup } from "../../src/components/display/KapiAvatarGroup";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
+import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 
 const TONES: KapiStatTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
 
@@ -99,96 +100,128 @@ const DEMO_CSV = new Blob(["legajo;nombre;nota\n1001;Ana Pérez;9\n1002;Bruno D�
   type: "text/csv"
 });
 
-export const DisplayDemo = () => (
-  <DemoPage
-    title="Display"
-    subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
-  >
-    <DemoCard title="KapiStat">
-      <div className="kapi-statgrid">
-        <KapiStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
-        <KapiStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
-        <KapiStat label="Bajas" value="12" note="Último mes" tone="danger" />
-        <KapiStat label="Sin nota" value="—" />
-      </div>
-    </DemoCard>
+type DisplayTab = "stat" | "timeline" | "archivos";
 
-    <DemoCard title="KapiStat · tonos">
-      <div className="kapi-statgrid">
-        {TONES.map((t) => (
-          <KapiStat key={t} label={t} value="128" note="Nota secundaria" tone={t} />
-        ))}
-      </div>
-    </DemoCard>
+const DISPLAY_TABS: KapiTabItem<DisplayTab>[] = [
+  { id: "stat", label: "Stat e íconos" },
+  { id: "timeline", label: "Timeline" },
+  { id: "archivos", label: "Visor de archivos" }
+];
 
-    <DemoCard title="KapiIconTile · sólido y suave">
-      <div style={{ display: "grid", gap: 16 }}>
-        {[false, true].map((soft) => (
-          <div
-            key={String(soft)}
-            style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}
-          >
-            {TONES.map((t) => {
-              const Icon = TILE_ICONS[t];
-              return <KapiIconTile key={t} tone={t} soft={soft} icon={<Icon />} />;
-            })}
-          </div>
-        ))}
-        <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
-          <KapiIconTile size="sm" icon={<Users />} />
-          <KapiIconTile size="md" icon={<Users />} />
-          <KapiIconTile size="lg" icon={<Users />} />
-          <KapiIconTile size={72} tone="success" icon={<GraduationCap />} />
-        </div>
-      </div>
-    </DemoCard>
+export const DisplayDemo = () => {
+  // Ocho cards de tres familias distintas: sin pestañas eran 2,6 pantallas de scroll.
+  const [tab, setTab] = useState<DisplayTab>("stat");
 
-    <DemoCard title="KapiAvatarGroup">
-      <div style={{ display: "grid", gap: 16 }}>
-        <KapiAvatarGroup items={PEOPLE.slice(0, 3)} size="sm" />
-        <KapiAvatarGroup items={PEOPLE} />
-        <KapiAvatarGroup items={PEOPLE} max={3} size="lg" />
-        <KapiAvatarGroup items={PEOPLE} max={2} size={44} />
-      </div>
-    </DemoCard>
+  return (
+    <DemoPage
+      title="Display"
+      subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
+    >
+      <KapiTabs tabs={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
+      {tab === "stat" && (
+        <>
+          <DemoCard title="KapiStat">
+            <div className="kapi-statgrid">
+              <KapiStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
+              <KapiStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
+              <KapiStat label="Bajas" value="12" note="Último mes" tone="danger" />
+              <KapiStat label="Sin nota" value="—" />
+            </div>
+          </DemoCard>
 
-    <DemoCard title="KapiTimeline">
-      <div style={{ maxWidth: 480 }}>
-        <KapiTimeline items={HISTORIAL} />
-      </div>
-    </DemoCard>
+          <DemoCard title="KapiStat · tonos">
+            <div className="kapi-statgrid">
+              {TONES.map((t) => (
+                <KapiStat key={t} label={t} value="128" note="Nota secundaria" tone={t} />
+              ))}
+            </div>
+          </DemoCard>
 
-    <DemoCard title="KapiTimeline · mínimo (sin fecha ni tono) y con nodos">
-      <div style={{ maxWidth: 480 }}>
-        <KapiTimeline
-          items={[
-            { text: "Solo texto" },
-            {
-              text: (
-                <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
-                  <KapiAvatar name="Ana Pérez" size="sm" /> Ana asignó el trámite{" "}
-                  <KapiBadge size="sm">Nuevo</KapiBadge>
-                </span>
-              ),
-              date: "Hoy"
-            }
-          ]}
-        />
-      </div>
-    </DemoCard>
+          <DemoCard title="KapiIconTile · sólido y suave">
+            <div style={{ display: "grid", gap: 16 }}>
+              {[false, true].map((soft) => (
+                <div
+                  key={String(soft)}
+                  style={{ display: "flex", flexWrap: "wrap", gap: 14, alignItems: "center" }}
+                >
+                  {TONES.map((t) => {
+                    const Icon = TILE_ICONS[t];
+                    return <KapiIconTile key={t} tone={t} soft={soft} icon={<Icon />} />;
+                  })}
+                </div>
+              ))}
+              <div style={{ display: "flex", gap: 14, alignItems: "center" }}>
+                <KapiIconTile size="sm" icon={<Users />} />
+                <KapiIconTile size="md" icon={<Users />} />
+                <KapiIconTile size="lg" icon={<Users />} />
+                <KapiIconTile size={72} tone="success" icon={<GraduationCap />} />
+              </div>
+            </div>
+          </DemoCard>
 
-    <DemoCard title="KapiFileViewer · PDF desde un Blob">
-      <KapiFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
-    </DemoCard>
+          <DemoCard title="KapiAvatarGroup">
+            <div style={{ display: "grid", gap: 16 }}>
+              <KapiAvatarGroup items={PEOPLE.slice(0, 3)} size="sm" />
+              <KapiAvatarGroup items={PEOPLE} />
+              <KapiAvatarGroup items={PEOPLE} max={3} size="lg" />
+              <KapiAvatarGroup items={PEOPLE} max={2} size={44} />
+            </div>
+          </DemoCard>
+        </>
+      )}
 
-    <DemoCard title="KapiFileViewer · imagen y archivo no visualizable">
-      <div style={{ display: "grid", gap: 16, gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))" }}>
-        <KapiFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
-        <KapiFileViewer src={DEMO_CSV} fileName="notas.csv" />
-      </div>
-    </DemoCard>
-  </DemoPage>
-);
+      {tab === "timeline" && (
+        <>
+          <DemoCard title="KapiTimeline">
+            <div style={{ maxWidth: 480 }}>
+              <KapiTimeline items={HISTORIAL} />
+            </div>
+          </DemoCard>
+
+          <DemoCard title="KapiTimeline · mínimo (sin fecha ni tono) y con nodos">
+            <div style={{ maxWidth: 480 }}>
+              <KapiTimeline
+                items={[
+                  { text: "Solo texto" },
+                  {
+                    text: (
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                        <KapiAvatar name="Ana Pérez" size="sm" /> Ana asignó el trámite{" "}
+                        <KapiBadge size="sm">Nuevo</KapiBadge>
+                      </span>
+                    ),
+                    date: "Hoy"
+                  }
+                ]}
+              />
+            </div>
+          </DemoCard>
+        </>
+      )}
+
+      {tab === "archivos" && (
+        <>
+          <DemoCard title="KapiFileViewer · PDF desde un Blob">
+            <KapiFileViewer src={DEMO_PDF} fileName="constancia.pdf" height="320px" />
+          </DemoCard>
+
+          <DemoCard title="KapiFileViewer · imagen y archivo no visualizable">
+            <div
+              style={{
+                display: "grid",
+                gap: 16,
+                gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))"
+              }}
+            >
+              <KapiFileViewer src={DEMO_IMAGE} fileName="credencial.svg" title="Credencial de ejemplo" />
+              <KapiFileViewer src={DEMO_CSV} fileName="notas.csv" />
+            </div>
+          </DemoCard>
+        </>
+      )}
+    </DemoPage>
+  );
+};
 
 /** Hora de referencia fija de las fechas relativas: el demo y sus capturas no cambian con el reloj. */
 const THREAD_NOW = new Date("2026-10-21T12:00:00Z");
