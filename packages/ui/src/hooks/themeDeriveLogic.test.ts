@@ -1,0 +1,213 @@
+import { tokens, tokensDark, type KapiTokenName } from "@kapiuara/tokens";
+import { describe, expect, it } from "vitest";
+import { contrastRatio, parseColor, relativeLuminance, type KapiRgbColor } from "./colorLogic";
+import { deriveTheme, type KapiCustomTheme } from "./themeDeriveLogic";
+
+const c = (input: string | undefined): KapiRgbColor => {
+  const color = parseColor(input ?? "");
+  if (!color) throw new Error(`unparseable: ${input}`);
+  return color;
+};
+
+/* The twelve tokens tokens.css already derives from --kapi-primary with color-mix(). */
+const DERIVED_BY_CSS: KapiTokenName[] = [
+  "--kapi-primary-ink",
+  "--kapi-primary-soft",
+  "--kapi-primary-bg",
+  "--kapi-primary-border",
+  "--kapi-shadow-primary",
+  "--kapi-shadow-primary-hover",
+  "--kapi-shadow-fab",
+  "--kapi-shadow-fab-main",
+  "--kapi-shadow-shape",
+  "--kapi-ring",
+  "--kapi-ring-success",
+  "--kapi-ring-danger"
+];
+
+const RAMP = ["--kapi-ink-2", "--kapi-ink-3", "--kapi-muted", "--kapi-muted-2"] as const;
+const SURFACES = ["--kapi-bg", "--kapi-card", "--kapi-surface", "--kapi-soft", "--kapi-tab"] as const;
+
+const BASES = ["light", "dark"] as const;
+const resolvedBase = (base: "light" | "dark"): Record<string, string> =>
+  base === "dark" ? { ...tokens, ...tokensDark } : { ...tokens };
+
+const full = (base: "light" | "dark"): KapiCustomTheme => ({
+  base,
+  colors: {
+    bg: resolvedBase(base)["--kapi-bg"],
+    card: resolvedBase(base)["--kapi-card"],
+    line: resolvedBase(base)["--kapi-line"],
+    primary: resolvedBase(base)["--kapi-primary"],
+    ink: resolvedBase(base)["--kapi-ink"],
+    success: resolvedBase(base)["--kapi-success"],
+    info: resolvedBase(base)["--kapi-info"],
+    warning: resolvedBase(base)["--kapi-warning"],
+    danger: resolvedBase(base)["--kapi-danger"]
+  }
+});
+
+describe("deriveTheme contra tokens.css", () => {
+  it("el tuple de los doce derivados por CSS existe de verdad en tokens.css", () => {
+    for (const name of DERIVED_BY_CSS) expect(tokens, name).toHaveProperty([name]);
+  });
+
+  for (const base of BASES) {
+    it(`(${base}) no emite ningún nombre que tokens.css no declare`, () => {
+      const names = Object.keys(deriveTheme(full(base)));
+      expect(names.filter((n) => !(n in tokens))).toEqual([]);
+    });
+
+    it(`(${base}) no emite ninguno de los doce que ya derivan solos en CSS`, () => {
+      const names = Object.keys(
+        deriveTheme({ ...full(base), colors: { ...full(base).colors, font: "serif" } })
+      );
+      expect(names.filter((n) => DERIVED_BY_CSS.includes(n as KapiTokenName))).toEqual([]);
+    });
+  }
+
+  it("los defaults escritos en el módulo coinciden con tokens.css (claro y oscuro)", () => {
+    // Spelling out the ten colors from tokens.css must change nothing but the echoed base values.
+    for (const base of BASES) {
+      const implicit = deriveTheme({ base, colors: {} });
+      const explicit = deriveTheme(full(base));
+      const echoed = Object.keys(full(base).colors).map((key) => `--kapi-${key}`);
+      const derivedOnly = Object.fromEntries(
+        Object.entries(explicit).filter(([name]) => !echoed.includes(name))
+      );
+      expect(implicit, base).toEqual(derivedOnly);
+      for (const name of echoed)
+        expect(explicit[name as KapiTokenName], `${base} ${name}`).toBe(resolvedBase(base)[name]);
+    }
+  });
+});
+
+describe("deriveTheme no reproduce el tema claro del repo (decisión fijada)", () => {
+  it("el tema claro del repo está hecho a mano: derivar sus propios diez colores da otra rampa", () => {
+    // If this ever fails, someone calibrated the ratios to imitate the hand-tuned theme. Don't:
+    // that theme is manual on purpose (see tokens.css and the design notes in odd/tasks).
+    const derived = deriveTheme(full("light"));
+    const handTuned = RAMP.filter((name) => derived[name] === tokens[name]);
+    expect(handTuned).toEqual([]);
+    expect(derived["--kapi-surface"]).not.toBe(tokens["--kapi-surface"]);
+  });
+});
+
+describe("rampa de tinta", () => {
+  const lightest = (theme: Partial<Record<KapiTokenName, string>>): KapiRgbColor =>
+    SURFACES.map((n) => c(theme[n])).reduce((a, b) => (relativeLuminance(b) > relativeLuminance(a) ? b : a));
+
+  const themes: [string, KapiCustomTheme][] = [
+    ["claro por defecto", full("light")],
+    ["oscuro por defecto", full("dark")],
+    [
+      "oscuro con fondo casi negro y tinta tenue",
+      { base: "dark", colors: { bg: "#000000", card: "#0b0b0b", ink: "#bdbdbd" } }
+    ],
+    [
+      "claro con tinta gris medio",
+      { base: "light", colors: { bg: "#ffffff", card: "#ffffff", ink: "#595959" } }
+    ],
+    [
+      "claro cálido",
+      { base: "light", colors: { bg: "#fbf3e4", card: "#fffaf0", line: "#eadfc8", ink: "#3b2f1e" } }
+    ]
+  ];
+
+  for (const [label, theme] of themes) {
+    it(`pasa 4.5:1 sobre la superficie más luminosa: ${label}`, () => {
+      const derived = deriveTheme(theme);
+      const top = lightest(derived);
+      for (const name of RAMP) expect(contrastRatio(c(derived[name]), top), name).toBeGreaterThanOrEqual(4.5);
+    });
+
+    it(`pasa 4.5:1 sobre todas las superficies con texto: ${label}`, () => {
+      const derived = deriveTheme(theme);
+      for (const surface of SURFACES) {
+        for (const name of RAMP) {
+          expect(
+            contrastRatio(c(derived[name]), c(derived[surface])),
+            `${name} sobre ${surface}`
+          ).toBeGreaterThanOrEqual(4.5);
+        }
+      }
+    });
+  }
+
+  it("cada escalón queda igual o más cerca del fondo que el anterior", () => {
+    const derived = deriveTheme(full("light"));
+    const bg = c(derived["--kapi-bg"]);
+    const ratios = ["--kapi-ink-2", "--kapi-ink-3", "--kapi-muted", "--kapi-muted-2"].map((n) =>
+      contrastRatio(c(derived[n as KapiTokenName]), bg)
+    );
+    for (let i = 1; i < ratios.length; i++) expect(ratios[i]).toBeLessThanOrEqual(ratios[i - 1] as number);
+  });
+
+  it("si la tinta ya no llega a 4.5:1, la rampa no inventa nada mejor: queda en la tinta", () => {
+    const derived = deriveTheme({
+      base: "light",
+      colors: { bg: "#ffffff", card: "#ffffff", ink: "#aaaaaa" }
+    });
+    for (const name of RAMP) expect(derived[name]).toBe("#aaaaaa");
+  });
+});
+
+describe("pares -fg", () => {
+  it("el -fg es el de mayor contraste sobre su color sólido (amarillo no lleva blanco)", () => {
+    const derived = deriveTheme({
+      base: "light",
+      colors: { primary: "#ffeb3b", warning: "#ffc107", danger: "#b02240" }
+    });
+    expect(derived["--kapi-primary-fg"]).toBe("#0f0d17");
+    expect(derived["--kapi-warning-fg"]).toBe("#0f0d17");
+    expect(derived["--kapi-danger-fg"]).toBe("#ffffff");
+  });
+
+  it("todos los -fg superan 4.5:1 sobre su color sólido en los temas por defecto", () => {
+    for (const base of BASES) {
+      const theme = full(base);
+      const derived = deriveTheme(theme);
+      for (const [fg, solid] of [
+        ["--kapi-primary-fg", theme.colors.primary],
+        ["--kapi-success-fg", theme.colors.success],
+        ["--kapi-info-fg", theme.colors.info],
+        ["--kapi-warning-fg", theme.colors.warning],
+        ["--kapi-danger-fg", theme.colors.danger],
+        ["--kapi-neutral-fg", derived["--kapi-neutral"]]
+      ] as const) {
+        expect(contrastRatio(c(derived[fg]), c(solid)), `${base} ${fg}`).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  });
+});
+
+describe("entradas", () => {
+  it("devuelve en minúscula #rrggbb los colores que el usuario fijó, y sólo esos", () => {
+    const derived = deriveTheme({ base: "light", colors: { primary: "#ABC", danger: "rgb(255, 0, 0)" } });
+    expect(derived["--kapi-primary"]).toBe("#aabbcc");
+    expect(derived["--kapi-danger"]).toBe("#ff0000");
+    expect(derived["--kapi-bg"]).toBeUndefined();
+    expect(derived["--kapi-ink"]).toBeUndefined();
+  });
+
+  it("un color que no se entiende se trata como no fijado, sin tirar", () => {
+    const bad = deriveTheme({ base: "light", colors: { bg: "papayawhip", ink: "" } });
+    expect(bad).toEqual(deriveTheme({ base: "light", colors: {} }));
+    expect(bad["--kapi-bg"]).toBeUndefined();
+  });
+
+  it("pasa la fuente tal cual y no la emite si viene vacía", () => {
+    expect(deriveTheme({ base: "light", colors: { font: "  Georgia, serif " } })["--kapi-font"]).toBe(
+      "Georgia, serif"
+    );
+    expect(deriveTheme({ base: "light", colors: { font: "  " } })["--kapi-font"]).toBeUndefined();
+  });
+
+  it("el tooltip y los scrims siguen a la base", () => {
+    const light = deriveTheme(full("light"));
+    const dark = deriveTheme(full("dark"));
+    expect(light["--kapi-tip-bg"]).toBe("#342f4a");
+    expect(dark["--kapi-scrim"]).toBe("rgba(0, 0, 0, 0.55)");
+    expect(light["--kapi-scrim"]).toMatch(/^rgba\(\d+, \d+, \d+, 0\.42\)$/);
+  });
+});

@@ -243,7 +243,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (172)
+  // Helpers y lógica pura (173)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -281,6 +281,7 @@ const PUBLIC_RUNTIME_API = [
   "csvCell",
   "ctxPanelClasses",
   "cuitCheckDigit",
+  "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
   "dividerClasses",
@@ -473,7 +474,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (351)
+  // Tipos y componentes con prefijo Kapi (353)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -575,6 +576,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCuitInputLabels",
   "KapiCuitInputProps",
   "KapiCurrencyInputProps",
+  "KapiCustomTheme",
   "KapiDatePickerMode",
   "KapiDatePickerProps",
   "KapiDateRange",
@@ -789,6 +791,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTextareaFieldProps",
   "KapiTextareaProps",
   "KapiTheme",
+  "KapiThemeColors",
   "KapiThemePreference",
   "KapiThemeState",
   "KapiThemeStateOptions",
