@@ -1,8 +1,12 @@
 import { createContext, useContext, useId, useMemo, type HTMLAttributes, type ReactNode } from "react";
-import { AlertTriangle, CheckCircle2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
 import { fieldIds, type KapiFieldContextValue } from "./fieldLogic";
 
-export type KapiFieldStatus = "ok" | "err";
+/**
+ * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
+ * inválido, porque pintarlo en rojo antes de saber el resultado le miente a quien lo está usando.
+ */
+export type KapiFieldStatus = "ok" | "err" | "pending";
 export type { KapiFieldContextValue };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
@@ -17,7 +21,11 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   help?: ReactNode | undefined;
   /** `id` del texto de ayuda. Opcional: sin él se deriva del id del control. */
   helpId?: string | undefined;
-  /** Estado de validación: pinta la ayuda y le pone ícono; con `err` el control queda `aria-invalid`. */
+  /**
+   * Estado de validación: pinta la ayuda y le pone ícono. Con `err` el control queda `aria-invalid`
+   * y la ayuda interrumpe (`role="alert"`); con `pending` queda `aria-busy` y la ayuda se anuncia
+   * sin interrumpir (`aria-live="polite"`), que es lo que corresponde cuando todavía no pasó nada.
+   */
   status?: KapiFieldStatus | undefined;
   /** El control del campo (input, select…); recibe `id`, `aria-describedby` y estado del contexto. */
   children: ReactNode;
@@ -60,7 +68,8 @@ export const KapiField = ({
       labelId: label != null ? labelId : undefined,
       helpId,
       required,
-      invalid: status === "err"
+      invalid: status === "err",
+      busy: status === "pending"
     }),
     [controlId, labelId, label, helpId, required, status]
   );
@@ -76,9 +85,15 @@ export const KapiField = ({
         )}
         {children}
         {hasHelp ? (
-          <span id={helpId} className={helpClasses(status)} role={status === "err" ? "alert" : undefined}>
+          <span
+            id={helpId}
+            className={helpClasses(status)}
+            role={status === "err" ? "alert" : undefined}
+            aria-live={status === "pending" ? "polite" : undefined}
+          >
             {status === "ok" && <CheckCircle2 size={13} strokeWidth={2.2} />}
             {status === "err" && <AlertTriangle size={13} strokeWidth={2.2} />}
+            {status === "pending" && <LoaderCircle size={13} strokeWidth={2.2} className="kapi-spinner" />}
             {help}
           </span>
         ) : null}

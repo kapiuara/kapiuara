@@ -7,6 +7,8 @@ export type KapiFieldContextValue = {
   helpId?: string | undefined;
   required: boolean;
   invalid: boolean;
+  /** El campo está esperando una validación asíncrona: ocupado, pero todavía no inválido. */
+  busy: boolean;
 };
 
 /** Suma ids para `aria-describedby`/`aria-labelledby`: sin vacíos ni repetidos; `undefined` si no queda ninguno. */
@@ -47,6 +49,7 @@ export const fieldControlProps = (
     describedBy?: string | undefined;
     invalid?: boolean | undefined;
     required?: boolean | undefined;
+    busy?: boolean | undefined;
     labelable?: boolean | undefined;
     ariaLabel?: string | undefined;
   }
@@ -55,6 +58,7 @@ export const fieldControlProps = (
   "aria-describedby": joinIds(ctx?.helpId, own.describedBy),
   "aria-invalid": (own.invalid ?? ctx?.invalid) ? (true as const) : undefined,
   "aria-required": (own.required ?? ctx?.required) ? (true as const) : undefined,
+  "aria-busy": (own.busy ?? ctx?.busy) ? (true as const) : undefined,
   "aria-labelledby": own.labelable === false && !own.ariaLabel ? ctx?.labelId : undefined
 });
 
@@ -70,6 +74,7 @@ export const nativeFieldProps = (
     describedBy?: string | undefined;
     invalid?: boolean | undefined;
     required?: boolean | undefined;
+    busy?: boolean | undefined;
     ariaInvalid?: AriaAttributes["aria-invalid"] | undefined;
     ariaRequired?: AriaAttributes["aria-required"] | undefined;
     takeId?: boolean | undefined;
@@ -79,13 +84,15 @@ export const nativeFieldProps = (
     id: own.id,
     describedBy: own.describedBy,
     invalid: own.invalid,
-    required: own.required
+    required: own.required,
+    busy: own.busy
   });
   return {
     id: own.takeId === false ? own.id : base.id,
     "aria-describedby": base["aria-describedby"],
     "aria-invalid": own.ariaInvalid ?? base["aria-invalid"],
-    "aria-required": own.ariaRequired ?? base["aria-required"]
+    "aria-required": own.ariaRequired ?? base["aria-required"],
+    "aria-busy": base["aria-busy"]
   };
 };
 

@@ -1848,6 +1848,10 @@
   .kapi-help--err {
     color: var(--kapi-danger);
   }
+  /* Pendiente: apagado a propósito. No es un resultado todavía, así que no compite con `ok`/`err`. */
+  .kapi-help--pending {
+    color: var(--kapi-muted);
+  }
   .kapi-check {
     display: inline-flex;
     align-items: center;
