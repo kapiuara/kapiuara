@@ -14,6 +14,7 @@ import { PortalPanel } from "./PortalPanel";
 import { PortalView } from "./PortalView";
 import { DetailPanel, ListPanel } from "./ScreenPanels";
 import type { ScreenCtx } from "./screenCtx";
+import { renderChat } from "./chat";
 import { renderTramites } from "./tramites";
 
 export type ScreenRender = { panel: ReactNode; content: ReactNode; overlays: ReactNode };
@@ -37,6 +38,8 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
   if (section === "docente") {
     return { panel: <DocentePanel ctx={ctx} />, content: <DocenteView ctx={ctx} />, overlays };
   }
+  const chat = renderChat(section, ctx);
+  if (chat) return { ...chat, overlays };
   const tramites = renderTramites(section, param, ctx);
   if (tramites) return { ...tramites, overlays };
   if (section === "persona") {

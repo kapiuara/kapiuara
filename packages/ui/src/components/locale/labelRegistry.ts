@@ -50,6 +50,7 @@ import type { KapiMessageBubbleLabels } from "../chat/KapiMessageBubble";
 import type { KapiChatListLabels } from "../chat/KapiChatList";
 import type { KapiChatThreadLabels } from "../chat/KapiChatThread";
 import type { KapiComposerLabels } from "../chat/KapiComposer";
+import type { KapiTypingIndicatorLabels } from "../chat/KapiTypingIndicator";
 import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 
 /**
@@ -110,6 +111,7 @@ export interface KapiLabelRegistry {
   toast: KapiToastLabels;
   tour: KapiTourLabels;
   tree: KapiTreeLabels;
+  typingIndicator: KapiTypingIndicatorLabels;
   unsavedBar: KapiUnsavedBarLabels;
   unsavedGuard: UnsavedGuardLabels;
   wizard: KapiWizardLabels;

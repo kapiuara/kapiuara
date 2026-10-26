@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupChatMessages, shouldFollowBottom, type KapiChatMessage } from "./chatLogic";
+import { groupChatMessages, shouldFollowBottom, typingText, type KapiChatMessage } from "./chatLogic";
 
 const ME = "me";
 const at = (iso: string) => new Date(iso);
@@ -107,5 +107,42 @@ describe("shouldFollowBottom", () => {
     expect(shouldFollowBottom({ atBottom: true, outgoing: true })).toBe(true);
     expect(shouldFollowBottom({ atBottom: false, outgoing: false })).toBe(false);
     expect(shouldFollowBottom({ atBottom: false, outgoing: true })).toBe(true);
+  });
+});
+
+describe("typingText", () => {
+  const labels = {
+    one: "{name} está escribiendo…",
+    many: "{count} personas están escribiendo…",
+    someone: "Alguien está escribiendo…"
+  };
+
+  it("sin nombres (vacío o ausente) no hay texto", () => {
+    expect(typingText([], labels)).toBeNull();
+    expect(typingText(undefined, labels)).toBeNull();
+  });
+
+  it("una persona: reemplaza {name} con el nombre recortado", () => {
+    expect(typingText(["Lucía"], labels)).toBe("Lucía está escribiendo…");
+    expect(typingText(["  Lucía  "], labels)).toBe("Lucía está escribiendo…");
+  });
+
+  it("una persona sin nombre (vacío o sólo espacios): alguien", () => {
+    expect(typingText([""], labels)).toBe("Alguien está escribiendo…");
+    expect(typingText(["   "], labels)).toBe("Alguien está escribiendo…");
+  });
+
+  it("varias personas: reemplaza {count} con la cantidad", () => {
+    expect(typingText(["Lucía", "Martín"], labels)).toBe("2 personas están escribiendo…");
+    expect(typingText(["Lucía", "Martín", "Ana", ""], labels)).toBe("4 personas están escribiendo…");
+  });
+
+  it("reemplaza todas las apariciones y no interpreta `$` del nombre", () => {
+    expect(typingText(["$& Ana"], { ...labels, one: "{name} / {name}" })).toBe("$& Ana / $& Ana");
+    expect(typingText(["a", "b"], { ...labels, many: "{count}+{count}" })).toBe("2+2");
+  });
+
+  it("textos propios sin marcador se devuelven tal cual", () => {
+    expect(typingText(["Ana"], { ...labels, one: "Escribiendo" })).toBe("Escribiendo");
   });
 });
