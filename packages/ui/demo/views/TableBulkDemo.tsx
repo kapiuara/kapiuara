@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
+import { KapiSelect } from "../../src/components/inputs/KapiSelect";
+import { kapiToast } from "../../src/components/feedback/toastStore";
 import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -35,6 +37,21 @@ const COLUMNS: KapiTableColumn<Person>[] = [
 ];
 
 type Placement = "top" | "bottom";
+
+/**
+ * Catálogo que en una app real vive en el servidor. La acción masiva necesita elegir de acá, así
+ * que el select de la barra carga sus opciones igual que cualquier otro: no hace falta nada nuevo
+ * de la librería, porque `bulkActions` recibe cualquier contenido.
+ */
+const buscarCarreras = async (query: string, { signal }: { signal: AbortSignal }) => {
+  await new Promise((r) => setTimeout(r, 400));
+  if (signal.aborted) return [];
+  const q = query.trim().toLowerCase();
+  return CAREERS.filter((c) => !q || c.toLowerCase().includes(q)).map((c) => ({
+    value: c,
+    label: c
+  }));
+};
 
 export const TableBulkDemo = () => {
   const [selected, setSelected] = useState<number[]>([]);
@@ -71,14 +88,20 @@ export const TableBulkDemo = () => {
               >
                 Exportar
               </KapiButton>
-              <KapiButton
-                onClick={() => {
-                  window.alert(`Cambiar estado de ${ids.length} filas: ${ids.join(", ")}`);
+              {/* Un select asíncrono DENTRO de la barra: elegir el destino de la acción masiva
+                  pidiendo el catálogo al servidor. Es el mismo `loadOptions` de siempre. */}
+              <KapiSelect
+                value={null}
+                onChange={(carrera) => {
+                  if (!carrera) return;
+                  kapiToast.success(`Pasé ${ids.length} alumnos a ${carrera}`);
                   clear();
                 }}
-              >
-                Cambiar estado
-              </KapiButton>
+                loadOptions={buscarCarreras}
+                placeholder="Mover a la carrera…"
+                size="sm"
+                aria-label="Carrera destino de la selección"
+              />
               <KapiButton
                 variant="danger"
                 onClick={() => {
