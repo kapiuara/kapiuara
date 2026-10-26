@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
-import { exceedsDragThreshold, isDoubleRightClick, isInteractiveTarget } from "./rightClick";
+import { exceedsDragThreshold, isDoubleRightClick, isInteractiveTarget, scrollableAxes } from "./rightClick";
 
 export type UseDragScrollOptions = {
   /** Se dispara con DOBLE click derecho (sin arrastrar): abrir un menú custom ahí. */
@@ -29,6 +29,8 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
     let startY = 0;
     let sl = 0;
     let st = 0;
+    // Ejes que scrollean, medidos una vez al apretar (getComputedStyle es caro en cada mousemove).
+    let axes = { x: false, y: false };
     let lastMenu = 0;
 
     const onDown = (e: MouseEvent) => {
@@ -41,6 +43,7 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
       startY = e.pageY;
       sl = el.scrollLeft;
       st = el.scrollTop;
+      axes = scrollableAxes(el);
     };
     const onMove = (e: MouseEvent) => {
       if (!down) return;
@@ -52,8 +55,9 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
       }
       if (moved) {
         e.preventDefault();
-        el.scrollLeft = sl - dx;
-        el.scrollTop = st - dy;
+        // Sólo los ejes que scrollean: `overflow-x: hidden` no impide asignar `scrollLeft`, y el autor dijo no.
+        if (axes.x) el.scrollLeft = sl - dx;
+        if (axes.y) el.scrollTop = st - dy;
       }
     };
     const onUp = () => {

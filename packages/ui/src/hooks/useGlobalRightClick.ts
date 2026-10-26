@@ -4,6 +4,7 @@ import {
   findScrollableAncestor,
   isDoubleRightClick,
   isInteractiveTarget,
+  scrollableAxes,
   shouldInterceptContextMenu
 } from "./rightClick";
 
@@ -36,6 +37,8 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
     let startY = 0;
     let sl = 0;
     let st = 0;
+    // Ejes que scrollean, medidos una vez al apretar (getComputedStyle es caro en cada mousemove).
+    let axes = { x: false, y: false };
     let lastPointerType: string | null = null;
 
     const onPointerDown = (e: PointerEvent) => {
@@ -52,6 +55,7 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
       startY = e.pageY;
       sl = target.scrollLeft;
       st = target.scrollTop;
+      axes = scrollableAxes(target);
     };
     const onMove = (e: MouseEvent) => {
       if (!down || !target) return;
@@ -63,8 +67,9 @@ export const useGlobalRightClick = ({ onMenu, enabled = true }: UseGlobalRightCl
       }
       if (moved) {
         e.preventDefault();
-        target.scrollLeft = sl - dx;
-        target.scrollTop = st - dy;
+        // Sólo los ejes que scrollean: `overflow-x: hidden` no impide asignar `scrollLeft`, y el autor dijo no.
+        if (axes.x) target.scrollLeft = sl - dx;
+        if (axes.y) target.scrollTop = st - dy;
       }
     };
     const onUp = () => {
