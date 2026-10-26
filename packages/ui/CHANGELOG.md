@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Agregado: `reloadKey` para volver a pedir lo que el componente cargó solo
+
+`KapiSelect` y `KapiFacetedSearch` suman `reloadKey`. Cambiarlo tira el resultado cacheado y vuelve
+a pedir:
+
+```tsx
+// Alguien creó una carrera: que el select la traiga sin desmontarlo.
+<KapiSelect loadOptions={buscarCarreras} reloadKey={version} />
+```
+
+Hace falta **sólo** para lo que cargó `loadOptions`, porque ese estado vive adentro del componente y
+el consumidor no lo puede alcanzar: hasta ahora la única forma de refrescarlo era desmontarlo.
+
+**Lo que el consumidor ya tiene no lo necesita.** Las filas de una tabla, las opciones estáticas o
+los datos de un stat se refrescan pasando props nuevas; de volver a pedirlos se encarga la capa de
+datos de la app (RTK Query, React Query), no el design system.
+
+Un re-render con la misma clave **no** vuelve a pedir: se compara con `Object.is`, así que sólo un
+valor distinto invalida.
+
 ### Agregado: una faceta puede traer sus valores del servidor
 
 `KapiFacet` suma `loadOptions`, con la misma forma que `KapiSelect`:

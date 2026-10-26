@@ -80,6 +80,13 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Espera tras la última tecla antes de llamar a `loadOptions` de la faceta, en ms. @default 300 */
   loadDelay?: number;
   /**
+   * Cambiar este valor tira el resultado cacheado y vuelve a pedir. Es la única forma de refrescar
+   * lo que cargó `loadOptions`, porque ese estado vive adentro del componente y el consumidor no
+   * lo puede alcanzar. Los datos que el consumidor YA tiene (filas, opciones estáticas) se
+   * refrescan pasando props nuevas: para eso no hace falta esto.
+   */
+  reloadKey?: unknown;
+  /**
    * Con esta prop, la barra muestra "Limpiar todo" mientras haya algún chip; al tocarlo se llama una
    * sola vez (la pantalla vacía sus filtros de una, sin quitar chip por chip).
    */
@@ -101,6 +108,7 @@ export function KapiFacetedSearch({
   onText,
   onClearAll,
   loadDelay = 300,
+  reloadKey,
   labels,
   className,
   onMouseDown,
@@ -119,6 +127,14 @@ export function KapiFacetedSearch({
   const [active, setActive] = useState(-1);
   const [loaded, setLoaded] = useState<AsyncFacetResult | null>(null);
   const [sequencer] = useState(createLoadSequencer);
+  /* Un `reloadKey` nuevo invalida lo cargado y el efecto de carga vuelve a pedir. */
+  const lastReload = useRef(reloadKey);
+  useEffect(() => {
+    if (Object.is(lastReload.current, reloadKey)) return;
+    lastReload.current = reloadKey;
+    sequencer.cancel();
+    setLoaded(null);
+  }, [reloadKey, sequencer]);
 
   const query = input.trim();
   const needsLoad = typeof pending?.loadOptions === "function";
