@@ -31,5 +31,5 @@ export const readCatalogRoutes = (source = readFileSync(CATALOG_FILE, "utf8")): 
 export const READY_TEXT: Readonly<Record<string, string>> = {
   "pantallas/personas": "Marcos Díaz",
   // Vista cargada bajo demanda (chunk propio): se espera a la tabla de props.
-  "referencia/props": "Por defecto"
+  "fundamentos/props": "Por defecto"
 };
