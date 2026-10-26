@@ -91,10 +91,14 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
 ## Flujo de trabajo
 
 - **Gate:** `pnpm check` (desde `kapi/` o por paquete) = typecheck + lint + format:check + test en los tres paquetes (`@kapiuara/tokens` testea su generador y el gate de deriva del espejo TS). Cada paquete tiene su `eslint.config.js`, `.prettierrc.json` y `.prettierignore` (copiados de `@kapiuara/ui`, mismas versiones de devDeps: el lockfile no suma paquetes). Debe quedar verde antes de cerrar.
-  - **El `check` de `@kapiuara/ui` construye `@kapiuara/tokens` primero, y es obligatorio.** Desde
+  - **El `check` y el `build:demo` de `@kapiuara/ui` construyen `@kapiuara/tokens` primero, y es
+    obligatorio.** Desde
     que `ui` importa `KapiTokenName` desde TypeScript (antes sólo consumía el CSS por `@import`,
     que resuelve Vite), su typecheck y sus tests necesitan el `dist` del paquete de tokens, porque
-    los `exports` de `@kapiuara/tokens` apuntan sólo ahí. En una máquina con un `dist` viejo el
+    los `exports` de `@kapiuara/tokens` apuntan sólo ahí. Lo mismo vale para `build:demo`, desde que
+    el demo importa `tokens`/`tokensDark` como **valor** para los defaults del editor de temas: el
+    job `visual` del CI construye el demo dentro de un contenedor limpio donde nadie corrió `check`,
+    así que sin esto fallaría sólo ahí. En una máquina con un `dist` viejo el
     gate pasa **en falso**: pasó, y CI lo cachó con `TS2307: Cannot find module '@kapiuara/tokens'`
     porque `ci.yml` corre `pnpm check` antes de `pnpm build`. Para reproducir esa falla local hay
     que borrar `packages/tokens/dist` y correr el gate; si el `check` de `ui` no construyera tokens,
