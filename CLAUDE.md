@@ -91,6 +91,14 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
 ## Flujo de trabajo
 
 - **Gate:** `pnpm check` (desde `kapi/` o por paquete) = typecheck + lint + format:check + test en los tres paquetes (`@kapiuara/tokens` testea su generador y el gate de deriva del espejo TS). Cada paquete tiene su `eslint.config.js`, `.prettierrc.json` y `.prettierignore` (copiados de `@kapiuara/ui`, mismas versiones de devDeps: el lockfile no suma paquetes). Debe quedar verde antes de cerrar.
+  - **El `check` de `@kapiuara/ui` construye `@kapiuara/tokens` primero, y es obligatorio.** Desde
+    que `ui` importa `KapiTokenName` desde TypeScript (antes sólo consumía el CSS por `@import`,
+    que resuelve Vite), su typecheck y sus tests necesitan el `dist` del paquete de tokens, porque
+    los `exports` de `@kapiuara/tokens` apuntan sólo ahí. En una máquina con un `dist` viejo el
+    gate pasa **en falso**: pasó, y CI lo cachó con `TS2307: Cannot find module '@kapiuara/tokens'`
+    porque `ci.yml` corre `pnpm check` antes de `pnpm build`. Para reproducir esa falla local hay
+    que borrar `packages/tokens/dist` y correr el gate; si el `check` de `ui` no construyera tokens,
+    volvería a fallar.
 - **Dos workflows, una corrida por cambio:** `ci.yml` con `pull_request` (cubre el PR) y `push` **acotado a `main`** (cubre el merge), y `release.yml` sólo al empujar un tag `ui-vX.Y.Z` (ver "Decisiones"). El `push` estaba sin filtros y disparaba en toda rama, así que una rama con PR corría el pipeline completo dos veces, job `visual` de Docker incluido; y como `push` sin filtros incluye tags, un tag de release arrancaba además este workflow entero en paralelo al release. Contrapartida asumida: una rama **sin** PR ya no tiene CI; acá todo entra por PR, y para probar una rama suelta se abre el PR en draft.
 - **CI:** `.github/workflows/ci.yml` corre en cada push y PR: `pnpm install --frozen-lockfile` + `pnpm check` + `pnpm build` + `pnpm --filter @kapiuara/ui build:demo` (un catálogo roto no mergea); sube `packages/ui/dist-demo` como artefacto `demo` (14 días, sin Pages: el repo es privado). Un segundo job, `visual`, corre la regresión visual dentro de la imagen de Playwright. La versión de pnpm sale de `packageManager` del `package.json` raíz.
 - **Tests del demo:** `vitest` incluye `demo/**/*.test.tsx`; las pantallas de ejemplo (p. ej. Trámites, `demo/views/screens/tramites/tramites.test.tsx`) se recorren clic a clic, así un flujo roto del demo pone `pnpm check` en rojo. Sus datos son deterministas (fecha fija, sin `Date.now()` ni azar en lo que se dibuja) para la regresión visual.

@@ -243,7 +243,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (165)
+  // Helpers y lógica pura (174)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -263,6 +263,7 @@ const PUBLIC_RUNTIME_API = [
   "canSubmitComment",
   "cardClasses",
   "checkCardClasses",
+  "checkThemeContrast",
   "chipAriaLabel",
   "chipText",
   "circleDash",
@@ -273,6 +274,7 @@ const PUBLIC_RUNTIME_API = [
   "colorIndexFrom",
   "compareSortValues",
   "computePagination",
+  "contrastRatio",
   "countdownBreakdown",
   "createDialogStore",
   "createOnlineStore",
@@ -280,6 +282,7 @@ const PUBLIC_RUNTIME_API = [
   "csvCell",
   "ctxPanelClasses",
   "cuitCheckDigit",
+  "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
   "dividerClasses",
@@ -309,6 +312,7 @@ const PUBLIC_RUNTIME_API = [
   "formatDni",
   "formatDuration",
   "formatFileSize",
+  "formatHex",
   "formatPercent",
   "formatRelativeTime",
   "groupChatMessages",
@@ -333,6 +337,7 @@ const PUBLIC_RUNTIME_API = [
   "localizedCalendarLabels",
   "matchesQuery",
   "maxScroll",
+  "mixColors",
   "monthTitle",
   "navBadgeA11yText",
   "navBadgeView",
@@ -351,6 +356,7 @@ const PUBLIC_RUNTIME_API = [
   "pageTarget",
   "paginateRows",
   "panelGroupClasses",
+  "parseColor",
   "parseCurrency",
   "parseDateRangeValue",
   "parseStored",
@@ -361,7 +367,9 @@ const PUBLIC_RUNTIME_API = [
   "rafThrottle",
   "ratingClasses",
   "readOnline",
+  "readableForeground",
   "rectCenter",
+  "relativeLuminance",
   "remainingMs",
   "removeRecentEntry",
   "resizeColumn",
@@ -467,7 +475,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (349)
+  // Tipos y componentes con prefijo Kapi (355)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -569,6 +577,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCuitInputLabels",
   "KapiCuitInputProps",
   "KapiCurrencyInputProps",
+  "KapiCustomTheme",
   "KapiDatePickerMode",
   "KapiDatePickerProps",
   "KapiDateRange",
@@ -712,6 +721,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRatingSize",
   "KapiRecentEntry",
   "KapiResolvedSteps",
+  "KapiRgbColor",
   "KapiScrollAreaLabels",
   "KapiScrollAreaProps",
   "KapiScrollAxis",
@@ -782,6 +792,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTextareaFieldProps",
   "KapiTextareaProps",
   "KapiTheme",
+  "KapiThemeColors",
+  "KapiThemeContrastFailure",
+  "KapiThemeContrastOptions",
   "KapiThemePreference",
   "KapiThemeState",
   "KapiThemeStateOptions",

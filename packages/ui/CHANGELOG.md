@@ -4,6 +4,22 @@
 
 ### Agregado
 
+- `checkThemeContrast(tokens, { threshold })` recibe un mapa de tokens ya resuelto y devuelve los pares de texto
+  sobre fondo que no llegan al umbral (4.5:1 por defecto), cada uno con su razón medida, del peor al mejor. Es lo
+  que permite avisar que una paleta propia es ilegible: la regresión de accesibilidad de CI sólo cubre los dos
+  temas que entrega el repo. Salta los pares con tokens ausentes o que no son un color plano (`color-mix()`,
+  `var()`). Tipos nuevos: `KapiThemeContrastFailure` y `KapiThemeContrastOptions`.
+- `deriveTheme({ base, colors })` calcula, a partir de hasta diez valores (`bg`, `card`, `line`, `primary`, `ink`,
+  `success`, `info`, `warning`, `danger` y `font`), el mapa de overrides de tokens de un tema propio: superficies,
+  rampa de tinta, `-bg`/`-border`/`-fg` de los cuatro estados y del neutro, `--kapi-primary-fg`, tooltip y scrims.
+  Un color que falta o no se entiende cae al del tema base para el cálculo, pero lo derivado se emite por familia, sólo si el usuario fijó alguna de sus entradas (fijar sólo el primario da `--kapi-primary` y `--kapi-primary-fg`, nada más), para no pisar los valores afinados a mano. La rampa de tinta se frena por contraste: nunca baja
+  de 4.5:1 contra las superficies con texto. No emite los doce tokens que ya derivan solos del primario por
+  `color-mix()` ni toca sombras, radios, espaciado o tipografía, y **no reproduce** el tema claro del repo, que
+  está hecho a mano. `tokens.css` no cambia. Tipos nuevos: `KapiCustomTheme` y `KapiThemeColors`.
+- Matemática de color pura, sin DOM y sin dependencias, para validar paletas propias: `parseColor` (hex de 3, 6 y
+  8 dígitos, `rgb()` y `rgba()`; devuelve `null` si no entiende), `relativeLuminance` y `contrastRatio` (WCAG
+  2.1), `mixColors` (mezcla en sRGB), `readableForeground` (el candidato de mayor contraste) y `formatHex`.
+  Tipo nuevo: `KapiRgbColor`. Es la base de los temas personalizables.
 - `KapiFacetedSearch` puede dejar elegir **cómo comparar** antes del valor, de forma opcional. `KapiFacet`
   acepta `operators` (`KapiFacetOperator`: `eq`, `ne`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`,
   `lt`, `lte`); con dos o más, el menú suma el paso de elegir la comparación, y con una sola o ninguna no

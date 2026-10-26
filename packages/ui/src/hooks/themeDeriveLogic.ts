@@ -1,0 +1,231 @@
+// Derives a complete set of token overrides from ten base values (`deriveTheme`). Pure: no DOM,
+// no runtime dependency. `@kapiuara/tokens` is a devDependency, so it is only imported as a TYPE
+// (erased at compile time); every token name below is spelled out, and a test closes the drift
+// against `tokens.css`.
+//
+// What it does NOT emit, on purpose:
+//  - the twelve tokens `tokens.css` already derives from `--kapi-primary` with `color-mix()`
+//    (`-primary-ink`, `-primary-soft`, `-primary-bg`, `-primary-border`, five tinted shadows and
+//    three focus rings): overriding `--kapi-primary` inline recolors them for free;
+//  - shadows, z-index, radii, spacing and typography: they come from the base theme, already tuned.
+//
+// It does NOT reproduce the repo's own light theme. That one is hand-tuned (the ink ramp drifts in
+// hue and its band is narrow by design); `deriveTheme` aims at "coherent and readable", not at
+// imitating a manual adjustment. Do not calibrate the ratios to match it.
+import type { KapiTokenName } from "@kapiuara/tokens";
+import {
+  contrastRatio,
+  formatHex,
+  mixColors,
+  parseColor,
+  readableForeground,
+  type KapiRgbColor
+} from "./colorLogic";
+
+/** The base colors a custom theme sets; everything else is derived from them. */
+export type KapiThemeColors = {
+  /** Page background (`--kapi-bg`). */
+  bg?: string | undefined;
+  /** Card and raised-surface background (`--kapi-card`). */
+  card?: string | undefined;
+  /** Hairlines and dividers' base (`--kapi-line`). */
+  line?: string | undefined;
+  /** Brand color (`--kapi-primary`). */
+  primary?: string | undefined;
+  /** Main text color (`--kapi-ink`). */
+  ink?: string | undefined;
+  /** Success state color (`--kapi-success`). */
+  success?: string | undefined;
+  /** Informational state color (`--kapi-info`). */
+  info?: string | undefined;
+  /** Warning state color (`--kapi-warning`). */
+  warning?: string | undefined;
+  /** Danger state color (`--kapi-danger`). */
+  danger?: string | undefined;
+  /** Font stack, passed through as-is (`--kapi-font`). */
+  font?: string | undefined;
+};
+
+/** A user theme: which built-in theme it stands on, and the base values it overrides. */
+export type KapiCustomTheme = {
+  /** The built-in theme that supplies everything not derived, and the defaults for unset colors. */
+  base: "light" | "dark";
+  /** The base values; an unset or unparseable color falls back to the base theme's own. */
+  colors: KapiThemeColors;
+};
+
+type ColorKey = Exclude<keyof KapiThemeColors, "font">;
+type Resolved = Record<ColorKey, string>;
+
+/* The ten defaults, copied from `tokens.css`. A test compares them with `@kapiuara/tokens`. */
+const BASE_COLORS: Record<"light" | "dark", Resolved> = {
+  light: {
+    bg: "#f4f2fb",
+    card: "#ffffff",
+    line: "#ece8f7",
+    primary: "#5457e0",
+    ink: "#342f4a",
+    success: "#137a44",
+    info: "#1b649f",
+    warning: "#9a580b",
+    danger: "#b02240"
+  },
+  dark: {
+    bg: "#14121d",
+    card: "#1e1b2b",
+    line: "#322d45",
+    primary: "#8487f2",
+    ink: "#ece9f7",
+    success: "#4ec98a",
+    info: "#6bb6ef",
+    warning: "#e0a44e",
+    danger: "#f06a8a"
+  }
+};
+
+const COLOR_KEYS = Object.keys(BASE_COLORS.light) as ColorKey[];
+
+/** Minimum contrast the ink ramp keeps against every surface that carries text. */
+const INK_RAMP_MIN_CONTRAST = 4.5;
+
+/* How far each step of the ink ramp travels from `ink` toward `bg`, in percent of `bg`. The cap by
+   contrast can only reduce these. */
+const INK_RAMP_STEPS = {
+  "--kapi-ink-2": 12,
+  "--kapi-ink-3": 22,
+  "--kapi-muted": 28,
+  "--kapi-muted-2": 32
+} as const;
+
+const WHITE: KapiRgbColor = { r: 255, g: 255, b: 255, a: 1 };
+const BLACK: KapiRgbColor = { r: 0, g: 0, b: 0, a: 1 };
+const NEAR_BLACK: KapiRgbColor = { r: 15, g: 13, b: 23, a: 1 };
+const FG_CANDIDATES: readonly [KapiRgbColor, ...KapiRgbColor[]] = [WHITE, NEAR_BLACK];
+
+const SEMANTIC = ["success", "info", "warning", "danger"] as const;
+
+const opaque = (color: KapiRgbColor): KapiRgbColor => ({ ...color, a: 1 });
+
+/** Walks `ink` toward `bg` as far as `requested` percent, stopping early where any surface would
+ * fall under the minimum contrast. If `ink` itself is already under it, returns `ink`. */
+const toward = (
+  ink: KapiRgbColor,
+  bg: KapiRgbColor,
+  requested: number,
+  surfaces: KapiRgbColor[]
+): KapiRgbColor => {
+  for (let pct = requested; pct > 0; pct--) {
+    const candidate = mixColors(bg, ink, pct);
+    if (surfaces.every((s) => contrastRatio(candidate, s) >= INK_RAMP_MIN_CONTRAST)) return candidate;
+  }
+  return ink;
+};
+
+const rgba = (color: KapiRgbColor, alpha: number): string =>
+  `rgba(${Math.round(color.r)}, ${Math.round(color.g)}, ${Math.round(color.b)}, ${alpha})`;
+
+/**
+ * Derives the override map for a user theme. Colors that are unset or can't be parsed fall back
+ * to the base theme's for the math; alpha is ignored (colors are treated as opaque). The values
+ * the user set are echoed back as tokens.
+ *
+ * Derived tokens are emitted PER FAMILY, only when an input they depend on was actually set,
+ * because emitting more overwrites hand-tuned values the user never asked to change (setting just
+ * the accent must touch nothing but `--kapi-primary`, as `accent` does today):
+ *  - surfaces (`surface`, `soft`, `border`, `divider`, `tab`, `sk-base`, `sk-shine`): `bg`, `card` or `line`;
+ *  - ink ramp (`ink-2`, `ink-3`, `muted`, `muted-2`) and neutral (`neutral` + `-bg`/`-border`/`-fg`, which
+ *    follow `muted-2`): `ink`, or any surface input (the contrast cap depends on the surfaces);
+ *  - each state (`success`/`info`/`warning`/`danger` with `-bg`, `-border`, `-fg`): that state's color;
+ *  - `--kapi-primary-fg`: `primary`;
+ *  - tooltip (`tip-bg`, `tip-fg`): `ink`; scrims (`scrim*`, `edge-shade`): `ink` on a light base (on a dark
+ *    base they are neutral black and equal the base theme's, so they are never emitted).
+ *
+ * The ink ramp is capped by contrast: each step lightens toward the background, but stops where
+ * it would drop under 4.5:1 against any surface that carries text. That cap is what makes a user
+ * theme safe to ship.
+ */
+export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<KapiTokenName, string>> => {
+  const defaults = BASE_COLORS[theme.base];
+  const dark = theme.base === "dark";
+  const out: Partial<Record<KapiTokenName, string>> = {};
+
+  const color = {} as Record<ColorKey, KapiRgbColor>;
+  const set = new Set<ColorKey>();
+  for (const key of COLOR_KEYS) {
+    const parsed = theme.colors[key] === undefined ? null : parseColor(theme.colors[key] as string);
+    if (parsed) {
+      set.add(key);
+      out[`--kapi-${key}` as KapiTokenName] = formatHex(parsed);
+    }
+    color[key] = opaque(parsed ?? (parseColor(defaults[key]) as KapiRgbColor));
+  }
+  const font = theme.colors.font?.trim();
+  if (font) out["--kapi-font"] = font;
+
+  const { bg, card, line, ink } = color;
+  const hex = (c: KapiRgbColor): string => formatHex(c);
+  const surfacesSet = set.has("bg") || set.has("card") || set.has("line");
+  const rampSet = surfacesSet || set.has("ink");
+
+  // Surfaces.
+  const surface = mixColors(bg, card, 60);
+  const soft = mixColors(bg, card, 30);
+  const border = mixColors(line, ink, 92);
+  const tab = mixColors(bg, ink, 96);
+  if (surfacesSet) {
+    out["--kapi-surface"] = hex(surface);
+    out["--kapi-soft"] = hex(soft);
+    out["--kapi-border"] = hex(border);
+    out["--kapi-divider"] = hex(mixColors(line, card, 50));
+    out["--kapi-tab"] = hex(tab);
+    out["--kapi-sk-base"] = hex(mixColors(bg, ink, 94));
+    out["--kapi-sk-shine"] = hex(dark ? border : mixColors(card, bg, 50));
+  }
+
+  // Ink ramp, capped against every surface that carries text.
+  const textSurfaces = [bg, card, surface, soft, tab];
+  const ramp = {} as Record<keyof typeof INK_RAMP_STEPS, KapiRgbColor>;
+  for (const [name, pct] of Object.entries(INK_RAMP_STEPS) as [keyof typeof INK_RAMP_STEPS, number][]) {
+    ramp[name] = toward(ink, bg, pct, textSurfaces);
+    if (rampSet) out[name] = hex(ramp[name]);
+  }
+
+  // Foreground of the solid brand color.
+  if (set.has("primary")) out["--kapi-primary-fg"] = hex(readableForeground(color.primary, FG_CANDIDATES));
+
+  // Semantic families: tinted background, border and the ink that sits on the SOLID color.
+  const families: [string, KapiRgbColor][] = SEMANTIC.filter((name) => set.has(name)).map((name) => [
+    name,
+    color[name]
+  ]);
+  if (rampSet) families.push(["neutral", ramp["--kapi-muted-2"]]);
+  for (const [name, solid] of families) {
+    out[`--kapi-${name}-bg` as KapiTokenName] = hex(mixColors(solid, card, dark ? 16 : 12));
+    out[`--kapi-${name}-border` as KapiTokenName] = hex(mixColors(solid, card, dark ? 35 : 28));
+    out[`--kapi-${name}-fg` as KapiTokenName] = hex(readableForeground(solid, FG_CANDIDATES));
+  }
+  if (rampSet) out["--kapi-neutral"] = hex(ramp["--kapi-muted-2"]);
+
+  // Tooltip: the inverted surface is the ink itself.
+  if (set.has("ink")) {
+    out["--kapi-tip-bg"] = hex(ink);
+    out["--kapi-tip-fg"] = hex(readableForeground(ink, FG_CANDIDATES));
+  }
+
+  // Scrims: a darkened ink on light themes, neutral black on dark ones.
+  const scrim = dark ? BLACK : mixColors(ink, BLACK, 60);
+  const alphas = dark
+    ? { base: 0.55, soft: 0.3, tour: 0.65, drawer: 0.55, cmdk: 0.55, strong: 0.7, edge: 0.35 }
+    : { base: 0.42, soft: 0.2, tour: 0.55, drawer: 0.45, cmdk: 0.36, strong: 0.6, edge: 0.06 };
+  if (set.has("ink") && !dark) {
+    out["--kapi-scrim"] = rgba(scrim, alphas.base);
+    out["--kapi-scrim-soft"] = rgba(scrim, alphas.soft);
+    out["--kapi-scrim-tour"] = rgba(scrim, alphas.tour);
+    out["--kapi-scrim-drawer"] = rgba(scrim, alphas.drawer);
+    out["--kapi-scrim-cmdk"] = rgba(scrim, alphas.cmdk);
+    out["--kapi-scrim-strong"] = rgba(scrim, alphas.strong);
+    out["--kapi-edge-shade"] = rgba(scrim, alphas.edge);
+  }
+
+  return out;
+};

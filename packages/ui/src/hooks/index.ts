@@ -95,6 +95,16 @@ export {
 export type { KapiFileKind } from "./downloadLogic";
 export { formatDate, formatDayLabel, formatRelativeTime, isoDateTime } from "./dateFormat";
 
+export {
+  contrastRatio,
+  formatHex,
+  mixColors,
+  parseColor,
+  readableForeground,
+  relativeLuminance
+} from "./colorLogic";
+export type { KapiRgbColor } from "./colorLogic";
+
 export { useScrollEdges } from "./useScrollEdges";
 export type { UseScrollEdgesOptions, UseScrollEdgesResult } from "./useScrollEdges";
 export {
@@ -112,3 +122,8 @@ export type {
   ScrollEdges as KapiScrollEdges,
   ScrollMetrics as KapiScrollMetrics
 } from "./scrollEdgesLogic";
+
+export { deriveTheme } from "./themeDeriveLogic";
+export type { KapiCustomTheme, KapiThemeColors } from "./themeDeriveLogic";
+export { checkThemeContrast } from "./themeContrastLogic";
+export type { KapiThemeContrastFailure, KapiThemeContrastOptions } from "./themeContrastLogic";
