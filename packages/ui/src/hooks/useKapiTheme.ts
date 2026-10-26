@@ -9,6 +9,14 @@ import {
 } from "react";
 import { useMediaQuery } from "./useMediaQuery";
 import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
+import { deriveTheme, type KapiThemeColors } from "./themeDeriveLogic";
+import {
+  mergeThemeColors,
+  NO_THEME_COLORS,
+  parseStoredThemeColors,
+  sanitizeThemeColors,
+  serializeThemeColors
+} from "./themeColorsLogic";
 
 // Theming. El tema vive como data-theme en la raíz .kapi (scopeado,
 // no toca el theming de la app host). Claro/oscuro + acento + fuente, persistidos
@@ -23,14 +31,15 @@ export type KapiFontKey = "nunito" | "roboto" | "system";
 export type KapiMotion = "auto" | "reduced";
 
 /** Preferencias del tema que se guardan. */
-export type KapiThemeStorageName = "theme" | "accent" | "font" | "motion";
+export type KapiThemeStorageName = "theme" | "accent" | "font" | "motion" | "customTheme";
 
 /** Claves de localStorage del tema para un namespace (default `kapi` → `kapi:theme`…). */
 export const themeStorageKeys = (namespace?: string): Record<KapiThemeStorageName, string> => ({
   theme: storageKey(namespace, "theme"),
   accent: storageKey(namespace, "accent"),
   font: storageKey(namespace, "font"),
-  motion: storageKey(namespace, "motion")
+  motion: storageKey(namespace, "motion"),
+  customTheme: storageKey(namespace, "customTheme")
 });
 
 /** Claves viejas (sin namespace): se migran a las nuevas en la primera lectura y se borran. */
@@ -38,7 +47,9 @@ export const LEGACY_THEME_KEYS: Record<KapiThemeStorageName, string> = {
   theme: "v2_theme",
   accent: "v2_accent",
   font: "v2_font",
-  motion: "v2_motion"
+  motion: "v2_motion",
+  // Never existed before the namespace; kept only to satisfy the record's shape.
+  customTheme: "v2_customTheme"
 };
 
 /* Claves del namespace por defecto (mismos nombres de siempre; antes valían `v2_*`). */
@@ -61,6 +72,8 @@ export type KapiThemeState = {
   preference: KapiThemePreference;
   /** Color de acento (hex) o "" para el primario por defecto. */
   accent: string;
+  /** Colores que fijó la persona (se aplican sobre el tema de marca y el acento); `{}` si no hay. */
+  customTheme: KapiThemeColors;
   font: KapiFontKey;
   /** Preferencia de movimiento del usuario (independiente del `prefers-reduced-motion` del SO). */
   motion: KapiMotion;
@@ -71,6 +84,8 @@ export type KapiThemeState = {
   /** Alterna sobre el tema que se ve y lo deja fijo. */
   toggle: () => void;
   setAccent: (hex?: string | null) => void;
+  /** Fija los colores propios (reemplaza los anteriores); `null` o `{}` los borra. */
+  setCustomTheme: (colors?: KapiThemeColors | null) => void;
   setFont: (f: KapiFontKey) => void;
   setMotion: (m: KapiMotion) => void;
   /** Alterna entre `auto` y `reduced`. */
@@ -124,23 +139,36 @@ export const toggledPreference = (shown: KapiTheme): KapiTheme => (shown === "da
 export const isFontKey = (v: string): v is KapiFontKey => v in FONTS;
 export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "reduced";
 
-/** Style de la raíz .kapi derivado del estado (fuente + acento como tokens). */
-export const themeRootStyle = (state: Pick<KapiThemeState, "font" | "accent">): CSSProperties =>
+/**
+ * Style de la raíz .kapi derivado del estado. Los colores se apilan de menor a mayor prioridad:
+ * `brand` (la identidad del producto), el acento y `customTheme` (lo que fijó la persona); todo
+ * pasa por `deriveTheme` sobre la base `theme` (claro si falta). Sin colores sólo sale `--kapi-font`.
+ * Un `font` dentro de los colores gana sobre el `font` elegido del selector.
+ */
+export const themeRootStyle = (
+  state: Pick<KapiThemeState, "font" | "accent"> & Partial<Pick<KapiThemeState, "theme" | "customTheme">>,
+  brand?: KapiThemeColors
+): CSSProperties =>
   ({
     "--kapi-font": FONTS[state.font] ?? FONTS.nunito,
-    ...(state.accent ? { "--kapi-primary": state.accent } : {})
+    ...deriveTheme({
+      base: state.theme ?? "light",
+      colors: mergeThemeColors(brand, state.accent ? { primary: state.accent } : null, state.customTheme)
+    })
   }) as CSSProperties;
 
 export const KapiThemeContext = createContext<KapiThemeState>({
   theme: "light",
   preference: "light",
   accent: "",
+  customTheme: NO_THEME_COLORS,
   font: "nunito",
   motion: "auto",
   setTheme: () => {},
   setPreference: () => {},
   toggle: () => {},
   setAccent: () => {},
+  setCustomTheme: () => {},
   setFont: () => {},
   setMotion: () => {},
   toggleMotion: () => {}
@@ -161,6 +189,9 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
   const systemDark = useMediaQuery(DARK_SCHEME_QUERY);
   const theme = resolveTheme(preference, systemDark);
   const [accent, setAccentState] = useState<string>(() => readThemeValue(namespace, "accent", ""));
+  const [customTheme, setCustomThemeState] = useState<KapiThemeColors>(() =>
+    parseStoredThemeColors(readThemeValue(namespace, "customTheme", ""))
+  );
   const [font, setFontState] = useState<KapiFontKey>(() => {
     const v = readThemeValue(namespace, "font", "nunito");
     return isFontKey(v) ? v : "nunito";
@@ -177,6 +208,7 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
     setLoadedNamespace(namespace);
     setPreference(readThemePreference(namespace));
     setAccentState(readThemeValue(namespace, "accent", ""));
+    setCustomThemeState(parseStoredThemeColors(readThemeValue(namespace, "customTheme", "")));
     const f = readThemeValue(namespace, "font", "nunito");
     setFontState(isFontKey(f) ? f : "nunito");
     const m = readThemeValue(namespace, "motion", "auto");
@@ -185,12 +217,17 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
 
   useEffect(() => writeStored(keys.theme, preference), [keys, preference]);
   useEffect(() => writeStored(keys.accent, accent), [keys, accent]);
+  useEffect(() => writeStored(keys.customTheme, serializeThemeColors(customTheme)), [keys, customTheme]);
   useEffect(() => writeStored(keys.font, font), [keys, font]);
   useEffect(() => writeStored(keys.motion, motion), [keys, motion]);
 
   const toggle = useCallback(() => setPreference(toggledPreference(theme)), [theme]);
   const setTheme = useCallback((t: KapiTheme) => setPreference(t), []);
   const setAccent = useCallback((hex?: string | null) => setAccentState(hex || ""), []);
+  const setCustomTheme = useCallback(
+    (colors?: KapiThemeColors | null) => setCustomThemeState(sanitizeThemeColors(colors)),
+    []
+  );
   const toggleMotion = useCallback(() => setMotionState((m) => (m === "reduced" ? "auto" : "reduced")), []);
 
   /* Memoizado: es el value de KapiThemeContext; un objeto nuevo por render re-renderizaría a
@@ -200,17 +237,31 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
       theme,
       preference,
       accent,
+      customTheme,
       font,
       motion,
       setTheme,
       setPreference,
       toggle,
       setAccent,
+      setCustomTheme,
       setFont: setFontState,
       setMotion: setMotionState,
       toggleMotion
     }),
-    [theme, preference, accent, font, motion, setTheme, toggle, setAccent, toggleMotion]
+    [
+      theme,
+      preference,
+      accent,
+      customTheme,
+      font,
+      motion,
+      setTheme,
+      toggle,
+      setAccent,
+      setCustomTheme,
+      toggleMotion
+    ]
   );
 };
 

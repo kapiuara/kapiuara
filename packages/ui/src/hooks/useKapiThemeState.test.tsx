@@ -79,7 +79,7 @@ describe("useKapiThemeState storage", () => {
       "system",
       "reduced"
     ]);
-    for (const name of ["theme", "accent", "font", "motion"]) {
+    for (const name of ["theme", "accent", "font", "motion", "customTheme"]) {
       expect(localStorage.getItem(`v2_${name}`)).toBeNull();
     }
     expect(localStorage.getItem("kapi:theme")).toBe("dark");
@@ -141,5 +141,43 @@ describe("useKapiThemeState con namespace que cambia", () => {
     expect(localStorage.getItem("b:theme")).toBe("light");
     expect(localStorage.getItem("a:theme")).toBe("dark");
     act(() => root.unmount());
+  });
+});
+
+describe("useKapiThemeState customTheme", () => {
+  it("empieza vacío y es estable entre renders", () => {
+    const probe = mountProbe();
+    probe.bump();
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
+    probe.unmount();
+  });
+
+  it("guarda el tema como JSON y lo relee", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setCustomTheme({ primary: "#0f766e", bg: "#101010" }));
+    expect(JSON.parse(localStorage.getItem("kapi:customTheme")!)).toEqual({
+      primary: "#0f766e",
+      bg: "#101010"
+    });
+    probe.unmount();
+    const again = mountProbe();
+    expect(again.seen[again.seen.length - 1]!.customTheme).toEqual({ primary: "#0f766e", bg: "#101010" });
+    again.unmount();
+  });
+
+  it("setCustomTheme(null) lo borra", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setCustomTheme({ primary: "#0f766e" }));
+    act(() => probe.seen[probe.seen.length - 1]!.setCustomTheme(null));
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
+    expect(localStorage.getItem("kapi:customTheme")).toBe("");
+    probe.unmount();
+  });
+
+  it.each(["{not json", "null", "[1]", '"x"', "42"])("ignora en silencio el JSON inválido %j", (raw) => {
+    localStorage.setItem("kapi:customTheme", raw);
+    const probe = mountProbe();
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({});
+    probe.unmount();
   });
 });

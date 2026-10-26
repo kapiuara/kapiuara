@@ -35,18 +35,48 @@ describe("validadores", () => {
 });
 
 describe("themeRootStyle", () => {
-  it("setea la fuente y omite el acento si está vacío", () => {
+  it("sin tema ni acento emite sólo la fuente (no aparecen tokens nuevos)", () => {
     expect(themeRootStyle({ font: "nunito", accent: "" })).toEqual({ "--kapi-font": FONTS.nunito });
   });
   it("resuelve la familia de Roboto", () => {
     expect(themeRootStyle({ font: "roboto", accent: "" })).toEqual({ "--kapi-font": FONTS.roboto });
     expect(FONTS.roboto).toContain("Roboto");
   });
-  it("incluye --kapi-primary cuando hay acento", () => {
-    expect(themeRootStyle({ font: "system", accent: "#ff0000" })).toEqual({
-      "--kapi-font": FONTS.system,
-      "--kapi-primary": "#ff0000"
-    });
+  it("con sólo acento emite --kapi-primary y --kapi-primary-fg, y nada más", () => {
+    const style = themeRootStyle({ font: "system", accent: "#ff0000" }) as Record<string, string>;
+    expect(Object.keys(style).sort()).toEqual(["--kapi-font", "--kapi-primary", "--kapi-primary-fg"]);
+    expect(style["--kapi-primary"]).toBe("#ff0000");
+  });
+  it("un acento claro recibe texto oscuro (antes quedaba #fff)", () => {
+    const style = themeRootStyle({ font: "nunito", accent: "#ffeb3b" }) as Record<string, string>;
+    expect(style["--kapi-primary-fg"]).not.toBe("#ffffff");
+  });
+  it("el tema de marca es la base y lo del usuario gana color por color", () => {
+    const style = themeRootStyle(
+      { font: "nunito", accent: "", customTheme: { primary: "#00ff00" } },
+      { primary: "#ff0000", danger: "#aa0000" }
+    ) as Record<string, string>;
+    expect(style["--kapi-primary"]).toBe("#00ff00");
+    expect(style["--kapi-danger"]).toBe("#aa0000");
+  });
+  it("el tema propio gana sobre el acento", () => {
+    const style = themeRootStyle({
+      font: "nunito",
+      accent: "#ff0000",
+      customTheme: { primary: "#0000ff" }
+    }) as Record<string, string>;
+    expect(style["--kapi-primary"]).toBe("#0000ff");
+  });
+  it("alternar claro/oscuro con el mismo tema cambia lo derivado", () => {
+    const base = { font: "nunito", accent: "", customTheme: { ink: "#222222" } } as const;
+    const light = themeRootStyle({ ...base, theme: "light" }) as Record<string, string>;
+    const dark = themeRootStyle({ ...base, theme: "dark" }) as Record<string, string>;
+    expect(light["--kapi-ink-2"]).not.toBe(dark["--kapi-ink-2"]);
+    expect(light["--kapi-ink"]).toBe(dark["--kapi-ink"]);
+  });
+  it("una fuente dentro del tema gana sobre la elegida", () => {
+    const style = themeRootStyle({ font: "roboto", accent: "", customTheme: { font: "Georgia, serif" } });
+    expect((style as Record<string, string>)["--kapi-font"]).toBe("Georgia, serif");
   });
 });
 
@@ -84,7 +114,8 @@ describe("claves con namespace", () => {
       theme: "kapi:theme",
       accent: "kapi:accent",
       font: "kapi:font",
-      motion: "kapi:motion"
+      motion: "kapi:motion",
+      customTheme: "kapi:customTheme"
     });
     expect(themeStorageKeys("tramites").theme).toBe("tramites:theme");
   });
