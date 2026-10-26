@@ -9,7 +9,7 @@ const DARK_ROUTES: CatalogRoute[] = [
   { group: "inputs", section: "campos" },
   { group: "data", section: "tabla" },
   { group: "overlays", section: "dialogos" },
-  { group: "feedback", section: "toasts-alertas" }
+  { group: "overlays", section: "toasts-alertas" }
 ];
 
 for (const route of ROUTES) {
@@ -23,7 +23,7 @@ for (const route of ROUTES) {
 
 for (const theme of ["light", "dark"] as const) {
   test(`${theme} · cáscara (rail + panel + contenido)`, async ({ page }) => {
-    await openRoute(page, { group: "layout", section: "shell" }, theme);
+    await openRoute(page, { group: "navigation", section: "shell" }, theme);
     await expect(page).toHaveScreenshot(`${theme}-shell.png`);
   });
 }

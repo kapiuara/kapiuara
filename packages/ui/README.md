@@ -115,7 +115,7 @@ tests DOM no pueden hacerlo porque jsdom no resuelve colores computados.
 
 ## Referencia de props
 
-El playground trae una vista **Referencia → Referencia de props** (`#/referencia/props/KapiButton`): elige un
+El playground trae una vista **Fundamentos → Referencia de props** (`#/fundamentos/props/KapiButton`): elige un
 componente y ves la tabla de sus props (nombre, tipo, si es requerida, valor por defecto y descripción) más un
 resumen de los atributos nativos que pasa al elemento.
 

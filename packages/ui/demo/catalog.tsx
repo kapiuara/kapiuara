@@ -1,10 +1,7 @@
 import type { ReactNode } from "react";
 import {
   AppWindow,
-  BookOpen,
-  LayoutGrid,
   MessageCircle,
-  MessageSquare,
   Navigation,
   Settings,
   Table2,
@@ -92,7 +89,11 @@ export const CATALOG: CatalogGroup[] = [
     id: "fundamentos",
     label: "Fundamentos",
     icon: <Type {...ICON} />,
-    sections: [{ id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> }]
+    sections: [
+      { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
+      { id: "playground", label: "Playground", render: () => <Playground /> },
+      { id: "props", label: "Referencia de props", render: () => <PropsReference /> }
+    ]
   },
   {
     id: "inputs",
@@ -124,7 +125,7 @@ export const CATALOG: CatalogGroup[] = [
   },
   {
     id: "navigation",
-    label: "Navegación",
+    label: "Estructura",
     icon: <Navigation {...ICON} />,
     sections: [
       { id: "navegacion", label: "Wizard y paneles", render: () => <NavigationDemo /> },
@@ -132,7 +133,25 @@ export const CATALOG: CatalogGroup[] = [
       { id: "pasos", label: "Pasos (circuito)", render: () => <StepsDemo /> },
       { id: "acordeon", label: "Acordeón", render: () => <AccordionDemo /> },
       { id: "arbol", label: "Árbol", render: () => <TreeDemo /> },
-      { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> }
+      { id: "panel-group", label: "Grupo de panel (plegable)", render: () => <PanelGroupDemo /> },
+      { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
+      { id: "card", label: "Card", render: () => <CardDemo /> },
+      { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
+      { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
+      { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },
+      { id: "external-nav", label: "Navegación externa", render: () => <ExternalNavDemo /> },
+      {
+        id: "primitivas",
+        label: "Primitivas (Stack, Cluster, Grid)",
+        render: () => <LayoutPrimitivesDemo />
+      },
+      { id: "responsive", label: "Responsive (mobile/tablet)", render: () => <ResponsiveDemo /> },
+      {
+        id: "header-colapsable",
+        label: "Header colapsable (scroll)",
+        render: () => <CollapsingHeaderDemo />
+      },
+      { id: "panel-derecho", label: "Panel derecho (plegable)", render: () => <RightPanelDemo /> }
     ]
   },
   {
@@ -147,14 +166,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "offcanvas-resize", label: "Offcanvas redimensionable", render: () => <OffcanvasResizeDemo /> },
       { id: "grow", label: "Animación grow-from-button", render: () => <GrowDemo /> },
       { id: "command-palette", label: "Command palette (Ctrl+K)", render: () => <CommandPaletteDemo /> },
-      { id: "popovers", label: "Dropdown, tooltip y más", render: () => <PopoversDemo /> }
-    ]
-  },
-  {
-    id: "feedback",
-    label: "Feedback",
-    icon: <MessageSquare {...ICON} />,
-    sections: [
+      { id: "popovers", label: "Dropdown, tooltip y más", render: () => <PopoversDemo /> },
       { id: "toasts-alertas", label: "Toasts y alertas", render: () => <ToastsAlertsDemo /> },
       { id: "skeleton", label: "Skeleton", render: () => <SkeletonDemo /> },
       { id: "cuenta-regresiva", label: "Cuenta regresiva", render: () => <CountdownDemo /> },
@@ -177,46 +189,6 @@ export const CATALOG: CatalogGroup[] = [
     ]
   },
   {
-    id: "layout",
-    label: "Layout",
-    icon: <LayoutGrid {...ICON} />,
-    sections: [
-      { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
-      { id: "card", label: "Card", render: () => <CardDemo /> },
-      { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
-      { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
-      { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },
-      { id: "external-nav", label: "Navegación externa", render: () => <ExternalNavDemo /> },
-      {
-        id: "primitivas",
-        label: "Primitivas (Stack, Cluster, Grid)",
-        render: () => <LayoutPrimitivesDemo />
-      },
-      { id: "responsive", label: "Responsive (mobile/tablet)", render: () => <ResponsiveDemo /> },
-      {
-        id: "header-colapsable",
-        label: "Header colapsable (scroll)",
-        render: () => <CollapsingHeaderDemo />
-      },
-      { id: "panel-derecho", label: "Panel derecho (plegable)", render: () => <RightPanelDemo /> }
-    ]
-  },
-  {
-    id: "hooks",
-    label: "Hooks / Utilidades",
-    icon: <Wrench {...ICON} />,
-    sections: [{ id: "hooks", label: "Hooks y utilidades", render: () => <HooksDemo /> }]
-  },
-  {
-    id: "referencia",
-    label: "Referencia",
-    icon: <BookOpen {...ICON} />,
-    sections: [
-      { id: "playground", label: "Playground", render: () => <Playground /> },
-      { id: "props", label: "Referencia de props", render: () => <PropsReference /> }
-    ]
-  },
-  {
     id: "chat",
     label: "Chat",
     icon: <MessageCircle {...ICON} />,
@@ -227,6 +199,12 @@ export const CATALOG: CatalogGroup[] = [
       { id: "list", label: "Lista de conversaciones", render: () => <ChatListDemo /> },
       { id: "typing", label: "Está escribiendo", render: () => <ChatTypingDemo /> }
     ]
+  },
+  {
+    id: "hooks",
+    label: "Hooks / Utilidades",
+    icon: <Wrench {...ICON} />,
+    sections: [{ id: "hooks", label: "Hooks y utilidades", render: () => <HooksDemo /> }]
   },
   {
     id: "config",
