@@ -1,6 +1,8 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { useKapiTheme } from "../../hooks/useKapiTheme";
+import { axe } from "../../test/axe";
+import { renderKapi } from "../../test/renderKapi";
 import { KapiShell } from "./KapiShell";
 
 afterEach(() => localStorage.clear());
@@ -30,5 +32,70 @@ describe("KapiShell storageNamespace (DOM)", () => {
     expect(screen.getByTestId("theme")).toHaveTextContent("dark");
     expect(localStorage.getItem("kapi:theme")).toBe("dark");
     expect(localStorage.getItem("v2_theme")).toBeNull();
+  });
+});
+
+describe("KapiShell brandTheme (DOM)", () => {
+  const root = () => document.querySelector<HTMLElement>(".kapi[data-theme]")!;
+
+  it("sin tema ni acento no emite tokens de color", () => {
+    renderKapi(<KapiShell rightClick={false} />);
+    expect(root().style.getPropertyValue("--kapi-primary")).toBe("");
+    expect(root().style.getPropertyValue("--kapi-font")).not.toBe("");
+  });
+
+  it("el tema de marca se aplica como base", () => {
+    renderKapi(<KapiShell rightClick={false} brandTheme={{ primary: "#0f766e" }} />);
+    expect(root().style.getPropertyValue("--kapi-primary")).toBe("#0f766e");
+    expect(root().style.getPropertyValue("--kapi-primary-fg")).not.toBe("");
+  });
+
+  it("lo que personalizó la persona gana sobre la marca, color por color", () => {
+    localStorage.setItem("kapi:customTheme", JSON.stringify({ primary: "#ff0000" }));
+    renderKapi(<KapiShell rightClick={false} brandTheme={{ primary: "#0f766e", danger: "#aa0000" }} />);
+    expect(root().style.getPropertyValue("--kapi-primary")).toBe("#ff0000");
+    expect(root().style.getPropertyValue("--kapi-danger")).toBe("#aa0000");
+  });
+
+  it("un JSON roto en localStorage vale como sin tema y no tira", () => {
+    localStorage.setItem("kapi:customTheme", "{roto");
+    renderKapi(<KapiShell rightClick={false} />);
+    expect(root().style.getPropertyValue("--kapi-primary")).toBe("");
+  });
+
+  it("alternar claro/oscuro cambia lo derivado del mismo tema", async () => {
+    localStorage.setItem("kapi:theme", "light");
+    localStorage.setItem("kapi:customTheme", JSON.stringify({ ink: "#222222" }));
+    const Toggle = () => <button onClick={useKapiTheme().toggle}>alternar</button>;
+    const { user } = renderKapi(
+      <KapiShell rightClick={false}>
+        <Toggle />
+      </KapiShell>
+    );
+    const light = root().style.getPropertyValue("--kapi-ink-2");
+    expect(light).not.toBe("");
+    await user.click(screen.getByRole("button", { name: "alternar" }));
+    expect(root()).toHaveAttribute("data-theme", "dark");
+    expect(root().style.getPropertyValue("--kapi-ink-2")).not.toBe(light);
+  });
+
+  it("la fuente de la marca manda hasta que la persona elige una", () => {
+    renderKapi(<KapiShell rightClick={false} brandTheme={{ font: "Georgia, serif" }} />);
+    expect(root().style.getPropertyValue("--kapi-font")).toBe("Georgia, serif");
+  });
+
+  it("la fuente elegida por la persona gana sobre la de la marca", () => {
+    localStorage.setItem("kapi:font", "roboto");
+    renderKapi(<KapiShell rightClick={false} brandTheme={{ font: "Georgia, serif" }} />);
+    expect(root().style.getPropertyValue("--kapi-font")).toContain("Roboto");
+  });
+
+  it("no tiene violaciones de accesibilidad", async () => {
+    const { container } = renderKapi(
+      <KapiShell rightClick={false} brandTheme={{ primary: "#0f766e" }}>
+        <p>Contenido</p>
+      </KapiShell>
+    );
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

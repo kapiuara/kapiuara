@@ -694,17 +694,34 @@ setAccent("#0f766e");
   `--kapi-primary-border`, el anillo de foco `--kapi-ring` y las sombras teñidas (`--kapi-shadow-primary`,
   `-fab`, `-shape`…) se derivan de `--kapi-primary` con `color-mix`, en claro y en oscuro: no hace falta
   pisarlos. Con el violeta por defecto se ven igual que antes.
-- `--kapi-primary-fg` (texto sobre el primario) no se deriva: si el acento es claro, pisalo con un color
-  oscuro para mantener el contraste.
+- `--kapi-primary-fg` (texto sobre el primario) se calcula por luminancia cuando fijas un acento: uno claro da
+  texto oscuro. Si lo defines a mano en CSS, el valor es tuyo.
 - Los derivados se resuelven en `.kapi`: redefinir `--kapi-primary` en un elemento interno no los
   recolorea. El acento va en la raíz.
 - Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--kapi-primary` en
   `.kapi[data-theme="dark"]`.
 
+### Tema de marca y tema propio
+
+```tsx
+<KapiShell brandTheme={{ primary: "#0f766e", bg: "#f3f8f7" }}>…</KapiShell>;
+
+const { setCustomTheme } = useKapiThemeState(); // lo que elige la persona; se guarda en kapi:customTheme
+setCustomTheme({ primary: "#b45309" }); // gana sobre la marca, color por color
+```
+
+Precedencia, de menor a mayor: `brandTheme`, acento (`setAccent`), tema propio (`setCustomTheme`). Los colores
+pasan por `deriveTheme` sobre el tema claro u oscuro que se ve, y sólo se emiten las familias que alguien fijó.
+La fuente va: default < `font` de la marca < la que eligió la persona con `setFont` < `font` del tema propio.
+Ojo: el tema propio gana sobre el acento y sobre el selector de fuente. Al fijar un `primary` o un `font`
+propios hay que limpiar el acento (`setAccent(null)`) y no contradecir el selector; si no, ese valor queda como
+estado muerto y reaparece al resetear el tema propio. Pasa `brandTheme` estable (constante de módulo o `useMemo`):
+un objeto nuevo por render vuelve a derivar el tema.
+
 ## Preferencias guardadas (namespace)
 
 Las preferencias del design system van a `localStorage` con namespace: `kapi:theme`, `kapi:accent`, `kapi:font`,
-`kapi:motion` y `kapi:tour-seen`. Si dos apps del design system comparten origen, cada una pasa el suyo para no pisarse:
+`kapi:motion`, `kapi:customTheme` y `kapi:tour-seen`. Si dos apps del design system comparten origen, cada una pasa el suyo para no pisarse:
 
 ```tsx
 <KapiShell storageNamespace="tramites">…</KapiShell>          // tramites:theme, tramites:font…

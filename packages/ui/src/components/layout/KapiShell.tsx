@@ -1,12 +1,13 @@
-import { useState, type HTMLAttributes, type ReactNode } from "react";
+import { useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import { KapiThemeContext, themeRootStyle, useKapiThemeState } from "../../hooks/useKapiTheme";
+import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { joinClasses } from "../rootProps";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
- * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`) ganan sobre `style`.
+ * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`…) ganan sobre `style`.
  */
 export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Navegación principal (típicamente `<KapiRail />`). OPCIONAL. */
@@ -28,6 +29,12 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * (`kapi:theme`…). Dos apps del design system en el mismo origen pasan uno distinto para no pisarse.
    */
   storageNamespace?: string;
+  /**
+   * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
+   * el acento y lo que la persona personalizó se aplican encima, color por color. Se deriva sobre
+   * el tema claro u oscuro que se ve.
+   */
+  brandTheme?: KapiThemeColors | undefined;
 };
 
 /**
@@ -52,10 +59,13 @@ export const KapiShell = ({
   className,
   contentClassName = "",
   storageNamespace,
+  brandTheme,
   style,
   ...rest
 }: KapiShellProps) => {
   const themeState = useKapiThemeState({ namespace: storageNamespace });
+  // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
+  const rootStyle = useMemo(() => themeRootStyle(themeState, brandTheme), [themeState, brandTheme]);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({
@@ -70,7 +80,7 @@ export const KapiShell = ({
         className={joinClasses("kapi", className)}
         data-theme={themeState.theme}
         data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
-        style={{ ...style, ...themeRootStyle(themeState) }}
+        style={{ ...style, ...rootStyle }}
       >
         {rail}
         {panel}
