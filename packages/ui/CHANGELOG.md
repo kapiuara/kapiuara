@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## Unreleased
+## 0.5.0 — Lo que el componente carga solo, ahora se puede recargar
 
 ### Agregado: `reloadKey` para volver a pedir lo que el componente cargó solo
 
