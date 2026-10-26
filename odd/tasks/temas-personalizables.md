@@ -225,3 +225,20 @@ fijar un primario propio corresponde limpiar el acento con `setAccent(null)`. Qu
 JSDoc, el README y el CHANGELOG.
 
 **E3 no arranca hasta que E2 esté mergeada.**
+
+## E3 — la pantalla
+
+Editor en `packages/ui/demo/views/ThemeEditor.tsx` (lógica pura en `themeEditorLogic.ts`, lectura de
+colores del navegador en `resolveTokenColors.ts`), montado en `ConfigDemo`. Reemplaza las tarjetas
+"Color de acento", "Tipografía" y "Vista previa".
+
+- **Un solo almacén por dato.** El control de marca escribe `customTheme.primary` y llama
+  `setAccent(null)`; la tipografía va por `setFont` y el editor descarta cualquier `font` guardado en
+  `customTheme`. Importar un JSON reemplaza el tema entero y también limpia el acento.
+- **Contraste medido sobre colores resueltos.** `getPropertyValue` de una custom property devuelve el
+  texto declarado (`color-mix(...)`), no el color. Los no planos se resuelven con un elemento sonda
+  (`color: var(--token)`) y un canvas de 1px para normalizar `oklab()`/`color()` a `rgb()`. Sin
+  valores resueltos el informe dice "No se pudo medir"; los tokens sin resolver se cuentan y se avisan.
+- Verificado en Chromium real: el estado inicial mide los 27 tokens, y un primario amarillo sobre
+  tarjeta blanca sale reportado (1,07:1).
+- Pendiente del orquestador: `test:visual:update` en Docker para la ruta `config/apariencia`.
