@@ -349,10 +349,11 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
         aria-expanded={showMenu}
         aria-controls={listboxId}
         aria-activedescendant={showMenu && active >= 0 ? optionId(active) : undefined}
-        aria-busy={loading || undefined}
         {...fieldControlProps(wraps ? null : field, {
           id: controlId,
           describedBy: joinIds(helpId, inputRest["aria-describedby"]),
+          // Su propio `loading` manda: el helper ya resuelve "lo propio gana" sobre el del campo.
+          busy: loading || undefined,
           invalid: status ? status === "err" : undefined
         })}
         required={required}
