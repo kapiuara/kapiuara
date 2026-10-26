@@ -2,6 +2,29 @@
 
 ## Unreleased
 
+### Agregado: `KapiField` tiene un estado para mientras valida
+
+`status` suma `"pending"`, al lado de `"ok"` y `"err"`:
+
+```tsx
+<KapiField label="Documento" status="pending" help="Comprobando contra el padrón…">
+```
+
+Mientras una validación asíncrona resuelve, el control queda **`aria-busy`** y la ayuda se anuncia
+**sin interrumpir** (`aria-live="polite"`). Lo que NO hace es marcarlo inválido: pintar un campo en
+rojo antes de saber el resultado le miente a quien lo está usando.
+
+Antes la única opción era dejarlo neutro, y la persona no tenía forma de saber que algo estaba
+pasando.
+
+El `aria-busy` sale de `fieldControlProps` y `nativeFieldProps`, así que lo heredan **todos** los
+controles del sistema sin tocar ninguno. Un control puede declararse ocupado por su cuenta pasando
+`busy`, y lo propio le gana al campo, igual que con `invalid` y `required`.
+
+### Breaking menor: `KapiFieldContextValue` suma `busy`
+
+Sólo afecta a quien construya ese objeto a mano. `KapiField` lo arma solo.
+
 ### Agregado: cada paso de `KapiWizard` puede validar contra el servidor
 
 `validate` de un paso ahora puede devolver una promesa:
