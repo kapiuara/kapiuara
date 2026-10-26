@@ -24,6 +24,10 @@
   `useScrollEdges`): desvanece los ítems hacia el borde que tiene más contenido, así que se lee igual sobre
   cualquier fondo y en los dos temas. En la barra inferior móvil, donde la zona scrollea en horizontal,
   usa `kapi-fade-x`.
+- Los botones de `leading` y `trailing` de `KapiComposer` ya no se levantan al pasar el mouse. Dentro de la
+  superficie son fantasma (sin borde ni fondo), así que el `translateY(-1px)` de `.kapi-btn:hover` movía un
+  botón que no tenía nada que levantar. Se anulan el `transform` y la sombra del hover; el cambio de fondo
+  sigue siendo el feedback y el foco visible no cambia.
 
 ## 0.6.0 — Familia de chat
 
