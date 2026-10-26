@@ -4,7 +4,8 @@ import { KapiFacetedSearch } from "../../src/components/inputs/KapiFacetedSearch
 import {
   parseDateRangeValue,
   type KapiFacet,
-  type KapiFacetChip
+  type KapiFacetChip,
+  type KapiFacetOperator
 } from "../../src/components/inputs/facetedSearchLogic";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -69,6 +70,19 @@ const CARRERAS_REMOTAS = [
   { value: "con", label: "Contador Público" }
 ];
 
+type Condicion = { campo: "alumno" | "fecha"; operador: KapiFacetOperator; valor: string };
+
+/** Un registro cumple la condición según su comparación (sólo las que usa el demo). */
+const cumple = (r: Tramite, c: Condicion): boolean => {
+  const dato = r[c.campo].toLowerCase();
+  const valor = c.valor.toLowerCase();
+  if (c.operador === "contains") return dato.includes(valor);
+  if (c.operador === "startsWith") return dato.startsWith(valor);
+  if (c.operador === "gte") return dato >= valor;
+  if (c.operador === "lte") return dato <= valor;
+  return dato === valor;
+};
+
 export const FacetedSearchDemo = () => {
   const [f, setF] = useState<Filtros>(SIN_FILTROS);
   const set = (patch: Partial<Filtros>) => setF((prev) => ({ ...prev, ...patch }));
@@ -131,6 +145,35 @@ export const FacetedSearchDemo = () => {
     [f.tipo, f.estado, f.desde, f.rango, f.urgente]
   );
 
+  const [condiciones, setCondiciones] = useState<Condicion[]>([]);
+  const agregar = (campo: Condicion["campo"], valor: string, operador: KapiFacetOperator) =>
+    setCondiciones((prev) => [...prev, { campo, operador, valor }]);
+  const FACETAS_OPERADORES: KapiFacet[] = [
+    {
+      key: "alumno",
+      label: "Alumno",
+      kind: "list",
+      options: NOMBRES.map((n) => ({ value: n, label: n })),
+      operators: ["contains", "startsWith"],
+      apply: (v, op) => agregar("alumno", v, op)
+    },
+    {
+      key: "fecha",
+      label: "Fecha",
+      kind: "date",
+      operators: ["gte", "lte"],
+      apply: (v, op) => agregar("fecha", v, op)
+    }
+  ];
+  const chipsOperadores: KapiFacetChip[] = condiciones.map((c, i) => ({
+    key: `${c.campo}:${c.operador}:${c.valor}`,
+    label: c.campo === "alumno" ? "Alumno" : "Fecha",
+    operator: c.operador,
+    value: c.valor,
+    onRemove: () => setCondiciones((prev) => prev.filter((_, j) => j !== i))
+  }));
+  const filasOperadores = ROWS.filter((r) => condiciones.every((c) => cumple(r, c)));
+
   const [remotos, setRemotos] = useState<{ key: string; label: string; value: string }[]>([]);
 
   const FACETAS_REMOTAS = useMemo(
@@ -176,6 +219,25 @@ export const FacetedSearchDemo = () => {
             onClearAll={() => setF(SIN_FILTROS)}
           />
           <KapiTable columns={COLUMNS} rows={rows} filter={{ text: f.texto, column: null }} />
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Elegir cómo comparar (operators)">
+        <p className="demo-doc">
+          Una faceta con <code>operators</code> pregunta la comparación antes del valor y se la pasa a{" "}
+          <code>apply(value, operator)</code>; el chip la dice. Probá <strong>Alumno</strong> (contiene o
+          empieza con) y <strong>Fecha</strong> (mayor o menor que). Backspace con el campo vacío suelta
+          primero la comparación y después la faceta. Sin <code>operators</code> nada cambia.
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
+          <KapiFacetedSearch
+            facets={FACETAS_OPERADORES}
+            chips={chipsOperadores}
+            onText={() => {}}
+            onClearAll={() => setCondiciones([])}
+            aria-label="Búsqueda con operadores"
+          />
+          <KapiTable columns={COLUMNS} rows={filasOperadores} />
         </div>
       </DemoCard>
 
