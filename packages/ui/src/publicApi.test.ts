@@ -243,7 +243,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (165)
+  // Helpers y lógica pura (172)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -273,6 +273,7 @@ const PUBLIC_RUNTIME_API = [
   "colorIndexFrom",
   "compareSortValues",
   "computePagination",
+  "contrastRatio",
   "countdownBreakdown",
   "createDialogStore",
   "createOnlineStore",
@@ -309,6 +310,7 @@ const PUBLIC_RUNTIME_API = [
   "formatDni",
   "formatDuration",
   "formatFileSize",
+  "formatHex",
   "formatPercent",
   "formatRelativeTime",
   "groupChatMessages",
@@ -333,6 +335,7 @@ const PUBLIC_RUNTIME_API = [
   "localizedCalendarLabels",
   "matchesQuery",
   "maxScroll",
+  "mixColors",
   "monthTitle",
   "navBadgeA11yText",
   "navBadgeView",
@@ -351,6 +354,7 @@ const PUBLIC_RUNTIME_API = [
   "pageTarget",
   "paginateRows",
   "panelGroupClasses",
+  "parseColor",
   "parseCurrency",
   "parseDateRangeValue",
   "parseStored",
@@ -361,7 +365,9 @@ const PUBLIC_RUNTIME_API = [
   "rafThrottle",
   "ratingClasses",
   "readOnline",
+  "readableForeground",
   "rectCenter",
+  "relativeLuminance",
   "remainingMs",
   "removeRecentEntry",
   "resizeColumn",
@@ -467,7 +473,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (349)
+  // Tipos y componentes con prefijo Kapi (351)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -712,6 +718,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRatingSize",
   "KapiRecentEntry",
   "KapiResolvedSteps",
+  "KapiRgbColor",
   "KapiScrollAreaLabels",
   "KapiScrollAreaProps",
   "KapiScrollAxis",
