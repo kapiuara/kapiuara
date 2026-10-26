@@ -36,18 +36,12 @@ export const TableFillDemo = () => {
         header y el footer quedan fijos, y el cuerpo scrollea por dentro. Ojo: <code>fill</code> sólo rellena
         si el padre tiene alto definido, y con <code>fill</code> se ignora <code>maxHeight</code>.
       </p>
-      <div
-        style={{
-          height: 520,
-          display: "flex",
-          flexDirection: "column",
-          border: "1px solid var(--kapi-border)",
-          borderRadius: 14,
-          padding: 8,
-          overflow: "hidden"
-        }}
-      >
+      {/* El marco sólo aporta el ALTO, que es lo que `fill` necesita del padre. El borde y el
+          fondo los pone la card de la propia tabla: dibujarlos a mano acá daba una tabla sin el
+          estilo del sistema adentro de una caja ajena. */}
+      <div style={{ height: 520, display: "flex", flexDirection: "column" }}>
         <KapiTable
+          card
           fill
           columns={COLUMNS}
           rows={rows}
