@@ -76,6 +76,16 @@ de chat del demo, que es un tercer tema.
       Checks: `CI=true pnpm check` con los cuatro casos del helper cubiertos (sólo Y, sólo X, los
       dos, ninguno) y `KapiTable` —que usa `useDragScroll` con los dos ejes legítimos— sin cambios.
 
+- [x] **T4 — el composer es una sola superficie.** Sumada a pedido del usuario. Las acciones y el
+      texto van dentro de un `__field` con borde, radio, fondo y `:focus-within`; el botón de
+      enviar queda afuera. `err` y `disabled` se mueven a la superficie con `:has()`.
+- [x] **T5 — `KapiFacetChip` acepta `value`.** API pública, autorizada aparte. El texto lo arma
+      `facetChipText` (puro) y también alimenta el `removeLabel`.
+- [x] **T6 — los botones fantasma del composer no se levantan en hover.** Regla de especificidad
+      0,5,0 que apaga `transform` y `box-shadow`, fijada por `composerGhostHover.test.ts`.
+- [x] **T7 — el catálogo del demo pasa de 13 a 10 grupos** para que el rail entre a 800px de alto.
+- [x] **T8 — el id del grupo "Estructura" deja de ser `navigation`.**
+
 ## Por qué el selector lleva el tipo
 
 Es la misma trampa que costó la deuda T8 y está documentada en el CHANGELOG `0.6.0`:
@@ -148,27 +158,60 @@ idénticos que decían "Carrera". El `value` que el demo pasaba no existe en `Ka
 tenía el mismo problema. Queda abierta una propuesta de API: sumarle `value?: string` al tipo para
 que la forma correcta sea la fácil.
 
+## T5–T8 — cerradas después
+
+**T5 — `value` en `KapiFacetChip`** (`5c97d77`). Autorizada por el usuario. El tipo suma
+`value?: string | undefined` y el texto lo arma `facetChipText` (puro, en `facetedSearchLogic.ts`),
+que se usa para el chip **y** para el `removeLabel`, así el nombre accesible nunca queda genérico.
+Un `value` vacío o sólo espacios cuenta como ausente. El demo async ya no arma dos chips que digan
+"Carrera".
+
+**T6 — hover de los fantasma del composer** (`f984eb2`). La regla nueva
+`.kapi-chatcomposer__side .kapi-btn--icon:hover:not(:active):not(:disabled)` (especificidad 0,5,0)
+le gana a la de `.kapi-btn` (0,4,0) y apaga `transform` y `box-shadow`: adentro de una superficie
+compartida un botón no se levanta. Lo fija `composerGhostHover.test.ts`, que lee el CSS del disco.
+
+**T7 — el catálogo pasa de 13 a 10 grupos** (`4548fe2`). Es la opción recomendada en el pendiente de
+abajo, autorizada por el usuario. Referencia → Fundamentos, Feedback → Overlays, Layout → Navegación
+(etiquetada "Estructura"). 29 rutas cambiaron de prefijo.
+
+**T8 — el id del grupo deja de mentir** (`763f972`). El grupo etiquetado "Estructura" conservaba el
+id `navigation`; pasó a `estructura` en `demo/catalog.tsx` y `visual/catalog.spec.ts`.
+
 ## Evidencia verificada por el orquestador
 
-- `CI=true pnpm check`: verde. `ui` 221 archivos / 2210 tests, `access` 40, `tokens` 25.
-- `test:visual:update` en la imagen fijada: **216 pasados**, `a11y.spec.ts` incluido.
-- Se movieron 7 baselines. Cuatro esperadas (`light-chat-composer`, `light-pantallas-chat`,
-  `light-shell`, `dark-shell`). Las otras tres (`light-navigation-acordeon`,
-  `light-layout-responsive`, `light-pantallas-portal`) se midieron en vez de asumirlas: diferencia
-  máxima 37–61 sobre 255 con mediana 18–36, en bandas de texto. Si el texto se hubiera **movido**,
-  la diferencia máxima sería ~200+ (tinta sobre fondo blanco). Es antialiasing, probablemente porque
-  el `mask-image` nuevo promueve el rail a capa compuesta y eso cambia el rasterizado. La config es
-  `maxDiffPixels: 0` con `threshold: 0.005`, así que cualquier cambio de composición reescribe
-  baselines: es el precio de la tolerancia cero.
-- Baselines del rail y del composer inspeccionadas a mano: el ítem recortado se **desvanece** en vez
-  de cortarse en seco, y el composer es una barra de una línea con el envío afuera.
+- `CI=true pnpm check`: verde. `ui` 221 archivos / 2209 tests, `access` 40, `tokens` 25.
+- `test:visual:update` en la imagen fijada: **216 pasados**, `a11y.spec.ts` incluido (57,2s).
+- Una corrida anterior falló 4 de 216, y se leyó el error en vez de suponerlo: eran
+  `Test timeout … exceeded` en `page.goto`, no violaciones de axe, y las cuatro rutas eran de las
+  **no** renombradas. La corrida tardó 2,5m contra 43s: carga de la máquina. `run.sh` restauró las
+  baselines sin tocarlas y se reintentó sin cambiar código.
+- Las baselines se verificaron por hash, no por confianza: de los 27 renombrados, **25 son
+  byte-idénticos** al original y sólo cambian de nombre. Los 2 que sí cambian
+  (`estructura-acordeon`, `estructura-responsive`) más los 3 modificados (`light-shell`,
+  `dark-shell`, `light-pantallas-portal`) son exactamente las cinco capturas donde aparece el rail.
+  `git` los registra como 25 R + 2 A/D + 3 M.
+- `light-shell.png` inspeccionada a mano: los 10 grupos entran, con margen, sin fade y sin recorte.
+  Era el reclamo original del usuario.
+- Antes del reagrupado se habían movido 7 baselines, y las tres inesperadas se midieron en vez de
+  asumirlas: diferencia máxima 37–61 sobre 255 con mediana 18–36, en bandas de texto. Si el texto se
+  hubiera **movido**, la máxima sería ~200+ (tinta sobre fondo blanco). Es antialiasing: el
+  `mask-image` nuevo promueve el rail a capa compuesta y cambia el rasterizado. Con
+  `maxDiffPixels: 0` y `threshold: 0.005`, cualquier cambio de composición reescribe baselines.
 
 ## Pendiente, decisión del usuario
 
-- **El rail no entra.** 13 grupos × ~56px más marca y fijos son ~950px; a 800px de alto quedan tres
-  afuera. El fade arregló "no se nota que hay más"; **no** arregla "no entran". Opciones planteadas:
-  reagrupar el catálogo a 8–9 grupos (recomendada), rail compacto sólo-ícono con tooltip cuando
-  desborda, o dejarlo scrolleando. Sin respuesta todavía.
-- **`value?: string` en `KapiFacetChip`**: es API pública, no se toca sin autorización.
-- La sombra de hover de `.kapi-btn` (`translateY(-1px)`) le sigue aplicando a los botones fantasma
-  dentro de la superficie del composer. Reportado, no decidido.
+- **Búsqueda libre por campo elegido.** Hoy la búsqueda libre pega contra un campo fijo. La
+  recomendación es que el campo sea *una faceta más*, no un selector aparte: misma forma, misma
+  lógica de quitar, misma lectura.
+- **Operadores opcionales por tipo de dato.** El `advancedFilter` de `ucugestionfront` es el mismo
+  modelo que la búsqueda facetada con el operador fijo en `eq`: lista plana de
+  `{field, operator, value, type}`, AND entre campos y OR dentro de uno. Un solo componente con
+  operadores opcionales los cubre a los dos. Dato aparte: ese filtro avanzado hoy está roto en modo
+  standalone (`ReferenceError` en `setLocalState`/`filterData`, y descarta el valor `0` por un
+  chequeo de verdad).
+- **Configuración con todos los colores personalizables**, al estilo de los temas de Chrome, para
+  levantar otro sistema con otra identidad sobre el mismo design system. Anotado, sin implementar.
+- **Anillo de foco dentro del fade del rail.** Se atenúa (no se recorta), igual que en
+  `KapiScrollArea`. Si molesta, el arreglo es revelar el ítem enfocado con `reveal` de
+  `useScrollEdges`.
