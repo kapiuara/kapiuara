@@ -109,17 +109,38 @@ publicar nada.
       `labelKeys.test.tsx` / `labelLeftovers.test.tsx`, categoría en CLAUDE.md, README,
       CHANGELOG + bump, pantalla demo en el grupo Pantallas, baselines visuales en Docker.
 
-## Seguimiento abierto (fuera del alcance de esta feature, decisión del usuario)
+## Seguimiento (las dos deudas se cerraron después de T6, con autorización del usuario)
 
-- **T7 — extraer `useSubmitDraft`.** `KapiCommentComposer` y `KapiComposer` duplican ~25 líneas del
-  orquestador de envío (promesa, `pending`, `draftAfterSubmit`). No es lógica pura, así que no se
-  podía importar. Hoy no duele; el riesgo es que un arreglo en uno no llegue al otro y diverjan.
-  PR chico y propio, porque toca un componente publicado.
-- **T8 — `resize: none` muerto en `KapiTextarea`.** `.kapi-textarea--auto { resize: none }`
-  (`inputsExtra.css:8`) pierde contra `textarea.kapi-input { resize: vertical }` (`kapi.css:1617`)
-  por especificidad. **Todo `KapiTextarea` con `autosize` del paquete publicado muestra el agarre de
-  redimensionar.** El arreglo es ponerle el tipo al selector, pero cambia un componente publicado y
-  mueve baselines, así que merece su propio PR y su línea de CHANGELOG.
+- **T7 — extraer `useSubmitDraft`. En curso.** `KapiCommentComposer` y `KapiComposer` duplican el
+  orquestador de envío. Al abrirlo resultó más que las ~25 líneas anotadas: el helper `isThenable`
+  estaba **copiado verbatim en los dos archivos**, y con él el estado del borrador
+  controlado/no controlado, `boxRef`, `pending`/`busy`, `canSubmit` y `submit` entero. Eso es un
+  hook, no un fragmento.
+  Diseño: `hooks/useSubmitDraft.ts`, **interno** (no se agrega a `hooks/index.ts`, así que
+  `publicApi.test.ts` no se toca). `hooks/index.ts` es explícito y ya convive con archivos internos
+  (`focusLogic.ts`, `hotkeyLogic.ts`, `breakpointOpenLogic.ts`), que es el idioma que se siguió.
+  Tipos `UseSubmitDraftOptions`/`UseSubmitDraftResult`, como el resto de los hooks del paquete.
+  Sin cambio de comportamiento observable y sin entrada de CHANGELOG: la API pública no se mueve.
+  Ruta: delegada (3 archivos, dispara el trigger de escritor).
+- **T8 — `resize: none` muerto en `KapiTextarea`. Hecha.** `.kapi-textarea--auto { resize: none }`
+  (`inputsExtra.css:8`) perdía contra `textarea.kapi-input { resize: vertical }` (`kapi.css:1617`)
+  por especificidad (0,2,0 contra 0,2,1), y como `textareaClasses` envuelve a `inputClasses` el
+  elemento **siempre** lleva `kapi-input`: todo `KapiTextarea` con `autosize` del paquete publicado
+  mostraba el agarre de redimensionar. El selector ahora lleva el tipo,
+  `textarea.kapi-textarea--auto`.
+  Ruta: inline (dos archivos CSS mecánicos, ya entendidos). Commit `e85b5a6` en
+  `fix/textarea-autosize-resize`, PR #83 contra main. Con su sección de CHANGELOG dentro del
+  `0.6.0` sin publicar.
+  **Hallazgo de al lado:** `.kapi-textarea { min-height: 76px }`, en el mismo archivo, estaba muerta
+  por el mismo motivo (`textarea.kapi-input` declara 64px). Se **quitó** en vez de hacerla efectiva:
+  nadie vio nunca esos 76px, así que activarla sería un cambio visual disfrazado de arreglo, y
+  estiraría 12px cada textarea del sistema sin ganancia. Si alguna vez hay que cambiar esa altura,
+  se cambia el 64 de `kapi.css`, donde viven las alturas de control. El archivo quedó con un
+  comentario que explica por qué ahí NO va un `min-height`.
+  Evidencia: `CI=true pnpm check` verde (2195 tests); `test:visual:update` movió **una sola**
+  baseline, `light-display-adjuntos-comentarios.png`, exactamente la del agarre que desaparece; y
+  `test:visual` **sin** `--update` pasó (216 tests) sin mover un píxel, que es la prueba de que la
+  regla del `min-height` estaba muerta de verdad y no se estaba borrando algo vivo.
 
 ## Criterios de aceptación
 
