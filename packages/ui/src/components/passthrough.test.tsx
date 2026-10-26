@@ -6,6 +6,7 @@ import { KapiAnnotation } from "./display/KapiAnnotation";
 import { KapiDescriptionList } from "./display/KapiDescriptionList";
 import { KapiTimeline } from "./display/KapiTimeline";
 import { KapiComment } from "./display/KapiComment";
+import { KapiMessageBubble } from "./chat/KapiMessageBubble";
 import { KapiFileItem, KapiFileList } from "./display/KapiFileItem";
 import { KapiBulkBar } from "./feedback/KapiBulkBar";
 import { KapiCountdown } from "./feedback/KapiCountdown";
@@ -741,6 +742,13 @@ describe("passthrough nativo: piezas solo de props (display/layout)", () => {
       "kapi-ctxitem"
     ],
     ["KapiComment", <KapiComment key="x" {...native} author="Ana" body="Hola" />, "kapi-comment"],
+    [
+      "KapiMessageBubble",
+      <KapiMessageBubble key="x" {...native}>
+        Hola
+      </KapiMessageBubble>,
+      "kapi-bubble"
+    ],
     [
       "KapiFileList",
       <KapiFileList key="x" {...native}>

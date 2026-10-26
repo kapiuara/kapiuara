@@ -94,7 +94,7 @@ publicar nada.
       le tira el scroll al fondo), resolver el separador de no leídos. Extender
       `isSubmitShortcut` con el modo y `dateFormat` con la etiqueta de día.
       Ruta: inline (lógica pura, sin DOM). Checks: `pnpm check`.
-- [ ] **T2 — `KapiMessageBubble`** + CSS co-locado + test DOM con axe + types test.
+- [x] **T2 — `KapiMessageBubble`** + CSS co-locado + test DOM con axe + types test.
       Entrante/saliente, agrupación, hora, estado de entrega, cita de respuesta, slot de
       adjunto. Ruta: delegada (componente + CSS + 2 tests).
 - [ ] **T3 — `KapiChatThread`** + CSS + tests. Scroll, separadores de día, pegado al
@@ -165,7 +165,36 @@ Decisiones tomadas durante T1 que no estaban en el plan:
 - Se corrigieron los conteos de tipos públicos de CLAUDE.md (341/330 → 347/336), que el
   cambio de API dejaba obsoletos.
 
-Siguiente: T2, `KapiMessageBubble`.
+**T2 hecha.** Ruta: delegada. `KapiMessageBubble` + `chat.css` + test DOM con axe + types test
++ entrada en `passthrough.test.tsx` + labels (`messageBubble`) + grupo `chat` en el demo con la
+sección `bubble`.
+
+Cambio de plan aplicado en T2 y para el resto: **cada componente trae su propia sección de demo**,
+no se deja todo para T6. Sin una ruta en el catálogo, `visual/a11y.spec.ts` —el único lugar del
+pipeline que mide contraste en Chromium real— no ve el componente. Dejarlo para el final sería
+enterarse de un fallo de contraste después de escribir cinco componentes.
+
+Colores: **cero tokens nuevos**. Entrante `--kapi-card`, saliente `--kapi-primary-soft`, texto
+`--kapi-ink`, meta `--kapi-muted`. Los cuatro ya traen override oscuro, así que `chat.css` no
+declara ningún bloque `[data-theme="dark"]`.
+
+Evidencia verificada por el orquestador:
+
+- Los 19 tokens `--kapi-*` que usa `chat.css` existen de verdad (comparados contra
+  `packages/tokens/tokens.css` + `kapi.css`). Un `var()` a un token inexistente no falla: se
+  evapora en silencio, y ningún test del repo lo caza.
+- `CI=true pnpm check`: verde. `ui` 209 archivos / 2096 tests, `access` 40, `tokens` 25.
+- `pnpm --filter @kapiuara/ui test:visual:update` dentro de la imagen fijada: **201 pasados**,
+  incluido `a11y.spec.ts` con `color-contrast` en claro y oscuro sobre todas las rutas.
+- Baseline nueva `light-chat-bubble.png` inspeccionada a ojo, no sólo "verde": las corridas
+  agrupan, los radios internos se achican del lado del autor y los estados dibujan su ícono.
+- `light-referencia-props.png` se movió, y es esperado: esa vista se genera desde el código y
+  ahora hay un componente más.
+
+Anotado, no es defecto: la hora cae en su propio renglón en vez de ir inline al final del texto
+como WhatsApp. Es CSS, no estructura; se puede cambiar después sin tocar la API.
+
+Siguiente: T3, `KapiChatThread`.
 
 ## Hallazgo lateral (no es parte de esta feature)
 
