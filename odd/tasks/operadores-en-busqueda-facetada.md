@@ -62,19 +62,19 @@ por campo elegido (es la otra deuda abierta).
 
 ## Tareas
 
-- [ ] **T1 — el tipo y la lógica pura.** `KapiFacetOperator`, `KapiFacet.operators`,
+- [x] **T1 — el tipo y la lógica pura.** `KapiFacetOperator`, `KapiFacet.operators`,
       `KapiFacetChip.operator`, `facetOperators(facet)`, el paso de operador en `facetMenuItems` y
       `facetChipText` con el texto del operador ya resuelto (la función es pura: recibe el texto, no
       lo traduce).
       Checks: `facetedSearchLogic.test.ts` cubre faceta sin `operators`, con uno solo, con varios,
       con operador ya elegido, y `facetChipText` con `eq` / sin operador / con otro.
-- [ ] **T2 — el componente.** Estado en vuelo `{facet, operator}`, el paso en el menú, Backspace que
+- [x] **T2 — el componente.** Estado en vuelo `{facet, operator}`, el paso en el menú, Backspace que
       suelta primero el operador, los nueve labels nuevos más `pickOperator`, y el `apply` con los
       dos argumentos. Las facetas `flag` con operador aplican apenas se elige la comparación; las
       de fecha muestran el calendario recién después.
       Checks: `KapiFacetedSearch.test.tsx` recorre con teclado y con mouse el camino de dos pasos,
       verifica que una faceta sin `operators` no cambió en nada, y `await axe(container)` limpio.
-- [ ] **T3 — API pública y demo.** Exports en el barrel, lista de `publicApi.test.ts`, tarjeta en
+- [x] **T3 — API pública y demo.** Exports en el barrel, lista de `publicApi.test.ts`, tarjeta en
       `FacetedSearchDemo.tsx` con una faceta de texto (`contains`/`startsWith`) y una de fecha
       (`gte`/`lte`), README y CHANGELOG.
       Checks: `CI=true pnpm check` verde y el demo compila (`build:demo`).
@@ -104,4 +104,35 @@ T3 a un PR aparte.
 
 ## Progreso
 
-Sin empezar.
+**T1 y T2 van en un solo commit** (`e493d96`), y no es pereza: cambiarle la firma a `apply` deja
+las cuatro llamadas del componente en rojo, así que separarlos dejaba un commit que no typechequea
+y rompía `git bisect`. Verificado, no supuesto: `tsc --noEmit` sobre `e493d96` sale 0.
+
+**T3 — `2abc39c`**: barrel, `publicApi.test.ts` (dos nombres nuevos: `facetOperators` y
+`KapiFacetOperator`), `facetedSearchOperators.types.test.tsx`, la tercera tarjeta del demo, README y
+CHANGELOG (bajo 0.7.0, que todavía no salió).
+
+### Decisiones que el doc no había previsto, y que tomó el escritor
+
+- **`loadOptions` espera a que se elija la comparación.** `needsLoad` ahora excluye el paso de
+  operador. Pedirle valores al servidor antes de saber cómo se va a comparar es una llamada tirada.
+- **Tipear no filtra los operadores.** Son nueve como máximo y las flechas alcanzan; además el campo
+  es donde se escribe el valor de una faceta de fecha.
+- El nombre accesible del desplegable mientras se elige es `"<faceta>: Cómo comparar"`.
+- La etiqueta de la faceta pendiente dice `"Nombre contiene:"`, y nada extra para `eq`.
+
+### Limitación conocida
+
+Un chip **sin valor** y con un operador que no es `eq` queda gramaticalmente al revés en español:
+una faceta `flag` llamada "Urgente" con `ne` dibuja `"Urgente no es"`. No se arregla con más código:
+arreglarlo bien pide una gramática por operador y por idioma. La guía es no darle `operators` a una
+faceta `flag`; dos flags ("Urgente" / "No urgente") dicen lo mismo y se leen bien. El demo no la
+ejercita.
+
+## Evidencia verificada por el orquestador
+
+- `CI=true pnpm check`: verde, corrido por el orquestador, no sólo reportado. `ui` 223 archivos /
+  **2240** tests (eran 221 / 2209: entraron 31), `access` 40, `tokens` 25.
+- `tsc --noEmit` sobre el commit intermedio `e493d96`: exit 0. El historial queda bisectable.
+- `build:demo`: lo corre `visual/run.sh` dentro de la imagen fijada, así que la corrida visual lo
+  cubre.
