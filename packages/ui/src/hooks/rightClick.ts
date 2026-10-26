@@ -39,14 +39,26 @@ export const clampMenuPosition = (
   return { left, top };
 };
 
+/**
+ * Ejes en los que `el` realmente scrollea: el autor lo permite (`overflow` en `auto`/`scroll`) y además hay
+ * desborde. Ojo: `overflow: hidden` NO impide el scroll programático (sigue siendo un contenedor de scroll;
+ * sólo recorta y esconde la barra), así que asignar `scrollLeft`/`scrollTop` en un eje `hidden` con desborde
+ * lo mueve de verdad. Un arrastre tiene que escribir sólo los ejes que devuelve esto.
+ */
+export const scrollableAxes = (el: HTMLElement): { x: boolean; y: boolean } => {
+  const s = getComputedStyle(el);
+  return {
+    x: /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth,
+    y: /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight
+  };
+};
+
 /** Primer ancestro (incluido el nodo) que realmente scrollea en X o en Y. */
 export const findScrollableAncestor = (node: EventTarget | null): HTMLElement | null => {
   for (let el = node as Node | null; el && el !== document.body; el = el.parentElement) {
     if (!(el instanceof HTMLElement)) continue;
-    const s = getComputedStyle(el);
-    const scrollsY = /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight;
-    const scrollsX = /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth;
-    if (scrollsY || scrollsX) return el;
+    const { x, y } = scrollableAxes(el);
+    if (x || y) return el;
   }
   return null;
 };
