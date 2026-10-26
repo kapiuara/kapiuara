@@ -4,6 +4,17 @@
 
 ### Agregado
 
+- `KapiFacetedSearch` puede dejar elegir **cómo comparar** antes del valor, de forma opcional. `KapiFacet`
+  acepta `operators` (`KapiFacetOperator`: `eq`, `ne`, `contains`, `startsWith`, `endsWith`, `gt`, `gte`,
+  `lt`, `lte`); con dos o más, el menú suma el paso de elegir la comparación, y con una sola o ninguna no
+  pregunta nada. `apply` recibe la comparación como segundo parámetro (`apply(value, operator)`; `"eq"` si la
+  faceta no declara `operators`), así que un `apply: (value) => …` anterior sigue compilando. `KapiFacetChip`
+  acepta `operator` y el chip lo dice con palabras, en pantalla y en el botón de quitar ("Fecha mayor que:
+  2026-01-01"); con `eq` o sin operador queda igual que antes. Backspace con el campo vacío suelta primero la
+  comparación y después la faceta. Textos nuevos en `labels` (`pickOperator`, `operatorEq`, `operatorNe`,
+  `operatorContains`, `operatorStartsWith`, `operatorEndsWith`, `operatorGt`, `operatorGte`, `operatorLt`,
+  `operatorLte`). Exports nuevos: `facetOperators` y el tipo `KapiFacetOperator`; `facetMenuItems` suma un
+  quinto parámetro opcional (`operator`). `between` e `in` quedan afuera a propósito.
 - `KapiFacetChip` acepta `value?: string`. Con valor, el chip dibuja `label: value` (y el botón de quitar lo
   anuncia igual: "Quitar Carrera: Abogacía"); sin valor, o vacío, dibuja `label` solo, exactamente como antes.
   Sin esto, dos chips de la misma faceta decían lo mismo en pantalla y en el lector de pantalla. Compatible
