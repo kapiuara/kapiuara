@@ -68,6 +68,7 @@ import { ChatBubbleDemo } from "./views/ChatBubbleDemo";
 import { ChatThreadDemo } from "./views/ChatThreadDemo";
 import { ChatComposerDemo } from "./views/ChatComposerDemo";
 import { ChatListDemo } from "./views/ChatListDemo";
+import { ChatTypingDemo } from "./views/ChatTypingDemo";
 
 export type CatalogSection = { id: string; label: string; render?: () => ReactNode };
 /** `screens`: el grupo son pantallas completas (con su propio panel de contexto), no un catálogo de componentes. */
@@ -223,7 +224,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "bubble", label: "Burbuja de mensaje", render: () => <ChatBubbleDemo /> },
       { id: "thread", label: "Hilo de mensajes", render: () => <ChatThreadDemo /> },
       { id: "composer", label: "Campo de escritura", render: () => <ChatComposerDemo /> },
-      { id: "list", label: "Lista de conversaciones", render: () => <ChatListDemo /> }
+      { id: "list", label: "Lista de conversaciones", render: () => <ChatListDemo /> },
+      { id: "typing", label: "Está escribiendo", render: () => <ChatTypingDemo /> }
     ]
   },
   {
@@ -247,7 +249,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "tramite", label: "Trámites · detalle" },
       { id: "docente", label: "Docente · mi panel" },
       { id: "acta", label: "Acta de examen" },
-      { id: "inscripcion", label: "Inscripción · aspirante" }
+      { id: "inscripcion", label: "Inscripción · aspirante" },
+      { id: "chat", label: "Chat · mensajería" }
     ]
   }
 ];

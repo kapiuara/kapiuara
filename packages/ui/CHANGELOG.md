@@ -1,5 +1,54 @@
 # Changelog — @kapiuara/ui
 
+## 0.6.0 — Familia de chat
+
+Sin rupturas: todo lo nuevo es aditivo. Lo único que cambió de lo existente es que `isSubmitShortcut` acepta
+un segundo parámetro opcional (retrocompatible: sin él se comporta exactamente igual), y
+`KapiCommentComposer` **no cambia de comportamiento** (sigue enviando con Ctrl/⌘ + Enter).
+
+### Agregado: familia de chat (categoría `chat`)
+
+Seis componentes que se componen, sin nada atado a un módulo de negocio:
+
+- `KapiMessageBubble`: burbuja entrante o saliente, agrupada por corrida del mismo autor, con hora, estado de
+  entrega, cita de respuesta y slot de adjunto.
+- `KapiChatThread` y `KapiChatDivider`: el hilo que scrollea, con separadores de día y de no leídos. Sigue al
+  fondo si el usuario estaba al fondo, no le mueve el scroll si subió a leer (lo avisa con una píldora de
+  mensajes nuevos) y baja siempre al cambiar `followKey`.
+- `KapiComposer`: el campo de escritura al pie. Textarea que crece, acciones a los lados y envío con promesa.
+  **Enter envía y Shift + Enter salta de línea** (`submitOn="enter"`); `submitOn="modifier"` lo pasa a
+  Ctrl/⌘ + Enter.
+- `KapiChatList`: lista de conversaciones con avatar, hora, preview y contador de no leídos
+  (`KapiNavBadge`); `activeId` + `onSelect(id)`.
+- `KapiTypingIndicator`: «Fulano está escribiendo…», con `aria-live="polite"`. Sus puntos son un loop que no se
+  congela con movimiento reducido: están en las dos listas de excepción del gate de `kapi.css`.
+
+```tsx
+const entries = groupChatMessages(messages, { meId: "yo" });
+<KapiChatThread followKey={sent}>{/* KapiChatDivider y KapiMessageBubble por renglón */}</KapiChatThread>
+<KapiTypingIndicator names={["Lucía"]} />
+<KapiComposer onSubmit={(texto) => enviar(texto)} />
+```
+
+Lógica pura exportada: `groupChatMessages`, `shouldFollowBottom`, `typingText` y `formatDayLabel`
+(«hoy», «ayer», el día de la semana). Sus tipos llevan prefijo `Kapi` como el resto (`KapiChatMessage`,
+`KapiChatEntry`, `KapiChatStatus`, `KapiChatGrouping`, `KapiChatConversation`…). Textos en las claves
+`messageBubble`, `chatThread`, `composer`, `chatList` y `typingIndicator`, con sus `DEFAULT_*_LABELS`.
+
+`groupChatMessages` tipa `firstUnreadId` con `NoInfer`, así que el id sale de los mensajes y no hace falta
+escribir el argumento de tipo. Lo mismo vale para `activeId` en `KapiChatList`.
+
+Sin cambios en tokens: los colores salen de los que ya tienen override oscuro.
+
+### Cambiado: `isSubmitShortcut` acepta el modo de envío (sin ruptura)
+
+`isSubmitShortcut(evento, modo?)` recibe `"modifier"` (default, Ctrl/⌘ + Enter) o `"enter"` (Enter envía y
+Shift + Enter no). El evento suma `shiftKey?` opcional. Sin el segundo parámetro el resultado es el de siempre.
+
+### Agregado: pantalla de chat en el demo (sin ruptura)
+
+Pantallas · «Chat · mensajería» compone toda la familia, y la sección «Está escribiendo» muestra el indicador.
+
 ## 0.5.0 — Lo que el componente carga solo, ahora se puede recargar
 
 ### Agregado: `reloadKey` para volver a pedir lo que el componente cargó solo

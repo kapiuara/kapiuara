@@ -20,7 +20,7 @@
    2. `data-motion="reduced"` en la raíz .kapi → toggle in-app (useKapiTheme).
    Cubre overlays portaleados porque se montan dentro de .kapi, y el
    `::backdrop` de los `<dialog>` nativos.
-   Excepción: los loops de "cargando" (spinners, skeleton) NO se congelan en el
+   Excepción: los loops de "cargando" (spinners, skeleton, puntos de "escribiendo") NO se congelan en el
    primer cuadro (parecerían colgados); siguen vivos pero lentos. Un loop nuevo
    se suma a las dos listas de excepción de abajo.
    Además de las duraciones, acá se apagan los lifts y los micro-press: apagar la
@@ -47,6 +47,10 @@
   }
   .kapi .kapi-sk {
     animation-duration: 2.8s !important;
+    animation-iteration-count: infinite !important;
+  }
+  .kapi .kapi-typing__dot {
+    animation-duration: 2.4s !important;
     animation-iteration-count: infinite !important;
   }
   .kapi .kapi-btn:hover:not(:active):not(:disabled),
@@ -81,6 +85,10 @@
 }
 .kapi[data-motion="reduced"] .kapi-sk {
   animation-duration: 2.8s !important;
+  animation-iteration-count: infinite !important;
+}
+.kapi[data-motion="reduced"] .kapi-typing__dot {
+  animation-duration: 2.4s !important;
   animation-iteration-count: infinite !important;
 }
 .kapi[data-motion="reduced"] .kapi-btn:hover:not(:active):not(:disabled),
