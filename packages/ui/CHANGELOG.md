@@ -14,8 +14,11 @@
   derive el tema; sin tema ni acento sigue emitiendo sólo la fuente. `KapiThemeStorageName` suma `"customTheme"`.
   La fuente se resuelve así: default < `font` de la marca < la que eligió la persona con `setFont` (`fontChosen`,
   que es "hay `kapi:font` guardada") < `font` del tema propio. `kapi:font` ya no se escribe al montar, sólo
-  tras un `setFont`. Aviso para quien edite el tema propio: gana sobre el acento, así que al fijar un `primary`
-  propio conviene limpiar el acento con `setAccent(null)`.
+  tras un `setFont`. Quien ya tenía la app instalada conserva la clave escrita aunque nunca haya elegido, así que
+  para esa gente `fontChosen` es `true` y la fuente de una marca nueva no se aplica hasta que elija una o limpie
+  el storage (no hay migración a propósito: borrar la clave cuando coincide con el default también borraría una
+  elección deliberada del default). Aviso para quien edite el tema propio: gana sobre el acento, así que al fijar un `primary`
+  propio conviene limpiar el acento con `setAccent(null)`, y un `font` propio no debería contradecir el selector.
 - `checkThemeContrast(tokens, { threshold })` recibe un mapa de tokens ya resuelto y devuelve los pares de texto
   sobre fondo que no llegan al umbral (4.5:1 por defecto), cada uno con su razón medida, del peor al mejor. Es lo
   que permite avisar que una paleta propia es ilegible: la regresión de accesibilidad de CI sólo cubre los dos
@@ -53,8 +56,8 @@
 
 - **Cambio de comportamiento visible:** fijar un acento ya no deja `--kapi-primary-fg` en `#fff`. Ahora se calcula
   por luminancia, así que un acento claro (amarillo, lima) da texto oscuro sobre el botón en vez de blanco
-  ilegible. Un acento que `parseColor` no entiende (p. ej. `red` o `hsl()`) sigue funcionando: se emite tal cual como
-  `--kapi-primary` y sólo se omite el `--kapi-primary-fg` calculado.
+  ilegible. Un `primary` que `parseColor` no entiende (`red`, `hsl()`) sigue funcionando, venga del acento o de un tema
+  (regla en el JSDoc de `themeRootStyle`).
 
 - `KapiComposer` es una sola superficie. Antes dibujaba el adjuntar, el campo y el emoji como cajas sueltas con
   su borde cada una, y se leía como una barra de herramientas. Ahora `leading`, el textarea y `trailing` viven

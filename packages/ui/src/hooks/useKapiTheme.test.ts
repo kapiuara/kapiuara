@@ -97,6 +97,14 @@ describe("themeRootStyle", () => {
     expect(style["--kapi-primary"]).toBe("red");
     expect(style).not.toHaveProperty("--kapi-primary-fg");
   });
+  it.each([
+    ["customTheme", { customTheme: { primary: "red" } }, undefined],
+    ["brandTheme", {}, { primary: "red" }]
+  ])("un primary no parseable por %s se emite igual, sin -fg", (_name, state, brand) => {
+    const style = themeRootStyle({ font: "nunito", accent: "", ...state }, brand) as Record<string, string>;
+    expect(style["--kapi-primary"]).toBe("red");
+    expect(style).not.toHaveProperty("--kapi-primary-fg");
+  });
   it("el primario del tema propio gana sobre un acento no parseable", () => {
     const style = themeRootStyle({
       font: "nunito",

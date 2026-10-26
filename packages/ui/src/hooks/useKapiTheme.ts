@@ -73,8 +73,9 @@ export type KapiThemeState = {
   accent: string;
   /**
    * Colores que fijó la persona (se aplican sobre el tema de marca y el acento); `{}` si no hay.
-   * Ojo: gana sobre `accent`. Quien fije un `primary` propio debería limpiar el acento (`setAccent(null)`);
-   * si no, el acento queda como estado muerto y reaparece al resetear el tema propio.
+   * Ojo: gana sobre `accent` y sobre la fuente del selector. Quien fije un `primary` propio debería limpiar
+   * el acento (`setAccent(null)`); quien fije un `font` propio, no dejarlo en contradicción con `font`
+   * (el selector). Si no, ese valor queda como estado muerto y reaparece al resetear el tema propio.
    */
   customTheme: KapiThemeColors;
   font: KapiFontKey;
@@ -91,7 +92,7 @@ export type KapiThemeState = {
   setAccent: (hex?: string | null) => void;
   /**
    * Fija los colores propios (reemplaza los anteriores); `null` o `{}` los borra. Gana sobre el acento:
-   * al fijar un `primary` propio corresponde limpiar el acento con `setAccent(null)`.
+   * al fijar un `primary` o un `font` propios corresponde reconciliar el acento y el selector de fuente.
    */
   setCustomTheme: (colors?: KapiThemeColors | null) => void;
   setFont: (f: KapiFontKey) => void;
@@ -152,28 +153,29 @@ export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "r
  * `brand` (la identidad del producto), el acento y `customTheme` (lo que fijó la persona); todo
  * pasa por `deriveTheme` sobre la base `theme` (claro si falta). Sin colores sólo sale `--kapi-font`.
  * Fuente: default < `brand.font` < la fuente que eligió la persona (`fontChosen`) < `customTheme.font`.
+ *
+ * Un `primary` que `parseColor` no entiende (`red`, `hsl()`: sólo lee hex y `rgb()`), venga del acento, de
+ * la marca o del tema propio, se emite tal cual como `--kapi-primary` y se omite sólo el
+ * `--kapi-primary-fg` calculado, que es lo único que necesita los números.
  */
 export const themeRootStyle = (
   state: Pick<KapiThemeState, "font" | "accent"> &
     Partial<Pick<KapiThemeState, "theme" | "customTheme" | "fontChosen">>,
   brand?: KapiThemeColors
 ): CSSProperties => {
-  const custom = state.customTheme;
   // A chosen font beats the brand's; `customTheme.font` is applied on top by the merge below.
   const brandColors = state.fontChosen && brand ? { ...brand, font: undefined } : brand;
-  // `parseColor` only reads hex and rgb(): any other valid CSS color (`red`, `hsl()`) is emitted
-  // as-is instead of dropped; only the computed `--kapi-primary-fg` needs the numbers, so it is skipped.
-  const rawAccent = !!state.accent && !custom?.primary && !parseColor(state.accent);
   const colors = mergeThemeColors(
     brandColors,
-    state.accent && !rawAccent ? { primary: state.accent } : null,
-    custom
+    state.accent ? { primary: state.accent } : null,
+    state.customTheme
   );
-  if (rawAccent) delete colors.primary;
+  const rawPrimary = colors.primary && !parseColor(colors.primary) ? colors.primary : undefined;
+  if (rawPrimary) delete colors.primary;
   return {
     "--kapi-font": FONTS[state.font] ?? FONTS.nunito,
     ...deriveTheme({ base: state.theme ?? "light", colors }),
-    ...(rawAccent ? { "--kapi-primary": state.accent } : {})
+    ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {})
   } as CSSProperties;
 };
 
