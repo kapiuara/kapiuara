@@ -119,6 +119,20 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
     cambio. El gate de accesibilidad **sí** la cubre: `axe` recorre el DOM completo, no lo que se
     ve. Si querés que una tarjeta nueva entre en una captura, va arriba, o la ruta necesita su
     propia entrada en el catálogo.
+  - **El panel y el rail NO están en las capturas de ruta.** `KapiShell` dibuja `{panel}` como
+    **hermano** de `<main class="kapi-content">` (`KapiShell.tsx:86,91`), y `catalog.spec.ts:18`
+    fotografía `main.kapi-content`. O sea que las 214 capturas de ruta muestran **sólo el
+    contenido**: toda la navegación del demo la cubre una única captura, `shell.png`, tomada en
+    una sola ruta (`estructura/shell`) y dos temas. Se agregó un control al panel de las 10
+    pantallas y `test:visual` dio 216 verdes sin mover un píxel. Si tu cambio es del panel o del
+    rail, **no esperes que una baseline te avise**: sacá una foto de página completa con un spec
+    temporal (`page.screenshot({ path: "test-results/…" })`, que `run.sh` devuelve al repo) y
+    mirala.
+  - **Y el gate de a11y entra por hash, no por clicks.** `visual/openRoute.ts:21` hace
+    `page.goto("/#/${group}/${section}")`, así que una pantalla puede estar en las capturas y en
+    el gate de contraste y aun así ser **inalcanzable navegando**. Pasó: 9 de las 10 pantallas del
+    demo sólo se abrían escribiendo el hash a mano, con los dos gates en verde. La alcanzabilidad
+    se prueba en vitest (`demo/screenReachability.test.tsx`), no en Playwright.
 - **Gate de accesibilidad:** `visual/a11y.spec.ts` corre axe con `color-contrast` activada sobre **todas** las rutas del catálogo (las que lee `readCatalogRoutes()`, las mismas que las capturas) × los dos temas, y falla ante cualquier violación. Va en la misma corrida que las capturas (`testMatch: "*.spec.ts"`), así que `test:visual` lo incluye. Comparte `visual/openRoute.ts` con las capturas para abrir cada ruta en el mismo estado determinista. Una baseline sólo prueba "no cambió"; este gate prueba "está bien".
 - **Demo de ui:** `pnpm --filter @kapiuara/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).
 - Seguimiento de features en `odd/tasks/*.md` (un doc por feature: objetivo, tareas, evidencia).
