@@ -35,6 +35,20 @@ availableWidth)`, con un píxel de tolerancia porque `scrollWidth` y `clientWidt
   que no hay coincidencias también es información. Se formatea con `formatCount`, así que cinco cifras salen
   agrupadas («14.760») y cuatro no («4760»). No hizo falta tocar `KapiMenuItem`: el número va en el `label`.
 
+- `KapiTable` acepta `dataset`: ofrece «seleccionar todo el dataset» sin romper el contrato de `selectedIds`.
+  Una tabla que recibe sólo una página no tiene los ids del resto, así que «todas» no se puede representar en
+  esa lista sin mentir. La tabla ofrece el gesto y el número, y el consumidor es dueño del significado (el
+  modelo de Gmail): al seleccionar todo lo que la tabla tiene y haber más filas afuera aparece una franja
+  «Seleccionaste las 10 de esta página» con la acción «Seleccionar las 1.234 del total». Aceptar llama a
+  `dataset.onSelect` y **nada más**: `selectedIds` no cambia, y el estado «todas» es un modo que resuelve el
+  servidor del consumidor y que éste devuelve con `dataset.selected` (más `dataset.onClear` para deshacer). Una
+  selección parcial nunca ofrece nada, porque no se puede extrapolar. Es una prop objeto, como `pagination`, y
+  `total` es requerido en vez de leerse de ella para que funcione con o sin la paginación propia. Los textos son
+  funciones (`hintLabel`, `actionLabel`, `selectedLabel`) con default en los helpers puros exportados
+  `datasetHintLabel`, `datasetActionLabel` y `datasetSelectedLabel`, igual que `countLabel` de `KapiBulkBar`:
+  un número dentro de una oración necesita plural y concordancia. Sólo «Deshacer» va al registro de textos
+  como `datasetClear`, porque es fijo. También se exporta `datasetNoticeState`, que decide qué aviso toca.
+
 ## 0.7.0
 
 ### Cambiado

@@ -507,3 +507,29 @@
     }
   }
 }
+
+/* Franja «seleccionar todo el dataset»: aviso discreto de ancho completo entre las herramientas y la tabla. */
+.kapi-table__dataset {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--kapi-space-2) var(--kapi-space-4);
+  padding: var(--kapi-space-3) var(--kapi-space-6);
+  margin: 0 0 var(--kapi-space-4);
+  background: var(--kapi-primary-soft);
+  border: 1px solid var(--kapi-primary-border);
+  border-radius: var(--kapi-radius-sm);
+  /* La tinta que va con `--kapi-primary-soft` es `--kapi-primary-ink`, no `--kapi-ink`: lo documenta
+     `tokens.css` al lado de la definición y lo siguen todos los que usan ese fondo (`.kapi-pill--primary`,
+     `.kapi-menu__item--on`…). Importa cuando la app trae su propio `--kapi-primary`: las dos puntas se
+     derivan del mismo color y el contraste se mantiene. */
+  color: var(--kapi-primary-ink);
+  font-size: var(--kapi-fs-sm);
+}
+.kapi .kapi-table__dataset .kapi-link {
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}

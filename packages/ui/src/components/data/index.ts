@@ -7,10 +7,17 @@ export type {
   KapiTableSortState,
   KapiTableSortValue,
   KapiTableCsvOptions,
+  KapiTableDataset,
   KapiTableLabels,
   KapiTableProps,
   KapiTableSelectionPreset
 } from "./KapiTable";
+export {
+  datasetNoticeState,
+  datasetHintLabel,
+  datasetActionLabel,
+  datasetSelectedLabel
+} from "./datasetSelectionLogic";
 export { KapiTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./KapiTableFilter";
 export type { KapiTableFilterProps, KapiTableFilterLabels } from "./KapiTableFilter";
 export { KapiPagination } from "./KapiPagination";

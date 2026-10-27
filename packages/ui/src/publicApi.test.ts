@@ -244,7 +244,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (175)
+  // Helpers y lógica pura (179)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -283,6 +283,10 @@ const PUBLIC_RUNTIME_API = [
   "csvCell",
   "ctxPanelClasses",
   "cuitCheckDigit",
+  "datasetActionLabel",
+  "datasetHintLabel",
+  "datasetNoticeState",
+  "datasetSelectedLabel",
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
@@ -477,7 +481,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (356)
+  // Tipos y componentes con prefijo Kapi (357)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -773,6 +777,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableColumnVisibility",
   "KapiTableColumnWidths",
   "KapiTableCsvOptions",
+  "KapiTableDataset",
   "KapiTableFilterLabels",
   "KapiTableFilterProps",
   "KapiTableFilterState",
