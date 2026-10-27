@@ -46,6 +46,14 @@
   `operatorContains`, `operatorStartsWith`, `operatorEndsWith`, `operatorGt`, `operatorGte`, `operatorLt`,
   `operatorLte`). Exports nuevos: `facetOperators` y el tipo `KapiFacetOperator`; `facetMenuItems` suma un
   quinto parámetro opcional (`operator`). `between` e `in` quedan afuera a propósito.
+- `KapiFacetedSearch` permite **buscar texto libre sobre un campo elegido**. `KapiFacetKind` suma `"text"`: una
+  faceta de texto se elige como cualquier otra, se escribe el valor y Enter (o el click en «Buscar “…”») llama a su
+  `apply(texto, operator)` y deja el chip; el texto sin faceta elegida sigue saliendo por `onText`, sin cambios.
+  Acepta `operators` como las demás (`"eq"` si no declara). Un `apply` de un solo parámetro sigue compilando.
+  `facetKeyAction` suma el campo opcional `pendingText` a su estado (sin él, igual que antes) y `facetMenuItems`
+  devuelve el ítem de texto para una faceta de texto pendiente. Texto nuevo en `labels`: `typeValue` («escribir
+  texto…», la pista junto a la faceta). Con una faceta de texto pendiente y el campo vacío el menú queda cerrado, y
+  una faceta de texto nunca llama a `loadOptions`. No hay exports de valor nuevos.
 - `KapiFacetChip` acepta `value?: string`. Con valor, el chip dibuja `label: value` (y el botón de quitar lo
   anuncia igual: "Quitar Carrera: Abogacía"); sin valor, o vacío, dibuja `label` solo, exactamente como antes.
   Sin esto, dos chips de la misma faceta decían lo mismo en pantalla y en el lector de pantalla. Compatible
