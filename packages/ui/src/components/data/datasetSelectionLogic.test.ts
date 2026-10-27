@@ -32,8 +32,16 @@ describe("datasetNoticeState", () => {
 
 describe("textos del aviso", () => {
   it("hint: singular y plural", () => {
-    expect(datasetHintLabel(1, 50)).toBe("Seleccionaste la única de esta página.");
-    expect(datasetHintLabel(10, 1234)).toBe("Seleccionaste las 10 de esta página.");
+    expect(datasetHintLabel(1)).toBe("Seleccionaste la única de esta página.");
+    expect(datasetHintLabel(10)).toBe("Seleccionaste las 10 de esta página.");
+  });
+
+  // El default sólo usa `shown`, y por eso declara UN parámetro: una función de menos parámetros es
+  // asignable a una de más. Si alguien le agrega un `_total` sin usar para "que coincida la firma",
+  // esta línea deja de tener sentido y el comentario explica que no hacía falta.
+  it("el default encaja en `dataset.hintLabel` aunque declare un solo parámetro", () => {
+    const asHintLabel: (shown: number, total: number) => string = datasetHintLabel;
+    expect(asHintLabel(10, 1234)).toBe("Seleccionaste las 10 de esta página.");
   });
   it("action", () => {
     expect(datasetActionLabel(1234)).toBe("Seleccionar las 1234 del total");

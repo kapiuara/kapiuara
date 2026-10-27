@@ -25,7 +25,7 @@ export const datasetNoticeState = (input: {
 };
 
 /** Aviso de oferta: «Seleccionaste las 10 de esta página.» («filas» es femenino). */
-export const datasetHintLabel = (shown: number, _total?: number): string =>
+export const datasetHintLabel = (shown: number): string =>
   shown === 1
     ? "Seleccionaste la única de esta página."
     : `Seleccionaste las ${formatCount(shown)} de esta página.`;

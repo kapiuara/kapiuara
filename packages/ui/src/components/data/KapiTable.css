@@ -520,14 +520,16 @@
   background: var(--kapi-primary-soft);
   border: 1px solid var(--kapi-primary-border);
   border-radius: var(--kapi-radius-sm);
-  color: var(--kapi-ink);
+  /* La tinta que va con `--kapi-primary-soft` es `--kapi-primary-ink`, no `--kapi-ink`: lo documenta
+     `tokens.css` al lado de la definición y lo siguen todos los que usan ese fondo (`.kapi-pill--primary`,
+     `.kapi-menu__item--on`…). Importa cuando la app trae su propio `--kapi-primary`: las dos puntas se
+     derivan del mismo color y el contraste se mantiene. */
+  color: var(--kapi-primary-ink);
   font-size: var(--kapi-fs-sm);
 }
-.kapi {
-  .kapi-table__dataset .kapi-link {
-    font-size: inherit;
-    cursor: pointer;
-    padding: 0;
-    text-decoration: underline;
-  }
+.kapi .kapi-table__dataset .kapi-link {
+  font-size: inherit;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
 }
