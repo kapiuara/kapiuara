@@ -2666,6 +2666,26 @@
     margin: 0;
     width: 100%;
   }
+  /* Cabecera con el menú de condiciones: checkbox + disparador en fila. Ancho = CHECKBOX_PRESETS_COL_WIDTH. */
+  .kapi-cbcol--presets {
+    width: 76px;
+    min-width: 76px;
+  }
+  .kapi-cbcol--presets > * {
+    vertical-align: middle;
+  }
+  .kapi-cbcol--presets label {
+    display: inline-flex;
+    width: auto;
+  }
+  .kapi-cbcol--presets .kapi-menubtn {
+    vertical-align: middle;
+  }
+  .kapi-cbcol--presets .kapi-btn {
+    min-width: 0;
+    padding: 0 var(--kapi-space-1);
+    gap: 0;
+  }
   .kapi-table2 tbody tr.is-selected td {
     background: var(--kapi-primary-soft);
   }
