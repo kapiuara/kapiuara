@@ -1,5 +1,6 @@
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
+import { formatCount } from "../../hooks/numberFormatLogic";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { nextRadioIndex } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
@@ -14,7 +15,8 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
   label: string;
   /** Ícono (lucide-react). Se muestra en las variantes `icon` y `both`. */
   icon?: ReactNode;
-  /** Contador en píldora a la derecha. */
+  /** Contador en píldora a la derecha, con separadores de miles del español, que agrupa desde
+   * cinco cifras (`14760` → «14.760»; `4760` queda «4760»). */
   count?: number;
   /** Color del ítem cuando está activo (en vez del primario). */
   color?: KapiSegmentedColor;
@@ -136,7 +138,7 @@ export const KapiSegmented = <Id extends string | number = string>({
               <span className="kapi-seg__ico">{it.icon}</span>
             )}
             {variant !== "icon" && <span>{it.label}</span>}
-            {it.count != null && <span className="kapi-seg__n">{it.count}</span>}
+            {it.count != null && <span className="kapi-seg__n">{formatCount(it.count)}</span>}
           </button>
         );
         if (variant === "icon" && it.label)

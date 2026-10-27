@@ -2,6 +2,15 @@
 
 ## 0.7.0
 
+### Cambiado
+
+- Los contadores de `KapiTabs` y `KapiSegmented` se formatean según el español. Se dibujaban crudos, así que
+  un `count` de `14760` salía «14760». Ahora sale «14.760». Ojo con lo que NO cambia: el español agrupa recién
+  desde cinco cifras (CLDR `minimumGroupingDigits: 2`, igual que la RAE), así que `4760` sigue siendo «4760» y
+  no «4.760». Redondea a entero (un contador no muestra decimales) y un `NaN` o un infinito no dibujan nada en
+  vez de la palabra «NaN». El helper `formatCount` es interno, con el mismo formateador cacheado que
+  `formatFileSize`. Cambia lo que se ve en una app que use `count` con cinco cifras o más.
+
 ### Agregado
 
 - Temas propios cableados al shell. `KapiShell` acepta `brandTheme` (los colores de la identidad del producto:
