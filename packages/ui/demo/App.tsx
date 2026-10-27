@@ -30,6 +30,7 @@ const DEMO_USER = {
 export const App = () => {
   const route = useHashRoute();
   const avisos = useTramitesAvisos();
+  const [withPanelRight, setWithPanelRight] = useState(false);
   const [withRail, setWithRail] = useState(
     () => new URLSearchParams(window.location.search).get("rail") !== "0"
   ); // ?rail=0 arranca sin rail
@@ -113,6 +114,13 @@ export const App = () => {
     </label>
   );
 
+  const panelRightToggle = (
+    <label className="demo-switch">
+      <input type="checkbox" checked={withPanelRight} onChange={(e) => setWithPanelRight(e.target.checked)} />
+      Panel derecho (monta un segundo panel del otro lado)
+    </label>
+  );
+
   const activeScreen = route.section || "personas";
   const demoChrome = railToggle;
 
@@ -140,6 +148,7 @@ export const App = () => {
         ))}
       </KapiPanelList>
       {railToggle}
+      {panelRightToggle}
       <KapiPanelHint>
         Cada ítem muestra esa familia en vivo. Doble click derecho abre el menú del sistema.
       </KapiPanelHint>
@@ -150,6 +159,13 @@ export const App = () => {
     <KapiShell
       rail={rail}
       panel={panel}
+      panelRight={
+        withPanelRight ? (
+          <KapiContextSlot side="right" aria-label="Panel derecho de ejemplo" title="Detalle">
+            <KapiPanelHint>Un segundo panel contextual, del lado opuesto al de navegación.</KapiPanelHint>
+          </KapiContextSlot>
+        ) : undefined
+      }
       contextMenuItems={menuItems}
       overlays={
         <>
