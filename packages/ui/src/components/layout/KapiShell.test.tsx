@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useKapiTheme } from "../../hooks/useKapiTheme";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiContextSlot } from "./KapiContextSlot";
 import { KapiShell } from "./KapiShell";
 
 afterEach(() => localStorage.clear());
@@ -96,6 +97,65 @@ describe("KapiShell brandTheme (DOM)", () => {
         <p>Contenido</p>
       </KapiShell>
     );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiShell panelRight (DOM)", () => {
+  const dosPaneles = (
+    <KapiShell
+      rightClick={false}
+      panel={
+        <KapiContextSlot title="Navegación" aria-label="Secciones">
+          Izquierdo
+        </KapiContextSlot>
+      }
+      panelRight={
+        <KapiContextSlot title="Ficha" side="right" aria-label="Detalle">
+          Derecho
+        </KapiContextSlot>
+      }
+    >
+      <p>Contenido</p>
+    </KapiShell>
+  );
+
+  it("monta los dos paneles a la vez, cada uno con su nombre accesible", () => {
+    renderKapi(dosPaneles);
+    expect(screen.getAllByRole("complementary")).toHaveLength(2);
+    expect(screen.getByRole("complementary", { name: "Secciones" })).toHaveTextContent("Izquierdo");
+    expect(screen.getByRole("complementary", { name: "Detalle" })).toHaveTextContent("Derecho");
+  });
+
+  it("el panel derecho va después del <main> y el izquierdo antes", () => {
+    renderKapi(dosPaneles);
+    const main = screen.getByRole("main");
+    const left = screen.getByRole("complementary", { name: "Secciones" });
+    const right = screen.getByRole("complementary", { name: "Detalle" });
+    expect(left.compareDocumentPosition(main) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(main.compareDocumentPosition(right) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sin panelRight no monta nada extra", () => {
+    const { container } = renderKapi(
+      <KapiShell
+        rightClick={false}
+        panel={
+          <KapiContextSlot title="Navegación" aria-label="Secciones">
+            Izquierdo
+          </KapiContextSlot>
+        }
+      >
+        <p>Contenido</p>
+      </KapiShell>
+    );
+    expect(screen.getAllByRole("complementary")).toHaveLength(1);
+    const root = container.querySelector(".kapi")!;
+    expect(root.lastElementChild).toBe(screen.getByRole("main"));
+  });
+
+  it("con los dos paneles no tiene violaciones de accesibilidad", async () => {
+    const { container } = renderKapi(dosPaneles);
     expect(await axe(container)).toHaveNoViolations();
   });
 });
