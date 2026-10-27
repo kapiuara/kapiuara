@@ -281,6 +281,24 @@ export const applyRangeSelection = <K>(
   return next;
 };
 
+/**
+ * Selection after picking a condition: inside `rowIds` (what the table knows) the selection becomes
+ * exactly `nextIds`; ids of `selected` outside `rowIds` are kept. Does not mutate.
+ */
+export const selectOnlyWithin = <K>(
+  selected: ReadonlySet<K>,
+  rowIds: ReadonlyArray<K>,
+  nextIds: ReadonlyArray<K>
+): Set<K> => {
+  const known = new Set(rowIds);
+  const next = new Set<K>();
+  selected.forEach((id) => {
+    if (!known.has(id)) next.add(id);
+  });
+  nextIds.forEach((id) => next.add(id));
+  return next;
+};
+
 /* ---------- Visibilidad de columnas ---------- */
 
 /** Mapa `key → mostrada`. Una clave ausente cuenta como visible. */
