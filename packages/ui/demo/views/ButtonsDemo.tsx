@@ -49,6 +49,12 @@ export const ButtonsDemo = () => (
           <Trash2 size={16} strokeWidth={2} />
         </KapiButton>
         <KapiButton disabled>Deshabilitado</KapiButton>
+        <KapiButton variant="primary" loading>
+          Guardando
+        </KapiButton>
+        <KapiButton variant="primary" loading icon={<Plus size={16} strokeWidth={2} />}>
+          Nuevo
+        </KapiButton>
       </div>
     </DemoCard>
   </DemoPage>
