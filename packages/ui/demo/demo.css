@@ -47,6 +47,34 @@ body,
   font-weight: 700;
   color: var(--kapi-muted);
 }
+/* Panel de una pantalla: el selector de pantallas arriba y el panel propio de la pantalla debajo. */
+.kapi .demo-panel {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+}
+.kapi .demo-panel > .kapi-ctxslot {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* width:0 + min-width:100%: el selector no ensancha el panel, toma el ancho del panel propio. */
+.kapi .demo-panel__picker {
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: var(--kapi-space-4) var(--kapi-space-6);
+  background: var(--kapi-card);
+  border-right: 1px solid var(--kapi-line);
+  border-bottom: 1px solid var(--kapi-line);
+}
+/* Plegar el panel lo lleva de 258px a 44px, y .demo-panel recorta con overflow:hidden, así que sin
+   esto el selector quedaba cortado a 44px: un botón mutilado en vez de uno escondido. Plegar un
+   panel significa esconder su contenido; el botón de reabrir del propio slot lo devuelve. */
+.kapi .demo-panel:has(> .kapi-ctxslot.is-collapsed) .demo-panel__picker {
+  display: none;
+}
 .kapi .demo-switch {
   display: flex;
   align-items: center;

@@ -45,7 +45,7 @@ export const PortalPanel = ({ ctx }: { ctx: ScreenCtx }) => {
         {item("academico", "Académico", 94)}
         {item("administrativo", "Administrativo", 6)}
       </KapiPanelList>
-      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
     </KapiContextSlot>
   );
 };

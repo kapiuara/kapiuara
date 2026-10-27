@@ -409,7 +409,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
           </button>
           · {d.persona.nombre} · <b>{carrera}</b>
         </div>
-        <div className="scr__railtoggle">{ctx.railToggle}</div>
+        <div className="scr__railtoggle">{ctx.demoChrome}</div>
       </div>
 
       <div className="kapi-card kapi-personhead scr__person-head">

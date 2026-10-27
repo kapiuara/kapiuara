@@ -14,6 +14,7 @@ import {
   type KapiMenuItem
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
+import { ScreenPicker } from "./ScreenPicker";
 import { useHashRoute } from "./useHashRoute";
 import { SCREEN_GROUP, renderScreen } from "./views/screens";
 import { useTramitesAvisos } from "./views/screens/tramites/avisos";
@@ -112,14 +113,22 @@ export const App = () => {
     </label>
   );
 
+  const activeScreen = route.section || "personas";
+  const demoChrome = railToggle;
+
   // Las pantallas de ejemplo traen su propio panel de contexto, contenido y overlays.
   const screen =
-    group.id === SCREEN_GROUP
-      ? renderScreen(route.section || "personas", route.param, { go: route.go, railToggle })
-      : null;
+    group.id === SCREEN_GROUP ? renderScreen(activeScreen, route.param, { go: route.go, demoChrome }) : null;
 
+  // Screens swap the catalog panel for their own, so the way to the other screens is drawn here, once,
+  // above their panel: no screen can forget it, and none can draw it twice.
   const panel = screen ? (
-    screen.panel
+    <div className="demo-panel">
+      <div className="demo-panel__picker">
+        <ScreenPicker active={activeScreen} onSelect={(id) => route.go(SCREEN_GROUP, id)} />
+      </div>
+      {screen.panel}
+    </div>
   ) : (
     <KapiContextSlot aria-label="Secciones del catálogo" title={group.label}>
       <KapiPanelLabel>Componentes</KapiPanelLabel>

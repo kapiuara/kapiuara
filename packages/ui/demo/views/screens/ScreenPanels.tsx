@@ -65,7 +65,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
       </KapiPanelList>
       <KapiPanelDivider />
       <KapiContextSections sections={[recientes]} onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)} />
-      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
       <KapiPanelHint>Elegí una persona reciente o usá “Ver” en la tabla para abrir su detalle.</KapiPanelHint>
     </KapiContextSlot>
   );
@@ -99,7 +99,7 @@ export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) =
         activeId={d.persona.id}
         onSelect={(id) => ctx.go(SCREEN_GROUP, "persona", id)}
       />
-      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
     </KapiContextSlot>
   );
 };

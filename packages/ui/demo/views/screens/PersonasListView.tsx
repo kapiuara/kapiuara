@@ -186,7 +186,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           <h1 className="kapi-title">Personas</h1>
         </div>
         <div className="scr__actions">
-          <div className="scr__railtoggle">{ctx.railToggle}</div>
+          <div className="scr__railtoggle">{ctx.demoChrome}</div>
           <KapiButton
             variant="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
