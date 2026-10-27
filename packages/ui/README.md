@@ -690,6 +690,8 @@ anuncio del estado va en una región viva de la app.
 de condiciones con nombre. Elegir una deja seleccionadas exactamente las filas que la cumplen entre las que la
 tabla recibe (con `pagination` o `manualFilter`, las de la página o el resultado visible) y conserva lo
 seleccionado fuera de ellas. Respeta `isRowSelectable`, y una condición sin coincidencias aparece deshabilitada.
+Cada ítem muestra cuántas filas cumple («Presentada (12)»): cuenta las que la tabla tiene, que son las que el clic
+selecciona, no las del dataset completo.
 
 ```tsx
 <KapiTable
