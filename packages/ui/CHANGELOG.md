@@ -2,6 +2,13 @@
 
 ## 0.8.0
 
+### Cambiado
+
+- **Los ítems del menú de `selectionPresets` de `KapiTable` cambian de texto**: ahora dicen «Presentada (12)»
+  en vez de «Presentada». No es un cambio de API, pero sí de lo que se ve y de lo que lee un test: un test que
+  busque el ítem por su nombre exacto deja de encontrarlo. En este repo rompió dos tests del demo, que pasaron
+  a buscar por expresión regular. El detalle de qué cuenta el número está abajo, en Agregado.
+
 ### Agregado
 
 - `KapiTruncate`: texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo cuando de
