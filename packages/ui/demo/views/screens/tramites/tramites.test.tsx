@@ -6,7 +6,7 @@ import { renderScreen } from "../index";
 import { TRAMITES_SEED, transicionesDe } from "../../mock/tramites";
 import { resetTramitesStore, setFailNextRequest, setSimulateError } from "./store";
 
-const ctx = { go: vi.fn(), railToggle: null };
+const ctx = { go: vi.fn(), demoChrome: null };
 const mount = (section: string, param = "") => {
   const s = renderScreen(section, param, ctx);
   return renderKapi(

@@ -115,7 +115,7 @@ export const App = () => {
   // Las pantallas de ejemplo traen su propio panel de contexto, contenido y overlays.
   const screen =
     group.id === SCREEN_GROUP
-      ? renderScreen(route.section || "personas", route.param, { go: route.go, railToggle })
+      ? renderScreen(route.section || "personas", route.param, { go: route.go, demoChrome: railToggle })
       : null;
 
   const panel = screen ? (

@@ -64,7 +64,7 @@ export const DocentePanel = ({ ctx }: { ctx: ScreenCtx }) => {
           Historial de designaciones
         </KapiPanelItem>
       </KapiPanelList>
-      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
     </KapiContextSlot>
   );
 };
