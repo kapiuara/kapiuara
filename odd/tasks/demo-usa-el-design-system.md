@@ -107,15 +107,31 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
 - ~~**Seleccionar por condición** en `KapiTable` (estilo Gmail: "todas las Presentada").~~
   **Hecho** en el PR #96 (merge `e0b8a7f`), con la prop `selectionPresets` y el tipo
   `KapiTableSelectionPreset<T>`. Su doc es `odd/tasks/seleccion-por-condicion.md`.
-- **Seleccionar todo el dataset** (no solo la página): rompe el contrato de
-  `selectedIds`, que no puede representar "todos" sin tener los ids.
-- **Contador por condición** en el menú de `selectionPresets` ("Presentada (12)"): queda
-  decidir si el número cuenta lo filtrado o el dataset completo. Salió del PR #96.
-- Slot `toolbar` en `KapiTable` y prop `loading` en `KapiButton` (hoy no existe).
-- Tooltip en texto truncado (no hay helper de truncado en el repo).
-- Panel derecho en `KapiShell` (existe `KapiContextSlot side="right"`, pero el shell
-  solo acepta un `panel`).
-- Tratamiento `danger` de `KapiSegmented`: toca un componente publicado en npm.
+- ~~**Seleccionar todo el dataset** (no solo la página): rompe el contrato de
+  `selectedIds`, que no puede representar "todos" sin tener los ids.~~
+  **Hecho** en el PR #105 (merge `2b46f31`), con la prop `dataset` y el tipo
+  `KapiTableDataset`. **Sin romper el contrato**: la tabla ofrece el gesto y el número, y
+  el consumidor es dueño del significado. Aceptar llama a `dataset.onSelect` y
+  `selectedIds` no cambia; "todas" es un modo del consumidor, no una lista de ids.
+- ~~**Contador por condición** en el menú de `selectionPresets` ("Presentada (12)"): queda
+  decidir si el número cuenta lo filtrado o el dataset completo. Salió del PR #96.~~
+  **Hecho** en el PR #104 (merge `fbf5c1c`). Cuenta **lo filtrado**, y no por gusto: es
+  exactamente el conjunto que el clic va a seleccionar, así que un número que no lo
+  describiera sería engañoso.
+- ~~Slot `toolbar` en `KapiTable` y prop `loading` en `KapiButton` (hoy no existe).~~
+  **Hecho** en el PR #98 (merge `3802a47`).
+- ~~Tooltip en texto truncado (no hay helper de truncado en el repo).~~
+  **Hecho** en el PR #102 (merge `e7e427b`), con `KapiTruncate` y el helper puro
+  `isTruncated`. El truncado multilínea (`-webkit-line-clamp`) queda afuera a propósito:
+  necesita medir altura y otro modo de CSS.
+- ~~Panel derecho en `KapiShell` (existe `KapiContextSlot side="right"`, pero el shell
+  solo acepta un `panel`).~~ **Hecho** en el PR #103 (merge `c414203`), con la prop
+  `panelRight`. No hizo falta tocar CSS: `.kapi-ctxslot--right { order: 1 }` ya existía.
+- ~~Tratamiento `danger` de `KapiSegmented`: toca un componente publicado en npm.~~
+  **Hecho** en el PR #101 (merge `f810911`), como la prop `tone` de cada ítem.
+
+**La lista quedó cerrada.** Los siete ítems salieron en los PRs #96, #98 y #101–#105, y
+entran en `@kapiuara/ui` 0.8.0.
 
 ## Progreso
 
