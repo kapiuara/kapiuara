@@ -32,6 +32,24 @@ describe("KapiSegmented (DOM)", () => {
     expect(screen.getByRole("radio", { name: "Activos" })).toHaveAttribute("aria-checked", "false");
   });
 
+  // Sin el espacio entre label y número, el nombre accesible sale pegado («Alumnos4760») y un lector
+  // de pantalla lo lee como una sola palabra. KapiTabs ya lo resuelve igual.
+  it("el contador queda separado del label en el nombre accesible", () => {
+    renderKapi(
+      <KapiSegmented
+        aria-label="Conjunto"
+        value="alumnos"
+        onChange={() => {}}
+        items={[
+          { id: "alumnos", label: "Alumnos", count: 4760 },
+          { id: "docentes", label: "Docentes", count: 14760 }
+        ]}
+      />
+    );
+    expect(screen.getByRole("radio", { name: "Alumnos 4760" })).toBeInTheDocument();
+    expect(screen.getByRole("radio", { name: "Docentes 14.760" })).toBeInTheDocument();
+  });
+
   it("roving tabindex: sólo el marcado entra al orden de tabulación", async () => {
     const { user } = renderKapi(<Owner />);
     expect(screen.getByRole("radio", { name: "Todos" })).toHaveAttribute("tabindex", "0");
