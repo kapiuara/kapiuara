@@ -96,6 +96,11 @@
 
 ### Corregido
 
+- El contador de `KapiSegmented` ya no se pega al label en el nombre accesible. Los dos `<span>` eran hermanos
+  sin separador, así que una opción con `count` se anunciaba «Alumnos4760» en vez de «Alumnos 4760», y un lector
+  de pantalla la lee como una sola palabra. `KapiTabs` ya separaba con un espacio a propósito (el comentario
+  está en el código desde que existe la prop); `KapiSegmented` era el que faltaba. No cambia lo que se ve.
+
 - **Cambio de comportamiento visible:** fijar un acento ya no deja `--kapi-primary-fg` en `#fff`. Ahora se calcula
   por luminancia, así que un acento claro (amarillo, lima) da texto oscuro sobre el botón en vez de blanco
   ilegible. Un `primary` que `parseColor` no entiende (`red`, `hsl()`) sigue funcionando, venga del acento o de un tema
