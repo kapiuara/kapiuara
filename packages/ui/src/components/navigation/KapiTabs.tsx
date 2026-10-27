@@ -10,6 +10,7 @@ import {
 } from "react";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
+import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
 
@@ -21,7 +22,9 @@ export type KapiTabItem<Id extends string = string> = {
   label: ReactNode;
   /** Ícono (lucide-react) antes del label. */
   icon?: ReactNode | undefined;
-  /** Contador en una píldora tras el label (p. ej. documentos adjuntos); `0` también se muestra. */
+  /** Contador en una píldora tras el label (p. ej. documentos adjuntos); `0` también se muestra. Se
+   * formatea con los separadores de miles del español, que agrupa desde cinco cifras
+   * (`14760` → «14.760»; `4760` queda «4760»). */
   count?: number | undefined;
 };
 
@@ -138,7 +141,7 @@ export function KapiTabs<Id extends string = string>({
             {t.count !== undefined && (
               <>
                 {/* El espacio separa label y número en el nombre accesible («Documentos 3»). */}{" "}
-                <span className="kapi-tabs__count">{t.count}</span>
+                <span className="kapi-tabs__count">{formatCount(t.count)}</span>
               </>
             )}
           </button>
