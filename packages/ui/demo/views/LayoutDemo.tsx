@@ -14,7 +14,7 @@ export const LayoutDemo = () => (
         Usá el interruptor “Rail” del panel izquierdo para alternar acá mismo. Ver README.md para el detalle.
       </p>
       <p>
-        <b>Panel derecho</b>: <code>{'<KapiShell panelRight={<KapiContextSlot side="right" …/>}>'}</code>. Usa
+        <b>Panel derecho</b>: <code>{'<KapiShell panelRight={<KapiContextSlot side="right" …/>}>'}</code>. Usá
         el interruptor “Panel derecho” del panel izquierdo para montarlo acá mismo.
       </p>
       <p>En móvil (&lt; 768px) el rail pasa a barra inferior y el panel a drawer.</p>
