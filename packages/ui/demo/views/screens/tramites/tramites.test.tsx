@@ -37,6 +37,19 @@ describe("Trámites (demo, DOM)", () => {
     expect(ctx.go).toHaveBeenCalledWith("pantallas", "tramite", expect.any(String));
   });
 
+  it("listado: el menú de la cabecera selecciona los trámites por estado", async () => {
+    const { user } = mount("tramites");
+    expect(screen.queryByRole("button", { name: "Cambiar estado" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Seleccionar por condición" }));
+    const item = screen.getByRole("menuitem", { name: "Presentada" });
+    expect(item).not.toHaveAttribute("aria-disabled", "true");
+    await user.click(item);
+    const checked = screen.getAllByRole("checkbox").filter((c) => (c as HTMLInputElement).checked);
+    expect(checked.length).toBeGreaterThan(0);
+    // La barra de acciones masivas aparece recién cuando hay algo seleccionado.
+    expect(await screen.findByRole("button", { name: "Cambiar estado" })).toBeInTheDocument();
+  });
+
   it("listado + bulk + nuevo", async () => {
     const { user } = mount("tramites");
     expect(screen.getByRole("heading", { name: "Todos los trámites" })).toBeInTheDocument();
