@@ -52,7 +52,10 @@ export const buttonClasses = ({
   bordered = false,
   loading = false,
   className = ""
-}: Pick<KapiButtonProps, "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"> = {}): string =>
+}: Pick<
+  KapiButtonProps,
+  "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"
+> = {}): string =>
   [
     "kapi-btn",
     variant !== "default" && `kapi-btn--${variant}`,

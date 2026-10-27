@@ -163,7 +163,12 @@ export const TableToolsDemo = () => {
             rows={rows}
             columnToggle
             toolbar={
-              <KapiButton size="sm" variant="tonal-primary" loading={syncing} onClick={() => setSyncing(true)}>
+              <KapiButton
+                size="sm"
+                variant="tonal-primary"
+                loading={syncing}
+                onClick={() => setSyncing(true)}
+              >
                 Sincronizar
               </KapiButton>
             }

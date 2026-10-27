@@ -75,9 +75,7 @@ describe("KapiButton (DOM)", () => {
     );
     const button = screen.getByRole("button", { name: "Guardar" });
     expect(button).toBeDisabled();
-    rerender(
-      <KapiButton disabled>Guardar</KapiButton>
-    );
+    rerender(<KapiButton disabled>Guardar</KapiButton>);
     expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
   });
 

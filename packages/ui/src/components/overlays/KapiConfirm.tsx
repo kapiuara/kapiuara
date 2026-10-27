@@ -109,11 +109,7 @@ export const KapiConfirm = ({
           <KapiButton data-autofocus disabled={loading} onClick={onClose}>
             {cancelLabel ?? tx.cancel}
           </KapiButton>
-          <KapiButton
-            variant={button}
-            loading={loading}
-            onClick={onConfirm}
-          >
+          <KapiButton variant={button} loading={loading} onClick={onConfirm}>
             {confirmLabel ?? tx[known]}
           </KapiButton>
         </>
