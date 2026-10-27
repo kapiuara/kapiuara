@@ -776,6 +776,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableFilterState",
   "KapiTableLabels",
   "KapiTableProps",
+  "KapiTableSelectionPreset",
   "KapiTableSortColumn",
   "KapiTableSortDirection",
   "KapiTableSortState",
