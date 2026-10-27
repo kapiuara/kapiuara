@@ -457,7 +457,9 @@ export function KapiFacetedSearch({
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={showMenu && active >= 0 ? optionId(active) : undefined}
-          placeholder={chips.length === 0 && !pending ? tx.placeholder : undefined}
+          /* A pending text facet shows no menu while the field is empty, so the placeholder is the
+             only affordance left: it stands in for the option list a `list` facet would show. */
+          placeholder={textFacet ? tx.typeValue : chips.length === 0 && !pending ? tx.placeholder : undefined}
           value={input}
           onFocus={() => setOpen(true)}
           onClick={() => setOpen(true)}
