@@ -662,18 +662,24 @@ export function KapiTable<T, K extends keyof T = keyof T>({
     [sortedRows, isRowSelectable]
   );
   const allIds = useMemo(() => selectableRows.map((r) => r[keyField]), [selectableRows, keyField]);
-  const presetItems: KapiMenuItem[] =
-    hasPresets && selectionPresets
-      ? selectionPresets.map((preset) => {
-          const matching = selectableRows.filter(preset.match).map((r) => r[keyField]);
-          return {
-            label: preset.label,
-            ...(preset.icon !== undefined && { icon: preset.icon }),
-            disabled: matching.length === 0,
-            onClick: () => commitSelection(selectOnlyWithin(sel, allIds, matching))
-          };
-        })
-      : [];
+  /* Ids que cumple cada condición, memoizados aparte de los ítems del menú: el barrido de filas no
+     depende de la selección, y acá dentro se recalcularía en cada clic de fila (filas × condiciones). */
+  const presetMatches = useMemo(
+    () =>
+      hasPresets && selectionPresets
+        ? selectionPresets.map((preset) => ({
+            preset,
+            matching: selectableRows.filter(preset.match).map((r) => r[keyField])
+          }))
+        : [],
+    [hasPresets, selectionPresets, selectableRows, keyField]
+  );
+  const presetItems: KapiMenuItem[] = presetMatches.map(({ preset, matching }) => ({
+    label: preset.label,
+    ...(preset.icon !== undefined && { icon: preset.icon }),
+    disabled: matching.length === 0,
+    onClick: () => commitSelection(selectOnlyWithin(sel, allIds, matching))
+  }));
   const headerState = selectionState(allIds, sel);
 
   /** Alterna una fila; con Shift y un ancla válida aplica el mismo estado a todo el tramo. */
