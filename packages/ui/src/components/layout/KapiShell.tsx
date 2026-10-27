@@ -14,6 +14,11 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   rail?: ReactNode;
   /** Panel contextual (típicamente `<KapiContextSlot />`). OPCIONAL. */
   panel?: ReactNode;
+  /**
+   * Panel contextual derecho (típicamente `<KapiContextSlot side="right" aria-label="…" />`). OPCIONAL. Pásale
+   * `side="right"` al slot (la cáscara no puede, es tu componente) y un nombre accesible distinto del panel izquierdo.
+   */
+  panelRight?: ReactNode;
   /** Contenido de la página; va dentro de `<main class="kapi-content">` (el que scrollea). */
   children?: ReactNode;
   /** Ítems del menú del sistema (doble click derecho). Sin ítems no se abre menú. */
@@ -40,18 +45,30 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
 /**
  * Marco de la app. Es la raíz `.kapi` (tokens, tema, fuente) y compone:
  *
- *   [rail?] [panel?] <main.kapi-content>
+ *   [rail?] [panel?] <main.kapi-content> [panelRight?]
  *
- * Rail y panel son opcionales e independientes: el contenido no depende de ninguno.
+ * Rail y paneles son opcionales e independientes: el contenido no depende de ninguno.
+ *
+ * Con `panelRight`, el `KapiContextSlot` que va ahí necesita `side="right"`: la cáscara no puede
+ * ponérselo (es un componente tuyo) y sin eso el borde, los íconos de plegar y el drawer móvil
+ * apuntan al lado equivocado. Con dos paneles, cada `<aside>` necesita un nombre accesible distinto
+ * (`aria-label` o `labels.region`): los dos usan por defecto «Panel contextual», y dos landmarks con
+ * el mismo nombre no se distinguen con un lector de pantalla.
  *
  *   // con rail + panel
  *   <KapiShell rail={<KapiRail items={…} />} panel={<KapiContextSlot title="Módulo">…</KapiContextSlot>}>…</KapiShell>
+ *   // con panel a cada lado
+ *   <KapiShell
+ *     panel={<KapiContextSlot aria-label="Secciones" title="Módulo">…</KapiContextSlot>}
+ *     panelRight={<KapiContextSlot side="right" aria-label="Detalle" title="Detalle">…</KapiContextSlot>}
+ *   >…</KapiShell>
  *   // sin rail (otra navegación, p. ej. tabs arriba o router propio)
  *   <KapiShell><MiTopNav /><Pagina /></KapiShell>
  */
 export const KapiShell = ({
   rail,
   panel,
+  panelRight,
   children,
   contextMenuItems,
   rightClick = true,
@@ -91,6 +108,7 @@ export const KapiShell = ({
         <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`} tabIndex={0}>
           {children}
         </main>
+        {panelRight}
         {overlays}
         {menu && contextMenuItems && (
           <KapiContextMenu
