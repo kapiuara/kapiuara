@@ -351,7 +351,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       <KapiPageHeader
         title="Inscripción de aspirante"
         subtitle="Un formulario largo partido en pasos: cada uno valida lo suyo antes de dejar avanzar."
-        actions={ctx.demoChrome}
+        actions={<div className="scr__railtoggle">{ctx.demoChrome}</div>}
       />
 
       {enviada ? (
