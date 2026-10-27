@@ -18,8 +18,14 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
   /** Contador en píldora a la derecha, con separadores de miles del español, que agrupa desde
    * cinco cifras (`14760` → «14.760»; `4760` queda «4760»). */
   count?: number;
-  /** Color del ítem cuando está activo (en vez del primario). */
+  /** Color del ítem cuando está activo (en vez del primario); sin activar no se ve. */
   color?: KapiSegmentedColor;
+  /**
+   * Estado permanente del ítem: tiñe el label y el contador **siempre**, sin tocar el fondo, para que una
+   * opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Si además está activa, el
+   * tratamiento de `color` gana.
+   */
+  tone?: KapiSegmentedColor;
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */
@@ -132,6 +138,7 @@ export const KapiSegmented = <Id extends string | number = string>({
             aria-label={variant === "icon" ? it.label : undefined}
             className={`kapi-seg__btn${on ? " is-on" : ""}`}
             data-color={on && it.color ? it.color : undefined}
+            data-tone={it.tone}
             onClick={() => onChange(it.id)}
           >
             {(variant === "icon" || variant === "both") && it.icon && (

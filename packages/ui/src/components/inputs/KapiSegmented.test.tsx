@@ -1,6 +1,6 @@
 import { screen } from "@testing-library/react";
 import { useState } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiSegmented, type KapiSegmentedItem } from "./KapiSegmented";
@@ -48,6 +48,42 @@ describe("KapiSegmented (DOM)", () => {
     );
     expect(screen.getByRole("radio", { name: "Alumnos 4760" })).toBeInTheDocument();
     expect(screen.getByRole("radio", { name: "Docentes 14.760" })).toBeInTheDocument();
+  });
+
+  // `tone` existe porque `color` sólo se ve cuando la opción está activa: una opción que necesita
+  // atención tiene que verse sin tener que elegirla.
+  it("tone tiñe la opción esté activa o no, y color sigue necesitando que lo esté", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiSegmented
+        aria-label="Conjunto"
+        value="todas"
+        onChange={onChange}
+        items={[
+          { id: "todas", label: "Todas", color: "info" },
+          { id: "demoradas", label: "Demoradas", count: 41, tone: "danger" }
+        ]}
+      />
+    );
+    const demoradas = screen.getByRole("radio", { name: "Demoradas 41" });
+    const todas = screen.getByRole("radio", { name: "Todas" });
+    // El tono está sin estar elegida; es el punto de la prop.
+    expect(demoradas).toHaveAttribute("data-tone", "danger");
+    expect(demoradas).toHaveAttribute("aria-checked", "false");
+    expect(demoradas).not.toHaveAttribute("data-color");
+    // `color` sí depende de estar activa: la activa lo emite y la otra no.
+    expect(todas).toHaveAttribute("data-color", "info");
+    expect(todas).not.toHaveAttribute("data-tone");
+
+    await user.click(demoradas);
+    expect(onChange).toHaveBeenCalledWith("demoradas");
+  });
+
+  it("sin tone no emite el atributo", () => {
+    renderKapi(
+      <KapiSegmented aria-label="Conjunto" value="a" onChange={() => {}} items={[{ id: "a", label: "A" }]} />
+    );
+    expect(screen.getByRole("radio", { name: "A" })).not.toHaveAttribute("data-tone");
   });
 
   it("roving tabindex: sólo el marcado entra al orden de tabulación", async () => {

@@ -1532,6 +1532,39 @@
     background: var(--kapi-primary-soft);
     color: var(--kapi-primary-ink);
   }
+  /* Tono permanente (`tone`): tiñe el label y el contador SIN tocar el fondo, así una opción que necesita
+     atención se ve sin elegirla. Va ANTES que las reglas de `data-color`, que llevan `.is-on` y por eso
+     ganan por especificidad cuando la opción además está activa: (0,3,0) contra (0,2,0). Y gana sobre
+     `.is-on` a secas, que empata en (0,2,0) y está más arriba, así que una opción urgente sigue
+     viéndose urgente estando activa. */
+  .kapi-seg__btn[data-tone="success"] {
+    color: var(--kapi-success);
+  }
+  .kapi-seg__btn[data-tone="warning"] {
+    color: var(--kapi-warning);
+  }
+  .kapi-seg__btn[data-tone="danger"] {
+    color: var(--kapi-danger);
+  }
+  .kapi-seg__btn[data-tone="info"] {
+    color: var(--kapi-info);
+  }
+  .kapi-seg__btn[data-tone="success"] .kapi-seg__n {
+    background: var(--kapi-success-bg);
+    color: var(--kapi-success);
+  }
+  .kapi-seg__btn[data-tone="warning"] .kapi-seg__n {
+    background: var(--kapi-warning-bg);
+    color: var(--kapi-warning);
+  }
+  .kapi-seg__btn[data-tone="danger"] .kapi-seg__n {
+    background: var(--kapi-danger-bg);
+    color: var(--kapi-danger);
+  }
+  .kapi-seg__btn[data-tone="info"] .kapi-seg__n {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+  }
   /* Color por tab: el texto va con el color del tab (el fondo lo da el indicador) y el badge hace juego. */
   .kapi-seg__btn.is-on[data-color="success"] {
     color: var(--kapi-success);

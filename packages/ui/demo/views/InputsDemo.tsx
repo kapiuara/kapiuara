@@ -100,6 +100,14 @@ const ESTADOS: KapiSegmentedItem<Estado>[] = [
   { id: "baja", label: "Baja", count: 8, color: "danger" }
 ];
 
+// `tone` frente a `color`: el tono se ve siempre, el color sólo cuando la opción está activa.
+type Tramite = "todos" | "analisis" | "demorados";
+const TRAMITES: KapiSegmentedItem<Tramite>[] = [
+  { id: "todos", label: "Todos", count: 312 },
+  { id: "analisis", label: "En análisis", count: 57, tone: "info" },
+  { id: "demorados", label: "Demorados", count: 41, tone: "danger" }
+];
+
 type Vista = "lista" | "grilla" | "favoritos";
 const VISTAS: KapiSegmentedItem<Vista>[] = [
   { id: "lista", label: "Lista", icon: <List size={15} strokeWidth={2} /> },
@@ -138,6 +146,7 @@ export const InputsDemo = () => {
   // La app registra la tecla; KapiInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
   useHotkey("/", () => atajoRef.current?.focus());
   const [estado, setEstado] = useState<Estado>("todos");
+  const [tramite, setTramite] = useState<Tramite>("todos");
   const [vista, setVista] = useState<Vista>("lista");
   const [vistaBoth, setVistaBoth] = useState<Vista>("grilla");
   const [archivos, setArchivos] = useState<File[]>([]);
@@ -515,6 +524,8 @@ export const InputsDemo = () => {
           <DemoCard title="Segmentado">
             <div className="kapi-gal__sub">Segmentado</div>
             <KapiSegmented items={ESTADOS} value={estado} onChange={setEstado} aria-label="Estado" />
+            <div className="kapi-gal__sub">Tono permanente (se ve sin elegir la opción)</div>
+            <KapiSegmented items={TRAMITES} value={tramite} onChange={setTramite} aria-label="Trámites" />
             <KapiSegmented
               items={VISTAS}
               value={vista}
