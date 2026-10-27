@@ -4,6 +4,14 @@
 
 ### Agregado
 
+- `KapiTruncate`: texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo cuando de
+  verdad quedó cortado**. Sin esa condición el tooltip repetiría algo que ya se lee, que es ruido. El texto
+  completo está siempre en el DOM, así que un lector de pantalla lo lee entero aunque se vea cortado, y por eso
+  **no** entra al orden de tabulación salvo que se pida con `focusable` (uno por celda inundaría el Tab de una
+  tabla). Mide con `ResizeObserver` y la decisión vive en el helper puro `isTruncated(contentWidth,
+availableWidth)`, con un píxel de tolerancia porque `scrollWidth` y `clientWidth` llegan redondeados. El
+  truncado multilínea (`-webkit-line-clamp`) queda afuera a propósito: necesita medir altura y otro modo de CSS.
+
 - `KapiSegmentedItem` acepta `tone`: tiñe el label y el contador de la opción **siempre**, sin tocar el fondo,
   para que una opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Es la pieza que
   faltaba al lado de `color`, que sólo se aplica cuando la opción está activa y por lo tanto no sirve para
