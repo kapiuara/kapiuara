@@ -11,6 +11,12 @@ export type {
   KapiTableProps,
   KapiTableSelectionPreset
 } from "./KapiTable";
+export {
+  datasetNoticeState,
+  datasetHintLabel,
+  datasetActionLabel,
+  datasetSelectedLabel
+} from "./datasetSelectionLogic";
 export { KapiTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./KapiTableFilter";
 export type { KapiTableFilterProps, KapiTableFilterLabels } from "./KapiTableFilter";
 export { KapiPagination } from "./KapiPagination";
