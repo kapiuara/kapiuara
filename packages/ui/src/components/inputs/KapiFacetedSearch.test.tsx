@@ -390,6 +390,17 @@ describe("operadores de la faceta", () => {
       expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Asunto · escribir texto…"]);
     });
 
+    it("pendiente y con el campo vacío, el placeholder pide escribir; al soltarla vuelve el de siempre", async () => {
+      const { user } = renderKapi(<TextHarness apply={vi.fn()} />);
+      await user.click(combo());
+      expect(combo()).toHaveAttribute("placeholder", "Buscar o filtrar…");
+      await user.click(screen.getByRole("option", { name: /Asunto/ }));
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+      expect(combo()).toHaveAttribute("placeholder", "escribir texto…");
+      await user.keyboard("{Backspace}");
+      expect(combo()).toHaveAttribute("placeholder", "Buscar o filtrar…");
+    });
+
     it("elegirla, escribir y Enter llama apply(texto, 'eq'), no onText, y limpia", async () => {
       const apply = vi.fn();
       const onText = vi.fn();
