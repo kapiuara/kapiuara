@@ -1,6 +1,6 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ChevronLeft, Info } from "lucide-react";
-import { KapiButton, KapiConfirm, KapiIconButton, KapiModal, kapiToast } from "@kapiuara/ui";
+import { KapiButton, KapiConfirm, KapiIconButton, KapiModal, KapiTabs, kapiToast } from "@kapiuara/ui";
 import type { PersonaDetalle, Tone } from "../mock/types";
 import { CarreraPanel } from "./CarreraPanel";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
@@ -16,6 +16,7 @@ const TABS = [
   "Documentación"
 ] as const;
 type Tab = (typeof TABS)[number];
+const TAB_ITEMS = TABS.map((t) => ({ id: t, label: t }));
 
 const PanelCard = ({
   title,
@@ -434,20 +435,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
       </div>
 
       <div className="scr__tabs-wrap">
-        <div className="kapi-tabs" role="tablist" aria-label="Secciones">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              type="button"
-              role="tab"
-              aria-selected={tab === t}
-              className={`kapi-tab${tab === t ? " kapi-tab--on" : ""}`}
-              onClick={() => setTab(t)}
-            >
-              {t}
-            </button>
-          ))}
-        </div>
+        <KapiTabs aria-label="Secciones" tabs={TAB_ITEMS} value={tab} onChange={setTab} />
       </div>
 
       <div className={`kapi-detail-body${panelCollapsed ? " kapi-detail-body--collapsed" : ""}`}>
