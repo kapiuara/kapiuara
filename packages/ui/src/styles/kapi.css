@@ -1396,6 +1396,29 @@
       color var(--kapi-dur-fast) ease,
       box-shadow var(--kapi-dur-fast) ease;
   }
+  /* Loading button: the content keeps its box at opacity 0 (still in the accessibility tree, so the
+     accessible name survives) and the spinner floats centered above it, so the width never jumps.
+     position: relative lives here and not on .kapi-btn so no absolute descendant of a normal button
+     changes its anchor. The spinner keeps .kapi-spinner: the motion gate treats it as a loading loop. */
+  .kapi-btn.is-loading {
+    position: relative;
+  }
+  .kapi-btn__content {
+    display: inline-flex;
+    align-items: center;
+    gap: inherit;
+    opacity: 0;
+  }
+  .kapi-btn.is-loading > .kapi-btn__spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    width: 1em;
+    height: 1em;
+    border-width: 2px;
+    border-color: color-mix(in srgb, currentColor 30%, transparent);
+    border-top-color: currentColor;
+  }
   .kapi-btn:active,
   .kapi-qa:active,
   .kapi-fab:active {

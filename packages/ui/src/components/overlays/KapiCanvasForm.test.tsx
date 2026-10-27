@@ -62,7 +62,7 @@ describe("KapiCanvasForm (DOM)", () => {
     expect(onClose).not.toHaveBeenCalled();
     pending.resolve();
     await waitFor(() => expect(save).not.toBeDisabled());
-    expect(save).toHaveAttribute("aria-busy", "false");
+    expect(save).not.toHaveAttribute("aria-busy");
   });
 
   it("un rechazo va a onError y libera el footer", async () => {
