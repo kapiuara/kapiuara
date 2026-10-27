@@ -153,6 +153,20 @@ describe("KapiTable: clave de columna y renombres", () => {
     expect(el).toBeTruthy();
   });
 
+  it("selectionPresets no ancla T: un match con un tipo más chico se rechaza", () => {
+    const columns: KapiTableColumn<Row>[] = [{ key: "name", label: "Nombre" }];
+    const ok = [{ id: "a", label: "A", match: (r: Row) => r.name === "Ana" }];
+    const narrow = [{ id: "b", label: "B", match: (r: { id: 1 }) => r.id === 1 }];
+    const el = (
+      <>
+        <KapiTable columns={columns} rows={rows} selectable selectionPresets={ok} />
+        {/* @ts-expect-error NoInfer<T>: el preset no puede achicar T a `{ id: 1 }`. */}
+        <KapiTable columns={columns} rows={rows} selectable selectionPresets={narrow} />
+      </>
+    );
+    expect(el).toBeTruthy();
+  });
+
   it("rechaza una clave con error de tipeo sin `render` y valores no primitivos", () => {
     const bad: KapiTableColumn<Row>[] = [
       // @ts-expect-error "nmae" no es una propiedad de Row y no hay `render`.

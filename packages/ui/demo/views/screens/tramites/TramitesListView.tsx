@@ -18,6 +18,7 @@ import {
   type KapiMenuItem,
   type KapiSelectOption,
   type KapiTableColumn,
+  type KapiTableSelectionPreset,
   type KapiTableSortState,
   formatRelativeTime,
   paginateRows,
@@ -74,6 +75,13 @@ const SIN_FILTROS: Filtros = {
 const PAGE_SIZES = [10, 20, 50];
 
 const estadoLabel = (t: Tramite) => estadoDef(t.tipo, t.estado).label;
+
+/** Condiciones del menú de la cabecera: seleccionan, entre los trámites de la página, los que las cumplen. */
+const SELECTION_PRESETS: KapiTableSelectionPreset<Tramite>[] = [
+  { id: "presentada", label: "Presentada", match: (t) => estadoLabel(t) === "Presentada" },
+  { id: "en-analisis", label: "En análisis", match: (t) => estadoLabel(t) === "En análisis" },
+  { id: "demorados", label: "Demorados", match: (t) => isDemorado(t) }
+];
 
 const countBy = (rows: Tramite[], key: (t: Tramite) => string) => {
   const m = new Map<string, number>();
@@ -377,6 +385,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
             selectedIds={selected}
             onSelectedIdsChange={setSelected}
             rowLabel={(t) => t.numero}
+            selectionPresets={SELECTION_PRESETS}
             bulkActions={bulkActions}
             rowMenu={rowMenu}
             sort={sort}

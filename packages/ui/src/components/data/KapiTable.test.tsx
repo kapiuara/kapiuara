@@ -152,6 +152,97 @@ describe("KapiTable selección (DOM)", () => {
   });
 });
 
+describe("KapiTable selección por condición (DOM)", () => {
+  const long = { id: "long", label: "Nombre largo", match: (r: Row) => r.name.length === 5 };
+  const none = { id: "none", label: "Sin coincidencias", match: (r: Row) => r.city === "Nunca" };
+  const openMenu = async (user: ReturnType<typeof renderKapi>["user"]) =>
+    user.click(screen.getByRole("button", { name: "Seleccionar por condición" }));
+
+  it("elegir una condición deja tildadas exactamente las filas que la cumplen", async () => {
+    const onSelectedIdsChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        selectionPresets={[long, none]}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
+    );
+    await openMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: "Nombre largo" }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([1, 3]);
+    expect(screen.getByRole("checkbox", { name: "Seleccionar Bruno" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Seleccionar Ana" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Seleccionar Carla" })).toBeChecked();
+  });
+
+  it("una condición sin coincidencias aparece deshabilitada y no cambia la selección", async () => {
+    const onSelectedIdsChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        selectionPresets={[long, none]}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
+    );
+    await openMenu(user);
+    const item = screen.getByRole("menuitem", { name: "Sin coincidencias" });
+    expect(item).toHaveAttribute("aria-disabled", "true");
+    await user.click(item);
+    expect(onSelectedIdsChange).not.toHaveBeenCalled();
+  });
+
+  it("una fila que isRowSelectable rechaza no se selecciona aunque cumpla la condición", async () => {
+    const onSelectedIdsChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        isRowSelectable={(r) => r.id !== 1}
+        selectionPresets={[long]}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
+    );
+    await openMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: "Nombre largo" }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([3]);
+  });
+
+  it("conserva lo seleccionado fuera de las filas que la tabla conoce y reemplaza lo de adentro", async () => {
+    const onSelectedIdsChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        selectedIds={[2, 99]}
+        selectionPresets={[long]}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
+    );
+    await openMenu(user);
+    await user.click(screen.getByRole("menuitem", { name: "Nombre largo" }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith([99, 1, 3]);
+  });
+
+  it("sin selectionPresets la cabecera no dibuja el menú", () => {
+    renderKapi(<KapiTable columns={columns} rows={rows} selectable />);
+    expect(screen.queryByRole("button", { name: "Seleccionar por condición" })).not.toBeInTheDocument();
+  });
+
+  it("con el menú abierto no tiene violaciones de axe", async () => {
+    const { container, user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable selectionPresets={[long, none]} />
+    );
+    await openMenu(user);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
 describe("KapiTable: loading", () => {
   it("con loadingRows=5 (default) dibuja 5 filas skeleton y oculta los datos", () => {
     const { container } = renderKapi(<KapiTable columns={columns} rows={rows} loading />);

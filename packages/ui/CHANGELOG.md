@@ -69,6 +69,17 @@
   hacia atrás: un chip con el texto armado a mano en `label` sigue funcionando. La construcción vive en
   `facetChipText` (lógica pura, no exportada).
 
+- `KapiTable` acepta `selectionPresets`: condiciones con nombre («Presentada», «Demorados»…) en un menú junto al
+  checkbox de la cabecera, para seleccionar por condición en vez de todo o nada. Cada una es un
+  `KapiTableSelectionPreset<T>` (`id`, `label`, `icon?`, `match(row)`), tipo nuevo exportado. Elegir una deja
+  seleccionadas exactamente las filas que la cumplen entre las que la tabla recibe; lo que estaba seleccionado
+  fuera de ellas (otra página, otra búsqueda del servidor) se conserva, porque la tabla sólo conoce las `rows` que
+  le pasan. Una fila que `isRowSelectable` rechaza no se selecciona aunque cumpla `match`, y una condición sin
+  coincidencias queda deshabilitada y el teclado la saltea. `match` no participa de la inferencia de `T`
+  (`NoInfer`): un preset escrito para otro tipo de fila no compila. Texto nuevo en `labels`: `selectMatching`
+  («Seleccionar por condición», el nombre accesible del menú). Sin la prop la cabecera queda como estaba. Con
+  ella, la columna de selección pasa de 46px a 80px (clase `kapi-cbcol--presets`). No hay exports de valor nuevos.
+
 ### Corregido
 
 - **Cambio de comportamiento visible:** fijar un acento ya no deja `--kapi-primary-fg` en `#fff`. Ahora se calcula
