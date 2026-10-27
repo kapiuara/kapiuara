@@ -705,6 +705,34 @@ selecciona, no las del dataset completo.
 />
 ```
 
+**Seleccionar todo el dataset.** `selectedIds` quiere decir «exactamente estos ids», y una tabla que recibe sólo
+una página no tiene los del resto: «todas» no cabe ahí sin mentir. Por eso `dataset` no extiende la selección:
+**la tabla ofrece el gesto y el número, y el consumidor es dueño del significado** (el modelo de Gmail). Cuando
+la cabecera deja todo lo que la tabla tiene seleccionado y hay más filas afuera, aparece una franja «Seleccionaste
+las 10 de esta página» con la acción «Seleccionar las 1.234 del total». Aceptar llama a `dataset.onSelect` y
+nada más: `selectedIds` no cambia por esta vía. «Todas» es un modo, no una lista de ids, y lo guarda y resuelve
+el consumidor (normalmente en el servidor); lo devuelve con `dataset.selected` y, si pasa `onClear`, el aviso
+ofrece deshacer. Una selección parcial no ofrece nada. Si el usuario cambia la selección después, es el
+consumidor quien baja su modo «todas».
+
+```tsx
+const [ids, setIds] = useState<number[]>([]);
+const [todas, setTodas] = useState(false);
+
+<KapiTable
+  columns={columnas}
+  rows={pagina}
+  selectable
+  selectedIds={ids}
+  onSelectedIdsChange={(next) => {
+    setIds(next);
+    setTodas(false);
+  }}
+  pagination={{ page, pageSize: 10, total, onPageChange: setPage }}
+  dataset={{ total, selected: todas, onSelect: () => setTodas(true), onClear: () => setTodas(false) }}
+/>;
+```
+
 ## Tarjetas radio y atajos de teclado
 
 `KapiCheckCard type="radio"` es un radio nativo con forma de tarjeta: las que comparten `name` forman un grupo y

@@ -269,6 +269,115 @@ describe("KapiTable selección por condición (DOM)", () => {
   });
 });
 
+describe("KapiTable seleccionar todo el dataset (DOM)", () => {
+  const selectAll = (user: ReturnType<typeof renderKapi>["user"]) =>
+    user.click(screen.getByRole("checkbox", { name: "Seleccionar todo" }));
+
+  it("sin `dataset` no dibuja ninguna franja", async () => {
+    const { user } = renderKapi(<KapiTable columns={columns} rows={rows} selectable />);
+    await selectAll(user);
+    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+  });
+
+  // La región viva existe desde que se monta la tabla (si no, un lector de pantalla no anunciaría el
+  // aviso al aparecer: ver el comentario en KapiTable.tsx), así que «no ofrece nada» se afirma sobre su
+  // contenido vacío, no sobre la ausencia del nodo.
+  it("con selección parcial no ofrece nada: no se extrapola al dataset", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 1234, onSelect: vi.fn() }} />
+    );
+    await user.click(screen.getByRole("checkbox", { name: "Seleccionar Ana" }));
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("la región viva ya está montada antes de que haya aviso, para que se anuncie al aparecer", () => {
+    renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 1234, onSelect: vi.fn() }} />
+    );
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("al seleccionar todo lo que la tabla tiene ofrece extender, con los dos números", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 14760, onSelect: vi.fn() }} />
+    );
+    await selectAll(user);
+    const notice = screen.getByRole("status");
+    expect(notice).toHaveTextContent("Seleccionaste las 3 de esta página.");
+    expect(
+      within(notice).getByRole("button", { name: "Seleccionar las 14.760 del total" })
+    ).toBeInTheDocument();
+  });
+
+  it("si no hay más filas afuera no ofrece nada", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 3, onSelect: vi.fn() }} />
+    );
+    await selectAll(user);
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("aceptar llama a onSelect y NO toca selectedIds", async () => {
+    const onSelect = vi.fn();
+    const onSelectedIdsChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        dataset={{ total: 50, onSelect }}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
+    );
+    await selectAll(user);
+    onSelectedIdsChange.mockClear();
+    await user.click(screen.getByRole("button", { name: "Seleccionar las 50 del total" }));
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(onSelectedIdsChange).not.toHaveBeenCalled();
+    expect(screen.getByRole("checkbox", { name: "Seleccionar todo" })).toBeChecked();
+  });
+
+  it("con `selected` muestra el aviso extendido; deshacer sólo existe con onClear", () => {
+    const base = { total: 50, selected: true, onSelect: vi.fn() };
+    const { unmount } = renderKapi(<KapiTable columns={columns} rows={rows} selectable dataset={base} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Están seleccionadas las 50 del total.");
+    expect(within(screen.getByRole("status")).queryByRole("button")).not.toBeInTheDocument();
+    unmount();
+    const onClear = vi.fn();
+    renderKapi(<KapiTable columns={columns} rows={rows} selectable dataset={{ ...base, onClear }} />);
+    fireEvent.click(screen.getByRole("button", { name: "Deshacer" }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+  });
+
+  it("los textos se pueden reemplazar", async () => {
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        dataset={{
+          total: 50,
+          onSelect: vi.fn(),
+          hintLabel: (shown, total) => `${shown} de ${total}`,
+          actionLabel: (total) => `Todas (${total})`
+        }}
+      />
+    );
+    await selectAll(user);
+    expect(screen.getByRole("status")).toHaveTextContent("3 de 50");
+    expect(screen.getByRole("button", { name: "Todas (50)" })).toBeInTheDocument();
+  });
+
+  it("no tiene violaciones de accesibilidad con la franja visible", async () => {
+    const { container, user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 50, onSelect: vi.fn() }} />
+    );
+    await selectAll(user);
+    expect(screen.getByRole("status")).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
 describe("KapiTable: loading", () => {
   it("con loadingRows=5 (default) dibuja 5 filas skeleton y oculta los datos", () => {
     const { container } = renderKapi(<KapiTable columns={columns} rows={rows} loading />);
