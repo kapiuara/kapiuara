@@ -21,17 +21,6 @@
   color: var(--kapi-primary-ink);
 }
 
-/* Spinner del botón de confirmar mientras corre un onConfirm asíncrono: toma el color del texto
-   del botón (sobre fondo primario el spinner base no se vería). Sigue siendo .kapi-spinner, así
-   el gate de movimiento lo trata como loop de carga. */
-.kapi-btn .kapi-spinner.kapi-confirm__spinner {
-  width: 1em;
-  height: 1em;
-  border-width: 2px;
-  border-color: color-mix(in srgb, currentColor 30%, transparent);
-  border-top-color: currentColor;
-}
-
 /* Error de una acción que falló, dentro del diálogo. */
 .kapi-confirm__error {
   margin-top: var(--kapi-space-6);

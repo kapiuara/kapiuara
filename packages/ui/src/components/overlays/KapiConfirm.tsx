@@ -111,11 +111,7 @@ export const KapiConfirm = ({
           </KapiButton>
           <KapiButton
             variant={button}
-            disabled={loading}
-            aria-busy={loading || undefined}
-            icon={
-              loading ? <span className="kapi-spinner kapi-confirm__spinner" aria-hidden="true" /> : undefined
-            }
+            loading={loading}
             onClick={onConfirm}
           >
             {confirmLabel ?? tx[known]}

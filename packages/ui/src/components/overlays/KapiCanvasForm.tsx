@@ -103,9 +103,8 @@ export const KapiCanvasForm = ({
         variant="primary"
         type="submit"
         form={id}
-        disabled={submitting || submitDisabled}
-        aria-busy={submitting}
-        icon={submitting ? <span className="kapi-spinner kapi-spinner--sm" aria-hidden="true" /> : undefined}
+        loading={submitting}
+        disabled={submitDisabled}
       >
         {submitLabel ?? tx.submit}
       </KapiButton>
