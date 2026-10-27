@@ -38,6 +38,12 @@ import {
   startResizeDrag,
   type ResizeDrag
 } from "./tableResizeLogic";
+import {
+  datasetActionLabel,
+  datasetHintLabel,
+  datasetNoticeState,
+  datasetSelectedLabel
+} from "./datasetSelectionLogic";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
 import { KapiSelect } from "../inputs/KapiSelect";
@@ -203,6 +209,8 @@ export type KapiTableLabels = {
   /** Conector "N de M": contador del filtro y rango del footer ("1–10 de 42"). */
   of: string;
   exportCsv: string;
+  /** Botón de deshacer del aviso «ya extendida al dataset» (`dataset.onClear`). */
+  datasetClear: string;
 };
 
 export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
@@ -230,7 +238,8 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   filterColumn: "Columna del filtro",
   filterAll: "Todas",
   of: "de",
-  exportCsv: "Exportar CSV"
+  exportCsv: "Exportar CSV",
+  datasetClear: "Deshacer"
 };
 
 /** Una condición con nombre del menú de selección de la cabecera ("Presentada", "Demoradas"…). */
@@ -243,6 +252,27 @@ export type KapiTableSelectionPreset<T> = {
   icon?: ReactNode | undefined;
   /** Decide si una fila cumple la condición. Las filas que `isRowSelectable` rechaza nunca se seleccionan. */
   match: (row: T) => boolean;
+};
+
+/**
+ * «Seleccionar todo el dataset»: la tabla ofrece el gesto y el número; el consumidor es dueño del
+ * significado. `selectedIds` sigue siendo «exactamente estos ids» y la tabla nunca lo toca por esta vía.
+ */
+export type KapiTableDataset = {
+  /** Filas del dataset completo, más allá de las que la tabla recibe. Típicamente el mismo `total` de `pagination`. */
+  total: number;
+  /** Se llama al aceptar extender la selección al dataset completo. La tabla NO toca `selectedIds`: el estado «todas» es del consumidor. */
+  onSelect: () => void;
+  /** `true` cuando el consumidor ya extendió la selección al dataset. */
+  selected?: boolean | undefined;
+  /** Vuelve a la selección que la tabla tiene. Sin esto el aviso extendido no ofrece deshacer. */
+  onClear?: (() => void) | undefined;
+  /** Texto del aviso de oferta. Default `datasetHintLabel`. */
+  hintLabel?: ((shown: number, total: number) => string) | undefined;
+  /** Texto de la acción que extiende. Default `datasetActionLabel`. */
+  actionLabel?: ((total: number) => string) | undefined;
+  /** Texto del aviso ya extendido. Default `datasetSelectedLabel`. */
+  selectedLabel?: ((total: number) => string) | undefined;
 };
 
 /** Paginación presentacional: la tabla NO recorta `rows`, el padre pasa la página actual. */
@@ -331,6 +361,13 @@ export type KapiTableProps<T, K extends keyof T = keyof T> = KapiRootProps & {
   manualSort?: boolean;
   /** Footer de paginación (modo servidor/presentacional). */
   pagination?: KapiTablePagination;
+  /**
+   * Ofrece extender la selección al dataset completo (modelo Gmail): con todo lo que la tabla tiene
+   * seleccionado y más filas afuera, aparece una franja «Seleccionaste las 10 de esta página» con la
+   * acción «Seleccionar las 1.234 del total». Aceptar es un modo, no una lista de ids: la tabla sólo
+   * avisa con `dataset.onSelect` y `selectedIds` no cambia; el estado «todas» lo resuelve el consumidor.
+   */
+  dataset?: KapiTableDataset | undefined;
   /** Reemplaza las filas por un estado de carga. */
   loading?: boolean;
   /** Cantidad de filas skeleton durante la carga (default 5). Con `0` se muestra el spinner con `loadingMessage`. */
@@ -514,6 +551,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   onSortChange,
   manualSort = false,
   pagination,
+  dataset,
   loading = false,
   loadingRows = DEFAULT_LOADING_ROWS,
   card = false,
@@ -692,6 +730,15 @@ export function KapiTable<T, K extends keyof T = keyof T>({
     onClick: () => commitSelection(selectOnlyWithin(sel, allIds, matching))
   }));
   const headerState = selectionState(allIds, sel);
+  const datasetNotice =
+    dataset !== undefined && selectable
+      ? datasetNoticeState({
+          headerState,
+          shown: allIds.length,
+          total: dataset.total,
+          selected: dataset.selected === true
+        })
+      : "none";
 
   /** Alterna una fila; con Shift y un ancla válida aplica el mismo estado a todo el tramo. */
   const activateRow = (id: Id, shift: boolean) => {
@@ -1123,6 +1170,27 @@ export function KapiTable<T, K extends keyof T = keyof T>({
                 </>
               )}
             </div>
+          )}
+        </div>
+      )}
+      {dataset !== undefined && datasetNotice !== "none" && (
+        <div className="kapi-table__dataset" role="status">
+          {datasetNotice === "offer" ? (
+            <>
+              <span>{(dataset.hintLabel ?? datasetHintLabel)(allIds.length, dataset.total)}</span>
+              <button type="button" className="kapi-link" onClick={dataset.onSelect}>
+                {(dataset.actionLabel ?? datasetActionLabel)(dataset.total)}
+              </button>
+            </>
+          ) : (
+            <>
+              <span>{(dataset.selectedLabel ?? datasetSelectedLabel)(dataset.total)}</span>
+              {dataset.onClear && (
+                <button type="button" className="kapi-link" onClick={dataset.onClear}>
+                  {text.datasetClear}
+                </button>
+              )}
+            </>
           )}
         </div>
       )}
