@@ -5,6 +5,7 @@ import {
   type KapiTableColumn,
   type KapiTableSelectionPreset
 } from "../../src/components/data/KapiTable";
+import { KapiBulkBar } from "../../src/components/feedback/KapiBulkBar";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -49,8 +50,14 @@ const PRESETS: KapiTableSelectionPreset<Person>[] = [
   { id: "sin-coincidencias", label: "Sexto año", match: (p) => p.year === 6 }
 ];
 
+const PAGE_SIZE = 5;
+
 export const TableSelectionDemo = () => {
   const [selected, setSelected] = useState<number[]>([]);
+  const [page, setPage] = useState(1);
+  const [pageSelected, setPageSelected] = useState<number[]>([]);
+  /* «Todas» es un modo del consumidor: no es una lista de ids, y selectedIds no lo refleja. */
+  const [allSelected, setAllSelected] = useState(false);
   return (
     <DemoPage
       title="Selección por rango y por condición"
@@ -70,6 +77,41 @@ export const TableSelectionDemo = () => {
           selectionPresets={PRESETS}
           selectedIds={selected}
           onSelectedIdsChange={(ids) => setSelected(ids as number[])}
+        />
+      </DemoCard>
+      <DemoCard title="Seleccionar todo el dataset">
+        <p className="kapi-muted">
+          La tabla sólo recibe la página actual ({PAGE_SIZE} de {ROWS.length}). Tilda la cabecera y acepta la
+          oferta: la tabla avisa con <code className="kapi-code">dataset.onSelect</code> y no toca{" "}
+          <code className="kapi-code">selectedIds</code>; «todas» es un estado de esta vista.
+        </p>
+        {(allSelected || pageSelected.length > 0) && (
+          <KapiBulkBar
+            placement="top"
+            count={allSelected ? ROWS.length : pageSelected.length}
+            countLabel={(n) => (allSelected ? `Todas: ${n} seleccionadas` : `${n} seleccionadas`)}
+            onClear={() => {
+              setPageSelected([]);
+              setAllSelected(false);
+            }}
+          />
+        )}
+        <KapiTable
+          columns={COLUMNS}
+          rows={ROWS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE)}
+          selectable
+          selectedIds={pageSelected}
+          onSelectedIdsChange={(ids) => {
+            setPageSelected(ids as number[]);
+            setAllSelected(false);
+          }}
+          pagination={{ page, pageSize: PAGE_SIZE, total: ROWS.length, onPageChange: setPage }}
+          dataset={{
+            total: ROWS.length,
+            selected: allSelected,
+            onSelect: () => setAllSelected(true),
+            onClear: () => setAllSelected(false)
+          }}
         />
       </DemoCard>
     </DemoPage>
