@@ -110,6 +110,15 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
 - **El contraste de color NO se verifica en los tests DOM, y es a propósito:** `src/test/axe.ts` desactiva `color-contrast` (y `region`) porque jsdom no resuelve colores computados. Lo cubre `visual/a11y.spec.ts`, el único lugar del pipeline que corre en Chromium real con los estilos aplicados. Un token de texto nuevo se valida ahí, no en vitest.
 - **Tests DOM:** además de los `*Logic.test.ts`, los `*.test.tsx` montan con `renderKapi` (`src/test/`, raíz `.kapi` + `user`) y chequean foco/ARIA/teclado y `await axe(container)` → `toHaveNoViolations()`. jsdom no trae `<dialog>`, `matchMedia`, `ResizeObserver` ni `scrollIntoView`: los polyfills están en `src/test/polyfills.ts` (breakpoints con `setMediaMatches`).
 - **Regresión visual:** `pnpm --filter @kapiuara/ui test:visual` compara capturas del demo compilado contra `packages/ui/visual/__screenshots__/` (Chromium 1280×800; claro en todo el catálogo, oscuro en un subconjunto). Corre dentro de la imagen fijada `mcr.microsoft.com/playwright:v1.63.0-noble` vía Docker (`visual/run.sh`), igual que el job `visual` del CI (que sube `visual-report` si falla). Cambio visual intencional → `test:visual:update` y commitear los PNG. Las baselines se regeneran **solo dentro de la imagen**, nunca con un Playwright local. No está en `pnpm check`.
+  - **La captura es la PRIMERA PANTALLA de la ruta, no la página entera.** `catalog.spec.ts`
+    fotografía el locator `main.kapi-content`, que es el contenedor que scrollea, así que el PNG
+    mide 930×800: el alto es el del viewport. Una tarjeta nueva agregada **abajo del fold no mueve
+    ninguna baseline** y la regresión visual pasa en verde sin haberla visto nunca. Pasó al sumar
+    una tarjeta a `FacetedSearchDemo`: 216 capturas verdes, cero PNG modificados. Para verificar
+    que una baseline *debería* moverse, mirá el alto del PNG (`file <png>`) antes de dudar del
+    cambio. El gate de accesibilidad **sí** la cubre: `axe` recorre el DOM completo, no lo que se
+    ve. Si querés que una tarjeta nueva entre en una captura, va arriba, o la ruta necesita su
+    propia entrada en el catálogo.
 - **Gate de accesibilidad:** `visual/a11y.spec.ts` corre axe con `color-contrast` activada sobre **todas** las rutas del catálogo (las que lee `readCatalogRoutes()`, las mismas que las capturas) × los dos temas, y falla ante cualquier violación. Va en la misma corrida que las capturas (`testMatch: "*.spec.ts"`), así que `test:visual` lo incluye. Comparte `visual/openRoute.ts` con las capturas para abrir cada ruta en el mismo estado determinista. Una baseline sólo prueba "no cambió"; este gate prueba "está bien".
 - **Demo de ui:** `pnpm --filter @kapiuara/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).
 - Seguimiento de features en `odd/tasks/*.md` (un doc por feature: objetivo, tareas, evidencia).
