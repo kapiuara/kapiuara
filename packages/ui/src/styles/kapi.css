@@ -2666,20 +2666,17 @@
     margin: 0;
     width: 100%;
   }
-  /* Cabecera con el menú de condiciones: checkbox + disparador en fila. Ancho = CHECKBOX_PRESETS_COL_WIDTH. */
+  /* Cabecera con el menú de condiciones. Ancho = CHECKBOX_PRESETS_COL_WIDTH. El checkbox sigue centrado en
+     la columna (alineado con los de las filas) y el disparador se ancla al borde derecho de la celda. */
   .kapi-cbcol--presets {
-    width: 76px;
-    min-width: 76px;
-  }
-  .kapi-cbcol--presets > * {
-    vertical-align: middle;
-  }
-  .kapi-cbcol--presets label {
-    display: inline-flex;
-    width: auto;
+    width: 80px;
+    min-width: 80px;
   }
   .kapi-cbcol--presets .kapi-menubtn {
-    vertical-align: middle;
+    position: absolute;
+    top: 50%;
+    right: var(--kapi-space-2);
+    transform: translateY(-50%);
   }
   .kapi-cbcol--presets .kapi-btn {
     min-width: 0;

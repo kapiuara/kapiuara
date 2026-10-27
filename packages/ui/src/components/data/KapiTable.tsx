@@ -24,7 +24,6 @@ import {
   Columns3,
   Copy,
   Download,
-  ListChecks,
   Loader2,
   MoreHorizontal
 } from "lucide-react";
@@ -1136,7 +1135,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
                   </label>
                   {hasPresets && (
                     <KapiMenuButton
-                      label={<ListChecks size={15} strokeWidth={2} aria-hidden="true" />}
+                      label={null}
                       aria-label={text.selectMatching}
                       variant="ghost"
                       items={presetItems}
