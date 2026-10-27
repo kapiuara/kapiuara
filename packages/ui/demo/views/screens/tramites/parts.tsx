@@ -121,7 +121,7 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
           Simular error de carga
         </span>
       )}
-      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
       <KapiPanelHint>
         Datos en memoria: los cambios de estado, pases y comentarios duran hasta recargar la página.
       </KapiPanelHint>

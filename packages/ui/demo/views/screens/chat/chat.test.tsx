@@ -5,7 +5,7 @@ import { axe } from "../../../../src/test/axe";
 import { renderScreen } from "../index";
 import { resetChatStore } from "./store";
 
-const ctx = { go: vi.fn(), railToggle: null };
+const ctx = { go: vi.fn(), demoChrome: null };
 const mount = () => {
   const s = renderScreen("chat", "", ctx);
   return renderKapi(
