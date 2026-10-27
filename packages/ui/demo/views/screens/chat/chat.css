@@ -1,7 +1,10 @@
 /* Pantalla de Chat del demo (no forma parte de la librería). Sólo compone la familia de chat con tokens. */
 .kapi {
+  /* Ocupa el alto del contenido (como .scr): el hilo se estira y el composer queda al fondo. */
   .chatscr {
     min-width: 0;
+    flex: 1;
+    min-height: 0;
   }
   .chatscr__sub {
     margin: var(--kapi-space-2) 0 0;
@@ -15,10 +18,13 @@
     border: 1px solid var(--kapi-border);
     border-radius: var(--kapi-radius);
     background: var(--kapi-bg);
+    flex: 1;
+    min-height: 320px;
   }
-  /* El hilo necesita una altura acotada para scrollear. */
+  /* El hilo toma el alto sobrante de la caja y scrollea por dentro. */
   .chatscr__thread {
-    height: clamp(320px, 54vh, 600px);
+    flex: 1;
+    min-height: 0;
   }
   .chatscr__box .kapi-typing {
     flex: none;

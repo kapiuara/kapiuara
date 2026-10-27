@@ -4,9 +4,11 @@ import {
   KapiButton,
   KapiDropdown,
   KapiSelect,
+  KapiSegmented,
   KapiSkeleton,
   KapiTable,
   kapiToast,
+  type KapiSegmentedItem,
   type KapiSelectOption,
   type KapiTableColumn,
   type KapiMenuItem
@@ -19,6 +21,12 @@ import "./screens.css";
 
 const TODAS = "Todas";
 const PAGE_SIZES = [5, 10, 20];
+const PERSPECTIVA_ITEMS: KapiSegmentedItem<Perspectiva>[] = PERSPECTIVAS.map((x) => ({
+  id: x.id,
+  label: x.label,
+  count: x.total
+}));
+
 const SEDES = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.sede)))];
 const CARRERAS = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.carrera).filter((c) => c !== "—")))];
 const ESTADOS: KapiSelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
@@ -198,21 +206,12 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
       </div>
 
       <div className="scr__tabs">
-        <div className="kapi-persp" role="tablist" aria-label="Perspectiva">
-          {PERSPECTIVAS.map((x) => (
-            <button
-              key={x.id}
-              type="button"
-              role="tab"
-              aria-selected={persp === x.id}
-              className={`kapi-persp__btn${persp === x.id ? " kapi-persp__btn--on" : ""}`}
-              onClick={() => filtro(setPersp)(x.id)}
-            >
-              {x.label}
-              <span className="kapi-persp__n">{x.total}</span>
-            </button>
-          ))}
-        </div>
+        <KapiSegmented
+          aria-label="Perspectiva"
+          items={PERSPECTIVA_ITEMS}
+          value={persp}
+          onChange={filtro(setPersp)}
+        />
       </div>
 
       <div className="kapi-filters">
