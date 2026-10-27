@@ -78,7 +78,7 @@
   coincidencias queda deshabilitada y el teclado la saltea. `match` no participa de la inferencia de `T`
   (`NoInfer`): un preset escrito para otro tipo de fila no compila. Texto nuevo en `labels`: `selectMatching`
   («Seleccionar por condición», el nombre accesible del menú). Sin la prop la cabecera queda como estaba. Con
-  ella, la columna de selección pasa de 46px a 76px (clase `kapi-cbcol--presets`). No hay exports de valor nuevos.
+  ella, la columna de selección pasa de 46px a 80px (clase `kapi-cbcol--presets`). No hay exports de valor nuevos.
 
 ### Corregido
 
