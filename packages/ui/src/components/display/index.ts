@@ -40,3 +40,6 @@ export { KapiCommentComposer, DEFAULT_COMMENT_COMPOSER_LABELS } from "./KapiComm
 export type { KapiCommentComposerLabels, KapiCommentComposerProps } from "./KapiCommentComposer";
 export { canSubmitComment, isSubmitShortcut } from "./commentLogic";
 export type { KapiSubmitShortcut } from "./commentLogic";
+export { KapiTruncate } from "./KapiTruncate";
+export type { KapiTruncateProps } from "./KapiTruncate";
+export { isTruncated } from "./truncateLogic";

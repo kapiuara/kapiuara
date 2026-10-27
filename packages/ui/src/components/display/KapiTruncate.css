@@ -1,0 +1,25 @@
+/* Texto de una línea con ellipsis y tooltip sólo si quedó cortado (ver KapiTruncate.tsx). */
+
+.kapi .kapi-truncate {
+  display: block;
+  /* Sin `min-width: 0` un contenedor flex no deja encoger al hijo y el ellipsis nunca actúa. */
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+/* El envoltorio de KapiTooltip es `inline-flex` (shrink-to-fit): acá tiene que llenar al contenedor o
+   el texto se mide a su contenido y el ellipsis no corta. Va con la clase del tooltip Y la propia para
+   ganar en (0,3,0) sin depender del orden de carga de los dos archivos. */
+.kapi .kapi-tip.kapi-truncate__tip {
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.kapi .kapi-truncate__text {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
