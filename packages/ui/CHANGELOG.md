@@ -4,6 +4,11 @@
 
 ### Cambiado
 
+- `KapiConfirm` y `KapiCanvasForm` usan el nuevo `loading` de `KapiButton` en vez de armar `disabled`,
+  `aria-busy` y el spinner a mano. Cambia lo que se ve mientras cargan: el texto del botón deja de leerse (queda
+  oculto bajo el spinner) en lugar de convivir con él, y el botón ya no crece al empezar a cargar. Sigue siendo
+  accesible por su nombre. `KapiCanvasForm` ya no deja `aria-busy="false"` cuando no guarda: el atributo se omite.
+
 - Los contadores de `KapiTabs` y `KapiSegmented` se formatean según el español. Se dibujaban crudos, así que
   un `count` de `14760` salía «14760». Ahora sale «14.760». Ojo con lo que NO cambia: el español agrupa recién
   desde cinco cifras (CLDR `minimumGroupingDigits: 2`, igual que la RAE), así que `4760` sigue siendo «4760» y
@@ -12,6 +17,15 @@
   `formatFileSize`. Cambia lo que se ve en una app que use `count` con cinco cifras o más.
 
 ### Agregado
+
+- `KapiButton` acepta `loading`. Deshabilita el botón con `disabled` nativo (no `aria-disabled`: un `type="submit"`
+  cargando tampoco envía el formulario con Enter), marca `aria-busy` y dibuja un spinner centrado sobre el
+  contenido, que conserva su caja con `opacity: 0`: el botón no cambia de ancho y mantiene su nombre accesible.
+  Un `disabled` propio sigue ganando al salir de la carga. El navegador saca el foco del botón al
+  deshabilitarlo, así que el anuncio del estado pertenece a una región viva de la app. `KapiIconButton` no lo
+  recibe todavía.
+- `KapiTable` acepta `toolbar`: contenido propio en la zona de herramientas, después del filtro y antes de los
+  botones de CSV y columnas. Una tabla con solo `toolbar` también dibuja la zona. Sin la prop, la tabla queda igual.
 
 - Temas propios cableados al shell. `KapiShell` acepta `brandTheme` (los colores de la identidad del producto:
   `primary`, `bg`, `card`, `line`, `ink`, `success`, `info`, `warning`, `danger`, `font`) y `useKapiThemeState`
