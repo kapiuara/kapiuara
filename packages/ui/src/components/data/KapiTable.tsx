@@ -42,6 +42,7 @@ import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
 import { KapiSelect } from "../inputs/KapiSelect";
 import { DEFAULT_TABLE_FILTER_LABELS, KapiTableFilter } from "./KapiTableFilter";
+import { formatCount } from "../../hooks/numberFormatLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
@@ -310,6 +311,10 @@ export type KapiTableProps<T, K extends keyof T = keyof T> = KapiRootProps & {
    * Con `selectable`: condiciones con nombre en un menú junto al checkbox de la cabecera. Elegir una deja
    * seleccionadas exactamente las filas que la cumplen entre las que la tabla recibe; lo seleccionado fuera
    * de ellas (otra página, otra búsqueda) se conserva. Una condición sin coincidencias queda deshabilitada.
+   * Cada ítem muestra cuántas filas cumple: «Presentada (12)». Es exactamente lo que va a seleccionar el clic,
+   * así que cuenta las filas que la tabla TIENE (ya filtradas y seleccionables), no las del dataset completo:
+   * con `manualFilter`, paginación o filas que vienen del servidor, el número es el de la página o el
+   * resultado recibido. Una condición sin filas muestra «(0)».
    */
   selectionPresets?: ReadonlyArray<KapiTableSelectionPreset<NoInfer<T>>> | undefined;
   /** Renderiza sólo las filas visibles (altura fija `rowHeight`). */
@@ -681,7 +686,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
     [hasPresets, selectionPresets, selectableRows, keyField]
   );
   const presetItems: KapiMenuItem[] = presetMatches.map(({ preset, matching }) => ({
-    label: preset.label,
+    label: `${preset.label} (${formatCount(matching.length, locale)})`,
     ...(preset.icon !== undefined && { icon: preset.icon }),
     disabled: matching.length === 0,
     onClick: () => commitSelection(selectOnlyWithin(sel, allIds, matching))

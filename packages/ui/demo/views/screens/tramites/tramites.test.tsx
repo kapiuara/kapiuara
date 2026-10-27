@@ -41,7 +41,7 @@ describe("Trámites (demo, DOM)", () => {
     const { user } = mount("tramites");
     expect(screen.queryByRole("button", { name: "Cambiar estado" })).not.toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Seleccionar por condición" }));
-    const item = screen.getByRole("menuitem", { name: "Presentada" });
+    const item = screen.getByRole("menuitem", { name: /^Presentada \(\d+\)$/ });
     expect(item).not.toHaveAttribute("aria-disabled", "true");
     await user.click(item);
     const checked = screen.getAllByRole("checkbox").filter((c) => (c as HTMLInputElement).checked);
