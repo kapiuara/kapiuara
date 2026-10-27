@@ -4,9 +4,16 @@
   gap: var(--kapi-space-8);
   padding: var(--kapi-space-2) 0 var(--kapi-space-12);
 }
+/* En escritorio el panel ya trae el chrome del demo y acá se veía dos veces. Bajo 768px el panel
+   se va, así que este toma la posta: el mismo intercambio que `.scr__railtoggle` en personas. */
 .portal__rail {
-  display: flex;
+  display: none;
   justify-content: flex-end;
+}
+@media (max-width: 768px) {
+  .portal__rail {
+    display: flex;
+  }
 }
 .portal__bar {
   display: flex;
