@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   KapiTable,
   type KapiTableColumn,
@@ -130,6 +130,14 @@ export const TableToolsDemo = () => {
   // Cinco demos de tabla en una vista eran 3,4 pantallas de scroll: se agrupan por lo que muestran.
   const [tab, setTab] = useState<Tab>("columnas");
 
+  // Acción asíncrona del `toolbar`: arranca sin cargar (captura estable) y vuelve sola.
+  const [syncing, setSyncing] = useState(false);
+  useEffect(() => {
+    if (!syncing) return;
+    const id = window.setTimeout(() => setSyncing(false), 1500);
+    return () => window.clearTimeout(id);
+  }, [syncing]);
+
   return (
     <DemoPage
       title="Columnas: mostrar/ocultar y redimensionar"
@@ -154,6 +162,11 @@ export const TableToolsDemo = () => {
             columns={COLUMNS}
             rows={rows}
             columnToggle
+            toolbar={
+              <KapiButton size="sm" variant="tonal-primary" loading={syncing} onClick={() => setSyncing(true)}>
+                Sincronizar
+              </KapiButton>
+            }
             resizableColumns
             columnVisibility={visibility}
             onColumnVisibilityChange={setVisibility}
