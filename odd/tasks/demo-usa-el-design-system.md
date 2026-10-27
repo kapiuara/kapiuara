@@ -79,7 +79,7 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       `.chatscr__box` (`:10-18`) no se estira, y `.chatscr__thread` (`:20-22`) tiene
       alto fijo `clamp(320px, 54vh, 600px)`. Por eso el composer queda a media altura.
       `KapiChatThread` ya está preparado: su raíz es `flex-direction: column;
-      min-height: 0` y su zona de scroll es `flex: 1; min-height: 0`
+    min-height: 0` y su zona de scroll es `flex: 1; min-height: 0`
       (`src/components/chat/chat.css:149-161`). Solo necesita un padre que le dé alto.
 
 - [ ] **T5 — Baselines visuales.** Ruta: inline (Docker).
@@ -104,10 +104,13 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
 
 ## Fuera de este lote, anotado
 
-- **Seleccionar por condición** en `KapiTable` (estilo Gmail: "todas las Presentada").
-  Es una prop nueva en API pública.
+- ~~**Seleccionar por condición** en `KapiTable` (estilo Gmail: "todas las Presentada").~~
+  **Hecho** en el PR #96 (merge `e0b8a7f`), con la prop `selectionPresets` y el tipo
+  `KapiTableSelectionPreset<T>`. Su doc es `odd/tasks/seleccion-por-condicion.md`.
 - **Seleccionar todo el dataset** (no solo la página): rompe el contrato de
   `selectedIds`, que no puede representar "todos" sin tener los ids.
+- **Contador por condición** en el menú de `selectionPresets` ("Presentada (12)"): queda
+  decidir si el número cuenta lo filtrado o el dataset completo. Salió del PR #96.
 - Slot `toolbar` en `KapiTable` y prop `loading` en `KapiButton` (hoy no existe).
 - Tooltip en texto truncado (no hay helper de truncado en el repo).
 - Panel derecho en `KapiShell` (existe `KapiContextSlot side="right"`, pero el shell
