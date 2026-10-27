@@ -380,6 +380,16 @@ describe("KapiTable toolbar (DOM)", () => {
     const { container } = renderKapi(<KapiTable columns={columns} rows={rows} />);
     expect(container.querySelector(".kapi-tabletools")).toBeNull();
   });
+
+  // `toolbar={cond ? <X/> : null}` y `toolbar={cond && <X/>}` son las dos formas idiomáticas de no
+  // pasar contenido: ninguna dibuja nada en React, así que ninguna abre la zona.
+  it.each([
+    ["null", null],
+    ["false", false]
+  ])("con toolbar %s no dibuja la zona", (_label, value) => {
+    const { container } = renderKapi(<KapiTable columns={columns} rows={rows} toolbar={value} />);
+    expect(container.querySelector(".kapi-tabletools")).toBeNull();
+  });
 });
 
 describe("KapiTable exportar CSV (DOM)", () => {
