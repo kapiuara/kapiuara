@@ -102,7 +102,7 @@ docs). Si al cerrar supera el presupuesto, se parte en lógica / componente+demo
 - [x] **T4** — `README.md` (documentar el texto libre, que hoy no está documentado) y
       `CHANGELOG.md`.
       Ruta: delegada.
-- [ ] **T5** — Baseline visual y gate de accesibilidad.
+- [x] **T5** — Baseline visual y gate de accesibilidad.
       Ruta: inline (es correr el script y mirar el diff).
 
 ## Progreso
@@ -113,3 +113,22 @@ Mapeo previo del componente hecho por un explorador delegado (disparador de mape
 
 T1, T2 y T4 en el commit 9beaf41 (lógica, componente, tests, README, CHANGELOG); T3 (demo) en el commit siguiente.
 Verificación: `CI=true pnpm check` verde (ui 2364 tests). T5 (baseline visual) queda pendiente: se corre en Docker.
+
+Cierre 2026-10-27. Commits: `9beaf41` (lógica + componente + tests + docs),
+`fe18871` (demo), `65a1bfb` (placeholder de la faceta de texto pendiente).
+
+Verificación final: `CI=true pnpm check` verde, **2365 tests** en `@kapiuara/ui`.
+`test:visual:update` en Docker: 216 capturas verdes en las dos pasadas, exit 0, y
+**ninguna baseline modificada**.
+
+Eso último se investigó en vez de darlo por bueno: `catalog.spec.ts` fotografía el
+locator `main.kapi-content`, el contenedor que scrollea, así que el PNG mide 930×800
+—el alto del viewport— y la tarjeta nueva, que queda abajo del fold, no mueve ningún
+píxel. Documentado en `CLAUDE.md` bajo la regresión visual. El gate de accesibilidad
+sí la cubre: `axe` recorre el DOM completo.
+
+Corrección sobre el reporte del escritor: su decisión de apagar el menú con una faceta
+de texto y el campo vacío era correcta en el motivo («Sin opciones» era mentira), pero
+dejaba la faceta de texto como la única sin ninguna pista después de elegirla. Se
+arregló reusando `typeValue` como placeholder (`65a1bfb`), con un test que fija los
+tres estados del placeholder.
