@@ -653,6 +653,24 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 />;
 ```
 
+**Acciones propias en la tabla.** `toolbar` mete contenido tuyo en la zona de herramientas, después del filtro y
+antes de CSV y columnas; una tabla con solo `toolbar` también dibuja esa zona. Para una acción asíncrona, `loading`
+de `KapiButton` deshabilita el botón con `disabled` nativo (un `type="submit"` tampoco envía con Enter), marca
+`aria-busy` y dibuja un spinner centrado sin cambiar el ancho. Como el botón pierde el foco al deshabilitarse, el
+anuncio del estado va en una región viva de la app.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  toolbar={
+    <KapiButton size="sm" variant="tonal-primary" loading={sincronizando} onClick={sincronizar}>
+      Sincronizar
+    </KapiButton>
+  }
+/>
+```
+
 **Seleccionar por condición.** Con `selectable`, `selectionPresets` suma junto al checkbox de la cabecera un menú
 de condiciones con nombre. Elegir una deja seleccionadas exactamente las filas que la cumplen entre las que la
 tabla recibe (con `pagination` o `manualFilter`, las de la página o el resultado visible) y conserva lo
