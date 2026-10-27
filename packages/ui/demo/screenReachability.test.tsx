@@ -46,5 +46,10 @@ describe("Pantallas del demo (alcanzabilidad)", () => {
       // The picker is still drawn exactly once, and its accessible name contains the new screen's label.
       await waitFor(() => expect(picker()).toHaveAccessibleName(`Pantalla: ${target.label}`));
     }
-  });
+    // El presupuesto no es decorativo. Este test recorre TODAS las pantallas en un solo `it`, con dos
+    // clicks de `userEvent` y un `waitFor` por cada una sobre la App entera montada: 944 ms con la máquina
+    // libre, el más caro del archivo por un orden de magnitud. Con los 5 s de default se lo vio caer por
+    // timeout en la suite completa (vitest corre los archivos en paralelo y satura la máquina) sin que
+    // hubiera nada roto. El costo crece con la cantidad de pantallas, así que sumar una lo acerca al borde.
+  }, 20_000);
 });
