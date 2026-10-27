@@ -170,7 +170,7 @@ describe("KapiTable selección por condición (DOM)", () => {
       />
     );
     await openMenu(user);
-    await user.click(screen.getByRole("menuitem", { name: "Nombre largo" }));
+    await user.click(screen.getByRole("menuitem", { name: "Nombre largo (2)" }));
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith([1, 3]);
     expect(screen.getByRole("checkbox", { name: "Seleccionar Bruno" })).toBeChecked();
     expect(screen.getByRole("checkbox", { name: "Seleccionar Ana" })).not.toBeChecked();
@@ -189,7 +189,7 @@ describe("KapiTable selección por condición (DOM)", () => {
       />
     );
     await openMenu(user);
-    const item = screen.getByRole("menuitem", { name: "Sin coincidencias" });
+    const item = screen.getByRole("menuitem", { name: "Sin coincidencias (0)" });
     expect(item).toHaveAttribute("aria-disabled", "true");
     await user.click(item);
     expect(onSelectedIdsChange).not.toHaveBeenCalled();
@@ -208,7 +208,7 @@ describe("KapiTable selección por condición (DOM)", () => {
       />
     );
     await openMenu(user);
-    await user.click(screen.getByRole("menuitem", { name: "Nombre largo" }));
+    await user.click(screen.getByRole("menuitem", { name: "Nombre largo (1)" }));
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith([3]);
   });
 
@@ -225,8 +225,34 @@ describe("KapiTable selección por condición (DOM)", () => {
       />
     );
     await openMenu(user);
-    await user.click(screen.getByRole("menuitem", { name: "Nombre largo" }));
+    await user.click(screen.getByRole("menuitem", { name: "Nombre largo (2)" }));
     expect(onSelectedIdsChange).toHaveBeenLastCalledWith([99, 1, 3]);
+  });
+
+  it("cada ítem muestra cuántas filas cumple su condición", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable selectionPresets={[long, none]} />
+    );
+    await openMenu(user);
+    expect(screen.getByRole("menuitem", { name: "Nombre largo (2)" })).toBeInTheDocument();
+  });
+
+  it("el número respeta el filtro: cuenta lo que el clic va a seleccionar", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable filterable selectionPresets={[long]} />
+    );
+    await user.type(screen.getByPlaceholderText("Filtrar…"), "Carla");
+    await openMenu(user);
+    expect(screen.getByRole("menuitem", { name: "Nombre largo (1)" })).toBeInTheDocument();
+  });
+
+  it("una condición sin filas muestra (0) y queda deshabilitada", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable selectionPresets={[long, none]} />
+    );
+    await openMenu(user);
+    const item = screen.getByRole("menuitem", { name: "Sin coincidencias (0)" });
+    expect(item).toHaveAttribute("aria-disabled", "true");
   });
 
   it("sin selectionPresets la cabecera no dibuja el menú", () => {
