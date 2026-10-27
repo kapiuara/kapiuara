@@ -276,6 +276,8 @@ export type KapiTableProps<T, K extends keyof T = keyof T> = KapiRootProps & {
   bulkActionsPlacement?: "top" | "bottom";
   /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
   labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
+  /** Contenido propio en la zona de herramientas, después del filtro y antes de CSV y columnas. */
+  toolbar?: ReactNode | undefined;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
   /** Agrega el botón ⋯ en la columna de acciones, con estos ítems. */
@@ -530,6 +532,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   manualFilter = false,
   filterDebounce = 300,
   exportCsv,
+  toolbar,
   mobileCards = false
 }: KapiTableProps<T, K>) {
   type Id = T[K];
@@ -1041,7 +1044,10 @@ export function KapiTable<T, K extends keyof T = keyof T>({
       )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
-      {(filterable || exportCsv || (columnToggle && hideableColumns.length > 0)) && (
+      {(filterable ||
+        toolbar !== undefined ||
+        exportCsv ||
+        (columnToggle && hideableColumns.length > 0)) && (
         <div className="kapi-tabletools">
           {filterable && (
             <KapiTableFilter
@@ -1053,6 +1059,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
               labels={text}
             />
           )}
+          {toolbar}
           {exportCsv && (
             <button type="button" className="kapi-filterchip" onClick={downloadCsv}>
               <Download size={14} strokeWidth={2.2} />
