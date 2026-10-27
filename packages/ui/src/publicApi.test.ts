@@ -244,7 +244,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (175)
+  // Helpers y lógica pura (179)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -283,6 +283,10 @@ const PUBLIC_RUNTIME_API = [
   "csvCell",
   "ctxPanelClasses",
   "cuitCheckDigit",
+  "datasetActionLabel",
+  "datasetHintLabel",
+  "datasetNoticeState",
+  "datasetSelectedLabel",
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
