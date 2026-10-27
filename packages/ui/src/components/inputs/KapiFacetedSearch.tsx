@@ -35,8 +35,10 @@ export type KapiFacetedSearchLabels = {
   placeholder: string;
   /** "Buscar “texto”" en el desplegable. */
   searchFor: string;
-  /** Pista al lado de las facetas que piden valor. */
+  /** Pista al lado de las facetas que piden elegir un valor. */
   pickValue: string;
+  /** Pista al lado de las facetas de texto (`kind: "text"`), que piden escribirlo. */
+  typeValue: string;
   empty: string;
   /** Prefijo del botón × de cada chip ("Quitar Estado: Pendiente"). */
   remove: string;
@@ -76,6 +78,7 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   placeholder: "Buscar o filtrar…",
   searchFor: "Buscar",
   pickValue: "elegir valor…",
+  typeValue: "escribir texto…",
   empty: "Sin opciones",
   remove: "Quitar",
   valueOf: "Valor de",
@@ -104,11 +107,11 @@ type AsyncFacetResult = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
-  /** Facetas que se pueden elegir (lista, fecha o flag), cada una con su `apply`. */
+  /** Facetas que se pueden elegir (lista, texto, fecha o flag), cada una con su `apply`. */
   facets: ReadonlyArray<KapiFacet>;
   /** Filtros activos, como chips removibles (el estado lo tiene la pantalla). */
   chips: ReadonlyArray<KapiFacetChip>;
-  /** Texto libre confirmado con Enter. */
+  /** Texto libre confirmado con Enter, sin campo elegido. Con una faceta `text` pendiente va a su `apply`. */
   onText: (text: string) => void;
   /** Espera tras la última tecla antes de llamar a `loadOptions` de la faceta, en ms. @default 300 */
   loadDelay?: number;
@@ -132,6 +135,7 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
  * Búsqueda facetada (patrón Gmail/Jira): un solo campo donde se tipea texto libre (Enter) o se elige
  * una faceta y su valor; cada filtro activo queda como chip removible. Tonta a propósito: recibe las
  * facetas y los chips, y avisa con `onText` y el `apply` de cada faceta; no sabe de tablas ni backends.
+ * Una faceta `text` es búsqueda libre sobre un campo elegido: el texto va a su `apply`, no a `onText`.
  * Si la faceta declara `operators` (dos o más), antes del valor se elige cómo comparar.
  * Teclado: flechas y Enter en el desplegable, Backspace con el campo vacío suelta el operador elegido,
  * después la faceta pendiente y después el último chip, Escape cancela la faceta pendiente.
@@ -174,7 +178,10 @@ export function KapiFacetedSearch({
 
   const query = input.trim();
   const awaitingOperator = !!pending && facetOperators(pending).length >= 2 && operator === null;
-  const needsLoad = typeof pending?.loadOptions === "function" && !awaitingOperator;
+  /* Una faceta de texto no tiene opciones que cargar, aunque declare `loadOptions`. */
+  const textFacet = pending?.kind === "text" && !awaitingOperator;
+  const needsLoad =
+    typeof pending?.loadOptions === "function" && pending.kind !== "text" && !awaitingOperator;
   const operatorText: Record<KapiFacetOperator, string> = {
     eq: tx.operatorEq,
     ne: tx.operatorNe,
@@ -202,7 +209,8 @@ export function KapiFacetedSearch({
 
   // Lo último que se pidió, leído dentro del timer sin re-armarlo en cada tecla.
   const dating = isDateFacet(pending) && !awaitingOperator;
-  const showMenu = open && !dating;
+  /* Con una faceta de texto y el campo vacío no hay nada que ofrecer: el menú queda cerrado. */
+  const showMenu = open && !dating && !(textFacet && items.length === 0);
 
   const loadRef = useRef(pending?.loadOptions);
   useEffect(() => {
@@ -289,10 +297,16 @@ export function KapiFacetedSearch({
     focusInput();
   };
 
+  /* Con una faceta de texto pendiente el texto es su valor; si no, es la búsqueda libre. */
+  const applyText = (text: string) => {
+    if (pending?.kind === "text") pending.apply(text, operator ?? "eq");
+    else onText(text);
+    finish();
+  };
+
   const select = (item: KapiFacetMenuItem) => {
     if (item.type === "text") {
-      onText(item.text);
-      finish();
+      applyText(item.text);
     } else if (item.type === "option") {
       pending?.apply(item.option.value, operator ?? "eq");
       finish();
@@ -318,6 +332,7 @@ export function KapiFacetedSearch({
     const action = facetKeyAction(e.key, {
       input,
       pending: !!pending,
+      pendingText: textFacet,
       active,
       open: showMenu,
       chips: chips.length
@@ -336,8 +351,7 @@ export function KapiFacetedSearch({
         break;
       }
       case "text":
-        onText(input.trim());
-        finish();
+        applyText(input.trim());
         break;
       case "cancel":
         reset();
@@ -533,7 +547,12 @@ export function KapiFacetedSearch({
               ) : (
                 <span>
                   <span className="kapi-facets__facet">{item.facet.label}</span>
-                  {item.facet.kind !== "flag" && <span className="kapi-facets__hint"> · {tx.pickValue}</span>}
+                  {item.facet.kind !== "flag" && (
+                    <span className="kapi-facets__hint">
+                      {" "}
+                      · {item.facet.kind === "text" ? tx.typeValue : tx.pickValue}
+                    </span>
+                  )}
                 </span>
               )}
             </div>
