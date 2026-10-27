@@ -653,6 +653,23 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 />;
 ```
 
+**Seleccionar por condición.** Con `selectable`, `selectionPresets` suma junto al checkbox de la cabecera un menú
+de condiciones con nombre. Elegir una deja seleccionadas exactamente las filas que la cumplen entre las que la
+tabla recibe (con `pagination` o `manualFilter`, las de la página o el resultado visible) y conserva lo
+seleccionado fuera de ellas. Respeta `isRowSelectable`, y una condición sin coincidencias aparece deshabilitada.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={pagina}
+  selectable
+  selectionPresets={[
+    { id: "presentada", label: "Presentada", match: (t) => t.estado === "Presentada" },
+    { id: "demorados", label: "Demorados", match: (t) => t.demorado }
+  ]}
+/>
+```
+
 ## Tarjetas radio y atajos de teclado
 
 `KapiCheckCard type="radio"` es un radio nativo con forma de tarjeta: las que comparten `name` forman un grupo y
