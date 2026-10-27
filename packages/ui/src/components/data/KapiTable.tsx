@@ -1044,10 +1044,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
       )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
-      {(filterable ||
-        toolbar !== undefined ||
-        exportCsv ||
-        (columnToggle && hideableColumns.length > 0)) && (
+      {(filterable || toolbar !== undefined || exportCsv || (columnToggle && hideableColumns.length > 0)) && (
         <div className="kapi-tabletools">
           {filterable && (
             <KapiTableFilter
