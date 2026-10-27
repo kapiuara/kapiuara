@@ -5,9 +5,8 @@ import { App } from "./App";
 import { CATALOG } from "./catalog";
 import { SCREEN_GROUP } from "./views/screens";
 
-// Some screens draw the chrome twice (panel and header; CSS hides one per breakpoint, jsdom hides none).
-const openPicker = (user: ReturnType<typeof renderKapi>["user"]) =>
-  user.click(screen.getAllByRole("button", { name: /Cambiar de pantalla/ })[0]!);
+// `getByRole` throws on a second match: the picker is drawn exactly once per screen.
+const picker = () => screen.getByRole("button", { name: /^Pantalla: / });
 
 const screens = CATALOG.find((g) => g.id === SCREEN_GROUP)!.sections;
 
@@ -25,13 +24,14 @@ describe("Pantallas del demo (alcanzabilidad)", () => {
       window.location.hash = `#/${SCREEN_GROUP}/${id}`;
       const { user } = renderKapi(<App />);
 
-      await openPicker(user);
+      await user.click(picker());
       const menu = await screen.findByRole("menu");
-      const offered = within(menu)
-        .getAllByRole("menuitem")
-        .map((el) => el.textContent);
+      const items = within(menu).getAllByRole("menuitem");
 
-      expect(offered).toEqual(screens.map((s) => s.label));
+      // The active item announces itself (sr-only text); the others add nothing to their label.
+      expect(items.map((el) => el.textContent)).toEqual(
+        screens.map((s) => (s.id === id ? `Pantalla actual${s.label}` : s.label))
+      );
     }
   );
 
@@ -40,15 +40,11 @@ describe("Pantallas del demo (alcanzabilidad)", () => {
     const { user } = renderKapi(<App />);
 
     for (const target of screens.slice(1)) {
-      await openPicker(user);
+      await user.click(picker());
       await user.click(await screen.findByRole("menuitem", { name: target.label }));
       expect(window.location.hash).toBe(`#/${SCREEN_GROUP}/${target.id}`);
-      // The new screen drew its own chrome again, and the picker now names it.
-      await waitFor(() =>
-        expect(screen.getAllByRole("button", { name: /Cambiar de pantalla/ })[0]).toHaveTextContent(
-          target.label
-        )
-      );
+      // The picker is still drawn exactly once, and its accessible name contains the new screen's label.
+      await waitFor(() => expect(picker()).toHaveAccessibleName(`Pantalla: ${target.label}`));
     }
   });
 });

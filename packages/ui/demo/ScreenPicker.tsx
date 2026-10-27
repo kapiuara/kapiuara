@@ -20,19 +20,20 @@ export const ScreenPicker = ({ active, onSelect }: ScreenPickerProps) => {
 
   const items: KapiMenuItem[] = sections.map((s) => ({
     label: s.label,
-    // The menu item has no "current" state of its own: the check mark carries it, and the
+    // The menu item has no "current" state of its own: the check mark and its sr-only text carry it, and the
     // spacer keeps the labels of the other items aligned with it.
     icon:
       s.id === active ? (
-        <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+        <>
+          <Check size={15} strokeWidth={2.4} aria-hidden="true" />
+          <span className="kapi-sr-only">Pantalla actual</span>
+        </>
       ) : (
         <span aria-hidden="true" style={{ display: "inline-block", width: 15 }} />
       ),
     onClick: () => onSelect(s.id)
   }));
 
-  const current = sections.find((s) => s.id === active);
-  return (
-    <KapiMenuButton label={current?.label ?? "Pantallas"} items={items} aria-label="Cambiar de pantalla" />
-  );
+  const currentLabel = sections.find((s) => s.id === active)?.label ?? "Pantallas";
+  return <KapiMenuButton label={currentLabel} items={items} aria-label={`Pantalla: ${currentLabel}`} />;
 };

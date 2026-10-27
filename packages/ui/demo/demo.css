@@ -47,12 +47,27 @@ body,
   font-weight: 700;
   color: var(--kapi-muted);
 }
-/* Selector de pantallas + interruptor del rail: una columna compacta dentro del chrome de cada pantalla. */
-.kapi .demo-chrome {
+/* Panel de una pantalla: el selector de pantallas arriba y el panel propio de la pantalla debajo. */
+.kapi .demo-panel {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: var(--kapi-space-4);
+  flex: none;
+  min-height: 0;
+  overflow: hidden;
+}
+.kapi .demo-panel > .kapi-ctxslot {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+/* width:0 + min-width:100%: el selector no ensancha el panel, toma el ancho del panel propio. */
+.kapi .demo-panel__picker {
+  width: 0;
+  min-width: 100%;
+  box-sizing: border-box;
+  padding: var(--kapi-space-4) var(--kapi-space-6);
+  background: var(--kapi-card);
+  border-right: 1px solid var(--kapi-line);
+  border-bottom: 1px solid var(--kapi-line);
 }
 .kapi .demo-switch {
   display: flex;
