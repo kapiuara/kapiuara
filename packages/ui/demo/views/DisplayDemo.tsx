@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import {
   KapiAvatar,
   KapiButton,
@@ -11,6 +11,7 @@ import {
   KapiFileViewer,
   KapiStat,
   KapiTimeline,
+  KapiTruncate,
   type KapiStatTone,
   type KapiTimelineItem
 } from "@kapiuara/ui";
@@ -100,11 +101,24 @@ const DEMO_CSV = new Blob(["legajo;nombre;nota\n1001;Ana Pérez;9\n1002;Bruno D�
   type: "text/csv"
 });
 
-type DisplayTab = "stat" | "timeline" | "archivos";
+const ASUNTO = "Constancia de alumno regular con detalle de materias aprobadas y promedio histórico";
+
+const EXPEDIENTES = [
+  { id: "EXP-4760", asunto: ASUNTO, estado: "En curso" },
+  { id: "EXP-4761", asunto: "Cambio de carrera", estado: "Nuevo" },
+  {
+    id: "EXP-4762",
+    asunto: "Solicitud de prórroga para la entrega del trabajo final de grado, con aval del tutor",
+    estado: "Pendiente"
+  }
+];
+
+type DisplayTab = "stat" | "timeline" | "texto" | "archivos";
 
 const DISPLAY_TABS: KapiTabItem<DisplayTab>[] = [
   { id: "stat", label: "Stat e íconos" },
   { id: "timeline", label: "Timeline" },
+  { id: "texto", label: "Texto cortado" },
   { id: "archivos", label: "Visor de archivos" }
 ];
 
@@ -194,6 +208,51 @@ export const DisplayDemo = () => {
                   }
                 ]}
               />
+            </div>
+          </DemoCard>
+        </>
+      )}
+
+      {tab === "texto" && (
+        <>
+          <DemoCard title="KapiTruncate · el tooltip aparece sólo si el texto no entra">
+            <div style={{ display: "grid", gap: 14 }}>
+              {[460, 260, 150].map((w) => (
+                <div
+                  key={w}
+                  style={{
+                    width: w,
+                    maxWidth: "100%",
+                    border: "1px solid var(--kapi-border)",
+                    borderRadius: "var(--kapi-radius-sm)",
+                    padding: "var(--kapi-space-3) var(--kapi-space-4)"
+                  }}
+                >
+                  <KapiTruncate text={ASUNTO} />
+                </div>
+              ))}
+              <p className="kapi-muted">
+                El mismo texto en tres anchos: en el primero entra y no hay tooltip, en los otros dos el
+                ellipsis corta y el hover (o el foco con <span className="kapi-kbd">Tab</span>, si se pide{" "}
+                <span className="kapi-code">focusable</span>) muestra el texto completo.
+              </p>
+            </div>
+          </DemoCard>
+
+          <DemoCard title="KapiTruncate · en una celda angosta, que es para lo que existe">
+            <div
+              style={{ display: "grid", gridTemplateColumns: "120px 1fr 90px", gap: "var(--kapi-space-3)" }}
+            >
+              <span className="kapi-strong">Expediente</span>
+              <span className="kapi-strong">Asunto</span>
+              <span className="kapi-strong">Estado</span>
+              {EXPEDIENTES.map((e) => (
+                <Fragment key={e.id}>
+                  <span className="kapi-code">{e.id}</span>
+                  <KapiTruncate text={e.asunto} focusable />
+                  <KapiBadge size="sm">{e.estado}</KapiBadge>
+                </Fragment>
+              ))}
             </div>
           </DemoCard>
         </>
