@@ -33,6 +33,6 @@ export const ActaPanel = ({ ctx }: { ctx: ScreenCtx }) => (
       <KapiPanelItem onClick={() => ctx.go(SCREEN_GROUP, "docente")}>Panel docente</KapiPanelItem>
       <KapiPanelItem onClick={() => ctx.go(SCREEN_GROUP, "tramites")}>Listado de trámites</KapiPanelItem>
     </KapiPanelList>
-    <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+    <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
   </KapiContextSlot>
 );

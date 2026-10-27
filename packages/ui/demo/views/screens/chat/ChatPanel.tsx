@@ -9,7 +9,7 @@ export const ChatPanel = ({ ctx }: { ctx: ScreenCtx }) => {
   return (
     <KapiContextSlot title="Chat">
       <KapiChatList items={conversationItems(state)} activeId={state.activeId} onSelect={openConversation} />
-      <div className="scr-ctx__toggle">{ctx.railToggle}</div>
+      <div className="scr-ctx__toggle">{ctx.demoChrome}</div>
     </KapiContextSlot>
   );
 };

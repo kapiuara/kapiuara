@@ -125,7 +125,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
       <KapiPageHeader
         title="Buen día, Lucía"
         subtitle={`Tenés ${toca} trámites que esperan una acción tuya`}
-        actions={<div className="portal__rail">{ctx.railToggle}</div>}
+        actions={<div className="portal__rail">{ctx.demoChrome}</div>}
         collapseOnScroll={false}
         sticky={false}
       />
