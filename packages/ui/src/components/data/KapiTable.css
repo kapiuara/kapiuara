@@ -407,6 +407,22 @@
       min-width: 0 !important;
       max-width: none !important;
     }
+    /* El menú de condiciones (`selectionPresets`). En tarjeta la celda pierde su `position` (regla de
+       arriba) y su ancho fijo, así que el disparador absoluto de `.kapi-cbcol--presets` se anclaría a
+       un ancestro ajeno y quedaría encima de la celda vecina. Acá vuelve al flujo, al lado del
+       checkbox. */
+    .kapi-table2 thead th.kapi-cbcol--presets {
+      display: flex;
+      align-items: center;
+      gap: var(--kapi-space-1);
+    }
+    .kapi-table2 thead th.kapi-cbcol--presets .kapi-check--block {
+      width: auto;
+    }
+    .kapi-table2 thead th.kapi-cbcol--presets .kapi-menubtn {
+      position: static;
+      transform: none;
+    }
     .kapi-table2 thead th.is-sortable .kapi-thsort {
       padding: var(--kapi-space-4) var(--kapi-space-5);
       border-radius: var(--kapi-radius-sm);
