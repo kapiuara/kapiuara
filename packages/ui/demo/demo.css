@@ -69,6 +69,12 @@ body,
   border-right: 1px solid var(--kapi-line);
   border-bottom: 1px solid var(--kapi-line);
 }
+/* Plegar el panel lo lleva de 258px a 44px, y .demo-panel recorta con overflow:hidden, así que sin
+   esto el selector quedaba cortado a 44px: un botón mutilado en vez de uno escondido. Plegar un
+   panel significa esconder su contenido; el botón de reabrir del propio slot lo devuelve. */
+.kapi .demo-panel:has(> .kapi-ctxslot.is-collapsed) .demo-panel__picker {
+  display: none;
+}
 .kapi .demo-switch {
   display: flex;
   align-items: center;
