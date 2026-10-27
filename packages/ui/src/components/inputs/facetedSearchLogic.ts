@@ -1,10 +1,10 @@
 import { normalizeFilterText } from "../data/tableLogic";
 
 /**
- * `list` abre sus opciones; `date` pide una fecha; `dateRange` pide un rango (desde/hasta) en un solo
- * calendario; `flag` se aplica directo.
+ * `list` abre sus opciones; `text` recibe texto libre sobre ese campo; `date` pide una fecha; `dateRange`
+ * pide un rango (desde/hasta) en un solo calendario; `flag` se aplica directo.
  */
-export type KapiFacetKind = "list" | "date" | "dateRange" | "flag";
+export type KapiFacetKind = "list" | "text" | "date" | "dateRange" | "flag";
 
 /** Comparación que se aplica al valor de una faceta. `eq` es la de siempre. */
 export type KapiFacetOperator =
@@ -37,7 +37,7 @@ export type KapiFacet = {
    */
   operators?: ReadonlyArray<KapiFacetOperator> | undefined;
   /**
-   * Recibe el valor elegido (el `value` de la opción, la fecha como `yyyy-mm-dd`, el rango como
+   * Recibe el valor elegido (el `value` de la opción, el texto tipeado en una faceta `text`, la fecha como `yyyy-mm-dd`, el rango como
    * `yyyy-mm-dd/yyyy-mm-dd` (ver `parseDateRangeValue`) o `"true"` (flag)) y la comparación elegida
    * (`"eq"` si la faceta no declara `operators`).
    */
@@ -85,8 +85,8 @@ const matches = (label: string, query: string) => !query || normalizeFilterText(
 
 /**
  * Ítems del desplegable. Sin faceta pendiente: "buscar el texto" (si hay) y las facetas que coinciden.
- * Con una faceta `list` pendiente: sus opciones que coinciden. Con una `date` o `dateRange`: nada (decide
- * el calendario). Con una faceta pendiente de dos o más operadores y ninguno elegido (`operator` ausente o
+ * Con una faceta `list` pendiente: sus opciones que coinciden. Con una `text`: "buscar el texto" (si hay),
+ * que se aplica a esa faceta. Con una `date` o `dateRange`: nada (decide el calendario). Con una faceta pendiente de dos o más operadores y ninguno elegido (`operator` ausente o
  * `null`): los operadores a elegir, antes que cualquier valor.
  */
 export function facetMenuItems(
@@ -103,6 +103,10 @@ export function facetMenuItems(
     const operators = facetOperators(pending);
     if (operators.length >= 2 && !operator) {
       return operators.map((op) => ({ type: "operator", operator: op, facet: pending }));
+    }
+    if (pending.kind === "text") {
+      const typed = input.trim();
+      return typed ? [{ type: "text", text: typed }] : [];
     }
     if (pending.kind !== "list") return [];
     if (loaded) return loaded.map((option) => ({ type: "option", option }));
@@ -129,7 +133,15 @@ export type KapiFacetKeyAction =
 /** Qué hace una tecla en el input de la barra. `null` = dejar que el input la maneje. */
 export function facetKeyAction(
   key: string,
-  s: { input: string; pending: boolean; active: number; open: boolean; chips: number }
+  s: {
+    input: string;
+    pending: boolean;
+    /** La faceta pendiente es de texto y ya tiene su operador: Enter aplica el texto en vez de ignorarlo. */
+    pendingText?: boolean | undefined;
+    active: number;
+    open: boolean;
+    chips: number;
+  }
 ): KapiFacetKeyAction | null {
   switch (key) {
     case "ArrowDown":
@@ -138,7 +150,7 @@ export function facetKeyAction(
       return "prev";
     case "Enter":
       if (s.open && s.active >= 0) return "select";
-      return !s.pending && s.input.trim() ? "text" : null;
+      return (!s.pending || s.pendingText) && s.input.trim() ? "text" : null;
     case "Escape":
       return s.pending ? "cancel" : s.open ? "close" : null;
     case "Backspace":

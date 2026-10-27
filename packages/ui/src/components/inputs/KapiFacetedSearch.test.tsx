@@ -54,6 +54,19 @@ const Harness = ({
   );
 };
 
+const TextHarness = ({
+  apply,
+  onText,
+  operators
+}: {
+  apply: (v: string, op: string) => void;
+  onText?: () => void;
+  operators?: KapiFacet["operators"];
+}) => {
+  const facet: KapiFacet = { key: "asunto", label: "Asunto", kind: "text", operators, apply };
+  return <KapiFacetedSearch facets={[facet]} chips={[]} onText={onText ?? (() => {})} />;
+};
+
 const combo = () => screen.getByRole("combobox", { name: "Buscar o filtrar" });
 const activeOption = () => {
   const id = combo().getAttribute("aria-activedescendant");
@@ -368,5 +381,64 @@ describe("operadores de la faceta", () => {
     await user.click(screen.getByRole("option", { name: "contiene" }));
     await user.click(screen.getByRole("option", { name: "Ana" }));
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  describe("faceta de texto", () => {
+    it("la lista dice «escribir texto…» y no «elegir valor…»", async () => {
+      const { user } = renderKapi(<TextHarness apply={vi.fn()} />);
+      await user.click(combo());
+      expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Asunto · escribir texto…"]);
+    });
+
+    it("pendiente y con el campo vacío, el placeholder pide escribir; al soltarla vuelve el de siempre", async () => {
+      const { user } = renderKapi(<TextHarness apply={vi.fn()} />);
+      await user.click(combo());
+      expect(combo()).toHaveAttribute("placeholder", "Buscar o filtrar…");
+      await user.click(screen.getByRole("option", { name: /Asunto/ }));
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+      expect(combo()).toHaveAttribute("placeholder", "escribir texto…");
+      await user.keyboard("{Backspace}");
+      expect(combo()).toHaveAttribute("placeholder", "Buscar o filtrar…");
+    });
+
+    it("elegirla, escribir y Enter llama apply(texto, 'eq'), no onText, y limpia", async () => {
+      const apply = vi.fn();
+      const onText = vi.fn();
+      const { user, container } = renderKapi(<TextHarness apply={apply} onText={onText} />);
+      await user.click(combo());
+      await user.click(screen.getByRole("option", { name: /Asunto/ }));
+      await user.keyboard("beca  {Enter}");
+      expect(apply).toHaveBeenCalledTimes(1);
+      expect(apply).toHaveBeenCalledWith("beca", "eq");
+      expect(onText).not.toHaveBeenCalled();
+      expect(combo()).toHaveValue("");
+      expect(await axe(container)).toHaveNoViolations();
+    });
+
+    it("con operadores, elige el operador y luego el texto; el click en «Buscar» también aplica", async () => {
+      const apply = vi.fn();
+      const { user, container } = renderKapi(
+        <TextHarness apply={apply} operators={["contains", "startsWith"]} />
+      );
+      await user.click(combo());
+      await user.click(screen.getByRole("option", { name: /Asunto/ }));
+      await user.click(screen.getByRole("option", { name: "empieza con" }));
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+      await user.keyboard("be");
+      expect(await axe(container)).toHaveNoViolations();
+      await user.click(screen.getByRole("option", { name: "Buscar “be”" }));
+      expect(apply).toHaveBeenCalledWith("be", "startsWith");
+    });
+
+    it("Enter con el campo vacío no aplica; Backspace suelta la faceta", async () => {
+      const apply = vi.fn();
+      const { user } = renderKapi(<TextHarness apply={apply} />);
+      await user.click(combo());
+      await user.click(screen.getByRole("option", { name: /Asunto/ }));
+      await user.keyboard("{Enter}");
+      expect(apply).not.toHaveBeenCalled();
+      await user.keyboard("{Backspace}");
+      expect(screen.queryByText("Asunto:")).not.toBeInTheDocument();
+    });
   });
 });
