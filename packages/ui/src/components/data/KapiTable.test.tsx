@@ -348,6 +348,40 @@ describe("KapiTable expansión (DOM)", () => {
   });
 });
 
+describe("KapiTable toolbar (DOM)", () => {
+  it("dibuja el toolbar aunque no haya filtro, CSV ni columnas", async () => {
+    const { container } = renderKapi(
+      <KapiTable columns={columns} rows={rows} toolbar={<button type="button">Nuevo</button>} />
+    );
+    const tools = container.querySelector(".kapi-tabletools");
+    expect(tools).not.toBeNull();
+    expect(within(tools as HTMLElement).getByRole("button", { name: "Nuevo" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("va después del filtro y antes del botón de CSV", () => {
+    renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        filterable
+        exportCsv
+        toolbar={<button type="button">Nuevo</button>}
+      />
+    );
+    const nuevo = screen.getByRole("button", { name: "Nuevo" });
+    const csv = screen.getByRole("button", { name: /Exportar CSV/ });
+    const filter = screen.getByRole("searchbox");
+    expect(filter.compareDocumentPosition(nuevo) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(nuevo.compareDocumentPosition(csv) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("sin toolbar ni herramientas no dibuja la zona", () => {
+    const { container } = renderKapi(<KapiTable columns={columns} rows={rows} />);
+    expect(container.querySelector(".kapi-tabletools")).toBeNull();
+  });
+});
+
 describe("KapiTable exportar CSV (DOM)", () => {
   it("descarga un CSV con BOM, en el orden visible y con el nombre pedido", async () => {
     const create = vi.fn((_blob: Blob) => "blob:fake/csv");

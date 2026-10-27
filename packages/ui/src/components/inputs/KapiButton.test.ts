@@ -17,4 +17,8 @@ describe("buttonClasses", () => {
       "kapi-btn kapi-btn--iconbtn extra"
     );
   });
+
+  it("loading suma is-loading antes del className", () => {
+    expect(buttonClasses({ loading: true, className: "extra" })).toBe("kapi-btn is-loading extra");
+  });
 });
