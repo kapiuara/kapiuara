@@ -1,5 +1,16 @@
 # Changelog — @kapiuara/ui
 
+## 0.8.0
+
+### Agregado
+
+- `KapiSegmentedItem` acepta `tone`: tiñe el label y el contador de la opción **siempre**, sin tocar el fondo,
+  para que una opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Es la pieza que
+  faltaba al lado de `color`, que sólo se aplica cuando la opción está activa y por lo tanto no sirve para
+  avisar. Los dos componen: si una opción con `tone` además está activa y tiene `color`, gana el tratamiento
+  de `color`; con sólo `tone`, el tono se mantiene estando activa. Mismos cuatro valores que `color`
+  (`success`, `warning`, `danger`, `info`) y ningún token nuevo.
+
 ## 0.7.0
 
 ### Cambiado
