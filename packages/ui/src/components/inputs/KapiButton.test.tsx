@@ -34,14 +34,77 @@ describe("KapiButton (DOM)", () => {
     expect(onClick).toHaveBeenCalledTimes(2);
   });
 
-  it("estado de carga vía aria-busy + disabled (no hay prop `loading` propia)", async () => {
-    const { container } = renderKapi(
-      <KapiButton disabled aria-busy="true">
-        Guardando…
+  it("loading marca aria-busy, conserva su nombre accesible y pasa axe", async () => {
+    const { container } = renderKapi(<KapiButton loading>Guardando…</KapiButton>);
+    const button = screen.getByRole("button", { name: "Guardando…" });
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toBeDisabled();
+    expect(button).toHaveClass("is-loading");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("loading no dispara onClick", async () => {
+    const onClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiButton loading onClick={onClick}>
+        Guardar
       </KapiButton>
     );
-    expect(screen.getByRole("button", { name: "Guardando…" })).toHaveAttribute("aria-busy", "true");
-    expect(await axe(container)).toHaveNoViolations();
+    await user.click(screen.getByRole("button", { name: "Guardar" }));
+    expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("el spinner es aria-hidden y sigue siendo .kapi-spinner (gate de movimiento)", () => {
+    renderKapi(<KapiButton loading>Guardar</KapiButton>);
+    const spinner = screen.getByRole("button", { name: "Guardar" }).querySelector(".kapi-spinner");
+    expect(spinner).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("sin loading no hay spinner ni aria-busy, y un aria-busy del consumidor se respeta", () => {
+    renderKapi(<KapiButton aria-busy="true">Guardar</KapiButton>);
+    const button = screen.getByRole("button", { name: "Guardar" });
+    expect(button.querySelector(".kapi-spinner")).toBeNull();
+    expect(button).toHaveAttribute("aria-busy", "true");
+  });
+
+  it("loading y disabled juntos: queda deshabilitado, y sacar loading respeta disabled", () => {
+    const { rerender } = renderKapi(
+      <KapiButton loading disabled>
+        Guardar
+      </KapiButton>
+    );
+    const button = screen.getByRole("button", { name: "Guardar" });
+    expect(button).toBeDisabled();
+    rerender(
+      <KapiButton disabled>Guardar</KapiButton>
+    );
+    expect(screen.getByRole("button", { name: "Guardar" })).toBeDisabled();
+  });
+
+  it("un type=submit con loading no envía el formulario con Enter", async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const { user } = renderKapi(
+      <form onSubmit={onSubmit}>
+        <input aria-label="Nombre" />
+        <KapiButton type="submit" loading>
+          Enviar
+        </KapiButton>
+      </form>
+    );
+    await user.type(screen.getByRole("textbox", { name: "Nombre" }), "Ana{Enter}");
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("el mismo formulario sin loading sí envía con Enter (control del test anterior)", async () => {
+    const onSubmit = vi.fn((e: { preventDefault: () => void }) => e.preventDefault());
+    const { user } = renderKapi(
+      <form onSubmit={onSubmit}>
+        <input aria-label="Nombre" />
+        <KapiButton type="submit">Enviar</KapiButton>
+      </form>
+    );
+    await user.type(screen.getByRole("textbox", { name: "Nombre" }), "Ana{Enter}");
+    expect(onSubmit).toHaveBeenCalledTimes(1);
   });
 
   it("sólo ícono con aria-label no tiene violaciones de axe", async () => {
