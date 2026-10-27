@@ -133,6 +133,15 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
     el gate de contraste y aun así ser **inalcanzable navegando**. Pasó: 9 de las 10 pantallas del
     demo sólo se abrían escribiendo el hash a mano, con los dos gates en verde. La alcanzabilidad
     se prueba en vitest (`demo/screenReachability.test.tsx`), no en Playwright.
+  - **`maxDiffPixels` es 0 y se queda en 0; lo que se aflojó es `threshold`.** El umbral estaba en
+    `0.005` (techo de delta YIQ 0.88) y el antialiasing del propio rasterizador llega a 3.2 en los
+    bordes redondeados, así que una captura podía oscilar sola: `light-pantallas-acta.png` cambiaba
+    9 píxeles de la esquina de una tarjeta, 1 o 2 unidades sobre 255, y a veces pasaba y a veces no
+    sin tocar una línea. Está en `0.02` (techo 14.09) con el cálculo en el comentario de
+    `playwright.config.ts`. Si una baseline se mueve y no sabés por qué, **medila antes de
+    aceptarla**: un cambio real da miles de píxeles con delta mediano en los miles (quitar un
+    control del header de `portal` dio 1728 px, mediana 3458); un flake da un puñado con delta
+    menor a 4. `PIL` está disponible para contar píxeles y sacar el bbox.
 - **Gate de accesibilidad:** `visual/a11y.spec.ts` corre axe con `color-contrast` activada sobre **todas** las rutas del catálogo (las que lee `readCatalogRoutes()`, las mismas que las capturas) × los dos temas, y falla ante cualquier violación. Va en la misma corrida que las capturas (`testMatch: "*.spec.ts"`), así que `test:visual` lo incluye. Comparte `visual/openRoute.ts` con las capturas para abrir cada ruta en el mismo estado determinista. Una baseline sólo prueba "no cambió"; este gate prueba "está bien".
 - **Demo de ui:** `pnpm --filter @kapiuara/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).
 - Seguimiento de features en `odd/tasks/*.md` (un doc por feature: objetivo, tareas, evidencia).

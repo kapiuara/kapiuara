@@ -22,8 +22,21 @@ export default defineConfig({
       animations: "disabled",
       caret: "hide",
       scale: "css",
+      // `maxDiffPixels: 0` se queda en cero a propósito: UN pixel distinto rompe la corrida. Lo
+      // que se afloja es cuánto puede diferir CADA pixel, no cuántos pueden estar mal.
+      //
+      // `threshold` es el delta YIQ de pixelmatch, que compara contra `35215 * threshold^2`. Con
+      // 0.005 el techo era 0.88, y el antialiasing del propio rasterizador llega a 3.2 en los
+      // bordes redondeados: `light-pantallas-acta.png` oscilaba sola entre dos renders que
+      // difieren 1 o 2 unidades sobre 255 en 9 pixeles de la esquina de una tarjeta, y a veces
+      // pasaba y a veces no sin que cambiara una línea de código.
+      //
+      // 0.02 pone el techo en 14.09: 4,4x por encima de ese ruido y muy por debajo de un cambio
+      // real. Medido sobre el control que se quitó de `portal`: 1728 pixeles con delta mediano
+      // 3458 y máximo 16442, de los cuales 1575 siguen detectados con este umbral. El ruido y la
+      // señal están separados por tres órdenes de magnitud; esto corta en el medio.
       maxDiffPixels: 0,
-      threshold: 0.005
+      threshold: 0.02
     }
   },
   use: {
