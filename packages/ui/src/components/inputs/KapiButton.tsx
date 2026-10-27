@@ -33,6 +33,13 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   icon?: ReactNode;
   /** Texto del botón (va a la derecha del `icon`). */
   children?: ReactNode;
+  /**
+   * Acción en curso: deshabilita el botón (`disabled` nativo, así que tampoco manda el formulario con Enter),
+   * marca `aria-busy` y dibuja un spinner centrado sin cambiar el ancho. El botón pierde el foco al
+   * deshabilitarse, por eso el anuncio del estado pertenece a una región viva de la app, no al botón.
+   * @default false
+   */
+  loading?: boolean;
   /** Ref al `<button>` nativo. */
   ref?: Ref<HTMLButtonElement>;
 };
@@ -43,14 +50,16 @@ export const buttonClasses = ({
   size = "md",
   iconOnly = false,
   bordered = false,
+  loading = false,
   className = ""
-}: Pick<KapiButtonProps, "variant" | "size" | "iconOnly" | "bordered" | "className"> = {}): string =>
+}: Pick<KapiButtonProps, "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"> = {}): string =>
   [
     "kapi-btn",
     variant !== "default" && `kapi-btn--${variant}`,
     size !== "md" && `kapi-btn--${size}`,
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
+    loading && "is-loading",
     className
   ]
     .filter(Boolean)
@@ -63,6 +72,8 @@ export const KapiButton = ({
   iconOnly = false,
   bordered = false,
   icon,
+  loading = false,
+  disabled,
   className,
   type = "button",
   children,
@@ -73,11 +84,26 @@ export const KapiButton = ({
     <button
       ref={ref}
       type={type}
-      className={buttonClasses({ variant, size, iconOnly, bordered, className })}
+      className={buttonClasses({ variant, size, iconOnly, bordered, loading, className })}
       {...rest}
+      disabled={loading || disabled}
+      {...(loading ? { "aria-busy": true } : {})}
     >
-      {icon}
-      {children}
+      {loading ? (
+        // The content keeps its box (opacity 0) so the button never changes width; the spinner floats above.
+        <>
+          <span className="kapi-spinner kapi-btn__spinner" aria-hidden="true" />
+          <span className="kapi-btn__content">
+            {icon}
+            {children}
+          </span>
+        </>
+      ) : (
+        <>
+          {icon}
+          {children}
+        </>
+      )}
     </button>
   );
 };
