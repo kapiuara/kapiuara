@@ -24,6 +24,7 @@ import {
   Columns3,
   Copy,
   Download,
+  ListChecks,
   Loader2,
   MoreHorizontal
 } from "lucide-react";
@@ -44,12 +45,15 @@ import { KapiSelect } from "../inputs/KapiSelect";
 import { DEFAULT_TABLE_FILTER_LABELS, KapiTableFilter } from "./KapiTableFilter";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
+import { KapiMenuButton } from "../overlays/KapiMenuButton";
 import {
   CHECKBOX_COL_WIDTH,
+  CHECKBOX_PRESETS_COL_WIDTH,
   computePagination,
   computeStickyOffsets,
   lastStickyIndex,
   applyRangeSelection,
+  selectOnlyWithin,
   buildCsv,
   clampColumnWidth,
   csvFileName,
@@ -170,6 +174,8 @@ export type KapiTableLabels = {
   /** Contenido durante la carga con `loadingRows={0}` (lo pisa `loadingMessage`). */
   loading: string;
   selectAll: string;
+  /** Nombre accesible del menú de la cabecera con las condiciones de `selectionPresets`. */
+  selectMatching: string;
   /** Checkbox de una fila sin etiqueta propia: "Seleccionar fila 3". */
   selectRow: string;
   /** Checkbox de una fila con etiqueta (`rowLabel` o la primera columna): "Seleccionar Ana". */
@@ -205,6 +211,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   empty: "Sin resultados",
   loading: "Cargando…",
   selectAll: "Seleccionar todo",
+  selectMatching: "Seleccionar por condición",
   selectRow: "Seleccionar fila",
   selectRowNamed: "Seleccionar",
   copy: "Copiar",
@@ -224,6 +231,18 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   filterAll: "Todas",
   of: "de",
   exportCsv: "Exportar CSV"
+};
+
+/** Una condición con nombre del menú de selección de la cabecera ("Presentada", "Demoradas"…). */
+export type KapiTableSelectionPreset<T> = {
+  /** Identificador estable de la condición. */
+  id: string;
+  /** Texto del ítem en el menú. */
+  label: string;
+  /** Ícono (lucide-react) antes del texto. */
+  icon?: ReactNode | undefined;
+  /** Decide si una fila cumple la condición. Las filas que `isRowSelectable` rechaza nunca se seleccionan. */
+  match: (row: T) => boolean;
 };
 
 /** Paginación presentacional: la tabla NO recorta `rows`, el padre pasa la página actual. */
@@ -283,6 +302,12 @@ export type KapiTableProps<T, K extends keyof T = keyof T> = KapiRootProps & {
   bulkActions?: (ctx: { ids: Array<T[K]>; clear: () => void }) => ReactNode;
   /** Con `selectable`: Shift+clic selecciona (o deselecciona) el rango desde la última fila tildada. Default `true`. */
   rangeSelect?: boolean;
+  /**
+   * Con `selectable`: condiciones con nombre en un menú junto al checkbox de la cabecera. Elegir una deja
+   * seleccionadas exactamente las filas que la cumplen entre las que la tabla recibe; lo seleccionado fuera
+   * de ellas (otra página, otra búsqueda) se conserva. Una condición sin coincidencias queda deshabilitada.
+   */
+  selectionPresets?: ReadonlyArray<KapiTableSelectionPreset<NoInfer<T>>> | undefined;
   /** Renderiza sólo las filas visibles (altura fija `rowHeight`). */
   virtual?: boolean;
   /** Alto fijo de fila en px para `virtual`. */
@@ -472,6 +497,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   onSelectedIdsChange,
   bulkActions,
   rangeSelect = true,
+  selectionPresets,
   virtual = false,
   rowHeight = 46,
   sort,
@@ -615,13 +641,15 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   );
 
   /* ---- columnas sticky ---- */
+  const hasPresets = selectable && selectionPresets !== undefined && selectionPresets.length > 0;
+  const selectColWidth = hasPresets ? CHECKBOX_PRESETS_COL_WIDTH : CHECKBOX_COL_WIDTH;
   const lefts = useMemo(
     () =>
       computeStickyOffsets(
         visibleColumns.map((c) => ({ sticky: c.sticky, width: effectiveColumnWidth(c, widths) })),
-        (selectable ? CHECKBOX_COL_WIDTH : 0) + (expandable ? EXPANDER_COL_WIDTH : 0)
+        (selectable ? selectColWidth : 0) + (expandable ? EXPANDER_COL_WIDTH : 0)
       ),
-    [visibleColumns, widths, selectable, expandable]
+    [visibleColumns, widths, selectable, selectColWidth, expandable]
   );
   /** Índice de la última columna sticky: sólo ella dibuja la sombra del borde sticky↔scroll. */
   const lastSticky = useMemo(() => lastStickyIndex(visibleColumns), [visibleColumns]);
@@ -630,10 +658,23 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   const colSpan = visibleColumns.length + (selectable ? 1 : 0) + (hasActions ? 1 : 0) + (expandable ? 1 : 0);
 
   /* ids seleccionables: "seleccionar todo" sólo afecta a estas filas */
-  const allIds = useMemo(
-    () => sortedRows.filter((r) => (isRowSelectable ? isRowSelectable(r) : true)).map((r) => r[keyField]),
-    [sortedRows, keyField, isRowSelectable]
+  const selectableRows = useMemo(
+    () => sortedRows.filter((r) => (isRowSelectable ? isRowSelectable(r) : true)),
+    [sortedRows, isRowSelectable]
   );
+  const allIds = useMemo(() => selectableRows.map((r) => r[keyField]), [selectableRows, keyField]);
+  const presetItems: KapiMenuItem[] =
+    hasPresets && selectionPresets
+      ? selectionPresets.map((preset) => {
+          const matching = selectableRows.filter(preset.match).map((r) => r[keyField]);
+          return {
+            label: preset.label,
+            ...(preset.icon !== undefined && { icon: preset.icon }),
+            disabled: matching.length === 0,
+            onClick: () => commitSelection(selectOnlyWithin(sel, allIds, matching))
+          };
+        })
+      : [];
   const headerState = selectionState(allIds, sel);
 
   /** Alterna una fila; con Shift y un ancla válida aplica el mismo estado a todo el tramo. */
@@ -813,7 +854,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
     visibleColumns,
     widths,
     lefts,
-    offset: (selectable ? CHECKBOX_COL_WIDTH : 0) + (expandable ? EXPANDER_COL_WIDTH : 0)
+    offset: (selectable ? selectColWidth : 0) + (expandable ? EXPANDER_COL_WIDTH : 0)
   };
   /** Estilo inline original (el que puso React) de cada celda tocada durante el arrastre. */
   const draftTouched = useRef(new Map<HTMLElement, string>());
@@ -1078,7 +1119,10 @@ export function KapiTable<T, K extends keyof T = keyof T>({
           <thead>
             <tr>
               {selectable && (
-                <th className="is-sticky kapi-cbcol" style={{ left: 0 }}>
+                <th
+                  className={`is-sticky kapi-cbcol${hasPresets ? " kapi-cbcol--presets" : ""}`}
+                  style={{ left: 0 }}
+                >
                   <label className="kapi-check kapi-check--block">
                     <input
                       type="checkbox"
@@ -1090,6 +1134,14 @@ export function KapiTable<T, K extends keyof T = keyof T>({
                       aria-label={text.selectAll}
                     />
                   </label>
+                  {hasPresets && (
+                    <KapiMenuButton
+                      label={<ListChecks size={15} strokeWidth={2} aria-hidden="true" />}
+                      aria-label={text.selectMatching}
+                      variant="ghost"
+                      items={presetItems}
+                    />
+                  )}
                 </th>
               )}
               {expandable && (

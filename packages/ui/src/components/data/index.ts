@@ -8,7 +8,8 @@ export type {
   KapiTableSortValue,
   KapiTableCsvOptions,
   KapiTableLabels,
-  KapiTableProps
+  KapiTableProps,
+  KapiTableSelectionPreset
 } from "./KapiTable";
 export { KapiTableFilter, DEFAULT_TABLE_FILTER_LABELS } from "./KapiTableFilter";
 export type { KapiTableFilterProps, KapiTableFilterLabels } from "./KapiTableFilter";

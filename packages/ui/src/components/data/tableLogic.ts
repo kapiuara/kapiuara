@@ -2,6 +2,8 @@
 
 /** Ancho de la columna de checkboxes (px). Las columnas sticky arrancan después de ésta. */
 export const CHECKBOX_COL_WIDTH = 46;
+/** Ancho de la columna de selección cuando la cabecera suma el menú de condiciones (`selectionPresets`). */
+export const CHECKBOX_PRESETS_COL_WIDTH = 76;
 /** Ancho de la columna del expansor de fila (px). Las columnas sticky arrancan después de ésta. */
 export const EXPANDER_COL_WIDTH = 44;
 /** Ancho asumido para una columna sticky sin `width`. */
