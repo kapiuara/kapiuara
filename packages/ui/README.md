@@ -172,7 +172,8 @@ minificados en lugar de ~11 kB con el archivo único anterior.
 ## Shell composable (con y sin rail)
 
 `KapiShell` es la raíz `.kapi` (tema, acento, fuente, click derecho global) y compone
-`[rail?] [panel?] <main.kapi-content>`. Rail y panel son props OPCIONALES e independientes.
+`[rail?] [panel?] <main.kapi-content> [panelRight?]`. Rail, panel y panel derecho son props OPCIONALES e
+independientes.
 
 ```tsx
 import { KapiShell, KapiRail, KapiContextSlot, KapiPanelItem, KapiPanelList } from "@kapiuara/ui";
@@ -198,7 +199,21 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 
 // 3) Sólo contenido
 <KapiShell><Pagina /></KapiShell>
+
+// 4) Panel a cada lado
+<KapiShell
+  panel={<KapiContextSlot aria-label="Secciones" title="Personas">…</KapiContextSlot>}
+  panelRight={<KapiContextSlot side="right" aria-label="Detalle" title="Detalle">…</KapiContextSlot>}
+>
+  <Pagina />
+</KapiShell>
 ```
+
+- `panelRight` se dibuja después del contenido. Dos cosas que no se deducen del código: al `KapiContextSlot` de
+  ahí hay que pasarle `side="right"` (la cáscara no puede, es un componente tuyo; sin eso el borde, los íconos
+  de plegar y el drawer móvil apuntan al lado equivocado), y con dos paneles cada uno necesita un nombre
+  accesible distinto (`aria-label` o `labels.region`), porque ambos usan por defecto «Panel contextual» y dos
+  landmarks con el mismo nombre no se distinguen con un lector de pantalla.
 
 - `KapiRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
 - Zonas fijas del rail: `brand` (arriba) y `footer` (abajo) no se mueven nunca. Cada ítem decide con `pinned`:

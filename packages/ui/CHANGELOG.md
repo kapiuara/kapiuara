@@ -19,6 +19,14 @@ availableWidth)`, con un píxel de tolerancia porque `scrollWidth` y `clientWidt
   de `color`; con sólo `tone`, el tono se mantiene estando activa. Mismos cuatro valores que `color`
   (`success`, `warning`, `danger`, `info`) y ningún token nuevo.
 
+- `KapiShell` acepta `panelRight`: un panel contextual a la derecha del contenido, para tener panel izquierdo
+  y derecho a la vez (hasta ahora el shell sólo tenía `panel`). No hizo falta CSS nuevo: `KapiContextSlot` ya
+  tenía `side="right"`. Dos cosas que no se deducen del código y están en el JSDoc: al slot hay que pasarle
+  `side="right"` (la cáscara no puede ponérselo, es un componente del consumidor; sin eso el borde, los íconos
+  de plegar y el drawer móvil apuntan al lado equivocado), y con dos paneles cada `<aside>` necesita un nombre
+  accesible distinto (`aria-label` o `labels.region`), porque los dos usan «Panel contextual» por defecto y
+  dos landmarks con el mismo nombre no se distinguen con un lector de pantalla.
+
 ## 0.7.0
 
 ### Cambiado
