@@ -608,6 +608,14 @@ resultados tiene con `count` («Pendiente, 4»). Una faceta `kind: "dateRange"` 
 calendario y entrega `yyyy-mm-dd/yyyy-mm-dd` (se lee con `parseDateRangeValue`). Con `onClearAll`, la barra
 muestra «Limpiar todo» mientras haya filtros activos.
 
+**Texto libre.** Lo que se escribe en la barra y se confirma con Enter, sin elegir ninguna faceta, sale por
+`onText(text)`: la barra no sabe contra qué buscarlo, lo decide la pantalla (típicamente el `filter` de
+`KapiTable` o una búsqueda en el servidor). Para buscar **sobre un campo concreto**, declara una faceta
+`kind: "text"` (`{ key: "asunto", label: "Asunto", kind: "text", apply }`): se elige como cualquier otra, se
+escribe el valor y Enter llama a su `apply(texto, operator)` y deja el chip. Con `operators` pregunta antes la
+comparación («contiene», «es», «empieza con»…); sin ellos, `operator` es `"eq"`. La pista de la lista sale de
+`labels.typeValue`.
+
 Opcional: una faceta con `operators` (`["contains", "startsWith"]`, `["gte", "lte"]`…) deja elegir cómo comparar
 antes del valor, y `apply` recibe `(value, operator)`. Con dos o más operadores el menú ofrece el paso; con uno
 solo, o sin `operators`, no se pregunta y `operator` es ese mismo (o `"eq"`). El chip dice la comparación si le

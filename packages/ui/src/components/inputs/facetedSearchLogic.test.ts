@@ -121,6 +121,27 @@ describe("moveActive", () => {
   });
 });
 
+describe("facetMenuItems con una faceta de texto", () => {
+  const asunto: KapiFacet = { key: "asunto", label: "Asunto", kind: "text", apply: noop };
+  const conOps: KapiFacet = { ...asunto, operators: ["contains", "eq"] };
+  it("con texto ofrece buscarlo (recortado); sin texto no ofrece nada", () => {
+    expect(facetMenuItems([asunto], asunto, " beca ")).toEqual([{ type: "text", text: "beca" }]);
+    expect(facetMenuItems([asunto], asunto, "  ")).toEqual([]);
+  });
+  it("con dos o más operadores y ninguno elegido, primero pide el operador", () => {
+    expect(facetMenuItems([conOps], conOps, "beca")).toEqual([
+      { type: "operator", operator: "contains", facet: conOps },
+      { type: "operator", operator: "eq", facet: conOps }
+    ]);
+    expect(facetMenuItems([conOps], conOps, "beca", undefined, "eq")).toEqual([
+      { type: "text", text: "beca" }
+    ]);
+  });
+  it("sin faceta pendiente, una faceta de texto se lista como cualquier otra", () => {
+    expect(facetMenuItems([asunto], null, "")).toEqual([{ type: "facet", facet: asunto }]);
+  });
+});
+
 describe("facetKeyAction", () => {
   const base = { input: "", pending: false, active: -1, open: false, chips: 0 };
   it("flechas navegan", () => {
@@ -134,6 +155,18 @@ describe("facetKeyAction", () => {
   });
   it("Enter con faceta pendiente y sin activo: no busca texto", () => {
     expect(facetKeyAction("Enter", { ...base, pending: true, input: "apr" })).toBe(null);
+  });
+  it("Enter con una faceta de texto pendiente (pendingText) y sin activo: aplica el texto", () => {
+    const s = { ...base, pending: true, pendingText: true };
+    expect(facetKeyAction("Enter", { ...s, input: " beca " })).toBe("text");
+    expect(facetKeyAction("Enter", { ...s, input: "  " })).toBe(null);
+    expect(facetKeyAction("Enter", { ...s, open: true, active: 0, input: "x" })).toBe("select");
+  });
+  it("pendingText en false o ausente no cambia nada con una faceta pendiente", () => {
+    expect(facetKeyAction("Enter", { ...base, pending: true, pendingText: false, input: "apr" })).toBe(null);
+    expect(facetKeyAction("Enter", { ...base, pending: false, pendingText: false, input: "ana" })).toBe(
+      "text"
+    );
   });
   it("Escape: cancela la faceta pendiente; si no, cierra el desplegable", () => {
     expect(facetKeyAction("Escape", { ...base, pending: true, open: true })).toBe("cancel");
