@@ -283,10 +283,10 @@ export const PERSONAS: ReadonlyArray<Persona> = [
   }
 ];
 
-export const PERSPECTIVAS: ReadonlyArray<{ id: Perspectiva; label: string; rol: string; total: string }> = [
-  { id: "alumnos", label: "Alumnos", rol: "Alumno", total: "4.760" },
-  { id: "agentes", label: "Agentes", rol: "Agente", total: "210" },
-  { id: "campus", label: "Campus", rol: "", total: "32" }
+export const PERSPECTIVAS: ReadonlyArray<{ id: Perspectiva; label: string; rol: string; total: number }> = [
+  { id: "alumnos", label: "Alumnos", rol: "Alumno", total: 4760 },
+  { id: "agentes", label: "Agentes", rol: "Agente", total: 210 },
+  { id: "campus", label: "Campus", rol: "", total: 32 }
 ];
 
 export const getPersona = (id: string): Persona | undefined => PERSONAS.find((p) => p.id === id);
