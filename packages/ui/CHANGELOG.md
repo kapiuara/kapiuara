@@ -27,6 +27,14 @@ availableWidth)`, con un píxel de tolerancia porque `scrollWidth` y `clientWidt
   accesible distinto (`aria-label` o `labels.region`), porque los dos usan «Panel contextual» por defecto y
   dos landmarks con el mismo nombre no se distinguen con un lector de pantalla.
 
+- Los ítems del menú de `selectionPresets` de `KapiTable` muestran cuántas filas cumple cada condición:
+  «Presentada (12)». El número es el de las filas que la tabla tiene (ya filtradas y seleccionables), no el del
+  dataset completo, porque es exactamente el conjunto que el clic va a seleccionar: un número que no
+  describiera lo que hace el clic sería engañoso. Con `manualFilter`, paginación o filas del servidor, cuenta
+  la página o el resultado recibido. Una condición sin filas muestra «(0)» y sigue deshabilitada, porque saber
+  que no hay coincidencias también es información. Se formatea con `formatCount`, así que cinco cifras salen
+  agrupadas («14.760») y cuatro no («4760»). No hizo falta tocar `KapiMenuItem`: el número va en el `label`.
+
 ## 0.7.0
 
 ### Cambiado
