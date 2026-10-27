@@ -1173,16 +1173,22 @@ export function KapiTable<T, K extends keyof T = keyof T>({
           )}
         </div>
       )}
-      {dataset !== undefined && datasetNotice !== "none" && (
-        <div className="kapi-table__dataset" role="status">
-          {datasetNotice === "offer" ? (
+      {/* La región viva se monta junto con la tabla y no con el aviso, y es a propósito: un lector de
+          pantalla sólo anuncia lo que CAMBIA dentro de una región que ya existía, así que una
+          `role="status"` que aparece al mismo tiempo que su texto se queda muda. Vacía no tiene clase
+          ni contenido, así que no ocupa nada. Es el mismo patrón del contador del filtro y de
+          `KapiBulkBar`. */}
+      {dataset !== undefined && selectable && (
+        <div className={datasetNotice === "none" ? undefined : "kapi-table__dataset"} role="status">
+          {datasetNotice === "offer" && (
             <>
               <span>{(dataset.hintLabel ?? datasetHintLabel)(allIds.length, dataset.total)}</span>
               <button type="button" className="kapi-link" onClick={dataset.onSelect}>
                 {(dataset.actionLabel ?? datasetActionLabel)(dataset.total)}
               </button>
             </>
-          ) : (
+          )}
+          {datasetNotice === "selected" && (
             <>
               <span>{(dataset.selectedLabel ?? datasetSelectedLabel)(dataset.total)}</span>
               {dataset.onClear && (

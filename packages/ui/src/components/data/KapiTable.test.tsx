@@ -279,12 +279,22 @@ describe("KapiTable seleccionar todo el dataset (DOM)", () => {
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
 
+  // La región viva existe desde que se monta la tabla (si no, un lector de pantalla no anunciaría el
+  // aviso al aparecer: ver el comentario en KapiTable.tsx), así que «no ofrece nada» se afirma sobre su
+  // contenido vacío, no sobre la ausencia del nodo.
   it("con selección parcial no ofrece nada: no se extrapola al dataset", async () => {
     const { user } = renderKapi(
       <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 1234, onSelect: vi.fn() }} />
     );
     await user.click(screen.getByRole("checkbox", { name: "Seleccionar Ana" }));
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
+  });
+
+  it("la región viva ya está montada antes de que haya aviso, para que se anuncie al aparecer", () => {
+    renderKapi(
+      <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 1234, onSelect: vi.fn() }} />
+    );
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("al seleccionar todo lo que la tabla tiene ofrece extender, con los dos números", async () => {
@@ -304,7 +314,7 @@ describe("KapiTable seleccionar todo el dataset (DOM)", () => {
       <KapiTable columns={columns} rows={rows} selectable dataset={{ total: 3, onSelect: vi.fn() }} />
     );
     await selectAll(user);
-    expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
   });
 
   it("aceptar llama a onSelect y NO toca selectedIds", async () => {
