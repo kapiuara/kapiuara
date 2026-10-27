@@ -14,6 +14,7 @@ import {
   type KapiMenuItem
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
+import { ScreenPicker } from "./ScreenPicker";
 import { useHashRoute } from "./useHashRoute";
 import { SCREEN_GROUP, renderScreen } from "./views/screens";
 import { useTramitesAvisos } from "./views/screens/tramites/avisos";
@@ -112,11 +113,19 @@ export const App = () => {
     </label>
   );
 
+  // Screens swap the catalog panel for their own, so the chrome they all render must also carry the
+  // way to the other screens (otherwise most of them are only reachable by typing the hash).
+  const activeScreen = route.section || "personas";
+  const demoChrome = (
+    <div className="demo-chrome">
+      <ScreenPicker active={activeScreen} onSelect={(id) => route.go(SCREEN_GROUP, id)} />
+      {railToggle}
+    </div>
+  );
+
   // Las pantallas de ejemplo traen su propio panel de contexto, contenido y overlays.
   const screen =
-    group.id === SCREEN_GROUP
-      ? renderScreen(route.section || "personas", route.param, { go: route.go, demoChrome: railToggle })
-      : null;
+    group.id === SCREEN_GROUP ? renderScreen(activeScreen, route.param, { go: route.go, demoChrome }) : null;
 
   const panel = screen ? (
     screen.panel

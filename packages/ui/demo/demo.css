@@ -47,6 +47,13 @@ body,
   font-weight: 700;
   color: var(--kapi-muted);
 }
+/* Selector de pantallas + interruptor del rail: una columna compacta dentro del chrome de cada pantalla. */
+.kapi .demo-chrome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--kapi-space-4);
+}
 .kapi .demo-switch {
   display: flex;
   align-items: center;
