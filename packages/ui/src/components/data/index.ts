@@ -7,6 +7,7 @@ export type {
   KapiTableSortState,
   KapiTableSortValue,
   KapiTableCsvOptions,
+  KapiTableDataset,
   KapiTableLabels,
   KapiTableProps,
   KapiTableSelectionPreset
