@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   applyRangeSelection,
+  selectOnlyWithin,
   rowSelectLabel,
   buildCsv,
   csvCell,
@@ -298,6 +299,15 @@ describe("selección", () => {
     expect([...toggleAllIds(new Set([2]), ids)].sort()).toEqual([1, 2, 3]);
     expect([...toggleAllIds(new Set([1, 2, 3, 99]), ids)]).toEqual([99]);
     expect([...toggleAllIds(new Set<number>(), ids)].sort()).toEqual([1, 2, 3]);
+  });
+  it("selectOnlyWithin: reemplaza lo de adentro y conserva los ids ajenos", () => {
+    const next = selectOnlyWithin(new Set([1, 99]), ids, [2, 3]);
+    expect([...next].sort((x, y) => x - y)).toEqual([2, 3, 99]);
+  });
+  it("selectOnlyWithin: nextIds vacío limpia sólo lo de adentro y no muta", () => {
+    const s = new Set([1, 2, 99]);
+    expect([...selectOnlyWithin(s, ids, [])]).toEqual([99]);
+    expect([...s]).toEqual([1, 2, 99]);
   });
 });
 

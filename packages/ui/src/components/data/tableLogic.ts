@@ -2,6 +2,8 @@
 
 /** Ancho de la columna de checkboxes (px). Las columnas sticky arrancan después de ésta. */
 export const CHECKBOX_COL_WIDTH = 46;
+/** Ancho de la columna de selección cuando la cabecera suma el menú de condiciones (`selectionPresets`). */
+export const CHECKBOX_PRESETS_COL_WIDTH = 80;
 /** Ancho de la columna del expansor de fila (px). Las columnas sticky arrancan después de ésta. */
 export const EXPANDER_COL_WIDTH = 44;
 /** Ancho asumido para una columna sticky sin `width`. */
@@ -278,6 +280,24 @@ export const applyRangeSelection = <K>(
 ): Set<K> => {
   const next = new Set(selected);
   rangeIds.forEach((id) => (select ? next.add(id) : next.delete(id)));
+  return next;
+};
+
+/**
+ * Selection after picking a condition: inside `rowIds` (what the table knows) the selection becomes
+ * exactly `nextIds`; ids of `selected` outside `rowIds` are kept. Does not mutate.
+ */
+export const selectOnlyWithin = <K>(
+  selected: ReadonlySet<K>,
+  rowIds: ReadonlyArray<K>,
+  nextIds: ReadonlyArray<K>
+): Set<K> => {
+  const known = new Set(rowIds);
+  const next = new Set<K>();
+  selected.forEach((id) => {
+    if (!known.has(id)) next.add(id);
+  });
+  nextIds.forEach((id) => next.add(id));
   return next;
 };
 
