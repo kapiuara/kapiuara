@@ -83,6 +83,33 @@ const cumple = (r: Tramite, c: Condicion): boolean => {
   return dato === valor;
 };
 
+type Consulta = { id: number; asunto: string; solicitante: string };
+
+const CONSULTAS: Consulta[] = [
+  { id: 1, asunto: "Beca de excelencia", solicitante: "Ana Pérez" },
+  { id: 2, asunto: "Constancia de alumno regular", solicitante: "Bruno Díaz" },
+  { id: 3, asunto: "Equivalencia de materias", solicitante: "Carla Gómez" },
+  { id: 4, asunto: "Beca de movilidad", solicitante: "Diego Ruiz" },
+  { id: 5, asunto: "Baja de carrera", solicitante: "Ana Pérez" },
+  { id: 6, asunto: "Constancia de examen", solicitante: "Elena Suárez" }
+];
+
+const CONSULTAS_COLUMNS: KapiTableColumn<Consulta>[] = [
+  { key: "id", label: "N°", width: 70 },
+  { key: "asunto", label: "Asunto", flex: true, minWidth: 200 },
+  { key: "solicitante", label: "Solicitante", width: 180 }
+];
+
+type CondicionTexto = { campo: "asunto" | "solicitante"; operador: KapiFacetOperator; valor: string };
+
+const cumpleTexto = (r: Consulta, c: CondicionTexto): boolean => {
+  const dato = r[c.campo].toLowerCase();
+  const valor = c.valor.toLowerCase();
+  if (c.operador === "contains") return dato.includes(valor);
+  if (c.operador === "startsWith") return dato.startsWith(valor);
+  return dato === valor;
+};
+
 export const FacetedSearchDemo = () => {
   const [f, setF] = useState<Filtros>(SIN_FILTROS);
   const set = (patch: Partial<Filtros>) => setF((prev) => ({ ...prev, ...patch }));
@@ -174,6 +201,34 @@ export const FacetedSearchDemo = () => {
   }));
   const filasOperadores = ROWS.filter((r) => condiciones.every((c) => cumple(r, c)));
 
+  const [textos, setTextos] = useState<CondicionTexto[]>([]);
+  const agregarTexto = (campo: CondicionTexto["campo"], valor: string, operador: KapiFacetOperator) =>
+    setTextos((prev) => [...prev, { campo, operador, valor }]);
+  const FACETAS_TEXTO: KapiFacet[] = [
+    {
+      key: "asunto",
+      label: "Asunto",
+      kind: "text",
+      operators: ["contains", "eq", "startsWith"],
+      apply: (v, op) => agregarTexto("asunto", v, op)
+    },
+    {
+      key: "solicitante",
+      label: "Solicitante",
+      kind: "text",
+      operators: ["contains", "eq", "startsWith"],
+      apply: (v, op) => agregarTexto("solicitante", v, op)
+    }
+  ];
+  const chipsTexto: KapiFacetChip[] = textos.map((c, i) => ({
+    key: `${c.campo}:${c.operador}:${c.valor}`,
+    label: c.campo === "asunto" ? "Asunto" : "Solicitante",
+    operator: c.operador,
+    value: c.valor,
+    onRemove: () => setTextos((prev) => prev.filter((_, j) => j !== i))
+  }));
+  const filasTexto = CONSULTAS.filter((r) => textos.every((c) => cumpleTexto(r, c)));
+
   const [remotos, setRemotos] = useState<{ key: string; label: string; value: string }[]>([]);
 
   const FACETAS_REMOTAS = useMemo(
@@ -238,6 +293,25 @@ export const FacetedSearchDemo = () => {
             aria-label="Búsqueda con operadores"
           />
           <KapiTable columns={COLUMNS} rows={filasOperadores} />
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Buscar texto en un campo elegido (kind: text)">
+        <p className="demo-doc">
+          Una faceta <code>kind: "text"</code> es búsqueda libre sobre un campo: eliges{" "}
+          <strong>Asunto</strong> o <strong>Solicitante</strong>, la comparación y escribes; Enter la aplica
+          como chip (<code>apply(texto, operator)</code>). El texto sin campo sigue saliendo por{" "}
+          <code>onText</code>.
+        </p>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
+          <KapiFacetedSearch
+            facets={FACETAS_TEXTO}
+            chips={chipsTexto}
+            onText={() => {}}
+            onClearAll={() => setTextos([])}
+            aria-label="Búsqueda de texto por campo"
+          />
+          <KapiTable columns={CONSULTAS_COLUMNS} rows={filasTexto} />
         </div>
       </DemoCard>
 
