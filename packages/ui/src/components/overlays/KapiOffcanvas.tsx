@@ -29,6 +29,7 @@ import {
   companionDockClasses,
   isCompanionActive,
   resolveCompanionOrder,
+  supportsCompanion,
   resolveCompanionWidth
 } from "./offcanvasCompanion";
 import {
@@ -40,6 +41,7 @@ import {
 } from "./offcanvasResize";
 import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide } from "./offcanvasSide";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { joinClasses, type KapiRootProps } from "../rootProps";
@@ -288,7 +290,21 @@ const OffcanvasDialog = ({
   } as CSSProperties;
 
   // top/bottom ignore the companion: a second panel cannot dock "beside" a full-width strip.
-  const companionActive = isCompanionActive(side, companion);
+  const companionOpen = isCompanionActive(side, companion);
+  // Salida del compañero: mismo hook que el modal. Con `open: false` el panel sigue montado
+  // (`closing`, que dispara el keyframe de salida) hasta su `animationend`, con respaldo por timer
+  // derivado del CSS computado; con movimiento reducido o duración 0 se desmonta en el acto.
+  const companionRef = useRef<HTMLDivElement>(null);
+  const { present: companionPresent, closing: companionClosing } = useExitPresence(
+    companionOpen,
+    companionRef
+  );
+  // Mientras sale hace falta su contenido aunque el padre ya lo haya soltado (`companion` undefined).
+  const lastCompanion = useRef(companion);
+  if (companion) lastCompanion.current = companion;
+  const shownCompanion = companion ?? lastCompanion.current;
+  // El dock se queda en modo flex durante la salida: si no, el layout saltaría antes de animar.
+  const companionActive = companionPresent && supportsCompanion(side) && shownCompanion !== undefined;
   const mainPanel = (
     <div key="main" ref={panelRef} className="kapi-offc__panel">
       {canResize && (
@@ -327,36 +343,39 @@ const OffcanvasDialog = ({
     </div>
   );
   const companionPanel =
-    companion && companionActive ? (
+    shownCompanion && companionActive ? (
       <div
         key="companion"
+        ref={companionRef}
+        data-closing={companionClosing || undefined}
+        inert={companionClosing || undefined}
         className="kapi-offc__panel kapi-offc__companion"
         role="complementary"
-        aria-labelledby={companion.title ? companionTitleId : undefined}
-        style={{ "--kapi-offc-companion-w": resolveCompanionWidth(companion.width) } as CSSProperties}
+        aria-labelledby={shownCompanion.title ? companionTitleId : undefined}
+        style={{ "--kapi-offc-companion-w": resolveCompanionWidth(shownCompanion.width) } as CSSProperties}
       >
-        {(companion.title || companion.onClose) && (
+        {(shownCompanion.title || shownCompanion.onClose) && (
           <div className="kapi-offc__head">
             <div>
               <div id={companionTitleId} className="kapi-modal__title">
-                {companion.title}
+                {shownCompanion.title}
               </div>
-              {companion.subtitle && <div className="kapi-modal__sub">{companion.subtitle}</div>}
+              {shownCompanion.subtitle && <div className="kapi-modal__sub">{shownCompanion.subtitle}</div>}
             </div>
-            {companion.onClose && (
+            {shownCompanion.onClose && (
               <button
                 type="button"
                 className="kapi-modal__x"
-                onClick={companion.onClose}
-                aria-label={companion.closeLabel ?? tx.closePanel}
+                onClick={shownCompanion.onClose}
+                aria-label={shownCompanion.closeLabel ?? tx.closePanel}
               >
                 <X size={17} strokeWidth={2.2} />
               </button>
             )}
           </div>
         )}
-        <div className="kapi-offc__body">{companion.children}</div>
-        {companion.footer && <div className="kapi-offc__foot">{companion.footer}</div>}
+        <div className="kapi-offc__body">{shownCompanion.children}</div>
+        {shownCompanion.footer && <div className="kapi-offc__foot">{shownCompanion.footer}</div>}
       </div>
     ) : null;
   // Keyed siblings under one stable parent: toggling the companion never remounts the main panel.
