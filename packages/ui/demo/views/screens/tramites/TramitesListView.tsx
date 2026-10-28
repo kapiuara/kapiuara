@@ -38,6 +38,7 @@ import {
   type TipoId,
   type Tramite
 } from "../../mock/tramites";
+import { formatIsoDay } from "../../isoDate";
 import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
 import { NuevoTramiteModal } from "./NuevoTramiteModal";
 import { DemoradoTag, EstadoBadge } from "./parts";
@@ -177,11 +178,6 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     ];
   }, [tramites]);
 
-  const isoToDate = (iso: string) => {
-    const [y, m, d] = iso.split("-").map(Number);
-    return fmtDate(new Date(y ?? 2026, (m ?? 1) - 1, d ?? 1));
-  };
-
   const chips: KapiFacetChip[] = [
     ...(f.texto ? [{ key: "texto", label: `Texto: ${f.texto}`, onRemove: () => set({ texto: "" }) }] : []),
     ...(f.tipo
@@ -201,7 +197,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       ? [
           {
             key: "creado",
-            label: `Creado: ${isoToDate(f.creado.from)} al ${isoToDate(f.creado.to)}`,
+            label: `Creado: ${formatIsoDay(f.creado.from)} al ${formatIsoDay(f.creado.to)}`,
             onRemove: () => set({ creado: null })
           }
         ]
