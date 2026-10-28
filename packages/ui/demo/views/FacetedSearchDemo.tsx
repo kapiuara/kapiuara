@@ -8,6 +8,7 @@ import {
   type KapiFacetOperator
 } from "../../src/components/inputs/facetedSearchLogic";
 import { DemoCard } from "./DemoCard";
+import { formatIsoDay } from "./isoDate";
 import { DemoPage } from "./DemoPage";
 
 type Tramite = { id: number; alumno: string; tipo: string; estado: string; fecha: string; urgente: boolean };
@@ -38,7 +39,8 @@ const COLUMNS: KapiTableColumn<Tramite>[] = [
   { key: "alumno", label: "Alumno", flex: true, minWidth: 160 },
   { key: "tipo", label: "Tipo", width: 170 },
   { key: "estado", label: "Estado", width: 130 },
-  { key: "fecha", label: "Fecha", width: 120 },
+  // El dato es ISO porque es contra lo que filtran y ordenan las facetas; a la vista va `dd/mm/aaaa`.
+  { key: "fecha", label: "Fecha", width: 120, render: (r) => formatIsoDay(r.fecha) },
   { key: "urgente", label: "Urgente", width: 100, render: (r) => (r.urgente ? "Sí" : "") }
 ];
 
@@ -145,12 +147,14 @@ export const FacetedSearchDemo = () => {
     ...(f.estado
       ? [{ key: "estado", label: `Estado: ${f.estado}`, onRemove: () => set({ estado: null }) }]
       : []),
-    ...(f.desde ? [{ key: "desde", label: `Desde: ${f.desde}`, onRemove: () => set({ desde: null }) }] : []),
+    ...(f.desde
+      ? [{ key: "desde", label: `Desde: ${formatIsoDay(f.desde)}`, onRemove: () => set({ desde: null }) }]
+      : []),
     ...(f.rango
       ? [
           {
             key: "rango",
-            label: `Fecha: ${f.rango.from} – ${f.rango.to}`,
+            label: `Fecha: ${formatIsoDay(f.rango.from)} – ${formatIsoDay(f.rango.to)}`,
             onRemove: () => set({ rango: null })
           }
         ]
@@ -196,7 +200,8 @@ export const FacetedSearchDemo = () => {
     key: `${c.campo}:${c.operador}:${c.valor}`,
     label: c.campo === "alumno" ? "Alumno" : "Fecha",
     operator: c.operador,
-    value: c.valor,
+    // La faceta emite ISO y el filtro sigue comparando contra ISO (`c.valor`); sólo el chip lo formatea.
+    value: c.campo === "fecha" ? formatIsoDay(c.valor) : c.valor,
     onRemove: () => setCondiciones((prev) => prev.filter((_, j) => j !== i))
   }));
   const filasOperadores = ROWS.filter((r) => condiciones.every((c) => cumple(r, c)));
