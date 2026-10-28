@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
 import { DemoPage } from "./DemoPage";
 
@@ -22,24 +22,56 @@ const COLUMNS: KapiTableColumn<Person>[] = [
 ];
 
 const PAGE_SIZE = 20;
+/** Piso para que en una ventana muy baja el ejemplo siga mostrando header, filas y footer. */
+const MIN_FRAME_HEIGHT = 320;
+
+/**
+ * Alto que le queda al marco hasta el fondo del contenedor que scrollea (`main.kapi-content`), no de la
+ * ventana: un `calc(100vh - …)` tendría que adivinar lo que miden la cabecera y el texto de arriba, y se
+ * desfasa con cada cambio de ancho. Se mide dónde empieza el marco dentro del contenido y se le descuenta
+ * el padding de abajo; se vuelve a medir cuando el contenedor cambia de tamaño.
+ */
+const useFrameHeight = () => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [height, setHeight] = useState(MIN_FRAME_HEIGHT);
+  useEffect(() => {
+    const frame = ref.current;
+    const scroller = frame?.closest("main");
+    if (!frame || !scroller) return;
+    const measure = () => {
+      const top =
+        frame.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      const bottom = parseFloat(getComputedStyle(scroller).paddingBottom) || 0;
+      setHeight(Math.max(MIN_FRAME_HEIGHT, Math.round(scroller.clientHeight - top - bottom)));
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(scroller);
+    return () => observer.disconnect();
+  }, []);
+  return [ref, height] as const;
+};
 
 export const TableFillDemo = () => {
   const [page, setPage] = useState(1);
   const rows = ROWS.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE);
+  const [frameRef, frameHeight] = useFrameHeight();
   return (
     <DemoPage
       title="Tabla que llena el alto"
       subtitle="Con fill, la tabla ocupa todo el alto disponible de su contenedor y scrollea por dentro"
     >
       <p className="demo-doc">
-        El marco de abajo tiene alto fijo (520 px) y la página trae 20 filas: la tabla llena el marco, el
-        header y el footer quedan fijos, y el cuerpo scrollea por dentro. Ojo: <code>fill</code> sólo rellena
-        si el padre tiene alto definido, y con <code>fill</code> se ignora <code>maxHeight</code>.
+        <code>fill</code> hace que la tabla ocupe el alto de su padre, y eso sólo funciona si el padre tiene
+        un alto definido: un padre con alto automático se estira con su contenido y no hay nada que llenar.
+        Acá el marco toma el alto que queda hasta el fondo de la ventana, y la página trae 20 filas: el header
+        y el footer quedan fijos y el cuerpo scrollea por dentro. Con <code>fill</code> se ignora{" "}
+        <code>maxHeight</code>.
       </p>
       {/* El marco sólo aporta el ALTO, que es lo que `fill` necesita del padre. El borde y el
           fondo los pone la card de la propia tabla: dibujarlos a mano acá daba una tabla sin el
           estilo del sistema adentro de una caja ajena. */}
-      <div style={{ height: 520, display: "flex", flexDirection: "column" }}>
+      <div ref={frameRef} style={{ height: frameHeight, display: "flex", flexDirection: "column" }}>
         <KapiTable
           card
           fill
