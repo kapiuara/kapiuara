@@ -174,12 +174,14 @@ del presupuesto de ~400 habría que encadenar; por ahora entra en cuatro PR tem�
 
 ### T9 — Paginación sin "primera" ni "última"
 
-- [ ] **Ruta:** `#/data/paginacion` y el footer de la tabla.
+- [x] **Ruta:** `#/data/paginacion` y el footer de la tabla.
 - **Hallazgo lateral:** el footer está **duplicado**, una vez en el componente de
   paginación y otra inline en la tabla, cada uno con sus propias labels. Sumar dos botones
   obliga a tocar los dos lugares.
-- **Arreglo:** los dos botones con doble flecha, detrás de una prop opcional apagada por
-  defecto, para no mover las baselines de todas las rutas con footer. Labels nuevas por el
+- **Arreglo:** los dos botones con doble flecha, **visibles por defecto** (decisión del
+  dueño del design system) con `showEdges={false}` para apagarlos; el footer se extrajo a
+  `KapiPaginationFooter` (interno), compartido por paginador y tabla. Mueve las baselines
+  de las rutas con footer y va en el CHANGELOG bajo «Cambiado». Labels nuevas por el
   registro, como manda la convención.
 - **API pública:** sí. Prop y labels nuevas, más entrada en el CHANGELOG. Es un minor.
 - **Check:** `pnpm check` (incluye el gate de superficie pública) + visual de la ruta de

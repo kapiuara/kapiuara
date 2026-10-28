@@ -1,5 +1,21 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Cambiado
+
+- **El pie de paginación de `KapiPagination` y de `KapiTable` suma dos botones: «Primera página» y «Última
+  página».** Se ven por defecto, así que **cambia lo que se dibuja en toda tabla con `pagination` y en todo
+  `KapiPagination`**: el pie queda más ancho (dos botones de 16px más) y un test que cuente los botones del pie
+  deja de coincidir. No hay que cambiar código para tenerlos; para volver al pie de antes,
+  `showEdges={false}` en `KapiPagination` o `pagination: { showEdges: false }` en la tabla. Siguen la misma
+  regla que anterior y siguiente: en el extremo quedan `aria-disabled`, enfocables, e ignoran la activación,
+  así el foco no se pierde al llegar. Los textos son las labels nuevas `firstPage` y `lastPage` (en la clave
+  `pagination` y en la `table`); con un `KapiLocaleProvider` en otro idioma hay que sumarlas, o se ven en
+  español.
+- El indicador `página / total` del pie de `KapiTable` ahora se anuncia (`aria-live="polite"`), como ya hacía
+  el de `KapiPagination`: eran dos copias del mismo pie que habían divergido, y ahora es una sola.
+
 ## 0.8.0
 
 ### Cambiado

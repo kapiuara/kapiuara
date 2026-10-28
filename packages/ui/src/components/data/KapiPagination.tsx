@@ -1,17 +1,18 @@
 import { useEffect, type HTMLAttributes } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { KapiSelect } from "../inputs/KapiSelect";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { joinClasses } from "../rootProps";
 import { computePagination } from "./tableLogic";
-import "./KapiTable.css";
+import { KapiPaginationFooter } from "./KapiPaginationFooter";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiPaginationLabels = {
   /** Texto antes del selector de tamaño de página. */
   rowsPerPage: string;
+  /** Botón de ir a la primera página. */
+  firstPage: string;
   prevPage: string;
   nextPage: string;
+  /** Botón de ir a la última página. */
+  lastPage: string;
   /** Conector del rango: "1–10 de 42". */
   of: string;
   /** Nombre de la navegación. */
@@ -20,8 +21,10 @@ export type KapiPaginationLabels = {
 
 const DEFAULT_LABELS: KapiPaginationLabels = {
   rowsPerPage: "Filas por página",
+  firstPage: "Primera página",
   prevPage: "Página anterior",
   nextPage: "Página siguiente",
+  lastPage: "Última página",
   of: "de",
   nav: "Paginación"
 };
@@ -40,13 +43,19 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   pageSizeOptions?: number[];
   /** Se llama con el tamaño elegido en el selector; junto con `pageSizeOptions` lo muestra. */
   onPageSizeChange?: (pageSize: number) => void;
+  /**
+   * Muestra los botones de primera y última página, a los lados de anterior y siguiente. Se apagan con
+   * `showEdges={false}` (p. ej. cuando hay pocas páginas y no aportan).
+   * @default true
+   */
+  showEdges?: boolean | undefined;
   /** Textos fijos (clave `pagination`). */
   labels?: KapiLabelsOverride<KapiPaginationLabels> | undefined;
 };
 
 /**
- * Paginador standalone (rango, anterior/siguiente y tamaño de página). Reusa el footer de la tabla.
- * En los extremos, anterior/siguiente quedan `aria-disabled` (siguen enfocables e ignoran la activación)
+ * Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página). Comparte el pie con la tabla.
+ * En los extremos, los botones que no pueden avanzar quedan `aria-disabled` (siguen enfocables e ignoran la activación)
  * para que el foco no se pierda al llegar a la primera o la última página.
  */
 export function KapiPagination({
@@ -56,6 +65,7 @@ export function KapiPagination({
   onPageChange,
   pageSizeOptions,
   onPageSizeChange,
+  showEdges = true,
   labels,
   className,
   "aria-label": ariaLabel,
@@ -68,54 +78,19 @@ export function KapiPagination({
     if (info.page !== page) onPageChange(info.page);
   }, [info.page, page, onPageChange]);
   return (
-    <nav {...rest} className={joinClasses("kapi-tablefoot", className)} aria-label={ariaLabel ?? text.nav}>
-      <div className="kapi-tablefoot__l">
-        <span>
-          {info.from}–{info.to} {text.of} {total}
-        </span>
-        {pageSizeOptions && onPageSizeChange && (
-          <div className="kapi-tablefoot__size">
-            <span>{text.rowsPerPage}</span>
-            <KapiSelect
-              size="sm"
-              searchable={false}
-              aria-label={text.rowsPerPage}
-              options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
-              value={String(pageSize)}
-              onChange={(v) => {
-                if (v !== null) onPageSizeChange(Number(v));
-              }}
-            />
-          </div>
-        )}
-      </div>
-      <div className="kapi-tablefoot__r">
-        <button
-          type="button"
-          className="kapi-tablefoot__btn"
-          aria-label={text.prevPage}
-          aria-disabled={info.canPrev ? undefined : true}
-          onClick={() => {
-            if (info.canPrev) onPageChange(info.page - 1);
-          }}
-        >
-          <ChevronLeft size={16} strokeWidth={2} />
-        </button>
-        <span aria-live="polite">
-          {info.page} / {info.totalPages}
-        </span>
-        <button
-          type="button"
-          className="kapi-tablefoot__btn"
-          aria-label={text.nextPage}
-          aria-disabled={info.canNext ? undefined : true}
-          onClick={() => {
-            if (info.canNext) onPageChange(info.page + 1);
-          }}
-        >
-          <ChevronRight size={16} strokeWidth={2} />
-        </button>
-      </div>
-    </nav>
+    <KapiPaginationFooter
+      {...rest}
+      as="nav"
+      className={className}
+      aria-label={ariaLabel ?? text.nav}
+      info={info}
+      pageSize={pageSize}
+      total={total}
+      onPageChange={onPageChange}
+      pageSizeOptions={pageSizeOptions}
+      onPageSizeChange={onPageSizeChange}
+      showEdges={showEdges}
+      labels={text}
+    />
   );
 }

@@ -17,7 +17,6 @@ import {
 import {
   Check,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   ChevronUp,
   ChevronsUpDown,
@@ -46,7 +45,7 @@ import {
 } from "./datasetSelectionLogic";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
-import { KapiSelect } from "../inputs/KapiSelect";
+import { KapiPaginationFooter } from "./KapiPaginationFooter";
 import { DEFAULT_TABLE_FILTER_LABELS, KapiTableFilter } from "./KapiTableFilter";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
@@ -191,8 +190,10 @@ export type KapiTableLabels = {
   moreActions: string;
   sortBy: string;
   rowsPerPage: string;
+  firstPage: string;
   prevPage: string;
   nextPage: string;
+  lastPage: string;
   expandRow: string;
   /** Cabecera de la columna de expandir: no se ve, la leen los lectores de pantalla. */
   expandColumn: string;
@@ -227,8 +228,10 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   moreActions: "Más acciones",
   sortBy: "Ordenar por",
   rowsPerPage: "Filas por página",
+  firstPage: "Primera página",
   prevPage: "Página anterior",
   nextPage: "Página siguiente",
+  lastPage: "Última página",
   expandRow: "Expandir fila",
   expandColumn: "Expandir",
   columns: "Columnas",
@@ -286,6 +289,11 @@ export type KapiTablePagination = {
   /** Con `onPageSizeChange`, muestra el selector de filas por página. */
   pageSizeOptions?: number[];
   onPageSizeChange?: (size: number) => void;
+  /**
+   * Muestra los botones de primera y última página junto a anterior y siguiente.
+   * @default true
+   */
+  showEdges?: boolean | undefined;
 };
 
 /** `className`/`style`/`id` (`KapiRootProps`) van a la carcasa `.kapi-table-shell` (herramientas + tabla + pie). */
@@ -1327,55 +1335,17 @@ export function KapiTable<T, K extends keyof T = keyof T>({
       </div>
       {bulkActionsPlacement === "bottom" && bulkBar}
       {pagination && info && (
-        <div className="kapi-tablefoot">
-          <div className="kapi-tablefoot__l">
-            <span>
-              {info.from}–{info.to} {text.of} {pagination.total}
-            </span>
-            {pagination.pageSizeOptions && pagination.onPageSizeChange && (
-              <div className="kapi-tablefoot__size">
-                <span>{text.rowsPerPage}</span>
-                <KapiSelect
-                  size="sm"
-                  searchable={false}
-                  aria-label={text.rowsPerPage}
-                  options={pagination.pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
-                  value={String(pagination.pageSize)}
-                  onChange={(v) => {
-                    if (v !== null) pagination.onPageSizeChange?.(Number(v));
-                  }}
-                />
-              </div>
-            )}
-          </div>
-          <div className="kapi-tablefoot__r">
-            <button
-              type="button"
-              className="kapi-tablefoot__btn"
-              aria-label={text.prevPage}
-              aria-disabled={info.canPrev ? undefined : true}
-              onClick={() => {
-                if (info.canPrev) pagination.onPageChange(info.page - 1);
-              }}
-            >
-              <ChevronLeft size={16} strokeWidth={2} />
-            </button>
-            <span>
-              {info.page} / {info.totalPages}
-            </span>
-            <button
-              type="button"
-              className="kapi-tablefoot__btn"
-              aria-label={text.nextPage}
-              aria-disabled={info.canNext ? undefined : true}
-              onClick={() => {
-                if (info.canNext) pagination.onPageChange(info.page + 1);
-              }}
-            >
-              <ChevronRight size={16} strokeWidth={2} />
-            </button>
-          </div>
-        </div>
+        <KapiPaginationFooter
+          as="div"
+          info={info}
+          pageSize={pagination.pageSize}
+          total={pagination.total}
+          onPageChange={pagination.onPageChange}
+          pageSizeOptions={pagination.pageSizeOptions}
+          onPageSizeChange={pagination.onPageSizeChange}
+          showEdges={pagination.showEdges ?? true}
+          labels={text}
+        />
       )}
     </div>
   );

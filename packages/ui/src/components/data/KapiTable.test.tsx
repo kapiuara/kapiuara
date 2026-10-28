@@ -434,6 +434,29 @@ describe("KapiTable paginación (DOM)", () => {
     expect(prev).not.toHaveAttribute("aria-disabled");
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("primera y última llevan a los extremos del pie y showEdges={false} las saca", async () => {
+    const onPageChange = vi.fn();
+    const { user, unmount } = renderKapi(<Paged onPageChange={onPageChange} />);
+    const first = screen.getByRole("button", { name: "Primera página" });
+    const last = screen.getByRole("button", { name: "Última página" });
+    expect(first).toHaveAttribute("aria-disabled", "true");
+    await user.click(last);
+    expect(onPageChange).toHaveBeenLastCalledWith(2);
+    expect(last).toHaveAttribute("aria-disabled", "true");
+    await user.click(first);
+    expect(onPageChange).toHaveBeenLastCalledWith(1);
+    unmount();
+    renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        pagination={{ page: 1, pageSize: 3, total: 6, onPageChange: () => {}, showEdges: false }}
+      />
+    );
+    expect(screen.queryByRole("button", { name: "Primera página" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Última página" })).not.toBeInTheDocument();
+  });
 });
 
 describe("KapiTable expansión (DOM)", () => {
