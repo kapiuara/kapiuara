@@ -204,6 +204,12 @@
   transform-origin: center;
   animation: kapi-offc-companion-in var(--kapi-offc-dur-in) var(--kapi-offc-ease) both;
 }
+/* Salida: el reflejo de la entrada. `both` deja el panel fuera de vista hasta que se desmonta
+   (el hook de presencia espera este `animationend`; la duración sale de acá, no de un número). */
+.kapi-offc__companion[data-closing] {
+  animation: kapi-offc-companion-out var(--kapi-offc-dur-out) var(--kapi-offc-ease) both;
+  pointer-events: none;
+}
 .kapi-offc[data-side="left"] .kapi-offc__companion {
   --kapi-offc-companion-from: calc(-1 * (100% + var(--kapi-offc-gap)));
   margin-right: var(--kapi-offc-gap);
@@ -217,6 +223,17 @@
   to {
     transform: none;
     opacity: 1;
+  }
+}
+
+@keyframes kapi-offc-companion-out {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateX(var(--kapi-offc-companion-from));
+    opacity: 0;
   }
 }
 
@@ -244,6 +261,19 @@
   .kapi-offc__companion {
     animation-name: kapi-offc-companion-in-y;
   }
+  .kapi-offc__companion[data-closing] {
+    animation-name: kapi-offc-companion-out-y;
+  }
+}
+@keyframes kapi-offc-companion-out-y {
+  from {
+    transform: none;
+    opacity: 1;
+  }
+  to {
+    transform: translateY(-16px);
+    opacity: 0;
+  }
 }
 @keyframes kapi-offc-companion-in-y {
   from {
@@ -257,7 +287,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapi-offc__companion {
+  .kapi-offc__companion,
+  .kapi-offc__companion[data-closing] {
     animation: none;
   }
 }

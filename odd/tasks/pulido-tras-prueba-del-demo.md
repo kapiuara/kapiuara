@@ -158,7 +158,10 @@ del presupuesto de ~400 habría que encadenar; por ahora entra en cuatro PR tem�
 
 ### T8 — El compañero del offcanvas cierra de golpe
 
-- [ ] **Ruta:** `#/overlays/offcanvas`, patrón desglose.
+- [x] **Ruta:** `#/overlays/dialogos`, pestaña "Offcanvas avanzado", tarjeta desglose. **Cerrada.**
+  Medido: el nodo pasa de vivir 4 ms al cerrar (o sea, nada) a **331 ms**, con la opacidad
+  bajando 1.00 → 0.00; en angosto usa el keyframe vertical; con movimiento reducido se
+  desmonta en 12 ms sin quedar esperando un `animationend` que no llega.
 - **Causa:** el compañero se renderiza por condición, así que al pasar `companion.open` a
   `false` se desmonta en el mismo render, sin pasar por ningún estado de salida. El
   mecanismo que espera a la animación (`maxTransitionMs`) sólo mide el panel **principal**,
