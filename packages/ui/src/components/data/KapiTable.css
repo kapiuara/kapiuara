@@ -493,6 +493,14 @@
     .kapi-table2 tbody tr td.kapi-actcol {
       margin-left: auto;
     }
+    /* El expansor de `renderSubComponent`. Fuera de tarjeta es absoluto y se ancla al `td` relative; acá
+       la celda pierde su `position` (la regla `static !important` de las celdas), así que el botón se
+       anclaría a un ancestro ajeno y quedaría flotando suelto. Vuelve al flujo, dentro de su celda
+       (mismo problema y misma salida que `.kapi-cbcol--presets`). */
+    .kapi-table2 tbody tr td.kapi-expandcol > .kapi-expandcol__btn {
+      position: static;
+      margin: 0;
+    }
     .kapi-table2 tbody tr.kapi-subrow,
     .kapi-table2 tbody tr.kapi-table-staterow {
       display: block;
