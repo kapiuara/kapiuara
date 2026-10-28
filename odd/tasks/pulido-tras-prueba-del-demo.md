@@ -189,11 +189,28 @@ del presupuesto de ~400 habría que encadenar; por ahora entra en cuatro PR tem�
 
 ## Progreso
 
-**T1 a T6 cerradas y medidas en Chromium real** (PR A). T7, T8 y T9 pendientes.
+**Las nueve cerradas y verificadas.** Gate verde (241 archivos / 2483 tests, venía de
+238/2463) y regresión visual en 218 verdes, gate de accesibilidad incluido.
+
+Cuatro baselines se movieron, todas medidas antes de aceptarlas:
+
+| captura | píxeles | mediana | por qué |
+| --- | --- | --- | --- |
+| `light-data-paginacion` | 173140 | 13 | los botones nuevos |
+| `light-data-table-fill` | 380872 | 10 | el marco toma el alto disponible |
+| `light-inputs-busqueda-facetada` | 6733 | 90 | las fechas pasan a `dd/mm/aaaa` |
+| `light-pantallas-tramites` | 428 | 65 | el pie pasa de `< 1/4 >` a `<< < 1/4 > >>` |
+
+**Una regresión la encontraron las capturas y no los tests:** la primera versión del T7
+reservaba el alto con un `<div>` espaciador, y un hijo más suma un hueco entero en cualquier
+contenedor con `gap` aunque mida 0. Todo el contenido de las pantallas bajó 14px y el rango de
+scroll creció de 829 a 842. La reserva pasó a ser un **margen del propio header**, y las
+capturas movidas bajaron de 6 a 4.
 
 ## Próximo paso
 
-T7 (header que reserva el alto).
+Abrir el PR. Después, la segunda tanda: resize de `KapiContextSlot`, selección asíncrona, y
+medir el modal con el Performance panel.
 
 ## Evidencia
 
