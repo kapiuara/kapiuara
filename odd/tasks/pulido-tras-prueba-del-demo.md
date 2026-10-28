@@ -131,7 +131,7 @@ del presupuesto de ~400 habría que encadenar; por ahora entra en cuatro PR tem�
 
 ### T7 — El header colapsable tironea el scroll
 
-- [ ] **Ruta:** `#/pantallas/docente`.
+- [x] **Ruta:** `#/pantallas/docente`. **Cerrada**, con una causa más de las dos previstas: ver abajo.
 - **Medido en cuatro viewports (900/760/700/640):** el header pasa de **100px a 53px**, o
   sea **47px menos**, siempre. Y la prueba del síntoma: al pedir `scrollTop = 80` el
   scroller queda en **66**; al pedir `120`, queda en **87**; al pedir `50`, queda en `53`.
@@ -148,6 +148,13 @@ del presupuesto de ~400 habría que encadenar; por ahora entra en cuatro PR tem�
   da un delta de 0 en falso. Hay que usar `.kapi-pageheader` exacto.
 - **Check:** `pnpm check` + medición en Chromium real repitiendo el barrido: la condición
   de aceptación es **cero posiciones recortadas**. jsdom no sirve acá: no hace layout.
+- **TERCERA CAUSA, no prevista en el diagnóstico: el *scroll anchoring* de Chromium.** Con
+  el espaciador puesto y la transición de tamaño sacada, seguían quedando 1, 0, 1 y 1
+  recortes. El navegador estaba usando al propio `<header>` como ancla de scroll: al
+  expandirse (+47px) empujaba el scroller de 50 a 97, ahí el header volvía a colapsar y el
+  scroll caía a 50, en bucle. El `scrollHeight` quedaba fijo, o sea que el espaciador **sí**
+  estaba cumpliendo su parte. Se resuelve con `overflow-anchor: none` en el header y en el
+  espaciador. **Las tres mitades son necesarias; ninguna sola alcanza.**
 
 ### T8 — El compañero del offcanvas cierra de golpe
 
