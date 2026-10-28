@@ -46,7 +46,6 @@ export function KapiPageHeader({
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const isCollapsed = collapseOnScroll && collapsed;
   const headerRef = useRef<HTMLElement | null>(null);
-  const spacerRef = useRef<HTMLDivElement | null>(null);
   // Alto del header expandido: se guarda mientras está expandido, porque ya colapsado no se puede medir.
   const expandedRef = useRef(0);
 
@@ -55,13 +54,15 @@ export function KapiPageHeader({
   // observer llega un frame tarde y en ese hueco el navegador ya recortó el scroll.
   useLayoutEffect(() => {
     const header = headerRef.current;
-    const spacer = spacerRef.current;
-    if (!header || !spacer) return undefined;
+    if (!header) return undefined;
     const apply = () => {
+      // El margen reservado no cuenta como parte del alto del header, así que medirlo acá es seguro.
       const current = header.getBoundingClientRect().height;
       if (!isCollapsed) expandedRef.current = current;
       const reserved = isCollapsed ? pageHeaderSpacerHeight(expandedRef.current, current) : 0;
-      spacer.style.height = reserved > 0 ? `${reserved}px` : "";
+      // Variable propia en vez de `style.marginBottom`: así no pisa un `marginBottom` que venga del
+      // consumidor por la prop `style`, que React sí vuelve a escribir en cada render.
+      header.style.setProperty("--kapi-pageheader-reserve", `${reserved}px`);
     };
     apply();
     // El alto expandido cambia con el ancho (container query): hay que seguirlo.
@@ -95,7 +96,6 @@ export function KapiPageHeader({
         </div>
         {actions && <div className="kapi-pageheader__actions">{actions}</div>}
       </header>
-      {collapseOnScroll && <div ref={spacerRef} className="kapi-pageheader__spacer" aria-hidden />}
     </>
   );
 }

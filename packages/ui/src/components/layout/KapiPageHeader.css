@@ -22,11 +22,12 @@
       box-shadow var(--kapi-dur-fast) ease,
       border-color var(--kapi-dur-fast) ease;
   }
-  /* Devuelve al flujo el alto que el header pierde al colapsar (lo fija el componente). */
-  .kapi-pageheader__spacer {
-    height: 0;
-    overflow-anchor: none;
-    pointer-events: none;
+  /* Devuelve al flujo el alto que el header pierde al colapsar (la variable la fija el componente).
+     Va como margen del propio header y NO como un elemento espaciador aparte: un hijo más suma un
+     hueco entero en cualquier contenedor con `gap`, aunque mida 0, y eso corría todo el contenido de
+     la página 14px hacia abajo. Se vio en las capturas de `pantallas/docente`. */
+  .kapi-pageheader {
+    margin-bottom: var(--kapi-pageheader-reserve, 0px);
   }
   .kapi-pageheader--sticky {
     position: sticky;
