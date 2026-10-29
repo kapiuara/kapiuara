@@ -4,6 +4,17 @@
 
 ### Cambiado
 
+- **El modal con `growFrom` arranca la animación en `scale(0.88)` y no en `scale(0.35)`**, así que el gesto
+  se ve notablemente más corto aunque la duración no cambió (`--kapi-dur-base`, 280ms). Se reportó como
+  «lag»; medido en Chromium, apertura y cierre no pierden **ningún** frame (gaps de 16,7ms clavados, 0,4ms
+  de JS bloqueante) ni en dev ni en el build de producción. Lo que se veía era el recorrido: escalar el card
+  escala también su texto, y al 35% la primera mitad del gesto es un borrón ilegible estirándose. Además el
+  scrim (`kapi-fade`, `--kapi-dur-fast`) termina a los ~170ms y el card seguía otros ~130ms reptando de
+  `0.917` a `1.0`, que la curva de ease estira al final; con `0.88` ese reptar queda en `0.978`→`1.0`. Para
+  referencia, `kapi-pop` —la animación estándar del sistema— arranca en `scale(0.96)`: `0.35` era el outlier.
+  No hay que cambiar código, pero una captura de regresión visual que tome un modal con `growFrom` a mitad
+  de la animación se mueve.
+
 - **El pie de paginación de `KapiPagination` y de `KapiTable` suma dos botones: «Primera página» y «Última
   página».** Se ven por defecto, así que **cambia lo que se dibuja en toda tabla con `pagination` y en todo
   `KapiPagination`**: el pie queda más ancho (dos botones de 16px más) y un test que cuente los botones del pie
