@@ -39,6 +39,9 @@ export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
 export { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";
 
+export { useWheelZoom } from "./useWheelZoom";
+export type { UseWheelZoomOptions } from "./useWheelZoom";
+
 export { useHotkey } from "./useHotkey";
 export type { UseHotkeyOptions } from "./useHotkey";
 

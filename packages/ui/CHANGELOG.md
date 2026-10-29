@@ -2,6 +2,15 @@
 
 ## No publicado
 
+### Agregado
+
+- **`useWheelZoom`: zoom con Ctrl + rueda (y pellizco de trackpad) sobre un elemento.** Existe porque `onWheel`
+  de React no sirve para esto: React registra `wheel` como listener pasivo en la raíz, `preventDefault()` se
+  ignora sin avisar y el navegador zoomea la página entera además del control. El hook ata el listener a mano
+  con `{ passive: false }`. Un paso por evento según el signo de `deltaY` (los mismos pasos que unos botones
+  +/−), acotado a `min`/`max` y pegado a la grilla de `step`; sin Ctrl/Cmd no toca el scroll. Exporta también
+  el tipo `UseWheelZoomOptions`.
+
 ### Cambiado
 
 - **`KapiPageHeader` vuelve a animar el colapso, sin el salto de scroll.** Al sacar la transición de tamaño
