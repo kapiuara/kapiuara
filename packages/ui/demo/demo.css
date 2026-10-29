@@ -75,14 +75,6 @@ body,
 .kapi .demo-panel:has(> .kapi-ctxslot.is-collapsed) .demo-panel__picker {
   display: none;
 }
-.kapi .demo-switch {
-  display: flex;
-  align-items: center;
-  gap: var(--kapi-space-4);
-  font-weight: 700;
-  font-size: var(--kapi-fs-sm);
-  color: var(--kapi-ink-3);
-}
 
 /* Clases usadas por las páginas de demo y que el sistema no define. */
 .kapi .kapi-subtitle {

@@ -1697,7 +1697,10 @@
     color: var(--kapi-muted);
     cursor: not-allowed;
   }
+  /* El textarea es una caja, no un control con forma de pastilla: lleva el radio del tier `box`. Con
+     especificidad (0,1,1) le gana a `.kapi-input--sm` y `--lg` (0,1,0), que no cambian su forma. */
   textarea.kapi-input {
+    border-radius: var(--kapi-radius-box);
     height: auto;
     resize: vertical;
     min-height: 64px;
@@ -1957,7 +1960,7 @@
     height: 19px;
     border: 1.5px solid var(--kapi-border);
     background: var(--kapi-card);
-    border-radius: var(--kapi-radius-xs);
+    border-radius: var(--kapi-radius-check);
     cursor: pointer;
     position: relative;
     transition:

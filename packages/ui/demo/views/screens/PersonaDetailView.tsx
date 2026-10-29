@@ -1,6 +1,14 @@
 import { Fragment, useState, type ReactNode } from "react";
 import { ChevronLeft, Info } from "lucide-react";
-import { KapiButton, KapiConfirm, KapiIconButton, KapiModal, KapiTabs, kapiToast } from "@kapiuara/ui";
+import {
+  KapiButton,
+  KapiCheckbox,
+  KapiConfirm,
+  KapiIconButton,
+  KapiModal,
+  KapiTabs,
+  kapiToast
+} from "@kapiuara/ui";
 import type { PersonaDetalle, Tone } from "../mock/types";
 import { CarreraPanel } from "./CarreraPanel";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
@@ -364,13 +372,7 @@ const InscribirModal = ({
       <div className="scr-detail__stack">
         {MATERIAS_HABILITADAS.map((m) => (
           <div key={m.id} className={`kapi-mrow${sel.includes(m.id) ? " kapi-mrow--on" : ""}`}>
-            <input
-              type="checkbox"
-              className="scr-modal__check"
-              checked={sel.includes(m.id)}
-              onChange={() => toggle(m.id)}
-              aria-label={m.nombre}
-            />
+            <KapiCheckbox checked={sel.includes(m.id)} onChange={() => toggle(m.id)} aria-label={m.nombre} />
             <div>
               <div className="kapi-strong">{m.nombre}</div>
               <div className={`scr-modal__corr scr-tone--${m.ok ? "success" : "warning"}`}>

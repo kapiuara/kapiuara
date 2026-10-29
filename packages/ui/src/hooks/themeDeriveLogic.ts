@@ -8,8 +8,8 @@
 //    (`-primary-ink`, `-primary-soft`, `-primary-bg`, `-primary-border`, five tinted shadows and
 //    three focus rings): overriding `--kapi-primary` inline recolors them for free;
 //  - shadows, z-index, spacing and typography: they come from the base theme, already tuned.
-// Radii are different: the base theme supplies them, but a theme may set up to three knobs
-// (`radii.control`, `radii.surface`, `radii.squircle`) that derive the whole scale (see `deriveRadii`).
+// Radii are different: the base theme supplies them, but a theme may set up to four knobs
+// (`radii.control`, `radii.box`, `radii.surface`, `radii.squircle`) that derive the whole scale (see `deriveRadii`).
 //
 // It does NOT reproduce the repo's own light theme. That one is hand-tuned (the ink ramp drifts in
 // hue and its band is narrow by design); `deriveTheme` aims at "coherent and readable", not at
@@ -52,6 +52,8 @@ export type KapiThemeColors = {
 export type KapiThemeRadii = {
   /** Anchor of the control tier, a px length (`10px`): xs, inner, sm, ctl-sm, md and group (`--kapi-radius-md`). */
   control?: string | undefined;
+  /** Anchor of the box tier, a px length (`10px`): check and box, the shape of checkboxes and textareas (`--kapi-radius-box`). */
+  box?: string | undefined;
   /** Anchor of the surface tier, a px length (`18px`): lg, xl, the card radius and surfaces (`--kapi-radius-surface`). */
   surface?: string | undefined;
   /** Corner of square fixed-size controls, a percentage or px length, passed as-is (`--kapi-radius-squircle`). */
@@ -68,12 +70,12 @@ export type KapiCustomTheme = {
   radii?: KapiThemeRadii | undefined;
 };
 
-/** A px length such as `10px` or `999px`: what the `control` and `surface` knobs accept. */
+/** A px length such as `10px` or `999px`: what the `control`, `box` and `surface` knobs accept. */
 export const RADIUS_PX_PATTERN = /^\d+(\.\d+)?px$/;
 /** A px length or a percentage such as `32%`: what the `squircle` knob accepts. */
 export const RADIUS_SHAPE_PATTERN = /^\d+(\.\d+)?(px|%)$/;
 
-/* Each step as a multiple of its tier's anchor (`md` = 10px for controls, `surface` = 18px). */
+/* Each step as a multiple of its tier's anchor (`md` = 10px for controls, `box` = 10px, `surface` = 18px). */
 const CONTROL_RADII = {
   "--kapi-radius-xs": 0.6,
   "--kapi-radius-inner": 0.7,
@@ -81,6 +83,11 @@ const CONTROL_RADII = {
   "--kapi-radius-ctl-sm": 0.9,
   "--kapi-radius-md": 1,
   "--kapi-radius-group": 1.1
+} as const satisfies Partial<Record<KapiTokenName, number>>;
+/* Boxes (checkbox, textarea) have their own tier so a pill-shaped control theme leaves them alone. */
+const BOX_RADII = {
+  "--kapi-radius-check": 0.6,
+  "--kapi-radius-box": 1
 } as const satisfies Partial<Record<KapiTokenName, number>>;
 const SURFACE_RADII = {
   "--kapi-radius-lg": 12 / 18,
@@ -94,8 +101,8 @@ const scaleRadius = (anchor: number, ratio: number): string =>
   `${Math.min(999, Math.round(anchor * ratio * 10) / 10)}px`;
 
 /**
- * The radius tokens a theme's knobs derive. Two tiers on purpose: controls and surfaces scale
- * apart, because a pill control (`999px`) must not turn cards and tables into circles. A knob that
+ * The radius tokens a theme's knobs derive. Three tiers on purpose: controls, boxes and surfaces scale
+ * apart, because a pill control (`999px`) must not turn cards, tables, checkboxes or textareas into circles. A knob that
  * is unset or invalid emits nothing, so its tier keeps the base theme's values. `--kapi-radius-pill`
  * is never derived.
  */
@@ -103,6 +110,7 @@ const deriveRadii = (radii: KapiThemeRadii): Partial<Record<KapiTokenName, strin
   const out: Partial<Record<KapiTokenName, string>> = {};
   const tiers: [string | undefined, Record<string, number>][] = [
     [radii.control, CONTROL_RADII],
+    [radii.box, BOX_RADII],
     [radii.surface, SURFACE_RADII]
   ];
   for (const [value, steps] of tiers) {

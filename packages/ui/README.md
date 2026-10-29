@@ -828,23 +828,27 @@ un objeto nuevo por render vuelve a derivar el tema.
 
 ### Radios del tema
 
-Los radios van aparte de los colores, en **tres perillas** y no en los doce tokens sueltos:
+Los radios van aparte de los colores, en **cuatro perillas** y no en los doce tokens sueltos:
 
 ```tsx
 const { setRadii } = useKapiThemeState(); // se guarda en kapi:radii
-setRadii({ control: "999px" }); // campos, botones, insignias y casillas en pastilla
+setRadii({ control: "999px" }); // campos, botones e insignias en pastilla; las casillas y el textarea no
 ```
 
-- `control` (px) ancla el tier de los controles: emite `--kapi-radius-xs`, `-inner`, `-sm`, `-ctl-sm`, `-md`
-  y `-group`, cada uno como un múltiplo fijo de la perilla.
+- `control` (px) ancla el tier de los controles: emite `--kapi-radius-xs`, `-inner`, `-sm`, `-ctl-sm`,
+  `-md` y `-group`, cada uno como un múltiplo fijo de la perilla.
+- `box` (px) ancla el de las cajas, los controles donde una pastilla está mal: emite `--kapi-radius-box`
+  (el textarea) y `--kapi-radius-check`, el 60% de la perilla (la casilla). Por eso `control: "999px"` ya no vuelve círculo a la casilla ni
+  pastilla al textarea; para eso hay que fijar `box` a propósito (`box: "999px"`).
 - `surface` (px) ancla el de las superficies: `--kapi-radius-lg`, `-xl`, `--kapi-radius` y
   `--kapi-radius-surface` (modal, toast, caja de carga). Las filas en modo card de `KapiTable` vienen de
   arrastre, porque su `--card-radius` deriva de `--kapi-radius-xl`.
 - `squircle` (px o porcentaje, se emite tal cual) es la esquina de los controles cuadrados de lado fijo
   (avatar de `KapiPersonHeader`, botón flotante y sus acciones): `50%` los vuelve círculos.
 
-Son **dos tiers y no uno** a propósito: `--kapi-radius-xl` y `--kapi-radius` los usan contenedores, así que con
-una sola perilla unos controles en pastilla volverían redondas las tarjetas y las tablas. Una perilla sin setear
+Son **tres tiers y no uno** a propósito: `--kapi-radius-xl` y `--kapi-radius` los usan contenedores, así que con
+una sola perilla unos controles en pastilla volverían redondas las tarjetas y las tablas, y las casillas serían
+círculos que no se distinguen de un radio. Una perilla sin setear
 o con un valor inválido no emite nada y su tier se queda con el del tema base; `--kapi-radius-pill` nunca se
 deriva, y ningún valor derivado pasa de 999px.
 
