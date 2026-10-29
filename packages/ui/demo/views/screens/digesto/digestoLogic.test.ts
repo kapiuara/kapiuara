@@ -28,7 +28,13 @@ import {
   tokensDe,
   verResultados,
   BORRADOR_VACIO,
+  EJEMPLOS_FIJOS,
+  ULTIMAS_MAX,
   VIGENCIA_DEF,
+  busquedaDeParam,
+  ejemplosDeBusqueda,
+  paramBusqueda,
+  ultimasPublicadas,
   type Filtros
 } from "./digestoLogic";
 import { NORMAS, NORMA_VISOR_ID, getNorma, type Norma } from "./mock";
@@ -421,5 +427,61 @@ describe("visor", () => {
       "ARTÍCULO 1°.- Modifícase el artículo 3 de la Ordenanza Nº 1/2024, que queda redactado así:"
     );
     expect(texto).toContain("El monto de cada beca lo fija semestralmente el Consejo Superior.");
+  });
+});
+
+describe("portada", () => {
+  it("«Últimas publicadas» va de la más nueva a la más vieja y se recorta", () => {
+    const ult = ultimasPublicadas(NORMAS);
+    expect(ult).toHaveLength(ULTIMAS_MAX);
+    const fechas = ult.map((n) => n.publicada);
+    expect(fechas).toEqual([...fechas].sort().reverse());
+    // La más reciente de todos los datos encabeza la lista.
+    expect(fechas[0]).toBe(
+      NORMAS.map((n) => n.publicada)
+        .sort()
+        .at(-1)
+    );
+    expect(ultimasPublicadas(NORMAS, 2)).toHaveLength(2);
+    expect(ultimasPublicadas(NORMAS, 0)).toEqual([]);
+  });
+
+  it("no muta la lista de entrada y desempata por id a igual fecha", () => {
+    const antes = ids(NORMAS);
+    ultimasPublicadas(NORMAS);
+    expect(ids(NORMAS)).toEqual(antes);
+    const a = { ...norma("res-285-2026"), id: "b", publicada: "2030-01-01" };
+    const b = { ...norma("res-285-2026"), id: "a", publicada: "2030-01-01" };
+    expect(ids(ultimasPublicadas([a, b], 2))).toEqual(["a", "b"]);
+  });
+
+  it("sin normas no hay últimas, y los ejemplos son sólo los fijos", () => {
+    expect(ultimasPublicadas([])).toEqual([]);
+    expect(ejemplosDeBusqueda([])).toEqual([...EJEMPLOS_FIJOS]);
+  });
+
+  it("el último ejemplo es la cita de la norma más reciente, derivada de los datos", () => {
+    const [reciente] = ultimasPublicadas(NORMAS, 1);
+    const ejemplos = ejemplosDeBusqueda(NORMAS);
+    expect(ejemplos).toEqual(["residencias estudiantiles", "becas", citaCorta(reciente!)]);
+    // Y esa cita, buscada, encuentra la norma.
+    expect(ids(buscar(NORMAS, con({ q: ejemplos[2]! })))).toContain(reciente!.id);
+  });
+
+  it("la búsqueda viaja en la ruta y vuelve igual, con tildes, espacios y barras", () => {
+    expect(paramBusqueda({})).toBe("");
+    expect(paramBusqueda({ q: "  ", tipo: "todo" })).toBe("");
+    for (const b of [
+      { q: "becas", tipo: "todo" as const },
+      { q: "", tipo: "Resolución" as const },
+      { q: "ord 504/2023 & más", tipo: "Ordenanza" as const }
+    ]) {
+      expect(busquedaDeParam(paramBusqueda(b))).toEqual(b);
+    }
+  });
+
+  it("sin parámetro el buscador usa la suya; un tipo inventado se ignora", () => {
+    expect(busquedaDeParam("")).toBeNull();
+    expect(busquedaDeParam("tipo=Inventado&q=becas")).toEqual({ q: "becas", tipo: "todo" });
   });
 });

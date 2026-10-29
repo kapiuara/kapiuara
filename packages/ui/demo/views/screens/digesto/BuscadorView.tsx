@@ -26,6 +26,7 @@ import {
   aniosDisponibles,
   aplicarBorrador,
   borradorDe,
+  busquedaDeParam,
   buscar,
   citaCorta,
   contadorNormas,
@@ -198,9 +199,11 @@ const GrupoRadios = <V extends string | number | null>({
 );
 
 /** Pantalla «Digesto · buscador». */
-export const BuscadorView = ({ ctx }: { ctx: ScreenCtx }) => {
-  const [filtros, setFiltros] = useState<Filtros>({ ...FILTROS_VACIOS, q: BUSQUEDA_INICIAL });
-  const [texto, setTexto] = useState(BUSQUEDA_INICIAL);
+export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: string }) => {
+  // Desde la portada llega una búsqueda en la ruta; sin ella, la de ejemplo.
+  const inicial = busquedaDeParam(param) ?? { q: BUSQUEDA_INICIAL, tipo: "todo" as const };
+  const [filtros, setFiltros] = useState<Filtros>({ ...FILTROS_VACIOS, ...inicial });
+  const [texto, setTexto] = useState(inicial.q);
   const [pagina, setPagina] = useState(1);
   const [abierto, setAbierto] = useState(false);
   const [borrador, setBorrador] = useState<Borrador>(BORRADOR_VACIO);

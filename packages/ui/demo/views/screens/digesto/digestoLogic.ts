@@ -478,3 +478,52 @@ export const paginasDeNorma = (n: Norma): DocBloque[][] => {
     ]
   ];
 };
+
+/* ------------------------------------------------------------------ Portada */
+
+/** Cuántas normas lista «Últimas publicadas» en la portada. */
+export const ULTIMAS_MAX = 6;
+
+/** Ejemplos fijos de la portada; el tercero (la cita de la norma más reciente) se deriva de los datos. */
+export const EJEMPLOS_FIJOS: readonly string[] = ["residencias estudiantiles", "becas"];
+
+/** Las normas más recientemente publicadas, de la más nueva a la más vieja (a igual fecha, por id). */
+export const ultimasPublicadas = (normas: readonly Norma[], max = ULTIMAS_MAX): Norma[] =>
+  [...normas]
+    .sort((a, b) => b.publicada.localeCompare(a.publicada) || a.id.localeCompare(b.id))
+    .slice(0, Math.max(0, max));
+
+/** Ejemplos de búsqueda de la portada: los fijos y la cita de la norma más reciente (si la hay). */
+export const ejemplosDeBusqueda = (normas: readonly Norma[]): string[] => {
+  const [reciente] = ultimasPublicadas(normas, 1);
+  return [...EJEMPLOS_FIJOS, ...(reciente ? [citaCorta(reciente)] : [])];
+};
+
+/** Lo que la portada le pasa al buscador por el tercer segmento de la ruta. */
+export type BusquedaInicial = { q: string; tipo: FiltroTipo };
+
+/**
+ * Serializa una búsqueda para viajar en la ruta (`q=becas&tipo=Resolución`). Sin texto ni tipo da `""`, que
+ * es la ruta pelada del buscador. `URLSearchParams` escapa lo que haga falta; `buildHash` lo vuelve a escapar
+ * entero y `parseHash` lo desescapa una vez, así que acá siempre se trabaja con el texto crudo.
+ */
+export const paramBusqueda = ({ q, tipo }: Partial<BusquedaInicial>): string => {
+  const p = new URLSearchParams();
+  if (q && q.trim() !== "") p.set("q", q.trim());
+  if (tipo && tipo !== "todo") p.set("tipo", tipo);
+  return p.toString();
+};
+
+/**
+ * Inversa de `paramBusqueda`. Devuelve `null` si la ruta no trae búsqueda (el buscador arranca con la suya
+ * de ejemplo). Un tipo que no existe se ignora: la ruta se puede escribir a mano.
+ */
+export const busquedaDeParam = (param: string): BusquedaInicial | null => {
+  if (param === "") return null;
+  const p = new URLSearchParams(param);
+  const tipo = p.get("tipo");
+  return {
+    q: p.get("q") ?? "",
+    tipo: TIPOS.find((t) => t === tipo) ?? "todo"
+  };
+};

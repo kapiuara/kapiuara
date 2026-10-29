@@ -1,7 +1,9 @@
+import { buildHash } from "../../../useHashRoute";
 import { NORMAS, NORMA_VISOR_ID, getNorma, type Norma } from "./mock";
 
 /** Secciones del grupo "Pantallas" que forman el Digesto. */
 export const DIGESTO_SECTIONS = {
+  inicio: "digesto-inicio",
   buscador: "digesto",
   norma: "norma"
 } as const;
@@ -12,3 +14,7 @@ export const normaDeRuta = (param: string): Norma =>
 
 /** Hash de la ruta de una norma, para que el título del resultado sea un enlace de verdad. */
 export const hrefNorma = (id: string): string => `#/pantallas/${DIGESTO_SECTIONS.norma}/${id}`;
+
+/** Hash del buscador con una búsqueda ya armada (`param` sale de `paramBusqueda`). */
+export const hrefBuscador = (param: string): string =>
+  buildHash("pantallas", DIGESTO_SECTIONS.buscador, param);

@@ -1,4 +1,4 @@
-import { ArrowLeft, FileText, Search } from "lucide-react";
+import { ArrowLeft, FileText, House, Search } from "lucide-react";
 import {
   KapiContextSections,
   KapiContextSlot,
@@ -13,12 +13,12 @@ import { NORMAS } from "./mock";
 import { DIGESTO_SECTIONS } from "./routes";
 import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
 
-type PanelProps = { ctx: ScreenCtx; active: "buscador" | "norma"; currentId?: string };
+type PanelProps = { ctx: ScreenCtx; active: "inicio" | "buscador" | "norma"; currentId?: string };
 
 /** Cuántas normas se listan en «Recientes». */
 const RECIENTES = 5;
 
-/** Panel de contexto común de las dos pantallas del Digesto. */
+/** Panel de contexto común de las tres pantallas del Digesto. */
 export const DigestoPanel = ({ ctx, active, currentId }: PanelProps) => {
   const go = (section: string, param?: string) => ctx.go(SCREEN_GROUP, section, param);
 
@@ -42,6 +42,13 @@ export const DigestoPanel = ({ ctx, active, currentId }: PanelProps) => {
             Volver al buscador
           </KapiPanelItem>
         )}
+        <KapiPanelItem
+          active={active === "inicio"}
+          onClick={() => go(DIGESTO_SECTIONS.inicio)}
+          icon={<House size={15} strokeWidth={2} />}
+        >
+          Portada
+        </KapiPanelItem>
         <KapiPanelItem
           active={active === "buscador"}
           onClick={() => go(DIGESTO_SECTIONS.buscador)}
