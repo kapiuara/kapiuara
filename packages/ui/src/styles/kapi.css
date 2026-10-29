@@ -390,7 +390,7 @@
   .kapi-personhead__avatar {
     width: 50px;
     height: 50px;
-    border-radius: 15px;
+    border-radius: var(--kapi-radius-squircle);
     background: var(--kapi-primary-soft);
     color: var(--kapi-primary-ink);
     display: flex;
@@ -1168,7 +1168,7 @@
     max-height: 86vh;
     max-height: 86dvh;
     background: var(--kapi-card);
-    border-radius: 20px;
+    border-radius: var(--kapi-radius-surface);
     box-shadow: var(--kapi-shadow-modal);
     display: flex;
     flex-direction: column;
@@ -2056,7 +2056,7 @@
     gap: 11px;
     background: var(--kapi-card);
     border: 1.5px solid var(--kapi-line);
-    border-radius: 13px;
+    border-radius: var(--kapi-radius-surface);
     box-shadow: var(--kapi-shadow-menu-lg);
     padding: 11px 13px;
     min-width: 260px;
@@ -2172,7 +2172,7 @@
   }
   .kapi-loading {
     background: var(--kapi-card);
-    border-radius: 18px;
+    border-radius: var(--kapi-radius-surface);
     box-shadow: var(--kapi-shadow-dialog);
     padding: var(--kapi-space-14) var(--kapi-space-18);
     display: flex;
@@ -3089,7 +3089,7 @@
   .kapi-fab-main {
     width: 56px;
     height: 56px;
-    border-radius: 18px;
+    border-radius: var(--kapi-radius-squircle);
     background: var(--kapi-primary);
     color: var(--kapi-primary-fg);
     border: none;
@@ -3141,7 +3141,7 @@
   .kapi-fab-act__btn {
     width: 46px;
     height: 46px;
-    border-radius: 15px;
+    border-radius: var(--kapi-radius-squircle);
     background: var(--kapi-card);
     border: 1.5px solid var(--kapi-border);
     color: var(--kapi-primary-ink);

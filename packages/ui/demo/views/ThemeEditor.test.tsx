@@ -132,6 +132,82 @@ describe("ThemeEditor", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("los radios se eligen con presets: el control y la superficie escalan aparte, y se persisten", async () => {
+    const { container, user } = renderKapi(<ThemeEditor resolveColors={fromRootStyle} />, {
+      withTheme: true
+    });
+    const shell = root(container);
+    expect(shell.style.getPropertyValue("--kapi-radius-md")).toBe("");
+    const controls = screen.getByRole("radiogroup", { name: "Radio de controles" });
+    expect(within(controls).getByRole("radio", { name: "Normal" })).toHaveAttribute("aria-checked", "true");
+
+    await user.click(within(controls).getByRole("radio", { name: "Pastilla" }));
+    expect(shell.style.getPropertyValue("--kapi-radius-md")).toBe("999px");
+    expect(shell.style.getPropertyValue("--kapi-radius-xl")).toBe("");
+    expect(within(controls).getByRole("radio", { name: "Pastilla" })).toHaveAttribute("aria-checked", "true");
+
+    const squircle = screen.getByRole("radiogroup", { name: "Radio de cuadrados" });
+    await user.click(within(squircle).getByRole("radio", { name: "Círculo" }));
+    expect(shell.style.getPropertyValue("--kapi-radius-squircle")).toBe("50%");
+
+    await waitFor(() =>
+      expect(JSON.parse(localStorage.getItem("kapi:radii")!)).toEqual({ control: "999px", squircle: "50%" })
+    );
+    expect(localStorage.getItem("kapi:customTheme")).toBe("");
+
+    await user.click(screen.getByRole("button", { name: "Restablecer radios" }));
+    expect(shell.style.getPropertyValue("--kapi-radius-md")).toBe("");
+    expect(localStorage.getItem("kapi:radii")).toBe("");
+  });
+
+  it("los radios van en el JSON exportado y se reaplican al importarlo", async () => {
+    const { container, user } = renderKapi(<ThemeEditor resolveColors={fromRootStyle} />, {
+      withTheme: true
+    });
+    await user.click(
+      within(screen.getByRole("radiogroup", { name: "Radio de superficies" })).getByRole("radio", {
+        name: "Recto"
+      })
+    );
+    await user.click(screen.getByRole("button", { name: "Exportar" }));
+    const box = screen.getByRole("textbox", { name: "Tema en JSON" }) as HTMLTextAreaElement;
+    expect(JSON.parse(box.value)).toEqual({ radii: { surface: "0px" } });
+
+    await user.click(screen.getByRole("button", { name: "Restablecer radios" }));
+    expect(root(container).style.getPropertyValue("--kapi-radius-surface")).toBe("");
+    await user.click(screen.getByRole("button", { name: "Importar" }));
+    expect(root(container).style.getPropertyValue("--kapi-radius-surface")).toBe("0px");
+  });
+
+  it("un valor importado que no es un preset se muestra y no se pisa", async () => {
+    const { container, user } = renderKapi(<ThemeEditor resolveColors={fromRootStyle} />, {
+      withTheme: true
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "Tema en JSON" }), {
+      target: { value: '{"radii":{"control":"7px"}}' }
+    });
+    await user.click(screen.getByRole("button", { name: "Importar" }));
+    expect(root(container).style.getPropertyValue("--kapi-radius-md")).toBe("7px");
+    const controls = screen.getByRole("radiogroup", { name: "Radio de controles" });
+    for (const radio of within(controls).getAllByRole("radio")) {
+      expect(radio).toHaveAttribute("aria-checked", "false");
+    }
+    expect(screen.getByText(/7px: no coincide con ningún preset/)).toBeInTheDocument();
+  });
+
+  it("un JSON con un radio inválido se rechaza entero y no toca los radios", async () => {
+    const { container, user } = renderKapi(<ThemeEditor resolveColors={fromRootStyle} />, {
+      withTheme: true
+    });
+    fireEvent.change(screen.getByRole("textbox", { name: "Tema en JSON" }), {
+      target: { value: '{"primary":"#aa0000","radii":{"control":"10"}}' }
+    });
+    await user.click(screen.getByRole("button", { name: "Importar" }));
+    expect(await screen.findByText(/radii\.control/)).toBeInTheDocument();
+    expect(root(container).style.getPropertyValue("--kapi-primary")).toBe("");
+    expect(root(container).style.getPropertyValue("--kapi-radius-md")).toBe("");
+  });
+
   it("pasa axe con el informe en cada estado", async () => {
     const { container } = renderKapi(<ThemeEditor resolveColors={fromRootStyle} />, { withTheme: true });
     pickColor("Tarjetas y paneles", "#fafafa");

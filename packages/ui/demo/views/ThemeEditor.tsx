@@ -4,6 +4,7 @@ import {
   KapiAlert,
   KapiBadge,
   KapiButton,
+  KapiSegmented,
   KapiTextarea,
   downloadBlob,
   useKapiTheme,
@@ -15,14 +16,18 @@ import {
   COLOR_FIELDS,
   CONTRAST_TOKENS,
   defaultColors,
+  defaultRadii,
   FONT_OPTIONS,
   formatRatio,
   parseThemeJson,
+  RADIUS_FIELDS,
+  radiusPreset,
   serializeTheme,
   toInputHex,
   tokenLabel,
   type ColorKey,
-  type ContrastReport
+  type ContrastReport,
+  type RadiusKey
 } from "./themeEditorLogic";
 import { resolveTokenColors, type ResolveTokenColors } from "./resolveTokenColors";
 import "./theme-editor.css";
@@ -71,7 +76,7 @@ const ContrastReportView = ({ report }: { report: ContrastReport }) => {
 };
 
 /**
- * Theme editor: nine colors and the font, a live preview, a contrast report and JSON export/import.
+ * Theme editor: nine colors, the font, three radius knobs, a live preview, a contrast report and JSON export/import.
  *
  * Two rules here look like duplication and are not, so do not "simplify" them:
  *  - The brand color has ONE place in the UI: the `primary` control. It writes `customTheme.primary`
@@ -87,7 +92,18 @@ export const ThemeEditor = ({
 }: {
   resolveColors?: ResolveTokenColors;
 }) => {
-  const { theme, accent, setAccent, customTheme, setCustomTheme, font, setFont, fontChosen } = useKapiTheme();
+  const {
+    theme,
+    accent,
+    setAccent,
+    customTheme,
+    setCustomTheme,
+    radii,
+    setRadii,
+    font,
+    setFont,
+    fontChosen
+  } = useKapiTheme();
   const hostRef = useRef<HTMLDivElement>(null);
   const fontLabelId = useId();
   const [report, setReport] = useState<ContrastReport>({ status: "pending" });
@@ -109,6 +125,10 @@ export const ThemeEditor = ({
   const isSet = (key: ColorKey): boolean => Boolean(customTheme[key] || (key === "primary" && accent));
   const hasTheme = COLOR_FIELDS.some((f) => isSet(f.key));
 
+  const radiusDefaults = defaultRadii();
+  const hasRadii = RADIUS_FIELDS.some((f) => Boolean(radii[f.key]));
+  const setRadius = (key: RadiusKey, value: string) => setRadii({ ...radii, [key]: value });
+
   // `font` is dropped from whatever is stored: the font lives in `setFont` (see above).
   const writeColors = (colors: KapiThemeColors) => {
     const { font: _font, ...rest } = colors;
@@ -127,15 +147,21 @@ export const ThemeEditor = ({
     setImportNote(null);
   };
 
+  const resetRadii = () => {
+    setRadii(null);
+    setImportError(null);
+    setImportNote(null);
+  };
+
   const exportTheme = () => {
-    setJson(serializeTheme(customTheme, fontChosen ? font : null));
+    setJson(serializeTheme(customTheme, fontChosen ? font : null, radii));
     setImportError(null);
     setImportNote(null);
   };
 
   const download = () => {
     downloadBlob(
-      new Blob([serializeTheme(customTheme, fontChosen ? font : null)], { type: "application/json" }),
+      new Blob([serializeTheme(customTheme, fontChosen ? font : null, radii)], { type: "application/json" }),
       "kapi-tema.json"
     );
   };
@@ -150,6 +176,7 @@ export const ThemeEditor = ({
     // An import replaces the whole theme, so the accent goes too (one place for the brand color).
     writeColors(parsed.colors);
     setAccent(null);
+    setRadii(parsed.radii);
     if (parsed.font) setFont(parsed.font);
     setImportError(null);
     setImportNote(
@@ -202,6 +229,44 @@ export const ThemeEditor = ({
             onClick={reset}
           >
             Restablecer colores
+          </KapiButton>
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Radios del tema">
+        <p className="demo-theme__note">
+          Tres perillas definen todas las esquinas: los controles y las superficies escalan por separado, así
+          que unos controles en pastilla no vuelven redondas las tarjetas ni las tablas.
+        </p>
+        <div className="demo-theme__grid">
+          {RADIUS_FIELDS.map((field) => {
+            const current = radii[field.key] ?? radiusDefaults[field.key];
+            return (
+              <div key={field.key} className="kapi-field">
+                <span className="demo-theme__label">{field.label}</span>
+                <KapiSegmented
+                  aria-label={`Radio de ${field.label.toLowerCase()}`}
+                  items={field.presets.map((p) => ({ id: p.value, label: p.label }))}
+                  value={current}
+                  onChange={(value) => setRadius(field.key, value)}
+                />
+                <span className="demo-theme__note">
+                  {field.help} {current}
+                  {radii[field.key] ? "" : ", por defecto"}
+                  {radiusPreset(field.key, current) ? "" : ": no coincide con ningún preset"}.
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <div className="kapi-cluster">
+          <KapiButton
+            variant="ghost"
+            icon={<RotateCcw size={15} strokeWidth={2} />}
+            disabled={!hasRadii}
+            onClick={resetRadii}
+          >
+            Restablecer radios
           </KapiButton>
         </div>
       </DemoCard>

@@ -124,6 +124,6 @@ export type {
 } from "./scrollEdgesLogic";
 
 export { deriveTheme } from "./themeDeriveLogic";
-export type { KapiCustomTheme, KapiThemeColors } from "./themeDeriveLogic";
+export type { KapiCustomTheme, KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
 export { checkThemeContrast } from "./themeContrastLogic";
 export type { KapiThemeContrastFailure, KapiThemeContrastOptions } from "./themeContrastLogic";

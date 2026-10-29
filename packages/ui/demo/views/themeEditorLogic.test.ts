@@ -3,7 +3,10 @@ import {
   buildContrastReport,
   CONTRAST_TOKENS,
   defaultColors,
+  defaultRadii,
   parseThemeJson,
+  RADIUS_FIELDS,
+  radiusPreset,
   serializeTheme,
   toInputHex
 } from "./themeEditorLogic";
@@ -23,6 +26,7 @@ describe("serializeTheme / parseThemeJson", () => {
       ok: true,
       colors: { bg: "#101010", danger: "#aa0000" },
       font: "system",
+      radii: {},
       ignored: []
     });
   });
@@ -32,6 +36,7 @@ describe("serializeTheme / parseThemeJson", () => {
       ok: true,
       colors: { primary: "#ff0000" },
       font: null,
+      radii: {},
       ignored: ["extra"]
     });
   });
@@ -76,5 +81,76 @@ describe("buildContrastReport", () => {
     expect(report.status === "measured" && report.failures.map((f) => f.foreground)).toEqual([
       "--kapi-primary"
     ]);
+  });
+});
+
+describe("radii", () => {
+  it("los defaults salen de los tokens del repo", () => {
+    expect(defaultRadii()).toEqual({ control: "10px", surface: "18px", squircle: "32%" });
+  });
+
+  it("cada default coincide con un preset, y los presets de un mismo control no se repiten", () => {
+    const defaults = defaultRadii();
+    for (const field of RADIUS_FIELDS) {
+      expect(radiusPreset(field.key, defaults[field.key])).toBeDefined();
+      const values = field.presets.map((p) => p.value);
+      expect(new Set(values).size).toBe(values.length);
+    }
+  });
+
+  it("radiusPreset devuelve el preset de un valor, o undefined si no coincide con ninguno", () => {
+    expect(radiusPreset("control", "999px")?.label).toBe("Pastilla");
+    expect(radiusPreset("control", " 999px ")?.label).toBe("Pastilla");
+    expect(radiusPreset("squircle", "50%")?.label).toBe("Círculo");
+    expect(radiusPreset("control", "7px")).toBeUndefined();
+    expect(radiusPreset("control", "50%")).toBeUndefined();
+    expect(radiusPreset("surface", undefined)).toBeUndefined();
+  });
+
+  it("exporta los radios anidados bajo radii, y sólo si hay alguno", () => {
+    expect(JSON.parse(serializeTheme({}, null, { control: "999px", squircle: "50%" }))).toEqual({
+      radii: { control: "999px", squircle: "50%" }
+    });
+    expect(serializeTheme({ primary: "#ff0000" }, null, {})).not.toContain("radii");
+    expect(serializeTheme({ primary: "#ff0000" }, null)).not.toContain("radii");
+  });
+
+  it("ida y vuelta con radios", () => {
+    const text = serializeTheme({ bg: "#101010" }, "roboto", { control: "999px", surface: "10px" });
+    expect(parseThemeJson(text)).toEqual({
+      ok: true,
+      colors: { bg: "#101010" },
+      font: "roboto",
+      radii: { control: "999px", surface: "10px" },
+      ignored: []
+    });
+  });
+
+  it("un JSON viejo sin radii sigue siendo válido", () => {
+    const parsed = parseThemeJson('{"primary":"#ff0000"}');
+    expect(parsed.ok && parsed.radii).toEqual({});
+  });
+
+  it("avisa de los radios que no conoce", () => {
+    const parsed = parseThemeJson('{"radii":{"control":"6px","huge":"1px"}}');
+    expect(parsed).toEqual({
+      ok: true,
+      colors: {},
+      font: null,
+      radii: { control: "6px" },
+      ignored: ["radii.huge"]
+    });
+  });
+
+  it.each([
+    ["radii que no es objeto", '{"radii":"999px"}'],
+    ["radii que es un arreglo", '{"radii":[]}'],
+    ["control sin unidad", '{"radii":{"control":"10"}}'],
+    ["control en porcentaje", '{"radii":{"control":"50%"}}'],
+    ["surface que no es texto", '{"radii":{"surface":18}}'],
+    ["squircle inválido", '{"radii":{"squircle":"redondo"}}'],
+    ["un radio inválido junto a un color válido", '{"primary":"#ff0000","radii":{"control":"x"}}']
+  ])("rechaza todo el archivo si hay %s", (_name, text) => {
+    expect(parseThemeJson(text).ok).toBe(false);
   });
 });
