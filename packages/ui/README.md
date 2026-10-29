@@ -653,7 +653,8 @@ const facets: KapiFacet[] = [
 La `pagination` de `KapiTable` solo dibuja el pie: los datos los recorta quien la usa (sirve igual para paginar
 en el servidor). Para paginar en el cliente, `sortRowsByColumn` ordena con la misma lógica que la tabla y
 `paginateRows` recorta la página. `exportCsv.rows` (arreglo o función) exporta el conjunto completo, no solo la
-página visible.
+página visible. El pie trae los botones de primera y última página junto a anterior y siguiente; se apagan con
+`pagination.showEdges: false` (en `KapiPagination`, `showEdges={false}`).
 
 ```tsx
 const ordenadas = sortRowsByColumn(filas, columnas, sort);

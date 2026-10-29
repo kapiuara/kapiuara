@@ -583,10 +583,12 @@ export const InputsDemo = () => {
 
           <DemoCard title="Stepper numérico">
             <div className="kapi-gal__sub">Stepper numérico · tamaños, límites y decimales</div>
+            {/* Todos llevan `label`: con label el stepper se envuelve en `KapiField` y sin él queda pelado,
+                y la fila alinea arriba, así que mezclarlos los dejaba escalonados. */}
             <div className="kapi-gal__row kapi-gal__row--top">
               <KapiNumberStepper
                 size="sm"
-                aria-label="Chico"
+                label="Chico"
                 value={creditos}
                 onChange={setCreditos}
                 min={0}
@@ -601,7 +603,7 @@ export const InputsDemo = () => {
               />
               <KapiNumberStepper
                 size="lg"
-                aria-label="Grande"
+                label="Grande"
                 value={cupos}
                 onChange={setCupos}
                 min={0}

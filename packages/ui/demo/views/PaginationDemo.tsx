@@ -6,8 +6,10 @@ import { DemoPage } from "./DemoPage";
 const ENGLISH: KapiLabelOverrides = {
   pagination: {
     rowsPerPage: "Rows per page",
+    firstPage: "First page",
     prevPage: "Previous page",
     nextPage: "Next page",
+    lastPage: "Last page",
     of: "of",
     nav: "Pagination"
   }
@@ -20,6 +22,7 @@ export const PaginationDemo = () => {
   const [size, setSize] = useState(10);
   const [page2, setPage2] = useState(3);
   const [page3, setPage3] = useState(1);
+  const [page4, setPage4] = useState(2);
 
   return (
     <DemoPage title="Paginación" subtitle="KapiPagination: paginador standalone sobre computePagination.">
@@ -36,6 +39,18 @@ export const PaginationDemo = () => {
             setSize(n);
             setPage(1);
           }}
+        />
+      </div>
+
+      <SectionTitle>Sin los botones de los extremos</SectionTitle>
+      <div className="kapi-card" style={{ padding: "12px 18px 16px" }}>
+        <KapiPagination
+          aria-label="Paginación sin primera ni última"
+          page={page4}
+          pageSize={10}
+          total={30}
+          onPageChange={setPage4}
+          showEdges={false}
         />
       </div>
 
