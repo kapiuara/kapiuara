@@ -242,7 +242,7 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-radius-pill": "999px",
   /** Forma de los controles que son una caja (casilla y textarea), donde una pastilla está mal. Es el ancla del tier `box`; no lleva override oscuro. */
   "--kapi-radius-box": "10px",
-  /** Esquina de la casilla (no de las demás esquinas chicas, que siguen en --kapi-radius-xs). Ancla del tier `box`; sin override oscuro. */
+  /** Esquina de la casilla (no de las demás esquinas chicas, que siguen en --kapi-radius-xs). Es un paso del tier `box`, 0,6 de su ancla; sin override oscuro. */
   "--kapi-radius-check": "6px",
   /** Radio de las superficies flotantes (modal, toast, caja de carga): un tier aparte de la escala de controles. */
   "--kapi-radius-surface": "18px",

@@ -72,7 +72,7 @@ test:visual` para la regresión visual y el gate de accesibilidad.
 - [x] T7 — Tests: la lógica pura de los dos tiers nuevos, y el gate de superficie pública si hace
       falta.
 - [x] T8 — README de `@kapiuara/ui` (la sección «Radios del tema») y CHANGELOG.
-- [ ] T9 — Verificación en Chromium de los tres criterios de arriba, `pnpm check` y `test:visual`.
+- [x] T9 — Verificación en Chromium de los tres criterios de arriba, `pnpm check` y `test:visual`.
 
 ## Evidencia
 
@@ -85,7 +85,29 @@ test:visual` para la regresión visual y el gate de accesibilidad.
 - `CI=true pnpm check` verde: tokens 3 archivos/25 tests, access 5/40, ui 242/2579.
 - Correccion de diseno (coordinador): `--kapi-radius-xs` vuelve a `CONTROL_RADII` (15 de sus 16 usos son chrome generico); la casilla usa el token propio `--kapi-radius-check` (6px) en `BOX_RADII` junto a `--kapi-radius-box`. Tokens 147 -> 149. CHANGELOG bajo «No publicado». `PersonaDetailView` migrado a `KapiCheckbox` (`.kapi-mrow` es grid de 24px, sin ajuste de layout; se borro `.scr-modal__check`).
 - `CI=true pnpm check` verde (exit 0): tokens 3/25, access 5/40, ui 242/2579.
-- T9 pendiente (verificacion en Chromium, `test:visual`).
+- T9 — medido en Chromium sobre el build de producción del demo, con el tema guardado en
+  `kapi:radii` (los tres criterios, `border-radius` computado):
+
+  | tema | casilla | radio | textarea | input | `.kapi-code` |
+  |---|---|---|---|---|---|
+  | sin tema | **6px** | 999px | **10px** | 10px | 6px |
+  | `control: 999px` (digesto) | **6px** | 999px | **10px** | 999px | 599,4px |
+  | `box: 999px` | 599,4px | 999px | 999px | 10px | 6px |
+
+  La fila 1 prueba el criterio 1 (nada se mueve sin tema), la 2 el criterio 2 (la casilla y el
+  textarea sobreviven a los controles en pastilla) y la 3 el criterio 3 (la perilla hace lo que
+  dice). La columna `.kapi-code` es el contraejemplo que motivó la corrección: sigue a `control`,
+  no a `box`.
+- T9 — `.kapi-mrow` del modal de materias medido con y sin tema: fila 716×61 y etiqueta 24×19 en
+  los dos casos, grid `24px 287px 249px 90px` intacto. La migración a `KapiCheckbox` no deformó la
+  fila.
+- T9 — `CI=true pnpm check` verde: tokens 3/25, access 5/40, ui **242/2579**, prettier limpio.
+- T9 — `test:visual`: **219 passed, 2 failed** la primera vez, y las dos son `shell.png` (claro y
+  oscuro), la única captura que muestra el panel. Medido antes de aceptarlas: **4933 y 5118
+  píxeles**, mediana de delta 95 y 104, bbox (106,727)–(332,800) — el rincón exacto donde vivían
+  los dos `demo-switch`. Es el cambio buscado (el checkbox nativo del SO pasa a ser el del design
+  system, 13px → 19px, con la tipografía del sistema). Regeneradas dentro de la imagen fijada:
+  **221 passed**.
 
 ## Estrategia de entrega
 
