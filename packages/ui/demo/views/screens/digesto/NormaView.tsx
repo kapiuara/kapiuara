@@ -21,6 +21,7 @@ import {
   KapiInput,
   KapiModal,
   KapiTimeline,
+  KapiTooltip,
   buttonClasses,
   kapiToast,
   useWheelZoom
@@ -315,9 +316,13 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
               if (puedeAlejar(zoom)) setZoom(alejar);
             }}
           />
-          <span className="dg-toolbar__text" aria-live="polite" title="Ctrl + rueda para acercar o alejar">
-            {zoom}%
-          </span>
+          {/* La pista del gesto va en el tooltip del design system, no en un `title` nativo: el
+              nativo tarda en aparecer, no se puede estilar y queda fuera del tema. */}
+          <KapiTooltip label="Ctrl + rueda para acercar o alejar" prefer="bottom">
+            <span className="dg-toolbar__text" aria-live="polite">
+              {zoom}%
+            </span>
+          </KapiTooltip>
           <KapiIconButton
             aria-label="Acercar"
             icon={<ZoomIn size={16} strokeWidth={2} />}
