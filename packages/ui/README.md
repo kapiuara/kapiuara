@@ -782,6 +782,15 @@ useHotkey("/", () => ref.current?.focus());
 `KapiNotificationBell now={fecha}` fija la hora de referencia de las fechas relativas (tests y capturas).
 `KapiPanelItem icon={<Inbox size={15} />}` suma un ícono decorativo antes del texto.
 
+`useWheelZoom({ value, onChange, min, max, step })` da zoom con Ctrl + rueda (y pellizco de trackpad) sobre un
+elemento. No se puede hacer con `onWheel`: React lo registra pasivo y `preventDefault()` no frena el zoom de la
+página; el hook ata el listener con `{ passive: false }`.
+
+```tsx
+const ref = useWheelZoom<HTMLDivElement>({ value: zoom, onChange: setZoom, min: 50, max: 300, step: 25 });
+<div ref={ref}>…</div>;
+```
+
 ## Tema y color de marca
 
 Todos los colores salen de tokens `--kapi-*` en `.kapi`; el tema oscuro es `data-theme="dark"` en esa

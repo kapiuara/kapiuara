@@ -137,7 +137,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (25)
+  // Hooks (26)
   "useDragScroll",
   "useGlobalRightClick",
   "useGrowOrigin",
@@ -163,6 +163,7 @@ const PUBLIC_RUNTIME_API = [
   "useScrollEdges",
   "useSlidingIndicator",
   "useUnsavedGuard",
+  "useWheelZoom",
 
   // Textos y valores por defecto (56)
   "DEFAULT_ACCOUNT_MENU_LABELS",
@@ -842,7 +843,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiWizardProps",
   "KapiWizardStep",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (11)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (12)
   "UseDragScrollOptions",
   "UseGlobalRightClickOptions",
   "UseHotkeyOptions",
@@ -853,7 +854,8 @@ const PUBLIC_TYPE_NAMES = [
   "UseScrollEdgesOptions",
   "UseScrollEdgesResult",
   "UseSlidingIndicatorOptions",
-  "UseSlidingIndicatorResult"
+  "UseSlidingIndicatorResult",
+  "UseWheelZoomOptions"
 ];
 
 const TYPE_EXPORT_BLOCK = /export\s+type\s*\{([^}]*)\}\s*from/g;
