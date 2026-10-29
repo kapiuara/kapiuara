@@ -73,6 +73,21 @@
 - El indicador `página / total` del pie de `KapiTable` ahora se anuncia (`aria-live="polite"`), como ya hacía
   el de `KapiPagination`: eran dos copias del mismo pie que habían divergido, y ahora es una sola.
 
+### Corregido
+
+- **El contenido de un `KapiContextSlot` plegado ya no queda en el orden de tabulación.** Con el panel plegado
+  en 44px, sus controles seguían recibiendo el foco: el tabulador caminaba por 19 controles invisibles antes
+  de llegar al contenido. Estaba así desde que existe el plegado, en los dos modos que ocultan (`hidden`, el
+  valor por defecto, y `none`). En `mini` no cambia nada, porque ahí el interior **es** la tira visible y sus
+  ítems tienen que seguir siendo navegables con el teclado.
+  Se arregla con el atributo `inert` sobre el interior del panel, no con CSS. `visibility: hidden` heredado no
+  alcanza: la visibilidad se hereda pero cualquier descendiente que declare `visibility: visible` la pisa, y
+  el design system tiene tres reglas que lo hacen (el cuerpo de un `KapiPanelGroup` abierto, la región de un
+  acordeón abierto y el botón de reabrir). Medido en Chromium sobre el build de producción, con el intento de
+  arreglo por CSS puesto, los 19 controles seguían recibiendo foco.
+  Lo cubre un gate nuevo, `visual/collapsedFocus.spec.ts`, que corre con `test:visual`: ningún test de jsdom
+  podía verlo, porque jsdom no aplica hojas de estilo externas ni implementa `inert`.
+
 ## 0.8.0
 
 ### Cambiado
