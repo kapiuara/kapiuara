@@ -24,6 +24,15 @@
     gap: var(--kapi-space-5);
     flex-wrap: wrap;
   }
+  /* El título cede antes que la fila. Con el panel abierto la columna mide 578px y el título solo
+     pide 578, así que el botón se caía a su propio renglón: en un flex que envuelve, el corte de
+     línea se decide con el tamaño base, antes de encoger. Base 0 (`flex: 1 1 0`) pone a los dos en
+     la misma línea y el título reparte lo que sobra; el `min-width` deja que la fila envuelva de
+     verdad cuando la columna es angosta. */
+  .rpd__bar > .kapi-title {
+    flex: 1 1 0;
+    min-width: 10rem;
+  }
   .rpd__meta {
     display: flex;
     flex-direction: column;
