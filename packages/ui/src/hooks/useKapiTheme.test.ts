@@ -67,6 +67,18 @@ describe("themeRootStyle", () => {
     }) as Record<string, string>;
     expect(style["--kapi-primary"]).toBe("#0000ff");
   });
+  it("los radios del estado salen como custom properties, y sin radios no sale ninguna", () => {
+    const none = themeRootStyle({ font: "nunito", accent: "" }) as Record<string, string>;
+    expect(Object.keys(none).filter((k) => k.startsWith("--kapi-radius"))).toEqual([]);
+    const style = themeRootStyle({
+      font: "nunito",
+      accent: "",
+      radii: { control: "999px", squircle: "50%" }
+    }) as Record<string, string>;
+    expect(style["--kapi-radius-md"]).toBe("999px");
+    expect(style["--kapi-radius-squircle"]).toBe("50%");
+    expect(style).not.toHaveProperty("--kapi-radius-xl");
+  });
   it("alternar claro/oscuro con el mismo tema cambia lo derivado", () => {
     const base = { font: "nunito", accent: "", customTheme: { ink: "#222222" } } as const;
     const light = themeRootStyle({ ...base, theme: "light" }) as Record<string, string>;
@@ -150,7 +162,8 @@ describe("claves con namespace", () => {
       accent: "kapi:accent",
       font: "kapi:font",
       motion: "kapi:motion",
-      customTheme: "kapi:customTheme"
+      customTheme: "kapi:customTheme",
+      radii: "kapi:radii"
     });
     expect(themeStorageKeys("tramites").theme).toBe("tramites:theme");
   });

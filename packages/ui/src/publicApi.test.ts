@@ -804,6 +804,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiThemeContrastFailure",
   "KapiThemeContrastOptions",
   "KapiThemePreference",
+  "KapiThemeRadii",
   "KapiThemeState",
   "KapiThemeStateOptions",
   "KapiTimelineItem",

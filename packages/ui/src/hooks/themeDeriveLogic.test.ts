@@ -270,3 +270,86 @@ describe("deriveTheme emite por familia, sólo lo que el usuario fijó", () => {
     expect(keys({})).toEqual([]);
   });
 });
+
+describe("deriveTheme radii", () => {
+  const radii = (r: NonNullable<KapiCustomTheme["radii"]>) =>
+    deriveTheme({ base: "light", colors: {}, radii: r });
+
+  it("emits nothing without radii, or with every knob unset", () => {
+    expect(deriveTheme({ base: "light", colors: {} })).toEqual({});
+    expect(radii({})).toEqual({});
+    expect(radii({ control: undefined, surface: undefined, squircle: undefined })).toEqual({});
+  });
+
+  it("control: 20px scales the control tier to 12/14/16/18/20/22", () => {
+    expect(radii({ control: "20px" })).toEqual({
+      "--kapi-radius-xs": "12px",
+      "--kapi-radius-inner": "14px",
+      "--kapi-radius-sm": "16px",
+      "--kapi-radius-ctl-sm": "18px",
+      "--kapi-radius-md": "20px",
+      "--kapi-radius-group": "22px"
+    });
+  });
+
+  it("control: 10px reproduces the base scale", () => {
+    const out = radii({ control: "10px" });
+    expect(out["--kapi-radius-md"]).toBe("10px");
+    expect(out["--kapi-radius-sm"]).toBe("8px");
+    expect(out["--kapi-radius-xs"]).toBe("6px");
+    expect(out["--kapi-radius-group"]).toBe("11px");
+  });
+
+  it("surface: 18px reproduces the base surface tier, and never touches the control tier", () => {
+    expect(radii({ surface: "18px" })).toEqual({
+      "--kapi-radius-lg": "12px",
+      "--kapi-radius-xl": "14px",
+      "--kapi-radius": "16px",
+      "--kapi-radius-surface": "18px"
+    });
+  });
+
+  it("a pill control scales each step by its ratio and clamps what would pass 999px", () => {
+    const out = radii({ control: "999px" });
+    expect(out["--kapi-radius-md"]).toBe("999px");
+    expect(out["--kapi-radius-group"]).toBe("999px"); // 1.1 x 999 = 1098.9, clamped
+    expect(out["--kapi-radius-xs"]).toBe("599.4px"); // still far above any control height
+    expect(out).not.toHaveProperty("--kapi-radius-xl");
+    expect(out).not.toHaveProperty("--kapi-radius");
+  });
+
+  it("rounds to one decimal without a useless .0", () => {
+    const out = radii({ surface: "28px" });
+    expect(out["--kapi-radius-lg"]).toBe("18.7px");
+    expect(out["--kapi-radius-surface"]).toBe("28px");
+    expect(radii({ control: "0px" })["--kapi-radius-md"]).toBe("0px");
+  });
+
+  it("passes the squircle through untouched, as a percentage or a length", () => {
+    expect(radii({ squircle: "50%" })).toEqual({ "--kapi-radius-squircle": "50%" });
+    expect(radii({ squircle: "12px" })).toEqual({ "--kapi-radius-squircle": "12px" });
+  });
+
+  it.each(["", "  ", "10", "10em", "10%", "-4px", "abc", "NaNpx", "10px 5px"])(
+    "drops the invalid px value %j without emitting a partial tier",
+    (bad) => {
+      expect(radii({ control: bad, surface: bad })).toEqual({});
+    }
+  );
+
+  it.each(["", "32", "-5%", "1e3%", "circle"])("drops the invalid squircle %j", (bad) => {
+    expect(radii({ squircle: bad })).toEqual({});
+  });
+
+  it("never derives --kapi-radius-pill", () => {
+    expect(radii({ control: "20px", surface: "30px", squircle: "50%" })).not.toHaveProperty(
+      "--kapi-radius-pill"
+    );
+  });
+
+  it("coexists with colors", () => {
+    const out = deriveTheme({ base: "light", colors: { primary: "#ff0000" }, radii: { squircle: "50%" } });
+    expect(out["--kapi-primary"]).toBe("#ff0000");
+    expect(out["--kapi-radius-squircle"]).toBe("50%");
+  });
+});
