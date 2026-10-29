@@ -274,12 +274,17 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
   return (
     <div className="dg-norma">
       <section className="dg-visor" ref={visor} aria-label="Visor del documento">
+        {/* En los extremos los botones quedan `aria-disabled`, no `disabled`: siguen enfocables e
+            ignoran la activación, así el foco no se cae al body al llegar a la primera página o al
+            tope del zoom. Es la misma decisión que toma `KapiPaginationFooter` del design system. */}
         <div className="dg-toolbar" role="toolbar" aria-label="Herramientas del visor">
           <KapiIconButton
             aria-label="Página anterior"
             icon={<ChevronLeft size={16} strokeWidth={2} />}
-            disabled={pagina <= 1}
-            onClick={() => setPagina((p) => moverPagina(p, -1, paginas.length))}
+            aria-disabled={pagina > 1 ? undefined : true}
+            onClick={() => {
+              if (pagina > 1) setPagina((p) => moverPagina(p, -1, paginas.length));
+            }}
           />
           <span className="dg-toolbar__text" aria-live="polite">
             Página {pagina} de {paginas.length}
@@ -287,15 +292,19 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
           <KapiIconButton
             aria-label="Página siguiente"
             icon={<ChevronRight size={16} strokeWidth={2} />}
-            disabled={pagina >= paginas.length}
-            onClick={() => setPagina((p) => moverPagina(p, 1, paginas.length))}
+            aria-disabled={pagina < paginas.length ? undefined : true}
+            onClick={() => {
+              if (pagina < paginas.length) setPagina((p) => moverPagina(p, 1, paginas.length));
+            }}
           />
           <KapiDivider orientation="vertical" />
           <KapiIconButton
             aria-label="Alejar"
             icon={<ZoomOut size={16} strokeWidth={2} />}
-            disabled={!puedeAlejar(zoom)}
-            onClick={() => setZoom(alejar)}
+            aria-disabled={puedeAlejar(zoom) ? undefined : true}
+            onClick={() => {
+              if (puedeAlejar(zoom)) setZoom(alejar);
+            }}
           />
           <span className="dg-toolbar__text" aria-live="polite">
             {zoom}%
@@ -303,8 +312,10 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
           <KapiIconButton
             aria-label="Acercar"
             icon={<ZoomIn size={16} strokeWidth={2} />}
-            disabled={!puedeAcercar(zoom)}
-            onClick={() => setZoom(acercar)}
+            aria-disabled={puedeAcercar(zoom) ? undefined : true}
+            onClick={() => {
+              if (puedeAcercar(zoom)) setZoom(acercar);
+            }}
           />
           <KapiDivider orientation="vertical" />
           <KapiIconButton

@@ -297,6 +297,12 @@
     border-radius: var(--kapi-radius-pill);
     box-shadow: var(--kapi-shadow-sm);
   }
+  /* `aria-disabled` en vez de `disabled` (ver NormaView): el botón sigue enfocable, así que hay
+     que apagarlo a mano. El cursor por defecto evita prometer una acción que no va a pasar. */
+  .dg-toolbar [aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
   .dg-toolbar__text {
     min-width: 4ch;
     padding: 0 var(--kapi-space-3);

@@ -241,12 +241,21 @@ describe("Digesto · norma (demo, DOM)", () => {
     const anterior = screen.getByRole("button", { name: "Página anterior" });
     const siguiente = screen.getByRole("button", { name: "Página siguiente" });
     expect(screen.getByText("Página 1 de 3")).toBeInTheDocument();
-    expect(anterior).toBeDisabled();
+    // `aria-disabled`, no `disabled`: sigue enfocable e ignora la activación, así el foco no se
+    // cae al body en el extremo. Por eso el click tiene que llegar y no hacer nada.
+    expect(anterior).toHaveAttribute("aria-disabled", "true");
+    expect(anterior).not.toBeDisabled();
+    await user.click(anterior);
+    expect(screen.getByText("Página 1 de 3")).toBeInTheDocument();
+    anterior.focus();
+    expect(anterior).toHaveFocus();
     await user.click(siguiente);
     expect(screen.getByText("Página 2 de 3")).toBeInTheDocument();
     await user.click(siguiente);
     expect(screen.getByText("Página 3 de 3")).toBeInTheDocument();
-    expect(siguiente).toBeDisabled();
+    expect(siguiente).toHaveAttribute("aria-disabled", "true");
+    await user.click(siguiente);
+    expect(screen.getByText("Página 3 de 3")).toBeInTheDocument();
     await user.click(anterior);
     expect(screen.getByText("Página 2 de 3")).toBeInTheDocument();
   });
@@ -263,11 +272,11 @@ describe("Digesto · norma (demo, DOM)", () => {
     expect(hoja().style.getPropertyValue("--dg-zoom")).toBe("1.25");
     for (let i = 0; i < 7; i += 1) await user.click(acercar);
     expect(screen.getByText("300%")).toBeInTheDocument();
-    expect(acercar).toBeDisabled();
+    expect(acercar).toHaveAttribute("aria-disabled", "true");
     for (let i = 0; i < 10; i += 1) await user.click(alejar);
     expect(screen.getByText("50%")).toBeInTheDocument();
-    expect(alejar).toBeDisabled();
-    expect(acercar).toBeEnabled();
+    expect(alejar).toHaveAttribute("aria-disabled", "true");
+    expect(acercar).not.toHaveAttribute("aria-disabled");
     expect(screen.getByRole("button", { name: "Pantalla completa" })).toBeInTheDocument();
   });
 
