@@ -5,6 +5,7 @@ import { RADIUS_PX_PATTERN, RADIUS_SHAPE_PATTERN, type KapiThemeRadii } from "./
 /** The knobs a stored theme may carry, each with the pattern its value must match; anything else is dropped. */
 const THEME_RADII_KEYS = {
   control: RADIUS_PX_PATTERN,
+  box: RADIUS_PX_PATTERN,
   surface: RADIUS_PX_PATTERN,
   squircle: RADIUS_SHAPE_PATTERN
 } as const satisfies Record<keyof KapiThemeRadii, RegExp>;
@@ -12,7 +13,7 @@ const THEME_RADII_KEYS = {
 /** Shared empty value, so "no radii" is referentially stable across renders. */
 export const NO_THEME_RADII: KapiThemeRadii = Object.freeze({});
 
-/** Keeps only known knobs whose value is a well-formed length (`control`/`surface`: px; `squircle`: px or %). */
+/** Keeps only known knobs whose value is a well-formed length (`control`/`box`/`surface`: px; `squircle`: px or %). */
 export const sanitizeThemeRadii = (input: unknown): KapiThemeRadii => {
   if (typeof input !== "object" || input === null || Array.isArray(input)) return NO_THEME_RADII;
   const record = input as Record<string, unknown>;

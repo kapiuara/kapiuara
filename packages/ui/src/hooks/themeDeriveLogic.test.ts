@@ -278,12 +278,13 @@ describe("deriveTheme radii", () => {
   it("emits nothing without radii, or with every knob unset", () => {
     expect(deriveTheme({ base: "light", colors: {} })).toEqual({});
     expect(radii({})).toEqual({});
-    expect(radii({ control: undefined, surface: undefined, squircle: undefined })).toEqual({});
+    expect(radii({ control: undefined, box: undefined, surface: undefined, squircle: undefined })).toEqual(
+      {}
+    );
   });
 
-  it("control: 20px scales the control tier to 12/14/16/18/20/22", () => {
+  it("control: 20px scales the control tier to 14/16/18/20/22, without the box tier", () => {
     expect(radii({ control: "20px" })).toEqual({
-      "--kapi-radius-xs": "12px",
       "--kapi-radius-inner": "14px",
       "--kapi-radius-sm": "16px",
       "--kapi-radius-ctl-sm": "18px",
@@ -296,8 +297,26 @@ describe("deriveTheme radii", () => {
     const out = radii({ control: "10px" });
     expect(out["--kapi-radius-md"]).toBe("10px");
     expect(out["--kapi-radius-sm"]).toBe("8px");
-    expect(out["--kapi-radius-xs"]).toBe("6px");
     expect(out["--kapi-radius-group"]).toBe("11px");
+    expect(out).not.toHaveProperty("--kapi-radius-xs");
+    expect(out).not.toHaveProperty("--kapi-radius-box");
+  });
+
+  it("box: 10px reproduces the base box tier (checkbox 6px, textarea 10px)", () => {
+    expect(radii({ box: "10px" })).toEqual({ "--kapi-radius-xs": "6px", "--kapi-radius-box": "10px" });
+  });
+
+  it("box: 999px makes both the checkbox and the textarea round, and touches nothing else", () => {
+    expect(radii({ box: "999px" })).toEqual({
+      "--kapi-radius-xs": "599.4px",
+      "--kapi-radius-box": "999px"
+    });
+  });
+
+  it("a pill control leaves the box tier at the base theme's values", () => {
+    const out = radii({ control: "999px" });
+    expect(out).not.toHaveProperty("--kapi-radius-xs");
+    expect(out).not.toHaveProperty("--kapi-radius-box");
   });
 
   it("surface: 18px reproduces the base surface tier, and never touches the control tier", () => {
@@ -313,7 +332,6 @@ describe("deriveTheme radii", () => {
     const out = radii({ control: "999px" });
     expect(out["--kapi-radius-md"]).toBe("999px");
     expect(out["--kapi-radius-group"]).toBe("999px"); // 1.1 x 999 = 1098.9, clamped
-    expect(out["--kapi-radius-xs"]).toBe("599.4px"); // still far above any control height
     expect(out).not.toHaveProperty("--kapi-radius-xl");
     expect(out).not.toHaveProperty("--kapi-radius");
   });
@@ -325,6 +343,14 @@ describe("deriveTheme radii", () => {
     expect(radii({ control: "0px" })["--kapi-radius-md"]).toBe("0px");
   });
 
+  it("tiers combine: control, box and surface each emit only their own steps", () => {
+    const out = radii({ control: "999px", box: "10px", surface: "18px" });
+    expect(out["--kapi-radius-md"]).toBe("999px");
+    expect(out["--kapi-radius-xs"]).toBe("6px");
+    expect(out["--kapi-radius-box"]).toBe("10px");
+    expect(out["--kapi-radius-surface"]).toBe("18px");
+  });
+
   it("passes the squircle through untouched, as a percentage or a length", () => {
     expect(radii({ squircle: "50%" })).toEqual({ "--kapi-radius-squircle": "50%" });
     expect(radii({ squircle: "12px" })).toEqual({ "--kapi-radius-squircle": "12px" });
@@ -333,7 +359,7 @@ describe("deriveTheme radii", () => {
   it.each(["", "  ", "10", "10em", "10%", "-4px", "abc", "NaNpx", "10px 5px"])(
     "drops the invalid px value %j without emitting a partial tier",
     (bad) => {
-      expect(radii({ control: bad, surface: bad })).toEqual({});
+      expect(radii({ control: bad, box: bad, surface: bad })).toEqual({});
     }
   );
 
