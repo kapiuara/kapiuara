@@ -44,6 +44,14 @@
   .kapi-pageheader--animating {
     overflow: hidden;
   }
+  /* Mientras se miden los dos altos naturales no puede animar NADA, ni el header ni sus hijos: la
+     transición del `font-size` vive en el `<h1>`, así que un `style.transition = "none"` en el
+     header no la alcanza y el alto colapsado se mide con el título todavía grande (11,6px de más,
+     medido en Chromium). La clase se pone y se saca dentro del mismo frame. */
+  .kapi-pageheader--measuring,
+  .kapi-pageheader--measuring * {
+    transition: none !important;
+  }
   .kapi-pageheader--sticky {
     position: sticky;
     top: 0;

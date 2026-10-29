@@ -12,6 +12,9 @@
   incluso si la animación se interrumpe a mitad. `padding` y el tamaño del título también animan. Mientras anima
   el header recorta su contenido (`kapi-pageheader--animating`); en reposo no, así un menú abierto desde
   `actions` no queda cortado. Con movimiento reducido sigue siendo instantáneo.
+  **La barra colapsada baja de 50,6px a 39px**: ahora es su alto real. Antes se medía con el título todavía
+  grande, porque la transición del `font-size` vive en el `<h1>` y apagarla en el header no la alcanzaba.
+  La medición además se repite cuando terminan de cargar las tipografías, que es cuando el alto real aparece.
 - **La barra de acciones masivas documenta su densidad.** Su botón «Limpiar» siempre fue `size="sm"` (32px), pero
   nada lo decía: un control en el tamaño por defecto queda 8px más alto y la barra muestra tres alturas. El JSDoc
   de `bulkActions` (`KapiTable`) y de `children` (`KapiBulkBar`) ahora lo dice, y el demo pasa sus tres acciones a
