@@ -1,5 +1,5 @@
 import type { HTMLAttributes } from "react";
-import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react";
+import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiSelect } from "../inputs/KapiSelect";
 import { joinClasses } from "../rootProps";
 import type { KapiPaginationInfo } from "./tableLogic";
@@ -83,7 +83,7 @@ export function KapiPaginationFooter({
               if (info.canPrev) onPageChange(1);
             }}
           >
-            <ChevronsLeft size={16} strokeWidth={2} />
+            <ChevronFirst size={16} strokeWidth={2} />
           </button>
         )}
         <button
@@ -121,7 +121,7 @@ export function KapiPaginationFooter({
               if (info.canNext) onPageChange(info.totalPages);
             }}
           >
-            <ChevronsRight size={16} strokeWidth={2} />
+            <ChevronLast size={16} strokeWidth={2} />
           </button>
         )}
       </div>
