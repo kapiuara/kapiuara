@@ -41,8 +41,8 @@ export const RightPanelDemo = () => {
 
   return (
     <DemoPage
-      title="Panel derecho (plegable)"
-      subtitle="Patrón de detalle de trámite: contenido principal + resumen con siguiente paso, firmas y circuito"
+      title="Panel derecho (plegable y redimensionable)"
+      subtitle="Patrón de detalle de trámite: contenido principal + resumen con siguiente paso, firmas y circuito. El borde izquierdo del panel se arrastra: el ancho queda acotado entre 220 y 460px. Plegado no deja nada (collapsedMode «none»): reabrirlo es de esta vista, con su botón «Mostrar resumen»"
     >
       <div className="rpd__frame">
         <div className="rpd__main">
@@ -69,6 +69,10 @@ export const RightPanelDemo = () => {
           aria-label="Resumen del trámite"
           open={open}
           onOpenChange={setOpen}
+          collapsedMode="none"
+          resizable
+          minWidth={220}
+          maxWidth={460}
         >
           <div className="rpd__side">
             <KapiButton variant="primary">Siguiente paso: firmar acta</KapiButton>
