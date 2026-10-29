@@ -3,7 +3,16 @@ import { screen, within } from "@testing-library/react";
 import { axe } from "../../../../src/test/axe";
 import { renderKapi } from "../../../../src/test/renderKapi";
 import { renderScreen } from "../index";
-import { FILTROS_VACIOS, buscar, citaCompleta, citaCorta, contadorNormas } from "./digestoLogic";
+import {
+  FILTROS_VACIOS,
+  buscar,
+  citaCompleta,
+  citaCorta,
+  contadorNormas,
+  ejemplosDeBusqueda,
+  paramBusqueda,
+  ultimasPublicadas
+} from "./digestoLogic";
 import { NORMAS, NORMA_VISOR_ID, getNorma } from "./mock";
 
 const ctx = { go: vi.fn(), demoChrome: null };
@@ -316,6 +325,82 @@ describe("Digesto · norma (demo, DOM)", () => {
 
   it("sin accesibilidad rota", async () => {
     const { container } = mount("norma");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("Digesto · portada (demo, DOM)", () => {
+  beforeEach(() => ctx.go.mockClear());
+
+  it("muestra título, buscador, ejemplos, chips y las últimas publicadas en orden", () => {
+    mount("digesto-inicio");
+    expect(screen.getByRole("heading", { level: 1, name: "Digesto normativo" })).toBeInTheDocument();
+    expect(screen.getByText("Compilación, vigencia y búsqueda de normativa")).toBeInTheDocument();
+    const caja = screen.getByRole("textbox", { name: "Buscar normas" });
+    expect(caja).toHaveAttribute("placeholder", "Buscar por tema, número o texto");
+    expect(caja).toHaveValue("");
+    expect(screen.getByText(/^Por ejemplo:/)).toBeInTheDocument();
+    const [reciente] = ultimasPublicadas(NORMAS, 1);
+    const ejemplos = ejemplosDeBusqueda(NORMAS);
+    for (const e of ejemplos) expect(screen.getByRole("link", { name: e })).toBeInTheDocument();
+    expect(ejemplos[2]).toBe(citaCorta(reciente!));
+    const chips = within(screen.getByRole("navigation", { name: "Tipos de norma" })).getAllByRole("link");
+    expect(chips.map((c) => c.textContent)).toEqual(["Ordenanza", "Resolución", "Disposición"]);
+    expect(screen.getByRole("heading", { level: 2, name: "Últimas publicadas" })).toBeInTheDocument();
+    const filas = within(screen.getByRole("region", { name: "Últimas publicadas" })).getAllByRole("listitem");
+    expect(filas).toHaveLength(ultimasPublicadas(NORMAS).length);
+    expect(filas[0]).toHaveTextContent(citaCorta(reciente!));
+    expect(filas[0]!.querySelector("code")).toHaveClass("dg-cita");
+  });
+
+  it("escribir y enviar lleva al buscador con lo escrito", async () => {
+    const { user } = mount("digesto-inicio");
+    await user.type(screen.getByRole("textbox", { name: "Buscar normas" }), "becas");
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "digesto", paramBusqueda({ q: "becas" }));
+  });
+
+  it("Enter también envía", async () => {
+    const { user } = mount("digesto-inicio");
+    await user.type(screen.getByRole("textbox", { name: "Buscar normas" }), "ord 504/2023{Enter}");
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "digesto", paramBusqueda({ q: "ord 504/2023" }));
+  });
+
+  it("un ejemplo busca ese término", async () => {
+    const { user } = mount("digesto-inicio");
+    await user.click(screen.getByRole("link", { name: "becas" }));
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "digesto", "q=becas");
+  });
+
+  it("un chip de tipo lleva al buscador filtrado por ese tipo, sin texto", async () => {
+    const { user } = mount("digesto-inicio");
+    await user.click(screen.getByRole("link", { name: "Resolución" }));
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "digesto", "tipo=Resoluci%C3%B3n");
+  });
+
+  it("entrar a una de las últimas publicadas abre su norma", async () => {
+    const { user } = mount("digesto-inicio");
+    const [reciente] = ultimasPublicadas(NORMAS, 1);
+    await user.click(screen.getByRole("link", { name: reciente!.titulo }));
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "norma", reciente!.id);
+  });
+
+  it("el buscador que recibe la búsqueda de la portada arranca con ella", () => {
+    mount("digesto", paramBusqueda({ tipo: "Resolución" }));
+    expect(screen.getByRole("textbox", { name: "Buscar normas" })).toHaveValue("");
+    expect(screen.getByRole("tab", { name: /^Resolución/ })).toHaveAttribute("aria-selected", "true");
+    const resoluciones = NORMAS.filter((n) => n.tipo === "Resolución").length;
+    expect(contador()).toHaveTextContent(contadorNormas(resoluciones));
+  });
+
+  it("el panel ofrece las tres pantallas con la activa marcada", () => {
+    mount("digesto-inicio");
+    expect(screen.getByRole("button", { name: "Portada" })).toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "Buscar normas" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("sin accesibilidad rota", async () => {
+    const { container } = mount("digesto-inicio");
     expect(await axe(container)).toHaveNoViolations();
   });
 });
