@@ -119,20 +119,30 @@ Con `control: 999px` + `surface: 18px` sale el look de digesto, verificado en im
 input, botones, badges y checkboxes pill, y la tabla modesta. Es además lo que hace
 digesto (`defaultRadius: md` = 8px en tarjetas, pill sólo en controles).
 
-- [ ] **T5 · radios en el contrato de tema** — `KapiCustomTheme` gana un campo hermano
-      `radii?`, **no** se mete radios en `KapiThemeColors` (el nombre miente). Toca
-      `themeDeriveLogic.ts` (tipo + `deriveTheme`), `themeColorsLogic.ts`
-      (`sanitize`/`merge`/`serialize`, que hoy descartan toda clave desconocida),
-      `useKapiTheme.ts` (persistencia en `kapi:customTheme`) y `publicApi.test.ts`.
-      Ruta: delegada.
-- [ ] **T6 · radios en el editor del demo** — controles de radio en `ThemeEditor.tsx` +
-      `themeEditorLogic.ts`, con sus defaults saliendo de `tokens` como ya hacen los
-      colores, y el JSON de export/import incluyéndolos. El informe de contraste no
-      aplica a radios.
-      Ruta: delegada (junto a T5).
-- [ ] **T7 · baselines y CHANGELOG** — `test:visual` dentro de la imagen fijada, medir
-      cada PNG que se mueva (delta y mediana, no aceptar a ojo) y la entrada del
-      CHANGELOG. Ruta: inline.
+- [x] **T5 · radios en el contrato de tema** — `KapiCustomTheme.radii?` + tipo
+      `KapiThemeRadii`, módulo nuevo `themeRadiiLogic.ts` (espejo de `themeColorsLogic.ts`),
+      `radii`/`setRadii` en `useKapiThemeState`, persistencia en la clave **nueva**
+      `kapi:radii` (así `kapi:customTheme` conserva su forma y no hace falta migración).
+      Ruta: delegada. Commit `c010b1d`, 349 líneas.
+      Medido con clics reales: con `control: Pastilla`, `.kapi-btn` 10 → **999px** y
+      `--kapi-radius-xl` **se queda en 14px** (el bug del círculo no reaparece); con
+      `squircle: Círculo`, `.kapi-fab-main` en **50%**; tras recargar, `--kapi-radius-md`
+      sigue en 999px desde `localStorage`.
+- [x] **T6 · radios en el editor del demo** — tarjeta «Radios del tema» con un
+      `KapiSegmented` por perilla (presets, no campo libre: el tema se arma en dos clics y
+      no se puede escribir un valor incoherente). Export/import anidan bajo `radii`, y un
+      JSON viejo sin esa clave sigue siendo válido. Ruta: delegada. Commit `27b9ad0`,
+      341 líneas.
+      Verificado: la tarjeta existe y renderiza a **y=939** en un scroller cuya captura
+      mide 800 de alto, o sea **abajo del fold** — por eso `test:visual` no mueve su
+      baseline. Las dos cosas confirmadas por separado, que es la diferencia entre «no
+      cambió» y «no está».
+- [x] **T7 · baselines y CHANGELOG** — `test:visual` corrido dos veces dentro de la
+      imagen fijada: **218 passed, cero baselines movidas** las dos veces. Eso NO es la
+      prueba de que nada cambió: modales y toasts están cerrados en las capturas y la
+      tarjeta nueva del editor quedó bajo el fold. Lo que sí se verificó fue abriendo cada
+      overlay y mirando el PNG. Entrada de CHANGELOG escrita, con el cambio de valor de
+      toast, modal y avatar declarado como ruptura visual. Ruta: inline.
 
 ## Criterios de aceptación
 
@@ -153,10 +163,39 @@ de ~400. División natural si hace falta, cada mitad entregable sola:
 
 ## Progreso
 
-- Diagnóstico medido y decisión de diseño tomada (2026-10-29). Rama
-  `feat/radios-tematizables` desde `main` en `7b41ae1`. Ninguna tarea cerrada todavía.
+Las siete tareas cerradas (2026-10-29). Rama `feat/radios-tematizables` desde `main` en
+`7b41ae1`, cinco commits:
+
+| commit | qué | líneas |
+|---|---|---|
+| `d5c82f7` | `--card-radius` de `KapiTable` sale del token | 3 |
+| `a126684` | los dos tokens de radio y sus siete reglas | 28 |
+| `e9e9f29` | este documento | 162 |
+| `c010b1d` | T5 · los radios en el contrato de tema | 349 |
+| `27b9ad0` | T6 · el editor arma los radios con presets | 341 |
+
+Gate: **tokens 3/25, access 5/40, ui 242/2545** (la base era ui 241/2483), prettier limpio
+en los tres. `test:visual`: 218 passed.
+
+### Corrección de un dato de `CLAUDE.md`
+
+Decía «los 361 tipos públicos son 350 con prefijo `Kapi`». Contados desde
+`PUBLIC_TYPE_NAMES`: son **370 = 359 `Kapi` + 11 `Use…`**. Venía con una deriva de 9
+porque el gate fija los **nombres**, no el número de la prosa. Corregido, y anotado ahí
+mismo que ese número no está gateado.
+
+## Entrega: pendiente de decisión
+
+883 líneas autoradas, sobre el presupuesto de ~400. El corte en tres sale limpio y cada
+slice queda bajo presupuesto, pero la cadena es **secuencial**: el contrato no compila sin
+los tokens, y el editor no compila sin el contrato.
+
+| slice | commits | líneas |
+|---|---|---|
+| A · tokens + documento | `d5c82f7`, `a126684`, `e9e9f29` | 193 |
+| B · contrato de tema | `c010b1d` | 349 |
+| C · editor del demo | `27b9ad0` | 341 |
 
 ## Próximo paso
 
-T1 + T2 delegados a un writer, con el contrato de medición: nada se marca hecho sin
-verlo en el navegador.
+Elegir entre un PR único con `size:exception` o la cadena de tres, y abrirlo.

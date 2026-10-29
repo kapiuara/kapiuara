@@ -2,7 +2,33 @@
 
 ## No publicado
 
+### Agregado
+
+- **Un tema personalizado puede fijar los radios.** `KapiCustomTheme` gana `radii?`, hermano de `colors`, con
+  el tipo nuevo `KapiThemeRadii`, y `useKapiThemeState` expone `radii` y `setRadii`. Son **tres perillas**, no
+  los doce radios sueltos: `control` (campos, botones, insignias, casillas), `surface` (tarjetas, tablas,
+  modales y avisos) y `squircle` (avatares y botones flotantes de lado fijo, en porcentaje: `50%` los vuelve
+  círculos). `deriveTheme` deriva la escala entera desde ellas, igual que ya deriva los tokens de color desde
+  diez valores base. Una perilla sin setear o con un valor inválido no emite nada y su tier se queda con el
+  tema base; `--kapi-radius-pill` nunca se deriva. Los radios se guardan en una clave nueva, `kapi:radii`, así
+  que un `kapi:customTheme` ya guardado sigue cargando sin migración.
+  Son dos tiers y no uno a propósito: `--kapi-radius-xl` y `--kapi-radius` los usan contenedores, no
+  controles, así que unos controles en pastilla **no** vuelven redondas las tarjetas ni las tablas.
+- **Dos tokens nuevos en `@kapiuara/tokens`** (145 → 147): `--kapi-radius-surface` (18px) para las superficies
+  flotantes y `--kapi-radius-squircle` (32%) para los controles cuadrados de lado fijo. Ninguno lleva override
+  oscuro, así que los 83 que cambian con el tema no se mueven.
+- El editor de temas del demo (`config/apariencia`) suma la tarjeta «Radios del tema», con un preset por
+  perilla, y los incluye en el JSON que exporta e importa bajo la clave `radii`. Un tema exportado antes, sin
+  esa clave, sigue siendo válido.
+
 ### Cambiado
+
+- **Siete radios que estaban hardcodeados ahora salen de un token, y tres de ellos cambian de valor.** El
+  toast pasa de 13 a 18px, el modal y el panel lateral del modal con desglose de 20 a 18px, y el avatar de
+  `KapiPersonHeader` de 15 a 16px. La caja de carga, el botón flotante y sus acciones no se mueven. Eran
+  cuatro valores distintos (20/20/18/13) para el mismo tier sin ninguna razón; unificarlos es lo que permite
+  que un tema los cambie de una. Las filas en modo card de `KapiTable` siguen en 14px, pero ahora derivan de
+  `--kapi-radius-xl` en vez de declararlo.
 
 - **El pie de paginación de `KapiPagination` y de `KapiTable` suma dos botones: «Primera página» y «Última
   página».** Se ven por defecto, así que **cambia lo que se dibuja en toda tabla con `pagination` y en todo
