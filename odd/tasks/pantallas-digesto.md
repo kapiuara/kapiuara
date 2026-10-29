@@ -61,6 +61,8 @@ real.
 - [x] T5 — Enganche al catálogo y al `renderScreen`.
 - [x] T6 — Tests DOM de las dos pantallas, con `axe`.
 - [x] T7 — Verificación en Chromium, gate completo y baselines.
+- [x] T8 — Pantalla de portada: buscador solo, ejemplos de búsqueda, chips de tipo y últimas
+      publicadas, con su baseline.
 
 ## Ruta y delegación
 
@@ -81,10 +83,23 @@ del coordinador.
   Generadas dentro de la imagen fijada → **227 verdes**. Ninguna captura existente se movió.
 - T7 — el **gate de contraste** (axe en Chromium real) pasa en las dos pantallas, en los dos temas.
 - T7 — CI en verde en las tres ramas de la cadena, `check` y `visual`.
+- T8 — portada (`99583fe`): `ultimasPublicadas`, `ejemplosDeBusqueda`, `paramBusqueda` y
+  `busquedaDeParam` en `digestoLogic.ts`, con sus tests; la ruta `#/pantallas/digesto-inicio`.
+- T8 — **bug encontrado mirando la captura, no el código**: la cita pisaba el título. El track
+  estaba fijado en `150px` y el `<code>` va en `nowrap`, así que la cita más larga (173px medidos
+  con `scrollWidth`) pintaba 23px fuera de su caja y entraba 7px dentro del título. Con
+  `max-content` la caja pasa a 173,1px ≥ 173px de texto y el hueco de 16px vuelve a existir.
+  Arreglado en `b641d64`, que además le da aire arriba a la portada.
+- T8 — `CI=true pnpm --filter @kapiuara/ui check` verde en esta rama sola: **245 archivos / 2676
+  tests**.
+- T8 — `test:visual`: **229 verdes y una sola roja**, la portada por no tener baseline. Ninguna
+  existente se movió. Generada dentro de la imagen fijada (`930×800`, o sea que la lista de
+  últimas publicadas entra en la captura) → **230 verdes**, `cfb0fd2`.
 
 ## Estrategia de entrega
 
-`ask-on-risk`, cadena `stacked-to-main`. 3028 líneas autoradas, muy por encima de las ~400. Pasada
-de corte: buscador / visor da **2467 / 589**, porque los datos y la lógica son compartidos y el
-buscador no funciona sin ellos. No hay corte cohesivo que entre en presupuesto, así que va entero
-con `size:exception` declarado. De las 3028, **1601 son tests (746), datos (372) y CSS (483)**.
+`ask-on-risk`, cadena `stacked-to-main`. **3571 líneas autoradas**, muy por encima de las ~400.
+Pasada de corte: buscador / visor da **2467 / 589**, porque los datos y la lógica son compartidos y
+el buscador no funciona sin ellos. No hay corte cohesivo que entre en presupuesto, así que va
+entero con `size:exception` declarado. El hook `useWheelZoom`, que sí era separable porque es la
+única superficie pública del lote, salió a su propia rama (`feat/hook-zoom-rueda`, apilada encima).
