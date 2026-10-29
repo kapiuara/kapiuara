@@ -80,7 +80,10 @@ export const TableBulkDemo = () => {
           onSelectedIdsChange={(ids) => setSelected(ids as number[])}
           bulkActions={({ ids, clear }) => (
             <>
+              {/* `size="sm"` en las tres acciones: la barra es densa y su botón "Limpiar" ya es
+                  `sm`, así que un control en el tamaño por defecto queda 8px más alto que el resto. */}
               <KapiButton
+                size="sm"
                 onClick={() => {
                   window.alert(`Exportar ${ids.length} filas: ${ids.join(", ")}`);
                   clear();
@@ -103,6 +106,7 @@ export const TableBulkDemo = () => {
                 aria-label="Carrera destino de la selección"
               />
               <KapiButton
+                size="sm"
                 variant="danger"
                 onClick={() => {
                   window.alert(`Eliminar ${ids.length} filas: ${ids.join(", ")}`);
