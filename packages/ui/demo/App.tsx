@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import {
   KapiAccountMenu,
+  KapiCheckbox,
   KapiContextSlot,
   KapiDialogHost,
   KapiPanelHint,
@@ -108,17 +109,19 @@ export const App = () => {
   ) : undefined;
 
   const railToggle = (
-    <label className="demo-switch">
-      <input type="checkbox" checked={withRail} onChange={(e) => setWithRail(e.target.checked)} />
-      Rail (desmarcá para ver el shell sin rail)
-    </label>
+    <KapiCheckbox
+      checked={withRail}
+      onChange={(e) => setWithRail(e.target.checked)}
+      label="Rail (desmarcá para ver el shell sin rail)"
+    />
   );
 
   const panelRightToggle = (
-    <label className="demo-switch">
-      <input type="checkbox" checked={withPanelRight} onChange={(e) => setWithPanelRight(e.target.checked)} />
-      Panel derecho (monta un segundo panel del otro lado)
-    </label>
+    <KapiCheckbox
+      checked={withPanelRight}
+      onChange={(e) => setWithPanelRight(e.target.checked)}
+      label="Panel derecho (monta un segundo panel del otro lado)"
+    />
   );
 
   const activeScreen = route.section || "personas";
