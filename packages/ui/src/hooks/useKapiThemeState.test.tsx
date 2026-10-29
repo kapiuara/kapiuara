@@ -182,6 +182,38 @@ describe("useKapiThemeState customTheme", () => {
   });
 });
 
+describe("useKapiThemeState radii", () => {
+  it("empieza vacío y no toca la clave de customTheme", () => {
+    const probe = mountProbe();
+    expect(probe.seen[probe.seen.length - 1]!.radii).toEqual({});
+    act(() => probe.seen[probe.seen.length - 1]!.setRadii({ control: "999px", squircle: "50%" }));
+    expect(JSON.parse(localStorage.getItem("kapi:radii")!)).toEqual({ control: "999px", squircle: "50%" });
+    expect(localStorage.getItem("kapi:customTheme")).toBe("");
+    probe.unmount();
+    const again = mountProbe();
+    expect(again.seen[again.seen.length - 1]!.radii).toEqual({ control: "999px", squircle: "50%" });
+    again.unmount();
+  });
+
+  it("setRadii descarta lo inválido y null lo borra", () => {
+    const probe = mountProbe();
+    act(() => probe.seen[probe.seen.length - 1]!.setRadii({ control: "10", surface: "18px" }));
+    expect(probe.seen[probe.seen.length - 1]!.radii).toEqual({ surface: "18px" });
+    act(() => probe.seen[probe.seen.length - 1]!.setRadii(null));
+    expect(probe.seen[probe.seen.length - 1]!.radii).toEqual({});
+    expect(localStorage.getItem("kapi:radii")).toBe("");
+    probe.unmount();
+  });
+
+  it("un kapi:customTheme viejo sigue cargando igual", () => {
+    localStorage.setItem("kapi:customTheme", JSON.stringify({ primary: "#0f766e" }));
+    const probe = mountProbe();
+    expect(probe.seen[probe.seen.length - 1]!.customTheme).toEqual({ primary: "#0f766e" });
+    expect(probe.seen[probe.seen.length - 1]!.radii).toEqual({});
+    probe.unmount();
+  });
+});
+
 describe("useKapiThemeState fontChosen", () => {
   it("no escribe kapi:font al montar y fontChosen es false", () => {
     const probe = mountProbe();
