@@ -7,7 +7,9 @@
 //  - the twelve tokens `tokens.css` already derives from `--kapi-primary` with `color-mix()`
 //    (`-primary-ink`, `-primary-soft`, `-primary-bg`, `-primary-border`, five tinted shadows and
 //    three focus rings): overriding `--kapi-primary` inline recolors them for free;
-//  - shadows, z-index, radii, spacing and typography: they come from the base theme, already tuned.
+//  - shadows, z-index, spacing and typography: they come from the base theme, already tuned.
+// Radii are different: the base theme supplies them, but a theme may set up to three knobs
+// (`radii.control`, `radii.surface`, `radii.squircle`) that derive the whole scale (see `deriveRadii`).
 //
 // It does NOT reproduce the repo's own light theme. That one is hand-tuned (the ink ramp drifts in
 // hue and its band is narrow by design); `deriveTheme` aims at "coherent and readable", not at
@@ -46,12 +48,73 @@ export type KapiThemeColors = {
   font?: string | undefined;
 };
 
+/** The radius knobs a custom theme sets; each one derives a tier of the radius scale. */
+export type KapiThemeRadii = {
+  /** Anchor of the control tier, a px length (`10px`): xs, inner, sm, ctl-sm, md and group (`--kapi-radius-md`). */
+  control?: string | undefined;
+  /** Anchor of the surface tier, a px length (`18px`): lg, xl, the card radius and surfaces (`--kapi-radius-surface`). */
+  surface?: string | undefined;
+  /** Corner of square fixed-size controls, a percentage or px length, passed as-is (`--kapi-radius-squircle`). */
+  squircle?: string | undefined;
+};
+
 /** A user theme: which built-in theme it stands on, and the base values it overrides. */
 export type KapiCustomTheme = {
   /** The built-in theme that supplies everything not derived, and the defaults for unset colors. */
   base: "light" | "dark";
   /** The base values; an unset or unparseable color falls back to the base theme's own. */
   colors: KapiThemeColors;
+  /** The radius knobs; an unset or invalid one leaves its whole tier at the base theme's values. */
+  radii?: KapiThemeRadii | undefined;
+};
+
+/** A px length such as `10px` or `999px`: what the `control` and `surface` knobs accept. */
+export const RADIUS_PX_PATTERN = /^\d+(\.\d+)?px$/;
+/** A px length or a percentage such as `32%`: what the `squircle` knob accepts. */
+export const RADIUS_SHAPE_PATTERN = /^\d+(\.\d+)?(px|%)$/;
+
+/* Each step as a multiple of its tier's anchor (`md` = 10px for controls, `surface` = 18px). */
+const CONTROL_RADII = {
+  "--kapi-radius-xs": 0.6,
+  "--kapi-radius-inner": 0.7,
+  "--kapi-radius-sm": 0.8,
+  "--kapi-radius-ctl-sm": 0.9,
+  "--kapi-radius-md": 1,
+  "--kapi-radius-group": 1.1
+} as const satisfies Partial<Record<KapiTokenName, number>>;
+const SURFACE_RADII = {
+  "--kapi-radius-lg": 12 / 18,
+  "--kapi-radius-xl": 14 / 18,
+  "--kapi-radius": 16 / 18,
+  "--kapi-radius-surface": 1
+} as const satisfies Partial<Record<KapiTokenName, number>>;
+
+/** `ratio × anchor`, clamped to 999px (the pill), one decimal at most and no useless `.0`. */
+const scaleRadius = (anchor: number, ratio: number): string =>
+  `${Math.min(999, Math.round(anchor * ratio * 10) / 10)}px`;
+
+/**
+ * The radius tokens a theme's knobs derive. Two tiers on purpose: controls and surfaces scale
+ * apart, because a pill control (`999px`) must not turn cards and tables into circles. A knob that
+ * is unset or invalid emits nothing, so its tier keeps the base theme's values. `--kapi-radius-pill`
+ * is never derived.
+ */
+const deriveRadii = (radii: KapiThemeRadii): Partial<Record<KapiTokenName, string>> => {
+  const out: Partial<Record<KapiTokenName, string>> = {};
+  const tiers: [string | undefined, Record<string, number>][] = [
+    [radii.control, CONTROL_RADII],
+    [radii.surface, SURFACE_RADII]
+  ];
+  for (const [value, steps] of tiers) {
+    const text = value?.trim();
+    if (!text || !RADIUS_PX_PATTERN.test(text)) continue;
+    const anchor = parseFloat(text);
+    for (const [name, ratio] of Object.entries(steps))
+      out[name as KapiTokenName] = scaleRadius(anchor, ratio);
+  }
+  const squircle = radii.squircle?.trim();
+  if (squircle && RADIUS_SHAPE_PATTERN.test(squircle)) out["--kapi-radius-squircle"] = squircle;
+  return out;
 };
 
 type ColorKey = Exclude<keyof KapiThemeColors, "font">;
@@ -161,6 +224,7 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<KapiTokenNam
   }
   const font = theme.colors.font?.trim();
   if (font) out["--kapi-font"] = font;
+  if (theme.radii) Object.assign(out, deriveRadii(theme.radii));
 
   const { bg, card, line, ink } = color;
   const hex = (c: KapiRgbColor): string => formatHex(c);

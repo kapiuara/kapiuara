@@ -69,6 +69,8 @@ export type KapiTokenName =
   | "--kapi-radius-lg"
   | "--kapi-radius-xl"
   | "--kapi-radius-pill"
+  | "--kapi-radius-surface"
+  | "--kapi-radius-squircle"
   | "--kapi-space-1"
   | "--kapi-space-2"
   | "--kapi-space-3"
@@ -236,6 +238,10 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-radius-lg": "12px",
   "--kapi-radius-xl": "14px",
   "--kapi-radius-pill": "999px",
+  /** Radio de las superficies flotantes (modal, toast, caja de carga): un tier aparte de la escala de controles. */
+  "--kapi-radius-surface": "18px",
+  /** Forma de los controles cuadrados de tamaño fijo: en porcentaje escala con el control; un tema puede llevarlo a 50% para volverlos círculos. */
+  "--kapi-radius-squircle": "32%",
   /** Escala de espaciado (padding, margin, gap) sobre una unidad de 2px: --kapi-space-N = N × 2px. Los valores impares (1, 3, 5, 7, 9, 11, 13…) quedan crudos a propósito: compensan bordes de 1px o son ajustes ópticos fuera de la grilla. */
   "--kapi-space-1": "2px",
   "--kapi-space-2": "4px",

@@ -232,7 +232,8 @@
 .kapi {
   .kapi-table2--card {
     --card-gap: 8px;
-    --card-radius: 14px;
+    /* 14px, el valor de `--kapi-radius-xl`: así un tema que cambie la escala lo arrastra. */
+    --card-radius: var(--kapi-radius-xl);
   }
   .kapi-table2--card thead th {
     padding: var(--kapi-space-5) var(--kapi-space-9) var(--kapi-space-6);
