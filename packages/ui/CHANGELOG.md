@@ -2,6 +2,20 @@
 
 ## No publicado
 
+### Agregado
+
+- **`KapiContextSlot` se puede redimensionar: `resizable`, `minWidth` (200), `maxWidth` (420) y el ancho como
+  estado `width` / `defaultWidth` / `onWidthChange(width)`.** Reusa la misma lógica que `KapiContextPanel`
+  (separador con `role="separator"`, flechas con paso de 16px). El separador solo aparece en desktop y con el
+  panel desplegado; el drawer móvil no cambia. El ancho base (258px) sale ahora de una sola variable
+  (`--kapi-ctxslot-w`), y la label nueva `resize` de la clave `contextSlot` nombra el separador (con un
+  `KapiLocaleProvider` en otro idioma hay que sumarla, o se ve en español).
+- **`KapiContextSlot` suma `collapsedMode="none"`: plegado no queda nada** (ni tira de 44px ni botón de
+  reabrir; ancho y borde en 0). Los valores describen qué queda al plegar: `hidden` deja el botón, `mini` la
+  tira, `none` nada. **Con `none` y `open` sin controlar el panel no se puede volver a abrir**: exige `open` +
+  `onOpenChange` y un gesto propio del consumidor (el demo del panel derecho usa su botón «Mostrar resumen»).
+  En móvil el drawer no cambia. `KapiContextPanel` no lo acepta.
+
 ### Cambiado
 
 - **El modal con `growFrom` arranca la animación en `scale(0.88)` y no en `scale(0.35)`**, así que el gesto

@@ -616,6 +616,48 @@
     transition: none;
     user-select: none;
   }
+  /* KapiContextSlot resizable: el slot recorta (overflow), así que el separador va DENTRO del borde interno. */
+  .kapi-ctxslot__resize {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 10px;
+    z-index: 3;
+    cursor: col-resize;
+    touch-action: none;
+    outline: none;
+  }
+  .kapi-ctxslot--right > .kapi-ctxslot__resize {
+    right: auto;
+    left: 0;
+  }
+  .kapi-ctxslot__resize::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 3px;
+    width: 4px;
+    height: 40px;
+    margin-top: -20px;
+    border-radius: 2px;
+    background: var(--kapi-divider);
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-ctxslot__resize:hover::after,
+  .kapi-ctxslot__resize:focus-visible::after,
+  .kapi-ctxslot.is-resizing > .kapi-ctxslot__resize::after {
+    opacity: 1;
+  }
+  .kapi-ctxslot__resize:focus-visible::after {
+    background: currentColor;
+  }
+  /* Arrastrando, el ancho sigue al puntero 1:1: sin la animación de width del slot. */
+  .kapi-ctxslot.is-resizing {
+    transition: none;
+    user-select: none;
+  }
   @media (prefers-reduced-motion: reduce) {
     .kapi-paneltoggle {
       transition: none;
