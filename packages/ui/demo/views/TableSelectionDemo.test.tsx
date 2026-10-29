@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { act, screen, within } from "@testing-library/react";
 import { renderKapi } from "../../src/test/renderKapi";
 import { TableSelectionDemo } from "./TableSelectionDemo";
 
@@ -50,5 +50,69 @@ describe("TableSelectionDemo", () => {
     expect(c.getByRole("checkbox", { name: "Seleccionar todo" })).toBeChecked();
     await user.click(c.getByRole("button", { name: "Deshacer" }));
     expect(c.getByText("5 seleccionadas")).toBeInTheDocument();
+  });
+
+  it("la condición remota arranca pendiente, sin número, y el número llega después", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { user } = renderKapi(<TableSelectionDemo />);
+      const c = within(card("Condición que resuelve el servidor"));
+      await user.click(c.getByRole("button", { name: "Seleccionar por condición" }));
+      // El número todavía no llegó: el ítem va deshabilitado, cargando y sin contador.
+      const pending = screen.getByRole("menuitem", { name: /Todas las inscriptas/ });
+      expect(pending).toHaveAttribute("aria-disabled", "true");
+      expect(pending).not.toHaveTextContent("(");
+      expect(pending.querySelector(".kapi-table-spin")).not.toBeNull();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1200);
+      });
+      expect(screen.getByRole("menuitem", { name: "Todas las inscriptas (1240)" })).not.toHaveAttribute(
+        "aria-disabled",
+        "true"
+      );
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("«Volver a pedir el total» deja el ítem pendiente otra vez", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { user } = renderKapi(<TableSelectionDemo />);
+      const c = within(card("Condición que resuelve el servidor"));
+      const again = c.getByRole("button", { name: "Volver a pedir el total" });
+      expect(again).toBeDisabled();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1200);
+      });
+      expect(again).toBeEnabled();
+      await user.click(again);
+      expect(again).toBeDisabled();
+      await user.click(c.getByRole("button", { name: "Seleccionar por condición" }));
+      expect(screen.getByRole("menuitem", { name: /Todas las inscriptas/ })).toHaveAttribute(
+        "aria-disabled",
+        "true"
+      );
+      expect(screen.queryByRole("menuitem", { name: /1240/ })).toBeNull();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("elegir la condición remota ya resuelta avisa y no toca la selección", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      const { user } = renderKapi(<TableSelectionDemo />);
+      const c = within(card("Condición que resuelve el servidor"));
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1200);
+      });
+      await user.click(c.getByRole("button", { name: "Seleccionar por condición" }));
+      await user.click(screen.getByRole("menuitem", { name: "Todas las inscriptas (1240)" }));
+      expect(c.getByText("Resuelta en el servidor: 1240 seleccionadas")).toBeInTheDocument();
+      expect(c.queryAllByRole("checkbox", { checked: true })).toHaveLength(0);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

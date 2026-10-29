@@ -901,9 +901,11 @@
   /* ---------- Panel contextual del rail (plegable) ---------- */
   /* Slot del panel contextual: colapso de ancho suave (plegar/desplegar real) */
   .kapi-ctxslot {
+    /* Ancho del panel: única fuente para el slot y su interior. KapiContextSlot lo pisa en línea al redimensionar. */
+    --kapi-ctxslot-w: 258px;
     position: relative;
     flex: none;
-    width: 258px;
+    width: var(--kapi-ctxslot-w);
     overflow: hidden;
     background: var(--kapi-card);
     border-right: 1px solid var(--kapi-line);
@@ -912,8 +914,20 @@
   .kapi-ctxslot.is-collapsed {
     width: 44px;
   }
+  /* collapsedMode="none": plegado no queda nada. El borde también va a 0, o el slot ocuparía 1px. */
+  .kapi-ctxslot.is-collapsed.is-gone {
+    width: 0;
+    border-width: 0;
+  }
+  /* `opacity: 0` NO saca nada del orden de tabulación: con el panel en 0px de ancho, sus controles
+     seguían recibiendo foco (medido en Chromium: 2 de 2 lo recibían, y el tabulador caía en botones
+     invisibles). `visibility: hidden` sí los saca, que es lo que ya hace el drawer móvil. Va en el
+     interior y no en el slot para no pelearse con la transición de ancho del propio slot. */
+  .kapi-ctxslot.is-collapsed.is-gone .kapi-ctxslot__inner {
+    visibility: hidden;
+  }
   .kapi-ctxslot__inner {
-    width: 258px;
+    width: var(--kapi-ctxslot-w);
     height: 100%;
     transition: opacity var(--kapi-dur-fast) ease;
   }
@@ -955,6 +969,10 @@
     border-left: 1px solid var(--kapi-line);
   }
 
+  /* Dentro del slot el panel llena el interior, que ya lleva el ancho; suelto conserva sus 258px. */
+  .kapi-ctxslot__inner > .kapi-ctxpanel {
+    width: 100%;
+  }
   .kapi-ctxpanel {
     width: 258px;
     flex: none;
@@ -3310,10 +3328,17 @@
     opacity: 1;
   }
 }
+/* El `from` arranca CERCA del tamaño final, no en un 35%: escalar el card escala también su
+   texto, y al 35% es un borrón ilegible estirándose durante la primera mitad del gesto. Medido
+   frame por frame en Chromium, el problema no eran los frames (cero perdidos, gaps de 16,7ms
+   clavados) sino el recorrido: el scrim termina a los ~170ms (`kapi-fade` usa --kapi-dur-fast) y el
+   card seguía otros ~130ms reptando de 0,917 a 1,0, que la curva de ease estira al final. Con 0,88
+   ese reptar queda en 0,98→1,0, imperceptible. `kapi-pop`, la animación estándar del sistema,
+   arranca en 0,96: 0,35 era el outlier del repo. */
 @keyframes kapi-origin-pop {
   from {
     opacity: 0;
-    transform: scale(0.35);
+    transform: scale(0.88);
   }
   to {
     opacity: 1;
