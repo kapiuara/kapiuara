@@ -8,7 +8,8 @@ import {
   parseColor,
   type KapiFontKey,
   type KapiThemeColors,
-  type KapiThemeContrastFailure
+  type KapiThemeContrastFailure,
+  type KapiThemeRadii
 } from "@kapiuara/ui";
 
 /** The nine color controls of the editor, in display order. */
@@ -47,6 +48,78 @@ export const defaultColors = (theme: "light" | "dark"): Record<ColorKey, string>
   return out;
 };
 
+/* ----------------------------------------------------------------------------- radii ---- */
+
+export type RadiusKey = keyof KapiThemeRadii;
+
+/** One preset of a radius knob: the value it writes and the name it shows. */
+export type RadiusPreset = { value: string; label: string };
+
+/**
+ * The three radius knobs, with the presets that make a theme a two-click job. Not free text on
+ * purpose: the knobs derive a whole scale, and a preset is a value that is known to look coherent.
+ */
+export const RADIUS_FIELDS = [
+  {
+    key: "control",
+    label: "Controles",
+    help: "Campos, botones, insignias y casillas.",
+    presets: [
+      { value: "0px", label: "Recto" },
+      { value: "6px", label: "Suave" },
+      { value: "10px", label: "Normal" },
+      { value: "16px", label: "Redondeado" },
+      { value: "999px", label: "Pastilla" }
+    ]
+  },
+  {
+    key: "surface",
+    label: "Superficies",
+    help: "Tarjetas, tablas, modales y avisos.",
+    presets: [
+      { value: "0px", label: "Recto" },
+      { value: "10px", label: "Suave" },
+      { value: "18px", label: "Normal" },
+      { value: "28px", label: "Muy redondeado" }
+    ]
+  },
+  {
+    key: "squircle",
+    label: "Cuadrados",
+    help: "Avatares y botones flotantes de lado fijo.",
+    presets: [
+      { value: "0%", label: "Cuadrado" },
+      { value: "32%", label: "Squircle" },
+      { value: "50%", label: "Círculo" }
+    ]
+  }
+] as const satisfies readonly {
+  key: RadiusKey;
+  label: string;
+  help: string;
+  presets: readonly RadiusPreset[];
+}[];
+
+/* The same shapes the theme accepts: `control`/`surface` a px length, `squircle` px or percentage. */
+const RADIUS_PATTERNS: Record<RadiusKey, RegExp> = {
+  control: /^\d+(\.\d+)?px$/,
+  surface: /^\d+(\.\d+)?px$/,
+  squircle: /^\d+(\.\d+)?(px|%)$/
+};
+
+/** What the repo's own theme paints for each knob (what an unset control shows). */
+export const defaultRadii = (): Record<RadiusKey, string> => ({
+  control: tokens["--kapi-radius-md"],
+  surface: tokens["--kapi-radius-surface"],
+  squircle: tokens["--kapi-radius-squircle"]
+});
+
+/** The preset a value corresponds to, or `undefined` when it matches none (e.g. typed in the JSON). */
+export const radiusPreset = (key: RadiusKey, value: string | undefined): RadiusPreset | undefined => {
+  const field = RADIUS_FIELDS.find((f) => f.key === key);
+  return (field?.presets as readonly RadiusPreset[] | undefined)?.find((p) => p.value === value?.trim());
+};
+
 /** `#rrggbb` for an `<input type="color">`, which accepts nothing else; `fallback` if unparseable. */
 export const toInputHex = (value: string | undefined, fallback: string): string => {
   const parsed = value ? parseColor(value) : null;
@@ -55,14 +128,27 @@ export const toInputHex = (value: string | undefined, fallback: string): string 
 
 /* ---------------------------------------------------------------- JSON export / import ---- */
 
-/** The JSON of a theme: the colors set so far, plus the font only when the person chose one. */
-export const serializeTheme = (colors: KapiThemeColors, font: KapiFontKey | null): string => {
-  const out: Record<string, string> = {};
+/**
+ * The JSON of a theme: the colors set so far, the font only when the person chose one, and the
+ * radius knobs nested under `radii` only when at least one is set.
+ */
+export const serializeTheme = (
+  colors: KapiThemeColors,
+  font: KapiFontKey | null,
+  radii: KapiThemeRadii = {}
+): string => {
+  const out: Record<string, unknown> = {};
   for (const key of COLOR_KEYS) {
     const value = colors[key];
     if (value) out[key] = value;
   }
   if (font) out.font = font;
+  const knobs: KapiThemeRadii = {};
+  for (const field of RADIUS_FIELDS) {
+    const value = radii[field.key];
+    if (value) knobs[field.key] = value;
+  }
+  if (Object.keys(knobs).length) out.radii = knobs;
   return JSON.stringify(out, null, 2);
 };
 
@@ -73,6 +159,8 @@ export type ParsedTheme =
       colors: Partial<Record<ColorKey, string>>;
       /** A font key, kept apart from the colors on purpose (see ThemeEditor.tsx). */
       font: KapiFontKey | null;
+      /** The radius knobs under `radii`; `{}` when the file has none (older files stay valid). */
+      radii: KapiThemeRadii;
       /** Keys the file carried that the editor doesn't know; dropped. */
       ignored: string[];
     }
@@ -92,6 +180,7 @@ export const parseThemeJson = (text: string): ParsedTheme => {
   const record = data as Record<string, unknown>;
   const colors: Partial<Record<ColorKey, string>> = {};
   let font: KapiFontKey | null = null;
+  const radii: KapiThemeRadii = {};
   const ignored: string[] = [];
   for (const [key, value] of Object.entries(record)) {
     if (key === "font") {
@@ -99,6 +188,21 @@ export const parseThemeJson = (text: string): ParsedTheme => {
         return { ok: false, error: "La tipografía debe ser «nunito», «roboto» o «system»." };
       }
       font = value;
+    } else if (key === "radii") {
+      if (typeof value !== "object" || value === null || Array.isArray(value)) {
+        return { ok: false, error: "Los radios deben ser un objeto con «control», «surface» o «squircle»." };
+      }
+      for (const [knob, raw] of Object.entries(value)) {
+        const pattern = (RADIUS_PATTERNS as Partial<Record<string, RegExp>>)[knob];
+        if (!pattern) {
+          ignored.push(`radii.${knob}`);
+        } else if (typeof raw !== "string" || !pattern.test(raw.trim())) {
+          const hint = knob === "squircle" ? "usa un porcentaje o px, como 32% o 12px" : "usa px, como 10px";
+          return { ok: false, error: `El valor de «radii.${knob}» no es una longitud válida (${hint}).` };
+        } else {
+          radii[knob as RadiusKey] = raw.trim();
+        }
+      }
     } else if ((COLOR_KEYS as readonly string[]).includes(key)) {
       const parsed = typeof value === "string" ? parseColor(value) : null;
       if (!parsed) return { ok: false, error: `El valor de «${key}» no es un color (usa #rrggbb).` };
@@ -107,7 +211,7 @@ export const parseThemeJson = (text: string): ParsedTheme => {
       ignored.push(key);
     }
   }
-  return { ok: true, colors, font, ignored };
+  return { ok: true, colors, font, radii, ignored };
 };
 
 /* --------------------------------------------------------------------- contrast report ---- */
