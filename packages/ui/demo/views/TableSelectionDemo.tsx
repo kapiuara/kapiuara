@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import {
   KapiTable,
@@ -52,12 +52,40 @@ const PRESETS: KapiTableSelectionPreset<Person>[] = [
 
 const PAGE_SIZE = 5;
 
+/* El «servidor» del demo: contesta siempre lo mismo (sin azar ni reloj) tras una espera fija. */
+const SERVER_TOTAL = 1240;
+const SERVER_DELAY_MS = 1200;
+
 export const TableSelectionDemo = () => {
   const [selected, setSelected] = useState<number[]>([]);
   const [page, setPage] = useState(1);
   const [pageSelected, setPageSelected] = useState<number[]>([]);
   /* «Todas» es un modo del consumidor: no es una lista de ids, y selectedIds no lo refleja. */
   const [allSelected, setAllSelected] = useState(false);
+  /* Condición remota: el número lo da el «servidor» y resolverla también es del consumidor. */
+  const [serverTotal, setServerTotal] = useState<number | null>(null);
+  const [resolved, setResolved] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /* El contador llega con retraso: mientras `serverTotal` es null el ítem va `pending` (sin número). */
+  const requestTotal = useCallback(() => {
+    clearTimeout(timer.current);
+    setServerTotal(null);
+    timer.current = setTimeout(() => setServerTotal(SERVER_TOTAL), SERVER_DELAY_MS);
+  }, []);
+  useEffect(() => {
+    requestTotal();
+    return () => clearTimeout(timer.current);
+  }, [requestTotal]);
+  const remotePresets: KapiTableSelectionPreset<Person>[] = [
+    ...PRESETS,
+    {
+      id: "servidor",
+      label: "Todas las inscriptas",
+      count: serverTotal ?? 0,
+      pending: serverTotal === null,
+      onSelect: () => setResolved(true)
+    }
+  ];
   return (
     <DemoPage
       title="Selección por rango y por condición"
@@ -77,6 +105,30 @@ export const TableSelectionDemo = () => {
           selectionPresets={PRESETS}
           selectedIds={selected}
           onSelectedIdsChange={(ids) => setSelected(ids as number[])}
+        />
+      </DemoCard>
+      <DemoCard title="Condición que resuelve el servidor">
+        <p className="kapi-muted">
+          El número de «Todas las inscriptas» ({SERVER_TOTAL}) no sale de las {ROWS.length} filas de la tabla,
+          así que pedirlo y resolverlo es de esta vista. Mientras el número no llegó, el ítem va en{" "}
+          <code className="kapi-code">pending</code>: deshabilitado, cargando y sin contador. Sólo se ve con
+          el menú abierto, porque elegir un ítem lo cierra. Al llegar el número, elegirlo llama a{" "}
+          <code className="kapi-code">onSelect</code> y no toca <code className="kapi-code">selectedIds</code>
+          .
+        </p>
+        <div className="kapi-row" style={{ alignItems: "center", gap: 12 }}>
+          <KapiButton onClick={requestTotal} disabled={serverTotal === null}>
+            Volver a pedir el total
+          </KapiButton>
+          {resolved && <strong>Resuelta en el servidor: {SERVER_TOTAL} seleccionadas</strong>}
+        </div>
+        <KapiTable
+          columns={COLUMNS}
+          rows={ROWS}
+          selectable
+          selectionPresets={remotePresets}
+          selectedIds={[]}
+          onSelectedIdsChange={() => setResolved(false)}
         />
       </DemoCard>
       <DemoCard title="Seleccionar todo el dataset">

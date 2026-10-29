@@ -166,8 +166,10 @@ Ruta elegida: **delegada** — T1-T6 tocan 2+ archivos no triviales (disparador 
 
 - **Contador por condición** en el menú ("Presentada (12)"): útil, pero necesita formateo y
   decidir si el número cuenta lo filtrado o el dataset. Queda aparte.
-- **Seleccionar todo el dataset** (no sólo lo que la tabla conoce): rompe el contrato de
-  `selectedIds`, que no puede representar "todos" sin tener los ids. Sigue pendiente.
+- **Seleccionar todo el dataset** (no sólo lo que la tabla conoce): HECHO en el PR #105 con la
+  prop `dataset` (`KapiTableDataset`). `selectedIds` sigue sin poder representar "todos", así que
+  "todas" es un modo del consumidor. El contador remoto por condición entró después, por
+  `count`/`onSelect` (y `pending`) en `selectionPresets`.
 - El resto de la lista diferida vive en `odd/tasks/demo-usa-el-design-system.md`.
 
 ## Evidencia

@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { KapiTable, type KapiTableColumn } from "./data/KapiTable";
+import { KapiTable, type KapiTableColumn, type KapiTableSelectionPreset } from "./data/KapiTable";
 import { KapiAnnotation } from "./display/KapiAnnotation";
 import { KapiProgress } from "./feedback/KapiProgress";
 import { KapiAutocomplete } from "./inputs/KapiAutocomplete";
@@ -165,6 +165,35 @@ describe("KapiTable: clave de columna y renombres", () => {
       </>
     );
     expect(el).toBeTruthy();
+  });
+
+  it("selectionPresets: una condición es local (`match`) o remota (`count` + `onSelect`), nunca mezcla", () => {
+    const columns: KapiTableColumn<Row>[] = [{ key: "name", label: "Nombre" }];
+    const local: KapiTableSelectionPreset<Row> = { id: "l", label: "L", match: (r) => r.id > 0 };
+    const remote: KapiTableSelectionPreset<Row> = { id: "r", label: "R", count: 10, onSelect: () => {} };
+    // @ts-expect-error `match` y `count` juntos: una condición no puede ser local y remota a la vez.
+    const both: KapiTableSelectionPreset<Row> = {
+      id: "b",
+      label: "B",
+      match: () => true,
+      count: 1,
+      onSelect: () => {}
+    };
+    // @ts-expect-error `count` sin `onSelect`: un número del servidor no se resuelve con las filas locales.
+    const noSelect: KapiTableSelectionPreset<Row> = { id: "c", label: "C", count: 1 };
+    // @ts-expect-error `onSelect` sin `count`: falta el número que el menú muestra.
+    const noCount: KapiTableSelectionPreset<Row> = { id: "d", label: "D", onSelect: () => {} };
+    // @ts-expect-error `match` con `onSelect`: la forma local no resuelve por callback.
+    const matchSelect: KapiTableSelectionPreset<Row> = {
+      id: "e",
+      label: "E",
+      match: () => true,
+      onSelect: () => {}
+    };
+    // @ts-expect-error ni `match` ni `count`: no es ninguna de las dos formas.
+    const neither: KapiTableSelectionPreset<Row> = { id: "f", label: "F" };
+    const el = <KapiTable columns={columns} rows={rows} selectable selectionPresets={[local, remote]} />;
+    expect([el, both, noSelect, noCount, matchSelect, neither]).toBeTruthy();
   });
 
   it("rechaza una clave con error de tipeo sin `render` y valores no primitivos", () => {
