@@ -4,6 +4,14 @@
 
 ### Cambiado
 
+- **`KapiPageHeader` vuelve a animar el colapso, sin el salto de scroll.** Al sacar la transición de tamaño
+  (para que la reserva de alto cayera en el mismo frame) el cambio se veía instantáneo. Ahora el alto es una
+  longitud explícita en px (el componente mide los dos altos naturales) y `height` y la reserva
+  (`margin-bottom`) transicionan con la misma curva y duración: la suma es en todo frame el alto expandido,
+  así que el largo del documento no cambia, el rango de scroll no se achica y el navegador no recorta nada,
+  incluso si la animación se interrumpe a mitad. `padding` y el tamaño del título también animan. Mientras anima
+  el header recorta su contenido (`kapi-pageheader--animating`); en reposo no, así un menú abierto desde
+  `actions` no queda cortado. Con movimiento reducido sigue siendo instantáneo.
 - **La barra de acciones masivas documenta su densidad.** Su botón «Limpiar» siempre fue `size="sm"` (32px), pero
   nada lo decía: un control en el tamaño por defecto queda 8px más alto y la barra muestra tres alturas. El JSDoc
   de `bulkActions` (`KapiTable`) y de `children` (`KapiBulkBar`) ahora lo dice, y el demo pasa sus tres acciones a
