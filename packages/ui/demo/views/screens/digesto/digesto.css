@@ -489,6 +489,7 @@
     text-align: center;
     gap: var(--kapi-space-12);
     max-width: 56rem;
+    padding-block-start: var(--kapi-space-12);
     margin: 0 auto;
     width: 100%;
   }
@@ -571,7 +572,7 @@
   }
   .dg-home__row {
     display: grid;
-    grid-template-columns: 150px minmax(0, 1fr) auto;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
     align-items: baseline;
     gap: var(--kapi-space-8);
     padding: var(--kapi-space-5) 0;
