@@ -22,7 +22,8 @@ import {
   KapiModal,
   KapiTimeline,
   buttonClasses,
-  kapiToast
+  kapiToast,
+  useWheelZoom
 } from "@kapiuara/ui";
 import { formatIsoDay } from "../../isoDate";
 import { SCREEN_GROUP, type ScreenCtx } from "../screenCtx";
@@ -251,6 +252,14 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
   const [zoom, setZoom] = useState<number>(ZOOM.inicial);
   const [completa, setCompleta] = useState(false);
   const visor = useRef<HTMLElement>(null);
+  // Ctrl + rueda (y el pellizco del trackpad) hacen lo mismo que los botones: mismos límites y mismo paso.
+  const hoja = useWheelZoom<HTMLDivElement>({
+    value: zoom,
+    onChange: setZoom,
+    min: ZOOM.min,
+    max: ZOOM.max,
+    step: ZOOM.paso
+  });
 
   // El navegador puede salir de pantalla completa por su cuenta (Esc): el botón se entera por el evento.
   useEffect(() => {
@@ -306,7 +315,7 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
               if (puedeAlejar(zoom)) setZoom(alejar);
             }}
           />
-          <span className="dg-toolbar__text" aria-live="polite">
+          <span className="dg-toolbar__text" aria-live="polite" title="Ctrl + rueda para acercar o alejar">
             {zoom}%
           </span>
           <KapiIconButton
@@ -326,7 +335,7 @@ export const NormaView = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
             onClick={alternarPantallaCompleta}
           />
         </div>
-        <div className="dg-visor__stage">
+        <div className="dg-visor__stage" ref={hoja}>
           <Hoja bloques={bloques} zoom={zoom} />
         </div>
       </section>
