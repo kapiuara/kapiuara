@@ -245,17 +245,47 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   datasetClear: "Deshacer"
 };
 
-/** Una condición con nombre del menú de selección de la cabecera ("Presentada", "Demoradas"…). */
-export type KapiTableSelectionPreset<T> = {
+/** Lo común a toda condición del menú de selección. */
+type KapiTableSelectionPresetCommon = {
   /** Identificador estable de la condición. */
   id: string;
   /** Texto del ítem en el menú. */
   label: string;
-  /** Ícono (lucide-react) antes del texto. */
+  /** Ícono (lucide-react) antes del texto. Con `pending` lo reemplaza un indicador de carga. */
   icon?: ReactNode | undefined;
-  /** Decide si una fila cumple la condición. Las filas que `isRowSelectable` rechaza nunca se seleccionan. */
-  match: (row: T) => boolean;
+  /**
+   * «El número todavía no llegó»: deshabilita el ítem, lo anuncia como cargando y lo muestra **sin**
+   * su contador, porque un número a medio traer sería mentira. El `await` es del consumidor.
+   */
+  pending?: boolean | undefined;
 };
+
+/**
+ * Una condición con nombre del menú de selección de la cabecera ("Presentada", "Demoradas"…).
+ *
+ * Dos formas excluyentes. La local cuenta y resuelve con las filas que la tabla conoce. La remota
+ * existe porque un número que NO sale de esas filas tampoco puede resolverse con esas filas: si el
+ * contador lo da el servidor, el clic también es del consumidor, o el menú mostraría 1240 y
+ * seleccionaría 12. La tabla no hace ningún pedido ni espera nada: el consumidor resuelve y la tabla
+ * sólo muestra (`count`, `pending`).
+ */
+export type KapiTableSelectionPreset<T> =
+  | (KapiTableSelectionPresetCommon & {
+      /** Decide si una fila cumple la condición. Las filas que `isRowSelectable` rechaza nunca se seleccionan. */
+      match: (row: T) => boolean;
+      /** No existe en una condición local: el número sale de contar las filas con `match`. */
+      count?: undefined;
+      /** No existe en una condición local: elegirla tilda las filas que cumplen `match`. */
+      onSelect?: undefined;
+    })
+  | (KapiTableSelectionPresetCommon & {
+      /** Total que cumple la condición fuera de la tabla (p. ej. el que contestó el servidor); se muestra tal cual. */
+      count: number;
+      /** Resuelve la selección. La tabla no toca `selectedIds` por esta vía: el modo es del consumidor. */
+      onSelect: () => void;
+      /** No existe en una condición remota: la tabla no cuenta filas para ella. */
+      match?: undefined;
+    });
 
 /**
  * «Seleccionar todo el dataset»: la tabla ofrece el gesto y el número; el consumidor es dueño del
@@ -726,17 +756,38 @@ export function KapiTable<T, K extends keyof T = keyof T>({
       hasPresets && selectionPresets
         ? selectionPresets.map((preset) => ({
             preset,
-            matching: selectableRows.filter(preset.match).map((r) => r[keyField])
+            /* Sólo las condiciones locales barren filas; en una remota el número y el clic son del consumidor. */
+            matching:
+              preset.match !== undefined ? selectableRows.filter(preset.match).map((r) => r[keyField]) : []
           }))
         : [],
     [hasPresets, selectionPresets, selectableRows, keyField]
   );
-  const presetItems: KapiMenuItem[] = presetMatches.map(({ preset, matching }) => ({
-    label: `${preset.label} (${formatCount(matching.length, locale)})`,
-    ...(preset.icon !== undefined && { icon: preset.icon }),
-    disabled: matching.length === 0,
-    onClick: () => commitSelection(selectOnlyWithin(sel, allIds, matching))
-  }));
+  /* `pending` se ve en el slot `icon` del ítem (un Loader2 con `kapi-table-spin`, el mismo giro de la
+     tabla, ya exento del gate de movimiento) en vez de sumar una prop al menú; el texto sólo para
+     lectores sale de `labels.loading`. El ítem queda `disabled`: eso lo anuncia `aria-disabled`. */
+  const presetItems: KapiMenuItem[] = presetMatches.map(({ preset, matching }) => {
+    const count = preset.onSelect !== undefined ? preset.count : matching.length;
+    const pending = preset.pending === true;
+    const icon = pending ? (
+      <>
+        <Loader2 size={14} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />
+        <span className="kapi-sr-only">{text.loading}</span>
+      </>
+    ) : (
+      preset.icon
+    );
+    return {
+      /* Pendiente va SIN contador: el único momento en que `pending` se puede ver es con el menú
+         abierto y el número todavía en camino, así que mostrar un `(N)` ahí sería mostrar un número
+         que no es. Clickear un ítem cierra el menú, así que el estado «resolviendo tras el clic» no
+         se ve nunca: medido, el ítem ya no está en el DOM. */
+      label: pending ? preset.label : `${preset.label} (${formatCount(count, locale)})`,
+      ...(icon !== undefined && { icon }),
+      disabled: pending || count === 0,
+      onClick: preset.onSelect ?? (() => commitSelection(selectOnlyWithin(sel, allIds, matching)))
+    };
+  });
   const headerState = selectionState(allIds, sel);
   const datasetNotice =
     dataset !== undefined && selectable

@@ -4,6 +4,16 @@
 
 ### Agregado
 
+- **`selectionPresets` de `KapiTable` admite condiciones remotas: `count`, `onSelect` y `pending`.** Una
+  condición es de una de dos formas, y el tipo (`KapiTableSelectionPreset`) impide mezclarlas. La **local**
+  (`match`) cuenta y resuelve con las filas que la tabla conoce, como siempre. La **remota** (`count` +
+  `onSelect`) muestra el número que le pasas tal cual y delega el clic en `onSelect`, sin tocar
+  `selectedIds`. Son excluyentes porque un número que no sale de las filas de la tabla tampoco puede
+  resolverse con ellas: si `count` dice 1240 y el clic seleccionara las 12 filas visibles, el menú mentiría.
+  `pending` significa que el número todavía no llegó: deshabilita el ítem, lo muestra cargando y lo dibuja
+  **sin** contador (el único momento en que se ve es con el menú abierto; elegir un ítem lo cierra). La tabla no hace pedidos ni
+  espera nada (no hay `Promise` ni estado de carga): el `await` es del consumidor. No rompe nada: toda
+  condición con `match` sigue igual.
 - **`KapiContextSlot` se puede redimensionar: `resizable`, `minWidth` (200), `maxWidth` (420) y el ancho como
   estado `width` / `defaultWidth` / `onWidthChange(width)`.** Reusa la misma lógica que `KapiContextPanel`
   (separador con `role="separator"`, flechas con paso de 16px). El separador solo aparece en desktop y con el
