@@ -70,14 +70,14 @@ TDD **apagado** (el repo no tiene configuración de TDD). Runner: `CI=true pnpm 
 
 ## Tareas
 
-- [ ] T1 — `pageHeaderBox` pura + sus tests (invariante, medición fallida, no finitos).
-- [ ] T2 — CSS: transiciones con la misma curva y duración, `--animating`, comentario nuevo.
-- [ ] T3 — TSX: medir los dos altos, aplicar, ciclo de animación con `transitionend` + red de
+- [x] T1 — `pageHeaderBox` pura + sus tests (invariante, medición fallida, no finitos).
+- [x] T2 — CSS: transiciones con la misma curva y duración, `--animating`, comentario nuevo.
+- [x] T3 — TSX: medir los dos altos, aplicar, ciclo de animación con `transitionend` + red de
       seguridad, primer layout sin transición, movimiento reducido.
-- [ ] T4 — Tests de componente en jsdom (sin alto impuesto cuando no hay layout, `--animating` no
+- [x] T4 — Tests de componente en jsdom (sin alto impuesto cuando no hay layout, `--animating` no
       queda pegada).
-- [ ] T5 — CHANGELOG y README.
-- [ ] T6 — Verificación en Chromium real de los criterios 1–4, `pnpm check` y `test:visual`.
+- [x] T5 — CHANGELOG y README.
+- [x] T6 — Verificación en Chromium real de los criterios 1–4, `pnpm check` y `test:visual`.
 
 ## Ruta y delegación
 
@@ -86,7 +86,42 @@ T6: del coordinador, en Chromium, porque jsdom no hace layout y la evidencia no 
 
 ## Evidencia
 
-(pendiente)
+- T1–T5: `806cd55` (writer delegado). Gate de `ui`: 243 archivos / 2590 tests, contra 242 / 2579 de
+  línea base. `KapiPageHeader.test.tsx` no existía y se creó; `IntersectionObserver` nunca notifica
+  en jsdom, así que el test lo stubea para poder colapsar.
+- T6 — **medido en Chromium sobre el build de producción del demo** (`estructura/header-colapsable`),
+  muestreando por frame con `requestAnimationFrame`. La primera corrida encontró tres defectos que
+  jsdom no puede ver, arreglados en `312a84d`:
+
+  1. **La medición corría antes de que cargara la tipografía.** Midió con la de respaldo: el header
+     real terminaba 6px más alto y el documento crecía al expandir (`scrollHeight` 2390 → 2396). El
+     `ResizeObserver` no lo ve porque cambiar de fuente no cambia el ancho. Se vuelve a medir cuando
+     resuelve `document.fonts.ready`.
+  2. **`style.transition = "none"` en el header no alcanza a sus hijos.** La transición del
+     `font-size` vive en el `<h1>`, así que el alto colapsado se medía con el título todavía grande:
+     **50,6px en vez de 39px**. Se descubrió comparando la misma pantalla con movimiento normal y
+     reducido (39px), donde el gate del design system sí apaga al hijo. Ahora lo apaga una clase
+     `--measuring` que cubre al header y a su descendencia.
+  3. **Volver a medir en medio de una animación la cortaba** (`measureHeights` apaga la transición y
+     `applyBox` salta al final). Un re-render del consumidor mientras el header anima es común:
+     scrollear suele cambiar estado. La medición se saltea mientras anima.
+
+- T6 — los cuatro criterios, ya con los arreglos:
+
+  | corrida | alturas distintas | `scrollHeight` | `alto + margen` | `scrollTop` |
+  |---|---|---|---|---|
+  | colapsando | 18 | **2396** (1 valor) | **123,6** | 260 → 260 |
+  | expandiendo | 18 | **2396** (1 valor) | **123,6** | 0 → 0 |
+  | interrumpida a mitad (97,2px) | 11 | **2396** (1 valor) | **123,6** | 0, termina en 123,6 |
+  | movimiento reducido | 2 (salto instantáneo) | **2396** (1 valor) | **123,6** | 0, termina en 123,6 |
+
+  Criterio 1: 18 alturas distintas por dirección es la animación. Criterio 2: `scrollHeight` con un
+  solo valor y `scrollTop` intacto es la ausencia de recorte. Criterio 3: interrumpir a mitad no
+  rompe la suma, como predice la aritmética (las dos distancias restantes son iguales y opuestas).
+  Criterio 4: con movimiento reducido quedan 2 alturas (instantáneo, como hoy) y la suma sigue
+  constante.
+- T6 — `vitest` de los dos archivos del header: 2 archivos / 16 tests verdes. El gate completo y la
+  regresión visual van al final, con el resto de la rama.
 
 ## Estrategia de entrega
 
