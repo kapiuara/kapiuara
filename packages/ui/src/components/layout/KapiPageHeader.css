@@ -14,11 +14,21 @@
     background: var(--kapi-card);
     border-bottom: 1px solid transparent;
     box-shadow: none;
-    /* Sin transición de `padding` ni `font-size` a propósito: el cambio de TAMAÑO tiene que ser
-       instantáneo para que el espaciador (que reserva lo que el header pierde) quede en el mismo
-       frame; si el header anima, el espaciador va atrás y el navegador recorta el scroll en el
-       hueco. Sombra y borde no afectan el layout, esos sí transicionan. */
+    /* El tamaño anima, y la aritmética es lo que evita el salto de scroll. Al colapsar el header
+       pierde alto (A → B) y ese alto sale del flujo; el componente lo devuelve como `margin-bottom`
+       (0 → A−B). Si `height` y `margin-bottom` van con LA MISMA curva y duración, en todo frame
+       total(t) = A + (B−A)·e(t) + (A−B)·e(t) = A: el largo del documento no cambia nunca y el
+       navegador no tiene nada que recortar. Vale también si la animación se interrumpe a mitad
+       (las dos distancias que faltan son iguales y opuestas). Por eso el alto es una longitud
+       explícita en px (la escribe el componente) y NO el resultado de padding + font-size: una
+       transición no puede partir de `auto`. `padding` y `font-size` ya no afectan la suma, porque
+       el alto no depende de ellos: pueden animar libremente. Con movimiento reducido el gate de
+       `kapi.css` apaga todo con `!important`: alto y reserva saltan al valor final en el mismo
+       frame y la suma sigue siendo A. */
     transition:
+      height var(--kapi-dur-base) var(--kapi-ease),
+      margin-bottom var(--kapi-dur-base) var(--kapi-ease),
+      padding var(--kapi-dur-base) var(--kapi-ease),
       box-shadow var(--kapi-dur-fast) ease,
       border-color var(--kapi-dur-fast) ease;
   }
@@ -28,6 +38,11 @@
      la página 14px hacia abajo. Se vio en las capturas de `pantallas/docente`. */
   .kapi-pageheader {
     margin-bottom: var(--kapi-pageheader-reserve, 0px);
+  }
+  /* Recorta sólo mientras anima: el contenido que sobra durante el achique no se asoma, pero un
+     `overflow: hidden` permanente cortaría un menú o popover abierto desde `actions`. */
+  .kapi-pageheader--animating {
+    overflow: hidden;
   }
   .kapi-pageheader--sticky {
     position: sticky;
@@ -48,6 +63,7 @@
     font-size: var(--kapi-fs-4xl);
     line-height: 1.2;
     color: var(--kapi-ink);
+    transition: font-size var(--kapi-dur-base) var(--kapi-ease);
   }
   .kapi-pageheader__subtitle {
     margin-top: var(--kapi-space-2);
@@ -97,7 +113,8 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .kapi-pageheader {
+    .kapi-pageheader,
+    .kapi-pageheader__title {
       transition: none;
     }
   }
