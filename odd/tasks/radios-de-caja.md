@@ -76,13 +76,15 @@ test:visual` para la regresión visual y el gate de accesibilidad.
 
 ## Evidencia
 
-- T1: `58a2324`; tokens 25 tests verdes, README 147 -> 148, espejo regenerado (+3 lineas).
+- T1: `58a2324`; tokens 25 tests verdes, README 147 -> 148 (luego 149), espejo regenerado (+3 lineas).
 - T2: `textarea.kapi-input` declara `border-radius: var(--kapi-radius-box)`; no hay `@layer` ni wrapper en `kapi.css`, asi que (0,1,1) le gana a `.kapi-input--sm/--lg` (0,1,0). La casilla sigue en `--kapi-radius-xs`.
 - T3/T4/T7: `BOX_RADII` + perilla `box` (`themeDeriveLogic.ts`, `themeRadiiLogic.ts`); `useKapiTheme.ts` no necesito cambios (usa sanitize/merge). Tests de derivacion, sanitizado, merge y combinacion de tiers. `publicApi.test.ts` sin cambios (ningun export con valor nuevo).
 - T5: control «Cajas» (presets 0/6/10/16/999px) en `themeEditorLogic.ts` y `ThemeEditor.tsx`; export/import `radii.box`; tests de logica y de componente.
 - T6: `railToggle` y `panelRightToggle` -> `KapiCheckbox`; `.demo-switch` borrada (clase y regla).
 - T8: README «Radios del tema» y CHANGELOG «Sin publicar» (0.9.0 ya esta taggeada).
 - `CI=true pnpm check` verde: tokens 3 archivos/25 tests, access 5/40, ui 242/2579.
+- Correccion de diseno (coordinador): `--kapi-radius-xs` vuelve a `CONTROL_RADII` (15 de sus 16 usos son chrome generico); la casilla usa el token propio `--kapi-radius-check` (6px) en `BOX_RADII` junto a `--kapi-radius-box`. Tokens 147 -> 149. CHANGELOG bajo «No publicado». `PersonaDetailView` migrado a `KapiCheckbox` (`.kapi-mrow` es grid de 24px, sin ajuste de layout; se borro `.scr-modal__check`).
+- `CI=true pnpm check` verde (exit 0): tokens 3/25, access 5/40, ui 242/2579.
 - T9 pendiente (verificacion en Chromium, `test:visual`).
 
 ## Estrategia de entrega

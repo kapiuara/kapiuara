@@ -1960,7 +1960,7 @@
     height: 19px;
     border: 1.5px solid var(--kapi-border);
     background: var(--kapi-card);
-    border-radius: var(--kapi-radius-xs);
+    border-radius: var(--kapi-radius-check);
     cursor: pointer;
     position: relative;
     transition:

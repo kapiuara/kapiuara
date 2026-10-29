@@ -50,9 +50,9 @@ export type KapiThemeColors = {
 
 /** The radius knobs a custom theme sets; each one derives a tier of the radius scale. */
 export type KapiThemeRadii = {
-  /** Anchor of the control tier, a px length (`10px`): inner, sm, ctl-sm, md and group (`--kapi-radius-md`). */
+  /** Anchor of the control tier, a px length (`10px`): xs, inner, sm, ctl-sm, md and group (`--kapi-radius-md`). */
   control?: string | undefined;
-  /** Anchor of the box tier, a px length (`10px`): xs and the shape of checkboxes and textareas (`--kapi-radius-box`). */
+  /** Anchor of the box tier, a px length (`10px`): check and box, the shape of checkboxes and textareas (`--kapi-radius-box`). */
   box?: string | undefined;
   /** Anchor of the surface tier, a px length (`18px`): lg, xl, the card radius and surfaces (`--kapi-radius-surface`). */
   surface?: string | undefined;
@@ -77,6 +77,7 @@ export const RADIUS_SHAPE_PATTERN = /^\d+(\.\d+)?(px|%)$/;
 
 /* Each step as a multiple of its tier's anchor (`md` = 10px for controls, `box` = 10px, `surface` = 18px). */
 const CONTROL_RADII = {
+  "--kapi-radius-xs": 0.6,
   "--kapi-radius-inner": 0.7,
   "--kapi-radius-sm": 0.8,
   "--kapi-radius-ctl-sm": 0.9,
@@ -85,7 +86,7 @@ const CONTROL_RADII = {
 } as const satisfies Partial<Record<KapiTokenName, number>>;
 /* Boxes (checkbox, textarea) have their own tier so a pill-shaped control theme leaves them alone. */
 const BOX_RADII = {
-  "--kapi-radius-xs": 0.6,
+  "--kapi-radius-check": 0.6,
   "--kapi-radius-box": 1
 } as const satisfies Partial<Record<KapiTokenName, number>>;
 const SURFACE_RADII = {

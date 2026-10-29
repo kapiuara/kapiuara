@@ -145,7 +145,7 @@ describe("ThemeEditor", () => {
     expect(shell.style.getPropertyValue("--kapi-radius-md")).toBe("999px");
     expect(shell.style.getPropertyValue("--kapi-radius-xl")).toBe("");
     // The pill control tier leaves the box tier (checkbox, textarea) alone.
-    expect(shell.style.getPropertyValue("--kapi-radius-xs")).toBe("");
+    expect(shell.style.getPropertyValue("--kapi-radius-check")).toBe("");
     expect(shell.style.getPropertyValue("--kapi-radius-box")).toBe("");
     expect(within(controls).getByRole("radio", { name: "Pastilla" })).toHaveAttribute("aria-checked", "true");
 
@@ -153,7 +153,7 @@ describe("ThemeEditor", () => {
     expect(within(boxes).getByRole("radio", { name: "Normal" })).toHaveAttribute("aria-checked", "true");
     await user.click(within(boxes).getByRole("radio", { name: "Suave" }));
     expect(shell.style.getPropertyValue("--kapi-radius-box")).toBe("6px");
-    expect(shell.style.getPropertyValue("--kapi-radius-xs")).toBe("3.6px");
+    expect(shell.style.getPropertyValue("--kapi-radius-check")).toBe("3.6px");
 
     const squircle = screen.getByRole("radiogroup", { name: "Radio de cuadrados" });
     await user.click(within(squircle).getByRole("radio", { name: "Círculo" }));
