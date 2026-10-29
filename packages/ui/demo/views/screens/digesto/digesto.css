@@ -1,0 +1,602 @@
+/* Pantallas del Digesto del demo (no forman parte de la librería). Solo tokens del design system. */
+.kapi {
+  .dg {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-9);
+  }
+
+  /* Caja de búsqueda */
+  .dg-search {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-4);
+    max-width: 56rem;
+  }
+  .dg-search__field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Tabs por tipo: scrollean en horizontal si no entran */
+  .dg-tabs {
+    max-width: 100%;
+    align-self: flex-start;
+  }
+
+  /* Dos columnas: filtros (196px) y resultados (hasta 720px) */
+  .dg-cols {
+    display: grid;
+    grid-template-columns: 196px minmax(0, 720px);
+    gap: var(--kapi-space-18);
+    align-items: start;
+  }
+  .dg-filters {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--kapi-space-9);
+  }
+  .dg-filters__groups {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-9);
+    width: 100%;
+  }
+
+  /* Filtros: enlaces de texto, sin cajas */
+  .dg-filter__title {
+    margin: 0 0 var(--kapi-space-3);
+    padding: 0;
+    font-size: var(--kapi-fs-xs);
+    font-weight: 600;
+    color: var(--kapi-muted);
+  }
+  .dg-filter__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-1);
+  }
+  .dg-opt {
+    display: flex;
+    align-items: baseline;
+    gap: var(--kapi-space-3);
+    width: 100%;
+    padding: var(--kapi-space-1) 0;
+    background: none;
+    border: 0;
+    border-radius: var(--kapi-radius-xs);
+    font: inherit;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+    text-align: left;
+    cursor: pointer;
+  }
+  .dg-opt:hover {
+    color: var(--kapi-primary-ink);
+  }
+  .dg-opt.is-on {
+    color: var(--kapi-primary-ink);
+    font-weight: 700;
+  }
+  .dg-opt__n {
+    font-size: var(--kapi-fs-xs);
+    font-weight: 400;
+    color: var(--kapi-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Resultados */
+  .dg-results {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .dg-count {
+    margin: 0 0 var(--kapi-space-6);
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+  }
+  .dg-result {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--kapi-space-3);
+    padding: var(--kapi-space-8) 0;
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .dg-result__head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-4);
+    font-size: var(--kapi-fs-sm);
+  }
+  .dg-cita {
+    font-family: var(--kapi-font-mono);
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-ink);
+  }
+  .dg-cita--link {
+    color: var(--kapi-primary-ink);
+    text-decoration: none;
+  }
+  .dg-cita--link:hover {
+    text-decoration: underline;
+  }
+  .dg-meta {
+    color: var(--kapi-muted);
+  }
+  .dg-result__title {
+    margin: 0;
+    font-size: var(--kapi-fs-xl);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+  .dg-result__link {
+    color: var(--kapi-primary-ink);
+    text-decoration: none;
+  }
+  .dg-result__link:hover {
+    text-decoration: underline;
+  }
+  .dg-snippet {
+    margin: 0;
+    font-size: var(--kapi-fs-body);
+    line-height: 1.5;
+    color: var(--kapi-ink-2);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+    overflow: hidden;
+  }
+  .dg-snippet strong {
+    font-weight: 700;
+    color: var(--kapi-ink);
+  }
+  .dg-result__actions {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-6);
+  }
+  .dg-firma-badge {
+    gap: var(--kapi-space-2);
+  }
+
+  /* Mejor coincidencia: tarjeta destacada */
+  .dg-best {
+    padding: var(--kapi-space-9);
+    margin-bottom: var(--kapi-space-4);
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-primary-border);
+    border-radius: var(--kapi-radius-lg);
+    box-shadow: var(--kapi-shadow-card);
+  }
+  .dg-best__title {
+    font-size: var(--kapi-fs-3xl);
+  }
+
+  .dg-estado {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    color: var(--kapi-ink-2);
+    font-size: var(--kapi-fs-sm);
+    border-radius: var(--kapi-radius-xs);
+  }
+  .dg-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-muted);
+  }
+  .dg-dot--success {
+    background: var(--kapi-success);
+  }
+  .dg-dot--info {
+    background: var(--kapi-info);
+  }
+  .dg-dot--warning {
+    background: var(--kapi-warning);
+  }
+  .dg-dot--danger {
+    background: var(--kapi-danger);
+  }
+  .dg-dot--muted {
+    background: var(--kapi-muted-2);
+  }
+
+  .dg-pagination {
+    margin-top: var(--kapi-space-9);
+  }
+  .dg-sugerencias {
+    margin: 0;
+    padding-left: var(--kapi-space-9);
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+  }
+
+  /* Enlace de texto hecho con un botón (acción del demo) */
+  .dg-link {
+    padding: 0;
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    color: var(--kapi-primary-ink);
+    cursor: pointer;
+  }
+  .dg-link:hover {
+    text-decoration: underline;
+  }
+
+  /* Panel «Más filtros» */
+  .dg-drawer {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-12);
+  }
+  .dg-drawer__group {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+  }
+  .dg-drawer__footer {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kapi-space-4);
+    width: 100%;
+  }
+
+  /* Visor de una norma */
+  .dg-norma {
+    flex: 1;
+    display: flex;
+    min-height: 560px;
+    min-width: 0;
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-lg);
+    overflow: hidden;
+  }
+  .dg-visor {
+    flex: 1;
+    min-width: 0;
+    overflow: auto;
+    padding: var(--kapi-space-12);
+    background: var(--kapi-bg);
+  }
+  .dg-visor__stage {
+    max-width: 900px;
+    margin-inline: auto;
+  }
+  .dg-toolbar {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    width: fit-content;
+    margin: 0 auto var(--kapi-space-9);
+    padding: var(--kapi-space-2) var(--kapi-space-4);
+    background: var(--kapi-card);
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-pill);
+    box-shadow: var(--kapi-shadow-sm);
+  }
+  /* `aria-disabled` en vez de `disabled` (ver NormaView): el botón sigue enfocable, así que hay
+     que apagarlo a mano. El cursor por defecto evita prometer una acción que no va a pasar. */
+  .dg-toolbar [aria-disabled="true"] {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .dg-toolbar__text {
+    min-width: 4ch;
+    padding: 0 var(--kapi-space-3);
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+    color: var(--kapi-ink-2);
+    text-align: center;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .dg-toolbar .kapi-divider--vertical {
+    align-self: stretch;
+    margin: var(--kapi-space-2) var(--kapi-space-1);
+  }
+
+  /* Hoja simulada. Todo en `em`: el font-size depende del zoom y escala la hoja entera. */
+  .dg-hoja {
+    --dg-zoom: 1;
+    box-sizing: border-box;
+    font-size: calc(var(--kapi-fs-body) * var(--dg-zoom));
+    width: 34em;
+    aspect-ratio: 210 / 297;
+    margin-inline: auto;
+    padding: 3em 3em 2em;
+    background: var(--kapi-card);
+    color: var(--kapi-ink);
+    border-radius: var(--kapi-radius-xs);
+    box-shadow: var(--kapi-shadow-card);
+    line-height: 1.6;
+    overflow: hidden;
+  }
+  .dg-hoja p {
+    margin: 0 0 0.9em;
+  }
+  .dg-hoja__titulo {
+    text-align: center;
+    font-size: 1.3em;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .dg-hoja__encabezado {
+    text-align: center;
+    font-weight: 700;
+  }
+  .dg-hoja__parrafo,
+  .dg-hoja__articulo {
+    text-align: justify;
+  }
+  .dg-hoja__cita {
+    margin-inline: 2.5em;
+    font-style: italic;
+    text-align: justify;
+  }
+  .dg-hoja__cierre {
+    margin-top: 2em;
+    text-align: center;
+    color: var(--kapi-ink-2);
+    font-size: 0.85em;
+  }
+
+  /* Panel derecho: 380px, borde a la izquierda */
+  .dg-panel {
+    flex: none;
+    width: 380px;
+    box-sizing: border-box;
+    padding: var(--kapi-space-12);
+    border-left: 1px solid var(--kapi-line);
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-9);
+    overflow: auto;
+  }
+  .dg-panel__head {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--kapi-space-3);
+  }
+  .dg-panel__title {
+    margin: 0;
+    font-size: var(--kapi-fs-2xl);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .dg-panel__actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--kapi-space-4);
+  }
+  .dg-panel__wide {
+    grid-column: 1 / -1;
+  }
+  .dg-section {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--kapi-space-4);
+    padding-top: var(--kapi-space-9);
+    border-top: 1px solid var(--kapi-line);
+  }
+  .dg-section__title {
+    margin: 0;
+    font-size: var(--kapi-fs-md);
+    font-weight: 700;
+  }
+  .dg-firma {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--kapi-space-3);
+    margin: 0;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-success);
+    font-weight: 600;
+  }
+  .dg-firmante {
+    margin: 0;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+  }
+  .dg-rel {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    width: 100%;
+  }
+  .dg-rel li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--kapi-space-4);
+  }
+  .dg-rel__label {
+    min-width: 7.5em;
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+  }
+
+  /* Modal «Citar y compartir» */
+  .dg-citar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-8);
+  }
+  .dg-citar__row {
+    display: flex;
+    align-items: flex-end;
+    gap: var(--kapi-space-4);
+  }
+  .dg-citar__field {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* Pantallas angostas: los grupos de filtros se ocultan (queda «Más filtros») y el visor pasa arriba */
+  @media (max-width: 900px) {
+    .dg-cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-space-9);
+    }
+    .dg-filters__groups {
+      display: none;
+    }
+    .dg-norma {
+      flex-direction: column;
+    }
+    .dg-visor {
+      min-height: 480px;
+    }
+    .dg-panel {
+      width: auto;
+      border-left: 0;
+      border-top: 1px solid var(--kapi-line);
+    }
+  }
+}
+
+/* Portada del Digesto */
+.kapi {
+  .dg-home {
+    align-items: center;
+    text-align: center;
+    gap: var(--kapi-space-12);
+    max-width: 56rem;
+    padding-block-start: var(--kapi-space-12);
+    margin: 0 auto;
+    width: 100%;
+  }
+  .dg-home__hero {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+  }
+  .dg-home__title {
+    margin: 0;
+    /* El token más grande (4xl) es 28px: la portada pide un título de ~44px, así que se escala desde él. */
+    font-size: calc(var(--kapi-fs-4xl) * 1.5);
+    font-weight: 800;
+    line-height: 1.15;
+    color: var(--kapi-ink);
+  }
+  .dg-home__sub {
+    margin: 0;
+    font-size: var(--kapi-fs-xl);
+    color: var(--kapi-ink-2);
+  }
+  .dg-home__search {
+    width: 100%;
+  }
+  .dg-home__search .kapi-inputbox {
+    height: calc(var(--kapi-ctl-h-lg) + var(--kapi-space-8));
+    padding-right: var(--kapi-space-4);
+    border-radius: var(--kapi-radius-lg);
+  }
+  .dg-home__examples {
+    margin: 0;
+    font-size: var(--kapi-fs-body);
+    color: var(--kapi-ink-2);
+  }
+  .dg-home__examples a {
+    text-decoration: underline;
+  }
+  .dg-home__chips {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--kapi-space-4);
+  }
+  .dg-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--kapi-space-3) var(--kapi-space-8);
+    font-size: var(--kapi-fs-body);
+    font-weight: 600;
+    color: var(--kapi-ink);
+    background: var(--kapi-card);
+    border: 1.5px solid var(--kapi-border);
+    border-radius: var(--kapi-radius-pill);
+    text-decoration: none;
+    transition:
+      background var(--kapi-dur-fast) var(--kapi-ease),
+      border-color var(--kapi-dur-fast) var(--kapi-ease);
+  }
+  .dg-chip:hover {
+    background: var(--kapi-primary-soft);
+    border-color: var(--kapi-primary);
+  }
+  .dg-home__latest {
+    width: 100%;
+    text-align: left;
+  }
+  .dg-home__h2 {
+    margin: 0 0 var(--kapi-space-4);
+    font-size: var(--kapi-fs-xl);
+    font-weight: 700;
+    color: var(--kapi-ink);
+  }
+  .dg-home__list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .dg-home__row {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: var(--kapi-space-8);
+    padding: var(--kapi-space-5) 0;
+    border-top: 1px solid var(--kapi-line);
+  }
+  .dg-home__cita {
+    white-space: nowrap;
+  }
+  .dg-home__titulo {
+    font-size: var(--kapi-fs-body);
+    font-weight: 600;
+  }
+  .dg-home__fecha {
+    white-space: nowrap;
+    font-size: var(--kapi-fs-sm);
+  }
+  .dg-home__empty {
+    margin: 0;
+    color: var(--kapi-ink-2);
+  }
+  @media (max-width: 640px) {
+    .dg-home__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--kapi-space-1);
+    }
+  }
+}
