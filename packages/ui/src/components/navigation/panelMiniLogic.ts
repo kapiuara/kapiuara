@@ -10,10 +10,24 @@ export const resolveMini = ({
   open,
   mobile
 }: {
-  collapsedMode?: KapiPanelCollapsedMode | undefined;
+  collapsedMode?: KapiPanelCollapsedMode | "none" | undefined;
   open: boolean;
   mobile: boolean;
 }): boolean => collapsedMode === "mini" && !open && !mobile;
+
+/**
+ * El panel no deja nada al plegar (ni tira ni botón de reabrir) sólo con `collapsedMode="none"`, plegado y fuera
+ * de móvil: en móvil es un drawer y su botón de abrir sigue ahí, igual que con `hidden` y `mini`.
+ */
+export const resolveGone = ({
+  collapsedMode = "hidden",
+  open,
+  mobile
+}: {
+  collapsedMode?: KapiPanelCollapsedMode | "none" | undefined;
+  open: boolean;
+  mobile: boolean;
+}): boolean => collapsedMode === "none" && !open && !mobile;
 
 /**
  * Texto plano de un `ReactNode` (para el tooltip y la inicial de un ítem cuya etiqueta es JSX). Sólo sigue

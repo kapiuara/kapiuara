@@ -1,6 +1,6 @@
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
-import { miniInitial, miniTooltipLabel, nodeText, resolveMini } from "./panelMiniLogic";
+import { miniInitial, miniTooltipLabel, nodeText, resolveGone, resolveMini } from "./panelMiniLogic";
 
 describe("nodeText", () => {
   it("texto plano de un ReactNode (strings, números, arrays y elementos anidados)", () => {
@@ -36,5 +36,22 @@ describe("resolveMini", () => {
     expect(resolveMini({ collapsedMode: "mini", open: false, mobile: true })).toBe(false);
     expect(resolveMini({ collapsedMode: "hidden", open: false, mobile: false })).toBe(false);
     expect(resolveMini({ open: false, mobile: false })).toBe(false);
+    // `none` no deja tira: no es mini.
+    expect(resolveMini({ collapsedMode: "none", open: false, mobile: false })).toBe(false);
+  });
+});
+
+describe("resolveGone", () => {
+  it("no queda nada sólo plegado, en modo none y fuera de móvil", () => {
+    expect(resolveGone({ collapsedMode: "none", open: false, mobile: false })).toBe(true);
+    expect(resolveGone({ collapsedMode: "none", open: true, mobile: false })).toBe(false);
+    // En móvil es un drawer: el modo no aplica.
+    expect(resolveGone({ collapsedMode: "none", open: false, mobile: true })).toBe(false);
+  });
+
+  it("hidden, mini y el default dejan algo (botón o tira)", () => {
+    expect(resolveGone({ collapsedMode: "hidden", open: false, mobile: false })).toBe(false);
+    expect(resolveGone({ collapsedMode: "mini", open: false, mobile: false })).toBe(false);
+    expect(resolveGone({ open: false, mobile: false })).toBe(false);
   });
 });

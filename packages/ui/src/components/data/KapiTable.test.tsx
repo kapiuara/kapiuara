@@ -267,6 +267,124 @@ describe("KapiTable selección por condición (DOM)", () => {
     await openMenu(user);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  describe("condición remota (`count` + `onSelect`)", () => {
+    const remote = (extra: { count?: number; pending?: boolean; onSelect?: () => void } = {}) => ({
+      id: "remote",
+      label: "En el servidor",
+      count: extra.count ?? 1240,
+      onSelect: extra.onSelect ?? (() => {}),
+      ...(extra.pending !== undefined && { pending: extra.pending })
+    });
+
+    it("muestra su `count` y no el de las filas que la tabla conoce", async () => {
+      const { user } = renderKapi(
+        <KapiTable columns={columns} rows={rows} selectable selectionPresets={[remote()]} />
+      );
+      await openMenu(user);
+      expect(screen.getByRole("menuitem", { name: "En el servidor (1240)" })).toBeInTheDocument();
+    });
+
+    it("elegirla llama a `onSelect` y no toca la selección", async () => {
+      const onSelect = vi.fn();
+      const onSelectedIdsChange = vi.fn();
+      const { user } = renderKapi(
+        <KapiTable
+          columns={columns}
+          rows={rows}
+          selectable
+          selectedIds={[2]}
+          selectionPresets={[remote({ onSelect })]}
+          onSelectedIdsChange={onSelectedIdsChange}
+        />
+      );
+      await openMenu(user);
+      await user.click(screen.getByRole("menuitem", { name: "En el servidor (1240)" }));
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(onSelectedIdsChange).not.toHaveBeenCalled();
+      expect(screen.getByRole("checkbox", { name: "Seleccionar Bruno" })).not.toBeChecked();
+    });
+
+    it("con `pending` queda deshabilitada, no ejecuta y se ve cargando", async () => {
+      const onSelect = vi.fn();
+      const { user } = renderKapi(
+        <KapiTable
+          columns={columns}
+          rows={rows}
+          selectable
+          selectionPresets={[remote({ pending: true, onSelect })]}
+        />
+      );
+      await openMenu(user);
+      const item = screen.getByRole("menuitem", { name: /En el servidor/ });
+      expect(item).toHaveAttribute("aria-disabled", "true");
+      expect(item.querySelector(".kapi-table-spin")).not.toBeNull();
+      expect(item).toHaveTextContent("Cargando…");
+      await user.click(item);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("con `pending` va sin contador y al terminar vuelve a mostrarlo", async () => {
+      const { user, rerender } = renderKapi(
+        <KapiTable columns={columns} rows={rows} selectable selectionPresets={[remote({ pending: true })]} />
+      );
+      await openMenu(user);
+      const item = screen.getByRole("menuitem", { name: /En el servidor/ });
+      expect(item).not.toHaveTextContent("1240");
+      expect(item).not.toHaveTextContent("(");
+      rerender(
+        <KapiTable columns={columns} rows={rows} selectable selectionPresets={[remote({ pending: false })]} />
+      );
+      const done = screen.getByRole("menuitem", { name: "En el servidor (1240)" });
+      expect(done).not.toHaveAttribute("aria-disabled", "true");
+    });
+
+    it("con `count: 0` queda deshabilitada", async () => {
+      const onSelect = vi.fn();
+      const { user } = renderKapi(
+        <KapiTable
+          columns={columns}
+          rows={rows}
+          selectable
+          selectionPresets={[remote({ count: 0, onSelect })]}
+        />
+      );
+      await openMenu(user);
+      const item = screen.getByRole("menuitem", { name: "En el servidor (0)" });
+      expect(item).toHaveAttribute("aria-disabled", "true");
+      await user.click(item);
+      expect(onSelect).not.toHaveBeenCalled();
+    });
+
+    it("convive con una local sin cambiarle el comportamiento", async () => {
+      const onSelectedIdsChange = vi.fn();
+      const { user } = renderKapi(
+        <KapiTable
+          columns={columns}
+          rows={rows}
+          selectable
+          selectionPresets={[long, remote()]}
+          onSelectedIdsChange={onSelectedIdsChange}
+        />
+      );
+      await openMenu(user);
+      await user.click(screen.getByRole("menuitem", { name: "Nombre largo (2)" }));
+      expect(onSelectedIdsChange).toHaveBeenLastCalledWith([1, 3]);
+    });
+
+    it("pendiente y con el menú abierto no tiene violaciones de axe", async () => {
+      const { container, user } = renderKapi(
+        <KapiTable
+          columns={columns}
+          rows={rows}
+          selectable
+          selectionPresets={[long, remote({ pending: true })]}
+        />
+      );
+      await openMenu(user);
+      expect(await axe(container)).toHaveNoViolations();
+    });
+  });
 });
 
 describe("KapiTable seleccionar todo el dataset (DOM)", () => {
