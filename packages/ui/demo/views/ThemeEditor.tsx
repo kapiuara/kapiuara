@@ -236,7 +236,8 @@ export const ThemeEditor = ({
       <DemoCard title="Radios del tema">
         <p className="demo-theme__note">
           Cuatro perillas definen todas las esquinas: los controles, las cajas y las superficies escalan por
-          separado, así que unos controles en pastilla no vuelven redondas las tarjetas ni las tablas.
+          separado, así que unos controles en pastilla no vuelven redondas las tarjetas, ni las tablas, ni las
+          casillas.
         </p>
         <div className="demo-theme__grid">
           {RADIUS_FIELDS.map((field) => {
