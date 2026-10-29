@@ -3,8 +3,8 @@ import { screen, within } from "@testing-library/react";
 import { axe } from "../../../../src/test/axe";
 import { renderKapi } from "../../../../src/test/renderKapi";
 import { renderScreen } from "../index";
-import { FILTROS_VACIOS, buscar, citaCorta, contadorNormas } from "./digestoLogic";
-import { NORMAS, getNorma } from "./mock";
+import { FILTROS_VACIOS, buscar, citaCompleta, citaCorta, contadorNormas } from "./digestoLogic";
+import { NORMAS, NORMA_VISOR_ID, getNorma } from "./mock";
 
 const ctx = { go: vi.fn(), demoChrome: null };
 const mount = (section: string, param = "") => {
@@ -163,6 +163,150 @@ describe("Digesto · buscador (demo, DOM)", () => {
 
   it("sin accesibilidad rota", async () => {
     const { container } = mount("digesto");
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("Digesto · norma (demo, DOM)", () => {
+  beforeEach(() => ctx.go.mockClear());
+
+  const norma = getNorma(NORMA_VISOR_ID)!;
+
+  it("sin id abre la norma de ejemplo con su cita, título y estado", () => {
+    mount("norma");
+    expect(screen.getByRole("heading", { level: 1, name: norma.titulo })).toBeInTheDocument();
+    expect(screen.getByText(citaCorta(norma), { selector: "code" })).toBeInTheDocument();
+    expect(screen.getByText("Modificada", { selector: ".dg-estado" })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Se enmascararon 2 datos personales en el texto mostrado. El documento original no se modifica."
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("con un id abre esa norma, y un id inexistente cae en la de ejemplo", () => {
+    const { unmount } = mount("norma", "res-10-2025");
+    expect(
+      screen.getByRole("heading", { level: 1, name: getNorma("res-10-2025")!.titulo })
+    ).toBeInTheDocument();
+    unmount();
+    mount("norma", "no-existe");
+    expect(screen.getByRole("heading", { level: 1, name: norma.titulo })).toBeInTheDocument();
+  });
+
+  it("los metadatos salen con las etiquetas pedidas y en ese orden", () => {
+    mount("norma");
+    const lista = screen.getByText("Tipo", { selector: "dt" }).closest("dl")!;
+    expect(
+      within(lista)
+        .getAllByRole("term")
+        .map((t) => t.textContent)
+    ).toEqual(["Tipo", "Emitida por", "Unidad", "Fecha", "Publicada", "Temas"]);
+    expect(within(lista).getByText("12/03/2026")).toBeInTheDocument();
+    expect(within(lista).getByText("15/03/2026")).toBeInTheDocument();
+  });
+
+  it("firma, relaciones (como enlaces) e historial", async () => {
+    const { user } = mount("norma");
+    expect(screen.getByText("Firma digital válida · cubre el documento completo")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver verificación" })).toBeInTheDocument();
+    const rel = screen.getByRole("heading", { name: "Relaciones" }).closest("section")!;
+    expect(within(rel).getByText("Reglamenta a")).toBeInTheDocument();
+    expect(within(rel).getByText("Modificada por")).toBeInTheDocument();
+    expect(within(rel).getAllByRole("link")).toHaveLength(3);
+    await user.click(within(rel).getByRole("link", { name: "Resolución CS N° 301/26" }));
+    expect(ctx.go).toHaveBeenCalledWith("pantallas", "norma", "res-301-2026");
+    expect(within(rel).getByRole("button", { name: "Ver todas las relaciones" })).toBeInTheDocument();
+    const hist = screen.getByRole("heading", { name: "Historial" }).closest("section")!;
+    expect(
+      within(hist)
+        .getAllByRole("listitem")
+        .map((li) => li.textContent)
+    ).toEqual(
+      expect.arrayContaining([
+        expect.stringContaining("Suscripta"),
+        expect.stringContaining("Estado actual: Modificada")
+      ])
+    );
+    expect(within(hist).getByRole("button", { name: "Ver versiones y texto a fecha" })).toBeInTheDocument();
+  });
+
+  it("una norma sin relaciones lo dice", () => {
+    mount("norma", "disp-5-2025");
+    expect(screen.getByText("No se registran relaciones confirmadas.")).toBeInTheDocument();
+  });
+
+  it("pasa de página y se frena en los extremos", async () => {
+    const { user } = mount("norma");
+    const anterior = screen.getByRole("button", { name: "Página anterior" });
+    const siguiente = screen.getByRole("button", { name: "Página siguiente" });
+    expect(screen.getByText("Página 1 de 3")).toBeInTheDocument();
+    expect(anterior).toBeDisabled();
+    await user.click(siguiente);
+    expect(screen.getByText("Página 2 de 3")).toBeInTheDocument();
+    await user.click(siguiente);
+    expect(screen.getByText("Página 3 de 3")).toBeInTheDocument();
+    expect(siguiente).toBeDisabled();
+    await user.click(anterior);
+    expect(screen.getByText("Página 2 de 3")).toBeInTheDocument();
+  });
+
+  it("el zoom agranda la hoja de verdad y va de 50% a 300% de a 25%", async () => {
+    const { user, container } = mount("norma");
+    const hoja = () => container.querySelector<HTMLElement>(".dg-hoja")!;
+    const acercar = screen.getByRole("button", { name: "Acercar" });
+    const alejar = screen.getByRole("button", { name: "Alejar" });
+    expect(screen.getByText("100%")).toBeInTheDocument();
+    expect(hoja().style.getPropertyValue("--dg-zoom")).toBe("1");
+    await user.click(acercar);
+    expect(screen.getByText("125%")).toBeInTheDocument();
+    expect(hoja().style.getPropertyValue("--dg-zoom")).toBe("1.25");
+    for (let i = 0; i < 7; i += 1) await user.click(acercar);
+    expect(screen.getByText("300%")).toBeInTheDocument();
+    expect(acercar).toBeDisabled();
+    for (let i = 0; i < 10; i += 1) await user.click(alejar);
+    expect(screen.getByText("50%")).toBeInTheDocument();
+    expect(alejar).toBeDisabled();
+    expect(acercar).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Pantalla completa" })).toBeInTheDocument();
+  });
+
+  it("la hoja de la Resolución 10/2025 muestra el texto del documento de ejemplo", () => {
+    mount("norma", "res-10-2025");
+    expect(screen.getByText("RESOLUCIÓN 10/2025")).toBeInTheDocument();
+    expect(
+      screen.getByText("VISTO la Ordenanza Nº 1/2024, y CONSIDERANDO que es necesario actualizar los montos,")
+    ).toBeInTheDocument();
+  });
+
+  it("«Citar» abre el modal con las tres formas y cada «Copiar» pasa a «Copiado»", async () => {
+    const { user } = mount("norma");
+    await user.click(screen.getByRole("button", { name: "Citar" }));
+    const modal = await screen.findByRole("dialog", { name: "Citar y compartir" });
+    expect(within(modal).getByLabelText("Cita corta")).toHaveValue("Resolución CS N° 285/26");
+    expect(within(modal).getByLabelText("Cita completa")).toHaveValue(citaCompleta(norma));
+    expect(citaCompleta(norma)).toBe(
+      "Resolución N° 285/26, del Consejo Superior, Universidad Católica del Uruguay, 15 de marzo de 2026"
+    );
+    expect((within(modal).getByLabelText("Enlace permanente") as HTMLInputElement).value).toContain(norma.id);
+    expect(within(modal).getByRole("link", { name: "Compartir por correo" })).toHaveAttribute(
+      "href",
+      expect.stringMatching(/^mailto:/)
+    );
+    await user.click(within(modal).getByRole("button", { name: "Copiar cita completa" }));
+    expect(within(modal).getByRole("button", { name: "Copiado: cita completa" })).toBeInTheDocument();
+  });
+
+  it("«Descargar PDF», «Ver texto» y «Citar» están, y las acciones sin archivo avisan que son de demo", async () => {
+    const { user } = mount("norma");
+    expect(screen.getByRole("button", { name: "Descargar PDF" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Ver texto" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Descargar PDF" }));
+    expect(await screen.findByText(/no está conectado a ningún archivo/)).toBeInTheDocument();
+  });
+
+  it("sin accesibilidad rota", async () => {
+    const { container } = mount("norma");
     expect(await axe(container)).toHaveNoViolations();
   });
 });
