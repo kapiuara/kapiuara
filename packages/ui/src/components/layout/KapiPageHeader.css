@@ -14,10 +14,20 @@
     background: var(--kapi-card);
     border-bottom: 1px solid transparent;
     box-shadow: none;
+    /* Sin transición de `padding` ni `font-size` a propósito: el cambio de TAMAÑO tiene que ser
+       instantáneo para que el espaciador (que reserva lo que el header pierde) quede en el mismo
+       frame; si el header anima, el espaciador va atrás y el navegador recorta el scroll en el
+       hueco. Sombra y borde no afectan el layout, esos sí transicionan. */
     transition:
-      padding var(--kapi-dur-fast) ease,
       box-shadow var(--kapi-dur-fast) ease,
       border-color var(--kapi-dur-fast) ease;
+  }
+  /* Devuelve al flujo el alto que el header pierde al colapsar (la variable la fija el componente).
+     Va como margen del propio header y NO como un elemento espaciador aparte: un hijo más suma un
+     hueco entero en cualquier contenedor con `gap`, aunque mida 0, y eso corría todo el contenido de
+     la página 14px hacia abajo. Se vio en las capturas de `pantallas/docente`. */
+  .kapi-pageheader {
+    margin-bottom: var(--kapi-pageheader-reserve, 0px);
   }
   .kapi-pageheader--sticky {
     position: sticky;
@@ -38,7 +48,6 @@
     font-size: var(--kapi-fs-4xl);
     line-height: 1.2;
     color: var(--kapi-ink);
-    transition: font-size var(--kapi-dur-fast) ease;
   }
   .kapi-pageheader__subtitle {
     margin-top: var(--kapi-space-2);
@@ -88,8 +97,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .kapi-pageheader,
-    .kapi-pageheader__title {
+    .kapi-pageheader {
       transition: none;
     }
   }

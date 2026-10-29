@@ -1,6 +1,7 @@
 /* Mock del sistema de Trámites (UCU): tipos, circuitos de estados, áreas y ~32 trámites deterministas.
    Nada depende del reloj real: todas las fechas salen de `TRAMITES_NOW`. */
 import type { KapiBadgeVariant } from "@kapiuara/ui";
+import { formatDayNumeric } from "../isoDate";
 
 /** "Ahora" fijo del demo: fechas relativas y demoras salen iguales en cada corrida. */
 export const TRAMITES_NOW = new Date(2026, 9, 21, 10, 0);
@@ -510,7 +511,8 @@ export const isAprobacion = (def: EstadoDef): boolean => def.final === true && d
 export const meToca = (t: Tramite): boolean => t.misRoles.length > 0 && !isFinal(t);
 
 const pad = (n: number) => String(n).padStart(2, "0");
-export const fmtDate = (d: Date) => `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}`;
+// Formatear una fecha no es un dato de ejemplo: vive en `../isoDate` junto al resto del formato visible.
+export const fmtDate = formatDayNumeric;
 export const fmtDateTime = (d: Date) => `${fmtDate(d)} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 export const fmtIso = (d: Date) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 

@@ -27,12 +27,27 @@
   min-width: 0;
   color: var(--kapi-primary);
 }
+/* `flex: 1 1 auto` es lo que evita que la fila se parta con lugar de sobra: sin eso el bloque se dimensiona
+   por su contenido (shrink-to-fit), medía 472px cuando necesitaba 486 y mandaba a "Limpiar" a una segunda
+   fila, aunque la barra tenía 687px libres. `min-width: 0` deja que encoja de verdad cuando NO hay lugar,
+   que es cuando el `flex-wrap` tiene que actuar. */
 .kapi .kapi-bulk-bar__actions {
   display: flex;
   align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
   flex-wrap: wrap;
   justify-content: flex-end;
   gap: var(--kapi-space-4);
+}
+/* Un `KapiSelect` dentro de la barra. El `.kapisel` trae `width: 100%`, que es lo correcto en un formulario,
+   pero acá el contenedor es `flex-wrap: wrap`: el select se llevaba el ancho entero (472px medidos) y
+   empujaba a cada hermano a una fila propia, hasta dejar la barra en cuatro filas. En la barra el select
+   toma un ancho propio y puede encogerse hasta un mínimo antes de que algo salte de línea. */
+.kapi .kapi-bulk-bar__actions .kapisel {
+  width: auto;
+  flex: 0 1 220px;
+  min-width: 160px;
 }
 @media (max-width: 480px) {
   .kapi .kapi-bulk-bar {

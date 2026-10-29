@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
 import { KapiPagination } from "./KapiPagination";
 
 const Harness = ({
@@ -98,6 +99,65 @@ describe("KapiPagination (DOM)", () => {
       <KapiPagination page={1} pageSize={10} total={42} onPageChange={() => {}} pageSizeOptions={[10]} />
     );
     expect(screen.queryByRole("combobox")).not.toBeInTheDocument();
+  });
+
+  it("primera y última saltan a los extremos y quedan aria-disabled (enfocables) al llegar", async () => {
+    const onPageChange = vi.fn();
+    const { user } = renderKapi(<Harness initialPage={3} onPageChange={onPageChange} />);
+    const first = screen.getByRole("button", { name: "Primera página" });
+    const last = screen.getByRole("button", { name: "Última página" });
+    expect(first).not.toHaveAttribute("aria-disabled");
+    expect(last).not.toHaveAttribute("aria-disabled");
+    await user.click(last);
+    expect(onPageChange).toHaveBeenLastCalledWith(5);
+    expect(screen.getByRole("navigation")).toHaveTextContent("5 / 5");
+    expect(last).toHaveAttribute("aria-disabled", "true");
+    await user.click(last);
+    expect(onPageChange).toHaveBeenCalledTimes(1);
+    await user.click(first);
+    expect(onPageChange).toHaveBeenLastCalledWith(1);
+    expect(screen.getByRole("navigation")).toHaveTextContent("1 / 5");
+    expect(first).toHaveAttribute("aria-disabled", "true");
+    first.focus();
+    await user.keyboard("{Enter}");
+    expect(first).toHaveFocus();
+    expect(onPageChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("el orden en el DOM es primera, anterior, indicador, siguiente, última", () => {
+    renderKapi(<Harness initialPage={2} />);
+    const names = screen.getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    expect(names.filter(Boolean)).toEqual([
+      "Primera página",
+      "Página anterior",
+      "Página siguiente",
+      "Última página"
+    ]);
+    const nav = screen.getByRole("navigation");
+    const indicator = nav.querySelector("[aria-live]") as HTMLElement;
+    const prev = screen.getByRole("button", { name: "Página anterior" });
+    const next = screen.getByRole("button", { name: "Página siguiente" });
+    expect(prev.compareDocumentPosition(indicator) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(indicator.compareDocumentPosition(next) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("showEdges={false} saca primera y última", () => {
+    renderKapi(
+      <KapiPagination page={2} pageSize={10} total={42} onPageChange={() => {}} showEdges={false} />
+    );
+    expect(screen.queryByRole("button", { name: "Primera página" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Última página" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Página anterior" })).toBeInTheDocument();
+  });
+
+  it("los textos de primera y última salen del registro de labels", () => {
+    renderKapi(
+      <KapiLocaleProvider labels={{ pagination: { firstPage: "First page", lastPage: "Last page" } }}>
+        <KapiPagination page={2} pageSize={10} total={42} onPageChange={() => {}} />
+      </KapiLocaleProvider>
+    );
+    expect(screen.getByRole("button", { name: "First page" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Last page" })).toBeInTheDocument();
   });
 
   it("no tiene violaciones de axe (con un botón inactivo)", async () => {

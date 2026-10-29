@@ -230,9 +230,11 @@ export const TableToolsDemo = () => {
                 value={estado}
                 onChange={setEstado}
               />
+              {/* Sin `label`: con él el filtro se envuelve en `KapiField` y el texto flotaba sobre un solo
+                  control, ya que el segmentado de al lado no tiene prop de label. El nombre accesible
+                  queda en `aria-label`. */}
               <KapiTableFilter
-                aria-label="Filtro externo de alumnos"
-                label="Buscar alumno"
+                aria-label="Buscar alumno"
                 value={extFilter}
                 onChange={setExtFilter}
                 columns={SHORT_COLUMNS}
