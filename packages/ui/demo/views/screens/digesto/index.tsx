@@ -2,14 +2,27 @@ import type { ReactNode } from "react";
 import type { ScreenCtx } from "../screenCtx";
 import { BuscadorView } from "./BuscadorView";
 import { DigestoPanel } from "./DigestoPanel";
-import { DIGESTO_SECTIONS } from "./routes";
+import { NormaView } from "./NormaView";
+import { DIGESTO_SECTIONS, normaDeRuta } from "./routes";
 
-/** Pantallas del Digesto, o `null` si la sección no es suya. */
+/** Pantallas del Digesto (buscador de normas y visor), o `null` si la sección no es suya. */
 export const renderDigesto = (
   section: string,
-  _param: string,
+  param: string,
   ctx: ScreenCtx
-): { panel: ReactNode; content: ReactNode } | null =>
-  section === DIGESTO_SECTIONS.buscador
-    ? { panel: <DigestoPanel ctx={ctx} />, content: <BuscadorView ctx={ctx} /> }
-    : null;
+): { panel: ReactNode; content: ReactNode } | null => {
+  switch (section) {
+    case DIGESTO_SECTIONS.buscador:
+      return { panel: <DigestoPanel ctx={ctx} active="buscador" />, content: <BuscadorView ctx={ctx} /> };
+    case DIGESTO_SECTIONS.norma: {
+      const norma = normaDeRuta(param);
+      return {
+        panel: <DigestoPanel ctx={ctx} active="norma" currentId={norma.id} />,
+        // `key`: al cambiar de norma el visor vuelve a la página 1 y al 100%.
+        content: <NormaView key={norma.id} norma={norma} ctx={ctx} />
+      };
+    }
+    default:
+      return null;
+  }
+};
