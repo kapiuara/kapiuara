@@ -86,7 +86,7 @@ describe("buildContrastReport", () => {
 
 describe("radii", () => {
   it("los defaults salen de los tokens del repo", () => {
-    expect(defaultRadii()).toEqual({ control: "10px", surface: "18px", squircle: "32%" });
+    expect(defaultRadii()).toEqual({ control: "10px", box: "10px", surface: "18px", squircle: "32%" });
   });
 
   it("cada default coincide con un preset, y los presets de un mismo control no se repiten", () => {
@@ -100,6 +100,7 @@ describe("radii", () => {
 
   it("radiusPreset devuelve el preset de un valor, o undefined si no coincide con ninguno", () => {
     expect(radiusPreset("control", "999px")?.label).toBe("Pastilla");
+    expect(radiusPreset("box", "6px")?.label).toBe("Suave");
     expect(radiusPreset("control", " 999px ")?.label).toBe("Pastilla");
     expect(radiusPreset("squircle", "50%")?.label).toBe("Círculo");
     expect(radiusPreset("control", "7px")).toBeUndefined();
@@ -116,12 +117,16 @@ describe("radii", () => {
   });
 
   it("ida y vuelta con radios", () => {
-    const text = serializeTheme({ bg: "#101010" }, "roboto", { control: "999px", surface: "10px" });
+    const text = serializeTheme({ bg: "#101010" }, "roboto", {
+      control: "999px",
+      box: "6px",
+      surface: "10px"
+    });
     expect(parseThemeJson(text)).toEqual({
       ok: true,
       colors: { bg: "#101010" },
       font: "roboto",
-      radii: { control: "999px", surface: "10px" },
+      radii: { control: "999px", box: "6px", surface: "10px" },
       ignored: []
     });
   });
@@ -147,6 +152,8 @@ describe("radii", () => {
     ["radii que es un arreglo", '{"radii":[]}'],
     ["control sin unidad", '{"radii":{"control":"10"}}'],
     ["control en porcentaje", '{"radii":{"control":"50%"}}'],
+    ["box sin unidad", '{"radii":{"box":"10"}}'],
+    ["box en porcentaje", '{"radii":{"box":"50%"}}'],
     ["surface que no es texto", '{"radii":{"surface":18}}'],
     ["squircle inválido", '{"radii":{"squircle":"redondo"}}'],
     ["un radio inválido junto a un color válido", '{"primary":"#ff0000","radii":{"control":"x"}}']

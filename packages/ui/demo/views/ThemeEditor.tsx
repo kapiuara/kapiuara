@@ -76,7 +76,7 @@ const ContrastReportView = ({ report }: { report: ContrastReport }) => {
 };
 
 /**
- * Theme editor: nine colors, the font, three radius knobs, a live preview, a contrast report and JSON export/import.
+ * Theme editor: nine colors, the font, four radius knobs, a live preview, a contrast report and JSON export/import.
  *
  * Two rules here look like duplication and are not, so do not "simplify" them:
  *  - The brand color has ONE place in the UI: the `primary` control. It writes `customTheme.primary`
@@ -235,8 +235,8 @@ export const ThemeEditor = ({
 
       <DemoCard title="Radios del tema">
         <p className="demo-theme__note">
-          Tres perillas definen todas las esquinas: los controles y las superficies escalan por separado, así
-          que unos controles en pastilla no vuelven redondas las tarjetas ni las tablas.
+          Cuatro perillas definen todas las esquinas: los controles, las cajas y las superficies escalan por
+          separado, así que unos controles en pastilla no vuelven redondas las tarjetas ni las tablas.
         </p>
         <div className="demo-theme__grid">
           {RADIUS_FIELDS.map((field) => {

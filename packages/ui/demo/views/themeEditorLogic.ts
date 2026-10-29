@@ -56,14 +56,26 @@ export type RadiusKey = keyof KapiThemeRadii;
 export type RadiusPreset = { value: string; label: string };
 
 /**
- * The three radius knobs, with the presets that make a theme a two-click job. Not free text on
+ * The four radius knobs, with the presets that make a theme a two-click job. Not free text on
  * purpose: the knobs derive a whole scale, and a preset is a value that is known to look coherent.
  */
 export const RADIUS_FIELDS = [
   {
     key: "control",
     label: "Controles",
-    help: "Campos, botones, insignias y casillas.",
+    help: "Campos, botones e insignias.",
+    presets: [
+      { value: "0px", label: "Recto" },
+      { value: "6px", label: "Suave" },
+      { value: "10px", label: "Normal" },
+      { value: "16px", label: "Redondeado" },
+      { value: "999px", label: "Pastilla" }
+    ]
+  },
+  {
+    key: "box",
+    label: "Cajas",
+    help: "Casillas y áreas de texto.",
     presets: [
       { value: "0px", label: "Recto" },
       { value: "6px", label: "Suave" },
@@ -100,9 +112,10 @@ export const RADIUS_FIELDS = [
   presets: readonly RadiusPreset[];
 }[];
 
-/* The same shapes the theme accepts: `control`/`surface` a px length, `squircle` px or percentage. */
+/* The same shapes the theme accepts: `control`/`box`/`surface` a px length, `squircle` px or percentage. */
 const RADIUS_PATTERNS: Record<RadiusKey, RegExp> = {
   control: /^\d+(\.\d+)?px$/,
+  box: /^\d+(\.\d+)?px$/,
   surface: /^\d+(\.\d+)?px$/,
   squircle: /^\d+(\.\d+)?(px|%)$/
 };
@@ -110,6 +123,7 @@ const RADIUS_PATTERNS: Record<RadiusKey, RegExp> = {
 /** What the repo's own theme paints for each knob (what an unset control shows). */
 export const defaultRadii = (): Record<RadiusKey, string> => ({
   control: tokens["--kapi-radius-md"],
+  box: tokens["--kapi-radius-box"],
   surface: tokens["--kapi-radius-surface"],
   squircle: tokens["--kapi-radius-squircle"]
 });
@@ -190,7 +204,10 @@ export const parseThemeJson = (text: string): ParsedTheme => {
       font = value;
     } else if (key === "radii") {
       if (typeof value !== "object" || value === null || Array.isArray(value)) {
-        return { ok: false, error: "Los radios deben ser un objeto con «control», «surface» o «squircle»." };
+        return {
+          ok: false,
+          error: "Los radios deben ser un objeto con «control», «box», «surface» o «squircle»."
+        };
       }
       for (const [knob, raw] of Object.entries(value)) {
         const pattern = (RADIUS_PATTERNS as Partial<Record<string, RegExp>>)[knob];
