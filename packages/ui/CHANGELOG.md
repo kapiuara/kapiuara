@@ -4,6 +4,9 @@
 
 ### Cambiado
 
+- **Los saltos a extremo de la paginación usan `ChevronFirst`/`ChevronLast`.** Eran `ChevronsLeft`/`ChevronsRight`:
+  dos chevrones apretados en 16px, una mancha al lado de los chevrones simples de paso. El ícono nuevo es un
+  chevron con su barra de tope, que además es lo que significa el botón (ir al primero, ir al último).
 - **La casilla y el textarea salen del tier de controles: la perilla de radios `box`.** Con `control: "999px"`
   la casilla pasaba a 599px sobre una caja de 19px (un círculo idéntico a un radio sin marcar) y el textarea a
   una pastilla de 999px. Ahora `KapiThemeRadii` suma `box` (px, ancla de 10px) y `deriveTheme` la deriva en
