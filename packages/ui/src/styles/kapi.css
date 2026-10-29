@@ -919,19 +919,22 @@
     width: 0;
     border-width: 0;
   }
-  /* `opacity: 0` NO saca nada del orden de tabulación: con el panel en 0px de ancho, sus controles
-     seguían recibiendo foco (medido en Chromium: 2 de 2 lo recibían, y el tabulador caía en botones
-     invisibles). `visibility: hidden` sí los saca, que es lo que ya hace el drawer móvil. Va en el
-     interior y no en el slot para no pelearse con la transición de ancho del propio slot. */
-  .kapi-ctxslot.is-collapsed.is-gone .kapi-ctxslot__inner {
-    visibility: hidden;
-  }
   .kapi-ctxslot__inner {
     width: var(--kapi-ctxslot-w);
     height: 100%;
     transition: opacity var(--kapi-dur-fast) ease;
   }
-  .kapi-ctxslot.is-collapsed .kapi-ctxslot__inner {
+  /* `opacity: 0` sólo apaga el pintado: NO saca nada del orden de tabulación. Quien sí lo saca es
+     el atributo `inert` que pone el componente sobre este mismo elemento (ver KapiContextSlot.tsx).
+     Acá NO va `visibility: hidden`, y es a propósito: la visibilidad se hereda pero cualquier
+     descendiente que declare `visibility: visible` la pisa, y el sistema tiene tres reglas que lo
+     hacen (`.kapi-panelgroup__body` de un grupo abierto, la región de un acordeón abierto y el
+     propio botón de reabrir). Medido en Chromium sobre el build: con `visibility: hidden` acá, los
+     19 controles del panel plegado seguían recibiendo foco. Una garantía de accesibilidad no puede
+     depender de que ningún descendiente se declare visible.
+     `:not(.is-mini)` porque en mini el interior ES la tira visible (navigation.css le devuelve
+     `opacity: 1`), así que ahí sus controles tienen que seguir siendo enfocables. */
+  .kapi-ctxslot.is-collapsed:not(.is-mini) .kapi-ctxslot__inner {
     opacity: 0;
   }
   .kapi-ctxslot__reopen {
