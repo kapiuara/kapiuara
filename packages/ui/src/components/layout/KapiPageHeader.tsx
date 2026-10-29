@@ -1,7 +1,10 @@
 import { useLayoutEffect, useRef } from "react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
-import { pageHeaderSpacerHeight } from "./pageHeaderLogic";
+import { prefersReducedMotion } from "../../hooks/reducedMotion";
+import { maxTransitionMs } from "../overlays/dialogUtils";
+import { pageHeaderBox } from "./pageHeaderLogic";
+import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
@@ -29,6 +32,67 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   responsive?: boolean;
 };
 
+const COLLAPSED_CLASS = "kapi-pageheader--collapsed";
+const ANIMATING_CLASS = "kapi-pageheader--animating";
+const MEASURING_CLASS = "kapi-pageheader--measuring";
+/** Margen sobre la duración leída del CSS, por si el `transitionend` no llega. */
+const SAFETY_MARGIN_MS = 80;
+
+/**
+ * Mide los dos altos naturales alternando la clase de colapso, sin transición y sin alto
+ * impuesto, y deja todo como estaba (clase, alto inline, transición). Es un reflow forzado: por
+ * eso corre sólo al montar y cuando cambia el ancho o el contenido, nunca por frame.
+ */
+const measureHeights = (header: HTMLElement, isCollapsed: boolean): KapiPageHeaderHeights => {
+  const prevHeight = header.style.height;
+  // La clase apaga la transición del header Y la de sus hijos (ver el CSS): el `font-size` del
+  // título transiciona en el `<h1>`, y sin esto el alto colapsado se mide con el título grande.
+  header.classList.add(MEASURING_CLASS);
+  header.style.height = "";
+  header.classList.toggle(COLLAPSED_CLASS, false);
+  const expanded = header.getBoundingClientRect().height;
+  header.classList.toggle(COLLAPSED_CLASS, true);
+  const collapsed = header.getBoundingClientRect().height;
+  header.classList.toggle(COLLAPSED_CLASS, isCollapsed);
+  header.style.height = prevHeight;
+  // Vacía el cambio de clase y de alto antes de devolver la transición: si no, al restaurarla
+  // arrancaría una transición espuria hacia el estado restaurado.
+  header.getBoundingClientRect();
+  header.classList.remove(MEASURING_CLASS);
+  return { expanded, collapsed };
+};
+
+/**
+ * Caja en reposo. Colapsado conserva el alto medido; expandido vuelve a `auto`, porque un alto
+ * fijado en px recortaría un cambio de contenido que nadie volvió a medir.
+ */
+const settledBox = (heights: KapiPageHeaderHeights, isCollapsed: boolean): KapiPageHeaderBox => {
+  const box = pageHeaderBox(heights, isCollapsed);
+  return isCollapsed ? box : { height: null, reserve: box.reserve };
+};
+
+/**
+ * Escribe el alto y la reserva. Con `animate === false` lo hace sin transición (primer layout,
+ * cambios de ancho o de contenido); con `true` deja que `height` y `margin-bottom` animen juntos.
+ */
+const applyBox = (header: HTMLElement, box: KapiPageHeaderBox, animate: boolean) => {
+  const write = () => {
+    if (box.height === null) header.style.removeProperty("height");
+    else header.style.height = `${box.height}px`;
+    // Variable propia en vez de `style.marginBottom`: así no pisa un `marginBottom` que venga del
+    // consumidor por la prop `style`, que React sí vuelve a escribir en cada render.
+    header.style.setProperty("--kapi-pageheader-reserve", `${box.reserve}px`);
+  };
+  if (animate) {
+    write();
+    return;
+  }
+  header.style.transition = "none";
+  write();
+  header.getBoundingClientRect();
+  header.style.transition = "";
+};
+
 /** Cabecera de página que colapsa a barra sticky compacta al hacer scroll. */
 export function KapiPageHeader({
   title,
@@ -46,31 +110,106 @@ export function KapiPageHeader({
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const isCollapsed = collapseOnScroll && collapsed;
   const headerRef = useRef<HTMLElement | null>(null);
-  // Alto del header expandido: se guarda mientras está expandido, porque ya colapsado no se puede medir.
-  const expandedRef = useRef(0);
+  const heightsRef = useRef<KapiPageHeaderHeights>({ expanded: 0, collapsed: 0 });
+  const isCollapsedRef = useRef(isCollapsed);
+  isCollapsedRef.current = isCollapsed;
+  // El primer layout se aplica sin transición (mismo patrón `is-ready` del indicador deslizante).
+  const readyRef = useRef(false);
+  // Volver a medir en medio de una animación la cortaría: `measureHeights` apaga la transición y
+  // `applyBox` salta al valor final. Un re-render del consumidor mientras el header anima es de lo
+  // más común (scrollear suele cambiar estado), así que la medición se pospone.
+  const animatingRef = useRef(false);
 
-  // Reserva el alto que el header pierde al colapsar. Va en `useLayoutEffect` (y escribe directo
-  // al DOM) para aplicarse en el MISMO frame que el cambio de clase: con `useEffect` o un
-  // observer llega un frame tarde y en ese hueco el navegador ya recortó el scroll.
+  // Efecto A · medición. Mide los dos altos naturales y aplica el estado actual sin animar. Va en
+  // `useLayoutEffect` y escribe directo al DOM para que todo caiga en el MISMO frame que el cambio.
   useLayoutEffect(() => {
     const header = headerRef.current;
     if (!header) return undefined;
-    const apply = () => {
-      // El margen reservado no cuenta como parte del alto del header, así que medirlo acá es seguro.
-      const current = header.getBoundingClientRect().height;
-      if (!isCollapsed) expandedRef.current = current;
-      const reserved = isCollapsed ? pageHeaderSpacerHeight(expandedRef.current, current) : 0;
-      // Variable propia en vez de `style.marginBottom`: así no pisa un `marginBottom` que venga del
-      // consumidor por la prop `style`, que React sí vuelve a escribir en cada render.
-      header.style.setProperty("--kapi-pageheader-reserve", `${reserved}px`);
+    const remeasure = () => {
+      if (animatingRef.current) return;
+      heightsRef.current = measureHeights(header, isCollapsedRef.current);
+      applyBox(header, settledBox(heightsRef.current, isCollapsedRef.current), false);
     };
-    apply();
-    // El alto expandido cambia con el ancho (container query): hay que seguirlo.
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const observer = new ResizeObserver(apply);
+    remeasure();
+    // La primera medición cae antes de que termine de cargar la tipografía, así que mide con la de
+    // respaldo: medido en Chromium, el header real terminaba 6px más alto que lo medido y el
+    // documento crecía al expandir. El ancho no cambia cuando el navegador cambia la fuente, así
+    // que el observer de abajo no lo ve: hay que esperar a las fuentes y volver a medir.
+    let alive = true;
+    void document.fonts?.ready.then(() => {
+      if (alive) remeasure();
+    });
+    // El alto natural cambia con el ancho (container query): hay que volver a medir. Sólo se
+    // reacciona a cambios de ANCHO de border-box: `padding` transiciona, así que el de content-box
+    // cambiaría en cada frame de la animación y el guard no filtraría nada.
+    if (typeof ResizeObserver === "undefined") {
+      return () => {
+        alive = false;
+      };
+    }
+    let lastWidth = header.getBoundingClientRect().width;
+    const observer = new ResizeObserver((entries) => {
+      const entry = entries[entries.length - 1];
+      if (!entry) return;
+      const width = entry.borderBoxSize?.[0]?.inlineSize ?? entry.contentRect.width;
+      if (width === lastWidth) return;
+      lastWidth = width;
+      remeasure();
+    });
     observer.observe(header);
-    return () => observer.disconnect();
-  }, [isCollapsed, collapseOnScroll, title, subtitle, meta, actions, chip]);
+    return () => {
+      alive = false;
+      observer.disconnect();
+    };
+  }, [title, subtitle, meta, actions, chip, collapseOnScroll, responsive]);
+
+  // Efecto B · estado. Anima el alto y la reserva con la misma curva y duración (ver el CSS):
+  // la suma es siempre el alto expandido. Con movimiento reducido el gate CSS apaga la transición
+  // con `!important`, así que ambos saltan a su valor final en el mismo frame y la suma sigue
+  // siendo la misma: queda idéntico al comportamiento sin animación.
+  useLayoutEffect(() => {
+    const header = headerRef.current;
+    if (!header) return undefined;
+    const { expanded } = heightsRef.current;
+    const box = pageHeaderBox(heightsRef.current, isCollapsed);
+    const animate = readyRef.current && !prefersReducedMotion(header);
+    readyRef.current = true;
+    const rest = () => {
+      animatingRef.current = false;
+      header.classList.remove(ANIMATING_CLASS);
+      // En reposo y expandido vuelve a `auto`: así un cambio de contenido no queda recortado por
+      // un alto viejo.
+      if (!isCollapsed) header.style.removeProperty("height");
+    };
+    if (!animate) {
+      applyBox(header, settledBox(heightsRef.current, isCollapsed), false);
+      return undefined;
+    }
+    // Una transición no arranca desde `auto`: sin fijar antes el alto en px, el primer colapso
+    // saltaría igual.
+    if (header.style.height === "" && expanded > 0) {
+      header.style.height = `${expanded}px`;
+      header.getBoundingClientRect();
+    }
+    animatingRef.current = true;
+    header.classList.add(ANIMATING_CLASS);
+    applyBox(header, box, true);
+    const onEnd = (event: TransitionEvent) => {
+      if (event.target !== header || event.propertyName !== "height") return;
+      rest();
+    };
+    header.addEventListener("transitionend", onEnd);
+    const style = getComputedStyle(header);
+    // Red de seguridad: si no hay transición real (o el evento no llega) la clase no queda pegada.
+    const timer = window.setTimeout(
+      rest,
+      maxTransitionMs(style.transitionDuration, style.transitionDelay) + SAFETY_MARGIN_MS
+    );
+    return () => {
+      header.removeEventListener("transitionend", onEnd);
+      window.clearTimeout(timer);
+    };
+  }, [isCollapsed]);
 
   const classes = [
     "kapi-pageheader",
