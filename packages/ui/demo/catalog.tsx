@@ -151,7 +151,7 @@ export const CATALOG: CatalogGroup[] = [
         label: "Header colapsable (scroll)",
         render: () => <CollapsingHeaderDemo />
       },
-      { id: "panel-derecho", label: "Panel derecho (plegable)", render: () => <RightPanelDemo /> }
+      { id: "panel-derecho", label: "Panel derecho (redimensionable)", render: () => <RightPanelDemo /> }
     ]
   },
   {

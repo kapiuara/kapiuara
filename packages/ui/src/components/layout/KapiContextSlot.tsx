@@ -1,11 +1,29 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type PointerEvent as ReactPointerEvent,
+  type ReactNode
+} from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
 import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
 import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import {
+  DEFAULT_CTXPANEL_MAX_WIDTH,
+  DEFAULT_CTXPANEL_MIN_WIDTH,
+  DEFAULT_CTXPANEL_WIDTH,
+  clampCtxPanelWidth,
+  ctxPanelWidthFromDrag,
+  stepCtxPanelWidth
+} from "../navigation/contextPanelLogic";
 import { KapiPanelMiniContext, type KapiPanelMiniState } from "../navigation/panelMini";
-import { resolveMini, type KapiPanelCollapsedMode } from "../navigation/panelMiniLogic";
+import { resolveGone, resolveMini, type KapiPanelCollapsedMode } from "../navigation/panelMiniLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -26,11 +44,38 @@ export type KapiContextSlotProps = KapiRootProps & {
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
   side?: "left" | "right";
   /**
-   * Cómo queda plegado en desktop: `hidden` (default) lo oculta y deja el botón de reabrir; `mini` deja una tira
-   * de íconos (los `KapiPanelItem`, ítems de `KapiContextSections` y cabeceras de `KapiPanelGroup`) con tooltip
-   * y avisos. En móvil siempre es un drawer.
+   * Qué queda al plegar en desktop: `hidden` (default) deja el botón de reabrir; `mini` deja una tira de íconos
+   * (los `KapiPanelItem`, ítems de `KapiContextSections` y cabeceras de `KapiPanelGroup`) con tooltip y avisos;
+   * `none` no deja nada (ni tira, ni botón, ancho 0). CUIDADO con `none`: con `open` sin controlar, al plegar el
+   * panel no hay forma de volver a abrirlo; exige `open` + `onOpenChange` y un gesto propio para reabrir. En
+   * móvil siempre es un drawer y el modo no aplica.
    */
-  collapsedMode?: KapiPanelCollapsedMode | undefined;
+  collapsedMode?: KapiPanelCollapsedMode | "none" | undefined;
+  /**
+   * Muestra un separador para cambiar el ancho del panel en desktop, con el puntero o con las flechas. En móvil
+   * (drawer) no aplica. Solo actúa con el panel desplegado.
+   * @default false
+   */
+  resizable?: boolean | undefined;
+  /**
+   * Ancho en px (estado controlado), acotado entre `minWidth` y `maxWidth`. Si se omite, el slot maneja su
+   * propio ancho. En móvil el drawer ignora el ancho.
+   */
+  width?: number | undefined;
+  /** Ancho inicial en px no controlado. Por defecto: 258. */
+  defaultWidth?: number | undefined;
+  /** Se llama con el ancho nuevo en px, ya acotado, en cada paso del arrastre o del teclado. */
+  onWidthChange?: ((width: number) => void) | undefined;
+  /**
+   * Ancho mínimo en px.
+   * @default 200
+   */
+  minWidth?: number | undefined;
+  /**
+   * Ancho máximo en px.
+   * @default 420
+   */
+  maxWidth?: number | undefined;
   /** Nombre accesible del `<aside>` del panel; gana sobre `labels.region`. */
   "aria-label"?: string;
   /** Textos de plegar/desplegar. */
@@ -42,13 +87,14 @@ export type KapiContextSlotProps = KapiRootProps & {
  * animación (258px ↔ 44px con botón de reabrir). Móvil: drawer superpuesto con backdrop.
  * Funciona con o sin rail: no depende de él.
  */
-/** `region` es el nombre del panel (sin `aria-label`). */
-export type KapiContextSlotLabels = { collapse: string; expand: string; region: string };
+/** `region` es el nombre del panel (sin `aria-label`); `resize`, el del separador de `resizable`. */
+export type KapiContextSlotLabels = { collapse: string; expand: string; region: string; resize: string };
 
 export const DEFAULT_CONTEXT_SLOT_LABELS: KapiContextSlotLabels = {
   collapse: "Plegar panel",
   expand: "Desplegar panel",
-  region: "Panel contextual"
+  region: "Panel contextual",
+  resize: "Redimensionar panel"
 };
 
 export const KapiContextSlot = ({
@@ -60,6 +106,12 @@ export const KapiContextSlot = ({
   onOpenChange,
   side = "left",
   collapsedMode = "hidden",
+  resizable = false,
+  width,
+  defaultWidth,
+  onWidthChange,
+  minWidth = DEFAULT_CTXPANEL_MIN_WIDTH,
+  maxWidth = DEFAULT_CTXPANEL_MAX_WIDTH,
   "aria-label": ariaLabelProp,
   labels,
   className,
@@ -98,7 +150,48 @@ export const KapiContextSlot = ({
     if (!mobile) lastDesktopOpen.current = isOpen;
   }, [mobile, isOpen]);
 
+  // Ancho: controlado o interno. `null` = intacto, rige el ancho base del CSS (`--kapi-ctxslot-w`).
+  const [innerWidth, setInnerWidth] = useState<number | null>(defaultWidth ?? null);
+  const [resizing, setResizing] = useState(false);
+  const slotRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
+  const rawWidth = width ?? innerWidth;
+  const liveWidth = rawWidth === null ? null : clampCtxPanelWidth(rawWidth, minWidth, maxWidth);
+  const currentWidth = () => liveWidth ?? slotRef.current?.offsetWidth ?? DEFAULT_CTXPANEL_WIDTH;
+  const commitWidth = (next: number) => {
+    if (next === liveWidth) return;
+    if (width === undefined) setInnerWidth(next);
+    onWidthChange?.(next);
+  };
+  const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0) return;
+    dragRef.current = { startX: e.clientX, startWidth: currentWidth() };
+    e.currentTarget.setPointerCapture(e.pointerId);
+    setResizing(true);
+    e.preventDefault();
+  };
+  const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = dragRef.current;
+    if (!drag) return;
+    commitWidth(ctxPanelWidthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, maxWidth));
+  };
+  const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
+    dragRef.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+    setResizing(false);
+  };
+  const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
+    const next = stepCtxPanelWidth(side, currentWidth(), e.key, minWidth, maxWidth);
+    if (next === null) return;
+    e.preventDefault();
+    commitWidth(next);
+  };
+  // La variable la leen el slot y su interior (una sola fuente); el drawer móvil no la usa.
+  const widthStyle =
+    liveWidth === null ? style : ({ ...style, "--kapi-ctxslot-w": `${liveWidth}px` } as CSSProperties);
+
   const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
+  const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
   const miniState = useMemo<KapiPanelMiniState>(
     () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "left" : "right" }),
     [mini, setOpen, right]
@@ -107,16 +200,36 @@ export const KapiContextSlot = ({
   return (
     <>
       <div
+        ref={slotRef}
         id={id}
         className={joinClasses(
           "kapi-ctxslot",
           right && "kapi-ctxslot--right",
           !isOpen && "is-collapsed",
+          resizing && "is-resizing",
           mini && "is-mini kapi-navmini",
+          gone && "is-gone",
           className
         )}
-        style={style}
+        style={widthStyle}
       >
+        {resizable && isOpen && !mobile && (
+          <div
+            className="kapi-ctxslot__resize"
+            role="separator"
+            aria-orientation="vertical"
+            aria-label={tx.resize}
+            aria-valuemin={minWidth}
+            aria-valuemax={maxWidth}
+            aria-valuenow={clampCtxPanelWidth(liveWidth ?? DEFAULT_CTXPANEL_WIDTH, minWidth, maxWidth)}
+            tabIndex={0}
+            onPointerDown={onHandleDown}
+            onPointerMove={onHandleMove}
+            onPointerUp={onHandleUp}
+            onPointerCancel={onHandleUp}
+            onKeyDown={onHandleKey}
+          />
+        )}
         <div className="kapi-ctxslot__inner">
           <aside className="kapi-ctxpanel" aria-label={ariaLabel}>
             <div className="kapi-ctxpanel__head">
@@ -136,14 +249,16 @@ export const KapiContextSlot = ({
             <KapiPanelMiniContext.Provider value={miniState}>{children}</KapiPanelMiniContext.Provider>
           </aside>
         </div>
-        <button
-          type="button"
-          className="kapi-paneltoggle kapi-ctxslot__reopen"
-          onClick={() => setOpen(true)}
-          aria-label={tx.expand}
-        >
-          <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
-        </button>
+        {!gone && (
+          <button
+            type="button"
+            className="kapi-paneltoggle kapi-ctxslot__reopen"
+            onClick={() => setOpen(true)}
+            aria-label={tx.expand}
+          >
+            <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
       </div>
       {/* Sólo visible en móvil (drawer): tocar afuera pliega el panel. */}
       <div className="kapi-ctxslot__backdrop" onClick={() => setOpen(false)} aria-hidden="true" />

@@ -138,7 +138,7 @@ export const App = () => {
       {screen.panel}
     </div>
   ) : (
-    <KapiContextSlot aria-label="Secciones del catálogo" title={group.label}>
+    <KapiContextSlot aria-label="Secciones del catálogo" title={group.label} resizable>
       <KapiPanelLabel>Componentes</KapiPanelLabel>
       <KapiPanelList>
         {group.sections.map((s) => (
@@ -161,7 +161,7 @@ export const App = () => {
       panel={panel}
       panelRight={
         withPanelRight ? (
-          <KapiContextSlot side="right" aria-label="Panel derecho de ejemplo" title="Detalle">
+          <KapiContextSlot side="right" aria-label="Panel derecho de ejemplo" title="Detalle" resizable>
             <KapiPanelHint>Un segundo panel contextual, del lado opuesto al de navegación.</KapiPanelHint>
           </KapiContextSlot>
         ) : undefined

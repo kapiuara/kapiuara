@@ -1,8 +1,9 @@
-import { act, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
 import { setMediaMatches } from "../../test/matchMedia";
+import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiContextSlot } from "./KapiContextSlot";
 
@@ -58,5 +59,155 @@ describe("KapiContextSlot breakpoint (DOM)", () => {
     expect(onOpenChange).toHaveBeenLastCalledWith(true);
     expect(slot()).not.toHaveClass("is-collapsed");
     expect(onOpenChange).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("KapiContextSlot resizable (DOM)", () => {
+  const handle = () => screen.getByRole("separator", { name: "Redimensionar panel" });
+  const widthVar = () => (slot() as HTMLElement).style.getPropertyValue("--kapi-ctxslot-w");
+
+  it("sin resizable no hay separador ni ancho en línea", () => {
+    renderKapi(<KapiContextSlot title="Filtros" />);
+    expect(screen.queryByRole("separator")).toBeNull();
+    expect(widthVar()).toBe("");
+  });
+
+  it("con resizable el separador expone sus valores ARIA", () => {
+    renderKapi(
+      <KapiContextSlot title="Filtros" resizable defaultWidth={300} minWidth={220} maxWidth={400} />
+    );
+    expect(handle()).toHaveAttribute("aria-orientation", "vertical");
+    expect(handle()).toHaveAttribute("aria-valuemin", "220");
+    expect(handle()).toHaveAttribute("aria-valuemax", "400");
+    expect(handle()).toHaveAttribute("aria-valuenow", "300");
+    expect(widthVar()).toBe("300px");
+  });
+
+  it("las flechas cambian el ancho y acotan en el mínimo y en el máximo", async () => {
+    const { user } = renderKapi(
+      <KapiContextSlot title="Filtros" resizable defaultWidth={300} minWidth={284} maxWidth={316} />
+    );
+    handle().focus();
+    await user.keyboard("{ArrowRight}");
+    expect(handle()).toHaveAttribute("aria-valuenow", "316");
+    await user.keyboard("{ArrowRight}");
+    expect(handle()).toHaveAttribute("aria-valuenow", "316");
+    await user.keyboard("{ArrowLeft}{ArrowLeft}{ArrowLeft}");
+    expect(handle()).toHaveAttribute("aria-valuenow", "284");
+    expect(widthVar()).toBe("284px");
+  });
+
+  it("side=right invierte las flechas", async () => {
+    const { user } = renderKapi(
+      <KapiContextSlot title="Detalle" side="right" resizable defaultWidth={300} />
+    );
+    handle().focus();
+    await user.keyboard("{ArrowLeft}");
+    expect(handle()).toHaveAttribute("aria-valuenow", "316");
+  });
+
+  it("controlado: width manda y onWidthChange avisa sin mover el ancho", async () => {
+    const onWidthChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiContextSlot title="Filtros" resizable width={300} onWidthChange={onWidthChange} />
+    );
+    handle().focus();
+    await user.keyboard("{ArrowRight}");
+    expect(onWidthChange).toHaveBeenCalledWith(316);
+    expect(handle()).toHaveAttribute("aria-valuenow", "300");
+    expect(widthVar()).toBe("300px");
+  });
+
+  it("un width fuera de rango se acota", () => {
+    renderKapi(<KapiContextSlot title="Filtros" resizable width={900} />);
+    expect(handle()).toHaveAttribute("aria-valuenow", "420");
+  });
+
+  it("el arrastre con el puntero cambia el ancho y apaga la transición con is-resizing", () => {
+    const onWidthChange = vi.fn();
+    renderKapi(
+      <KapiContextSlot title="Filtros" resizable defaultWidth={300} onWidthChange={onWidthChange} />
+    );
+    const el = handle();
+    el.setPointerCapture = vi.fn();
+    el.hasPointerCapture = vi.fn(() => true);
+    el.releasePointerCapture = vi.fn();
+    fireEvent.pointerDown(el, { button: 0, clientX: 300, pointerId: 1 });
+    expect(slot()).toHaveClass("is-resizing");
+    fireEvent.pointerMove(el, { clientX: 340, pointerId: 1 });
+    expect(onWidthChange).toHaveBeenLastCalledWith(340);
+    fireEvent.pointerMove(el, { clientX: 900, pointerId: 1 });
+    expect(onWidthChange).toHaveBeenLastCalledWith(420);
+    fireEvent.pointerUp(el, { pointerId: 1 });
+    expect(slot()).not.toHaveClass("is-resizing");
+  });
+
+  it("plegado o en móvil no hay separador", async () => {
+    const { user } = renderKapi(<KapiContextSlot title="Filtros" resizable />);
+    expect(screen.getByRole("separator")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    expect(screen.queryByRole("separator")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Desplegar panel" }));
+    toMobile();
+    toDesktop();
+    expect(screen.getByRole("separator")).toBeInTheDocument();
+    toMobile();
+    expect(screen.queryByRole("separator")).toBeNull();
+  });
+
+  it("no tiene violaciones de axe", async () => {
+    const { container } = renderKapi(<KapiContextSlot title="Filtros" resizable />);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiContextSlot collapsedMode (DOM)", () => {
+  const reopen = () => screen.queryByRole("button", { name: "Desplegar panel" });
+
+  it("none plegado no deja botón de reabrir ni tira, y se reabre desde afuera", async () => {
+    const Owner = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <button type="button" onClick={() => setOpen(true)}>
+            Mostrar resumen
+          </button>
+          <KapiContextSlot title="Resumen" collapsedMode="none" open={open} onOpenChange={setOpen} />
+        </>
+      );
+    };
+    const { user } = renderKapi(<Owner />);
+    expect(reopen()).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    expect(slot()).toHaveClass("is-collapsed", "is-gone");
+    expect(slot()).not.toHaveClass("is-mini");
+    expect(reopen()).toBeNull();
+    expect(slot().querySelector(".kapi-ctxslot__reopen")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "Mostrar resumen" }));
+    expect(slot()).not.toHaveClass("is-collapsed");
+    expect(slot()).not.toHaveClass("is-gone");
+  });
+
+  it("hidden (default) plegado sigue dejando el botón de reabrir", async () => {
+    const { user } = renderKapi(<KapiContextSlot title="Filtros" />);
+    await user.click(screen.getByRole("button", { name: "Plegar panel" }));
+    expect(slot()).not.toHaveClass("is-gone");
+    expect(reopen()).toBeInTheDocument();
+  });
+
+  it("en móvil none no aplica: el drawer conserva su botón de abrir", () => {
+    setMediaMatches({ [SHELL_MOBILE_QUERY]: true });
+    renderKapi(<KapiContextSlot title="Filtros" collapsedMode="none" />);
+    expect(slot()).toHaveClass("is-collapsed");
+    expect(slot()).not.toHaveClass("is-gone");
+    expect(reopen()).toBeInTheDocument();
+  });
+
+  it("none plegado no tiene violaciones de axe", async () => {
+    const { container } = renderKapi(
+      <KapiContextSlot title="Filtros" collapsedMode="none" defaultOpen={false} />
+    );
+    expect(slot()).toHaveClass("is-gone");
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -20,6 +20,27 @@
 - El editor de temas del demo (`config/apariencia`) suma la tarjeta «Radios del tema», con un preset por
   perilla, y los incluye en el JSON que exporta e importa bajo la clave `radii`. Un tema exportado antes, sin
   esa clave, sigue siendo válido.
+- **`selectionPresets` de `KapiTable` admite condiciones remotas: `count`, `onSelect` y `pending`.** Una
+  condición es de una de dos formas, y el tipo (`KapiTableSelectionPreset`) impide mezclarlas. La **local**
+  (`match`) cuenta y resuelve con las filas que la tabla conoce, como siempre. La **remota** (`count` +
+  `onSelect`) muestra el número que le pasas tal cual y delega el clic en `onSelect`, sin tocar
+  `selectedIds`. Son excluyentes porque un número que no sale de las filas de la tabla tampoco puede
+  resolverse con ellas: si `count` dice 1240 y el clic seleccionara las 12 filas visibles, el menú mentiría.
+  `pending` significa que el número todavía no llegó: deshabilita el ítem, lo muestra cargando y lo dibuja
+  **sin** contador (el único momento en que se ve es con el menú abierto; elegir un ítem lo cierra). La tabla no hace pedidos ni
+  espera nada (no hay `Promise` ni estado de carga): el `await` es del consumidor. No rompe nada: toda
+  condición con `match` sigue igual.
+- **`KapiContextSlot` se puede redimensionar: `resizable`, `minWidth` (200), `maxWidth` (420) y el ancho como
+  estado `width` / `defaultWidth` / `onWidthChange(width)`.** Reusa la misma lógica que `KapiContextPanel`
+  (separador con `role="separator"`, flechas con paso de 16px). El separador solo aparece en desktop y con el
+  panel desplegado; el drawer móvil no cambia. El ancho base (258px) sale ahora de una sola variable
+  (`--kapi-ctxslot-w`), y la label nueva `resize` de la clave `contextSlot` nombra el separador (con un
+  `KapiLocaleProvider` en otro idioma hay que sumarla, o se ve en español).
+- **`KapiContextSlot` suma `collapsedMode="none"`: plegado no queda nada** (ni tira de 44px ni botón de
+  reabrir; ancho y borde en 0). Los valores describen qué queda al plegar: `hidden` deja el botón, `mini` la
+  tira, `none` nada. **Con `none` y `open` sin controlar el panel no se puede volver a abrir**: exige `open` +
+  `onOpenChange` y un gesto propio del consumidor (el demo del panel derecho usa su botón «Mostrar resumen»).
+  En móvil el drawer no cambia. `KapiContextPanel` no lo acepta.
 
 ### Cambiado
 
@@ -29,6 +50,16 @@
   cuatro valores distintos (20/20/18/13) para el mismo tier sin ninguna razón; unificarlos es lo que permite
   que un tema los cambie de una. Las filas en modo card de `KapiTable` siguen en 14px, pero ahora derivan de
   `--kapi-radius-xl` en vez de declararlo.
+- **El modal con `growFrom` arranca la animación en `scale(0.88)` y no en `scale(0.35)`**, así que el gesto
+  se ve notablemente más corto aunque la duración no cambió (`--kapi-dur-base`, 280ms). Se reportó como
+  «lag»; medido en Chromium, apertura y cierre no pierden **ningún** frame (gaps de 16,7ms clavados, 0,4ms
+  de JS bloqueante) ni en dev ni en el build de producción. Lo que se veía era el recorrido: escalar el card
+  escala también su texto, y al 35% la primera mitad del gesto es un borrón ilegible estirándose. Además el
+  scrim (`kapi-fade`, `--kapi-dur-fast`) termina a los ~170ms y el card seguía otros ~130ms reptando de
+  `0.917` a `1.0`, que la curva de ease estira al final; con `0.88` ese reptar queda en `0.978`→`1.0`. Para
+  referencia, `kapi-pop` —la animación estándar del sistema— arranca en `scale(0.96)`: `0.35` era el outlier.
+  No hay que cambiar código, pero una captura de regresión visual que tome un modal con `growFrom` a mitad
+  de la animación se mueve.
 
 - **El pie de paginación de `KapiPagination` y de `KapiTable` suma dos botones: «Primera página» y «Última
   página».** Se ven por defecto, así que **cambia lo que se dibuja en toda tabla con `pagination` y en todo
