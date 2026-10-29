@@ -15,6 +15,7 @@ import { PortalView } from "./PortalView";
 import { DetailPanel, ListPanel } from "./ScreenPanels";
 import type { ScreenCtx } from "./screenCtx";
 import { renderChat } from "./chat";
+import { renderDigesto } from "./digesto";
 import { renderTramites } from "./tramites";
 
 export type ScreenRender = { panel: ReactNode; content: ReactNode; overlays: ReactNode };
@@ -42,6 +43,8 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
   if (chat) return { ...chat, overlays };
   const tramites = renderTramites(section, param, ctx);
   if (tramites) return { ...tramites, overlays };
+  const digesto = renderDigesto(section, param, ctx);
+  if (digesto) return { ...digesto, overlays };
   if (section === "persona") {
     const persona = getPersona(param) ?? PERSONAS[0];
     if (persona) {

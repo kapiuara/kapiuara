@@ -230,7 +230,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "docente", label: "Docente · mi panel" },
       { id: "acta", label: "Acta de examen" },
       { id: "inscripcion", label: "Inscripción · aspirante" },
-      { id: "chat", label: "Chat · mensajería" }
+      { id: "chat", label: "Chat · mensajería" },
+      { id: "digesto", label: "Digesto · buscador" }
     ]
   }
 ];
