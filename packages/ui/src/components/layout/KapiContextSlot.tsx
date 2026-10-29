@@ -230,7 +230,13 @@ export const KapiContextSlot = ({
             onKeyDown={onHandleKey}
           />
         )}
-        <div className="kapi-ctxslot__inner">
+        {/* `inert` y no sólo CSS: el contenido de un panel plegado no puede quedar en el orden de
+            tabulación, y `visibility: hidden` heredado NO alcanza, porque cualquier descendiente que
+            declare `visibility: visible` lo pisa — `.kapi-panelgroup__body` de un grupo abierto y la
+            región de un acordeón abierto hacen exactamente eso. Medido en Chromium sobre el build:
+            con el panel en 44px y `visibility: hidden` en el interior, los 19 controles seguían
+            recibiendo foco. En mini no va, porque ahí el interior ES la tira visible. */}
+        <div className="kapi-ctxslot__inner" inert={!isOpen && !mini}>
           <aside className="kapi-ctxpanel" aria-label={ariaLabel}>
             <div className="kapi-ctxpanel__head">
               <span>{title}</span>
