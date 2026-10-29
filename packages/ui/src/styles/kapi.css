@@ -3310,10 +3310,17 @@
     opacity: 1;
   }
 }
+/* El `from` arranca CERCA del tamaño final, no en un 35%: escalar el card escala también su
+   texto, y al 35% es un borrón ilegible estirándose durante la primera mitad del gesto. Medido
+   frame por frame en Chromium, el problema no eran los frames (cero perdidos, gaps de 16,7ms
+   clavados) sino el recorrido: el scrim termina a los ~170ms (`kapi-fade` usa --kapi-dur-fast) y el
+   card seguía otros ~130ms reptando de 0,917 a 1,0, que la curva de ease estira al final. Con 0,88
+   ese reptar queda en 0,98→1,0, imperceptible. `kapi-pop`, la animación estándar del sistema,
+   arranca en 0,96: 0,35 era el outlier del repo. */
 @keyframes kapi-origin-pop {
   from {
     opacity: 0;
-    transform: scale(0.35);
+    transform: scale(0.88);
   }
   to {
     opacity: 1;
