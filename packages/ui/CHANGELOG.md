@@ -1,22 +1,21 @@
 # Changelog — @kapiuara/ui
 
-## Sin publicar
+## No publicado
 
 ### Cambiado
 
 - **La casilla y el textarea salen del tier de controles: la perilla de radios `box`.** Con `control: "999px"`
   la casilla pasaba a 599px sobre una caja de 19px (un círculo idéntico a un radio sin marcar) y el textarea a
   una pastilla de 999px. Ahora `KapiThemeRadii` suma `box` (px, ancla de 10px) y `deriveTheme` la deriva en
-  `--kapi-radius-box` (el textarea) y `--kapi-radius-xs` (la casilla, el 60% de la perilla). `control` **ya no
-  emite `--kapi-radius-xs`**: quien fijaba `control` y esperaba que cambiara la casilla debe fijar `box`. El
-  mismo token lo usan `.kapi-code`, `.kapi-kbd` y otras esquinas chicas, que ahora siguen a `box` y no a
-  `control`. Sin tema no cambia ningún píxel: casilla 6px, textarea 10px. `.kapi-input--sm` y `--lg` no
+  `--kapi-radius-box` (el textarea) y `--kapi-radius-check` (la casilla, el 60% de la perilla). `control` sigue
+  emitiendo `--kapi-radius-xs` y las demás esquinas chicas (`.kapi-code`, `.kapi-kbd`, tablas, selects…), pero
+  la casilla ya no la sigue: quien fijaba `control` y esperaba que cambiara la casilla debe fijar `box`. Sin tema no cambia ningún píxel: casilla 6px, textarea 10px. `.kapi-input--sm` y `--lg` no
   cambian la forma de un textarea.
-- **Un token nuevo en `@kapiuara/tokens`** (147 → 148): `--kapi-radius-box` (10px), sin override oscuro, así que
+- **Dos tokens nuevos en `@kapiuara/tokens`** (147 → 149): `--kapi-radius-box` (10px) y `--kapi-radius-check` (6px), sin override oscuro, así que
   los 83 que cambian con el tema no se mueven.
 - El editor de temas del demo suma el control «Cajas» a la tarjeta «Radios del tema», y el JSON exportado
   incluye `radii.box`. Un archivo exportado antes sigue siendo válido. Los dos controles del shell del demo
-  (rail y panel derecho) pasan de un `<input>` crudo a `KapiCheckbox`.
+  (rail y panel derecho) y la lista de materias de Personas pasan de un `<input>` crudo a `KapiCheckbox`.
 
 ## 0.9.0
 

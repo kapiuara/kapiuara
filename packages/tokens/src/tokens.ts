@@ -70,6 +70,7 @@ export type KapiTokenName =
   | "--kapi-radius-xl"
   | "--kapi-radius-pill"
   | "--kapi-radius-box"
+  | "--kapi-radius-check"
   | "--kapi-radius-surface"
   | "--kapi-radius-squircle"
   | "--kapi-space-1"
@@ -241,6 +242,8 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-radius-pill": "999px",
   /** Forma de los controles que son una caja (casilla y textarea), donde una pastilla está mal. Es el ancla del tier `box`; no lleva override oscuro. */
   "--kapi-radius-box": "10px",
+  /** Esquina de la casilla (no de las demás esquinas chicas, que siguen en --kapi-radius-xs). Ancla del tier `box`; sin override oscuro. */
+  "--kapi-radius-check": "6px",
   /** Radio de las superficies flotantes (modal, toast, caja de carga): un tier aparte de la escala de controles. */
   "--kapi-radius-surface": "18px",
   /** Forma de los controles cuadrados de tamaño fijo: en porcentaje escala con el control; un tema puede llevarlo a 50% para volverlos círculos. */

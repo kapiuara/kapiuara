@@ -397,11 +397,6 @@
   .scr-plan__row + .scr-plan__row {
     border-top: 1px solid var(--kapi-divider);
   }
-  .scr-modal__check {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--kapi-primary);
-  }
   .scr-modal__corr {
     font-weight: 600;
     font-size: var(--kapi-fs-xs);

@@ -835,11 +835,10 @@ const { setRadii } = useKapiThemeState(); // se guarda en kapi:radii
 setRadii({ control: "999px" }); // campos, botones e insignias en pastilla; las casillas y el textarea no
 ```
 
-- `control` (px) ancla el tier de los controles: emite `--kapi-radius-inner`, `-sm`, `-ctl-sm`, `-md`
-  y `-group`, cada uno como un múltiplo fijo de la perilla.
+- `control` (px) ancla el tier de los controles: emite `--kapi-radius-xs`, `-inner`, `-sm`, `-ctl-sm`,
+  `-md` y `-group`, cada uno como un múltiplo fijo de la perilla.
 - `box` (px) ancla el de las cajas, los controles donde una pastilla está mal: emite `--kapi-radius-box`
-  (el textarea) y `--kapi-radius-xs`, el 60% de la perilla (la casilla, y también `.kapi-code`, `.kapi-kbd` y
-  otras esquinas chicas que lo comparten). Por eso `control: "999px"` ya no vuelve círculo a la casilla ni
+  (el textarea) y `--kapi-radius-check`, el 60% de la perilla (la casilla). Por eso `control: "999px"` ya no vuelve círculo a la casilla ni
   pastilla al textarea; para eso hay que fijar `box` a propósito (`box: "999px"`).
 - `surface` (px) ancla el de las superficies: `--kapi-radius-lg`, `-xl`, `--kapi-radius` y
   `--kapi-radius-surface` (modal, toast, caja de carga). Las filas en modo card de `KapiTable` vienen de
