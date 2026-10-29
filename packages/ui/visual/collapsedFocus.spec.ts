@@ -39,6 +39,12 @@ const countFocusable = (page: import("@playwright/test").Page, slotIndex: number
       const inner = slot.querySelector(".kapi-ctxslot__inner");
       if (!inner) throw new Error("el slot no tiene .kapi-ctxslot__inner");
       const candidates = [...inner.querySelectorAll<HTMLElement>(sel)];
+      // Soltar el foco ANTES de contar, no sólo después. Quien plegó el panel fue un clic en su
+      // botón de plegar, que vive dentro de este mismo interior y queda enfocado; Chromium despega
+      // el foco de un subárbol `inert`, pero recién en el próximo recálculo de estilo. Si el conteo
+      // llega antes, el bucle le niega el foco a todos salvo a ese botón, que ya lo tenía: da 1 sin
+      // que nada haya recibido foco. Pasó en CI y no acá, que es la firma de una carrera.
+      (document.activeElement as HTMLElement | null)?.blur?.();
       let focused = 0;
       for (const el of candidates) {
         el.focus();
