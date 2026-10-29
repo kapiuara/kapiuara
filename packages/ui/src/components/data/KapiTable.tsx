@@ -371,7 +371,7 @@ export type KapiTableProps<T, K extends keyof T = keyof T> = KapiRootProps & {
   selectedIds?: ReadonlyArray<T[K]>;
   /** Recibe los ids seleccionados cada vez que cambia la selección (controlada o no). */
   onSelectedIdsChange?: (ids: Array<T[K]>) => void;
-  /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. */
+  /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. La barra es densa: pasale `size="sm"` a los controles para que queden a la altura de su "Limpiar". */
   bulkActions?: (ctx: { ids: Array<T[K]>; clear: () => void }) => ReactNode;
   /** Con `selectable`: Shift+clic selecciona (o deselecciona) el rango desde la última fila tildada. Default `true`. */
   rangeSelect?: boolean;

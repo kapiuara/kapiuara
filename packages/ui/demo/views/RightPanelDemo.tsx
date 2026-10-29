@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { PanelRightOpen } from "lucide-react";
+import { PanelRightClose, PanelRightOpen } from "lucide-react";
 import {
   KapiBadge,
   KapiButton,
@@ -42,17 +42,24 @@ export const RightPanelDemo = () => {
   return (
     <DemoPage
       title="Panel derecho (plegable y redimensionable)"
-      subtitle="Patrón de detalle de trámite: contenido principal + resumen con siguiente paso, firmas y circuito. El borde izquierdo del panel se arrastra: el ancho queda acotado entre 220 y 460px. Plegado no deja nada (collapsedMode «none»): reabrirlo es de esta vista, con su botón «Mostrar resumen»"
+      subtitle="Patrón de detalle de trámite: contenido principal + resumen con siguiente paso, firmas y circuito. El borde izquierdo del panel se arrastra: el ancho queda acotado entre 220 y 460px. Plegado no deja nada (collapsedMode «none»), así que la vista es dueña del estado: el botón de la barra alterna, y la X del panel cierra desde adentro"
     >
       <div className="rpd__frame">
         <div className="rpd__main">
           <div className="rpd__bar">
             <h2 className="kapi-title">Trámite 2026-0412 · Defensa de tesis</h2>
-            {!open && (
-              <KapiButton variant="ghost" size="sm" onClick={() => setOpen(true)}>
-                <PanelRightOpen size={15} aria-hidden="true" /> Mostrar resumen
-              </KapiButton>
-            )}
+            {/* Un solo control, siempre visible, que alterna: con `collapsedMode="none"` el panel no
+                deja nada atrás, así que un botón que sólo aparece para abrir es una puerta de ida.
+                La X del panel se conserva: cerrar desde adentro de lo que se cierra es natural, y
+                las dos no se duplican porque una es desde afuera y la otra desde adentro. */}
+            <KapiButton variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}>
+              {open ? (
+                <PanelRightClose size={15} aria-hidden="true" />
+              ) : (
+                <PanelRightOpen size={15} aria-hidden="true" />
+              )}
+              {open ? "Ocultar resumen" : "Mostrar resumen"}
+            </KapiButton>
           </div>
           <KapiTable
             columns={[

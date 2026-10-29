@@ -4,6 +4,13 @@
 
 ### Cambiado
 
+- **La barra de acciones masivas documenta su densidad.** Su botón «Limpiar» siempre fue `size="sm"` (32px), pero
+  nada lo decía: un control en el tamaño por defecto queda 8px más alto y la barra muestra tres alturas. El JSDoc
+  de `bulkActions` (`KapiTable`) y de `children` (`KapiBulkBar`) ahora lo dice, y el demo pasa sus tres acciones a
+  `sm`. No cambia ningún comportamiento: es documentación y el ejemplo que la sigue.
+- **Los saltos a extremo de la paginación usan `ChevronFirst`/`ChevronLast`.** Eran `ChevronsLeft`/`ChevronsRight`:
+  dos chevrones apretados en 16px, una mancha al lado de los chevrones simples de paso. El ícono nuevo es un
+  chevron con su barra de tope, que además es lo que significa el botón (ir al primero, ir al último).
 - **La casilla y el textarea salen del tier de controles: la perilla de radios `box`.** Con `control: "999px"`
   la casilla pasaba a 599px sobre una caja de 19px (un círculo idéntico a un radio sin marcar) y el textarea a
   una pastilla de 999px. Ahora `KapiThemeRadii` suma `box` (px, ancla de 10px) y `deriveTheme` la deriva en

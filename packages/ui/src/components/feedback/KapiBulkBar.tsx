@@ -11,7 +11,7 @@ export type KapiBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" |
   count: number;
   /** Vacía la selección. */
   onClear: () => void;
-  /** Botones de acción masiva. */
+  /** Botones de acción masiva. La barra es una superficie densa: su propio "Limpiar" es `size="sm"`, así que las acciones van en `sm` para quedar a la misma altura (32px). */
   children?: ReactNode;
   /** Texto del botón de limpiar. Gana sobre `labels.clear` ("Limpiar"). */
   clearLabel?: string;
