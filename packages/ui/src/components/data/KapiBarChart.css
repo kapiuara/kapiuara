@@ -58,14 +58,17 @@
 
   .kapi-barchart__plot {
     position: relative;
-    height: var(--kapi-barchart-h);
+    /* El alto incluye el aire de arriba: una barra que llega justo al techo del eje lleva su
+       etiqueta encima, y sin ese margen se salía del plot. */
+    height: calc(var(--kapi-barchart-h) + var(--kapi-space-7));
+    padding-top: var(--kapi-space-7);
     padding-left: var(--kapi-barchart-gutter);
     background: var(--kapi-chart-surface);
   }
   /* Grilla y ejes: chrome, no dato. Van con los tokens de línea y de texto apagado. */
   .kapi-barchart__axis {
     position: absolute;
-    inset: 0 0 var(--kapi-space-9) var(--kapi-barchart-gutter);
+    inset: var(--kapi-space-7) 0 var(--kapi-space-9) var(--kapi-barchart-gutter);
   }
   .kapi-barchart__tick {
     position: absolute;
@@ -86,7 +89,7 @@
 
   .kapi-barchart__groups {
     position: absolute;
-    inset: 0 0 0 var(--kapi-barchart-gutter);
+    inset: var(--kapi-space-7) 0 0 var(--kapi-barchart-gutter);
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -174,13 +177,17 @@
     text-transform: uppercase;
     letter-spacing: 0.04em;
   }
+  /* El flex va adentro y no en el `th`: `display: flex` sobre una celda la saca del contexto de
+     formato de la tabla y deja de alinearse con su columna. */
   .kapi-barchart__table tbody th {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-3);
     font-weight: 700;
     color: var(--kapi-ink);
     text-align: left;
+  }
+  .kapi-barchart__serie {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
   }
   .kapi-barchart__table tbody td {
     font-weight: 700;

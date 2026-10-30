@@ -19,10 +19,17 @@ describe("toOklab", () => {
     expect(black.l).toBeCloseTo(0, 3);
   });
 
-  it("uses the standard sRGB transfer function, not the WCAG one", () => {
-    // 10/255 sits below both thresholds, so only the exponent path would differ; 50/255 is above
-    // both. The anchor is mid-grey, whose OKLab L is a known value of the Ottosson transform.
+  it("coloca el gris medio donde dice la transformación de Ottosson", () => {
     expect(toOklab(c("#808080")).l).toBeCloseTo(0.5999, 3);
+  });
+
+  it("con canales de 8 bits los dos umbrales de linealización dan lo mismo", () => {
+    // Dato que explica por qué no hay test que los distinga: WCAG corta en 0,03928 y el sRGB
+    // estándar en 0,04045, o sea entre 10,02 y 10,31 de un canal 0-255. No hay entero ahí, así
+    // que ningún color de 8 bits cae en medio. Separarlos es por reproducibilidad de la fórmula,
+    // no porque los números diverjan.
+    const entre = [10, 11].map((ch) => ch / 255);
+    expect(entre.every((v) => v < 0.03928 || v > 0.04045)).toBe(true);
   });
 });
 

@@ -36,7 +36,9 @@ export const barScale = (values: readonly number[], tickCount = 4): KapiBarScale
 
   const rough = peak / count;
   const power = 10 ** Math.floor(Math.log10(rough));
-  // El 10 del final no es un índice: es el paso que cubre cualquier `rough` dentro de su década.
+  // `rough / power` cae en [1, 10) y STEPS termina en 10, así que el `find` acierta siempre con
+  // aritmética exacta. El `?? 10` es la red por si `Math.log10` redondea una década para abajo;
+  // no es un camino normal y por eso no tiene test propio.
   const step = (STEPS.find((candidate) => candidate * power >= rough) ?? 10) * power;
   const max = Math.ceil(peak / step) * step;
   // Con un `peak` en los extremos del rango de los doubles, `power` puede caer a 0 (y dejar el
@@ -61,6 +63,8 @@ export const barHeight = (value: number, max: number): number => {
  * UI of this design system writes in.
  */
 export const barTickLabel = (value: number): string => {
+  // Igual que `formatDataValue`: un no finito se dibuja como nada, nunca como "NaN" o "Infinity M".
+  if (!Number.isFinite(value)) return "";
   const abs = Math.abs(value);
   const short = (divisor: number, suffix: string): string => {
     const scaled = value / divisor;

@@ -134,6 +134,16 @@ describe("KapiBarChart", () => {
     expect(container.querySelectorAll(".kapi-barchart__group")).toHaveLength(2);
   });
 
+  it("escribe el valor sobre la barra con pocas series y lo deja al tooltip con muchas", () => {
+    const { container } = render({ series: [DOS[0]!] });
+    expect(container.querySelectorAll(".kapi-barchart__value").length).toBeGreaterThan(0);
+
+    const muchas = ["a", "b", "c"].map((id) => ({ id, label: id, values: [10, 20, 30] }));
+    const { container: c3 } = render({ series: muchas });
+    // Con tres series la etiqueta no entra sobre la barra: se cae al tooltip y no se dibuja.
+    expect(c3.querySelectorAll(".kapi-barchart__value")).toHaveLength(0);
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "grafico" });
     const root = container.querySelector("#grafico");

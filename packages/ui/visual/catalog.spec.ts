@@ -8,6 +8,9 @@ const ROUTES = readCatalogRoutes();
 const DARK_ROUTES: CatalogRoute[] = [
   { group: "inputs", section: "campos" },
   { group: "data", section: "tabla" },
+  // Los gráficos van sí o sí: su paleta oscura son pasos elegidos a mano, no los claros
+  // invertidos, así que el claro no dice nada sobre ella.
+  { group: "data", section: "graficos" },
   { group: "overlays", section: "dialogos" },
   { group: "overlays", section: "toasts-alertas" }
 ];

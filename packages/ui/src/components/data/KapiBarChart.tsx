@@ -3,6 +3,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { SERIES_SLOTS } from "../../hooks/themeDeriveLogic";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import { barHeight, barScale, barTickLabel } from "./barChartLogic";
 import "./KapiBarChart.css";
@@ -74,9 +75,6 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   ref?: Ref<HTMLDivElement>;
 };
 
-/** Cuántos slots tiene la paleta. La serie N toma el slot N; no hay slot 9. */
-const SLOTS = 8;
-
 /** Con pocas series el valor va escrito sobre la barra; con muchas no entra y sólo va al tooltip. */
 const DIRECT_LABEL_MAX_SERIES = 2;
 
@@ -116,7 +114,16 @@ export function KapiBarChart({
     onViewChange?.(next);
   };
 
-  const shown = series.slice(0, SLOTS);
+  const shown = series.slice(0, SERIES_SLOTS);
+  // Una novena serie no inventa color ni desaparece en silencio: la paleta tiene ocho slots de
+  // orden fijo, y quien pasó nueve tiene que decidir qué hacer con la que sobra (agruparla en
+  // "otros", separar el gráfico). En desarrollo se avisa una vez; en producción no molesta.
+  if (series.length > SERIES_SLOTS && process.env.NODE_ENV !== "production") {
+    console.warn(
+      `KapiBarChart: ${series.length} series y la paleta tiene ${SERIES_SLOTS} slots. ` +
+        `Se dibujan las primeras ${SERIES_SLOTS}; agrupá el resto en vez de perderlo.`
+    );
+  }
   const all = shown.flatMap((s) => categories.map((_, i) => valueAt(s, i)));
   const { max, ticks } = barScale(all, tickCount);
   const empty = shown.length === 0 || categories.length === 0;
@@ -131,6 +138,9 @@ export function KapiBarChart({
       {...rest}
       ref={ref}
       className={["kapi-barchart", className].filter(Boolean).join(" ")}
+      // El rol va DESPUÉS del spread a propósito: la convención del repo es que `{...rest}` no
+      // pise rol, ARIA ni handlers propios. Que un gráfico sea un `group` es parte de su
+      // contrato, no una preferencia del que lo usa.
       role="group"
       // Spread condicional y no `undefined` explícito: sin título, pasar la prop en `undefined`
       // después de `{...rest}` le borraría al consumidor su propio `aria-labelledby`.
@@ -174,11 +184,13 @@ export function KapiBarChart({
               {shown.map((s, slot) => (
                 <tr key={s.id}>
                   <th scope="row">
-                    <span
-                      className="kapi-barchart__swatch"
-                      style={{ background: `var(--kapi-series-${slot + 1})` }}
-                    />
-                    {s.label}
+                    <span className="kapi-barchart__serie">
+                      <span
+                        className="kapi-barchart__swatch"
+                        style={{ background: `var(--kapi-series-${slot + 1})` }}
+                      />
+                      {s.label}
+                    </span>
                   </th>
                   {categories.map((category, i) => (
                     <td key={`${category}-${i}`}>{formatDataValue(valueAt(s, i))}</td>

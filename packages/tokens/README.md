@@ -38,7 +38,8 @@ significan algo; las series sólo se distinguen entre sí.
 lee estos valores de este CSS y falla si dos slots adyacentes se juntan bajo protanopía o
 deutanopía (ΔE < 8 en OKLab ×100), si un slot se sale de la banda de luminosidad o se lee gris, o
 si la rampa secuencial vuelve atrás, junta dos pasos o abre matiz. La tritanopía se reporta pero
-no se exige: la obligación que genera —etiquetar las series— vive en el componente.
+no se exige, y la razón es la paleta clara: queda en 5,8 contra el piso de 8, mientras la oscura lo
+pasa con 8,7. La obligación que genera —etiquetar las series— vive en el componente.
 
 ## Scope
 

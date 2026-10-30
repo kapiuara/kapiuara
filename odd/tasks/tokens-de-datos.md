@@ -22,9 +22,13 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
 - **S5 — Distinguible con daltonismo, verificado por un gate.** Los pares **adyacentes** de la
   rampa categórica se separan con ΔE ≥ 8 en OKLab (×100), medido sobre **la peor de protanopía y
   deutanopía**. Entre 6 y 8 sólo es legal con codificación secundaria, así que el piso duro es 8.
-  La **tritanopía se reporta, no se exige**: ninguna paleta de ocho matices la pasa sin perder la
-  separación de la que dependen los otros dos casos, y la obligación que genera —etiquetar las
-  series— vive en el componente. Para visión normal, el peor par adyacente ≥ 15. Lo verifica un
+  La **tritanopía se reporta, no se exige**, y la razón es la paleta **clara**: queda en 5,8 contra
+  el piso de 8, mientras la **oscura lo pasa** con 8,7. O sea que no es imposible con ocho matices,
+  es que la superficie clara no deja lugar. La obligación que genera —etiquetar las series— vive en
+  el componente.
+  _(Corrige la redacción anterior, que decía que ninguna paleta de ocho matices la pasa. Lo
+  encontró el propio gate al endurecer su aserción: el test de tritanopía afirmaba `> 0`, que es
+  casi siempre cierto, y al pedirle que fijara el número real salió que el oscuro lo pasa.)_ Para visión normal, el peor par adyacente ≥ 15. Lo verifica un
   test de `pnpm check` sobre la paleta que se publica, no un juicio a ojo.
   _(Corrige la primera redacción de esta spec, que pedía ΔE ≥ 8 bajo los tres tipos: ninguna
   paleta usable lo cumple, y no es lo que exige el método.)_
@@ -173,3 +177,33 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
     porque esos bloques son planos, y una regla anidada cerrando en la columna 0 lo habría truncado
     dejando el gate **en verde sobre una paleta incompleta**. Pasó a contar llaves.
     Verificado: 2826 tests y `test:visual` 286/286 con cero baselines movidas.
+- **L9 — Segundo review, y la flake que no era flake (2026-10-30).** La lineage
+  `review-790d1e0ae1b04094` cerró aprobada y acknowledged con las dos lentes, y dejó 15 hallazgos no
+  bloqueantes. Los sustantivos, arreglados:
+  - `display: flex` sobre un `<th>` lo sacaba del contexto de formato de la tabla y dejaba de
+    alinear con su columna. El flex se fue a un `<span>` adentro.
+  - `barTickLabel` devolvía «NaN» y «Infinity M» en vez de nada.
+  - Una novena serie desaparecía en silencio; ahora avisa por consola en desarrollo.
+  - `SLOTS` duplicaba `SERIES_SLOTS`: una sola fuente.
+  - El comentario de `tokens.css` apuntaba a `seriesPalette.test.ts`, que se había renombrado.
+  - La etiqueta del valor se salía del plot cuando el pico tocaba el techo del eje: el plot
+    reserva aire arriba.
+  - Dos tests no afirmaban nada: el de la función de transferencia (que con canales de 8 bits no
+    puede distinguir los dos umbrales, porque entre 10,02 y 10,31 no hay entero) y el de
+    tritanopía (`> 0`).
+    **El de tritanopía, al endurecerlo, corrigió una afirmación mía**: la paleta oscura SÍ pasa el
+    piso de 8 (8,7); la que no llega es la clara (5,8). O sea que no es imposible con ocho matices.
+    Quedó corregido acá, en el módulo, en el README de tokens y en el CHANGELOG.
+    Y `role="group"` se queda pisando al consumidor **a propósito**: es la convención de passthrough
+    del repo, que dice que `{...rest}` no pisa rol, ARIA ni handlers propios. Quedó comentado en vez
+    de cambiado.
+- **L10 — La suite visual no era frágil: le faltaban recursos.** Cuatro corridas seguidas fallaron
+  con 6 a 8 `page.goto` expirando a los 30s, **siempre en la cola del suite y nunca en el medio**,
+  que es la firma de inanición y no de un test inestable. Causa: el default de Playwright es la
+  mitad de los cores (8 en esta máquina) y todos pegan contra un ÚNICO server de preview.
+  `KAPI_VISUAL_WORKERS` lo acota sin tocar lo que corre el CI; con 4 workers la corrida dio
+  **287/287 a la primera**. No se resolvió con `retries` a propósito: un reintento también taparía
+  una baseline que oscila, que es justo lo que `maxDiffPixels: 0` existe para no tapar.
+  Dato operativo que costó tres corridas descubrir: `run.sh --update` **sólo devuelve las baselines
+  al repo si Playwright sale en 0**, así que una corrida con flake no actualiza nada y parece que
+  el cambio no movió píxeles.
