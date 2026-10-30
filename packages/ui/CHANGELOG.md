@@ -25,6 +25,30 @@
 
 ### Agregado
 
+- **`KapiMasonry`: tarjetas de alto distinto en columnas sin huecos verticales, con el orden del DOM
+  igual al visual.** Es el layout tipo Pinterest, y la decisión que importa es cómo NO se hizo. El
+  `columns` de CSS y las «N columnas en JS» ordenan por columna: el DOM queda 1, 3, 5 / 2, 4, 6, así
+  que el tabulador y el lector de pantalla recorren las tarjetas en un orden que no es el que se ve.
+  Acá es **una sola grilla** con los ítems en orden como hijos directos, y el alto de cada uno se mide
+  y se traduce en `grid-row-end: span N` — el orden visual por filas (1, 2, 3 / 4, 5, 6) es el del
+  DOM. Props: `cols` o `min` (ancho mínimo de columna, default 220px, `auto-fit`), `gap` (default
+  12px) y `rowUnit`, el grano del empaque en px (default 8).
+
+  El masonry nativo de CSS **todavía no se puede usar**: la propuesta se movió a `display: grid-lanes`
+  y a hoy sólo Safari 26.4 lo trae sin flag; Chrome, Edge y Firefox siguen detrás de una bandera.
+
+  Tres cosas que no se deducen leyendo el código:
+  - **`row-gap` es 0 a propósito** y la separación vertical la pone cada ítem con `margin-bottom`. Con
+    un `row-gap` de verdad, cada una de las N filas que abarca un ítem sumaría su separación y el grano
+    del empaque pasaría de `rowUnit` a `rowUnit + gap`. Se descubrió porque el test del desperdicio
+    máximo falló con 19 contra un techo de 7.
+  - **Se observa cada ítem, no el contenedor.** Cuando entra la webfont o carga una imagen cambia el
+    alto de ESE ítem y el contenedor no cambia de tamaño (su ancho lo fija la columna), así que un
+    `ResizeObserver` en el contenedor no se enteraría y el ítem quedaría mal empacado para siempre.
+  - **Antes de medir es una grilla normal.** `grid-auto-rows: 8px` sólo se aplica con la clase
+    `is-measured`; sin eso un ítem de `span 1` en una fila de 8px se desbordaría sobre los de abajo.
+    Cubre jsdom, `display: none` y un entorno sin `ResizeObserver`.
+
 - **El texto seleccionado usa el primario del sistema.** Sin regla propia mandaba el azul del navegador
   (`#3297FD` en Chromium), que no es de este sistema y además no cambia con el tema oscuro. Ahora
   `.kapi::selection` usa la pareja de «fondo primario sólido», `--kapi-primary` con `--kapi-primary-fg`
