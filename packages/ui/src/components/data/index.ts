@@ -1,3 +1,12 @@
+export { KapiBarChart, DEFAULT_BAR_CHART_LABELS } from "./KapiBarChart";
+export type {
+  KapiBarChartProps,
+  KapiBarChartSeries,
+  KapiBarChartLabels,
+  KapiBarChartView
+} from "./KapiBarChart";
+export { barScale, barHeight, barTickLabel } from "./barChartLogic";
+export type { KapiBarScale } from "./barChartLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export type {

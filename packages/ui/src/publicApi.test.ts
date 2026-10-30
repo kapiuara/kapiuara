@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (115)
+  // Componentes, contextos y constantes con prefijo Kapi (116)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -31,6 +31,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiAvatar",
   "KapiAvatarGroup",
   "KapiBadge",
+  "KapiBarChart",
   "KapiBreadcrumb",
   "KapiBulkBar",
   "KapiButton",
@@ -166,9 +167,10 @@ const PUBLIC_RUNTIME_API = [
   "useUnsavedGuard",
   "useWheelZoom",
 
-  // Textos y valores por defecto (56)
+  // Textos y valores por defecto (57)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
+  "DEFAULT_BAR_CHART_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
   "DEFAULT_BULK_BAR_LABELS",
   "DEFAULT_CALENDAR_LABELS",
@@ -246,7 +248,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (179)
+  // Helpers y lógica pura (182)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -256,6 +258,9 @@ const PUBLIC_RUNTIME_API = [
   "annotationRole",
   "avatarOverlapPx",
   "badgeClasses",
+  "barHeight",
+  "barScale",
+  "barTickLabel",
   "bellTriggerLabel",
   "breadcrumbKinds",
   "bucketFor",
@@ -483,7 +488,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (360)
+  // Tipos y componentes con prefijo Kapi (365)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -514,6 +519,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBadgeSize",
   "KapiBadgeTone",
   "KapiBadgeVariant",
+  "KapiBarChartLabels",
+  "KapiBarChartProps",
+  "KapiBarChartSeries",
+  "KapiBarChartView",
+  "KapiBarScale",
   "KapiBeforeUnloadLike",
   "KapiBreadcrumbItem",
   "KapiBreadcrumbItemKind",
