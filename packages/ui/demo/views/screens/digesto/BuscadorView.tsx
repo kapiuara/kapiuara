@@ -3,11 +3,13 @@ import { Filter, Search, SearchX, ShieldCheck } from "lucide-react";
 import {
   KapiBadge,
   KapiButton,
+  KapiCluster,
   KapiEmpty,
   KapiInput,
   KapiOffcanvas,
   KapiPagination,
   KapiRadio,
+  KapiStack,
   KapiTabs
 } from "@kapiuara/ui";
 import { formatIsoDay } from "../../isoDate";
@@ -59,13 +61,13 @@ const Extracto = ({ norma, q }: { norma: Norma; q: string }) => (
 
 /** Línea de metadatos de un resultado: cita en monoespaciada, estado y `órgano · fecha`. */
 const Cabecera = ({ norma }: { norma: Norma }) => (
-  <div className="dg-result__head">
+  <KapiCluster gap={8} className="dg-result__head">
     <code className="dg-cita">{citaCorta(norma)}</code>
     <EstadoVigencia vigencia={norma.vigencia} />
     <span className="dg-meta">
       {norma.organo} · {formatIsoDay(norma.publicada)}
     </span>
-  </div>
+  </KapiCluster>
 );
 
 const TituloEnlace = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => (
@@ -93,7 +95,7 @@ const Resultado = ({ norma, q, ctx }: ResultadoProps) => (
       <TituloEnlace norma={norma} ctx={ctx} />
     </h3>
     <Extracto norma={norma} q={q} />
-    <div className="dg-result__actions">
+    <KapiCluster gap={12} wrap={false}>
       <PdfEnlace norma={norma} />
       <CopiarButton
         variant="ghost"
@@ -102,7 +104,7 @@ const Resultado = ({ norma, q, ctx }: ResultadoProps) => (
         etiqueta="Copiar cita"
         hecho="Cita copiada"
       />
-    </div>
+    </KapiCluster>
   </article>
 );
 
@@ -123,7 +125,7 @@ const MejorCoincidencia = ({ norma, q, ctx }: ResultadoProps) => (
         Firma digital válida
       </KapiBadge>
     )}
-    <div className="dg-result__actions">
+    <KapiCluster gap={12} wrap={false}>
       <KapiButton
         variant="primary"
         size="sm"
@@ -135,7 +137,7 @@ const MejorCoincidencia = ({ norma, q, ctx }: ResultadoProps) => (
         PDF
       </KapiButton>
       <CopiarButton size="sm" texto={citaCorta(norma)} etiqueta="Copiar cita" hecho="Cita copiada" />
-    </div>
+    </KapiCluster>
   </article>
 );
 
@@ -245,7 +247,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
   const lista = destacada ? resto : pag.items;
 
   return (
-    <div className="dg">
+    <KapiStack gap={18}>
       <h1 className="kapi-sr-only">Buscador de normas</h1>
 
       <form className="dg-search" role="search" onSubmit={buscarTexto}>
@@ -277,7 +279,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
 
       <div className="dg-cols">
         <aside className="dg-filters" aria-label="Filtros">
-          <div className="dg-filters__groups">
+          <KapiStack gap={18} className="dg-filters__groups">
             <GrupoFiltro titulo="Fecha">
               {DESDE_OPCIONES.map((o) => (
                 <Opcion
@@ -316,7 +318,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
                 />
               ))}
             </GrupoFiltro>
-          </div>
+          </KapiStack>
           <KapiButton size="sm" icon={<Filter size={14} strokeWidth={2} />} onClick={abrirPanel}>
             Más filtros
           </KapiButton>
@@ -373,17 +375,17 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
         title="Más filtros"
         width={360}
         footer={
-          <div className="dg-drawer__footer">
+          <KapiCluster justify="between" align="stretch" gap={8} wrap={false} className="dg-drawer__footer">
             <KapiButton variant="ghost" onClick={() => setBorrador(BORRADOR_VACIO)}>
               Limpiar
             </KapiButton>
             <KapiButton variant="primary" onClick={cerrarPanel}>
               {verResultados(conBorrador)}
             </KapiButton>
-          </div>
+          </KapiCluster>
         }
       >
-        <div className="dg-drawer">
+        <KapiStack gap={24}>
           <GrupoRadios
             titulo="Tipo"
             name="dg-tipo"
@@ -421,8 +423,8 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
             ]}
             onChange={(anio) => setBorrador((b) => ({ ...b, anio }))}
           />
-        </div>
+        </KapiStack>
       </KapiOffcanvas>
-    </div>
+    </KapiStack>
   );
 };
