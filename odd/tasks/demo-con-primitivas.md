@@ -212,10 +212,11 @@ grupo de pantallas, cada uno con la regresión visual en verde. Estrategia: `sta
 ## Progreso
 
 **Pausado el 2026-10-30 a pedido del usuario.** Rama `feat/demo-con-primitivas`, **local, sin
-pushear y sin PR**. Dos commits encima de `main` (`75acd15`):
+pushear y sin PR**. Tres commits encima de `main` (`75acd15`):
 
 - `8f432e6` — T0, el `gap` que no hacía nada + `gapSource.test.ts`.
 - `66cbec5` — T2 lote 1, trámites y digesto.
+- `00c475c` — este estado.
 
 Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 tests) y
 `test:visual` 283/283 con **cero baselines movidas**.
@@ -224,9 +225,11 @@ Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 test
 
 1. `git checkout feat/demo-con-primitivas` y leer este doc entero, sobre todo el hueco responsive.
 2. **Lote 2** es lo siguiente: `PersonaDetailView.tsx` (69 divs), `CarreraPanel.tsx` (29),
-   `PersonasListView.tsx` (24). El inventario de T1 ya tiene la tabla línea por línea con la
-   primitiva destino de cada uno — está en la memoria de Engram de esta sesión, y si no, se
-   regenera delegando el mismo inventario.
+   `PersonasListView.tsx` (24). Ojo con lo que hay guardado y lo que no: en la memoria de Engram
+   quedó la **versión condensada** del inventario —las conversiones principales de esos tres
+   archivos, con línea y primitiva destino—, no la tabla completa de los 223 divs con sus reglas
+   CSS. Alcanza para arrancar el lote 2; si hace falta el detalle de un archivo que no está ahí,
+   se regenera delegando el mismo inventario de T1.
 3. Antes de convertir, mirar el CSS de cada clase: si tiene `padding`, `border`, `background`,
    `margin` o **una media query**, esa parte no la da la primitiva. Conservar la clase por
    `className` y podar sólo lo que la primitiva reemplaza.
