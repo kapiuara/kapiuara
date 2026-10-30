@@ -39,6 +39,7 @@ import { EmptyDemo } from "./views/EmptyDemo";
 import { OfflineDemo } from "./views/OfflineDemo";
 import { DescriptionTagDemo } from "./views/DescriptionTagDemo";
 import { DividerDemo } from "./views/DividerDemo";
+import { MasonryDemo } from "./views/MasonryDemo";
 import { ScrollAreaDemo } from "./views/ScrollAreaDemo";
 import { AccountMenuDemo } from "./views/AccountMenuDemo";
 import { ExternalNavDemo } from "./views/ExternalNavDemo";
@@ -137,6 +138,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
       { id: "card", label: "Card", render: () => <CardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
+      { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
       { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },
       { id: "external-nav", label: "Navegación externa", render: () => <ExternalNavDemo /> },

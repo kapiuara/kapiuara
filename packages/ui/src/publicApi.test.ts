@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (114)
+  // Componentes, contextos y constantes con prefijo Kapi (115)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -83,6 +83,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiInputGroup",
   "KapiLoading",
   "KapiLocaleProvider",
+  "KapiMasonry",
   "KapiMenuButton",
   "KapiMessageBubble",
   "KapiModal",
@@ -482,7 +483,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (357)
+  // Tipos y componentes con prefijo Kapi (360)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -656,6 +657,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiLoadingState",
   "KapiLoadingTask",
   "KapiLocaleProviderProps",
+  "KapiMasonryProps",
   "KapiMenuButtonProps",
   "KapiMenuItem",
   "KapiMessageBubbleLabels",
@@ -863,6 +865,36 @@ const TYPE_EXPORT_BLOCK = /export\s+type\s*\{([^}]*)\}\s*from/g;
 const readBarrel = (barrel: string): string =>
   readFileSync(fileURLToPath(new URL(barrel, import.meta.url)), "utf8");
 
+/* Los conteos de los comentarios que separan los grupos, contra lo que de verdad hay abajo.
+ *
+ * Por qué: los `(115)`, `(179)`, `(360)` se escribieron a mano y se mantenían a mano, al lado de
+ * dos listas que el gate mantiene solas. Una cuenta a mano en esa posición sólo puede mentir, y
+ * mintió: el comentario decía 357 tipos cuando ya eran 360. Son útiles —dan la escala de cada
+ * grupo de un vistazo, y `CLAUDE.md` los cita—, así que en vez de borrarlos se los ata a la lista.
+ *
+ * Lee ESTE archivo como texto, igual que los tests de abajo leen los barriles: un comentario con
+ * `(N)` abre un grupo, y el grupo son las líneas de string que siguen hasta el próximo comentario
+ * o el cierre del array. Se para en `];` para no contar el segundo array dentro del primero. */
+const GROUP_HEADER = /^\s*\/\/ (.*) \((\d+)\)$/;
+
+const groupCounts = (): { header: string; stated: number; actual: number }[] => {
+  const source = readFileSync(fileURLToPath(import.meta.url), "utf8").split("\n");
+  const groups: { header: string; stated: number; actual: number }[] = [];
+  let open: { header: string; stated: number; actual: number } | undefined;
+  for (const line of source) {
+    const header = GROUP_HEADER.exec(line);
+    if (header) {
+      // `?? ""` / `?? "0"` por `noUncheckedIndexedAccess`: los grupos existen si el regex matcheó.
+      open = { header: header[1] ?? "", stated: Number(header[2] ?? "0"), actual: 0 };
+      groups.push(open);
+      continue;
+    }
+    if (/^\s*"[A-Za-z]/.test(line) && open) open.actual += 1;
+    else if (/^\];/.test(line)) open = undefined;
+  }
+  return groups;
+};
+
 const exportedTypeNames = (): string[] => {
   const found = new Set<string>();
   for (const barrel of BARRELS) {
@@ -893,6 +925,21 @@ describe("superficie pública de tipos", () => {
 
   it("la lista fijada no repite nombres", () => {
     expect(PUBLIC_TYPE_NAMES.filter((name, i) => PUBLIC_TYPE_NAMES.indexOf(name) !== i)).toEqual([]);
+  });
+
+  it("el conteo de cada grupo coincide con lo que hay abajo", () => {
+    const mienten = groupCounts()
+      .filter((g) => g.stated !== g.actual)
+      .map((g) => `«${g.header}» dice (${g.stated}) y hay ${g.actual}`);
+    expect(mienten, "actualizá el número del comentario en el mismo commit que la lista").toEqual([]);
+  });
+
+  it("el parseo de los grupos encontró los ocho, así que no mide el vacío", () => {
+    // Si el formato de los comentarios cambia, el test de arriba pasaría con cero grupos: en verde
+    // y sin medir nada. Esto fija que sigue encontrándolos.
+    const grupos = groupCounts();
+    expect(grupos.map((g) => g.header)).toHaveLength(8);
+    for (const g of grupos) expect(g.actual, g.header).toBeGreaterThan(0);
   });
 
   it("cada barril aporta tipos, así que el parseo no se rompió en silencio", () => {
