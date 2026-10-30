@@ -15,6 +15,21 @@ on:
     branches: [main]
   pull_request:
 
+# Una corrida viva por referencia: al empujar de nuevo, la anterior se cancela en vez de llegar
+# hasta el final para contestar sobre un commit que ya nadie mira. Medido sobre octubre: 25 corridas
+# ya eran obsoletas al terminar y se llevaron 204 minutos, el 8% del CI del mes.
+#
+# `cancel-in-progress` vale TAMBIÉN en `main`, y eso tiene un costo asumido: al mergear una cadena
+# de PRs seguidos sólo queda validado el estado final, no cada merge intermedio. Se acepta porque
+# los intermedios no se despliegan ni se taggean —lo único que se publica es el final— y 127 de
+# esos 204 minutos eran justamente corridas de `main` que un merge posterior dejaba viejas. Si
+# alguna vez hace falta saber qué merge rompió algo, la corrida se relanza a mano desde ese commit.
+#
+# `release.yml` NO lleva esto: un release no se cancela nunca.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
