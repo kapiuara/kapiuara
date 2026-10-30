@@ -1,0 +1,77 @@
+// Pure geometry for a bar chart, as percentages. No DOM, no measurement, no dependencies.
+//
+// Percentages and not SVG, on purpose: a bar chart is rectangles against a baseline, which CSS
+// already does, and a percentage-based plot is responsive without measuring the container. An SVG
+// with a fixed `viewBox` either distorts its text (`preserveAspectRatio="none"`) or needs a
+// resize observer to stay crisp. A line chart will need real paths; this is not that.
+//
+// Zero is the baseline, always. A bar whose length does not start at zero lies about the ratio
+// between bars, which is the only thing a bar chart is for.
+
+/** The top of the axis and the ticks under it, both in data units. */
+export type KapiBarScale = {
+  /** The value the top of the plot stands for; always a round number, never the raw maximum. */
+  max: number;
+  /** Tick values from zero up to `max`, inclusive. */
+  ticks: readonly number[];
+};
+
+/** Steps a nice axis is allowed to land on, per power of ten. */
+const STEPS = [1, 2, 2.5, 5, 10] as const;
+
+const finite = (value: number): number => (Number.isFinite(value) ? value : 0);
+
+/**
+ * A rounded axis that covers `values`, with at most `tickCount` steps above zero.
+ *
+ * Negatives do not get their own direction: this chart anchors at zero, so a negative value is
+ * floored there and the bar reads as empty. A dataset that needs both directions needs a
+ * different form, not a taller axis.
+ */
+export const barScale = (values: readonly number[], tickCount = 4): KapiBarScale => {
+  const count = Math.max(1, Math.floor(finite(tickCount)));
+  const peak = values.reduce((top, value) => Math.max(top, finite(value)), 0);
+  // An all-zero or empty dataset still draws an axis: 0 to 1, so the grid has somewhere to be.
+  if (peak <= 0) return { max: 1, ticks: [0, 1] };
+
+  const rough = peak / count;
+  const power = 10 ** Math.floor(Math.log10(rough));
+  // `rough / power` cae en [1, 10) y STEPS termina en 10, así que el `find` acierta siempre con
+  // aritmética exacta. El `?? 10` es la red por si `Math.log10` redondea una década para abajo;
+  // no es un camino normal y por eso no tiene test propio.
+  const step = (STEPS.find((candidate) => candidate * power >= rough) ?? 10) * power;
+  const max = Math.ceil(peak / step) * step;
+  // Con un `peak` en los extremos del rango de los doubles, `power` puede caer a 0 (y dejar el
+  // paso en 0) o `max` puede desbordar a Infinity. Las dos cosas vuelven infinito el `for` de
+  // abajo y cuelgan la pestaña, así que acá se vuelve al mismo eje que un dataset vacío.
+  if (!(step > 0) || !Number.isFinite(step) || !Number.isFinite(max)) return { max: 1, ticks: [0, 1] };
+  const ticks: number[] = [];
+  // Accumulate by index, not by `+= step`: adding 0.1 ten times does not land on 1.
+  for (let i = 0; i * step <= max + step / 1e6; i += 1) ticks.push(Number((i * step).toPrecision(12)));
+  return { max, ticks };
+};
+
+/** How tall a bar is, as a percentage of the plot (0-100). Clamped: no bar escapes its box. */
+export const barHeight = (value: number, max: number): number => {
+  if (!(max > 0)) return 0;
+  return Math.min(100, Math.max(0, (finite(value) / max) * 100));
+};
+
+/**
+ * A number for an axis label. Thousands become `1,2 k` and millions `3,4 M`, because an axis with
+ * `1200000` on it pushes the plot sideways for no information. The decimal comma is the one the
+ * UI of this design system writes in.
+ */
+export const barTickLabel = (value: number): string => {
+  // Igual que `formatDataValue`: un no finito se dibuja como nada, nunca como "NaN" o "Infinity M".
+  if (!Number.isFinite(value)) return "";
+  const abs = Math.abs(value);
+  const short = (divisor: number, suffix: string): string => {
+    const scaled = value / divisor;
+    const text = Number.isInteger(scaled) ? String(scaled) : scaled.toFixed(1).replace(".", ",");
+    return `${text} ${suffix}`;
+  };
+  if (abs >= 1_000_000) return short(1_000_000, "M");
+  if (abs >= 1000) return short(1000, "k");
+  return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
+};

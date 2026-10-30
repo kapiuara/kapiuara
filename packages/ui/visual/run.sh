@@ -62,7 +62,7 @@ rm -rf "$UI_DIR/playwright-report" "$UI_DIR/test-results"
 
 docker run --rm --ipc=host --init \
   --user "$(id -u):$(id -g)" \
-  -e HOME=/tmp/home -e CI="${CI:-}" -e UPDATE="$UPDATE" \
+  -e HOME=/tmp/home -e CI="${CI:-}" -e UPDATE="$UPDATE" -e KAPI_VISUAL_WORKERS="${KAPI_VISUAL_WORKERS:-}" \
   -v "$REPO:/src" -v "$STORE:/pnpm-store" \
   "$IMAGE" bash -euc '
     mkdir -p "$HOME" /tmp/work

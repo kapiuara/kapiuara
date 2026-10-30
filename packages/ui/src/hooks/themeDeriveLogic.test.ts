@@ -382,3 +382,59 @@ describe("deriveTheme radii", () => {
     expect(out["--kapi-radius-squircle"]).toBe("50%");
   });
 });
+
+describe("deriveTheme · la paleta de datos", () => {
+  const series = (values: readonly string[], base: "light" | "dark" = "light") =>
+    deriveTheme({ base, colors: {}, series: values });
+
+  it("no emite nada si el tema no la toca: el slot 1 ya sigue a la marca por var()", () => {
+    const out = deriveTheme({ base: "light", colors: { primary: "#ff0000" } });
+    expect(Object.keys(out).filter((k) => k.startsWith("--kapi-series-"))).toEqual([]);
+  });
+
+  it("emite un token por color dado, en orden", () => {
+    const out = series(["#112233", "#445566"]);
+    expect(out["--kapi-series-1"]).toBe("#112233");
+    expect(out["--kapi-series-2"]).toBe("#445566");
+    expect(out).not.toHaveProperty("--kapi-series-3");
+  });
+
+  it("pisa el slot 1, que si no se quedaría con la marca", () => {
+    const out = deriveTheme({ base: "light", colors: { primary: "#ff0000" }, series: ["#00ff00"] });
+    expect(out["--kapi-primary"]).toBe("#ff0000");
+    expect(out["--kapi-series-1"]).toBe("#00ff00");
+  });
+
+  it("ignora un color que no se puede parsear en vez de emitir basura", () => {
+    const out = series(["#112233", "no-es-un-color", "#445566"]);
+    expect(out["--kapi-series-1"]).toBe("#112233");
+    // El slot 2 queda en el del tema base; el tercero mantiene SU posición, no se corre al hueco.
+    expect(out).not.toHaveProperty("--kapi-series-2");
+    expect(out["--kapi-series-3"]).toBe("#445566");
+  });
+
+  it("corta en ocho: no hay slot 9", () => {
+    const nueve = [
+      "#111111",
+      "#222222",
+      "#333333",
+      "#444444",
+      "#555555",
+      "#666666",
+      "#777777",
+      "#888888",
+      "#999999"
+    ];
+    const out = series(nueve);
+    expect(out["--kapi-series-8"]).toBe("#888888");
+    expect(out).not.toHaveProperty("--kapi-series-9");
+  });
+
+  it("normaliza a hex, como el resto de los colores derivados", () => {
+    expect(series(["rgb(17, 34, 51)"])["--kapi-series-1"]).toBe("#112233");
+  });
+
+  it("funciona igual sobre el tema oscuro", () => {
+    expect(series(["#112233"], "dark")["--kapi-series-1"]).toBe("#112233");
+  });
+});

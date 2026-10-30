@@ -14,6 +14,14 @@ export default defineConfig({
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
   outputDir: "test-results",
   fullyParallel: true,
+  // Workers: el default de Playwright es la mitad de los cores, y en una máquina de muchos cores
+  // esos workers saturan al ÚNICO server de preview: la cola del suite se queda esperando y
+  // `page.goto` expira a los 30s. Se vio tres veces seguidas, siempre en los últimos tests y
+  // nunca en el medio, que es la firma de inanición y no de un test frágil.
+  // `KAPI_VISUAL_WORKERS` lo acota para esas máquinas SIN cambiar nada de lo que corre el CI,
+  // donde el default sigue mandando. No se resuelve con `retries`: un reintento también taparía
+  // una baseline que oscila, que es justo lo que `maxDiffPixels: 0` existe para no tapar.
+  ...(process.env.KAPI_VISUAL_WORKERS ? { workers: Number(process.env.KAPI_VISUAL_WORKERS) } : {}),
   forbidOnly: !!process.env.CI,
   retries: 0,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],

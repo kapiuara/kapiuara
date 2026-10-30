@@ -1,0 +1,32 @@
+/* Pantalla de gráficos del catálogo. */
+.kapi {
+  .chd-note {
+    margin: 0 0 var(--kapi-space-6);
+    font-size: var(--kapi-fs-xs);
+    line-height: 1.5;
+  }
+  .chd-palette {
+    display: grid;
+    gap: var(--kapi-space-8);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  }
+  .chd-swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-4) var(--kapi-space-6);
+    margin: var(--kapi-space-4) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+  .chd-swatch {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .chd-swatch__chip {
+    width: 18px;
+    height: 18px;
+    border-radius: var(--kapi-radius-xs);
+    flex: none;
+  }
+}

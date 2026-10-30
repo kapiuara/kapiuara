@@ -21,3 +21,22 @@ const countFormatterFor = (locale: string) => {
  */
 export const formatCount = (value: number, locale = "es"): string =>
   Number.isFinite(value) ? countFormatterFor(locale).format(Math.round(value)) : "";
+
+const valueFormatters = new Map<string, Intl.NumberFormat>();
+const valueFormatterFor = (locale: string) => {
+  let f = valueFormatters.get(locale);
+  if (!f) {
+    f = new Intl.NumberFormat(locale, { maximumFractionDigits: 3 });
+    valueFormatters.set(locale, f);
+  }
+  return f;
+};
+
+/**
+ * A data value shown in full, for a table cell or a readout: `1240` → "1240" and `1240000` →
+ * "1.240.000", keeping up to three decimals. It is NOT the axis formatter: an axis abbreviates
+ * (`1,2 k`) because a label competes for room, while a table is where the exact number is read.
+ * `NaN` or infinite → "" (the caller renders nothing rather than "NaN").
+ */
+export const formatDataValue = (value: number, locale = "es"): string =>
+  Number.isFinite(value) ? valueFormatterFor(locale).format(value) : "";

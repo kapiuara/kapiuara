@@ -22,6 +22,7 @@ import { DialogsDemo } from "./views/DialogsDemo";
 import { SplitModalDemo } from "./views/SplitModalDemo";
 import { PopoversDemo } from "./views/PopoversDemo";
 import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from "./views/FeedbackDemo";
+import { ChartsDemo } from "./views/ChartsDemo";
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
 import { NavigationDemo } from "./views/NavigationDemo";
@@ -121,7 +122,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "table-fill", label: "Tabla: llenar alto", render: () => <TableFillDemo /> },
       { id: "personas-card", label: "Personas (estilo card)", render: () => <PersonasCardDemo /> },
       { id: "paginacion", label: "Paginación", render: () => <PaginationDemo /> },
-      { id: "recientes", label: "Recientes (con permisos)", render: () => <RecentDemo /> }
+      { id: "recientes", label: "Recientes (con permisos)", render: () => <RecentDemo /> },
+      { id: "graficos", label: "Gráficos", render: () => <ChartsDemo /> }
     ]
   },
   {
