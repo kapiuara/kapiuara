@@ -19,6 +19,28 @@ describe("checkThemeContrast", () => {
     }
   });
 
+  it("mide la tinta sobre el TINTE, no sólo sobre el color sólido", () => {
+    // El par que Material 3 llama `onPrimaryContainer` sobre `primaryContainer`. Acá son
+    // `--kapi-primary-ink` sobre `--kapi-primary-bg`, y hasta que entró a la lista nadie lo
+    // miraba: un acento custom podía dejarlo ilegible sin que el reporte dijera nada.
+    const roto = { ...light, "--kapi-primary-ink": "#e9e8fa", "--kapi-primary-bg": "#ecebfb" };
+    const fallo = checkThemeContrast(roto).find(
+      (f) => f.foreground === "--kapi-primary-ink" && f.background === "--kapi-primary-bg"
+    );
+    expect(fallo, "el par tinta-sobre-tinte dejó de medirse").toBeDefined();
+    expect(fallo?.ratio).toBeLessThan(4.5);
+  });
+
+  it("y ese par pasa en los dos temas que se entregan", () => {
+    for (const [nombre, theme] of [
+      ["claro", light],
+      ["oscuro", dark]
+    ] as const) {
+      const fallo = checkThemeContrast(theme).find((f) => f.foreground === "--kapi-primary-ink");
+      expect(fallo, nombre).toBeUndefined();
+    }
+  });
+
   it("un primario amarillo sale reportado, con su razón medida", () => {
     const resolved = { ...light, ...deriveTheme({ base: "light", colors: { primary: "#ffeb3b" } }) };
     const failures = checkThemeContrast(resolved);
