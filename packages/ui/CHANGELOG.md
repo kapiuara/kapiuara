@@ -1,5 +1,19 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado
+
+- **El texto seleccionado usa el primario del sistema.** Sin regla propia mandaba el azul del navegador
+  (`#3297FD` en Chromium), que no es de este sistema y además no cambia con el tema oscuro. Ahora
+  `.kapi::selection` usa la pareja de «fondo primario sólido», `--kapi-primary` con `--kapi-primary-fg`
+  encima: la misma del botón primario, así que se da vuelta sola con el tema y la recolorea `useKapiTheme`
+  o un `--kapi-primary` propio. Medido en Chromium: 5,50:1 en claro y 5,93:1 en oscuro, las dos AA.
+  Queda acotado a `.kapi`, así que no le repinta la selección al resto de la página del host.
+  No se usó el tinte suave (`--kapi-primary-soft`), que da mejor contraste de texto (10,8:1) pero deja el
+  fondo a **1,18:1 de la tarjeta**: la selección dejaría de verse, y acá el contraste que importa es el del
+  fondo contra la superficie.
+
 ## 0.10.0
 
 ### Agregado
