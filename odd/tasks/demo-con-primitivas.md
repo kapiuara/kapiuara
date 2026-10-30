@@ -135,6 +135,39 @@ Fuera de alcance:
 **Los 50 huecos son el entregable.** Cada uno es una pieza que el design system le debe a la
 migración real, y ninguno se habría visto sin contar los divs uno por uno.
 
+### El hueco más grande no estaba en la lista: las primitivas no se pueden hacer responsive
+
+Salió migrando el primer lote, y vale más que todo el resto del inventario.
+
+**Toda prop de layout de las primitivas se emite como estilo INLINE.** `gap` sale como
+`style.gap`, `cols` como `style.gridTemplateColumns`, `justify` y `align` como
+`style.justifyContent` / `style.alignItems`. Y un estilo inline le gana a **cualquier** selector
+sin `!important`.
+
+O sea: **un elemento cuyo layout cambia en un breakpoint no puede usar la prop correspondiente.**
+`trm-form` es `cols={2}` que colapsa a 1 en 640px; con `KapiGrid cols={2}` la media query deja de
+tener efecto y el formulario ya no colapsa en celular.
+
+El `responsive` de `KapiGrid` **no lo resuelve**, y hay que mirarlo de cerca para ver por qué:
+
+- Sí cambia de camino: con `responsive` las columnas salen por `--kapi-grid-cols` en vez de
+  `gridTemplateColumns`, y la regla `.kapi-gridx--cols` las consume.
+- Pero los breakpoints están **fijos en el CSS de la librería** (container queries de 768 y 480).
+  No se eligen.
+- Y la custom property **también va inline**, así que un `@media { .trm-form { --kapi-grid-cols: 1 } }`
+  del consumidor tampoco le gana.
+
+La salida que probó el escritor fue `!important` en las media queries del demo. Se revirtió: con
+`.trm-form` todavía definida entera en el CSS —porque `TramiteDetailView` y `TramitesListView`
+siguen usándola—, los 6 call sites migrados quedaban con la clase **y** el inline duplicados, un
+`!important` peleándolos, y **cero CSS borrado**. Más marcado, más CSS y un `!important` para no
+ganar nada.
+
+**Lo que esto le pide al design system.** Que las primitivas emitan sus valores como custom
+properties en una **clase**, no inline, o que acepten los breakpoints como parte de la prop. Hasta
+entonces, todo elemento responsive del demo es un hueco. No es un detalle del demo: las pantallas
+de ucugestión van a tener sus propios breakpoints, y se van a chocar con esto el primer día.
+
 ### Dos trampas que el inventario confirmó
 
 - **Los breakpoints no coinciden.** Las grillas del demo colapsan con media queries de viewport
@@ -158,8 +191,16 @@ migración real, y ninguno se habría visto sin contar los divs uno por uno.
       ve hoy) y se cerró con `src/components/layout/gapSource.test.ts`, visto en rojo a propósito.
       Queda anotado para vos: **si alguna de esas pantallas querés que vaya más apretada, decime el
       número** — el código no deja saber si el autor quería 4px o `--kapi-space-4` (8px).
-- [ ] **T2 · Convertir, archivo por archivo**, empezando por `PersonaDetailView.tsx` (69),
-      `CarreraPanel.tsx` (29) y `PersonasListView.tsx` (24). Delegado.
+- [ ] **T2 · Convertir, archivo por archivo.** Ruta: **delegada** (trigger de escritor).
+  - [x] **Lote 1 · trámites y digesto** (`TramiteTabs`, `NuevoTramiteModal`, `BuscadorView`,
+        `NormaView`). 17 conversiones, 7 reglas CSS borradas enteras y 5 podadas a lo que la
+        primitiva no da. **6 conversiones revertidas** (`trm-form`) y 2 `!important` sacados: ver
+        el hueco responsive de arriba. Un error del escritor que corrigió solo: borró `.dg`, que
+        `InicioView` también usa, y rompió 2 pruebas visuales.
+  - [ ] Lote 2 · `PersonaDetailView.tsx` (69 divs), `CarreraPanel.tsx` (29),
+        `PersonasListView.tsx` (24).
+  - [ ] Lote 3 · las pantallas con `.scr` / `scr__head`. **Bloqueado**: necesita decidir el slot
+        de migas de `KapiPageHeader` y aceptar que mueve el píxel.
 - [ ] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos.
 - [ ] **T4 · La lista de primitivas faltantes**, al doc y al README.
 

@@ -3,6 +3,7 @@ import { Download, Eye, Paperclip, PenLine, ShieldAlert } from "lucide-react";
 import {
   KapiBadge,
   KapiButton,
+  KapiCluster,
   KapiComment,
   KapiCommentComposer,
   KapiDescriptionList,
@@ -16,6 +17,7 @@ import {
   KapiIconButton,
   KapiModal,
   KapiSelect,
+  KapiStack,
   KapiTable,
   KapiTimeline,
   kapiConfirm,
@@ -109,7 +111,7 @@ const datosItems = (t: Tramite): KapiDescriptionItem[] => {
 };
 
 export const ContenidoTab = ({ t }: { t: Tramite }) => (
-  <div className="trm-stack">
+  <KapiStack gap={14}>
     <section className="kapi-card trm-section">
       <h2 className="trm-h2">Datos de la solicitud</h2>
       <KapiDescriptionList items={datosItems(t)} columns={2} />
@@ -137,7 +139,7 @@ export const ContenidoTab = ({ t }: { t: Tramite }) => (
         ]}
       />
     </section>
-  </div>
+  </KapiStack>
 );
 
 /* Documentos */
@@ -175,7 +177,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
   };
 
   return (
-    <div className="trm-stack">
+    <KapiStack gap={14}>
       <section className="kapi-card trm-section">
         <h2 className="trm-h2">Adjuntos</h2>
         {t.adjuntos.length === 0 ? (
@@ -255,11 +257,11 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
               />
             </KapiField>
           </div>
-          <div className="trm-row-end">
+          <KapiCluster justify="end" align="stretch" wrap={false} className="trm-row-end">
             <KapiButton variant="primary" icon={<Paperclip size={15} />} onClick={adjuntar}>
               Adjuntar
             </KapiButton>
-          </div>
+          </KapiCluster>
         </section>
       )}
 
@@ -272,7 +274,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
       >
         {preview && <KapiFileViewer src={preview.blob} fileName={preview.a.nombre} height="420px" />}
       </KapiModal>
-    </div>
+    </KapiStack>
   );
 };
 
@@ -335,7 +337,7 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
   };
 
   return (
-    <div className="trm-stack">
+    <KapiStack gap={14}>
       <section className="kapi-card trm-section">
         <h2 className="trm-h2">Nuevo comentario</h2>
         <KapiCommentComposer
@@ -345,7 +347,7 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
         />
       </section>
       <section className="kapi-card trm-section">
-        <div className="trm-section__head">
+        <KapiCluster justify="between" gap={8}>
           <h2 className="trm-h2">Actividad</h2>
           <KapiFilterChips<Filtro>
             size="sm"
@@ -357,14 +359,14 @@ export const ActividadTab = ({ t }: { t: Tramite }) => {
               { id: "comentarios", label: "Comentarios", count: t.comentarios.length }
             ]}
           />
-        </div>
+        </KapiCluster>
         {items.length ? (
           <KapiTimeline items={items} />
         ) : (
           <p className="kapi-muted">Sin comentarios todavía.</p>
         )}
       </section>
-    </div>
+    </KapiStack>
   );
 };
 
