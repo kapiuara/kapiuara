@@ -1,7 +1,7 @@
 # @kapiuara/tokens
 
-Fuente única de verdad de los design tokens del ecosistema: **149 tokens** `--kapi-*`, de los
-cuales **83** cambian con el tema y tienen su override oscuro.
+Fuente única de verdad de los design tokens del ecosistema: **163 tokens** `--kapi-*`, de los
+cuales **96** cambian con el tema y tienen su override oscuro.
 
 Esos dos números los verifica `scripts/tokensSync.test.mjs` contra el CSS: si agregás un token y no los
 actualizás, `pnpm check` te lo dice.
@@ -17,6 +17,27 @@ actualizás, `pnpm check` te lo dice.
 
 El generador vive en `scripts/tokensFromCss.mjs` (puro, testeado) y el gate de deriva en
 `scripts/tokensSync.test.mjs`.
+
+## La paleta de datos
+
+Los gráficos tienen su propia familia, y es a propósito que **no** reusa los colores de estado:
+una serie pintada de `--kapi-danger` dice «esto está mal» cuando no lo está. Los estados
+significan algo; las series sólo se distinguen entre sí.
+
+- `--kapi-series-1` … `--kapi-series-8`: la paleta categórica, de **orden fijo**. La serie N toma
+  siempre el slot N, así un filtro que cambia la cantidad de series no repinta a las que quedan.
+  No hay slot 9: una novena serie va a «Otros», a múltiplos chicos, o suma una segunda
+  codificación. El slot 1 es la marca.
+- `--kapi-seq-1` … `--kapi-seq-5`: la rampa secuencial para magnitud, un solo matiz de claro a
+  oscuro. Un solo matiz, nunca un arcoíris.
+- `--kapi-chart-surface`: la superficie sobre la que se dibuja, por defecto la card. La grilla y
+  los ejes no tienen tokens propios: usan `--kapi-divider` y `--kapi-muted`, porque son chrome.
+
+**No se editan a ojo.** `@kapiuara/ui` tiene un gate (`src/hooks/seriesPaletteLogic.test.ts`) que
+lee estos valores de este CSS y falla si dos slots adyacentes se juntan bajo protanopía o
+deutanopía (ΔE < 8 en OKLab ×100), si un slot se sale de la banda de luminosidad o se lee gris, o
+si la rampa secuencial vuelve atrás, junta dos pasos o abre matiz. La tritanopía se reporta pero
+no se exige: la obligación que genera —etiquetar las series— vive en el componente.
 
 ## Scope
 

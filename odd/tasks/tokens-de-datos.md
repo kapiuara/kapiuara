@@ -1,0 +1,121 @@
+# Tokens de datos: una paleta para gráficos, personalizable como el resto del tema
+
+Objetivo: que `@kapiuara/ui` pueda colorear gráficos sin reusar los colores de estado, y que esa
+paleta se personalice desde el tema igual que los demás colores.
+Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (vitest, proyectos
+`logic` y `dom`) + `pnpm --filter @kapiuara/ui test:visual`.
+
+## Specs
+
+- **S1 — Gráficos nativos, sin dependencias.** Pedido del usuario: «hay que ver las cosas para poder
+  sorpotar tood tipo de graficos nativos. eso es posible no?». Los gráficos se dibujan con SVG
+  propio; no entra ninguna dependencia de runtime (regla de CLAUDE.md: cero dependencias).
+- **S2 — La paleta es parte de la personalización del tema.** Pedido del usuario: «la idea es tener
+  mas lo del os oxclores o sea poder personalzialo y lso grafios entran en esto tmb». La paleta de
+  series se personaliza por el mismo camino que los otros colores (`KapiThemeColors` /
+  `deriveTheme`), no por un mecanismo aparte.
+- **S3 — Los colores de estado NO se reusan como series.** `success`, `warning`, `danger` e `info`
+  significan algo; una serie pintada de `danger` dice «esto está mal» cuando no lo está. La paleta
+  categórica es una familia nueva.
+- **S4 — Orden fijo, nunca ciclado.** La serie N toma siempre el mismo color; un filtro que cambia
+  la cantidad de series no repinta a las que quedan. Una novena serie no inventa un color.
+- **S5 — Distinguible con daltonismo, verificado por un gate.** Los pares **adyacentes** de la
+  rampa categórica se separan con ΔE ≥ 8 en OKLab (×100), medido sobre **la peor de protanopía y
+  deutanopía**. Entre 6 y 8 sólo es legal con codificación secundaria, así que el piso duro es 8.
+  La **tritanopía se reporta, no se exige**: ninguna paleta de ocho matices la pasa sin perder la
+  separación de la que dependen los otros dos casos, y la obligación que genera —etiquetar las
+  series— vive en el componente. Para visión normal, el peor par adyacente ≥ 15. Lo verifica un
+  test de `pnpm check` sobre la paleta que se publica, no un juicio a ojo.
+  _(Corrige la primera redacción de esta spec, que pedía ΔE ≥ 8 bajo los tres tipos: ninguna
+  paleta usable lo cumple, y no es lo que exige el método.)_
+- **S6 — Claro y oscuro se eligen, no se invierten.** La rampa del tema oscuro son sus propios
+  pasos, validados contra la superficie oscura.
+- **S7 — Secuencial y divergente.** Además de la categórica: un matiz único claro→oscuro para
+  magnitud, y un par divergente con gris neutro al medio para polaridad. Nunca un arcoíris, nunca
+  un matiz en el punto medio.
+  _(El secuencial entró en T2. El divergente quedó para su propia tarea: necesita su propia pasada
+  de validación por brazo y hoy no hay nada que lo use, así que entrar a medio validar sería peor
+  que no entrar.)_
+- **S8 — Una vista de demo.** Pedido del usuario: «tenems una vista demo de graficos para verlo?».
+  Hoy el catálogo tiene 74 rutas y ninguna es de gráficos. La vista entra al catálogo, así que
+  entra sola a la regresión visual y al gate de accesibilidad.
+- **S9 — El async es del dato, no del gráfico.** Pedido del usuario: «async tmb?». Un gráfico recibe
+  filas ya cargadas; el estado de carga se expresa con lo que ya existe (`KapiSkeleton`,
+  `aria-busy`). No hay un componente de gráfico async aparte.
+
+## Tareas
+
+- [x] **T1 · Matemática de color: OKLab, simulación de daltonismo y ΔE.** `src/hooks/dataColorLogic.ts`,
+      aparte de `colorLogic.ts` porque responde otra pregunta (¿se distinguen dos marcas? contra
+      ¿se lee este texto?). OKLab de Ottosson, matrices de Machado-Oliveira-Fernandes (2009)
+      severidad 1.0 en sRGB lineal, distancia euclídea ×100. Ruta: inline. Linked: S5.
+      RED visto primero; los tests fijan los números que reporta el validador de referencia
+      (protan 9.1 y 8.4, mínimo de tritan 5.8), así que un cambio de constante los rompe.
+      Ojo: `colorLogic.toLinear` usa el umbral de WCAG (0.03928) y OKLab usa el estándar
+      (0.04045); mezclarlos hace los números irreproducibles, y cada módulo usa el de su spec.
+- [x] **T2 · Los tokens de datos en `@kapiuara/tokens`.** 8 slots categóricos + 5 pasos
+      secuenciales + `--kapi-chart-surface`, claro y oscuro, con el espejo tipado regenerado.
+      Ruta: inline. Linked: S3, S4, S6.
+      El slot 1 es la marca (`--kapi-primary`), y un test lo fija. La grilla y los ejes NO tienen
+      tokens propios: usan `--kapi-divider` y `--kapi-muted`, porque son chrome y no dato — así no
+      quedan tokens muertos.
+- [x] **T3 · El gate de la paleta.** `src/hooks/seriesPaletteLogic.ts` (reglas puras, sin `node:fs`,
+      así un editor de tema puede correrlas sobre una paleta custom) + `seriesPaletteLogic.test.ts`,
+      que las aplica a los tokens leídos de disco. 22 tests. Ruta: inline. Linked: S5.
+      **Verificado que muerde:** con `--kapi-series-3` cambiado a un amarillo pegado al slot 4, el
+      gate falla nombrando «slots 3–4 se juntan con daltonismo: ΔE 0.3, bajo 8». Restaurado.
+- [ ] **T4 · La paleta en `KapiThemeColors` + `deriveTheme`.** Ruta: inline. Linked: S2.
+- [ ] **T5 · El primer gráfico (barras) + su ruta de demo.** Ruta: a decidir con el tamaño.
+      Linked: S1, S8.
+- [ ] **T6 · El resto de las formas** (línea/área, puntos, sparkline, heatmap). Linked: S1.
+
+## Log
+
+- **L1 — Pedido original del usuario, verbatim.** «dale si ademas como te digo la idea es tener mas
+  lo del os oxclores o sea poder personalzialo y lso grafios entran en esto tmb», después de
+  «tenemso buenos graficos ahora? todo tipo de graficos? soportamots todo? async tmb? tenems una
+  vista demo de graficos para verlo?» y de aceptar el orden propuesto («¿Arranco por los tokens de
+  datos?» → «dale si»).
+- **L2 — Estado medido antes de empezar (2026-10-30).** Cero gráficos en el paquete. 74 rutas en el
+  catálogo, ninguna de gráficos. 232 tokens en `@kapiuara/tokens`, de los cuales 52 son de color, y
+  **cero** de serie o categóricos. Lo más cercano: `KapiStat` (tarjeta de KPI), `KapiProgress`
+  (barra y círculo, el único SVG dibujado a mano en `src/`) y `KapiSkeleton`.
+- **L3 — Comparación con React Native Paper (MD3), a pedido del usuario.** Su tema MD3 claro tiene
+  **32 claves de color** más un `elevation` de 6 niveles, y **cero** claves de gráfico, serie o
+  dataviz (fuente: `react-native-paper@5.14.3`, `lib/module/styles/themes/v3/LightTheme.js`). O sea:
+  copiar ese modelo no da gráficos. Y en cantidad, kapiuara ya tiene más colores (52 contra 32), así
+  que el problema no es el número.
+  Lo que MD3 sí tiene y kapiuara no: `secondary` y `tertiary` (tres acentos de marca contra uno),
+  los pares `*Container` / `on*` que garantizan contraste por construcción, y los 13 pasos tonales
+  por paleta derivados en HCT. kapiuara resuelve lo del contraste por otro lado: `deriveTheme`
+  limita la rampa de tinta contra cada superficie que lleva texto, y `buildContrastReport` mide y
+  reporta los pares que no cumplen en el editor de tema.
+  **Decisión: no se reescribe a tonal de MD3.** Costo: 232 tokens, 74 rutas con baselines, un 0.10.0
+  ya publicado que consume ucugestión, más matemática HCT nueva; y lo que compraría —derivación
+  coherente con contraste— ya está. Lo que sí se toma de MD3 es la idea de pasos tonales fijos como
+  **método interno** de derivación, que no cambia los nombres públicos de los tokens.
+  `secondary`/`tertiary` queda **fuera por ahora**: sin un componente que los use son tokens
+  muertos. Si el usuario quiere más de una marca personalizable, es su propia tarea.
+
+- **L4 — Cómo se eligió la paleta (2026-10-30).** No a ojo: se partió de los valores de referencia
+  ya validados del método de dataviz y se corrió su validador contra las superficies reales de
+  kapiuara (la card: `#ffffff` en claro, `#1e1b2b` en oscuro).
+  Resultado en claro: todos los checks pasan, con un WARN de contraste — `--kapi-series-3`, `-4` y
+  `-5` quedan abajo de 3:1 contra el blanco (2.82, 2.17 y 2.69). **Ese WARN no se descarta:**
+  obliga a etiquetas visibles o vista de tabla, y es un requisito del primer componente (T5).
+  Resultado en oscuro: todos los checks pasan, sin WARN.
+  Se verificó además que poner la marca en el slot 1 y mover el azul al 7 no cambia ninguna de las
+  métricas de pares adyacentes, así que la paleta arranca con la marca sin costo.
+  La rampa secuencial se buscó por fuerza bruta entre mezclas de la marca y se quedó la primera
+  que pasa `--ordinal` en los dos temas con la misma cantidad de pasos (5): en claro el extremo que
+  tiene que clarear 2:1 es el más claro, en oscuro el más oscuro.
+- **L5 — Lo que queda para la próxima.** T4 (la paleta dentro de `KapiThemeColors` + `deriveTheme`,
+  que es S2), T5 (el primer gráfico con su ruta de demo, que es S1 y S8, y que arrastra la
+  obligación de etiquetar del WARN de contraste) y T6 (el resto de las formas). El par divergente
+  de S7, aparte.
+- **L6 — La suite visual y un flake que no era el cambio.** Primera corrida: 275 pasaron y 8
+  fallaron, todas con `page.goto: Test timeout of 30000ms exceeded` — los ocho últimos del run,
+  consecutivos, todos en tema oscuro, cortando a los 30,1s. No es el cambio (agregar custom
+  properties que nadie usa todavía no puede mover un píxel ni alterar el contraste) sino
+  contención de recursos con 8 workers. Relanzada limpia: **283/283 con cero baselines movidas**.
+  Si vuelve a pasar seguido, el candidato a mirar es la cantidad de workers, no el CSS.
