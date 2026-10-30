@@ -7,6 +7,7 @@ import {
   useChartLabels,
   useChartTitleId,
   useChartView,
+  chartVars,
   type KapiChartLabels,
   type KapiChartView
 } from "./chartFrame";
@@ -141,7 +142,7 @@ export function KapiBarChart({
         <div className="kapi-barchart__plot" role="img" aria-label={summary}>
           <div className="kapi-barchart__axis">
             {ticks.map((tick) => (
-              <div key={tick} className="kapi-barchart__tick" style={{ bottom: `${barHeight(tick, max)}%` }}>
+              <div key={tick} className="kapi-barchart__tick" style={chartVars({ y: barHeight(tick, max) })}>
                 <span className="kapi-barchart__ticklabel">{barTickLabel(tick)}</span>
               </div>
             ))}
@@ -160,10 +161,7 @@ export function KapiBarChart({
                       >
                         <div
                           className="kapi-barchart__bar"
-                          style={{
-                            height: `${barHeight(value, max)}%`,
-                            background: `var(--kapi-series-${slot + 1})`
-                          }}
+                          style={chartVars({ slot, y: barHeight(value, max) })}
                         >
                           {labelled(slot * categories.length + i) ? (
                             <span className="kapi-barchart__value">{barTickLabel(value)}</span>

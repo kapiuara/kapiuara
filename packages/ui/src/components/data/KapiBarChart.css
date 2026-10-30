@@ -50,6 +50,7 @@
   }
   /* El cuadrito lleva el color de la serie; el texto va con tinta, nunca con el color del dato. */
   .kapi-barchart__swatch {
+    background: var(--kapi-chart-slot);
     width: 10px;
     height: 10px;
     border-radius: var(--kapi-radius-xs);
@@ -72,6 +73,7 @@
   }
   .kapi-barchart__tick {
     position: absolute;
+    bottom: var(--kapi-chart-y);
     left: 0;
     right: 0;
     height: 1px;
@@ -125,6 +127,10 @@
      entre barras. Una barra redondeada abajo flota y miente. */
   .kapi-barchart__bar {
     position: relative;
+    /* El componente sólo dice cuánto y de qué serie; que eso sea un alto y un fondo se decide
+       acá. Cambiar la técnica (un `transform`, un gradiente) no toca el `.tsx`. */
+    height: var(--kapi-chart-y);
+    background: var(--kapi-chart-slot);
     width: 100%;
     min-height: 2px;
     border-radius: 4px 4px 0 0;
