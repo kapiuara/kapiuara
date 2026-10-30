@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatCount } from "./numberFormatLogic";
+import { formatCount, formatDataValue } from "./numberFormatLogic";
 
 describe("formatCount", () => {
   // El español agrupa desde cinco cifras (CLDR `minimumGroupingDigits: 2`, igual que la RAE), así
@@ -37,5 +37,27 @@ describe("formatCount", () => {
   it("devuelve vacío ante NaN o infinito, nunca la palabra NaN", () => {
     expect(formatCount(Number.NaN)).toBe("");
     expect(formatCount(Number.POSITIVE_INFINITY)).toBe("");
+  });
+});
+
+describe("formatDataValue", () => {
+  it("muestra el número completo, que es para lo que existe la celda de una tabla", () => {
+    // `barTickLabel` abreviaría esto a «1,2 k»; acá el punto es leer el valor exacto.
+    expect(formatDataValue(1240)).toBe("1240");
+    expect(formatDataValue(1_240_000)).toBe("1.240.000");
+  });
+
+  it("agrupa como el español: desde cinco cifras, no desde cuatro", () => {
+    expect(formatDataValue(4760)).toBe("4760");
+    expect(formatDataValue(14_760)).toBe("14.760");
+  });
+
+  it("conserva decimales en vez de redondearlos como un contador", () => {
+    expect(formatDataValue(2.5)).toBe("2,5");
+  });
+
+  it("no filtra NaN ni infinitos a la UI", () => {
+    expect(formatDataValue(Number.NaN)).toBe("");
+    expect(formatDataValue(Number.POSITIVE_INFINITY)).toBe("");
   });
 });

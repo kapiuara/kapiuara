@@ -39,6 +39,12 @@ const PAIRS: readonly (readonly [string, string])[] = [
   ]),
   // The ink that sits on a SOLID color.
   ...[...STATES, "neutral"].map((state) => [`--kapi-${state}-fg`, `--kapi-${state}`] as const),
+  // The ink that sits on the TINT. `primary` is the only family with an ink of its own, which is
+  // why it is the one excluded from the rule above: on `--kapi-primary-bg` the text is
+  // `--kapi-primary-ink`, not `--kapi-primary`. Without this line that pair went unmeasured — the
+  // same pair Material 3 cannot get wrong because it names it `onPrimaryContainer`. It passes on
+  // the shipped themes (5.6:1), so what this closes is a custom accent breaking it in silence.
+  ["--kapi-primary-ink", "--kapi-primary-bg"],
   ["--kapi-neutral", "--kapi-card"],
   ["--kapi-tip-fg", "--kapi-tip-bg"]
 ];

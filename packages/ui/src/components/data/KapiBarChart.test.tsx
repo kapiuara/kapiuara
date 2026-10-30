@@ -1,0 +1,152 @@
+import { screen, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
+import { renderKapi } from "../../test/renderKapi";
+import { KapiBarChart, type KapiBarChartSeries } from "./KapiBarChart";
+
+const CATEGORIES = ["Marzo", "Abril", "Mayo"];
+const DOS: KapiBarChartSeries[] = [
+  { id: "insc", label: "Inscriptos", values: [120, 160, 140] },
+  { id: "egr", label: "Egresados", values: [40, 35, 60] }
+];
+
+const render = (props: Partial<Parameters<typeof KapiBarChart>[0]> = {}) =>
+  renderKapi(<KapiBarChart categories={CATEGORIES} series={DOS} title="Movimiento" {...props} />);
+
+describe("KapiBarChart", () => {
+  it("se anuncia con su título y no deja el grupo sin nombre", async () => {
+    const { container } = render();
+    expect(screen.getByRole("group", { name: "Movimiento" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("describe el plot para quien no lo ve, porque las barras son píxeles", () => {
+    render();
+    const plot = screen.getByRole("img");
+    expect(plot).toHaveAccessibleName(/2 series en 3 categorías/);
+    expect(plot).toHaveAccessibleName(/tabla/i);
+  });
+
+  it("trae leyenda cuando hay más de una serie: el color solo no dice cuál es cuál", () => {
+    render();
+    const legend = screen.getByRole("list");
+    expect(within(legend).getAllByRole("listitem")).toHaveLength(2);
+    expect(within(legend).getByText("Inscriptos")).toBeInTheDocument();
+  });
+
+  it("no pone leyenda con una sola serie: el título ya la nombra", () => {
+    render({ series: [DOS[0]!] });
+    expect(screen.queryByRole("list")).toBeNull();
+  });
+
+  it("pinta cada serie con su slot de la paleta, en orden y sin ciclar", () => {
+    const { container } = render();
+    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
+    expect(bars[0]!.style.background).toBe("var(--kapi-series-1)");
+    expect(bars[1]!.style.background).toBe("var(--kapi-series-2)");
+    // Segunda categoría: vuelve al slot 1, no sigue contando.
+    expect(bars[2]!.style.background).toBe("var(--kapi-series-1)");
+  });
+
+  it("da a cada barra el alto que le toca sobre el techo redondeado del eje", () => {
+    const { container } = render({ series: [{ id: "a", label: "A", values: [50, 100] }] });
+    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
+    // 100 con 4 pasos redondea el techo a 100, así que 50 es la mitad.
+    expect(bars[0]!.style.height).toBe("50%");
+    expect(bars[1]!.style.height).toBe("100%");
+  });
+
+  it("cambia a la tabla y muestra los mismos valores, que es el canal que no depende del color", async () => {
+    const { user } = render();
+    await user.click(screen.getByRole("radio", { name: "Tabla" }));
+    const table = screen.getByRole("table");
+    expect(within(table).getByRole("columnheader", { name: "Marzo" })).toBeInTheDocument();
+    expect(within(table).getByRole("rowheader", { name: /Inscriptos/ })).toBeInTheDocument();
+    expect(within(table).getByText("160")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("la tabla también pasa axe", async () => {
+    const { user, container } = render();
+    await user.click(screen.getByRole("radio", { name: "Tabla" }));
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("avisa el cambio de vista y respeta al consumidor cuando la controla", async () => {
+    const onViewChange = vi.fn();
+    const { user } = render({ view: "chart", onViewChange });
+    await user.click(screen.getByRole("radio", { name: "Tabla" }));
+    expect(onViewChange).toHaveBeenCalledWith("table");
+    // Controlado: no cambia por su cuenta.
+    expect(screen.getByRole("img")).toBeInTheDocument();
+  });
+
+  it("arranca en la vista que le pidan", () => {
+    render({ defaultView: "table" });
+    expect(screen.getByRole("table")).toBeInTheDocument();
+  });
+
+  it("no inventa un noveno color: corta en ocho series", () => {
+    const nueve = Array.from({ length: 9 }, (_, i) => ({
+      id: `s${i}`,
+      label: `Serie ${i + 1}`,
+      values: [10]
+    }));
+    const { container } = render({ categories: ["Una"], series: nueve });
+    expect(container.querySelectorAll(".kapi-barchart__bar")).toHaveLength(8);
+  });
+
+  it("dice que no hay datos en vez de dibujar un eje vacío", () => {
+    render({ series: [] });
+    expect(screen.getByText("Sin datos para mostrar")).toBeInTheDocument();
+    expect(screen.queryByRole("img")).toBeNull();
+  });
+
+  it("completa con cero las categorías sin valor, en vez de correr las barras", () => {
+    const { container } = render({ series: [{ id: "a", label: "A", values: [100] }] });
+    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
+    expect(bars).toHaveLength(3);
+    expect(bars[1]!.style.height).toBe("0%");
+  });
+
+  it("la tabla muestra el valor EXACTO, no el abreviado del eje", async () => {
+    const { user } = render({ series: [{ id: "a", label: "A", values: [1240, 1_240_000] }] });
+    await user.click(screen.getByRole("radio", { name: "Tabla" }));
+    const table = screen.getByRole("table");
+    // El eje escribiría «1,2 k» y «1,2 M»: en la tabla eso sería perder el dato que vino a dar.
+    expect(within(table).getByText("1240")).toBeInTheDocument();
+    expect(within(table).getByText("1.240.000")).toBeInTheDocument();
+    expect(within(table).queryByText(/k$|M$/)).toBeNull();
+  });
+
+  it("no le borra al consumidor su propio aria-labelledby cuando no hay título", () => {
+    const { container } = renderKapi(
+      <>
+        <span id="afuera">Inscripciones</span>
+        <KapiBarChart categories={CATEGORIES} series={DOS} aria-labelledby="afuera" />
+      </>
+    );
+    expect(container.querySelector(".kapi-barchart")).toHaveAttribute("aria-labelledby", "afuera");
+  });
+
+  it("sobrevive a dos categorías con el mismo nombre sin repetir keys", () => {
+    const { container } = render({ categories: ["Marzo", "Marzo"], series: [DOS[0]!] });
+    expect(container.querySelectorAll(".kapi-barchart__group")).toHaveLength(2);
+  });
+
+  it("escribe el valor sobre la barra con pocas series y lo deja al tooltip con muchas", () => {
+    const { container } = render({ series: [DOS[0]!] });
+    expect(container.querySelectorAll(".kapi-barchart__value").length).toBeGreaterThan(0);
+
+    const muchas = ["a", "b", "c"].map((id) => ({ id, label: id, values: [10, 20, 30] }));
+    const { container: c3 } = render({ series: muchas });
+    // Con tres series la etiqueta no entra sobre la barra: se cae al tooltip y no se dibuja.
+    expect(c3.querySelectorAll(".kapi-barchart__value")).toHaveLength(0);
+  });
+
+  it("acepta className e id como cualquier componente del sistema", () => {
+    const { container } = render({ className: "mio", id: "grafico" });
+    const root = container.querySelector("#grafico");
+    expect(root).toHaveClass("kapi-barchart", "mio");
+  });
+});
