@@ -98,6 +98,16 @@ describe("KapiMenuButton (DOM)", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 
+  it("`current` marca el ítem con aria-current y la clase is-current", async () => {
+    const { user } = renderKapi(
+      <KapiMenuButton label="Ir a" items={[{ label: "Uno" }, { label: "Dos", current: true }]} />
+    );
+    await user.click(screen.getByRole("button", { name: "Ir a" }));
+    expect(screen.getByRole("menuitem", { name: "Dos" })).toHaveAttribute("aria-current", "true");
+    expect(screen.getByRole("menuitem", { name: "Dos" })).toHaveClass("is-current");
+    expect(screen.getByRole("menuitem", { name: "Uno" })).not.toHaveAttribute("aria-current");
+  });
+
   it("abierto no tiene violaciones de axe", async () => {
     const { user, trigger, container } = setup();
     await user.click(trigger);

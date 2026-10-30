@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { KapiBadgeVariant } from "../display/KapiBadge";
-import type { KapiNavBadgeValue } from "../navigation/navBadgeLogic";
+import { navBadgeView, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
 
 export type KapiRailVariant = "labeled" | "compact";
 
@@ -70,3 +70,80 @@ export const railItemClasses = ({
 
 /** a11y: sólo `compact` muestra tooltip; en `labeled` la etiqueta ya es visible (sería redundante). */
 export const railShowsTooltip = (variant: KapiRailVariant = "labeled"): boolean => variant === "compact";
+
+/** Medidas (px) con las que se decide cuántos ítems de la zona del medio entran en la barra inferior. */
+export type RailFit = {
+  /** Ancho útil de la zona del medio (sin su padding). */
+  available: number;
+  /** Ancho mínimo de un ítem (el piso táctil). */
+  itemWidth: number;
+  /** Separación entre ítems. */
+  gap: number;
+  /** Cantidad de ítems (sin contar divisores) de la zona. */
+  count: number;
+  /** Ancho que ya ocupan los divisores de la zona, con su separación. Default 0. */
+  reserved?: number;
+};
+
+/**
+ * Cuántos ítems se ven y cuántos se esconden en el «Más» de la barra inferior. Si entran todos no hay «Más»;
+ * si no, el «Más» ocupa un slot y el resto se esconde (siempre queda al menos un ítem a la vista). Una medida
+ * que no es un número válido (sin layout, p. ej.) no esconde nada: mejor mostrar todo que esconder a ciegas.
+ */
+export const railOverflowCounts = ({
+  available,
+  itemWidth,
+  gap,
+  count,
+  reserved = 0
+}: RailFit): { visible: number; hidden: number } => {
+  const total = Math.max(0, count);
+  const measured =
+    [available, itemWidth, gap, reserved].every(Number.isFinite) && itemWidth > 0 && available > 0;
+  if (!measured) return { visible: total, hidden: 0 };
+  const slots = Math.floor((available - reserved + gap) / (itemWidth + gap));
+  const visible = slots >= total ? total : Math.max(1, slots - 1);
+  return { visible, hidden: total - visible };
+};
+
+/**
+ * Parte las entradas de la zona del medio en las que se ven (las primeras `visible` y los divisores que las
+ * separan) y los ítems escondidos. Los divisores que quedarían colgando antes del «Más» se descartan.
+ */
+export const splitRailOverflow = <Id extends string>(
+  entries: KapiRailEntry<Id>[],
+  visible: number
+): { shown: KapiRailEntry<Id>[]; hidden: KapiRailItem<Id>[] } => {
+  const shown: KapiRailEntry<Id>[] = [];
+  const hidden: KapiRailItem<Id>[] = [];
+  const limit = Math.max(0, visible);
+  let seen = 0;
+  for (const entry of entries) {
+    if (isRailSeparator(entry)) {
+      if (seen < limit) shown.push(entry);
+    } else if (seen < limit) {
+      shown.push(entry);
+      seen += 1;
+    } else {
+      hidden.push(entry);
+      seen += 1;
+    }
+  }
+  if (hidden.length === 0) return { shown: entries, hidden };
+  while (shown.length > 0 && isRailSeparator(shown[shown.length - 1]!)) shown.pop();
+  return { shown, hidden };
+};
+
+/**
+ * Estado del «Más»: qué ítem activo esconde y cuál de los escondidos pide atención (el primero con aviso).
+ *
+ * `current` devuelve el ítem, no un booleano, porque su etiqueta hace falta para el nombre accesible del
+ * disparador: sin eso, «estás acá» queda dicho sólo con una clase CSS y un lector de pantalla no lo oye.
+ */
+export const railOverflowState = <Id extends string>(
+  hidden: KapiRailItem<Id>[],
+  activeId: Id | undefined
+): { current: KapiRailItem<Id> | undefined; notice: KapiRailItem<Id> | undefined } => ({
+  current: activeId === undefined ? undefined : hidden.find((item) => item.id === activeId),
+  notice: hidden.find((item) => navBadgeView(item.badge) !== null)
+});

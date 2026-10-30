@@ -1,8 +1,10 @@
 import { useCallback, type HTMLAttributes, type ReactNode } from "react";
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, MoreHorizontal } from "lucide-react";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
+import { KapiMenuButton } from "../overlays/KapiMenuButton";
+import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { navBadgeA11yText } from "../navigation/navBadgeLogic";
@@ -10,8 +12,10 @@ import {
   isRailSeparator,
   railClasses,
   railItemClasses,
+  railOverflowState,
   railShowsTooltip,
   splitRailEntries,
+  splitRailOverflow,
   type KapiRailEntry,
   type KapiRailItem,
   type KapiRailPinned,
@@ -19,6 +23,7 @@ import {
   type KapiRailZone,
   type KapiRailVariant
 } from "./railLogic";
+import { useRailOverflow } from "./useRailOverflow";
 import "./KapiRail.css";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -30,9 +35,17 @@ export type { KapiRailEntry, KapiRailItem, KapiRailPinned, KapiRailSeparator, Ka
 export type KapiRailLabels = {
   /** Nombre accesible del `<nav>` (sin `aria-label`). */
   navigation: string;
+  /** Texto del ítem que, en la barra inferior del celular, guarda los destinos que no entran. */
+  more: string;
+  /** Se suma al nombre accesible del «Más» cuando el destino activo quedó guardado adentro. */
+  moreCurrent: string;
 };
 
-export const DEFAULT_RAIL_LABELS: KapiRailLabels = { navigation: "Navegación principal" };
+export const DEFAULT_RAIL_LABELS: KapiRailLabels = {
+  navigation: "Navegación principal",
+  more: "Más",
+  moreCurrent: "sección actual"
+};
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. `Id` se infiere de `items`. */
 export type KapiRailProps<Id extends string = string> = Omit<
@@ -41,7 +54,8 @@ export type KapiRailProps<Id extends string = string> = Omit<
 > & {
   /**
    * Ítems del rail. Intercala `{ separator: true }` para dibujar un divisor entre grupos. Con `pinned: "start"`
-   * o `"end"` el ítem queda fijo arriba o abajo; el resto va en la zona del medio, la única que scrollea.
+   * o `"end"` el ítem queda fijo arriba o abajo; el resto va en la zona del medio, la única que scrollea
+   * (en vertical) y la única que, en la barra inferior del celular, esconde en «Más» lo que no entra.
    */
   items: KapiRailEntry<Id>[];
   /** id del ítem activo (controlado por la app: derívalo de tu router). */
@@ -64,7 +78,8 @@ export type KapiRailProps<Id extends string = string> = Omit<
 /**
  * Rail de navegación (Nav A): ícono + nombre debajo. OPCIONAL en el shell.
  * Es presentacional: no conoce el router; la app pasa `activeId` y `onSelect`.
- * En móvil se convierte en barra inferior (shell.css).
+ * En móvil se convierte en barra inferior (shell.css): muestra los ítems del medio que entran y manda el
+ * resto a un ítem «Más» que abre un menú hacia arriba. Los ítems fijos y el footer no se tocan.
  */
 export const KapiRail = <Id extends string = string>({
   items,
@@ -83,19 +98,32 @@ export const KapiRail = <Id extends string = string>({
   const compact = variant === "compact";
   const withTip = railShowsTooltip(variant);
   const zones = splitRailEntries(items);
-  // La píldora deslizante vive en la zona que scrollea (mide con su scroll); los ítems fijos activos
+  const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
+
+  // La misma zona scrollea (en vertical), aloja la píldora y se mide para el «Más»: un solo nodo, tres refs.
+  // Los bordes avisan que hay más con el fade compartido (`kapi-fade-y`). En la barra inferior móvil no
+  // scrollea: lo que no entra va al «Más».
+  const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis: "y" });
+  const scrollEntries = zones.scroll;
+  const itemCount = scrollEntries.filter((entry) => !isRailSeparator(entry)).length;
+  const fit = useRailOverflow(scrollRef, {
+    enabled: mobile,
+    count: itemCount,
+    separators: scrollEntries.length - itemCount
+  });
+  const { shown, hidden } = splitRailOverflow(scrollEntries, fit ?? itemCount);
+  const more = railOverflowState(hidden, activeId);
+
+  // La píldora deslizante vive en la zona del medio (mide con su scroll); los ítems fijos activos
   // pintan su fondo con CSS. En compact el ítem vive dentro de un wrapper.
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: activeId ?? null,
-    deps: [items, variant],
-    // Sólo busca en la zona que scrollea: si el activo es fijo no lo encuentra y el hook oculta la píldora.
-    findActive: (zone) => zone.querySelector<HTMLElement>('.kapi-rail__item[aria-current="page"]')
+    deps: [items, variant, hidden.length],
+    // Sólo busca en la zona del medio: si el activo es fijo no lo encuentra y el hook oculta la píldora. Si
+    // el activo quedó escondido, la píldora va al «Más».
+    findActive: (zone) =>
+      zone.querySelector<HTMLElement>('.kapi-rail__item[aria-current="page"], .kapi-rail__more--on')
   });
-
-  // La misma zona scrollea y aloja la píldora: un solo nodo, dos refs. Los bordes avisan que hay más con el
-  // fade compartido (`kapi-fade-*`). Scrollea en vertical, salvo en la barra inferior móvil (horizontal).
-  const axis = useMediaQuery(SHELL_MOBILE_QUERY) ? "x" : "y";
-  const { ref: scrollRef, edges } = useScrollEdges<HTMLDivElement>({ axis });
   const setScroll = useCallback(
     (el: HTMLDivElement | null) => {
       containerRef.current = el;
@@ -142,7 +170,7 @@ export const KapiRail = <Id extends string = string>({
           aria-label={name}
         >
           {icon}
-          {!compact && label}
+          {!compact && <span className="kapi-rail__label">{label}</span>}
           {bubble}
           {external && <ExternalLink className="kapi-rail__ext" size={12} aria-hidden="true" />}
           {newTab && <span className="kapi-rail__sr">{link.newTab}</span>}
@@ -157,7 +185,7 @@ export const KapiRail = <Id extends string = string>({
           aria-label={name}
         >
           {icon}
-          {!compact && label}
+          {!compact && <span className="kapi-rail__label">{label}</span>}
           {bubble}
         </button>
       );
@@ -184,6 +212,21 @@ export const KapiRail = <Id extends string = string>({
       )
     );
 
+  // Ítems escondidos → menú del «Más». Los enlaces navegan como lo haría el `<a>`; el activo se marca. El aviso
+  // de un escondido se escribe en su etiqueta: el menú no dibuja la burbuja.
+  const moreItems: KapiMenuItem[] = hidden.map(({ id, label, href, newTab, badge, badgeLabel }) => {
+    const notice = navBadgeA11yText(badge, badgeLabel);
+    return {
+      label: notice === null ? label : `${label} ${notice}`,
+      current: activeId === id,
+      onClick: () => {
+        if (href === undefined) onSelect?.(id);
+        else if (newTab) window.open(href, "_blank", "noopener,noreferrer");
+        else window.location.assign(href);
+      }
+    };
+  });
+
   return (
     <nav
       {...rest}
@@ -194,12 +237,42 @@ export const KapiRail = <Id extends string = string>({
       {zones.start.length > 0 && <div className="kapi-rail__start">{renderEntries(zones.start)}</div>}
       <div
         ref={setScroll}
-        className={`kapi-rail__scroll kapi-fade-${axis}`}
-        data-edge-start={edges.start ? "" : undefined}
-        data-edge-end={edges.end ? "" : undefined}
+        className={joinClasses("kapi-rail__scroll", !mobile && "kapi-fade-y")}
+        data-edge-start={!mobile && edges.start ? "" : undefined}
+        data-edge-end={!mobile && edges.end ? "" : undefined}
       >
         <span ref={indicatorRef} className="kapi-rail__indicator" aria-hidden="true" />
-        {renderEntries(zones.scroll)}
+        {renderEntries(shown)}
+        {hidden.length > 0 && (
+          <KapiMenuButton
+            className={joinClasses("kapi-rail__more", more.current && "kapi-rail__more--on")}
+            variant="ghost"
+            drop="up"
+            icon={<MoreHorizontal size={21} strokeWidth={1.8} />}
+            // El nombre accesible SIEMPRE empieza con el texto visible («Más»), así cumple el
+            // «Label in Name» de WCAG 2.5.3 y el comando de voz «Más» sigue funcionando. En
+            // compact hace falta igual porque no hay texto visible. Y cuando el activo quedó
+            // guardado adentro, se dice cuál: sin esto, «estás acá» lo dice sólo una clase CSS
+            // (`--on` mueve la píldora) y un lector de pantalla no se enteraría.
+            {...(compact || more.current
+              ? {
+                  "aria-label": more.current
+                    ? `${tx.more} · ${tx.moreCurrent}: ${more.current.label}`
+                    : tx.more
+                }
+              : {})}
+            label={
+              <>
+                {!compact && <span className="kapi-rail__label">{tx.more}</span>}
+                {more.notice && (
+                  // Un punto, no el contador de uno solo de los escondidos: el detalle está en el menú.
+                  <KapiNavBadge value="dot" tone={more.notice.badgeTone} placement="corner" />
+                )}
+              </>
+            }
+            items={moreItems}
+          />
+        )}
       </div>
       {zones.end.length > 0 && <div className="kapi-rail__end">{renderEntries(zones.end)}</div>}
       {footer}

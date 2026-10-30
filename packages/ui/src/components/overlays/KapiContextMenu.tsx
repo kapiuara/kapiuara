@@ -20,6 +20,8 @@ export type KapiMenuItem =
       danger?: boolean | undefined;
       /** Atenuado y no ejecutable: anuncia `aria-disabled`, ignora click/Enter y las flechas lo saltean. */
       disabled?: boolean | undefined;
+      /** Marca el ítem como el actual (la página o sección donde estás): `aria-current` y un acento visual. */
+      current?: boolean | undefined;
     };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
@@ -48,7 +50,14 @@ export const DEFAULT_CONTEXT_MENU_LABELS: KapiContextMenuLabels = { menu: "Menú
 export const menuItemClass = (item: {
   danger?: boolean | undefined;
   disabled?: boolean | undefined;
-}): string => joinClasses("kapi-ctxmenu__item", item.danger && "is-danger", item.disabled && "is-disabled");
+  current?: boolean | undefined;
+}): string =>
+  joinClasses(
+    "kapi-ctxmenu__item",
+    item.danger && "is-danger",
+    item.disabled && "is-disabled",
+    item.current && "is-current"
+  );
 
 const MENU_WIDTH = 210;
 
@@ -158,6 +167,7 @@ const ContextMenuList = ({
               tabIndex={-1}
               data-menu-index={i}
               aria-disabled={it.disabled ? "true" : undefined}
+              aria-current={it.current ? "true" : undefined}
               className={menuItemClass(it)}
               onClick={() => {
                 if (it.disabled) return;
