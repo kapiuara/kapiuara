@@ -1,10 +1,15 @@
-import { useId, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
-import { useLabels } from "../locale/KapiLocaleProvider";
-import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
+import { type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { KapiTooltip } from "../overlays/KapiTooltip";
-import type { KapiLabelsOverride } from "../labelsLogic";
 import { SERIES_SLOTS } from "../../hooks/themeDeriveLogic";
-import { formatDataValue } from "../../hooks/numberFormatLogic";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import {
+  KapiChartFrame,
+  useChartLabels,
+  useChartTitleId,
+  useChartView,
+  type KapiChartLabels,
+  type KapiChartView
+} from "./chartFrame";
 import {
   barHeight,
   barScale,
@@ -28,35 +33,6 @@ export type KapiBarChartSeries = {
   values: readonly number[];
 };
 
-/** Textos propios del gráfico. */
-export type KapiBarChartLabels = {
-  /** Opción que muestra el gráfico. */
-  chartView: string;
-  /** Opción que muestra la tabla con los mismos datos. */
-  tableView: string;
-  /** Nombre del selector de vista. */
-  view: string;
-  /** Encabezado de la primera columna de la tabla. */
-  series: string;
-  /** Qué se dice cuando no hay ninguna serie con datos. */
-  empty: string;
-  /** Cómo se describe el gráfico para quien no lo ve; `{series}` y `{categories}` se reemplazan. */
-  summary: string;
-};
-
-export const DEFAULT_BAR_CHART_LABELS: KapiBarChartLabels = {
-  chartView: "Gráfico",
-  tableView: "Tabla",
-  view: "Vista de los datos",
-  series: "Serie",
-  empty: "Sin datos para mostrar",
-  summary:
-    "Gráfico de barras con {series} series en {categories} categorías. Cambiá a la vista de tabla para leer los valores."
-};
-
-/** Cuál de las dos vistas se está mostrando. */
-export type KapiBarChartView = "chart" | "table";
-
 export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "children"> & {
   /** Etiquetas del eje horizontal: una por grupo de barras. */
   categories: readonly string[];
@@ -77,13 +53,13 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    */
   values?: KapiBarValueLabels;
   /** Vista mostrada, si la controla el consumidor. */
-  view?: KapiBarChartView;
+  view?: KapiChartView;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
-  defaultView?: KapiBarChartView;
+  defaultView?: KapiChartView;
   /** Avisa que se cambió de vista. */
-  onViewChange?: (view: KapiBarChartView) => void;
+  onViewChange?: (view: KapiChartView) => void;
   /** Textos propios; pisan al provider y a los defaults. */
-  labels?: KapiLabelsOverride<KapiBarChartLabels>;
+  labels?: KapiLabelsOverride<KapiChartLabels>;
   /** Ref al contenedor. */
   ref?: Ref<HTMLDivElement>;
 };
@@ -115,15 +91,9 @@ export function KapiBarChart({
   ref,
   ...rest
 }: KapiBarChartProps) {
-  const text = useLabels("barChart", DEFAULT_BAR_CHART_LABELS, labels);
-  const [ownView, setOwnView] = useState<KapiBarChartView>(defaultView);
-  const titleId = useId();
-  const current = view ?? ownView;
-
-  const setView = (next: KapiBarChartView) => {
-    if (view === undefined) setOwnView(next);
-    onViewChange?.(next);
-  };
+  const text = useChartLabels(labels);
+  const titleId = useChartTitleId();
+  const { current, setView } = useChartView(view, defaultView, onViewChange);
 
   const shown = series.slice(0, SERIES_SLOTS);
   // Una novena serie no inventa color ni desaparece en silencio: la paleta tiene ocho slots de
@@ -137,13 +107,12 @@ export function KapiBarChart({
   }
   const all = shown.flatMap((s) => categories.map((_, i) => valueAt(s, i)));
   const { max, ticks } = barScale(all, tickCount);
-  const empty = shown.length === 0 || categories.length === 0;
   // `all` va serie por serie, así que el índice plano de una barra es slot * categorías + i.
   const labelled = barValueLabelPredicate(all, values);
 
-  const summary = text.summary
+  const summary = `Gráfico de barras. ${text.summary
     .replace("{series}", String(shown.length))
-    .replace("{categories}", String(categories.length));
+    .replace("{categories}", String(categories.length))}`;
 
   return (
     <div
@@ -158,121 +127,58 @@ export function KapiBarChart({
       // después de `{...rest}` le borraría al consumidor su propio `aria-labelledby`.
       {...(title ? { "aria-labelledby": titleId } : {})}
     >
-      <div className="kapi-barchart__head">
-        {title ? (
-          <div className="kapi-barchart__title" id={titleId}>
-            {title}
+      <KapiChartFrame
+        title={title}
+        titleId={titleId}
+        series={shown}
+        categories={categories}
+        valueAt={(slot, i) => valueAt(shown[slot] as KapiBarChartSeries, i)}
+        view={current}
+        onViewChange={setView}
+        text={text}
+        block="kapi-barchart"
+      >
+        <div className="kapi-barchart__plot" role="img" aria-label={summary}>
+          <div className="kapi-barchart__axis">
+            {ticks.map((tick) => (
+              <div key={tick} className="kapi-barchart__tick" style={{ bottom: `${barHeight(tick, max)}%` }}>
+                <span className="kapi-barchart__ticklabel">{barTickLabel(tick)}</span>
+              </div>
+            ))}
           </div>
-        ) : null}
-        <KapiSegmented
-          aria-label={text.view}
-          items={
-            [
-              { id: "chart", label: text.chartView },
-              { id: "table", label: text.tableView }
-            ] satisfies KapiSegmentedItem<KapiBarChartView>[]
-          }
-          value={current}
-          onChange={setView}
-        />
-      </div>
-
-      {empty ? (
-        <p className="kapi-barchart__empty kapi-muted">{text.empty}</p>
-      ) : current === "table" ? (
-        <div className="kapi-barchart__tablewrap">
-          <table className="kapi-barchart__table">
-            <thead>
-              <tr>
-                <th scope="col">{text.series}</th>
-                {categories.map((category, i) => (
-                  <th key={`${category}-${i}`} scope="col">
-                    {category}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {shown.map((s, slot) => (
-                <tr key={s.id}>
-                  <th scope="row">
-                    <span className="kapi-barchart__serie">
-                      <span
-                        className="kapi-barchart__swatch"
-                        style={{ background: `var(--kapi-series-${slot + 1})` }}
-                      />
-                      {s.label}
-                    </span>
-                  </th>
-                  {categories.map((category, i) => (
-                    <td key={`${category}-${i}`}>{formatDataValue(valueAt(s, i))}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      ) : (
-        <>
-          {shown.length > 1 ? (
-            <ul className="kapi-barchart__legend">
-              {shown.map((s, slot) => (
-                <li key={s.id} className="kapi-barchart__legenditem">
-                  <span
-                    className="kapi-barchart__swatch"
-                    style={{ background: `var(--kapi-series-${slot + 1})` }}
-                  />
-                  {s.label}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <div className="kapi-barchart__plot" role="img" aria-label={summary}>
-            <div className="kapi-barchart__axis">
-              {ticks.map((tick) => (
-                <div
-                  key={tick}
-                  className="kapi-barchart__tick"
-                  style={{ bottom: `${barHeight(tick, max)}%` }}
-                >
-                  <span className="kapi-barchart__ticklabel">{barTickLabel(tick)}</span>
-                </div>
-              ))}
-            </div>
-            <div className="kapi-barchart__groups">
-              {categories.map((category, i) => (
-                <div key={`${category}-${i}`} className="kapi-barchart__group">
-                  <div className="kapi-barchart__bars">
-                    {shown.map((s, slot) => {
-                      const value = valueAt(s, i);
-                      return (
-                        <KapiTooltip
-                          key={s.id}
-                          label={`${s.label} · ${category}: ${formatDataValue(value)}`}
-                          className="kapi-barchart__slot"
+          <div className="kapi-barchart__groups">
+            {categories.map((category, i) => (
+              <div key={`${category}-${i}`} className="kapi-barchart__group">
+                <div className="kapi-barchart__bars">
+                  {shown.map((s, slot) => {
+                    const value = valueAt(s, i);
+                    return (
+                      <KapiTooltip
+                        key={s.id}
+                        label={`${s.label} · ${category}: ${barTickLabel(value)}`}
+                        className="kapi-barchart__slot"
+                      >
+                        <div
+                          className="kapi-barchart__bar"
+                          style={{
+                            height: `${barHeight(value, max)}%`,
+                            background: `var(--kapi-series-${slot + 1})`
+                          }}
                         >
-                          <div
-                            className="kapi-barchart__bar"
-                            style={{
-                              height: `${barHeight(value, max)}%`,
-                              background: `var(--kapi-series-${slot + 1})`
-                            }}
-                          >
-                            {labelled(slot * categories.length + i) ? (
-                              <span className="kapi-barchart__value">{barTickLabel(value)}</span>
-                            ) : null}
-                          </div>
-                        </KapiTooltip>
-                      );
-                    })}
-                  </div>
-                  <div className="kapi-barchart__cat">{category}</div>
+                          {labelled(slot * categories.length + i) ? (
+                            <span className="kapi-barchart__value">{barTickLabel(value)}</span>
+                          ) : null}
+                        </div>
+                      </KapiTooltip>
+                    );
+                  })}
                 </div>
-              ))}
-            </div>
+                <div className="kapi-barchart__cat">{category}</div>
+              </div>
+            ))}
           </div>
-        </>
-      )}
+        </div>
+      </KapiChartFrame>
     </div>
   );
 }
