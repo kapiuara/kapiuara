@@ -1,0 +1,29 @@
+/* KapiMasonry: una sola grilla con los ítems en orden como hijos directos. El alto de cada uno se mide
+   en JS y se traduce en `grid-row-end: span N` (inline, ver useMasonrySpans / masonryLogic).
+
+   `row-gap: 0` NO es un detalle: la separación vertical la pone cada ítem abajo (`margin-bottom`).
+   Con un `row-gap` cada una de las N filas del ítem sumaría su separación y el grano del empaque
+   pasaría de `--kapi-masonry-row` a `row + gap`. `column-gap` sí lleva el gap normal. */
+.kapi {
+  .kapi-masonry {
+    --kapi-masonry-gap: var(--kapi-space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+    column-gap: var(--kapi-masonry-gap);
+    row-gap: 0;
+    /* Cada ítem toma su alto natural (no se estira a las filas que abarca): es lo que se mide. */
+    align-items: start;
+    min-width: 0;
+    /* Cada ítem lleva la separación abajo, así que la última fila sumaría una de más al final. */
+    margin-bottom: calc(-1 * var(--kapi-masonry-gap));
+  }
+  /* Con filas de `auto` (antes de medir, sin ResizeObserver o sin layout) es una grilla normal: un
+     ítem de `span 1` en una fila de 8px se desbordaría sobre los de abajo. */
+  .kapi-masonry.is-measured {
+    grid-auto-rows: var(--kapi-masonry-row);
+  }
+  .kapi-masonry__item {
+    min-width: 0;
+    margin-bottom: var(--kapi-masonry-gap);
+  }
+}
