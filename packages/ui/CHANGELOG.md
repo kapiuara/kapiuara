@@ -2,6 +2,27 @@
 
 ## No publicado
 
+### Corregido
+
+- **En celular, la barra inferior deja de cortar destinos: los que no entran van a un «Más».** Los ítems
+  del rail tenían `flex-shrink: 0`, así que desbordaban y la zona del medio los mandaba a un scroll
+  horizontal. Medido en Chromium a 390×844 con 9 destinos: la zona mide 235px, los ítems 64px, y **se
+  veían 3 enteros de 9** — el cuarto quedaba cortado a la mitad de la etiqueta, pegado al grupo de la
+  derecha y sin ninguna señal de que hubiera más. No es sólo estética: un scroll horizontal en 235px no
+  tiene affordance (el usuario no sabe que existe) y ninguna barra inferior nativa lo usa — iOS y
+  Material muestran 3-5 destinos y mandan el resto a un «más».
+
+  Ahora el ancho de ítem en celular es el piso táctil `var(--kapi-tap)` (44px) con la etiqueta truncada
+  con puntos suspensivos, y la cantidad visible **se mide**, no se fija: 320px → 2 + «Más», 375px → 3,
+  390px → 4, 430px → 5, y arriba de 768px el rail vuelve a ser vertical y no esconde nada. Sólo afecta
+  a la zona del medio: `pinned: "start"`, `pinned: "end"` y el `footer` no se tocan.
+
+  Tres detalles del «Más»: abre hacia arriba (`drop="up"`), marca el destino activo dentro del menú, y si
+  el activo quedó guardado adentro su **nombre accesible lo dice** (`Más · sección actual: X`, que empieza
+  con el texto visible para cumplir el «Label in Name» de WCAG 2.5.3) además de mover la píldora. Si algún
+  escondido tiene aviso, el «Más» muestra un punto. `KapiRailLabels` suma `moreCurrent`, y `KapiMenuItem`
+  suma `current` para marcar el ítem activo de cualquier menú.
+
 ### Agregado
 
 - **El texto seleccionado usa el primario del sistema.** Sin regla propia mandaba el azul del navegador
