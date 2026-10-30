@@ -3060,6 +3060,12 @@
   .kapi-ctxmenu__item.is-danger {
     color: var(--kapi-danger);
   }
+  /* Ítem actual (aria-current): color del sistema y una marca a la izquierda; sin fondo, así el hover y el
+     foco de teclado se siguen viendo encima. */
+  .kapi-ctxmenu__item.is-current {
+    color: var(--kapi-primary-ink);
+    box-shadow: inset 2px 0 0 var(--kapi-primary);
+  }
   .kapi-ctxmenu__item svg {
     flex: none;
   }
