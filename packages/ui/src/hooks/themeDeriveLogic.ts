@@ -68,7 +68,16 @@ export type KapiCustomTheme = {
   colors: KapiThemeColors;
   /** The radius knobs; an unset or invalid one leaves its whole tier at the base theme's values. */
   radii?: KapiThemeRadii | undefined;
+  /**
+   * The categorical data palette, slot by slot, at most `SERIES_SLOTS` entries. Leave it out and
+   * slot 1 still follows the brand, because the base theme spells it `var(--kapi-primary)`; this
+   * is for taking over the rest. Order is meaning here: series N is always slot N.
+   */
+  series?: readonly string[] | undefined;
 };
+
+/** How many categorical slots the palette has. A ninth series folds into "other", never a new hue. */
+export const SERIES_SLOTS = 8;
 
 /** A px length such as `10px` or `999px`: what the `control`, `box` and `surface` knobs accept. */
 export const RADIUS_PX_PATTERN = /^\d+(\.\d+)?px$/;
@@ -298,6 +307,17 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<KapiTokenNam
     out["--kapi-scrim-strong"] = rgba(scrim, alphas.strong);
     out["--kapi-edge-shade"] = rgba(scrim, alphas.edge);
   }
+
+  // Data palette. Slot 1 is `var(--kapi-primary)` in the base theme, so a theme that only sets its
+  // brand already moves it; an explicit palette wins over that. An entry that does not parse is
+  // skipped and KEEPS its slot: closing the gap would silently recolor the series after it, which
+  // is the one thing a fixed order exists to prevent. Nothing is judged here — a palette whose
+  // slots collide under colour blindness is still emitted, and `checkSeriesPalette` is what
+  // reports it, the same way the contrast report surfaces unreadable text instead of hiding it.
+  theme.series?.slice(0, SERIES_SLOTS).forEach((value, i) => {
+    const parsed = parseColor(value);
+    if (parsed) out[`--kapi-series-${i + 1}` as KapiTokenName] = formatHex(parsed);
+  });
 
   return out;
 };

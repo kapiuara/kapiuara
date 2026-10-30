@@ -27,10 +27,22 @@ const block = (theme: KapiPaletteTheme): string => {
   return tokensCss.slice(start, tokensCss.indexOf("\n}", start));
 };
 
-const token = (theme: KapiPaletteTheme, name: string): string => {
+const raw = (theme: KapiPaletteTheme, name: string): string | null => {
   const found = new RegExp(`^\\s*--kapi-${name}:\\s*([^;]+);`, "m").exec(block(theme));
-  expect(found, `falta --kapi-${name} en el tema ${theme}`).not.toBeNull();
-  return (found as RegExpExecArray)[1]!.trim();
+  return found ? found[1]!.trim() : null;
+};
+
+/**
+ * El valor de un token, resolviendo UN nivel de `var(--kapi-x)`. Hace falta porque el slot 1 de
+ * la paleta es `var(--kapi-primary)` a propósito: así un acento custom lo arrastra solo. Un
+ * token que en oscuro no se redefine se busca en el bloque claro, que es como resuelve el CSS.
+ */
+const token = (theme: KapiPaletteTheme, name: string): string => {
+  const own = raw(theme, name) ?? (theme === "dark" ? raw("light", name) : null);
+  expect(own, `falta --kapi-${name} en el tema ${theme}`).not.toBeNull();
+  const value = own as string;
+  const ref = /^var\(--kapi-([a-z0-9-]+)\)$/.exec(value);
+  return ref ? token(theme, ref[1]!) : value;
 };
 
 const color = (theme: KapiPaletteTheme, name: string): KapiRgbColor => {
@@ -116,8 +128,15 @@ describe.each(["light", "dark"] as const)("los tokens publicados (%s)", (theme) 
     expect(checkSequentialRamp(rampa()).map((i) => i.detail)).toEqual([]);
   });
 
-  it("arranca la paleta con la marca, así un tema que cambia el acento la arrastra", () => {
+  it("arranca la paleta con la marca POR REFERENCIA, así un acento custom la arrastra", () => {
+    // Lo que importa no es que el valor coincida, sino que el slot 1 no sea una copia: si fuera
+    // un hex suelto, cambiar --kapi-primary inline dejaría la serie 1 con el violeta viejo.
+    expect(raw("light", "series-1")).toBe("var(--kapi-primary)");
     expect(token(theme, "series-1")).toBe(token(theme, "primary"));
+  });
+
+  it("no redefine el slot 1 en oscuro: var(--kapi-primary) ya cambia con el tema", () => {
+    expect(raw("dark", "series-1")).toBeNull();
   });
 
   it("deja la tritanopía documentada: se reporta, no se exige", () => {
@@ -128,10 +147,10 @@ describe.each(["light", "dark"] as const)("los tokens publicados (%s)", (theme) 
 
 describe("la superficie del gráfico", () => {
   it("apunta a la card, que es donde vive un gráfico", () => {
-    expect(token("light", "chart-surface")).toBe("var(--kapi-card)");
+    expect(raw("light", "chart-surface")).toBe("var(--kapi-card)");
   });
 
   it("no lleva override oscuro: la card ya cambia con el tema", () => {
-    expect(block("dark")).not.toMatch(/^\s*--kapi-chart-surface:/m);
+    expect(raw("dark", "chart-surface")).toBeNull();
   });
 });
