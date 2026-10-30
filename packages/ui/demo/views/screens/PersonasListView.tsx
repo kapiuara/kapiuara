@@ -2,10 +2,12 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronLeft, ChevronRight, Eye, GraduationCap, MapPin, Plus, Search, UserCog } from "lucide-react";
 import {
   KapiButton,
+  KapiCluster,
   KapiDropdown,
   KapiSelect,
   KapiSegmented,
   KapiSkeleton,
+  KapiStack,
   KapiTable,
   kapiToast,
   type KapiSegmentedItem,
@@ -42,16 +44,21 @@ const perspectivaDe = (p: Persona, persp: Perspectiva): boolean => {
 };
 
 const TableSkeleton = () => (
-  <div className="scr__skeleton" aria-busy="true" aria-label="Cargando personas">
+  <KapiStack
+    gap="var(--kapi-space-3)"
+    className="scr__skeleton"
+    aria-busy="true"
+    aria-label="Cargando personas"
+  >
     {Array.from({ length: SKELETON_ROWS }, (_, i) => (
-      <div key={i} className="scr__skrow">
+      <KapiCluster key={i} gap="var(--kapi-space-7)" wrap={false} className="scr__skrow">
         <KapiSkeleton width={36} height={36} radius={11} />
         <KapiSkeleton width="40%" height={14} />
         <KapiSkeleton width={90} height={14} />
         <KapiSkeleton width={70} height={22} radius={999} />
-      </div>
+      </KapiCluster>
     ))}
-  </div>
+  </KapiStack>
 );
 
 /** Pantalla Personas · listado: perspectivas, filtros y KapiTable con datos mock. */
@@ -107,13 +114,13 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         sticky: true,
         sortable: true,
         render: (p) => (
-          <div className="scr__person">
+          <KapiCluster gap={11} wrap={false} className="scr__person">
             <span className="kapi-ptbl__av">{p.ini}</span>
             <div>
               <div className="kapi-strong scr__ellipsis">{p.nombre}</div>
               <div className="kapi-muted">DNI {p.dni}</div>
             </div>
-          </div>
+          </KapiCluster>
         )
       },
       {
@@ -121,13 +128,13 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         label: "Perspectiva",
         width: 150,
         render: (p) => (
-          <div className="scr__pills scr__pills--nowrap">
+          <KapiCluster gap={5} wrap={false}>
             {p.roles.map((r) => (
               <Pill key={r.label} tone={r.tone}>
                 {r.label}
               </Pill>
             ))}
-          </div>
+          </KapiCluster>
         )
       },
       {
@@ -138,10 +145,10 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         sortable: true,
         render: (p) => (
           <div>
-            <div className="scr__career">
+            <KapiCluster gap={7} wrap={false}>
               <span className="kapi-strong">{p.carrera}</span>
               {p.extra && <Pill tone="primary">{p.extra}</Pill>}
-            </div>
+            </KapiCluster>
             <div className="kapi-muted">{p.sede}</div>
           </div>
         )
@@ -264,16 +271,16 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
             onCopy={() => kapiToast.info("Copiado")}
           />
         ) : (
-          <div className="scr__empty">
+          <KapiStack gap="var(--kapi-space-3)" align="center" className="scr__empty">
             <Search size={28} strokeWidth={1.6} color="var(--kapi-muted-2)" />
             <b>Sin resultados</b>
             <span>Probá con otro texto o cambiá los filtros.</span>
-          </div>
+          </KapiStack>
         )}
 
         {!cargando && (
           <div className="scr__pag">
-            <div>
+            <KapiCluster>
               <span className="kapi-muted">Filas</span>
               <KapiDropdown
                 value={porPagina}
@@ -283,8 +290,8 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
                 minWidth={80}
               />
               <span className="kapi-muted">{filtradas.length} personas</span>
-            </div>
-            <div>
+            </KapiCluster>
+            <KapiCluster>
               <span className="kapi-muted">
                 Página <b>{paginaActual}</b> de {totalPag}
               </span>
@@ -303,7 +310,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
               >
                 Siguiente <ChevronRight size={15} strokeWidth={2.2} />
               </KapiButton>
-            </div>
+            </KapiCluster>
           </div>
         )}
       </div>
