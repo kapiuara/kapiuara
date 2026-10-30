@@ -39,6 +39,10 @@ export const barScale = (values: readonly number[], tickCount = 4): KapiBarScale
   // El 10 del final no es un índice: es el paso que cubre cualquier `rough` dentro de su década.
   const step = (STEPS.find((candidate) => candidate * power >= rough) ?? 10) * power;
   const max = Math.ceil(peak / step) * step;
+  // Con un `peak` en los extremos del rango de los doubles, `power` puede caer a 0 (y dejar el
+  // paso en 0) o `max` puede desbordar a Infinity. Las dos cosas vuelven infinito el `for` de
+  // abajo y cuelgan la pestaña, así que acá se vuelve al mismo eje que un dataset vacío.
+  if (!(step > 0) || !Number.isFinite(step) || !Number.isFinite(max)) return { max: 1, ticks: [0, 1] };
   const ticks: number[] = [];
   // Accumulate by index, not by `+= step`: adding 0.1 ten times does not land on 1.
   for (let i = 0; i * step <= max + step / 1e6; i += 1) ticks.push(Number((i * step).toPrecision(12)));

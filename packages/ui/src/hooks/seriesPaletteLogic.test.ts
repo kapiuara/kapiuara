@@ -19,12 +19,26 @@ const tokensCss = readFileSync(
   "utf8"
 );
 
+/**
+ * El cuerpo de un bloque, contando llaves desde la que lo abre. Buscar el primer `\n}` alcanzaba
+ * hoy sólo porque estos dos bloques son planos; una regla anidada cerrando en la columna 0 cortaría
+ * el bloque antes de tiempo y el gate leería una paleta incompleta sin decir nada, que es el peor
+ * fallo posible en un gate: pasar en verde por no haber mirado.
+ */
 const block = (theme: KapiPaletteTheme): string => {
   const open =
     theme === "light" ? /^\.kapi \{/m.exec(tokensCss) : /^\.kapi\[data-theme="dark"\] \{/m.exec(tokensCss);
   expect(open, `tokens.css perdió el bloque ${theme}`).not.toBeNull();
   const start = (open as RegExpExecArray).index;
-  return tokensCss.slice(start, tokensCss.indexOf("\n}", start));
+  let depth = 0;
+  for (let i = tokensCss.indexOf("{", start); i < tokensCss.length; i += 1) {
+    if (tokensCss[i] === "{") depth += 1;
+    else if (tokensCss[i] === "}") {
+      depth -= 1;
+      if (depth === 0) return tokensCss.slice(start, i);
+    }
+  }
+  throw new Error(`tokens.css dejó sin cerrar el bloque ${theme}`);
 };
 
 const raw = (theme: KapiPaletteTheme, name: string): string | null => {
@@ -103,6 +117,13 @@ describe("checkSequentialRamp", () => {
   it("marca dos pasos casi iguales, que se ven como uno", () => {
     const issues = checkSequentialRamp([hex("#5457e0"), hex("#5156da")]);
     expect(issues.map((i) => i.check)).toContain("step");
+  });
+
+  it("no confunde con un arcoíris una rampa que cruza ±180° de matiz", () => {
+    // El matiz es un círculo: #1baf7a está en 162° y #0d9488 en -175°, o sea a 23° de distancia.
+    // Restar máximo menos mínimo daba 337° y marcaba como arcoíris una rampa de un solo matiz.
+    const issues = checkSequentialRamp([hex("#1baf7a"), hex("#0d9488")]);
+    expect(issues.map((i) => i.check)).not.toContain("hue");
   });
 
   it("marca un arcoíris disfrazado de escala", () => {

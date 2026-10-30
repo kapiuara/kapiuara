@@ -153,3 +153,23 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
   lo habría dado por correcto para siempre. Lo agarró abrir el PNG y mirarlo.
   **Regla para la próxima:** una baseline nueva se mira con los ojos antes de commitearla. Una
   baseline que se mueve se compara; una que nace, se audita.
+- **L8 — Lo que encontró el review nativo (2026-10-30).** La lineage `review-e14e0c7853121084`
+  cerró **aprobada y acknowledged** con `readability` y `reliability`: la primera de la sesión que
+  completa de punta a punta. Sus hallazgos eran todos no bloqueantes, y cinco eran defectos reales,
+  ya arreglados con un test cada uno:
+  - **CRITICAL, el formateador del eje usado como celda de datos.** La tabla mostraba «1,2 k» en vez
+    de 1240, es decir el único lugar donde el número se lee completo perdía precisión — justo el
+    canal que existe para que el color no haga falta. Pasó a `formatDataValue`, al lado del
+    `formatCount` que ya estaba; el tooltip también.
+  - **`aria-labelledby={undefined}` después de `{...rest}`** le borraba al consumidor el suyo. Spread
+    condicional.
+  - **`key={category}`** colisionaba con dos categorías del mismo nombre.
+  - **El spread de matiz no era circular:** `#1baf7a` (162°) y `#0d9488` (−175°) distan 23°, pero
+    `máximo − mínimo` daba 337° y marcaba como arcoíris una rampa de un solo matiz.
+  - **`barScale` colgaba la pestaña en los extremos de los doubles:** con `MAX_VALUE` el techo
+    desborda a `Infinity` y el `for` de los pasos no termina; con `MIN_VALUE` el paso cae a 0 e
+    igual. Guarda que cae al eje degenerado.
+    Aparte, el parser del gate de la paleta cortaba el bloque en el primer `\n}`: alcanzaba sólo
+    porque esos bloques son planos, y una regla anidada cerrando en la columna 0 lo habría truncado
+    dejando el gate **en verde sobre una paleta incompleta**. Pasó a contar llaves.
+    Verificado: 2826 tests y `test:visual` 286/286 con cero baselines movidas.

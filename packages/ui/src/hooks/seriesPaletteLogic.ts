@@ -133,7 +133,16 @@ export const checkSequentialRamp = (colors: readonly KapiRgbColor[]): KapiPalett
     return (Math.atan2(b, a) * 180) / Math.PI;
   });
   if (angles.length > 1) {
-    const spread = Math.max(...angles) - Math.min(...angles);
+    // El matiz es un círculo, así que `max - min` miente cruzando ±180°: 170° y -175° distan 15°
+    // y esa resta da 345°. El spread es el mayor hueco entre ángulos consecutivos, restado de la
+    // vuelta entera; el arco que queda es el que la rampa ocupa de verdad.
+    const sorted = [...angles].sort((x, y) => x - y);
+    const gaps = sorted.map((angle, i) =>
+      i === 0
+        ? (sorted[0] as number) + 360 - (sorted[sorted.length - 1] as number)
+        : angle - (sorted[i - 1] as number)
+    );
+    const spread = 360 - Math.max(...gaps);
     if (spread >= RAMP_MAX_HUE_SPREAD) {
       issues.push({
         check: "hue",

@@ -40,6 +40,17 @@ describe("barScale", () => {
   it("no le da dirección propia a los negativos: el piso es cero", () => {
     expect(barScale([-50, 10]).ticks[0]).toBe(0);
   });
+
+  it("no se cuelga con valores en los extremos del rango de los doubles", () => {
+    // Con MAX_VALUE el techo redondeado desborda a Infinity y el `for` de los pasos no terminaba
+    // nunca: colgaba la pestaña. Con MIN_VALUE el paso cae a 0 y pasa lo mismo.
+    for (const extremo of [Number.MAX_VALUE, Number.MIN_VALUE, 1e308]) {
+      const { max, ticks } = barScale([extremo]);
+      expect(Number.isFinite(max)).toBe(true);
+      expect(ticks.length).toBeGreaterThan(0);
+      expect(ticks.length).toBeLessThan(100);
+    }
+  });
 });
 
 describe("barHeight", () => {
