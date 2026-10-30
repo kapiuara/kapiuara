@@ -83,14 +83,42 @@ código). Runner: `CI=true pnpm check` y `test:visual` dentro de la imagen fijad
 
 ## Tareas
 
-- [ ] **T1 · `masonryLogic.ts` + tests.** `masonrySpan` y lo que haga falta para las columnas.
+- [x] **T1 · `masonryLogic.ts` + tests.** `masonrySpan` y lo que haga falta para las columnas.
       Entrada inválida (alto 0, `NaN`, sin medir) devuelve `span 1`: mejor grilla normal que rota.
-- [ ] **T2 · `useMasonrySpans.ts` + `KapiMasonry.tsx` + CSS.** `ResizeObserver` por ítem.
-      API alineada con `KapiGrid`: `min`, `cols`, `gap`.
-- [ ] **T3 · Tests DOM** con geometría simulada (jsdom no tiene layout), siguiendo el patrón del
-      `describe` de «fade de scroll con geometría simulada» de `KapiRail.test.tsx`.
-- [ ] **T4 · Demo + baseline + docs.** Sección del catálogo, `publicApi`, CHANGELOG, README.
+      Ruta: inline. Commit `bfa2517`. 6/6 verdes.
+- [x] **T2 · `useMasonrySpans.ts` + `KapiMasonry.tsx` + CSS.** `ResizeObserver` por ítem.
+      API alineada con `KapiGrid`: `min`, `cols`, `gap` (reusa `gapValue`/`gridColumns` de
+      `layoutPrimitives.ts`, así que no hay una segunda fuente para el template de columnas).
+      Ruta: **delegada** (disparó el trigger de escritor: 4 archivos no triviales).
+- [x] **T3 · Tests DOM** con geometría simulada (jsdom no tiene layout). 16/16 verdes.
+- [x] **T4 · Demo + baseline + docs.** Ruta `estructura/masonry`, `publicApi`, CHANGELOG.
 
-## Progreso
+## Evidencia
 
-(Sin empezar. Depende de que entre el PR #121.)
+- `CI=true pnpm check`: 250 archivos, **2748 tests verdes**, exit 0.
+- `test:visual:update` dentro de la imagen fijada: **283 verdes**. Una baseline nueva
+  (`light-estructura-masonry.png`) y **tres existentes movidas, las tres medidas antes de
+  aceptarlas**:
+  - `light-shell.png` / `dark-shell.png`: 14.7k y 15.0k píxeles, bbox `(106, 453)–(326, 800)`. Es
+    la lista del panel de «Estructura», donde entró la entrada «Masonry». Es la única captura del
+    pipeline que muestra el panel, así que era la esperada.
+  - `light-fundamentos-props.png`: **76 píxeles**, bbox `(42, 109)–(51, 120)` — una caja de 9×11,
+    o sea un carácter. Recortado y mirado: el texto «113 componentes» pasó a «114». Ese contador
+    **se deriva del código** (`scripts/propsDoc.mjs`), no se mantiene a mano.
+- La captura del masonry, mirada: tres columnas, alturas distintas, sin huecos verticales, y la
+  primera fila va 1, 2, 3 — la tarjeta 4 cae bajo la 1 porque es la columna que se libera primero.
+
+## Lo que la captura NO cubre
+
+La segunda tarjeta del demo («Tres columnas, gap 20 y grano de 4px») queda **abajo del fold**:
+`catalog.spec.ts` fotografía `main.kapi-content`, que mide 930×800. O sea que las props `cols`,
+`gap` y `rowUnit` juntas no tienen baseline. Las cubren los tests DOM, no un píxel.
+
+## De yapa: los conteos del `publicApi.test.ts`
+
+Los comentarios que separan los grupos (`(115)`, `(179)`, `(360)`…) se mantenían a mano al lado de
+dos listas que el gate mantiene solas, y **uno ya mentía**: decía 357 tipos cuando eran 360. Es el
+tercer caso del mismo patrón en esta semana (las «216 capturas» del `CLAUDE.md`, la lista de
+versiones publicadas). En vez de borrar el número —sirve, da la escala de cada grupo de un vistazo—
+se lo ató a la lista: el archivo ahora se lee a sí mismo y compara los ocho conteos. Verificado en
+rojo a propósito antes de darlo por bueno.

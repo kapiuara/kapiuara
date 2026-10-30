@@ -46,6 +46,8 @@ export { KapiCluster } from "./KapiCluster";
 export type { KapiClusterProps } from "./KapiCluster";
 export { KapiGrid } from "./KapiGrid";
 export type { KapiGridProps } from "./KapiGrid";
+export { KapiMasonry } from "./KapiMasonry";
+export type { KapiMasonryProps } from "./KapiMasonry";
 export type { KapiGap, KapiAlign, KapiClusterAlign, KapiClusterJustify } from "./layoutPrimitives";
 export { KapiPageHeader } from "./KapiPageHeader";
 export type { KapiPageHeaderProps } from "./KapiPageHeader";
