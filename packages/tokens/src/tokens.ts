@@ -151,7 +151,21 @@ export type KapiTokenName =
   | "--kapi-scrim-drawer"
   | "--kapi-scrim-cmdk"
   | "--kapi-scrim-strong"
-  | "--kapi-edge-shade";
+  | "--kapi-edge-shade"
+  | "--kapi-series-1"
+  | "--kapi-series-2"
+  | "--kapi-series-3"
+  | "--kapi-series-4"
+  | "--kapi-series-5"
+  | "--kapi-series-6"
+  | "--kapi-series-7"
+  | "--kapi-series-8"
+  | "--kapi-seq-1"
+  | "--kapi-seq-2"
+  | "--kapi-seq-3"
+  | "--kapi-seq-4"
+  | "--kapi-seq-5"
+  | "--kapi-chart-surface";
 
 /** Valores del tema claro, por nombre de token. Espejo del bloque `.kapi` de tokens.css. */
 export const tokens: Readonly<Record<KapiTokenName, string>> = {
@@ -357,7 +371,24 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   /** visor de foto */
   "--kapi-scrim-strong": "rgba(20, 16, 40, 0.6)",
   /** degradé de columnas sticky */
-  "--kapi-edge-shade": "rgba(20, 16, 40, 0.06)"
+  "--kapi-edge-shade": "rgba(20, 16, 40, 0.06)",
+  /** Datos: la paleta de los gráficos. NO reusa los colores de estado, y es a propósito: una serie pintada de --kapi-danger dice "esto está mal" cuando no lo está. Los estados significan algo, las series sólo se distinguen entre sí. El orden es FIJO: la serie N toma siempre --kapi-series-N, así un filtro que cambia la cantidad de series no repinta a las que quedan. No hay slot 9: una novena serie va a "Otros", a múltiplos chicos, o suma una segunda codificación (textura, forma). El slot 1 es la marca, así que un tema que cambia --kapi-primary debería cambiarlo también. Los pares adyacentes se verifican bajo daltonismo en seriesPalette.test.ts; cambiar un valor a mano sin pasar ese gate pone pnpm check en rojo. */
+  "--kapi-series-1": "#5457e0",
+  "--kapi-series-2": "#eb6834",
+  "--kapi-series-3": "#1baf7a",
+  "--kapi-series-4": "#eda100",
+  "--kapi-series-5": "#e87ba4",
+  "--kapi-series-6": "#008300",
+  "--kapi-series-7": "#2a78d6",
+  "--kapi-series-8": "#e34948",
+  /** Secuencial: un solo matiz de claro a oscuro, para magnitud (un heatmap, una escala de intensidad). Un solo matiz, nunca un arcoíris: el arcoíris inventa saltos que el dato no tiene. El paso más claro clarea 2:1 contra la superficie del gráfico, así el extremo bajo se ve. */
+  "--kapi-seq-1": "#adaef0",
+  "--kapi-seq-2": "#8083e8",
+  "--kapi-seq-3": "#5457e0",
+  "--kapi-seq-4": "#4143ac",
+  "--kapi-seq-5": "#2d2f79",
+  /** Superficie contra la que se valida la paleta y sobre la que se dibuja. Por defecto la card, que es donde vive un gráfico; un gráfico sobre otro fondo la pisa. La grilla y los ejes NO tienen tokens propios: usan --kapi-divider y --kapi-muted, porque son chrome, no dato. */
+  "--kapi-chart-surface": "var(--kapi-card)"
 };
 
 /** Overrides del tema oscuro: sólo los tokens que cambian en `.kapi[data-theme="dark"]`. */
@@ -448,5 +479,20 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-scrim-drawer": "rgba(0, 0, 0, 0.55)",
   "--kapi-scrim-cmdk": "rgba(0, 0, 0, 0.55)",
   "--kapi-scrim-strong": "rgba(0, 0, 0, 0.7)",
-  "--kapi-edge-shade": "rgba(0, 0, 0, 0.35)"
+  "--kapi-edge-shade": "rgba(0, 0, 0, 0.35)",
+  /** Datos: la paleta oscura se ELIGE, no se invierte. Son sus propios pasos, validados contra la superficie oscura, porque invertir los claros deja series que no llegan a 3:1 contra el fondo y pares que se juntan bajo daltonismo. El orden de los slots es el mismo que en claro. */
+  "--kapi-series-1": "#8487f2",
+  "--kapi-series-2": "#d95926",
+  "--kapi-series-3": "#199e70",
+  "--kapi-series-4": "#c98500",
+  "--kapi-series-5": "#d55181",
+  "--kapi-series-6": "#008300",
+  "--kapi-series-7": "#3987e5",
+  "--kapi-series-8": "#e66767",
+  /** Acá el extremo que tiene que clarear 2:1 es el MÁS OSCURO, al revés que en claro. */
+  "--kapi-seq-1": "#bdbef8",
+  "--kapi-seq-2": "#a0a3f5",
+  "--kapi-seq-3": "#8487f2",
+  "--kapi-seq-4": "#7073ce",
+  "--kapi-seq-5": "#5c5ea9"
 };

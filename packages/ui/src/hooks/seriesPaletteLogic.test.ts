@@ -1,0 +1,137 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { parseColor, type KapiRgbColor } from "./colorLogic";
+import {
+  checkSequentialRamp,
+  checkSeriesPalette,
+  enforcedCvdDeltaE,
+  tritanFloor,
+  type KapiPaletteTheme
+} from "./seriesPaletteLogic";
+
+// Doble propósito: prueba las reglas con paletas inventadas, y las corre sobre los tokens que se
+// PUBLICAN, leídos de disco (el espejo tipado sólo tiene los nombres). Cambiar un hex a mano en
+// tokens.css sin pasar por acá pone pnpm check en rojo.
+const tokensCss = readFileSync(
+  join(dirname(fileURLToPath(import.meta.url)), "../../../tokens/tokens.css"),
+  "utf8"
+);
+
+const block = (theme: KapiPaletteTheme): string => {
+  const open =
+    theme === "light" ? /^\.kapi \{/m.exec(tokensCss) : /^\.kapi\[data-theme="dark"\] \{/m.exec(tokensCss);
+  expect(open, `tokens.css perdió el bloque ${theme}`).not.toBeNull();
+  const start = (open as RegExpExecArray).index;
+  return tokensCss.slice(start, tokensCss.indexOf("\n}", start));
+};
+
+const token = (theme: KapiPaletteTheme, name: string): string => {
+  const found = new RegExp(`^\\s*--kapi-${name}:\\s*([^;]+);`, "m").exec(block(theme));
+  expect(found, `falta --kapi-${name} en el tema ${theme}`).not.toBeNull();
+  return (found as RegExpExecArray)[1]!.trim();
+};
+
+const color = (theme: KapiPaletteTheme, name: string): KapiRgbColor => {
+  const parsed = parseColor(token(theme, name));
+  expect(parsed, `--kapi-${name} (${theme}) no se pudo parsear`).not.toBeNull();
+  return parsed as KapiRgbColor;
+};
+
+const hex = (value: string): KapiRgbColor => parseColor(value) as KapiRgbColor;
+
+describe("checkSeriesPalette", () => {
+  it("no encuentra nada en una paleta que cumple", () => {
+    const ok = ["#5457e0", "#eb6834", "#1baf7a", "#eda100"].map(hex);
+    expect(checkSeriesPalette(ok, "light")).toEqual([]);
+  });
+
+  it("marca dos slots que se juntan con daltonismo, nombrando el par", () => {
+    // Rojo y verde del mismo valor: separados a ojo, casi iguales con protanopía.
+    const issues = checkSeriesPalette([hex("#d03b3b"), hex("#5e8c28")], "light");
+    expect(issues.map((i) => i.check)).toContain("cvd");
+    expect(issues.find((i) => i.check === "cvd")?.detail).toContain("slots 1–2");
+  });
+
+  it("marca un gris como croma insuficiente y no como color válido", () => {
+    const issues = checkSeriesPalette([hex("#8a8a8a")], "light");
+    expect(issues.map((i) => i.check)).toContain("chroma");
+  });
+
+  it("marca un slot fuera de la banda de luminosidad, con banda distinta por tema", () => {
+    const casiNegro = [hex("#101010")];
+    expect(checkSeriesPalette(casiNegro, "light").map((i) => i.check)).toContain("band");
+    // El mismo color, en oscuro, también sale de banda: las bandas son distintas, no opuestas.
+    expect(checkSeriesPalette(casiNegro, "dark").map((i) => i.check)).toContain("band");
+  });
+
+  it("marca un color repetido apuntando al slot original", () => {
+    const issues = checkSeriesPalette([hex("#5457e0"), hex("#eb6834"), hex("#5457e0")], "light");
+    expect(issues.find((i) => i.check === "duplicate")?.detail).toBe("slot 3 repite el color del slot 1");
+  });
+
+  it("mide la separación sobre la PEOR de protanopía y deutanopía, no sobre el promedio", () => {
+    const a = hex("#eda100");
+    const b = hex("#1baf7a");
+    expect(enforcedCvdDeltaE(a, b)).toBeCloseTo(9.1, 1);
+  });
+});
+
+describe("checkSequentialRamp", () => {
+  it("no encuentra nada en una rampa que cumple", () => {
+    expect(checkSequentialRamp(["#adaef0", "#8083e8", "#5457e0", "#4143ac"].map(hex))).toEqual([]);
+  });
+
+  it("marca una rampa que vuelve atrás", () => {
+    const issues = checkSequentialRamp([hex("#5457e0"), hex("#adaef0")]);
+    expect(issues.map((i) => i.check)).toContain("monotone");
+  });
+
+  it("marca dos pasos casi iguales, que se ven como uno", () => {
+    const issues = checkSequentialRamp([hex("#5457e0"), hex("#5156da")]);
+    expect(issues.map((i) => i.check)).toContain("step");
+  });
+
+  it("marca un arcoíris disfrazado de escala", () => {
+    const issues = checkSequentialRamp([hex("#adaef0"), hex("#1baf7a"), hex("#2d2f79")]);
+    expect(issues.map((i) => i.check)).toContain("hue");
+  });
+});
+
+describe.each(["light", "dark"] as const)("los tokens publicados (%s)", (theme) => {
+  const serie = () => [1, 2, 3, 4, 5, 6, 7, 8].map((n) => color(theme, `series-${n}`));
+  const rampa = () => [1, 2, 3, 4, 5].map((n) => color(theme, `seq-${n}`));
+
+  it("tiene los ocho slots categóricos y los cinco pasos secuenciales", () => {
+    expect(serie()).toHaveLength(8);
+    expect(rampa()).toHaveLength(5);
+  });
+
+  it("pasa todas las reglas de la paleta categórica", () => {
+    expect(checkSeriesPalette(serie(), theme).map((i) => i.detail)).toEqual([]);
+  });
+
+  it("pasa todas las reglas de la rampa secuencial", () => {
+    expect(checkSequentialRamp(rampa()).map((i) => i.detail)).toEqual([]);
+  });
+
+  it("arranca la paleta con la marca, así un tema que cambia el acento la arrastra", () => {
+    expect(token(theme, "series-1")).toBe(token(theme, "primary"));
+  });
+
+  it("deja la tritanopía documentada: se reporta, no se exige", () => {
+    // No es un umbral: es el número que obliga a etiquetar las series en el componente.
+    expect(tritanFloor(serie())).toBeGreaterThan(0);
+  });
+});
+
+describe("la superficie del gráfico", () => {
+  it("apunta a la card, que es donde vive un gráfico", () => {
+    expect(token("light", "chart-surface")).toBe("var(--kapi-card)");
+  });
+
+  it("no lleva override oscuro: la card ya cambia con el tema", () => {
+    expect(block("dark")).not.toMatch(/^\s*--kapi-chart-surface:/m);
+  });
+});
