@@ -1,0 +1,194 @@
+/* Gráfico de barras. La geometría es porcentual y la hace el CSS: el plot es una grilla, cada
+   barra es un alto en %, y cada línea del eje un `bottom` en %. Sin SVG y sin medir el
+   contenedor, así el gráfico es responsive solo y el texto nunca se deforma. */
+.kapi {
+  .kapi-barchart {
+    --kapi-barchart-h: 220px;
+    --kapi-barchart-gutter: 38px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    min-width: 0;
+  }
+  .kapi-barchart__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    flex-wrap: wrap;
+  }
+  .kapi-barchart__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+  .kapi-barchart__empty {
+    margin: 0;
+    padding: var(--kapi-space-9) 0;
+    text-align: center;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+
+  /* Leyenda: siempre que haya dos series o más, porque el color solo no alcanza para saber
+     cuál es cuál. */
+  .kapi-barchart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3) var(--kapi-space-7);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-barchart__legenditem {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-weight: 700;
+    font-size: var(--kapi-fs-2xs);
+    color: var(--kapi-ink-3);
+  }
+  /* El cuadrito lleva el color de la serie; el texto va con tinta, nunca con el color del dato. */
+  .kapi-barchart__swatch {
+    width: 10px;
+    height: 10px;
+    border-radius: var(--kapi-radius-xs);
+    flex: none;
+  }
+
+  .kapi-barchart__plot {
+    position: relative;
+    height: var(--kapi-barchart-h);
+    padding-left: var(--kapi-barchart-gutter);
+    background: var(--kapi-chart-surface);
+  }
+  /* Grilla y ejes: chrome, no dato. Van con los tokens de línea y de texto apagado. */
+  .kapi-barchart__axis {
+    position: absolute;
+    inset: 0 0 var(--kapi-space-9) var(--kapi-barchart-gutter);
+  }
+  .kapi-barchart__tick {
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: var(--kapi-divider);
+  }
+  .kapi-barchart__ticklabel {
+    position: absolute;
+    right: calc(100% + var(--kapi-space-3));
+    transform: translateY(-50%);
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    white-space: nowrap;
+  }
+
+  .kapi-barchart__groups {
+    position: absolute;
+    inset: 0 0 0 var(--kapi-barchart-gutter);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: var(--kapi-space-4);
+  }
+  .kapi-barchart__group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  /* Las barras de una categoría: 2px entre vecinas, para que dos colores no se toquen. */
+  .kapi-barchart__bars {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 2px;
+    min-height: 0;
+  }
+  /* La columna de una barra es el wrapper del tooltip, no un div propio. KapiTooltip envuelve a
+     su disparador en un `<span class="kapi-tip">`, así que si la barra fuera hija directa del
+     flex su `height: N%` resolvería contra ese span —alto automático— y se dibujaría de 2px.
+     Dándole el alto a la columna, el porcentaje de la barra tiene contra qué resolver. */
+  .kapi-barchart__slot {
+    flex: 1;
+    max-width: 44px;
+    height: 100%;
+    min-width: 0;
+    display: flex;
+    align-items: flex-end;
+  }
+  /* El redondeo va sólo arriba: la base queda pegada al cero, que es de donde se lee la razón
+     entre barras. Una barra redondeada abajo flota y miente. */
+  .kapi-barchart__bar {
+    position: relative;
+    width: 100%;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    transition: height var(--kapi-dur-base) var(--kapi-ease);
+  }
+  .kapi-barchart__value {
+    position: absolute;
+    bottom: calc(100% + var(--kapi-space-2));
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: 800;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-ink-3);
+    white-space: nowrap;
+  }
+  .kapi-barchart__cat {
+    height: var(--kapi-space-9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-ink-3);
+    text-align: center;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Vista de tabla: los mismos datos, legibles sin depender del color. */
+  .kapi-barchart__tablewrap {
+    overflow-x: auto;
+  }
+  .kapi-barchart__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-barchart__table th,
+  .kapi-barchart__table td {
+    padding: var(--kapi-space-4) var(--kapi-space-5);
+    text-align: right;
+    border-bottom: 1px solid var(--kapi-divider);
+    white-space: nowrap;
+  }
+  .kapi-barchart__table thead th {
+    font-weight: 800;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kapi-barchart__table tbody th {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-weight: 700;
+    color: var(--kapi-ink);
+    text-align: left;
+  }
+  .kapi-barchart__table tbody td {
+    font-weight: 700;
+    color: var(--kapi-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-barchart__table tbody tr:last-child th,
+  .kapi-barchart__table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}

@@ -2,6 +2,45 @@
 
 ## No publicado
 
+### Agregado: `KapiBarChart` y la paleta de datos
+
+Los gráficos entran al design system, sin dependencias: el gráfico de barras agrupadas se dibuja con
+CSS, y los colores salen de una familia de tokens nueva.
+
+```tsx
+<KapiBarChart
+  title="Movimiento del semestre"
+  categories={["Marzo", "Abril", "Mayo"]}
+  series={[
+    { id: "insc", label: "Inscriptos", values: [1240, 1680, 1430] },
+    { id: "egr", label: "Egresados", values: [320, 280, 410] }
+  ]}
+/>
+```
+
+**Los colores de gráfico son familia propia y no reusan los de estado.** Una serie pintada de
+`--kapi-danger` diría «esto está mal» cuando no lo está. Entran `--kapi-series-1..8` (categórica, de
+orden fijo: la serie N toma siempre el slot N, así filtrar series no repinta a las que quedan),
+`--kapi-seq-1..5` (secuencial, un solo matiz) y `--kapi-chart-surface`. El slot 1 es
+`var(--kapi-primary)`, así que **sigue al acento del tema**, y `KapiCustomTheme` suma `series` para
+tomar el control del resto.
+
+**La vista de tabla no es un extra.** Tres slots de la paleta clara quedan abajo de 3:1 contra la
+card, así que el color solo no alcanza para leer el gráfico: el selector de vista está siempre y la
+tabla trae los mismos datos. Es también el canal que recorre un lector de pantalla, porque el plot
+es `role="img"` con un resumen.
+
+**El eje redondea para arriba y siempre arranca en cero.** Una barra que no arranca en cero miente
+sobre la razón entre barras, que es lo único para lo que sirve un gráfico de barras; por lo mismo un
+valor negativo se lee como cero en vez de inventar dirección hacia abajo.
+
+Un gate de `pnpm check` verifica la paleta publicada: los pares adyacentes se separan ΔE ≥ 8 en
+OKLab sobre la peor de protanopía y deutanopía. La tritanopía se reporta y no se exige.
+
+Nuevos en la superficie pública: `KapiBarChart`, `DEFAULT_BAR_CHART_LABELS`, `barScale`,
+`barHeight`, `barTickLabel` y los tipos `KapiBarChartProps`, `KapiBarChartSeries`,
+`KapiBarChartLabels`, `KapiBarChartView` y `KapiBarScale`.
+
 ### Corregido
 
 - **En celular, la barra inferior deja de cortar destinos: los que no entran van a un «Más».** Los ítems

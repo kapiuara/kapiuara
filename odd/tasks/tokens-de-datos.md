@@ -80,8 +80,15 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
       `COLOR_KEYS` lo recorre asumiendo un color por clave, así que un array ahí rompe el lazo.
       Va al lado de `radii`, que es el otro grupo que no es un color suelto.
       Verificado: 2789 tests y `test:visual` 283/283 con cero baselines movidas.
-- [ ] **T5 · El primer gráfico (barras) + su ruta de demo.** Ruta: a decidir con el tamaño.
-      Linked: S1, S8.
+- [x] **T5 · El primer gráfico (barras) + su ruta de demo.** Ruta: inline. Linked: S1, S8, S9.
+      `KapiBarChart` + `barChartLogic.ts` + `KapiBarChart.css`, la vista `ChartsDemo` y la ruta
+      `data/graficos` del catálogo (que entra sola a la regresión visual y al gate de axe).
+      14 tests de lógica y 14 de DOM, los dos con axe en las dos vistas.
+      **Porcentajes y CSS, no SVG:** un gráfico de barras son rectángulos contra una base, y así es
+      responsive sin medir el contenedor; un SVG con `viewBox` fijo deforma el texto o pide un
+      `ResizeObserver`. Línea y área sí van a necesitar paths.
+      El async de S9 no agregó nada: el gráfico recibe filas ya cargadas y el estado de carga se
+      expresa con `KapiSkeleton` y `aria-busy`, que ya existen.
 - [ ] **T6 · El resto de las formas** (línea/área, puntos, sparkline, heatmap). Linked: S1.
 
 ## Log
@@ -134,3 +141,15 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
   properties que nadie usa todavía no puede mover un píxel ni alterar el contraste) sino
   contención de recursos con 8 workers. Relanzada limpia: **283/283 con cero baselines movidas**.
   Si vuelve a pasar seguido, el candidato a mirar es la cantidad de workers, no el CSS.
+- **L7 — El bug que ningún test podía agarrar, y por qué hay que mirar la captura.** La primera
+  baseline de `data/graficos` mostraba el gráfico con las barras aplastadas contra la base, de 2px,
+  y las etiquetas de valor pisándose. Causa: `KapiTooltip` envuelve a su disparador en un
+  `<span class="kapi-tip">`, así que el `height: N%` de la barra resolvía contra ese span, que tiene
+  alto automático. La columna pasó a ser el propio wrapper del tooltip (por su passthrough de
+  `className`, que está documentado) y la barra adentro va a `width: 100%`.
+  **Los 14 tests de DOM pasaban igual**, y no es que estuvieran mal escritos: jsdom no hace layout,
+  así que `bars[0].style.height === "50%"` es verdad mientras el píxel dice otra cosa. Tampoco lo
+  habría agarrado la regresión visual, porque era una baseline nueva: habría fotografiado el bug y
+  lo habría dado por correcto para siempre. Lo agarró abrir el PNG y mirarlo.
+  **Regla para la próxima:** una baseline nueva se mira con los ojos antes de commitearla. Una
+  baseline que se mueve se compara; una que nace, se audita.
