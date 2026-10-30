@@ -322,7 +322,16 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
           </KapiButton>
         </aside>
 
-        <section className="dg-results" aria-label="Resultados">
+        {/* El nombre de la región sale de un encabezado, no de un `aria-label`, y eso arregla un
+            defecto que sólo existía en celular: los tres `h2` de los filtros (Fecha, Vigencia,
+            Emitida por) se ocultan cuando el panel se colapsa, así que el árbol quedaba H1 → H3 y
+            `heading-order` de axe lo marcaba. Con este `h2` la jerarquía cierra a los dos anchos,
+            la región sigue siendo un landmark (nombrado por el encabezado) y además se puede
+            alcanzar navegando por encabezados. No cuesta un píxel: `.kapi-sr-only` recorta a 1px. */}
+        <section className="dg-results" aria-labelledby="dg-results-title">
+          <h2 className="kapi-sr-only" id="dg-results-title">
+            Resultados
+          </h2>
           <p className="dg-count" aria-live="polite" aria-atomic="true">
             {contadorNormas(resultados.length)}
           </p>
