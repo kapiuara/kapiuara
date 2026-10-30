@@ -373,7 +373,7 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   /** degradé de columnas sticky */
   "--kapi-edge-shade": "rgba(20, 16, 40, 0.06)",
   /** Datos: la paleta de los gráficos. NO reusa los colores de estado, y es a propósito: una serie pintada de --kapi-danger dice "esto está mal" cuando no lo está. Los estados significan algo, las series sólo se distinguen entre sí. El orden es FIJO: la serie N toma siempre --kapi-series-N, así un filtro que cambia la cantidad de series no repinta a las que quedan. No hay slot 9: una novena serie va a "Otros", a múltiplos chicos, o suma una segunda codificación (textura, forma). El slot 1 es la marca, así que un tema que cambia --kapi-primary debería cambiarlo también. Los pares adyacentes se verifican bajo daltonismo en seriesPalette.test.ts; cambiar un valor a mano sin pasar ese gate pone pnpm check en rojo. */
-  "--kapi-series-1": "#5457e0",
+  "--kapi-series-1": "var(--kapi-primary)",
   "--kapi-series-2": "#eb6834",
   "--kapi-series-3": "#1baf7a",
   "--kapi-series-4": "#eda100",
@@ -480,8 +480,7 @@ export const tokensDark: Readonly<Partial<Record<KapiTokenName, string>>> = {
   "--kapi-scrim-cmdk": "rgba(0, 0, 0, 0.55)",
   "--kapi-scrim-strong": "rgba(0, 0, 0, 0.7)",
   "--kapi-edge-shade": "rgba(0, 0, 0, 0.35)",
-  /** Datos: la paleta oscura se ELIGE, no se invierte. Son sus propios pasos, validados contra la superficie oscura, porque invertir los claros deja series que no llegan a 3:1 contra el fondo y pares que se juntan bajo daltonismo. El orden de los slots es el mismo que en claro. */
-  "--kapi-series-1": "#8487f2",
+  /** Datos: la paleta oscura se ELIGE, no se invierte. Son sus propios pasos, validados contra la superficie oscura, porque invertir los claros deja series que no llegan a 3:1 contra el fondo y pares que se juntan bajo daltonismo. El orden de los slots es el mismo que en claro. El slot 1 no está acá: es var(--kapi-primary), que ya cambia con el tema. */
   "--kapi-series-2": "#d95926",
   "--kapi-series-3": "#199e70",
   "--kapi-series-4": "#c98500",

@@ -64,7 +64,22 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
       que las aplica a los tokens leídos de disco. 22 tests. Ruta: inline. Linked: S5.
       **Verificado que muerde:** con `--kapi-series-3` cambiado a un amarillo pegado al slot 4, el
       gate falla nombrando «slots 3–4 se juntan con daltonismo: ΔE 0.3, bajo 8». Restaurado.
-- [ ] **T4 · La paleta en `KapiThemeColors` + `deriveTheme`.** Ruta: inline. Linked: S2.
+- [x] **T4 · La paleta dentro de la personalización del tema.** Ruta: inline. Linked: S2.
+      Dos piezas. (1) El slot 1 pasó de un hex suelto a `var(--kapi-primary)`: era una copia, así
+      que cambiar el acento inline —que es como se personaliza acá— dejaba la serie 1 con el
+      violeta viejo. Por referencia la arrastra solo, y como las custom properties resuelven al
+      usarse, el bloque oscuro dejó de necesitar su override (95 y no 96 tokens con override).
+      (2) `KapiCustomTheme` suma `series?: readonly string[]` y `SERIES_SLOTS`; `deriveTheme`
+      emite un `--kapi-series-N` por color dado.
+      Dos decisiones que quedaron en el código: un color que no parsea **se saltea y mantiene su
+      slot**, porque cerrar el hueco repintaría en silencio las series de atrás, que es justo lo
+      que el orden fijo existe para evitar; y `deriveTheme` **no juzga** la paleta —emite lo que
+      recibe— porque reportar es de `checkSeriesPalette`, igual que el reporte de contraste no
+      esconde el texto ilegible.
+      No va en `KapiThemeColors` y es a propósito: ese tipo mapea 1:1 contra `--kapi-<clave>` y
+      `COLOR_KEYS` lo recorre asumiendo un color por clave, así que un array ahí rompe el lazo.
+      Va al lado de `radii`, que es el otro grupo que no es un color suelto.
+      Verificado: 2789 tests y `test:visual` 283/283 con cero baselines movidas.
 - [ ] **T5 · El primer gráfico (barras) + su ruta de demo.** Ruta: a decidir con el tamaño.
       Linked: S1, S8.
 - [ ] **T6 · El resto de las formas** (línea/área, puntos, sparkline, heatmap). Linked: S1.
