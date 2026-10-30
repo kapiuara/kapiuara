@@ -5,7 +5,7 @@
 // la card, así que el color solo no alcanza para leer un gráfico: cada forma nueva tiene que
 // traer su tabla, y si cada una la escribiera por su cuenta, la primera que se olvide deja un
 // gráfico ilegible sin que nada lo note.
-import { useId, useState, type ReactNode } from "react";
+import { useId, useState, type CSSProperties, type ReactNode } from "react";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
@@ -89,9 +89,36 @@ export const useChartView = (
   return { current, setView };
 };
 
+/**
+ * El dato, como custom properties. El componente dice CUÁNTO y de qué serie; el CSS decide qué
+ * hacer con el número: si `y` es un alto, un `bottom` o un `translateY` es decisión de la hoja de
+ * estilos, y cambiarla no toca el `.tsx`. Es el patrón de `--kapi-slider-pct`.
+ *
+ * Va inline y está bien que vaya: esto es **dato**, no diseño. El problema conocido del inline es
+ * que le gana a una media query, y por eso las props de layout de las primitivas no pueden ir así;
+ * pero una posición que sale del dato no cambia con el ancho — 37,5% del eje es 37,5% siempre.
+ */
+export const chartVars = ({
+  slot,
+  x,
+  y
+}: {
+  /** Índice de la serie, 0-based: elige el slot de la paleta. */
+  slot?: number | undefined;
+  /** Posición horizontal, en porcentaje del lienzo. */
+  x?: number | undefined;
+  /** Magnitud o posición vertical, en porcentaje del eje. */
+  y?: number | undefined;
+}): CSSProperties =>
+  ({
+    ...(slot === undefined ? {} : { "--kapi-chart-slot": `var(--kapi-series-${slot + 1})` }),
+    ...(x === undefined ? {} : { "--kapi-chart-x": `${x}%` }),
+    ...(y === undefined ? {} : { "--kapi-chart-y": `${y}%` })
+  }) as CSSProperties;
+
 /** El cuadrito de color de una serie. El texto va con tinta, nunca con el color del dato. */
 export const ChartSwatch = ({ block, slot }: { block: string; slot: number }) => (
-  <span className={`${block}__swatch`} style={{ background: `var(--kapi-series-${slot + 1})` }} />
+  <span className={`${block}__swatch`} style={chartVars({ slot })} />
 );
 
 export const KapiChartFrame = ({

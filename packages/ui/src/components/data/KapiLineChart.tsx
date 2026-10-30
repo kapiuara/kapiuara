@@ -7,6 +7,7 @@ import {
   useChartLabels,
   useChartTitleId,
   useChartView,
+  chartVars,
   type KapiChartLabels,
   type KapiChartView
 } from "./chartFrame";
@@ -126,7 +127,7 @@ export function KapiLineChart({
         <div className="kapi-linechart__plot" role="img" aria-label={summary}>
           <div className="kapi-linechart__axis">
             {ticks.map((tick) => (
-              <div key={tick} className="kapi-linechart__tick" style={{ bottom: `${barHeight(tick, max)}%` }}>
+              <div key={tick} className="kapi-linechart__tick" style={chartVars({ y: barHeight(tick, max) })}>
                 <span className="kapi-linechart__ticklabel">{barTickLabel(tick)}</span>
               </div>
             ))}
@@ -144,21 +145,18 @@ export function KapiLineChart({
                 fill ? (
                   <path
                     key={`${s.id}-area`}
+                    className="kapi-linechart__area"
                     d={areaPath(puntos[slot] as ReturnType<typeof linePoints>)}
-                    fill={`var(--kapi-series-${slot + 1})`}
-                    opacity="0.14"
+                    style={chartVars({ slot })}
                   />
                 ) : null
               )}
               {shown.map((s, slot) => (
                 <path
                   key={s.id}
+                  className="kapi-linechart__line"
                   d={linePath(puntos[slot] as ReturnType<typeof linePoints>)}
-                  fill="none"
-                  stroke={`var(--kapi-series-${slot + 1})`}
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
+                  style={chartVars({ slot })}
                   vectorEffect="non-scaling-stroke"
                 />
               ))}
@@ -171,14 +169,7 @@ export function KapiLineChart({
                   label={`${s.label} · ${categories[i] ?? ""}: ${barTickLabel(p.value)}`}
                   className="kapi-linechart__dotwrap"
                 >
-                  <span
-                    className="kapi-linechart__dot"
-                    style={{
-                      left: `${p.x}%`,
-                      bottom: `${p.y}%`,
-                      background: `var(--kapi-series-${slot + 1})`
-                    }}
-                  />
+                  <span className="kapi-linechart__dot" style={chartVars({ slot, x: p.x, y: p.y })} />
                 </KapiTooltip>
               ))
             )}
@@ -190,7 +181,7 @@ export function KapiLineChart({
                     <span
                       key={`${s.id}-end`}
                       className="kapi-linechart__endlabel"
-                      style={{ bottom: `${end.y}%` }}
+                      style={chartVars({ y: end.y })}
                     >
                       {s.label}
                     </span>
