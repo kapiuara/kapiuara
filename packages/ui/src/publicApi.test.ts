@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (116)
+  // Componentes, contextos y constantes con prefijo Kapi (117)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -82,6 +82,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiIconTile",
   "KapiInput",
   "KapiInputGroup",
+  "KapiLineChart",
   "KapiLoading",
   "KapiLocaleProvider",
   "KapiMasonry",
@@ -170,12 +171,12 @@ const PUBLIC_RUNTIME_API = [
   // Textos y valores por defecto (58)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
-  "DEFAULT_BAR_CHART_LABELS",
   "DIRECT_LABEL_MAX_BARS",
   "DEFAULT_BREADCRUMB_LABELS",
   "DEFAULT_BULK_BAR_LABELS",
   "DEFAULT_CALENDAR_LABELS",
   "DEFAULT_CANVAS_FORM_LABELS",
+  "DEFAULT_CHART_LABELS",
   "DEFAULT_COLLAPSIBLE_PANEL_LABELS",
   "DEFAULT_COMMAND_PALETTE_LABELS",
   "DEFAULT_COMMENT_COMPOSER_LABELS",
@@ -249,7 +250,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (183)
+  // Helpers y lógica pura (188)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -258,6 +259,7 @@ const PUBLIC_RUNTIME_API = [
   "annotationClasses",
   "annotationRole",
   "avatarOverlapPx",
+  "areaPath",
   "badgeClasses",
   "barHeight",
   "barScale",
@@ -349,6 +351,9 @@ const PUBLIC_RUNTIME_API = [
   "isTruncated",
   "isValidCuit",
   "isoDateTime",
+  "lineEndpoint",
+  "linePath",
+  "linePoints",
   "localizedCalendarLabels",
   "matchesQuery",
   "maxScroll",
@@ -414,6 +419,7 @@ const PUBLIC_RUNTIME_API = [
   "stepperClasses",
   "stepsClasses",
   "storageKey",
+  "svgY",
   "tabClasses",
   "tabId",
   "tabPanelId",
@@ -490,7 +496,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (366)
+  // Tipos y componentes con prefijo Kapi (369)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -521,11 +527,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBadgeSize",
   "KapiBadgeTone",
   "KapiBadgeVariant",
-  "KapiBarChartLabels",
   "KapiBarChartProps",
   "KapiBarChartSeries",
-  "KapiBarChartView",
   "KapiBarValueLabels",
+  "KapiChartLabels",
+  "KapiChartView",
   "KapiBarScale",
   "KapiBeforeUnloadLike",
   "KapiBreadcrumbItem",
@@ -664,6 +670,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiLabelOverrides",
   "KapiLabelRegistry",
   "KapiLabelsOverride",
+  "KapiLineChartProps",
+  "KapiLineChartSeries",
+  "KapiLinePoint",
   "KapiLinkLabels",
   "KapiLoadingHandle",
   "KapiLoadingProps",

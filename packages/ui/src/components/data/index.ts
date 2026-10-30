@@ -1,10 +1,11 @@
-export { KapiBarChart, DEFAULT_BAR_CHART_LABELS } from "./KapiBarChart";
-export type {
-  KapiBarChartProps,
-  KapiBarChartSeries,
-  KapiBarChartLabels,
-  KapiBarChartView
-} from "./KapiBarChart";
+export { KapiLineChart } from "./KapiLineChart";
+export type { KapiLineChartProps, KapiLineChartSeries } from "./KapiLineChart";
+export { linePoints, linePath, areaPath, lineEndpoint, svgY } from "./lineChartLogic";
+export type { KapiLinePoint } from "./lineChartLogic";
+export { KapiBarChart } from "./KapiBarChart";
+export type { KapiBarChartProps, KapiBarChartSeries } from "./KapiBarChart";
+export { DEFAULT_CHART_LABELS } from "./chartFrame";
+export type { KapiChartLabels, KapiChartView } from "./chartFrame";
 export {
   barScale,
   barHeight,
