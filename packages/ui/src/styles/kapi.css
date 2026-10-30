@@ -694,6 +694,22 @@
     white-space: nowrap;
     border: 0;
   }
+  /* Texto seleccionado. Sin esto manda el azul del navegador (#3297FD en Chromium), que no es de
+     este sistema y además no cambia con el tema oscuro.
+     Usa la pareja de "fondo primario SÓLIDO": `--kapi-primary` con `--kapi-primary-fg` encima, la
+     misma del botón primario, así que se da vuelta sola con el tema y la recolorea `useKapiTheme`.
+     Medido: 5,50:1 en claro y 5,93:1 en oscuro, las dos AA.
+     Por qué NO el tinte suave (`--kapi-primary-soft`), que da un contraste de texto mejor (10,8:1):
+     ese fondo queda a 1,18:1 de la tarjeta, o sea que la selección no se VE. Una selección que no
+     se distingue no sirve, y acá el contraste que importa es el del fondo contra la superficie.
+     Va `background-color` y no el atajo `background`: `::selection` sólo acepta unas pocas
+     propiedades y el atajo se ignora. Y va acotado a `.kapi` a propósito: una librería no le
+     repinta la selección al resto de la página del host. */
+  &::selection,
+  & ::selection {
+    background-color: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
   .kapi-link {
     font-weight: 700;
     font-size: var(--kapi-fs-xs);
