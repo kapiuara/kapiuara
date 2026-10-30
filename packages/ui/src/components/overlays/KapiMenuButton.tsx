@@ -179,6 +179,7 @@ export const KapiMenuButton = ({
                   tabIndex={-1}
                   data-menu-index={i}
                   aria-disabled={it.disabled ? "true" : undefined}
+                  aria-current={it.current ? "true" : undefined}
                   className={menuItemClass(it)}
                   onClick={() => {
                     if (it.disabled) return;

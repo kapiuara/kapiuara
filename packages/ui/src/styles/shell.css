@@ -115,7 +115,8 @@
   @media (max-width: 768px) {
     flex-direction: column;
 
-    /* Rail → barra inferior fija, ítems en fila (scroll horizontal si no entran). */
+    /* Rail → barra inferior fija, ítems en fila. No scrollea: KapiRail muestra los ítems del medio que entran
+       y manda el resto a un «Más» (la decisión se mide en JS, ver railLogic). */
     .kapi-rail {
       order: 99;
       width: 100%;
@@ -127,7 +128,7 @@
       padding: var(--kapi-space-3) var(--kapi-space-4) calc(var(--kapi-space-3) + env(safe-area-inset-bottom));
       gap: var(--kapi-space-1);
     }
-    /* Las zonas pasan a fila: las fijas quedan en los extremos y sólo la del medio scrollea en horizontal. */
+    /* Las zonas pasan a fila: las fijas quedan en los extremos y la del medio ocupa el resto. */
     .kapi-rail__start,
     .kapi-rail__scroll,
     .kapi-rail__end {
@@ -137,9 +138,8 @@
     .kapi-rail > .kapi-rail__scroll {
       min-width: 0;
       margin: calc(-1 * var(--kapi-space-2)) 0;
-      padding: var(--kapi-space-2) var(--kapi-space-1);
-      overflow-x: auto;
-      overflow-y: hidden;
+      padding: var(--kapi-space-2) 0;
+      overflow: visible;
     }
     .kapi-rail__end {
       padding-top: 0;
@@ -147,10 +147,11 @@
     .kapi-rail__brand {
       display: none;
     }
+    /* Ancho mínimo = piso táctil; reparten el sobrante. Es la medida que lee useRailOverflow (su min-width). */
     .kapi-rail__item {
-      flex: 1 0 64px;
+      flex: 1 0 var(--kapi-tap);
       width: auto;
-      min-width: 64px;
+      min-width: var(--kapi-tap);
     }
 
     /* Panel contextual → drawer superpuesto (no empuja el contenido). Se anima con

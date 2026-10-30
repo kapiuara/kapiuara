@@ -218,8 +218,14 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 - `KapiRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
 - Zonas fijas del rail: `brand` (arriba) y `footer` (abajo) no se mueven nunca. Cada ítem decide con `pinned`:
   `"start"` lo fija arriba bajo la marca, `"end"` abajo sobre el footer, y sin `pinned` va a la zona del medio, la
-  única que scrollea cuando no entra en el alto (en móvil, la barra inferior scrollea de costado con las fijas en
-  los extremos). Los divisores (`{ separator: true, pinned }`) siguen la misma regla.
+  única que scrollea cuando no entra en el alto. Los divisores (`{ separator: true, pinned }`) siguen la misma regla.
+- **En celular el rail es una barra inferior y la zona del medio NO scrollea: los destinos que no entran van a
+  un «Más».** Cuántos se ven se **mide** (el ancho de ítem es el piso táctil `--kapi-tap`): a 320px entran 2 y
+  el «Más», a 375px 3, a 390px 4, a 430px 5; arriba de 768px el rail vuelve a ser vertical y no esconde nada.
+  Es intrínseco, no hay prop para apagarlo: scrollear de costado en 235px no tiene affordance y ninguna barra
+  inferior nativa lo hace. Las zonas fijas y el `footer` no se tocan. El «Más» abre hacia arriba, marca el
+  destino activo en el menú y, si el activo quedó adentro, lo dice en su nombre accesible; si algún escondido
+  tiene aviso, muestra un punto. El texto sale de `labels.more` y `labels.moreCurrent`.
 
   ```tsx
   <KapiRail

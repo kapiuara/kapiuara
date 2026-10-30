@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { resetMatchMedia, setMediaMatches } from "../../test/matchMedia";
@@ -179,22 +179,242 @@ describe("KapiRail (DOM, fade de scroll con geometría simulada)", () => {
     expect(zone()).not.toHaveAttribute("data-edge-end");
   });
 
-  it("en la barra inferior móvil el fade es horizontal y mide el eje x", async () => {
+  it("en la barra inferior móvil la zona no scrollea: sin fade ni bordes, aunque el contenido desborde", () => {
     geo.scrollHeight = 300;
     geo.scrollWidth = 900;
     setMediaMatches({ "(max-width: 768px)": true });
     renderKapi(<KapiRail items={items} />);
-    expect(zone()).toHaveClass("kapi-fade-x");
+    expect(zone()).not.toHaveClass("kapi-fade-x");
     expect(zone()).not.toHaveClass("kapi-fade-y");
     expect(zone()).not.toHaveAttribute("data-edge-start");
-    expect(zone()).toHaveAttribute("data-edge-end");
-    await scrollTo("scrollLeft", 600);
-    expect(zone()).toHaveAttribute("data-edge-start");
     expect(zone()).not.toHaveAttribute("data-edge-end");
   });
 
   it("el fade no agrega nada al árbol de accesibilidad", async () => {
     const { container } = renderKapi(<KapiRail items={items} />);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+/*
+ * El «Más» de la barra inferior. jsdom no tiene layout ni CSS: se simulan el ancho de la zona (clientWidth) y
+ * lo que el CSS declara (min-width del ítem y gap de la zona), que es lo que lee `useRailOverflow`. Las cuentas
+ * con 375/390/430px reales las mide la regresión visual; acá se prueba el cableado: qué ítems quedan en la
+ * barra, qué va al menú y cómo se marcan el activo y los avisos.
+ */
+describe("KapiRail (DOM, «Más» en la barra inferior)", () => {
+  const MOBILE = { "(max-width: 768px)": true };
+  const nine = Array.from({ length: 9 }, (_, i) => ({ id: `i${i + 1}`, label: `Ítem ${i + 1}`, icon: null }));
+  let zoneWidth = 235;
+  let computed: ReturnType<typeof vi.spyOn>;
+  // ResizeObserver controlable: jsdom no tiene layout, así que el test avisa a mano que la zona cambió de tamaño.
+  const resizeCallbacks = new Set<() => void>();
+  const realResizeObserver = globalThis.ResizeObserver;
+  const resizeZone = async (width: number) => {
+    zoneWidth = width;
+    await act(async () => resizeCallbacks.forEach((cb) => cb()));
+  };
+
+  beforeEach(() => {
+    zoneWidth = 235;
+    resizeCallbacks.clear();
+    globalThis.ResizeObserver = class {
+      private readonly cb: () => void;
+      constructor(cb: () => void) {
+        this.cb = cb;
+      }
+      observe() {
+        resizeCallbacks.add(this.cb);
+      }
+      unobserve() {}
+      disconnect() {
+        resizeCallbacks.delete(this.cb);
+      }
+    } as unknown as typeof ResizeObserver;
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("kapi-rail__scroll") ? zoneWidth : 0;
+      }
+    });
+    const real = window.getComputedStyle.bind(window);
+    const declared = (el: Element): Record<string, string> =>
+      el.classList.contains("kapi-rail__item")
+        ? { minWidth: "44px" }
+        : el.classList.contains("kapi-rail__scroll")
+          ? { columnGap: "2px", paddingLeft: "0px", paddingRight: "0px" }
+          : {};
+    computed = vi.spyOn(window, "getComputedStyle").mockImplementation((el, pseudo) => {
+      const style = real(el, pseudo);
+      const over = declared(el);
+      return new Proxy(style, {
+        get: (target, key) => {
+          if (typeof key === "string" && key in over) return over[key];
+          const value = Reflect.get(target, key) as unknown;
+          return typeof value === "function" ? (value as () => unknown).bind(target) : value;
+        }
+      });
+    });
+  });
+  afterEach(() => {
+    computed.mockRestore();
+    globalThis.ResizeObserver = realResizeObserver;
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", { configurable: true, get: () => 0 });
+    resetMatchMedia();
+  });
+
+  const zoneItems = () => Array.from(document.querySelectorAll(".kapi-rail__scroll .kapi-rail__item"));
+  const more = () => screen.queryByRole("button", { name: /^Más/ });
+  const openMore = async (user: ReturnType<typeof renderKapi>["user"]) => {
+    await user.click(more()!);
+    return screen.getByRole("menu");
+  };
+
+  it("muestra los que entran y un «Más» con el resto (235px → 4 ítems + «Más»)", async () => {
+    setMediaMatches(MOBILE);
+    const { user } = renderKapi(<KapiRail items={nine} />);
+    expect(zoneItems()).toHaveLength(4);
+    expect(more()).toBeInTheDocument();
+    const menu = await openMore(user);
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((el) => el.textContent)
+    ).toEqual(["Ítem 5", "Ítem 6", "Ítem 7", "Ítem 8", "Ítem 9"]);
+  });
+
+  it("el menú abre hacia arriba", async () => {
+    setMediaMatches(MOBILE);
+    const { user } = renderKapi(<KapiRail items={nine} />);
+    const menu = await openMore(user);
+    expect(menu).toHaveClass("kapi-menubtn__menu--top");
+  });
+
+  it("elegir un ítem del menú llama a onSelect con su id", async () => {
+    setMediaMatches(MOBILE);
+    const onSelect = vi.fn();
+    const { user } = renderKapi(<KapiRail items={nine} onSelect={onSelect} />);
+    const menu = await openMore(user);
+    await user.click(within(menu).getByRole("menuitem", { name: "Ítem 7" }));
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("i7");
+  });
+
+  it("si entran todos no hay «Más»", () => {
+    zoneWidth = 412; // 9 × 44 + 8 × 2
+    setMediaMatches(MOBILE);
+    renderKapi(<KapiRail items={nine} />);
+    expect(zoneItems()).toHaveLength(9);
+    expect(more()).toBeNull();
+  });
+
+  it("fuera de la barra inferior (rail vertical) no esconde nada", () => {
+    renderKapi(<KapiRail items={nine} />);
+    expect(zoneItems()).toHaveLength(9);
+    expect(more()).toBeNull();
+  });
+
+  it("variant compact también esconde en «Más» y el botón conserva su nombre", () => {
+    setMediaMatches(MOBILE);
+    renderKapi(<KapiRail items={nine} variant="compact" />);
+    expect(screen.getByRole("button", { name: "Más" })).toBeInTheDocument();
+  });
+
+  it("no toca los ítems fijos ni el footer", () => {
+    setMediaMatches(MOBILE);
+    const withPinned = [
+      { id: "home", label: "Inicio", icon: null, pinned: "start" as const },
+      ...nine,
+      { id: "cfg", label: "Configuración", icon: null, pinned: "end" as const }
+    ];
+    renderKapi(<KapiRail items={withPinned} footer={<button type="button">Cuenta</button>} />);
+    expect(screen.getByRole("button", { name: "Inicio" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Configuración" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cuenta" })).toBeInTheDocument();
+    expect(zoneItems()).toHaveLength(4);
+  });
+
+  it("si el activo quedó escondido, el «Más» se marca y el ítem se marca en el menú", async () => {
+    setMediaMatches(MOBILE);
+    const { user } = renderKapi(<KapiRail items={nine} activeId="i8" />);
+    expect(more()!.closest(".kapi-rail__more")).toHaveClass("kapi-rail__more--on");
+    expect(document.querySelector('.kapi-rail__scroll [aria-current="page"]')).toBeNull();
+    const menu = await openMore(user);
+    expect(within(menu).getByRole("menuitem", { name: "Ítem 8" })).toHaveAttribute("aria-current", "true");
+    expect(within(menu).getByRole("menuitem", { name: "Ítem 7" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("y lo DICE: el nombre accesible del «Más» nombra la sección activa escondida", () => {
+    // La clase `--on` mueve la píldora, que es información visual y nada más. Sin esto, quien usa
+    // un lector de pantalla oye «Más, botón» y no se entera de que está parado adentro.
+    setMediaMatches(MOBILE);
+    renderKapi(<KapiRail items={nine} activeId="i8" />);
+    // Empieza con el texto visible: lo exige el «Label in Name» de WCAG 2.5.3, y así el comando
+    // de voz «Más» sigue activando el botón.
+    expect(more()).toHaveAccessibleName("Más · sección actual: Ítem 8");
+  });
+
+  it("si el activo está a la vista, el «Más» no se marca ni habla de secciones", () => {
+    setMediaMatches(MOBILE);
+    renderKapi(<KapiRail items={nine} activeId="i2" />);
+    expect(more()!.closest(".kapi-rail__more")).not.toHaveClass("kapi-rail__more--on");
+    expect(screen.getByRole("button", { name: "Ítem 2" })).toHaveAttribute("aria-current", "page");
+    // En `labeled` sin activo escondido no se pone `aria-label`: nombra el texto visible.
+    expect(more()).toHaveAccessibleName("Más");
+  });
+
+  it("un escondido con aviso pone un punto en el «Más»; uno a la vista no", () => {
+    setMediaMatches(MOBILE);
+    const withBadge = (id: string) => nine.map((it) => (it.id === id ? { ...it, badge: 3 } : it));
+    const { rerender } = renderKapi(<KapiRail items={withBadge("i9")} />);
+    expect(more()!.querySelector(".kapi-navbadge--dot")).not.toBeNull();
+    rerender(<KapiRail items={withBadge("i1")} />);
+    expect(more()!.querySelector(".kapi-navbadge")).toBeNull();
+  });
+
+  it("el aviso de un escondido se lee en su etiqueta del menú", async () => {
+    setMediaMatches(MOBILE);
+    const items9 = nine.map((it) => (it.id === "i6" ? { ...it, badge: 3, badgeLabel: "3 vencidos" } : it));
+    const { user } = renderKapi(<KapiRail items={items9} />);
+    const menu = await openMore(user);
+    expect(within(menu).getByRole("menuitem", { name: "Ítem 6 3 vencidos" })).toBeInTheDocument();
+  });
+
+  it("al agrandarse la zona vuelven los ítems escondidos", async () => {
+    setMediaMatches(MOBILE);
+    renderKapi(<KapiRail items={nine} />);
+    expect(zoneItems()).toHaveLength(4);
+    await resizeZone(412);
+    expect(zoneItems()).toHaveLength(9);
+    expect(more()).toBeNull();
+    await resizeZone(220);
+    expect(zoneItems()).toHaveLength(3);
+    expect(more()).toBeInTheDocument();
+  });
+
+  it("un divisor entre ítems visibles se conserva; el que quedaría antes del «Más» se descarta", () => {
+    setMediaMatches(MOBILE);
+    const withSeps = [
+      ...nine.slice(0, 2),
+      { separator: true as const },
+      ...nine.slice(2, 4),
+      { separator: true as const },
+      ...nine.slice(4)
+    ];
+    renderKapi(<KapiRail items={withSeps} />);
+    // En jsdom cada divisor mide 0 + el gap de 2px: reservan 4px y quedan 4 ítems y un «Más».
+    expect(zoneItems()).toHaveLength(4);
+    expect(document.querySelectorAll(".kapi-rail__scroll .kapi-rail__sep")).toHaveLength(1);
+    expect(more()).toBeInTheDocument();
+    const last = document.querySelector(".kapi-rail__scroll")!.lastElementChild;
+    expect(last).toHaveClass("kapi-rail__more");
+    expect(last!.previousElementSibling).not.toHaveClass("kapi-rail__sep");
+  });
+
+  it("no tiene violaciones de accesibilidad (menú cerrado y abierto)", async () => {
+    setMediaMatches(MOBILE);
+    const { container, user } = renderKapi(<KapiRail items={nine} activeId="i8" />);
+    expect(await axe(container)).toHaveNoViolations();
+    await openMore(user);
+    expect(await axe(document.body)).toHaveNoViolations();
   });
 });
