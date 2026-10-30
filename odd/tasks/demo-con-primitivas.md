@@ -15,10 +15,15 @@ de layout?». Medido en `packages/ui/demo/views/screens/`:
 | `<div>` crudos | **223** |
 | `<section>` | 21 |
 | componentes `Kapi*` (todos) | 357 |
-| **primitivas de layout** | **20** |
+| **primitivas de layout** | **23** |
 
-Desglose de esas 20: `KapiCluster` 7, `KapiGrid` 5, `KapiCard` 4, `KapiDivider` 4, y
-**`KapiStack` 0, `KapiPageHeader` 0, `KapiScrollArea` 0**.
+Desglose: `KapiCluster` 7, `KapiGrid` 5, `KapiCard` 4, `KapiDivider` 4, `KapiPageHeader` 3, y
+**`KapiStack` 0, `KapiScrollArea` 0, `KapiMasonry` 0**.
+
+> Corrección: este doc decía primero «20 primitivas» y «`KapiPageHeader` 0 usos». Estaba mal. El
+> patrón con el que conté no agarraba el JSX multilínea (`<KapiPageHeader` seguido de salto de
+> línea), así que se comió los 3 usos que sí hay. Lo destapó el inventario de T1. Contar con
+> `rg -o '<KapiX\b'`, no con una clase de caracteres que exija espacio o `/`.
 
 Peor archivo: `PersonaDetailView.tsx` con 69 divs. Después `CarreraPanel.tsx` 29 y
 `PersonasListView.tsx` 24.
@@ -35,7 +40,7 @@ Y lo más elocuente: divs cuya **propia clase anuncia la primitiva que querían 
 
 | la clase dice… | divs | primitiva que ya existe | usos hoy |
 |---|---|---|---|
-| `head` / `header` | **19** | `KapiPageHeader` | **0** |
+| `head` / `header` | **19** | `KapiPageHeader` | 3 |
 | `stack` | **18** | `KapiStack` | **0** |
 | `row` | 11 | `KapiCluster` | 7 |
 | `actions` / `toolbar` | 9 | `KapiCluster` | — |
@@ -43,7 +48,7 @@ Y lo más elocuente: divs cuya **propia clase anuncia la primitiva que querían 
 | `list` | 2 | — | — |
 
 **64 divs que se llaman a sí mismos como la primitiva que no usaron.** `scr__head` escrito 19
-veces mientras `KapiPageHeader` junta polvo.
+veces contra 3 `KapiPageHeader`; `stack` 18 veces con `KapiStack` sin un solo uso.
 
 Y el número que mide el agujero de otra forma:
 
@@ -102,10 +107,57 @@ Fuera de alcance:
    explicación medida.
 3. Sale una lista de primitivas faltantes, con cuántas veces apareció cada una.
 
+## Resultado de T1: los 223 divs clasificados
+
+| Clasificación | Divs | Qué significa |
+|---|---|---|
+| `DS-CSS` | 72 | Ya usa una clase `kapi-*`. No es una falla. |
+| `PRIMITIVA` | 64 | Lo reemplaza una primitiva existente. **Esto es el trabajo.** |
+| **`HUECO`** | **50** | Es layout y **ninguna primitiva lo cubre**. Esto es el hallazgo. |
+| `AGRUPACIÓN` | 20 | Envoltorio sin estilo. No es una falla. |
+| `CONTENIDO` | 17 | No es layout. |
+
+### Los huecos, por frecuencia
+
+| Divs | Patrón | Qué le falta al design system |
+|---|---|---|
+| **12** | Región que rellena el alto del padre (`flex:1; min-height:0`) | Un `fill`/`grow` en `KapiStack` |
+| 9 | Wrapper sólo con `padding-top: 4px` (`scr-ctx__toggle`) | Padding/inset en las primitivas |
+| 7 | Grillas de columnas heterogéneas (`1.4fr 1fr 1fr 90px`) | Un `template` en `KapiGrid` |
+| 5 | `scr__head` con migas **encima** del h1 | `KapiPageHeader` no tiene slot de migas |
+| 5 | Hijo con tamaño o crecimiento propio (`flex:1`, ancho fijo) | `grow`/`basis` por hijo, y un `KapiSpacer` |
+| 4 | Wrapper con `overflow-x:auto` | `KapiScrollArea axis="x"` cambiaría el píxel |
+| 4 | Visible sólo bajo un breakpoint | Visibilidad responsive |
+| 2 | Centrado con `max-width` | `KapiCenter` / `KapiContainer` |
+| 1 | Grid `auto-fill` | `min` de `KapiGrid` es siempre `auto-fit` |
+| 1 | Divisor entre hermanos | `divider` en `KapiStack` |
+
+**Los 50 huecos son el entregable.** Cada uno es una pieza que el design system le debe a la
+migración real, y ninguno se habría visto sin contar los divs uno por uno.
+
+### Dos trampas que el inventario confirmó
+
+- **Los breakpoints no coinciden.** Las grillas del demo colapsan con media queries de viewport
+  propias (1100, 900, 640). El `responsive` de `KapiGrid` usa **container queries** fijas en 768 y
+  480. Migrar con `responsive` cambia **cuándo** colapsan, y eso mueve el píxel en esos anchos.
+- **`KapiPageHeader` no es un reemplazo directo de `scr__head`.** Renderiza su propio `<h1>` (28px
+  contra los 26px de `.kapi-title`), trae `padding`, `background` y `border-bottom` propios, y monta
+  un centinela de scroll de 1px que, como hijo de un flex column con gap, probablemente suma un gap
+  extra. Cambia el píxel seguro. Y `PersonaDetailView:407` es el caso raro: su `scr__head` **no
+  tiene h1**, así que meterle el componente agregaría uno donde hoy no hay.
+
 ## Tareas
 
-- [ ] **T1 · Inventario por archivo.** Clasificar los 223 divs: layout convertible, clase `kapi-*`,
-      agrupación sin estilo, y hueco real. Delegado (son 20+ archivos).
+- [x] **T1 · Inventario por archivo.** 223 divs clasificados. Ruta: **delegada** (20+ archivos,
+      disparó el trigger de mapeo). El informe corrigió dos números míos y encontró un bug.
+- [x] **T0 · El `gap` que no hacía nada** (salió de T1, va primero porque no es migración).
+      12 llamadas pasaban `gap="2"|"3"|"4"`: un largo sin unidad dentro de un string. Medido en
+      Chromium: el CSSOM lo rechaza y queda el default de 12px, sin error ni warning. Pedían 2, 3
+      y 4 y recibían 12 **con la regresión visual en verde**, porque lo que la baseline fotografió
+      siempre fue el default. Se sacó la prop muerta (cero cambio de píxel: el default ES lo que se
+      ve hoy) y se cerró con `src/components/layout/gapSource.test.ts`, visto en rojo a propósito.
+      Queda anotado para vos: **si alguna de esas pantallas querés que vaya más apretada, decime el
+      número** — el código no deja saber si el autor quería 4px o `--kapi-space-4` (8px).
 - [ ] **T2 · Convertir, archivo por archivo**, empezando por `PersonaDetailView.tsx` (69),
       `CarreraPanel.tsx` (29) y `PersonasListView.tsx` (24). Delegado.
 - [ ] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos.

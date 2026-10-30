@@ -55,7 +55,7 @@ const periodo = (d: Designacion): string =>
 const catedraItem = (catedra: Catedra): KapiAccordionItem => ({
   id: catedra.id,
   title: (
-    <KapiCluster gap="3" align="center">
+    <KapiCluster align="center">
       <strong>{catedra.materia}</strong>
       <KapiTag size="sm">{catedra.codigo}</KapiTag>
       <span className="kapi-muted">{catedra.carrera}</span>
@@ -66,7 +66,7 @@ const catedraItem = (catedra: Catedra): KapiAccordionItem => ({
       {catedra.comisiones.map((comision) => (
         <div key={comision.id} className="demo-docente__comision">
           <div>
-            <KapiCluster gap="2" align="center">
+            <KapiCluster align="center">
               <strong>{comision.nombre}</strong>
               <KapiBadge variant={COMISION[comision.estado].variant} size="sm">
                 {COMISION[comision.estado].label}
@@ -106,7 +106,7 @@ export const DocenteView = ({ ctx }: { ctx: ScreenCtx }) => {
 
       {porVencer.length > 0 && (
         <KapiCard className="demo-docente__aviso">
-          <KapiCluster gap="3" align="center" justify="between" wrap>
+          <KapiCluster align="center" justify="between" wrap>
             <span>
               Tenés <strong>{porVencer.length}</strong> designación por vencer:{" "}
               {porVencer.map((d) => d.materia).join(", ")}.
@@ -116,7 +116,7 @@ export const DocenteView = ({ ctx }: { ctx: ScreenCtx }) => {
         </KapiCard>
       )}
 
-      <KapiGrid min={220} gap="4">
+      <KapiGrid min={220}>
         <KapiStat
           label="Cátedras"
           value={CATEDRAS.length}
@@ -149,7 +149,7 @@ export const DocenteView = ({ ctx }: { ctx: ScreenCtx }) => {
 
       <section className="kapi-stack">
         <h2 className="kapi-subtitle">Accesos</h2>
-        <KapiGrid min={260} gap="4">
+        <KapiGrid min={260}>
           <KapiAccessCard
             icon={<BookOpen size={22} />}
             tone="primary"
@@ -181,20 +181,20 @@ export const DocenteView = ({ ctx }: { ctx: ScreenCtx }) => {
         <KapiAccordion items={CATEDRAS.map(catedraItem)} defaultOpenIds={[CATEDRAS[0]?.id ?? ""]} />
       </section>
 
-      <KapiGrid min={320} gap="4">
+      <KapiGrid min={320}>
         <KapiCard>
           <h2 className="kapi-subtitle">Próximas mesas</h2>
           <div className="kapi-stack">
             {MESAS.map((mesa) => (
               <div key={mesa.id}>
-                <KapiCluster gap="3" align="center" justify="between" wrap>
+                <KapiCluster align="center" justify="between" wrap>
                   <div>
                     <strong>{mesa.materia}</strong>
                     <p className="kapi-muted demo-doc">
                       {fechaLarga(mesa.fecha)} · llamado {mesa.llamado} · {mesa.aula}
                     </p>
                   </div>
-                  <KapiCluster gap="2" align="center">
+                  <KapiCluster align="center">
                     <KapiTag size="sm">{mesa.rol}</KapiTag>
                     <KapiBadge variant="info" size="sm">
                       {mesa.inscriptos} inscriptos
@@ -212,7 +212,7 @@ export const DocenteView = ({ ctx }: { ctx: ScreenCtx }) => {
           <div className="kapi-stack">
             {DESIGNACIONES.map((d) => (
               <div key={d.id}>
-                <KapiCluster gap="3" align="center" justify="between" wrap>
+                <KapiCluster align="center" justify="between" wrap>
                   <div>
                     <strong>{d.cargo}</strong>
                     <p className="kapi-muted demo-doc">
