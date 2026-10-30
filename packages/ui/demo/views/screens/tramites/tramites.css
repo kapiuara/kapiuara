@@ -103,8 +103,6 @@
     font-weight: 600;
   }
   .trm-row-end {
-    display: flex;
-    justify-content: flex-end;
     margin-top: var(--kapi-space-6);
   }
 
@@ -132,11 +130,6 @@
   }
 
   /* Paso 1 del alta: lista de tipos */
-  .trm-types {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-6);
-  }
   .trm-types__list {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -150,9 +143,6 @@
     color: var(--kapi-primary-ink);
   }
   .trm-aside {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-6);
     font-size: var(--kapi-fs-sm);
   }
   .trm-aside p {
@@ -176,8 +166,7 @@
     align-items: start;
   }
   .trm-detail__main,
-  .trm-detail__aside,
-  .trm-stack {
+  .trm-detail__aside {
     display: flex;
     flex-direction: column;
     gap: var(--kapi-space-7);

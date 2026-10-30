@@ -1,5 +1,6 @@
 /* Pantallas del Digesto del demo (no forman parte de la librería). Solo tokens del design system. */
 .kapi {
+  /* Raíz del Buscador (KapiStack) y de InicioView (div suelto): el gap vive acá para el segundo. */
   .dg {
     min-width: 0;
     display: flex;
@@ -39,9 +40,6 @@
     gap: var(--kapi-space-9);
   }
   .dg-filters__groups {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-9);
     width: 100%;
   }
 
@@ -110,10 +108,6 @@
     border-bottom: 1px solid var(--kapi-line);
   }
   .dg-result__head {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--kapi-space-4);
     font-size: var(--kapi-fs-sm);
   }
   .dg-cita {
@@ -158,11 +152,6 @@
   .dg-snippet strong {
     font-weight: 700;
     color: var(--kapi-ink);
-  }
-  .dg-result__actions {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-6);
   }
   .dg-firma-badge {
     gap: var(--kapi-space-2);
@@ -239,11 +228,6 @@
   }
 
   /* Panel «Más filtros» */
-  .dg-drawer {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-12);
-  }
   .dg-drawer__group {
     margin: 0;
     padding: 0;
@@ -254,9 +238,6 @@
     gap: var(--kapi-space-4);
   }
   .dg-drawer__footer {
-    display: flex;
-    justify-content: space-between;
-    gap: var(--kapi-space-4);
     width: 100%;
   }
 
@@ -387,11 +368,6 @@
     font-weight: 700;
     line-height: 1.3;
   }
-  .dg-panel__actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: var(--kapi-space-4);
-  }
   .dg-panel__wide {
     grid-column: 1 / -1;
   }
@@ -444,16 +420,6 @@
   }
 
   /* Modal «Citar y compartir» */
-  .dg-citar {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-8);
-  }
-  .dg-citar__row {
-    display: flex;
-    align-items: flex-end;
-    gap: var(--kapi-space-4);
-  }
   .dg-citar__field {
     flex: 1;
     min-width: 0;

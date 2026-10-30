@@ -10,40 +10,45 @@ design system, y que cada lugar donde **no se pueda** quede anotado como primiti
 Pregunta del usuario: «¿en las demos estás usando div o estás usando los componentes de primitivas
 de layout?». Medido en `packages/ui/demo/views/screens/`:
 
-| | |
-|---|---|
-| `<div>` crudos | **223** |
-| `<section>` | 21 |
-| componentes `Kapi*` (todos) | 357 |
-| **primitivas de layout** | **20** |
+|                             |         |
+| --------------------------- | ------- |
+| `<div>` crudos              | **223** |
+| `<section>`                 | 21      |
+| componentes `Kapi*` (todos) | 357     |
+| **primitivas de layout**    | **23**  |
 
-Desglose de esas 20: `KapiCluster` 7, `KapiGrid` 5, `KapiCard` 4, `KapiDivider` 4, y
-**`KapiStack` 0, `KapiPageHeader` 0, `KapiScrollArea` 0**.
+Desglose: `KapiCluster` 7, `KapiGrid` 5, `KapiCard` 4, `KapiDivider` 4, `KapiPageHeader` 3, y
+**`KapiStack` 0, `KapiScrollArea` 0, `KapiMasonry` 0**.
+
+> Corrección: este doc decía primero «20 primitivas» y «`KapiPageHeader` 0 usos». Estaba mal. El
+> patrón con el que conté no agarraba el JSX multilínea (`<KapiPageHeader` seguido de salto de
+> línea), así que se comió los 3 usos que sí hay. Lo destapó el inventario de T1. Contar con
+> `rg -o '<KapiX\b'`, no con una clase de caracteres que exija espacio o `/`.
 
 Peor archivo: `PersonaDetailView.tsx` con 69 divs. Después `CarreraPanel.tsx` 29 y
 `PersonasListView.tsx` 24.
 
 De esos 223 divs:
 
-| | |
-|---|---|
-| con alguna clase `kapi-*` (reusan el CSS del sistema) | 68 |
-| **sólo con clases propias** | **118** |
-| sin `className` (envoltorios puros) | 17 |
+|                                                       |         |
+| ----------------------------------------------------- | ------- |
+| con alguna clase `kapi-*` (reusan el CSS del sistema) | 68      |
+| **sólo con clases propias**                           | **118** |
+| sin `className` (envoltorios puros)                   | 17      |
 
 Y lo más elocuente: divs cuya **propia clase anuncia la primitiva que querían ser**.
 
-| la clase dice… | divs | primitiva que ya existe | usos hoy |
-|---|---|---|---|
-| `head` / `header` | **19** | `KapiPageHeader` | **0** |
-| `stack` | **18** | `KapiStack` | **0** |
-| `row` | 11 | `KapiCluster` | 7 |
-| `actions` / `toolbar` | 9 | `KapiCluster` | — |
-| `grid` / `kpis` / `cols` | 5 | `KapiGrid` | 5 |
-| `list` | 2 | — | — |
+| la clase dice…           | divs   | primitiva que ya existe | usos hoy |
+| ------------------------ | ------ | ----------------------- | -------- |
+| `head` / `header`        | **19** | `KapiPageHeader`        | 3        |
+| `stack`                  | **18** | `KapiStack`             | **0**    |
+| `row`                    | 11     | `KapiCluster`           | 7        |
+| `actions` / `toolbar`    | 9      | `KapiCluster`           | —        |
+| `grid` / `kpis` / `cols` | 5      | `KapiGrid`              | 5        |
+| `list`                   | 2      | —                       | —        |
 
 **64 divs que se llaman a sí mismos como la primitiva que no usaron.** `scr__head` escrito 19
-veces mientras `KapiPageHeader` junta polvo.
+veces contra 3 `KapiPageHeader`; `stack` 18 veces con `KapiStack` sin un solo uso.
 
 Y el número que mide el agujero de otra forma:
 
@@ -102,13 +107,142 @@ Fuera de alcance:
    explicación medida.
 3. Sale una lista de primitivas faltantes, con cuántas veces apareció cada una.
 
+## Resultado de T1: los 223 divs clasificados
+
+| Clasificación | Divs   | Qué significa                                                    |
+| ------------- | ------ | ---------------------------------------------------------------- |
+| `DS-CSS`      | 72     | Ya usa una clase `kapi-*`. No es una falla.                      |
+| `PRIMITIVA`   | 64     | Lo reemplaza una primitiva existente. **Esto es el trabajo.**    |
+| **`HUECO`**   | **50** | Es layout y **ninguna primitiva lo cubre**. Esto es el hallazgo. |
+| `AGRUPACIÓN`  | 20     | Envoltorio sin estilo. No es una falla.                          |
+| `CONTENIDO`   | 17     | No es layout.                                                    |
+
+### Los huecos, por frecuencia
+
+| Divs   | Patrón                                                        | Qué le falta al design system                |
+| ------ | ------------------------------------------------------------- | -------------------------------------------- |
+| **12** | Región que rellena el alto del padre (`flex:1; min-height:0`) | Un `fill`/`grow` en `KapiStack`              |
+| 9      | Wrapper sólo con `padding-top: 4px` (`scr-ctx__toggle`)       | Padding/inset en las primitivas              |
+| 7      | Grillas de columnas heterogéneas (`1.4fr 1fr 1fr 90px`)       | Un `template` en `KapiGrid`                  |
+| 5      | `scr__head` con migas **encima** del h1                       | `KapiPageHeader` no tiene slot de migas      |
+| 5      | Hijo con tamaño o crecimiento propio (`flex:1`, ancho fijo)   | `grow`/`basis` por hijo, y un `KapiSpacer`   |
+| 4      | Wrapper con `overflow-x:auto`                                 | `KapiScrollArea axis="x"` cambiaría el píxel |
+| 4      | Visible sólo bajo un breakpoint                               | Visibilidad responsive                       |
+| 2      | Centrado con `max-width`                                      | `KapiCenter` / `KapiContainer`               |
+| 1      | Grid `auto-fill`                                              | `min` de `KapiGrid` es siempre `auto-fit`    |
+| 1      | Divisor entre hermanos                                        | `divider` en `KapiStack`                     |
+
+**Los 50 huecos son el entregable.** Cada uno es una pieza que el design system le debe a la
+migración real, y ninguno se habría visto sin contar los divs uno por uno.
+
+### El hueco más grande no estaba en la lista: las primitivas no se pueden hacer responsive
+
+Salió migrando el primer lote, y vale más que todo el resto del inventario.
+
+**Toda prop de layout de las primitivas se emite como estilo INLINE.** `gap` sale como
+`style.gap`, `cols` como `style.gridTemplateColumns`, `justify` y `align` como
+`style.justifyContent` / `style.alignItems`. Y un estilo inline le gana a **cualquier** selector
+sin `!important`.
+
+O sea: **un elemento cuyo layout cambia en un breakpoint no puede usar la prop correspondiente.**
+`trm-form` es `cols={2}` que colapsa a 1 en 640px; con `KapiGrid cols={2}` la media query deja de
+tener efecto y el formulario ya no colapsa en celular.
+
+El `responsive` de `KapiGrid` **no lo resuelve**, y hay que mirarlo de cerca para ver por qué:
+
+- Sí cambia de camino: con `responsive` las columnas salen por `--kapi-grid-cols` en vez de
+  `gridTemplateColumns`, y la regla `.kapi-gridx--cols` las consume.
+- Pero los breakpoints están **fijos en el CSS de la librería** (container queries de 768 y 480).
+  No se eligen.
+- Y la custom property **también va inline**, así que un `@media { .trm-form { --kapi-grid-cols: 1 } }`
+  del consumidor tampoco le gana.
+
+La salida que probó el escritor fue `!important` en las media queries del demo. Se revirtió: con
+`.trm-form` todavía definida entera en el CSS —porque `TramiteDetailView` y `TramitesListView`
+siguen usándola—, los 6 call sites migrados quedaban con la clase **y** el inline duplicados, un
+`!important` peleándolos, y **cero CSS borrado**. Más marcado, más CSS y un `!important` para no
+ganar nada.
+
+**Lo que esto le pide al design system.** Que las primitivas emitan sus valores como custom
+properties en una **clase**, no inline, o que acepten los breakpoints como parte de la prop. Hasta
+entonces, todo elemento responsive del demo es un hueco. No es un detalle del demo: las pantallas
+de ucugestión van a tener sus propios breakpoints, y se van a chocar con esto el primer día.
+
+### Lo que midió el lote 2 (y cambia cómo se planifica el resto)
+
+**Una clase compartida no se puede migrar desde un lote de archivos.** `.scr` la usan 15 archivos,
+`.scr__head` 6 y `.scr__actions` 4. Migrar un call site suelto deja la clase **y** el inline
+duplicados y borra cero CSS: es el mismo error que el lote 1 ya revirtió con `trm-form`. Esas clases
+son su propia tarea (T5), con todos sus call sites en un commit, o no se tocan. Por eso el lote 2
+convirtió 24 de 122 divs y no más: el resto es clase compartida, clase de la librería
+(`kapi-row`, `kapi-tbl`, `kapi-grid2x2`, `kapi-stacklist`, `kapi-detail-body`), media query, o
+no es layout.
+
+**Los defaults de las primitivas obligan a contra-props.** `.kapi-clusterx` trae `align-items:
+center`, `flex-wrap: wrap` y `gap: var(--kapi-space-6)`; `.kapi-stackx` trae ese mismo gap. Una fila
+sin gap y sin wrap —el caso más común del repo— necesita `gap={0} wrap={false}` para no mover el
+píxel: más marcado que la clase que reemplaza. `.kapi-row` de la librería es exactamente ese caso
+(7 usos en estos 3 archivos) y por eso quedó sin migrar. **Esto es el espejo del hueco responsive:**
+ahí el inline gana cuando no querés, acá el default aplica cuando no lo pediste.
+
+**Y cuando los defaults coinciden, la conversión sale gratis.** `.scr__pag > div` era `display:
+flex` + `align-items: center` + `gap: var(--kapi-space-6)` + `flex-wrap: wrap`, o sea el default
+exacto de `KapiCluster`: los dos call sites quedaron en `<KapiCluster>` sin una sola prop y la regla
+se borró entera. Ese es el caso que conviene buscar primero en los lotes que siguen.
+
+**Las primitivas no tienen prop `as`.** Las tres renderizan un `div` fijo, así que no entran donde
+el elemento importa: `.scr-carrera-strip` es un `<aside aria-label>` y `.scr-carrera__optname` un
+`<span>` dentro de un `<button>` (un `div` ahí es HTML inválido). Van a la lista de T4.
+
+**Una clase con selectores dependientes se queda aunque su regla quede vacía.** `.scr-tl__item`
+tiene dos reglas `:last-child` que la necesitan, así que la clase sigue en el JSX y lo que se borró
+es su propia regla. Antes de sacar un `className`, buscar quién lo usa como ancestro o hermano.
+
+**El gap va por token donde el CSS usaba token.** Puse `gap="var(--kapi-space-7)"` y números sólo
+donde el CSS ya tenía crudos (9, 7, 11, 5 px, de los espaciados impares a propósito). El lote 1 había
+usado `gap={14}`, que hardcodea el valor del token y va contra la regla de CLAUDE.md. No lo cambié
+para no mezclar, pero conviene unificarlo.
+
+### Dos trampas que el inventario confirmó
+
+- **Los breakpoints no coinciden.** Las grillas del demo colapsan con media queries de viewport
+  propias (1100, 900, 640). El `responsive` de `KapiGrid` usa **container queries** fijas en 768 y 480. Migrar con `responsive` cambia **cuándo** colapsan, y eso mueve el píxel en esos anchos.
+- **`KapiPageHeader` no es un reemplazo directo de `scr__head`.** Renderiza su propio `<h1>` (28px
+  contra los 26px de `.kapi-title`), trae `padding`, `background` y `border-bottom` propios, y monta
+  un centinela de scroll de 1px que, como hijo de un flex column con gap, probablemente suma un gap
+  extra. Cambia el píxel seguro. Y `PersonaDetailView:407` es el caso raro: su `scr__head` **no
+  tiene h1**, así que meterle el componente agregaría uno donde hoy no hay.
+
 ## Tareas
 
-- [ ] **T1 · Inventario por archivo.** Clasificar los 223 divs: layout convertible, clase `kapi-*`,
-      agrupación sin estilo, y hueco real. Delegado (son 20+ archivos).
-- [ ] **T2 · Convertir, archivo por archivo**, empezando por `PersonaDetailView.tsx` (69),
-      `CarreraPanel.tsx` (29) y `PersonasListView.tsx` (24). Delegado.
+- [x] **T1 · Inventario por archivo.** 223 divs clasificados. Ruta: **delegada** (20+ archivos,
+      disparó el trigger de mapeo). El informe corrigió dos números míos y encontró un bug.
+- [x] **T0 · El `gap` que no hacía nada** (salió de T1, va primero porque no es migración).
+      12 llamadas pasaban `gap="2"|"3"|"4"`: un largo sin unidad dentro de un string. Medido en
+      Chromium: el CSSOM lo rechaza y queda el default de 12px, sin error ni warning. Pedían 2, 3
+      y 4 y recibían 12 **con la regresión visual en verde**, porque lo que la baseline fotografió
+      siempre fue el default. Se sacó la prop muerta (cero cambio de píxel: el default ES lo que se
+      ve hoy) y se cerró con `src/components/layout/gapSource.test.ts`, visto en rojo a propósito.
+      Queda anotado para vos: **si alguna de esas pantallas querés que vaya más apretada, decime el
+      número** — el código no deja saber si el autor quería 4px o `--kapi-space-4` (8px).
+- [ ] **T2 · Convertir, archivo por archivo.** Ruta: **delegada** (trigger de escritor).
+  - [x] **Lote 1 · trámites y digesto** (`TramiteTabs`, `NuevoTramiteModal`, `BuscadorView`,
+        `NormaView`). 17 conversiones, 7 reglas CSS borradas enteras y 5 podadas a lo que la
+        primitiva no da. **6 conversiones revertidas** (`trm-form`) y 2 `!important` sacados: ver
+        el hueco responsive de arriba. Un error del escritor que corrigió solo: borró `.dg`, que
+        `InicioView` también usa, y rompió 2 pruebas visuales.
+  - [x] **Lote 2 · `PersonaDetailView.tsx`, `CarreraPanel.tsx`, `PersonasListView.tsx`.**
+        Ruta: **inline**, no delegada. El trigger de escritor pide unidades con superficies de
+        edición disjuntas, y las tres comparten `screens.css`: es exactamente el archivo donde el
+        lote 1 se comió el bug de borrar `.dg`. Con un solo dueño del CSS no hay seam que revisar.
+        24 primitivas (`KapiStack` 13, `KapiCluster` 11), 122 divs -> 98, y **90 líneas de CSS
+        borradas con cero agregadas**: 14 reglas enteras y 6 podadas a lo que la primitiva no da.
+        `pnpm check` verde (2754 tests) y `test:visual` 283/283 con **cero baselines movidas**.
+  - [ ] Lote 3 · las pantallas con `.scr` / `scr__head`. **Bloqueado**: necesita decidir el slot
+        de migas de `KapiPageHeader` y aceptar que mueve el píxel.
 - [ ] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos.
+- [ ] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
+      más de archivos: es una tarea por clase, con todos sus call sites en el mismo commit.
 - [ ] **T4 · La lista de primitivas faltantes**, al doc y al README.
 
 ## Entrega
@@ -119,4 +253,45 @@ grupo de pantallas, cada uno con la regresión visual en verde. Estrategia: `sta
 
 ## Progreso
 
-(Sin empezar. Depende de que entre el masonry.)
+Rama `feat/demo-con-primitivas`, **en origin, sin PR todavía**, encima de `main` (`75acd15`):
+
+- `8f432e6` — T0, el `gap` que no hacía nada + `gapSource.test.ts`.
+- `66cbec5` — T2 lote 1, trámites y digesto.
+- `00c475c` + `346d96f` — el estado de la pausa del 2026-10-30 y dos correcciones.
+- T2 lote 2 — los tres archivos de personas y carrera.
+
+**Ojo con el `dist` de tokens.** El `pnpm check` local arranca en rojo con dos errores en
+`src/hooks/themeDeriveLogic.ts` sobre tokens que sí existen: `packages/tokens/dist/tokens.d.ts`
+queda viejo cuando alguien corre `gen` y no `build`, y `ui` resuelve los tipos por el `dist`.
+Arranca con `pnpm --filter @kapiuara/tokens build`. El CI nunca lo ve porque compila todo antes.
+
+**Lo que el inventario de T1 NO dejó guardado.** Busqué la versión condensada en la memoria de
+Engram con tres consultas distintas y no está: el lote 2 se rehízo leyendo los archivos y el CSS.
+Para el lote que siga, contar con releer, no con recuperar.
+
+Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 tests) y
+`test:visual` 283/283 con **cero baselines movidas**.
+
+### Para retomar
+
+1. `git checkout feat/demo-con-primitivas` y leer este doc entero, sobre todo el hueco responsive.
+2. **T5, las clases compartidas**, es lo que más CSS borra de acá en adelante: `.scr` (15
+   archivos), `.scr__head` (6) y `.scr__actions` (4). Una clase por commit, con todos sus call
+   sites juntos; migrar uno suelto no borra nada y duplica marcado.
+3. Antes de convertir, mirar el CSS de cada clase: si tiene `padding`, `border`, `background`,
+   `margin` o **una media query**, esa parte no la da la primitiva. Conservar la clase por
+   `className` y podar sólo lo que la primitiva reemplaza.
+4. **Nunca** `test:visual:update` en este trabajo. El criterio es 283 verdes con cero baselines
+   movidas; si una se mueve, la conversión no era equivalente.
+
+### Lo que queda bloqueado por una decisión tuya
+
+- **Lote 3, las pantallas con `scr__head`.** `KapiPageHeader` no tiene slot para las migas que van
+  encima del h1, trae su propio `<h1>` de 28px contra los 26px de `.kapi-title`, y padding, fondo y
+  borde propios. Mueve el píxel seguro. Hay que decidir si se le agrega el slot al componente o si
+  esas cabeceras se quedan como están.
+- **El `gap` de DocenteView e InscripcionView.** Se sacó la prop muerta y quedó en 12px, que es lo
+  que se ve hoy y lo que está bien. Si querés esas pantallas más apretadas, falta el número: el
+  código no deja saber si el autor quería 4px o `--kapi-space-4`, que son 8px.
+- **Si las primitivas deben dejar de emitir inline.** Es la condición para migrar todo lo
+  responsive, y es un cambio en `packages/ui/src/`, o sea su propia tarea y su propio PR.
