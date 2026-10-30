@@ -168,6 +168,41 @@ properties en una **clase**, no inline, o que acepten los breakpoints como parte
 entonces, todo elemento responsive del demo es un hueco. No es un detalle del demo: las pantallas
 de ucugestión van a tener sus propios breakpoints, y se van a chocar con esto el primer día.
 
+### Lo que midió el lote 2 (y cambia cómo se planifica el resto)
+
+**Una clase compartida no se puede migrar desde un lote de archivos.** `.scr` la usan 15 archivos,
+`.scr__head` 6 y `.scr__actions` 4. Migrar un call site suelto deja la clase **y** el inline
+duplicados y borra cero CSS: es el mismo error que el lote 1 ya revirtió con `trm-form`. Esas clases
+son su propia tarea (T5), con todos sus call sites en un commit, o no se tocan. Por eso el lote 2
+convirtió 24 de 122 divs y no más: el resto es clase compartida, clase de la librería
+(`kapi-row`, `kapi-tbl`, `kapi-grid2x2`, `kapi-stacklist`, `kapi-detail-body`), media query, o
+no es layout.
+
+**Los defaults de las primitivas obligan a contra-props.** `.kapi-clusterx` trae `align-items:
+center`, `flex-wrap: wrap` y `gap: var(--kapi-space-6)`; `.kapi-stackx` trae ese mismo gap. Una fila
+sin gap y sin wrap —el caso más común del repo— necesita `gap={0} wrap={false}` para no mover el
+píxel: más marcado que la clase que reemplaza. `.kapi-row` de la librería es exactamente ese caso
+(7 usos en estos 3 archivos) y por eso quedó sin migrar. **Esto es el espejo del hueco responsive:**
+ahí el inline gana cuando no querés, acá el default aplica cuando no lo pediste.
+
+**Y cuando los defaults coinciden, la conversión sale gratis.** `.scr__pag > div` era `display:
+flex` + `align-items: center` + `gap: var(--kapi-space-6)` + `flex-wrap: wrap`, o sea el default
+exacto de `KapiCluster`: los dos call sites quedaron en `<KapiCluster>` sin una sola prop y la regla
+se borró entera. Ese es el caso que conviene buscar primero en los lotes que siguen.
+
+**Las primitivas no tienen prop `as`.** Las tres renderizan un `div` fijo, así que no entran donde
+el elemento importa: `.scr-carrera-strip` es un `<aside aria-label>` y `.scr-carrera__optname` un
+`<span>` dentro de un `<button>` (un `div` ahí es HTML inválido). Van a la lista de T4.
+
+**Una clase con selectores dependientes se queda aunque su regla quede vacía.** `.scr-tl__item`
+tiene dos reglas `:last-child` que la necesitan, así que la clase sigue en el JSX y lo que se borró
+es su propia regla. Antes de sacar un `className`, buscar quién lo usa como ancestro o hermano.
+
+**El gap va por token donde el CSS usaba token.** Puse `gap="var(--kapi-space-7)"` y números sólo
+donde el CSS ya tenía crudos (9, 7, 11, 5 px, de los espaciados impares a propósito). El lote 1 había
+usado `gap={14}`, que hardcodea el valor del token y va contra la regla de CLAUDE.md. No lo cambié
+para no mezclar, pero conviene unificarlo.
+
 ### Dos trampas que el inventario confirmó
 
 - **Los breakpoints no coinciden.** Las grillas del demo colapsan con media queries de viewport
@@ -196,11 +231,18 @@ de ucugestión van a tener sus propios breakpoints, y se van a chocar con esto e
         primitiva no da. **6 conversiones revertidas** (`trm-form`) y 2 `!important` sacados: ver
         el hueco responsive de arriba. Un error del escritor que corrigió solo: borró `.dg`, que
         `InicioView` también usa, y rompió 2 pruebas visuales.
-  - [ ] Lote 2 · `PersonaDetailView.tsx` (69 divs), `CarreraPanel.tsx` (29),
-        `PersonasListView.tsx` (24).
+  - [x] **Lote 2 · `PersonaDetailView.tsx`, `CarreraPanel.tsx`, `PersonasListView.tsx`.**
+        Ruta: **inline**, no delegada. El trigger de escritor pide unidades con superficies de
+        edición disjuntas, y las tres comparten `screens.css`: es exactamente el archivo donde el
+        lote 1 se comió el bug de borrar `.dg`. Con un solo dueño del CSS no hay seam que revisar.
+        24 primitivas (`KapiStack` 13, `KapiCluster` 11), 122 divs -> 98, y **90 líneas de CSS
+        borradas con cero agregadas**: 14 reglas enteras y 6 podadas a lo que la primitiva no da.
+        `pnpm check` verde (2754 tests) y `test:visual` 283/283 con **cero baselines movidas**.
   - [ ] Lote 3 · las pantallas con `.scr` / `scr__head`. **Bloqueado**: necesita decidir el slot
         de migas de `KapiPageHeader` y aceptar que mueve el píxel.
 - [ ] **T3 · Borrar el CSS muerto** que queda en `screens.css` y amigos.
+- [ ] **T5 · Las clases compartidas, todas juntas** (salió del lote 2, ver abajo). No es un lote
+      más de archivos: es una tarea por clase, con todos sus call sites en el mismo commit.
 - [ ] **T4 · La lista de primitivas faltantes**, al doc y al README.
 
 ## Entrega
@@ -211,12 +253,21 @@ grupo de pantallas, cada uno con la regresión visual en verde. Estrategia: `sta
 
 ## Progreso
 
-**Pausado el 2026-10-30 a pedido del usuario.** Rama `feat/demo-con-primitivas`, **local, sin
-pushear y sin PR**. Tres commits encima de `main` (`75acd15`):
+Rama `feat/demo-con-primitivas`, **en origin, sin PR todavía**, encima de `main` (`75acd15`):
 
 - `8f432e6` — T0, el `gap` que no hacía nada + `gapSource.test.ts`.
 - `66cbec5` — T2 lote 1, trámites y digesto.
-- `00c475c` — este estado.
+- `00c475c` + `346d96f` — el estado de la pausa del 2026-10-30 y dos correcciones.
+- T2 lote 2 — los tres archivos de personas y carrera.
+
+**Ojo con el `dist` de tokens.** El `pnpm check` local arranca en rojo con dos errores en
+`src/hooks/themeDeriveLogic.ts` sobre tokens que sí existen: `packages/tokens/dist/tokens.d.ts`
+queda viejo cuando alguien corre `gen` y no `build`, y `ui` resuelve los tipos por el `dist`.
+Arranca con `pnpm --filter @kapiuara/tokens build`. El CI nunca lo ve porque compila todo antes.
+
+**Lo que el inventario de T1 NO dejó guardado.** Busqué la versión condensada en la memoria de
+Engram con tres consultas distintas y no está: el lote 2 se rehízo leyendo los archivos y el CSS.
+Para el lote que siga, contar con releer, no con recuperar.
 
 Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 tests) y
 `test:visual` 283/283 con **cero baselines movidas**.
@@ -224,12 +275,9 @@ Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 test
 ### Para retomar
 
 1. `git checkout feat/demo-con-primitivas` y leer este doc entero, sobre todo el hueco responsive.
-2. **Lote 2** es lo siguiente: `PersonaDetailView.tsx` (69 divs), `CarreraPanel.tsx` (29),
-   `PersonasListView.tsx` (24). Ojo con lo que hay guardado y lo que no: en la memoria de Engram
-   quedó la **versión condensada** del inventario —las conversiones principales de esos tres
-   archivos, con línea y primitiva destino—, no la tabla completa de los 223 divs con sus reglas
-   CSS. Alcanza para arrancar el lote 2; si hace falta el detalle de un archivo que no está ahí,
-   se regenera delegando el mismo inventario de T1.
+2. **T5, las clases compartidas**, es lo que más CSS borra de acá en adelante: `.scr` (15
+   archivos), `.scr__head` (6) y `.scr__actions` (4). Una clase por commit, con todos sus call
+   sites juntos; migrar uno suelto no borra nada y duplica marcado.
 3. Antes de convertir, mirar el CSS de cada clase: si tiene `padding`, `border`, `background`,
    `margin` o **una media query**, esa parte no la da la primitiva. Conservar la clase por
    `className` y podar sólo lo que la primitiva reemplaza.
