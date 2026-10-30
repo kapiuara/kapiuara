@@ -13,13 +13,15 @@ destapa: el rail compacto desborda a scroll horizontal y corta una etiqueta a la
 packages/ui/playwright.config.ts:45   viewport: { width: 1280, height: 800 }
 ```
 
-Ningún `*.spec.ts` de `visual/` cambia el viewport. O sea que **las 232 pruebas** —216 capturas
-más el gate de contraste de `a11y.spec.ts`— corren siempre a 1280×800.
+Ningún `*.spec.ts` de `visual/` cambia el viewport. O sea que **toda la suite visual** —las 81
+baselines de captura más el gate de contraste de `a11y.spec.ts`, que recorre todas las rutas en
+los dos temas— corre siempre a 1280×800.
 
 Los tests DOM no cubren el hueco: usan `setMediaMatches`, pero **jsdom no aplica CSS**. Pueden
 probar una rama de JavaScript que mira `matchMedia`; nunca un layout.
 
-**Resultado: 232 pruebas en verde y ninguna renderizó jamás la librería en un teléfono.**
+**Resultado: toda la suite visual en verde y ninguna de sus pruebas renderizó jamás la librería
+en un teléfono.**
 
 Importa porque lo que viene es migrar autogestión *responsive*: lo único sin ninguna prueba es
 justo lo responsive.
@@ -111,10 +113,9 @@ Fuera de alcance a propósito:
   documento, aserción dirigida de que el rail no desborda su propia caja, captura de página
   completa y axe, sobre las 13 pantallas de ejemplo más la cáscara. Ruta: **inline** (3 archivos
   nuevos en `visual/`, ninguno preexistente modificado; no se cruzó el umbral de delegación).
-- [ ] **T2 · El rail muestra hasta N y un «más».** Lógica pura con tests + componente + CSS.
-  La aserción de T1 pasa a verde. Ruta: delegada (componente + lógica + tests + CSS).
-- [ ] **T3 · Docs.** CHANGELOG, README y `CLAUDE.md` (qué cubre el gate nuevo, qué no, y por qué
-  el subconjunto). Ruta: inline.
+- [x] **T2 · El rail muestra hasta N y un «más».** Lógica pura con tests + componente + CSS.
+  Ruta: **delegada** a un writer (disparador de escritura: 12 archivos no triviales).
+- [x] **T3 · Docs.** CHANGELOG, README y `CLAUDE.md`. Ruta: inline.
 
 ## Progreso
 
@@ -148,7 +149,67 @@ Verificado: `tsc --noEmit` limpio, eslint limpio, prettier aplicado, y `mobileRo
 4/4 en verde. Las baselines todavía NO se generaron: se generan después de T2, porque hoy
 fotografiarían el bug.
 
-### T2 · siguiente
+### T2 · hecho (writer delegado) + tres correcciones del coordinador
 
-El rail muestra hasta N ítems y un «más». Cuando pase, la aserción dirigida de T1 se pone en
-verde sola.
+Lógica pura nueva en `railLogic.ts` (`railOverflowCounts`, `splitRailOverflow`,
+`railOverflowState`, internas: no amplían el barril), el hook de medición
+`useRailOverflow.ts`, el «Más» en `KapiRail.tsx` con `KapiMenuButton drop="up"`, el ancho de
+ítem en `var(--kapi-tap)` en `shell.css` y `KapiRail.css`, y `KapiMenuItem.current` para marcar
+el activo en cualquier menú.
+
+Medición después, en Chromium (`#/pantallas/tramites`):
+
+| ancho | antes: enteros | después: visibles | «Más» |
+|---|---|---|---|
+| 320 | — | 2 | sí |
+| 375 | 3 de 9 | 3 | sí |
+| 390 | 3 de 9 | 4 | sí |
+| 430 | 4 de 9 | 5 | sí |
+| 767 | 9 de 9 | 9 | no |
+
+**Tres cosas que el spot check del coordinador encontró y el writer no:**
+
+1. **`scrollWidth` era la medida equivocada, y el gate medía eso.** A 600px, con los 9 ítems
+   entrando bien, la zona daba `scrollWidth` 468 contra `clientWidth` 465: tres píxeles de
+   desborde inexistentes. La causa son los anchos fraccionarios del flex (9 celdas de 49.89px) y
+   `scrollWidth`, que es un entero redondeado para arriba. El writer vio 1px a 375 y 430 y lo
+   atribuyó a redondeo sin aislarlo; a 600px eso se vuelve 3 y rompe la tolerancia de ±1.
+   **El gate ahora asevera el hecho que ve el usuario: ningún ítem queda cortado** (geometría de
+   cajas, inmune al redondeo). El documento se sigue midiendo con `scrollWidth`, que ahí sí
+   sirve: un desborde de página real da decenas de píxeles, no uno.
+2. **Faltaba barrer anchos.** El bug no vivía en 390px: vivía en todo el rango bajo 768px, y la
+   cantidad que entra cambia con cada ancho. El gate suma un barrido (320, 360, 375, 430, 600,
+   767) sobre una sola ruta, sin captura ni axe, que cuesta un `goto` por ancho.
+3. **El «Más» activo era sólo una clase CSS.** `kapi-rail__more--on` mueve la píldora, que es
+   información visual. Un lector de pantalla oía «Más, botón» sin enterarse de que el activo
+   estaba adentro. Ahora el nombre accesible lo dice (`Más · sección actual: X`), **empezando por
+   el texto visible** para cumplir el «Label in Name» de WCAG 2.5.3 y no romper el comando de
+   voz. `railOverflowState` devuelve el ítem en vez de un booleano porque hace falta su etiqueta.
+
+**Un defecto más, que el gate encontró solo:** `heading-order` en `pantallas/digesto`, **sólo a
+390px**. Los tres `h2` de los filtros (Fecha, Vigencia, Emitida por) se ocultan cuando el panel
+se colapsa, así que el árbol quedaba H1 → H3. Arreglado en `BuscadorView.tsx` con un
+`h2.kapi-sr-only` «Resultados» que además nombra la región (antes era un `aria-label`). Cuesta
+0 píxeles y axe quedó verde a los dos anchos.
+
+**Un falso positivo descartado:** `aria-prohibited-attr` en `pantallas/personas` aparecía con mi
+arnés de medición pero NO con el gate: es el skeleton de carga
+(`<div class="scr__skeleton" aria-busy aria-label>`, un `div` sin rol no puede llevar
+`aria-label`) y los dos gates esperan `READY_TEXT`, que es posterior. Es un defecto real del
+**estado de carga**, invisible para el pipeline porque ambos gates esperan a que pase. Queda
+anotado para `a11yStates.spec.ts`; fuera de alcance acá.
+
+### Verificación
+
+- `CI=true pnpm check`: verde antes de mi cambio de a11y; relanzado después.
+- `railLogic.test.ts`: 19/19. `KapiRail.test.tsx`: 26/26. `publicApi.test.ts`: sin cambios.
+- Baselines del gate de celular: pendientes, se generan dentro de la imagen fijada.
+
+### Decisiones abiertas que quedan anotadas (no bloquean)
+
+- Un escondido con `href` navega con `window.location.assign` / `window.open`: pierde el
+  click del medio y el ctrl+click, y `window.open` puede caer en el bloqueador de popups.
+  `KapiMenuItem` no soporta `href`; ampliarlo es un trabajo aparte.
+- El punto de aviso del «Más» es un `dot`, no un contador: el detalle va en la etiqueta del ítem
+  dentro del menú.
+- Si no cabe ni un ítem más el «Más» (bajo ~100px de ancho) la zona desborda. Se acepta.
