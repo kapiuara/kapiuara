@@ -3,6 +3,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { formatDataValue } from "../../hooks/numberFormatLogic";
 import { barHeight, barScale, barTickLabel } from "./barChartLogic";
 import "./KapiBarChart.css";
 
@@ -131,7 +132,9 @@ export function KapiBarChart({
       ref={ref}
       className={["kapi-barchart", className].filter(Boolean).join(" ")}
       role="group"
-      aria-labelledby={title ? titleId : undefined}
+      // Spread condicional y no `undefined` explícito: sin título, pasar la prop en `undefined`
+      // después de `{...rest}` le borraría al consumidor su propio `aria-labelledby`.
+      {...(title ? { "aria-labelledby": titleId } : {})}
     >
       <div className="kapi-barchart__head">
         {title ? (
@@ -160,8 +163,8 @@ export function KapiBarChart({
             <thead>
               <tr>
                 <th scope="col">{text.series}</th>
-                {categories.map((category) => (
-                  <th key={category} scope="col">
+                {categories.map((category, i) => (
+                  <th key={`${category}-${i}`} scope="col">
                     {category}
                   </th>
                 ))}
@@ -178,7 +181,7 @@ export function KapiBarChart({
                     {s.label}
                   </th>
                   {categories.map((category, i) => (
-                    <td key={category}>{barTickLabel(valueAt(s, i))}</td>
+                    <td key={`${category}-${i}`}>{formatDataValue(valueAt(s, i))}</td>
                   ))}
                 </tr>
               ))}
@@ -214,14 +217,14 @@ export function KapiBarChart({
             </div>
             <div className="kapi-barchart__groups">
               {categories.map((category, i) => (
-                <div key={category} className="kapi-barchart__group">
+                <div key={`${category}-${i}`} className="kapi-barchart__group">
                   <div className="kapi-barchart__bars">
                     {shown.map((s, slot) => {
                       const value = valueAt(s, i);
                       return (
                         <KapiTooltip
                           key={s.id}
-                          label={`${s.label} · ${category}: ${barTickLabel(value)}`}
+                          label={`${s.label} · ${category}: ${formatDataValue(value)}`}
                           className="kapi-barchart__slot"
                         >
                           <div

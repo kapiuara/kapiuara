@@ -109,6 +109,31 @@ describe("KapiBarChart", () => {
     expect(bars[1]!.style.height).toBe("0%");
   });
 
+  it("la tabla muestra el valor EXACTO, no el abreviado del eje", async () => {
+    const { user } = render({ series: [{ id: "a", label: "A", values: [1240, 1_240_000] }] });
+    await user.click(screen.getByRole("radio", { name: "Tabla" }));
+    const table = screen.getByRole("table");
+    // El eje escribiría «1,2 k» y «1,2 M»: en la tabla eso sería perder el dato que vino a dar.
+    expect(within(table).getByText("1240")).toBeInTheDocument();
+    expect(within(table).getByText("1.240.000")).toBeInTheDocument();
+    expect(within(table).queryByText(/k$|M$/)).toBeNull();
+  });
+
+  it("no le borra al consumidor su propio aria-labelledby cuando no hay título", () => {
+    const { container } = renderKapi(
+      <>
+        <span id="afuera">Inscripciones</span>
+        <KapiBarChart categories={CATEGORIES} series={DOS} aria-labelledby="afuera" />
+      </>
+    );
+    expect(container.querySelector(".kapi-barchart")).toHaveAttribute("aria-labelledby", "afuera");
+  });
+
+  it("sobrevive a dos categorías con el mismo nombre sin repetir keys", () => {
+    const { container } = render({ categories: ["Marzo", "Marzo"], series: [DOS[0]!] });
+    expect(container.querySelectorAll(".kapi-barchart__group")).toHaveLength(2);
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "grafico" });
     const root = container.querySelector("#grafico");
