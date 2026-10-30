@@ -225,7 +225,7 @@
      cantidad de series no repinta a las que quedan. No hay slot 9: una novena serie va a "Otros",
      a múltiplos chicos, o suma una segunda codificación (textura, forma).
      El slot 1 es la marca, así que un tema que cambia --kapi-primary debería cambiarlo también.
-     Los pares adyacentes se verifican bajo daltonismo en seriesPalette.test.ts; cambiar un valor
+     Los pares adyacentes se verifican bajo daltonismo en seriesPaletteLogic.test.ts; cambiar un valor
      a mano sin pasar ese gate pone pnpm check en rojo. */
   --kapi-series-1: var(--kapi-primary);
   --kapi-series-2: #eb6834;

@@ -6,9 +6,10 @@
 //  - CVD separation: OKLab ΔE (×100) ≥ 8 between ADJACENT slots, measured on the worse of
 //    protanopia and deutanopia. Between 6 and 8 it is only legal with a secondary encoding
 //    (direct labels, texture, gaps), so the hard floor here is 8.
-//  - Tritanopia is REPORTED, not enforced: no eight-hue palette clears it without giving up the
-//    separation everything else depends on. The obligation it creates — label the series — lives
-//    in the component, not in the palette.
+//  - Tritanopia is REPORTED, not enforced, and the reason is the LIGHT palette: it sits at 5.8
+//    against the floor of 8, while the dark one clears it at 8.7. So it is not that eight hues
+//    cannot do it — it is that the light surface does not leave room. The obligation this
+//    creates, labelling the series, lives in the component, not in the palette.
 //  - Normal vision: the worst adjacent pair ≥ 15, or two series read alike for everyone.
 //  - Lightness band and chroma floor: outside them a slot reads as grey or sinks into the surface.
 import type { KapiRgbColor } from "./colorLogic";

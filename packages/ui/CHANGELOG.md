@@ -35,7 +35,8 @@ sobre la razón entre barras, que es lo único para lo que sirve un gráfico de 
 valor negativo se lee como cero en vez de inventar dirección hacia abajo.
 
 Un gate de `pnpm check` verifica la paleta publicada: los pares adyacentes se separan ΔE ≥ 8 en
-OKLab sobre la peor de protanopía y deutanopía. La tritanopía se reporta y no se exige.
+OKLab sobre la peor de protanopía y deutanopía. La tritanopía se reporta y no se exige por la paleta clara, que queda en 5,8; la oscura pasa el
+piso con 8,7.
 
 Nuevos en la superficie pública: `KapiBarChart`, `DEFAULT_BAR_CHART_LABELS`, `barScale`,
 `barHeight`, `barTickLabel` y los tipos `KapiBarChartProps`, `KapiBarChartSeries`,

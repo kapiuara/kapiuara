@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { parseColor, type KapiRgbColor } from "./colorLogic";
 import {
+  PALETTE_CVD_FLOOR,
   checkSequentialRamp,
   checkSeriesPalette,
   enforcedCvdDeltaE,
@@ -160,9 +161,14 @@ describe.each(["light", "dark"] as const)("los tokens publicados (%s)", (theme) 
     expect(raw("dark", "series-1")).toBeNull();
   });
 
-  it("deja la tritanopía documentada: se reporta, no se exige", () => {
-    // No es un umbral: es el número que obliga a etiquetar las series en el componente.
-    expect(tritanFloor(serie())).toBeGreaterThan(0);
+  it("mide la tritanopía y fija cuál de los dos temas la pasa", () => {
+    // La tritanopía se reporta y no se exige POR LA PALETA CLARA, que queda en 5,8 contra el piso
+    // de 8. La oscura lo pasa (8,7), así que no es que sea imposible con ocho matices: es que el
+    // claro no llega. Fijar los dos números acá evita que la razón se cuente mal, y si alguno se
+    // mueve el test avisa para revisar la decisión en vez de dejarla escrita por inercia.
+    const tritan = tritanFloor(serie());
+    if (theme === "light") expect(tritan).toBeLessThan(PALETTE_CVD_FLOOR);
+    else expect(tritan).toBeGreaterThanOrEqual(PALETTE_CVD_FLOOR);
   });
 });
 
