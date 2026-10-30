@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { barHeight, barScale, barTickLabel } from "./barChartLogic";
+import {
+  DIRECT_LABEL_MAX_BARS,
+  barHeight,
+  barScale,
+  barTickLabel,
+  barValueLabelPredicate
+} from "./barChartLogic";
 
 describe("barScale", () => {
   it("redondea el techo hacia arriba en vez de usar el máximo crudo", () => {
@@ -89,5 +95,48 @@ describe("barTickLabel", () => {
 
   it("escribe la coma decimal, como el resto de la UI", () => {
     expect(barTickLabel(2.5)).toBe("2,5");
+  });
+});
+
+describe("barValueLabelPredicate", () => {
+  it("escribe todas cuando son pocas: seis números se leen de un vistazo", () => {
+    const pocas = barValueLabelPredicate([1, 2, 3, 4, 5, 6]);
+    expect([0, 1, 2, 3, 4, 5].every(pocas)).toBe(true);
+  });
+
+  it("pasando el techo escribe SÓLO la más alta, que es la que cuenta la historia", () => {
+    // Siete barras: una etiqueta al lado de cada marca es ruido y no se lee.
+    const muchas = barValueLabelPredicate([10, 90, 20, 30, 40, 50, 60]);
+    expect(muchas(1)).toBe(true);
+    expect([0, 2, 3, 4, 5, 6].some(muchas)).toBe(false);
+  });
+
+  it("con empate gana la primera, así no depende del orden de recorrido", () => {
+    const empate = barValueLabelPredicate([5, 90, 90, 1, 2, 3, 4]);
+    expect(empate(1)).toBe(true);
+    expect(empate(2)).toBe(false);
+  });
+
+  it("`all` y `none` mandan sobre el conteo", () => {
+    const muchas = [1, 2, 3, 4, 5, 6, 7, 8];
+    expect(muchas.every((_, i) => barValueLabelPredicate(muchas, "all")(i))).toBe(true);
+    expect(muchas.some((_, i) => barValueLabelPredicate(muchas, "none")(i))).toBe(false);
+  });
+
+  it("`max` escribe sólo la más alta aunque sean pocas", () => {
+    const max = barValueLabelPredicate([1, 2, 3], "max");
+    expect(max(2)).toBe(true);
+    expect(max(0)).toBe(false);
+  });
+
+  it("sin valores finitos no escribe ninguna, en vez de elegir un NaN", () => {
+    const rotas = [Number.NaN, Number.NaN, Number.NaN, 0, 0, 0, 0];
+    expect(rotas.some((_, i) => barValueLabelPredicate(rotas)(i))).toBe(true);
+    const todas = [Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN];
+    expect(todas.some((_, i) => barValueLabelPredicate(todas)(i))).toBe(false);
+  });
+
+  it("el techo es seis y está exportado para que el componente no lo repita", () => {
+    expect(DIRECT_LABEL_MAX_BARS).toBe(6);
   });
 });

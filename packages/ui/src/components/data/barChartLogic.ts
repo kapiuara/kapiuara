@@ -75,3 +75,40 @@ export const barTickLabel = (value: number): string => {
   if (abs >= 1000) return short(1000, "k");
   return Number.isInteger(value) ? String(value) : String(value).replace(".", ",");
 };
+
+/** Cuándo se escribe el valor sobre la barra. */
+export type KapiBarValueLabels = "auto" | "all" | "max" | "none";
+
+/**
+ * Cuántas barras como mucho llevan su valor escrito en `auto`. El método de dataviz es explícito:
+ * una etiqueta al lado de cada marca es ruido y no se lee, y las etiquetas directas funcionan
+ * **porque** son escasas. Seis es el techo donde todavía se leen de un vistazo; pasando eso el
+ * valor queda en el eje, el tooltip y la tabla, que es donde se busca un número exacto.
+ */
+export const DIRECT_LABEL_MAX_BARS = 6;
+
+/**
+ * Qué barras llevan su valor escrito, como un predicado por índice plano (serie × categoría).
+ * `auto` las escribe todas mientras entren pocas, y arriba de ahí sólo la más alta, que es la que
+ * cuenta la historia. Devuelve una función y no un array para no armar una lista por render.
+ */
+export const barValueLabelPredicate = (
+  values: readonly number[],
+  mode: KapiBarValueLabels = "auto"
+): ((index: number) => boolean) => {
+  if (mode === "none") return () => false;
+  if (mode === "all") return () => true;
+  const few = mode === "auto" && values.length <= DIRECT_LABEL_MAX_BARS;
+  if (few) return () => true;
+  // El máximo: si empatan, gana el primero, así la elección no depende del orden de recorrido.
+  let best = -1;
+  let top = -Infinity;
+  values.forEach((value, i) => {
+    const v = Number.isFinite(value) ? value : -Infinity;
+    if (v > top) {
+      top = v;
+      best = i;
+    }
+  });
+  return (index) => index === best && top > -Infinity;
+};
