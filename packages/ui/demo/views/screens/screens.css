@@ -95,9 +95,6 @@
     min-height: 0;
   }
   .scr__person {
-    display: flex;
-    align-items: center;
-    gap: 11px;
     min-width: 0;
   }
   .scr__person > div {
@@ -108,27 +105,10 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
-  .scr__pills {
-    display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
-  }
-  .scr__pills--nowrap {
-    flex-wrap: nowrap;
-  }
   .scr__railtoggle {
     display: none;
   }
-  .scr__career {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
   .scr__empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--kapi-space-3);
     padding: 48px var(--kapi-space-6);
     color: var(--kapi-muted);
     text-align: center;
@@ -142,15 +122,9 @@
     font-size: var(--kapi-fs-sm);
   }
   .scr__skeleton {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-3);
     padding: var(--kapi-space-7) var(--kapi-space-7) var(--kapi-space-9);
   }
   .scr__skrow {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-7);
     padding: var(--kapi-space-4) 0;
   }
   .scr__skrow > :nth-child(2) {
@@ -166,12 +140,6 @@
     flex: none;
     border-top: 1px solid var(--kapi-line);
   }
-  .scr__pag > div {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-6);
-    flex-wrap: wrap;
-  }
 
   /* Detalle */
   .scr__person-head {
@@ -180,9 +148,6 @@
   .scr__person-head .kapi-personhead__txt {
     min-width: 0;
     flex: 1 1 220px;
-  }
-  .scr__person-head .scr__pills {
-    margin-top: var(--kapi-space-4);
   }
   .scr__tabs-wrap {
     overflow-x: auto;
@@ -203,11 +168,6 @@
   .scr__rowline > div {
     min-width: 0;
   }
-  .scr__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-5);
-  }
   .scr__grade {
     display: inline-flex;
     align-items: center;
@@ -224,19 +184,6 @@
   }
 
   /* Timeline simple */
-  .scr-tl {
-    display: flex;
-    flex-direction: column;
-  }
-  .scr-tl__item {
-    display: flex;
-    gap: var(--kapi-space-7);
-  }
-  .scr-tl__rail {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
   .scr-tl__body {
     padding-bottom: var(--kapi-space-9);
     min-width: 0;
@@ -292,12 +239,6 @@
   }
 
   /* Detalle · reproduce carrera-detalle (ucugestionfront v2) */
-  .scr__namerow {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 9px;
-  }
   .scr__actions--nowrap {
     flex-wrap: nowrap;
   }
@@ -344,19 +285,10 @@
     color: var(--kapi-muted);
   }
   .scr-detail__stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-7);
     min-height: 0;
   }
   .scr-detail__narrow {
     max-width: 760px;
-  }
-  .scr-detail__period {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-    flex-wrap: wrap;
   }
   .scr-detail__periodbtn {
     padding: var(--kapi-space-4) 13px;
@@ -385,10 +317,6 @@
   }
   .scr-cols--docs {
     grid-template-columns: 2fr 1fr 1fr 90px;
-  }
-  .scr-plan__rows {
-    display: flex;
-    flex-direction: column;
   }
   .scr-plan__row {
     padding: 11px var(--kapi-space-1);
@@ -440,9 +368,6 @@
     justify-content: space-between;
   }
   .scr-carrera__name {
-    display: flex;
-    align-items: center;
-    gap: 9px;
     min-width: 0;
   }
   .scr-carrera__icon {
@@ -463,11 +388,7 @@
     line-height: 1.1;
   }
   .scr-carrera__row {
-    display: flex;
-    align-items: center;
-    gap: 7px;
     margin-top: 9px;
-    flex-wrap: wrap;
   }
   .scr-carrera__meta {
     font-weight: 600;
@@ -477,9 +398,6 @@
   }
   .scr-carrera__body {
     padding: var(--kapi-space-7) 17px;
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-6);
     overflow: auto;
     flex: 1;
   }
@@ -559,14 +477,6 @@
   }
   .scr-carrera__label {
     margin-bottom: var(--kapi-space-4);
-  }
-  .scr-carrera__stack {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-4);
-  }
-  .scr-carrera__stack--tight {
-    gap: 7px;
   }
   .scr-carrera__vto-label {
     color: var(--kapi-warning);

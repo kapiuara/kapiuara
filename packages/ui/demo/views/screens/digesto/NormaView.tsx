@@ -15,11 +15,14 @@ import {
 import {
   KapiAlert,
   KapiButton,
+  KapiCluster,
   KapiDescriptionList,
   KapiDivider,
+  KapiGrid,
   KapiIconButton,
   KapiInput,
   KapiModal,
+  KapiStack,
   KapiTimeline,
   KapiTooltip,
   buttonClasses,
@@ -100,9 +103,9 @@ const CitarModal = ({ norma, open, onClose }: CitarProps) => {
         </>
       }
     >
-      <div className="dg-citar">
+      <KapiStack gap={16}>
         {filas.map((f) => (
-          <div key={f.etiqueta} className="dg-citar__row">
+          <KapiCluster key={f.etiqueta} align="end" gap={8} wrap={false}>
             <KapiInput label={f.etiqueta} readOnly value={f.valor} fieldClassName="dg-citar__field" />
             <CopiarButton
               texto={f.valor}
@@ -110,9 +113,9 @@ const CitarModal = ({ norma, open, onClose }: CitarProps) => {
               hecho="Copiado"
               contexto={f.etiqueta.toLowerCase()}
             />
-          </div>
+          </KapiCluster>
         ))}
-      </div>
+      </KapiStack>
     </KapiModal>
   );
 };
@@ -136,7 +139,7 @@ const Panel = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
         Se enmascararon 2 datos personales en el texto mostrado. El documento original no se modifica.
       </KapiAlert>
 
-      <div className="dg-panel__actions">
+      <KapiGrid cols={2} gap={8}>
         <KapiButton
           variant="primary"
           className="dg-panel__wide"
@@ -154,7 +157,7 @@ const Panel = ({ norma, ctx }: { norma: Norma; ctx: ScreenCtx }) => {
         >
           Ver texto
         </KapiButton>
-      </div>
+      </KapiGrid>
 
       <KapiDescriptionList
         inline

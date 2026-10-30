@@ -3,9 +3,11 @@ import { ChevronLeft, Info } from "lucide-react";
 import {
   KapiButton,
   KapiCheckbox,
+  KapiCluster,
   KapiConfirm,
   KapiIconButton,
   KapiModal,
+  KapiStack,
   KapiTabs,
   kapiToast
 } from "@kapiuara/ui";
@@ -59,14 +61,14 @@ const Divided = <T,>({
   render: (item: T) => ReactNode;
   tight?: boolean;
 }) => (
-  <div className={`scr__list${tight ? " scr__list--tight" : ""}`}>
+  <KapiStack gap={tight ? 9 : "var(--kapi-space-5)"}>
     {items.map((it, i) => (
       <Fragment key={i}>
         {i > 0 && <div className="kapi-divider" />}
         {render(it)}
       </Fragment>
     ))}
-  </div>
+  </KapiStack>
 );
 
 const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => void }) => (
@@ -137,14 +139,14 @@ const TwoLine = ({ main, sub }: { main: string; sub: string }) => (
 );
 
 const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: string) => void }) => (
-  <div className="scr-detail__stack">
-    <div className="scr-detail__period">
+  <KapiStack gap="var(--kapi-space-7)" className="scr-detail__stack">
+    <KapiCluster gap={11}>
       <div className="kapi-btn scr-detail__periodbtn">
         <span className="kapi-muted">Período</span>
         <span className="scr-detail__periodval">2026 · 2º cuat.</span>
       </div>
       <span className="kapi-muted">Para inscribir usá las acciones del panel de la carrera →</span>
-    </div>
+    </KapiCluster>
 
     <PanelCard
       title="Cursado · materias inscriptas"
@@ -204,43 +206,49 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
         ))}
       </div>
     </PanelCard>
-  </div>
+  </KapiStack>
 );
 
 const Historial = ({ d }: { d: PersonaDetalle }) => (
   <PanelCard title="Historial académico y administrativo" className="scr-detail__narrow">
-    <div className="scr-tl">
+    <KapiStack gap={0}>
       {d.historial.map((e) => (
-        <div key={e.fecha + e.texto} className="scr-tl__item">
-          <div className="scr-tl__rail">
+        <KapiCluster
+          key={e.fecha + e.texto}
+          gap="var(--kapi-space-7)"
+          align="stretch"
+          wrap={false}
+          className="scr-tl__item"
+        >
+          <KapiStack gap={0} align="center">
             <span className={`kapi-tl-dot scr-tl__dot--${e.tone}`} />
             <span className="kapi-tl-line" />
-          </div>
+          </KapiStack>
           <div className="scr-tl__body">
             <div className="kapi-strong scr__fs135">{e.texto}</div>
             <div className="kapi-muted scr__fs115">{e.fecha}</div>
           </div>
-        </div>
+        </KapiCluster>
       ))}
-    </div>
+    </KapiStack>
   </PanelCard>
 );
 
 const PlanEstudio = ({ d }: { d: PersonaDetalle }) => (
-  <div className="scr-detail__stack">
+  <KapiStack gap="var(--kapi-space-7)" className="scr-detail__stack">
     {d.planEstudio.map((g) => (
       <PanelCard key={g.anio} title={g.anio} badge={{ tone: "primary", text: String(g.materias.length) }}>
-        <div className="scr-plan__rows">
+        <KapiStack gap={0}>
           {g.materias.map((m) => (
             <div key={m.nombre} className="kapi-row scr-plan__row">
               <span className="kapi-strong scr__fs135">{m.nombre}</span>
               <Pill tone={m.tone}>{m.estado}</Pill>
             </div>
           ))}
-        </div>
+        </KapiStack>
       </PanelCard>
     ))}
-  </div>
+  </KapiStack>
 );
 
 const Kpi = ({ label, valor, nota, tone }: { label: string; valor: string; nota: string; tone?: Tone }) => (
@@ -254,7 +262,7 @@ const Kpi = ({ label, valor, nota, tone }: { label: string; valor: string; nota:
 const Aranceles = ({ d }: { d: PersonaDetalle }) => {
   const a = d.aranceles;
   return (
-    <div className="scr-detail__stack">
+    <KapiStack gap="var(--kapi-space-7)" className="scr-detail__stack">
       <div className="scr-detail__kpis">
         <Kpi label="Saldo actual" valor={a.saldo} nota="sin deuda vencida" tone="success" />
         <Kpi label="Próxima cuota" valor={a.proxima} nota={`vence ${a.vence}`} />
@@ -295,7 +303,7 @@ const Aranceles = ({ d }: { d: PersonaDetalle }) => {
           ))}
         </div>
       </PanelCard>
-    </div>
+    </KapiStack>
   );
 };
 
@@ -369,7 +377,7 @@ const InscribirModal = ({
       }
     >
       <div className="kapi-ct">Habilitadas para cursar</div>
-      <div className="scr-detail__stack">
+      <KapiStack gap="var(--kapi-space-7)" className="scr-detail__stack">
         {MATERIAS_HABILITADAS.map((m) => (
           <div key={m.id} className={`kapi-mrow${sel.includes(m.id) ? " kapi-mrow--on" : ""}`}>
             <KapiCheckbox checked={sel.includes(m.id)} onChange={() => toggle(m.id)} aria-label={m.nombre} />
@@ -390,7 +398,7 @@ const InscribirModal = ({
             inscripción.
           </span>
         </div>
-      </div>
+      </KapiStack>
     </KapiModal>
   );
 };
@@ -418,14 +426,14 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
       <div className="kapi-card kapi-personhead scr__person-head">
         <div className="kapi-personhead__avatar">{d.persona.ini}</div>
         <div className="kapi-personhead__txt">
-          <div className="scr__namerow">
+          <KapiCluster gap={9}>
             <span className="kapi-personhead__name">{d.persona.nombre}</span>
             {d.persona.roles.map((r) => (
               <Pill key={r.label} tone={r.tone}>
                 {r.label}
               </Pill>
             ))}
-          </div>
+          </KapiCluster>
           <div className="kapi-personhead__sub">
             DNI {d.persona.dni} · {d.email} · {d.ciudad}
           </div>

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Check, ChevronDown, ClipboardList, FileText, GraduationCap, Plus } from "lucide-react";
-import { KapiTooltip } from "@kapiuara/ui";
+import { KapiCluster, KapiStack, KapiTooltip } from "@kapiuara/ui";
 import type { PersonaDetalle } from "../mock/types";
 import { Pill } from "./shared";
 import "./screens.css";
@@ -66,17 +66,17 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
       <aside className="kapi-card scr-carrera" aria-label="Contexto de la carrera">
         <div className="scr-carrera__head">
           <div className="scr-carrera__title">
-            <div className="scr-carrera__name">
+            <KapiCluster gap={9} wrap={false} className="scr-carrera__name">
               <span className="scr-carrera__icon">
                 <GraduationCap size={17} strokeWidth={1.7} />
               </span>
               <b>{nombre}</b>
-            </div>
+            </KapiCluster>
             <button type="button" className="kapi-cpanel__fold" onClick={onToggle} aria-label="Plegar">
               «
             </button>
           </div>
-          <div className="scr-carrera__row">
+          <KapiCluster gap={7} className="scr-carrera__row">
             <Pill tone="success">● {carrera?.estado ?? "Activo"}</Pill>
             <button
               type="button"
@@ -87,7 +87,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
               Cambiar <span className="scr-carrera__total">{d.carreras.length}</span>
               <ChevronDown size={12} strokeWidth={2.4} />
             </button>
-          </div>
+          </KapiCluster>
           <div className="scr-carrera__meta">
             {d.plan} · {d.persona.sede} · Legajo {d.legajo}
           </div>
@@ -121,7 +121,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
           )}
         </div>
 
-        <div className="scr-carrera__body">
+        <KapiStack gap="var(--kapi-space-6)" className="scr-carrera__body">
           <div className="kapi-avance">
             <div className="kapi-row scr-carrera__baseline">
               <span className="kapi-ct">Avance</span>
@@ -145,7 +145,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
 
           <div>
             <div className="kapi-ct scr-carrera__label">Estado</div>
-            <div className="scr-carrera__stack">
+            <KapiStack gap="var(--kapi-space-4)">
               <div className="kapi-row">
                 <span className="kapi-muted">Plan</span>
                 <Pill tone="success">Vigente</Pill>
@@ -158,12 +158,12 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
                 <span className="kapi-muted">Libre deuda</span>
                 <Pill tone="success">Sí</Pill>
               </div>
-            </div>
+            </KapiStack>
           </div>
 
           <div>
             <div className="kapi-ct scr-carrera__label">Acciones de la carrera</div>
-            <div className="scr-carrera__stack scr-carrera__stack--tight">
+            <KapiStack gap={7}>
               <button type="button" className="kapi-qa" onClick={onInscribirMateria}>
                 <Plus size={16} strokeWidth={1.9} color="var(--kapi-primary)" />
                 Inscribir a materia
@@ -176,7 +176,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
                 <FileText size={16} strokeWidth={1.9} color="var(--kapi-primary)" />
                 Certificado · Cuenta cte.
               </button>
-            </div>
+            </KapiStack>
           </div>
 
           <div className="kapi-vto">
@@ -186,7 +186,7 @@ export const CarreraPanel = ({ d, collapsed, onToggle, onInscribirMateria, onIns
             </div>
             <div className="scr-carrera__vto-note">vence {d.vencimiento.fecha}</div>
           </div>
-        </div>
+        </KapiStack>
       </aside>
     </div>
   );

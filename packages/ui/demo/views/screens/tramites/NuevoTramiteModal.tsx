@@ -13,6 +13,7 @@ import {
   KapiSegmented,
   KapiSelect,
   KapiSplitModal,
+  KapiStack,
   KapiSteps,
   KapiSwitch,
   KapiTextarea,
@@ -472,7 +473,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         return tipo !== null;
       },
       content: (
-        <div className="trm-types">
+        <KapiStack gap={12}>
           <KapiInput
             startIcon={<Search size={15} />}
             placeholder="Buscar tipo de trámite"
@@ -516,7 +517,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               Elige un tipo de trámite para continuar.
             </p>
           )}
-        </div>
+        </KapiStack>
       )
     },
     {
@@ -597,7 +598,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         width: 300,
         title: "Circuito del trámite",
         children: def ? (
-          <div className="trm-aside">
+          <KapiStack gap={12} className="trm-aside">
             <p className="kapi-muted">{def.descripcion}</p>
             <KapiSteps
               aria-label="Circuito del trámite"
@@ -617,7 +618,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                 Del {fmtDate(f.desde)} al {fmtDate(f.hasta)}
               </p>
             )}
-          </div>
+          </KapiStack>
         ) : null
       }}
     >

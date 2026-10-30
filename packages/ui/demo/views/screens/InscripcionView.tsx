@@ -136,7 +136,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       desc: "Quién se inscribe",
       validate: validarIdentidad,
       content: (
-        <KapiGrid min={240} gap="4">
+        <KapiGrid min={240}>
           <KapiField
             label="Documento"
             help={
@@ -182,7 +182,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       validate: validarCarrera,
       content: (
         <div className="kapi-stack">
-          <KapiGrid min={240} gap="4">
+          <KapiGrid min={240}>
             <KapiField label="Carrera" {...campo("carrera")}>
               <KapiSelect
                 value={form.carrera || null}
@@ -219,7 +219,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
 
           <fieldset className="demo-insc__fieldset">
             <legend className="kapi-strong">Modalidad</legend>
-            <KapiCluster gap="4" wrap>
+            <KapiCluster wrap>
               {MODALIDADES.map((m) => (
                 <KapiRadio
                   key={m}
