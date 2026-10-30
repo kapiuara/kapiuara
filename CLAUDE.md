@@ -109,12 +109,13 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
 - **Dos proyectos de vitest, por rendimiento.** `logic` corre en entorno `node` los `*Logic.test.ts` y `scripts/**/*.test.mjs`, sin `setupFiles`; `dom` corre el resto en `jsdom` con `vitest.setup.ts`. Levantar jsdom era el 53% del tiempo de la suite (un entorno por archivo, 198 veces) y la lógica pura no lo necesita: el split bajó la corrida de ~47s a ~38s. **Cada archivo sigue aislado en su propio entorno**: no se comparte jsdom entre archivos, porque los polyfills y el tema guardan estado global y eso volvería los tests dependientes del orden. Un `*Logic.test.ts` que use un global de navegador (`localStorage`, `document`, `navigator`…) se suma a `LOGIC_WITH_DOM` en `vitest.config.ts`; si te olvidás, el proyecto `logic` lo pone en rojo con un `ReferenceError` que nombra el global.
 - **El contraste de color NO se verifica en los tests DOM, y es a propósito:** `src/test/axe.ts` desactiva `color-contrast` (y `region`) porque jsdom no resuelve colores computados. Lo cubre `visual/a11y.spec.ts`, el único lugar del pipeline que corre en Chromium real con los estilos aplicados. Un token de texto nuevo se valida ahí, no en vitest.
 - **Tests DOM:** además de los `*Logic.test.ts`, los `*.test.tsx` montan con `renderKapi` (`src/test/`, raíz `.kapi` + `user`) y chequean foco/ARIA/teclado y `await axe(container)` → `toHaveNoViolations()`. jsdom no trae `<dialog>`, `matchMedia`, `ResizeObserver` ni `scrollIntoView`: los polyfills están en `src/test/polyfills.ts` (breakpoints con `setMediaMatches`).
-- **Regresión visual:** `pnpm --filter @kapiuara/ui test:visual` compara capturas del demo compilado contra `packages/ui/visual/__screenshots__/` (Chromium 1280×800; claro en todo el catálogo, oscuro en un subconjunto). Corre dentro de la imagen fijada `mcr.microsoft.com/playwright:v1.63.0-noble` vía Docker (`visual/run.sh`), igual que el job `visual` del CI (que sube `visual-report` si falla). Cambio visual intencional → `test:visual:update` y commitear los PNG. Las baselines se regeneran **solo dentro de la imagen**, nunca con un Playwright local. No está en `pnpm check`.
+- **Regresión visual:** `pnpm --filter @kapiuara/ui test:visual` compara capturas del demo compilado contra `packages/ui/visual/__screenshots__/` (Chromium 1280×800; claro en todo el catálogo, oscuro en un subconjunto; más un subconjunto a 390×844, ver el gate de ancho de celular abajo). Corre dentro de la imagen fijada `mcr.microsoft.com/playwright:v1.63.0-noble` vía Docker (`visual/run.sh`), igual que el job `visual` del CI (que sube `visual-report` si falla). Cambio visual intencional → `test:visual:update` y commitear los PNG. Las baselines se regeneran **solo dentro de la imagen**, nunca con un Playwright local. No está en `pnpm check`.
   - **La captura es la PRIMERA PANTALLA de la ruta, no la página entera.** `catalog.spec.ts`
     fotografía el locator `main.kapi-content`, que es el contenedor que scrollea, así que el PNG
     mide 930×800: el alto es el del viewport. Una tarjeta nueva agregada **abajo del fold no mueve
     ninguna baseline** y la regresión visual pasa en verde sin haberla visto nunca. Pasó al sumar
-    una tarjeta a `FacetedSearchDemo`: 216 capturas verdes, cero PNG modificados. Para verificar
+    una tarjeta a `FacetedSearchDemo`: 216 pruebas verdes (capturas + axe; las baselines de
+    captura son 81), cero PNG modificados. Para verificar
     que una baseline *debería* moverse, mirá el alto del PNG (`file <png>`) antes de dudar del
     cambio. El gate de accesibilidad **sí** la cubre: `axe` recorre el DOM completo, no lo que se
     ve. Si querés que una tarjeta nueva entre en una captura, va arriba, o la ruta necesita su
@@ -125,9 +126,11 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
     contenido**: toda la navegación del demo la cubre una única captura, `shell.png`, tomada en
     una sola ruta (`estructura/shell`) y dos temas. Se agregó un control al panel de las 10
     pantallas y `test:visual` dio 216 verdes sin mover un píxel. Si tu cambio es del panel o del
-    rail, **no esperes que una baseline te avise**: sacá una foto de página completa con un spec
-    temporal (`page.screenshot({ path: "test-results/…" })`, que `run.sh` devuelve al repo) y
-    mirala.
+    rail **a ancho de escritorio**, no esperes que una baseline te avise: sacá una foto de página
+    completa con un spec temporal (`page.screenshot({ path: "test-results/…" })`, que `run.sh`
+    devuelve al repo) y mirala. A ancho de celular sí hay cobertura desde que existe
+    `visual/mobile.spec.ts`, que fotografía **página completa** justamente por esto (ver el gate
+    de ancho de celular, abajo).
   - **Y el gate de a11y entra por hash, no por clicks.** `visual/openRoute.ts:21` hace
     `page.goto("/#/${group}/${section}")`, así que una pantalla puede estar en las capturas y en
     el gate de contraste y aun así ser **inalcanzable navegando**. Pasó: 9 de las 10 pantallas del
@@ -142,6 +145,10 @@ Monorepo pnpm con los paquetes compartidos del ecosistema `kapiuara`:
     aceptarla**: un cambio real da miles de píxeles con delta mediano en los miles (quitar un
     control del header de `portal` dio 1728 px, mediana 3458); un flake da un puñado con delta
     menor a 4. `PIL` está disponible para contar píxeles y sacar el bbox.
+- **Gate de ancho de celular:** `visual/mobile.spec.ts` es el único lugar del pipeline que mira la librería en un teléfono (390×844). Todo lo demás corre a 1280×800 —lo fija `playwright.config.ts:45` y ningún otro spec lo cambia—, y los tests DOM no tapan el hueco: usan `setMediaMatches`, pero **jsdom no aplica CSS**, así que pueden probar una rama de JS que mira `matchMedia` y nunca un layout. Antes de este spec toda la suite visual estaba en verde y ninguna de sus pruebas había renderizado la librería en un celular; el primer defecto que se buscó a mano estaba ahí (el rail desbordaba a scroll horizontal y mostraba 3 ítems enteros de 9). Tres cosas a tener en cuenta:
+  - **Mide tres cosas distintas, y las dos primeras NO son redundantes.** Que el documento no scrollee en horizontal (el bug responsive clásico) y que la barra inferior no desborde su propia caja. Medido con el bug del rail puesto: **el documento desbordaba en 0 de 14 rutas y el rail en 14 de 14**, porque la zona que scrollea tiene `overflow-x: auto` y absorbe el desborde por dentro. La aserción genérica —la que escribiría cualquiera— pasa en verde con el bug puesto. No la "simplifiques" a una sola.
+  - **Las capturas son de PÁGINA COMPLETA**, a diferencia de `catalog.spec.ts`, que fotografía `main.kapi-content`. En celular lo que importa es la barra inferior, y `main` la deja afuera porque el rail es su hermano.
+  - **El subconjunto de rutas es una lista a mano** (`visual/mobileRoutes.ts`): las 13 pantallas de ejemplo más la cáscara. Es una decisión de **costo de CI**, no una derivación del catálogo — una ruta que muestra un componente suelto no agrega señal de layout. `visual/mobileRoutes.test.ts` la ata al catálogo (una ruta renombrada dejaría de mirarse **en silencio**: Playwright no falla por un `goto` a un hash que no existe, el demo muestra otra cosa) y exige que **todas** las pantallas de ejemplo estén cubiertas, así una pantalla nueva del demo pone el test en rojo hasta que entre al gate.
 - **Gate de accesibilidad:** `visual/a11y.spec.ts` corre axe con `color-contrast` activada sobre **todas** las rutas del catálogo (las que lee `readCatalogRoutes()`, las mismas que las capturas) × los dos temas, y falla ante cualquier violación. Va en la misma corrida que las capturas (`testMatch: "*.spec.ts"`), así que `test:visual` lo incluye. Comparte `visual/openRoute.ts` con las capturas para abrir cada ruta en el mismo estado determinista. Una baseline sólo prueba "no cambió"; este gate prueba "está bien".
 - **Demo de ui:** `pnpm --filter @kapiuara/ui dev` → `localhost:5174` (puerto fijo con `strictPort`).
 - Seguimiento de features en `odd/tasks/*.md` (un doc por feature: objetivo, tareas, evidencia).
