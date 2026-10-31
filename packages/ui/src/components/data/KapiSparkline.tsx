@@ -70,7 +70,10 @@ export function KapiSparkline({
   const max = sparklineMax(values);
   const points = linePoints(values, max);
   const end = points[points.length - 1];
-  const color = tone ? `var(--kapi-${tone})` : `var(--kapi-series-${Math.max(1, slot)})`;
+  // `slot` es 1-based en la prop pública y 0-based en `chartVars`, como en el resto de la familia:
+  // la conversión pasa por un solo lugar en vez de repetir la plantilla del token.
+  const paleta = chartVars({ slot: Math.max(1, Math.floor(slot)) - 1 }) as Record<string, string>;
+  const color = tone ? `var(--kapi-${tone})` : (paleta["--kapi-chart-slot"] as string);
 
   return (
     <span

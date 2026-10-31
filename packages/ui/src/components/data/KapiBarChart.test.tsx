@@ -207,6 +207,13 @@ describe("KapiBarChart", () => {
     ).toHaveLength(2);
   });
 
+  it("apilado marca la clase modificadora, que es lo que el CSS engancha", () => {
+    const { container } = render({ stacked: true });
+    expect(container.querySelector(".kapi-barchart__bars--stacked")).not.toBeNull();
+    // Y sin apilar no está: si la clase quedara siempre, el CSS de pila aplicaría de más.
+    expect(render().container.querySelector(".kapi-barchart__bars--stacked")).toBeNull();
+  });
+
   it("apilado lo dice en el nombre del plot, que es lo que se lee sin ver", () => {
     render({ stacked: true });
     expect(screen.getByRole("img")).toHaveAccessibleName(/apiladas/);

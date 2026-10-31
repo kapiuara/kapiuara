@@ -67,12 +67,11 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 export interface KapiLabelRegistry {
   accountMenu: KapiAccountMenuLabels;
   autocomplete: KapiAutocompleteLabels;
-  chart: KapiChartLabels;
-  sparkline: KapiSparklineLabels;
   breadcrumb: KapiBreadcrumbLabels;
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;
   canvasForm: KapiCanvasFormLabels;
+  chart: KapiChartLabels;
   chatList: KapiChatListLabels;
   chatThread: KapiChatThreadLabels;
   collapsiblePanel: KapiCollapsiblePanelLabels;
@@ -106,6 +105,7 @@ export interface KapiLabelRegistry {
   scrollArea: KapiScrollAreaLabels;
   select: KapiSelectLabels;
   shapeSheet: KapiShapeSheetLabels;
+  sparkline: KapiSparklineLabels;
   splitModal: KapiSplitModalLabels;
   steps: KapiStepsLabels;
   table: KapiTableLabels;

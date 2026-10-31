@@ -14,13 +14,22 @@ export default defineConfig({
   snapshotPathTemplate: "{testDir}/__screenshots__/{arg}{ext}",
   outputDir: "test-results",
   fullyParallel: true,
-  // Workers: el default de Playwright es la mitad de los cores, y en una máquina de muchos cores
-  // esos workers saturan al ÚNICO server de preview: la cola del suite se queda esperando y
-  // `page.goto` expira a los 30s. Se vio tres veces seguidas, siempre en los últimos tests y
-  // nunca en el medio, que es la firma de inanición y no de un test frágil.
-  // `KAPI_VISUAL_WORKERS` lo acota para esas máquinas SIN cambiar nada de lo que corre el CI,
-  // donde el default sigue mandando. No se resuelve con `retries`: un reintento también taparía
-  // una baseline que oscila, que es justo lo que `maxDiffPixels: 0` existe para no tapar.
+  // Workers: `KAPI_VISUAL_WORKERS` acota cuántos corren en paralelo, SIN cambiar nada de lo que
+  // hace el CI, donde el default de Playwright (la mitad de los cores) sigue mandando.
+  //
+  // Para qué: localmente la corrida falla cada tanto con `page.goto` expirando a los 30s, en
+  // tandas del tamaño de la cantidad de workers (con 2 workers, pares de tests consecutivos) y
+  // repartidas por toda la corrida, no agrupadas al final. O sea que TODO se atasca unos segundos
+  // y los tests que estaban corriendo en ese momento se caen juntos. Bajar los workers lo hace
+  // menos probable pero NO lo elimina: se vio fallar con 8, con 4 y con 2.
+  //
+  // La causa no está confirmada. El server de preview es uno solo y el bundle del demo pasa los
+  // 500 kB, así que el sospechoso es la entrega del bundle dentro del contenedor, pero no se
+  // midió. Lo que sí está descartado es que sea un test frágil: fallan tests distintos en cada
+  // corrida y ninguno falla por diferencia de píxeles.
+  //
+  // No se arregla con `retries` a propósito: un reintento también taparía una baseline que
+  // oscila, que es justo lo que `maxDiffPixels: 0` existe para no tapar.
   ...(process.env.KAPI_VISUAL_WORKERS ? { workers: Number(process.env.KAPI_VISUAL_WORKERS) } : {}),
   forbidOnly: !!process.env.CI,
   retries: 0,

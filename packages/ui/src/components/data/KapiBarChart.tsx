@@ -5,6 +5,7 @@ import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import {
   KapiChartFrame,
+  chartSummary,
   useChartLabels,
   useChartTitleId,
   useChartView,
@@ -77,7 +78,7 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   ref?: Ref<HTMLDivElement>;
 };
 
-const valueAt = (series: KapiBarChartSeries, index: number): number => series.values[index] ?? 0;
+const seriesValueAt = (series: KapiBarChartSeries, index: number): number => series.values[index] ?? 0;
 
 /**
  * Gráfico de barras agrupadas.
@@ -119,12 +120,12 @@ export function KapiBarChart({
         `Se dibujan las primeras ${SERIES_SLOTS}; agrupá el resto en vez de perderlo.`
     );
   }
-  const all = shown.flatMap((s) => categories.map((_, i) => valueAt(s, i)));
+  const all = shown.flatMap((s) => categories.map((_, i) => seriesValueAt(s, i)));
   // Apilado el eje llega a la suma por categoría: con el mayor valor suelto, la pila más alta se
   // saldría del plot.
   const escala = stacked
     ? barStackTotals(
-        shown.map((s) => categories.map((_, i) => valueAt(s, i))),
+        shown.map((s) => categories.map((_, i) => seriesValueAt(s, i))),
         categories.length
       )
     : all;
@@ -133,9 +134,12 @@ export function KapiBarChart({
   // Apilado el default es no escribir ninguna: una etiqueta por segmento se pisa con la de arriba.
   const labelled = barValueLabelPredicate(all, values ?? (stacked ? "none" : "auto"));
 
-  const summary = `${stacked ? "Gráfico de barras apiladas" : "Gráfico de barras"}. ${text.summary
-    .replace("{series}", String(shown.length))
-    .replace("{categories}", String(categories.length))}`;
+  const summary = chartSummary(
+    stacked ? text.kindStackedBars : text.kindBars,
+    text,
+    shown.length,
+    categories.length
+  );
 
   return (
     <div
@@ -155,7 +159,7 @@ export function KapiBarChart({
         titleId={titleId}
         series={shown}
         categories={categories}
-        valueAt={(slot, i) => valueAt(shown[slot] as KapiBarChartSeries, i)}
+        valueAt={(slot, i) => seriesValueAt(shown[slot] as KapiBarChartSeries, i)}
         view={current}
         onViewChange={setView}
         text={text}
@@ -174,7 +178,7 @@ export function KapiBarChart({
               <div key={`${category}-${i}`} className="kapi-barchart__group">
                 <div className={`kapi-barchart__bars${stacked ? " kapi-barchart__bars--stacked" : ""}`}>
                   {shown.map((s, slot) => {
-                    const value = valueAt(s, i);
+                    const value = seriesValueAt(s, i);
                     return (
                       <KapiTooltip
                         key={s.id}
