@@ -73,3 +73,78 @@ for (const section of ["graficos", "graficos-partes"]) {
     }
   });
 }
+
+/**
+ * Lo que cada marca DICE que mide, contra lo que mide dibujada. Dos ejes, dos preguntas distintas.
+ *
+ * EL EJE DEL VALOR. `--kapi-chart-y` es la proporción que la barra declara —el dato ya escalado
+ * contra el eje— y la caja dibujada tiene que valer esa fracción del PLOT. Es la misma idea que
+ * la pila contra la suma de sus partes, generalizada a agrupadas, apiladas y acostadas.
+ *
+ * La referencia es el plot y no el padre, y la diferencia no es cosmética: en apilado el hueco ya
+ * viene dimensionado por el porcentaje y la barra es el 100% de él, así que medir contra el padre
+ * cuenta el dato DOS VECES. Con el padre como referencia esta aserción fallaba en gráficos sanos
+ * por 33 y 163px; contra el plot, el peor desvío en sano es 0,02px.
+ *
+ * EL EJE DEL GROSOR. El ancho de una barra vertical no es dato: es una constante de layout. Pero
+ * es justo donde esta familia se rompió TRES veces, siempre igual: `height: 100%` colgando de un
+ * padre de alto automático, que resuelve a casi nada. La marca queda con su largo correcto, su
+ * color y su tooltip, y una altura de 2px. Como el largo está bien, la aserción de proporción NO
+ * lo ve: hace falta mirar el otro eje.
+ *
+ * El umbral de 8px no es una corazonada. Medido: el grosor legítimo más chico es 16,8px (a 390px
+ * de ancho, cinco series) y 22px en escritorio; inyectando el defecto
+ * (`.kapi-barchart__slot { height: auto }` en acostadas) las barras pasan de 584x22 a 584x2.
+ * Ocho está al doble del defecto y a la mitad del mínimo legítimo.
+ *
+ * jsdom no puede ver ninguna de las dos: no hace layout, así que un porcentaje nunca resuelve.
+ */
+const GROSOR_MINIMO = 8;
+
+const medirMarcas = (page: import("@playwright/test").Page) =>
+  page.evaluate(() =>
+    [...document.querySelectorAll(".kapi-barchart__bar")].map((bar, i) => {
+      const acostada = !!bar.closest(".kapi-barchart--horizontal");
+      const plot = bar.closest(".kapi-barchart__bars")!.getBoundingClientRect();
+      const caja = bar.getBoundingClientRect();
+      const pct = parseFloat(getComputedStyle(bar).getPropertyValue("--kapi-chart-y"));
+      return {
+        i,
+        eje: acostada ? "ancho" : "alto",
+        pct,
+        dibujado: acostada ? caja.width : caja.height,
+        declarado: ((acostada ? plot.width : plot.height) * pct) / 100,
+        grosor: acostada ? caja.height : caja.width
+      };
+    })
+  );
+
+for (const section of ["graficos", "graficos-partes"]) {
+  test(`geometría · data/${section} · cada marca mide la proporción que declara`, async ({ page }) => {
+    await openRoute(page, { group: "data", section }, "light");
+    const marcas = await medirMarcas(page);
+
+    // Sin esto, un cambio de nombre de clase dejaría el test en verde sin medir nada.
+    expect(marcas.length, "no se encontró ninguna barra en la ruta").toBeGreaterThan(0);
+
+    for (const { i, eje, pct, dibujado, declarado, grosor } of marcas) {
+      // Una marca de valor cero sí mide cero en su eje de valor: no hay nada que comparar.
+      if (Number.isFinite(pct) && pct !== 0) {
+        expect(
+          Math.abs(dibujado - declarado),
+          `marca #${i}: declara ${pct.toFixed(1)}% del plot, o sea ${declarado.toFixed(1)}px de ` +
+            `${eje}, y se dibuja de ${dibujado.toFixed(1)}px. Una marca que no mide lo que declara ` +
+            `es el dato mal contado.`
+        ).toBeLessThanOrEqual(1);
+      }
+
+      expect(
+        grosor,
+        `marca #${i}: su grosor es ${grosor.toFixed(1)}px. El grosor de una barra no es dato, es ` +
+          `una constante de layout, así que una barra flaca es una caja colapsada: el largo queda ` +
+          `bien y la marca desaparece. Suele ser un \`height: 100%\` colgando de un padre de alto ` +
+          `automático.`
+      ).toBeGreaterThan(GROSOR_MINIMO);
+    }
+  });
+}
