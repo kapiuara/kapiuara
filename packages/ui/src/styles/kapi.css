@@ -710,6 +710,13 @@
     background-color: var(--kapi-primary);
     color: var(--kapi-primary-fg);
   }
+  /* `.kapi-link` se usa sobre `<button>` (migas, acciones de tabla), así que resetear
+     `background` y `border` no alcanza: el user-agent le pone además `padding: 1px 6px`. Medido
+     en las migas, 65px de ancho contra 53 con el padding en cero. Esos 6px invisibles de cada
+     lado descolocan el link respecto del texto alineado arriba o abajo —en la escala tipográfica
+     el renglón del link queda 6px adentro de la pila— y desbalancean el separador de las migas,
+     que queda a 9px de un ítem y a 3px del otro. En táctil el objetivo sigue siendo de 44px: lo
+     da `min-width`/`min-height` en touch.css, no el padding. */
   .kapi-link {
     font-weight: 700;
     font-size: var(--kapi-fs-xs);
@@ -717,6 +724,7 @@
     text-decoration: none;
     background: none;
     border: 0;
+    padding: 0;
   }
 
   /* ---------- Tabla simple ---------- */
