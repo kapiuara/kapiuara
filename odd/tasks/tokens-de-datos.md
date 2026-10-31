@@ -213,3 +213,47 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
   de accesibilidad, que recorre el DOM completo en los dos temas. Se acortaron los textos para
   ganar lugar y no alcanzó; la salida limpia es darle su propia ruta, y eso cuesta corridas de CI
   que hoy no sobran (1.800 de 2.000 minutos al 2026-10-29). Queda anotado para después del reset.
+- **L12 — L11 estaba bien visto y mal diagnosticado (2026-10-31).** L11 anotó que el gráfico
+  apilado no tenía baseline y propuso darle su propia ruta. Al ir a hacerlo apareció que el hueco
+  no era de esa tarjeta: era de **todas**. Las 86 baselines de escritorio medían exactamente
+  930x800 y las 14 de celular 390x844 —el alto del viewport, todas— porque `main.kapi-content`
+  tiene `overflow-y: auto` y la captura del elemento se corta en su caja visible. Medido: 36 de
+  las 78 rutas de escritorio escondían contenido (`data/graficos` el 72%, 2065 de 2865 px) y 9 de
+  14 en celular (`pantallas/docente` el 73%). Darle su ruta al apilado habría tapado un síntoma.
+  La salida fue `visual/captureContent.ts`, que scrollea y saca una foto por pantalla.
+  Segundo agujero del mismo día: el gate de celular pisaba sólo el `viewport` sobre
+  `devices["Desktop Chrome"]`, así que el puntero era fino y **`touch.css` entero nunca se
+  aplicaba**; `target-size` de axe venía midiendo tamaños de escritorio. Con `hasTouch` el sistema
+  de 44px aguanta (medido: `.kapi-tablefoot__btn` 28x28 sin él, 44x44 con él).
+  Lo que eso destapó, invisible hasta entonces: el apilado dibujaba **8px de más** (un `gap`
+  heredado que en `column-reverse` se suma al alto), o sea que no terminaba en el total de su
+  categoría. Lo fija `visual/chartGeometry.spec.ts`, que afirma que la pila mide lo que suman sus
+  segmentos. Hizo falta un archivo nuevo porque jsdom no hace layout y una baseline sólo avisa
+  cuando cambia: un defecto que nace con la imagen queda en verde para siempre.
+
+## Entrega — la cadena
+
+Estrategia `stacked-to-main`, cacheada arriba. La rama `feat/graficos-completos` acumuló 11
+commits y **3767 líneas de autor**, así que se cortó en 8 slices por frontera de commit. Cada PR
+apunta a la rama del anterior, de modo que GitHub muestra sólo su slice; al mergear uno, el
+siguiente se retarguetea a `main`.
+
+| PR | rama | commits | líneas |
+|----|------|---------|--------|
+| #125 | `fix/graficos-valor-en-barras` | 9458f86 | 201 |
+| #126 | `feat/graficos-linechart` | 24d51dc | 1203 · `size:exception` |
+| #127 | `refactor/graficos-custom-property` | 4d3b192 | 128 |
+| #128 | `feat/graficos-sparkline-apiladas` | daa6c47, 7f7ee04 | 634 · `size:exception` |
+| #129 | `fix/graficos-review-y-suite` | 94cc2d4, fe757ab | 151 |
+| #130 | `feat/graficos-heatmap-y-partes` | a82c6d4 | 1178 · `size:exception` |
+| #131 | `test/graficos-gate-visual` | 3136f51 | 165 |
+| #132 | `fix/graficos-defectos-del-gate` | f5a6ad1, 7a7c175 | 107 |
+
+Los tres que rebasan son un componente con su CSS, sus tests y su pantalla de demo: partirlos
+dejaría tests separados de lo que prueban. Van con `size:exception` y aceptación explícita.
+
+El intento de review nativo sobre la rama entera murió en `lens_context_budget_exceeded`
+(terminal, sin crear autoridad): 143 archivos y 3463 líneas no entran en el presupuesto de
+contexto del reviewer. Reducido el alcance, los cortes dan `medium` + `under_budget`, o sea que
+por la regla de entrada del contrato no corresponde review y la verificación por tier ya los
+cubrió. Cuando cada PR sea su propio candidato, el review entra donde corresponda.
