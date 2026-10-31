@@ -18,7 +18,13 @@ export const openRoute = async (page: Page, { group, section }: CatalogRoute, th
     localStorage.setItem("kapi:motion", "reduced");
   }, theme);
   await page.emulateMedia({ colorScheme: theme, reducedMotion: "reduce" });
-  await page.goto(`/#/${group}/${section}`);
+  // `domcontentloaded` y no el `load` por defecto, que es «terminaron TODOS los subrecursos».
+  // Esa espera no agrega ninguna garantía que las de abajo no den ya —tema aplicado, `main`
+  // montado, el texto de carga, `document.fonts.ready` y dos frames— y sí agrega una forma de
+  // colgarse: con `load`, la suite fallaba cada tantas corridas con tandas de `page.goto`
+  // expirando a los 30s, del tamaño de la cantidad de workers y repartidas por toda la corrida.
+  // El call log de esos fallos decía exactamente `waiting until "load"`.
+  await page.goto(`/#/${group}/${section}`, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".kapi")).toHaveAttribute("data-theme", theme);
   await page.locator("main.kapi-content").waitFor();
   const ready = READY_TEXT[`${group}/${section}`];
