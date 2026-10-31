@@ -5,7 +5,13 @@ import { KapiTooltip } from "../overlays/KapiTooltip";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { SERIES_SLOTS } from "../../hooks/themeDeriveLogic";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
-import { barHeight, barScale, barTickLabel } from "./barChartLogic";
+import {
+  barHeight,
+  barScale,
+  barTickLabel,
+  barValueLabelPredicate,
+  type KapiBarValueLabels
+} from "./barChartLogic";
 import "./KapiBarChart.css";
 
 /** Una serie del gráfico: un valor por categoría, en el mismo orden que `categories`. */
@@ -63,6 +69,13 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   title?: ReactNode;
   /** Pasos del eje vertical sobre el cero. @default 4 */
   tickCount?: number;
+  /**
+   * Qué barras llevan su valor escrito encima. `auto` las escribe todas mientras sean pocas y
+   * arriba de ahí sólo la más alta; `max` siempre sólo la más alta; `none` ninguna, y el número
+   * queda en el eje, el tooltip y la tabla. `all` las escribe todas: úsalo con muy pocas barras,
+   * porque una etiqueta al lado de cada marca deja de leerse. @default "auto"
+   */
+  values?: KapiBarValueLabels;
   /** Vista mostrada, si la controla el consumidor. */
   view?: KapiBarChartView;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
@@ -74,9 +87,6 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   /** Ref al contenedor. */
   ref?: Ref<HTMLDivElement>;
 };
-
-/** Con pocas series el valor va escrito sobre la barra; con muchas no entra y sólo va al tooltip. */
-const DIRECT_LABEL_MAX_SERIES = 2;
 
 const valueAt = (series: KapiBarChartSeries, index: number): number => series.values[index] ?? 0;
 
@@ -96,6 +106,7 @@ export function KapiBarChart({
   series,
   title,
   tickCount = 4,
+  values = "auto",
   view,
   defaultView = "chart",
   onViewChange,
@@ -127,7 +138,8 @@ export function KapiBarChart({
   const all = shown.flatMap((s) => categories.map((_, i) => valueAt(s, i)));
   const { max, ticks } = barScale(all, tickCount);
   const empty = shown.length === 0 || categories.length === 0;
-  const directLabels = shown.length <= DIRECT_LABEL_MAX_SERIES;
+  // `all` va serie por serie, así que el índice plano de una barra es slot * categorías + i.
+  const labelled = barValueLabelPredicate(all, values);
 
   const summary = text.summary
     .replace("{series}", String(shown.length))
@@ -246,7 +258,7 @@ export function KapiBarChart({
                               background: `var(--kapi-series-${slot + 1})`
                             }}
                           >
-                            {directLabels ? (
+                            {labelled(slot * categories.length + i) ? (
                               <span className="kapi-barchart__value">{barTickLabel(value)}</span>
                             ) : null}
                           </div>

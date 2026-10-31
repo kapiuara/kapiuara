@@ -5,8 +5,14 @@ export type {
   KapiBarChartLabels,
   KapiBarChartView
 } from "./KapiBarChart";
-export { barScale, barHeight, barTickLabel } from "./barChartLogic";
-export type { KapiBarScale } from "./barChartLogic";
+export {
+  barScale,
+  barHeight,
+  barTickLabel,
+  barValueLabelPredicate,
+  DIRECT_LABEL_MAX_BARS
+} from "./barChartLogic";
+export type { KapiBarScale, KapiBarValueLabels } from "./barChartLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export type {

@@ -134,14 +134,41 @@ describe("KapiBarChart", () => {
     expect(container.querySelectorAll(".kapi-barchart__group")).toHaveLength(2);
   });
 
-  it("escribe el valor sobre la barra con pocas series y lo deja al tooltip con muchas", () => {
+  it("escribe el valor en todas mientras sean pocas barras", () => {
+    // Una serie × 3 categorías = 3 barras: entran de sobra bajo el techo de 6.
     const { container } = render({ series: [DOS[0]!] });
-    expect(container.querySelectorAll(".kapi-barchart__value").length).toBeGreaterThan(0);
+    expect(container.querySelectorAll(".kapi-barchart__value")).toHaveLength(3);
+  });
 
-    const muchas = ["a", "b", "c"].map((id) => ({ id, label: id, values: [10, 20, 30] }));
-    const { container: c3 } = render({ series: muchas });
-    // Con tres series la etiqueta no entra sobre la barra: se cae al tooltip y no se dibuja.
-    expect(c3.querySelectorAll(".kapi-barchart__value")).toHaveLength(0);
+  it("pasando el techo escribe sólo la más alta, en vez de inundar el gráfico", () => {
+    // 2 series × 4 categorías = 8 barras. Una etiqueta al lado de cada marca no se lee.
+    const meses = ["Marzo", "Abril", "Mayo", "Junio"];
+    const dos = [
+      { id: "a", label: "A", values: [10, 20, 30, 40] },
+      { id: "b", label: "B", values: [5, 6, 7, 8] }
+    ];
+    const { container } = render({ categories: meses, series: dos });
+    const etiquetas = container.querySelectorAll(".kapi-barchart__value");
+    expect(etiquetas).toHaveLength(1);
+    expect(etiquetas[0]).toHaveTextContent("40");
+  });
+
+  it("respeta el modo que le pidan por encima del conteo", () => {
+    const meses = ["Marzo", "Abril", "Mayo", "Junio"];
+    const dos = [
+      { id: "a", label: "A", values: [10, 20, 30, 40] },
+      { id: "b", label: "B", values: [5, 6, 7, 8] }
+    ];
+    expect(
+      render({ categories: meses, series: dos, values: "all" }).container.querySelectorAll(
+        ".kapi-barchart__value"
+      )
+    ).toHaveLength(8);
+    expect(
+      render({ categories: meses, series: dos, values: "none" }).container.querySelectorAll(
+        ".kapi-barchart__value"
+      )
+    ).toHaveLength(0);
   });
 
   it("acepta className e id como cualquier componente del sistema", () => {

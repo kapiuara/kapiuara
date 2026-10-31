@@ -30,6 +30,10 @@ card, así que el color solo no alcanza para leer el gráfico: el selector de vi
 tabla trae los mismos datos. Es también el canal que recorre un lector de pantalla, porque el plot
 es `role="img"` con un resumen.
 
+**El valor no va en todas las barras.** Una etiqueta al lado de cada marca deja de leerse: funcionan
+porque son escasas. `values` controla cuáles llevan número — `auto` (default) las escribe todas
+mientras entren pocas y arriba de seis sólo la más alta, y están `all`, `max` y `none`.
+
 **El eje redondea para arriba y siempre arranca en cero.** Una barra que no arranca en cero miente
 sobre la razón entre barras, que es lo único para lo que sirve un gráfico de barras; por lo mismo un
 valor negativo se lee como cero en vez de inventar dirección hacia abajo.

@@ -167,10 +167,11 @@ const PUBLIC_RUNTIME_API = [
   "useUnsavedGuard",
   "useWheelZoom",
 
-  // Textos y valores por defecto (57)
+  // Textos y valores por defecto (58)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BAR_CHART_LABELS",
+  "DIRECT_LABEL_MAX_BARS",
   "DEFAULT_BREADCRUMB_LABELS",
   "DEFAULT_BULK_BAR_LABELS",
   "DEFAULT_CALENDAR_LABELS",
@@ -248,7 +249,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (182)
+  // Helpers y lógica pura (183)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -261,6 +262,7 @@ const PUBLIC_RUNTIME_API = [
   "barHeight",
   "barScale",
   "barTickLabel",
+  "barValueLabelPredicate",
   "bellTriggerLabel",
   "breadcrumbKinds",
   "bucketFor",
@@ -488,7 +490,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (365)
+  // Tipos y componentes con prefijo Kapi (366)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -523,6 +525,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBarChartProps",
   "KapiBarChartSeries",
   "KapiBarChartView",
+  "KapiBarValueLabels",
   "KapiBarScale",
   "KapiBeforeUnloadLike",
   "KapiBreadcrumbItem",
