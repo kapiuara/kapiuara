@@ -11,8 +11,13 @@ import {
 } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
-import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
-import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
+import { openOnZoneCross, shellZone } from "../../hooks/breakpointOpenLogic";
+import {
+  SHELL_MOBILE_QUERY,
+  SHELL_NARROW_QUERY,
+  matchesQuery,
+  useMediaQuery
+} from "../../hooks/useMediaQuery";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useReopenBus } from "./reopenBus";
 import {
@@ -125,7 +130,12 @@ export const KapiContextSlot = ({
   // Collapsing moves the panel toward its own edge; reopening points back to the content.
   const FoldIcon = right ? ChevronsRight : ChevronsLeft;
   const ReopenIcon = right ? ChevronsLeft : ChevronsRight;
-  const [inner, setInner] = useState<boolean>(() => defaultOpen ?? !matchesQuery(SHELL_MOBILE_QUERY));
+  // El estado inicial mira la query ANGOSTA, no la de celular. `openOnZoneCross` sólo actúa en el
+  // CRUCE de franja, así que al montar directamente en angosto no hay cruce y el panel se quedaba
+  // abierto comiéndose el ancho: medido a 834px, contenido en 484 en vez de 698. La query angosta
+  // cubre las dos franjas sin lugar, porque `(max-width: 768px)` está contenida en
+  // `(max-width: 1024px)`.
+  const [inner, setInner] = useState<boolean>(() => defaultOpen ?? !matchesQuery(SHELL_NARROW_QUERY));
   const isOpen = open ?? inner;
 
   const setOpen = useCallback(
@@ -136,20 +146,23 @@ export const KapiContextSlot = ({
     [open, onOpenChange]
   );
 
-  // Cruce del breakpoint móvil (rotar, redimensionar): móvil cierra el drawer; al volver a
-  // desktop se restaura el estado que tenía ahí. Este efecto va ANTES del que recuerda el
-  // estado de desktop, para leerlo antes de que se pise con el cerrado de móvil.
+  // Cruce de franja (rotar, redimensionar). Son TRES y no dos: móvil cierra el drawer, el
+  // escritorio angosto pliega el panel a su riel, y al llegar a una ventana ancha se restaura lo
+  // que el usuario tenía donde sí había lugar. El porqué del 1024 está en `SHELL_NARROW_QUERY`.
+  // Este efecto va ANTES del que recuerda el estado ancho, para leerlo antes de que se pise.
   const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
-  const wasMobile = useRef(mobile);
-  const lastDesktopOpen = useRef(mobile ? (defaultOpen ?? true) : isOpen);
+  const narrow = useMediaQuery(SHELL_NARROW_QUERY);
+  const zona = shellZone(mobile, narrow);
+  const zonaPrevia = useRef(zona);
+  const lastDesktopOpen = useRef(zona === "wide" ? isOpen : (defaultOpen ?? true));
   useEffect(() => {
-    const next = openOnBreakpointCross(wasMobile.current, mobile, lastDesktopOpen.current);
-    wasMobile.current = mobile;
+    const next = openOnZoneCross(zonaPrevia.current, zona, lastDesktopOpen.current);
+    zonaPrevia.current = zona;
     if (next !== null && next !== isOpen) setOpen(next);
-  }, [mobile, isOpen, setOpen]);
+  }, [zona, isOpen, setOpen]);
   useEffect(() => {
-    if (!mobile) lastDesktopOpen.current = isOpen;
-  }, [mobile, isOpen]);
+    if (zona === "wide") lastDesktopOpen.current = isOpen;
+  }, [zona, isOpen]);
 
   // Ancho: controlado o interno. `null` = intacto, rige el ancho base del CSS (`--kapi-ctxslot-w`).
   const [innerWidth, setInnerWidth] = useState<number | null>(defaultWidth ?? null);

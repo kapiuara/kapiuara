@@ -1,6 +1,6 @@
 import { act, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
-import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
+import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../../hooks/useMediaQuery";
 import { setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiContextSlot } from "./KapiContextSlot";
@@ -23,8 +23,9 @@ const flotante = () => document.querySelector(".kapi-ctxslot__reopen");
 const enCabecera = () => document.querySelector(".kapi-pageheader__reopen");
 const enCascara = () => document.querySelector(".kapi-content__reopen");
 
-const aCelular = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true }));
-const aEscritorio = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false }));
+const aCelular = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true }));
+const aEscritorio = () =>
+  act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: false }));
 
 const conCabecera = (
   <KapiShell panel={<KapiContextSlot title="Filtros">contenido del panel</KapiContextSlot>}>
