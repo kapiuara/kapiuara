@@ -1,3 +1,10 @@
+export { KapiEventCalendar, DEFAULT_EVENT_CALENDAR_LABELS } from "./KapiEventCalendar";
+export type {
+  KapiEventCalendarProps,
+  KapiEventCalendarLabels,
+  KapiEventCalendarView,
+  KapiCalendarEvent
+} from "./KapiEventCalendar";
 export { KapiHeatmap, DEFAULT_HEATMAP_LABELS } from "./KapiHeatmap";
 export type { KapiHeatmapProps, KapiHeatmapLabels } from "./KapiHeatmap";
 export { heatStep, heatMax, heatLegendRanges, SEQ_STEPS } from "./heatmapLogic";
