@@ -207,3 +207,9 @@ Rama `feat/tokens-de-datos`. Entrega: `stacked-to-main`. Runner: `pnpm check` (v
   Dato operativo que costó tres corridas descubrir: `run.sh --update` **sólo devuelve las baselines
   al repo si Playwright sale en 0**, así que una corrida con flake no actualiza nada y parece que
   el cambio no movió píxeles.
+- **L11 — Hueco de cobertura conocido en la pantalla de barras.** La captura del catálogo es la
+  PRIMERA pantalla de la ruta, así que de `data/graficos` entran la tarjeta agrupada entera y
+  apenas el encabezado de la apilada: **el gráfico apilado no tiene baseline**. Sí lo cubre el gate
+  de accesibilidad, que recorre el DOM completo en los dos temas. Se acortaron los textos para
+  ganar lugar y no alcanzó; la salida limpia es darle su propia ruta, y eso cuesta corridas de CI
+  que hoy no sobran (1.800 de 2.000 minutos al 2026-10-29). Queda anotado para después del reset.

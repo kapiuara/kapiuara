@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Agregado: `KapiSparkline` y barras apiladas
+
+```tsx
+<KapiStat label="Sesiones" value="1380" note={<KapiSparkline values={sesiones} />} />
+<KapiBarChart categories={SEDES} series={CARRERAS} stacked />
+```
+
+**El sparkline se nombra solo.** No tiene eje ni leyenda, así que su nombre accesible es lo único
+que un lector de pantalla recibe: se arma del dato («Tendencia: sube, de 820 a 1380») en vez de
+obligar a escribirlo, que es el camino seguro a que quede sin nombre. Se pisa con `aria-label`.
+Su eje llega al máximo **sin redondear**: no tiene ticks que alinear, y estirar hasta un número
+redondo sólo achataría la forma, que es lo único que tiene para decir.
+
+**Apilado es una prop, no otro componente**: los mismos datos, la misma API. El eje pasa a llegar
+a la **suma** de cada categoría —con el mayor valor suelto, la pila más alta se saldría del plot—
+y el valor deja de escribirse por defecto, porque una etiqueta por segmento se pisa con la de
+arriba y no hay forma de saber si entra sin medir.
+
 ### Agregado: `KapiLineChart`, para tendencia en el tiempo
 
 ```tsx
