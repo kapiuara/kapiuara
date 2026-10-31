@@ -75,10 +75,42 @@ export const captureContent = async (
   const main = page.locator("main.kapi-content");
   const foto = target === "page" ? page : main;
 
-  const { ch, sh } = await main.evaluate((el) => ({
+  let { ch, sh } = await main.evaluate((el) => ({
     ch: el.clientHeight,
     sh: el.scrollHeight
   }));
+
+  // Un desborde chico se traga agrandando la ventana, no sacando otra foto.
+  //
+  // Sin esto, una ruta de 815px sobre un viewport de 800 emite una segunda pantalla ENTERA para
+  // enseñar 15px nuevos, y esos 15px suelen ser el padding de abajo. Medido: `data/tabla-tools`
+  // desborda 15px, `estructura/panel-group` 17 y `chat/thread` 22; sus tres «segundas pantallas»
+  // eran casi la copia de la primera. Peor, el conteo vive al borde: un cambio de CSS que mueva
+  // la página un par de píxeles hace aparecer o desaparecer un archivo de baseline, y un set que
+  // cambia de tamaño solo es ruido que termina en que nadie lo mira.
+  //
+  // Agrandar la ventana es exactamente lo que este helper NO hace para rutas largas, porque
+  // deforma los componentes atados al alto (`max-height: 86dvh`) hasta una forma que nadie ve
+  // —medido: `inputs/busqueda-facetada` pasaba de 2297 a 3917px—. Acotado al 10% del viewport ese
+  // argumento no corre: 80px de más sobre 800 no cambian una silueta, y a cambio la ruta entra
+  // entera en una sola foto.
+  //
+  // Va en bucle acotado porque una ventana más alta puede agrandar también el contenido: medido
+  // en `data/tabla-tools`, crecer 15px dejaba 8 de resto, porque sus filas se reparten el alto
+  // disponible. `chat/thread`, en cambio, cierra en un solo paso. Tres intentos alcanzan para los
+  // dos, y el presupuesto es del crecimiento TOTAL, no por paso: así la cota del 10% sigue siendo
+  // la que se prometió arriba y una página cuyo contenido crece a la par de la ventana se queda
+  // sin presupuesto en vez de estirarse sin fin.
+  const TOPE = Math.round(ch * 0.1);
+  let crecido = 0;
+  for (let intento = 0; intento < 3 && sh > ch && sh - ch + crecido <= TOPE; intento += 1) {
+    const paso = sh - ch;
+    const vp = page.viewportSize()!;
+    await page.setViewportSize({ width: vp.width, height: vp.height + paso });
+    await asentar(page);
+    crecido += paso;
+    ({ ch, sh } = await main.evaluate((el) => ({ ch: el.clientHeight, sh: el.scrollHeight })));
+  }
 
   const cuantas = Math.min(Math.max(1, Math.ceil(sh / ch)), MAX_PANTALLAS);
   if (cuantas === MAX_PANTALLAS && sh > MAX_PANTALLAS * ch) {

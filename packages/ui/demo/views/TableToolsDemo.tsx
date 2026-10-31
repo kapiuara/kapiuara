@@ -55,9 +55,15 @@ const makeRows = (n: number): Persona[] =>
       ingreso: `${2018 + (i % 8)}-0${1 + (i % 9)}-15`,
       email: `${nombre.toLowerCase().replace(/[^a-z]+/g, ".")}@ucu.edu.uy`,
       telefono: `09${(1000000 + i * 4231) % 10000000}`,
-      observaciones: "Trámite en curso; documentación pendiente de revisión por Bedelía."
+      observaciones: OBSERVACIONES[i % OBSERVACIONES.length] ?? ""
     };
   });
+
+/* Cortas a propósito. Con una frase larga, esta columna —que es `flex` y cae a su `minWidth` de
+   160px cuando la tabla no entra— envolvía en cinco renglones y estiraba la fila a 134px para
+   mostrar una sola línea de texto. Peor: a 842px de ancho la columna queda FUERA DE CUADRO, así
+   que se veían filas tres veces más altas de lo necesario sin nada visible que lo explicara. */
+const OBSERVACIONES = ["Pendiente de Bedelía", "Al día", "Falta analítico", "En revisión", "Legajo completo"];
 
 const COLUMNS: KapiTableColumn<Persona>[] = [
   { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true, hideable: false },
