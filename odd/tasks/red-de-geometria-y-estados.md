@@ -42,9 +42,9 @@ los defectos conocidos deja invisible lo que la red todavía no caza.
 | ID | Specs | Ruta | Estado | Evidencia |
 |----|-------|------|--------|-----------|
 | T1 | S2, S5 | inline | hecho | RED inyectado: grosor 2.0px en 6 marcas. 303/303 |
-| T2 | S1, S5 | inline | pendiente | — |
-| T3 | S3 | inline | pendiente | — |
-| T4 | S4 | inline | pendiente | — |
+| T2 | S1, S5 | inline | hecho | 16 baselines de estado, 311/311 |
+| T3 | S3 | inline | parcial | ejes y canaleta hechos; botón `»` y sombra, abiertos |
+| T4 | S4 | inline | hecho | ayuda, panel y fixture de tabla |
 
 T1 · Invariantes geométricas de toda la librería. Dos candidatas, las dos salidas de defectos
 reales de esta semana: (a) texto recortado por su caja SIN puntos suspensivos —caza
@@ -79,3 +79,31 @@ contaba el dato dos veces. Contra el plot, el peor desvío en sano es 0,02px.
 Quedaron dos invariantes complementarias y ninguna ve lo de la otra: con el defecto inyectado la
 proporción PASA (el largo estaba bien) y el grosor falla en 6 marcas. Umbral de grosor 8px, con
 16,8px de mínimo legítimo medido a 390px.
+
+L4 — T2, T3 y T4. Dos reclasificaciones y un hallazgo nuevo.
+
+(a) La canaleta de `KapiPanelGroup` NO era de la librería: cada grupo es una instancia aparte y el
+componente no conoce a sus hermanos, así que el borde dentado venía de que el demo no le pasaba
+`icon` al tercero. Arreglo en el demo.
+
+(b) Al revés, apareció uno de librería que yo había puesto en la lista del demo: `.kapi-help`
+pesaba 700 y no declaraba color, así que la ayuda de CUALQUIER campo salía más oscura y más gruesa
+que la etiqueta que explica. Medido en `config/apariencia`: (52,47,74) contra (74,71,102).
+
+(c) La cobertura de estados destapó, antes de sacar una sola foto, que no hay regla de foco
+genérica: `.kapi-btn` sólo tenía anillo propio dentro del pie del tour y en el resto caía al del
+navegador (`rgb(16,16,16) auto 1px`, invisible en oscuro). Y que `.kapi-tab`, `.kapi-seg__btn`,
+`.kapi-rail__item` y `.kapi-link` no tenían NINGUNA regla de hover.
+
+Tres errores míos en el camino, anotados para no repetirlos: escribí la regla de foco como
+`:where(.kapi) :where(...)` sin ver que `kapi.css` usa anidado nativo, así que pedía un `.kapi`
+dentro de otro; mi grep `\.kapi-tab[^ ]*:hover` matcheaba `.kapi-tablefoot__btn` porque es
+prefijo; y medí tres veces contra un dev server que venía de antes del cambio de rama y servía
+280KB de CSS sin una sola de mis reglas.
+
+QUEDAN ABIERTOS, los dos por costo o por ser decisión de producto:
+- El botón `»` de reabrir el drawer. Opciones: reservarle 48px de ancho en 390 (caro), moverlo
+  abajo (choca con el sistema de FAB), o meterlo en la cabecera plegable (estructural).
+- La sombra derecha de la tabla. Camino elegido si se hace: `mask-image` que desvanece los
+  últimos 24px cuando desborda, con una clase que el componente calcula en su `onScroll`. Cero DOM
+  nuevo, así no se rompen selectores como `.kapi-table-shell--fill > .kapi-tablewrap`.
