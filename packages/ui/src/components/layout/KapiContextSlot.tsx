@@ -14,6 +14,7 @@ import "../navigation/navigation.css";
 import { openOnBreakpointCross } from "../../hooks/breakpointOpenLogic";
 import { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { useReopenBus } from "./reopenBus";
 import {
   DEFAULT_CTXPANEL_MAX_WIDTH,
   DEFAULT_CTXPANEL_MIN_WIDTH,
@@ -192,6 +193,34 @@ export const KapiContextSlot = ({
 
   const mini = resolveMini({ collapsedMode, open: isOpen, mobile });
   const gone = resolveGone({ collapsedMode, open: isOpen, mobile });
+
+  /*
+   * En celular, el botón de reabrir se lo cede a la cabecera de la página si hay alguna.
+   *
+   * Un botón `position: fixed` sobre un contenedor que scrollea no reserva lugar: despeja la
+   * primera pantalla con el `padding-top` del contenido y después el texto le pasa POR DEBAJO.
+   * Dentro de la cabecera es un elemento del flujo, así que no tapa nada nunca, y la cabecera es
+   * pegajosa, así que sigue alcanzable mientras se scrollea. El porqué largo está en `reopenBus`.
+   *
+   * Se depende de `publish` y no del bus entero a propósito: el objeto del bus cambia de identidad
+   * cada vez que se publica algo, así que depender de él haría que este efecto se volviera a
+   * disparar con cada publicación —un bucle—. `publish` es el `setState` de la cáscara y es
+   * estable.
+   */
+  const bus = useReopenBus();
+  const publish = bus?.publish;
+  // Con bus, en celular lo dibuja siempre otro: la cabecera si hay, si no la cáscara.
+  const cedido = !!bus && mobile;
+  const expand = useCallback(() => setOpen(true), [setOpen]);
+  useEffect(() => {
+    if (!publish) return undefined;
+    if (!mobile || isOpen || gone) {
+      publish(null);
+      return undefined;
+    }
+    publish({ expand, label: tx.expand, side: right ? "right" : "left" });
+    return () => publish(null);
+  }, [publish, mobile, isOpen, gone, expand, tx.expand, right]);
   const miniState = useMemo<KapiPanelMiniState>(
     () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "left" : "right" }),
     [mini, setOpen, right]
@@ -255,11 +284,13 @@ export const KapiContextSlot = ({
             <KapiPanelMiniContext.Provider value={miniState}>{children}</KapiPanelMiniContext.Provider>
           </aside>
         </div>
-        {!gone && (
+        {/* Sin cabecera que lo aloje sigue saliendo acá, que es la degradación correcta: más vale
+            un botón que tapa que ningún modo de reabrir el panel. */}
+        {!gone && !cedido && (
           <button
             type="button"
             className="kapi-paneltoggle kapi-ctxslot__reopen"
-            onClick={() => setOpen(true)}
+            onClick={expand}
             aria-label={tx.expand}
           >
             <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
