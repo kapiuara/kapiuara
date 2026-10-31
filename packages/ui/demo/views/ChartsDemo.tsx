@@ -64,13 +64,25 @@ export const ChartsDemo = () => (
     title="Gráficos"
     subtitle="Barras agrupadas sobre la paleta de datos, con la vista de tabla incorporada."
   >
-    <DemoCard title="Dos series, con el valor sobre la barra">
+    <DemoCard title="Dos series: el valor va sólo en la más alta">
       <p className="kapi-muted chd-note">
-        Con pocas series el valor va escrito encima; el selector de arriba pasa a la tabla con los mismos
-        datos. La tabla no es un extra: tres slots de la paleta clara quedan abajo de 3:1 contra la card, así
-        que el color solo no alcanza para leer el gráfico.
+        Son ocho barras, y una etiqueta al lado de cada marca deja de leerse: las etiquetas directas funcionan{" "}
+        <b>porque</b> son escasas. Se escribe la que cuenta la historia y el resto queda en el eje, el tooltip
+        y la tabla. El selector de arriba pasa a la tabla con los mismos datos, y eso no es un extra: tres
+        slots de la paleta clara quedan abajo de 3:1 contra la card, así que el color solo no alcanza para
+        leer el gráfico.
       </p>
       <KapiBarChart title="Movimiento del semestre" categories={MESES} series={DOS} />
+    </DemoCard>
+
+    <DemoCard title="Con pocas barras se escriben todas">
+      <p className="kapi-muted chd-note">
+        Hasta seis barras entran de un vistazo, así que <code className="kapi-code">auto</code> las escribe
+        todas. El modo se fuerza con <code className="kapi-code">values</code>:{" "}
+        <code className="kapi-code">all</code>, <code className="kapi-code">max</code> o{" "}
+        <code className="kapi-code">none</code>.
+      </p>
+      <KapiBarChart title="Egresados por sede" categories={SEDES} series={[CINCO[0]!]} />
     </DemoCard>
 
     <DemoCard title="Una sola serie, sin leyenda">
@@ -80,9 +92,8 @@ export const ChartsDemo = () => (
 
     <DemoCard title="Cinco series, con leyenda">
       <p className="kapi-muted chd-note">
-        Pasando de dos series el valor sobre la barra no entra, así que queda en el tooltip y la leyenda pasa
-        a ser obligatoria. El orden de los colores es fijo: la serie N toma siempre el slot N, así filtrar
-        series no repinta a las que quedan.
+        Con cinco series la leyenda pasa a ser obligatoria: el color solo ya no dice cuál es cuál. El orden es
+        fijo, la serie N toma siempre el slot N, así filtrar series no repinta a las que quedan.
       </p>
       <KapiBarChart title="Inscriptos por carrera y sede" categories={SEDES} series={CINCO} />
     </DemoCard>
