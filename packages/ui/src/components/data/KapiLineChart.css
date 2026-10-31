@@ -167,6 +167,14 @@
   .kapi-linechart__cat:last-child {
     transform: translateX(50%);
   }
+  /* Con UNA categoría el mismo nodo es `:first-child` y `:last-child`: las dos reglas de arriba
+     se pisan, gana la última, y `space-between` con un solo ítem lo deja en el borde izquierdo.
+     La etiqueta terminaba a 367px de su propio punto, que va centrado, señalando lienzo vacío.
+     `margin: auto` lo centra sin pelearle a `space-between`. */
+  .kapi-linechart__cat:only-child {
+    margin: 0 auto;
+    transform: none;
+  }
 
   .kapi-linechart__tablewrap {
     overflow-x: auto;

@@ -121,6 +121,13 @@
   .kapi-barchart__bars--stacked {
     flex-direction: column-reverse;
     justify-content: flex-start;
+    /* `gap: 0` NO es redundante: el `gap: 2px` de `.kapi-barchart__bars` existe para separar
+       barras VECINAS, que en agrupado es horizontal. Acá la dirección es `column-reverse`, así
+       que ese mismo gap pasa a ser vertical y se SUMA al alto de la pila: 2px por juntura, 8px
+       con cinco series. Medido en `data/graficos`, «Inscriptos por sede»: Montevideo suma 1550
+       sobre un eje de 2k en un plot de 202px, o sea 157px, y se estaba dibujando de 165.
+       El hueco entre segmentos lo da el `border-bottom` de abajo, que va por DENTRO. */
+    gap: 0;
   }
   /* Apilado el alto va en la COLUMNA: el porcentaje del segmento tiene que resolver contra el
      plot entero, no contra sí mismo. Es la misma variable que agrupado usa en la barra. */
