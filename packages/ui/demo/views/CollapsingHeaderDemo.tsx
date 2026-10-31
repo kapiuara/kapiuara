@@ -27,8 +27,8 @@ export function CollapsingHeaderDemo() {
         <KapiPageHeader
           title="Instalaciones I"
           chip={<KapiBadge variant="warning">Devuelto para corregir</KapiBadge>}
-          subtitle="ACTA-2026-000352"
-          meta="Última actualización: 15/10/2026 · Facultad de Ingeniería"
+          subtitle="PLANILLA-2026-000352"
+          meta="Última actualización: 15/10/2026 · División de Tecnología"
           scrollRoot={frame}
         />
         <div style={{ padding: "8px 24px 24px" }}>

@@ -37,10 +37,10 @@ type Enrollment = {
 };
 
 const ROWS: Enrollment[] = [
-  { id: 1, student: "Ana Pérez", program: "Medicina", status: "Activa", amount: "$ 42.000" },
+  { id: 1, student: "Ana Pérez", program: "Operaciones", status: "Activa", amount: "$ 42.000" },
   { id: 2, student: "Bruno Díaz", program: "Arquitectura", status: "Pendiente", amount: "$ 38.500" },
-  { id: 3, student: "Carla Gómez", program: "Derecho", status: "Activa", amount: "$ 35.200" },
-  { id: 4, student: "Diego Ruiz", program: "Ingeniería", status: "Baja", amount: "$ 0" }
+  { id: 3, student: "Carla Gómez", program: "Legales", status: "Activa", amount: "$ 35.200" },
+  { id: 4, student: "Diego Ruiz", program: "Tecnología", status: "Baja", amount: "$ 0" }
 ];
 
 const COARSE_POINTER_QUERY = "(pointer: coarse)";
@@ -48,8 +48,8 @@ const COARSE_POINTER_QUERY = "(pointer: coarse)";
 const STATUS_VARIANT = { Activa: "success", Pendiente: "warning", Baja: "danger" } as const;
 
 const COLUMNS: KapiTableColumn<Enrollment>[] = [
-  { key: "student", label: "Alumno", flex: true },
-  { key: "program", label: "Carrera", width: 160 },
+  { key: "student", label: "Participante", flex: true },
+  { key: "program", label: "Especialidad", width: 160 },
   {
     key: "status",
     label: "Estado",
@@ -73,7 +73,7 @@ export const ResponsiveDemo = () => {
   const [width, setWidth] = useState<WidthKey>("mobile");
   const windowIsMobile = useMediaQuery(SHELL_MOBILE_QUERY);
   const coarsePointer = useMediaQuery(COARSE_POINTER_QUERY);
-  const [tags, setTags] = useState(["Medicina", "Derecho", "Arquitectura"]);
+  const [tags, setTags] = useState(["Operaciones", "Legales", "Arquitectura"]);
   const [notify, setNotify] = useState(true);
   const current = WIDTHS.find((w) => w.key === width) ?? WIDTHS[0];
 
@@ -117,10 +117,10 @@ export const ResponsiveDemo = () => {
                 </header>
 
                 <KapiGrid className="rd-stats">
-                  <KapiStat label="Matriculados" value="1.248" note="+4,2% vs. 2026" tone="success" />
+                  <KapiStat label="Inscriptos" value="1.248" note="+4,2% vs. 2026" tone="success" />
                   <KapiStat label="Pendientes" value="86" note="Falta documentación" tone="warning" />
                   <KapiStat label="Bajas" value="12" note="Últimos 30 días" tone="danger" />
-                  <KapiStat label="Cuota media" value="$ 38.900" note="Todas las carreras" />
+                  <KapiStat label="Cuota media" value="$ 38.900" note="Todas las especialidades" />
                 </KapiGrid>
 
                 <div className="rd-data">
@@ -183,11 +183,11 @@ export const ResponsiveDemo = () => {
                   }
                 />
                 <KapiGrid responsive cols={4}>
-                  {["Medicina", "Derecho", "Arquitectura", "Ingeniería"].map((carrera) => (
+                  {["Operaciones", "Legales", "Arquitectura", "Tecnología"].map((especialidad) => (
                     <KapiCard
-                      key={carrera}
+                      key={especialidad}
                       responsive
-                      title={carrera}
+                      title={especialidad}
                       actions={<KapiBadge variant="success">Abierta</KapiBadge>}
                       footer={
                         <>

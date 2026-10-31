@@ -215,7 +215,7 @@ const SideDemo = () => {
 type Arancel = { id: number; concepto: string; detalle: string; monto: number };
 
 const ARANCELES: Arancel[] = [
-  { id: 1, concepto: "Matrícula 2026", detalle: "Pago único anual", monto: 18500 },
+  { id: 1, concepto: "Cuota 2026", detalle: "Pago único anual", monto: 18500 },
   { id: 2, concepto: "Cuota 1 de 10", detalle: "Vence el 10/03", monto: 14200 },
   { id: 3, concepto: "Cuota 2 de 10", detalle: "Vence el 10/04", monto: 14200 },
   { id: 4, concepto: "Seguro estudiantil", detalle: "Cobertura anual", monto: 2350 },

@@ -30,7 +30,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
     items: filtradas.map((p) => ({
       id: p.id,
       label: p.nombre,
-      detail: p.carrera === "—" ? p.sede : p.carrera,
+      detail: p.especialidad === "—" ? p.sede : p.especialidad,
       initials: p.ini
     }))
   };
@@ -71,7 +71,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
   );
 };
 
-/** Panel contextual del detalle: sigue siendo la navegación de "Personas" (la carrera vive en el cuerpo). */
+/** Panel contextual del detalle: sigue siendo la navegación de "Personas" (la especialidad vive en el cuerpo). */
 export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
   const recientes: KapiContextPanelSection = {
     id: "recientes",
@@ -79,7 +79,7 @@ export const DetailPanel = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) =
     items: PERSONAS.slice(0, 4).map((p) => ({
       id: p.id,
       label: p.nombre,
-      detail: p.carrera === "—" ? p.sede : p.carrera,
+      detail: p.especialidad === "—" ? p.sede : p.especialidad,
       initials: p.ini
     }))
   };

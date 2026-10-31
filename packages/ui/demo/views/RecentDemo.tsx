@@ -5,7 +5,7 @@ import { DemoPage } from "./DemoPage";
 
 const ENTITIES = [
   { id: "tr-101", label: "Trámite 101 · Equivalencias" },
-  { id: "tr-102", label: "Trámite 102 · Pase de carrera" },
+  { id: "tr-102", label: "Trámite 102 · Pase de especialidad" },
   { id: "pe-201", label: "Persona 201 · Ana Pérez" },
   { id: "pe-202", label: "Persona 202 · Bruno Díaz" }
 ];

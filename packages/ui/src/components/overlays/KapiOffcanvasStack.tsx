@@ -65,9 +65,9 @@ const reducer = (state: readonly Entry[], action: Action) => panelsReducer(state
  *
  * const stack = useKapiOffcanvasStack();
  * stack.push({
- *   title: "Alumno",
+ *   title: "Ficha",
  *   content: ({ push }) => (
- *     <KapiButton onClick={() => push({ title: "Notas", width: 420, content: <Notas /> })}>Ver notas</KapiButton>
+ *     <KapiButton onClick={() => push({ title: "Detalle", width: 420, content: <Detalle /> })}>Ver detalle</KapiButton>
  *   )
  * });
  * ```

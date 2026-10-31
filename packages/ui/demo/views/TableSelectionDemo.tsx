@@ -11,7 +11,7 @@ import { DemoPage } from "./DemoPage";
 
 type Person = { id: number; name: string; career: string; year: number };
 
-const CAREERS = ["Arquitectura", "Derecho", "Medicina", "Contador Público", "Psicología"];
+const CAREERS = ["Arquitectura", "Legales", "Operaciones", "Administración", "Atención"];
 const NAMES = [
   "Ana Pérez",
   "Bruno Silva",
@@ -39,13 +39,13 @@ const ROWS: Person[] = NAMES.map((name, i) => ({
 
 const COLUMNS: KapiTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
-  { key: "career", label: "Carrera", width: 180 },
+  { key: "career", label: "Especialidad", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
 ];
 
 /** Condiciones del menú de la cabecera: tildan, entre las filas que recibe la tabla, las que las cumplen. */
 const PRESETS: KapiTableSelectionPreset<Person>[] = [
-  { id: "derecho", label: "Derecho", match: (p) => p.career === "Derecho" },
+  { id: "derecho", label: "Legales", match: (p) => p.career === "Legales" },
   { id: "primero", label: "Primer año", match: (p) => p.year === 1 },
   { id: "sin-coincidencias", label: "Sexto año", match: (p) => p.year === 6 }
 ];

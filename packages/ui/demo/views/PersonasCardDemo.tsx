@@ -12,21 +12,21 @@ import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/Kapi
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-type Estado = "Activo" | "Egresado" | "Suspendido" | "Baja";
+type Estado = "Activo" | "Finalizado" | "Suspendido" | "Baja";
 
 type Persona = {
   id: number;
   nombre: string;
   dni: string;
   perspectivas: string[];
-  carreras: string[];
+  especialidades: string[];
   sede: string;
   estado: Estado;
 };
 
 const ESTADO_VARIANT: Record<Estado, KapiBadgeVariant> = {
   Activo: "success",
-  Egresado: "info",
+  Finalizado: "info",
   Suspendido: "warning",
   Baja: "danger"
 };
@@ -44,19 +44,24 @@ const NOMBRES = [
   "Julián Mora",
   "Lucía Ferreira"
 ];
-const CARRERAS = ["Medicina", "Arquitectura", "Derecho", "Ingeniería", "Psicología"];
+const ESPECIALIDADES = ["Operaciones", "Arquitectura", "Legales", "Tecnología", "Atención"];
 const SEDES = ["Montevideo", "Salto", "Maldonado", "Rivera"];
-const ESTADOS: Estado[] = ["Activo", "Activo", "Egresado", "Suspendido", "Activo", "Baja"];
-const PERSPECTIVAS = [["Alumno"], ["Alumno", "Agente"], ["Agente"], ["Alumno", "Agente", "Docente"]];
+const ESTADOS: Estado[] = ["Activo", "Activo", "Finalizado", "Suspendido", "Activo", "Baja"];
+const PERSPECTIVAS = [
+  ["Participante"],
+  ["Participante", "Agente"],
+  ["Agente"],
+  ["Participante", "Agente", "Responsable"]
+];
 
 const PERSONAS: Persona[] = Array.from({ length: 22 }, (_, i) => ({
   id: i + 1,
   nombre: `${NOMBRES[i % NOMBRES.length] ?? ""}${i >= NOMBRES.length ? " Jr." : ""}`,
   dni: `${(3_000_000 + i * 187_341).toLocaleString("es-UY").replace(/,/g, ".")}-${i % 10}`,
   perspectivas: PERSPECTIVAS[i % PERSPECTIVAS.length] ?? [],
-  carreras: Array.from(
+  especialidades: Array.from(
     { length: 1 + (i % 3 === 0 ? 1 : 0) },
-    (_, k) => CARRERAS[(i + k) % CARRERAS.length] ?? ""
+    (_, k) => ESPECIALIDADES[(i + k) % ESPECIALIDADES.length] ?? ""
   ),
   sede: SEDES[i % SEDES.length] ?? "",
   estado: ESTADOS[i % ESTADOS.length] ?? "Activo"
@@ -66,7 +71,7 @@ const VARIANTS: KapiBadgeVariant[] = ["neutral", "primary", "success", "info", "
 const COLORS: KapiAvatarColor[] = ["auto", ...VARIANTS];
 
 /** Primera perspectiva con su variante; el resto se resume en un "+N". */
-const perspectivaVariant = (p: string): KapiBadgeVariant => (p === "Alumno" ? "neutral" : "info");
+const perspectivaVariant = (p: string): KapiBadgeVariant => (p === "Participante" ? "neutral" : "info");
 
 const TABS: KapiTabItem[] = [
   { id: "listado", label: "Listado" },
@@ -122,14 +127,14 @@ export const PersonasCardDemo = () => {
       )
     },
     {
-      key: "carreras",
-      label: "Carrera",
+      key: "especialidades",
+      label: "Especialidad",
       flex: true,
       width: 180,
       render: (r) => (
         <CellRow>
-          <span>{r.carreras[0]}</span>
-          {r.carreras.length > 1 && <KapiBadge size="sm">+{r.carreras.length - 1}</KapiBadge>}
+          <span>{r.especialidades[0]}</span>
+          {r.especialidades.length > 1 && <KapiBadge size="sm">+{r.especialidades.length - 1}</KapiBadge>}
         </CellRow>
       )
     },

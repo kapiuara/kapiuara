@@ -22,12 +22,12 @@ import {
   type KapiWizardStep
 } from "@kapiuara/ui";
 import {
-  CARRERAS,
+  ESPECIALIDADES,
   DOCUMENTACION,
   documentoDisponible,
   MODALIDADES,
-  getCarrera,
-  matricula,
+  getEspecialidad,
+  cuota,
   type Modalidad
 } from "../mock/inscripcion";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
@@ -39,7 +39,7 @@ type Form = {
   nombre: string;
   apellido: string;
   email: string;
-  carrera: string;
+  especialidad: string;
   sede: string;
   modalidad: Modalidad;
   turno: string;
@@ -56,7 +56,7 @@ const VACIO: Form = {
   nombre: "",
   apellido: "",
   email: "",
-  carrera: "",
+  especialidad: "",
   sede: "",
   modalidad: "Presencial",
   turno: "",
@@ -70,7 +70,7 @@ const VACIO: Form = {
 const moneda = (n: number): string =>
   n.toLocaleString("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 });
 
-/** Pantalla de inscripción de un aspirante: un formulario largo partido en pasos. */
+/** Pantalla de inscripción de un solicitante: un formulario largo partido en pasos. */
 export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
   const [form, setForm] = useState<Form>(VACIO);
   const [errores, setErrores] = useState<Record<string, string>>({});
@@ -82,12 +82,12 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
     setErrores((e) => (e[key] ? { ...e, [key]: "" } : e));
   };
 
-  const carrera = getCarrera(form.carrera);
+  const especialidad = getEspecialidad(form.especialidad);
   const sucia = useMemo(() => JSON.stringify(form) !== JSON.stringify(VACIO), [form]);
 
   /* La validación vive acá y no en el wizard: `validate` sólo dice sí o no, así que el paso
      guarda sus propios mensajes antes de devolver false. Sin eso el botón no haría nada y el
-     aspirante no sabría por qué. */
+     solicitante no sabría por qué. */
   /* Asíncrono a propósito: lo local se chequea acá mismo, pero "¿este documento ya está
      inscripto?" sólo lo sabe el servidor. Mientras espera, el wizard deja los botones ocupados. */
   const validarIdentidad = async (): Promise<boolean> => {
@@ -113,9 +113,9 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
     return true;
   };
 
-  const validarCarrera = (): boolean => {
+  const validarEspecialidad = (): boolean => {
     const e: Record<string, string> = {};
-    if (!form.carrera) e.carrera = "Elegí una carrera.";
+    if (!form.especialidad) e.especialidad = "Elegí una especialidad.";
     if (!form.sede) e.sede = "Elegí una sede.";
     if (!form.turno) e.turno = "Elegí un turno.";
     setErrores(e);
@@ -177,42 +177,42 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       )
     },
     {
-      title: "Carrera",
+      title: "Especialidad",
       desc: "Qué va a estudiar",
-      validate: validarCarrera,
+      validate: validarEspecialidad,
       content: (
         <div className="kapi-stack">
           <KapiGrid min={240}>
-            <KapiField label="Carrera" {...campo("carrera")}>
+            <KapiField label="Especialidad" {...campo("especialidad")}>
               <KapiSelect
-                value={form.carrera || null}
+                value={form.especialidad || null}
                 onChange={(v) => {
-                  set("carrera", v ?? "");
+                  set("especialidad", v ?? "");
                   set("sede", "");
                   set("turno", "");
                 }}
-                options={CARRERAS.map((c) => ({ value: c.id, label: c.nombre }))}
-                placeholder="Elegí una carrera…"
+                options={ESPECIALIDADES.map((c) => ({ value: c.id, label: c.nombre }))}
+                placeholder="Elegí una especialidad…"
               />
             </KapiField>
             <KapiField
               label="Sede"
-              help={carrera ? undefined : "Primero elegí la carrera."}
+              help={especialidad ? undefined : "Primero elegí la especialidad."}
               {...campo("sede")}
             >
               <KapiSelect
                 value={form.sede || null}
                 onChange={(v) => set("sede", v ?? "")}
-                options={(carrera?.sedes ?? []).map((s) => ({ value: s, label: s }))}
-                disabled={!carrera}
+                options={(especialidad?.sedes ?? []).map((s) => ({ value: s, label: s }))}
+                disabled={!especialidad}
               />
             </KapiField>
             <KapiField label="Turno" {...campo("turno")}>
               <KapiSelect
                 value={form.turno || null}
                 onChange={(v) => set("turno", v ?? "")}
-                options={(carrera?.turnos ?? []).map((t) => ({ value: t, label: t }))}
-                disabled={!carrera}
+                options={(especialidad?.turnos ?? []).map((t) => ({ value: t, label: t }))}
+                disabled={!especialidad}
               />
             </KapiField>
           </KapiGrid>
@@ -232,9 +232,9 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             </KapiCluster>
           </fieldset>
 
-          {carrera && (
-            <KapiAlert variant="info" title={`Arancel de ${carrera.nombre}`}>
-              {moneda(carrera.arancel)} por mes · matrícula {moneda(matricula(carrera))}.
+          {especialidad && (
+            <KapiAlert variant="info" title={`Arancel de ${especialidad.nombre}`}>
+              {moneda(especialidad.arancel)} por mes · cuota {moneda(cuota(especialidad))}.
             </KapiAlert>
           )}
         </div>
@@ -300,10 +300,10 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
         <div className="kapi-stack">
           <KapiDescriptionList
             items={[
-              { label: "Aspirante", value: `${form.nombre} ${form.apellido}`.trim() || "—" },
+              { label: "Solicitante", value: `${form.nombre} ${form.apellido}`.trim() || "—" },
               { label: "Documento", value: form.dni || "—" },
               { label: "Correo", value: form.email || "—" },
-              { label: "Carrera", value: carrera?.nombre ?? "—" },
+              { label: "Especialidad", value: especialidad?.nombre ?? "—" },
               { label: "Sede y turno", value: [form.sede, form.turno].filter(Boolean).join(" · ") || "—" },
               { label: "Modalidad", value: form.modalidad },
               {
@@ -344,12 +344,12 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
         items={[
           { label: "Inicio", onClick: () => ctx.go(SCREEN_GROUP, "portal") },
           { label: "Inscripciones" },
-          { label: "Aspirante" }
+          { label: "Solicitante" }
         ]}
       />
 
       <KapiPageHeader
-        title="Inscripción de aspirante"
+        title="Inscripción de solicitante"
         subtitle="Un formulario largo partido en pasos: cada uno valida lo suyo antes de dejar avanzar."
         actions={<div className="scr__railtoggle">{ctx.demoChrome}</div>}
       />
@@ -357,7 +357,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       {enviada ? (
         <KapiAlert variant="success" title="Inscripción enviada">
           Le llega un correo a {form.email} con el número de trámite. La secretaría revisa la documentación y
-          confirma la matrícula.
+          confirma la cuota.
         </KapiAlert>
       ) : (
         <KapiCard>

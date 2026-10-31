@@ -30,7 +30,10 @@ const PERSPECTIVA_ITEMS: KapiSegmentedItem<Perspectiva>[] = PERSPECTIVAS.map((x)
 }));
 
 const SEDES = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.sede)))];
-const CARRERAS = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.carrera).filter((c) => c !== "—")))];
+const ESPECIALIDADES = [
+  TODAS,
+  ...Array.from(new Set(PERSONAS.map((p) => p.especialidad).filter((c) => c !== "—")))
+];
 const ESTADOS: KapiSelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
   value: e,
   label: e
@@ -63,10 +66,10 @@ const TableSkeleton = () => (
 
 /** Pantalla Personas · listado: perspectivas, filtros y KapiTable con datos mock. */
 export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
-  const [persp, setPersp] = useState<Perspectiva>("alumnos");
+  const [persp, setPersp] = useState<Perspectiva>("participantes");
   const [busqueda, setBusqueda] = useState("");
   const [sede, setSede] = useState(TODAS);
-  const [carrera, setCarrera] = useState(TODAS);
+  const [especialidad, setEspecialidad] = useState(TODAS);
   const [estado, setEstado] = useState<string | null>(null);
   const [porPagina, setPorPagina] = useState(10);
   const [pagina, setPagina] = useState(1);
@@ -84,11 +87,11 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
       (p) =>
         perspectivaDe(p, persp) &&
         (sede === TODAS || p.sede === sede) &&
-        (carrera === TODAS || p.carrera === carrera) &&
+        (especialidad === TODAS || p.especialidad === especialidad) &&
         (!estado || p.estado.label === estado) &&
         (!q || `${p.nombre} ${p.dni}`.toLowerCase().includes(q))
     );
-  }, [persp, busqueda, sede, carrera, estado]);
+  }, [persp, busqueda, sede, especialidad, estado]);
 
   const totalPag = Math.max(1, Math.ceil(filtradas.length / porPagina));
   const paginaActual = Math.min(pagina, totalPag);
@@ -138,15 +141,15 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         )
       },
       {
-        key: "carrera",
-        label: "Carrera · Sede",
+        key: "especialidad",
+        label: "Especialidad · Sede",
         flex: true,
         width: 200,
         sortable: true,
         render: (p) => (
           <div>
             <KapiCluster gap={7} wrap={false}>
-              <span className="kapi-strong">{p.carrera}</span>
+              <span className="kapi-strong">{p.especialidad}</span>
               {p.extra && <Pill tone="primary">{p.extra}</Pill>}
             </KapiCluster>
             <div className="kapi-muted">{p.sede}</div>
@@ -239,10 +242,10 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <KapiDropdown
-          value={carrera}
-          options={CARRERAS}
-          onChange={filtro(setCarrera)}
-          label="Carrera"
+          value={especialidad}
+          options={ESPECIALIDADES}
+          onChange={filtro(setEspecialidad)}
+          label="Especialidad"
           minWidth={200}
           icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />

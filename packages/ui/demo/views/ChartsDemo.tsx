@@ -10,7 +10,7 @@ const MESES = ["Marzo", "Abril", "Mayo", "Junio"];
 
 const DOS: KapiBarChartSeries[] = [
   { id: "inscriptos", label: "Inscriptos", values: [1240, 1680, 1430, 1890] },
-  { id: "egresados", label: "Egresados", values: [320, 280, 410, 365] }
+  { id: "finalizados", label: "Finalizados", values: [320, 280, 410, 365] }
 ];
 
 const UNA: KapiBarChartSeries[] = [
@@ -20,10 +20,10 @@ const UNA: KapiBarChartSeries[] = [
 const SEDES = ["Montevideo", "Salto", "Punta del Este"];
 
 const CINCO: KapiBarChartSeries[] = [
-  { id: "ing", label: "Ingeniería", values: [420, 110, 95] },
-  { id: "psi", label: "Psicología", values: [380, 140, 70] },
-  { id: "der", label: "Derecho", values: [310, 90, 120] },
-  { id: "med", label: "Medicina", values: [260, 60, 40] },
+  { id: "ing", label: "Tecnología", values: [420, 110, 95] },
+  { id: "psi", label: "Atención", values: [380, 140, 70] },
+  { id: "der", label: "Legales", values: [310, 90, 120] },
+  { id: "med", label: "Operaciones", values: [260, 60, 40] },
   { id: "com", label: "Comunicación", values: [180, 75, 55] }
 ];
 
@@ -69,7 +69,7 @@ export const ChartsDemo = () => (
         Ocho barras: una etiqueta al lado de cada marca deja de leerse. Funcionan <b>porque</b> son escasas,
         así que se escribe la que cuenta la historia.
       </p>
-      <KapiBarChart title="Movimiento del semestre" categories={MESES} series={DOS} />
+      <KapiBarChart title="Movimiento del período" categories={MESES} series={DOS} />
     </DemoCard>
 
     <DemoCard title="Apiladas: cómo se reparte un total">
@@ -86,7 +86,7 @@ export const ChartsDemo = () => (
         <code className="kapi-code">all</code>, <code className="kapi-code">max</code> o{" "}
         <code className="kapi-code">none</code>.
       </p>
-      <KapiBarChart title="Egresados por sede" categories={SEDES} series={[CINCO[0]!]} />
+      <KapiBarChart title="Finalizados por sede" categories={SEDES} series={[CINCO[0]!]} />
     </DemoCard>
 
     <DemoCard title="Una sola serie, sin leyenda">
@@ -99,7 +99,7 @@ export const ChartsDemo = () => (
         Con cinco series la leyenda pasa a ser obligatoria: el color solo ya no dice cuál es cuál. El orden es
         fijo, la serie N toma siempre el slot N, así filtrar series no repinta a las que quedan.
       </p>
-      <KapiBarChart title="Inscriptos por carrera y sede" categories={SEDES} series={CINCO} />
+      <KapiBarChart title="Inscriptos por especialidad y sede" categories={SEDES} series={CINCO} />
     </DemoCard>
 
     <DemoCard title="Arranca en la tabla">
@@ -109,7 +109,7 @@ export const ChartsDemo = () => (
         una app puede recordar en cuál lo dejó cada usuario.
       </p>
       <KapiBarChart
-        title="Inscriptos por carrera y sede"
+        title="Inscriptos por especialidad y sede"
         categories={SEDES}
         series={CINCO}
         defaultView="table"
