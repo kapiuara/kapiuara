@@ -66,13 +66,17 @@ export const ChartsDemo = () => (
   >
     <DemoCard title="Dos series: el valor va sólo en la más alta">
       <p className="kapi-muted chd-note">
-        Son ocho barras, y una etiqueta al lado de cada marca deja de leerse: las etiquetas directas funcionan{" "}
-        <b>porque</b> son escasas. Se escribe la que cuenta la historia y el resto queda en el eje, el tooltip
-        y la tabla. El selector de arriba pasa a la tabla con los mismos datos, y eso no es un extra: tres
-        slots de la paleta clara quedan abajo de 3:1 contra la card, así que el color solo no alcanza para
-        leer el gráfico.
+        Ocho barras: una etiqueta al lado de cada marca deja de leerse. Funcionan <b>porque</b> son escasas,
+        así que se escribe la que cuenta la historia.
       </p>
       <KapiBarChart title="Movimiento del semestre" categories={MESES} series={DOS} />
+    </DemoCard>
+
+    <DemoCard title="Apiladas: cómo se reparte un total">
+      <p className="kapi-muted chd-note">
+        El eje llega a la <b>suma</b> de cada categoría, no al mayor valor suelto.
+      </p>
+      <KapiBarChart title="Inscriptos por sede" categories={SEDES} series={CINCO} stacked />
     </DemoCard>
 
     <DemoCard title="Con pocas barras se escriben todas">

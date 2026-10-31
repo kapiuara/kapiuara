@@ -4,6 +4,7 @@ import {
   barHeight,
   barScale,
   barTickLabel,
+  barStackTotals,
   barValueLabelPredicate
 } from "./barChartLogic";
 
@@ -138,5 +139,36 @@ describe("barValueLabelPredicate", () => {
 
   it("el techo es seis y está exportado para que el componente no lo repita", () => {
     expect(DIRECT_LABEL_MAX_BARS).toBe(6);
+  });
+});
+
+describe("barStackTotals", () => {
+  it("suma por categoría: apilado el eje llega a la suma, no al valor suelto", () => {
+    // Si el techo fuera 30 (el mayor suelto), la pila de 40 se saldría del plot.
+    expect(
+      barStackTotals(
+        [
+          [10, 5],
+          [30, 15]
+        ],
+        2
+      )
+    ).toEqual([40, 20]);
+  });
+
+  it("completa con cero la serie corta, en vez de desalinear las categorías", () => {
+    expect(barStackTotals([[10], [5, 7]], 2)).toEqual([15, 7]);
+  });
+
+  it("no deja que un negativo reste de la pila: acá el piso es cero", () => {
+    expect(barStackTotals([[10], [-50]], 1)).toEqual([10]);
+  });
+
+  it("ignora los no finitos en vez de propagar NaN al eje", () => {
+    expect(barStackTotals([[Number.NaN, 5]], 2)).toEqual([0, 5]);
+  });
+
+  it("sin categorías no inventa totales", () => {
+    expect(barStackTotals([[1, 2]], 0)).toEqual([]);
   });
 });

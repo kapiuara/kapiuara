@@ -1,6 +1,7 @@
 // Registro de textos del DS: una clave por componente (o familia) con copy propio.
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiChartLabels } from "../data/chartFrame";
+import type { KapiSparklineLabels } from "../data/KapiSparkline";
 import type { KapiTableLabels } from "../data/KapiTable";
 import type { KapiTableFilterLabels } from "../data/KapiTableFilter";
 import type { KapiPaginationLabels } from "../data/KapiPagination";
@@ -67,6 +68,7 @@ export interface KapiLabelRegistry {
   accountMenu: KapiAccountMenuLabels;
   autocomplete: KapiAutocompleteLabels;
   chart: KapiChartLabels;
+  sparkline: KapiSparklineLabels;
   breadcrumb: KapiBreadcrumbLabels;
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;

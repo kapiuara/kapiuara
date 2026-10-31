@@ -14,6 +14,7 @@ import {
 import {
   barHeight,
   barScale,
+  barStackTotals,
   barTickLabel,
   barValueLabelPredicate,
   type KapiBarValueLabels
@@ -46,6 +47,16 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   title?: ReactNode;
   /** Pasos del eje vertical sobre el cero. @default 4 */
   tickCount?: number;
+  /**
+   * Apila las series dentro de cada categoría en vez de ponerlas una al lado de la otra. Es para
+   * ver cómo se reparte un total; para comparar las series entre sí, agrupadas se comparan mejor,
+   * porque todas arrancan de la misma base.
+   *
+   * Apilado el eje llega a la suma más alta, no al mayor valor suelto, y el valor deja de
+   * escribirse por defecto: una etiqueta por segmento se pisa con la de arriba y no hay forma de
+   * saber si entra sin medir. El número queda en el tooltip y en la tabla. @default false
+   */
+  stacked?: boolean;
   /**
    * Qué barras llevan su valor escrito encima. `auto` las escribe todas mientras sean pocas y
    * arriba de ahí sólo la más alta; `max` siempre sólo la más alta; `none` ninguna, y el número
@@ -83,7 +94,8 @@ export function KapiBarChart({
   series,
   title,
   tickCount = 4,
-  values = "auto",
+  stacked = false,
+  values,
   view,
   defaultView = "chart",
   onViewChange,
@@ -107,11 +119,20 @@ export function KapiBarChart({
     );
   }
   const all = shown.flatMap((s) => categories.map((_, i) => valueAt(s, i)));
-  const { max, ticks } = barScale(all, tickCount);
+  // Apilado el eje llega a la suma por categoría: con el mayor valor suelto, la pila más alta se
+  // saldría del plot.
+  const escala = stacked
+    ? barStackTotals(
+        shown.map((s) => categories.map((_, i) => valueAt(s, i))),
+        categories.length
+      )
+    : all;
+  const { max, ticks } = barScale(escala, tickCount);
   // `all` va serie por serie, así que el índice plano de una barra es slot * categorías + i.
-  const labelled = barValueLabelPredicate(all, values);
+  // Apilado el default es no escribir ninguna: una etiqueta por segmento se pisa con la de arriba.
+  const labelled = barValueLabelPredicate(all, values ?? (stacked ? "none" : "auto"));
 
-  const summary = `Gráfico de barras. ${text.summary
+  const summary = `${stacked ? "Gráfico de barras apiladas" : "Gráfico de barras"}. ${text.summary
     .replace("{series}", String(shown.length))
     .replace("{categories}", String(categories.length))}`;
 
@@ -150,7 +171,7 @@ export function KapiBarChart({
           <div className="kapi-barchart__groups">
             {categories.map((category, i) => (
               <div key={`${category}-${i}`} className="kapi-barchart__group">
-                <div className="kapi-barchart__bars">
+                <div className={`kapi-barchart__bars${stacked ? " kapi-barchart__bars--stacked" : ""}`}>
                   {shown.map((s, slot) => {
                     const value = valueAt(s, i);
                     return (
@@ -158,11 +179,13 @@ export function KapiBarChart({
                         key={s.id}
                         label={`${s.label} · ${category}: ${barTickLabel(value)}`}
                         className="kapi-barchart__slot"
+                        // El dato va en la COLUMNA y no en la barra, y las custom properties
+                        // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
+                        // columna entera, y apilado como alto de la columna misma. Un solo
+                        // número, dos lecturas, y el `.tsx` no sabe cuál está en juego.
+                        style={chartVars({ slot, y: barHeight(value, max) })}
                       >
-                        <div
-                          className="kapi-barchart__bar"
-                          style={chartVars({ slot, y: barHeight(value, max) })}
-                        >
+                        <div className="kapi-barchart__bar">
                           {labelled(slot * categories.length + i) ? (
                             <span className="kapi-barchart__value">{barTickLabel(value)}</span>
                           ) : null}

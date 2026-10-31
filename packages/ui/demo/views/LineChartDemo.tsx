@@ -1,4 +1,4 @@
-import { KapiLineChart, type KapiLineChartSeries } from "@kapiuara/ui";
+import { KapiLineChart, KapiSparkline, KapiStat, type KapiLineChartSeries } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 import "./charts-demo.css";
@@ -31,6 +31,33 @@ export const LineChartDemo = () => (
         leyenda, porque el título ya la nombra.
       </p>
       <KapiLineChart title="Sesiones por mes" categories={MESES} series={UNA} area />
+    </DemoCard>
+
+    <DemoCard title="Sparkline: tendencia al lado de un número">
+      <p className="kapi-muted chd-note">
+        Sin ejes ni leyenda: no es un gráfico que se lee, es contexto al lado de un número que sí se lee. Se
+        nombra solo con el dato («Tendencia: sube, de 820 a 1380»), porque obligar a escribir ese texto sería
+        el camino seguro a que quede sin nombre.
+      </p>
+      <div className="kapi-statgrid">
+        <KapiStat
+          label="Sesiones"
+          value="1380"
+          note={<KapiSparkline values={[820, 940, 1100, 1040, 1260, 1380]} />}
+          tone="success"
+        />
+        <KapiStat
+          label="Trámites demorados"
+          value="41"
+          note={<KapiSparkline values={[12, 18, 24, 31, 36, 41]} tone="danger" area />}
+          tone="danger"
+        />
+        <KapiStat
+          label="Promedio de carrera"
+          value="7,4"
+          note={<KapiSparkline values={[7.1, 7.3, 7.2, 7.4, 7.4, 7.4]} slot={3} />}
+        />
+      </div>
     </DemoCard>
 
     <DemoCard title="Tres series, con el nombre en el extremo">
