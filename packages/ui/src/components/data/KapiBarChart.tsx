@@ -1,6 +1,7 @@
 import { type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { SERIES_SLOTS } from "../../hooks/themeDeriveLogic";
+import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import {
   KapiChartFrame,
@@ -177,7 +178,7 @@ export function KapiBarChart({
                     return (
                       <KapiTooltip
                         key={s.id}
-                        label={`${s.label} · ${category}: ${barTickLabel(value)}`}
+                        label={`${s.label} · ${category}: ${formatDataValue(value)}`}
                         className="kapi-barchart__slot"
                         // El dato va en la COLUMNA y no en la barra, y las custom properties
                         // heredan: agrupado el CSS lo usa como alto de la barra dentro de una

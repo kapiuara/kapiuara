@@ -1,6 +1,7 @@
 import { type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { SERIES_SLOTS } from "../../hooks/themeDeriveLogic";
+import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import {
   KapiChartFrame,
@@ -166,7 +167,7 @@ export function KapiLineChart({
               (puntos[slot] as ReturnType<typeof linePoints>).map((p, i) => (
                 <KapiTooltip
                   key={`${s.id}-${i}`}
-                  label={`${s.label} · ${categories[i] ?? ""}: ${barTickLabel(p.value)}`}
+                  label={`${s.label} · ${categories[i] ?? ""}: ${formatDataValue(p.value)}`}
                   className="kapi-linechart__dotwrap"
                 >
                   <span className="kapi-linechart__dot" style={chartVars({ slot, x: p.x, y: p.y })} />
