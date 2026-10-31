@@ -330,6 +330,11 @@
     font-weight: 700;
     font-size: var(--kapi-fs-3xs);
   }
+  /* Hover: mismo fondo que el resto de los controles. Excluye el activo, cuyo fondo lo pinta el
+     pill deslizante (.kapi-rail__indicator); pisarlo lo haría parpadear al pasar por encima. */
+  .kapi-rail__item:hover:not(.kapi-rail__item--on, :disabled) {
+    background: var(--kapi-surface);
+  }
   .kapi-rail__item--on {
     /* El fondo lo pone el pill deslizante (.kapi-rail__indicator); acá sólo el color. */
     background: transparent;
@@ -541,6 +546,11 @@
     padding: 7px 15px;
     white-space: nowrap;
   }
+  /* Hover: el mismo fondo que usa el resto de los controles (lo estrena el acordeón). Excluye la
+     activa, cuyo fondo lo pinta el indicador deslizante: pisarlo la haría parpadear al pasar. */
+  .kapi-tab:hover:not(.kapi-tab--on, :disabled) {
+    background: var(--kapi-surface);
+  }
   /* El fondo activo lo provee el indicador deslizante (.kapi-tabs__indicator);
      la tab activa sólo cambia peso y color. */
   .kapi-tab--on {
@@ -717,6 +727,27 @@
      el renglón del link queda 6px adentro de la pila— y desbalancean el separador de las migas,
      que queda a 9px de un ítem y a 3px del otro. En táctil el objetivo sigue siendo de 44px: lo
      da `min-width`/`min-height` en touch.css, no el padding. */
+  /* Anillo de foco de respaldo.
+     De los controles de la librería, 65 definen el suyo; los que no, caían al del navegador, que
+     computa `rgb(16, 16, 16) auto 1px` —casi invisible sobre tema oscuro y sordo al tema—. Le
+     pasaba a `.kapi-btn`, que sólo tenía anillo propio dentro del pie del tour.
+     Va con `:where()` a propósito: aporta especificidad CERO, así que acá adentro la regla pesa
+     lo mismo que un `:focus-visible` suelto y cualquier regla de componente —todas llevan además
+     su clase— le gana. El scope a `.kapi` lo da el anidado, no hace falta repetirlo: escrito
+     `:where(.kapi) :where(...)` pedía un `.kapi` DENTRO de otro y no matcheaba nada. Verificado:
+     `.kapi-seg__btn` conserva su `outline-offset: 1px` y `.kapi-btn` pasa del anillo del
+     navegador al del tema. Los campos de texto quedan afuera por su propio `outline: none`: un
+     input marca el foco con el borde, que es lo correcto, y no era un defecto. */
+  :where(button, a[href], select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: 2px;
+  }
+
+  /* El link de texto se subraya al pasar por encima. No lleva fondo como el resto de los
+     controles: es texto corrido, y un bloque de color ahí es más ruidoso que informativo. */
+  .kapi-link:hover {
+    text-decoration: underline;
+  }
   .kapi-link {
     font-weight: 700;
     font-size: var(--kapi-fs-xs);
@@ -1551,6 +1582,9 @@
     cursor: pointer;
     white-space: nowrap;
   }
+  .kapi-seg__btn:hover:not(.is-on, :disabled) {
+    background: var(--kapi-surface);
+  }
   .kapi-seg__btn:focus {
     outline: none;
   }
@@ -1947,12 +1981,24 @@
     background-repeat: no-repeat;
     padding-right: var(--kapi-space-14);
   }
+  /* La ayuda de un campo es información SECUNDARIA, así que va apagada y menos pesada que la
+     etiqueta que acompaña. Antes no declaraba color —heredaba la tinta del contenedor— y pesaba
+     700, de modo que en la misma tarjeta salía más oscura Y más gruesa que el `label` que explica,
+     con la jerarquía dada vuelta. Medido en `config/apariencia`: la ayuda daba (52,47,74) contra
+     (74,71,102) de su propia etiqueta. */
   .kapi-help {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-weight: 700;
+    font-weight: 600;
     font-size: var(--kapi-fs-caption);
+    color: var(--kapi-muted);
+  }
+  /* Un resultado de validación sí compite por la atención: recupera el peso. `pending` no, que
+     por el comentario de abajo es justamente lo que todavía no es un resultado. */
+  .kapi-help--ok,
+  .kapi-help--err {
+    font-weight: 700;
   }
   .kapi-help--ok {
     color: var(--kapi-success);
