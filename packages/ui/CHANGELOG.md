@@ -2,6 +2,46 @@
 
 ## No publicado
 
+### Agregado: `KapiHeatmap`, y las dos formas de parte-sobre-total
+
+```tsx
+<KapiHeatmap rows={DIAS} columns={FRANJAS} values={OCUPACION} />
+<KapiBarChart categories={CARRERAS} series={INSCRIPTOS} horizontal sort="desc" />
+```
+
+**El mapa de calor usa la rampa secuencial en pasos discretos, no un degradé.** Un gradiente se ve
+más fino pero no se puede leer: nadie distingue el 62% del 67%, y su leyenda sería una barra
+continua que tampoco se lee. Con pasos, la leyenda son cuadritos con su rango y el ojo compara
+contra ella. Y **sin dato no es cero**: una celda sin valor se dibuja hueca, porque un cero es
+información —ahí no hubo nada— y un hueco es que no sabemos. `max` fija el techo, que es lo que
+permite comparar dos mapas entre sí.
+
+**`horizontal` y `sort` en `KapiBarChart`** cubren lo que una torta intenta responder, y lo hacen
+legible: comparamos longitudes sobre una base común mucho mejor que ángulos. Acostadas porque los
+nombres largos en vertical se amontonan o se rotan, y una etiqueta rotada no se lee. La barra
+segmentada no es un componente nuevo: es `stacked` con una sola categoría.
+
+`sort` no está activo por defecto a propósito: cuando el eje significa algo —meses, pasos de un
+trámite— reordenar por tamaño destruye la información que el orden llevaba.
+
+**No hay gráfico de torta, y es una decisión.** Comparamos ángulos y áreas mucho peor que
+longitudes: en una torta de cinco porciones parecidas nadie sabe cuál es mayor. Las dos formas de
+arriba responden lo mismo y se leen.
+
+### Corregido: el tooltip de las líneas aparecía lejos del punto
+
+`KapiTooltip` ubica su burbuja midiendo el rect de su disparador, y el disparador de cada punto
+tenía el tamaño del lienzo entero: la burbuja aterrizaba en el borde izquierdo de la pantalla.
+Ahora el disparador es el punto.
+
+### Corregido: los controles de `KapiPagination` no se leían como dos pares
+
+Las cuatro flechas son dos pares —«primera + anterior» y «siguiente + última»—, pero el aire
+interno de cada botón hacía que el hueco entre dos flechas y el que las separa del indicador
+quedaran casi iguales (18px contra 16px). Ningún `gap` lo arregla, porque el aire es del botón.
+Ahora el indicador va encerrado entre dos separadores: el agrupamiento es explícito y no depende de
+que el ojo mida proporciones.
+
 ### Agregado: `KapiSparkline` y barras apiladas
 
 ```tsx

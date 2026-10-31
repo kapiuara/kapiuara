@@ -168,8 +168,12 @@ export function KapiLineChart({
                   key={`${s.id}-${i}`}
                   label={`${s.label} · ${categories[i] ?? ""}: ${formatDataValue(p.value)}`}
                   className="kapi-linechart__dotwrap"
+                  // La posición va en el WRAPPER y no en el punto: la burbuja se ubica midiendo el
+                  // rect de su disparador, así que un wrapper del tamaño del lienzo la manda al
+                  // borde izquierdo. Las custom properties igual bajan al punto por herencia.
+                  style={chartVars({ slot, x: p.x, y: p.y })}
                 >
-                  <span className="kapi-linechart__dot" style={chartVars({ slot, x: p.x, y: p.y })} />
+                  <span className="kapi-linechart__dot" />
                 </KapiTooltip>
               ))
             )}

@@ -1,0 +1,140 @@
+/* Mapa de calor. La rampa va en PASOS discretos, no en degradé: un degradé se ve más fino pero
+   nadie distingue el 62% del 67%, y su leyenda sería una barra continua que tampoco se lee. */
+.kapi {
+  .kapi-heatmap {
+    --kapi-heatmap-cell: 34px;
+    --kapi-heatmap-rowhead: 112px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-5);
+    min-width: 0;
+  }
+  .kapi-heatmap__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    flex-wrap: wrap;
+  }
+  .kapi-heatmap__title {
+    font-weight: 800;
+    font-size: var(--kapi-fs-md);
+    color: var(--kapi-ink);
+  }
+  .kapi-heatmap__empty {
+    margin: 0;
+    padding: var(--kapi-space-9) 0;
+    text-align: center;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 600;
+  }
+  .kapi-heatmap__plot {
+    overflow-x: auto;
+    background: var(--kapi-chart-surface);
+  }
+  .kapi-heatmap__grid {
+    display: grid;
+    grid-template-columns: var(--kapi-heatmap-rowhead) repeat(
+        var(--kapi-heatmap-cols),
+        minmax(var(--kapi-heatmap-cell), 1fr)
+      );
+    gap: 2px;
+    min-width: fit-content;
+  }
+  .kapi-heatmap__corner {
+    display: block;
+  }
+  .kapi-heatmap__colhead,
+  .kapi-heatmap__rowhead {
+    display: flex;
+    align-items: center;
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-ink-3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .kapi-heatmap__colhead {
+    justify-content: center;
+    padding-bottom: var(--kapi-space-2);
+  }
+  .kapi-heatmap__rowhead {
+    padding-right: var(--kapi-space-4);
+  }
+  /* El wrapper del tooltip es la celda: si la celda fuera hija, su alto en % no tendría contra
+     qué resolver. Mismo motivo que en las barras. */
+  .kapi-heatmap__cellwrap {
+    display: block;
+  }
+  .kapi-heatmap__cell {
+    display: block;
+    height: var(--kapi-heatmap-cell);
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-chart-slot);
+  }
+  /* Sin dato NO es un cero: se dibuja hueco, con el borde apenas marcado. */
+  .kapi-heatmap__cell--empty {
+    background: transparent;
+    border: 1px dashed var(--kapi-divider);
+  }
+  .kapi-heatmap__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--kapi-space-3) var(--kapi-space-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-heatmap__legenditem {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+    font-weight: 700;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-ink-3);
+  }
+  .kapi-heatmap__swatch {
+    width: 14px;
+    height: 14px;
+    border-radius: var(--kapi-radius-xs);
+    background: var(--kapi-chart-slot);
+    flex: none;
+  }
+  .kapi-heatmap__tablewrap {
+    overflow-x: auto;
+  }
+  .kapi-heatmap__table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--kapi-fs-xs);
+  }
+  .kapi-heatmap__table th,
+  .kapi-heatmap__table td {
+    padding: var(--kapi-space-4) var(--kapi-space-5);
+    text-align: right;
+    border-bottom: 1px solid var(--kapi-divider);
+    white-space: nowrap;
+  }
+  .kapi-heatmap__table thead th {
+    font-weight: 800;
+    font-size: var(--kapi-fs-3xs);
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  .kapi-heatmap__table tbody th {
+    font-weight: 700;
+    color: var(--kapi-ink);
+    text-align: left;
+  }
+  .kapi-heatmap__table tbody td {
+    font-weight: 700;
+    color: var(--kapi-ink-2);
+    font-variant-numeric: tabular-nums;
+  }
+  .kapi-heatmap__table tbody tr:last-child th,
+  .kapi-heatmap__table tbody tr:last-child td {
+    border-bottom: 0;
+  }
+}

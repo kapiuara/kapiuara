@@ -12,6 +12,8 @@ const DARK_ROUTES: CatalogRoute[] = [
   // invertidos, así que el claro no dice nada sobre ella.
   { group: "data", section: "graficos" },
   { group: "data", section: "graficos-lineas" },
+  { group: "data", section: "graficos-mapa" },
+  { group: "data", section: "graficos-partes" },
   { group: "overlays", section: "dialogos" },
   { group: "overlays", section: "toasts-alertas" }
 ];
