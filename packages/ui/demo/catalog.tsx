@@ -23,6 +23,8 @@ import { SplitModalDemo } from "./views/SplitModalDemo";
 import { PopoversDemo } from "./views/PopoversDemo";
 import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from "./views/FeedbackDemo";
 import { ChartsDemo } from "./views/ChartsDemo";
+import { HeatmapDemo } from "./views/HeatmapDemo";
+import { PartsDemo } from "./views/PartsDemo";
 import { LineChartDemo } from "./views/LineChartDemo";
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
@@ -125,7 +127,9 @@ export const CATALOG: CatalogGroup[] = [
       { id: "paginacion", label: "Paginación", render: () => <PaginationDemo /> },
       { id: "recientes", label: "Recientes (con permisos)", render: () => <RecentDemo /> },
       { id: "graficos", label: "Gráficos: barras", render: () => <ChartsDemo /> },
-      { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> }
+      { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> },
+      { id: "graficos-mapa", label: "Gráficos: mapa de calor", render: () => <HeatmapDemo /> },
+      { id: "graficos-partes", label: "Gráficos: partes de un total", render: () => <PartsDemo /> }
     ]
   },
   {

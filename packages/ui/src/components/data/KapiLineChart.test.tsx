@@ -38,7 +38,8 @@ describe("KapiLineChart", () => {
 
   it("pone un punto por dato, posicionado en porcentajes", () => {
     const { container } = render({ series: [DOS[0]!] });
-    const dots = container.querySelectorAll<HTMLElement>(".kapi-linechart__dot");
+    // La posición vive en el wrapper del tooltip, que es lo que la burbuja mide para ubicarse.
+    const dots = container.querySelectorAll<HTMLElement>(".kapi-linechart__dotwrap");
     expect(dots).toHaveLength(3);
     expect(dots[0]!.style.getPropertyValue("--kapi-chart-x")).toBe("0%");
     expect(dots[2]!.style.getPropertyValue("--kapi-chart-x")).toBe("100%");
@@ -105,7 +106,7 @@ describe("KapiLineChart", () => {
 
   it("completa con cero la categoría sin valor en vez de cortar la línea", () => {
     const { container } = render({ series: [{ id: "a", label: "A", values: [100] }] });
-    const dots = container.querySelectorAll<HTMLElement>(".kapi-linechart__dot");
+    const dots = container.querySelectorAll<HTMLElement>(".kapi-linechart__dotwrap");
     expect(dots).toHaveLength(3);
     expect(dots[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("0%");
   });

@@ -97,7 +97,7 @@ export function KapiPaginationFooter({
         >
           <ChevronLeft size={16} strokeWidth={2} />
         </button>
-        <span aria-live="polite">
+        <span className="kapi-tablefoot__page" aria-live="polite">
           {info.page} / {info.totalPages}
         </span>
         <button

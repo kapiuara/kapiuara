@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (118)
+  // Componentes, contextos y constantes con prefijo Kapi (119)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -78,6 +78,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiFileViewer",
   "KapiFilterChips",
   "KapiGrid",
+  "KapiHeatmap",
   "KapiIconButton",
   "KapiIconTile",
   "KapiInput",
@@ -169,7 +170,7 @@ const PUBLIC_RUNTIME_API = [
   "useUnsavedGuard",
   "useWheelZoom",
 
-  // Textos y valores por defecto (58)
+  // Textos y valores por defecto (59)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -194,6 +195,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_FILE_UPLOAD_LABELS",
   "DEFAULT_FILE_VIEWER_LABELS",
   "DEFAULT_FILTER_CHIPS_LABELS",
+  "DEFAULT_HEATMAP_LABELS",
   "DEFAULT_INPUT_LABELS",
   "DEFAULT_LINK_LABELS",
   "DEFAULT_CHAT_LIST_LABELS",
@@ -229,7 +231,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_UNSAVED_GUARD_LABELS",
   "DEFAULT_WIZARD_LABELS",
 
-  // Constantes (14)
+  // Constantes (15)
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
   "FONTS",
@@ -239,6 +241,7 @@ const PUBLIC_RUNTIME_API = [
   "NOTIFICATION_BELL_PLACEMENT",
   "PANEL_GROUP_COUNT_MAX",
   "REDUCED_MOTION_QUERY",
+  "SEQ_STEPS",
   "SERVER_ONLINE_STATUS",
   "SHELL_MOBILE_QUERY",
   "TOAST_ACTION_DURATION",
@@ -252,7 +255,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (191)
+  // Helpers y lógica pura (196)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -263,8 +266,10 @@ const PUBLIC_RUNTIME_API = [
   "avatarOverlapPx",
   "areaPath",
   "badgeClasses",
+  "barCategoryOrder",
   "barHeight",
   "barScale",
+  "barStackTotals",
   "barTickLabel",
   "barValueLabelPredicate",
   "bellTriggerLabel",
@@ -336,6 +341,9 @@ const PUBLIC_RUNTIME_API = [
   "groupChatMessages",
   "hasAdornments",
   "hasCardHeader",
+  "heatLegendRanges",
+  "heatMax",
+  "heatStep",
   "helpClasses",
   "iconButtonClasses",
   "iconTileClasses",
@@ -501,7 +509,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (373)
+  // Tipos y componentes con prefijo Kapi (376)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -534,6 +542,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBadgeVariant",
   "KapiBarChartProps",
   "KapiBarChartSeries",
+  "KapiBarSort",
   "KapiBarValueLabels",
   "KapiChartLabels",
   "KapiChartView",
@@ -662,6 +671,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiGridProps",
   "KapiGrowOrigin",
   "KapiGrowRect",
+  "KapiHeatmapLabels",
+  "KapiHeatmapProps",
   "KapiIconButtonProps",
   "KapiIconTileProps",
   "KapiIconTileSize",

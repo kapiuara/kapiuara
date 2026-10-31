@@ -231,6 +231,43 @@ describe("KapiBarChart", () => {
     expect(bubble).not.toHaveTextContent("1,4 k");
   });
 
+  it("acostado marca su clase, que es lo que el CSS engancha para dar vuelta los ejes", () => {
+    const { container } = render({ horizontal: true });
+    expect(container.querySelector(".kapi-barchart--horizontal")).not.toBeNull();
+    expect(render().container.querySelector(".kapi-barchart--horizontal")).toBeNull();
+  });
+
+  it("ordena por el total de la categoría cuando se lo piden", () => {
+    const { container } = render({
+      categories: ["Baja", "Alta", "Media"],
+      series: [{ id: "a", label: "A", values: [10, 90, 50] }],
+      sort: "desc"
+    });
+    const cats = [...container.querySelectorAll(".kapi-barchart__cat")].map((n) => n.textContent);
+    expect(cats).toEqual(["Alta", "Media", "Baja"]);
+  });
+
+  it("por defecto respeta el orden que vino: un eje de meses reordenado pierde el sentido", () => {
+    const { container } = render({
+      categories: ["Marzo", "Abril", "Mayo"],
+      series: [{ id: "a", label: "A", values: [90, 10, 50] }]
+    });
+    const cats = [...container.querySelectorAll(".kapi-barchart__cat")].map((n) => n.textContent);
+    expect(cats).toEqual(["Marzo", "Abril", "Mayo"]);
+  });
+
+  it("ordenar no desalinea los valores de su categoría", () => {
+    const { container } = render({
+      categories: ["Baja", "Alta"],
+      series: [{ id: "a", label: "A", values: [10, 90] }],
+      sort: "desc"
+    });
+    const slots = container.querySelectorAll<HTMLElement>(".kapi-barchart__slot");
+    // Techo 90 redondeado a 100: la primera barra dibujada es la de 90.
+    expect(slots[0]!.style.getPropertyValue("--kapi-chart-y")).toBe("90%");
+    expect(slots[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("10%");
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "grafico" });
     const root = container.querySelector("#grafico");

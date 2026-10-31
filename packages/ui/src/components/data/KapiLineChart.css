@@ -111,23 +111,23 @@
     display: block;
     overflow: visible;
   }
-  /* El wrapper del tooltip no ocupa lugar: la posición la lleva el punto. */
+  /* El wrapper del tooltip ES el punto, no un overlay del lienzo: la burbuja se ubica midiendo
+     el rect de su disparador, así que un wrapper grande la manda al borde de la pantalla. */
   .kapi-linechart__dotwrap {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .kapi-linechart__dot {
     position: absolute;
     left: var(--kapi-chart-x);
     bottom: var(--kapi-chart-y);
-    background: var(--kapi-chart-slot);
     width: 9px;
     height: 9px;
     margin: 0 0 -4.5px -4.5px;
+  }
+  .kapi-linechart__dot {
+    display: block;
+    width: 100%;
+    height: 100%;
     border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-chart-slot);
     box-shadow: 0 0 0 2px var(--kapi-chart-surface);
-    pointer-events: auto;
   }
   .kapi-linechart__endlabel {
     position: absolute;
