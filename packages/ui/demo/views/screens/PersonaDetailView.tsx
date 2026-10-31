@@ -12,7 +12,7 @@ import {
   kapiToast
 } from "@kapiuara/ui";
 import type { PersonaDetalle, Tone } from "../mock/types";
-import { CarreraPanel } from "./CarreraPanel";
+import { EspecialidadPanel } from "./EspecialidadPanel";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
 import { Pill } from "./shared";
 import "./screens.css";
@@ -84,7 +84,10 @@ const Resumen = ({ d, onHistorial }: { d: PersonaDetalle; onHistorial: () => voi
         )}
       />
     </PanelCard>
-    <PanelCard title="Próximas mesas" badge={{ tone: "warning", text: String(d.proximasMesas.length) }}>
+    <PanelCard
+      title="Próximas evaluaciones"
+      badge={{ tone: "warning", text: String(d.proximasMesas.length) }}
+    >
       <Divided
         items={d.proximasMesas}
         render={(m) => (
@@ -145,7 +148,7 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
         <span className="kapi-muted">Período</span>
         <span className="scr-detail__periodval">2026 · 2º cuat.</span>
       </div>
-      <span className="kapi-muted">Para inscribir usá las acciones del panel de la carrera →</span>
+      <span className="kapi-muted">Para inscribir usá las acciones del panel de la especialidad →</span>
     </KapiCluster>
 
     <PanelCard
@@ -154,7 +157,7 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
     >
       <div className="kapi-tbl__head">
         <span>Materia</span>
-        <span>Comisión</span>
+        <span>Sección</span>
         <span>Horario</span>
         <span>Estado</span>
         <span />
@@ -163,7 +166,7 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
         {d.cursado.map((c) => (
           <div key={c.id} className="kapi-tbl__row">
             <TwoLine main={c.materia} sub={c.anio} />
-            <span className="kapi-strong scr__fs13">{c.comision}</span>
+            <span className="kapi-strong scr__fs13">{c.seccion}</span>
             <span className="kapi-muted scr__fs13">{c.horario}</span>
             <span>
               <Pill tone={c.tone}>{c.estado}</Pill>
@@ -176,7 +179,7 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
       </div>
     </PanelCard>
 
-    <PanelCard title="Mesas de examen" badge={{ tone: "warning", text: String(d.mesas.length) }}>
+    <PanelCard title="Evaluaciones" badge={{ tone: "warning", text: String(d.evaluaciones.length) }}>
       <div className="kapi-tbl__head">
         <span>Materia</span>
         <span>Fecha</span>
@@ -185,7 +188,7 @@ const Inscripciones = ({ d, onBaja }: { d: PersonaDetalle; onBaja: (nombre: stri
         <span />
       </div>
       <div className="kapi-tbl">
-        {d.mesas.map((m) => (
+        {d.evaluaciones.map((m) => (
           <div key={m.id} className="kapi-tbl__row">
             <TwoLine main={m.materia} sub={m.tipo} />
             <span className="kapi-strong scr__fs13">{m.fecha}</span>
@@ -350,7 +353,7 @@ const InscribirModal = ({
   subtitle,
   onClose
 }: {
-  tipo: "materia" | "mesa";
+  tipo: "materia" | "evaluación";
   subtitle: string;
   onClose: () => void;
 }) => {
@@ -364,7 +367,7 @@ const InscribirModal = ({
   return (
     <KapiModal
       open
-      title={tipo === "materia" ? "Inscribir a materia" : "Inscribir a mesa"}
+      title={tipo === "materia" ? "Inscribir a materia" : "Inscribir a evaluación"}
       subtitle={subtitle}
       onClose={onClose}
       footer={
@@ -406,9 +409,9 @@ const InscribirModal = ({
 const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
   const [tab, setTab] = useState<Tab>("Resumen");
   const [panelCollapsed, setPanelCollapsed] = useState(false);
-  const [modal, setModal] = useState<"materia" | "mesa" | null>(null);
+  const [modal, setModal] = useState<"materia" | "evaluación" | null>(null);
   const [baja, setBaja] = useState<string | null>(null);
-  const carrera = d.carreras.find((c) => c.activa)?.nombre ?? "Sin carrera asignada";
+  const especialidad = d.especialidades.find((c) => c.activa)?.nombre ?? "Sin especialidad asignada";
 
   return (
     <div className="scr">
@@ -418,7 +421,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
             <ChevronLeft size={14} strokeWidth={2.4} />
             Personas
           </button>
-          · {d.persona.nombre} · <b>{carrera}</b>
+          · {d.persona.nombre} · <b>{especialidad}</b>
         </div>
         <div className="scr__railtoggle">{ctx.demoChrome}</div>
       </div>
@@ -449,12 +452,12 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
       </div>
 
       <div className={`kapi-detail-body${panelCollapsed ? " kapi-detail-body--collapsed" : ""}`}>
-        <CarreraPanel
+        <EspecialidadPanel
           d={d}
           collapsed={panelCollapsed}
           onToggle={() => setPanelCollapsed((c) => !c)}
           onInscribirMateria={() => setModal("materia")}
-          onInscribirMesa={() => setModal("mesa")}
+          onInscribirMesa={() => setModal("evaluación")}
         />
         <div className="kapi-detail-content">
           {tab === "Resumen" && <Resumen d={d} onHistorial={() => setTab("Historial")} />}
@@ -469,7 +472,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
       {modal && (
         <InscribirModal
           tipo={modal}
-          subtitle={`${d.persona.nombre} · ${carrera} (${d.plan}) · período 2026 · 2º cuatrimestre`}
+          subtitle={`${d.persona.nombre} · ${especialidad} (${d.plan}) · período 2026 · 2º cuatrimestre`}
           onClose={() => setModal(null)}
         />
       )}

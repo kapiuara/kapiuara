@@ -16,7 +16,7 @@ type Documento = { id: number; nombre: string; estado: string; fecha: string };
 
 const DOCUMENTOS: Documento[] = [
   { id: 1, nombre: "Memoria de tesis", estado: "Entregado", fecha: "02/09/2026" },
-  { id: 2, nombre: "Acta de designación de tribunal", estado: "Firmado", fecha: "09/09/2026" },
+  { id: 2, nombre: "Planilla de designación de tribunal", estado: "Firmado", fecha: "09/09/2026" },
   { id: 3, nombre: "Informe del tutor", estado: "Pendiente", fecha: "—" },
   { id: 4, nombre: "Constancia de materias aprobadas", estado: "Entregado", fecha: "11/09/2026" }
 ];
@@ -82,7 +82,7 @@ export const RightPanelDemo = () => {
           maxWidth={460}
         >
           <div className="rpd__side">
-            <KapiButton variant="primary">Siguiente paso: firmar acta</KapiButton>
+            <KapiButton variant="primary">Siguiente paso: firmar planilla</KapiButton>
             <div className="rpd__sign">
               <span>Firmas</span>
               <KapiBadge variant="warning" size="sm">

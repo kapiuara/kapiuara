@@ -30,19 +30,19 @@ describe("store de Trámites", () => {
 
   it("si está en el área del estado, el cambio lo pasa de área y registra el pase", () => {
     const t = seedWhere(
-      (x) => x.tipo === "CERT" && x.estado === "pendiente" && x.area === "Mesa de Entradas"
+      (x) => x.tipo === "CERT" && x.estado === "pendiente" && x.area === "Evaluación de Entradas"
     );
     changeEstado(t.id, "en_proceso");
     const after = getTramite(t.id)!;
-    expect(after.area).toBe("Bedelía");
+    expect(after.area).toBe("Administración");
     const pases = after.eventos.filter((e) => e.kind === "pase");
-    expect(pases.at(-1)?.detalle).toBe("Mesa de Entradas → Bedelía");
+    expect(pases.at(-1)?.detalle).toBe("Evaluación de Entradas → Administración");
     expect(pases).toHaveLength(t.eventos.filter((e) => e.kind === "pase").length + 1);
   });
 
   it("si fue derivado a otra área, el cambio no lo mueve ni registra un pase", () => {
     const t = seedWhere(
-      (x) => x.tipo === "CERT" && x.estado === "pendiente" && x.area === "Mesa de Entradas"
+      (x) => x.tipo === "CERT" && x.estado === "pendiente" && x.area === "Evaluación de Entradas"
     );
     derivar(t.id, "Decanato", "");
     const pasesAntes = getTramite(t.id)!.eventos.filter((e) => e.kind === "pase").length;

@@ -28,7 +28,7 @@ const at = (day: number, hour: number, minute: number) => new Date(2026, 9, day,
 
 const LUCIA = "Lucía Fernández";
 const MARTIN = "Martín Giménez";
-const MESA = "Mesa de entradas";
+const EVALUACION = "Evaluación de entradas";
 const RRHH = "Recursos Humanos";
 
 export const CHAT_CONTACTS: readonly ChatContact[] = [
@@ -41,12 +41,12 @@ export const CHAT_CONTACTS: readonly ChatContact[] = [
     firstUnreadId: "lucia-7"
   },
   {
-    id: "mesa",
-    name: MESA,
+    id: "evaluación",
+    name: EVALUACION,
     subtitle: "3 personas",
     typing: ["Rosa", "Martín"],
     unread: 128,
-    firstUnreadId: "mesa-1"
+    firstUnreadId: "evaluación-1"
   },
   {
     id: "martin",
@@ -61,7 +61,13 @@ export const CHAT_CONTACTS: readonly ChatContact[] = [
 
 export const CHAT_SEED: Readonly<Record<string, readonly ChatMessage[]>> = {
   lucia: [
-    { id: "lucia-1", authorId: "lucia", name: LUCIA, at: at(14, 16, 5), text: "¿Pudiste revisar el legajo?" },
+    {
+      id: "lucia-1",
+      authorId: "lucia",
+      name: LUCIA,
+      at: at(14, 16, 5),
+      text: "¿Pudiste revisar el expediente?"
+    },
     {
       id: "lucia-2",
       authorId: "lucia",
@@ -109,9 +115,21 @@ export const CHAT_SEED: Readonly<Record<string, readonly ChatMessage[]>> = {
       text: "Lo necesito antes del mediodía."
     }
   ],
-  mesa: [
-    { id: "mesa-1", authorId: "rosa", name: "Rosa", at: at(21, 10, 12), text: "Ya está el expediente." },
-    { id: "mesa-2", authorId: "martin", name: "Martín", at: at(21, 10, 15), text: "Lo paso a Decanato." }
+  evaluación: [
+    {
+      id: "evaluación-1",
+      authorId: "rosa",
+      name: "Rosa",
+      at: at(21, 10, 12),
+      text: "Ya está el expediente."
+    },
+    {
+      id: "evaluación-2",
+      authorId: "martin",
+      name: "Martín",
+      at: at(21, 10, 15),
+      text: "Lo paso a Decanato."
+    }
   ],
   martin: [
     {
@@ -120,7 +138,7 @@ export const CHAT_SEED: Readonly<Record<string, readonly ChatMessage[]>> = {
       name: "Yo",
       at: at(20, 11, 0),
       status: "read",
-      text: "¿Tienes el acta?"
+      text: "¿Tienes la planilla?"
     },
     { id: "martin-2", authorId: "martin", name: MARTIN, at: at(20, 11, 30), text: "Sí, te la envío." },
     { id: "martin-3", authorId: "martin", name: MARTIN, at: at(20, 11, 31), text: "Perfecto, gracias." }

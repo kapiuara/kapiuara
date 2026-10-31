@@ -9,7 +9,7 @@ import { DemoPage } from "./DemoPage";
 
 type Person = { id: number; name: string; career: string; year: number };
 
-const CAREERS = ["Arquitectura", "Derecho", "Medicina", "Contador Público", "Psicología"];
+const CAREERS = ["Arquitectura", "Legales", "Operaciones", "Administración", "Atención"];
 const NAMES = [
   "Ana Pérez",
   "Bruno Silva",
@@ -32,7 +32,7 @@ const ROWS: Person[] = NAMES.map((name, i) => ({
 
 const COLUMNS: KapiTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
-  { key: "career", label: "Carrera", width: 180 },
+  { key: "career", label: "Especialidad", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
 ];
 
@@ -43,7 +43,7 @@ type Placement = "top" | "bottom";
  * que el select de la barra carga sus opciones igual que cualquier otro: no hace falta nada nuevo
  * de la librería, porque `bulkActions` recibe cualquier contenido.
  */
-const buscarCarreras = async (query: string, { signal }: { signal: AbortSignal }) => {
+const buscarEspecialidads = async (query: string, { signal }: { signal: AbortSignal }) => {
   await new Promise((r) => setTimeout(r, 400));
   if (signal.aborted) return [];
   const q = query.trim().toLowerCase();
@@ -95,15 +95,15 @@ export const TableBulkDemo = () => {
                   pidiendo el catálogo al servidor. Es el mismo `loadOptions` de siempre. */}
               <KapiSelect
                 value={null}
-                onChange={(carrera) => {
-                  if (!carrera) return;
-                  kapiToast.success(`Pasé ${ids.length} alumnos a ${carrera}`);
+                onChange={(especialidad) => {
+                  if (!especialidad) return;
+                  kapiToast.success(`Pasé ${ids.length} participantes a ${especialidad}`);
                   clear();
                 }}
-                loadOptions={buscarCarreras}
-                placeholder="Mover a la carrera…"
+                loadOptions={buscarEspecialidads}
+                placeholder="Mover a la especialidad…"
                 size="sm"
-                aria-label="Carrera destino de la selección"
+                aria-label="Especialidad destino de la selección"
               />
               <KapiButton
                 size="sm"

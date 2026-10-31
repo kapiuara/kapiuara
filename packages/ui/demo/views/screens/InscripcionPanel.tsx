@@ -6,16 +6,16 @@ import {
   KapiPanelLabel,
   KapiPanelList
 } from "@kapiuara/ui";
-import { CARRERAS } from "../mock/inscripcion";
+import { ESPECIALIDADES } from "../mock/inscripcion";
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
 import "./screens.css";
 
-/** Panel contextual de la inscripción: las carreras abiertas y a dónde volver. */
+/** Panel contextual de la inscripción: las especialidades abiertas y a dónde volver. */
 export const InscripcionPanel = ({ ctx }: { ctx: ScreenCtx }) => (
   <KapiContextSlot title="Inscripciones">
-    <KapiPanelLabel>Carreras abiertas</KapiPanelLabel>
+    <KapiPanelLabel>Especialidades abiertas</KapiPanelLabel>
     <KapiPanelList>
-      {CARRERAS.map((c) => (
+      {ESPECIALIDADES.map((c) => (
         <KapiPanelItem key={c.id}>{c.nombre}</KapiPanelItem>
       ))}
     </KapiPanelList>

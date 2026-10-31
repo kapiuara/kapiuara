@@ -30,10 +30,10 @@ const GROUPS: KapiCommandGroup[] = [
     commands: [
       {
         id: "students",
-        label: "Alumnos",
+        label: "Participantes",
         icon: <Users size={16} />,
         keywords: ["estudiantes"],
-        onSelect: run("Alumnos")
+        onSelect: run("Participantes")
       },
       { id: "courses", label: "Cursos", icon: <GraduationCap size={16} />, onSelect: run("Cursos") },
       {

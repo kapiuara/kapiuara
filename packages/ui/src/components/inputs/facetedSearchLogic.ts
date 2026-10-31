@@ -61,7 +61,7 @@ export type KapiFacetChip = {
 
 /**
  * Texto del chip: `label: value` cuando hay valor, `label` solo cuando no. Un valor vacío o de puros
- * espacios cuenta como ausente, para no dibujar un "Carrera: " colgado. Con un operador que no es `eq`
+ * espacios cuenta como ausente, para no dibujar un "Estado: " colgado. Con un operador que no es `eq`
  * suma su texto: `label operatorText: value`. La función es pura: recibe el texto del operador ya
  * resuelto (traducido), no lo traduce. Lo usan el texto visible y el nombre accesible del botón de
  * quitar, así dos chips de la misma faceta no suenan idénticos.
