@@ -7,7 +7,7 @@ const slug = (nombre: string): string =>
 /** Arma el detalle de una persona combinando sus datos del listado con la plantilla. */
 export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
   persona,
-  email: `${slug(persona.nombre)}@ucu.edu.ar`,
+  email: `${slug(persona.nombre)}@example.com`,
   ciudad: persona.sede,
   legajo: persona.id.slice(-5),
   plan: "Plan 2019",

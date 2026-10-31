@@ -53,7 +53,7 @@ const makeRows = (n: number): Persona[] =>
       sede: SEDES[i % SEDES.length] ?? "",
       estado: ESTADOS[i % ESTADOS.length] ?? "",
       ingreso: `${2018 + (i % 8)}-0${1 + (i % 9)}-15`,
-      email: `${nombre.toLowerCase().replace(/[^a-z]+/g, ".")}@ucu.edu.uy`,
+      email: `${nombre.toLowerCase().replace(/[^a-z]+/g, ".")}@example.com`,
       telefono: `09${(1000000 + i * 4231) % 10000000}`,
       observaciones: OBSERVACIONES[i % OBSERVACIONES.length] ?? ""
     };
@@ -123,7 +123,7 @@ export const TableToolsDemo = () => {
     extFilter.text
   ).length;
   // Visibilidad y anchos persistidos en localStorage: la preferencia de cada persona
-  // sobrevive al refresh (igual que las tablas de UCU). Con key null quedarían en memoria.
+  // sobrevive al refresh (igual que las tablas de una app real). Con key null quedarían en memoria.
   const [visibility, setVisibility, visReset] = usePersistentState<Record<string, boolean>>(
     "kapi-demo:table-cols",
     { telefono: false, documento: false }
