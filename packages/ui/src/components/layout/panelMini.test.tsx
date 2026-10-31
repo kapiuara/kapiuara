@@ -1,6 +1,6 @@
 import { act, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
+import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../../hooks/useMediaQuery";
 import { axe } from "../../test/axe";
 import { setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
@@ -55,7 +55,7 @@ const Panel = (props: {
   </KapiContextSlot>
 );
 
-afterEach(() => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false })));
+afterEach(() => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: false })));
 
 describe('KapiContextSlot collapsedMode="mini" (DOM)', () => {
   it("plegado: tira de íconos; el nombre accesible conserva título y aviso, y el tooltip los muestra", async () => {
@@ -96,7 +96,7 @@ describe('KapiContextSlot collapsedMode="mini" (DOM)', () => {
     expect(screen.getByRole("button", { name: /Mi trabajo/ })).not.toHaveClass("kapi-ctxitem--mini");
     rerender(<Panel collapsedMode="hidden" />);
     expect(slot()).not.toHaveClass("is-mini");
-    act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true }));
+    act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true }));
     rerender(<Panel />);
     expect(slot()).not.toHaveClass("is-mini");
   });
