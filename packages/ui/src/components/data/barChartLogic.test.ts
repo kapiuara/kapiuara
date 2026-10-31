@@ -130,10 +130,13 @@ describe("barValueLabelPredicate", () => {
     expect(max(0)).toBe(false);
   });
 
-  it("sin valores finitos no escribe ninguna, en vez de elegir un NaN", () => {
+  it("con algún valor finito elige entre ésos, aunque el resto sea NaN", () => {
     const rotas = [Number.NaN, Number.NaN, Number.NaN, 0, 0, 0, 0];
     expect(rotas.some((_, i) => barValueLabelPredicate(rotas)(i))).toBe(true);
-    const todas = [Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN, Number.NaN];
+  });
+
+  it("sin ningún valor finito no escribe ninguna, en vez de elegir un NaN", () => {
+    const todas = Array.from({ length: 7 }, () => Number.NaN);
     expect(todas.some((_, i) => barValueLabelPredicate(todas)(i))).toBe(false);
   });
 
