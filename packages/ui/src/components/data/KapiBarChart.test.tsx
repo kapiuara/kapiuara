@@ -212,6 +212,18 @@ describe("KapiBarChart", () => {
     expect(screen.getByRole("img")).toHaveAccessibleName(/apiladas/);
   });
 
+  it("el tooltip muestra el valor EXACTO, no el abreviado del eje", async () => {
+    // El eje y la etiqueta sobre la barra abrevian porque compiten por lugar; el tooltip muestra
+    // un número a la vez y no compite con nada, así que ahí va completo. Esta prueba existe
+    // porque la abreviatura ya se coló una vez al reescribir el componente.
+    const { user, container } = render({ series: [{ id: "a", label: "A", values: [1380] }] });
+    await user.hover(container.querySelector(".kapi-barchart__slot")!);
+    // La burbuja es un `popover`, que jsdom no abre: se mira el nodo, que sí está y lleva el texto.
+    const bubble = container.querySelector(".kapi-tip__bubble");
+    expect(bubble).toHaveTextContent("A · Marzo: 1380");
+    expect(bubble).not.toHaveTextContent("1,4 k");
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "grafico" });
     const root = container.querySelector("#grafico");
