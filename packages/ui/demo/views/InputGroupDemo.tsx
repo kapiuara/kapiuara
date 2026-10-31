@@ -95,12 +95,12 @@ export const InputGroupDemo = () => {
                 <Link2 aria-hidden="true" />
                 https://
               </KapiInputGroup.Addon>
-              <KapiInput placeholder="ucu.edu.ar" />
+              <KapiInput placeholder="example.com" />
             </KapiInputGroup>
           </KapiField>
           <KapiField label="Enlace para compartir">
             <KapiInputGroup>
-              <KapiInput readOnly value="https://kapi.ucu.edu.ar/i/9f2k" />
+              <KapiInput readOnly value="https://kapi.example.com/i/9f2k" />
               <KapiButton
                 icon={<Copy size={15} />}
                 onClick={() => {
