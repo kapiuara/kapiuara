@@ -256,7 +256,7 @@ export const InputsDemo = () => {
                 label="Email institucional"
                 endIcon={<Mail />}
                 status="err"
-                help="Tiene que terminar en @ucu.edu.ar"
+                help="Tiene que terminar en @example.com"
                 defaultValue="marcos@gmail"
               />
               <KapiInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
@@ -266,7 +266,7 @@ export const InputsDemo = () => {
             <div className="kapi-gal__row kapi-gal__row--top">
               <KapiInput
                 label="Correcto"
-                defaultValue="marcos.diaz@ucu.edu.ar"
+                defaultValue="marcos.diaz@example.com"
                 status="ok"
                 help="Email válido"
               />

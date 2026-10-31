@@ -8,7 +8,7 @@ import {
 } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
-const USER = { name: "Nicolás A.", email: "nicolas@ucu.edu.ar", role: "Administrador", initials: "NA" };
+const USER = { name: "Nicolás A.", email: "nicolas@example.com", role: "Administrador", initials: "NA" };
 
 // Hora de referencia fija (`now`): las fechas relativas no cambian entre recargas ni en las capturas.
 const NOW = new Date("2026-10-21T12:00:00Z");

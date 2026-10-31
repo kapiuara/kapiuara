@@ -79,7 +79,7 @@ export const ChatBubbleDemo = () => (
       <div style={column}>
         <KapiMessageBubble author="Lucía Fernández" time="11:10">
           {
-            "Resumen de la reunión:\n- Revisar el legajo\n- Firmar el acta\n\nEnlace: https://ejemplo.ucu.edu.ar/tramites/legajo/2026/10/acta-de-reunion-con-un-nombre-extremadamente-largo"
+            "Resumen de la reunión:\n- Revisar el legajo\n- Firmar el acta\n\nEnlace: https://example.com/tramites/legajo/2026/10/acta-de-reunion-con-un-nombre-extremadamente-largo"
           }
         </KapiMessageBubble>
       </div>
