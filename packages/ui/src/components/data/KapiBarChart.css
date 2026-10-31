@@ -174,6 +174,13 @@
     border-radius: 4px 4px 0 0;
     transition: height var(--kapi-dur-base) var(--kapi-ease);
   }
+  /* El número lleva el fondo del lienzo detrás. La etiqueta flota ARRIBA de la barra, o sea
+     encima del plot, así que cuando el valor queda cerca del techo del eje una línea de grilla le
+     cruza los dígitos por el medio: medido en «Trámites resueltos por mes», 142 contra un eje que
+     llega a 150, y la línea de 150 parte el número al medio. Subir el techo del eje para hacer
+     lugar no sirve —el máximo se redondea a un tick redondo a propósito, y 150 es el tick
+     correcto para 142—, así que el número se tapa su propio pedazo de grilla. Es el mismo recurso
+     que usan los separadores del apilado: `--kapi-chart-surface` es el fondo del gráfico. */
   .kapi-barchart__value {
     position: absolute;
     bottom: calc(100% + var(--kapi-space-2));
@@ -183,6 +190,8 @@
     font-size: var(--kapi-fs-3xs);
     color: var(--kapi-ink-3);
     white-space: nowrap;
+    background: var(--kapi-chart-surface);
+    padding: 0 3px;
   }
   .kapi-barchart__cat {
     height: var(--kapi-space-9);
