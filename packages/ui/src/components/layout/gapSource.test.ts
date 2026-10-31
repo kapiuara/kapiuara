@@ -73,7 +73,7 @@ describe("largos CSS sin unidad en las primitivas de layout", () => {
     // sin haber leído un solo archivo: exactamente el modo de fallo que este gate viene a cerrar.
     const files = ROOTS.flatMap(walk);
     expect(files.length).toBeGreaterThan(100);
-    expect(files.some((f) => f.endsWith("DocenteView.tsx"))).toBe(true);
+    expect(files.some((f) => f.endsWith("ResponsableView.tsx"))).toBe(true);
   });
 
   it("acepta los largos con unidad y las funciones de CSS", () => {

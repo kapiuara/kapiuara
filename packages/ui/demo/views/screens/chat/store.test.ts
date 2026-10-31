@@ -7,14 +7,14 @@ describe("store de Chat", () => {
   it("arranca en la primera conversación con los no leídos de la semilla", () => {
     const s = initialChatState();
     expect(s.activeId).toBe("lucia");
-    expect(s.unread).toEqual({ lucia: 0, mesa: 128, martin: 2, rrhh: 1 });
+    expect(s.unread).toEqual({ lucia: 0, evaluación: 128, martin: 2, rrhh: 1 });
     expect(s.sent).toBe(0);
   });
 
   it("abrir una conversación la activa y la marca como leída", () => {
-    const next = selectConversation(initialChatState(), "mesa");
-    expect(next.activeId).toBe("mesa");
-    expect(next.unread.mesa).toBe(0);
+    const next = selectConversation(initialChatState(), "evaluación");
+    expect(next.activeId).toBe("evaluación");
+    expect(next.unread.evaluación).toBe(0);
     expect(next.unread.martin).toBe(2);
   });
 
@@ -34,7 +34,7 @@ describe("store de Chat", () => {
     expect(next.messages.lucia).toHaveLength((s.messages.lucia?.length ?? 0) + 1);
     // No muta el estado anterior ni las otras conversaciones.
     expect(s.messages.lucia?.at(-1)?.text).not.toBe("Ya lo envié");
-    expect(next.messages.mesa).toBe(s.messages.mesa);
+    expect(next.messages.evaluación).toBe(s.messages.evaluación);
   });
 
   it("cada envío avanza un minuto y tiene un id propio", () => {

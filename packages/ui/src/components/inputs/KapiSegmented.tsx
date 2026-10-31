@@ -147,7 +147,7 @@ export const KapiSegmented = <Id extends string | number = string>({
             {variant !== "icon" && <span>{it.label}</span>}
             {it.count != null && (
               <>
-                {/* El espacio separa label y número en el nombre accesible («Alumnos 4760»), igual que KapiTabs. */}{" "}
+                {/* El espacio separa label y número en el nombre accesible («Activos 4760»), igual que KapiTabs. */}{" "}
                 <span className="kapi-seg__n">{formatCount(it.count)}</span>
               </>
             )}

@@ -18,13 +18,13 @@ const MEDIOS: KapiSelectOption[] = [
 
 const CONCEPTOS: KapiSelectOption[] = [
   { value: "cuo", label: "Cuota mensual" },
-  { value: "mat", label: "Matrícula" },
+  { value: "mat", label: "Cuota" },
   { value: "otr", label: "Otros conceptos" }
 ];
 
 const DEBITOS = Array.from({ length: 14 }, (_, i) => ({
   id: i + 1,
-  concepto: i % 3 === 0 ? "Matrícula" : "Cuota mensual",
+  concepto: i % 3 === 0 ? "Cuota" : "Cuota mensual",
   periodo: `${String((i % 12) + 1).padStart(2, "0")}/2026`
 }));
 

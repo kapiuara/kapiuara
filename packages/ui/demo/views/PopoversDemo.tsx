@@ -48,7 +48,7 @@ const PopoverExample = ({
   );
 };
 
-const ESTADOS = ["Todos", "Activos", "Pendientes", "Egresados"];
+const ESTADOS = ["Todos", "Activos", "Pendientes", "Finalizados"];
 const PAGINAS = [10, 25, 50];
 
 export const PopoversDemo = () => {

@@ -23,20 +23,20 @@ import {
   type KapiSelectOption
 } from "@kapiuara/ui";
 import {
-  ALUMNOS,
+  PARTICIPANTES,
   AREAS,
-  CARRERAS,
+  ESPECIALIDADES,
   MATERIAS,
   MOTIVOS_CERT,
   TIPOS,
   TIPOS_LICENCIA,
   TIPO_IDS,
   TRAMITES_NOW,
-  alumnoLabel,
-  buscarAlumnos,
+  participanteLabel,
+  buscarParticipantes,
   estadoDef,
   fmtDate,
-  type Alumno,
+  type Participante,
   type Area,
   type DatosTramite,
   type MateriaEquiv,
@@ -47,29 +47,29 @@ import { addAdjunto, createTramite, mockDelay } from "./store";
 
 const opts = (list: readonly string[]): KapiSelectOption[] => list.map((v) => ({ value: v, label: v }));
 const AREA_OPTIONS = opts(AREAS);
-const CARRERA_OPTIONS = opts(CARRERAS);
+const CARRERA_OPTIONS = opts(ESPECIALIDADES);
 const MOTIVO_OPTIONS = opts(MOTIVOS_CERT);
 const LICENCIA_OPTIONS = opts(TIPOS_LICENCIA);
 const MATERIA_OPTIONS = opts(MATERIAS);
 
 /** Opciones iniciales del select async (antes de tipear). */
-const ALUMNO_INICIALES: KapiSelectOption<Alumno>[] = ALUMNOS.slice(0, 5).map((a) => ({
+const PARTICIPANTE_INICIALES: KapiSelectOption<Participante>[] = PARTICIPANTES.slice(0, 5).map((a) => ({
   value: a.numero,
-  label: `${alumnoLabel(a)} · N.º ${a.numero}`,
+  label: `${participanteLabel(a)} · N.º ${a.numero}`,
   data: a
 }));
 
 type Form = {
-  alumno: Alumno | null;
-  carrera: string | null;
+  participante: Participante | null;
+  especialidad: string | null;
   motivo: string | null;
   destinatario: string;
   copias: number;
   observaciones: string;
   institucion: string;
-  carreraOrigen: string;
+  especialidadOrigen: string;
   materias: MateriaEquiv[];
-  docente: string;
+  responsable: string;
   tipoLicencia: string | null;
   desde: Date | null;
   hasta: Date | null;
@@ -84,16 +84,16 @@ type Form = {
 };
 
 const EMPTY: Form = {
-  alumno: null,
-  carrera: null,
+  participante: null,
+  especialidad: null,
   motivo: null,
   destinatario: "",
   copias: 1,
   observaciones: "",
   institucion: "",
-  carreraOrigen: "",
+  especialidadOrigen: "",
   materias: [{ nombre: "", nota: 7, anio: 2025, cargaHoraria: 64 }],
-  docente: "",
+  responsable: "",
   tipoLicencia: null,
   desde: null,
   hasta: null,
@@ -111,8 +111,8 @@ const EMPTY: Form = {
 const faltantes = (tipo: TipoId, f: Form): string[] => {
   const miss: string[] = [];
   if (tipo === "CERT" || tipo === "EQUIV") {
-    if (!f.alumno) miss.push("alumno");
-    if (!f.carrera) miss.push("carrera");
+    if (!f.participante) miss.push("participante");
+    if (!f.especialidad) miss.push("especialidad");
   }
   if (tipo === "CERT" && !f.motivo) miss.push("motivo");
   if (tipo === "EQUIV") {
@@ -120,26 +120,26 @@ const faltantes = (tipo: TipoId, f: Form): string[] => {
     if (f.materias.some((m) => !m.nombre.trim())) miss.push("materias");
   }
   if (tipo === "LIC") {
-    if (!f.docente.trim()) miss.push("docente");
+    if (!f.responsable.trim()) miss.push("responsable");
     if (!f.tipoLicencia) miss.push("tipoLicencia");
     if (!f.desde) miss.push("desde");
     if (!f.hasta || (f.desde && f.hasta < f.desde)) miss.push("hasta");
   }
-  if (tipo === "ACTA") {
+  if (tipo === "PLANILLA") {
     if (!f.materia) miss.push("materia");
-    if (!f.carrera) miss.push("carrera");
+    if (!f.especialidad) miss.push("especialidad");
     if (!f.fechaMesa) miss.push("fechaMesa");
   }
   return miss;
 };
 
 const datosDe = (tipo: TipoId, f: Form): DatosTramite => {
-  const alumno = f.alumno ?? ALUMNOS[0]!;
+  const participante = f.participante ?? PARTICIPANTES[0]!;
   switch (tipo) {
     case "CERT":
       return {
         kind: "CERT",
-        alumno: { ...alumno, carrera: f.carrera ?? alumno.carrera },
+        participante: { ...participante, especialidad: f.especialidad ?? participante.especialidad },
         motivo: f.motivo ?? "Otro",
         destinatario: f.destinatario || "A quien corresponda",
         copias: f.copias,
@@ -148,41 +148,41 @@ const datosDe = (tipo: TipoId, f: Form): DatosTramite => {
     case "EQUIV":
       return {
         kind: "EQUIV",
-        alumno: { ...alumno, carrera: f.carrera ?? alumno.carrera },
+        participante: { ...participante, especialidad: f.especialidad ?? participante.especialidad },
         institucionOrigen: f.institucion,
-        carreraOrigen: f.carreraOrigen,
+        especialidadOrigen: f.especialidadOrigen,
         materias: f.materias
       };
     case "LIC":
       return {
         kind: "LIC",
-        docente: f.docente,
-        legajo: "—",
+        responsable: f.responsable,
+        expediente: "—",
         tipoLicencia: f.tipoLicencia ?? "Razones particulares",
         desde: f.desde ?? TRAMITES_NOW,
         hasta: f.hasta ?? TRAMITES_NOW,
         conGoce: f.conGoce,
         motivo: f.motivoLic
       };
-    case "ACTA":
+    case "PLANILLA":
       return {
-        kind: "ACTA",
+        kind: "PLANILLA",
         materia: f.materia ?? "",
-        carrera: f.carrera ?? "",
+        especialidad: f.especialidad ?? "",
         llamado: `${f.llamado}º llamado · Turno octubre`,
         fechaMesa: f.fechaMesa ?? TRAMITES_NOW,
         inscriptos: 0,
-        docente: f.docente || "A designar"
+        responsable: f.responsable || "A designar"
       };
   }
 };
 
 const asuntoSugerido = (tipo: TipoId, f: Form): string => {
-  if ((tipo === "CERT" || tipo === "EQUIV") && f.alumno)
-    return `${tipo === "CERT" ? "Certificado de alumno regular" : "Equivalencias"} · ${alumnoLabel(f.alumno)}`;
-  if (tipo === "LIC" && f.docente)
-    return `Licencia${f.tipoLicencia ? ` por ${f.tipoLicencia.toLowerCase()}` : ""} · ${f.docente}`;
-  if (tipo === "ACTA" && f.materia) return `Acta ${f.materia} · ${f.llamado}º llamado`;
+  if ((tipo === "CERT" || tipo === "EQUIV") && f.participante)
+    return `${tipo === "CERT" ? "Certificado de participante regular" : "Equivalencias"} · ${participanteLabel(f.participante)}`;
+  if (tipo === "LIC" && f.responsable)
+    return `Licencia${f.tipoLicencia ? ` por ${f.tipoLicencia.toLowerCase()}` : ""} · ${f.responsable}`;
+  if (tipo === "PLANILLA" && f.materia) return `Planilla ${f.materia} · ${f.llamado}º llamado`;
   return TIPOS[tipo].nombre;
 };
 
@@ -214,11 +214,11 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
     reset();
   };
 
-  const loadAlumnos = useCallback(
+  const loadParticipantes = useCallback(
     async (query: string, { signal }: { signal: AbortSignal }) =>
-      (await buscarAlumnos(query, signal)).map((a) => ({
+      (await buscarParticipantes(query, signal)).map((a) => ({
         value: a.numero,
-        label: `${alumnoLabel(a)} · N.º ${a.numero}`,
+        label: `${participanteLabel(a)} · N.º ${a.numero}`,
         data: a
       })),
     []
@@ -233,16 +233,21 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
   const err = (key: string) => (intentado[1] && miss.includes(key) ? ({ status: "err" } as const) : {});
   const errArea = intentado[2] && !f.area ? ({ status: "err" } as const) : {};
 
-  const alumnoValue = f.alumno?.numero ?? null;
-  const alumnoField = (
-    <KapiField label="Alumno" required help="Busca por apellido, DNI o N.º de alumno" {...err("alumno")}>
-      <KapiSelect<Alumno>
-        options={ALUMNO_INICIALES}
-        loadOptions={loadAlumnos}
-        value={alumnoValue}
+  const participanteValue = f.participante?.numero ?? null;
+  const participanteField = (
+    <KapiField
+      label="Participante"
+      required
+      help="Busca por apellido, DNI o N.º de participante"
+      {...err("participante")}
+    >
+      <KapiSelect<Participante>
+        options={PARTICIPANTE_INICIALES}
+        loadOptions={loadParticipantes}
+        value={participanteValue}
         onChange={(v) => {
-          const a = ALUMNOS.find((x) => x.numero === v) ?? null;
-          set({ alumno: a, carrera: a?.carrera ?? null });
+          const a = PARTICIPANTES.find((x) => x.numero === v) ?? null;
+          set({ participante: a, especialidad: a?.especialidad ?? null });
         }}
         clearable
         placeholder="Escribe para buscar…"
@@ -250,12 +255,12 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
     </KapiField>
   );
 
-  const carreraField = (
-    <KapiField label="Carrera" required {...err("carrera")}>
+  const especialidadField = (
+    <KapiField label="Especialidad" required {...err("especialidad")}>
       <KapiSelect
         options={CARRERA_OPTIONS}
-        value={f.carrera}
-        onChange={(v) => set({ carrera: v })}
+        value={f.especialidad}
+        onChange={(v) => set({ especialidad: v })}
         searchable
       />
     </KapiField>
@@ -266,19 +271,19 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
       case "CERT":
         return (
           <div className="trm-form">
-            {alumnoField}
-            {f.alumno && (
+            {participanteField}
+            {f.participante && (
               <KapiDescriptionList
                 className="trm-form__wide"
                 columns={3}
                 items={[
-                  { label: "N.º de alumno", value: f.alumno.numero },
-                  { label: "DNI", value: f.alumno.dni },
-                  { label: "Apellido y nombre", value: alumnoLabel(f.alumno) }
+                  { label: "N.º de participante", value: f.participante.numero },
+                  { label: "DNI", value: f.participante.dni },
+                  { label: "Apellido y nombre", value: participanteLabel(f.participante) }
                 ]}
               />
             )}
-            {carreraField}
+            {especialidadField}
             <KapiField label="Motivo" required {...err("motivo")}>
               <KapiSelect options={MOTIVO_OPTIONS} value={f.motivo} onChange={(v) => set({ motivo: v })} />
             </KapiField>
@@ -307,8 +312,8 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
       case "EQUIV":
         return (
           <div className="trm-form">
-            {alumnoField}
-            {carreraField}
+            {participanteField}
+            {especialidadField}
             <KapiInput
               label="Institución de origen"
               required
@@ -317,9 +322,9 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               {...err("institucion")}
             />
             <KapiInput
-              label="Carrera de origen"
-              value={f.carreraOrigen}
-              onChange={(e) => set({ carreraOrigen: e.target.value })}
+              label="Especialidad de origen"
+              value={f.especialidadOrigen}
+              onChange={(e) => set({ especialidadOrigen: e.target.value })}
             />
             <fieldset className="trm-form__wide trm-materias">
               <legend className="kapi-strong">Materias aprobadas</legend>
@@ -383,12 +388,12 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         return (
           <div className="trm-form">
             <KapiInput
-              label="Docente"
+              label="Responsable"
               required
               placeholder="Apellido y nombre"
-              value={f.docente}
-              onChange={(e) => set({ docente: e.target.value })}
-              {...err("docente")}
+              value={f.responsable}
+              onChange={(e) => set({ responsable: e.target.value })}
+              {...err("responsable")}
             />
             <KapiField label="Tipo de licencia" required {...err("tipoLicencia")}>
               <KapiSelect
@@ -425,7 +430,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
             />
           </div>
         );
-      case "ACTA":
+      case "PLANILLA":
         return (
           <div className="trm-form">
             <KapiField label="Materia" required {...err("materia")}>
@@ -436,7 +441,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                 searchable
               />
             </KapiField>
-            {carreraField}
+            {especialidadField}
             <KapiField label="Llamado">
               <KapiSegmented<"1" | "2">
                 items={[
@@ -447,7 +452,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                 onChange={(llamado) => set({ llamado })}
               />
             </KapiField>
-            <KapiField label="Fecha de la mesa" required {...err("fechaMesa")}>
+            <KapiField label="Fecha de la evaluación" required {...err("fechaMesa")}>
               <KapiDatePicker
                 mode="datetime"
                 value={f.fechaMesa}
@@ -455,9 +460,9 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               />
             </KapiField>
             <KapiInput
-              label="Docente a cargo"
-              value={f.docente}
-              onChange={(e) => set({ docente: e.target.value })}
+              label="Responsable a cargo"
+              value={f.responsable}
+              onChange={(e) => set({ responsable: e.target.value })}
             />
           </div>
         );

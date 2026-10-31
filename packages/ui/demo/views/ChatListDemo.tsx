@@ -12,8 +12,20 @@ const box = {
 
 /** Datos fijos: la regresión visual no puede depender de la fecha ni del azar. */
 const CONVERSATIONS: KapiChatConversation[] = [
-  { id: "lucia", name: "Lucía Fernández", preview: "¿Pudiste revisar el legajo?", time: "10:41", unread: 3 },
-  { id: "mesa", name: "Mesa de entradas", preview: "Ya está el expediente.", time: "10:12", unread: 128 },
+  {
+    id: "lucia",
+    name: "Lucía Fernández",
+    preview: "¿Pudiste revisar el expediente?",
+    time: "10:41",
+    unread: 3
+  },
+  {
+    id: "evaluación",
+    name: "Evaluación de entradas",
+    preview: "Ya está el expediente.",
+    time: "10:12",
+    unread: 128
+  },
   { id: "martin", name: "Martín Giménez", preview: "Perfecto, gracias.", time: "Ayer" },
   {
     id: "rrhh",
@@ -31,8 +43,8 @@ const CONVERSATIONS: KapiChatConversation[] = [
     disabled: true
   },
   {
-    id: "comision",
-    name: "Comisión de seguimiento académico de la Facultad de Ciencias Empresariales",
+    id: "seccion",
+    name: "Sección de seguimiento académico de la División de Ciencias Empresariales",
     preview:
       "Quedamos en revisar los criterios de evaluación de las trayectorias parciales durante la próxima reunión plenaria.",
     time: "05/10",

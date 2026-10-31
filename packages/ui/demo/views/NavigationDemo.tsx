@@ -51,8 +51,8 @@ const SECTIONS: KapiContextPanelSection[] = [
     id: "recent",
     label: "Recientes",
     items: [
-      { id: "a", label: "Marcos Díaz", detail: "Contador Público", initials: "MD" },
-      { id: "b", label: "Ana Gómez", detail: "Abogacía", initials: "AG" }
+      { id: "a", label: "Marcos Díaz", detail: "Administración", initials: "MD" },
+      { id: "b", label: "Ana Gómez", detail: "Cumplimiento", initials: "AG" }
     ]
   }
 ];
