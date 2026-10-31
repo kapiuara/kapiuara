@@ -1,0 +1,81 @@
+# Red de geometría y estados
+
+Objetivo: cerrar los dos huecos de cobertura que quedaron abiertos el 2026-10-31 —la suite no ve
+hover ni animación, y la red de geometría prueba un solo componente— y después arreglar lo que
+las redes dejen a la vista. Rama: `feat/red-de-geometria-y-estados`, sobre `main`.
+Entrega: `stacked-to-main`. Runner: `pnpm check` y `pnpm --filter @kapiuara/ui test:visual`.
+
+## Specs
+
+S1. «La suite visual sigue sin ver hover ni animación. Hoy tapé el hueco de "abajo del fold", pero
+los otros dos límites siguen intactos: todo corre con movimiento reducido y la spec nunca hace
+hover. En un design system eso es enorme — ningún estado :hover, ninguna transición, ningún anillo
+de foco está verificado por píxeles.»
+Alcance: los estados interactivos de la librería tienen que quedar fotografiados. Criterio: existe
+cobertura de píxeles para hover y para foco visible sobre un conjunto representativo de controles,
+y un cambio en esos estados mueve una baseline.
+
+S2. «Extender la red de geometría. chartGeometry.spec.ts prueba una invariante de un componente.
+La clase de bug que caza vive en toda la librería.»
+Alcance: invariantes geométricas que valgan para toda la librería, no para un componente.
+Criterio: cada invariante se observa en RED contra un defecto real o inyectado antes de darse por
+buena, y corre sobre varias rutas.
+
+S3. «Los cuatro defectos que verifiqué y no toqué, porque cada uno pisa una decisión deliberada:
+el botón », los ejes que se tocan, la canaleta de KapiPanelGroup, la sombra derecha de la tabla.»
+Alcance: los cuatro, cada uno respetando la decisión que pisa o explicando por qué la cambia.
+Criterio: baseline movida que muestra el arreglo, auditada a ojo.
+
+S4. «El demo. Las auditorías encontraron cosas feas ahí: filas de 134px con 123 vacíos en
+tabla-tools por una columna fuera de cuadro, la cabecera ACCIONES desalineada 13px, un texto de
+ayuda en negrita más oscuro que su propia etiqueta. Importa porque el demo es la documentación.»
+Alcance: esos tres, más lo que el resto de las auditorías dejó anotado del demo.
+Criterio: baseline movida y auditada.
+
+S5. «hace todo esto en el mejor orden que te parezca»
+Orden elegido y su razón: redes antes que arreglos (T1, T2 antes de T3, T4). Es lo que funcionó el
+2026-10-31: tapar el hueco del fold destapó que el apilado dibujaba 8px de más. Arreglar primero
+los defectos conocidos deja invisible lo que la red todavía no caza.
+
+## Tasks
+
+| ID | Specs | Ruta | Estado | Evidencia |
+|----|-------|------|--------|-----------|
+| T1 | S2, S5 | inline | hecho | RED inyectado: grosor 2.0px en 6 marcas. 303/303 |
+| T2 | S1, S5 | inline | pendiente | — |
+| T3 | S3 | inline | pendiente | — |
+| T4 | S4 | inline | pendiente | — |
+
+T1 · Invariantes geométricas de toda la librería. Dos candidatas, las dos salidas de defectos
+reales de esta semana: (a) texto recortado por su caja SIN puntos suspensivos —caza
+«geniería en Sistemas» y «Certificado de alumno re»—; (b) objetivos táctiles contra `--kapi-tap`
+con puntero grueso, que es la promesa del repo y que `target-size` de axe no cubre porque mide a
+24px.
+
+T2 · Hover y foco visible en píxeles, sobre un conjunto representativo.
+
+T3 · Los cuatro defectos de S3.
+
+T4 · El demo de S4.
+
+## Log
+
+L1 — Pedido del usuario, verbatim: «hace todo esto en el mejor orden que te parezca» más la lista
+pegada de los puntos 2, 3, 4 y 5 que yo mismo había listado como lo que le falta a la librería.
+El punto 1 de esa lista —rotar los cuatro secretos expuestos— NO entra acá: es del usuario, yo no
+puedo hacerlo. Sigue abierto y es lo más grave que hay.
+
+L2 — El usuario pidió también no correr el review nativo si no hace falta: «si no es necesario no
+lo hagas». Los ocho slices de la cadena anterior dieron `medium` + `under_budget` + `due=False`,
+así que por la regla de entrada no corresponde.
+
+L3 — T1 cerrado. Dos correcciones del proceso, que valen más que el resultado:
+(a) La primera invariante buscaba marcas de tamaño CERO y el defecto real da 2px. Inyectando
+`.kapi-barchart__slot { height: auto }` en acostadas, las barras pasan de 584x22 a 584x2, nunca a
+cero. No mordía.
+(b) La segunda medía la proporción contra el PADRE y fallaba en gráficos sanos por 33 y 163px:
+en apilado el hueco ya viene dimensionado por el porcentaje y la barra es el 100% de él, así que
+contaba el dato dos veces. Contra el plot, el peor desvío en sano es 0,02px.
+Quedaron dos invariantes complementarias y ninguna ve lo de la otra: con el defecto inyectado la
+proporción PASA (el largo estaba bien) y el grosor falla en 6 marcas. Umbral de grosor 8px, con
+16,8px de mínimo legítimo medido a 390px.
