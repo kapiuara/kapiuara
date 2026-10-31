@@ -33,6 +33,12 @@ export default defineConfig({
   ...(process.env.KAPI_VISUAL_WORKERS ? { workers: Number(process.env.KAPI_VISUAL_WORKERS) } : {}),
   forbidOnly: !!process.env.CI,
   retries: 0,
+  // 60s y no los 30 de fábrica: desde `captureContent` un test no es UNA captura sino todas las
+  // pantallas de su ruta (hasta 4 en `data/graficos`), cada una con el reintento propio de
+  // `toHaveScreenshot`, que vuelve a capturar hasta que dos salidas consecutivas coinciden. Con
+  // el presupuesto viejo la cola de la corrida se caía entera: 7 de los últimos 8 tests, todos
+  // en `page.goto`, que es donde se acaba el reloj porque es la primera acción del test.
+  timeout: 60_000,
   reporter: [["list"], ["html", { open: "never", outputFolder: "playwright-report" }]],
   expect: {
     toHaveScreenshot: {

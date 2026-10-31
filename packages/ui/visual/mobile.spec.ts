@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { format, runAxe } from "./axeInPage";
+import { captureContent } from "./captureContent";
 import { MOBILE_ROUTES, MOBILE_VIEWPORT } from "./mobileRoutes";
 import { openRoute } from "./openRoute";
 
@@ -39,7 +40,26 @@ import { openRoute } from "./openRoute";
  * es hermano de `main`, no hijo). Ese era el otro agujero conocido.
  */
 
-test.use({ viewport: MOBILE_VIEWPORT });
+/*
+ * `hasTouch` y no sólo el ancho. Hasta acá este gate pisaba únicamente el `viewport` sobre el
+ * `devices["Desktop Chrome"]` de `playwright.config.ts`, así que el contexto seguía declarando
+ * puntero fino y **`src/styles/touch.css` NUNCA se aplicaba**: sus ~40 selectores viven enteros
+ * dentro de `@media (pointer: coarse)`. O sea que el sistema de objetivos táctiles de 44px
+ * (`--kapi-tap`, WCAG 2.5.5) —el que existe justamente para el celular— no lo renderizó jamás el
+ * único gate que mira la librería en un celular.
+ *
+ * Medido en `data/paginacion` a 390px: `.kapi-tablefoot__btn` da 28x28 sin `hasTouch` y 44x44 con
+ * él. Y `pantallas/acta` pasa de 1659 a 1749 px de alto, porque los controles crecen.
+ *
+ * Peor que el hueco de píxeles: `target-size` de axe (la regla que el comentario de abajo celebra
+ * que venga activa) estaba midiendo los tamaños de ESCRITORIO. Pasaba en verde sin probar nada
+ * de lo que dice probar.
+ *
+ * Alcanza con `hasTouch`: `isMobile` no cambia ni el `innerWidth` ni el alto del contenido
+ * (medido), y sí arrastra el viewport meta y el scroll de celular, que es más superficie por
+ * ninguna señal extra.
+ */
+test.use({ viewport: MOBILE_VIEWPORT, hasTouch: true });
 
 /**
  * Lo que desborda, medido en la página.
@@ -115,7 +135,12 @@ for (const route of MOBILE_ROUTES) {
     await openRoute(page, route, "light");
     // Página completa: la barra inferior es hermana de `main`, así que una captura de
     // `main.kapi-content` la dejaría afuera, que es el agujero que este gate viene a tapar.
-    await expect(page).toHaveScreenshot(`mobile-${route.group}-${route.section}.png`);
+    //
+    // Y de a pantallas, porque el contenido scrollea dentro de `main` y la foto se cortaba en el
+    // alto del viewport: medido sobre estas 14 rutas, 9 escondían contenido y `pantallas/docente`
+    // escondía 2072 de 2840 px (73%). Un gate de celular que sólo mira la primera pantalla deja
+    // sin mirar justo donde el layout angosto se rompe. Ver `captureContent`.
+    await captureContent(page, `mobile-${route.group}-${route.section}`, { target: "page" });
   });
 }
 
