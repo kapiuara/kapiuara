@@ -1,0 +1,60 @@
+import { KapiLineChart, type KapiLineChartSeries } from "@kapiuara/ui";
+import { DemoCard } from "./DemoCard";
+import { DemoPage } from "./DemoPage";
+import "./charts-demo.css";
+
+/* Datos fijos: esta pantalla entra a la regresión visual. */
+
+const MESES = ["Mar", "Abr", "May", "Jun", "Jul", "Ago"];
+
+const UNA: KapiLineChartSeries[] = [
+  { id: "sesiones", label: "Sesiones", values: [820, 940, 1100, 1040, 1260, 1380] }
+];
+
+const TRES: KapiLineChartSeries[] = [
+  { id: "ing", label: "Ingeniería", values: [320, 345, 410, 395, 460, 505] },
+  { id: "psi", label: "Psicología", values: [280, 300, 290, 340, 355, 370] },
+  { id: "der", label: "Derecho", values: [210, 195, 230, 260, 245, 280] }
+];
+
+const CORTA: KapiLineChartSeries[] = [{ id: "uno", label: "Un solo dato", values: [42] }];
+
+export const LineChartDemo = () => (
+  <DemoPage
+    title="Gráficos · líneas"
+    subtitle="Tendencia en el tiempo, sobre la misma paleta de datos y con la misma vista de tabla."
+  >
+    <DemoCard title="Una serie, con área">
+      <p className="kapi-muted chd-note">
+        El área se rellena <b>sólo</b> con una serie: dos rellenos encima se tapan y dejan de poder
+        compararse, así que con más de una se ignora y quedan las líneas. Con una sola serie tampoco hay
+        leyenda, porque el título ya la nombra.
+      </p>
+      <KapiLineChart title="Sesiones por mes" categories={MESES} series={UNA} area />
+    </DemoCard>
+
+    <DemoCard title="Tres series, con el nombre en el extremo">
+      <p className="kapi-muted chd-note">
+        El nombre va escrito donde termina cada línea, que es donde aterriza el ojo: así se sabe cuál es cuál
+        sin ir y volver a la leyenda a comparar colores.
+      </p>
+      <KapiLineChart title="Inscriptos por carrera" categories={MESES} series={TRES} />
+    </DemoCard>
+
+    <DemoCard title="Un solo punto">
+      <p className="kapi-muted chd-note">
+        Una línea de un punto es un punto, y va al medio: pegarlo al borde izquierdo se leería como «empieza
+        acá y se corta», que no es lo que dice un único valor.
+      </p>
+      <KapiLineChart title="Medición única" categories={["Agosto"]} series={CORTA} />
+    </DemoCard>
+
+    <DemoCard title="Los mismos datos, en tabla">
+      <p className="kapi-muted chd-note">
+        Igual que en las barras, la tabla no es un extra: es lo que hace legible el gráfico cuando el color no
+        alcanza, y es lo que recorre un lector de pantalla.
+      </p>
+      <KapiLineChart title="Inscriptos por carrera" categories={MESES} series={TRES} defaultView="table" />
+    </DemoCard>
+  </DemoPage>
+);

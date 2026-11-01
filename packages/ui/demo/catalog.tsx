@@ -23,6 +23,7 @@ import { SplitModalDemo } from "./views/SplitModalDemo";
 import { PopoversDemo } from "./views/PopoversDemo";
 import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from "./views/FeedbackDemo";
 import { ChartsDemo } from "./views/ChartsDemo";
+import { LineChartDemo } from "./views/LineChartDemo";
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
 import { NavigationDemo } from "./views/NavigationDemo";
@@ -123,7 +124,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "personas-card", label: "Personas (estilo card)", render: () => <PersonasCardDemo /> },
       { id: "paginacion", label: "Paginación", render: () => <PaginationDemo /> },
       { id: "recientes", label: "Recientes (con permisos)", render: () => <RecentDemo /> },
-      { id: "graficos", label: "Gráficos", render: () => <ChartsDemo /> }
+      { id: "graficos", label: "Gráficos: barras", render: () => <ChartsDemo /> },
+      { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> }
     ]
   },
   {
