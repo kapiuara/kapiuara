@@ -1,6 +1,16 @@
-import { useEffect, useRef, useState, type CSSProperties, type FocusEvent, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import {
+  chipFieldSize,
   formatValue,
   formDateValue,
   hasCalendar,
@@ -35,6 +45,10 @@ export type KapiDatePickerProps = {
   onChange?: (value: Date | null) => void;
   /** Texto de ejemplo del campo; por defecto depende de `mode` (`dd/mm/aaaa`, `hh:mm`…). */
   placeholder?: string;
+  /** Ícono (lucide-react) a la izquierda del chip; con `icon` o `label` el campo se dibuja como chip de filtro. */
+  icon?: ReactNode;
+  /** Prefijo del chip ("Fecha: 19/10/2026"); también nombra al campo si no hay `aria-label` ni `KapiField`. */
+  label?: string;
   /** Deshabilita el campo y el botón del calendario. */
   disabled?: boolean;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
@@ -74,12 +88,16 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
  * Controlado: si `value` cambia desde afuera, el texto, la selección y el mes visible se sincronizan.
  * Teclado: abrir con el botón (o Flecha abajo en el campo) enfoca el día elegido (u hoy) en la grilla;
  * Escape cierra y devuelve el foco al campo.
+ * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
+ * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
  */
 export const KapiDatePicker = ({
   mode = "date",
   value = null,
   onChange,
   placeholder,
+  icon,
+  label,
   disabled = false,
   id,
   name,
@@ -97,6 +115,13 @@ export const KapiDatePicker = ({
   const field = useKapiField();
   const showCal = hasCalendar(mode);
   const showTime = hasTime(mode);
+
+  // El chip lo arma cualquiera de las dos props: el lugar del ícono y del rótulo es ADENTRO del
+  // chip, igual que en KapiDropdown, así que no hay una variante "ícono sin chip".
+  const chip = Boolean(icon) || Boolean(label);
+  const hint = placeholder ?? DEFAULT_PLACEHOLDER[mode];
+  const autoId = useId();
+  const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
 
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<Date | null>(value);
@@ -176,23 +201,30 @@ export const KapiDatePicker = ({
 
   return (
     <div
-      className={["kapi-dp", className].filter(Boolean).join(" ")}
+      className={["kapi-dp", chip && "kapi-dp--chip", className].filter(Boolean).join(" ")}
       style={style}
       ref={rootRef}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
     >
-      <div className="kapi-dp__field" ref={fieldRef}>
+      <div className={["kapi-dp__field", chip && "kapi-filterchip"].filter(Boolean).join(" ")} ref={fieldRef}>
+        {icon}
+        {label && (
+          <label className="kapi-dp__label" htmlFor={inputId}>
+            {label}:
+          </label>
+        )}
         <input
           ref={(el) => {
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id })}
+          {...fieldControlProps(field, { id: inputId })}
+          {...(chip ? { size: chipFieldSize(hint) } : {})}
           className="kapi-input kapi-dp__input"
           value={text}
-          placeholder={placeholder ?? DEFAULT_PLACEHOLDER[mode]}
+          placeholder={hint}
           disabled={disabled}
           aria-label={ariaLabel}
           autoComplete="off"

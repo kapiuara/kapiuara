@@ -1,8 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   DEFAULT_CALENDAR_LABELS,
   calendarNames,
+  chipFieldSize,
   formDateValue,
   monthTitle,
   type KapiCalendarLabels
@@ -45,6 +56,10 @@ export type KapiDateRangePickerProps = {
   onChange?: ((value: KapiDateRange) => void) | undefined;
   /** Texto de ejemplo del campo. */
   placeholder?: string | undefined;
+  /** Ícono (lucide-react) a la izquierda del chip; con `icon` o `label` el campo se dibuja como chip de filtro. */
+  icon?: ReactNode | undefined;
+  /** Prefijo del chip ("Período: 01/10/2026 – 05/10/2026"); también nombra al campo si no hay `aria-label` ni `KapiField`. */
+  label?: string | undefined;
   /** Deshabilita el campo y el botón del calendario. */
   disabled?: boolean | undefined;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
@@ -76,11 +91,15 @@ const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTi
  * se puede tipear `dd/mm/aaaa – dd/mm/aaaa` (se parsea al salir del campo). Sólo emite rangos completos
  * o vacío: si se cierra con sólo el inicio elegido, vuelve al último rango. Teclado igual que
  * `KapiDatePicker` (grilla compartida `KapiCalendarGrid`): Enter/Espacio marcan cada punta.
+ * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
+ * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
  */
 export const KapiDateRangePicker = ({
   value = EMPTY_RANGE,
   onChange,
   placeholder = "dd/mm/aaaa – dd/mm/aaaa",
+  icon,
+  label,
   disabled = false,
   id,
   name,
@@ -100,6 +119,11 @@ export const KapiDateRangePicker = ({
   );
   const tx = useLabels("calendar", defaults, labels);
   const field = useKapiField();
+  // El chip lo arma cualquiera de las dos props: el lugar del ícono y del rótulo es ADENTRO del
+  // chip, igual que en KapiDropdown, así que no hay una variante "ícono sin chip".
+  const chip = Boolean(icon) || Boolean(label);
+  const autoId = useId();
+  const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<KapiDateRange>(value);
   const [draft, setDraft] = useState<KapiDateRange>(value);
@@ -183,20 +207,27 @@ export const KapiDateRangePicker = ({
 
   return (
     <div
-      className={["kapi-dp", "kapi-dp--range", className].filter(Boolean).join(" ")}
+      className={["kapi-dp", "kapi-dp--range", chip && "kapi-dp--chip", className].filter(Boolean).join(" ")}
       style={style}
       ref={rootRef}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
     >
-      <div className="kapi-dp__field" ref={fieldRef}>
+      <div className={["kapi-dp__field", chip && "kapi-filterchip"].filter(Boolean).join(" ")} ref={fieldRef}>
+        {icon}
+        {label && (
+          <label className="kapi-dp__label" htmlFor={inputId}>
+            {label}:
+          </label>
+        )}
         <input
           ref={(el) => {
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id })}
+          {...fieldControlProps(field, { id: inputId })}
+          {...(chip ? { size: chipFieldSize(placeholder) } : {})}
           className="kapi-input kapi-dp__input"
           value={text}
           placeholder={placeholder}

@@ -1,5 +1,16 @@
 import { useRef, useState } from "react";
-import { Bell, GraduationCap, LayoutGrid, List, Mail, Search, Star, Trash2 } from "lucide-react";
+import {
+  Bell,
+  CalendarDays,
+  CalendarRange,
+  GraduationCap,
+  LayoutGrid,
+  List,
+  Mail,
+  Search,
+  Star,
+  Trash2
+} from "lucide-react";
 import { KapiCheckbox } from "../../src/components/inputs/KapiCheckbox";
 import { KapiCheckCard } from "../../src/components/inputs/KapiCheckCard";
 import { KapiCalendar } from "../../src/components/inputs/KapiCalendar";
@@ -19,6 +30,7 @@ import { KapiSlider } from "../../src/components/inputs/KapiSlider";
 import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
 import { KapiTextarea } from "../../src/components/inputs/KapiTextarea";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
+import { KapiDropdown } from "../../src/components/overlays/KapiDropdown";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
@@ -134,6 +146,7 @@ export const InputsDemo = () => {
     from: new Date(2026, 9, 5),
     to: new Date(2026, 9, 16)
   });
+  const [agrupado, setAgrupado] = useState("Por mes");
   const [dni, setDni] = useState("12345678");
   const [cuit, setCuit] = useState("");
   const [cuitOk, setCuitOk] = useState(false);
@@ -436,6 +449,34 @@ export const InputsDemo = () => {
               >
                 <KapiDateRangePicker value={rango} onChange={setRango} />
               </KapiField>
+            </div>
+            <div className="kapi-gal__sub">
+              Fila de filtros: con <code className="kapi-code">label</code> e{" "}
+              <code className="kapi-code">icon</code> los pickers usan el mismo chip que{" "}
+              <code className="kapi-code">KapiDropdown</code>, así la fila se alinea sin parches
+            </div>
+            <div className="kapi-gal__row">
+              <KapiDropdown
+                label="Agrupado"
+                icon={<LayoutGrid size={14} strokeWidth={2.2} />}
+                value={agrupado}
+                options={["Por mes", "Por semana", "Por día"]}
+                onChange={setAgrupado}
+              />
+              <KapiDatePicker
+                label="Fecha"
+                icon={<CalendarDays size={14} strokeWidth={2.2} />}
+                aria-label="Fecha del filtro"
+                value={fecha}
+                onChange={setFecha}
+              />
+              <KapiDateRangePicker
+                label="Período"
+                icon={<CalendarRange size={14} strokeWidth={2.2} />}
+                aria-label="Período del filtro"
+                value={rango}
+                onChange={setRango}
+              />
             </div>
             <div className="kapi-gal__sub">
               Calendario suelto (<code className="kapi-code">KapiCalendar</code>): el mismo motor, sin campo

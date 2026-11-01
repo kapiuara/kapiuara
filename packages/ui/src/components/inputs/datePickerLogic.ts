@@ -156,6 +156,16 @@ export const minuteOptions = (step = 1, selected?: number | null): number[] => {
   return list.sort((a, b) => a - b);
 };
 
+/**
+ * Ancho del campo cuando el picker se dibuja como chip de filtro, en caracteres (`size` del input).
+ * Hace falta porque el chip se achica a su contenido y ahí el `width: 100%` de `.kapi-input` no
+ * resuelve a nada util: sin `size` el input se queda en los 20 caracteres que el HTML da por
+ * omisión, de más para `dd/mm/aaaa` y de menos para `dd/mm/aaaa – dd/mm/aaaa`. Se deriva del
+ * placeholder porque es exactamente el molde que se va a tipear, así un placeholder propio también
+ * ajusta el ancho. Nunca 0: `size="0"` es inválido y el navegador lo descarta.
+ */
+export const chipFieldSize = (placeholder: string): number => Math.max(placeholder.trim().length, 1);
+
 export const hasCalendar = (mode: KapiDatePickerMode): boolean => mode === "date" || mode === "datetime";
 export const hasTime = (mode: KapiDatePickerMode): boolean => mode === "time" || mode === "datetime";
 
