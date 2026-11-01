@@ -1,3 +1,6 @@
+export { KapiHeatmap, DEFAULT_HEATMAP_LABELS } from "./KapiHeatmap";
+export type { KapiHeatmapProps, KapiHeatmapLabels } from "./KapiHeatmap";
+export { heatStep, heatMax, heatLegendRanges, SEQ_STEPS } from "./heatmapLogic";
 export { KapiSparkline, DEFAULT_SPARKLINE_LABELS } from "./KapiSparkline";
 export type { KapiSparklineProps, KapiSparklineLabels } from "./KapiSparkline";
 export { sparklineTrend, sparklineMax, sparklineLabel } from "./sparklineLogic";
@@ -15,9 +18,11 @@ export {
   barHeight,
   barTickLabel,
   barValueLabelPredicate,
+  barCategoryOrder,
+  barStackTotals,
   DIRECT_LABEL_MAX_BARS
 } from "./barChartLogic";
-export type { KapiBarScale, KapiBarValueLabels } from "./barChartLogic";
+export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export type {

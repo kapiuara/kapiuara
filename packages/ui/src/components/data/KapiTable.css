@@ -184,11 +184,33 @@
   font-size: var(--kapi-fs-base);
   color: var(--kapi-muted);
 }
-.kapi-tablefoot__l,
-.kapi-tablefoot__r {
+.kapi-tablefoot__l {
   display: flex;
   align-items: center;
   gap: var(--kapi-space-7);
+}
+/* Los cuatro botones son DOS pares: «primera + anterior» y «siguiente + última». Agruparlos sólo
+   con aire no funciona, y la cuenta explica por qué: la caja del botón trae su propio aire interno
+   —8px de cada lado con una caja de 32 y un ícono de 16— que se suma a cualquier `gap`, así que el
+   hueco entre dos flechas y el que las separa del indicador quedan casi iguales.
+   Material resuelve lo mismo con 48dp de objetivo y ~8dp entre objetivos; escalado a esta densidad
+   da ~21px entre glifos, o sea que el espaciado nunca fue el problema.
+   Así que el agrupamiento NO se deja librado a la proporción de aire: los botones van pegados y el
+   indicador queda encerrado entre dos separadores. Es explícito y no depende de que el ojo mida. */
+.kapi-tablefoot__r {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+.kapi-tablefoot__page {
+  display: inline-flex;
+  align-items: center;
+  margin: 0 var(--kapi-space-4);
+  padding: 0 var(--kapi-space-5);
+  border-left: 1px solid var(--kapi-divider);
+  border-right: 1px solid var(--kapi-divider);
+  min-height: 20px;
+  white-space: nowrap;
 }
 .kapi-tablefoot__size {
   display: inline-flex;
@@ -200,9 +222,15 @@
   width: auto;
   min-width: 68px;
 }
+/* Caja chica a propósito: con 32px, los 8px de aire interno de cada lado dejaban las dos flechas
+   de un par tan separadas entre sí como del indicador, y ningún `gap` lo arregla porque el aire es
+   del botón. A 24px el par queda a 8px y el indicador a 20: ahí se lee como par.
+   El área de click no se pierde: `touch.css` ya tiene esta clase en su lista de «crecer», así que
+   con puntero grueso el botón pasa a --kapi-tap (44px) y el piso táctil se cumple igual. */
 .kapi-tablefoot__btn {
-  width: 32px;
-  height: 32px;
+  position: relative;
+  width: 28px;
+  height: 28px;
   border-radius: var(--kapi-radius-sm);
   border: none;
   background: transparent;

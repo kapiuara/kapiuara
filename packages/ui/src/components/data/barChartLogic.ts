@@ -127,3 +127,33 @@ export const barStackTotals = (rows: readonly (readonly number[])[], categories:
       return sum + (Number.isFinite(v) && (v as number) > 0 ? (v as number) : 0);
     }, 0)
   );
+
+/** Cómo se ordenan las categorías antes de dibujarlas. */
+export type KapiBarSort = "none" | "desc" | "asc";
+
+/**
+ * El orden en que van las categorías, como una lista de índices.
+ *
+ * Ordenar de mayor a menor es lo que hace legible una comparación de partes: con las barras
+ * apoyadas en la misma base y ordenadas, el ojo lee el ranking sin contar. El criterio es el
+ * TOTAL de la categoría sumando las series, que es lo que se compara cuando hay más de una.
+ *
+ * `none` deja el orden que vino, que es lo correcto cuando el eje significa algo —meses, pasos de
+ * un proceso—: ahí reordenar destruye la información.
+ */
+export const barCategoryOrder = (
+  rows: readonly (readonly number[])[],
+  categories: number,
+  sort: KapiBarSort = "none"
+): number[] => {
+  const total = Math.max(0, Math.floor(categories));
+  const indices = Array.from({ length: total }, (_, i) => i);
+  if (sort === "none") return indices;
+  const sumas = barStackTotals(rows, total);
+  // Orden estable: con dos totales iguales gana el que ya venía primero.
+  return indices.sort((a, b) => {
+    const diff = (sumas[b] as number) - (sumas[a] as number);
+    if (diff !== 0) return sort === "desc" ? diff : -diff;
+    return a - b;
+  });
+};
