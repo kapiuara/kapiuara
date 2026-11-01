@@ -1,9 +1,13 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
+import { KapiDropdown } from "../overlays/KapiDropdown";
+import { KapiCalendar } from "./KapiCalendar";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker, type KapiDateRange } from "./KapiDateRangePicker";
 
@@ -281,5 +285,143 @@ describe("KapiDateRangePicker: locale del provider", () => {
     expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
     expect(screen.getByRole("gridcell", { name: "Wednesday, October 21, 2026" })).toHaveFocus();
     expect(screen.getByText("Elige la fecha de inicio")).toBeInTheDocument();
+  });
+});
+
+// ---------------------------------------------------------------------------------------------
+// S2: los pickers como chip de filtro (`label` / `icon`), para que una fila mixta se alinee sin
+// que el consumidor se reimplemente el chip.
+// ---------------------------------------------------------------------------------------------
+
+/** Bloque de declaraciones de una regla CSS (sin anidado adentro), normalizado para comparar. */
+const cssBlock = (css: string, selector: string): string => {
+  const at = css.indexOf(`${selector} {`);
+  expect(at, `no está la regla ${selector}`).toBeGreaterThanOrEqual(0);
+  const open = css.indexOf("{", at);
+  const close = css.indexOf("}", open);
+  return css
+    .slice(open + 1, close)
+    .split(";")
+    .map((d) => d.trim())
+    .filter(Boolean)
+    .join("; ");
+};
+
+const readCss = (file: string) => readFileSync(join(import.meta.dirname, "..", file), "utf8");
+
+describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", () => {
+  it("con label e icon el campo es el chip de KapiDropdown", () => {
+    const { container } = renderKapi(
+      <KapiDatePicker aria-label="Fecha" label="Fecha" icon={<span data-testid="ic" />} />
+    );
+    expect(container.querySelector(".kapi-dp")).toHaveClass("kapi-dp--chip");
+    expect(container.querySelector(".kapi-dp__field")).toHaveClass("kapi-filterchip");
+    expect(screen.getByText("Fecha:")).toHaveClass("kapi-dp__label");
+    expect(screen.getByTestId("ic")).toBeInTheDocument();
+  });
+
+  it("el rango acepta las mismas dos props y dibuja el mismo chip", () => {
+    const { container } = renderKapi(
+      <KapiDateRangePicker aria-label="Período" label="Período" icon={<span data-testid="ic" />} />
+    );
+    expect(container.querySelector(".kapi-dp")).toHaveClass("kapi-dp--range", "kapi-dp--chip");
+    expect(container.querySelector(".kapi-dp__field")).toHaveClass("kapi-filterchip");
+    expect(screen.getByText("Período:")).toHaveClass("kapi-dp__label");
+    expect(screen.getByTestId("ic")).toBeInTheDocument();
+  });
+
+  it("sólo el icon también arma el chip (su lugar es adentro, como en KapiDropdown)", () => {
+    const { container } = renderKapi(<KapiDatePicker aria-label="Fecha" icon={<span data-testid="ic" />} />);
+    expect(container.querySelector(".kapi-dp")).toHaveClass("kapi-dp--chip");
+    expect(container.querySelector(".kapi-dp__label")).toBeNull();
+  });
+
+  it("sin label ni icon el campo queda exactamente como hoy", () => {
+    const { container } = renderKapi(<KapiDatePicker aria-label="Fecha" />);
+    expect(container.querySelector(".kapi-dp")).not.toHaveClass("kapi-dp--chip");
+    expect(container.querySelector(".kapi-filterchip")).toBeNull();
+    expect(screen.getByRole("textbox", { name: "Fecha" })).not.toHaveAttribute("size");
+  });
+
+  it("el rótulo etiqueta al campo: sin aria-label lo nombra, y hacerle clic lo enfoca", async () => {
+    const { user } = renderKapi(<KapiDatePicker label="Fecha" />);
+    const input = screen.getByRole("textbox", { name: "Fecha:" });
+    await user.click(screen.getByText("Fecha:"));
+    expect(input).toHaveFocus();
+  });
+
+  it("el campo del chip pide su ancho en caracteres (el chip se achica al contenido)", () => {
+    const { unmount } = renderKapi(<KapiDatePicker aria-label="Fecha" label="Fecha" />);
+    expect(screen.getByRole("textbox", { name: "Fecha" })).toHaveAttribute("size", "10");
+    unmount();
+    renderKapi(<KapiDateRangePicker aria-label="Período" label="Período" />);
+    expect(screen.getByRole("textbox", { name: "Período" })).toHaveAttribute("size", "23");
+  });
+
+  it("una fila mixta comparte la clase del chip y el estilo del rótulo con KapiDropdown", () => {
+    const { container } = renderKapi(
+      <>
+        <KapiDropdown value="Todos" options={["Todos"]} onChange={() => {}} label="Estado" />
+        <KapiDatePicker aria-label="Fecha" label="Fecha" />
+        <KapiDateRangePicker aria-label="Período" label="Período" />
+      </>
+    );
+    // Lo que alinea la fila es que el chip sea LA MISMA clase en los tres, no un parecido.
+    expect(container.querySelectorAll(".kapi-filterchip")).toHaveLength(3);
+    const dp = readCss("inputs/KapiDatePicker.css");
+    const overlays = readCss("overlays/overlays.css");
+    expect(cssBlock(dp, ".kapi-dp__label")).toBe(cssBlock(overlays, ".kapi-dropdown__label"));
+  });
+
+  it("no tiene violaciones de axe en modo chip", async () => {
+    const { container } = renderKapi(
+      <KapiDateRangePicker label="Período" icon={<span data-testid="ic" />} />
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("El chip no mueve a KapiCalendar (comparte las clases kapi-dp__*)", () => {
+  // Las clases que emiten KapiCalendar y su grilla: son `kapi-dp__*` A PROPÓSITO (es el calendario
+  // compartido, lo dice el CLAUDE.md), así que cualquier regla nueva sobre ellas también le cambia
+  // el dibujo al calendario suelto, que no tiene campo ni chip.
+  const CALENDAR_CLASSES = [
+    "kapi-cal",
+    "kapi-dp__cal",
+    "kapi-dp__head",
+    "kapi-dp__title",
+    "kapi-dp__nav",
+    "kapi-dp__grid",
+    "kapi-dp__row",
+    "kapi-dp__wd",
+    "kapi-dp__day"
+  ];
+
+  // Las reglas de KapiDatePicker.css que SÍ le llegan a KapiCalendar, congeladas: todas estaban
+  // antes de S2. Una regla nueva sobre una clase del calendario tiene que entrar acá a mano, o
+  // scoparse bajo un modificador `.kapi-dp--*` que el calendario suelto nunca lleva.
+  const REACHING_CALENDAR = [
+    ".kapi-dp__day:focus-visible, .kapi-dp__nav:focus-visible, .kapi-dp__link:focus-visible, .kapi-dp__time-opt:focus-visible",
+    ".kapi-dp__cal",
+    ".kapi-dp__day",
+    ".kapi-dp__row"
+  ];
+
+  it("ninguna regla nueva de KapiDatePicker.css le llega al calendario suelto", () => {
+    const css = readCss("inputs/KapiDatePicker.css");
+    // Selectores del archivo: cada línea (o grupo de líneas) que termina en `{`, sin at-rules.
+    const selectors = [...css.matchAll(/(^|\n)((?:[^\n{}]+,\s*\n)*[^\n{}]+)\{/g)]
+      .map((m) => m[2]!.replace(/\s+/g, " ").trim())
+      .filter((s) => !s.startsWith("@") && s !== ".kapi");
+    const reaching = selectors.filter(
+      (s) => CALENDAR_CLASSES.some((c) => s.includes(c)) && !s.includes(".kapi-dp--")
+    );
+    expect([...new Set(reaching)].sort()).toEqual([...REACHING_CALENDAR].sort());
+  });
+
+  it("KapiCalendar no dibuja nada del chip", () => {
+    const { container } = renderKapi(<KapiCalendar value={new Date(2026, 9, 19)} />);
+    expect(container.querySelector(".kapi-dp--chip, .kapi-filterchip, .kapi-dp__label")).toBeNull();
+    expect(container.querySelector(".kapi-cal")).toHaveClass("kapi-cal", "kapi-dp__cal");
   });
 });

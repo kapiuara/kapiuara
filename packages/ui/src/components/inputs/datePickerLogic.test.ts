@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  chipFieldSize,
   minuteOptions,
   buildDays,
   calendarDayLabel,
@@ -265,5 +266,17 @@ describe("minuteOptions", () => {
     expect(minuteOptions(0)).toHaveLength(60);
     expect(minuteOptions(2.5)).toHaveLength(60);
     expect(minuteOptions(90)).toHaveLength(60);
+  });
+});
+
+describe("chipFieldSize", () => {
+  it("un carácter por carácter del molde que se va a tipear", () => {
+    expect(chipFieldSize("dd/mm/aaaa")).toBe(10);
+    expect(chipFieldSize("hh:mm")).toBe(5);
+    expect(chipFieldSize("dd/mm/aaaa – dd/mm/aaaa")).toBe(23);
+  });
+  it("nunca 0: `size=0` es inválido y el navegador lo ignora", () => {
+    expect(chipFieldSize("")).toBe(1);
+    expect(chipFieldSize("   ")).toBe(1);
   });
 });
