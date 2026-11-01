@@ -67,8 +67,10 @@ describe("formatRange", () => {
   it("dd/mm/aaaa – dd/mm/aaaa", () => {
     expect(formatRange({ from: d(1, 2), to: d(10, 2) })).toBe("01/02/2026 – 10/02/2026");
   });
-  it("incompleto o vacío", () => {
-    expect(formatRange({ from: d(1, 2), to: null })).toBe("01/02/2026");
+  // Antes una punta sola se dibujaba SIN separador, indistinguible de un rango a medio llenar.
+  // Ahora el separador dice cuál está abierta; el vacío sigue siendo vacío.
+  it("una punta sola lleva separador; el vacío sigue vacío", () => {
+    expect(formatRange({ from: d(1, 2), to: null })).toBe("01/02/2026 –");
     expect(formatRange(EMPTY_RANGE)).toBe("");
   });
 });
@@ -116,70 +118,61 @@ describe("isCompleteRange / sameRange", () => {
   });
 });
 
-/* S3 · punta abierta (opt-in). Los cuatro estados del filtro —sólo desde, sólo hasta, ambas,
-   ninguna— se cubren acá, que es donde sale más barato. Con la opción apagada cada función se
-   comporta exactamente como antes: eso también se afirma, función por función. */
+/* LAS DOS PUNTAS SON INDEPENDIENTES, y eso es el comportamiento, no una opción.
+   `KapiDateRange` siempre declaró `{ from: Date | null; to: Date | null }`, o sea cuatro estados.
+   El componente sólo producía dos y descartaba en silencio lo que el usuario había elegido: eso era
+   el defecto. La regla «tienen que estar las dos» es VALIDACIÓN, y en esta librería la validación
+   es de la app, que la anuncia con `required` y `status` del `KapiField`; ningún otro control la
+   impone tirando el input. Acá se cubren los cuatro estados, que es donde sale más barato. */
 
-describe("formatRange con punta abierta", () => {
-  it("el separador queda visible y dice QUÉ punta está abierta", () => {
-    expect(formatRange({ from: d(1, 2), to: null }, true)).toBe("01/02/2026 –");
-    expect(formatRange({ from: null, to: d(10, 2) }, true)).toBe("– 10/02/2026");
+describe("formatRange", () => {
+  it("con una sola punta el separador queda visible y dice CUÁL está abierta", () => {
+    expect(formatRange({ from: d(1, 2), to: null })).toBe("01/02/2026 –");
+    expect(formatRange({ from: null, to: d(10, 2) })).toBe("– 10/02/2026");
   });
-  it("las dos puntas y el vacío no cambian", () => {
-    expect(formatRange({ from: d(1, 2), to: d(10, 2) }, true)).toBe("01/02/2026 – 10/02/2026");
-    expect(formatRange(EMPTY_RANGE, true)).toBe("");
-  });
-  it("apagado sigue mostrando la fecha sola, sin separador", () => {
-    expect(formatRange({ from: d(1, 2), to: null })).toBe("01/02/2026");
-    expect(formatRange({ from: null, to: d(1, 2) })).toBe("01/02/2026");
+  it("las dos puntas y el vacío", () => {
+    expect(formatRange({ from: d(1, 2), to: d(10, 2) })).toBe("01/02/2026 – 10/02/2026");
+    expect(formatRange(EMPTY_RANGE)).toBe("");
   });
 });
 
-describe("parseRangeText con punta abierta", () => {
+describe("parseRangeText", () => {
   it("los cuatro estados por teclado", () => {
-    expect(parseRangeText("10/03/2026 –", true)).toEqual({ from: d(10, 3), to: null });
-    expect(parseRangeText("– 10/03/2026", true)).toEqual({ from: null, to: d(10, 3) });
-    expect(parseRangeText("01/03/2026 – 10/03/2026", true)).toEqual({ from: d(1, 3), to: d(10, 3) });
-    expect(parseRangeText("", true)).toBeNull();
+    expect(parseRangeText("10/03/2026 –")).toEqual({ from: d(10, 3), to: null });
+    expect(parseRangeText("– 10/03/2026")).toEqual({ from: null, to: d(10, 3) });
+    expect(parseRangeText("01/03/2026 – 10/03/2026")).toEqual({ from: d(1, 3), to: d(10, 3) });
+    expect(parseRangeText("")).toBeNull();
   });
-  it("invertido se sigue ordenando", () => {
-    expect(parseRangeText("10/03/2026 – 01/03/2026", true)).toEqual({ from: d(1, 3), to: d(10, 3) });
+  it("invertido se ordena", () => {
+    expect(parseRangeText("10/03/2026 – 01/03/2026")).toEqual({ from: d(1, 3), to: d(10, 3) });
   });
-  it("una fecha sin separador sigue siendo borrador: el separador es lo que da el significado", () => {
-    expect(parseRangeText("10/03/2026", true)).toBeUndefined();
+  it("una fecha sin separador es borrador: el separador es lo que da el significado", () => {
+    expect(parseRangeText("10/03/2026")).toBeUndefined();
   });
   it("sólo el separador es borrador: vaciar el campo es la forma de no filtrar", () => {
-    expect(parseRangeText("–", true)).toBeUndefined();
-    expect(parseRangeText(" - ", true)).toBeUndefined();
+    expect(parseRangeText("–")).toBeUndefined();
+    expect(parseRangeText(" - ")).toBeUndefined();
   });
   it("una punta presente pero inválida no se toma por abierta", () => {
-    expect(parseRangeText("31/02/2026 –", true)).toBeUndefined();
-    expect(parseRangeText("– 1", true)).toBeUndefined();
-  });
-  it("apagado, los dos textos de punta abierta son inválidos (hoy no cambia)", () => {
-    expect(parseRangeText("10/03/2026 –")).toBeUndefined();
-    expect(parseRangeText("– 10/03/2026")).toBeUndefined();
+    expect(parseRangeText("31/02/2026 –")).toBeUndefined();
+    expect(parseRangeText("– 1")).toBeUndefined();
   });
 });
 
-describe("maskRangeInput con punta abierta", () => {
+describe("maskRangeInput", () => {
   it("conserva el guion tipeado y de qué lado quedó", () => {
-    expect(maskRangeInput("10032026-", true)).toBe("10/03/2026 –");
-    expect(maskRangeInput("-10032026", true)).toBe("– 10/03/2026");
-    expect(maskRangeInput("-", true)).toBe("–");
+    expect(maskRangeInput("10032026-")).toBe("10/03/2026 –");
+    expect(maskRangeInput("-10032026")).toBe("– 10/03/2026");
+    expect(maskRangeInput("-")).toBe("–");
   });
   it("con las dos puntas vuelve al formato completo", () => {
-    expect(maskRangeInput("10/03/2026 – 2", true)).toBe("10/03/2026 – 2");
-    expect(maskRangeInput("10/03/2026 – 20/03/2026", true)).toBe("10/03/2026 – 20/03/2026");
+    expect(maskRangeInput("10/03/2026 – 2")).toBe("10/03/2026 – 2");
+    expect(maskRangeInput("10/03/2026 – 20/03/2026")).toBe("10/03/2026 – 20/03/2026");
   });
   it("sin guion reparte los 16 dígitos como siempre: tipear derecho sigue armando el rango", () => {
-    expect(maskRangeInput("0102202610022026", true)).toBe("01/02/2026 – 10/02/2026");
-    expect(maskRangeInput("0102", true)).toBe("01/02");
-    expect(maskRangeInput("010220261", true)).toBe("01/02/2026 – 1");
-  });
-  it("apagado el guion se descarta, como hoy", () => {
-    expect(maskRangeInput("10032026-")).toBe("10/03/2026");
-    expect(maskRangeInput("-10032026")).toBe("10/03/2026");
+    expect(maskRangeInput("0102202610022026")).toBe("01/02/2026 – 10/02/2026");
+    expect(maskRangeInput("0102")).toBe("01/02");
+    expect(maskRangeInput("010220261")).toBe("01/02/2026 – 1");
   });
 });
 
@@ -194,15 +187,15 @@ describe("openEndedDay", () => {
   });
 });
 
-describe("pickRangeDay con punta abierta", () => {
+describe("pickRangeDay", () => {
   it("con un `hasta` abierto vigente, el click completa el `desde` en vez de perderlo", () => {
-    expect(pickRangeDay({ from: null, to: d(10) }, d(5), true)).toEqual({ from: d(5), to: d(10) });
-    expect(pickRangeDay({ from: null, to: d(5) }, d(10), true)).toEqual({ from: d(5), to: d(10) });
+    expect(pickRangeDay({ from: null, to: d(10) }, d(5))).toEqual({ from: d(5), to: d(10) });
+    expect(pickRangeDay({ from: null, to: d(5) }, d(10))).toEqual({ from: d(5), to: d(10) });
   });
-  it("apagado, el click empieza de cero (comportamiento de hoy)", () => {
-    expect(pickRangeDay({ from: null, to: d(10) }, d(5))).toEqual({ from: d(5), to: null });
+  it("con un `desde` abierto vigente, el click lo cierra", () => {
+    expect(pickRangeDay({ from: d(5), to: null }, d(10))).toEqual({ from: d(5), to: d(10) });
   });
-  it("con un `desde` abierto vigente, el click lo cierra (igual encendido que apagado)", () => {
-    expect(pickRangeDay({ from: d(5), to: null }, d(10), true)).toEqual({ from: d(5), to: d(10) });
+  it("con el rango completo, el click empieza uno nuevo", () => {
+    expect(pickRangeDay({ from: d(5), to: d(10) }, d(20))).toEqual({ from: d(20), to: null });
   });
 });
