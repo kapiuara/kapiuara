@@ -25,6 +25,10 @@ export type KapiChartLabels = {
   empty: string;
   /** Cómo se describe el gráfico para quien no lo ve; `{series}` y `{categories}` se reemplazan. */
   summary: string;
+  /** Cómo se nombra cada forma al empezar ese resumen. */
+  kindBars: string;
+  kindStackedBars: string;
+  kindLine: string;
 };
 
 export const DEFAULT_CHART_LABELS: KapiChartLabels = {
@@ -33,11 +37,33 @@ export const DEFAULT_CHART_LABELS: KapiChartLabels = {
   view: "Vista de los datos",
   series: "Serie",
   empty: "Sin datos para mostrar",
-  summary: "{series} series en {categories} categorías. Cambiá a la vista de tabla para leer los valores."
+  summary: "{series} series en {categories} categorías. Cambiá a la vista de tabla para leer los valores.",
+  kindBars: "Gráfico de barras",
+  kindStackedBars: "Gráfico de barras apiladas",
+  kindLine: "Gráfico de líneas"
 };
+
+/**
+ * El nombre accesible del plot: la forma, y después el resumen con sus números. Vive acá y no en
+ * cada gráfico porque armarlo concatenando un literal suelto deja la mitad de la frase fuera del
+ * sistema de locales, y quien traduzca con `KapiLocaleProvider` se queda con una frase a medias.
+ */
+export const chartSummary = (
+  kind: string,
+  text: KapiChartLabels,
+  series: number,
+  categories: number
+): string =>
+  `${kind}. ${text.summary.replace("{series}", String(series)).replace("{categories}", String(categories))}`;
 
 /** Cuál de las dos vistas se está mostrando. */
 export type KapiChartView = "chart" | "table";
+
+/**
+ * El prefijo de clases del gráfico concreto. Es una unión y no un `string` porque un typo acá
+ * produce marcado sin estilo que nada detecta: el CSS simplemente no engancha.
+ */
+export type KapiChartBlock = "kapi-barchart" | "kapi-linechart";
 
 /** Lo mínimo que la cáscara necesita saber de una serie para la leyenda y la tabla. */
 export type KapiChartSeriesInfo = {
@@ -64,8 +90,8 @@ export type KapiChartFrameProps = {
   onViewChange: (view: KapiChartView) => void;
   /** Textos ya resueltos. */
   text: KapiChartLabels;
-  /** Prefijo de las clases CSS del gráfico concreto (`kapi-barchart`, `kapi-linechart`…). */
-  block: string;
+  /** Prefijo de las clases CSS del gráfico concreto. */
+  block: KapiChartBlock;
   /** El plot. Sólo se dibuja en la vista de gráfico. */
   children: ReactNode;
 };
@@ -117,7 +143,7 @@ export const chartVars = ({
   }) as CSSProperties;
 
 /** El cuadrito de color de una serie. El texto va con tinta, nunca con el color del dato. */
-export const ChartSwatch = ({ block, slot }: { block: string; slot: number }) => (
+export const ChartSwatch = ({ block, slot }: { block: KapiChartBlock; slot: number }) => (
   <span className={`${block}__swatch`} style={chartVars({ slot })} />
 );
 

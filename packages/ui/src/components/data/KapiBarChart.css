@@ -120,7 +120,6 @@
   .kapi-barchart__bars--stacked {
     flex-direction: column-reverse;
     justify-content: flex-start;
-    gap: 2px;
   }
   /* Apilado el alto va en la COLUMNA: el porcentaje del segmento tiene que resolver contra el
      plot entero, no contra sí mismo. Es la misma variable que agrupado usa en la barra. */
@@ -130,12 +129,18 @@
     height: var(--kapi-chart-y);
     flex: none;
   }
+  /* El hueco entre segmentos sale de ADENTRO del segmento, no de un `gap`: un gap se SUMA a los
+     porcentajes y con cinco series la pila se pasaba del plot por 8px. Así el total sigue siendo
+     exactamente la suma. */
+  /* Y el redondeo va arriba de todo, no en cada segmento: la pila es UNA barra. */
   .kapi-barchart__bars--stacked .kapi-barchart__bar {
+    box-sizing: border-box;
     height: 100%;
-  }
-  /* El redondeo va arriba de todo, no en cada segmento: la pila es UNA barra. */
-  .kapi-barchart__bars--stacked .kapi-barchart__bar {
+    border-bottom: 2px solid var(--kapi-chart-surface);
     border-radius: 0;
+  }
+  .kapi-barchart__bars--stacked > .kapi-barchart__slot:first-child .kapi-barchart__bar {
+    border-bottom: 0;
   }
   .kapi-barchart__bars--stacked > .kapi-barchart__slot:last-child .kapi-barchart__bar {
     border-radius: 4px 4px 0 0;

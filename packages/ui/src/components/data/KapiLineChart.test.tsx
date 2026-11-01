@@ -68,6 +68,18 @@ describe("KapiLineChart", () => {
     expect(screen.queryByRole("list")).toBeNull();
   });
 
+  it("deja de escribir el nombre en el extremo pasando las cuatro series", () => {
+    const serie = (n: number) => ({ id: `s${n}`, label: `S${n}`, values: [10, 20, 30] });
+    const cuatro = [1, 2, 3, 4].map(serie);
+    expect(render({ series: cuatro }).container.querySelectorAll(".kapi-linechart__endlabel")).toHaveLength(
+      4
+    );
+    // Con cinco los nombres se amontonan en el margen: queda la leyenda sola.
+    expect(
+      render({ series: [...cuatro, serie(5)] }).container.querySelectorAll(".kapi-linechart__endlabel")
+    ).toHaveLength(0);
+  });
+
   it("cambia a la tabla con los mismos valores, exactos", async () => {
     const { user } = render();
     await user.click(screen.getByRole("radio", { name: "Tabla" }));
