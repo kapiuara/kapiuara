@@ -112,3 +112,18 @@ export const barValueLabelPredicate = (
   });
   return (index) => index === best && top > -Infinity;
 };
+
+/**
+ * El total de cada categoría, para el eje de un gráfico apilado. Apilado el eje NO llega al mayor
+ * valor suelto sino a la suma más alta: si llegara al valor suelto, la pila más alta se saldría
+ * del plot.
+ *
+ * `rows` es serie por serie, cada una con un valor por categoría.
+ */
+export const barStackTotals = (rows: readonly (readonly number[])[], categories: number): number[] =>
+  Array.from({ length: Math.max(0, Math.floor(categories)) }, (_, i) =>
+    rows.reduce((sum, row) => {
+      const v = row[i];
+      return sum + (Number.isFinite(v) && (v as number) > 0 ? (v as number) : 0);
+    }, 0)
+  );
