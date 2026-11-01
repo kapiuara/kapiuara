@@ -150,7 +150,12 @@
     bottom: 0;
     height: var(--kapi-space-9);
     display: flex;
-    align-items: center;
+    /* Abajo y no al centro: la etiqueta `0` del eje Y se centra sobre la línea base, así que su
+       mitad inferior cuelga dentro de esta franja. Centradas, las dos quedaban a UN píxel y se
+       leían como un bloque de texto apilado en vez de dos ejes distintos; con un valor de eje de
+       más dígitos pasaban a solaparse de verdad. Empujando las categorías contra el piso se
+       separan sin mover la línea base ni achicar el plot. */
+    align-items: flex-end;
     justify-content: space-between;
   }
   .kapi-linechart__cat {
