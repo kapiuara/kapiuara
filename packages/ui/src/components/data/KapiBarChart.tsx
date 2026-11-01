@@ -15,10 +15,12 @@ import {
 } from "./chartFrame";
 import {
   barHeight,
+  barCategoryOrder,
   barScale,
   barStackTotals,
   barTickLabel,
   barValueLabelPredicate,
+  type KapiBarSort,
   type KapiBarValueLabels
 } from "./barChartLogic";
 import "./KapiBarChart.css";
@@ -49,6 +51,20 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
   title?: ReactNode;
   /** Pasos del eje vertical sobre el cero. @default 4 */
   tickCount?: number;
+  /**
+   * Dibuja las barras acostadas, de izquierda a derecha, con las categorías en el eje vertical.
+   * Es la forma de comparar partes cuando los nombres son largos o hay muchas: en vertical las
+   * etiquetas se amontonan o se rotan, y una etiqueta rotada no se lee. @default false
+   */
+  horizontal?: boolean;
+  /**
+   * Ordena las categorías por su total antes de dibujarlas. Ordenado de mayor a menor es lo que
+   * hace legible una comparación: el ojo lee el ranking sin contar.
+   *
+   * El default es no tocar el orden, y es a propósito: cuando el eje significa algo —meses, pasos
+   * de un proceso— reordenar destruye la información. @default "none"
+   */
+  sort?: KapiBarSort;
   /**
    * Apila las series dentro de cada categoría en vez de ponerlas una al lado de la otra. Es para
    * ver cómo se reparte un total; para comparar las series entre sí, agrupadas se comparan mejor,
@@ -96,6 +112,8 @@ export function KapiBarChart({
   series,
   title,
   tickCount = 4,
+  horizontal = false,
+  sort = "none",
   stacked = false,
   values,
   view,
@@ -120,15 +138,12 @@ export function KapiBarChart({
         `Se dibujan las primeras ${SERIES_SLOTS}; agrupá el resto en vez de perderlo.`
     );
   }
+  const filas = shown.map((s) => categories.map((_, i) => seriesValueAt(s, i)));
+  const orden = barCategoryOrder(filas, categories.length, sort);
   const all = shown.flatMap((s) => categories.map((_, i) => seriesValueAt(s, i)));
   // Apilado el eje llega a la suma por categoría: con el mayor valor suelto, la pila más alta se
   // saldría del plot.
-  const escala = stacked
-    ? barStackTotals(
-        shown.map((s) => categories.map((_, i) => seriesValueAt(s, i))),
-        categories.length
-      )
-    : all;
+  const escala = stacked ? barStackTotals(filas, categories.length) : all;
   const { max, ticks } = barScale(escala, tickCount);
   // `all` va serie por serie, así que el índice plano de una barra es slot * categorías + i.
   // Apilado el default es no escribir ninguna: una etiqueta por segmento se pisa con la de arriba.
@@ -145,7 +160,9 @@ export function KapiBarChart({
     <div
       {...rest}
       ref={ref}
-      className={["kapi-barchart", className].filter(Boolean).join(" ")}
+      className={["kapi-barchart", horizontal && "kapi-barchart--horizontal", className]
+        .filter(Boolean)
+        .join(" ")}
       // El rol va DESPUÉS del spread a propósito: la convención del repo es que `{...rest}` no
       // pise rol, ARIA ni handlers propios. Que un gráfico sea un `group` es parte de su
       // contrato, no una preferencia del que lo usa.
@@ -174,34 +191,37 @@ export function KapiBarChart({
             ))}
           </div>
           <div className="kapi-barchart__groups">
-            {categories.map((category, i) => (
-              <div key={`${category}-${i}`} className="kapi-barchart__group">
-                <div className={`kapi-barchart__bars${stacked ? " kapi-barchart__bars--stacked" : ""}`}>
-                  {shown.map((s, slot) => {
-                    const value = seriesValueAt(s, i);
-                    return (
-                      <KapiTooltip
-                        key={s.id}
-                        label={`${s.label} · ${category}: ${formatDataValue(value)}`}
-                        className="kapi-barchart__slot"
-                        // El dato va en la COLUMNA y no en la barra, y las custom properties
-                        // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
-                        // columna entera, y apilado como alto de la columna misma. Un solo
-                        // número, dos lecturas, y el `.tsx` no sabe cuál está en juego.
-                        style={chartVars({ slot, y: barHeight(value, max) })}
-                      >
-                        <div className="kapi-barchart__bar">
-                          {labelled(slot * categories.length + i) ? (
-                            <span className="kapi-barchart__value">{barTickLabel(value)}</span>
-                          ) : null}
-                        </div>
-                      </KapiTooltip>
-                    );
-                  })}
+            {orden.map((i) => {
+              const category = categories[i] as string;
+              return (
+                <div key={`${category}-${i}`} className="kapi-barchart__group">
+                  <div className={`kapi-barchart__bars${stacked ? " kapi-barchart__bars--stacked" : ""}`}>
+                    {shown.map((s, slot) => {
+                      const value = seriesValueAt(s, i);
+                      return (
+                        <KapiTooltip
+                          key={s.id}
+                          label={`${s.label} · ${category}: ${formatDataValue(value)}`}
+                          className="kapi-barchart__slot"
+                          // El dato va en la COLUMNA y no en la barra, y las custom properties
+                          // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
+                          // columna entera, y apilado como alto de la columna misma. Un solo
+                          // número, dos lecturas, y el `.tsx` no sabe cuál está en juego.
+                          style={chartVars({ slot, y: barHeight(value, max) })}
+                        >
+                          <div className="kapi-barchart__bar">
+                            {labelled(slot * categories.length + i) ? (
+                              <span className="kapi-barchart__value">{barTickLabel(value)}</span>
+                            ) : null}
+                          </div>
+                        </KapiTooltip>
+                      );
+                    })}
+                  </div>
+                  <div className="kapi-barchart__cat">{category}</div>
                 </div>
-                <div className="kapi-barchart__cat">{category}</div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </KapiChartFrame>

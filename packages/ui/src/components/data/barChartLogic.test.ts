@@ -4,6 +4,7 @@ import {
   barHeight,
   barScale,
   barTickLabel,
+  barCategoryOrder,
   barStackTotals,
   barValueLabelPredicate
 } from "./barChartLogic";
@@ -173,5 +174,46 @@ describe("barStackTotals", () => {
 
   it("sin categorías no inventa totales", () => {
     expect(barStackTotals([[1, 2]], 0)).toEqual([]);
+  });
+});
+
+describe("barCategoryOrder", () => {
+  it("de mayor a menor compara por el TOTAL de la categoría, no por una serie", () => {
+    // Categoría 0 suma 15, la 1 suma 40, la 2 suma 20.
+    expect(
+      barCategoryOrder(
+        [
+          [10, 30, 5],
+          [5, 10, 15]
+        ],
+        3,
+        "desc"
+      )
+    ).toEqual([1, 2, 0]);
+  });
+
+  it("de menor a mayor es el mismo criterio al revés", () => {
+    expect(
+      barCategoryOrder(
+        [
+          [10, 30, 5],
+          [5, 10, 15]
+        ],
+        3,
+        "asc"
+      )
+    ).toEqual([0, 2, 1]);
+  });
+
+  it("por defecto no toca el orden: un eje de meses reordenado pierde la información", () => {
+    expect(barCategoryOrder([[3, 1, 2]], 3)).toEqual([0, 1, 2]);
+  });
+
+  it("con totales iguales gana el que venía primero, así el orden es estable", () => {
+    expect(barCategoryOrder([[5, 5, 5]], 3, "desc")).toEqual([0, 1, 2]);
+  });
+
+  it("sin categorías no inventa índices", () => {
+    expect(barCategoryOrder([[1]], 0, "desc")).toEqual([]);
   });
 });

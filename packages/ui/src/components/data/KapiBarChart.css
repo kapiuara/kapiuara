@@ -4,6 +4,7 @@
 .kapi {
   .kapi-barchart {
     --kapi-barchart-h: 220px;
+    --kapi-barchart-seg: 44px;
     --kapi-barchart-gutter: 38px;
     display: flex;
     flex-direction: column;
@@ -233,5 +234,126 @@
   .kapi-barchart__table tbody tr:last-child th,
   .kapi-barchart__table tbody tr:last-child td {
     border-bottom: 0;
+  }
+
+  /* Acostado: las categorías van en el eje vertical y las barras crecen hacia la derecha. Es la
+     misma variable de siempre; lo único que cambia es qué propiedad la consume. Sirve cuando los
+     nombres son largos o hay muchos: en vertical se amontonan o se rotan, y rotados no se leen.
+
+     OJO con los altos: acá el ancho sale de la variable, pero el ALTO tiene que ser explícito. Un
+     `height: 100%` contra un padre de alto automático da cero, y la barra desaparece dejando la
+     etiqueta del valor flotando sola. Pasó. */
+  .kapi-barchart--horizontal {
+    --kapi-barchart-cat: 136px;
+    --kapi-barchart-rowh: 22px;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__plot {
+    height: auto;
+    min-height: 0;
+    padding: var(--kapi-space-5) 0 var(--kapi-space-9) var(--kapi-barchart-cat);
+  }
+  .kapi-barchart--horizontal .kapi-barchart__axis {
+    inset: 0 0 var(--kapi-space-9) var(--kapi-barchart-cat);
+  }
+  /* Las líneas del eje pasan a ser verticales. */
+  .kapi-barchart--horizontal .kapi-barchart__tick {
+    left: var(--kapi-chart-y);
+    right: auto;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    height: auto;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__ticklabel {
+    right: auto;
+    left: 0;
+    top: 100%;
+    transform: translateX(-50%);
+  }
+  .kapi-barchart--horizontal .kapi-barchart__groups {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-4);
+  }
+  .kapi-barchart--horizontal .kapi-barchart__group {
+    flex-direction: row;
+    align-items: center;
+  }
+  /* La etiqueta va alineada a la IZQUIERDA y no contra la barra: con `text-align: right` el texto
+     que no entra se derrama hacia afuera de la caja y se corta por el principio, sin puntos
+     suspensivos — «Ingeniería en Sistemas» se leía «geniería en Sistemas». Alineada a la
+     izquierda, el recorte cae al final y `text-overflow` sí puede poner los puntos. */
+  .kapi-barchart--horizontal .kapi-barchart__cat {
+    order: -1;
+    height: auto;
+    width: var(--kapi-barchart-cat);
+    margin-left: calc(var(--kapi-barchart-cat) * -1);
+    flex: none;
+    justify-content: flex-start;
+    padding-right: var(--kapi-space-4);
+    text-align: left;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__bars {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: center;
+    min-width: 0;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__slot {
+    width: 100%;
+    max-width: none;
+    /* Alto explícito: de él cuelga el `height: 100%` de la barra. */
+    height: var(--kapi-barchart-rowh);
+    flex: none;
+    align-items: stretch;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__bar {
+    width: var(--kapi-chart-y);
+    height: 100%;
+    min-width: 2px;
+    border-radius: 0 4px 4px 0;
+  }
+  /* La etiqueta del valor se corre al final de la barra, no encima. */
+  .kapi-barchart--horizontal .kapi-barchart__value {
+    bottom: auto;
+    top: 50%;
+    left: calc(100% + var(--kapi-space-3));
+    transform: translateY(-50%);
+  }
+
+  /* Acostado y apilado: la barra segmentada. Los segmentos van en fila y el separador pasa al
+     costado, por el mismo motivo que en vertical va abajo: sale de adentro, no de un `gap`. */
+  .kapi-barchart--horizontal .kapi-barchart__bars--stacked {
+    flex-direction: row;
+    justify-content: flex-start;
+    align-items: stretch;
+    height: var(--kapi-barchart-seg);
+  }
+  .kapi-barchart--horizontal .kapi-barchart__bars--stacked > .kapi-barchart__slot {
+    width: var(--kapi-chart-y);
+    max-width: none;
+    height: 100%;
+  }
+  .kapi-barchart--horizontal .kapi-barchart__bars--stacked .kapi-barchart__bar {
+    width: 100%;
+    height: 100%;
+    border-bottom: 0;
+    border-right: 2px solid var(--kapi-chart-surface);
+    border-radius: 0;
+  }
+  .kapi-barchart--horizontal
+    .kapi-barchart__bars--stacked
+    > .kapi-barchart__slot:last-child
+    .kapi-barchart__bar {
+    border-right: 0;
+    border-radius: 0 4px 4px 0;
+  }
+  .kapi-barchart--horizontal
+    .kapi-barchart__bars--stacked
+    > .kapi-barchart__slot:first-child
+    .kapi-barchart__bar {
+    border-radius: 4px 0 0 4px;
   }
 }
