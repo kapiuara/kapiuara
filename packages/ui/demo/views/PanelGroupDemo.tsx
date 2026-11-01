@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FilePlus2, FileText, GraduationCap, Inbox, ListChecks } from "lucide-react";
+import { ArrowLeftRight, FilePlus2, FileText, GraduationCap, Inbox, ListChecks } from "lucide-react";
 import { KapiBadge } from "@kapiuara/ui";
 import { KapiPanelItem, KapiPanelList } from "../../src/components/layout/KapiPanelParts";
 import { KapiPanelGroup } from "../../src/components/navigation/KapiPanelGroup";
@@ -62,6 +62,7 @@ export const PanelGroupDemo = () => {
               activeId={estado}
               onSelect={setEstado}
               count={5}
+              icon={<ArrowLeftRight size={16} aria-hidden="true" />}
               items={[
                 item("equiv-todas", "Todas", 5),
                 { id: "equiv-ext", label: "Ver reglamento", href: "#", external: true },
