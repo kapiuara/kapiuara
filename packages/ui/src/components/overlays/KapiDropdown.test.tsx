@@ -7,13 +7,14 @@ import { KapiDropdown } from "./KapiDropdown";
 
 const OPTIONS = ["Activo", "Inactivo", "Baja"];
 
-const Harness = ({ onChange }: { onChange?: (v: string) => void }) => {
+const Harness = ({ onChange, disabled = false }: { onChange?: (v: string) => void; disabled?: boolean }) => {
   const [value, setValue] = useState("Inactivo");
   return (
     <KapiDropdown
       label="Estado"
       value={value}
       options={OPTIONS}
+      disabled={disabled}
       onChange={(v) => {
         onChange?.(v);
         setValue(v);
@@ -95,6 +96,58 @@ describe("KapiDropdown (DOM)", () => {
     const { user, container } = renderKapi(<Harness />);
     expect(await axe(container)).toHaveNoViolations();
     await user.click(trigger());
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiDropdown deshabilitado", () => {
+  it("el disparador lleva `disabled` nativo y sale del orden de tabulación", async () => {
+    const { user } = renderKapi(<Harness disabled />);
+    expect(trigger()).toBeDisabled();
+    await user.tab();
+    expect(trigger()).not.toHaveFocus();
+  });
+
+  it("no abre el menú por ningún camino: click, Enter, Espacio ni flechas", async () => {
+    const onChange = vi.fn();
+    const { user, container } = renderKapi(<Harness disabled onChange={onChange} />);
+    await user.click(trigger());
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    // Las teclas sólo llegan al elemento enfocado: se verifica que el chip NO pueda tomar el foco,
+    // que es lo que cierra de una vez Enter, Espacio y las flechas.
+    trigger().focus();
+    expect(trigger()).not.toHaveFocus();
+    await user.keyboard("{Enter}{ }{ArrowDown}{ArrowUp}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(container.querySelector(".kapi-dropdown__backdrop")).toBeNull();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+    expect(trigger()).not.toHaveAttribute("aria-controls");
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("si se deshabilita con el menú abierto, lo cierra", async () => {
+    const Switcher = () => {
+      const [off, setOff] = useState(false);
+      return (
+        <>
+          <button type="button" onClick={() => setOff(true)}>
+            Apagar
+          </button>
+          <Harness disabled={off} />
+        </>
+      );
+    };
+    const { user } = renderKapi(<Switcher />);
+    await user.click(trigger());
+    expect(screen.getByRole("listbox")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Apagar" }));
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(trigger()).toHaveAttribute("aria-expanded", "false");
+  });
+
+  it("sigue siendo el chip de filtro del sistema y no tiene violaciones de axe", async () => {
+    const { container } = renderKapi(<Harness disabled />);
+    expect(trigger()).toHaveClass("kapi-filterchip");
     expect(await axe(container)).toHaveNoViolations();
   });
 });
