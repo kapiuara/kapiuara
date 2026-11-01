@@ -42,18 +42,20 @@ describe("KapiBarChart", () => {
   it("pinta cada serie con su slot de la paleta, en orden y sin ciclar", () => {
     const { container } = render();
     const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
-    expect(bars[0]!.style.background).toBe("var(--kapi-series-1)");
-    expect(bars[1]!.style.background).toBe("var(--kapi-series-2)");
+    const slot = (el: HTMLElement) => el.style.getPropertyValue("--kapi-chart-slot");
+    expect(slot(bars[0]!)).toBe("var(--kapi-series-1)");
+    expect(slot(bars[1]!)).toBe("var(--kapi-series-2)");
     // Segunda categoría: vuelve al slot 1, no sigue contando.
-    expect(bars[2]!.style.background).toBe("var(--kapi-series-1)");
+    expect(slot(bars[2]!)).toBe("var(--kapi-series-1)");
   });
 
   it("da a cada barra el alto que le toca sobre el techo redondeado del eje", () => {
     const { container } = render({ series: [{ id: "a", label: "A", values: [50, 100] }] });
     const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
-    // 100 con 4 pasos redondea el techo a 100, así que 50 es la mitad.
-    expect(bars[0]!.style.height).toBe("50%");
-    expect(bars[1]!.style.height).toBe("100%");
+    // 100 con 4 pasos redondea el techo a 100, así que 50 es la mitad. El alto va como dato en
+    // `--kapi-chart-y` y el CSS decide que eso sea un `height`.
+    expect(bars[0]!.style.getPropertyValue("--kapi-chart-y")).toBe("50%");
+    expect(bars[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("100%");
   });
 
   it("cambia a la tabla y muestra los mismos valores, que es el canal que no depende del color", async () => {
@@ -106,7 +108,7 @@ describe("KapiBarChart", () => {
     const { container } = render({ series: [{ id: "a", label: "A", values: [100] }] });
     const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
     expect(bars).toHaveLength(3);
-    expect(bars[1]!.style.height).toBe("0%");
+    expect(bars[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("0%");
   });
 
   it("la tabla muestra el valor EXACTO, no el abreviado del eje", async () => {
