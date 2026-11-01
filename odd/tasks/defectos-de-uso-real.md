@@ -114,3 +114,45 @@ L8 — Las baselines visuales se van a mover y NO se tocaron todavía: los tres 
 el aspecto de control, así que cambian `data/tabla`, `data/tabla-tools`, `pantallas/tramites`,
 `pantallas/personas`, `campos/inputs` y la de dropdown en `overlays`. La píldora no cambia un
 píxel: la base no le aportaba ninguna propiedad que ella no redeclarara.
+
+L9 — T2 hecho, y la solución es mejor que el parche que la motivó. Con `label` o `icon`, el campo
+del picker pasa a llevar **la misma clase** `kapi-filterchip` que el disparador de `KapiDropdown`,
+no una copia de sus declaraciones. Por eso la fila queda alineada por construcción: es literalmente
+el mismo control, no un parecido que se desincroniza en el próximo cambio de token. El rótulo es un
+`<label htmlFor>` real, así que además etiqueta el campo —clic enfoca— y lo nombra cuando no hay
+`aria-label` ni `KapiField`.
+
+Depende de T1: la clase base recién sirve para esto desde que la píldora dejó de redeclararla.
+Encadenado sin planearlo, y es la confirmación de que T1 era el defecto de fondo.
+
+La trampa de `kapi-dp__*` se esquivó con un modificador propio: todo lo nuevo es clase nueva o está
+scopeado bajo `.kapi-dp--chip`, que sólo emiten los dos pickers. `KapiCalendar` y `KapiCalendarGrid`
+no se tocaron, y dos tests lo sostienen: uno congela la lista de selectores de `KapiDatePicker.css`
+que sí alcanzan al calendario compartido (las cuatro que ya existían) y otro monta `KapiCalendar` y
+verifica que no dibuja nada del chip.
+
+El ancho del campo va por el atributo nativo `size`, derivado del placeholder. No es un detalle: el
+chip se achica al contenido, así que `width: 100%` no tiene contra qué resolver y el input se queda
+en los 20 caracteres por omisión del HTML.
+
+L10 — T3 hecho, con `openEnded` opt-in. El teclado es el canal sin ambigüedad (`10/03/2026 –` es
+sólo desde) y el calendario suma DOS botones al pie, no uno: un primer click no dice si ese día es
+el inicio o el fin, así que con un solo botón «sólo hasta» quedaba inalcanzable por calendario.
+
+Dos decisiones que vale tener escritas. Una: con un `hasta` abierto vigente, el click en un día
+completa el `desde` en vez de empezar de cero — sin eso, abrir el calendario sobre un «sólo hasta»
+perdía en silencio la punta ya elegida. Otra: cerrar con un borrador a medias SIGUE restaurando el
+último rango, incluso encendido. Era el tercer punto donde se imponía el límite, pero ahí el
+restaurado es correcto: si cerrar confirmara, los botones del pie no significarían nada.
+
+Los tests que ya existían no se movieron en ningún momento, que era el criterio de S3.
+
+L11 — T2+T3 dan 761 líneas de autor en 11 archivos, sobre el presupuesto de 400. El corte cohesivo
+es por spec, pero `KapiDateRangePicker.tsx`, su test y `InputsDemo.tsx` llevan las dos cosas
+entrelazadas, así que el split lo hace el autor del cambio y no el padre: partir hunks ajenos a mano
+es como se produce un commit intermedio que no compila. Cada mitad tiene que quedar verde sola.
+
+L12 — Lo de la API sigue pendiente y fuera de foco, y conviene no perderlo de vista: la librería ya
+puede expresar «sólo desde», pero `reportes.service.ts` interpola siempre las dos puntas y
+`extraerPeriodos` sólo acumula si vienen las dos. Hasta que eso cambie, el filtro de período de los
+reportes no puede aprovechar `openEnded`.
