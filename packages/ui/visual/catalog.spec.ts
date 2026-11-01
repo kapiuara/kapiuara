@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { captureContent } from "./captureContent";
 import { readCatalogRoutes, type CatalogRoute } from "./catalogRoutes";
 import { openRoute } from "./openRoute";
 
@@ -21,9 +22,7 @@ const DARK_ROUTES: CatalogRoute[] = [
 for (const route of ROUTES) {
   test(`light · ${route.group}/${route.section}`, async ({ page }) => {
     await openRoute(page, route, "light");
-    await expect(page.locator("main.kapi-content")).toHaveScreenshot(
-      `light-${route.group}-${route.section}.png`
-    );
+    await captureContent(page, `light-${route.group}-${route.section}`);
   });
 }
 
@@ -37,8 +36,6 @@ for (const theme of ["light", "dark"] as const) {
 for (const route of DARK_ROUTES) {
   test(`dark · ${route.group}/${route.section}`, async ({ page }) => {
     await openRoute(page, route, "dark");
-    await expect(page.locator("main.kapi-content")).toHaveScreenshot(
-      `dark-${route.group}-${route.section}.png`
-    );
+    await captureContent(page, `dark-${route.group}-${route.section}`);
   });
 }
