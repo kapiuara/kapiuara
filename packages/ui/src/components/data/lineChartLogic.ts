@@ -33,9 +33,12 @@ export const linePoints = (
 ): KapiLinePoint[] => {
   const total = Math.max(0, Math.floor(count));
   if (total === 0) return [];
+  // Con un punto solo el paso no se usa (la x es fija en 50), así que no hay rama que elegir.
   const step = total === 1 ? 0 : 100 / (total - 1);
   return Array.from({ length: total }, (_, i) => {
-    const value = values[i] ?? 0;
+    // `?? 0` sólo atrapa null/undefined: un NaN pasaba y llegaba al tooltip y al extremo.
+    const raw = values[i];
+    const value = Number.isFinite(raw) ? (raw as number) : 0;
     return { x: total === 1 ? 50 : i * step, y: barHeight(value, max), value };
   });
 };
