@@ -1,9 +1,11 @@
-import { useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef } from "react";
+import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { maxTransitionMs } from "../overlays/dialogUtils";
 import { pageHeaderBox } from "./pageHeaderLogic";
+import { useReopenBus } from "./reopenBus";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
 
@@ -221,10 +223,33 @@ export function KapiPageHeader({
     .filter(Boolean)
     .join(" ");
 
+  /* Se ofrece como anfitriona del botón de reabrir el panel aunque ahora mismo no haya nada que
+     reabrir: el slot necesita saber si hay cabecera ANTES de decidir si dibuja el suyo flotando. */
+  const bus = useReopenBus();
+  const addHost = bus?.addHost;
+  useEffect(() => addHost?.(), [addHost]);
+  const reabrir = bus?.info ?? null;
+  const ReopenIcon = reabrir?.side === "right" ? ChevronsLeft : ChevronsRight;
+
   return (
     <>
       <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
       <header {...rest} ref={headerRef} className={classes}>
+        {/* Reabrir el panel contextual plegado, en celular. Va acá y no flotando sobre el
+            contenido porque un elemento del flujo reserva su lugar: así no tapa texto nunca.
+            Con `sticky` además queda a mano todo el scroll. El botón es del panel,
+            no de la cabecera: lo publica `KapiContextSlot` por el bus de `reopenBus.ts`, que
+            explica el porqué entero. */}
+        {reabrir && (
+          <button
+            type="button"
+            className="kapi-paneltoggle kapi-pageheader__reopen"
+            onClick={reabrir.expand}
+            aria-label={reabrir.label}
+          >
+            <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
+          </button>
+        )}
         <div className="kapi-pageheader__main">
           <div className="kapi-pageheader__titlerow">
             <h1 className="kapi-pageheader__title">{title}</h1>
