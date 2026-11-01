@@ -25,6 +25,7 @@ import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from
 import { ChartsDemo } from "./views/ChartsDemo";
 import { HeatmapDemo } from "./views/HeatmapDemo";
 import { PartsDemo } from "./views/PartsDemo";
+import { EventCalendarDemo } from "./views/EventCalendarDemo";
 import { LineChartDemo } from "./views/LineChartDemo";
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
@@ -130,7 +131,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "graficos", label: "Gráficos: barras", render: () => <ChartsDemo /> },
       { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> },
       { id: "graficos-mapa", label: "Gráficos: mapa de calor", render: () => <HeatmapDemo /> },
-      { id: "graficos-partes", label: "Gráficos: partes de un total", render: () => <PartsDemo /> }
+      { id: "graficos-partes", label: "Gráficos: partes de un total", render: () => <PartsDemo /> },
+      { id: "calendario-eventos", label: "Calendario de eventos", render: () => <EventCalendarDemo /> }
     ]
   },
   {
