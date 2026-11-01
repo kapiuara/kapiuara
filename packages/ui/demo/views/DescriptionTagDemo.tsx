@@ -11,7 +11,7 @@ const DATOS = [
   { label: "Documento", value: "4.123.456-7" },
   { label: "Carrera", value: "Licenciatura en Psicología" },
   { label: "Estado", value: "Activo" },
-  { label: "Correo", value: "ana.perez@ucu.edu.uy" },
+  { label: "Correo", value: "ana.perez@example.com" },
   { label: "Ingreso", value: "01 mar 2025" }
 ];
 

@@ -348,7 +348,7 @@
     flex: none;
   }
 
-  /* Panel de carrera del demo (antes .kapi-carrera* en la librería: es dominio de UCU, no del design system). */
+  /* Panel de carrera del demo (antes .kapi-carrera* en la librería: es dominio de la app de ejemplo, no del design system). */
   .scr-carrera {
     padding: 0;
     display: flex;

@@ -1,11 +1,10 @@
 # @kapiuara/ui
 
-Design system extraído del v2 de `ucugestionfront`. React 19 + TypeScript + Vite.
+Design system para aplicaciones de gestión. React 19 + TypeScript + Vite.
 CSS nativo propio scopeado bajo `.kapi` (tokens como custom properties). Sin Radix / Bootstrap /
 Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 
-> Publicado en npm como `@kapiuara/ui`, público. El repo sigue siendo privado y el tarball lleva sólo
-> `dist`. Ver `BRANDING.md` en la raíz del repo.
+> Paquete público. El tarball lleva sólo `dist`: ni el demo ni el código fuente se publican.
 >
 > ```sh
 > pnpm add @kapiuara/ui react react-dom lucide-react
