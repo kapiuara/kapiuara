@@ -87,3 +87,30 @@ L5 — Sobre el riesgo de S1: renombrar la píldora es un cambio ROMPEDOR para q
 `.kapi-filterchip` esperando la píldora, porque esa regla ya está publicada en 0.10.0. Se acepta
 porque 0.11.0 todavía no salió y porque la alternativa —renombrar la base— rompe a tres
 consumidores en vez de uno.
+
+L6 — T1 hecho. La píldora pasa a `kapi-filterpill` y la base queda sola en `styles/kapi.css`. Lo
+que vale más que el renombre es la guarda, `src/styles/cssOwnership.test.ts`, y su criterio: NO
+alcanza con que dos archivos declaren la misma clase —eso es el patrón documentado del repo y da
+131 casos—, sino que los dos fijen la misma FAMILIA de propiedades de identidad (`display`,
+`background`, `border`, `border-radius`, `padding`, `font-*`) en posición de base incondicional.
+Con ese filo, 131 bajan a 1, que era el defecto real; barrido el repo entero (64 archivos CSS,
+645 clases con base) no había ninguna otra, así que el test pasa sin lista de excepciones.
+
+Tres cosas que la guarda tuvo que resolver y conviene no reaprender: shorthand y longhand se
+agrupan en familia (si no, `background` en un archivo y `background-color` en otro se escapan); el
+corte de comas tiene que ser de primer nivel, porque partir `:is(.kapi-input, .kapi-btn)` con un
+split crudo inventa tres colisiones inexistentes; y la pertenencia se mira sobre los SELECTORES
+parseados y no sobre el texto del archivo, porque los encabezados de este repo nombran la clase
+justamente para explicar por qué ya no está ahí.
+
+Y lleva un canario propio (`OWNERS.size > 300` más dos anclas, una base anidada bajo `.kapi {` y
+otra a nivel raíz): si el scanner se rompe, el gate tiene que ponerse en rojo, no pasar en falso.
+
+L7 — `touch.css` lleva ahora las DOS clases en la lista de objetivos táctiles. Antes eran la misma,
+así que una sola entrada habría dejado a la píldora sin sus 44px en el gate de celular, que corre
+con `hasTouch: true`.
+
+L8 — Las baselines visuales se van a mover y NO se tocaron todavía: los tres consumidores recuperan
+el aspecto de control, así que cambian `data/tabla`, `data/tabla-tools`, `pantallas/tramites`,
+`pantallas/personas`, `campos/inputs` y la de dropdown en `overlays`. La píldora no cambia un
+píxel: la base no le aportaba ninguna propiedad que ella no redeclarara.

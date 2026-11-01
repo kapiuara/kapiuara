@@ -10,16 +10,22 @@ export type KapiFilterChipItem<Id extends string = string> = {
   tone?: KapiFilterChipTone;
 };
 
-/** Clases de un chip. Pura: es lo que se testea. */
+/**
+ * Clases de un chip. Pura: es lo que se testea.
+ * Emite `kapi-filterpill*`, no `kapi-filterchip*`: esa otra clase es el control de filtro de
+ * styles/kapi.css y la usan el disparador de KapiDropdown, los botones de la barra de KapiTable y
+ * el buscador de la demo. Mientras la píldora la compartía, le ganaba por orden del bundle y les
+ * borraba el aspecto a los tres. Ver el encabezado de KapiFilterChips.css.
+ */
 export const filterChipClasses = (
   item: Pick<KapiFilterChipItem, "tone">,
   active: boolean,
   size: "sm" | "md" = "md"
 ): string =>
   [
-    "kapi-filterchip",
-    `kapi-filterchip--${item.tone ?? "neutral"}`,
-    size !== "md" && `kapi-filterchip--${size}`,
+    "kapi-filterpill",
+    `kapi-filterpill--${item.tone ?? "neutral"}`,
+    size !== "md" && `kapi-filterpill--${size}`,
     active && "is-on"
   ]
     .filter(Boolean)
