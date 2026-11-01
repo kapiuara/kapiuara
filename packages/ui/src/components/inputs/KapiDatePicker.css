@@ -81,6 +81,15 @@
     font-size: var(--kapi-fs-xs);
     color: var(--kapi-muted);
   }
+  /* Punta abierta (`openEnded`): fila propia bajo el pie. Las dos opciones no entran al lado de
+     Borrar y la pista en los 250px del calendario, y poniéndolas abajo quedan como lo que son: la
+     alternativa al segundo click, no un botón más de la barra. */
+  .kapi-dp__open {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kapi-space-4);
+    margin-top: var(--kapi-space-2);
+  }
 }
 
 /* Chip de filtro (props `label`/`icon`): el campo pasa a ser el MISMO `.kapi-filterchip` que el
