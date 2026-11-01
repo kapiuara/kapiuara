@@ -43,7 +43,7 @@ los defectos conocidos deja invisible lo que la red todavía no caza.
 |----|-------|------|--------|-----------|
 | T1 | S2, S5 | inline | hecho | RED inyectado: grosor 2.0px en 6 marcas. 303/303 |
 | T2 | S1, S5 | inline | hecho | 16 baselines de estado, 311/311 |
-| T3 | S3 | inline | parcial | ejes y canaleta hechos; botón `»` y sombra, abiertos |
+| T3 | S3 | inline | hecho | los cuatro; el botón `»` lo decidió el usuario |
 | T4 | S4 | inline | hecho | ayuda, panel y fixture de tabla |
 
 T1 · Invariantes geométricas de toda la librería. Dos candidatas, las dos salidas de defectos
@@ -107,3 +107,31 @@ QUEDAN ABIERTOS, los dos por costo o por ser decisión de producto:
 - La sombra derecha de la tabla. Camino elegido si se hace: `mask-image` que desvanece los
   últimos 24px cuando desborda, con una clase que el componente calcula en su `onScroll`. Cero DOM
   nuevo, así no se rompen selectores como `.kapi-table-shell--fill > .kapi-tablewrap`.
+
+L5 — El botón `»`, decidido por el usuario: «meetelo en la cabecera plegable debe quedar facil
+comoda buena la libreria». Implementado, con un caso que la elección no cubría sola.
+
+`KapiContextSlot` y `KapiPageHeader` NO se contienen: son ramas hermanas de `KapiShell`
+(`{panel}` y `<main>{children}</main>`), así que el único ancestro común es la cáscara. De ahí el
+bus de `reopenBus.ts`: el slot publica, la cabecera se registra como anfitriona.
+
+EL CASO QUE FALTABA: las pantallas donde se midió el defecto —`digesto`, `personas`— no usan
+`KapiPageHeader`, usan el envoltorio propio del demo, y convertirlas es el lote 3 de
+`demo-con-primitivas.md`, que está bloqueado por otra decisión. Así que la cáscara lo aloja en el
+flujo del contenido cuando ninguna cabecera se ofrece. Verificado: `portal` y `docente` lo ponen
+en la cabecera, `digesto` en el flujo, y en los cuatro casos CERO elementos tapados, en reposo y
+scrolleado.
+
+DOS ERRORES MÍOS, anotados:
+(a) Escribí un comentario falso: que la cabecera es pegajosa y por eso el botón queda siempre a
+mano. Medido: `docente` sí (`--sticky`, ancla colapsada a 53px), `portal` no (`position: static`).
+Corregido a lo que pasa.
+(b) Dejé el arreglo a medias: saqué el `padding-top: 58px` que reservaba el hueco del botón
+flotante, pero había OTRA regla igual en el breakpoint de 480px, que es la que manda a 390.
+
+El objetivo táctil se verificó: la caja visible es 30x30 y el `::before` invisible de `touch.css`
+le da 44x44, que es la técnica documentada de la librería.
+
+`reopenBus.test.tsx` fija la coordinación, que es lo frágil: si el slot deja de ceder vuelven DOS
+botones, y si cede y nadie lo aloja no queda NINGUNA forma de reabrir el panel, que es peor que el
+defecto original. Verificado que muerde: romper la cesión da 2 fallos, romper el registro da 1.

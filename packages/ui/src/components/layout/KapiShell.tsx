@@ -1,9 +1,11 @@
-import { useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import { KapiThemeContext, themeRootStyle, useKapiThemeState } from "../../hooks/useKapiTheme";
 import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { joinClasses } from "../rootProps";
+import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { KapiReopenContext, type KapiReopenInfo } from "./reopenBus";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
@@ -90,36 +92,72 @@ export const KapiShell = ({
     onMenu: contextMenuItems?.length ? (x, y) => setMenu({ x, y }) : undefined
   });
 
+  /* El bus de «reabrir el panel» vive acá porque el panel y el contenido son ramas HERMANAS: el
+     slot cuelga de `{panel}` y la cabecera de `<main>{children}</main>`, así que el único ancestro
+     común es esta cáscara. Ver `reopenBus.ts` para por qué el botón se mudó a la cabecera. */
+  const [reopenInfo, setReopenInfo] = useState<KapiReopenInfo | null>(null);
+  const [reopenHosts, setReopenHosts] = useState(0);
+  const addReopenHost = useCallback(() => {
+    setReopenHosts((n) => n + 1);
+    return () => setReopenHosts((n) => n - 1);
+  }, []);
+  const reopenBus = useMemo(
+    () => ({ info: reopenInfo, publish: setReopenInfo, hosts: reopenHosts, addHost: addReopenHost }),
+    [reopenInfo, reopenHosts, addReopenHost]
+  );
+
   return (
     <KapiThemeContext.Provider value={themeState}>
-      <div
-        {...rest}
-        className={joinClasses("kapi", className)}
-        data-theme={themeState.theme}
-        data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
-        style={{ ...style, ...rootStyle }}
-      >
-        {rail}
-        {panel}
-        {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
+      <KapiReopenContext.Provider value={reopenBus}>
+        <div
+          {...rest}
+          className={joinClasses("kapi", className)}
+          data-theme={themeState.theme}
+          data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
+          style={{ ...style, ...rootStyle }}
+        >
+          {rail}
+          {panel}
+          {/* `tabIndex` a propósito: este `main` es el que scrollea, y la cáscara no sabe si el
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-        <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`} tabIndex={0}>
-          {children}
-        </main>
-        {panelRight}
-        {overlays}
-        {menu && contextMenuItems && (
-          <KapiContextMenu
-            open
-            x={menu.x}
-            y={menu.y}
-            items={contextMenuItems}
-            onClose={() => setMenu(null)}
-          />
-        )}
-      </div>
+          <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`} tabIndex={0}>
+            {/* Reabrir el panel plegado cuando la página no trae `KapiPageHeader` que lo aloje.
+                Va DENTRO del contenido y no flotando encima: un elemento del flujo reserva su
+                lugar, así que no tapa texto nunca. El precio es que se va con el scroll, y es el
+                precio correcto —una página con cabecera `sticky` lo conserva a mano—. Antes este
+                lugar lo ocupaba un `padding-top` de 58px puesto justamente para despejar el botón
+                flotante: mismo espacio, ahora con el botón adentro. Ver `reopenBus.ts`. */}
+            {reopenInfo && reopenHosts === 0 && (
+              <button
+                type="button"
+                className="kapi-paneltoggle kapi-content__reopen"
+                onClick={reopenInfo.expand}
+                aria-label={reopenInfo.label}
+              >
+                {reopenInfo.side === "right" ? (
+                  <ChevronsLeft size={16} strokeWidth={2} aria-hidden="true" />
+                ) : (
+                  <ChevronsRight size={16} strokeWidth={2} aria-hidden="true" />
+                )}
+              </button>
+            )}
+            {children}
+          </main>
+          {panelRight}
+          {overlays}
+          {menu && contextMenuItems && (
+            <KapiContextMenu
+              open
+              x={menu.x}
+              y={menu.y}
+              items={contextMenuItems}
+              onClose={() => setMenu(null)}
+            />
+          )}
+        </div>
+      </KapiReopenContext.Provider>
     </KapiThemeContext.Provider>
   );
 };
