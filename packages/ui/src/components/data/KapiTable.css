@@ -92,6 +92,23 @@
   height: 100%;
   min-height: 0;
 }
+/* Cuando queda tabla fuera de cuadro a la derecha, el contenido se desvanece contra ese borde.
+   Es la única señal de que se puede seguir scrolleando: sin ella las celdas se cortan a cuchillo
+   en el píxel del borde, con el último glifo partido al medio y sin puntos suspensivos.
+
+   Va con `mask-image` y no con un elemento encima a propósito. Un `::after` sobre el contenedor
+   scrollea junto con el contenido en vez de quedarse pegado al borde, y el truco clásico de
+   gradientes con `background-attachment` no se ve: las filas tienen fondo propio y lo tapan.
+   La máscara, en cambio, se aplica a la CAJA del elemento, así que queda anclada al borde, y no
+   necesita ningún nodo nuevo —agregar uno habría roto selectores de hijo directo como el de
+   `--fill` de acá abajo—.
+
+   La clase la calcula el componente en su `onScroll` y en un ResizeObserver propio: desaparece
+   sola al llegar al final del scroll. */
+.kapi .kapi-tablewrap.is-corta-derecha {
+  mask-image: linear-gradient(to left, transparent 0, #000 24px);
+}
+
 .kapi .kapi-table-shell--fill > .kapi-tablewrap {
   flex: 1 1 0;
   min-height: 0;
