@@ -1,0 +1,183 @@
+// La cáscara que comparten todos los gráficos: título, selector de vista, leyenda, vista de
+// tabla y estado vacío. No se exporta desde el barril: es composición interna, no API.
+//
+// Existe porque la tabla NO es opcional. Tres slots de la paleta clara quedan abajo de 3:1 contra
+// la card, así que el color solo no alcanza para leer un gráfico: cada forma nueva tiene que
+// traer su tabla, y si cada una la escribiera por su cuenta, la primera que se olvide deja un
+// gráfico ilegible sin que nada lo note.
+import { useId, useState, type ReactNode } from "react";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
+import { formatDataValue } from "../../hooks/numberFormatLogic";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+/** Textos que comparten los gráficos. */
+export type KapiChartLabels = {
+  /** Opción que muestra el gráfico. */
+  chartView: string;
+  /** Opción que muestra la tabla con los mismos datos. */
+  tableView: string;
+  /** Nombre del selector de vista. */
+  view: string;
+  /** Encabezado de la primera columna de la tabla. */
+  series: string;
+  /** Qué se dice cuando no hay nada que dibujar. */
+  empty: string;
+  /** Cómo se describe el gráfico para quien no lo ve; `{series}` y `{categories}` se reemplazan. */
+  summary: string;
+};
+
+export const DEFAULT_CHART_LABELS: KapiChartLabels = {
+  chartView: "Gráfico",
+  tableView: "Tabla",
+  view: "Vista de los datos",
+  series: "Serie",
+  empty: "Sin datos para mostrar",
+  summary: "{series} series en {categories} categorías. Cambiá a la vista de tabla para leer los valores."
+};
+
+/** Cuál de las dos vistas se está mostrando. */
+export type KapiChartView = "chart" | "table";
+
+/** Lo mínimo que la cáscara necesita saber de una serie para la leyenda y la tabla. */
+export type KapiChartSeriesInfo = {
+  /** Id estable; clave de React y de la fila. */
+  id: string;
+  /** Nombre en la leyenda y en la tabla. */
+  label: string;
+};
+
+export type KapiChartFrameProps = {
+  /** Título visible; sin él hace falta `aria-label` en la raíz. */
+  title?: ReactNode | undefined;
+  /** Id del título, para que la raíz lo referencie. */
+  titleId: string;
+  /** Series ya recortadas a los slots de la paleta, en orden. */
+  series: readonly KapiChartSeriesInfo[];
+  /** Etiquetas del eje de categorías. */
+  categories: readonly string[];
+  /** El valor de una celda, por índice de serie y de categoría. */
+  valueAt: (seriesIndex: number, categoryIndex: number) => number;
+  /** Vista mostrada. */
+  view: KapiChartView;
+  /** Cambiar de vista. */
+  onViewChange: (view: KapiChartView) => void;
+  /** Textos ya resueltos. */
+  text: KapiChartLabels;
+  /** Prefijo de las clases CSS del gráfico concreto (`kapi-barchart`, `kapi-linechart`…). */
+  block: string;
+  /** El plot. Sólo se dibuja en la vista de gráfico. */
+  children: ReactNode;
+};
+
+/** Resuelve los textos del gráfico: defaults < provider < prop. */
+export const useChartLabels = (labels: KapiLabelsOverride<KapiChartLabels> | undefined) =>
+  useLabels("chart", DEFAULT_CHART_LABELS, labels);
+
+/** El estado de vista, controlado o propio, con la misma convención que el resto del sistema. */
+export const useChartView = (
+  view: KapiChartView | undefined,
+  defaultView: KapiChartView,
+  onViewChange: ((view: KapiChartView) => void) | undefined
+) => {
+  const [own, setOwn] = useState<KapiChartView>(defaultView);
+  const current = view ?? own;
+  const setView = (next: KapiChartView) => {
+    if (view === undefined) setOwn(next);
+    onViewChange?.(next);
+  };
+  return { current, setView };
+};
+
+/** El cuadrito de color de una serie. El texto va con tinta, nunca con el color del dato. */
+export const ChartSwatch = ({ block, slot }: { block: string; slot: number }) => (
+  <span className={`${block}__swatch`} style={{ background: `var(--kapi-series-${slot + 1})` }} />
+);
+
+export const KapiChartFrame = ({
+  title,
+  titleId,
+  series,
+  categories,
+  valueAt,
+  view,
+  onViewChange,
+  text,
+  block,
+  children
+}: KapiChartFrameProps) => {
+  const empty = series.length === 0 || categories.length === 0;
+  return (
+    <>
+      <div className={`${block}__head`}>
+        {title ? (
+          <div className={`${block}__title`} id={titleId}>
+            {title}
+          </div>
+        ) : null}
+        <KapiSegmented
+          aria-label={text.view}
+          items={
+            [
+              { id: "chart", label: text.chartView },
+              { id: "table", label: text.tableView }
+            ] satisfies KapiSegmentedItem<KapiChartView>[]
+          }
+          value={view}
+          onChange={onViewChange}
+        />
+      </div>
+
+      {empty ? (
+        <p className={`${block}__empty kapi-muted`}>{text.empty}</p>
+      ) : view === "table" ? (
+        <div className={`${block}__tablewrap`}>
+          <table className={`${block}__table`}>
+            <thead>
+              <tr>
+                <th scope="col">{text.series}</th>
+                {categories.map((category, i) => (
+                  <th key={`${category}-${i}`} scope="col">
+                    {category}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {series.map((s, slot) => (
+                <tr key={s.id}>
+                  <th scope="row">
+                    <span className={`${block}__serie`}>
+                      <ChartSwatch block={block} slot={slot} />
+                      {s.label}
+                    </span>
+                  </th>
+                  {categories.map((category, i) => (
+                    <td key={`${category}-${i}`}>{formatDataValue(valueAt(slot, i))}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ) : (
+        <>
+          {series.length > 1 ? (
+            <ul className={`${block}__legend`}>
+              {series.map((s, slot) => (
+                <li key={s.id} className={`${block}__legenditem`}>
+                  <ChartSwatch block={block} slot={slot} />
+                  {s.label}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {children}
+        </>
+      )}
+    </>
+  );
+};
+
+/** El `useId` de la cáscara, para que el gráfico ate su título sin repetir el hook. */
+export const useChartTitleId = () => useId();

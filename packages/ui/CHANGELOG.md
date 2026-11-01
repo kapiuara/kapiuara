@@ -2,6 +2,30 @@
 
 ## No publicado
 
+### Agregado: `KapiLineChart`, para tendencia en el tiempo
+
+```tsx
+<KapiLineChart title="Sesiones por mes" categories={MESES} series={UNA} area />
+```
+
+Comparte paleta, vista de tabla y accesibilidad con las barras. Tres decisiones propias:
+
+**El área se rellena sólo con una serie.** Dos rellenos encima se tapan y dejan de poder
+compararse, así que con más de una se ignora y quedan las líneas.
+
+**El nombre de cada serie va escrito en su extremo**, hasta cuatro series: ahí aterriza el ojo, y
+evita ir y volver a la leyenda comparando colores.
+
+**SVG para los trazos, HTML para todo lo demás.** El `viewBox` va de 0 a 100 con
+`preserveAspectRatio="none"`, así el trazo se estira a cualquier caja sin medirla, y el grosor lo
+salva `vector-effect`. Los puntos y cada texto son HTML posicionado en porcentajes, porque dentro
+de ese SVG un círculo saldría ovalado y la tipografía deformada.
+
+La cáscara que comparten los gráficos —título, selector de vista, leyenda, tabla y estado vacío—
+vive en un solo lugar, así que la tabla no se le puede olvidar a una forma nueva. Por eso los
+textos pasaron de la clave `barChart` a `chart`, y `DEFAULT_BAR_CHART_LABELS` es ahora
+`DEFAULT_CHART_LABELS` (con `KapiChartLabels` y `KapiChartView`). Nada de eso llegó a publicarse.
+
 ### Agregado: `KapiBarChart` y la paleta de datos
 
 Los gráficos entran al design system, sin dependencias: el gráfico de barras agrupadas se dibuja con
