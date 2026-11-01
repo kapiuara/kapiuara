@@ -138,3 +138,66 @@ for (const theme of THEMES) {
     });
   }
 }
+
+/*
+ * Estados que ya están en el marcado: no hace falta interactuar, sólo mirarlos.
+ *
+ * Son los que un formulario usa para contestar: deshabilitado, error, correcto. Hasta acá tampoco
+ * los veía nadie —las baselines de ruta los capturan dentro de una página de 800px, donde un
+ * borde rojo de 1px no mueve el umbral—, y son justo los que tienen que distinguirse ENTRE SÍ.
+ */
+const ESTATICOS: Caso[] = [
+  { slug: "boton-off", group: "inputs", section: "botones", selector: ".kapi-btn:disabled" },
+  { slug: "campo-off", group: "inputs", section: "campos", selector: "input.kapi-input:disabled" },
+  { slug: "campo-error", group: "inputs", section: "campos", selector: ".kapi-help--err" },
+  { slug: "campo-ok", group: "inputs", section: "campos", selector: ".kapi-help--ok" },
+  {
+    slug: "paginacion-off",
+    group: "data",
+    section: "paginacion",
+    selector: '.kapi-tablefoot__btn[aria-disabled="true"]'
+  }
+];
+
+for (const theme of THEMES) {
+  for (const caso of ESTATICOS) {
+    test(`estado · ${theme} · ${caso.slug}`, async ({ page }) => {
+      await openRoute(page, { group: caso.group, section: caso.section }, theme);
+      const loc = page.locator(caso.selector).first();
+      await loc.scrollIntoViewIfNeeded();
+      await expect(page).toHaveScreenshot(`${theme}-estado-${caso.slug}.png`, {
+        clip: await recorte(page, loc)
+      });
+    });
+  }
+}
+
+/*
+ * `:active`, y SÓLO donde se puede ver.
+ *
+ * Medido con movimiento reducido —que es como corre toda la suite—: en `.kapi-btn` y en
+ * `.kapi-tablefoot__btn` el único cambio de `:active` es el `transform` del micro-press, y el
+ * gate de movimiento lo anula con `transform: none !important`. O sea que la foto saldría
+ * IDÉNTICA a la de reposo: una baseline que no prueba nada y que igual hay que mantener.
+ * `.kapi-rail__item` sí cambia algo más, así que es el único que entra.
+ */
+for (const theme of THEMES) {
+  test(`estado · ${theme} · rail · apretado`, async ({ page }) => {
+    await openRoute(page, { group: "estructura", section: "shell" }, theme);
+    const loc = page.locator(".kapi-rail__item").nth(await utilizable(page, ".kapi-rail__item"));
+    const caja = await loc.boundingBox();
+    expect(caja, "el ítem del rail no tiene caja").not.toBeNull();
+
+    await page.mouse.move(caja!.x + caja!.width / 2, caja!.y + caja!.height / 2);
+    await page.mouse.down();
+    // Protege la premisa, igual que con `:focus-visible`: sin esto una foto de reposo pasaría
+    // por una foto de «apretado» y el test quedaría verde sin mirar el estado.
+    expect(await loc.evaluate((el) => el.matches(":active")), "el mouse abajo no activó `:active`").toBe(
+      true
+    );
+    await expect(page).toHaveScreenshot(`${theme}-estado-rail-apretado.png`, {
+      clip: await recorte(page, loc)
+    });
+    await page.mouse.up();
+  });
+}

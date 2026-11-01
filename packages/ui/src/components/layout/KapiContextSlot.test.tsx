@@ -1,17 +1,37 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { SHELL_MOBILE_QUERY } from "../../hooks/useMediaQuery";
+import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../../hooks/useMediaQuery";
 import { setMediaMatches } from "../../test/matchMedia";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiContextSlot } from "./KapiContextSlot";
 
 const slot = () => document.querySelector(".kapi-ctxslot")!;
-const toMobile = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true }));
-const toDesktop = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false }));
+// Las dos queries juntas, porque juntas van en la realidad: `(max-width: 768px)` está CONTENIDA
+// en `(max-width: 1024px)`, así que a 390px matchean las dos. Declarar sólo la de celular modela
+// un ancho que no existe —celular que no es angosto— y hace pasar o fallar tests por un estado
+// imposible.
+const toMobile = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true }));
+const toDesktop = () =>
+  act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: false }));
 
 describe("KapiContextSlot breakpoint (DOM)", () => {
+  it("montado directo en escritorio angosto arranca plegado, sin esperar un cruce", () => {
+    // El caso que se rompió: `openOnZoneCross` sólo actúa en el CRUCE de franja, así que alguien
+    // que ABRE la página ya en 834px nunca cruza nada. El estado inicial tiene que mirar la query
+    // angosta por su cuenta. Medido con el defecto puesto: contenido en 484px en vez de 698.
+    act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: true }));
+    renderKapi(<KapiContextSlot title="Filtros">contenido</KapiContextSlot>);
+    expect(slot()).toHaveClass("is-collapsed");
+  });
+
+  it("montado en una ventana ancha arranca abierto", () => {
+    act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: false }));
+    renderKapi(<KapiContextSlot title="Filtros">contenido</KapiContextSlot>);
+    expect(slot()).not.toHaveClass("is-collapsed");
+  });
+
   it("no controlado: pasar a móvil cierra el drawer y volver a desktop lo reabre", () => {
     renderKapi(<KapiContextSlot title="Filtros" />);
     expect(slot()).not.toHaveClass("is-collapsed");
@@ -31,7 +51,7 @@ describe("KapiContextSlot breakpoint (DOM)", () => {
   });
 
   it("arranca cerrado si se monta en móvil", () => {
-    setMediaMatches({ [SHELL_MOBILE_QUERY]: true });
+    setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true });
     renderKapi(<KapiContextSlot title="Filtros" />);
     expect(slot()).toHaveClass("is-collapsed");
   });
@@ -196,7 +216,7 @@ describe("KapiContextSlot collapsedMode (DOM)", () => {
   });
 
   it("en móvil none no aplica: el drawer conserva su botón de abrir", () => {
-    setMediaMatches({ [SHELL_MOBILE_QUERY]: true });
+    setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true });
     renderKapi(<KapiContextSlot title="Filtros" collapsedMode="none" />);
     expect(slot()).toHaveClass("is-collapsed");
     expect(slot()).not.toHaveClass("is-gone");
