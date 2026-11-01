@@ -1,0 +1,292 @@
+.kapi {
+  /* Calendario de EVENTOS: un mes con lo que pasa cada día. No es el de elegir fecha. */
+  .kapi-evcal {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-6);
+  }
+  .kapi-evcal__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--kapi-space-6);
+    flex-wrap: wrap;
+  }
+  .kapi-evcal__nav {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-evcal__title {
+    margin: 0;
+    font-size: var(--kapi-fs-lg);
+    font-weight: 800;
+    color: var(--kapi-ink);
+    text-transform: capitalize;
+  }
+
+  /* La grilla es `grid` y no `table` para que la celda pueda crecer con sus eventos: una fila de
+     tabla iguala el alto de todas sus celdas, que acá es justo lo que se quiere, pero el control
+     del alto mínimo se pierde. Con `grid` el mínimo lo pone la fila y el contenido la estira. */
+  .kapi-evcal__grid {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--kapi-line);
+    border-radius: var(--kapi-radius-md);
+    overflow: hidden;
+    background: var(--kapi-card);
+  }
+  .kapi-evcal__row {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+  }
+  .kapi-evcal__row--head {
+    background: var(--kapi-surface);
+    border-bottom: 1px solid var(--kapi-line);
+  }
+  .kapi-evcal__wd {
+    padding: var(--kapi-space-4);
+    text-align: center;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+  /* `abbr` sin subrayado punteado: el título ya lo da el `title`, y la línea ensucia una fila de
+     siete letras sueltas. */
+  .kapi-evcal__wd abbr {
+    text-decoration: none;
+    cursor: help;
+  }
+
+  .kapi-evcal__day {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 92px;
+    padding: var(--kapi-space-3);
+    border-top: 1px solid var(--kapi-line);
+    border-left: 1px solid var(--kapi-line);
+    min-width: 0;
+  }
+  .kapi-evcal__row:first-of-type .kapi-evcal__day {
+    border-top: 0;
+  }
+  .kapi-evcal__day:first-child {
+    border-left: 0;
+  }
+  /* Los días de los meses vecinos se apagan en vez de ocultarse: la grilla de seis semanas
+     necesita esas celdas, y vaciarlas deja huecos que se leen como un error de layout. */
+  .kapi-evcal__day.is-out {
+    background: var(--kapi-surface);
+  }
+  .kapi-evcal__day.is-out .kapi-evcal__daynum {
+    color: var(--kapi-muted-2);
+  }
+  /* `align-self` para que la píldora de «hoy» rodee al número y no se estire a todo el ancho:
+     en un flex en columna el default es `stretch`, y el número salía como una barra. */
+  .kapi-evcal__daynum {
+    align-self: flex-start;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    color: var(--kapi-ink-3);
+  }
+  .kapi-evcal__day.is-today .kapi-evcal__daynum {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 20px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-primary);
+    color: var(--kapi-primary-fg);
+  }
+
+  /* El evento: el color viene por `--kapi-evcal-color` desde la paleta de datos. El fondo es el
+     mismo color a baja opacidad con `color-mix`, así un solo token define los tres usos (punto,
+     texto y fondo) y no hay que mantener una terna por slot. */
+  .kapi-evcal__ev {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-2);
+    width: 100%;
+    padding: 2px var(--kapi-space-3);
+    border: 0;
+    border-radius: var(--kapi-radius-xs);
+    background: color-mix(in oklab, var(--kapi-evcal-color) 14%, transparent);
+    color: var(--kapi-ink-2);
+    font: inherit;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    text-align: left;
+    min-width: 0;
+  }
+  button.kapi-evcal__ev {
+    cursor: pointer;
+  }
+  button.kapi-evcal__ev:hover {
+    background: color-mix(in oklab, var(--kapi-evcal-color) 26%, transparent);
+  }
+  .kapi-evcal__dot {
+    flex: none;
+    width: 6px;
+    height: 6px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-evcal-color);
+  }
+  /* El título se recorta con puntos suspensivos y el resto del evento no: un nombre largo no
+     puede estirar la celda ni empujar al punto de color fuera de la caja. */
+  .kapi-evcal__ev-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+  }
+  .kapi-evcal__ev-range,
+  .kapi-evcal__ev-detail {
+    flex: none;
+    font-weight: 600;
+    color: var(--kapi-muted);
+  }
+  /* Continuación de un evento de varios días: la misma barra, sin repetir el título. Repetirlo
+     en cada celda hace que UN evento de cinco días se lea como CINCO eventos, que es justo lo
+     contrario de lo que el color y la continuidad quieren decir. El nombre aparece el primer día
+     y al empezar cada semana, que es donde el ojo vuelve a entrar a la fila. */
+  .kapi-evcal__ev--sigue .kapi-evcal__ev-title,
+  .kapi-evcal__ev--sigue .kapi-evcal__dot {
+    display: none;
+  }
+  .kapi-evcal__ev--sigue {
+    min-height: 17px;
+  }
+  .kapi-evcal__ev--list {
+    padding: var(--kapi-space-3) var(--kapi-space-5);
+    font-size: var(--kapi-fs-base);
+  }
+
+  .kapi-evcal__more {
+    align-self: flex-start;
+    padding: 2px var(--kapi-space-3);
+    border: 0;
+    border-radius: var(--kapi-radius-xs);
+    background: transparent;
+    color: var(--kapi-primary-ink);
+    font: inherit;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .kapi-evcal__more:hover {
+    background: var(--kapi-surface);
+  }
+
+  .kapi-evcal__pop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    min-width: 220px;
+  }
+  .kapi-evcal__pop-title {
+    margin: 0 0 var(--kapi-space-2);
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 800;
+    color: var(--kapi-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+  }
+
+  /* Vista de año: doce mini-meses. Sirve para ver DÓNDE hay actividad, no para leer qué pasa;
+     por eso los días son números chicos con un punto de color y no tienen el título del evento.
+     `auto-fit` con `minmax` reparte las columnas según el ancho: cuatro en escritorio, dos en
+     tablet, una en celular, sin un solo breakpoint. */
+  .kapi-evcal__year {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: var(--kapi-space-8);
+  }
+  .kapi-evcal__mini {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-evcal__mini-title {
+    align-self: flex-start;
+    padding: 2px var(--kapi-space-3);
+    border: 0;
+    border-radius: var(--kapi-radius-xs);
+    background: transparent;
+    color: var(--kapi-ink-2);
+    font: inherit;
+    font-size: var(--kapi-fs-xs);
+    font-weight: 800;
+    text-transform: capitalize;
+    cursor: pointer;
+  }
+  .kapi-evcal__mini-title:hover {
+    background: var(--kapi-surface);
+  }
+  .kapi-evcal__mini-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 2px;
+  }
+  .kapi-evcal__mini-day {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    border-radius: var(--kapi-radius-xs);
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  /* El día con actividad se pinta entero y no lleva un punto aparte: a este tamaño un punto de
+     4px al lado de un número de 10 compite con él y no se distingue de la coma de una fecha. */
+  .kapi-evcal__mini-day.has-events {
+    background: color-mix(in oklab, var(--kapi-evcal-color) 22%, transparent);
+    color: var(--kapi-ink-2);
+  }
+  .kapi-evcal__mini-day.is-out {
+    visibility: hidden;
+  }
+
+  .kapi-evcal__list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .kapi-evcal__li {
+    display: flex;
+    align-items: center;
+    gap: var(--kapi-space-5);
+  }
+  .kapi-evcal__li-date {
+    flex: none;
+    min-width: 48px;
+    font-size: var(--kapi-fs-3xs);
+    font-weight: 700;
+    color: var(--kapi-muted);
+  }
+  .kapi-evcal__empty {
+    margin: 0;
+    padding: var(--kapi-space-10);
+    text-align: center;
+  }
+
+  /* En celular la grilla de siete columnas deja de leerse: cada celda queda en ~50px y un título
+     no entra. La vista de lista existe justamente para eso, así que acá se achica lo que se
+     puede y el resto lo resuelve el usuario cambiando de vista. */
+  @media (max-width: 768px) {
+    .kapi-evcal__day {
+      min-height: 64px;
+      padding: 2px;
+    }
+    .kapi-evcal__ev-title {
+      display: none;
+    }
+  }
+}

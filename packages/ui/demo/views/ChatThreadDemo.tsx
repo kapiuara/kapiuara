@@ -26,7 +26,7 @@ const MESSAGES: DemoMessage[] = [
     authorId: "lucia",
     name: "Lucía Fernández",
     at: at(14, 16, 5),
-    text: "¿Pudiste revisar el legajo?"
+    text: "¿Pudiste revisar el expediente?"
   },
   {
     id: "m2",

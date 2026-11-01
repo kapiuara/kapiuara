@@ -23,11 +23,11 @@ export const MOBILE_ROUTES: readonly CatalogRoute[] = [
   { group: "pantallas", section: "tramites-inicio" },
   { group: "pantallas", section: "tramites" },
   { group: "pantallas", section: "tramite" },
-  { group: "pantallas", section: "docente" },
-  { group: "pantallas", section: "acta" },
+  { group: "pantallas", section: "responsable" },
+  { group: "pantallas", section: "planilla" },
   { group: "pantallas", section: "inscripcion" },
   { group: "pantallas", section: "chat" },
-  { group: "pantallas", section: "digesto-inicio" },
-  { group: "pantallas", section: "digesto" },
-  { group: "pantallas", section: "norma" }
+  { group: "pantallas", section: "compendio-inicio" },
+  { group: "pantallas", section: "compendio" },
+  { group: "pantallas", section: "politica" }
 ];

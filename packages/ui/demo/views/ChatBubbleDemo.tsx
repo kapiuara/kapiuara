@@ -14,7 +14,7 @@ export const ChatBubbleDemo = () => (
     <DemoCard title="Corrida entrante (first / middle / last)">
       <div style={column}>
         <KapiMessageBubble grouping="first" author="Lucía Fernández" time="10:41">
-          Buen día, ¿pudiste revisar el legajo?
+          Buen día, ¿pudiste revisar el expediente?
         </KapiMessageBubble>
         <KapiMessageBubble grouping="middle" time="10:41">
           Me falta la firma de la secretaría.
@@ -67,11 +67,11 @@ export const ChatBubbleDemo = () => (
           status="sent"
           media={
             <div style={{ padding: 12, border: "1px solid var(--kapi-border)", borderRadius: 8 }}>
-              legajo-2026.pdf · 240 KB
+              expediente-2026.pdf · 240 KB
             </div>
           }
         >
-          Te adjunto el legajo.
+          Te adjunto el expediente.
         </KapiMessageBubble>
       </div>
     </DemoCard>
@@ -79,7 +79,7 @@ export const ChatBubbleDemo = () => (
       <div style={column}>
         <KapiMessageBubble author="Lucía Fernández" time="11:10">
           {
-            "Resumen de la reunión:\n- Revisar el legajo\n- Firmar el acta\n\nEnlace: https://ejemplo.ucu.edu.ar/tramites/legajo/2026/10/acta-de-reunion-con-un-nombre-extremadamente-largo"
+            "Resumen de la reunión:\n- Revisar el expediente\n- Firmar la planilla\n\nEnlace: https://example.com/tramites/expediente/2026/10/planilla-de-reunion-con-un-nombre-extremadamente-largo"
           }
         </KapiMessageBubble>
       </div>

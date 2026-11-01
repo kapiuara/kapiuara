@@ -829,6 +829,38 @@ export function KapiTable<T, K extends keyof T = keyof T>({
     setScrollWin((prev) => nextScrollWindow(prev, next, rangeInput.current));
   }, []);
 
+  /*
+   * ¿Queda tabla fuera de cuadro a la derecha?
+   *
+   * `.kapi-tablewrap` scrollea en horizontal cuando las columnas no entran, y hasta acá no había
+   * NINGUNA señal de que eso pasara: el gate de celular mide que el DOCUMENTO no desborde, y un
+   * contenedor con `overflow-x: auto` se traga el desborde por dentro, así que pasa en verde con
+   * media tabla invisible. Medido a 390px en `pantallas/portal`: cuatro filas terminaban cortadas
+   * a cuchillo en el píxel exacto del borde, con el último glifo partido al medio y sin puntos
+   * suspensivos. No hay forma de distinguir «Certificado de residencia» de «…de estudios».
+   *
+   * La sombra de columna fija (`is-sticky-last`) no sirve para esto: marca el límite entre lo
+   * congelado y lo que scrollea, no el final del contenido, y está del lado izquierdo.
+   */
+  const [cortaDerecha, setCortaDerecha] = useState(false);
+  const medirBordes = useCallback((el: HTMLElement) => {
+    /*
+     * El máximo real se mide contra la caja CON la barra de scroll, no contra `clientWidth`.
+     *
+     * `clientWidth` descuenta la barra vertical; el máximo de `scrollLeft` que el navegador
+     * permite, no. Medido en `pantallas/portal` a 390px: `scrollWidth` 1151, `clientWidth` 356 y
+     * tope real de `scrollLeft` 785, o sea 1151 menos 366 —los 356 más los 10 de la barra—.
+     * Usando `clientWidth` la cuenta daba 795 y la condición quedaba SIEMPRE verdadera: el
+     * desvanecido no se apagaba nunca ni llegando al final, prometiendo contenido que no existe.
+     * Que es justo la mentira que esto vino a sacar.
+     *
+     * 1px de tolerancia: los anchos de columna son fraccionarios y `scrollWidth` redondea para
+     * arriba, así que una tabla que entra justo puede declarar un píxel de desborde que no hay.
+     */
+    const tope = el.scrollWidth - el.getBoundingClientRect().width;
+    setCortaDerecha(el.scrollLeft < tope - 1);
+  }, []);
+
   const measure = useCallback(() => {
     const el = ref.current;
     if (el) commitScroll(el);
@@ -837,6 +869,19 @@ export function KapiTable<T, K extends keyof T = keyof T>({
   useLayoutEffect(() => {
     if (virtual) measure();
   }, [virtual, maxHeight, rowHeight, measure]);
+
+  /* El desborde horizontal cambia sin que nadie scrollee: al achicar la ventana, al mostrar u
+     ocultar una columna desde el menú, o al montar. Por eso va con su propio observador y no
+     colgado del de la virtualización, que sólo existe cuando `virtual`. */
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return undefined;
+    medirBordes(el);
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(() => medirBordes(el));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [ref, medirBordes, visibleColumns]);
 
   useEffect(() => {
     const el = ref.current;
@@ -848,6 +893,9 @@ export function KapiTable<T, K extends keyof T = keyof T>({
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
     if (virtual) commitScroll(e.currentTarget);
+    // Fuera del `if`: el desborde horizontal no tiene nada que ver con la virtualización, que es
+    // vertical. Una tabla corta y ancha scrollea de costado igual.
+    medirBordes(e.currentTarget);
   };
 
   /* Al cambiar el filtro se vuelve arriba: el resultado nuevo empieza en la primera fila. */
@@ -1262,7 +1310,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
-        className="kapi-tablewrap"
+        className={`kapi-tablewrap${cortaDerecha ? " is-corta-derecha" : ""}`}
         ref={ref}
         tabIndex={0}
         style={fill ? undefined : { maxHeight }}

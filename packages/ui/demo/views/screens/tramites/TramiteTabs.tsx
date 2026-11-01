@@ -73,10 +73,10 @@ const datosItems = (t: Tramite): KapiDescriptionItem[] => {
   switch (d.kind) {
     case "CERT":
       return [
-        { label: "N.º de alumno", value: d.alumno.numero },
-        { label: "DNI", value: d.alumno.dni },
-        { label: "Apellido y nombre", value: `${d.alumno.apellido}, ${d.alumno.nombre}` },
-        { label: "Carrera", value: d.alumno.carrera },
+        { label: "N.º de participante", value: d.participante.numero },
+        { label: "DNI", value: d.participante.dni },
+        { label: "Apellido y nombre", value: `${d.participante.apellido}, ${d.participante.nombre}` },
+        { label: "Especialidad", value: d.participante.especialidad },
         { label: "Motivo", value: d.motivo },
         { label: "Destinatario", value: d.destinatario },
         { label: "Copias", value: d.copias },
@@ -84,28 +84,31 @@ const datosItems = (t: Tramite): KapiDescriptionItem[] => {
       ];
     case "EQUIV":
       return [
-        { label: "Alumno", value: `${d.alumno.apellido}, ${d.alumno.nombre} · N.º ${d.alumno.numero}` },
-        { label: "Carrera", value: d.alumno.carrera },
+        {
+          label: "Participante",
+          value: `${d.participante.apellido}, ${d.participante.nombre} · N.º ${d.participante.numero}`
+        },
+        { label: "Especialidad", value: d.participante.especialidad },
         { label: "Institución de origen", value: d.institucionOrigen },
-        { label: "Carrera de origen", value: d.carreraOrigen || "—" }
+        { label: "Especialidad de origen", value: d.especialidadOrigen || "—" }
       ];
     case "LIC":
       return [
-        { label: "Docente", value: d.docente },
-        { label: "Legajo", value: d.legajo },
+        { label: "Responsable", value: d.responsable },
+        { label: "Expediente", value: d.expediente },
         { label: "Tipo de licencia", value: d.tipoLicencia },
         { label: "Período", value: `${fmtDate(d.desde)} al ${fmtDate(d.hasta)}` },
         { label: "Con goce de haberes", value: d.conGoce ? "Sí" : "No" },
         { label: "Motivo", value: d.motivo || "—" }
       ];
-    case "ACTA":
+    case "PLANILLA":
       return [
         { label: "Materia", value: d.materia },
-        { label: "Carrera", value: d.carrera },
+        { label: "Especialidad", value: d.especialidad },
         { label: "Llamado", value: d.llamado },
-        { label: "Fecha de la mesa", value: fmtDateTime(d.fechaMesa) },
+        { label: "Fecha de la evaluación", value: fmtDateTime(d.fechaMesa) },
         { label: "Inscriptos", value: d.inscriptos },
-        { label: "Docente a cargo", value: d.docente }
+        { label: "Responsable a cargo", value: d.responsable }
       ];
   }
 };

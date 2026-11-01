@@ -1,4 +1,4 @@
-/* Mock del sistema de Trámites (UCU): tipos, circuitos de estados, áreas y ~32 trámites deterministas.
+/* Mock de un sistema de trámites: tipos, circuitos de estados, áreas y ~32 trámites deterministas.
    Nada depende del reloj real: todas las fechas salen de `TRAMITES_NOW`. */
 import type { KapiBadgeVariant } from "@kapiuara/ui";
 import { formatDayNumeric } from "../isoDate";
@@ -10,21 +10,21 @@ const DAY = 86_400_000;
 export const daysAgo = (days: number, hours = 0): Date =>
   new Date(TRAMITES_NOW.getTime() - days * DAY - hours * 3_600_000);
 
-export type TipoId = "CERT" | "EQUIV" | "LIC" | "ACTA";
+export type TipoId = "CERT" | "EQUIV" | "LIC" | "PLANILLA";
 export type Categoria = "Académico" | "Administrativo";
-export type Rol = "revisor" | "firmante" | "bedelia";
+export type Rol = "revisor" | "firmante" | "administracion";
 export type EstadoTone = KapiBadgeVariant;
 
 export const ROL_LABEL: Record<Rol, string> = {
   revisor: "Revisor",
   firmante: "Firmante",
-  bedelia: "Bedelía"
+  administracion: "Administración"
 };
 
 export const AREAS = [
-  "Mesa de Entradas",
-  "Bedelía",
-  "Bedelía Central",
+  "Evaluación de Entradas",
+  "Administración",
+  "Administración Central",
   "Control Académico",
   "Educación a Distancia",
   "Secretaría",
@@ -33,12 +33,12 @@ export const AREAS = [
 ] as const;
 export type Area = (typeof AREAS)[number];
 
-export const CARRERAS = [
-  "Abogacía",
-  "Contador Público",
+export const ESPECIALIDADES = [
+  "Cumplimiento",
+  "Administración",
   "Lic. en Administración",
-  "Lic. en Psicología",
-  "Ingeniería en Sistemas de Información",
+  "Lic. en Atención",
+  "Tecnología de Sistemas de Información",
   "Lic. en Enfermería"
 ] as const;
 
@@ -85,8 +85,8 @@ export type TipoDef = {
 export const TIPOS: Record<TipoId, TipoDef> = {
   CERT: {
     id: "CERT",
-    nombre: "Solicitud de Certificado de Alumno Regular",
-    descripcion: "Constancia de alumno regular para trabajo, obra social, beca o ANSES.",
+    nombre: "Solicitud de Certificado de Participante Regular",
+    descripcion: "Constancia de participante regular para trabajo, obra social, beca o ANSES.",
     categoria: "Académico",
     camino: ["pendiente", "en_proceso", "emitido"],
     estados: [
@@ -95,7 +95,7 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         label: "Pendiente",
         tone: "warning",
         plazoDias: 3,
-        area: "Mesa de Entradas",
+        area: "Evaluación de Entradas",
         accion: "Revisar y tomar"
       },
       {
@@ -103,7 +103,7 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         label: "En proceso",
         tone: "info",
         plazoDias: 5,
-        area: "Bedelía",
+        area: "Administración",
         accion: "Revisar y emitir"
       },
       { id: "emitido", label: "Emitido", tone: "success", final: true, outcome: "approved", area: "Archivo" },
@@ -130,7 +130,7 @@ export const TIPOS: Record<TipoId, TipoDef> = {
   EQUIV: {
     id: "EQUIV",
     nombre: "Solicitud de Equivalencias",
-    descripcion: "Reconocimiento de materias aprobadas en otra institución o carrera.",
+    descripcion: "Reconocimiento de materias aprobadas en otra institución o especialidad.",
     categoria: "Académico",
     camino: ["presentada", "en_analisis", "con_dictamen", "resuelta"],
     estados: [
@@ -139,7 +139,7 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         label: "Presentada",
         tone: "warning",
         plazoDias: 5,
-        area: "Mesa de Entradas",
+        area: "Evaluación de Entradas",
         accion: "Revisar documentación"
       },
       {
@@ -189,8 +189,8 @@ export const TIPOS: Record<TipoId, TipoDef> = {
   },
   LIC: {
     id: "LIC",
-    nombre: "Licencia de Docente",
-    descripcion: "Pedido de licencia (enfermedad, estudio, examen, duelo…) con o sin goce de haberes.",
+    nombre: "Licencia de Responsable",
+    descripcion: "Pedido de licencia (enfermedad, estudio, evaluación, duelo…) con o sin goce de haberes.",
     categoria: "Administrativo",
     camino: ["solicitada", "autorizada", "en_curso", "finalizada"],
     estados: [
@@ -229,10 +229,10 @@ export const TIPOS: Record<TipoId, TipoDef> = {
       en_curso: [{ to: "finalizada", label: "Finalizar", variant: "success" }]
     }
   },
-  ACTA: {
-    id: "ACTA",
-    nombre: "Acta de Examen",
-    descripcion: "Acta de una mesa de examen: carga de notas, cierre, control y validación.",
+  PLANILLA: {
+    id: "PLANILLA",
+    nombre: "Planilla de Evaluación",
+    descripcion: "Planilla de una evaluación: carga de notas, cierre, control y validación.",
     categoria: "Académico",
     camino: ["abierto", "cerrado", "controlado", "validado"],
     estados: [
@@ -241,7 +241,7 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         label: "Abierto",
         tone: "info",
         plazoDias: 10,
-        area: "Bedelía",
+        area: "Administración",
         accion: "Cargar notas y cerrar"
       },
       {
@@ -249,15 +249,15 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         label: "Cerrado",
         tone: "neutral",
         plazoDias: 3,
-        area: "Bedelía Central",
-        accion: "Controlar acta"
+        area: "Administración Central",
+        accion: "Controlar planilla"
       },
       {
         id: "controlado",
         label: "Controlado",
         tone: "primary",
         area: "Control Académico",
-        accion: "Validar acta"
+        accion: "Validar planilla"
       },
       {
         id: "validado",
@@ -272,12 +272,12 @@ export const TIPOS: Record<TipoId, TipoDef> = {
         label: "Devuelto para corregir",
         tone: "warning",
         plazoDias: 2,
-        area: "Bedelía",
+        area: "Administración",
         accion: "Corregir y volver a cerrar"
       }
     ],
     transiciones: {
-      abierto: [{ to: "cerrado", label: "Cerrar acta", variant: "primary" }],
+      abierto: [{ to: "cerrado", label: "Cerrar planilla", variant: "primary" }],
       cerrado: [
         { to: "controlado", label: "Marcar controlada", variant: "primary" },
         { to: "devuelto", label: "Devolver para corregir", variant: "warning", motivo: true }
@@ -288,11 +288,17 @@ export const TIPOS: Record<TipoId, TipoDef> = {
   }
 };
 
-export const TIPO_IDS: TipoId[] = ["CERT", "EQUIV", "LIC", "ACTA"];
+export const TIPO_IDS: TipoId[] = ["CERT", "EQUIV", "LIC", "PLANILLA"];
 
 /* Personas */
 
-export type Alumno = { numero: string; dni: string; apellido: string; nombre: string; carrera: string };
+export type Participante = {
+  numero: string;
+  dni: string;
+  apellido: string;
+  nombre: string;
+  especialidad: string;
+};
 
 const APELLIDOS = [
   "Acosta",
@@ -339,17 +345,17 @@ const NOMBRES = [
   "Lautaro"
 ];
 
-export const ALUMNOS: Alumno[] = APELLIDOS.map((apellido, i) => ({
+export const PARTICIPANTES: Participante[] = APELLIDOS.map((apellido, i) => ({
   numero: String(30_120 + i * 37),
   dni: String(40_118_250 + i * 104_731),
   apellido,
   nombre: NOMBRES[i] ?? "",
-  carrera: CARRERAS[i % CARRERAS.length] ?? "Abogacía"
+  especialidad: ESPECIALIDADES[i % ESPECIALIDADES.length] ?? "Cumplimiento"
 }));
 
-export const alumnoLabel = (a: Alumno) => `${a.apellido}, ${a.nombre}`;
+export const participanteLabel = (a: Participante) => `${a.apellido}, ${a.nombre}`;
 
-const DOCENTES = [
+const RESPONSABLES = [
   "Prof. Laura Martínez",
   "Dr. Ricardo Peralta",
   "Lic. Gabriela Sánchez",
@@ -360,14 +366,14 @@ const DOCENTES = [
 ];
 
 export const MATERIAS = [
-  "Derecho Civil I",
+  "Legales Civil I",
   "Contabilidad Básica",
-  "Matemática I",
-  "Psicología General",
-  "Algoritmos y Estructuras de Datos",
+  "Fundamentos I",
+  "Atención General",
+  "Gestión de Procesos y Datos",
   "Anatomía y Fisiología",
   "Introducción a la Economía",
-  "Derecho Constitucional"
+  "Legales Constitucional"
 ];
 
 export const MOTIVOS_CERT = ["Presentación laboral", "Obra social", "Beca", "ANSES", "Otro"] as const;
@@ -377,7 +383,7 @@ export const TIPOS_LICENCIA = [
   "Maternidad/Paternidad",
   "Razones particulares",
   "Duelo",
-  "Examen"
+  "Evaluación"
 ] as const;
 export const TIPOS_DOCUMENTO = [
   "DNI",
@@ -385,7 +391,7 @@ export const TIPOS_DOCUMENTO = [
   "Programa de materia",
   "Certificado médico",
   "Nota",
-  "Acta firmada",
+  "Planilla firmada",
   "Otro"
 ] as const;
 
@@ -396,7 +402,7 @@ export type MateriaEquiv = { nombre: string; nota: number; anio: number; cargaHo
 export type DatosTramite =
   | {
       kind: "CERT";
-      alumno: Alumno;
+      participante: Participante;
       motivo: string;
       destinatario: string;
       copias: number;
@@ -404,15 +410,15 @@ export type DatosTramite =
     }
   | {
       kind: "EQUIV";
-      alumno: Alumno;
+      participante: Participante;
       institucionOrigen: string;
-      carreraOrigen: string;
+      especialidadOrigen: string;
       materias: MateriaEquiv[];
     }
   | {
       kind: "LIC";
-      docente: string;
-      legajo: string;
+      responsable: string;
+      expediente: string;
       tipoLicencia: string;
       desde: Date;
       hasta: Date;
@@ -420,13 +426,13 @@ export type DatosTramite =
       motivo: string;
     }
   | {
-      kind: "ACTA";
+      kind: "PLANILLA";
       materia: string;
-      carrera: string;
+      especialidad: string;
       llamado: string;
       fechaMesa: Date;
       inscriptos: number;
-      docente: string;
+      responsable: string;
     };
 
 export type Antivirus = "limpio" | "pendiente" | "infectado";
@@ -485,7 +491,7 @@ export const estadoDef = (tipo: TipoId, estado: string): EstadoDef =>
     id: estado,
     label: estado,
     tone: "neutral",
-    area: "Mesa de Entradas"
+    area: "Evaluación de Entradas"
   };
 
 export const transicionesDe = (t: Pick<Tramite, "tipo" | "estado">): Transicion[] =>
@@ -553,21 +559,27 @@ export const adjuntoBlob = (a: Adjunto): Blob => {
 
 const pick = <T>(list: readonly T[], i: number): T => list[((i % list.length) + list.length) % list.length]!;
 
-const ROLES_POR_INDICE: Rol[][] = [["revisor"], ["firmante"], ["bedelia"], [], ["revisor", "firmante"]];
+const ROLES_POR_INDICE: Rol[][] = [
+  ["revisor"],
+  ["firmante"],
+  ["administracion"],
+  [],
+  ["revisor", "firmante"]
+];
 
 const PLAN: { tipo: TipoId; n: number; base: number }[] = [
   { tipo: "CERT", n: 12, base: 123 },
   { tipo: "EQUIV", n: 9, base: 45 },
   { tipo: "LIC", n: 7, base: 12 },
-  { tipo: "ACTA", n: 4, base: 5 }
+  { tipo: "PLANILLA", n: 4, base: 5 }
 ];
 
-const buildDatos = (tipo: TipoId, i: number, alumno: Alumno): DatosTramite => {
+const buildDatos = (tipo: TipoId, i: number, participante: Participante): DatosTramite => {
   switch (tipo) {
     case "CERT":
       return {
         kind: "CERT",
-        alumno,
+        participante,
         motivo: pick(MOTIVOS_CERT, i),
         destinatario: pick(["A quien corresponda", "OSDE", "ANSES", "Banco Nación", "Empresa Arcor"], i),
         copias: 1 + (i % 3),
@@ -576,9 +588,12 @@ const buildDatos = (tipo: TipoId, i: number, alumno: Alumno): DatosTramite => {
     case "EQUIV":
       return {
         kind: "EQUIV",
-        alumno,
+        participante,
         institucionOrigen: pick(["UNER", "UADER", "UNL", "UTN Paraná"], i),
-        carreraOrigen: pick(["Abogacía", "Lic. en Economía", "Ingeniería Industrial", "Enfermería"], i),
+        especialidadOrigen: pick(
+          ["Cumplimiento", "Lic. en Economía", "Tecnología Industrial", "Enfermería"],
+          i
+        ),
         materias: Array.from({ length: 2 + (i % 3) }, (_, k) => ({
           nombre: pick(MATERIAS, i + k * 3),
           nota: 4 + ((i + k * 2) % 7),
@@ -590,8 +605,8 @@ const buildDatos = (tipo: TipoId, i: number, alumno: Alumno): DatosTramite => {
       const desde = new Date(2026, 9, 10 + (i % 15));
       return {
         kind: "LIC",
-        docente: pick(DOCENTES, i),
-        legajo: String(5_100 + i * 13),
+        responsable: pick(RESPONSABLES, i),
+        expediente: String(5_100 + i * 13),
         tipoLicencia: pick(TIPOS_LICENCIA, i),
         desde,
         hasta: new Date(desde.getTime() + (3 + (i % 10)) * DAY),
@@ -599,15 +614,15 @@ const buildDatos = (tipo: TipoId, i: number, alumno: Alumno): DatosTramite => {
         motivo: "Según la documentación adjunta."
       };
     }
-    case "ACTA":
+    case "PLANILLA":
       return {
-        kind: "ACTA",
+        kind: "PLANILLA",
         materia: pick(MATERIAS, i),
-        carrera: pick(CARRERAS, i),
+        especialidad: pick(ESPECIALIDADES, i),
         llamado: `${1 + (i % 2)}º llamado · Turno octubre`,
         fechaMesa: new Date(2026, 9, 5 + i),
         inscriptos: 18 + ((i * 7) % 25),
-        docente: pick(DOCENTES, i + 2)
+        responsable: pick(RESPONSABLES, i + 2)
       };
   }
 };
@@ -615,22 +630,22 @@ const buildDatos = (tipo: TipoId, i: number, alumno: Alumno): DatosTramite => {
 const asuntoDe = (datos: DatosTramite): string => {
   switch (datos.kind) {
     case "CERT":
-      return `Certificado de alumno regular · ${datos.alumno.apellido}, ${datos.alumno.nombre}`;
+      return `Certificado de participante regular · ${datos.participante.apellido}, ${datos.participante.nombre}`;
     case "EQUIV":
-      return `Equivalencias desde ${datos.institucionOrigen} · ${datos.alumno.apellido}`;
+      return `Equivalencias desde ${datos.institucionOrigen} · ${datos.participante.apellido}`;
     case "LIC":
-      return `Licencia por ${datos.tipoLicencia.toLowerCase()} · ${datos.docente}`;
-    case "ACTA":
-      return `Acta ${datos.materia} · ${datos.llamado.split(" · ")[0]}`;
+      return `Licencia por ${datos.tipoLicencia.toLowerCase()} · ${datos.responsable}`;
+    case "PLANILLA":
+      return `Planilla ${datos.materia} · ${datos.llamado.split(" · ")[0]}`;
   }
 };
 
 export const solicitanteDe = (datos: DatosTramite): string =>
   datos.kind === "CERT" || datos.kind === "EQUIV"
-    ? alumnoLabel(datos.alumno)
+    ? participanteLabel(datos.participante)
     : datos.kind === "LIC"
-      ? datos.docente
-      : "Bedelía";
+      ? datos.responsable
+      : "Administración";
 
 /** Camino recorrido hasta `estado` (para eventos y pasos): el camino feliz o la rama de salida. */
 export const recorridoHasta = (tipo: TipoId, estado: string): string[] => {
@@ -692,8 +707,13 @@ const adjuntosIniciales = (tipo: TipoId, i: number, autor: string, fecha: Date, 
       subidoPor: autor,
       fecha
     });
-  if (tipo === "ACTA")
-    base[0] = { ...base[0]!, nombre: "acta-borrador.pdf", tipoDoc: "Acta firmada", mime: "application/pdf" };
+  if (tipo === "PLANILLA")
+    base[0] = {
+      ...base[0]!,
+      nombre: "planilla-borrador.pdf",
+      tipoDoc: "Planilla firmada",
+      mime: "application/pdf"
+    };
   return base;
 };
 
@@ -705,8 +725,8 @@ const build = (): Tramite[] => {
     for (let k = 0; k < n; k++, i++) {
       const estados = def.estados;
       const estado = pick(estados, k * 3 + i).id;
-      const alumno = pick(ALUMNOS, i * 7);
-      const datos = buildDatos(tipo, i, alumno);
+      const participante = pick(PARTICIPANTES, i * 7);
+      const datos = buildDatos(tipo, i, participante);
       const solicitante = solicitanteDe(datos);
       const numero = `${tipo}-2026-${String(base + k).padStart(6, "0")}`;
       const id = numero.toLowerCase();
@@ -738,7 +758,7 @@ const build = (): Tramite[] => {
             fecha: new Date(fecha.getTime() - 60_000),
             kind: "pase",
             texto: "Pase de área",
-            autor: pick(DOCENTES, i + j),
+            autor: pick(RESPONSABLES, i + j),
             detalle: `${prev.area} → ${next.area}`
           });
         eventos.push({
@@ -746,7 +766,7 @@ const build = (): Tramite[] => {
           fecha,
           kind: "estado",
           texto: "Cambio de estado",
-          autor: pick(DOCENTES, i + j),
+          autor: pick(RESPONSABLES, i + j),
           detalle: `${prev.label} → ${next.label}`
         });
       });
@@ -757,7 +777,7 @@ const build = (): Tramite[] => {
               {
                 id: `${id}-c1`,
                 fecha: new Date(creado.getTime() + DAY),
-                autor: pick(DOCENTES, i + 1),
+                autor: pick(RESPONSABLES, i + 1),
                 texto: "Revisa que el DNI esté vigente antes de avanzar."
               },
               {
@@ -770,18 +790,18 @@ const build = (): Tramite[] => {
           : [];
 
       const firmas: Firma[] =
-        tipo === "CERT" || tipo === "ACTA"
+        tipo === "CERT" || tipo === "PLANILLA"
           ? [
               {
                 id: `${id}-f1`,
-                firmante: pick(DOCENTES, i + 3),
-                rol: tipo === "ACTA" ? "Docente a cargo" : "Bedel",
+                firmante: pick(RESPONSABLES, i + 3),
+                rol: tipo === "PLANILLA" ? "Responsable a cargo" : "Administración",
                 firmada: isAprobacion(estDef) || estado === "cerrado" || estado === "controlado",
                 ...(isAprobacion(estDef) ? { fecha: estadoDesde } : {})
               },
               {
                 id: `${id}-f2`,
-                firmante: "Secretaría Académica",
+                firmante: "Secretaría General",
                 rol: "Secretario/a",
                 firmada: estado === "emitido" || estado === "validado",
                 ...(estado === "emitido" || estado === "validado" ? { fecha: estadoDesde } : {})
@@ -852,13 +872,13 @@ export const NOTIFICACIONES_SEED: TramiteNotification[] = TRAMITES_SEED.slice(0,
   tramiteId: t.id
 }));
 
-/** Búsqueda remota simulada de alumnos (para el select async). */
-export const buscarAlumnos = (query: string, signal: AbortSignal): Promise<Alumno[]> =>
+/** Búsqueda remota simulada de participantes (para el select async). */
+export const buscarParticipantes = (query: string, signal: AbortSignal): Promise<Participante[]> =>
   new Promise((resolve, reject) => {
     const timer = window.setTimeout(() => {
       const q = query.trim().toLowerCase();
       resolve(
-        ALUMNOS.filter(
+        PARTICIPANTES.filter(
           (a) => !q || `${a.apellido} ${a.nombre} ${a.dni} ${a.numero}`.toLowerCase().includes(q)
         )
       );

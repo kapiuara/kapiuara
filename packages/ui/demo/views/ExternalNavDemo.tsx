@@ -14,9 +14,9 @@ const RAIL_ITEMS = [
   { id: "people", label: "Personas", icon: <Users size={21} strokeWidth={1.8} /> },
   {
     id: "portal",
-    label: "Portal UCU",
+    label: "Portal institucional",
     icon: <Globe size={21} strokeWidth={1.8} />,
-    href: "https://www.ucu.edu.uy",
+    href: "https://example.com",
     external: true,
     newTab: true
   }

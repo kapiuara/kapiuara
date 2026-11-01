@@ -14,16 +14,16 @@ export const AnnotationDemo = () => (
         <KapiAnnotation info="Documento que acredita la finalización de un trámite.">
           constancia
         </KapiAnnotation>{" "}
-        de alumno regular, verificá que tu{" "}
-        <KapiAnnotation info="Matrícula vencida: regularizá el pago." tone="warning">
-          matrícula
+        de participante regular, verificá que tu{" "}
+        <KapiAnnotation info="Cuota vencida: regularizá el pago." tone="warning">
+          cuota
         </KapiAnnotation>{" "}
         esté al día. El{" "}
         <KapiAnnotation
           info="Plan de estudios vigente"
           popover={{
             title: "Plan de estudios",
-            body: "Define las asignaturas, correlatividades y créditos de tu carrera. Se identifica por año de ingreso."
+            body: "Define las asignaturas, correlatividades y créditos de tu especialidad. Se identifica por año de ingreso."
           }}
           tone="info"
         >
@@ -56,7 +56,7 @@ export const AnnotationDemo = () => (
           info="Código de trámite"
           popover={{
             title: "Código de trámite",
-            body: "UCU-2026-000123 — seleccioná y copiá este texto sin que el popover se cierre."
+            body: "EXP-2026-000123 — seleccioná y copiá este texto sin que el popover se cierre."
           }}
         >
           código de trámite

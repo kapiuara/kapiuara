@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FilePlus2, FileText, GraduationCap, Inbox, ListChecks } from "lucide-react";
+import { ArrowLeftRight, FilePlus2, FileText, GraduationCap, Inbox, ListChecks } from "lucide-react";
 import { KapiBadge } from "@kapiuara/ui";
 import { KapiPanelItem, KapiPanelList } from "../../src/components/layout/KapiPanelParts";
 import { KapiPanelGroup } from "../../src/components/navigation/KapiPanelGroup";
@@ -7,7 +7,7 @@ import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
 export const PanelGroupDemo = () => {
-  const [estado, setEstado] = useState("acta-todas");
+  const [estado, setEstado] = useState("planilla-todas");
   const [mesasOpen, setMesasOpen] = useState(false);
   const [seccion, setSeccion] = useState("inicio");
 
@@ -31,20 +31,20 @@ export const PanelGroupDemo = () => {
           </div>
           <div className="kapi-ctxlist">
             <KapiPanelGroup
-              label="Acta de Examen"
+              label="Planilla de Evaluación"
               activeId={estado}
               onSelect={setEstado}
               count={92}
               icon={<FileText size={16} aria-hidden="true" />}
               defaultOpen
               items={[
-                item("acta-todas", "Todas", 92),
-                item("acta-abierto", "Abierto", 40),
-                item("acta-cerrado", "Cerrado", 52)
+                item("planilla-todas", "Todas", 92),
+                item("planilla-abierto", "Abierto", 40),
+                item("planilla-cerrado", "Cerrado", 52)
               ]}
             />
             <KapiPanelGroup
-              label="Mesas de Examen"
+              label="Evaluaciones de Evaluación"
               activeId={estado}
               onSelect={setEstado}
               count={18}
@@ -52,9 +52,9 @@ export const PanelGroupDemo = () => {
               open={mesasOpen}
               onOpenChange={setMesasOpen}
               items={[
-                item("mesas-todas", "Todas", 18),
-                item("mesas-programada", "Programada", 11),
-                item("mesas-finalizada", "Finalizada", 7)
+                item("evaluaciones-todas", "Todas", 18),
+                item("evaluaciones-programada", "Programada", 11),
+                item("evaluaciones-finalizada", "Finalizada", 7)
               ]}
             />
             <KapiPanelGroup
@@ -62,6 +62,7 @@ export const PanelGroupDemo = () => {
               activeId={estado}
               onSelect={setEstado}
               count={5}
+              icon={<ArrowLeftRight size={16} aria-hidden="true" />}
               items={[
                 item("equiv-todas", "Todas", 5),
                 { id: "equiv-ext", label: "Ver reglamento", href: "#", external: true },
@@ -71,7 +72,7 @@ export const PanelGroupDemo = () => {
           </div>
         </aside>
         <p className="kapi-muted" style={{ marginTop: 8 }}>
-          Seleccionado: {estado} · Mesas de Examen {mesasOpen ? "abierto" : "cerrado"} (controlado)
+          Seleccionado: {estado} · Evaluaciones de Evaluación {mesasOpen ? "abierto" : "cerrado"} (controlado)
         </p>
       </DemoCard>
 

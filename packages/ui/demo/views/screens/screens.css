@@ -238,7 +238,7 @@
     padding-top: var(--kapi-space-2);
   }
 
-  /* Detalle · reproduce carrera-detalle (ucugestionfront v2) */
+  /* Detalle · reproduce especialidad-detalle (ucugestionfront v2) */
   .scr__actions--nowrap {
     flex-wrap: nowrap;
   }
@@ -348,29 +348,29 @@
     flex: none;
   }
 
-  /* Panel de carrera del demo (antes .kapi-carrera* en la librería: es dominio de UCU, no del design system). */
-  .scr-carrera {
+  /* Panel de especialidad del demo (antes .kapi-especialidad* en la librería: es dominio de la app de ejemplo, no del design system). */
+  .scr-especialidad {
     padding: 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
     overflow: hidden;
   }
-  .scr-carrera__head {
+  .scr-especialidad__head {
     position: relative;
     padding: var(--kapi-space-8) 17px var(--kapi-space-7);
     background: var(--kapi-surface);
     border-bottom: 1px solid var(--kapi-line);
   }
-  .scr-carrera__title {
+  .scr-especialidad__title {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
   }
-  .scr-carrera__name {
+  .scr-especialidad__name {
     min-width: 0;
   }
-  .scr-carrera__icon {
+  .scr-especialidad__icon {
     width: 30px;
     height: 30px;
     border-radius: var(--kapi-radius-ctl-sm);
@@ -381,29 +381,29 @@
     justify-content: center;
     flex: none;
   }
-  .scr-carrera__name b {
+  .scr-especialidad__name b {
     font-weight: 800;
     font-size: 16px;
     color: var(--kapi-ink);
     line-height: 1.1;
   }
-  .scr-carrera__row {
+  .scr-especialidad__row {
     margin-top: 9px;
   }
-  .scr-carrera__meta {
+  .scr-especialidad__meta {
     font-weight: 600;
     font-size: var(--kapi-fs-2xs);
     color: var(--kapi-ink-3);
     margin-top: var(--kapi-space-3);
   }
-  .scr-carrera__body {
+  .scr-especialidad__body {
     padding: var(--kapi-space-7) 17px;
     overflow: auto;
     flex: 1;
   }
   /* Panel plegado (tira): el avance va en un badge derecho y legible (el nombre va en el
      tooltip del ícono, no rotado de costado). */
-  .scr-carrera-strip {
+  .scr-especialidad-strip {
     width: 58px;
     flex: none;
     padding: var(--kapi-space-7) 0;
@@ -412,10 +412,10 @@
     align-items: center;
     gap: var(--kapi-space-7);
   }
-  .scr-carrera-strip__spacer {
+  .scr-especialidad-strip__spacer {
     flex: 1;
   }
-  .scr-carrera-strip__av {
+  .scr-especialidad-strip__av {
     font-weight: 800;
     font-size: var(--kapi-fs-2xs);
     color: var(--kapi-primary-ink);
@@ -424,18 +424,18 @@
     padding: var(--kapi-space-2) 7px;
   }
 
-  /* Panel de carrera (dentro del cuerpo): plegar/desplegar anima el ancho de la columna. */
-  .scr-carrera-wrap {
+  /* Panel de especialidad (dentro del cuerpo): plegar/desplegar anima el ancho de la columna. */
+  .scr-especialidad-wrap {
     display: flex;
     min-width: 0;
     min-height: 0;
     overflow: hidden;
   }
-  .scr-carrera-wrap > .scr-carrera {
+  .scr-especialidad-wrap > .scr-especialidad {
     flex: none;
     width: 320px;
   }
-  .scr-carrera-wrap > .scr-carrera-strip {
+  .scr-especialidad-wrap > .scr-especialidad-strip {
     flex: none;
   }
   @media (min-width: 1101px) {
@@ -449,69 +449,69 @@
     }
   }
   @media (max-width: 1100px) {
-    .scr-carrera-wrap > .scr-carrera {
+    .scr-especialidad-wrap > .scr-especialidad {
       width: auto;
       flex: 1;
     }
   }
 
-  /* Panel de carrera (dentro del cuerpo) */
-  .scr-carrera__total {
+  /* Panel de especialidad (dentro del cuerpo) */
+  .scr-especialidad__total {
     color: var(--kapi-muted);
   }
-  .scr-carrera__baseline {
+  .scr-especialidad__baseline {
     align-items: baseline;
   }
-  .scr-carrera__pct {
+  .scr-especialidad__pct {
     font-weight: 800;
     font-size: var(--kapi-fs-base);
     color: var(--kapi-primary-ink);
   }
-  .scr-carrera__stats {
+  .scr-especialidad__stats {
     font-weight: 700;
     font-size: var(--kapi-fs-2xs);
     color: var(--kapi-ink-3);
   }
-  .scr-carrera__stats b {
+  .scr-especialidad__stats b {
     font-weight: 800;
   }
-  .scr-carrera__label {
+  .scr-especialidad__label {
     margin-bottom: var(--kapi-space-4);
   }
-  .scr-carrera__vto-label {
+  .scr-especialidad__vto-label {
     color: var(--kapi-warning);
     margin-bottom: var(--kapi-space-1);
   }
-  .scr-carrera__vto-main {
+  .scr-especialidad__vto-main {
     font-weight: 800;
     font-size: var(--kapi-fs-md);
     color: var(--kapi-ink);
   }
-  .scr-carrera__vto-note {
+  .scr-especialidad__vto-note {
     font-weight: 600;
     font-size: var(--kapi-fs-2xs);
     color: var(--kapi-muted);
   }
-  .scr-carrera__opt {
+  .scr-especialidad__opt {
     background: var(--kapi-soft);
     color: var(--kapi-muted);
     width: 28px;
     height: 28px;
   }
-  .scr-carrera__opt.is-on {
+  .scr-especialidad__opt.is-on {
     background: var(--kapi-primary-soft);
     color: var(--kapi-primary-ink);
   }
-  .scr-carrera__optbody {
+  .scr-especialidad__optbody {
     flex: 1;
     min-width: 0;
   }
-  .scr-carrera__optname {
+  .scr-especialidad__optname {
     display: flex;
     align-items: center;
     gap: var(--kapi-space-3);
   }
-  .scr-carrera__optmeta {
+  .scr-especialidad__optmeta {
     display: block;
     font-size: var(--kapi-fs-2xs);
   }
@@ -562,18 +562,18 @@
   }
 }
 
-/* Panel docente: la comisión muestra su cupo debajo de su nombre y estado. */
-.kapi .demo-docente__comision {
+/* Panel responsable: la sección muestra su cupo debajo de su nombre y estado. */
+.kapi .demo-responsable__comision {
   display: grid;
   gap: var(--kapi-space-3);
   padding: var(--kapi-space-4) 0;
 }
 
-.kapi .demo-docente__comision + .demo-docente__comision {
+.kapi .demo-responsable__comision + .demo-responsable__comision {
   border-top: 1px solid var(--kapi-border);
 }
 
-.kapi .demo-docente__aviso {
+.kapi .demo-responsable__aviso {
   border-left: 3px solid var(--kapi-warning);
 }
 

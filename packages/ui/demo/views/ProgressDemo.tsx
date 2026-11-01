@@ -17,7 +17,7 @@ export const ProgressDemo = () => {
     <DemoPage title="Progress" subtitle="Barra lineal y anillo circular; el valor se clampa a 0–100.">
       <DemoCard title="Interactivo">
         <div style={{ display: "grid", gap: 14, maxWidth: 480 }}>
-          <KapiProgress value={value} label="Avance de la carrera" showValue />
+          <KapiProgress value={value} label="Avance de la especialidad" showValue />
           <Row>
             <KapiButton size="sm" onClick={() => step(-10)}>
               -10
