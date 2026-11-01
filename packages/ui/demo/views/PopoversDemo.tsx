@@ -77,7 +77,18 @@ export const PopoversDemo = () => {
             drop="up"
             minWidth={120}
           />
+          {/*
+            DESHABILITADO, al lado de los otros dos y no en una tarjeta aparte: el caso real es
+            justo éste —una fila de filtros donde uno queda inaplicable porque otro cambió—, y
+            puesto solo no se ve que los tres chips se apagan igual.
+          */}
+          <KapiDropdown value="Todas" options={["Todas"]} onChange={() => {}} label="Facultad" disabled />
         </div>
+        <p className="kapi-muted">
+          El tercero está <code className="kapi-code">disabled</code>: sale del orden de tabulación y no abre
+          por click, Enter, Espacio ni flechas. Se apaga igual que un{" "}
+          <code className="kapi-code">KapiDatePicker</code> en modo chip, que comparte su caja.
+        </p>
       </DemoCard>
 
       <DemoCard title="Popover anclado (KapiPopover)">
