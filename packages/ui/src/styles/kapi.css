@@ -2776,6 +2776,17 @@
     position: sticky;
     right: 0;
     z-index: 1;
+  }
+  /* El `text-align` va con el elemento en el selector y NO suelto en `.kapi-actcol`, donde estaba
+     y no hacía nada: la regla base `.kapi-table2 th, .kapi-table2 td` lleva elemento + clase y le
+     gana a una clase sola. Las columnas normales se salvan porque el componente les escribe
+     `textAlign` INLINE desde su prop `align`; la de acciones es sintetizada y no tiene inline, así
+     que su cabecera quedaba a la izquierda mientras los botones iban a la derecha por el
+     `justify-content: flex-end` de `__in`. Medido en `data/personas-card`: la columna va de 1141 a
+     1236 y el botón «Ver» caía en 1186-1218 —a 18px del borde derecho— contra una cabecera que
+     arrancaba en 1159. Dos mecanismos distintos tirando para lados opuestos. */
+  .kapi-table2 th.kapi-actcol,
+  .kapi-table2 td.kapi-actcol {
     text-align: right;
   }
   thead .kapi-actcol {

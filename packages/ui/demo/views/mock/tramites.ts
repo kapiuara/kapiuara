@@ -1,4 +1,4 @@
-/* Mock del sistema de Trámites (UCU): tipos, circuitos de estados, áreas y ~32 trámites deterministas.
+/* Mock de un sistema de trámites: tipos, circuitos de estados, áreas y ~32 trámites deterministas.
    Nada depende del reloj real: todas las fechas salen de `TRAMITES_NOW`. */
 import type { KapiBadgeVariant } from "@kapiuara/ui";
 import { formatDayNumeric } from "../isoDate";

@@ -228,7 +228,7 @@ export const PersonasCardDemo = () => {
               <KapiAvatar name="Ana Pérez" size="md" />
               <KapiAvatar name="Ana Pérez" size="lg" />
               <KapiAvatar name="Ana Pérez" size={64} />
-              <KapiAvatar initials="UCU" size="lg" color="primary" />
+              <KapiAvatar initials="KP" size="lg" color="primary" />
               <KapiAvatar size="md" />
             </Row>
           </DemoCard>

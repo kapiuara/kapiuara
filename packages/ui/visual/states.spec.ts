@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { openRoute } from "./openRoute";
+import { openRoute, type Theme } from "./openRoute";
 
 /*
  * Hover y foco visible, en píxeles.
@@ -98,30 +98,43 @@ const recorte = async (page: Page, loc: Locator) => {
   };
 };
 
-for (const caso of CASOS) {
-  test(`estado · ${caso.slug} · hover y foco`, async ({ page }) => {
-    await openRoute(page, { group: caso.group, section: caso.section }, "light");
-    const loc = page.locator(caso.selector).nth(await utilizable(page, caso.selector));
-    await loc.scrollIntoViewIfNeeded();
+/*
+ * Los dos temas, y no sólo el claro.
+ *
+ * El defecto que motivó esta cobertura —`.kapi-btn` cayendo al anillo del navegador— era PEOR en
+ * oscuro: `rgb(16, 16, 16)` sobre una superficie oscura no se ve. Fotografiar sólo el claro
+ * dejaba sin mirar justo el tema donde el problema dolía. Además el anillo sale de
+ * `--kapi-primary` y los fondos de hover de `--kapi-surface`, y los dos cambian por tema: son
+ * píxeles distintos, no la misma foto con otra paleta.
+ */
+const THEMES: Theme[] = ["light", "dark"];
 
-    await loc.hover();
-    await expect.soft(page).toHaveScreenshot(`estado-${caso.slug}-hover.png`, {
-      clip: await recorte(page, loc)
-    });
+for (const theme of THEMES) {
+  for (const caso of CASOS) {
+    test(`estado · ${theme} · ${caso.slug} · hover y foco`, async ({ page }) => {
+      await openRoute(page, { group: caso.group, section: caso.section }, theme);
+      const loc = page.locator(caso.selector).nth(await utilizable(page, caso.selector));
+      await loc.scrollIntoViewIfNeeded();
 
-    // El mouse se va ANTES de enfocar: si no, la foto del foco lleva también el hover encima y
-    // deja de decir cuál de los dos estados cambió.
-    await page.mouse.move(0, 0);
-    await loc.focus();
-    // Protege la premisa del test: `:focus-visible` es heurístico (el navegador decide si el foco
-    // vino del teclado), así que si `.focus()` no lo activara, la foto del anillo saldría igual a
-    // la de reposo y el test quedaría en verde sin mirar nada.
-    expect(
-      await loc.evaluate((el) => el.matches(":focus-visible")),
-      "`.focus()` no activó `:focus-visible`: la captura del anillo no mostraría el anillo"
-    ).toBe(true);
-    await expect.soft(page).toHaveScreenshot(`estado-${caso.slug}-foco.png`, {
-      clip: await recorte(page, loc)
+      await loc.hover();
+      await expect.soft(page).toHaveScreenshot(`${theme}-estado-${caso.slug}-hover.png`, {
+        clip: await recorte(page, loc)
+      });
+
+      // El mouse se va ANTES de enfocar: si no, la foto del foco lleva también el hover encima y
+      // deja de decir cuál de los dos estados cambió.
+      await page.mouse.move(0, 0);
+      await loc.focus();
+      // Protege la premisa del test: `:focus-visible` es heurístico (el navegador decide si el
+      // foco vino del teclado), así que si `.focus()` no lo activara, la foto del anillo saldría
+      // igual a la de reposo y el test quedaría en verde sin mirar nada.
+      expect(
+        await loc.evaluate((el) => el.matches(":focus-visible")),
+        "`.focus()` no activó `:focus-visible`: la captura del anillo no mostraría el anillo"
+      ).toBe(true);
+      await expect.soft(page).toHaveScreenshot(`${theme}-estado-${caso.slug}-foco.png`, {
+        clip: await recorte(page, loc)
+      });
     });
-  });
+  }
 }

@@ -56,7 +56,7 @@ export const AnnotationDemo = () => (
           info="Código de trámite"
           popover={{
             title: "Código de trámite",
-            body: "UCU-2026-000123 — seleccioná y copiá este texto sin que el popover se cierre."
+            body: "EXP-2026-000123 — seleccioná y copiá este texto sin que el popover se cierre."
           }}
         >
           código de trámite
