@@ -81,6 +81,63 @@
     font-size: var(--kapi-fs-xs);
     color: var(--kapi-muted);
   }
+  /* Punta abierta (`openEnded`): fila propia bajo el pie. Las dos opciones no entran al lado de
+     Borrar y la pista en los 250px del calendario, y poniéndolas abajo quedan como lo que son: la
+     alternativa al segundo click, no un botón más de la barra. */
+  .kapi-dp__open {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--kapi-space-4);
+    margin-top: var(--kapi-space-2);
+  }
+}
+
+/* Chip de filtro (props `label`/`icon`): el campo pasa a ser el MISMO `.kapi-filterchip` que el
+   disparador de KapiDropdown, así una fila que mezcle dropdown y picker queda a la misma altura y
+   línea base por construcción. Antes el consumidor tenía que envolver el picker en un div propio con
+   `kapi-filterchip` y aplanar `.kapi-dp__field` por CSS: eso se midió en la vista de reportes de
+   ucugestion-v3 y es el defecto que esto cierra.
+   Todo va bajo `.kapi-dp--chip`, que sólo emiten los dos pickers: las `kapi-dp__*` son las clases del
+   calendario COMPARTIDO y `KapiCalendar` nunca lleva el modificador, así que no se mueve. */
+.kapi {
+  .kapi-dp__label {
+    color: var(--kapi-muted);
+    font-weight: 600;
+  }
+  /* `inline-flex` y no el `flex` del chip: el disparador de KapiDropdown es un `<button>`, que se
+     achica a su contenido en cualquier contexto; un `flex` se estiraría al ancho del contenedor. */
+  .kapi-dp--chip .kapi-dp__field {
+    display: inline-flex;
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  /* El chip ya pinta fondo, borde, radio, alto y peso: el input de adentro es sólo el texto. */
+  .kapi-dp--chip .kapi-dp__input {
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    height: auto;
+    width: auto;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+  }
+  /* El anillo de foco se muda al chip entero: el input ya no tiene borde propio donde pintarlo. */
+  .kapi-dp--chip .kapi-dp__input:focus {
+    box-shadow: none;
+  }
+  .kapi-dp--chip .kapi-dp__field:focus-within {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-ring);
+  }
+  /* El disparador deja de flotar sobre el campo y pasa a ser el último hijo del chip, como el
+     chevron de KapiDropdown: dentro del chip el input ya no reserva el hueco de la derecha. */
+  .kapi-dp--chip .kapi-dp__toggle {
+    position: static;
+    transform: none;
+    padding: 0;
+  }
 }
 
 /* Grilla accesible: las filas (`role="row"`) no generan caja; los días siguen siendo ítems de la grilla. */

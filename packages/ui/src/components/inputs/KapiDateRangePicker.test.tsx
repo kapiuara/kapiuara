@@ -1,6 +1,7 @@
 import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiDateRangePicker, type KapiDateRange } from "./KapiDateRangePicker";
 
@@ -15,11 +16,13 @@ afterEach(() => vi.useRealTimers());
 const Owner = ({
   initial = { from: null, to: null },
   onChange,
-  disabled
+  disabled,
+  openEnded
 }: {
   initial?: KapiDateRange;
   onChange?: (r: KapiDateRange) => void;
   disabled?: boolean;
+  openEnded?: boolean;
 }) => {
   const [value, setValue] = useState<KapiDateRange>(initial);
   return (
@@ -28,6 +31,7 @@ const Owner = ({
         aria-label="Período"
         value={value}
         disabled={disabled}
+        openEnded={openEnded}
         onChange={(r) => {
           setValue(r);
           onChange?.(r);
@@ -111,5 +115,142 @@ describe("KapiDateRangePicker (DOM)", () => {
     expect(toggle()).toBeDisabled();
     await user.click(toggle());
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+});
+
+/* S3 · punta abierta (`openEnded`). El pedido real era filtrar por fecha desde solamente, por
+   fecha hasta solamente, o por las dos. Acá se afirma que los cuatro estados se alcanzan y se
+   distinguen por los dos canales (calendario y teclado), y que apagado no cambia nada. */
+
+const openEndBtn = () => screen.getByRole("button", { name: "Desde esta fecha" });
+const openStartBtn = () => screen.getByRole("button", { name: "Hasta esta fecha" });
+const outside = () => screen.getByRole("button", { name: "Afuera" });
+
+describe("KapiDateRangePicker con punta abierta (openEnded)", () => {
+  it("el pie ofrece las dos puntas recién cuando hay un día elegido", async () => {
+    const { user } = renderKapi(<Owner openEnded />);
+    await user.click(toggle());
+    expect(screen.queryByRole("button", { name: "Desde esta fecha" })).not.toBeInTheDocument();
+    await user.click(day("jueves 15 de octubre de 2026"));
+    expect(openEndBtn()).toBeInTheDocument();
+    expect(openStartBtn()).toBeInTheDocument();
+  });
+
+  it("«Desde esta fecha» emite sólo el desde, el campo lo muestra y cierra", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Owner openEnded onChange={onChange} />);
+    await user.click(toggle());
+    await user.click(day("jueves 15 de octubre de 2026"));
+    await user.click(openEndBtn());
+    expect(onChange).toHaveBeenCalledWith({ from: new Date(2026, 9, 15), to: null });
+    expect(field()).toHaveValue("15/10/2026 –");
+    expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+    expect(field()).toHaveFocus();
+  });
+
+  it("«Hasta esta fecha» emite sólo el hasta y el campo lo muestra del otro lado", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Owner openEnded onChange={onChange} />);
+    await user.click(toggle());
+    await user.click(day("jueves 15 de octubre de 2026"));
+    await user.click(openStartBtn());
+    expect(onChange).toHaveBeenCalledWith({ from: null, to: new Date(2026, 9, 15) });
+    expect(field()).toHaveValue("– 15/10/2026");
+  });
+
+  it("desde una punta abierta, un click cierra el rango sin perder la punta que ya había", async () => {
+    const onChange = vi.fn();
+    const initial = { from: null, to: new Date(2026, 9, 20) };
+    const { user } = renderKapi(<Owner openEnded initial={initial} onChange={onChange} />);
+    expect(field()).toHaveValue("– 20/10/2026");
+    await user.click(toggle());
+    await user.click(day("lunes 12 de octubre de 2026"));
+    expect(onChange).toHaveBeenCalledWith({ from: new Date(2026, 9, 12), to: new Date(2026, 9, 20) });
+    expect(field()).toHaveValue("12/10/2026 – 20/10/2026");
+  });
+
+  it("por teclado el guion solo alcanza: `10/03/2026 –` y `– 10/03/2026`", async () => {
+    const onChange = vi.fn();
+    const { user, unmount } = renderKapi(<Owner openEnded onChange={onChange} />);
+    await user.click(field());
+    await user.keyboard("{Escape}");
+    await user.type(field(), "10032026-");
+    expect(field()).toHaveValue("10/03/2026 –");
+    await user.click(outside());
+    expect(onChange).toHaveBeenLastCalledWith({ from: new Date(2026, 2, 10), to: null });
+    unmount();
+
+    const second = renderKapi(<Owner openEnded onChange={onChange} />);
+    await second.user.click(field());
+    await second.user.keyboard("{Escape}");
+    await second.user.type(field(), "-10032026");
+    expect(field()).toHaveValue("– 10/03/2026");
+    await second.user.click(outside());
+    expect(onChange).toHaveBeenLastCalledWith({ from: null, to: new Date(2026, 2, 10) });
+  });
+
+  it("los cuatro estados se alcanzan por calendario y se distinguen en el campo", async () => {
+    const { user } = renderKapi(<Owner openEnded />);
+    // Borrar entre estado y estado: desde una punta ya abierta, un click CIERRA el rango (se afirma
+    // arriba), así que vaciar es lo que deja volver a elegir qué punta se abre. Y es el 4º estado.
+    const clear = () => screen.getByRole("button", { name: "Borrar" });
+    expect(field()).toHaveValue("");
+
+    await user.click(toggle());
+    await user.click(day("jueves 15 de octubre de 2026"));
+    await user.click(openStartBtn());
+    expect(field()).toHaveValue("– 15/10/2026");
+
+    await user.click(toggle());
+    await user.click(clear());
+    await user.click(toggle());
+    await user.click(day("martes 20 de octubre de 2026"));
+    await user.click(openEndBtn());
+    expect(field()).toHaveValue("20/10/2026 –");
+
+    await user.click(toggle());
+    await user.click(clear());
+    await user.click(toggle());
+    await user.click(day("lunes 12 de octubre de 2026"));
+    await user.click(day("viernes 23 de octubre de 2026"));
+    expect(field()).toHaveValue("12/10/2026 – 23/10/2026");
+
+    await user.click(toggle());
+    await user.click(clear());
+    expect(field()).toHaveValue("");
+  });
+
+  it("cerrar con un día elegido sigue restaurando: un click solo no dice qué punta querés", async () => {
+    const onChange = vi.fn();
+    const initial = { from: new Date(2026, 9, 1), to: new Date(2026, 9, 5) };
+    const { user } = renderKapi(<Owner openEnded initial={initial} onChange={onChange} />);
+    await user.click(toggle());
+    await user.click(day("martes 20 de octubre de 2026"));
+    await user.click(outside());
+    expect(onChange).not.toHaveBeenCalled();
+    expect(field()).toHaveValue("01/10/2026 – 05/10/2026");
+  });
+
+  it("apagado no hay botones de punta abierta y el texto con guion solo se restaura", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(<Owner onChange={onChange} />);
+    await user.click(toggle());
+    await user.click(day("jueves 15 de octubre de 2026"));
+    expect(screen.queryByRole("button", { name: "Desde esta fecha" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Hasta esta fecha" })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    await user.clear(field());
+    await user.type(field(), "10032026-");
+    expect(field()).toHaveValue("10/03/2026");
+    await user.click(outside());
+    expect(onChange).not.toHaveBeenCalled();
+    expect(field()).toHaveValue("");
+  });
+
+  it("no tiene violaciones de axe con los botones de punta abierta a la vista", async () => {
+    const { user, container } = renderKapi(<Owner openEnded />);
+    await user.click(toggle());
+    await user.click(day("jueves 15 de octubre de 2026"));
+    expect(await axe(container)).toHaveNoViolations();
   });
 });

@@ -45,7 +45,18 @@ describe("KapiFilterChips (DOM)", () => {
     const [todos] = chips();
     expect(todos!.getAttribute("aria-label")).toMatch(/Todos/);
     expect(todos!.getAttribute("aria-label")).toMatch(/92/);
-    expect(todos!.querySelector(".kapi-filterchip__count")).toHaveAttribute("aria-hidden", "true");
+    expect(todos!.querySelector(".kapi-filterpill__count")).toHaveAttribute("aria-hidden", "true");
+  });
+
+  it("lleva su propia clase y NO la base `kapi-filterchip`, que es de otro componente", () => {
+    // La píldora redeclaraba `.kapi-filterchip` —el control de filtro de styles/kapi.css— y le
+    // ganaba por orden del bundle, rompiendo a sus tres consumidores. Acá se afirma el lado del
+    // DOM: ningún chip vuelve a pedir esa clase. El lado del CSS, en styles/cssOwnership.test.ts.
+    renderKapi(<Harness />);
+    for (const chip of chips()) {
+      expect(chip.classList.contains("kapi-filterpill")).toBe(true);
+      expect(chip.classList.contains("kapi-filterchip")).toBe(false);
+    }
   });
 
   it("Tab entra al chip activo; flechas (con vuelta) y Home/End mueven el foco sin elegir", async () => {
