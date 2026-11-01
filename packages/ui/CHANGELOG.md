@@ -2,6 +2,34 @@
 
 ## No publicado
 
+### Cambio incompatible: las dos puntas de `KapiDateRangePicker` son independientes
+
+```tsx
+// Antes: elegías un día, cerrabas, y el componente lo descartaba sin decir nada.
+// Ahora: "desde el 10 en adelante" y "hasta el 10" son valores que se pueden expresar.
+<KapiDateRangePicker value={rango} onChange={setRango} />
+```
+
+Hasta `0.10.0` el control emitía **sólo rangos completos o vacío**, y su tipo decía otra cosa:
+`KapiDateRange` siempre fue `{ from: Date | null; to: Date | null }`, o sea cuatro estados. Un
+componente que produce dos de los cuatro que declara obliga a todo consumidor a escribir código
+defensivo para estados «imposibles», y lo que hacía para sostener esa promesa era peor: **tiraba en
+silencio la fecha que la persona ya había elegido**.
+
+La regla «tienen que estar las dos» es **validación**, y en esta librería la validación es de la
+app: `required` y `status` de `KapiField` la anuncian, con su asterisco, su `aria-invalid` y su
+texto de error. Ningún otro control la impone descartando el input, y éste tampoco debería.
+
+Una punta sola se emite siempre por una acción **explícita** —los dos botones del pie, o el
+separador tipeado (`10/03/2026 –`, `– 10/03/2026`)—, porque un primer click no puede saber si querés
+una punta o dos. Son dos botones y no uno porque con uno solo «sólo hasta» quedaba inalcanzable por
+calendario. Cerrar con un borrador a medias **sigue restaurando** el último rango: ahí la persona no
+dijo cuál de las dos puntas dejaba abierta.
+
+**Qué hacer al actualizar.** Si tu pantalla necesita el rango cerrado, validalo como validás
+cualquier otro campo y mostralo con `required` + `status="err"`; no dependas de que el control te lo
+garantice. Si es un filtro, no hacés nada: ahora funciona como esperabas.
+
 ### Agregado: `KapiHeatmap`, y las dos formas de parte-sobre-total
 
 ```tsx

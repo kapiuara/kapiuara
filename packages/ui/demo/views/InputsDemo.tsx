@@ -452,25 +452,36 @@ export const InputsDemo = () => {
                 <KapiDatePicker mode="datetime" value={dt} onChange={setDt} />
               </KapiField>
             </div>
-            <div className="kapi-gal__sub">Rango de fechas (click inicio y fin, o tipear)</div>
+            <div className="kapi-gal__sub">
+              Rango de fechas: las dos puntas son independientes. Click inicio y fin, o una sola punta (elegís
+              un día y confirmás cuál queda abierta en el pie; tipeando,{" "}
+              <code className="kapi-code">10/03/2026 –</code>)
+            </div>
             <div className="kapi-gal__row kapi-gal__row--top">
               <KapiField
                 label="Período"
-                help={`Desde ${rango.from?.toLocaleDateString("es-AR") ?? "—"} hasta ${rango.to?.toLocaleDateString("es-AR") ?? "—"}`}
+                help={`Desde ${rango.from?.toLocaleDateString("es-AR") ?? "sin límite"} hasta ${rango.to?.toLocaleDateString("es-AR") ?? "sin límite"}`}
               >
                 <KapiDateRangePicker value={rango} onChange={setRango} />
               </KapiField>
             </div>
             <div className="kapi-gal__sub">
-              Con <code className="kapi-code">openEnded</code>: sólo desde, sólo hasta, o las dos (elegís un
-              día y confirmás la punta en el pie; tipeando, <code className="kapi-code">10/03/2026 –</code>)
+              Exigir las dos es validación de la app, no del control:{" "}
+              <code className="kapi-code">required</code> y <code className="kapi-code">status</code> del{" "}
+              <code className="kapi-code">KapiField</code>, igual que en cualquier otro campo
             </div>
             <div className="kapi-gal__row kapi-gal__row--top">
               <KapiField
-                label="Período abierto"
-                help={`Desde ${abierto.from?.toLocaleDateString("es-AR") ?? "sin límite"} hasta ${abierto.to?.toLocaleDateString("es-AR") ?? "sin límite"}`}
+                label="Período obligatorio"
+                required
+                status={abierto.from && abierto.to ? undefined : "err"}
+                help={
+                  abierto.from && abierto.to
+                    ? `Desde ${abierto.from.toLocaleDateString("es-AR")} hasta ${abierto.to.toLocaleDateString("es-AR")}`
+                    : "Elegí las dos fechas"
+                }
               >
-                <KapiDateRangePicker openEnded value={abierto} onChange={setAbierto} />
+                <KapiDateRangePicker value={abierto} onChange={setAbierto} />
               </KapiField>
             </div>
             <div className="kapi-gal__sub">
