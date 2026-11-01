@@ -121,6 +121,13 @@
   .kapi-barchart__bars--stacked {
     flex-direction: column-reverse;
     justify-content: flex-start;
+    /* `gap: 0` NO es redundante: el `gap: 2px` de `.kapi-barchart__bars` existe para separar
+       barras VECINAS, que en agrupado es horizontal. Acá la dirección es `column-reverse`, así
+       que ese mismo gap pasa a ser vertical y se SUMA al alto de la pila: 2px por juntura, 8px
+       con cinco series. Medido en `data/graficos`, «Inscriptos por sede»: Montevideo suma 1550
+       sobre un eje de 2k en un plot de 202px, o sea 157px, y se estaba dibujando de 165.
+       El hueco entre segmentos lo da el `border-bottom` de abajo, que va por DENTRO. */
+    gap: 0;
   }
   /* Apilado el alto va en la COLUMNA: el porcentaje del segmento tiene que resolver contra el
      plot entero, no contra sí mismo. Es la misma variable que agrupado usa en la barra. */
@@ -167,6 +174,13 @@
     border-radius: 4px 4px 0 0;
     transition: height var(--kapi-dur-base) var(--kapi-ease);
   }
+  /* El número lleva el fondo del lienzo detrás. La etiqueta flota ARRIBA de la barra, o sea
+     encima del plot, así que cuando el valor queda cerca del techo del eje una línea de grilla le
+     cruza los dígitos por el medio: medido en «Trámites resueltos por mes», 142 contra un eje que
+     llega a 150, y la línea de 150 parte el número al medio. Subir el techo del eje para hacer
+     lugar no sirve —el máximo se redondea a un tick redondo a propósito, y 150 es el tick
+     correcto para 142—, así que el número se tapa su propio pedazo de grilla. Es el mismo recurso
+     que usan los separadores del apilado: `--kapi-chart-surface` es el fondo del gráfico. */
   .kapi-barchart__value {
     position: absolute;
     bottom: calc(100% + var(--kapi-space-2));
@@ -176,6 +190,8 @@
     font-size: var(--kapi-fs-3xs);
     color: var(--kapi-ink-3);
     white-space: nowrap;
+    background: var(--kapi-chart-surface);
+    padding: 0 3px;
   }
   .kapi-barchart__cat {
     height: var(--kapi-space-9);
