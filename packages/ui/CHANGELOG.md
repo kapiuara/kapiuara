@@ -2,6 +2,120 @@
 
 ## No publicado
 
+### Agregado: `disabled` en `KapiDropdown`
+
+```tsx
+<KapiDropdown label="Facultad" value={f} options={FACULTADES} onChange={setF} disabled />
+```
+
+No la tenía, y eso contradecía dos convenciones propias: «booleanos con estilo nativo: `disabled`,
+`multiple`, `clearable`…» y el contrato de campo. Lo encontró el uso real: una pantalla necesitaba
+apagar un filtro que otro filtro vuelve inaplicable y **no pudo** — el workaround fue reemplazar el
+control por un chip del mismo tamaño, porque sacarlo movía los filtros de al lado y dejarlo activo
+ofrecía una combinación que siempre devuelve cero filas.
+
+Es **`disabled` nativo y no `aria-disabled`**, que es la línea de la casa para un enfocable nativo
+(`KapiDatePicker` en modo chip, el pariente más cercano, ya lo hace así; `KapiSelect` usa
+`aria-disabled` sólo en su variante cuyo enfocable es un `div`). El precio asumido es que sale del
+orden de tabulación; a cambio los cuatro caminos de apertura los cierra el navegador, sin depender
+de que cada handler se acuerde de chequear.
+
+Se apaga con el mismo tratamiento que `.kapi-input:disabled`, sin token nuevo, así que los dos
+chips de una misma fila de filtros se ven igual apagados.
+
+### Cambio incompatible: `.kapi-filterchip` cambia de dueño
+
+La clase tenía **dos**. `styles/kapi.css` la declara como **control de filtro** —fondo de card,
+borde de 1.5px, radio de control, peso 700— y la usan a mano el disparador de `KapiDropdown`, los
+botones de la barra de `KapiTable` y el buscador de una pantalla del propio demo.
+`KapiFilterChips.css` la **redeclaraba entera** como píldora —transparente, 1px, radio de píldora,
+peso 600— y le ganaba por orden del bundle.
+
+Medido en el `dist` publicado de `0.10.0`: pos 29094 `background: var(--kapi-card)` contra pos
+178986 `background: 0 0`. O sea que esos tres consumidores perdieron su aspecto hace trece
+versiones, y nadie lo vio porque el defecto no rompe nada: sólo dibuja otra cosa.
+
+**La píldora pasa a `kapi-filterpill`** (`--sm`, `--primary`, `--danger`, `--warning`, `--success`,
+`__count`). Se renombró ella y no la base por dos razones: el componente ya tenía su espacio de
+nombres en el contenedor `kapi-filterchips` (plural, **intacto**), y la base la usan tres lugares
+contra uno.
+
+**Qué hacer al actualizar.** Si estilabas `.kapi-filterchip` esperando la píldora de
+`KapiFilterChips`, cambiá el selector a `.kapi-filterpill`. Si la usabas a mano para que algo se
+viera como un control de filtro, no toques nada: vuelve a verse como siempre debió.
+
+**Y entra una guarda para que no se repita.** `src/styles/cssOwnership.test.ts` falla cuando dos
+archivos declaran la **base** de la misma clase. El filo importa: en esta librería que dos archivos
+declaren la misma clase es el patrón documentado —`kapi.css` tiene la base de todos los componentes
+y cada CSS agrega encima—, y un test ingenuo reporta 131 clases y es inservible. Lo que está mal es
+que dos archivos fijen la misma **familia de propiedades de identidad** en posición de base
+incondicional: con ese criterio las 131 bajan a 1, que era el defecto real.
+
+### Agregado: `KapiEventCalendar`, el calendario de lo que ocurre EN los días
+
+```tsx
+<KapiEventCalendar view="month" events={EVENTOS} onEventClick={abrir} />
+```
+
+Había `KapiCalendar`, que sirve para **elegir** o mirar una fecha. No había con qué dibujar lo que
+pasa en los días, que es lo que un sistema de gestión necesita y lo único que obligaba a cargar
+FullCalendar entero por una sola pantalla. Tres vistas: mes, lista y año.
+
+**`end` es INCLUSIVO, y es la decisión que más se nota desde afuera.** La convención de la mayoría
+de las librerías de calendario es que el fin sea exclusivo, y el precio lo paga cada llamador: el
+código que motivó esto hacía `end.setDate(end.getDate() + 1)` y después `setUTCHours(23,59,59,999)`
+sobre las dos puntas, con un comentario en mayúsculas explicando el ritual. Un evento que «va del 3
+al 5» ocupa el 3, el 4 y el 5; pedirle al llamador que escriba 6 es trasladarle un detalle de
+implementación.
+
+### Agregado: `label` e `icon` en los dos pickers de fecha
+
+```tsx
+<KapiDateRangePicker label="Período" icon={<CalendarRange size={14} />} … />
+```
+
+`KapiDropdown` ya aceptaba `label` y dibujaba el rótulo dentro de su chip; `KapiDatePicker` y
+`KapiDateRangePicker` no tenían ninguna de las dos, así que **una fila de filtros que mezclara los
+tres no podía quedar alineada** sin que el consumidor se reimplementara el chip a mano. Eso es
+exactamente lo que hubo que hacer en una app real antes de este cambio.
+
+Con cualquiera de las dos props, el campo pasa a llevar **la misma clase** `kapi-filterchip` que el
+disparador del dropdown — no una copia de sus declaraciones. La fila queda alineada por
+construcción y no por un parecido que se desincroniza en el próximo cambio de token. El rótulo es
+un `<label htmlFor>` real, así que además etiqueta el campo —clic enfoca— y lo nombra cuando no hay
+`aria-label` ni `KapiField`.
+
+### Corregido: la cáscara y la tabla, cuatro cosas que el uso real destapó
+
+**El botón de reabrir el panel le pasaba el texto por debajo.** En celular el panel plegado dejaba
+un botón `position: fixed`, que sobre un contenedor que scrollea **no reserva lugar**: despeja la
+primera pantalla con el padding y después el texto le pasa por abajo. Medido a 390px: se comía 34px
+del principio de cada renglón que pasaba por esa franja, y una línea que decía «Ordenanza CS N°
+1/24» se leía «anza CS N° 1/24». Ahora vive dentro de la cabecera, que es un elemento del flujo y
+reserva su propio lugar.
+
+**El panel se pliega solo donde no entra.** Con rail y panel abiertos el contenido quedaba en 484px
+a 834 de ancho. Hay tres franjas y no dos: `mobile` (≤768) donde el panel es drawer, `narrow`
+(≤1024) donde se pliega a su riel, y ancho completo arriba.
+
+**La tabla avisa cuando sigue hacia la derecha.** `.kapi-tablewrap` scrollea en horizontal y no
+había ninguna señal: el gate de celular tampoco lo ve, porque mide que el **documento** no desborde
+y un contenedor con `overflow-x: auto` se traga el desborde por dentro. Se resuelve con
+`mask-image` sobre la caja, que queda anclada —un `::after` se iría con el contenido—.
+
+**La cabecera de la columna de acciones iba para un lado y sus botones para el otro.**
+`.kapi-actcol` declaraba un `text-align` que estaba **muerto** por especificidad: la base lleva
+elemento más clase y le gana a una clase sola. Las columnas normales se salvaban porque el
+componente les escribe el alineado inline; la de acciones es sintetizada y no lo tiene.
+
+### Agregado: hover, foco y estados de formulario entran a la regresión visual
+
+Las baselines fotografiaban cada ruta **en reposo**, así que de un design system entero **ningún**
+estado `:hover` y **ningún** anillo de foco estaban verificados por un solo píxel: 73 reglas
+`:hover` y 65 `:focus-visible` que no miraba nada. Ahora ocho familias de controles se fotografían
+con un recorte ajustado, en los dos temas, más los estados que ya están en el marcado —deshabilitado,
+error y correcto—, que son justo los tres que tienen que distinguirse entre sí.
+
 ### Cambio incompatible: las dos puntas de `KapiDateRangePicker` son independientes
 
 ```tsx
