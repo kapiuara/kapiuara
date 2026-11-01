@@ -3,42 +3,42 @@ import { KapiAutocomplete } from "../../src/components/inputs/KapiAutocomplete";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const CARRERAS = [
+const ESPECIALIDADES = [
   "Arquitectura",
-  "Contador Público",
-  "Derecho",
-  "Ingeniería en Informática",
-  "Ingeniería en Sistemas",
-  "Licenciatura en Administración",
-  "Licenciatura en Psicología",
-  "Medicina",
+  "Administración",
+  "Legales",
+  "Tecnología de la Información",
+  "Tecnología de Sistemas",
+  "Especialización en Administración",
+  "Especialización en Atención",
+  "Operaciones",
   "Odontología"
 ];
 
-type Alumno = { id: number; nombre: string; carrera: string };
-const ALUMNOS: Alumno[] = [
-  { id: 1, nombre: "Ana Pereira", carrera: "Arquitectura" },
-  { id: 2, nombre: "Andrés Silva", carrera: "Medicina" },
-  { id: 3, nombre: "Beatriz Núñez", carrera: "Derecho" },
-  { id: 4, nombre: "Bruno Acosta", carrera: "Ingeniería en Sistemas" },
-  { id: 5, nombre: "Camila Rodríguez", carrera: "Odontología" },
-  { id: 6, nombre: "Diego Fernández", carrera: "Contador Público" }
+type Participante = { id: number; nombre: string; especialidad: string };
+const PARTICIPANTES: Participante[] = [
+  { id: 1, nombre: "Ana Pereira", especialidad: "Arquitectura" },
+  { id: 2, nombre: "Andrés Silva", especialidad: "Operaciones" },
+  { id: 3, nombre: "Beatriz Núñez", especialidad: "Legales" },
+  { id: 4, nombre: "Bruno Acosta", especialidad: "Tecnología de Sistemas" },
+  { id: 5, nombre: "Camila Rodríguez", especialidad: "Odontología" },
+  { id: 6, nombre: "Diego Fernández", especialidad: "Administración" }
 ];
 
 /** Fake backend: resolves after ~600ms so the loading state is visible. */
-const buscarAlumnos = (query: string): Promise<Alumno[]> =>
+const buscarParticipantes = (query: string): Promise<Participante[]> =>
   new Promise((resolve) => {
     setTimeout(() => {
       const q = query.toLowerCase();
-      resolve(ALUMNOS.filter((a) => a.nombre.toLowerCase().includes(q)));
+      resolve(PARTICIPANTES.filter((a) => a.nombre.toLowerCase().includes(q)));
     }, 600);
   });
 
 export const AutocompleteDemo = () => {
-  const [carrera, setCarrera] = useState("");
+  const [especialidad, setEspecialidad] = useState("");
   const [elegida, setElegida] = useState<string | null>(null);
-  const [alumno, setAlumno] = useState("");
-  const [alumnoElegido, setAlumnoElegido] = useState<Alumno | null>(null);
+  const [participante, setParticipante] = useState("");
+  const [participanteElegido, setParticipanteElegido] = useState<Participante | null>(null);
 
   return (
     <DemoPage
@@ -47,15 +47,15 @@ export const AutocompleteDemo = () => {
     >
       <DemoCard title="Opciones locales (síncrono)">
         <KapiAutocomplete
-          label="Carrera"
-          placeholder="Escribí para buscar una carrera…"
+          label="Especialidad"
+          placeholder="Escribí para buscar una especialidad…"
           help="Usá las flechas para moverte, Enter para elegir y Esc para cerrar."
-          value={carrera}
+          value={especialidad}
           onChange={(text) => {
-            setCarrera(text);
+            setEspecialidad(text);
             setElegida(null);
           }}
-          options={CARRERAS}
+          options={ESPECIALIDADES}
           onSelect={setElegida}
         />
         <p className="kapi-pagehead__sub">
@@ -64,31 +64,31 @@ export const AutocompleteDemo = () => {
       </DemoCard>
 
       <DemoCard title="Carga asíncrona (con espera simulada)">
-        <KapiAutocomplete<Alumno>
-          label="Alumno"
-          placeholder="Buscar alumno por nombre…"
+        <KapiAutocomplete<Participante>
+          label="Participante"
+          placeholder="Buscar participante por nombre…"
           help="Las búsquedas esperan 250 ms desde la última tecla y tardan unos 600 ms en responder."
-          value={alumno}
+          value={participante}
           onChange={(text) => {
-            setAlumno(text);
-            setAlumnoElegido(null);
+            setParticipante(text);
+            setParticipanteElegido(null);
           }}
-          loadOptions={buscarAlumnos}
+          loadOptions={buscarParticipantes}
           getLabel={(a) => a.nombre}
           getKey={(a) => a.id}
           minChars={1}
-          onSelect={setAlumnoElegido}
+          onSelect={setParticipanteElegido}
           renderOption={(a) => (
             <>
               <div>{a.nombre}</div>
-              <div className="kapi-pagehead__sub">{a.carrera}</div>
+              <div className="kapi-pagehead__sub">{a.especialidad}</div>
             </>
           )}
         />
         <p className="kapi-pagehead__sub">
-          {alumnoElegido
-            ? `Elegiste: ${alumnoElegido.nombre} (${alumnoElegido.carrera})`
-            : "Todavía no elegiste ningún alumno."}
+          {participanteElegido
+            ? `Elegiste: ${participanteElegido.nombre} (${participanteElegido.especialidad})`
+            : "Todavía no elegiste ningún participante."}
         </p>
       </DemoCard>
     </DemoPage>

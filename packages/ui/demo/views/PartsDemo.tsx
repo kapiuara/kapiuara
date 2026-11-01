@@ -5,12 +5,12 @@ import "./charts-demo.css";
 
 /* Datos fijos: esta pantalla entra a la regresión visual. */
 
-const CARRERAS = [
-  "Ingeniería en Sistemas",
-  "Psicología",
-  "Derecho",
+const ESPECIALIDADES = [
+  "Tecnología de Sistemas",
+  "Atención",
+  "Legales",
   "Comunicación",
-  "Medicina",
+  "Operaciones",
   "Arquitectura"
 ];
 
@@ -38,8 +38,8 @@ export const PartsDemo = () => (
         se rotan, y una etiqueta rotada no se lee.
       </p>
       <KapiBarChart
-        title="Inscriptos por carrera"
-        categories={CARRERAS}
+        title="Inscriptos por especialidad"
+        categories={ESPECIALIDADES}
         series={INSCRIPTOS}
         horizontal
         sort="desc"
@@ -52,13 +52,7 @@ export const PartsDemo = () => (
         reparto de un vistazo; si además hay que comparar las partes entre sí, van las barras de arriba. Hasta
         seis partes: el resto se agrupa en «Otros», porque una cola que nadie va a leer sólo agrega colores.
       </p>
-      <KapiBarChart
-        title="Matrícula por modalidad"
-        categories={["2026"]}
-        series={PARTES}
-        stacked
-        horizontal
-      />
+      <KapiBarChart title="Cuota por modalidad" categories={["2026"]} series={PARTES} stacked horizontal />
     </DemoCard>
 
     <DemoCard title="El orden por defecto no se toca">

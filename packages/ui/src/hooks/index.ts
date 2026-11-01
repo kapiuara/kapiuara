@@ -37,7 +37,7 @@ export type {
 export { KAPI_ROOT_SELECTOR, resolveKapiRoot, useKapiRoot } from "./kapiRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
-export { SHELL_MOBILE_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";
+export { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";
 
 export { useWheelZoom } from "./useWheelZoom";
 export type { UseWheelZoomOptions } from "./useWheelZoom";

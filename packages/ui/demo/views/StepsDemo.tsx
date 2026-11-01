@@ -6,8 +6,8 @@ import { DemoPage } from "./DemoPage";
 type Estado = "iniciado" | "revision" | "firma" | "notificado" | "archivado";
 
 const CIRCUITO: KapiStep<Estado>[] = [
-  { id: "iniciado", label: "Iniciado", description: "Mesa de entradas · 03/10" },
-  { id: "revision", label: "En revisión", description: "Secretaría Académica" },
+  { id: "iniciado", label: "Iniciado", description: "Evaluación de entradas · 03/10" },
+  { id: "revision", label: "En revisión", description: "Secretaría General" },
   { id: "firma", label: "A la firma", description: "Decanato" },
   { id: "notificado", label: "Notificado" },
   { id: "archivado", label: "Archivado" }

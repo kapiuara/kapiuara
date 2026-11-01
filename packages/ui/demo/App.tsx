@@ -22,7 +22,7 @@ import { useTramitesAvisos } from "./views/screens/tramites/avisos";
 
 const DEMO_USER = {
   name: "Nicolás A.",
-  email: "nicolas@ucu.edu.ar",
+  email: "nicolas@example.com",
   role: "Administrador",
   initials: "NA"
 };

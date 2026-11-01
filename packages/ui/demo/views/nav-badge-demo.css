@@ -1,0 +1,82 @@
+/* Andamiaje de la vista: un ítem de lista y un ícono de rail, lo mínimo para que el badge se vea
+   donde de verdad vive. No usa clases de la librería a propósito —no son componentes públicos—
+   así que lo que se mira en la pantalla es el badge, no el envase. */
+
+.nbd-note {
+  margin: 0 0 var(--kapi-space-7);
+  max-width: 68ch;
+  line-height: 1.6;
+}
+
+.nbd-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--kapi-space-10);
+  align-items: flex-start;
+}
+
+.nbd-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-2);
+  min-width: 260px;
+  flex: 1 1 260px;
+}
+
+.nbd-item {
+  display: flex;
+  align-items: center;
+  gap: var(--kapi-space-5);
+  padding: var(--kapi-space-5) var(--kapi-space-6);
+  border-radius: var(--kapi-radius-md);
+  background: var(--kapi-surface);
+  color: var(--kapi-ink-2);
+  font-weight: 700;
+  font-size: var(--kapi-fs-base);
+}
+
+.nbd-item__icon {
+  display: flex;
+  flex: none;
+  color: var(--kapi-muted);
+}
+
+/* El label se come el espacio sobrante, así el badge queda contra el borde derecho: es la
+   posición en la que `placement="inline"` está pensado para leerse. */
+.nbd-item__label {
+  flex: 1;
+  min-width: 0;
+}
+
+.nbd-tiles {
+  display: flex;
+  gap: var(--kapi-space-8);
+  flex: none;
+}
+
+.nbd-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--kapi-space-3);
+}
+
+/* `position: relative` para que el badge de esquina tenga contra qué anclarse: así lo hace el
+   rail de verdad. */
+.nbd-tile__box {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--kapi-radius-lg);
+  background: var(--kapi-surface);
+  color: var(--kapi-ink-2);
+}
+
+.nbd-tile__label {
+  font-size: var(--kapi-fs-3xs);
+  font-weight: 700;
+  color: var(--kapi-muted);
+}

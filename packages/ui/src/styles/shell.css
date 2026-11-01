@@ -238,9 +238,18 @@
       visibility: visible;
     }
 
+    /* Ya no se reservan 58px arriba. Ese hueco existía para despejar el botón flotante de
+       reabrir el panel, que ahora va DENTRO del flujo —lo dibuja la cabecera de la página si la
+       hay, si no la cáscara— y por lo tanto se reserva su propio lugar. Reservarlo acá además
+       gastaba el hueco en TODA página, tuviera panel o no. Ver `reopenBus.ts`. */
     .kapi-content {
-      padding: 58px var(--kapi-space-7) var(--kapi-space-8);
+      padding: var(--kapi-space-8) var(--kapi-space-7);
       gap: var(--kapi-space-6);
+    }
+    /* En el flujo y pegado al borde izquierdo del contenido, donde estaba flotando. */
+    .kapi-content__reopen {
+      align-self: flex-start;
+      flex: none;
     }
     .kapi-title {
       font-size: var(--kapi-fs-3xl);
@@ -248,8 +257,10 @@
   }
 
   @media (max-width: 480px) {
+    /* Mismo motivo que arriba: los 58px de arriba eran el hueco del botón flotante. A 390px esta
+       regla es la que manda, así que sin tocarla el hueco seguía ahí. */
     .kapi-content {
-      padding: 58px var(--kapi-space-6) var(--kapi-space-7);
+      padding: var(--kapi-space-7) var(--kapi-space-6);
     }
     .kapi-ctxmenu {
       max-width: calc(100vw - 16px);

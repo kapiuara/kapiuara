@@ -41,22 +41,22 @@ const rowsWithRole = (rol: string) => PERSONAS.filter((p) => p.roles.some((r) =>
 describe("Personas · listado (demo, DOM)", () => {
   beforeEach(() => ctx.go.mockClear());
 
-  it("arranca en Alumnos, con skeleton mientras carga", async () => {
+  it("arranca en Participantes, con skeleton mientras carga", async () => {
     mountList();
     expect(screen.getByLabelText("Cargando personas")).toBeInTheDocument();
     expect(await screen.findByRole("table", {}, LOAD)).toBeInTheDocument();
     expect(screen.queryByLabelText("Cargando personas")).toBeNull();
     const group = screen.getByRole("radiogroup", { name: "Perspectiva" });
-    expect(within(group).getByRole("radio", { name: /Alumnos/ })).toBeChecked();
-    expect(screen.getByText(`${rowsWithRole("Alumno").length} personas`)).toBeInTheDocument();
+    expect(within(group).getByRole("radio", { name: /Participantes/ })).toBeChecked();
+    expect(screen.getByText(`${rowsWithRole("Participante").length} personas`)).toBeInTheDocument();
   });
 
   it("los contadores: cuatro cifras no se agrupan (4760, no 4.760)", async () => {
     mountList();
     await screen.findByRole("table", {}, LOAD);
     const group = screen.getByRole("radiogroup", { name: "Perspectiva" });
-    expect(PERSPECTIVAS.find((x) => x.id === "alumnos")!.total).toBe(4760);
-    expect(within(group).getByRole("radio", { name: /^Alumnos\s*4760$/ })).toBeInTheDocument();
+    expect(PERSPECTIVAS.find((x) => x.id === "participantes")!.total).toBe(4760);
+    expect(within(group).getByRole("radio", { name: /^Participantes\s*4760$/ })).toBeInTheDocument();
     expect(within(group).getByRole("radio", { name: /^Agentes\s*210$/ })).toBeInTheDocument();
     expect(within(group).getByRole("radio", { name: /^Campus\s*32$/ })).toBeInTheDocument();
     expect(within(group).queryByText("4.760")).toBeNull();
@@ -68,7 +68,7 @@ describe("Personas · listado (demo, DOM)", () => {
     const agentes = rowsWithRole("Agente");
     await user.click(screen.getByRole("radio", { name: /Agentes/ }));
     expect(screen.getByRole("radio", { name: /Agentes/ })).toBeChecked();
-    expect(screen.getByRole("radio", { name: /Alumnos/ })).not.toBeChecked();
+    expect(screen.getByRole("radio", { name: /Participantes/ })).not.toBeChecked();
     expect(screen.getByText(`${agentes.length} personas`)).toBeInTheDocument();
     const table = screen.getByRole("table");
     expect(within(table).getByText("Nicolás Fontana")).toBeInTheDocument();
@@ -91,7 +91,7 @@ describe("Personas · listado (demo, DOM)", () => {
   it("elegir una persona navega a su detalle", async () => {
     const { user } = mountList();
     await screen.findByRole("table", {}, LOAD);
-    const first = PERSONAS.filter((p) => p.roles.some((r) => r.label === "Alumno"))[0]!;
+    const first = PERSONAS.filter((p) => p.roles.some((r) => r.label === "Participante"))[0]!;
     const row = within(screen.getByRole("table")).getByText(first.nombre).closest("tr") as HTMLElement;
     await user.click(within(row).getByRole("button", { name: "Ver" }));
     expect(ctx.go).toHaveBeenCalledWith("pantallas", "persona", first.id);

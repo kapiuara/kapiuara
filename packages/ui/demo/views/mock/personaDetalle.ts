@@ -1,24 +1,24 @@
 import type { Persona, PersonaDetalle } from "./types";
 
-/** Plantilla de detalle (adaptada de ucugestionfront/views/v2/mock/carrera.json). */
+/** Plantilla de detalle (adaptada de ucugestionfront/views/v2/mock/especialidad.json). */
 const slug = (nombre: string): string =>
   nombre.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, ".");
 
 /** Arma el detalle de una persona combinando sus datos del listado con la plantilla. */
 export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
   persona,
-  email: `${slug(persona.nombre)}@ucu.edu.ar`,
+  email: `${slug(persona.nombre)}@example.com`,
   ciudad: persona.sede,
-  legajo: persona.id.slice(-5),
+  expediente: persona.id.slice(-5),
   plan: "Plan 2019",
   avance: 64,
   aprobadas: 28,
   pendientes: 3,
   promedio: "7,8",
   vencimiento: { concepto: "Cuota octubre", importe: "$ 8.400", fecha: "10/10" },
-  carreras: [
+  especialidades: [
     {
-      nombre: persona.carrera === "—" ? "Sin carrera asignada" : persona.carrera,
+      nombre: persona.especialidad === "—" ? "Sin especialidad asignada" : persona.especialidad,
       plan: "Plan 2019",
       sede: persona.sede,
       estado: persona.estado.label,
@@ -39,7 +39,7 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
       : [])
   ],
   materiasEnCurso: [
-    { nombre: "Derecho Comercial", detalle: "Com. A · Lun 18:00 · Dr. Sosa" },
+    { nombre: "Legales Comercial", detalle: "Com. A · Lun 18:00 · Dr. Sosa" },
     { nombre: "Estadística", detalle: "Com. B · Mié 20:00 · Lic. Rodó" },
     { nombre: "Finanzas I", detalle: "Com. A · Vie 18:00 · Cra. Núñez" }
   ],
@@ -53,17 +53,17 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
     { materia: "Estadística", nota: "4", estado: "Recursa", tone: "danger" }
   ],
   ultimaActividad: [
-    "Inscripción a Derecho Comercial · 02/10",
-    "Examen Microeconomía aprobado · 20/09",
+    "Inscripción a Legales Comercial · 02/10",
+    "Evaluación Microeconomía aprobado · 20/09",
     "Pago de cuota septiembre · 05/09",
     "Actualizó plan de pagos · 28/08"
   ],
   cursado: [
     {
       id: "dc",
-      materia: "Derecho Comercial",
+      materia: "Legales Comercial",
       anio: "3º año · Anual",
-      comision: "Com. A",
+      seccion: "Com. A",
       horario: "Lun 18:00",
       estado: "Activa",
       tone: "success"
@@ -72,7 +72,7 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
       id: "es",
       materia: "Estadística",
       anio: "2º año · 2º cuat.",
-      comision: "Com. B",
+      seccion: "Com. B",
       horario: "Mié 20:00",
       estado: "Activa",
       tone: "success"
@@ -81,22 +81,22 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
       id: "f1",
       materia: "Finanzas I",
       anio: "3º año · Anual",
-      comision: "Com. A",
+      seccion: "Com. A",
       horario: "Vie 18:00",
-      estado: "Pendiente acta",
+      estado: "Pendiente planilla",
       tone: "warning"
     },
     {
       id: "co",
       materia: "Costos",
       anio: "3º año · 2º cuat.",
-      comision: "Com. A",
+      seccion: "Com. A",
       horario: "Mar 20:00",
       estado: "Activa",
       tone: "success"
     }
   ],
-  mesas: [
+  evaluaciones: [
     {
       id: "m-micro",
       materia: "Microeconomía",
@@ -176,7 +176,7 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
     { doc: "Partida de nacimiento", estado: "Observado", tone: "danger", fecha: "05/03/2026" }
   ],
   historial: [
-    { fecha: "02/10/2026", texto: "Inscripción a Derecho Comercial (Com. A)", tone: "primary" },
+    { fecha: "02/10/2026", texto: "Inscripción a Legales Comercial (Com. A)", tone: "primary" },
     { fecha: "20/09/2026", texto: "Aprobó Microeconomía · nota 7", tone: "success" },
     { fecha: "05/09/2026", texto: "Pago de cuota septiembre · $ 8.400", tone: "info" },
     { fecha: "28/08/2026", texto: "Recursa Estadística · nota 4", tone: "danger" },
@@ -189,8 +189,8 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
       anio: "1º año",
       materias: [
         { nombre: "Introducción a la Contabilidad", estado: "Aprobada", tone: "success" },
-        { nombre: "Matemática I", estado: "Aprobada", tone: "success" },
-        { nombre: "Derecho I", estado: "Aprobada", tone: "success" }
+        { nombre: "Fundamentos I", estado: "Aprobada", tone: "success" },
+        { nombre: "Legales I", estado: "Aprobada", tone: "success" }
       ]
     },
     {
@@ -204,7 +204,7 @@ export const getPersonaDetalle = (persona: Persona): PersonaDetalle => ({
     {
       anio: "3º año",
       materias: [
-        { nombre: "Derecho Comercial", estado: "En curso", tone: "info" },
+        { nombre: "Legales Comercial", estado: "En curso", tone: "info" },
         { nombre: "Finanzas I", estado: "En curso", tone: "info" },
         { nombre: "Costos", estado: "Pendiente", tone: "muted" },
         { nombre: "Auditoría", estado: "Bloqueada", tone: "warning" }

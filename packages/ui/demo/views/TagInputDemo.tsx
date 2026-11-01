@@ -7,7 +7,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const validateEmail = (text: string) => (EMAIL.test(text) ? null : `«${text}» no es un correo válido`);
 
 export const TagInputDemo = () => {
-  const [emails, setEmails] = useState<string[]>(["ana@ucu.edu.ar"]);
+  const [emails, setEmails] = useState<string[]>(["ana@example.com"]);
   const [codes, setCodes] = useState<string[]>([]);
   const [sent, setSent] = useState<string[] | null>(null);
 
@@ -35,7 +35,7 @@ export const TagInputDemo = () => {
               value={emails}
               onChange={setEmails}
               validate={validateEmail}
-              placeholder="nombre@ucu.edu.ar"
+              placeholder="nombre@example.com"
             />
           </KapiField>
           <div style={{ marginTop: 12 }}>

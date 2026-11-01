@@ -2,15 +2,11 @@
   "name": "@kapiuara/ui",
   "version": "0.10.0",
   "license": "UNLICENSED",
+  "author": "Nicolás Arquiel",
   "publishConfig": {
     "access": "public"
   },
   "description": "Design system (React 19 + TS), publicado como @kapiuara/ui.",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kapiuara/kapiuara.git",
-    "directory": "packages/ui"
-  },
   "type": "module",
   "sideEffects": [
     "**/*.css"

@@ -25,6 +25,7 @@ import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from
 import { ChartsDemo } from "./views/ChartsDemo";
 import { HeatmapDemo } from "./views/HeatmapDemo";
 import { PartsDemo } from "./views/PartsDemo";
+import { EventCalendarDemo } from "./views/EventCalendarDemo";
 import { LineChartDemo } from "./views/LineChartDemo";
 import { DataDemo } from "./views/DataDemo";
 import { PersonasCardDemo } from "./views/PersonasCardDemo";
@@ -62,6 +63,7 @@ import { RecentDemo } from "./views/RecentDemo";
 import { OffcanvasResizeDemo } from "./views/OffcanvasResizeDemo";
 import { GrowDemo } from "./views/GrowDemo";
 import { AnnotationDemo } from "./views/AnnotationDemo";
+import { NavBadgeDemo } from "./views/NavBadgeDemo";
 import { ResponsiveDemo } from "./views/ResponsiveDemo";
 import { CollapsingHeaderDemo } from "./views/CollapsingHeaderDemo";
 import { RightPanelDemo } from "./views/RightPanelDemo";
@@ -129,7 +131,8 @@ export const CATALOG: CatalogGroup[] = [
       { id: "graficos", label: "Gráficos: barras", render: () => <ChartsDemo /> },
       { id: "graficos-lineas", label: "Gráficos: líneas", render: () => <LineChartDemo /> },
       { id: "graficos-mapa", label: "Gráficos: mapa de calor", render: () => <HeatmapDemo /> },
-      { id: "graficos-partes", label: "Gráficos: partes de un total", render: () => <PartsDemo /> }
+      { id: "graficos-partes", label: "Gráficos: partes de un total", render: () => <PartsDemo /> },
+      { id: "calendario-eventos", label: "Calendario de eventos", render: () => <EventCalendarDemo /> }
     ]
   },
   {
@@ -195,6 +198,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "stat-timeline", label: "Stat y timeline", render: () => <DisplayDemo /> },
       { id: "descripcion-tag", label: "Descripción y tags", render: () => <DescriptionTagDemo /> },
       { id: "termino-anotado", label: "Término anotado", render: () => <AnnotationDemo /> },
+      { id: "nav-badge", label: "Badge de navegación", render: () => <NavBadgeDemo /> },
       { id: "adjuntos-comentarios", label: "Adjuntos y comentarios", render: () => <FilesCommentsDemo /> }
     ]
   },
@@ -237,13 +241,13 @@ export const CATALOG: CatalogGroup[] = [
       { id: "tramites-inicio", label: "Trámites · mi trabajo" },
       { id: "tramites", label: "Trámites · listado" },
       { id: "tramite", label: "Trámites · detalle" },
-      { id: "docente", label: "Docente · mi panel" },
-      { id: "acta", label: "Acta de examen" },
-      { id: "inscripcion", label: "Inscripción · aspirante" },
+      { id: "responsable", label: "Responsable · mi panel" },
+      { id: "planilla", label: "Planilla de asistencia" },
+      { id: "inscripcion", label: "Inscripción · solicitante" },
       { id: "chat", label: "Chat · mensajería" },
-      { id: "digesto-inicio", label: "Digesto · portada" },
-      { id: "digesto", label: "Digesto · buscador" },
-      { id: "norma", label: "Digesto · norma" }
+      { id: "compendio-inicio", label: "Compendio · portada" },
+      { id: "compendio", label: "Compendio · buscador" },
+      { id: "politica", label: "Compendio · política" }
     ]
   }
 ];

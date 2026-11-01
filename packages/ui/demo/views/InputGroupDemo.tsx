@@ -11,7 +11,7 @@ import { DemoPage } from "./DemoPage";
 const COLUMNAS: KapiSelectOption[] = [
   { value: "all", label: "Todas" },
   { value: "nombre", label: "Nombre" },
-  { value: "carrera", label: "Carrera" },
+  { value: "especialidad", label: "Especialidad" },
   { value: "dni", label: "DNI" }
 ];
 const MONEDAS: KapiSelectOption[] = [
@@ -36,8 +36,8 @@ export const InputGroupDemo = () => {
         <div className="demo-ig">
           <KapiInput
             type="search"
-            aria-label="Buscar alumno"
-            placeholder="Buscar alumno…"
+            aria-label="Buscar participante"
+            placeholder="Buscar participante…"
             startIcon={<Search />}
             clearable
             value={busqueda}
@@ -95,12 +95,12 @@ export const InputGroupDemo = () => {
                 <Link2 aria-hidden="true" />
                 https://
               </KapiInputGroup.Addon>
-              <KapiInput placeholder="ucu.edu.ar" />
+              <KapiInput placeholder="example.com" />
             </KapiInputGroup>
           </KapiField>
           <KapiField label="Enlace para compartir">
             <KapiInputGroup>
-              <KapiInput readOnly value="https://kapi.ucu.edu.ar/i/9f2k" />
+              <KapiInput readOnly value="https://kapi.example.com/i/9f2k" />
               <KapiButton
                 icon={<Copy size={15} />}
                 onClick={() => {

@@ -11,9 +11,16 @@ import { DemoCard } from "./DemoCard";
 import { formatIsoDay } from "./isoDate";
 import { DemoPage } from "./DemoPage";
 
-type Tramite = { id: number; alumno: string; tipo: string; estado: string; fecha: string; urgente: boolean };
+type Tramite = {
+  id: number;
+  participante: string;
+  tipo: string;
+  estado: string;
+  fecha: string;
+  urgente: boolean;
+};
 
-const TIPOS = ["Equivalencia", "Constancia", "Reválida", "Baja", "Cambio de carrera"];
+const TIPOS = ["Equivalencia", "Constancia", "Reválida", "Baja", "Cambio de especialidad"];
 const ESTADOS = ["Pendiente", "En revisión", "Aprobado", "Rechazado"];
 const NOMBRES = [
   "Ana Pérez",
@@ -27,7 +34,7 @@ const NOMBRES = [
 
 const ROWS: Tramite[] = Array.from({ length: 28 }, (_, i) => ({
   id: i + 1,
-  alumno: NOMBRES[i % NOMBRES.length] ?? "",
+  participante: NOMBRES[i % NOMBRES.length] ?? "",
   tipo: TIPOS[i % TIPOS.length] ?? "",
   estado: ESTADOS[(i * 3) % ESTADOS.length] ?? "",
   fecha: `2026-${String(1 + (i % 10)).padStart(2, "0")}-${String(1 + ((i * 7) % 28)).padStart(2, "0")}`,
@@ -36,7 +43,7 @@ const ROWS: Tramite[] = Array.from({ length: 28 }, (_, i) => ({
 
 const COLUMNS: KapiTableColumn<Tramite>[] = [
   { key: "id", label: "N°", width: 70 },
-  { key: "alumno", label: "Alumno", flex: true, minWidth: 160 },
+  { key: "participante", label: "Participante", flex: true, minWidth: 160 },
   { key: "tipo", label: "Tipo", width: 170 },
   { key: "estado", label: "Estado", width: 130 },
   // El dato es ISO porque es contra lo que filtran y ordenan las facetas; a la vista va `dd/mm/aaaa`.
@@ -65,14 +72,14 @@ const countBy = (key: keyof Tramite, value: string) => ROWS.filter((r) => r[key]
 
 /** Búsqueda facetada manejando una tabla desde la pantalla (la barra no sabe de tablas). */
 const CARRERAS_REMOTAS = [
-  { value: "inf", label: "Ingeniería en Informática" },
-  { value: "civ", label: "Ingeniería Civil" },
-  { value: "psi", label: "Licenciatura en Psicología" },
-  { value: "der", label: "Abogacía" },
-  { value: "con", label: "Contador Público" }
+  { value: "inf", label: "Tecnología de la Información" },
+  { value: "civ", label: "Tecnología Civil" },
+  { value: "psi", label: "Especialización en Atención" },
+  { value: "der", label: "Cumplimiento" },
+  { value: "con", label: "Administración" }
 ];
 
-type Condicion = { campo: "alumno" | "fecha"; operador: KapiFacetOperator; valor: string };
+type Condicion = { campo: "participante" | "fecha"; operador: KapiFacetOperator; valor: string };
 
 /** Un registro cumple la condición según su comparación (sólo las que usa el demo). */
 const cumple = (r: Tramite, c: Condicion): boolean => {
@@ -89,11 +96,11 @@ type Consulta = { id: number; asunto: string; solicitante: string };
 
 const CONSULTAS: Consulta[] = [
   { id: 1, asunto: "Beca de excelencia", solicitante: "Ana Pérez" },
-  { id: 2, asunto: "Constancia de alumno regular", solicitante: "Bruno Díaz" },
+  { id: 2, asunto: "Constancia de participante regular", solicitante: "Bruno Díaz" },
   { id: 3, asunto: "Equivalencia de materias", solicitante: "Carla Gómez" },
   { id: 4, asunto: "Beca de movilidad", solicitante: "Diego Ruiz" },
-  { id: 5, asunto: "Baja de carrera", solicitante: "Ana Pérez" },
-  { id: 6, asunto: "Constancia de examen", solicitante: "Elena Suárez" }
+  { id: 5, asunto: "Baja de especialidad", solicitante: "Ana Pérez" },
+  { id: 6, asunto: "Constancia de evaluación", solicitante: "Elena Suárez" }
 ];
 
 const CONSULTAS_COLUMNS: KapiTableColumn<Consulta>[] = [
@@ -181,12 +188,12 @@ export const FacetedSearchDemo = () => {
     setCondiciones((prev) => [...prev, { campo, operador, valor }]);
   const FACETAS_OPERADORES: KapiFacet[] = [
     {
-      key: "alumno",
-      label: "Alumno",
+      key: "participante",
+      label: "Participante",
       kind: "list",
       options: NOMBRES.map((n) => ({ value: n, label: n })),
       operators: ["contains", "startsWith"],
-      apply: (v, op) => agregar("alumno", v, op)
+      apply: (v, op) => agregar("participante", v, op)
     },
     {
       key: "fecha",
@@ -198,7 +205,7 @@ export const FacetedSearchDemo = () => {
   ];
   const chipsOperadores: KapiFacetChip[] = condiciones.map((c, i) => ({
     key: `${c.campo}:${c.operador}:${c.valor}`,
-    label: c.campo === "alumno" ? "Alumno" : "Fecha",
+    label: c.campo === "participante" ? "Participante" : "Fecha",
     operator: c.operador,
     // La faceta emite ISO y el filtro sigue comparando contra ISO (`c.valor`); sólo el chip lo formatea.
     value: c.campo === "fecha" ? formatIsoDay(c.valor) : c.valor,
@@ -239,8 +246,8 @@ export const FacetedSearchDemo = () => {
   const FACETAS_REMOTAS = useMemo(
     () => [
       {
-        key: "carrera",
-        label: "Carrera",
+        key: "especialidad",
+        label: "Especialidad",
         kind: "list" as const,
         loadOptions: async (query: string, { signal }: { signal: AbortSignal }) => {
           // Un servidor de mentira: demora y filtra él, como haría el de verdad.
@@ -251,7 +258,8 @@ export const FacetedSearchDemo = () => {
         },
         apply: (value: string) => {
           const op = CARRERAS_REMOTAS.find((c) => c.value === value);
-          if (op) setRemotos((prev) => [...prev, { key: "carrera", label: "Carrera", value: op.label }]);
+          if (op)
+            setRemotos((prev) => [...prev, { key: "especialidad", label: "Especialidad", value: op.label }]);
         }
       },
       {
@@ -285,8 +293,8 @@ export const FacetedSearchDemo = () => {
       <DemoCard title="Elegir cómo comparar (operators)">
         <p className="demo-doc">
           Una faceta con <code>operators</code> pregunta la comparación antes del valor y se la pasa a{" "}
-          <code>apply(value, operator)</code>; el chip la dice. Probá <strong>Alumno</strong> (contiene o
-          empieza con) y <strong>Fecha</strong> (mayor o menor que). Backspace con el campo vacío suelta
+          <code>apply(value, operator)</code>; el chip la dice. Probá <strong>Participante</strong> (contiene
+          o empieza con) y <strong>Fecha</strong> (mayor o menor que). Backspace con el campo vacío suelta
           primero la comparación y después la faceta. Sin <code>operators</code> nada cambia.
         </p>
         <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)", gap: 12 }}>
@@ -324,13 +332,13 @@ export const FacetedSearchDemo = () => {
         <p className="demo-doc">
           Una faceta con cientos de valores no se manda entera al navegador: <code>loadOptions</code> los pide
           según lo tipeado, con espera tras la última tecla. El pedido anterior se aborta, y una respuesta que
-          llega tarde no pisa a la nueva. Elegí <strong>Carrera</strong> y escribí;
+          llega tarde no pisa a la nueva. Elegí <strong>Especialidad</strong> y escribí;
           <strong> Servicio caído</strong> muestra qué pasa cuando la carga falla.
         </p>
         <KapiFacetedSearch
           facets={FACETAS_REMOTAS}
-          // `value` hace que el chip diga faceta Y valor: con sólo `label`, dos carreras elegidas dan dos
-          // chips idénticos que dicen "Carrera". La key lleva el valor por el mismo motivo: `key` sola se
+          // `value` hace que el chip diga faceta Y valor: con sólo `label`, dos especialidades elegidas dan dos
+          // chips idénticos que dicen "Especialidad". La key lleva el valor por el mismo motivo: `key` sola se
           // repite entre chips de la misma faceta.
           chips={remotos.map((c) => ({
             key: `${c.key}:${c.value}`,

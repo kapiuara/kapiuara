@@ -35,20 +35,20 @@ import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
-const CARRERAS: KapiSelectOption[] = [
+const ESPECIALIDADES: KapiSelectOption[] = [
   { value: "arq", label: "Arquitectura" },
-  { value: "med", label: "Medicina" },
-  { value: "inf", label: "Ingeniería en Informática" },
-  { value: "der", label: "Derecho" }
+  { value: "med", label: "Operaciones" },
+  { value: "inf", label: "Tecnología de la Información" },
+  { value: "der", label: "Legales" }
 ];
 
-type CarreraData = { sub: string };
-const CARRERAS_RICAS: KapiSelectOption<CarreraData>[] = [
-  { value: "cont", label: "Contador Público", data: { sub: "Plan 2019 · Salto · Activo" } },
+type EspecialidadData = { sub: string };
+const CARRERAS_RICAS: KapiSelectOption<EspecialidadData>[] = [
+  { value: "cont", label: "Administración", data: { sub: "Plan 2019 · Salto · Activo" } },
   { value: "admin", label: "Lic. en Administración", data: { sub: "Plan 2021 · Salto · Activo" } },
-  { value: "sist", label: "Ing. en Sistemas", data: { sub: "Plan 2020 · Montevideo · Egresado" } }
+  { value: "sist", label: "Tec. de Sistemas", data: { sub: "Plan 2020 · Montevideo · Finalizado" } }
 ];
-const renderCarrera = (o: KapiSelectOption<CarreraData>) => (
+const renderEspecialidad = (o: KapiSelectOption<EspecialidadData>) => (
   <div className="kapi-optrich">
     <span className="kapi-optrich__ico">
       <GraduationCap size={17} strokeWidth={1.9} />
@@ -100,7 +100,7 @@ const PLANES = [
 
 const BOX_OPTS = [
   { id: "mat", nombre: "Inscripción a materias", sub: "Primer cuatrimestre" },
-  { id: "exa", nombre: "Inscripción a exámenes", sub: "Mesa de diciembre" },
+  { id: "exa", nombre: "Inscripción a evaluaciones", sub: "Evaluación de diciembre" },
   { id: "bec", nombre: "Solicitud de beca", sub: "Requiere documentación" }
 ];
 
@@ -137,7 +137,7 @@ const TABS: KapiTabItem[] = [
 export const InputsDemo = () => {
   const [tab, setTab] = useState("texto");
   const [email, setEmail] = useState("40.91");
-  const [carrera, setCarrera] = useState<string | null>(null);
+  const [especialidad, setEspecialidad] = useState<string | null>(null);
   const [multi, setMulti] = useState<string[]>([]);
   const [fecha, setFecha] = useState<Date | null>(null);
   const [hora, setHora] = useState<Date | null>(null);
@@ -152,7 +152,7 @@ export const InputsDemo = () => {
   const [cuit, setCuit] = useState("");
   const [cuitOk, setCuitOk] = useState(false);
   const [monto, setMonto] = useState<number | null>(1234.56);
-  const [radio, setRadio] = useState<"alumno" | "agente">("alumno");
+  const [radio, setRadio] = useState<"participante" | "agente">("participante");
   const [notif, setNotif] = useState(true);
   const [box, setBox] = useState<string[]>(["mat"]);
   const [plan, setPlan] = useState("mensual");
@@ -220,7 +220,7 @@ export const InputsDemo = () => {
                 <KapiInput
                   size="sm"
                   type="search"
-                  aria-label="Buscar alumno (chico)"
+                  aria-label="Buscar participante (chico)"
                   placeholder="Buscar…"
                   startIcon={<Search />}
                   clearable
@@ -232,7 +232,7 @@ export const InputsDemo = () => {
                 <span className="kapi-sizes__tag">md</span>
                 <KapiInput
                   type="search"
-                  aria-label="Buscar alumno"
+                  aria-label="Buscar participante"
                   placeholder="Buscar…"
                   startIcon={<Search />}
                   clearable
@@ -245,7 +245,7 @@ export const InputsDemo = () => {
                 <KapiInput
                   size="lg"
                   type="search"
-                  aria-label="Buscar alumno (grande)"
+                  aria-label="Buscar participante (grande)"
                   placeholder="Buscar…"
                   startIcon={<Search />}
                   clearable
@@ -270,7 +270,7 @@ export const InputsDemo = () => {
                 label="Email institucional"
                 endIcon={<Mail />}
                 status="err"
-                help="Tiene que terminar en @ucu.edu.ar"
+                help="Tiene que terminar en @example.com"
                 defaultValue="marcos@gmail"
               />
               <KapiInput label="Deshabilitado" prefix="$" disabled value="2000" readOnly />
@@ -280,7 +280,7 @@ export const InputsDemo = () => {
             <div className="kapi-gal__row kapi-gal__row--top">
               <KapiInput
                 label="Correcto"
-                defaultValue="marcos.diaz@ucu.edu.ar"
+                defaultValue="marcos.diaz@example.com"
                 status="ok"
                 help="Email válido"
               />
@@ -365,8 +365,18 @@ export const InputsDemo = () => {
         <>
           <DemoCard title="Selects">
             <div className="kapi-gal__sub">KapiField envolviendo un control propio</div>
-            <KapiField label="Carrera" required help="Se usa para armar el plan" className="kapi-field--sel">
-              <KapiSelect options={CARRERAS} value={carrera} onChange={setCarrera} clearable />
+            <KapiField
+              label="Especialidad"
+              required
+              help="Se usa para armar el plan"
+              className="kapi-field--sel"
+            >
+              <KapiSelect
+                options={ESPECIALIDADES}
+                value={especialidad}
+                onChange={setEspecialidad}
+                clearable
+              />
             </KapiField>
 
             <div className="kapi-gal__sub">Select · tamaños y múltiple</div>
@@ -374,33 +384,33 @@ export const InputsDemo = () => {
               <div className="kapi-sizes__row">
                 <span className="kapi-sizes__tag">sm</span>
                 <div className="kapi-sizes__sel">
-                  <KapiSelect size="sm" options={CARRERAS} />
+                  <KapiSelect size="sm" options={ESPECIALIDADES} />
                 </div>
               </div>
               <div className="kapi-sizes__row">
                 <span className="kapi-sizes__tag">md</span>
                 <div className="kapi-sizes__sel">
-                  <KapiSelect options={CARRERAS} />
+                  <KapiSelect options={ESPECIALIDADES} />
                 </div>
               </div>
               <div className="kapi-sizes__row">
                 <span className="kapi-sizes__tag">lg</span>
                 <div className="kapi-sizes__sel">
-                  <KapiSelect size="lg" options={CARRERAS} />
+                  <KapiSelect size="lg" options={ESPECIALIDADES} />
                 </div>
               </div>
             </div>
-            <KapiField label="Varias carreras" className="kapi-field--sel">
-              <KapiSelect multiple options={CARRERAS} value={multi} onChange={setMulti} />
+            <KapiField label="Varias especialidades" className="kapi-field--sel">
+              <KapiSelect multiple options={ESPECIALIDADES} value={multi} onChange={setMulti} />
             </KapiField>
 
             <div className="kapi-gal__sub">Select con ítems ricos (ícono, título y sub-label)</div>
-            <KapiField label="Carrera" className="kapi-field--sel">
-              <KapiSelect<CarreraData>
+            <KapiField label="Especialidad" className="kapi-field--sel">
+              <KapiSelect<EspecialidadData>
                 options={CARRERAS_RICAS}
                 value={rica}
                 onChange={setRica}
-                renderOption={renderCarrera}
+                renderOption={renderEspecialidad}
                 searchable={false}
               />
             </KapiField>
@@ -524,9 +534,9 @@ export const InputsDemo = () => {
             <div className="kapi-gal__row">
               <KapiRadio
                 name="rol"
-                label="Alumno"
-                checked={radio === "alumno"}
-                onChange={() => setRadio("alumno")}
+                label="Participante"
+                checked={radio === "participante"}
+                onChange={() => setRadio("participante")}
               />
               <KapiRadio
                 name="rol"

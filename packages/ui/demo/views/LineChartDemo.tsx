@@ -12,9 +12,9 @@ const UNA: KapiLineChartSeries[] = [
 ];
 
 const TRES: KapiLineChartSeries[] = [
-  { id: "ing", label: "Ingeniería", values: [320, 345, 410, 395, 460, 505] },
-  { id: "psi", label: "Psicología", values: [280, 300, 290, 340, 355, 370] },
-  { id: "der", label: "Derecho", values: [210, 195, 230, 260, 245, 280] }
+  { id: "ing", label: "Tecnología", values: [320, 345, 410, 395, 460, 505] },
+  { id: "psi", label: "Atención", values: [280, 300, 290, 340, 355, 370] },
+  { id: "der", label: "Legales", values: [210, 195, 230, 260, 245, 280] }
 ];
 
 const CORTA: KapiLineChartSeries[] = [{ id: "uno", label: "Un solo dato", values: [42] }];
@@ -53,7 +53,7 @@ export const LineChartDemo = () => (
           tone="danger"
         />
         <KapiStat
-          label="Promedio de carrera"
+          label="Promedio de especialidad"
           value="7,4"
           note={<KapiSparkline values={[7.1, 7.3, 7.2, 7.4, 7.4, 7.4]} slot={3} />}
         />
@@ -65,7 +65,7 @@ export const LineChartDemo = () => (
         El nombre va escrito donde termina cada línea, que es donde aterriza el ojo: así se sabe cuál es cuál
         sin ir y volver a la leyenda a comparar colores.
       </p>
-      <KapiLineChart title="Inscriptos por carrera" categories={MESES} series={TRES} />
+      <KapiLineChart title="Inscriptos por especialidad" categories={MESES} series={TRES} />
     </DemoCard>
 
     <DemoCard title="Un solo punto">
@@ -81,7 +81,12 @@ export const LineChartDemo = () => (
         Igual que en las barras, la tabla no es un extra: es lo que hace legible el gráfico cuando el color no
         alcanza, y es lo que recorre un lector de pantalla.
       </p>
-      <KapiLineChart title="Inscriptos por carrera" categories={MESES} series={TRES} defaultView="table" />
+      <KapiLineChart
+        title="Inscriptos por especialidad"
+        categories={MESES}
+        series={TRES}
+        defaultView="table"
+      />
     </DemoCard>
   </DemoPage>
 );
