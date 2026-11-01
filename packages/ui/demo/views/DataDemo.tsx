@@ -13,11 +13,11 @@ import { KapiCluster } from "../../src/components/layout/KapiCluster";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 import { DemoPage } from "./DemoPage";
 
-type Alumno = {
+type Participante = {
   id: number;
-  legajo: string;
+  expediente: string;
   nombre: string;
-  carrera: string;
+  especialidad: string;
   ingreso: string;
   promedio: number | null;
   nota: string;
@@ -27,7 +27,7 @@ type Alumno = {
    re-renderiza y que, al cambiar el rango, sólo se renderizan las filas que entran. */
 const cellRenders = { count: 0 };
 
-const CARRERAS = ["Medicina", "Arquitectura", "Derecho", "Ingeniería", "Psicología"];
+const ESPECIALIDADES = ["Operaciones", "Arquitectura", "Legales", "Tecnología", "Atención"];
 const NOMBRES = [
   "Ana Pérez",
   "Bruno Díaz",
@@ -39,21 +39,21 @@ const NOMBRES = [
   "Hugo Paz"
 ];
 
-const makeRows = (n: number): Alumno[] =>
+const makeRows = (n: number): Participante[] =>
   Array.from({ length: n }, (_, i) => ({
     id: i + 1,
-    legajo: `A${String(1000 + i)}`,
+    expediente: `A${String(1000 + i)}`,
     nombre: `${NOMBRES[i % NOMBRES.length] ?? ""} ${i + 1}`,
-    carrera: CARRERAS[i % CARRERAS.length] ?? "",
+    especialidad: ESPECIALIDADES[i % ESPECIALIDADES.length] ?? "",
     ingreso: `${2018 + (i % 8)}-0${1 + (i % 9)}-15`,
     promedio: i % 11 === 0 ? null : Math.round((5 + ((i * 37) % 50) / 10) * 10) / 10,
     nota: ""
   }));
 
-const BASE: KapiTableColumn<Alumno>[] = [
-  { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true },
+const BASE: KapiTableColumn<Participante>[] = [
+  { key: "expediente", label: "Expediente", width: 110, sticky: true, copyable: true },
   { key: "nombre", label: "Nombre", width: 200, sticky: true },
-  { key: "carrera", label: "Carrera" },
+  { key: "especialidad", label: "Especialidad" },
   { key: "ingreso", label: "Ingreso" },
   {
     key: "promedio",
@@ -173,8 +173,8 @@ export const DataDemo = () => {
   const [renderCount, setRenderCount] = useState<number | null>(null);
   const [pickedSome, setPickedSome] = useState<number[]>([]);
 
-  const rowMenu = (r: Alumno): KapiMenuItem[] => [
-    { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.legajo}`) },
+  const rowMenu = (r: Participante): KapiMenuItem[] => [
+    { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.expediente}`) },
     { label: "Editar", icon: <Pencil size={15} /> },
     { sep: true },
     { label: "Eliminar", icon: <Trash2 size={15} />, danger: true }
@@ -184,20 +184,23 @@ export const DataDemo = () => {
     { label: "Refrescar" }
   ];
 
-  const full: KapiTableColumn<Alumno>[] = BASE.map((c) =>
-    c.key === "carrera" ? { ...c, flex: true, copyable: true } : c
+  const full: KapiTableColumn<Participante>[] = BASE.map((c) =>
+    c.key === "especialidad" ? { ...c, flex: true, copyable: true } : c
   );
-  // Todas las pestañas parten de BASE con la MISMA config sticky (legajo/nombre clavadas): cambiar de
+  // Todas las pestañas parten de BASE con la MISMA config sticky (expediente/nombre clavadas): cambiar de
   // pestaña no reordena ni reflowea las columnas. Sticky convive bien con las filas expandibles.
-  const sortable = useMemo<KapiTableColumn<Alumno>[]>(() => BASE.map((c) => ({ ...c, sortable: true })), []);
-  const counted = useMemo<KapiTableColumn<Alumno>[]>(
+  const sortable = useMemo<KapiTableColumn<Participante>[]>(
+    () => BASE.map((c) => ({ ...c, sortable: true })),
+    []
+  );
+  const counted = useMemo<KapiTableColumn<Participante>[]>(
     () =>
       BASE.map((c) => ({
         ...c,
         sortable: true,
-        render: (r: Alumno) => {
+        render: (r: Participante) => {
           cellRenders.count += 1;
-          return c.render ? c.render(r) : (r[c.key as keyof Alumno] as ReactNode);
+          return c.render ? c.render(r) : (r[c.key as keyof Participante] as ReactNode);
         }
       })),
     []
@@ -205,7 +208,7 @@ export const DataDemo = () => {
   /* El valor vive en `notes`, fuera de la fila: es lo que hace que un input funcione también en la
      tabla virtual, donde la fila se desmonta al salir del rango visible. Una sola definición, usada
      por la pestaña "Editables" y por la virtual. */
-  const noteColumn = useMemo<KapiTableColumn<Alumno>>(
+  const noteColumn = useMemo<KapiTableColumn<Participante>>(
     () => ({
       key: "nota",
       label: "Observación",
@@ -224,18 +227,21 @@ export const DataDemo = () => {
   );
   /* Memoizadas: en la tabla virtual una identidad nueva de columnas por render volvería a dibujar
      las celdas visibles sin que haya cambiado nada. Depende de `notes` porque la celda lo muestra. */
-  const editable = useMemo<KapiTableColumn<Alumno>[]>(() => [...BASE.slice(0, 3), noteColumn], [noteColumn]);
+  const editable = useMemo<KapiTableColumn<Participante>[]>(
+    () => [...BASE.slice(0, 3), noteColumn],
+    [noteColumn]
+  );
 
   /* Simula la página que devolvería el servidor. Paginado del lado del cliente con los mismos helpers que usa la tabla: ordenar y recortar. */
   const sortedBig = useMemo(() => sortRowsByColumn(big, sortable, sort), [big, sortable, sort]);
   const pageRows = paginateRows(sortedBig, page, pageSize);
-  const detail = (r: Alumno) => (
+  const detail = (r: Participante) => (
     <KapiTable
       columns={DETAIL}
       rows={[
         { id: 1, materia: "Cálculo I", estado: "Aprobada", nota: 8 },
         { id: 2, materia: "Álgebra", estado: "Cursando", nota: null },
-        { id: 3, materia: `Taller (${r.carrera})`, estado: "Aprobada", nota: 7 }
+        { id: 3, materia: `Taller (${r.especialidad})`, estado: "Aprobada", nota: 7 }
       ]}
       maxHeight={200}
     />
@@ -259,8 +265,8 @@ export const DataDemo = () => {
           actions={(r) => (
             <button
               type="button"
-              aria-label={`Copiar ${r.legajo}`}
-              onClick={() => setCopied(`acción ${r.legajo}`)}
+              aria-label={`Copiar ${r.expediente}`}
+              onClick={() => setCopied(`acción ${r.expediente}`)}
             >
               <Copy size={15} />
             </button>
@@ -368,7 +374,7 @@ export const DataDemo = () => {
             setSort(s);
             setPage(1);
           }}
-          exportCsv={{ fileName: "alumnos.csv", rows: () => sortedBig }}
+          exportCsv={{ fileName: "participantes.csv", rows: () => sortedBig }}
           pagination={{
             page,
             pageSize,
@@ -399,7 +405,13 @@ export const DataDemo = () => {
           loading={loading}
           loadingRows={5}
         />
-        <KapiTable card columns={BASE} rows={[]} maxHeight={200} emptyMessage="No hay alumnos para mostrar" />
+        <KapiTable
+          card
+          columns={BASE}
+          rows={[]}
+          maxHeight={200}
+          emptyMessage="No hay participantes para mostrar"
+        />
       </>
     ),
     lockrows: (

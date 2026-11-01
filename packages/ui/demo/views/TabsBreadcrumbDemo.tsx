@@ -62,7 +62,7 @@ export const TabsBreadcrumbDemo = () => {
           items={[
             { label: "Personas", onClick: () => setLast("Personas") },
             { label: "Ana Pérez", onClick: () => setLast("Ana Pérez") },
-            { label: "Medicina" }
+            { label: "Operaciones" }
           ]}
         />
         <KapiBreadcrumb

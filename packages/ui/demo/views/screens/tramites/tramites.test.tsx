@@ -66,7 +66,7 @@ describe("Trámites (demo, DOM)", () => {
     expect(await screen.findByRole("radiogroup", { name: "Tipo de trámite" })).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: /Siguiente/ }));
     expect(screen.getByRole("alert")).toHaveTextContent("Elige un tipo");
-    await user.click(screen.getByRole("radio", { name: /Licencia de Docente/ }));
+    await user.click(screen.getByRole("radio", { name: /Licencia de Responsable/ }));
     await user.click(screen.getByRole("button", { name: /Siguiente/ }));
     expect(screen.getByText(/Tipo de licencia/)).toBeInTheDocument();
   });
@@ -97,16 +97,16 @@ describe("Trámites (demo, DOM)", () => {
 
   it("alta completa de un certificado", async () => {
     const { user } = mount("tramites", "nuevo");
-    await user.click(await screen.findByRole("radio", { name: /Certificado de Alumno Regular/ }));
+    await user.click(await screen.findByRole("radio", { name: /Certificado de Participante Regular/ }));
     await user.click(screen.getByRole("button", { name: /Siguiente/ }));
-    await user.click(screen.getByRole("combobox", { name: /Alumno/ }));
+    await user.click(screen.getByRole("combobox", { name: /Participante/ }));
     await user.keyboard("Sosa");
     await user.click(await screen.findByRole("option", { name: /Sosa, Bautista/ }, { timeout: 3000 }));
     await user.click(screen.getByRole("combobox", { name: /Motivo/ }));
     await user.click(screen.getByRole("option", { name: "Beca" }));
     await user.click(screen.getByRole("button", { name: /Siguiente/ }));
     await user.click(screen.getByRole("combobox", { name: /Área de destino/ }));
-    await user.click(screen.getByRole("option", { name: "Bedelía" }));
+    await user.click(screen.getByRole("option", { name: "Administración" }));
     await user.click(screen.getByRole("button", { name: "Crear trámite" }));
     // El alta se queda en el listado; el toast de éxito ofrece abrir el trámite creado.
     const ver = await screen.findByRole("button", { name: "Ver trámite" }, { timeout: 3000 });

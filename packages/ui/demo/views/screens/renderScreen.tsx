@@ -4,18 +4,18 @@ import { getPersona, PERSONAS } from "../mock/personas";
 import { getPersonaDetalle } from "../mock/personaDetalle";
 import { PersonaDetailView } from "./PersonaDetailView";
 import { PersonasListView } from "./PersonasListView";
-import { ActaDemo } from "../ActaDemo";
-import { ActaPanel } from "./ActaPanel";
+import { PlanillaDemo } from "../PlanillaDemo";
+import { PlanillaPanel } from "./PlanillaPanel";
 import { InscripcionPanel } from "./InscripcionPanel";
 import { InscripcionView } from "./InscripcionView";
-import { DocentePanel } from "./DocentePanel";
-import { DocenteView } from "./DocenteView";
+import { ResponsablePanel } from "./ResponsablePanel";
+import { ResponsableView } from "./ResponsableView";
 import { PortalPanel } from "./PortalPanel";
 import { PortalView } from "./PortalView";
 import { DetailPanel, ListPanel } from "./ScreenPanels";
 import type { ScreenCtx } from "./screenCtx";
 import { renderChat } from "./chat";
-import { renderDigesto } from "./digesto";
+import { renderCompendio } from "./compendio";
 import { renderTramites } from "./tramites";
 
 export type ScreenRender = { panel: ReactNode; content: ReactNode; overlays: ReactNode };
@@ -26,8 +26,8 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
   if (section === "portal") {
     return { panel: <PortalPanel ctx={ctx} />, content: <PortalView ctx={ctx} />, overlays };
   }
-  if (section === "acta") {
-    return { panel: <ActaPanel ctx={ctx} />, content: <ActaDemo />, overlays };
+  if (section === "planilla") {
+    return { panel: <PlanillaPanel ctx={ctx} />, content: <PlanillaDemo />, overlays };
   }
   if (section === "inscripcion") {
     return {
@@ -36,15 +36,15 @@ export const renderScreen = (section: string, param: string, ctx: ScreenCtx): Sc
       overlays
     };
   }
-  if (section === "docente") {
-    return { panel: <DocentePanel ctx={ctx} />, content: <DocenteView ctx={ctx} />, overlays };
+  if (section === "responsable") {
+    return { panel: <ResponsablePanel ctx={ctx} />, content: <ResponsableView ctx={ctx} />, overlays };
   }
   const chat = renderChat(section, ctx);
   if (chat) return { ...chat, overlays };
   const tramites = renderTramites(section, param, ctx);
   if (tramites) return { ...tramites, overlays };
-  const digesto = renderDigesto(section, param, ctx);
-  if (digesto) return { ...digesto, overlays };
+  const compendio = renderCompendio(section, param, ctx);
+  if (compendio) return { ...compendio, overlays };
   if (section === "persona") {
     const persona = getPersona(param) ?? PERSONAS[0];
     if (persona) {

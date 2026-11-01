@@ -4,7 +4,7 @@ import { DemoPage } from "./DemoPage";
 
 type Person = { id: number; name: string; career: string; year: number };
 
-const CAREERS = ["Arquitectura", "Derecho", "Medicina", "Contador Público", "Psicología"];
+const CAREERS = ["Arquitectura", "Legales", "Operaciones", "Administración", "Atención"];
 const FIRST = ["Ana", "Bruno", "Carla", "Diego", "Elena", "Franco", "Gabriela", "Hugo", "Inés", "Joaquín"];
 const LAST = ["Pérez", "Silva", "Gómez", "Rodríguez", "Martínez", "López", "Díaz", "Sosa", "Romero", "Núñez"];
 
@@ -17,7 +17,7 @@ const ROWS: Person[] = Array.from({ length: 60 }, (_, i) => ({
 
 const COLUMNS: KapiTableColumn<Person>[] = [
   { key: "name", label: "Nombre", flex: true },
-  { key: "career", label: "Carrera", width: 180 },
+  { key: "career", label: "Especialidad", width: 180 },
   { key: "year", label: "Año", width: 80, align: "right" }
 ];
 
@@ -50,7 +50,7 @@ const useFrameHeight = () => {
     // Las webfonts cambian el alto del texto que está ARRIBA del marco, y con eso corren dónde
     // empieza: medido, `top` pasa de 300 a 308 cuando entra Nunito. El ResizeObserver no alcanza,
     // porque el scroller NO cambia de tamaño por eso, así que sin este remedición el marco queda
-    // con el alto que tenía antes de la fuente y entra una fila de más. Es la misma carrera que
+    // con el alto que tenía antes de la fuente y entra una fila de más. Es la misma especialidad que
     // `KapiPageHeader` resuelve igual.
     let vivo = true;
     void document.fonts?.ready.then(() => {

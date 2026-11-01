@@ -29,7 +29,7 @@ export const HeatmapDemo = () => (
         y su leyenda sería una barra continua que tampoco se lee. Con pasos, la leyenda son cuadritos con su
         rango y el ojo compara contra ella.
       </p>
-      <KapiHeatmap title="Aulas ocupadas" rows={DIAS} columns={FRANJAS} values={OCUPACION} />
+      <KapiHeatmap title="Salas ocupadas" rows={DIAS} columns={FRANJAS} values={OCUPACION} />
     </DemoCard>
 
     <DemoCard title="Sin dato no es cero">

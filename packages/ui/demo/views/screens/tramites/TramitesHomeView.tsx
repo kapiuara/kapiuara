@@ -139,7 +139,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
           <h1 className="kapi-title">Hola, Nicolás</h1>
           <p className="kapi-muted trm-sub">
             Tienes {grupos.toca.length} trámites esperando tu acción y {grupos.demorados.length} demorados en
-            la facultad.
+            la división.
           </p>
         </div>
         <div className="scr__actions">

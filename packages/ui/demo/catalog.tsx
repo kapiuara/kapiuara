@@ -239,13 +239,13 @@ export const CATALOG: CatalogGroup[] = [
       { id: "tramites-inicio", label: "Trámites · mi trabajo" },
       { id: "tramites", label: "Trámites · listado" },
       { id: "tramite", label: "Trámites · detalle" },
-      { id: "docente", label: "Docente · mi panel" },
-      { id: "acta", label: "Acta de examen" },
-      { id: "inscripcion", label: "Inscripción · aspirante" },
+      { id: "responsable", label: "Responsable · mi panel" },
+      { id: "planilla", label: "Planilla de asistencia" },
+      { id: "inscripcion", label: "Inscripción · solicitante" },
       { id: "chat", label: "Chat · mensajería" },
-      { id: "digesto-inicio", label: "Digesto · portada" },
-      { id: "digesto", label: "Digesto · buscador" },
-      { id: "norma", label: "Digesto · norma" }
+      { id: "compendio-inicio", label: "Compendio · portada" },
+      { id: "compendio", label: "Compendio · buscador" },
+      { id: "politica", label: "Compendio · política" }
     ]
   }
 ];

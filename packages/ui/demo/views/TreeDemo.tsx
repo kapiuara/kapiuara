@@ -7,31 +7,31 @@ import { DemoPage } from "./DemoPage";
 const UNITS: KapiTreeNode[] = [
   {
     id: "rectorado",
-    label: "Rectorado",
+    label: "Gerencia",
     children: [
-      { id: "sec-academica", label: "Secretaría Académica" },
+      { id: "sec-academica", label: "Secretaría General" },
       { id: "sec-extension", label: "Secretaría de Extensión" },
       { id: "sec-hacienda", label: "Secretaría de Hacienda", disabled: true }
     ]
   },
   {
-    id: "facultades",
-    label: "Facultades",
+    id: "divisiones",
+    label: "Divisiones",
     children: [
       {
         id: "ingenieria",
-        label: "Ingeniería",
+        label: "Tecnología",
         children: [
-          { id: "ing-sistemas", label: "Ingeniería en Sistemas" },
-          { id: "ing-civil", label: "Ingeniería Civil" }
+          { id: "ing-sistemas", label: "Tecnología de Sistemas" },
+          { id: "ing-civil", label: "Tecnología Civil" }
         ]
       },
       {
         id: "economicas",
         label: "Ciencias Económicas",
         children: [
-          { id: "contador", label: "Contador Público" },
-          { id: "administracion", label: "Licenciatura en Administración" }
+          { id: "contador", label: "Administración" },
+          { id: "administracion", label: "Especialización en Administración" }
         ]
       },
       { id: "humanidades", label: "Humanidades" }
@@ -85,14 +85,14 @@ export const TreeDemo = () => {
   return (
     <DemoPage
       title="Árbol"
-      subtitle="KapiTree: jerarquías (unidades, carreras) con teclado completo, selección simple o múltiple y carga diferida."
+      subtitle="KapiTree: jerarquías (unidades, especialidades) con teclado completo, selección simple o múltiple y carga diferida."
     >
       <DemoCard title="Unidades (selección simple)">
         <div style={{ maxWidth: 420 }}>
           <KapiTree
             aria-label="Unidades académicas"
             nodes={UNITS}
-            defaultExpanded={["facultades", "ingenieria"]}
+            defaultExpanded={["divisiones", "ingenieria"]}
             selected={selected}
             onSelectedChange={setSelected}
             renderLabel={(node) => (
@@ -112,7 +112,7 @@ export const TreeDemo = () => {
       <DemoCard title="Selección múltiple">
         <div style={{ maxWidth: 420 }}>
           <KapiTree
-            aria-label="Carreras"
+            aria-label="Especialidades"
             nodes={UNITS}
             multiple
             selected={multi}

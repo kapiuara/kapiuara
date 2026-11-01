@@ -837,7 +837,7 @@ export function KapiTable<T, K extends keyof T = keyof T>({
    * contenedor con `overflow-x: auto` se traga el desborde por dentro, así que pasa en verde con
    * media tabla invisible. Medido a 390px en `pantallas/portal`: cuatro filas terminaban cortadas
    * a cuchillo en el píxel exacto del borde, con el último glifo partido al medio y sin puntos
-   * suspensivos. No hay forma de distinguir «Certificado de alumno regular» de «…re-inscripto».
+   * suspensivos. No hay forma de distinguir «Certificado de residencia» de «…de estudios».
    *
    * La sombra de columna fija (`is-sticky-last`) no sirve para esto: marca el límite entre lo
    * congelado y lo que scrollea, no el final del contenido, y está del lado izquierdo.

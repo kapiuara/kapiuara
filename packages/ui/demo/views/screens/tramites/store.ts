@@ -229,7 +229,7 @@ export const markNotificacion = (id: string) =>
 export const markAllNotificaciones = () =>
   setState({ notificaciones: state.notificaciones.map((n) => ({ ...n, read: true })) });
 
-const NUM_BASE: Record<TipoId, number> = { CERT: 900, EQUIV: 300, LIC: 200, ACTA: 100 };
+const NUM_BASE: Record<TipoId, number> = { CERT: 900, EQUIV: 300, LIC: 200, PLANILLA: 100 };
 
 export type NuevoTramiteInput = { tipo: TipoId; asunto: string; area: Area; datos: DatosTramite };
 

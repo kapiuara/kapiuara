@@ -48,13 +48,16 @@ describe("Chat (demo, DOM)", () => {
 
   it("abrir otra conversación cambia el hilo, quien escribe y limpia los no leídos", async () => {
     const { user } = mount();
-    await user.click(screen.getByRole("button", { name: /Mesa de entradas/ }));
-    expect(screen.getByRole("heading", { name: "Mesa de entradas" })).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /Evaluación de entradas/ }));
+    expect(screen.getByRole("heading", { name: "Evaluación de entradas" })).toBeInTheDocument();
     expect(screen.getByText("2 personas están escribiendo…")).toBeInTheDocument();
     expect(screen.queryByText("Lucía Fernández está escribiendo…")).toBeNull();
-    expect(screen.getByRole("button", { name: /Mesa de entradas/ })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("button", { name: /Evaluación de entradas/ })).toHaveAttribute(
+      "aria-current",
+      "page"
+    );
     // Abrir la conversación la marca como leída: desaparece el contador de la lista.
-    expect(screen.getByRole("button", { name: /Mesa de entradas/ })).not.toHaveTextContent("99+");
+    expect(screen.getByRole("button", { name: /Evaluación de entradas/ })).not.toHaveTextContent("99+");
   });
 
   it("una conversación sin nadie escribiendo no dibuja el indicador", async () => {

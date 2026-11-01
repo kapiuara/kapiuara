@@ -60,12 +60,12 @@ const HISTORIAL: KapiTimelineItem[] = [
   { text: "Cambio de plan de estudio", date: "15 feb 2026", tone: "info" },
   { text: "Arancel pendiente", date: "01 feb 2026", tone: "warning" },
   { text: "Baja de materia", date: "20 dic 2025", tone: "danger" },
-  { text: "Ingreso a la carrera", date: "01 mar 2025", tone: "muted" }
+  { text: "Ingreso a la especialidad", date: "01 mar 2025", tone: "muted" }
 ];
 
 /** PDF mínimo válido (una página con un texto); los offsets del xref se calculan acá. */
 const buildDemoPdf = (): Blob => {
-  const content = "BT /F1 18 Tf 40 100 Td (Constancia de alumno regular) Tj ET";
+  const content = "BT /F1 18 Tf 40 100 Td (Constancia de participante regular) Tj ET";
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -97,15 +97,15 @@ const DEMO_IMAGE = new Blob(
   ],
   { type: "image/svg+xml" }
 );
-const DEMO_CSV = new Blob(["legajo;nombre;nota\n1001;Ana Pérez;9\n1002;Bruno Díaz;7\n"], {
+const DEMO_CSV = new Blob(["expediente;nombre;nota\n1001;Ana Pérez;9\n1002;Bruno Díaz;7\n"], {
   type: "text/csv"
 });
 
-const ASUNTO = "Constancia de alumno regular con detalle de materias aprobadas y promedio histórico";
+const ASUNTO = "Constancia de participante regular con detalle de materias aprobadas y promedio histórico";
 
 const EXPEDIENTES = [
   { id: "EXP-4760", asunto: ASUNTO, estado: "En curso" },
-  { id: "EXP-4761", asunto: "Cambio de carrera", estado: "Nuevo" },
+  { id: "EXP-4761", asunto: "Cambio de especialidad", estado: "Nuevo" },
   {
     id: "EXP-4762",
     asunto: "Solicitud de prórroga para la entrega del trabajo final de grado, con aval del tutor",
@@ -136,7 +136,7 @@ export const DisplayDemo = () => {
         <>
           <DemoCard title="KapiStat">
             <div className="kapi-statgrid">
-              <KapiStat label="Matriculados" value="1.248" note="+4% vs. 2025" tone="success" />
+              <KapiStat label="Inscriptos" value="1.248" note="+4% vs. 2025" tone="success" />
               <KapiStat label="Pendientes" value="37" note="Requieren revisión" tone="warning" />
               <KapiStat label="Bajas" value="12" note="Último mes" tone="danger" />
               <KapiStat label="Sin nota" value="—" />

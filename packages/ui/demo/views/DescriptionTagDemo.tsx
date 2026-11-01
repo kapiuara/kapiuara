@@ -9,7 +9,7 @@ const TONES: KapiTagTone[] = ["neutral", "primary", "success", "info", "warning"
 const DATOS = [
   { label: "Nombre", value: "Ana Pérez" },
   { label: "Documento", value: "4.123.456-7" },
-  { label: "Carrera", value: "Licenciatura en Psicología" },
+  { label: "Especialidad", value: "Especialización en Atención" },
   { label: "Estado", value: "Activo" },
   { label: "Correo", value: "ana.perez@example.com" },
   { label: "Ingreso", value: "01 mar 2025" }
