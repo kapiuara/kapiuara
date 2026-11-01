@@ -3,13 +3,23 @@ import { activeChipIndex, chipAriaLabel, filterChipClasses, nextChipIndex } from
 
 describe("filterChipClasses", () => {
   it("usa neutral por defecto y marca el activo", () => {
-    expect(filterChipClasses({}, false)).toBe("kapi-filterchip kapi-filterchip--neutral");
-    expect(filterChipClasses({}, true)).toBe("kapi-filterchip kapi-filterchip--neutral is-on");
+    expect(filterChipClasses({}, false)).toBe("kapi-filterpill kapi-filterpill--neutral");
+    expect(filterChipClasses({}, true)).toBe("kapi-filterpill kapi-filterpill--neutral is-on");
   });
   it("agrega tono y tamaño sm", () => {
     expect(filterChipClasses({ tone: "danger" }, false, "sm")).toBe(
-      "kapi-filterchip kapi-filterchip--danger kapi-filterchip--sm"
+      "kapi-filterpill kapi-filterpill--danger kapi-filterpill--sm"
     );
+  });
+  it("no emite `kapi-filterchip`, que es la clase de OTRO componente", () => {
+    // `.kapi-filterchip` es el control de filtro de styles/kapi.css, y lo usan el disparador de
+    // KapiDropdown, los botones de la barra de KapiTable y el buscador de PersonasListView. La
+    // píldora la redeclaraba entera y le ganaba por orden del bundle, así que los tres se dibujaban
+    // como píldora transparente. Que no vuelva a declararla lo cuida src/styles/cssOwnership.test.ts;
+    // que no vuelva a EMITIRLA lo cuida esto.
+    const emitted = filterChipClasses({ tone: "success" }, true, "sm").split(" ");
+    expect(emitted).not.toContain("kapi-filterchip");
+    expect(emitted).toEqual(["kapi-filterpill", "kapi-filterpill--success", "kapi-filterpill--sm", "is-on"]);
   });
 });
 

@@ -1,11 +1,21 @@
-/* KapiFilterChips: fila de píldoras-filtro con contador opcional. */
+/* KapiFilterChips: fila de píldoras-filtro con contador opcional.
+   La píldora es `.kapi-filterpill`, NO `.kapi-filterchip`, y el nombre importa: esta regla
+   declaraba `.kapi-filterchip`, que ya era el control de filtro de styles/kapi.css (fondo de card,
+   borde de 1.5px, radio `ctl-sm`, peso 700). Misma especificidad, así que ganaba la última del
+   bundle —esta, 149.892 bytes más abajo en el dist de 0.10.0— y los tres consumidores de la base
+   (el disparador de KapiDropdown, los botones de la barra de KapiTable y el buscador de
+   demo/views/screens/PersonasListView.tsx) se dibujaban como píldora transparente. Se renombró la
+   píldora y no la base porque la base la usan tres lugares contra uno, y porque este componente ya
+   tenía su espacio de nombres en el contenedor `.kapi-filterchips` (plural, intacto).
+   El nombre sale del propio dominio: es una píldora-filtro. Que no vuelva a pasar lo cuida
+   src/styles/cssOwnership.test.ts. */
 .kapi .kapi-filterchips {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--kapi-space-3);
 }
-.kapi .kapi-filterchip {
+.kapi .kapi-filterpill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -24,42 +34,42 @@
     color var(--kapi-dur-fast) ease,
     border-color var(--kapi-dur-fast) ease;
 }
-.kapi .kapi-filterchip--sm {
+.kapi .kapi-filterpill--sm {
   padding: 3px var(--kapi-space-5);
   font-size: var(--kapi-fs-xs);
   gap: var(--kapi-space-3);
 }
-.kapi .kapi-filterchip:hover {
+.kapi .kapi-filterpill:hover {
   background: var(--kapi-surface);
   color: var(--kapi-ink);
 }
-.kapi .kapi-filterchip:focus-visible {
+.kapi .kapi-filterpill:focus-visible {
   outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;
 }
-.kapi .kapi-filterchip.is-on {
+.kapi .kapi-filterpill.is-on {
   background: var(--kapi-primary-soft);
   color: var(--kapi-primary-ink);
   border-color: var(--kapi-primary-border);
 }
-.kapi .kapi-filterchip.is-on.kapi-filterchip--success {
+.kapi .kapi-filterpill.is-on.kapi-filterpill--success {
   background: var(--kapi-success-bg);
   color: var(--kapi-success);
   border-color: var(--kapi-success);
 }
-.kapi .kapi-filterchip.is-on.kapi-filterchip--warning {
+.kapi .kapi-filterpill.is-on.kapi-filterpill--warning {
   background: var(--kapi-warning-bg);
   color: var(--kapi-warning);
   border-color: var(--kapi-warning);
 }
-.kapi .kapi-filterchip.is-on.kapi-filterchip--danger {
+.kapi .kapi-filterpill.is-on.kapi-filterpill--danger {
   background: var(--kapi-danger-bg);
   color: var(--kapi-danger);
   border-color: var(--kapi-danger);
 }
 
 /* Contador */
-.kapi .kapi-filterchip__count {
+.kapi .kapi-filterpill__count {
   font-size: var(--kapi-fs-2xs);
   font-weight: 800;
   min-width: 20px;
@@ -70,28 +80,28 @@
   color: var(--kapi-ink-3);
   font-variant-numeric: tabular-nums;
 }
-.kapi .kapi-filterchip--primary .kapi-filterchip__count {
+.kapi .kapi-filterpill--primary .kapi-filterpill__count {
   background: var(--kapi-primary-soft);
   color: var(--kapi-primary-ink);
 }
-.kapi .kapi-filterchip--success .kapi-filterchip__count {
+.kapi .kapi-filterpill--success .kapi-filterpill__count {
   background: var(--kapi-success-bg);
   color: var(--kapi-success);
 }
-.kapi .kapi-filterchip--warning .kapi-filterchip__count {
+.kapi .kapi-filterpill--warning .kapi-filterpill__count {
   background: var(--kapi-warning-bg);
   color: var(--kapi-warning);
 }
-.kapi .kapi-filterchip--danger .kapi-filterchip__count {
+.kapi .kapi-filterpill--danger .kapi-filterpill__count {
   background: var(--kapi-danger-bg);
   color: var(--kapi-danger);
 }
-.kapi .kapi-filterchip.is-on .kapi-filterchip__count {
+.kapi .kapi-filterpill.is-on .kapi-filterpill__count {
   background: var(--kapi-surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kapi .kapi-filterchip {
+  .kapi .kapi-filterpill {
     transition: none;
   }
 }
