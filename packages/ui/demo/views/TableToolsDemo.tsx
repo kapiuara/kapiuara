@@ -16,10 +16,10 @@ import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/Kapi
 
 type Persona = {
   id: number;
-  legajo: string;
+  expediente: string;
   nombre: string;
   documento: string;
-  carrera: string;
+  especialidad: string;
   sede: string;
   estado: string;
   ingreso: string;
@@ -37,19 +37,19 @@ const NOMBRES = [
   "Fede Luna",
   "Gala Vera"
 ];
-const CARRERAS = ["Medicina", "Arquitectura", "Derecho", "Ingeniería", "Psicología"];
+const ESPECIALIDADES = ["Operaciones", "Arquitectura", "Legales", "Tecnología", "Atención"];
 const SEDES = ["Montevideo", "Salto", "Maldonado"];
-const ESTADOS = ["Activo", "Preinscripto", "Egresado", "Libre"];
+const ESTADOS = ["Activo", "Preinscripto", "Finalizado", "Libre"];
 
 const makeRows = (n: number): Persona[] =>
   Array.from({ length: n }, (_, i) => {
     const nombre = `${NOMBRES[i % NOMBRES.length] ?? ""} ${i + 1}`;
     return {
       id: i + 1,
-      legajo: `A${1000 + i}`,
+      expediente: `A${1000 + i}`,
       nombre,
       documento: `${4000000 + i * 137}-${i % 10}`,
-      carrera: CARRERAS[i % CARRERAS.length] ?? "",
+      especialidad: ESPECIALIDADES[i % ESPECIALIDADES.length] ?? "",
       sede: SEDES[i % SEDES.length] ?? "",
       estado: ESTADOS[i % ESTADOS.length] ?? "",
       ingreso: `${2018 + (i % 8)}-0${1 + (i % 9)}-15`,
@@ -63,13 +63,19 @@ const makeRows = (n: number): Persona[] =>
    160px cuando la tabla no entra— envolvía en cinco renglones y estiraba la fila a 134px para
    mostrar una sola línea de texto. Peor: a 842px de ancho la columna queda FUERA DE CUADRO, así
    que se veían filas tres veces más altas de lo necesario sin nada visible que lo explicara. */
-const OBSERVACIONES = ["Pendiente de Bedelía", "Al día", "Falta analítico", "En revisión", "Legajo completo"];
+const OBSERVACIONES = [
+  "Pendiente de Administración",
+  "Al día",
+  "Falta analítico",
+  "En revisión",
+  "Expediente completo"
+];
 
 const COLUMNS: KapiTableColumn<Persona>[] = [
-  { key: "legajo", label: "Legajo", width: 110, sticky: true, copyable: true, hideable: false },
+  { key: "expediente", label: "Expediente", width: 110, sticky: true, copyable: true, hideable: false },
   { key: "nombre", label: "Nombre", width: 200, sticky: true, hideable: false, sortable: true },
   { key: "documento", label: "Documento", width: 140 },
-  { key: "carrera", label: "Carrera", width: 160, sortable: true },
+  { key: "especialidad", label: "Especialidad", width: 160, sortable: true },
   { key: "sede", label: "Sede", width: 130 },
   { key: "estado", label: "Estado", width: 130 },
   { key: "ingreso", label: "Ingreso", width: 120 },
@@ -79,9 +85,9 @@ const COLUMNS: KapiTableColumn<Persona>[] = [
 ];
 
 const SHORT_COLUMNS: KapiTableColumn<Persona>[] = [
-  { key: "legajo", label: "Legajo", width: 110, sticky: true, sortable: true },
+  { key: "expediente", label: "Expediente", width: 110, sticky: true, sortable: true },
   { key: "nombre", label: "Nombre", width: 180, sortable: true },
-  { key: "carrera", label: "Carrera", width: 150, sortable: true },
+  { key: "especialidad", label: "Especialidad", width: 150, sortable: true },
   { key: "sede", label: "Sede", width: 120 },
   {
     key: "estado",
@@ -147,7 +153,7 @@ export const TableToolsDemo = () => {
   return (
     <DemoPage
       title="Columnas: mostrar/ocultar y redimensionar"
-      subtitle="Armá una tabla con mucha información y dejá que cada persona elija qué ver. Legajo y Nombre no se pueden ocultar. Lo que elegís se guarda y vuelve tras recargar."
+      subtitle="Armá una tabla con mucha información y dejá que cada persona elija qué ver. Expediente y Nombre no se pueden ocultar. Lo que elegís se guarda y vuelve tras recargar."
     >
       <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
       {tab === "columnas" && (
@@ -213,8 +219,8 @@ export const TableToolsDemo = () => {
                 columns={SHORT_COLUMNS}
                 rows={rows}
                 filterable
-                labels={{ region: "Filtro de la tabla de alumnos" }}
-                exportCsv={{ fileName: "alumnos" }}
+                labels={{ region: "Filtro de la tabla de participantes" }}
+                exportCsv={{ fileName: "participantes" }}
                 mobileCards
                 selectable
                 renderSubComponent={(r) => <span>{r.observaciones}</span>}
@@ -240,7 +246,7 @@ export const TableToolsDemo = () => {
                   control, ya que el segmentado de al lado no tiene prop de label. El nombre accesible
                   queda en `aria-label`. */}
               <KapiTableFilter
-                aria-label="Buscar alumno"
+                aria-label="Buscar participante"
                 value={extFilter}
                 onChange={setExtFilter}
                 columns={SHORT_COLUMNS}

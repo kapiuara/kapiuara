@@ -31,12 +31,13 @@ const ITEMS_MULTI: KapiAccordionItem[] = [
   {
     id: "constancia",
     title: "Constancias y certificados",
-    content: "Las constancias de alumno regular se emiten en el momento; los analíticos tardan 72 horas."
+    content:
+      "Las constancias de participante regular se emiten en el momento; los analíticos tardan 72 horas."
   },
   {
     id: "equivalencias",
     title: "Equivalencias de otra institución",
-    content: "Presentá el programa sellado de cada materia. La comisión responde dentro del cuatrimestre."
+    content: "Presentá el programa sellado de cada materia. La sección responde dentro del cuatrimestre."
   }
 ];
 
@@ -54,7 +55,7 @@ const ITEMS_CONTROLLED: KapiAccordionItem[] = [
   {
     id: "soporte",
     title: "Contactar a soporte",
-    content: "Mesa de ayuda responde de lunes a viernes de 9 a 18; dejá tu número de trámite."
+    content: "Evaluación de ayuda responde de lunes a viernes de 9 a 18; dejá tu número de trámite."
   }
 ];
 

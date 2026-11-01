@@ -4,7 +4,7 @@ import { statClasses, statIconTone, type KapiStatTone } from "./statLogic";
 import "./display.css";
 
 export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
-  /** Rótulo en versalitas (ej. "Matriculados"). */
+  /** Rótulo en versalitas (ej. "Inscriptos"). */
   label: ReactNode;
   /** Valor principal, en grande (número, monto…). */
   value: ReactNode;

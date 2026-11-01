@@ -17,7 +17,7 @@ describe("TableSelectionDemo", () => {
     const c = within(card("Tabla con selección"));
     expect(c.getByText("0 seleccionadas")).toBeInTheDocument();
     await user.click(c.getByRole("button", { name: "Seleccionar por condición" }));
-    await user.click(screen.getByRole("menuitem", { name: /^Derecho \(\d+\)$/ }));
+    await user.click(screen.getByRole("menuitem", { name: /^Legales \(\d+\)$/ }));
     expect(c.getByText("3 seleccionadas")).toBeInTheDocument();
     expect(c.getByRole("checkbox", { name: "Seleccionar Bruno Silva" })).toBeChecked();
     expect(c.getByRole("checkbox", { name: "Seleccionar Ana Pérez" })).not.toBeChecked();

@@ -5,12 +5,8 @@
     "access": "public"
   },
   "license": "UNLICENSED",
+  "author": "Nicolás Arquiel",
   "description": "Fuente única de verdad de los design tokens --kapi-* (TS + CSS).",
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kapiuara/kapiuara.git",
-    "directory": "packages/tokens"
-  },
   "type": "module",
   "sideEffects": false,
   "main": "./dist/tokens.js",
