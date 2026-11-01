@@ -34,10 +34,10 @@ emite rangos completos o vacío: si se cierra con sólo el inicio elegido, vuelv
 Se impone en tres lugares: `KapiDateRangePicker.tsx:172` (`pickDay` sólo confirma con
 `isCompleteRange`), `dateRangeLogic.ts:69` (`parseRangeText` exige exactamente dos partes
 parseables) y el restaurado al cerrar.
-Alcance: una punta abierta es OPT-IN, para no cambiarle el comportamiento a quien ya lo usa.
-Criterio: con la opción encendida se pueden emitir los cuatro estados (sólo desde, sólo hasta,
-ambas, ninguna), por calendario y por teclado; con la opción apagada el comportamiento de hoy no
-cambia, afirmado por los tests que ya existen.
+Alcance (REVISADO, ver L13): las dos puntas son independientes SIEMPRE, sin prop. Exigir las dos
+es validación de la app.
+Criterio: los cuatro estados (sólo desde, sólo hasta, ambas, ninguna) se alcanzan por calendario y
+por teclado sin encender nada; cerrar con un borrador a medias sigue restaurando el último rango.
 
 ## Lo que NO entra
 
@@ -156,3 +156,38 @@ L12 — Lo de la API sigue pendiente y fuera de foco, y conviene no perderlo de 
 puede expresar «sólo desde», pero `reportes.service.ts` interpola siempre las dos puntas y
 `extraerPeriodos` sólo acumula si vienen las dos. Hasta que eso cambie, el filtro de período de los
 reportes no puede aprovechar `openEnded`.
+
+L13 — Corrección del usuario, verbatim (2026-11-01): «claro si eso lo quiero. el range de desde
+soalente o hasta asoalente o ambos es oqeu qneceisto en si y no repdende de uan vista sino qeu es
+algo que debe tener el compoetne». Y después: «hacel ode la mejor forma psoible ais queda esalcalbe
+buien oy estnadar».
+
+S3 se rehace: `openEnded` SALE y la punta abierta pasa a ser el comportamiento. Se pudo hacer limpio
+porque esa prop nunca se publicó —la última en npm es `0.10.0` y entró por #141, sin release—, así
+que sacarla no rompe a nadie. Lo que sí cambia para quien venga de `0.10.0` es el comportamiento por
+omisión, y va al CHANGELOG como incompatible.
+
+Tres razones, y la tercera es la que decidió:
+
+1. El tipo ya prometía cuatro estados. `KapiDateRange` siempre fue `{ from: Date | null; to: Date |
+null }`. Un componente que produce dos de los cuatro que declara obliga a cada consumidor a
+   escribir código defensivo para estados «imposibles».
+2. Lo que hacía para sostener esa promesa era el defecto, no la regla: descartaba en silencio la
+   fecha ya elegida. Detrás de un flag, ese comportamiento hostil quedaba de default.
+3. En esta librería los controles NO validan. Se verificó en `KapiField`: `required` pone el
+   asterisco y `aria-required`, `status="err"` pinta la ayuda y pone `aria-invalid`; ninguno de los
+   dos impide nada. La app decide. `KapiDateRangePicker` era el único control que imponía su regla
+   por la fuerza, y eso es lo que lo volvía la excepción.
+
+Lo que NO cambió, a propósito: cerrar con un borrador a medias sigue restaurando el último rango.
+Ahí la persona no dijo cuál punta dejaba abierta, y los dos botones del pie son los que dan ese
+significado.
+
+L14 — Evidencia. ROJO observado con 4 tests de lógica, uno por función (`formatRange`,
+`parseRangeText`, `maskRangeInput`, `pickRangeDay`). Apareció un QUINTO que no estaba previsto: un
+test original de `formatRange` afirmaba que una punta sola se dibuja SIN separador, indistinguible
+de un rango a medio llenar. Era comportamiento publicado y se cambió a conciencia, con el porqué
+escrito al lado.
+
+Verde: 264 archivos, 3006 tests. Son 3 MENOS que antes y es correcto: salieron los cuatro tests del
+camino apagado y entró uno nuevo. Ese camino ya no existe.
