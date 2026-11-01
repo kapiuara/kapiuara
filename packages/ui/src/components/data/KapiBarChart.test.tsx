@@ -41,7 +41,8 @@ describe("KapiBarChart", () => {
 
   it("pinta cada serie con su slot de la paleta, en orden y sin ciclar", () => {
     const { container } = render();
-    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
+    // El dato vive en la columna y lo hereda la barra: se mira donde se escribe.
+    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__slot");
     const slot = (el: HTMLElement) => el.style.getPropertyValue("--kapi-chart-slot");
     expect(slot(bars[0]!)).toBe("var(--kapi-series-1)");
     expect(slot(bars[1]!)).toBe("var(--kapi-series-2)");
@@ -51,7 +52,7 @@ describe("KapiBarChart", () => {
 
   it("da a cada barra el alto que le toca sobre el techo redondeado del eje", () => {
     const { container } = render({ series: [{ id: "a", label: "A", values: [50, 100] }] });
-    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
+    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__slot");
     // 100 con 4 pasos redondea el techo a 100, así que 50 es la mitad. El alto va como dato en
     // `--kapi-chart-y` y el CSS decide que eso sea un `height`.
     expect(bars[0]!.style.getPropertyValue("--kapi-chart-y")).toBe("50%");
@@ -106,7 +107,7 @@ describe("KapiBarChart", () => {
 
   it("completa con cero las categorías sin valor, en vez de correr las barras", () => {
     const { container } = render({ series: [{ id: "a", label: "A", values: [100] }] });
-    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__bar");
+    const bars = container.querySelectorAll<HTMLElement>(".kapi-barchart__slot");
     expect(bars).toHaveLength(3);
     expect(bars[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("0%");
   });
@@ -171,6 +172,56 @@ describe("KapiBarChart", () => {
         ".kapi-barchart__value"
       )
     ).toHaveLength(0);
+  });
+
+  it("apilado, el eje llega a la SUMA y no al mayor valor suelto", () => {
+    const dos = [
+      { id: "a", label: "A", values: [30] },
+      { id: "b", label: "B", values: [10] }
+    ];
+    const { container } = render({ categories: ["Una"], series: dos, stacked: true });
+    const slots = container.querySelectorAll<HTMLElement>(".kapi-barchart__slot");
+    // Techo redondeado de 40 con 4 pasos = 40, así que 30 es el 75% y 10 el 25%.
+    expect(slots[0]!.style.getPropertyValue("--kapi-chart-y")).toBe("75%");
+    expect(slots[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("25%");
+  });
+
+  it("apilado no escribe valores por defecto: una etiqueta por segmento se pisa", () => {
+    const dos = [
+      { id: "a", label: "A", values: [30] },
+      { id: "b", label: "B", values: [10] }
+    ];
+    expect(
+      render({ categories: ["Una"], series: dos, stacked: true }).container.querySelectorAll(
+        ".kapi-barchart__value"
+      )
+    ).toHaveLength(0);
+    // Pero se puede pedir.
+    expect(
+      render({
+        categories: ["Una"],
+        series: dos,
+        stacked: true,
+        values: "all"
+      }).container.querySelectorAll(".kapi-barchart__value")
+    ).toHaveLength(2);
+  });
+
+  it("apilado lo dice en el nombre del plot, que es lo que se lee sin ver", () => {
+    render({ stacked: true });
+    expect(screen.getByRole("img")).toHaveAccessibleName(/apiladas/);
+  });
+
+  it("el tooltip muestra el valor EXACTO, no el abreviado del eje", async () => {
+    // El eje y la etiqueta sobre la barra abrevian porque compiten por lugar; el tooltip muestra
+    // un número a la vez y no compite con nada, así que ahí va completo. Esta prueba existe
+    // porque la abreviatura ya se coló una vez al reescribir el componente.
+    const { user, container } = render({ series: [{ id: "a", label: "A", values: [1380] }] });
+    await user.hover(container.querySelector(".kapi-barchart__slot")!);
+    // La burbuja es un `popover`, que jsdom no abre: se mira el nodo, que sí está y lleva el texto.
+    const bubble = container.querySelector(".kapi-tip__bubble");
+    expect(bubble).toHaveTextContent("A · Marzo: 1380");
+    expect(bubble).not.toHaveTextContent("1,4 k");
   });
 
   it("acepta className e id como cualquier componente del sistema", () => {

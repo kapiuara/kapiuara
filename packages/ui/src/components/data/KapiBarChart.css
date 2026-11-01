@@ -115,6 +115,31 @@
      su disparador en un `<span class="kapi-tip">`, así que si la barra fuera hija directa del
      flex su `height: N%` resolvería contra ese span —alto automático— y se dibujaría de 2px.
      Dándole el alto a la columna, el porcentaje de la barra tiene contra qué resolver. */
+  /* Apilado: los segmentos se apilan dentro de la categoría. `column-reverse` deja el primero
+     abajo, que es el orden en el que se leen las series. */
+  .kapi-barchart__bars--stacked {
+    flex-direction: column-reverse;
+    justify-content: flex-start;
+    gap: 2px;
+  }
+  /* Apilado el alto va en la COLUMNA: el porcentaje del segmento tiene que resolver contra el
+     plot entero, no contra sí mismo. Es la misma variable que agrupado usa en la barra. */
+  .kapi-barchart__bars--stacked > .kapi-barchart__slot {
+    width: 100%;
+    max-width: 44px;
+    height: var(--kapi-chart-y);
+    flex: none;
+  }
+  .kapi-barchart__bars--stacked .kapi-barchart__bar {
+    height: 100%;
+  }
+  /* El redondeo va arriba de todo, no en cada segmento: la pila es UNA barra. */
+  .kapi-barchart__bars--stacked .kapi-barchart__bar {
+    border-radius: 0;
+  }
+  .kapi-barchart__bars--stacked > .kapi-barchart__slot:last-child .kapi-barchart__bar {
+    border-radius: 4px 4px 0 0;
+  }
   .kapi-barchart__slot {
     flex: 1;
     max-width: 44px;
@@ -128,7 +153,7 @@
   .kapi-barchart__bar {
     position: relative;
     /* El componente sólo dice cuánto y de qué serie; que eso sea un alto y un fondo se decide
-       acá. Cambiar la técnica (un `transform`, un gradiente) no toca el `.tsx`. */
+       acá. La variable se hereda de la columna, así que apilado la misma lectura va arriba. */
     height: var(--kapi-chart-y);
     background: var(--kapi-chart-slot);
     width: 100%;

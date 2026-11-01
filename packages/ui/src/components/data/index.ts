@@ -1,3 +1,7 @@
+export { KapiSparkline, DEFAULT_SPARKLINE_LABELS } from "./KapiSparkline";
+export type { KapiSparklineProps, KapiSparklineLabels } from "./KapiSparkline";
+export { sparklineTrend, sparklineMax, sparklineLabel } from "./sparklineLogic";
+export type { KapiSparklineTrend, KapiSparklineLabelParts } from "./sparklineLogic";
 export { KapiLineChart } from "./KapiLineChart";
 export type { KapiLineChartProps, KapiLineChartSeries } from "./KapiLineChart";
 export { linePoints, linePath, areaPath, lineEndpoint, svgY } from "./lineChartLogic";

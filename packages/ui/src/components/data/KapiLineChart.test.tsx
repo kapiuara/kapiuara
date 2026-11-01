@@ -113,6 +113,21 @@ describe("KapiLineChart", () => {
     warn.mockRestore();
   });
 
+  it("el tooltip muestra el valor EXACTO, no el abreviado del eje", async () => {
+    const { user, container } = renderKapi(
+      <KapiLineChart
+        title="Tendencia"
+        categories={["Marzo"]}
+        series={[{ id: "a", label: "A", values: [1380] }]}
+      />
+    );
+    await user.hover(container.querySelector(".kapi-linechart__dotwrap")!);
+    // La burbuja es un `popover`, que jsdom no abre: se mira el nodo, que sí está y lleva el texto.
+    const bubble = container.querySelector(".kapi-tip__bubble");
+    expect(bubble).toHaveTextContent("A · Marzo: 1380");
+    expect(bubble).not.toHaveTextContent("1,4 k");
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "tendencia" });
     expect(container.querySelector("#tendencia")).toHaveClass("kapi-linechart", "mio");

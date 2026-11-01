@@ -1,0 +1,42 @@
+/* Sparkline: línea de tendencia en miniatura. Sin ejes, sin leyenda y sin tabla — no es un
+   gráfico que se lee, es contexto al lado de un número que sí se lee. */
+.kapi {
+  .kapi-sparkline {
+    --kapi-sparkline-w: 72px;
+    --kapi-sparkline-h: 24px;
+    position: relative;
+    display: inline-block;
+    width: var(--kapi-sparkline-w);
+    height: var(--kapi-sparkline-h);
+    vertical-align: middle;
+    flex: none;
+  }
+  .kapi-sparkline__svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+    overflow: visible;
+  }
+  .kapi-sparkline__line {
+    fill: none;
+    stroke: var(--kapi-chart-slot);
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .kapi-sparkline__area {
+    fill: var(--kapi-chart-slot);
+    opacity: 0.16;
+  }
+  /* El último punto: dónde quedó la serie. Va en HTML porque adentro del SVG estirado sería un óvalo. */
+  .kapi-sparkline__last {
+    position: absolute;
+    left: var(--kapi-chart-x);
+    bottom: var(--kapi-chart-y);
+    width: 5px;
+    height: 5px;
+    margin: 0 0 -2.5px -2.5px;
+    border-radius: var(--kapi-radius-pill);
+    background: var(--kapi-chart-slot);
+  }
+}
