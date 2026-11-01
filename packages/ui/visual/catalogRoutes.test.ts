@@ -13,6 +13,18 @@ describe("readCatalogRoutes", () => {
     for (const key of Object.keys(READY_TEXT)) expect(routes).toContain(key);
   });
 
+  // `captureContent` nombra la pantalla N de una ruta `<tema>-<grupo>-<seccion>-pN.png`. Una
+  // sección que se llamara `tabla-p2` escribiría la MISMA baseline que la segunda pantalla de
+  // `tabla`, y la que perdiera la carrera quedaría comparándose contra la imagen de la otra: dos
+  // rutas en verde fotografiando una sola. Es barato prohibir el sufijo.
+  it("ninguna sección termina en -pN (chocaría con el nombre de una pantalla de otra ruta)", () => {
+    for (const g of CATALOG) {
+      for (const s of g.sections) {
+        expect(/-p\d+$/.test(s.id), `${g.id}/${s.id} termina en -pN`).toBe(false);
+      }
+    }
+  });
+
   it("no repite ids de grupo ni de sección dentro de un grupo (una taparía a la otra al fusionar grupos)", () => {
     const groups = CATALOG.map((g) => g.id);
     expect(new Set(groups).size).toBe(groups.length);
