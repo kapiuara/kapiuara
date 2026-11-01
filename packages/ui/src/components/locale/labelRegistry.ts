@@ -61,7 +61,8 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
  * Clave → tipo de los textos de cada componente. Es una `interface` a propósito: una app puede
  * sumar sus propias claves por module augmentation (`declare module "@kapiuara/ui" { interface
  * KapiLabelRegistry { … } }`) y usar `useLabels` en sus componentes.
- * `calendar` lo comparten `KapiDatePicker` y `KapiDateRangePicker` (este suma `pickStart`/`pickEnd`).
+ * `calendar` lo comparten `KapiDatePicker` y `KapiDateRangePicker` (este suma `pickStart`/`pickEnd`
+ * y, para los rangos de una sola punta, `openEnd`/`openStart`).
  * `link` lo comparten los enlaces con `newTab` (`KapiPanelGroup`, `KapiContextPanel`, `KapiRail`,
  * `KapiAccessCard`).
  * `canvasForm` y `unsavedGuard` solo se configuran desde el provider (sin prop `labels` propia).

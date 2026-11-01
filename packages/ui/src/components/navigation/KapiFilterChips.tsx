@@ -86,7 +86,7 @@ export function KapiFilterChips<Id extends string = string>({
         >
           <span>{it.label}</span>
           {it.count != null && (
-            <span className="kapi-filterchip__count" aria-hidden>
+            <span className="kapi-filterpill__count" aria-hidden>
               {it.count}
             </span>
           )}

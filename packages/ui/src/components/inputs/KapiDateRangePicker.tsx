@@ -1,8 +1,19 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type FocusEvent, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FocusEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { Calendar, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   DEFAULT_CALENDAR_LABELS,
   calendarNames,
+  chipFieldSize,
   formDateValue,
   monthTitle,
   type KapiCalendarLabels
@@ -13,6 +24,7 @@ import {
   formatRange,
   isCompleteRange,
   maskRangeInput,
+  openEndedDay,
   parseRangeText,
   pickRangeDay,
   rangeDayState,
@@ -30,21 +42,38 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 export type { KapiDateRange };
 
 /** Textos del rango: los del calendario más la pista de qué punta se está eligiendo. */
-export type KapiDateRangePickerLabels = KapiCalendarLabels & { pickStart: string; pickEnd: string };
+export type KapiDateRangePickerLabels = KapiCalendarLabels & {
+  /** Pista del pie mientras no hay ninguna punta elegida. */
+  pickStart: string;
+  /** Pista del pie con una punta ya elegida. */
+  pickEnd: string;
+  /** Botón del pie que deja el rango sin fecha de fin, desde el día elegido (sólo con `openEnded`). */
+  openEnd: string;
+  /** Botón del pie que deja el rango sin fecha de inicio, hasta el día elegido (sólo con `openEnded`). */
+  openStart: string;
+};
 
 export const DEFAULT_DATE_RANGE_LABELS: KapiDateRangePickerLabels = {
   ...DEFAULT_CALENDAR_LABELS,
   pickStart: "Elige la fecha de inicio",
-  pickEnd: "Elige la fecha de fin"
+  pickEnd: "Elige la fecha de fin",
+  openEnd: "Desde esta fecha",
+  openStart: "Hasta esta fecha"
 };
 
 export type KapiDateRangePickerProps = {
   /** Rango actual (`from`/`to`). Se re-sincroniza cada vez que cambia (componente controlado). */
   value?: KapiDateRange | undefined;
-  /** Se llama con el rango completo (al elegir la segunda fecha o al tipear) o vacío al borrar. */
+  /** Se llama con el rango completo (al elegir la segunda fecha o al tipear), con una sola punta si `openEnded`, o vacío al borrar. */
   onChange?: ((value: KapiDateRange) => void) | undefined;
+  /** Habilita los rangos de una sola punta (sólo desde, sólo hasta): suma dos botones al pie y acepta `10/03/2026 –` tipeado. @default false */
+  openEnded?: boolean | undefined;
   /** Texto de ejemplo del campo. */
   placeholder?: string | undefined;
+  /** Ícono (lucide-react) a la izquierda del chip; con `icon` o `label` el campo se dibuja como chip de filtro. */
+  icon?: ReactNode | undefined;
+  /** Prefijo del chip ("Período: 01/10/2026 – 05/10/2026"); también nombra al campo si no hay `aria-label` ni `KapiField`. */
+  label?: string | undefined;
   /** Deshabilita el campo y el botón del calendario. */
   disabled?: boolean | undefined;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
@@ -73,14 +102,22 @@ const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTi
 /**
  * Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`. En el calendario, el
  * primer click marca el inicio y el segundo el fin (en cualquier orden; el hover previsualiza). También
- * se puede tipear `dd/mm/aaaa – dd/mm/aaaa` (se parsea al salir del campo). Sólo emite rangos completos
- * o vacío: si se cierra con sólo el inicio elegido, vuelve al último rango. Teclado igual que
+ * se puede tipear `dd/mm/aaaa – dd/mm/aaaa` (se parsea al salir del campo). Por omisión sólo emite
+ * rangos completos o vacío: si se cierra con sólo el inicio elegido, vuelve al último rango.
+ * Con `openEnded` también emite una sola punta, pero siempre por una acción explícita —los dos
+ * botones del pie, o el separador tipeado—, porque el primer click no puede saber si querés una
+ * punta o dos; cerrar con un borrador a medias sigue restaurando el último rango. Teclado igual que
  * `KapiDatePicker` (grilla compartida `KapiCalendarGrid`): Enter/Espacio marcan cada punta.
+ * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
+ * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
  */
 export const KapiDateRangePicker = ({
   value = EMPTY_RANGE,
   onChange,
   placeholder = "dd/mm/aaaa – dd/mm/aaaa",
+  icon,
+  label,
+  openEnded = false,
   disabled = false,
   id,
   name,
@@ -100,25 +137,31 @@ export const KapiDateRangePicker = ({
   );
   const tx = useLabels("calendar", defaults, labels);
   const field = useKapiField();
+  // El chip lo arma cualquiera de las dos props: el lugar del ícono y del rótulo es ADENTRO del
+  // chip, igual que en KapiDropdown, así que no hay una variante "ícono sin chip".
+  const chip = Boolean(icon) || Boolean(label);
+  const autoId = useId();
+  const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState<KapiDateRange>(value);
   const [draft, setDraft] = useState<KapiDateRange>(value);
   const [hover, setHover] = useState<Date | null>(null);
-  const [text, setText] = useState(() => formatRange(value));
+  const [text, setText] = useState(() => formatRange(value, openEnded));
   const [view, setView] = useState<Date>(() => value.from ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
 
-  // Sincroniza con `value` durante el render (mismo patrón que KapiDatePicker).
-  const key = rangeKey(value);
+  // Sincroniza con `value` durante el render (mismo patrón que KapiDatePicker). `openEnded` entra en
+  // la clave porque el texto de una punta sola depende de él: si se prende en caliente, se reescribe.
+  const key = `${rangeKey(value)}|${openEnded}`;
   const [syncedKey, setSyncedKey] = useState(key);
   if (syncedKey !== key) {
     setSyncedKey(key);
     setSel(value);
     setDraft(value);
-    setText(formatRange(value));
+    setText(formatRange(value, openEnded));
     if (value.from) setView(value.from);
   }
 
@@ -147,27 +190,27 @@ export const KapiDateRangePicker = ({
   const commit = (r: KapiDateRange) => {
     setSel(r);
     setDraft(r);
-    setText(formatRange(r));
+    setText(formatRange(r, openEnded));
     onChange?.(r);
   };
 
   const onBlur = () => {
-    const parsed = parseRangeText(text);
+    const parsed = parseRangeText(text, openEnded);
     if (parsed === null) {
       if (sel.from || sel.to) commit(EMPTY_RANGE);
       return;
     }
     if (parsed === undefined) {
-      setText(formatRange(sel));
+      setText(formatRange(sel, openEnded));
       return;
     }
-    if (sameRange(parsed, sel)) setText(formatRange(parsed));
+    if (sameRange(parsed, sel)) setText(formatRange(parsed, openEnded));
     else commit(parsed);
     if (parsed.from) setView(parsed.from);
   };
 
   const pickDay = (date: Date) => {
-    const next = pickRangeDay(draft, date);
+    const next = pickRangeDay(draft, date, openEnded);
     setHover(null);
     if (isCompleteRange(next)) {
       commit(next);
@@ -175,28 +218,46 @@ export const KapiDateRangePicker = ({
     } else setDraft(next);
   };
 
+  // Confirmar una punta abierta es una acción aparte del click en el día, y no un cierre del
+  // popover con borrador a medias: el primer click no puede saber si querés una punta o dos, así que
+  // la decisión la toma el usuario acá; recién entonces se emite y se cierra, como un rango completo.
+  const confirmOpen = (range: KapiDateRange) => {
+    setHover(null);
+    commit(range);
+    returnFocus();
+  };
+
   const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
   const picking = !!draft.from && !draft.to;
+  // Sin un único día elegido no hay punta que dejar abierta: los botones no se dibujan.
+  const openDay = openEnded ? openEndedDay(draft) : null;
 
   // Motor único: el popover inline abre hacia arriba si abajo no entra.
   const popSide = useDatePopSide(open && !disabled, fieldRef, popRef);
 
   return (
     <div
-      className={["kapi-dp", "kapi-dp--range", className].filter(Boolean).join(" ")}
+      className={["kapi-dp", "kapi-dp--range", chip && "kapi-dp--chip", className].filter(Boolean).join(" ")}
       style={style}
       ref={rootRef}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
     >
-      <div className="kapi-dp__field" ref={fieldRef}>
+      <div className={["kapi-dp__field", chip && "kapi-filterchip"].filter(Boolean).join(" ")} ref={fieldRef}>
+        {icon}
+        {label && (
+          <label className="kapi-dp__label" htmlFor={inputId}>
+            {label}:
+          </label>
+        )}
         <input
           ref={(el) => {
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id })}
+          {...fieldControlProps(field, { id: inputId })}
+          {...(chip ? { size: chipFieldSize(placeholder) } : {})}
           className="kapi-input kapi-dp__input"
           value={text}
           placeholder={placeholder}
@@ -204,7 +265,7 @@ export const KapiDateRangePicker = ({
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
-          onChange={(e) => setText(maskRangeInput(e.target.value))}
+          onChange={(e) => setText(maskRangeInput(e.target.value, openEnded))}
           onFocus={openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
@@ -309,6 +370,24 @@ export const KapiDateRangePicker = ({
                 {picking ? tx.pickEnd : tx.pickStart}
               </span>
             </div>
+            {openDay && (
+              <div className="kapi-dp__open">
+                <button
+                  type="button"
+                  className="kapi-dp__link"
+                  onClick={() => confirmOpen({ from: openDay, to: null })}
+                >
+                  {tx.openEnd}
+                </button>
+                <button
+                  type="button"
+                  className="kapi-dp__link"
+                  onClick={() => confirmOpen({ from: null, to: openDay })}
+                >
+                  {tx.openStart}
+                </button>
+              </div>
+            )}
           </div>
         </div>
       )}

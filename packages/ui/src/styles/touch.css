@@ -7,7 +7,13 @@
       visual y suman un ::before transparente de --kapi-tap centrado, para no
       cambiar el alto de filas (la tabla virtual depende de un alto fijo).
    Se usan min-* para ganarle a width/height sin pelear especificidad con el
-   CSS de cada componente. */
+   CSS de cada componente.
+   Las dos clases de filtro están las dos en la lista y no es una duplicación:
+   `.kapi-filterchip` es el control de filtro de kapi.css (disparador de
+   KapiDropdown, botones de la barra de KapiTable, buscador de la demo) y
+   `.kapi-filterpill` es la píldora de KapiFilterChips. Antes eran la misma
+   clase —de ahí el defecto que las separó—, así que una sola entrada dejaría a
+   la otra sin objetivo táctil. */
 @media (pointer: coarse) {
   .kapi {
     --kapi-ctl-h-sm: var(--kapi-tap);
@@ -21,6 +27,7 @@
       .kapi-ctxitem,
       .kapi-ctxsearch,
       .kapi-filterchip,
+      .kapi-filterpill,
       .kapi-check,
       .kapi-checkcard,
       .kapi-seg__btn,
