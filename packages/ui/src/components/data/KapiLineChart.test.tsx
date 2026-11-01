@@ -22,15 +22,16 @@ describe("KapiLineChart", () => {
 
   it("dibuja un trazo por serie, con el color de su slot", () => {
     const { container } = render();
-    const paths = container.querySelectorAll<SVGPathElement>(".kapi-linechart__svg path");
+    const paths = container.querySelectorAll<SVGPathElement>(".kapi-linechart__line");
     expect(paths).toHaveLength(2);
-    expect(paths[0]!.getAttribute("stroke")).toBe("var(--kapi-series-1)");
-    expect(paths[1]!.getAttribute("stroke")).toBe("var(--kapi-series-2)");
+    // El color va como dato; que eso sea `stroke` o `fill` lo decide el CSS.
+    expect(paths[0]!.style.getPropertyValue("--kapi-chart-slot")).toBe("var(--kapi-series-1)");
+    expect(paths[1]!.style.getPropertyValue("--kapi-chart-slot")).toBe("var(--kapi-series-2)");
   });
 
   it("mantiene el ancho del trazo aunque el viewBox se estire", () => {
     const { container } = render();
-    const path = container.querySelector(".kapi-linechart__svg path");
+    const path = container.querySelector(".kapi-linechart__line");
     // Sin esto, estirar el viewBox estiraría también el grosor y la línea saldría ovalada.
     expect(path).toHaveAttribute("vector-effect", "non-scaling-stroke");
   });
@@ -39,18 +40,19 @@ describe("KapiLineChart", () => {
     const { container } = render({ series: [DOS[0]!] });
     const dots = container.querySelectorAll<HTMLElement>(".kapi-linechart__dot");
     expect(dots).toHaveLength(3);
-    expect(dots[0]!.style.left).toBe("0%");
-    expect(dots[2]!.style.left).toBe("100%");
+    expect(dots[0]!.style.getPropertyValue("--kapi-chart-x")).toBe("0%");
+    expect(dots[2]!.style.getPropertyValue("--kapi-chart-x")).toBe("100%");
   });
 
   it("rellena el área sólo con una serie: dos rellenos encima se tapan", () => {
     const una = render({ series: [DOS[0]!], area: true });
-    expect(una.container.querySelectorAll(".kapi-linechart__svg path")).toHaveLength(2);
+    expect(una.container.querySelectorAll(".kapi-linechart__area")).toHaveLength(1);
+    expect(una.container.querySelectorAll(".kapi-linechart__line")).toHaveLength(1);
 
     const dos = render({ area: true });
     // Con dos series el área se ignora y quedan sólo los dos trazos.
-    expect(dos.container.querySelectorAll(".kapi-linechart__svg path")).toHaveLength(2);
-    expect(dos.container.querySelector("path[opacity]")).toBeNull();
+    expect(dos.container.querySelectorAll(".kapi-linechart__area")).toHaveLength(0);
+    expect(dos.container.querySelectorAll(".kapi-linechart__line")).toHaveLength(2);
   });
 
   it("escribe el nombre de la serie en su extremo, que es donde aterriza el ojo", () => {
@@ -93,7 +95,7 @@ describe("KapiLineChart", () => {
     const { container } = render({ series: [{ id: "a", label: "A", values: [100] }] });
     const dots = container.querySelectorAll<HTMLElement>(".kapi-linechart__dot");
     expect(dots).toHaveLength(3);
-    expect(dots[1]!.style.bottom).toBe("0%");
+    expect(dots[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("0%");
   });
 
   it("dice que no hay datos en vez de dibujar un eje vacío", () => {
@@ -106,7 +108,7 @@ describe("KapiLineChart", () => {
     const nueve = Array.from({ length: 9 }, (_, i) => ({ id: `s${i}`, label: `S${i}`, values: [10] }));
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { container } = render({ categories: ["Una"], series: nueve });
-    expect(container.querySelectorAll(".kapi-linechart__svg path")).toHaveLength(8);
+    expect(container.querySelectorAll(".kapi-linechart__line")).toHaveLength(8);
     expect(warn).toHaveBeenCalled();
     warn.mockRestore();
   });
