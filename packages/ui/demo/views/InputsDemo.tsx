@@ -147,6 +147,7 @@ export const InputsDemo = () => {
     to: new Date(2026, 9, 16)
   });
   const [agrupado, setAgrupado] = useState("Por mes");
+  const [abierto, setAbierto] = useState<KapiDateRange>({ from: new Date(2026, 9, 5), to: null });
   const [dni, setDni] = useState("12345678");
   const [cuit, setCuit] = useState("");
   const [cuitOk, setCuitOk] = useState(false);
@@ -448,6 +449,18 @@ export const InputsDemo = () => {
                 help={`Desde ${rango.from?.toLocaleDateString("es-AR") ?? "—"} hasta ${rango.to?.toLocaleDateString("es-AR") ?? "—"}`}
               >
                 <KapiDateRangePicker value={rango} onChange={setRango} />
+              </KapiField>
+            </div>
+            <div className="kapi-gal__sub">
+              Con <code className="kapi-code">openEnded</code>: sólo desde, sólo hasta, o las dos (elegís un
+              día y confirmás la punta en el pie; tipeando, <code className="kapi-code">10/03/2026 –</code>)
+            </div>
+            <div className="kapi-gal__row kapi-gal__row--top">
+              <KapiField
+                label="Período abierto"
+                help={`Desde ${abierto.from?.toLocaleDateString("es-AR") ?? "sin límite"} hasta ${abierto.to?.toLocaleDateString("es-AR") ?? "sin límite"}`}
+              >
+                <KapiDateRangePicker openEnded value={abierto} onChange={setAbierto} />
               </KapiField>
             </div>
             <div className="kapi-gal__sub">
