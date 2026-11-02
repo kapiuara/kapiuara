@@ -162,7 +162,7 @@ export const TableToolsDemo = () => {
     >
       <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
       {tab === "columnas" && (
-        <DemoCard title="Menú “Columnas” (mostrar y fijar) + arrastre de bordes (preferencia persistida)">
+        <DemoCard title="Menú “Columnas” (mostrar y fijar), click derecho en el encabezado y arrastre de bordes (preferencia persistida)">
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
             <KapiButton
               size="sm"
@@ -194,6 +194,7 @@ export const TableToolsDemo = () => {
             columnVisibility={visibility}
             onColumnVisibilityChange={setVisibility}
             columnPinning
+            headerMenu
             pinnedColumns={pinned}
             onPinnedColumnsChange={setPinned}
             columnWidths={widths}

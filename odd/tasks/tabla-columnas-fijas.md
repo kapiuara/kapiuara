@@ -16,7 +16,7 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - [x] T1 (S1) Difuminado sin tapar la columna de acciones fija. inline.
 - [x] T2 (S2) Fijar columnas desde "Columnas" (estado controlado + lógica pura + docs + tests). inline.
 - [ ] T3 (S3) `gestion` enlazada a la librería local; release pendiente de decisión del usuario. inline.
-- [ ] T4 (S4) Menú de click derecho en el encabezado (ordenar, fijar, ocultar), sin tocar virtualización ni el menú de filas. inline.
+- [x] T4 (S4) Menú de click derecho en el encabezado (ordenar, fijar, ocultar), sin tocar virtualización ni el menú de filas. inline.
 - [x] T5 (S5) Campos de formulario a todo el ancho (commit aparte: cambia lo que ven los consumidores). inline.
 - [x] T6 (S6) Fondo de la app en el modal completo (commit aparte, cambia lo que ven los consumidores). inline.
 
@@ -31,4 +31,5 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - L7 (2026-11-02) User (captura del alta en gestion): "qeuda muy blanco no te aprece? como lo sioalcuioanmos? fiatje que eel fornt del otro tiene  de fondo el color de fondo  de la app y tien las crd dentro etocens no qeuda todo el mismo color en si  y el herder y fotoer habira uqe ver como manearlo o que colro ocomo ahetelo aca"
 - L8 T1+T2 en 2bb25dc; visual: 9 capturas esperadas actualizadas (350 pasan).
 - L9 T6 en df31096 (modal completo). T5: sin topes en la librería; el catálogo los conserva en `demo-card.css` y `.demo-picker`. Visual: 349/350, la que falla (overlays/popovers, franja inferior) no usa campos y pasó en la corrida anterior con el mismo CSS: inestable.
+- L10 T4: `headerMenu` opt-in + `useDragScroll.zoneMenu` (el arrastre con botón derecho se comía el evento: React nunca recibía el contextmenu). RED observado (hook 2, lógica 4, DOM 3), GREEN; suite ui 270 archivos / 3088 tests; typecheck, lint, formato OK; capturas de tabla-tools actualizadas por el título del demo.
 

@@ -81,11 +81,13 @@ import {
   toggleColumnVisibility,
   toggleId,
   togglePinnedColumn,
+  headerMenuActions,
   pinColumns,
   stickyKeysOf,
   tableWrapClass,
   visibleColumnsOf,
   type KapiTableColumnPinning,
+  type KapiTableHeaderAction,
   type KapiTableColumnVisibility,
   type KapiTableColumnWidths,
   type ScrollWindow,
@@ -211,6 +213,18 @@ export type KapiTableLabels = {
   showColumns: string;
   /** Grupo del menú "Columnas" que fija columnas a la izquierda (`columnPinning`). */
   pinColumns: string;
+  /** Nombre accesible del menú del encabezado (`headerMenu`), seguido del nombre de la columna. */
+  columnActions: string;
+  /** Menú del encabezado: ordenar de menor a mayor. */
+  sortAsc: string;
+  /** Menú del encabezado: ordenar de mayor a menor. */
+  sortDesc: string;
+  /** Menú del encabezado: quitar el orden de la columna. */
+  sortClear: string;
+  /** Menú del encabezado: soltar una columna fijada. */
+  unpinColumn: string;
+  /** Menú del encabezado: ocultar la columna. */
+  hideColumn: string;
   resizeColumn: string;
   filter: string;
   /** Nombre accesible de la región `role="search"` del filtro. Dos tablas filtrables en la misma
@@ -250,6 +264,12 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   columns: "Columnas",
   showColumns: "Mostrar",
   pinColumns: "Fijar a la izquierda",
+  columnActions: "Acciones de la columna",
+  sortAsc: "Orden ascendente",
+  sortDesc: "Orden descendente",
+  sortClear: "Quitar orden",
+  unpinColumn: "Desfijar",
+  hideColumn: "Ocultar columna",
   resizeColumn: "Redimensionar columna",
   filter: "Filtrar tabla",
   filterPlaceholder: "Filtrar…",
@@ -487,6 +507,12 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
   defaultPinnedColumns?: KapiTableColumnPinning;
   /** Se llama al fijar o soltar una columna, con las claves fijadas. */
   onPinnedColumnsChange?: (pinned: KapiTableColumnPinning) => void;
+  /**
+   * Click derecho (o tecla de menú) en un encabezado: atajos para ordenar, fijar (`columnPinning`) y
+   * ocultar (`columnToggle`) esa columna, con los mismos estados y callbacks que el header y el menú
+   * "Columnas". Un click derecho que arrastra sigue moviendo el scroll y no abre nada.
+   */
+  headerMenu?: boolean;
   /** Habilita el redimensionado por arrastre en todas las columnas (salvo `resizable: false`). */
   resizableColumns?: boolean;
   /** Anchos controlados (`key → px`). Sin esta prop la tabla maneja su estado. */
@@ -660,6 +686,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   pinnedColumns,
   defaultPinnedColumns,
   onPinnedColumnsChange,
+  headerMenu = false,
   resizableColumns = false,
   columnWidths,
   defaultColumnWidths,
@@ -688,7 +715,24 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   } | null>(null);
   /* Scroll de la tabla virtual: sólo se guarda cuando cambia el rango visible (ver nextScrollWindow). */
   const [scrollWin, setScrollWin] = useState<ScrollWindow>({ scrollTop: 0, viewHeight: DEFAULT_VIEW_HEIGHT });
-  const ref = useDragScroll({ onMenu: contextMenu ? (x, y) => setMenu({ x, y }) : undefined });
+  const [headMenu, setHeadMenu] = useState<{ x: number; y: number; key: string } | null>(null);
+  const ref = useDragScroll({
+    onMenu: contextMenu ? (x, y) => setMenu({ x, y }) : undefined,
+    zoneMenu: headerMenu
+      ? {
+          selector: "thead th[data-col]",
+          onMenu: (th, x, y) => {
+            const key = th.getAttribute("data-col");
+            if (key === null) return;
+            // La tecla de menú no trae coordenadas: se abre bajo el encabezado.
+            if (x === 0 && y === 0) {
+              const r = th.getBoundingClientRect();
+              setHeadMenu({ x: r.left, y: r.bottom, key });
+            } else setHeadMenu({ x, y, key });
+          }
+        }
+      : undefined
+  });
 
   /* ---- selección: controlada si llega `selectedIds`, interna si no ---- */
   const selectionControlled = selectedIds !== undefined;
@@ -712,11 +756,11 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const sortControlled = sort !== undefined;
   const [innerSort, setInnerSort] = useState<KapiTableSortState | null>(defaultSort);
   const activeSort = sortControlled ? sort : innerSort;
-  const changeSort = (key: string) => {
-    const next = nextSortState(activeSort, key);
+  const commitSort = (next: KapiTableSortState | null) => {
     if (!sortControlled) setInnerSort(next);
     onSortChange?.(next);
   };
+  const changeSort = (key: string) => commitSort(nextSortState(activeSort, key));
 
   /* ---- expansión: controlada si llega `expandedIds`, interna si no ---- */
   const expandable = Boolean(renderSubComponent) && !virtual;
@@ -819,6 +863,36 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const hasActions = Boolean(actions || rowMenu);
   /** El botón "Columnas" aparece si hay columnas para ocultar o si se pueden fijar. */
   const columnMenu = (columnToggle && hideableColumns.length > 0) || columnPinning;
+  /** Ítems del menú del encabezado abierto: se arman solo al abrirlo, nada por fila ni por render. */
+  const headMenuColumn = headMenu ? visibleColumns.find((c) => c.key === headMenu.key) : undefined;
+  const headMenuItems = ((): KapiMenuItem[] => {
+    if (!headMenuColumn) return [];
+    const key = headMenuColumn.key;
+    const groups = headerMenuActions(headMenuColumn, {
+      sort: activeSort,
+      pinned,
+      canPin: columnPinning,
+      canHide: columnToggle,
+      visibleCount: visibleColumns.length
+    });
+    const item = (action: KapiTableHeaderAction): KapiMenuItem => {
+      switch (action) {
+        case "sort-asc":
+          return { label: text.sortAsc, onClick: () => commitSort({ key, direction: "asc" }) };
+        case "sort-desc":
+          return { label: text.sortDesc, onClick: () => commitSort({ key, direction: "desc" }) };
+        case "sort-clear":
+          return { label: text.sortClear, onClick: () => commitSort(null) };
+        case "pin":
+          return { label: text.pinColumns, onClick: () => togglePinned(key) };
+        case "unpin":
+          return { label: text.unpinColumn, onClick: () => togglePinned(key) };
+        case "hide":
+          return { label: text.hideColumn, onClick: () => toggleColumn(key) };
+      }
+    };
+    return groups.flatMap((g, i) => [...(i > 0 ? [{ sep: true } as const] : []), ...g.map(item)]);
+  })();
   const colSpan = visibleColumns.length + (selectable ? 1 : 0) + (hasActions ? 1 : 0) + (expandable ? 1 : 0);
 
   /* ids seleccionables: "seleccionar todo" sólo afecta a estas filas */
@@ -1516,6 +1590,16 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         </table>
         {menu && contextMenu && (
           <KapiContextMenu open x={menu.x} y={menu.y} items={contextMenu} onClose={() => setMenu(null)} />
+        )}
+        {headMenu && headMenuColumn && headMenuItems.length > 0 && (
+          <KapiContextMenu
+            open
+            x={headMenu.x}
+            y={headMenu.y}
+            items={headMenuItems}
+            aria-label={`${text.columnActions} ${typeof headMenuColumn.label === "string" ? headMenuColumn.label : headMenuColumn.key}`}
+            onClose={() => setHeadMenu(null)}
+          />
         )}
         {rowMenuState && (
           <KapiContextMenu

@@ -28,6 +28,15 @@ Nuevo en la API: el tipo `KapiTableColumnPinning` y los helpers puros `pinColumn
 izquierda»). **Sin ninguna de esas props nada cambia:** no se reordena (una `sticky` queda donde estaba) y
 el menú «Columnas» sigue siendo la lista suelta de antes. Fijar a la derecha queda para más adelante.
 
+### Agregado: menú de click derecho en los encabezados de `KapiTable`
+
+`headerMenu` abre, con click derecho o la tecla de menú sobre un encabezado, atajos de esa columna:
+ordenar ascendente/descendente, quitar orden, fijar/desfijar (`columnPinning`) y ocultar
+(`columnToggle`), con los mismos estados y callbacks de siempre. Es opcional: sin la prop el
+encabezado se comporta como antes. Para no pelear con el arrastre con botón derecho, `useDragScroll`
+suma `zoneMenu` (click derecho simple dentro de una zona; si hubo arrastre no abre nada). Lógica pura:
+`headerMenuActions`.
+
 ### Corregido: el difuminado del borde derecho tapaba la columna de acciones
 
 Cuando la tabla scrollea en horizontal, el borde derecho se difumina para avisar que hay más. Esa

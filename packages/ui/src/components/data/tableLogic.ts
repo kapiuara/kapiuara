@@ -352,6 +352,37 @@ export const pinColumns = <C extends { key: string; sticky?: boolean | undefined
 export const togglePinnedColumn = (pinned: ReadonlyArray<string>, key: string): KapiTableColumnPinning =>
   pinned.includes(key) ? pinned.filter((k) => k !== key) : [...pinned, key];
 
+/* ---------- Menú del encabezado ---------- */
+
+/** Acción del menú de click derecho de un encabezado (`headerMenu`). */
+export type KapiTableHeaderAction = "sort-asc" | "sort-desc" | "sort-clear" | "pin" | "unpin" | "hide";
+
+/**
+ * Acciones que ofrece el encabezado de una columna, agrupadas (ordenar · fijar · ocultar) y sin
+ * grupos vacíos. "Quitar orden" solo aparece si la tabla ordena por esa columna; "Ocultar" nunca
+ * deja la tabla sin columnas.
+ */
+export const headerMenuActions = (
+  column: { key: string; sortable?: boolean | undefined; hideable?: boolean | undefined },
+  ctx: {
+    sort: KapiTableSortState | null | undefined;
+    pinned: ReadonlyArray<string>;
+    canPin: boolean;
+    canHide: boolean;
+    visibleCount: number;
+  }
+): KapiTableHeaderAction[][] => {
+  const groups: KapiTableHeaderAction[][] = [];
+  if (column.sortable) {
+    const sort: KapiTableHeaderAction[] = ["sort-asc", "sort-desc"];
+    if (ctx.sort?.key === column.key) sort.push("sort-clear");
+    groups.push(sort);
+  }
+  if (ctx.canPin) groups.push([ctx.pinned.includes(column.key) ? "unpin" : "pin"]);
+  if (ctx.canHide && column.hideable !== false && ctx.visibleCount > 1) groups.push(["hide"]);
+  return groups;
+};
+
 /* ---------- Borde con scroll ---------- */
 
 /**
