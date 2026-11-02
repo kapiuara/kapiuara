@@ -104,7 +104,9 @@
    `--fill` de acá abajo—.
 
    La clase la calcula el componente en su `onScroll` y en un ResizeObserver propio: desaparece
-   sola al llegar al final del scroll. */
+   sola al llegar al final del scroll. Con columna de acciones no se pone (`tableWrapClass`): esa
+   columna está clavada justo en ese borde y la máscara la fundía aunque nunca se mueve; su propia
+   sombra (`.kapi-actcol::after`) ya marca que el contenido pasa por debajo. */
 .kapi .kapi-tablewrap.is-corta-derecha {
   mask-image: linear-gradient(to left, transparent 0, #000 24px);
 }

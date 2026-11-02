@@ -230,3 +230,7 @@ body,
   gap: var(--kapi-space-2);
   font-size: var(--kapi-fs-caption);
 }
+/* Component picker of the playground and the props reference: compact like the catalog fields. */
+.demo-picker {
+  max-width: 340px;
+}

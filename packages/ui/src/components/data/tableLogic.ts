@@ -318,6 +318,86 @@ export const toggleColumnVisibility = (
   key: string
 ): KapiTableColumnVisibility => ({ ...visibility, [key]: visibility?.[key] === false });
 
+/* ---------- Columnas fijadas ---------- */
+
+/** Claves de las columnas fijadas a la izquierda (el orden no importa: manda el de `columns`). */
+export type KapiTableColumnPinning = string[];
+
+/** Fijadas iniciales: las columnas marcadas `sticky`. */
+export const stickyKeysOf = (
+  columns: ReadonlyArray<{ key: string; sticky?: boolean | undefined }>
+): string[] => columns.filter((c) => c.sticky).map((c) => c.key);
+
+/**
+ * Columnas en orden de dibujo con el fijado aplicado: primero las fijadas (en el orden de `columns`) con
+ * `sticky: true` y después el resto, sin `sticky`. Así las fijadas quedan contiguas desde el borde,
+ * que es lo único que `position: sticky` puede clavar. Una columna cuyo estado no cambia se devuelve igual.
+ */
+export const pinColumns = <C extends { key: string; sticky?: boolean | undefined }>(
+  columns: ReadonlyArray<C>,
+  pinned: ReadonlyArray<string>
+): C[] => {
+  const set = new Set(pinned);
+  const first: C[] = [];
+  const rest: C[] = [];
+  for (const c of columns) {
+    const isPinned = set.has(c.key);
+    const next = isPinned === Boolean(c.sticky) ? c : { ...c, sticky: isPinned };
+    (isPinned ? first : rest).push(next);
+  }
+  return [...first, ...rest];
+};
+
+/** Fija o suelta una columna sin mutar. */
+export const togglePinnedColumn = (pinned: ReadonlyArray<string>, key: string): KapiTableColumnPinning =>
+  pinned.includes(key) ? pinned.filter((k) => k !== key) : [...pinned, key];
+
+/* ---------- Menú del encabezado ---------- */
+
+/** Acción del menú de click derecho de un encabezado (`headerMenu`). */
+export type KapiTableHeaderAction = "sort-asc" | "sort-desc" | "sort-clear" | "pin" | "unpin" | "hide";
+
+/**
+ * Acciones que ofrece el encabezado de una columna, agrupadas (ordenar · fijar · ocultar) y sin
+ * grupos vacíos. "Quitar orden" solo aparece si la tabla ordena por esa columna; "Ocultar" nunca
+ * deja la tabla sin columnas.
+ */
+export const headerMenuActions = (
+  column: { key: string; sortable?: boolean | undefined; hideable?: boolean | undefined },
+  ctx: {
+    sort: KapiTableSortState | null | undefined;
+    pinned: ReadonlyArray<string>;
+    canPin: boolean;
+    canHide: boolean;
+    visibleCount: number;
+  }
+): KapiTableHeaderAction[][] => {
+  const groups: KapiTableHeaderAction[][] = [];
+  if (column.sortable) {
+    const sort: KapiTableHeaderAction[] = ["sort-asc", "sort-desc"];
+    if (ctx.sort?.key === column.key) sort.push("sort-clear");
+    groups.push(sort);
+  }
+  if (ctx.canPin) groups.push([ctx.pinned.includes(column.key) ? "unpin" : "pin"]);
+  if (ctx.canHide && column.hideable !== false && ctx.visibleCount > 1) groups.push(["hide"]);
+  return groups;
+};
+
+/* ---------- Borde con scroll ---------- */
+
+/**
+ * Clases del contenedor con scroll. `is-corta-derecha` difumina el borde derecho cuando queda contenido
+ * a la derecha; con columna de acciones no, porque esa columna está clavada en ese borde (la máscara la
+ * fundía aunque nunca se mueve) y su propia sombra ya marca que el contenido pasa por debajo.
+ */
+export const tableWrapClass = ({
+  cortaDerecha,
+  hasActions
+}: {
+  cortaDerecha: boolean;
+  hasActions: boolean;
+}) => `kapi-tablewrap${cortaDerecha && !hasActions ? " is-corta-derecha" : ""}`;
+
 /* ---------- Redimensionado de columnas ---------- */
 
 /** Ancho mínimo por defecto al redimensionar (px). */

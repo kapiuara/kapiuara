@@ -842,3 +842,181 @@ describe("la zona de herramientas sobrevive al vacío y a la carga", () => {
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
   });
 });
+
+describe("KapiTable columnas fijas (DOM)", () => {
+  type Persona = { id: number; name: string; city: string; legajo: string };
+  const personas: Persona[] = [{ id: 1, name: "Ana", city: "Salto", legajo: "8407" }];
+  const cols = [
+    { key: "name" as const, label: "Nombre", sticky: true },
+    { key: "city" as const, label: "Ciudad" },
+    { key: "legajo" as const, label: "Legajo" }
+  ];
+  const headers = () =>
+    screen
+      .getAllByRole("columnheader")
+      .map((th) => th.textContent?.trim())
+      .filter((t) => t && t !== "Acciones");
+
+  it("sin las props de fijado no reordena ni cambia el menú Columnas", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={[cols[1]!, cols[0]!, cols[2]!]} rows={personas} columnToggle />
+    );
+    expect(headers()).toEqual(["Ciudad", "Nombre", "Legajo"]);
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    const menu = screen.getByRole("menu", { name: "Columnas" });
+    expect(within(menu).queryByRole("group")).not.toBeInTheDocument();
+    expect(within(menu).getAllByRole("menuitemcheckbox")).toHaveLength(3);
+  });
+
+  it("columnPinning: fijar desde Columnas la pasa adelante, la clava y avisa las claves", async () => {
+    const onPinned = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable columns={cols} rows={personas} columnPinning onPinnedColumnsChange={onPinned} />
+    );
+    expect(headers()).toEqual(["Nombre", "Ciudad", "Legajo"]);
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    const pin = screen.getByRole("group", { name: "Fijar a la izquierda" });
+    expect(within(pin).getByRole("menuitemcheckbox", { name: "Nombre" })).toHaveAttribute(
+      "aria-checked",
+      "true"
+    );
+    await user.click(within(pin).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    expect(onPinned).toHaveBeenLastCalledWith(["name", "legajo"]);
+    expect(headers()).toEqual(["Nombre", "Legajo", "Ciudad"]);
+    const legajo = screen.getByRole("columnheader", { name: /Legajo/ });
+    expect(legajo).toHaveClass("is-sticky", "is-sticky-last");
+    expect(screen.getByRole("columnheader", { name: /Ciudad/ })).not.toHaveClass("is-sticky");
+  });
+
+  it("con Columnas y fijado, el menú separa Mostrar de Fijar", async () => {
+    const { user, container } = renderKapi(
+      <KapiTable columns={cols} rows={personas} columnToggle columnPinning />
+    );
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    expect(screen.getByRole("group", { name: "Mostrar" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Fijar a la izquierda" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("pinnedColumns controlado manda sobre sticky", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} pinnedColumns={["legajo"]} />);
+    expect(headers()).toEqual(["Legajo", "Nombre", "Ciudad"]);
+    expect(screen.getByRole("columnheader", { name: /Nombre/ })).not.toHaveClass("is-sticky");
+  });
+
+  describe("difuminado del borde derecho", () => {
+    const proto = HTMLElement.prototype;
+    const withOverflow = (fn: () => void) => {
+      const sw = vi.spyOn(proto, "scrollWidth", "get").mockReturnValue(1000);
+      try {
+        fn();
+      } finally {
+        sw.mockRestore();
+      }
+    };
+    const wrap = (container: HTMLElement) => container.querySelector(".kapi-tablewrap")!;
+
+    it("difumina cuando queda contenido a la derecha", () => {
+      withOverflow(() => {
+        const { container } = renderKapi(<KapiTable columns={cols} rows={personas} />);
+        expect(wrap(container)).toHaveClass("is-corta-derecha");
+      });
+    });
+
+    it("no difumina sobre la columna de acciones clavada a la derecha", () => {
+      withOverflow(() => {
+        const { container } = renderKapi(
+          <KapiTable columns={cols} rows={personas} rowMenu={() => [{ label: "Ver" }]} />
+        );
+        expect(wrap(container)).not.toHaveClass("is-corta-derecha");
+      });
+    });
+  });
+});
+
+describe("KapiTable menú del encabezado (DOM)", () => {
+  type Persona = { id: number; name: string; city: string };
+  const personas: Persona[] = [
+    { id: 1, name: "Bruno", city: "Salto" },
+    { id: 2, name: "Ana", city: "Paysandú" },
+    { id: 3, name: "Carla", city: "Rivera" }
+  ];
+  const cols = [
+    { key: "name" as const, label: "Nombre", sortable: true },
+    { key: "city" as const, label: "Ciudad" }
+  ];
+  const header = (name: RegExp) => screen.getByRole("columnheader", { name });
+  const headers = () => screen.getAllByRole("columnheader").map((th) => th.textContent?.trim());
+
+  it("sin headerMenu, el click derecho en el encabezado no abre nada (comportamiento previo)", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} columnPinning columnToggle />);
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("ordenar: descendente reordena y avisa; quitar orden vuelve al original", async () => {
+    const onSort = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiTable columns={cols} rows={personas} headerMenu onSortChange={onSort} />
+    );
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    const menu = screen.getByRole("menu", { name: "Acciones de la columna Nombre" });
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((i) => i.textContent)
+    ).toEqual(["Orden ascendente", "Orden descendente"]);
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(within(menu).getByRole("menuitem", { name: "Orden descendente" }));
+    expect(onSort).toHaveBeenLastCalledWith({ key: "name", direction: "desc" });
+    expect(bodyNames()).toEqual(["Carla", "Bruno", "Ana"]);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    await user.click(screen.getByRole("menuitem", { name: "Quitar orden" }));
+    expect(onSort).toHaveBeenLastCalledWith(null);
+    expect(bodyNames()).toEqual(["Bruno", "Ana", "Carla"]);
+  });
+
+  it("fijar y ocultar desde el encabezado, con las mismas callbacks que el menú Columnas", async () => {
+    const onPinned = vi.fn();
+    const onVisibility = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={cols}
+        rows={personas}
+        headerMenu
+        columnPinning
+        columnToggle
+        onPinnedColumnsChange={onPinned}
+        onColumnVisibilityChange={onVisibility}
+      />
+    );
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    await user.click(screen.getByRole("menuitem", { name: "Fijar a la izquierda" }));
+    expect(onPinned).toHaveBeenLastCalledWith(["city"]);
+    expect(headers()).toEqual(["Ciudad", "Nombre"]);
+
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    expect(screen.getByRole("menuitem", { name: "Desfijar" })).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Ocultar columna" }));
+    expect(onVisibility).toHaveBeenLastCalledWith({ city: false });
+    expect(headers()).toEqual(["Nombre"]);
+
+    // La última columna visible no se puede ocultar: solo queda ordenar y fijar.
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    expect(screen.queryByRole("menuitem", { name: "Ocultar columna" })).not.toBeInTheDocument();
+  });
+
+  it("tecla de menú sobre el botón de orden (sin coordenadas): abre igual", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} headerMenu />);
+    fireEvent.contextMenu(screen.getByRole("button", { name: /Nombre/ }));
+    expect(screen.getByRole("menu", { name: "Acciones de la columna Nombre" })).toBeInTheDocument();
+  });
+
+  it("una columna sin acciones posibles no abre un menú vacío", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} headerMenu />);
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});

@@ -1,5 +1,66 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: el usuario fija columnas de `KapiTable`
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  columnToggle
+  columnPinning
+  pinnedColumns={fijadas}
+  onPinnedColumnsChange={setFijadas}
+/>
+```
+
+Hasta acá la única forma de clavar una columna era `sticky`, y la decidía quien programa. Con
+`columnPinning` el menú «Columnas» suma el grupo «Fijar a la izquierda» (y titula el de siempre como
+«Mostrar»), y el usuario elige qué columnas quedan fijas. Estado con la convención de la librería:
+`pinnedColumns` / `defaultPinnedColumns` / `onPinnedColumnsChange(keys)`; sin control arranca con las
+columnas `sticky`, que pasan a ser el valor inicial. Las fijadas se dibujan primero, en el orden de
+`columns`: `position: sticky` solo puede clavar columnas contiguas desde el borde. Lo que ya existía
+(offsets, redimensionado, la sombra de la última fija) se reusa sin cambios.
+
+Nuevo en la API: el tipo `KapiTableColumnPinning` y los helpers puros `pinColumns`, `stickyKeysOf` y
+`togglePinnedColumn`; textos `labels.showColumns` («Mostrar») y `labels.pinColumns` («Fijar a la
+izquierda»). **Sin ninguna de esas props nada cambia:** no se reordena (una `sticky` queda donde estaba) y
+el menú «Columnas» sigue siendo la lista suelta de antes. Fijar a la derecha queda para más adelante.
+
+### Agregado: menú de click derecho en los encabezados de `KapiTable`
+
+`headerMenu` abre, con click derecho o la tecla de menú sobre un encabezado, atajos de esa columna:
+ordenar ascendente/descendente, quitar orden, fijar/desfijar (`columnPinning`) y ocultar
+(`columnToggle`), con los mismos estados y callbacks de siempre. Es opcional: sin la prop el
+encabezado se comporta como antes. Para no pelear con el arrastre con botón derecho, `useDragScroll`
+suma `zoneMenu` (click derecho simple dentro de una zona; si hubo arrastre no abre nada). Lógica pura:
+`headerMenuActions`.
+
+### Corregido: el difuminado del borde derecho tapaba la columna de acciones
+
+Cuando la tabla scrollea en horizontal, el borde derecho se difumina para avisar que hay más. Esa
+máscara se aplica a toda la caja con scroll, y la columna de acciones (`rowMenu` o `actions`) está clavada
+justo en ese borde: la fundía aunque nunca se mueve. Con columna de acciones ya no se difumina; su propia
+sombra marca que el contenido pasa por debajo. La decisión vive en `tableWrapClass` (interna, testeada).
+
+### Cambiado: los campos ocupan el ancho de su contenedor
+
+`.kapi-field` tenía `max-width: 340px` (380 con select, 440 la subida de archivos —su caja, la zona y la lista— y 340 el slider): en un formulario
+ancho —un modal grande, una columna de dos tercios— los controles quedaban cortos y desparejos con el
+resto. Ahora un campo llena su contenedor y el ancho lo decide el layout (grilla, columnas, un
+`max-width` propio). Quien dependía del tope lo pone en su contenedor:
+`.mi-form .kapi-field { max-width: 340px; }`.
+
+### Cambiado: `KapiModal size="full"` lleva el fondo de la app
+
+El modal a pantalla completa pintaba todo con el color de tarjeta, así que las tarjetas de adentro no
+se distinguían y la vista quedaba plana y muy blanca. Ahora el cuerpo usa `--kapi-bg` (como cualquier
+vista de la app) y la cabecera y el pie quedan como barras con `--kapi-card` que flotan apenas sobre el
+contenido (`--kapi-shadow-header` y el nuevo `--kapi-shadow-footer` de `@kapiuara/tokens`): elevación
+suave y no color, como el resto de la librería, y negra neutra en oscuro. Si el contenido no usa
+tarjetas y querés el blanco de antes, pisalo con `className` (`background: var(--kapi-card)`).
+
 ## 0.12.0
 
 ### Agregado: `KapiSearchChip`

@@ -92,3 +92,82 @@ describe("useGlobalRightClick: sólo mueve los ejes que scrollean", () => {
     expect(el.scrollTop).toBe(80);
   });
 });
+
+describe("useDragScroll: zoneMenu (click derecho simple en una zona)", () => {
+  const Zone = ({
+    onZone,
+    onMenu
+  }: {
+    onZone: (zone: Element, x: number, y: number) => void;
+    onMenu: () => void;
+  }) => {
+    const ref = useDragScroll<HTMLDivElement>({ onMenu, zoneMenu: { selector: "th", onMenu: onZone } });
+    return (
+      <div
+        data-testid="area"
+        ref={(el) => {
+          ref.current = el;
+          if (el) prepare(el, "auto", "auto");
+        }}
+      >
+        <table>
+          <thead>
+            <tr>
+              <th data-testid="zone">Nombre</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td data-testid="cell">Ana</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    );
+  };
+  const setup = () => {
+    const calls: Array<[string | null, number, number]> = [];
+    let menus = 0;
+    const view = render(
+      <Zone onZone={(zone, x, y) => calls.push([zone.textContent, x, y])} onMenu={() => (menus += 1)} />
+    );
+    return { view, calls, menus: () => menus };
+  };
+
+  it("menú contextual sin botón apretado (Windows, tecla de menú): abre la zona al instante", () => {
+    const { view, calls, menus } = setup();
+    const ev = fireEvent.contextMenu(view.getByTestId("zone"), { clientX: 30, clientY: 12 });
+    expect(ev).toBe(false); // menú nativo suprimido
+    expect(calls).toEqual([["Nombre", 30, 12]]);
+    expect(menus()).toBe(0);
+  });
+
+  it("menú contextual con el botón apretado (Linux): abre al soltar si no hubo arrastre", () => {
+    const { view, calls } = setup();
+    const zone = view.getByTestId("zone");
+    fireEvent.mouseDown(zone, { button: 2, clientX: 30, clientY: 12 });
+    fireEvent.contextMenu(zone, { clientX: 30, clientY: 12 });
+    expect(calls).toEqual([]);
+    fireEvent.mouseUp(window);
+    expect(calls).toEqual([["Nombre", 30, 12]]);
+  });
+
+  it("si el click derecho termina en arrastre, no abre el menú de la zona", () => {
+    const { view, calls } = setup();
+    const zone = view.getByTestId("zone");
+    fireEvent.mouseDown(zone, { button: 2, clientX: 30, clientY: 12 });
+    fireEvent.contextMenu(zone, { clientX: 30, clientY: 12 });
+    fireEvent.mouseMove(window, { clientX: 90, clientY: 70 });
+    fireEvent.mouseUp(window);
+    expect(calls).toEqual([]);
+  });
+
+  it("fuera de la zona sigue el doble click derecho de siempre", () => {
+    const { view, calls, menus } = setup();
+    const cell = view.getByTestId("cell");
+    fireEvent.contextMenu(cell);
+    fireEvent.contextMenu(cell);
+    expect(menus()).toBe(1);
+    expect(calls).toEqual([]);
+  });
+});

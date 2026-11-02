@@ -27,6 +27,11 @@ import {
   resizeColumn,
   toggleColumnVisibility,
   visibleColumnsOf,
+  pinColumns,
+  stickyKeysOf,
+  togglePinnedColumn,
+  tableWrapClass,
+  headerMenuActions,
   EXPANDER_COL_WIDTH,
   nextSortState,
   selectionState,
@@ -608,5 +613,100 @@ describe("rowSelectLabel", () => {
     expect(rowSelectLabel({ name: "  " }, cols, 2, texts)).toBe("Seleccionar fila 2");
     expect(rowSelectLabel({ name: "Ana" }, [], 1, texts)).toBe("Seleccionar fila 1");
     expect(rowSelectLabel({ name: "Ana" }, cols, 5, texts, () => "")).toBe("Seleccionar fila 5");
+  });
+});
+
+describe("columnas fijadas", () => {
+  const cols = [{ key: "a" }, { key: "b", sticky: true }, { key: "c" }, { key: "d", sticky: true }];
+
+  it("las fijadas iniciales son las columnas sticky", () => {
+    expect(stickyKeysOf(cols)).toEqual(["b", "d"]);
+  });
+
+  it("dibuja primero las fijadas, en el orden de las columnas, y marca sticky solo a ellas", () => {
+    expect(pinColumns(cols, ["d", "a"])).toEqual([
+      { key: "a", sticky: true },
+      { key: "d", sticky: true },
+      { key: "b", sticky: false },
+      { key: "c" }
+    ]);
+  });
+
+  it("sin fijadas no reordena y suelta las sticky", () => {
+    expect(pinColumns(cols, []).map((c) => [c.key, Boolean(c.sticky)])).toEqual([
+      ["a", false],
+      ["b", false],
+      ["c", false],
+      ["d", false]
+    ]);
+  });
+
+  it("conserva la misma columna (identidad) si su estado no cambia", () => {
+    expect(pinColumns(cols, ["b"])[0]).toBe(cols[1]);
+  });
+
+  it("fija y suelta sin mutar", () => {
+    const pinned = ["b"];
+    expect(togglePinnedColumn(pinned, "c")).toEqual(["b", "c"]);
+    expect(togglePinnedColumn(pinned, "b")).toEqual([]);
+    expect(pinned).toEqual(["b"]);
+  });
+
+  it("los offsets sticky de las fijadas quedan contiguos desde el borde", () => {
+    const ordered = pinColumns(
+      [
+        { key: "a", width: 100 },
+        { key: "b", width: 80 },
+        { key: "c", width: 120 }
+      ],
+      ["c"]
+    );
+    expect(computeStickyOffsets(ordered)).toEqual([0, undefined, undefined]);
+  });
+});
+
+describe("tableWrapClass", () => {
+  it("difumina el borde derecho cuando hay más contenido", () => {
+    expect(tableWrapClass({ cortaDerecha: true, hasActions: false })).toBe("kapi-tablewrap is-corta-derecha");
+  });
+
+  it("no difumina sobre la columna de acciones fija: su sombra ya marca el borde", () => {
+    expect(tableWrapClass({ cortaDerecha: true, hasActions: true })).toBe("kapi-tablewrap");
+  });
+
+  it("sin más contenido no agrega nada", () => {
+    expect(tableWrapClass({ cortaDerecha: false, hasActions: false })).toBe("kapi-tablewrap");
+  });
+});
+
+describe("headerMenuActions", () => {
+  const base = { sort: null, pinned: [], canPin: false, canHide: false, visibleCount: 3 };
+
+  it("columna ordenable: ascendente y descendente; quitar orden solo si ordena por ella", () => {
+    expect(headerMenuActions({ key: "a", sortable: true }, base)).toEqual([["sort-asc", "sort-desc"]]);
+    expect(
+      headerMenuActions({ key: "a", sortable: true }, { ...base, sort: { key: "a", direction: "asc" } })
+    ).toEqual([["sort-asc", "sort-desc", "sort-clear"]]);
+    expect(
+      headerMenuActions({ key: "a", sortable: true }, { ...base, sort: { key: "b", direction: "asc" } })
+    ).toEqual([["sort-asc", "sort-desc"]]);
+  });
+
+  it("con fijado: fijar o desfijar según el estado", () => {
+    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true })).toEqual([["pin"]]);
+    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true, pinned: ["a"] })).toEqual([["unpin"]]);
+  });
+
+  it("ocultar: solo con columnToggle, columna ocultable y si no es la última visible", () => {
+    expect(headerMenuActions({ key: "a" }, { ...base, canHide: true })).toEqual([["hide"]]);
+    expect(headerMenuActions({ key: "a", hideable: false }, { ...base, canHide: true })).toEqual([]);
+    expect(headerMenuActions({ key: "a" }, { ...base, canHide: true, visibleCount: 1 })).toEqual([]);
+  });
+
+  it("grupos en orden ordenar · fijar · ocultar, sin grupos vacíos", () => {
+    expect(headerMenuActions({ key: "a", sortable: true }, { ...base, canPin: true, canHide: true })).toEqual(
+      [["sort-asc", "sort-desc"], ["pin"], ["hide"]]
+    );
+    expect(headerMenuActions({ key: "a" }, base)).toEqual([]);
   });
 });

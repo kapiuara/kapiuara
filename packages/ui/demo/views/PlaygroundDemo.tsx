@@ -150,7 +150,7 @@ export const PlaygroundDemo = () => {
       title="Playground"
       subtitle="Elegí un componente, movelo con sus props reales y copiá el código que sale."
     >
-      <KapiField label="Componente">
+      <KapiField label="Componente" className="demo-picker">
         <KapiSelect value={name} onChange={(v) => pick(v ?? DEFAULT_COMPONENT)} options={options} />
       </KapiField>
 

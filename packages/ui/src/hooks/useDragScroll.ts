@@ -4,6 +4,13 @@ import { exceedsDragThreshold, isDoubleRightClick, isInteractiveTarget, scrollab
 export type UseDragScrollOptions = {
   /** Se dispara con DOBLE click derecho (sin arrastrar): abrir un menú custom ahí. */
   onMenu?: ((x: number, y: number) => void) | undefined;
+  /**
+   * Click derecho SIMPLE (sin arrastrar) dentro de una zona del área, p. ej. el encabezado de una
+   * tabla: `onMenu` recibe el elemento más cercano que cumple `selector` y la posición. Si el botón
+   * sigue apretado (Linux dispara el menú al apretar) se espera a soltarlo y se descarta si hubo
+   * arrastre. Fuera de la zona sigue valiendo el doble click derecho.
+   */
+  zoneMenu?: { selector: string; onMenu: (zone: Element, x: number, y: number) => void } | undefined;
 };
 
 /**
@@ -32,6 +39,7 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
     // Ejes que scrollean, medidos una vez al apretar (getComputedStyle es caro en cada mousemove).
     let axes = { x: false, y: false };
     let lastMenu = 0;
+    let pendingZone: { zone: Element; x: number; y: number } | null = null;
 
     const onDown = (e: MouseEvent) => {
       if (e.button !== 2) return;
@@ -61,6 +69,9 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
       }
     };
     const onUp = () => {
+      const pending = pendingZone;
+      pendingZone = null;
+      if (pending && !moved) optsRef.current.zoneMenu?.onMenu(pending.zone, pending.x, pending.y);
       down = false;
       el.classList.remove("kapi-grabbing");
     };
@@ -70,6 +81,14 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
       if (moved) {
         moved = false;
         lastMenu = 0;
+        return;
+      }
+      const zoneMenu = optsRef.current.zoneMenu;
+      const zone = zoneMenu && e.target instanceof Element ? e.target.closest(zoneMenu.selector) : null;
+      if (zoneMenu && zone && el.contains(zone)) {
+        lastMenu = 0;
+        if (down) pendingZone = { zone, x: e.clientX, y: e.clientY };
+        else zoneMenu.onMenu(zone, e.clientX, e.clientY);
         return;
       }
       const now = Date.now();
