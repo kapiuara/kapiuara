@@ -1,5 +1,12 @@
 # Changelog — @kapiuara/tokens
 
+## No publicado
+
+### Agregado
+
+- `--kapi-shadow-footer` (163 → 164; con override oscuro, 95 → 96): la sombra hacia arriba de una
+  barra de acciones al pie, pareja de `--kapi-shadow-header`. La usa el pie de `KapiModal size="full"`.
+
 ## 0.2.0
 
 ### Agregado

@@ -68,6 +68,10 @@ export type { KapiPaginationInfo, KapiPaginationInput, KapiTableSortColumn } fro
 export {
   visibleColumnsOf,
   toggleColumnVisibility,
+  pinColumns,
+  stickyKeysOf,
+  togglePinnedColumn,
+  headerMenuActions,
   clampColumnWidth,
   effectiveColumnWidth,
   resizeColumn,
@@ -81,4 +85,10 @@ export {
   buildCsv,
   csvCell
 } from "./tableLogic";
-export type { KapiTableColumnVisibility, KapiTableColumnWidths, KapiTableFilterState } from "./tableLogic";
+export type {
+  KapiTableColumnPinning,
+  KapiTableHeaderAction,
+  KapiTableColumnVisibility,
+  KapiTableColumnWidths,
+  KapiTableFilterState
+} from "./tableLogic";
