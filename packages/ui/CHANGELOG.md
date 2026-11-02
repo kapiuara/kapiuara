@@ -43,6 +43,18 @@ del gráfico. Si la función recibiera el número, el consumidor tendría que re
 un eje con el importe completo deja de leerse. Se aplica en los cuatro lugares donde el gráfico
 escribe un número: eje, etiqueta sobre la marca, tooltip y tabla.
 
+### BREAKING: `KapiFacetedSearchLabels.valueOf` pasa a llamarse `valuePrefix`
+
+`valueOf` existe en `Object.prototype`, así que TypeScript lo ve en el tipo aparente de todo objeto
+literal: un override parcial —`labels={{ placeholder: "…" }}`— **no tipaba**, porque el compilador
+comparaba `() => Object` contra `string` y rechazaba la prop entera. El contrato de
+`KapiLabelsOverride` dice que cada clave puede faltar; no se cumplía.
+
+Migración: renombrar la clave si la estabas pisando. El texto por defecto («Valor de») no cambia.
+
+Queda un barrido genérico sobre **todos** los tipos de labels de la librería que falla si alguna
+vuelve a usar un miembro de `Object.prototype`, y nombra cuál.
+
 ### Agregado: `disabled` en `KapiDropdown`
 
 ```tsx
