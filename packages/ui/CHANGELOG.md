@@ -46,7 +46,7 @@ sombra marca que el contenido pasa por debajo. La decisión vive en `tableWrapCl
 
 ### Cambiado: los campos ocupan el ancho de su contenedor
 
-`.kapi-field` tenía `max-width: 340px` (380 con select y 440 la subida de archivos): en un formulario
+`.kapi-field` tenía `max-width: 340px` (380 con select, 440 la subida de archivos —su caja, la zona y la lista— y 340 el slider): en un formulario
 ancho —un modal grande, una columna de dos tercios— los controles quedaban cortos y desparejos con el
 resto. Ahora un campo llena su contenedor y el ancho lo decide el layout (grilla, columnas, un
 `max-width` propio). Quien dependía del tope lo pone en su contenedor:

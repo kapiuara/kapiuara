@@ -182,7 +182,6 @@
     transition:
       border-color var(--kapi-dur-fast),
       background var(--kapi-dur-fast);
-    max-width: 440px;
   }
   .kapi-upload:hover,
   .kapi-upload.is-over {
@@ -218,7 +217,6 @@
     flex-direction: column;
     gap: 7px;
     margin-top: var(--kapi-space-5);
-    max-width: 440px;
   }
   .kapi-upload__file {
     display: flex;
