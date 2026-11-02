@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.12.0
 
 ### Agregado: `KapiSearchChip`
 
@@ -78,6 +78,8 @@ dejaba de tipar sin que se entendiera por qué.
 Ahora el default es `KapiTableKeyField<T>`: las claves que valen `string | number`. El peor caso
 pasa de «la fila entera» a lo que un id puede ser. De paso, `keyField` deja de aceptar una columna
 que nunca pudo ser clave.
+
+## 0.11.0
 
 ### Agregado: `disabled` en `KapiDropdown`
 
