@@ -5,7 +5,11 @@ import {
   type KapiTableFilterState
 } from "../../src/components/data/KapiTable";
 import { KapiTableFilter } from "../../src/components/data/KapiTableFilter";
-import { filterRows, filterSearchColumns } from "../../src/components/data/tableLogic";
+import {
+  filterRows,
+  filterSearchColumns,
+  type KapiTableColumnPinning
+} from "../../src/components/data/tableLogic";
 import { KapiBadge } from "../../src/components/display/KapiBadge";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
 import { KapiSegmented } from "../../src/components/inputs/KapiSegmented";
@@ -138,11 +142,12 @@ export const TableToolsDemo = () => {
     "kapi-demo:table-widths",
     {}
   );
-  // Fijadas: arrancan con las `sticky` (Expediente y Nombre) y se cambian desde "Columnas".
-  const [pinned, setPinned, pinnedReset] = usePersistentState<string[]>("kapi-demo:table-pinned", [
-    "expediente",
-    "nombre"
-  ]);
+  // Fijadas por borde: arrancan con Expediente y Nombre a la izquierda y se cambian desde "Columnas"
+  // o con click derecho en el encabezado. Clave nueva: la anterior guardaba la forma de lista.
+  const [pinned, setPinned, pinnedReset] = usePersistentState<KapiTableColumnPinning>(
+    "kapi-demo:table-pinning",
+    { left: ["expediente", "nombre"], right: [] }
+  );
 
   // Cinco demos de tabla en una vista eran 3,4 pantallas de scroll: se agrupan por lo que muestran.
   const [tab, setTab] = useState<Tab>("columnas");

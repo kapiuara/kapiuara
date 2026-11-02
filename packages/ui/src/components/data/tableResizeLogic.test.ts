@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   draftStickyLefts,
+  draftStickyRights,
   endResizeDrag,
   moveResizeDrag,
   needsDraftLeftPaint,
@@ -64,6 +65,22 @@ describe("draftStickyLefts", () => {
 
   it("uses committed overrides for the other columns", () => {
     expect(draftStickyLefts(cols, { a: 80 }, "b", 200, 0)).toEqual([0, 80, undefined]);
+  });
+});
+
+describe("draftStickyRights", () => {
+  const cols = [
+    { key: "a" },
+    { key: "b", sticky: "right" as const, width: 120 },
+    { key: "c", sticky: "right" as const, width: 90 }
+  ];
+
+  it("recomputes right offsets from the edge with the in-progress width of the dragged column", () => {
+    expect(draftStickyRights(cols, {}, "c", 140, 56)).toEqual([undefined, 196, 56]);
+  });
+
+  it("dragging the inner right column does not move the outer one", () => {
+    expect(draftStickyRights(cols, { c: 100 }, "b", 200, 0)).toEqual([undefined, 100, 0]);
   });
 });
 

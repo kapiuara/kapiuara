@@ -4,9 +4,11 @@
 import {
   clampColumnWidth,
   computeStickyOffsets,
+  computeStickyRightOffsets,
   effectiveColumnWidth,
   resizeColumn,
-  type KapiTableColumnWidths
+  type KapiTableColumnWidths,
+  type KapiTableSticky
 } from "./tableLogic";
 
 /** Arrastre en curso: dónde empezó y el ancho borrador actual (px enteros, ya acotado). */
@@ -63,7 +65,7 @@ export const needsDraftLeftPaint = (
 
 /** `left` de las columnas sticky con el ancho borrador de la columna arrastrada. */
 export const draftStickyLefts = (
-  columns: ReadonlyArray<{ key: string; sticky?: boolean; width?: number }>,
+  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined; width?: number }>,
   widths: Readonly<KapiTableColumnWidths>,
   key: string,
   width: number,
@@ -75,4 +77,20 @@ export const draftStickyLefts = (
       width: c.key === key ? width : effectiveColumnWidth(c, widths)
     })),
     startOffset
+  );
+
+/** `right` de las columnas fijas a la derecha con el ancho borrador de la columna arrastrada. */
+export const draftStickyRights = (
+  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined; width?: number }>,
+  widths: Readonly<KapiTableColumnWidths>,
+  key: string,
+  width: number,
+  endOffset: number
+): Array<number | undefined> =>
+  computeStickyRightOffsets(
+    columns.map((c) => ({
+      sticky: c.sticky,
+      width: c.key === key ? width : effectiveColumnWidth(c, widths)
+    })),
+    endOffset
   );

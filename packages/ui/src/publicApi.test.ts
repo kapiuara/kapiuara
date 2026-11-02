@@ -454,8 +454,8 @@ const PUBLIC_RUNTIME_API = [
   "toastStore",
   "toggleColumnVisibility",
   "toggleOpenId",
-  "togglePinnedColumn",
   "headerMenuActions",
+  "setColumnPin",
   "tourStorageKey",
   "typingText",
   "unsavedGuardHandler",
@@ -518,7 +518,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (387)
+  // Tipos y componentes con prefijo Kapi (389)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -834,6 +834,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTabItem",
   "KapiTableColumnPinning",
   "KapiTableHeaderAction",
+  "KapiTableSticky",
+  "KapiTableStickySide",
   "KapiTabPanelProps",
   "KapiTableCellValue",
   "KapiTableColumn",
