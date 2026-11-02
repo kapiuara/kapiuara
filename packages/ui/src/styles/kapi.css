@@ -1246,6 +1246,13 @@
     max-width: none;
     max-height: none;
     border-radius: 0;
+    /* Pantalla completa = una vista de la app: el cuerpo lleva el fondo de la app para que las
+       tarjetas de adentro se distingan; cabecera y pie quedan como barras de superficie. */
+    background: var(--kapi-bg);
+  }
+  .kapi-modal--full > .kapi-modal__head,
+  .kapi-modal--full > .kapi-modal__foot {
+    background: var(--kapi-card);
   }
   .kapi-modal.kapi-modal--origin {
     animation: kapi-origin-pop var(--kapi-dur-base) var(--kapi-ease);

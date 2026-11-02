@@ -9,6 +9,7 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - S3. ~~Publicar ya~~ → "la nueva versión vamos a tenerla cuando juntemos más cosas, aún no" (L5): sin tag ni subida de versión por ahora; el CHANGELOG acumula en una sección sin publicar. `gestion` usa la librería local (`link:`) para probar.
 - S4. "falta interacción con click derecho sobre la tabla por ejemplo tipo atajos en el header para ordenar y tal pero sin romper la optimización y demás cosas".
 - S5. "es normal que en todos los modal con form se vean así? como que no ocupa todo fíjate eso algo pasa": causa en la librería, `.kapi-field` con `max-width: 340px` (y `--sel` 380, subida de archivos 440). El campo llena su contenedor; el layout decide el ancho.
+- S6. "queda muy blanco no te parece? cómo lo solucionamos? fijate que el front del otro tiene de fondo el color de fondo de la app y tiene las card dentro entonces no queda todo el mismo color en sí y el header y footer habría que ver cómo manejarlo": `KapiModal size="full"` con cuerpo `--kapi-bg` y cabecera/pie `--kapi-card`.
 
 ## Tasks
 
@@ -17,6 +18,7 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - [ ] T3 (S3) `gestion` enlazada a la librería local; release pendiente de decisión del usuario. inline.
 - [ ] T4 (S4) Menú de click derecho en el encabezado (ordenar, fijar, ocultar), sin tocar virtualización ni el menú de filas. inline.
 - [ ] T5 (S5) Campos de formulario a todo el ancho (commit aparte: cambia lo que ven los consumidores). inline.
+- [x] T6 (S6) Fondo de la app en el modal completo (commit aparte, cambia lo que ven los consumidores). inline.
 
 ## Log
 
@@ -26,4 +28,6 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - L4 (2026-11-02) User: "es nroa, qeu en todos lso fmodl con form dse vena asi? ocmo qeu no ocupa todo ifajte eso algo pasa" + "adema sen la demo ahce esto lo de nuva ciena ique abre como un fullscreenmodal fiajte eos" → en `gestion` el alta pasó a `KapiModal size="full"` en dos columnas (bfce470, repo gestion).
 - L5 (2026-11-02) User: "ademas falta itnecion con click derecho sobre la tabla por eojeeplo tipo atajos en el ehader para oderdar y tal pero sin romepr la opriotzaioc ny demas cosas" · "la nueva verison vmaos a tnerla cuando mjutnoemso mcahs cosas aun no"
 - L6 T1+T2: RED observado (9 lógica, 4 DOM), GREEN: data 361 tests; suite ui 3073+ verde salvo el inventario de API, actualizado a propósito (+3 helpers, +1 tipo). Medición en gestion: sin desborde horizontal a 1366/1280/1024.
+- L7 (2026-11-02) User (captura del alta en gestion): "qeuda muy blanco no te aprece? como lo sioalcuioanmos? fiatje que eel fornt del otro tiene  de fondo el color de fondo  de la app y tien las crd dentro etocens no qeuda todo el mismo color en si  y el herder y fotoer habira uqe ver como manearlo o que colro ocomo ahetelo aca"
+- L8 T1+T2 en 2bb25dc; visual: 9 capturas esperadas actualizadas (350 pasan).
 
