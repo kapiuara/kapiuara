@@ -28,6 +28,21 @@ mano escribía la misma frase dos veces y se separaban. `onSubmit` es opcional y
 hace `preventDefault` para que el filtro no envíe el `<form>` que lo contenga. Escape NO limpia: una
 fila de filtros vive dentro de modales y offcanvas, donde Escape es «cerrar».
 
+### Agregado: `unit` en `KapiBarChart` y `KapiLineChart`
+
+```tsx
+<KapiBarChart categories={paises} series={[montos]} unit={(n) => `$ ${n}`} />
+```
+
+Los gráficos abreviaban bien (`740,1 k`) pero no sabían decir de qué era el número. En un reporte de
+montos, eso significa que el valor se lee y la moneda no.
+
+**Recibe el texto ya formateado, no el número**, y ésa es la decisión: el eje abrevia porque una
+etiqueta compite por lugar, y la tabla no porque es donde el número se lee exacto. Esa diferencia es
+del gráfico. Si la función recibiera el número, el consumidor tendría que replicarla —o perderla—, y
+un eje con el importe completo deja de leerse. Se aplica en los cuatro lugares donde el gráfico
+escribe un número: eje, etiqueta sobre la marca, tooltip y tabla.
+
 ### Agregado: `disabled` en `KapiDropdown`
 
 ```tsx
