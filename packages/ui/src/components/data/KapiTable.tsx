@@ -32,6 +32,7 @@ import { useDragScroll } from "../../hooks/useDragScroll";
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
   draftStickyLefts,
+  draftStickyRights,
   needsDraftLeftPaint,
   endResizeDrag,
   moveResizeDrag,
@@ -57,7 +58,10 @@ import {
   CHECKBOX_PRESETS_COL_WIDTH,
   computePagination,
   computeStickyOffsets,
+  computeStickyRightOffsets,
+  firstRightStickyIndex,
   lastStickyIndex,
+  stickySideOf,
   applyRangeSelection,
   selectOnlyWithin,
   buildCsv,
@@ -80,7 +84,7 @@ import {
   toggleAllIds,
   toggleColumnVisibility,
   toggleId,
-  togglePinnedColumn,
+  setColumnPin,
   headerMenuActions,
   pinColumns,
   stickyKeysOf,
@@ -88,6 +92,8 @@ import {
   visibleColumnsOf,
   type KapiTableColumnPinning,
   type KapiTableHeaderAction,
+  type KapiTableSticky,
+  type KapiTableStickySide,
   type KapiTableColumnVisibility,
   type KapiTableColumnWidths,
   type ScrollWindow,
@@ -116,13 +122,14 @@ export type KapiTableCellValue = string | number | boolean | Date | null | undef
 type KapiTableColumnBase<T> = {
   /** Encabezado de la columna. */
   label: ReactNode;
-  /** Ancho en px. En columnas `sticky` fija el ancho y el offset de las siguientes. */
+  /** Ancho en px. En columnas `sticky` fija el ancho y el offset de las vecinas fijas. */
   width?: number;
   /**
-   * Se clava a la izquierda (después de la columna de checkboxes, si hay). Con fijado (`columnPinning`
-   * o `pinnedColumns`) es el valor inicial y las columnas fijadas pasan adelante.
+   * Clava la columna a un borde: `true` o `"left"` a la izquierda (después de la columna de checkboxes,
+   * si hay), `"right"` a la derecha (antes de la columna de acciones, que siempre va última). Con fijado
+   * (`columnPinning` o `pinnedColumns`) es el valor inicial y las fijadas se juntan contra su borde.
    */
-  sticky?: boolean;
+  sticky?: KapiTableSticky;
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
   flex?: boolean;
   /** Alineación del contenido de la celda y del encabezado. */
@@ -211,8 +218,10 @@ export type KapiTableLabels = {
   columns: string;
   /** Grupo del menú "Columnas" que muestra u oculta columnas (solo se titula si también hay fijado). */
   showColumns: string;
-  /** Grupo del menú "Columnas" que fija columnas a la izquierda (`columnPinning`). */
+  /** Grupo del menú "Columnas" (y acción del encabezado) que fija columnas a la izquierda (`columnPinning`). */
   pinColumns: string;
+  /** Grupo del menú "Columnas" (y acción del encabezado) que fija columnas a la derecha (`columnPinning`). */
+  pinColumnsRight: string;
   /** Nombre accesible del menú del encabezado (`headerMenu`), seguido del nombre de la columna. */
   columnActions: string;
   /** Menú del encabezado: ordenar de menor a mayor. */
@@ -264,6 +273,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   columns: "Columnas",
   showColumns: "Mostrar",
   pinColumns: "Fijar a la izquierda",
+  pinColumnsRight: "Fijar a la derecha",
   columnActions: "Acciones de la columna",
   sortAsc: "Orden ascendente",
   sortDesc: "Orden descendente",
@@ -496,16 +506,17 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
   defaultColumnVisibility?: KapiTableColumnVisibility;
   /** Se llama al mostrar u ocultar columnas. */
   onColumnVisibilityChange?: (visibility: KapiTableColumnVisibility) => void;
-  /** Suma al menú "Columnas" la opción de fijar columnas a la izquierda: el usuario elige cuáles. */
+  /** Suma al menú "Columnas" fijar columnas a la izquierda o a la derecha: el usuario elige cuáles y dónde. */
   columnPinning?: boolean;
   /**
-   * Columnas fijadas controladas (claves; manda sobre `sticky`). Las fijadas se dibujan primero, en el
-   * orden de `columns`. Sin esta prop la tabla maneja su estado.
+   * Columnas fijadas controladas, por borde (`{ left, right }`; manda sobre `sticky`). Se dibujan las de
+   * la izquierda, las libres y las de la derecha, cada grupo en el orden de `columns`; la de acciones
+   * va siempre última. Sin esta prop la tabla maneja su estado.
    */
   pinnedColumns?: KapiTableColumnPinning;
-  /** Fijadas iniciales sin control. Default: las columnas `sticky`. */
+  /** Fijadas iniciales sin control. Default: las columnas `sticky`, por lado. */
   defaultPinnedColumns?: KapiTableColumnPinning;
-  /** Se llama al fijar o soltar una columna, con las claves fijadas. */
+  /** Se llama al fijar, soltar o cambiar de lado una columna, con las claves fijadas por borde. */
   onPinnedColumnsChange?: (pinned: KapiTableColumnPinning) => void;
   /**
    * Click derecho (o tecla de menú) en un encabezado: atajos para ordenar, fijar (`columnPinning`) y
@@ -592,8 +603,37 @@ const columnBoxStyle = <T,>(
   };
 };
 
-const cellClass = <T,>(c: KapiTableColumn<T>, isLastSticky = false) =>
-  `${c.sticky ? "is-sticky" : ""}${c.sticky && isLastSticky ? " is-sticky-last" : ""}${c.flex ? " is-flex" : ""}${c.align ? ` is-align-${c.align}` : ""}`;
+/** Geometría de las columnas fijas, compartida por encabezado, filas y esqueleto (memoizada). */
+type StickyLayout = {
+  /** `left` de cada columna fija a la izquierda (índice visible). */
+  lefts: ReadonlyArray<number | undefined>;
+  /** `right` de cada columna fija a la derecha (índice visible). */
+  rights: ReadonlyArray<number | undefined>;
+  /** Última fija a la izquierda: dibuja la sombra de ese borde. */
+  lastLeft: number;
+  /** Primera fija a la derecha: dibuja la sombra de ese borde (y Acciones deja de dibujarla). */
+  firstRight: number;
+};
+
+const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLayout) => {
+  const side = stickySideOf(c.sticky);
+  return joinClasses(
+    side && "is-sticky",
+    side === "right" && "is-sticky-right",
+    side === "left" && i === layout.lastLeft && "is-sticky-last",
+    side === "right" && i === layout.firstRight && "is-sticky-first-right",
+    c.flex && "is-flex",
+    c.align && `is-align-${c.align}`
+  );
+};
+
+const stickyInset = (i: number, layout: StickyLayout): CSSProperties => ({
+  left: layout.lefts[i],
+  right: layout.rights[i]
+});
+
+/** Clase de la celda de acciones: sin sombra propia cuando hay fijas a la derecha pegadas a ella. */
+const actColClass = (layout: StickyLayout) => `kapi-actcol${layout.firstRight >= 0 ? " is-joined" : ""}`;
 
 const renderCell = <T,>(
   c: KapiTableColumn<T>,
@@ -808,8 +848,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     () => defaultPinnedColumns ?? stickyKeysOf(columns)
   );
   const pinned = pinnedControlled ? pinnedColumns : innerPinned;
-  const togglePinned = (key: string) => {
-    const next = togglePinnedColumn(pinned, key);
+  const changePin = (key: string, side: KapiTableStickySide | null) => {
+    const next = setColumnPin(pinned, key, side);
     if (!pinnedControlled) setInnerPinned(next);
     onPinnedColumnsChange?.(next);
   };
@@ -857,10 +897,47 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       ),
     [visibleColumns, widths, selectable, selectColWidth, expandable]
   );
-  /** Índice de la última columna sticky: sólo ella dibuja la sombra del borde sticky↔scroll. */
-  const lastSticky = useMemo(() => lastStickyIndex(visibleColumns), [visibleColumns]);
   const hideableColumns = columns.filter((c) => c.hideable !== false);
   const hasActions = Boolean(actions || rowMenu);
+  /* Fijas a la derecha: se apilan desde el borde empezando después de Acciones, cuyo ancho depende
+     de sus botones y no está declarado, así que se mide (solo si hace falta). */
+  const hasRightPins = useMemo(
+    () => visibleColumns.some((c) => stickySideOf(c.sticky) === "right"),
+    [visibleColumns]
+  );
+  const actHeadRef = useRef<HTMLTableCellElement>(null);
+  const [actionsWidth, setActionsWidth] = useState(0);
+  useLayoutEffect(() => {
+    const th = actHeadRef.current;
+    if (!th || !hasRightPins) return undefined;
+    const read = () => {
+      const w = th.getBoundingClientRect().width;
+      setActionsWidth((prev) => (prev === w ? prev : w));
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(th);
+    return () => ro.disconnect();
+  }, [hasRightPins, hasActions]);
+  const rightEnd = hasActions ? actionsWidth : 0;
+  const rights = useMemo(
+    () =>
+      computeStickyRightOffsets(
+        visibleColumns.map((c) => ({ sticky: c.sticky, width: effectiveColumnWidth(c, widths) })),
+        rightEnd
+      ),
+    [visibleColumns, widths, rightEnd]
+  );
+  const stickyLayout = useMemo<StickyLayout>(
+    () => ({
+      lefts,
+      rights,
+      lastLeft: lastStickyIndex(visibleColumns),
+      firstRight: firstRightStickyIndex(visibleColumns)
+    }),
+    [lefts, rights, visibleColumns]
+  );
   /** El botón "Columnas" aparece si hay columnas para ocultar o si se pueden fijar. */
   const columnMenu = (columnToggle && hideableColumns.length > 0) || columnPinning;
   /** Ítems del menú del encabezado abierto: se arman solo al abrirlo, nada por fila ni por render. */
@@ -883,10 +960,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           return { label: text.sortDesc, onClick: () => commitSort({ key, direction: "desc" }) };
         case "sort-clear":
           return { label: text.sortClear, onClick: () => commitSort(null) };
-        case "pin":
-          return { label: text.pinColumns, onClick: () => togglePinned(key) };
+        case "pin-left":
+          return { label: text.pinColumns, onClick: () => changePin(key, "left") };
+        case "pin-right":
+          return { label: text.pinColumnsRight, onClick: () => changePin(key, "right") };
         case "unpin":
-          return { label: text.unpinColumn, onClick: () => togglePinned(key) };
+          return { label: text.unpinColumn, onClick: () => changePin(key, null) };
         case "hide":
           return { label: text.hideColumn, onClick: () => toggleColumn(key) };
       }
@@ -995,6 +1074,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
    * congelado y lo que scrollea, no el final del contenido, y está del lado izquierdo.
    */
   const [cortaDerecha, setCortaDerecha] = useState(false);
+  /** ¿Hay contenido scrolleado por debajo de las fijas de la izquierda? Prende su sombra. */
+  const [cortaIzquierda, setCortaIzquierda] = useState(false);
   const medirBordes = useCallback((el: HTMLElement) => {
     /*
      * El máximo real se mide contra la caja CON la barra de scroll, no contra `clientWidth`.
@@ -1011,6 +1092,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
      */
     const tope = el.scrollWidth - el.getBoundingClientRect().width;
     setCortaDerecha(el.scrollLeft < tope - 1);
+    setCortaIzquierda(el.scrollLeft > 1);
   }, []);
 
   const measure = useCallback(() => {
@@ -1171,28 +1253,43 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
    * sticky) a lo sumo una vez por frame, sin re-renderizar filas. El estado `widths` y
    * `onColumnWidthsChange` se confirman una sola vez al soltar; al cancelar se restaura el estilo.
    */
-  const resizeCtx = useRef({ visibleColumns, widths, lefts, offset: 0 });
+  const resizeCtx = useRef({ visibleColumns, widths, lefts, rights, offset: 0, rightEnd: 0 });
   resizeCtx.current = {
     visibleColumns,
     widths,
     lefts,
-    offset: (selectable ? selectColWidth : 0) + (expandable ? EXPANDER_COL_WIDTH : 0)
+    rights,
+    offset: (selectable ? selectColWidth : 0) + (expandable ? EXPANDER_COL_WIDTH : 0),
+    rightEnd
   };
   /** Estilo inline original (el que puso React) de cada celda tocada durante el arrastre. */
   const draftTouched = useRef(new Map<HTMLElement, string>());
   /** `left` pintado por columna durante el arrastre en curso. */
   const draftPaintedLefts = useRef(new Map<string, number | undefined>());
+  /** `right` pintado por columna durante el arrastre en curso. */
+  const draftPaintedRights = useRef(new Map<string, number | undefined>());
   const [paintDraft] = useState(() =>
     rafThrottle((d: ResizeDrag) => {
       const table = tableRef.current;
       if (!table) return;
       const ctx = resizeCtx.current;
       const draftLefts = draftStickyLefts(ctx.visibleColumns, ctx.widths, d.key, d.width, ctx.offset);
+      const draftRights = draftStickyRights(ctx.visibleColumns, ctx.widths, d.key, d.width, ctx.rightEnd);
       ctx.visibleColumns.forEach((c, i) => {
         const isTarget = c.key === d.key;
-        const painted = draftPaintedLefts.current.get(c.key);
-        if (!isTarget && !needsDraftLeftPaint(draftLefts[i], ctx.lefts[i], painted)) return;
+        const moveLeft = needsDraftLeftPaint(
+          draftLefts[i],
+          ctx.lefts[i],
+          draftPaintedLefts.current.get(c.key)
+        );
+        const moveRight = needsDraftLeftPaint(
+          draftRights[i],
+          ctx.rights[i],
+          draftPaintedRights.current.get(c.key)
+        );
+        if (!isTarget && !moveLeft && !moveRight) return;
         draftPaintedLefts.current.set(c.key, draftLefts[i]);
+        draftPaintedRights.current.set(c.key, draftRights[i]);
         const sel = `[data-col="${cssEscape(c.key)}"]`;
         table
           .querySelectorAll<HTMLElement>(`:scope > thead > tr > ${sel}, :scope > tbody > tr > ${sel}`)
@@ -1206,6 +1303,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             }
             const left = draftLefts[i];
             if (left !== undefined) cell.style.left = `${left}px`;
+            const right = draftRights[i];
+            if (right !== undefined) cell.style.right = `${right}px`;
           });
       });
     })
@@ -1218,6 +1317,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     });
     draftTouched.current.clear();
     draftPaintedLefts.current.clear();
+    draftPaintedRights.current.clear();
   };
   useEffect(() => () => paintDraft.cancel(), [paintDraft]);
 
@@ -1324,14 +1424,14 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         <td
           key={c.key}
           data-col={c.key}
-          className={cellClass(c, i === lastSticky)}
-          style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths) }}
+          className={cellClass(c, i, stickyLayout)}
+          style={{ ...stickyInset(i, stickyLayout), ...columnBoxStyle(c, "td", widths) }}
         >
           {skeletonBar(c, i, row)}
         </td>
       ))}
       {hasActions && (
-        <td className="kapi-actcol">
+        <td className={actColClass(stickyLayout)}>
           <KapiSkeleton width={28} height={14} radius={6} style={{ marginLeft: "auto" }} />
         </td>
       )}
@@ -1422,14 +1522,19 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                         : [];
                       // Sin fijado, el menú queda como siempre: la lista suelta, sin grupos.
                       if (!columnPinning) return showItems;
-                      const pinItems = visibleColumnsOf(columns, visibility).map((c) => (
-                        <ColumnMenuItem
-                          key={c.key}
-                          label={c.label}
-                          checked={pinned.includes(c.key)}
-                          onClick={() => togglePinned(c.key)}
-                        />
-                      ));
+                      // Un grupo por borde; tildar una columna en un lado la saca del otro.
+                      const pinItems = (side: KapiTableStickySide) =>
+                        visibleColumnsOf(columns, visibility).map((c) => {
+                          const on = pinned[side].includes(c.key);
+                          return (
+                            <ColumnMenuItem
+                              key={c.key}
+                              label={c.label}
+                              checked={on}
+                              onClick={() => changePin(c.key, on ? null : side)}
+                            />
+                          );
+                        });
                       return (
                         <>
                           {showItems.length > 0 && (
@@ -1438,7 +1543,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                               <div role="separator" className="kapi-ctxmenu__sep" />
                             </>
                           )}
-                          <ColumnMenuGroup label={text.pinColumns}>{pinItems}</ColumnMenuGroup>
+                          <ColumnMenuGroup label={text.pinColumns}>{pinItems("left")}</ColumnMenuGroup>
+                          <div role="separator" className="kapi-ctxmenu__sep" />
+                          <ColumnMenuGroup label={text.pinColumnsRight}>{pinItems("right")}</ColumnMenuGroup>
                         </>
                       );
                     })()}
@@ -1479,7 +1586,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
-        className={tableWrapClass({ cortaDerecha, hasActions })}
+        className={tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins })}
         ref={ref}
         tabIndex={0}
         style={fill ? undefined : { maxHeight }}
@@ -1526,15 +1633,23 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                 <th
                   key={c.key}
                   data-col={c.key}
-                  className={`${cellClass(c, i === lastSticky)}${c.sortable ? " is-sortable" : ""}`}
+                  className={joinClasses(cellClass(c, i, stickyLayout), c.sortable && "is-sortable")}
                   aria-sort={ariaSort(c)}
-                  style={{ left: lefts[i], ...columnBoxStyle(c, "th", widths), textAlign: c.align }}
+                  style={{
+                    ...stickyInset(i, stickyLayout),
+                    ...columnBoxStyle(c, "th", widths),
+                    textAlign: c.align
+                  }}
                 >
                   {headerContent(c)}
                   {resizeHandle(c)}
                 </th>
               ))}
-              {hasActions && <th className="kapi-actcol">{text.actions}</th>}
+              {hasActions && (
+                <th ref={actHeadRef} className={actColClass(stickyLayout)}>
+                  {text.actions}
+                </th>
+              )}
             </tr>
           </thead>
           <tbody>
@@ -1567,8 +1682,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     expandable={expandable}
                     rowHeight={virtual ? rowHeight : undefined}
                     columns={visibleColumns}
-                    lefts={lefts}
-                    lastSticky={lastSticky}
+                    layout={stickyLayout}
                     widths={widths}
                     text={text}
                     onCopy={onCopy}
@@ -1649,8 +1763,7 @@ type TableRowProps<T, Id> = {
   expandable: boolean;
   rowHeight: number | undefined;
   columns: ReadonlyArray<KapiTableColumn<T>>;
-  lefts: ReadonlyArray<number | undefined>;
-  lastSticky: number;
+  layout: StickyLayout;
   widths: KapiTableColumnWidths;
   text: KapiTableLabels;
   onCopy: ((value: unknown) => void) | undefined;
@@ -1680,8 +1793,7 @@ function TableRowImpl<T, Id>({
   expandable,
   rowHeight,
   columns,
-  lefts,
-  lastSticky,
+  layout,
   widths,
   text,
   onCopy,
@@ -1745,8 +1857,8 @@ function TableRowImpl<T, Id>({
           <td
             key={c.key}
             data-col={c.key}
-            className={cellClass(c, i === lastSticky)}
-            style={{ left: lefts[i], ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
+            className={cellClass(c, i, layout)}
+            style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
             data-label={
               typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined
             }
@@ -1755,7 +1867,7 @@ function TableRowImpl<T, Id>({
           </td>
         ))}
         {hasActions && (
-          <td className="kapi-actcol">
+          <td className={actColClass(layout)}>
             <div className="kapi-actcol__in">
               {actions ? actions(r) : null}
               {rowMenu && (

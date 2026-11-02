@@ -29,7 +29,9 @@ import {
   visibleColumnsOf,
   pinColumns,
   stickyKeysOf,
-  togglePinnedColumn,
+  setColumnPin,
+  computeStickyRightOffsets,
+  firstRightStickyIndex,
   tableWrapClass,
   headerMenuActions,
   EXPANDER_COL_WIDTH,
@@ -66,6 +68,34 @@ describe("computeStickyOffsets", () => {
   it("sticky sin width usa 170", () => {
     expect(computeStickyOffsets([{ sticky: true }, { sticky: true }])).toEqual([0, 170]);
   });
+  it("las fijas a la derecha no cuentan para la izquierda", () => {
+    expect(
+      computeStickyOffsets([
+        { sticky: "left", width: 100 },
+        { sticky: "right", width: 80 },
+        { sticky: true, width: 50 }
+      ])
+    ).toEqual([0, undefined, 100]);
+  });
+});
+
+describe("computeStickyRightOffsets", () => {
+  it("acumula desde el borde derecho, arrancando en el ancho de Acciones", () => {
+    expect(
+      computeStickyRightOffsets(
+        [
+          { width: 90 },
+          { sticky: "right", width: 100 },
+          { sticky: true, width: 60 },
+          { sticky: "right", width: 80 }
+        ],
+        56
+      )
+    ).toEqual([undefined, 136, undefined, 56]);
+  });
+  it("sin Acciones arranca en 0 y sin width usa 170", () => {
+    expect(computeStickyRightOffsets([{ sticky: "right" }, { sticky: "right" }])).toEqual([170, 0]);
+  });
 });
 
 describe("computeStickyOffsets con expansor", () => {
@@ -85,6 +115,16 @@ describe("lastStickyIndex", () => {
   });
   it("toma la última aunque haya una no-sticky en el medio", () => {
     expect(lastStickyIndex([{ sticky: true }, {}, { sticky: true }, {}])).toBe(2);
+  });
+  it("solo mira las fijas a la izquierda", () => {
+    expect(lastStickyIndex([{ sticky: "left" }, {}, { sticky: "right" }])).toBe(0);
+  });
+});
+
+describe("firstRightStickyIndex", () => {
+  it("la primera fija a la derecha dibuja la sombra; -1 si no hay", () => {
+    expect(firstRightStickyIndex([{ sticky: true }, {}, { sticky: "right" }, { sticky: "right" }])).toBe(2);
+    expect(firstRightStickyIndex([{ sticky: true }, {}])).toBe(-1);
   });
 });
 
@@ -617,70 +657,106 @@ describe("rowSelectLabel", () => {
 });
 
 describe("columnas fijadas", () => {
-  const cols = [{ key: "a" }, { key: "b", sticky: true }, { key: "c" }, { key: "d", sticky: true }];
+  const cols = [
+    { key: "a" },
+    { key: "b", sticky: true },
+    { key: "c" },
+    { key: "d", sticky: "right" as const },
+    { key: "e" }
+  ];
 
-  it("las fijadas iniciales son las columnas sticky", () => {
-    expect(stickyKeysOf(cols)).toEqual(["b", "d"]);
+  it("las fijadas iniciales salen de sticky, por lado", () => {
+    expect(stickyKeysOf(cols)).toEqual({ left: ["b"], right: ["d"] });
   });
 
-  it("dibuja primero las fijadas, en el orden de las columnas, y marca sticky solo a ellas", () => {
-    expect(pinColumns(cols, ["d", "a"])).toEqual([
+  it("orden: izquierda · libres · derecha, cada grupo en el orden de las columnas", () => {
+    expect(pinColumns(cols, { left: ["c", "a"], right: ["e", "b"] })).toEqual([
       { key: "a", sticky: true },
-      { key: "d", sticky: true },
-      { key: "b", sticky: false },
-      { key: "c" }
+      { key: "c", sticky: true },
+      { key: "d", sticky: false },
+      { key: "b", sticky: "right" },
+      { key: "e", sticky: "right" }
     ]);
   });
 
   it("sin fijadas no reordena y suelta las sticky", () => {
-    expect(pinColumns(cols, []).map((c) => [c.key, Boolean(c.sticky)])).toEqual([
+    expect(pinColumns(cols, { left: [], right: [] }).map((c) => [c.key, Boolean(c.sticky)])).toEqual([
       ["a", false],
       ["b", false],
       ["c", false],
-      ["d", false]
+      ["d", false],
+      ["e", false]
     ]);
   });
 
-  it("conserva la misma columna (identidad) si su estado no cambia", () => {
-    expect(pinColumns(cols, ["b"])[0]).toBe(cols[1]);
+  it("conserva la misma columna (identidad) si su lado no cambia", () => {
+    const out = pinColumns(cols, { left: ["b"], right: ["d"] });
+    expect(out[0]).toBe(cols[1]);
+    expect(out[4]).toBe(cols[3]);
   });
 
-  it("fija y suelta sin mutar", () => {
-    const pinned = ["b"];
-    expect(togglePinnedColumn(pinned, "c")).toEqual(["b", "c"]);
-    expect(togglePinnedColumn(pinned, "b")).toEqual([]);
-    expect(pinned).toEqual(["b"]);
+  it("una clave en los dos lados queda a la izquierda", () => {
+    expect(pinColumns(cols, { left: ["a"], right: ["a"] })[0]).toEqual({ key: "a", sticky: true });
   });
 
-  it("los offsets sticky de las fijadas quedan contiguos desde el borde", () => {
+  it("setColumnPin fija, cambia de lado y suelta, sin mutar", () => {
+    const pinned = { left: ["b"], right: ["d"] };
+    expect(setColumnPin(pinned, "c", "left")).toEqual({ left: ["b", "c"], right: ["d"] });
+    expect(setColumnPin(pinned, "b", "right")).toEqual({ left: [], right: ["d", "b"] });
+    expect(setColumnPin(pinned, "d", "left")).toEqual({ left: ["b", "d"], right: [] });
+    expect(setColumnPin(pinned, "d", null)).toEqual({ left: ["b"], right: [] });
+    expect(pinned).toEqual({ left: ["b"], right: ["d"] });
+  });
+
+  it("los offsets de las fijadas quedan contiguos desde cada borde", () => {
     const ordered = pinColumns(
       [
         { key: "a", width: 100 },
         { key: "b", width: 80 },
         { key: "c", width: 120 }
       ],
-      ["c"]
+      { left: ["c"], right: ["a"] }
     );
+    expect(ordered.map((c) => c.key)).toEqual(["c", "b", "a"]);
     expect(computeStickyOffsets(ordered)).toEqual([0, undefined, undefined]);
+    expect(computeStickyRightOffsets(ordered, 40)).toEqual([undefined, undefined, 40]);
   });
 });
 
 describe("tableWrapClass", () => {
-  it("difumina el borde derecho cuando hay más contenido", () => {
-    expect(tableWrapClass({ cortaDerecha: true, hasActions: false })).toBe("kapi-tablewrap is-corta-derecha");
+  it("difumina el borde derecho cuando hay más contenido y nada fijo en ese borde", () => {
+    expect(tableWrapClass({ cortaDerecha: true, cortaIzquierda: false, rightEdge: false })).toBe(
+      "kapi-tablewrap is-corta-derecha is-shaded-end"
+    );
   });
 
-  it("no difumina sobre la columna de acciones fija: su sombra ya marca el borde", () => {
-    expect(tableWrapClass({ cortaDerecha: true, hasActions: true })).toBe("kapi-tablewrap");
+  it("con algo fijo a la derecha (Acciones o una columna) no difumina: la sombra marca el borde", () => {
+    expect(tableWrapClass({ cortaDerecha: true, cortaIzquierda: false, rightEdge: true })).toBe(
+      "kapi-tablewrap is-shaded-end"
+    );
   });
 
-  it("sin más contenido no agrega nada", () => {
-    expect(tableWrapClass({ cortaDerecha: false, hasActions: false })).toBe("kapi-tablewrap");
+  it("scrolleada desde la izquierda prende la sombra de las fijas a la izquierda", () => {
+    expect(tableWrapClass({ cortaDerecha: false, cortaIzquierda: true, rightEdge: true })).toBe(
+      "kapi-tablewrap is-shaded-start"
+    );
+  });
+
+  it("sin contenido oculto no agrega nada", () => {
+    expect(tableWrapClass({ cortaDerecha: false, cortaIzquierda: false, rightEdge: false })).toBe(
+      "kapi-tablewrap"
+    );
   });
 });
 
 describe("headerMenuActions", () => {
-  const base = { sort: null, pinned: [], canPin: false, canHide: false, visibleCount: 3 };
+  const base = {
+    sort: null,
+    pinned: { left: [], right: [] },
+    canPin: false,
+    canHide: false,
+    visibleCount: 3
+  };
 
   it("columna ordenable: ascendente y descendente; quitar orden solo si ordena por ella", () => {
     expect(headerMenuActions({ key: "a", sortable: true }, base)).toEqual([["sort-asc", "sort-desc"]]);
@@ -692,9 +768,14 @@ describe("headerMenuActions", () => {
     ).toEqual([["sort-asc", "sort-desc"]]);
   });
 
-  it("con fijado: fijar o desfijar según el estado", () => {
-    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true })).toEqual([["pin"]]);
-    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true, pinned: ["a"] })).toEqual([["unpin"]]);
+  it("con fijado: ofrece los lados donde no está y desfijar si está fijada", () => {
+    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true })).toEqual([["pin-left", "pin-right"]]);
+    expect(
+      headerMenuActions({ key: "a" }, { ...base, canPin: true, pinned: { left: ["a"], right: [] } })
+    ).toEqual([["pin-right", "unpin"]]);
+    expect(
+      headerMenuActions({ key: "a" }, { ...base, canPin: true, pinned: { left: [], right: ["a"] } })
+    ).toEqual([["pin-left", "unpin"]]);
   });
 
   it("ocultar: solo con columnToggle, columna ocultable y si no es la última visible", () => {
@@ -705,7 +786,7 @@ describe("headerMenuActions", () => {
 
   it("grupos en orden ordenar · fijar · ocultar, sin grupos vacíos", () => {
     expect(headerMenuActions({ key: "a", sortable: true }, { ...base, canPin: true, canHide: true })).toEqual(
-      [["sort-asc", "sort-desc"], ["pin"], ["hide"]]
+      [["sort-asc", "sort-desc"], ["pin-left", "pin-right"], ["hide"]]
     );
     expect(headerMenuActions({ key: "a" }, base)).toEqual([]);
   });
