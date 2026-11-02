@@ -2723,18 +2723,39 @@
   .kapi-table2 thead th.is-sticky {
     z-index: 4;
   }
-  /* Una sola sombra en el borde sticky↔scroll: la dibuja la ÚLTIMA columna fija.
-     Las fijas del medio (y la col de checkbox) no, así no se apilan degradados. */
+  /* Una sola sombra por borde fijo↔scroll: la dibuja la ÚLTIMA fija de la izquierda y la PRIMERA
+     de la derecha (o Acciones si no hay fijas a la derecha). Las del medio (y la col de checkbox) no,
+     así no se apilan degradados. Se prenden solo con contenido escondido debajo: el contenedor marca
+     `is-shaded-start` al scrollear desde la izquierda e `is-shaded-end` mientras queda contenido a la
+     derecha (`tableWrapClass`). */
   .kapi-table2 td.is-sticky-last::after,
-  .kapi-table2 th.is-sticky-last::after {
+  .kapi-table2 th.is-sticky-last::after,
+  .kapi-table2 td.is-sticky-first-right::after,
+  .kapi-table2 th.is-sticky-first-right::after {
     content: "";
     position: absolute;
     top: 0;
-    right: 0;
     bottom: 0;
     width: 16px;
     pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
+  }
+  .kapi-table2 td.is-sticky-last::after,
+  .kapi-table2 th.is-sticky-last::after {
+    right: 0;
     background: linear-gradient(90deg, var(--kapi-edge-shade), transparent);
+  }
+  .kapi-table2 td.is-sticky-first-right::after,
+  .kapi-table2 th.is-sticky-first-right::after {
+    left: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
+  }
+  .kapi-tablewrap.is-shaded-start .is-sticky-last::after,
+  .kapi-tablewrap.is-shaded-end .is-sticky-first-right::after,
+  .kapi-tablewrap.is-shaded-end .kapi-actcol:not(.is-joined)::after {
+    opacity: 1;
   }
 
   /* Virtualización: filas de altura fija */
@@ -2885,6 +2906,8 @@
     transform: translateX(-100%);
     pointer-events: none;
     background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
+    opacity: 0;
+    transition: opacity var(--kapi-dur-fast) ease;
   }
 
   /* ---------- Visor de foto (anima desde el thumbnail) ---------- */

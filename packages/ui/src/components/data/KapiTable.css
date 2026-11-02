@@ -106,7 +106,8 @@
    La clase la calcula el componente en su `onScroll` y en un ResizeObserver propio: desaparece
    sola al llegar al final del scroll. Con columna de acciones no se pone (`tableWrapClass`): esa
    columna está clavada justo en ese borde y la máscara la fundía aunque nunca se mueve; su propia
-   sombra (`.kapi-actcol::after`) ya marca que el contenido pasa por debajo. */
+   sombra (`.kapi-actcol::after`) ya marca que el contenido pasa por debajo. Lo mismo con columnas
+   fijadas a la derecha (`sticky: "right"`). */
 .kapi .kapi-tablewrap.is-corta-derecha {
   mask-image: linear-gradient(to left, transparent 0, #000 24px);
 }
@@ -525,7 +526,11 @@
       text-transform: uppercase;
       color: var(--kapi-muted-2);
     }
-    .kapi-table2 td.is-sticky-last::after {
+    /* En tarjeta las celdas pierden su `position`: una sombra absoluta se anclaría a un ancestro y
+       cruzaría la pantalla entera (pasaba con la de Acciones). Acá no hay bordes fijos que marcar. */
+    .kapi-table2 td.is-sticky-last::after,
+    .kapi-table2 td.is-sticky-first-right::after,
+    .kapi-table2 .kapi-actcol::after {
       content: none;
     }
     /* Checkbox, expansor y acciones comparten la primera línea de la tarjeta */

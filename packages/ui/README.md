@@ -760,15 +760,20 @@ const [todas, setTodas] = useState(false);
 
 ### Columnas fijas y alto de la tabla
 
-`sticky` en una columna la clava a la izquierda: la decide quien programa. Con `columnPinning`, el menú
-«Columnas» suma el grupo «Fijar a la izquierda» y la elige **el usuario**; las fijadas se dibujan primero (en
-el orden de `columns`), así quedan contiguas desde el borde, que es lo único que `position: sticky` puede
-clavar. El estado sigue la convención de siempre: `pinnedColumns` / `defaultPinnedColumns` /
-`onPinnedColumnsChange(keys)`, y sin control arranca con las columnas `sticky`. Guardarlo por usuario es cosa
-de la app, igual que la visibilidad:
+`sticky` en una columna la clava a un borde: `true` o `"left"` a la izquierda, `"right"` a la derecha. La
+decide quien programa. Con `columnPinning`, el menú «Columnas» suma los grupos «Fijar a la izquierda» y «Fijar
+a la derecha» y lo elige **el usuario** (tildar una columna en un lado la saca del otro). Se dibujan las fijas
+a la izquierda, las libres, las fijas a la derecha y al final la columna de acciones, que es la última fija de
+ese borde; cada grupo en el orden de `columns`, así queda contiguo a su borde, que es lo único que
+`position: sticky` puede clavar. El estado sigue la convención de siempre: `pinnedColumns` /
+`defaultPinnedColumns` / `onPinnedColumnsChange({ left, right })`, y sin control arranca con las columnas
+`sticky`. Guardarlo por usuario es cosa de la app, igual que la visibilidad:
 
 ```tsx
-const [fijadas, setFijadas] = usePersistentState<string[]>("licencias:fijadas", ["id"]);
+const [fijadas, setFijadas] = usePersistentState<KapiTableColumnPinning>("licencias:fijadas", {
+  left: ["id"],
+  right: []
+});
 
 <KapiTable
   columns={columnas}
@@ -780,13 +785,16 @@ const [fijadas, setFijadas] = usePersistentState<string[]>("licencias:fijadas", 
 />;
 ```
 
-Sin ninguna de esas props la tabla no reordena nada: una `sticky` queda donde la puso el consumidor.
+Sin ninguna de esas props la tabla no reordena nada: una `sticky` queda donde la puso el consumidor. Las
+sombras de los bordes fijos aparecen solo cuando hay contenido escondido debajo (al scrollear desde el inicio,
+o mientras queda tabla a la derecha).
 
 Con `headerMenu`, click derecho (o la tecla de menú) sobre un encabezado abre atajos de esa columna: orden
-ascendente/descendente y quitar orden (si es `sortable`), fijar o desfijar (con `columnPinning`) y ocultar (con
-`columnToggle`; nunca la última visible). Usa los mismos estados y callbacks que el header y el menú
-«Columnas», así que un `sort` o `pinnedColumns` controlado se entera igual. El menú se arma solo al abrirlo
-(nada por fila, sirve con `virtual`) y un click derecho que arrastra sigue moviendo el scroll sin abrir nada.
+ascendente/descendente y quitar orden (si es `sortable`), fijar a la izquierda o a la derecha y desfijar (con
+`columnPinning`; desde una fijada, un clic la pasa al otro borde) y ocultar (con `columnToggle`; nunca la
+última visible). Usa los mismos estados y callbacks que el header y el menú «Columnas», así que un `sort` o
+`pinnedColumns` controlado se entera igual. El menú se arma solo al abrirlo (nada por fila, sirve con
+`virtual`) y un click derecho que arrastra sigue moviendo el scroll sin abrir nada.
 
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas

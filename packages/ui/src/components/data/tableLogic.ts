@@ -13,10 +13,19 @@ export const VIRTUAL_BUFFER = 6;
 
 /* ---------- Sticky ---------- */
 
-export type StickyColumnInfo = { sticky?: boolean | undefined; width?: number | undefined };
+/** Borde donde se clava una columna fija. */
+export type KapiTableStickySide = "left" | "right";
+/** Valor de `sticky` de una columna: `true` es la izquierda. */
+export type KapiTableSticky = boolean | KapiTableStickySide;
+
+export type StickyColumnInfo = { sticky?: KapiTableSticky | undefined; width?: number | undefined };
+
+/** Lado donde está clavada una columna (`null` si no es fija). `true` cuenta como izquierda. */
+export const stickySideOf = (sticky: KapiTableSticky | undefined): KapiTableStickySide | null =>
+  sticky === "right" ? "right" : sticky ? "left" : null;
 
 /**
- * `left` acumulado de cada columna sticky (las no-sticky devuelven `undefined`).
+ * `left` acumulado de cada columna fija a la izquierda (las demás devuelven `undefined`).
  * Arranca en `startOffset` (46 si hay columna de checkboxes, 0 si no).
  */
 export const computeStickyOffsets = (
@@ -26,7 +35,7 @@ export const computeStickyOffsets = (
 ): Array<number | undefined> => {
   let acc = startOffset;
   return columns.map((c) => {
-    if (!c.sticky) return undefined;
+    if (stickySideOf(c.sticky) !== "left") return undefined;
     const left = acc;
     acc += c.width || defaultWidth;
     return left;
@@ -34,16 +43,41 @@ export const computeStickyOffsets = (
 };
 
 /**
- * Índice de la última columna sticky en orden visible (o -1 si no hay ninguna). Sólo esa columna
- * dibuja la sombra del borde sticky↔scroll: las fijas del medio no, así no se apilan sombras.
+ * `right` acumulado de cada columna fija a la derecha, desde el borde hacia adentro (las demás
+ * devuelven `undefined`). Arranca en `endOffset`: el ancho de la columna de acciones, que va última.
  */
-export const lastStickyIndex = (columns: ReadonlyArray<{ sticky?: boolean }>): number => {
+export const computeStickyRightOffsets = (
+  columns: ReadonlyArray<StickyColumnInfo>,
+  endOffset = 0,
+  defaultWidth = DEFAULT_STICKY_WIDTH
+): Array<number | undefined> => {
+  const out: Array<number | undefined> = columns.map(() => undefined);
+  let acc = endOffset;
+  for (let i = columns.length - 1; i >= 0; i--) {
+    const c = columns[i]!;
+    if (stickySideOf(c.sticky) !== "right") continue;
+    out[i] = acc;
+    acc += c.width || defaultWidth;
+  }
+  return out;
+};
+
+/**
+ * Índice de la última columna fija a la izquierda en orden visible (o -1 si no hay ninguna). Sólo
+ * esa columna dibuja la sombra del borde fijo↔scroll: las fijas del medio no, así no se apilan sombras.
+ */
+export const lastStickyIndex = (columns: ReadonlyArray<{ sticky?: KapiTableSticky | undefined }>): number => {
   let last = -1;
   columns.forEach((c, i) => {
-    if (c.sticky) last = i;
+    if (stickySideOf(c.sticky) === "left") last = i;
   });
   return last;
 };
+
+/** Índice de la primera columna fija a la derecha (o -1): dibuja la sombra de ese borde. */
+export const firstRightStickyIndex = (
+  columns: ReadonlyArray<{ sticky?: KapiTableSticky | undefined }>
+): number => columns.findIndex((c) => stickySideOf(c.sticky) === "right");
 
 /* ---------- Virtualización ---------- */
 
@@ -320,42 +354,59 @@ export const toggleColumnVisibility = (
 
 /* ---------- Columnas fijadas ---------- */
 
-/** Claves de las columnas fijadas a la izquierda (el orden no importa: manda el de `columns`). */
-export type KapiTableColumnPinning = string[];
+/** Claves de las columnas fijadas en cada borde (el orden no importa: manda el de `columns`). */
+export type KapiTableColumnPinning = { left: string[]; right: string[] };
 
-/** Fijadas iniciales: las columnas marcadas `sticky`. */
+/** Fijadas iniciales: las columnas marcadas `sticky`, por lado. */
 export const stickyKeysOf = (
-  columns: ReadonlyArray<{ key: string; sticky?: boolean | undefined }>
-): string[] => columns.filter((c) => c.sticky).map((c) => c.key);
+  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined }>
+): KapiTableColumnPinning => ({
+  left: columns.filter((c) => stickySideOf(c.sticky) === "left").map((c) => c.key),
+  right: columns.filter((c) => stickySideOf(c.sticky) === "right").map((c) => c.key)
+});
 
 /**
- * Columnas en orden de dibujo con el fijado aplicado: primero las fijadas (en el orden de `columns`) con
- * `sticky: true` y después el resto, sin `sticky`. Así las fijadas quedan contiguas desde el borde,
- * que es lo único que `position: sticky` puede clavar. Una columna cuyo estado no cambia se devuelve igual.
+ * Columnas en orden de dibujo con el fijado aplicado: las fijadas a la izquierda (`sticky: true`), las
+ * libres (sin `sticky`) y las fijadas a la derecha (`sticky: "right"`), cada grupo en el orden de
+ * `columns`. Así cada grupo queda contiguo a su borde, que es lo único que `position: sticky` puede
+ * clavar. Una clave en los dos lados queda a la izquierda. Una columna cuyo lado no cambia se devuelve igual.
  */
-export const pinColumns = <C extends { key: string; sticky?: boolean | undefined }>(
+export const pinColumns = <C extends { key: string; sticky?: KapiTableSticky | undefined }>(
   columns: ReadonlyArray<C>,
-  pinned: ReadonlyArray<string>
+  pinned: Readonly<KapiTableColumnPinning>
 ): C[] => {
-  const set = new Set(pinned);
-  const first: C[] = [];
-  const rest: C[] = [];
+  const left = new Set(pinned.left);
+  const right = new Set(pinned.right);
+  const groups: Record<"left" | "free" | "right", C[]> = { left: [], free: [], right: [] };
   for (const c of columns) {
-    const isPinned = set.has(c.key);
-    const next = isPinned === Boolean(c.sticky) ? c : { ...c, sticky: isPinned };
-    (isPinned ? first : rest).push(next);
+    const side: KapiTableStickySide | null = left.has(c.key) ? "left" : right.has(c.key) ? "right" : null;
+    const next =
+      side === stickySideOf(c.sticky)
+        ? c
+        : { ...c, sticky: side === "right" ? ("right" as const) : side === "left" };
+    groups[side ?? "free"].push(next);
   }
-  return [...first, ...rest];
+  return [...groups.left, ...groups.free, ...groups.right];
 };
 
-/** Fija o suelta una columna sin mutar. */
-export const togglePinnedColumn = (pinned: ReadonlyArray<string>, key: string): KapiTableColumnPinning =>
-  pinned.includes(key) ? pinned.filter((k) => k !== key) : [...pinned, key];
+/** Fija una columna en un lado (la saca del otro si estaba) o la suelta con `null`. No muta. */
+export const setColumnPin = (
+  pinned: Readonly<KapiTableColumnPinning>,
+  key: string,
+  side: KapiTableStickySide | null
+): KapiTableColumnPinning => {
+  const left = pinned.left.filter((k) => k !== key);
+  const right = pinned.right.filter((k) => k !== key);
+  if (side === "left") left.push(key);
+  if (side === "right") right.push(key);
+  return { left, right };
+};
 
 /* ---------- Menú del encabezado ---------- */
 
 /** Acción del menú de click derecho de un encabezado (`headerMenu`). */
-export type KapiTableHeaderAction = "sort-asc" | "sort-desc" | "sort-clear" | "pin" | "unpin" | "hide";
+export type KapiTableHeaderAction =
+  "sort-asc" | "sort-desc" | "sort-clear" | "pin-left" | "pin-right" | "unpin" | "hide";
 
 /**
  * Acciones que ofrece el encabezado de una columna, agrupadas (ordenar · fijar · ocultar) y sin
@@ -366,7 +417,7 @@ export const headerMenuActions = (
   column: { key: string; sortable?: boolean | undefined; hideable?: boolean | undefined },
   ctx: {
     sort: KapiTableSortState | null | undefined;
-    pinned: ReadonlyArray<string>;
+    pinned: Readonly<KapiTableColumnPinning>;
     canPin: boolean;
     canHide: boolean;
     visibleCount: number;
@@ -378,7 +429,19 @@ export const headerMenuActions = (
     if (ctx.sort?.key === column.key) sort.push("sort-clear");
     groups.push(sort);
   }
-  if (ctx.canPin) groups.push([ctx.pinned.includes(column.key) ? "unpin" : "pin"]);
+  if (ctx.canPin) {
+    // Se ofrecen los lados donde NO está: desde una fijada, un clic la pasa al otro borde.
+    const side = ctx.pinned.left.includes(column.key)
+      ? "left"
+      : ctx.pinned.right.includes(column.key)
+        ? "right"
+        : null;
+    const pin: KapiTableHeaderAction[] = [];
+    if (side !== "left") pin.push("pin-left");
+    if (side !== "right") pin.push("pin-right");
+    if (side) pin.push("unpin");
+    groups.push(pin);
+  }
   if (ctx.canHide && column.hideable !== false && ctx.visibleCount > 1) groups.push(["hide"]);
   return groups;
 };
@@ -386,17 +449,22 @@ export const headerMenuActions = (
 /* ---------- Borde con scroll ---------- */
 
 /**
- * Clases del contenedor con scroll. `is-corta-derecha` difumina el borde derecho cuando queda contenido
- * a la derecha; con columna de acciones no, porque esa columna está clavada en ese borde (la máscara la
- * fundía aunque nunca se mueve) y su propia sombra ya marca que el contenido pasa por debajo.
+ * Clases del contenedor con scroll:
+ * - `is-corta-derecha` difumina el borde derecho cuando queda contenido a la derecha y no hay nada
+ *   clavado en ese borde (columna de acciones o fijas a la derecha): la máscara fundiría lo que no se mueve.
+ * - `is-shaded-start` / `is-shaded-end` prenden las sombras de las fijas de cada borde, solo cuando
+ *   hay contenido escondido debajo de ellas.
  */
 export const tableWrapClass = ({
   cortaDerecha,
-  hasActions
+  cortaIzquierda,
+  rightEdge
 }: {
   cortaDerecha: boolean;
-  hasActions: boolean;
-}) => `kapi-tablewrap${cortaDerecha && !hasActions ? " is-corta-derecha" : ""}`;
+  cortaIzquierda: boolean;
+  rightEdge: boolean;
+}) =>
+  `kapi-tablewrap${cortaDerecha && !rightEdge ? " is-corta-derecha" : ""}${cortaIzquierda ? " is-shaded-start" : ""}${cortaDerecha ? " is-shaded-end" : ""}`;
 
 /* ---------- Redimensionado de columnas ---------- */
 
