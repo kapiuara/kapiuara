@@ -260,7 +260,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (199)
+  // Helpers y lógica pura (200)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -455,6 +455,7 @@ const PUBLIC_RUNTIME_API = [
   "toggleColumnVisibility",
   "toggleOpenId",
   "togglePinnedColumn",
+  "headerMenuActions",
   "tourStorageKey",
   "typingText",
   "unsavedGuardHandler",
@@ -517,7 +518,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (386)
+  // Tipos y componentes con prefijo Kapi (387)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -832,6 +833,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSwitchProps",
   "KapiTabItem",
   "KapiTableColumnPinning",
+  "KapiTableHeaderAction",
   "KapiTabPanelProps",
   "KapiTableCellValue",
   "KapiTableColumn",

@@ -31,6 +31,7 @@ import {
   stickyKeysOf,
   togglePinnedColumn,
   tableWrapClass,
+  headerMenuActions,
   EXPANDER_COL_WIDTH,
   nextSortState,
   selectionState,
@@ -675,5 +676,37 @@ describe("tableWrapClass", () => {
 
   it("sin más contenido no agrega nada", () => {
     expect(tableWrapClass({ cortaDerecha: false, hasActions: false })).toBe("kapi-tablewrap");
+  });
+});
+
+describe("headerMenuActions", () => {
+  const base = { sort: null, pinned: [], canPin: false, canHide: false, visibleCount: 3 };
+
+  it("columna ordenable: ascendente y descendente; quitar orden solo si ordena por ella", () => {
+    expect(headerMenuActions({ key: "a", sortable: true }, base)).toEqual([["sort-asc", "sort-desc"]]);
+    expect(
+      headerMenuActions({ key: "a", sortable: true }, { ...base, sort: { key: "a", direction: "asc" } })
+    ).toEqual([["sort-asc", "sort-desc", "sort-clear"]]);
+    expect(
+      headerMenuActions({ key: "a", sortable: true }, { ...base, sort: { key: "b", direction: "asc" } })
+    ).toEqual([["sort-asc", "sort-desc"]]);
+  });
+
+  it("con fijado: fijar o desfijar según el estado", () => {
+    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true })).toEqual([["pin"]]);
+    expect(headerMenuActions({ key: "a" }, { ...base, canPin: true, pinned: ["a"] })).toEqual([["unpin"]]);
+  });
+
+  it("ocultar: solo con columnToggle, columna ocultable y si no es la última visible", () => {
+    expect(headerMenuActions({ key: "a" }, { ...base, canHide: true })).toEqual([["hide"]]);
+    expect(headerMenuActions({ key: "a", hideable: false }, { ...base, canHide: true })).toEqual([]);
+    expect(headerMenuActions({ key: "a" }, { ...base, canHide: true, visibleCount: 1 })).toEqual([]);
+  });
+
+  it("grupos en orden ordenar · fijar · ocultar, sin grupos vacíos", () => {
+    expect(headerMenuActions({ key: "a", sortable: true }, { ...base, canPin: true, canHide: true })).toEqual(
+      [["sort-asc", "sort-desc"], ["pin"], ["hide"]]
+    );
+    expect(headerMenuActions({ key: "a" }, base)).toEqual([]);
   });
 });

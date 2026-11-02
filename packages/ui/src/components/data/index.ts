@@ -71,6 +71,7 @@ export {
   pinColumns,
   stickyKeysOf,
   togglePinnedColumn,
+  headerMenuActions,
   clampColumnWidth,
   effectiveColumnWidth,
   resizeColumn,
@@ -86,6 +87,7 @@ export {
 } from "./tableLogic";
 export type {
   KapiTableColumnPinning,
+  KapiTableHeaderAction,
   KapiTableColumnVisibility,
   KapiTableColumnWidths,
   KapiTableFilterState

@@ -782,6 +782,12 @@ const [fijadas, setFijadas] = usePersistentState<string[]>("licencias:fijadas", 
 
 Sin ninguna de esas props la tabla no reordena nada: una `sticky` queda donde la puso el consumidor.
 
+Con `headerMenu`, click derecho (o la tecla de menú) sobre un encabezado abre atajos de esa columna: orden
+ascendente/descendente y quitar orden (si es `sortable`), fijar o desfijar (con `columnPinning`) y ocultar (con
+`columnToggle`; nunca la última visible). Usa los mismos estados y callbacks que el header y el menú
+«Columnas», así que un `sort` o `pinnedColumns` controlado se entera igual. El menú se arma solo al abrirlo
+(nada por fila, sirve con `virtual`) y un click derecho que arrastra sigue moviendo el scroll sin abrir nada.
+
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas
 scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora.

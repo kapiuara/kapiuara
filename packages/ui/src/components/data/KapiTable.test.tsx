@@ -933,3 +933,90 @@ describe("KapiTable columnas fijas (DOM)", () => {
     });
   });
 });
+
+describe("KapiTable menú del encabezado (DOM)", () => {
+  type Persona = { id: number; name: string; city: string };
+  const personas: Persona[] = [
+    { id: 1, name: "Bruno", city: "Salto" },
+    { id: 2, name: "Ana", city: "Paysandú" },
+    { id: 3, name: "Carla", city: "Rivera" }
+  ];
+  const cols = [
+    { key: "name" as const, label: "Nombre", sortable: true },
+    { key: "city" as const, label: "Ciudad" }
+  ];
+  const header = (name: RegExp) => screen.getByRole("columnheader", { name });
+  const headers = () => screen.getAllByRole("columnheader").map((th) => th.textContent?.trim());
+
+  it("sin headerMenu, el click derecho en el encabezado no abre nada (comportamiento previo)", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} columnPinning columnToggle />);
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("ordenar: descendente reordena y avisa; quitar orden vuelve al original", async () => {
+    const onSort = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiTable columns={cols} rows={personas} headerMenu onSortChange={onSort} />
+    );
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    const menu = screen.getByRole("menu", { name: "Acciones de la columna Nombre" });
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((i) => i.textContent)
+    ).toEqual(["Orden ascendente", "Orden descendente"]);
+    expect(await axe(container)).toHaveNoViolations();
+    await user.click(within(menu).getByRole("menuitem", { name: "Orden descendente" }));
+    expect(onSort).toHaveBeenLastCalledWith({ key: "name", direction: "desc" });
+    expect(bodyNames()).toEqual(["Carla", "Bruno", "Ana"]);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    await user.click(screen.getByRole("menuitem", { name: "Quitar orden" }));
+    expect(onSort).toHaveBeenLastCalledWith(null);
+    expect(bodyNames()).toEqual(["Bruno", "Ana", "Carla"]);
+  });
+
+  it("fijar y ocultar desde el encabezado, con las mismas callbacks que el menú Columnas", async () => {
+    const onPinned = vi.fn();
+    const onVisibility = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={cols}
+        rows={personas}
+        headerMenu
+        columnPinning
+        columnToggle
+        onPinnedColumnsChange={onPinned}
+        onColumnVisibilityChange={onVisibility}
+      />
+    );
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    await user.click(screen.getByRole("menuitem", { name: "Fijar a la izquierda" }));
+    expect(onPinned).toHaveBeenLastCalledWith(["city"]);
+    expect(headers()).toEqual(["Ciudad", "Nombre"]);
+
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    expect(screen.getByRole("menuitem", { name: "Desfijar" })).toBeInTheDocument();
+    await user.click(screen.getByRole("menuitem", { name: "Ocultar columna" }));
+    expect(onVisibility).toHaveBeenLastCalledWith({ city: false });
+    expect(headers()).toEqual(["Nombre"]);
+
+    // La última columna visible no se puede ocultar: solo queda ordenar y fijar.
+    fireEvent.contextMenu(header(/Nombre/), { clientX: 20, clientY: 10 });
+    expect(screen.queryByRole("menuitem", { name: "Ocultar columna" })).not.toBeInTheDocument();
+  });
+
+  it("tecla de menú sobre el botón de orden (sin coordenadas): abre igual", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} headerMenu />);
+    fireEvent.contextMenu(screen.getByRole("button", { name: /Nombre/ }));
+    expect(screen.getByRole("menu", { name: "Acciones de la columna Nombre" })).toBeInTheDocument();
+  });
+
+  it("una columna sin acciones posibles no abre un menú vacío", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} headerMenu />);
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});
