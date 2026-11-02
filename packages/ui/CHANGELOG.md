@@ -55,6 +55,18 @@ Migración: renombrar la clave si la estabas pisando. El texto por defecto («Va
 Queda un barrido genérico sobre **todos** los tipos de labels de la librería que falla si alguna
 vuelve a usar un miembro de `Object.prototype`, y nombra cuál.
 
+### BREAKING: el default de `KapiConfirm` pasa de `danger` a `question`
+
+`danger` dibuja un tacho de basura y rotula «Eliminar». La mayoría de las confirmaciones no son
+borrados: un consumidor confirmando «Rechazar un expediente» —acción reversible— recibía un ícono
+que anunciaba destrucción.
+
+Los dos defaults no fallan igual, y por eso se eligió el neutro: un borrado anunciado como pregunta
+se arregla pasando `danger` y se nota enseguida; una acción inocua disfrazada de destructiva asusta
+y nadie se entera.
+
+Migración: lo que de verdad borra pasa `variant="danger"` explícito.
+
 ### Agregado: `disabled` en `KapiDropdown`
 
 ```tsx
