@@ -2,6 +2,7 @@ import {
   memo,
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -79,7 +80,12 @@ import {
   toggleAllIds,
   toggleColumnVisibility,
   toggleId,
+  togglePinnedColumn,
+  pinColumns,
+  stickyKeysOf,
+  tableWrapClass,
   visibleColumnsOf,
+  type KapiTableColumnPinning,
   type KapiTableColumnVisibility,
   type KapiTableColumnWidths,
   type ScrollWindow,
@@ -110,7 +116,10 @@ type KapiTableColumnBase<T> = {
   label: ReactNode;
   /** Ancho en px. En columnas `sticky` fija el ancho y el offset de las siguientes. */
   width?: number;
-  /** Se clava a la izquierda (después de la columna de checkboxes, si hay). */
+  /**
+   * Se clava a la izquierda (después de la columna de checkboxes, si hay). Con fijado (`columnPinning`
+   * o `pinnedColumns`) es el valor inicial y las columnas fijadas pasan adelante.
+   */
   sticky?: boolean;
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
   flex?: boolean;
@@ -198,6 +207,10 @@ export type KapiTableLabels = {
   /** Cabecera de la columna de expandir: no se ve, la leen los lectores de pantalla. */
   expandColumn: string;
   columns: string;
+  /** Grupo del menú "Columnas" que muestra u oculta columnas (solo se titula si también hay fijado). */
+  showColumns: string;
+  /** Grupo del menú "Columnas" que fija columnas a la izquierda (`columnPinning`). */
+  pinColumns: string;
   resizeColumn: string;
   filter: string;
   /** Nombre accesible de la región `role="search"` del filtro. Dos tablas filtrables en la misma
@@ -235,6 +248,8 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   expandRow: "Expandir fila",
   expandColumn: "Expandir",
   columns: "Columnas",
+  showColumns: "Mostrar",
+  pinColumns: "Fijar a la izquierda",
   resizeColumn: "Redimensionar columna",
   filter: "Filtrar tabla",
   filterPlaceholder: "Filtrar…",
@@ -461,6 +476,17 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
   defaultColumnVisibility?: KapiTableColumnVisibility;
   /** Se llama al mostrar u ocultar columnas. */
   onColumnVisibilityChange?: (visibility: KapiTableColumnVisibility) => void;
+  /** Suma al menú "Columnas" la opción de fijar columnas a la izquierda: el usuario elige cuáles. */
+  columnPinning?: boolean;
+  /**
+   * Columnas fijadas controladas (claves; manda sobre `sticky`). Las fijadas se dibujan primero, en el
+   * orden de `columns`. Sin esta prop la tabla maneja su estado.
+   */
+  pinnedColumns?: KapiTableColumnPinning;
+  /** Fijadas iniciales sin control. Default: las columnas `sticky`. */
+  defaultPinnedColumns?: KapiTableColumnPinning;
+  /** Se llama al fijar o soltar una columna, con las claves fijadas. */
+  onPinnedColumnsChange?: (pinned: KapiTableColumnPinning) => void;
   /** Habilita el redimensionado por arrastre en todas las columnas (salvo `resizable: false`). */
   resizableColumns?: boolean;
   /** Anchos controlados (`key → px`). Sin esta prop la tabla maneja su estado. */
@@ -630,6 +656,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   columnVisibility,
   defaultColumnVisibility,
   onColumnVisibilityChange,
+  columnPinning = false,
+  pinnedColumns,
+  defaultPinnedColumns,
+  onPinnedColumnsChange,
   resizableColumns = false,
   columnWidths,
   defaultColumnWidths,
@@ -726,7 +756,28 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const drag = useRef<ResizeDrag | null>(null);
   const tableRef = useRef<HTMLTableElement>(null);
 
-  const visibleColumns = useMemo(() => visibleColumnsOf(columns, visibility), [columns, visibility]);
+  /* ---- columnas fijadas: controladas si llega `pinnedColumns`, internas si no (arrancan con las `sticky`) ---- */
+  // Sin ninguna prop de fijado la tabla no reordena: una `sticky` queda donde la puso el consumidor, como siempre.
+  const pinningActive = columnPinning || pinnedColumns !== undefined || defaultPinnedColumns !== undefined;
+  const pinnedControlled = pinnedColumns !== undefined;
+  const [innerPinned, setInnerPinned] = useState<KapiTableColumnPinning>(
+    () => defaultPinnedColumns ?? stickyKeysOf(columns)
+  );
+  const pinned = pinnedControlled ? pinnedColumns : innerPinned;
+  const togglePinned = (key: string) => {
+    const next = togglePinnedColumn(pinned, key);
+    if (!pinnedControlled) setInnerPinned(next);
+    onPinnedColumnsChange?.(next);
+  };
+  const orderedColumns = useMemo(
+    () => (pinningActive ? pinColumns(columns, pinned) : columns),
+    [pinningActive, columns, pinned]
+  );
+
+  const visibleColumns = useMemo(
+    () => visibleColumnsOf(orderedColumns, visibility),
+    [orderedColumns, visibility]
+  );
 
   /* ---- filtro de la tabla: controlado si llega `filter`, interno si no ---- */
   const filterControlled = filter !== undefined;
@@ -766,6 +817,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const lastSticky = useMemo(() => lastStickyIndex(visibleColumns), [visibleColumns]);
   const hideableColumns = columns.filter((c) => c.hideable !== false);
   const hasActions = Boolean(actions || rowMenu);
+  /** El botón "Columnas" aparece si hay columnas para ocultar o si se pueden fijar. */
+  const columnMenu = (columnToggle && hideableColumns.length > 0) || columnPinning;
   const colSpan = visibleColumns.length + (selectable ? 1 : 0) + (hasActions ? 1 : 0) + (expandable ? 1 : 0);
 
   /* ids seleccionables: "seleccionar todo" sólo afecta a estas filas */
@@ -1237,7 +1290,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
-      {(filterable || hasToolbar || exportCsv || (columnToggle && hideableColumns.length > 0)) && (
+      {(filterable || hasToolbar || exportCsv || columnMenu) && (
         <div className="kapi-tabletools">
           {filterable && (
             <KapiTableFilter
@@ -1256,7 +1309,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               <span className="kapi-strong">{text.exportCsv}</span>
             </button>
           )}
-          {columnToggle && hideableColumns.length > 0 && (
+          {columnMenu && (
             <div
               className="kapi-dropdown"
               onKeyDown={(e) => {
@@ -1282,22 +1335,39 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     role="menu"
                     aria-label={text.columns}
                   >
-                    {hideableColumns.map((c) => {
-                      const shown = visibility[c.key] !== false;
-                      return (
-                        <button
+                    {(() => {
+                      const showItems = columnToggle
+                        ? hideableColumns.map((c) => (
+                            <ColumnMenuItem
+                              key={c.key}
+                              label={c.label}
+                              checked={visibility[c.key] !== false}
+                              onClick={() => toggleColumn(c.key)}
+                            />
+                          ))
+                        : [];
+                      // Sin fijado, el menú queda como siempre: la lista suelta, sin grupos.
+                      if (!columnPinning) return showItems;
+                      const pinItems = visibleColumnsOf(columns, visibility).map((c) => (
+                        <ColumnMenuItem
                           key={c.key}
-                          type="button"
-                          role="menuitemcheckbox"
-                          aria-checked={shown}
-                          className={`kapi-menu__item${shown ? " kapi-menu__item--on" : ""}`}
-                          onClick={() => toggleColumn(c.key)}
-                        >
-                          <span>{c.label}</span>
-                          {shown && <Check size={14} strokeWidth={2.6} color="var(--kapi-primary)" />}
-                        </button>
+                          label={c.label}
+                          checked={pinned.includes(c.key)}
+                          onClick={() => togglePinned(c.key)}
+                        />
+                      ));
+                      return (
+                        <>
+                          {showItems.length > 0 && (
+                            <>
+                              <ColumnMenuGroup label={text.showColumns}>{showItems}</ColumnMenuGroup>
+                              <div role="separator" className="kapi-ctxmenu__sep" />
+                            </>
+                          )}
+                          <ColumnMenuGroup label={text.pinColumns}>{pinItems}</ColumnMenuGroup>
+                        </>
                       );
-                    })}
+                    })()}
                   </div>
                 </>
               )}
@@ -1335,7 +1405,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
-        className={`kapi-tablewrap${cortaDerecha ? " is-corta-derecha" : ""}`}
+        className={tableWrapClass({ cortaDerecha, hasActions })}
         ref={ref}
         tabIndex={0}
         style={fill ? undefined : { maxHeight }}
@@ -1628,3 +1698,38 @@ function TableRowImpl<T, Id>({
 }
 
 const TableRow = memo(TableRowImpl) as typeof TableRowImpl;
+
+/** Ítem tildable del menú "Columnas" (mostrar u ocultar, fijar o soltar). */
+const ColumnMenuItem = ({
+  label,
+  checked,
+  onClick
+}: {
+  label: ReactNode;
+  checked: boolean;
+  onClick: () => void;
+}) => (
+  <button
+    type="button"
+    role="menuitemcheckbox"
+    aria-checked={checked}
+    className={`kapi-menu__item${checked ? " kapi-menu__item--on" : ""}`}
+    onClick={onClick}
+  >
+    <span>{label}</span>
+    {checked && <Check size={14} strokeWidth={2.6} color="var(--kapi-primary)" />}
+  </button>
+);
+
+/** Grupo titulado del menú "Columnas": el título nombra el grupo (los ítems se repiten entre grupos). */
+const ColumnMenuGroup = ({ label, children }: { label: string; children: ReactNode }) => {
+  const id = useId();
+  return (
+    <div role="group" aria-labelledby={id}>
+      <div id={id} role="presentation" className="kapi-ctxmenu__header">
+        {label}
+      </div>
+      {children}
+    </div>
+  );
+};

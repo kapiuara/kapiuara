@@ -1,5 +1,40 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: el usuario fija columnas de `KapiTable`
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  columnToggle
+  columnPinning
+  pinnedColumns={fijadas}
+  onPinnedColumnsChange={setFijadas}
+/>
+```
+
+Hasta acá la única forma de clavar una columna era `sticky`, y la decidía quien programa. Con
+`columnPinning` el menú «Columnas» suma el grupo «Fijar a la izquierda» (y titula el de siempre como
+«Mostrar»), y el usuario elige qué columnas quedan fijas. Estado con la convención de la librería:
+`pinnedColumns` / `defaultPinnedColumns` / `onPinnedColumnsChange(keys)`; sin control arranca con las
+columnas `sticky`, que pasan a ser el valor inicial. Las fijadas se dibujan primero, en el orden de
+`columns`: `position: sticky` solo puede clavar columnas contiguas desde el borde. Lo que ya existía
+(offsets, redimensionado, la sombra de la última fija) se reusa sin cambios.
+
+Nuevo en la API: el tipo `KapiTableColumnPinning` y los helpers puros `pinColumns`, `stickyKeysOf` y
+`togglePinnedColumn`; textos `labels.showColumns` («Mostrar») y `labels.pinColumns` («Fijar a la
+izquierda»). **Sin ninguna de esas props nada cambia:** no se reordena (una `sticky` queda donde estaba) y
+el menú «Columnas» sigue siendo la lista suelta de antes. Fijar a la derecha queda para más adelante.
+
+### Corregido: el difuminado del borde derecho tapaba la columna de acciones
+
+Cuando la tabla scrollea en horizontal, el borde derecho se difumina para avisar que hay más. Esa
+máscara se aplica a toda la caja con scroll, y la columna de acciones (`rowMenu` o `actions`) está clavada
+justo en ese borde: la fundía aunque nunca se mueve. Con columna de acciones ya no se difumina; su propia
+sombra marca que el contenido pasa por debajo. La decisión vive en `tableWrapClass` (interna, testeada).
+
 ## 0.12.0
 
 ### Agregado: `KapiSearchChip`

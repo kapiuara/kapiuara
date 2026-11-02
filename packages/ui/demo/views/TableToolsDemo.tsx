@@ -138,6 +138,11 @@ export const TableToolsDemo = () => {
     "kapi-demo:table-widths",
     {}
   );
+  // Fijadas: arrancan con las `sticky` (Expediente y Nombre) y se cambian desde "Columnas".
+  const [pinned, setPinned, pinnedReset] = usePersistentState<string[]>("kapi-demo:table-pinned", [
+    "expediente",
+    "nombre"
+  ]);
 
   // Cinco demos de tabla en una vista eran 3,4 pantallas de scroll: se agrupan por lo que muestran.
   const [tab, setTab] = useState<Tab>("columnas");
@@ -157,7 +162,7 @@ export const TableToolsDemo = () => {
     >
       <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
       {tab === "columnas" && (
-        <DemoCard title="Menú “Columnas” + arrastre de bordes (preferencia persistida)">
+        <DemoCard title="Menú “Columnas” (mostrar y fijar) + arrastre de bordes (preferencia persistida)">
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>
             <KapiButton
               size="sm"
@@ -165,6 +170,7 @@ export const TableToolsDemo = () => {
               onClick={() => {
                 visReset.clear();
                 widthsReset.clear();
+                pinnedReset.clear();
               }}
             >
               Restablecer columnas
@@ -187,6 +193,9 @@ export const TableToolsDemo = () => {
             resizableColumns
             columnVisibility={visibility}
             onColumnVisibilityChange={setVisibility}
+            columnPinning
+            pinnedColumns={pinned}
+            onPinnedColumnsChange={setPinned}
             columnWidths={widths}
             onColumnWidthsChange={setWidths}
             maxHeight="52vh"
