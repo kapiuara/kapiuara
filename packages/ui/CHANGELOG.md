@@ -2,6 +2,32 @@
 
 ## No publicado
 
+### Agregado: `KapiSearchChip`
+
+```tsx
+<KapiSearchChip
+  value={q}
+  onChange={(e) => setQ(e.target.value)}
+  placeholder="Buscar por mesa, materia o fecha…"
+/>
+```
+
+El campo de búsqueda de una fila de filtros. Entre `KapiFacetedSearch` —potente, para muchos
+filtros— y un `<input>` pelado no había nada, así que cada consumidor lo armaba a mano: una app
+repetía el mismo marcado en **31 pantallas**, poniendo la lupa y su color en cada una. Eso es
+exactamente lo que se desincroniza: en esa app el ícono quedó en `--kapi-muted-2` mientras los
+desplegables de al lado usaban `--kapi-primary`, y en una misma fila dos colores se leen como dos
+clases de control.
+
+Reusa `.kapi-filterchip`, la caja del disparador de `KapiDropdown`, así que empata con él sin
+pedirle nada al consumidor y hereda el alto táctil de 44px. La lupa **no** es configurable, a
+propósito: el ícono puesto a mano era justo lo que se desincronizaba.
+
+El nombre accesible se deriva del placeholder cuando no se pasa `aria-label`, porque el marcado a
+mano escribía la misma frase dos veces y se separaban. `onSubmit` es opcional y, cuando está, Enter
+hace `preventDefault` para que el filtro no envíe el `<form>` que lo contenga. Escape NO limpia: una
+fila de filtros vive dentro de modales y offcanvas, donde Escape es «cerrar».
+
 ### Agregado: `disabled` en `KapiDropdown`
 
 ```tsx

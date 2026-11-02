@@ -1,0 +1,97 @@
+/* KapiSearchChip · el campo de búsqueda de una fila de filtros.
+   LA CAJA NO ESTÁ ACÁ y es a propósito: es `.kapi-filterchip`, que vive en `styles/kapi.css` y es la
+   misma del disparador de `KapiDropdown`. De ahí salen fondo, borde, radio, padding, gap, peso y
+   tamaño de texto, y el alto táctil que le sube `touch.css`. Redeclararla acá la dejaría con dos
+   dueños —el defecto que cierra `styles/cssOwnership.test.ts`— y además rompería lo único que este
+   componente promete: verse idéntico al chip de al lado. Acá va sólo lo que esa clase no da. */
+.kapi {
+  .kapi-searchchip {
+    /* La caja entera es zona de tipeo, como el `<label>` del marcado a mano que reemplaza. */
+    cursor: text;
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  /* El foco se marca en la CAJA, no en el input: un campo de texto va con `outline: none` y avisa
+     con el borde (ver el anillo de respaldo al tope de `kapi.css`, que deja los campos afuera a
+     propósito). Mismo par borde + anillo que `.kapi-facets:focus-within`, así los dos buscadores de
+     la librería se enfocan igual. Y entra también cuando el foco está en el botón de limpiar, que
+     sigue siendo "este campo tiene el foco". */
+  .kapi-searchchip:focus-within {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-ring);
+  }
+  /* Apagado: los MISMOS tokens que `.kapi-dropdown > .kapi-filterchip:disabled` (overlays.css) y
+     que `.kapi-inputbox.is-disabled` (kapi.css). No es un gris nuevo: los dos chips de una misma
+     fila de filtros se tienen que apagar igual. Va en una clase de estado porque la caja es un
+     `<div>` y `:disabled` sólo existe en el `<input>` de adentro. */
+  .kapi-searchchip.is-disabled {
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
+    cursor: not-allowed;
+  }
+  /* La lupa en el primario la pone el DESIGN SYSTEM, no cada pantalla: era el otro literal que se
+     repetía a mano (`color="var(--kapi-primary)"` en 31 lugares). `lucide-react` pinta con
+     `currentColor`, así que alcanza con el color de su propio elemento. */
+  .kapi-searchchip__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapi-primary);
+  }
+  .kapi-searchchip.is-disabled .kapi-searchchip__icon {
+    color: var(--kapi-muted);
+  }
+  /* El input es plano: todo lo que se ve es la caja. El `flex-basis` le da al chip un ancho propio
+     sin depender del largo del placeholder (y `min-width: 0` lo deja encogerse en una fila angosta);
+     un consumidor que lo quiera más ancho estira la caja con su `className`. */
+  .kapi-searchchip__input {
+    flex: 1 1 120px;
+    min-width: 120px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    background: transparent;
+    font: inherit;
+    /* La caja es `--kapi-ink-2` (texto de chip); el valor tipeado es contenido y va a tinta plena,
+       igual que el `.kapi-strong` del valor de `KapiDropdown`. */
+    color: var(--kapi-ink);
+    appearance: none;
+  }
+  .kapi-searchchip__input::placeholder {
+    color: var(--kapi-muted-2);
+  }
+  /* Apagado hereda el gris de la caja: a tinta plena el contraste diría "esto se puede tocar",
+     que es el mismo arreglo que `overlays.css` le hace a `.kapi-dropdown__value`. */
+  .kapi-searchchip__input:disabled {
+    color: inherit;
+    cursor: not-allowed;
+  }
+  /* La × nativa de `type="search"` duplicaría el botón de limpiar. */
+  .kapi-searchchip__input::-webkit-search-cancel-button {
+    appearance: none;
+  }
+  /* Mismo botón que el de limpiar de `KapiInput` (`.kapi-inputbox__clear`), con los mismos tokens:
+     redonditas distintas en dos campos de la misma app se notan. Ocupa el lugar del chevron del
+     dropdown, así que las dos filas terminan igual de largas. */
+  .kapi-searchchip__clear {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    padding: var(--kapi-space-1);
+    margin-inline-end: calc(-1 * var(--kapi-space-1));
+    border: 0;
+    border-radius: var(--kapi-radius-inner);
+    background: transparent;
+    color: var(--kapi-muted-2);
+    cursor: pointer;
+    transition:
+      color var(--kapi-dur-fast) ease,
+      background var(--kapi-dur-fast) ease;
+  }
+  .kapi-searchchip__clear:hover {
+    color: var(--kapi-ink);
+    background: var(--kapi-primary-soft);
+  }
+}
