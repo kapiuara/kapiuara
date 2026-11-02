@@ -14,6 +14,7 @@ import type { KapiTourLabels } from "../feedback/KapiTour";
 import type { KapiCountdownLabels } from "../feedback/countdownLogic";
 import type { KapiDateRangePickerLabels } from "../inputs/KapiDateRangePicker";
 import type { KapiFacetedSearchLabels } from "../inputs/KapiFacetedSearch";
+import type { KapiSearchChipLabels } from "../inputs/KapiSearchChip";
 import type { KapiSelectLabels } from "../inputs/KapiSelect";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
@@ -108,6 +109,7 @@ export interface KapiLabelRegistry {
   rail: KapiRailLabels;
   rating: KapiRatingLabels;
   scrollArea: KapiScrollAreaLabels;
+  searchChip: KapiSearchChipLabels;
   select: KapiSelectLabels;
   shapeSheet: KapiShapeSheetLabels;
   sparkline: KapiSparklineLabels;

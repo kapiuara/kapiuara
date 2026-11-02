@@ -2,6 +2,83 @@
 
 ## No publicado
 
+### Agregado: `KapiSearchChip`
+
+```tsx
+<KapiSearchChip
+  value={q}
+  onChange={(e) => setQ(e.target.value)}
+  placeholder="Buscar por mesa, materia o fecha…"
+/>
+```
+
+El campo de búsqueda de una fila de filtros. Entre `KapiFacetedSearch` —potente, para muchos
+filtros— y un `<input>` pelado no había nada, así que cada consumidor lo armaba a mano: una app
+repetía el mismo marcado en **31 pantallas**, poniendo la lupa y su color en cada una. Eso es
+exactamente lo que se desincroniza: en esa app el ícono quedó en `--kapi-muted-2` mientras los
+desplegables de al lado usaban `--kapi-primary`, y en una misma fila dos colores se leen como dos
+clases de control.
+
+Reusa `.kapi-filterchip`, la caja del disparador de `KapiDropdown`, así que empata con él sin
+pedirle nada al consumidor y hereda el alto táctil de 44px. La lupa **no** es configurable, a
+propósito: el ícono puesto a mano era justo lo que se desincronizaba.
+
+El nombre accesible se deriva del placeholder cuando no se pasa `aria-label`, porque el marcado a
+mano escribía la misma frase dos veces y se separaban. `onSubmit` es opcional y, cuando está, Enter
+hace `preventDefault` para que el filtro no envíe el `<form>` que lo contenga. Escape NO limpia: una
+fila de filtros vive dentro de modales y offcanvas, donde Escape es «cerrar».
+
+### Agregado: `unit` en `KapiBarChart` y `KapiLineChart`
+
+```tsx
+<KapiBarChart categories={paises} series={[montos]} unit={(n) => `$ ${n}`} />
+```
+
+Los gráficos abreviaban bien (`740,1 k`) pero no sabían decir de qué era el número. En un reporte de
+montos, eso significa que el valor se lee y la moneda no.
+
+**Recibe el texto ya formateado, no el número**, y ésa es la decisión: el eje abrevia porque una
+etiqueta compite por lugar, y la tabla no porque es donde el número se lee exacto. Esa diferencia es
+del gráfico. Si la función recibiera el número, el consumidor tendría que replicarla —o perderla—, y
+un eje con el importe completo deja de leerse. Se aplica en los cuatro lugares donde el gráfico
+escribe un número: eje, etiqueta sobre la marca, tooltip y tabla.
+
+### BREAKING: `KapiFacetedSearchLabels.valueOf` pasa a llamarse `valuePrefix`
+
+`valueOf` existe en `Object.prototype`, así que TypeScript lo ve en el tipo aparente de todo objeto
+literal: un override parcial —`labels={{ placeholder: "…" }}`— **no tipaba**, porque el compilador
+comparaba `() => Object` contra `string` y rechazaba la prop entera. El contrato de
+`KapiLabelsOverride` dice que cada clave puede faltar; no se cumplía.
+
+Migración: renombrar la clave si la estabas pisando. El texto por defecto («Valor de») no cambia.
+
+Queda un barrido genérico sobre **todos** los tipos de labels de la librería que falla si alguna
+vuelve a usar un miembro de `Object.prototype`, y nombra cuál.
+
+### BREAKING: el default de `KapiConfirm` pasa de `danger` a `question`
+
+`danger` dibuja un tacho de basura y rotula «Eliminar». La mayoría de las confirmaciones no son
+borrados: un consumidor confirmando «Rechazar un expediente» —acción reversible— recibía un ícono
+que anunciaba destrucción.
+
+Los dos defaults no fallan igual, y por eso se eligió el neutro: un borrado anunciado como pregunta
+se arregla pasando `danger` y se nota enseguida; una acción inocua disfrazada de destructiva asusta
+y nadie se entera.
+
+Migración: lo que de verdad borra pasa `variant="danger"` explícito.
+
+### Cambiado: el default del argumento de tipo de la clave en `KapiTable`
+
+`KapiTable<T, K>` infiere `K` de `keyField`, pero sólo si no escribís ningún argumento de tipo:
+TypeScript no infiere «el resto», y escribir uno es lo natural porque `columns` ya pide el tipo de
+la fila. Con el default viejo —`keyof T`— `selectedIds` pasaba a ser la unión de TODOS los campos:
+con una fila que tiene un `Date`, los ids quedaban `string | number | Date` y un estado `number[]`
+dejaba de tipar sin que se entendiera por qué.
+
+Ahora el default es `KapiTableKeyField<T>`: las claves que valen `string | number`. El peor caso
+pasa de «la fila entera» a lo que un id puede ser. De paso, `keyField` deja de aceptar una columna
+que nunca pudo ser clave.
+
 ### Agregado: `disabled` en `KapiDropdown`
 
 ```tsx

@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (120)
+  // Componentes, contextos y constantes con prefijo Kapi (121)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -113,6 +113,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiRail",
   "KapiRating",
   "KapiScrollArea",
+  "KapiSearchChip",
   "KapiSegmented",
   "KapiSelect",
   "KapiShapeSheet",
@@ -171,7 +172,7 @@ const PUBLIC_RUNTIME_API = [
   "useUnsavedGuard",
   "useWheelZoom",
 
-  // Textos y valores por defecto (60)
+  // Textos y valores por defecto (61)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -216,6 +217,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_ROOT_MARGIN",
   "DEFAULT_SCROLL_AREA_LABELS",
   "DEFAULT_SCROLL_EDGE_TOLERANCE",
+  "DEFAULT_SEARCH_CHIP_LABELS",
   "DEFAULT_SELECT_LABELS",
   "DEFAULT_SHAPE_SHEET_LABELS",
   "DEFAULT_SPARKLINE_LABELS",
@@ -512,7 +514,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (380)
+  // Tipos y componentes con prefijo Kapi (385)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -548,6 +550,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBarSort",
   "KapiBarValueLabels",
   "KapiChartLabels",
+  "KapiChartUnit",
   "KapiChartView",
   "KapiBarScale",
   "KapiBeforeUnloadLike",
@@ -783,6 +786,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiScrollCollapseResult",
   "KapiScrollEdges",
   "KapiScrollMetrics",
+  "KapiSearchChipLabels",
+  "KapiSearchChipProps",
   "KapiSegmentedColor",
   "KapiSegmentedItem",
   "KapiSegmentedProps",
@@ -826,6 +831,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTabPanelProps",
   "KapiTableCellValue",
   "KapiTableColumn",
+  "KapiTableKey",
+  "KapiTableKeyField",
   "KapiTableColumnVisibility",
   "KapiTableColumnWidths",
   "KapiTableCsvOptions",

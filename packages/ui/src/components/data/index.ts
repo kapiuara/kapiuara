@@ -19,7 +19,7 @@ export type { KapiLinePoint } from "./lineChartLogic";
 export { KapiBarChart } from "./KapiBarChart";
 export type { KapiBarChartProps, KapiBarChartSeries } from "./KapiBarChart";
 export { DEFAULT_CHART_LABELS } from "./chartFrame";
-export type { KapiChartLabels, KapiChartView } from "./chartFrame";
+export type { KapiChartLabels, KapiChartUnit, KapiChartView } from "./chartFrame";
 export {
   barScale,
   barHeight,
@@ -33,16 +33,18 @@ export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLo
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export type {
-  KapiTableColumn,
   KapiTableCellValue,
-  KapiTableSortDirection,
-  KapiTableSortState,
-  KapiTableSortValue,
+  KapiTableColumn,
   KapiTableCsvOptions,
   KapiTableDataset,
+  KapiTableKey,
+  KapiTableKeyField,
   KapiTableLabels,
   KapiTableProps,
-  KapiTableSelectionPreset
+  KapiTableSelectionPreset,
+  KapiTableSortDirection,
+  KapiTableSortState,
+  KapiTableSortValue
 } from "./KapiTable";
 export {
   datasetNoticeState,

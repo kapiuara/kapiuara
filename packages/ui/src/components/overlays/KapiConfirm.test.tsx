@@ -22,7 +22,7 @@ const Harness = ({
       </button>
       <KapiConfirm
         open={open}
-        variant={variant}
+        variant={variant ?? "danger"}
         title="¿Eliminar a Ana?"
         message="Esta acción no se puede deshacer."
         onConfirm={() => {
@@ -75,6 +75,7 @@ describe("KapiConfirm (DOM)", () => {
   });
 
   it.each([
+    ["danger", "Eliminar"],
     ["warning", "Continuar"],
     ["success", "Aceptar"],
     ["info", "Aceptar"],
@@ -83,6 +84,36 @@ describe("KapiConfirm (DOM)", () => {
     const { user } = renderKapi(<Harness variant={variant} />);
     await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
     expect(screen.getByRole("button", { name: label })).toBeInTheDocument();
+  });
+
+  /*
+   * El default es `question` y no `danger`: la mayoría de las confirmaciones no borra nada, y un
+   * tacho de basura sobre una acción reversible le miente a quien lo lee. Lo fijan estos dos tests
+   * porque es la clase de cosa que un refactor vuelve a cambiar sin que nadie lo note.
+   */
+  it("sin `variant` es la pregunta neutra, no un borrado", () => {
+    renderKapi(<KapiConfirm open title="¿Rechazar el expediente?" onConfirm={() => {}} onClose={() => {}} />);
+    const dialog = screen.getByRole("dialog", { name: "¿Rechazar el expediente?" });
+    expect(screen.getByRole("button", { name: "Sí" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Eliminar" })).not.toBeInTheDocument();
+    expect(dialog.querySelector(".kapi-confirm__icon--question")).not.toBeNull();
+    expect(dialog.querySelector(".kapi-confirm__icon--danger")).toBeNull();
+  });
+
+  it("un variant inexistente cae al neutro, igual que la ausencia", () => {
+    renderKapi(
+      <KapiConfirm
+        open
+        // Sólo llega desde JS sin tipos; el cast simula ese borde.
+        variant={"nope" as KapiConfirmVariant}
+        title="¿Seguro?"
+        onConfirm={() => {}}
+        onClose={() => {}}
+      />
+    );
+    const dialog = screen.getByRole("dialog", { name: "¿Seguro?" });
+    expect(screen.getByRole("button", { name: "Sí" })).toBeInTheDocument();
+    expect(dialog.querySelector(".kapi-confirm__icon--question")).not.toBeNull();
   });
 
   it("abierto no tiene violaciones de axe", async () => {
