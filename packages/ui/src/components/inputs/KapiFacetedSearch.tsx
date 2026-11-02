@@ -42,8 +42,15 @@ export type KapiFacetedSearchLabels = {
   empty: string;
   /** Prefijo del botón × de cada chip ("Quitar Estado: Pendiente"). */
   remove: string;
-  /** Prefijo del nombre accesible del campo de fecha ("Valor de Fecha desde"). */
-  valueOf: string;
+  /**
+   * Prefijo del nombre accesible del campo de fecha ("Valor de Fecha desde").
+   * Se llamaba `valueOf`, y ese nombre rompía la prop entera: `Object.prototype` le presta un
+   * `valueOf` a todo objeto literal, así que TypeScript lo veía en el tipo aparente de cualquier
+   * override parcial, comparaba `() => Object` contra `string` y rechazaba `labels` completo
+   * (TS2322 nombrando una clave que el consumidor nunca escribió). Ninguna clave de labels puede
+   * llamarse como un miembro de `Object.prototype`; lo fija `components/labels.types.test.tsx`.
+   */
+  valuePrefix: string;
   /** Botón que quita todos los filtros (con `onClearAll`). */
   clearAll: string;
   /** Mientras `loadOptions` de la faceta está resolviendo. */
@@ -81,7 +88,7 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   typeValue: "escribir texto…",
   empty: "Sin opciones",
   remove: "Quitar",
-  valueOf: "Valor de",
+  valuePrefix: "Valor de",
   clearAll: "Limpiar todo",
   loading: "Buscando…",
   loadError: "No se pudieron cargar los valores",
@@ -426,7 +433,7 @@ export function KapiFacetedSearch({
           {pending.kind === "dateRange" ? (
             <KapiDateRangePicker
               ref={dateRef}
-              aria-label={`${tx.valueOf} ${pending.label}`}
+              aria-label={`${tx.valuePrefix} ${pending.label}`}
               onChange={({ from, to }) => {
                 if (!from || !to) return;
                 pending.apply(toDateRangeValue(from, to), operator ?? "eq");
@@ -436,7 +443,7 @@ export function KapiFacetedSearch({
           ) : (
             <KapiDatePicker
               ref={dateRef}
-              aria-label={`${tx.valueOf} ${pending.label}`}
+              aria-label={`${tx.valuePrefix} ${pending.label}`}
               onChange={(d) => {
                 if (!d) return;
                 pending.apply(toDateValue(d), operator ?? "eq");
