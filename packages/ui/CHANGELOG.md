@@ -56,7 +56,9 @@ resto. Ahora un campo llena su contenedor y el ancho lo decide el layout (grilla
 
 El modal a pantalla completa pintaba todo con el color de tarjeta, así que las tarjetas de adentro no
 se distinguían y la vista quedaba plana y muy blanca. Ahora el cuerpo usa `--kapi-bg` (como cualquier
-vista de la app) y la cabecera y el pie quedan como barras con `--kapi-card`. Si el contenido no usa
+vista de la app) y la cabecera y el pie quedan como barras con `--kapi-card` que flotan apenas sobre el
+contenido (`--kapi-shadow-header` y el nuevo `--kapi-shadow-footer` de `@kapiuara/tokens`): elevación
+suave y no color, como el resto de la librería, y negra neutra en oscuro. Si el contenido no usa
 tarjetas y querés el blanco de antes, pisalo con `className` (`background: var(--kapi-card)`).
 
 ## 0.12.0
