@@ -268,6 +268,49 @@ describe("KapiBarChart", () => {
     expect(slots[1]!.style.getPropertyValue("--kapi-chart-y")).toBe("10%");
   });
 
+  describe("unit", () => {
+    it("sin `unit`, el número sale pelado: es lo correcto para una cantidad", () => {
+      const { container } = render({
+        categories: ["Uruguay"],
+        series: [{ id: "a", label: "Monto", values: [740100] }]
+      });
+      expect(container.querySelector(".kapi-barchart__ticklabel")?.textContent).toBe("0");
+      expect(container.querySelector(".kapi-barchart__value")?.textContent).toBe("740,1 k");
+    });
+
+    it("con `unit`, el eje y la etiqueta de la marca la dicen los dos", () => {
+      const { container } = render({
+        categories: ["Uruguay"],
+        series: [{ id: "a", label: "Monto", values: [740100] }],
+        unit: (n) => `$ ${n}`
+      });
+      const ticks = [...container.querySelectorAll(".kapi-barchart__ticklabel")].map((n) => n.textContent);
+      expect(ticks[0]).toBe("$ 0");
+      expect(container.querySelector(".kapi-barchart__value")?.textContent).toBe("$ 740,1 k");
+    });
+
+    it("la unidad llega a la TABLA, que es donde el número se lee exacto y sin abreviar", async () => {
+      const { container, user } = render({
+        categories: ["Uruguay"],
+        series: [{ id: "a", label: "Monto", values: [740100] }],
+        unit: (n) => `$ ${n}`
+      });
+      await user.click(screen.getByRole("radio", { name: /tabla/i }));
+      const celda = within(container.querySelector("table") as HTMLElement).getByRole("cell");
+      // Abreviado en el eje («$ 740,1 k») y completo acá: la unidad es la misma, el formato no.
+      expect(celda.textContent).toBe("$ 740.100");
+    });
+
+    it("la unidad va detrás del número si el consumidor lo escribe así", () => {
+      const { container } = render({
+        categories: ["Aprobación"],
+        series: [{ id: "a", label: "Tasa", values: [87] }],
+        unit: (n) => `${n} %`
+      });
+      expect(container.querySelector(".kapi-barchart__value")?.textContent).toBe("87 %");
+    });
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "grafico" });
     const root = container.querySelector("#grafico");

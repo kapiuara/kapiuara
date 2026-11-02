@@ -10,7 +10,9 @@ import {
   useChartTitleId,
   useChartView,
   chartVars,
+  withChartUnit,
   type KapiChartLabels,
+  type KapiChartUnit,
   type KapiChartView
 } from "./chartFrame";
 import {
@@ -82,6 +84,15 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    * porque una etiqueta al lado de cada marca deja de leerse. @default "auto"
    */
   values?: KapiBarValueLabels;
+  /**
+   * La unidad del valor: `(n) => `$ ${n}`` para una moneda, `(n) => `${n} %`` para un porcentaje.
+   *
+   * Se aplica en los CUATRO lugares donde el gráfico escribe un número —eje, etiqueta sobre la
+   * marca, tooltip y tabla— para que digan todos lo mismo. Recibe el texto ya formateado y no el
+   * número, porque el eje abrevia y la tabla no, y esa diferencia es del gráfico: ver
+   * `KapiChartUnit`. Sin esta prop el número sale pelado, que es lo correcto para una cantidad.
+   */
+  unit?: KapiChartUnit | undefined;
   /** Vista mostrada, si la controla el consumidor. */
   view?: KapiChartView;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
@@ -116,6 +127,7 @@ export function KapiBarChart({
   sort = "none",
   stacked = false,
   values,
+  unit,
   view,
   defaultView = "chart",
   onViewChange,
@@ -177,6 +189,7 @@ export function KapiBarChart({
         series={shown}
         categories={categories}
         valueAt={(slot, i) => seriesValueAt(shown[slot] as KapiBarChartSeries, i)}
+        unit={unit}
         view={current}
         onViewChange={setView}
         text={text}
@@ -186,7 +199,7 @@ export function KapiBarChart({
           <div className="kapi-barchart__axis">
             {ticks.map((tick) => (
               <div key={tick} className="kapi-barchart__tick" style={chartVars({ y: barHeight(tick, max) })}>
-                <span className="kapi-barchart__ticklabel">{barTickLabel(tick)}</span>
+                <span className="kapi-barchart__ticklabel">{withChartUnit(barTickLabel(tick), unit)}</span>
               </div>
             ))}
           </div>
@@ -201,7 +214,7 @@ export function KapiBarChart({
                       return (
                         <KapiTooltip
                           key={s.id}
-                          label={`${s.label} · ${category}: ${formatDataValue(value)}`}
+                          label={`${s.label} · ${category}: ${withChartUnit(formatDataValue(value), unit)}`}
                           className="kapi-barchart__slot"
                           // El dato va en la COLUMNA y no en la barra, y las custom properties
                           // heredan: agrupado el CSS lo usa como alto de la barra dentro de una
@@ -211,7 +224,9 @@ export function KapiBarChart({
                         >
                           <div className="kapi-barchart__bar">
                             {labelled(slot * categories.length + i) ? (
-                              <span className="kapi-barchart__value">{barTickLabel(value)}</span>
+                              <span className="kapi-barchart__value">
+                                {withChartUnit(barTickLabel(value), unit)}
+                              </span>
                             ) : null}
                           </div>
                         </KapiTooltip>
