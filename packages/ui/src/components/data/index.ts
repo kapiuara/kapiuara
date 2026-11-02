@@ -70,7 +70,7 @@ export {
   toggleColumnVisibility,
   pinColumns,
   stickyKeysOf,
-  togglePinnedColumn,
+  setColumnPin,
   headerMenuActions,
   clampColumnWidth,
   effectiveColumnWidth,
@@ -88,6 +88,8 @@ export {
 export type {
   KapiTableColumnPinning,
   KapiTableHeaderAction,
+  KapiTableSticky,
+  KapiTableStickySide,
   KapiTableColumnVisibility,
   KapiTableColumnWidths,
   KapiTableFilterState

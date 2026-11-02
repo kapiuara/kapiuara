@@ -2,7 +2,7 @@
 
 ## No publicado
 
-### Agregado: el usuario fija columnas de `KapiTable`
+### Agregado: el usuario fija columnas de `KapiTable` a la izquierda o a la derecha
 
 ```tsx
 <KapiTable
@@ -10,29 +10,44 @@
   rows={filas}
   columnToggle
   columnPinning
-  pinnedColumns={fijadas}
+  pinnedColumns={fijadas} // { left: ["id"], right: ["estado"] }
   onPinnedColumnsChange={setFijadas}
 />
 ```
 
-Hasta acá la única forma de clavar una columna era `sticky`, y la decidía quien programa. Con
-`columnPinning` el menú «Columnas» suma el grupo «Fijar a la izquierda» (y titula el de siempre como
-«Mostrar»), y el usuario elige qué columnas quedan fijas. Estado con la convención de la librería:
-`pinnedColumns` / `defaultPinnedColumns` / `onPinnedColumnsChange(keys)`; sin control arranca con las
-columnas `sticky`, que pasan a ser el valor inicial. Las fijadas se dibujan primero, en el orden de
-`columns`: `position: sticky` solo puede clavar columnas contiguas desde el borde. Lo que ya existía
-(offsets, redimensionado, la sombra de la última fija) se reusa sin cambios.
+Hasta acá la única forma de clavar una columna era `sticky`, solo a la izquierda, y la decidía quien
+programa. Con `columnPinning` el menú «Columnas» suma los grupos «Fijar a la izquierda» y «Fijar a la
+derecha» (y titula el de siempre como «Mostrar»): el usuario elige qué columnas quedan fijas y en qué
+borde, y tildar una en un lado la saca del otro. Estado con la convención de la librería:
+`pinnedColumns` / `defaultPinnedColumns` / `onPinnedColumnsChange({ left, right })`; sin control arranca
+con las columnas `sticky`, que ahora acepta `"left"` o `"right"` (`true` sigue siendo la izquierda).
 
-Nuevo en la API: el tipo `KapiTableColumnPinning` y los helpers puros `pinColumns`, `stickyKeysOf` y
-`togglePinnedColumn`; textos `labels.showColumns` («Mostrar») y `labels.pinColumns` («Fijar a la
-izquierda»). **Sin ninguna de esas props nada cambia:** no se reordena (una `sticky` queda donde estaba) y
-el menú «Columnas» sigue siendo la lista suelta de antes. Fijar a la derecha queda para más adelante.
+Orden de dibujo: fijas a la izquierda · libres · fijas a la derecha · Acciones, cada grupo en el orden
+de `columns`, porque `position: sticky` solo puede clavar columnas contiguas a su borde. La columna de
+acciones es la última fija de la derecha: las fijas de ese lado se apilan desde el borde empezando
+después de ella (su ancho se mide, porque depende de sus botones). El redimensionado mueve en vivo las
+fijas de los dos lados.
+
+Nuevo en la API: los tipos `KapiTableColumnPinning`, `KapiTableSticky` y `KapiTableStickySide`, y los
+helpers puros `pinColumns`, `stickyKeysOf` y `setColumnPin`; textos `labels.showColumns` («Mostrar»),
+`labels.pinColumns` («Fijar a la izquierda») y `labels.pinColumnsRight` («Fijar a la derecha»). **Sin
+ninguna de esas props nada se reordena** (una `sticky` queda donde estaba) y el menú «Columnas» sigue
+siendo la lista suelta de antes.
+
+### Cambiado: las sombras de las columnas fijas aparecen solo cuando hay contenido debajo
+
+La sombra de la última fija de la izquierda y la de la columna de acciones se dibujaban siempre, aunque
+la tabla entrara entera y no pasara nada por debajo. Ahora la de la izquierda se prende al scrollear desde
+el inicio y la de la derecha mientras queda contenido a la derecha (clases `is-shaded-start` /
+`is-shaded-end` del contenedor, con un fundido corto). Con fijas a la derecha, la sombra la dibuja la
+primera de ellas y Acciones no.
 
 ### Agregado: menú de click derecho en los encabezados de `KapiTable`
 
 `headerMenu` abre, con click derecho o la tecla de menú sobre un encabezado, atajos de esa columna:
-ordenar ascendente/descendente, quitar orden, fijar/desfijar (`columnPinning`) y ocultar
-(`columnToggle`), con los mismos estados y callbacks de siempre. Es opcional: sin la prop el
+ordenar ascendente/descendente, quitar orden, fijar a la izquierda o a la derecha y desfijar
+(`columnPinning`; desde una fijada, un clic la pasa al otro borde) y ocultar (`columnToggle`), con los
+mismos estados y callbacks de siempre. Es opcional: sin la prop el
 encabezado se comporta como antes. Para no pelear con el arrastre con botón derecho, `useDragScroll`
 suma `zoneMenu` (click derecho simple dentro de una zona; si hubo arrastre no abre nada). Lógica pura:
 `headerMenuActions`.

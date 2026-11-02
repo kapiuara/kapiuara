@@ -881,7 +881,7 @@ describe("KapiTable columnas fijas (DOM)", () => {
       "true"
     );
     await user.click(within(pin).getByRole("menuitemcheckbox", { name: "Legajo" }));
-    expect(onPinned).toHaveBeenLastCalledWith(["name", "legajo"]);
+    expect(onPinned).toHaveBeenLastCalledWith({ left: ["name", "legajo"], right: [] });
     expect(headers()).toEqual(["Nombre", "Legajo", "Ciudad"]);
     const legajo = screen.getByRole("columnheader", { name: /Legajo/ });
     expect(legajo).toHaveClass("is-sticky", "is-sticky-last");
@@ -895,11 +895,56 @@ describe("KapiTable columnas fijas (DOM)", () => {
     await user.click(screen.getByRole("button", { name: "Columnas" }));
     expect(screen.getByRole("group", { name: "Mostrar" })).toBeInTheDocument();
     expect(screen.getByRole("group", { name: "Fijar a la izquierda" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Fijar a la derecha" })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("fijar a la derecha desde Columnas: va al final, se clava desde el borde y la primera dibuja la sombra", async () => {
+    const onPinned = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={cols}
+        rows={personas}
+        columnPinning
+        rowMenu={() => [{ label: "Ver" }]}
+        onPinnedColumnsChange={onPinned}
+      />
+    );
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    const right = screen.getByRole("group", { name: "Fijar a la derecha" });
+    await user.click(within(right).getByRole("menuitemcheckbox", { name: "Ciudad" }));
+    expect(onPinned).toHaveBeenLastCalledWith({ left: ["name"], right: ["city"] });
+    await user.click(within(right).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    expect(onPinned).toHaveBeenLastCalledWith({ left: ["name"], right: ["city", "legajo"] });
+    expect(headers()).toEqual(["Nombre", "Ciudad", "Legajo"]);
+    const ciudad = screen.getByRole("columnheader", { name: /Ciudad/ });
+    const legajo = screen.getByRole("columnheader", { name: /Legajo/ });
+    expect(ciudad).toHaveClass("is-sticky", "is-sticky-right", "is-sticky-first-right");
+    expect(legajo).toHaveClass("is-sticky-right");
+    expect(legajo).not.toHaveClass("is-sticky-first-right");
+    // jsdom no mide: Acciones vale 0 y sin `width` cada fija asume 170.
+    expect(legajo.style.right).toBe("0px");
+    expect(ciudad.style.right).toBe("170px");
+    // Con fijas pegadas, Acciones deja la sombra a la primera de ellas.
+    expect(screen.getByRole("columnheader", { name: "Acciones" })).toHaveClass("is-joined");
+    // Tildar a la izquierda una fijada a la derecha la cambia de lado.
+    const left = screen.getByRole("group", { name: "Fijar a la izquierda" });
+    await user.click(within(left).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    expect(onPinned).toHaveBeenLastCalledWith({ left: ["name", "legajo"], right: ["city"] });
+    expect(headers()).toEqual(["Nombre", "Legajo", "Ciudad"]);
+  });
+
+  it('sticky: "right" sin props de fijado se respeta sin reordenar', () => {
+    renderKapi(
+      <KapiTable columns={[cols[1]!, { ...cols[2]!, sticky: "right" as const }, cols[0]!]} rows={personas} />
+    );
+    expect(headers()).toEqual(["Ciudad", "Legajo", "Nombre"]);
+    expect(screen.getByRole("columnheader", { name: /Legajo/ })).toHaveClass("is-sticky-right");
+    expect(screen.getByRole("columnheader", { name: /Nombre/ })).toHaveClass("is-sticky", "is-sticky-last");
+  });
+
   it("pinnedColumns controlado manda sobre sticky", () => {
-    renderKapi(<KapiTable columns={cols} rows={personas} pinnedColumns={["legajo"]} />);
+    renderKapi(<KapiTable columns={cols} rows={personas} pinnedColumns={{ left: ["legajo"], right: [] }} />);
     expect(headers()).toEqual(["Legajo", "Nombre", "Ciudad"]);
     expect(screen.getByRole("columnheader", { name: /Nombre/ })).not.toHaveClass("is-sticky");
   });
@@ -920,6 +965,27 @@ describe("KapiTable columnas fijas (DOM)", () => {
       withOverflow(() => {
         const { container } = renderKapi(<KapiTable columns={cols} rows={personas} />);
         expect(wrap(container)).toHaveClass("is-corta-derecha");
+      });
+    });
+
+    it("no difumina sobre una columna fijada a la derecha (aunque no haya Acciones)", () => {
+      withOverflow(() => {
+        const { container } = renderKapi(
+          <KapiTable columns={cols} rows={personas} pinnedColumns={{ left: [], right: ["legajo"] }} />
+        );
+        expect(wrap(container)).not.toHaveClass("is-corta-derecha");
+        expect(wrap(container)).toHaveClass("is-shaded-end");
+      });
+    });
+
+    it("la sombra de las fijas a la izquierda se prende recién al scrollear", () => {
+      withOverflow(() => {
+        const { container } = renderKapi(<KapiTable columns={cols} rows={personas} />);
+        const el = wrap(container) as HTMLElement;
+        expect(el).not.toHaveClass("is-shaded-start");
+        Object.defineProperty(el, "scrollLeft", { configurable: true, value: 40 });
+        fireEvent.scroll(el);
+        expect(el).toHaveClass("is-shaded-start");
       });
     });
 
@@ -994,8 +1060,19 @@ describe("KapiTable menú del encabezado (DOM)", () => {
     );
     fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
     await user.click(screen.getByRole("menuitem", { name: "Fijar a la izquierda" }));
-    expect(onPinned).toHaveBeenLastCalledWith(["city"]);
+    expect(onPinned).toHaveBeenLastCalledWith({ left: ["city"], right: [] });
     expect(headers()).toEqual(["Ciudad", "Nombre"]);
+
+    // Un clic la pasa al otro borde.
+    fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
+    expect(screen.getAllByRole("menuitem").map((i) => i.textContent)).toEqual([
+      "Fijar a la derecha",
+      "Desfijar",
+      "Ocultar columna"
+    ]);
+    await user.click(screen.getByRole("menuitem", { name: "Fijar a la derecha" }));
+    expect(onPinned).toHaveBeenLastCalledWith({ left: [], right: ["city"] });
+    expect(headers()).toEqual(["Nombre", "Ciudad"]);
 
     fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
     expect(screen.getByRole("menuitem", { name: "Desfijar" })).toBeInTheDocument();
