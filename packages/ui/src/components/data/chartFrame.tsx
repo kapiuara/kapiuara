@@ -56,6 +56,23 @@ export const chartSummary = (
 ): string =>
   `${kind}. ${text.summary.replace("{series}", String(series)).replace("{categories}", String(categories))}`;
 
+/**
+ * Cómo se nombra la unidad de un valor: `(n) => `$ ${n}`` o `(n) => `${n} %``.
+ *
+ * RECIBE TEXTO, NO EL NÚMERO, y ésa es la decisión. El gráfico formatea distinto según dónde
+ * escribe: el eje abrevia (`740,1 k`) porque una etiqueta compite por lugar, y la tabla no
+ * (`740.100,5`) porque es donde el número se lee exacto. La unidad, en cambio, es la misma en los
+ * dos. Si esta función recibiera el número, el consumidor tendría que decidir el formato y
+ * replicar esa diferencia —o perderla—, y un eje con el importe completo deja de leerse.
+ *
+ * Así cada uno hace lo suyo: el gráfico sabe de números, el consumidor sabe de qué son.
+ */
+export type KapiChartUnit = (formatted: string) => string;
+
+/** El valor con su unidad, si el consumidor dio una; sin ella el texto queda igual. */
+export const withChartUnit = (formatted: string, unit?: KapiChartUnit): string =>
+  unit ? unit(formatted) : formatted;
+
 /** Cuál de las dos vistas se está mostrando. */
 export type KapiChartView = "chart" | "table";
 
@@ -84,6 +101,8 @@ export type KapiChartFrameProps = {
   categories: readonly string[];
   /** El valor de una celda, por índice de serie y de categoría. */
   valueAt: (seriesIndex: number, categoryIndex: number) => number;
+  /** La unidad del valor, aplicada a las celdas de la tabla. Ver `KapiChartUnit`. */
+  unit?: KapiChartUnit | undefined;
   /** Vista mostrada. */
   view: KapiChartView;
   /** Cambiar de vista. */
@@ -153,6 +172,7 @@ export const KapiChartFrame = ({
   series,
   categories,
   valueAt,
+  unit,
   view,
   onViewChange,
   text,
@@ -206,7 +226,7 @@ export const KapiChartFrame = ({
                     </span>
                   </th>
                   {categories.map((category, i) => (
-                    <td key={`${category}-${i}`}>{formatDataValue(valueAt(slot, i))}</td>
+                    <td key={`${category}-${i}`}>{withChartUnit(formatDataValue(valueAt(slot, i)), unit)}</td>
                   ))}
                 </tr>
               ))}

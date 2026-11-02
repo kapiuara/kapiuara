@@ -105,7 +105,9 @@ describe("locale leftovers: provider overrides, the old props still win", () => 
   });
 
   it("KapiConfirm cancel and variant confirm label", () => {
-    const { unmount } = inEn(<KapiConfirm open title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />);
+    const { unmount } = inEn(
+      <KapiConfirm open variant="danger" title="¿Borrar?" onConfirm={() => {}} onClose={() => {}} />
+    );
     expect(button("Cancel")).toBeInTheDocument();
     expect(button("Delete")).toBeInTheDocument();
     unmount();
@@ -358,6 +360,9 @@ describe("brand-new keys: the component `labels` prop beats the provider", () =>
     inEn(
       <KapiConfirm
         open
+        // Pisa el label `danger`, así que tiene que ser la variante que lo usa: con el default
+        // neutro el botón saldría de `labels.question` y el override no probaría nada.
+        variant="danger"
         title="¿Borrar?"
         labels={{ cancel: "Volver", danger: "Borrar" }}
         onConfirm={() => {}}

@@ -10,7 +10,9 @@ import {
   useChartTitleId,
   useChartView,
   chartVars,
+  withChartUnit,
   type KapiChartLabels,
+  type KapiChartUnit,
   type KapiChartView
 } from "./chartFrame";
 import { barHeight, barScale, barTickLabel } from "./barChartLogic";
@@ -42,6 +44,15 @@ export type KapiLineChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | 
    * @default false
    */
   area?: boolean;
+  /**
+   * La unidad del valor: `(n) => `$ ${n}`` para una moneda, `(n) => `${n} %`` para un porcentaje.
+   *
+   * Se aplica en los CUATRO lugares donde el gráfico escribe un número —eje, etiqueta sobre la
+   * marca, tooltip y tabla— para que digan todos lo mismo. Recibe el texto ya formateado y no el
+   * número, porque el eje abrevia y la tabla no, y esa diferencia es del gráfico: ver
+   * `KapiChartUnit`. Sin esta prop el número sale pelado, que es lo correcto para una cantidad.
+   */
+  unit?: KapiChartUnit | undefined;
   /** Vista mostrada, si la controla el consumidor. */
   view?: KapiChartView;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
@@ -73,6 +84,7 @@ export function KapiLineChart({
   title,
   tickCount = 4,
   area = false,
+  unit,
   view,
   defaultView = "chart",
   onViewChange,
@@ -119,6 +131,7 @@ export function KapiLineChart({
         series={shown}
         categories={categories}
         valueAt={valueAt}
+        unit={unit}
         view={current}
         onViewChange={setView}
         text={text}
@@ -128,7 +141,7 @@ export function KapiLineChart({
           <div className="kapi-linechart__axis">
             {ticks.map((tick) => (
               <div key={tick} className="kapi-linechart__tick" style={chartVars({ y: barHeight(tick, max) })}>
-                <span className="kapi-linechart__ticklabel">{barTickLabel(tick)}</span>
+                <span className="kapi-linechart__ticklabel">{withChartUnit(barTickLabel(tick), unit)}</span>
               </div>
             ))}
           </div>
@@ -166,7 +179,7 @@ export function KapiLineChart({
               (puntos[slot] as ReturnType<typeof linePoints>).map((p, i) => (
                 <KapiTooltip
                   key={`${s.id}-${i}`}
-                  label={`${s.label} · ${categories[i] ?? ""}: ${formatDataValue(p.value)}`}
+                  label={`${s.label} · ${categories[i] ?? ""}: ${withChartUnit(formatDataValue(p.value), unit)}`}
                   className="kapi-linechart__dotwrap"
                   // La posición va en el WRAPPER y no en el punto: la burbuja se ubica midiendo el
                   // rect de su disparador, así que un wrapper del tamaño del lienzo la manda al

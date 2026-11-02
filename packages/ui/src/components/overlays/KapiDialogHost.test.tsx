@@ -24,7 +24,11 @@ describe("KapiDialogHost (DOM)", () => {
     const { store, user } = setup();
     let result!: Promise<boolean>;
     act(() => {
-      result = store.confirm({ title: "¿Eliminar a Ana?", message: "No se puede deshacer." });
+      result = store.confirm({
+        variant: "danger",
+        title: "¿Eliminar a Ana?",
+        message: "No se puede deshacer."
+      });
     });
     expect(screen.getByRole("dialog", { name: "¿Eliminar a Ana?" })).toHaveAttribute("open");
     expect(screen.getByRole("button", { name: "Cancelar" })).toHaveFocus();
@@ -62,7 +66,10 @@ describe("KapiDialogHost (DOM)", () => {
     });
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    await user.click(screen.getByRole("button", { name: "Eliminar" }));
+    // «¿Seguir?» no borra nada, así que su botón dice «Sí»: es el default neutro, y es justo el
+    // caso por el que el default dejó de ser `danger`. Los dos confirms de este archivo que SÍ
+    // borran pasan `variant: "danger"` y siguen diciendo «Eliminar».
+    await user.click(screen.getByRole("button", { name: "Sí" }));
     await expect(result).resolves.toBe(true);
     expect(screen.queryByRole("status")).not.toBeInTheDocument();
   });
@@ -136,6 +143,7 @@ describe("KapiDialogHost (DOM)", () => {
     let result!: Promise<boolean>;
     act(() => {
       result = store.confirm({
+        variant: "danger",
         title: "¿Borrar?",
         onConfirm: () => Promise.reject(undefined)
       });

@@ -141,6 +141,17 @@ describe("KapiLineChart", () => {
     expect(bubble).not.toHaveTextContent("1,4 k");
   });
 
+  it("`unit` llega al eje y al tooltip, con el mismo texto en los dos", () => {
+    const { container } = render({
+      categories: ["2025", "2026"],
+      series: [{ id: "a", label: "Tasa", values: [0, 87] }],
+      unit: (n) => `${n} %`
+    });
+    const ticks = [...container.querySelectorAll(".kapi-linechart__ticklabel")].map((n) => n.textContent);
+    expect(ticks[0]).toBe("0 %");
+    expect(container.innerHTML).toContain("87 %");
+  });
+
   it("acepta className e id como cualquier componente del sistema", () => {
     const { container } = render({ className: "mio", id: "tendencia" });
     expect(container.querySelector("#tendencia")).toHaveClass("kapi-linechart", "mio");

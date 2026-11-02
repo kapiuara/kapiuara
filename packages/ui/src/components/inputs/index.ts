@@ -90,6 +90,8 @@ export type {
   KapiAutocompleteProps,
   KapiAutocompleteRenderContext
 } from "./KapiAutocomplete";
+export { KapiSearchChip, DEFAULT_SEARCH_CHIP_LABELS } from "./KapiSearchChip";
+export type { KapiSearchChipLabels, KapiSearchChipProps } from "./KapiSearchChip";
 export { KapiFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./KapiFacetedSearch";
 export type { KapiFacetedSearchLabels, KapiFacetedSearchProps } from "./KapiFacetedSearch";
 export {

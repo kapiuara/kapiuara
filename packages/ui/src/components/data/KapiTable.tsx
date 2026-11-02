@@ -327,7 +327,32 @@ export type KapiTablePagination = {
 };
 
 /** `className`/`style`/`id` (`KapiRootProps`) van a la carcasa `.kapi-table-shell` (herramientas + tabla + pie). */
-export type KapiTableProps<T, K extends keyof T = keyof T> = KapiRootProps & {
+/**
+ * Lo que puede ser el valor de una fila que la identifica. Es `string | number` y no `unknown` a
+ * propósito: un id viaja a la URL, entra en un `Set` y se compara por identidad, y una fecha o un
+ * objeto fallan las tres cosas en silencio.
+ */
+export type KapiTableKey = string | number;
+
+/**
+ * Las claves de `T` que SIRVEN como identificador: las que valen `string | number`.
+ *
+ * Es el default de `K`, y ése es el punto. `KapiTable` infiere `K` de `keyField`… pero sólo si el
+ * consumidor no escribe ningún argumento de tipo: TypeScript no infiere «el resto», así que al
+ * escribir uno —que es lo natural, porque `columns` ya pide el tipo de la fila— los demás caen a
+ * su default. Con el default viejo, `keyof T`, `selectedIds` pasaba a ser la unión de TODOS los
+ * campos de la fila: con una fila que tiene un `Date`, los ids quedaban `string | number | Date` y
+ * un estado `number[]` dejaba de tipar sin que se entendiera por qué.
+ *
+ * Acotando el default a las claves identificables, el peor caso es `string | number` —que es lo
+ * que un id puede ser— en vez de la fila entera. De paso, `keyField` deja de aceptar una columna
+ * que nunca pudo ser clave.
+ */
+export type KapiTableKeyField<T> = {
+  [P in keyof T]-?: T[P] extends KapiTableKey ? P : never;
+}[keyof T];
+
+export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
   /** Definición de columnas (clave, encabezado, render, orden, filtro, ancho…). */
   columns: ReadonlyArray<KapiTableColumn<T>>;
   /** Filas a mostrar. */
@@ -559,7 +584,7 @@ const sortIcon = (state: "asc" | "desc" | "none") =>
  * por header, columna de acciones fija, copiar por celda, virtualización de altura fija,
  * drag-scroll con click derecho y menú contextual con doble click derecho.
  */
-export function KapiTable<T, K extends keyof T = keyof T>({
+export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>>({
   columns,
   rows,
   keyField = "id" as K,

@@ -39,13 +39,24 @@ export const DEFAULT_CONFIRM_LABELS: KapiConfirmLabels = {
 export type KapiConfirmProps = KapiRootProps & {
   /** Muestra u oculta el diálogo (controlado); al cerrar anima la salida. */
   open: boolean;
-  /** danger (default) · warning · success · info · question: define ícono, color y label por defecto. */
+  /**
+   * question (default) · danger · warning · success · info: define ícono, color del botón de
+   * confirmar y su label por defecto.
+   *
+   * El default es `question` —un signo de pregunta y "Sí"— porque es el neutro. Era `danger`, que
+   * dibuja un tacho de basura y rotula "Eliminar", y eso le mentía a la mayoría de las
+   * confirmaciones, porque la mayoría no borra nada: confirmar "Rechazar un expediente" —una acción
+   * reversible— mostraba un ícono que dice "esto destruye algo". Los dos defaults no fallan igual:
+   * un borrado que se anuncia como pregunta se arregla pasando `danger`, y se nota; una acción
+   * inocua disfrazada de destructiva asusta a quien la lee y nadie se entera. Quien de verdad borra,
+   * lo pide.
+   */
   variant?: KapiConfirmVariant | undefined;
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título (qué se va a hacer, consecuencias). */
   message?: ReactNode | undefined;
-  /** Default según `variant` (`labels.<variant>`: Eliminar / Continuar / Aceptar / Aceptar / Sí). */
+  /** Default según `variant` (`labels.<variant>`: Sí / Eliminar / Continuar / Aceptar / Aceptar). */
   confirmLabel?: string | undefined;
   /** Gana sobre `labels.cancel` ("Cancelar"). */
   cancelLabel?: string | undefined;
@@ -68,10 +79,11 @@ export type KapiConfirmProps = KapiRootProps & {
  * Confirmación (envuelve a KapiModal `sm` sin header). Controlada:
  * `open` + `onConfirm` + `onClose`. El foco inicial cae en "Cancelar". `loading` y `error`
  * representan una acción asíncrona en curso o fallida (los usa `KapiDialogHost`).
+ * Sin `variant` es una pregunta neutra; un borrado pide `variant="danger"` explícito (ver la prop).
  */
 export const KapiConfirm = ({
   open,
-  variant = "danger",
+  variant = "question",
   title,
   message,
   confirmLabel,
@@ -87,7 +99,8 @@ export const KapiConfirm = ({
 }: KapiConfirmProps) => {
   const titleId = useId();
   const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS, labels);
-  const known = variant in VARIANTS ? variant : "danger";
+  /* Un `variant` que no existe (llega de JS sin tipos) cae al neutro, igual que la ausencia. */
+  const known = variant in VARIANTS ? variant : "question";
   const { Icon, button } = VARIANTS[known];
   // Con una acción en curso ningún pedido de cierre llega al padre.
   const requestClose = loading ? () => {} : onClose;
