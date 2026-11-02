@@ -105,3 +105,37 @@ Las baselines de regresión visual NO se regeneraron: ninguna pantalla del demo 
 —los nueve usos de `KapiConfirm` del demo pasan `variant` explícito— y `KapiSearchChip` todavía no
 está compuesto en ninguna pantalla del catálogo. Eso queda pendiente para cuando se le haga su
 demo.
+
+**L7** — LA ENTREGA SE PARTIÓ EN SEIS, y no por tamaño: la revisión nativa se detuvo con
+`unachievable_lens_slot` sobre el candidato único de 29 archivos y el usuario eligió partirlo. Los
+seis commits pasan el gate completo cada uno.
+
+Partir SÍ sirvió, y la primera medición lo confirma: con 10 archivos las tres lentes completaron,
+la revisión quedó `approved` y se acreditó (`authority: burned`). Con 29 no había completado nunca.
+
+**L8** — PERO EL PROVEEDOR SE DEGRADÓ DURANTE LA CORRIDA, y eso invalida la conclusión simple de
+que el problema era el tamaño:
+
+    candidato 1 (10 archivos)  3 de 3 lentes  -> approved, acreditado
+    candidato 2 (8 archivos)   1 de 3 lentes  -> risk completó; las otras dos rechazadas
+    candidato 3 (5 archivos)   0 de 3 lentes  -> las tres rechazadas, incluso tras 45s de espera
+
+El candidato más CHICO es el que peor le fue. El rechazo es siempre el mismo —`API Error:
+safeguards flagged this message`— y no depende del lente: en el 2 cayeron readability y
+reliability, en el 3 también risk, que en los dos anteriores había pasado. Las ranuras quedaron
+registradas como inalcanzables con su motivo, así que los linajes están en un estado definido y no
+colgados.
+
+Esto NO es un defecto de Gentle AI ni del cambio: es el proveedor del modelo negándose a procesar
+la entrada. No hay reporte que hacer ni handoff que ofrecer.
+
+**L9** — LOS HALLAZGOS DEL CANDIDATO 1 eran doce, todos no bloqueantes. Tres eran reales y se
+arreglaron en un commit propio, sin tocar los ya revisados:
+
+- El `min-width: 120px` del input contra un comentario que decía `min-width: 0`. El comentario
+  mentía Y el campo no podía encoger: en una fila angosta empujaba a los chips de al lado. Dos
+  lentes distintas lo vieron desde dos ángulos, una el comentario y la otra la consecuencia.
+- Los dos tipos de `KapiSearchChip` quedaron pegados a `KapiFacetedSearchProps` en la lista de
+  superficie pública en vez de en su lugar alfabético. También lo vieron dos lentes.
+
+Queda un test que fija el encogimiento, probado al revés: con el `120px` puesto, cae.

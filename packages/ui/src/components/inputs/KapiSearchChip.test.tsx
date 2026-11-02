@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
@@ -224,5 +226,25 @@ describe("KapiSearchChip (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
     const off = renderKapi(<Controlled initial="ana" disabled />);
     expect(await axe(off.container)).toHaveNoViolations();
+  });
+});
+
+describe("el campo encoge en una fila angosta", () => {
+  /*
+   * ES UN GATE DE CSS Y NO DE COMPORTAMIENTO, y por eso se chequea el archivo y no el DOM: jsdom no
+   * aplica hojas de estilo, así que montar el componente y leer el computado devolvería el default
+   * del navegador falso y pasaría con el bug puesto.
+   *
+   * El bug: la regla declaraba `min-width: 120px` mientras su propio comentario decía que
+   * `min-width: 0` lo deja encogerse. Un flex item no baja de su `min-width`, así que en una fila
+   * de filtros angosta el chip empujaba a los de al lado en vez de ceder. Lo encontró la revisión,
+   * con dos lentes distintas señalando lo mismo desde dos ángulos: una vio el comentario que
+   * contradice su regla, la otra vio que el campo no puede encoger.
+   */
+  it("`min-width` del input es 0, como dice su comentario", () => {
+    const css = readFileSync(join(import.meta.dirname, "KapiSearchChip.css"), "utf8");
+    const regla = /\.kapi-searchchip__input\s*\{([^}]*)\}/.exec(css);
+    expect(regla, "no se encontró la regla del input").not.toBeNull();
+    expect(regla![1]).toMatch(/min-width:\s*0\s*;/);
   });
 });
