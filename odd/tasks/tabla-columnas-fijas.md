@@ -17,7 +17,7 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - [x] T2 (S2) Fijar columnas desde "Columnas" (estado controlado + lógica pura + docs + tests). inline.
 - [ ] T3 (S3) `gestion` enlazada a la librería local; release pendiente de decisión del usuario. inline.
 - [ ] T4 (S4) Menú de click derecho en el encabezado (ordenar, fijar, ocultar), sin tocar virtualización ni el menú de filas. inline.
-- [ ] T5 (S5) Campos de formulario a todo el ancho (commit aparte: cambia lo que ven los consumidores). inline.
+- [x] T5 (S5) Campos de formulario a todo el ancho (commit aparte: cambia lo que ven los consumidores). inline.
 - [x] T6 (S6) Fondo de la app en el modal completo (commit aparte, cambia lo que ven los consumidores). inline.
 
 ## Log
@@ -30,4 +30,5 @@ Objetivo: arreglar el difuminado de "hay más a la derecha" que tapa la columna 
 - L6 T1+T2: RED observado (9 lógica, 4 DOM), GREEN: data 361 tests; suite ui 3073+ verde salvo el inventario de API, actualizado a propósito (+3 helpers, +1 tipo). Medición en gestion: sin desborde horizontal a 1366/1280/1024.
 - L7 (2026-11-02) User (captura del alta en gestion): "qeuda muy blanco no te aprece? como lo sioalcuioanmos? fiatje que eel fornt del otro tiene  de fondo el color de fondo  de la app y tien las crd dentro etocens no qeuda todo el mismo color en si  y el herder y fotoer habira uqe ver como manearlo o que colro ocomo ahetelo aca"
 - L8 T1+T2 en 2bb25dc; visual: 9 capturas esperadas actualizadas (350 pasan).
+- L9 T6 en df31096 (modal completo). T5: sin topes en la librería; el catálogo los conserva en `demo-card.css` y `.demo-picker`. Visual: 349/350, la que falla (overlays/popovers, franja inferior) no usa campos y pasó en la corrida anterior con el mismo CSS: inestable.
 

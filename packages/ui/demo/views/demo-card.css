@@ -8,3 +8,16 @@
 .kapi .demo-card > .kapi-subtitle {
   margin: 0;
 }
+
+/* The library no longer caps field width (a field fills its container; the layout decides). The
+   catalog keeps the compact widths so each showcase reads like a form column. `:where` keeps these
+   below any layout rule of a demo (e.g. `.demo-ig--grid > .kapi-field`). */
+:where(.kapi .demo-card) .kapi-field {
+  max-width: 340px;
+}
+:where(.kapi .demo-card) .kapi-field--sel {
+  max-width: 380px;
+}
+:where(.kapi .demo-card) .kapi-upload-wrap {
+  max-width: 440px;
+}

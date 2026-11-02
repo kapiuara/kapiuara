@@ -64,7 +64,7 @@ export const PropsReferenceDemo = () => {
       subtitle={`${PROPS_DOC.components.length} componentes. Generada desde el código TypeScript: el JSDoc de cada prop es la fuente.`}
     >
       <div className="demo-props__picker">
-        <KapiField label="Componente">
+        <KapiField label="Componente" className="demo-picker">
           <KapiSelect
             options={options}
             value={selected?.name ?? null}

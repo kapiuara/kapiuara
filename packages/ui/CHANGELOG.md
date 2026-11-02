@@ -35,6 +35,14 @@ máscara se aplica a toda la caja con scroll, y la columna de acciones (`rowMenu
 justo en ese borde: la fundía aunque nunca se mueve. Con columna de acciones ya no se difumina; su propia
 sombra marca que el contenido pasa por debajo. La decisión vive en `tableWrapClass` (interna, testeada).
 
+### Cambiado: los campos ocupan el ancho de su contenedor
+
+`.kapi-field` tenía `max-width: 340px` (380 con select y 440 la subida de archivos): en un formulario
+ancho —un modal grande, una columna de dos tercios— los controles quedaban cortos y desparejos con el
+resto. Ahora un campo llena su contenedor y el ancho lo decide el layout (grilla, columnas, un
+`max-width` propio). Quien dependía del tope lo pone en su contenedor:
+`.mi-form .kapi-field { max-width: 340px; }`.
+
 ### Cambiado: `KapiModal size="full"` lleva el fondo de la app
 
 El modal a pantalla completa pintaba todo con el color de tarjeta, así que las tarjetas de adentro no
