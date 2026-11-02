@@ -1248,9 +1248,19 @@
        tarjetas de adentro se distingan; cabecera y pie quedan como barras de superficie. */
     background: var(--kapi-bg);
   }
+  /* Las barras flotan apenas sobre el lienzo (elevación suave, no color): `z-index` para que el
+     cuerpo, que va después en el DOM, no tape su sombra. */
   .kapi-modal--full > .kapi-modal__head,
   .kapi-modal--full > .kapi-modal__foot {
+    position: relative;
+    z-index: 1;
     background: var(--kapi-card);
+  }
+  .kapi-modal--full > .kapi-modal__head {
+    box-shadow: var(--kapi-shadow-header);
+  }
+  .kapi-modal--full > .kapi-modal__foot {
+    box-shadow: var(--kapi-shadow-footer);
   }
   .kapi-modal.kapi-modal--origin {
     animation: kapi-origin-pop var(--kapi-dur-base) var(--kapi-ease);
