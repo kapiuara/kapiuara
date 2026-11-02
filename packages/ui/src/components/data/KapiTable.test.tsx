@@ -802,3 +802,43 @@ describe("accesibilidad estructural", () => {
     expect(container.querySelector(".kapi-tablewrap")).toHaveAttribute("tabindex", "0");
   });
 });
+
+describe("la zona de herramientas sobrevive al vacío y a la carga", () => {
+  /* Tipado a propósito: con `rows={sinFilas}` suelto, TypeScript infiere `T = never` y no queda ninguna
+     clave posible para `keyField`. El test pasaría igual —vitest no tipa— y `tsc` se pondría rojo. */
+  const sinFilas: Row[] = [];
+  /*
+   * ES UN CONTRATO, no una casualidad del marcado. La toolbar se dibuja afuera del área de filas y
+   * el vacío es una fila de estado adentro del cuerpo, así que un filtro puesto ahí sigue a mano
+   * justo cuando más se lo necesita: cuando el filtro no devolvió nada y hay que deshacerlo.
+   *
+   * Se fija con tests porque mover la toolbar adentro del switch de filas no rompería ninguna otra
+   * prueba y dejaría una trampa silenciosa: filtrás hasta cero resultados y te quedás sin los
+   * controles. Un consumidor cayó en esa trampa envolviendo la tabla en un chasis propio que
+   * cambia la tabla entera por su vacío; la librería no tiene que ser la que la ponga.
+   */
+  it("con CERO filas, lo que el consumidor puso en `toolbar` sigue dibujado", () => {
+    renderKapi(
+      <KapiTable columns={columns} rows={sinFilas} keyField="id" toolbar={<button>Mi acción</button>} />
+    );
+    expect(screen.getByRole("button", { name: "Mi acción" })).toBeInTheDocument();
+  });
+
+  it("CARGANDO, también", () => {
+    renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={sinFilas}
+        keyField="id"
+        loading
+        toolbar={<button>Mi acción</button>}
+      />
+    );
+    expect(screen.getByRole("button", { name: "Mi acción" })).toBeInTheDocument();
+  });
+
+  it("y el filtro propio de la tabla, que es el caso que de verdad importa", () => {
+    renderKapi(<KapiTable columns={columns} rows={sinFilas} keyField="id" filterable />);
+    expect(screen.getByRole("searchbox")).toBeInTheDocument();
+  });
+});

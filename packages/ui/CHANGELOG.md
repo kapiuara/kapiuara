@@ -67,6 +67,18 @@ y nadie se entera.
 
 Migración: lo que de verdad borra pasa `variant="danger"` explícito.
 
+### Cambiado: el default del argumento de tipo de la clave en `KapiTable`
+
+`KapiTable<T, K>` infiere `K` de `keyField`, pero sólo si no escribís ningún argumento de tipo:
+TypeScript no infiere «el resto», y escribir uno es lo natural porque `columns` ya pide el tipo de
+la fila. Con el default viejo —`keyof T`— `selectedIds` pasaba a ser la unión de TODOS los campos:
+con una fila que tiene un `Date`, los ids quedaban `string | number | Date` y un estado `number[]`
+dejaba de tipar sin que se entendiera por qué.
+
+Ahora el default es `KapiTableKeyField<T>`: las claves que valen `string | number`. El peor caso
+pasa de «la fila entera» a lo que un id puede ser. De paso, `keyField` deja de aceptar una columna
+que nunca pudo ser clave.
+
 ### Agregado: `disabled` en `KapiDropdown`
 
 ```tsx

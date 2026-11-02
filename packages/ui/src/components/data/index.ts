@@ -37,6 +37,8 @@ export type {
   KapiTableColumn,
   KapiTableCsvOptions,
   KapiTableDataset,
+  KapiTableKey,
+  KapiTableKeyField,
   KapiTableLabels,
   KapiTableProps,
   KapiTableSelectionPreset,
