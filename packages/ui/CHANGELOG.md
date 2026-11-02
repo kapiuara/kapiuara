@@ -35,6 +35,13 @@ máscara se aplica a toda la caja con scroll, y la columna de acciones (`rowMenu
 justo en ese borde: la fundía aunque nunca se mueve. Con columna de acciones ya no se difumina; su propia
 sombra marca que el contenido pasa por debajo. La decisión vive en `tableWrapClass` (interna, testeada).
 
+### Cambiado: `KapiModal size="full"` lleva el fondo de la app
+
+El modal a pantalla completa pintaba todo con el color de tarjeta, así que las tarjetas de adentro no
+se distinguían y la vista quedaba plana y muy blanca. Ahora el cuerpo usa `--kapi-bg` (como cualquier
+vista de la app) y la cabecera y el pie quedan como barras con `--kapi-card`. Si el contenido no usa
+tarjetas y querés el blanco de antes, pisalo con `className` (`background: var(--kapi-card)`).
+
 ## 0.12.0
 
 ### Agregado: `KapiSearchChip`
