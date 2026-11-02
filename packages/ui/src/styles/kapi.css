@@ -1714,7 +1714,6 @@
     display: flex;
     flex-direction: column;
     gap: var(--kapi-space-3);
-    max-width: 340px;
   }
   .kapi-field > label {
     font-weight: 700;
@@ -1941,9 +1940,6 @@
   }
   .kapi-sizes__sel {
     width: 200px;
-  }
-  .kapi-field--sel {
-    max-width: 380px;
   }
   /* Ítem rico para selects con menú personalizado (ícono + título + subinfo). */
   .kapi-optrich {
