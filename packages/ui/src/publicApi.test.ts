@@ -260,7 +260,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (196)
+  // Helpers y lógica pura (199)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -396,6 +396,7 @@ const PUBLIC_RUNTIME_API = [
   "parseDateRangeValue",
   "parseStored",
   "parseTarget",
+  "pinColumns",
   "placePopover",
   "prefersReducedMotion",
   "progressClasses",
@@ -436,6 +437,7 @@ const PUBLIC_RUNTIME_API = [
   "statClasses",
   "stepperClasses",
   "stepsClasses",
+  "stickyKeysOf",
   "storageKey",
   "svgY",
   "tabClasses",
@@ -452,6 +454,7 @@ const PUBLIC_RUNTIME_API = [
   "toastStore",
   "toggleColumnVisibility",
   "toggleOpenId",
+  "togglePinnedColumn",
   "tourStorageKey",
   "typingText",
   "unsavedGuardHandler",
@@ -514,7 +517,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (385)
+  // Tipos y componentes con prefijo Kapi (386)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -828,6 +831,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSubmitShortcut",
   "KapiSwitchProps",
   "KapiTabItem",
+  "KapiTableColumnPinning",
   "KapiTabPanelProps",
   "KapiTableCellValue",
   "KapiTableColumn",

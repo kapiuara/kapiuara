@@ -842,3 +842,94 @@ describe("la zona de herramientas sobrevive al vacío y a la carga", () => {
     expect(screen.getByRole("searchbox")).toBeInTheDocument();
   });
 });
+
+describe("KapiTable columnas fijas (DOM)", () => {
+  type Persona = { id: number; name: string; city: string; legajo: string };
+  const personas: Persona[] = [{ id: 1, name: "Ana", city: "Salto", legajo: "8407" }];
+  const cols = [
+    { key: "name" as const, label: "Nombre", sticky: true },
+    { key: "city" as const, label: "Ciudad" },
+    { key: "legajo" as const, label: "Legajo" }
+  ];
+  const headers = () =>
+    screen
+      .getAllByRole("columnheader")
+      .map((th) => th.textContent?.trim())
+      .filter((t) => t && t !== "Acciones");
+
+  it("sin las props de fijado no reordena ni cambia el menú Columnas", async () => {
+    const { user } = renderKapi(
+      <KapiTable columns={[cols[1]!, cols[0]!, cols[2]!]} rows={personas} columnToggle />
+    );
+    expect(headers()).toEqual(["Ciudad", "Nombre", "Legajo"]);
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    const menu = screen.getByRole("menu", { name: "Columnas" });
+    expect(within(menu).queryByRole("group")).not.toBeInTheDocument();
+    expect(within(menu).getAllByRole("menuitemcheckbox")).toHaveLength(3);
+  });
+
+  it("columnPinning: fijar desde Columnas la pasa adelante, la clava y avisa las claves", async () => {
+    const onPinned = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable columns={cols} rows={personas} columnPinning onPinnedColumnsChange={onPinned} />
+    );
+    expect(headers()).toEqual(["Nombre", "Ciudad", "Legajo"]);
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    const pin = screen.getByRole("group", { name: "Fijar a la izquierda" });
+    expect(within(pin).getByRole("menuitemcheckbox", { name: "Nombre" })).toHaveAttribute(
+      "aria-checked",
+      "true"
+    );
+    await user.click(within(pin).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    expect(onPinned).toHaveBeenLastCalledWith(["name", "legajo"]);
+    expect(headers()).toEqual(["Nombre", "Legajo", "Ciudad"]);
+    const legajo = screen.getByRole("columnheader", { name: /Legajo/ });
+    expect(legajo).toHaveClass("is-sticky", "is-sticky-last");
+    expect(screen.getByRole("columnheader", { name: /Ciudad/ })).not.toHaveClass("is-sticky");
+  });
+
+  it("con Columnas y fijado, el menú separa Mostrar de Fijar", async () => {
+    const { user, container } = renderKapi(
+      <KapiTable columns={cols} rows={personas} columnToggle columnPinning />
+    );
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    expect(screen.getByRole("group", { name: "Mostrar" })).toBeInTheDocument();
+    expect(screen.getByRole("group", { name: "Fijar a la izquierda" })).toBeInTheDocument();
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("pinnedColumns controlado manda sobre sticky", () => {
+    renderKapi(<KapiTable columns={cols} rows={personas} pinnedColumns={["legajo"]} />);
+    expect(headers()).toEqual(["Legajo", "Nombre", "Ciudad"]);
+    expect(screen.getByRole("columnheader", { name: /Nombre/ })).not.toHaveClass("is-sticky");
+  });
+
+  describe("difuminado del borde derecho", () => {
+    const proto = HTMLElement.prototype;
+    const withOverflow = (fn: () => void) => {
+      const sw = vi.spyOn(proto, "scrollWidth", "get").mockReturnValue(1000);
+      try {
+        fn();
+      } finally {
+        sw.mockRestore();
+      }
+    };
+    const wrap = (container: HTMLElement) => container.querySelector(".kapi-tablewrap")!;
+
+    it("difumina cuando queda contenido a la derecha", () => {
+      withOverflow(() => {
+        const { container } = renderKapi(<KapiTable columns={cols} rows={personas} />);
+        expect(wrap(container)).toHaveClass("is-corta-derecha");
+      });
+    });
+
+    it("no difumina sobre la columna de acciones clavada a la derecha", () => {
+      withOverflow(() => {
+        const { container } = renderKapi(
+          <KapiTable columns={cols} rows={personas} rowMenu={() => [{ label: "Ver" }]} />
+        );
+        expect(wrap(container)).not.toHaveClass("is-corta-derecha");
+      });
+    });
+  });
+});
