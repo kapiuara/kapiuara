@@ -40,7 +40,7 @@ import {
 } from "./tableLogic";
 import { useTableEdges } from "./useTableEdges";
 import { useControllableState } from "../../hooks/useControllableState";
-import type { KapiTableColumn, KapiTableKeyField } from "./KapiTable";
+import type { KapiTableColumn, KapiTableKeyField } from "./tableTypes";
 import "./KapiTable.css";
 
 export type KapiDataTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
