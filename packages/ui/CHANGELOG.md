@@ -2,6 +2,14 @@
 
 ## No publicado
 
+### Corregido: en pantallas táctiles, la tabla en tarjetas tapaba los botones de su barra
+
+Con `mobileCards` y `renderSubComponent`, el área táctil invisible del botón de expandir se anclaba a un
+ancestro lejano. Las de todas las filas se apilaban encima de la barra de herramientas, así que un toque en
+«Exportar CSV», el filtro o cualquier otro botón de la barra expandía una fila. Además, el panel «Columnas»
+ahora abre hacia arriba cuando abajo no entra (en el celular el botón suele quedar al pie), y las filas de
+`KapiChecklist` y la X del panel de `KapiFab` tienen el alto táctil mínimo.
+
 ### Agregado: `KapiFab` con panel propio
 
 `panel` hace que el botón flotante abra junto a él un panel con contenido propio (un buscador, un formulario

@@ -17,6 +17,7 @@ import {
   CHECKBOX_COL_WIDTH,
   rangeBetween,
   setSidePins,
+  columnsPanelPlace,
   compareSortValues,
   computePagination,
   computeStickyOffsets,
@@ -806,5 +807,18 @@ describe("setSidePins", () => {
   });
   it("una columna marcada en un lado sale del otro", () => {
     expect(setSidePins(pinned, "right", ["est", "exp"])).toEqual({ left: ["nom"], right: ["est", "exp"] });
+  });
+});
+
+describe("columnsPanelPlace", () => {
+  it("abre abajo si entra cómodo y recorta el alto al lugar", () => {
+    expect(columnsPanelPlace({ top: 100, bottom: 140 }, 800)).toEqual({ up: false, maxHeight: 560 });
+    expect(columnsPanelPlace({ top: 300, bottom: 340 }, 800)).toEqual({ up: false, maxHeight: 444 });
+  });
+  it("con poco lugar abajo abre hacia arriba (botón al pie, como en el celular)", () => {
+    expect(columnsPanelPlace({ top: 560, bottom: 604 }, 780)).toEqual({ up: true, maxHeight: 544 });
+  });
+  it("nunca baja de 220px", () => {
+    expect(columnsPanelPlace({ top: 150, bottom: 190 }, 400)).toEqual({ up: false, maxHeight: 220 });
   });
 });
