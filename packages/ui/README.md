@@ -184,6 +184,17 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
 - **JS por módulo.** Se importa del barrel (`import { KapiTable } from "@kapiuara/ui"`) y el bundler deja
   afuera lo que no se usa: `gestion` arrastra 107 módulos de la librería, todos de componentes que usa. No hace
   falta importar rutas internas.
+- **Una tabla liviana para mostrar datos.** `KapiTable` trae selección, menús, filtro, columnas, paginación,
+  redimensionado, virtualización y CSV, y los importa aunque no se usen: sola suma ~25 kB gzip (45 módulos).
+  Para una tabla que solo muestra datos está `KapiDataTable`: mismas columnas (`KapiTableColumn<T>`) y estilos,
+  con orden, columnas fijas, copiar, carga, vacío, acciones por fila y tarjetas en celular. Suma ~5 kB gzip
+  (9 módulos), y un test falla si llega a importar algo de lo pesado. Si después hace falta seleccionar o
+  filtrar, se cambia el nombre del componente y las columnas sirven igual.
+
+  ```tsx
+  <KapiDataTable columns={columns} rows={inscriptos} keyField="legajo" card mobileCards />
+  ```
+
 - **Un solo CSS, a propósito.** `styles.css` pesa ~33 kB gzip y se baja una vez (queda en caché). Partirlo por
   componente le ahorraría ~10 kB a una app como `gestion`, pero haría que el orden de las reglas dependa de
   qué pantalla se cargó primero. La demo lo mostró al cargar sus vistas diferidas: el CSS de cada chunk
@@ -617,7 +628,9 @@ chicas que se componen; ninguna sabe de red, de usuarios ni de tu modelo de mens
 - `KapiMessageBubble`: una burbuja (entrante o saliente), con hora, estado de entrega, cita de respuesta y un
   slot para adjuntos. Su `grouping` redondea las esquinas de una corrida del mismo autor.
 - `KapiChatThread`: la zona que scrollea. Sigue al fondo cuando entra un mensaje, **no** mueve el scroll si el
-  usuario subió a leer (lo avisa con una píldora, `unseen`) y baja siempre al cambiar `followKey`.
+  usuario subió a leer (lo avisa con una píldora, `unseen`) y baja siempre al cambiar `followKey`. Si estaba al
+  fondo, sigue ahí cuando la zona se achica (el teclado del celular, un panel más bajo) o cuando llega la
+  fuente y el texto crece.
 - `KapiChatDivider`: el separador de día o de no leídos (`tone="unread"`).
 - `KapiComposer`: el campo de escritura al pie. Textarea que crece, acciones a los lados (`leading`/`trailing`)
   y botón de envío.

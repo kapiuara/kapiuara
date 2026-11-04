@@ -1,0 +1,266 @@
+import {
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type Key,
+  type ReactNode,
+  type Ref
+} from "react";
+import { KapiSkeleton } from "../feedback/KapiSkeleton";
+import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import { joinClasses, type KapiRootProps } from "../rootProps";
+import {
+  actColClass,
+  ariaSortOf,
+  bodyCell,
+  cellClass,
+  columnBoxStyle,
+  headerContent,
+  skeletonBar,
+  stateRow,
+  stickyInset,
+  type StickyLayout
+} from "./tableCells";
+import { DEFAULT_TABLE_LABELS, type KapiTableLabels } from "./tableLabels";
+import {
+  computeStickyOffsets,
+  computeStickyRightOffsets,
+  effectiveColumnWidth,
+  firstRightStickyIndex,
+  lastStickyIndex,
+  nextSortState,
+  sortRowsByColumn,
+  stickySideOf,
+  tableWrapClass,
+  type KapiTableColumnWidths,
+  type KapiTableSortState
+} from "./tableLogic";
+import { useTableEdges } from "./useTableEdges";
+import type { KapiTableColumn, KapiTableKeyField } from "./KapiTable";
+import "./KapiTable.css";
+
+export type KapiDataTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
+  /** Definición de columnas: las mismas que `KapiTable` (clave, encabezado, render, orden, ancho, fija…). */
+  columns: ReadonlyArray<KapiTableColumn<T>>;
+  /** Filas a mostrar. */
+  rows: ReadonlyArray<T>;
+  /** Propiedad con el id único de la fila. Default `"id"`. */
+  keyField?: K | undefined;
+  /** Elemento raíz (la caja que envuelve la tabla). */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /** Alto máximo del área con scroll. Se ignora con `fill`. */
+  maxHeight?: CSSProperties["maxHeight"] | undefined;
+  /** Ocupa el 100% del alto del padre (que debe tener alto definido) y scrollea por dentro. */
+  fill?: boolean | undefined;
+  /** Envuelve la tabla en una card. */
+  card?: boolean | undefined;
+  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual. */
+  density?: "default" | "card" | undefined;
+  /** Resalta la fila al pasar el mouse. */
+  rowHover?: boolean | undefined;
+  /** Debajo de 600px de ancho, cada fila se muestra como una tarjeta con "columna: valor". */
+  mobileCards?: boolean | undefined;
+  /** Textos fijos (comparte la clave `table` del locale con `KapiTable`). */
+  labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
+  /** Orden controlado (`null` = sin orden). Sin esta prop la tabla maneja su propio estado. */
+  sort?: KapiTableSortState | null | undefined;
+  /** Orden inicial sin control. */
+  defaultSort?: KapiTableSortState | null | undefined;
+  /** Se llama al cambiar el orden desde el encabezado. */
+  onSortChange?: ((sort: KapiTableSortState | null) => void) | undefined;
+  /** No reordena localmente (el servidor ya ordenó); el encabezado igual emite `onSortChange`. */
+  manualSort?: boolean | undefined;
+  /** Reemplaza las filas por un estado de carga. */
+  loading?: boolean | undefined;
+  /** Filas de esqueleto durante la carga (default 5). Con `0` se muestra el spinner con `loadingMessage`. */
+  loadingRows?: number | undefined;
+  /** Contenido durante la carga. Default `labels.loading`; `null` no muestra nada. */
+  loadingMessage?: ReactNode;
+  /** Contenido cuando no hay filas. Default `labels.empty`; `null` no muestra nada. */
+  emptyMessage?: ReactNode;
+  /** Se llama tras copiar una celda (`copyable`). */
+  onCopy?: ((value: unknown) => void) | undefined;
+  /** Columna de acciones al final: contenido por fila (botones, enlaces). */
+  actions?: ((row: T) => ReactNode) | undefined;
+};
+
+const NO_WIDTHS: KapiTableColumnWidths = {};
+
+/**
+ * Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío,
+ * acciones por fila y tarjetas en celular. Usa las mismas columnas y estilos que `KapiTable` pero no
+ * carga selección, menús, filtro, columnas, paginación, redimensionado, virtualización ni CSV.
+ */
+export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>>({
+  columns,
+  rows,
+  keyField = "id" as K,
+  ref,
+  maxHeight = "58vh",
+  fill = false,
+  card = false,
+  density = "default",
+  rowHover = false,
+  mobileCards = false,
+  labels,
+  sort,
+  defaultSort = null,
+  onSortChange,
+  manualSort = false,
+  loading = false,
+  loadingRows = 5,
+  loadingMessage,
+  emptyMessage,
+  onCopy,
+  actions,
+  className,
+  style,
+  id
+}: KapiDataTableProps<T, K>) {
+  const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
+  const locale = useKapiLocale();
+
+  const sortControlled = sort !== undefined;
+  const [innerSort, setInnerSort] = useState<KapiTableSortState | null>(defaultSort);
+  const activeSort = sortControlled ? sort : innerSort;
+  const changeSort = (key: string) => {
+    const next = nextSortState(activeSort, key);
+    if (!sortControlled) setInnerSort(next);
+    onSortChange?.(next);
+  };
+  const shownRows = useMemo(
+    () => (manualSort ? rows : sortRowsByColumn(rows, columns, activeSort, locale)),
+    [manualSort, rows, columns, activeSort, locale]
+  );
+
+  const hasActions = Boolean(actions);
+  const hasRightPins = columns.some((c) => stickySideOf(c.sticky) === "right");
+  /* Las fijas a la derecha se apilan después de Acciones, cuyo ancho depende de su contenido. */
+  const actHeadRef = useRef<HTMLTableCellElement>(null);
+  const [actionsWidth, setActionsWidth] = useState(0);
+  useLayoutEffect(() => {
+    const th = actHeadRef.current;
+    if (!th || !hasRightPins) return undefined;
+    const read = () => {
+      const w = th.getBoundingClientRect().width;
+      setActionsWidth((prev) => (prev === w ? prev : w));
+    };
+    read();
+    if (typeof ResizeObserver === "undefined") return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(th);
+    return () => ro.disconnect();
+  }, [hasRightPins, hasActions]);
+
+  const layout = useMemo<StickyLayout>(() => {
+    const boxes = columns.map((c) => ({ sticky: c.sticky, width: effectiveColumnWidth(c, NO_WIDTHS) }));
+    return {
+      lefts: computeStickyOffsets(boxes, 0),
+      rights: computeStickyRightOffsets(boxes, hasActions ? actionsWidth : 0),
+      lastLeft: lastStickyIndex(columns),
+      firstRight: firstRightStickyIndex(columns)
+    };
+  }, [columns, hasActions, actionsWidth]);
+
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(wrapRef, columns);
+
+  const colSpan = columns.length + (hasActions ? 1 : 0);
+  const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
+  const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
+
+  const skeletonRows = Array.from({ length: loadingRows }, (_, row) => (
+    <tr key={`sk-${row}`} className="kapi-table-skrow" aria-hidden>
+      {columns.map((c, i) => (
+        <td
+          key={c.key}
+          data-col={c.key}
+          className={cellClass(c, i, layout)}
+          style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", NO_WIDTHS) }}
+        >
+          {skeletonBar(c, i, row)}
+        </td>
+      ))}
+      {hasActions && (
+        <td className={actColClass(layout)}>
+          <KapiSkeleton width={28} height={14} radius={6} style={{ marginLeft: "auto" }} />
+        </td>
+      )}
+    </tr>
+  ));
+
+  return (
+    <div
+      ref={ref}
+      id={id}
+      style={style}
+      className={joinClasses(
+        "kapi-table-shell",
+        card && "kapi-table-shell--card",
+        fill && "kapi-table-shell--fill",
+        mobileCards && "kapi-table-shell--cards",
+        className
+      )}
+    >
+      {/* Región con scroll: sin tabIndex un teclado no puede recorrerla si las filas no tienen foco. */}
+      <div
+        ref={wrapRef}
+        className={tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins })}
+        tabIndex={0}
+        style={fill ? undefined : { maxHeight }}
+        onScroll={(e) => medirBordes(e.currentTarget)}
+      >
+        <table
+          className={joinClasses(
+            "kapi-table2",
+            density === "card" && "kapi-table2--card",
+            rowHover && "kapi-table2--hover"
+          )}
+        >
+          <thead>
+            <tr>
+              {columns.map((c, i) => (
+                <th
+                  key={c.key}
+                  data-col={c.key}
+                  className={joinClasses(cellClass(c, i, layout), c.sortable && "is-sortable")}
+                  aria-sort={ariaSortOf(c, activeSort)}
+                  style={{
+                    ...stickyInset(i, layout),
+                    ...columnBoxStyle(c, "th", NO_WIDTHS),
+                    textAlign: c.align
+                  }}
+                >
+                  {headerContent(c, activeSort, changeSort, text)}
+                </th>
+              ))}
+              {hasActions && (
+                <th ref={actHeadRef} className={actColClass(layout)}>
+                  {text.actions}
+                </th>
+              )}
+            </tr>
+          </thead>
+          <tbody>
+            {loading && (loadingRows > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
+            {!loading && shownRows.length === 0 && stateRow(colSpan, emptyContent)}
+            {!loading &&
+              shownRows.map((r) => (
+                <tr key={r[keyField] as Key}>
+                  {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy))}
+                  {hasActions && (
+                    <td className={actColClass(layout)}>
+                      <div className="kapi-actcol__in">{actions?.(r)}</div>
+                    </td>
+                  )}
+                </tr>
+              ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  );
+}

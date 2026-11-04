@@ -1,0 +1,190 @@
+/*
+ * Piezas de celda compartidas por KapiTable y KapiDataTable: caja y clases de columna, contenido con
+ * copiar, encabezado ordenable, filas de estado y esqueleto. Sin estado ni dependencias pesadas, así
+ * la tabla liviana no arrastra selección, menús, filtro ni paginación.
+ */
+import type { CSSProperties, ReactNode } from "react";
+import { ChevronDown, ChevronUp, ChevronsUpDown, Copy, Loader2 } from "lucide-react";
+import { KapiSkeleton } from "../feedback/KapiSkeleton";
+import { joinClasses } from "../rootProps";
+import { readCell, stickySideOf, type KapiTableColumnWidths, type KapiTableSortState } from "./tableLogic";
+import type { KapiTableLabels } from "./tableLabels";
+import type { KapiTableColumn } from "./KapiTable";
+
+export const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
+  try {
+    void navigator.clipboard?.writeText(String(value))?.catch(() => undefined);
+  } catch {
+    /* sin permiso de portapapeles: no rompemos la UI */
+  }
+  onCopy?.(value);
+};
+
+/** Caja de la columna: sin override reproduce el comportamiento original. */
+export const columnBoxStyle = <T,>(
+  c: KapiTableColumn<T>,
+  kind: "th" | "td",
+  widths: KapiTableColumnWidths
+): CSSProperties => {
+  const override = widths[c.key];
+  if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
+  if (kind === "th")
+    return {
+      width: c.flex ? "100%" : c.width,
+      minWidth: c.width,
+      maxWidth: c.sticky ? c.width : undefined
+    };
+  return {
+    width: c.sticky ? c.width : c.flex ? "100%" : undefined,
+    maxWidth: c.sticky ? c.width : undefined
+  };
+};
+
+/** Geometría de las columnas fijas, compartida por encabezado, filas y esqueleto (memoizada). */
+export type StickyLayout = {
+  /** `left` de cada columna fija a la izquierda (índice visible). */
+  lefts: ReadonlyArray<number | undefined>;
+  /** `right` de cada columna fija a la derecha (índice visible). */
+  rights: ReadonlyArray<number | undefined>;
+  /** Última fija a la izquierda: dibuja la sombra de ese borde. */
+  lastLeft: number;
+  /** Primera fija a la derecha: dibuja la sombra de ese borde (y Acciones deja de dibujarla). */
+  firstRight: number;
+};
+
+export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLayout) => {
+  const side = stickySideOf(c.sticky);
+  return joinClasses(
+    side && "is-sticky",
+    side === "right" && "is-sticky-right",
+    side === "left" && i === layout.lastLeft && "is-sticky-last",
+    side === "right" && i === layout.firstRight && "is-sticky-first-right",
+    c.flex && "is-flex",
+    c.align && `is-align-${c.align}`
+  );
+};
+
+export const stickyInset = (i: number, layout: StickyLayout): CSSProperties => ({
+  left: layout.lefts[i],
+  right: layout.rights[i]
+});
+
+/** Clase de la celda de acciones: sin sombra propia cuando hay fijas a la derecha pegadas a ella. */
+export const actColClass = (layout: StickyLayout) =>
+  `kapi-actcol${layout.firstRight >= 0 ? " is-joined" : ""}`;
+
+export const renderCell = <T,>(
+  c: KapiTableColumn<T>,
+  r: T,
+  text: Pick<KapiTableLabels, "copy">,
+  onCopy: ((value: unknown) => void) | undefined
+): ReactNode => {
+  const content = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+  if (!c.copyable) return content;
+  const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
+  return (
+    <span className="kapi-cell">
+      <span className="kapi-cell__v">{content}</span>
+      <button
+        type="button"
+        className="kapi-cell__copy"
+        aria-label={text.copy}
+        onClick={(e) => {
+          e.stopPropagation();
+          copyToClipboard(value, onCopy);
+        }}
+      >
+        <Copy size={13} strokeWidth={2} />
+      </button>
+    </span>
+  );
+};
+
+export const sortIcon = (state: "asc" | "desc" | "none") =>
+  state === "asc" ? (
+    <ChevronUp size={13} strokeWidth={2.4} />
+  ) : state === "desc" ? (
+    <ChevronDown size={13} strokeWidth={2.4} />
+  ) : (
+    <ChevronsUpDown size={13} strokeWidth={2} />
+  );
+/** Dirección del orden de una columna (`"none"` si no es la ordenada). */
+export const sortDirectionOf = <T,>(c: KapiTableColumn<T>, sort: KapiTableSortState | null) =>
+  sort?.key === c.key ? sort.direction : "none";
+
+/** `aria-sort` del encabezado: sólo en columnas ordenables. */
+export const ariaSortOf = <T,>(
+  c: KapiTableColumn<T>,
+  sort: KapiTableSortState | null
+): "ascending" | "descending" | "none" | undefined => {
+  if (!c.sortable) return undefined;
+  const dir = sortDirectionOf(c, sort);
+  return dir === "none" ? "none" : dir === "asc" ? "ascending" : "descending";
+};
+
+/** Contenido del encabezado: la etiqueta, o un botón que ordena si la columna es `sortable`. */
+export const headerContent = <T,>(
+  c: KapiTableColumn<T>,
+  sort: KapiTableSortState | null,
+  onSort: (key: string) => void,
+  text: Pick<KapiTableLabels, "sortBy">
+): ReactNode => {
+  if (!c.sortable) return c.label;
+  const dir = sortDirectionOf(c, sort);
+  return (
+    <button
+      type="button"
+      className={`kapi-thsort${dir !== "none" ? " is-active" : ""}`}
+      onClick={() => onSort(c.key)}
+      title={typeof c.label === "string" ? `${text.sortBy} ${c.label}` : undefined}
+    >
+      <span>{c.label}</span>
+      {sortIcon(dir)}
+    </button>
+  );
+};
+
+/** Fila que ocupa todo el ancho para "sin resultados" o la carga con spinner. */
+export const stateRow = (colSpan: number, content: ReactNode, loading = false) => (
+  <tr className="kapi-table-staterow">
+    <td colSpan={colSpan} className="kapi-table-state">
+      {loading && <Loader2 size={16} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />}
+      <span>{content}</span>
+    </td>
+  </tr>
+);
+
+/** Bar widths (px) cycled across fixed-width columns so skeleton rows don't look uniform. */
+const SKELETON_WIDTHS = [96, 72, 84, 60];
+
+/** Barra de esqueleto de una celda: ancho variable por fila y columna, acotado al de la columna. */
+export const skeletonBar = <T,>(c: KapiTableColumn<T>, i: number, row: number) => {
+  const width = c.flex
+    ? `${[70, 55, 80][row % 3]}%`
+    : Math.max(
+        32,
+        Math.min(SKELETON_WIDTHS[(i + row) % SKELETON_WIDTHS.length] ?? 72, (c.width ?? 120) - 36)
+      );
+  return <KapiSkeleton width={width} height={14} radius={6} />;
+};
+
+/** Celda de datos de una fila: clases y caja de la columna, offset fijo, etiqueta para tarjetas y copiar. */
+export const bodyCell = <T,>(
+  c: KapiTableColumn<T>,
+  i: number,
+  row: T,
+  layout: StickyLayout,
+  widths: KapiTableColumnWidths,
+  text: Pick<KapiTableLabels, "copy">,
+  onCopy: ((value: unknown) => void) | undefined
+) => (
+  <td
+    key={c.key}
+    data-col={c.key}
+    className={cellClass(c, i, layout)}
+    style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
+    data-label={typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined}
+  >
+    {renderCell(c, row, text, onCopy)}
+  </td>
+);

@@ -32,6 +32,8 @@ export {
 export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
+export { KapiDataTable } from "./KapiDataTable";
+export type { KapiDataTableProps } from "./KapiDataTable";
 export type {
   KapiTableCellValue,
   KapiTableColumn,

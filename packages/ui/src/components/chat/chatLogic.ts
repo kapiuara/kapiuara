@@ -111,6 +111,12 @@ export const groupChatMessages = <Id extends string, M extends KapiChatMessage<I
 export const shouldFollowBottom = (state: { atBottom: boolean; outgoing: boolean }): boolean =>
   state.atBottom || state.outgoing;
 
+/** ¿El scroll está al final? `tolerance` absorbe los medios píxeles del zoom. */
+export const isAtScrollEnd = (
+  m: { scrollTop: number; scrollHeight: number; clientHeight: number },
+  tolerance = 2
+): boolean => m.scrollHeight - m.clientHeight - m.scrollTop <= tolerance;
+
 /** Textos que necesita `typingText`; estructuralmente son los de `KapiTypingIndicatorLabels`. */
 type TypingTextLabels = { one: string; many: string; someone: string };
 
