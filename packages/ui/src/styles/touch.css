@@ -23,37 +23,6 @@
   /* 1. Crecer */
   .kapi
     :is(
-      .kapi-tab,
-      .kapi-ctxitem,
-      .kapi-ctxsearch,
-      .kapi-filterchip,
-      .kapi-filterpill,
-      .kapi-check,
-      .kapi-checkcard,
-      .kapi-seg__btn,
-      .kapi-persp__btn,
-      .kapi-topnav__btn,
-      .kapi-menu__item,
-      .kapi-pop__item,
-      .kapi-acct__item,
-      .kapi-cmdk__item,
-      .kapi-ctxmenu__item,
-      .kapi-ac__opt,
-      .kapisel__opt,
-      .kapi-checklist__option,
-      .kapi-checklist__bulk button,
-      .kapi-fab-panel__close,
-      .kapi-facets__opt,
-      .kapi-accordion__trigger,
-      .kapi-wz__nav,
-      .kapi-fab-act__btn,
-      .kapi-rail__item,
-      .kapi-thsort
-    ) {
-    min-height: var(--kapi-tap);
-  }
-  .kapi
-    :is(
       .kapi-btn--icon,
       .kapi-btn--iconbtn,
       .kapi-stepper__btn,

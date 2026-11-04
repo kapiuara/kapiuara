@@ -2,6 +2,17 @@
 
 ## No publicado
 
+### Cambiado (rompe): `styles.css` ya no trae los estilos de las pantallas del demo
+
+Se quitaron de `styles.css` las clases que ningún componente usa: eran las pantallas de ejemplo del demo
+(`kapi-personhead`, `kapi-tbl`, `kapi-detail-*`, `kapi-sizes`, `kapi-gal`, `kapi-topnav`, `kapi-optrich`, `kapi-qa`,
+`kapi-dot`, `kapi-grid2x2`, `kapi-bulkbar`, entre otras) y restos sin uso (`kapi-persp`, `kapi-carrera__fold`).
+Las del demo pasaron a `demo/demoScreens.css`. `styles.css` baja de ~224,9 a ~216,8 kB (de ~32,9 a ~31,8 kB
+gzip). Las primitivas documentadas (`kapi-row`, `kapi-cluster`, `kapi-code`, `kapi-kbd`, `kapi-title`, `kapi-pill`,
+`kapi-stacklist`, `kapi-filters`, `kapi-pagehead`) no cambian. Rompe solo para una app que usara una de esas clases
+del demo; `gestion` no usa ninguna. Un test nuevo (`cssUsage.test.ts`) falla si vuelve a entrar CSS que ningún
+componente usa.
+
 ### Agregado: `KapiDataTable`, una tabla liviana para mostrar datos
 
 Usa las mismas columnas (`KapiTableColumn<T>`), estilos y textos (clave `table` del locale) que `KapiTable`.
