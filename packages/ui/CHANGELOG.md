@@ -2,6 +2,14 @@
 
 ## No publicado
 
+### Cambiado: la fuente por defecto es Roboto
+
+`--kapi-font` y el default de `useKapiTheme` pasan de Nunito a Roboto (`'Roboto Variable'`), self-hosted con
+`@fontsource-variable/roboto` (nueva `peerDependency` opcional). Nunito sigue disponible con
+`setFont("nunito")`, y quien la había elegido a mano la conserva. Para migrar, la app cambia
+`import "@fontsource-variable/nunito"` por `import "@fontsource-variable/roboto"` (y agrega el paquete). La
+demo dejó de pedir Roboto a Google Fonts.
+
 ### Cambiado: la barra de `KapiTable` se compacta en angosto
 
 Con 520px o menos de ancho de la barra (container query: vale también para una tabla en un panel), el

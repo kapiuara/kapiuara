@@ -30,8 +30,8 @@ export type ColorKey = Exclude<keyof KapiThemeColors, "font">;
 export const COLOR_KEYS: readonly ColorKey[] = COLOR_FIELDS.map((f) => f.key);
 
 export const FONT_OPTIONS: readonly { key: KapiFontKey; label: string }[] = [
-  { key: "nunito", label: "Nunito" },
   { key: "roboto", label: "Roboto" },
+  { key: "nunito", label: "Nunito" },
   { key: "system", label: "Sistema" }
 ];
 

@@ -1,4 +1,4 @@
-/* Nunito (variable, self-hosted vía @fontsource). Familia: 'Nunito Variable'. */
+/* Fuentes de la demo, self-hosted vía @fontsource (sin pedidos a Google Fonts).
+   Roboto es la de por defecto (familia 'Roboto Variable'); Nunito queda para el selector de tipografía. */
+@import "@fontsource-variable/roboto";
 @import "@fontsource-variable/nunito";
-/* Roboto vía Google Fonts (sin dependencia extra, como el original). */
-@import url("https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700;800&display=swap");

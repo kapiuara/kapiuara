@@ -59,11 +59,11 @@ export const HooksDemo = () => {
           <KapiButton size="sm" onClick={toggle}>
             Cambiar a {theme === "dark" ? "claro" : "oscuro"}
           </KapiButton>
-          <KapiButton size="sm" variant="tonal-primary" onClick={() => setFont("nunito")}>
-            Nunito
-          </KapiButton>
           <KapiButton size="sm" variant="tonal-primary" onClick={() => setFont("roboto")}>
             Roboto
+          </KapiButton>
+          <KapiButton size="sm" variant="tonal-primary" onClick={() => setFont("nunito")}>
+            Nunito
           </KapiButton>
           <KapiButton size="sm" variant="tonal-primary" onClick={() => setFont("system")}>
             System

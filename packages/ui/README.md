@@ -2,7 +2,7 @@
 
 Design system para aplicaciones de gestión. React 19 + TypeScript + Vite.
 CSS nativo propio scopeado bajo `.kapi` (tokens como custom properties). Sin Radix / Bootstrap /
-Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
+Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Roboto.
 
 > Paquete público. El tarball lleva sólo `dist`: ni el demo ni el código fuente se publican.
 >
@@ -13,7 +13,7 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 > **Cero dependencias de runtime:** los cuatro paquetes de arriba son `peerDependencies`, así que la
 > app controla sus versiones y nunca termina con dos copias de React ni de los íconos.
 > `lucide-react` es obligatoria (la usan 45 archivos de la librería);
-> `@fontsource-variable/nunito` es opcional, y sin ella `--kapi-font` cae a `system-ui`.
+> `@fontsource-variable/roboto` es opcional, y sin ella `--kapi-font` cae a `system-ui`.
 
 ## Comandos
 
@@ -152,7 +152,7 @@ una vez en la app host:
 
 ```ts
 import "@kapiuara/ui/styles.css";
-import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib (ver "Fuente")
+import "@fontsource-variable/roboto"; // opcional: la fuente NO viene en la lib (ver "Fuente")
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
@@ -176,7 +176,7 @@ independientes.
 
 ```tsx
 import { KapiShell, KapiRail, KapiContextSlot, KapiPanelItem, KapiPanelList } from "@kapiuara/ui";
-import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsource-variable/nunito
+import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsource-variable/roboto
 
 // 1) Con rail + panel contextual
 <KapiShell
@@ -1193,11 +1193,25 @@ const EN: KapiLabelOverrides = {
 
 ## Fuente
 
-`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--kapi-font`).
-El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
-importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).
+La fuente por defecto es **Roboto** (familia `'Roboto Variable'`, token `--kapi-font`), self-hosted con
+`@fontsource-variable/roboto`: se sirve desde la app, sin pedidos a Google Fonts (sin un dominio de terceros
+que frene el primer pintado ni vea a los usuarios). El CSS de la librería NO la incluye (en modo lib Vite
+inlinea los woff2 en base64 → 240 kB): la app consumidora la importa una vez.
 
-- Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@kapiuara/ui` no la instala. Para usar
-  Nunito, la app la agrega (`pnpm add @fontsource-variable/nunito`) y la importa una vez.
+```sh
+pnpm add @fontsource-variable/roboto
+```
+
+```ts
+import "@fontsource-variable/roboto";
+import "@kapiuara/ui/styles.css";
+```
+
+- Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@kapiuara/ui` no la instala.
+- Es una sola fuente variable: un archivo por alfabeto cubre todos los pesos (400 a 800), y el navegador baja
+  solo los alfabetos que la página usa (`unicode-range`): en español, el latino (~40 kB).
 - Sin ella, `--kapi-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--kapi-font` en la raíz
-  (`setFont` de `useKapiThemeState` elige entre las pilas predefinidas de `FONTS`).
+  (`setFont` de `useKapiThemeState` elige entre las pilas predefinidas de `FONTS`: `roboto`, `nunito` y
+  `system`). Para ofrecer Nunito, la app suma `@fontsource-variable/nunito` (también peer opcional).
+- Antes la fuente por defecto era Nunito. Una persona que la había elegido a mano (clave `<namespace>:font`)
+  la conserva.
