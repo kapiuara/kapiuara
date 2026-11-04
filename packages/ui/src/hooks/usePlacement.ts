@@ -8,6 +8,7 @@ import {
   type KapiPopoverSize
 } from "../components/overlays/popoverLogic";
 import { onViewportChange } from "./rafThrottle";
+import { placementViewport } from "./viewportInsetLogic";
 
 export type UsePlacementOptions = KapiPlacePopoverOptions & {
   /** Sólo se posiciona (y escucha scroll/resize) mientras está abierto. */
@@ -75,7 +76,7 @@ export function usePlacement({
       measured && (measured.width > 0 || measured.height > 0 || !est)
         ? measured
         : (est ?? { width: 0, height: 0 });
-    const next = placePopover(target, size, { width: window.innerWidth, height: window.innerHeight }, opts);
+    const next = placePopover(target, size, placementViewport(), opts);
     setPlacement((prev) => (samePlacement(prev, next) ? prev : next));
   }, []);
 

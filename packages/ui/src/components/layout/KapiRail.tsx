@@ -1,6 +1,7 @@
-import { useCallback, type HTMLAttributes, type ReactNode } from "react";
+import { useCallback, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { ExternalLink, MoreHorizontal } from "lucide-react";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
+import { useBottomBarInset } from "../../hooks/useBottomBarInset";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
@@ -26,6 +27,7 @@ import {
 import { useRailOverflow } from "./useRailOverflow";
 import "./KapiRail.css";
 import { joinClasses } from "../rootProps";
+import { assignRef } from "../inputs/fieldLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -73,6 +75,8 @@ export type KapiRailProps<Id extends string = string> = Omit<
   variant?: KapiRailVariant;
   /** Textos fijos; `newTab` sale de la clave compartida `link`. `aria-label` gana sobre `navigation`. */
   labels?: KapiLabelsOverride<KapiRailLabels & KapiLinkLabels> | undefined;
+  /** Ref al `<nav>`. */
+  ref?: Ref<HTMLElement> | undefined;
 };
 
 /**
@@ -91,6 +95,7 @@ export const KapiRail = <Id extends string = string>({
   "aria-label": ariaLabel,
   labels,
   className,
+  ref,
   ...rest
 }: KapiRailProps<Id>) => {
   const tx = useLabels("rail", DEFAULT_RAIL_LABELS, labels);
@@ -99,6 +104,16 @@ export const KapiRail = <Id extends string = string>({
   const withTip = railShowsTooltip(variant);
   const zones = splitRailEntries(items);
   const mobile = useMediaQuery(SHELL_MOBILE_QUERY);
+  // Como barra inferior, publica su alto para que menús, popovers y el FAB se ubiquen por encima.
+  const [navEl, setNavEl] = useState<HTMLElement | null>(null);
+  useBottomBarInset(navEl, mobile);
+  const setNav = useCallback(
+    (el: HTMLElement | null) => {
+      setNavEl(el);
+      assignRef(ref, el);
+    },
+    [ref]
+  );
 
   // La misma zona scrollea (en vertical), aloja la píldora y se mide para el «Más»: un solo nodo, tres refs.
   // Los bordes avisan que hay más con el fade compartido (`kapi-fade-y`). En la barra inferior móvil no
@@ -230,6 +245,7 @@ export const KapiRail = <Id extends string = string>({
   return (
     <nav
       {...rest}
+      ref={setNav}
       className={joinClasses(railClasses({ variant }), className)}
       aria-label={ariaLabel ?? tx.navigation}
     >

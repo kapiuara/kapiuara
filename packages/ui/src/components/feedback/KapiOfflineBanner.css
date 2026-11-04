@@ -2,7 +2,8 @@
 .kapi .kapi-offline-banner {
   position: fixed;
   left: 50%;
-  bottom: 16px;
+  /* Encima de la barra inferior del celular (la publica el rail). */
+  bottom: calc(16px + var(--kapi-viewport-inset-bottom, 0px));
   z-index: var(--kapi-z-toast);
   display: inline-flex;
   align-items: center;

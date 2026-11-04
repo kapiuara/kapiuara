@@ -3186,15 +3186,16 @@
     display: flex;
     gap: var(--kapi-space-6);
   }
+  /* `--kapi-viewport-inset-bottom` lo publica el rail como barra inferior (celular): el FAB queda encima. */
   .kapi-fab-wrap--br {
     right: 26px;
-    bottom: 26px;
+    bottom: calc(26px + var(--kapi-viewport-inset-bottom, 0px));
     flex-direction: column;
     align-items: flex-end;
   }
   .kapi-fab-wrap--bl {
     left: 26px;
-    bottom: 26px;
+    bottom: calc(26px + var(--kapi-viewport-inset-bottom, 0px));
     flex-direction: column;
     align-items: flex-start;
   }

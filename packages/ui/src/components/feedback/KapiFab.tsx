@@ -18,6 +18,7 @@ import {
   type FabPosition
 } from "./fabLogic";
 import { useKapiRoot } from "../../hooks/kapiRoot";
+import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -136,11 +137,7 @@ export const KapiFab = ({
     const el = wrapRef.current;
     if (!el) return p;
     const r = el.getBoundingClientRect();
-    return clampFabPosition(
-      p,
-      { width: r.width, height: r.height },
-      { width: window.innerWidth, height: window.innerHeight }
-    );
+    return clampFabPosition(p, { width: r.width, height: r.height }, placementViewport());
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
@@ -225,9 +222,7 @@ export const KapiFab = ({
 
   // Sin arrastrar, el panel sale del rincón de `position`; arrastrado, hacia donde haya más lugar.
   const wrapRect = pos && wrapRef.current ? wrapRef.current.getBoundingClientRect() : null;
-  const placement = wrapRect
-    ? fabPanelPlacement(wrapRect, { width: window.innerWidth, height: window.innerHeight })
-    : PANEL_FROM_CORNER[position];
+  const placement = wrapRect ? fabPanelPlacement(wrapRect, placementViewport()) : PANEL_FROM_CORNER[position];
 
   const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [
