@@ -1,4 +1,4 @@
-import { fireEvent, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -1135,5 +1135,148 @@ describe("KapiTable menú del encabezado (DOM)", () => {
     renderKapi(<KapiTable columns={cols} rows={personas} headerMenu />);
     fireEvent.contextMenu(header(/Ciudad/), { clientX: 20, clientY: 10 });
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});
+
+describe("KapiTable barra: recargar, acciones async y contexto (DOM)", () => {
+  const deferred = () => {
+    let resolve!: () => void;
+    const promise = new Promise<void>((res) => {
+      resolve = res;
+    });
+    return { promise, resolve };
+  };
+
+  it("onRefresh: botón Recargar con el contexto visible, ocupado mientras corre y sin doble disparo", async () => {
+    const d = deferred();
+    const onRefresh = vi.fn(() => d.promise);
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        defaultSort={{ key: "name", direction: "asc" }}
+        onRefresh={onRefresh}
+      />
+    );
+    const button = screen.getByRole("button", { name: "Recargar" });
+    await user.click(button);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    const [ctx, opts] = onRefresh.mock.calls[0]! as unknown as [
+      { rows: Row[]; columns: { key: string }[]; sort: unknown },
+      { signal: AbortSignal }
+    ];
+    expect(ctx.rows.map((r) => r.name)).toEqual(["Ana", "Bruno", "Carla"]);
+    expect(ctx.columns.map((c) => c.key)).toEqual(["name", "city"]);
+    expect(ctx.sort).toEqual({ key: "name", direction: "asc" });
+    expect(opts.signal).toBeInstanceOf(AbortSignal);
+    expect(button).toHaveAttribute("aria-busy", "true");
+    await user.click(button);
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+    await act(async () => d.resolve());
+    expect(button).not.toHaveAttribute("aria-busy");
+  });
+
+  it("onRefresh también suma Recargar al menú contextual de la tabla, después de los ítems propios", async () => {
+    const onRefresh = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiTable columns={columns} rows={rows} contextMenu={[{ label: "Ayuda" }]} onRefresh={onRefresh} />
+    );
+    // El menú de la tabla se abre con doble click derecho (el simple queda para arrastrar el scroll).
+    const wrap = container.querySelector(".kapi-tablewrap")!;
+    fireEvent.contextMenu(wrap, { clientX: 30, clientY: 30 });
+    fireEvent.contextMenu(wrap, { clientX: 30, clientY: 30 });
+    const menu = screen.getByRole("menu");
+    expect(
+      within(menu)
+        .getAllByRole("menuitem")
+        .map((i) => i.textContent)
+    ).toEqual(["Ayuda", "Recargar"]);
+    await user.click(within(menu).getByRole("menuitem", { name: "Recargar" }));
+    expect(onRefresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("toolbarActions: botón async que recibe columnas visibles, filtro y selección", async () => {
+    const onAction = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        selectable
+        columnToggle
+        filterable
+        defaultColumnVisibility={{ city: false }}
+        selectedIds={[2]}
+        toolbarActions={[{ id: "pdf", label: "Exportar PDF", onAction }]}
+      />
+    );
+    await user.type(screen.getByRole("searchbox", { name: "Filtrar tabla" }), "a");
+    await user.click(screen.getByRole("button", { name: "Exportar PDF" }));
+    const ctx = onAction.mock.calls[0]![0] as {
+      columns: { key: string }[];
+      hiddenColumns: string[];
+      filter: unknown;
+      selectedIds: number[];
+      pagination: unknown;
+    };
+    expect(ctx.columns.map((c) => c.key)).toEqual(["name"]);
+    expect(ctx.hiddenColumns).toEqual(["city"]);
+    expect(ctx.filter).toEqual({ text: "a", column: null });
+    expect(ctx.selectedIds).toEqual([2]);
+    expect(ctx.pagination).toBeNull();
+  });
+
+  it("toolbarActions con items: desplegable con separador, ítem async y disparador ocupado mientras corre", async () => {
+    const d = deferred();
+    const pdf = vi.fn(() => d.promise);
+    const excel = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        toolbarActions={[
+          {
+            id: "export",
+            label: "Exportar",
+            items: [
+              { id: "pdf", label: "PDF", onAction: pdf },
+              { sep: true },
+              { id: "xls", label: "Excel", onAction: excel }
+            ]
+          }
+        ]}
+      />
+    );
+    const trigger = screen.getByRole("button", { name: "Exportar" });
+    expect(trigger).toHaveAttribute("aria-haspopup", "menu");
+    await user.click(trigger);
+    const menu = screen.getByRole("menu", { name: "Exportar" });
+    expect(within(menu).getByRole("separator")).toBeInTheDocument();
+    await user.click(within(menu).getByRole("menuitem", { name: "PDF" }));
+    expect(pdf).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(trigger).toHaveAttribute("aria-busy", "true");
+    await act(async () => d.resolve());
+    expect(trigger).not.toHaveAttribute("aria-busy");
+  });
+
+  it("toolbar como función recibe el contexto; disabled como función también", () => {
+    renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        toolbar={(ctx) => <span>{ctx.rows.length} filas</span>}
+        toolbarActions={[
+          { id: "x", label: "Borrar", disabled: (ctx) => ctx.selectedIds.length === 0, onAction: vi.fn() }
+        ]}
+      />
+    );
+    expect(screen.getByText("3 filas")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Borrar" })).toBeDisabled();
+  });
+
+  it("sin las props nuevas la barra no cambia", () => {
+    renderKapi(<KapiTable columns={columns} rows={rows} exportCsv />);
+    expect(screen.queryByRole("button", { name: "Recargar" })).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((b) => b.textContent)).toContain("Exportar CSV");
   });
 });

@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Agregado: barra de `KapiTable` con recargar y acciones async que reciben el contexto visible
+
+```tsx
+<KapiTable
+  onRefresh={(ctx, { signal }) => recargar(signal)}
+  toolbarActions={[
+    { id: "exportar", label: "Exportar", items: [{ id: "pdf", label: "PDF", onAction: exportarPdf }] }
+  ]}
+/>
+```
+
+`onRefresh` muestra «Recargar» en la barra y en el menú contextual de la tabla. `toolbarActions` suma botones
+o desplegables (con separadores y títulos), y `toolbar` acepta también una función. Las tres reciben
+`KapiTableContext`: columnas visibles en orden, ocultas, anchos, fijadas, orden, filtro, selección, filas
+filtradas y ordenadas, y paginación. Una acción que devuelve una promesa deja su botón ocupado (spinner,
+`aria-busy`, sin doble disparo) y recibe una señal que se aborta si la tabla se desmonta. El manejo quedó
+público como `useAsyncTasks`. Sin estas props la barra no cambia.
+
 ### Agregado: `KapiChecklist` y selección por tramo reutilizable
 
 ```tsx

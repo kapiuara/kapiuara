@@ -711,6 +711,43 @@ anuncio del estado va en una región viva de la app.
 />
 ```
 
+**Recargar, exportar y acciones con el contexto de la tabla.** Tres props reciben un contexto
+(`KapiTableContext`) con lo que la persona ve en ese momento: las columnas visibles en su orden, las ocultas, los
+anchos, las fijadas, el orden, el filtro, la selección, las filas filtradas y ordenadas, y la paginación. Con eso
+se le puede pedir al servidor exactamente esa vista.
+
+- `onRefresh(ctx, { signal })` muestra «Recargar» en la barra y lo suma al menú contextual de la tabla (doble
+  click derecho), después de los ítems de `contextMenu`.
+- `toolbarActions` agrega botones propios antes de Recargar, CSV y columnas. Con `onAction` es un botón; con
+  `items` es un desplegable, que admite separadores (`{ sep: true }`) y títulos (`{ header }`). `disabled`
+  puede ser una función del contexto, por ejemplo para pedir selección.
+- `toolbar` también acepta `(ctx) => ReactNode`, para contenido libre como un botón que abre un modal propio.
+
+Si la acción devuelve una promesa, su botón queda ocupado hasta que termine: muestra un spinner, marca
+`aria-busy` y no se dispara dos veces. La señal se aborta si la tabla se desmonta, y si la promesa falla, el botón
+se libera y el error va a la consola. Ese manejo es `useAsyncTasks`, que también se puede usar suelto en
+cualquier barra.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  onRefresh={(_ctx, { signal }) => recargar({ signal })}
+  toolbarActions={[
+    {
+      id: "exportar",
+      label: "Exportar",
+      items: [
+        { id: "pdf", label: "PDF", onAction: (ctx, { signal }) => api.exportar("pdf", ctx, signal) },
+        { sep: true },
+        { id: "xlsx", label: "Excel", onAction: (ctx, { signal }) => api.exportar("xlsx", ctx, signal) }
+      ]
+    },
+    { id: "baja", label: "Dar de baja", disabled: (ctx) => ctx.selectedIds.length === 0, onAction: abrirBaja }
+  ]}
+/>
+```
+
 **Seleccionar por condición.** Con `selectable`, `selectionPresets` suma junto al checkbox de la cabecera un menú
 de condiciones con nombre. Elegir una deja seleccionadas exactamente las filas que la cumplen entre las que la
 tabla recibe (con `pagination` o `manualFilter`, las de la página o el resultado visible) y conserva lo
