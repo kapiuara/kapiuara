@@ -13,6 +13,7 @@ import {
 import { joinIds } from "../inputs/fieldLogic";
 import { placePopover } from "./popoverLogic";
 import { onViewportChange } from "../../hooks/rafThrottle";
+import { placementViewport } from "../../hooks/viewportInsetLogic";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 
@@ -130,7 +131,8 @@ export const KapiTooltip = ({
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const next = resolveTooltipSide(prefer, rect, label, window.innerWidth, window.innerHeight);
+    const vp = placementViewport();
+    const next = resolveTooltipSide(prefer, rect, label, vp.width, vp.height);
     const { x, y } = tooltipAnchor(next, rect);
     el.style.setProperty("--kapi-tip-x", `${Math.round(x)}px`);
     el.style.setProperty("--kapi-tip-y", `${Math.round(y)}px`);

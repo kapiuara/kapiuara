@@ -32,6 +32,7 @@ import { useDragScroll } from "../../hooks/useDragScroll";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { rafThrottle } from "../../hooks/rafThrottle";
+import { placementViewport } from "../../hooks/viewportInsetLogic";
 import {
   draftStickyLefts,
   draftStickyRights,
@@ -946,7 +947,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const [columnsPlace, setColumnsPlace] = useState({ up: false, maxHeight: 560 });
   const openColumnsPanel = () => {
     const r = columnsButtonRef.current?.getBoundingClientRect();
-    if (r) setColumnsPlace(columnsPanelPlace(r, window.innerHeight));
+    if (r) setColumnsPlace(columnsPanelPlace(r, placementViewport().height));
     setToggleOpen(true);
   };
   useEffect(() => {
