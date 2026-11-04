@@ -19,6 +19,15 @@ export { KapiRadio } from "./KapiRadio";
 export type { KapiRadioProps } from "./KapiRadio";
 export { KapiSwitch } from "./KapiSwitch";
 export type { KapiSwitchProps } from "./KapiSwitch";
+export { KapiChecklist, DEFAULT_CHECKLIST_LABELS, CHECKLIST_SEARCH_THRESHOLD } from "./KapiChecklist";
+export type { KapiChecklistItem, KapiChecklistLabels, KapiChecklistProps } from "./KapiChecklist";
+export {
+  checklistBulkState,
+  checklistItemText,
+  filterChecklistItems,
+  orderedChecklistValue,
+  setChecklistItems
+} from "./checklistLogic";
 export { KapiCheckCard, checkCardClasses } from "./KapiCheckCard";
 export type { KapiCheckCardProps } from "./KapiCheckCard";
 export { KapiSelect, selectClasses, DEFAULT_SELECT_LABELS } from "./KapiSelect";

@@ -16,6 +16,7 @@ import type { KapiDateRangePickerLabels } from "../inputs/KapiDateRangePicker";
 import type { KapiFacetedSearchLabels } from "../inputs/KapiFacetedSearch";
 import type { KapiSearchChipLabels } from "../inputs/KapiSearchChip";
 import type { KapiSelectLabels } from "../inputs/KapiSelect";
+import type { KapiChecklistLabels } from "../inputs/KapiChecklist";
 import type { KapiNumberStepperLabels } from "../inputs/KapiNumberStepper";
 import type { KapiFileUploadLabels } from "../inputs/KapiFileUpload";
 import type { KapiInputLabels } from "../inputs/KapiInput";
@@ -78,6 +79,7 @@ export interface KapiLabelRegistry {
   chart: KapiChartLabels;
   chatList: KapiChatListLabels;
   chatThread: KapiChatThreadLabels;
+  checklist: KapiChecklistLabels;
   collapsiblePanel: KapiCollapsiblePanelLabels;
   commandPalette: KapiCommandPaletteLabels;
   commentComposer: KapiCommentComposerLabels;

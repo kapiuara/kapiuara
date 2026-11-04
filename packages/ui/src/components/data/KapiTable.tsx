@@ -2,7 +2,6 @@ import {
   memo,
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -16,7 +15,6 @@ import {
   type ReactNode
 } from "react";
 import {
-  Check,
   ChevronDown,
   ChevronRight,
   ChevronUp,
@@ -25,10 +23,12 @@ import {
   Copy,
   Download,
   Loader2,
-  MoreHorizontal
+  MoreHorizontal,
+  Search
 } from "lucide-react";
 import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
+import { useRangeSelect } from "../../hooks/useRangeSelect";
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
   draftStickyLefts,
@@ -53,6 +53,8 @@ import { formatCount } from "../../hooks/numberFormatLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
+import { KapiChecklist, type KapiChecklistItem } from "../inputs/KapiChecklist";
+import { KapiInput } from "../inputs/KapiInput";
 import {
   CHECKBOX_COL_WIDTH,
   CHECKBOX_PRESETS_COL_WIDTH,
@@ -62,7 +64,6 @@ import {
   firstRightStickyIndex,
   lastStickyIndex,
   stickySideOf,
-  applyRangeSelection,
   selectOnlyWithin,
   buildCsv,
   clampColumnWidth,
@@ -76,7 +77,6 @@ import {
   effectiveColumnWidth,
   EXPANDER_COL_WIDTH,
   nextSortState,
-  rangeBetween,
   resizeColumn,
   RESIZE_KEY_STEP,
   selectionState,
@@ -85,6 +85,7 @@ import {
   toggleColumnVisibility,
   toggleId,
   setColumnPin,
+  setSidePins,
   headerMenuActions,
   pinColumns,
   stickyKeysOf,
@@ -216,6 +217,8 @@ export type KapiTableLabels = {
   /** Cabecera de la columna de expandir: no se ve, la leen los lectores de pantalla. */
   expandColumn: string;
   columns: string;
+  /** Buscador del panel "Columnas" (aparece con más de 6 columnas). */
+  searchColumns: string;
   /** Grupo del menú "Columnas" que muestra u oculta columnas (solo se titula si también hay fijado). */
   showColumns: string;
   /** Grupo del menú "Columnas" (y acción del encabezado) que fija columnas a la izquierda (`columnPinning`). */
@@ -271,6 +274,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   expandRow: "Expandir fila",
   expandColumn: "Expandir",
   columns: "Columnas",
+  searchColumns: "Buscar columna",
   showColumns: "Mostrar",
   pinColumns: "Fijar a la izquierda",
   pinColumnsRight: "Fijar a la derecha",
@@ -790,7 +794,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const selectedList = [...sel];
 
   /* Ancla del rango: última fila alternada sin Shift. */
-  const anchorId = useRef<Id | null>(null);
+  const rowRange = useRangeSelect<Id>();
 
   /* ---- orden: controlado si llega `sort`, interno si no ---- */
   const sortControlled = sort !== undefined;
@@ -822,12 +826,39 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     defaultColumnVisibility ?? {}
   );
   const visibility = visibilityControlled ? columnVisibility : innerVisibility;
-  const [toggleOpen, setToggleOpen] = useState(false);
-  const toggleColumn = (key: string) => {
-    const next = toggleColumnVisibility(visibility, key);
+  const commitVisibility = (next: KapiTableColumnVisibility) => {
     if (!visibilityControlled) setInnerVisibility(next);
     onColumnVisibilityChange?.(next);
   };
+  const toggleColumn = (key: string) => commitVisibility(toggleColumnVisibility(visibility, key));
+  /** Lo que devuelve la lista "Mostrar": las ocultables marcadas se ven, las demás se ocultan. */
+  const commitShownColumns = (shown: string[]) => {
+    const on = new Set(shown);
+    const next = { ...visibility };
+    columns.forEach((c) => {
+      if (c.hideable !== false) next[c.key] = on.has(c.key);
+    });
+    commitVisibility(next);
+  };
+
+  /* ---- panel "Columnas": buscador común a las listas, foco al abrir y al cerrar ---- */
+  const [toggleOpen, setToggleOpen] = useState(false);
+  const [columnsQuery, setColumnsQuery] = useState("");
+  const columnsButtonRef = useRef<HTMLButtonElement>(null);
+  const columnsPanelRef = useRef<HTMLDivElement>(null);
+  const closeColumnsPanel = (returnFocus: boolean) => {
+    setToggleOpen(false);
+    setColumnsQuery("");
+    if (returnFocus) columnsButtonRef.current?.focus();
+  };
+  useEffect(() => {
+    const panel = columnsPanelRef.current;
+    if (!toggleOpen || !panel) return;
+    // Apila hasta tres listas: el alto se recorta a lo que queda de ventana para que no se salga por abajo.
+    const room = window.innerHeight - panel.getBoundingClientRect().top - 12;
+    panel.style.maxHeight = `${Math.max(220, Math.min(room, 560))}px`;
+    panel.querySelector<HTMLElement>('input, [role="listbox"]')?.focus();
+  }, [toggleOpen]);
 
   /* ---- anchos de columnas: controlados si llega `columnWidths`, internos si no ---- */
   const widthsControlled = columnWidths !== undefined;
@@ -848,11 +879,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     () => defaultPinnedColumns ?? stickyKeysOf(columns)
   );
   const pinned = pinnedControlled ? pinnedColumns : innerPinned;
-  const changePin = (key: string, side: KapiTableStickySide | null) => {
-    const next = setColumnPin(pinned, key, side);
+  const commitPinned = (next: KapiTableColumnPinning) => {
     if (!pinnedControlled) setInnerPinned(next);
     onPinnedColumnsChange?.(next);
   };
+  const changePin = (key: string, side: KapiTableStickySide | null) =>
+    commitPinned(setColumnPin(pinned, key, side));
   const orderedColumns = useMemo(
     () => (pinningActive ? pinColumns(columns, pinned) : columns),
     [pinningActive, columns, pinned]
@@ -898,6 +930,13 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     [visibleColumns, widths, selectable, selectColWidth, expandable]
   );
   const hideableColumns = columns.filter((c) => c.hideable !== false);
+  /* Más de 6 columnas: el panel suma un buscador común a sus listas. */
+  const columnsSearchable = columns.length > 6;
+  const columnChecklistItem = (c: KapiTableColumn<T>): KapiChecklistItem => ({
+    id: c.key,
+    label: c.label,
+    text: csvHeaderOf(c)
+  });
   const hasActions = Boolean(actions || rowMenu);
   /* Fijas a la derecha: se apilan desde el borde empezando después de Acciones, cuyo ancho depende
      de sus botones y no está declarado, así que se mide (solo si hace falta). */
@@ -1032,17 +1071,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /** Alterna una fila; con Shift y un ancla válida aplica el mismo estado a todo el tramo. */
   const activateRow = (id: Id, shift: boolean) => {
-    const select = !sel.has(id);
-    const anchor = anchorId.current;
-    if (rangeSelect && shift && anchor !== null && anchor !== id) {
-      const range = rangeBetween(allIds, anchor, id);
-      if (range.length > 0) {
-        commitSelection(applyRangeSelection(sel, range, select));
-        return;
-      }
-    }
-    anchorId.current = id;
-    commitSelection(toggleId(sel, id));
+    commitSelection(rowRange.toggle({ selected: sel, ids: allIds, target: id, shift: rangeSelect && shift }));
   };
 
   /* ---- virtualización ---- */
@@ -1487,14 +1516,18 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             <div
               className="kapi-dropdown"
               onKeyDown={(e) => {
-                if (e.key === "Escape") setToggleOpen(false);
+                if (e.key === "Escape") {
+                  e.stopPropagation();
+                  closeColumnsPanel(true);
+                }
               }}
             >
               <button
+                ref={columnsButtonRef}
                 type="button"
                 className="kapi-filterchip"
-                onClick={() => setToggleOpen((o) => !o)}
-                aria-haspopup="menu"
+                onClick={() => (toggleOpen ? closeColumnsPanel(false) : setToggleOpen(true))}
+                aria-haspopup="dialog"
                 aria-expanded={toggleOpen}
               >
                 <Columns3 size={14} strokeWidth={2.2} />
@@ -1503,52 +1536,55 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               </button>
               {toggleOpen && (
                 <>
-                  <div className="kapi-dropdown__backdrop" onClick={() => setToggleOpen(false)} />
+                  <div className="kapi-dropdown__backdrop" onClick={() => closeColumnsPanel(false)} />
                   <div
-                    className="kapi-menu kapi-dropdown__menu kapi-dropdown__menu--down kapi-tabletools__menu"
-                    role="menu"
+                    ref={columnsPanelRef}
+                    className="kapi-menu kapi-dropdown__menu kapi-dropdown__menu--down kapi-tabletools__menu kapi-tabletools__columns"
+                    role="dialog"
                     aria-label={text.columns}
                   >
-                    {(() => {
-                      const showItems = columnToggle
-                        ? hideableColumns.map((c) => (
-                            <ColumnMenuItem
-                              key={c.key}
-                              label={c.label}
-                              checked={visibility[c.key] !== false}
-                              onClick={() => toggleColumn(c.key)}
-                            />
-                          ))
-                        : [];
-                      // Sin fijado, el menú queda como siempre: la lista suelta, sin grupos.
-                      if (!columnPinning) return showItems;
-                      // Un grupo por borde; tildar una columna en un lado la saca del otro.
-                      const pinItems = (side: KapiTableStickySide) =>
-                        visibleColumnsOf(columns, visibility).map((c) => {
-                          const on = pinned[side].includes(c.key);
-                          return (
-                            <ColumnMenuItem
-                              key={c.key}
-                              label={c.label}
-                              checked={on}
-                              onClick={() => changePin(c.key, on ? null : side)}
-                            />
-                          );
-                        });
-                      return (
-                        <>
-                          {showItems.length > 0 && (
-                            <>
-                              <ColumnMenuGroup label={text.showColumns}>{showItems}</ColumnMenuGroup>
-                              <div role="separator" className="kapi-ctxmenu__sep" />
-                            </>
-                          )}
-                          <ColumnMenuGroup label={text.pinColumns}>{pinItems("left")}</ColumnMenuGroup>
-                          <div role="separator" className="kapi-ctxmenu__sep" />
-                          <ColumnMenuGroup label={text.pinColumnsRight}>{pinItems("right")}</ColumnMenuGroup>
-                        </>
-                      );
-                    })()}
+                    {columnsSearchable && (
+                      <KapiInput
+                        type="search"
+                        className="kapi-tabletools__colsearch"
+                        aria-label={text.searchColumns}
+                        placeholder={text.searchColumns}
+                        spellCheck={false}
+                        startIcon={<Search />}
+                        clearable
+                        value={columnsQuery}
+                        onChange={(e) => setColumnsQuery(e.target.value)}
+                        onKeyDown={(e) => {
+                          if (e.key === "ArrowDown" || e.key === "Enter") {
+                            e.preventDefault();
+                            columnsPanelRef.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
+                          }
+                        }}
+                      />
+                    )}
+                    {columnToggle && (
+                      <KapiChecklist
+                        items={hideableColumns.map(columnChecklistItem)}
+                        value={hideableColumns.filter((c) => visibility[c.key] !== false).map((c) => c.key)}
+                        onChange={commitShownColumns}
+                        query={columnsQuery}
+                        searchable={false}
+                        // Sin fijado, la lista va sin título, como el menú de siempre.
+                        {...(columnPinning ? { label: text.showColumns } : { "aria-label": text.columns })}
+                      />
+                    )}
+                    {columnPinning &&
+                      (["left", "right"] as const).map((side) => (
+                        <KapiChecklist
+                          key={side}
+                          label={side === "left" ? text.pinColumns : text.pinColumnsRight}
+                          items={visibleColumnsOf(columns, visibility).map(columnChecklistItem)}
+                          value={pinned[side]}
+                          onChange={(keys) => commitPinned(setSidePins(pinned, side, keys))}
+                          query={columnsQuery}
+                          searchable={false}
+                        />
+                      ))}
                   </div>
                 </>
               )}
@@ -1894,38 +1930,3 @@ function TableRowImpl<T, Id>({
 }
 
 const TableRow = memo(TableRowImpl) as typeof TableRowImpl;
-
-/** Ítem tildable del menú "Columnas" (mostrar u ocultar, fijar o soltar). */
-const ColumnMenuItem = ({
-  label,
-  checked,
-  onClick
-}: {
-  label: ReactNode;
-  checked: boolean;
-  onClick: () => void;
-}) => (
-  <button
-    type="button"
-    role="menuitemcheckbox"
-    aria-checked={checked}
-    className={`kapi-menu__item${checked ? " kapi-menu__item--on" : ""}`}
-    onClick={onClick}
-  >
-    <span>{label}</span>
-    {checked && <Check size={14} strokeWidth={2.6} color="var(--kapi-primary)" />}
-  </button>
-);
-
-/** Grupo titulado del menú "Columnas": el título nombra el grupo (los ítems se repiten entre grupos). */
-const ColumnMenuGroup = ({ label, children }: { label: string; children: ReactNode }) => {
-  const id = useId();
-  return (
-    <div role="group" aria-labelledby={id}>
-      <div id={id} role="presentation" className="kapi-ctxmenu__header">
-        {label}
-      </div>
-      {children}
-    </div>
-  );
-};

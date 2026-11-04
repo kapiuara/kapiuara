@@ -42,6 +42,11 @@ export { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY, matchesQuery, useMediaQuery } f
 export { useWheelZoom } from "./useWheelZoom";
 export type { UseWheelZoomOptions } from "./useWheelZoom";
 
+export { useRangeSelect } from "./useRangeSelect";
+export type { UseRangeSelectResult } from "./useRangeSelect";
+export { applyRangeSelection, extendRange, rangeBetween, toggleWithRange } from "./rangeSelectLogic";
+export type { KapiRangeExtendInput, KapiRangeToggleInput, KapiRangeToggleResult } from "./rangeSelectLogic";
+
 export { useHotkey } from "./useHotkey";
 export type { UseHotkeyOptions } from "./useHotkey";
 

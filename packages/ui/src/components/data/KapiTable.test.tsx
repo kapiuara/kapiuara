@@ -863,9 +863,10 @@ describe("KapiTable columnas fijas (DOM)", () => {
     );
     expect(headers()).toEqual(["Ciudad", "Nombre", "Legajo"]);
     await user.click(screen.getByRole("button", { name: "Columnas" }));
-    const menu = screen.getByRole("menu", { name: "Columnas" });
-    expect(within(menu).queryByRole("group")).not.toBeInTheDocument();
-    expect(within(menu).getAllByRole("menuitemcheckbox")).toHaveLength(3);
+    const panel = screen.getByRole("dialog", { name: "Columnas" });
+    expect(within(panel).getAllByRole("listbox")).toHaveLength(1);
+    expect(within(panel).getByRole("listbox", { name: "Columnas" })).toHaveFocus();
+    expect(within(panel).getAllByRole("option")).toHaveLength(3);
   });
 
   it("columnPinning: fijar desde Columnas la pasa adelante, la clava y avisa las claves", async () => {
@@ -875,12 +876,9 @@ describe("KapiTable columnas fijas (DOM)", () => {
     );
     expect(headers()).toEqual(["Nombre", "Ciudad", "Legajo"]);
     await user.click(screen.getByRole("button", { name: "Columnas" }));
-    const pin = screen.getByRole("group", { name: "Fijar a la izquierda" });
-    expect(within(pin).getByRole("menuitemcheckbox", { name: "Nombre" })).toHaveAttribute(
-      "aria-checked",
-      "true"
-    );
-    await user.click(within(pin).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    const pin = screen.getByRole("listbox", { name: "Fijar a la izquierda" });
+    expect(within(pin).getByRole("option", { name: "Nombre" })).toHaveAttribute("aria-selected", "true");
+    await user.click(within(pin).getByRole("option", { name: "Legajo" }));
     expect(onPinned).toHaveBeenLastCalledWith({ left: ["name", "legajo"], right: [] });
     expect(headers()).toEqual(["Nombre", "Legajo", "Ciudad"]);
     const legajo = screen.getByRole("columnheader", { name: /Legajo/ });
@@ -893,9 +891,9 @@ describe("KapiTable columnas fijas (DOM)", () => {
       <KapiTable columns={cols} rows={personas} columnToggle columnPinning />
     );
     await user.click(screen.getByRole("button", { name: "Columnas" }));
-    expect(screen.getByRole("group", { name: "Mostrar" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Fijar a la izquierda" })).toBeInTheDocument();
-    expect(screen.getByRole("group", { name: "Fijar a la derecha" })).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Mostrar" })).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Fijar a la izquierda" })).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Fijar a la derecha" })).toBeInTheDocument();
     expect(await axe(container)).toHaveNoViolations();
   });
 
@@ -911,10 +909,10 @@ describe("KapiTable columnas fijas (DOM)", () => {
       />
     );
     await user.click(screen.getByRole("button", { name: "Columnas" }));
-    const right = screen.getByRole("group", { name: "Fijar a la derecha" });
-    await user.click(within(right).getByRole("menuitemcheckbox", { name: "Ciudad" }));
+    const right = screen.getByRole("listbox", { name: "Fijar a la derecha" });
+    await user.click(within(right).getByRole("option", { name: "Ciudad" }));
     expect(onPinned).toHaveBeenLastCalledWith({ left: ["name"], right: ["city"] });
-    await user.click(within(right).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    await user.click(within(right).getByRole("option", { name: "Legajo" }));
     expect(onPinned).toHaveBeenLastCalledWith({ left: ["name"], right: ["city", "legajo"] });
     expect(headers()).toEqual(["Nombre", "Ciudad", "Legajo"]);
     const ciudad = screen.getByRole("columnheader", { name: /Ciudad/ });
@@ -928,10 +926,52 @@ describe("KapiTable columnas fijas (DOM)", () => {
     // Con fijas pegadas, Acciones deja la sombra a la primera de ellas.
     expect(screen.getByRole("columnheader", { name: "Acciones" })).toHaveClass("is-joined");
     // Tildar a la izquierda una fijada a la derecha la cambia de lado.
-    const left = screen.getByRole("group", { name: "Fijar a la izquierda" });
-    await user.click(within(left).getByRole("menuitemcheckbox", { name: "Legajo" }));
+    const left = screen.getByRole("listbox", { name: "Fijar a la izquierda" });
+    await user.click(within(left).getByRole("option", { name: "Legajo" }));
     expect(onPinned).toHaveBeenLastCalledWith({ left: ["name", "legajo"], right: ["city"] });
     expect(headers()).toEqual(["Nombre", "Legajo", "Ciudad"]);
+  });
+
+  it("panel Columnas: Shift + click oculta un tramo, Escape cierra y devuelve el foco", async () => {
+    const onVisibility = vi.fn();
+    const { user } = renderKapi(
+      <KapiTable columns={cols} rows={personas} columnToggle onColumnVisibilityChange={onVisibility} />
+    );
+    const trigger = screen.getByRole("button", { name: "Columnas" });
+    await user.click(trigger);
+    const list = screen.getByRole("listbox", { name: "Columnas" });
+    await user.click(within(list).getByRole("option", { name: "Nombre" }));
+    await user.keyboard("{Shift>}");
+    await user.click(within(list).getByRole("option", { name: "Ciudad" }));
+    await user.keyboard("{/Shift}");
+    expect(onVisibility).toHaveBeenLastCalledWith({ name: false, city: false, legajo: true });
+    expect(headers()).toEqual(["Legajo"]);
+    await user.keyboard("{Escape}");
+    expect(screen.queryByRole("dialog", { name: "Columnas" })).not.toBeInTheDocument();
+    expect(trigger).toHaveFocus();
+  });
+
+  it("panel Columnas: con más de 6 columnas un buscador común filtra todas las listas", async () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({
+      key: `c${i}`,
+      label: `Campo ${i}`,
+      render: () => "x"
+    }));
+    const rows = [{ id: "1" }];
+    const { user } = renderKapi(<KapiTable columns={many} rows={rows} columnToggle columnPinning />);
+    await user.click(screen.getByRole("button", { name: "Columnas" }));
+    const search = screen.getByRole("searchbox", { name: "Buscar columna" });
+    expect(search).toHaveFocus();
+    await user.type(search, "campo 3");
+    for (const name of ["Mostrar", "Fijar a la izquierda", "Fijar a la derecha"]) {
+      expect(
+        within(screen.getByRole("listbox", { name }))
+          .getAllByRole("option")
+          .map((o) => o.textContent)
+      ).toEqual(["Campo 3"]);
+    }
+    await user.keyboard("{ArrowDown}");
+    expect(screen.getByRole("listbox", { name: "Mostrar" })).toHaveFocus();
   });
 
   it('sticky: "right" sin props de fijado se respeta sin reordenar', () => {
