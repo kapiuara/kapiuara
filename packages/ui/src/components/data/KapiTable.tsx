@@ -88,6 +88,7 @@ import {
   toggleId,
   setColumnPin,
   setSidePins,
+  columnsPanelPlace,
   headerMenuActions,
   pinColumns,
   stickyKeysOf,
@@ -940,13 +941,16 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     setColumnsQuery("");
     if (returnFocus) columnsButtonRef.current?.focus();
   };
+  /* Apila hasta tres listas: abre hacia el lado con más lugar (en el celular el botón suele quedar abajo)
+     y recorta el alto a ese lugar para no salirse de la ventana. */
+  const [columnsPlace, setColumnsPlace] = useState({ up: false, maxHeight: 560 });
+  const openColumnsPanel = () => {
+    const r = columnsButtonRef.current?.getBoundingClientRect();
+    if (r) setColumnsPlace(columnsPanelPlace(r, window.innerHeight));
+    setToggleOpen(true);
+  };
   useEffect(() => {
-    const panel = columnsPanelRef.current;
-    if (!toggleOpen || !panel) return;
-    // Apila hasta tres listas: el alto se recorta a lo que queda de ventana para que no se salga por abajo.
-    const room = window.innerHeight - panel.getBoundingClientRect().top - 12;
-    panel.style.maxHeight = `${Math.max(220, Math.min(room, 560))}px`;
-    panel.querySelector<HTMLElement>('input, [role="listbox"]')?.focus();
+    if (toggleOpen) columnsPanelRef.current?.querySelector<HTMLElement>('input, [role="listbox"]')?.focus();
   }, [toggleOpen]);
 
   /* ---- anchos de columnas: controlados si llega `columnWidths`, internos si no ---- */
@@ -1677,7 +1681,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                 ref={columnsButtonRef}
                 type="button"
                 className="kapi-filterchip"
-                onClick={() => (toggleOpen ? closeColumnsPanel(false) : setToggleOpen(true))}
+                onClick={() => (toggleOpen ? closeColumnsPanel(false) : openColumnsPanel())}
                 aria-haspopup="dialog"
                 aria-expanded={toggleOpen}
               >
@@ -1690,7 +1694,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                   <div className="kapi-dropdown__backdrop" onClick={() => closeColumnsPanel(false)} />
                   <div
                     ref={columnsPanelRef}
-                    className="kapi-menu kapi-dropdown__menu kapi-dropdown__menu--down kapi-tabletools__menu kapi-tabletools__columns"
+                    className={`kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsPlace.up ? "up" : "down"} kapi-tabletools__menu kapi-tabletools__columns`}
+                    style={{ maxHeight: columnsPlace.maxHeight }}
                     role="dialog"
                     aria-label={text.columns}
                   >

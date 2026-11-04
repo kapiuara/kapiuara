@@ -401,6 +401,21 @@ export const setSidePins = (
   return side === "left" ? { left: next, right: rest } : { left: rest, right: next };
 };
 
+/**
+ * Lado y alto del panel "Columnas" según dónde está su botón: abajo si entra cómodo (360px), si no
+ * hacia el lado con más lugar; el alto se recorta a ese lugar (entre 220 y 560px).
+ */
+export const columnsPanelPlace = (
+  button: { top: number; bottom: number },
+  viewportHeight: number,
+  margin = 16
+): { up: boolean; maxHeight: number } => {
+  const below = viewportHeight - button.bottom - margin;
+  const above = button.top - margin;
+  const up = below < 360 && above > below;
+  return { up, maxHeight: Math.max(220, Math.min(up ? above : below, 560)) };
+};
+
 /* ---------- Menú del encabezado ---------- */
 
 /** Acción del menú de click derecho de un encabezado (`headerMenu`). */
