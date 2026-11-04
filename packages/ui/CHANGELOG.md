@@ -2,6 +2,14 @@
 
 ## No publicado
 
+### Interno: `KapiTable` partida en piezas
+
+Sin cambios de API ni visuales. `KapiTable.tsx` pasa de ~1750 a ~790 líneas: la barra de herramientas
+(`KapiTableToolbar.tsx`), el redimensionado (`useColumnResize`), la selección (`useTableSelection`, con el aviso del
+dataset), el menú del encabezado (`tableHeaderMenu.ts`) y los tipos públicos (`tableTypes.ts`, reexportados desde
+`KapiTable`) viven aparte. El estado «controlado si llega la prop, interno si no» pasa por un hook interno,
+`useControllableState`, que usan la tabla (siete estados), `KapiDataTable` y la búsqueda de `KapiChecklist`.
+
 ### Cambiado (rompe): `styles.css` ya no trae los estilos de las pantallas del demo
 
 Se quitaron de `styles.css` las clases que ningún componente usa: eran las pantallas de ejemplo del demo

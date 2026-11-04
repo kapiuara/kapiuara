@@ -23,7 +23,7 @@ import type {
   KapiTableColumn,
   KapiTableContext,
   KapiTableKeyField
-} from "./KapiTable";
+} from "./tableTypes";
 
 type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   text: KapiTableLabels;

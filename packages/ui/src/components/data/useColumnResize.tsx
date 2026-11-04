@@ -28,7 +28,7 @@ import {
   startResizeDrag,
   type ResizeDrag
 } from "./tableResizeLogic";
-import type { KapiTableColumn } from "./KapiTable";
+import type { KapiTableColumn } from "./tableTypes";
 
 /** Escapa una key de columna para usarla en un selector de atributo. */
 const cssEscape = (value: string): string =>
