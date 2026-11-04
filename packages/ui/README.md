@@ -2,7 +2,7 @@
 
 Design system para aplicaciones de gestión. React 19 + TypeScript + Vite.
 CSS nativo propio scopeado bajo `.kapi` (tokens como custom properties). Sin Radix / Bootstrap /
-Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
+Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Roboto.
 
 > Paquete público. El tarball lleva sólo `dist`: ni el demo ni el código fuente se publican.
 >
@@ -13,7 +13,7 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Nunito.
 > **Cero dependencias de runtime:** los cuatro paquetes de arriba son `peerDependencies`, así que la
 > app controla sus versiones y nunca termina con dos copias de React ni de los íconos.
 > `lucide-react` es obligatoria (la usan 45 archivos de la librería);
-> `@fontsource-variable/nunito` es opcional, y sin ella `--kapi-font` cae a `system-ui`.
+> `@fontsource-variable/roboto` es opcional, y sin ella `--kapi-font` cae a `system-ui`.
 
 ## Comandos
 
@@ -152,7 +152,7 @@ una vez en la app host:
 
 ```ts
 import "@kapiuara/ui/styles.css";
-import "@fontsource-variable/nunito"; // opcional: la fuente NO viene en la lib (ver "Fuente")
+import "@fontsource-variable/roboto"; // opcional: la fuente NO viene en la lib (ver "Fuente")
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
@@ -168,6 +168,92 @@ El build de la librería emite un módulo por archivo fuente (`preserveModules`,
 al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `KapiButton` suma ~0,6 kB
 minificados en lugar de ~11 kB con el archivo único anterior.
 
+## Rendimiento: cómo usarla liviana
+
+Qué paga una app real y qué conviene hacer. Los números salen de medir `gestion` (Licencias: tabla, filtros,
+modal, rail y panel) con `vite build`, comprimidos con gzip.
+
+| Al abrir la app | gzip    | Qué es                                                                     |
+| --------------- | ------- | -------------------------------------------------------------------------- |
+| JS              | ~125 kB | react-dom ~53%, `@kapiuara/ui` ~35% (solo lo que se usa), código de la app |
+| CSS             | ~33 kB  | casi todo `styles.css`, un costo fijo que no crece con la app              |
+| Fuente          | ~40 kB  | Roboto variable, alfabeto latino, una sola vez                             |
+
+### Lo que la librería ya resuelve
+
+- **JS por módulo.** Se importa del barrel (`import { KapiTable } from "@kapiuara/ui"`) y el bundler deja
+  afuera lo que no se usa: `gestion` arrastra 107 módulos de la librería, todos de componentes que usa. No hace
+  falta importar rutas internas.
+- **Un solo CSS, a propósito.** `styles.css` pesa ~33 kB gzip y se baja una vez (queda en caché). Partirlo por
+  componente le ahorraría ~10 kB a una app como `gestion`, pero haría que el orden de las reglas dependa de
+  qué pantalla se cargó primero. La demo lo mostró al cargar sus vistas diferidas: el CSS de cada chunk
+  entraba después del resto y las reglas de igual especificidad cambiaban de ganador (calendario, chat,
+  portal). Con un archivo único el orden es siempre el mismo.
+
+### Lo que hace la app
+
+1. **Estilos una vez, en la entrada y en este orden:** la fuente, la librería y después los de la app, así una
+   regla de la app con la misma especificidad gana siempre.
+
+   ```ts
+   import "@fontsource-variable/roboto";
+   import "@kapiuara/ui/styles.css";
+   import "./app.css";
+   ```
+
+   El CSS que pisa estilos de la librería va en la entrada, no en un módulo que se carga diferido: si viaja
+   con un chunk, entra más tarde y el resultado cambia según el recorrido. Para no pelear por especificidad
+   está `styles.layered.css` (ver "Consumo de estilos").
+
+2. **Una ruta, un chunk.** Cada módulo de la app se carga al entrar, con `lazy` y un `Suspense`; la librería
+   queda en un chunk compartido y se baja una sola vez.
+
+   ```tsx
+   const LicenciasPage = lazy(() =>
+     import("./modules/licencias/ui/LicenciasPage").then((m) => ({ default: m.LicenciasPage }))
+   );
+
+   <Suspense fallback={<KapiSkeleton height={320} />}>
+     <LicenciasPage />
+   </Suspense>;
+   ```
+
+3. **Íconos por nombre.** `import { FileHeart } from "lucide-react"` suma solo ese ícono. Nunca
+   `import * as Icon from "lucide-react"` con `Icon[nombre]`: el nombre se decide en tiempo de ejecución y
+   entran los ~1.500 íconos (medido en otra app: 161 kB gzip por unos pocos). Si el ícono llega como texto
+   (de un menú que viene del backend), un mapa chico con los que existen:
+
+   ```ts
+   const ICONOS = { licencias: FileHeart, personas: Users } as const;
+   ```
+
+4. **Las dependencias pesadas, al usarlas.** Una exportación a Excel o PDF carga su librería en el click, no
+   al abrir la app:
+
+   ```ts
+   toolbarActions={[{
+     id: "xlsx",
+     label: "Excel",
+     onAction: async (ctx, { signal }) => {
+       const { exportarExcel } = await import("./exportarExcel"); // exceljs adentro
+       await exportarExcel(ctx.rows, { signal });
+     }
+   }]}
+   ```
+
+5. **Que el servidor haga el trabajo con muchos datos.** Con `pagination`, `manualSort` y `manualFilter`, la
+   tabla pide la página, el orden y el filtro en vez de recibir miles de filas para resolverlos en el
+   navegador. `KapiSelect` con `loadOptions` busca en el servidor mientras se escribe, con espera
+   (`loadDelay`) y cancelación.
+
+6. **Cancelar lo que ya no sirve.** `onRefresh`, las `toolbarActions` y `loadOptions` reciben un `signal` que
+   se aborta al desmontar o al pedir de nuevo: pásalo a `fetch` (`fetch(url, { signal })`). Para botones
+   propios, `useAsyncTasks` da el mismo manejo (sin doble disparo, error a la consola, abort al desmontar).
+
+7. **Medir antes de optimizar.** `vite build` muestra el peso de cada archivo; con `build.sourcemap` y una
+   herramienta de análisis (por ejemplo `rollup-plugin-visualizer`) se ve qué paquete ocupa cada parte. Si
+   un chunk inicial supera lo de la tabla de arriba, lo primero a buscar son los puntos 2, 3 y 4.
+
 ## Shell composable (con y sin rail)
 
 `KapiShell` es la raíz `.kapi` (tema, acento, fuente, click derecho global) y compone
@@ -176,7 +262,7 @@ independientes.
 
 ```tsx
 import { KapiShell, KapiRail, KapiContextSlot, KapiPanelItem, KapiPanelList } from "@kapiuara/ui";
-import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsource-variable/nunito
+import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsource-variable/roboto
 
 // 1) Con rail + panel contextual
 <KapiShell
@@ -1193,11 +1279,28 @@ const EN: KapiLabelOverrides = {
 
 ## Fuente
 
-`src/styles/fonts.css` importa `@fontsource-variable/nunito` (familia `'Nunito Variable'`, token `--kapi-font`).
-El CSS de la librería NO la incluye (en modo lib Vite inlinea los woff2 en base64 → 240 kB): la app consumidora
-importa `@fontsource-variable/nunito` (o `fonts.css` desde el código fuente).
+La fuente por defecto es **Roboto** (familia `'Roboto Variable'`, token `--kapi-font`), self-hosted con
+`@fontsource-variable/roboto`: se sirve desde la app, sin pedidos a Google Fonts (sin un dominio de terceros
+que frene el primer pintado ni vea a los usuarios). El CSS de la librería NO la incluye (en modo lib Vite
+inlinea los woff2 en base64 → 240 kB): la app consumidora la importa una vez.
 
-- Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@kapiuara/ui` no la instala. Para usar
-  Nunito, la app la agrega (`pnpm add @fontsource-variable/nunito`) y la importa una vez.
-- Sin ella, `--kapi-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--kapi-font` en la raíz
-  (`setFont` de `useKapiThemeState` elige entre las pilas predefinidas de `FONTS`).
+```sh
+pnpm add @fontsource-variable/roboto
+```
+
+```ts
+import "@fontsource-variable/roboto";
+import "@kapiuara/ui/styles.css";
+```
+
+- Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@kapiuara/ui` no la instala.
+- Es una sola fuente variable: un archivo por alfabeto cubre todos los pesos (400 a 800), y el navegador baja
+  solo los alfabetos que la página usa (`unicode-range`): en español, el latino (~40 kB).
+- Sin ella, `--kapi-font` cae a `system-ui`. `FONTS` tiene dos pilas: `roboto` (la de la librería) y `system`
+  (la del sistema operativo, para una app que no carga ninguna fuente); `setFont` de `useKapiThemeState` elige
+  entre ellas. El menú de cuenta no ofrece elegir fuente.
+- Una sola fuente, a propósito: dos familias son dos descargas y dos escalas de ancho que el diseño tiene que
+  cubrir. Si una app necesita otra, la carga ella y pisa `--kapi-font` en la raíz o en `font` de su
+  `brandTheme`.
+- Nunito ya no existe. Una preferencia vieja guardada como `nunito` (clave `<namespace>:font`) se ignora: la
+  persona ve Roboto y la preferencia cuenta como no elegida.

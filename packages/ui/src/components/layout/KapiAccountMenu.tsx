@@ -7,7 +7,7 @@ import {
   type RefObject
 } from "react";
 import { Bell, LogOut, Settings, User } from "lucide-react";
-import { useKapiTheme, type KapiFontKey, type KapiThemePreference } from "../../hooks/useKapiTheme";
+import { useKapiTheme, type KapiThemePreference } from "../../hooks/useKapiTheme";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { initialsFrom } from "../display/avatarLogic";
 import { useExitPresence } from "../overlays/useExitPresence";
@@ -59,7 +59,6 @@ export type KapiAccountMenuLabels = {
   themeDark: string;
   /** Sigue al modo claro/oscuro del sistema operativo. */
   themeSystem: string;
-  font: string;
   logout: string;
   /** Nombre accesible del menú. */
   menu: string;
@@ -73,17 +72,11 @@ export const DEFAULT_ACCOUNT_MENU_LABELS: KapiAccountMenuLabels = {
   themeLight: "Claro",
   themeDark: "Oscuro",
   themeSystem: "Sistema",
-  font: "Fuente",
   logout: "Cerrar sesión",
   menu: "Menú de cuenta"
 };
 
 const ICON = { size: 18, strokeWidth: 1.8 } as const;
-
-const FONT_OPTIONS: ReadonlyArray<{ key: KapiFontKey; label: string }> = [
-  { key: "nunito", label: "Nunito" },
-  { key: "roboto", label: "Roboto" }
-];
 
 type SegProps = { label: string; children: ReactNode };
 
@@ -126,7 +119,7 @@ export function KapiAccountMenu({
   className,
   style
 }: KapiAccountMenuProps) {
-  const { preference, setPreference, font, setFont } = useKapiTheme();
+  const { preference, setPreference } = useKapiTheme();
   const tx = useLabels("accountMenu", DEFAULT_ACCOUNT_MENU_LABELS, labels);
   const themeOptions: ReadonlyArray<{ key: KapiThemePreference; label: string }> = [
     { key: "light", label: tx.themeLight },
@@ -280,21 +273,6 @@ export function KapiAccountMenu({
                 className={preference === o.key ? "on" : ""}
                 aria-checked={preference === o.key}
                 onClick={() => setPreference(o.key)}
-              >
-                {o.label}
-              </button>
-            ))}
-          </SegRow>
-          <SegRow label={tx.font}>
-            {FONT_OPTIONS.map((o) => (
-              <button
-                key={o.key}
-                type="button"
-                role="menuitemradio"
-                {...itemProps()}
-                className={font === o.key ? "on" : ""}
-                aria-checked={font === o.key}
-                onClick={() => setFont(o.key)}
               >
                 {o.label}
               </button>

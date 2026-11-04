@@ -1,7 +1,7 @@
 import { Check } from "lucide-react";
 import { KapiMenuButton, type KapiMenuItem } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
-import { SCREEN_GROUP } from "./views/screens";
+import { SCREEN_GROUP } from "./views/screens/screenCtx";
 
 export type ScreenPickerProps = {
   /** Id of the screen currently shown. */
