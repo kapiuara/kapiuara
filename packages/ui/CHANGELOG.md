@@ -2,6 +2,16 @@
 
 ## No publicado
 
+### Corregido: en el celular, menús y popovers quedaban debajo de la barra inferior
+
+Como barra inferior, `KapiRail` publica su alto en `<html>` (`--kapi-viewport-inset-bottom`). El motor de
+posicionamiento (`usePlacement`) lo descuenta, igual que los tooltips, el panel «Columnas» de `KapiTable`,
+el arrastre y el panel de `KapiFab` y `KapiOfflineBanner`. Un menú como «Exportar» de la barra de la tabla
+abre por encima de la barra en vez de quedar tapado. `KapiRail` acepta `ref`.
+
+Nuevos en la API: `useBottomBarInset(el, enabled)` (para una barra fija propia), `placementViewport()`,
+`viewportInsetBottom()`, `bottomBarInset(rect, viewport)` y `VIEWPORT_INSET_BOTTOM_VAR`.
+
 ### Corregido: en pantallas táctiles, la tabla en tarjetas tapaba los botones de su barra
 
 Con `mobileCards` y `renderSubComponent`, el área táctil invisible del botón de expandir se anclaba a un

@@ -225,6 +225,12 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   inferior nativa lo hace. Las zonas fijas y el `footer` no se tocan. El «Más» abre hacia arriba, marca el
   destino activo en el menú y, si el activo quedó adentro, lo dice en su nombre accesible; si algún escondido
   tiene aviso, muestra un punto. El texto sale de `labels.more` y `labels.moreCurrent`.
+- **Como barra inferior, el rail publica su alto** en `<html>` como `--kapi-viewport-inset-bottom`
+  (`VIEWPORT_INSET_BOTTOM_VAR`). Menús, popovers, tooltips, el panel «Columnas» de la tabla y el FAB la
+  descuentan: no quedan debajo de la barra. En escritorio la variable no existe. Para posicionar algo propio
+  contra la ventana usa `placementViewport()` (ancho × alto útil) o, en CSS,
+  `bottom: calc(16px + var(--kapi-viewport-inset-bottom, 0px))`. Si la app tiene su propia barra fija al pie,
+  `useBottomBarInset(elemento, activo)` publica la misma variable.
 
   ```tsx
   <KapiRail
