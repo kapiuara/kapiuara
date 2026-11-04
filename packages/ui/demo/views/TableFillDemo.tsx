@@ -48,7 +48,7 @@ const useFrameHeight = () => {
     const observer = new ResizeObserver(measure);
     observer.observe(scroller);
     // Las webfonts cambian el alto del texto que está ARRIBA del marco, y con eso corren dónde
-    // empieza: medido, `top` pasa de 300 a 308 cuando entra Nunito. El ResizeObserver no alcanza,
+    // empieza: medido, `top` pasa de 300 a 308 cuando entra la webfont. El ResizeObserver no alcanza,
     // porque el scroller NO cambia de tamaño por eso, así que sin este remedición el marco queda
     // con el alto que tenía antes de la fuente y entra una fila de más. Es la misma especialidad que
     // `KapiPageHeader` resuelve igual.

@@ -68,7 +68,7 @@ export const MOTION_KEY = themeStorageKeys().motion;
 /** Fuentes disponibles. Cambiar la familia es setear el token --kapi-font. */
 export const FONTS: Record<KapiFontKey, string> = {
   nunito: "'Nunito Variable', 'Nunito', system-ui, sans-serif",
-  roboto: "'Roboto', system-ui, sans-serif",
+  roboto: "'Roboto Variable', 'Roboto', system-ui, sans-serif",
   system: "system-ui, -apple-system, 'Segoe UI', sans-serif"
 };
 
@@ -188,7 +188,7 @@ export const themeRootStyle = (
   const rawPrimary = colors.primary && !parseColor(colors.primary) ? colors.primary : undefined;
   if (rawPrimary) delete colors.primary;
   return {
-    "--kapi-font": FONTS[state.font] ?? FONTS.nunito,
+    "--kapi-font": FONTS[state.font] ?? FONTS.roboto,
     ...deriveTheme({ base: state.theme ?? "light", colors, radii: mergeThemeRadii(state.radii) }),
     ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {})
   } as CSSProperties;
@@ -200,7 +200,7 @@ export const KapiThemeContext = createContext<KapiThemeState>({
   accent: "",
   customTheme: NO_THEME_COLORS,
   radii: NO_THEME_RADII,
-  font: "nunito",
+  font: "roboto",
   fontChosen: false,
   motion: "auto",
   setTheme: () => {},
@@ -241,8 +241,8 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
     isFontKey(readThemeValue(namespace, "font", ""))
   );
   const [font, setFontState] = useState<KapiFontKey>(() => {
-    const v = readThemeValue(namespace, "font", "nunito");
-    return isFontKey(v) ? v : "nunito";
+    const v = readThemeValue(namespace, "font", "roboto");
+    return isFontKey(v) ? v : "roboto";
   });
   const [motion, setMotionState] = useState<KapiMotion>(() => {
     const v = readThemeValue(namespace, "motion", "auto");
@@ -258,8 +258,8 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
     setAccentState(readThemeValue(namespace, "accent", ""));
     setCustomThemeState(parseStoredThemeColors(readThemeValue(namespace, "customTheme", "")));
     setRadiiState(parseStoredThemeRadii(readThemeValue(namespace, "radii", "")));
-    const f = readThemeValue(namespace, "font", "nunito");
-    setFontState(isFontKey(f) ? f : "nunito");
+    const f = readThemeValue(namespace, "font", "roboto");
+    setFontState(isFontKey(f) ? f : "roboto");
     setFontChosen(isFontKey(readThemeValue(namespace, "font", "")));
     const m = readThemeValue(namespace, "motion", "auto");
     setMotionState(isMotion(m) ? m : "auto");

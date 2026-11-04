@@ -2,6 +2,11 @@
 
 ## No publicado
 
+### Cambiado
+
+- `--kapi-font`: `"Roboto Variable", "Roboto", system-ui, sans-serif` (antes Nunito). La app carga la fuente
+  con `@fontsource-variable/roboto`.
+
 ### Agregado
 
 - `--kapi-shadow-footer` (163 → 164; con override oscuro, 95 → 96): la sombra hacia arriba de una
