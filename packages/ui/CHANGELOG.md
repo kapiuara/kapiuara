@@ -2,6 +2,14 @@
 
 ## No publicado
 
+### Corregido: `KapiChatThread` dejaba tapado el último mensaje
+
+Si la zona del hilo se achicaba (el teclado del celular, un panel o una ventana más bajos), el último mensaje
+quedaba tapado, porque el hilo solo seguía al fondo cuando crecía el contenido. Ahora, si estaba al fondo,
+sigue ahí. Además, decidir si estaba al fondo dependía de un estado que se actualizaba antes de tiempo: al
+llegar la fuente, el hilo abría a 42 px del final. Ahora lo lee de los eventos de scroll. Si el usuario subió
+a leer, no se mueve.
+
 ### Documentación: rendimiento y buenas prácticas
 
 Nueva sección del README, «Rendimiento: cómo usarla liviana». Tiene lo que paga una app real al abrir
