@@ -1,0 +1,344 @@
+/* Barra de herramientas de KapiTable: filtro, contenido propio, acciones async, recargar, CSV y el panel
+   "Columnas" (mostrar y fijar). La tabla le pasa el estado; el panel abierto y su búsqueda viven acá. */
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { ChevronDown, Columns3, Download, Loader2, RefreshCw, Search } from "lucide-react";
+import { placementViewport } from "../../hooks/viewportInsetLogic";
+import { KapiChecklist, type KapiChecklistItem } from "../inputs/KapiChecklist";
+import { KapiInput } from "../inputs/KapiInput";
+import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
+import { KapiTableFilter } from "./KapiTableFilter";
+import type { KapiTableLabels } from "./tableLabels";
+import {
+  columnsPanelPlace,
+  csvHeaderOf,
+  setSidePins,
+  visibleColumnsOf,
+  type KapiTableColumnPinning,
+  type KapiTableColumnVisibility,
+  type KapiTableFilterState
+} from "./tableLogic";
+import type {
+  KapiTableAction,
+  KapiTableActionHandler,
+  KapiTableColumn,
+  KapiTableContext,
+  KapiTableKeyField
+} from "./KapiTable";
+
+type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
+  text: KapiTableLabels;
+  filterable: boolean;
+  filter: KapiTableFilterState;
+  onFilterChange: (next: KapiTableFilterState) => void;
+  visibleColumns: ReadonlyArray<KapiTableColumn<T>>;
+  manualFilter: boolean;
+  filterDebounce: number;
+  /** Filas que pasan el filtro y filas totales, para el "N de M". */
+  shownCount: number;
+  totalCount: number;
+  /** `toolbar` ya resuelto. */
+  content: ReactNode;
+  toolbarActions: KapiTableAction<T, K>[] | undefined;
+  isPending: (key: string) => boolean;
+  /** Lo que la persona ve ahora (para `disabled` como función). */
+  context: () => KapiTableContext<T, K>;
+  onRun: (key: string, handler: KapiTableActionHandler<T, K>) => void;
+  /** Recargar; sin ella no hay botón. */
+  refresh: (() => void) | undefined;
+  refreshing: boolean;
+  /** Exportar CSV; sin ella no hay botón. */
+  onExportCsv: (() => void) | undefined;
+  columns: ReadonlyArray<KapiTableColumn<T>>;
+  columnToggle: boolean;
+  columnPinning: boolean;
+  visibility: KapiTableColumnVisibility;
+  onShownColumnsChange: (shown: string[]) => void;
+  pinned: KapiTableColumnPinning;
+  onPinnedChange: (next: KapiTableColumnPinning) => void;
+};
+
+/* `null`, `undefined` y los booleanos no dibujan nada en React, así que tampoco abren la zona de
+   herramientas: `toolbar={puedeEditar ? <KapiButton/> : null}` es la forma idiomática de no pasar
+   contenido, y con un chequeo contra `undefined` dejaría un contenedor vacío con su padding encima
+   de la tabla. Misma convención que `emptyMessage` y `loadingMessage`. */
+const hasContent = (node: ReactNode) => node !== undefined && node !== null && typeof node !== "boolean";
+
+export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
+  text,
+  filterable,
+  filter,
+  onFilterChange,
+  visibleColumns,
+  manualFilter,
+  filterDebounce,
+  shownCount,
+  totalCount,
+  content,
+  toolbarActions,
+  isPending,
+  context,
+  onRun,
+  refresh,
+  refreshing,
+  onExportCsv,
+  columns,
+  columnToggle,
+  columnPinning,
+  visibility,
+  onShownColumnsChange,
+  pinned,
+  onPinnedChange
+}: KapiTableToolbarProps<T, K>) {
+  /* ---- panel "Columnas": buscador común a las listas, foco al abrir y al cerrar ---- */
+  const [toggleOpen, setToggleOpen] = useState(false);
+  const [columnsQuery, setColumnsQuery] = useState("");
+  const columnsButtonRef = useRef<HTMLButtonElement>(null);
+  const columnsPanelRef = useRef<HTMLDivElement>(null);
+  const closeColumnsPanel = (returnFocus: boolean) => {
+    setToggleOpen(false);
+    setColumnsQuery("");
+    if (returnFocus) columnsButtonRef.current?.focus();
+  };
+  /* Apila hasta tres listas: abre hacia el lado con más lugar (en el celular el botón suele quedar abajo)
+     y recorta el alto a ese lugar para no salirse de la ventana. */
+  const [columnsPlace, setColumnsPlace] = useState({ up: false, maxHeight: 560 });
+  const openColumnsPanel = () => {
+    const r = columnsButtonRef.current?.getBoundingClientRect();
+    if (r) setColumnsPlace(columnsPanelPlace(r, placementViewport().height));
+    setToggleOpen(true);
+  };
+  useEffect(() => {
+    if (toggleOpen) columnsPanelRef.current?.querySelector<HTMLElement>('input, [role="listbox"]')?.focus();
+  }, [toggleOpen]);
+
+  const hideableColumns = columns.filter((c) => c.hideable !== false);
+  /* Más de 6 columnas: el panel suma un buscador común a sus listas. */
+  const columnsSearchable = columns.length > 6;
+  const columnChecklistItem = (c: KapiTableColumn<T>): KapiChecklistItem => ({
+    id: c.key,
+    label: c.label,
+    text: csvHeaderOf(c)
+  });
+  /** El botón "Columnas" aparece si hay columnas para ocultar o si se pueden fijar. */
+  const columnMenu = (columnToggle && hideableColumns.length > 0) || columnPinning;
+  const hasActions = (toolbarActions?.length ?? 0) > 0;
+  if (!filterable && !hasContent(content) && !hasActions && !refresh && !onExportCsv && !columnMenu)
+    return null;
+
+  return (
+    <div className="kapi-tabletools">
+      {filterable && (
+        <KapiTableFilter
+          value={filter}
+          onChange={onFilterChange}
+          columns={visibleColumns}
+          count={manualFilter ? undefined : { shown: shownCount, total: totalCount }}
+          debounce={manualFilter ? filterDebounce : 0}
+          labels={text}
+        />
+      )}
+      {content}
+      {toolbarActions?.map((action) => (
+        <ToolbarAction
+          key={action.id}
+          action={action}
+          busy={isPending(action.id)}
+          disabled={
+            typeof action.disabled === "function" ? action.disabled(context()) : action.disabled === true
+          }
+          onRun={(handler) => onRun(action.id, handler)}
+        />
+      ))}
+      {refresh && (
+        <button
+          type="button"
+          className="kapi-filterchip kapi-tabletools__chip--icon"
+          aria-busy={refreshing || undefined}
+          onClick={refresh}
+        >
+          {refreshing ? (
+            <Loader2 size={14} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />
+          ) : (
+            <RefreshCw size={14} strokeWidth={2.2} />
+          )}
+          <span className="kapi-strong kapi-tabletools__label">{text.refresh}</span>
+        </button>
+      )}
+      {onExportCsv && (
+        <button type="button" className="kapi-filterchip kapi-tabletools__chip--icon" onClick={onExportCsv}>
+          <Download size={14} strokeWidth={2.2} />
+          <span className="kapi-strong kapi-tabletools__label">{text.exportCsv}</span>
+        </button>
+      )}
+      {columnMenu && (
+        <div
+          className="kapi-dropdown"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              closeColumnsPanel(true);
+            }
+          }}
+        >
+          <button
+            ref={columnsButtonRef}
+            type="button"
+            className="kapi-filterchip kapi-tabletools__chip--icon"
+            onClick={() => (toggleOpen ? closeColumnsPanel(false) : openColumnsPanel())}
+            aria-haspopup="dialog"
+            aria-expanded={toggleOpen}
+          >
+            <Columns3 size={14} strokeWidth={2.2} />
+            <span className="kapi-strong kapi-tabletools__label">{text.columns}</span>
+            <ChevronDown
+              size={14}
+              strokeWidth={2.2}
+              color="var(--kapi-muted-2)"
+              className="kapi-tabletools__chevron"
+            />
+          </button>
+          {toggleOpen && (
+            <>
+              <div className="kapi-dropdown__backdrop" onClick={() => closeColumnsPanel(false)} />
+              <div
+                ref={columnsPanelRef}
+                className={`kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsPlace.up ? "up" : "down"} kapi-tabletools__menu kapi-tabletools__columns`}
+                style={{ maxHeight: columnsPlace.maxHeight }}
+                role="dialog"
+                aria-label={text.columns}
+              >
+                {columnsSearchable && (
+                  <KapiInput
+                    type="search"
+                    className="kapi-tabletools__colsearch"
+                    aria-label={text.searchColumns}
+                    placeholder={text.searchColumns}
+                    spellCheck={false}
+                    startIcon={<Search />}
+                    clearable
+                    value={columnsQuery}
+                    onChange={(e) => setColumnsQuery(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "ArrowDown" || e.key === "Enter") {
+                        e.preventDefault();
+                        columnsPanelRef.current?.querySelector<HTMLElement>('[role="listbox"]')?.focus();
+                      }
+                    }}
+                  />
+                )}
+                {columnToggle && (
+                  <KapiChecklist
+                    items={hideableColumns.map(columnChecklistItem)}
+                    value={hideableColumns.filter((c) => visibility[c.key] !== false).map((c) => c.key)}
+                    onChange={onShownColumnsChange}
+                    query={columnsQuery}
+                    searchable={false}
+                    // Sin fijado, la lista va sin título, como el menú de siempre.
+                    {...(columnPinning ? { label: text.showColumns } : { "aria-label": text.columns })}
+                  />
+                )}
+                {columnPinning &&
+                  (["left", "right"] as const).map((side) => (
+                    <KapiChecklist
+                      key={side}
+                      label={side === "left" ? text.pinColumns : text.pinColumnsRight}
+                      items={visibleColumnsOf(columns, visibility).map(columnChecklistItem)}
+                      value={pinned[side]}
+                      onChange={(keys) => onPinnedChange(setSidePins(pinned, side, keys))}
+                      query={columnsQuery}
+                      searchable={false}
+                    />
+                  ))}
+              </div>
+            </>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Un botón de `toolbarActions`: directo con `onAction`, desplegable con `items`. */
+function ToolbarAction<T, K extends KapiTableKeyField<T>>({
+  action,
+  busy,
+  disabled,
+  onRun
+}: {
+  action: KapiTableAction<T, K>;
+  busy: boolean;
+  disabled: boolean;
+  onRun: (handler: KapiTableActionHandler<T, K>) => void;
+}) {
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const icon = busy ? (
+    <Loader2 size={14} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />
+  ) : (
+    action.icon
+  );
+  const { items, onAction } = action;
+  // Con ícono, en un contenedor angosto se ve solo el ícono (la etiqueta queda para lectores de pantalla).
+  const chip = action.icon === undefined ? "kapi-filterchip" : "kapi-filterchip kapi-tabletools__chip--icon";
+  if (items === undefined) {
+    return (
+      <button
+        type="button"
+        className={chip}
+        disabled={disabled}
+        aria-busy={busy || undefined}
+        onClick={() => {
+          if (onAction) onRun(onAction);
+        }}
+      >
+        {icon}
+        <span className="kapi-strong kapi-tabletools__label">{action.label}</span>
+      </button>
+    );
+  }
+  const menuItems: KapiMenuItem[] = items.map((item) =>
+    "sep" in item || "header" in item
+      ? item
+      : {
+          label: item.label,
+          ...(item.icon !== undefined && { icon: item.icon }),
+          ...(item.danger !== undefined && { danger: item.danger }),
+          disabled: busy || item.disabled === true,
+          onClick: () => onRun(item.onAction)
+        }
+  );
+  return (
+    <>
+      <button
+        type="button"
+        className={chip}
+        disabled={disabled}
+        aria-busy={busy || undefined}
+        aria-haspopup="menu"
+        aria-expanded={menuAt !== null}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setMenuAt(menuAt ? null : { x: r.left, y: r.bottom + 4 });
+        }}
+      >
+        {icon}
+        <span className="kapi-strong kapi-tabletools__label">{action.label}</span>
+        <ChevronDown
+          size={14}
+          strokeWidth={2.2}
+          color="var(--kapi-muted-2)"
+          className="kapi-tabletools__chevron"
+        />
+      </button>
+      {menuAt && (
+        <KapiContextMenu
+          open
+          x={menuAt.x}
+          y={menuAt.y}
+          items={menuItems}
+          aria-label={action.label}
+          onClose={() => setMenuAt(null)}
+        />
+      )}
+    </>
+  );
+}
