@@ -7,6 +7,7 @@ import { KapiSelect } from "../inputs/KapiSelect";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { filterColumnOptions, isFilterActive, type KapiTableFilterState } from "./tableLogic";
+import { TABLE_FILTER_REGION } from "./tableLabels";
 import "./KapiTableFilter.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -29,7 +30,7 @@ export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
   filterColumn: "Columna del filtro",
   filterAll: "Todas",
   of: "de",
-  region: "Filtro de la tabla"
+  region: TABLE_FILTER_REGION
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
