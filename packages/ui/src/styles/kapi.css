@@ -58,7 +58,6 @@
   .kapi .kapi-card--interactive:hover:not(:active),
   .kapi .kapi-accesscard:hover,
   .kapi .kapi-btn:active,
-  .kapi .kapi-qa:active,
   .kapi .kapi-fab:active,
   .kapi .kapi-fab-main:active,
   .kapi .kapi-stepper__btn:active:not(:disabled),
@@ -96,7 +95,6 @@
 .kapi[data-motion="reduced"] .kapi-card--interactive:hover:not(:active),
 .kapi[data-motion="reduced"] .kapi-accesscard:hover,
 .kapi[data-motion="reduced"] .kapi-btn:active,
-.kapi[data-motion="reduced"] .kapi-qa:active,
 .kapi[data-motion="reduced"] .kapi-fab:active,
 .kapi[data-motion="reduced"] .kapi-fab-main:active,
 .kapi[data-motion="reduced"] .kapi-stepper__btn:active:not(:disabled),
@@ -383,38 +381,6 @@
     box-shadow: var(--kapi-shadow-card);
   }
 
-  /* ---------- Cabecera de persona ---------- */
-  .kapi-personhead {
-    padding: 15px var(--kapi-space-11);
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-8);
-  }
-  .kapi-personhead__avatar {
-    width: 50px;
-    height: 50px;
-    border-radius: var(--kapi-radius-squircle);
-    background: var(--kapi-primary-soft);
-    color: var(--kapi-primary-ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xl);
-    flex: none;
-  }
-  .kapi-personhead__name {
-    font-weight: 800;
-    font-size: 23px;
-    color: var(--kapi-ink);
-  }
-  .kapi-personhead__sub {
-    font-weight: 600;
-    font-size: var(--kapi-fs-base);
-    color: var(--kapi-muted);
-    margin-top: var(--kapi-space-1);
-  }
-
   /* ---------- Chips / pills ---------- */
   .kapi-pill {
     font-weight: 700;
@@ -556,30 +522,6 @@
     color: var(--kapi-primary-ink);
   }
 
-  /* ---------- Cuerpo detalle (grid + panel) ---------- */
-  /* Panel de contexto a la IZQUIERDA (como el diseño de referencia), contenido a la derecha. */
-  .kapi-detail-body {
-    display: grid;
-    grid-template-columns: 320px 1fr;
-    gap: var(--kapi-space-8);
-    flex: 1;
-    min-height: 0;
-  }
-  .kapi-detail-body--collapsed {
-    grid-template-columns: 58px 1fr;
-  }
-  /* Angosto: panel arriba y contenido abajo (los 320px fijos no entran en un teléfono). */
-  @media (max-width: 768px) {
-    .kapi-detail-body,
-    .kapi-detail-body--collapsed {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  .kapi-detail-content {
-    min-width: 0;
-    min-height: 0;
-    overflow: auto;
-  }
   /* Detalle de persona: stats y listas (perspectivas). */
   .kapi-statgrid {
     display: grid;
@@ -608,20 +550,6 @@
     font-weight: 600;
     font-size: var(--kapi-fs-base);
     color: var(--kapi-ink-3);
-  }
-  .kapi-dot--success {
-    background: var(--kapi-success);
-  }
-  .kapi-dot--warning {
-    background: var(--kapi-warning);
-  }
-
-  .kapi-grid2x2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: 1fr 1fr;
-    gap: var(--kapi-space-7);
-    min-height: 0;
   }
   .kapi-panelcard {
     padding: var(--kapi-space-9) var(--kapi-space-10);
@@ -756,36 +684,6 @@
     padding: 0;
   }
 
-  /* ---------- Tabla simple ---------- */
-  .kapi-tbl {
-    display: flex;
-    flex-direction: column;
-  }
-  .kapi-tbl__row {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr 1.1fr 0.9fr 96px;
-    align-items: center;
-    column-gap: var(--kapi-space-6);
-    padding: var(--kapi-space-6) var(--kapi-space-7);
-    border-radius: var(--kapi-radius-group);
-  }
-  .kapi-tbl__row:nth-child(even) {
-    background: var(--kapi-surface);
-  }
-  .kapi-tbl__head {
-    display: grid;
-    grid-template-columns: 1.6fr 1fr 1.1fr 0.9fr 96px;
-    column-gap: var(--kapi-space-6);
-    padding: 0 var(--kapi-space-7) var(--kapi-space-4);
-  }
-  .kapi-tbl__head span {
-    font-weight: 700;
-    font-size: var(--kapi-fs-3xs);
-    letter-spacing: 0.04em;
-    color: var(--kapi-muted-2);
-    text-transform: uppercase;
-  }
-
   /* ---------- Bloques de panel lateral (título, avance, acceso rápido, vencimiento) ---------- */
   .kapi-ct {
     font-weight: 700;
@@ -793,87 +691,6 @@
     letter-spacing: 0.05em;
     color: var(--kapi-muted-2);
     text-transform: uppercase;
-  }
-  .kapi-avance {
-    background: var(--kapi-soft);
-    border: 1.5px solid var(--kapi-divider);
-    border-radius: var(--kapi-radius-group);
-    padding: 11px 13px;
-  }
-  .kapi-avance__bar {
-    height: 7px;
-    border-radius: var(--kapi-radius-pill);
-    background: var(--kapi-primary-soft);
-    margin: var(--kapi-space-3) 0 var(--kapi-space-4);
-    overflow: hidden;
-  }
-  .kapi-avance__bar > div {
-    height: 100%;
-    background: var(--kapi-primary);
-    border-radius: var(--kapi-radius-pill);
-  }
-  .kapi-qa {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-5);
-    width: 100%;
-    background: var(--kapi-soft);
-    border: 1.5px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-md);
-    padding: var(--kapi-space-4) 11px;
-    font-weight: 700;
-    font-size: var(--kapi-fs-base);
-    color: var(--kapi-ink-2);
-    text-align: left;
-  }
-  .kapi-vto {
-    margin-top: auto;
-    background: var(--kapi-warning-bg);
-    border-radius: var(--kapi-radius-group);
-    padding: var(--kapi-space-5) 13px;
-  }
-  .kapi-changer {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    background: var(--kapi-card);
-    color: var(--kapi-primary-ink);
-    border: 1.5px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-sm);
-    padding: 3px 9px;
-    font-weight: 700;
-    font-size: var(--kapi-fs-2xs);
-  }
-  .kapi-pop {
-    position: absolute;
-    top: 100%;
-    left: 15px;
-    right: 15px;
-    margin-top: var(--kapi-space-3);
-    background: var(--kapi-card);
-    border: 1px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-lg);
-    box-shadow: var(--kapi-shadow-lg);
-    z-index: var(--kapi-z-dropdown);
-    overflow: hidden;
-    animation: kapi-pop var(--kapi-dur-fast) ease-out;
-  }
-  .kapi-pop__item {
-    display: flex;
-    align-items: flex-start;
-    gap: 9px;
-    padding: var(--kapi-space-5) var(--kapi-space-6);
-    border: 0;
-    background: transparent;
-    width: 100%;
-    text-align: left;
-    cursor: pointer;
-  }
-  .kapi-pop__item:hover {
-    background: var(--kapi-surface);
-  }
-  .kapi-pop__item--on {
-    background: var(--kapi-primary-soft);
   }
 
   /* ---------- Dropdown select (KapiDropdown) ---------- */
@@ -944,11 +761,6 @@
     align-items: center;
     justify-content: center;
     box-shadow: var(--kapi-shadow-fab);
-  }
-  .kapi-dot {
-    width: 9px;
-    height: 9px;
-    border-radius: var(--kapi-radius-pill);
   }
 
   /* ---------- Panel contextual del rail (plegable) ---------- */
@@ -1132,47 +944,6 @@
     font-size: 26px;
     color: var(--kapi-ink);
   }
-  .kapi-persp {
-    display: flex;
-    gap: var(--kapi-space-2);
-    background: var(--kapi-tab);
-    padding: var(--kapi-space-2);
-    border-radius: var(--kapi-radius-group);
-    width: fit-content;
-    max-width: 100%;
-    overflow-x: auto;
-  }
-  .kapi-persp__btn {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 700;
-    font-size: var(--kapi-fs-base);
-    color: var(--kapi-ink-3);
-    background: transparent;
-    border: 0;
-    border-radius: var(--kapi-radius-sm);
-    padding: 7px var(--kapi-space-7);
-    white-space: nowrap;
-  }
-  .kapi-persp__btn--on {
-    font-weight: 800;
-    color: var(--kapi-primary-ink);
-    background: var(--kapi-card);
-    box-shadow: var(--kapi-shadow-xs);
-  }
-  .kapi-persp__n {
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xs);
-    padding: 1px var(--kapi-space-4);
-    border-radius: var(--kapi-radius-pill);
-    background: var(--kapi-border);
-    color: var(--kapi-ink-3);
-  }
-  .kapi-persp__btn--on .kapi-persp__n {
-    background: var(--kapi-primary-soft);
-    color: var(--kapi-primary-ink);
-  }
   .kapi-filters {
     display: flex;
     align-items: center;
@@ -1190,19 +961,6 @@
     font-weight: 700;
     font-size: var(--kapi-fs-sm);
     color: var(--kapi-ink-2);
-  }
-  .kapi-ptbl__av {
-    width: 36px;
-    height: 36px;
-    border-radius: var(--kapi-radius-group);
-    background: var(--kapi-primary-soft);
-    color: var(--kapi-primary-ink);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-weight: 800;
-    font-size: var(--kapi-fs-base);
-    flex: none;
   }
 
   /* ---------- Modal ---------- */
@@ -1317,32 +1075,6 @@
     justify-content: flex-end;
     gap: var(--kapi-space-6);
     flex: none;
-  }
-  .kapi-mrow {
-    display: grid;
-    grid-template-columns: 24px 1.5fr 1.3fr 90px;
-    align-items: center;
-    column-gap: var(--kapi-space-6);
-    padding: var(--kapi-space-6) var(--kapi-space-7);
-    border: 1.5px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-lg);
-  }
-  .kapi-mrow--on {
-    border-color: var(--kapi-primary);
-    background: var(--kapi-surface);
-  }
-  .kapi-msel {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--kapi-space-4);
-    background: var(--kapi-card);
-    border: 1.5px solid var(--kapi-border);
-    border-radius: var(--kapi-radius-ctl-sm);
-    padding: 7px var(--kapi-space-5);
-    font-weight: 700;
-    font-size: var(--kapi-fs-sm);
-    color: var(--kapi-ink);
   }
 
   /* ---------- Confirm ---------- */
@@ -1475,10 +1207,8 @@
     animation: kapi-slide-in var(--kapi-dur-fast) ease-out;
   }
   .kapi-btn,
-  .kapi-qa,
   .kapi-rail__item,
   .kapi-tab,
-  .kapi-persp__btn,
   .kapi-fab,
   .kapi-cpanel__fold {
     transition:
@@ -1511,7 +1241,6 @@
     border-top-color: currentColor;
   }
   .kapi-btn:active,
-  .kapi-qa:active,
   .kapi-fab:active {
     transform: scale(0.95);
   }
@@ -1702,22 +1431,6 @@
   }
 
   /* ---------- Gallery de componentes ---------- */
-  .kapi-gal__row {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-6);
-    flex-wrap: wrap;
-  }
-  .kapi-gal__row--top {
-    align-items: flex-start;
-  }
-  .kapi-gal__sub {
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xs);
-    letter-spacing: 0.05em;
-    color: var(--kapi-muted-2);
-    text-transform: uppercase;
-  }
   .kapi-field {
     display: flex;
     flex-direction: column;
@@ -1920,62 +1633,6 @@
   .kapi-inputbox__clear:hover {
     color: var(--kapi-ink);
     background: var(--kapi-primary-soft);
-  }
-  /* Demo de la escala de tamaños (input + select + botón, uno por fila). */
-  .kapi-sizes {
-    display: flex;
-    flex-direction: column;
-    gap: var(--kapi-space-6);
-    align-items: flex-start;
-  }
-  .kapi-sizes__row {
-    display: flex;
-    align-items: center;
-    gap: var(--kapi-space-6);
-    flex-wrap: wrap;
-  }
-  .kapi-sizes__tag {
-    width: 60px;
-    font-weight: 800;
-    font-size: var(--kapi-fs-2xs);
-    color: var(--kapi-muted-2);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  .kapi-sizes__row > .kapi-input,
-  .kapi-sizes__row > .kapi-inputbox {
-    width: 200px;
-  }
-  .kapi-sizes__sel {
-    width: 200px;
-  }
-  /* Ítem rico para selects con menú personalizado (ícono + título + subinfo). */
-  .kapi-optrich {
-    display: flex;
-    align-items: center;
-    gap: 11px;
-  }
-  .kapi-optrich__ico {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex: none;
-    width: 34px;
-    height: 34px;
-    border-radius: var(--kapi-radius-ctl-sm);
-    background: var(--kapi-primary-soft);
-    color: var(--kapi-primary-ink);
-  }
-  .kapi-optrich__t {
-    font-weight: 800;
-    font-size: var(--kapi-fs-body);
-    color: var(--kapi-ink);
-    line-height: 1.2;
-  }
-  .kapi-optrich__s {
-    font-weight: 600;
-    font-size: var(--kapi-fs-caption);
-    color: var(--kapi-muted);
   }
   select.kapi-input {
     cursor: pointer;
@@ -2881,20 +2538,6 @@
   }
   .kapi-table2 tbody tr.is-rowsel {
     cursor: pointer;
-  }
-  /* Barra de acciones masivas (cuando hay filas seleccionadas). */
-  .kapi-bulkbar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--kapi-space-6);
-    background: var(--kapi-primary-soft);
-    border: 1px solid var(--kapi-primary);
-    border-radius: var(--kapi-radius-lg);
-    padding: var(--kapi-space-5) var(--kapi-space-7);
-    font-weight: 800;
-    font-size: var(--kapi-fs-base);
-    color: var(--kapi-primary-ink);
   }
   .kapi-actcol::after {
     content: "";
