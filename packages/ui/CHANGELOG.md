@@ -2,6 +2,12 @@
 
 ## No publicado
 
+### Cambiado: la barra de `KapiTable` se compacta en angosto
+
+Con 520px o menos de ancho de la barra (container query: vale también para una tabla en un panel), el
+filtro ocupa la fila entera y los botones con ícono muestran solo el ícono; la etiqueta queda como nombre
+accesible. Antes los botones partían en filas desparejas en el celular. Los botones sin `icon` no cambian.
+
 ### Corregido: en el celular, menús y popovers quedaban debajo de la barra inferior
 
 Como barra inferior, `KapiRail` publica su alto en `<html>` (`--kapi-viewport-inset-bottom`). El motor de
