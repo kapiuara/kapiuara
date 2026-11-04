@@ -225,6 +225,12 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   inferior nativa lo hace. Las zonas fijas y el `footer` no se tocan. El «Más» abre hacia arriba, marca el
   destino activo en el menú y, si el activo quedó adentro, lo dice en su nombre accesible; si algún escondido
   tiene aviso, muestra un punto. El texto sale de `labels.more` y `labels.moreCurrent`.
+- **Como barra inferior, el rail publica su alto** en `<html>` como `--kapi-viewport-inset-bottom`
+  (`VIEWPORT_INSET_BOTTOM_VAR`). Menús, popovers, tooltips, el panel «Columnas» de la tabla y el FAB la
+  descuentan: no quedan debajo de la barra. En escritorio la variable no existe. Para posicionar algo propio
+  contra la ventana usa `placementViewport()` (ancho × alto útil) o, en CSS,
+  `bottom: calc(16px + var(--kapi-viewport-inset-bottom, 0px))`. Si la app tiene su propia barra fija al pie,
+  `useBottomBarInset(elemento, activo)` publica la misma variable.
 
   ```tsx
   <KapiRail
@@ -727,6 +733,12 @@ Si la acción devuelve una promesa, su botón queda ocupado hasta que termine: m
 `aria-busy` y no se dispara dos veces. La señal se aborta si la tabla se desmonta, y si la promesa falla, el botón
 se libera y el error va a la consola. Ese manejo es `useAsyncTasks`, que también se puede usar suelto en
 cualquier barra.
+
+**Barra compacta.** Cuando la barra mide 520px o menos (se mira su propio ancho con una container query,
+así una tabla angosta en un panel o un modal también se compacta), el filtro ocupa la fila entera y los
+botones con ícono (Recargar, CSV, Columnas y las `toolbarActions` con `icon`) muestran solo el ícono, con la
+etiqueta como nombre accesible. Un botón sin `icon` sigue mostrando su texto. Elige íconos que se
+distingan entre sí: en el celular el ícono es lo único que se ve.
 
 ```tsx
 <KapiTable

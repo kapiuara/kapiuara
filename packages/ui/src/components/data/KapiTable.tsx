@@ -32,6 +32,7 @@ import { useDragScroll } from "../../hooks/useDragScroll";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { rafThrottle } from "../../hooks/rafThrottle";
+import { placementViewport } from "../../hooks/viewportInsetLogic";
 import {
   draftStickyLefts,
   draftStickyRights,
@@ -946,7 +947,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const [columnsPlace, setColumnsPlace] = useState({ up: false, maxHeight: 560 });
   const openColumnsPanel = () => {
     const r = columnsButtonRef.current?.getBoundingClientRect();
-    if (r) setColumnsPlace(columnsPanelPlace(r, window.innerHeight));
+    if (r) setColumnsPlace(columnsPanelPlace(r, placementViewport().height));
     setToggleOpen(true);
   };
   useEffect(() => {
@@ -1649,7 +1650,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           {onRefresh && (
             <button
               type="button"
-              className="kapi-filterchip"
+              className="kapi-filterchip kapi-tabletools__chip--icon"
               aria-busy={refreshing || undefined}
               onClick={refresh}
             >
@@ -1658,13 +1659,17 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               ) : (
                 <RefreshCw size={14} strokeWidth={2.2} />
               )}
-              <span className="kapi-strong">{text.refresh}</span>
+              <span className="kapi-strong kapi-tabletools__label">{text.refresh}</span>
             </button>
           )}
           {exportCsv && (
-            <button type="button" className="kapi-filterchip" onClick={downloadCsv}>
+            <button
+              type="button"
+              className="kapi-filterchip kapi-tabletools__chip--icon"
+              onClick={downloadCsv}
+            >
               <Download size={14} strokeWidth={2.2} />
-              <span className="kapi-strong">{text.exportCsv}</span>
+              <span className="kapi-strong kapi-tabletools__label">{text.exportCsv}</span>
             </button>
           )}
           {columnMenu && (
@@ -1680,14 +1685,19 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               <button
                 ref={columnsButtonRef}
                 type="button"
-                className="kapi-filterchip"
+                className="kapi-filterchip kapi-tabletools__chip--icon"
                 onClick={() => (toggleOpen ? closeColumnsPanel(false) : openColumnsPanel())}
                 aria-haspopup="dialog"
                 aria-expanded={toggleOpen}
               >
                 <Columns3 size={14} strokeWidth={2.2} />
-                <span className="kapi-strong">{text.columns}</span>
-                <ChevronDown size={14} strokeWidth={2.2} color="var(--kapi-muted-2)" />
+                <span className="kapi-strong kapi-tabletools__label">{text.columns}</span>
+                <ChevronDown
+                  size={14}
+                  strokeWidth={2.2}
+                  color="var(--kapi-muted-2)"
+                  className="kapi-tabletools__chevron"
+                />
               </button>
               {toggleOpen && (
                 <>
@@ -2109,11 +2119,13 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
     action.icon
   );
   const { items, onAction } = action;
+  // Con ícono, en un contenedor angosto se ve solo el ícono (la etiqueta queda para lectores de pantalla).
+  const chip = action.icon === undefined ? "kapi-filterchip" : "kapi-filterchip kapi-tabletools__chip--icon";
   if (items === undefined) {
     return (
       <button
         type="button"
-        className="kapi-filterchip"
+        className={chip}
         disabled={disabled}
         aria-busy={busy || undefined}
         onClick={() => {
@@ -2121,7 +2133,7 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
         }}
       >
         {icon}
-        <span className="kapi-strong">{action.label}</span>
+        <span className="kapi-strong kapi-tabletools__label">{action.label}</span>
       </button>
     );
   }
@@ -2140,7 +2152,7 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
     <>
       <button
         type="button"
-        className="kapi-filterchip"
+        className={chip}
         disabled={disabled}
         aria-busy={busy || undefined}
         aria-haspopup="menu"
@@ -2151,8 +2163,13 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
         }}
       >
         {icon}
-        <span className="kapi-strong">{action.label}</span>
-        <ChevronDown size={14} strokeWidth={2.2} color="var(--kapi-muted-2)" />
+        <span className="kapi-strong kapi-tabletools__label">{action.label}</span>
+        <ChevronDown
+          size={14}
+          strokeWidth={2.2}
+          color="var(--kapi-muted-2)"
+          className="kapi-tabletools__chevron"
+        />
       </button>
       {menuAt && (
         <KapiContextMenu

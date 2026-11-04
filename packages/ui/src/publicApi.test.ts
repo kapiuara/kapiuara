@@ -145,12 +145,13 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (28)
+  // Hooks (29)
   "useDragScroll",
   "useGlobalRightClick",
   "useGrowOrigin",
   "useHotkey",
   "useRangeSelect",
+  "useBottomBarInset",
   "useAsyncTasks",
   "useKapiField",
   "useKapiInputGroup",
@@ -239,7 +240,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_UNSAVED_GUARD_LABELS",
   "DEFAULT_WIZARD_LABELS",
 
-  // Constantes (17)
+  // Constantes (18)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
@@ -257,6 +258,7 @@ const PUBLIC_RUNTIME_API = [
   "TOAST_ACTION_DURATION",
   "TOAST_DEFAULT_DURATION",
   "TOUR_STORAGE_KEY",
+  "VIEWPORT_INSET_BOTTOM_VAR",
 
   // API imperativa (5)
   "kapiAlert",
@@ -265,7 +267,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (210)
+  // Helpers y lógica pura (213)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -464,6 +466,9 @@ const PUBLIC_RUNTIME_API = [
   "extendRange",
   "rangeBetween",
   "toggleWithRange",
+  "bottomBarInset",
+  "placementViewport",
+  "viewportInsetBottom",
   "checklistBulkState",
   "checklistItemText",
   "filterChecklistItems",

@@ -45,6 +45,13 @@ export type { UseWheelZoomOptions } from "./useWheelZoom";
 export { useAsyncTasks } from "./useAsyncTasks";
 export type { KapiAsyncTask, UseAsyncTasksResult } from "./useAsyncTasks";
 export { useRangeSelect } from "./useRangeSelect";
+export { useBottomBarInset } from "./useBottomBarInset";
+export {
+  bottomBarInset,
+  placementViewport,
+  VIEWPORT_INSET_BOTTOM_VAR,
+  viewportInsetBottom
+} from "./viewportInsetLogic";
 export type { UseRangeSelectResult } from "./useRangeSelect";
 export { applyRangeSelection, extendRange, rangeBetween, toggleWithRange } from "./rangeSelectLogic";
 export type { KapiRangeExtendInput, KapiRangeToggleInput, KapiRangeToggleResult } from "./rangeSelectLogic";
