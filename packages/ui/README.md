@@ -734,6 +734,12 @@ Si la acción devuelve una promesa, su botón queda ocupado hasta que termine: m
 se libera y el error va a la consola. Ese manejo es `useAsyncTasks`, que también se puede usar suelto en
 cualquier barra.
 
+**Barra compacta.** Cuando la barra mide 520px o menos (se mira su propio ancho con una container query,
+así una tabla angosta en un panel o un modal también se compacta), el filtro ocupa la fila entera y los
+botones con ícono (Recargar, CSV, Columnas y las `toolbarActions` con `icon`) muestran solo el ícono, con la
+etiqueta como nombre accesible. Un botón sin `icon` sigue mostrando su texto. Elige íconos que se
+distingan entre sí: en el celular el ícono es lo único que se ve.
+
 ```tsx
 <KapiTable
   columns={columnas}
