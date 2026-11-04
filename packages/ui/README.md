@@ -617,7 +617,9 @@ chicas que se componen; ninguna sabe de red, de usuarios ni de tu modelo de mens
 - `KapiMessageBubble`: una burbuja (entrante o saliente), con hora, estado de entrega, cita de respuesta y un
   slot para adjuntos. Su `grouping` redondea las esquinas de una corrida del mismo autor.
 - `KapiChatThread`: la zona que scrollea. Sigue al fondo cuando entra un mensaje, **no** mueve el scroll si el
-  usuario subió a leer (lo avisa con una píldora, `unseen`) y baja siempre al cambiar `followKey`.
+  usuario subió a leer (lo avisa con una píldora, `unseen`) y baja siempre al cambiar `followKey`. Si estaba al
+  fondo, sigue ahí cuando la zona se achica (el teclado del celular, un panel más bajo) o cuando llega la
+  fuente y el texto crece.
 - `KapiChatDivider`: el separador de día o de no leídos (`tone="unread"`).
 - `KapiComposer`: el campo de escritura al pie. Textarea que crece, acciones a los lados (`leading`/`trailing`)
   y botón de envío.
