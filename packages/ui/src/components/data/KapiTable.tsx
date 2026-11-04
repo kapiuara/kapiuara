@@ -1,5 +1,4 @@
 import {
-  memo,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -14,19 +13,7 @@ import {
   type UIEvent,
   type ReactNode
 } from "react";
-import {
-  ChevronDown,
-  ChevronRight,
-  ChevronUp,
-  ChevronsUpDown,
-  Columns3,
-  Copy,
-  Download,
-  Loader2,
-  MoreHorizontal,
-  RefreshCw,
-  Search
-} from "lucide-react";
+import { ChevronDown, Columns3, Download, Loader2, RefreshCw, Search } from "lucide-react";
 import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
@@ -51,7 +38,7 @@ import {
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
 import { KapiPaginationFooter } from "./KapiPaginationFooter";
-import { DEFAULT_TABLE_FILTER_LABELS, KapiTableFilter } from "./KapiTableFilter";
+import { KapiTableFilter } from "./KapiTableFilter";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
@@ -109,10 +96,26 @@ import {
   rowSelectLabel
 } from "./tableLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+import { DEFAULT_TABLE_LABELS, type KapiTableLabels } from "./tableLabels";
+import {
+  actColClass,
+  ariaSortOf,
+  cellClass,
+  columnBoxStyle,
+  headerContent,
+  skeletonBar,
+  stateRow,
+  stickyInset,
+  type StickyLayout
+} from "./tableCells";
+import { useTableEdges } from "./useTableEdges";
+import { TableRow, type RowHandlers } from "./KapiTableRow";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
+export { DEFAULT_TABLE_LABELS } from "./tableLabels";
+export type { KapiTableLabels } from "./tableLabels";
 export type {
   KapiTableSortDirection,
   KapiTableSortState,
@@ -263,112 +266,6 @@ export type KapiTableCsvOptions<T = never> = {
    * Sin esta opción, las filas filtradas y ordenadas que recibe la tabla.
    */
   rows?: ReadonlyArray<T> | (() => ReadonlyArray<T>) | undefined;
-};
-
-/** Textos de la tabla (accesibilidad y header de acciones). */
-export type KapiTableLabels = {
-  /** Contenido sin filas (lo pisa `emptyMessage`). */
-  empty: string;
-  /** Contenido durante la carga con `loadingRows={0}` (lo pisa `loadingMessage`). */
-  loading: string;
-  selectAll: string;
-  /** Nombre accesible del menú de la cabecera con las condiciones de `selectionPresets`. */
-  selectMatching: string;
-  /** Checkbox de una fila sin etiqueta propia: "Seleccionar fila 3". */
-  selectRow: string;
-  /** Checkbox de una fila con etiqueta (`rowLabel` o la primera columna): "Seleccionar Ana". */
-  selectRowNamed: string;
-  copy: string;
-  actions: string;
-  moreActions: string;
-  sortBy: string;
-  rowsPerPage: string;
-  firstPage: string;
-  prevPage: string;
-  nextPage: string;
-  lastPage: string;
-  expandRow: string;
-  /** Cabecera de la columna de expandir: no se ve, la leen los lectores de pantalla. */
-  expandColumn: string;
-  columns: string;
-  /** Buscador del panel "Columnas" (aparece con más de 6 columnas). */
-  searchColumns: string;
-  /** Grupo del menú "Columnas" que muestra u oculta columnas (solo se titula si también hay fijado). */
-  showColumns: string;
-  /** Grupo del menú "Columnas" (y acción del encabezado) que fija columnas a la izquierda (`columnPinning`). */
-  pinColumns: string;
-  /** Grupo del menú "Columnas" (y acción del encabezado) que fija columnas a la derecha (`columnPinning`). */
-  pinColumnsRight: string;
-  /** Nombre accesible del menú del encabezado (`headerMenu`), seguido del nombre de la columna. */
-  columnActions: string;
-  /** Menú del encabezado: ordenar de menor a mayor. */
-  sortAsc: string;
-  /** Menú del encabezado: ordenar de mayor a menor. */
-  sortDesc: string;
-  /** Menú del encabezado: quitar el orden de la columna. */
-  sortClear: string;
-  /** Menú del encabezado: soltar una columna fijada. */
-  unpinColumn: string;
-  /** Menú del encabezado: ocultar la columna. */
-  hideColumn: string;
-  resizeColumn: string;
-  filter: string;
-  /** Nombre accesible de la región `role="search"` del filtro. Dos tablas filtrables en la misma
-   *  página necesitan nombres distintos para que sus regiones se distingan. Se reenvía tal cual a
-   *  `KapiTableFilter`, que define el default. */
-  region: string;
-  filterPlaceholder: string;
-  filterColumn: string;
-  filterAll: string;
-  /** Conector "N de M": contador del filtro y rango del footer ("1–10 de 42"). */
-  of: string;
-  exportCsv: string;
-  /** Botón e ítem del menú contextual que recargan la tabla (`onRefresh`). */
-  refresh: string;
-  /** Botón de deshacer del aviso «ya extendida al dataset» (`dataset.onClear`). */
-  datasetClear: string;
-};
-
-export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
-  // El default de la región lo define el filtro: acá sólo se reenvía, para no duplicar el texto.
-  region: DEFAULT_TABLE_FILTER_LABELS.region,
-  empty: "Sin resultados",
-  loading: "Cargando…",
-  selectAll: "Seleccionar todo",
-  selectMatching: "Seleccionar por condición",
-  selectRow: "Seleccionar fila",
-  selectRowNamed: "Seleccionar",
-  copy: "Copiar",
-  actions: "Acciones",
-  moreActions: "Más acciones",
-  sortBy: "Ordenar por",
-  rowsPerPage: "Filas por página",
-  firstPage: "Primera página",
-  prevPage: "Página anterior",
-  nextPage: "Página siguiente",
-  lastPage: "Última página",
-  expandRow: "Expandir fila",
-  expandColumn: "Expandir",
-  columns: "Columnas",
-  searchColumns: "Buscar columna",
-  showColumns: "Mostrar",
-  pinColumns: "Fijar a la izquierda",
-  pinColumnsRight: "Fijar a la derecha",
-  columnActions: "Acciones de la columna",
-  sortAsc: "Orden ascendente",
-  sortDesc: "Orden descendente",
-  sortClear: "Quitar orden",
-  unpinColumn: "Desfijar",
-  hideColumn: "Ocultar columna",
-  resizeColumn: "Redimensionar columna",
-  filter: "Filtrar tabla",
-  filterPlaceholder: "Filtrar…",
-  filterColumn: "Columna del filtro",
-  filterAll: "Todas",
-  of: "de",
-  exportCsv: "Exportar CSV",
-  refresh: "Recargar",
-  datasetClear: "Deshacer"
 };
 
 /** Lo común a toda condición del menú de selección. */
@@ -651,116 +548,16 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
   mobileCards?: boolean;
 };
 
-const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
 const DEFAULT_VIEW_HEIGHT = 600;
 const DEFAULT_LOADING_ROWS = 5;
-/** Bar widths (px) cycled across fixed-width columns so skeleton rows don't look uniform. */
-const SKELETON_WIDTHS = [96, 72, 84, 60];
 
 const EMPTY_FILTER: KapiTableFilterState = { text: "", column: null };
 
-const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
-  try {
-    void navigator.clipboard?.writeText(String(value))?.catch(() => undefined);
-  } catch {
-    /* sin permiso de portapapeles: no rompemos la UI */
-  }
-  onCopy?.(value);
-};
-
-/** Caja de la columna: sin override reproduce el comportamiento original. */
 /** Escapa una key de columna para usarla en un selector de atributo. */
 const cssEscape = (value: string): string =>
   typeof CSS !== "undefined" && typeof CSS.escape === "function"
     ? CSS.escape(value)
     : value.replace(/["\\]/g, "\\$&");
-
-const columnBoxStyle = <T,>(
-  c: KapiTableColumn<T>,
-  kind: "th" | "td",
-  widths: KapiTableColumnWidths
-): CSSProperties => {
-  const override = widths[c.key];
-  if (override !== undefined) return { width: override, minWidth: override, maxWidth: override };
-  if (kind === "th")
-    return {
-      width: c.flex ? "100%" : c.width,
-      minWidth: c.width,
-      maxWidth: c.sticky ? c.width : undefined
-    };
-  return {
-    width: c.sticky ? c.width : c.flex ? "100%" : undefined,
-    maxWidth: c.sticky ? c.width : undefined
-  };
-};
-
-/** Geometría de las columnas fijas, compartida por encabezado, filas y esqueleto (memoizada). */
-type StickyLayout = {
-  /** `left` de cada columna fija a la izquierda (índice visible). */
-  lefts: ReadonlyArray<number | undefined>;
-  /** `right` de cada columna fija a la derecha (índice visible). */
-  rights: ReadonlyArray<number | undefined>;
-  /** Última fija a la izquierda: dibuja la sombra de ese borde. */
-  lastLeft: number;
-  /** Primera fija a la derecha: dibuja la sombra de ese borde (y Acciones deja de dibujarla). */
-  firstRight: number;
-};
-
-const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLayout) => {
-  const side = stickySideOf(c.sticky);
-  return joinClasses(
-    side && "is-sticky",
-    side === "right" && "is-sticky-right",
-    side === "left" && i === layout.lastLeft && "is-sticky-last",
-    side === "right" && i === layout.firstRight && "is-sticky-first-right",
-    c.flex && "is-flex",
-    c.align && `is-align-${c.align}`
-  );
-};
-
-const stickyInset = (i: number, layout: StickyLayout): CSSProperties => ({
-  left: layout.lefts[i],
-  right: layout.rights[i]
-});
-
-/** Clase de la celda de acciones: sin sombra propia cuando hay fijas a la derecha pegadas a ella. */
-const actColClass = (layout: StickyLayout) => `kapi-actcol${layout.firstRight >= 0 ? " is-joined" : ""}`;
-
-const renderCell = <T,>(
-  c: KapiTableColumn<T>,
-  r: T,
-  text: KapiTableLabels,
-  onCopy: ((value: unknown) => void) | undefined
-): ReactNode => {
-  const content = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
-  if (!c.copyable) return content;
-  const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
-  return (
-    <span className="kapi-cell">
-      <span className="kapi-cell__v">{content}</span>
-      <button
-        type="button"
-        className="kapi-cell__copy"
-        aria-label={text.copy}
-        onClick={(e) => {
-          e.stopPropagation();
-          copyToClipboard(value, onCopy);
-        }}
-      >
-        <Copy size={13} strokeWidth={2} />
-      </button>
-    </span>
-  );
-};
-
-const sortIcon = (state: "asc" | "desc" | "none") =>
-  state === "asc" ? (
-    <ChevronUp size={13} strokeWidth={2.4} />
-  ) : state === "desc" ? (
-    <ChevronDown size={13} strokeWidth={2.4} />
-  ) : (
-    <ChevronsUpDown size={13} strokeWidth={2} />
-  );
 
 /**
  * Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento
@@ -1183,40 +980,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     setScrollWin((prev) => nextScrollWindow(prev, next, rangeInput.current));
   }, []);
 
-  /*
-   * ¿Queda tabla fuera de cuadro a la derecha?
-   *
-   * `.kapi-tablewrap` scrollea en horizontal cuando las columnas no entran, y hasta acá no había
-   * NINGUNA señal de que eso pasara: el gate de celular mide que el DOCUMENTO no desborde, y un
-   * contenedor con `overflow-x: auto` se traga el desborde por dentro, así que pasa en verde con
-   * media tabla invisible. Medido a 390px en `pantallas/portal`: cuatro filas terminaban cortadas
-   * a cuchillo en el píxel exacto del borde, con el último glifo partido al medio y sin puntos
-   * suspensivos. No hay forma de distinguir «Certificado de residencia» de «…de estudios».
-   *
-   * La sombra de columna fija (`is-sticky-last`) no sirve para esto: marca el límite entre lo
-   * congelado y lo que scrollea, no el final del contenido, y está del lado izquierdo.
-   */
-  const [cortaDerecha, setCortaDerecha] = useState(false);
-  /** ¿Hay contenido scrolleado por debajo de las fijas de la izquierda? Prende su sombra. */
-  const [cortaIzquierda, setCortaIzquierda] = useState(false);
-  const medirBordes = useCallback((el: HTMLElement) => {
-    /*
-     * El máximo real se mide contra la caja CON la barra de scroll, no contra `clientWidth`.
-     *
-     * `clientWidth` descuenta la barra vertical; el máximo de `scrollLeft` que el navegador
-     * permite, no. Medido en `pantallas/portal` a 390px: `scrollWidth` 1151, `clientWidth` 356 y
-     * tope real de `scrollLeft` 785, o sea 1151 menos 366 —los 356 más los 10 de la barra—.
-     * Usando `clientWidth` la cuenta daba 795 y la condición quedaba SIEMPRE verdadera: el
-     * desvanecido no se apagaba nunca ni llegando al final, prometiendo contenido que no existe.
-     * Que es justo la mentira que esto vino a sacar.
-     *
-     * 1px de tolerancia: los anchos de columna son fraccionarios y `scrollWidth` redondea para
-     * arriba, así que una tabla que entra justo puede declarar un píxel de desborde que no hay.
-     */
-    const tope = el.scrollWidth - el.getBoundingClientRect().width;
-    setCortaDerecha(el.scrollLeft < tope - 1);
-    setCortaIzquierda(el.scrollLeft > 1);
-  }, []);
+  const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(ref, visibleColumns);
 
   const measure = useCallback(() => {
     const el = ref.current;
@@ -1226,19 +990,6 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   useLayoutEffect(() => {
     if (virtual) measure();
   }, [virtual, maxHeight, rowHeight, measure]);
-
-  /* El desborde horizontal cambia sin que nadie scrollee: al achicar la ventana, al mostrar u
-     ocultar una columna desde el menú, o al montar. Por eso va con su propio observador y no
-     colgado del de la virtualización, que sólo existe cuando `virtual`. */
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return undefined;
-    medirBordes(el);
-    if (typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(() => medirBordes(el));
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [ref, medirBordes, visibleColumns]);
 
   useEffect(() => {
     const el = ref.current;
@@ -1302,28 +1053,6 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     }),
     []
   );
-
-  const headerContent = (c: KapiTableColumn<T>): ReactNode => {
-    if (!c.sortable) return c.label;
-    const dir = activeSort?.key === c.key ? activeSort.direction : "none";
-    return (
-      <button
-        type="button"
-        className={`kapi-thsort${dir !== "none" ? " is-active" : ""}`}
-        onClick={() => changeSort(c.key)}
-        title={typeof c.label === "string" ? `${text.sortBy} ${c.label}` : undefined}
-      >
-        <span>{c.label}</span>
-        {sortIcon(dir)}
-      </button>
-    );
-  };
-
-  const ariaSort = (c: KapiTableColumn<T>): "ascending" | "descending" | "none" | undefined => {
-    if (!c.sortable) return undefined;
-    if (activeSort?.key !== c.key) return "none";
-    return activeSort.direction === "asc" ? "ascending" : "descending";
-  };
 
   /* ---- redimensionado ---- */
   const isResizable = (c: KapiTableColumn<T>) => c.resizable ?? resizableColumns;
@@ -1515,25 +1244,6 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   useEffect(() => {
     if (pagePropOut !== null) onPageChangeRef.current?.(pagePropOut);
   }, [pagePropOut]);
-
-  const stateRow = (content: ReactNode, loading = false) => (
-    <tr className="kapi-table-staterow">
-      <td colSpan={colSpan} className="kapi-table-state">
-        {loading && <Loader2 size={16} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />}
-        <span>{content}</span>
-      </td>
-    </tr>
-  );
-
-  const skeletonBar = (c: KapiTableColumn<T>, i: number, row: number) => {
-    const width = c.flex
-      ? `${[70, 55, 80][row % 3]}%`
-      : Math.max(
-          32,
-          Math.min(SKELETON_WIDTHS[(i + row) % SKELETON_WIDTHS.length] ?? 72, (c.width ?? 120) - 36)
-        );
-    return <KapiSkeleton width={width} height={14} radius={6} />;
-  };
 
   const skeletonRows = Array.from({ length: loadingRows }, (_, row) => (
     <tr key={`sk-${row}`} className="kapi-table-skrow" aria-hidden>
@@ -1836,14 +1546,14 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                   key={c.key}
                   data-col={c.key}
                   className={joinClasses(cellClass(c, i, stickyLayout), c.sortable && "is-sortable")}
-                  aria-sort={ariaSort(c)}
+                  aria-sort={ariaSortOf(c, activeSort)}
                   style={{
                     ...stickyInset(i, stickyLayout),
                     ...columnBoxStyle(c, "th", widths),
                     textAlign: c.align
                   }}
                 >
-                  {headerContent(c)}
+                  {headerContent(c, activeSort, changeSort, text)}
                   {resizeHandle(c)}
                 </th>
               ))}
@@ -1855,8 +1565,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             </tr>
           </thead>
           <tbody>
-            {loading && (loadingRows > 0 ? skeletonRows : stateRow(loadingContent, true))}
-            {!loading && sortedRows.length === 0 && stateRow(emptyContent)}
+            {loading && (loadingRows > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
+            {!loading && sortedRows.length === 0 && stateRow(colSpan, emptyContent)}
             {!loading && sortedRows.length > 0 && padTop > 0 && (
               <tr aria-hidden style={{ height: padTop }}>
                 <td colSpan={colSpan} className="kapi-table-pad" />
@@ -1944,158 +1654,6 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     </div>
   );
 }
-
-type RowHandlers<T, Id> = {
-  activate: (id: Id, shift: boolean) => void;
-  toggleExpanded: (id: Id) => void;
-  openMenu: (e: MouseEvent<HTMLButtonElement>, row: T) => void;
-};
-
-type TableRowProps<T, Id> = {
-  row: T;
-  id: Id;
-  selected: boolean;
-  /** Nombre accesible del checkbox de la fila. */
-  selectLabel: string;
-  open: boolean;
-  canSelect: boolean;
-  clickSelect: boolean;
-  rangeSelect: boolean;
-  selectable: boolean;
-  expandable: boolean;
-  rowHeight: number | undefined;
-  columns: ReadonlyArray<KapiTableColumn<T>>;
-  layout: StickyLayout;
-  widths: KapiTableColumnWidths;
-  text: KapiTableLabels;
-  onCopy: ((value: unknown) => void) | undefined;
-  hasActions: boolean;
-  actions: ((row: T) => ReactNode) | undefined;
-  rowMenu: ((row: T) => KapiMenuItem[]) | undefined;
-  renderSubComponent: ((row: T) => ReactNode) | undefined;
-  colSpan: number;
-  handlers: RowHandlers<T, Id>;
-};
-
-/**
- * Fila del body (más su subfila expandida). Memoizada: con props estables (handlers por ref, columnas
- * y labels memoizados) sólo se re-renderiza la fila cuyo dato, selección o expansión cambió, y al
- * scrollear la tabla virtual sólo se renderizan las filas que entran al rango.
- */
-function TableRowImpl<T, Id>({
-  row: r,
-  id,
-  selected,
-  selectLabel,
-  open,
-  canSelect,
-  clickSelect,
-  rangeSelect,
-  selectable,
-  expandable,
-  rowHeight,
-  columns,
-  layout,
-  widths,
-  text,
-  onCopy,
-  hasActions,
-  actions,
-  rowMenu,
-  renderSubComponent,
-  colSpan,
-  handlers
-}: TableRowProps<T, Id>) {
-  const onRowClick = clickSelect
-    ? (e: MouseEvent<HTMLTableRowElement>) => {
-        if (!(e.target as Element).closest(INTERACTIVE)) handlers.activate(id, e.shiftKey);
-      }
-    : undefined;
-  /* evita que Shift+clic seleccione texto de la página */
-  const onRowMouseDown = clickSelect
-    ? (e: MouseEvent<HTMLTableRowElement>) => {
-        if (rangeSelect && e.shiftKey) e.preventDefault();
-      }
-    : undefined;
-  return (
-    <>
-      <tr
-        className={`${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}`}
-        style={rowHeight !== undefined ? { height: rowHeight } : undefined}
-        onClick={onRowClick}
-        onMouseDown={onRowMouseDown}
-      >
-        {selectable && (
-          <td className="is-sticky kapi-cbcol" style={{ left: 0 }}>
-            <label className="kapi-check kapi-check--block">
-              <input
-                type="checkbox"
-                checked={selected}
-                disabled={!canSelect}
-                onClick={(e) => {
-                  /* el click lleva `shiftKey` (onChange no); el teclado (Espacio) no usa Shift */
-                  if (canSelect) handlers.activate(id, e.shiftKey);
-                }}
-                onChange={() => undefined}
-                aria-label={selectLabel}
-              />
-            </label>
-          </td>
-        )}
-        {expandable && (
-          <td className="kapi-expandcol">
-            <button
-              type="button"
-              className="kapi-expandcol__btn"
-              aria-label={text.expandRow}
-              aria-expanded={open}
-              onClick={() => handlers.toggleExpanded(id)}
-            >
-              {open ? <ChevronDown size={16} strokeWidth={2} /> : <ChevronRight size={16} strokeWidth={2} />}
-            </button>
-          </td>
-        )}
-        {columns.map((c, i) => (
-          <td
-            key={c.key}
-            data-col={c.key}
-            className={cellClass(c, i, layout)}
-            style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
-            data-label={
-              typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined
-            }
-          >
-            {renderCell(c, r, text, onCopy)}
-          </td>
-        ))}
-        {hasActions && (
-          <td className={actColClass(layout)}>
-            <div className="kapi-actcol__in">
-              {actions ? actions(r) : null}
-              {rowMenu && (
-                <button
-                  type="button"
-                  className="kapi-actcol__dots"
-                  aria-label={text.moreActions}
-                  onClick={(e) => handlers.openMenu(e, r)}
-                >
-                  <MoreHorizontal size={16} strokeWidth={2} />
-                </button>
-              )}
-            </div>
-          </td>
-        )}
-      </tr>
-      {open && renderSubComponent && (
-        <tr className="kapi-subrow">
-          <td colSpan={colSpan}>{renderSubComponent(r)}</td>
-        </tr>
-      )}
-    </>
-  );
-}
-
-const TableRow = memo(TableRowImpl) as typeof TableRowImpl;
 
 /** Clave del estado "ocupado" de Recargar (no choca con los ids de `toolbarActions`, que son del consumidor). */
 const REFRESH_TASK = "\u0000refresh";
