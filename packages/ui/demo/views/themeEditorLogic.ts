@@ -31,7 +31,6 @@ export const COLOR_KEYS: readonly ColorKey[] = COLOR_FIELDS.map((f) => f.key);
 
 export const FONT_OPTIONS: readonly { key: KapiFontKey; label: string }[] = [
   { key: "roboto", label: "Roboto" },
-  { key: "nunito", label: "Nunito" },
   { key: "system", label: "Sistema" }
 ];
 
@@ -199,7 +198,7 @@ export const parseThemeJson = (text: string): ParsedTheme => {
   for (const [key, value] of Object.entries(record)) {
     if (key === "font") {
       if (!isFontKey(value)) {
-        return { ok: false, error: "La tipografía debe ser «nunito», «roboto» o «system»." };
+        return { ok: false, error: "La tipografía debe ser «roboto» o «system»." };
       }
       font = value;
     } else if (key === "radii") {

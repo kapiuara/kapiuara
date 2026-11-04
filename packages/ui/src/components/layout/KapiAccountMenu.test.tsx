@@ -48,7 +48,7 @@ describe("KapiAccountMenu (DOM)", () => {
     expect(screen.getByRole("menuitem", { name: "Notificaciones" })).toHaveFocus();
   });
 
-  it("tema y fuente son menuitemradio agrupados con aria-checked", async () => {
+  it("el tema es menuitemradio agrupado con aria-checked", async () => {
     const { user } = renderKapi(<Owner />, { withTheme: true });
     await openMenu(user);
     const group = screen.getByRole("group", { name: "Tema" });
@@ -57,6 +57,13 @@ describe("KapiAccountMenu (DOM)", () => {
     await user.click(dark);
     expect(dark).toHaveAttribute("aria-checked", "true");
     expect(screen.getByRole("menuitemradio", { name: "Claro" })).toHaveAttribute("aria-checked", "false");
+  });
+
+  it("no ofrece elegir fuente: la librería usa solo Roboto", async () => {
+    const { user } = renderKapi(<Owner />, { withTheme: true });
+    await openMenu(user);
+    expect(screen.queryByRole("group", { name: "Fuente" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("menuitemradio", { name: "Roboto" })).not.toBeInTheDocument();
   });
 
   it("Escape cierra y devuelve el foco al disparador", async () => {

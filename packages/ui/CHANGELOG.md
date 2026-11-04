@@ -14,13 +14,23 @@ y filtrar en el servidor, cancelar con `signal`, y medir.
 Cada vista y las pantallas de ejemplo se bajan al entrar. El JS inicial bajó de ~271 a ~187 kB gzip; el CSS
 sigue en un solo archivo y en el mismo orden que antes.
 
-### Cambiado: la fuente por defecto es Roboto
+### Cambiado (rompe): la única fuente es Roboto
 
 `--kapi-font` y el default de `useKapiTheme` pasan de Nunito a Roboto (`'Roboto Variable'`), self-hosted con
-`@fontsource-variable/roboto` (nueva `peerDependency` opcional). Nunito sigue disponible con
-`setFont("nunito")`, y quien la había elegido a mano la conserva. Para migrar, la app cambia
-`import "@fontsource-variable/nunito"` por `import "@fontsource-variable/roboto"` (y agrega el paquete). La
-demo dejó de pedir Roboto a Google Fonts.
+`@fontsource-variable/roboto` (nueva `peerDependency` opcional). Nunito se quita del todo:
+
+- `KapiFontKey` es `"roboto" | "system"` y `FONTS` pierde `nunito`;
+- `@fontsource-variable/nunito` deja de ser peer;
+- el menú de cuenta ya no tiene la fila «Fuente» (y `DEFAULT_ACCOUNT_MENU_LABELS` pierde `font`);
+- una preferencia guardada como `nunito` se ignora y la persona ve Roboto.
+
+Para migrar, la app cambia `import "@fontsource-variable/nunito"` por `import "@fontsource-variable/roboto"` (y
+cambia el paquete). La demo dejó de pedir Roboto a Google Fonts.
+
+### Corregido: `isFontKey` aceptaba nombres del prototipo
+
+`isFontKey("toString")` daba `true`, así que una preferencia guardada con ese texto rompía la pila de fuente.
+Ahora solo acepta las claves propias de `FONTS`.
 
 ### Cambiado: la barra de `KapiTable` se compacta en angosto
 

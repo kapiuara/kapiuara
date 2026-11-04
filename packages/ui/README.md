@@ -1296,8 +1296,11 @@ import "@kapiuara/ui/styles.css";
 - Es una `peerDependency` **opcional** (y `devDependency` para el demo): `@kapiuara/ui` no la instala.
 - Es una sola fuente variable: un archivo por alfabeto cubre todos los pesos (400 a 800), y el navegador baja
   solo los alfabetos que la página usa (`unicode-range`): en español, el latino (~40 kB).
-- Sin ella, `--kapi-font` cae a `system-ui`. Otra fuente: cargarla en la app y pisar `--kapi-font` en la raíz
-  (`setFont` de `useKapiThemeState` elige entre las pilas predefinidas de `FONTS`: `roboto`, `nunito` y
-  `system`). Para ofrecer Nunito, la app suma `@fontsource-variable/nunito` (también peer opcional).
-- Antes la fuente por defecto era Nunito. Una persona que la había elegido a mano (clave `<namespace>:font`)
-  la conserva.
+- Sin ella, `--kapi-font` cae a `system-ui`. `FONTS` tiene dos pilas: `roboto` (la de la librería) y `system`
+  (la del sistema operativo, para una app que no carga ninguna fuente); `setFont` de `useKapiThemeState` elige
+  entre ellas. El menú de cuenta no ofrece elegir fuente.
+- Una sola fuente, a propósito: dos familias son dos descargas y dos escalas de ancho que el diseño tiene que
+  cubrir. Si una app necesita otra, la carga ella y pisa `--kapi-font` en la raíz o en `font` de su
+  `brandTheme`.
+- Nunito ya no existe. Una preferencia vieja guardada como `nunito` (clave `<namespace>:font`) se ignora: la
+  persona ve Roboto y la preferencia cuenta como no elegida.
