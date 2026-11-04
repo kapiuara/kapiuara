@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### Agregado: `KapiFab` con panel propio
+
+`panel` hace que el botón flotante abra junto a él un panel con contenido propio (un buscador, un formulario
+corto). Si es una función, recibe `close`. Con `panelTitle` el panel tiene título y botón de cerrar.
+Accesibilidad y cierre:
+
+- es un `role="dialog"`: al abrir lleva el foco adentro, y Escape lo cierra y devuelve el foco al botón;
+- un click afuera lo cierra, salvo con `keepOpen`.
+
+Abre desde el rincón de `position`; si el botón se arrastró, abre hacia donde haya lugar. El estado es
+`open` / `defaultOpen` / `onOpenChange`, y vale también para el speed-dial. `DEFAULT_FAB_LABELS` suma `close`.
+
 ### Agregado: barra de `KapiTable` con recargar y acciones async que reciben el contexto visible
 
 ```tsx

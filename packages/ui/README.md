@@ -871,6 +871,39 @@ const range = useRangeSelect<string>();
 <li onClick={(e) => setSel(range.toggle({ selected: sel, ids, target: id, shift: e.shiftKey }))} />;
 ```
 
+## Botón flotante con panel propio
+
+`KapiFab` hace por defecto una acción (`onClick`) o un speed-dial (`actions`). Con `panel`, el botón abre al lado
+un panel con tu contenido, por ejemplo un buscador para simular los permisos de un usuario:
+
+```tsx
+<KapiFab
+  label="Simular permisos"
+  icon={<ShieldCheck />}
+  draggable
+  keepOpen
+  panelTitle="Simular permisos"
+  panel={({ close }) => (
+    <BuscadorDeUsuarios
+      onElegir={(u) => {
+        verComo(u);
+        close();
+      }}
+    />
+  )}
+/>
+```
+
+- **Accesibilidad:** el panel es un `role="dialog"` nombrado por `panelTitle`, que también le pone la X, o por
+  `label` si no hay título. Al abrir, el foco va a su primer control; Escape lo cierra y devuelve el foco al
+  botón.
+- **Cierre:** un click afuera lo cierra, salvo con `keepOpen` (útil para un panel de herramientas que se usa
+  junto a la pantalla).
+- **Posición:** abre hacia el centro de la ventana desde el rincón de `position`. Si el botón se arrastró, abre
+  hacia donde haya más lugar.
+- **Estado:** `open` / `defaultOpen` / `onOpenChange`, que valen también para el speed-dial. El ancho se ajusta
+  con `--kapi-fab-panel-w` (340px por defecto).
+
 ## Tarjetas radio y atajos de teclado
 
 `KapiCheckCard type="radio"` es un radio nativo con forma de tarjeta: las que comparten `name` forman un grupo y

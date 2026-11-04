@@ -18,10 +18,10 @@ Objetivo: un `KapiChecklist` reutilizable (buscador, marcar varias con Shift + c
 
 ## Tasks
 
-- [x] T1 (S1) Tramo compartido + `useRangeSelect`, `KapiChecklist` (lógica, componente, CSS, tests, demo, README, CHANGELOG), Columnas y KapiSelect múltiple. inline (una unidad de comportamiento; RAM limitada).
+- [x] T1 (S1) [6b8f5cd] Tramo compartido + `useRangeSelect`, `KapiChecklist` (lógica, componente, CSS, tests, demo, README, CHANGELOG), Columnas y KapiSelect múltiple. inline (una unidad de comportamiento; RAM limitada).
 
-- [x] T2 (S2) Barra de KapiTable: `onRefresh`, `toolbarActions`, `toolbar` función, `KapiTableContext`, hook async compartido; tests, demo, README, CHANGELOG. inline.
-- [ ] T3 (S3) `KapiFab` con `panel`; tests, demo, README, CHANGELOG. inline.
+- [x] T2 (S2) [9e6acba] Barra de KapiTable: `onRefresh`, `toolbarActions`, `toolbar` función, `KapiTableContext`, hook async compartido; tests, demo, README, CHANGELOG. inline.
+- [x] T3 (S3) `KapiFab` con `panel`; tests, demo, README, CHANGELOG. inline.
 
 ## Log
 
@@ -32,3 +32,4 @@ Objetivo: un `KapiChecklist` reutilizable (buscador, marcar varias con Shift + c
 - L5 Risk: item 3 (el menú «Columnas» pasa de `role="menu"`/`menuitemcheckbox` a `role="dialog"` con listas `listbox`; callbacks iguales; no publicado).
 - L6 (2026-11-04) User: "dale si" (autoriza S2 y S3). T1 en commit 6b8f5cd.
 - L7 T2: RED observado (5 tests de la barra fallan: sin "Recargar", sin `toolbarActions`, `toolbar` función no se llama; `useAsyncTasks` inexistente). GREEN: KapiTable 81 tests, useAsyncTasks 5, publicApi 8; typecheck y lint OK. El menú contextual de la tabla se abre con doble click derecho (comportamiento previo de `contextMenu`). Risk: item 3 (comparte el render de la barra y el menú contextual con `toolbar`/`contextMenu`; test "sin las props nuevas la barra no cambia").
+- L8 T3: RED observado (`fabPanelPlacement is not a function`; 5 tests DOM del panel fallan sin `panel`). GREEN: ui 275 archivos / 3150 tests; typecheck, lint y formato OK. Visual: 350 pasan, cambia `light-overlays-grow` (la tarjeta del demo suma el modo panel). Chromium sobre el demo compilado: panel con foco en el buscador, se acomoda abajo-izquierda tras arrastrar el botón; desplegable Exportar con título, PDF deja el botón ocupado y el pedido lleva 30 filas y las columnas visibles. Risk: item 3 (`KapiFab` comparte el manejo de abierto con el speed-dial, ahora controlable; `DEFAULT_FAB_LABELS` suma `close`; test "sin panel sigue siendo un botón de acción").
