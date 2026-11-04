@@ -35,6 +35,10 @@ export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
 export type {
   KapiTableCellValue,
   KapiTableColumn,
+  KapiTableAction,
+  KapiTableActionHandler,
+  KapiTableActionItem,
+  KapiTableContext,
   KapiTableCsvOptions,
   KapiTableDataset,
   KapiTableKey,

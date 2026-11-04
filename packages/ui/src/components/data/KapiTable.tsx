@@ -24,11 +24,13 @@ import {
   Download,
   Loader2,
   MoreHorizontal,
+  RefreshCw,
   Search
 } from "lucide-react";
 import { downloadBlob } from "../../hooks/downloadLogic";
 import { useDragScroll } from "../../hooks/useDragScroll";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
+import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { rafThrottle } from "../../hooks/rafThrottle";
 import {
   draftStickyLefts,
@@ -177,6 +179,76 @@ export type KapiTableColumn<T> = KapiTableColumnBase<T> &
       }
   );
 
+/**
+ * Lo que la persona ve en la tabla en este momento. Lo reciben `onRefresh`, cada `toolbarActions` y
+ * `toolbar` como función, para pedirle al servidor exactamente esa vista (exportar a PDF o Excel,
+ * recargar con los mismos filtros…).
+ */
+export type KapiTableContext<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = {
+  /** Columnas visibles, en el orden en que se ven (las fijadas incluidas). */
+  columns: KapiTableColumn<T>[];
+  /** Claves de las columnas ocultas. */
+  hiddenColumns: string[];
+  /** Anchos que el usuario fijó al redimensionar (px por clave). */
+  columnWidths: KapiTableColumnWidths;
+  /** Columnas fijadas por borde. */
+  pinnedColumns: KapiTableColumnPinning;
+  /** Orden actual (`null` sin orden). */
+  sort: KapiTableSortState | null;
+  /** Filtro de texto actual. */
+  filter: KapiTableFilterState;
+  /** Ids seleccionados. */
+  selectedIds: T[K][];
+  /** Filas filtradas y ordenadas como se ven (con paginación, la página que llegó en `rows`). */
+  rows: T[];
+  /** Paginación actual, o `null` si la tabla no pagina. */
+  pagination: { page: number; pageSize: number; total: number } | null;
+};
+
+/**
+ * Acción de la barra o del menú: recibe el contexto visible y una señal que se aborta si la tabla se
+ * desmonta. Si devuelve una promesa, el botón queda ocupado (spinner, sin doble disparo) hasta que
+ * termine; si la promesa falla, se libera y el error va a la consola.
+ */
+export type KapiTableActionHandler<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = (
+  context: KapiTableContext<T, K>,
+  options: { signal: AbortSignal }
+) => unknown;
+
+/** Ítem de un desplegable de `toolbarActions`: una acción, un separador o un título de sección. */
+export type KapiTableActionItem<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> =
+  | { sep: true }
+  | { header: string }
+  | {
+      /** Identificador estable del ítem. */
+      id: string;
+      /** Texto del ítem. */
+      label: string;
+      /** Ícono antes del texto. */
+      icon?: ReactNode;
+      /** Lo marca como acción destructiva. */
+      danger?: boolean;
+      /** Lo deshabilita. */
+      disabled?: boolean;
+      /** Qué hace al elegirlo. */
+      onAction: KapiTableActionHandler<T, K>;
+    };
+
+/** Botón de la barra de la tabla (`toolbarActions`): con `onAction` es un botón; con `items`, un desplegable. */
+export type KapiTableAction<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = {
+  /** Identificador estable (también es la clave de su estado "ocupado"). */
+  id: string;
+  /** Texto del botón. */
+  label: string;
+  /** Ícono antes del texto (se reemplaza por un spinner mientras corre). */
+  icon?: ReactNode;
+  /** Lo deshabilita; como función se decide con el contexto (por ejemplo, sin selección). */
+  disabled?: boolean | ((context: KapiTableContext<T, K>) => boolean);
+} & (
+  | { onAction: KapiTableActionHandler<T, K>; items?: never }
+  | { items: KapiTableActionItem<T, K>[]; onAction?: never }
+);
+
 /** Opciones de "Exportar CSV". */
 export type KapiTableCsvOptions<T = never> = {
   /** Nombre del archivo (se agrega `.csv` si falta). Default `"tabla.csv"`. */
@@ -249,6 +321,8 @@ export type KapiTableLabels = {
   /** Conector "N de M": contador del filtro y rango del footer ("1–10 de 42"). */
   of: string;
   exportCsv: string;
+  /** Botón e ítem del menú contextual que recargan la tabla (`onRefresh`). */
+  refresh: string;
   /** Botón de deshacer del aviso «ya extendida al dataset» (`dataset.onClear`). */
   datasetClear: string;
 };
@@ -291,6 +365,7 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   filterAll: "Todas",
   of: "de",
   exportCsv: "Exportar CSV",
+  refresh: "Recargar",
   datasetClear: "Deshacer"
 };
 
@@ -423,7 +498,17 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
    * Contenido propio en la zona de herramientas, después del filtro y antes de CSV y columnas. Abre la
    * zona aunque no haya filtro ni CSV ni columnas; `null`, `undefined` o `false` no muestran nada.
    */
-  toolbar?: ReactNode | undefined;
+  toolbar?: ReactNode | ((context: KapiTableContext<T, K>) => ReactNode) | undefined;
+  /**
+   * Botones propios de la barra, antes de Recargar, CSV y columnas: async (spinner mientras corre) o
+   * desplegables con `items` (separadores y títulos incluidos). Reciben el contexto visible.
+   */
+  toolbarActions?: KapiTableAction<T, K>[] | undefined;
+  /**
+   * Muestra "Recargar" en la barra y en el menú contextual de la tabla. Recibe el contexto visible y una
+   * señal; mientras la promesa no termina, el botón queda ocupado.
+   */
+  onRefresh?: KapiTableActionHandler<T, K> | undefined;
   /** Columna de acciones: contenido custom por fila (botones). */
   actions?: (row: T) => ReactNode;
   /** Agrega el botón ⋯ en la columna de acciones, con estos ítems. */
@@ -743,6 +828,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   filterDebounce = 300,
   exportCsv,
   toolbar,
+  toolbarActions,
+  onRefresh,
   mobileCards = false
 }: KapiTableProps<T, K>) {
   type Id = T[K];
@@ -761,7 +848,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const [scrollWin, setScrollWin] = useState<ScrollWindow>({ scrollTop: 0, viewHeight: DEFAULT_VIEW_HEIGHT });
   const [headMenu, setHeadMenu] = useState<{ x: number; y: number; key: string } | null>(null);
   const ref = useDragScroll({
-    onMenu: contextMenu ? (x, y) => setMenu({ x, y }) : undefined,
+    onMenu: contextMenu || onRefresh ? (x, y) => setMenu({ x, y }) : undefined,
     zoneMenu: headerMenu
       ? {
           selector: "thead th[data-col]",
@@ -795,6 +882,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /* Ancla del rango: última fila alternada sin Shift. */
   const rowRange = useRangeSelect<Id>();
+  /* Acciones async de la barra (`toolbarActions`, `onRefresh`): ocupadas mientras corren. */
+  const tasks = useAsyncTasks();
 
   /* ---- orden: controlado si llega `sort`, interno si no ---- */
   const sortControlled = sort !== undefined;
@@ -1478,7 +1567,41 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
      herramientas: `toolbar={puedeEditar ? <KapiButton/> : null}` es la forma idiomática de no pasar
      contenido, y con un chequeo contra `undefined` dejaría un contenedor vacío con su padding encima
      de la tabla. Misma convención que `emptyMessage` y `loadingMessage`. */
-  const hasToolbar = toolbar !== undefined && toolbar !== null && typeof toolbar !== "boolean";
+  /* ---- barra: contexto visible, acciones async y recargar ---- */
+  /** Lo que la persona ve ahora; se arma al disparar (y al dibujar `toolbar` como función). */
+  const tableContext = (): KapiTableContext<T, K> => ({
+    columns: [...visibleColumns],
+    hiddenColumns: columns.filter((c) => visibility[c.key] === false).map((c) => c.key),
+    columnWidths: { ...widths },
+    pinnedColumns: { left: [...pinned.left], right: [...pinned.right] },
+    sort: activeSort ?? null,
+    filter: activeFilter,
+    selectedIds: selectedList,
+    rows: [...sortedRows],
+    pagination: pagination
+      ? { page: pagination.page, pageSize: pagination.pageSize, total: pagination.total }
+      : null
+  });
+  const runAction = (key: string, handler: KapiTableActionHandler<T, K>) =>
+    tasks.run(key, (signal) => handler(tableContext(), { signal }));
+  const refreshing = tasks.isPending(REFRESH_TASK);
+  const refresh = () => {
+    if (onRefresh) runAction(REFRESH_TASK, onRefresh);
+  };
+  const tableMenuItems: KapiMenuItem[] = [
+    ...(contextMenu ?? []),
+    ...(onRefresh
+      ? [
+          ...(contextMenu && contextMenu.length > 0 ? [{ sep: true } as const] : []),
+          { label: text.refresh, icon: <RefreshCw size={16} />, disabled: refreshing, onClick: refresh }
+        ]
+      : [])
+  ];
+
+  const toolbarContent = typeof toolbar === "function" ? toolbar(tableContext()) : toolbar;
+  const hasToolbar =
+    toolbarContent !== undefined && toolbarContent !== null && typeof toolbarContent !== "boolean";
+  const hasToolbarActions = (toolbarActions?.length ?? 0) > 0;
 
   return (
     <div
@@ -1493,7 +1616,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
-      {(filterable || hasToolbar || exportCsv || columnMenu) && (
+      {(filterable || hasToolbar || hasToolbarActions || onRefresh || exportCsv || columnMenu) && (
         <div className="kapi-tabletools">
           {filterable && (
             <KapiTableFilter
@@ -1505,7 +1628,35 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               labels={text}
             />
           )}
-          {toolbar}
+          {toolbarContent}
+          {toolbarActions?.map((action) => (
+            <ToolbarAction
+              key={action.id}
+              action={action}
+              busy={tasks.isPending(action.id)}
+              disabled={
+                typeof action.disabled === "function"
+                  ? action.disabled(tableContext())
+                  : action.disabled === true
+              }
+              onRun={(handler) => runAction(action.id, handler)}
+            />
+          ))}
+          {onRefresh && (
+            <button
+              type="button"
+              className="kapi-filterchip"
+              aria-busy={refreshing || undefined}
+              onClick={refresh}
+            >
+              {refreshing ? (
+                <Loader2 size={14} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />
+              ) : (
+                <RefreshCw size={14} strokeWidth={2.2} />
+              )}
+              <span className="kapi-strong">{text.refresh}</span>
+            </button>
+          )}
           {exportCsv && (
             <button type="button" className="kapi-filterchip" onClick={downloadCsv}>
               <Download size={14} strokeWidth={2.2} />
@@ -1738,8 +1889,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             )}
           </tbody>
         </table>
-        {menu && contextMenu && (
-          <KapiContextMenu open x={menu.x} y={menu.y} items={contextMenu} onClose={() => setMenu(null)} />
+        {menu && tableMenuItems.length > 0 && (
+          <KapiContextMenu open x={menu.x} y={menu.y} items={tableMenuItems} onClose={() => setMenu(null)} />
         )}
         {headMenu && headMenuColumn && headMenuItems.length > 0 && (
           <KapiContextMenu
@@ -1930,3 +2081,84 @@ function TableRowImpl<T, Id>({
 }
 
 const TableRow = memo(TableRowImpl) as typeof TableRowImpl;
+
+/** Clave del estado "ocupado" de Recargar (no choca con los ids de `toolbarActions`, que son del consumidor). */
+const REFRESH_TASK = "\u0000refresh";
+
+/** Un botón de `toolbarActions`: directo con `onAction`, desplegable con `items`. */
+function ToolbarAction<T, K extends KapiTableKeyField<T>>({
+  action,
+  busy,
+  disabled,
+  onRun
+}: {
+  action: KapiTableAction<T, K>;
+  busy: boolean;
+  disabled: boolean;
+  onRun: (handler: KapiTableActionHandler<T, K>) => void;
+}) {
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null);
+  const icon = busy ? (
+    <Loader2 size={14} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />
+  ) : (
+    action.icon
+  );
+  const { items, onAction } = action;
+  if (items === undefined) {
+    return (
+      <button
+        type="button"
+        className="kapi-filterchip"
+        disabled={disabled}
+        aria-busy={busy || undefined}
+        onClick={() => {
+          if (onAction) onRun(onAction);
+        }}
+      >
+        {icon}
+        <span className="kapi-strong">{action.label}</span>
+      </button>
+    );
+  }
+  const menuItems: KapiMenuItem[] = items.map((item) =>
+    "sep" in item || "header" in item
+      ? item
+      : {
+          label: item.label,
+          ...(item.icon !== undefined && { icon: item.icon }),
+          ...(item.danger !== undefined && { danger: item.danger }),
+          disabled: busy || item.disabled === true,
+          onClick: () => onRun(item.onAction)
+        }
+  );
+  return (
+    <>
+      <button
+        type="button"
+        className="kapi-filterchip"
+        disabled={disabled}
+        aria-busy={busy || undefined}
+        aria-haspopup="menu"
+        aria-expanded={menuAt !== null}
+        onClick={(e) => {
+          const r = e.currentTarget.getBoundingClientRect();
+          setMenuAt(menuAt ? null : { x: r.left, y: r.bottom + 4 });
+        }}
+      >
+        {icon}
+        <span className="kapi-strong">{action.label}</span>
+        <ChevronDown size={14} strokeWidth={2.2} color="var(--kapi-muted-2)" />
+      </button>
+      {menuAt && (
+        <KapiContextMenu
+          open
+          x={menuAt.x}
+          y={menuAt.y}
+          items={menuItems}
+          aria-label={action.label}
+          onClose={() => setMenuAt(null)}
+        />
+      )}
+    </>
+  );
+}

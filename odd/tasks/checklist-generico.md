@@ -9,12 +9,19 @@ Objetivo: un `KapiChecklist` reutilizable (buscador, marcar varias con Shift + c
   - `KapiChecklist`: `items`, `value`/`defaultValue`/`onChange(ids)`, buscador (`searchable`, consulta controlable `query`/`defaultQuery`/`onQueryChange`), Shift + click y Shift + Espacio/flechas por tramo, flechas/Home/End, Ctrl+A, "Marcar todo / Desmarcar todo" opcional, ítems deshabilitados, textos por locale.
   - El menú "Columnas" usa `KapiChecklist` por grupo (Mostrar · Fijar a la izquierda · Fijar a la derecha) con un buscador común.
   - `KapiSelect` múltiple acepta Shift + click para marcar un tramo de opciones.
-- S2 (pendiente de decisión, no autorizado aún): barra de la tabla con recargar async (`signal`), acciones async y desplegable "Exportar" que reciban el contexto visible de la tabla.
-- S3 (pendiente de decisión): `KapiFab` con contenido propio (panel), como el simulador de permisos de gestionfront.
+- S2. "es posible que en la tabla tenga un menú contextual para recargar y esto sea para actualizar bien y poder hacerlo async en todo caso tipo signal? o en todo caso que sea un botón tipo cerca de exportar csv o columnas? además soporta ahí mismo tener más botones async? por ejemplo un botón que sea exportar a pdf o exportar excel y haga un llamado a la api con la configuración de la tabla? o algo que abra un modal por ejemplo o un dropdown que sea Exportar y dentro las demás opciones? o sea personalizable básicamente y poder obtener el contexto completo de lo que tiene visible la persona" → propuesta aceptada ("dale si"):
+  - `onRefresh(ctx, { signal })`: botón «Recargar» en la barra (spinner mientras corre, sin doble disparo, aborta al desmontar) y el mismo ítem en el menú contextual de la tabla.
+  - `toolbarActions`: botones async o desplegables (ítems, separadores y títulos) que reciben `(ctx, { signal })`.
+  - `toolbar` acepta también `(ctx) => ReactNode` (para abrir un modal propio, por ejemplo).
+  - `ctx` (`KapiTableContext`): columnas visibles en orden, ocultas, anchos, fijadas, orden, filtro, selección, filas filtradas y ordenadas, paginación.
+- S3. "el botón flotante que tenemos de componente está bien que sea ese botón así por defecto pero soporta otras cosas? por ejemplo entrá en prog/gitlab/gestionfront y fijate que hay un componente flotante de permiso que al hacer click renderiza otra cosa que es un buscador para simular permisos de un usuario" → aceptado: `KapiFab` con `panel` propio (diálogo junto al botón, `open`/`defaultOpen`/`onOpenChange`, Escape y foco, se acomoda según la esquina aunque se arrastre).
 
 ## Tasks
 
 - [x] T1 (S1) Tramo compartido + `useRangeSelect`, `KapiChecklist` (lógica, componente, CSS, tests, demo, README, CHANGELOG), Columnas y KapiSelect múltiple. inline (una unidad de comportamiento; RAM limitada).
+
+- [x] T2 (S2) Barra de KapiTable: `onRefresh`, `toolbarActions`, `toolbar` función, `KapiTableContext`, hook async compartido; tests, demo, README, CHANGELOG. inline.
+- [ ] T3 (S3) `KapiFab` con `panel`; tests, demo, README, CHANGELOG. inline.
 
 ## Log
 
@@ -23,3 +30,5 @@ Objetivo: un `KapiChecklist` reutilizable (buscador, marcar varias con Shift + c
 - L3 Relevamiento: `KapiMenuItem` ya soporta `{ sep: true }` y `{ header }`, y `rowMenu` los pasa sin cambios; `toolbar?: ReactNode` es la única extensión de la barra (sin contexto); `KapiFab` solo acción o speed-dial; el filtro Licencia de gestion es un `KapiSelect` independiente (se resuelve en la app con `disabled`).
 - L4 T1: RED observado en la lógica (módulos `rangeSelectLogic` / `checklistLogic` inexistentes; `setSidePins is not a function`) y en `KapiSelect` (Shift + click falla contra el código base); los tests DOM de `KapiChecklist` y del panel se escribieron junto con el componente. GREEN: ui 273 archivos / 3131 tests; typecheck, lint y formato OK. Visual: 350 pasan, cambia 1 captura (`light-fundamentos-props`, la referencia suma `KapiChecklist`). Chromium sobre gestion (1280×800): panel con buscador enfocado al abrir, tres listas, Shift + click oculta un tramo, flecha + Espacio alterna, Escape devuelve el foco a «Columnas», sin errores de consola; se corrigió el alto (se salía por abajo) y el buscador aplastado por el flex.
 - L5 Risk: item 3 (el menú «Columnas» pasa de `role="menu"`/`menuitemcheckbox` a `role="dialog"` con listas `listbox`; callbacks iguales; no publicado).
+- L6 (2026-11-04) User: "dale si" (autoriza S2 y S3). T1 en commit 6b8f5cd.
+- L7 T2: RED observado (5 tests de la barra fallan: sin "Recargar", sin `toolbarActions`, `toolbar` función no se llama; `useAsyncTasks` inexistente). GREEN: KapiTable 81 tests, useAsyncTasks 5, publicApi 8; typecheck y lint OK. El menú contextual de la tabla se abre con doble click derecho (comportamiento previo de `contextMenu`). Risk: item 3 (comparte el render de la barra y el menú contextual con `toolbar`/`contextMenu`; test "sin las props nuevas la barra no cambia").

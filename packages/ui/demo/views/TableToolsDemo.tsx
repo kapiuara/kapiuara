@@ -2,8 +2,10 @@ import { useEffect, useMemo, useState } from "react";
 import {
   KapiTable,
   type KapiTableColumn,
+  type KapiTableContext,
   type KapiTableFilterState
 } from "../../src/components/data/KapiTable";
+import { FileDown } from "lucide-react";
 import { KapiTableFilter } from "../../src/components/data/KapiTableFilter";
 import {
   filterRows,
@@ -149,6 +151,27 @@ export const TableToolsDemo = () => {
     { left: ["expediente", "nombre"], right: [] }
   );
 
+  // Acciones async de la barra: simulan un llamado a la API con lo que la persona ve.
+  const [lastExport, setLastExport] = useState<string | null>(null);
+  const fakeApi = (ms: number, signal: AbortSignal) =>
+    new Promise<void>((resolve, reject) => {
+      const id = window.setTimeout(resolve, ms);
+      signal.addEventListener("abort", () => {
+        window.clearTimeout(id);
+        reject(new DOMException("aborted", "AbortError"));
+      });
+    });
+  const exportWith =
+    (format: string) =>
+    async (ctx: KapiTableContext<(typeof rows)[number]>, { signal }: { signal: AbortSignal }) => {
+      await fakeApi(900, signal);
+      setLastExport(
+        `${format}: ${ctx.rows.length} filas, columnas ${ctx.columns.map((c) => c.key).join(", ")}` +
+          (ctx.filter.text ? `, filtro “${ctx.filter.text}”` : "") +
+          (ctx.selectedIds.length ? `, ${ctx.selectedIds.length} seleccionadas` : "")
+      );
+    };
+
   // Cinco demos de tabla en una vista eran 3,4 pantallas de scroll: se agrupan por lo que muestran.
   const [tab, setTab] = useState<Tab>("columnas");
 
@@ -211,7 +234,7 @@ export const TableToolsDemo = () => {
 
       {tab === "filtrar" && (
         <>
-          <DemoCard title="Filtro de la tabla, exportar CSV y modo tarjeta (mobileCards)">
+          <DemoCard title="Filtro de la tabla, recargar, exportar (CSV y async con contexto) y modo tarjeta (mobileCards)">
             <p style={{ margin: "0 0 10px" }}>
               Atajo: `filterable` muestra la barra integrada. El filtro busca cada palabra en todas las
               columnas visibles o en la elegida, sin mayúsculas ni acentos (“ana medicina”). Email queda fuera
@@ -236,12 +259,28 @@ export const TableToolsDemo = () => {
                 filterable
                 labels={{ region: "Filtro de la tabla de participantes" }}
                 exportCsv={{ fileName: "participantes" }}
+                onRefresh={(_ctx, { signal }) => fakeApi(1200, signal)}
+                toolbarActions={[
+                  {
+                    id: "export",
+                    label: "Exportar",
+                    icon: <FileDown size={14} strokeWidth={2.2} />,
+                    items: [
+                      { header: "Lo que ves en la tabla" },
+                      { id: "pdf", label: "PDF", onAction: exportWith("PDF") },
+                      { id: "xlsx", label: "Excel", onAction: exportWith("Excel") }
+                    ]
+                  }
+                ]}
                 mobileCards
                 selectable
                 renderSubComponent={(r) => <span>{r.observaciones}</span>}
                 maxHeight="52vh"
               />
             </div>
+            <p className="kapi-muted" style={{ margin: "10px 0 0" }} aria-live="polite">
+              {lastExport ? `Pedido a la API · ${lastExport}` : "Exportar arma el pedido con lo que ves."}
+            </p>
           </DemoCard>
           <DemoCard title="Filtro desde la UI de la pantalla (sin la barra de la tabla)">
             <p style={{ margin: "0 0 10px" }}>
