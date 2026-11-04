@@ -195,7 +195,11 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   <KapiDataTable columns={columns} rows={inscriptos} keyField="legajo" card mobileCards />
   ```
 
-- **Un solo CSS, a propósito.** `styles.css` pesa ~33 kB gzip y se baja una vez (queda en caché). Partirlo por
+- **Solo el CSS de los componentes.** `styles.css` trae las reglas que usa algún componente y las primitivas
+  documentadas (`.kapi-row`, `.kapi-cluster`, `.kapi-code`, `.kapi-kbd`…). Los estilos de las pantallas del demo
+  van en `demo/demoScreens.css`: antes vivían en la librería y cada app bajaba ~8 kB (~1 kB gzip) sin usarlos.
+  `src/styles/cssUsage.test.ts` falla si vuelve a entrar una clase que ningún componente usa.
+- **Un solo CSS, a propósito.** `styles.css` pesa ~32 kB gzip y se baja una vez (queda en caché). Partirlo por
   componente le ahorraría ~10 kB a una app como `gestion`, pero haría que el orden de las reglas dependa de
   qué pantalla se cargó primero. La demo lo mostró al cargar sus vistas diferidas: el CSS de cada chunk
   entraba después del resto y las reglas de igual especificidad cambiaban de ganador (calendario, chat,
