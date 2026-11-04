@@ -6,6 +6,7 @@ import {
   type KapiTableColumn,
   type KapiTableSortState
 } from "../../src/components/data/KapiTable";
+import { KapiDataTable } from "../../src/components/data/KapiDataTable";
 import { paginateRows, sortRowsByColumn } from "../../src/components/data/tableLogic";
 import type { KapiMenuItem } from "../../src/components/overlays/KapiContextMenu";
 import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
@@ -150,6 +151,7 @@ const TABS: KapiTabItem[] = [
   { id: "select", label: "Selección" },
   { id: "editable", label: "Editables" },
   { id: "sort", label: "Ordenar" },
+  { id: "light", label: "Solo lectura" },
   { id: "virtual", label: "Virtualizada" },
   { id: "virtual-edit", label: "Virtualizada + editable" },
   { id: "paging", label: "Paginación" },
@@ -312,6 +314,17 @@ export const DataDemo = () => {
           {sort ? `${sort.key} ${sort.direction}` : "ninguno"}. Los vacíos van siempre al final.
         </p>
         <KapiTable card columns={sortable} rows={small} maxHeight={360} sort={sort} onSortChange={setSort} />
+      </>
+    ),
+    light: (
+      <>
+        <p className="demo-doc">
+          <code>KapiDataTable</code>: para mostrar datos. Usa las mismas columnas y estilos que{" "}
+          <code>KapiTable</code> (orden, fijas, copiar, carga, vacío, acciones, tarjetas en celular), pero no
+          carga selección, menús, filtro, columnas ni paginación: suma ~5 kB gzip contra ~25 kB de la tabla
+          completa.
+        </p>
+        <KapiDataTable card columns={sortable} rows={small} maxHeight={360} mobileCards />
       </>
     ),
     virtual: (

@@ -2,6 +2,26 @@
 
 ## No publicado
 
+### Agregado: `KapiDataTable`, una tabla liviana para mostrar datos
+
+Usa las mismas columnas (`KapiTableColumn<T>`), estilos y textos (clave `table` del locale) que `KapiTable`.
+Ordena por encabezado (controlado, sin control o `manualSort`), tiene columnas fijas a izquierda y derecha,
+copiar por celda, carga con esqueleto o spinner, mensaje vacío, columna de `actions` y `mobileCards`. No carga
+selección, menús, filtro, panel de columnas, paginación, redimensionado, virtualización ni CSV. Medido en una
+app mínima: suma ~5 kB gzip y 9 módulos; `KapiTable` sola suma ~25 kB y 45. Un test recorre sus imports y falla
+si llega a uno de esos módulos.
+
+`KapiTable` no cambia por fuera. Por dentro, las celdas, los textos, la sombra de los bordes y la fila pasaron
+a módulos que comparten las dos tablas (`KapiTable.tsx` bajó de 2186 a ~1750 líneas).
+
+### Corregido: `KapiChatThread` dejaba tapado el último mensaje
+
+Si la zona del hilo se achicaba (el teclado del celular, un panel o una ventana más bajos), el último mensaje
+quedaba tapado, porque el hilo solo seguía al fondo cuando crecía el contenido. Ahora, si estaba al fondo,
+sigue ahí. Además, decidir si estaba al fondo dependía de un estado que se actualizaba antes de tiempo: al
+llegar la fuente, el hilo abría a 42 px del final. Ahora lo lee de los eventos de scroll. Si el usuario subió
+a leer, no se mueve.
+
 ### Documentación: rendimiento y buenas prácticas
 
 Nueva sección del README, «Rendimiento: cómo usarla liviana». Tiene lo que paga una app real al abrir

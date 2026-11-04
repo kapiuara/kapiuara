@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { createRef, type ReactElement } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -119,24 +119,76 @@ describe("KapiChatThread (DOM)", () => {
     expect(scrollTo).toHaveBeenCalledTimes(1);
   });
 
-  describe("seguir al fondo cuando crece el contenido", () => {
-    const observers: ResizeObserverCallback[] = [];
+  describe("seguir al fondo cuando se achica la zona visible (teclado del celular, panel)", () => {
+    const watched: { cb: ResizeObserverCallback; targets: Element[] }[] = [];
     beforeEach(() => {
-      observers.length = 0;
+      watched.length = 0;
       vi.stubGlobal(
         "ResizeObserver",
         class {
+          entry: { cb: ResizeObserverCallback; targets: Element[] };
           constructor(cb: ResizeObserverCallback) {
-            observers.push(cb);
+            this.entry = { cb, targets: [] };
+            watched.push(this.entry);
           }
-          observe() {}
+          observe(el: Element) {
+            this.entry.targets.push(el);
+          }
           unobserve() {}
           disconnect() {}
         }
       );
     });
     afterEach(() => vi.unstubAllGlobals());
-    const grow = () => observers.forEach((cb) => cb([], {} as ResizeObserver));
+    const resizeViewport = () =>
+      watched.filter((w) => w.targets.includes(scroller())).forEach((w) => w.cb([], {} as ResizeObserver));
+
+    it("si estaba al fondo, vuelve al fondo sin animar", () => {
+      renderKapi(thread());
+      expect(watched.some((w) => w.targets.includes(scroller()))).toBe(true);
+      scrollTo.mockClear();
+      resizeViewport();
+      expect(scrollTo).toHaveBeenCalledTimes(1);
+      expect(scrollTo).toHaveBeenCalledWith(expect.objectContaining({ behavior: "auto" }));
+    });
+
+    it("si subió a leer, no le mueve el scroll", () => {
+      const { rerender } = renderKapi(thread());
+      simulateLayout(scroller(), DETACHED);
+      fireEvent.scroll(scroller());
+      rerender(thread());
+      scrollTo.mockClear();
+      resizeViewport();
+      expect(scrollTo).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("seguir al fondo cuando crece el contenido", () => {
+    const observers: { cb: ResizeObserverCallback; targets: Element[] }[] = [];
+    beforeEach(() => {
+      observers.length = 0;
+      vi.stubGlobal(
+        "ResizeObserver",
+        class {
+          entry: { cb: ResizeObserverCallback; targets: Element[] };
+          constructor(cb: ResizeObserverCallback) {
+            this.entry = { cb, targets: [] };
+            observers.push(this.entry);
+          }
+          observe(el: Element) {
+            this.entry.targets.push(el);
+          }
+          unobserve() {}
+          disconnect() {}
+        }
+      );
+    });
+    afterEach(() => vi.unstubAllGlobals());
+    // Solo el observador del contenido: el de la zona visible se prueba aparte.
+    const grow = () =>
+      observers
+        .filter((o) => o.targets.some((t) => t.classList.contains("kapi-chatthread__content")))
+        .forEach((o) => o.cb([], {} as ResizeObserver));
 
     it("si estaba al fondo, baja", () => {
       renderKapi(thread());
@@ -148,6 +200,7 @@ describe("KapiChatThread (DOM)", () => {
     it("si subió a leer, no le mueve el scroll", () => {
       const { rerender } = renderKapi(thread());
       simulateLayout(scroller(), DETACHED);
+      fireEvent.scroll(scroller());
       rerender(thread());
       scrollTo.mockClear();
       grow();
