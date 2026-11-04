@@ -1,15 +1,22 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from "react";
 import { createPortal } from "react-dom";
-import { Plus } from "lucide-react";
+import { Plus, X } from "lucide-react";
 import "./feedback.css";
-import { clampFabPosition, isDragMove, type FabPosition } from "./fabLogic";
+import {
+  clampFabPosition,
+  fabPanelPlacement,
+  isDragMove,
+  type FabPanelPlacement,
+  type FabPosition
+} from "./fabLogic";
 import { useKapiRoot } from "../../hooks/kapiRoot";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -26,9 +33,25 @@ export type KapiFabPlacement = "br" | "bl" | "tr" | "tl";
 export type KapiFabLabels = {
   /** Nombre accesible del botón principal (sin `label`). */
   action: string;
+  /** Botón que cierra el panel (`panel` con `panelTitle`). */
+  close: string;
 };
 
-export const DEFAULT_FAB_LABELS: KapiFabLabels = { action: "Acción" };
+export const DEFAULT_FAB_LABELS: KapiFabLabels = { action: "Acción", close: "Cerrar" };
+
+/** Lo que recibe `panel` cuando es una función. */
+export type KapiFabPanelApi = {
+  /** Cierra el panel (por ejemplo, después de aplicar). */
+  close: () => void;
+};
+
+/** Panel abierto sin arrastrar: sale del rincón de `position` hacia el centro de la ventana. */
+const PANEL_FROM_CORNER: Record<KapiFabPlacement, FabPanelPlacement> = {
+  br: "up-end",
+  bl: "up-start",
+  tr: "down-end",
+  tl: "down-start"
+};
 
 /** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
 export type KapiFabProps = KapiRootProps & {
@@ -46,6 +69,21 @@ export type KapiFabProps = KapiRootProps & {
   position?: KapiFabPlacement | undefined;
   /** Permite arrastrarlo (queda siempre dentro del viewport). */
   draggable?: boolean | undefined;
+  /**
+   * Contenido propio que el botón abre en un panel junto a él (un buscador, un formulario corto…). Como
+   * función recibe `close`. Con `panel`, `actions` y `onClick` no se usan.
+   */
+  panel?: ReactNode | ((api: KapiFabPanelApi) => ReactNode) | undefined;
+  /** Título visible del panel, con su botón de cerrar; también lo nombra. Sin él, el panel usa `label`. */
+  panelTitle?: ReactNode | undefined;
+  /** Panel o speed-dial abierto. Controlado. */
+  open?: boolean | undefined;
+  /** Abierto al montar (no controlado). */
+  defaultOpen?: boolean | undefined;
+  /** Se llama al abrir o cerrar (botón, Escape, click afuera, `close`). */
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  /** El panel no se cierra con un click afuera (panel de herramientas que se usa junto a la pantalla). */
+  keepOpen?: boolean | undefined;
 };
 
 /** Botón flotante: único o speed-dial; arrastrable con clamp al viewport; cierra al click afuera / Escape. */
@@ -57,19 +95,42 @@ export const KapiFab = ({
   onClick,
   position = "br",
   draggable = false,
+  panel,
+  panelTitle,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  keepOpen = false,
   className,
   style: styleProp,
   id
 }: KapiFabProps) => {
   const tx = useLabels("fab", DEFAULT_FAB_LABELS, labels);
   const label = labelProp ?? tx.action;
-  const [open, setOpen] = useState(false);
+  const openControlled = openProp !== undefined;
+  const [innerOpen, setInnerOpen] = useState(defaultOpen);
+  const open = openControlled ? openProp : innerOpen;
+  const openRef = useRef(open);
+  openRef.current = open;
+  const setOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      const value = typeof next === "function" ? next(openRef.current) : next;
+      if (value === openRef.current) return;
+      if (!openControlled) setInnerOpen(value);
+      onOpenChange?.(value);
+    },
+    [openControlled, onOpenChange]
+  );
+  const hasPanel = panel !== undefined && panel !== null && panel !== false;
+  const mainRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const titleId = useId();
   const [pos, setPos] = useState<FabPosition | null>(null);
   const [dragging, setDragging] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const dragged = useRef(false);
   const root = useKapiRoot();
-  const speed = actions.length > 0;
+  const speed = !hasPanel && actions.length > 0;
 
   const clampNow = useCallback((p: FabPosition): FabPosition => {
     const el = wrapRef.current;
@@ -82,14 +143,19 @@ export const KapiFab = ({
     );
   }, []);
 
-  // Cerrar el speed-dial al click afuera o con Escape.
+  // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
   useEffect(() => {
     if (!open) return undefined;
     const onDoc = (e: PointerEvent) => {
+      if (hasPanel && keepOpen) return;
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key !== "Escape") return;
+      // Con el foco adentro, Escape lo devuelve al botón (si no, quedaría en un nodo que se desmonta).
+      const inside = wrapRef.current?.contains(document.activeElement) ?? false;
+      setOpen(false);
+      if (inside) mainRef.current?.focus();
     };
     document.addEventListener("pointerdown", onDoc);
     document.addEventListener("keydown", onKey);
@@ -97,7 +163,17 @@ export const KapiFab = ({
       document.removeEventListener("pointerdown", onDoc);
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [open, hasPanel, keepOpen, setOpen]);
+
+  // Al abrir el panel, el foco va a su primer control (o al panel mismo).
+  useEffect(() => {
+    if (!open || !hasPanel) return;
+    const el = panelRef.current;
+    const first = el?.querySelector<HTMLElement>(
+      ".kapi-fab-panel__body :is(input, select, textarea, button, [href], [tabindex]:not([tabindex='-1']))"
+    );
+    (first ?? el)?.focus();
+  }, [open, hasPanel]);
 
   // Si la ventana se achica, reacomodar el FAB movido.
   useEffect(() => {
@@ -137,11 +213,21 @@ export const KapiFab = ({
 
   const mainClick = () => {
     if (dragged.current) return;
-    if (speed) setOpen((o) => !o);
+    if (speed || hasPanel) setOpen((o) => !o);
     else onClick?.();
+  };
+  const close = () => {
+    setOpen(false);
+    mainRef.current?.focus();
   };
 
   if (!root) return null;
+
+  // Sin arrastrar, el panel sale del rincón de `position`; arrastrado, hacia donde haya más lugar.
+  const wrapRect = pos && wrapRef.current ? wrapRef.current.getBoundingClientRect() : null;
+  const placement = wrapRect
+    ? fabPanelPlacement(wrapRect, { width: window.innerWidth, height: window.innerHeight })
+    : PANEL_FROM_CORNER[position];
 
   const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [
@@ -156,6 +242,27 @@ export const KapiFab = ({
 
   return createPortal(
     <div ref={wrapRef} id={id} className={cls} style={style}>
+      {hasPanel && open && (
+        <div
+          ref={panelRef}
+          role="dialog"
+          tabIndex={-1}
+          className={`kapi-fab-panel kapi-fab-panel--${placement}`}
+          {...(panelTitle != null ? { "aria-labelledby": titleId } : { "aria-label": label })}
+        >
+          {panelTitle != null && (
+            <div className="kapi-fab-panel__head">
+              <span id={titleId} className="kapi-fab-panel__title">
+                {panelTitle}
+              </span>
+              <button type="button" className="kapi-fab-panel__close" aria-label={tx.close} onClick={close}>
+                <X size={16} strokeWidth={2.2} />
+              </button>
+            </div>
+          )}
+          <div className="kapi-fab-panel__body">{typeof panel === "function" ? panel({ close }) : panel}</div>
+        </div>
+      )}
       {speed && (
         <div className={`kapi-fab-actions${open ? " is-open" : ""}`}>
           {actions.map((a) => (
@@ -176,12 +283,14 @@ export const KapiFab = ({
         </div>
       )}
       <button
+        ref={mainRef}
         type="button"
         className="kapi-fab-main"
         onPointerDown={onDown}
         onClick={mainClick}
         aria-label={label}
-        aria-expanded={speed ? open : undefined}
+        aria-haspopup={hasPanel ? "dialog" : undefined}
+        aria-expanded={speed || hasPanel ? open : undefined}
       >
         <span className={`kapi-fab-main__ico${speed && open ? " is-open" : ""}`}>
           {icon ?? <Plus size={24} strokeWidth={2.4} />}

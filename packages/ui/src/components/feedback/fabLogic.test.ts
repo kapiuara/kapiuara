@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clampFabPosition, isDragMove } from "./fabLogic";
+import { clampFabPosition, isDragMove, fabPanelPlacement } from "./fabLogic";
 
 const vp = { width: 1000, height: 600 };
 const size = { width: 56, height: 56 };
@@ -23,5 +23,15 @@ describe("isDragMove", () => {
   it("distingue click de arrastre", () => {
     expect(isDragMove(1, 1)).toBe(false);
     expect(isDragMove(2, 2)).toBe(true);
+  });
+});
+
+describe("fabPanelPlacement", () => {
+  const vp = { width: 1000, height: 800 };
+  it("abre hacia el lado con más lugar según dónde está el botón", () => {
+    expect(fabPanelPlacement({ left: 900, top: 700, width: 56, height: 56 }, vp)).toBe("up-end");
+    expect(fabPanelPlacement({ left: 20, top: 700, width: 56, height: 56 }, vp)).toBe("up-start");
+    expect(fabPanelPlacement({ left: 900, top: 20, width: 56, height: 56 }, vp)).toBe("down-end");
+    expect(fabPanelPlacement({ left: 20, top: 20, width: 56, height: 56 }, vp)).toBe("down-start");
   });
 });

@@ -711,6 +711,43 @@ anuncio del estado va en una región viva de la app.
 />
 ```
 
+**Recargar, exportar y acciones con el contexto de la tabla.** Tres props reciben un contexto
+(`KapiTableContext`) con lo que la persona ve en ese momento: las columnas visibles en su orden, las ocultas, los
+anchos, las fijadas, el orden, el filtro, la selección, las filas filtradas y ordenadas, y la paginación. Con eso
+se le puede pedir al servidor exactamente esa vista.
+
+- `onRefresh(ctx, { signal })` muestra «Recargar» en la barra y lo suma al menú contextual de la tabla (doble
+  click derecho), después de los ítems de `contextMenu`.
+- `toolbarActions` agrega botones propios antes de Recargar, CSV y columnas. Con `onAction` es un botón; con
+  `items` es un desplegable, que admite separadores (`{ sep: true }`) y títulos (`{ header }`). `disabled`
+  puede ser una función del contexto, por ejemplo para pedir selección.
+- `toolbar` también acepta `(ctx) => ReactNode`, para contenido libre como un botón que abre un modal propio.
+
+Si la acción devuelve una promesa, su botón queda ocupado hasta que termine: muestra un spinner, marca
+`aria-busy` y no se dispara dos veces. La señal se aborta si la tabla se desmonta, y si la promesa falla, el botón
+se libera y el error va a la consola. Ese manejo es `useAsyncTasks`, que también se puede usar suelto en
+cualquier barra.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  onRefresh={(_ctx, { signal }) => recargar({ signal })}
+  toolbarActions={[
+    {
+      id: "exportar",
+      label: "Exportar",
+      items: [
+        { id: "pdf", label: "PDF", onAction: (ctx, { signal }) => api.exportar("pdf", ctx, signal) },
+        { sep: true },
+        { id: "xlsx", label: "Excel", onAction: (ctx, { signal }) => api.exportar("xlsx", ctx, signal) }
+      ]
+    },
+    { id: "baja", label: "Dar de baja", disabled: (ctx) => ctx.selectedIds.length === 0, onAction: abrirBaja }
+  ]}
+/>
+```
+
 **Seleccionar por condición.** Con `selectable`, `selectionPresets` suma junto al checkbox de la cabecera un menú
 de condiciones con nombre. Elegir una deja seleccionadas exactamente las filas que la cumplen entre las que la
 tabla recibe (con `pagination` o `manualFilter`, las de la página o el resultado visible) y conserva lo
@@ -796,9 +833,76 @@ ascendente/descendente y quitar orden (si es `sortable`), fijar a la izquierda o
 `pinnedColumns` controlado se entera igual. El menú se arma solo al abrirlo (nada por fila, sirve con
 `virtual`) y un click derecho que arrastra sigue moviendo el scroll sin abrir nada.
 
+El panel «Columnas» arma cada grupo (Mostrar · Fijar a la izquierda · Fijar a la derecha) con
+`KapiChecklist`: Shift + click marca o desmarca un tramo, y se maneja entero con el teclado. Con más de 6
+columnas suma un buscador común que filtra las tres listas a la vez.
+
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas
 scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora.
+
+## Lista tildable y selección por tramo
+
+`KapiChecklist` es una lista para marcar varias opciones, con buscador y selección por tramo. Sirve para
+filtros, columnas, permisos o áreas. Su estado sigue la convención de los controles de valor:
+`value` / `defaultValue` / `onChange(ids)`, y `onChange` emite los ids en el orden de `items`.
+
+```tsx
+<KapiChecklist label="Áreas" items={areas} value={elegidas} onChange={setElegidas} selectAll />
+```
+
+- **Mouse:** un click alterna. Shift + click le aplica a todo el tramo, desde la última opción alternada, el
+  estado nuevo de la que clickeaste.
+- **Teclado:** flechas, Home y End para moverse; Espacio o Enter alternan; Shift + Espacio marca el tramo;
+  Shift + flechas extienden la selección; Ctrl/Cmd + A marca o desmarca todo lo visible. Al tipear con la
+  lista enfocada, el texto va al buscador.
+- **Buscador:** aparece solo con más de 7 ítems (`searchable` lo fuerza o lo saca) y no distingue
+  mayúsculas ni acentos. Con `query` / `onQueryChange` se controla de afuera, así un buscador sirve para
+  varias listas (es lo que hace el panel «Columnas» de `KapiTable`).
+- Los ítems `disabled` se saltean con el teclado y los tramos no los tocan. «Marcar todo» y «Desmarcar
+  todo» (`selectAll`) actúan solo sobre lo visible.
+
+La selección por tramo está disponible aparte para cualquier lista: `useRangeSelect` guarda el ancla entre
+eventos, y la lógica pura (`toggleWithRange`, `extendRange`, `rangeBetween`) decide. La usan las filas de
+`KapiTable`, `KapiChecklist` y `KapiSelect multiple` (Shift + click sobre las opciones).
+
+```tsx
+const range = useRangeSelect<string>();
+<li onClick={(e) => setSel(range.toggle({ selected: sel, ids, target: id, shift: e.shiftKey }))} />;
+```
+
+## Botón flotante con panel propio
+
+`KapiFab` hace por defecto una acción (`onClick`) o un speed-dial (`actions`). Con `panel`, el botón abre al lado
+un panel con tu contenido, por ejemplo un buscador para simular los permisos de un usuario:
+
+```tsx
+<KapiFab
+  label="Simular permisos"
+  icon={<ShieldCheck />}
+  draggable
+  keepOpen
+  panelTitle="Simular permisos"
+  panel={({ close }) => (
+    <BuscadorDeUsuarios
+      onElegir={(u) => {
+        verComo(u);
+        close();
+      }}
+    />
+  )}
+/>
+```
+
+- **Accesibilidad:** el panel es un `role="dialog"` nombrado por `panelTitle`, que también le pone la X, o por
+  `label` si no hay título. Al abrir, el foco va a su primer control; Escape lo cierra y devuelve el foco al
+  botón.
+- **Cierre:** un click afuera lo cierra, salvo con `keepOpen` (útil para un panel de herramientas que se usa
+  junto a la pantalla).
+- **Posición:** abre hacia el centro de la ventana desde el rincón de `position`. Si el botón se arrastró, abre
+  hacia donde haya más lugar.
+- **Estado:** `open` / `defaultOpen` / `onOpenChange`, que valen también para el speed-dial. El ancho se ajusta
+  con `--kapi-fab-panel-w` (340px por defecto).
 
 ## Tarjetas radio y atajos de teclado
 

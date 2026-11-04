@@ -295,27 +295,8 @@ export const toggleAllIds = <K>(selected: ReadonlySet<K>, rowIds: ReadonlyArray<
   return next;
 };
 
-/**
- * Tramo inclusivo de `ids` entre `anchorId` y `targetId` (sin importar el orden).
- * Devuelve `[]` si alguno de los dos no está en `ids`.
- */
-export const rangeBetween = <K>(ids: ReadonlyArray<K>, anchorId: K, targetId: K): K[] => {
-  const a = ids.indexOf(anchorId);
-  const b = ids.indexOf(targetId);
-  if (a === -1 || b === -1) return [];
-  return ids.slice(Math.min(a, b), Math.max(a, b) + 1);
-};
-
-/** Suma (`select`) o quita el tramo `rangeIds` de la selección, sin mutar. Respeta los ids fuera del tramo. */
-export const applyRangeSelection = <K>(
-  selected: ReadonlySet<K>,
-  rangeIds: ReadonlyArray<K>,
-  select: boolean
-): Set<K> => {
-  const next = new Set(selected);
-  rangeIds.forEach((id) => (select ? next.add(id) : next.delete(id)));
-  return next;
-};
+// El tramo (Shift + click) vive en `hooks/rangeSelectLogic`, compartido con otras listas tildables.
+export { applyRangeSelection, rangeBetween } from "../../hooks/rangeSelectLogic";
 
 /**
  * Selection after picking a condition: inside `rowIds` (what the table knows) the selection becomes
@@ -400,6 +381,39 @@ export const setColumnPin = (
   if (side === "left") left.push(key);
   if (side === "right") right.push(key);
   return { left, right };
+};
+
+/**
+ * Deja fijadas en `side` exactamente las columnas `keys` (lo que devuelve la lista tildable de ese
+ * lado): las que siguen conservan su orden, las nuevas van al final y salen del otro lado.
+ */
+export const setSidePins = (
+  pinned: Readonly<KapiTableColumnPinning>,
+  side: KapiTableStickySide,
+  keys: readonly string[]
+): KapiTableColumnPinning => {
+  const other: KapiTableStickySide = side === "left" ? "right" : "left";
+  const wanted = new Set(keys);
+  const kept = pinned[side].filter((k) => wanted.has(k));
+  const added = keys.filter((k) => !pinned[side].includes(k));
+  const next = [...kept, ...added];
+  const rest = pinned[other].filter((k) => !wanted.has(k));
+  return side === "left" ? { left: next, right: rest } : { left: rest, right: next };
+};
+
+/**
+ * Lado y alto del panel "Columnas" según dónde está su botón: abajo si entra cómodo (360px), si no
+ * hacia el lado con más lugar; el alto se recorta a ese lugar (entre 220 y 560px).
+ */
+export const columnsPanelPlace = (
+  button: { top: number; bottom: number },
+  viewportHeight: number,
+  margin = 16
+): { up: boolean; maxHeight: number } => {
+  const below = viewportHeight - button.bottom - margin;
+  const above = button.top - margin;
+  const up = below < 360 && above > below;
+  return { up, maxHeight: Math.max(220, Math.min(up ? above : below, 560)) };
 };
 
 /* ---------- Menú del encabezado ---------- */

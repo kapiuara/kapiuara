@@ -1,0 +1,114 @@
+/* KapiChecklist · lista tildable con buscador. La caja de cada fila copia la del `.kapi-check`
+   (mismo tamaño, borde, radio y tilde) para que una lista y un checkbox suelto se vean iguales. */
+.kapi {
+  .kapi-checklist {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-2);
+    min-width: 0;
+  }
+  .kapi-checklist__label {
+    padding: var(--kapi-space-2) var(--kapi-space-3) 0;
+    font-size: var(--kapi-fs-2xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--kapi-muted);
+    user-select: none;
+  }
+  .kapi-checklist__bulk {
+    display: flex;
+    gap: var(--kapi-space-2);
+    padding: 0 var(--kapi-space-1);
+  }
+  .kapi-checklist__bulk button {
+    border: 0;
+    background: transparent;
+    padding: var(--kapi-space-1) var(--kapi-space-2);
+    border-radius: var(--kapi-radius-xs);
+    font: inherit;
+    font-size: var(--kapi-fs-sm);
+    font-weight: 700;
+    color: var(--kapi-primary-ink);
+    cursor: pointer;
+  }
+  .kapi-checklist__bulk button:hover:not(:disabled) {
+    background: var(--kapi-primary-soft);
+  }
+  .kapi-checklist__bulk button:disabled {
+    color: var(--kapi-muted-2);
+    cursor: default;
+  }
+  .kapi-checklist__list {
+    max-height: var(--kapi-checklist-max-h, 280px);
+    overflow-y: auto;
+    border-radius: var(--kapi-radius-sm);
+    outline: none;
+  }
+  .kapi-checklist__list:focus-visible {
+    box-shadow: var(--kapi-ring);
+  }
+  .kapi-checklist__option {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: var(--kapi-space-3) var(--kapi-space-4);
+    border-radius: var(--kapi-radius-sm);
+    font-weight: 700;
+    font-size: var(--kapi-fs-base);
+    color: var(--kapi-ink-2);
+    cursor: pointer;
+    user-select: none;
+  }
+  .kapi-checklist__option:hover {
+    background: var(--kapi-surface);
+  }
+  /* La activa (foco por teclado) se marca solo con la lista enfocada: con el mouse no queda un resto. */
+  .kapi-checklist__list:focus-visible .kapi-checklist__option.is-active {
+    outline: 2px solid var(--kapi-primary);
+    outline-offset: -2px;
+  }
+  .kapi-checklist__option.is-disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .kapi-checklist__box {
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 19px;
+    height: 19px;
+    border: 1.5px solid var(--kapi-border);
+    background: var(--kapi-card);
+    border-radius: var(--kapi-radius-check);
+    color: var(--kapi-primary-fg);
+    transition:
+      background var(--kapi-dur-fast),
+      border-color var(--kapi-dur-fast);
+  }
+  .kapi-checklist__option.is-on .kapi-checklist__box {
+    background: var(--kapi-primary);
+    border-color: var(--kapi-primary);
+  }
+  .kapi-checklist__text {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .kapi-checklist__name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .kapi-checklist__desc {
+    font-size: var(--kapi-fs-sm);
+    font-weight: 500;
+    color: var(--kapi-muted);
+  }
+  .kapi-checklist__empty:not(:empty) {
+    padding: var(--kapi-space-4);
+    font-size: var(--kapi-fs-sm);
+    color: var(--kapi-muted);
+    text-align: center;
+  }
+}
