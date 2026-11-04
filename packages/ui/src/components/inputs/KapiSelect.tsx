@@ -50,6 +50,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useRangeSelect } from "../../hooks/useRangeSelect";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
@@ -426,6 +427,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     []
   );
 
+  const optionRange = useRangeSelect<string>();
+
   // Si se deshabilita con el menú abierto, se cierra.
   useEffect(() => {
     if (disabled) {
@@ -503,10 +506,27 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     );
   };
 
-  const choose = (option: KapiSelectOption<T>) => {
+  /** Con `multiple`, Shift + click marca o desmarca el tramo desde la última opción alternada. */
+  const choose = (option: KapiSelectOption<T>, shift = false) => {
     if (option.disabled) return;
     if (isCreateRow(option)) {
       create(trimmed);
+      return;
+    }
+    if (multiple) {
+      const values = normalizeValue(current, true) as string[];
+      const options = flat.filter((o) => !isCreateRow(o));
+      const ids = options.map((o) => o.value);
+      const on = optionRange.toggle({
+        selected: new Set(values),
+        ids,
+        target: option.value,
+        shift,
+        isSelectable: (id) => options.some((o) => o.value === id && !o.disabled)
+      });
+      // El valor conserva el orden de selección: las que siguen quedan donde estaban, las nuevas al final.
+      commit([...values.filter((v) => on.has(v)), ...ids.filter((v) => on.has(v) && !values.includes(v))]);
+      afterPick(option.value);
       return;
     }
     const next = toggleValue(current, option.value, multiple);
@@ -723,7 +743,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         onMouseMove={() => {
           if (!option.disabled && !isActive) setActiveIndex(index);
         }}
-        onClick={() => choose(option)}
+        onClick={(event) => choose(option, event.shiftKey)}
       >
         <span className="kapisel__opt-body">
           {renderOption && option !== createRow ? renderOption(option) : option.label}

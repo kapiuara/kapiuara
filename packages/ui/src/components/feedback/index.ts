@@ -21,7 +21,13 @@ export type {
 export { KapiSkeleton } from "./KapiSkeleton";
 export type { KapiSkeletonProps } from "./KapiSkeleton";
 export { KapiFab, DEFAULT_FAB_LABELS } from "./KapiFab";
-export type { KapiFabAction, KapiFabLabels, KapiFabPlacement, KapiFabProps } from "./KapiFab";
+export type {
+  KapiFabAction,
+  KapiFabLabels,
+  KapiFabPanelApi,
+  KapiFabPlacement,
+  KapiFabProps
+} from "./KapiFab";
 export { KapiTour, useKapiTour } from "./KapiTour";
 export type { KapiTourLabels, KapiTourProps } from "./KapiTour";
 export { TOUR_STORAGE_KEY, tourStorageKey } from "./tourLogic";

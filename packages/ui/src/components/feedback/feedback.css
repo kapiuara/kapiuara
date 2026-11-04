@@ -73,6 +73,75 @@
   cursor: grabbing;
 }
 
+/* Panel propio del FAB (`panel`): flota junto al botón sin moverlo (absoluto respecto del contenedor),
+   hacia arriba o abajo y alineado al borde que indica la clase de lugar. */
+.kapi .kapi-fab-panel {
+  position: absolute;
+  width: var(--kapi-fab-panel-w, 340px);
+  max-width: calc(100vw - 32px);
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  background: var(--kapi-card);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-group);
+  box-shadow: var(--kapi-shadow-menu-lg);
+  outline: none;
+  animation: kapi-pop var(--kapi-dur-fast) ease-out;
+}
+.kapi .kapi-fab-panel--up-end {
+  bottom: calc(100% + 12px);
+  right: 0;
+  transform-origin: bottom right;
+}
+.kapi .kapi-fab-panel--up-start {
+  bottom: calc(100% + 12px);
+  left: 0;
+  transform-origin: bottom left;
+}
+.kapi .kapi-fab-panel--down-end {
+  top: calc(100% + 12px);
+  right: 0;
+  transform-origin: top right;
+}
+.kapi .kapi-fab-panel--down-start {
+  top: calc(100% + 12px);
+  left: 0;
+  transform-origin: top left;
+}
+.kapi .kapi-fab-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--kapi-space-4);
+  padding: var(--kapi-space-5) var(--kapi-space-5) var(--kapi-space-3) var(--kapi-space-7);
+  border-bottom: 1px solid var(--kapi-line);
+}
+.kapi .kapi-fab-panel__title {
+  font-weight: 800;
+  font-size: var(--kapi-fs-md);
+  color: var(--kapi-ink);
+}
+.kapi .kapi-fab-panel__close {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--kapi-radius-sm);
+  background: transparent;
+  color: var(--kapi-muted);
+  cursor: pointer;
+}
+.kapi .kapi-fab-panel__close:hover {
+  background: var(--kapi-surface);
+  color: var(--kapi-ink);
+}
+.kapi .kapi-fab-panel__body {
+  padding: var(--kapi-space-6) var(--kapi-space-7);
+  overflow-y: auto;
+}
+
 /* Speed-dial del FAB: crece desde el botón principal (origen según el rincón). */
 .kapi .kapi-fab-wrap--br .kapi-fab-actions {
   transform-origin: bottom right;

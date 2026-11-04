@@ -377,6 +377,23 @@
     right: 0;
     min-width: 190px;
   }
+  /* Panel "Columnas": buscador común + una lista tildable por grupo. Más alto que un menú porque
+     apila hasta tres listas; cada una scrollea sola para que el buscador quede siempre a la vista. */
+  .kapi-tabletools .kapi-tabletools__columns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 240px;
+    --kapi-checklist-max-h: 180px;
+  }
+  /* Columna flex con alto tope: sin esto el buscador se aplasta en vez de scrollear el panel. */
+  .kapi-tabletools__columns > * {
+    flex-shrink: 0;
+  }
+  .kapi-tabletools__columns .kapi-checklist + .kapi-checklist {
+    border-top: 1px solid var(--kapi-line);
+    padding-top: var(--kapi-space-2);
+  }
 }
 
 /* Handle de redimensionado: franja en el borde derecho del header */
@@ -551,7 +568,11 @@
        anclaría a un ancestro ajeno y quedaría flotando suelto. Vuelve al flujo, dentro de su celda
        (mismo problema y misma salida que `.kapi-cbcol--presets`). */
     .kapi-table2 tbody tr td.kapi-expandcol > .kapi-expandcol__btn {
-      position: static;
+      /* `relative` y no `static`: vuelve al flujo igual, pero sigue anclando su área táctil invisible
+         (`::before` de touch.css). Con `static` esa área se anclaba a un ancestro lejano y las de todas
+         las filas se apilaban encima de la barra de herramientas, tapando sus botones en pantallas táctiles. */
+      position: relative;
+      inset: auto;
       margin: 0;
     }
     .kapi-table2 tbody tr.kapi-subrow,

@@ -2,6 +2,64 @@
 
 ## No publicado
 
+### Corregido: en pantallas táctiles, la tabla en tarjetas tapaba los botones de su barra
+
+Con `mobileCards` y `renderSubComponent`, el área táctil invisible del botón de expandir se anclaba a un
+ancestro lejano. Las de todas las filas se apilaban encima de la barra de herramientas, así que un toque en
+«Exportar CSV», el filtro o cualquier otro botón de la barra expandía una fila. Además, el panel «Columnas»
+ahora abre hacia arriba cuando abajo no entra (en el celular el botón suele quedar al pie), y las filas de
+`KapiChecklist` y la X del panel de `KapiFab` tienen el alto táctil mínimo.
+
+### Agregado: `KapiFab` con panel propio
+
+`panel` hace que el botón flotante abra junto a él un panel con contenido propio (un buscador, un formulario
+corto). Si es una función, recibe `close`. Con `panelTitle` el panel tiene título y botón de cerrar.
+Accesibilidad y cierre:
+
+- es un `role="dialog"`: al abrir lleva el foco adentro, y Escape lo cierra y devuelve el foco al botón;
+- un click afuera lo cierra, salvo con `keepOpen`.
+
+Abre desde el rincón de `position`; si el botón se arrastró, abre hacia donde haya lugar. El estado es
+`open` / `defaultOpen` / `onOpenChange`, y vale también para el speed-dial. `DEFAULT_FAB_LABELS` suma `close`.
+
+### Agregado: barra de `KapiTable` con recargar y acciones async que reciben el contexto visible
+
+```tsx
+<KapiTable
+  onRefresh={(ctx, { signal }) => recargar(signal)}
+  toolbarActions={[
+    { id: "exportar", label: "Exportar", items: [{ id: "pdf", label: "PDF", onAction: exportarPdf }] }
+  ]}
+/>
+```
+
+`onRefresh` muestra «Recargar» en la barra y en el menú contextual de la tabla. `toolbarActions` suma botones
+o desplegables (con separadores y títulos), y `toolbar` acepta también una función. Las tres reciben
+`KapiTableContext`: columnas visibles en orden, ocultas, anchos, fijadas, orden, filtro, selección, filas
+filtradas y ordenadas, y paginación. Una acción que devuelve una promesa deja su botón ocupado (spinner,
+`aria-busy`, sin doble disparo) y recibe una señal que se aborta si la tabla se desmonta. El manejo quedó
+público como `useAsyncTasks`. Sin estas props la barra no cambia.
+
+### Agregado: `KapiChecklist` y selección por tramo reutilizable
+
+```tsx
+<KapiChecklist label="Áreas" items={areas} value={elegidas} onChange={setElegidas} selectAll />
+```
+
+Lista tildable con buscador (aparece sola con más de 7 ítems), Shift + click para marcar o desmarcar un
+tramo y teclado completo: flechas, Espacio, Shift + flechas y Ctrl + A. La selección por tramo quedó como
+pieza pública (`useRangeSelect` + `toggleWithRange`, `extendRange`, `rangeBetween`, `applyRangeSelection`) y
+la comparten las filas de `KapiTable`, `KapiChecklist` y `KapiSelect multiple`, que ahora también acepta
+Shift + click.
+
+### Cambiado: el menú «Columnas» de `KapiTable` es un panel con listas tildables
+
+Cada grupo (Mostrar · Fijar a la izquierda · Fijar a la derecha) es un `KapiChecklist`. Suma Shift + click,
+navegación con flechas (antes solo respondía a Escape) y, con más de 6 columnas, un buscador común a las
+tres listas. Al cerrarlo con Escape el foco vuelve al botón. Ahora es un `role="dialog"` con listas
+`role="listbox"`, en lugar de un `role="menu"` con `menuitemcheckbox`: los tests que buscaban esos roles
+tienen que actualizarse. Los callbacks (`onColumnVisibilityChange`, `onPinnedColumnsChange`) no cambian.
+
 ### Agregado: el usuario fija columnas de `KapiTable` a la izquierda o a la derecha
 
 ```tsx
