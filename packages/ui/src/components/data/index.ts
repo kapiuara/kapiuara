@@ -71,6 +71,7 @@ export {
   pinColumns,
   stickyKeysOf,
   setColumnPin,
+  setSidePins,
   headerMenuActions,
   clampColumnWidth,
   effectiveColumnWidth,

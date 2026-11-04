@@ -142,6 +142,30 @@ describe("KapiSelect: props renombradas (efecto observable)", () => {
     expect(onChange.mock.calls.every(([v]) => Array.isArray(v))).toBe(true);
   });
 
+  it("multiple: Shift + click marca el tramo desde la última alternada y con otro Shift + click lo desmarca", async () => {
+    const onChange = vi.fn();
+    const four = [...options, { value: "d", label: "Delta" }];
+    const { user } = renderKapi(
+      <KapiSelect
+        aria-label="Letras"
+        multiple
+        searchable={false}
+        options={four}
+        defaultValue={["d"]}
+        onChange={onChange}
+      />
+    );
+    await user.click(screen.getByRole("combobox", { name: "Letras" }));
+    await user.click(screen.getByRole("option", { name: "Alfa" }));
+    expect(onChange).toHaveBeenLastCalledWith(["d", "a"]);
+    await user.keyboard("{Shift>}");
+    await user.click(screen.getByRole("option", { name: "Gamma" }));
+    expect(onChange).toHaveBeenLastCalledWith(["d", "a", "b", "c"]);
+    await user.click(screen.getByRole("option", { name: "Beta" }));
+    await user.keyboard("{/Shift}");
+    expect(onChange).toHaveBeenLastCalledWith(["d", "c"]);
+  });
+
   it("clearable: muestra el botón de limpiar sólo con valor; sin clearable no hay", async () => {
     const onChange = vi.fn();
     const { user, unmount } = renderKapi(

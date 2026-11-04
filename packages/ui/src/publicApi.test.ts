@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (121)
+  // Componentes, contextos y constantes con prefijo Kapi (122)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -45,6 +45,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiChatList",
   "KapiChatThread",
   "KapiCheckCard",
+  "KapiChecklist",
   "KapiCheckbox",
   "KapiCluster",
   "KapiCollapsiblePanel",
@@ -144,11 +145,12 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (26)
+  // Hooks (27)
   "useDragScroll",
   "useGlobalRightClick",
   "useGrowOrigin",
   "useHotkey",
+  "useRangeSelect",
   "useKapiField",
   "useKapiInputGroup",
   "useKapiLocale",
@@ -172,7 +174,7 @@ const PUBLIC_RUNTIME_API = [
   "useUnsavedGuard",
   "useWheelZoom",
 
-  // Textos y valores por defecto (61)
+  // Textos y valores por defecto (62)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -219,6 +221,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_SCROLL_EDGE_TOLERANCE",
   "DEFAULT_SEARCH_CHIP_LABELS",
   "DEFAULT_SELECT_LABELS",
+  "DEFAULT_CHECKLIST_LABELS",
   "DEFAULT_SHAPE_SHEET_LABELS",
   "DEFAULT_SPARKLINE_LABELS",
   "DEFAULT_SPLIT_MODAL_LABELS",
@@ -235,7 +238,8 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_UNSAVED_GUARD_LABELS",
   "DEFAULT_WIZARD_LABELS",
 
-  // Constantes (16)
+  // Constantes (17)
+  "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
   "FONTS",
@@ -260,7 +264,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (200)
+  // Helpers y lógica pura (210)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -455,6 +459,16 @@ const PUBLIC_RUNTIME_API = [
   "toggleColumnVisibility",
   "toggleOpenId",
   "headerMenuActions",
+  "applyRangeSelection",
+  "extendRange",
+  "rangeBetween",
+  "toggleWithRange",
+  "checklistBulkState",
+  "checklistItemText",
+  "filterChecklistItems",
+  "orderedChecklistValue",
+  "setChecklistItems",
+  "setSidePins",
   "setColumnPin",
   "tourStorageKey",
   "typingText",
@@ -518,7 +532,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (389)
+  // Tipos y componentes con prefijo Kapi (395)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -587,6 +601,12 @@ const PUBLIC_TYPE_NAMES = [
   "KapiChatThreadLabels",
   "KapiChatThreadProps",
   "KapiCheckCardProps",
+  "KapiChecklistItem",
+  "KapiChecklistLabels",
+  "KapiChecklistProps",
+  "KapiRangeExtendInput",
+  "KapiRangeToggleInput",
+  "KapiRangeToggleResult",
   "KapiCheckboxProps",
   "KapiClusterAlign",
   "KapiClusterJustify",
@@ -909,10 +929,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiWizardProps",
   "KapiWizardStep",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (12)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (13)
   "UseDragScrollOptions",
   "UseGlobalRightClickOptions",
   "UseHotkeyOptions",
+  "UseRangeSelectResult",
   "UsePlacementOptions",
   "UsePlacementResult",
   "UseRecentOptions",

@@ -377,6 +377,24 @@
     right: 0;
     min-width: 190px;
   }
+  /* Panel "Columnas": buscador común + una lista tildable por grupo. Más alto que un menú porque
+     apila hasta tres listas; cada una scrollea sola para que el buscador quede siempre a la vista. */
+  .kapi-tabletools .kapi-tabletools__columns {
+    display: flex;
+    flex-direction: column;
+    gap: var(--kapi-space-3);
+    min-width: 240px;
+    max-height: 560px;
+    --kapi-checklist-max-h: 180px;
+  }
+  /* Columna flex con alto tope: sin esto el buscador se aplasta en vez de scrollear el panel. */
+  .kapi-tabletools__columns > * {
+    flex-shrink: 0;
+  }
+  .kapi-tabletools__columns .kapi-checklist + .kapi-checklist {
+    border-top: 1px solid var(--kapi-line);
+    padding-top: var(--kapi-space-2);
+  }
 }
 
 /* Handle de redimensionado: franja en el borde derecho del header */

@@ -796,9 +796,43 @@ ascendente/descendente y quitar orden (si es `sortable`), fijar a la izquierda o
 `pinnedColumns` controlado se entera igual. El menú se arma solo al abrirlo (nada por fila, sirve con
 `virtual`) y un click derecho que arrastra sigue moviendo el scroll sin abrir nada.
 
+El panel «Columnas» arma cada grupo (Mostrar · Fijar a la izquierda · Fijar a la derecha) con
+`KapiChecklist`: Shift + click marca o desmarca un tramo, y se maneja entero con el teclado. Con más de 6
+columnas suma un buscador común que filtra las tres listas a la vez.
+
 Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del alto de su padre (que tiene que
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas
 scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora.
+
+## Lista tildable y selección por tramo
+
+`KapiChecklist` es una lista para marcar varias opciones, con buscador y selección por tramo. Sirve para
+filtros, columnas, permisos o áreas. Su estado sigue la convención de los controles de valor:
+`value` / `defaultValue` / `onChange(ids)`, y `onChange` emite los ids en el orden de `items`.
+
+```tsx
+<KapiChecklist label="Áreas" items={areas} value={elegidas} onChange={setElegidas} selectAll />
+```
+
+- **Mouse:** un click alterna. Shift + click le aplica a todo el tramo, desde la última opción alternada, el
+  estado nuevo de la que clickeaste.
+- **Teclado:** flechas, Home y End para moverse; Espacio o Enter alternan; Shift + Espacio marca el tramo;
+  Shift + flechas extienden la selección; Ctrl/Cmd + A marca o desmarca todo lo visible. Al tipear con la
+  lista enfocada, el texto va al buscador.
+- **Buscador:** aparece solo con más de 7 ítems (`searchable` lo fuerza o lo saca) y no distingue
+  mayúsculas ni acentos. Con `query` / `onQueryChange` se controla de afuera, así un buscador sirve para
+  varias listas (es lo que hace el panel «Columnas» de `KapiTable`).
+- Los ítems `disabled` se saltean con el teclado y los tramos no los tocan. «Marcar todo» y «Desmarcar
+  todo» (`selectAll`) actúan solo sobre lo visible.
+
+La selección por tramo está disponible aparte para cualquier lista: `useRangeSelect` guarda el ancla entre
+eventos, y la lógica pura (`toggleWithRange`, `extendRange`, `rangeBetween`) decide. La usan las filas de
+`KapiTable`, `KapiChecklist` y `KapiSelect multiple` (Shift + click sobre las opciones).
+
+```tsx
+const range = useRangeSelect<string>();
+<li onClick={(e) => setSel(range.toggle({ selected: sel, ids, target: id, shift: e.shiftKey }))} />;
+```
 
 ## Tarjetas radio y atajos de teclado
 

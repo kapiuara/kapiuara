@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import { KapiCheckbox } from "../../src/components/inputs/KapiCheckbox";
 import { KapiCheckCard } from "../../src/components/inputs/KapiCheckCard";
+import { KapiChecklist } from "../../src/components/inputs/KapiChecklist";
 import { KapiCalendar } from "../../src/components/inputs/KapiCalendar";
 import { KapiDatePicker } from "../../src/components/inputs/KapiDatePicker";
 import { KapiDateRangePicker, type KapiDateRange } from "../../src/components/inputs/KapiDateRangePicker";
@@ -98,6 +99,18 @@ const PLANES = [
   { id: "anual", nombre: "Pago anual", sub: "Un solo pago con 10% de descuento" }
 ];
 
+const AREAS = [
+  { id: "rrhh", label: "Recursos Humanos" },
+  { id: "liq", label: "Liquidación de haberes" },
+  { id: "leg", label: "Legajos" },
+  { id: "lic", label: "Licencias", description: "Incluye licencias por convenio" },
+  { id: "asi", label: "Asistencia" },
+  { id: "cap", label: "Capacitación" },
+  { id: "arch", label: "Archivo histórico", disabled: true },
+  { id: "mesa", label: "Mesa de entradas" },
+  { id: "comp", label: "Compras" }
+];
+
 const BOX_OPTS = [
   { id: "mat", nombre: "Inscripción a materias", sub: "Primer cuatrimestre" },
   { id: "exa", nombre: "Inscripción a evaluaciones", sub: "Evaluación de diciembre" },
@@ -155,6 +168,7 @@ export const InputsDemo = () => {
   const [radio, setRadio] = useState<"participante" | "agente">("participante");
   const [notif, setNotif] = useState(true);
   const [box, setBox] = useState<string[]>(["mat"]);
+  const [areas, setAreas] = useState<string[]>(["leg", "lic"]);
   const [plan, setPlan] = useState("mensual");
   const atajoRef = useRef<HTMLInputElement>(null);
   // La app registra la tecla; KapiInput solo la muestra (`shortcut`) y la anuncia (aria-keyshortcuts).
@@ -594,6 +608,16 @@ export const InputsDemo = () => {
                 />
               ))}
             </div>
+          </DemoCard>
+
+          <DemoCard title="Lista tildable">
+            <div className="kapi-gal__sub">
+              Buscador con más de 7 ítems · Shift + click marca un tramo · flechas, Espacio y Ctrl + A
+            </div>
+            <KapiChecklist label="Áreas" items={AREAS} value={areas} onChange={setAreas} selectAll />
+            <span className="kapi-muted">
+              {areas.length} {areas.length === 1 ? "área elegida" : "áreas elegidas"}
+            </span>
           </DemoCard>
 
           <DemoCard title="Segmentado">

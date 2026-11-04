@@ -16,6 +16,7 @@ import {
   rowMatchesFilter,
   CHECKBOX_COL_WIDTH,
   rangeBetween,
+  setSidePins,
   compareSortValues,
   computePagination,
   computeStickyOffsets,
@@ -789,5 +790,21 @@ describe("headerMenuActions", () => {
       [["sort-asc", "sort-desc"], ["pin-left", "pin-right"], ["hide"]]
     );
     expect(headerMenuActions({ key: "a" }, base)).toEqual([]);
+  });
+});
+
+describe("setSidePins", () => {
+  const pinned = { left: ["exp", "nom"], right: ["est"] };
+  it("conserva el orden de las que quedan y suma las nuevas al final", () => {
+    expect(setSidePins(pinned, "left", ["nom", "cre", "exp"])).toEqual({
+      left: ["exp", "nom", "cre"],
+      right: ["est"]
+    });
+  });
+  it("quita las desmarcadas", () => {
+    expect(setSidePins(pinned, "left", ["nom"])).toEqual({ left: ["nom"], right: ["est"] });
+  });
+  it("una columna marcada en un lado sale del otro", () => {
+    expect(setSidePins(pinned, "right", ["est", "exp"])).toEqual({ left: ["nom"], right: ["est", "exp"] });
   });
 });

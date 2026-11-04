@@ -2,6 +2,26 @@
 
 ## No publicado
 
+### Agregado: `KapiChecklist` y selección por tramo reutilizable
+
+```tsx
+<KapiChecklist label="Áreas" items={areas} value={elegidas} onChange={setElegidas} selectAll />
+```
+
+Lista tildable con buscador (aparece sola con más de 7 ítems), Shift + click para marcar o desmarcar un
+tramo y teclado completo: flechas, Espacio, Shift + flechas y Ctrl + A. La selección por tramo quedó como
+pieza pública (`useRangeSelect` + `toggleWithRange`, `extendRange`, `rangeBetween`, `applyRangeSelection`) y
+la comparten las filas de `KapiTable`, `KapiChecklist` y `KapiSelect multiple`, que ahora también acepta
+Shift + click.
+
+### Cambiado: el menú «Columnas» de `KapiTable` es un panel con listas tildables
+
+Cada grupo (Mostrar · Fijar a la izquierda · Fijar a la derecha) es un `KapiChecklist`. Suma Shift + click,
+navegación con flechas (antes solo respondía a Escape) y, con más de 6 columnas, un buscador común a las
+tres listas. Al cerrarlo con Escape el foco vuelve al botón. Ahora es un `role="dialog"` con listas
+`role="listbox"`, en lugar de un `role="menu"` con `menuitemcheckbox`: los tests que buscaban esos roles
+tienen que actualizarse. Los callbacks (`onColumnVisibilityChange`, `onPinnedColumnsChange`) no cambian.
+
 ### Agregado: el usuario fija columnas de `KapiTable` a la izquierda o a la derecha
 
 ```tsx
