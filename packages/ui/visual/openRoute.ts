@@ -27,6 +27,8 @@ export const openRoute = async (page: Page, { group, section }: CatalogRoute, th
   await page.goto(`/#/${group}/${section}`, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".kapi")).toHaveAttribute("data-theme", theme);
   await page.locator("main.kapi-content").waitFor();
+  // Las vistas del catálogo son chunks diferidos: se captura recién cuando terminó de cargar la vista.
+  await expect(page.locator("[data-demo-loading]")).toHaveCount(0);
   const ready = READY_TEXT[`${group}/${section}`];
   if (ready) await page.locator("main.kapi-content").getByText(ready).first().waitFor();
   // Fuentes listas y dos frames: los indicadores deslizantes se re-miden solos al cargar la fuente.
