@@ -99,8 +99,8 @@ describe("renderTokensTs", () => {
 
   it("escapes a value that contains a double quote", () => {
     const css =
-      '.kapi { --kapi-font: "Nunito Variable", sans-serif; }\n.kapi[data-theme="dark"] { --kapi-font: "Other", serif; }';
-    expect(renderTokensTs(parseTokensCss(css))).toContain('"--kapi-font": "\\"Nunito Variable\\", sans-serif"');
+      '.kapi { --kapi-font: "Roboto Variable", sans-serif; }\n.kapi[data-theme="dark"] { --kapi-font: "Other", serif; }';
+    expect(renderTokensTs(parseTokensCss(css))).toContain('"--kapi-font": "\\"Roboto Variable\\", sans-serif"');
   });
 
   it("refuses a dark override of a token the light block never defines", () => {

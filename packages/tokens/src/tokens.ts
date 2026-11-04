@@ -303,7 +303,7 @@ export const tokens: Readonly<Record<KapiTokenName, string>> = {
   "--kapi-scroll-fade": "32px",
   "--kapi-mask-opaque": "#000",
   /** Fuente como token (la @font-face la trae fonts.css). */
-  "--kapi-font": '"Nunito Variable", "Nunito", system-ui, sans-serif',
+  "--kapi-font": '"Roboto Variable", "Roboto", system-ui, sans-serif',
   /** código y teclas */
   "--kapi-font-mono": "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
   /** botón activo de un toggle (persp, topnav) */

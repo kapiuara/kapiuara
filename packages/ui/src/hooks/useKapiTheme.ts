@@ -34,7 +34,8 @@ export type KapiTheme = "light" | "dark";
 export type KapiThemePreference = KapiTheme | "system";
 /** Media query del modo oscuro del SO. */
 export const DARK_SCHEME_QUERY = "(prefers-color-scheme: dark)";
-export type KapiFontKey = "nunito" | "roboto" | "system";
+/** Fuente de la UI: Roboto (la de la librería) o la del sistema (si la app no carga ninguna). */
+export type KapiFontKey = "roboto" | "system";
 /** Movimiento: `auto` sigue al SO (prefers-reduced-motion); `reduced` lo apaga siempre. */
 export type KapiMotion = "auto" | "reduced";
 
@@ -67,8 +68,7 @@ export const MOTION_KEY = themeStorageKeys().motion;
 
 /** Fuentes disponibles. Cambiar la familia es setear el token --kapi-font. */
 export const FONTS: Record<KapiFontKey, string> = {
-  nunito: "'Nunito Variable', 'Nunito', system-ui, sans-serif",
-  roboto: "'Roboto', system-ui, sans-serif",
+  roboto: "'Roboto Variable', 'Roboto', system-ui, sans-serif",
   system: "system-ui, -apple-system, 'Segoe UI', sans-serif"
 };
 
@@ -160,7 +160,7 @@ export const readThemePreference = (namespace?: string): KapiThemePreference => 
 /** Alternar desde el tema que se ve: queda el opuesto, explícito. */
 export const toggledPreference = (shown: KapiTheme): KapiTheme => (shown === "dark" ? "light" : "dark");
 
-export const isFontKey = (v: string): v is KapiFontKey => v in FONTS;
+export const isFontKey = (v: string): v is KapiFontKey => Object.hasOwn(FONTS, v);
 export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "reduced";
 
 /**
@@ -188,7 +188,7 @@ export const themeRootStyle = (
   const rawPrimary = colors.primary && !parseColor(colors.primary) ? colors.primary : undefined;
   if (rawPrimary) delete colors.primary;
   return {
-    "--kapi-font": FONTS[state.font] ?? FONTS.nunito,
+    "--kapi-font": FONTS[state.font] ?? FONTS.roboto,
     ...deriveTheme({ base: state.theme ?? "light", colors, radii: mergeThemeRadii(state.radii) }),
     ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {})
   } as CSSProperties;
@@ -200,7 +200,7 @@ export const KapiThemeContext = createContext<KapiThemeState>({
   accent: "",
   customTheme: NO_THEME_COLORS,
   radii: NO_THEME_RADII,
-  font: "nunito",
+  font: "roboto",
   fontChosen: false,
   motion: "auto",
   setTheme: () => {},
@@ -241,8 +241,8 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
     isFontKey(readThemeValue(namespace, "font", ""))
   );
   const [font, setFontState] = useState<KapiFontKey>(() => {
-    const v = readThemeValue(namespace, "font", "nunito");
-    return isFontKey(v) ? v : "nunito";
+    const v = readThemeValue(namespace, "font", "roboto");
+    return isFontKey(v) ? v : "roboto";
   });
   const [motion, setMotionState] = useState<KapiMotion>(() => {
     const v = readThemeValue(namespace, "motion", "auto");
@@ -258,8 +258,8 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
     setAccentState(readThemeValue(namespace, "accent", ""));
     setCustomThemeState(parseStoredThemeColors(readThemeValue(namespace, "customTheme", "")));
     setRadiiState(parseStoredThemeRadii(readThemeValue(namespace, "radii", "")));
-    const f = readThemeValue(namespace, "font", "nunito");
-    setFontState(isFontKey(f) ? f : "nunito");
+    const f = readThemeValue(namespace, "font", "roboto");
+    setFontState(isFontKey(f) ? f : "roboto");
     setFontChosen(isFontKey(readThemeValue(namespace, "font", "")));
     const m = readThemeValue(namespace, "motion", "auto");
     setMotionState(isMotion(m) ? m : "auto");

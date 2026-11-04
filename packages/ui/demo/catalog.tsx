@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { lazy, type ComponentType, type ReactNode } from "react";
 import {
   AppWindow,
   MessageCircle,
@@ -11,68 +11,82 @@ import {
   LayoutList,
   Wrench
 } from "lucide-react";
-import { ButtonsDemo } from "./views/ButtonsDemo";
-import { PropsReference } from "./views/PropsReference";
-import { Playground } from "./views/Playground";
-import { ContextMenuDemo } from "./views/ContextMenuDemo";
-import { LayoutDemo } from "./views/LayoutDemo";
-import { InputsDemo } from "./views/InputsDemo";
-import { InputGroupDemo } from "./views/InputGroupDemo";
-import { DialogsDemo } from "./views/DialogsDemo";
-import { SplitModalDemo } from "./views/SplitModalDemo";
-import { PopoversDemo } from "./views/PopoversDemo";
-import { ToastsAlertsDemo, SkeletonDemo, CountdownDemo, FabDemo, TourDemo } from "./views/FeedbackDemo";
-import { ChartsDemo } from "./views/ChartsDemo";
-import { HeatmapDemo } from "./views/HeatmapDemo";
-import { PartsDemo } from "./views/PartsDemo";
-import { EventCalendarDemo } from "./views/EventCalendarDemo";
-import { LineChartDemo } from "./views/LineChartDemo";
-import { DataDemo } from "./views/DataDemo";
-import { PersonasCardDemo } from "./views/PersonasCardDemo";
-import { NavigationDemo } from "./views/NavigationDemo";
-import { StepsDemo } from "./views/StepsDemo";
-import { ConfigDemo } from "./views/ConfigDemo";
-import { TypographyDemo } from "./views/TypographyDemo";
-import { TabsBreadcrumbDemo } from "./views/TabsBreadcrumbDemo";
-import { ProgressDemo } from "./views/ProgressDemo";
-import { CardDemo } from "./views/CardDemo";
-import { DisplayDemo, FilesCommentsDemo } from "./views/DisplayDemo";
-import { PaginationDemo } from "./views/PaginationDemo";
-import { AccordionDemo } from "./views/AccordionDemo";
-import { TreeDemo } from "./views/TreeDemo";
-import { EmptyDemo } from "./views/EmptyDemo";
-import { OfflineDemo } from "./views/OfflineDemo";
-import { DescriptionTagDemo } from "./views/DescriptionTagDemo";
-import { DividerDemo } from "./views/DividerDemo";
-import { MasonryDemo } from "./views/MasonryDemo";
-import { ScrollAreaDemo } from "./views/ScrollAreaDemo";
-import { AccountMenuDemo } from "./views/AccountMenuDemo";
-import { ExternalNavDemo } from "./views/ExternalNavDemo";
-import { HooksDemo } from "./views/HooksDemo";
-import { AutocompleteDemo } from "./views/AutocompleteDemo";
-import { TagInputDemo } from "./views/TagInputDemo";
-import { FacetedSearchDemo } from "./views/FacetedSearchDemo";
-import { CanvasFormDemo } from "./views/CanvasFormDemo";
-import { LayoutPrimitivesDemo } from "./views/LayoutPrimitivesDemo";
-import { CommandPaletteDemo } from "./views/CommandPaletteDemo";
-import { TableToolsDemo } from "./views/TableToolsDemo";
-import { TableSelectionDemo } from "./views/TableSelectionDemo";
-import { TableBulkDemo } from "./views/TableBulkDemo";
-import { TableFillDemo } from "./views/TableFillDemo";
-import { RecentDemo } from "./views/RecentDemo";
-import { OffcanvasResizeDemo } from "./views/OffcanvasResizeDemo";
-import { GrowDemo } from "./views/GrowDemo";
-import { AnnotationDemo } from "./views/AnnotationDemo";
-import { NavBadgeDemo } from "./views/NavBadgeDemo";
-import { ResponsiveDemo } from "./views/ResponsiveDemo";
-import { CollapsingHeaderDemo } from "./views/CollapsingHeaderDemo";
-import { RightPanelDemo } from "./views/RightPanelDemo";
-import { PanelGroupDemo } from "./views/PanelGroupDemo";
-import { ChatBubbleDemo } from "./views/ChatBubbleDemo";
-import { ChatThreadDemo } from "./views/ChatThreadDemo";
-import { ChatComposerDemo } from "./views/ChatComposerDemo";
-import { ChatListDemo } from "./views/ChatListDemo";
-import { ChatTypingDemo } from "./views/ChatTypingDemo";
+
+/**
+ * Cada vista es un chunk aparte: se baja al entrar a su sección, no al abrir la demo. App.tsx envuelve
+ * la sección en un `Suspense` con el aviso de carga (`data-demo-loading`), que la regresión visual
+ * espera que desaparezca antes de capturar.
+ */
+const view = <K extends string>(load: () => Promise<{ [P in K]: ComponentType }>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })));
+
+const ButtonsDemo = view(() => import("./views/ButtonsDemo"), "ButtonsDemo");
+const PropsReferenceDemo = view(() => import("./views/PropsReferenceDemo"), "PropsReferenceDemo");
+const PlaygroundDemo = view(() => import("./views/PlaygroundDemo"), "PlaygroundDemo");
+const ContextMenuDemo = view(() => import("./views/ContextMenuDemo"), "ContextMenuDemo");
+const LayoutDemo = view(() => import("./views/LayoutDemo"), "LayoutDemo");
+const InputsDemo = view(() => import("./views/InputsDemo"), "InputsDemo");
+const InputGroupDemo = view(() => import("./views/InputGroupDemo"), "InputGroupDemo");
+const DialogsDemo = view(() => import("./views/DialogsDemo"), "DialogsDemo");
+const SplitModalDemo = view(() => import("./views/SplitModalDemo"), "SplitModalDemo");
+const PopoversDemo = view(() => import("./views/PopoversDemo"), "PopoversDemo");
+const ToastsAlertsDemo = view(() => import("./views/FeedbackDemo"), "ToastsAlertsDemo");
+const SkeletonDemo = view(() => import("./views/FeedbackDemo"), "SkeletonDemo");
+const CountdownDemo = view(() => import("./views/FeedbackDemo"), "CountdownDemo");
+const FabDemo = view(() => import("./views/FeedbackDemo"), "FabDemo");
+const TourDemo = view(() => import("./views/FeedbackDemo"), "TourDemo");
+const ChartsDemo = view(() => import("./views/ChartsDemo"), "ChartsDemo");
+const HeatmapDemo = view(() => import("./views/HeatmapDemo"), "HeatmapDemo");
+const PartsDemo = view(() => import("./views/PartsDemo"), "PartsDemo");
+const EventCalendarDemo = view(() => import("./views/EventCalendarDemo"), "EventCalendarDemo");
+const LineChartDemo = view(() => import("./views/LineChartDemo"), "LineChartDemo");
+const DataDemo = view(() => import("./views/DataDemo"), "DataDemo");
+const PersonasCardDemo = view(() => import("./views/PersonasCardDemo"), "PersonasCardDemo");
+const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationDemo");
+const StepsDemo = view(() => import("./views/StepsDemo"), "StepsDemo");
+const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
+const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
+const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
+const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
+const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
+const DisplayDemo = view(() => import("./views/DisplayDemo"), "DisplayDemo");
+const FilesCommentsDemo = view(() => import("./views/DisplayDemo"), "FilesCommentsDemo");
+const PaginationDemo = view(() => import("./views/PaginationDemo"), "PaginationDemo");
+const AccordionDemo = view(() => import("./views/AccordionDemo"), "AccordionDemo");
+const TreeDemo = view(() => import("./views/TreeDemo"), "TreeDemo");
+const EmptyDemo = view(() => import("./views/EmptyDemo"), "EmptyDemo");
+const OfflineDemo = view(() => import("./views/OfflineDemo"), "OfflineDemo");
+const DescriptionTagDemo = view(() => import("./views/DescriptionTagDemo"), "DescriptionTagDemo");
+const DividerDemo = view(() => import("./views/DividerDemo"), "DividerDemo");
+const MasonryDemo = view(() => import("./views/MasonryDemo"), "MasonryDemo");
+const ScrollAreaDemo = view(() => import("./views/ScrollAreaDemo"), "ScrollAreaDemo");
+const AccountMenuDemo = view(() => import("./views/AccountMenuDemo"), "AccountMenuDemo");
+const ExternalNavDemo = view(() => import("./views/ExternalNavDemo"), "ExternalNavDemo");
+const HooksDemo = view(() => import("./views/HooksDemo"), "HooksDemo");
+const AutocompleteDemo = view(() => import("./views/AutocompleteDemo"), "AutocompleteDemo");
+const TagInputDemo = view(() => import("./views/TagInputDemo"), "TagInputDemo");
+const FacetedSearchDemo = view(() => import("./views/FacetedSearchDemo"), "FacetedSearchDemo");
+const CanvasFormDemo = view(() => import("./views/CanvasFormDemo"), "CanvasFormDemo");
+const LayoutPrimitivesDemo = view(() => import("./views/LayoutPrimitivesDemo"), "LayoutPrimitivesDemo");
+const CommandPaletteDemo = view(() => import("./views/CommandPaletteDemo"), "CommandPaletteDemo");
+const TableToolsDemo = view(() => import("./views/TableToolsDemo"), "TableToolsDemo");
+const TableSelectionDemo = view(() => import("./views/TableSelectionDemo"), "TableSelectionDemo");
+const TableBulkDemo = view(() => import("./views/TableBulkDemo"), "TableBulkDemo");
+const TableFillDemo = view(() => import("./views/TableFillDemo"), "TableFillDemo");
+const RecentDemo = view(() => import("./views/RecentDemo"), "RecentDemo");
+const OffcanvasResizeDemo = view(() => import("./views/OffcanvasResizeDemo"), "OffcanvasResizeDemo");
+const GrowDemo = view(() => import("./views/GrowDemo"), "GrowDemo");
+const AnnotationDemo = view(() => import("./views/AnnotationDemo"), "AnnotationDemo");
+const NavBadgeDemo = view(() => import("./views/NavBadgeDemo"), "NavBadgeDemo");
+const ResponsiveDemo = view(() => import("./views/ResponsiveDemo"), "ResponsiveDemo");
+const CollapsingHeaderDemo = view(() => import("./views/CollapsingHeaderDemo"), "CollapsingHeaderDemo");
+const RightPanelDemo = view(() => import("./views/RightPanelDemo"), "RightPanelDemo");
+const PanelGroupDemo = view(() => import("./views/PanelGroupDemo"), "PanelGroupDemo");
+const ChatBubbleDemo = view(() => import("./views/ChatBubbleDemo"), "ChatBubbleDemo");
+const ChatThreadDemo = view(() => import("./views/ChatThreadDemo"), "ChatThreadDemo");
+const ChatComposerDemo = view(() => import("./views/ChatComposerDemo"), "ChatComposerDemo");
+const ChatListDemo = view(() => import("./views/ChatListDemo"), "ChatListDemo");
+const ChatTypingDemo = view(() => import("./views/ChatTypingDemo"), "ChatTypingDemo");
 
 export type CatalogSection = { id: string; label: string; render?: () => ReactNode };
 /** `screens`: el grupo son pantallas completas (con su propio panel de contexto), no un catálogo de componentes. */
@@ -98,8 +112,8 @@ export const CATALOG: CatalogGroup[] = [
     icon: <Type {...ICON} />,
     sections: [
       { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
-      { id: "playground", label: "Playground", render: () => <Playground /> },
-      { id: "props", label: "Referencia de props", render: () => <PropsReference /> }
+      { id: "playground", label: "Playground", render: () => <PlaygroundDemo /> },
+      { id: "props", label: "Referencia de props", render: () => <PropsReferenceDemo /> }
     ]
   },
   {

@@ -43,19 +43,19 @@
     "check": "pnpm --filter @kapiuara/tokens build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
   },
   "peerDependencies": {
-    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/roboto": "^5.3.0",
     "lucide-react": "^1.57.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
-    "@fontsource-variable/nunito": {
+    "@fontsource-variable/roboto": {
       "optional": true
     }
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "@fontsource-variable/nunito": "^5.3.0",
+    "@fontsource-variable/roboto": "^5.3.0",
     "@kapiuara/tokens": "workspace:*",
     "@playwright/test": "1.63.0",
     "@testing-library/dom": "10.4.2",

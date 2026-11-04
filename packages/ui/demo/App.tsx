@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
 import { RotateCcw } from "lucide-react";
 import {
   KapiAccountMenu,
@@ -15,9 +15,10 @@ import {
   type KapiMenuItem
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
+import "./viewStyles";
 import { ScreenPicker } from "./ScreenPicker";
 import { useHashRoute } from "./useHashRoute";
-import { SCREEN_GROUP, renderScreen } from "./views/screens";
+import { SCREEN_GROUP } from "./views/screens/screenCtx";
 import { useTramitesAvisos } from "./views/screens/tramites/avisos";
 
 const DEMO_USER = {
@@ -26,6 +27,35 @@ const DEMO_USER = {
   role: "Administrador",
   initials: "NA"
 };
+
+type ScreensModule = typeof import("./views/screens");
+let screensLoad: Promise<ScreensModule> | null = null;
+
+/**
+ * Las pantallas de ejemplo (Trámites, Compendio, Persona…) son el código más pesado de la demo: se bajan
+ * recién al entrar al grupo «Pantallas», en un chunk aparte. La promesa se comparte entre montajes.
+ */
+const useScreens = (enabled: boolean): ScreensModule | null => {
+  const [mod, setMod] = useState<ScreensModule | null>(null);
+  useEffect(() => {
+    if (!enabled || mod) return undefined;
+    let alive = true;
+    screensLoad ??= import("./views/screens");
+    void screensLoad.then((m) => {
+      if (alive) setMod(m);
+    });
+    return () => {
+      alive = false;
+    };
+  }, [enabled, mod]);
+  return mod;
+};
+
+const LOADING = (
+  <div className="kapi-card demo-placeholder" data-demo-loading="" role="status">
+    Cargando…
+  </div>
+);
 
 /** Playground: usa el propio Shell de la librería, con rail y panel (o sin rail). */
 export const App = () => {
@@ -128,8 +158,13 @@ export const App = () => {
   const demoChrome = railToggle;
 
   // Las pantallas de ejemplo traen su propio panel de contexto, contenido y overlays.
-  const screen =
-    group.id === SCREEN_GROUP ? renderScreen(activeScreen, route.param, { go: route.go, demoChrome }) : null;
+  const inScreens = group.id === SCREEN_GROUP;
+  const screens = useScreens(inScreens);
+  const screen = !inScreens
+    ? null
+    : screens
+      ? screens.renderScreen(activeScreen, route.param, { go: route.go, demoChrome })
+      : { panel: null, content: LOADING, overlays: null };
 
   // Screens swap the catalog panel for their own, so the way to the other screens is drawn here, once,
   // above their panel: no screen can forget it, and none can draw it twice.
@@ -200,7 +235,8 @@ export const App = () => {
       {screen ? (
         screen.content
       ) : section?.render ? (
-        section.render()
+        // Las vistas del catálogo se cargan al entrar (ver `view` en catalog.tsx).
+        <Suspense fallback={LOADING}>{section.render()}</Suspense>
       ) : (
         <div className="kapi-card demo-placeholder">
           TODO(port): este grupo todavía no tiene componentes portados.
