@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, describe, expect, it } from "vitest";
-import { FONTS, useKapiThemeState, type KapiThemeState } from "./useKapiTheme";
+import { FONTS, isFontKey, useKapiThemeState, type KapiThemeState } from "./useKapiTheme";
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -18,9 +18,15 @@ describe("fuente por defecto: Roboto", () => {
     expect(css).toMatch(/--kapi-font: "Roboto Variable", "Roboto", system-ui, sans-serif;/);
   });
 
-  it("FONTS.roboto usa la familia variable y Nunito sigue disponible", () => {
+  it("solo Roboto y la del sistema: Nunito ya no existe", () => {
     expect(FONTS.roboto).toBe("'Roboto Variable', 'Roboto', system-ui, sans-serif");
-    expect(FONTS.nunito).toContain("Nunito Variable");
+    expect(Object.keys(FONTS)).toEqual(["roboto", "system"]);
+    expect(isFontKey("nunito")).toBe(false);
+  });
+
+  it("isFontKey no acepta nombres heredados del prototipo", () => {
+    expect(isFontKey("toString")).toBe(false);
+    expect(isFontKey("constructor")).toBe(false);
   });
 
   it("sin preferencia guardada, el estado del tema dice roboto", () => {
@@ -38,7 +44,7 @@ describe("fuente por defecto: Roboto", () => {
     act(() => root.unmount());
   });
 
-  it("una preferencia guardada de Nunito se respeta", () => {
+  it("una preferencia vieja de Nunito cae a Roboto y no cuenta como elegida", () => {
     localStorage.setItem("kapi:font", "nunito");
     let seen: KapiThemeState | null = null;
     const Probe = () => {
@@ -49,7 +55,8 @@ describe("fuente por defecto: Roboto", () => {
     document.body.appendChild(host);
     const root = createRoot(host);
     act(() => root.render(<Probe />));
-    expect(seen!.font).toBe("nunito");
+    expect(seen!.font).toBe("roboto");
+    expect(seen!.fontChosen).toBe(false);
     act(() => root.unmount());
   });
 });
