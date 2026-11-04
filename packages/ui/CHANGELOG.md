@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### Documentación: rendimiento y buenas prácticas
+
+Nueva sección del README, «Rendimiento: cómo usarla liviana». Tiene lo que paga una app real al abrir
+(medido en una app de gestión) y por qué el CSS se mantiene en un solo archivo. Además, siete prácticas para
+la app: orden de los estilos, un chunk por ruta, íconos por nombre, dependencias pesadas al usarlas, paginar
+y filtrar en el servidor, cancelar con `signal`, y medir.
+
+### Demo: carga diferida
+
+Cada vista y las pantallas de ejemplo se bajan al entrar. El JS inicial bajó de ~271 a ~187 kB gzip; el CSS
+sigue en un solo archivo y en el mismo orden que antes.
+
 ### Cambiado: la fuente por defecto es Roboto
 
 `--kapi-font` y el default de `useKapiTheme` pasan de Nunito a Roboto (`'Roboto Variable'`), self-hosted con
