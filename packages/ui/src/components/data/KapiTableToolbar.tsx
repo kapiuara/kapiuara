@@ -1,7 +1,8 @@
 /* Barra de herramientas de KapiTable: filtro, contenido propio, acciones async, recargar, CSV y el panel
    "Columnas" (mostrar y fijar). La tabla le pasa el estado; el panel abierto y su búsqueda viven acá. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Columns3, Download, Loader2, RefreshCw, Search } from "lucide-react";
+import { usePlacement } from "../../hooks/usePlacement";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import { KapiChecklist, type KapiChecklistItem } from "../inputs/KapiChecklist";
 import { KapiInput } from "../inputs/KapiInput";
@@ -9,7 +10,9 @@ import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu"
 import { KapiTableFilter } from "./KapiTableFilter";
 import type { KapiTableLabels } from "./tableLabels";
 import {
-  columnsPanelPlace,
+  COLUMNS_PANEL_ESTIMATE,
+  COLUMNS_PANEL_PLACEMENT,
+  columnsPanelMaxHeight,
   csvHeaderOf,
   setSidePins,
   visibleColumnsOf,
@@ -100,13 +103,26 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
     if (returnFocus) columnsButtonRef.current?.focus();
   };
   /* Apila hasta tres listas: abre hacia el lado con más lugar (en el celular el botón suele quedar abajo)
-     y recorta el alto a ese lugar para no salirse de la ventana. */
-  const [columnsPlace, setColumnsPlace] = useState({ up: false, maxHeight: 560 });
-  const openColumnsPanel = () => {
-    const r = columnsButtonRef.current?.getBoundingClientRect();
-    if (r) setColumnsPlace(columnsPanelPlace(r, placementViewport().height));
-    setToggleOpen(true);
-  };
+     y recorta el alto a ese lugar para no salirse de la ventana. El lado sale del motor (alto estimado,
+     sin medir: el real ya viene recortado); el CSS lo posiciona con `kapi-dropdown__menu--up`. */
+  const { placement: columnsPlacement } = usePlacement({
+    open: toggleOpen,
+    anchor: columnsButtonRef,
+    floatingRef: columnsPanelRef,
+    measure: false,
+    estimate: COLUMNS_PANEL_ESTIMATE,
+    ...COLUMNS_PANEL_PLACEMENT,
+    hideUntilPlaced: false
+  });
+  const columnsSide = columnsPlacement?.side === "top" ? "top" : "bottom";
+  // El alto se mide después de ubicar (antes del paint), nunca durante el render.
+  const [columnsMaxHeight, setColumnsMaxHeight] = useState(560);
+  useLayoutEffect(() => {
+    const side = columnsPlacement?.side;
+    const r = side ? columnsButtonRef.current?.getBoundingClientRect() : undefined;
+    if (side && r) setColumnsMaxHeight(columnsPanelMaxHeight(side, r, placementViewport().height));
+  }, [columnsPlacement]);
+  const openColumnsPanel = () => setToggleOpen(true);
   useEffect(() => {
     if (toggleOpen) columnsPanelRef.current?.querySelector<HTMLElement>('input, [role="listbox"]')?.focus();
   }, [toggleOpen]);
@@ -202,8 +218,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
               <div className="kapi-dropdown__backdrop" onClick={() => closeColumnsPanel(false)} />
               <div
                 ref={columnsPanelRef}
-                className={`kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsPlace.up ? "up" : "down"} kapi-tabletools__menu kapi-tabletools__columns`}
-                style={{ maxHeight: columnsPlace.maxHeight }}
+                className={`kapi-menu kapi-dropdown__menu kapi-dropdown__menu--${columnsSide === "top" ? "up" : "down"} kapi-tabletools__menu kapi-tabletools__columns`}
+                style={{ maxHeight: columnsMaxHeight }}
                 role="dialog"
                 aria-label={text.columns}
               >

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { placePopover } from "../overlays/popoverLogic";
 import {
   applyRangeSelection,
   selectOnlyWithin,
@@ -17,7 +18,9 @@ import {
   CHECKBOX_COL_WIDTH,
   rangeBetween,
   setSidePins,
-  columnsPanelPlace,
+  COLUMNS_PANEL_ESTIMATE,
+  COLUMNS_PANEL_PLACEMENT,
+  columnsPanelMaxHeight,
   compareSortValues,
   computePagination,
   computeStickyOffsets,
@@ -810,7 +813,25 @@ describe("setSidePins", () => {
   });
 });
 
-describe("columnsPanelPlace", () => {
+/** Lo que hace el panel "Columnas" de la barra: lado con el motor (`usePlacement`) y alto en ese lado. */
+const columnsPanelPlace = (button: { top: number; bottom: number }, viewportHeight: number) => {
+  const { side } = placePopover(
+    {
+      top: button.top,
+      bottom: button.bottom,
+      left: 0,
+      right: 0,
+      width: 0,
+      height: button.bottom - button.top
+    },
+    COLUMNS_PANEL_ESTIMATE,
+    { width: 1280, height: viewportHeight },
+    COLUMNS_PANEL_PLACEMENT
+  );
+  return { up: side === "top", maxHeight: columnsPanelMaxHeight(side, button, viewportHeight) };
+};
+
+describe("panel Columnas: lado con el motor y alto", () => {
   it("abre abajo si entra cómodo y recorta el alto al lugar", () => {
     expect(columnsPanelPlace({ top: 100, bottom: 140 }, 800)).toEqual({ up: false, maxHeight: 560 });
     expect(columnsPanelPlace({ top: 300, bottom: 340 }, 800)).toEqual({ up: false, maxHeight: 444 });
@@ -820,6 +841,25 @@ describe("columnsPanelPlace", () => {
   });
   it("nunca baja de 220px", () => {
     expect(columnsPanelPlace({ top: 150, bottom: 190 }, 400)).toEqual({ up: false, maxHeight: 220 });
+  });
+  it("pin T14: igual a la regla de siempre en una grilla de botones y ventanas", () => {
+    // Regla previa, escrita a mano como oráculo: abajo si quedan 360px cómodos; si no, al lado más amplio.
+    const before = (button: { top: number; bottom: number }, vh: number) => {
+      const below = vh - button.bottom - 16;
+      const above = button.top - 16;
+      const up = below < 360 && above > below;
+      return { up, maxHeight: Math.max(220, Math.min(up ? above : below, 560)) };
+    };
+    for (const vh of [300, 400, 600, 780, 800, 1080])
+      for (let top = -40; top <= vh + 40; top += 7)
+        for (const h of [28, 36, 44.5]) {
+          const button = { top, bottom: top + h };
+          expect(columnsPanelPlace(button, vh)).toEqual(before(button, vh));
+        }
+    // Los bordes exactos de la regla: 360 cómodos abajo y empate de lugar.
+    expect(columnsPanelPlace({ top: 400, bottom: 424 }, 800)).toEqual(before({ top: 400, bottom: 424 }, 800));
+    expect(columnsPanelPlace({ top: 400, bottom: 425 }, 800)).toEqual(before({ top: 400, bottom: 425 }, 800));
+    expect(columnsPanelPlace({ top: 300, bottom: 300 }, 600)).toEqual(before({ top: 300, bottom: 300 }, 600));
   });
 });
 
