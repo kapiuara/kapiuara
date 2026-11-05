@@ -16,8 +16,8 @@ import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic
 import { joinClasses } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiInput } from "./KapiInput";
-import { useKapiField } from "./KapiField";
-import { fieldControlProps } from "./fieldLogic";
+import { useOwnField } from "./ownField";
+import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import {
   checklistBulkState,
   filterChecklistItems,
@@ -70,8 +70,20 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   defaultValue?: readonly Id[] | undefined;
   /** Recibe los ids marcados, en el orden de `items`. */
   onChange?: ((value: Id[]) => void) | undefined;
-  /** Título visible de la lista; también la nombra para lectores de pantalla. */
+  /**
+   * Título visible de la lista (rótulo chico en mayúsculas, no el `<label>` de un `KapiField`); también
+   * la nombra para lectores de pantalla. Para la etiqueta de formulario, envuélvela en un `KapiField`.
+   */
   label?: ReactNode | undefined;
+  /** Ayuda / mensaje de error bajo la lista (la envuelve en un `KapiField` sin etiqueta). */
+  help?: ReactNode | undefined;
+  /** Clase del `KapiField` propio (con `help`). `className` va a la raíz de la lista. */
+  fieldClassName?: string | undefined;
+  /**
+   * Solo lectura: la lista se enfoca y se recorre, pero no se marca ni desmarca (`aria-readonly`).
+   * Sin la prop, la toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
   /** Marca la lista inválida (`aria-invalid` en el listbox). Sin la prop, la toma del `KapiField`. */
   invalid?: boolean | undefined;
   /** Marca la lista obligatoria (`aria-required` en el listbox). Sin la prop, la toma del `KapiField`. */
@@ -116,6 +128,9 @@ export function KapiChecklist<Id extends string = string>({
   defaultValue,
   onChange,
   label,
+  help,
+  fieldClassName,
+  readOnly: readOnlyProp,
   invalid,
   required,
   searchable,
@@ -131,7 +146,9 @@ export function KapiChecklist<Id extends string = string>({
   ...rest
 }: KapiChecklistProps<Id>) {
   const text = useLabels("checklist", DEFAULT_CHECKLIST_LABELS, labels);
-  const field = useKapiField();
+  const own = useOwnField({ help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const field = own.field;
+  const readOnly = resolveReadOnly(readOnlyProp, field);
   const baseId = useId();
   const labelId = `${baseId}-label`;
   const listRef = useRef<HTMLDivElement>(null);
@@ -139,7 +156,9 @@ export function KapiChecklist<Id extends string = string>({
 
   const [current, setValue] = useControllableState<readonly Id[], Id[]>(value, defaultValue ?? [], onChange);
   const selected = useMemo(() => new Set<string>(current), [current]);
-  const commit = (next: Set<string>) => setValue(orderedChecklistValue(items, next));
+  const commit = (next: Set<string>) => {
+    if (!readOnly) setValue(orderedChecklistValue(items, next));
+  };
 
   const [query, changeQuery] = useControllableState<string>(queryProp, defaultQuery ?? "", onQueryChange);
 
@@ -221,8 +240,16 @@ export function KapiChecklist<Id extends string = string>({
   // Sólo el estado de validación del campo: el nombre y el id de la lista siguen siendo propios.
   const validity = fieldControlProps(field, { invalid, required });
 
-  return (
-    <div {...rest} className={joinClasses("kapi-checklist", disabled && "is-disabled", className)}>
+  return own.wrap(
+    <div
+      {...rest}
+      className={joinClasses(
+        "kapi-checklist",
+        disabled && "is-disabled",
+        readOnly && "is-readonly",
+        className
+      )}
+    >
       {label != null && (
         <div id={labelId} className="kapi-checklist__label">
           {label}
@@ -252,10 +279,18 @@ export function KapiChecklist<Id extends string = string>({
       )}
       {selectAll && (
         <div className="kapi-checklist__bulk">
-          <button type="button" disabled={disabled || bulk === "all"} onClick={() => setVisible(true)}>
+          <button
+            type="button"
+            disabled={disabled || readOnly || bulk === "all"}
+            onClick={() => setVisible(true)}
+          >
             {text.selectAll}
           </button>
-          <button type="button" disabled={disabled || bulk === "none"} onClick={() => setVisible(false)}>
+          <button
+            type="button"
+            disabled={disabled || readOnly || bulk === "none"}
+            onClick={() => setVisible(false)}
+          >
             {text.clearAll}
           </button>
         </div>
@@ -267,6 +302,8 @@ export function KapiChecklist<Id extends string = string>({
           aria-multiselectable="true"
           aria-invalid={validity["aria-invalid"]}
           aria-required={validity["aria-required"]}
+          aria-describedby={own.wraps ? validity["aria-describedby"] : undefined}
+          aria-readonly={readOnly || undefined}
           aria-disabled={disabled || undefined}
           aria-activedescendant={activeIndex >= 0 && activeId !== null ? optionDomId(activeId) : undefined}
           tabIndex={disabled ? -1 : 0}

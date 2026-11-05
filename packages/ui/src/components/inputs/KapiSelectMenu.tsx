@@ -39,7 +39,7 @@ export type KapiSelectMenuProps<T> = {
   loading: boolean;
   /** Sin filas que mostrar (la lista queda `hidden`). */
   empty: boolean;
-  message: string | null;
+  message: ReactNode;
   active: number;
   values: readonly string[];
   renderOption: ((opt: KapiSelectOption<T>) => ReactNode) | undefined;
@@ -221,7 +221,7 @@ export const KapiSelectMenu = <T,>({
           )}
         {!flatRows && createRow && renderItem({ option: createRow, index: createIndex })}
       </ul>
-      {message && (
+      {message != null && message !== false && message !== "" && (
         <div className="kapisel__status" role="status" aria-live="polite">
           {message}
         </div>

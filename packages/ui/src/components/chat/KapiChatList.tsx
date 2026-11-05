@@ -58,6 +58,11 @@ export type KapiChatListProps<Id extends string = string> = Omit<
   /** Se llama con el id al elegir una conversación; la app es dueña de `activeId`. */
   onSelect?: ((id: Id) => void) | undefined;
   /** Qué mostrar sin conversaciones; sin esto, un `KapiEmpty` con `labels.empty`. */
+  emptyMessage?: ReactNode;
+  /**
+   * Qué mostrar sin conversaciones.
+   * @deprecated Usa `emptyMessage`.
+   */
   empty?: ReactNode;
   /** Textos de la lista (clave `chatList`). */
   labels?: KapiLabelsOverride<KapiChatListLabels> | undefined;
@@ -75,13 +80,16 @@ export const KapiChatList = <Id extends string = string>({
   items,
   activeId,
   onSelect,
-  empty,
+  emptyMessage,
+  empty: emptyAlias,
   labels,
   ref,
   className,
   ...rest
 }: KapiChatListProps<Id>) => {
   const tx = useLabels("chatList", DEFAULT_CHAT_LIST_LABELS, labels);
+  // Canónico > alias deprecado > `KapiEmpty` con el texto del locale (`null` no dibuja nada).
+  const empty = emptyMessage !== undefined ? emptyMessage : emptyAlias;
   if (items.length === 0)
     return (
       <div {...rest} ref={ref} className={joinClasses("kapi-chatlist", className)}>

@@ -25,3 +25,15 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* KapiSwitch con `label`: el interruptor y su texto en la misma etiqueta, con la tipografía y el
+   espacio de `.kapi-check` (no se reusa esa clase: su regla de checkbox pisaría el input oculto). */
+.kapi-switchfield {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-ink-2);
+  cursor: pointer;
+}

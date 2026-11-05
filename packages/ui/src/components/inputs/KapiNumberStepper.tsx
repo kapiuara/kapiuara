@@ -1,8 +1,15 @@
-import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { useEffect, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./inputsExtra.css";
-import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
-import { fieldControlProps, joinIds, resolveFieldClassName, resolveValidation } from "./fieldLogic";
+import type { KapiFieldStatus } from "./KapiField";
+import { useOwnField } from "./ownField";
+import {
+  fieldControlProps,
+  joinIds,
+  resolveFieldClassName,
+  resolveReadOnly,
+  resolveValidation
+} from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -86,6 +93,7 @@ export const KapiNumberStepper = ({
   labels,
   className,
   disabled,
+  readOnly: readOnlyProp,
   id,
   ...rest
 }: KapiNumberStepperProps) => {
@@ -95,13 +103,21 @@ export const KapiNumberStepper = ({
     () => clampNumber(defaultValue ?? 0, { min, max, step }),
     onChange
   );
-  const field = useKapiField();
   const { invalid, status } = resolveValidation(invalidProp, statusProp);
-  const wraps = label != null || Boolean(help);
-  const autoId = useId();
   // Si se envuelve solo, el campo es el suyo; si no, toma id, ayuda y estado del `KapiField` que lo contiene.
-  const inputId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
-  const helpId = help ? `${inputId}-help` : undefined;
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    required,
+    invalid: invalidProp,
+    status: statusProp,
+    readOnly: readOnlyProp
+  });
+  const inputId = own.controlId ?? own.autoId;
+  const { helpId } = own;
+  // Solo lectura: se enfoca y se copia; ni los botones ni las flechas cambian el valor.
+  const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const bounds = { min, max, step };
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -119,6 +135,7 @@ export const KapiNumberStepper = ({
     commit(draft.trim() === "" || Number.isNaN(parsed) ? value : parsed);
   };
   const stepBy = (delta: number) => {
+    if (readOnly) return;
     const parsed = draft === null || draft.trim() === "" ? NaN : Number(draft.replace(",", "."));
     commit(stepValue(Number.isNaN(parsed) ? value : parsed, delta, bounds));
   };
@@ -132,19 +149,20 @@ export const KapiNumberStepper = ({
         className="kapi-stepper__btn"
         aria-label={tx.decrease}
         tabIndex={-1}
-        disabled={disabled || !canDecrement(value, bounds)}
+        disabled={disabled || readOnly || !canDecrement(value, bounds)}
         onClick={() => stepBy(-1)}
       >
         <Minus size={15} strokeWidth={2.4} />
       </button>
       <input
         {...rest}
-        {...fieldControlProps(wraps ? null : field, {
+        {...fieldControlProps(own.outer, {
           id: inputId,
           describedBy: joinIds(helpId, rest["aria-describedby"]),
           invalid
         })}
         required={required}
+        readOnly={readOnly || undefined}
         type="text"
         inputMode={step % 1 === 0 ? "numeric" : "decimal"}
         role="spinbutton"
@@ -176,7 +194,7 @@ export const KapiNumberStepper = ({
         className="kapi-stepper__btn"
         aria-label={tx.increase}
         tabIndex={-1}
-        disabled={disabled || !canIncrement(value, bounds)}
+        disabled={disabled || readOnly || !canIncrement(value, bounds)}
         onClick={() => stepBy(1)}
       >
         <Plus size={15} strokeWidth={2.4} />
@@ -184,17 +202,5 @@ export const KapiNumberStepper = ({
     </div>
   );
 
-  if (!wraps) return group;
-  return (
-    <KapiField
-      label={label}
-      htmlFor={inputId}
-      required={required}
-      help={help}
-      helpId={helpId}
-      status={status}
-    >
-      {group}
-    </KapiField>
-  );
+  return own.wrap(group);
 };

@@ -523,21 +523,23 @@ export const InputsDemo = () => {
             <div className="kapi-gal__row">
               <KapiSelect
                 variant="chip"
-                label="Agrupado"
+                chipLabel="Agrupado"
                 icon={<LayoutGrid size={14} strokeWidth={2.2} />}
                 value={agrupado}
                 options={AGRUPADOS}
                 onChange={(v) => v !== null && setAgrupado(v)}
               />
               <KapiDatePicker
-                label="Fecha"
+                variant="chip"
+                chipLabel="Fecha"
                 icon={<CalendarDays size={14} strokeWidth={2.2} />}
                 aria-label="Fecha del filtro"
                 value={fecha}
                 onChange={setFecha}
               />
               <KapiDateRangePicker
-                label="Período"
+                variant="chip"
+                chipLabel="Período"
                 icon={<CalendarRange size={14} strokeWidth={2.2} />}
                 aria-label="Período del filtro"
                 value={rango}

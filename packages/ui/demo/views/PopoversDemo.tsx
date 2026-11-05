@@ -69,7 +69,7 @@ export const PopoversDemo = () => {
             value={estado}
             options={ESTADOS}
             onChange={(v) => v !== null && setEstado(v)}
-            label="Estado"
+            chipLabel="Estado"
             icon={<Filter size={14} />}
           />
           <KapiSelect
@@ -77,14 +77,14 @@ export const PopoversDemo = () => {
             value={porPagina}
             options={PAGINAS}
             onChange={(v) => v !== null && setPorPagina(v)}
-            label="Filas"
+            chipLabel="Filas"
           />
           {/*
             DESHABILITADO, al lado de los otros dos y no en una tarjeta aparte: el caso real es
             justo éste —una fila de filtros donde uno queda inaplicable porque otro cambió—, y
             puesto solo no se ve que los tres chips se apagan igual.
           */}
-          <KapiSelect variant="chip" value="todas" options={FACULTADES} label="Facultad" disabled />
+          <KapiSelect variant="chip" value="todas" options={FACULTADES} chipLabel="Facultad" disabled />
         </div>
         <p className="kapi-muted">
           Es <code className="kapi-code">{'<KapiSelect variant="chip">'}</code> (reemplaza al viejo{" "}

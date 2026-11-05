@@ -59,7 +59,13 @@ export {
   localizedCalendarLabels,
   monthTitle
 } from "./datePickerLogic";
-export type { KapiCalendarLabels, KapiCalendarNames, KapiDatePart, KapiDatePattern } from "./datePickerLogic";
+export type {
+  KapiCalendarLabels,
+  KapiCalendarNames,
+  KapiDatePart,
+  KapiDatePattern,
+  KapiDatePickerVariant
+} from "./datePickerLogic";
 export type { KapiCalendarProps } from "./KapiCalendar";
 export type { KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
 export { KapiDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./KapiDateRangePicker";
@@ -91,6 +97,7 @@ export type {
   KapiSegmentedTone,
   KapiSegmentedItem,
   KapiSegmentedProps,
+  KapiSegmentedSize,
   KapiSegmentedVariant
 } from "./KapiSegmented";
 export { KapiTextarea, textareaClasses } from "./KapiTextarea";

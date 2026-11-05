@@ -99,7 +99,7 @@ export const KapiDropdown = <T extends KapiDropdownOption = KapiDropdownOption>(
           if (picked !== undefined) onChange?.(picked);
         }}
         icon={icon}
-        label={label}
+        chipLabel={label}
         disabled={disabled}
         {...(name !== undefined ? { name } : {})}
         invalid={invalid}

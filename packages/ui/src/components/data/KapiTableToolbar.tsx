@@ -151,7 +151,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
           onChange={onFilterChange}
           columns={visibleColumns}
           count={manualFilter ? undefined : { shown: shownCount, total: totalCount }}
-          debounce={manualFilter ? filterDebounce : 0}
+          loadDelay={manualFilter ? filterDebounce : 0}
           labels={text}
         />
       )}

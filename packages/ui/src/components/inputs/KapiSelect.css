@@ -46,6 +46,14 @@
     cursor: not-allowed;
     box-shadow: none;
   }
+  /* Solo lectura: se enfoca y su valor se copia, pero no se abre (sin flecha ni cursor de acción). */
+  .kapisel--readonly {
+    background: var(--kapi-soft);
+    cursor: default;
+  }
+  .kapisel--readonly .kapisel__caret {
+    visibility: hidden;
+  }
 
   /* Variante `chip`: la caja es `.kapi-filterchip` (base en styles/kapi.css, compartida con el modo
      chip de KapiDatePicker y con KapiSearchChip), así una fila de filtros se ve pareja. Acá va sólo

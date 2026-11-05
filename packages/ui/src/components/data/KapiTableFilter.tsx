@@ -48,13 +48,18 @@ export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   ref?: Ref<HTMLDivElement> | undefined;
   /** Filtro actual (`column: null` = todas las columnas). Controlado. */
   value: KapiTableFilterState;
-  /** Se llama al tipear (con `debounce`, si hay) y al elegir columna (al instante). */
+  /** Se llama al tipear (con `loadDelay`, si hay) y al elegir columna (al instante). */
   onChange: (filter: KapiTableFilterState) => void;
   /** Columnas para el selector: entran las que no tienen `filterable: false`. */
   columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean }>;
   /** Con filtro activo muestra "N de M" (filas mostradas / total). Sin esto no hay contador. */
   count?: { shown: number; total: number } | undefined;
-  /** Debounce (ms) del texto; `0` emite en cada tecla. Default `0`. */
+  /** Espera (ms) tras la última tecla antes de emitir el texto; `0` emite en cada tecla. @default 0 */
+  loadDelay?: number | undefined;
+  /**
+   * Espera (ms) del texto.
+   * @deprecated Usa `loadDelay`.
+   */
   debounce?: number | undefined;
   /** Etiqueta visible del campo de texto (lo envuelve en un `KapiField`). Sin ella usa `aria-label`. */
   label?: ReactNode | undefined;
@@ -73,14 +78,15 @@ const sameFilter = (a: KapiTableFilterState, b: KapiTableFilterState) =>
  * Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas"
  * por defecto) y el texto con lupa y botón de limpiar. Es opcional: `KapiTable` la muestra con `filterable`, pero se puede poner en cualquier
  * lugar de la pantalla y conectarla al `filter`/`onFilterChange` de la tabla, o reemplazarla por una
- * UI propia. Con `debounce` el campo va adelante del valor emitido.
+ * UI propia. Con `loadDelay` el campo va adelante del valor emitido.
  */
 export function KapiTableFilter({
   value,
   onChange,
   columns,
   count,
-  debounce = 0,
+  loadDelay,
+  debounce: debounceAlias,
   label,
   size = "sm",
   labels,
@@ -89,6 +95,7 @@ export function KapiTableFilter({
   ...rest
 }: KapiTableFilterProps) {
   const text = useLabels("tableFilter", DEFAULT_TABLE_FILTER_LABELS, labels);
+  const debounce = loadDelay ?? debounceAlias ?? 0;
   const options = useMemo(() => filterColumnOptions(columns), [columns]);
 
   /* Lo que muestra el campo: con debounce va adelante del valor emitido. */

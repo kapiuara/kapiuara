@@ -262,4 +262,23 @@
     color: var(--kapi-muted);
     text-align: center;
   }
+
+  /* Solo lectura (Slider, Rating, NumberStepper): se enfoca y muestra el valor, pero no se cambia. */
+  .kapi-slider--readonly .kapi-slider__input,
+  .kapi-rating--readonly .kapi-rating__star {
+    cursor: default;
+  }
+
+  /* ---------- Segmented: escala `sm` y estados (la base está en kapi.css) ---------- */
+  .kapi-seg--sm .kapi-seg__btn {
+    padding: 4px 10px;
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-seg__btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .kapi-seg--readonly .kapi-seg__btn {
+    cursor: default;
+  }
 }

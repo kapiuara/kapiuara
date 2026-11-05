@@ -243,7 +243,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           value={sede}
           options={SEDES}
           onChange={(v) => v !== null && filtro(setSede)(v)}
-          label="Sede"
+          chipLabel="Sede"
           icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <KapiSelect
@@ -251,7 +251,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           value={especialidad}
           options={ESPECIALIDADES}
           onChange={(v) => v !== null && filtro(setEspecialidad)(v)}
-          label="Especialidad"
+          chipLabel="Especialidad"
           icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <div className="scr__select">
