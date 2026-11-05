@@ -230,8 +230,8 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
   }, [buscarTipo]);
 
   const miss = tipo ? faltantes(tipo, f) : [];
-  const err = (key: string) => (intentado[1] && miss.includes(key) ? ({ status: "err" } as const) : {});
-  const errArea = intentado[2] && !f.area ? ({ status: "err" } as const) : {};
+  const err = (key: string) => (intentado[1] && miss.includes(key) ? ({ invalid: true } as const) : {});
+  const errArea = intentado[2] && !f.area ? ({ invalid: true } as const) : {};
 
   const participanteValue = f.participante?.numero ?? null;
   const participanteField = (
@@ -338,7 +338,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
                       placeholder="Nombre de la materia"
                       value={m.nombre}
                       onChange={(e) => upd({ nombre: e.target.value })}
-                      {...(intentado[1] && !m.nombre.trim() ? { status: "err" as const } : {})}
+                      {...(intentado[1] && !m.nombre.trim() ? { invalid: true } : {})}
                     />
                     <KapiNumberStepper
                       aria-label={`Nota de la materia ${i + 1}`}

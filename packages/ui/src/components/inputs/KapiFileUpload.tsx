@@ -49,7 +49,7 @@ export type KapiFileUploadProps = {
   id?: string;
   /** Se dispara cuando el foco sale de la zona. */
   onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
-  /** Marca la zona como inválida (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`status="err"`). */
+  /** Marca la zona como inválida (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean;
   /** `id`s extra para `aria-describedby` (se suman a la ayuda del campo y al hint). */
   "aria-describedby"?: string;

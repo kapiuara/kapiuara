@@ -283,7 +283,7 @@ export const InputsDemo = () => {
               <KapiInput
                 label="Email institucional"
                 endIcon={<Mail />}
-                status="err"
+                invalid
                 help="Tiene que terminar en @example.com"
                 defaultValue="marcos@gmail"
               />
@@ -303,7 +303,7 @@ export const InputsDemo = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                status={dniOk ? "ok" : "err"}
+                {...(dniOk ? { status: "ok" as const } : { invalid: true })}
                 help={dniOk ? "DNI válido" : "DNI incompleto (00.000.000)"}
                 placeholder="00.000.000"
               />
@@ -353,7 +353,7 @@ export const InputsDemo = () => {
               <KapiTextarea
                 label="Motivo"
                 required
-                status="err"
+                invalid
                 defaultValue=""
                 help="El motivo es obligatorio"
                 placeholder="Contanos el motivo"
@@ -488,7 +488,7 @@ export const InputsDemo = () => {
               <KapiField
                 label="Período obligatorio"
                 required
-                status={abierto.from && abierto.to ? undefined : "err"}
+                invalid={!(abierto.from && abierto.to)}
                 help={
                   abierto.from && abierto.to
                     ? `Desde ${abierto.from.toLocaleDateString("es-AR")} hasta ${abierto.to.toLocaleDateString("es-AR")}`

@@ -324,7 +324,7 @@ export const ThemeEditor = ({
           help={
             importError ?? "Exporta para ver el tema actual; pega un JSON y pulsa Importar para aplicarlo."
           }
-          {...(importError ? { status: "err" as const } : {})}
+          {...(importError ? { invalid: true } : {})}
           rows={7}
           spellCheck={false}
           value={json}

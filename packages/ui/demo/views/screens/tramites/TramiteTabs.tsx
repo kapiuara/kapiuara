@@ -236,20 +236,14 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
         <section className="kapi-card trm-section">
           <h2 className="trm-h2">Adjuntar documento</h2>
           <div className="trm-form">
-            <KapiField
-              label="Tipo de documento"
-              required
-              {...(tried && !tipoDoc ? { status: "err" as const } : {})}
-            >
+            <KapiField label="Tipo de documento" required {...(tried && !tipoDoc ? { invalid: true } : {})}>
               <KapiSelect options={TIPO_DOC_OPTIONS} value={tipoDoc} onChange={setTipoDoc} />
             </KapiField>
             <KapiField
               label="Archivo"
               required
               className="trm-form__wide"
-              {...(tried && !files.length
-                ? { status: "err" as const, help: "Elige al menos un archivo" }
-                : {})}
+              {...(tried && !files.length ? { invalid: true, help: "Elige al menos un archivo" } : {})}
             >
               <KapiFileUpload
                 key={uploadKey}

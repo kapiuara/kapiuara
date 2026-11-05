@@ -128,7 +128,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
     return ok;
   };
 
-  const campo = (key: keyof Form) => (errores[key] ? { status: "err" as const, help: errores[key] } : {});
+  const campo = (key: keyof Form) => (errores[key] ? { invalid: true, help: errores[key] } : {});
 
   const pasos: KapiWizardStep[] = [
     {

@@ -16,7 +16,7 @@ import {
   DNI_MAX_DIGITS
 } from "./maskLogic";
 
-/** Props comunes: las de `KapiInput` (label, help, status, size…) salvo el valor, que cada máscara tipa. */
+/** Props comunes: las de `KapiInput` (label, help, invalid, status, size…) salvo el valor, que cada máscara tipa. */
 type MaskedBaseProps = Omit<KapiInputProps, "value" | "defaultValue" | "multiline" | "type"> & {
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement>;
@@ -117,7 +117,7 @@ export const DEFAULT_CUIT_INPUT_LABELS: KapiCuitInputLabels = {
 
 /**
  * CUIT/CUIL con máscara `20-12345678-9` y validación del dígito verificador. Completo e inválido → borde
- * rojo y `aria-invalid` (salvo que `status` venga de afuera); si el campo tiene label o ayuda, muestra
+ * rojo y `aria-invalid` (salvo que `invalid` o `status` vengan de afuera); si el campo tiene label o ayuda, muestra
  * `invalidMessage`.
  */
 export const KapiCuitInput = ({
@@ -126,6 +126,7 @@ export const KapiCuitInput = ({
   onValueChange,
   onChange,
   invalidMessage,
+  invalid: invalidProp,
   status,
   help,
   label,
@@ -136,7 +137,9 @@ export const KapiCuitInput = ({
   const tx = useLabels("cuitInput", DEFAULT_CUIT_INPUT_LABELS);
   const [inner, setInner] = useState(() => onlyDigits(defaultValue, CUIT_DIGITS));
   const digits = value !== undefined ? onlyDigits(value, CUIT_DIGITS) : inner;
-  const invalid = digits.length === CUIT_DIGITS && !isValidCuit(digits);
+  const badCheckDigit = digits.length === CUIT_DIGITS && !isValidCuit(digits);
+  // El estado de afuera (`invalid` o `status`) manda; si no hay, decide el dígito verificador.
+  const external = invalidProp !== undefined || status !== undefined;
   // Sólo se agrega el mensaje si ya hay KapiField propio: sumarlo cambiaría el árbol y se perdería el foco.
   const wraps = label != null || Boolean(help);
   const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS);
@@ -145,8 +148,9 @@ export const KapiCuitInput = ({
       {...rest}
       ref={setRef}
       label={label}
-      help={wraps && invalid ? (invalidMessage ?? tx.invalid) : help}
-      status={status ?? (invalid ? "err" : undefined)}
+      help={wraps && badCheckDigit ? (invalidMessage ?? tx.invalid) : help}
+      status={status}
+      invalid={external ? invalidProp : badCheckDigit || undefined}
       value={formatCuit(digits)}
       placeholder={placeholder}
       inputMode="numeric"

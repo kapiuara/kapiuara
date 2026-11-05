@@ -15,6 +15,8 @@ import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic
 import { joinClasses } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiInput } from "./KapiInput";
+import { useKapiField } from "./KapiField";
+import { fieldControlProps } from "./fieldLogic";
 import {
   checklistBulkState,
   filterChecklistItems,
@@ -67,6 +69,10 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   onChange?: ((value: Id[]) => void) | undefined;
   /** Título visible de la lista; también la nombra para lectores de pantalla. */
   label?: ReactNode | undefined;
+  /** Marca la lista inválida (`aria-invalid` en el listbox). Sin la prop, la toma del `KapiField`. */
+  invalid?: boolean | undefined;
+  /** Marca la lista obligatoria (`aria-required` en el listbox). Sin la prop, la toma del `KapiField`. */
+  required?: boolean | undefined;
   /**
    * Muestra el buscador propio.
    * @default `true` con más de 7 ítems
@@ -107,6 +113,8 @@ export function KapiChecklist<Id extends string = string>({
   defaultValue,
   onChange,
   label,
+  invalid,
+  required,
   searchable,
   query: queryProp,
   defaultQuery,
@@ -120,6 +128,7 @@ export function KapiChecklist<Id extends string = string>({
   ...rest
 }: KapiChecklistProps<Id>) {
   const text = useLabels("checklist", DEFAULT_CHECKLIST_LABELS, labels);
+  const field = useKapiField();
   const baseId = useId();
   const labelId = `${baseId}-label`;
   const listRef = useRef<HTMLDivElement>(null);
@@ -214,6 +223,8 @@ export function KapiChecklist<Id extends string = string>({
   };
 
   const listName = label == null ? { "aria-label": ariaLabel } : { "aria-labelledby": labelId };
+  // Sólo el estado de validación del campo: el nombre y el id de la lista siguen siendo propios.
+  const validity = fieldControlProps(field, { invalid, required });
 
   return (
     <div {...rest} className={joinClasses("kapi-checklist", disabled && "is-disabled", className)}>
@@ -259,6 +270,8 @@ export function KapiChecklist<Id extends string = string>({
           ref={listRef}
           role="listbox"
           aria-multiselectable="true"
+          aria-invalid={validity["aria-invalid"]}
+          aria-required={validity["aria-required"]}
           aria-disabled={disabled || undefined}
           aria-activedescendant={activeIndex >= 0 && activeId !== null ? optionDomId(activeId) : undefined}
           tabIndex={disabled ? -1 : 0}

@@ -32,7 +32,7 @@ Green block (PR 3): T16 S16 · T17 S17 · T18 S18 · T19 S19
 Route: inline by default; a bounded writer per unit only past the context backstop (no parallel writers: limited RAM).
 
 - T1 S1 — done (uncommitted) · route: delegated writer · RED: `src/components/tone.test.tsx` 13/19 failing before implementation · GREEN: 19/19; `pnpm check` 3233/3233, `pnpm build` ok
-- T2 S2 — pending
+- T2 S2 — done (uncommitted) · route: delegated writer · RED: `fieldLogic.test.ts` + `validation.test.tsx` 30/71 failing before implementation · GREEN: 71/71; `pnpm check` 3291/3291, `pnpm build` ok
 - T3 S3 — pending
 - T4 S4 — pending
 - T5 S5 — pending
@@ -56,3 +56,4 @@ Route: inline by default; a bounded writer per unit only past the context backst
 - L1 (2026-11-05) "dale ahce todo esto completo full" + the pasted red/yellow/green list (quoted in S1–S19) + "en roden asi queda bien".
 - L2 Deprecation-alias policy chosen so gestion (already linked) keeps compiling while it migrates; the audit had proposed it as the rule for 1.0.
 - L3 (2026-11-05) T1 done (uncommitted). `KapiTone` in `src/components/tone.ts` (exported from the root barrel) with the alias helpers `normalizeTone`/`resolveTone`/`resolveBadgeLook`. Canonical: Badge `tone` (color) + `variant` (`KapiBadgeAppearance`, shape), resolved by value so the old swap keeps working; Alert/Confirm/`kapiConfirm`/`kapiAlert` `tone`; Avatar/AvatarGroup `tone`; Segmented item `color` → `activeTone` (active color), `tone` unchanged (permanent tint): two behaviors, one vocabulary; Countdown `badgeTone` → `badgeVariant`; `kapiToast.danger` (`error` alias, item keeps `variant`). Old names `@deprecated`, same classes (`.kapi-toast__icon--danger` added beside `--error`). Internal `src/` and `demo/` migrated.
+- L (2026-11-05) T2: `invalid` es el flag de error canónico en todos los controles de `inputs/` más `KapiField` y `KapiInputGroup`; `status="err"` es alias deprecado (gana `invalid`), `ok`/`pending` siguen en `status` sin deprecar porque no tienen otro equivalente. Resolución en `resolveValidation`/`resolveFieldClassName` (`fieldLogic.ts`). `required` directo en NumberStepper, Select, DatePicker, DateRangePicker y Checklist; FileUpload sin `required` (`aria-required` inválido en `role="button"`). `wrapperClassName` → `fieldClassName` (alias deprecado, misma caja) en NumberStepper y Slider. NumberStepper ahora toma id/ayuda/estado del `KapiField`. Fuera de alcance: Calendar, FacetedSearch, SearchChip (no son campos), KapiDropdown (T10). Next: T3.

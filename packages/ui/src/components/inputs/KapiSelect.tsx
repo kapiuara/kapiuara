@@ -106,6 +106,10 @@ export interface KapiSelectBaseProps<T = unknown> {
   clearable?: boolean;
   /** Deshabilita el control. */
   disabled?: boolean;
+  /** Marca el control inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField`. */
+  invalid?: boolean | undefined;
+  /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiField`. */
+  required?: boolean | undefined;
   /** Estado de carga: spinner en el control y `loadingMessage` en el menú. */
   loading?: boolean;
   /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
@@ -216,6 +220,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     searchable = true,
     clearable = false,
     disabled = false,
+    invalid,
+    required,
     loading = false,
     placeholder: placeholderProp,
     size: sizeProp,
@@ -555,6 +561,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     ...fieldControlProps(field, {
       id: controlId,
       describedBy: valueTextId,
+      invalid,
+      required,
       labelable: searchable,
       ariaLabel
     }),

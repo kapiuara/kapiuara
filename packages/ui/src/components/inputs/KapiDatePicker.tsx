@@ -68,6 +68,10 @@ export type KapiDatePickerProps = {
   labels?: KapiLabelsOverride<KapiCalendarLabels> | undefined;
   /** Paso de la columna de minutos (`15` → 00, 15, 30, 45). Tipear sigue aceptando cualquier minuto. @default 1 */
   minuteStep?: number;
+  /** Marca el campo inválido (`aria-invalid` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
+  invalid?: boolean | undefined;
+  /** Marca el campo obligatorio (`aria-required` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
+  required?: boolean | undefined;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement>;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
@@ -106,6 +110,8 @@ export const KapiDatePicker = ({
   "aria-label": ariaLabel,
   labels,
   minuteStep = 1,
+  invalid,
+  required,
   ref,
   onBlur: onBlurProp
 }: KapiDatePickerProps) => {
@@ -214,7 +220,7 @@ export const KapiDatePicker = ({
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id: inputId })}
+          {...fieldControlProps(field, { id: inputId, invalid, required })}
           {...(chip ? { size: chipFieldSize(hint) } : {})}
           className="kapi-input kapi-dp__input"
           value={text}

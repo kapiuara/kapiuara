@@ -3,7 +3,7 @@ import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
 
 export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "size" | "children"> & {
-  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`status="err"`). */
+  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement>;

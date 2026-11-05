@@ -1,8 +1,8 @@
 import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./inputsExtra.css";
-import type { KapiFieldStatus } from "./KapiField";
-import { KapiField } from "./KapiField";
+import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
+import { fieldControlProps, joinIds, resolveFieldClassName, resolveValidation } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -24,14 +24,23 @@ export type KapiNumberStepperProps = Omit<
   step?: number;
   /** Tamaño del control: `sm` · `md` · `lg`. */
   size?: KapiInputSize;
-  /** Estado de validación (borde y ayuda). */
+  /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
+  invalid?: boolean | undefined;
+  /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus;
+  /** Marca el campo obligatorio (`required` en el input y asterisco en la etiqueta). */
+  required?: boolean | undefined;
   /** Etiqueta visible; con ella (o `help`) el control se envuelve en un `KapiField`. */
   label?: ReactNode;
   /** Texto de ayuda o error bajo el control. */
   help?: ReactNode;
-  /** Class of the group wrapper. `className` goes to the `<input>`. */
-  wrapperClassName?: string;
+  /** Clase del contenedor del control (`.kapi-stepper`, botones + input). `className` va al `<input>`. */
+  fieldClassName?: string | undefined;
+  /**
+   * Clase del contenedor del control.
+   * @deprecated Usa `fieldClassName`.
+   */
+  wrapperClassName?: string | undefined;
   /** Textos de los botones − y +. */
   labels?: KapiLabelsOverride<KapiNumberStepperLabels> | undefined;
 };
@@ -61,9 +70,12 @@ export const KapiNumberStepper = ({
   max,
   step = 1,
   size = "md",
-  status,
+  invalid: invalidProp,
+  status: statusProp,
+  required,
   label,
   help,
+  fieldClassName,
   wrapperClassName,
   labels,
   className,
@@ -72,8 +84,13 @@ export const KapiNumberStepper = ({
   ...rest
 }: KapiNumberStepperProps) => {
   const tx = useLabels("numberStepper", DEFAULT_NUMBER_STEPPER_LABELS, labels);
+  const field = useKapiField();
+  const { invalid, status } = resolveValidation(invalidProp, statusProp);
+  const wraps = label != null || Boolean(help);
   const autoId = useId();
-  const inputId = id ?? autoId;
+  // Si se envuelve solo, el campo es el suyo; si no, toma id, ayuda y estado del `KapiField` que lo contiene.
+  const inputId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
+  const helpId = help ? `${inputId}-help` : undefined;
   const bounds = { min, max, step };
   const [draft, setDraft] = useState<string | null>(null);
 
@@ -96,7 +113,9 @@ export const KapiNumberStepper = ({
   };
 
   const group = (
-    <div className={stepperClasses({ size, className: wrapperClassName })}>
+    <div
+      className={stepperClasses({ size, className: resolveFieldClassName(fieldClassName, wrapperClassName) })}
+    >
       <button
         type="button"
         className="kapi-stepper__btn"
@@ -109,14 +128,18 @@ export const KapiNumberStepper = ({
       </button>
       <input
         {...rest}
-        id={inputId}
+        {...fieldControlProps(wraps ? null : field, {
+          id: inputId,
+          describedBy: joinIds(helpId, rest["aria-describedby"]),
+          invalid
+        })}
+        required={required}
         type="text"
         inputMode={step % 1 === 0 ? "numeric" : "decimal"}
         role="spinbutton"
         aria-valuenow={value}
         aria-valuemin={min}
         aria-valuemax={max}
-        aria-invalid={status === "err" ? true : undefined}
         className={inputClasses({
           size,
           status,
@@ -150,9 +173,16 @@ export const KapiNumberStepper = ({
     </div>
   );
 
-  if (label == null && !help) return group;
+  if (!wraps) return group;
   return (
-    <KapiField label={label} htmlFor={inputId} help={help} status={status}>
+    <KapiField
+      label={label}
+      htmlFor={inputId}
+      required={required}
+      help={help}
+      helpId={helpId}
+      status={status}
+    >
       {group}
     </KapiField>
   );

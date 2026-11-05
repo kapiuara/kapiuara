@@ -22,6 +22,24 @@ quedan como alias `@deprecated` con el mismo resultado (mismas clases y CSS) has
 - Tipos deprecados que siguen exportados: `KapiBadgeVariant`, `KapiBadgeTone`, `KapiAlertVariant`,
   `KapiAvatarColor`, `KapiConfirmVariant`, `KapiAlertDialogVariant`, `KapiToastVariant`, `KapiSegmentedColor`.
 
+### Cambiado: un solo camino de validación (`invalid` + `required`)
+
+`invalid` es el flag de error canónico en todos los controles de formulario y en `KapiField`/`KapiInputGroup`: pone
+`aria-invalid` en el enfocable y, donde había borde de error, el mismo borde rojo que daba `status="err"`. La
+precedencia no cambia: `aria-*` propios > prop > `KapiField`. Nada se rompe: `status="err"` queda como alias
+`@deprecated` de `invalid` (si vienen los dos, gana `invalid`). `status="ok"` y `status="pending"` no son errores y
+siguen igual, sin deprecar.
+
+- `invalid` nuevo en `KapiInput` (y las máscaras), `KapiTextarea`, `KapiAutocomplete`, `KapiNumberStepper`,
+  `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiChecklist`, `KapiField` y `KapiInputGroup`.
+- `required` como prop directa en `KapiNumberStepper`, `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker` y
+  `KapiChecklist` (`required`/`aria-required` en el enfocable, igual que desde el `KapiField`). `KapiFileUpload`
+  sigue sin `required`: `aria-required` no es válido en su zona `role="button"`.
+- `KapiNumberStepper` dentro de un `KapiField` ahora toma su id, la ayuda (`aria-describedby`) y el estado, como el
+  resto de los controles; con `label`/`help` propios conecta la ayuda y muestra el asterisco de `required`.
+- Clase del contenedor: `fieldClassName` es el nombre único; `wrapperClassName` de `KapiNumberStepper` y
+  `KapiSlider` queda como alias `@deprecated` (misma caja).
+
 ### Agregado: CSS por componente (opcional)
 
 Con la condición de resolución `kapi-css` (en Vite, `resolve.conditions`), cada componente trae solo su hoja y la

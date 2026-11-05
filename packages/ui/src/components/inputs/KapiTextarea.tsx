@@ -10,18 +10,20 @@ import {
 } from "react";
 import "./inputsExtra.css";
 import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
-import { fieldControlProps, joinIds } from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 
 export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
-  /** Validation: green (`ok`) or red (`err`) border. */
+  /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
+  invalid?: boolean | undefined;
+  /** Non-error validation: green (`ok`) or busy (`pending`) border. The `err` value is deprecated: use `invalid`. */
   status?: KapiFieldStatus;
   /** Label. With `label` or `help` the control is wrapped in a `KapiField`. */
   label?: ReactNode;
   /** Adds the required asterisk to the label. */
   required?: boolean;
-  /** Help / error message below the control (takes the color of `status`). */
+  /** Help / error message below the control (takes the color of `invalid` or `status`). */
   help?: ReactNode;
   /** Class of the wrapping `KapiField` (if any). `className` goes to the control. */
   fieldClassName?: string;
@@ -53,7 +55,8 @@ export const textareaClasses = ({
  * With `autosize` it grows with its content, optionally up to `maxRows`.
  */
 export const KapiTextarea = ({
-  status,
+  invalid: invalidProp,
+  status: statusProp,
   label,
   required,
   help,
@@ -68,6 +71,7 @@ export const KapiTextarea = ({
   ...rest
 }: KapiTextareaFieldProps) => {
   const field = useKapiField();
+  const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const wraps = label != null || Boolean(help);
   const autoId = useId();
   const controlId = id ?? (wraps ? autoId : field?.controlId);
@@ -115,7 +119,7 @@ export const KapiTextarea = ({
       {...fieldControlProps(wraps ? null : field, {
         id: controlId,
         describedBy: joinIds(helpId, rest["aria-describedby"]),
-        invalid: status ? status === "err" : undefined
+        invalid
       })}
       rows={rows}
       required={required}

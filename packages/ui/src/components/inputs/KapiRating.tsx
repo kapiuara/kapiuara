@@ -40,7 +40,7 @@ export type KapiRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   className?: string;
   /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
   name?: string;
-  /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`status="err"`). */
+  /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
   invalid?: boolean;
   /** Marks the rating required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
   required?: boolean;
