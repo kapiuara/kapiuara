@@ -19,6 +19,7 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useDismiss } from "../../hooks/useDismiss";
 
 export type KapiTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -149,20 +150,8 @@ export const KapiTour = ({
     if (step) updatePop();
   }, [step, updatePop]);
 
-  // Escape cierra.
-  useEffect(() => {
-    if (!step) return undefined;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        // Sin preventDefault, el <dialog> de un KapiModal contenedor también cancelaría (cierra los dos).
-        // Este listener de `document` cubre el Escape con el foco fuera del popover (dentro lo consume onKeyDown).
-        e.preventDefault();
-        close();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [step, close]);
+  // Escape cierra (con el foco fuera del popover; dentro lo consume onKeyDown).
+  useDismiss(!!step, { zones: [popRef], outside: false, onDismiss: close });
 
   if (!root || !step) return null;
 

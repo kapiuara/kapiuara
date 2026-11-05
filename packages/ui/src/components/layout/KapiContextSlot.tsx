@@ -9,6 +9,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import "../navigation/navigation.css";
 import { openOnZoneCross, shellZone } from "../../hooks/breakpointOpenLogic";
@@ -137,15 +138,10 @@ export const KapiContextSlot = ({
   // abierto comiéndose el ancho: medido a 834px, contenido en 484 en vez de 698. La query angosta
   // cubre las dos franjas sin lugar, porque `(max-width: 768px)` está contenida en
   // `(max-width: 1024px)`.
-  const [inner, setInner] = useState<boolean>(() => defaultOpen ?? !matchesQuery(SHELL_NARROW_QUERY));
-  const isOpen = open ?? inner;
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (open === undefined) setInner(next);
-      onOpenChange?.(next);
-    },
-    [open, onOpenChange]
+  const [isOpen, setOpen] = useControllableState<boolean>(
+    open,
+    () => defaultOpen ?? !matchesQuery(SHELL_NARROW_QUERY),
+    onOpenChange
   );
 
   // Cruce de franja (rotar, redimensionar). Son TRES y no dos: móvil cierra el drawer, el
@@ -167,18 +163,20 @@ export const KapiContextSlot = ({
   }, [zona, isOpen]);
 
   // Ancho: controlado o interno. `null` = intacto, rige el ancho base del CSS (`--kapi-ctxslot-w`).
-  const [innerWidth, setInnerWidth] = useState<number | null>(defaultWidth ?? null);
+  const [rawWidth, setWidth] = useControllableState<number | null, number>(
+    width,
+    defaultWidth ?? null,
+    onWidthChange
+  );
   const [resizing, setResizing] = useState(false);
   const slotRef = useRef<HTMLDivElement>(null);
   const slotRefs = useMergedRefs(slotRef, ref);
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
-  const rawWidth = width ?? innerWidth;
   const liveWidth = rawWidth === null ? null : clampCtxPanelWidth(rawWidth, minWidth, maxWidth);
   const currentWidth = () => liveWidth ?? slotRef.current?.offsetWidth ?? DEFAULT_CTXPANEL_WIDTH;
   const commitWidth = (next: number) => {
     if (next === liveWidth) return;
-    if (width === undefined) setInnerWidth(next);
-    onWidthChange?.(next);
+    setWidth(next);
   };
   const onHandleDown = (e: ReactPointerEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;

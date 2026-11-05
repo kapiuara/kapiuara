@@ -22,6 +22,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import "../overlays/overlays.css";
 import "./KapiAccountMenu.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useDismiss } from "../../hooks/useDismiss";
 
 export type KapiAccountMenuUser = {
   name: string;
@@ -178,8 +179,6 @@ export function KapiAccountMenu({
     onClose();
     (triggerRef?.current ?? returnTo.current)?.focus();
   };
-  const closeRef = useRef(closeAndReturn);
-  closeRef.current = closeAndReturn;
 
   // Al abrir: recordar quién tenía el foco y enfocar el primer ítem.
   useEffect(() => {
@@ -189,19 +188,8 @@ export function KapiAccountMenu({
     list[enabledIndexes(list)[0] ?? -1]?.focus();
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        // Sin preventDefault, el <dialog> de un KapiModal contenedor también cancelaría (cierra los dos).
-        // Este listener de `document` cubre el Escape con el foco fuera del menú (dentro lo consume onKeyDown).
-        e.preventDefault();
-        closeRef.current();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, [open]);
+  // Escape con el foco fuera del menú (dentro lo consume onKeyDown); el clic afuera es del backdrop.
+  useDismiss(open, { zones: [menuRef], outside: false, onDismiss: closeAndReturn });
 
   if (!present) return null;
 

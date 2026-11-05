@@ -1,4 +1,5 @@
 import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
 import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
@@ -103,13 +104,13 @@ export const KapiWizard = ({
   ...rest
 }: KapiWizardProps) => {
   const tx = useLabels("wizard", DEFAULT_WIZARD_LABELS, labels);
-  const [inner, setInner] = useState(defaultStep);
+  const [rawStep, setStep] = useControllableState(step, defaultStep, onStepChange);
   const [pending, setPending] = useState(false);
   /* El índice en vivo y un contador de corridas: una validación asíncrona puede resolver cuando el
      usuario ya se movió de paso, y ese resultado no tiene que empujar el wizard a ningún lado. */
   const runId = useRef(0);
   const liveStep = useRef(0);
-  const i = clampStep(step ?? inner, steps.length);
+  const i = clampStep(rawStep, steps.length);
   liveStep.current = i;
   const current = steps[i];
   if (!current) return null;
@@ -118,8 +119,7 @@ export const KapiWizard = ({
   const go = (next: number) => {
     const target = clampStep(next, steps.length);
     if (target === i) return;
-    if (step === undefined) setInner(target);
-    onStepChange?.(target);
+    setStep(target);
   };
 
   const jump = (idx: number) => {

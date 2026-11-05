@@ -2,6 +2,47 @@
 
 ## No publicado
 
+### Deprecado: `clampMenuPosition`
+
+- `clampMenuPosition` queda `@deprecated` con el mismo resultado hasta 1.0: es un wrapper del motor de
+  posicionamiento. Usa `placePopover({ x, y }, size, viewport, { offset: 0, flip: false, shift: "both", margin })`,
+  o `usePlacement` con esas opciones dentro de un componente.
+- Interno: se borraron los helpers de posición que ya solo usaban los tests (`placeMenu`, `placeAutocompleteMenu`,
+  `menuPositionFrom`, `placeActionMenu`, `clampMenuLeft` y `popoverPosition` del tour; ninguno era público). Sus
+  casos quedaron fijados contra `placePopover` con las opciones de cada componente.
+
+### Un solo cargador async para Select, Autocomplete y FacetedSearch
+
+- Agregado: los loaders async reciben `signal`. `KapiAutocomplete` llama a `loadOptions(query, { signal })`
+  (antes solo `query`); un loader que solo recibe la búsqueda sigue funcionando. El `signal` se aborta cuando el
+  pedido queda viejo (otro texto, cerrar el menú o desmontar): pásalo a `fetch` para cancelar la request.
+- Corregido: KapiAutocomplete ahora aborta el pedido viejo cuando cambia el texto (antes lo dejaba en vuelo y solo
+  descartaba su respuesta), y un `loadOptions` que lanza un error sincrónico ya no escapa del debounce: cuenta como
+  sin resultados.
+- Corregido: cambiar `reloadKey` de `KapiSelect` mientras una carga está en vuelo la volvía a pedir abortada y el
+  menú quedaba en "Cargando…"; ahora se pide de nuevo y muestra el resultado.
+- Interno: `KapiSelect`, `KapiAutocomplete` y `KapiFacetedSearch` comparten el mismo motor de carga (debounce,
+  último pedido gana, abort). En `KapiSelect` y `KapiFacetedSearch` el pedido anterior se aborta apenas cambia el
+  texto, sin esperar al siguiente pedido.
+
+### Posición: Tooltip, panel Columnas y Fab con el motor de `usePlacement`
+
+- El panel Columnas de `KapiTable` elige su lado (arriba o abajo) también si la página se desplaza con el panel
+  abierto; antes lo fijaba al abrir.
+- Corregido: un `KapiFab` arrastrado vuelve a elegir el lado de su panel cuando la ventana cambia de tamaño.
+
+### Corregido: Escape y clic afuera con capas anidadas
+
+Todas las capas descartables (Popover, NotificationBell, Annotation, Fab, ShapeSheet,
+AccountMenu, Tour, Select, MenuButton y los pickers) cierran con un solo mecanismo interno.
+
+- Escape cierra solo la capa de arriba: con un popover dentro de otro, el primer Escape
+  cierra el interno (antes se cerraba primero el externo).
+- Una Annotation, un Fab o un ShapeSheet dentro de un modal ya no cierran el modal junto
+  con ellos al apretar Escape; un tour abierto con un modal deja Escape al modal.
+- El clic afuera se detecta con `pointerdown` en captura: responde igual al toque y al
+  mouse, y un arrastre que empieza adentro y termina afuera no cierra.
+
 ### Unificado: `KapiDropdown` pasa a ser `KapiSelect variant="chip"`; `KapiShapeSheet` controlado
 
 - Agregado: `KapiSelect` suma `variant="chip"` (tipo `KapiSelectVariant`), con `icon` y `label` adentro del chip:

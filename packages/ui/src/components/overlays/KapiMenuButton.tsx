@@ -67,8 +67,8 @@ export const KapiMenuButton = ({
   }, []);
 
   // Shared engine: measured on open, on every scroll (capture: nested scrollers) / resize and size change.
-  // Same rule as `placeActionMenu` plus the horizontal clamp (`shift`). Not hidden while unmeasured: the
-  // first item takes focus on open.
+  // Edge align by available room, flip, and the horizontal clamp (`shift`). Not hidden while unmeasured:
+  // the first item takes focus on open.
   const {
     placement: pos,
     style,

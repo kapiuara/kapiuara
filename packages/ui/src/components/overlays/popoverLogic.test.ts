@@ -147,6 +147,8 @@ describe("shiftIntoView", () => {
     expect(shiftIntoView(950, 160, 1000)).toBe(832);
     expect(shiftIntoView(-5, 160, 1000)).toBe(8);
     expect(shiftIntoView(0, 2000, 1000)).toBe(8);
+    expect(shiftIntoView(100, 160, 1000)).toBe(100);
+    expect(shiftIntoView(999, 10, 1000, 0)).toBe(990);
   });
 });
 

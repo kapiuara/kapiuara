@@ -311,8 +311,10 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
    navegador. `KapiSelect` con `loadOptions` busca en el servidor mientras se escribe, con espera
    (`loadDelay`) y cancelación.
 
-6. **Cancelar lo que ya no sirve.** `onRefresh`, las `toolbarActions` y `loadOptions` reciben un `signal` que
-   se aborta al desmontar o al pedir de nuevo: pásalo a `fetch` (`fetch(url, { signal })`). Para botones
+6. **Cancelar lo que ya no sirve.** `onRefresh`, las `toolbarActions` y los `loadOptions` (de `KapiSelect`,
+   `KapiAutocomplete` y las facetas de `KapiFacetedSearch`) reciben un `signal` que se aborta al desmontar o al
+   pedir de nuevo: pásalo a `fetch` (`fetch(url, { signal })`). En `KapiAutocomplete` es un segundo argumento
+   opcional: `loadOptions={(query, { signal }) => …}`, y un loader que solo recibe `query` sigue sirviendo. Para botones
    propios, `useAsyncTasks` da el mismo manejo (sin doble disparo, error a la consola, abort al desmontar).
 
 7. **Medir antes de optimizar.** `vite build` muestra el peso de cada archivo; con `build.sourcemap` y una

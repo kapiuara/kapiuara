@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -13,7 +12,8 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { KapiOverlayPortal } from "./overlayPortal";
 import { useExitPresence } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
-import { isOutsidePopover, type KapiPopoverAlign, type KapiPopoverSide } from "./popoverLogic";
+import { useDismiss } from "../../hooks/useDismiss";
+import type { KapiPopoverAlign, KapiPopoverSide } from "./popoverLogic";
 import "./KapiPopover.css";
 
 export type KapiPopoverProps = {
@@ -84,10 +84,6 @@ export function KapiPopover({
   const popRef = useRef<HTMLDivElement>(null);
   const popRefs = useMergedRefs(popRef, ref);
   const [root, setRoot] = useState<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  });
 
   // Montado mientras abierto o animando la salida (el CSS de `data-closing` define la duración).
   const { present, closing } = useExitPresence(open, popRef);
@@ -108,25 +104,15 @@ export function KapiPopover({
     width: matchAnchorWidth ? "min-anchor" : "content"
   });
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!closeOnEscape || e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      onCloseRef.current?.();
-      if (restoreFocus) anchorRef.current?.focus();
-    };
-    const onDown = (e: PointerEvent) => {
-      if (closeOnOutside && isOutsidePopover(e.target, [popRef.current, anchorRef.current]))
-        onCloseRef.current?.();
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown, true);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown, true);
-    };
-  }, [open, closeOnEscape, closeOnOutside, restoreFocus, anchorRef]);
+  useDismiss(open, {
+    zones: [popRef, anchorRef],
+    escape: closeOnEscape,
+    outside: closeOnOutside,
+    onDismiss: (reason) => {
+      onClose?.();
+      if (reason === "escape" && restoreFocus) anchorRef.current?.focus();
+    }
+  });
 
   if (!present) return null;
   return (
