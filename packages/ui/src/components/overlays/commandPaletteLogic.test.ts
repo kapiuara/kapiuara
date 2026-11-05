@@ -1,14 +1,18 @@
+import { enabledIndexes, nextEnabledIndex } from "./menuKeyboardLogic";
 import { describe, expect, it } from "vitest";
 import {
   clampActiveIndex,
   filterGroups,
   flattenNavigable,
   matchesCommand,
-  moveActiveIndex,
   nodeText,
   normalizeText,
   type CommandLike
 } from "./commandPaletteLogic";
+
+/** El ex-`moveActiveIndex` es el motor único sobre una lista sin deshabilitados: mismas expectativas. */
+const moveActiveIndex = (current: number, count: number, direction: 1 | -1): number =>
+  nextEnabledIndex(current, direction === 1 ? "next" : "prev", enabledIndexes(count));
 
 const cmd = (id: string, text: string, extra: Partial<CommandLike> = {}): CommandLike => ({
   id,

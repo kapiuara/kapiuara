@@ -1,4 +1,4 @@
-import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic";
+import { enabledIndexes, navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 
 export type KapiFilterChipTone = "neutral" | "primary" | "success" | "warning" | "danger";
 
@@ -52,15 +52,6 @@ export const activeChipIndex = (
   );
 };
 
-const CHIP_KEYS: Record<string, MenuNavKey> = {
-  ArrowRight: "next",
-  ArrowDown: "next",
-  ArrowLeft: "prev",
-  ArrowUp: "prev",
-  Home: "first",
-  End: "last"
-};
-
 /**
  * Próximo índice al navegar con el teclado. Flechas circulares; Home/End a los extremos; los índices
  * que `isDisabled` marca se saltean (mismo motor que los menús, `nextEnabledIndex`).
@@ -72,10 +63,9 @@ export const nextChipIndex = (
   key: string,
   isDisabled?: (index: number) => boolean
 ): number | null => {
-  const dir = CHIP_KEYS[key];
+  const dir = navKeyOf(key, "both");
   if (!dir || length <= 0) return null;
-  const enabled = Array.from({ length }, (_, i) => i).filter((i) => !isDisabled?.(i));
-  const next = nextEnabledIndex(current, dir, enabled);
+  const next = nextEnabledIndex(current, dir, enabledIndexes(length, isDisabled));
   return next < 0 ? null : next;
 };
 

@@ -24,9 +24,9 @@ import {
   filterOptions,
   highlightParts,
   AUTOCOMPLETE_MENU_PLACEMENT,
-  moveActiveIndex,
   shouldOpen
 } from "./autocompleteLogic";
+import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import "./KapiAutocomplete.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
@@ -320,7 +320,13 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
           setDismissed(false);
           return;
         }
-        setActiveIndex(moveActiveIndex(active, visible.length, event.key === "ArrowDown" ? 1 : -1));
+        setActiveIndex(
+          nextEnabledIndex(
+            active,
+            event.key === "ArrowDown" ? "next" : "prev",
+            enabledIndexes(visible.length)
+          )
+        );
         break;
       }
       case "Enter": {

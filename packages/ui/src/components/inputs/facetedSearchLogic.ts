@@ -120,13 +120,6 @@ export function facetMenuItems(
   return items;
 }
 
-/** Mueve el ítem activo con vuelta; desde `-1` entra por el extremo según la dirección. */
-export const moveActive = (index: number, count: number, delta: 1 | -1): number => {
-  if (count === 0) return -1;
-  if (index < 0) return delta > 0 ? 0 : count - 1;
-  return (index + delta + count) % count;
-};
-
 export type KapiFacetKeyAction =
   "next" | "prev" | "select" | "text" | "cancel" | "close" | "dropPending" | "removeLast";
 

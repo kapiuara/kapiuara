@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### Internos: capas, teclado de listas y dirección
+
+- Corregido: `KapiContextMenu`, el panel «Columnas» de `KapiTable` y `KapiAccountMenu` descartan con Escape por la
+  pila compartida de capas: dentro de un `KapiModal`, Escape cierra solo la capa de arriba también cuando el foco
+  ya salió de ella (antes cerraba el modal y la capa juntos). El foco vuelve al disparador como antes.
+- Corregido: con el panel «Columnas» de `KapiTable` cerrado, Escape con el foco en el botón «Columnas» ya no se
+  pierde: dentro de un modal lo cierra.
+- Corregido: `KapiFab`, `KapiOffcanvas` (`side="start" | "end"`) y `KapiTooltip` toman la dirección del `dir`
+  declarado en el DOM antes que la del `KapiLocaleProvider`, como el CSS y el teclado: con `KapiShell dir="ltr"`
+  dentro de un provider `dir="rtl"` ya no se dibujan espejados. Sin `dir` en el DOM manda el provider, también
+  para `KapiTooltip` al abrir (antes arrancaba con el lado del provider y al medir pasaba al de LTR).
+
 ### Menús, cuenta en el rail, alertas y select: piezas que faltaban
 
 - Agregado: `KapiMenuButton` suma `size` (la escala de `KapiButton`), `disabled`, estado `open` / `defaultOpen` /

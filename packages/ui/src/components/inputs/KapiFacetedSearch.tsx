@@ -14,7 +14,6 @@ import {
   facetMenuItems,
   facetOptionName,
   isDateFacet,
-  moveActive,
   toDateRangeValue,
   toDateValue,
   type KapiFacet,
@@ -23,6 +22,7 @@ import {
   type KapiFacetOperator,
   type KapiFacetOption
 } from "./facetedSearchLogic";
+import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import "./KapiFacetedSearch.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -303,7 +303,7 @@ export function KapiFacetedSearch({
       case "next":
       case "prev":
         setOpen(true);
-        setActive((i) => moveActive(showMenu ? i : -1, items.length, action === "next" ? 1 : -1));
+        setActive((i) => nextEnabledIndex(showMenu ? i : -1, action, enabledIndexes(items.length)));
         break;
       case "select": {
         const item = items[active];

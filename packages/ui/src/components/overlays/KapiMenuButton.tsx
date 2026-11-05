@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useDismiss } from "../../hooks/useDismiss";
+import { useFocusReturn } from "../../hooks/useFocusReturn";
 import { useControllableState } from "../../hooks/useControllableState";
 import {
   KapiButton,
@@ -107,12 +108,13 @@ export const KapiMenuButton = ({
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
+  const { restore } = useFocusReturn(open, { container: menuRef, target: btnRef });
   const close = useCallback(
     (returnFocus: boolean) => {
       setOpen(false);
-      if (returnFocus) btnRef.current?.focus();
+      if (returnFocus) restore();
     },
-    [setOpen]
+    [setOpen, restore]
   );
 
   // Shared engine: measured on open, on every scroll (capture: nested scrollers) / resize and size change.
@@ -184,7 +186,6 @@ export const KapiMenuButton = ({
             style={style}
             items={items}
             focusRequest={1}
-            escapeByLayer
             onClose={close}
             onActivate={(item, event) => {
               if (!item.keepOpen) close(true);

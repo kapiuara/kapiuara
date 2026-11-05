@@ -1,5 +1,5 @@
 // Lógica pura de KapiTree (sin React): se testea acá, no en el markup.
-import { normalizeText } from "../inputs/selectLogic";
+import { findTypeaheadMatch } from "../overlays/menuKeyboardLogic";
 
 /**
  * Nodo de `KapiTree`. `T` tipa `data` (el dato de negocio que vuelve en los callbacks y en `renderLabel`);
@@ -122,16 +122,10 @@ export const matchTypeahead = (
   fromIndex: number,
   query: string
 ): string | null => {
-  const q = normalizeText(query);
-  if (!q || visible.length === 0) return null;
-  const repeated = q.length > 1 && [...q].every((c) => c === q[0]);
-  const needle = repeated ? q.charAt(0) : q;
-  const start = q.length > 1 && !repeated ? fromIndex : fromIndex + 1;
-  for (let step = 0; step < visible.length; step++) {
-    const v = visible[(start + step) % visible.length];
-    if (v && normalizeText(v.node.label).startsWith(needle)) return v.node.id;
-  }
-  return null;
+  const index = findTypeaheadMatch(visible.length, (i) => visible[i]!.node.label, fromIndex, query, {
+    cycleRepeated: true
+  });
+  return index < 0 ? null : visible[index]!.node.id;
 };
 
 /** Teclas que maneja `treeKeyAction` (fuente única: el componente las previene aunque no hagan nada). */

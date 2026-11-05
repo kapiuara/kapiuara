@@ -51,7 +51,7 @@ import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarni
 import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
-import { directionOf, type KapiDir } from "../../hooks/directionLogic";
+import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -480,7 +480,7 @@ export const KapiOffcanvas = ({ open, onExited, side, ...props }: KapiOffcanvasP
 
   const root = usePortalRoot();
   if (phase === "unmounted" || !root) return null;
-  const textDir = providerDir ?? directionOf(root);
+  const textDir = resolveDirection(root, providerDir);
 
   return createPortal(
     <OffcanvasDialog

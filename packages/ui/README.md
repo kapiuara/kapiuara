@@ -1873,9 +1873,10 @@ const EN: KapiLabelOverrides = {
   `KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker` y `KapiEventCalendar`. Los cuatro aceptan también la
   prop `weekStartsOn`, que gana. Sin ninguno, sale del locale (`Intl.Locale#getWeekInfo`: `en-US` → domingo,
   `es`/`es-AR` → lunes); sin locale o sin soporte del navegador, lunes. `useKapiWeekStart(prop)` resuelve el día.
-- **`dir`**: la dirección la decide el atributo `dir` del DOM (en la raíz `.kapi` o en cualquier ancestro). El
-  provider la expone (`useKapiDir()`), `KapiShell` la escribe en su raíz y `KapiOffcanvas` la usa para
-  `side="start" | "end"`. Con `dir="rtl"`:
+- **`dir`**: la dirección la decide el atributo `dir` del DOM (en la raíz `.kapi` o en cualquier ancestro), la
+  misma que sigue el CSS. El provider la expone (`useKapiDir()`) y `KapiShell` la escribe en su raíz; solo cuando
+  ningún ancestro declara `dir`, `KapiFab`, `KapiOffcanvas` (`side="start" | "end"`) y `KapiTooltip` caen en la
+  del provider. Un `dir` del DOM le gana siempre al del provider. Con `dir="rtl"`:
   - el CSS usa propiedades lógicas (`inset-inline-start`, `margin-inline-end`, `text-align: start`…), así que el
     layout se espeja; en LTR valen exactamente lo mismo que `left`/`right`;
   - las flechas horizontales se espejan en `KapiTabs`, `KapiSegmented`, `KapiFilterChips`, `KapiTree`,

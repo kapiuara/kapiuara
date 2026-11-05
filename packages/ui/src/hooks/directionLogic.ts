@@ -7,11 +7,23 @@
 export type KapiDir = "ltr" | "rtl";
 
 /**
- * Dirección efectiva de `el`: el `dir` del ancestro más cercano que lo declara (incluido `el`).
- * `"rtl"` solo si ese atributo dice `rtl`; cualquier otro valor (o ninguno) es `"ltr"`.
+ * Única fuente de la dirección del texto: el `dir` del ancestro más cercano que lo declara (incluido
+ * `el`), el mismo que usa el CSS para sus propiedades lógicas. Sin ningún `dir` en el DOM vale
+ * `fallback` (el `dir` del `KapiLocaleProvider`, que KapiShell escribe en la raíz) o LTR. Un `dir`
+ * declarado le gana al del provider: así el teclado, el posicionamiento y el CSS nunca discrepan.
+ * `"rtl"` solo si el atributo dice `rtl`; cualquier otro valor declarado es `"ltr"`.
  */
-export const directionOf = (el: Element | null | undefined): KapiDir =>
-  el?.closest("[dir]")?.getAttribute("dir")?.toLowerCase() === "rtl" ? "rtl" : "ltr";
+export const resolveDirection = (el: Element | null | undefined, fallback?: KapiDir | undefined): KapiDir => {
+  const declared = typeof el?.closest === "function" ? el.closest("[dir]") : null;
+  if (!declared) return fallback ?? "ltr";
+  return declared.getAttribute("dir")?.toLowerCase() === "rtl" ? "rtl" : "ltr";
+};
+
+/**
+ * Dirección efectiva de `el` según el DOM (`resolveDirection` sin provider): el `dir` del ancestro más
+ * cercano que lo declara; ninguno es `"ltr"`.
+ */
+export const directionOf = (el: Element | null | undefined): KapiDir => resolveDirection(el);
 
 /**
  * Flechas horizontales en términos lógicos: en RTL, ArrowLeft avanza (va hacia el fin) y ArrowRight
@@ -27,8 +39,7 @@ export const logicalArrowKey = (key: string, dir: KapiDir): string => {
 
 /** `logicalArrowKey` con la dirección del elemento del evento (el que tiene el handler). */
 export const logicalKeyOf = (event: { key: string; currentTarget: EventTarget | null }): string => {
-  const target = event.currentTarget as Element | null;
-  return logicalArrowKey(event.key, typeof target?.closest === "function" ? directionOf(target) : "ltr");
+  return logicalArrowKey(event.key, directionOf(event.currentTarget as Element | null));
 };
 
 /**

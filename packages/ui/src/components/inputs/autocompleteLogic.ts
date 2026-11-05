@@ -28,13 +28,6 @@ export const filterOptions = <T>(
   return [...prefix, ...inner].slice(0, cap);
 };
 
-/** Next/previous active index with wrap. From "none" (-1): down -> first, up -> last. */
-export const moveActiveIndex = (current: number, count: number, direction: 1 | -1): number => {
-  if (count <= 0) return -1;
-  if (current < 0 || current >= count) return direction === 1 ? 0 : count - 1;
-  return (current + direction + count) % count;
-};
-
 /** Keep the active index valid when the list changes: -1 when empty, otherwise clamped into range. */
 export const clampActiveIndex = (index: number, count: number): number => {
   if (count <= 0) return -1;

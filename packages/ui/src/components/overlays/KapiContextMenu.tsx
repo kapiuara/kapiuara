@@ -17,7 +17,8 @@ import type { KapiMenuItemTone } from "../tone";
 export { menuItemClass } from "./menuList";
 import "./overlays.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
-import { activeElementOf, activeHTMLElementOf, docOf } from "../../hooks/ownerDocument";
+import { useDismiss } from "../../hooks/useDismiss";
+import { useFocusReturn } from "../../hooks/useFocusReturn";
 
 /**
  * Ítem de un menú de acciones (KapiContextMenu, KapiMenuButton, menús de KapiTable y KapiShell): un
@@ -149,17 +150,12 @@ const ContextMenuList = ({
   const menuRef = useRef<HTMLDivElement>(null);
   const menuRefs = useMergedRefs(menuRef, ref);
 
-  // Al montar: guarda dónde estaba el foco (layout effect: antes de que la lista lleve el foco al primer
-  // ítem). Al desmontar lo devuelve, salvo que el foco ya se haya ido a otro lado (Tab).
-  useLayoutEffect(() => {
-    const menu = menuRef.current;
-    const previous = activeHTMLElementOf(menu);
-    return () => {
-      const active = activeElementOf(menu);
-      const focusLost = !active || active === docOf(menu)?.body || (menu?.contains(active) ?? false);
-      if (focusLost && previous?.isConnected) previous.focus();
-    };
-  }, []);
+  // Guarda dónde estaba el foco al montar (antes de que la lista lo lleve al primer ítem) y lo devuelve
+  // al desmontar, salvo que ya se haya ido a otro lado (Tab).
+  useFocusReturn(true, { container: menuRef, restoreOnDeactivate: "if-lost" });
+  // Escape por la pila compartida: dentro de un modal cierra solo el menú, con el foco donde esté. El
+  // clic afuera es del backdrop, que además se traga el clic (no llega a lo que está debajo).
+  useDismiss(true, { zones: [menuRef], outside: false, onDismiss: () => onClose() });
 
   // Motor único con ancla punto: tamaño medido (el estimado sólo mientras no hay medida), acotado en
   // ambos ejes y sin vuelta. Visible desde el primer render: el primer ítem toma el foco al montar.

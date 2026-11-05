@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { directionOf, logicalArrowKey, logicalKeyOf, physicalSide } from "./directionLogic";
+import { directionOf, logicalArrowKey, logicalKeyOf, physicalSide, resolveDirection } from "./directionLogic";
 
 // Sin DOM (proyecto `logic`): un elemento mínimo con `closest` y `getAttribute`.
 type FakeEl = { dir?: string; parent?: FakeEl };
@@ -15,6 +15,24 @@ const el = (dir?: string, parent?: FakeEl): Element => {
     }) as unknown as Element;
   return wrap(self);
 };
+
+describe("resolveDirection (única fuente)", () => {
+  it("un dir declarado en el DOM le gana al del provider", () => {
+    expect(resolveDirection(el(undefined, { dir: "ltr" }), "rtl")).toBe("ltr");
+    expect(resolveDirection(el(undefined, { dir: "rtl" }), "ltr")).toBe("rtl");
+  });
+
+  it("sin dir en el DOM usa el del provider; sin ninguno, ltr", () => {
+    expect(resolveDirection(el(), "rtl")).toBe("rtl");
+    expect(resolveDirection(el())).toBe("ltr");
+    expect(resolveDirection(null, "rtl")).toBe("rtl");
+    expect(resolveDirection(undefined)).toBe("ltr");
+  });
+
+  it("un valor declarado que no es rtl (auto, vacío) es ltr aunque el provider diga rtl", () => {
+    expect(resolveDirection(el("auto"), "rtl")).toBe("ltr");
+  });
+});
 
 describe("directionOf", () => {
   it("sin dir en la cadena es ltr", () => {
