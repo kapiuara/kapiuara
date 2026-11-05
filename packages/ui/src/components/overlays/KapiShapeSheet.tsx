@@ -7,6 +7,7 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useDismiss } from "../../hooks/useDismiss";
 
 /** `className`/`style`/`id` van al contenedor que se transforma; abierto, `width`/`height` ganan sobre `style`. */
 export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
@@ -29,13 +30,6 @@ export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
   /** Se llama al abrir o cerrar (FAB, botón cerrar, Escape, click afuera). */
   onOpenChange?: ((open: boolean) => void) | undefined;
 };
-
-/** ¿La tecla cierra el panel? */
-export const isDismissKey = (key: string): boolean => key === "Escape";
-
-/** ¿El target del evento cae fuera de `root`? (sin root o sin target no hay nada que cerrar). */
-export const isOutsideTarget = (root: Node | null, target: EventTarget | null): boolean =>
-  root !== null && target instanceof Node && !root.contains(target);
 
 /**
  * "Container transform": el FAB circular se TRANSFORMA en panel (tamaño + radio + color).
@@ -80,8 +74,6 @@ export const KapiShapeSheet = ({
   const setOpen = (next: boolean) => {
     if (next !== openRef.current) commitOpen(next);
   };
-  const setOpenRef = useRef(setOpen);
-  setOpenRef.current = setOpen;
   // Al cerrar con el botón o Escape el foco vuelve al FAB; con click fuera no se lo roba al destino.
   const restoreFocus = useRef(false);
   const dismiss = () => {
@@ -98,24 +90,13 @@ export const KapiShapeSheet = ({
     }
   }, [open]);
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const onPointerDown = (e: PointerEvent) => {
-      if (isOutsideTarget(rootRef.current, e.target)) setOpenRef.current(false);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (isDismissKey(e.key)) {
-        restoreFocus.current = true;
-        setOpenRef.current(false);
-      }
-    };
-    document.addEventListener("pointerdown", onPointerDown);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("pointerdown", onPointerDown);
-      document.removeEventListener("keydown", onKeyDown);
-    };
-  }, [open]);
+  useDismiss(open, {
+    zones: [rootRef],
+    onDismiss: (reason) => {
+      if (reason === "escape") restoreFocus.current = true;
+      setOpen(false);
+    }
+  });
 
   return (
     // width/height del panel abierto son props: el único inline inevitable

@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -18,6 +19,8 @@ import {
   type FabPosition
 } from "./fabLogic";
 import { useKapiRoot } from "../../hooks/kapiRoot";
+import { useDismiss } from "../../hooks/useDismiss";
+import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -144,26 +147,16 @@ export const KapiFab = ({
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDoc = (e: PointerEvent) => {
-      if (hasPanel && keepOpen) return;
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+  useDismiss(open, {
+    zones: [wrapRef],
+    outside: !(hasPanel && keepOpen),
+    onDismiss: (reason) => {
       // Con el foco adentro, Escape lo devuelve al botón (si no, quedaría en un nodo que se desmonta).
-      const inside = wrapRef.current?.contains(document.activeElement) ?? false;
+      const inside = reason === "escape" && (wrapRef.current?.contains(document.activeElement) ?? false);
       setOpen(false);
       if (inside) mainRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, hasPanel, keepOpen, setOpen]);
+    }
+  });
 
   // Al abrir el panel, el foco va a su primer control (o al panel mismo).
   useEffect(() => {
@@ -175,13 +168,32 @@ export const KapiFab = ({
     (first ?? el)?.focus();
   }, [open, hasPanel]);
 
-  // Si la ventana se achica, reacomodar el FAB movido.
+  // Arrastrado, el panel abre hacia donde haya más lugar: se mide el contenedor después de moverlo
+  // (antes del paint), nunca durante el render.
+  const [dragPlacement, setDragPlacement] = useState<FabPanelPlacement | null>(null);
+  const measurePlacement = useCallback((moved: boolean) => {
+    const el = wrapRef.current;
+    const next = moved && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport()) : null;
+    setDragPlacement(next); // mismo string → React no re-renderiza
+  }, []);
+  useLayoutEffect(() => {
+    measurePlacement(pos !== null);
+  }, [pos, open, root, measurePlacement]);
+
+  // Si la ventana cambia, reacomodar el FAB movido y volver a elegir el lado del panel (un cálculo
+  // por frame; sin cambio, sin re-render).
+  const moved = pos !== null;
   useEffect(() => {
-    if (!pos) return undefined;
-    const onResize = () => setPos((p) => (p ? clampNow(p) : p));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [pos, clampNow]);
+    if (!moved) return undefined;
+    return onViewportChange(() => {
+      setPos((p) => {
+        if (!p) return p;
+        const next = clampNow(p);
+        return next.x === p.x && next.y === p.y ? p : next;
+      });
+      measurePlacement(true);
+    });
+  }, [moved, clampNow, measurePlacement]);
 
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!draggable || e.button !== 0 || !wrapRef.current) return;
@@ -224,8 +236,7 @@ export const KapiFab = ({
   if (!root) return null;
 
   // Sin arrastrar, el panel sale del rincón de `position`; arrastrado, hacia donde haya más lugar.
-  const wrapRect = pos && wrapRef.current ? wrapRef.current.getBoundingClientRect() : null;
-  const placement = wrapRect ? fabPanelPlacement(wrapRect, placementViewport()) : PANEL_FROM_CORNER[position];
+  const placement = (pos && dragPlacement) || PANEL_FROM_CORNER[position];
 
   const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [

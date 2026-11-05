@@ -1280,3 +1280,50 @@ describe("KapiTable barra: recargar, acciones async y contexto (DOM)", () => {
     expect(screen.getAllByRole("button").map((b) => b.textContent)).toContain("Exportar CSV");
   });
 });
+
+describe("KapiTable panel Columnas: lado y alto (pins T14)", () => {
+  const openAt = async (top: number, bottom: number) => {
+    const { user } = renderKapi(<KapiTable columns={columns} rows={rows} columnToggle />);
+    const button = screen.getByRole("button", { name: "Columnas" });
+    button.getBoundingClientRect = () => ({
+      top,
+      bottom,
+      left: 600,
+      right: 700,
+      width: 100,
+      height: bottom - top,
+      x: 600,
+      y: top,
+      toJSON: () => ({})
+    });
+    await user.click(button);
+    return screen.getByRole("dialog", { name: "Columnas" });
+  };
+
+  it("con lugar abajo abre hacia abajo con el alto recortado a ese lugar", async () => {
+    const panel = await openAt(100, 136);
+    expect(panel).toHaveClass("kapi-dropdown__menu--down");
+    expect(panel.style.maxHeight).toBe(`${Math.min(window.innerHeight - 136 - 16, 560)}px`);
+  });
+
+  it("con el botón al pie abre hacia arriba con el alto del lugar de arriba", async () => {
+    const top = window.innerHeight - 60;
+    const panel = await openAt(top, top + 36);
+    expect(panel).toHaveClass("kapi-dropdown__menu--up");
+    expect(panel.style.maxHeight).toBe(`${Math.min(top - 16, 560)}px`);
+  });
+
+  it("justo en el borde de 360px cómodos sigue abajo; un píxel menos va arriba", async () => {
+    const bottom = window.innerHeight - 376;
+    const down = await openAt(bottom - 36, bottom);
+    expect(down).toHaveClass("kapi-dropdown__menu--down");
+    expect(down.style.maxHeight).toBe("360px");
+  });
+
+  it("un píxel menos que 360 cómodos pero menos lugar arriba: sigue abajo", async () => {
+    const bottom = window.innerHeight - 375;
+    const panel = await openAt(bottom - 36, bottom);
+    expect(panel).toHaveClass("kapi-dropdown__menu--down");
+    expect(panel.style.maxHeight).toBe("359px");
+  });
+});

@@ -71,3 +71,31 @@ describe("KapiAnnotation (DOM): passthrough en el término", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiAnnotation (DOM): popover interactivo se descarta", () => {
+  const ui = (
+    <>
+      <KapiAnnotation data-testid="an" popover={{ body: "Detalle" }} info="x" interactive>
+        CUIT
+      </KapiAnnotation>
+      <p>Afuera</p>
+    </>
+  );
+
+  it("un pointerdown dentro del popover no lo cierra; afuera sí", async () => {
+    const { user } = renderKapi(ui);
+    await user.hover(screen.getByTestId("an"));
+    fireEvent.pointerDown(screen.getByRole("tooltip"));
+    expect(screen.getByRole("tooltip")).toBeInTheDocument();
+    fireEvent.pointerDown(screen.getByText("Afuera"));
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+  });
+
+  it("Escape en cualquier parte lo cierra", async () => {
+    const { user } = renderKapi(ui);
+    await user.hover(screen.getByTestId("an"));
+    fireEvent.keyDown(document.body, { key: "Escape" });
+    expect(screen.queryByRole("tooltip")).not.toBeInTheDocument();
+    expect(screen.getByTestId("an")).toHaveAttribute("data-dismissed");
+  });
+});

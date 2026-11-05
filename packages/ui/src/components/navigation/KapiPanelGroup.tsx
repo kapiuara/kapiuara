@@ -1,6 +1,7 @@
-import { useId, useState, type ReactNode } from "react";
+import { useId, type ReactNode } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronRight, ExternalLink } from "lucide-react";
-import { formatCount, panelGroupClasses, resolveOpen } from "./panelGroupLogic";
+import { formatCount, panelGroupClasses } from "./panelGroupLogic";
 import { activeIdIn } from "./activeItemLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -166,13 +167,7 @@ export function KapiPanelGroup<Id extends string = string>({
   const uid = useId();
   const bodyId = `${uid}-body`;
   const headId = `${uid}-head`;
-  const [internal, setInternal] = useState(defaultOpen);
-  const isOpen = resolveOpen(open, internal);
-
-  const setGroupOpen = (next: boolean) => {
-    if (open === undefined) setInternal(next);
-    onOpenChange?.(next);
-  };
+  const [isOpen, setGroupOpen] = useControllableState(open, defaultOpen, onOpenChange);
   const toggle = () => setGroupOpen(!isOpen);
 
   // Panel plegado en modo mini: la cabecera es un ícono con tooltip; tocarla despliega el panel y abre el grupo.

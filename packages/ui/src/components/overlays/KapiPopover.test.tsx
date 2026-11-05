@@ -102,3 +102,45 @@ describe("KapiPopover (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiPopover: popovers anidados", () => {
+  const Nested = ({ onOuter, onInner }: { onOuter: () => void; onInner: () => void }) => {
+    const outerRef = useRef<HTMLButtonElement>(null);
+    const innerRef = useRef<HTMLButtonElement>(null);
+    const [inner, setInner] = useState(false);
+    return (
+      <>
+        <button ref={outerRef}>Exterior</button>
+        <KapiPopover open anchorRef={outerRef} onClose={onOuter} aria-label="Exterior">
+          <button ref={innerRef} onClick={() => setInner(true)}>
+            Abrir interior
+          </button>
+          <KapiPopover
+            open={inner}
+            anchorRef={innerRef}
+            onClose={() => {
+              onInner();
+              setInner(false);
+            }}
+            aria-label="Interior"
+          >
+            <p>Contenido interior</p>
+          </KapiPopover>
+        </KapiPopover>
+      </>
+    );
+  };
+
+  it("Escape cierra solo el de arriba", async () => {
+    const onOuter = vi.fn();
+    const onInner = vi.fn();
+    const { user } = renderKapi(<Nested onOuter={onOuter} onInner={onInner} />);
+    await user.click(screen.getByRole("button", { name: "Abrir interior" }));
+    expect(screen.getByText("Contenido interior")).toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(onInner).toHaveBeenCalledTimes(1);
+    expect(onOuter).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onOuter).toHaveBeenCalledTimes(1);
+  });
+});

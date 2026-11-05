@@ -21,7 +21,6 @@ import { inputClasses, type KapiInputSize } from "./KapiInput";
 import type { KapiFieldStatus } from "./KapiField";
 import {
   clampActiveIndex,
-  createRequestTracker,
   defaultGetLabel,
   filterOptions,
   highlightParts,
@@ -33,6 +32,7 @@ import "./KapiAutocomplete.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useAsyncLoader, type AsyncLoaderSlot } from "../../hooks/useAsyncLoader";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiAutocompleteRenderContext = {
@@ -100,8 +100,12 @@ type KapiAutocompleteSyncProps<T> = {
 };
 /** Asynchronous suggestions: `loadOptions` owns the filtering; results are not re-filtered. */
 type KapiAutocompleteAsyncProps<T> = {
-  /** Busca las sugerencias para el texto tipeado; el resultado se muestra tal cual (sin refiltrar). */
-  loadOptions: (query: string) => Promise<readonly T[]>;
+  /**
+   * Busca las sugerencias para el texto tipeado; el resultado se muestra tal cual (sin refiltrar).
+   * El segundo argumento trae `signal`, que se aborta cuando el pedido queda viejo (otra búsqueda, cerrar o
+   * desmontar): pasarlo a `fetch` cancela la request. Un loader que solo recibe la búsqueda sigue sirviendo.
+   */
+  loadOptions: (query: string, context: { signal: AbortSignal }) => Promise<readonly T[]>;
   /** Solo en el modo síncrono (excluye `loadOptions`). */
   options?: never;
 };
@@ -131,12 +135,12 @@ export const DEFAULT_AUTOCOMPLETE_LABELS: KapiAutocompleteLabels = {
 
 /** Vertical space between the input and its portaled menu, in px. */
 const MENU_GAP = 6;
-
-type AsyncState<T> = { query: string; options: readonly T[] };
+/** Punto de partida async: búsqueda vacía sin sugerencias (no muestra "Buscando…" al enfocar). */
+const EMPTY_ASYNC: AsyncLoaderSlot<readonly never[]> = { key: "", data: [], error: false };
 
 /**
  * Free-text typeahead (ARIA combobox + listbox). Suggestions come from `options` (filtered locally)
- * or `loadOptions` (debounced, with a loading state and a stale-response guard).
+ * or `loadOptions` (debounced, with a loading state; a stale request is aborted and never writes).
  */
 export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const {
@@ -196,56 +200,34 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const [focused, setFocused] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
-  const [asyncState, setAsyncState] = useState<AsyncState<T>>({ query: "", options: [] });
-  const [tracker] = useState(createRequestTracker);
   const listRef = useRef<HTMLUListElement>(null);
   const anchorRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-
-  // Latest async loader/label without re-triggering the debounce effect when the parent passes inline functions.
-  const loadRef = useRef(loadOptions);
-  useEffect(() => {
-    loadRef.current = loadOptions;
-  });
 
   const isAsync = loadOptions !== undefined;
   const open = shouldOpen({ focused, dismissed, query: value, minChars });
   const trimmed = value.trim();
 
-  // Async: debounced load; only the latest request may write results.
-  useEffect(() => {
-    if (!isAsync || !open) return;
-    const query = trimmed;
-    const timer = setTimeout(() => {
-      const load = loadRef.current;
-      if (!load) return;
-      const id = tracker.next();
-      load(query).then(
-        (result) => {
-          if (tracker.isCurrent(id)) setAsyncState({ query, options: result });
-        },
-        () => {
-          if (tracker.isCurrent(id)) setAsyncState({ query, options: [] });
-        }
-      );
-    }, debounceMs);
-    return () => clearTimeout(timer);
-  }, [isAsync, open, trimmed, debounceMs, tracker]);
+  // Async: con debounce y solo el último pedido escribe (el viejo se aborta). Vuelve a pedir al abrir aunque
+  // el texto no cambie, mostrando lo anterior; un error cuenta como sin resultados.
+  const asyncLoad = useAsyncLoader<readonly T[]>({
+    query: trimmed,
+    enabled: isAsync && open,
+    load: loadOptions,
+    delay: debounceMs,
+    revalidate: true,
+    initial: EMPTY_ASYNC
+  });
+  const asyncState = asyncLoad.last ?? EMPTY_ASYNC;
 
-  // Invalidate in-flight requests when the dropdown closes or the component unmounts.
-  useEffect(() => {
-    if (!open) tracker.cancel();
-    return () => tracker.cancel();
-  }, [open, tracker]);
-
-  const loading = isAsync && open && asyncState.query !== trimmed;
+  const loading = isAsync && open && asyncState.key !== trimmed;
 
   const items = useMemo<readonly T[]>(() => {
-    if (isAsync) return asyncState.options.slice(0, maxResults > 0 ? maxResults : undefined);
+    if (isAsync) return (asyncState.data ?? []).slice(0, maxResults > 0 ? maxResults : undefined);
     return filterOptions(options ?? [], value, getLabel, maxResults);
     // getLabel identity is intentionally ignored: inline getLabel would defeat the memo.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isAsync, asyncState.options, options, value, maxResults]);
+  }, [isAsync, asyncState.data, options, value, maxResults]);
 
   const visible = loading ? [] : items;
   const active = clampActiveIndex(activeIndex, visible.length);

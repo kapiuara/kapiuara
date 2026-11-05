@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { useOutsidePress } from "./useOutsidePress";
 
-const Probe = ({ active, onOutside }: { active: boolean; onOutside: (event: MouseEvent) => void }) => {
+const Probe = ({ active, onOutside }: { active: boolean; onOutside: (event: PointerEvent) => void }) => {
   const a = useRef<HTMLDivElement>(null);
   const b = useRef<HTMLDivElement>(null);
   useOutsidePress(active, [a, b], onOutside);
@@ -19,18 +19,18 @@ const Probe = ({ active, onOutside }: { active: boolean; onOutside: (event: Mous
 };
 
 describe("useOutsidePress", () => {
-  it("avisa con un mousedown fuera de todas las zonas", () => {
+  it("avisa con un pointerdown fuera de todas las zonas", () => {
     const onOutside = vi.fn();
     const { getByTestId } = render(<Probe active onOutside={onOutside} />);
-    fireEvent.mouseDown(getByTestId("out"));
+    fireEvent.pointerDown(getByTestId("out"));
     expect(onOutside).toHaveBeenCalledTimes(1);
   });
 
   it("no avisa dentro de cualquiera de las zonas (también en un hijo)", () => {
     const onOutside = vi.fn();
     const { getByTestId } = render(<Probe active onOutside={onOutside} />);
-    fireEvent.mouseDown(getByTestId("inside-a"));
-    fireEvent.mouseDown(getByTestId("b"));
+    fireEvent.pointerDown(getByTestId("inside-a"));
+    fireEvent.pointerDown(getByTestId("b"));
     expect(onOutside).not.toHaveBeenCalled();
   });
 
@@ -38,11 +38,11 @@ describe("useOutsidePress", () => {
     const first = vi.fn();
     const second = vi.fn();
     const { getByTestId, rerender } = render(<Probe active={false} onOutside={first} />);
-    fireEvent.mouseDown(getByTestId("out"));
+    fireEvent.pointerDown(getByTestId("out"));
     expect(first).not.toHaveBeenCalled();
     rerender(<Probe active onOutside={first} />);
     rerender(<Probe active onOutside={second} />);
-    fireEvent.mouseDown(getByTestId("out"));
+    fireEvent.pointerDown(getByTestId("out"));
     expect(first).not.toHaveBeenCalled();
     expect(second).toHaveBeenCalledTimes(1);
   });

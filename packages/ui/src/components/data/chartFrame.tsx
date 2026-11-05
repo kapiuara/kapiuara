@@ -1,11 +1,12 @@
 // La cáscara que comparten todos los gráficos: título, selector de vista, leyenda, vista de
+import { useControllableState } from "../../hooks/useControllableState";
 // tabla y estado vacío. No se exporta desde el barril: es composición interna, no API.
 //
 // Existe porque la tabla NO es opcional. Tres slots de la paleta clara quedan abajo de 3:1 contra
 // la card, así que el color solo no alcanza para leer un gráfico: cada forma nueva tiene que
 // traer su tabla, y si cada una la escribiera por su cuenta, la primera que se olvide deja un
 // gráfico ilegible sin que nada lo note.
-import { useId, useState, type CSSProperties, type ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
@@ -125,12 +126,7 @@ export const useChartView = (
   defaultView: KapiChartView,
   onViewChange: ((view: KapiChartView) => void) | undefined
 ) => {
-  const [own, setOwn] = useState<KapiChartView>(defaultView);
-  const current = view ?? own;
-  const setView = (next: KapiChartView) => {
-    if (view === undefined) setOwn(next);
-    onViewChange?.(next);
-  };
+  const [current, setView] = useControllableState<KapiChartView>(view, defaultView, onViewChange);
   return { current, setView };
 };
 

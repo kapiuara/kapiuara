@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -12,6 +11,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { Bell } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
@@ -19,7 +19,6 @@ import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { assignRef, focusLeaves } from "../inputs/fieldLogic";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { KapiOverlayPortal } from "../overlays/overlayPortal";
-import { isOutsidePopover } from "../overlays/popoverLogic";
 import { joinClasses } from "../rootProps";
 import {
   NOTIFICATION_BELL_PLACEMENT,
@@ -29,6 +28,7 @@ import {
   unreadCount
 } from "./notificationBellLogic";
 import { formatRelativeTime } from "../../hooks/dateFormat";
+import { useDismiss } from "../../hooks/useDismiss";
 import "./KapiNotificationBell.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -144,26 +144,13 @@ export function KapiNotificationBell<Id extends string = string>({
 }: KapiNotificationBellProps<Id>) {
   const tx = useLabels("notificationBell", DEFAULT_NOTIFICATION_BELL_LABELS, labels);
   const locale = useKapiLocale() ?? "es";
-  const [inner, setInner] = useState(defaultOpen);
-  const open = openProp ?? inner;
+  const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const panelId = useId();
   const titleId = useId();
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setInner(next);
-      onOpenChange?.(next);
-    },
-    [openProp, onOpenChange]
-  );
-  const setOpenRef = useRef(setOpen);
-  useEffect(() => {
-    setOpenRef.current = setOpen;
-  });
 
   useLayoutEffect(() => {
     setRoot(open ? resolveKapiRoot(triggerRef.current) : null);
@@ -187,24 +174,13 @@ export function KapiNotificationBell<Id extends string = string>({
     if (open && root) focusFirstIn(panelRef.current);
   }, [open, root]);
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || e.defaultPrevented) return;
-      e.preventDefault();
-      setOpenRef.current(false);
-      triggerRef.current?.focus();
-    };
-    const onDown = (e: PointerEvent) => {
-      if (isOutsidePopover(e.target, [panelRef.current, triggerRef.current])) setOpenRef.current(false);
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("pointerdown", onDown, true);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("pointerdown", onDown, true);
-    };
-  }, [open]);
+  useDismiss(open, {
+    zones: [panelRef, triggerRef],
+    onDismiss: (reason) => {
+      setOpen(false);
+      if (reason === "escape") triggerRef.current?.focus();
+    }
+  });
 
   const closeAndReturn = () => {
     setOpen(false);

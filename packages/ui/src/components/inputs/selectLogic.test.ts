@@ -10,7 +10,6 @@ import {
   nextActiveIndex,
   normalizeText,
   normalizeValue,
-  placeMenu,
   selectedOptions,
   toggleValue,
   type KapiSelectEntry
@@ -192,22 +191,5 @@ describe("indexEntries", () => {
     expect(group.kind === "group" && group.items.map((i) => i.index)).toEqual([1, 2, 3]);
     const last = rows[2]!;
     expect(last.kind === "option" && last.item.index).toBe(4);
-  });
-});
-
-describe("placeMenu", () => {
-  const rect = { top: 100, bottom: 140, left: 20, width: 200 };
-  it("abre hacia abajo si entra", () => {
-    expect(placeMenu(rect, 150, 800)).toEqual({ top: 146, left: 20, width: 200, placement: "bottom" });
-  });
-  it("se da vuelta si no entra abajo y arriba hay más lugar", () => {
-    const r = { top: 600, bottom: 640, left: 0, width: 100 };
-    expect(placeMenu(r, 200, 700)).toMatchObject({ top: 394, placement: "top" });
-  });
-  it("se queda abajo si arriba tampoco hay más lugar", () => {
-    expect(placeMenu({ top: 10, bottom: 50, left: 0, width: 100 }, 400, 200).placement).toBe("bottom");
-  });
-  it("ancho inválido -> 0", () => {
-    expect(placeMenu({ ...rect, width: Number.NaN }, 0, 800).width).toBe(0);
   });
 });

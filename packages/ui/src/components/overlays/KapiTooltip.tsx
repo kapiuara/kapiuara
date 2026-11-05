@@ -76,20 +76,44 @@ const SIDE_GAP = 10;
 const VERTICAL_GAP = 8;
 
 /**
+ * Opciones del motor para el punto de la burbuja: centrado en el disparador, sin vuelta (el lado ya lo
+ * eligió `resolveTooltipSide`) y sin acotar (el CSS corre la burbuja desde el punto; pegado a un borde,
+ * el punto puede quedar fuera de la ventana).
+ */
+const TOOLTIP_POINT_PLACEMENT = {
+  align: "center",
+  flip: false,
+  shift: false,
+  mainMin: Number.NEGATIVE_INFINITY
+} as const;
+
+/**
  * Punto de la burbuja en coordenadas de viewport según el lado (la burbuja es `position: fixed`, así no la
  * recorta un contenedor con overflow, como el panel plegado o la zona que scrollea del rail). El CSS la
- * corre desde ese punto (centrada en el eje que corresponda).
+ * corre desde ese punto (centrada en el eje que corresponda). Sale del motor `placePopover` con un
+ * flotante de 0×0: el punto es la esquina que el motor calcula a `offset` del lado pedido.
  */
 export const tooltipAnchor = (
   side: KapiTooltipSide,
   rect: Pick<DOMRect, "top" | "bottom" | "left" | "right">
 ): { x: number; y: number } => {
-  const midX = (rect.left + rect.right) / 2;
-  const midY = (rect.top + rect.bottom) / 2;
-  if (side === "left") return { x: rect.left - SIDE_GAP, y: midY };
-  if (side === "top") return { x: midX, y: rect.top - VERTICAL_GAP };
-  if (side === "bottom") return { x: midX, y: rect.bottom + VERTICAL_GAP };
-  return { x: rect.right + SIDE_GAP, y: midY };
+  const vertical = side === "top" || side === "bottom";
+  const { top, left } = placePopover(
+    // Campo por campo: un `DOMRect` trae sus lados como getters del prototipo y un spread los pierde.
+    {
+      top: rect.top,
+      bottom: rect.bottom,
+      left: rect.left,
+      right: rect.right,
+      width: rect.right - rect.left,
+      height: rect.bottom - rect.top
+    },
+    { width: 0, height: 0 },
+    // Sin vuelta ni acotado, el motor no mira la ventana.
+    { width: Number.POSITIVE_INFINITY, height: Number.POSITIVE_INFINITY },
+    { ...TOOLTIP_POINT_PLACEMENT, side, offset: vertical ? VERTICAL_GAP : SIDE_GAP }
+  );
+  return { x: left, y: top };
 };
 
 /** `el.matches(selector)` sin romper donde el selector no existe (navegador viejo, jsdom): `null`. */

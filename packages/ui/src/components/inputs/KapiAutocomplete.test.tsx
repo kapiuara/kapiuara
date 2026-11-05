@@ -151,14 +151,84 @@ describe("KapiAutocomplete (DOM)", () => {
     expect(screen.getByRole("status")).toHaveTextContent("Buscando…");
     expect(combo()).toHaveAttribute("aria-busy", "true");
     act(() => vi.advanceTimersByTime(250));
-    expect(loadOptions).toHaveBeenLastCalledWith("co");
+    expect(loadOptions).toHaveBeenLastCalledWith("co", { signal: expect.any(AbortSignal) });
     await user.keyboard("n");
     act(() => vi.advanceTimersByTime(250));
-    expect(loadOptions).toHaveBeenLastCalledWith("con");
+    expect(loadOptions).toHaveBeenLastCalledWith("con", { signal: expect.any(AbortSignal) });
     await act(async () => resolvers[1]!(["Concordia"]));
     await act(async () => resolvers[0]!(["Colón"]));
     expect(screen.getAllByRole("option").map((o) => o.textContent)).toEqual(["Concordia"]);
     expect(combo()).not.toHaveAttribute("aria-busy");
+  });
+
+  describe("async: carrera y cancelación", () => {
+    type Call = { query: string; signal: AbortSignal | undefined; resolve: (r: string[]) => void };
+    const setupAsync = () => {
+      vi.useFakeTimers();
+      const calls: Call[] = [];
+      const loadOptions = vi.fn(
+        (query: string, context?: { signal: AbortSignal }) =>
+          new Promise<readonly string[]>((resolve) => {
+            calls.push({ query, signal: context?.signal, resolve });
+          })
+      );
+      const Async = () => {
+        const [value, setValue] = useState("");
+        return (
+          <KapiAutocomplete label="Ciudad" value={value} onChange={setValue} loadOptions={loadOptions} />
+        );
+      };
+      const view = renderKapi(<Async />, { user: { advanceTimers: (ms) => vi.advanceTimersByTime(ms) } });
+      return { ...view, calls, loadOptions };
+    };
+    const optionTexts = () => screen.getAllByRole("option").map((o) => o.textContent);
+
+    it("una respuesta lenta de 'ab' que llega después de la de 'abc' no pisa sus resultados", async () => {
+      const { user, calls } = setupAsync();
+      await user.click(combo());
+      await user.keyboard("ab");
+      act(() => vi.advanceTimersByTime(250));
+      await user.keyboard("c");
+      act(() => vi.advanceTimersByTime(250));
+      const ab = calls.find((c) => c.query === "ab")!;
+      const abc = calls.find((c) => c.query === "abc")!;
+      await act(async () => abc.resolve(["Abcde"]));
+      await act(async () => ab.resolve(["Abra"]));
+      expect(optionTexts()).toEqual(["Abcde"]);
+      expect(combo()).not.toHaveAttribute("aria-busy");
+    });
+
+    it("pasa un `signal` al loader y lo aborta al empezar otro pedido y al desmontar", async () => {
+      const { user, calls, loadOptions, unmount } = setupAsync();
+      await user.click(combo());
+      await user.keyboard("ab");
+      act(() => vi.advanceTimersByTime(250));
+      expect(loadOptions).toHaveBeenLastCalledWith("ab", { signal: expect.any(AbortSignal) });
+      const ab = calls.find((c) => c.query === "ab")!;
+      await user.keyboard("c");
+      expect(ab.signal?.aborted).toBe(true);
+      act(() => vi.advanceTimersByTime(250));
+      const abc = calls.find((c) => c.query === "abc")!;
+      expect(abc.signal?.aborted).toBe(false);
+      unmount();
+      expect(abc.signal?.aborted).toBe(true);
+    });
+
+    it("un loader que solo acepta la búsqueda sigue funcionando", async () => {
+      vi.useFakeTimers();
+      const loadOptions = (query: string) => Promise.resolve([`${query}!`]);
+      const Async = () => {
+        const [value, setValue] = useState("");
+        return (
+          <KapiAutocomplete label="Ciudad" value={value} onChange={setValue} loadOptions={loadOptions} />
+        );
+      };
+      const { user } = renderKapi(<Async />, { user: { advanceTimers: (ms) => vi.advanceTimersByTime(ms) } });
+      await user.click(combo());
+      await user.keyboard("pa");
+      await act(async () => vi.advanceTimersByTime(250));
+      expect(optionTexts()).toEqual(["pa!"]);
+    });
   });
 
   it("no tiene violaciones de axe (cerrado, abierto y vacío)", async () => {
