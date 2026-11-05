@@ -19,6 +19,19 @@ const formatterFor = (locale: string) => {
   return f;
 };
 
+/* Un `Intl.DateTimeFormat` por locale y opciones: crearlo cuesta mucho más que formatear, y una tabla
+   formatea una fecha por celda en cada render. */
+const dateFormats = new Map<string, Intl.DateTimeFormat>();
+const dateFormatFor = (locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  const key = `${locale}|${JSON.stringify(options)}`;
+  let f = dateFormats.get(key);
+  if (!f) {
+    f = new Intl.DateTimeFormat(locale, options);
+    dateFormats.set(key, f);
+  }
+  return f;
+};
+
 const timeOf = (date: Date | string): number => (typeof date === "string" ? new Date(date) : date).getTime();
 
 /**
@@ -68,9 +81,9 @@ export const formatDayLabel = (date: Date, now: Date = new Date(), locale = "es"
   // Diferencia en días de calendario (no en 24 h), redondeada por si el día tiene 23 o 25 h (cambio de hora).
   const days = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
   if (days >= 0 && days <= 1) return formatterFor(locale).format(-days, "day");
-  if (days >= 2 && days <= 6) return new Intl.DateTimeFormat(locale, { weekday: "long" }).format(date);
+  if (days >= 2 && days <= 6) return dateFormatFor(locale, { weekday: "long" }).format(date);
   const sameYear = date.getFullYear() === now.getFullYear();
-  return new Intl.DateTimeFormat(
+  return dateFormatFor(
     locale,
     sameYear ? { day: "numeric", month: "long" } : { day: "numeric", month: "long", year: "numeric" }
   ).format(date);
@@ -87,5 +100,5 @@ export const formatDate = (
 ): string => {
   const time = timeOf(date);
   if (!Number.isFinite(time)) return "";
-  return new Intl.DateTimeFormat(locale, options).format(time);
+  return dateFormatFor(locale, options).format(time);
 };
