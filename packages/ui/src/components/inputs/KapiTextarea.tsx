@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   type InputEvent,
@@ -14,6 +15,7 @@ import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
+import { rafThrottle } from "../../hooks/rafThrottle";
 
 export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
@@ -110,8 +112,36 @@ export const KapiTextarea = ({
     el.style.overflowY = overflowing ? "auto" : "hidden";
   }, [autosize, maxRows, rows]);
 
-  // Re-measure after every render so controlled value changes are picked up too.
-  useLayoutEffect(resize);
+  /* Se mide solo cuando puede cambiar el alto: al montar, con el valor controlado o las filas
+     (este efecto), al escribir (`onInput`) y al cambiar el ancho (ResizeObserver, abajo). Un
+     re-render del padre que no toca nada de eso no lee el layout. */
+  const value = rest.value;
+  useLayoutEffect(() => {
+    resize();
+  }, [resize, value]);
+
+  const resizeRef = useRef(resize);
+  resizeRef.current = resize;
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el || !autosize || typeof ResizeObserver === "undefined") return undefined;
+    /* El ancho cambia el reflujo del texto; el alto lo pone el propio autosize, así que se ignora.
+       La primera notificación solo registra el ancho: el montaje ya midió. */
+    let lastWidth: number | null = null;
+    const run = rafThrottle(() => resizeRef.current());
+    const ro = new ResizeObserver((entries) => {
+      const width = entries[entries.length - 1]?.contentRect.width;
+      if (width === undefined || width === lastWidth) return;
+      const first = lastWidth === null;
+      lastWidth = width;
+      if (!first) run();
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      run.cancel();
+    };
+  }, [autosize]);
 
   const handleInput = (e: InputEvent<HTMLTextAreaElement>) => {
     resize();
