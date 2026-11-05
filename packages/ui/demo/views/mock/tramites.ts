@@ -1,6 +1,6 @@
 /* Mock de un sistema de trámites: tipos, circuitos de estados, áreas y ~32 trámites deterministas.
    Nada depende del reloj real: todas las fechas salen de `TRAMITES_NOW`. */
-import type { KapiBadgeVariant } from "@kapiuara/ui";
+import type { KapiTone } from "@kapiuara/ui";
 import { formatDayNumeric } from "../isoDate";
 
 /** "Ahora" fijo del demo: fechas relativas y demoras salen iguales en cada corrida. */
@@ -13,7 +13,7 @@ export const daysAgo = (days: number, hours = 0): Date =>
 export type TipoId = "CERT" | "EQUIV" | "LIC" | "PLANILLA";
 export type Categoria = "Académico" | "Administrativo";
 export type Rol = "revisor" | "firmante" | "administracion";
-export type EstadoTone = KapiBadgeVariant;
+export type EstadoTone = KapiTone;
 
 export const ROL_LABEL: Record<Rol, string> = {
   revisor: "Revisor",

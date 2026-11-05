@@ -102,8 +102,10 @@ export type {
   KapiTablePagination,
   KapiTableKey,
   KapiTableKeyField,
-  KapiTableProps
+  KapiTableProps,
+  KapiTableRowHooks
 } from "./tableTypes";
+export type { KapiTableRowAttributes } from "./rowClickLogic";
 export type { KapiTableLabels } from "./tableLabels";
 export type {
   KapiTableSortDirection,
@@ -134,6 +136,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   className,
   style,
   id,
+  ref: shellRef,
   labels,
   actions,
   rowMenu,
@@ -143,6 +146,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   rowSelect = false,
   rowLabel,
   selectedIds,
+  defaultSelectedIds,
   onSelectedIdsChange,
   bulkActions,
   rangeSelect = true,
@@ -163,6 +167,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   isRowSelectable,
   renderSubComponent,
   expandedIds,
+  defaultExpandedIds,
   onExpandedIdsChange,
   density = "default",
   rowHover = false,
@@ -189,7 +194,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   toolbar,
   toolbarActions,
   onRefresh,
-  mobileCards = false
+  mobileCards = false,
+  onRowClick,
+  getRowProps
 }: KapiTableProps<T, K>) {
   type Id = T[K];
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
@@ -239,7 +246,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const expandable = Boolean(renderSubComponent) && !virtual;
   const [expandedArray, setExpandedArray] = useControllableState<ReadonlyArray<Id>>(
     expandedIds,
-    NO_IDS,
+    defaultExpandedIds ?? NO_IDS,
     onExpandedIdsChange && ((ids) => onExpandedIdsChange([...ids]))
   );
   const expanded = useMemo<ReadonlySet<Id>>(() => new Set(expandedArray), [expandedArray]);
@@ -328,6 +335,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     keyField,
     selectable,
     selectedIds,
+    defaultSelectedIds,
     onSelectedIdsChange,
     isRowSelectable,
     selectionPresets,
@@ -482,13 +490,14 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   };
 
   /* Handlers estables para las filas memoizadas: delegan en la versión del último render. */
-  const latestRowHandlers = useRef({ activateRow, toggleExpanded, openRowMenu });
-  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu };
+  const latestRowHandlers = useRef({ activateRow, toggleExpanded, openRowMenu, onRowClick });
+  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu, onRowClick };
   const rowHandlers = useMemo<RowHandlers<T, Id>>(
     () => ({
       activate: (id, shift) => latestRowHandlers.current.activateRow(id, shift),
       toggleExpanded: (id) => latestRowHandlers.current.toggleExpanded(id),
-      openMenu: (e, row) => latestRowHandlers.current.openRowMenu(e, row)
+      openMenu: (e, row) => latestRowHandlers.current.openRowMenu(e, row),
+      rowClick: (row, e) => latestRowHandlers.current.onRowClick?.(row, e)
     }),
     []
   );
@@ -583,6 +592,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   return (
     <div
+      ref={shellRef}
       id={id}
       style={style}
       className={joinClasses(
@@ -715,6 +725,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     key={id as Key}
                     row={r}
                     id={id}
+                    index={start + i}
                     selected={sel.has(id)}
                     selectLabel={
                       selectable ? rowSelectLabel(r, visibleColumns, position, text, rowLabel) : ""
@@ -722,6 +733,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     open={expandable && expanded.has(id)}
                     canSelect={canSelect}
                     clickSelect={selectable && rowSelect && canSelect}
+                    clickable={onRowClick !== undefined}
+                    getRowProps={getRowProps}
                     rangeSelect={rangeSelect}
                     selectable={selectable}
                     expandable={expandable}

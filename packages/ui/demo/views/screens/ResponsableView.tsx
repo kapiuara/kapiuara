@@ -15,7 +15,7 @@ import {
   KapiTag,
   kapiToast,
   type KapiAccordionItem,
-  type KapiBadgeVariant
+  type KapiTone
 } from "@kapiuara/ui";
 import {
   CURSOS,
@@ -32,13 +32,13 @@ import {
 import { SCREEN_GROUP, type ScreenCtx } from "./screenCtx";
 import "./screens.css";
 
-const COMISION: Record<ComisionEstado, { variant: KapiBadgeVariant; label: string }> = {
-  abierta: { variant: "success", label: "Abierta" },
-  completa: { variant: "warning", label: "Sin cupo" },
-  cerrada: { variant: "neutral", label: "Cerrada" }
+const COMISION: Record<ComisionEstado, { tone: KapiTone; label: string }> = {
+  abierta: { tone: "success", label: "Abierta" },
+  completa: { tone: "warning", label: "Sin cupo" },
+  cerrada: { tone: "neutral", label: "Cerrada" }
 };
 
-const DESIGNACION: Record<Designacion["estado"], KapiBadgeVariant> = {
+const DESIGNACION: Record<Designacion["estado"], KapiTone> = {
   vigente: "success",
   "por vencer": "warning",
   vencida: "danger"
@@ -68,7 +68,7 @@ const catedraItem = (curso: Curso): KapiAccordionItem => ({
           <div>
             <KapiCluster align="center">
               <strong>{seccion.nombre}</strong>
-              <KapiBadge variant={COMISION[seccion.estado].variant} size="sm">
+              <KapiBadge tone={COMISION[seccion.estado].tone} size="sm">
                 {COMISION[seccion.estado].label}
               </KapiBadge>
             </KapiCluster>
@@ -111,7 +111,7 @@ export const ResponsableView = ({ ctx }: { ctx: ScreenCtx }) => {
               Tenés <strong>{porVencer.length}</strong> designación por vencer:{" "}
               {porVencer.map((d) => d.materia).join(", ")}.
             </span>
-            <KapiBadge variant="warning">Renovar antes de fin de año</KapiBadge>
+            <KapiBadge tone="warning">Renovar antes de fin de año</KapiBadge>
           </KapiCluster>
         </KapiCard>
       )}
@@ -196,7 +196,7 @@ export const ResponsableView = ({ ctx }: { ctx: ScreenCtx }) => {
                   </div>
                   <KapiCluster align="center">
                     <KapiTag size="sm">{evaluación.rol}</KapiTag>
-                    <KapiBadge variant="info" size="sm">
+                    <KapiBadge tone="info" size="sm">
                       {evaluación.inscriptos} inscriptos
                     </KapiBadge>
                   </KapiCluster>
@@ -219,7 +219,7 @@ export const ResponsableView = ({ ctx }: { ctx: ScreenCtx }) => {
                       {d.materia} · {d.dedicacion} · {periodo(d)}
                     </p>
                   </div>
-                  <KapiBadge variant={DESIGNACION[d.estado]} size="sm">
+                  <KapiBadge tone={DESIGNACION[d.estado]} size="sm">
                     {d.estado}
                   </KapiBadge>
                 </KapiCluster>

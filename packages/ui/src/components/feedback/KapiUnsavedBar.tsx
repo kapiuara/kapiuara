@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { KapiButton } from "../inputs/KapiButton";
 import { unsavedCountLabel } from "./unsavedBarLogic";
 import "./KapiUnsavedBar.css";
@@ -7,6 +7,8 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type KapiUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
+  /** Ref al `<div>` raíz de la barra. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
   count?: number;
   /** Click en "Descartar". */

@@ -1,11 +1,17 @@
 /* Fila del body de KapiTable (selección, expansión, acciones y menú ⋯). */
-import { memo, type MouseEvent, type ReactNode } from "react";
+import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { actColClass, bodyCell, type StickyLayout } from "./tableCells";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumnWidths } from "./tableLogic";
 import type { KapiTableColumn } from "./tableTypes";
+import {
+  isRowActivationKey,
+  mergeRowProps,
+  shouldFireRowClick,
+  type KapiTableRowAttributes
+} from "./rowClickLogic";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
 
@@ -13,17 +19,24 @@ export type RowHandlers<T, Id> = {
   activate: (id: Id, shift: boolean) => void;
   toggleExpanded: (id: Id) => void;
   openMenu: (e: MouseEvent<HTMLButtonElement>, row: T) => void;
+  /** `onRowClick` del último render (sólo se llama con `clickable`). */
+  rowClick: (row: T, e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void;
 };
 
 type TableRowProps<T, Id> = {
   row: T;
   id: Id;
+  /** Posición en las filas que se ven (ordenadas y filtradas), para `getRowProps`. */
+  index: number;
   selected: boolean;
   /** Nombre accesible del checkbox de la fila. */
   selectLabel: string;
   open: boolean;
   canSelect: boolean;
   clickSelect: boolean;
+  /** Hay `onRowClick`: la fila se abre con clic o Enter y manda sobre `clickSelect`. */
+  clickable: boolean;
+  getRowProps: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
   rangeSelect: boolean;
   selectable: boolean;
   expandable: boolean;
@@ -49,11 +62,14 @@ type TableRowProps<T, Id> = {
 function TableRowImpl<T, Id>({
   row: r,
   id,
+  index,
   selected,
   selectLabel,
   open,
   canSelect,
-  clickSelect,
+  clickSelect: clickSelectProp,
+  clickable,
+  getRowProps,
   rangeSelect,
   selectable,
   expandable,
@@ -70,9 +86,24 @@ function TableRowImpl<T, Id>({
   colSpan,
   handlers
 }: TableRowProps<T, Id>) {
-  const onRowClick = clickSelect
+  /* Con `onRowClick` el clic abre la fila y la selección queda en el checkbox: un mismo clic no puede
+     abrir y tildar a la vez. */
+  const clickSelect = clickSelectProp && !clickable;
+  const onRowClick = clickable
     ? (e: MouseEvent<HTMLTableRowElement>) => {
-        if (!(e.target as Element).closest(INTERACTIVE)) handlers.activate(id, e.shiftKey);
+        if (shouldFireRowClick(e.target, e.currentTarget, window.getSelection())) handlers.rowClick(r, e);
+      }
+    : clickSelect
+      ? (e: MouseEvent<HTMLTableRowElement>) => {
+          if (!(e.target as Element).closest(INTERACTIVE)) handlers.activate(id, e.shiftKey);
+        }
+      : undefined;
+  const onRowKeyDown = clickable
+    ? (e: KeyboardEvent<HTMLTableRowElement>) => {
+        const key = { key: e.key, target: e.target, currentTarget: e.currentTarget };
+        if (!isRowActivationKey({ ...key, isComposing: e.nativeEvent.isComposing })) return;
+        e.preventDefault();
+        handlers.rowClick(r, e);
       }
     : undefined;
   /* evita que Shift+clic seleccione texto de la página */
@@ -81,14 +112,18 @@ function TableRowImpl<T, Id>({
         if (rangeSelect && e.shiftKey) e.preventDefault();
       }
     : undefined;
+  const rowProps = mergeRowProps(getRowProps?.(r, index), {
+    className:
+      `${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}${clickable ? " is-clickable" : ""}`.trim(),
+    style: rowHeight !== undefined ? { height: rowHeight } : undefined,
+    tabIndex: clickable ? 0 : undefined,
+    onClick: onRowClick,
+    onMouseDown: onRowMouseDown,
+    onKeyDown: onRowKeyDown
+  });
   return (
     <>
-      <tr
-        className={`${selected ? "is-selected" : ""}${clickSelect ? " is-rowsel" : ""}`}
-        style={rowHeight !== undefined ? { height: rowHeight } : undefined}
-        onClick={onRowClick}
-        onMouseDown={onRowMouseDown}
-      >
+      <tr {...rowProps}>
         {selectable && (
           <td className="is-sticky kapi-cbcol" style={{ left: 0 }}>
             <label className="kapi-check kapi-check--block">

@@ -24,6 +24,7 @@ type TableSelectionInput<T, K extends KapiTableKeyField<T>> = {
   keyField: K;
   selectable: boolean;
   selectedIds: ReadonlyArray<T[K]> | undefined;
+  defaultSelectedIds: ReadonlyArray<T[K]> | undefined;
   onSelectedIdsChange: ((ids: Array<T[K]>) => void) | undefined;
   isRowSelectable: ((row: T) => boolean) | undefined;
   selectionPresets: ReadonlyArray<KapiTableSelectionPreset<T>> | undefined;
@@ -39,6 +40,7 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
   keyField,
   selectable,
   selectedIds,
+  defaultSelectedIds,
   onSelectedIdsChange,
   isRowSelectable,
   selectionPresets,
@@ -51,7 +53,7 @@ export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
   /* ---- selección: controlada si llega `selectedIds`, interna si no ---- */
   const [selectedArray, setSelectedArray] = useControllableState<ReadonlyArray<Id>>(
     selectedIds,
-    NO_IDS,
+    defaultSelectedIds ?? NO_IDS,
     onSelectedIdsChange && ((ids) => onSelectedIdsChange([...ids]))
   );
   const sel = useMemo<ReadonlySet<Id>>(() => new Set(selectedArray), [selectedArray]);

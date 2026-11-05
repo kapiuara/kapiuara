@@ -5,7 +5,8 @@ import {
   useState,
   type HTMLAttributes,
   type KeyboardEvent,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
 import { createPortal } from "react-dom";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
@@ -19,6 +20,7 @@ import {
 import "./KapiAnnotation.css";
 import { usePlacement } from "../../hooks/usePlacement";
 import { joinIds } from "../inputs/fieldLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`, handlers de mouse…) van al término resaltado (el `<span>`/`<button>`
@@ -29,6 +31,8 @@ export type KapiAnnotationProps = Omit<
   HTMLAttributes<HTMLElement>,
   "children" | "onClick" | "onKeyDown" | "onFocus" | "onBlur" | "tabIndex" | "popover"
 > & {
+  /** Ref al término resaltado (`<span>`, o `<button>` si es clickeable), donde caen `className` y el resto de atributos. */
+  ref?: Ref<HTMLElement> | undefined;
   /** El término resaltado (inline). */
   children: ReactNode;
   /** Texto corto que se muestra al pasar el mouse / enfocar. */
@@ -64,10 +68,12 @@ export function KapiAnnotation({
   interactive = false,
   className,
   "aria-label": ariaLabel,
+  ref,
   ...rest
 }: KapiAnnotationProps) {
   const id = useId();
   const termRef = useRef<HTMLElement>(null);
+  const termRefs = useMergedRefs(termRef, ref);
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const popRef = useRef<HTMLSpanElement>(null);
@@ -149,6 +155,7 @@ export function KapiAnnotation({
 
   const common = {
     ...rest,
+    ref: termRefs as never,
     className: classes,
     onKeyDown,
     onClick,
@@ -179,7 +186,6 @@ export function KapiAnnotation({
   const body = popover ?? { body: info };
   const popProps = {
     ...common,
-    ref: termRef as never,
     "aria-describedby": joinIds(rest["aria-describedby"], open && id),
     onFocus: show,
     onBlur

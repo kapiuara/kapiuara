@@ -2,6 +2,7 @@
 .kapi-toast__icon--success {
   background: var(--kapi-success-bg);
 }
+.kapi-toast__icon--danger,
 .kapi-toast__icon--error {
   background: var(--kapi-danger-bg);
 }
@@ -38,6 +39,21 @@
 .kapi-toast__action:focus-visible {
   outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;
+}
+/* La pila es `popover="manual"` (top layer, arriba de un modal abierto): se anula el estilo del UA
+   (`inset: 0`, `margin: auto`, borde, padding, fondo Canvas, `overflow: auto`, `fit-content`).
+   Va antes del bloque móvil para que su `left` siga ganando. */
+.kapi-toasts {
+  left: auto;
+  bottom: auto;
+  width: auto;
+  height: auto;
+  margin: 0;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
 }
 @media (max-width: 480px) {
   .kapi-toasts {

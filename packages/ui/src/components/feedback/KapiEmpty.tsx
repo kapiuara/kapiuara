@@ -1,7 +1,9 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import "./feedback.css";
 
 export type KapiEmptyProps = Omit<HTMLAttributes<HTMLDivElement>, "title"> & {
+  /** Ref al `<div>` raíz del estado vacío. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Ícono o ilustración (se muestra en un círculo suave). */
   icon?: ReactNode;
   /** Título del estado vacío. */

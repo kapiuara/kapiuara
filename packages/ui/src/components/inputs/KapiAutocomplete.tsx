@@ -16,7 +16,7 @@ import {
 import { createPortal } from "react-dom";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { KapiField, useKapiField } from "./KapiField";
-import { assignRef, fieldControlProps, joinIds } from "./fieldLogic";
+import { assignRef, fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import type { KapiFieldStatus } from "./KapiField";
 import {
@@ -32,6 +32,7 @@ import {
 import "./KapiAutocomplete.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiAutocompleteRenderContext = {
@@ -42,10 +43,12 @@ export type KapiAutocompleteRenderContext = {
 };
 
 type KapiAutocompleteBaseProps<T> = {
-  /** Input text (controlled). */
-  value: string;
+  /** Input text; with it the field is controlled. */
+  value?: string | undefined;
+  /** Valor inicial sin controlar (sin `value`): el campo guarda el texto tipeado. @default "" */
+  defaultValue?: string | undefined;
   /** Called with the new text on every keystroke, and with the option label on select (see `fillOnSelect`). */
-  onChange: (text: string) => void;
+  onChange?: ((text: string) => void) | undefined;
   /** Called when a suggestion is chosen (Enter or click). */
   onSelect?: (option: T) => void;
   /** Text of an option. Defaults to the string itself or its `label` property. */
@@ -70,7 +73,9 @@ type KapiAutocompleteBaseProps<T> = {
   labels?: KapiLabelsOverride<KapiAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
   size?: KapiInputSize;
-  /** Estado de validación (borde y ayuda); con `label`/`help` lo pinta el `KapiField`. */
+  /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
+  invalid?: boolean | undefined;
+  /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus;
   /** Etiqueta visible; con ella (o `help`) el input se envuelve en un `KapiField`. */
   label?: ReactNode;
@@ -135,8 +140,9 @@ type AsyncState<T> = { query: string; options: readonly T[] };
  */
 export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const {
-    value,
-    onChange,
+    value: valueProp,
+    defaultValue,
+    onChange: onChangeProp,
     onSelect,
     getLabel: getLabelProp,
     getKey,
@@ -149,7 +155,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     loadingText: loadingProp,
     labels,
     size,
-    status,
+    invalid: invalidProp,
+    status: statusProp,
     label,
     required,
     help,
@@ -169,6 +176,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const loadingText = loadingProp ?? tx.loading;
 
   const field = useKapiField();
+  const [value, onChange] = useControllableState(valueProp, defaultValue ?? "", onChangeProp);
+  const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const wraps = label != null || Boolean(help);
   const autoId = useId();
   const controlId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
@@ -354,7 +363,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
           describedBy: joinIds(helpId, inputRest["aria-describedby"]),
           // Su propio `loading` manda: el helper ya resuelve "lo propio gana" sobre el del campo.
           busy: loading || undefined,
-          invalid: status ? status === "err" : undefined
+          invalid
         })}
         required={required}
         className={inputClasses({ size, status, className })}

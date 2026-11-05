@@ -30,10 +30,10 @@ describe("ids genéricos: inferencia sin argumentos de tipo", () => {
       { id: "grid", label: "Grilla" }
     ];
     const els = [
-      <KapiTabs key="1" tabs={tabs} value="list" onChange={setView} />,
+      <KapiTabs key="1" items={tabs} value="list" onChange={setView} />,
       <KapiTabs
         key="2"
-        tabs={tabs}
+        items={tabs}
         value="grid"
         onChange={(id) => {
           expectTypeOf(id).toEqualTypeOf<View>();
@@ -42,7 +42,7 @@ describe("ids genéricos: inferencia sin argumentos de tipo", () => {
       // Pestañas literales con un estado `string` siguen funcionando (Id se infiere como string).
       <KapiTabs
         key="3"
-        tabs={[
+        items={[
           { id: "datos", label: "Datos" },
           { id: "notas", label: "Notas" }
         ]}
@@ -50,9 +50,9 @@ describe("ids genéricos: inferencia sin argumentos de tipo", () => {
         onChange={setText}
       />,
       // @ts-expect-error un id que no está entre los de las pestañas.
-      <KapiTabs key="4" tabs={tabs} value="map" onChange={setView} />,
+      <KapiTabs key="4" items={tabs} value="map" onChange={setView} />,
       // @ts-expect-error con el argumento explícito, un id fuera de la unión.
-      <KapiTabs<View> key="5" tabs={[{ id: "list", label: "Lista" }]} value="map" onChange={() => {}} />
+      <KapiTabs<View> key="5" items={[{ id: "list", label: "Lista" }]} value="map" onChange={() => {}} />
     ];
     expect(els).toHaveLength(5);
   });
@@ -89,7 +89,7 @@ describe("ids genéricos: inferencia sin argumentos de tipo", () => {
   });
 });
 
-describe("KapiTree: `data` tipado y `onSelectedChange`", () => {
+describe("KapiTree: `data` tipado y `onSelectedIdsChange`", () => {
   type Unit = { code: number };
   const nodes: KapiTreeNode<Unit, View>[] = [
     { id: "list", label: "Lista", data: { code: 1 }, children: [{ id: "grid", label: "Grilla" }] }
@@ -99,11 +99,11 @@ describe("KapiTree: `data` tipado y `onSelectedChange`", () => {
     const el = (
       <KapiTree
         nodes={nodes}
-        onSelectedChange={(selected, node) => {
+        onSelectedIdsChange={(selected, node) => {
           expectTypeOf(selected).toEqualTypeOf<View[]>();
           expectTypeOf(node.data).toEqualTypeOf<Unit | undefined>();
         }}
-        onExpandedChange={(expanded) => {
+        onExpandedIdsChange={(expanded) => {
           expectTypeOf(expanded).toEqualTypeOf<View[]>();
         }}
         onExpand={(node) => {
@@ -118,8 +118,8 @@ describe("KapiTree: `data` tipado y `onSelectedChange`", () => {
   it("rechaza ids ajenos y el viejo `onSelect`", () => {
     const els = [
       // @ts-expect-error `selected` fuera de los ids del árbol.
-      <KapiTree key="1" nodes={nodes} selected={["map"]} onSelectedChange={(_s: View[]) => {}} />,
-      // @ts-expect-error `onSelect` se renombró a `onSelectedChange`.
+      <KapiTree key="1" nodes={nodes} selectedIds={["map"]} onSelectedIdsChange={(_s: View[]) => {}} />,
+      // @ts-expect-error `onSelect` se renombró a `onSelectedIdsChange`.
       <KapiTree key="2" nodes={nodes} onSelect={() => {}} />
     ];
     expect(els).toHaveLength(2);
@@ -216,7 +216,7 @@ describe("props duplicadas de las nativas eliminadas", () => {
     const ref = createRef<HTMLInputElement>();
     const els = [
       // @ts-expect-error usa `aria-label`.
-      <KapiTabs key="1" tabs={[]} value="" onChange={() => {}} ariaLabel="Vistas" />,
+      <KapiTabs key="1" items={[]} value="" onChange={() => {}} ariaLabel="Vistas" />,
       // @ts-expect-error usa `aria-label`.
       <KapiFilterChips key="2" items={[]} value="" onChange={() => {}} ariaLabel="Estado" />,
       // @ts-expect-error usa `aria-label`.

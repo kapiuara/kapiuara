@@ -1,8 +1,14 @@
 // Display · badges, avatares…
 export { KapiBadge, badgeClasses } from "./KapiBadge";
-export type { KapiBadgeProps, KapiBadgeSize, KapiBadgeTone, KapiBadgeVariant } from "./KapiBadge";
+export type {
+  KapiBadgeAppearance,
+  KapiBadgeProps,
+  KapiBadgeSize,
+  KapiBadgeTone,
+  KapiBadgeVariant
+} from "./KapiBadge";
 export { KapiAvatar } from "./KapiAvatar";
-export type { KapiAvatarColor, KapiAvatarProps, KapiAvatarSize } from "./KapiAvatar";
+export type { KapiAvatarColor, KapiAvatarProps, KapiAvatarSize, KapiAvatarTone } from "./KapiAvatar";
 export { colorIndexFrom, initialsFrom } from "./avatarLogic";
 export { KapiStat } from "./KapiStat";
 export type { KapiStatProps } from "./KapiStat";

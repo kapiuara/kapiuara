@@ -79,6 +79,7 @@ const SplitModalDialog = ({
   className = "",
   style,
   id,
+  ref: cardRef,
   closeOnBackdrop = true,
   closeOnEscape = true,
   closeLabel: closeLabelProp,
@@ -104,7 +105,7 @@ const SplitModalDialog = ({
   const side = aside?.side ?? "left";
 
   const main = (
-    <div key="main" id={id} className={modalClasses(size, className)} style={style}>
+    <div key="main" ref={cardRef} id={id} className={modalClasses(size, className)} style={style}>
       {hideHeader ? (
         <button
           type="button"

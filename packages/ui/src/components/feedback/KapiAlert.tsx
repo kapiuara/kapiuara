@@ -1,13 +1,21 @@
-import type { ComponentType, HTMLAttributes, ReactNode } from "react";
+import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
+import { resolveTone, type KapiTone } from "../tone";
 import "./feedback.css";
 
-export type KapiAlertVariant = "info" | "success" | "warning" | "danger";
+/** Tonos de `KapiAlert` (subconjunto de `KapiTone`). */
+export type KapiAlertTone = Extract<KapiTone, "info" | "success" | "warning" | "danger">;
+/** @deprecated Usar `KapiAlertTone`. */
+export type KapiAlertVariant = KapiAlertTone;
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
-  /** Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. */
-  variant?: KapiAlertVariant;
+  /** Ref al `<div>` raíz del aviso. */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /** Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. @default "info" */
+  tone?: KapiAlertTone | undefined;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
+  variant?: KapiAlertVariant | undefined;
   /** Título en negrita sobre el mensaje. */
   title?: ReactNode;
   /** Mensaje del aviso. */
@@ -26,15 +34,12 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
 export type KapiAlertRole = "alert" | "status" | "none";
 
 /** Rol ARIA efectivo del alert (`undefined` = sin rol). Pura y exportada para testear. */
-export const alertRole = (
-  variant: KapiAlertVariant,
-  override?: KapiAlertRole
-): "alert" | "status" | undefined => {
-  const role = override ?? (variant === "danger" ? "alert" : "status");
+export const alertRole = (tone: KapiAlertTone, override?: KapiAlertRole): "alert" | "status" | undefined => {
+  const role = override ?? (tone === "danger" ? "alert" : "status");
   return role === "none" ? undefined : role;
 };
 
-const ICO: Record<KapiAlertVariant, { Icon: ComponentType<LucideProps>; color: string }> = {
+const ICO: Record<KapiAlertTone, { Icon: ComponentType<LucideProps>; color: string }> = {
   info: { Icon: Info, color: "var(--kapi-info)" },
   success: { Icon: CheckCircle2, color: "var(--kapi-success)" },
   warning: { Icon: AlertTriangle, color: "var(--kapi-warning)" },
@@ -46,7 +51,8 @@ const ICO: Record<KapiAlertVariant, { Icon: ComponentType<LucideProps>; color: s
  * `danger` se anuncia como `role="alert"`; el resto como `role="status"` (ver `role`).
  */
 export const KapiAlert = ({
-  variant = "info",
+  tone: toneProp,
+  variant,
   title,
   children,
   action,
@@ -54,12 +60,14 @@ export const KapiAlert = ({
   role,
   ...rest
 }: KapiAlertProps) => {
-  const { Icon, color } = ICO[variant] ?? ICO.info;
+  const resolved = resolveTone(toneProp, variant, "info");
+  const tone: KapiAlertTone = resolved in ICO ? (resolved as KapiAlertTone) : "info";
+  const { Icon, color } = ICO[tone];
   return (
     <div
       {...rest}
-      className={`kapi-alert kapi-alert--${variant}${className ? ` ${className}` : ""}`}
-      role={alertRole(variant, role)}
+      className={`kapi-alert kapi-alert--${tone}${className ? ` ${className}` : ""}`}
+      role={alertRole(tone, role)}
     >
       <Icon className="kapi-alert__ico" size={19} strokeWidth={2} color={color} />
       <div className="kapi-alert__body">

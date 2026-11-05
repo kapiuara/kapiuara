@@ -1,10 +1,11 @@
 /* Tipos públicos de KapiTable: columnas, contexto, acciones, selección, paginación y props. Viven
    aparte del componente para que las piezas de la tabla (y KapiDataTable) los importen sin ciclos. */
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiTableLabels } from "./tableLabels";
+import type { KapiTableRowAttributes } from "./rowClickLogic";
 import type {
   KapiTableColumnPinning,
   KapiTableColumnVisibility,
@@ -267,7 +268,10 @@ export type KapiTableKeyField<T> = {
   [P in keyof T]-?: T[P] extends KapiTableKey ? P : never;
 }[keyof T];
 
-export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
+export type KapiTableProps<
+  T,
+  K extends KapiTableKeyField<T> = KapiTableKeyField<T>
+> = KapiRootProps<HTMLDivElement> & {
   /** Definición de columnas (clave, encabezado, render, orden, filtro, ancho…). */
   columns: ReadonlyArray<KapiTableColumn<T>>;
   /** Filas a mostrar. */
@@ -319,6 +323,8 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
   rowLabel?: (row: T) => string;
   /** Selección controlada. Sin esta prop la tabla maneja su propio estado. */
   selectedIds?: ReadonlyArray<T[K]>;
+  /** Selección inicial sin controlar (sin `selectedIds`): después la tabla guarda la que elija el usuario. */
+  defaultSelectedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids seleccionados cada vez que cambia la selección (controlada o no). */
   onSelectedIdsChange?: (ids: Array<T[K]>) => void;
   /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. La barra es densa: pasale `size="sm"` a los controles para que queden a la altura de su "Limpiar". */
@@ -372,6 +378,8 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
   renderSubComponent?: (row: T) => ReactNode;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
   expandedIds?: ReadonlyArray<T[K]>;
+  /** Filas expandidas al inicio sin controlar (sin `expandedIds`). */
+  defaultExpandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids expandidos cada vez que cambia la expansión (controlada o no). */
   onExpandedIdsChange?: (ids: Array<T[K]>) => void;
   /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */
@@ -438,4 +446,25 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
    */
   mobileCards?: boolean;
+} & KapiTableRowHooks<T>;
+
+/**
+ * Lo que se engancha a cada fila: abrirla con un clic (`onRowClick`) y atributos propios por fila
+ * (`getRowProps`). Lo comparten `KapiTable` y `KapiDataTable`.
+ */
+export type KapiTableRowHooks<T> = {
+  /**
+   * Abre la fila (por ejemplo, su detalle) con un clic o con Enter sobre la fila enfocada: la fila pasa
+   * a ser enfocable con Tab y lleva cursor de mano. No se dispara si el clic cae en un control de la
+   * fila (checkbox, expansor, ⋯, botones, enlaces, campos) ni si la persona está seleccionando texto.
+   * Con `rowSelect`, el clic abre y la selección queda en el checkbox.
+   */
+  onRowClick?: ((row: T, event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void) | undefined;
+  /**
+   * Atributos propios de cada fila (el `<tr>`, que en modo `mobileCards` es la tarjeta): `className` se
+   * une a las clases de la tabla, `style` se mezcla (el alto de la fila virtual manda), `data-*` pasan
+   * tal cual y los handlers corren antes que los de la tabla; con `preventDefault` la tabla no hace lo
+   * suyo (por ejemplo, no llama a `onRowClick`). `index` es la posición entre las filas que se ven.
+   */
+  getRowProps?: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
 };

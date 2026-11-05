@@ -1,4 +1,4 @@
-import { useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
 import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
@@ -40,14 +40,24 @@ export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
 export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del asistente. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
   steps: KapiWizardStep[];
   /** Disposición del indicador de pasos. */
   orientation?: KapiWizardOrientation;
   /** Se dispara con el botón del último paso (si su `validate` lo permite). */
   onFinish?: () => void;
-  /** Se dispara con el botón del primer paso. */
-  onCancel?: () => void;
+  /**
+   * Se dispara con «Cancelar» (el botón del primer paso): el consumidor cierra el flujo (p. ej. el modal
+   * que lo contiene), igual que el `onClose` de los overlays.
+   */
+  onClose?: (() => void) | undefined;
+  /**
+   * Nombre anterior de `onClose`; si llegan los dos, solo se llama a `onClose`.
+   * @deprecated Usar `onClose` (la convención no usa `onCancel`).
+   */
+  onCancel?: (() => void) | undefined;
   /** Contenido del botón final; gana sobre `labels.finish`. Lo mismo `cancelLabel`, `backLabel` y `nextLabel`. */
   finishLabel?: ReactNode;
   /** Contenido del botón de cancelar (primer paso); gana sobre `labels.cancel`. */
@@ -79,6 +89,7 @@ export const KapiWizard = ({
   steps,
   orientation = "horizontal",
   onFinish,
+  onClose,
   onCancel,
   finishLabel,
   cancelLabel,
@@ -146,7 +157,7 @@ export const KapiWizard = ({
 
   const nav = (
     <div className="kapi-wz__nav">
-      <KapiButton onClick={i === 0 ? onCancel : () => go(i - 1)} disabled={pending}>
+      <KapiButton onClick={i === 0 ? (onClose ?? onCancel) : () => go(i - 1)} disabled={pending}>
         {i === 0 ? (
           orLabel(cancelLabel, tx.cancel)
         ) : (

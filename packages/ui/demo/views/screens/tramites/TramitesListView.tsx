@@ -208,7 +208,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
     setLoading(true);
     await mockDelay(1200);
     setLoading(false);
-    if (simulateError) kapiToast.error("Sigue sin responder: apaga «Simular error de carga» en el panel.");
+    if (simulateError) kapiToast.danger("Sigue sin responder: apaga «Simular error de carga» en el panel.");
   };
 
   const columns: KapiTableColumn<Tramite>[] = [
@@ -488,7 +488,7 @@ const BulkEstadoModal = ({
     const ok = await kapiConfirm({
       title: `¿Cambiar a «${elegido.label}»?`,
       message: `Se aplica a ${elegido.n} de los ${list.length} trámites elegidos; el resto no admite ese cambio.`,
-      variant: "warning",
+      tone: "warning",
       confirmLabel: "Cambiar estado",
       onConfirm: () => mockRequest()
     });
@@ -522,7 +522,7 @@ const BulkEstadoModal = ({
     >
       <div className="trm-form trm-form--single">
         {options.length === 0 ? (
-          <KapiAlert variant="warning" title="Sin cambios posibles">
+          <KapiAlert tone="warning" title="Sin cambios posibles">
             Los trámites elegidos ya están en un estado final.
           </KapiAlert>
         ) : (
@@ -530,7 +530,7 @@ const BulkEstadoModal = ({
             label="Nuevo estado"
             required
             help={tried && !to ? "Elige el nuevo estado" : "Cada tipo de trámite tiene su propio circuito"}
-            {...(tried && !to ? { status: "err" as const } : {})}
+            {...(tried && !to ? { invalid: true } : {})}
           >
             <KapiSelect options={options} value={to} onChange={setTo} />
           </KapiField>
@@ -542,7 +542,7 @@ const BulkEstadoModal = ({
           autosize
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
-          {...(tried && faltaMotivo ? { status: "err" as const } : {})}
+          {...(tried && faltaMotivo ? { invalid: true } : {})}
         />
       </div>
     </KapiModal>

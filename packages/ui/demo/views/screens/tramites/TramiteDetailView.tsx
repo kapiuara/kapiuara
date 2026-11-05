@@ -86,7 +86,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
     const ok = await kapiConfirm({
       title: `¿${tr.label}?`,
       message: `${t.numero} pasa de «${def.label}» a «${destino.label}».${motivo ? ` Motivo: ${motivo}` : ""}`,
-      variant: tr.variant === "danger" ? "danger" : tr.variant === "warning" ? "warning" : "question",
+      tone: tr.variant === "danger" ? "danger" : tr.variant === "warning" ? "warning" : "question",
       confirmLabel: tr.label,
       onConfirm: () => mockRequest()
     });
@@ -140,7 +140,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
         <div className="trm-detail__main">
           <div className="trm-scroll-x">
             <KapiTabs<Tab>
-              tabs={tabs}
+              items={tabs}
               value={tab}
               onChange={setTab}
               idBase={TABS_ID}
@@ -217,7 +217,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                 ))}
               </div>
             ) : (
-              <KapiAlert variant="success" title="Trámite finalizado">
+              <KapiAlert tone="success" title="Trámite finalizado">
                 Quedó «{def.label}». Ya no admite cambios de estado.
               </KapiAlert>
             )}
@@ -325,7 +325,7 @@ const MotivoModal = ({
         placeholder="Explica por qué, así el solicitante sabe qué corregir"
         value={motivo}
         onChange={(e) => setMotivo(e.target.value)}
-        {...(tried && !motivo.trim() ? { status: "err" as const, help: "El motivo es obligatorio" } : {})}
+        {...(tried && !motivo.trim() ? { invalid: true, help: "El motivo es obligatorio" } : {})}
       />
     </KapiModal>
   );
@@ -369,9 +369,7 @@ const DerivarModal = ({ t, open, onClose }: { t: Tramite; open: boolean; onClose
         <KapiField
           label="Área destino"
           required
-          {...(tried && !destino
-            ? { status: "err" as const, help: "Elige el área que recibe el trámite" }
-            : {})}
+          {...(tried && !destino ? { invalid: true, help: "Elige el área que recibe el trámite" } : {})}
         >
           <KapiSelect
             options={AREAS.filter((a) => a !== t.area).map((a) => ({ value: a, label: a }))}

@@ -12,7 +12,7 @@ import {
 } from "react";
 import { X } from "lucide-react";
 import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
-import { fieldControlProps, joinIds } from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
@@ -26,7 +26,9 @@ export type KapiInputSize = "sm" | "md" | "lg";
 type KapiInputOwnProps = {
   /** Escala de control compartida con botones y selects. */
   size?: KapiInputSize | undefined;
-  /** Validación: borde verde (`ok`) o rojo (`err`). */
+  /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
+  invalid?: boolean | undefined;
+  /** Validación no erróneo: borde verde (`ok`) u ocupado (`pending`). El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus | undefined;
   /** Angosto y centrado (notas, cantidades en celdas). */
   num?: boolean | undefined;
@@ -34,7 +36,7 @@ type KapiInputOwnProps = {
   label?: ReactNode | undefined;
   /** Agrega el asterisco de obligatorio a la etiqueta. */
   required?: boolean | undefined;
-  /** Ayuda / mensaje de error bajo el control (toma el color de `status`). */
+  /** Ayuda / mensaje de error bajo el control (toma el color de `invalid` o `status`). */
   help?: ReactNode | undefined;
   /** Clase del `KapiField` contenedor (si lo hay). `className` va al control. */
   fieldClassName?: string | undefined;
@@ -134,7 +136,8 @@ type KapiInputComponent = {
 const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   const {
     size: sizeProp,
-    status,
+    invalid: invalidProp,
+    status: statusProp,
     num,
     label,
     required,
@@ -157,6 +160,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   // Con `multiline` es del textarea; si no, del input (lo garantizan las sobrecargas).
   const ref = refProp as Ref<HTMLInputElement | HTMLTextAreaElement> | undefined;
   const field = useKapiField();
+  const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const tx = useLabels("input", DEFAULT_INPUT_LABELS, labels);
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const size = resolveGroupSize(sizeProp, useKapiInputGroup()?.size);
@@ -182,7 +186,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         prefixId,
         suffixId
       ),
-      invalid: status ? status === "err" : undefined
+      invalid
     }),
     required,
     className: adorned ? "kapi-inputbox__control" : inputClasses({ size, status, num, className })

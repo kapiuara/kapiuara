@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import { Building2 } from "lucide-react";
 import {
   KapiAccountMenu,
   KapiButton,
@@ -7,6 +8,12 @@ import {
   type KapiNotification
 } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
+
+const ORGANIZATIONS = [
+  { id: "fi", name: "Facultad de Ingeniería" },
+  { id: "fce", name: "Facultad de Ciencias Económicas" },
+  { id: "rec", name: "Rectorado" }
+];
 
 const USER = { name: "Nicolás A.", email: "nicolas@example.com", role: "Administrador", initials: "NA" };
 
@@ -58,6 +65,7 @@ const NotificationBellCard = () => {
 
 export const AccountMenuDemo = () => {
   const [open, setOpen] = useState(false);
+  const [org, setOrg] = useState("fi");
   const close = useCallback(() => setOpen(false), []);
   return (
     <DemoPage
@@ -67,7 +75,7 @@ export const AccountMenuDemo = () => {
       <div className="kapi-card" style={{ padding: "18px 20px", maxWidth: 480 }}>
         <p style={{ marginBottom: 12 }}>
           Se ancla abajo a la izquierda (junto al rail). Cierra con click afuera o Escape; se recorre con las
-          flechas.
+          flechas. «Cambiar organización» es un ítem propio (prop `items`) con submenú.
         </p>
         <KapiButton aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
           {open ? "Cerrar menú" : "Abrir menú de cuenta"}
@@ -83,6 +91,19 @@ export const AccountMenuDemo = () => {
         onProfile={() => kapiToast.info("Mi perfil")}
         onConfig={() => kapiToast.info("Configuración")}
         onLogout={() => kapiToast.info("Cerrar sesión")}
+        items={[
+          {
+            id: "org",
+            label: "Cambiar organización",
+            icon: <Building2 size={18} strokeWidth={1.8} color="var(--kapi-ink-3)" />,
+            items: ORGANIZATIONS.map((o) => ({
+              label: o.name,
+              type: "radio" as const,
+              checked: o.id === org,
+              onClick: () => setOrg(o.id)
+            }))
+          }
+        ]}
       />
     </DemoPage>
   );

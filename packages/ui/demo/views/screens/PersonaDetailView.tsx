@@ -448,7 +448,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
       </div>
 
       <div className="scr__tabs-wrap">
-        <KapiTabs aria-label="Secciones" tabs={TAB_ITEMS} value={tab} onChange={setTab} />
+        <KapiTabs aria-label="Secciones" items={TAB_ITEMS} value={tab} onChange={setTab} />
       </div>
 
       <div className={`kapi-detail-body${panelCollapsed ? " kapi-detail-body--collapsed" : ""}`}>
@@ -479,7 +479,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
 
       <KapiConfirm
         open={baja !== null}
-        variant="danger"
+        tone="danger"
         title="¿Dar de baja?"
         message={`Se dará de baja a ${baja ?? ""}. Esta acción no se puede deshacer.`}
         confirmLabel="Dar de baja"

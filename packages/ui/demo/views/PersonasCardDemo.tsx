@@ -5,8 +5,8 @@ import {
   KapiButton,
   KapiTable,
   type KapiTableColumn,
-  type KapiAvatarColor,
-  type KapiBadgeVariant
+  type KapiAvatarTone,
+  type KapiTone
 } from "@kapiuara/ui";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
 import { DemoCard } from "./DemoCard";
@@ -24,7 +24,7 @@ type Persona = {
   estado: Estado;
 };
 
-const ESTADO_VARIANT: Record<Estado, KapiBadgeVariant> = {
+const ESTADO_VARIANT: Record<Estado, KapiTone> = {
   Activo: "success",
   Finalizado: "info",
   Suspendido: "warning",
@@ -67,11 +67,11 @@ const PERSONAS: Persona[] = Array.from({ length: 22 }, (_, i) => ({
   estado: ESTADOS[i % ESTADOS.length] ?? "Activo"
 }));
 
-const VARIANTS: KapiBadgeVariant[] = ["neutral", "primary", "success", "info", "warning", "danger"];
-const COLORS: KapiAvatarColor[] = ["auto", ...VARIANTS];
+const VARIANTS: KapiTone[] = ["neutral", "primary", "success", "info", "warning", "danger"];
+const COLORS: KapiAvatarTone[] = ["auto", ...VARIANTS];
 
 /** Primera perspectiva con su variante; el resto se resume en un "+N". */
-const perspectivaVariant = (p: string): KapiBadgeVariant => (p === "Participante" ? "neutral" : "info");
+const perspectivaVariant = (p: string): KapiTone => (p === "Participante" ? "neutral" : "info");
 
 const TABS: KapiTabItem[] = [
   { id: "listado", label: "Listado" },
@@ -118,7 +118,7 @@ export const PersonasCardDemo = () => {
       render: (r) => (
         <CellRow>
           {r.perspectivas.slice(0, 2).map((p) => (
-            <KapiBadge key={p} variant={perspectivaVariant(p)}>
+            <KapiBadge key={p} tone={perspectivaVariant(p)}>
               {p}
             </KapiBadge>
           ))}
@@ -149,7 +149,7 @@ export const PersonasCardDemo = () => {
       label: "Estado",
       width: 130,
       render: (r) => (
-        <KapiBadge variant={ESTADO_VARIANT[r.estado]} dot>
+        <KapiBadge tone={ESTADO_VARIANT[r.estado]} dot>
           {r.estado}
         </KapiBadge>
       )
@@ -161,7 +161,7 @@ export const PersonasCardDemo = () => {
       title="Personas (estilo card)"
       subtitle="KapiTable con density='card' + los primitivos KapiBadge y KapiAvatar sobre los tokens semánticos."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
       {tab === "listado" && (
         <DemoCard title="Listado">
           <KapiTable
@@ -196,7 +196,7 @@ export const PersonasCardDemo = () => {
           <DemoCard title="KapiBadge · subtle">
             <Row>
               {VARIANTS.map((v) => (
-                <KapiBadge key={v} variant={v}>
+                <KapiBadge key={v} tone={v}>
                   {v}
                 </KapiBadge>
               ))}
@@ -206,7 +206,7 @@ export const PersonasCardDemo = () => {
           <DemoCard title="KapiBadge · solid">
             <Row>
               {VARIANTS.map((v) => (
-                <KapiBadge key={v} variant={v} tone="solid">
+                <KapiBadge key={v} tone={v} variant="solid">
                   {v}
                 </KapiBadge>
               ))}
@@ -216,7 +216,7 @@ export const PersonasCardDemo = () => {
           <DemoCard title="KapiBadge · tamaño sm y con punto">
             <Row>
               {VARIANTS.map((v) => (
-                <KapiBadge key={v} variant={v} size="sm" dot>
+                <KapiBadge key={v} tone={v} size="sm" dot>
                   {v}
                 </KapiBadge>
               ))}
@@ -233,7 +233,7 @@ export const PersonasCardDemo = () => {
               <KapiAvatar name="Ana Pérez" size="md" />
               <KapiAvatar name="Ana Pérez" size="lg" />
               <KapiAvatar name="Ana Pérez" size={64} />
-              <KapiAvatar initials="KP" size="lg" color="primary" />
+              <KapiAvatar initials="KP" size="lg" tone="primary" />
               <KapiAvatar size="md" />
             </Row>
           </DemoCard>
@@ -249,7 +249,7 @@ export const PersonasCardDemo = () => {
           <DemoCard title="KapiAvatar · color explícito">
             <Row>
               {COLORS.map((c) => (
-                <KapiAvatar key={c} name="Ana Pérez" color={c} />
+                <KapiAvatar key={c} name="Ana Pérez" tone={c} />
               ))}
             </Row>
           </DemoCard>

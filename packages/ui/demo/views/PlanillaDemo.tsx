@@ -24,7 +24,7 @@ import {
   KapiUnsavedBar,
   kapiToast,
   useUnsavedGuard,
-  type KapiBadgeVariant,
+  type KapiTone,
   type KapiMenuItem,
   type KapiSelectOption
 } from "@kapiuara/ui";
@@ -196,15 +196,15 @@ const INICIAL: Participante[] = [
 const NOTA_MIN_APROBADO = 3;
 const NOTA_MAX = 12;
 
-type Resultado = { label: string; variant: KapiBadgeVariant };
+type Resultado = { label: string; tone: KapiTone };
 
 /** Resultado derivado de asistencia + nota final. */
 const resultadoDe = (a: Pick<Participante, "asistencia" | "nota">): Resultado => {
-  if (a.asistencia !== "presente") return { label: "Ausente", variant: "neutral" };
-  if (a.nota.trim() === "") return { label: "Sin nota", variant: "info" };
+  if (a.asistencia !== "presente") return { label: "Ausente", tone: "neutral" };
+  if (a.nota.trim() === "") return { label: "Sin nota", tone: "info" };
   return Number(a.nota) >= NOTA_MIN_APROBADO
-    ? { label: "Aprobado", variant: "success" }
-    : { label: "Aplazado", variant: "danger" };
+    ? { label: "Aprobado", tone: "success" }
+    : { label: "Aplazado", tone: "danger" };
 };
 
 const TABS = [
@@ -356,7 +356,7 @@ export const PlanillaDemo = () => {
       render: (a) => {
         const r = resultadoDe(a);
         return (
-          <KapiBadge variant={r.variant} dot>
+          <KapiBadge tone={r.tone} dot>
             {r.label}
           </KapiBadge>
         );
@@ -372,10 +372,10 @@ export const PlanillaDemo = () => {
         />
         <div className="planilla__titlerow">
           <h1 className="planilla__title">Legales Procesal II</h1>
-          <KapiBadge variant="success" dot>
+          <KapiBadge tone="success" dot>
             Abierto
           </KapiBadge>
-          <KapiBadge variant="neutral" size="sm">
+          <KapiBadge tone="neutral" size="sm">
             v1 · original
           </KapiBadge>
         </div>
@@ -389,7 +389,7 @@ export const PlanillaDemo = () => {
 
       <KapiTabs
         aria-label="Secciones de la planilla"
-        tabs={TABS}
+        items={TABS}
         value={tab}
         onChange={(id) => void goTab(id)}
       />

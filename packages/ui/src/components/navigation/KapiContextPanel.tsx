@@ -28,9 +28,10 @@ import { MiniNavItem } from "./MiniNavItem";
 import { KapiPanelMiniContext, useKapiPanelMini } from "./panelMini";
 import type { KapiPanelCollapsedMode } from "./panelMiniLogic";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** Ítem de una sección del panel. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiContextPanelItem<Id extends string = string> = {
@@ -47,7 +48,7 @@ export type KapiContextPanelItem<Id extends string = string> = {
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
@@ -320,6 +321,7 @@ export const KapiContextPanel = <Id extends string = string>({
   className,
   style,
   id,
+  ref,
   ...body
 }: KapiContextPanelProps<Id>) => {
   const tx = useLabels("contextPanel", DEFAULT_CONTEXT_PANEL_LABELS, labels);
@@ -332,6 +334,7 @@ export const KapiContextPanel = <Id extends string = string>({
   const [resizing, setResizing] = useState(false);
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const asideRef = useRef<HTMLElement>(null);
+  const asideRefs = useMergedRefs(asideRef, ref);
   const isCollapsed = resolveCollapsed(collapsed, inner);
   // The toggle button is replaced when the panel folds/unfolds: move focus to its counterpart.
   const toggleRef = useRef<HTMLButtonElement>(null);
@@ -384,6 +387,7 @@ export const KapiContextPanel = <Id extends string = string>({
     const mini = collapsedMode === "mini";
     return (
       <aside
+        ref={ref}
         id={id}
         className={joinClasses(
           ctxPanelClasses({ side, collapsed: true }),
@@ -420,7 +424,7 @@ export const KapiContextPanel = <Id extends string = string>({
 
   return (
     <aside
-      ref={asideRef}
+      ref={asideRefs}
       id={id}
       className={joinClasses(ctxPanelClasses({ side, resizing }), className)}
       aria-label={ariaLabel}

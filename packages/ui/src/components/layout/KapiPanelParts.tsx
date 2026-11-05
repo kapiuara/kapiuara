@@ -1,14 +1,17 @@
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { KapiTone } from "../tone";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
 import { useKapiPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
 import "./KapiPanelParts.css";
 
-type DivProps = HTMLAttributes<HTMLDivElement>;
+type DivProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
 
 /** Etiqueta de sección dentro del panel (mayúsculas chicas). Atributos nativos al `<div>`. */
 export const KapiPanelLabel = ({ className, ...rest }: DivProps) => (
@@ -35,6 +38,8 @@ export const KapiPanelList = ({
 }) => <CtxSlidingList {...rest}>{children}</CtxSlidingList>;
 
 export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  /** Ref al `<button>` del ítem. */
+  ref?: Ref<HTMLButtonElement> | undefined;
   /** Marca el ítem actual (resaltado y `aria-current="page"`). */
   active?: boolean;
   /** Contenido a la derecha (badge, contador…). */
@@ -42,7 +47,7 @@ export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** Ícono decorativo antes del texto (va en un contenedor `aria-hidden`). */

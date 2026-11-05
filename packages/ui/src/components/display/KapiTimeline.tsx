@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { showConnector, timelineDotClass, type KapiTimelineTone } from "./timelineLogic";
 import "./display.css";
 
@@ -10,6 +10,8 @@ export type KapiTimelineItem = {
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<ol>`. */
 export type KapiTimelineProps = Omit<HTMLAttributes<HTMLOListElement>, "children"> & {
+  /** Ref al `<ol>` raíz. */
+  ref?: Ref<HTMLOListElement> | undefined;
   /** Eventos en orden de aparición; cada uno con texto, fecha y tono opcionales. */
   items: KapiTimelineItem[];
 };

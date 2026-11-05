@@ -1,4 +1,4 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import {
   clusterProps,
   type KapiClusterAlign,
@@ -8,6 +8,8 @@ import {
 import "./layout-primitives.css";
 
 export type KapiClusterProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Espacio entre hijos: número = px, string = largo CSS. Default 12px. */
   gap?: KapiGap;
   /** Distribución en el eje principal (`justify-content`). */

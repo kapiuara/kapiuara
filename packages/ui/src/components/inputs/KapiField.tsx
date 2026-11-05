@@ -1,16 +1,25 @@
-import { createContext, useContext, useId, useMemo, type HTMLAttributes, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
 import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
-import { fieldIds, type KapiFieldContextValue } from "./fieldLogic";
+import { fieldIds, resolveValidation, type KapiFieldContextValue, type KapiFieldStatus } from "./fieldLogic";
 
 /**
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
  * inválido, porque pintarlo en rojo antes de saber el resultado le miente a quien lo está usando.
  */
-export type KapiFieldStatus = "ok" | "err" | "pending";
-export type { KapiFieldContextValue };
+export type { KapiFieldContextValue, KapiFieldStatus };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
 export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del campo. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Texto de la etiqueta. */
   label?: ReactNode | undefined;
   /** `id` del control que etiqueta. Opcional: sin él se genera uno y el control lo toma del contexto. */
@@ -22,9 +31,14 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** `id` del texto de ayuda. Opcional: sin él se deriva del id del control. */
   helpId?: string | undefined;
   /**
-   * Estado de validación: pinta la ayuda y le pone ícono. Con `err` el control queda `aria-invalid`
-   * y la ayuda interrumpe (`role="alert"`); con `pending` queda `aria-busy` y la ayuda se anuncia
-   * sin interrumpir (`aria-live="polite"`), que es lo que corresponde cuando todavía no pasó nada.
+   * Marca el campo inválido: el control queda `aria-invalid`, la ayuda se pinta de error con ícono e
+   * interrumpe (`role="alert"`). Gana sobre `status`.
+   */
+  invalid?: boolean | undefined;
+  /**
+   * Estado de validación no erróneo: `ok` pinta la ayuda en verde con ícono; `pending` deja el control
+   * `aria-busy` y anuncia la ayuda sin interrumpir (`aria-live="polite"`), que es lo que corresponde
+   * cuando todavía no pasó nada. El valor `err` está deprecado: usa `invalid`.
    */
   status?: KapiFieldStatus | undefined;
   /** El control del campo (input, select…); recibe `id`, `aria-describedby` y estado del contexto. */
@@ -54,7 +68,8 @@ export const KapiField = ({
   required = false,
   help,
   helpId: helpIdProp,
-  status,
+  invalid: invalidProp,
+  status: statusProp,
   className,
   children,
   ...rest
@@ -62,6 +77,7 @@ export const KapiField = ({
   const autoId = useId();
   const hasHelp = Boolean(help);
   const { controlId, labelId, helpId } = fieldIds({ htmlFor, autoId, helpId: helpIdProp, hasHelp });
+  const { status } = resolveValidation(invalidProp, statusProp);
   const ctx = useMemo<KapiFieldContextValue>(
     () => ({
       controlId,

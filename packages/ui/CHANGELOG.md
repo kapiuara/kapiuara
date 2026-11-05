@@ -2,6 +2,165 @@
 
 ## No publicado
 
+### Unificado: `KapiDropdown` pasa a ser `KapiSelect variant="chip"`; `KapiShapeSheet` controlado
+
+- Agregado: `KapiSelect` suma `variant="chip"` (tipo `KapiSelectVariant`), con `icon` y `label` adentro del chip:
+  la misma caja `.kapi-filterchip` de los pickers en modo chip y de `KapiSearchChip`, ancho del contenido y sin
+  búsqueda salvo `searchable` explícito. Sin `aria-label` ni `KapiField`, `label` nombra al control.
+- Deprecado: `KapiDropdown` (y sus tipos) es un envoltorio de `<KapiSelect variant="chip">` hasta 1.0. Sigue
+  aceptando opciones primitivas y `onChange` recibe la opción con su tipo original (un número sigue siendo
+  número). Gana el contrato de campo: `name`, `onBlur`, `invalid`/`required` (prop o `KapiField`).
+  Cambios a tener en cuenta: el disparador es un `<div role="combobox">` con `aria-activedescendant` (antes un
+  `<button>` que movía el foco a las opciones); `id` y `ref` van al combobox (antes, a la raíz `.kapi-dropdown`,
+  que sigue recibiendo `className`, `style` y el resto de los atributos); apagado es `aria-disabled`; el menú es el
+  de `KapiSelect` (portaleado, se da vuelta solo), así que `drop` y `minWidth` ya no tienen efecto; elegir la
+  opción que ya estaba elegida cierra el menú sin llamar a `onChange` (como `KapiSelect`).
+- Agregado: `KapiShapeSheet` acepta `open` / `defaultOpen` / `onOpenChange`, los mismos nombres que `KapiFab`.
+  Sin ellos se comporta como antes. No se fusionó con el `panel` de `KapiFab`: el Fab flota fijo en un rincón
+  (portaleado, arrastrable) y la hoja vive en el flujo de la página.
+
+### Corregido: los toasts quedaban debajo de un modal abierto
+
+Un "Guardado ✓" disparado desde un modal no se veía: `KapiToastContainer` portaleaba a `.kapi` con un
+`createPortal` común y un `<dialog>` abierto con `showModal()` vive en la top layer (le gana a cualquier
+`z-index`) y deja `inert` todo lo de afuera. Ahora la pila es `popover="manual"` (top layer) y, con un modal
+nativo abierto (`KapiModal`, `KapiConfirm`, `KapiOffcanvas`, `KapiSplitModal`, `KapiCommandPalette`, `KapiLoading`,
+`KapiDialogHost`), se muda adentro del modal de arriba y se vuelve a subir: se ve encima y su acción y su
+botón de cierre se pueden clickear y enfocar. Al cerrarse el modal vuelve al anterior o a `.kapi`. Es siempre
+el mismo nodo (la live region no se re-monta; con `moveBefore` tampoco se cortan las animaciones). Sin soporte
+de popover, la pila igual se muda al modal (clickeable) y queda `fixed` con su `z-index`, como antes.
+
+### Renombres: nombres sueltos alineados con la convención
+
+El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo comportamiento hasta 1.0.
+Si llegan los dos, gana el nuevo (en los callbacks solo se llama al nuevo).
+
+- `KapiTabs`: `tabs` → `items` (como `KapiSegmented` y `KapiFilterChips`). El tipo `KapiTabItem` no cambia.
+- `KapiTree`: `expanded` → `expandedIds`, `defaultExpanded` → `defaultExpandedIds`,
+  `onExpandedChange` → `onExpandedIdsChange`, `selected` → `selectedIds`, `defaultSelected` →
+  `defaultSelectedIds` y `onSelectedChange` → `onSelectedIdsChange` (mismos nombres que `KapiTable`; la
+  selección ya era una lista de ids, también sin `multiple`).
+- `KapiWizard`: `onCancel` → `onClose` (el «Cancelar» del primer paso abandona el flujo, como el `onClose` de
+  los overlays; la convención no usa `onCancel`).
+- `kapiAlert()` → `kapiAlertDialog()` y `KapiAlertOptions` → `KapiAlertDialogOptions`: abre un diálogo modal y
+  se confundía con el banner `KapiAlert`. `kapiAlert` es la misma función. `kapiConfirm`/`KapiConfirm` y
+  `kapiLoading`/`KapiLoading` no cambian: cada par es el mismo overlay (imperativo y declarativo).
+- Agregado: `KapiTable` suma `defaultSelectedIds` y `defaultExpandedIds` (selección y expansión iniciales sin
+  controlar).
+
+### Agregado: modo sin controlar (`defaultValue`) en los controles de valor
+
+- `KapiRating`, `KapiSlider`, `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`,
+  `KapiDropdown`, `KapiAutocomplete` y `KapiSearchChip` aceptan `defaultValue`, y `value` (y `onChange`) pasan
+  a ser opcionales. Con `value` siguen controlados como antes; sin él guardan el cambio y avisan con el mismo
+  `onChange` de siempre. Con `name`, un `<form>` nativo envía el valor actual también sin controlar.
+- Sin `value` ni `defaultValue`: `KapiSegmented`, `KapiTabs`, `KapiFilterChips` y `KapiDropdown` arrancan en
+  la primera opción; `KapiSlider` en `min`; `KapiNumberStepper` en 0 acotado a `min`/`max`; los de texto
+  vacíos. `KapiRating` con `defaultValue` es interactivo aunque no tenga `onChange`; con `value` y sin
+  `onChange` sigue siendo de sólo lectura.
+- `KapiDatePicker` y `KapiDateRangePicker` suman `defaultValue` y dejan explícito el contrato: con `value`
+  (incluido `null`, «vacío») son controlados y muestran lo que diga `value`. **Cambio de comportamiento:**
+  antes, con un `value` fijo que el padre no actualizaba, el campo se quedaba con la fecha elegida; ahora
+  vuelve al `value` del padre (como cualquier control controlado). Para un valor inicial que el campo
+  administre solo, usar `defaultValue`.
+- Todos usan el mismo hook interno (`useControllableState`) que `KapiSelect`, `KapiChecklist` y las tablas.
+  Sin cambios visuales.
+
+### Agregado: `ref` en todos los componentes públicos
+
+- Todo componente con elemento propio declara `ref` en sus props (antes TypeScript lo rechazaba en `KapiCard`,
+  `KapiAlert`, `KapiTabs`, `KapiModal`, `KapiOffcanvas` y otros 65). El ref llega al mismo elemento que
+  `className`: la raíz en los de raíz plana y la superficie visible en los portaleados o compuestos (la tarjeta
+  en `KapiModal`, `KapiSplitModal` y `KapiConfirm`; el `<dialog>` en `KapiOffcanvas`, `KapiCanvasForm` y
+  `KapiCommandPalette`; la superficie en `KapiPopover`, `KapiContextMenu` y `KapiTour`; el envoltorio en
+  `KapiMenuButton` y `KapiTooltip`). En los controles de formulario sigue en el enfocable (`KapiNumberStepper`:
+  el `<input>`). Cada `ref` documenta su elemento en el JSDoc.
+- `KapiRootProps` suma `ref` y pasa a ser genérico (`KapiRootProps<El>`, por defecto `HTMLElement`); el uso sin
+  argumento sigue igual.
+- Componentes que ya usaban un ref interno sobre ese elemento (pestañas, popover, modal, offcanvas, cabecera de
+  página…) combinan los dos, así que el ref del consumidor no pisa el comportamiento. Un callback ref recibe el
+  nodo al montar y `null` (o corre su limpieza) al desmontar.
+- Sin cambios de comportamiento ni visuales. Quedan sin `ref` los que no tienen elemento propio:
+  `KapiLocaleProvider`, `KapiDialogHost`, `KapiOffcanvasStack`, `KapiOverlayPortal` y `KapiContextSections`.
+
+### Agregado: ítems propios en `KapiAccountMenu` (`items`, `hideBuiltins`)
+
+- `items?: KapiMenuItem[]`: entradas propias (por ejemplo «Cambiar organización») después de «Configuración» y
+  antes del tema y «Cerrar sesión», con el renderer de ítems compartido: enlaces, marcables, separadores,
+  encabezados y submenús, con el mismo teclado que los ítems fijos.
+- `hideBuiltins?: KapiAccountMenuBuiltin[]` (`"notifications"`, `"profile"`, `"config"`, `"theme"`, `"logout"`):
+  oculta ítems fijos; para reordenar uno, se oculta y se agrega en `items`.
+- Sin estas props nada cambia: mismos ítems, mismo orden y los mismos callbacks.
+
+### Agregado: ítems de menú para apps grandes (`KapiMenuItem`)
+
+Todo es opcional y vale en todos los menús (`KapiMenuButton`, `KapiContextMenu`, menús de `KapiTable` y
+`KapiShell`), que ahora comparten un solo renderer de ítems:
+
+- `href` (+ `target`, `rel`, `download`): el ítem es un enlace `<a role="menuitem">` (clic del medio y pestaña
+  nueva nativos). `onClick` recibe el evento: con `preventDefault()` se navega con el router de la app. Con
+  `target="_blank"` suma `rel="noopener noreferrer"` y el aviso de pestaña nueva (clave `link`).
+- `shortcut`: pista a la derecha y `aria-keyshortcuts` (no registra el atajo).
+- `description`: segunda línea, como descripción accesible.
+- `checked` y `type: "checkbox" | "radio"`: `menuitemcheckbox` / `menuitemradio` con `aria-checked` y marca.
+- `keepOpen`: no cierra el menú al activar el ítem.
+- `items`: submenú al costado con teclado completo (ArrowRight/Enter abre, ArrowLeft/Escape vuelve) y hover.
+- `label` acepta un `ReactNode`, con `textValue` para el typeahead (nuevo en todos los menús) y el nombre
+  accesible; `id` como `key` estable y `data-menu-id`.
+- Ojo de tipos: `label` pasó de `string` a `ReactNode`; código que **lea** `item.label` como `string` necesita
+  un `typeof` o `textValue`. Pasar ítems no cambia.
+
+### Agregado: fila clickeable en `KapiTable` y `KapiDataTable` (`onRowClick`, `getRowProps`)
+
+- `onRowClick(row, event)`: un clic o Enter sobre la fila la abre (por ejemplo, su detalle). La fila se vuelve
+  enfocable con Tab y lleva cursor de mano (clase `is-clickable`). No se dispara desde los controles de la fila
+  (checkbox, expansor, ⋯, botones, enlaces, campos) ni mientras se selecciona texto. Con `rowSelect`, el clic abre
+  y la selección queda en el checkbox.
+- `getRowProps(row, index)`: atributos por fila (`className`, `style`, `data-*`, handlers) que se mezclan con los
+  de la tabla; los handlers del consumidor corren antes y su `preventDefault` saltea los de la tabla. Tipo
+  exportado `KapiTableRowAttributes` (y `KapiTableRowHooks` con las dos props).
+- Sin estas props nada cambia: mismas filas, mismas clases y el mismo `rowSelect`.
+
+### Cambiado: un solo vocabulario de color (`tone` + `KapiTone`)
+
+Nuevo tipo exportado `KapiTone` (`neutral` · `primary` · `success` · `info` · `warning` · `danger`). Todo color
+semántico se pide con `tone`, y cada componente acepta `KapiTone` o un subconjunto (`KapiAlertTone`,
+`KapiAvatarTone`, `KapiConfirmTone`, `KapiAlertDialogTone`, `KapiToastTone`, `KapiSegmentedTone`). El rojo se llama
+`danger` en todos lados: `kapiToast.danger(…)` y `kapiAlert({ tone: "danger" })`. Nada se rompe: los nombres viejos
+quedan como alias `@deprecated` con el mismo resultado (mismas clases y CSS) hasta 1.0.
+
+- `KapiBadge`: `tone` es el color y `variant` la forma (`subtle` · `solid`, tipo `KapiBadgeAppearance`). Lo viejo
+  (`variant="danger" tone="solid"`) sigue andando: los dos conjuntos de valores no se cruzan y se resuelve por valor.
+- `KapiAlert`, `KapiConfirm`, `kapiConfirm()` y `kapiAlert()`: `variant` → `tone`.
+- `KapiAvatar` y los ítems de `KapiAvatarGroup`: `color` → `tone` (con `auto`).
+- `KapiSegmented`: el `color` de un ítem (color al estar activo) pasa a `activeTone`; `tone` (tinte permanente) no
+  cambia.
+- `KapiCountdown`: `badgeTone` (la forma del badge) → `badgeVariant`.
+- Toasts: `kapiToast.error` → `kapiToast.danger`; `KapiToastItem` suma `tone` y conserva `variant` (con `error`).
+- Clases: un toast o un `kapiAlert()` de error ahora llevan el modificador `--danger` (antes `--error`). El CSS
+  mantiene los dos selectores con la misma regla, así que solo lo nota un CSS propio que apunte a `--error`.
+- `useUnsavedGuard`: `dialogProps` suma `tone` y conserva `variant`.
+- Tipos deprecados que siguen exportados: `KapiBadgeVariant`, `KapiBadgeTone`, `KapiAlertVariant`,
+  `KapiAvatarColor`, `KapiConfirmVariant`, `KapiAlertDialogVariant`, `KapiToastVariant`, `KapiSegmentedColor`.
+
+### Cambiado: un solo camino de validación (`invalid` + `required`)
+
+`invalid` es el flag de error canónico en todos los controles de formulario y en `KapiField`/`KapiInputGroup`: pone
+`aria-invalid` en el enfocable y, donde había borde de error, el mismo borde rojo que daba `status="err"`. La
+precedencia no cambia: `aria-*` propios > prop > `KapiField`. Nada se rompe: `status="err"` queda como alias
+`@deprecated` de `invalid` (si vienen los dos, gana `invalid`). `status="ok"` y `status="pending"` no son errores y
+siguen igual, sin deprecar.
+
+- `invalid` nuevo en `KapiInput` (y las máscaras), `KapiTextarea`, `KapiAutocomplete`, `KapiNumberStepper`,
+  `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiChecklist`, `KapiField` y `KapiInputGroup`.
+- `required` como prop directa en `KapiNumberStepper`, `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker` y
+  `KapiChecklist` (`required`/`aria-required` en el enfocable, igual que desde el `KapiField`). `KapiFileUpload`
+  sigue sin `required`: `aria-required` no es válido en su zona `role="button"`.
+- `KapiNumberStepper` dentro de un `KapiField` ahora toma su id, la ayuda (`aria-describedby`) y el estado, como el
+  resto de los controles; con `label`/`help` propios conecta la ayuda y muestra el asterisco de `required`.
+- Clase del contenedor: `fieldClassName` es el nombre único; `wrapperClassName` de `KapiNumberStepper` y
+  `KapiSlider` queda como alias `@deprecated` (misma caja).
+
 ### Agregado: CSS por componente (opcional)
 
 Con la condición de resolución `kapi-css` (en Vite, `resolve.conditions`), cada componente trae solo su hoja y la

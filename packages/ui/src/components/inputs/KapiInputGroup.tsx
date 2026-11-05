@@ -1,5 +1,6 @@
-import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import type { KapiFieldStatus } from "./KapiField";
+import { resolveValidation } from "./fieldLogic";
 import { inputGroupAddonClasses, inputGroupClasses, type KapiInputGroupSize } from "./inputGroupLogic";
 import "./KapiInputGroup.css";
 
@@ -7,9 +8,13 @@ export type { KapiInputGroupSize };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la caja `role="group"` (el rol es propio). */
 export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
+  /** Ref al `<div>` raíz del grupo. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Escala compartida: los `KapiInput` y `KapiSelect` de adentro la toman si no traen `size` propio. */
   size?: KapiInputGroupSize;
-  /** Borde de validación del grupo entero (también se pinta solo si un input de adentro tiene `status`). */
+  /** Borde rojo del grupo entero (también se pinta solo si un input de adentro es inválido). Gana sobre `status`. */
+  invalid?: boolean | undefined;
+  /** Borde de validación no erróneo del grupo (`ok`, `pending`). El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus;
   /** Controles y adornos del grupo (`KapiInput`, `KapiSelect`, `KapiInputGroupAddon`…), en orden. */
   children: ReactNode;
@@ -44,7 +49,15 @@ const KapiInputGroupAddon = ({ decorative = false, className, children }: KapiIn
  * envuelve el grupo entero en un `KapiField`. Ahí la etiqueta apunta al input de texto; el `KapiSelect`
  * usa su propio id (dale `aria-label`). Con varios inputs de texto, pasales `id` explícitos.
  */
-export const KapiInputGroup = ({ size, status, className, children, ...rest }: KapiInputGroupProps) => {
+export const KapiInputGroup = ({
+  size,
+  invalid,
+  status: statusProp,
+  className,
+  children,
+  ...rest
+}: KapiInputGroupProps) => {
+  const { status } = resolveValidation(invalid, statusProp);
   const ctx = useMemo<KapiInputGroupContextValue>(() => ({ size }), [size]);
   return (
     <InputGroupContext.Provider value={ctx}>

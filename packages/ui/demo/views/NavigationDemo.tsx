@@ -74,7 +74,7 @@ export const NavigationDemo = () => {
 
   return (
     <DemoPage title="Navegación" subtitle="KapiWizard, KapiContextPanel y KapiCollapsiblePanel.">
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Familias de navegación" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Familias de navegación" />
       {tab === "wizard" && (
         <>
           <DemoCard title={`Wizard horizontal (paso controlado: ${step + 1})`}>
@@ -83,7 +83,7 @@ export const NavigationDemo = () => {
               step={step}
               onStepChange={setStep}
               onFinish={() => setMsg("Wizard horizontal finalizado")}
-              onCancel={() => setMsg("Wizard cancelado")}
+              onClose={() => setMsg("Wizard cancelado")}
             />
             {msg && <p>{msg}</p>}
           </DemoCard>

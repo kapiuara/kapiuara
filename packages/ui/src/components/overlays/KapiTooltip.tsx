@@ -16,11 +16,12 @@ import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiTooltipSide = "right" | "left" | "top" | "bottom";
 
 /** `className`/`style`/`id` van al envoltorio `<span class="kapi-tip">` del disparador. */
-export type KapiTooltipProps = KapiRootProps & {
+export type KapiTooltipProps = KapiRootProps<HTMLSpanElement> & {
   /** Texto del tooltip. */
   label: string;
   /** Disparador: el elemento que muestra el tooltip al pasar el mouse o enfocarlo. */
@@ -115,10 +116,12 @@ export const KapiTooltip = ({
   prefer = "right",
   className,
   style,
-  id
+  id,
+  ref: refProp
 }: KapiTooltipProps) => {
   const tipId = useId();
   const ref = useRef<HTMLSpanElement>(null);
+  const wrapRefs = useMergedRefs(ref, refProp);
   const [side, setSide] = useState<KapiTooltipSide>(prefer);
   const [dismissed, setDismissed] = useState(false);
 
@@ -196,7 +199,7 @@ export const KapiTooltip = ({
       id={id}
       className={joinClasses("kapi-tip", className)}
       style={style}
-      ref={ref}
+      ref={wrapRefs}
       data-side={side}
       data-dismissed={dismissed || undefined}
       aria-describedby={single ? undefined : tipId}

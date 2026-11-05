@@ -3,6 +3,7 @@ import { Star } from "lucide-react";
 import "./inputsExtra.css";
 import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { useControllableState } from "../../hooks/useControllableState";
 import { useKapiField } from "./KapiField";
 import { fieldControlProps } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -19,11 +20,19 @@ export type KapiRatingLabels = {
 export const DEFAULT_RATING_LABELS: KapiRatingLabels = { rating: "Calificación", of: "de" };
 
 /** Native attributes (`id`, `style`, `data-*`…) go to the root (slider or image). */
-export type KapiRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "aria-label"> & {
-  /** Current rating, 0..max (halves allowed with `allowHalf`). */
-  value: number;
-  /** Omit to render a read-only (non-interactive) rating. */
-  onChange?: (value: number) => void;
+export type KapiRatingProps = Omit<
+  HTMLAttributes<HTMLDivElement>,
+  "children" | "onChange" | "aria-label" | "defaultValue"
+> & {
+  /** Current rating, 0..max (halves allowed with `allowHalf`). With it the rating is controlled. */
+  value?: number | undefined;
+  /**
+   * Valor inicial sin controlar (sin `value`): el componente guarda los cambios. Con él la
+   * calificación es interactiva aunque no haya `onChange` (útil con `name` en un form nativo).
+   */
+  defaultValue?: number | undefined;
+  /** Omit (together with `defaultValue`) to render a read-only (non-interactive) rating. */
+  onChange?: ((value: number) => void) | undefined;
   /** Cantidad de estrellas (el valor máximo). */
   max?: number;
   /** Tamaño de las estrellas. */
@@ -40,7 +49,7 @@ export type KapiRatingProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | 
   className?: string;
   /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
   name?: string;
-  /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`status="err"`). */
+  /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
   invalid?: boolean;
   /** Marks the rating required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
   required?: boolean;
@@ -73,14 +82,16 @@ export const ratingClasses = ({
     .join(" ");
 
 /**
- * Star rating. With `onChange` it is a keyboard-operable slider
+ * Star rating. Controlled with `value` or uncontrolled with `defaultValue`. With `onChange` (or
+ * uncontrolled with `defaultValue`) it is a keyboard-operable slider
  * (arrows, Home, End; click or hover-preview with the mouse; clicking the current
- * value clears it). Without `onChange` it is a read-only image.
+ * value clears it). Otherwise it is a read-only image.
  * Inside a `KapiField` the interactive slider takes the field id, name (`aria-labelledby`), help,
  * `aria-invalid` and `aria-required`.
  */
 export const KapiRating = ({
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   max = 5,
   size = "md",
@@ -100,7 +111,10 @@ export const KapiRating = ({
   const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
   const field = useKapiField();
   const [hover, setHover] = useState<number | null>(null);
-  const interactive = onChange !== undefined && !disabled;
+  const [value, setValue] = useControllableState(valueProp, defaultValue ?? 0, onChange);
+  // Interactiva con `onChange`, o sin controlar con `defaultValue` (guarda el cambio ella misma).
+  const interactive =
+    (onChange !== undefined || (valueProp === undefined && defaultValue !== undefined)) && !disabled;
   const a11y = fieldControlProps(interactive ? field : null, {
     id,
     describedBy,
@@ -127,7 +141,7 @@ export const KapiRating = ({
     const next = ratingFromKey(e.key, current, max, allowHalf);
     if (next === null) return;
     e.preventDefault();
-    if (next !== current) onChange?.(next);
+    if (next !== current) setValue(next);
   };
 
   const stars = fills.map((fill, i) => (
@@ -140,7 +154,7 @@ export const KapiRating = ({
         interactive
           ? (e) => {
               const next = pointerValue(e, i);
-              onChange(next === current ? 0 : next);
+              setValue(next === current ? 0 : next);
             }
           : undefined
       }

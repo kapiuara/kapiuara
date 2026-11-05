@@ -1,21 +1,26 @@
-import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./inputsExtra.css";
-import type { KapiFieldStatus } from "./KapiField";
-import { KapiField } from "./KapiField";
+import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
+import { fieldControlProps, joinIds, resolveFieldClassName, resolveValidation } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
-  /** Valor actual (controlado). */
-  value: number;
+  /** Ref al `<input>` numérico (el enfocable del contrato de campo). */
+  ref?: Ref<HTMLInputElement> | undefined;
+  /** Valor actual; con él, el control es controlado. */
+  value?: number | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en 0 (acotado a `min`/`max`). */
+  defaultValue?: number | undefined;
   /** Se llama con el número nuevo, ya acotado a `min`/`max`. */
-  onChange: (value: number) => void;
+  onChange?: ((value: number) => void) | undefined;
   /** Mínimo permitido; en el tope el botón − se deshabilita. */
   min?: number;
   /** Máximo permitido; en el tope el botón + se deshabilita. */
@@ -24,14 +29,23 @@ export type KapiNumberStepperProps = Omit<
   step?: number;
   /** Tamaño del control: `sm` · `md` · `lg`. */
   size?: KapiInputSize;
-  /** Estado de validación (borde y ayuda). */
+  /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
+  invalid?: boolean | undefined;
+  /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus;
+  /** Marca el campo obligatorio (`required` en el input y asterisco en la etiqueta). */
+  required?: boolean | undefined;
   /** Etiqueta visible; con ella (o `help`) el control se envuelve en un `KapiField`. */
   label?: ReactNode;
   /** Texto de ayuda o error bajo el control. */
   help?: ReactNode;
-  /** Class of the group wrapper. `className` goes to the `<input>`. */
-  wrapperClassName?: string;
+  /** Clase del contenedor del control (`.kapi-stepper`, botones + input). `className` va al `<input>`. */
+  fieldClassName?: string | undefined;
+  /**
+   * Clase del contenedor del control.
+   * @deprecated Usa `fieldClassName`.
+   */
+  wrapperClassName?: string | undefined;
   /** Textos de los botones − y +. */
   labels?: KapiLabelsOverride<KapiNumberStepperLabels> | undefined;
 };
@@ -44,7 +58,7 @@ export const stepperClasses = ({
   ["kapi-stepper", size !== "md" && `kapi-stepper--${size}`, className].filter(Boolean).join(" ");
 
 /**
- * Numeric field with − / + buttons. Controlled. Typing is free while focused and is
+ * Numeric field with − / + buttons. Controlled with `value`, or uncontrolled with `defaultValue`. Typing is free while focused and is
  * committed (clamped to bounds) on blur / Enter; the buttons and arrow keys step immediately.
  */
 export type KapiNumberStepperLabels = { decrease: string; increase: string };
@@ -55,15 +69,19 @@ export const DEFAULT_NUMBER_STEPPER_LABELS: KapiNumberStepperLabels = {
 };
 
 export const KapiNumberStepper = ({
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   min,
   max,
   step = 1,
   size = "md",
-  status,
+  invalid: invalidProp,
+  status: statusProp,
+  required,
   label,
   help,
+  fieldClassName,
   wrapperClassName,
   labels,
   className,
@@ -72,17 +90,27 @@ export const KapiNumberStepper = ({
   ...rest
 }: KapiNumberStepperProps) => {
   const tx = useLabels("numberStepper", DEFAULT_NUMBER_STEPPER_LABELS, labels);
+  const [value, setValue] = useControllableState(
+    valueProp,
+    () => clampNumber(defaultValue ?? 0, { min, max, step }),
+    onChange
+  );
+  const field = useKapiField();
+  const { invalid, status } = resolveValidation(invalidProp, statusProp);
+  const wraps = label != null || Boolean(help);
   const autoId = useId();
-  const inputId = id ?? autoId;
+  // Si se envuelve solo, el campo es el suyo; si no, toma id, ayuda y estado del `KapiField` que lo contiene.
+  const inputId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
+  const helpId = help ? `${inputId}-help` : undefined;
   const bounds = { min, max, step };
   const [draft, setDraft] = useState<string | null>(null);
 
-  // Drop the draft whenever the controlled value changes from outside.
+  // Drop the draft whenever the value changes (from outside, or committed while uncontrolled).
   useEffect(() => setDraft(null), [value]);
 
   const commit = (next: number) => {
     const clamped = clampNumber(next, bounds);
-    if (clamped !== value) onChange(clamped);
+    if (clamped !== value) setValue(clamped);
     setDraft(null);
   };
   const handleBlur = () => {
@@ -96,7 +124,9 @@ export const KapiNumberStepper = ({
   };
 
   const group = (
-    <div className={stepperClasses({ size, className: wrapperClassName })}>
+    <div
+      className={stepperClasses({ size, className: resolveFieldClassName(fieldClassName, wrapperClassName) })}
+    >
       <button
         type="button"
         className="kapi-stepper__btn"
@@ -109,14 +139,18 @@ export const KapiNumberStepper = ({
       </button>
       <input
         {...rest}
-        id={inputId}
+        {...fieldControlProps(wraps ? null : field, {
+          id: inputId,
+          describedBy: joinIds(helpId, rest["aria-describedby"]),
+          invalid
+        })}
+        required={required}
         type="text"
         inputMode={step % 1 === 0 ? "numeric" : "decimal"}
         role="spinbutton"
         aria-valuenow={value}
         aria-valuemin={min}
         aria-valuemax={max}
-        aria-invalid={status === "err" ? true : undefined}
         className={inputClasses({
           size,
           status,
@@ -150,9 +184,16 @@ export const KapiNumberStepper = ({
     </div>
   );
 
-  if (label == null && !help) return group;
+  if (!wraps) return group;
   return (
-    <KapiField label={label} htmlFor={inputId} help={help} status={status}>
+    <KapiField
+      label={label}
+      htmlFor={inputId}
+      required={required}
+      help={help}
+      helpId={helpId}
+      status={status}
+    >
       {group}
     </KapiField>
   );

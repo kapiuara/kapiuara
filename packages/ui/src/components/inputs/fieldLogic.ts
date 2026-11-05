@@ -1,5 +1,11 @@
 import type { AriaAttributes, Ref } from "react";
 
+/**
+ * Estado de validación de un campo. `ok` (borde verde) y `pending` (validación asíncrona en curso:
+ * ocupado, todavía no inválido) no son errores. `err` es el alias deprecado de `invalid`.
+ */
+export type KapiFieldStatus = "ok" | "err" | "pending";
+
 /** Lo que un `KapiField` le pasa al control que tiene adentro. */
 export type KapiFieldContextValue = {
   controlId: string;
@@ -108,3 +114,24 @@ export const assignRef = <T>(ref: Ref<T> | undefined, node: T | null): void => {
   if (typeof ref === "function") ref(node);
   else if (ref) (ref as { current: T | null }).current = node;
 };
+
+/**
+ * Único lugar donde se resuelve la validación de un control. `invalid` es el flag canónico; `status="err"`
+ * es su alias deprecado. `ok` y `pending` no son errores y siguen en `status`. Devuelve el flag para
+ * `aria-invalid` (`undefined` = lo decide el `KapiField`) y el estado visual efectivo (borde y ayuda).
+ * `invalid` gana: `true` pinta como `err`; `false` apaga un `err` pero conserva `ok`/`pending`.
+ */
+export const resolveValidation = (
+  invalid: boolean | undefined,
+  status: KapiFieldStatus | undefined
+): { invalid: boolean | undefined; status: KapiFieldStatus | undefined } => {
+  if (invalid === true) return { invalid: true, status: "err" };
+  if (invalid === false) return { invalid: false, status: status === "err" ? undefined : status };
+  return { invalid: status ? status === "err" : undefined, status };
+};
+
+/** Clase del contenedor del campo: `fieldClassName` es la canónica; `wrapperClassName` (deprecada), el respaldo. */
+export const resolveFieldClassName = (
+  fieldClassName: string | undefined,
+  wrapperClassName: string | undefined
+): string | undefined => fieldClassName ?? wrapperClassName;

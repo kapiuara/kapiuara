@@ -15,7 +15,7 @@ const tarjetas = (cantidad: number) =>
   }));
 
 const Tarjeta = ({ id, texto }: { id: number; texto: string }) => (
-  <KapiCard title={`Tarjeta ${id}`} actions={<KapiBadge variant="primary">{id}</KapiBadge>}>
+  <KapiCard title={`Tarjeta ${id}`} actions={<KapiBadge tone="primary">{id}</KapiBadge>}>
     <p className="demo-doc">{texto}</p>
   </KapiCard>
 );

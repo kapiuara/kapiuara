@@ -131,10 +131,10 @@ export const InputGroupDemo = () => {
           ))}
         </div>
         <div className="demo-ig demo-ig--grid">
-          <KapiField label="CUIT" status="err" help="Dígito verificador inválido">
+          <KapiField label="CUIT" invalid help="Dígito verificador inválido">
             <KapiInputGroup>
               <KapiInputGroup.Addon>CUIT</KapiInputGroup.Addon>
-              <KapiInput status="err" defaultValue="20-12345678-0" />
+              <KapiInput invalid defaultValue="20-12345678-0" />
             </KapiInputGroup>
           </KapiField>
           <KapiField label="Deshabilitado">

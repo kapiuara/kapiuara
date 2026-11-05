@@ -5,10 +5,15 @@ import { KapiTooltip } from "../overlays/KapiTooltip";
 import { nextRadioIndex } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
 import { useKapiField } from "./KapiField";
+import { useControllableState } from "../../hooks/useControllableState";
 import { assignRef, fieldControlProps } from "./fieldLogic";
+import { resolveTone, type KapiTone } from "../tone";
 
 export type KapiSegmentedVariant = "text" | "icon" | "both";
-export type KapiSegmentedColor = "success" | "warning" | "danger" | "info";
+/** Tonos de un ítem de `KapiSegmented` (subconjunto de `KapiTone`). */
+export type KapiSegmentedTone = Extract<KapiTone, "success" | "warning" | "danger" | "info">;
+/** @deprecated Usar `KapiSegmentedTone`. */
+export type KapiSegmentedColor = KapiSegmentedTone;
 
 export type KapiSegmentedItem<Id extends string | number = string> = {
   id: Id;
@@ -18,15 +23,23 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
   /** Contador en píldora a la derecha, con separadores de miles del español, que agrupa desde
    * cinco cifras (`14760` → «14.760»; `4760` queda «4760»). */
   count?: number;
-  /** Color del ítem cuando está activo (en vez del primario); sin activar no se ve. */
+  /** Tono del ítem cuando está activo (en vez del primario); sin activar no se ve. */
+  activeTone?: KapiSegmentedTone;
+  /** Nombre anterior de `activeTone`, deprecado. @deprecated Usar `activeTone` (mismos valores). */
   color?: KapiSegmentedColor;
   /**
    * Estado permanente del ítem: tiñe el label y el contador **siempre**, sin tocar el fondo, para que una
    * opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Si además está activa, el
-   * tratamiento de `color` gana.
+   * tratamiento de `activeTone` gana.
    */
-  tone?: KapiSegmentedColor;
+  tone?: KapiSegmentedTone;
 };
+
+/** Tono del ítem activo: `activeTone`, o el deprecado `color`. */
+const activeToneOf = (item: {
+  activeTone?: KapiSegmentedTone;
+  color?: KapiSegmentedColor;
+}): KapiSegmentedTone | undefined => resolveTone(item.activeTone, item.color, undefined);
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */
 export type KapiSegmentedProps<Id extends string | number = string> = Omit<
@@ -35,17 +48,19 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
 > & {
   /** Opciones, en orden; cada una con `id`, `label` y opcionalmente `icon`. */
   items: KapiSegmentedItem<Id>[];
-  /** `id` de la opción seleccionada (controlado). */
-  value: Id;
+  /** `id` de la opción seleccionada; con él, el control es controlado. */
+  value?: Id | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */
+  defaultValue?: Id | undefined;
   /** Se llama con el `id` de la opción elegida. */
-  onChange: (id: Id) => void;
+  onChange?: ((id: Id) => void) | undefined;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: KapiSegmentedVariant | undefined;
   /** Name for native forms: renders an `<input type="hidden">` with the selected `id`. */
   name?: string | undefined;
   /** Fires when focus leaves the group as a whole (moving between options does not count). */
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
-  /** Marks the group invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`status="err"`). */
+  /** Marks the group invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
   /** Marks the group required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
   required?: boolean | undefined;
@@ -55,13 +70,14 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
 
 /**
  * Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex,
- * flechas con vuelta, Home/End; la flecha marca y enfoca). Un ítem activo con `color` usa ese color (vía `data-color`).
+ * flechas con vuelta, Home/End; la flecha marca y enfoca). Un ítem activo con `activeTone` usa ese color (vía `data-color`).
  * En variante `icon` cada tab muestra su label en un tooltip al hover.
  * Dentro de un `KapiField` toma id, nombre (`aria-labelledby`), ayuda, `aria-invalid` y `aria-required`.
  */
 export const KapiSegmented = <Id extends string | number = string>({
   items,
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   variant = "text",
   "aria-label": ariaLabel,
@@ -83,9 +99,14 @@ export const KapiSegmented = <Id extends string | number = string>({
     labelable: false,
     ariaLabel
   });
+  const [value, setValue] = useControllableState<Id | undefined>(
+    valueProp,
+    () => defaultValue ?? items[0]?.id,
+    onChange as ((id: Id | undefined) => void) | undefined
+  );
   const activeItem = items.find((i) => i.id === value);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
-    active: value,
+    active: value ?? null,
     deps: [items, variant],
     findActive: (group) => group.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
   });
@@ -96,7 +117,7 @@ export const KapiSegmented = <Id extends string | number = string>({
     const target = next === undefined ? undefined : items[next];
     if (next === undefined || !target) return;
     e.preventDefault();
-    onChange(target.id);
+    setValue(target.id);
     containerRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
 
@@ -121,7 +142,7 @@ export const KapiSegmented = <Id extends string | number = string>({
       <span
         ref={indicatorRef}
         className="kapi-seg__indicator"
-        data-color={activeItem?.color}
+        data-color={activeItem ? activeToneOf(activeItem) : undefined}
         aria-hidden="true"
       />
       {items.map((it, idx) => {
@@ -137,9 +158,9 @@ export const KapiSegmented = <Id extends string | number = string>({
             tabIndex={tabbable ? 0 : -1}
             aria-label={variant === "icon" ? it.label : undefined}
             className={`kapi-seg__btn${on ? " is-on" : ""}`}
-            data-color={on && it.color ? it.color : undefined}
+            data-color={on ? activeToneOf(it) : undefined}
             data-tone={it.tone}
-            onClick={() => onChange(it.id)}
+            onClick={() => setValue(it.id)}
           >
             {(variant === "icon" || variant === "both") && it.icon && (
               <span className="kapi-seg__ico">{it.icon}</span>
@@ -161,7 +182,7 @@ export const KapiSegmented = <Id extends string | number = string>({
           );
         return btn;
       })}
-      {name && <input type="hidden" name={name} value={String(value)} />}
+      {name && <input type="hidden" name={name} value={value === undefined ? "" : String(value)} />}
     </div>
   );
 };
