@@ -25,6 +25,7 @@ const PUBLIC_PRIMITIVES = [
   "kapi-pill",
   "kapi-row",
   "kapi-stacklist",
+  "kapi-subtitle",
   "kapi-title"
 ];
 

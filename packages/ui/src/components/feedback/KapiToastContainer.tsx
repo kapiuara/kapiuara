@@ -11,11 +11,11 @@ import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lu
 import "./feedback.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { getPortalRoot } from "../overlays/useNativeDialog";
-import { docOf } from "../../hooks/ownerDocument";
+import { activeElementOf, docOf } from "../../hooks/ownerDocument";
 import { usePortalRootOverride } from "../../hooks/portalRoot";
 import { modalStack } from "../overlays/modalStack";
 import { moveNode, raisePopover } from "./toastLayer";
-import { toastStore, type KapiToastTone } from "./toastStore";
+import { toastStore, type KapiToastItem, type KapiToastTone } from "./toastStore";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -41,6 +41,8 @@ export type KapiToastContainerProps = KapiRootProps<HTMLDivElement> & {
   labels?: KapiLabelsOverride<KapiToastLabels> | undefined;
 };
 
+const setPaused = (paused: boolean) => (paused ? toastStore.pause() : toastStore.resume());
+
 const supportsPopover = () =>
   typeof HTMLElement !== "undefined" && typeof HTMLElement.prototype.showPopover === "function";
 
@@ -49,6 +51,10 @@ const supportsPopover = () =>
  * `popover="manual"` en la top layer; con un modal nativo abierto se muda adentro del de arriba
  * (fuera de él todo es `inert`) y se vuelve a subir, así un "Guardado ✓" desde un modal se ve y su
  * acción se puede clickear. Es siempre el mismo nodo (la live region no se re-monta).
+ *
+ * La pila es `aria-live="polite"`; los `danger` van arriba, en un grupo `aria-live="assertive"` que
+ * existe desde el montaje (vacío), así se anuncian con prioridad y una sola vez. Con el puntero
+ * encima o el foco adentro, los timers se pausan (cada toast conserva lo que le faltaba).
  */
 export const KapiToastContainer = ({
   closeLabel: closeLabelProp,
@@ -96,7 +102,78 @@ export const KapiToastContainer = ({
     if (regionRef.current) raisePopover(regionRef.current);
   }, [host, newestId]);
 
+  // Pausa mientras el puntero está encima o el foco adentro (para leer o llegar a la acción).
+  const hovered = useRef(false);
+  const focused = useRef(false);
+  const syncPause = () => setPaused(hovered.current || focused.current);
+  // Un toast que se va con el foco adentro no dispara `blur`, y uno que se va bajo el puntero no
+  // dispara `pointerleave` hasta que el puntero se mueve: se corrige al cambiar la lista.
+  useEffect(() => {
+    const region = regionRef.current;
+    if (focused.current && !(region && region.contains(activeElementOf(region)))) focused.current = false;
+    if (!list.length) hovered.current = false;
+    setPaused(hovered.current || focused.current);
+  }, [list]);
+  useEffect(() => () => toastStore.resume(), []);
+
   if (!host) return null;
+
+  const renderToast = (t: KapiToastItem) => {
+    const { Icon, color } = CONF[t.tone];
+    return (
+      <div
+        key={t.id}
+        className={`kapi-toast ${t.leaving ? "kapi-toast--out" : "kapi-toast--in"}`}
+        // La salida termina cuando termina su animación (duración = token), no por un número fijo.
+        onAnimationEnd={(e) => {
+          if (t.leaving && e.animationName === "kapi-toast-out") toastStore.remove(t.id);
+        }}
+      >
+        <span className={`kapi-toast__icon kapi-toast__icon--${t.tone}`}>
+          {t.loading ? (
+            // `kapi-spinner`: el gate de movimiento lo trata como loop de carga (no se congela).
+            <span className="kapi-spinner kapi-spinner--sm" aria-hidden="true" />
+          ) : (
+            <Icon size={18} strokeWidth={2.2} color={color} />
+          )}
+        </span>
+        <span className="kapi-toast__msg">
+          {t.description ? (
+            <>
+              <span>{t.message}</span>
+              <span className="kapi-toast__desc">{t.description}</span>
+            </>
+          ) : (
+            t.message
+          )}
+        </span>
+        {t.action && (
+          <button
+            type="button"
+            className="kapi-toast__action"
+            onClick={() => {
+              // Se cierra aunque la acción lance (el error sigue su curso).
+              try {
+                t.action?.onClick();
+              } finally {
+                toastStore.dismiss(t.id);
+              }
+            }}
+          >
+            {t.action.label}
+          </button>
+        )}
+        <button
+          type="button"
+          className="kapi-toast__x"
+          aria-label={closeLabel}
+          onClick={() => toastStore.dismiss(t.id)}
+        >
+          ×
+        </button>
+      </div>
+    );
+  };
 
   return createPortal(
     <div
@@ -107,49 +184,29 @@ export const KapiToastContainer = ({
       aria-live="polite"
       // Solo con soporte: sin la API, el atributo no aporta nada (y un UA que lo estiliza la ocultaría).
       popover={supportsPopover() ? "manual" : undefined}
+      onPointerEnter={() => {
+        hovered.current = true;
+        syncPause();
+      }}
+      onPointerLeave={() => {
+        hovered.current = false;
+        syncPause();
+      }}
+      onFocus={() => {
+        focused.current = true;
+        syncPause();
+      }}
+      onBlur={(e) => {
+        if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+        focused.current = false;
+        syncPause();
+      }}
     >
-      {list.map((t) => {
-        const { Icon, color } = CONF[t.tone];
-        return (
-          <div
-            key={t.id}
-            className={`kapi-toast ${t.leaving ? "kapi-toast--out" : "kapi-toast--in"}`}
-            // La salida termina cuando termina su animación (duración = token), no por un número fijo.
-            onAnimationEnd={(e) => {
-              if (t.leaving && e.animationName === "kapi-toast-out") toastStore.remove(t.id);
-            }}
-          >
-            <span className={`kapi-toast__icon kapi-toast__icon--${t.tone}`}>
-              <Icon size={18} strokeWidth={2.2} color={color} />
-            </span>
-            <span className="kapi-toast__msg">{t.message}</span>
-            {t.action && (
-              <button
-                type="button"
-                className="kapi-toast__action"
-                onClick={() => {
-                  // Se cierra aunque la acción lance (el error sigue su curso).
-                  try {
-                    t.action?.onClick();
-                  } finally {
-                    toastStore.dismiss(t.id);
-                  }
-                }}
-              >
-                {t.action.label}
-              </button>
-            )}
-            <button
-              type="button"
-              className="kapi-toast__x"
-              aria-label={closeLabel}
-              onClick={() => toastStore.dismiss(t.id)}
-            >
-              ×
-            </button>
-          </div>
-        );
-      })}
+      {/* Estable y anidada: lo que entra acá se anuncia assertive (la región más cercana manda). */}
+      <div className="kapi-toasts__urgent" aria-live="assertive">
+        {list.filter((t) => t.tone === "danger").map(renderToast)}
+      </div>
+      {list.filter((t) => t.tone !== "danger").map(renderToast)}
     </div>,
     host
   );

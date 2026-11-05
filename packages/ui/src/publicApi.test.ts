@@ -556,7 +556,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (425)
+  // Tipos y componentes con prefijo Kapi (429)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -949,10 +949,14 @@ const PUBLIC_TYPE_NAMES = [
   "KapiToastContainerProps",
   "KapiToastItem",
   "KapiToastLabels",
+  "KapiToastMessage",
   "KapiToastOptions",
+  "KapiToastPromiseMessages",
+  "KapiToastShowOptions",
   "KapiToastStore",
   "KapiToastStoreOptions",
   "KapiToastTone",
+  "KapiToastUpdate",
   "KapiToastVariant",
   "KapiTooltipProps",
   "KapiTooltipSide",
