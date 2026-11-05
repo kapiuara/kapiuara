@@ -1,5 +1,4 @@
 import {
-  useEffect,
   useId,
   useMemo,
   useRef,
@@ -32,6 +31,7 @@ import {
   type KapiDateRange
 } from "./dateRangeLogic";
 import { useKapiField } from "./KapiField";
+import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
@@ -172,22 +172,14 @@ export const KapiDateRangePicker = ({
     setDraft(sel);
     setHover(null);
   };
-  const closeRef = useRef(close);
-  closeRef.current = close;
 
-  useEffect(() => {
-    const onDown = (e: MouseEvent) => {
-      const root = rootRef.current;
-      if (!root || root.contains(e.target as Node)) return;
-      // Soltar el foco antes de cerrar solo si está en el calendario abierto: desmontarlo no dispara
-      // blur y `onBlur` nunca llegaría. Con el foco en el campo de texto no se toca.
-      const active = document.activeElement;
-      if (active instanceof HTMLElement && popRef.current?.contains(active)) active.blur();
-      closeRef.current();
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, []);
+  // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
+  // (desmontarlo no dispara blur y `onBlur` nunca llegaría). Con el foco en el campo no se toca.
+  useOutsidePress(true, [rootRef], () => {
+    const active = document.activeElement;
+    if (active instanceof HTMLElement && popRef.current?.contains(active)) active.blur();
+    close();
+  });
 
   const commit = (r: KapiDateRange) => {
     setSel(r);
