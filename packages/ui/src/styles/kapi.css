@@ -3021,9 +3021,9 @@
   .kapi-dp__day:hover {
     background: var(--kapi-primary-soft);
   }
+  /* Días de otro mes: más claros que los del mes (ink-2) pero con contraste AA; son botones elegibles. */
   .kapi-dp__day--out {
     color: var(--kapi-muted-2);
-    opacity: 0.5;
   }
   .kapi-dp__day--today {
     box-shadow: inset 0 0 0 1.5px var(--kapi-primary);

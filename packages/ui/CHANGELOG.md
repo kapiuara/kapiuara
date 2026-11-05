@@ -2,6 +2,11 @@
 
 ## No publicado
 
+### Corregido: contraste de los días de otro mes en el calendario
+
+Los días de otro mes (`.kapi-dp__day--out`) tenían contraste 2.1:1 por una opacidad de 0.5; son botones elegibles,
+así que ahora usan solo `--kapi-muted-2` (AA). Se ven algo más marcados en DatePicker, DateRangePicker y KapiCalendar.
+
 ### SSR e hidratación
 
 - Arreglado: con SSR (Next.js, Remix) la hidratación ya no avisa desfasajes por el tema guardado, `useMediaQuery`,
