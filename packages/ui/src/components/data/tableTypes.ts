@@ -102,7 +102,7 @@ export type KapiTableContext<T, K extends KapiTableKeyField<T> = KapiTableKeyFie
   filter: KapiTableFilterState;
   /** Ids seleccionados. */
   selectedIds: T[K][];
-  /** Filas filtradas y ordenadas como se ven (con paginación, la página que llegó en `rows`). */
+  /** Filas filtradas y ordenadas como se ven (con paginación, la página visible). */
   rows: T[];
   /** Paginación actual, o `null` si la tabla no pagina. */
   pagination: { page: number; pageSize: number; total: number } | null;
@@ -236,6 +236,8 @@ export type KapiTableDataset = {
 
 /** Paginación presentacional: la tabla NO recorta `rows`, el padre pasa la página actual. */
 export type KapiTablePagination = {
+  /** Modo servidor (el de siempre, sin `mode`): el padre corta las filas. Para que la tabla corte, `mode: "client"`. */
+  mode?: "server" | undefined;
   /** Página actual (desde 1). */
   page: number;
   pageSize: number;
@@ -245,6 +247,36 @@ export type KapiTablePagination = {
   /** Con `onPageSizeChange`, muestra el selector de filas por página. */
   pageSizeOptions?: number[];
   onPageSizeChange?: (size: number) => void;
+  /**
+   * Muestra los botones de primera y última página junto a anterior y siguiente.
+   * @default true
+   */
+  showEdges?: boolean | undefined;
+};
+
+/**
+ * Paginación del lado del cliente: `rows` trae TODAS las filas y la tabla filtra, ordena y después corta
+ * la página. La página se acota sola si las filas se achican y vuelve a la 1 cuando cambia el filtro de la
+ * tabla o el tamaño de página. «Seleccionar todo» marca la página visible, igual que en el modo servidor
+ * (para todo el conjunto, `dataset`). El CSV exporta todas las filas filtradas y ordenadas.
+ */
+export type KapiTableClientPagination = {
+  /** La tabla corta la página. */
+  mode: "client";
+  /** Página actual (desde 1); con ella, la página es controlada. */
+  page?: number | undefined;
+  /** Página inicial sin controlar. @default 1 */
+  defaultPage?: number | undefined;
+  /** Se llama con la página nueva (pie, filtro nuevo o página acotada). */
+  onPageChange?: ((page: number) => void) | undefined;
+  /** Filas por página; con ella, el tamaño es controlado. */
+  pageSize?: number | undefined;
+  /** Filas por página sin controlar. @default 10 */
+  defaultPageSize?: number | undefined;
+  /** Se llama con el tamaño elegido en el selector. */
+  onPageSizeChange?: ((pageSize: number) => void) | undefined;
+  /** Opciones del selector de filas por página; sin ellas no se muestra. */
+  pageSizeOptions?: number[] | undefined;
   /**
    * Muestra los botones de primera y última página junto a anterior y siguiente.
    * @default true
@@ -376,8 +408,11 @@ export type KapiTableProps<
   onSortChange?: (sort: KapiTableSortState | null) => void;
   /** No reordena localmente (el servidor ya ordenó); el header igual emite `onSortChange`. */
   manualSort?: boolean;
-  /** Footer de paginación (modo servidor/presentacional). */
-  pagination?: KapiTablePagination;
+  /**
+   * Footer de paginación. Sin `mode`, modo servidor (presentacional: el padre pasa la página); con
+   * `mode: "client"`, la tabla ordena y corta la página de `rows` (`KapiTableClientPagination`).
+   */
+  pagination?: KapiTablePagination | KapiTableClientPagination;
   /**
    * Ofrece extender la selección al dataset completo (modelo Gmail): con todo lo que la tabla tiene
    * seleccionado y más filas afuera, aparece una franja «Seleccionaste las 10 de esta página» con la

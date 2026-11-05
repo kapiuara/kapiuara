@@ -31,7 +31,12 @@ export type KapiTabItem<Id extends string = string> = {
    * formatea con los separadores de miles del español, que agrupa desde cinco cifras
    * (`14760` → «14.760»; `4760` queda «4760»). */
   count?: number | undefined;
+  /** Pestaña no elegible: se ve atenuada y el teclado la saltea. */
+  disabled?: boolean | undefined;
 };
+
+/** Escala de las pestañas: `sm` para barras compactas, `md` la de siempre (mismo vocabulario que `KapiSegmentedSize`). */
+export type KapiTabsSize = "sm" | "md";
 
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
@@ -62,6 +67,10 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    * (el consumidor que pinta el contenido por su cuenta no queda con referencias rotas).
    */
   idBase?: string;
+  /** Deshabilita las pestañas enteras (cada una también acepta `disabled`). */
+  disabled?: boolean | undefined;
+  /** Escala: `sm` · `md`. @default "md" */
+  size?: KapiTabsSize | undefined;
 };
 
 const NO_TABS: never[] = [];
@@ -78,6 +87,8 @@ export function KapiTabs<Id extends string = string>({
   onChange,
   className,
   idBase,
+  disabled = false,
+  size = "md",
   onKeyDown: onKeyDownProp,
   ref,
   ...rest
@@ -121,13 +132,21 @@ export function KapiTabs<Id extends string = string>({
     revealedOnce.current = true;
   }, [value, containerRef, reveal]);
 
+  const isDisabled = (id: Id) => disabled || tabs.some((t) => t.id === id && t.disabled === true);
+  // Roving tabindex: la activa; si no hay (o está deshabilitada), la primera elegible.
+  const tabStop =
+    value !== undefined && tabs.some((t) => t.id === value) && !isDisabled(value)
+      ? value
+      : tabs.find((t) => !isDisabled(t.id))?.id;
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
     if (e.defaultPrevented || value === undefined) return;
     const next = nextTabId<Id>(
       tabs.map((t) => t.id),
       value,
-      logicalKeyOf(e)
+      logicalKeyOf(e),
+      isDisabled
     );
     if (next === undefined) return;
     e.preventDefault();
@@ -139,10 +158,11 @@ export function KapiTabs<Id extends string = string>({
     <div
       {...rest}
       ref={tablistRef}
-      className={joinClasses("kapi-tabs", "kapi-fade-x", className)}
+      className={joinClasses("kapi-tabs", "kapi-fade-x", size === "sm" && "kapi-tabs--sm", className)}
       data-edge-start={edges.start ? "" : undefined}
       data-edge-end={edges.end ? "" : undefined}
       role="tablist"
+      aria-disabled={disabled || undefined}
       onKeyDown={onKeyDown}
     >
       <span ref={indicatorRef} className="kapi-tabs__indicator" aria-hidden="true" />
@@ -159,7 +179,8 @@ export function KapiTabs<Id extends string = string>({
             role="tab"
             aria-controls={idBase ? tabPanelId(idBase, t.id) : undefined}
             aria-selected={on}
-            tabIndex={on ? 0 : -1}
+            tabIndex={t.id === tabStop ? 0 : -1}
+            disabled={isDisabled(t.id) || undefined}
             className={tabClasses(on)}
             onClick={() => setValue(t.id)}
           >

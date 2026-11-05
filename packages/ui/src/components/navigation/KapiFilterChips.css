@@ -43,6 +43,14 @@
   background: var(--kapi-surface);
   color: var(--kapi-ink);
 }
+.kapi .kapi-filterpill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.kapi .kapi-filterpill:disabled:not(.is-on):hover {
+  background: transparent;
+  color: var(--kapi-ink-3);
+}
 .kapi .kapi-filterpill:focus-visible {
   outline: 2px solid var(--kapi-primary);
   outline-offset: 2px;

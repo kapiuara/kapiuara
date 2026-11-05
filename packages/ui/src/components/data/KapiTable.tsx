@@ -71,6 +71,7 @@ import {
   type StickyLayout
 } from "./tableCells";
 import { useTableEdges } from "./useTableEdges";
+import { clientPage, DEFAULT_CLIENT_PAGE_SIZE, isClientPagination } from "./tablePaginationLogic";
 import { useColumnResize } from "./useColumnResize";
 import { KapiTableToolbar } from "./KapiTableToolbar";
 import { TableDatasetNotice, useTableSelection } from "./useTableSelection";
@@ -80,6 +81,7 @@ import type {
   KapiTableActionHandler,
   KapiTableCsvOptions,
   KapiTableKeyField,
+  KapiTablePagination,
   KapiTableProps
 } from "./tableTypes";
 import { useControllableState } from "../../hooks/useControllableState";
@@ -100,6 +102,7 @@ export type {
   KapiTableSelectionPreset,
   KapiTableDataset,
   KapiTablePagination,
+  KapiTableClientPagination,
   KapiTableKey,
   KapiTableKeyField,
   KapiTableProps,
@@ -323,6 +326,62 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     [filteredRows, columns, activeSort, manualSort, locale]
   );
 
+  /* ---- paginación: servidor (el padre corta `rows`) o cliente (la tabla corta DESPUÉS de ordenar) ---- */
+  const clientPaging = isClientPagination(pagination) ? pagination : undefined;
+  const serverPaging = isClientPagination(pagination) ? undefined : pagination;
+  const [clientPageValue, setClientPage] = useControllableState<number>(
+    clientPaging?.page,
+    clientPaging?.defaultPage ?? 1,
+    clientPaging?.onPageChange
+  );
+  const [clientPageSize, setClientPageSize] = useControllableState<number>(
+    clientPaging?.pageSize,
+    clientPaging?.defaultPageSize ?? DEFAULT_CLIENT_PAGE_SIZE,
+    clientPaging?.onPageSizeChange
+  );
+  // Filtro nuevo → página 1 ya en este render (sin dibujar un instante la página vieja); el efecto de
+  // abajo confirma el cambio y avisa.
+  const filterKey = `${activeFilter.column ?? ""}\u0000${activeFilter.text}`;
+  const pagedFilterKey = useRef(filterKey);
+  const filterChanged = clientPaging !== undefined && pagedFilterKey.current !== filterKey;
+  const clientView = useMemo(
+    () => (clientPaging ? clientPage(sortedRows, filterChanged ? 1 : clientPageValue, clientPageSize) : null),
+    // `clientPaging` cambia de identidad en cada render del padre: alcanza con saber si está.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [clientPaging !== undefined, sortedRows, filterChanged, clientPageValue, clientPageSize]
+  );
+  /** Filas que dibuja el cuerpo: la página en modo cliente; `rows` filtradas y ordenadas si no. */
+  const bodyRows = clientView ? clientView.rows : sortedRows;
+  /** Paginación normalizada para el pie, el contexto y la posición de cada fila. */
+  const paging: KapiTablePagination | null = clientPaging
+    ? {
+        page: clientView?.info.page ?? 1,
+        pageSize: clientPageSize,
+        total: sortedRows.length,
+        onPageChange: setClientPage,
+        ...(clientPaging.pageSizeOptions && {
+          pageSizeOptions: clientPaging.pageSizeOptions,
+          onPageSizeChange: (size: number) => {
+            setClientPageSize(size);
+            if (clientPageValue !== 1) setClientPage(1);
+          }
+        }),
+        showEdges: clientPaging.showEdges
+      }
+    : (serverPaging ?? null);
+  // Página acotada (filas que se achicaron) o filtro nuevo: confirmar la página efectiva. Mientras
+  // carga no se acota, así una `defaultPage` no se pierde antes de que lleguen las filas.
+  const clientTarget =
+    clientView && clientView.info.page !== clientPageValue && (!loading || filterChanged)
+      ? clientView.info.page
+      : null;
+  const setClientPageRef = useRef(setClientPage);
+  setClientPageRef.current = setClientPage;
+  useEffect(() => {
+    pagedFilterKey.current = filterKey;
+    if (clientTarget !== null) setClientPageRef.current(clientTarget);
+  }, [filterKey, clientTarget]);
+
   /* ---- selección: estado, tramos con Shift, condiciones y aviso del dataset ---- */
   const {
     sel,
@@ -336,7 +395,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     datasetNotice,
     activateRow
   } = useTableSelection<T, K>({
-    rows: sortedRows,
+    rows: bodyRows,
     keyField,
     selectable,
     selectedIds,
@@ -419,12 +478,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   /* ---- virtualización (motor compartido: useVirtualList) ---- */
   const rowKeys = useMemo(
-    () => (autoHeight ? sortedRows.map((r) => r[keyField] as VirtualKey) : undefined),
-    [autoHeight, sortedRows, keyField]
+    () => (autoHeight ? bodyRows.map((r) => r[keyField] as VirtualKey) : undefined),
+    [autoHeight, bodyRows, keyField]
   );
   const virtualList = useVirtualList({
     enabled: virtual,
-    count: sortedRows.length,
+    count: bodyRows.length,
     scrollRef: ref,
     estimate: autoHeight ? estimatedRowHeight : (fixedRowHeight ?? DEFAULT_ROW_HEIGHT),
     measure: autoHeight,
@@ -433,9 +492,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     fallbackViewHeight: DEFAULT_VIEW_HEIGHT
   });
   const { start, end, padTop, padBottom } = virtualList;
-  const slice = sortedRows.slice(start, end);
+  const slice = bodyRows.slice(start, end);
   // Posición absoluta de la fila (para "Seleccionar fila N"): con paginación, suma las páginas previas.
-  const pageOffset = pagination ? Math.max(0, pagination.page - 1) * pagination.pageSize : 0;
+  const pageOffset = paging ? Math.max(0, paging.page - 1) * paging.pageSize : 0;
 
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(ref, visibleColumns);
 
@@ -513,10 +572,11 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     resizeLabel: text.resizeColumn
   });
 
-  const info = pagination ? computePagination(pagination) : null;
-  const pagePropOut = pagination && info && info.page !== pagination.page ? info.page : null;
-  const onPageChangeRef = useRef(pagination?.onPageChange);
-  onPageChangeRef.current = pagination?.onPageChange;
+  const info = clientView ? clientView.info : serverPaging ? computePagination(serverPaging) : null;
+  // Solo modo servidor: el cliente confirma su página acotada en el efecto de la paginación.
+  const pagePropOut = serverPaging && info && info.page !== serverPaging.page ? info.page : null;
+  const onPageChangeRef = useRef(serverPaging?.onPageChange);
+  onPageChangeRef.current = serverPaging?.onPageChange;
   // Página fuera de rango (cambió pageSize o el filtro): avisar al padre la página efectiva.
   useEffect(() => {
     if (pagePropOut !== null) onPageChangeRef.current?.(pagePropOut);
@@ -565,10 +625,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     sort: activeSort ?? null,
     filter: activeFilter,
     selectedIds: selectedList,
-    rows: [...sortedRows],
-    pagination: pagination
-      ? { page: pagination.page, pageSize: pagination.pageSize, total: pagination.total }
-      : null
+    rows: [...bodyRows],
+    pagination: paging ? { page: paging.page, pageSize: paging.pageSize, total: paging.total } : null
   });
   const runAction = (key: string, handler: KapiTableActionHandler<T, K>) =>
     tasks.run(key, (signal) => handler(tableContext(), { signal }));
@@ -712,8 +770,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           </thead>
           <tbody>
             {loading && (loadingRows > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
-            {!loading && sortedRows.length === 0 && stateRow(colSpan, emptyContent)}
-            {!loading && sortedRows.length > 0 && padTop > 0 && (
+            {!loading && bodyRows.length === 0 && stateRow(colSpan, emptyContent)}
+            {!loading && bodyRows.length > 0 && padTop > 0 && (
               <tr aria-hidden style={{ height: padTop }}>
                 <td colSpan={colSpan} className="kapi-table-pad" />
               </tr>
@@ -757,7 +815,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                   />
                 );
               })}
-            {!loading && sortedRows.length > 0 && padBottom > 0 && (
+            {!loading && bodyRows.length > 0 && padBottom > 0 && (
               <tr aria-hidden style={{ height: padBottom }}>
                 <td colSpan={colSpan} className="kapi-table-pad" />
               </tr>
@@ -788,16 +846,16 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
         )}
       </div>
       {bulkActionsPlacement === "bottom" && bulkBar}
-      {pagination && info && (
+      {paging && info && (
         <KapiPaginationFooter
           as="div"
           info={info}
-          pageSize={pagination.pageSize}
-          total={pagination.total}
-          onPageChange={pagination.onPageChange}
-          pageSizeOptions={pagination.pageSizeOptions}
-          onPageSizeChange={pagination.onPageSizeChange}
-          showEdges={pagination.showEdges ?? true}
+          pageSize={paging.pageSize}
+          total={paging.total}
+          onPageChange={paging.onPageChange}
+          pageSizeOptions={paging.pageSizeOptions}
+          onPageSizeChange={paging.onPageSizeChange}
+          showEdges={paging.showEdges ?? true}
           labels={text}
         />
       )}

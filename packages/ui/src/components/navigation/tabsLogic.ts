@@ -1,28 +1,29 @@
+import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic";
+
 export type TabsKey = "ArrowRight" | "ArrowLeft" | "Home" | "End";
+
+const TAB_KEYS: Record<string, MenuNavKey> = {
+  ArrowRight: "next",
+  ArrowLeft: "prev",
+  Home: "first",
+  End: "last"
+};
 
 /**
  * Id de la pestaña a enfocar/activar tras una tecla de navegación (patrón WAI-ARIA tabs).
- * Con wrap en los extremos. Devuelve `undefined` si la tecla no navega o no hay pestañas.
+ * Con wrap en los extremos; los ids que `isDisabled` marca se saltean (mismo motor que los menús,
+ * `nextEnabledIndex`). Devuelve `undefined` si la tecla no navega o no hay a dónde ir.
  */
 export const nextTabId = <Id extends string>(
   ids: readonly Id[],
   current: Id,
-  key: string
+  key: string,
+  isDisabled?: (id: Id) => boolean
 ): Id | undefined => {
-  if (ids.length === 0) return undefined;
-  const i = ids.indexOf(current);
-  switch (key) {
-    case "ArrowRight":
-      return ids[(i + 1) % ids.length];
-    case "ArrowLeft":
-      return ids[(i <= 0 ? ids.length : i) - 1];
-    case "Home":
-      return ids[0];
-    case "End":
-      return ids[ids.length - 1];
-    default:
-      return undefined;
-  }
+  const dir = TAB_KEYS[key];
+  if (!dir || ids.length === 0) return undefined;
+  const enabled = ids.flatMap((id, i) => (isDisabled?.(id) ? [] : [i]));
+  return ids[nextEnabledIndex(ids.indexOf(current), dir, enabled)];
 };
 
 /** Clases de una pestaña. Pura y exportada para testear. */
