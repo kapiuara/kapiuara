@@ -13,7 +13,8 @@
   Cambios a tener en cuenta: el disparador es un `<div role="combobox">` con `aria-activedescendant` (antes un
   `<button>` que movía el foco a las opciones); `id` y `ref` van al combobox (antes, a la raíz `.kapi-dropdown`,
   que sigue recibiendo `className`, `style` y el resto de los atributos); apagado es `aria-disabled`; el menú es el
-  de `KapiSelect` (portaleado, se da vuelta solo), así que `drop` y `minWidth` ya no tienen efecto.
+  de `KapiSelect` (portaleado, se da vuelta solo), así que `drop` y `minWidth` ya no tienen efecto; elegir la
+  opción que ya estaba elegida cierra el menú sin llamar a `onChange` (como `KapiSelect`).
 - Agregado: `KapiShapeSheet` acepta `open` / `defaultOpen` / `onOpenChange`, los mismos nombres que `KapiFab`.
   Sin ellos se comporta como antes. No se fusionó con el `panel` de `KapiFab`: el Fab flota fijo en un rincón
   (portaleado, arrastrable) y la hoja vive en el flujo de la página.
@@ -136,6 +137,8 @@ quedan como alias `@deprecated` con el mismo resultado (mismas clases y CSS) has
   cambia.
 - `KapiCountdown`: `badgeTone` (la forma del badge) → `badgeVariant`.
 - Toasts: `kapiToast.error` → `kapiToast.danger`; `KapiToastItem` suma `tone` y conserva `variant` (con `error`).
+- Clases: un toast o un `kapiAlert()` de error ahora llevan el modificador `--danger` (antes `--error`). El CSS
+  mantiene los dos selectores con la misma regla, así que solo lo nota un CSS propio que apunte a `--error`.
 - `useUnsavedGuard`: `dialogProps` suma `tone` y conserva `variant`.
 - Tipos deprecados que siguen exportados: `KapiBadgeVariant`, `KapiBadgeTone`, `KapiAlertVariant`,
   `KapiAvatarColor`, `KapiConfirmVariant`, `KapiAlertDialogVariant`, `KapiToastVariant`, `KapiSegmentedColor`.
