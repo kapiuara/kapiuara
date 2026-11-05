@@ -208,7 +208,7 @@ export const App = () => {
       overlays={
         <>
           {screen?.overlays}
-          {/* Único host de los diálogos imperativos (kapiConfirm, kapiAlert, kapiLoading). */}
+          {/* Único host de los diálogos imperativos (kapiConfirm, kapiAlertDialog, kapiLoading). */}
           <KapiDialogHost />
         </>
       }

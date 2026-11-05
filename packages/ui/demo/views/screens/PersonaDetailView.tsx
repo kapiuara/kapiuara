@@ -448,7 +448,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
       </div>
 
       <div className="scr__tabs-wrap">
-        <KapiTabs aria-label="Secciones" tabs={TAB_ITEMS} value={tab} onChange={setTab} />
+        <KapiTabs aria-label="Secciones" items={TAB_ITEMS} value={tab} onChange={setTab} />
       </div>
 
       <div className={`kapi-detail-body${panelCollapsed ? " kapi-detail-body--collapsed" : ""}`}>

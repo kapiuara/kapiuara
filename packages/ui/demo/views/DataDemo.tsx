@@ -528,7 +528,7 @@ export const DataDemo = () => {
       title="Tabla"
       subtitle="KapiTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
       {panels[tab]}
     </DemoPage>
   );

@@ -131,7 +131,7 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
-      <KapiTabs tabs={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
+      <KapiTabs items={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
       {tab === "stat" && (
         <>
           <DemoCard title="KapiStat">

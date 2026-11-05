@@ -157,7 +157,7 @@ export const ResponsiveDemo = () => {
         </KapiStack>
       </DemoCard>
 
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Qué mide el responsive" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Qué mide el responsive" />
       {tab === "contenedor" && (
         <DemoCard title="Card, Grid y PageHeader por ancho de contenedor">
           <KapiStack gap={12}>

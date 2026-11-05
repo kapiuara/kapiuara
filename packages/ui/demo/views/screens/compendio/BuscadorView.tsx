@@ -271,7 +271,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
         aria-label="Tipo de política"
         value={filtros.tipo}
         onChange={(tipo) => cambiar({ tipo })}
-        tabs={[
+        items={[
           { id: "todo", label: "Todo", count: facetas.tipo.todo },
           ...TIPOS.map((t) => ({ id: t, label: t, count: facetas.tipo[t] }))
         ]}

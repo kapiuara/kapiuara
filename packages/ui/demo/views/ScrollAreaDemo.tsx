@@ -47,7 +47,7 @@ export const ScrollAreaDemo = () => {
       </DemoCard>
       <DemoCard title="KapiTabs: la pestaña activa se revela">
         <div style={{ maxWidth: 360 }}>
-          <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
+          <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
         </div>
       </DemoCard>
     </DemoPage>

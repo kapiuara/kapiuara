@@ -11,7 +11,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import {
   confirmErrorMessage,
   dialogStore,
-  type KapiAlertOptions,
+  type KapiAlertDialogOptions,
   type KapiConfirmOptions,
   type KapiAlertDialogTone,
   type KapiDialogStore
@@ -34,7 +34,7 @@ const ALERT_ICONS: Record<KapiAlertDialogTone, ComponentType<LucideProps>> = {
 export type KapiDialogHostProps = {
   /** Textos fijos (clave `dialog`). Las confirmaciones usan la clave `confirm`. */
   labels?: KapiLabelsOverride<KapiDialogLabels> | undefined;
-  /** Store que atiende (default: el global de `kapiConfirm`/`kapiAlert`/`kapiLoading`). */
+  /** Store que atiende (default: el global de `kapiConfirm`/`kapiAlertDialog`/`kapiLoading`). */
   store?: KapiDialogStore;
 };
 
@@ -43,7 +43,7 @@ const AlertDialog = ({
   acceptLabel,
   onClose
 }: {
-  options: KapiAlertOptions;
+  options: KapiAlertDialogOptions;
   acceptLabel: string;
   onClose: () => void;
 }) => {
@@ -154,7 +154,7 @@ const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }
 };
 
 /**
- * Montalo una vez en la app: muestra los diálogos imperativos (`kapiConfirm`, `kapiAlert`) de a
+ * Montalo una vez en la app: muestra los diálogos imperativos (`kapiConfirm`, `kapiAlertDialog`) de a
  * uno, en orden de llegada, y la capa de carga de `kapiLoading` mientras quede alguna abierta.
  * Abrir un diálogo cierra las cargas de `kapiLoading()`; las de `kapiLoading.run` se ocultan hasta
  * que se vacía la cola. Los pedidos hechos antes de montarlo esperan en la cola.

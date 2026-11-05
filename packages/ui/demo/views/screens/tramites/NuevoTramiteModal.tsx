@@ -631,7 +631,7 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
         steps={steps}
         step={step}
         onStepChange={setStep}
-        onCancel={close}
+        onClose={close}
         onFinish={() => void finish()}
         finishLabel="Crear trámite"
       />

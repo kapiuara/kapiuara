@@ -4,7 +4,7 @@ import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiDialogHost } from "./KapiDialogHost";
 import {
-  kapiAlert,
+  kapiAlertDialog,
   kapiCloseDialogs,
   kapiConfirm,
   kapiLoading,
@@ -285,7 +285,7 @@ describe("KapiDialogHost con el store global (API pública)", () => {
     let second!: Promise<void>;
     act(() => {
       first = kapiConfirm({ title: "¿Uno?" });
-      second = kapiAlert({ title: "Dos" });
+      second = kapiAlertDialog({ title: "Dos" });
       kapiLoading("Tres");
     });
     expect(screen.getByRole("dialog", { name: "¿Uno?" })).toBeInTheDocument();

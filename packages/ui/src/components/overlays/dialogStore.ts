@@ -27,13 +27,13 @@ export type KapiConfirmOptions = {
   onConfirm?: () => unknown | Promise<unknown>;
 };
 
-/** Tonos de `kapiAlert()` (subconjunto de `KapiTone`). */
+/** Tonos de `kapiAlertDialog()` (subconjunto de `KapiTone`). */
 export type KapiAlertDialogTone = Extract<KapiTone, "success" | "danger" | "info" | "warning">;
 /** @deprecated Usar `KapiAlertDialogTone`: `error` pasó a llamarse `danger` (sigue aceptado). */
 export type KapiAlertDialogVariant = KapiAlertDialogTone | "error";
 
-/** Opciones de `kapiAlert()`: aviso con un solo botón. */
-export type KapiAlertOptions = {
+/** Opciones de `kapiAlertDialog()`: aviso modal con un solo botón. */
+export type KapiAlertDialogOptions = {
   /** Título del aviso (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título. */
@@ -46,10 +46,16 @@ export type KapiAlertOptions = {
   acceptLabel?: string;
 };
 
-/** Pedido en la cola del host: uno por llamada a `kapiConfirm`/`kapiAlert`. */
+/**
+ * Nombre anterior de `KapiAlertDialogOptions` (chocaba con el banner `KapiAlert`).
+ * @deprecated Usar `KapiAlertDialogOptions` (mismas opciones).
+ */
+export type KapiAlertOptions = KapiAlertDialogOptions;
+
+/** Pedido en la cola del host: uno por llamada a `kapiConfirm`/`kapiAlertDialog`. */
 export type KapiDialogRequest =
   | { id: number; kind: "confirm"; options: KapiConfirmOptions }
-  | { id: number; kind: "alert"; options: KapiAlertOptions };
+  | { id: number; kind: "alert"; options: KapiAlertDialogOptions };
 
 /** Estado de la capa de carga: el mensaje de la carga abierta más reciente. */
 export type KapiLoadingState = { message: string | undefined };
@@ -77,7 +83,7 @@ export type KapiDialogStore = {
   /** Encola una confirmación: `true` al confirmar, `false` ante cualquier cierre. */
   confirm: (options: KapiConfirmOptions) => Promise<boolean>;
   /** Encola un aviso: se resuelve al cerrarse. */
-  alert: (options: KapiAlertOptions) => Promise<void>;
+  alert: (options: KapiAlertDialogOptions) => Promise<void>;
   /**
    * Resuelve la cabeza de la cola (si `id` coincide) y pasa al siguiente. `confirmed` es la
    * respuesta de una confirmación; en un aviso se ignora (siempre resuelve `undefined`).
@@ -98,7 +104,7 @@ type Pending = { request: KapiDialogRequest; resolve: (confirmed: boolean) => vo
 
 /** Avisa (una vez por store) que se encoló un diálogo sin ningún host que lo muestre. */
 const NO_HOST_WARNING =
-  "kapiConfirm/kapiAlert: no hay ningún KapiDialogHost montado. El diálogo queda en cola hasta que se monte uno.";
+  "kapiConfirm/kapiAlertDialog: no hay ningún KapiDialogHost montado. El diálogo queda en cola hasta que se monte uno.";
 
 /**
  * Store imperativo para `useSyncExternalStore`: guarda estado mutable en un closure (cola de
@@ -128,7 +134,7 @@ export const createDialogStore = (): KapiDialogStore => {
   const enqueue = (request: KapiDialogRequest, resolve: (confirmed: boolean) => void) => {
     queue = [...queue, { request, resolve }];
     // Como SweetAlert, abrir un diálogo reemplaza a las cargas abiertas con `kapiLoading()`: el patrón
-    // `kapiLoading(); api().then(() => kapiAlert(…))` no deja ninguna detrás. Las de `run` siguen (ocultas
+    // `kapiLoading(); api().then(() => kapiAlertDialog(…))` no deja ninguna detrás. Las de `run` siguen (ocultas
     // mientras haya un diálogo): `kapiLoading.run(async () => { if (await kapiConfirm(…)) await save(); })`.
     loadings = loadings.filter((l) => l.owned);
     commit();
@@ -207,18 +213,27 @@ export const createDialogStore = (): KapiDialogStore => {
   };
 };
 
-/** Store global que usan `kapiConfirm`/`kapiAlert`/`kapiLoading` y `KapiDialogHost`. */
+/** Store global que usan `kapiConfirm`/`kapiAlertDialog`/`kapiLoading` y `KapiDialogHost`. */
 export const dialogStore = createDialogStore();
 
 /** Confirmación imperativa: `if (await kapiConfirm({ title: "¿Eliminar?" })) …`. */
 export const kapiConfirm = (options: KapiConfirmOptions): Promise<boolean> => dialogStore.confirm(options);
 
-/** Aviso imperativo con un solo botón: `await kapiAlert({ title: "Guardado", tone: "success" })`. */
-export const kapiAlert = (options: KapiAlertOptions): Promise<void> => dialogStore.alert(options);
+/**
+ * Aviso imperativo en un diálogo modal con un solo botón:
+ * `await kapiAlertDialog({ title: "Guardado", tone: "success" })`. Para un aviso en la página, `KapiAlert`.
+ */
+export const kapiAlertDialog = (options: KapiAlertDialogOptions): Promise<void> => dialogStore.alert(options);
+
+/**
+ * Nombre anterior de `kapiAlertDialog` (chocaba con el banner `KapiAlert`); es la misma función.
+ * @deprecated Usar `kapiAlertDialog`.
+ */
+export const kapiAlert = kapiAlertDialog;
 
 /**
  * Cierra todo: resuelve los diálogos en cola como cerrados (`kapiConfirm` → `false`,
- * `kapiAlert` → `undefined`) y cierra todas las cargas abiertas.
+ * `kapiAlertDialog` → `undefined`) y cierra todas las cargas abiertas.
  */
 export const kapiCloseDialogs = (): void => dialogStore.closeAll();
 

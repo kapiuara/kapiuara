@@ -323,6 +323,8 @@ export type KapiTableProps<
   rowLabel?: (row: T) => string;
   /** Selección controlada. Sin esta prop la tabla maneja su propio estado. */
   selectedIds?: ReadonlyArray<T[K]>;
+  /** Selección inicial sin controlar (sin `selectedIds`): después la tabla guarda la que elija el usuario. */
+  defaultSelectedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids seleccionados cada vez que cambia la selección (controlada o no). */
   onSelectedIdsChange?: (ids: Array<T[K]>) => void;
   /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. La barra es densa: pasale `size="sm"` a los controles para que queden a la altura de su "Limpiar". */
@@ -376,6 +378,8 @@ export type KapiTableProps<
   renderSubComponent?: (row: T) => ReactNode;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
   expandedIds?: ReadonlyArray<T[K]>;
+  /** Filas expandidas al inicio sin controlar (sin `expandedIds`). */
+  defaultExpandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids expandidos cada vez que cambia la expansión (controlada o no). */
   onExpandedIdsChange?: (ids: Array<T[K]>) => void;
   /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */

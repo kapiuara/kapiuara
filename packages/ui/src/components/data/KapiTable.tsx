@@ -146,6 +146,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   rowSelect = false,
   rowLabel,
   selectedIds,
+  defaultSelectedIds,
   onSelectedIdsChange,
   bulkActions,
   rangeSelect = true,
@@ -166,6 +167,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   isRowSelectable,
   renderSubComponent,
   expandedIds,
+  defaultExpandedIds,
   onExpandedIdsChange,
   density = "default",
   rowHover = false,
@@ -244,7 +246,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const expandable = Boolean(renderSubComponent) && !virtual;
   const [expandedArray, setExpandedArray] = useControllableState<ReadonlyArray<Id>>(
     expandedIds,
-    NO_IDS,
+    defaultExpandedIds ?? NO_IDS,
     onExpandedIdsChange && ((ids) => onExpandedIdsChange([...ids]))
   );
   const expanded = useMemo<ReadonlySet<Id>>(() => new Set(expandedArray), [expandedArray]);
@@ -333,6 +335,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     keyField,
     selectable,
     selectedIds,
+    defaultSelectedIds,
     onSelectedIdsChange,
     isRowSelectable,
     selectionPresets,

@@ -4,7 +4,7 @@
  */
 export type KapiTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
 
-/** Valor viejo de `danger` que todavía se acepta (toasts y `kapiAlert()`): mapea a `danger`. */
+/** Valor viejo de `danger` que todavía se acepta (toasts y `kapiAlertDialog()`): mapea a `danger`. */
 export type KapiLegacyDangerTone = "error";
 
 /** Forma de un badge: `subtle` (fondo suave + borde) o `solid` (color pleno). */

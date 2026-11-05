@@ -3,7 +3,7 @@ import {
   KapiBadge,
   KapiButton,
   KapiSegmented,
-  kapiAlert,
+  kapiAlertDialog,
   kapiConfirm,
   kapiLoading,
   type KapiSegmentedItem
@@ -491,41 +491,41 @@ const ImperativeDemo = () => {
   };
 
   const notify = async () => {
-    await kapiAlert({
+    await kapiAlertDialog({
       title: "No se pudo guardar",
       message: "Revisa la conexión.",
       tone: "danger",
       acceptLabel: "Entendido"
     });
-    setLast("kapiAlert → cerrado");
+    setLast("kapiAlertDialog → cerrado");
   };
 
   const save = async () => {
     const who = await kapiLoading.run(fakeSave, "Guardando cambios…");
     setLast(`kapiLoading.run → ${who}`);
-    await kapiAlert({ title: "Guardado", message: `Se guardó a ${who}.`, tone: "success" });
+    await kapiAlertDialog({ title: "Guardado", message: `Se guardó a ${who}.`, tone: "success" });
   };
 
   const queue = () => {
-    void kapiAlert({ title: "Primero", tone: "info" });
-    void kapiAlert({ title: "Segundo", tone: "warning" });
+    void kapiAlertDialog({ title: "Primero", tone: "info" });
+    void kapiAlertDialog({ title: "Segundo", tone: "warning" });
     setLast("dos avisos en cola");
   };
 
   return (
-    <DemoCard title="Imperativos · kapiConfirm / kapiAlert / kapiLoading">
+    <DemoCard title="Imperativos · kapiConfirm / kapiAlertDialog / kapiLoading">
       <p className="demo-doc">
         Promesas en vez de estado: <code>await kapiConfirm(…)</code> devuelve true/false,{" "}
-        <code>kapiAlert</code> se resuelve al cerrar y <code>kapiLoading.run(tarea)</code> cierra la capa en
-        el finally. Los muestra un único <code>&lt;KapiDialogHost /&gt;</code>, de a uno y en orden; abrir un
-        diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera la acción y, si
-        falla, deja el error adentro para reintentar.
+        <code>kapiAlertDialog</code> se resuelve al cerrar y <code>kapiLoading.run(tarea)</code> cierra la
+        capa en el finally. Los muestra un único <code>&lt;KapiDialogHost /&gt;</code>, de a uno y en orden;
+        abrir un diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera la
+        acción y, si falla, deja el error adentro para reintentar.
       </p>
       <div className="kapi-cluster">
         <KapiButton variant="tonal-danger" onClick={askDelete}>
           kapiConfirm
         </KapiButton>
-        <KapiButton onClick={notify}>kapiAlert (danger)</KapiButton>
+        <KapiButton onClick={notify}>kapiAlertDialog (danger)</KapiButton>
         <KapiButton variant="primary" onClick={save}>
           kapiLoading.run (1,5 s)
         </KapiButton>
@@ -565,7 +565,7 @@ export const DialogsDemo = () => {
       title="Diálogos"
       subtitle="Offcanvas apilable, Modal, Confirm y Loading, todos sobre <dialog> nativo (focus trap, Escape, scroll lock)."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
 
       {tab === "apilable" && (
         <>
