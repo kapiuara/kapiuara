@@ -2,6 +2,32 @@
 
 ## No publicado
 
+### Formularios: un solo `label`, `chipLabel`, `readOnly` y textos de estado
+
+El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo dibujo hasta 1.0.
+
+- Agregado: `label`, `help` y `fieldClassName` en `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`,
+  `KapiTagInput`, `KapiRating` y `KapiSegmented`: con `label` o `help` el control se envuelve solo en un `KapiField`,
+  por el mismo camino que `KapiInput` (`KapiTextarea`, `KapiAutocomplete` y `KapiNumberStepper` pasan a usarlo sin
+  cambio visible). `KapiSlider` y `KapiChecklist` conservan su título propio en `label` y suman `help`.
+- Renombrado: el rótulo del chip es `chipLabel` en `KapiSelect variant="chip"`, `KapiDatePicker` y
+  `KapiDateRangePicker`; en el chip, `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado). Los pickers
+  suman `variant: "field" | "chip"` (`KapiDatePickerVariant`); sin ella, la regla de siempre (`icon`, `chipLabel` o
+  `label` arman el chip). `label` de `KapiSelect` pasa de `string` a `ReactNode`.
+- Renombrado: `emptyMessage` / `loadingMessage` (ReactNode) y `loadDelay` (ms) en todos: `KapiSelect`
+  (`noOptionsMessage` deprecado; `loadingMessage` pasa a ReactNode), `KapiAutocomplete` (`noResultsText`,
+  `loadingText`, `debounceMs`), `KapiCommandPalette` (`emptyLabel`), `KapiChatList` (`empty`) y `KapiTableFilter`
+  (`debounce`). Precedencia: canónico > alias > `labels`.
+- Agregado: `KapiSwitch` acepta `label`: el texto va dentro de su propio `<label>` (clase `kapi-switchfield`); sin
+  `label`, el marcado no cambia.
+- Agregado: `readOnly` en `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiAutocomplete`,
+  `KapiNumberStepper`, `KapiTagInput`, `KapiChecklist`, `KapiSegmented`, `KapiSlider` y `KapiRating`, y
+  `KapiField readOnly` por contexto: enfocable, valor visible y copiable, sin editar ni abrir, con `aria-readonly`
+  donde el rol lo admite y fondo `--kapi-soft`.
+- Agregado: `KapiSegmented` suma `disabled` (entero y por ítem; el teclado saltea los deshabilitados con el mismo
+  motor que los menús, `nextEnabledIndex`) y `size: "sm" | "md"` (`KapiSegmentedSize`).
+- Arreglado: el contexto de `KapiField` ya no se recrea cuando `label` es un nodo nuevo en cada render.
+
 ### Renombres: color y forma en botones, ítems de menú y acciones de tabla
 
 El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo dibujo hasta 1.0.

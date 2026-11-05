@@ -1,17 +1,20 @@
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
+import "./inputsExtra.css";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { nextRadioIndex } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
-import { useKapiField } from "./KapiField";
+import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
-import { assignRef, fieldControlProps } from "./fieldLogic";
+import { assignRef, fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import { resolveTone, type KapiTone } from "../tone";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 export type KapiSegmentedVariant = "text" | "icon" | "both";
+/** Escala del segmentado: `sm` para barras compactas (filtros de tabla), `md` el de siempre. */
+export type KapiSegmentedSize = "sm" | "md";
 /** Tonos de un ítem de `KapiSegmented` (subconjunto de `KapiTone`). */
 export type KapiSegmentedTone = Extract<KapiTone, "success" | "warning" | "danger" | "info">;
 /** @deprecated Usar `KapiSegmentedTone`. */
@@ -35,6 +38,8 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
    * tratamiento de `activeTone` gana.
    */
   tone?: KapiSegmentedTone;
+  /** Opción no elegible: se ve atenuada y el teclado la saltea. */
+  disabled?: boolean | undefined;
 };
 
 /** Tono del ítem activo: `activeTone`, o el deprecado `color`. */
@@ -66,6 +71,21 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   invalid?: boolean | undefined;
   /** Marks the group required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
   required?: boolean | undefined;
+  /** Etiqueta del campo: con `label` o `help` el grupo se envuelve en un `KapiField`, como `KapiInput`. */
+  label?: ReactNode | undefined;
+  /** Ayuda / mensaje de error bajo el grupo (lo envuelve en un `KapiField`). */
+  help?: ReactNode | undefined;
+  /** Clase del `KapiField` propio (con `label` o `help`). `className` va al `radiogroup`. */
+  fieldClassName?: string | undefined;
+  /** Deshabilita el grupo entero (cada opción también acepta `disabled`). */
+  disabled?: boolean | undefined;
+  /**
+   * Solo lectura: la opción elegida se enfoca y se lee, pero no cambia (`aria-readonly`). Sin la prop,
+   * lo toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
+  /** Escala: `sm` · `md`. @default "md" */
+  size?: KapiSegmentedSize | undefined;
   /** Ref to the `radiogroup`. */
   ref?: Ref<HTMLDivElement> | undefined;
 };
@@ -88,13 +108,22 @@ export const KapiSegmented = <Id extends string | number = string>({
   onBlur,
   invalid,
   required,
+  label,
+  help,
+  fieldClassName,
+  disabled = false,
+  readOnly: readOnlyProp,
+  size = "md",
   id,
   "aria-describedby": describedBy,
   ref,
   ...rest
 }: KapiSegmentedProps<Id>) => {
   const formatLocale = useKapiFormatLocale();
-  const a11y = fieldControlProps(useKapiField(), {
+  const own = useOwnField({ id, label, help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const readOnly = resolveReadOnly(readOnlyProp, own.field);
+  const isDisabled = (index: number) => disabled || items[index]?.disabled === true;
+  const a11y = fieldControlProps(own.field, {
     id,
     describedBy,
     invalid,
@@ -115,8 +144,13 @@ export const KapiSegmented = <Id extends string | number = string>({
   });
   const currentIndex = items.findIndex((i) => i.id === value);
 
+  // Roving tabindex: el marcado; si no hay (o está deshabilitado), la primera opción elegible.
+  const tabbableIndex =
+    currentIndex >= 0 && !isDisabled(currentIndex) ? currentIndex : items.findIndex((_, i) => !isDisabled(i));
+
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const next = nextRadioIndex(items.length, currentIndex, logicalKeyOf(e));
+    if (readOnly) return;
+    const next = nextRadioIndex(items.length, currentIndex, logicalKeyOf(e), isDisabled);
     const target = next === undefined ? undefined : items[next];
     if (next === undefined || !target) return;
     e.preventDefault();
@@ -128,7 +162,7 @@ export const KapiSegmented = <Id extends string | number = string>({
     if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onBlur?.(e);
   };
 
-  return (
+  return own.wrap(
     <div
       {...rest}
       {...a11y}
@@ -136,9 +170,16 @@ export const KapiSegmented = <Id extends string | number = string>({
         containerRef.current = node;
         assignRef(ref, node);
       }}
-      className={joinClasses("kapi-seg", className)}
+      className={joinClasses(
+        "kapi-seg",
+        size === "sm" && "kapi-seg--sm",
+        readOnly && "kapi-seg--readonly",
+        className
+      )}
       role="radiogroup"
       aria-label={ariaLabel}
+      aria-disabled={disabled || undefined}
+      aria-readonly={readOnly || undefined}
       onKeyDown={onKeyDown}
       onBlur={handleBlur}
     >
@@ -150,8 +191,7 @@ export const KapiSegmented = <Id extends string | number = string>({
       />
       {items.map((it, idx) => {
         const on = value === it.id;
-        // Roving tabindex: el marcado (o el primero si no hay ninguno) es el único tabulable.
-        const tabbable = on || (currentIndex === -1 && idx === 0);
+        const tabbable = idx === tabbableIndex;
         const btn = (
           <button
             key={it.id}
@@ -163,7 +203,10 @@ export const KapiSegmented = <Id extends string | number = string>({
             className={`kapi-seg__btn${on ? " is-on" : ""}`}
             data-color={on ? activeToneOf(it) : undefined}
             data-tone={it.tone}
-            onClick={() => setValue(it.id)}
+            disabled={isDisabled(idx) || undefined}
+            onClick={() => {
+              if (!readOnly) setValue(it.id);
+            }}
           >
             {(variant === "icon" || variant === "both") && it.icon && (
               <span className="kapi-seg__ico">{it.icon}</span>

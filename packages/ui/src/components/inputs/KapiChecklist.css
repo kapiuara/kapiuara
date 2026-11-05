@@ -111,4 +111,9 @@
     color: var(--kapi-muted);
     text-align: center;
   }
+
+  /* Solo lectura: se recorre con el teclado, pero no se marca. */
+  .kapi-checklist.is-readonly .kapi-checklist__option {
+    cursor: default;
+  }
 }

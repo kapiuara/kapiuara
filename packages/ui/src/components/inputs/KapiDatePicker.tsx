@@ -25,13 +25,16 @@ import {
   type KapiDatePickerMode,
   localizedCalendarLabels,
   monthTitle,
-  type KapiCalendarLabels
+  type KapiCalendarLabels,
+  type KapiDatePickerVariant,
+  pickerIsChip
 } from "./datePickerLogic";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
-import { useKapiField } from "./KapiField";
+import { useOwnField } from "./ownField";
+import { resolveChipLabel } from "./selectLogic";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useControllableState } from "../../hooks/useControllableState";
-import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
+import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
@@ -58,10 +61,30 @@ export type KapiDatePickerProps = {
    * `mm/dd/yyyy` en `en-US`, `hh:mm`…).
    */
   placeholder?: string;
-  /** Ícono (lucide-react) a la izquierda del chip; con `icon` o `label` el campo se dibuja como chip de filtro. */
+  /**
+   * `field` (campo de formulario) o `chip` (chip de una fila de filtros, como `KapiSelect variant="chip"`).
+   * Sin ella, `icon`, `chipLabel` o `label` arman el chip (regla vieja: un `label` suelto es el rótulo del
+   * chip); para una etiqueta de campo pasa `variant="field"`.
+   */
+  variant?: KapiDatePickerVariant | undefined;
+  /** Ícono (lucide-react) a la izquierda del chip; sólo en el chip (sin `variant`, también lo arma). */
   icon?: ReactNode;
   /** Prefijo del chip ("Fecha: 19/10/2026"); también nombra al campo si no hay `aria-label` ni `KapiField`. */
-  label?: string;
+  chipLabel?: string | undefined;
+  /**
+   * Etiqueta del campo: con `label` o `help` el picker se envuelve en un `KapiField`, como `KapiInput`.
+   * En el chip y sin `chipLabel`, es el prefijo del chip (alias deprecado de `chipLabel`).
+   */
+  label?: ReactNode | undefined;
+  /** Ayuda / mensaje de error bajo el campo (envuelve el picker en un `KapiField`). */
+  help?: ReactNode | undefined;
+  /** Clase del `KapiField` propio (con `label` o `help`). `className` va al envoltorio del picker. */
+  fieldClassName?: string | undefined;
+  /**
+   * Solo lectura: el campo se enfoca y su texto se copia, pero no se tipea ni abre el calendario
+   * (`readonly` en el campo). Sin la prop, lo toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
   /** Deshabilita el campo y el botón del calendario. */
   disabled?: boolean;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
@@ -118,8 +141,13 @@ export const KapiDatePicker = ({
   defaultValue,
   onChange,
   placeholder,
+  variant,
   icon,
-  label,
+  chipLabel: chipLabelProp,
+  label: labelProp,
+  help,
+  fieldClassName,
+  readOnly: readOnlyProp,
   disabled = false,
   id,
   name,
@@ -139,13 +167,28 @@ export const KapiDatePicker = ({
   const tx = useLabels("calendar", localizedCalendarLabels(locale), labels);
   // Orden y separador de la fecha escrita, del mismo locale (`dd/mm/aaaa` sin él o en castellano).
   const pattern = useMemo(() => datePatternFor(locale), [locale]);
-  const field = useKapiField();
   const showCal = hasCalendar(mode);
   const showTime = hasTime(mode);
 
-  // El chip lo arma cualquiera de las dos props: el lugar del ícono y del rótulo es ADENTRO del
-  // chip, igual que en KapiDropdown, así que no hay una variante "ícono sin chip".
-  const chip = Boolean(icon) || Boolean(label);
+  // El lugar del ícono y del rótulo es ADENTRO del chip, igual que en KapiSelect, así que no hay una
+  // variante "ícono sin chip".
+  const chip = pickerIsChip({ variant, icon, chipLabel: chipLabelProp, label: labelProp });
+  const { chipLabel: label, fieldLabel } = resolveChipLabel({
+    chip,
+    chipLabel: chipLabelProp,
+    label: labelProp
+  });
+  const own = useOwnField({
+    id,
+    label: fieldLabel,
+    help,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    fieldClassName
+  });
+  const field = own.field;
+  const readOnly = resolveReadOnly(readOnlyProp, field);
   const hint = placeholder ?? placeholderFor(mode, pattern.placeholder);
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
@@ -221,11 +264,13 @@ export const KapiDatePicker = ({
   const shiftMonth = (delta: number) => setView(new Date(view.getFullYear(), view.getMonth() + delta, 1));
 
   // Motor único: el popover inline abre hacia arriba si abajo no entra.
-  const popSide = useDatePopSide(open && !disabled, fieldRef, popRef);
+  const popSide = useDatePopSide(open && !disabled && !readOnly, fieldRef, popRef);
 
-  return (
+  return own.wrap(
     <div
-      className={["kapi-dp", chip && "kapi-dp--chip", className].filter(Boolean).join(" ")}
+      className={["kapi-dp", chip && "kapi-dp--chip", readOnly && "kapi-dp--readonly", className]
+        .filter(Boolean)
+        .join(" ")}
       style={style}
       ref={rootRef}
       onBlur={(e) => {
@@ -233,7 +278,7 @@ export const KapiDatePicker = ({
       }}
     >
       <div className={["kapi-dp__field", chip && "kapi-filterchip"].filter(Boolean).join(" ")} ref={fieldRef}>
-        {icon}
+        {chip && icon}
         {label && (
           <label className="kapi-dp__label" htmlFor={inputId}>
             {label}:
@@ -250,15 +295,16 @@ export const KapiDatePicker = ({
           value={text}
           placeholder={hint}
           disabled={disabled}
+          readOnly={readOnly || undefined}
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
           onChange={(e) => setText(maskInput(e.target.value, mode, pattern))}
-          onFocus={openFromFocus}
+          onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
             if (e.key === "Escape") setOpen(false);
-            if (e.key === "ArrowDown" && showCal) {
+            if (e.key === "ArrowDown" && showCal && !readOnly) {
               e.preventDefault();
               openFromKeyboard();
             }
@@ -267,7 +313,7 @@ export const KapiDatePicker = ({
         <button
           type="button"
           className="kapi-dp__toggle"
-          disabled={disabled}
+          disabled={disabled || readOnly}
           aria-label={tx.openPicker}
           aria-expanded={open}
           onClick={() => (open ? setOpen(false) : openFromKeyboard())}
@@ -277,7 +323,7 @@ export const KapiDatePicker = ({
       </div>
       {name && <input type="hidden" name={name} value={formDateValue(sel, mode)} disabled={disabled} />}
 
-      {open && !disabled && (
+      {open && !disabled && !readOnly && (
         <div
           ref={popRef}
           className={`kapi-dp__pop${popSide === "top" ? " kapi-dp__pop--up" : ""}`}

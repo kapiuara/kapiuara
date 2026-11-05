@@ -1,11 +1,18 @@
-import { useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type Ref } from "react";
+import {
+  useState,
+  type HTMLAttributes,
+  type KeyboardEvent,
+  type MouseEvent,
+  type ReactNode,
+  type Ref
+} from "react";
 import { Star } from "lucide-react";
 import "./inputsExtra.css";
 import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
-import { useKapiField } from "./KapiField";
-import { fieldControlProps } from "./fieldLogic";
+import { useOwnField } from "./ownField";
+import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
 
@@ -54,6 +61,17 @@ export type KapiRatingProps = Omit<
   invalid?: boolean;
   /** Marks the rating required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
   required?: boolean;
+  /** Etiqueta del campo: con `label` o `help` la calificación se envuelve en un `KapiField`, como `KapiInput`. */
+  label?: ReactNode | undefined;
+  /** Ayuda / mensaje de error bajo la calificación (la envuelve en un `KapiField`). */
+  help?: ReactNode | undefined;
+  /** Clase del `KapiField` propio (con `label` o `help`). `className` va a la raíz. */
+  fieldClassName?: string | undefined;
+  /**
+   * Solo lectura: la calificación interactiva se enfoca y anuncia su valor, pero no cambia
+   * (`aria-readonly`). Sin la prop, la toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
   /** Ref to the root (the focusable slider when interactive). */
   ref?: Ref<HTMLDivElement>;
 };
@@ -65,11 +83,13 @@ export const ratingClasses = ({
   size = "md",
   interactive = false,
   disabled = false,
+  readOnly = false,
   className = ""
 }: {
   size?: KapiRatingSize | undefined;
   interactive?: boolean | undefined;
   disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
@@ -77,6 +97,7 @@ export const ratingClasses = ({
     size !== "md" && `kapi-rating--${size}`,
     interactive && "kapi-rating--interactive",
     disabled && "kapi-rating--disabled",
+    readOnly && "kapi-rating--readonly",
     className
   ]
     .filter(Boolean)
@@ -104,18 +125,26 @@ export const KapiRating = ({
   name,
   invalid,
   required,
+  label,
+  help,
+  fieldClassName,
+  readOnly: readOnlyProp,
   id,
   "aria-describedby": describedBy,
   ref,
   ...rest
 }: KapiRatingProps) => {
   const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
-  const field = useKapiField();
+  const own = useOwnField({ id, label, help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const field = own.field;
+  const readOnly = resolveReadOnly(readOnlyProp, field);
   const [hover, setHover] = useState<number | null>(null);
   const [value, setValue] = useControllableState(valueProp, defaultValue ?? 0, onChange);
   // Interactiva con `onChange`, o sin controlar con `defaultValue` (guarda el cambio ella misma).
   const interactive =
     (onChange !== undefined || (valueProp === undefined && defaultValue !== undefined)) && !disabled;
+  // Solo lectura: sigue siendo un slider enfocable (anuncia el valor), pero no cambia.
+  const editable = interactive && !readOnly;
   const a11y = fieldControlProps(interactive ? field : null, {
     id,
     describedBy,
@@ -128,7 +157,7 @@ export const KapiRating = ({
   const ariaLabel = ariaLabelProp ?? tx.rating;
   const current = normalizeRating(value, max, allowHalf);
   const hidden = name ? <input type="hidden" name={name} value={current} disabled={disabled} /> : null;
-  const shown = interactive && hover !== null ? hover : current;
+  const shown = editable && hover !== null ? hover : current;
   const fills = starFills(shown, max, allowHalf);
   const px = ICON_PX[size];
 
@@ -141,6 +170,7 @@ export const KapiRating = ({
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
+    if (!editable) return;
     const next = ratingFromKey(logicalKeyOf(e), current, max, allowHalf);
     if (next === null) return;
     e.preventDefault();
@@ -152,9 +182,9 @@ export const KapiRating = ({
       key={i}
       className="kapi-rating__star"
       data-fill={fill}
-      onMouseMove={interactive ? (e) => setHover(pointerValue(e, i)) : undefined}
+      onMouseMove={editable ? (e) => setHover(pointerValue(e, i)) : undefined}
       onClick={
-        interactive
+        editable
           ? (e) => {
               const next = pointerValue(e, i);
               setValue(next === current ? 0 : next);
@@ -171,10 +201,10 @@ export const KapiRating = ({
     </span>
   ));
 
-  const cls = ratingClasses({ size, interactive, disabled, className });
+  const cls = ratingClasses({ size, interactive, disabled, readOnly: interactive && readOnly, className });
 
   if (!interactive) {
-    return (
+    return own.wrap(
       <div
         {...rest}
         ref={ref}
@@ -189,7 +219,7 @@ export const KapiRating = ({
       </div>
     );
   }
-  return (
+  return own.wrap(
     <div
       {...rest}
       {...a11y}
@@ -202,6 +232,7 @@ export const KapiRating = ({
       aria-valuemax={max}
       aria-valuenow={current}
       aria-valuetext={`${current} ${tx.of} ${max}`}
+      aria-readonly={readOnly || undefined}
       onKeyDown={onKeyDown}
       onMouseLeave={() => setHover(null)}
     >

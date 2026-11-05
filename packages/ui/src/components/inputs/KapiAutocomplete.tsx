@@ -1,7 +1,6 @@
 import {
   useCallback,
   useEffect,
-  useId,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -15,8 +14,8 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
-import { KapiField, useKapiField } from "./KapiField";
-import { assignRef, fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
+import { useOwnField } from "./ownField";
+import { assignRef, fieldControlProps, joinIds, resolveReadOnly, resolveValidation } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import type { KapiFieldStatus } from "./KapiField";
 import {
@@ -63,12 +62,27 @@ type KapiAutocompleteBaseProps<T> = {
   minChars?: number;
   /** Max suggestions shown. Default `8`. */
   maxResults?: number;
-  /** Debounce for `loadOptions`, in ms. Default `250`. */
-  debounceMs?: number;
-  /** Empty state copy. Wins over `labels.noResults` ("Sin resultados"). */
-  noResultsText?: string;
-  /** Loading state copy. Wins over `labels.loading` ("Buscando…"). */
-  loadingText?: string;
+  /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 250 */
+  loadDelay?: number | undefined;
+  /**
+   * Espera antes de `loadOptions`, en ms.
+   * @deprecated Usa `loadDelay`.
+   */
+  debounceMs?: number | undefined;
+  /** Texto del menú sin resultados. Gana sobre `labels.noResults` ("Sin resultados"). */
+  emptyMessage?: ReactNode | undefined;
+  /** Texto del menú mientras carga. Gana sobre `labels.loading` ("Buscando…"). */
+  loadingMessage?: ReactNode | undefined;
+  /**
+   * Texto del menú sin resultados.
+   * @deprecated Usa `emptyMessage`.
+   */
+  noResultsText?: string | undefined;
+  /**
+   * Texto del menú mientras carga.
+   * @deprecated Usa `loadingMessage`.
+   */
+  loadingText?: string | undefined;
   /** Fixed copy (key `autocomplete`). */
   labels?: KapiLabelsOverride<KapiAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
@@ -154,7 +168,10 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     fillOnSelect = true,
     minChars = 0,
     maxResults = 8,
-    debounceMs = 250,
+    loadDelay,
+    debounceMs,
+    emptyMessage,
+    loadingMessage,
     noResultsText: noResultsProp,
     loadingText: loadingProp,
     labels,
@@ -166,6 +183,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     help,
     fieldClassName,
     className,
+    readOnly: readOnlyProp,
     ref,
     options,
     loadOptions,
@@ -176,17 +194,27 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     ...inputRest
   } = props;
   const tx = useLabels("autocomplete", DEFAULT_AUTOCOMPLETE_LABELS, labels);
-  const noResultsText = noResultsProp ?? tx.noResults;
-  const loadingText = loadingProp ?? tx.loading;
+  // Canónico > alias deprecado > textos del locale.
+  const noResultsText = emptyMessage ?? noResultsProp ?? tx.noResults;
+  const loadingText = loadingMessage ?? loadingProp ?? tx.loading;
+  const delay = loadDelay ?? debounceMs ?? 250;
 
-  const field = useKapiField();
   const [value, onChange] = useControllableState(valueProp, defaultValue ?? "", onChangeProp);
   const { invalid, status } = resolveValidation(invalidProp, statusProp);
-  const wraps = label != null || Boolean(help);
-  const autoId = useId();
-  const controlId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    required,
+    invalid: invalidProp,
+    status: statusProp,
+    readOnly: readOnlyProp,
+    fieldClassName
+  });
+  const readOnly = resolveReadOnly(readOnlyProp, own.field);
+  const controlId = own.controlId ?? own.autoId;
   const listboxId = `${controlId}-listbox`;
-  const helpId = help ? `${controlId}-help` : undefined;
+  const { helpId } = own;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
   const getLabel = getLabelProp ?? (defaultGetLabel as (option: T) => string);
@@ -205,7 +233,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const menuRef = useRef<HTMLDivElement>(null);
 
   const isAsync = loadOptions !== undefined;
-  const open = shouldOpen({ focused, dismissed, query: value, minChars });
+  // Solo lectura: se enfoca y se copia, pero no sugiere.
+  const open = !readOnly && shouldOpen({ focused, dismissed, query: value, minChars });
   const trimmed = value.trim();
 
   // Async: con debounce y solo el último pedido escribe (el viejo se aborta). Vuelve a pedir al abrir aunque
@@ -214,7 +243,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     query: trimmed,
     enabled: isAsync && open,
     load: loadOptions,
-    delay: debounceMs,
+    delay,
     revalidate: true,
     initial: EMPTY_ASYNC
   });
@@ -340,7 +369,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
         aria-expanded={showMenu}
         aria-controls={listboxId}
         aria-activedescendant={showMenu && active >= 0 ? optionId(active) : undefined}
-        {...fieldControlProps(wraps ? null : field, {
+        {...fieldControlProps(own.outer, {
           id: controlId,
           describedBy: joinIds(helpId, inputRest["aria-describedby"]),
           // Su propio `loading` manda: el helper ya resuelve "lo propio gana" sobre el del campo.
@@ -348,6 +377,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
           invalid
         })}
         required={required}
+        readOnly={readOnly || undefined}
         className={inputClasses({ size, status, className })}
         value={value}
         onChange={handleChange}
@@ -412,18 +442,5 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     </div>
   );
 
-  if (!wraps) return control;
-  return (
-    <KapiField
-      label={label}
-      htmlFor={controlId}
-      required={required}
-      help={help}
-      helpId={helpId}
-      status={status}
-      className={fieldClassName}
-    >
-      {control}
-    </KapiField>
-  );
+  return own.wrap(control);
 };

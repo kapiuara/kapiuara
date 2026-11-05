@@ -1583,9 +1583,48 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
 - `status` queda solo para los estados que no son error: `ok` (borde y ayuda en verde) y `pending`
   (validación asíncrona en curso: ocupado, no inválido). `status="err"` sigue andando pero está
   deprecado: es un alias de `invalid`, que gana si vienen los dos.
-- La clase del contenedor de un control que se envuelve solo es `fieldClassName` (en `KapiInput`,
-  `KapiTextarea` y `KapiAutocomplete`, el `KapiField`; en `KapiNumberStepper` y `KapiSlider`, su caja).
-  `wrapperClassName` sigue andando como alias deprecado.
+- **`label` / `help` significan lo mismo en todos.** Con `label` o `help`, el control se envuelve solo en un
+  `KapiField` (el mismo camino que `KapiInput`): `KapiInput`, `KapiTextarea`, `KapiAutocomplete`,
+  `KapiNumberStepper`, `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiTagInput`, `KapiRating` y
+  `KapiSegmented`. `<KapiSelect label="Estado">` y `<KapiField label="Estado"><KapiSelect/></KapiField>` dibujan lo
+  mismo. Excepciones documentadas: `KapiSlider` y `KapiChecklist` conservan su título propio en `label` (el del
+  slider comparte fila con `showValue`; el de la lista es un rótulo chico en mayúsculas) y suman `help`;
+  `KapiCheckbox`, `KapiRadio` y `KapiSwitch` llevan el texto al lado, dentro de su propio `<label>`.
+- **Chips.** El rótulo del chip es `chipLabel` (`KapiSelect variant="chip"`, `KapiDatePicker`,
+  `KapiDateRangePicker`). En el chip, un `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado). Los
+  pickers suman `variant: "field" | "chip"`: sin ella, `icon`, `chipLabel` o `label` arman el chip como antes,
+  así que para un picker con etiqueta de campo pasa `variant="field"`.
+- La clase del contenedor de un control que se envuelve solo es `fieldClassName` (el `KapiField` propio; en
+  `KapiNumberStepper` y `KapiSlider`, su caja). `wrapperClassName` sigue andando como alias deprecado.
+- **Solo lectura.** `readOnly` por prop o desde `KapiField readOnly` (contexto, como `invalid`) en `KapiSelect`,
+  `KapiDatePicker`, `KapiDateRangePicker`, `KapiAutocomplete`, `KapiNumberStepper`, `KapiTagInput`,
+  `KapiChecklist`, `KapiSegmented`, `KapiSlider` y `KapiRating`: el control se enfoca y su valor se ve y se copia,
+  pero no se edita ni se abre (`readonly` en los inputs, `aria-readonly` en combobox, listbox, radiogroup y
+  slider) y se pinta con `--kapi-soft`. La prop gana sobre el campo, también con `false`.
+- **Textos de estado.** Los menús y listas usan `emptyMessage` / `loadingMessage` (ReactNode) y la espera antes de
+  cargar es `loadDelay` (ms): `KapiSelect`, `KapiAutocomplete`, `KapiCommandPalette`, `KapiChatList`,
+  `KapiTableFilter`. Los nombres viejos (`noOptionsMessage`, `noResultsText`, `loadingText`, `debounceMs`,
+  `emptyLabel`, `empty`, `debounce`) siguen como alias deprecados; precedencia: canónico > alias > `labels`.
+
+  ```tsx
+  <form className="kapi-stack">
+    <KapiInput name="nombre" label="Nombre" required />
+    <KapiTextarea name="motivo" label="Motivo" help="Hasta 500 caracteres" />
+    <KapiSelect name="estado" label="Estado" options={estados} />
+    <KapiAutocomplete label="Docente" options={docentes} />
+    <KapiNumberStepper name="cupo" label="Cupo" min={0} />
+    <KapiDatePicker name="desde" variant="field" label="Desde" />
+    <KapiDateRangePicker name="periodo" variant="field" label="Período" />
+    <KapiTagInput name="correos" label="Correos" />
+    <KapiSegmented name="turno" label="Turno" items={turnos} />
+    <KapiRating name="nota" label="Calificación" defaultValue={3} />
+    <KapiSlider name="avance" label="Avance" showValue help="Porcentaje cumplido" />
+    <KapiChecklist label="Áreas" items={areas} help="Elige al menos una" />
+    <KapiSwitch name="avisos" label="Recibir avisos" />
+    <KapiCheckbox name="acepto" label="Acepto los términos" />
+  </form>
+  ```
+
 - **Controlado o sin controlar.** Todo control de valor acepta los dos modos: `value` + `onChange`
   (controlado: el control muestra lo que diga `value` y cambiar sólo avisa) o `defaultValue` (sin
   controlar: el control guarda los cambios y además avisa con `onChange`, si llega). Manda `value` cuando es
