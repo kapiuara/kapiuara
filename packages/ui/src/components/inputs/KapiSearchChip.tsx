@@ -12,6 +12,7 @@ import { assignRef } from "./fieldLogic";
 import { searchChipClasses, searchChipName } from "./searchChipLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useControllableState } from "../../hooks/useControllableState";
 import "./KapiSearchChip.css";
 
 export type KapiSearchChipLabels = {
@@ -37,7 +38,7 @@ export const DEFAULT_SEARCH_CHIP_LABELS: KapiSearchChipLabels = {
 };
 
 /**
- * `type`, `value` y `onChange` los fija el componente; `defaultValue` no aplica (es controlado).
+ * `type`, `value`, `defaultValue` y `onChange` los redeclara el componente (controlado o sin controlar).
  * `className` y `style` se redeclaran porque van a la caja, no al `<input>`.
  */
 export type KapiSearchChipProps = Omit<
@@ -53,10 +54,12 @@ export type KapiSearchChipProps = Omit<
   | "type"
   | "value"
 > & {
-  /** Texto del campo (controlado). */
-  value: string;
+  /** Texto del campo; con él, el campo es controlado. */
+  value?: string | undefined;
+  /** Valor inicial sin controlar (sin `value`): el campo guarda el texto tipeado. @default "" */
+  defaultValue?: string | undefined;
   /** Recibe el evento del `<input>`, como `KapiInput`; el botón de limpiar dispara uno real con `""`. */
-  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  onChange?: ((event: ChangeEvent<HTMLInputElement>) => void) | undefined;
   /** Pista dentro del campo. De aquí sale el nombre accesible si no se pasa `aria-label`. @default "Buscar…" */
   placeholder?: string | undefined;
   /** Nombre accesible del campo. Sin él se deriva del `placeholder` sin su elipsis. */
@@ -126,7 +129,8 @@ const clearNativeInput = (el: HTMLInputElement) => {
  * mano ponía su clase de layout). Mismo criterio que `KapiInput` con adornos.
  */
 export const KapiSearchChip = ({
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   onSubmit,
   disabled = false,
@@ -141,6 +145,8 @@ export const KapiSearchChip = ({
 }: KapiSearchChipProps) => {
   const tx = useLabels("searchChip", DEFAULT_SEARCH_CHIP_LABELS, labels);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  // El aviso lleva el evento, así que el hook sólo guarda el texto (sin su `onChange`).
+  const [value, setValue] = useControllableState(valueProp, defaultValue ?? "");
 
   const placeholderText = placeholder ?? tx.placeholder;
   const accessibleName = searchChipName({
@@ -196,7 +202,10 @@ export const KapiSearchChip = ({
         placeholder={placeholderText}
         disabled={disabled}
         value={value}
-        onChange={onChange}
+        onChange={(event) => {
+          setValue(event.target.value);
+          onChange?.(event);
+        }}
         onKeyDown={handleKeyDown}
       />
       {showClear && (

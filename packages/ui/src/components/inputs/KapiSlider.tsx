@@ -2,6 +2,7 @@ import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, ty
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
 import { useKapiField } from "./KapiField";
+import { useControllableState } from "../../hooks/useControllableState";
 import { nativeFieldProps, resolveFieldClassName } from "./fieldLogic";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
@@ -10,10 +11,12 @@ export type KapiSliderProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
-  /** Valor actual (controlado). */
-  value: number;
+  /** Valor actual; con él, el control es controlado. */
+  value?: number | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en `min`. */
+  defaultValue?: number | undefined;
   /** Se llama con el número nuevo al mover el control. */
-  onChange: (value: number) => void;
+  onChange?: ((value: number) => void) | undefined;
   /** Mínimo del rango. */
   min?: number;
   /** Máximo del rango. */
@@ -61,13 +64,15 @@ export const sliderClasses = ({
     .join(" ");
 
 /**
- * Range slider of the design system. Controlled; emits a number already snapped to `step`.
+ * Range slider of the design system. Controlled with `value`, or uncontrolled with `defaultValue`;
+ * emits a number already snapped to `step`.
  * The filled track is driven by the `--kapi-slider-pct` custom property.
  * `name` goes to the native range, so a native `<form>` submits the number. Inside a `KapiField`
  * (and without its own `label`) it takes the field id, help, `aria-invalid` and `aria-required`.
  */
 export const KapiSlider = ({
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   min = 0,
   max = 100,
@@ -92,6 +97,7 @@ export const KapiSlider = ({
 }: KapiSliderProps) => {
   const autoId = useId();
   const field = useKapiField();
+  const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onChange);
   // With its own `label`, the slider is its own field; otherwise the wrapping `KapiField` names it.
   const a11y = nativeFieldProps(label != null ? null : field, {
     id,
@@ -140,7 +146,7 @@ export const KapiSlider = ({
         aria-valuetext={valueText}
         disabled={disabled}
         style={{ ...styleProp, ...style }}
-        onChange={(e) => onChange(clampToStep(Number(e.target.value), { min, max, step }))}
+        onChange={(e) => setValue(clampToStep(Number(e.target.value), { min, max, step }))}
       />
     </div>
   );

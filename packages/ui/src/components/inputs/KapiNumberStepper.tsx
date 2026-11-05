@@ -6,6 +6,7 @@ import { fieldControlProps, joinIds, resolveFieldClassName, resolveValidation } 
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
+import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiNumberStepperProps = Omit<
@@ -14,10 +15,12 @@ export type KapiNumberStepperProps = Omit<
 > & {
   /** Ref al `<input>` numérico (el enfocable del contrato de campo). */
   ref?: Ref<HTMLInputElement> | undefined;
-  /** Valor actual (controlado). */
-  value: number;
+  /** Valor actual; con él, el control es controlado. */
+  value?: number | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en 0 (acotado a `min`/`max`). */
+  defaultValue?: number | undefined;
   /** Se llama con el número nuevo, ya acotado a `min`/`max`. */
-  onChange: (value: number) => void;
+  onChange?: ((value: number) => void) | undefined;
   /** Mínimo permitido; en el tope el botón − se deshabilita. */
   min?: number;
   /** Máximo permitido; en el tope el botón + se deshabilita. */
@@ -55,7 +58,7 @@ export const stepperClasses = ({
   ["kapi-stepper", size !== "md" && `kapi-stepper--${size}`, className].filter(Boolean).join(" ");
 
 /**
- * Numeric field with − / + buttons. Controlled. Typing is free while focused and is
+ * Numeric field with − / + buttons. Controlled with `value`, or uncontrolled with `defaultValue`. Typing is free while focused and is
  * committed (clamped to bounds) on blur / Enter; the buttons and arrow keys step immediately.
  */
 export type KapiNumberStepperLabels = { decrease: string; increase: string };
@@ -66,7 +69,8 @@ export const DEFAULT_NUMBER_STEPPER_LABELS: KapiNumberStepperLabels = {
 };
 
 export const KapiNumberStepper = ({
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   min,
   max,
@@ -86,6 +90,11 @@ export const KapiNumberStepper = ({
   ...rest
 }: KapiNumberStepperProps) => {
   const tx = useLabels("numberStepper", DEFAULT_NUMBER_STEPPER_LABELS, labels);
+  const [value, setValue] = useControllableState(
+    valueProp,
+    () => clampNumber(defaultValue ?? 0, { min, max, step }),
+    onChange
+  );
   const field = useKapiField();
   const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const wraps = label != null || Boolean(help);
@@ -96,12 +105,12 @@ export const KapiNumberStepper = ({
   const bounds = { min, max, step };
   const [draft, setDraft] = useState<string | null>(null);
 
-  // Drop the draft whenever the controlled value changes from outside.
+  // Drop the draft whenever the value changes (from outside, or committed while uncontrolled).
   useEffect(() => setDraft(null), [value]);
 
   const commit = (next: number) => {
     const clamped = clampNumber(next, bounds);
-    if (clamped !== value) onChange(clamped);
+    if (clamped !== value) setValue(clamped);
     setDraft(null);
   };
   const handleBlur = () => {

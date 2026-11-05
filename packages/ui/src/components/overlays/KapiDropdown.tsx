@@ -12,6 +12,7 @@ import { Check, ChevronDown } from "lucide-react";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
 import "./overlays.css";
 import { joinClasses } from "../rootProps";
+import { useControllableState } from "../../hooks/useControllableState";
 
 export type KapiDropdownOption = string | number;
 export type KapiDropdownDrop = "down" | "up";
@@ -23,12 +24,14 @@ export type KapiDropdownProps<T extends KapiDropdownOption = KapiDropdownOption>
 > & {
   /** Ref al `<div>` raíz del chip. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Opción seleccionada (se muestra en el chip). */
-  value: T;
+  /** Opción seleccionada (se muestra en el chip); con ella, el control es controlado. */
+  value?: T | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */
+  defaultValue?: T | undefined;
   /** Opciones primitivas; también son la etiqueta visible. */
   options: T[];
   /** Se llama con la opción elegida. */
-  onChange: (value: T) => void;
+  onChange?: ((value: T) => void) | undefined;
   /** Ícono (lucide-react) a la izquierda del chip. */
   icon?: ReactNode;
   /** Prefijo del chip ("Estado: Activo"). */
@@ -54,7 +57,8 @@ export const dropdownItemClass = (selected: boolean): string =>
  * Para selects ricos (búsqueda/multi) usa KapiSelect.
  */
 export const KapiDropdown = <T extends KapiDropdownOption = KapiDropdownOption>({
-  value,
+  value: valueProp,
+  defaultValue,
   options,
   onChange,
   icon,
@@ -66,6 +70,11 @@ export const KapiDropdown = <T extends KapiDropdownOption = KapiDropdownOption>(
   ...rest
 }: KapiDropdownProps<T>) => {
   const [open, setOpen] = useState(false);
+  const [value, setValue] = useControllableState<T | undefined>(
+    valueProp,
+    () => defaultValue ?? options[0],
+    onChange as ((value: T | undefined) => void) | undefined
+  );
   const baseId = useId();
   const btnId = `${baseId}-trigger`;
   const menuId = `${baseId}-menu`;
@@ -92,7 +101,7 @@ export const KapiDropdown = <T extends KapiDropdownOption = KapiDropdownOption>(
 
   // Al abrir, el foco entra al menú: en la opción elegida (o la primera).
   useEffect(() => {
-    if (showMenu) focusItem(initialMenuFocus(enabled, options.indexOf(value)));
+    if (showMenu) focusItem(initialMenuFocus(enabled, value === undefined ? -1 : options.indexOf(value)));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open
   }, [showMenu]);
 
@@ -196,7 +205,7 @@ export const KapiDropdown = <T extends KapiDropdownOption = KapiDropdownOption>(
                 data-menu-index={i}
                 className={dropdownItemClass(o === value)}
                 onClick={() => {
-                  onChange(o);
+                  setValue(o);
                   close(true);
                 }}
               >
