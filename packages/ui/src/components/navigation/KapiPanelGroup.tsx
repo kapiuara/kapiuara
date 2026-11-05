@@ -9,7 +9,7 @@ import { KapiNavBadge } from "./KapiNavBadge";
 import { MiniNavItem } from "./MiniNavItem";
 import { useKapiPanelMini } from "./panelMini";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import "./navigation.css";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -23,7 +23,7 @@ export type KapiPanelGroupItem<Id extends string = string> = {
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** Ícono (lucide-react) a la izquierda de la etiqueta. */
@@ -50,7 +50,7 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps & {
   /** Aviso de atención en la cabecera (convive con `count`): contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** Ícono opcional de la cabecera. */

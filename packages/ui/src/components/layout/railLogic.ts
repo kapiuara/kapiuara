@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import { navBadgeView, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
 
 export type KapiRailVariant = "labeled" | "compact";
@@ -27,7 +27,7 @@ export type KapiRailItem<Id extends string = string> = {
   /** Aviso sobre el ícono: contador (0 no dibuja nada; tope "99+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
 };

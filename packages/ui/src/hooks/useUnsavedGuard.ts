@@ -25,6 +25,9 @@ export const unsavedGuardHandler = (e: BeforeUnloadLike): string => {
 /** Props listas para esparcir sobre `KapiConfirm` (`<KapiConfirm {...guard.dialogProps} />`). */
 export type UnsavedGuardDialogProps = {
   open: boolean;
+  /** Tono del `KapiConfirm`: siempre `warning`. */
+  tone: "warning";
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`; se conserva para quien lo leía. */
   variant: "warning";
   title: string;
   message: string;
@@ -109,6 +112,7 @@ export const useUnsavedGuard = (dirty: boolean, options: UnsavedGuardOptions = {
   const dialogProps = useMemo<UnsavedGuardDialogProps>(
     () => ({
       open,
+      tone: "warning",
       variant: "warning",
       title,
       message,

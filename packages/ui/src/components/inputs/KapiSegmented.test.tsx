@@ -52,7 +52,7 @@ describe("KapiSegmented (DOM)", () => {
 
   // `tone` existe porque `color` sólo se ve cuando la opción está activa: una opción que necesita
   // atención tiene que verse sin tener que elegirla.
-  it("tone tiñe la opción esté activa o no, y color sigue necesitando que lo esté", async () => {
+  it("tone tiñe la opción esté activa o no, y activeTone sigue necesitando que lo esté", async () => {
     const onChange = vi.fn();
     const { user } = renderKapi(
       <KapiSegmented
@@ -60,7 +60,7 @@ describe("KapiSegmented (DOM)", () => {
         value="todas"
         onChange={onChange}
         items={[
-          { id: "todas", label: "Todas", color: "info" },
+          { id: "todas", label: "Todas", activeTone: "info" },
           { id: "demoradas", label: "Demoradas", count: 41, tone: "danger" }
         ]}
       />
@@ -71,7 +71,7 @@ describe("KapiSegmented (DOM)", () => {
     expect(demoradas).toHaveAttribute("data-tone", "danger");
     expect(demoradas).toHaveAttribute("aria-checked", "false");
     expect(demoradas).not.toHaveAttribute("data-color");
-    // `color` sí depende de estar activa: la activa lo emite y la otra no.
+    // `activeTone` sí depende de estar activa: la activa lo emite y la otra no.
     expect(todas).toHaveAttribute("data-color", "info");
     expect(todas).not.toHaveAttribute("data-tone");
 

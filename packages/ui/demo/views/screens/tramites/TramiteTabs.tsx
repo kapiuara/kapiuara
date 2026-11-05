@@ -24,7 +24,7 @@ import {
   kapiToast,
   downloadBlob,
   formatFileSize,
-  type KapiBadgeVariant,
+  type KapiTone,
   type KapiDescriptionItem,
   type KapiTableColumn,
   type KapiTimelineItem,
@@ -147,7 +147,7 @@ export const ContenidoTab = ({ t }: { t: Tramite }) => (
 
 /* Documentos */
 
-const ANTIVIRUS: Record<Antivirus, { label: string; tone: KapiBadgeVariant }> = {
+const ANTIVIRUS: Record<Antivirus, { label: string; tone: KapiTone }> = {
   limpio: { label: "Sin amenazas", tone: "success" },
   pendiente: { label: "Analizando…", tone: "warning" },
   infectado: { label: "Bloqueado", tone: "danger" }
@@ -205,7 +205,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
                   details={[a.tipoDoc, a.subidoPor]}
                   {...(bloqueado ? { icon: <ShieldAlert size={18} /> } : { onOpen: ver })}
                   status={
-                    <KapiBadge variant={av.tone} size="sm">
+                    <KapiBadge tone={av.tone} size="sm">
                       {av.label}
                     </KapiBadge>
                   }
@@ -403,7 +403,7 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
                 {f.fecha && f.firmada ? ` · ${fmtDateTime(f.fecha)}` : ""}
               </span>
             </span>
-            <KapiBadge variant={f.firmada ? "success" : "warning"} size="sm">
+            <KapiBadge tone={f.firmada ? "success" : "warning"} size="sm">
               {f.firmada ? "Firmada" : "Pendiente"}
             </KapiBadge>
             {!f.firmada && puedeFirmar && (

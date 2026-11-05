@@ -49,7 +49,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
   const items: KapiSegmentedItem<TramitesBandeja>[] = [
     { id: "toca", label: "Te toca a ti", count: grupos.toca.length },
     { id: "curso", label: "En curso", count: grupos.curso.length },
-    { id: "demorados", label: "Demorados", count: grupos.demorados.length, color: "danger" }
+    { id: "demorados", label: "Demorados", count: grupos.demorados.length, activeTone: "danger" }
   ];
 
   const rows = useMemo(() => {

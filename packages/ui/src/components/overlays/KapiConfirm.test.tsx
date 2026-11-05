@@ -3,14 +3,14 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
-import { KapiConfirm, type KapiConfirmVariant } from "./KapiConfirm";
+import { KapiConfirm, type KapiConfirmTone } from "./KapiConfirm";
 
 const Harness = ({
   variant,
   onConfirm,
   onClose
 }: {
-  variant?: KapiConfirmVariant;
+  variant?: KapiConfirmTone;
   onConfirm?: () => void;
   onClose?: () => void;
 }) => {
@@ -22,7 +22,7 @@ const Harness = ({
       </button>
       <KapiConfirm
         open={open}
-        variant={variant ?? "danger"}
+        tone={variant ?? "danger"}
         title="¿Eliminar a Ana?"
         message="Esta acción no se puede deshacer."
         onConfirm={() => {
@@ -105,7 +105,7 @@ describe("KapiConfirm (DOM)", () => {
       <KapiConfirm
         open
         // Sólo llega desde JS sin tipos; el cast simula ese borde.
-        variant={"nope" as KapiConfirmVariant}
+        tone={"nope" as KapiConfirmTone}
         title="¿Seguro?"
         onConfirm={() => {}}
         onClose={() => {}}
@@ -125,7 +125,7 @@ describe("KapiConfirm (DOM)", () => {
   it("loading deshabilita los botones, marca el de confirmar como ocupado e ignora Escape", async () => {
     const onClose = vi.fn();
     const { user } = renderKapi(
-      <KapiConfirm open loading title="¿Enviar?" variant="question" onConfirm={() => {}} onClose={onClose} />
+      <KapiConfirm open loading title="¿Enviar?" tone="question" onConfirm={() => {}} onClose={onClose} />
     );
     const confirm = screen.getByRole("button", { name: "Sí" });
     expect(confirm).toBeDisabled();

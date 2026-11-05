@@ -87,7 +87,7 @@ export const PanelGroupDemo = () => {
               active={seccion === "inicio"}
               icon={<Inbox size={15} strokeWidth={2} />}
               trailing={
-                <KapiBadge variant="primary" size="sm">
+                <KapiBadge tone="primary" size="sm">
                   4
                 </KapiBadge>
               }

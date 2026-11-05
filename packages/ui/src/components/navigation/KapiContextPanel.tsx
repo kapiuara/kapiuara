@@ -28,7 +28,7 @@ import { MiniNavItem } from "./MiniNavItem";
 import { KapiPanelMiniContext, useKapiPanelMini } from "./panelMini";
 import type { KapiPanelCollapsedMode } from "./panelMiniLogic";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -47,7 +47,7 @@ export type KapiContextPanelItem<Id extends string = string> = {
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */

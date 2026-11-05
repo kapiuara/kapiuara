@@ -233,7 +233,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
           </fieldset>
 
           {especialidad && (
-            <KapiAlert variant="info" title={`Arancel de ${especialidad.nombre}`}>
+            <KapiAlert tone="info" title={`Arancel de ${especialidad.nombre}`}>
               {moneda(especialidad.arancel)} por mes · cuota {moneda(cuota(especialidad))}.
             </KapiAlert>
           )}
@@ -329,7 +329,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             invalid={Boolean(errores.condiciones)}
           />
           {errores.condiciones && (
-            <KapiAlert variant="danger" title="Falta un paso">
+            <KapiAlert tone="danger" title="Falta un paso">
               {errores.condiciones}
             </KapiAlert>
           )}
@@ -355,7 +355,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       />
 
       {enviada ? (
-        <KapiAlert variant="success" title="Inscripción enviada">
+        <KapiAlert tone="success" title="Inscripción enviada">
           Le llega un correo a {form.email} con el número de trámite. La secretaría revisa la documentación y
           confirma la cuota.
         </KapiAlert>

@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { KapiAvatar } from "../display/KapiAvatar";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import { KapiEmpty } from "../feedback/KapiEmpty";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -37,7 +37,7 @@ export type KapiChatConversation<Id extends string = string> = {
   /** Mensajes sin leer; 0 o ausente no dibuja el contador (tope visual "99+"). */
   unread?: number | undefined;
   /** Color del contador, como `KapiBadge`. @default "primary" */
-  unreadTone?: KapiBadgeVariant | undefined;
+  unreadTone?: KapiTone | undefined;
   /** URL de la imagen del avatar; sin ella se dibujan las iniciales. */
   avatarSrc?: string | undefined;
   /** Pisa las iniciales calculadas desde `name`. */

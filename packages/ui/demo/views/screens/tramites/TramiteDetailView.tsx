@@ -86,7 +86,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
     const ok = await kapiConfirm({
       title: `¿${tr.label}?`,
       message: `${t.numero} pasa de «${def.label}» a «${destino.label}».${motivo ? ` Motivo: ${motivo}` : ""}`,
-      variant: tr.variant === "danger" ? "danger" : tr.variant === "warning" ? "warning" : "question",
+      tone: tr.variant === "danger" ? "danger" : tr.variant === "warning" ? "warning" : "question",
       confirmLabel: tr.label,
       onConfirm: () => mockRequest()
     });
@@ -217,7 +217,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                 ))}
               </div>
             ) : (
-              <KapiAlert variant="success" title="Trámite finalizado">
+              <KapiAlert tone="success" title="Trámite finalizado">
                 Quedó «{def.label}». Ya no admite cambios de estado.
               </KapiAlert>
             )}

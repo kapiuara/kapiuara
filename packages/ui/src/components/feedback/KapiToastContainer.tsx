@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
 import "./feedback.css";
 import { useKapiRoot } from "../../hooks/kapiRoot";
-import { toastStore, type KapiToastVariant } from "./toastStore";
+import { toastStore, type KapiToastTone } from "./toastStore";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -14,9 +14,9 @@ export const DEFAULT_TOAST_LABELS: KapiToastLabels = { close: "Cerrar" };
 
 type ToastConf = { Icon: ComponentType<LucideProps>; color: string };
 
-const CONF: Record<KapiToastVariant, ToastConf> = {
+const CONF: Record<KapiToastTone, ToastConf> = {
   success: { Icon: CheckCircle2, color: "var(--kapi-success)" },
-  error: { Icon: XCircle, color: "var(--kapi-danger)" },
+  danger: { Icon: XCircle, color: "var(--kapi-danger)" },
   info: { Icon: Info, color: "var(--kapi-info)" },
   warning: { Icon: AlertTriangle, color: "var(--kapi-warning)" }
 };
@@ -46,7 +46,7 @@ export const KapiToastContainer = ({
   return createPortal(
     <div id={id} className={joinClasses("kapi-toasts", className)} style={style} aria-live="polite">
       {list.map((t) => {
-        const { Icon, color } = CONF[t.variant];
+        const { Icon, color } = CONF[t.tone];
         return (
           <div
             key={t.id}
@@ -56,7 +56,7 @@ export const KapiToastContainer = ({
               if (t.leaving && e.animationName === "kapi-toast-out") toastStore.remove(t.id);
             }}
           >
-            <span className={`kapi-toast__icon kapi-toast__icon--${t.variant}`}>
+            <span className={`kapi-toast__icon kapi-toast__icon--${t.tone}`}>
               <Icon size={18} strokeWidth={2.2} color={color} />
             </span>
             <span className="kapi-toast__msg">{t.message}</span>

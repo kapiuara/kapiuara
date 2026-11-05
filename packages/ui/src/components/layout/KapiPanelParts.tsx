@@ -1,6 +1,6 @@
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
@@ -42,7 +42,7 @@ export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** Ícono decorativo antes del texto (va en un contenedor `aria-hidden`). */

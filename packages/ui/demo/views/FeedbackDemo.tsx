@@ -3,7 +3,7 @@ import { Copy, Pencil, Share2 } from "lucide-react";
 import { KapiButton } from "@kapiuara/ui";
 import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
 // Imports directos hasta que el barrel de feedback exporte estos componentes.
-import { KapiAlert, type KapiAlertVariant } from "../../src/components/feedback/KapiAlert";
+import { KapiAlert, type KapiAlertTone } from "../../src/components/feedback/KapiAlert";
 import { KapiFab, type KapiFabPlacement } from "../../src/components/feedback/KapiFab";
 import { KapiCountdown } from "../../src/components/feedback/KapiCountdown";
 import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
@@ -14,11 +14,11 @@ import type { TourStep } from "../../src/components/feedback/tourLogic";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 
-const ALERTS: { variant: KapiAlertVariant; title: string; msg: string }[] = [
-  { variant: "info", title: "Información", msg: "Los cambios se aplican al guardar." },
-  { variant: "success", title: "Listo", msg: "La inscripción se registró correctamente." },
-  { variant: "warning", title: "Atención", msg: "Faltan documentos por presentar." },
-  { variant: "danger", title: "Error", msg: "No se pudo completar la operación." }
+const ALERTS: { tone: KapiAlertTone; title: string; msg: string }[] = [
+  { tone: "info", title: "Información", msg: "Los cambios se aplican al guardar." },
+  { tone: "success", title: "Listo", msg: "La inscripción se registró correctamente." },
+  { tone: "warning", title: "Atención", msg: "Faltan documentos por presentar." },
+  { tone: "danger", title: "Error", msg: "No se pudo completar la operación." }
 ];
 
 type FabMode = "single" | "dial";
@@ -48,7 +48,7 @@ export const ToastsAlertsDemo = () => (
         <KapiButton variant="success" onClick={() => kapiToast.success("Guardado")}>
           success
         </KapiButton>
-        <KapiButton variant="danger" onClick={() => kapiToast.error("Algo falló")}>
+        <KapiButton variant="danger" onClick={() => kapiToast.danger("Algo falló")}>
           error
         </KapiButton>
         <KapiButton variant="info" onClick={() => kapiToast.info("Dato útil")}>
@@ -78,8 +78,8 @@ export const ToastsAlertsDemo = () => (
       <div className="kapi-stack">
         {ALERTS.map((a) => (
           <KapiAlert
-            key={a.variant}
-            variant={a.variant}
+            key={a.tone}
+            tone={a.tone}
             title={a.title}
             action={<KapiButton size="sm">Ver</KapiButton>}
           >
@@ -136,7 +136,7 @@ export const CountdownDemo = () => {
             tones={{ near: "danger" }}
             nearThresholdMs={5 * 60 * 1000}
             detail="Umbral de 5 minutos con tono personalizado"
-            badgeTone="solid"
+            badgeVariant="solid"
             size="sm"
           />
         </div>

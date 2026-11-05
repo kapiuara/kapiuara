@@ -479,7 +479,7 @@ const Content = ({ d, ctx }: { d: PersonaDetalle; ctx: ScreenCtx }) => {
 
       <KapiConfirm
         open={baja !== null}
-        variant="danger"
+        tone="danger"
         title="¿Dar de baja?"
         message={`Se dará de baja a ${baja ?? ""}. Esta acción no se puede deshacer.`}
         confirmLabel="Dar de baja"

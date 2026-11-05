@@ -120,9 +120,9 @@ const BOX_OPTS = [
 type Estado = "todos" | "activos" | "pendientes" | "baja";
 const ESTADOS: KapiSegmentedItem<Estado>[] = [
   { id: "todos", label: "Todos", count: 128 },
-  { id: "activos", label: "Activos", count: 96, color: "success" },
-  { id: "pendientes", label: "Pendientes", count: 24, color: "warning" },
-  { id: "baja", label: "Baja", count: 8, color: "danger" }
+  { id: "activos", label: "Activos", count: 96, activeTone: "success" },
+  { id: "pendientes", label: "Pendientes", count: 24, activeTone: "warning" },
+  { id: "baja", label: "Baja", count: 8, activeTone: "danger" }
 ];
 
 // `tone` frente a `color`: el tono se ve siempre, el color sólo cuando la opción está activa.

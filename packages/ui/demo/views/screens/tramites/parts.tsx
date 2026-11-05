@@ -22,7 +22,7 @@ import "./tramites.css";
 export const EstadoBadge = ({ t }: { t: Pick<Tramite, "tipo" | "estado"> }) => {
   const def = estadoDef(t.tipo, t.estado);
   return (
-    <KapiBadge variant={def.tone} size="sm">
+    <KapiBadge tone={def.tone} size="sm">
       {def.label}
     </KapiBadge>
   );
@@ -96,7 +96,7 @@ export const TramitesPanel = ({ ctx, active, currentId }: PanelProps) => {
             key={nombre}
             icon={<Folder size={15} strokeWidth={2} />}
             trailing={
-              <KapiBadge variant="neutral" size="sm">
+              <KapiBadge tone="neutral" size="sm">
                 {ids.length}
               </KapiBadge>
             }

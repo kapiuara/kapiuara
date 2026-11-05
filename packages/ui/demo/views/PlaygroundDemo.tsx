@@ -39,7 +39,7 @@ class RenderBoundary extends Component<{ children: ReactNode; resetKey: string }
   override render() {
     if (this.state.error)
       return (
-        <KapiAlert variant="danger" title="Este componente no se puede dibujar así">
+        <KapiAlert tone="danger" title="Este componente no se puede dibujar así">
           {this.state.error.message}
         </KapiAlert>
       );
@@ -158,7 +158,7 @@ export const PlaygroundDemo = () => {
         <DemoCard title="Vista">
           <div className="demo-play__stage">
             {stopped.length > 0 ? (
-              <KapiAlert variant="info" title="Este componente necesita props que no se escriben acá">
+              <KapiAlert tone="info" title="Este componente necesita props que no se escriben acá">
                 {stopped.map((p) => p.name).join(", ")}. Mirá su ejemplo en el catálogo.
               </KapiAlert>
             ) : Component ? (
@@ -166,7 +166,7 @@ export const PlaygroundDemo = () => {
                 <Component {...effective} />
               </RenderBoundary>
             ) : (
-              <KapiAlert variant="info" title="No exportado como componente">
+              <KapiAlert tone="info" title="No exportado como componente">
                 {doc.name} está documentado pero no se puede dibujar solo.
               </KapiAlert>
             )}

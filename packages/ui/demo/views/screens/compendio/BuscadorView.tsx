@@ -111,7 +111,7 @@ const Resultado = ({ política, q, ctx }: ResultadoProps) => (
 /** El primer resultado, destacado: la mejor coincidencia con lo buscado. */
 const MejorCoincidencia = ({ política, q, ctx }: ResultadoProps) => (
   <article className="dg-result dg-best" aria-label="Mejor coincidencia">
-    <KapiBadge variant="primary" size="sm">
+    <KapiBadge tone="primary" size="sm">
       Mejor coincidencia
     </KapiBadge>
     <Cabecera política={política} />
@@ -120,7 +120,7 @@ const MejorCoincidencia = ({ política, q, ctx }: ResultadoProps) => (
     </h3>
     <Extracto política={política} q={q} />
     {política.firmaValida && (
-      <KapiBadge variant="success" size="sm" className="dg-firma-badge">
+      <KapiBadge tone="success" size="sm" className="dg-firma-badge">
         <ShieldCheck size={13} strokeWidth={2} aria-hidden="true" />
         Firma digital válida
       </KapiBadge>
