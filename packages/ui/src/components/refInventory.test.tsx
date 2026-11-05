@@ -133,6 +133,7 @@ const {
 /** Componentes sin elemento propio (no aceptan `className` ni `ref`); ver el test de tipos. */
 const NO_OWN_ELEMENT = [
   "KapiLocaleProvider",
+  "KapiPortalRootProvider",
   "KapiDialogHost",
   "KapiOffcanvasStack",
   "KapiOverlayPortal",

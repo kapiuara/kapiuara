@@ -1,6 +1,7 @@
 // Lógica PURA de la mecánica "click derecho" (drag-scroll + doble click derecho).
 // Separada de los hooks para poder testearla sin DOM de verdad.
 import { placePopover } from "../components/overlays/popoverLogic";
+import { computedStyleOf } from "./ownerDocument";
 
 /** Elementos sobre los que el click derecho NO inicia drag (son interactivos). */
 export const INTERACTIVE_SELECTOR =
@@ -50,7 +51,7 @@ export const clampMenuPosition = (
  * lo mueve de verdad. Un arrastre tiene que escribir sólo los ejes que devuelve esto.
  */
 export const scrollableAxes = (el: HTMLElement): { x: boolean; y: boolean } => {
-  const s = getComputedStyle(el);
+  const s = computedStyleOf(el);
   return {
     x: /(auto|scroll)/.test(s.overflowX) && el.scrollWidth > el.clientWidth,
     y: /(auto|scroll)/.test(s.overflowY) && el.scrollHeight > el.clientHeight

@@ -1,3 +1,5 @@
+import { activeElementOf } from "./ownerDocument";
+
 // Foco dentro de overlays (diálogos no nativos, tour, sheets): qué es enfocable y la trampa de Tab.
 
 /** Selector de elementos enfocables con Tab (sin `tabindex="-1"` ni deshabilitados). */
@@ -40,7 +42,7 @@ export const trapTabKey = (
   if (e.key !== "Tab" || !container) return false;
   e.preventDefault();
   const items = focusableWithin(container);
-  const current = items.indexOf(document.activeElement as HTMLElement);
+  const current = items.indexOf(activeElementOf(container) as HTMLElement);
   const next = nextTrapIndex(items.length, current, e.shiftKey);
   (next < 0 ? container : items[next])?.focus();
   return true;

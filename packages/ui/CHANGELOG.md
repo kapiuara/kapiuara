@@ -2,6 +2,20 @@
 
 ## No publicado
 
+### iframes y shadow DOM
+
+- Arreglado: dentro de un `<iframe>` o de un shadow root abierto, el clic afuera y Escape cierran los popovers,
+  menús, selects y paneles (antes escuchaban solo el `document` principal, y en un shadow root un clic adentro
+  del popover lo cerraba porque el evento llegaba retargeteado al host). Cada documento lleva su pila de capas.
+- Arreglado: `resolveKapiRoot(ancla)` busca la raíz `.kapi` en el shadow root del ancla y en el documento del ancla
+  antes que en el documento principal. Sin ancla, igual que antes.
+- Arreglado: el posicionamiento de menús, popovers, tooltips, el Tour y el FAB usa el viewport y el scroll/resize
+  de la ventana del ancla; el foco (`activeElement`) atraviesa los shadow roots; el bloqueo de scroll de los
+  modales es el del `body` de su documento; `prefersReducedMotion(el)` consulta el `matchMedia` de la ventana de `el`.
+- Agregado: `KapiPortalRootProvider` (`root`) fija la raíz de portales de los overlays sin ancla (modales,
+  offcanvas, paleta de comandos, carga, diálogos imperativos, Tour, toasts). `useKapiRoot(ancla?)` acepta un ancla.
+  Ver "iframes y shadow DOM" en el README.
+
 ### Idiomas, primer día de la semana y RTL
 
 - Agregado: `KapiLocaleProvider` acepta `weekStartsOn` (0 = domingo … 6 = sábado) y `dir` (`"ltr"`/`"rtl"`).

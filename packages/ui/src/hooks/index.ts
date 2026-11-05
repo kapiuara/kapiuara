@@ -35,6 +35,8 @@ export type {
   UnsavedGuardOptions as KapiUnsavedGuardOptions
 } from "./useUnsavedGuard";
 export { KAPI_ROOT_SELECTOR, resolveKapiRoot, useKapiRoot } from "./kapiRoot";
+export { KapiPortalRootProvider } from "./portalRoot";
+export type { KapiPortalRootProviderProps } from "./portalRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
 export { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";

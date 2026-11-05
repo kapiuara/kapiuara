@@ -208,6 +208,50 @@ Qué cambia y por qué esas dos líneas:
   incluye la hoja de todo módulo al que llega por el barrel aunque descarte su JS: ahí no ahorra nada.
 - **Una u otra, no las dos.** Con la condición, `styles.css` duplicaría lo que ya trae cada componente.
 
+## iframes y shadow DOM
+
+Kapi se puede renderizar dentro de un `<iframe>` del mismo origen (portal de React a `iframe.contentDocument`, o
+`createRoot` sobre un nodo de ese documento) o dentro de un shadow root **abierto**. Todo lo que depende del
+documento sale del documento dueño del componente, no del `document`/`window` globales: el clic afuera y Escape
+(una pila por documento, con `composedPath()` para ver a través del shadow root), la raíz de los portales, el
+viewport y el scroll/resize que reubican menús y popovers, el foco (`activeElement` atraviesa los shadow roots),
+el bloqueo de scroll de los modales (el `body` del iframe), `matchMedia` de movimiento reducido y los arrastres.
+
+Lo que hace la app:
+
+1. **Una raíz `.kapi` en ese árbol.** Dentro del iframe o del shadow root, como en el documento principal. Los
+   overlays con ancla (Popover, Select, MenuButton, Autocomplete…) encuentran la raíz desde su ancla: primero el
+   `.kapi` ancestro, después el primero de su shadow root, después el de su documento.
+2. **`KapiPortalRootProvider` para los overlays sin ancla.** Modal, Offcanvas, SplitModal, CommandPalette,
+   Loading, los diálogos imperativos, el Tour y los toasts no tienen de dónde deducir el documento: sin provider
+   van al primer `.kapi` del documento principal.
+
+   ```tsx
+   <KapiPortalRootProvider root={kapiRootDentroDelIframe}>
+     <App />
+   </KapiPortalRootProvider>
+   ```
+
+3. **Los estilos dentro del shadow root.** Un shadow root no hereda las hojas del documento. Todo el CSS de Kapi
+   está bajo `.kapi` (nada en `:root` ni `body`), así que alcanza con cargarlo adentro:
+
+   ```ts
+   import css from "@kapiuara/ui/styles.css?inline"; // Vite: el CSS como texto
+
+   const sheet = new CSSStyleSheet();
+   sheet.replaceSync(css);
+   shadowRoot.adoptedStyleSheets = [sheet];
+   // o: un <link rel="stylesheet" href=".../kapi.css"> dentro del shadow root
+   ```
+
+   Usar `styles.css` completo: el modo de CSS por componente (`#kapi-css`) inyecta las hojas en el documento
+   principal y no llegan al shadow root. En un iframe, cargar `styles.css` en el `<head>` de ese documento. La
+   fuente (`@font-face`) va en el documento principal: dentro de un shadow root no se registra.
+
+Límites: shadow roots cerrados no (el clic afuera necesita ver el camino del evento), y la librería no inyecta CSS.
+`useHotkey`, `useGlobalRightClick`, `useOnlineStatus`, `useMediaQuery`, `useUnsavedGuard` y las preferencias
+guardadas siguen en la ventana principal a propósito: son de la app, no de un componente.
+
 ## React Server Components
 
 Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (`*Logic`, helpers de clases) no lleva la directiva y se puede usar en el servidor. El build falla si un módulo que importa `react` queda sin ella.

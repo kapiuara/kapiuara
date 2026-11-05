@@ -1,19 +1,36 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent, type SyntheticEvent } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
+import { activeHTMLElementOf, computedStyleOf } from "../../hooks/ownerDocument";
+import { usePortalRootOverride } from "../../hooks/portalRoot";
 import { createScrollLock } from "./dialogUtils";
 import { modalStack } from "./modalStack";
 
 /** Nodo donde se montan los diálogos: la raíz `.kapi` (hereda tokens). `null` en SSR. */
 export const getPortalRoot = (): HTMLElement | null => resolveKapiRoot();
 
-/** Bloqueo de scroll del `body` compartido por todos los diálogos abiertos. */
-const bodyScrollLock = createScrollLock({
-  getTarget: () => (typeof document === "undefined" ? null : document.body),
-  measure: () => ({
-    scrollbar: Math.max(0, window.innerWidth - document.documentElement.clientWidth),
-    padding: parseFloat(getComputedStyle(document.body).paddingRight) || 0
-  })
-});
+/**
+ * Raíz de portales de un overlay sin ancla: la de `KapiPortalRootProvider` (iframes, shadow DOM) o,
+ * sin provider, `getPortalRoot()`.
+ */
+export const usePortalRoot = (): HTMLElement | null => usePortalRootOverride() ?? getPortalRoot();
+
+/** Bloqueo de scroll del `body` por documento (el principal o el de un iframe), compartido por sus diálogos. */
+const scrollLocks = new WeakMap<Document, ReturnType<typeof createScrollLock>>();
+
+const bodyScrollLockOf = (doc: Document) => {
+  let lock = scrollLocks.get(doc);
+  if (!lock) {
+    lock = createScrollLock({
+      getTarget: () => doc.body,
+      measure: () => ({
+        scrollbar: Math.max(0, (doc.defaultView?.innerWidth ?? 0) - doc.documentElement.clientWidth),
+        padding: parseFloat(computedStyleOf(doc.body).paddingRight) || 0
+      })
+    });
+    scrollLocks.set(doc, lock);
+  }
+  return lock;
+};
 
 const openModal = (el: HTMLDialogElement) => {
   if (el.open) return;
@@ -53,11 +70,11 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const previous = activeHTMLElementOf(el);
     openModal(el);
     // Registro de modales abiertos: los toasts se mudan adentro del de arriba (ver modalStack).
     const release = modalStack.push(el);
-    const unlock = lockScroll ? bodyScrollLock.acquire() : undefined;
+    const unlock = lockScroll ? bodyScrollLockOf(el.ownerDocument).acquire() : undefined;
     el.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
       // Antes de cerrar: lo que vive adentro prestado (los toasts) sale mientras sigue conectado.

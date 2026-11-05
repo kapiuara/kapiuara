@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { rafThrottle } from "./rafThrottle";
 import { bottomBarInset, VIEWPORT_INSET_BOTTOM_VAR } from "./viewportInsetLogic";
+import { winOf } from "./ownerDocument";
 
 /**
  * Publica en `<html>` (`--kapi-viewport-inset-bottom`) cuánto ocupa `el` al pie de la ventana, para que
@@ -11,11 +12,13 @@ import { bottomBarInset, VIEWPORT_INSET_BOTTOM_VAR } from "./viewportInsetLogic"
 export const useBottomBarInset = (el: HTMLElement | null, enabled: boolean): void => {
   useEffect(() => {
     if (!el || !enabled) return undefined;
-    const root = document.documentElement;
+    // El `<html>` y la ventana del documento de `el` (los del iframe, si vive en uno).
+    const root = el.ownerDocument.documentElement;
+    const view = winOf(el) ?? window;
     const measure = () => {
       const inset = bottomBarInset(el.getBoundingClientRect(), {
-        width: window.innerWidth,
-        height: window.innerHeight
+        width: view.innerWidth,
+        height: view.innerHeight
       });
       if (inset > 0) root.style.setProperty(VIEWPORT_INSET_BOTTOM_VAR, `${inset}px`);
       else root.style.removeProperty(VIEWPORT_INSET_BOTTOM_VAR);
@@ -24,10 +27,10 @@ export const useBottomBarInset = (el: HTMLElement | null, enabled: boolean): voi
     const onResize = rafThrottle(measure);
     const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(onResize);
     ro?.observe(el);
-    window.addEventListener("resize", onResize, { passive: true });
+    view.addEventListener("resize", onResize, { passive: true });
     return () => {
       ro?.disconnect();
-      window.removeEventListener("resize", onResize);
+      view.removeEventListener("resize", onResize);
       onResize.cancel();
       root.style.removeProperty(VIEWPORT_INSET_BOTTOM_VAR);
     };

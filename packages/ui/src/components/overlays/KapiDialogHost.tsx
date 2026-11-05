@@ -4,7 +4,7 @@ import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lu
 import { KapiButton } from "../inputs/KapiButton";
 import { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";
 import { KapiModal } from "./KapiModal";
-import { getPortalRoot, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useNativeDialog } from "./useNativeDialog";
 import "./KapiConfirm.css";
 import "./KapiModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -162,7 +162,8 @@ const LoadingDialog = ({ message, root }: { message: string; root: HTMLElement }
 export const KapiDialogHost = ({ labels, store = dialogStore }: KapiDialogHostProps) => {
   const tx = useLabels("dialog", DEFAULT_DIALOG_LABELS, labels);
   const { dialog, loading } = useSyncExternalStore(store.subscribe, store.getSnapshot, store.getSnapshot);
-  const root = loading && !dialog ? getPortalRoot() : null;
+  const portalRoot = usePortalRoot();
+  const root = loading && !dialog ? portalRoot : null;
 
   return (
     <>

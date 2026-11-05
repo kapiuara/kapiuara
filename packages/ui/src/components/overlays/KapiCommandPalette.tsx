@@ -9,7 +9,7 @@ import {
   nodeText,
   type CommandLike
 } from "./commandPaletteLogic";
-import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./KapiCommandPalette.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -141,7 +141,7 @@ const PaletteDialog = ({
     }
   };
 
-  const root = getPortalRoot();
+  const root = usePortalRoot();
   if (!root) return null;
 
   return createPortal(

@@ -30,6 +30,7 @@ import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
 import { directionOf } from "../../hooks/directionLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { activeElementOf, winOf } from "../../hooks/ownerDocument";
 
 export type KapiFabAction = {
   label: string;
@@ -156,7 +157,7 @@ export const KapiFab = ({
     const el = wrapRef.current;
     if (!el) return p;
     const r = el.getBoundingClientRect();
-    return clampFabPosition(p, { width: r.width, height: r.height }, placementViewport());
+    return clampFabPosition(p, { width: r.width, height: r.height }, placementViewport(el));
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
@@ -165,7 +166,8 @@ export const KapiFab = ({
     outside: !(hasPanel && keepOpen),
     onDismiss: (reason) => {
       // Con el foco adentro, Escape lo devuelve al botón (si no, quedaría en un nodo que se desmonta).
-      const inside = reason === "escape" && (wrapRef.current?.contains(document.activeElement) ?? false);
+      const inside =
+        reason === "escape" && (wrapRef.current?.contains(activeElementOf(wrapRef.current)) ?? false);
       setOpen(false);
       if (inside) mainRef.current?.focus();
     }
@@ -186,7 +188,7 @@ export const KapiFab = ({
   const [dragPlacement, setDragPlacement] = useState<FabPanelPlacement | null>(null);
   const measurePlacement = useCallback((moved: boolean) => {
     const el = wrapRef.current;
-    const next = moved && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport()) : null;
+    const next = moved && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport(el)) : null;
     setDragPlacement(next); // mismo string → React no re-renderiza
   }, []);
   useLayoutEffect(() => {
@@ -198,14 +200,18 @@ export const KapiFab = ({
   const moved = pos !== null;
   useEffect(() => {
     if (!moved) return undefined;
-    return onViewportChange(() => {
-      setPos((p) => {
-        if (!p) return p;
-        const next = clampNow(p);
-        return next.x === p.x && next.y === p.y ? p : next;
-      });
-      measurePlacement(true);
-    });
+    const view = winOf(wrapRef.current);
+    return onViewportChange(
+      () => {
+        setPos((p) => {
+          if (!p) return p;
+          const next = clampNow(p);
+          return next.x === p.x && next.y === p.y ? p : next;
+        });
+        measurePlacement(true);
+      },
+      view ? { target: view } : {}
+    );
   }, [moved, clampNow, measurePlacement]);
 
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -221,19 +227,21 @@ export const KapiFab = ({
         setPos(clampNow({ x: start.x + dx, y: start.y + dy }));
       }
     };
+    // La ventana del FAB (la del iframe, si vive en uno): ahí llegan los pointermove del arrastre.
+    const view = winOf(wrapRef.current) ?? window;
     const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      view.removeEventListener("pointermove", onMove);
+      view.removeEventListener("pointerup", onUp);
+      view.removeEventListener("pointercancel", onUp);
       dragged.current = start.moved;
       setDragging(false);
       setTimeout(() => {
         dragged.current = false;
       }, 0);
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    view.addEventListener("pointermove", onMove);
+    view.addEventListener("pointerup", onUp);
+    view.addEventListener("pointercancel", onUp);
   };
 
   const mainClick = () => {
