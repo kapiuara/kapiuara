@@ -2,6 +2,22 @@
 
 ## No publicado
 
+### Agregado: CSS por componente (opcional)
+
+Con la condición de resolución `kapi-css` (en Vite, `resolve.conditions`), cada componente trae solo su hoja y la
+app importa `@kapiuara/ui/base.css` en lugar de `styles.css`. En `gestion`: 33,9 → 24,0 kB gzip de CSS, con las
+mismas capturas píxel a píxel. Sin la condición el mecanismo no cambia nada: los imports de `dist` resuelven a un CSS vacío y el
+JS de la app sale idéntico (en `styles.css` solo se mueve el bloque del checkbox, ver abajo). Ver "CSS por componente" en el README (orden de los imports y
+`cssCodeSplit: false` con rutas diferidas).
+
+### Corregido: estilos que dependían de que otro componente estuviera en la app
+
+Con `styles.css` no se notaba porque trae todo; las reglas nuevas de `src/styles/cssRules.test.ts` lo encontraron.
+Los estados indeterminado y deshabilitado del checkbox vivían en `KapiTable.css` y pasan a
+`inputs/checkControl.css`, que importan `KapiCheckbox`, `KapiRadio` y la tabla. `KapiCalendar` importa
+`KapiDatePicker.css`, `KapiAlert` importa `feedback.css`, y `KapiShell` y `KapiPageHeader` importan
+`navigation.css` (el botón `kapi-paneltoggle`). En `styles.css` solo cambia de lugar el bloque del checkbox.
+
 ### Rendimiento: ordenar y formatear fechas sin recrear objetos `Intl`
 
 Sin cambios de API ni de resultado. `compareSortValues` (y con ella `sortRows`, `sortRowsByColumn` y el orden de
