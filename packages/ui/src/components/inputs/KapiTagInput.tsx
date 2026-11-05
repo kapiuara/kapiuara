@@ -9,12 +9,13 @@ import {
   type HTMLAttributes,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   type Ref
 } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
 import "./KapiTagInput.css";
-import { useKapiField } from "./KapiField";
-import { assignRef, fieldControlProps, focusLeaves, joinIds } from "./fieldLogic";
+import { useOwnField } from "./ownField";
+import { assignRef, fieldControlProps, focusLeaves, joinIds, resolveReadOnly } from "./fieldLogic";
 import {
   addTags,
   hasSeparator,
@@ -88,6 +89,17 @@ export type KapiTagInputProps = Omit<
   invalid?: boolean;
   /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiField`. */
   required?: boolean;
+  /** Etiqueta del campo: con `label` o `help` el control se envuelve en un `KapiField`, como `KapiInput`. */
+  label?: ReactNode | undefined;
+  /** Ayuda / mensaje de error bajo el control (lo envuelve en un `KapiField`). */
+  help?: ReactNode | undefined;
+  /** Clase del `KapiField` propio (con `label` o `help`). `className` va al contenedor. */
+  fieldClassName?: string | undefined;
+  /**
+   * Solo lectura: el texto se enfoca y las etiquetas se ven y se copian, pero no se agregan ni se quitan.
+   * Sin la prop, lo toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
   /** Nombre accesible del `<input>` de texto. */
   "aria-label"?: string;
   /** `id` del elemento que nombra al `<input>` de texto. */
@@ -107,11 +119,13 @@ export const tagInputClasses = ({
   size = "md",
   invalid,
   disabled,
+  readOnly,
   className
 }: {
   size?: KapiTagInputSize | undefined;
   invalid?: boolean | undefined;
   disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
   className?: string | undefined;
 }): string =>
   joinClasses(
@@ -119,6 +133,7 @@ export const tagInputClasses = ({
     size !== "md" && `kapi-taginput--${size}`,
     invalid && "kapi-taginput--err",
     disabled && "kapi-taginput--disabled",
+    readOnly && "kapi-taginput--readonly",
     className
   );
 
@@ -143,6 +158,10 @@ export function KapiTagInput({
   id,
   invalid,
   required,
+  label,
+  help,
+  fieldClassName,
+  readOnly: readOnlyProp,
   "aria-label": ariaLabel,
   "aria-labelledby": ariaLabelledBy,
   "aria-describedby": ariaDescribedBy,
@@ -154,7 +173,9 @@ export function KapiTagInput({
   ...rest
 }: KapiTagInputProps) {
   const tx = useLabels("tagInput", DEFAULT_TAG_INPUT_LABELS, labels);
-  const field = useKapiField();
+  const own = useOwnField({ id, label, help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const field = own.field;
+  const readOnly = resolveReadOnly(readOnlyProp, field);
   const errorId = useId();
   const [values, setValues] = useControllableState<string[]>(value, defaultValue, onChange);
   const [draft, setDraft] = useState("");
@@ -202,7 +223,7 @@ export function KapiTagInput({
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     if (event.key === "Enter" && draft.trim()) {
       event.preventDefault();
       commit(splitTags(draft));
@@ -214,6 +235,7 @@ export function KapiTagInput({
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLInputElement>) => {
+    if (readOnly) return;
     const pasted = event.clipboardData.getData("text");
     if (!hasSeparator(pasted)) return;
     event.preventDefault();
@@ -229,7 +251,7 @@ export function KapiTagInput({
 
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     if (!focusLeaves(event.relatedTarget, rootRef.current)) return;
-    if (draft.trim()) commit(splitTags(draft));
+    if (draft.trim() && !readOnly) commit(splitTags(draft));
     onBlur?.(event);
   };
 
@@ -248,11 +270,11 @@ export function KapiTagInput({
 
   const isInvalid = error !== null || (invalid ?? field?.invalid ?? false);
 
-  return (
+  return own.wrap(
     <div
       {...rest}
       ref={rootRef}
-      className={tagInputClasses({ size, invalid: isInvalid, disabled, className })}
+      className={tagInputClasses({ size, invalid: isInvalid, disabled, readOnly, className })}
       onClick={handleClick}
       onBlur={handleBlur}
     >
@@ -264,7 +286,7 @@ export function KapiTagInput({
                 <KapiTag
                   tone="primary"
                   size={size === "sm" ? "sm" : "md"}
-                  onRemove={disabled ? undefined : () => remove(i)}
+                  onRemove={disabled || readOnly ? undefined : () => remove(i)}
                   removeLabel={`${tx.remove} ${tag}`}
                 >
                   {tag}
@@ -288,6 +310,7 @@ export function KapiTagInput({
           placeholder={values.length ? undefined : placeholder}
           value={draft}
           disabled={disabled}
+          readOnly={readOnly || undefined}
           enterKeyHint="enter"
           onChange={handleChange}
           onKeyDown={handleKeyDown}

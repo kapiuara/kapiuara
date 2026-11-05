@@ -29,11 +29,12 @@ import {
   type KapiSelectGroup,
   type KapiSelectOption,
   type KapiSelectValue,
-  SELECT_MENU_PLACEMENT
+  SELECT_MENU_PLACEMENT,
+  resolveChipLabel
 } from "./selectLogic";
 import { isCreateRow, menuItems, withCreated } from "./asyncSelectLogic";
-import { useKapiField } from "./KapiField";
-import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
+import { useOwnField } from "./ownField";
+import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
 import "./KapiSelect.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useKapiInputGroup } from "./KapiInputGroup";
@@ -113,6 +114,11 @@ export interface KapiSelectBaseProps<T = unknown> {
   invalid?: boolean | undefined;
   /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiField`. */
   required?: boolean | undefined;
+  /**
+   * Solo lectura: se enfoca y su valor se lee y se copia, pero no abre el menú ni cambia (`aria-readonly`).
+   * Sin la prop, lo toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
   /** Estado de carga: spinner en el control y `loadingMessage` en el menú. */
   loading?: boolean;
   /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
@@ -127,19 +133,44 @@ export interface KapiSelectBaseProps<T = unknown> {
   variant?: KapiSelectVariant | undefined;
   /** Ícono a la izquierda del valor; sólo con `variant="chip"`. */
   icon?: ReactNode;
+  /**
+   * Etiqueta del campo: con `label` o `help` el select se envuelve en un `KapiField`, como `KapiInput`.
+   * Con `variant="chip"` y sin `chipLabel`, es el rótulo del chip (alias deprecado de `chipLabel`).
+   */
+  label?: ReactNode | undefined;
   /** Rótulo del chip ("Estado: Activo"); sólo con `variant="chip"`. También nombra al control si no hay `aria-label` ni `KapiField`. */
-  label?: string | undefined;
-  /** Contenido rico de cada opción en el menú (ícono, título, sub-label). */
-  renderOption?: (opt: KapiSelectOption<T>) => ReactNode;
+  chipLabel?: string | undefined;
+  /** Ayuda / mensaje de error bajo el control (envuelve el select en un `KapiField`). */
+  help?: ReactNode | undefined;
+  /** Clase del `KapiField` propio (con `label` o `help`). `className` va al select. */
+  fieldClassName?: string | undefined;
+  /**
+   * Contenido rico de cada opción en el menú (ícono, título, sub-label). El segundo argumento trae el
+   * estado de la opción (`selected`, `active`, `disabled`) y el texto buscado (`query`), como el
+   * `renderOption` de `KapiAutocomplete`; la forma de un solo argumento sigue valiendo. Equivale al
+   * `renderLabel` de `KapiTree`: el texto de la opción (`label`) sigue nombrándola y buscándola.
+   */
+  renderOption?: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  /**
+   * Contenido del disparador cerrado con valor, en lugar del texto de la opción (simple) o de los chips
+   * (`multiple`). Recibe las opciones elegidas en orden; sin valor se ve el `placeholder` y no se llama.
+   * El valor que oyen los lectores de pantalla sigue saliendo de los `label`.
+   */
+  renderValue?: ((selected: readonly KapiSelectOption<T>[]) => ReactNode) | undefined;
   /**
    * Menú virtual: sólo se dibujan las opciones a la vista (con alto medido por fila), para listas de miles.
    * Teclado, typeahead, grupos y selección no cambian; cada opción lleva `aria-setsize`/`aria-posinset`.
    */
   virtual?: boolean | undefined;
-  /** Gana sobre `labels.noOptions` ("Sin opciones"). */
-  noOptionsMessage?: string;
-  /** Gana sobre `labels.loading` ("Cargando…"). */
-  loadingMessage?: string;
+  /** Texto del menú sin opciones. Gana sobre `labels.noOptions` ("Sin opciones"). */
+  emptyMessage?: ReactNode | undefined;
+  /**
+   * Texto del menú sin opciones.
+   * @deprecated Usa `emptyMessage`.
+   */
+  noOptionsMessage?: ReactNode | undefined;
+  /** Texto del menú mientras carga. Gana sobre `labels.loading` ("Cargando…"). */
+  loadingMessage?: ReactNode | undefined;
   /** Nombre del campo: con `name` el valor viaja en el `<form>` en inputs ocultos. */
   name?: string;
   /** `id` del control enfocable (no del envoltorio): `className`/`style` van al envoltorio. */
@@ -173,6 +204,7 @@ export const selectClasses = ({
   size = "md",
   open,
   disabled,
+  readOnly,
   multi,
   chip,
   className
@@ -180,6 +212,7 @@ export const selectClasses = ({
   size?: KapiSelectSize | undefined;
   open?: boolean | undefined;
   disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
   multi?: boolean | undefined;
   chip?: boolean | undefined;
   className?: string | undefined;
@@ -189,6 +222,7 @@ export const selectClasses = ({
     ...(chip ? ["kapi-filterchip", "kapisel--chip"] : ["kapisel", `kapisel--${size}`]),
     open && "kapisel--open",
     disabled && "kapisel--disabled",
+    readOnly && "kapisel--readonly",
     multi && "kapisel--multi",
     className
   ]
@@ -199,6 +233,18 @@ export const selectClasses = ({
  * Select: combobox ARIA nativo (sin dependencias). Menú portaleado a `.kapi`
  * (escapa tablas/overflow), búsqueda sin acentos, teclado completo, grupos y múltiple con chips.
  */
+/** Estado de una opción que recibe `renderOption` como segundo argumento. */
+export type KapiSelectRenderContext = {
+  /** La opción está elegida. */
+  selected: boolean;
+  /** La opción es la activa del teclado o del puntero (`aria-activedescendant`). */
+  active: boolean;
+  /** La opción está deshabilitada. */
+  disabled: boolean;
+  /** Texto buscado en el control (vacío sin búsqueda). */
+  query: string;
+};
+
 export type KapiSelectLabels = {
   /** Botón que vacía la selección. */
   clear: string;
@@ -240,15 +286,21 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     variant = "field",
     icon,
     label,
+    chipLabel: chipLabelProp,
+    help,
+    fieldClassName,
     clearable = false,
     disabled = false,
     invalid,
     required,
+    readOnly: readOnlyProp,
     loading = false,
     placeholder: placeholderProp,
     size: sizeProp,
     renderOption,
+    renderValue,
     virtual = false,
+    emptyMessage,
     noOptionsMessage: noOptionsProp,
     loadingMessage: loadingProp,
     name,
@@ -267,15 +319,28 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const onChange = props.onChange as ((value: KapiSelectValue) => void) | undefined;
   const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
   const placeholder = placeholderProp ?? tx.placeholder;
-  const noOptionsMessage = noOptionsProp ?? tx.noOptions;
+  // Canónico > alias deprecado > textos del locale.
+  const noOptionsMessage = emptyMessage ?? noOptionsProp ?? tx.noOptions;
   const loadingMessage = loadingProp ?? tx.loading;
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const group = useKapiInputGroup();
   const size = resolveGroupSize(sizeProp, group?.size) ?? "md";
 
-  const field = useKapiField();
+  // En el chip, un `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado); si no, es del campo.
+  const { chipLabel, fieldLabel } = resolveChipLabel({ chip, chipLabel: chipLabelProp, label });
+  const own = useOwnField({
+    id,
+    label: fieldLabel,
+    help,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    fieldClassName
+  });
+  const field = own.field;
+  const readOnly = resolveReadOnly(readOnlyProp, field);
   // Sin `aria-label` ni `KapiField`, el rótulo visible del chip nombra al control.
-  const ariaLabel = ariaLabelProp ?? (chip && !field ? label : undefined);
+  const ariaLabel = ariaLabelProp ?? (chip && !field ? chipLabel : undefined);
   const autoId = useId();
   const controlId = selectControlId({
     id,
@@ -321,7 +386,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const optionRange = useRangeSelect<string>();
 
   const trimmed = query.trim();
-  const showMenu = open && !disabled;
+  const showMenu = open && !disabled && !readOnly;
 
   const source = useSelectSource({
     options,
@@ -399,7 +464,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   }, []);
 
   const openMenu = (edge: "selected" | "first" | "last" = "selected") => {
-    if (disabled) return;
+    if (disabled || readOnly) return;
     setOpen(true);
     setActiveIndex(initialActiveIndex(flat, currentValues, edge));
   };
@@ -537,7 +602,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
-    if (disabled) return;
+    // Solo lectura: el foco y Tab siguen; ninguna tecla abre ni cambia el valor.
+    if (disabled || readOnly) return;
     const action = selectKeyAction(event, {
       open,
       searchable,
@@ -600,8 +666,12 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     "aria-activedescendant": showMenu && active >= 0 ? optionId(active) : undefined,
     "aria-label": ariaLabel,
     "aria-disabled": disabled || undefined,
+    "aria-readonly": readOnly || undefined,
     "aria-busy": busy || undefined
   };
+
+  // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto.
+  const customValue = renderValue && hasValue ? renderValue(selected) : null;
 
   const placeholderNode = !hasValue && !showQuery && (
     <span className="kapisel__placeholder" aria-hidden="true">
@@ -609,21 +679,35 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     </span>
   );
 
-  return (
+  return own.wrap(
     <div
       ref={wrapRef}
-      className={selectClasses({ size, open: showMenu, disabled, multi: multiple, chip, className })}
+      className={selectClasses({
+        size,
+        open: showMenu,
+        disabled,
+        readOnly,
+        multi: multiple,
+        chip,
+        className
+      })}
       style={style}
       onMouseDown={handleWrapMouseDown}
     >
       {chip && icon}
-      {chip && label && (
+      {chip && chipLabel && (
         <span className="kapisel__chiplabel" aria-hidden="true">
-          {label}:
+          {chipLabel}:
         </span>
       )}
       <div className="kapisel__values">
+        {multiple && customValue !== null && (
+          <span className="kapisel__single" aria-hidden="true">
+            {customValue}
+          </span>
+        )}
         {multiple &&
+          customValue === null &&
           selected.map((opt) => (
             <span key={opt.value} className="kapisel__chip">
               <span className="kapisel__chip-label">{opt.label}</span>
@@ -634,6 +718,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
                 className="kapisel__chip-x"
                 aria-label={`${tx.remove} ${opt.label}`}
                 disabled={disabled}
+                hidden={readOnly || undefined}
                 onClick={() => removeValue(opt.value)}
               >
                 <X size={12} strokeWidth={2.6} aria-hidden="true" />
@@ -645,7 +730,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           <div className="kapisel__inputwrap">
             {!multiple && hasValue && !showQuery && (
               <span className="kapisel__single" aria-hidden="true">
-                {selected[0]?.label}
+                {customValue ?? selected[0]?.label}
               </span>
             )}
             {placeholderNode}
@@ -657,6 +742,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
               autoComplete="off"
               aria-autocomplete="list"
               disabled={disabled}
+              readOnly={readOnly || undefined}
               value={query}
               onChange={(event) => handleInputChange(event.target.value)}
               onKeyDown={handleKeyDown}
@@ -674,7 +760,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           >
             {!multiple && hasValue && (
               <span className="kapisel__single" aria-hidden="true">
-                {selected[0]?.label}
+                {customValue ?? selected[0]?.label}
               </span>
             )}
             {placeholderNode}
@@ -688,7 +774,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       </span>
 
       {busy && <span className="kapisel__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />}
-      {clearable && hasValue && !disabled && (
+      {clearable && hasValue && !disabled && !readOnly && (
         <button
           type="button"
           tabIndex={-1}
@@ -731,6 +817,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           active={active}
           values={currentValues}
           renderOption={renderOption}
+          query={query}
           virtual={virtual}
           onHover={setActiveIndex}
           onChoose={choose}

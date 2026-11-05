@@ -122,7 +122,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
       width: 110,
       align: "right",
       render: (t) => (
-        <KapiButton size="sm" variant="tonal-primary" onClick={() => ver(t)}>
+        <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => ver(t)}>
           Abrir
         </KapiButton>
       )
@@ -168,7 +168,7 @@ export const TramitesHomeView = ({ ctx }: { ctx: ScreenCtx }) => {
             onViewAll={() => go(TRAMITES_SECTIONS.listado)}
           />
           <KapiButton
-            variant="primary"
+            tone="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
             onClick={() => go(TRAMITES_SECTIONS.listado, NUEVO_PARAM)}
           >

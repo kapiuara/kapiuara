@@ -1,28 +1,41 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import {
+  buttonLookModifier,
+  resolveButtonLook,
+  type KapiButtonAppearance,
+  type KapiLegacyButtonVariant,
+  type KapiTone
+} from "../tone";
 
-export type KapiButtonVariant =
-  | "default"
-  | "primary"
-  | "danger"
-  | "success"
-  | "warning"
-  | "info"
-  | "tonal"
-  | "ghost"
-  | "outline-primary"
-  | "outline-success"
-  | "outline-warning"
-  | "outline-danger"
-  | "tonal-primary"
-  | "tonal-success"
-  | "tonal-warning"
-  | "tonal-danger";
+import "./KapiButton.css";
+
+export type { KapiButtonAppearance } from "../tone";
+
+/** Color de un botón: cualquier `KapiTone` (`neutral` es el botón por defecto, borde + card). */
+export type KapiButtonTone = KapiTone;
+
+/**
+ * @deprecated Valores combinados de color y forma (`primary`, `outline-danger`, `tonal-success`…):
+ * usar `tone` (`KapiButtonTone`) + `variant` (`KapiButtonAppearance`). Siguen andando hasta 1.0.
+ */
+export type KapiButtonVariant = KapiLegacyButtonVariant;
 
 export type KapiButtonSize = "sm" | "md" | "lg";
 
 export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  /** Estilo del botón. `default` es el neutro (borde + card). */
-  variant?: KapiButtonVariant;
+  /**
+   * Color del botón. `neutral` es el botón por defecto (borde + card). Sin `tone`, `neutral`, salvo
+   * `variant="tonal"`, que sin color es `primary`.
+   * @default "neutral"
+   */
+  tone?: KapiButtonTone | undefined;
+  /**
+   * Forma: `solid` (color pleno) · `outline` (borde de color) · `tonal` (fondo suave) · `ghost`
+   * (sin fondo). Los valores viejos que mezclan color y forma (`primary`, `outline-danger`,
+   * `tonal-success`…) siguen andando pero están deprecados: el color va en `tone`.
+   * @default "solid"
+   */
+  variant?: KapiButtonAppearance | KapiLegacyButtonVariant | undefined;
   /** Escala de control compartida con inputs y selects (sm / md / lg). */
   size?: KapiButtonSize;
   /** Botón cuadrado sólo de ícono (pasa `aria-label`). */
@@ -46,7 +59,8 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
 
 /** Clases de un botón. Pura y exportada: es lo que se testea (no el markup). */
 export const buttonClasses = ({
-  variant = "default",
+  tone,
+  variant,
   size = "md",
   iconOnly = false,
   bordered = false,
@@ -54,11 +68,12 @@ export const buttonClasses = ({
   className = ""
 }: Pick<
   KapiButtonProps,
-  "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"
-> = {}): string =>
-  [
+  "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"
+> = {}): string => {
+  const modifier = buttonLookModifier(resolveButtonLook(tone, variant));
+  return [
     "kapi-btn",
-    variant !== "default" && `kapi-btn--${variant}`,
+    modifier !== null && `kapi-btn--${modifier}`,
     size !== "md" && `kapi-btn--${size}`,
     iconOnly && "kapi-btn--iconbtn",
     bordered && "kapi-btn--bordered",
@@ -67,10 +82,12 @@ export const buttonClasses = ({
   ]
     .filter(Boolean)
     .join(" ");
+};
 
-/** Botón base: variantes de color, tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
+/** Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde. Acepta los atributos nativos de `<button>`. */
 export const KapiButton = ({
-  variant = "default",
+  tone,
+  variant,
   size = "md",
   iconOnly = false,
   bordered = false,
@@ -87,7 +104,7 @@ export const KapiButton = ({
     <button
       ref={ref}
       type={type}
-      className={buttonClasses({ variant, size, iconOnly, bordered, loading, className })}
+      className={buttonClasses({ tone, variant, size, iconOnly, bordered, loading, className })}
       {...rest}
       disabled={loading || disabled}
       {...(loading ? { "aria-busy": true } : {})}

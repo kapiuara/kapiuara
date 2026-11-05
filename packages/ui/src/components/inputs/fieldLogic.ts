@@ -15,7 +15,44 @@ export type KapiFieldContextValue = {
   invalid: boolean;
   /** El campo está esperando una validación asíncrona: ocupado, pero todavía no inválido. */
   busy: boolean;
+  /** El campo es de solo lectura: el control se enfoca y se copia, pero no se edita ni se abre. */
+  readOnly?: boolean | undefined;
 };
+
+/**
+ * Lo que un campo le pasa a su control. Única construcción del contexto: la usan `KapiField` y los
+ * controles que se envuelven solos (`useOwnField`), así los dos caminos no divergen.
+ */
+export const fieldContextValue = ({
+  controlId,
+  labelId,
+  helpId,
+  required,
+  status,
+  readOnly
+}: {
+  controlId: string;
+  labelId?: string | undefined;
+  helpId?: string | undefined;
+  required?: boolean | undefined;
+  status?: KapiFieldStatus | undefined;
+  readOnly?: boolean | undefined;
+}): KapiFieldContextValue => ({
+  controlId,
+  labelId,
+  helpId,
+  required: Boolean(required),
+  invalid: status === "err",
+  busy: status === "pending",
+  ...(readOnly ? { readOnly: true } : {})
+});
+
+/**
+ * Único lugar donde se resuelve el solo lectura de un control: la prop propia gana (también `false`);
+ * sin ella, lo decide el `KapiField` que lo envuelve.
+ */
+export const resolveReadOnly = (own: boolean | undefined, field: KapiFieldContextValue | null): boolean =>
+  own ?? field?.readOnly ?? false;
 
 /** Suma ids para `aria-describedby`/`aria-labelledby`: sin vacíos ni repetidos; `undefined` si no queda ninguno. */
 export const joinIds = (...ids: (string | undefined | null | false)[]): string | undefined => {

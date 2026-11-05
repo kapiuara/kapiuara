@@ -167,7 +167,7 @@ export const KapiWizard = ({
           </>
         )}
       </KapiButton>
-      <KapiButton variant="primary" onClick={advance} disabled={pending} aria-busy={pending || undefined}>
+      <KapiButton tone="primary" onClick={advance} disabled={pending} aria-busy={pending || undefined}>
         {pending ? (
           tx.validating
         ) : last ? (

@@ -6,10 +6,12 @@ import {
   kapiAlertDialog,
   kapiConfirm,
   kapiLoading,
+  useUnsavedGuard,
   type KapiSegmentedItem
 } from "@kapiuara/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@kapiuara/ui".
 import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
 import { KapiConfirm, type KapiConfirmTone } from "../../src/components/overlays/KapiConfirm";
 import { KapiLoading } from "../../src/components/overlays/KapiLoading";
 import { originFromRect } from "../../src/components/overlays/dialogUtils";
@@ -37,7 +39,7 @@ const Level = ({ n }: { n: number }) => {
       <p className="demo-doc">Nivel {panel.level + 1}. Cada panel nuevo empuja al anterior hacia atrás.</p>
       {n < 4 && (
         <KapiButton
-          variant="primary"
+          tone="primary"
           onClick={() =>
             panel.push({
               title: `Panel ${n + 1}`,
@@ -69,7 +71,7 @@ const StackButtons = () => {
   return (
     <div className="kapi-cluster">
       <KapiButton
-        variant="primary"
+        tone="primary"
         onClick={() =>
           stack.push({ title: "Panel 1", subtitle: "Stack imperativo", content: <Level n={1} /> })
         }
@@ -93,7 +95,7 @@ const StackButtons = () => {
       >
         Panel con guarda (ancho string)
       </KapiButton>
-      <KapiButton variant="tonal-danger" onClick={stack.closeAll} disabled={stack.size === 0}>
+      <KapiButton tone="danger" variant="tonal" onClick={stack.closeAll} disabled={stack.size === 0}>
         Cerrar todos ({stack.size})
       </KapiButton>
     </div>
@@ -130,7 +132,7 @@ const WidthDemo = () => {
           onChange={setWidthId}
           aria-label="Ancho del offcanvas"
         />
-        <KapiButton variant="primary" onClick={() => setOpen(true)}>
+        <KapiButton tone="primary" onClick={() => setOpen(true)}>
           Abrir con este ancho
         </KapiButton>
       </div>
@@ -141,7 +143,7 @@ const WidthDemo = () => {
         subtitle={`width = ${JSON.stringify(width)}`}
         width={width}
         footer={
-          <KapiButton variant="primary" onClick={() => setOpen(false)}>
+          <KapiButton tone="primary" onClick={() => setOpen(false)}>
             Cerrar
           </KapiButton>
         }
@@ -183,7 +185,7 @@ const SideDemo = () => {
           onChange={setSide}
           aria-label="Lado de apertura del offcanvas"
         />
-        <KapiButton variant="primary" onClick={() => setOpen(true)}>
+        <KapiButton tone="primary" onClick={() => setOpen(true)}>
           Abrir
         </KapiButton>
       </div>
@@ -195,7 +197,7 @@ const SideDemo = () => {
         side={side}
         height="50vh"
         footer={
-          <KapiButton variant="primary" onClick={() => setOpen(false)}>
+          <KapiButton tone="primary" onClick={() => setOpen(false)}>
             Cerrar
           </KapiButton>
         }
@@ -250,7 +252,7 @@ const DesgloseDemo = () => {
         vez, sin que uno tape al otro. Es la prop <code>companion</code> de <code>KapiOffcanvas</code>.
       </p>
       <div className="kapi-cluster">
-        <KapiButton variant="primary" onClick={() => setOpen(true)}>
+        <KapiButton tone="primary" onClick={() => setOpen(true)}>
           Nuevo movimiento
         </KapiButton>
       </div>
@@ -265,7 +267,7 @@ const DesgloseDemo = () => {
             <KapiButton onClick={() => setDesglose((d) => !d)}>
               {desglose ? "Ocultar desglose" : "Desglose"}
             </KapiButton>
-            <KapiButton variant="primary" onClick={cerrarTodo}>
+            <KapiButton tone="primary" onClick={cerrarTodo}>
               Registrar
             </KapiButton>
           </>
@@ -350,7 +352,7 @@ const ModalesDemo = () => {
             onChange={setChoice}
             aria-label="Tamaño del modal"
           />
-          <KapiButton variant="primary" onClick={() => setOpen(choice)}>
+          <KapiButton tone="primary" onClick={() => setOpen(choice)}>
             Abrir
           </KapiButton>
         </div>
@@ -363,7 +365,7 @@ const ModalesDemo = () => {
         </p>
         <div className="kapi-cluster" style={{ justifyContent: "space-between", maxWidth: 760 }}>
           {ORIGIN_BUTTONS.map((b) => (
-            <KapiButton key={b.id} variant="primary" onClick={openFrom}>
+            <KapiButton key={b.id} tone="primary" onClick={openFrom}>
               {b.label}
             </KapiButton>
           ))}
@@ -398,7 +400,7 @@ const ModalesDemo = () => {
           footer={
             <>
               <KapiButton onClick={close}>Cancelar</KapiButton>
-              <KapiButton variant="primary" onClick={close}>
+              <KapiButton tone="primary" onClick={close}>
                 Guardar
               </KapiButton>
             </>
@@ -419,7 +421,7 @@ const ModalesDemo = () => {
         title="Filtros"
         subtitle="Drawer lateral"
         footer={
-          <KapiButton variant="primary" onClick={close}>
+          <KapiButton tone="primary" onClick={close}>
             Aplicar
           </KapiButton>
         }
@@ -435,7 +437,7 @@ const ModalesDemo = () => {
           style={{ transformOrigin: origin }}
           onClose={() => setOrigin(null)}
           footer={
-            <KapiButton variant="primary" onClick={() => setOrigin(null)}>
+            <KapiButton tone="primary" onClick={() => setOrigin(null)}>
               Listo
             </KapiButton>
           }
@@ -446,6 +448,57 @@ const ModalesDemo = () => {
         </KapiModal>
       )}
     </>
+  );
+};
+
+/* --------------------------- modal bloqueante --------------------------- */
+
+/**
+ * Formulario que no se cierra sin querer: `dismissible={false}` apaga Escape, el click afuera y la X.
+ * Solo salen Cancelar (con aviso si hay cambios) y Guardar.
+ */
+const BlockingModalDemo = () => {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const guard = useUnsavedGuard(name !== "");
+  const finish = () => {
+    setName("");
+    setOpen(false);
+  };
+  const cancel = async () => {
+    if (await guard.confirmLeave()) finish();
+  };
+  return (
+    <DemoCard title="Modales · bloqueante (solo cierran sus botones)">
+      <p className="demo-doc">
+        Con <code>dismissible=&#123;false&#125;</code> ni Escape ni el click afuera cierran, y no hay X.
+        Escribe algo y prueba Cancelar: <code>useUnsavedGuard().confirmLeave()</code> pide confirmación.
+      </p>
+      <KapiButton onClick={() => setOpen(true)}>Nueva inscripción</KapiButton>
+      <KapiModal
+        open={open}
+        title="Nueva inscripción"
+        size="sm"
+        dismissible={false}
+        onClose={() => void cancel()}
+        footer={
+          <>
+            <KapiButton onClick={() => void cancel()}>Cancelar</KapiButton>
+            <KapiButton tone="primary" onClick={finish}>
+              Guardar
+            </KapiButton>
+          </>
+        }
+      >
+        <KapiInput
+          aria-label="Nombre"
+          placeholder="Nombre"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </KapiModal>
+      <KapiConfirm {...guard.dialogProps} />
+    </DemoCard>
   );
 };
 
@@ -522,15 +575,15 @@ const ImperativeDemo = () => {
         acción y, si falla, deja el error adentro para reintentar.
       </p>
       <div className="kapi-cluster">
-        <KapiButton variant="tonal-danger" onClick={askDelete}>
+        <KapiButton tone="danger" variant="tonal" onClick={askDelete}>
           kapiConfirm
         </KapiButton>
         <KapiButton onClick={notify}>kapiAlertDialog (danger)</KapiButton>
-        <KapiButton variant="primary" onClick={save}>
+        <KapiButton tone="primary" onClick={save}>
           kapiLoading.run (1,5 s)
         </KapiButton>
         <KapiButton onClick={queue}>Dos en cola</KapiButton>
-        <KapiButton variant="tonal-primary" onClick={askSend}>
+        <KapiButton tone="primary" variant="tonal" onClick={askSend}>
           onConfirm async (question)
         </KapiButton>
         <KapiBadge>{last}</KapiBadge>
@@ -591,7 +644,7 @@ export const DialogsDemo = () => {
         subtitle="Panel simple"
         width={400}
         footer={
-          <KapiButton variant="primary" onClick={() => setSimpleOpen(false)}>
+          <KapiButton tone="primary" onClick={() => setSimpleOpen(false)}>
             Aplicar
           </KapiButton>
         }
@@ -608,7 +661,7 @@ export const DialogsDemo = () => {
         pushOffset={20}
       >
         <p className="demo-doc">{LOREM}</p>
-        <KapiButton variant="primary" onClick={() => setDeclChildOpen(true)}>
+        <KapiButton tone="primary" onClick={() => setDeclChildOpen(true)}>
           Abrir hijo
         </KapiButton>
         <KapiOffcanvas open={declChildOpen} onClose={() => setDeclChildOpen(false)} title="Hijo" width={440}>
@@ -630,7 +683,12 @@ export const DialogsDemo = () => {
         </>
       )}
 
-      {tab === "modales" && <ModalesDemo />}
+      {tab === "modales" && (
+        <>
+          <ModalesDemo />
+          <BlockingModalDemo />
+        </>
+      )}
 
       {tab === "confirmacion" && (
         <>
@@ -639,9 +697,8 @@ export const DialogsDemo = () => {
               {CONFIRMS.map((v) => (
                 <KapiButton
                   key={v}
-                  variant={
-                    v === "danger" ? "tonal-danger" : v === "warning" ? "tonal-warning" : "tonal-success"
-                  }
+                  tone={v === "danger" ? "danger" : v === "warning" ? "warning" : "success"}
+                  variant="tonal"
                   onClick={() => setConfirm(v)}
                 >
                   {v}

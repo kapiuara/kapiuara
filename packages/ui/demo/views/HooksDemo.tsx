@@ -59,10 +59,10 @@ export const HooksDemo = () => {
           <KapiButton size="sm" onClick={toggle}>
             Cambiar a {theme === "dark" ? "claro" : "oscuro"}
           </KapiButton>
-          <KapiButton size="sm" variant="tonal-primary" onClick={() => setFont("roboto")}>
+          <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => setFont("roboto")}>
             Roboto
           </KapiButton>
-          <KapiButton size="sm" variant="tonal-primary" onClick={() => setFont("system")}>
+          <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => setFont("system")}>
             System
           </KapiButton>
         </div>
@@ -83,7 +83,7 @@ export const HooksDemo = () => {
           navegación global del demo y no pasa por el guard, así que ese no te detiene.
         </p>
         <div className="kapi-cluster">
-          <KapiButton size="sm" variant={dirty ? "warning" : "default"} onClick={() => setDirty((d) => !d)}>
+          <KapiButton size="sm" tone={dirty ? "warning" : "neutral"} onClick={() => setDirty((d) => !d)}>
             {dirty ? "Hay cambios sin guardar" : "Marcar cambios sin guardar"}
           </KapiButton>
         </div>
@@ -92,7 +92,8 @@ export const HooksDemo = () => {
             <KapiButton
               key={s.id}
               size="sm"
-              variant={s.id === section ? "primary" : "ghost"}
+              tone={s.id === section ? "primary" : "neutral"}
+              variant={s.id === section ? "solid" : "ghost"}
               aria-current={s.id === section ? "page" : undefined}
               onClick={() => goTo(s.id)}
             >

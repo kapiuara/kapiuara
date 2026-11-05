@@ -132,4 +132,23 @@ describe("KapiSegmented (DOM)", () => {
     const { container } = renderKapi(<Owner />);
     expect(await axe(container)).toHaveNoViolations();
   });
+
+  it("con `disabled` el input oculto no se envía en el formulario (como un campo nativo)", () => {
+    const { container } = renderKapi(
+      <form>
+        <KapiSegmented name="estado" items={items} defaultValue="activos" disabled aria-label="Estado" />
+      </form>
+    );
+    const form = container.querySelector("form")!;
+    expect(new FormData(form).has("estado")).toBe(false);
+  });
+
+  it("habilitado, el input oculto envía el `id` elegido (comportamiento previo)", () => {
+    const { container } = renderKapi(
+      <form>
+        <KapiSegmented name="estado" items={items} defaultValue="activos" aria-label="Estado" />
+      </form>
+    );
+    expect(new FormData(container.querySelector("form")!).get("estado")).toBe("activos");
+  });
 });

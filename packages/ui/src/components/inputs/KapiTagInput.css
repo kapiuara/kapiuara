@@ -50,6 +50,10 @@
     color: var(--kapi-muted);
     cursor: not-allowed;
   }
+  /* Solo lectura: las etiquetas se ven y se copian, pero no se quitan ni se agregan. */
+  .kapi-taginput--readonly .kapi-taginput__box {
+    background: var(--kapi-soft);
+  }
   /* La lista no agrega caja propia: sus chips fluyen junto al input. */
   .kapi-taginput__tags {
     display: contents;

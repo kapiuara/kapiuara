@@ -145,4 +145,12 @@
   .kapi-dp__row {
     display: contents;
   }
+
+  /* Solo lectura (DatePicker y DateRangePicker): se enfoca y se copia, pero no abre el calendario. */
+  .kapi-dp--readonly .kapi-dp__input {
+    background: var(--kapi-soft);
+  }
+  .kapi-dp--readonly .kapi-dp__toggle {
+    visibility: hidden;
+  }
 }

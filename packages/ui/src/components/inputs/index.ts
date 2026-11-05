@@ -1,7 +1,13 @@
 // Inputs · botones, campos, selects, fechas, upload, segmentados, checks…
 // (`checkControl` es un helper interno y no se exporta.)
 export { KapiButton, buttonClasses } from "./KapiButton";
-export type { KapiButtonProps, KapiButtonSize, KapiButtonVariant } from "./KapiButton";
+export type {
+  KapiButtonAppearance,
+  KapiButtonProps,
+  KapiButtonSize,
+  KapiButtonTone,
+  KapiButtonVariant
+} from "./KapiButton";
 export { KapiIconButton, iconButtonClasses } from "./KapiIconButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";
 export { KapiInput, inputClasses, DEFAULT_INPUT_LABELS } from "./KapiInput";
@@ -31,7 +37,7 @@ export {
 export { KapiCheckCard, checkCardClasses } from "./KapiCheckCard";
 export type { KapiCheckCardProps } from "./KapiCheckCard";
 export { KapiSelect, selectClasses, DEFAULT_SELECT_LABELS } from "./KapiSelect";
-export type { KapiSelectLabels } from "./KapiSelect";
+export type { KapiSelectLabels, KapiSelectRenderContext } from "./KapiSelect";
 export type {
   KapiSelectProps,
   KapiSelectBaseProps,
@@ -53,7 +59,13 @@ export {
   localizedCalendarLabels,
   monthTitle
 } from "./datePickerLogic";
-export type { KapiCalendarLabels, KapiCalendarNames, KapiDatePart, KapiDatePattern } from "./datePickerLogic";
+export type {
+  KapiCalendarLabels,
+  KapiCalendarNames,
+  KapiDatePart,
+  KapiDatePattern,
+  KapiDatePickerVariant
+} from "./datePickerLogic";
 export type { KapiCalendarProps } from "./KapiCalendar";
 export type { KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
 export { KapiDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./KapiDateRangePicker";
@@ -85,6 +97,7 @@ export type {
   KapiSegmentedTone,
   KapiSegmentedItem,
   KapiSegmentedProps,
+  KapiSegmentedSize,
   KapiSegmentedVariant
 } from "./KapiSegmented";
 export { KapiTextarea, textareaClasses } from "./KapiTextarea";

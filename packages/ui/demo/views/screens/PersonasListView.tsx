@@ -174,7 +174,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 70,
         align: "right",
         render: (p) => (
-          <KapiButton size="sm" variant="tonal-primary" onClick={() => ver(p)}>
+          <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => ver(p)}>
             Ver
           </KapiButton>
         )
@@ -193,7 +193,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
     { sep: true },
     {
       label: "Suspender",
-      danger: true,
+      tone: "danger",
       onClick: () => kapiToast.warning(`${p.nombre} suspendido (demo)`)
     }
   ];
@@ -210,7 +210,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         <div className="scr__actions">
           <div className="scr__railtoggle">{ctx.demoChrome}</div>
           <KapiButton
-            variant="primary"
+            tone="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
             onClick={() => kapiToast.success("Nueva persona (demo)")}
           >
@@ -243,7 +243,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           value={sede}
           options={SEDES}
           onChange={(v) => v !== null && filtro(setSede)(v)}
-          label="Sede"
+          chipLabel="Sede"
           icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <KapiSelect
@@ -251,7 +251,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           value={especialidad}
           options={ESPECIALIDADES}
           onChange={(v) => v !== null && filtro(setEspecialidad)(v)}
-          label="Especialidad"
+          chipLabel="Especialidad"
           icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <div className="scr__select">

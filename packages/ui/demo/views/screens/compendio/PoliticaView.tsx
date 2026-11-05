@@ -97,7 +97,7 @@ const CitarModal = ({ política, open, onClose }: CitarProps) => {
             <Mail size={14} strokeWidth={2} aria-hidden="true" />
             Compartir por correo
           </a>
-          <KapiButton variant="primary" onClick={onClose}>
+          <KapiButton tone="primary" onClick={onClose}>
             Cerrar
           </KapiButton>
         </>
@@ -141,7 +141,7 @@ const Panel = ({ política, ctx }: { política: Política; ctx: ScreenCtx }) => 
 
       <KapiGrid cols={2} gap={8}>
         <KapiButton
-          variant="primary"
+          tone="primary"
           className="dg-panel__wide"
           icon={<Download size={15} strokeWidth={2} />}
           onClick={() => avisoDemo(`el PDF de ${citaCorta(política)}`)}

@@ -39,7 +39,7 @@ export const InicioView = ({ ctx }: { ctx: ScreenCtx }) => {
           value={texto}
           onChange={(e) => setTexto(e.target.value)}
           suffix={
-            <KapiButton type="submit" variant="primary">
+            <KapiButton type="submit" tone="primary">
               Buscar
             </KapiButton>
           }

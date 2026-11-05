@@ -145,3 +145,43 @@ export const createScrollLock = ({ getTarget, measure }: ScrollLockDeps) => {
 
   return { acquire, getCount: () => count };
 };
+
+/* ------------------------------ vías de cierre ----------------------------- */
+
+export type DismissInput = {
+  /** Atajo: `false` apaga Escape, fondo y X salvo que cada uno venga explícito. Default true. */
+  dismissible?: boolean | undefined;
+  closeOnEscape?: boolean | undefined;
+  closeOnBackdrop?: boolean | undefined;
+  closeButton?: boolean | undefined;
+};
+
+export type DismissResolved = { closeOnEscape: boolean; closeOnBackdrop: boolean; closeButton: boolean };
+
+/**
+ * Vías de cierre de un diálogo (Modal, SplitModal, Offcanvas, CanvasForm). Cada prop explícita gana;
+ * la que falta toma el valor de `dismissible` (default true).
+ */
+export const resolveDismiss = ({
+  dismissible = true,
+  closeOnEscape,
+  closeOnBackdrop,
+  closeButton
+}: DismissInput): DismissResolved => ({
+  closeOnEscape: closeOnEscape ?? dismissible,
+  closeOnBackdrop: closeOnBackdrop ?? dismissible,
+  closeButton: closeButton ?? dismissible
+});
+
+/** Selector de lo que un usuario puede accionar dentro de un diálogo bloqueante. */
+const ACTIONABLE = "button:not([disabled]), a[href], [role='button'], input[type='submit']";
+
+/**
+ * Aviso de desarrollo: un diálogo sin X ni Escape tiene que traer al menos un control propio para
+ * salir; si no, el usuario queda atrapado. `false` = no hay de qué avisar.
+ */
+export const isTrappedDialog = (resolved: DismissResolved, root: ParentNode | null): boolean =>
+  !resolved.closeButton &&
+  !resolved.closeOnEscape &&
+  root !== null &&
+  root.querySelector(ACTIONABLE) === null;

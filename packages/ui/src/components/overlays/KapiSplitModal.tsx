@@ -1,7 +1,7 @@
 import { useId, useRef, type CSSProperties, type ReactElement, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { dialogNameProps, modalClasses } from "./dialogUtils";
+import { dialogNameProps, modalClasses, resolveDismiss } from "./dialogUtils";
 import type { KapiModalProps } from "./KapiModal";
 import {
   resolveAsideWidth,
@@ -9,7 +9,7 @@ import {
   splitModalClasses,
   type KapiSplitModalSide
 } from "./splitModalLayout";
-import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import "./KapiModal.css";
 import "./KapiSplitModal.css";
@@ -26,7 +26,10 @@ export type KapiSplitModalAside = {
   side?: KapiSplitModalSide;
   /** Aside width (number → px, string → any CSS length). Default 380. */
   width?: number | string;
-  /** X on the aside header: closes just the aside (the parent flips `open`). */
+  /**
+   * X on the aside header: closes just the aside (the parent flips `open`). `closeButton` and
+   * `dismissible` of the modal do not hide it: closing the aside never closes the modal.
+   */
   onClose?: () => void;
   closeLabel?: string;
 };
@@ -80,8 +83,10 @@ const SplitModalDialog = ({
   style,
   id,
   ref: cardRef,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
+  closeOnBackdrop: closeOnBackdropProp,
+  closeOnEscape: closeOnEscapeProp,
+  closeButton: closeButtonProp,
+  dismissible,
   closeLabel: closeLabelProp,
   labels,
   "aria-label": ariaLabel,
@@ -94,8 +99,16 @@ const SplitModalDialog = ({
   const onClose = closing ? noop : onCloseProp;
   const titleId = useId();
   const asideTitleId = useId();
+  const dismiss = resolveDismiss({
+    dismissible,
+    closeOnEscape: closeOnEscapeProp,
+    closeOnBackdrop: closeOnBackdropProp,
+    closeButton: closeButtonProp
+  });
+  const { closeOnEscape, closeOnBackdrop, closeButton } = dismiss;
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
   const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+  useTrappedDialogWarning("KapiSplitModal", dismiss, ref);
   const tx = useLabels("splitModal", DEFAULT_SPLIT_MODAL_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
   const root = usePortalRoot();
@@ -107,14 +120,16 @@ const SplitModalDialog = ({
   const main = (
     <div key="main" ref={cardRef} id={id} className={modalClasses(size, className)} style={style}>
       {hideHeader ? (
-        <button
-          type="button"
-          className="kapi-modal__x kapi-modal__x--float"
-          onClick={onClose}
-          aria-label={closeLabel}
-        >
-          <X size={17} strokeWidth={2.2} />
-        </button>
+        closeButton && (
+          <button
+            type="button"
+            className="kapi-modal__x kapi-modal__x--float"
+            onClick={onClose}
+            aria-label={closeLabel}
+          >
+            <X size={17} strokeWidth={2.2} />
+          </button>
+        )
       ) : (
         <div className="kapi-modal__head">
           <div>
@@ -123,9 +138,11 @@ const SplitModalDialog = ({
             </div>
             {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
           </div>
-          <button type="button" className="kapi-modal__x" onClick={onClose} aria-label={closeLabel}>
-            <X size={17} strokeWidth={2.2} />
-          </button>
+          {closeButton && (
+            <button type="button" className="kapi-modal__x" onClick={onClose} aria-label={closeLabel}>
+              <X size={17} strokeWidth={2.2} />
+            </button>
+          )}
         </div>
       )}
       <div className="kapi-modal__body">{children}</div>

@@ -82,7 +82,7 @@ export const RightPanelDemo = () => {
           maxWidth={460}
         >
           <div className="rpd__side">
-            <KapiButton variant="primary">Siguiente paso: firmar planilla</KapiButton>
+            <KapiButton tone="primary">Siguiente paso: firmar planilla</KapiButton>
             <div className="rpd__sign">
               <span>Firmas</span>
               <KapiBadge tone="warning" size="sm">

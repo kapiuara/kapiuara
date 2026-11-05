@@ -187,6 +187,15 @@
     outline: 2px solid var(--kapi-primary);
     outline-offset: 1px;
   }
+  /* Escala `sm` (mismos valores que `.kapi-seg--sm`) y pestaña deshabilitada. */
+  .kapi-tabs--sm .kapi-tab {
+    padding: 4px 10px;
+    font-size: var(--kapi-fs-sm);
+  }
+  .kapi-tabs .kapi-tab:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
   /* Contador de la pestaña: píldora neutra como KapiBadge sm; en la activa toma el primario. */
   .kapi-tabs__count {
     display: inline-flex;

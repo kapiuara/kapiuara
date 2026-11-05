@@ -71,6 +71,20 @@
   flex: 1;
   min-width: 0;
 }
+/* Ícono propio (`icon`): caja del tamaño del de lucide, con el color del tono como `currentColor`. */
+.kapi-alert__ico--custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  min-height: 19px;
+}
+/* X de un aviso descartable (`onClose`): pegada a la esquina, sin agrandar el alto del aviso. */
+.kapi-alert__close {
+  flex: none;
+  margin-block: -5px;
+  margin-inline-end: -7px;
+}
 
 .kapi-fab-main__ico {
   display: flex;
@@ -361,4 +375,23 @@
   .kapi-empty__action {
     margin-top: var(--kapi-space-6);
   }
+}
+
+/* Segunda línea del toast (forma objeto con `description`). */
+.kapi-toast__desc {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-ink-3);
+}
+/* Grupo `aria-live="assertive"` de los `danger`, arriba de la pila. Siempre montado (una live region
+   tiene que existir antes de su contenido); vacío, devuelve el `gap` de la pila para no dejar hueco. */
+.kapi-toasts__urgent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-5);
+}
+.kapi-toasts__urgent:empty {
+  margin-bottom: calc(var(--kapi-space-5) * -1);
 }

@@ -85,7 +85,7 @@ export const KapiUnsavedBar = ({
         </KapiButton>
         <KapiButton
           size="sm"
-          variant="primary"
+          tone="primary"
           onClick={onSave}
           disabled={saving}
           aria-busy={saving || undefined}

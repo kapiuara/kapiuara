@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { MoreVertical } from "lucide-react";
 import { KapiButton, KapiContextMenu, KapiMenuButton, useDragScroll, type KapiMenuItem } from "@kapiuara/ui";
 import { DemoPage } from "./DemoPage";
 
@@ -62,6 +63,13 @@ export const ContextMenuDemo = () => {
       </div>
       <KapiButton onClick={() => setMenu({ x: 240, y: 240 })}>Abrir menú (posición fija)</KapiButton>
       <KapiMenuButton label="Ítems ricos" items={richItems} />
+      <KapiMenuButton
+        icon={<MoreVertical size={18} />}
+        aria-label="Más acciones"
+        variant="ghost"
+        size="sm"
+        items={richItems}
+      />
       {menu && (
         <KapiContextMenu
           open
@@ -73,7 +81,7 @@ export const ContextMenuDemo = () => {
             { label: "Acción dos", onClick: () => {} },
             { label: "Deshabilitada (sin permiso)", disabled: true, onClick: () => {} },
             { sep: true },
-            { label: "Peligrosa", danger: true, onClick: () => {} }
+            { label: "Peligrosa", tone: "danger", onClick: () => {} }
           ]}
         />
       )}

@@ -18,7 +18,7 @@ export const OffcanvasResizeDemo = () => {
     >
       <DemoCard title="Drawer derecho resizable">
         <div className="kapi-cluster">
-          <KapiButton variant="primary" onClick={() => setOpen(true)}>
+          <KapiButton tone="primary" onClick={() => setOpen(true)}>
             Abrir panel
           </KapiButton>
         </div>
@@ -34,7 +34,7 @@ export const OffcanvasResizeDemo = () => {
         maxWidth={MAX}
         onResize={setWidth}
         footer={
-          <KapiButton variant="primary" onClick={() => setOpen(false)}>
+          <KapiButton tone="primary" onClick={() => setOpen(false)}>
             Cerrar
           </KapiButton>
         }

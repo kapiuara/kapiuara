@@ -1,11 +1,19 @@
-import { screen, waitFor } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiOffcanvas } from "./KapiOffcanvas";
 
-const Opener = ({ onClose, onExited }: { onClose?: () => void; onExited?: () => void }) => {
+const Opener = ({
+  onClose,
+  onExited,
+  closeButton
+}: {
+  onClose?: () => void;
+  onExited?: () => void;
+  closeButton?: boolean;
+}) => {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -20,6 +28,7 @@ const Opener = ({ onClose, onExited }: { onClose?: () => void; onExited?: () => 
           setOpen(false);
         }}
         onExited={onExited}
+        {...(closeButton === undefined ? {} : { closeButton })}
       >
         <input aria-label="Desde" />
       </KapiOffcanvas>
@@ -59,6 +68,42 @@ describe("KapiOffcanvas (DOM)", () => {
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(onClose).toHaveBeenCalledTimes(1);
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+  });
+
+  it("dismissible={false}: sin X, Escape y fondo no cierran; cierra el botón propio", async () => {
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiOffcanvas
+        open
+        title="Alta"
+        dismissible={false}
+        onClose={onClose}
+        footer={
+          <button type="button" onClick={onClose}>
+            Listo
+          </button>
+        }
+      >
+        <input aria-label="Nombre" />
+      </KapiOffcanvas>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Alta" });
+    await user.keyboard("{Escape}");
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Listo" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("closeButton={false} oculta sólo la X; Escape sigue cerrando", async () => {
+    const onClose = vi.fn();
+    const { user } = renderKapi(<Opener onClose={onClose} closeButton={false} />);
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("abierto no tiene violaciones de axe", async () => {

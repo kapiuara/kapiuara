@@ -53,7 +53,7 @@ const MORE_ACTIONS: KapiMenuItem[] = [
   {
     label: "Devolver para corregir",
     icon: <Undo2 size={16} />,
-    danger: true,
+    tone: "danger",
     onClick: act("Devolver para corregir")
   }
 ];
@@ -444,7 +444,7 @@ export const PlanillaDemo = () => {
         <aside className="planilla__side">
           <KapiCard title="Siguiente paso">
             <div className="kapi-stack">
-              <KapiButton variant="primary" onClick={() => kapiToast.info("Cerrar y firmar")}>
+              <KapiButton tone="primary" onClick={() => kapiToast.info("Cerrar y firmar")}>
                 Cerrar y firmar
               </KapiButton>
               <div className="planilla__actions">

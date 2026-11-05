@@ -1,6 +1,7 @@
 // Overlays · menús, modales, offcanvas, dropdown, tooltip, photo view, shape sheet…
 export { KapiContextMenu } from "./KapiContextMenu";
 export type { KapiMenuItem, KapiContextMenuProps } from "./KapiContextMenu";
+export type { KapiMenuItemTone } from "../tone";
 export { KapiMenuButton } from "./KapiMenuButton";
 export type { KapiMenuButtonProps } from "./KapiMenuButton";
 export { KapiDropdown } from "./KapiDropdown";

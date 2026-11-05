@@ -199,7 +199,7 @@ export const DataDemo = () => {
     { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.expediente}`) },
     { label: "Editar", icon: <Pencil size={15} /> },
     { sep: true },
-    { label: "Eliminar", icon: <Trash2 size={15} />, danger: true }
+    { label: "Eliminar", icon: <Trash2 size={15} />, tone: "danger" }
   ];
   const contextMenu: KapiMenuItem[] = [
     { label: "Exportar", onClick: () => setCopied("exportar") },
@@ -438,6 +438,19 @@ export const DataDemo = () => {
               setPage(1);
             }
           }}
+        />
+        <p className="demo-doc">
+          Modo cliente: <code>pagination</code> con <code>mode: "client"</code> recibe las {big.length} filas
+          y la tabla filtra, ordena y después corta la página. Un filtro nuevo vuelve a la página 1 y, si las
+          filas se achican, la página se acota sola.
+        </p>
+        <KapiTable
+          card
+          columns={sortable}
+          rows={big}
+          maxHeight={420}
+          filterable
+          pagination={{ mode: "client", defaultPageSize: 10, pageSizeOptions: [10, 25, 50] }}
         />
       </>
     ),

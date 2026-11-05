@@ -115,4 +115,140 @@ describe("toastStore", () => {
     vi.advanceTimersByTime(300);
     expect(s.getSnapshot()[0]?.leaving).toBe(true);
   });
+
+  it("duración null o Infinity: persistente hasta cerrarlo (Infinity ya no cierra al instante)", () => {
+    const s = createToastStore();
+    const a = s.push("info", "a", { duration: Infinity });
+    s.show({ title: "b", duration: null });
+    vi.advanceTimersByTime(10 * 60_000);
+    expect(s.getSnapshot().every((t) => !t.leaving)).toBe(true);
+    expect(s.getSnapshot().map((t) => t.duration)).toEqual([null, null]);
+    s.dismiss(a);
+    expect(s.getSnapshot().find((t) => t.id === a)?.leaving).toBe(true);
+  });
+
+  it("show: forma objeto con título, descripción y tono (info por defecto); devuelve el id", () => {
+    const s = createToastStore();
+    const id = s.show({ title: "Guardado", description: "Los cambios ya están en el legajo." });
+    const t = s.getSnapshot()[0]!;
+    expect(t).toMatchObject({
+      id,
+      tone: "info",
+      message: "Guardado",
+      description: "Los cambios ya están en el legajo.",
+      loading: false,
+      duration: TOAST_DEFAULT_DURATION
+    });
+    s.show({ tone: "error", title: "x" });
+    expect(s.getSnapshot()[0]).toMatchObject({ tone: "danger", variant: "error" });
+  });
+
+  it("show con un id existente lo actualiza en vez de apilar otro", () => {
+    const s = createToastStore();
+    s.show({ id: 42, title: "Guardando…", duration: null });
+    const id = s.show({ id: 42, tone: "success", title: "Guardado" });
+    expect(id).toBe(42);
+    expect(s.getSnapshot()).toHaveLength(1);
+    expect(s.getSnapshot()[0]).toMatchObject({ tone: "success", message: "Guardado" });
+    // Un id propio no choca con los automáticos.
+    expect(s.push("info", "otro")).toBeGreaterThan(42);
+  });
+
+  it("update cambia tono, título y descripción, y reinicia el timer si cambia la duración", () => {
+    const s = createToastStore();
+    const id = s.push("info", "Subiendo", 1000);
+    vi.advanceTimersByTime(900);
+    s.update(id, { tone: "warning", title: "Lento", description: "Sigue subiendo" });
+    expect(s.getSnapshot()[0]).toMatchObject({
+      tone: "warning",
+      variant: "warning",
+      message: "Lento",
+      description: "Sigue subiendo"
+    });
+    // Sin `duration` en el parche, el timer sigue su curso.
+    vi.advanceTimersByTime(100);
+    expect(s.getSnapshot()[0]?.leaving).toBe(true);
+
+    const b = s.push("info", "b", 1000);
+    vi.advanceTimersByTime(900);
+    s.update(b, { duration: 500 });
+    vi.advanceTimersByTime(499);
+    expect(s.getSnapshot().find((t) => t.id === b)?.leaving).toBe(false);
+    vi.advanceTimersByTime(1);
+    expect(s.getSnapshot().find((t) => t.id === b)?.leaving).toBe(true);
+  });
+
+  it("update a duración null lo vuelve persistente; sobre un id inexistente no hace nada", () => {
+    const s = createToastStore();
+    const id = s.push("info", "x", 1000);
+    s.update(id, { duration: null });
+    vi.advanceTimersByTime(60_000);
+    expect(s.getSnapshot()[0]?.leaving).toBe(false);
+    const l = vi.fn();
+    s.subscribe(l);
+    s.update(999, { title: "nada" });
+    expect(l).not.toHaveBeenCalled();
+  });
+
+  it("promise: toast de carga persistente que pasa a success con el valor", async () => {
+    const s = createToastStore();
+    let resolve!: (v: number) => void;
+    const p = new Promise<number>((r) => (resolve = r));
+    const out = s.promise(p, {
+      loading: "Guardando…",
+      success: (n) => ({ title: `Guardados ${n}`, description: "Listo" }),
+      error: "No se pudo"
+    });
+    expect(out).toBe(p);
+    expect(s.getSnapshot()[0]).toMatchObject({
+      tone: "info",
+      loading: true,
+      message: "Guardando…",
+      duration: null
+    });
+    vi.advanceTimersByTime(60_000);
+    expect(s.getSnapshot()[0]?.leaving).toBe(false);
+    resolve(3);
+    await p;
+    await Promise.resolve();
+    expect(s.getSnapshot()[0]).toMatchObject({
+      tone: "success",
+      loading: false,
+      message: "Guardados 3",
+      description: "Listo",
+      duration: TOAST_DEFAULT_DURATION
+    });
+    vi.advanceTimersByTime(TOAST_DEFAULT_DURATION);
+    expect(s.getSnapshot()[0]?.leaving).toBe(true);
+  });
+
+  it("promise: al rechazar pasa a danger con el mensaje del error", async () => {
+    const s = createToastStore();
+    const p = Promise.reject(new Error("timeout"));
+    const out = s.promise(p, {
+      loading: "Enviando…",
+      success: "Enviado",
+      error: (e) => `Falló: ${(e as Error).message}`
+    });
+    await expect(out).rejects.toThrow("timeout");
+    await Promise.resolve();
+    expect(s.getSnapshot()[0]).toMatchObject({ tone: "danger", loading: false, message: "Falló: timeout" });
+  });
+
+  it("pause congela los timers (conserva lo que faltaba) y resume los retoma; los nuevos también esperan", () => {
+    const s = createToastStore();
+    s.push("info", "a", 1000);
+    vi.advanceTimersByTime(600);
+    s.pause();
+    s.push("info", "b", 300);
+    vi.advanceTimersByTime(5000);
+    expect(s.getSnapshot().every((t) => !t.leaving)).toBe(true);
+    s.resume();
+    vi.advanceTimersByTime(299);
+    expect(s.getSnapshot().map((t) => t.leaving)).toEqual([false, false]);
+    vi.advanceTimersByTime(1);
+    expect(s.getSnapshot().map((t) => t.leaving)).toEqual([true, false]);
+    vi.advanceTimersByTime(100);
+    expect(s.getSnapshot().map((t) => t.leaving)).toEqual([true, true]);
+  });
 });

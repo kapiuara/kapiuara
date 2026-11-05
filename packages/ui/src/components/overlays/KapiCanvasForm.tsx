@@ -99,7 +99,7 @@ export const KapiCanvasForm = ({
       <KapiButton onClick={requestClose} disabled={submitting}>
         {cancelLabel ?? tx.cancel}
       </KapiButton>
-      <KapiButton variant="primary" type="submit" form={id} loading={submitting} disabled={submitDisabled}>
+      <KapiButton tone="primary" type="submit" form={id} loading={submitting} disabled={submitDisabled}>
         {submitLabel ?? tx.submit}
       </KapiButton>
     </>

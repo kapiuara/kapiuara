@@ -39,11 +39,12 @@ export const CanvasFormDemo = () => {
           toast. También se envía con Enter desde un campo.
         </p>
         <div className="kapi-cluster">
-          <KapiButton variant="primary" onClick={() => setOpen(true)}>
+          <KapiButton tone="primary" onClick={() => setOpen(true)}>
             Nueva persona
           </KapiButton>
           <KapiButton
-            variant={failNext ? "tonal-danger" : "default"}
+            tone={failNext ? "danger" : "neutral"}
+            variant={failNext ? "tonal" : "solid"}
             onClick={() => setFailNext((f) => !f)}
             aria-pressed={failNext}
           >

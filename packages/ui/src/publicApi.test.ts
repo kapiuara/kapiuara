@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (125)
+  // Componentes, contextos y constantes con prefijo Kapi (126)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -114,6 +114,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiProgress",
   "KapiRadio",
   "KapiRail",
+  "KapiRailAccount",
   "KapiRating",
   "KapiScrollArea",
   "KapiSearchChip",
@@ -182,8 +183,9 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (67)
+  // Textos y valores por defecto (68)
   "DEFAULT_ACCOUNT_MENU_LABELS",
+  "DEFAULT_ALERT_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
   "DEFAULT_BULK_BAR_LABELS",
@@ -556,7 +558,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (425)
+  // Tipos y componentes con prefijo Kapi (440)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -569,6 +571,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAlertDialogOptions",
   "KapiAlertDialogTone",
   "KapiAlertDialogVariant",
+  "KapiAlertLabels",
   "KapiAlertOptions",
   "KapiAlertProps",
   "KapiAlertRole",
@@ -608,8 +611,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBreadcrumbProps",
   "KapiBulkBarLabels",
   "KapiBulkBarProps",
+  "KapiButtonAppearance",
   "KapiButtonProps",
   "KapiButtonSize",
+  "KapiButtonTone",
   "KapiButtonVariant",
   "KapiCalendarLabels",
   "KapiCalendarNames",
@@ -691,6 +696,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiDatePattern",
   "KapiDatePickerMode",
   "KapiDatePickerProps",
+  "KapiDatePickerVariant",
   "KapiDateRange",
   "KapiDateRangePickerLabels",
   "KapiDateRangePickerProps",
@@ -773,6 +779,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiMasonryProps",
   "KapiMenuButtonProps",
   "KapiMenuItem",
+  "KapiMenuItemTone",
   "KapiMessageBubbleLabels",
   "KapiMessageBubbleProps",
   "KapiModalLabels",
@@ -830,6 +837,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiProgressTone",
   "KapiRadioProps",
   "KapiRafThrottled",
+  "KapiRailAccountProps",
   "KapiRailEntry",
   "KapiRailItem",
   "KapiRailLabels",
@@ -857,6 +865,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSegmentedTone",
   "KapiSegmentedItem",
   "KapiSegmentedProps",
+  "KapiSegmentedSize",
   "KapiSegmentedVariant",
   "KapiSelectBaseProps",
   "KapiSelectEntry",
@@ -865,6 +874,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSelectMultiProps",
   "KapiSelectOption",
   "KapiSelectProps",
+  "KapiSelectRenderContext",
   "KapiSelectSingleProps",
   "KapiSelectSize",
   "KapiSelectVariant",
@@ -902,6 +912,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTabPanelProps",
   "KapiTableCellValue",
   "KapiTableColumn",
+  "KapiTableClientPagination",
   "KapiTableKey",
   "KapiTableKeyField",
   "KapiTableColumnVisibility",
@@ -912,6 +923,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableFilterProps",
   "KapiTableFilterState",
   "KapiTableLabels",
+  "KapiTablePagination",
   "KapiTableProps",
   "KapiTableRowAttributes",
   "KapiTableRowHooks",
@@ -921,6 +933,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableSortState",
   "KapiTableSortValue",
   "KapiTabsProps",
+  "KapiTabsSize",
   "KapiTagClassesInput",
   "KapiTagInputLabels",
   "KapiTagInputProps",
@@ -949,10 +962,14 @@ const PUBLIC_TYPE_NAMES = [
   "KapiToastContainerProps",
   "KapiToastItem",
   "KapiToastLabels",
+  "KapiToastMessage",
   "KapiToastOptions",
+  "KapiToastPromiseMessages",
+  "KapiToastShowOptions",
   "KapiToastStore",
   "KapiToastStoreOptions",
   "KapiToastTone",
+  "KapiToastUpdate",
   "KapiToastVariant",
   "KapiTooltipProps",
   "KapiTooltipSide",

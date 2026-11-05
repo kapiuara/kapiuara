@@ -21,7 +21,7 @@ export const ConfigDemo = () => {
       <DemoCard title="Tema">
         <div className="kapi-cluster">
           <KapiButton
-            variant={preference === "light" ? "primary" : "default"}
+            tone={preference === "light" ? "primary" : "neutral"}
             aria-pressed={preference === "light"}
             icon={<Sun size={16} strokeWidth={2} />}
             onClick={() => setPreference("light")}
@@ -29,7 +29,7 @@ export const ConfigDemo = () => {
             Claro
           </KapiButton>
           <KapiButton
-            variant={preference === "dark" ? "primary" : "default"}
+            tone={preference === "dark" ? "primary" : "neutral"}
             aria-pressed={preference === "dark"}
             icon={<Moon size={16} strokeWidth={2} />}
             onClick={() => setPreference("dark")}
@@ -37,7 +37,7 @@ export const ConfigDemo = () => {
             Oscuro
           </KapiButton>
           <KapiButton
-            variant={preference === "system" ? "primary" : "default"}
+            tone={preference === "system" ? "primary" : "neutral"}
             aria-pressed={preference === "system"}
             icon={<Monitor size={16} strokeWidth={2} />}
             onClick={() => setPreference("system")}
@@ -100,14 +100,14 @@ export const ConfigDemo = () => {
       <DemoCard title="Movimiento">
         <div className="kapi-cluster">
           <KapiButton
-            variant={motion === "auto" ? "primary" : "default"}
+            tone={motion === "auto" ? "primary" : "neutral"}
             icon={<Zap size={16} strokeWidth={2} />}
             onClick={() => setMotion("auto")}
           >
             Automático
           </KapiButton>
           <KapiButton
-            variant={motion === "reduced" ? "primary" : "default"}
+            tone={motion === "reduced" ? "primary" : "neutral"}
             icon={<ZapOff size={16} strokeWidth={2} />}
             onClick={() => setMotion("reduced")}
           >

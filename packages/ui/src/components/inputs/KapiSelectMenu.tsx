@@ -9,6 +9,7 @@ import {
   type KapiSelectOption
 } from "./selectLogic";
 import { useVirtualList } from "../../hooks/useVirtualList";
+import type { KapiSelectRenderContext } from "./KapiSelect";
 
 /** Alto estimado de una fila del menú virtual (opción de una línea), en px; después se mide. */
 const VIRTUAL_ROW_ESTIMATE = 38;
@@ -39,10 +40,12 @@ export type KapiSelectMenuProps<T> = {
   loading: boolean;
   /** Sin filas que mostrar (la lista queda `hidden`). */
   empty: boolean;
-  message: string | null;
+  message: ReactNode;
   active: number;
   values: readonly string[];
-  renderOption: ((opt: KapiSelectOption<T>) => ReactNode) | undefined;
+  renderOption: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  /** Texto buscado, para el contexto de `renderOption`. */
+  query: string;
   /** Sólo dibuja las filas a la vista (ver `KapiSelect` `virtual`). */
   virtual: boolean;
   onHover: (index: number) => void;
@@ -69,6 +72,7 @@ export const KapiSelectMenu = <T,>({
   active,
   values,
   renderOption,
+  query,
   virtual,
   onHover,
   onChoose
@@ -127,7 +131,14 @@ export const KapiSelectMenu = <T,>({
         onClick={(event) => onChoose(option, event.shiftKey)}
       >
         <span className="kapisel__opt-body">
-          {renderOption && option !== createRow ? renderOption(option) : option.label}
+          {renderOption && option !== createRow
+            ? renderOption(option, {
+                selected: isSelected,
+                active: isActive,
+                disabled: option.disabled === true,
+                query
+              })
+            : option.label}
         </span>
         {isSelected && <Check className="kapisel__check" size={15} strokeWidth={2.4} aria-hidden="true" />}
       </li>
@@ -221,7 +232,7 @@ export const KapiSelectMenu = <T,>({
           )}
         {!flatRows && createRow && renderItem({ option: createRow, index: createIndex })}
       </ul>
-      {message && (
+      {message != null && message !== false && message !== "" && (
         <div className="kapisel__status" role="status" aria-live="polite">
           {message}
         </div>

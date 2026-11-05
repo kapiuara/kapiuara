@@ -58,6 +58,13 @@ const CARRERAS_RICAS: KapiSelectOption<EspecialidadData>[] = [
   { value: "admin", label: "Lic. en Administración", data: { sub: "Plan 2021 · Salto · Activo" } },
   { value: "sist", label: "Tec. de Sistemas", data: { sub: "Plan 2020 · Montevideo · Finalizado" } }
 ];
+/** Disparador cerrado del select rico (`renderValue`): el mismo ícono que las opciones + el nombre. */
+const renderEspecialidadValue = (selected: readonly KapiSelectOption<EspecialidadData>[]) => (
+  <span className="kapi-optrich__value">
+    <GraduationCap size={15} strokeWidth={1.9} aria-hidden="true" />
+    {selected[0]?.label}
+  </span>
+);
 const renderEspecialidad = (o: KapiSelectOption<EspecialidadData>) => (
   <div className="kapi-optrich">
     <span className="kapi-optrich__ico">
@@ -434,6 +441,7 @@ export const InputsDemo = () => {
                 value={rica}
                 onChange={setRica}
                 renderOption={renderEspecialidad}
+                renderValue={renderEspecialidadValue}
                 searchable={false}
               />
             </KapiField>
@@ -523,21 +531,23 @@ export const InputsDemo = () => {
             <div className="kapi-gal__row">
               <KapiSelect
                 variant="chip"
-                label="Agrupado"
+                chipLabel="Agrupado"
                 icon={<LayoutGrid size={14} strokeWidth={2.2} />}
                 value={agrupado}
                 options={AGRUPADOS}
                 onChange={(v) => v !== null && setAgrupado(v)}
               />
               <KapiDatePicker
-                label="Fecha"
+                variant="chip"
+                chipLabel="Fecha"
                 icon={<CalendarDays size={14} strokeWidth={2.2} />}
                 aria-label="Fecha del filtro"
                 value={fecha}
                 onChange={setFecha}
               />
               <KapiDateRangePicker
-                label="Período"
+                variant="chip"
+                chipLabel="Período"
                 icon={<CalendarRange size={14} strokeWidth={2.2} />}
                 aria-label="Período del filtro"
                 value={rango}
