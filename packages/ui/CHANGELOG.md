@@ -2,6 +2,20 @@
 
 ## No publicado
 
+### Virtualización de alto variable, también en Select y Tree
+
+- Agregado: `KapiTable` acepta `rowHeight="auto"` con `virtual`: cada fila se mide al dibujarse (alto variable),
+  con `estimatedRowHeight` (46 por defecto) para las que todavía no se midieron. En ese modo entran las filas
+  expandibles (`renderSubComponent`). `virtual` con `rowHeight` numérico (o sin él) sigue igual: alto fijo.
+- Agregado: `virtual` en `KapiSelect`: el menú dibuja solo las opciones a la vista. Teclado, typeahead, grupos,
+  múltiple con Shift, búsqueda, async y "Crear …" funcionan igual; cada opción lleva `aria-setsize`/`aria-posinset`.
+  Es opcional (no se activa por cantidad de opciones) para no cambiar el DOM de quien ya lo usa.
+- Agregado: `virtual` y `maxHeight` (400 por defecto) en `KapiTree`: los nodos visibles se dibujan como lista
+  plana con `aria-level`/`aria-setsize`/`aria-posinset` y el árbol scrollea; Home/End, flechas y type-ahead llevan
+  el foco a un nodo no dibujado.
+- Interno: un solo motor de virtualización (`virtualListLogic` + `useVirtualList`) para los tres; el cálculo de alto
+  fijo de la tabla (`computeVisibleRange`) ahora delega en él con el mismo resultado.
+
 ### Deprecado: `clampMenuPosition`
 
 - `clampMenuPosition` queda `@deprecated` con el mismo resultado hasta 1.0: es un wrapper del motor de

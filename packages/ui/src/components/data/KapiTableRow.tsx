@@ -41,6 +41,8 @@ type TableRowProps<T, Id> = {
   selectable: boolean;
   expandable: boolean;
   rowHeight: number | undefined;
+  /** Tabla virtual de alto variable: índice que se mide (`data-vindex` en la fila y su subfila). */
+  virtualIndex?: number | undefined;
   columns: ReadonlyArray<KapiTableColumn<T>>;
   layout: StickyLayout;
   widths: KapiTableColumnWidths;
@@ -74,6 +76,7 @@ function TableRowImpl<T, Id>({
   selectable,
   expandable,
   rowHeight,
+  virtualIndex,
   columns,
   layout,
   widths,
@@ -123,7 +126,7 @@ function TableRowImpl<T, Id>({
   });
   return (
     <>
-      <tr {...rowProps}>
+      <tr {...rowProps} data-vindex={virtualIndex}>
         {selectable && (
           <td className="is-sticky kapi-cbcol" style={{ left: 0 }}>
             <label className="kapi-check kapi-check--block">
@@ -174,7 +177,7 @@ function TableRowImpl<T, Id>({
         )}
       </tr>
       {open && renderSubComponent && (
-        <tr className="kapi-subrow">
+        <tr className="kapi-subrow" data-vindex={virtualIndex}>
           <td colSpan={colSpan}>{renderSubComponent(r)}</td>
         </tr>
       )}

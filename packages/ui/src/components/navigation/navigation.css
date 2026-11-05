@@ -326,6 +326,16 @@
     font-size: var(--kapi-fs-body);
     color: var(--kapi-ink-2);
   }
+  /* Virtual: el árbol scrollea dentro de su `maxHeight` y dibuja sólo los nodos a la vista. */
+  .kapi-tree--virtual {
+    overflow-y: auto;
+    outline: none;
+    /* El motor ancla el scroll al medir; el anclaje del navegador lo compensaría dos veces. */
+    overflow-anchor: none;
+  }
+  .kapi-tree__pad {
+    flex: none;
+  }
   .kapi-tree__item {
     outline: none;
   }

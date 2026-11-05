@@ -39,6 +39,12 @@ const AGRUPADOS: KapiSelectOption[] = ["Por mes", "Por semana", "Por día"].map(
   value: g,
   label: g
 }));
+/* 5.000 legajos deterministas para el select virtual. */
+const LEGAJOS: KapiSelectOption[] = Array.from({ length: 5000 }, (_, i) => ({
+  value: `L${i + 1}`,
+  label: `Legajo ${String(i + 1).padStart(4, "0")}`
+}));
+
 const ESPECIALIDADES: KapiSelectOption[] = [
   { value: "arq", label: "Arquitectura" },
   { value: "med", label: "Operaciones" },
@@ -430,6 +436,13 @@ export const InputsDemo = () => {
                 renderOption={renderEspecialidad}
                 searchable={false}
               />
+            </KapiField>
+
+            <div className="kapi-gal__sub">
+              Select virtual · 5.000 opciones (sólo se dibujan las visibles)
+            </div>
+            <KapiField label="Legajo" className="kapi-field--sel">
+              <KapiSelect options={LEGAJOS} virtual clearable />
             </KapiField>
           </DemoCard>
 

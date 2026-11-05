@@ -274,6 +274,10 @@
     max-height: 264px;
     overflow-y: auto;
   }
+  /* Menú virtual: el motor ancla el scroll al medir; el anclaje del navegador lo compensaría dos veces. */
+  .kapisel__list--virtual {
+    overflow-anchor: none;
+  }
   .kapisel__list[hidden] {
     display: none;
   }
