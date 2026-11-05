@@ -6,10 +6,8 @@ import {
   filterOptions,
   highlightParts,
   isLatestRequest,
-  menuPositionFrom,
   moveActiveIndex,
   normalizeText,
-  placeAutocompleteMenu,
   shouldOpen
 } from "./autocompleteLogic";
 
@@ -158,51 +156,5 @@ describe("defaultGetLabel", () => {
     expect(defaultGetLabel("a")).toBe("a");
     expect(defaultGetLabel({ label: "b" })).toBe("b");
     expect(defaultGetLabel(5)).toBe("5");
-  });
-});
-
-describe("menuPositionFrom", () => {
-  it("anchors under the input using viewport coordinates", () => {
-    expect(menuPositionFrom({ left: 40, bottom: 120, width: 300 })).toEqual({
-      top: 120,
-      left: 40,
-      width: 300
-    });
-  });
-
-  it("adds the vertical gap", () => {
-    expect(menuPositionFrom({ left: 10, bottom: 100, width: 200 }, 6)).toEqual({
-      top: 106,
-      left: 10,
-      width: 200
-    });
-  });
-
-  it("keeps a zero-width input at zero width", () => {
-    expect(menuPositionFrom({ left: 5, bottom: 50, width: 0 })).toEqual({ top: 50, left: 5, width: 0 });
-  });
-
-  it("clamps negative or non-finite widths to zero and keeps negative offsets", () => {
-    expect(menuPositionFrom({ left: -20, bottom: -4, width: -10 }).width).toBe(0);
-    expect(menuPositionFrom({ left: 0, bottom: 0, width: Number.NaN }).width).toBe(0);
-    expect(menuPositionFrom({ left: -20, bottom: -4, width: 10 })).toEqual({ top: -4, left: -20, width: 10 });
-  });
-});
-
-describe("placeAutocompleteMenu (flip intencional)", () => {
-  const rect = { top: 700, bottom: 730, left: 40, width: 300 };
-  it("abajo cuando entra", () => {
-    expect(placeAutocompleteMenu({ ...rect, top: 100, bottom: 130 }, 200, 800, 6)).toEqual({
-      top: 136,
-      left: 40,
-      width: 300,
-      side: "bottom"
-    });
-  });
-  it("sin lugar abajo y más lugar arriba: abre hacia arriba", () => {
-    expect(placeAutocompleteMenu(rect, 200, 800, 6)).toEqual({ top: 494, left: 40, width: 300, side: "top" });
-  });
-  it("sin medir (alto 0) no da vuelta", () => {
-    expect(placeAutocompleteMenu(rect, 0, 800, 6).side).toBe("bottom");
   });
 });

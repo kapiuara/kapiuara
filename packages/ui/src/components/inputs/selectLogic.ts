@@ -1,5 +1,4 @@
 /** Lógica pura de KapiSelect: aplanado, filtro, navegación por teclado, valor y posicionamiento del menú. */
-import { placePopover } from "../overlays/popoverLogic";
 
 export type KapiSelectOption<T = unknown> = {
   value: string;
@@ -170,8 +169,6 @@ export const indexEntries = <T>(entries: readonly KapiSelectEntry<T>[]): Indexed
   });
 };
 
-export type MenuPlacement = { top: number; left: number; width: number; placement: "bottom" | "top" };
-
 /** Opciones del motor para el menú del select: abajo, ancho del control, sin acotar en horizontal. */
 export const SELECT_MENU_PLACEMENT = {
   side: "bottom",
@@ -179,23 +176,3 @@ export const SELECT_MENU_PLACEMENT = {
   shift: false,
   width: "anchor"
 } as const;
-
-/**
- * Posición del menú (coordenadas de viewport): debajo del control; si no entra y arriba hay más lugar,
- * se abre hacia arriba. Wrapper de `placePopover`.
- */
-export const placeMenu = (
-  rect: { top: number; bottom: number; left: number; width: number },
-  menuHeight: number,
-  viewportHeight: number,
-  gap = 6
-): MenuPlacement => {
-  const anchor = { ...rect, right: rect.left + rect.width, height: rect.bottom - rect.top };
-  const p = placePopover(
-    anchor,
-    { width: 0, height: menuHeight },
-    { width: Number.POSITIVE_INFINITY, height: viewportHeight },
-    { ...SELECT_MENU_PLACEMENT, offset: gap }
-  );
-  return { top: p.top, left: p.left, width: p.width ?? 0, placement: p.side === "top" ? "top" : "bottom" };
-};
