@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyRangeSelection,
   selectOnlyWithin,
@@ -820,5 +820,22 @@ describe("columnsPanelPlace", () => {
   });
   it("nunca baja de 220px", () => {
     expect(columnsPanelPlace({ top: 150, bottom: 190 }, 400)).toEqual({ up: false, maxHeight: 220 });
+  });
+});
+
+describe("compareSortValues: un comparador por locale", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("ordenar no arma un comparador por comparación (reusa un Intl.Collator por locale)", () => {
+    const collator = vi.spyOn(Intl, "Collator");
+    const localeCompare = vi.spyOn(String.prototype, "localeCompare");
+    const rows = Array.from({ length: 200 }, (_, i) => ({ name: `Persona ${(i * 37) % 200}` }));
+    const sorted = sortRows(rows, (r) => r.name, "asc", "es-AR");
+    sortRows(rows, (r) => r.name, "desc", "es-AR");
+    expect(localeCompare).not.toHaveBeenCalled();
+    expect(collator.mock.calls.length).toBeLessThanOrEqual(1);
+    // Mismo resultado que antes: numérico ("Persona 2" antes que "Persona 10") y sin distinguir acentos.
+    expect(sorted.slice(0, 3).map((r) => r.name)).toEqual(["Persona 0", "Persona 1", "Persona 2"]);
+    expect(compareSortValues("árbol", "Arbol", "asc", "es")).toBe(0);
   });
 });
