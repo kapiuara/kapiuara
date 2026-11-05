@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { KapiButton, type KapiButtonVariant } from "../inputs/KapiButton";
 import { menuItemClass, type KapiMenuItem } from "./KapiContextMenu";
 import { ACTION_MENU_PLACEMENT, nextMenuIndex, type MenuNavKey } from "./menuButtonLogic";
@@ -87,16 +88,7 @@ export const KapiMenuButton = ({
   }, [open, items.length, update]);
 
   // Outside click: the menu is portaled, so it is not a DOM child of the wrapper.
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (event: MouseEvent) => {
-      const target = event.target as Node | null;
-      if (target && (wrapRef.current?.contains(target) || menuRef.current?.contains(target))) return;
-      setOpen(false);
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [open]);
+  useOutsidePress(open, [wrapRef, menuRef], () => setOpen(false));
 
   // Move focus into the menu once it is mounted.
   useEffect(() => {
