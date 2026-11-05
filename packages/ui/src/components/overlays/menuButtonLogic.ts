@@ -1,6 +1,6 @@
 import type { KapiMenuItem } from "./KapiContextMenu";
 import { nextEnabledIndex, type MenuNavKey } from "./menuKeyboardLogic";
-import { normalizeText } from "../inputs/selectLogic";
+import { findTypeaheadMatch } from "./menuKeyboardLogic";
 
 export type { MenuNavKey } from "./menuKeyboardLogic";
 
@@ -50,18 +50,15 @@ export const matchMenuTypeahead = (
   fromIndex: number,
   query: string
 ): number => {
-  const q = normalizeText(query);
   const enabled = actionableIndexes(items);
-  if (!q || enabled.length === 0) return -1;
-  const repeated = q.length > 1 && [...q].every((c) => c === q[0]);
-  const needle = repeated ? q.charAt(0) : q;
-  const pos = enabled.indexOf(fromIndex);
-  const start = pos < 0 ? 0 : q.length > 1 && !repeated ? pos : pos + 1;
-  for (let step = 0; step < enabled.length; step++) {
-    const index = enabled[(start + step) % enabled.length]!;
-    if (normalizeText(menuItemText(items[index]!)).startsWith(needle)) return index;
-  }
-  return -1;
+  // Desde ningún ítem o desde uno no accionable, busca desde arriba.
+  return findTypeaheadMatch(
+    items.length,
+    (i) => menuItemText(items[i]!),
+    enabled.includes(fromIndex) ? fromIndex : -1,
+    query,
+    { isDisabled: (i) => !enabled.includes(i), cycleRepeated: true }
+  );
 };
 
 /** Rol ARIA del ítem: `menuitemradio` con `type: "radio"`, `menuitemcheckbox` con `checked` o `type: "checkbox"`. */

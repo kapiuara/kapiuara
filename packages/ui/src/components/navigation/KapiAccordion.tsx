@@ -2,6 +2,7 @@ import { useId, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Re
 import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronDown } from "lucide-react";
 import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
+import { enabledIndexes, navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
 
@@ -42,20 +43,10 @@ const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
   if (!root) return;
   const triggers = Array.from(root.querySelectorAll<HTMLButtonElement>(TRIGGERS));
   const i = triggers.indexOf(event.currentTarget);
-  const last = triggers.length - 1;
-  const next =
-    event.key === "ArrowDown"
-      ? (i + 1) % triggers.length
-      : event.key === "ArrowUp"
-        ? (i - 1 + triggers.length) % triggers.length
-        : event.key === "Home"
-          ? 0
-          : event.key === "End"
-            ? last
-            : null;
-  if (next === null || i < 0) return;
+  const dir = navKeyOf(event.key, "vertical");
+  if (!dir || i < 0) return;
   event.preventDefault();
-  triggers[next]?.focus();
+  triggers[nextEnabledIndex(i, dir, enabledIndexes(triggers.length))]?.focus();
 };
 
 /** Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras. */

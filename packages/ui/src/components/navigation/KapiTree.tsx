@@ -27,6 +27,7 @@ import {
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
 import { useTypeahead } from "../../hooks/useTypeahead";
+import { isTypeaheadKey, TYPEAHEAD_MS } from "../overlays/menuKeyboardLogic";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useVirtualList } from "../../hooks/useVirtualList";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -131,12 +132,6 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
 const VIRTUAL_NODE_ESTIMATE = 37;
 /** Alto visible de respaldo del árbol virtual mientras no se pudo medir. */
 const VIRTUAL_VIEW_HEIGHT = 400;
-
-/** Ventana para acumular teclas del type-ahead, en ms. */
-const TYPEAHEAD_MS = 500;
-
-/** Tecla imprimible para el type-ahead: un solo carácter visible (sin espacio). */
-const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() !== "";
 
 /**
  * Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.

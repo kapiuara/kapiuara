@@ -43,6 +43,7 @@ import { usePlacement } from "../../hooks/usePlacement";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useTypeahead } from "../../hooks/useTypeahead";
+import { TYPEAHEAD_MS } from "../overlays/menuKeyboardLogic";
 import { selectKeyAction } from "./selectKeyLogic";
 import { useSelectSource } from "./useSelectSource";
 import { useSelectCreate } from "./useSelectCreate";
@@ -191,8 +192,6 @@ export interface KapiSelectBaseProps<T = unknown> {
 
 /** Separación entre el control y su menú, en px. */
 const MENU_GAP = 6;
-/** Ventana para acumular teclas del typeahead, en ms. */
-const TYPEAHEAD_MS = 500;
 /** `options` omitido: referencia estable (no invalida los memos en cada render). */
 const NO_OPTIONS: never[] = [];
 

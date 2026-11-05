@@ -12,7 +12,12 @@ import { useKapiTheme, type KapiThemePreference } from "../../hooks/useKapiTheme
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { initialsFrom } from "../display/avatarLogic";
 import { useExitPresence } from "../overlays/useExitPresence";
-import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
+import {
+  enabledIndexes,
+  focusedMenuIndex,
+  menuKeyIntent,
+  nextEnabledIndex
+} from "../overlays/menuKeyboardLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { isActionMenuItem, submenuKeyAction, type MenuActionItem } from "../overlays/menuButtonLogic";
 import { MenuEntry, useMenuSubmenus } from "../overlays/menuList";
@@ -23,7 +28,8 @@ import "../overlays/overlays.css";
 import "./KapiAccountMenu.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
-import { activeElementOf, activeHTMLElementOf } from "../../hooks/ownerDocument";
+import { useFocusReturn } from "../../hooks/useFocusReturn";
+import { activeElementOf } from "../../hooks/ownerDocument";
 
 export type KapiAccountMenuUser = {
   name: string;
@@ -164,7 +170,6 @@ export function KapiAccountMenu({
 
   const menuRef = useRef<HTMLDivElement>(null);
   const menuRefs = useMergedRefs(menuRef, ref);
-  const returnTo = useRef<HTMLElement | null>(null);
   // Sigue montado mientras anima la salida (el CSS de `data-closing` define la duración).
   const { present, closing } = useExitPresence(open, menuRef);
 
@@ -173,23 +178,25 @@ export function KapiAccountMenu({
     Array.from(menuRef.current?.querySelectorAll<HTMLElement>(ITEM_SELECTOR) ?? []).filter(
       (el) => el.closest('[role="menu"]') === menuRef.current
     );
-  const enabledIndexes = (list: HTMLElement[]) =>
-    list.flatMap((el, i) => (el.getAttribute("aria-disabled") === "true" ? [] : [i]));
+  const enabledOf = (list: HTMLElement[]) =>
+    enabledIndexes(list.length, (i) => list[i]!.getAttribute("aria-disabled") === "true");
 
+  // Al abrir recuerda quién tenía el foco (o usa `triggerRef`): Escape o elegir lo devuelven ahí.
+  const { restore: returnFocus } = useFocusReturn(open, { container: menuRef, target: triggerRef });
   const closeAndReturn = () => {
     onClose();
-    (triggerRef?.current ?? returnTo.current)?.focus();
+    returnFocus();
   };
 
-  // Al abrir: recordar quién tenía el foco y enfocar el primer ítem.
+  // Al abrir: enfocar el primer ítem.
   useEffect(() => {
     if (!open) return;
-    returnTo.current = activeHTMLElementOf(menuRef.current);
     const list = items();
-    list[enabledIndexes(list)[0] ?? -1]?.focus();
+    list[enabledOf(list)[0] ?? -1]?.focus();
   }, [open]);
 
-  // Escape con el foco fuera del menú (dentro lo consume onKeyDown); el clic afuera es del backdrop.
+  // Escape por la pila compartida (con el foco adentro o afuera del menú: dentro de un modal cierra solo
+  // el menú); el clic afuera es del backdrop.
   useDismiss(open, { zones: [menuRef], outside: false, onDismiss: closeAndReturn });
 
   if (!present) return null;
@@ -208,7 +215,7 @@ export function KapiAccountMenu({
       const next = nextEnabledIndex(
         focusedMenuIndex(activeElementOf(e.currentTarget)),
         intent.dir,
-        enabledIndexes(list)
+        enabledOf(list)
       );
       list[next]?.focus();
     } else if (
@@ -216,16 +223,10 @@ export function KapiAccountMenu({
     ) {
       e.preventDefault();
       subs.openSub(focusedSubmenuParent(), true);
-    } else if (intent.kind === "close" && intent.returnFocus) {
-      // Escape con el foco en el menú: se consume acá (preventDefault + stopPropagation) para que ni el
-      // <dialog> de un KapiModal contenedor ni el listener de `document` cierren también lo de afuera.
-      e.preventDefault();
-      e.stopPropagation();
-      closeAndReturn();
     } else if (intent.kind === "close" && !intent.returnFocus) {
       // Tab: el ítem enfocado se desmonta al cerrar, así que el foco pasa antes al disparador y el Tab
       // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
-      (triggerRef?.current ?? returnTo.current)?.focus();
+      returnFocus();
       onClose();
     }
   };
