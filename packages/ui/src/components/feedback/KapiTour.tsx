@@ -18,6 +18,7 @@ import { trapTabKey } from "../../hooks/focusLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -30,7 +31,7 @@ const DEFAULT_LABELS: KapiTourLabels = {
 };
 
 /** `className`/`style`/`id` van al popover del paso (el diálogo); la posición calculada gana sobre `style`. */
-export type KapiTourProps = KapiRootProps & {
+export type KapiTourProps = KapiRootProps<HTMLDivElement> & {
   /** Pasos del tour (se saltean los cuyo selector no existe). */
   steps: readonly TourStep[];
   /** Controlado: el tour se muestra mientras sea true. */
@@ -52,13 +53,24 @@ export type KapiTourProps = KapiRootProps & {
  * Accesible: el popover es un diálogo modal que recibe el foco en cada paso, atrapa Tab, y al cerrar
  * el foco vuelve a donde estaba antes de abrir.
  */
-export const KapiTour = ({ steps, open, onClose, markSeen, labels, className, style, id }: KapiTourProps) => {
+export const KapiTour = ({
+  steps,
+  open,
+  onClose,
+  markSeen,
+  labels,
+  className,
+  style,
+  id,
+  ref
+}: KapiTourProps) => {
   const l = useLabels("tour", DEFAULT_LABELS, labels);
   const root = useKapiRoot();
   const [active, setActive] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
   const popRef = useRef<HTMLDivElement>(null);
+  const popRefs = useMergedRefs(popRef, ref);
   const descId = useId();
 
   const close = useCallback(() => {
@@ -160,7 +172,7 @@ export const KapiTour = ({ steps, open, onClose, markSeen, labels, className, st
     <div className="kapi-tour">
       {box && <div className="kapi-tour__hl" style={box} />}
       <div
-        ref={popRef}
+        ref={popRefs}
         id={id}
         className={joinClasses("kapi-tour__pop", className)}
         style={{ ...style, ...popStyle }}

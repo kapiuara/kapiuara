@@ -1,14 +1,17 @@
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
 import type { KapiTone } from "../tone";
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
 import { useKapiPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
 import "./KapiPanelParts.css";
 
-type DivProps = HTMLAttributes<HTMLDivElement>;
+type DivProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
 
 /** Etiqueta de sección dentro del panel (mayúsculas chicas). Atributos nativos al `<div>`. */
 export const KapiPanelLabel = ({ className, ...rest }: DivProps) => (
@@ -35,6 +38,8 @@ export const KapiPanelList = ({
 }) => <CtxSlidingList {...rest}>{children}</CtxSlidingList>;
 
 export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  /** Ref al `<button>` del ítem. */
+  ref?: Ref<HTMLButtonElement> | undefined;
   /** Marca el ítem actual (resaltado y `aria-current="page"`). */
   active?: boolean;
   /** Contenido a la derecha (badge, contador…). */

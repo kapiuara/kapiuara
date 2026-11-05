@@ -22,7 +22,7 @@ const CONF: Record<KapiToastTone, ToastConf> = {
 };
 
 /** `className`/`style`/`id` van a la pila de toasts (portaleada a `.kapi`). */
-export type KapiToastContainerProps = KapiRootProps & {
+export type KapiToastContainerProps = KapiRootProps<HTMLDivElement> & {
   /** Etiqueta accesible del botón de cierre. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string;
   /** Textos fijos (clave `toast`). */
@@ -35,7 +35,8 @@ export const KapiToastContainer = ({
   labels,
   className,
   style,
-  id
+  id,
+  ref
 }: KapiToastContainerProps) => {
   const tx = useLabels("toast", DEFAULT_TOAST_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
@@ -44,7 +45,7 @@ export const KapiToastContainer = ({
   if (!root) return null;
 
   return createPortal(
-    <div id={id} className={joinClasses("kapi-toasts", className)} style={style} aria-live="polite">
+    <div ref={ref} id={id} className={joinClasses("kapi-toasts", className)} style={style} aria-live="polite">
       {list.map((t) => {
         const { Icon, color } = CONF[t.tone];
         return (

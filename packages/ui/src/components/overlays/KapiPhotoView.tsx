@@ -17,13 +17,14 @@ import { KapiOverlayPortal } from "./overlayPortal";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** closed → opening → open → closing → closed */
 export type KapiPhotoViewState = "closed" | "opening" | "open" | "closing";
 export type KapiPhotoViewEvent = "open" | "ready" | "close" | "end";
 
 /** `className`/`style`/`id` van al botón del thumbnail (el visor agrandado es portaleado). */
-export type KapiPhotoViewProps = KapiRootProps & {
+export type KapiPhotoViewProps = KapiRootProps<HTMLButtonElement> & {
   /** Thumbnail (el elemento que se toca y desde el que viaja el visor). */
   children: ReactNode;
   /** Lo que se muestra agrandado (iniciales o una `<img>`). */
@@ -147,10 +148,12 @@ export const KapiPhotoView = ({
   labels,
   className,
   style,
-  id
+  id,
+  ref
 }: KapiPhotoViewProps) => {
   const tx = useLabels("photoView", DEFAULT_PHOTO_VIEW_LABELS, labels);
   const thumbRef = useRef<HTMLButtonElement>(null);
+  const thumbRefs = useMergedRefs(thumbRef, ref);
   const dialogRef = useRef<HTMLDivElement>(null);
   const wasOpened = useRef(false);
   const [state, dispatch] = useReducer(photoViewReducer, "closed");
@@ -228,7 +231,7 @@ export const KapiPhotoView = ({
   return (
     <>
       <button
-        ref={thumbRef}
+        ref={thumbRefs}
         type="button"
         onClick={open}
         id={id}

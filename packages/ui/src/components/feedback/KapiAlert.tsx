@@ -1,4 +1,4 @@
-import type { ComponentType, HTMLAttributes, ReactNode } from "react";
+import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
 import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
 import { resolveTone, type KapiTone } from "../tone";
 import "./feedback.css";
@@ -10,6 +10,8 @@ export type KapiAlertVariant = KapiAlertTone;
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al contenedor. */
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
+  /** Ref al `<div>` raíz del aviso. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. @default "info" */
   tone?: KapiAlertTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */

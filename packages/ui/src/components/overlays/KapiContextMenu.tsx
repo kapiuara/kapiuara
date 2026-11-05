@@ -15,6 +15,7 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 
 export { menuItemClass } from "./menuList";
 import "./overlays.css";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /**
  * Ítem de un menú de acciones (KapiContextMenu, KapiMenuButton, menús de KapiTable y KapiShell): un
@@ -94,7 +95,7 @@ export type KapiMenuItem =
     };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
-export type KapiContextMenuProps = KapiRootProps & {
+export type KapiContextMenuProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta el menú (controlado). Con `false` no se monta nada. */
   open: boolean;
   /** Posición (clientX/clientY) donde se abrió; se clampea al viewport. */
@@ -133,11 +134,13 @@ const ContextMenuList = ({
   className,
   style,
   id,
+  ref,
   labels,
   "aria-label": ariaLabel
 }: Omit<KapiContextMenuProps, "open">) => {
   const tx = useLabels("contextMenu", DEFAULT_CONTEXT_MENU_LABELS, labels);
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuRefs = useMergedRefs(menuRef, ref);
 
   // Al montar: guarda dónde estaba el foco (layout effect: antes de que la lista lleve el foco al primer
   // ítem). Al desmontar lo devuelve, salvo que el foco ya se haya ido a otro lado (Tab).
@@ -179,7 +182,7 @@ const ContextMenuList = ({
       />
       {/* left/top/width son dinámicos (posición del cursor): el único inline inevitable */}
       <MenuList
-        ref={menuRef}
+        ref={menuRefs}
         id={id}
         className={joinClasses("kapi-ctxmenu", className)}
         style={{ ...style, left, top, width: MENU_WIDTH }}

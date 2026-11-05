@@ -5,7 +5,7 @@ import "./KapiModal.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 
 /** `className`/`style`/`id` van a la tarjeta del spinner (la capa del `<dialog>` cubre la pantalla). */
-export type KapiLoadingProps = KapiRootProps & {
+export type KapiLoadingProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta la capa de carga (controlado). */
   open: boolean;
   /** Texto bajo el spinner; también nombra al diálogo. */
@@ -17,8 +17,9 @@ const LoadingDialog = ({
   root,
   className,
   style,
-  id
-}: KapiRootProps & { message: string; root: HTMLElement }) => {
+  id,
+  ref: surfaceRef
+}: KapiRootProps<HTMLDivElement> & { message: string; root: HTMLElement }) => {
   const msgId = useId();
   // Sin onRequestClose = bloqueante: Escape no lo cierra; el fondo queda inert.
   const { ref, dialogProps } = useNativeDialog();
@@ -33,7 +34,7 @@ const LoadingDialog = ({
       tabIndex={-1}
       {...dialogProps}
     >
-      <div id={id} className={joinClasses("kapi-loading", className)} style={style}>
+      <div ref={surfaceRef} id={id} className={joinClasses("kapi-loading", className)} style={style}>
         <span className="kapi-spinner" aria-hidden="true" />
         <span id={msgId} className="kapi-loading__msg">
           {message}

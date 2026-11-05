@@ -46,6 +46,7 @@ import "./KapiOffcanvas.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -79,7 +80,7 @@ export const DEFAULT_OFFCANVAS_LABELS: KapiOffcanvasLabels = {
  * `className`/`style`/`id` (`KapiRootProps`) van al `<dialog>` (`.kapi-offc`, el contenedor que
  * ubica las tarjetas); las variables calculadas (tamaño, empuje) ganan sobre `style`.
  */
-export type KapiOffcanvasProps = KapiRootProps & {
+export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   /** Controlado. Al pasar a false corre la animación de salida y recién después se desmonta. */
   open: boolean;
   /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
@@ -160,6 +161,7 @@ const OffcanvasDialog = ({
   className,
   style: styleProp,
   id,
+  ref: dialogRefProp,
   companion,
   resizable = false,
   minWidth = DEFAULT_OFFCANVAS_MIN_WIDTH,
@@ -225,6 +227,7 @@ const OffcanvasDialog = ({
   const canClose = phase === "open";
   const requestClose = canClose ? onClose : undefined;
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? requestClose : undefined });
+  const dialogRefs = useMergedRefs(ref, dialogRefProp);
   const backdrop = useBackdropClose(closeOnBackdrop ? requestClose : undefined);
 
   // Registro en la pila: el orden de montaje = orden de apertura (igual que el top-layer).
@@ -385,7 +388,7 @@ const OffcanvasDialog = ({
 
   return (
     <dialog
-      ref={ref}
+      ref={dialogRefs}
       id={id}
       className={joinClasses("kapi-offc", resizing && "is-resizing", className)}
       data-side={sideDataAttr(side)}

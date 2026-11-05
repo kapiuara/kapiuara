@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { joinClasses } from "../rootProps";
 import "./KapiDivider.css";
 
@@ -6,6 +6,8 @@ export type KapiDividerOrientation = "horizontal" | "vertical";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al separador. */
 export type KapiDividerProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del separador. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Dirección de la línea; `vertical` separa elementos en una fila. */
   orientation?: KapiDividerOrientation | undefined;
   /** Texto centrado entre dos líneas (sólo horizontal). */

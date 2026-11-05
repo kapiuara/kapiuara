@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { KapiAvatar, type KapiAvatarColor, type KapiAvatarSize, type KapiAvatarTone } from "./KapiAvatar";
 import { avatarOverlapPx, overflowLabel, splitAvatarGroup } from "./avatarGroupLogic";
 import "./display.css";
@@ -17,6 +17,8 @@ export type KapiAvatarGroupItem = {
 };
 
 export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del grupo. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Personas a mostrar, en orden; las que pasan de `max` se resumen en "+N". */
   items: readonly KapiAvatarGroupItem[];
   /** Max avatars before the trailing "+N" tile. Default 4. */

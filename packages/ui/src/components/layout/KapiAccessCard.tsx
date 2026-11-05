@@ -12,6 +12,7 @@ import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** `className`/`style`/`id` van al enlace o al botón de la card. */
 type CommonProps = KapiRootProps & {
@@ -63,9 +64,12 @@ export const KapiAccessCard = ({
   className,
   style,
   id,
+  ref,
   labels
 }: KapiAccessCardProps) => {
   const link = useLabels("link", DEFAULT_LINK_LABELS, labels);
+  // Un callback ref sirve para los dos elementos posibles (`<a>` o `<div role="button">`).
+  const rootRef = useMergedRefs<HTMLElement>(ref);
   const classes = accessCardClasses({ tone, className });
   const body = (
     <>
@@ -86,7 +90,14 @@ export const KapiAccessCard = ({
 
   if (href !== undefined) {
     return (
-      <a className={classes} style={style} id={id} href={href} {...linkAttrs({ external, newTab })}>
+      <a
+        ref={rootRef}
+        className={classes}
+        style={style}
+        id={id}
+        href={href}
+        {...linkAttrs({ external, newTab })}
+      >
         {body}
         {newTab && <span className="kapi-accesscard__sr"> {link.newTab}</span>}
       </a>
@@ -102,6 +113,7 @@ export const KapiAccessCard = ({
 
   return (
     <div
+      ref={rootRef}
       className={classes}
       style={style}
       id={id}

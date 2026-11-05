@@ -1,4 +1,4 @@
-import { useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
 import { canJumpTo, clampStep, isThenable, resolveAdvance } from "./wizardLogic";
@@ -40,6 +40,8 @@ export const DEFAULT_WIZARD_LABELS: KapiWizardLabels = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor del wizard. */
 export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del asistente. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
   steps: KapiWizardStep[];
   /** Disposición del indicador de pasos. */

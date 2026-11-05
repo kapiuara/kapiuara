@@ -5,12 +5,14 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type Ref,
   type RefObject
 } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { KapiOverlayPortal } from "./overlayPortal";
 import { useExitPresence } from "./useExitPresence";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { isOutsidePopover, type KapiPopoverAlign, type KapiPopoverSide } from "./popoverLogic";
 import "./KapiPopover.css";
 
@@ -41,6 +43,8 @@ export type KapiPopoverProps = {
   className?: string;
   /** Estilo de la superficie; la posición calculada (`top`/`left`/ancho) gana sobre él. */
   style?: CSSProperties;
+  /** Ref al `<div>` de la superficie (el que recibe `className`). */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Default `true`. */
   closeOnEscape?: boolean;
   /** Pointerdown fuera del popover y del ancla. Default `true`. */
@@ -71,12 +75,14 @@ export function KapiPopover({
   id,
   className = "",
   style: styleProp,
+  ref,
   closeOnEscape = true,
   closeOnOutside = true,
   restoreFocus = true,
   children
 }: KapiPopoverProps) {
   const popRef = useRef<HTMLDivElement>(null);
+  const popRefs = useMergedRefs(popRef, ref);
   const [root, setRoot] = useState<HTMLElement | null>(null);
   const onCloseRef = useRef(onClose);
   useEffect(() => {
@@ -126,7 +132,7 @@ export function KapiPopover({
   return (
     <KapiOverlayPortal root={root}>
       <div
-        ref={popRef}
+        ref={popRefs}
         id={id}
         role={role}
         aria-label={ariaLabel}

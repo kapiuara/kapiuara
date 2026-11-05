@@ -268,7 +268,10 @@ export type KapiTableKeyField<T> = {
   [P in keyof T]-?: T[P] extends KapiTableKey ? P : never;
 }[keyof T];
 
-export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
+export type KapiTableProps<
+  T,
+  K extends KapiTableKeyField<T> = KapiTableKeyField<T>
+> = KapiRootProps<HTMLDivElement> & {
   /** Definición de columnas (clave, encabezado, render, orden, filtro, ancho…). */
   columns: ReadonlyArray<KapiTableColumn<T>>;
   /** Filas a mostrar. */

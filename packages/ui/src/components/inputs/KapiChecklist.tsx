@@ -6,7 +6,8 @@ import {
   useState,
   type HTMLAttributes,
   type KeyboardEvent,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
 import { Check, Search } from "lucide-react";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
@@ -59,6 +60,8 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "defaultValue"
 > & {
+  /** Ref al `<div>` raíz de la lista. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Ítems en el orden en que se ven (los tramos con Shift se arman sobre este orden). */
   items: readonly KapiChecklistItem<Id>[];
   /** Ids marcados. Controlado. */

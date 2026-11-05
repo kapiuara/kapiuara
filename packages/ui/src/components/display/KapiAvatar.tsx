@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes } from "react";
+import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
 import { resolveTone, type KapiTone } from "../tone";
 import "./display.css";
@@ -10,6 +10,8 @@ export type KapiAvatarTone = "auto" | KapiTone;
 export type KapiAvatarColor = KapiAvatarTone;
 
 export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Ref al `<span>` raíz del avatar. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** Nombre completo: de acá salen las iniciales y el color automático. */
   name?: string;
   /** Pisa las iniciales calculadas. */

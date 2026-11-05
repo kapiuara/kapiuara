@@ -14,6 +14,7 @@ import "./KapiCommandPalette.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiCommand = {
   id: string;
@@ -37,7 +38,7 @@ export type KapiCommandGroup = {
 };
 
 /** `className`/`style`/`id` (`KapiRootProps`) van al `<dialog>` `.kapi-cmdk` (la tarjeta de la paleta). */
-export type KapiCommandPaletteProps = KapiRootProps & {
+export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
   /** Controlado. */
   open: boolean;
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
@@ -75,7 +76,8 @@ const PaletteDialog = ({
   labels,
   className,
   style,
-  id
+  id,
+  ref: dialogRefProp
 }: Omit<KapiCommandPaletteProps, "open">) => {
   const tx = useLabels("commandPalette", DEFAULT_COMMAND_PALETTE_LABELS, labels);
   const placeholder = placeholderProp ?? tx.placeholder;
@@ -89,6 +91,7 @@ const PaletteDialog = ({
   const [activeIndex, setActiveIndex] = useState(0);
 
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: onClose });
+  const dialogRefs = useMergedRefs(ref, dialogRefProp);
   const backdrop = useBackdropClose(onClose);
 
   const visibleGroups = useMemo(() => {
@@ -143,7 +146,7 @@ const PaletteDialog = ({
 
   return createPortal(
     <dialog
-      ref={ref}
+      ref={dialogRefs}
       id={id}
       style={style}
       className={joinClasses("kapi-cmdk", className)}

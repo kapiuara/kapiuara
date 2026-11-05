@@ -136,6 +136,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   className,
   style,
   id,
+  ref: shellRef,
   labels,
   actions,
   rowMenu,
@@ -588,6 +589,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
 
   return (
     <div
+      ref={shellRef}
       id={id}
       style={style}
       className={joinClasses(

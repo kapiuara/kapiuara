@@ -42,7 +42,7 @@ export type KapiPanelGroupItem<Id extends string = string> = {
  * `className`/`style`/`id` van al contenedor del grupo; `aria-label` nombra la región de los subítems.
  * `Id` se infiere de `items`.
  */
-export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps & {
+export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTMLDivElement> & {
   /** Etiqueta de la cabecera del grupo. */
   label: ReactNode;
   /** Contador de la cabecera (p. ej. 92; total neutro, el 0 se muestra). */
@@ -158,6 +158,7 @@ export function KapiPanelGroup<Id extends string = string>({
   className,
   style,
   id,
+  ref,
   "aria-label": ariaLabel,
   labels
 }: KapiPanelGroupProps<Id>) {
@@ -178,7 +179,7 @@ export function KapiPanelGroup<Id extends string = string>({
   const { mini, expand } = useKapiPanelMini();
   if (mini)
     return (
-      <div className={panelGroupClasses({ open: false, className })} style={style} id={id}>
+      <div ref={ref} className={panelGroupClasses({ open: false, className })} style={style} id={id}>
         <MiniNavItem
           label={label}
           icon={icon}
@@ -195,7 +196,7 @@ export function KapiPanelGroup<Id extends string = string>({
     );
 
   return (
-    <div className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
+    <div ref={ref} className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
       <button
         type="button"
         id={headId}

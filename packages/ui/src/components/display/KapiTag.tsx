@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { X } from "lucide-react";
 import { tagClasses, type KapiTagSize, type KapiTagTone } from "./tagLogic";
 import "./display.css";
@@ -6,6 +6,8 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiTagProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Ref al `<span>` del tag. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** Rol semántico (color). */
   tone?: KapiTagTone | undefined;
   /** Tamaño: `sm` · `md`. */

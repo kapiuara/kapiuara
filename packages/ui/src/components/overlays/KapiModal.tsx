@@ -5,6 +5,7 @@ import {
   useState,
   type CSSProperties,
   type ReactNode,
+  type Ref,
   type RefObject
 } from "react";
 import { createPortal } from "react-dom";
@@ -14,6 +15,7 @@ import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { dialogNameProps, modalClasses, type KapiModalSize } from "./dialogUtils";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import "./KapiModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -47,6 +49,8 @@ export type KapiModalProps = {
   style?: CSSProperties | undefined;
   /** id de la tarjeta del modal. */
   id?: string | undefined;
+  /** Ref a la tarjeta del modal (el `<div>` que recibe `className`), no al `<dialog>`. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Click en el fondo cierra. Default true. */
   closeOnBackdrop?: boolean | undefined;
   /** Escape cierra. Default true. */
@@ -100,6 +104,7 @@ const ModalDialog = ({
   className = "",
   style,
   id,
+  ref: cardRefProp,
   closeOnBackdrop = true,
   closeOnEscape = true,
   closeLabel: closeLabelProp,
@@ -116,6 +121,7 @@ const ModalDialog = ({
   const tx = useLabels("modal", DEFAULT_MODAL_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
   const cardRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useMergedRefs(cardRef, cardRefProp);
   const [grow, setGrow] = useState<{ x: number; y: number } | null>(null);
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
   const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
@@ -160,7 +166,7 @@ const ModalDialog = ({
       {...backdrop}
     >
       <div
-        ref={cardRef}
+        ref={cardRefs}
         id={id}
         className={`${modalClasses(size, className)}${grow ? " kapi-modal--grow" : ""}`}
         style={

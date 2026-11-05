@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { resolveBadgeLook, type KapiBadgeAppearance, type KapiTone } from "../tone";
 import "./display.css";
 
@@ -10,6 +10,8 @@ export type KapiBadgeTone = KapiBadgeAppearance;
 export type KapiBadgeSize = "sm" | "md";
 
 export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Ref al `<span>` del badge. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /**
    * Rol semántico (color). `neutral` es el gris calmo por defecto. Los valores `subtle`/`solid`
    * acá están deprecados: la forma va en `variant`.

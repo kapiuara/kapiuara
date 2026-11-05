@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import "./display.css";
 
 export type KapiDescriptionItem = {
@@ -8,6 +8,8 @@ export type KapiDescriptionItem = {
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<dl>`. */
 export type KapiDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "children"> & {
+  /** Ref al `<dl>` raíz. */
+  ref?: Ref<HTMLDListElement> | undefined;
   /** Pares etiqueta/valor; cada uno es un `<dt>`/`<dd>`. */
   items: KapiDescriptionItem[];
   /** Cantidad de columnas (default 1). */

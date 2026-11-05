@@ -2,6 +2,23 @@
 
 ## No publicado
 
+### Agregado: `ref` en todos los componentes públicos
+
+- Todo componente con elemento propio declara `ref` en sus props (antes TypeScript lo rechazaba en `KapiCard`,
+  `KapiAlert`, `KapiTabs`, `KapiModal`, `KapiOffcanvas` y otros 65). El ref llega al mismo elemento que
+  `className`: la raíz en los de raíz plana y la superficie visible en los portaleados o compuestos (la tarjeta
+  en `KapiModal`, `KapiSplitModal` y `KapiConfirm`; el `<dialog>` en `KapiOffcanvas`, `KapiCanvasForm` y
+  `KapiCommandPalette`; la superficie en `KapiPopover`, `KapiContextMenu` y `KapiTour`; el envoltorio en
+  `KapiMenuButton` y `KapiTooltip`). En los controles de formulario sigue en el enfocable (`KapiNumberStepper`:
+  el `<input>`). Cada `ref` documenta su elemento en el JSDoc.
+- `KapiRootProps` suma `ref` y pasa a ser genérico (`KapiRootProps<El>`, por defecto `HTMLElement`); el uso sin
+  argumento sigue igual.
+- Componentes que ya usaban un ref interno sobre ese elemento (pestañas, popover, modal, offcanvas, cabecera de
+  página…) combinan los dos, así que el ref del consumidor no pisa el comportamiento. Un callback ref recibe el
+  nodo al montar y `null` (o corre su limpieza) al desmontar.
+- Sin cambios de comportamiento ni visuales. Quedan sin `ref` los que no tienen elemento propio:
+  `KapiLocaleProvider`, `KapiDialogHost`, `KapiOffcanvasStack`, `KapiOverlayPortal` y `KapiContextSections`.
+
 ### Agregado: ítems propios en `KapiAccountMenu` (`items`, `hideBuiltins`)
 
 - `items?: KapiMenuItem[]`: entradas propias (por ejemplo «Cambiar organización») después de «Configuración» y

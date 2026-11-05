@@ -5,9 +5,10 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { focusableWithin } from "../../hooks/focusLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** `className`/`style`/`id` van al contenedor que se transforma; abierto, `width`/`height` ganan sobre `style`. */
-export type KapiShapeSheetProps = KapiRootProps & {
+export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
   /** Título del panel abierto. */
   title: string;
   /** Contenido del panel. */
@@ -47,10 +48,12 @@ export const KapiShapeSheet = ({
   labels,
   className,
   style,
-  id
+  id,
+  ref
 }: KapiShapeSheetProps) => {
   const tx = useLabels("shapeSheet", DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const fabRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
@@ -94,7 +97,7 @@ export const KapiShapeSheet = ({
   return (
     // width/height del panel abierto son props: el único inline inevitable
     <div
-      ref={rootRef}
+      ref={rootRefs}
       id={id}
       className={joinClasses("kapi-shape", open && "kapi-shape--open", className)}
       style={open ? { ...style, width, height } : style}

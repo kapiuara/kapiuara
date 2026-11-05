@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { KapiButton } from "../inputs/KapiButton";
 import { selectedCountLabel } from "./bulkBarLogic";
 import "./KapiBulkBar.css";
@@ -7,6 +7,8 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región; `role` y `aria-label` son propios. */
 export type KapiBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role" | "aria-label"> & {
+  /** Ref al `<div>` raíz de la barra. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Cantidad de filas seleccionadas. */
   count: number;
   /** Vacía la selección. */

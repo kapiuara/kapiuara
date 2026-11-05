@@ -46,7 +46,10 @@ import type { KapiTableColumn, KapiTableKeyField, KapiTableRowHooks } from "./ta
 import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
 import "./KapiTable.css";
 
-export type KapiDataTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
+export type KapiDataTableProps<
+  T,
+  K extends KapiTableKeyField<T> = KapiTableKeyField<T>
+> = KapiRootProps<HTMLDivElement> & {
   /** Definición de columnas: las mismas que `KapiTable` (clave, encabezado, render, orden, ancho, fija…). */
   columns: ReadonlyArray<KapiTableColumn<T>>;
   /** Filas a mostrar. */

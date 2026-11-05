@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import { createLoadSequencer } from "./asyncSelectLogic";
 import { Search } from "lucide-react";
 import { KapiTag } from "../display/KapiTag";
@@ -25,6 +25,7 @@ import {
 } from "./facetedSearchLogic";
 import "./KapiFacetedSearch.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiFacetedSearchLabels = {
   /** Nombre accesible del campo. */
@@ -114,6 +115,8 @@ type AsyncFacetResult = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
+  /** Ref al `<div>` raíz del buscador. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Facetas que se pueden elegir (lista, texto, fecha o flag), cada una con su `apply`. */
   facets: ReadonlyArray<KapiFacet>;
   /** Filtros activos, como chips removibles (el estado lo tiene la pantalla). */
@@ -158,12 +161,14 @@ export function KapiFacetedSearch({
   className,
   onMouseDown,
   "aria-label": ariaLabel,
+  ref,
   ...rest
 }: KapiFacetedSearchProps) {
   const tx = useLabels("facetedSearch", DEFAULT_FACETED_SEARCH_LABELS, labels);
   const id = useId();
   const listId = `${id}-list`;
   const barRef = useRef<HTMLDivElement>(null);
+  const barRefs = useMergedRefs(barRef, ref);
   const inputRef = useRef<HTMLInputElement>(null);
   const dateRef = useRef<HTMLInputElement>(null);
   const [input, setInput] = useState("");
@@ -394,7 +399,7 @@ export function KapiFacetedSearch({
   return (
     <div
       {...rest}
-      ref={barRef}
+      ref={barRefs}
       className={joinClasses("kapi-facets", className)}
       role="search"
       aria-label={ariaLabel ?? tx.region}
