@@ -1002,6 +1002,33 @@ Para que scrolleen las filas y no la vista, `fill`: la tabla toma el 100% del al
 tener alto definido, por ejemplo un hijo `flex: 1; min-height: 0` de una columna flex), el área de filas
 scrollea por dentro y el pie con la paginación queda fijo. Con `fill`, `maxHeight` se ignora.
 
+### Fila clickeable → detalle
+
+`onRowClick(row, event)` abre la fila con un clic o con Enter: la fila pasa a ser enfocable con Tab y lleva
+cursor de mano. No se dispara cuando el clic cae en un control de la fila (checkbox, expansor, ⋯, botones de
+`actions`, enlaces, campos) ni cuando la persona está seleccionando texto para copiarlo. Con `rowSelect`, el clic
+abre y la selección queda en el checkbox: un mismo clic no abre y tilda a la vez. Funciona igual en `virtual`, en
+tarjetas (`mobileCards`), con expansión y con columnas fijas, y `KapiDataTable` acepta las mismas dos props.
+
+`getRowProps(row, index)` pone atributos propios en cada fila (`className`, `style`, `data-*`, `title`,
+handlers): la clase se une a las de la tabla, el estilo se mezcla (el alto de la fila virtual manda) y los
+handlers corren antes que los de la tabla; con `preventDefault` la tabla no hace lo suyo. Alcanza para una clase
+por fila, así que no hay un `rowClassName` aparte.
+
+```tsx
+const [detalle, setDetalle] = useState<Tramite | null>(null);
+
+<KapiTable
+  columns={columnas}
+  rows={tramites}
+  onRowClick={(t) => setDetalle(t)}
+  getRowProps={(t) => ({ className: t.vencido ? "es-vencido" : undefined, "data-estado": t.estado })}
+/>
+<KapiOffcanvas open={detalle !== null} onClose={() => setDetalle(null)} title={detalle?.asunto}>
+  {detalle && <DetalleTramite tramite={detalle} />}
+</KapiOffcanvas>;
+```
+
 ## Lista tildable y selección por tramo
 
 `KapiChecklist` es una lista para marcar varias opciones, con buscador y selección por tramo. Sirve para

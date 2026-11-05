@@ -45,3 +45,16 @@ describe("DataDemo · tabla virtual con inputs", () => {
     expect(screen.getByLabelText(label)).toHaveValue("revisar");
   });
 });
+
+describe("DataDemo · fila → detalle", () => {
+  it("un clic en la fila abre el detalle y el checkbox no", async () => {
+    const { user } = renderKapi(<DataDemo />);
+    await user.click(screen.getByRole("tab", { name: "Fila → detalle" }));
+    await user.click(screen.getAllByRole("checkbox", { name: /Seleccionar A1001/ })[0]!);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByRole("cell", { name: "Bruno Díaz 2" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(dialog).toHaveTextContent("A1001");
+    expect(dialog).toHaveTextContent("Bruno Díaz 2");
+  });
+});
