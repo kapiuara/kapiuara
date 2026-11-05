@@ -2,6 +2,15 @@
 
 ## No publicado
 
+### Agregado: ítems propios en `KapiAccountMenu` (`items`, `hideBuiltins`)
+
+- `items?: KapiMenuItem[]`: entradas propias (por ejemplo «Cambiar organización») después de «Configuración» y
+  antes del tema y «Cerrar sesión», con el renderer de ítems compartido: enlaces, marcables, separadores,
+  encabezados y submenús, con el mismo teclado que los ítems fijos.
+- `hideBuiltins?: KapiAccountMenuBuiltin[]` (`"notifications"`, `"profile"`, `"config"`, `"theme"`, `"logout"`):
+  oculta ítems fijos; para reordenar uno, se oculta y se agrega en `items`.
+- Sin estas props nada cambia: mismos ítems, mismo orden y los mismos callbacks.
+
 ### Agregado: ítems de menú para apps grandes (`KapiMenuItem`)
 
 Todo es opcional y vale en todos los menús (`KapiMenuButton`, `KapiContextMenu`, menús de `KapiTable` y

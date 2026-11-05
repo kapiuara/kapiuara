@@ -28,7 +28,12 @@ export { cardClasses, hasCardHeader } from "./cardLogic";
 export { KapiDivider, dividerClasses } from "./KapiDivider";
 export type { KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";
-export type { KapiAccountMenuProps, KapiAccountMenuUser, KapiAccountMenuLabels } from "./KapiAccountMenu";
+export type {
+  KapiAccountMenuBuiltin,
+  KapiAccountMenuProps,
+  KapiAccountMenuUser,
+  KapiAccountMenuLabels
+} from "./KapiAccountMenu";
 export { KapiNotificationBell, DEFAULT_NOTIFICATION_BELL_LABELS } from "./KapiNotificationBell";
 export type {
   KapiNotification,

@@ -65,6 +65,73 @@ export type MenuListProps = {
   "aria-labelledby"?: string | undefined;
 };
 
+/** Submenú abierto (índice del ítem padre) y su pedido de foco (`0`: abierto con hover, sin foco). */
+type SubmenuState = { index: number; focus: number } | null;
+
+/**
+ * Submenús de una lista de ítems: refs de cada ítem por índice, cuál está abierto, apertura con
+ * teclado/click/hover (pausa `SUBMENU_HOVER_MS`) y vuelta al ítem padre. Lo comparten `MenuList` y los
+ * menús con contenido mixto que dibujan sus ítems con `MenuEntry` (KapiAccountMenu).
+ */
+export const useMenuSubmenus = (items: readonly KapiMenuItem[]) => {
+  const itemEls = useRef<(HTMLElement | null)[]>([]);
+  const subRef = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [sub, setSub] = useState<SubmenuState>(null);
+
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  const focusItem = (index: number) => itemEls.current[index]?.focus();
+
+  const openSub = (index: number, focus: boolean) =>
+    setSub((prev) => ({
+      index,
+      focus: focus ? (prev?.focus ?? 0) + 1 : prev?.index === index ? prev.focus : 0
+    }));
+
+  const closeSub = () => {
+    if (sub === null) return;
+    // Si el foco estaba adentro del submenú, vuelve al ítem padre (si no, quedaría en el body).
+    if (subRef.current?.contains(document.activeElement)) focusItem(sub.index);
+    setSub(null);
+  };
+
+  const hasSubmenu = (index: number): boolean => {
+    const it = items[index];
+    return it !== undefined && isActionMenuItem(it) && !it.disabled && (it.items?.length ?? 0) > 0;
+  };
+
+  const onItemEnter = (index: number) => {
+    clearTimeout(hoverTimer.current);
+    if (sub?.index === index) return;
+    hoverTimer.current = setTimeout(() => {
+      if (hasSubmenu(index)) openSub(index, false);
+      else closeSub();
+    }, SUBMENU_HOVER_MS);
+  };
+
+  const onItemLeave = () => clearTimeout(hoverTimer.current);
+
+  /** Props de `MenuEntry` que dependen del estado de submenús, para el ítem `i` de `items`. */
+  const entryProps = (i: number) => ({
+    itemRef: (el: HTMLElement | null) => {
+      itemEls.current[i] = el;
+    },
+    subOpen: sub?.index === i && hasSubmenu(i),
+    subFocus: sub?.index === i ? sub.focus : 0,
+    subRef,
+    onToggleSub: () => (sub?.index === i ? closeSub() : openSub(i, true)),
+    onBackFromSub: () => {
+      setSub(null);
+      focusItem(i);
+    },
+    onEnter: () => onItemEnter(i),
+    onLeave: onItemLeave
+  });
+
+  return { itemEls, focusItem, sub, openSub, closeSub, hasSubmenu, entryProps };
+};
+
 /**
  * Renderer único de los ítems de menú (`role="menu"` + ítems): navegación con flechas, Home/End y
  * typeahead, enlaces, ítems marcables, atajos, descripciones y submenús. Lo usan KapiContextMenu y
@@ -85,39 +152,15 @@ export const MenuList = ({
 }: MenuListProps) => {
   const link = useLabels("link", DEFAULT_LINK_LABELS);
   const typeahead = useTypeahead(TYPEAHEAD_MS);
-  const itemEls = useRef<(HTMLElement | null)[]>([]);
-  const subRef = useRef<HTMLDivElement>(null);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  const [sub, setSub] = useState<{ index: number; focus: number } | null>(null);
+  const subs = useMenuSubmenus(items);
+  const { itemEls, focusItem, openSub, hasSubmenu } = subs;
   const enabled = actionableIndexes(items);
   const nested = onBack !== undefined;
-
-  const focusItem = (index: number) => itemEls.current[index]?.focus();
 
   useEffect(() => {
     if (focusRequest > 0) focusItem(initialMenuFocus(enabled));
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a focus is requested
   }, [focusRequest]);
-
-  useEffect(() => () => clearTimeout(hoverTimer.current), []);
-
-  const openSub = (index: number, focus: boolean) =>
-    setSub((prev) => ({
-      index,
-      focus: focus ? (prev?.focus ?? 0) + 1 : prev?.index === index ? prev.focus : 0
-    }));
-
-  const closeSub = () => {
-    if (sub === null) return;
-    // Si el foco estaba adentro del submenú, vuelve al ítem padre (si no, quedaría en el body).
-    if (subRef.current?.contains(document.activeElement)) focusItem(sub.index);
-    setSub(null);
-  };
-
-  const hasSubmenu = (index: number): boolean => {
-    const it = items[index];
-    return it !== undefined && isActionMenuItem(it) && !it.disabled && (it.items?.length ?? 0) > 0;
-  };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const from = itemEls.current.findIndex((el) => el !== null && el === document.activeElement);
@@ -161,17 +204,6 @@ export const MenuList = ({
     }
   };
 
-  const onItemEnter = (index: number) => {
-    clearTimeout(hoverTimer.current);
-    if (sub?.index === index) return;
-    hoverTimer.current = setTimeout(() => {
-      if (hasSubmenu(index)) openSub(index, false);
-      else closeSub();
-    }, SUBMENU_HOVER_MS);
-  };
-
-  const onItemLeave = () => clearTimeout(hoverTimer.current);
-
   return (
     <div
       ref={ref}
@@ -194,24 +226,12 @@ export const MenuList = ({
         return (
           <MenuEntry
             key={it.id ?? `m${i}`}
+            {...subs.entryProps(i)}
             item={it}
             index={i}
             newTabLabel={link.newTab}
-            itemRef={(el) => {
-              itemEls.current[i] = el;
-            }}
-            subOpen={sub?.index === i && hasSubmenu(i)}
-            subFocus={sub?.index === i ? sub.focus : 0}
-            subRef={subRef}
-            onToggleSub={() => (sub?.index === i ? closeSub() : openSub(i, true))}
-            onBackFromSub={() => {
-              setSub(null);
-              focusItem(i);
-            }}
             onActivate={onActivate}
             onClose={onClose}
-            onEnter={() => onItemEnter(i)}
-            onLeave={onItemLeave}
           />
         );
       })}
@@ -219,7 +239,7 @@ export const MenuList = ({
   );
 };
 
-type MenuEntryProps = {
+export type MenuEntryProps = {
   item: MenuActionItem;
   index: number;
   newTabLabel: string;
@@ -235,7 +255,11 @@ type MenuEntryProps = {
   onLeave: () => void;
 };
 
-const MenuEntry = ({
+/**
+ * Un ítem accionable (botón o enlace, marcable, con submenú). `MenuList` lo usa para cada ítem; un menú
+ * con contenido mixto (KapiAccountMenu) lo usa directo, con `useMenuSubmenus`, sin otro renderer.
+ */
+export const MenuEntry = ({
   item,
   index,
   newTabLabel,
