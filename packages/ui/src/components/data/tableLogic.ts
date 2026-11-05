@@ -1,4 +1,5 @@
 // Lógica pura de KapiTable (sin React): se testea acá, no en el markup.
+import type { KapiPopoverSide } from "../overlays/popoverLogic";
 
 /** Ancho de la columna de checkboxes (px). Las columnas sticky arrancan después de ésta. */
 export const CHECKBOX_COL_WIDTH = 46;
@@ -417,19 +418,36 @@ export const setSidePins = (
   return side === "left" ? { left: next, right: rest } : { left: rest, right: next };
 };
 
+/** Margen (px) que el panel "Columnas" deja al borde de la ventana al recortar su alto. */
+const COLUMNS_PANEL_MARGIN = 16;
+
 /**
- * Lado y alto del panel "Columnas" según dónde está su botón: abajo si entra cómodo (360px), si no
- * hacia el lado con más lugar; el alto se recorta a ese lugar (entre 220 y 560px).
+ * Opciones del motor para el panel "Columnas": abajo del botón, alineado a su fin; arriba si abajo no
+ * entra y arriba hay más lugar. Sólo decide el lado (el CSS lo posiciona con `kapi-dropdown__menu--up`).
  */
-export const columnsPanelPlace = (
+export const COLUMNS_PANEL_PLACEMENT = {
+  side: "bottom",
+  align: "end",
+  offset: 6,
+  flip: "auto",
+  shift: false
+} as const;
+
+/**
+ * Alto que el motor usa para decidir el lado del panel "Columnas" (no se mide: el alto real ya sale
+ * recortado). 370 + `offset` = 376 = los 360px cómodos más el margen de 16 al borde.
+ */
+export const COLUMNS_PANEL_ESTIMATE = { width: 240, height: 370 } as const;
+
+/** Alto máximo del panel "Columnas" en el lado elegido: el lugar hasta el borde, entre 220 y 560px. */
+export const columnsPanelMaxHeight = (
+  side: KapiPopoverSide,
   button: { top: number; bottom: number },
   viewportHeight: number,
-  margin = 16
-): { up: boolean; maxHeight: number } => {
-  const below = viewportHeight - button.bottom - margin;
-  const above = button.top - margin;
-  const up = below < 360 && above > below;
-  return { up, maxHeight: Math.max(220, Math.min(up ? above : below, 560)) };
+  margin = COLUMNS_PANEL_MARGIN
+): number => {
+  const room = side === "top" ? button.top - margin : viewportHeight - button.bottom - margin;
+  return Math.max(220, Math.min(room, 560));
 };
 
 /* ---------- Menú del encabezado ---------- */

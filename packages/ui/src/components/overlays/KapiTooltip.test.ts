@@ -62,4 +62,38 @@ describe("tooltipAnchor", () => {
     expect(tooltipAnchor("top", rect)).toEqual({ x: 42, y: 92 });
     expect(tooltipAnchor("bottom", rect)).toEqual({ x: 42, y: 148 });
   });
+  // Pins de regresión (T14): pegado a los bordes el punto no se acota (el CSS corre la burbuja desde ahí).
+  it("pegado al borde izquierdo o superior el punto puede quedar negativo, sin acotar", () => {
+    const edge = { top: 3, bottom: 23, left: 4, right: 24 };
+    expect(tooltipAnchor("left", edge)).toEqual({ x: -6, y: 13 });
+    expect(tooltipAnchor("top", edge)).toEqual({ x: 14, y: -5 });
+  });
+  it("pegado al borde derecho o inferior tampoco se acota", () => {
+    const edge = { top: 790, bottom: 810, left: 1270, right: 1290 };
+    expect(tooltipAnchor("right", edge)).toEqual({ x: 1300, y: 800 });
+    expect(tooltipAnchor("bottom", edge)).toEqual({ x: 1280, y: 818 });
+  });
+  it("acepta un DOMRect real (lados como getters del prototipo, no propiedades propias)", () => {
+    class RectLike {
+      get top() {
+        return 100;
+      }
+      get bottom() {
+        return 140;
+      }
+      get left() {
+        return 20;
+      }
+      get right() {
+        return 64;
+      }
+    }
+    expect(tooltipAnchor("right", new RectLike())).toEqual({ x: 74, y: 120 });
+    expect(tooltipAnchor("top", new RectLike())).toEqual({ x: 42, y: 92 });
+  });
+  it("con coordenadas fraccionarias conserva el punto exacto (el redondeo es del componente)", () => {
+    const frac = { top: 10.5, bottom: 31.25, left: 7.25, right: 40.75 };
+    expect(tooltipAnchor("right", frac)).toEqual({ x: 50.75, y: 20.875 });
+    expect(tooltipAnchor("top", frac)).toEqual({ x: 24, y: 2.5 });
+  });
 });

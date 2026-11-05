@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -113,5 +113,71 @@ describe("KapiFab con panel (DOM)", () => {
     );
     await user.click(screen.getByRole("button", { name: "Panel" }));
     expect(await axe(document.body)).toHaveNoViolations();
+  });
+});
+
+describe("KapiFab arrastrado (pins T14)", () => {
+  /** El contenedor flotante se mide con el rect simulado en la posición arrastrada (`left`/`top`). */
+  const mockWrapRect = (wrap: HTMLElement) => {
+    wrap.getBoundingClientRect = () => {
+      const left = parseFloat(wrap.style.left) || window.innerWidth - 80;
+      const top = parseFloat(wrap.style.top) || window.innerHeight - 80;
+      return {
+        left,
+        top,
+        right: left + 56,
+        bottom: top + 56,
+        width: 56,
+        height: 56,
+        x: left,
+        y: top,
+        toJSON: () => ({})
+      };
+    };
+  };
+  const drag = (main: HTMLElement, from: { x: number; y: number }, to: { x: number; y: number }) => {
+    fireEvent.pointerDown(main, { button: 0, clientX: from.x, clientY: from.y });
+    fireEvent.pointerMove(window, { clientX: to.x, clientY: to.y });
+    fireEvent.pointerUp(window);
+  };
+
+  it("arrastrado al rincón superior izquierdo, el panel abre hacia abajo al inicio", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderKapi(<KapiFab label="Panel" draggable panel={<p>Contenido</p>} />);
+      const main = screen.getByRole("button", { name: "Panel" });
+      const wrap = main.closest<HTMLElement>(".kapi-fab-wrap")!;
+      mockWrapRect(wrap);
+      const start = { x: window.innerWidth - 50, y: window.innerHeight - 50 };
+      drag(main, start, { x: 30 + 50 - 80 + 0, y: 30 + 50 - 80 });
+      expect(wrap.style.left).toBe("8px");
+      expect(wrap.style.top).toBe("8px");
+      act(() => {
+        vi.runAllTimers();
+      });
+      fireEvent.click(main);
+      expect(screen.getByRole("dialog")).toHaveClass("kapi-fab-panel--down-start");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("arrastrado a la mitad derecha de arriba abre hacia abajo al fin", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    try {
+      renderKapi(<KapiFab label="Panel" draggable panel={<p>Contenido</p>} />);
+      const main = screen.getByRole("button", { name: "Panel" });
+      const wrap = main.closest<HTMLElement>(".kapi-fab-wrap")!;
+      mockWrapRect(wrap);
+      const start = { x: window.innerWidth - 50, y: window.innerHeight - 50 };
+      drag(main, start, { x: start.x, y: 100 });
+      act(() => {
+        vi.runAllTimers();
+      });
+      fireEvent.click(main);
+      expect(screen.getByRole("dialog")).toHaveClass("kapi-fab-panel--down-end");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

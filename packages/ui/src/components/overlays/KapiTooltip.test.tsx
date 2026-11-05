@@ -106,6 +106,55 @@ describe("KapiTooltip (DOM)", () => {
     expect(wrapper).toHaveAttribute("data-side", "right");
   });
 
+  it("pegado al borde derecho da vuelta a la izquierda y fija el punto de ese lado (pin T14)", () => {
+    const { container } = renderKapi(
+      <KapiTooltip label="Mi trabajo">
+        <button type="button" aria-label="Mi trabajo" />
+      </KapiTooltip>
+    );
+    const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+    const right = window.innerWidth - 4;
+    wrapper.getBoundingClientRect = () => ({
+      top: 100.4,
+      bottom: 140.4,
+      left: right - 44,
+      right,
+      width: 44,
+      height: 40,
+      x: right - 44,
+      y: 100.4,
+      toJSON: () => ({})
+    });
+    fireEvent.mouseEnter(wrapper);
+    expect(wrapper).toHaveAttribute("data-side", "left");
+    expect(wrapper.style.getPropertyValue("--kapi-tip-x")).toBe(`${right - 44 - 10}px`);
+    expect(wrapper.style.getPropertyValue("--kapi-tip-y")).toBe("120px");
+  });
+
+  it("pegado arriba con prefer top da vuelta abajo (pin T14)", () => {
+    const { container } = renderKapi(
+      <KapiTooltip label="Mi trabajo" prefer="top">
+        <button type="button" aria-label="Mi trabajo" />
+      </KapiTooltip>
+    );
+    const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+    wrapper.getBoundingClientRect = () => ({
+      top: 2,
+      bottom: 32,
+      left: 100,
+      right: 131,
+      width: 31,
+      height: 30,
+      x: 100,
+      y: 2,
+      toJSON: () => ({})
+    });
+    fireEvent.mouseEnter(wrapper);
+    expect(wrapper).toHaveAttribute("data-side", "bottom");
+    expect(wrapper.style.getPropertyValue("--kapi-tip-x")).toBe("116px");
+    expect(wrapper.style.getPropertyValue("--kapi-tip-y")).toBe("40px");
+  });
+
   describe("top layer (popover)", () => {
     const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
     const original = {

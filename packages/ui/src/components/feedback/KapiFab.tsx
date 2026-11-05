@@ -2,6 +2,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type PointerEvent as ReactPointerEvent,
@@ -19,6 +20,7 @@ import {
 } from "./fabLogic";
 import { useKapiRoot } from "../../hooks/kapiRoot";
 import { useDismiss } from "../../hooks/useDismiss";
+import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -166,13 +168,26 @@ export const KapiFab = ({
     (first ?? el)?.focus();
   }, [open, hasPanel]);
 
-  // Si la ventana se achica, reacomodar el FAB movido.
+  // Si la ventana se achica, reacomodar el FAB movido (un cálculo por frame; sin cambio, sin re-render).
+  const moved = pos !== null;
   useEffect(() => {
-    if (!pos) return undefined;
-    const onResize = () => setPos((p) => (p ? clampNow(p) : p));
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, [pos, clampNow]);
+    if (!moved) return undefined;
+    return onViewportChange(() =>
+      setPos((p) => {
+        if (!p) return p;
+        const next = clampNow(p);
+        return next.x === p.x && next.y === p.y ? p : next;
+      })
+    );
+  }, [moved, clampNow]);
+
+  // Arrastrado, el panel abre hacia donde haya más lugar: se mide el contenedor después de moverlo
+  // (antes del paint), nunca durante el render.
+  const [dragPlacement, setDragPlacement] = useState<FabPanelPlacement | null>(null);
+  useLayoutEffect(() => {
+    const el = wrapRef.current;
+    setDragPlacement(pos && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport()) : null);
+  }, [pos, open, root]);
 
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!draggable || e.button !== 0 || !wrapRef.current) return;
@@ -215,8 +230,7 @@ export const KapiFab = ({
   if (!root) return null;
 
   // Sin arrastrar, el panel sale del rincón de `position`; arrastrado, hacia donde haya más lugar.
-  const wrapRect = pos && wrapRef.current ? wrapRef.current.getBoundingClientRect() : null;
-  const placement = wrapRect ? fabPanelPlacement(wrapRect, placementViewport()) : PANEL_FROM_CORNER[position];
+  const placement = (pos && dragPlacement) || PANEL_FROM_CORNER[position];
 
   const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [
