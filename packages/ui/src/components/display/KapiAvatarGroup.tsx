@@ -1,5 +1,5 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
-import { KapiAvatar, type KapiAvatarColor, type KapiAvatarSize, type KapiAvatarTone } from "./KapiAvatar";
+import { KapiAvatar, type KapiAvatarSize, type KapiAvatarTone } from "./KapiAvatar";
 import { avatarOverlapPx, overflowLabel, splitAvatarGroup } from "./avatarGroupLogic";
 import "./display.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -25,7 +25,7 @@ export type KapiAvatarGroupItem = {
   /** Color por rol (`auto` según el nombre). */
   tone?: KapiAvatarTone;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  color?: KapiAvatarColor;
+  color?: KapiAvatarTone;
 };
 
 export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {

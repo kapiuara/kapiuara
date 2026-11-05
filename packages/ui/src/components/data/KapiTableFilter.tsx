@@ -86,6 +86,7 @@ export function KapiTableFilter({
   columns,
   count,
   loadDelay,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   debounce: debounceAlias,
   label,
   size = "sm",

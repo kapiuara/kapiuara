@@ -25,13 +25,16 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
   label: string;
   /** Ícono (lucide-react). Se muestra en las variantes `icon` y `both`. */
   icon?: ReactNode;
-  /** Contador en píldora a la derecha, con separadores de miles del español, que agrupa desde
-   * cinco cifras (`14760` → «14.760»; `4760` queda «4760»). */
+  /**
+   * Contador en píldora a la derecha, con los separadores de miles del locale de formato
+   * (`KapiLocaleProvider`); con el default (`es`) agrupa desde cinco cifras (`14760` → «14.760»;
+   * `4760` queda «4760»).
+   */
   count?: number;
   /** Tono del ítem cuando está activo (en vez del primario); sin activar no se ve. */
   activeTone?: KapiSegmentedTone;
   /** Nombre anterior de `activeTone`, deprecado. @deprecated Usar `activeTone` (mismos valores). */
-  color?: KapiSegmentedColor;
+  color?: KapiSegmentedTone;
   /**
    * Estado permanente del ítem: tiñe el label y el contador **siempre**, sin tocar el fondo, para que una
    * opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Si además está activa, el
@@ -45,7 +48,7 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
 /** Tono del ítem activo: `activeTone`, o el deprecado `color`. */
 const activeToneOf = (item: {
   activeTone?: KapiSegmentedTone;
-  color?: KapiSegmentedColor;
+  color?: KapiSegmentedTone;
 }): KapiSegmentedTone | undefined => resolveTone(item.activeTone, item.color, undefined);
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */

@@ -43,6 +43,18 @@ export default tseslint.config(
     },
   },
 
+  // Deprecations: library and demo code use only canonical names (a deprecated alias stays for
+  // apps until 1.0). Type-aware, so it only runs where it pays: not on tests (they exercise the
+  // aliases on purpose) nor on barrels (re-exporting an alias is the alias).
+  {
+    files: ["src/**/*.{ts,tsx}", "demo/**/*.{ts,tsx}"],
+    ignores: ["**/*.test.{ts,tsx}", "src/test/**", "src/**/index.ts"],
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+    rules: { "@typescript-eslint/no-deprecated": "error" },
+  },
+
   // Library API: named exports only (one canonical name per component, tree-shake friendly).
   {
     files: ["src/**/*.{ts,tsx}"],

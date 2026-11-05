@@ -325,6 +325,7 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
       : {
           label: item.label,
           ...(item.icon !== undefined && { icon: item.icon }),
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
           ...(resolveMenuItemTone(item.tone, item.danger) === "danger" && { tone: "danger" as const }),
           disabled: busy || item.disabled === true,
           onClick: () => onRun(item.onAction)

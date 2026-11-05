@@ -35,32 +35,32 @@ import { useAsyncLoader, type AsyncLoaderSlot } from "../../hooks/useAsyncLoader
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiAutocompleteRenderContext = {
-  /** Current input text (for custom highlighting). */
+  /** Texto actual del input (para resaltar a medida). */
   query: string;
-  /** Whether this option is the keyboard/hover active one. */
+  /** Si esta opción es la activa (por teclado o hover). */
   active: boolean;
 };
 
 type KapiAutocompleteBaseProps<T> = {
-  /** Input text; with it the field is controlled. */
+  /** Texto del input; con él el campo es controlado. */
   value?: string | undefined;
   /** Valor inicial sin controlar (sin `value`): el campo guarda el texto tipeado. @default "" */
   defaultValue?: string | undefined;
-  /** Called with the new text on every keystroke, and with the option label on select (see `fillOnSelect`). */
+  /** Recibe el texto nuevo en cada tecla, y el texto de la opción al elegirla (ver `fillOnSelect`). */
   onChange?: ((text: string) => void) | undefined;
-  /** Called when a suggestion is chosen (Enter or click). */
+  /** Se llama al elegir una sugerencia (Enter o clic). */
   onSelect?: (option: T) => void;
-  /** Text of an option. Defaults to the string itself or its `label` property. */
+  /** Texto de una opción. Por defecto, el string mismo o su propiedad `label`. */
   getLabel?: (option: T) => string;
-  /** Stable React key of an option. Defaults to its label. */
+  /** Key estable de React de una opción. Por defecto, su texto. */
   getKey?: (option: T) => string | number;
-  /** Custom option content. Defaults to the label with the matched fragment highlighted. */
+  /** Contenido a medida de una opción. Por defecto, su texto con el fragmento buscado resaltado. */
   renderOption?: (option: T, context: KapiAutocompleteRenderContext) => ReactNode;
-  /** Write the chosen option label into the input via `onChange` on select. Default `true`. */
+  /** Al elegir, escribe el texto de la opción en el input vía `onChange`. @default true */
   fillOnSelect?: boolean;
-  /** Minimum trimmed characters before the dropdown opens (and async loads fire). Default `0`. */
+  /** Mínimo de caracteres (sin espacios en los bordes) para abrir el menú y disparar la carga async. @default 0 */
   minChars?: number;
-  /** Max suggestions shown. Default `8`. */
+  /** Máximo de sugerencias visibles. @default 8 */
   maxResults?: number;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 250 */
   loadDelay?: number | undefined;
@@ -83,7 +83,7 @@ type KapiAutocompleteBaseProps<T> = {
    * @deprecated Usa `loadingMessage`.
    */
   loadingText?: string | undefined;
-  /** Fixed copy (key `autocomplete`). */
+  /** Textos fijos (clave `autocomplete` del locale). */
   labels?: KapiLabelsOverride<KapiAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
   size?: KapiInputSize;
@@ -97,7 +97,7 @@ type KapiAutocompleteBaseProps<T> = {
   required?: boolean;
   /** Texto de ayuda o error bajo el campo. */
   help?: ReactNode;
-  /** Class of the `KapiField` wrapper (if `label`/`help`). `className` goes to the input. */
+  /** Clase del `KapiField` propio (con `label` o `help`). `className` va al input. */
   fieldClassName?: string;
   /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
   className?: string;
@@ -105,14 +105,14 @@ type KapiAutocompleteBaseProps<T> = {
   ref?: Ref<HTMLInputElement>;
 };
 
-/** Synchronous suggestions: filtered locally by label. */
+/** Sugerencias síncronas: se filtran localmente por su texto. */
 type KapiAutocompleteSyncProps<T> = {
   /** Sugerencias fijas; se filtran localmente por su texto. Excluye `loadOptions`. */
   options: readonly T[];
   /** Solo en el modo asíncrono (excluye `options`). */
   loadOptions?: never;
 };
-/** Asynchronous suggestions: `loadOptions` owns the filtering; results are not re-filtered. */
+/** Sugerencias asíncronas: `loadOptions` decide el filtro; el resultado no se vuelve a filtrar. */
 type KapiAutocompleteAsyncProps<T> = {
   /**
    * Busca las sugerencias para el texto tipeado; el resultado se muestra tal cual (sin refiltrar).
@@ -147,14 +147,15 @@ export const DEFAULT_AUTOCOMPLETE_LABELS: KapiAutocompleteLabels = {
   loading: "Buscando…"
 };
 
-/** Vertical space between the input and its portaled menu, in px. */
+/** Espacio vertical entre el input y su menú portaleado, en px. */
 const MENU_GAP = 6;
 /** Punto de partida async: búsqueda vacía sin sugerencias (no muestra "Buscando…" al enfocar). */
 const EMPTY_ASYNC: AsyncLoaderSlot<readonly never[]> = { key: "", data: [], error: false };
 
 /**
- * Free-text typeahead (ARIA combobox + listbox). Suggestions come from `options` (filtered locally)
- * or `loadOptions` (debounced, with a loading state; a stale request is aborted and never writes).
+ * Texto libre con sugerencias (combobox + listbox ARIA). Las sugerencias salen de `options` (filtradas
+ * localmente) o de `loadOptions` (con espera tras la última tecla y estado de carga; un pedido viejo se
+ * aborta y nunca escribe).
  */
 export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const {
@@ -169,10 +170,13 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     minChars = 0,
     maxResults = 8,
     loadDelay,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
     debounceMs,
     emptyMessage,
     loadingMessage,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
     noResultsText: noResultsProp,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
     loadingText: loadingProp,
     labels,
     size,

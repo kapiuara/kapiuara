@@ -1,4 +1,4 @@
-import { useId, useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useId, useMemo, useState, type SubmitEvent, type ReactNode } from "react";
 import { Filter, Search, SearchX, ShieldCheck } from "lucide-react";
 import {
   KapiBadge,
@@ -225,7 +225,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
     setPagina(1);
   };
 
-  const buscarTexto = (e: FormEvent) => {
+  const buscarTexto = (e: SubmitEvent) => {
     e.preventDefault();
     cambiar({ q: texto.trim() });
   };

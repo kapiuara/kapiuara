@@ -143,6 +143,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   expandedIds,
   defaultExpandedIds,
   onExpandedIdsChange,
+  /* eslint-disable @typescript-eslint/no-deprecated -- alias deprecados, se mantienen hasta 1.0 */
   expanded: legacyExpanded,
   defaultExpanded: legacyDefaultExpanded,
   onExpandedChange: legacyOnExpandedChange,
@@ -153,6 +154,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   selected: legacySelected,
   defaultSelected: legacyDefaultSelected,
   onSelectedChange: legacyOnSelectedChange,
+  /* eslint-enable @typescript-eslint/no-deprecated */
   multiple = false,
   renderLabel,
   labels,

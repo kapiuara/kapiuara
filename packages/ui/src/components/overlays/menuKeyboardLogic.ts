@@ -39,8 +39,8 @@ export type MenuKeyIntent =
   { kind: "move"; dir: MenuNavKey } | { kind: "close"; returnFocus: boolean } | { kind: "none" };
 
 /**
- * What a key does inside an open menu. Escape closes and returns focus to the trigger; Tab closes
- * and lets focus move on. Enter/Space are left to the native `<button>` items.
+ * Qué hace una tecla dentro de un menú abierto. Escape cierra y devuelve el foco al disparador; Tab
+ * cierra y deja que el foco siga. Enter/Espacio quedan para los ítems `<button>` nativos.
  */
 export const menuKeyIntent = (key: string): MenuKeyIntent => {
   const dir = navKeyOf(key, "vertical");
@@ -121,11 +121,11 @@ export const findTypeaheadMatch = (
   return -1;
 };
 
-/** Index to focus when the menu opens: `preferred` (e.g. the selected option) if enabled, else the first. */
+/** Índice a enfocar al abrir el menú: `preferred` (p. ej. la opción elegida) si está habilitado; si no, el primero. */
 export const initialMenuFocus = (enabled: readonly number[], preferred?: number): number =>
   preferred !== undefined && enabled.includes(preferred) ? preferred : (enabled[0] ?? -1);
 
-/** Reads the `data-menu-index` of the focused element (-1 when focus is outside the items). */
+/** Lee el `data-menu-index` del elemento enfocado (-1 si el foco está fuera de los ítems). */
 export const focusedMenuIndex = (el: Element | null): number => {
   const raw = el?.getAttribute("data-menu-index");
   return raw === null || raw === undefined ? -1 : Number(raw);

@@ -3,7 +3,11 @@ import { clampOffcanvasWidth, widthFromDrag } from "../overlays/offcanvasResize"
 
 export type KapiContextPanelSide = "left" | "right";
 
-/** Estado efectivo: el controlado gana; si no hay, el interno. */
+/**
+ * Estado efectivo: el controlado gana; si no hay, el interno.
+ * @deprecated Interno, se quita en 1.0: usa `collapsed ?? internalCollapsed` en su lugar (KapiContextPanel ya resuelve solo su
+ * estado controlado).
+ */
 export const resolveCollapsed = (controlled: boolean | undefined, internal: boolean): boolean =>
   controlled ?? internal;
 

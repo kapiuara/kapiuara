@@ -81,6 +81,7 @@ export const KapiChatList = <Id extends string = string>({
   activeId,
   onSelect,
   emptyMessage,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   empty: emptyAlias,
   labels,
   ref,

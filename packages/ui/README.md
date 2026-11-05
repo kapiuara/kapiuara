@@ -304,6 +304,29 @@ El build de la librería emite un módulo por archivo fuente (`preserveModules`,
 al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `KapiButton` suma ~0,6 kB
 minificados en lugar de ~11 kB con el archivo único anterior.
 
+## Avisos de API deprecada
+
+Los nombres viejos (props, tipos, valores y funciones renombradas) siguen andando hasta 1.0 como alias
+`@deprecated`, y el JSDoc de cada uno dice qué usar en su lugar. También están deprecados los helpers de
+lógica pura que se exportaban sólo para testear (`Interno; usa <componente> en su lugar` o `Interno, se
+quita en 1.0`): la app usa el componente o hook que los envuelve. El editor los tacha, pero el build no
+avisa: para que salten en la app, sumá la regla de typescript-eslint (necesita lint con tipos):
+
+```js
+// eslint.config.js de la app
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(...tseslint.configs.recommended, {
+  files: ["src/**/*.{ts,tsx}"],
+  languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+  rules: { "@typescript-eslint/no-deprecated": "warn" }
+});
+```
+
+Con `"warn"` la migración no frena el CI; pasala a `"error"` cuando la app quede limpia. La librería corre
+la misma regla en `"error"` sobre su código y el demo (los tests y los barriles quedan afuera: ejercitan y
+reexportan los alias a propósito).
+
 ## Rendimiento: cómo usarla liviana
 
 Qué paga una app real y qué conviene hacer. Los números salen de medir `gestion` (Licencias: tabla, filtros,

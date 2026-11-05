@@ -11,7 +11,12 @@ export type {
   KapiStepsProps,
   KapiStepsSize
 } from "./KapiSteps";
-export { resolveSteps, stepsClasses } from "./stepsLogic";
+export {
+  /** @deprecated Interno; usa `KapiSteps` en su lugar. Se quita en 1.0. */
+  resolveSteps,
+  /** @deprecated Interno; usa `KapiSteps` en su lugar. Se quita en 1.0. */
+  stepsClasses
+} from "./stepsLogic";
 export type { ResolvedSteps as KapiResolvedSteps } from "./stepsLogic";
 export { KapiContextPanel, KapiContextSections, DEFAULT_CONTEXT_PANEL_LABELS } from "./KapiContextPanel";
 export type {
@@ -35,30 +40,75 @@ export type {
 } from "./KapiCollapsiblePanel";
 export { KapiTabPanel, KapiTabs } from "./KapiTabs";
 export type { KapiTabItem, KapiTabPanelProps, KapiTabsProps, KapiTabsSize } from "./KapiTabs";
-export { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
+export {
+  /** @deprecated Interno; usa `KapiTabs` en su lugar. Se quita en 1.0. */
+  nextTabId,
+  /** @deprecated Interno; usa `KapiTabs` en su lugar. Se quita en 1.0. */
+  tabClasses,
+  tabId,
+  /** @deprecated Interno; usa `KapiTabs` en su lugar. Se quita en 1.0. */
+  tabPanelId
+} from "./tabsLogic";
 export { KapiBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItem, KapiBreadcrumbLabels, KapiBreadcrumbProps } from "./KapiBreadcrumb";
-export { breadcrumbKinds } from "./breadcrumbLogic";
+export {
+  /** @deprecated Interno; usa `KapiBreadcrumb` en su lugar. Se quita en 1.0. */
+  breadcrumbKinds
+} from "./breadcrumbLogic";
 export type { KapiBreadcrumbItemKind } from "./breadcrumbLogic";
 export { KapiAccordion } from "./KapiAccordion";
 export type { KapiAccordionItem, KapiAccordionProps } from "./KapiAccordion";
-export { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
+export {
+  /** @deprecated Interno; usa `KapiAccordion` en su lugar. Se quita en 1.0. */
+  normalizeOpenIds,
+  /** @deprecated Interno; usa `KapiAccordion` en su lugar. Se quita en 1.0. */
+  toggleOpenId
+} from "./accordionLogic";
 export { KapiTree, DEFAULT_TREE_LABELS } from "./KapiTree";
 export type { KapiTreeLabels, KapiTreeProps } from "./KapiTree";
 export type { KapiTreeNode } from "./treeLogic";
 export { KapiFilterChips, DEFAULT_FILTER_CHIPS_LABELS } from "./KapiFilterChips";
 export type { KapiFilterChipsLabels, KapiFilterChipsProps } from "./KapiFilterChips";
-export { filterChipClasses, activeChipIndex, nextChipIndex, chipAriaLabel } from "./filterChipsLogic";
+export {
+  /** @deprecated Interno; usa `KapiFilterChips` en su lugar. Se quita en 1.0. */
+  filterChipClasses,
+  /** @deprecated Interno; usa `KapiFilterChips` en su lugar. Se quita en 1.0. */
+  activeChipIndex,
+  /** @deprecated Interno; usa `KapiFilterChips` en su lugar. Se quita en 1.0. */
+  nextChipIndex,
+  /** @deprecated Interno; usa `KapiFilterChips` en su lugar. Se quita en 1.0. */
+  chipAriaLabel
+} from "./filterChipsLogic";
 export type { KapiFilterChipItem, KapiFilterChipTone } from "./filterChipsLogic";
 export { useKapiPanelMini } from "./panelMini";
 export type { KapiPanelMiniState } from "./panelMini";
 export type { KapiPanelCollapsedMode } from "./panelMiniLogic";
 export { KapiNavBadge } from "./KapiNavBadge";
 export type { KapiNavBadgeProps } from "./KapiNavBadge";
-export { NAV_BADGE_MAX, NAV_BADGE_PANEL_MAX, navBadgeA11yText, navBadgeView } from "./navBadgeLogic";
+export {
+  NAV_BADGE_MAX,
+  NAV_BADGE_PANEL_MAX,
+  /** @deprecated Interno; usa `KapiRail` o `KapiNavBadge` en su lugar. Se quita en 1.0. */
+  navBadgeA11yText,
+  /** @deprecated Interno; usa `KapiNavBadge` en su lugar. Se quita en 1.0. */
+  navBadgeView
+} from "./navBadgeLogic";
 export type { KapiNavBadgeValue, KapiNavBadgeView } from "./navBadgeLogic";
 export { KapiPanelGroup } from "./KapiPanelGroup";
 export type { KapiPanelGroupItem, KapiPanelGroupProps } from "./KapiPanelGroup";
-export { panelGroupClasses, resolveOpen, formatCount, PANEL_GROUP_COUNT_MAX } from "./panelGroupLogic";
-export { canCollapse, ctxPanelClasses, resolveCollapsed } from "./contextPanelLogic";
+export {
+  /** @deprecated Interno; usa `KapiPanelGroup` en su lugar. Se quita en 1.0. */
+  panelGroupClasses,
+  resolveOpen,
+  /** @deprecated Interno; usa `KapiPanelGroup` en su lugar. Se quita en 1.0. */
+  formatCount,
+  PANEL_GROUP_COUNT_MAX
+} from "./panelGroupLogic";
+export {
+  /** @deprecated Interno; usa `KapiContextPanel` en su lugar. Se quita en 1.0. */
+  canCollapse,
+  /** @deprecated Interno; usa `KapiContextPanel` en su lugar. Se quita en 1.0. */
+  ctxPanelClasses,
+  resolveCollapsed
+} from "./contextPanelLogic";
 export type { KapiContextPanelSide } from "./contextPanelLogic";

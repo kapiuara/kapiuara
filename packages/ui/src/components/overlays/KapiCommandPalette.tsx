@@ -77,6 +77,7 @@ const PaletteDialog = ({
   groups,
   placeholder: placeholderProp,
   emptyMessage,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   emptyLabel: emptyLabelProp,
   footerHint: footerHintProp,
   labels,
