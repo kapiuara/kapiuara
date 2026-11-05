@@ -97,6 +97,7 @@ const {
   KapiProgress,
   KapiRadio,
   KapiRail,
+  KapiRailAccount,
   KapiRating,
   KapiScrollArea,
   KapiSearchChip,
@@ -619,6 +620,10 @@ const entries: Record<string, Entry> = {
   KapiRail: {
     render: (r) => <KapiRail {...P} ref={r} items={[{ id: "x", label: "Inicio", icon: null }]} />,
     tag: "NAV"
+  },
+  KapiRailAccount: {
+    render: (r) => <KapiRailAccount {...P} ref={r} user={{ name: "Ana Pérez" }} />,
+    tag: "BUTTON"
   },
   KapiContextSlot: {
     render: (r) => (

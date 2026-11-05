@@ -63,7 +63,10 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   onChange?: ((id: Id) => void) | undefined;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: KapiSegmentedVariant | undefined;
-  /** Name for native forms: renders an `<input type="hidden">` with the selected `id`. */
+  /**
+   * Name for native forms: renders an `<input type="hidden">` with the selected `id`. With `disabled` the
+   * value is not submitted (like a disabled native field).
+   */
   name?: string | undefined;
   /** Fires when focus leaves the group as a whole (moving between options does not count). */
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
@@ -228,7 +231,15 @@ export const KapiSegmented = <Id extends string | number = string>({
           );
         return btn;
       })}
-      {name && <input type="hidden" name={name} value={value === undefined ? "" : String(value)} />}
+      {/* `disabled` como un campo nativo: un control deshabilitado no se envía con el formulario. */}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          value={value === undefined ? "" : String(value)}
+          disabled={disabled || undefined}
+        />
+      )}
     </div>
   );
 };

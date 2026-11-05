@@ -37,7 +37,7 @@ export {
 export { KapiCheckCard, checkCardClasses } from "./KapiCheckCard";
 export type { KapiCheckCardProps } from "./KapiCheckCard";
 export { KapiSelect, selectClasses, DEFAULT_SELECT_LABELS } from "./KapiSelect";
-export type { KapiSelectLabels } from "./KapiSelect";
+export type { KapiSelectLabels, KapiSelectRenderContext } from "./KapiSelect";
 export type {
   KapiSelectProps,
   KapiSelectBaseProps,

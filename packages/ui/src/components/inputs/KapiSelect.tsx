@@ -144,8 +144,19 @@ export interface KapiSelectBaseProps<T = unknown> {
   help?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al select. */
   fieldClassName?: string | undefined;
-  /** Contenido rico de cada opción en el menú (ícono, título, sub-label). */
-  renderOption?: (opt: KapiSelectOption<T>) => ReactNode;
+  /**
+   * Contenido rico de cada opción en el menú (ícono, título, sub-label). El segundo argumento trae el
+   * estado de la opción (`selected`, `active`, `disabled`) y el texto buscado (`query`), como el
+   * `renderOption` de `KapiAutocomplete`; la forma de un solo argumento sigue valiendo. Equivale al
+   * `renderLabel` de `KapiTree`: el texto de la opción (`label`) sigue nombrándola y buscándola.
+   */
+  renderOption?: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  /**
+   * Contenido del disparador cerrado con valor, en lugar del texto de la opción (simple) o de los chips
+   * (`multiple`). Recibe las opciones elegidas en orden; sin valor se ve el `placeholder` y no se llama.
+   * El valor que oyen los lectores de pantalla sigue saliendo de los `label`.
+   */
+  renderValue?: ((selected: readonly KapiSelectOption<T>[]) => ReactNode) | undefined;
   /**
    * Menú virtual: sólo se dibujan las opciones a la vista (con alto medido por fila), para listas de miles.
    * Teclado, typeahead, grupos y selección no cambian; cada opción lleva `aria-setsize`/`aria-posinset`.
@@ -222,6 +233,18 @@ export const selectClasses = ({
  * Select: combobox ARIA nativo (sin dependencias). Menú portaleado a `.kapi`
  * (escapa tablas/overflow), búsqueda sin acentos, teclado completo, grupos y múltiple con chips.
  */
+/** Estado de una opción que recibe `renderOption` como segundo argumento. */
+export type KapiSelectRenderContext = {
+  /** La opción está elegida. */
+  selected: boolean;
+  /** La opción es la activa del teclado o del puntero (`aria-activedescendant`). */
+  active: boolean;
+  /** La opción está deshabilitada. */
+  disabled: boolean;
+  /** Texto buscado en el control (vacío sin búsqueda). */
+  query: string;
+};
+
 export type KapiSelectLabels = {
   /** Botón que vacía la selección. */
   clear: string;
@@ -275,6 +298,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     placeholder: placeholderProp,
     size: sizeProp,
     renderOption,
+    renderValue,
     virtual = false,
     emptyMessage,
     noOptionsMessage: noOptionsProp,
@@ -646,6 +670,9 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     "aria-busy": busy || undefined
   };
 
+  // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto.
+  const customValue = renderValue && hasValue ? renderValue(selected) : null;
+
   const placeholderNode = !hasValue && !showQuery && (
     <span className="kapisel__placeholder" aria-hidden="true">
       {placeholder}
@@ -674,7 +701,13 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         </span>
       )}
       <div className="kapisel__values">
+        {multiple && customValue !== null && (
+          <span className="kapisel__single" aria-hidden="true">
+            {customValue}
+          </span>
+        )}
         {multiple &&
+          customValue === null &&
           selected.map((opt) => (
             <span key={opt.value} className="kapisel__chip">
               <span className="kapisel__chip-label">{opt.label}</span>
@@ -697,7 +730,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           <div className="kapisel__inputwrap">
             {!multiple && hasValue && !showQuery && (
               <span className="kapisel__single" aria-hidden="true">
-                {selected[0]?.label}
+                {customValue ?? selected[0]?.label}
               </span>
             )}
             {placeholderNode}
@@ -727,7 +760,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           >
             {!multiple && hasValue && (
               <span className="kapisel__single" aria-hidden="true">
-                {selected[0]?.label}
+                {customValue ?? selected[0]?.label}
               </span>
             )}
             {placeholderNode}
@@ -784,6 +817,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           active={active}
           values={currentValues}
           renderOption={renderOption}
+          query={query}
           virtual={virtual}
           onHover={setActiveIndex}
           onChoose={choose}

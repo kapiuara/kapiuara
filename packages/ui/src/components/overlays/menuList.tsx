@@ -61,6 +61,11 @@ export type MenuListProps = {
   focusRequest: number;
   /** Solo en un submenú: vuelve al ítem padre (ArrowLeft / Escape). */
   onBack?: (() => void) | undefined;
+  /**
+   * El Escape del menú raíz lo toma la pila compartida de `useDismiss` del dueño (que llama a su
+   * cierre): la lista no lo consume ni corta su propagación, así las capas anidadas se respetan.
+   */
+  escapeByLayer?: boolean | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
   id?: string | undefined;
   className?: string | undefined;
@@ -147,6 +152,7 @@ export const MenuList = ({
   onClose,
   focusRequest,
   onBack,
+  escapeByLayer = false,
   ref,
   id,
   className,
@@ -196,6 +202,7 @@ export const MenuList = ({
     }
     if (intent.kind === "close") {
       if (nested) return; // Tab sube al menú raíz, que cierra todo.
+      if (intent.returnFocus && escapeByLayer) return; // Escape: lo toma `useDismiss` en el documento.
       if (intent.returnFocus) {
         event.preventDefault();
         event.stopPropagation();
