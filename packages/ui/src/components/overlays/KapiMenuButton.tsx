@@ -44,7 +44,7 @@ type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
   defaultOpen?: boolean | undefined;
   /** Pide abrir o cerrar (click, flechas, Escape, click afuera o tras elegir un ítem). */
   onOpenChange?: ((open: boolean) => void) | undefined;
-  /** Muestra el chevron después del texto. @default false cuando es solo ícono (sin `label` y con `icon`), true en otro caso */
+  /** Muestra el chevron después del texto. @default false cuando es solo ícono (`label` omitido y con `icon`), true en otro caso */
   chevron?: boolean | undefined;
   /** `up` prefiere abrir hacia arriba; igual da vuelta si no entra. @default "down" */
   drop?: "down" | "up" | undefined;
@@ -98,9 +98,9 @@ export const KapiMenuButton = ({
   const menuId = useId();
   const [openState, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const open = openState && !disabled;
-  // Solo ícono: sin texto y con `icon`. Sin texto ni ícono (p. ej. `label={null}` como antes),
-  // el chevron es el único contenido visible y se mantiene.
-  const iconOnly = (label === undefined || label === null) && icon !== undefined && icon !== null;
+  // Solo ícono: `label` omitido y con `icon`. `label={null}` conserva el dibujo previo (botón
+  // normal con ícono y chevron), y sin ícono el chevron es el único contenido visible.
+  const iconOnly = label === undefined && icon !== undefined && icon !== null;
   const showChevron = chevron ?? !iconOnly;
   const wrapRef = useRef<HTMLSpanElement>(null);
   const wrapRefs = useMergedRefs(wrapRef, ref);

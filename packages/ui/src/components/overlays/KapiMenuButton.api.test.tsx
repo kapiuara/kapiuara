@@ -88,6 +88,13 @@ describe("KapiMenuButton: size, disabled, estado controlado, solo ícono y chevr
     expect(screen.getByRole("button", { name: "Sin" }).querySelector(".kapi-menubtn__chevron")).toBeNull();
   });
 
+  it("`label={null}` con `icon` dibuja el botón previo: ícono y chevron, no cuadrado", () => {
+    renderKapi(<KapiMenuButton label={null} icon={<Settings />} aria-label="Más" items={items} />);
+    const trigger = screen.getByRole("button", { name: "Más" });
+    expect(trigger.querySelector(".kapi-menubtn__chevron")).not.toBeNull();
+    expect(trigger).not.toHaveClass("kapi-btn--iconbtn");
+  });
+
   it("sin `label` ni `icon` (uso previo con `label={null}`) mantiene el chevron como único contenido", () => {
     renderKapi(<KapiMenuButton label={null} aria-label="Elegir" items={items} />);
     const trigger = screen.getByRole("button", { name: "Elegir" });
