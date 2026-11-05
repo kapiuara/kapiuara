@@ -8,6 +8,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiTooltip, type KapiTooltipSide } from "../overlays/KapiTooltip";
 import "./navigation.css";
@@ -94,8 +95,7 @@ export const KapiCollapsiblePanel = ({
   const collapseLabel = collapseLabelProp ?? tx.collapse;
   const expandLabel = expandLabelProp ?? tx.expand;
   const ariaLabel = ariaLabelProp ?? tx.region;
-  const [inner, setInner] = useState(defaultCollapsed);
-  const isCollapsed = collapsed ?? inner;
+  const [isCollapsed, setCollapsed] = useControllableState(collapsed, defaultCollapsed, onCollapsedChange);
   // The fold button is replaced when the panel toggles: move focus to its counterpart.
   const foldRef = useRef<HTMLButtonElement>(null);
   // Pedido de foco del último toggle del usuario (`next` = estado pedido). Siempre provoca un render: en el
@@ -111,8 +111,7 @@ export const KapiCollapsiblePanel = ({
   const toggle = () => {
     const next = !isCollapsed;
     setRefocusFold({ next });
-    if (collapsed === undefined) setInner(next);
-    onCollapsedChange?.(next);
+    setCollapsed(next);
   };
 
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.

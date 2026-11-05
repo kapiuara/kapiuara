@@ -137,17 +137,9 @@ export function KapiChecklist<Id extends string = string>({
   const listRef = useRef<HTMLDivElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const controlled = value !== undefined;
-  const [innerValue, setInnerValue] = useState<readonly Id[]>(defaultValue ?? []);
-  const selected = useMemo(
-    () => new Set<string>(controlled ? value : innerValue),
-    [controlled, value, innerValue]
-  );
-  const commit = (next: Set<string>) => {
-    const ordered = orderedChecklistValue(items, next);
-    if (!controlled) setInnerValue(ordered);
-    onChange?.(ordered);
-  };
+  const [current, setValue] = useControllableState<readonly Id[], Id[]>(value, defaultValue ?? [], onChange);
+  const selected = useMemo(() => new Set<string>(current), [current]);
+  const commit = (next: Set<string>) => setValue(orderedChecklistValue(items, next));
 
   const [query, changeQuery] = useControllableState<string>(queryProp, defaultQuery ?? "", onQueryChange);
 

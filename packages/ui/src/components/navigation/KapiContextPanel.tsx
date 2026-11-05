@@ -6,6 +6,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronsLeft, ChevronsRight, ExternalLink } from "lucide-react";
 import {
   DEFAULT_CTXPANEL_MAX_WIDTH,
@@ -15,7 +16,6 @@ import {
   clampCtxPanelWidth,
   ctxPanelClasses,
   ctxPanelWidthFromDrag,
-  resolveCollapsed,
   stepCtxPanelWidth
 } from "./contextPanelLogic";
 import { activeIdIn } from "./activeItemLogic";
@@ -328,14 +328,17 @@ export const KapiContextPanel = <Id extends string = string>({
   const collapseLabel = collapseLabelProp ?? tx.collapse;
   const expandLabel = expandLabelProp ?? tx.expand;
   const ariaLabel = ariaLabelProp ?? tx.region;
-  const [inner, setInner] = useState(defaultCollapsed ?? false);
+  const [isCollapsed, setCollapsed] = useControllableState(
+    collapsed,
+    defaultCollapsed ?? false,
+    onCollapsedChange
+  );
   // null = untouched: the base CSS width applies.
   const [liveWidth, setLiveWidth] = useState<number | null>(null);
   const [resizing, setResizing] = useState(false);
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const asideRef = useRef<HTMLElement>(null);
   const asideRefs = useMergedRefs(asideRef, ref);
-  const isCollapsed = resolveCollapsed(collapsed, inner);
   // The toggle button is replaced when the panel folds/unfolds: move focus to its counterpart.
   const toggleRef = useRef<HTMLButtonElement>(null);
   // Pedido de foco del último toggle del usuario (`next` = estado pedido). Siempre provoca un render: en el
@@ -350,8 +353,7 @@ export const KapiContextPanel = <Id extends string = string>({
 
   const toggle = (next: boolean) => {
     setRefocusToggle({ next });
-    if (collapsed === undefined) setInner(next);
-    onCollapsedChange?.(next);
+    setCollapsed(next);
   };
 
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.

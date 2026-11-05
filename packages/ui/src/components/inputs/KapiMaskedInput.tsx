@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState, type ChangeEvent, type Ref } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { KapiInput, type KapiInputProps } from "./KapiInput";
 import { assignRef } from "./fieldLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -74,8 +75,12 @@ export const KapiDniInput = ({
   placeholder = "12.345.678",
   ...rest
 }: KapiDniInputProps) => {
-  const [inner, setInner] = useState(() => onlyDigits(defaultValue, DNI_MAX_DIGITS));
-  const digits = value !== undefined ? onlyDigits(value, DNI_MAX_DIGITS) : inner;
+  const [raw, setDigits] = useControllableState(
+    value,
+    () => onlyDigits(defaultValue, DNI_MAX_DIGITS),
+    onValueChange
+  );
+  const digits = onlyDigits(raw, DNI_MAX_DIGITS);
   const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS);
   return (
     <KapiInput
@@ -87,10 +92,7 @@ export const KapiDniInput = ({
       autoComplete="off"
       onChange={(e) => {
         const next = onlyDigits(apply(e, formatDni(digits)));
-        if (next !== digits) {
-          if (value === undefined) setInner(next);
-          onValueChange?.(next);
-        }
+        if (next !== digits) setDigits(next);
         onChange?.(e);
       }}
     />
@@ -135,8 +137,12 @@ export const KapiCuitInput = ({
   ...rest
 }: KapiCuitInputProps) => {
   const tx = useLabels("cuitInput", DEFAULT_CUIT_INPUT_LABELS);
-  const [inner, setInner] = useState(() => onlyDigits(defaultValue, CUIT_DIGITS));
-  const digits = value !== undefined ? onlyDigits(value, CUIT_DIGITS) : inner;
+  const [raw, setDigits] = useControllableState(
+    value,
+    () => onlyDigits(defaultValue, CUIT_DIGITS),
+    onValueChange && ((next: string) => onValueChange(next, isValidCuit(next)))
+  );
+  const digits = onlyDigits(raw, CUIT_DIGITS);
   const badCheckDigit = digits.length === CUIT_DIGITS && !isValidCuit(digits);
   // El estado de afuera (`invalid` o `status`) manda; si no hay, decide el dígito verificador.
   const external = invalidProp !== undefined || status !== undefined;
@@ -157,10 +163,7 @@ export const KapiCuitInput = ({
       autoComplete="off"
       onChange={(e) => {
         const next = onlyDigits(apply(e, formatCuit(digits)));
-        if (next !== digits) {
-          if (value === undefined) setInner(next);
-          onValueChange?.(next, isValidCuit(next));
-        }
+        if (next !== digits) setDigits(next);
         onChange?.(e);
       }}
     />

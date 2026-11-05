@@ -1,4 +1,5 @@
-import { useState, type HTMLAttributes, type Ref } from "react";
+import { type HTMLAttributes, type Ref } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { localizedCalendarLabels, monthTitle, sameDay, type KapiCalendarLabels } from "./datePickerLogic";
@@ -54,22 +55,14 @@ export const KapiCalendar = ({
   const locale = useKapiLocale();
   const tx = useLabels("calendar", localizedCalendarLabels(locale), labels);
 
-  const [innerValue, setInnerValue] = useState<Date | null>(defaultValue);
-  const selected = value !== undefined ? value : innerValue;
+  const [selected, pick] = useControllableState<Date | null, Date>(value, defaultValue, onChange);
+  const [view, goToMonth] = useControllableState<Date>(
+    month,
+    () => defaultMonth ?? selected ?? new Date(),
+    onMonthChange
+  );
 
-  const [innerMonth, setInnerMonth] = useState<Date>(() => defaultMonth ?? selected ?? new Date());
-  const view = month ?? innerMonth;
-
-  const goToMonth = (next: Date) => {
-    if (month === undefined) setInnerMonth(next);
-    onMonthChange?.(next);
-  };
   const shiftMonth = (delta: number) => goToMonth(new Date(view.getFullYear(), view.getMonth() + delta, 1));
-
-  const pick = (date: Date) => {
-    if (value === undefined) setInnerValue(date);
-    onChange?.(date);
-  };
 
   return (
     <div {...rest} ref={ref} className={joinClasses("kapi-cal", "kapi-dp__cal", className)}>

@@ -11,6 +11,7 @@ import {
   type MouseEvent,
   type Ref
 } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import "./KapiTagInput.css";
 import { useKapiField } from "./KapiField";
 import { assignRef, fieldControlProps, focusLeaves, joinIds } from "./fieldLogic";
@@ -155,12 +156,11 @@ export function KapiTagInput({
   const tx = useLabels("tagInput", DEFAULT_TAG_INPUT_LABELS, labels);
   const field = useKapiField();
   const errorId = useId();
-  const [internal, setInternal] = useState<string[]>(defaultValue);
+  const [values, setValues] = useControllableState<string[]>(value, defaultValue, onChange);
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
-  const values = value ?? internal;
 
   const setInputRef = useCallback(
     (node: HTMLInputElement | null) => {
@@ -169,11 +169,6 @@ export function KapiTagInput({
     },
     [ref]
   );
-
-  const setValues = (next: string[]) => {
-    if (value === undefined) setInternal(next);
-    onChange?.(next);
-  };
 
   const messageFor = (r: TagRejection): string =>
     r.reason === "invalid"
