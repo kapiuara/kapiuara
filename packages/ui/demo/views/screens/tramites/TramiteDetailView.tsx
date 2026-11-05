@@ -325,7 +325,7 @@ const MotivoModal = ({
         placeholder="Explica por qué, así el solicitante sabe qué corregir"
         value={motivo}
         onChange={(e) => setMotivo(e.target.value)}
-        {...(tried && !motivo.trim() ? { status: "err" as const, help: "El motivo es obligatorio" } : {})}
+        {...(tried && !motivo.trim() ? { invalid: true, help: "El motivo es obligatorio" } : {})}
       />
     </KapiModal>
   );
@@ -369,9 +369,7 @@ const DerivarModal = ({ t, open, onClose }: { t: Tramite; open: boolean; onClose
         <KapiField
           label="Área destino"
           required
-          {...(tried && !destino
-            ? { status: "err" as const, help: "Elige el área que recibe el trámite" }
-            : {})}
+          {...(tried && !destino ? { invalid: true, help: "Elige el área que recibe el trámite" } : {})}
         >
           <KapiSelect
             options={AREAS.filter((a) => a !== t.area).map((a) => ({ value: a, label: a }))}

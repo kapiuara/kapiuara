@@ -2,7 +2,7 @@ import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, ty
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
 import { useKapiField } from "./KapiField";
-import { nativeFieldProps } from "./fieldLogic";
+import { nativeFieldProps, resolveFieldClassName } from "./fieldLogic";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
 
@@ -28,10 +28,15 @@ export type KapiSliderProps = Omit<
   showValue?: boolean;
   /** Format the shown value (e.g. `(v) => `${v}%``). */
   formatValue?: (value: number) => string;
-  /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`status="err"`). */
+  /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
   invalid?: boolean;
-  /** Class of the wrapper. `className` goes to the `<input>`. */
-  wrapperClassName?: string;
+  /** Class of the slider wrapper (label row + range). `className` goes to the `<input>`. */
+  fieldClassName?: string | undefined;
+  /**
+   * Class of the slider wrapper.
+   * @deprecated Use `fieldClassName`.
+   */
+  wrapperClassName?: string | undefined;
   /** Ref to the `<input type="range">`. */
   ref?: Ref<HTMLInputElement>;
 };
@@ -71,6 +76,7 @@ export const KapiSlider = ({
   label,
   showValue,
   formatValue,
+  fieldClassName,
   wrapperClassName,
   className,
   style: styleProp,
@@ -102,7 +108,13 @@ export const KapiSlider = ({
   const valueText = formatValue ? formatValue(current) : undefined;
 
   return (
-    <div className={sliderClasses({ tone, disabled, className: wrapperClassName })}>
+    <div
+      className={sliderClasses({
+        tone,
+        disabled,
+        className: resolveFieldClassName(fieldClassName, wrapperClassName)
+      })}
+    >
       {hasHead && (
         <div className="kapi-slider__head">
           {label != null && <label htmlFor={inputId}>{label}</label>}

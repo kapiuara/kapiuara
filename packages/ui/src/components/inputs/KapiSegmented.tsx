@@ -57,7 +57,7 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   name?: string | undefined;
   /** Fires when focus leaves the group as a whole (moving between options does not count). */
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
-  /** Marks the group invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`status="err"`). */
+  /** Marks the group invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
   /** Marks the group required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
   required?: boolean | undefined;

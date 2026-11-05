@@ -1217,10 +1217,19 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
 - `name`: llega al envío nativo del `<form>`. Los controles nativos lo llevan en su `<input>`; los de
   valor que no lo son (`KapiSegmented`, `KapiRating`, `KapiSelect`) renderizan un `<input type="hidden">`.
 - `onBlur` y `ref` al elemento enfocable (para que la librería marque `touched` y enfoque el primer error).
-- `invalid`/`required` por prop o desde el `KapiField` que envuelve al control. Precedencia: `aria-*`
-  propios > prop > `KapiField`. Los inputs de texto (`KapiInput`, `KapiTextarea`, `KapiAutocomplete`)
-  usan `status="err"` en vez de `invalid`; `KapiSelect`, `KapiDatePicker` y `KapiDateRangePicker` toman
-  el estado solo del `KapiField`.
+- `invalid`/`required` por prop o desde el `KapiField` que envuelve al control, en **todos** los controles
+  (`KapiInput`, `KapiTextarea`, `KapiAutocomplete`, `KapiNumberStepper`, las máscaras, `KapiSelect`,
+  `KapiDatePicker`, `KapiDateRangePicker`, `KapiChecklist`, `KapiTagInput`, `KapiCheckbox`, `KapiSwitch`,
+  `KapiRadio`, `KapiCheckCard`, `KapiSlider`, `KapiSegmented`, `KapiRating`, `KapiFileUpload`). Precedencia:
+  `aria-*` propios > prop > `KapiField`. `invalid` pone `aria-invalid` en el enfocable y, en los que tienen
+  borde de error (inputs de texto, stepper, `KapiTagInput`, `KapiInputGroup`), lo pinta en rojo.
+  `KapiFileUpload` no lleva `required`: `aria-required` no es válido en su zona `role="button"`.
+- `status` queda solo para los estados que no son error: `ok` (borde y ayuda en verde) y `pending`
+  (validación asíncrona en curso: ocupado, no inválido). `status="err"` sigue andando pero está
+  deprecado: es un alias de `invalid`, que gana si vienen los dos.
+- La clase del contenedor de un control que se envuelve solo es `fieldClassName` (en `KapiInput`,
+  `KapiTextarea` y `KapiAutocomplete`, el `KapiField`; en `KapiNumberStepper` y `KapiSlider`, su caja).
+  `wrapperClassName` sigue andando como alias deprecado.
 - `onChange`: los wrappers nativos (`KapiInput`, `KapiTextarea`, `KapiCheckbox`, `KapiSwitch`, `KapiRadio`)
   pasan el evento; los de valor (`KapiSelect`, `KapiDatePicker`, `KapiSlider`, `KapiSegmented`,
   `KapiRating`, `KapiFileUpload`) pasan el valor ya tipado.
@@ -1229,10 +1238,10 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
 
 Envuelve un control y le conecta label, ayuda y estado sin cablear ids: el control toma del contexto su id
 (o `aria-labelledby` si no es etiquetable), `aria-describedby` hacia la ayuda, `aria-invalid` con
-`status="err"` y `aria-required` con `required`.
+`invalid` (la ayuda se pinta de error e interrumpe) y `aria-required` con `required`.
 
 ```tsx
-<KapiField label="Turno" help="Elige un turno" status="err" required>
+<KapiField label="Turno" help="Elige un turno" invalid required>
   <KapiSegmented name="turno" items={turnos} value={turno} onChange={setTurno} />
 </KapiField>
 ```
@@ -1250,11 +1259,11 @@ justo lo que aceptan:
 ```tsx
 const { register, formState: { errors } } = useForm<Alta>();
 
-<KapiField label="Email" help={errors.email?.message} status={errors.email ? "err" : undefined} required>
+<KapiField label="Email" help={errors.email?.message} invalid={Boolean(errors.email)} required>
   <KapiInput type="email" {...register("email", { required: "Ingresa tu email" })} />
 </KapiField>
 
-<KapiField label="Acepto los términos" help={errors.terms?.message} status={errors.terms ? "err" : undefined}>
+<KapiField label="Acepto los términos" help={errors.terms?.message} invalid={Boolean(errors.terms)}>
   <KapiCheckbox {...register("terms", { required: "Tienes que aceptarlos" })} />
 </KapiField>
 ```
@@ -1268,7 +1277,7 @@ const { register, formState: { errors } } = useForm<Alta>();
   name="sede"
   rules={{ required: "Elige una sede" }}
   render={({ field, fieldState }) => (
-    <KapiField label="Sede" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined} required>
+    <KapiField label="Sede" help={fieldState.error?.message} invalid={fieldState.invalid} required>
       <KapiSelect
         name={field.name}
         ref={field.ref}
@@ -1284,7 +1293,7 @@ const { register, formState: { errors } } = useForm<Alta>();
   control={control}
   name="volumen"
   render={({ field, fieldState }) => (
-    <KapiField label="Volumen" help={fieldState.error?.message} status={fieldState.error ? "err" : undefined}>
+    <KapiField label="Volumen" help={fieldState.error?.message} invalid={fieldState.invalid}>
       <KapiSlider {...field} />
     </KapiField>
   )}

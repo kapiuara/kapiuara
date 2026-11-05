@@ -1,5 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
-import { assignRef, fieldControlProps, fieldIds, focusLeaves, joinIds, nativeFieldProps } from "./fieldLogic";
+import {
+  assignRef,
+  fieldControlProps,
+  fieldIds,
+  focusLeaves,
+  joinIds,
+  nativeFieldProps,
+  resolveFieldClassName,
+  resolveValidation
+} from "./fieldLogic";
 
 describe("joinIds", () => {
   it("suma ids sin vacíos ni repetidos, en orden", () => {
@@ -133,5 +142,35 @@ describe("assignRef", () => {
     assignRef(undefined, node);
     expect(fn).toHaveBeenCalledWith(node);
     expect(obj.current).toBe(node);
+  });
+});
+
+describe("resolveValidation", () => {
+  it("invalid es el flag canónico: con true el estado visual es err", () => {
+    expect(resolveValidation(true, undefined)).toEqual({ invalid: true, status: "err" });
+    expect(resolveValidation(true, "ok")).toEqual({ invalid: true, status: "err" });
+    expect(resolveValidation(true, "pending")).toEqual({ invalid: true, status: "err" });
+  });
+  it('status="err" (deprecado) sigue marcando inválido', () => {
+    expect(resolveValidation(undefined, "err")).toEqual({ invalid: true, status: "err" });
+  });
+  it("ok y pending no son errores: quedan en status y anulan el invalid del campo", () => {
+    expect(resolveValidation(undefined, "ok")).toEqual({ invalid: false, status: "ok" });
+    expect(resolveValidation(undefined, "pending")).toEqual({ invalid: false, status: "pending" });
+  });
+  it('invalid={false} gana sobre status="err" y conserva ok/pending', () => {
+    expect(resolveValidation(false, "err")).toEqual({ invalid: false, status: undefined });
+    expect(resolveValidation(false, "ok")).toEqual({ invalid: false, status: "ok" });
+  });
+  it("sin nada, lo decide el KapiField (undefined)", () => {
+    expect(resolveValidation(undefined, undefined)).toEqual({ invalid: undefined, status: undefined });
+  });
+});
+
+describe("resolveFieldClassName", () => {
+  it("fieldClassName es la canónica y gana; wrapperClassName (deprecada) es el respaldo", () => {
+    expect(resolveFieldClassName("a", "b")).toBe("a");
+    expect(resolveFieldClassName(undefined, "b")).toBe("b");
+    expect(resolveFieldClassName(undefined, undefined)).toBeUndefined();
   });
 });

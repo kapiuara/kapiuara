@@ -530,7 +530,7 @@ const BulkEstadoModal = ({
             label="Nuevo estado"
             required
             help={tried && !to ? "Elige el nuevo estado" : "Cada tipo de trámite tiene su propio circuito"}
-            {...(tried && !to ? { status: "err" as const } : {})}
+            {...(tried && !to ? { invalid: true } : {})}
           >
             <KapiSelect options={options} value={to} onChange={setTo} />
           </KapiField>
@@ -542,7 +542,7 @@ const BulkEstadoModal = ({
           autosize
           value={motivo}
           onChange={(e) => setMotivo(e.target.value)}
-          {...(tried && faltaMotivo ? { status: "err" as const } : {})}
+          {...(tried && faltaMotivo ? { invalid: true } : {})}
         />
       </div>
     </KapiModal>

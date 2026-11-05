@@ -20,7 +20,7 @@ export type KapiCheckCardProps = Omit<
    * forman un grupo nativo (flechas, un solo tab stop) y cada una lleva su `value`.
    */
   type?: KapiCheckCardType | undefined;
-  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`status="err"`). */
+  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement>;

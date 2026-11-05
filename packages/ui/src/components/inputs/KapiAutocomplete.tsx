@@ -16,7 +16,7 @@ import {
 import { createPortal } from "react-dom";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { KapiField, useKapiField } from "./KapiField";
-import { assignRef, fieldControlProps, joinIds } from "./fieldLogic";
+import { assignRef, fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import type { KapiFieldStatus } from "./KapiField";
 import {
@@ -70,7 +70,9 @@ type KapiAutocompleteBaseProps<T> = {
   labels?: KapiLabelsOverride<KapiAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
   size?: KapiInputSize;
-  /** Estado de validación (borde y ayuda); con `label`/`help` lo pinta el `KapiField`. */
+  /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
+  invalid?: boolean | undefined;
+  /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus;
   /** Etiqueta visible; con ella (o `help`) el input se envuelve en un `KapiField`. */
   label?: ReactNode;
@@ -149,7 +151,8 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
     loadingText: loadingProp,
     labels,
     size,
-    status,
+    invalid: invalidProp,
+    status: statusProp,
     label,
     required,
     help,
@@ -169,6 +172,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const loadingText = loadingProp ?? tx.loading;
 
   const field = useKapiField();
+  const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const wraps = label != null || Boolean(help);
   const autoId = useId();
   const controlId = id ?? (wraps ? autoId : (field?.controlId ?? autoId));
@@ -354,7 +358,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
           describedBy: joinIds(helpId, inputRest["aria-describedby"]),
           // Su propio `loading` manda: el helper ya resuelve "lo propio gana" sobre el del campo.
           busy: loading || undefined,
-          invalid: status ? status === "err" : undefined
+          invalid
         })}
         required={required}
         className={inputClasses({ size, status, className })}

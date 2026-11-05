@@ -89,6 +89,10 @@ export type KapiDateRangePickerProps = {
   "aria-label"?: string | undefined;
   /** Textos del calendario y de la pista. */
   labels?: KapiLabelsOverride<KapiDateRangePickerLabels> | undefined;
+  /** Marca el campo inválido (`aria-invalid` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
+  invalid?: boolean | undefined;
+  /** Marca el campo obligatorio (`aria-required` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
+  required?: boolean | undefined;
   /** Ref al `<input>` de texto. */
   ref?: Ref<HTMLInputElement> | undefined;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
@@ -104,7 +108,7 @@ const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTi
  *
  * LAS DOS PUNTAS SON INDEPENDIENTES: emite el rango completo, una sola punta («desde el 10 en
  * adelante», «hasta el 10») o vacío. Exigir las dos es VALIDACIÓN y la hace la app, que la anuncia
- * con `required` y `status` de `KapiField`, igual que en cualquier otro campo; el control reporta
+ * con `required` e `invalid` (propios o del `KapiField`), igual que en cualquier otro campo; el control reporta
  * lo que la persona expresó y nunca lo descarta por su cuenta.
  *
  * Una punta sola se emite siempre por una acción EXPLÍCITA —los dos botones del pie, o el separador
@@ -128,6 +132,8 @@ export const KapiDateRangePicker = ({
   style,
   "aria-label": ariaLabel,
   labels,
+  invalid,
+  required,
   ref,
   onBlur: onBlurProp
 }: KapiDateRangePickerProps) => {
@@ -250,7 +256,7 @@ export const KapiDateRangePicker = ({
             inputRef.current = el;
             assignRef(ref, el);
           }}
-          {...fieldControlProps(field, { id: inputId })}
+          {...fieldControlProps(field, { id: inputId, invalid, required })}
           {...(chip ? { size: chipFieldSize(placeholder) } : {})}
           className="kapi-input kapi-dp__input"
           value={text}
