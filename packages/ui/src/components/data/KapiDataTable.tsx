@@ -39,7 +39,8 @@ import {
   type KapiTableSortState
 } from "./tableLogic";
 import { useTableEdges } from "./useTableEdges";
-import type { KapiTableColumn, KapiTableKeyField } from "./KapiTable";
+import { useControllableState } from "../../hooks/useControllableState";
+import type { KapiTableColumn, KapiTableKeyField } from "./tableTypes";
 import "./KapiTable.css";
 
 export type KapiDataTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
@@ -123,14 +124,12 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
   const locale = useKapiLocale();
 
-  const sortControlled = sort !== undefined;
-  const [innerSort, setInnerSort] = useState<KapiTableSortState | null>(defaultSort);
-  const activeSort = sortControlled ? sort : innerSort;
-  const changeSort = (key: string) => {
-    const next = nextSortState(activeSort, key);
-    if (!sortControlled) setInnerSort(next);
-    onSortChange?.(next);
-  };
+  const [activeSort, commitSort] = useControllableState<KapiTableSortState | null>(
+    sort,
+    defaultSort,
+    onSortChange
+  );
+  const changeSort = (key: string) => commitSort(nextSortState(activeSort, key));
   const shownRows = useMemo(
     () => (manualSort ? rows : sortRowsByColumn(rows, columns, activeSort, locale)),
     [manualSort, rows, columns, activeSort, locale]

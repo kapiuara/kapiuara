@@ -9,7 +9,7 @@ import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { joinClasses } from "../rootProps";
 import { readCell, stickySideOf, type KapiTableColumnWidths, type KapiTableSortState } from "./tableLogic";
 import type { KapiTableLabels } from "./tableLabels";
-import type { KapiTableColumn } from "./KapiTable";
+import type { KapiTableColumn } from "./tableTypes";
 
 export const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
   try {
