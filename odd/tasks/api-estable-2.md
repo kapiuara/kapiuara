@@ -1,0 +1,56 @@
+Objective: second hardening pass before migrating apps (findings of the post-merge analysis, 2026-11-05), so screens written from now on don't need rework.
+Branch: feat/pulido (then one branch per block) · Delivery: one PR per block, merged on green CI, no reviewers · Runner: vitest (`pnpm check -- --maxWorkers=2`), `pnpm build`, visual regression in Docker when CSS/demo changes, independent verifier per block.
+Policy (same as api-estable): renames never break — new canonical name, old one `@deprecated` alias until 1.0. No tag or release.
+
+## Specs
+
+User authorization (L1) delegates the decisions; each S# is a finding of the analysis with its chosen direction.
+
+- S0 (done, b2362d3): `closeButton` and `dismissible` on Modal/SplitModal/Offcanvas/CanvasForm (the user's "modal que solo se cierre con un botón").
+- S1 (B): `label` means three things on form controls. Canonical: `label`/`help` on every form control wraps it in KapiField (as Input/Textarea do); the chip prefix of Select/DatePicker/DateRangePicker becomes `chipLabel` (old `label` in chip mode = deprecated alias).
+- S2 (B): KapiButton `variant` mixes color and shape (18 values). Canonical: `tone` (KapiTone subset) + `variant` (`solid|outline|tonal|ghost|link` as applicable), old combined values resolved by value as deprecated aliases.
+- S3 (B): menu items and table actions use `danger: boolean`. Canonical: `tone` (danger at least); `danger` deprecated alias.
+- S4 (B): six names for empty/loading text and three for debounce. Canonical: `emptyMessage`/`loadingMessage` (ReactNode) and `loadDelay`; old names deprecated aliases.
+- S5 (B): `.kapi-subtitle` only exists in demo CSS (gestion headings lose styling). Move to the library typography.
+- S6 (B/S): toast API: object form with title/description, `duration: null` persistent (today `Infinity` closes at once), `update(id)`, `promise()`, pause on hover/focus, assertive announcement for danger.
+- S7 (S): KapiTable client-side pagination mode (sort, slice, clamp, reset on filter change).
+- S8 (S): KapiMenuButton `size`, `disabled`, `open`/`defaultOpen`/`onOpenChange`, icon-only trigger, hide chevron; no `stopPropagation` Escape.
+- S9 (S): account trigger in the rail without internal classes (`KapiRail` account slot or `KapiRailAccount`).
+- S10 (S): KapiSwitch `label`.
+- S11 (S): `readOnly` contract on custom controls; `disabled` per item and whole for Tabs/Segmented/FilterChips; `size` on Tabs/Segmented.
+- S12 (S): remaining hand-written dismiss/Escape/focus-return (ContextMenu, Columnas panel, AccountMenu, MenuButton, useNativeDialog) → `useDismiss` + one internal `useFocusReturn`.
+- S13 (S): list keyboard navigation duplicated ~8 times + 3 typeahead matchers → one engine (`nextEnabledIndex` + `logicalArrowKey`), one typeahead.
+- S14 (S): two direction sources (provider `dir` vs DOM `[dir]`) → one.
+- S15 (S, perf): KapiTextarea autosize layout on every render.
+- S16 (S, perf): KapiTable row memo defeated by inline consumer props → latest-value refs.
+- S17 (S): deprecations invisible to apps → `@typescript-eslint/no-deprecated` in the library lint (and a documented recipe for apps); mark `resolveOpen`/`resolveCollapsed` deprecated.
+- S18 (S): 467 runtime exports; pure helpers "exportadas para testear" couple apps to internals → classify and mark internal ones `@deprecated` (not removed) with the public replacement.
+- S19 (S): test gaps (EventCalendar render+axe, Toolbar/SelectMenu/CalendarGrid, axe on display components, hooks never called in tests).
+- S20 (S): KapiAlert `icon` and dismissible `onClose`; `joinClasses`.
+- S21 (C): Select `renderOption(opt, ctx)` context, `renderValue`; consistent naming with Tree `renderLabel`.
+- S22 (C): KapiTable static imports of toolbar/bulkbar/menus when unused.
+- S23 (C): stale docs (menuKeyboardLogic Dropdown mention, Tabs/Segmented locale JSDoc, Autocomplete English JSDoc), KapiField memo on `label` node.
+- S24 (C/S): absorb gestion patterns: PageHeader breadcrumbs, submitted/touched errors helper, placeholder "Todas" option.
+
+## Tasks
+
+Block 1 (PR A, API decisions): T1 S5+S6 · T2 S2+S3 · T3 S1+S4+S10+S11 · T4 S7 · T5 S8+S9+S20+S21
+Block 2 (PR B, internals): T6 S12+S13+S14 · T7 S15+S16+S22 · T8 S17+S18+S23 · T9 S19 · T10 S24
+Route: one bounded writer per task, sequential (limited RAM).
+
+- T0 S0 — done b2362d3
+- T1 S5 S6 — pending
+- T2 S2 S3 — pending
+- T3 S1 S4 S10 S11 — pending
+- T4 S7 — pending
+- T5 S8 S9 S20 S21 — pending
+- T6 S12 S13 S14 — pending
+- T7 S15 S16 S22 — pending
+- T8 S17 S18 S23 — pending
+- T9 S19 — pending
+- T10 S24 — pending
+
+## Log
+
+- L1 (2026-11-05) "ahora me tengo qeu ir hace t odo compleot yo te dejo acargo termian lo qeu teniamso pendeitne  los mr o ticket mergrealso vos no pongas a nadie como reviosr asi no nso trabamos en eso te dejo acrago temrian y seugi octpaizamdo ajsutado y ahcer todo apra reatne poder usarl oy no necral leugo miels de cmabios op roturas por eso completo full dejalo srugi annzali qeu cxmabiar emrerj orpeitmizar co nmcuah carga como todo esto asi qeuda  bien todo"
+- L2 Spot-checked: `.kapi-subtitle` only in demo/demo.css:80; `setTimeout(dismiss, duration)` with `Infinity` fires immediately (toastStore.ts:104).
