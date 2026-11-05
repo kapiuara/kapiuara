@@ -1,10 +1,11 @@
 /* Tipos públicos de KapiTable: columnas, contexto, acciones, selección, paginación y props. Viven
    aparte del componente para que las piezas de la tabla (y KapiDataTable) los importen sin ciclos. */
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiTableLabels } from "./tableLabels";
+import type { KapiTableRowAttributes } from "./rowClickLogic";
 import type {
   KapiTableColumnPinning,
   KapiTableColumnVisibility,
@@ -438,4 +439,25 @@ export type KapiTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
    */
   mobileCards?: boolean;
+} & KapiTableRowHooks<T>;
+
+/**
+ * Lo que se engancha a cada fila: abrirla con un clic (`onRowClick`) y atributos propios por fila
+ * (`getRowProps`). Lo comparten `KapiTable` y `KapiDataTable`.
+ */
+export type KapiTableRowHooks<T> = {
+  /**
+   * Abre la fila (por ejemplo, su detalle) con un clic o con Enter sobre la fila enfocada: la fila pasa
+   * a ser enfocable con Tab y lleva cursor de mano. No se dispara si el clic cae en un control de la
+   * fila (checkbox, expansor, ⋯, botones, enlaces, campos) ni si la persona está seleccionando texto.
+   * Con `rowSelect`, el clic abre y la selección queda en el checkbox.
+   */
+  onRowClick?: ((row: T, event: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void) | undefined;
+  /**
+   * Atributos propios de cada fila (el `<tr>`, que en modo `mobileCards` es la tarjeta): `className` se
+   * une a las clases de la tabla, `style` se mezcla (el alto de la fila virtual manda), `data-*` pasan
+   * tal cual y los handlers corren antes que los de la tabla; con `preventDefault` la tabla no hace lo
+   * suyo (por ejemplo, no llama a `onRowClick`). `index` es la posición entre las filas que se ven.
+   */
+  getRowProps?: ((row: T, index: number) => KapiTableRowAttributes) | undefined;
 };

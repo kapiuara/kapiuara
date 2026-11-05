@@ -2,6 +2,17 @@
 
 ## No publicado
 
+### Agregado: fila clickeable en `KapiTable` y `KapiDataTable` (`onRowClick`, `getRowProps`)
+
+- `onRowClick(row, event)`: un clic o Enter sobre la fila la abre (por ejemplo, su detalle). La fila se vuelve
+  enfocable con Tab y lleva cursor de mano (clase `is-clickable`). No se dispara desde los controles de la fila
+  (checkbox, expansor, ⋯, botones, enlaces, campos) ni mientras se selecciona texto. Con `rowSelect`, el clic abre
+  y la selección queda en el checkbox.
+- `getRowProps(row, index)`: atributos por fila (`className`, `style`, `data-*`, handlers) que se mezclan con los
+  de la tabla; los handlers del consumidor corren antes y su `preventDefault` saltea los de la tabla. Tipo
+  exportado `KapiTableRowAttributes` (y `KapiTableRowHooks` con las dos props).
+- Sin estas props nada cambia: mismas filas, mismas clases y el mismo `rowSelect`.
+
 ### Cambiado: un solo vocabulario de color (`tone` + `KapiTone`)
 
 Nuevo tipo exportado `KapiTone` (`neutral` · `primary` · `success` · `info` · `warning` · `danger`). Todo color
