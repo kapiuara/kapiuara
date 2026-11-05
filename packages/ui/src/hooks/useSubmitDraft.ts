@@ -1,4 +1,5 @@
 import { useRef, useState, type RefObject } from "react";
+import { useControllableState } from "./useControllableState";
 import { canSubmitComment, draftAfterSubmit } from "../components/display/commentLogic";
 
 export type UseSubmitDraftOptions = {
@@ -47,17 +48,12 @@ export const useSubmitDraft = ({
   disabled,
   loading = false
 }: UseSubmitDraftOptions): UseSubmitDraftResult => {
-  const [inner, setInner] = useState(defaultValue ?? "");
-  const text = value ?? inner;
+  // Vaciar después de enviar no es un cambio del usuario: va por `clearDraft`, sin avisar con `onChange`.
+  const [text, setText, clearDraft] = useControllableState(value, defaultValue ?? "", onChange);
   const boxRef = useRef<HTMLTextAreaElement | null>(null);
   const [pending, setPending] = useState(false);
   const busy = loading || pending;
   const canSubmit = canSubmitComment(text, { disabled, loading: busy });
-
-  const setText = (next: string) => {
-    if (value === undefined) setInner(next);
-    onChange?.(next);
-  };
 
   const submit = () => {
     if (!canSubmit) return;
@@ -65,7 +61,7 @@ export const useSubmitDraft = ({
     const result = onSubmit(sent);
     boxRef.current?.focus();
     if (!isThenable(result)) {
-      if (value === undefined) setInner("");
+      clearDraft("");
       return;
     }
     setPending(true);
@@ -73,7 +69,7 @@ export const useSubmitDraft = ({
     Promise.resolve(result)
       .then(
         () => {
-          if (value === undefined) setInner((prev) => draftAfterSubmit(prev, sent));
+          clearDraft((prev) => draftAfterSubmit(prev, sent));
         },
         // El error lo maneja quien envía (toast, alerta); acá solo se conserva el borrador.
         (reason: unknown) => console.error(reason)

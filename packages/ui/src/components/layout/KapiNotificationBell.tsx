@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -12,6 +11,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { Bell } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
@@ -144,22 +144,13 @@ export function KapiNotificationBell<Id extends string = string>({
 }: KapiNotificationBellProps<Id>) {
   const tx = useLabels("notificationBell", DEFAULT_NOTIFICATION_BELL_LABELS, labels);
   const locale = useKapiLocale() ?? "es";
-  const [inner, setInner] = useState(defaultOpen);
-  const open = openProp ?? inner;
+  const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const panelId = useId();
   const titleId = useId();
 
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const [root, setRoot] = useState<HTMLElement | null>(null);
-
-  const setOpen = useCallback(
-    (next: boolean) => {
-      if (openProp === undefined) setInner(next);
-      onOpenChange?.(next);
-    },
-    [openProp, onOpenChange]
-  );
 
   useLayoutEffect(() => {
     setRoot(open ? resolveKapiRoot(triggerRef.current) : null);

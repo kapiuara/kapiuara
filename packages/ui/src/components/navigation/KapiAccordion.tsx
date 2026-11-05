@@ -1,4 +1,5 @@
-import { useId, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useId, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from "react";
+import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronDown } from "lucide-react";
 import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 import "./navigation.css";
@@ -68,14 +69,14 @@ export function KapiAccordion<Id extends string = string>({
   ...rest
 }: KapiAccordionProps<Id>) {
   const uid = useId();
-  const [internal, setInternal] = useState<Id[]>(() => normalizeOpenIds(defaultOpenIds, single));
-  const open = normalizeOpenIds(openIds ?? internal, single);
+  const [current, setOpenIds] = useControllableState<Id[]>(
+    openIds,
+    () => normalizeOpenIds(defaultOpenIds, single),
+    onOpenIdsChange
+  );
+  const open = normalizeOpenIds(current, single);
 
-  const toggle = (id: Id) => {
-    const next = toggleOpenId(open, id, single);
-    if (openIds === undefined) setInternal(next);
-    onOpenIdsChange?.(next);
-  };
+  const toggle = (id: Id) => setOpenIds(toggleOpenId(open, id, single));
 
   return (
     <div {...rest} className={joinClasses("kapi-accordion", className)}>
