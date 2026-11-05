@@ -1,0 +1,426 @@
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type KeyboardEvent,
+  type MouseEvent,
+  type Ref,
+  type RefObject
+} from "react";
+import { Check, ChevronRight, Circle } from "lucide-react";
+import { usePlacement } from "../../hooks/usePlacement";
+import { useTypeahead } from "../../hooks/useTypeahead";
+import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import { joinClasses } from "../rootProps";
+import type { KapiMenuItem } from "./KapiContextMenu";
+import {
+  actionableIndexes,
+  isActionMenuItem,
+  matchMenuTypeahead,
+  menuItemRole,
+  submenuKeyAction,
+  type MenuActionItem
+} from "./menuButtonLogic";
+import { initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+
+/** Pausa del hover antes de abrir o cambiar de submenú (evita abrirlos al pasar el puntero de largo). */
+export const SUBMENU_HOVER_MS = 200;
+const TYPEAHEAD_MS = 500;
+const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() !== "";
+
+/** Submenú al costado del ítem padre (derecha, o izquierda si no entra), alineado a su borde superior. */
+const SUBMENU_PLACEMENT = { side: "right", align: "start", offset: 4, flip: "auto", shift: true } as const;
+
+/** Clases de un ítem accionable (compartidas por KapiContextMenu y KapiMenuButton). */
+export const menuItemClass = (item: {
+  danger?: boolean | undefined;
+  disabled?: boolean | undefined;
+  current?: boolean | undefined;
+}): string =>
+  joinClasses(
+    "kapi-ctxmenu__item",
+    item.danger && "is-danger",
+    item.disabled && "is-disabled",
+    item.current && "is-current"
+  );
+
+export type MenuListProps = {
+  items: readonly KapiMenuItem[];
+  /** Activación de un ítem hoja: cada menú decide el orden entre `onClick` y su cierre (y `keepOpen`). */
+  onActivate: (item: MenuActionItem, event: MouseEvent<HTMLElement>) => void;
+  /** Escape (`returnFocus`) o Tab en el menú raíz. */
+  onClose: (returnFocus: boolean) => void;
+  /** Cambia → enfoca el primer ítem accionable. `0` no enfoca (submenú abierto con hover). */
+  focusRequest: number;
+  /** Solo en un submenú: vuelve al ítem padre (ArrowLeft / Escape). */
+  onBack?: (() => void) | undefined;
+  ref?: Ref<HTMLDivElement> | undefined;
+  id?: string | undefined;
+  className?: string | undefined;
+  style?: CSSProperties | undefined;
+  "aria-label"?: string | undefined;
+  "aria-labelledby"?: string | undefined;
+};
+
+/**
+ * Renderer único de los ítems de menú (`role="menu"` + ítems): navegación con flechas, Home/End y
+ * typeahead, enlaces, ítems marcables, atajos, descripciones y submenús. Lo usan KapiContextMenu y
+ * KapiMenuButton (y, a través de ellos, los menús de KapiTable y KapiShell).
+ */
+export const MenuList = ({
+  items,
+  onActivate,
+  onClose,
+  focusRequest,
+  onBack,
+  ref,
+  id,
+  className,
+  style,
+  "aria-label": ariaLabel,
+  "aria-labelledby": labelledBy
+}: MenuListProps) => {
+  const link = useLabels("link", DEFAULT_LINK_LABELS);
+  const typeahead = useTypeahead(TYPEAHEAD_MS);
+  const itemEls = useRef<(HTMLElement | null)[]>([]);
+  const subRef = useRef<HTMLDivElement>(null);
+  const hoverTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [sub, setSub] = useState<{ index: number; focus: number } | null>(null);
+  const enabled = actionableIndexes(items);
+  const nested = onBack !== undefined;
+
+  const focusItem = (index: number) => itemEls.current[index]?.focus();
+
+  useEffect(() => {
+    if (focusRequest > 0) focusItem(initialMenuFocus(enabled));
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a focus is requested
+  }, [focusRequest]);
+
+  useEffect(() => () => clearTimeout(hoverTimer.current), []);
+
+  const openSub = (index: number, focus: boolean) =>
+    setSub((prev) => ({
+      index,
+      focus: focus ? (prev?.focus ?? 0) + 1 : prev?.index === index ? prev.focus : 0
+    }));
+
+  const closeSub = () => {
+    if (sub === null) return;
+    // Si el foco estaba adentro del submenú, vuelve al ítem padre (si no, quedaría en el body).
+    if (subRef.current?.contains(document.activeElement)) focusItem(sub.index);
+    setSub(null);
+  };
+
+  const hasSubmenu = (index: number): boolean => {
+    const it = items[index];
+    return it !== undefined && isActionMenuItem(it) && !it.disabled && (it.items?.length ?? 0) > 0;
+  };
+
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const from = itemEls.current.findIndex((el) => el !== null && el === document.activeElement);
+    const handled = () => {
+      event.preventDefault();
+      // Un submenú está dentro del DOM del padre: lo que maneja no sube al menú padre.
+      if (nested) event.stopPropagation();
+    };
+    const intent = menuKeyIntent(event.key);
+    if (intent.kind === "move") {
+      handled();
+      focusItem(nextEnabledIndex(from, intent.dir, enabled));
+      return;
+    }
+    const subAction = submenuKeyAction(event.key, { hasSubmenu: from >= 0 && hasSubmenu(from), nested });
+    if (subAction === "open") {
+      handled();
+      openSub(from, true);
+      return;
+    }
+    if (subAction === "back") {
+      handled();
+      onBack?.();
+      return;
+    }
+    if (intent.kind === "close") {
+      if (nested) return; // Tab sube al menú raíz, que cierra todo.
+      if (intent.returnFocus) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+      onClose(intent.returnFocus);
+      return;
+    }
+    if (isTypeaheadKey(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
+      const match = matchMenuTypeahead(items, from, typeahead(event.key));
+      if (match >= 0) {
+        handled();
+        focusItem(match);
+      }
+    }
+  };
+
+  const onItemEnter = (index: number) => {
+    clearTimeout(hoverTimer.current);
+    if (sub?.index === index) return;
+    hoverTimer.current = setTimeout(() => {
+      if (hasSubmenu(index)) openSub(index, false);
+      else closeSub();
+    }, SUBMENU_HOVER_MS);
+  };
+
+  const onItemLeave = () => clearTimeout(hoverTimer.current);
+
+  return (
+    <div
+      ref={ref}
+      id={id}
+      role="menu"
+      className={className}
+      style={style}
+      aria-label={ariaLabel}
+      aria-labelledby={labelledBy}
+      onKeyDown={onKeyDown}
+    >
+      {items.map((it, i) => {
+        if (it.sep) return <div key={`s${i}`} role="separator" className="kapi-ctxmenu__sep" />;
+        if ("header" in it)
+          return (
+            <div key={`h${i}`} role="presentation" className="kapi-ctxmenu__header">
+              {it.header}
+            </div>
+          );
+        return (
+          <MenuEntry
+            key={it.id ?? `m${i}`}
+            item={it}
+            index={i}
+            newTabLabel={link.newTab}
+            itemRef={(el) => {
+              itemEls.current[i] = el;
+            }}
+            subOpen={sub?.index === i && hasSubmenu(i)}
+            subFocus={sub?.index === i ? sub.focus : 0}
+            subRef={subRef}
+            onToggleSub={() => (sub?.index === i ? closeSub() : openSub(i, true))}
+            onBackFromSub={() => {
+              setSub(null);
+              focusItem(i);
+            }}
+            onActivate={onActivate}
+            onClose={onClose}
+            onEnter={() => onItemEnter(i)}
+            onLeave={onItemLeave}
+          />
+        );
+      })}
+    </div>
+  );
+};
+
+type MenuEntryProps = {
+  item: MenuActionItem;
+  index: number;
+  newTabLabel: string;
+  itemRef: (el: HTMLElement | null) => void;
+  subOpen: boolean;
+  subFocus: number;
+  subRef: RefObject<HTMLDivElement | null>;
+  onToggleSub: () => void;
+  onBackFromSub: () => void;
+  onActivate: MenuListProps["onActivate"];
+  onClose: MenuListProps["onClose"];
+  onEnter: () => void;
+  onLeave: () => void;
+};
+
+const MenuEntry = ({
+  item,
+  index,
+  newTabLabel,
+  itemRef,
+  subOpen,
+  subFocus,
+  subRef,
+  onToggleSub,
+  onBackFromSub,
+  onActivate,
+  onClose,
+  onEnter,
+  onLeave
+}: MenuEntryProps) => {
+  const itemId = useId();
+  const descId = useId();
+  const anchorRef = useRef<HTMLElement | null>(null);
+  const role = menuItemRole(item);
+  const checkable = role !== "menuitem";
+  const subItems = item.items !== undefined && item.items.length > 0 ? item.items : null;
+  const newTab = item.href !== undefined && item.target === "_blank";
+  const ariaLabel =
+    typeof item.label !== "string" && item.textValue !== undefined
+      ? newTab
+        ? `${item.textValue} ${newTabLabel}`
+        : item.textValue
+      : undefined;
+
+  const setRef = (el: HTMLElement | null) => {
+    anchorRef.current = el;
+    itemRef(el);
+  };
+
+  const onClick = (event: MouseEvent<HTMLElement>) => {
+    if (item.disabled) {
+      event.preventDefault();
+      return;
+    }
+    if (subItems) {
+      event.preventDefault();
+      onToggleSub();
+      return;
+    }
+    onActivate(item, event);
+  };
+
+  const shared = {
+    id: subItems ? itemId : undefined,
+    role,
+    tabIndex: -1,
+    "data-menu-index": index,
+    "data-menu-id": item.id,
+    "aria-disabled": item.disabled ? ("true" as const) : undefined,
+    "aria-current": item.current ? ("true" as const) : undefined,
+    "aria-checked": checkable ? item.checked === true : undefined,
+    "aria-keyshortcuts": item.shortcut,
+    "aria-describedby": item.description !== undefined ? descId : undefined,
+    "aria-haspopup": subItems ? ("menu" as const) : undefined,
+    "aria-expanded": subItems ? subOpen : undefined,
+    "aria-label": ariaLabel,
+    className: joinClasses(menuItemClass(item), checkable && "is-checkable", subOpen && "is-open"),
+    onClick,
+    onMouseEnter: onEnter,
+    onMouseLeave: onLeave
+  };
+
+  const content = (
+    <>
+      {checkable && (
+        <span className="kapi-ctxmenu__check" aria-hidden="true">
+          {item.checked === true &&
+            (role === "menuitemradio" ? (
+              <Circle size={8} fill="currentColor" strokeWidth={0} />
+            ) : (
+              <Check size={15} strokeWidth={2.4} />
+            ))}
+        </span>
+      )}
+      {item.icon}
+      {item.description !== undefined ? (
+        <span className="kapi-ctxmenu__text">
+          <span className="kapi-ctxmenu__label">{item.label}</span>
+          {/* Oculta del nombre: llega como descripción (aria-describedby). */}
+          <span id={descId} className="kapi-ctxmenu__desc" aria-hidden="true">
+            {item.description}
+          </span>
+        </span>
+      ) : (
+        item.label
+      )}
+      {newTab && ariaLabel === undefined && (
+        <>
+          {/* El espacio separa el aviso del texto en el nombre accesible (un flex no lo dibuja). */}{" "}
+          <span className="kapi-sr-only">{newTabLabel}</span>
+        </>
+      )}
+      {item.shortcut !== undefined && (
+        <kbd className="kapi-ctxmenu__kbd" aria-hidden="true">
+          {item.shortcut}
+        </kbd>
+      )}
+      {subItems && (
+        <ChevronRight className="kapi-ctxmenu__chev" size={15} strokeWidth={2.2} aria-hidden="true" />
+      )}
+    </>
+  );
+
+  const element =
+    item.href !== undefined && !subItems ? (
+      <a
+        ref={setRef}
+        {...shared}
+        href={item.disabled ? undefined : item.href}
+        target={item.target}
+        rel={item.rel ?? (newTab ? "noopener noreferrer" : undefined)}
+        download={item.download}
+      >
+        {content}
+      </a>
+    ) : (
+      <button ref={setRef} type="button" {...shared}>
+        {content}
+      </button>
+    );
+
+  if (!subItems) return element;
+  return (
+    <div role="none" className="kapi-ctxmenu__subwrap">
+      {element}
+      {subOpen && (
+        <Submenu
+          items={subItems}
+          anchorRef={anchorRef}
+          menuRef={subRef}
+          labelledBy={itemId}
+          focusRequest={subFocus}
+          onBack={onBackFromSub}
+          onActivate={onActivate}
+          onClose={onClose}
+        />
+      )}
+    </div>
+  );
+};
+
+type SubmenuProps = {
+  items: readonly KapiMenuItem[];
+  anchorRef: RefObject<HTMLElement | null>;
+  menuRef: RefObject<HTMLDivElement | null>;
+  labelledBy: string;
+  focusRequest: number;
+  onBack: () => void;
+  onActivate: MenuListProps["onActivate"];
+  onClose: MenuListProps["onClose"];
+};
+
+/** Submenú: el mismo renderer, `fixed` al costado del ítem padre con el motor único de posición. */
+const Submenu = ({
+  items,
+  anchorRef,
+  menuRef,
+  labelledBy,
+  focusRequest,
+  onBack,
+  onActivate,
+  onClose
+}: SubmenuProps) => {
+  const { style } = usePlacement({
+    open: true,
+    anchor: anchorRef,
+    floatingRef: menuRef,
+    ...SUBMENU_PLACEMENT,
+    hideUntilPlaced: false
+  });
+  return (
+    <MenuList
+      ref={menuRef}
+      items={items}
+      className="kapi-ctxmenu kapi-ctxmenu--sub"
+      style={style}
+      aria-labelledby={labelledBy}
+      focusRequest={focusRequest}
+      onBack={onBack}
+      onActivate={onActivate}
+      onClose={onClose}
+    />
+  );
+};

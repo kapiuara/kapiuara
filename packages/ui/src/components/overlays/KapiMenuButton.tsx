@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useEffect,
   useId,
   useLayoutEffect,
   useRef,
@@ -14,8 +13,9 @@ import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { KapiButton, type KapiButtonVariant } from "../inputs/KapiButton";
-import { menuItemClass, type KapiMenuItem } from "./KapiContextMenu";
-import { ACTION_MENU_PLACEMENT, nextMenuIndex, type MenuNavKey } from "./menuButtonLogic";
+import type { KapiMenuItem } from "./KapiContextMenu";
+import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
+import { MenuList } from "./menuList";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 
@@ -63,10 +63,6 @@ export const KapiMenuButton = ({
     if (returnFocus) btnRef.current?.focus();
   }, []);
 
-  const focusItem = (index: number) => {
-    menuRef.current?.querySelector<HTMLElement>(`[data-menu-index="${index}"]`)?.focus();
-  };
-
   // Shared engine: measured on open, on every scroll (capture: nested scrollers) / resize and size change.
   // Same rule as `placeActionMenu` plus the horizontal clamp (`shift`). Not hidden while unmeasured: the
   // first item takes focus on open.
@@ -89,33 +85,6 @@ export const KapiMenuButton = ({
 
   // Outside click: the menu is portaled, so it is not a DOM child of the wrapper.
   useOutsidePress(open, [wrapRef, menuRef], () => setOpen(false));
-
-  // Move focus into the menu once it is mounted.
-  useEffect(() => {
-    if (open) focusItem(nextMenuIndex(-1, "first", items));
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on open
-  }, [open]);
-
-  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const keys: Record<string, MenuNavKey> = {
-      ArrowDown: "next",
-      ArrowUp: "prev",
-      Home: "first",
-      End: "last"
-    };
-    const dir = keys[event.key];
-    if (dir) {
-      event.preventDefault();
-      const focused = document.activeElement?.getAttribute("data-menu-index");
-      focusItem(nextMenuIndex(focused === null || focused === undefined ? -1 : Number(focused), dir, items));
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      event.stopPropagation();
-      close(true);
-    } else if (event.key === "Tab") {
-      close(false);
-    }
-  };
 
   const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
@@ -148,43 +117,19 @@ export const KapiMenuButton = ({
 
       {menuRoot &&
         createPortal(
-          <div
+          <MenuList
             ref={menuRef}
             id={menuId}
-            role="menu"
             className={`kapi-ctxmenu kapi-menubtn__menu kapi-menubtn__menu--${pos?.side === "top" ? "top" : "bottom"} kapi-menubtn__menu--${pos?.align === "end" ? "right" : "left"}`}
             style={style}
-            onKeyDown={onMenuKeyDown}
-          >
-            {items.map((it, i) =>
-              it.sep ? (
-                <div key={`s${i}`} role="separator" className="kapi-ctxmenu__sep" />
-              ) : "header" in it ? (
-                <div key={`h${i}`} role="presentation" className="kapi-ctxmenu__header">
-                  {it.header}
-                </div>
-              ) : (
-                <button
-                  key={`${it.label}-${i}`}
-                  type="button"
-                  role="menuitem"
-                  tabIndex={-1}
-                  data-menu-index={i}
-                  aria-disabled={it.disabled ? "true" : undefined}
-                  aria-current={it.current ? "true" : undefined}
-                  className={menuItemClass(it)}
-                  onClick={() => {
-                    if (it.disabled) return;
-                    close(true);
-                    it.onClick?.();
-                  }}
-                >
-                  {it.icon}
-                  {it.label}
-                </button>
-              )
-            )}
-          </div>,
+            items={items}
+            focusRequest={1}
+            onClose={close}
+            onActivate={(item, event) => {
+              if (!item.keepOpen) close(true);
+              item.onClick?.(event);
+            }}
+          />,
           menuRoot
         )}
     </span>

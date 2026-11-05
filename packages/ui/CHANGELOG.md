@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Agregado: ítems de menú para apps grandes (`KapiMenuItem`)
+
+Todo es opcional y vale en todos los menús (`KapiMenuButton`, `KapiContextMenu`, menús de `KapiTable` y
+`KapiShell`), que ahora comparten un solo renderer de ítems:
+
+- `href` (+ `target`, `rel`, `download`): el ítem es un enlace `<a role="menuitem">` (clic del medio y pestaña
+  nueva nativos). `onClick` recibe el evento: con `preventDefault()` se navega con el router de la app. Con
+  `target="_blank"` suma `rel="noopener noreferrer"` y el aviso de pestaña nueva (clave `link`).
+- `shortcut`: pista a la derecha y `aria-keyshortcuts` (no registra el atajo).
+- `description`: segunda línea, como descripción accesible.
+- `checked` y `type: "checkbox" | "radio"`: `menuitemcheckbox` / `menuitemradio` con `aria-checked` y marca.
+- `keepOpen`: no cierra el menú al activar el ítem.
+- `items`: submenú al costado con teclado completo (ArrowRight/Enter abre, ArrowLeft/Escape vuelve) y hover.
+- `label` acepta un `ReactNode`, con `textValue` para el typeahead (nuevo en todos los menús) y el nombre
+  accesible; `id` como `key` estable y `data-menu-id`.
+- Ojo de tipos: `label` pasó de `string` a `ReactNode`; código que **lea** `item.label` como `string` necesita
+  un `typeof` o `textValue`. Pasar ítems no cambia.
+
 ### Agregado: fila clickeable en `KapiTable` y `KapiDataTable` (`onRowClick`, `getRowProps`)
 
 - `onRowClick(row, event)`: un clic o Enter sobre la fila la abre (por ejemplo, su detalle). La fila se vuelve
