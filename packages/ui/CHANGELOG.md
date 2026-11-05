@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### Patrones de la primera app
+
+- Agregado: `KapiPageHeader` acepta `breadcrumbs` (ítems de `KapiBreadcrumb`) y dibuja las migas arriba del
+  título; se ocultan con la cabecera colapsada. Sin la prop no cambia nada.
+- Agregado: hook `useFieldErrors(errors)` (tipos `UseFieldErrorsResult`, `UseFieldErrorsFieldProps`,
+  `KapiFieldErrors`): muestra cada error recién cuando el campo se tocó (`onBlur`) o se intentó enviar
+  (`submit()`), con `fieldProps(name, help?)` para esparcir `invalid`/`help`/`onBlur` en un control o un
+  `KapiField`.
+- Agregado: `KapiSelect` (modo simple) acepta `allOption` (`true` o un texto): una opción «Todas» primera en el
+  menú que equivale a `null`; con `value={null}` se muestra en lugar del `placeholder`. Nueva label `all` en la
+  clave `select` ("Todas"). Sin la prop no cambia nada.
+
 ### Internos: huecos de tests
 
 - Corregido: el popover de «+N» de `KapiEventCalendar` (rol `dialog`) no tenía nombre accesible; ahora se

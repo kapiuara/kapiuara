@@ -11,6 +11,7 @@ import "./KapiPageHeader.css";
 import "../navigation/navigation.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
+import { KapiBreadcrumb, type KapiBreadcrumbItem } from "../navigation/KapiBreadcrumb";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
@@ -26,6 +27,11 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
   actions?: ReactNode;
   /** Etiqueta/estado inline junto al título. */
   chip?: ReactNode;
+  /**
+   * Migas de pan arriba del título, dibujadas con `KapiBreadcrumb` (el último ítem es la página
+   * actual). Vacío u omitido: no se dibuja nada. Se ocultan con la cabecera colapsada.
+   */
+  breadcrumbs?: KapiBreadcrumbItem[] | undefined;
   /** Se reduce a una barra compacta al scrollear. */
   collapseOnScroll?: boolean;
   /** `position: sticky; top: 0`. */
@@ -107,6 +113,7 @@ export function KapiPageHeader({
   meta,
   actions,
   chip,
+  breadcrumbs,
   collapseOnScroll = true,
   sticky = true,
   scrollRoot = null,
@@ -170,7 +177,7 @@ export function KapiPageHeader({
       alive = false;
       observer.disconnect();
     };
-  }, [title, subtitle, meta, actions, chip, collapseOnScroll, responsive]);
+  }, [title, subtitle, meta, actions, chip, breadcrumbs, collapseOnScroll, responsive]);
 
   // Efecto B · estado. Anima el alto y la reserva con la misma curva y duración (ver el CSS):
   // la suma es siempre el alto expandido. Con movimiento reducido el gate CSS apaga la transición
@@ -258,6 +265,9 @@ export function KapiPageHeader({
           </button>
         )}
         <div className="kapi-pageheader__main">
+          {breadcrumbs && breadcrumbs.length > 0 && (
+            <KapiBreadcrumb className="kapi-pageheader__breadcrumb" items={breadcrumbs} />
+          )}
           <div className="kapi-pageheader__titlerow">
             <h1 className="kapi-pageheader__title">{title}</h1>
             {chip}

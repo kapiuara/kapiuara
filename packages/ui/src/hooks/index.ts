@@ -30,6 +30,9 @@ export { kapiThemeScript } from "./themeScript";
 export type { KapiThemeScriptOptions } from "./themeScript";
 export { clampMenuPosition } from "./rightClick";
 
+export { useFieldErrors } from "./useFieldErrors";
+export type { UseFieldErrorsFieldProps, UseFieldErrorsResult } from "./useFieldErrors";
+export type { KapiFieldErrors } from "./fieldErrorsLogic";
 export {
   useUnsavedGuard,
   /** @deprecated Interno, se quita en 1.0. */

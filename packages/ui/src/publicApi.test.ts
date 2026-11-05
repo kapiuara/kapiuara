@@ -149,8 +149,9 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (32)
+  // Hooks (33)
   "useDragScroll",
+  "useFieldErrors",
   "useGlobalRightClick",
   "useGrowOrigin",
   "useHotkey",
@@ -558,7 +559,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (440)
+  // Tipos y componentes con prefijo Kapi (441)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -728,6 +729,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiFacetedSearchLabels",
   "KapiFacetedSearchProps",
   "KapiFieldContextValue",
+  "KapiFieldErrors",
   "KapiFieldProps",
   "KapiFieldStatus",
   "KapiFileItemProps",
@@ -1000,8 +1002,10 @@ const PUBLIC_TYPE_NAMES = [
   "KapiOffcanvasSide",
   "KapiWeekday",
 
-  // Opciones y resultados de hooks, que siguen el nombre del hook (14)
+  // Opciones y resultados de hooks, que siguen el nombre del hook (16)
   "UseDragScrollOptions",
+  "UseFieldErrorsFieldProps",
+  "UseFieldErrorsResult",
   "UseGlobalRightClickOptions",
   "UseHotkeyOptions",
   "UseRangeSelectResult",
