@@ -68,6 +68,10 @@
   .kapi-pageheader__main {
     min-width: 0;
   }
+  /* Migas arriba del título (prop `breadcrumbs`, con `KapiBreadcrumb`). */
+  .kapi-pageheader__breadcrumb {
+    margin-block-end: var(--kapi-space-2);
+  }
   .kapi-pageheader__titlerow {
     display: flex;
     flex-wrap: wrap;
@@ -105,6 +109,7 @@
   .kapi-pageheader--collapsed .kapi-pageheader__title {
     font-size: var(--kapi-fs-xl);
   }
+  .kapi-pageheader--collapsed .kapi-pageheader__breadcrumb,
   .kapi-pageheader--collapsed .kapi-pageheader__subtitle,
   .kapi-pageheader--collapsed .kapi-pageheader__meta {
     display: none;

@@ -5,10 +5,10 @@ import {
   clampActiveIndex,
   filterGroups,
   flattenNavigable,
-  moveActiveIndex,
   nodeText,
   type CommandLike
 } from "./commandPaletteLogic";
+import { enabledIndexes, nextEnabledIndex } from "./menuKeyboardLogic";
 import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import "./KapiCommandPalette.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
@@ -77,6 +77,7 @@ const PaletteDialog = ({
   groups,
   placeholder: placeholderProp,
   emptyMessage,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   emptyLabel: emptyLabelProp,
   footerHint: footerHintProp,
   labels,
@@ -130,13 +131,25 @@ const PaletteDialog = ({
       case "ArrowDown":
       case "ArrowUp":
         event.preventDefault();
-        setActiveIndex(moveActiveIndex(active, navigable.length, event.key === "ArrowDown" ? 1 : -1));
+        setActiveIndex(
+          nextEnabledIndex(
+            active,
+            event.key === "ArrowDown" ? "next" : "prev",
+            enabledIndexes(navigable.length)
+          )
+        );
         break;
       case "Home":
       case "End":
         if (navigable.length > 0) {
           event.preventDefault();
-          setActiveIndex(event.key === "Home" ? 0 : navigable.length - 1);
+          setActiveIndex(
+            nextEnabledIndex(
+              active,
+              event.key === "Home" ? "first" : "last",
+              enabledIndexes(navigable.length)
+            )
+          );
         }
         break;
       case "Enter":

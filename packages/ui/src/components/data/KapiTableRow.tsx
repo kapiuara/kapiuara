@@ -1,7 +1,6 @@
 /* Fila del body de KapiTable (selección, expansión, acciones y menú ⋯). */
 import { memo, type KeyboardEvent, type MouseEvent, type ReactNode } from "react";
 import { ChevronDown, ChevronRight, MoreHorizontal } from "lucide-react";
-import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { actColClass, bodyCell, type StickyLayout } from "./tableCells";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumnWidths } from "./tableLogic";
@@ -22,6 +21,8 @@ export type RowHandlers<T, Id> = {
   openMenu: (e: MouseEvent<HTMLButtonElement>, row: T) => void;
   /** `onRowClick` del último render (sólo se llama con `clickable`). */
   rowClick: (row: T, e: MouseEvent<HTMLElement> | KeyboardEvent<HTMLElement>) => void;
+  /** `onCopy` del último render (el botón de copiar de una celda `copyable`). */
+  copy: (value: unknown) => void;
 };
 
 type TableRowProps<T, Id> = {
@@ -48,10 +49,10 @@ type TableRowProps<T, Id> = {
   layout: StickyLayout;
   widths: KapiTableColumnWidths;
   text: KapiTableLabels;
-  onCopy: ((value: unknown) => void) | undefined;
   hasActions: boolean;
   actions: ((row: T) => ReactNode) | undefined;
-  rowMenu: ((row: T) => KapiMenuItem[]) | undefined;
+  /** Hay `rowMenu`: botón ⋯ (los ítems se arman al abrirlo, con la versión del último render). */
+  hasRowMenu: boolean;
   renderSubComponent: ((row: T) => ReactNode) | undefined;
   colSpan: number;
   handlers: RowHandlers<T, Id>;
@@ -82,10 +83,9 @@ function TableRowImpl<T, Id>({
   layout,
   widths,
   text,
-  onCopy,
   hasActions,
   actions,
-  rowMenu,
+  hasRowMenu,
   renderSubComponent,
   colSpan,
   handlers
@@ -163,12 +163,12 @@ function TableRowImpl<T, Id>({
             </button>
           </td>
         )}
-        {columns.map((c, i) => bodyCell(c, i, r, layout, widths, text, onCopy))}
+        {columns.map((c, i) => bodyCell(c, i, r, layout, widths, text, handlers.copy))}
         {hasActions && (
           <td className={actColClass(layout)}>
             <div className="kapi-actcol__in">
               {actions ? actions(r) : null}
-              {rowMenu && (
+              {hasRowMenu && (
                 <button
                   type="button"
                   className="kapi-actcol__dots"

@@ -352,7 +352,14 @@ export const KapiEventCalendar = ({
       )}
 
       {masDe && (
-        <KapiPopover open anchorRef={anclaRef} onClose={() => setMasDe(null)}>
+        // `moreTitle` es el nombre accesible del popover (rol `dialog`): sin él, el lector anuncia
+        // un diálogo sin nombre. El título visible repite el mismo texto.
+        <KapiPopover
+          open
+          anchorRef={anclaRef}
+          onClose={() => setMasDe(null)}
+          aria-label={text.moreTitle.replace("{date}", fechaCorta(masDe))}
+        >
           <div className="kapi-evcal__pop">
             <p className="kapi-evcal__pop-title">{text.moreTitle.replace("{date}", fechaCorta(masDe))}</p>
             {eventosDelDia(events, masDe).map((e) => (

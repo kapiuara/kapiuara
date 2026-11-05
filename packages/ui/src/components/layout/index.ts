@@ -28,8 +28,17 @@ export {
 export type { KapiPanelItemProps } from "./KapiPanelParts";
 export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
 export type { KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
-export { cardClasses, hasCardHeader } from "./cardLogic";
-export { KapiDivider, dividerClasses } from "./KapiDivider";
+export {
+  /** @deprecated Interno; usa `KapiCard` en su lugar. Se quita en 1.0. */
+  cardClasses,
+  /** @deprecated Interno; usa `KapiCard` en su lugar. Se quita en 1.0. */
+  hasCardHeader
+} from "./cardLogic";
+export {
+  KapiDivider,
+  /** @deprecated Interno, se quita en 1.0. */
+  dividerClasses
+} from "./KapiDivider";
 export type { KapiDividerOrientation, KapiDividerProps } from "./KapiDivider";
 export { KapiAccountMenu, DEFAULT_ACCOUNT_MENU_LABELS } from "./KapiAccountMenu";
 export type {
@@ -44,10 +53,21 @@ export type {
   KapiNotificationBellLabels,
   KapiNotificationBellProps
 } from "./KapiNotificationBell";
-export { NOTIFICATION_BELL_PLACEMENT, bellTriggerLabel } from "./notificationBellLogic";
+export {
+  NOTIFICATION_BELL_PLACEMENT,
+  /** @deprecated Interno; usa `KapiNotificationBell` en su lugar. Se quita en 1.0. */
+  bellTriggerLabel
+} from "./notificationBellLogic";
 export { KapiAccessCard } from "./KapiAccessCard";
 export type { KapiAccessCardProps } from "./KapiAccessCard";
-export { accessCardAffordance, accessCardClasses, isActivationKey } from "./accessCardLogic";
+export {
+  /** @deprecated Interno; usa `KapiAccessCard` en su lugar. Se quita en 1.0. */
+  accessCardAffordance,
+  /** @deprecated Interno; usa `KapiAccessCard` en su lugar. Se quita en 1.0. */
+  accessCardClasses,
+  /** @deprecated Interno; usa `KapiAccessCard` en su lugar. Se quita en 1.0. */
+  isActivationKey
+} from "./accessCardLogic";
 export type { KapiAccessCardTone, KapiAccessCardAffordance } from "./accessCardLogic";
 export { KapiStack } from "./KapiStack";
 export type { KapiStackProps } from "./KapiStack";

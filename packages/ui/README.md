@@ -304,6 +304,29 @@ El build de la librería emite un módulo por archivo fuente (`preserveModules`,
 al lado. El bundler de la app descarta lo que no importa: una app que sólo usa `KapiButton` suma ~0,6 kB
 minificados en lugar de ~11 kB con el archivo único anterior.
 
+## Avisos de API deprecada
+
+Los nombres viejos (props, tipos, valores y funciones renombradas) siguen andando hasta 1.0 como alias
+`@deprecated`, y el JSDoc de cada uno dice qué usar en su lugar. También están deprecados los helpers de
+lógica pura que se exportaban sólo para testear (`Interno; usa <componente> en su lugar` o `Interno, se
+quita en 1.0`): la app usa el componente o hook que los envuelve. El editor los tacha, pero el build no
+avisa: para que salten en la app, sumá la regla de typescript-eslint (necesita lint con tipos):
+
+```js
+// eslint.config.js de la app
+import tseslint from "typescript-eslint";
+
+export default tseslint.config(...tseslint.configs.recommended, {
+  files: ["src/**/*.{ts,tsx}"],
+  languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+  rules: { "@typescript-eslint/no-deprecated": "warn" }
+});
+```
+
+Con `"warn"` la migración no frena el CI; pasala a `"error"` cuando la app quede limpia. La librería corre
+la misma regla en `"error"` sobre su código y el demo (los tests y los barriles quedan afuera: ejercitan y
+reexportan los alias a propósito).
+
 ## Rendimiento: cómo usarla liviana
 
 Qué paga una app real y qué conviene hacer. Los números salen de medir `gestion` (Licencias: tabla, filtros,
@@ -322,6 +345,9 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   falta importar rutas internas.
 - **Una tabla liviana para mostrar datos.** `KapiTable` trae selección, menús, filtro, columnas, paginación,
   redimensionado, virtualización y CSV, y los importa aunque no se usen: sola suma ~25 kB gzip (45 módulos).
+  La barra (filtro, «Columnas», checklist) es lo más grande que importa sin usar (~14 kB minificado de los
+  ~94 kB); no se carga diferida porque con `React.lazy` aparecería después del primer pintado (salto de layout)
+  y necesitaría `Suspense` también en el servidor.
   Para una tabla que solo muestra datos está `KapiDataTable`: mismas columnas (`KapiTableColumn<T>`) y estilos,
   con orden, columnas fijas, copiar, carga, vacío, acciones por fila y tarjetas en celular. Suma ~5 kB gzip
   (9 módulos), y un test falla si llega a importar algo de lo pesado. Si después hace falta seleccionar o
@@ -579,6 +605,20 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 - Responsive: ≤ 1024px reduce padding; ≤ 768px el rail pasa a barra inferior y el panel a drawer con backdrop
   (botón flotante para reabrirlo). Sin rail el drawer funciona igual. Breakpoint en `shell.css` y `SHELL_MOBILE_QUERY`.
 
+### Migas en la cabecera de página
+
+`KapiPageHeader` acepta `breadcrumbs` (los mismos ítems `{ label, onClick? }` de `KapiBreadcrumb`) y las dibuja
+con `KapiBreadcrumb` arriba del título; vacío u omitido no dibuja nada. Con la cabecera colapsada se ocultan,
+como el subtítulo. El nombre del `<nav>` sale de la clave `breadcrumb` del locale ("Ubicación").
+
+```tsx
+<KapiPageHeader
+  title="Licencias médicas"
+  breadcrumbs={[{ label: "Inicio", onClick: () => navigate("/") }, { label: "Licencias" }]}
+  actions={<KapiButton tone="primary">Nueva solicitud</KapiButton>}
+/>
+```
+
 ## Selección e ids tipados
 
 - Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiTree` y `KapiTable`:
@@ -718,6 +758,27 @@ creación de opciones.
   multiple
 />
 ```
+
+### Select: opción «Todas» (`allOption`)
+
+Para un filtro donde "sin filtro" es una elección más, `allOption` agrega primero en el menú una opción que
+equivale a `null`: con `value={null}` el control la muestra (en lugar del `placeholder`) y elegirla llama a
+`onChange(null)`; en el `<form>` viaja vacía. `true` usa `labels.all` ("Todas", clave `select` del locale); un
+string la reemplaza para otro género o un texto propio. Sólo en el modo simple.
+
+```tsx
+<KapiSelect
+  aria-label="Dependencia"
+  allOption="Todas mis dependencias"
+  options={dependencias}
+  value={filtros.dependencia}
+  onChange={(dependencia) => setFiltros({ ...filtros, dependencia })}
+/>
+```
+
+Diferencia con `clearable`: limpiar vuelve a `null` y deja ver el `placeholder` (el control queda "vacío");
+`allOption` hace de `null` un valor con nombre, elegible desde el menú y con el teclado. Juntos, la X aparece
+sólo con un valor elegido y limpiar vuelve a "Todas".
 
 ### Select en modo chip (fila de filtros)
 
@@ -1433,6 +1494,15 @@ handlers): la clase se une a las de la tabla, el estilo se mezcla (el alto de la
 handlers corren antes que los de la tabla; con `preventDefault` la tabla no hace lo suyo. Alcanza para una clase
 por fila, así que no hay un `rowClassName` aparte.
 
+**Filas memoizadas.** Cada fila se vuelve a dibujar solo cuando cambia su dato, su selección o su expansión, o
+cuando cambian las columnas. Los callbacks que corren en un evento (`onRowClick`, `rowMenu`, `onCopy`,
+`onSelectedIdsChange`…) pueden escribirse inline: la fila llama siempre a la versión del último render. Un array
+`columns`, `labels` o `columnWidths` escrito inline se compara por contenido (los mismos objetos de columna, las
+mismas claves y valores). Las render props (`render` de columna, `actions`, `renderSubComponent`,
+`getRowProps`) se comparan por identidad porque su resultado puede depender del estado de la pantalla: inline
+redibujan todas las filas en cada render (se ve bien, cuesta más); con las columnas fuera del componente o en
+`useMemo`, y las render props en `useCallback`, una tabla grande solo redibuja lo que cambió.
+
 ```tsx
 const [detalle, setDetalle] = useState<Tramite | null>(null);
 
@@ -1755,6 +1825,48 @@ Envuelve un control y le conecta label, ayuda y estado sin cablear ids: el contr
 Los radios sueltos dentro de un `KapiField` toman ayuda e `invalid`, pero no el id (un grupo comparte el
 campo): cada uno se nombra con su `label`.
 
+### Errores después de tocar o enviar (`useFieldErrors`)
+
+Sin motor de formularios, el patrón de "mostrar el error recién cuando el campo se tocó o se intentó enviar"
+es `useFieldErrors(errors)`. La validación sigue siendo tuya: `errors` se calcula en cada render (un texto o
+nodo es error; `null`/`undefined`/`false`/`""` no). `fieldProps(name, help?)` reparte `invalid`, `help` (el
+error, o tu ayuda si no hay error a la vista) y `onBlur` sobre el control con `label` o sobre el `KapiField`
+que lo envuelve (moverse entre controles del mismo campo no cuenta como salir). `submit()` muestra todos y
+devuelve `true` si no hay errores; `reset()` vuelve a cero al cerrar o vaciar. También: `errorFor(name)`,
+`touch(name)`, `isTouched(name)`, `submitted` y `hasErrors`.
+
+```tsx
+const form = useFieldErrors({
+  convenio: !convenio && "Elige el convenio",
+  periodo: (!rango.from || !rango.to) && "Indica desde y hasta"
+});
+
+<form
+  noValidate
+  onSubmit={(e) => {
+    e.preventDefault();
+    if (form.submit()) guardar();
+  }}
+>
+  <KapiSelect
+    label="Convenio"
+    required
+    options={convenios}
+    value={convenio}
+    onChange={setConvenio}
+    {...form.fieldProps("convenio")}
+  />
+  <KapiField label="Período" required {...form.fieldProps("periodo", "Días corridos, inclusive")}>
+    <KapiDateRangePicker value={rango} onChange={setRango} />
+  </KapiField>
+</form>;
+```
+
+- `noValidate` en el `<form>`: con `required` nativo el navegador frena el envío antes de `onSubmit`.
+- Un control **sin** `label` que recibe `help` se envuelve en un `KapiField` recién cuando aparece la ayuda (y
+  se vuelve a montar): usa `label` o envuélvelo en un `KapiField`.
+- Si el control necesita su propio `onBlur`, llama a `form.touch(name)` desde ahí.
+
 ### Con react-hook-form
 
 `react-hook-form` no es dependencia del DS; estos son los dos patrones del lado del host.
@@ -1873,9 +1985,10 @@ const EN: KapiLabelOverrides = {
   `KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker` y `KapiEventCalendar`. Los cuatro aceptan también la
   prop `weekStartsOn`, que gana. Sin ninguno, sale del locale (`Intl.Locale#getWeekInfo`: `en-US` → domingo,
   `es`/`es-AR` → lunes); sin locale o sin soporte del navegador, lunes. `useKapiWeekStart(prop)` resuelve el día.
-- **`dir`**: la dirección la decide el atributo `dir` del DOM (en la raíz `.kapi` o en cualquier ancestro). El
-  provider la expone (`useKapiDir()`), `KapiShell` la escribe en su raíz y `KapiOffcanvas` la usa para
-  `side="start" | "end"`. Con `dir="rtl"`:
+- **`dir`**: la dirección la decide el atributo `dir` del DOM (en la raíz `.kapi` o en cualquier ancestro), la
+  misma que sigue el CSS. El provider la expone (`useKapiDir()`) y `KapiShell` la escribe en su raíz; solo cuando
+  ningún ancestro declara `dir`, `KapiFab`, `KapiOffcanvas` (`side="start" | "end"`) y `KapiTooltip` caen en la
+  del provider. Un `dir` del DOM le gana siempre al del provider. Con `dir="rtl"`:
   - el CSS usa propiedades lógicas (`inset-inline-start`, `margin-inline-end`, `text-align: start`…), así que el
     layout se espeja; en LTR valen exactamente lo mismo que `left`/`right`;
   - las flechas horizontales se espejan en `KapiTabs`, `KapiSegmented`, `KapiFilterChips`, `KapiTree`,

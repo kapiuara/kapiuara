@@ -104,7 +104,7 @@ export function KapiPopover({
     width: matchAnchorWidth ? "min-anchor" : "content"
   });
 
-  useDismiss(open, {
+  const onLayerKeyDown = useDismiss(open, {
     zones: [popRef, anchorRef],
     escape: closeOnEscape,
     outside: closeOnOutside,
@@ -128,6 +128,7 @@ export function KapiPopover({
         data-align={align}
         data-closing={closing || undefined}
         style={{ ...styleProp, ...style }}
+        onKeyDown={onLayerKeyDown}
       >
         {children}
       </div>

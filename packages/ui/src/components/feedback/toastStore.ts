@@ -72,6 +72,7 @@ export type KapiToastItem = {
   /** Tono del toast (`danger` también para lo que se pidió como `error`). */
   tone: KapiToastTone;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`. Conserva el valor viejo: `error` para un toast `danger`. */
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   variant: KapiToastVariant;
   /** Texto principal (el `title` de la forma objeto). */
   message: string;
@@ -145,6 +146,7 @@ const toText = (m: KapiToastMessage): { title: string; description?: string } =>
     ? { title: m }
     : { title: m.title ?? "", ...(m.description !== undefined ? { description: m.description } : {}) };
 
+// eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
 const variantOf = (tone: KapiToastTone): KapiToastVariant => (tone === "danger" ? "error" : tone);
 
 type Timer = { handle: ReturnType<typeof setTimeout> | null; remaining: number; startedAt: number };

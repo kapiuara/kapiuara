@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { KapiButton, KapiInput, kapiToast } from "@kapiuara/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte KapiCanvasForm, importarlo desde "@kapiuara/ui".
 import { KapiToastContainer } from "../../src/components/feedback/KapiToastContainer";
@@ -16,7 +16,7 @@ export const CanvasFormDemo = () => {
   const [nombre, setNombre] = useState("");
   const [email, setEmail] = useState("");
 
-  const save = async (event: FormEvent<HTMLFormElement>) => {
+  const save = async (event: SubmitEvent<HTMLFormElement>) => {
     const data = new FormData(event.currentTarget);
     await wait(SAVE_DELAY_MS);
     if (failNext) throw new Error("Falla simulada");

@@ -3,6 +3,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { ChevronDown, Columns3, Download, Loader2, RefreshCw, Search } from "lucide-react";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useDismiss } from "../../hooks/useDismiss";
+import { useFocusReturn } from "../../hooks/useFocusReturn";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import { KapiChecklist, type KapiChecklistItem } from "../inputs/KapiChecklist";
 import { KapiInput } from "../inputs/KapiInput";
@@ -98,11 +100,24 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   const [columnsQuery, setColumnsQuery] = useState("");
   const columnsButtonRef = useRef<HTMLButtonElement>(null);
   const columnsPanelRef = useRef<HTMLDivElement>(null);
+  const columnsWrapRef = useRef<HTMLDivElement>(null);
+  const { restore: returnColumnsFocus } = useFocusReturn(toggleOpen, {
+    container: columnsPanelRef,
+    target: columnsButtonRef
+  });
   const closeColumnsPanel = (returnFocus: boolean) => {
     setToggleOpen(false);
     setColumnsQuery("");
-    if (returnFocus) columnsButtonRef.current?.focus();
+    if (returnFocus) returnColumnsFocus();
   };
+  // Escape por la pila compartida, solo con el panel abierto: dentro de un modal cierra solo el panel
+  // (con el foco donde esté; con el foco en el panel o el botón no llega a los ancestros de la app). El
+  // clic afuera es del backdrop, que además se traga el clic.
+  const onColumnsKeyDown = useDismiss(toggleOpen, {
+    zones: [columnsWrapRef],
+    outside: false,
+    onDismiss: () => closeColumnsPanel(true)
+  });
   /* Apila hasta tres listas: abre hacia el lado con más lugar (en el celular el botón suele quedar abajo)
      y recorta el alto a ese lugar para no salirse de la ventana. El lado sale del motor (alto estimado,
      sin medir: el real ya viene recortado); el CSS lo posiciona con `kapi-dropdown__menu--up`. */
@@ -189,15 +204,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
         </button>
       )}
       {columnMenu && (
-        <div
-          className="kapi-dropdown"
-          onKeyDown={(e) => {
-            if (e.key === "Escape") {
-              e.stopPropagation();
-              closeColumnsPanel(true);
-            }
-          }}
-        >
+        <div ref={columnsWrapRef} className="kapi-dropdown" onKeyDown={onColumnsKeyDown}>
           <button
             ref={columnsButtonRef}
             type="button"
@@ -319,6 +326,7 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
       : {
           label: item.label,
           ...(item.icon !== undefined && { icon: item.icon }),
+          // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
           ...(resolveMenuItemTone(item.tone, item.danger) === "danger" && { tone: "danger" as const }),
           disabled: busy || item.disabled === true,
           onClick: () => onRun(item.onAction)

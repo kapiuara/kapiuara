@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { KapiConfirmTone, KapiConfirmVariant } from "./KapiConfirm";
+import type { KapiConfirmTone } from "./KapiConfirm";
 import type { KapiTone } from "../tone";
 
 /** Opciones de `kapiConfirm()`: las mismas de `KapiConfirm` sin el estado de apertura. */
@@ -11,7 +11,7 @@ export type KapiConfirmOptions = {
   /** question (default) · danger · warning · success · info: ícono, color y label del botón. */
   tone?: KapiConfirmTone;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiConfirmVariant;
+  variant?: KapiConfirmTone;
   /** Texto del botón de confirmar (default según `tone`). */
   confirmLabel?: string;
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
@@ -41,6 +41,7 @@ export type KapiAlertDialogOptions = {
   /** success · danger · info (default) · warning: define ícono y color. */
   tone?: KapiAlertDialogTone;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`; el viejo `error` se lee como `danger`. */
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   variant?: KapiAlertDialogVariant;
   /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
   acceptLabel?: string;

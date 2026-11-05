@@ -1,5 +1,11 @@
 // Chat · lógica pura del hilo, burbujas y composer.
-export { groupChatMessages, shouldFollowBottom, typingText } from "./chatLogic";
+export {
+  groupChatMessages,
+  /** @deprecated Interno; usa `KapiChatThread` en su lugar. Se quita en 1.0. */
+  shouldFollowBottom,
+  /** @deprecated Interno; usa `KapiTypingIndicator` en su lugar. Se quita en 1.0. */
+  typingText
+} from "./chatLogic";
 export { KapiChatDivider } from "./KapiChatDivider";
 export { DEFAULT_CHAT_LIST_LABELS, KapiChatList } from "./KapiChatList";
 export { DEFAULT_COMPOSER_LABELS, KapiComposer } from "./KapiComposer";

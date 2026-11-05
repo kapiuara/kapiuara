@@ -8,7 +8,8 @@ import {
   type SyntheticEvent
 } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
-import { activeHTMLElementOf, computedStyleOf } from "../../hooks/ownerDocument";
+import { computedStyleOf } from "../../hooks/ownerDocument";
+import { useFocusReturn } from "../../hooks/useFocusReturn";
 import { usePortalRootOverride } from "../../hooks/portalRoot";
 import { createScrollLock, isTrappedDialog, type DismissResolved } from "./dialogUtils";
 import { modalStack } from "./modalStack";
@@ -74,11 +75,13 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
   useLayoutEffect(() => {
     requestRef.current = onRequestClose;
   });
+  // Guarda el foco antes de `showModal()` (declarado antes que el efecto que abre). Se devuelve a mano
+  // DESPUÉS de cerrar: con el modal abierto, el fondo es `inert` y no acepta el foco.
+  const { restore: restoreFocus } = useFocusReturn(true, { container: ref });
 
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return undefined;
-    const previous = activeHTMLElementOf(el);
     openModal(el);
     // Registro de modales abiertos: los toasts se mudan adentro del de arriba (ver modalStack).
     const release = modalStack.push(el);
@@ -89,9 +92,9 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
       release();
       unlock?.();
       closeDialog(el);
-      if (previous?.isConnected) previous.focus();
+      restoreFocus();
     };
-  }, [lockScroll]);
+  }, [lockScroll, restoreFocus]);
 
   const onCancel = useCallback((e: SyntheticEvent<HTMLDialogElement>) => {
     // Escape: lo controla el padre (montado/desmontado). Si no es cancelable

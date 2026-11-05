@@ -12,9 +12,10 @@ export const useOutsidePress = (
   active: boolean,
   zones: readonly RefObject<Element | null>[],
   onOutside: (event: PointerEvent) => void
-): void =>
+): void => {
   useDismiss(active, {
     zones,
     escape: false,
     onDismiss: (_reason, event) => onOutside(event as PointerEvent)
   });
+};

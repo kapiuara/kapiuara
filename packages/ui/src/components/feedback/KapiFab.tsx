@@ -27,7 +27,7 @@ import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
-import { directionOf } from "../../hooks/directionLogic";
+import { resolveDirection } from "../../hooks/directionLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { activeElementOf, winOf } from "../../hooks/ownerDocument";
@@ -161,7 +161,7 @@ export const KapiFab = ({
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
-  useDismiss(open, {
+  const onLayerKeyDown = useDismiss(open, {
     zones: [wrapRef],
     outside: !(hasPanel && keepOpen),
     onDismiss: (reason) => {
@@ -257,7 +257,7 @@ export const KapiFab = ({
   if (!root) return null;
 
   // El rincón se dibuja con su clase lógica (`inset-inline-*`); el físico dice hacia dónde abre el panel.
-  const textDir = providerDir ?? directionOf(root);
+  const textDir = resolveDirection(root, providerDir);
   const corner = resolveFabCorner(position, textDir);
   // Rincón físico en RTL: el FAB se arma en un marco LTR (igual que en LTR) y el texto conserva el RTL.
   const ltrFrame = textDir === "rtl" && corner.frame === "ltr";
@@ -279,7 +279,14 @@ export const KapiFab = ({
     .join(" ");
 
   return createPortal(
-    <div ref={wrapRefs} id={id} className={cls} style={style} {...(ltrFrame ? { dir: "ltr" } : {})}>
+    <div
+      ref={wrapRefs}
+      id={id}
+      className={cls}
+      style={style}
+      {...(ltrFrame ? { dir: "ltr" } : {})}
+      onKeyDown={onLayerKeyDown}
+    >
       {hasPanel && open && (
         <div
           ref={panelRef}

@@ -8,15 +8,41 @@ export type {
   KapiButtonTone,
   KapiButtonVariant
 } from "./KapiButton";
-export { KapiIconButton, iconButtonClasses } from "./KapiIconButton";
+export {
+  KapiIconButton,
+  /** @deprecated Interno, se quita en 1.0. */
+  iconButtonClasses
+} from "./KapiIconButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";
-export { KapiInput, inputClasses, DEFAULT_INPUT_LABELS } from "./KapiInput";
+export {
+  KapiInput,
+  /** @deprecated Interno; usa `KapiAutocomplete` o `KapiNumberStepper` o `KapiTextarea` en su lugar. Se quita en 1.0. */
+  inputClasses,
+  DEFAULT_INPUT_LABELS
+} from "./KapiInput";
 export type { KapiInputLabels, KapiInputProps, KapiInputSize, KapiTextareaProps } from "./KapiInput";
-export { hasAdornments, inputBoxClasses } from "./inputLogic";
+export {
+  /** @deprecated Interno; usa `KapiInput` en su lugar. Se quita en 1.0. */
+  hasAdornments,
+  /** @deprecated Interno; usa `KapiInput` en su lugar. Se quita en 1.0. */
+  inputBoxClasses
+} from "./inputLogic";
 export { KapiInputGroup, useKapiInputGroup } from "./KapiInputGroup";
 export type { KapiInputGroupProps, KapiInputGroupAddonProps, KapiInputGroupSize } from "./KapiInputGroup";
-export { inputGroupClasses, inputGroupAddonClasses } from "./inputGroupLogic";
-export { KapiField, fieldClasses, helpClasses, useKapiField } from "./KapiField";
+export {
+  /** @deprecated Interno; usa `KapiInputGroup` en su lugar. Se quita en 1.0. */
+  inputGroupClasses,
+  /** @deprecated Interno; usa `KapiInputGroup` en su lugar. Se quita en 1.0. */
+  inputGroupAddonClasses
+} from "./inputGroupLogic";
+export {
+  KapiField,
+  /** @deprecated Interno, se quita en 1.0. */
+  fieldClasses,
+  /** @deprecated Interno, se quita en 1.0. */
+  helpClasses,
+  useKapiField
+} from "./KapiField";
 export type { KapiFieldContextValue, KapiFieldProps, KapiFieldStatus } from "./KapiField";
 export { fieldControlProps } from "./fieldLogic";
 export { KapiCheckbox } from "./KapiCheckbox";
@@ -28,15 +54,29 @@ export type { KapiSwitchProps } from "./KapiSwitch";
 export { KapiChecklist, DEFAULT_CHECKLIST_LABELS, CHECKLIST_SEARCH_THRESHOLD } from "./KapiChecklist";
 export type { KapiChecklistItem, KapiChecklistLabels, KapiChecklistProps } from "./KapiChecklist";
 export {
+  /** @deprecated Interno; usa `KapiChecklist` en su lugar. Se quita en 1.0. */
   checklistBulkState,
+  /** @deprecated Interno, se quita en 1.0. */
   checklistItemText,
+  /** @deprecated Interno; usa `KapiChecklist` en su lugar. Se quita en 1.0. */
   filterChecklistItems,
+  /** @deprecated Interno; usa `KapiChecklist` en su lugar. Se quita en 1.0. */
   orderedChecklistValue,
+  /** @deprecated Interno; usa `KapiChecklist` en su lugar. Se quita en 1.0. */
   setChecklistItems
 } from "./checklistLogic";
-export { KapiCheckCard, checkCardClasses } from "./KapiCheckCard";
+export {
+  KapiCheckCard,
+  /** @deprecated Interno, se quita en 1.0. */
+  checkCardClasses
+} from "./KapiCheckCard";
 export type { KapiCheckCardProps } from "./KapiCheckCard";
-export { KapiSelect, selectClasses, DEFAULT_SELECT_LABELS } from "./KapiSelect";
+export {
+  KapiSelect,
+  /** @deprecated Interno, se quita en 1.0. */
+  selectClasses,
+  DEFAULT_SELECT_LABELS
+} from "./KapiSelect";
 export type { KapiSelectLabels, KapiSelectRenderContext } from "./KapiSelect";
 export type {
   KapiSelectProps,
@@ -54,9 +94,13 @@ export { KapiDatePicker } from "./KapiDatePicker";
 export {
   DEFAULT_CALENDAR_LABELS,
   DEFAULT_DATE_PATTERN,
+  /** @deprecated Interno; usa `KapiEventCalendar` o `KapiDateRangePicker` en su lugar. Se quita en 1.0. */
   calendarNames,
+  /** @deprecated Interno; usa `KapiDatePicker` o `KapiDateRangePicker` en su lugar. Se quita en 1.0. */
   datePatternFor,
+  /** @deprecated Interno; usa `KapiCalendar` o `KapiDatePicker` en su lugar. Se quita en 1.0. */
   localizedCalendarLabels,
+  /** @deprecated Interno; usa `KapiCalendar` o `KapiEventCalendar` en su lugar. Se quita en 1.0. */
   monthTitle
 } from "./datePickerLogic";
 export type {
@@ -100,15 +144,38 @@ export type {
   KapiSegmentedSize,
   KapiSegmentedVariant
 } from "./KapiSegmented";
-export { KapiTextarea, textareaClasses } from "./KapiTextarea";
+export {
+  KapiTextarea,
+  /** @deprecated Interno, se quita en 1.0. */
+  textareaClasses
+} from "./KapiTextarea";
 export type { KapiTextareaFieldProps } from "./KapiTextarea";
-export { KapiSlider, sliderClasses } from "./KapiSlider";
+export {
+  KapiSlider,
+  /** @deprecated Interno, se quita en 1.0. */
+  sliderClasses
+} from "./KapiSlider";
 export type { KapiSliderProps, KapiSliderTone } from "./KapiSlider";
-export { KapiNumberStepper, stepperClasses, DEFAULT_NUMBER_STEPPER_LABELS } from "./KapiNumberStepper";
+export {
+  KapiNumberStepper,
+  /** @deprecated Interno, se quita en 1.0. */
+  stepperClasses,
+  DEFAULT_NUMBER_STEPPER_LABELS
+} from "./KapiNumberStepper";
 export type { KapiNumberStepperProps, KapiNumberStepperLabels } from "./KapiNumberStepper";
-export { KapiTagInput, tagInputClasses, DEFAULT_TAG_INPUT_LABELS } from "./KapiTagInput";
+export {
+  KapiTagInput,
+  /** @deprecated Interno, se quita en 1.0. */
+  tagInputClasses,
+  DEFAULT_TAG_INPUT_LABELS
+} from "./KapiTagInput";
 export type { KapiTagInputProps, KapiTagInputLabels, KapiTagInputSize } from "./KapiTagInput";
-export { KapiRating, DEFAULT_RATING_LABELS, ratingClasses } from "./KapiRating";
+export {
+  KapiRating,
+  DEFAULT_RATING_LABELS,
+  /** @deprecated Interno, se quita en 1.0. */
+  ratingClasses
+} from "./KapiRating";
 export type { KapiRatingLabels, KapiRatingProps, KapiRatingSize } from "./KapiRating";
 export { KapiAutocomplete, DEFAULT_AUTOCOMPLETE_LABELS } from "./KapiAutocomplete";
 export type {
@@ -121,11 +188,16 @@ export type { KapiSearchChipLabels, KapiSearchChipProps } from "./KapiSearchChip
 export { KapiFacetedSearch, DEFAULT_FACETED_SEARCH_LABELS } from "./KapiFacetedSearch";
 export type { KapiFacetedSearchLabels, KapiFacetedSearchProps } from "./KapiFacetedSearch";
 export {
+  /** @deprecated Interno; usa `KapiFacetedSearch` en su lugar. Se quita en 1.0. */
   facetKeyAction,
+  /** @deprecated Interno; usa `KapiFacetedSearch` en su lugar. Se quita en 1.0. */
   facetMenuItems,
+  /** @deprecated Interno; usa `KapiFacetedSearch` en su lugar. Se quita en 1.0. */
   facetOperators,
   parseDateRangeValue,
+  /** @deprecated Interno; usa `KapiFacetedSearch` en su lugar. Se quita en 1.0. */
   toDateRangeValue,
+  /** @deprecated Interno; usa `KapiFacetedSearch` en su lugar. Se quita en 1.0. */
   toDateValue
 } from "./facetedSearchLogic";
 export type {

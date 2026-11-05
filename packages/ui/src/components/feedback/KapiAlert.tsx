@@ -26,7 +26,7 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
   /** Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. @default "info" */
   tone?: KapiAlertTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiAlertVariant | undefined;
+  variant?: KapiAlertTone | undefined;
   /** Título en negrita sobre el mensaje. */
   title?: ReactNode;
   /** Mensaje del aviso. */
@@ -72,6 +72,7 @@ const ICO: Record<KapiAlertTone, { Icon: ComponentType<LucideProps>; color: stri
  */
 export const KapiAlert = ({
   tone: toneProp,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   variant,
   title,
   children,

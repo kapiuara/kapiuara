@@ -1,4 +1,10 @@
 /** Lógica pura de KapiSelect: aplanado, filtro, navegación por teclado, valor y posicionamiento del menú. */
+import {
+  enabledIndexes,
+  findTypeaheadMatch,
+  nextEnabledIndex,
+  normalizeText
+} from "../overlays/menuKeyboardLogic";
 
 export type KapiSelectOption<T = unknown> = {
   value: string;
@@ -15,12 +21,8 @@ export type KapiSelectValue = string | string[] | null;
 export const isGroup = <T>(entry: KapiSelectEntry<T>): entry is KapiSelectGroup<T> =>
   "options" in entry && Array.isArray(entry.options);
 
-/** Minúsculas + sin diacríticos: "jose" matchea "José". */
-export const normalizeText = (text: string): string =>
-  text
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .toLowerCase();
+/** Minúsculas + sin diacríticos: "jose" matchea "José" (el de `menuKeyboardLogic`). */
+export { normalizeText };
 
 /** Aplana grupos en una lista de opciones (orden visual = orden de navegación por teclado). */
 export const flattenOptions = <T>(entries: readonly KapiSelectEntry<T>[]): KapiSelectOption<T>[] =>
@@ -57,26 +59,13 @@ type Navigable = { disabled?: boolean };
  * Próximo índice activo saltando deshabilitadas, con wrap. `first`/`last` = Home/End.
  * Devuelve -1 si no hay ninguna opción habilitada.
  */
-export const nextActiveIndex = (
-  current: number,
-  dir: ActiveDirection,
-  items: readonly Navigable[]
-): number => {
-  const count = items.length;
-  if (!items.some((item) => !item.disabled)) return -1;
-  if (dir === "first") return items.findIndex((item) => !item.disabled);
-  if (dir === "last") {
-    for (let i = count - 1; i >= 0; i--) if (!items[i]?.disabled) return i;
-    return -1;
-  }
-  const step = dir === "next" ? 1 : -1;
-  let index = current < 0 || current >= count ? (step === 1 ? -1 : count) : current;
-  for (let n = 0; n < count; n++) {
-    index = (index + step + count) % count;
-    if (!items[index]?.disabled) return index;
-  }
-  return -1;
-};
+export const nextActiveIndex = (current: number, dir: ActiveDirection, items: readonly Navigable[]): number =>
+  nextEnabledIndex(
+    current,
+    dir,
+    enabledIndexes(items.length, (i) => items[i]?.disabled === true),
+    "position"
+  );
 
 /** Normaliza el valor al modo del select: múltiple → `string[]`, simple → `string | null`. */
 export const normalizeValue = (value: KapiSelectValue | undefined, multiple: boolean): KapiSelectValue => {
@@ -139,18 +128,10 @@ export const findTypeaheadIndex = (
   items: readonly KapiSelectOption<unknown>[],
   buffer: string,
   from: number
-): number => {
-  const q = normalizeText(buffer);
-  const count = items.length;
-  if (!q || count === 0) return -1;
-  const start = q.length === 1 ? from + 1 : Math.max(from, 0);
-  for (let n = 0; n < count; n++) {
-    const index = (((start + n) % count) + count) % count;
-    const opt = items[index];
-    if (opt && !opt.disabled && normalizeText(opt.label).startsWith(q)) return index;
-  }
-  return -1;
-};
+): number =>
+  findTypeaheadMatch(items.length, (i) => items[i]!.label, from, buffer, {
+    isDisabled: (i) => items[i]?.disabled === true
+  });
 
 export type IndexedOption<T> = { option: KapiSelectOption<T>; index: number };
 export type IndexedRow<T> =

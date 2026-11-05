@@ -28,8 +28,8 @@ export type KapiTabItem<Id extends string = string> = {
   /** Ícono (lucide-react) antes del label. */
   icon?: ReactNode | undefined;
   /** Contador en una píldora tras el label (p. ej. documentos adjuntos); `0` también se muestra. Se
-   * formatea con los separadores de miles del español, que agrupa desde cinco cifras
-   * (`14760` → «14.760»; `4760` queda «4760»). */
+   * formatea con los separadores de miles del locale de formato (`KapiLocaleProvider`); con el
+   * default (`es`) agrupa desde cinco cifras (`14760` → «14.760»; `4760` queda «4760»). */
   count?: number | undefined;
   /** Pestaña no elegible: se ve atenuada y el teclado la saltea. */
   disabled?: boolean | undefined;
@@ -81,6 +81,7 @@ const NO_TABS: never[] = [];
  */
 export function KapiTabs<Id extends string = string>({
   items,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   tabs: legacyTabs,
   value: valueProp,
   defaultValue,
