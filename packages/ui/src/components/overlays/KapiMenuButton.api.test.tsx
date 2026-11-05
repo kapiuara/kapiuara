@@ -87,6 +87,13 @@ describe("KapiMenuButton: size, disabled, estado controlado, solo ícono y chevr
     ).not.toBeNull();
     expect(screen.getByRole("button", { name: "Sin" }).querySelector(".kapi-menubtn__chevron")).toBeNull();
   });
+
+  it("sin `label` ni `icon` (uso previo con `label={null}`) mantiene el chevron como único contenido", () => {
+    renderKapi(<KapiMenuButton label={null} aria-label="Elegir" items={items} />);
+    const trigger = screen.getByRole("button", { name: "Elegir" });
+    expect(trigger.querySelector(".kapi-menubtn__chevron")).not.toBeNull();
+    expect(trigger).not.toHaveClass("kapi-btn--iconbtn");
+  });
 });
 
 describe("KapiMenuButton: Escape por la pila compartida (DOM)", () => {
