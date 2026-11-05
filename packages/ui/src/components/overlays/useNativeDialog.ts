@@ -1,6 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, type MouseEvent, type SyntheticEvent } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { createScrollLock } from "./dialogUtils";
+import { modalStack } from "./modalStack";
 
 /** Nodo donde se montan los diálogos: la raíz `.kapi` (hereda tokens). `null` en SSR. */
 export const getPortalRoot = (): HTMLElement | null => resolveKapiRoot();
@@ -54,9 +55,13 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
     if (!el) return undefined;
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     openModal(el);
+    // Registro de modales abiertos: los toasts se mudan adentro del de arriba (ver modalStack).
+    const release = modalStack.push(el);
     const unlock = lockScroll ? bodyScrollLock.acquire() : undefined;
     el.querySelector<HTMLElement>("[data-autofocus]")?.focus();
     return () => {
+      // Antes de cerrar: lo que vive adentro prestado (los toasts) sale mientras sigue conectado.
+      release();
       unlock?.();
       closeDialog(el);
       if (previous?.isConnected) previous.focus();
@@ -81,7 +86,11 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
     requestRef.current?.();
     // Si el padre decidió no desmontar, se restablece el modal.
     setTimeout(() => {
-      if (el.isConnected && !el.open) openModal(el);
+      if (el.isConnected && !el.open) {
+        openModal(el);
+        // Reabierto, quedó último en la top layer: lo que tenía que ir arriba se vuelve a subir.
+        modalStack.raise(el);
+      }
     }, 0);
   }, []);
 

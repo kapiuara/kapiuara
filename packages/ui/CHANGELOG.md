@@ -2,6 +2,17 @@
 
 ## No publicado
 
+### Corregido: los toasts quedaban debajo de un modal abierto
+
+Un "Guardado ✓" disparado desde un modal no se veía: `KapiToastContainer` portaleaba a `.kapi` con un
+`createPortal` común y un `<dialog>` abierto con `showModal()` vive en la top layer (le gana a cualquier
+`z-index`) y deja `inert` todo lo de afuera. Ahora la pila es `popover="manual"` (top layer) y, con un modal
+nativo abierto (`KapiModal`, `KapiConfirm`, `KapiOffcanvas`, `KapiSplitModal`, `KapiCommandPalette`, `KapiLoading`,
+`KapiDialogHost`), se muda adentro del modal de arriba y se vuelve a subir: se ve encima y su acción y su
+botón de cierre se pueden clickear y enfocar. Al cerrarse el modal vuelve al anterior o a `.kapi`. Es siempre
+el mismo nodo (la live region no se re-monta; con `moveBefore` tampoco se cortan las animaciones). Sin soporte
+de popover, la pila igual se muda al modal (clickeable) y queda `fixed` con su `z-index`, como antes.
+
 ### Renombres: nombres sueltos alineados con la convención
 
 El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo comportamiento hasta 1.0.

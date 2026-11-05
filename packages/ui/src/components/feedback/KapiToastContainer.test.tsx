@@ -5,6 +5,7 @@ import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiToastContainer } from "./KapiToastContainer";
 import { kapiToast, TOAST_LEAVE_MS } from "./toastStore";
+import { KapiModal } from "../overlays/KapiModal";
 
 const toastOf = (text: string) => screen.getByText(text).closest(".kapi-toast")!;
 
@@ -119,5 +120,144 @@ describe("KapiToastContainer salida (DOM)", () => {
       consoleError.mockRestore();
       window.removeEventListener("error", onError);
     }
+  });
+});
+
+describe("KapiToastContainer sobre modales (top layer)", () => {
+  const regionOf = () => document.querySelector<HTMLElement>(".kapi-toasts")!;
+
+  it("sin modal abierto queda en la raíz .kapi: misma clase y live region (sin popover: sin atributo)", () => {
+    const { container } = renderKapi(<KapiToastContainer className="extra" id="toasts" />);
+    act(() => {
+      kapiToast.success("Guardado");
+    });
+    const region = regionOf();
+    expect(region).toHaveClass("kapi-toasts", "extra");
+    expect(region).toHaveAttribute("id", "toasts");
+    expect(region).toHaveAttribute("aria-live", "polite");
+    expect(region).not.toHaveAttribute("popover");
+    expect(region.closest(".kapi")).toBe(container);
+    expect(region.closest("dialog")).toBeNull();
+    expect(region).toContainElement(screen.getByText("Guardado"));
+  });
+
+  it("con un modal abierto la región vive dentro del <dialog> (no inert) y vuelve al cerrarlo, sin re-montarse", () => {
+    const view = renderKapi(
+      <>
+        <KapiToastContainer />
+        <KapiModal open title="Editar" onClose={() => {}}>
+          contenido
+        </KapiModal>
+      </>
+    );
+    const region = regionOf();
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toContainElement(region);
+
+    act(() => {
+      kapiToast.success("Guardado", { action: { label: "Deshacer", onClick: () => {} } });
+    });
+    expect(dialog).toContainElement(screen.getByRole("button", { name: "Deshacer" }));
+
+    view.rerender(
+      <>
+        <KapiToastContainer />
+        <KapiModal open={false} title="Editar" onClose={() => {}}>
+          contenido
+        </KapiModal>
+      </>
+    );
+    act(() => vi.runAllTimers());
+    expect(screen.queryByRole("dialog")).toBeNull();
+    // El mismo nodo (live region estable), de vuelta en la raíz.
+    expect(regionOf()).toBe(region);
+    expect(region.isConnected).toBe(true);
+    expect(region.closest(".kapi")).toBe(view.container);
+  });
+
+  it("un segundo modal se lleva la región y al cerrarse vuelve al primero", () => {
+    const Both = ({ second }: { second: boolean }) => (
+      <>
+        <KapiToastContainer />
+        <KapiModal open title="Uno" onClose={() => {}}>
+          uno
+        </KapiModal>
+        <KapiModal open={second} title="Dos" onClose={() => {}}>
+          dos
+        </KapiModal>
+      </>
+    );
+    const view = renderKapi(<Both second={false} />);
+    const first = screen.getByRole("dialog", { name: "Uno" });
+    expect(first).toContainElement(regionOf());
+
+    view.rerender(<Both second />);
+    expect(screen.getByRole("dialog", { name: "Dos" })).toContainElement(regionOf());
+
+    view.rerender(<Both second={false} />);
+    act(() => vi.runAllTimers());
+    expect(first).toContainElement(regionOf());
+  });
+
+  describe("con soporte de popover", () => {
+    const proto = HTMLElement.prototype as unknown as Record<string, unknown>;
+    const original = {
+      show: Object.getOwnPropertyDescriptor(proto, "showPopover"),
+      hide: Object.getOwnPropertyDescriptor(proto, "hidePopover")
+    };
+    const opened = new WeakSet<Element>();
+    const calls: string[] = [];
+    const matches = Element.prototype.matches;
+
+    beforeEach(() => {
+      calls.length = 0;
+      proto.showPopover = function (this: HTMLElement) {
+        calls.push("show");
+        opened.add(this);
+      };
+      proto.hidePopover = function (this: HTMLElement) {
+        calls.push("hide");
+        opened.delete(this);
+      };
+      vi.spyOn(Element.prototype, "matches").mockImplementation(function (this: Element, sel: string) {
+        return sel === ":popover-open" ? opened.has(this) : matches.call(this, sel);
+      });
+    });
+    afterEach(() => {
+      vi.mocked(Element.prototype.matches).mockRestore();
+      for (const [key, desc] of [
+        ["showPopover", original.show],
+        ["hidePopover", original.hide]
+      ] as const) {
+        if (desc) Object.defineProperty(proto, key, desc);
+        else delete proto[key];
+      }
+    });
+
+    it("se abre en la top layer al montar y se vuelve a subir al abrirse un modal y al llegar un toast", () => {
+      const Host = ({ modal }: { modal: boolean }) => (
+        <>
+          <KapiToastContainer />
+          <KapiModal open={modal} title="Editar" onClose={() => {}}>
+            contenido
+          </KapiModal>
+        </>
+      );
+      const view = renderKapi(<Host modal={false} />);
+      expect(regionOf()).toHaveAttribute("popover", "manual");
+      expect(opened.has(regionOf())).toBe(true);
+
+      calls.length = 0;
+      view.rerender(<Host modal />);
+      // Re-raise: ocultar y mostrar la deja última en la top layer, arriba del modal recién abierto.
+      expect(calls.slice(-2)).toEqual(["hide", "show"]);
+      expect(opened.has(regionOf())).toBe(true);
+
+      calls.length = 0;
+      act(() => {
+        kapiToast.info("Hola");
+      });
+      expect(calls).toEqual(["hide", "show"]);
+    });
   });
 });
