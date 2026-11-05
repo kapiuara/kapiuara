@@ -38,6 +38,7 @@ export type {
   KapiSelectSingleProps,
   KapiSelectMultiProps,
   KapiSelectSize,
+  KapiSelectVariant,
   KapiSelectOption,
   KapiSelectGroup,
   KapiSelectEntry

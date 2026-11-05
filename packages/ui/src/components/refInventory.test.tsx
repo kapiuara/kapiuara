@@ -307,7 +307,9 @@ const entries: Record<string, Entry> = {
     render: (r) => (
       <KapiDropdown {...P} ref={r} value="Activo" options={["Activo", "Baja"]} onChange={noop} />
     ),
-    tag: "DIV"
+    // Envoltorio de KapiSelect (S10): contrato de campo, el ref llega al combobox enfocable.
+    tag: "DIV",
+    lands: "id"
   },
   KapiTooltip: {
     render: (r) => (

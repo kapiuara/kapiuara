@@ -2,6 +2,22 @@
 
 ## No publicado
 
+### Unificado: `KapiDropdown` pasa a ser `KapiSelect variant="chip"`; `KapiShapeSheet` controlado
+
+- Agregado: `KapiSelect` suma `variant="chip"` (tipo `KapiSelectVariant`), con `icon` y `label` adentro del chip:
+  la misma caja `.kapi-filterchip` de los pickers en modo chip y de `KapiSearchChip`, ancho del contenido y sin
+  búsqueda salvo `searchable` explícito. Sin `aria-label` ni `KapiField`, `label` nombra al control.
+- Deprecado: `KapiDropdown` (y sus tipos) es un envoltorio de `<KapiSelect variant="chip">` hasta 1.0. Sigue
+  aceptando opciones primitivas y `onChange` recibe la opción con su tipo original (un número sigue siendo
+  número). Gana el contrato de campo: `name`, `onBlur`, `invalid`/`required` (prop o `KapiField`).
+  Cambios a tener en cuenta: el disparador es un `<div role="combobox">` con `aria-activedescendant` (antes un
+  `<button>` que movía el foco a las opciones); `id` y `ref` van al combobox (antes, a la raíz `.kapi-dropdown`,
+  que sigue recibiendo `className`, `style` y el resto de los atributos); apagado es `aria-disabled`; el menú es el
+  de `KapiSelect` (portaleado, se da vuelta solo), así que `drop` y `minWidth` ya no tienen efecto.
+- Agregado: `KapiShapeSheet` acepta `open` / `defaultOpen` / `onOpenChange`, los mismos nombres que `KapiFab`.
+  Sin ellos se comporta como antes. No se fusionó con el `panel` de `KapiFab`: el Fab flota fijo en un rincón
+  (portaleado, arrastrable) y la hoja vive en el flujo de la página.
+
 ### Corregido: los toasts quedaban debajo de un modal abierto
 
 Un "Guardado ✓" disparado desde un modal no se veía: `KapiToastContainer` portaleaba a `.kapi` con un

@@ -586,6 +586,34 @@ creación de opciones.
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
   conserva. Si la promesa se rechaza, el menú muestra `labels.createError` y se puede reintentar.
 
+### Select en modo chip (fila de filtros)
+
+`variant="chip"` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja que
+`KapiDatePicker` y `KapiDateRangePicker` con `label`/`icon`, y que `KapiSearchChip`), con el ancho de su contenido.
+`icon` y `label` van adentro del chip ("Estado: Activo") y, sin `aria-label` ni `KapiField`, `label` también nombra
+al control. Sin `searchable` explícito, el chip no tiene búsqueda. Mantiene todo lo de `KapiSelect`: contrato de
+campo (`name`, `onBlur`, `ref`, `invalid`/`required`), opciones `{ value, label, disabled }`, teclado y
+`defaultValue`.
+
+```tsx
+<div className="kapi-filters">
+  <KapiSelect
+    variant="chip"
+    label="Estado"
+    icon={<Filter size={14} />}
+    options={estados}
+    value={estado}
+    onChange={setEstado}
+  />
+  <KapiDatePicker label="Fecha" icon={<CalendarDays size={14} />} value={fecha} onChange={setFecha} />
+</div>
+```
+
+- **`KapiDropdown` está deprecado** y es un envoltorio de `<KapiSelect variant="chip">`: sigue aceptando opciones
+  primitivas (`string | number`) y devuelve en `onChange` la opción con su tipo original, y ahora suma el contrato
+  de campo. `id` y `ref` van al combobox. `drop` y `minWidth` ya no tienen efecto (el menú se da vuelta solo y
+  crece al ancho de sus opciones). Para migrar: `options={xs.map((x) => ({ value: String(x), label: String(x) }))}`.
+
 ## Archivos: visor y descarga
 
 `KapiFileViewer` muestra un archivo a partir de una URL o de un Blob (la respuesta de una API), sin dependencias:
@@ -1184,6 +1212,9 @@ un panel con tu contenido, por ejemplo un buscador para simular los permisos de 
   hacia donde haya más lugar.
 - **Estado:** `open` / `defaultOpen` / `onOpenChange`, que valen también para el speed-dial. El ancho se ajusta
   con `--kapi-fab-panel-w` (340px por defecto).
+- **`KapiShapeSheet`** (el botón que se transforma en panel) usa los mismos nombres de estado (`open` /
+  `defaultOpen` / `onOpenChange`). No se fusionó con el `panel` del Fab porque son dos lugares distintos: el Fab
+  flota fijo en un rincón de la ventana (y se arrastra) y la hoja va en el flujo de la página.
 
 ## Tarjetas radio y atajos de teclado
 
@@ -1355,7 +1386,7 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
   controlar: el control guarda los cambios y además avisa con `onChange`, si llega). Manda `value` cuando es
   distinto de `undefined`; `null` cuenta como valor controlado («vacío» en `KapiSelect`, `KapiDatePicker`).
   Sin controlar y con `name`, el envío nativo lleva el valor actual. Cubre `KapiRating`, `KapiSlider`,
-  `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`, `KapiDropdown`, `KapiAutocomplete`,
+  `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`, `KapiDropdown` (deprecado), `KapiAutocomplete`,
   `KapiSearchChip`, `KapiDatePicker` y `KapiDateRangePicker`, además de los que ya lo tenían (`KapiSelect`,
   `KapiChecklist`, `KapiTagInput`, `KapiCalendar`, las máscaras). Sin `value` ni `defaultValue`, los de
   elección arrancan en la primera opción y los numéricos en su mínimo; `KapiRating` sin `onChange` ni
