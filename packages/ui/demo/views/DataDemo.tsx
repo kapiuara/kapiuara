@@ -199,7 +199,7 @@ export const DataDemo = () => {
     { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.expediente}`) },
     { label: "Editar", icon: <Pencil size={15} /> },
     { sep: true },
-    { label: "Eliminar", icon: <Trash2 size={15} />, danger: true }
+    { label: "Eliminar", icon: <Trash2 size={15} />, tone: "danger" }
   ];
   const contextMenu: KapiMenuItem[] = [
     { label: "Exportar", onClick: () => setCopied("exportar") },

@@ -66,7 +66,7 @@ export type EstadoDef = {
 export type Transicion = {
   to: string;
   label: string;
-  variant: "primary" | "success" | "danger" | "warning";
+  tone: "primary" | "success" | "danger" | "warning";
   /** Pide motivo (rechazos, devoluciones). */
   motivo?: boolean;
 };
@@ -118,12 +118,12 @@ export const TIPOS: Record<TipoId, TipoDef> = {
     ],
     transiciones: {
       pendiente: [
-        { to: "en_proceso", label: "Pasar a En proceso", variant: "primary" },
-        { to: "rechazado", label: "Rechazar", variant: "danger", motivo: true }
+        { to: "en_proceso", label: "Pasar a En proceso", tone: "primary" },
+        { to: "rechazado", label: "Rechazar", tone: "danger", motivo: true }
       ],
       en_proceso: [
-        { to: "emitido", label: "Emitir certificado", variant: "success" },
-        { to: "rechazado", label: "Rechazar", variant: "danger", motivo: true }
+        { to: "emitido", label: "Emitir certificado", tone: "success" },
+        { to: "rechazado", label: "Rechazar", tone: "danger", motivo: true }
       ]
     }
   },
@@ -177,14 +177,14 @@ export const TIPOS: Record<TipoId, TipoDef> = {
     ],
     transiciones: {
       presentada: [
-        { to: "en_analisis", label: "Iniciar análisis", variant: "primary" },
-        { to: "desistida", label: "Marcar desistida", variant: "danger", motivo: true }
+        { to: "en_analisis", label: "Iniciar análisis", tone: "primary" },
+        { to: "desistida", label: "Marcar desistida", tone: "danger", motivo: true }
       ],
       en_analisis: [
-        { to: "con_dictamen", label: "Cargar dictamen", variant: "primary" },
-        { to: "desistida", label: "Marcar desistida", variant: "danger", motivo: true }
+        { to: "con_dictamen", label: "Cargar dictamen", tone: "primary" },
+        { to: "desistida", label: "Marcar desistida", tone: "danger", motivo: true }
       ],
-      con_dictamen: [{ to: "resuelta", label: "Resolver", variant: "success" }]
+      con_dictamen: [{ to: "resuelta", label: "Resolver", tone: "success" }]
     }
   },
   LIC: {
@@ -222,11 +222,11 @@ export const TIPOS: Record<TipoId, TipoDef> = {
     ],
     transiciones: {
       solicitada: [
-        { to: "autorizada", label: "Autorizar", variant: "success" },
-        { to: "denegada", label: "Denegar", variant: "danger", motivo: true }
+        { to: "autorizada", label: "Autorizar", tone: "success" },
+        { to: "denegada", label: "Denegar", tone: "danger", motivo: true }
       ],
-      autorizada: [{ to: "en_curso", label: "Registrar inicio", variant: "primary" }],
-      en_curso: [{ to: "finalizada", label: "Finalizar", variant: "success" }]
+      autorizada: [{ to: "en_curso", label: "Registrar inicio", tone: "primary" }],
+      en_curso: [{ to: "finalizada", label: "Finalizar", tone: "success" }]
     }
   },
   PLANILLA: {
@@ -277,13 +277,13 @@ export const TIPOS: Record<TipoId, TipoDef> = {
       }
     ],
     transiciones: {
-      abierto: [{ to: "cerrado", label: "Cerrar planilla", variant: "primary" }],
+      abierto: [{ to: "cerrado", label: "Cerrar planilla", tone: "primary" }],
       cerrado: [
-        { to: "controlado", label: "Marcar controlada", variant: "primary" },
-        { to: "devuelto", label: "Devolver para corregir", variant: "warning", motivo: true }
+        { to: "controlado", label: "Marcar controlada", tone: "primary" },
+        { to: "devuelto", label: "Devolver para corregir", tone: "warning", motivo: true }
       ],
-      controlado: [{ to: "validado", label: "Validar", variant: "success" }],
-      devuelto: [{ to: "cerrado", label: "Volver a cerrar", variant: "primary" }]
+      controlado: [{ to: "validado", label: "Validar", tone: "success" }],
+      devuelto: [{ to: "cerrado", label: "Volver a cerrar", tone: "primary" }]
     }
   }
 };

@@ -3,6 +3,7 @@
 import type { CSSProperties, KeyboardEvent, MouseEvent, ReactNode } from "react";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
+import type { KapiMenuItemTone } from "../tone";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableRowAttributes } from "./rowClickLogic";
@@ -128,7 +129,12 @@ export type KapiTableActionItem<T, K extends KapiTableKeyField<T> = KapiTableKey
       label: string;
       /** Ícono antes del texto. */
       icon?: ReactNode;
-      /** Lo marca como acción destructiva. */
+      /** Color del ítem: `danger` lo marca como acción destructiva. */
+      tone?: KapiMenuItemTone | undefined;
+      /**
+       * Lo marca como acción destructiva.
+       * @deprecated Usar `tone="danger"` (mismo dibujo).
+       */
       danger?: boolean;
       /** Lo deshabilita. */
       disabled?: boolean;

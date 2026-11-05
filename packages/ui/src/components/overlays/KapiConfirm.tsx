@@ -1,6 +1,6 @@
 import { useId, type ComponentType, type ReactNode } from "react";
 import { AlertTriangle, CheckCircle2, CircleHelp, Info, Trash2, type LucideProps } from "lucide-react";
-import { KapiButton, type KapiButtonVariant } from "../inputs/KapiButton";
+import { KapiButton, type KapiButtonTone } from "../inputs/KapiButton";
 import { KapiModal } from "./KapiModal";
 import "./KapiConfirm.css";
 import type { KapiRootProps } from "../rootProps";
@@ -13,7 +13,7 @@ export type KapiConfirmTone = Extract<KapiTone, "danger" | "warning" | "success"
 /** @deprecated Usar `KapiConfirmTone`. */
 export type KapiConfirmVariant = KapiConfirmTone;
 
-type ToneSpec = { Icon: ComponentType<LucideProps>; button: KapiButtonVariant };
+type ToneSpec = { Icon: ComponentType<LucideProps>; button: KapiButtonTone };
 
 const TONES: Record<KapiConfirmTone, ToneSpec> = {
   danger: { Icon: Trash2, button: "danger" },
@@ -132,7 +132,7 @@ export const KapiConfirm = ({
           <KapiButton data-autofocus disabled={loading} onClick={onClose}>
             {cancelLabel ?? tx.cancel}
           </KapiButton>
-          <KapiButton variant={button} loading={loading} onClick={onConfirm}>
+          <KapiButton tone={button} loading={loading} onClick={onConfirm}>
             {confirmLabel ?? tx[known]}
           </KapiButton>
         </>

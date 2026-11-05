@@ -1,7 +1,13 @@
 // Inputs · botones, campos, selects, fechas, upload, segmentados, checks…
 // (`checkControl` es un helper interno y no se exporta.)
 export { KapiButton, buttonClasses } from "./KapiButton";
-export type { KapiButtonProps, KapiButtonSize, KapiButtonVariant } from "./KapiButton";
+export type {
+  KapiButtonAppearance,
+  KapiButtonProps,
+  KapiButtonSize,
+  KapiButtonTone,
+  KapiButtonVariant
+} from "./KapiButton";
 export { KapiIconButton, iconButtonClasses } from "./KapiIconButton";
 export type { KapiIconButtonProps } from "./KapiIconButton";
 export { KapiInput, inputClasses, DEFAULT_INPUT_LABELS } from "./KapiInput";

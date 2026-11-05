@@ -75,12 +75,16 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
 - Color semántico: siempre la prop `tone`, con valores de `KapiTone` (`neutral` · `primary` · `success` · `info` ·
   `warning` · `danger`) o un subconjunto. El rojo se llama `danger` en todos lados. En `KapiBadge`, `tone` es el
-  color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En los ítems de
-  `KapiSegmented`, `tone` tiñe siempre y `activeTone` colorea el ítem activo.
+  color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En `KapiButton`
+  y `KapiMenuButton`, igual: `tone` es el color y `variant` la forma (`solid` · `outline` · `tonal` · `ghost`). Los
+  ítems de menú y de acciones de tabla piden el rojo con `tone: "danger"`. En los ítems de `KapiSegmented`, `tone`
+  tiñe siempre y `activeTone` colorea el ítem activo.
 - Renombres: el nombre nuevo es el canónico y el viejo queda como alias `@deprecated` (mismo comportamiento) hasta
   1.0. Siguen andando `variant` como color en `KapiBadge`/`KapiAlert`/`KapiConfirm`/`kapiConfirm`/`kapiAlertDialog`,
   `tone="solid"` en `KapiBadge`, `color` en `KapiAvatar` y en los ítems de `KapiSegmented`, `badgeTone` en
-  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`). También los nombres sueltos:
+  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`), los valores combinados de
+  `variant` en `KapiButton`/`KapiMenuButton` (`primary`, `outline-danger`, `tonal-success`…) y `danger: true` en
+  los ítems de menú y de `toolbarActions`. También los nombres sueltos:
   `tabs` de `KapiTabs` (hoy `items`), `expanded`/`defaultExpanded`/`onExpandedChange` y
   `selected`/`defaultSelected`/`onSelectedChange` de `KapiTree` (hoy `expandedIds`… y `selectedIds`…),
   `onCancel` de `KapiWizard` (hoy `onClose`) y `kapiAlert()`/`KapiAlertOptions` (hoy `kapiAlertDialog()`/
@@ -938,8 +942,37 @@ acomoda en varias líneas si no entra.
 />
 ```
 
+## Botones: color y forma
+
+`KapiButton` separa el color de la forma: `tone` es el color (`KapiButtonTone`: `neutral` · `primary` · `success`
+· `info` · `warning` · `danger`) y `variant` la forma (`KapiButtonAppearance`: `solid` · `outline` · `tonal` ·
+`ghost`). Sin nada es el botón neutro (borde + card). Todo tono anda en toda forma; en `neutral`, `solid` y
+`outline` son el mismo botón por defecto. `KapiMenuButton` acepta las mismas dos props para su disparador.
+
+```tsx
+<KapiButton tone="primary">Guardar</KapiButton>
+<KapiButton tone="danger" variant="outline">Descartar</KapiButton>
+<KapiButton tone="primary" variant="tonal" size="sm">Sincronizar</KapiButton>
+<KapiButton variant="ghost">Limpiar</KapiButton>
+```
+
+Antes `variant` llevaba las dos cosas. Los valores combinados siguen andando como alias deprecados (mismo dibujo)
+hasta 1.0; si llegan `tone` y un valor combinado, gana `tone`. `variant="tonal"` sin `tone` sigue siendo `primary`.
+
+| Antes (`variant`)                                     | Ahora                                  |
+| ----------------------------------------------------- | -------------------------------------- |
+| `default`                                             | nada (o `tone="neutral"`)              |
+| `primary` · `success` · `warning` · `danger` · `info` | `tone="…"` (forma `solid` por defecto) |
+| `tonal`                                               | `tone="primary" variant="tonal"`       |
+| `ghost`                                               | `variant="ghost"`                      |
+| `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
+| `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
+
 ## Menús, pestañas y modales
 
+- **Ítem de menú destructivo:** `tone: "danger"` pinta el texto en el color de peligro. Vale para `KapiMenuItem`
+  (todos los menús) y los ítems de `toolbarActions` de `KapiTable`. `danger: true` sigue andando como alias
+  deprecado (mismo dibujo).
 - **Ítem de menú deshabilitado:** `disabled` en un `KapiMenuItem` lo atenúa, lo anuncia con `aria-disabled`, no
   ejecuta su acción y las flechas lo saltean. Vale para `KapiMenuButton`, `KapiContextMenu` y el menú de fila de
   `KapiTable`.
@@ -953,7 +986,8 @@ acomoda en varias líneas si no entra.
   label="Acciones"
   items={[
     { label: "Derivar", onClick: derivar },
-    { label: "Anular", disabled: !puedeAnular, onClick: anular }
+    { label: "Anular", disabled: !puedeAnular, onClick: anular },
+    { label: "Eliminar", tone: "danger", onClick: eliminar }
   ]}
 />
 <KapiTabs
@@ -992,7 +1026,7 @@ const cancel = async () => {
   footer={
     <>
       <KapiButton onClick={cancel}>Cancelar</KapiButton>
-      <KapiButton variant="primary" onClick={save}>Guardar</KapiButton>
+      <KapiButton tone="primary" onClick={save}>Guardar</KapiButton>
     </>
   }
 >
@@ -1151,7 +1185,7 @@ anuncio del estado va en una región viva de la app.
   columns={columnas}
   rows={filas}
   toolbar={
-    <KapiButton size="sm" variant="tonal-primary" loading={sincronizando} onClick={sincronizar}>
+    <KapiButton size="sm" tone="primary" variant="tonal" loading={sincronizando} onClick={sincronizar}>
       Sincronizar
     </KapiButton>
   }

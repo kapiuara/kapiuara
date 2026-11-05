@@ -12,7 +12,8 @@ import { ChevronDown } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
-import { KapiButton, type KapiButtonVariant } from "../inputs/KapiButton";
+import { KapiButton, type KapiButtonAppearance, type KapiButtonTone } from "../inputs/KapiButton";
+import type { KapiLegacyButtonVariant } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
 import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
@@ -28,8 +29,15 @@ export type KapiMenuButtonProps = KapiRootProps<HTMLSpanElement> & {
   items: KapiMenuItem[];
   /** Icon (lucide-react) shown before the label. */
   icon?: ReactNode;
-  /** Variante visual del botón disparador (la de `KapiButton`). */
-  variant?: KapiButtonVariant;
+  /** Color del botón disparador (el `tone` de `KapiButton`). @default "neutral" */
+  tone?: KapiButtonTone | undefined;
+  /**
+   * Forma del botón disparador (el `variant` de `KapiButton`): `solid` · `outline` · `tonal` ·
+   * `ghost`. Los valores viejos que mezclan color y forma (`tonal-primary`…) están deprecados: el
+   * color va en `tone`.
+   * @default "solid"
+   */
+  variant?: KapiButtonAppearance | KapiLegacyButtonVariant | undefined;
   /** Nombre accesible del botón disparador (p. ej. si `label` es solo un ícono). */
   "aria-label"?: string;
   /** `up` prefers opening upwards; it still flips when it does not fit. */
@@ -46,7 +54,8 @@ export const KapiMenuButton = ({
   label,
   items,
   icon,
-  variant = "default",
+  tone,
+  variant,
   "aria-label": ariaLabel,
   drop = "down",
   className,
@@ -105,7 +114,8 @@ export const KapiMenuButton = ({
     <span ref={wrapRefs} id={id} className={joinClasses("kapi-menubtn", className)} style={wrapStyle}>
       <KapiButton
         ref={btnRef}
-        variant={variant}
+        {...(tone !== undefined && { tone })}
+        {...(variant !== undefined && { variant })}
         icon={icon}
         aria-label={ariaLabel}
         aria-haspopup="menu"

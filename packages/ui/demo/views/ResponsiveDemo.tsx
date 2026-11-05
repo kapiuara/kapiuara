@@ -111,7 +111,7 @@ export const ResponsiveDemo = () => {
                     <h3 className="rd-app__title">Inscripciones 2027</h3>
                     <p className="rd-note">Resumen del ciclo lectivo</p>
                   </div>
-                  <KapiButton variant="primary" icon={<Plus size={16} />}>
+                  <KapiButton tone="primary" icon={<Plus size={16} />}>
                     Nueva inscripción
                   </KapiButton>
                 </header>
@@ -176,7 +176,7 @@ export const ResponsiveDemo = () => {
                   actions={
                     <>
                       <KapiButton>Exportar</KapiButton>
-                      <KapiButton variant="primary" icon={<Plus size={16} />}>
+                      <KapiButton tone="primary" icon={<Plus size={16} />}>
                         Nueva inscripción
                       </KapiButton>
                     </>
@@ -192,7 +192,7 @@ export const ResponsiveDemo = () => {
                       footer={
                         <>
                           <KapiButton size="sm">Ver</KapiButton>
-                          <KapiButton size="sm" variant="primary">
+                          <KapiButton size="sm" tone="primary">
                             Inscribir
                           </KapiButton>
                         </>
@@ -237,7 +237,7 @@ export const ResponsiveDemo = () => {
             </p>
             <KapiCluster gap={10} align="center">
               <KapiButton size="sm">Botón sm</KapiButton>
-              <KapiButton variant="primary">Botón md</KapiButton>
+              <KapiButton tone="primary">Botón md</KapiButton>
               <KapiSwitch
                 aria-label="Notificaciones"
                 checked={notify}

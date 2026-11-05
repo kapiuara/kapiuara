@@ -255,7 +255,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
             </KapiField>
           </div>
           <KapiCluster justify="end" align="stretch" wrap={false} className="trm-row-end">
-            <KapiButton variant="primary" icon={<Paperclip size={15} />} onClick={adjuntar}>
+            <KapiButton tone="primary" icon={<Paperclip size={15} />} onClick={adjuntar}>
               Adjuntar
             </KapiButton>
           </KapiCluster>
@@ -403,7 +403,8 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
             {!f.firmada && puedeFirmar && (
               <KapiButton
                 size="sm"
-                variant="tonal-primary"
+                tone="primary"
+                variant="tonal"
                 onClick={async () => {
                   const ok = await kapiConfirm({
                     title: "¿Firmar digitalmente?",

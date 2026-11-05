@@ -174,7 +174,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 70,
         align: "right",
         render: (p) => (
-          <KapiButton size="sm" variant="tonal-primary" onClick={() => ver(p)}>
+          <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => ver(p)}>
             Ver
           </KapiButton>
         )
@@ -193,7 +193,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
     { sep: true },
     {
       label: "Suspender",
-      danger: true,
+      tone: "danger",
       onClick: () => kapiToast.warning(`${p.nombre} suspendido (demo)`)
     }
   ];
@@ -210,7 +210,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
         <div className="scr__actions">
           <div className="scr__railtoggle">{ctx.demoChrome}</div>
           <KapiButton
-            variant="primary"
+            tone="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
             onClick={() => kapiToast.success("Nueva persona (demo)")}
           >
