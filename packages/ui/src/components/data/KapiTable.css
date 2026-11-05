@@ -1,29 +1,11 @@
-/* KapiTable: estilos nuevos (sorting, relleno de virtualización, checkbox de header). Las bases viven en styles/kapi.css. */
+/* KapiTable: estilos nuevos (sorting, relleno de virtualización). Las bases viven en styles/kapi.css; los estados
+   indeterminado y deshabilitado del checkbox, en inputs/checkControl.css. */
 
 .kapi-check--block {
   display: flex;
 }
 .kapi-table2 .kapi-table-pad {
   padding: 0;
-}
-
-/* Checkbox indeterminado (selección parcial) */
-.kapi-check input[type="checkbox"]:indeterminate {
-  background: var(--kapi-primary);
-  border-color: var(--kapi-primary);
-}
-.kapi-check input[type="checkbox"]:indeterminate::after {
-  content: "";
-  position: absolute;
-  left: 3px;
-  right: 3px;
-  top: 50%;
-  height: 2px;
-  margin-top: -1px;
-  border: none;
-  border-radius: 2px;
-  background: var(--kapi-primary-fg);
-  transform: none;
 }
 
 /* Header ordenable: mismo look que el header, con ícono de estado */
@@ -138,12 +120,6 @@
   vertical-align: middle;
   /* Reusa el keyframe global `kapi-spin`; con movimiento reducido el gate de kapi.css lo deja lento pero vivo. */
   animation: kapi-spin 0.8s linear infinite;
-}
-
-/* Checkbox deshabilitado (fila no seleccionable) */
-.kapi-check input[type="checkbox"]:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
 }
 
 /* Fila expandible */

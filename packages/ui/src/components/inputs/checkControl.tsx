@@ -1,6 +1,7 @@
 import type { InputHTMLAttributes, ReactNode, Ref } from "react";
 import { useKapiField } from "./KapiField";
 import { nativeFieldProps } from "./fieldLogic";
+import "./checkControl.css";
 
 export type KapiCheckControlProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,

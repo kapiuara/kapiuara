@@ -8,6 +8,7 @@ import { pageHeaderBox } from "./pageHeaderLogic";
 import { useReopenBus } from "./reopenBus";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
+import "../navigation/navigation.css";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {

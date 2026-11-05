@@ -6,6 +6,7 @@ import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu"
 import { joinClasses } from "../rootProps";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiReopenContext, type KapiReopenInfo } from "./reopenBus";
+import "../navigation/navigation.css";
 
 /**
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
