@@ -17,7 +17,7 @@ import { placementViewport } from "../../hooks/viewportInsetLogic";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useMergedRefs } from "../../hooks/mergeRefs";
-import { directionOf, type KapiDir } from "../../hooks/directionLogic";
+import { resolveDirection, type KapiDir } from "../../hooks/directionLogic";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { winOf } from "../../hooks/ownerDocument";
 
@@ -166,7 +166,7 @@ export const KapiTooltip = ({
   // Antes de abrir no hay DOM medido: la dirección del provider (o LTR); al abrir, la del disparador.
   const providerDir = useKapiDir();
   const [side, setSide] = useState<TooltipPhysicalSide>(() =>
-    physicalTooltipSide(prefer, providerDir ?? "ltr")
+    physicalTooltipSide(prefer, resolveDirection(null, providerDir))
   );
   const [dismissed, setDismissed] = useState(false);
 
@@ -181,7 +181,7 @@ export const KapiTooltip = ({
     const rect = el.getBoundingClientRect();
     const vp = placementViewport(el);
     const next = resolveTooltipSide(
-      physicalTooltipSide(prefer, directionOf(el)),
+      physicalTooltipSide(prefer, resolveDirection(el, providerDir)),
       rect,
       label,
       vp.width,

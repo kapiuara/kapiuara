@@ -23,7 +23,7 @@ export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
   /** Color por rol; `auto` elige uno de forma determinística según `name`. @default "auto" */
   tone?: KapiAvatarTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  color?: KapiAvatarColor | undefined;
+  color?: KapiAvatarTone | undefined;
 };
 
 /** Orden fijo de los roles para el color automático (cambiarlo cambia los colores de todos). */
@@ -62,6 +62,7 @@ export function KapiAvatar({
   src,
   size = "md",
   tone,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   color,
   className,
   style,

@@ -48,6 +48,7 @@ const AlertDialog = ({
   onClose: () => void;
 }) => {
   const titleId = useId();
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   const picked = resolveTone(options.tone, options.variant, "info");
   const tone: KapiAlertDialogTone = picked in ALERT_ICONS ? (picked as KapiAlertDialogTone) : "info";
   const Icon = ALERT_ICONS[tone];
@@ -117,6 +118,7 @@ const ConfirmDialog = ({
       open
       title={options.title}
       message={options.message}
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
       tone={options.tone ?? options.variant}
       confirmLabel={options.confirmLabel}
       cancelLabel={options.cancelLabel}

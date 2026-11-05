@@ -34,6 +34,7 @@ import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/Kapi
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
+import { FormPatternsDemo } from "./FormPatternsDemo";
 
 const AGRUPADOS: KapiSelectOption[] = ["Por mes", "Por semana", "Por día"].map((g) => ({
   value: g,
@@ -573,6 +574,7 @@ export const InputsDemo = () => {
               </span>
             </div>
           </DemoCard>
+          <FormPatternsDemo />
         </>
       )}
       {tab === "opciones" && (

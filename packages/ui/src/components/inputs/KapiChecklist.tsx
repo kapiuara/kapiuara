@@ -12,7 +12,7 @@ import {
 import { Check, Search } from "lucide-react";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import { useLabels } from "../locale/KapiLocaleProvider";
-import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic";
+import { navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { joinClasses } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { KapiInput } from "./KapiInput";
@@ -109,13 +109,6 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   labels?: KapiLabelsOverride<KapiChecklistLabels> | undefined;
 };
 
-const MOVE_KEYS: Record<string, MenuNavKey> = {
-  ArrowDown: "next",
-  ArrowUp: "prev",
-  Home: "first",
-  End: "last"
-};
-
 /**
  * Lista tildable con buscador, selección por tramo y teclado completo (patrón listbox múltiple):
  * flechas/Home/End mueven, Espacio o Enter alternan, Shift + click / Shift + Espacio marcan el tramo
@@ -196,7 +189,7 @@ export function KapiChecklist<Id extends string = string>({
 
   const onListKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (disabled) return;
-    const dir = MOVE_KEYS[event.key];
+    const dir = navKeyOf(event.key, "vertical");
     if (dir) {
       event.preventDefault();
       const next = nextEnabledIndex(activeIndex, dir, enabled);

@@ -25,14 +25,18 @@ import {
   submenuKeyAction,
   type MenuActionItem
 } from "./menuButtonLogic";
-import { initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+import {
+  initialMenuFocus,
+  isTypeaheadKey,
+  menuKeyIntent,
+  nextEnabledIndex,
+  TYPEAHEAD_MS
+} from "./menuKeyboardLogic";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { activeElementOf } from "../../hooks/ownerDocument";
 
 /** Pausa del hover antes de abrir o cambiar de submenú (evita abrirlos al pasar el puntero de largo). */
 export const SUBMENU_HOVER_MS = 200;
-const TYPEAHEAD_MS = 500;
-const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() !== "";
 
 /** Submenú al costado del ítem padre (derecha, o izquierda si no entra), alineado a su borde superior. */
 const SUBMENU_PLACEMENT = { side: "right", align: "start", offset: 4, flip: "auto", shift: true } as const;
@@ -55,17 +59,18 @@ export type MenuListProps = {
   items: readonly KapiMenuItem[];
   /** Activación de un ítem hoja: cada menú decide el orden entre `onClick` y su cierre (y `keepOpen`). */
   onActivate: (item: MenuActionItem, event: MouseEvent<HTMLElement>) => void;
-  /** Escape (`returnFocus`) o Tab en el menú raíz. */
+  /**
+   * Tab en el menú raíz (`returnFocus` false) o un cierre desde un ítem. El Escape del menú raíz no
+   * pasa por acá: lo toma la pila compartida de `useDismiss` del dueño (que llama a su cierre, vía
+   * `onKeyDown` o en el documento); la lista no lo consume, así las capas anidadas se respetan.
+   */
   onClose: (returnFocus: boolean) => void;
   /** Cambia → enfoca el primer ítem accionable. `0` no enfoca (submenú abierto con hover). */
   focusRequest: number;
   /** Solo en un submenú: vuelve al ítem padre (ArrowLeft / Escape). */
   onBack?: (() => void) | undefined;
-  /**
-   * El Escape del menú raíz lo toma la pila compartida de `useDismiss` del dueño (que llama a su
-   * cierre): la lista no lo consume ni corta su propagación, así las capas anidadas se respetan.
-   */
-  escapeByLayer?: boolean | undefined;
+  /** Después del teclado propio de la lista (el handler de capa de `useDismiss` del dueño). */
+  onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
   id?: string | undefined;
   className?: string | undefined;
@@ -152,7 +157,7 @@ export const MenuList = ({
   onClose,
   focusRequest,
   onBack,
-  escapeByLayer = false,
+  onKeyDown: onLayerKeyDown,
   ref,
   id,
   className,
@@ -202,12 +207,9 @@ export const MenuList = ({
     }
     if (intent.kind === "close") {
       if (nested) return; // Tab sube al menú raíz, que cierra todo.
-      if (intent.returnFocus && escapeByLayer) return; // Escape: lo toma `useDismiss` en el documento.
-      if (intent.returnFocus) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      onClose(intent.returnFocus);
+      // Escape: lo toma `useDismiss` del dueño (su handler de capa, o el documento).
+      if (intent.returnFocus) return onLayerKeyDown?.(event);
+      onClose(false);
       return;
     }
     if (isTypeaheadKey(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {

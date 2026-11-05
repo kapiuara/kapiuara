@@ -27,6 +27,7 @@ import {
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
 import { useTypeahead } from "../../hooks/useTypeahead";
+import { isTypeaheadKey, TYPEAHEAD_MS } from "../overlays/menuKeyboardLogic";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useVirtualList } from "../../hooks/useVirtualList";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -132,12 +133,6 @@ const VIRTUAL_NODE_ESTIMATE = 37;
 /** Alto visible de respaldo del árbol virtual mientras no se pudo medir. */
 const VIRTUAL_VIEW_HEIGHT = 400;
 
-/** Ventana para acumular teclas del type-ahead, en ms. */
-const TYPEAHEAD_MS = 500;
-
-/** Tecla imprimible para el type-ahead: un solo carácter visible (sin espacio). */
-const isTypeaheadKey = (key: string): boolean => key.length === 1 && key.trim() !== "";
-
 /**
  * Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
  * Flechas recorren y abren/cierran, Home/End, Enter/Espacio seleccionan, `*` expande los hermanos y escribir
@@ -148,6 +143,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   expandedIds,
   defaultExpandedIds,
   onExpandedIdsChange,
+  /* eslint-disable @typescript-eslint/no-deprecated -- alias deprecados, se mantienen hasta 1.0 */
   expanded: legacyExpanded,
   defaultExpanded: legacyDefaultExpanded,
   onExpandedChange: legacyOnExpandedChange,
@@ -158,6 +154,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   selected: legacySelected,
   defaultSelected: legacyDefaultSelected,
   onSelectedChange: legacyOnSelectedChange,
+  /* eslint-enable @typescript-eslint/no-deprecated */
   multiple = false,
   renderLabel,
   labels,

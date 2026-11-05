@@ -1,3 +1,4 @@
+import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { describe, expect, it } from "vitest";
 import {
   clampActiveIndex,
@@ -6,10 +7,13 @@ import {
   filterOptions,
   highlightParts,
   isLatestRequest,
-  moveActiveIndex,
   normalizeText,
   shouldOpen
 } from "./autocompleteLogic";
+
+/** El ex-`moveActiveIndex` es el motor único sobre una lista sin deshabilitados: mismas expectativas. */
+const moveActiveIndex = (current: number, count: number, direction: 1 | -1): number =>
+  nextEnabledIndex(current, direction === 1 ? "next" : "prev", enabledIndexes(count));
 
 const label = (s: string) => s;
 const CARRERAS = ["Arquitectura", "Medicina", "Ingeniería en Informática", "Derecho", "Contador Público"];

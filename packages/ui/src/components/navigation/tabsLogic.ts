@@ -1,13 +1,6 @@
-import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic";
+import { enabledIndexes, navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 
 export type TabsKey = "ArrowRight" | "ArrowLeft" | "Home" | "End";
-
-const TAB_KEYS: Record<string, MenuNavKey> = {
-  ArrowRight: "next",
-  ArrowLeft: "prev",
-  Home: "first",
-  End: "last"
-};
 
 /**
  * Id de la pestaña a enfocar/activar tras una tecla de navegación (patrón WAI-ARIA tabs).
@@ -20,9 +13,9 @@ export const nextTabId = <Id extends string>(
   key: string,
   isDisabled?: (id: Id) => boolean
 ): Id | undefined => {
-  const dir = TAB_KEYS[key];
+  const dir = navKeyOf(key, "horizontal");
   if (!dir || ids.length === 0) return undefined;
-  const enabled = ids.flatMap((id, i) => (isDisabled?.(id) ? [] : [i]));
+  const enabled = enabledIndexes(ids.length, (i) => isDisabled?.(ids[i]!) === true);
   return ids[nextEnabledIndex(ids.indexOf(current), dir, enabled)];
 };
 

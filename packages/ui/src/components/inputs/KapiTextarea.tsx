@@ -1,5 +1,6 @@
 import {
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   type InputEvent,
@@ -14,6 +15,7 @@ import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
+import { rafThrottle } from "../../hooks/rafThrottle";
 
 export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
@@ -93,11 +95,16 @@ export const KapiTextarea = ({
     [ref]
   );
 
+  /* Ancho de contenido de la última medida (el mismo que da `contentRect.width`): la primera
+     notificación del ResizeObserver lo compara para no medir dos veces al montar. Montado oculto (`display:none`, p. ej. un KapiModal antes de
+     `showModal()`) queda en 0, así la primera notificación con ancho real mide. */
+  const measuredWidth = useRef<number | null>(null);
   const resize = useCallback(() => {
     const el = innerRef.current;
     if (!el || !autosize) return;
     const cs = computedStyleOf(el);
     const px = (v: string) => parseFloat(v) || 0;
+    measuredWidth.current = Math.max(0, el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight));
     const lineHeight = px(cs.lineHeight) || px(cs.fontSize) * 1.5;
     const borders = px(cs.borderTopWidth) + px(cs.borderBottomWidth);
     const chrome = px(cs.paddingTop) + px(cs.paddingBottom) + borders;
@@ -110,8 +117,39 @@ export const KapiTextarea = ({
     el.style.overflowY = overflowing ? "auto" : "hidden";
   }, [autosize, maxRows, rows]);
 
-  // Re-measure after every render so controlled value changes are picked up too.
-  useLayoutEffect(resize);
+  /* Se mide solo cuando puede cambiar el alto: al montar, con el valor controlado o las filas
+     (este efecto), al escribir (`onInput`) y al cambiar el ancho (ResizeObserver, abajo). Un
+     re-render del padre que no toca nada de eso no lee el layout. */
+  const value = rest.value;
+  useLayoutEffect(() => {
+    resize();
+  }, [resize, value]);
+
+  const resizeRef = useRef(resize);
+  resizeRef.current = resize;
+  useEffect(() => {
+    const el = innerRef.current;
+    if (!el || !autosize || typeof ResizeObserver === "undefined") return undefined;
+    /* El ancho cambia el reflujo del texto; el alto lo pone el propio autosize, así que se ignora.
+       La primera notificación mide solo si el ancho difiere del de la medida al montar (menos de 1px
+       no cuenta: `clientWidth` viene redondeado); las siguientes, si cambia el ancho. */
+    let lastWidth: number | null = null;
+    const run = rafThrottle(() => resizeRef.current());
+    const ro = new ResizeObserver((entries) => {
+      const width = entries[entries.length - 1]?.contentRect.width;
+      if (width === undefined || width === lastWidth) return;
+      const first = lastWidth === null;
+      lastWidth = width;
+      const mounted = measuredWidth.current;
+      if (first && mounted !== null && Math.abs(width - mounted) < 1) return;
+      run();
+    });
+    ro.observe(el);
+    return () => {
+      ro.disconnect();
+      run.cancel();
+    };
+  }, [autosize]);
 
   const handleInput = (e: InputEvent<HTMLTextAreaElement>) => {
     resize();

@@ -1,13 +1,4 @@
-import { nextEnabledIndex, type MenuNavKey } from "../overlays/menuKeyboardLogic";
-
-const RADIO_KEYS: Record<string, MenuNavKey> = {
-  ArrowRight: "next",
-  ArrowDown: "next",
-  ArrowLeft: "prev",
-  ArrowUp: "prev",
-  Home: "first",
-  End: "last"
-};
+import { enabledIndexes, navKeyOf, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 
 /**
  * Índice del radio a marcar/enfocar tras una tecla (patrón WAI-ARIA radio group, con vuelta).
@@ -21,9 +12,8 @@ export const nextRadioIndex = (
   key: string,
   isDisabled?: (index: number) => boolean
 ): number | undefined => {
-  const dir = RADIO_KEYS[key];
+  const dir = navKeyOf(key, "both");
   if (!dir || count === 0) return undefined;
-  const enabled = Array.from({ length: count }, (_, i) => i).filter((i) => !isDisabled?.(i));
-  const next = nextEnabledIndex(current, dir, enabled);
+  const next = nextEnabledIndex(current, dir, enabledIndexes(count, isDisabled));
   return next < 0 ? undefined : next;
 };

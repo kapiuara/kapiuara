@@ -91,6 +91,7 @@ export const KapiWizard = ({
   orientation = "horizontal",
   onFinish,
   onClose,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   onCancel,
   finishLabel,
   cancelLabel,

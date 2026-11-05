@@ -1,3 +1,4 @@
+import { enabledIndexes, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { describe, expect, it } from "vitest";
 import {
   facetChipText,
@@ -6,12 +7,15 @@ import {
   facetMenuItems,
   facetOptionName,
   isDateFacet,
-  moveActive,
   parseDateRangeValue,
   toDateRangeValue,
   toDateValue,
   type KapiFacet
 } from "./facetedSearchLogic";
+
+/** El ex-`moveActive` es el motor único sobre una lista sin deshabilitados: mismas expectativas. */
+const moveActive = (current: number, count: number, direction: 1 | -1): number =>
+  nextEnabledIndex(current, direction === 1 ? "next" : "prev", enabledIndexes(count));
 
 const noop = () => {};
 const estado: KapiFacet = {
