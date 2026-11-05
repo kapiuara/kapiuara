@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
-import { createLoadSequencer } from "./asyncSelectLogic";
+import { useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
+import { useAsyncLoader } from "../../hooks/useAsyncLoader";
 import { Search } from "lucide-react";
 import { KapiTag } from "../display/KapiTag";
 import { KapiPopover } from "../overlays/KapiPopover";
@@ -105,14 +105,6 @@ export const DEFAULT_FACETED_SEARCH_LABELS: KapiFacetedSearchLabels = {
   operatorLte: "menor o igual que"
 };
 
-/** Lo último que devolvió `loadOptions`, atado a la faceta y al texto que lo pidieron. */
-type AsyncFacetResult = {
-  key: string;
-  query: string;
-  options: ReadonlyArray<KapiFacetOption>;
-  error: boolean;
-};
-
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
   /** Ref al `<div>` raíz del buscador. */
@@ -177,16 +169,6 @@ export function KapiFacetedSearch({
   const [operator, setOperator] = useState<KapiFacetOperator | null>(null);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
-  const [loaded, setLoaded] = useState<AsyncFacetResult | null>(null);
-  const [sequencer] = useState(createLoadSequencer);
-  /* Un `reloadKey` nuevo invalida lo cargado y el efecto de carga vuelve a pedir. */
-  const lastReload = useRef(reloadKey);
-  useEffect(() => {
-    if (Object.is(lastReload.current, reloadKey)) return;
-    lastReload.current = reloadKey;
-    sequencer.cancel();
-    setLoaded(null);
-  }, [reloadKey, sequencer]);
 
   const query = input.trim();
   const awaitingOperator = !!pending && facetOperators(pending).length >= 2 && operator === null;
@@ -207,67 +189,33 @@ export function KapiFacetedSearch({
   };
   const chipText = (chip: KapiFacetChip) =>
     facetChipText(chip, chip.operator ? operatorText[chip.operator] : undefined);
-  // El resultado sirve sólo si es de ESTA faceta y de ESTE texto; si no, hay que pedir de nuevo.
-  const fresh = needsLoad && loaded?.key === pending?.key && loaded?.query === query ? loaded : null;
+  const dating = isDateFacet(pending) && !awaitingOperator;
+  /* Carga con debounce (mismo motor que `KapiSelect`): sólo el último pedido escribe y el anterior se
+     aborta al cambiar de faceta o de texto, al cerrar y al desmontar. El resultado está atado a la
+     faceta y al texto que lo pidieron; un error se olvida al cerrar, así volver a abrir reintenta. Un
+     `reloadKey` nuevo invalida lo cargado y vuelve a pedir. */
+  const asyncLoad = useAsyncLoader<ReadonlyArray<KapiFacetOption>>({
+    query,
+    key: `${pending?.key ?? ""}\u0000${query}`,
+    enabled: needsLoad && open && !dating,
+    load: pending?.loadOptions,
+    delay: loadDelay,
+    reloadKey,
+    onLoaded: () => setActive(-1)
+  });
+  const fresh = needsLoad ? asyncLoad.result : null;
   const loading = needsLoad && !fresh;
 
   const items = facetMenuItems(
     facets,
     pending,
     input,
-    fresh && !fresh.error ? fresh.options : undefined,
+    fresh && !fresh.error ? fresh.data : undefined,
     operator
   );
 
-  // Lo último que se pidió, leído dentro del timer sin re-armarlo en cada tecla.
-  const dating = isDateFacet(pending) && !awaitingOperator;
   /* Con una faceta de texto y el campo vacío no hay nada que ofrecer: el menú queda cerrado. */
   const showMenu = open && !dating && !(textFacet && items.length === 0);
-
-  const loadRef = useRef(pending?.loadOptions);
-  useEffect(() => {
-    loadRef.current = pending?.loadOptions;
-  });
-
-  /* Carga con debounce: sólo el último pedido escribe, los anteriores se abortan al empezar otro.
-     Mismo camino que `KapiSelect`, que ya tiene el guardia de respuestas fuera de orden. */
-  useEffect(() => {
-    if (!needsLoad || !showMenu || fresh) return;
-    const facetKey = pending?.key ?? "";
-    const timer = setTimeout(() => {
-      const load = loadRef.current;
-      if (!load) return;
-      const request = sequencer.start();
-      let result: Promise<ReadonlyArray<KapiFacetOption>>;
-      try {
-        result = load(query, { signal: request.signal });
-      } catch (error) {
-        // Un throw sincrónico se trata como rechazo: si no, escaparía del timer.
-        result = Promise.reject(error);
-      }
-      result.then(
-        (options) => {
-          if (!request.isCurrent()) return;
-          setLoaded({ key: facetKey, query, options, error: false });
-          setActive(-1);
-        },
-        () => {
-          if (request.isCurrent()) setLoaded({ key: facetKey, query, options: [], error: true });
-        }
-      );
-    }, loadDelay);
-    return () => clearTimeout(timer);
-  }, [needsLoad, showMenu, fresh, query, loadDelay, pending?.key, sequencer]);
-
-  /* Al cerrar, al cambiar de faceta y al desmontar se aborta lo que esté en vuelo. El error se
-     olvida para que volver a abrir reintente en vez de quedar pegado. */
-  useEffect(() => {
-    if (!showMenu || !pending) {
-      sequencer.cancel();
-      setLoaded((prev) => (prev?.error ? null : prev));
-    }
-    return () => sequencer.cancel();
-  }, [showMenu, pending, sequencer]);
 
   const focusInput = () => requestAnimationFrame(() => inputRef.current?.focus());
   const reset = () => {

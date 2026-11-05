@@ -26,7 +26,7 @@ export type KapiFacet = {
   /**
    * Carga de opciones según lo tipeado, para una faceta `list` cuyos valores vive en el servidor.
    * REEMPLAZA al filtro local: lo que devuelve se muestra tal cual, porque el que filtró fue el
-   * servidor. Se aborta con `signal` cuando empieza otro pedido, al cerrar el menú o al desmontar.
+   * servidor. Se aborta con `signal` cuando cambia el texto o empieza otro pedido, al cerrar el menú o al desmontar.
    */
   loadOptions?:
     | ((query: string, context: { signal: AbortSignal }) => Promise<ReadonlyArray<KapiFacetOption>>)

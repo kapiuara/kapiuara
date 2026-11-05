@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### Un solo cargador async para Select, Autocomplete y FacetedSearch
+
+- Agregado: los loaders async reciben `signal`. `KapiAutocomplete` llama a `loadOptions(query, { signal })`
+  (antes solo `query`); un loader que solo recibe la búsqueda sigue funcionando. El `signal` se aborta cuando el
+  pedido queda viejo (otro texto, cerrar el menú o desmontar): pásalo a `fetch` para cancelar la request.
+- Corregido: KapiAutocomplete ahora aborta el pedido viejo cuando cambia el texto (antes lo dejaba en vuelo y solo
+  descartaba su respuesta), y un `loadOptions` que lanza un error sincrónico ya no escapa del debounce: cuenta como
+  sin resultados.
+- Interno: `KapiSelect`, `KapiAutocomplete` y `KapiFacetedSearch` comparten el mismo motor de carga (debounce,
+  último pedido gana, abort). En `KapiSelect` y `KapiFacetedSearch` el pedido anterior se aborta apenas cambia el
+  texto, sin esperar al siguiente pedido.
+
 ### Corregido: Escape y clic afuera con capas anidadas
 
 Todas las capas descartables (Popover, NotificationBell, Annotation, Fab, ShapeSheet,
