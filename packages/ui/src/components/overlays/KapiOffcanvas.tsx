@@ -51,7 +51,7 @@ import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDia
 import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
-import { directionOf } from "../../hooks/directionLogic";
+import { directionOf, type KapiDir } from "../../hooks/directionLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -145,6 +145,8 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
 };
 
 type DialogProps = Omit<KapiOffcanvasProps, "open" | "onExited"> & {
+  /** Dirección del texto del contenido (la del provider o la del DOM). */
+  textDir: KapiDir;
   stackId: string;
   phase: OffcanvasPhase;
   onEntered: () => void;
@@ -152,6 +154,7 @@ type DialogProps = Omit<KapiOffcanvasProps, "open" | "onExited"> & {
 };
 
 const OffcanvasDialog = ({
+  textDir,
   stackId,
   phase,
   onEntered,
@@ -320,8 +323,12 @@ const OffcanvasDialog = ({
   const shownCompanion = companion ?? lastCompanion.current;
   // El dock se queda en modo flex durante la salida: si no, el layout saltaría antes de animar.
   const companionActive = companionPresent && supportsCompanion(side) && shownCompanion !== undefined;
+  // RTL: el cascarón se acomoda en físico (sus lados `left`/`right` ya están resueltos), así que va con
+  // `dir="ltr"`; cada tarjeta recupera el RTL para su contenido. En LTR no se agrega nada.
+  const rtl = textDir === "rtl";
+  const panelDir = rtl ? ({ dir: "rtl" } as const) : {};
   const mainPanel = (
-    <div key="main" ref={panelRef} className="kapi-offc__panel">
+    <div key="main" ref={panelRef} className="kapi-offc__panel" {...panelDir}>
       {canResize && (
         <div
           className="kapi-offc__resize"
@@ -365,6 +372,7 @@ const OffcanvasDialog = ({
         data-closing={companionClosing || undefined}
         inert={companionClosing || undefined}
         className="kapi-offc__panel kapi-offc__companion"
+        {...panelDir}
         role="complementary"
         aria-labelledby={shownCompanion.title ? companionTitleId : undefined}
         style={{ "--kapi-offc-companion-w": resolveCompanionWidth(shownCompanion.width) } as CSSProperties}
@@ -407,6 +415,7 @@ const OffcanvasDialog = ({
       data-state={phase === "open" ? "open" : "closed"}
       data-level={level}
       data-pushed={depth > 0 ? "" : undefined}
+      {...(rtl ? { dir: "ltr" } : {})}
       aria-modal="true"
       aria-labelledby={titleId}
       style={style}
@@ -451,11 +460,13 @@ export const KapiOffcanvas = ({ open, onExited, side, ...props }: KapiOffcanvasP
 
   const root = getPortalRoot();
   if (phase === "unmounted" || !root) return null;
+  const textDir = providerDir ?? directionOf(root);
 
   return createPortal(
     <OffcanvasDialog
       {...props}
-      side={resolveOffcanvasSide(side, providerDir ?? directionOf(root))}
+      textDir={textDir}
+      side={resolveOffcanvasSide(side, textDir)}
       stackId={id}
       phase={phase}
       onEntered={() => dispatch("entered")}

@@ -1,4 +1,11 @@
-import { formatValue, maskInput, parseText, sameDay } from "./datePickerLogic";
+import {
+  DEFAULT_DATE_PATTERN,
+  formatValue,
+  maskInput,
+  parseText,
+  sameDay,
+  type KapiDatePattern
+} from "./datePickerLogic";
 
 /* Rango de fechas (KapiDateRangePicker). Lógica pura; reutiliza la de KapiDatePicker. */
 
@@ -17,6 +24,16 @@ const OPEN_START_PREFIX = RANGE_SEPARATOR.trimStart();
 const SEPARATOR_ONLY = RANGE_SEPARATOR.trim();
 
 const digitsOf = (text: string): string => text.replace(/\D/g, "");
+
+/**
+ * Lo que separa las dos puntas al tipear: la raya o el guion, salvo que el guion sea el separador
+ * de la fecha (`dd-mm-yyyy`); ahí sólo la raya.
+ */
+const rangeDash = (pattern: KapiDatePattern): RegExp => (pattern.separator.includes("-") ? /–/ : /[–-]/);
+
+/** Placeholder del rango: el molde del patrón a cada lado (`dd/mm/aaaa – dd/mm/aaaa`). */
+export const rangePlaceholder = (pattern: KapiDatePattern = DEFAULT_DATE_PATTERN): string =>
+  `${pattern.placeholder}${RANGE_SEPARATOR}${pattern.placeholder}`;
 
 const startOfDay = (date: Date): Date => new Date(date.getFullYear(), date.getMonth(), date.getDate());
 
@@ -79,9 +96,12 @@ export const rangeDayState = (day: Date, range: KapiDateRange, hover?: Date | nu
  * (`10/03/2026 –`, `– 10/03/2026`): deja ver que la otra está abierta a propósito, en vez de
  * parecer un rango a medio llenar.
  */
-export const formatRange = (range: KapiDateRange): string => {
-  const from = formatValue(range.from, "date");
-  const to = formatValue(range.to, "date");
+export const formatRange = (
+  range: KapiDateRange,
+  pattern: KapiDatePattern = DEFAULT_DATE_PATTERN
+): string => {
+  const from = formatValue(range.from, "date", pattern);
+  const to = formatValue(range.to, "date", pattern);
   if (from && to) return `${from}${RANGE_SEPARATOR}${to}`;
   if (from) return `${from}${OPEN_END_SUFFIX}`;
   if (to) return `${OPEN_START_PREFIX}${to}`;
@@ -94,20 +114,20 @@ export const formatRange = (range: KapiDateRange): string => {
  * separado; sin guion se reparten los 16 dígitos como siempre, así tipear derecho sigue armando el
  * rango completo sin tocar una tecla nueva.
  */
-export const maskRangeInput = (raw: string): string => {
+export const maskRangeInput = (raw: string, pattern: KapiDatePattern = DEFAULT_DATE_PATTERN): string => {
   const text = raw || "";
-  const at = text.search(/[–-]/);
+  const at = text.search(rangeDash(pattern));
   if (at >= 0) {
-    const left = maskInput(digitsOf(text.slice(0, at)).slice(0, 8), "date");
-    const right = maskInput(digitsOf(text.slice(at + 1)).slice(0, 8), "date");
+    const left = maskInput(digitsOf(text.slice(0, at)).slice(0, 8), "date", pattern);
+    const right = maskInput(digitsOf(text.slice(at + 1)).slice(0, 8), "date", pattern);
     if (left && right) return `${left}${RANGE_SEPARATOR}${right}`;
     if (left) return `${left}${OPEN_END_SUFFIX}`;
     if (right) return `${OPEN_START_PREFIX}${right}`;
     return SEPARATOR_ONLY;
   }
   const digits = digitsOf(text).slice(0, 16);
-  const first = maskInput(digits.slice(0, 8), "date");
-  const second = maskInput(digits.slice(8), "date");
+  const first = maskInput(digits.slice(0, 8), "date", pattern);
+  const second = maskInput(digits.slice(8), "date", pattern);
   return second ? `${first}${RANGE_SEPARATOR}${second}` : first;
 };
 
@@ -118,15 +138,18 @@ export const maskRangeInput = (raw: string): string => {
  * "sólo hasta". Una fecha sin separador sigue siendo borrador, porque sola no dice qué punta es; el
  * separador solo también, porque vaciar el campo es la forma de no filtrar.
  */
-export const parseRangeText = (text: string): KapiDateRange | null | undefined => {
+export const parseRangeText = (
+  text: string,
+  pattern: KapiDatePattern = DEFAULT_DATE_PATTERN
+): KapiDateRange | null | undefined => {
   const s = (text || "").trim();
   if (!s) return null;
-  const parts = s.split(/\s*[–-]\s*/);
+  const parts = s.split(new RegExp(`\\s*${rangeDash(pattern).source}\\s*`));
   if (parts.length !== 2) return undefined;
   // `parseText` distingue vacío (`null`) de impresentable (`undefined`): el vacío es la punta que se
   // dejó abierta, el impresentable (`31/02/2026`, `1`) sigue siendo un borrador que se restaura.
-  const a = parseText(parts[0]!, "date");
-  const b = parseText(parts[1]!, "date");
+  const a = parseText(parts[0]!, "date", null, new Date(), pattern);
+  const b = parseText(parts[1]!, "date", null, new Date(), pattern);
   if (a && b) {
     const [from, to] = ordered(a, b);
     return { from, to };

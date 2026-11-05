@@ -317,3 +317,14 @@ describe("KapiBarChart", () => {
     expect(root).toHaveClass("kapi-barchart", "mio");
   });
 });
+
+describe("KapiBarChart y RTL", () => {
+  it("las categorías conservan el orden de los datos y el plot sigue la dirección del texto (se espeja)", () => {
+    const { container } = render();
+    container.setAttribute("dir", "rtl");
+    // Sin `dir` propio: la grilla lógica pone la primera categoría en el inicio (la derecha en RTL).
+    expect(container.querySelector(".kapi-barchart__plot")).not.toHaveAttribute("dir");
+    const cats = [...container.querySelectorAll(".kapi-barchart__cat")].map((c) => c.textContent);
+    expect(cats).toEqual(CATEGORIES);
+  });
+});

@@ -206,7 +206,12 @@ export function KapiPanelGroup<Id extends string = string>({
         </span>
         <KapiNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
         <Count value={count} />
-        <ChevronRight className="kapi-panelgroup__chevron" size={16} strokeWidth={2} aria-hidden="true" />
+        <ChevronRight
+          className="kapi-panelgroup__chevron kapi-flip-rtl"
+          size={16}
+          strokeWidth={2}
+          aria-hidden="true"
+        />
       </button>
       <div
         id={bodyId}

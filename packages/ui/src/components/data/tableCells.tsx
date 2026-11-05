@@ -52,6 +52,19 @@ export type StickyLayout = {
   firstRight: number;
 };
 
+/** Alineación lógica de una columna: `left`/`right` son alias de `start`/`end`. */
+export const columnAlign = (
+  align: KapiTableColumn<unknown>["align"]
+): "start" | "center" | "end" | undefined => (align === "left" ? "start" : align === "right" ? "end" : align);
+
+/** Clases de alineación: la lógica (`is-align-end`) y, como alias, la vieja (`is-align-right`). */
+const alignClasses = (align: KapiTableColumn<unknown>["align"]) => {
+  const logical = columnAlign(align);
+  if (!logical) return undefined;
+  const legacy = logical === "start" ? " is-align-left" : logical === "end" ? " is-align-right" : "";
+  return `is-align-${logical}${legacy}`;
+};
+
 export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLayout) => {
   const side = stickySideOf(c.sticky);
   return joinClasses(
@@ -60,7 +73,7 @@ export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLa
     side === "left" && i === layout.lastLeft && "is-sticky-last",
     side === "right" && i === layout.firstRight && "is-sticky-first-right",
     c.flex && "is-flex",
-    c.align && `is-align-${c.align}`
+    alignClasses(c.align)
   );
 };
 
@@ -183,7 +196,7 @@ export const bodyCell = <T,>(
     key={c.key}
     data-col={c.key}
     className={cellClass(c, i, layout)}
-    style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: c.align }}
+    style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: columnAlign(c.align) }}
     data-label={typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined}
   >
     {renderCell(c, row, text, onCopy)}

@@ -18,7 +18,14 @@ const ROUTES: CatalogRoute[] = [
   { group: "data", section: "paginacion" },
   { group: "estructura", section: "tabs-breadcrumb" },
   { group: "overlays", section: "dialogos" },
-  { group: "overlays", section: "toasts-alertas" }
+  { group: "overlays", section: "toasts-alertas" },
+  // T17b: gráficos (barras y mapa se espejan; líneas queda LTR), calendario de eventos, término anotado.
+  { group: "data", section: "graficos" },
+  { group: "data", section: "graficos-lineas" },
+  { group: "data", section: "graficos-mapa" },
+  { group: "data", section: "graficos-partes" },
+  { group: "data", section: "calendario-eventos" },
+  { group: "display", section: "termino-anotado" }
 ];
 
 const setRtl = async (page: Page) => {

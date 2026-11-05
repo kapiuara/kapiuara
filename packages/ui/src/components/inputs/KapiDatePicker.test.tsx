@@ -441,3 +441,29 @@ describe("El chip no mueve a KapiCalendar (comparte las clases kapi-dp__*)", () 
     expect(container.querySelector(".kapi-cal")).toHaveClass("kapi-cal", "kapi-dp__cal");
   });
 });
+
+describe("KapiDatePicker: formato de texto del locale", () => {
+  it("sin provider sigue en dd/mm/aaaa (placeholder y valor)", () => {
+    renderKapi(<KapiDatePicker aria-label="Fecha" defaultValue={new Date(2026, 2, 9)} />);
+    const input = screen.getByRole("textbox", { name: "Fecha" });
+    expect(input).toHaveAttribute("placeholder", "dd/mm/aaaa");
+    expect(input).toHaveValue("09/03/2026");
+  });
+
+  it("con locale en-US muestra, enmascara y parsea mm/dd/yyyy", async () => {
+    const onChange = vi.fn();
+    const { user } = renderKapi(
+      <KapiLocaleProvider locale="en-US">
+        <KapiDatePicker aria-label="Date" defaultValue={new Date(2026, 2, 9)} onChange={onChange} />
+      </KapiLocaleProvider>
+    );
+    const input = screen.getByRole("textbox", { name: "Date" });
+    expect(input).toHaveAttribute("placeholder", "mm/dd/yyyy");
+    expect(input).toHaveValue("03/09/2026");
+    await user.clear(input);
+    await user.type(input, "12252026");
+    expect(input).toHaveValue("12/25/2026");
+    await user.tab();
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 11, 25));
+  });
+});

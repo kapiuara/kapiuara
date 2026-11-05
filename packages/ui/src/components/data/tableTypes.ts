@@ -33,8 +33,12 @@ type KapiTableColumnBase<T> = {
   sticky?: KapiTableSticky;
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
   flex?: boolean;
-  /** Alineación del contenido de la celda y del encabezado. */
-  align?: "left" | "center" | "right";
+  /**
+   * Alineación del contenido de la celda y del encabezado. `start`/`end` siguen la dirección del texto
+   * (en RTL, `end` es la izquierda); `left`/`right` son alias de `start`/`end`: una columna de números
+   * alineada a la derecha en LTR queda alineada al fin en RTL.
+   */
+  align?: "start" | "center" | "end" | "left" | "right";
   /** Muestra el botón copiar al hacer hover sobre la celda. */
   copyable?: boolean;
   /** Valor a copiar (default: `row[key]`). */

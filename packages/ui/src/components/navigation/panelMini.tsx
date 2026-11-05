@@ -11,7 +11,7 @@ export type KapiPanelMiniState = {
   tooltipSide: KapiTooltipSide;
 };
 
-const NOT_MINI: KapiPanelMiniState = { mini: false, expand: () => {}, tooltipSide: "right" };
+const NOT_MINI: KapiPanelMiniState = { mini: false, expand: () => {}, tooltipSide: "end" };
 
 export const KapiPanelMiniContext = createContext<KapiPanelMiniState>(NOT_MINI);
 

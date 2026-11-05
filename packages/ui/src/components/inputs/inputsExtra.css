@@ -61,8 +61,9 @@
   .kapi-slider__input::-webkit-slider-runnable-track {
     height: 6px;
     border-radius: var(--kapi-radius-pill);
+    /* El range nativo se llena desde el inicio: en RTL, desde la derecha (90deg = hacia la derecha). */
     background: linear-gradient(
-      to right,
+      calc(90deg * var(--kapi-inline-sign, 1)),
       var(--kapi-slider-tone) var(--kapi-slider-pct, 0%),
       var(--kapi-border) var(--kapi-slider-pct, 0%)
     );

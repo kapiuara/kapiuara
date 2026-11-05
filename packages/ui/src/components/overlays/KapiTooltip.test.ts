@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { estimateTooltipWidth, resolveTooltipSide, tooltipAnchor, tooltipDescribedBy } from "./KapiTooltip";
+import {
+  estimateTooltipWidth,
+  physicalTooltipSide,
+  resolveTooltipSide,
+  tooltipAnchor,
+  tooltipDescribedBy
+} from "./KapiTooltip";
 
 describe("estimateTooltipWidth", () => {
   it("crece con el largo del texto", () => {
@@ -95,5 +101,20 @@ describe("tooltipAnchor", () => {
     const frac = { top: 10.5, bottom: 31.25, left: 7.25, right: 40.75 };
     expect(tooltipAnchor("right", frac)).toEqual({ x: 50.75, y: 20.875 });
     expect(tooltipAnchor("top", frac)).toEqual({ x: 24, y: 2.5 });
+  });
+});
+
+describe("physicalTooltipSide", () => {
+  it("start/end siguen la dirección: end es la derecha en LTR y la izquierda en RTL", () => {
+    expect(physicalTooltipSide("end", "ltr")).toBe("right");
+    expect(physicalTooltipSide("start", "ltr")).toBe("left");
+    expect(physicalTooltipSide("end", "rtl")).toBe("left");
+    expect(physicalTooltipSide("start", "rtl")).toBe("right");
+  });
+  it("los lados físicos y los verticales pasan tal cual en las dos direcciones", () => {
+    expect(physicalTooltipSide("right", "rtl")).toBe("right");
+    expect(physicalTooltipSide("left", "rtl")).toBe("left");
+    expect(physicalTooltipSide("top", "rtl")).toBe("top");
+    expect(physicalTooltipSide("bottom", "ltr")).toBe("bottom");
   });
 });

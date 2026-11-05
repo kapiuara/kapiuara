@@ -157,3 +157,14 @@ describe("KapiLineChart", () => {
     expect(container.querySelector("#tendencia")).toHaveClass("kapi-linechart", "mio");
   });
 });
+
+describe("KapiLineChart y RTL", () => {
+  it("el plot (serie en el tiempo) queda de izquierda a derecha aunque la página sea RTL", () => {
+    const { container } = render();
+    container.setAttribute("dir", "rtl");
+    expect(screen.getByRole("img", { name: /líneas/i })).toHaveAttribute("dir", "ltr");
+    // Las categorías siguen en el orden de los datos: la primera a la izquierda, junto al primer punto.
+    const cats = [...container.querySelectorAll(".kapi-linechart__cat")].map((c) => c.textContent);
+    expect(cats).toEqual(MESES);
+  });
+});
