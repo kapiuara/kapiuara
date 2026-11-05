@@ -2,6 +2,17 @@
 
 ## No publicado
 
+### Internos: rendimiento de `KapiTextarea` y `KapiTable`
+
+- Mejorado: `KapiTextarea autosize` ya no lee el layout (`scrollHeight`) en cada render: mide al montar, al
+  cambiar `value`, `rows` o `maxRows`, al escribir y cuando cambia su ancho (`ResizeObserver`, un recálculo por
+  frame). Un re-render del padre que no toca el campo no fuerza reflujo.
+- Mejorado: las filas de `KapiTable` ya no se redibujan todas cuando la pantalla pasa props inline:
+  `onRowClick`, `rowMenu` y `onCopy` llegan a las filas como callbacks estables (siempre la versión del último
+  render) y `columns`, `labels` y `columnWidths` inline se comparan por contenido. Tildar una fila redibuja solo
+  esa fila. Las render props (`render` de columna, `actions`, `renderSubComponent`, `getRowProps`) siguen
+  comparándose por identidad, así un cambio de su resultado se ve siempre.
+
 ### Internos: capas, teclado de listas y dirección
 
 - Corregido: `KapiContextMenu`, el panel «Columnas» de `KapiTable` y `KapiAccountMenu` descartan con Escape por la

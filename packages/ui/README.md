@@ -322,6 +322,9 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   falta importar rutas internas.
 - **Una tabla liviana para mostrar datos.** `KapiTable` trae selección, menús, filtro, columnas, paginación,
   redimensionado, virtualización y CSV, y los importa aunque no se usen: sola suma ~25 kB gzip (45 módulos).
+  La barra (filtro, «Columnas», checklist) es lo más grande que importa sin usar (~14 kB minificado de los
+  ~94 kB); no se carga diferida porque con `React.lazy` aparecería después del primer pintado (salto de layout)
+  y necesitaría `Suspense` también en el servidor.
   Para una tabla que solo muestra datos está `KapiDataTable`: mismas columnas (`KapiTableColumn<T>`) y estilos,
   con orden, columnas fijas, copiar, carga, vacío, acciones por fila y tarjetas en celular. Suma ~5 kB gzip
   (9 módulos), y un test falla si llega a importar algo de lo pesado. Si después hace falta seleccionar o
@@ -1432,6 +1435,15 @@ tarjetas (`mobileCards`), con expansión y con columnas fijas, y `KapiDataTable`
 handlers): la clase se une a las de la tabla, el estilo se mezcla (el alto de la fila virtual manda) y los
 handlers corren antes que los de la tabla; con `preventDefault` la tabla no hace lo suyo. Alcanza para una clase
 por fila, así que no hay un `rowClassName` aparte.
+
+**Filas memoizadas.** Cada fila se vuelve a dibujar solo cuando cambia su dato, su selección o su expansión, o
+cuando cambian las columnas. Los callbacks que corren en un evento (`onRowClick`, `rowMenu`, `onCopy`,
+`onSelectedIdsChange`…) pueden escribirse inline: la fila llama siempre a la versión del último render. Un array
+`columns`, `labels` o `columnWidths` escrito inline se compara por contenido (los mismos objetos de columna, las
+mismas claves y valores). Las render props (`render` de columna, `actions`, `renderSubComponent`,
+`getRowProps`) se comparan por identidad porque su resultado puede depender del estado de la pantalla: inline
+redibujan todas las filas en cada render (se ve bien, cuesta más); con las columnas fuera del componente o en
+`useMemo`, y las render props en `useCallback`, una tabla grande solo redibuja lo que cambió.
 
 ```tsx
 const [detalle, setDetalle] = useState<Tramite | null>(null);

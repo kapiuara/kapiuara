@@ -85,6 +85,7 @@ import type {
   KapiTableProps
 } from "./tableTypes";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useShallowStable } from "../../hooks/shallowStable";
 import { TableRow, type RowHandlers } from "./KapiTableRow";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
@@ -132,7 +133,7 @@ const NO_IDS: ReadonlyArray<never> = [];
  * drag-scroll con click derecho y menú contextual con doble click derecho.
  */
 export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>>({
-  columns,
+  columns: columnsProp,
   rows,
   keyField = "id" as K,
   maxHeight = "58vh",
@@ -205,7 +206,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   getRowProps
 }: KapiTableProps<T, K>) {
   type Id = T[K];
-  const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
+  /* Props que la app suele escribir inline (`columns={[…]}`, `labels={{…}}`): se comparan por
+     contenido superficial para no invalidar los memos ni las filas memoizadas en cada render. */
+  const columns = useShallowStable(columnsProp);
+  const text = useLabels("table", DEFAULT_TABLE_LABELS, useShallowStable(labels));
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
   const locale = useKapiLocale();
@@ -278,11 +282,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   };
 
   /* ---- anchos de columnas: controlados si llega `columnWidths`, internos si no ---- */
-  const [widths, commitWidths] = useControllableState<KapiTableColumnWidths>(
+  const [widthsValue, commitWidths] = useControllableState<KapiTableColumnWidths>(
     columnWidths,
     defaultColumnWidths ?? {},
     onColumnWidthsChange
   );
+  const widths = useShallowStable(widthsValue);
   const tableRef = useRef<HTMLTableElement>(null);
 
   /* ---- columnas fijadas: controladas si llega `pinnedColumns`, internas si no (arrancan con las `sticky`) ---- */
@@ -300,9 +305,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     [pinningActive, columns, pinned]
   );
 
-  const visibleColumns = useMemo(
-    () => visibleColumnsOf(orderedColumns, visibility),
-    [orderedColumns, visibility]
+  const visibleColumns = useShallowStable(
+    useMemo(() => visibleColumnsOf(orderedColumns, visibility), [orderedColumns, visibility])
   );
 
   /* ---- filtro de la tabla: controlado si llega `filter`, interno si no ---- */
@@ -547,14 +551,19 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   };
 
   /* Handlers estables para las filas memoizadas: delegan en la versión del último render. */
-  const latestRowHandlers = useRef({ activateRow, toggleExpanded, openRowMenu, onRowClick });
-  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu, onRowClick };
+  /* `onRowClick`, `rowMenu` y `onCopy` se llaman en un evento, nunca al dibujar: las filas reciben
+     wrappers estables que leen la versión del último render, así un callback inline no las
+     re-renderiza. Las render props (`actions`, `renderSubComponent`, `getRowProps`, `render` de
+     columna) sí se comparan por identidad: su resultado puede depender del estado del padre. */
+  const latestRowHandlers = useRef({ activateRow, toggleExpanded, openRowMenu, onRowClick, onCopy });
+  latestRowHandlers.current = { activateRow, toggleExpanded, openRowMenu, onRowClick, onCopy };
   const rowHandlers = useMemo<RowHandlers<T, Id>>(
     () => ({
       activate: (id, shift) => latestRowHandlers.current.activateRow(id, shift),
       toggleExpanded: (id) => latestRowHandlers.current.toggleExpanded(id),
       openMenu: (e, row) => latestRowHandlers.current.openRowMenu(e, row),
-      rowClick: (row, e) => latestRowHandlers.current.onRowClick?.(row, e)
+      rowClick: (row, e) => latestRowHandlers.current.onRowClick?.(row, e),
+      copy: (value) => latestRowHandlers.current.onCopy?.(value)
     }),
     []
   );
@@ -805,10 +814,9 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     layout={stickyLayout}
                     widths={widths}
                     text={text}
-                    onCopy={onCopy}
                     hasActions={hasActions}
                     actions={actions}
-                    rowMenu={rowMenu}
+                    hasRowMenu={rowMenu !== undefined}
                     renderSubComponent={renderSubComponent}
                     colSpan={colSpan}
                     handlers={rowHandlers}
