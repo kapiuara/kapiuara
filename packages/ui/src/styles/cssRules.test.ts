@@ -1,0 +1,178 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { dirname, join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+
+/*
+ * Reglas del CSS de la librería (ver "CSS" en CLAUDE.md). Además de `styles.css` (todo junto), el
+ * build publica una hoja por cada CSS co-locado, y con la condición `kapi-css` cada módulo trae solo
+ * la suya (`scripts/cssModules.mjs`). Para que las dos formas pinten igual:
+ *
+ * 1. Un CSS co-locado se basta solo: sin `@import` ni `url()` (se procesa como hoja suelta).
+ * 2. Todo CSS co-locado lo importa algún módulo de src (si no, no viaja en ninguna de las dos formas).
+ * 3. Quien dibuja una clase llega por sus imports a la hoja que la define. Con `styles.css` da igual
+ *    porque está todo; por componente, una hoja que nadie en la cadena importa no llega a la app.
+ *    Se mira la primera clase de cada selector (el ancla: `.kapi-inputgroup .kapi-btn` es del grupo).
+ * 4. La base (`styles/*.css`) tiene techo: va siempre, así que un estilo nuevo de un componente va en
+ *    su CSS co-locado, no ahí. Bajar el techo cuando la base se achica; subirlo es una decisión.
+ */
+
+/**
+ * Módulos que nombran clases de una hoja sin dibujarlas en los componentes que los arrastran. El
+ * análisis es por módulo, no por función: cada excepción dice por qué el nombre no pinta nada.
+ */
+const NOT_DRAWN: Record<string, readonly string[]> = {
+  // El bloque del gráfico es un tipo literal; cada gráfico pasa el suyo por prop (`block`).
+  "components/data/chartFrame.tsx": ["components/data/KapiBarChart.css", "components/data/KapiLineChart.css"],
+  // KapiMasonry importa solo `gapValue`/`gridColumns`; las clases son de KapiStack/Cluster/Grid.
+  "components/layout/layoutPrimitives.ts": ["components/layout/layout-primitives.css"],
+  // `kapi-tablewrap` lo arma KapiTable; filtros y búsqueda facetada usan el resto de la lógica.
+  "components/data/tableLogic.ts": ["components/data/KapiTable.css"]
+};
+
+const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
+const BASE_DIR = join(SRC, "styles");
+/** Techo de la base en bytes (kapi.css + shell.css + touch.css). Medido 2026-11-05: 102.139. */
+const BASE_MAX_BYTES = 102_500;
+
+const walk = (dir: string): string[] =>
+  readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+    e.isDirectory() ? walk(join(dir, e.name)) : [join(dir, e.name)]
+  );
+const rel = (p: string) => relative(SRC, p).split(sep).join("/");
+
+const all = walk(SRC);
+const modules = all.filter(
+  (f) => /\.(ts|tsx)$/.test(f) && !/\.(test|types\.test)\.(ts|tsx)$/.test(f) && !f.endsWith(".d.ts")
+);
+const colocated = all.filter((f) => f.endsWith(".css") && !f.startsWith(BASE_DIR + sep));
+/** Código sin comentarios: una clase nombrada en un JSDoc no se dibuja. */
+const stripTsComments = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/[^\n]*/g, "$1");
+const code = new Map(modules.map((f) => [f, stripTsComments(readFileSync(f, "utf8"))]));
+
+const resolveImport = (from: string, spec: string): string | null => {
+  const base = join(dirname(from), spec);
+  for (const c of [base, `${base}.ts`, `${base}.tsx`, join(base, "index.ts"), join(base, "index.tsx")])
+    if (existsSync(c) && (c.endsWith(".css") || code.has(c))) return c;
+  return null;
+};
+const IMPORT = /(?:import|export)\s+(?:[^"';]*?\s+from\s+)?["'](\.{1,2}\/[^"']+)["']/g;
+/** Imports de runtime (los `import type` no arrastran nada al bundle). */
+const importsOf = (file: string): string[] =>
+  [...code.get(file)!.matchAll(IMPORT)]
+    .filter((m) => !/^(import|export)\s+type\s/.test(m[0]))
+    .map((m) => resolveImport(file, m[1]!))
+    .filter((p): p is string => p !== null);
+
+/** Módulos de runtime que arrastra un módulo (él incluido), transitivo. */
+const closureCache = new Map<string, Set<string>>();
+const closureOf = (file: string): Set<string> => {
+  const cached = closureCache.get(file);
+  if (cached) return cached;
+  const seen = new Set<string>([file]);
+  closureCache.set(file, seen);
+  for (const dep of importsOf(file)) {
+    seen.add(dep);
+    if (!dep.endsWith(".css")) for (const d of closureOf(dep)) seen.add(d);
+  }
+  return seen;
+};
+
+/** Componentes públicos: lo que el barrel reexporta (siguiendo los barrels de cada categoría). */
+const publicComponents = (): string[] => {
+  const found = new Set<string>();
+  const visit = (file: string) => {
+    for (const m of code.get(file)!.matchAll(/export\s+(?!type\s)[^;]*?from\s+["'](\.{1,2}\/[^"']+)["']/g)) {
+      const target = resolveImport(file, m[1]!);
+      if (!target || target.endsWith(".css")) continue;
+      if (/[\\/]index\.tsx?$/.test(target)) visit(target);
+      else found.add(target);
+    }
+  };
+  visit(join(SRC, "index.ts"));
+  return [...found].filter((f) => f.endsWith(".tsx"));
+};
+
+const stripComments = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+
+/** Recorre un selector a nivel de afuera: lo que está entre paréntesis (`:is(...)`) no corta. */
+const splitOutside = (text: string, isCut: (ch: string) => boolean): string[] => {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = "";
+  for (const ch of text) {
+    if (ch === "(") depth++;
+    if (ch === ")") depth--;
+    if (depth === 0 && isCut(ch)) {
+      parts.push(current);
+      current = "";
+    } else current += ch;
+  }
+  return [...parts, current];
+};
+
+/**
+ * Anclas de una hoja: por cada selector, las clases `kapi*` de su primer compuesto con clase (sin
+ * la raíz `.kapi` ni lo que va entre paréntesis). `.kapi-inputgroup > :is(.kapi-btn)` es del grupo;
+ * `.kapi-badge.kapi-navbadge` pide las dos.
+ */
+const anchorsOf = (css: string): string[][] => {
+  const anchors = new Map<string, string[]>();
+  for (const [, selectors] of stripComments(css).matchAll(/([^{}@;]+)\{/g)) {
+    for (const selector of splitOutside(selectors!, (ch) => ch === ",")) {
+      const compound = splitOutside(selector.trim(), (ch) => /[\s>+~]/.test(ch))
+        .map((c) => c.replace(/\([^)]*\)/g, ""))
+        .find((c) => /\.kapi[a-z0-9_-]+/.test(c));
+      if (!compound) continue;
+      const classes = [...compound.matchAll(/\.(kapi[a-z0-9_-]*)/g)]
+        .map((m) => m[1]!)
+        .filter((c) => c !== "kapi");
+      if (classes.length) anchors.set(classes.join("."), classes);
+    }
+  }
+  return [...anchors.values()];
+};
+const renders = (source: string, cls: string) =>
+  new RegExp(`(?<![a-z0-9_-])${cls}(?![a-z0-9_-])`).test(source);
+
+describe("reglas del CSS co-locado", () => {
+  it("se basta solo: sin @import ni url()", () => {
+    const offenders = colocated.filter((f) => /@import|url\(/.test(stripComments(readFileSync(f, "utf8"))));
+    expect(offenders.map(rel)).toEqual([]);
+  });
+
+  it("lo importa algún módulo de src", () => {
+    const imported = new Set(modules.flatMap(importsOf));
+    expect(colocated.filter((f) => !imported.has(f)).map(rel)).toEqual([]);
+  });
+
+  it("cada componente público llega a las hojas de las clases que dibuja (él y lo que arrastra)", () => {
+    const sheets = colocated.map((f) => ({ sheet: f, anchors: anchorsOf(readFileSync(f, "utf8")) }));
+    const missing = new Map<string, string[]>();
+    for (const entry of publicComponents()) {
+      const closure = closureOf(entry);
+      for (const { sheet, anchors } of sheets) {
+        if (closure.has(sheet)) continue;
+        for (const mod of closure) {
+          const src = code.get(mod);
+          if (!src || NOT_DRAWN[rel(mod)]?.includes(rel(sheet))) continue;
+          const drawn = anchors.filter((a) => a.every((c) => renders(src, c)));
+          if (!drawn.length) continue;
+          const key = `${rel(mod)} dibuja ${drawn.map((a) => a.join(".")).join(", ")} y no llega a ${rel(sheet)}`;
+          missing.set(key, [...(missing.get(key) ?? []), rel(entry)]);
+        }
+      }
+    }
+    expect([...missing].map(([key, entries]) => `${key} (desde ${entries.join(", ")})`)).toEqual([]);
+  });
+});
+
+describe("base del CSS", () => {
+  it("no pasa su techo (un estilo nuevo de componente va en su CSS co-locado)", () => {
+    const bytes = ["kapi.css", "shell.css", "touch.css"]
+      .map((f) => readFileSync(join(BASE_DIR, f)).length)
+      .reduce((a, b) => a + b, 0);
+    expect(bytes).toBeLessThanOrEqual(BASE_MAX_BYTES);
+  });
+});
