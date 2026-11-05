@@ -26,6 +26,7 @@ export function CollapsingHeaderDemo() {
       >
         <KapiPageHeader
           title="Instalaciones I"
+          breadcrumbs={[{ label: "Planillas", onClick: () => {} }, { label: "Instalaciones I" }]}
           chip={<KapiBadge tone="warning">Devuelto para corregir</KapiBadge>}
           subtitle="PLANILLA-2026-000352"
           meta="Última actualización: 15/10/2026 · División de Tecnología"

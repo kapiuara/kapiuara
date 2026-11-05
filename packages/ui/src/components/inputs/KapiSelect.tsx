@@ -66,8 +66,16 @@ export type KapiSelectSingleProps<V extends string = string> = {
   value?: V | null;
   /** No controlado: valor inicial. */
   defaultValue?: V | null;
-  /** Recibe el valor elegido, o `null` al limpiar. */
+  /** Recibe el valor elegido, o `null` al limpiar (o al elegir la opción de `allOption`). */
   onChange?: (value: V | null) => void;
+  /**
+   * Agrega primero en el menú una opción "todas" que equivale a `null` (sin filtro): con `value` nulo
+   * el control la muestra en lugar del `placeholder`, y elegirla llama a `onChange(null)`. `true` usa
+   * el texto `labels.all` ("Todas"); un string lo reemplaza ("Todos los estados"). A diferencia de
+   * `clearable` (que borra hasta el placeholder), "todas" es una opción más, elegible con el teclado.
+   * Con `loadOptions` va al principio de `options` (la lista de la búsqueda vacía).
+   */
+  allOption?: boolean | string | undefined;
 };
 
 /** Modo múltiple: el valor es siempre un arreglo (vacío = sin selección). */
@@ -79,6 +87,8 @@ export type KapiSelectMultiProps<V extends string = string> = {
   defaultValue?: V[];
   /** Recibe la selección completa. */
   onChange?: (value: V[]) => void;
+  /** No aplica con `multiple`: la selección vacía ya significa "todas". */
+  allOption?: undefined;
 };
 
 /**
@@ -195,6 +205,12 @@ const MENU_GAP = 6;
 /** `options` omitido: referencia estable (no invalida los memos en cada render). */
 const NO_OPTIONS: never[] = [];
 
+/**
+ * Valor interno de la opción de `allOption`. Nunca sale del componente: al emitir y en el `<form>`
+ * se traduce a `null` / vacío.
+ */
+const ALL_VALUE = "\u0000kapisel-all";
+
 /** Texto de la fila "Crear …" ("Crear “Medicina”"). */
 const createRowLabel = (prefix: string, text: string) => `${prefix} “${text.trim()}”`;
 
@@ -258,6 +274,8 @@ export type KapiSelectLabels = {
   createError: string;
   /** Prefijo de la opción que crea un valor nuevo ("Crear “Medicina”"). */
   create: string;
+  /** Opción de `allOption`, que equivale a sin filtro (`null`). */
+  all: string;
 };
 
 export const DEFAULT_SELECT_LABELS: KapiSelectLabels = {
@@ -268,7 +286,8 @@ export const DEFAULT_SELECT_LABELS: KapiSelectLabels = {
   loading: "Cargando…",
   loadError: "No se pudieron cargar las opciones",
   createError: "No se pudo crear la opción",
-  create: "Crear"
+  create: "Crear",
+  all: "Todas"
 };
 
 /** Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA. */
@@ -319,6 +338,16 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const onChange = props.onChange as ((value: KapiSelectValue) => void) | undefined;
   const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
   const placeholder = placeholderProp ?? tx.placeholder;
+  // `allOption` sólo existe en el modo simple (la unión de props lo impide con `multiple`).
+  const allOptionProp = multiple ? undefined : props.allOption;
+  const withAll = allOptionProp !== undefined && allOptionProp !== false;
+  const allLabel = typeof allOptionProp === "string" ? allOptionProp : tx.all;
+  const allEntry = useMemo<KapiSelectOption<T>>(() => ({ value: ALL_VALUE, label: allLabel }), [allLabel]);
+  // Con `loadOptions` y sin `options`, la búsqueda vacía carga: sumar "todas" ahí la cortaría.
+  const sourceOptions = useMemo(
+    () => (withAll && !(loadOptions && options.length === 0) ? [allEntry, ...options] : options),
+    [withAll, loadOptions, options, allEntry]
+  );
   // Canónico > alias deprecado > textos del locale.
   const noOptionsMessage = emptyMessage ?? noOptionsProp ?? tx.noOptions;
   const loadingMessage = loadingProp ?? tx.loading;
@@ -352,12 +381,16 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
-  const [rawValue, commit] = useControllableState<KapiSelectValue>(
+  const [rawValue, commitRaw] = useControllableState<KapiSelectValue>(
     valueProp as KapiSelectValue | undefined,
     () => normalizeValue(defaultValue, multiple),
     onChange
   );
-  const current = normalizeValue(rawValue, multiple);
+  // Con `allOption`, `null` se ve y se navega como la opción "todas"; elegirla emite `null`.
+  const commit = (next: KapiSelectValue) => commitRaw(withAll && next === ALL_VALUE ? null : next);
+  const normalized = normalizeValue(rawValue, multiple);
+  const current = withAll && normalized === null ? ALL_VALUE : normalized;
+  const isAll = current === ALL_VALUE;
   const currentValues = useMemo(() => normalizeValue(current, true) as string[], [current]);
 
   const [open, setOpen] = useState(false);
@@ -389,7 +422,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const showMenu = open && !disabled && !readOnly;
 
   const source = useSelectSource({
-    options,
+    options: sourceOptions,
     loadOptions,
     loadDelay,
     reloadKey,
@@ -408,7 +441,9 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         )
       )
   });
-  const { isAsync, filtered, selected, asyncLoading, loadError } = source;
+  const { isAsync, filtered, asyncLoading, loadError } = source;
+  // "Todas" se muestra aunque la lista cargada no la traiga (async).
+  const selected = useMemo(() => (isAll ? [allEntry] : source.selected), [isAll, allEntry, source.selected]);
 
   const creator = useSelectCreate<T>({
     onCreate,
@@ -585,7 +620,12 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         : nextActiveIndex(
             -1,
             "first",
-            menuItems(filterOptions(options, text), text, createAllowed, createRowLabel(tx.create, text))
+            menuItems(
+              filterOptions(sourceOptions, text),
+              text,
+              createAllowed,
+              createRowLabel(tx.create, text)
+            )
           )
     );
   };
@@ -671,7 +711,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   // Contenido propio del disparador cerrado (`renderValue`); `null` = el dibujo por defecto.
-  const customValue = renderValue && hasValue ? renderValue(selected) : null;
+  const customValue = renderValue && hasValue && !isAll ? renderValue(selected) : null;
 
   const placeholderNode = !hasValue && !showQuery && (
     <span className="kapisel__placeholder" aria-hidden="true">
@@ -774,7 +814,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       </span>
 
       {busy && <span className="kapisel__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />}
-      {clearable && hasValue && !disabled && !readOnly && (
+      {clearable && hasValue && !isAll && !disabled && !readOnly && (
         <button
           type="button"
           tabIndex={-1}
@@ -794,7 +834,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         (multiple ? (
           currentValues.map((v) => <input key={v} type="hidden" name={name} value={v} />)
         ) : (
-          <input type="hidden" name={name} value={(current as string | null) ?? ""} />
+          <input type="hidden" name={name} value={isAll ? "" : ((current as string | null) ?? "")} />
         ))}
 
       {menuRoot && (

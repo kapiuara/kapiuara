@@ -110,4 +110,19 @@ describe("KapiSelect async / creatable tipado por T", () => {
     ];
     expect(els).toHaveLength(4);
   });
+
+  it("allOption solo en el modo simple", () => {
+    const els = [
+      <KapiSelect
+        key="1"
+        options={options}
+        allOption
+        onChange={(v) => expectTypeOf(v).toEqualTypeOf<string | null>()}
+      />,
+      <KapiSelect key="2" options={options} allOption="Todos" />,
+      // @ts-expect-error con `multiple` la selección vacía ya es "todas".
+      <KapiSelect key="3" multiple options={options} allOption />
+    ];
+    expect(els).toHaveLength(3);
+  });
 });
