@@ -203,7 +203,7 @@ export const InputsDemo = () => {
       title="Inputs"
       subtitle="Toda la familia de inputs en un solo lugar: texto, selects, fechas, opciones, archivos, slider, stepper y rating."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
       {tab === "texto" && (
         <>
           <DemoCard title="Texto y números">

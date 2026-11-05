@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Renombres: nombres sueltos alineados con la convención
+
+El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo comportamiento hasta 1.0.
+Si llegan los dos, gana el nuevo (en los callbacks solo se llama al nuevo).
+
+- `KapiTabs`: `tabs` → `items` (como `KapiSegmented` y `KapiFilterChips`). El tipo `KapiTabItem` no cambia.
+- `KapiTree`: `expanded` → `expandedIds`, `defaultExpanded` → `defaultExpandedIds`,
+  `onExpandedChange` → `onExpandedIdsChange`, `selected` → `selectedIds`, `defaultSelected` →
+  `defaultSelectedIds` y `onSelectedChange` → `onSelectedIdsChange` (mismos nombres que `KapiTable`; la
+  selección ya era una lista de ids, también sin `multiple`).
+- `KapiWizard`: `onCancel` → `onClose` (el «Cancelar» del primer paso abandona el flujo, como el `onClose` de
+  los overlays; la convención no usa `onCancel`).
+- `kapiAlert()` → `kapiAlertDialog()` y `KapiAlertOptions` → `KapiAlertDialogOptions`: abre un diálogo modal y
+  se confundía con el banner `KapiAlert`. `kapiAlert` es la misma función. `kapiConfirm`/`KapiConfirm` y
+  `kapiLoading`/`KapiLoading` no cambian: cada par es el mismo overlay (imperativo y declarativo).
+- Agregado: `KapiTable` suma `defaultSelectedIds` y `defaultExpandedIds` (selección y expansión iniciales sin
+  controlar).
+
 ### Agregado: modo sin controlar (`defaultValue`) en los controles de valor
 
 - `KapiRating`, `KapiSlider`, `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`,

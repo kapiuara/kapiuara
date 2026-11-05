@@ -135,7 +135,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
           aria-label="Mis trámites"
           value={tab}
           onChange={setTab}
-          tabs={TABS.map((t) => ({
+          items={TABS.map((t) => ({
             id: t.id,
             label: (
               <>

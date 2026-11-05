@@ -261,8 +261,9 @@ const PUBLIC_RUNTIME_API = [
   "TOUR_STORAGE_KEY",
   "VIEWPORT_INSET_BOTTOM_VAR",
 
-  // API imperativa (5)
+  // API imperativa (6)
   "kapiAlert",
+  "kapiAlertDialog",
   "kapiCloseDialogs",
   "kapiConfirm",
   "kapiLoading",
@@ -539,7 +540,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (413)
+  // Tipos y componentes con prefijo Kapi (414)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -549,6 +550,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAccountMenuLabels",
   "KapiAccountMenuProps",
   "KapiAccountMenuUser",
+  "KapiAlertDialogOptions",
   "KapiAlertDialogTone",
   "KapiAlertDialogVariant",
   "KapiAlertOptions",

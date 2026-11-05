@@ -140,7 +140,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
         <div className="trm-detail__main">
           <div className="trm-scroll-x">
             <KapiTabs<Tab>
-              tabs={tabs}
+              items={tabs}
               value={tab}
               onChange={setTab}
               idBase={TABS_ID}

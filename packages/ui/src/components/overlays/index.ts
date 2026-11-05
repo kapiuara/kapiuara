@@ -19,9 +19,17 @@ export { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";
 export type { KapiConfirmLabels, KapiConfirmProps, KapiConfirmTone, KapiConfirmVariant } from "./KapiConfirm";
 export { KapiDialogHost, DEFAULT_DIALOG_LABELS } from "./KapiDialogHost";
 export type { KapiDialogHostProps, KapiDialogLabels } from "./KapiDialogHost";
-export { kapiAlert, kapiCloseDialogs, kapiConfirm, kapiLoading, createDialogStore } from "./dialogStore";
+export {
+  kapiAlert,
+  kapiAlertDialog,
+  kapiCloseDialogs,
+  kapiConfirm,
+  kapiLoading,
+  createDialogStore
+} from "./dialogStore";
 export type {
   KapiAlertOptions,
+  KapiAlertDialogOptions,
   KapiAlertDialogTone,
   KapiAlertDialogVariant,
   KapiConfirmOptions,

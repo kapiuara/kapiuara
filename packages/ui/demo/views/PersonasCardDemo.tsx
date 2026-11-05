@@ -161,7 +161,7 @@ export const PersonasCardDemo = () => {
       title="Personas (estilo card)"
       subtitle="KapiTable con density='card' + los primitivos KapiBadge y KapiAvatar sobre los tokens semánticos."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones de personas" />
       {tab === "listado" && (
         <DemoCard title="Listado">
           <KapiTable

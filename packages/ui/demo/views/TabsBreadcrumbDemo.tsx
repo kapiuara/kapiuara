@@ -36,17 +36,17 @@ export const TabsBreadcrumbDemo = () => {
       subtitle="KapiTabs (controlado, con flechas/Home/End) y KapiBreadcrumb sobre .kapi-tabs y .kapi-breadcrumb."
     >
       <DemoCard title="KapiTabs">
-        <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
+        <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Secciones" />
         <p className="demo-doc">Activa: {tab}</p>
       </DemoCard>
 
       <DemoCard title="KapiTabs · con ícono">
-        <KapiTabs tabs={TABS_ICON} value={tabIcon} onChange={setTabIcon} aria-label="Vistas" />
+        <KapiTabs items={TABS_ICON} value={tabIcon} onChange={setTabIcon} aria-label="Vistas" />
       </DemoCard>
 
       <DemoCard title="KapiTabs · con contador">
         <KapiTabs
-          tabs={TABS_COUNT}
+          items={TABS_COUNT}
           value={tabCount}
           onChange={setTabCount}
           aria-label="Secciones del trámite"

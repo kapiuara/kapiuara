@@ -78,9 +78,13 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
   color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En los ítems de
   `KapiSegmented`, `tone` tiñe siempre y `activeTone` colorea el ítem activo.
 - Renombres: el nombre nuevo es el canónico y el viejo queda como alias `@deprecated` (mismo comportamiento) hasta
-  1.0. Siguen andando `variant` como color en `KapiBadge`/`KapiAlert`/`KapiConfirm`/`kapiConfirm`/`kapiAlert`,
+  1.0. Siguen andando `variant` como color en `KapiBadge`/`KapiAlert`/`KapiConfirm`/`kapiConfirm`/`kapiAlertDialog`,
   `tone="solid"` en `KapiBadge`, `color` en `KapiAvatar` y en los ítems de `KapiSegmented`, `badgeTone` en
-  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`).
+  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`). También los nombres sueltos:
+  `tabs` de `KapiTabs` (hoy `items`), `expanded`/`defaultExpanded`/`onExpandedChange` y
+  `selected`/`defaultSelected`/`onSelectedChange` de `KapiTree` (hoy `expandedIds`… y `selectedIds`…),
+  `onCancel` de `KapiWizard` (hoy `onClose`) y `kapiAlert()`/`KapiAlertOptions` (hoy `kapiAlertDialog()`/
+  `KapiAlertDialogOptions`, para no confundirlo con el banner `KapiAlert`).
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 
 ## Accesibilidad: nombrar lo que se repite
@@ -467,9 +471,8 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 
 ## Selección e ids tipados
 
-- Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiTree`: `selected`/`onSelectedChange`,
-  `expanded`/`onExpandedChange`; `KapiTable`: `selectedIds`/`onSelectedIdsChange`,
-  `expandedIds`/`onExpandedIdsChange`; `KapiAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
+- Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiTree` y `KapiTable`:
+  `selectedIds`/`defaultSelectedIds`/`onSelectedIdsChange` y `expandedIds`/`defaultExpandedIds`/`onExpandedIdsChange`; `KapiAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
 - El valor principal de un control de elección es `value` / `defaultValue` / `onChange(value)` (`KapiTabs`,
   `KapiSegmented`, `KapiFilterChips`, `KapiSelect`…; ver «Controlado o sin controlar» en Formularios).
 - Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
@@ -484,11 +487,11 @@ const tabs: KapiTabItem<View>[] = [
 ];
 const [view, setView] = useState<View>("list");
 
-<KapiTabs tabs={tabs} value={view} onChange={setView} aria-label="Vista" />;
+<KapiTabs items={tabs} value={view} onChange={setView} aria-label="Vista" />;
 
 // `data` vuelve tipado en los callbacks del árbol.
 const nodes: KapiTreeNode<{ code: number }>[] = [{ id: "fcye", label: "FCyE", data: { code: 12 } }];
-<KapiTree nodes={nodes} onSelectedChange={(ids, node) => console.log(ids, node.data?.code)} />;
+<KapiTree nodes={nodes} onSelectedIdsChange={(ids, node) => console.log(ids, node.data?.code)} />;
 
 // Sin `render`, `key` tiene que ser una propiedad de la fila.
 type Persona = { id: number; nombre: string };
@@ -505,7 +508,7 @@ Para el flujo "preguntar y seguir" (lo que en otros sistemas resuelve SweetAlert
 funciones desde cualquier handler.
 
 ```tsx
-import { KapiDialogHost, kapiAlert, kapiCloseDialogs, kapiConfirm, kapiLoading } from "@kapiuara/ui";
+import { KapiDialogHost, kapiAlertDialog, kapiCloseDialogs, kapiConfirm, kapiLoading } from "@kapiuara/ui";
 
 // Una vez, en la raíz de la app (dentro de `.kapi`):
 <KapiDialogHost />;
@@ -514,7 +517,7 @@ const eliminar = async (persona: Persona) => {
   if (!(await kapiConfirm({ title: `¿Eliminar a ${persona.nombre}?`, message: "No se puede deshacer." })))
     return;
   await kapiLoading.run(api.eliminar(persona.id), "Eliminando…");
-  await kapiAlert({ title: "Eliminado", tone: "success" });
+  await kapiAlertDialog({ title: "Eliminado", tone: "success" });
 };
 ```
 
@@ -537,20 +540,20 @@ const ok = await kapiConfirm({
 });
 ```
 
-- `kapiAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `tone` `success` ·
+- `kapiAlertDialog(options)` → `Promise<void>`: aviso modal con un solo botón (`title`, `message`, `tone` `success` ·
   `danger` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
 - `kapiLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
   se muestran como una sola con el mensaje de la más reciente. `kapiLoading.run(promesa | fn, message?)` la cierra
   en el `finally`.
 - Abrir una confirmación o un aviso **cierra las cargas abiertas con `kapiLoading()`** (como SweetAlert, que muestra
-  uno por vez): `kapiLoading(); api().then(() => kapiAlert({ tone: "success", … }))` no deja ninguna carga
+  uno por vez): `kapiLoading(); api().then(() => kapiAlertDialog({ tone: "success", … }))` no deja ninguna carga
   detrás, y los handles de esas cargas quedan sin efecto. La de `kapiLoading.run` no se cierra (la cierra su
   `finally`): se oculta mientras haya un diálogo y vuelve al responderlo, así
   `kapiLoading.run(async () => { if (await kapiConfirm(…)) await guardar(); })` sigue cubriendo `guardar()`.
   Toda carga abierta con un diálogo visible tampoco se dibuja (quedaría encima y no se podría responder): aparece
   al vaciarse la cola.
 - `kapiCloseDialogs()`: cierra todo. Resuelve los diálogos en cola como cerrados (`kapiConfirm` → `false`,
-  `kapiAlert` → `undefined`) y cierra todas las cargas (p. ej. al cambiar de ruta o cerrar sesión).
+  `kapiAlertDialog` → `undefined`) y cierra todas las cargas (p. ej. al cambiar de ruta o cerrar sesión).
 - Las confirmaciones y avisos se encolan y se muestran de a uno; los pedidos hechos antes de montar el host esperan.
   Si se encola sin ningún host montado, la consola avisa una vez (`console.warn`) para que la promesa no quede
   colgada en silencio.
@@ -791,7 +794,7 @@ acomoda en varias líneas si no entra.
   aria-label="Secciones"
   value={tab}
   onChange={setTab}
-  tabs={[{ id: "datos", label: "Datos" }, { id: "adjuntos", label: "Adjuntos", count: 3 }]}
+  items={[{ id: "datos", label: "Datos" }, { id: "adjuntos", label: "Adjuntos", count: 3 }]}
 />
 ```
 

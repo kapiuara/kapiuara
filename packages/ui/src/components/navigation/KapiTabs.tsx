@@ -33,7 +33,7 @@ export type KapiTabItem<Id extends string = string> = {
 
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
- * `tabs` (o del `onChange`), sin escribir el argumento de tipo.
+ * `items` (o del `onChange`), sin escribir el argumento de tipo.
  */
 export type KapiTabsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
@@ -41,8 +41,13 @@ export type KapiTabsProps<Id extends string = string> = Omit<
 > & {
   /** Ref al `<div>` raíz de las pestañas. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional. */
-  tabs: KapiTabItem<Id>[];
+  /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional (mismo nombre que en `KapiSegmented`/`KapiFilterChips`). */
+  items?: KapiTabItem<Id>[] | undefined;
+  /**
+   * Nombre anterior de `items`; si llegan los dos, gana `items`.
+   * @deprecated Usar `items` (mismo formato).
+   */
+  tabs?: KapiTabItem<Id>[] | undefined;
   /** Id de la pestaña activa; con él, las pestañas son controladas. */
   value?: Id | undefined;
   /** Valor inicial sin controlar (sin `value`): las pestañas guardan la elegida. Sin ninguno de los dos arranca en la primera. */
@@ -57,12 +62,15 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   idBase?: string;
 };
 
+const NO_TABS: never[] = [];
+
 /**
  * Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `KapiTabPanel`.
  */
 export function KapiTabs<Id extends string = string>({
-  tabs,
+  items,
+  tabs: legacyTabs,
   value: valueProp,
   defaultValue,
   onChange,
@@ -72,6 +80,7 @@ export function KapiTabs<Id extends string = string>({
   ref,
   ...rest
 }: KapiTabsProps<Id>) {
+  const tabs = items ?? legacyTabs ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});

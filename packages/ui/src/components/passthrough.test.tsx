@@ -557,7 +557,7 @@ describe("passthrough nativo: cobertura de los no verificados (T2)", () => {
       <KapiTabs
         {...native}
         aria-label="Vistas"
-        tabs={[{ id: "a", label: "A" }]}
+        items={[{ id: "a", label: "A" }]}
         value="a"
         onChange={() => {}}
       />
@@ -863,7 +863,7 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
   it("KapiTabs onKeyDown: el del consumidor corre y la navegación sigue", () => {
     const onKeyDown = vi.fn();
     const onChange = vi.fn();
-    renderKapi(<KapiTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
+    renderKapi(<KapiTabs items={tabs} value="a" onChange={onChange} onKeyDown={onKeyDown} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onKeyDown).toHaveBeenCalledTimes(1);
     expect(onChange).toHaveBeenCalledWith("b");
@@ -871,7 +871,7 @@ describe("handlers propios encadenados: primero el del consumidor; preventDefaul
 
   it("KapiTabs onKeyDown con preventDefault: no navega", () => {
     const onChange = vi.fn();
-    renderKapi(<KapiTabs tabs={tabs} value="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />);
+    renderKapi(<KapiTabs items={tabs} value="a" onChange={onChange} onKeyDown={(e) => e.preventDefault()} />);
     fireEvent.keyDown(screen.getByRole("tablist"), { key: "ArrowRight" });
     expect(onChange).not.toHaveBeenCalled();
   });

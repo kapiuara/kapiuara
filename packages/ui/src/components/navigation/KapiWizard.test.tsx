@@ -14,13 +14,13 @@ const stepButton = (name: string) => screen.getByRole("button", { name: new RegE
 
 describe("KapiWizard (DOM)", () => {
   it("marca el paso actual con aria-current=step y el primer paso ofrece Cancelar", async () => {
-    const onCancel = vi.fn();
-    const { user } = renderKapi(<KapiWizard steps={makeSteps()} onCancel={onCancel} />);
+    const onClose = vi.fn();
+    const { user } = renderKapi(<KapiWizard steps={makeSteps()} onClose={onClose} />);
     expect(stepButton("Datos")).toHaveAttribute("aria-current", "step");
     expect(stepButton("Domicilio")).not.toHaveAttribute("aria-current");
     expect(screen.getByText("Paso datos")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Cancelar" }));
-    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onClose).toHaveBeenCalledTimes(1);
   });
 
   it("Siguiente avanza, Atrás retrocede y el último paso termina con Finalizar", async () => {

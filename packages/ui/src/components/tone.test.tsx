@@ -181,7 +181,7 @@ describe("KapiConfirm: tone", () => {
   });
 });
 
-describe("kapiAlert()/kapiConfirm(): tone y danger", () => {
+describe("kapiAlertDialog()/kapiConfirm(): tone y danger", () => {
   it("alert con tone danger y el viejo variant error dibujan el ícono de peligro", () => {
     const store = createDialogStore();
     const { container } = renderKapi(<KapiDialogHost store={store} />);

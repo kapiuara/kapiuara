@@ -389,7 +389,7 @@ export const PlanillaDemo = () => {
 
       <KapiTabs
         aria-label="Secciones de la planilla"
-        tabs={TABS}
+        items={TABS}
         value={tab}
         onChange={(id) => void goTab(id)}
       />

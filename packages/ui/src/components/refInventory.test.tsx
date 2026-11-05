@@ -574,7 +574,7 @@ const entries: Record<string, Entry> = {
     tag: "DIV"
   },
   KapiTabs: {
-    render: (r) => <KapiTabs {...P} ref={r} tabs={[{ id: "a", label: "A" }]} value="a" onChange={noop} />,
+    render: (r) => <KapiTabs {...P} ref={r} items={[{ id: "a", label: "A" }]} value="a" onChange={noop} />,
     tag: "DIV"
   },
   KapiBreadcrumb: {
@@ -768,7 +768,7 @@ describe("ref en las ramas alternativas de render", () => {
       <KapiTabs
         {...P}
         ref={(n) => void calls.push(n)}
-        tabs={[{ id: "a", label: "A" }]}
+        items={[{ id: "a", label: "A" }]}
         value="a"
         onChange={noop}
       />

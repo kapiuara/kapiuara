@@ -365,7 +365,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             steps={pasos}
             orientation="horizontal"
             finishLabel="Enviar inscripción"
-            onCancel={() => ctx.go(SCREEN_GROUP, "portal")}
+            onClose={() => ctx.go(SCREEN_GROUP, "portal")}
             onFinish={() => {
               setEnviada(true);
               kapiToast.success("Inscripción enviada");

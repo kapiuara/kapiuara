@@ -188,7 +188,7 @@ export const TableToolsDemo = () => {
       title="Columnas: mostrar/ocultar y redimensionar"
       subtitle="Armá una tabla con mucha información y dejá que cada persona elija qué ver. Expediente y Nombre no se pueden ocultar. Lo que elegís se guarda y vuelve tras recargar."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Herramientas de la tabla" />
       {tab === "columnas" && (
         <DemoCard title="Menú “Columnas” (mostrar y fijar), click derecho en el encabezado y arrastre de bordes (preferencia persistida)">
           <div style={{ display: "flex", justifyContent: "flex-end", marginBottom: 10 }}>

@@ -13,14 +13,14 @@ const tabs = [
 
 const Owner = () => {
   const [active, setActive] = useState("datos");
-  return <KapiTabs tabs={tabs} value={active} onChange={setActive} aria-label="Secciones" />;
+  return <KapiTabs items={tabs} value={active} onChange={setActive} aria-label="Secciones" />;
 };
 
 const WithPanels = () => {
   const [active, setActive] = useState("datos");
   return (
     <>
-      <KapiTabs tabs={tabs} value={active} onChange={setActive} aria-label="Secciones" idBase="sec" />
+      <KapiTabs items={tabs} value={active} onChange={setActive} aria-label="Secciones" idBase="sec" />
       {tabs.map((t) => (
         <KapiTabPanel key={t.id} idBase="sec" tabId={t.id} active={t.id === active}>
           Contenido de {t.id}
@@ -103,7 +103,7 @@ describe("KapiTabs (DOM)", () => {
       { id: "vacio", label: "Pendientes", count: 0 }
     ];
     const { container, user } = renderKapi(
-      <KapiTabs tabs={counted} value="datos" onChange={() => {}} aria-label="Secciones" />
+      <KapiTabs items={counted} value="datos" onChange={() => {}} aria-label="Secciones" />
     );
     const docs = screen.getByRole("tab", { name: "Documentos 3" });
     expect(docs.querySelector(".kapi-tabs__count")).toHaveTextContent("3");

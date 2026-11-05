@@ -155,7 +155,7 @@ describe("KapiSegmented: controlado y sin controlar", () => {
 describe("KapiTabs: controlado y sin controlar", () => {
   it("sin controlar: defaultValue activa, el clic cambia y avisa", async () => {
     const onChange = vi.fn();
-    const { user } = renderKapi(<KapiTabs tabs={items} defaultValue="b" onChange={onChange} />);
+    const { user } = renderKapi(<KapiTabs items={items} defaultValue="b" onChange={onChange} />);
     expect(screen.getByRole("tab", { name: "Dos" })).toHaveAttribute("aria-selected", "true");
     await user.click(screen.getByRole("tab", { name: "Tres" }));
     expect(onChange).toHaveBeenCalledWith("c");
@@ -163,13 +163,13 @@ describe("KapiTabs: controlado y sin controlar", () => {
   });
 
   it("sin controlar y sin defaultValue: arranca en la primera pestaña", () => {
-    renderKapi(<KapiTabs tabs={items} />);
+    renderKapi(<KapiTabs items={items} />);
     expect(screen.getByRole("tab", { name: "Uno" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("controlado sin actualizar value: queda quieto y avisa", async () => {
     const onChange = vi.fn();
-    const { user } = renderKapi(<KapiTabs tabs={items} value="b" onChange={onChange} />);
+    const { user } = renderKapi(<KapiTabs items={items} value="b" onChange={onChange} />);
     await user.click(screen.getByRole("tab", { name: "Tres" }));
     expect(onChange).toHaveBeenCalledWith("c");
     expect(screen.getByRole("tab", { name: "Dos" })).toHaveAttribute("aria-selected", "true");
