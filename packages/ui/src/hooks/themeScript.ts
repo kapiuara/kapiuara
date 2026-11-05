@@ -1,0 +1,51 @@
+// Script de tema "antes de pintar" para SSR (Next.js, Remix…). El servidor no tiene storage, así que
+// dibuja la raíz `.kapi` con el tema por defecto; el tema guardado recién lo lee el cliente al
+// hidratar. Para que no haya un destello claro en una app oscura, este script corre en el `<head>`
+// (bloqueante, antes de que se pinte el `<body>`), lee las mismas claves que `useKapiThemeState`
+// (`kapi:theme`, `kapi:motion`, con su namespace) y escribe `data-theme`/`data-motion` en cada raíz
+// `.kapi[data-theme]` que el parser va insertando (un MutationObserver hasta `DOMContentLoaded`;
+// sus registros se entregan como microtarea, antes del siguiente pintado). La raíz de `KapiShell`
+// lleva `suppressHydrationWarning`, así que esa diferencia con el HTML del servidor no avisa.
+// Es lógica pura (devuelve un string): la consume `<KapiThemeScript />` o el `<head>` de la app.
+
+import { DEFAULT_STORAGE_NAMESPACE } from "./storageLogic";
+
+export type KapiThemeScriptOptions = {
+  /** Namespace de las claves (el mismo `storageNamespace` de `KapiShell`). Default `kapi`. */
+  namespace?: string | undefined;
+};
+
+/* JSON seguro dentro de un `<script>`: `<` escapado para que no se pueda cerrar la etiqueta, y los
+   separadores de línea U+2028/U+2029, que JSON acepta y JS viejo no. */
+const scriptLiteral = (value: string): string =>
+  JSON.stringify(value)
+    .replace(/</g, "\\u003c")
+    .replace(/\u2028/g, "\\u2028")
+    .replace(/\u2029/g, "\\u2029");
+
+/**
+ * Código JS (ES5, sin dependencias) que aplica el tema y el movimiento guardados a las raíces `.kapi`
+ * antes de pintar. Va en el `<head>` (o usa `<KapiThemeScript />`). Nunca tira: sin storage no
+ * hace nada.
+ */
+export const kapiThemeScript = ({ namespace }: KapiThemeScriptOptions = {}): string => {
+  const ns = scriptLiteral(namespace || DEFAULT_STORAGE_NAMESPACE);
+  return (
+    "(function(){try{" +
+    "var d=document,s=window.localStorage,n=" +
+    ns +
+    ',q=".kapi[data-theme]",' +
+    // Lee la clave nueva; si no está, la vieja `v2_*` (sólo lectura: la migra el hook).
+    'g=function(k,l){var v=s.getItem(n+":"+k);return v===null?s.getItem(l):v},' +
+    'p=g("theme","v2_theme"),m=g("motion","v2_motion"),' +
+    't=p==="dark"||(p==="system"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)?"dark":"light",' +
+    'a=function(e){e.setAttribute("data-theme",t);if(m==="reduced")e.setAttribute("data-motion","reduced")},' +
+    "w=function(e){if(e.nodeType!==1)return;if(e.matches(q))a(e);var r=e.querySelectorAll(q);for(var i=0;i<r.length;i++)a(r[i])};" +
+    "w(d.documentElement);" +
+    'if(d.readyState!=="loading"||!window.MutationObserver)return;' +
+    "var o=new MutationObserver(function(l){for(var i=0;i<l.length;i++)for(var j=0;j<l[i].addedNodes.length;j++)w(l[i].addedNodes[j])});" +
+    "o.observe(d.documentElement,{childList:true,subtree:true});" +
+    'd.addEventListener("DOMContentLoaded",function(){o.disconnect()})' +
+    "}catch(e){}})();"
+  );
+};

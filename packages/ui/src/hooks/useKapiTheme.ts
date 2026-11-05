@@ -7,6 +7,7 @@ import {
   useState,
   type CSSProperties
 } from "react";
+import { useHydrated } from "./useHydrated";
 import { useMediaQuery } from "./useMediaQuery";
 import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
 import { parseColor } from "./colorLogic";
@@ -222,57 +223,98 @@ export type KapiThemeStateOptions = {
   namespace?: string | undefined;
 };
 
+/* De dónde salen las preferencias: el storage de un namespace, o los defaults del servidor. */
+const SERVER_SOURCE = Symbol("server");
+type ThemeSource = string | undefined | typeof SERVER_SOURCE;
+
+type StoredThemePrefs = Pick<
+  KapiThemeState,
+  "preference" | "accent" | "customTheme" | "radii" | "font" | "fontChosen" | "motion"
+>;
+
+/* Lo que dibuja el servidor (sin storage): los mismos defaults de siempre. */
+const SERVER_THEME_PREFS: StoredThemePrefs = {
+  preference: "light",
+  accent: "",
+  customTheme: NO_THEME_COLORS,
+  radii: NO_THEME_RADII,
+  font: "roboto",
+  fontChosen: false,
+  motion: "auto"
+};
+
+const loadThemePrefs = (source: ThemeSource): StoredThemePrefs => {
+  if (source === SERVER_SOURCE) return SERVER_THEME_PREFS;
+  const font = readThemeValue(source, "font", "");
+  const motion = readThemeValue(source, "motion", "auto");
+  return {
+    preference: readThemePreference(source),
+    accent: readThemeValue(source, "accent", ""),
+    customTheme: parseStoredThemeColors(readThemeValue(source, "customTheme", "")),
+    radii: parseStoredThemeRadii(readThemeValue(source, "radii", "")),
+    font: isFontKey(font) ? font : "roboto",
+    fontChosen: isFontKey(font),
+    motion: isMotion(motion) ? motion : "auto"
+  };
+};
+
 /** Crea el estado del tema (lo usa KapiShell; usalo directo si armás tu propia raíz). */
 export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): KapiThemeState => {
   const keys = useMemo(() => themeStorageKeys(namespace), [namespace]);
-  const [preference, setPreference] = useState<KapiThemePreference>(() => readThemePreference(namespace));
+  // En SSR y en la pasada de hidratación no hay storage: se dibujan los defaults (lo mismo que
+  // dibujó el servidor) y lo guardado se lee en el render siguiente. En una app sólo de cliente
+  // `hydrated` ya vale `true` en el primer render, así que se lee de entrada (sin flash).
+  const hydrated = useHydrated();
+  const source: ThemeSource = hydrated ? namespace : SERVER_SOURCE;
+  const [initial] = useState(() => loadThemePrefs(source));
+  const [preference, setPreference] = useState<KapiThemePreference>(initial.preference);
   const systemDark = useMediaQuery(DARK_SCHEME_QUERY);
   const theme = resolveTheme(preference, systemDark);
-  const [accent, setAccentState] = useState<string>(() => readThemeValue(namespace, "accent", ""));
-  const [customTheme, setCustomThemeState] = useState<KapiThemeColors>(() =>
-    parseStoredThemeColors(readThemeValue(namespace, "customTheme", ""))
-  );
-  const [radii, setRadiiState] = useState<KapiThemeRadii>(() =>
-    parseStoredThemeRadii(readThemeValue(namespace, "radii", ""))
-  );
+  const [accent, setAccentState] = useState<string>(initial.accent);
+  const [customTheme, setCustomThemeState] = useState<KapiThemeColors>(initial.customTheme);
+  const [radii, setRadiiState] = useState<KapiThemeRadii>(initial.radii);
   // A stored `kapi:font` means the person picked one. Without it the brand's font applies, so the
   // key is only written after an explicit `setFont` (never on mount).
-  const [fontChosen, setFontChosen] = useState<boolean>(() =>
-    isFontKey(readThemeValue(namespace, "font", ""))
-  );
-  const [font, setFontState] = useState<KapiFontKey>(() => {
-    const v = readThemeValue(namespace, "font", "roboto");
-    return isFontKey(v) ? v : "roboto";
-  });
-  const [motion, setMotionState] = useState<KapiMotion>(() => {
-    const v = readThemeValue(namespace, "motion", "auto");
-    return isMotion(v) ? v : "auto";
-  });
+  const [fontChosen, setFontChosen] = useState<boolean>(initial.fontChosen);
+  const [font, setFontState] = useState<KapiFontKey>(initial.font);
+  const [motion, setMotionState] = useState<KapiMotion>(initial.motion);
 
-  // Si cambia el namespace, se releen sus valores antes de escribir: si no, los efectos de abajo
-  // guardarían en las claves nuevas las preferencias del namespace anterior.
-  const [loadedNamespace, setLoadedNamespace] = useState(namespace);
-  if (loadedNamespace !== namespace) {
-    setLoadedNamespace(namespace);
-    setPreference(readThemePreference(namespace));
-    setAccentState(readThemeValue(namespace, "accent", ""));
-    setCustomThemeState(parseStoredThemeColors(readThemeValue(namespace, "customTheme", "")));
-    setRadiiState(parseStoredThemeRadii(readThemeValue(namespace, "radii", "")));
-    const f = readThemeValue(namespace, "font", "roboto");
-    setFontState(isFontKey(f) ? f : "roboto");
-    setFontChosen(isFontKey(readThemeValue(namespace, "font", "")));
-    const m = readThemeValue(namespace, "motion", "auto");
-    setMotionState(isMotion(m) ? m : "auto");
+  // Si cambia el namespace (o termina la hidratación), se releen sus valores antes de escribir: si
+  // no, los efectos de abajo guardarían en las claves nuevas las preferencias del namespace anterior
+  // (o los defaults del servidor encima de lo guardado).
+  const [loadedSource, setLoadedSource] = useState<ThemeSource>(source);
+  if (loadedSource !== source) {
+    setLoadedSource(source);
+    const prefs = loadThemePrefs(source);
+    setPreference(prefs.preference);
+    setAccentState(prefs.accent);
+    setCustomThemeState(prefs.customTheme);
+    setRadiiState(prefs.radii);
+    setFontState(prefs.font);
+    setFontChosen(prefs.fontChosen);
+    setMotionState(prefs.motion);
   }
 
-  useEffect(() => writeStored(keys.theme, preference), [keys, preference]);
-  useEffect(() => writeStored(keys.accent, accent), [keys, accent]);
-  useEffect(() => writeStored(keys.customTheme, serializeThemeColors(customTheme)), [keys, customTheme]);
-  useEffect(() => writeStored(keys.radii, serializeThemeRadii(radii)), [keys, radii]);
+  // `hydrated` en las dependencias: hasta hidratar no se escribe nada (pisaría lo guardado con los
+  // defaults); al hidratar se escribe una vez, como hacía siempre el montaje.
   useEffect(() => {
-    if (fontChosen) writeStored(keys.font, font);
-  }, [keys, font, fontChosen]);
-  useEffect(() => writeStored(keys.motion, motion), [keys, motion]);
+    if (hydrated) writeStored(keys.theme, preference);
+  }, [keys, preference, hydrated]);
+  useEffect(() => {
+    if (hydrated) writeStored(keys.accent, accent);
+  }, [keys, accent, hydrated]);
+  useEffect(() => {
+    if (hydrated) writeStored(keys.customTheme, serializeThemeColors(customTheme));
+  }, [keys, customTheme, hydrated]);
+  useEffect(() => {
+    if (hydrated) writeStored(keys.radii, serializeThemeRadii(radii));
+  }, [keys, radii, hydrated]);
+  useEffect(() => {
+    if (hydrated && fontChosen) writeStored(keys.font, font);
+  }, [keys, font, fontChosen, hydrated]);
+  useEffect(() => {
+    if (hydrated) writeStored(keys.motion, motion);
+  }, [keys, motion, hydrated]);
 
   const toggle = useCallback(() => setPreference(toggledPreference(theme)), [theme]);
   const setTheme = useCallback((t: KapiTheme) => setPreference(t), []);

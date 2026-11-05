@@ -19,6 +19,7 @@ import {
   matchesQuery,
   useMediaQuery
 } from "../../hooks/useMediaQuery";
+import { useHydrated } from "../../hooks/useHydrated";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useReopenBus } from "./reopenBus";
 import {
@@ -139,9 +140,12 @@ export const KapiContextSlot = ({
   // abierto comiéndose el ancho: medido a 834px, contenido en 484 en vez de 698. La query angosta
   // cubre las dos franjas sin lugar, porque `(max-width: 768px)` está contenida en
   // `(max-width: 1024px)`.
+  // Con SSR, el servidor (y la hidratación) no conocen el viewport: arranca abierto, como en ancho,
+  // y si el viewport real es angosto lo pliega el cruce de franja de abajo al hidratar.
+  const hydrated = useHydrated();
   const [isOpen, setOpen] = useControllableState<boolean>(
     open,
-    () => defaultOpen ?? !matchesQuery(SHELL_NARROW_QUERY),
+    () => defaultOpen ?? (hydrated ? !matchesQuery(SHELL_NARROW_QUERY) : true),
     onOpenChange
   );
 

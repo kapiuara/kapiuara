@@ -119,6 +119,7 @@ const {
   KapiTag,
   KapiTagInput,
   KapiTextarea,
+  KapiThemeScript,
   KapiTimeline,
   KapiToastContainer,
   KapiTooltip,
@@ -257,6 +258,8 @@ const entries: Record<string, Entry> = {
     ),
     tag: "DIV"
   },
+  // Un `<script>` no lleva `className`: el ref se comprueba por `id`.
+  KapiThemeScript: { render: (r) => <KapiThemeScript id={ID} ref={r} />, tag: "SCRIPT", lands: "id" },
   KapiTextarea: {
     render: (r) => <KapiTextarea {...P} ref={r} aria-label="A" />,
     tag: "TEXTAREA",

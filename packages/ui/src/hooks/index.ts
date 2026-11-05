@@ -21,6 +21,8 @@ export type {
   KapiThemeStateOptions
 } from "./useKapiTheme";
 export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
+export { kapiThemeScript } from "./themeScript";
+export type { KapiThemeScriptOptions } from "./themeScript";
 export { clampMenuPosition } from "./rightClick";
 
 export { useUnsavedGuard, unsavedGuardHandler, DEFAULT_UNSAVED_GUARD_LABELS } from "./useUnsavedGuard";

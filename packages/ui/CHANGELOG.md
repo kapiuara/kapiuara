@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### SSR e hidratación
+
+- Arreglado: con SSR (Next.js, Remix) la hidratación ya no avisa desfasajes por el tema guardado, `useMediaQuery`,
+  `usePersistentState` ni el estado inicial de `KapiContextSlot` según el ancho. En el servidor y en la pasada de
+  hidratación usan su valor por defecto y el real llega en el render siguiente; una app sólo de cliente sigue
+  leyéndolos en el primer render (sin destello). `useKapiThemeState` ya no escribe los defaults del servidor encima
+  de lo guardado.
+- Agregado: `KapiThemeScript` (`namespace`, `nonce`) y `kapiThemeScript()`: aplican el tema y el movimiento
+  guardados a la raíz `.kapi` antes de pintar. La raíz de `KapiShell` lleva `suppressHydrationWarning`. Ver
+  "SSR (Next.js, Remix)" en el README.
+- Cambiado: `usePersistentState` relee la clave nueva en el mismo render en que cambia (antes, en un efecto).
+
 ### iframes y shadow DOM
 
 - Arreglado: dentro de un `<iframe>` o de un shadow root abierto, el clic afuera y Escape cierran los popovers,
