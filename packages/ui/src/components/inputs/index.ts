@@ -47,11 +47,13 @@ export { KapiCalendar } from "./KapiCalendar";
 export { KapiDatePicker } from "./KapiDatePicker";
 export {
   DEFAULT_CALENDAR_LABELS,
+  DEFAULT_DATE_PATTERN,
   calendarNames,
+  datePatternFor,
   localizedCalendarLabels,
   monthTitle
 } from "./datePickerLogic";
-export type { KapiCalendarLabels, KapiCalendarNames } from "./datePickerLogic";
+export type { KapiCalendarLabels, KapiCalendarNames, KapiDatePart, KapiDatePattern } from "./datePickerLogic";
 export type { KapiCalendarProps } from "./KapiCalendar";
 export type { KapiDatePickerProps, KapiDatePickerMode } from "./KapiDatePicker";
 export { KapiDateRangePicker, DEFAULT_DATE_RANGE_LABELS } from "./KapiDateRangePicker";

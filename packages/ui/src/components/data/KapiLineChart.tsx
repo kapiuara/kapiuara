@@ -139,7 +139,8 @@ export function KapiLineChart({
         text={text}
         block="kapi-linechart"
       >
-        <div className="kapi-linechart__plot" role="img" aria-label={summary}>
+        {/* Serie en el tiempo: el plot va siempre de izquierda a derecha, también en RTL (ver el CSS). */}
+        <div className="kapi-linechart__plot" role="img" aria-label={summary} dir="ltr">
           <div className="kapi-linechart__axis">
             {ticks.map((tick) => (
               <div key={tick} className="kapi-linechart__tick" style={chartVars({ y: barHeight(tick, max) })}>

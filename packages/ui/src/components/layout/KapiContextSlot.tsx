@@ -252,7 +252,7 @@ export const KapiContextSlot = ({
     return () => publish(null);
   }, [publish, mobile, isOpen, gone, expand, tx.expand, right]);
   const miniState = useMemo<KapiPanelMiniState>(
-    () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "left" : "right" }),
+    () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "start" : "end" }),
     [mini, setOpen, right]
   );
 

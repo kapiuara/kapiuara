@@ -40,4 +40,18 @@ describe("slidingIndicatorBox", () => {
     );
     expect(box).toEqual({ x: 170, y: -1, width: 60, height: 40 });
   });
+  it("RTL con scroll: el scrollLeft negativo (Chrome/Firefox/Safari) deja el indicador sobre el ítem", () => {
+    // Medido en Chrome: contenedor RTL de 200px con borde de 3px, scrolleado 150px hacia el fin
+    // (scrollLeft -150). El `left: 0` del indicador es el borde izquierdo del padding-box SIN
+    // scrollear, así que la misma cuenta que en LTR lo deja exactamente sobre el ítem.
+    const box = slidingIndicatorBox(
+      { left: 939, top: 0, width: 80, height: 21 },
+      { left: 1075, top: 0, width: 206, height: 27 },
+      { left: -150, top: 0 },
+      { left: 3, top: 3 }
+    );
+    expect(box.x).toBe(939 - 1075 - 3 - 150);
+    // El indicador cae en 1075 + 3 - (-150) + x = 939: el borde del ítem.
+    expect(1075 + 3 + 150 + box.x).toBe(939);
+  });
 });

@@ -44,8 +44,7 @@
     inset-inline-end: 0;
   }
   .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge {
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     height: var(--kapi-scroll-fade);
   }
   .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge--start {

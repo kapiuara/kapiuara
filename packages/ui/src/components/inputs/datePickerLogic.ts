@@ -311,10 +311,76 @@ export const buildDays = (
   return cells;
 };
 
-/** `dd/mm/aaaa`, `hh:mm` o `dd/mm/aaaa hh:mm` según el modo. Vacío si no hay fecha. */
-export const formatValue = (d: Date | null | undefined, mode: KapiDatePickerMode): string => {
+/** Parte de una fecha escrita: día, mes o año. */
+export type KapiDatePart = "d" | "m" | "y";
+
+/** Cómo se escribe una fecha en el campo: orden de las partes, separador y texto de ejemplo. */
+export type KapiDatePattern = {
+  /** Orden de día, mes y año. */
+  order: readonly [KapiDatePart, KapiDatePart, KapiDatePart];
+  /** Lo que va entre las partes (`/`, `.`, `-`…). */
+  separator: string;
+  /** Molde para el placeholder (`dd/mm/aaaa`). */
+  placeholder: string;
+};
+
+/** El de siempre: `dd/mm/aaaa`. Es el de castellano y el que se usa sin locale. */
+export const DEFAULT_DATE_PATTERN: KapiDatePattern = {
+  order: ["d", "m", "y"],
+  separator: "/",
+  placeholder: "dd/mm/aaaa"
+};
+
+/** Marcas de dirección que `Intl` mete en los separadores de los locales RTL (árabe, persa…). */
+const BIDI_MARKS = /[\u200e\u200f\u061c]/g;
+/** Idiomas que dicen «año» (`aaaa`); el resto, `yyyy`. */
+const YEAR_A = /^(es|pt|gl)\b/i;
+const PART_SIZE: Record<KapiDatePart, number> = { d: 2, m: 2, y: 4 };
+
+/**
+ * Patrón de fecha del locale, leído de `Intl.DateTimeFormat#formatToParts` (orden de las partes y
+ * primer separador, sin marcas de dirección). Sin locale, con uno inválido o con uno que no da las
+ * tres partes, el de siempre (`dd/mm/aaaa`). Los dígitos se escriben siempre latinos (0-9).
+ */
+export const datePatternFor = (locale: string | undefined): KapiDatePattern => {
+  if (!locale) return DEFAULT_DATE_PATTERN;
+  let parts: Intl.DateTimeFormatPart[];
+  try {
+    parts = new Intl.DateTimeFormat(locale, {
+      day: "2-digit",
+      month: "2-digit",
+      year: "numeric",
+      calendar: "gregory",
+      numberingSystem: "latn"
+    }).formatToParts(new Date(2001, 10, 22));
+  } catch {
+    return DEFAULT_DATE_PATTERN;
+  }
+  const order = parts
+    .map((p) => (p.type === "day" ? "d" : p.type === "month" ? "m" : p.type === "year" ? "y" : null))
+    .filter((p): p is KapiDatePart => p !== null);
+  if (order.length !== 3 || new Set(order).size !== 3) return DEFAULT_DATE_PATTERN;
+  const separator = (parts.find((p) => p.type === "literal")?.value ?? "").replace(BIDI_MARKS, "") || "/";
+  const year = YEAR_A.test(locale) ? "aaaa" : "yyyy";
+  const mold = { d: "dd", m: "mm", y: year };
+  const pattern: KapiDatePattern = {
+    order: order as unknown as KapiDatePattern["order"],
+    separator,
+    placeholder: order.map((p) => mold[p]).join(separator)
+  };
+  // El de castellano es el mismo objeto de siempre (igualdad por valor en tests y memo).
+  return pattern.placeholder === DEFAULT_DATE_PATTERN.placeholder ? DEFAULT_DATE_PATTERN : pattern;
+};
+
+/** Fecha según el modo: `dd/mm/aaaa` (o el patrón del locale), `hh:mm` o las dos. Vacío si no hay fecha. */
+export const formatValue = (
+  d: Date | null | undefined,
+  mode: KapiDatePickerMode,
+  pattern: KapiDatePattern = DEFAULT_DATE_PATTERN
+): string => {
   if (!d) return "";
-  const ds = hasCalendar(mode) ? `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()}` : "";
+  const part = { d: pad(d.getDate()), m: pad(d.getMonth() + 1), y: String(d.getFullYear()) };
+  const ds = hasCalendar(mode) ? pattern.order.map((p) => part[p]).join(pattern.separator) : "";
   const ts = hasTime(mode) ? `${pad(d.getHours())}:${pad(d.getMinutes())}` : "";
   return [ds, ts].filter(Boolean).join(" ");
 };
@@ -331,15 +397,26 @@ export const formDateValue = (d: Date | null | undefined, mode: KapiDatePickerMo
   return mode === "datetime" ? `${ds}T${ts}` : ds;
 };
 
-/** Máscara de teclado: se queda con los dígitos y los reparte en `dd/mm/aaaa hh:mm`. */
-export const maskInput = (raw: string, mode: KapiDatePickerMode): string => {
+/**
+ * Máscara de teclado: se queda con los dígitos y los reparte en `dd/mm/aaaa hh:mm` (o en el orden y
+ * con el separador del patrón: `mm/dd/yyyy`, `yyyy/mm/dd`…).
+ */
+export const maskInput = (
+  raw: string,
+  mode: KapiDatePickerMode,
+  pattern: KapiDatePattern = DEFAULT_DATE_PATTERN
+): string => {
   const digits = (raw || "").replace(/\D/g, "");
   let out: string;
   if (hasCalendar(mode)) {
     const dd = digits.slice(0, 8);
-    out = dd.slice(0, 2);
-    if (dd.length > 2) out += `/${dd.slice(2, 4)}`;
-    if (dd.length > 4) out += `/${dd.slice(4, 8)}`;
+    out = "";
+    let at = 0;
+    pattern.order.forEach((p, i) => {
+      if (i > 0 && dd.length <= at) return;
+      out += `${i > 0 ? pattern.separator : ""}${dd.slice(at, at + PART_SIZE[p])}`;
+      at += PART_SIZE[p];
+    });
     if (hasTime(mode)) {
       const tt = digits.slice(8, 12);
       if (tt.length) out += ` ${tt.slice(0, 2)}`;
@@ -351,6 +428,13 @@ export const maskInput = (raw: string, mode: KapiDatePickerMode): string => {
     if (tt.length > 2) out += `:${tt.slice(2, 4)}`;
   }
   return out;
+};
+
+/** Regex de la fecha escrita con el patrón: `(\d{1,2})\/(\d{1,2})\/(\d{2,4})` para `dd/mm/aaaa`. */
+const datePartsRegex = (pattern: KapiDatePattern): RegExp => {
+  const group = { d: "(\\d{1,2})", m: "(\\d{1,2})", y: "(\\d{2,4})" };
+  const sep = pattern.separator.replace(/[.*+?^${}()|[\]\\/]/g, "\\$&");
+  return new RegExp(pattern.order.map((p) => group[p]).join(sep));
 };
 
 /**
@@ -365,21 +449,26 @@ export const parseText = (
   str: string,
   mode: KapiDatePickerMode,
   current: Date | null = null,
-  now: Date = new Date()
+  now: Date = new Date(),
+  pattern: KapiDatePattern = DEFAULT_DATE_PATTERN
 ): Date | null | undefined => {
   const s = (str || "").trim();
   if (!s) return null;
   const showCal = hasCalendar(mode);
   const showTime = hasTime(mode);
-  const dm = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
+  const dm = s.match(datePartsRegex(pattern));
   const tm = s.match(/(\d{1,2}):(\d{2})/);
 
   let base: Date;
   if (showCal) {
     if (!dm) return undefined;
-    const y = Number(dm[3]!.length === 2 ? `20${dm[3]}` : dm[3]);
-    const m = Number(dm[2]) - 1;
-    const day = Number(dm[1]);
+    const raw = { d: "", m: "", y: "" };
+    pattern.order.forEach((p, i) => {
+      raw[p] = dm[i + 1]!;
+    });
+    const y = Number(raw.y.length === 2 ? `20${raw.y}` : raw.y);
+    const m = Number(raw.m) - 1;
+    const day = Number(raw.d);
     base = new Date(y, m, day);
     if (Number.isNaN(base.getTime()) || base.getMonth() !== m || base.getDate() !== day) return undefined;
   } else {

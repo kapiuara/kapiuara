@@ -378,7 +378,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
                 toggleNode(node);
               }}
             >
-              <ChevronRight className="kapi-tree__chevron" size={16} strokeWidth={2.2} />
+              <ChevronRight className="kapi-tree__chevron kapi-flip-rtl" size={16} strokeWidth={2.2} />
             </span>
           ) : (
             <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />

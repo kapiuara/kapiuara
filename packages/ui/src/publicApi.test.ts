@@ -180,7 +180,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (66)
+  // Textos y valores por defecto (67)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -198,6 +198,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_COUNTDOWN_LABELS",
   "DEFAULT_COUNTDOWN_LOCALE",
   "DEFAULT_CUIT_INPUT_LABELS",
+  "DEFAULT_DATE_PATTERN",
   "DEFAULT_DATE_RANGE_LABELS",
   "DEFAULT_DIALOG_LABELS",
   "DEFAULT_FAB_LABELS",
@@ -276,7 +277,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (217)
+  // Helpers y lógica pura (218)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -326,6 +327,7 @@ const PUBLIC_RUNTIME_API = [
   "datasetHintLabel",
   "datasetNoticeState",
   "datasetSelectedLabel",
+  "datePatternFor",
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
@@ -551,7 +553,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (420)
+  // Tipos y componentes con prefijo Kapi (422)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -682,6 +684,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCurrencyInputProps",
   "KapiCustomTheme",
   "KapiDataTableProps",
+  "KapiDatePart",
+  "KapiDatePattern",
   "KapiDatePickerMode",
   "KapiDatePickerProps",
   "KapiDateRange",

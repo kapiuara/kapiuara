@@ -78,7 +78,7 @@
     font-size: 0.875rem;
     font-weight: 400;
     line-height: 1.45;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     box-shadow: var(--kapi-shadow-pop);
     transform: translateX(-50%);

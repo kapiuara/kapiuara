@@ -50,7 +50,7 @@
   outline-offset: -2px;
   border-radius: var(--kapi-radius-xs);
 }
-.kapi-table2 thead th.is-align-right .kapi-thsort {
+.kapi-table2 thead th.is-align-end .kapi-thsort {
   justify-content: flex-end;
 }
 .kapi-table2 thead th.is-align-center .kapi-thsort {
@@ -144,8 +144,7 @@
   width: 44px;
   min-width: 44px;
   max-width: 44px;
-  padding-left: 0;
-  padding-right: 0;
+  padding-inline: 0;
   text-align: center;
 }
 /* El botón conserva su tamaño para que se pueda apuntar, pero NO empuja la fila: se centra fuera
@@ -220,8 +219,7 @@
   align-items: center;
   margin: 0 var(--kapi-space-4);
   padding: 0 var(--kapi-space-5);
-  border-left: 1px solid var(--kapi-divider);
-  border-right: 1px solid var(--kapi-divider);
+  border-inline: 1px solid var(--kapi-divider);
   min-height: 20px;
   white-space: nowrap;
 }

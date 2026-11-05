@@ -14,6 +14,7 @@ import {
   DEFAULT_CALENDAR_LABELS,
   calendarNames,
   chipFieldSize,
+  datePatternFor,
   formDateValue,
   monthTitle,
   type KapiCalendarLabels
@@ -28,6 +29,7 @@ import {
   parseRangeText,
   pickRangeDay,
   rangeDayState,
+  rangePlaceholder,
   sameRange,
   type KapiDateRange
 } from "./dateRangeLogic";
@@ -73,7 +75,7 @@ export type KapiDateRangePickerProps = {
   defaultValue?: KapiDateRange | undefined;
   /** Se llama con el rango completo, con una sola punta abierta, o vacío al borrar. */
   onChange?: ((value: KapiDateRange) => void) | undefined;
-  /** Texto de ejemplo del campo. */
+  /** Texto de ejemplo del campo; por defecto, el formato del locale a cada lado (`dd/mm/aaaa – dd/mm/aaaa`). */
   placeholder?: string | undefined;
   /** Ícono (lucide-react) a la izquierda del chip; con `icon` o `label` el campo se dibuja como chip de filtro. */
   icon?: ReactNode | undefined;
@@ -135,7 +137,7 @@ export const KapiDateRangePicker = ({
   value,
   defaultValue,
   onChange,
-  placeholder = "dd/mm/aaaa – dd/mm/aaaa",
+  placeholder: placeholderProp,
   icon,
   label,
   disabled = false,
@@ -154,6 +156,9 @@ export const KapiDateRangePicker = ({
   // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
   // defaults tal cual (objeto estable).
   const locale = useKapiLocale();
+  // Orden y separador de la fecha escrita, del locale del provider (`dd/mm/aaaa` sin él o en castellano).
+  const pattern = useMemo(() => datePatternFor(locale), [locale]);
+  const placeholder = placeholderProp ?? rangePlaceholder(pattern);
   const defaults = useMemo(
     () => (locale ? { ...DEFAULT_DATE_RANGE_LABELS, ...calendarNames(locale) } : DEFAULT_DATE_RANGE_LABELS),
     [locale]
@@ -170,7 +175,7 @@ export const KapiDateRangePicker = ({
   const [sel, setSel] = useControllableState<KapiDateRange>(value, defaultValue ?? EMPTY_RANGE, onChange);
   const [draft, setDraft] = useState<KapiDateRange>(sel);
   const [hover, setHover] = useState<Date | null>(null);
-  const [text, setText] = useState(() => formatRange(sel));
+  const [text, setText] = useState(() => formatRange(sel, pattern));
   const [view, setView] = useState<Date>(() => sel.from ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -180,10 +185,12 @@ export const KapiDateRangePicker = ({
   // Sincroniza con el valor durante el render (mismo patrón que KapiDatePicker).
   const key = rangeKey(sel);
   const [syncedKey, setSyncedKey] = useState(key);
-  if (syncedKey !== key) {
+  const [syncedPattern, setSyncedPattern] = useState(pattern);
+  if (syncedKey !== key || syncedPattern !== pattern) {
     setSyncedKey(key);
+    setSyncedPattern(pattern);
     setDraft(sel);
-    setText(formatRange(sel));
+    setText(formatRange(sel, pattern));
     if (sel.from) setView(sel.from);
   }
 
@@ -207,20 +214,20 @@ export const KapiDateRangePicker = ({
     setSel(r);
     const shown = controlled ? sel : r;
     setDraft(shown);
-    setText(formatRange(shown));
+    setText(formatRange(shown, pattern));
   };
 
   const onBlur = () => {
-    const parsed = parseRangeText(text);
+    const parsed = parseRangeText(text, pattern);
     if (parsed === null) {
       if (sel.from || sel.to) commit(EMPTY_RANGE);
       return;
     }
     if (parsed === undefined) {
-      setText(formatRange(sel));
+      setText(formatRange(sel, pattern));
       return;
     }
-    if (sameRange(parsed, sel)) setText(formatRange(parsed));
+    if (sameRange(parsed, sel)) setText(formatRange(parsed, pattern));
     else commit(parsed);
     if (parsed.from) setView(parsed.from);
   };
@@ -281,7 +288,7 @@ export const KapiDateRangePicker = ({
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
-          onChange={(e) => setText(maskRangeInput(e.target.value))}
+          onChange={(e) => setText(maskRangeInput(e.target.value, pattern))}
           onFocus={openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {

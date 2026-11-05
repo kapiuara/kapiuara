@@ -430,7 +430,7 @@ export const KapiContextPanel = <Id extends string = string>({
               mini: true,
               // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
               expand: () => toggle(false),
-              tooltipSide: side === "right" ? "left" : "right"
+              tooltipSide: side === "right" ? "start" : "end"
             }}
           >
             <KapiContextSections {...body} labels={labels} />

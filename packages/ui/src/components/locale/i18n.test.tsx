@@ -194,6 +194,24 @@ describe("KapiOffcanvas side start/end", () => {
     renderKapi(<KapiOffcanvas open onClose={() => {}} title="Detalle" side="start" />);
     expect(panel()).toHaveAttribute("data-side", "left");
   });
+
+  it("RTL: el cascarón se acomoda en físico (dir=ltr) y la tarjeta conserva el RTL del contenido", () => {
+    // Sin esto, `justify-content: flex-end` del cascarón caía a la izquierda en RTL y un `side="right"`
+    // se dibujaba del lado contrario.
+    renderKapi(
+      <KapiLocaleProvider dir="rtl">
+        <KapiOffcanvas open onClose={() => {}} title="Detalle" side="right" />
+      </KapiLocaleProvider>
+    );
+    expect(panel()).toHaveAttribute("dir", "ltr");
+    expect(document.querySelector(".kapi-offc__panel")).toHaveAttribute("dir", "rtl");
+  });
+
+  it("LTR sin cambios: ni el cascarón ni la tarjeta llevan dir", () => {
+    renderKapi(<KapiOffcanvas open onClose={() => {}} title="Detalle" side="left" />);
+    expect(panel()).not.toHaveAttribute("dir");
+    expect(document.querySelector(".kapi-offc__panel")).not.toHaveAttribute("dir");
+  });
 });
 
 describe("formatos con el locale del provider", () => {

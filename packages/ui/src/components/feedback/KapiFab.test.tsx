@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiFab } from "./KapiFab";
+import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
 
 describe("KapiFab con panel (DOM)", () => {
   it("click abre el panel junto al botón, con título y foco adentro; Escape cierra y devuelve el foco", async () => {
@@ -227,5 +228,46 @@ describe("KapiFab arrastrado: la ventana cambia con el panel abierto", () => {
       Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
       vi.useRealTimers();
     }
+  });
+});
+
+describe("KapiFab y la dirección del texto", () => {
+  const wrapOf = (name: string) => screen.getByRole("button", { name }).closest(".kapi-fab-wrap");
+
+  it("LTR sin cambios: el default queda abajo a la derecha y el panel abre hacia arriba al fin", async () => {
+    const { user } = renderKapi(<KapiFab label="Panel" panel={<p>Contenido</p>} />);
+    expect(wrapOf("Panel")).toHaveClass("kapi-fab-wrap--be", "kapi-fab-wrap--br");
+    await user.click(screen.getByRole("button", { name: "Panel" }));
+    expect(screen.getByRole("dialog")).toHaveClass("kapi-fab-panel--up-end");
+  });
+
+  it("RTL: el default (bottom-end) pasa a la izquierda y el panel abre hacia ese lado", async () => {
+    const { user } = renderKapi(
+      <KapiLocaleProvider dir="rtl">
+        <KapiFab label="Panel" panel={<p>Contenido</p>} />
+      </KapiLocaleProvider>
+    );
+    expect(wrapOf("Panel")).toHaveClass("kapi-fab-wrap--be", "kapi-fab-wrap--bl");
+    await user.click(screen.getByRole("button", { name: "Panel" }));
+    expect(screen.getByRole("dialog")).toHaveClass("kapi-fab-panel--up-start");
+  });
+
+  it("RTL: un rincón físico conserva su lado (br sigue a la derecha, en un marco LTR)", async () => {
+    const { user } = renderKapi(
+      <KapiLocaleProvider dir="rtl">
+        <KapiFab label="Nuevo" position="br" actions={[{ label: "Subir archivo" }]} />
+      </KapiLocaleProvider>
+    );
+    const wrap = wrapOf("Nuevo");
+    expect(wrap).toHaveClass("kapi-fab-wrap--be", "kapi-fab-wrap--br");
+    expect(wrap).toHaveAttribute("dir", "ltr");
+    await user.click(screen.getByRole("button", { name: "Nuevo" }));
+    // El texto de la acción conserva el RTL.
+    expect(screen.getByText("Subir archivo")).toHaveAttribute("dir", "rtl");
+  });
+
+  it("LTR y rincón lógico en RTL: el contenedor no lleva dir propio", () => {
+    renderKapi(<KapiFab label="Uno" position="br" />);
+    expect(wrapOf("Uno")).not.toHaveAttribute("dir");
   });
 });

@@ -62,6 +62,7 @@ import {
   actColClass,
   ariaSortOf,
   cellClass,
+  columnAlign,
   columnBoxStyle,
   headerContent,
   skeletonBar,
@@ -541,7 +542,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       ))}
       {hasActions && (
         <td className={actColClass(stickyLayout)}>
-          <KapiSkeleton width={28} height={14} radius={6} style={{ marginLeft: "auto" }} />
+          <KapiSkeleton width={28} height={14} radius={6} style={{ marginInlineStart: "auto" }} />
         </td>
       )}
     </tr>
@@ -695,7 +696,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                   style={{
                     ...stickyInset(i, stickyLayout),
                     ...columnBoxStyle(c, "th", widths),
-                    textAlign: c.align
+                    textAlign: columnAlign(c.align)
                   }}
                 >
                   {headerContent(c, activeSort, changeSort, text)}

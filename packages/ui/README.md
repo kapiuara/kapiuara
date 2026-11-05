@@ -1571,10 +1571,32 @@ const EN: KapiLabelOverrides = {
     columnas de `KapiTable`; el arrastre y las flechas de `KapiContextSlot`/`KapiContextPanel` también;
   - `usePlacement` toma `dir` del ancla: `align: "start"` alinea al borde derecho;
   - las fijas de `KapiTable` se clavan al inicio/fin lógico, y la clase `.kapi-flip-rtl` espeja los íconos con
-    sentido (chevrons de mes, paginación, wizard, submenú, plegar panel).
-  - Fuera de alcance por ahora: los gráficos (ejes y barras siguen de izquierda a derecha), el `KapiFab`
-    (esquinas físicas), el tooltip (lados físicos) y `KapiOffcanvas` con `side="left" | "right"` (son físicos;
-    usa `start`/`end`).
+    sentido (chevrons de mes, paginación, wizard, submenú, plegar panel, árbol y grupos del panel);
+  - **gráficos**: `KapiBarChart` (también acostado y apilado) y `KapiHeatmap` se espejan, porque sus categorías
+    son nominales: la primera queda al inicio (a la derecha) y el eje de valores del lado del inicio.
+    `KapiLineChart` y `KapiSparkline` son series en el tiempo y siguen de izquierda a derecha, como el eje de
+    tiempo de la mayoría de los tableros en árabe o hebreo; título, leyenda y tabla sí siguen la dirección;
+  - **`KapiTooltip`**: `prefer="start" | "end"` siguen la dirección; el default pasó a `"end"` (la derecha en
+    LTR, la izquierda en RTL). `"left"`/`"right"` siguen siendo físicos. Los tooltips de rail, panel plegado y
+    panel mini abren hacia el contenido en las dos direcciones;
+  - **`KapiFab`**: `position="bottom-end" | "bottom-start" | "top-end" | "top-start"` siguen la dirección (el
+    default pasó a `"bottom-end"`) y en RTL todo el FAB se espeja; `br`/`bl`/`tr`/`tl` se dibujan igual que en
+    LTR (el contenedor lleva `dir="ltr"`; el texto de acciones y panel conserva el RTL). El arrastre usa
+    coordenadas físicas y no cambia;
+  - **`KapiOffcanvas`**: `side="left" | "right"` son físicos también en RTL (el cascarón se acomoda en físico y
+    la tarjeta conserva el RTL de su contenido); `start`/`end` siguen la dirección;
+  - **columnas de `KapiTable`/`KapiDataTable`**: `align="start" | "end"` son lógicas; `"left"`/`"right"` son
+    alias de `start`/`end` (una columna de números alineada a la derecha queda al fin en RTL). Las clases
+    `is-align-left`/`is-align-right` siguen saliendo junto a `is-align-start`/`is-align-end`;
+  - `KapiSlider`, `KapiEventCalendar`, `KapiAnnotation` y los bordes con scroll (`kapi-fade-x`) también se
+    espejan; el indicador deslizante de tabs/rail/segmented se ubica bien con scroll horizontal en RTL
+    (`scrollLeft` negativo).
+- **Fechas escritas**: `KapiDatePicker` y `KapiDateRangePicker` muestran, enmascaran y parsean la fecha con el
+  orden y el separador del locale del provider (`Intl.DateTimeFormat#formatToParts`): `dd/mm/aaaa` sin provider o
+  en castellano, `mm/dd/yyyy` en `en-US`, `dd.mm.yyyy` en `de`, `yyyy/mm/dd` en `ja`. El placeholder sale del
+  mismo patrón (la prop `placeholder` gana). Los dígitos se escriben siempre latinos (0-9).
+- Siguen físicos a propósito (y por qué): ver `KEPT_PHYSICAL` en `src/styles/rtlCss.test.ts`, que pone
+  `pnpm check` en rojo ante una declaración física nueva sin justificar.
 
 No se publica un paquete de idioma: el copy se pisa por clave. Un ejemplo en inglés para empezar (cada clave es
 opcional; las que faltan quedan en castellano):

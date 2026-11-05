@@ -27,6 +27,29 @@
   en `KapiAvatarGroup`) y `loading` (`message` de `KapiLoading`). Los defaults en castellano no cambian; las
   funciones `countLabel`/`hintLabel`… siguen ganando.
 - Interno: las celdas fijas de `KapiTable` usan `insetInlineStart`/`insetInlineEnd` en vez de `left`/`right`.
+- Agregado (RTL, segunda parte): `KapiBarChart` y `KapiHeatmap` se espejan (categorías nominales); `KapiLineChart`
+  y `KapiSparkline` siguen de izquierda a derecha (series en el tiempo; el plot de líneas lleva `dir="ltr"`).
+  `KapiSlider`, `KapiEventCalendar`, `KapiAnnotation`, el borde con scroll (`kapi-fade-x`) y los chevrons de
+  `KapiTree`/`KapiPanelGroup` también se espejan.
+- Agregado: `KapiTooltip` acepta `prefer="start" | "end"`. Cambiado: el default pasa de `"right"` a `"end"` (igual
+  en LTR; en RTL abre a la izquierda). Los tooltips de rail y paneles abren hacia el contenido en RTL.
+- Agregado: `KapiFab` acepta `position="bottom-end" | "bottom-start" | "top-end" | "top-start"`. Cambiado: el
+  default pasa de `"br"` a `"bottom-end"` (igual en LTR). El contenedor lleva la clase lógica del rincón
+  (`kapi-fab-wrap--be`…, la que lo posiciona) y la física (`kapi-fab-wrap--br`…) como gancho. En RTL, un rincón
+  físico se dibuja igual que en LTR (contenedor con `dir="ltr"`, texto de acciones y panel en RTL); uno lógico se
+  espeja entero.
+- Arreglado: `KapiOffcanvas` con `side="left" | "right"` en RTL se dibujaba del lado contrario; ahora es físico (el
+  `<dialog>` lleva `dir="ltr"` y cada tarjeta `dir="rtl"`). En LTR no cambia nada.
+- Agregado: `align="start" | "end"` en las columnas de `KapiTable`/`KapiDataTable`; `"left"`/`"right"` pasan a ser
+  alias de `start`/`end` (en RTL, una columna `right` se alinea al fin). Salen las clases `is-align-start`/
+  `is-align-end` además de las viejas.
+- Agregado: `KapiDatePicker`/`KapiDateRangePicker` escriben la fecha con el orden y el separador del locale del
+  provider (`mm/dd/yyyy` en `en-US`, `dd.mm.yyyy` en `de`…); sin provider o en castellano sigue `dd/mm/aaaa`. El
+  placeholder por defecto sale del mismo patrón. `formatValue`/`maskInput`/`parseText` y sus pares de rango
+  aceptan el patrón como argumento opcional (`datePatternFor(locale)`).
+- Interno: `src/styles/rtlCss.test.ts` pone `pnpm check` en rojo ante una declaración física (`left`, `margin-right`,
+  `text-align: left`…) que no esté en la lista de excepciones con su motivo. Se borró el keyframe sin uso
+  `kapi-slide-right`.
 
 ### Virtualización de alto variable, también en Select y Tree
 

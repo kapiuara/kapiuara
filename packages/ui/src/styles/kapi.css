@@ -483,7 +483,7 @@
   .kapi-fade-x[data-edge-start],
   .kapi-fade-x[data-edge-end] {
     mask-image: linear-gradient(
-      to right,
+      calc(90deg * var(--kapi-inline-sign, 1)),
       transparent 0,
       var(--kapi-mask-opaque) var(--kapi-fade-s),
       var(--kapi-mask-opaque) calc(100% - var(--kapi-fade-e)),
@@ -2528,8 +2528,7 @@
   .kapi-cbcol {
     width: 46px;
     min-width: 46px;
-    padding-left: 0;
-    padding-right: 0;
+    padding-inline: 0;
     text-align: center;
   }
   .kapi-cbcol label {
@@ -2852,26 +2851,27 @@
     gap: var(--kapi-space-6);
   }
   /* `--kapi-viewport-inset-bottom` lo publica el rail como barra inferior (celular): el FAB queda encima. */
-  .kapi-fab-wrap--br {
-    right: 26px;
+  /* Rincón lógico (b/t, e/s = fin/inicio); el físico (`br`…) lo traduce KapiFab según `dir`. */
+  .kapi-fab-wrap--be {
+    inset-inline-end: 26px;
     bottom: calc(26px + var(--kapi-viewport-inset-bottom, 0px));
     flex-direction: column;
     align-items: flex-end;
   }
-  .kapi-fab-wrap--bl {
-    left: 26px;
+  .kapi-fab-wrap--bs {
+    inset-inline-start: 26px;
     bottom: calc(26px + var(--kapi-viewport-inset-bottom, 0px));
     flex-direction: column;
     align-items: flex-start;
   }
-  .kapi-fab-wrap--tr {
-    right: 26px;
+  .kapi-fab-wrap--te {
+    inset-inline-end: 26px;
     top: 26px;
     flex-direction: column-reverse;
     align-items: flex-end;
   }
-  .kapi-fab-wrap--tl {
-    left: 26px;
+  .kapi-fab-wrap--ts {
+    inset-inline-start: 26px;
     top: 26px;
     flex-direction: column-reverse;
     align-items: flex-start;
@@ -3111,16 +3111,6 @@
     transform: translateX(calc(24px * var(--kapi-inline-sign, 1))) scale(0.96);
   }
 }
-@keyframes kapi-slide-right {
-  from {
-    transform: translateX(40px);
-    opacity: 0.4;
-  }
-  to {
-    transform: translateX(0);
-    opacity: 1;
-  }
-}
 /* El `from` arranca CERCA del tamaño final, no en un 35%: escalar el card escala también su
    texto, y al 35% es un borrón ilegible estirándose durante la primera mitad del gesto. Medido
    frame por frame en Chromium, el problema no eran los frames (cero perdidos, gaps de 16,7ms
@@ -3184,7 +3174,7 @@
 @keyframes kapi-slide-in {
   from {
     opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(calc(-8px * var(--kapi-inline-sign, 1)));
   }
   to {
     opacity: 1;
