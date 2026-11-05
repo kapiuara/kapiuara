@@ -1,3 +1,4 @@
+import type { KapiWeekday } from "../locale/localeLogic";
 import {
   useId,
   useMemo,
@@ -103,6 +104,11 @@ export type KapiDateRangePickerProps = {
   ref?: Ref<HTMLInputElement> | undefined;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
   onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
+  /**
+   * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
+   * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
+   */
+  weekStartsOn?: KapiWeekday | undefined;
 };
 
 const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTime() ?? ""}`;
@@ -142,7 +148,8 @@ export const KapiDateRangePicker = ({
   invalid,
   required,
   ref,
-  onBlur: onBlurProp
+  onBlur: onBlurProp,
+  weekStartsOn
 }: KapiDateRangePickerProps) => {
   // Solo meses y días del locale del provider (`Intl`) sobre los defaults del rango; sin locale, los
   // defaults tal cual (objeto estable).
@@ -332,7 +339,7 @@ export const KapiDateRangePicker = ({
                 aria-label={tx.prevMonth}
                 onClick={() => shiftMonth(-1)}
               >
-                <ChevronLeft size={15} strokeWidth={2.2} />
+                <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
               </button>
               <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
               <button
@@ -341,10 +348,11 @@ export const KapiDateRangePicker = ({
                 aria-label={tx.nextMonth}
                 onClick={() => shiftMonth(1)}
               >
-                <ChevronRight size={15} strokeWidth={2.2} />
+                <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
               </button>
             </div>
             <KapiCalendarGrid
+              weekStartsOn={weekStartsOn}
               view={view}
               onViewChange={setView}
               labels={tx}

@@ -99,10 +99,10 @@
     z-index: 1;
   }
   .kapi-cpanel--right {
-    border-left: 1px solid var(--kapi-line);
+    border-inline-start: 1px solid var(--kapi-line);
   }
   .kapi-cpanel--left {
-    border-right: 1px solid var(--kapi-line);
+    border-inline-end: 1px solid var(--kapi-line);
   }
   .kapi-cpanel__head {
     display: flex;
@@ -254,7 +254,7 @@
     font-size: var(--kapi-fs-md);
     font-weight: 700;
     color: var(--kapi-ink-2);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
   .kapi-accordion__trigger:hover:not(:disabled) {
@@ -432,7 +432,7 @@
     font-size: var(--kapi-fs-body);
     font-weight: 700;
     color: var(--kapi-ink-2);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
   .kapi-panelgroup__head:hover {
@@ -454,7 +454,7 @@
   }
   .kapi-panelgroup__count {
     flex: none;
-    margin-left: auto;
+    margin-inline-start: auto;
     min-width: 20px;
     padding: 1px 7px;
     border-radius: var(--kapi-radius-pill);
@@ -467,7 +467,7 @@
   }
   /* En el cabezal el contador va pegado al chevron; en subítems, al borde derecho. */
   .kapi-panelgroup__head .kapi-panelgroup__count {
-    margin-left: 0;
+    margin-inline-start: 0;
   }
   .kapi-ctxitem--on .kapi-panelgroup__count {
     background: var(--kapi-surface);
@@ -553,11 +553,11 @@
     border: 1.5px solid var(--kapi-border);
     color: var(--kapi-muted);
     top: 15px;
-    left: 7px;
+    inset-inline-start: 7px;
   }
   .kapi-ctxslot--right .kapi-paneltoggle.kapi-ctxslot__reopen {
-    left: auto;
-    right: 7px;
+    inset-inline-start: auto;
+    inset-inline-end: 7px;
   }
   .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen:hover {
     color: var(--kapi-primary-ink);
@@ -567,11 +567,11 @@
     .kapi-ctxslot .kapi-paneltoggle.kapi-ctxslot__reopen {
       --kapi-paneltoggle-size: 38px;
       top: 10px;
-      left: 10px;
+      inset-inline-start: 10px;
     }
     .kapi-ctxslot--right .kapi-paneltoggle.kapi-ctxslot__reopen {
-      left: auto;
-      right: 10px;
+      inset-inline-start: auto;
+      inset-inline-end: 10px;
     }
   }
   /* KapiContextPanel plegado: riel angosto que conserva kapi-ctxpanel--{side} (y su order). */
@@ -589,7 +589,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    right: -5px;
+    inset-inline-end: -5px;
     width: 10px;
     z-index: 2;
     cursor: col-resize;
@@ -597,14 +597,14 @@
     outline: none;
   }
   .kapi-ctxpanel--right > .kapi-ctxpanel__resize {
-    right: auto;
-    left: -5px;
+    inset-inline-end: auto;
+    inset-inline-start: -5px;
   }
   .kapi-ctxpanel__resize::after {
     content: "";
     position: absolute;
     top: 50%;
-    left: 3px;
+    inset-inline-start: 3px;
     width: 4px;
     height: 40px;
     margin-top: -20px;
@@ -631,7 +631,7 @@
     position: absolute;
     top: 0;
     bottom: 0;
-    right: 0;
+    inset-inline-end: 0;
     width: 10px;
     z-index: 3;
     cursor: col-resize;
@@ -639,14 +639,14 @@
     outline: none;
   }
   .kapi-ctxslot--right > .kapi-ctxslot__resize {
-    right: auto;
-    left: 0;
+    inset-inline-end: auto;
+    inset-inline-start: 0;
   }
   .kapi-ctxslot__resize::after {
     content: "";
     position: absolute;
     top: 50%;
-    left: 3px;
+    inset-inline-start: 3px;
     width: 4px;
     height: 40px;
     margin-top: -20px;
@@ -708,7 +708,7 @@
   }
   /* El botón de desplegar queda arriba de la tira (el que ya muestra el slot plegado), centrado. */
   .kapi-ctxslot.is-mini .kapi-ctxslot__reopen {
-    left: calc((var(--kapi-mini-w) - 32px) / 2);
+    inset-inline-start: calc((var(--kapi-mini-w) - 32px) / 2);
   }
   /* KapiContextPanel plegado en mini: el botón de desplegar va primero, en el flujo de la tira. */
   .kapi-ctxpanel.is-collapsed.kapi-navmini {
@@ -775,10 +775,10 @@
   /* El aviso en mini es la burbuja del rail: más chica, sobre la esquina del ícono. */
   .kapi-ctxitem--mini .kapi-badge.kapi-navbadge--corner {
     top: 1px;
-    left: calc(50% + 3px);
+    inset-inline-start: calc(50% + 3px);
   }
   .kapi-ctxitem--mini .kapi-badge.kapi-navbadge--corner.kapi-navbadge--dot {
     top: 6px;
-    left: calc(50% + 6px);
+    inset-inline-start: calc(50% + 6px);
   }
 }

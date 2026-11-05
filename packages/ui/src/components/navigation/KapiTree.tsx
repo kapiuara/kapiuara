@@ -32,6 +32,7 @@ import { useVirtualList } from "../../hooks/useVirtualList";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiTreeLabels = {
   /** Descripción de un nodo mientras carga sus hijos. */
@@ -277,7 +278,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (!onItem && (activates || isTypeaheadKey(event.key))) return;
     if (TREE_KEYS.has(event.key)) {
       event.preventDefault();
-      const action = treeKeyAction({ key: event.key, nodes, visible, focusId: current, expanded });
+      const action = treeKeyAction({ key: logicalKeyOf(event), nodes, visible, focusId: current, expanded });
       if (!action) return;
       switch (action.type) {
         case "focus":

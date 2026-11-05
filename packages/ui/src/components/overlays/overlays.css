@@ -153,8 +153,8 @@
   color: var(--kapi-muted);
 }
 .kapi-ctxmenu__kbd {
-  margin-left: auto;
-  padding-left: var(--kapi-space-6);
+  margin-inline-start: auto;
+  padding-inline-start: var(--kapi-space-6);
   font: inherit;
   font-size: var(--kapi-fs-2xs);
   font-weight: 600;
@@ -162,11 +162,11 @@
   white-space: nowrap;
 }
 .kapi-ctxmenu__chev {
-  margin-left: auto;
+  margin-inline-start: auto;
   color: var(--kapi-muted);
 }
 .kapi-ctxmenu__kbd + .kapi-ctxmenu__chev {
-  margin-left: 0;
+  margin-inline-start: 0;
 }
 /* Ítem con su submenú abierto: queda marcado como el hover. */
 .kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-open {

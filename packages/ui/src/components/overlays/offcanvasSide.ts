@@ -4,6 +4,12 @@ import type { PushTransform } from "./offcanvasStack";
 
 export type OffcanvasSide = "right" | "left" | "top" | "bottom";
 
+/**
+ * Borde de `KapiOffcanvas`: los físicos, o los lógicos `start`/`end` que siguen la dirección del
+ * texto (`start` = izquierda en LTR y derecha en RTL).
+ */
+export type KapiOffcanvasSide = OffcanvasSide | "start" | "end";
+
 export const DEFAULT_OFFCANVAS_SIDE: OffcanvasSide = "right";
 /** Cross-size of a top/bottom panel when `height` is omitted. */
 export const DEFAULT_OFFCANVAS_HEIGHT = "60vh";
@@ -13,6 +19,17 @@ const SIDES: readonly OffcanvasSide[] = ["right", "left", "top", "bottom"];
 /** Unknown / missing values fall back to the default edge (right). */
 export const normalizeSide = (side: unknown): OffcanvasSide =>
   SIDES.includes(side as OffcanvasSide) ? (side as OffcanvasSide) : DEFAULT_OFFCANVAS_SIDE;
+
+/**
+ * Resolves a logical edge to a physical one for the text direction: `start` is left in LTR and
+ * right in RTL, `end` the opposite. Physical edges pass through; unknown values fall back to the
+ * default edge (right), like `normalizeSide`.
+ */
+export const resolveOffcanvasSide = (side: unknown, dir: "ltr" | "rtl"): OffcanvasSide => {
+  if (side === "start") return dir === "rtl" ? "right" : "left";
+  if (side === "end") return dir === "rtl" ? "left" : "right";
+  return normalizeSide(side);
+};
 
 /** left/right panels slide on the X axis and are sized by `width`. */
 export const isHorizontalSide = (side: OffcanvasSide): boolean => side === "left" || side === "right";

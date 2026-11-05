@@ -128,7 +128,7 @@ function TableRowImpl<T, Id>({
     <>
       <tr {...rowProps} data-vindex={virtualIndex}>
         {selectable && (
-          <td className="is-sticky kapi-cbcol" style={{ left: 0 }}>
+          <td className="is-sticky kapi-cbcol" style={{ insetInlineStart: 0 }}>
             <label className="kapi-check kapi-check--block">
               <input
                 type="checkbox"
@@ -153,7 +153,11 @@ function TableRowImpl<T, Id>({
               aria-expanded={open}
               onClick={() => handlers.toggleExpanded(id)}
             >
-              {open ? <ChevronDown size={16} strokeWidth={2} /> : <ChevronRight size={16} strokeWidth={2} />}
+              {open ? (
+                <ChevronDown size={16} strokeWidth={2} />
+              ) : (
+                <ChevronRight className="kapi-flip-rtl" size={16} strokeWidth={2} />
+              )}
             </button>
           </td>
         )}

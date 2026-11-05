@@ -1,4 +1,5 @@
 import { buildDays, type CalendarCell } from "../inputs/datePickerLogic";
+import { DEFAULT_WEEK_START, type KapiWeekday } from "../locale/localeLogic";
 
 /**
  * Un evento del calendario. `fin` es INCLUSIVO: el último día que el evento ocupa.
@@ -78,9 +79,15 @@ export const visiblesYResto = (
   return { visibles: eventos.slice(0, max - 1), resto: eventos.length - (max - 1) };
 };
 
-/** Las 6 semanas del mes, sin los días de los meses vecinos marcados aparte. */
-export const semanasDelMes = (view: Date): CalendarCell[][] => {
-  const celdas = buildDays(view.getFullYear(), view.getMonth());
+/**
+ * Las 6 semanas del mes, sin los días de los meses vecinos marcados aparte. La semana arranca en
+ * `weekStartsOn` (0 = domingo … 6 = sábado; lunes por omisión).
+ */
+export const semanasDelMes = (
+  view: Date,
+  weekStartsOn: KapiWeekday = DEFAULT_WEEK_START
+): CalendarCell[][] => {
+  const celdas = buildDays(view.getFullYear(), view.getMonth(), weekStartsOn);
   const semanas: CalendarCell[][] = [];
   for (let i = 0; i < celdas.length; i += 7) semanas.push(celdas.slice(i, i + 7));
   return semanas;

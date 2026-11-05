@@ -1,3 +1,4 @@
+import type { KapiWeekday } from "../locale/localeLogic";
 import { type HTMLAttributes, type Ref } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronLeft, ChevronRight } from "lucide-react";
@@ -23,6 +24,11 @@ type OwnProps = {
   onMonthChange?: ((month: Date) => void) | undefined;
   /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
   labels?: KapiLabelsOverride<KapiCalendarLabels> | undefined;
+  /**
+   * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
+   * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
+   */
+  weekStartsOn?: KapiWeekday | undefined;
   /** Ref al contenedor del calendario. */
   ref?: Ref<HTMLDivElement>;
 };
@@ -48,6 +54,7 @@ export const KapiCalendar = ({
   defaultMonth,
   onMonthChange,
   labels,
+  weekStartsOn,
   className,
   ref,
   ...rest
@@ -73,7 +80,7 @@ export const KapiCalendar = ({
           aria-label={tx.prevMonth}
           onClick={() => shiftMonth(-1)}
         >
-          <ChevronLeft size={15} strokeWidth={2.2} />
+          <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
         </button>
         <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
         <button
@@ -82,7 +89,7 @@ export const KapiCalendar = ({
           aria-label={tx.nextMonth}
           onClick={() => shiftMonth(1)}
         >
-          <ChevronRight size={15} strokeWidth={2.2} />
+          <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
         </button>
       </div>
       <KapiCalendarGrid
@@ -93,6 +100,7 @@ export const KapiCalendar = ({
         isSelected={(d) => sameDay(d, selected)}
         dayClassName={(d) => sameDay(d, selected) && "kapi-dp__day--sel"}
         onPick={pick}
+        weekStartsOn={weekStartsOn}
       />
     </div>
   );

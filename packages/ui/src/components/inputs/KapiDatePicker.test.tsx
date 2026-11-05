@@ -268,8 +268,19 @@ describe("KapiDatePicker: locale del provider", () => {
     );
     await openWithButton(user);
     expect(screen.getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
-    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
+    // La semana sale del locale (CLDR): en inglés arranca el domingo.
+    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Sunday");
     expect(screen.getByRole("gridcell", { name: "Monday, October 19, 2026" })).toBeInTheDocument();
+  });
+
+  it("weekStartsOn (prop) fija el primer día aunque el locale diga otro", async () => {
+    const { user } = renderKapi(
+      <KapiLocaleProvider locale="en">
+        <KapiDatePicker value={new Date(2026, 9, 19)} onChange={() => {}} weekStartsOn={1} />
+      </KapiLocaleProvider>
+    );
+    await openWithButton(user);
+    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
   });
 });
 
@@ -282,7 +293,7 @@ describe("KapiDateRangePicker: locale del provider", () => {
     );
     await openWithButton(user);
     expect(screen.getByRole("grid", { name: "October 2026" })).toBeInTheDocument();
-    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Monday");
+    expect(screen.getAllByRole("columnheader")[0]).toHaveAccessibleName("Sunday");
     expect(screen.getByRole("gridcell", { name: "Wednesday, October 21, 2026" })).toHaveFocus();
     expect(screen.getByText("Elige la fecha de inicio")).toBeInTheDocument();
   });

@@ -38,6 +38,8 @@ import type { KapiFabLabels } from "../feedback/KapiFab";
 import type { KapiRatingLabels } from "../inputs/KapiRating";
 import type { KapiCuitInputLabels } from "../inputs/KapiMaskedInput";
 import type { KapiLinkLabels } from "./linkLabels";
+import type { KapiAvatarGroupLabels } from "../display/KapiAvatarGroup";
+import type { KapiLoadingLabels } from "../overlays/KapiLoading";
 import type { KapiTagLabels } from "../display/KapiTag";
 import type { KapiFileViewerLabels } from "../display/KapiFileViewer";
 import type { KapiCommentComposerLabels } from "../display/KapiCommentComposer";
@@ -72,6 +74,7 @@ import type { UnsavedGuardLabels } from "../../hooks/useUnsavedGuard";
 export interface KapiLabelRegistry {
   accountMenu: KapiAccountMenuLabels;
   autocomplete: KapiAutocompleteLabels;
+  avatarGroup: KapiAvatarGroupLabels;
   breadcrumb: KapiBreadcrumbLabels;
   bulkBar: KapiBulkBarLabels;
   calendar: KapiDateRangePickerLabels;
@@ -100,6 +103,7 @@ export interface KapiLabelRegistry {
   eventCalendar: KapiEventCalendarLabels;
   input: KapiInputLabels;
   link: KapiLinkLabels;
+  loading: KapiLoadingLabels;
   messageBubble: KapiMessageBubbleLabels;
   modal: KapiModalLabels;
   notificationBell: KapiNotificationBellLabels;

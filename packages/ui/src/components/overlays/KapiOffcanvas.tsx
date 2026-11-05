@@ -39,11 +39,19 @@ import {
   stepOffcanvasWidth,
   widthFromDrag
 } from "./offcanvasResize";
-import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide } from "./offcanvasSide";
+import {
+  normalizeSide,
+  pushForSide,
+  resolveOffcanvasSide,
+  sideDataAttr,
+  sizeVar,
+  type KapiOffcanvasSide
+} from "./offcanvasSide";
 import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
-import { useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
+import { directionOf } from "../../hooks/directionLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
@@ -93,8 +101,12 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   children?: ReactNode | undefined;
   /** Zona fija inferior (botones). */
   footer?: ReactNode | undefined;
-  /** Borde desde el que se abre. Default `"right"`. */
-  side?: OffcanvasSide | undefined;
+  /**
+   * Borde desde el que se abre. Default `"right"`. `"start"`/`"end"` siguen la dirección del texto
+   * (el `dir` de la raíz `.kapi` o el del `KapiLocaleProvider`): `"end"` es la derecha en LTR y la
+   * izquierda en RTL.
+   */
+  side?: KapiOffcanvasSide | undefined;
   /**
    * Ancho de la tarjeta (sólo `left` / `right`): number (px) o string CSS. Default 520.
    * En mobile ocupa `calc(100% - 20px)`. Se ignora en `top` / `bottom` (ocupan todo el ancho).
@@ -419,8 +431,9 @@ const OffcanvasDialog = ({
  * El empuje aplica a `right` y `left` (espejado); en `top` / `bottom` los paneles
  * apilados no se empujan entre sí (el apilado vertical queda fuera de alcance).
  */
-export const KapiOffcanvas = ({ open, onExited, ...props }: KapiOffcanvasProps) => {
+export const KapiOffcanvas = ({ open, onExited, side, ...props }: KapiOffcanvasProps) => {
   const id = useId();
+  const providerDir = useKapiDir();
   const [phase, dispatch] = useReducer(phaseReducer, "unmounted" as OffcanvasPhase);
   const onExitedRef = useRef(onExited);
   onExitedRef.current = onExited;
@@ -442,6 +455,7 @@ export const KapiOffcanvas = ({ open, onExited, ...props }: KapiOffcanvasProps) 
   return createPortal(
     <OffcanvasDialog
       {...props}
+      side={resolveOffcanvasSide(side, providerDir ?? directionOf(root))}
       stackId={id}
       phase={phase}
       onEntered={() => dispatch("entered")}

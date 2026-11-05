@@ -52,6 +52,7 @@ const CardDemo = view(() => import("./views/CardDemo"), "CardDemo");
 const DisplayDemo = view(() => import("./views/DisplayDemo"), "DisplayDemo");
 const FilesCommentsDemo = view(() => import("./views/DisplayDemo"), "FilesCommentsDemo");
 const PaginationDemo = view(() => import("./views/PaginationDemo"), "PaginationDemo");
+const I18nDemo = view(() => import("./views/I18nDemo"), "I18nDemo");
 const AccordionDemo = view(() => import("./views/AccordionDemo"), "AccordionDemo");
 const TreeDemo = view(() => import("./views/TreeDemo"), "TreeDemo");
 const EmptyDemo = view(() => import("./views/EmptyDemo"), "EmptyDemo");
@@ -239,7 +240,8 @@ export const CATALOG: CatalogGroup[] = [
     label: "Configuración",
     icon: <Settings {...ICON} />,
     sections: [
-      { id: "apariencia", label: "Apariencia (tema, colores, fuente)", render: () => <ConfigDemo /> }
+      { id: "apariencia", label: "Apariencia (tema, colores, fuente)", render: () => <ConfigDemo /> },
+      { id: "idioma", label: "Idioma, semana y RTL", render: () => <I18nDemo /> }
     ]
   },
   {

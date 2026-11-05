@@ -15,7 +15,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { Bell } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
-import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { assignRef, focusLeaves } from "../inputs/fieldLogic";
 import { focusedMenuIndex, menuKeyIntent, nextEnabledIndex } from "../overlays/menuKeyboardLogic";
 import { KapiOverlayPortal } from "../overlays/overlayPortal";
@@ -143,7 +143,7 @@ export function KapiNotificationBell<Id extends string = string>({
   ...rest
 }: KapiNotificationBellProps<Id>) {
   const tx = useLabels("notificationBell", DEFAULT_NOTIFICATION_BELL_LABELS, labels);
-  const locale = useKapiLocale() ?? "es";
+  const locale = useKapiFormatLocale();
   const [open, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
   const panelId = useId();
   const titleId = useId();

@@ -8,6 +8,8 @@ import { useKapiField } from "./KapiField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import { resolveTone, type KapiTone } from "../tone";
+import { logicalKeyOf } from "../../hooks/directionLogic";
+import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 export type KapiSegmentedVariant = "text" | "icon" | "both";
 /** Tonos de un ítem de `KapiSegmented` (subconjunto de `KapiTone`). */
@@ -91,6 +93,7 @@ export const KapiSegmented = <Id extends string | number = string>({
   ref,
   ...rest
 }: KapiSegmentedProps<Id>) => {
+  const formatLocale = useKapiFormatLocale();
   const a11y = fieldControlProps(useKapiField(), {
     id,
     describedBy,
@@ -113,7 +116,7 @@ export const KapiSegmented = <Id extends string | number = string>({
   const currentIndex = items.findIndex((i) => i.id === value);
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const next = nextRadioIndex(items.length, currentIndex, e.key);
+    const next = nextRadioIndex(items.length, currentIndex, logicalKeyOf(e));
     const target = next === undefined ? undefined : items[next];
     if (next === undefined || !target) return;
     e.preventDefault();
@@ -169,7 +172,7 @@ export const KapiSegmented = <Id extends string | number = string>({
             {it.count != null && (
               <>
                 {/* El espacio separa label y número en el nombre accesible («Activos 4760»), igual que KapiTabs. */}{" "}
-                <span className="kapi-seg__n">{formatCount(it.count)}</span>
+                <span className="kapi-seg__n">{formatCount(it.count, formatLocale)}</span>
               </>
             )}
           </button>

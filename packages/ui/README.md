@@ -1543,6 +1543,77 @@ const EN: KapiLabelOverrides = {
 - `KapiTable` le pasa sus textos ya resueltos a su barra de filtro: adentro de una tabla manda la clave `table`.
 - Fuera de alcance por ahora: la pluralización de `formatDuration` (countdown) sigue en español.
 
+### Locale de los formatos, semana y RTL
+
+`KapiLocaleProvider` también lleva el locale de los formatos, el primer día de la semana y la dirección:
+
+```tsx
+<KapiLocaleProvider locale="en-US" weekStartsOn={0} dir="rtl" labels={EN}>
+  <KapiShell …>{/* KapiShell pone dir="rtl" en la raíz .kapi */}</KapiShell>
+</KapiLocaleProvider>
+```
+
+- **`locale`**: fechas (`KapiComment`, `KapiFileItem`, `KapiNotificationBell`), tamaños, contadores de
+  `KapiTabs`/`KapiSegmented`, valores de los gráficos y del mapa de calor, y los números del aviso de dataset de
+  `KapiTable` salen de `Intl` con ese locale. Sin provider (o con uno inválido) es `"es"`, como siempre.
+  `useKapiFormatLocale()` es el hook único que los componentes usan para formatear.
+- **`weekStartsOn`** (0 = domingo … 6 = sábado, como `Date#getDay`): encabezados, filas y Home/End de
+  `KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker` y `KapiEventCalendar`. Los cuatro aceptan también la
+  prop `weekStartsOn`, que gana. Sin ninguno, sale del locale (`Intl.Locale#getWeekInfo`: `en-US` → domingo,
+  `es`/`es-AR` → lunes); sin locale o sin soporte del navegador, lunes. `useKapiWeekStart(prop)` resuelve el día.
+- **`dir`**: la dirección la decide el atributo `dir` del DOM (en la raíz `.kapi` o en cualquier ancestro). El
+  provider la expone (`useKapiDir()`), `KapiShell` la escribe en su raíz y `KapiOffcanvas` la usa para
+  `side="start" | "end"`. Con `dir="rtl"`:
+  - el CSS usa propiedades lógicas (`inset-inline-start`, `margin-inline-end`, `text-align: start`…), así que el
+    layout se espeja; en LTR valen exactamente lo mismo que `left`/`right`;
+  - las flechas horizontales se espejan en `KapiTabs`, `KapiSegmented`, `KapiFilterChips`, `KapiTree`,
+    `KapiRating`, los submenús (ArrowLeft abre, ArrowRight vuelve), la grilla de los calendarios y el resize de
+    columnas de `KapiTable`; el arrastre y las flechas de `KapiContextSlot`/`KapiContextPanel` también;
+  - `usePlacement` toma `dir` del ancla: `align: "start"` alinea al borde derecho;
+  - las fijas de `KapiTable` se clavan al inicio/fin lógico, y la clase `.kapi-flip-rtl` espeja los íconos con
+    sentido (chevrons de mes, paginación, wizard, submenú, plegar panel).
+  - Fuera de alcance por ahora: los gráficos (ejes y barras siguen de izquierda a derecha), el `KapiFab`
+    (esquinas físicas), el tooltip (lados físicos) y `KapiOffcanvas` con `side="left" | "right"` (son físicos;
+    usa `start`/`end`).
+
+No se publica un paquete de idioma: el copy se pisa por clave. Un ejemplo en inglés para empezar (cada clave es
+opcional; las que faltan quedan en castellano):
+
+```tsx
+const EN: KapiLabelOverrides = {
+  table: {
+    empty: "No results",
+    loading: "Loading…",
+    selectAll: "Select all",
+    of: "of",
+    datasetHint: "You selected the {n} on this page.",
+    datasetHintOne: "You selected the only one on this page.",
+    datasetAction: "Select all {n}",
+    datasetSelected: "All {n} are selected.",
+    datasetSelectedOne: "The only one is selected.",
+    datasetClear: "Undo"
+  },
+  pagination: { rowsPerPage: "Rows per page", of: "of", nextPage: "Next page", prevPage: "Previous page" },
+  calendar: { prevMonth: "Previous month", nextMonth: "Next month", today: "Today", clear: "Clear" },
+  modal: { close: "Close" },
+  confirm: { cancel: "Cancel", danger: "Delete" },
+  select: { placeholder: "Select…", noOptions: "No options" },
+  bulkBar: { clear: "Clear", selectedOne: "{n} selected", selectedMany: "{n} selected" },
+  unsavedBar: {
+    discard: "Discard",
+    save: "Save",
+    changes: "Unsaved changes",
+    changesOne: "{n} unsaved change",
+    changesMany: "{n} unsaved changes"
+  },
+  avatarGroup: { overflow: "{n} more" },
+  loading: { message: "Loading…" }
+};
+```
+
+Con un `locale` que no es castellano, los meses y días del calendario salen de `Intl` y no hace falta
+traducirlos.
+
 ## Fuente
 
 La fuente por defecto es **Roboto** (familia `'Roboto Variable'`, token `--kapi-font`), self-hosted con

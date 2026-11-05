@@ -1,5 +1,6 @@
 // Lógica pura del KapiDatePicker (sin React ni DOM): formato, máscara de teclado,
 // parseo y armado de la grilla del calendario. Es lo que se testea.
+import { DEFAULT_WEEK_START, type KapiWeekday } from "../locale/localeLogic";
 
 export type KapiDatePickerMode = "date" | "time" | "datetime";
 
@@ -182,6 +183,22 @@ export const sameMonth = (a: Date, b: Date): boolean =>
 /** Índice del día de la semana con lunes = 0. */
 const weekdayIndex = (d: Date): number => (d.getDay() + 6) % 7;
 
+/** Posición de `d` en una semana que arranca en `weekStartsOn` (0 = primer día de la grilla). */
+const weekPosition = (d: Date, weekStartsOn: KapiWeekday): number => (d.getDay() - weekStartsOn + 7) % 7;
+
+/**
+ * Una lista de 7 de los `labels` (lunes primero: `weekdays`, `weekdayNames`) en el orden de una
+ * semana que arranca en `weekStartsOn` (0 = domingo … 6 = sábado). Con lunes (el default) la
+ * devuelve tal cual.
+ */
+export const weekdayOrder = <T>(
+  mondayFirst: ReadonlyArray<T>,
+  weekStartsOn: KapiWeekday = DEFAULT_WEEK_START
+): T[] => {
+  const shift = (weekStartsOn + 6) % 7;
+  return Array.from({ length: mondayFirst.length }, (_, i) => mondayFirst[(i + shift) % mondayFirst.length]!);
+};
+
 const dayLabelCache = new Map<string, Intl.DateTimeFormat | null>();
 
 /**
@@ -241,11 +258,16 @@ const addDays = (d: Date, days: number): Date => new Date(d.getFullYear(), d.get
 
 /**
  * Día a enfocar en la grilla tras una tecla (patrón WAI-ARIA date picker dialog):
- * flechas ±1/±7 días, Home/End inicio (lunes) y fin (domingo) de la semana, PageUp/PageDown ±1 mes
- * y con Shift ±1 año. Devuelve `undefined` si la tecla no navega. El caller cambia de mes si el
- * resultado cae fuera del visible.
+ * flechas ±1/±7 días, Home/End inicio y fin de la semana (que arranca en `weekStartsOn`, lunes por
+ * omisión), PageUp/PageDown ±1 mes y con Shift ±1 año. Devuelve `undefined` si la tecla no navega.
+ * El caller cambia de mes si el resultado cae fuera del visible. Las flechas son lógicas: en RTL el
+ * caller las pasa por `logicalArrowKey` antes.
  */
-export const moveCalendarFocus = (from: Date, e: { key: string; shiftKey?: boolean }): Date | undefined => {
+export const moveCalendarFocus = (
+  from: Date,
+  e: { key: string; shiftKey?: boolean },
+  weekStartsOn: KapiWeekday = DEFAULT_WEEK_START
+): Date | undefined => {
   switch (e.key) {
     case "ArrowRight":
       return addDays(from, 1);
@@ -256,9 +278,9 @@ export const moveCalendarFocus = (from: Date, e: { key: string; shiftKey?: boole
     case "ArrowUp":
       return addDays(from, -7);
     case "Home":
-      return addDays(from, -weekdayIndex(from));
+      return addDays(from, -weekPosition(from, weekStartsOn));
     case "End":
-      return addDays(from, 6 - weekdayIndex(from));
+      return addDays(from, 6 - weekPosition(from, weekStartsOn));
     case "PageUp":
       return addMonthsClamped(from, e.shiftKey ? -12 : -1);
     case "PageDown":
@@ -268,9 +290,16 @@ export const moveCalendarFocus = (from: Date, e: { key: string; shiftKey?: boole
   }
 };
 
-/** Grilla de 6 semanas (42 celdas) del mes, con semana que arranca en lunes. */
-export const buildDays = (year: number, month: number): CalendarCell[] => {
-  const startWd = (new Date(year, month, 1).getDay() + 6) % 7;
+/**
+ * Grilla de 6 semanas (42 celdas) del mes, con semana que arranca en `weekStartsOn`
+ * (0 = domingo … 6 = sábado; lunes por omisión).
+ */
+export const buildDays = (
+  year: number,
+  month: number,
+  weekStartsOn: KapiWeekday = DEFAULT_WEEK_START
+): CalendarCell[] => {
+  const startWd = weekPosition(new Date(year, month, 1), weekStartsOn);
   const inMonth = new Date(year, month + 1, 0).getDate();
   const prev = new Date(year, month, 0).getDate();
   const cells: CalendarCell[] = [];

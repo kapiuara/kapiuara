@@ -34,7 +34,7 @@
 .kapi .kapi-modal__x--float {
   position: absolute;
   top: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
 }
 
 /* "Crecer desde el botón" (container-transform-lite): el origen lo fija KapiModal

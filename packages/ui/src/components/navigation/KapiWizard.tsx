@@ -162,7 +162,7 @@ export const KapiWizard = ({
           orLabel(cancelLabel, tx.cancel)
         ) : (
           <>
-            <ChevronLeft {...ICON} />
+            <ChevronLeft className="kapi-flip-rtl" {...ICON} />
             {orLabel(backLabel, tx.back)}
           </>
         )}
@@ -175,7 +175,7 @@ export const KapiWizard = ({
         ) : (
           <>
             {orLabel(nextLabel, tx.next)}
-            <ChevronRight {...ICON} />
+            <ChevronRight className="kapi-flip-rtl" {...ICON} />
           </>
         )}
       </KapiButton>

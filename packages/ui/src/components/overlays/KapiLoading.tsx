@@ -3,12 +3,21 @@ import { createPortal } from "react-dom";
 import { getPortalRoot, useNativeDialog } from "./useNativeDialog";
 import "./KapiModal.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+import { useLabels } from "../locale/KapiLocaleProvider";
+
+/** Textos de `KapiLoading`; se pisan con el `KapiLocaleProvider` (la prop `message` les gana). */
+export type KapiLoadingLabels = {
+  /** Texto bajo el spinner cuando no hay `message`. */
+  message: string;
+};
+
+export const DEFAULT_LOADING_LABELS: KapiLoadingLabels = { message: "Cargando…" };
 
 /** `className`/`style`/`id` van a la tarjeta del spinner (la capa del `<dialog>` cubre la pantalla). */
 export type KapiLoadingProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta la capa de carga (controlado). */
   open: boolean;
-  /** Texto bajo el spinner; también nombra al diálogo. */
+  /** Texto bajo el spinner; también nombra al diálogo. Sin valor, `labels.message` ("Cargando…"). */
   message?: string;
 };
 
@@ -49,7 +58,8 @@ const LoadingDialog = ({
  * Overlay bloqueante con spinner + mensaje. Controlado por `open`.
  * Sobre `<dialog>` modal: bloquea clicks, teclado (focus trap) y scroll del body.
  */
-export const KapiLoading = ({ open, message = "Cargando…", ...surface }: KapiLoadingProps) => {
+export const KapiLoading = ({ open, message, ...surface }: KapiLoadingProps) => {
+  const tx = useLabels("loading", DEFAULT_LOADING_LABELS);
   const root = open ? getPortalRoot() : null;
-  return root ? <LoadingDialog {...surface} message={message} root={root} /> : null;
+  return root ? <LoadingDialog {...surface} message={message ?? tx.message} root={root} /> : null;
 };

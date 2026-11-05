@@ -7,9 +7,12 @@ import {
   moveCalendarFocus,
   sameDay,
   sameMonth,
+  weekdayOrder,
   type KapiCalendarLabels
 } from "./datePickerLogic";
-import { useKapiLocale } from "../locale/KapiLocaleProvider";
+import { useKapiLocale, useKapiWeekStart } from "../locale/KapiLocaleProvider";
+import type { KapiWeekday } from "../locale/localeLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 import "./KapiDatePicker.css";
 
 export type KapiCalendarGridProps = {
@@ -32,6 +35,8 @@ export type KapiCalendarGridProps = {
   onPick: (date: Date) => void;
   /** Hover/foco sobre un día (`null` al salir de la grilla): previsualización del rango. */
   onDayHover?: (date: Date | null) => void;
+  /** Primer día de la semana (0 = domingo … 6 = sábado); sin valor, el del provider o lunes. */
+  weekStartsOn?: KapiWeekday | undefined;
 };
 
 /**
@@ -39,6 +44,8 @@ export type KapiCalendarGridProps = {
  * dialog): `role="grid"` nombrada por el mes, filas por semana, encabezados con el nombre completo del
  * día y cada día como `gridcell` con la fecha completa, `aria-selected` y `aria-current="date"` en hoy.
  * Roving tabindex + flechas, Home/End, PageUp/PageDown (Shift: año); Enter/Espacio eligen (botón nativo).
+ * La semana arranca en `weekStartsOn` (encabezados, filas y Home/End); en RTL las flechas
+ * horizontales se espejan (ArrowLeft avanza un día).
  */
 export const KapiCalendarGrid = ({
   view,
@@ -49,8 +56,10 @@ export const KapiCalendarGrid = ({
   isSelected,
   dayClassName,
   onPick,
-  onDayHover
+  onDayHover,
+  weekStartsOn: weekStartsOnProp
 }: KapiCalendarGridProps) => {
+  const weekStartsOn = useKapiWeekStart(weekStartsOnProp);
   // Nombre accesible de cada día: `Intl` con un locale no castellano; molde con `labels` si no.
   const locale = useKapiLocale();
   const today = new Date();
@@ -74,7 +83,7 @@ export const KapiCalendarGrid = ({
   });
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const next = moveCalendarFocus(tabbable, e);
+    const next = moveCalendarFocus(tabbable, { key: logicalKeyOf(e), shiftKey: e.shiftKey }, weekStartsOn);
     if (!next) return;
     e.preventDefault();
     setActive(next);
@@ -82,7 +91,9 @@ export const KapiCalendarGrid = ({
     focusPending.current = true;
   };
 
-  const rows = calendarRows(buildDays(view.getFullYear(), view.getMonth()));
+  const rows = calendarRows(buildDays(view.getFullYear(), view.getMonth(), weekStartsOn));
+  const weekdays = weekdayOrder(labels.weekdays, weekStartsOn);
+  const weekdayNames = weekdayOrder(labels.weekdayNames, weekStartsOn);
 
   return (
     <div
@@ -94,8 +105,8 @@ export const KapiCalendarGrid = ({
       onMouseLeave={onDayHover ? () => onDayHover(null) : undefined}
     >
       <div role="row" className="kapi-dp__row">
-        {labels.weekdays.map((w, i) => (
-          <div key={i} role="columnheader" className="kapi-dp__wd" aria-label={labels.weekdayNames[i]}>
+        {weekdays.map((w, i) => (
+          <div key={i} role="columnheader" className="kapi-dp__wd" aria-label={weekdayNames[i]}>
             {w}
           </div>
         ))}

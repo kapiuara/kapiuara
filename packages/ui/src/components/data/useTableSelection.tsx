@@ -10,7 +10,8 @@ import {
   datasetActionLabel,
   datasetHintLabel,
   datasetNoticeState,
-  datasetSelectedLabel
+  datasetSelectedLabel,
+  type DatasetNoticeLabels
 } from "./datasetSelectionLogic";
 import { selectOnlyWithin, selectionState } from "./tableLogic";
 import type { KapiTableDataset, KapiTableKeyField, KapiTableSelectionPreset } from "./tableTypes";
@@ -152,27 +153,43 @@ export function TableDatasetNotice({
   dataset,
   notice,
   shown,
-  clearLabel
+  clearLabel,
+  labels,
+  locale
 }: {
   dataset: KapiTableDataset;
   notice: ReturnType<typeof datasetNoticeState>;
   /** Filas seleccionables que la tabla tiene. */
   shown: number;
   clearLabel: string;
+  /** Textos del aviso (provider/`labels` de la tabla); las funciones de `dataset` les ganan. */
+  labels: DatasetNoticeLabels;
+  /** Locale de los números. */
+  locale: string;
 }) {
   return (
     <div className={notice === "none" ? undefined : "kapi-table__dataset"} role="status">
       {notice === "offer" && (
         <>
-          <span>{(dataset.hintLabel ?? datasetHintLabel)(shown, dataset.total)}</span>
+          <span>
+            {dataset.hintLabel
+              ? dataset.hintLabel(shown, dataset.total)
+              : datasetHintLabel(shown, dataset.total, labels, locale)}
+          </span>
           <button type="button" className="kapi-link" onClick={dataset.onSelect}>
-            {(dataset.actionLabel ?? datasetActionLabel)(dataset.total)}
+            {dataset.actionLabel
+              ? dataset.actionLabel(dataset.total)
+              : datasetActionLabel(dataset.total, labels, locale)}
           </button>
         </>
       )}
       {notice === "selected" && (
         <>
-          <span>{(dataset.selectedLabel ?? datasetSelectedLabel)(dataset.total)}</span>
+          <span>
+            {dataset.selectedLabel
+              ? dataset.selectedLabel(dataset.total)
+              : datasetSelectedLabel(dataset.total, labels, locale)}
+          </span>
           {dataset.onClear && (
             <button type="button" className="kapi-link" onClick={dataset.onClear}>
               {clearLabel}

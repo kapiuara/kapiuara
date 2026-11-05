@@ -7,7 +7,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 // traer su tabla, y si cada una la escribiera por su cuenta, la primera que se olvide deja un
 // gráfico ilegible sin que nada lo note.
 import { useId, type CSSProperties, type ReactNode } from "react";
-import { useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -175,6 +175,7 @@ export const KapiChartFrame = ({
   block,
   children
 }: KapiChartFrameProps) => {
+  const formatLocale = useKapiFormatLocale();
   const empty = series.length === 0 || categories.length === 0;
   return (
     <>
@@ -222,7 +223,9 @@ export const KapiChartFrame = ({
                     </span>
                   </th>
                   {categories.map((category, i) => (
-                    <td key={`${category}-${i}`}>{withChartUnit(formatDataValue(valueAt(slot, i)), unit)}</td>
+                    <td key={`${category}-${i}`}>
+                      {withChartUnit(formatDataValue(valueAt(slot, i), formatLocale), unit)}
+                    </td>
                   ))}
                 </tr>
               ))}

@@ -34,6 +34,7 @@ import { resolveGone, resolveMini, type KapiPanelCollapsedMode } from "../naviga
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { directionOf, physicalSide } from "../../hooks/directionLogic";
 
 /** `className`/`style`/`id` van al contenedor del panel (`.kapi-ctxslot`), no al backdrop móvil. */
 export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
@@ -188,7 +189,16 @@ export const KapiContextSlot = ({
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    commitWidth(ctxPanelWidthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, maxWidth));
+    commitWidth(
+      ctxPanelWidthFromDrag(
+        physicalSide(side, directionOf(e.currentTarget)),
+        drag.startWidth,
+        drag.startX,
+        e.clientX,
+        minWidth,
+        maxWidth
+      )
+    );
   };
   const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     dragRef.current = null;
@@ -196,7 +206,13 @@ export const KapiContextSlot = ({
     setResizing(false);
   };
   const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const next = stepCtxPanelWidth(side, currentWidth(), e.key, minWidth, maxWidth);
+    const next = stepCtxPanelWidth(
+      physicalSide(side, directionOf(e.currentTarget)),
+      currentWidth(),
+      e.key,
+      minWidth,
+      maxWidth
+    );
     if (next === null) return;
     e.preventDefault();
     commitWidth(next);
@@ -291,7 +307,7 @@ export const KapiContextSlot = ({
                   onClick={() => setOpen(false)}
                   aria-label={tx.collapse}
                 >
-                  <FoldIcon size={16} strokeWidth={2} aria-hidden="true" />
+                  <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -307,7 +323,7 @@ export const KapiContextSlot = ({
             onClick={expand}
             aria-label={tx.expand}
           >
-            <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
+            <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </div>

@@ -25,6 +25,7 @@ import {
   type MenuActionItem
 } from "./menuButtonLogic";
 import { initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 
 /** Pausa del hover antes de abrir o cambiar de submenú (evita abrirlos al pasar el puntero de largo). */
 export const SUBMENU_HOVER_MS = 200;
@@ -175,7 +176,10 @@ export const MenuList = ({
       focusItem(nextEnabledIndex(from, intent.dir, enabled));
       return;
     }
-    const subAction = submenuKeyAction(event.key, { hasSubmenu: from >= 0 && hasSubmenu(from), nested });
+    const subAction = submenuKeyAction(logicalKeyOf(event), {
+      hasSubmenu: from >= 0 && hasSubmenu(from),
+      nested
+    });
     if (subAction === "open") {
       handled();
       openSub(from, true);
@@ -362,7 +366,12 @@ export const MenuEntry = ({
         </kbd>
       )}
       {subItems && (
-        <ChevronRight className="kapi-ctxmenu__chev" size={15} strokeWidth={2.2} aria-hidden="true" />
+        <ChevronRight
+          className="kapi-ctxmenu__chev kapi-flip-rtl"
+          size={15}
+          strokeWidth={2.2}
+          aria-hidden="true"
+        />
       )}
     </>
   );
