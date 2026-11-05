@@ -6,10 +6,12 @@ import {
   kapiAlertDialog,
   kapiConfirm,
   kapiLoading,
+  useUnsavedGuard,
   type KapiSegmentedItem
 } from "@kapiuara/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@kapiuara/ui".
 import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
+import { KapiInput } from "../../src/components/inputs/KapiInput";
 import { KapiConfirm, type KapiConfirmTone } from "../../src/components/overlays/KapiConfirm";
 import { KapiLoading } from "../../src/components/overlays/KapiLoading";
 import { originFromRect } from "../../src/components/overlays/dialogUtils";
@@ -449,6 +451,57 @@ const ModalesDemo = () => {
   );
 };
 
+/* --------------------------- modal bloqueante --------------------------- */
+
+/**
+ * Formulario que no se cierra sin querer: `dismissible={false}` apaga Escape, el click afuera y la X.
+ * Solo salen Cancelar (con aviso si hay cambios) y Guardar.
+ */
+const BlockingModalDemo = () => {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState("");
+  const guard = useUnsavedGuard(name !== "");
+  const finish = () => {
+    setName("");
+    setOpen(false);
+  };
+  const cancel = async () => {
+    if (await guard.confirmLeave()) finish();
+  };
+  return (
+    <DemoCard title="Modales · bloqueante (solo cierran sus botones)">
+      <p className="demo-doc">
+        Con <code>dismissible=&#123;false&#125;</code> ni Escape ni el click afuera cierran, y no hay X.
+        Escribe algo y prueba Cancelar: <code>useUnsavedGuard().confirmLeave()</code> pide confirmación.
+      </p>
+      <KapiButton onClick={() => setOpen(true)}>Nueva inscripción</KapiButton>
+      <KapiModal
+        open={open}
+        title="Nueva inscripción"
+        size="sm"
+        dismissible={false}
+        onClose={() => void cancel()}
+        footer={
+          <>
+            <KapiButton onClick={() => void cancel()}>Cancelar</KapiButton>
+            <KapiButton variant="primary" onClick={finish}>
+              Guardar
+            </KapiButton>
+          </>
+        }
+      >
+        <KapiInput
+          aria-label="Nombre"
+          placeholder="Nombre"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </KapiModal>
+      <KapiConfirm {...guard.dialogProps} />
+    </DemoCard>
+  );
+};
+
 /* ------------------------------- demo principal ------------------------------- */
 
 const CONFIRMS: KapiConfirmTone[] = ["danger", "warning", "success", "info", "question"];
@@ -630,7 +683,12 @@ export const DialogsDemo = () => {
         </>
       )}
 
-      {tab === "modales" && <ModalesDemo />}
+      {tab === "modales" && (
+        <>
+          <ModalesDemo />
+          <BlockingModalDemo />
+        </>
+      )}
 
       {tab === "confirmacion" && (
         <>

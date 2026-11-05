@@ -104,6 +104,43 @@ describe("KapiSplitModal (DOM)", () => {
     expect(onClose).not.toHaveBeenCalled();
   });
 
+  it("dismissible={false}: sin X principal, Escape y fondo no cierran", async () => {
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiSplitModal
+        open
+        title="Fija"
+        dismissible={false}
+        onClose={onClose}
+        footer={<button type="button">Ok</button>}
+      >
+        <p>Cuerpo</p>
+      </KapiSplitModal>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Fija" });
+    await user.keyboard("{Escape}");
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+  });
+
+  it("closeButton={false} no toca la X del panel lateral", () => {
+    renderKapi(
+      <KapiSplitModal
+        open
+        title="Factura"
+        closeButton={false}
+        onClose={() => {}}
+        aside={{ open: true, title: "Desglose", children: <p>Ítems</p>, onClose: () => {} }}
+      >
+        <p>Cuerpo</p>
+      </KapiSplitModal>
+    );
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cerrar panel" })).toBeInTheDocument();
+  });
+
   it("no tiene violaciones de axe (con y sin aside)", async () => {
     const { user, container } = renderKapi(<Harness />);
     await user.click(screen.getByRole("button", { name: "Ver factura" }));

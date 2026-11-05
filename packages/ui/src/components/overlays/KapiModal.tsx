@@ -12,8 +12,8 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
-import { dialogNameProps, modalClasses, type KapiModalSize } from "./dialogUtils";
-import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { dialogNameProps, modalClasses, resolveDismiss, type KapiModalSize } from "./dialogUtils";
+import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import "./KapiModal.css";
@@ -51,10 +51,17 @@ export type KapiModalProps = {
   id?: string | undefined;
   /** Ref a la tarjeta del modal (el `<div>` que recibe `className`), no al `<dialog>`. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Click en el fondo cierra. Default true. */
+  /** Click en el fondo cierra. Default true (o el de `dismissible`). */
   closeOnBackdrop?: boolean | undefined;
-  /** Escape cierra. Default true. */
+  /** Escape cierra. Default true (o el de `dismissible`). */
   closeOnEscape?: boolean | undefined;
+  /** Muestra la X de cerrar. Con `false`, junto con `closeOnEscape={false}` y `closeOnBackdrop={false}`, solo cierran los botones propios. Default true. */
+  closeButton?: boolean | undefined;
+  /**
+   * `false` = bloqueante: apaga Escape, el click en el fondo y la X de una vez. Cada prop explícita
+   * (`closeOnEscape`, `closeOnBackdrop`, `closeButton`) gana. Default true.
+   */
+  dismissible?: boolean | undefined;
   /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
   closeLabel?: string | undefined;
   /** Textos fijos (clave `modal`). */
@@ -105,8 +112,10 @@ const ModalDialog = ({
   style,
   id,
   ref: cardRefProp,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
+  closeOnBackdrop: closeOnBackdropProp,
+  closeOnEscape: closeOnEscapeProp,
+  closeButton: closeButtonProp,
+  dismissible,
   closeLabel: closeLabelProp,
   labels,
   "aria-label": ariaLabel,
@@ -123,8 +132,16 @@ const ModalDialog = ({
   const cardRef = useRef<HTMLDivElement>(null);
   const cardRefs = useMergedRefs(cardRef, cardRefProp);
   const [grow, setGrow] = useState<{ x: number; y: number } | null>(null);
+  const dismiss = resolveDismiss({
+    dismissible,
+    closeOnEscape: closeOnEscapeProp,
+    closeOnBackdrop: closeOnBackdropProp,
+    closeButton: closeButtonProp
+  });
+  const { closeOnEscape, closeOnBackdrop, closeButton } = dismiss;
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
   const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+  useTrappedDialogWarning("KapiModal", dismiss, cardRef);
 
   // "Crecer desde el botón": se mide la tarjeta (ya abierta por useNativeDialog, que
   // corre antes) y se fija el origen del transform en coordenadas locales.
@@ -180,14 +197,16 @@ const ModalDialog = ({
         }
       >
         {hideHeader ? (
-          <button
-            type="button"
-            className="kapi-modal__x kapi-modal__x--float"
-            onClick={onClose}
-            aria-label={closeLabel}
-          >
-            <X size={17} strokeWidth={2.2} />
-          </button>
+          closeButton && (
+            <button
+              type="button"
+              className="kapi-modal__x kapi-modal__x--float"
+              onClick={onClose}
+              aria-label={closeLabel}
+            >
+              <X size={17} strokeWidth={2.2} />
+            </button>
+          )
         ) : (
           <div className="kapi-modal__head">
             <div>
@@ -196,9 +215,11 @@ const ModalDialog = ({
               </div>
               {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
             </div>
-            <button type="button" className="kapi-modal__x" onClick={onClose} aria-label={closeLabel}>
-              <X size={17} strokeWidth={2.2} />
-            </button>
+            {closeButton && (
+              <button type="button" className="kapi-modal__x" onClick={onClose} aria-label={closeLabel}>
+                <X size={17} strokeWidth={2.2} />
+              </button>
+            )}
           </div>
         )}
         <div className="kapi-modal__body">{children}</div>

@@ -2,6 +2,13 @@
 
 ## No publicado
 
+### Modal bloqueante: `closeButton` y `dismissible`
+
+- Agregado: `closeButton` y `dismissible` en `KapiModal`, `KapiSplitModal`, `KapiOffcanvas` y `KapiCanvasForm`.
+  `closeButton={false}` oculta la X; `dismissible={false}` apaga Escape, el click en el fondo y la X de una vez (cada
+  prop explícita gana). Por defecto nada cambia. En desarrollo se avisa si un diálogo sin X ni Escape no trae ningún
+  botón para salir. Ver "Modal bloqueante" en el README.
+
 ### Corregido: contraste de los días de otro mes en el calendario
 
 Los días de otro mes (`.kapi-dp__day--out`) tenían contraste 2.1:1 por una opacidad de 0.5; son botones elegibles,
