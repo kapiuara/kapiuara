@@ -29,6 +29,7 @@ import {
   type ResizeDrag
 } from "./tableResizeLogic";
 import type { KapiTableColumn } from "./tableTypes";
+import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
 
 /** Escapa una key de columna para usarla en un selector de atributo. */
 const cssEscape = (value: string): string =>
@@ -171,9 +172,9 @@ export const useColumnResize = <T,>({
               cell.style.maxWidth = px;
             }
             const left = draftLefts[i];
-            if (left !== undefined) cell.style.left = `${left}px`;
+            if (left !== undefined) cell.style.insetInlineStart = `${left}px`;
             const right = draftRights[i];
-            if (right !== undefined) cell.style.right = `${right}px`;
+            if (right !== undefined) cell.style.insetInlineEnd = `${right}px`;
           });
       });
     })
@@ -196,7 +197,13 @@ export const useColumnResize = <T,>({
     e.stopPropagation();
     const th = e.currentTarget.parentElement;
     const startWidth = th ? th.getBoundingClientRect().width : (c.width ?? 120);
-    drag.current = startResizeDrag(c.key, e.clientX, startWidth, minOf(c));
+    drag.current = startResizeDrag(
+      c.key,
+      e.clientX,
+      startWidth,
+      minOf(c),
+      directionOf(e.currentTarget) === "rtl"
+    );
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
@@ -221,11 +228,12 @@ export const useColumnResize = <T,>({
   };
 
   const keyResize = (e: KeyboardEvent<HTMLDivElement>, c: KapiTableColumn<T>) => {
-    if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
+    const key = logicalKeyOf(e);
+    if (key !== "ArrowLeft" && key !== "ArrowRight") return;
     e.preventDefault();
     const th = e.currentTarget.parentElement;
     const current = widths[c.key] ?? (th ? th.getBoundingClientRect().width : (c.width ?? 120));
-    const delta = e.key === "ArrowRight" ? RESIZE_KEY_STEP : -RESIZE_KEY_STEP;
+    const delta = key === "ArrowRight" ? RESIZE_KEY_STEP : -RESIZE_KEY_STEP;
     onCommit(resizeColumn(widths, c.key, current, delta, minOf(c)));
   };
 

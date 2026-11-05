@@ -4,11 +4,11 @@
     position: relative;
   }
   .kapi-dp__input {
-    padding-right: var(--kapi-space-18);
+    padding-inline-end: var(--kapi-space-18);
   }
   .kapi-dp__toggle {
     position: absolute;
-    right: 6px;
+    inset-inline-end: 6px;
     top: 50%;
     transform: translateY(-50%);
     display: flex;

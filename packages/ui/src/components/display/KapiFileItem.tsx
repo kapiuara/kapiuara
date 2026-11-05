@@ -2,7 +2,7 @@ import type { HTMLAttributes, LiHTMLAttributes, MouseEvent as ReactMouseEvent, R
 import { File, FileCode, FileImage, FileText, type LucideIcon } from "lucide-react";
 import { formatFileSize, type KapiFileKind } from "../../hooks/downloadLogic";
 import { formatDate, isoDateTime } from "../../hooks/dateFormat";
-import { useKapiLocale } from "../locale/KapiLocaleProvider";
+import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { fileItemKind, fileMetaParts } from "./fileItemLogic";
 import "./KapiFileItem.css";
@@ -56,7 +56,7 @@ export const KapiFileItem = ({
   className,
   ...rest
 }: KapiFileItemProps) => {
-  const locale = useKapiLocale() ?? "es";
+  const locale = useKapiFormatLocale();
   const kind = fileItemKind(mimeType, name);
   const KindIcon = KIND_ICON[kind];
   const dateTime = date === undefined ? null : isoDateTime(date);

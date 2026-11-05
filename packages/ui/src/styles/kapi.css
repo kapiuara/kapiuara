@@ -102,6 +102,21 @@
   transform: none !important;
 }
 
+/* ====== Dirección del texto (RTL) ======
+   El layout usa propiedades lógicas (inline-start/end), que en LTR valen lo mismo que left/right.
+   Lo que no tiene versión lógica (translateX, gradientes, íconos con sentido) lee este signo: 1 en
+   LTR (también sin `dir`, por el fallback de cada `var()`) y -1 bajo un `dir="rtl"`. */
+[dir="rtl"] {
+  --kapi-inline-sign: -1;
+}
+[dir="ltr"] {
+  --kapi-inline-sign: 1;
+}
+/* Íconos con sentido (flechas, chevrons de avance/retroceso): se espejan en RTL. `[dir]` y no
+   `:dir()`: el build baja `:dir()` a una lista de `:lang()`, que mira el idioma y no la dirección. */
+[dir="rtl"] .kapi-flip-rtl {
+  transform: scaleX(-1);
+}
 .kapi {
   font-family: var(--kapi-font);
   color: var(--kapi-ink);
@@ -257,7 +272,7 @@
     width: 92px;
     flex: none;
     background: var(--kapi-card);
-    border-right: 1px solid var(--kapi-line);
+    border-inline-end: 1px solid var(--kapi-line);
     padding: var(--kapi-space-7) var(--kapi-space-4);
     display: flex;
     flex-direction: column;
@@ -696,7 +711,7 @@
   /* ---------- Dropdown select (KapiDropdown) ---------- */
   .kapi-menu {
     position: absolute;
-    left: 0;
+    inset-inline-start: 0;
     background: var(--kapi-card);
     border: 1px solid var(--kapi-line);
     border-radius: var(--kapi-radius-group);
@@ -720,7 +735,7 @@
     font-weight: 700;
     font-size: var(--kapi-fs-base);
     color: var(--kapi-ink-2);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
   .kapi-menu__item:hover {
@@ -773,7 +788,7 @@
     width: var(--kapi-ctxslot-w);
     overflow: hidden;
     background: var(--kapi-card);
-    border-right: 1px solid var(--kapi-line);
+    border-inline-end: 1px solid var(--kapi-line);
     transition: width var(--kapi-dur-base) var(--kapi-ease);
   }
   .kapi-ctxslot.is-collapsed {
@@ -805,7 +820,7 @@
   .kapi-ctxslot__reopen {
     position: absolute;
     top: 16px;
-    left: 6px;
+    inset-inline-start: 6px;
     width: 32px;
     height: 32px;
     border-radius: var(--kapi-radius-ctl-sm);
@@ -828,13 +843,13 @@
   /* side="right": after the content (flex order), divider on the left edge. */
   .kapi-ctxslot.kapi-ctxslot--right {
     order: 1;
-    border-right: 0;
-    border-left: 1px solid var(--kapi-line);
+    border-inline-end: 0;
+    border-inline-start: 1px solid var(--kapi-line);
   }
   /* Standalone KapiContextPanel on the right (inside the slot the slot owns the divider). */
   .kapi-ctxpanel.kapi-ctxpanel--right {
     order: 1;
-    border-left: 1px solid var(--kapi-line);
+    border-inline-start: 1px solid var(--kapi-line);
   }
 
   /* Dentro del slot el panel llena el interior, que ya lleva el ancho; suelto conserva sus 258px. */
@@ -890,7 +905,7 @@
     background: transparent;
     border: 0;
     width: 100%;
-    text-align: left;
+    text-align: start;
   }
   /* El fondo del activo lo provee el indicador deslizante (.kapi-ctxlist__indicator);
      el ítem sólo cambia color/peso. Unifica rail y panel con el mismo pill lavanda. */
@@ -907,7 +922,7 @@
     background: transparent;
     border: 0;
     width: 100%;
-    text-align: left;
+    text-align: start;
   }
   /* Recientes activo: mismo tratamiento que el ítem normal; el pill deslizante da el fondo. */
   .kapi-ctxrec--on {
@@ -1647,7 +1662,14 @@
       5px 5px,
       5px 5px;
     background-repeat: no-repeat;
-    padding-right: var(--kapi-space-14);
+    padding-inline-end: var(--kapi-space-14);
+  }
+  /* RTL: la flecha va al inicio visual (izquierda), con las mismas medidas espejadas. */
+  &[dir="rtl"] select.kapi-input,
+  [dir="rtl"] select.kapi-input {
+    background-position:
+      10px center,
+      15px center;
   }
   /* La ayuda de un campo es información SECUNDARIA, así que va apagada y menos pesada que la
      etiqueta que acompaña. Antes no declaraba color —heredaba la tinta del contenedor— y pesaba
@@ -1760,7 +1782,7 @@
     content: "";
     position: absolute;
     top: 3px;
-    left: 3px;
+    inset-inline-start: 3px;
     width: 18px;
     height: 18px;
     border-radius: var(--kapi-radius-pill);
@@ -1776,7 +1798,7 @@
     background: var(--kapi-primary);
   }
   .kapi-switch input:checked + .kapi-switch__track::before {
-    transform: translateX(18px);
+    transform: translateX(calc(18px * var(--kapi-inline-sign, 1)));
   }
 
   /* ---------- Skeleton ---------- */
@@ -1841,7 +1863,7 @@
   .kapi-toasts {
     position: fixed;
     top: 16px;
-    right: 16px;
+    inset-inline-end: 16px;
     display: flex;
     flex-direction: column;
     gap: var(--kapi-space-5);
@@ -2004,7 +2026,7 @@
   /* ---------- Menú de cuenta ---------- */
   .kapi-acct {
     position: fixed;
-    left: 100px;
+    inset-inline-start: 100px;
     bottom: 16px;
     width: 290px;
     background: var(--kapi-card);
@@ -2027,8 +2049,8 @@
      ocupa el ancho con márgenes laterales y se apoya encima de la barra (respeta el safe area). */
   @media (max-width: 768px) {
     .kapi-acct {
-      left: 8px;
-      right: 8px;
+      inset-inline-start: 8px;
+      inset-inline-end: 8px;
       width: auto;
       bottom: calc(var(--kapi-rail-bar-h) + 8px + env(safe-area-inset-bottom));
       max-height: calc(100dvh - var(--kapi-rail-bar-h) - 16px - env(safe-area-inset-bottom));
@@ -2067,7 +2089,7 @@
     font-weight: 700;
     font-size: var(--kapi-fs-md);
     color: var(--kapi-ink-2);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
   .kapi-acct__item:hover {
@@ -2280,7 +2302,7 @@
     font-weight: 800;
     font-size: 16px;
     color: var(--kapi-ink);
-    padding-right: var(--kapi-space-11);
+    padding-inline-end: var(--kapi-space-11);
   }
   .kapi-tour__desc {
     font-weight: 600;
@@ -2302,7 +2324,7 @@
   .kapi-tour__x {
     position: absolute;
     top: 12px;
-    right: 12px;
+    inset-inline-end: 12px;
     border: none;
     background: transparent;
     color: var(--kapi-muted-2);
@@ -2341,7 +2363,7 @@
   .kapi-table2 th,
   .kapi-table2 td {
     padding: 13px var(--kapi-space-9);
-    text-align: left;
+    text-align: start;
     white-space: nowrap;
     vertical-align: middle;
   }
@@ -2400,13 +2422,13 @@
   }
   .kapi-table2 td.is-sticky-last::after,
   .kapi-table2 th.is-sticky-last::after {
-    right: 0;
+    inset-inline-end: 0;
     background: linear-gradient(90deg, var(--kapi-edge-shade), transparent);
   }
   .kapi-table2 td.is-sticky-first-right::after,
   .kapi-table2 th.is-sticky-first-right::after {
-    left: 0;
-    transform: translateX(-100%);
+    inset-inline-start: 0;
+    transform: translateX(calc(-100% * var(--kapi-inline-sign, 1)));
     background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
   }
   .kapi-tablewrap.is-shaded-start .is-sticky-last::after,
@@ -2463,7 +2485,7 @@
   /* Columna de acciones fija a la derecha (siempre visible) */
   .kapi-actcol {
     position: sticky;
-    right: 0;
+    inset-inline-end: 0;
     z-index: 1;
   }
   /* El `text-align` va con el elemento en el selector y NO suelto en `.kapi-actcol`, donde estaba
@@ -2476,7 +2498,7 @@
      arrancaba en 1159. Dos mecanismos distintos tirando para lados opuestos. */
   .kapi-table2 th.kapi-actcol,
   .kapi-table2 td.kapi-actcol {
-    text-align: right;
+    text-align: end;
   }
   thead .kapi-actcol {
     z-index: 4;
@@ -2525,7 +2547,7 @@
   .kapi-cbcol--presets .kapi-menubtn {
     position: absolute;
     top: 50%;
-    right: var(--kapi-space-2);
+    inset-inline-end: var(--kapi-space-2);
     transform: translateY(-50%);
   }
   .kapi-cbcol--presets .kapi-btn {
@@ -2543,10 +2565,10 @@
     content: "";
     position: absolute;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
     bottom: 0;
     width: 14px;
-    transform: translateX(-100%);
+    transform: translateX(calc(-100% * var(--kapi-inline-sign, 1)));
     pointer-events: none;
     background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
     opacity: 0;
@@ -2643,7 +2665,7 @@
     background: transparent;
     border-radius: var(--kapi-radius-md);
     cursor: pointer;
-    text-align: left;
+    text-align: start;
   }
   .kapi-wz__vstep.is-on {
     background: var(--kapi-primary-soft);
@@ -2706,8 +2728,8 @@
     content: "";
     position: absolute;
     top: 16px;
-    right: 50%;
-    left: -50%;
+    inset-inline-end: 50%;
+    inset-inline-start: -50%;
     height: 2.5px;
     background: var(--kapi-divider);
     border-radius: 2px;
@@ -2789,7 +2811,7 @@
     font-weight: 700;
     font-size: var(--kapi-fs-base);
     color: var(--kapi-ink-2);
-    text-align: left;
+    text-align: start;
     cursor: pointer;
   }
   .kapi-ctxmenu__item:hover {
@@ -2930,7 +2952,7 @@
   .kapi-dp__pop {
     position: absolute;
     top: calc(100% + 6px);
-    left: 0;
+    inset-inline-start: 0;
     z-index: var(--kapi-z-dropdown);
     background: var(--kapi-card);
     border: 1px solid var(--kapi-border);
@@ -3076,7 +3098,7 @@
 @keyframes kapi-toast-in {
   from {
     opacity: 0;
-    transform: translateX(24px) scale(0.96);
+    transform: translateX(calc(24px * var(--kapi-inline-sign, 1))) scale(0.96);
   }
   to {
     opacity: 1;
@@ -3086,7 +3108,7 @@
 @keyframes kapi-toast-out {
   to {
     opacity: 0;
-    transform: translateX(24px) scale(0.96);
+    transform: translateX(calc(24px * var(--kapi-inline-sign, 1))) scale(0.96);
   }
 }
 @keyframes kapi-slide-right {

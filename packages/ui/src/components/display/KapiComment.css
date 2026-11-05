@@ -54,10 +54,10 @@
     display: flex;
     flex-direction: column;
     gap: var(--kapi-space-6);
-    padding-left: calc(var(--kapi-space-14) + var(--kapi-space-5));
+    padding-inline-start: calc(var(--kapi-space-14) + var(--kapi-space-5));
   }
   .kapi-comment__replies .kapi-comment__replies {
-    padding-left: 0;
+    padding-inline-start: 0;
   }
 
   .kapi-composer {
@@ -73,7 +73,7 @@
     gap: var(--kapi-space-4);
   }
   .kapi-composer__hint {
-    margin-right: auto;
+    margin-inline-end: auto;
     font-size: var(--kapi-fs-xs);
     color: var(--kapi-muted);
   }

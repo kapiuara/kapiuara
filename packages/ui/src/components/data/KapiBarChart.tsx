@@ -26,6 +26,7 @@ import {
   type KapiBarValueLabels
 } from "./barChartLogic";
 import "./KapiBarChart.css";
+import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 /** Una serie del gráfico: un valor por categoría, en el mismo orden que `categories`. */
 export type KapiBarChartSeries = {
@@ -136,6 +137,7 @@ export function KapiBarChart({
   ref,
   ...rest
 }: KapiBarChartProps) {
+  const formatLocale = useKapiFormatLocale();
   const text = useChartLabels(labels);
   const titleId = useChartTitleId();
   const { current, setView } = useChartView(view, defaultView, onViewChange);
@@ -214,7 +216,7 @@ export function KapiBarChart({
                       return (
                         <KapiTooltip
                           key={s.id}
-                          label={`${s.label} · ${category}: ${withChartUnit(formatDataValue(value), unit)}`}
+                          label={`${s.label} · ${category}: ${withChartUnit(formatDataValue(value, formatLocale), unit)}`}
                           className="kapi-barchart__slot"
                           // El dato va en la COLUMNA y no en la barra, y las custom properties
                           // heredan: agrupado el CSS lo usa como alto de la barra dentro de una

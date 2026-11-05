@@ -27,7 +27,7 @@
   .kapi-bell__badge {
     position: absolute;
     top: var(--kapi-space-1);
-    right: var(--kapi-space-1);
+    inset-inline-end: var(--kapi-space-1);
     min-width: 18px;
     padding: 1px 5px;
     box-sizing: border-box;
@@ -111,7 +111,7 @@
     background: transparent;
     color: inherit;
     font: inherit;
-    text-align: left;
+    text-align: start;
     text-decoration: none;
     cursor: pointer;
   }

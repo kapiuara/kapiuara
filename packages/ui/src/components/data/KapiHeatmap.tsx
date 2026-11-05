@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { KapiTooltip } from "../overlays/KapiTooltip";
-import { useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiFormatLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { formatDataValue } from "../../hooks/numberFormatLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useChartTitleId, useChartView, type KapiChartView } from "./chartFrame";
@@ -95,6 +95,7 @@ export function KapiHeatmap({
   ref,
   ...rest
 }: KapiHeatmapProps) {
+  const formatLocale = useKapiFormatLocale();
   const text = useLabels("heatmap", DEFAULT_HEATMAP_LABELS, labels);
   const titleId = useChartTitleId();
   const { current, setView } = useChartView(view, defaultView, onViewChange);
@@ -160,7 +161,7 @@ export function KapiHeatmap({
                         {v === undefined || !Number.isFinite(v) ? (
                           <span className="kapi-muted">{text.noData}</span>
                         ) : (
-                          formatDataValue(v)
+                          formatDataValue(v, formatLocale)
                         )}
                       </td>
                     );
@@ -189,7 +190,8 @@ export function KapiHeatmap({
                   {columns.map((column, c) => {
                     const v = valueAt(r, c);
                     const step = v === undefined ? 0 : heatStep(v, techo);
-                    const texto = v === undefined || !Number.isFinite(v) ? text.noData : formatDataValue(v);
+                    const texto =
+                      v === undefined || !Number.isFinite(v) ? text.noData : formatDataValue(v, formatLocale);
                     return (
                       <KapiTooltip
                         key={`cell-${column}-${c}`}
@@ -212,7 +214,8 @@ export function KapiHeatmap({
             {heatLegendRanges(techo).map(([desde, hasta], i) => (
               <li key={desde} className="kapi-heatmap__legenditem">
                 <span className="kapi-heatmap__swatch" style={cellVars(i + 1)} />
-                {formatDataValue(Math.round(desde))}–{formatDataValue(Math.round(hasta))}
+                {formatDataValue(Math.round(desde), formatLocale)}–
+                {formatDataValue(Math.round(hasta), formatLocale)}
               </li>
             ))}
           </ul>

@@ -18,7 +18,8 @@ import {
   moveCalendarFocus,
   parseText,
   sameDay,
-  sameMonth
+  sameMonth,
+  weekdayOrder
 } from "./datePickerLogic";
 
 const NOW = new Date(2026, 9, 14, 9, 30);
@@ -278,5 +279,47 @@ describe("chipFieldSize", () => {
   it("nunca 0: `size=0` es inválido y el navegador lo ignora", () => {
     expect(chipFieldSize("")).toBe(1);
     expect(chipFieldSize("   ")).toBe(1);
+  });
+});
+
+describe("primer día de la semana (weekStartsOn)", () => {
+  it("buildDays sin argumento sigue arrancando el lunes", () => {
+    // Octubre 2026 empieza un jueves: tres días de septiembre antes (lun 28, mar 29, mié 30).
+    const cells = buildDays(2026, 9);
+    expect(cells[0]!.date.getDay()).toBe(1);
+    expect(cells.slice(0, 3).map((c) => c.day)).toEqual([28, 29, 30]);
+    expect(cells).toHaveLength(42);
+  });
+
+  it("buildDays con domingo (0) arranca el domingo", () => {
+    const cells = buildDays(2026, 9, 0);
+    expect(cells[0]!.date.getDay()).toBe(0);
+    expect(cells.slice(0, 5).map((c) => c.day)).toEqual([27, 28, 29, 30, 1]);
+    expect(cells[4]!.out).toBe(false);
+    expect(cells).toHaveLength(42);
+  });
+
+  it("buildDays con sábado (6) y un mes que empieza ese día no agrega relleno", () => {
+    // Agosto 2026 empieza un sábado.
+    const cells = buildDays(2026, 7, 6);
+    expect(cells[0]!.day).toBe(1);
+    expect(cells[0]!.out).toBe(false);
+  });
+
+  it("weekdayOrder rota la lista (lunes primero) al día de inicio", () => {
+    expect(weekdayOrder(WEEKDAYS)).toEqual(["L", "M", "X", "J", "V", "S", "D"]);
+    expect(weekdayOrder(WEEKDAYS, 0)).toEqual(["D", "L", "M", "X", "J", "V", "S"]);
+    expect(weekdayOrder(WEEKDAYS, 6)).toEqual(["S", "D", "L", "M", "X", "J", "V"]);
+  });
+
+  it("Home/End van al inicio y fin de la semana según el día de inicio", () => {
+    const thu = new Date(2026, 9, 22); // jueves
+    expect(moveCalendarFocus(thu, { key: "Home" })!.getDate()).toBe(19); // lunes
+    expect(moveCalendarFocus(thu, { key: "End" })!.getDate()).toBe(25); // domingo
+    expect(moveCalendarFocus(thu, { key: "Home" }, 0)!.getDate()).toBe(18); // domingo
+    expect(moveCalendarFocus(thu, { key: "End" }, 0)!.getDate()).toBe(24); // sábado
+    const sun = new Date(2026, 9, 18);
+    expect(moveCalendarFocus(sun, { key: "Home" }, 0)!.getDate()).toBe(18);
+    expect(moveCalendarFocus(sun, { key: "Home" })!.getDate()).toBe(12);
   });
 });

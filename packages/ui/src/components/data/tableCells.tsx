@@ -64,9 +64,10 @@ export const cellClass = <T,>(c: KapiTableColumn<T>, i: number, layout: StickyLa
   );
 };
 
+// Lógicos: en LTR son `left`/`right`; en RTL las fijas "al inicio" quedan a la derecha, donde se dibujan.
 export const stickyInset = (i: number, layout: StickyLayout): CSSProperties => ({
-  left: layout.lefts[i],
-  right: layout.rights[i]
+  insetInlineStart: layout.lefts[i],
+  insetInlineEnd: layout.rights[i]
 });
 
 /** Clase de la celda de acciones: sin sombra propia cuando hay fijas a la derecha pegadas a ella. */

@@ -70,7 +70,7 @@
   .kapi-inputgroup
     > :is(.kapi-input, .kapi-inputbox, .kapisel, .kapi-btn, .kapi-inputgroup__addon)
     + :is(.kapi-input, .kapi-inputbox, .kapisel, .kapi-btn, .kapi-inputgroup__addon) {
-    border-left: 1.5px solid var(--kapi-border);
+    border-inline-start: 1.5px solid var(--kapi-border);
   }
   /* El anillo es del grupo: los segmentos no pintan el suyo al enfocarse o abrirse. */
   .kapi-inputgroup > :is(.kapi-input, .kapi-inputbox, .kapisel):is(:focus, :focus-within, .kapisel--open) {

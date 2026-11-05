@@ -1,3 +1,4 @@
+import type { KapiWeekday } from "../locale/localeLogic";
 import {
   useId,
   useRef,
@@ -82,6 +83,11 @@ export type KapiDatePickerProps = {
   ref?: Ref<HTMLInputElement>;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
   onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  /**
+   * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
+   * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
+   */
+  weekStartsOn?: KapiWeekday | undefined;
 };
 
 const DEFAULT_PLACEHOLDER: Record<KapiDatePickerMode, string> = {
@@ -121,7 +127,8 @@ export const KapiDatePicker = ({
   invalid,
   required,
   ref,
-  onBlur: onBlurProp
+  onBlur: onBlurProp,
+  weekStartsOn
 }: KapiDatePickerProps) => {
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
   const locale = useKapiLocale();
@@ -281,7 +288,7 @@ export const KapiDatePicker = ({
                   aria-label={tx.prevMonth}
                   onClick={() => shiftMonth(-1)}
                 >
-                  <ChevronLeft size={15} strokeWidth={2.2} />
+                  <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
                 </button>
                 <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
                 <button
@@ -290,10 +297,11 @@ export const KapiDatePicker = ({
                   aria-label={tx.nextMonth}
                   onClick={() => shiftMonth(1)}
                 >
-                  <ChevronRight size={15} strokeWidth={2.2} />
+                  <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
                 </button>
               </div>
               <KapiCalendarGrid
+                weekStartsOn={weekStartsOn}
                 view={view}
                 onViewChange={setView}
                 labels={tx}

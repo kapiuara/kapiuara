@@ -12,6 +12,7 @@ import {
   type ScrollEdges,
   type ScrollMetrics
 } from "./scrollEdgesLogic";
+import { directionOf } from "./directionLogic";
 
 export type UseScrollEdgesOptions = {
   /** Eje que scrollea. Default `"x"`. */
@@ -35,9 +36,13 @@ export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
   update: () => void;
 };
 
+/** `scrollLeft` como distancia desde el inicio: en RTL es 0 al inicio y negativo hacia el fin (spec). */
+const inlinePosition = (el: HTMLElement): number =>
+  directionOf(el) === "rtl" ? -el.scrollLeft : el.scrollLeft;
+
 const metricsOf = (el: HTMLElement, axis: KapiScrollAxis): ScrollMetrics =>
   axis === "x"
-    ? { position: el.scrollLeft, clientSize: el.clientWidth, scrollSize: el.scrollWidth }
+    ? { position: inlinePosition(el), clientSize: el.clientWidth, scrollSize: el.scrollWidth }
     : { position: el.scrollTop, clientSize: el.clientHeight, scrollSize: el.scrollHeight };
 
 const NONE: ScrollEdges = { start: false, end: false };
@@ -46,7 +51,7 @@ const NONE: ScrollEdges = { start: false, end: false };
  * Detecta qué bordes de un scroller tienen más contenido (para el fade de `KapiScrollArea`) y
  * ofrece paginar y revelar un ítem. Recalcula con scroll/resize vía `onViewportChange` (uno por
  * frame) y con cambios de tamaño del contenedor y de sus hijos vía `ResizeObserver`; la primera
- * medición es sincrónica en el layout effect. Sólo LTR.
+ * medición es sincrónica en el layout effect. En RTL la posición se lee desde el inicio (derecha).
  */
 export function useScrollEdges<E extends HTMLElement = HTMLElement>({
   axis = "x",
@@ -111,9 +116,10 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
   const scrollTo = useCallback((el: HTMLElement, position: number, instant: boolean) => {
     const a = cfg.current.axis;
     const behavior: ScrollBehavior = instant || prefersReducedMotion(el) ? "auto" : "smooth";
-    const opts: ScrollToOptions = a === "x" ? { left: position, behavior } : { top: position, behavior };
+    const left = directionOf(el) === "rtl" ? -position : position;
+    const opts: ScrollToOptions = a === "x" ? { left, behavior } : { top: position, behavior };
     if (typeof el.scrollTo === "function") el.scrollTo(opts);
-    else if (a === "x") el.scrollLeft = position;
+    else if (a === "x") el.scrollLeft = left;
     else el.scrollTop = position;
   }, []);
 
@@ -137,11 +143,15 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
       const border = a === "x" ? el.clientLeft : el.clientTop;
       const origin = (a === "x" ? box.left : box.top) + border;
       const m = metricsOf(el, a);
+      // En RTL el inicio es el borde derecho del área visible: las distancias se miden desde ahí.
+      const rtlEnd = a === "x" && directionOf(el) === "rtl" ? origin + el.clientWidth : null;
       const target = revealTarget(
         m,
-        a === "x"
-          ? { start: rect.left - origin, end: rect.right - origin }
-          : { start: rect.top - origin, end: rect.bottom - origin },
+        rtlEnd !== null
+          ? { start: rtlEnd - rect.right, end: rtlEnd - rect.left }
+          : a === "x"
+            ? { start: rect.left - origin, end: rect.right - origin }
+            : { start: rect.top - origin, end: rect.bottom - origin },
         padding
       );
       if (Math.abs(target - m.position) < 0.5) return;

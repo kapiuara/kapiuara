@@ -70,15 +70,15 @@
     font-weight: 500;
   }
   .kapi-facets__count {
-    margin-left: auto;
-    padding-left: var(--kapi-space-6);
+    margin-inline-start: auto;
+    padding-inline-start: var(--kapi-space-6);
     color: var(--kapi-muted);
     font-size: var(--kapi-fs-xs);
     font-variant-numeric: tabular-nums;
   }
   .kapi-facets__clear {
     flex: none;
-    margin-left: auto;
+    margin-inline-start: auto;
     padding: var(--kapi-space-1) var(--kapi-space-4);
     border: 0;
     border-radius: var(--kapi-radius-sm);

@@ -9,6 +9,7 @@ import {
 } from "../components/overlays/popoverLogic";
 import { onViewportChange } from "./rafThrottle";
 import { placementViewport } from "./viewportInsetLogic";
+import { directionOf } from "./directionLogic";
 
 export type UsePlacementOptions = KapiPlacePopoverOptions & {
   /** Sólo se posiciona (y escucha scroll/resize) mientras está abierto. */
@@ -46,7 +47,8 @@ const widthKey = (w: KapiPlacePopoverOptions["width"]) =>
  * Posiciona un elemento flotante con el motor `placePopover`: mide el ancla y el flotante (o usa
  * `estimate`), se reubica con scroll/resize (`onViewportChange`, uno por frame) y con cambios de
  * tamaño (`ResizeObserver`). La primera medición es sincrónica en el layout effect; una guarda de
- * igualdad evita re-renders en loop; mientras no hay medida, `style` lo deja oculto.
+ * igualdad evita re-renders en loop; mientras no hay medida, `style` lo deja oculto. Sin `dir`, toma
+ * la dirección del `dir` más cercano al ancla (o al flotante): en RTL, `align: "start"` queda a la derecha.
  */
 export function usePlacement({
   open,
@@ -76,7 +78,9 @@ export function usePlacement({
       measured && (measured.width > 0 || measured.height > 0 || !est)
         ? measured
         : (est ?? { width: 0, height: 0 });
-    const next = placePopover(target, size, placementViewport(), opts);
+    // Sin `dir` explícito, el del ancla en el DOM (o el del flotante): en RTL inicio/fin se espejan.
+    const dir = opts.dir ?? directionOf(typeof a === "function" ? el : a.current);
+    const next = placePopover(target, size, placementViewport(), { ...opts, dir });
     setPlacement((prev) => (samePlacement(prev, next) ? prev : next));
   }, []);
 

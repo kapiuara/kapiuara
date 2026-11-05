@@ -15,7 +15,7 @@ import { useAsyncTasks } from "../../hooks/useAsyncTasks";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { KapiBulkBar } from "../feedback/KapiBulkBar";
 import { KapiPaginationFooter } from "./KapiPaginationFooter";
-import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiFormatLocale, useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiMenuButton } from "../overlays/KapiMenuButton";
 import {
@@ -205,6 +205,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
   const locale = useKapiLocale();
+  const formatLocale = useKapiFormatLocale();
 
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
   const [rowMenuState, setRowMenuState] = useState<{
@@ -523,7 +524,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const skeletonRows = Array.from({ length: loadingRows }, (_, row) => (
     <tr key={`sk-${row}`} className="kapi-table-skrow" aria-hidden>
       {selectable && (
-        <td className="is-sticky kapi-cbcol" style={{ left: 0 }}>
+        <td className="is-sticky kapi-cbcol" style={{ insetInlineStart: 0 }}>
           <KapiSkeleton width={16} height={16} radius={5} />
         </td>
       )}
@@ -632,6 +633,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
           notice={datasetNotice}
           shown={allIds.length}
           clearLabel={text.datasetClear}
+          labels={text}
+          locale={formatLocale}
         />
       )}
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
@@ -655,7 +658,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               {selectable && (
                 <th
                   className={`is-sticky kapi-cbcol${hasPresets ? " kapi-cbcol--presets" : ""}`}
-                  style={{ left: 0 }}
+                  style={{ insetInlineStart: 0 }}
                 >
                   <label className="kapi-check kapi-check--block">
                     <input

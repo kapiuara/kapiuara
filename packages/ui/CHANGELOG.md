@@ -2,6 +2,32 @@
 
 ## No publicado
 
+### Idiomas, primer día de la semana y RTL
+
+- Agregado: `KapiLocaleProvider` acepta `weekStartsOn` (0 = domingo … 6 = sábado) y `dir` (`"ltr"`/`"rtl"`).
+  Hooks nuevos: `useKapiFormatLocale()` (locale listo para `Intl`; `"es"` sin provider o con uno inválido),
+  `useKapiWeekStart(prop)` y `useKapiDir()`. Helpers nuevos: `resolveFormatLocale`, `weekStartForLocale`,
+  `directionOf`, `logicalArrowKey`; constantes `DEFAULT_KAPI_LOCALE` y `DEFAULT_WEEK_START`.
+- Agregado: prop `weekStartsOn` en `KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker` y `KapiEventCalendar`
+  (gana sobre el provider). Encabezados, filas y Home/End siguen el día de inicio.
+- Cambiado: con un `locale` en el provider, la semana arranca en el día que dice ese locale (`en`/`en-US` →
+  domingo). Sin provider, sin locale o con `es`/`es-AR`, sigue en lunes. Para fijar el lunes con otro locale:
+  `weekStartsOn={1}`.
+- Cambiado: los contadores de `KapiTabs`/`KapiSegmented`, los valores de los gráficos y del mapa de calor, y los
+  números del aviso de dataset de `KapiTable` usan el locale del provider (antes siempre `"es"`). `KapiEventCalendar`
+  toma los nombres de meses y días del locale del provider.
+- Agregado: RTL. Con `dir="rtl"` en la raíz `.kapi` (o vía el provider en `KapiShell`) el CSS se espeja (propiedades
+  lógicas; en LTR valen lo mismo), las flechas horizontales se invierten en Tabs, Segmented, FilterChips, Tree,
+  Rating, submenús, calendarios y resize de columnas; `usePlacement` toma la dirección del ancla; las fijas de
+  `KapiTable` se clavan al inicio/fin lógico y `.kapi-flip-rtl` espeja los íconos con sentido.
+- Agregado: `KapiOffcanvas` acepta `side="start" | "end"` (siguen la dirección). Tipo `KapiOffcanvasSide`.
+- Agregado: textos que antes no se podían pisar desde el provider: `table.datasetHint`/`datasetHintOne`/
+  `datasetAction`/`datasetSelected`/`datasetSelectedOne`, `bulkBar.selectedOne`/`selectedMany`,
+  `unsavedBar.changes`/`changesOne`/`changesMany`, y las claves nuevas `avatarGroup` (`overflow`, con `labels`
+  en `KapiAvatarGroup`) y `loading` (`message` de `KapiLoading`). Los defaults en castellano no cambian; las
+  funciones `countLabel`/`hintLabel`… siguen ganando.
+- Interno: las celdas fijas de `KapiTable` usan `insetInlineStart`/`insetInlineEnd` en vez de `left`/`right`.
+
 ### Virtualización de alto variable, también en Select y Tree
 
 - Agregado: `KapiTable` acepta `rowHeight="auto"` con `virtual`: cada fila se mide al dibujarse (alto variable),

@@ -253,7 +253,7 @@ export function KapiPageHeader({
             onClick={reabrir.expand}
             aria-label={reabrir.label}
           >
-            <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
+            <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
         <div className="kapi-pageheader__main">

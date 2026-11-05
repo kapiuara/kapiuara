@@ -156,7 +156,7 @@ export const KapiCollapsiblePanel = ({
               onClick={toggle}
               aria-label={collapseLabel}
             >
-              <FoldIcon size={15} strokeWidth={2} />
+              <FoldIcon className="kapi-flip-rtl" size={15} strokeWidth={2} />
             </button>
           </div>
           <div className="kapi-cpanel__body">{children}</div>

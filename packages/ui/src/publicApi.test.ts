@@ -146,7 +146,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (29)
+  // Hooks (32)
   "useDragScroll",
   "useGlobalRightClick",
   "useGrowOrigin",
@@ -176,8 +176,11 @@ const PUBLIC_RUNTIME_API = [
   "useSlidingIndicator",
   "useUnsavedGuard",
   "useWheelZoom",
+  "useKapiDir",
+  "useKapiFormatLocale",
+  "useKapiWeekStart",
 
-  // Textos y valores por defecto (62)
+  // Textos y valores por defecto (66)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -240,6 +243,10 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_UNSAVED_BAR_LABELS",
   "DEFAULT_UNSAVED_GUARD_LABELS",
   "DEFAULT_WIZARD_LABELS",
+  "DEFAULT_AVATAR_GROUP_LABELS",
+  "DEFAULT_LOADING_LABELS",
+  "DEFAULT_KAPI_LOCALE",
+  "DEFAULT_WEEK_START",
 
   // Constantes (18)
   "CHECKLIST_SEARCH_THRESHOLD",
@@ -269,7 +276,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (213)
+  // Helpers y lógica pura (217)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -482,7 +489,11 @@ const PUBLIC_RUNTIME_API = [
   "typingText",
   "unsavedGuardHandler",
   "visibleColumnsOf",
-  "withLabels"
+  "withLabels",
+  "directionOf",
+  "logicalArrowKey",
+  "resolveFormatLocale",
+  "weekStartForLocale"
 ];
 
 describe("superficie pública", () => {
@@ -540,7 +551,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (415)
+  // Tipos y componentes con prefijo Kapi (420)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -956,6 +967,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiWizardOrientation",
   "KapiWizardProps",
   "KapiWizardStep",
+  "KapiAvatarGroupLabels",
+  "KapiDir",
+  "KapiLoadingLabels",
+  "KapiOffcanvasSide",
+  "KapiWeekday",
 
   // Opciones y resultados de hooks, que siguen el nombre del hook (14)
   "UseDragScrollOptions",
