@@ -1,0 +1,183 @@
+/* Selección de KapiTable: estado controlado o interno, tramos con Shift, condiciones con nombre del
+   checkbox de la cabecera y el aviso para extender la selección al dataset completo. */
+import { useMemo } from "react";
+import { Loader2 } from "lucide-react";
+import { useControllableState } from "../../hooks/useControllableState";
+import { formatCount } from "../../hooks/numberFormatLogic";
+import { useRangeSelect } from "../../hooks/useRangeSelect";
+import type { KapiMenuItem } from "../overlays/KapiContextMenu";
+import {
+  datasetActionLabel,
+  datasetHintLabel,
+  datasetNoticeState,
+  datasetSelectedLabel
+} from "./datasetSelectionLogic";
+import { selectOnlyWithin, selectionState } from "./tableLogic";
+import type { KapiTableDataset, KapiTableKeyField, KapiTableSelectionPreset } from "./tableTypes";
+
+/** Lista vacía estable para el default de la selección. */
+const NO_IDS: ReadonlyArray<never> = [];
+
+type TableSelectionInput<T, K extends KapiTableKeyField<T>> = {
+  /** Filas que la tabla muestra (ya filtradas y ordenadas). */
+  rows: ReadonlyArray<T>;
+  keyField: K;
+  selectable: boolean;
+  selectedIds: ReadonlyArray<T[K]> | undefined;
+  onSelectedIdsChange: ((ids: Array<T[K]>) => void) | undefined;
+  isRowSelectable: ((row: T) => boolean) | undefined;
+  selectionPresets: ReadonlyArray<KapiTableSelectionPreset<T>> | undefined;
+  rangeSelect: boolean;
+  dataset: KapiTableDataset | undefined;
+  /** Texto para lectores mientras una condición resuelve (`labels.loading`). */
+  loadingLabel: string;
+  locale: string | undefined;
+};
+
+export const useTableSelection = <T, K extends KapiTableKeyField<T>>({
+  rows,
+  keyField,
+  selectable,
+  selectedIds,
+  onSelectedIdsChange,
+  isRowSelectable,
+  selectionPresets,
+  rangeSelect,
+  dataset,
+  loadingLabel,
+  locale
+}: TableSelectionInput<T, K>) => {
+  type Id = T[K];
+  /* ---- selección: controlada si llega `selectedIds`, interna si no ---- */
+  const [selectedArray, setSelectedArray] = useControllableState<ReadonlyArray<Id>>(
+    selectedIds,
+    NO_IDS,
+    onSelectedIdsChange && ((ids) => onSelectedIdsChange([...ids]))
+  );
+  const sel = useMemo<ReadonlySet<Id>>(() => new Set(selectedArray), [selectedArray]);
+  const commitSelection = (next: Set<Id>) => setSelectedArray([...next]);
+
+  const clearSelection = () => commitSelection(new Set());
+  const selectedList = [...sel];
+
+  /* Ancla del rango: última fila alternada sin Shift. */
+  const rowRange = useRangeSelect<Id>();
+  const hasPresets = selectable && selectionPresets !== undefined && selectionPresets.length > 0;
+  /* ids seleccionables: "seleccionar todo" sólo afecta a estas filas */
+  const selectableRows = useMemo(
+    () => rows.filter((r) => (isRowSelectable ? isRowSelectable(r) : true)),
+    [rows, isRowSelectable]
+  );
+  const allIds = useMemo(() => selectableRows.map((r) => r[keyField]), [selectableRows, keyField]);
+  /* Ids que cumple cada condición, memoizados aparte de los ítems del menú: el barrido de filas no
+     depende de la selección, y acá dentro se recalcularía en cada clic de fila (filas × condiciones). */
+  const presetMatches = useMemo(
+    () =>
+      hasPresets && selectionPresets
+        ? selectionPresets.map((preset) => ({
+            preset,
+            /* Sólo las condiciones locales barren filas; en una remota el número y el clic son del consumidor. */
+            matching:
+              preset.match !== undefined ? selectableRows.filter(preset.match).map((r) => r[keyField]) : []
+          }))
+        : [],
+    [hasPresets, selectionPresets, selectableRows, keyField]
+  );
+  /* `pending` se ve en el slot `icon` del ítem (un Loader2 con `kapi-table-spin`, el mismo giro de la
+     tabla, ya exento del gate de movimiento) en vez de sumar una prop al menú; el texto sólo para
+     lectores sale de `labels.loading`. El ítem queda `disabled`: eso lo anuncia `aria-disabled`. */
+  const presetItems: KapiMenuItem[] = presetMatches.map(({ preset, matching }) => {
+    const count = preset.onSelect !== undefined ? preset.count : matching.length;
+    const pending = preset.pending === true;
+    const icon = pending ? (
+      <>
+        <Loader2 size={14} strokeWidth={2.2} className="kapi-table-spin" aria-hidden />
+        <span className="kapi-sr-only">{loadingLabel}</span>
+      </>
+    ) : (
+      preset.icon
+    );
+    return {
+      /* Pendiente va SIN contador: el único momento en que `pending` se puede ver es con el menú
+         abierto y el número todavía en camino, así que mostrar un `(N)` ahí sería mostrar un número
+         que no es. Clickear un ítem cierra el menú, así que el estado «resolviendo tras el clic» no
+         se ve nunca: medido, el ítem ya no está en el DOM. */
+      label: pending ? preset.label : `${preset.label} (${formatCount(count, locale)})`,
+      ...(icon !== undefined && { icon }),
+      disabled: pending || count === 0,
+      onClick: preset.onSelect ?? (() => commitSelection(selectOnlyWithin(sel, allIds, matching)))
+    };
+  });
+  const headerState = selectionState(allIds, sel);
+  const datasetNotice =
+    dataset !== undefined && selectable
+      ? datasetNoticeState({
+          headerState,
+          shown: allIds.length,
+          total: dataset.total,
+          selected: dataset.selected === true
+        })
+      : "none";
+
+  /** Alterna una fila; con Shift y un ancla válida aplica el mismo estado a todo el tramo. */
+  const activateRow = (id: Id, shift: boolean) => {
+    commitSelection(rowRange.toggle({ selected: sel, ids: allIds, target: id, shift: rangeSelect && shift }));
+  };
+
+  return {
+    sel,
+    commitSelection,
+    clearSelection,
+    selectedList,
+    allIds,
+    hasPresets,
+    presetItems,
+    headerState,
+    datasetNotice,
+    activateRow
+  };
+};
+
+/**
+ * Aviso para extender la selección al dataset completo (modelo Gmail) o deshacerlo.
+ *
+ * La región viva se monta junto con la tabla y no con el aviso, y es a propósito: un lector de pantalla
+ * sólo anuncia lo que CAMBIA dentro de una región que ya existía, así que una `role="status"` que aparece
+ * al mismo tiempo que su texto se queda muda. Vacía no tiene clase ni contenido, así que no ocupa nada.
+ * Es el mismo patrón del contador del filtro y de `KapiBulkBar`.
+ */
+export function TableDatasetNotice({
+  dataset,
+  notice,
+  shown,
+  clearLabel
+}: {
+  dataset: KapiTableDataset;
+  notice: ReturnType<typeof datasetNoticeState>;
+  /** Filas seleccionables que la tabla tiene. */
+  shown: number;
+  clearLabel: string;
+}) {
+  return (
+    <div className={notice === "none" ? undefined : "kapi-table__dataset"} role="status">
+      {notice === "offer" && (
+        <>
+          <span>{(dataset.hintLabel ?? datasetHintLabel)(shown, dataset.total)}</span>
+          <button type="button" className="kapi-link" onClick={dataset.onSelect}>
+            {(dataset.actionLabel ?? datasetActionLabel)(dataset.total)}
+          </button>
+        </>
+      )}
+      {notice === "selected" && (
+        <>
+          <span>{(dataset.selectedLabel ?? datasetSelectedLabel)(dataset.total)}</span>
+          {dataset.onClear && (
+            <button type="button" className="kapi-link" onClick={dataset.onClear}>
+              {clearLabel}
+            </button>
+          )}
+        </>
+      )}
+    </div>
+  );
+}

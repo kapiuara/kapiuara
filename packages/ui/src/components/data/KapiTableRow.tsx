@@ -5,7 +5,7 @@ import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { actColClass, bodyCell, type StickyLayout } from "./tableCells";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumnWidths } from "./tableLogic";
-import type { KapiTableColumn } from "./KapiTable";
+import type { KapiTableColumn } from "./tableTypes";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
 

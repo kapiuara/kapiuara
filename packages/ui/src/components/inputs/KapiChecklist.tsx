@@ -23,6 +23,7 @@ import {
   type KapiChecklistItem
 } from "./checklistLogic";
 import "./KapiChecklist.css";
+import { useControllableState } from "../../hooks/useControllableState";
 
 export type { KapiChecklistItem } from "./checklistLogic";
 
@@ -136,13 +137,7 @@ export function KapiChecklist<Id extends string = string>({
     onChange?.(ordered);
   };
 
-  const queryControlled = queryProp !== undefined;
-  const [innerQuery, setInnerQuery] = useState(defaultQuery ?? "");
-  const query = queryControlled ? queryProp : innerQuery;
-  const changeQuery = (next: string) => {
-    if (!queryControlled) setInnerQuery(next);
-    onQueryChange?.(next);
-  };
+  const [query, changeQuery] = useControllableState<string>(queryProp, defaultQuery ?? "", onQueryChange);
 
   const showSearch = searchable ?? items.length > CHECKLIST_SEARCH_THRESHOLD;
   const visible = useMemo(() => filterChecklistItems(items, query), [items, query]);

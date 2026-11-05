@@ -350,7 +350,7 @@ describe("una sola clase, un solo dueño de su base", () => {
     // declararla en otro archivo, se rompen los tres de golpe y en silencio.
     const consumers = [
       "src/components/overlays/KapiDropdown.tsx",
-      "src/components/data/KapiTable.tsx",
+      "src/components/data/KapiTableToolbar.tsx",
       "demo/views/screens/PersonasListView.tsx"
     ];
     for (const consumer of consumers) {
