@@ -121,6 +121,14 @@
   ya salió de ella (antes cerraba el modal y la capa juntos). El foco vuelve al disparador como antes.
 - Corregido: con el panel «Columnas» de `KapiTable` cerrado, Escape con el foco en el botón «Columnas» ya no se
   pierde: dentro de un modal lo cierra.
+- Corregido: Escape con el foco dentro de un menú o panel abierto (`KapiContextMenu`, `KapiAccountMenu`,
+  `KapiMenuButton`, el panel «Columnas» de `KapiTable`, `KapiPopover`, `KapiNotificationBell`, `KapiFab`,
+  `KapiShapeSheet` y el popover interactivo de `KapiAnnotation`) cierra solo esa capa y no llega a los `onKeyDown`
+  de la app que la envuelven, como antes: un panel de la app que cierra con Escape no se cierra junto con el menú.
+  Un submenú sigue volviendo al ítem padre con Escape.
+- Corregido: `KapiTextarea autosize` con un valor de varias líneas dentro de un `KapiModal` ya no queda recortado al
+  abrir: se medía antes de `showModal()` (sin ancho) y la primera notificación del `ResizeObserver` se ignoraba;
+  ahora mide si el ancho difiere del de la medida al montar.
 - Corregido: `KapiFab`, `KapiOffcanvas` (`side="start" | "end"`) y `KapiTooltip` toman la dirección del `dir`
   declarado en el DOM antes que la del `KapiLocaleProvider`, como el CSS y el teclado: con `KapiShell dir="ltr"`
   dentro de un provider `dir="rtl"` ya no se dibujan espejados. Sin `dir` en el DOM manda el provider, también
@@ -132,9 +140,8 @@
   `onOpenChange(open)`, disparador solo ícono (`label` omitido: botón cuadrado con `icon` y `aria-label`, que el
   tipo exige) y `chevron` (por defecto visible con texto y oculto solo con ícono). `label` pasa a ser opcional;
   `label={null}` sigue dibujando el botón de antes (ícono y chevron, no cuadrado).
-- Corregido: Escape y el clic afuera de `KapiMenuButton` van por la pila compartida de capas (`useDismiss`): Escape
-  ya no corta la propagación (`stopPropagation`), se consume con `preventDefault`; dentro de un modal cierra solo
-  el menú y el siguiente cierra el modal.
+- Corregido: Escape y el clic afuera de `KapiMenuButton` van por la pila compartida de capas (`useDismiss`): dentro
+  de un modal Escape cierra solo el menú y el siguiente cierra el modal.
 - Agregado: `KapiRailAccount`, el disparador de la cuenta en el `footer` de `KapiRail` (avatar con iniciales +
   «Cuenta», `aria-haspopup`/`aria-expanded` con `open`; en un rail `compact` el texto va a `aria-label` y a un
   tooltip). Reemplaza al botón armado a mano con las clases internas `kapi-rail__item--account` /

@@ -175,7 +175,7 @@ export function KapiNotificationBell<Id extends string = string>({
     if (open && root) focusFirstIn(panelRef.current);
   }, [open, root]);
 
-  useDismiss(open, {
+  const onLayerKeyDown = useDismiss(open, {
     zones: [panelRef, triggerRef],
     onDismiss: (reason) => {
       setOpen(false);
@@ -199,7 +199,7 @@ export function KapiNotificationBell<Id extends string = string>({
 
   const onPanelKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
     const intent = menuKeyIntent(e.key);
-    if (intent.kind !== "move") return;
+    if (intent.kind !== "move") return onLayerKeyDown(e);
     const list = itemEls();
     if (list.length === 0) return;
     e.preventDefault();
@@ -242,6 +242,10 @@ export function KapiNotificationBell<Id extends string = string>({
         aria-expanded={open}
         aria-controls={open ? panelId : undefined}
         onClick={onTriggerClick}
+        onKeyDown={(e) => {
+          rest.onKeyDown?.(e);
+          onLayerKeyDown(e);
+        }}
       >
         <Bell size={20} strokeWidth={1.8} aria-hidden="true" />
         {badge && (

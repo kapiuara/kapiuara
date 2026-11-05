@@ -196,8 +196,8 @@ export function KapiAccountMenu({
   }, [open]);
 
   // Escape por la pila compartida (con el foco adentro o afuera del menú: dentro de un modal cierra solo
-  // el menú); el clic afuera es del backdrop.
-  useDismiss(open, { zones: [menuRef], outside: false, onDismiss: closeAndReturn });
+  // el menú; con el foco adentro no llega a los ancestros de la app); el clic afuera es del backdrop.
+  const onLayerKeyDown = useDismiss(open, { zones: [menuRef], outside: false, onDismiss: closeAndReturn });
 
   if (!present) return null;
 
@@ -228,6 +228,8 @@ export function KapiAccountMenu({
       // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
       returnFocus();
       onClose();
+    } else {
+      onLayerKeyDown(e);
     }
   };
 

@@ -95,11 +95,16 @@ export const KapiTextarea = ({
     [ref]
   );
 
+  /* Ancho de contenido de la última medida (el mismo que da `contentRect.width`): la primera
+     notificación del ResizeObserver lo compara para no medir dos veces al montar. Montado oculto (`display:none`, p. ej. un KapiModal antes de
+     `showModal()`) queda en 0, así la primera notificación con ancho real mide. */
+  const measuredWidth = useRef<number | null>(null);
   const resize = useCallback(() => {
     const el = innerRef.current;
     if (!el || !autosize) return;
     const cs = computedStyleOf(el);
     const px = (v: string) => parseFloat(v) || 0;
+    measuredWidth.current = Math.max(0, el.clientWidth - px(cs.paddingLeft) - px(cs.paddingRight));
     const lineHeight = px(cs.lineHeight) || px(cs.fontSize) * 1.5;
     const borders = px(cs.borderTopWidth) + px(cs.borderBottomWidth);
     const chrome = px(cs.paddingTop) + px(cs.paddingBottom) + borders;
@@ -126,7 +131,8 @@ export const KapiTextarea = ({
     const el = innerRef.current;
     if (!el || !autosize || typeof ResizeObserver === "undefined") return undefined;
     /* El ancho cambia el reflujo del texto; el alto lo pone el propio autosize, así que se ignora.
-       La primera notificación solo registra el ancho: el montaje ya midió. */
+       La primera notificación mide solo si el ancho difiere del de la medida al montar (menos de 1px
+       no cuenta: `clientWidth` viene redondeado); las siguientes, si cambia el ancho. */
     let lastWidth: number | null = null;
     const run = rafThrottle(() => resizeRef.current());
     const ro = new ResizeObserver((entries) => {
@@ -134,7 +140,9 @@ export const KapiTextarea = ({
       if (width === undefined || width === lastWidth) return;
       const first = lastWidth === null;
       lastWidth = width;
-      if (!first) run();
+      const mounted = measuredWidth.current;
+      if (first && mounted !== null && Math.abs(width - mounted) < 1) return;
+      run();
     });
     ro.observe(el);
     return () => {

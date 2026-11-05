@@ -111,8 +111,9 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
     if (returnFocus) returnColumnsFocus();
   };
   // Escape por la pila compartida, solo con el panel abierto: dentro de un modal cierra solo el panel
-  // (con el foco donde esté). El clic afuera es del backdrop, que además se traga el clic.
-  useDismiss(toggleOpen, {
+  // (con el foco donde esté; con el foco en el panel o el botón no llega a los ancestros de la app). El
+  // clic afuera es del backdrop, que además se traga el clic.
+  const onColumnsKeyDown = useDismiss(toggleOpen, {
     zones: [columnsWrapRef],
     outside: false,
     onDismiss: () => closeColumnsPanel(true)
@@ -203,7 +204,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
         </button>
       )}
       {columnMenu && (
-        <div ref={columnsWrapRef} className="kapi-dropdown">
+        <div ref={columnsWrapRef} className="kapi-dropdown" onKeyDown={onColumnsKeyDown}>
           <button
             ref={columnsButtonRef}
             type="button"
