@@ -5,8 +5,9 @@
 ### Menús, cuenta en el rail, alertas y select: piezas que faltaban
 
 - Agregado: `KapiMenuButton` suma `size` (la escala de `KapiButton`), `disabled`, estado `open` / `defaultOpen` /
-  `onOpenChange(open)`, disparador solo ícono (sin `label`: botón cuadrado con `icon` y `aria-label`, que el tipo
-  exige) y `chevron` (por defecto visible con texto y oculto solo con ícono). `label` pasa a ser opcional.
+  `onOpenChange(open)`, disparador solo ícono (`label` omitido: botón cuadrado con `icon` y `aria-label`, que el
+  tipo exige) y `chevron` (por defecto visible con texto y oculto solo con ícono). `label` pasa a ser opcional;
+  `label={null}` sigue dibujando el botón de antes (ícono y chevron, no cuadrado).
 - Corregido: Escape y el clic afuera de `KapiMenuButton` van por la pila compartida de capas (`useDismiss`): Escape
   ya no corta la propagación (`stopPropagation`), se consume con `preventDefault`; dentro de un modal cierra solo
   el menú y el siguiente cierra el modal.
@@ -61,6 +62,8 @@ El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el 
   suma `disabled` (entero y por chip). El teclado saltea los deshabilitados con `nextEnabledIndex`, y si la opción
   activa está deshabilitada el tab stop pasa a la primera elegible. `nextTabId`, `nextChipIndex` y `activeChipIndex`
   aceptan un predicado `isDisabled` opcional (sin él, el resultado de siempre).
+- Corregido: si el `value` de `KapiTabs` no coincide con ninguna pestaña, la primera habilitada queda alcanzable con
+  Tab (antes ninguna lo estaba).
 - Arreglado: el contexto de `KapiField` ya no se recrea cuando `label` es un nodo nuevo en cada render.
 
 ### Renombres: color y forma en botones, ítems de menú y acciones de tabla
