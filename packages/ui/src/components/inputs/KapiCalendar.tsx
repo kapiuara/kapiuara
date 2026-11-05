@@ -5,6 +5,7 @@ import { localizedCalendarLabels, monthTitle, sameDay, type KapiCalendarLabels }
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses } from "../rootProps";
+import "./KapiDatePicker.css";
 
 type OwnProps = {
   /** Día elegido (controlado). `null` = sin elegir. */

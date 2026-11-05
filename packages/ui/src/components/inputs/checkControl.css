@@ -1,0 +1,28 @@
+/* Estados del checkbox de KapiCheckbox/KapiRadio que no están en la base (styles/kapi.css).
+   Vivían en KapiTable.css porque la tabla fue la primera en usarlos (selección parcial, fila no
+   seleccionable); con CSS por componente, un checkbox suelto no los recibía. */
+
+/* Checkbox indeterminado (selección parcial) */
+.kapi-check input[type="checkbox"]:indeterminate {
+  background: var(--kapi-primary);
+  border-color: var(--kapi-primary);
+}
+.kapi-check input[type="checkbox"]:indeterminate::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 2px;
+  margin-top: -1px;
+  border: none;
+  border-radius: 2px;
+  background: var(--kapi-primary-fg);
+  transform: none;
+}
+
+/* Checkbox deshabilitado (fila no seleccionable) */
+.kapi-check input[type="checkbox"]:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}

@@ -24,6 +24,7 @@
     "src",
     "demo",
     "vite.config.ts",
+    "vite.css.config.ts",
     "vite.demo.config.ts",
     "vitest.config.ts",
     "vitest.setup.ts",

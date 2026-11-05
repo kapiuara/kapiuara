@@ -68,10 +68,7 @@ describe("cobertura del CHANGELOG", () => {
     const sinDocumentar = componentesPublicos().filter(
       (nombre) => !exentos.has(nombre) && !changelog.includes(nombre)
     );
-    expect(
-      sinDocumentar,
-      "agregá su entrada al CHANGELOG en el mismo commit que lo exporta"
-    ).toEqual([]);
+    expect(sinDocumentar, "agregá su entrada al CHANGELOG en el mismo commit que lo exporta").toEqual([]);
   });
 
   it("la lista de exentos no se usa para saltear un componente que sí existe hoy", () => {

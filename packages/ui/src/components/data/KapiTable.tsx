@@ -84,6 +84,7 @@ import type {
 } from "./tableTypes";
 import { useControllableState } from "../../hooks/useControllableState";
 import { TableRow, type RowHandlers } from "./KapiTableRow";
+import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
 
