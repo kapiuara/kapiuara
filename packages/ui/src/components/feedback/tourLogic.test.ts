@@ -4,7 +4,6 @@ import {
   hasSeenTour,
   highlightBox,
   markTourSeen,
-  popoverPosition,
   TOUR_STORAGE_KEY,
   tourStorageKey,
   type Rect,
@@ -41,29 +40,6 @@ describe("highlightBox", () => {
       width: 112,
       height: 42
     });
-  });
-});
-
-describe("popoverPosition", () => {
-  const vp = { width: 1000, height: 700 };
-  it("va debajo del elemento", () => {
-    const p = popoverPosition(rect({ top: 100, bottom: 140, left: 200 }), vp);
-    expect(p).toEqual({ top: 152, left: 200, width: 300 });
-  });
-  it("va arriba si abajo no entra", () => {
-    const p = popoverPosition(rect({ top: 600, bottom: 640, left: 200 }), vp);
-    expect(p.top).toBe(600 - 180 - 12);
-  });
-  it("clampa a la derecha", () => {
-    expect(popoverPosition(rect({ top: 0, bottom: 10, left: 990 }), vp).left).toBe(1000 - 300 - 12);
-  });
-  it("se achica en pantallas angostas", () => {
-    expect(popoverPosition(rect({ top: 0, bottom: 10, left: 0 }), { width: 320, height: 600 }).width).toBe(
-      296
-    );
-  });
-  it("sin rect: posición por defecto", () => {
-    expect(popoverPosition(null, vp)).toEqual({ top: 24, left: 24, width: 300 });
   });
 });
 

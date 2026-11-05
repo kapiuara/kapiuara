@@ -1,5 +1,4 @@
 import { defaultStorage, migrateLegacy, storageKey } from "../../hooks/storageLogic";
-import { placePopover } from "../overlays/popoverLogic";
 
 export type TourStep = {
   /** Selector CSS del elemento a destacar. */
@@ -50,7 +49,10 @@ export const highlightBox = (rect: Rect, pad = TOUR_PAD): Box => ({
   height: rect.height + pad * 2
 });
 
-/** Opciones del motor para el popover del tour (las usa `popoverPosition` y el componente). */
+/**
+ * Opciones del motor para el popover del tour: debajo del elemento; arriba si no entra (aunque arriba
+ * haya menos lugar, con piso `TOUR_GAP`); horizontal acotado al viewport.
+ */
 export const TOUR_PLACEMENT = {
   side: "bottom",
   align: "start",
@@ -61,19 +63,6 @@ export const TOUR_PLACEMENT = {
   // Esquina del popover cuando el paso no tiene elemento.
   fallback: { x: 24, y: 24 }
 } as const;
-
-/**
- * Posición del popover: debajo del elemento; arriba si no entra (aunque arriba haya menos lugar, con
- * piso `TOUR_GAP`); horizontal clampeado al viewport. Wrapper de `placePopover`.
- */
-export const popoverPosition = (
-  rect: Rect | null,
-  viewport: { width: number; height: number },
-  size: { width: number; height: number } = { width: TOUR_POP_WIDTH, height: TOUR_POP_HEIGHT }
-): { top: number; left: number; width: number } => {
-  const p = placePopover(rect, size, viewport, { ...TOUR_PLACEMENT, width: { max: size.width } });
-  return { top: p.top, left: p.left, width: p.width ?? 0 };
-};
 
 /** Marca el tour como visto (no-op si el storage no está disponible). */
 export const markTourSeen = (key: string = TOUR_STORAGE_KEY): void => {

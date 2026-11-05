@@ -2,6 +2,15 @@
 
 ## No publicado
 
+### Deprecado: `clampMenuPosition`
+
+- `clampMenuPosition` queda `@deprecated` con el mismo resultado hasta 1.0: es un wrapper del motor de
+  posicionamiento. Usa `placePopover({ x, y }, size, viewport, { offset: 0, flip: false, shift: "both", margin })`,
+  o `usePlacement` con esas opciones dentro de un componente.
+- Interno: se borraron los helpers de posición que ya solo usaban los tests (`placeMenu`, `placeAutocompleteMenu`,
+  `menuPositionFrom`, `placeActionMenu`, `clampMenuLeft` y `popoverPosition` del tour; ninguno era público). Sus
+  casos quedaron fijados contra `placePopover` con las opciones de cada componente.
+
 ### Un solo cargador async para Select, Autocomplete y FacetedSearch
 
 - Agregado: los loaders async reciben `signal`. `KapiAutocomplete` llama a `loadOptions(query, { signal })`

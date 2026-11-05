@@ -27,7 +27,11 @@ export const POINT_MENU_PLACEMENT = {
   shift: "both"
 } as const;
 
-/** Clampea la posición de un menú flotante para que no se salga del viewport (wrapper de `placePopover`). */
+/**
+ * Clampea la posición de un menú flotante para que no se salga del viewport (wrapper de `placePopover`).
+ * @deprecated Usa el motor: `placePopover({ x, y }, size, viewport, { offset: 0, flip: false, shift: "both", margin })`,
+ * o `usePlacement` con esas opciones dentro de un componente. Se mantiene hasta 1.0.
+ */
 export const clampMenuPosition = (
   x: number,
   y: number,
