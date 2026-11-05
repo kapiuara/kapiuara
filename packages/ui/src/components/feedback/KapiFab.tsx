@@ -161,7 +161,7 @@ export const KapiFab = ({
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
-  useDismiss(open, {
+  const onLayerKeyDown = useDismiss(open, {
     zones: [wrapRef],
     outside: !(hasPanel && keepOpen),
     onDismiss: (reason) => {
@@ -279,7 +279,14 @@ export const KapiFab = ({
     .join(" ");
 
   return createPortal(
-    <div ref={wrapRefs} id={id} className={cls} style={style} {...(ltrFrame ? { dir: "ltr" } : {})}>
+    <div
+      ref={wrapRefs}
+      id={id}
+      className={cls}
+      style={style}
+      {...(ltrFrame ? { dir: "ltr" } : {})}
+      onKeyDown={onLayerKeyDown}
+    >
       {hasPanel && open && (
         <div
           ref={panelRef}

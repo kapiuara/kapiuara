@@ -74,16 +74,20 @@ describe("KapiTextarea autosize", () => {
       disconnect() {}
     }
     globalThis.ResizeObserver = FakeRO as unknown as typeof ResizeObserver;
-    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((cb) => {
-      cb(0);
-      return 1;
-    });
+    // Frames en cola: `flush` los corre (un rAF síncrono dejaría al throttle con el frame "pendiente").
+    const frames: FrameRequestCallback[] = [];
+    vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+    const flush = () => frames.splice(0).forEach((cb) => cb(0));
     try {
       renderKapi(<KapiTextarea aria-label="Notas" autosize defaultValue="a" />);
       expect(callbacks.length).toBe(1);
       const entry = (width: number) =>
         [{ contentRect: { width } } as ResizeObserverEntry] as ResizeObserverEntry[];
-      const run = (width: number) => act(() => callbacks[0]!(entry(width), {} as ResizeObserver));
+      const run = (width: number) =>
+        act(() => {
+          callbacks[0]!(entry(width), {} as ResizeObserver);
+          flush();
+        });
       run(300);
       const afterFirst = spy.mock.calls.length;
       run(300); // mismo ancho (p. ej. el alto que cambió el propio autosize): no mide
@@ -93,5 +97,62 @@ describe("KapiTextarea autosize", () => {
     } finally {
       globalThis.ResizeObserver = Original;
     }
+  });
+
+  describe("primera notificación del ResizeObserver", () => {
+    const setup = () => {
+      const callbacks: ResizeObserverCallback[] = [];
+      const Original = globalThis.ResizeObserver;
+      class FakeRO {
+        constructor(cb: ResizeObserverCallback) {
+          callbacks.push(cb);
+        }
+        observe() {}
+        unobserve() {}
+        disconnect() {}
+      }
+      globalThis.ResizeObserver = FakeRO as unknown as typeof ResizeObserver;
+      const frames: FrameRequestCallback[] = [];
+      vi.spyOn(globalThis, "requestAnimationFrame").mockImplementation((cb) => frames.push(cb));
+      const notify = (width: number) =>
+        act(() => {
+          callbacks[0]!([{ contentRect: { width } } as ResizeObserverEntry], {} as ResizeObserver);
+          frames.splice(0).forEach((cb) => cb(0));
+        });
+      return { notify, restore: () => (globalThis.ResizeObserver = Original) };
+    };
+
+    it("montado oculto (ancho 0, p. ej. en un KapiModal antes de showModal): re-mide al tomar ancho", () => {
+      let hidden = true;
+      vi.spyOn(Element.prototype, "scrollHeight", "get").mockImplementation(function (this: Element) {
+        if (hidden) return 0; // display:none: sin layout
+        return ((this as HTMLTextAreaElement).value ?? "").split("\n").length * 20;
+      });
+      const { notify, restore } = setup();
+      try {
+        renderKapi(<KapiTextarea aria-label="Notas" autosize defaultValue={"a\nb\nc\nd\ne\nf"} />);
+        const box = screen.getByRole("textbox", { name: "Notas" });
+        const clipped = parseFloat(box.style.height);
+        hidden = false;
+        notify(300);
+        expect(parseFloat(box.style.height)).toBeGreaterThan(clipped);
+      } finally {
+        restore();
+      }
+    });
+
+    it("con el mismo ancho que al montar, la primera notificación no vuelve a medir", () => {
+      const spy = mockScrollHeight();
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(300);
+      const { notify, restore } = setup();
+      try {
+        renderKapi(<KapiTextarea aria-label="Notas" autosize defaultValue="a" />);
+        const afterMount = spy.mock.calls.length;
+        notify(300);
+        expect(spy.mock.calls.length).toBe(afterMount);
+      } finally {
+        restore();
+      }
+    });
   });
 });

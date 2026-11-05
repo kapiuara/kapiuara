@@ -153,9 +153,10 @@ const ContextMenuList = ({
   // Guarda dónde estaba el foco al montar (antes de que la lista lo lleve al primer ítem) y lo devuelve
   // al desmontar, salvo que ya se haya ido a otro lado (Tab).
   useFocusReturn(true, { container: menuRef, restoreOnDeactivate: "if-lost" });
-  // Escape por la pila compartida: dentro de un modal cierra solo el menú, con el foco donde esté. El
-  // clic afuera es del backdrop, que además se traga el clic (no llega a lo que está debajo).
-  useDismiss(true, { zones: [menuRef], outside: false, onDismiss: () => onClose() });
+  // Escape por la pila compartida: dentro de un modal cierra solo el menú, con el foco donde esté (con el
+  // foco en el menú no llega a los ancestros de la app). El clic afuera es del backdrop, que además se
+  // traga el clic (no llega a lo que está debajo).
+  const onLayerKeyDown = useDismiss(true, { zones: [menuRef], outside: false, onDismiss: () => onClose() });
 
   // Motor único con ancla punto: tamaño medido (el estimado sólo mientras no hay medida), acotado en
   // ambos ejes y sin vuelta. Visible desde el primer render: el primer ítem toma el foco al montar.
@@ -192,6 +193,7 @@ const ContextMenuList = ({
         aria-label={ariaLabel ?? tx.menu}
         items={items}
         focusRequest={1}
+        onKeyDown={onLayerKeyDown}
         onClose={() => onClose()}
         onActivate={(item, event) => {
           item.onClick?.(event);

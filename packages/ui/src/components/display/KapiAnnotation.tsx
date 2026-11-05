@@ -128,7 +128,7 @@ export function KapiAnnotation({
     : null;
 
   // Interactive: close on outside press or Escape anywhere (focus may be inside the popover).
-  useDismiss(open && interactive, {
+  const onLayerKeyDown = useDismiss(open && interactive, {
     zones: [termRef, popRef],
     onDismiss: (reason) => {
       if (reason === "outside") return hide();
@@ -179,7 +179,12 @@ export function KapiAnnotation({
   const root = open ? resolveKapiRoot(termRef.current) : null;
 
   return (
-    <span className="kapi-annotation-wrap" onMouseEnter={show} onMouseLeave={hideSoon}>
+    <span
+      className="kapi-annotation-wrap"
+      onMouseEnter={show}
+      onMouseLeave={hideSoon}
+      onKeyDown={onLayerKeyDown}
+    >
       {element === "button" ? (
         <button {...popProps} type="button">
           {children}

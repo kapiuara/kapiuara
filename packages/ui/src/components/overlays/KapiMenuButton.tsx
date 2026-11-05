@@ -138,9 +138,10 @@ export const KapiMenuButton = ({
   }, [open, items.length, update]);
 
   // Escape y click afuera por la pila compartida: el menú es la capa de arriba, así dentro de un modal
-  // Escape cierra sólo el menú (consumido con `preventDefault`, sin cortar la propagación). El menú se
-  // portalea, así que no es hijo del wrapper en el DOM: las dos zonas cuentan como "adentro".
-  useDismiss(open, {
+  // Escape cierra sólo el menú. El menú se portalea, así que no es hijo del wrapper en el DOM: las dos
+  // zonas cuentan como "adentro". Con el foco en el disparador o en el menú (que en el árbol React
+  // burbujea por el wrapper), Escape se consume en el wrapper y no llega a los ancestros de la app.
+  const onLayerKeyDown = useDismiss(open, {
     zones: [wrapRef, menuRef],
     onDismiss: (reason) => close(reason === "escape")
   });
@@ -155,7 +156,13 @@ export const KapiMenuButton = ({
   const menuRoot = open ? resolveKapiRoot(wrapRef.current) : null;
 
   return (
-    <span ref={wrapRefs} id={id} className={joinClasses("kapi-menubtn", className)} style={wrapStyle}>
+    <span
+      ref={wrapRefs}
+      id={id}
+      className={joinClasses("kapi-menubtn", className)}
+      style={wrapStyle}
+      onKeyDown={onLayerKeyDown}
+    >
       <KapiButton
         ref={btnRef}
         {...(tone !== undefined && { tone })}

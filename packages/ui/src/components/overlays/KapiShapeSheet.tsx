@@ -90,7 +90,7 @@ export const KapiShapeSheet = ({
     }
   }, [open]);
 
-  useDismiss(open, {
+  const onLayerKeyDown = useDismiss(open, {
     zones: [rootRef],
     onDismiss: (reason) => {
       if (reason === "escape") restoreFocus.current = true;
@@ -105,6 +105,7 @@ export const KapiShapeSheet = ({
       id={id}
       className={joinClasses("kapi-shape", open && "kapi-shape--open", className)}
       style={open ? { ...style, width, height } : style}
+      onKeyDown={onLayerKeyDown}
     >
       <button
         ref={fabRef}

@@ -104,7 +104,7 @@ describe("KapiMenuButton: size, disabled, estado controlado, solo ícono y chevr
 });
 
 describe("KapiMenuButton: Escape por la pila compartida (DOM)", () => {
-  it("Escape no corta la propagación: llega al documento ya consumido (defaultPrevented)", async () => {
+  it("Escape con el foco en el menú se consume en la capa: no llega al documento ni a la ventana", async () => {
     const seen: boolean[] = [];
     const spy = (event: KeyboardEvent) => {
       if (event.key === "Escape") seen.push(event.defaultPrevented);
@@ -115,7 +115,7 @@ describe("KapiMenuButton: Escape por la pila compartida (DOM)", () => {
       await user.click(screen.getByRole("button", { name: "Acciones" }));
       await user.keyboard("{Escape}");
       expect(screen.queryByRole("menu")).not.toBeInTheDocument();
-      expect(seen).toEqual([true]);
+      expect(seen).toEqual([]);
     } finally {
       window.removeEventListener("keydown", spy);
     }

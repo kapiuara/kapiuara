@@ -1,4 +1,10 @@
-import { useEffect, useRef, type RefObject } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type RefObject
+} from "react";
 import { modalStack } from "../components/overlays/modalStack";
 import { docOf, eventWithin } from "./ownerDocument";
 
@@ -37,21 +43,30 @@ const onPointerDown = (event: PointerEvent) => {
   }
 };
 
-const onKeyDown = (event: KeyboardEvent) => {
-  if (event.key !== "Escape" || event.defaultPrevented) return;
-  const doc = event.currentTarget as Document;
+/**
+ * Capa que toma un Escape en `doc`: la de arriba con `escape` activo, o ninguna si hay un `<dialog>`
+ * modal (`modalStack`) encima de ella (Escape es del modal, por su `cancel` nativo).
+ */
+const escapeLayer = (doc: Document): Layer | null => {
   const layers = stacks.get(doc) ?? [];
   const modal = modalStack.topOf(doc);
   for (let i = layers.length - 1; i >= 0; i--) {
-    const options = layers[i]!.current;
+    const layer = layers[i]!;
+    const options = layer.current;
     if (options.escape === false) continue;
-    // Con un <dialog> modal abierto encima de esta capa, Escape es del modal (su `cancel` nativo).
-    if (modal && !options.zones.some((zone) => zone.current && modal.contains(zone.current))) return;
-    // Consumir la tecla: ni otra capa ni el `cancel` de un <dialog> contenedor la vuelven a tomar.
-    event.preventDefault();
-    options.onDismiss("escape", event);
-    return;
+    if (modal && !options.zones.some((zone) => zone.current && modal.contains(zone.current))) return null;
+    return layer;
   }
+  return null;
+};
+
+const onKeyDown = (event: KeyboardEvent) => {
+  if (event.key !== "Escape" || event.defaultPrevented) return;
+  const layer = escapeLayer(event.currentTarget as Document);
+  if (!layer) return;
+  // Consumir la tecla: ni otra capa ni el `cancel` de un <dialog> contenedor la vuelven a tomar.
+  event.preventDefault();
+  layer.current.onDismiss("escape", event);
 };
 
 /** Documento de la capa: el de su primera zona montada (el global si ninguna lo está todavía). */
@@ -93,13 +108,23 @@ const register = (layer: Layer): (() => void) => {
  *   Escape ya consumido por un control interno (`defaultPrevented`) no cierra nada. Si hay un
  *   `<dialog>` modal (`modalStack`) encima de la capa, Escape queda para su `cancel` nativo:
  *   los modales de `useNativeDialog` no pasan por este hook.
+ * - **Escape con el foco en la capa:** el handler que devuelve el hook va en el `onKeyDown` del
+ *   elemento de la capa (o de un ancestro React que la envuelva, como el wrapper de un disparador
+ *   con su menú portaleado). Si la capa es la que toma el Escape, lo consume ahí mismo
+ *   (`preventDefault` + `stopPropagation`): no llega a los `onKeyDown` React de la app que envuelven
+ *   la capa (un panel que cierra con Escape no se cierra junto con el menú) ni al `document`. Corre
+ *   después de los handlers internos de la capa (un submenú que vuelve atrás ya lo consumió). Con
+ *   el foco afuera de la capa queda el manejo en el `document` de arriba.
  *
  * Cada documento (el principal o el de un iframe) lleva su pila y sus listeners: la capa entra en la
  * del documento de su primera zona montada.
  * Las opciones se leen al momento del evento: pasar funciones o zonas inline no reengancha nada.
  * Interno: no se exporta del paquete.
  */
-export const useDismiss = (active: boolean, options: UseDismissOptions): void => {
+export const useDismiss = (
+  active: boolean,
+  options: UseDismissOptions
+): ((event: ReactKeyboardEvent) => void) => {
   const latest = useRef(options);
   useEffect(() => {
     latest.current = options;
@@ -108,4 +133,11 @@ export const useDismiss = (active: boolean, options: UseDismissOptions): void =>
     if (!active) return undefined;
     return register(latest);
   }, [active]);
+  return useCallback((event: ReactKeyboardEvent) => {
+    if (event.key !== "Escape" || event.defaultPrevented) return;
+    if (escapeLayer(event.currentTarget.ownerDocument) !== latest) return;
+    event.preventDefault();
+    event.stopPropagation();
+    latest.current.onDismiss("escape", event.nativeEvent);
+  }, []);
 };

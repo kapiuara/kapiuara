@@ -61,14 +61,16 @@ export type MenuListProps = {
   onActivate: (item: MenuActionItem, event: MouseEvent<HTMLElement>) => void;
   /**
    * Tab en el menú raíz (`returnFocus` false) o un cierre desde un ítem. El Escape del menú raíz no
-   * pasa por acá: lo toma la pila compartida de `useDismiss` del dueño (que llama a su cierre); la
-   * lista no lo consume ni corta su propagación, así las capas anidadas se respetan.
+   * pasa por acá: lo toma la pila compartida de `useDismiss` del dueño (que llama a su cierre, vía
+   * `onKeyDown` o en el documento); la lista no lo consume, así las capas anidadas se respetan.
    */
   onClose: (returnFocus: boolean) => void;
   /** Cambia → enfoca el primer ítem accionable. `0` no enfoca (submenú abierto con hover). */
   focusRequest: number;
   /** Solo en un submenú: vuelve al ítem padre (ArrowLeft / Escape). */
   onBack?: (() => void) | undefined;
+  /** Después del teclado propio de la lista (el handler de capa de `useDismiss` del dueño). */
+  onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined;
   ref?: Ref<HTMLDivElement> | undefined;
   id?: string | undefined;
   className?: string | undefined;
@@ -155,6 +157,7 @@ export const MenuList = ({
   onClose,
   focusRequest,
   onBack,
+  onKeyDown: onLayerKeyDown,
   ref,
   id,
   className,
@@ -204,7 +207,8 @@ export const MenuList = ({
     }
     if (intent.kind === "close") {
       if (nested) return; // Tab sube al menú raíz, que cierra todo.
-      if (intent.returnFocus) return; // Escape: lo toma `useDismiss` del dueño en el documento.
+      // Escape: lo toma `useDismiss` del dueño (su handler de capa, o el documento).
+      if (intent.returnFocus) return onLayerKeyDown?.(event);
       onClose(false);
       return;
     }
