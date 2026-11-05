@@ -10,6 +10,7 @@ import {
   type KapiCalendarLabels
 } from "./datePickerLogic";
 import { useKapiLocale } from "../locale/KapiLocaleProvider";
+import "./KapiDatePicker.css";
 
 export type KapiCalendarGridProps = {
   /** Mes visible (cualquier día del mes). */

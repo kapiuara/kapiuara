@@ -155,8 +155,46 @@ import "@kapiuara/ui/styles.css";
 import "@fontsource-variable/roboto"; // opcional: la fuente NO viene en la lib (ver "Fuente")
 ```
 
-Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`), pero en modo lib Vite lo
-extrae a `kapi.css`; los `.js` de `dist/` no contienen imports de CSS.
+Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`). En `dist/` cada módulo lo
+importa como `#kapi-css/<ruta>.css`, que por defecto resuelve a un archivo vacío: sin configurar nada, todo el
+CSS sale de `styles.css` y nada más.
+
+### CSS por componente (opcional)
+
+Con la condición `kapi-css`, `#kapi-css/*` resuelve a la hoja real de cada componente y la app baja solo el CSS
+de lo que importa, más una base fija (`@kapiuara/ui/base.css`: tokens, reset, gate de movimiento, primitivas y
+los estilos compartidos). Medido en `gestion`: 33,9 → 24,0 kB gzip de CSS, con las mismas capturas píxel a
+píxel (escritorio y celular, claro y oscuro, menús y modales abiertos). Con Vite:
+
+```ts
+// vite.config.ts
+import { defaultClientConditions, defineConfig } from "vite";
+
+export default defineConfig({
+  resolve: { conditions: ["kapi-css", ...defaultClientConditions] }
+  // Con rutas diferidas (`lazy`), un solo CSS con orden fijo:
+  // build: { cssCodeSplit: false }
+});
+```
+
+```ts
+// main.tsx: la base en lugar de styles.css, y el CSS de la app después de App
+import "@fontsource-variable/roboto";
+import "@kapiuara/ui/base.css";
+import { App } from "./app/App";
+import "./app/global.css";
+```
+
+Qué cambia y por qué esas dos líneas:
+
+- **El orden sigue al grafo de imports.** Cada hoja entra donde se importa por primera vez su componente. El CSS
+  de la app va después de `App` para que sus reglas sigan ganando a igual especificidad, como con `styles.css`.
+- **Rutas diferidas.** Sin `cssCodeSplit: false`, el CSS de un chunk diferido entra recién al cargarlo, después
+  del resto, y una regla de igual especificidad puede cambiar de ganador según qué pantalla se abrió primero
+  (pasó en la demo). Con `cssCodeSplit: false` sale un único CSS en orden fijo, sin los componentes que no se usan.
+- **Solo con un bundler que descarta el CSS de los módulos que no usa.** Verificado con Vite (rolldown). esbuild
+  incluye la hoja de todo módulo al que llega por el barrel aunque descarte su JS: ahí no ahorra nada.
+- **Una u otra, no las dos.** Con la condición, `styles.css` duplicaría lo que ya trae cada componente.
 
 ## React Server Components
 
@@ -199,11 +237,11 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   documentadas (`.kapi-row`, `.kapi-cluster`, `.kapi-code`, `.kapi-kbd`…). Los estilos de las pantallas del demo
   van en `demo/demoScreens.css`: antes vivían en la librería y cada app bajaba ~8 kB (~1 kB gzip) sin usarlos.
   `src/styles/cssUsage.test.ts` falla si vuelve a entrar una clase que ningún componente usa.
-- **Un solo CSS, a propósito.** `styles.css` pesa ~32 kB gzip y se baja una vez (queda en caché). Partirlo por
-  componente le ahorraría ~10 kB a una app como `gestion`, pero haría que el orden de las reglas dependa de
-  qué pantalla se cargó primero. La demo lo mostró al cargar sus vistas diferidas: el CSS de cada chunk
-  entraba después del resto y las reglas de igual especificidad cambiaban de ganador (calendario, chat,
-  portal). Con un archivo único el orden es siempre el mismo.
+- **Un solo CSS por defecto, por componente si la app lo pide.** `styles.css` pesa ~32 kB gzip y se baja una vez
+  (queda en caché), con un orden de reglas que no depende de la app. Con la condición `kapi-css` (ver "CSS por
+  componente") la app baja solo lo que usa: en `gestion`, ~10 kB gzip menos. El costo es que el orden pasa a
+  seguir el grafo de imports, por eso esa sección pide el CSS de la app al final y `cssCodeSplit: false` con
+  rutas diferidas.
 
 ### Lo que hace la app
 
