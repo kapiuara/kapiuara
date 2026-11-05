@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Renombres: color y forma en botones, ítems de menú y acciones de tabla
+
+El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo dibujo hasta 1.0.
+
+- `KapiButton` y `KapiMenuButton`: `variant` mezclaba color y forma (`primary`, `outline-danger`,
+  `tonal-success`…). Ahora `tone` es el color (`KapiButtonTone`, cualquier `KapiTone`) y `variant` la forma
+  (`KapiButtonAppearance`: `solid` · `outline` · `tonal` · `ghost`): `variant="outline-danger"` →
+  `tone="danger" variant="outline"`, `variant="primary"` → `tone="primary"`, `variant="tonal"` →
+  `tone="primary" variant="tonal"`. Los valores combinados se leen por valor; si llegan con `tone`, gana `tone`.
+  `KapiButtonVariant` queda como tipo deprecado. `variant="tonal"` sin `tone` sigue siendo `primary`.
+- Agregado: las combinaciones que no tenían valor combinado (`tone="info" variant="outline"`, `tonal` en `info` y
+  `neutral`, `ghost` en cada color) tienen su clase (`kapi-btn--outline-info`, `--tonal-info`, `--tonal-neutral`,
+  `--ghost-<tono>`).
+- Cambiado: el viejo `variant="tonal"` dibuja la clase `kapi-btn--tonal-primary` (mismas declaraciones);
+  `.kapi-btn--tonal` sigue en el CSS.
+- `KapiMenuItem` y los ítems de `toolbarActions` (`KapiTableActionItem`): `danger: true` → `tone: "danger"`
+  (`KapiMenuItemTone`). Misma clase `is-danger`.
+
 ### Toasts: forma objeto, persistentes, `update`, `promise` y pausa
 
 - Agregado: `kapiToast.show({ tone, title, description, action, duration, id })` y la misma forma objeto en

@@ -137,7 +137,7 @@ export const ChatThreadDemo = () => {
             Simular mensaje entrante
           </KapiButton>
           <KapiButton
-            variant="primary"
+            tone="primary"
             onClick={() => {
               setMessages((list) => [
                 ...list,

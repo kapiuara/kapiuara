@@ -124,7 +124,7 @@ export const InputGroupDemo = () => {
                 <KapiInputGroup size={size} aria-label={`Búsqueda ${size}`}>
                   <KapiSelect searchable={false} aria-label="Columna" options={COLUMNAS} defaultValue="all" />
                   <KapiInput type="search" aria-label="Texto" placeholder="Filtrar…" startIcon={<Search />} />
-                  <KapiButton variant="primary">Buscar</KapiButton>
+                  <KapiButton tone="primary">Buscar</KapiButton>
                 </KapiInputGroup>
               </div>
             </div>

@@ -59,7 +59,7 @@ const AlertDialog = ({
       open
       onClose={onClose}
       footer={
-        <KapiButton data-autofocus variant="primary" onClick={onClose}>
+        <KapiButton data-autofocus tone="primary" onClick={onClose}>
           {options.acceptLabel ?? acceptLabel}
         </KapiButton>
       }

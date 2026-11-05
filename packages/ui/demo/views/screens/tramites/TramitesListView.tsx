@@ -319,7 +319,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
           }
         }))}
       />
-      <KapiButton size="sm" variant="primary" icon={<Shuffle size={15} />} onClick={() => setBulk(ids)}>
+      <KapiButton size="sm" tone="primary" icon={<Shuffle size={15} />} onClick={() => setBulk(ids)}>
         Cambiar estado
       </KapiButton>
     </>
@@ -331,7 +331,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
       title="No pudimos cargar los trámites"
       description="El servidor no respondió. Revisa tu conexión y vuelve a intentarlo."
       action={
-        <KapiButton variant="primary" icon={<RefreshCw size={15} />} onClick={() => void reintentar()}>
+        <KapiButton tone="primary" icon={<RefreshCw size={15} />} onClick={() => void reintentar()}>
           Reintentar
         </KapiButton>
       }
@@ -349,7 +349,7 @@ export const TramitesListView = ({ ctx, param }: { ctx: ScreenCtx; param: string
         </div>
         <div className="scr__actions">
           <KapiButton
-            variant="primary"
+            tone="primary"
             icon={<Plus size={15} strokeWidth={2.2} />}
             onClick={() => setNuevoOpen(true)}
           >
@@ -514,7 +514,7 @@ const BulkEstadoModal = ({
       footer={
         <>
           <KapiButton onClick={close}>Cancelar</KapiButton>
-          <KapiButton variant="primary" onClick={() => void aplicar()}>
+          <KapiButton tone="primary" onClick={() => void aplicar()}>
             Aplicar
           </KapiButton>
         </>

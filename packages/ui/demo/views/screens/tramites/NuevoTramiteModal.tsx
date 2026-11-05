@@ -375,7 +375,8 @@ export const NuevoTramiteModal = ({ open, onClose, onCreated }: Props) => {
               })}
               <KapiButton
                 size="sm"
-                variant="tonal-primary"
+                tone="primary"
+                variant="tonal"
                 icon={<Plus size={14} />}
                 onClick={() => set({ materias: [...f.materias, { ...EMPTY.materias[0]! }] })}
               >

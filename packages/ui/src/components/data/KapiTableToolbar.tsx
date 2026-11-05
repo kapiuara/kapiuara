@@ -8,6 +8,7 @@ import { KapiChecklist, type KapiChecklistItem } from "../inputs/KapiChecklist";
 import { KapiInput } from "../inputs/KapiInput";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiTableFilter } from "./KapiTableFilter";
+import { resolveMenuItemTone } from "../tone";
 import type { KapiTableLabels } from "./tableLabels";
 import {
   COLUMNS_PANEL_ESTIMATE,
@@ -318,7 +319,7 @@ function ToolbarAction<T, K extends KapiTableKeyField<T>>({
       : {
           label: item.label,
           ...(item.icon !== undefined && { icon: item.icon }),
-          ...(item.danger !== undefined && { danger: item.danger }),
+          ...(resolveMenuItemTone(item.tone, item.danger) === "danger" && { tone: "danger" as const }),
           disabled: busy || item.disabled === true,
           onClick: () => onRun(item.onAction)
         }

@@ -73,7 +73,7 @@ export const ContextMenuDemo = () => {
             { label: "Acción dos", onClick: () => {} },
             { label: "Deshabilitada (sin permiso)", disabled: true, onClick: () => {} },
             { sep: true },
-            { label: "Peligrosa", danger: true, onClick: () => {} }
+            { label: "Peligrosa", tone: "danger", onClick: () => {} }
           ]}
         />
       )}

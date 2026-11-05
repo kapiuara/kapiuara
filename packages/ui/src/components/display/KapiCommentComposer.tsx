@@ -144,7 +144,7 @@ export const KapiCommentComposer = ({
           {tx.shortcut}
         </span>
         <KapiButton
-          variant="primary"
+          tone="primary"
           size="sm"
           disabled={!canSubmit}
           aria-busy={busy || undefined}

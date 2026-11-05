@@ -127,7 +127,7 @@ const MejorCoincidencia = ({ política, q, ctx }: ResultadoProps) => (
     )}
     <KapiCluster gap={12} wrap={false}>
       <KapiButton
-        variant="primary"
+        tone="primary"
         size="sm"
         onClick={() => ctx.go(SCREEN_GROUP, DIGESTO_SECTIONS.política, política.id)}
       >
@@ -261,7 +261,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
             onChange={(e) => setTexto(e.target.value)}
           />
         </div>
-        <KapiButton type="submit" variant="primary" size="lg">
+        <KapiButton type="submit" tone="primary" size="lg">
           Buscar
         </KapiButton>
       </form>
@@ -381,7 +381,7 @@ export const BuscadorView = ({ ctx, param = "" }: { ctx: ScreenCtx; param?: stri
             <KapiButton variant="ghost" onClick={() => setBorrador(BORRADOR_VACIO)}>
               Limpiar
             </KapiButton>
-            <KapiButton variant="primary" onClick={cerrarPanel}>
+            <KapiButton tone="primary" onClick={cerrarPanel}>
               {verResultados(conBorrador)}
             </KapiButton>
           </KapiCluster>

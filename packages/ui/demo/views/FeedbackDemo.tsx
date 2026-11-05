@@ -49,7 +49,7 @@ const ToastFromModal = () => {
         <div className="kapi-stack">
           <span>El aviso aparece arriba del modal y su acción sigue siendo clickeable.</span>
           <KapiButton
-            variant="success"
+            tone="success"
             onClick={() =>
               kapiToast.success("Guardado", {
                 action: { label: "Deshacer", onClick: () => kapiToast.info("Cambio deshecho") }
@@ -74,16 +74,16 @@ export const ToastsAlertsDemo = () => (
     <KapiToastContainer />
     <DemoCard title="Toasts">
       <div className="kapi-cluster">
-        <KapiButton variant="success" onClick={() => kapiToast.success("Guardado")}>
+        <KapiButton tone="success" onClick={() => kapiToast.success("Guardado")}>
           success
         </KapiButton>
-        <KapiButton variant="danger" onClick={() => kapiToast.danger("Algo falló")}>
+        <KapiButton tone="danger" onClick={() => kapiToast.danger("Algo falló")}>
           error
         </KapiButton>
-        <KapiButton variant="info" onClick={() => kapiToast.info("Dato útil")}>
+        <KapiButton tone="info" onClick={() => kapiToast.info("Dato útil")}>
           info
         </KapiButton>
-        <KapiButton variant="warning" onClick={() => kapiToast.warning("Revisá los datos", 4000)}>
+        <KapiButton tone="warning" onClick={() => kapiToast.warning("Revisá los datos", 4000)}>
           warning
         </KapiButton>
         <KapiButton
@@ -143,7 +143,7 @@ export const ToastsAlertsDemo = () => (
           promise
         </KapiButton>
         <KapiButton
-          variant="danger"
+          tone="danger"
           onClick={() =>
             kapiToast
               .promise(wait(1500, 0, new Error("Sin conexión")), {
@@ -316,7 +316,7 @@ export const TourDemo = () => {
       <KapiTour steps={steps} open={tour.open} onClose={tour.close} />
       <DemoCard title="Recorrido">
         <div className="kapi-cluster">
-          <KapiButton variant="primary" onClick={tour.start}>
+          <KapiButton tone="primary" onClick={tour.start}>
             Iniciar tour
           </KapiButton>
         </div>

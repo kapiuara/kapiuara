@@ -31,7 +31,7 @@ export const StepsDemo = () => {
             Retroceder
           </KapiButton>
           <KapiButton
-            variant="primary"
+            tone="primary"
             disabled={i >= ORDEN.length - 1}
             onClick={() => setActual(ORDEN[i + 1] ?? actual)}
           >
