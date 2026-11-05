@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Toasts: forma objeto, persistentes, `update`, `promise` y pausa
+
+- Agregado: `kapiToast.show({ tone, title, description, action, duration, id })` y la misma forma objeto en
+  `kapiToast.success|danger|info|warning` (el texto como primer argumento sigue igual).
+- Agregado: `kapiToast.update(id, cambios)` (con `duration` reinicia el timer) y `kapiToast.promise(promesa, { loading,
+success, error })`: toast de carga persistente con spinner que pasa a `success` o `danger` (textos fijos o funciones
+  del valor o del error); devuelve la misma promesa.
+- Arreglado: `duration: Infinity` cerraba el toast al instante; ahora `null` o `Infinity` lo dejan hasta que se cierra.
+- Cambiado: los timers se pausan con el puntero encima de la pila o el foco adentro.
+- Cambiado: los toasts `danger` se anuncian con `aria-live="assertive"` y se muestran arriba de la pila.
+- Tipos nuevos: `KapiToastShowOptions`, `KapiToastUpdate`, `KapiToastPromiseMessages`, `KapiToastMessage`;
+  `KapiToastItem` suma `description`, `loading` y `duration`.
+
+### `.kapi-subtitle` en la librería
+
+- Agregado: `.kapi-subtitle` (subtítulo de sección, junto a `.kapi-title`) pasa a la base. Antes solo existía en el
+  CSS del demo y las apps que la usaban quedaban sin estilo.
+
 ### Modal bloqueante: `closeButton` y `dismissible`
 
 - Agregado: `closeButton` y `dismissible` en `KapiModal`, `KapiSplitModal`, `KapiOffcanvas` y `KapiCanvasForm`.

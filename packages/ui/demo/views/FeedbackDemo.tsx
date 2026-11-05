@@ -64,6 +64,10 @@ const ToastFromModal = () => {
   );
 };
 
+/** Promesa de ejemplo: resuelve con `value` (o rechaza con `error`) después de `ms`. */
+const wait = <T,>(ms: number, value: T, error?: Error): Promise<T> =>
+  new Promise((resolve, reject) => setTimeout(() => (error ? reject(error) : resolve(value)), ms));
+
 /** Toasts (disparadores globales) y alertas inline, cada uno en su card. */
 export const ToastsAlertsDemo = () => (
   <DemoPage title="Toasts y alertas" subtitle="Notificaciones efímeras (toast) y banners inline (alert).">
@@ -97,6 +101,67 @@ export const ToastsAlertsDemo = () => (
         Se disparan desde cualquier lado con <code>kapiToast</code> y se apilan en una esquina. Con{" "}
         <code>{"{ action: { label, onClick } }"}</code> suman un botón que ejecuta la acción y cierra el
         toast. Con un modal abierto, la pila se muda adentro del modal de arriba y queda encima.
+      </span>
+    </DemoCard>
+
+    <DemoCard title="Toasts: forma objeto, persistente, update y promise">
+      <div className="kapi-cluster">
+        <KapiButton
+          onClick={() =>
+            kapiToast.show({
+              tone: "warning",
+              title: "Sesión por vencer",
+              description: "Guarda los cambios antes de 5 minutos."
+            })
+          }
+        >
+          título y descripción
+        </KapiButton>
+        <KapiButton onClick={() => kapiToast.info("Queda hasta que lo cierres", { duration: null })}>
+          persistente
+        </KapiButton>
+        <KapiButton
+          onClick={() => {
+            const id = kapiToast.info("Sincronizando legajos…", { duration: null });
+            setTimeout(
+              () => kapiToast.update(id, { tone: "success", title: "Legajos al día", duration: 3000 }),
+              1500
+            );
+          }}
+        >
+          update
+        </KapiButton>
+        <KapiButton
+          onClick={() =>
+            void kapiToast.promise(wait(1500, 12), {
+              loading: "Exportando…",
+              success: (n) => ({ title: "Exportado", description: `${n} filas` }),
+              error: "No se pudo exportar"
+            })
+          }
+        >
+          promise
+        </KapiButton>
+        <KapiButton
+          variant="danger"
+          onClick={() =>
+            kapiToast
+              .promise(wait(1500, 0, new Error("Sin conexión")), {
+                loading: "Enviando…",
+                success: "Enviado",
+                error: (e) => ({ title: "No se pudo enviar", description: (e as Error).message })
+              })
+              .catch(() => {})
+          }
+        >
+          promise con error
+        </KapiButton>
+      </div>
+      <span className="kapi-muted">
+        <code>kapiToast.show</code> y los atajos aceptan <code>{"{ title, description }"}</code>;{" "}
+        <code>duration: null</code> lo deja hasta que se cierra; <code>update(id, …)</code> lo cambia y{" "}
+        <code>promise</code> muestra la carga y después el resultado. Con el puntero encima o el foco adentro,
+        el tiempo se pausa.
       </span>
     </DemoCard>
 

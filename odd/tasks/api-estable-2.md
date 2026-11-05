@@ -39,7 +39,7 @@ Block 2 (PR B, internals): T6 S12+S13+S14 · T7 S15+S16+S22 · T8 S17+S18+S23 ·
 Route: one bounded writer per task, sequential (limited RAM).
 
 - T0 S0 — done b2362d3
-- T1 S5 S6 — pending
+- T1 S5 S6 — done (commit "feat(ui): toasts…") · delegated writer · RED: 25 failing (8 toastStore, 16 KapiToastContainer, 1 cssUsage primitive `kapi-subtitle`) · GREEN: `pnpm check` 320 files / 3757 tests, `pnpm build` ok
 - T2 S2 S3 — pending
 - T3 S1 S4 S10 S11 — pending
 - T4 S7 — pending
@@ -52,5 +52,6 @@ Route: one bounded writer per task, sequential (limited RAM).
 
 ## Log
 
-- L1 (2026-11-05) "ahora me tengo qeu ir hace t odo compleot yo te dejo acargo termian lo qeu teniamso pendeitne  los mr o ticket mergrealso vos no pongas a nadie como reviosr asi no nso trabamos en eso te dejo acrago temrian y seugi octpaizamdo ajsutado y ahcer todo apra reatne poder usarl oy no necral leugo miels de cmabios op roturas por eso completo full dejalo srugi annzali qeu cxmabiar emrerj orpeitmizar co nmcuah carga como todo esto asi qeuda  bien todo"
+- L1 (2026-11-05) "ahora me tengo qeu ir hace t odo compleot yo te dejo acargo termian lo qeu teniamso pendeitne los mr o ticket mergrealso vos no pongas a nadie como reviosr asi no nso trabamos en eso te dejo acrago temrian y seugi octpaizamdo ajsutado y ahcer todo apra reatne poder usarl oy no necral leugo miels de cmabios op roturas por eso completo full dejalo srugi annzali qeu cxmabiar emrerj orpeitmizar co nmcuah carga como todo esto asi qeuda bien todo"
 - L2 Spot-checked: `.kapi-subtitle` only in demo/demo.css:80; `setTimeout(dismiss, duration)` with `Infinity` fires immediately (toastStore.ts:104).
+- L3 (T1) S5: `.kapi-subtitle` moved to base `kapi.css` next to `.kapi-title` (public primitive in `cssUsage`); base 104.113 B > 104.000, ceiling raised to 104.200 (documented in `cssRules.test.ts`). Other demo-only `kapi-*` classes are demo-screen styles (`demoScreens.css`) or `.kapi-chip` (demo counter; nav uses `KapiNavBadge`), not library API: left in demo. S6: store gains `show`/`update`/`promise`/`pause`/`resume`; `null`/`Infinity`/>2^31−1 = persistent; danger toasts render in a stable nested `aria-live="assertive"` group at the top of the polite region (no `role="alert"`, no double announcement). Demo "Toasts y alertas" gained a card: visual baseline for that page needs regeneration in Docker.

@@ -4,7 +4,7 @@ import { vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiToastContainer } from "./KapiToastContainer";
-import { kapiToast, TOAST_LEAVE_MS } from "./toastStore";
+import { kapiToast, toastStore, TOAST_DEFAULT_DURATION, TOAST_LEAVE_MS } from "./toastStore";
 import { KapiModal } from "../overlays/KapiModal";
 
 const toastOf = (text: string) => screen.getByText(text).closest(".kapi-toast")!;
@@ -13,8 +13,12 @@ beforeEach(() => {
   vi.useFakeTimers();
 });
 afterEach(() => {
-  // El store es global: se vacía antes de pasar al siguiente test.
-  act(() => vi.runAllTimers());
+  // El store es global: se vacía antes de pasar al siguiente test (también los persistentes).
+  act(() => {
+    toastStore.resume();
+    toastStore.getSnapshot().forEach((t) => toastStore.dismiss(t.id));
+    vi.runAllTimers();
+  });
   vi.useRealTimers();
 });
 
@@ -259,5 +263,106 @@ describe("KapiToastContainer sobre modales (top layer)", () => {
       });
       expect(calls).toEqual(["hide", "show"]);
     });
+  });
+});
+
+describe("KapiToastContainer API extendida", () => {
+  const regionOf = () => document.querySelector<HTMLElement>(".kapi-toasts")!;
+
+  it('kapiToast.success("x") sigue igual: tono success, solo el texto, cierra a TOAST_DEFAULT_DURATION', () => {
+    renderKapi(<KapiToastContainer />);
+    act(() => {
+      kapiToast.success("Guardado");
+    });
+    const el = toastOf("Guardado");
+    expect(el.querySelector(".kapi-toast__icon--success")).not.toBeNull();
+    expect(el.querySelector(".kapi-toast__desc")).toBeNull();
+    expect(el.querySelector(".kapi-spinner")).toBeNull();
+    act(() => vi.advanceTimersByTime(TOAST_DEFAULT_DURATION - 1));
+    expect(el).toHaveClass("kapi-toast--in");
+    act(() => vi.advanceTimersByTime(1));
+    expect(el).toHaveClass("kapi-toast--out");
+  });
+
+  it("forma objeto: título y descripción; los atajos también la aceptan", () => {
+    renderKapi(<KapiToastContainer />);
+    act(() => {
+      kapiToast.show({
+        tone: "warning",
+        title: "Sesión por vencer",
+        description: "Guarda antes de 5 minutos."
+      });
+      kapiToast.success({ title: "Exportado", description: "12 filas" });
+    });
+    expect(toastOf("Sesión por vencer")).toContainElement(screen.getByText("Guarda antes de 5 minutos."));
+    expect(toastOf("Exportado").querySelector(".kapi-toast__icon--success")).not.toBeNull();
+    expect(toastOf("Exportado")).toContainElement(screen.getByText("12 filas"));
+  });
+
+  it("danger se anuncia en una región assertive estable dentro de la pila; el resto queda polite, sin role=alert", () => {
+    renderKapi(<KapiToastContainer />);
+    act(() => {
+      kapiToast.info("Info");
+      kapiToast.danger("Error grave");
+    });
+    const region = regionOf();
+    expect(region).toHaveAttribute("aria-live", "polite");
+    const urgent = toastOf("Error grave").closest("[aria-live]")!;
+    expect(urgent).not.toBe(region);
+    expect(urgent).toHaveAttribute("aria-live", "assertive");
+    expect(region).toContainElement(urgent as HTMLElement);
+    expect(toastOf("Info").closest("[aria-live]")).toBe(region);
+    expect(region.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it("la región assertive existe desde el montaje (vacía), así el primer error se anuncia", () => {
+    renderKapi(<KapiToastContainer />);
+    expect(regionOf().querySelector('[aria-live="assertive"]')).not.toBeNull();
+  });
+
+  it("promise: muestra el spinner mientras carga y después el resultado", async () => {
+    renderKapi(<KapiToastContainer />);
+    let resolve!: () => void;
+    const p = new Promise<void>((r) => (resolve = r));
+    act(() => {
+      void kapiToast.promise(p, { loading: "Guardando…", success: "Guardado", error: "Falló" });
+    });
+    const el = toastOf("Guardando…");
+    expect(el.querySelector(".kapi-spinner")).not.toBeNull();
+    await act(async () => {
+      resolve();
+      await p;
+    });
+    expect(toastOf("Guardado").querySelector(".kapi-spinner")).toBeNull();
+    expect(toastOf("Guardado").querySelector(".kapi-toast__icon--success")).not.toBeNull();
+  });
+
+  it("pausa con el puntero encima y con el foco adentro; retoma al salir", () => {
+    renderKapi(
+      <>
+        <button type="button">Fuera</button>
+        <KapiToastContainer />
+      </>
+    );
+    act(() => {
+      kapiToast.info("Aviso", { duration: 1000, action: { label: "Deshacer", onClick: () => {} } });
+    });
+    const region = regionOf();
+    act(() => vi.advanceTimersByTime(400));
+    fireEvent.pointerEnter(region);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(toastOf("Aviso")).toHaveClass("kapi-toast--in");
+
+    // Con el foco adentro sigue en pausa aunque el puntero se vaya.
+    act(() => screen.getByRole("button", { name: "Deshacer" }).focus());
+    fireEvent.pointerLeave(region);
+    act(() => vi.advanceTimersByTime(5000));
+    expect(toastOf("Aviso")).toHaveClass("kapi-toast--in");
+
+    act(() => screen.getByRole("button", { name: "Fuera" }).focus());
+    act(() => vi.advanceTimersByTime(599));
+    expect(toastOf("Aviso")).toHaveClass("kapi-toast--in");
+    act(() => vi.advanceTimersByTime(1));
+    expect(toastOf("Aviso")).toHaveClass("kapi-toast--out");
   });
 });

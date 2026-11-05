@@ -328,8 +328,8 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   ```
 
 - **Solo el CSS de los componentes.** `styles.css` trae las reglas que usa algún componente y las primitivas
-  documentadas (`.kapi-row`, `.kapi-cluster`, `.kapi-code`, `.kapi-kbd`…). Los estilos de las pantallas del demo
-  van en `demo/demoScreens.css`: antes vivían en la librería y cada app bajaba ~8 kB (~1 kB gzip) sin usarlos.
+  documentadas (`.kapi-row`, `.kapi-cluster`, `.kapi-code`, `.kapi-kbd`, `.kapi-title` / `.kapi-subtitle`…). Los
+  estilos de las pantallas del demo van en `demo/demoScreens.css`: antes vivían en la librería y cada app bajaba ~8 kB (~1 kB gzip) sin usarlos.
   `src/styles/cssUsage.test.ts` falla si vuelve a entrar una clase que ningún componente usa.
 - **Un solo CSS por defecto, por componente si la app lo pide.** `styles.css` pesa ~32 kB gzip y se baja una vez
   (queda en caché), con un orden de reglas que no depende de la app. Con la condición `kapi-css` (ver "CSS por
@@ -810,6 +810,34 @@ kapiToast.success("Trámite creado", { action: { label: "Ver trámite", onClick:
 Los toasts quedan encima de un modal abierto: la pila es `popover="manual"` (top layer) y, mientras hay un
 modal nativo abierto, vive dentro del de arriba (fuera de él todo es `inert`), así la acción sigue siendo
 clickeable. No hace falta montar otro `KapiToastContainer` dentro del modal.
+
+### Toasts: forma objeto, persistentes, `update` y `promise`
+
+Además del texto, cada atajo y `kapiToast.show` aceptan la forma objeto. Todo devuelve el id.
+
+```ts
+kapiToast.show({ tone: "warning", title: "Sesión por vencer", description: "Guarda antes de 5 minutos." });
+kapiToast.success({ title: "Exportado", description: "12 filas" });
+
+// Persistente: `duration: null` (o `Infinity`) queda hasta que se cierra.
+const id = kapiToast.info("Sincronizando legajos…", { duration: null });
+kapiToast.update(id, { tone: "success", title: "Legajos al día", duration: 3000 }); // `duration` reinicia el timer
+kapiToast.dismiss(id);
+
+// Carga → resultado: toast persistente con spinner que pasa a success o danger. Devuelve la misma promesa.
+await kapiToast.promise(guardar(datos), {
+  loading: "Guardando…",
+  success: (r) => ({ title: "Guardado", description: `Legajo ${r.legajo}` }),
+  error: (e) => `No se pudo guardar: ${String(e)}`
+});
+```
+
+- **Pausa:** con el puntero encima de la pila o el foco adentro, los timers se congelan y al salir siguen con lo
+  que les faltaba.
+- **Anuncios:** la pila es `aria-live="polite"`; los `danger` van arriba, en un grupo `aria-live="assertive"` que
+  está montado desde el inicio, así se anuncian con prioridad y una sola vez.
+- `kapiToast.update(id, { description: null })` quita la descripción; un `id` propio en `show` actualiza ese toast
+  si sigue vivo en vez de apilar otro.
 
 ## Chat
 

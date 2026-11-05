@@ -13,10 +13,14 @@ export {
 export type {
   KapiToastAction,
   KapiToastItem,
+  KapiToastMessage,
   KapiToastOptions,
+  KapiToastPromiseMessages,
+  KapiToastShowOptions,
   KapiToastStore,
   KapiToastStoreOptions,
   KapiToastTone,
+  KapiToastUpdate,
   KapiToastVariant
 } from "./toastStore";
 export { KapiSkeleton } from "./KapiSkeleton";

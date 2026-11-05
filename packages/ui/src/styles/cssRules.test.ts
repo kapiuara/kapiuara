@@ -37,8 +37,11 @@ const BASE_DIR = join(SRC, "styles");
  * Subido a 104.000 por RTL (T17): las propiedades lógicas (`inset-inline-start` en vez de `left`)
  * son más largas y el signo de dirección (`--kapi-inline-sign`) y `.kapi-flip-rtl` son de la base.
  * Medido después: 103.829.
+ * Subido a 104.200 por `.kapi-subtitle` (api-estable-2 S5): primitiva tipográfica pública junto a
+ * `.kapi-title`, que vivía solo en el CSS del demo y las apps perdían. Sin componente que la
+ * importe, su lugar es la base. Medido después: 104.113.
  */
-const BASE_MAX_BYTES = 104_000;
+const BASE_MAX_BYTES = 104_200;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

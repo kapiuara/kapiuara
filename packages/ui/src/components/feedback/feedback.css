@@ -362,3 +362,22 @@
     margin-top: var(--kapi-space-6);
   }
 }
+
+/* Segunda línea del toast (forma objeto con `description`). */
+.kapi-toast__desc {
+  display: block;
+  margin-top: 2px;
+  font-weight: 600;
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-ink-3);
+}
+/* Grupo `aria-live="assertive"` de los `danger`, arriba de la pila. Siempre montado (una live region
+   tiene que existir antes de su contenido); vacío, devuelve el `gap` de la pila para no dejar hueco. */
+.kapi-toasts__urgent {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-5);
+}
+.kapi-toasts__urgent:empty {
+  margin-bottom: calc(var(--kapi-space-5) * -1);
+}
