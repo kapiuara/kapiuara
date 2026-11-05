@@ -8,6 +8,7 @@ import {
 } from "./filterChipsLogic";
 import "./KapiFilterChips.css";
 import { joinClasses } from "../rootProps";
+import { useControllableState } from "../../hooks/useControllableState";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -30,10 +31,12 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   ref?: Ref<HTMLDivElement> | undefined;
   /** Chips, en orden; cada uno con `id`, texto y contador opcional. */
   items: KapiFilterChipItem<Id>[];
-  /** Id del chip activo. */
-  value: Id;
+  /** Id del chip activo; con él, el control es controlado. */
+  value?: Id | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en el primer chip. */
+  defaultValue?: Id | undefined;
   /** Se llama con el `id` del chip elegido. */
-  onChange: (id: Id) => void;
+  onChange?: ((id: Id) => void) | undefined;
   /** Tamaño de los chips. */
   size?: "sm" | "md";
   /** Textos fijos (clave `filterChips`). */
@@ -46,7 +49,8 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
  */
 export function KapiFilterChips<Id extends string = string>({
   items,
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   size = "md",
   labels,
@@ -56,7 +60,12 @@ export function KapiFilterChips<Id extends string = string>({
 }: KapiFilterChipsProps<Id>) {
   const tx = useLabels("filterChips", DEFAULT_FILTER_CHIPS_LABELS, labels);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const tabStop = activeChipIndex(items, value);
+  const [value, setValue] = useControllableState<Id | undefined>(
+    valueProp,
+    () => defaultValue ?? items[0]?.id,
+    onChange as ((id: Id | undefined) => void) | undefined
+  );
+  const tabStop = activeChipIndex(items, value ?? "");
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const next = nextChipIndex(index, items.length, e.key);
@@ -83,7 +92,7 @@ export function KapiFilterChips<Id extends string = string>({
           aria-pressed={it.id === value}
           aria-label={chipAriaLabel(it)}
           tabIndex={i === tabStop ? 0 : -1}
-          onClick={() => onChange(it.id)}
+          onClick={() => setValue(it.id)}
           onKeyDown={(e) => onKeyDown(e, i)}
         >
           <span>{it.label}</span>

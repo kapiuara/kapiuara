@@ -470,8 +470,8 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 - Estado controlado con nombre: `X` / `defaultX` / `onXChange(x)` (`KapiTree`: `selected`/`onSelectedChange`,
   `expanded`/`onExpandedChange`; `KapiTable`: `selectedIds`/`onSelectedIdsChange`,
   `expandedIds`/`onExpandedIdsChange`; `KapiAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
-- El valor principal de un control de elección es `value` / `onChange(value)` (`KapiTabs`, `KapiSegmented`,
-  `KapiFilterChips`, `KapiSelect`…).
+- El valor principal de un control de elección es `value` / `defaultValue` / `onChange(value)` (`KapiTabs`,
+  `KapiSegmented`, `KapiFilterChips`, `KapiSelect`…; ver «Controlado o sin controlar» en Formularios).
 - Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
   `KapiContextPanel`): la app es dueña del activo, normalmente desde el router.
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
@@ -1343,6 +1343,25 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
 - La clase del contenedor de un control que se envuelve solo es `fieldClassName` (en `KapiInput`,
   `KapiTextarea` y `KapiAutocomplete`, el `KapiField`; en `KapiNumberStepper` y `KapiSlider`, su caja).
   `wrapperClassName` sigue andando como alias deprecado.
+- **Controlado o sin controlar.** Todo control de valor acepta los dos modos: `value` + `onChange`
+  (controlado: el control muestra lo que diga `value` y cambiar sólo avisa) o `defaultValue` (sin
+  controlar: el control guarda los cambios y además avisa con `onChange`, si llega). Manda `value` cuando es
+  distinto de `undefined`; `null` cuenta como valor controlado («vacío» en `KapiSelect`, `KapiDatePicker`).
+  Sin controlar y con `name`, el envío nativo lleva el valor actual. Cubre `KapiRating`, `KapiSlider`,
+  `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`, `KapiDropdown`, `KapiAutocomplete`,
+  `KapiSearchChip`, `KapiDatePicker` y `KapiDateRangePicker`, además de los que ya lo tenían (`KapiSelect`,
+  `KapiChecklist`, `KapiTagInput`, `KapiCalendar`, las máscaras). Sin `value` ni `defaultValue`, los de
+  elección arrancan en la primera opción y los numéricos en su mínimo; `KapiRating` sin `onChange` ni
+  `defaultValue` sigue siendo una imagen de sólo lectura.
+
+  ```tsx
+  <form>
+    <KapiRating name="nota" defaultValue={3} />
+    <KapiSegmented name="estado" items={estados} defaultValue="activos" />
+    <KapiDatePicker name="desde" defaultValue={null} />
+  </form>
+  ```
+
 - `onChange`: los wrappers nativos (`KapiInput`, `KapiTextarea`, `KapiCheckbox`, `KapiSwitch`, `KapiRadio`)
   pasan el evento; los de valor (`KapiSelect`, `KapiDatePicker`, `KapiSlider`, `KapiSegmented`,
   `KapiRating`, `KapiFileUpload`) pasan el valor ya tipado.

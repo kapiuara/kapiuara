@@ -27,6 +27,7 @@ import {
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import { useKapiField } from "./KapiField";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
+import { useControllableState } from "../../hooks/useControllableState";
 import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
@@ -39,8 +40,13 @@ export type { KapiDatePickerMode };
 export type KapiDatePickerProps = {
   /** Qué se elige: sólo fecha, sólo hora, o ambas. */
   mode?: KapiDatePickerMode;
-  /** Valor actual. Se re-sincroniza cada vez que cambia (componente controlado). */
-  value?: Date | null;
+  /**
+   * Valor actual; con él (incluido `null`, «vacío») el campo es controlado: elegir o tipear sólo
+   * avisa con `onChange` y el campo muestra lo que diga `value`.
+   */
+  value?: Date | null | undefined;
+  /** Valor inicial sin controlar (sin `value`): el campo guarda lo elegido. @default null */
+  defaultValue?: Date | null | undefined;
   /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
   onChange?: (value: Date | null) => void;
   /** Texto de ejemplo del campo; por defecto depende de `mode` (`dd/mm/aaaa`, `hh:mm`…). */
@@ -89,7 +95,8 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
 /**
  * Date picker propio (sin librería): calendario + hora, dark-aware.
  * Se puede ELEGIR con el picker o TIPEAR (máscara dd/mm/aaaa, hh:mm; se parsea al salir del campo).
- * Controlado: si `value` cambia desde afuera, el texto, la selección y el mes visible se sincronizan.
+ * Controlado con `value` (incluido `null`) o sin controlar con `defaultValue`. Cuando cambia el valor
+ * (desde afuera o elegido sin controlar), el texto, la selección y el mes visible se sincronizan.
  * Teclado: abrir con el botón (o Flecha abajo en el campo) enfoca el día elegido (u hoy) en la grilla;
  * Escape cierra y devuelve el foco al campo.
  * Con `label` o `icon` el campo se dibuja como el chip de `KapiDropdown` (la misma clase
@@ -97,7 +104,8 @@ const HOURS = Array.from({ length: 24 }, (_, h) => h);
  */
 export const KapiDatePicker = ({
   mode = "date",
-  value = null,
+  value,
+  defaultValue,
   onChange,
   placeholder,
   icon,
@@ -130,24 +138,24 @@ export const KapiDatePicker = ({
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
 
   const [open, setOpen] = useState(false);
-  const [sel, setSel] = useState<Date | null>(value);
-  const [text, setText] = useState(() => formatValue(value, mode));
-  const [view, setView] = useState<Date>(() => value ?? new Date());
+  const controlled = value !== undefined;
+  const [sel, setSel] = useControllableState<Date | null>(value, defaultValue ?? null, onChange);
+  const [text, setText] = useState(() => formatValue(sel, mode));
+  const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
 
-  // Sincroniza con `value` durante el render (patrón recomendado por React, sin efecto ni parpadeo).
-  const valueKey = value ? value.getTime() : null;
+  // Sincroniza con el valor durante el render (patrón recomendado por React, sin efecto ni parpadeo).
+  const valueKey = sel ? sel.getTime() : null;
   const [syncedKey, setSyncedKey] = useState(valueKey);
   const [syncedMode, setSyncedMode] = useState(mode);
   if (syncedKey !== valueKey || syncedMode !== mode) {
     setSyncedKey(valueKey);
     setSyncedMode(mode);
-    setSel(value);
-    setText(formatValue(value, mode));
-    if (value) setView(value);
+    setText(formatValue(sel, mode));
+    if (sel) setView(sel);
   }
 
   // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
@@ -158,10 +166,11 @@ export const KapiDatePicker = ({
     setOpen(false);
   });
 
+  // Controlado, el texto vuelve al valor del padre; si el padre lo actualiza, la sincronización de
+  // arriba pone el nuevo en el próximo render.
   const commit = (d: Date | null) => {
     setSel(d);
-    setText(formatValue(d, mode));
-    onChange?.(d);
+    setText(formatValue(controlled ? sel : d, mode));
   };
 
   const onBlur = () => {

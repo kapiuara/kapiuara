@@ -32,6 +32,7 @@ import {
 import "./KapiAutocomplete.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiAutocompleteRenderContext = {
@@ -42,10 +43,12 @@ export type KapiAutocompleteRenderContext = {
 };
 
 type KapiAutocompleteBaseProps<T> = {
-  /** Input text (controlled). */
-  value: string;
+  /** Input text; with it the field is controlled. */
+  value?: string | undefined;
+  /** Valor inicial sin controlar (sin `value`): el campo guarda el texto tipeado. @default "" */
+  defaultValue?: string | undefined;
   /** Called with the new text on every keystroke, and with the option label on select (see `fillOnSelect`). */
-  onChange: (text: string) => void;
+  onChange?: ((text: string) => void) | undefined;
   /** Called when a suggestion is chosen (Enter or click). */
   onSelect?: (option: T) => void;
   /** Text of an option. Defaults to the string itself or its `label` property. */
@@ -137,8 +140,9 @@ type AsyncState<T> = { query: string; options: readonly T[] };
  */
 export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const {
-    value,
-    onChange,
+    value: valueProp,
+    defaultValue,
+    onChange: onChangeProp,
     onSelect,
     getLabel: getLabelProp,
     getKey,
@@ -172,6 +176,7 @@ export const KapiAutocomplete = <T,>(props: KapiAutocompleteProps<T>) => {
   const loadingText = loadingProp ?? tx.loading;
 
   const field = useKapiField();
+  const [value, onChange] = useControllableState(valueProp, defaultValue ?? "", onChangeProp);
   const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const wraps = label != null || Boolean(help);
   const autoId = useId();

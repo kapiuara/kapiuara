@@ -2,6 +2,24 @@
 
 ## No publicado
 
+### Agregado: modo sin controlar (`defaultValue`) en los controles de valor
+
+- `KapiRating`, `KapiSlider`, `KapiNumberStepper`, `KapiSegmented`, `KapiTabs`, `KapiFilterChips`,
+  `KapiDropdown`, `KapiAutocomplete` y `KapiSearchChip` aceptan `defaultValue`, y `value` (y `onChange`) pasan
+  a ser opcionales. Con `value` siguen controlados como antes; sin él guardan el cambio y avisan con el mismo
+  `onChange` de siempre. Con `name`, un `<form>` nativo envía el valor actual también sin controlar.
+- Sin `value` ni `defaultValue`: `KapiSegmented`, `KapiTabs`, `KapiFilterChips` y `KapiDropdown` arrancan en
+  la primera opción; `KapiSlider` en `min`; `KapiNumberStepper` en 0 acotado a `min`/`max`; los de texto
+  vacíos. `KapiRating` con `defaultValue` es interactivo aunque no tenga `onChange`; con `value` y sin
+  `onChange` sigue siendo de sólo lectura.
+- `KapiDatePicker` y `KapiDateRangePicker` suman `defaultValue` y dejan explícito el contrato: con `value`
+  (incluido `null`, «vacío») son controlados y muestran lo que diga `value`. **Cambio de comportamiento:**
+  antes, con un `value` fijo que el padre no actualizaba, el campo se quedaba con la fecha elegida; ahora
+  vuelve al `value` del padre (como cualquier control controlado). Para un valor inicial que el campo
+  administre solo, usar `defaultValue`.
+- Todos usan el mismo hook interno (`useControllableState`) que `KapiSelect`, `KapiChecklist` y las tablas.
+  Sin cambios visuales.
+
 ### Agregado: `ref` en todos los componentes públicos
 
 - Todo componente con elemento propio declara `ref` en sus props (antes TypeScript lo rechazaba en `KapiCard`,

@@ -15,6 +15,7 @@ import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
+import { useControllableState } from "../../hooks/useControllableState";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -42,10 +43,12 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional. */
   tabs: KapiTabItem<Id>[];
-  /** Id de la pestaña activa (controlado). */
-  value: Id;
+  /** Id de la pestaña activa; con él, las pestañas son controladas. */
+  value?: Id | undefined;
+  /** Valor inicial sin controlar (sin `value`): las pestañas guardan la elegida. Sin ninguno de los dos arranca en la primera. */
+  defaultValue?: Id | undefined;
   /** Se llama con el `id` de la pestaña elegida (click o flechas). */
-  onChange: (id: Id) => void;
+  onChange?: ((id: Id) => void) | undefined;
   /**
    * Base de ids para vincular cada tab con su `KapiTabPanel` (misma `idBase`). Con ella, cada tab
    * lleva `aria-controls`; sin ella, los tabs igual tienen id estable pero no apuntan a paneles
@@ -55,12 +58,13 @@ export type KapiTabsProps<Id extends string = string> = Omit<
 };
 
 /**
- * Pestañas segmentadas (controladas), con navegación por teclado (activación automática).
+ * Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `KapiTabPanel`.
  */
 export function KapiTabs<Id extends string = string>({
   tabs,
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   className,
   idBase,
@@ -71,9 +75,14 @@ export function KapiTabs<Id extends string = string>({
   const autoBase = useId();
   const base = idBase ?? autoBase;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [value, setValue] = useControllableState<Id | undefined>(
+    valueProp,
+    () => defaultValue ?? tabs[0]?.id,
+    onChange as ((id: Id | undefined) => void) | undefined
+  );
 
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
-    active: value,
+    active: value ?? null,
     deps: [tabs],
     findActive: (tablist) => tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
   });
@@ -102,15 +111,15 @@ export function KapiTabs<Id extends string = string>({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
-    if (e.defaultPrevented) return;
-    const next = nextTabId(
+    if (e.defaultPrevented || value === undefined) return;
+    const next = nextTabId<Id>(
       tabs.map((t) => t.id),
       value,
       e.key
     );
     if (next === undefined) return;
     e.preventDefault();
-    onChange(next);
+    setValue(next);
     refs.current[next]?.focus();
   };
 
@@ -140,7 +149,7 @@ export function KapiTabs<Id extends string = string>({
             aria-selected={on}
             tabIndex={on ? 0 : -1}
             className={tabClasses(on)}
-            onClick={() => onChange(t.id)}
+            onClick={() => setValue(t.id)}
           >
             {t.icon}
             {t.label}

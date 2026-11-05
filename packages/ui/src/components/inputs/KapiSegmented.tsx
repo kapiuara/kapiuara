@@ -5,6 +5,7 @@ import { KapiTooltip } from "../overlays/KapiTooltip";
 import { nextRadioIndex } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
 import { useKapiField } from "./KapiField";
+import { useControllableState } from "../../hooks/useControllableState";
 import { assignRef, fieldControlProps } from "./fieldLogic";
 import { resolveTone, type KapiTone } from "../tone";
 
@@ -47,10 +48,12 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
 > & {
   /** Opciones, en orden; cada una con `id`, `label` y opcionalmente `icon`. */
   items: KapiSegmentedItem<Id>[];
-  /** `id` de la opción seleccionada (controlado). */
-  value: Id;
+  /** `id` de la opción seleccionada; con él, el control es controlado. */
+  value?: Id | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */
+  defaultValue?: Id | undefined;
   /** Se llama con el `id` de la opción elegida. */
-  onChange: (id: Id) => void;
+  onChange?: ((id: Id) => void) | undefined;
   /** `text` sólo label · `icon` sólo ícono (label en tooltip) · `both` ambos. */
   variant?: KapiSegmentedVariant | undefined;
   /** Name for native forms: renders an `<input type="hidden">` with the selected `id`. */
@@ -73,7 +76,8 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
  */
 export const KapiSegmented = <Id extends string | number = string>({
   items,
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   variant = "text",
   "aria-label": ariaLabel,
@@ -95,9 +99,14 @@ export const KapiSegmented = <Id extends string | number = string>({
     labelable: false,
     ariaLabel
   });
+  const [value, setValue] = useControllableState<Id | undefined>(
+    valueProp,
+    () => defaultValue ?? items[0]?.id,
+    onChange as ((id: Id | undefined) => void) | undefined
+  );
   const activeItem = items.find((i) => i.id === value);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
-    active: value,
+    active: value ?? null,
     deps: [items, variant],
     findActive: (group) => group.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
   });
@@ -108,7 +117,7 @@ export const KapiSegmented = <Id extends string | number = string>({
     const target = next === undefined ? undefined : items[next];
     if (next === undefined || !target) return;
     e.preventDefault();
-    onChange(target.id);
+    setValue(target.id);
     containerRef.current?.querySelectorAll<HTMLElement>('[role="radio"]')[next]?.focus();
   };
 
@@ -151,7 +160,7 @@ export const KapiSegmented = <Id extends string | number = string>({
             className={`kapi-seg__btn${on ? " is-on" : ""}`}
             data-color={on ? activeToneOf(it) : undefined}
             data-tone={it.tone}
-            onClick={() => onChange(it.id)}
+            onClick={() => setValue(it.id)}
           >
             {(variant === "icon" || variant === "both") && it.icon && (
               <span className="kapi-seg__ico">{it.icon}</span>
@@ -173,7 +182,7 @@ export const KapiSegmented = <Id extends string | number = string>({
           );
         return btn;
       })}
-      {name && <input type="hidden" name={name} value={String(value)} />}
+      {name && <input type="hidden" name={name} value={value === undefined ? "" : String(value)} />}
     </div>
   );
 };

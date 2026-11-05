@@ -32,6 +32,7 @@ import {
 } from "./dateRangeLogic";
 import { useKapiField } from "./KapiField";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
+import { useControllableState } from "../../hooks/useControllableState";
 import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
@@ -62,8 +63,13 @@ export const DEFAULT_DATE_RANGE_LABELS: KapiDateRangePickerLabels = {
 };
 
 export type KapiDateRangePickerProps = {
-  /** Rango actual (`from`/`to`). Se re-sincroniza cada vez que cambia (componente controlado). */
+  /**
+   * Rango actual (`from`/`to`); con él el campo es controlado: elegir o tipear sólo avisa con
+   * `onChange` y el campo muestra lo que diga `value`.
+   */
   value?: KapiDateRange | undefined;
+  /** Valor inicial sin controlar (sin `value`): el campo guarda el rango elegido. Sin él arranca vacío. */
+  defaultValue?: KapiDateRange | undefined;
   /** Se llama con el rango completo, con una sola punta abierta, o vacío al borrar. */
   onChange?: ((value: KapiDateRange) => void) | undefined;
   /** Texto de ejemplo del campo. */
@@ -120,7 +126,8 @@ const rangeKey = (r: KapiDateRange) => `${r.from?.getTime() ?? ""}-${r.to?.getTi
  * `.kapi-filterchip`), para una fila de filtros que mezcle los dos.
  */
 export const KapiDateRangePicker = ({
-  value = EMPTY_RANGE,
+  value,
+  defaultValue,
   onChange,
   placeholder = "dd/mm/aaaa – dd/mm/aaaa",
   icon,
@@ -152,25 +159,25 @@ export const KapiDateRangePicker = ({
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
-  const [sel, setSel] = useState<KapiDateRange>(value);
-  const [draft, setDraft] = useState<KapiDateRange>(value);
+  const controlled = value !== undefined;
+  const [sel, setSel] = useControllableState<KapiDateRange>(value, defaultValue ?? EMPTY_RANGE, onChange);
+  const [draft, setDraft] = useState<KapiDateRange>(sel);
   const [hover, setHover] = useState<Date | null>(null);
-  const [text, setText] = useState(() => formatRange(value));
-  const [view, setView] = useState<Date>(() => value.from ?? new Date());
+  const [text, setText] = useState(() => formatRange(sel));
+  const [view, setView] = useState<Date>(() => sel.from ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
 
-  // Sincroniza con `value` durante el render (mismo patrón que KapiDatePicker).
-  const key = rangeKey(value);
+  // Sincroniza con el valor durante el render (mismo patrón que KapiDatePicker).
+  const key = rangeKey(sel);
   const [syncedKey, setSyncedKey] = useState(key);
   if (syncedKey !== key) {
     setSyncedKey(key);
-    setSel(value);
-    setDraft(value);
-    setText(formatRange(value));
-    if (value.from) setView(value.from);
+    setDraft(sel);
+    setText(formatRange(sel));
+    if (sel.from) setView(sel.from);
   }
 
   const close = () => {
@@ -187,11 +194,13 @@ export const KapiDateRangePicker = ({
     close();
   });
 
+  // Controlado, borrador y texto vuelven al valor del padre; si el padre lo actualiza, la
+  // sincronización de arriba pone el nuevo en el próximo render.
   const commit = (r: KapiDateRange) => {
     setSel(r);
-    setDraft(r);
-    setText(formatRange(r));
-    onChange?.(r);
+    const shown = controlled ? sel : r;
+    setDraft(shown);
+    setText(formatRange(shown));
   };
 
   const onBlur = () => {
