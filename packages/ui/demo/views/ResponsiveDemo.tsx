@@ -54,7 +54,7 @@ const COLUMNS: KapiTableColumn<Enrollment>[] = [
     key: "status",
     label: "Estado",
     width: 120,
-    render: (r) => <KapiBadge variant={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
+    render: (r) => <KapiBadge tone={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
   },
   { key: "amount", label: "Cuota", width: 120, align: "right" }
 ];
@@ -132,7 +132,7 @@ export const ResponsiveDemo = () => {
                       <li key={r.id} className="rd-card">
                         <div className="rd-card__row">
                           <strong>{r.student}</strong>
-                          <KapiBadge variant={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
+                          <KapiBadge tone={STATUS_VARIANT[r.status]}>{r.status}</KapiBadge>
                         </div>
                         <div className="rd-card__row rd-note">
                           <span>{r.program}</span>
@@ -188,7 +188,7 @@ export const ResponsiveDemo = () => {
                       key={especialidad}
                       responsive
                       title={especialidad}
-                      actions={<KapiBadge variant="success">Abierta</KapiBadge>}
+                      actions={<KapiBadge tone="success">Abierta</KapiBadge>}
                       footer={
                         <>
                           <KapiButton size="sm">Ver</KapiButton>
@@ -217,7 +217,7 @@ export const ResponsiveDemo = () => {
             </p>
             <p>
               <code>{SHELL_MOBILE_QUERY}</code>{" "}
-              <KapiBadge variant={windowIsMobile ? "warning" : "success"}>
+              <KapiBadge tone={windowIsMobile ? "warning" : "success"}>
                 {windowIsMobile ? "Ventana en modo móvil" : "Ventana en modo escritorio"}
               </KapiBadge>
             </p>
@@ -231,7 +231,7 @@ export const ResponsiveDemo = () => {
             </p>
             <p>
               <code>{COARSE_POINTER_QUERY}</code>{" "}
-              <KapiBadge variant={coarsePointer ? "warning" : "success"}>
+              <KapiBadge tone={coarsePointer ? "warning" : "success"}>
                 {coarsePointer ? "Puntero grueso (táctil)" : "Puntero fino (mouse)"}
               </KapiBadge>
             </p>

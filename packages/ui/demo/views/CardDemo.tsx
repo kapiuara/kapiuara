@@ -18,7 +18,7 @@ export const CardDemo = () => (
     <SectionTitle>Por props · título, acciones y pie</SectionTitle>
     <KapiCard
       title="Inscripciones vigentes"
-      actions={<KapiBadge variant="primary">3</KapiBadge>}
+      actions={<KapiBadge tone="primary">3</KapiBadge>}
       footer={
         <>
           <KapiButton size="sm">Cancelar</KapiButton>
@@ -57,7 +57,7 @@ export const CardDemo = () => (
           style={{ padding: "12px 20px", borderBottom: "1px solid var(--kapi-line)" }}
         >
           <span className="kapi-strong">{r}</span>
-          <KapiBadge variant="success" size="sm">
+          <KapiBadge tone="success" size="sm">
             Aprobada
           </KapiBadge>
         </div>
@@ -68,7 +68,7 @@ export const CardDemo = () => (
     <KapiCard
       interactive
       title="Plan de estudios"
-      actions={<KapiBadge variant="primary">2026</KapiBadge>}
+      actions={<KapiBadge tone="primary">2026</KapiBadge>}
       footer={
         <KapiButton size="sm" variant="primary">
           Abrir

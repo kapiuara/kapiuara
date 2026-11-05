@@ -1,0 +1,58 @@
+Objective: close the public-API gaps from the full-system audit (2026-11-05) before migrating apps, then the internal and growth items, in the order given.
+Branch: feat/api-estable (then one branch per block) · Delivery: one PR per block (red, yellow, green), merged on green CI · Runner: vitest (`pnpm check -- --maxWorkers=2`), `pnpm build`, visual regression in Docker when CSS changes.
+Policy (assumption, applies to every S#): renames never break. The new name is canonical; the old name stays as a `@deprecated` alias (JSDoc says what replaces it) with the same behavior until 1.0. No tag or release.
+
+## Specs
+
+- S1: "Vocabulario de color. Badge usa variant para el color y tone para sólido/suave; Alert usa variant; Avatar usa color; el resto usa tone. Además Alert dice danger y los toasts dicen error. Propuesta: un solo tone con un único tipo exportado (KapiTone) en todos los componentes."
+- S2: "Validación en dos sistemas. Input, Textarea, Autocomplete y NumberStepper usan status="err"; Select, Segmented y Slider usan invalid + KapiField. La clase del contenedor también tiene dos nombres: fieldClassName y wrapperClassName. Para formularios grandes esto es lo más importante."
+- S3: "KapiTable no tiene onRowClick ni getRowProps (lo verifiqué). "Clic en la fila y abre el detalle" hoy no se puede hacer."
+- S4: "KapiMenuItem no tiene href (links del router), atajo, check ni submenú, y el label es solo texto (verificado). Como es el único tipo de ítem de menú, afecta a todos los menús."
+- S5: "KapiAccountMenu tiene los ítems fijos. Agregar algo como "Cambiar organización" obliga a hacer un fork."
+- S6: "ref en los tipos. Card, Alert, Tabs, Modal, Offcanvas y varios más no lo declaran, así que TypeScript rechaza pasarlo, aunque el CLAUDE.md lo exige."
+- S7: "defaultValue faltante. Rating, Slider, Tabs, Segmented, FilterChips y Dropdown solo funcionan controlados."
+- S8: "Nombres sueltos: Tabs usa tabs donde los demás usan items. Tree usa expanded y Table usa expandedIds. Wizard tiene onCancel, que la convención prohíbe. kapiAlert() abre un diálogo pero se llama igual que el banner KapiAlert."
+- S9: "Bug real: los toasts no están en la top layer (verificado: es un createPortal común), así que quedan debajo de un modal abierto. Pasa con cualquier "Guardado ✓" que se dispare desde un modal."
+- S10: "KapiDropdown es un Select chiquito con su propio teclado y sin contrato de campo. ShapeSheet hace lo mismo que el panel de Fab, pero no es controlado. Convendría unificarlos o deprecarlos."
+- S11: "Seis implementaciones a mano de "cerrar con clic afuera o Escape": conviene un useDismiss."
+- S12: "Unos 12 estados controlados escritos a mano en lugar de useControllableState."
+- S13: "Tres cargadores async copiados; el de Autocomplete no cancela pedidos viejos."
+- S14: "Tooltip, Fab y el panel de columnas calculan la posición por fuera de usePlacement."
+- S15: "Helpers viejos que ya solo usan los tests."
+- S16: "Virtualización con alto de fila variable, y también en el menú de Select y en Tree."
+- S17: "RTL, idiomas que no sean español y la semana que hoy siempre arranca el lunes."
+- S18: "iframes y shadow DOM."
+- S19: "Posible desfasaje de hidratación con SSR en el tema."
+
+## Tasks
+
+Red block (PR 1): T1 S1 · T2 S2 · T3 S3 · T4 S4 · T5 S5 · T6 S6 · T7 S7 · T8 S8 · T9 S9 · T10 S10
+Yellow block (PR 2): T11 S11 · T12 S12 · T13 S13 · T14 S14 · T15 S15
+Green block (PR 3): T16 S16 · T17 S17 · T18 S18 · T19 S19
+Route: inline by default; a bounded writer per unit only past the context backstop (no parallel writers: limited RAM).
+
+- T1 S1 — done (uncommitted) · route: delegated writer · RED: `src/components/tone.test.tsx` 13/19 failing before implementation · GREEN: 19/19; `pnpm check` 3233/3233, `pnpm build` ok
+- T2 S2 — pending
+- T3 S3 — pending
+- T4 S4 — pending
+- T5 S5 — pending
+- T6 S6 — pending
+- T7 S7 — pending
+- T8 S8 — pending
+- T9 S9 — pending
+- T10 S10 — pending
+- T11 S11 — pending
+- T12 S12 — pending
+- T13 S13 — pending
+- T14 S14 — pending
+- T15 S15 — pending
+- T16 S16 — pending
+- T17 S17 — pending
+- T18 S18 — pending
+- T19 S19 — pending
+
+## Log
+
+- L1 (2026-11-05) "dale ahce todo esto completo full" + the pasted red/yellow/green list (quoted in S1–S19) + "en roden asi queda bien".
+- L2 Deprecation-alias policy chosen so gestion (already linked) keeps compiling while it migrates; the audit had proposed it as the rule for 1.0.
+- L3 (2026-11-05) T1 done (uncommitted). `KapiTone` in `src/components/tone.ts` (exported from the root barrel) with the alias helpers `normalizeTone`/`resolveTone`/`resolveBadgeLook`. Canonical: Badge `tone` (color) + `variant` (`KapiBadgeAppearance`, shape), resolved by value so the old swap keeps working; Alert/Confirm/`kapiConfirm`/`kapiAlert` `tone`; Avatar/AvatarGroup `tone`; Segmented item `color` → `activeTone` (active color), `tone` unchanged (permanent tint): two behaviors, one vocabulary; Countdown `badgeTone` → `badgeVariant`; `kapiToast.danger` (`error` alias, item keeps `variant`). Old names `@deprecated`, same classes (`.kapi-toast__icon--danger` added beside `--error`). Internal `src/` and `demo/` migrated.

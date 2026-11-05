@@ -6,12 +6,16 @@ import "./KapiConfirm.css";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { resolveTone, type KapiTone } from "../tone";
 
-export type KapiConfirmVariant = "danger" | "warning" | "success" | "info" | "question";
+/** Tonos de `KapiConfirm`: un subconjunto de `KapiTone` más `question` (el neutro). */
+export type KapiConfirmTone = Extract<KapiTone, "danger" | "warning" | "success" | "info"> | "question";
+/** @deprecated Usar `KapiConfirmTone`. */
+export type KapiConfirmVariant = KapiConfirmTone;
 
-type VariantSpec = { Icon: ComponentType<LucideProps>; button: KapiButtonVariant };
+type ToneSpec = { Icon: ComponentType<LucideProps>; button: KapiButtonVariant };
 
-const VARIANTS: Record<KapiConfirmVariant, VariantSpec> = {
+const TONES: Record<KapiConfirmTone, ToneSpec> = {
   danger: { Icon: Trash2, button: "danger" },
   warning: { Icon: AlertTriangle, button: "primary" },
   success: { Icon: CheckCircle2, button: "primary" },
@@ -20,10 +24,10 @@ const VARIANTS: Record<KapiConfirmVariant, VariantSpec> = {
 };
 
 /**
- * Textos fijos: cancelar, el confirmar por defecto de cada `variant` y el error genérico que
+ * Textos fijos: cancelar, el confirmar por defecto de cada `tone` y el error genérico que
  * muestra `KapiDialogHost` cuando un `onConfirm` asíncrono falla sin mensaje.
  */
-export type KapiConfirmLabels = { cancel: string; error: string } & Record<KapiConfirmVariant, string>;
+export type KapiConfirmLabels = { cancel: string; error: string } & Record<KapiConfirmTone, string>;
 
 export const DEFAULT_CONFIRM_LABELS: KapiConfirmLabels = {
   cancel: "Cancelar",
@@ -51,12 +55,14 @@ export type KapiConfirmProps = KapiRootProps & {
    * inocua disfrazada de destructiva asusta a quien la lee y nadie se entera. Quien de verdad borra,
    * lo pide.
    */
+  tone?: KapiConfirmTone | undefined;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
   variant?: KapiConfirmVariant | undefined;
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título (qué se va a hacer, consecuencias). */
   message?: ReactNode | undefined;
-  /** Default según `variant` (`labels.<variant>`: Sí / Eliminar / Continuar / Aceptar / Aceptar). */
+  /** Default según `tone` (`labels.<tone>`: Sí / Eliminar / Continuar / Aceptar / Aceptar). */
   confirmLabel?: string | undefined;
   /** Gana sobre `labels.cancel` ("Cancelar"). */
   cancelLabel?: string | undefined;
@@ -79,11 +85,12 @@ export type KapiConfirmProps = KapiRootProps & {
  * Confirmación (envuelve a KapiModal `sm` sin header). Controlada:
  * `open` + `onConfirm` + `onClose`. El foco inicial cae en "Cancelar". `loading` y `error`
  * representan una acción asíncrona en curso o fallida (los usa `KapiDialogHost`).
- * Sin `variant` es una pregunta neutra; un borrado pide `variant="danger"` explícito (ver la prop).
+ * Sin `tone` es una pregunta neutra; un borrado pide `tone="danger"` explícito (ver la prop).
  */
 export const KapiConfirm = ({
   open,
-  variant = "question",
+  tone,
+  variant,
   title,
   message,
   confirmLabel,
@@ -99,9 +106,10 @@ export const KapiConfirm = ({
 }: KapiConfirmProps) => {
   const titleId = useId();
   const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS, labels);
-  /* Un `variant` que no existe (llega de JS sin tipos) cae al neutro, igual que la ausencia. */
-  const known = variant in VARIANTS ? variant : "question";
-  const { Icon, button } = VARIANTS[known];
+  /* Un tono que no existe (llega de JS sin tipos) cae al neutro, igual que la ausencia. */
+  const picked = resolveTone(tone, variant, "question");
+  const known: KapiConfirmTone = picked in TONES ? (picked as KapiConfirmTone) : "question";
+  const { Icon, button } = TONES[known];
   // Con una acción en curso ningún pedido de cierre llega al padre.
   const requestClose = loading ? () => {} : onClose;
 

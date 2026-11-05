@@ -2,6 +2,7 @@
 .kapi-toast__icon--success {
   background: var(--kapi-success-bg);
 }
+.kapi-toast__icon--danger,
 .kapi-toast__icon--error {
   background: var(--kapi-danger-bg);
 }

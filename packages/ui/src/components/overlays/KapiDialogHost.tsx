@@ -13,19 +13,20 @@ import {
   dialogStore,
   type KapiAlertOptions,
   type KapiConfirmOptions,
-  type KapiAlertDialogVariant,
+  type KapiAlertDialogTone,
   type KapiDialogStore
 } from "./dialogStore";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { resolveTone } from "../tone";
 
 /** Textos fijos del host: botón de los avisos y mensaje de carga por defecto. */
 export type KapiDialogLabels = { accept: string; loading: string };
 
 export const DEFAULT_DIALOG_LABELS: KapiDialogLabels = { accept: "Aceptar", loading: "Cargando…" };
 
-const ALERT_ICONS: Record<KapiAlertDialogVariant, ComponentType<LucideProps>> = {
+const ALERT_ICONS: Record<KapiAlertDialogTone, ComponentType<LucideProps>> = {
   success: CheckCircle2,
-  error: XCircle,
+  danger: XCircle,
   info: Info,
   warning: AlertTriangle
 };
@@ -47,8 +48,9 @@ const AlertDialog = ({
   onClose: () => void;
 }) => {
   const titleId = useId();
-  const variant = options.variant && options.variant in ALERT_ICONS ? options.variant : "info";
-  const Icon = ALERT_ICONS[variant];
+  const picked = resolveTone(options.tone, options.variant, "info");
+  const tone: KapiAlertDialogTone = picked in ALERT_ICONS ? (picked as KapiAlertDialogTone) : "info";
+  const Icon = ALERT_ICONS[tone];
   return (
     <KapiModal
       size="sm"
@@ -62,7 +64,7 @@ const AlertDialog = ({
         </KapiButton>
       }
     >
-      <div className={`kapi-confirm__icon kapi-confirm__icon--${variant}`}>
+      <div className={`kapi-confirm__icon kapi-confirm__icon--${tone}`}>
         <Icon size={28} strokeWidth={2} />
       </div>
       <div id={titleId} className="kapi-confirm__title">
@@ -115,7 +117,7 @@ const ConfirmDialog = ({
       open
       title={options.title}
       message={options.message}
-      variant={options.variant}
+      tone={options.tone ?? options.variant}
       confirmLabel={options.confirmLabel}
       cancelLabel={options.cancelLabel}
       loading={state.busy}

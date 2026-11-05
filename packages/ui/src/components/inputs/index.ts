@@ -79,6 +79,7 @@ export type { KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload
 export { KapiSegmented } from "./KapiSegmented";
 export type {
   KapiSegmentedColor,
+  KapiSegmentedTone,
   KapiSegmentedItem,
   KapiSegmentedProps,
   KapiSegmentedVariant

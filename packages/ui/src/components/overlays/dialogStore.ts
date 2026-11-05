@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import type { KapiConfirmVariant } from "./KapiConfirm";
+import type { KapiConfirmTone, KapiConfirmVariant } from "./KapiConfirm";
+import type { KapiTone } from "../tone";
 
 /** Opciones de `kapiConfirm()`: las mismas de `KapiConfirm` sin el estado de apertura. */
 export type KapiConfirmOptions = {
@@ -7,9 +8,11 @@ export type KapiConfirmOptions = {
   title: string;
   /** Detalle bajo el título. */
   message?: ReactNode;
-  /** danger (default) · warning · success · info · question. */
+  /** question (default) · danger · warning · success · info: ícono, color y label del botón. */
+  tone?: KapiConfirmTone;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
   variant?: KapiConfirmVariant;
-  /** Texto del botón de confirmar (default según `variant`). */
+  /** Texto del botón de confirmar (default según `tone`). */
   confirmLabel?: string;
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
   cancelLabel?: string;
@@ -24,7 +27,10 @@ export type KapiConfirmOptions = {
   onConfirm?: () => unknown | Promise<unknown>;
 };
 
-export type KapiAlertDialogVariant = "success" | "error" | "info" | "warning";
+/** Tonos de `kapiAlert()` (subconjunto de `KapiTone`). */
+export type KapiAlertDialogTone = Extract<KapiTone, "success" | "danger" | "info" | "warning">;
+/** @deprecated Usar `KapiAlertDialogTone`: `error` pasó a llamarse `danger` (sigue aceptado). */
+export type KapiAlertDialogVariant = KapiAlertDialogTone | "error";
 
 /** Opciones de `kapiAlert()`: aviso con un solo botón. */
 export type KapiAlertOptions = {
@@ -32,7 +38,9 @@ export type KapiAlertOptions = {
   title: string;
   /** Detalle bajo el título. */
   message?: ReactNode;
-  /** success · error · info (default) · warning: define ícono y color. */
+  /** success · danger · info (default) · warning: define ícono y color. */
+  tone?: KapiAlertDialogTone;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`; el viejo `error` se lee como `danger`. */
   variant?: KapiAlertDialogVariant;
   /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
   acceptLabel?: string;
@@ -205,7 +213,7 @@ export const dialogStore = createDialogStore();
 /** Confirmación imperativa: `if (await kapiConfirm({ title: "¿Eliminar?" })) …`. */
 export const kapiConfirm = (options: KapiConfirmOptions): Promise<boolean> => dialogStore.confirm(options);
 
-/** Aviso imperativo con un solo botón: `await kapiAlert({ title: "Guardado", variant: "success" })`. */
+/** Aviso imperativo con un solo botón: `await kapiAlert({ title: "Guardado", tone: "success" })`. */
 export const kapiAlert = (options: KapiAlertOptions): Promise<void> => dialogStore.alert(options);
 
 /**

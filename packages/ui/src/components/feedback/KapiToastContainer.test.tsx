@@ -54,7 +54,7 @@ describe("KapiToastContainer salida (DOM)", () => {
   it("el botón de cerrar inicia la salida", () => {
     renderKapi(<KapiToastContainer closeLabel="Cerrar aviso" />);
     act(() => {
-      kapiToast.error("Falló");
+      kapiToast.danger("Falló");
     });
     fireEvent.click(screen.getByRole("button", { name: "Cerrar aviso" }));
     expect(toastOf("Falló")).toHaveClass("kapi-toast--out");
@@ -100,7 +100,7 @@ describe("KapiToastContainer salida (DOM)", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {});
     try {
       act(() => {
-        kapiToast.error("Falló", {
+        kapiToast.danger("Falló", {
           action: {
             label: "Reintentar",
             onClick: () => {

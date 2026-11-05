@@ -1,10 +1,13 @@
 import type { CSSProperties, HTMLAttributes } from "react";
 import { colorIndexFrom, initialsFrom } from "./avatarLogic";
-import type { KapiBadgeVariant } from "./KapiBadge";
+import { resolveTone, type KapiTone } from "../tone";
 import "./display.css";
 
 export type KapiAvatarSize = "sm" | "md" | "lg" | number;
-export type KapiAvatarColor = "auto" | KapiBadgeVariant;
+/** Tono de un avatar: `auto` (según el nombre) o un `KapiTone`. */
+export type KapiAvatarTone = "auto" | KapiTone;
+/** @deprecated Usar `KapiAvatarTone`. */
+export type KapiAvatarColor = KapiAvatarTone;
 
 export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
   /** Nombre completo: de acá salen las iniciales y el color automático. */
@@ -15,12 +18,14 @@ export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
   src?: string;
   /** `sm` 28 · `md` 36 · `lg` 48, o un número con el tamaño exacto en px. */
   size?: KapiAvatarSize;
-  /** `auto` elige un rol de forma determinística según `name`. */
-  color?: KapiAvatarColor;
+  /** Color por rol; `auto` elige uno de forma determinística según `name`. @default "auto" */
+  tone?: KapiAvatarTone | undefined;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
+  color?: KapiAvatarColor | undefined;
 };
 
 /** Orden fijo de los roles para el color automático (cambiarlo cambia los colores de todos). */
-export const AVATAR_ROLES: ReadonlyArray<KapiBadgeVariant> = [
+export const AVATAR_ROLES: ReadonlyArray<KapiTone> = [
   "primary",
   "success",
   "info",
@@ -36,7 +41,7 @@ export const avatarClasses = ({
   className = ""
 }: {
   size?: KapiAvatarSize | undefined;
-  role: KapiBadgeVariant;
+  role: KapiTone;
   className?: string | undefined;
 }): string =>
   [
@@ -54,13 +59,15 @@ export function KapiAvatar({
   initials,
   src,
   size = "md",
-  color = "auto",
+  tone,
+  color,
   className,
   style,
   ...rest
 }: KapiAvatarProps) {
+  const picked = resolveTone(tone, color, "auto");
   const role =
-    color === "auto" ? (AVATAR_ROLES[colorIndexFrom(name, AVATAR_ROLES.length)] ?? "neutral") : color;
+    picked === "auto" ? (AVATAR_ROLES[colorIndexFrom(name, AVATAR_ROLES.length)] ?? "neutral") : picked;
   /* `role="img"` saca el texto del árbol de accesibilidad: sin rótulo, las iniciales se ven pero
      no se leen y axe lo marca como imagen sin alternativa (`role-img-alt`, seria). El mejor rótulo
      es el nombre completo; si no hay, las iniciales que se muestran; y si no hay nada que decir, el

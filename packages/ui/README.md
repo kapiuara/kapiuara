@@ -73,6 +73,14 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - Overlays controlados: `open` + `onClose()` (Escape, fondo, X y Cancelar piden cierre); paneles plegables:
   `collapsed`/`defaultCollapsed`/`onCollapsedChange`. Ej.: `<KapiModal open={open} onClose={() => setOpen(false)}>…</KapiModal>`.
 - `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
+- Color semántico: siempre la prop `tone`, con valores de `KapiTone` (`neutral` · `primary` · `success` · `info` ·
+  `warning` · `danger`) o un subconjunto. El rojo se llama `danger` en todos lados. En `KapiBadge`, `tone` es el
+  color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En los ítems de
+  `KapiSegmented`, `tone` tiñe siempre y `activeTone` colorea el ítem activo.
+- Renombres: el nombre nuevo es el canónico y el viejo queda como alias `@deprecated` (mismo comportamiento) hasta
+  1.0. Siguen andando `variant` como color en `KapiBadge`/`KapiAlert`/`KapiConfirm`/`kapiConfirm`/`kapiAlert`,
+  `tone="solid"` en `KapiBadge`, `color` en `KapiAvatar` y en los ítems de `KapiSegmented`, `badgeTone` en
+  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`).
 - Para sumar un componente al playground: una sección en `demo/catalog.tsx`.
 
 ## Accesibilidad: nombrar lo que se repite
@@ -390,7 +398,7 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
 - `contextMenuItems` en `KapiShell` habilita el menú del sistema (doble click derecho). El arrastre con click derecho scrollea siempre.
 - Avisos de atención (vencimientos, pendientes): `KapiRailItem`, `KapiPanelItem`, los ítems de
   `KapiContextSections` y `KapiPanelGroup` (cabecera y subítems) aceptan `badge` (número o `"dot"`), `badgeTone`
-  (variantes de `KapiBadge`: `danger` para vencidos, `warning` para por vencer) y `badgeLabel` (lo que lee un lector
+  (un `KapiTone`: `danger` para vencidos, `warning` para por vencer) y `badgeLabel` (lo que lee un lector
   de pantalla: "3 trámites vencidos"). Un 0 no dibuja nada; en el rail es una burbuja sobre el ícono (tope "99+") y
   en los paneles va al final (tope "999+"). En `KapiPanelGroup` convive con `count`, que es el total neutro. La
   pieza suelta es `KapiNavBadge`.
@@ -506,12 +514,12 @@ const eliminar = async (persona: Persona) => {
   if (!(await kapiConfirm({ title: `¿Eliminar a ${persona.nombre}?`, message: "No se puede deshacer." })))
     return;
   await kapiLoading.run(api.eliminar(persona.id), "Eliminando…");
-  await kapiAlert({ title: "Eliminado", variant: "success" });
+  await kapiAlert({ title: "Eliminado", tone: "success" });
 };
 ```
 
 - `kapiConfirm(options)` → `Promise<boolean>`: `true` al confirmar, `false` ante Cancelar, X, Escape o fondo.
-  Mismas opciones que `KapiConfirm` (`title`, `message`, `variant` `danger` · `warning` · `success` · `info` ·
+  Mismas opciones que `KapiConfirm` (`title`, `message`, `tone` `danger` · `warning` · `success` · `info` ·
   `question`, `confirmLabel`, `cancelLabel`).
 - `onConfirm` (opcional, en `kapiConfirm`): acción que corre al confirmar, como `preConfirm` de SweetAlert. Mientras
   corre, el botón de confirmar muestra un spinner, los dos botones quedan deshabilitados y Escape/fondo/X no cierran.
@@ -524,18 +532,18 @@ const eliminar = async (persona: Persona) => {
 ```tsx
 const ok = await kapiConfirm({
   title: "¿Enviar la solicitud?",
-  variant: "question",
+  tone: "question",
   onConfirm: () => api.enviar(solicitud) // si falla, el mensaje queda en el diálogo
 });
 ```
 
-- `kapiAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `variant` `success` ·
-  `error` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
+- `kapiAlert(options)` → `Promise<void>`: aviso con un solo botón (`title`, `message`, `tone` `success` ·
+  `danger` · `info` · `warning`, `acceptLabel`, default `labels.accept`: "Aceptar").
 - `kapiLoading(message?)` → `{ update, close }`: carga bloqueante (sin Escape ni fondo). Varias abiertas a la vez
   se muestran como una sola con el mensaje de la más reciente. `kapiLoading.run(promesa | fn, message?)` la cierra
   en el `finally`.
 - Abrir una confirmación o un aviso **cierra las cargas abiertas con `kapiLoading()`** (como SweetAlert, que muestra
-  uno por vez): `kapiLoading(); api().then(() => kapiAlert({ variant: "success", … }))` no deja ninguna carga
+  uno por vez): `kapiLoading(); api().then(() => kapiAlert({ tone: "success", … }))` no deja ninguna carga
   detrás, y los handles de esas cargas quedan sin efecto. La de `kapiLoading.run` no se cierra (la cierra su
   `finally`): se oculta mientras haya un diálogo y vuelve al responderlo, así
   `kapiLoading.run(async () => { if (await kapiConfirm(…)) await guardar(); })` sigue cubriendo `guardar()`.
@@ -621,7 +629,7 @@ extensión), nombre recortado, metadatos («detalles · tamaño · fecha»), un 
     date={fecha}
     details={["Nota", "Ana Pérez"]}
     status={
-      <KapiBadge variant="success" size="sm">
+      <KapiBadge tone="success" size="sm">
         Verificado
       </KapiBadge>
     }
@@ -654,7 +662,7 @@ el contrato de campo (`name`, `onBlur`, `ref` al textarea, `invalid`/`required`)
 
 ### Toasts con acción
 
-`kapiToast.success|error|info|warning(mensaje, opciones?)` acepta `{ duration, action: { label, onClick } }`
+`kapiToast.success|danger|info|warning(mensaje, opciones?)` (`error` sigue como alias deprecado de `danger`) acepta `{ duration, action: { label, onClick } }`
 (sigue aceptando un número como duración). La acción es un botón dentro del toast: ejecuta y lo cierra, sin mover
 el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION`).
 

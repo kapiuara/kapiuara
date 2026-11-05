@@ -1,14 +1,14 @@
 /** Pure time math for KapiCountdown. No DOM, no clock access: `now` is always injected. */
-
 import { withLabels } from "../labelsLogic";
+import type { KapiTone } from "../tone";
 
 export type KapiCountdownTarget = Date | string | number;
 
 /** Coarse state of a deadline, derived from the remaining milliseconds. */
 export type KapiCountdownBucket = "far" | "near" | "overdue";
 
-/** Badge color roles a bucket can map to (mirrors KapiBadge variants). */
-export type KapiCountdownTone = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
+/** Badge color roles a bucket can map to (the full `KapiTone`). */
+export type KapiCountdownTone = KapiTone;
 
 export type KapiCountdownToneMap = Record<KapiCountdownBucket, KapiCountdownTone>;
 

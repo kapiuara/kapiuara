@@ -2,6 +2,26 @@
 
 ## No publicado
 
+### Cambiado: un solo vocabulario de color (`tone` + `KapiTone`)
+
+Nuevo tipo exportado `KapiTone` (`neutral` · `primary` · `success` · `info` · `warning` · `danger`). Todo color
+semántico se pide con `tone`, y cada componente acepta `KapiTone` o un subconjunto (`KapiAlertTone`,
+`KapiAvatarTone`, `KapiConfirmTone`, `KapiAlertDialogTone`, `KapiToastTone`, `KapiSegmentedTone`). El rojo se llama
+`danger` en todos lados: `kapiToast.danger(…)` y `kapiAlert({ tone: "danger" })`. Nada se rompe: los nombres viejos
+quedan como alias `@deprecated` con el mismo resultado (mismas clases y CSS) hasta 1.0.
+
+- `KapiBadge`: `tone` es el color y `variant` la forma (`subtle` · `solid`, tipo `KapiBadgeAppearance`). Lo viejo
+  (`variant="danger" tone="solid"`) sigue andando: los dos conjuntos de valores no se cruzan y se resuelve por valor.
+- `KapiAlert`, `KapiConfirm`, `kapiConfirm()` y `kapiAlert()`: `variant` → `tone`.
+- `KapiAvatar` y los ítems de `KapiAvatarGroup`: `color` → `tone` (con `auto`).
+- `KapiSegmented`: el `color` de un ítem (color al estar activo) pasa a `activeTone`; `tone` (tinte permanente) no
+  cambia.
+- `KapiCountdown`: `badgeTone` (la forma del badge) → `badgeVariant`.
+- Toasts: `kapiToast.error` → `kapiToast.danger`; `KapiToastItem` suma `tone` y conserva `variant` (con `error`).
+- `useUnsavedGuard`: `dialogProps` suma `tone` y conserva `variant`.
+- Tipos deprecados que siguen exportados: `KapiBadgeVariant`, `KapiBadgeTone`, `KapiAlertVariant`,
+  `KapiAvatarColor`, `KapiConfirmVariant`, `KapiAlertDialogVariant`, `KapiToastVariant`, `KapiSegmentedColor`.
+
 ### Agregado: CSS por componente (opcional)
 
 Con la condición de resolución `kapi-css` (en Vite, `resolve.conditions`), cada componente trae solo su hoja y la

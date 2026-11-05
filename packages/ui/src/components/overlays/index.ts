@@ -16,12 +16,13 @@ export type { KapiModalLabels, KapiModalProps, KapiModalSize } from "./KapiModal
 export { KapiSplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./KapiSplitModal";
 export type { KapiSplitModalAside, KapiSplitModalProps, KapiSplitModalLabels } from "./KapiSplitModal";
 export { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";
-export type { KapiConfirmLabels, KapiConfirmProps, KapiConfirmVariant } from "./KapiConfirm";
+export type { KapiConfirmLabels, KapiConfirmProps, KapiConfirmTone, KapiConfirmVariant } from "./KapiConfirm";
 export { KapiDialogHost, DEFAULT_DIALOG_LABELS } from "./KapiDialogHost";
 export type { KapiDialogHostProps, KapiDialogLabels } from "./KapiDialogHost";
 export { kapiAlert, kapiCloseDialogs, kapiConfirm, kapiLoading, createDialogStore } from "./dialogStore";
 export type {
   KapiAlertOptions,
+  KapiAlertDialogTone,
   KapiAlertDialogVariant,
   KapiConfirmOptions,
   KapiDialogRequest,
