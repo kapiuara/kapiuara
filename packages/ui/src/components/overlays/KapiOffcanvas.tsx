@@ -14,7 +14,7 @@ import {
 } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
-import { maxTransitionMs } from "./dialogUtils";
+import { maxTransitionMs, resolveDismiss } from "./dialogUtils";
 import {
   DEFAULT_PUSH_OFFSET,
   DEFAULT_PUSH_RATIO,
@@ -47,7 +47,7 @@ import {
   sizeVar,
   type KapiOffcanvasSide
 } from "./offcanvasSide";
-import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useBackdropClose, useNativeDialog, useTrappedDialogWarning } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
@@ -119,10 +119,17 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   pushRatio?: number | undefined;
   /** Cuánto se corre a la izquierda (px) por nivel, para asomar como carta detrás. Default 16. */
   pushOffset?: number | undefined;
-  /** Click en el fondo cierra. Default true. */
+  /** Click en el fondo cierra. Default true (o el de `dismissible`). */
   closeOnBackdrop?: boolean | undefined;
-  /** Escape cierra. Default true. */
+  /** Escape cierra. Default true (o el de `dismissible`). */
   closeOnEscape?: boolean | undefined;
+  /** Muestra la X de cerrar. Con `false`, junto con `closeOnEscape={false}` y `closeOnBackdrop={false}`, solo cierran los botones propios. Default true. No toca la X del acompañante. */
+  closeButton?: boolean | undefined;
+  /**
+   * `false` = bloqueante: apaga Escape, el click en el fondo y la X de una vez. Cada prop explícita
+   * (`closeOnEscape`, `closeOnBackdrop`, `closeButton`) gana. Default true.
+   */
+  dismissible?: boolean | undefined;
   /** Textos fijos (handle de redimensionar, la X del panel y la del acompañante sin `closeLabel`). */
   labels?: KapiLabelsOverride<KapiOffcanvasLabels> | undefined;
   /** Nombre accesible de la X. Gana sobre `labels.close` ("Cerrar"). */
@@ -170,8 +177,10 @@ const OffcanvasDialog = ({
   height,
   pushRatio = DEFAULT_PUSH_RATIO,
   pushOffset = DEFAULT_PUSH_OFFSET,
-  closeOnBackdrop = true,
-  closeOnEscape = true,
+  closeOnBackdrop: closeOnBackdropProp,
+  closeOnEscape: closeOnEscapeProp,
+  closeButton: closeButtonProp,
+  dismissible,
   closeLabel: closeLabelProp,
   labels,
   className,
@@ -242,9 +251,17 @@ const OffcanvasDialog = ({
 
   const canClose = phase === "open";
   const requestClose = canClose ? onClose : undefined;
+  const dismiss = resolveDismiss({
+    dismissible,
+    closeOnEscape: closeOnEscapeProp,
+    closeOnBackdrop: closeOnBackdropProp,
+    closeButton: closeButtonProp
+  });
+  const { closeOnEscape, closeOnBackdrop, closeButton } = dismiss;
   const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? requestClose : undefined });
   const dialogRefs = useMergedRefs(ref, dialogRefProp);
   const backdrop = useBackdropClose(closeOnBackdrop ? requestClose : undefined);
+  useTrappedDialogWarning("KapiOffcanvas", dismiss, ref);
 
   // Registro en la pila: el orden de montaje = orden de apertura (igual que el top-layer).
   useLayoutEffect(() => {
@@ -357,9 +374,11 @@ const OffcanvasDialog = ({
           </div>
           {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
         </div>
-        <button type="button" className="kapi-modal__x" onClick={requestClose} aria-label={closeLabel}>
-          <X size={17} strokeWidth={2.2} />
-        </button>
+        {closeButton && (
+          <button type="button" className="kapi-modal__x" onClick={requestClose} aria-label={closeLabel}>
+            <X size={17} strokeWidth={2.2} />
+          </button>
+        )}
       </div>
       <div className="kapi-offc__body">{children}</div>
       {footer && <div className="kapi-offc__foot">{footer}</div>}

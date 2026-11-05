@@ -936,6 +936,43 @@ acomoda en varias líneas si no entra.
 />
 ```
 
+### Modal bloqueante
+
+Para un formulario que no se tiene que cerrar sin querer, `dismissible={false}` apaga de una vez Escape, el click
+en el fondo y la X; solo cierran los botones propios. Vale para `KapiModal`, `KapiSplitModal`, `KapiOffcanvas` y
+`KapiCanvasForm`. Cada vía también se maneja suelta (`closeOnEscape`, `closeOnBackdrop`, `closeButton`) y la prop
+explícita gana sobre `dismissible` (`dismissible={false} closeOnEscape` deja Escape prendido).
+
+- Si Chrome fuerza el cierre con un segundo Escape (el `cancel` no cancelable), el diálogo se vuelve a abrir y
+  `onClose` no se llama.
+- `KapiSplitModal` oculta solo la X de la tarjeta principal: la del panel lateral (`aside.onClose`) cierra el panel,
+  no el modal. `KapiOffcanvas` tampoco toca la X del acompañante.
+- Sin X ni Escape, el diálogo tiene que traer al menos un botón para salir. En desarrollo, si no hay ninguno, se
+  avisa por consola.
+
+```tsx
+const guard = useUnsavedGuard(dirty);
+const cancel = async () => {
+  if (await guard.confirmLeave()) setOpen(false);
+};
+
+<KapiModal
+  open={open}
+  title="Nueva inscripción"
+  dismissible={false}
+  onClose={cancel}
+  footer={
+    <>
+      <KapiButton onClick={cancel}>Cancelar</KapiButton>
+      <KapiButton variant="primary" onClick={save}>Guardar</KapiButton>
+    </>
+  }
+>
+  …
+</KapiModal>
+<KapiConfirm {...guard.dialogProps} />
+```
+
 ### Ítems de menú (`KapiMenuItem`)
 
 `KapiMenuItem` es el único tipo de ítem de todos los menús de acciones (`KapiMenuButton`, `KapiContextMenu`, menú

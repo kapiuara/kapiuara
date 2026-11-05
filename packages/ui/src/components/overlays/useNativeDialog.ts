@@ -1,8 +1,16 @@
-import { useCallback, useLayoutEffect, useRef, type MouseEvent, type SyntheticEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  type MouseEvent,
+  type RefObject,
+  type SyntheticEvent
+} from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { activeHTMLElementOf, computedStyleOf } from "../../hooks/ownerDocument";
 import { usePortalRootOverride } from "../../hooks/portalRoot";
-import { createScrollLock } from "./dialogUtils";
+import { createScrollLock, isTrappedDialog, type DismissResolved } from "./dialogUtils";
 import { modalStack } from "./modalStack";
 
 /** Nodo donde se montan los diálogos: la raíz `.kapi` (hereda tokens). `null` en SSR. */
@@ -127,4 +135,27 @@ export const useBackdropClose = (onClose: (() => void) | undefined) => {
       if (hit) onClose?.();
     }
   };
+};
+
+/**
+ * Aviso de desarrollo: sin X ni Escape, el diálogo tiene que traer al menos un botón propio para salir.
+ * Se revisa al montar (el contenido ya está en el DOM).
+ */
+export const useTrappedDialogWarning = (
+  name: string,
+  resolved: DismissResolved,
+  ref: RefObject<HTMLElement | null>
+) => {
+  const blocked = !resolved.closeButton && !resolved.closeOnEscape;
+  useEffect(() => {
+    if (!blocked || process.env.NODE_ENV === "production") return;
+    if (isTrappedDialog(resolved, ref.current)) {
+      console.warn(
+        `${name}: sin X ni Escape y sin ningún botón adentro; el usuario no tiene cómo salir. ` +
+          "Agrega un botón que llame a onClose (p. ej. en footer)."
+      );
+    }
+    // Sólo al montar: el aviso es una ayuda de desarrollo, no sigue cada render.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [blocked]);
 };
