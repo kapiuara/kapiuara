@@ -1,4 +1,12 @@
-import { createContext, useContext, useId, useMemo, type HTMLAttributes, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useId,
+  useMemo,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
 import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
 import { fieldIds, resolveValidation, type KapiFieldContextValue, type KapiFieldStatus } from "./fieldLogic";
 
@@ -10,6 +18,8 @@ export type { KapiFieldContextValue, KapiFieldStatus };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor; el `id` del control es `htmlFor`. */
 export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del campo. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Texto de la etiqueta. */
   label?: ReactNode | undefined;
   /** `id` del control que etiqueta. Opcional: sin él se genera uno y el control lo toma del contexto. */

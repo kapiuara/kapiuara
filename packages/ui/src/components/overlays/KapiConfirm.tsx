@@ -40,7 +40,7 @@ export const DEFAULT_CONFIRM_LABELS: KapiConfirmLabels = {
 };
 
 /** `className`/`style`/`id` van a la tarjeta del modal. */
-export type KapiConfirmProps = KapiRootProps & {
+export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta el diálogo (controlado); al cerrar anima la salida. */
   open: boolean;
   /**
@@ -102,7 +102,8 @@ export const KapiConfirm = ({
   onClose,
   className,
   style,
-  id
+  id,
+  ref
 }: KapiConfirmProps) => {
   const titleId = useId();
   const tx = useLabels("confirm", DEFAULT_CONFIRM_LABELS, labels);
@@ -115,6 +116,7 @@ export const KapiConfirm = ({
 
   return (
     <KapiModal
+      ref={ref}
       className={className}
       style={style}
       id={id}

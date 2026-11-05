@@ -1,4 +1,4 @@
-import { useEffect, type HTMLAttributes } from "react";
+import { useEffect, type HTMLAttributes, type Ref } from "react";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { computePagination } from "./tableLogic";
 import { KapiPaginationFooter } from "./KapiPaginationFooter";
@@ -31,6 +31,8 @@ const DEFAULT_LABELS: KapiPaginationLabels = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`; `aria-label` gana sobre `labels.nav`. */
 export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
+  /** Ref al `<nav>` raíz. */
+  ref?: Ref<HTMLElement> | undefined;
   /** Página actual, desde 1 (se acota al rango válido). */
   page: number;
   /** Filas por página. */

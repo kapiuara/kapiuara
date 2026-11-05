@@ -1,4 +1,4 @@
-import type { CSSProperties, HTMLAttributes, ReactNode } from "react";
+import type { CSSProperties, HTMLAttributes, ReactNode, Ref } from "react";
 import {
   iconTileClasses,
   iconTileRadiusPx,
@@ -11,6 +11,8 @@ import "./display.css";
 export type { KapiIconTileSize, KapiIconTileTone };
 
 export type KapiIconTileProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Ref al `<span>` raíz del recuadro. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** The icon (e.g. a lucide element). Decorative unless `aria-label` is given. */
   icon: ReactNode;
   /** Rol semántico que define el color del fondo y del ícono. */

@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import {
   circleDash,
   clampPercent,
@@ -15,6 +15,8 @@ export type KapiProgressSize = "sm" | "md" | "lg";
  * nombre son del indicador: se nombra con `label` o, si no hay, con `aria-label` (que va al indicador, no al contenedor).
  */
 export type KapiProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Avance 0–100 (se clampa). */
   value: number;
   /** Forma: barra horizontal o anillo. */

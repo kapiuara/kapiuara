@@ -1,4 +1,4 @@
-import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import {
   KapiBadge,
   type KapiBadgeAppearance,
@@ -28,6 +28,8 @@ export type KapiCountdownProps = Omit<
   HTMLAttributes<HTMLSpanElement>,
   "prefix" | "children" | "role" | "aria-label"
 > & {
+  /** Ref al `<span>` raíz de la cuenta regresiva. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** Deadline: Date, ISO string or epoch milliseconds. */
   to: KapiCountdownTarget;
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */

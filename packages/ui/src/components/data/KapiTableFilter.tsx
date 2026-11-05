@@ -1,4 +1,13 @@
-import { useEffect, useId, useMemo, useRef, useState, type HTMLAttributes, type ReactNode } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
 import { Search } from "lucide-react";
 import { KapiField } from "../inputs/KapiField";
 import { KapiInput, type KapiInputSize } from "../inputs/KapiInput";
@@ -35,6 +44,8 @@ export const DEFAULT_TABLE_FILTER_LABELS: KapiTableFilterLabels = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la región `role="search"` (el rol es propio). */
 export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "onChange" | "role"> & {
+  /** Ref al `<div>` raíz del filtro. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Filtro actual (`column: null` = todas las columnas). Controlado. */
   value: KapiTableFilterState;
   /** Se llama al tipear (con `debounce`, si hay) y al elegir columna (al instante). */

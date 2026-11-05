@@ -5,7 +5,8 @@ import {
   type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiTooltip, type KapiTooltipSide } from "../overlays/KapiTooltip";
@@ -36,6 +37,8 @@ export type KapiCollapsiblePanelSide = "left" | "right";
  * `onToggle` nativo se omite a propósito: así un `onToggle` viejo (hoy `onCollapsedChange`) no compila.
  */
 export type KapiCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "children" | "onToggle"> & {
+  /** Ref al `<aside>` raíz del panel. */
+  ref?: Ref<HTMLElement> | undefined;
   /** Contenido del panel expandido (cuerpo scrolleable). */
   children?: ReactNode;
   /** Contenido de la tira cuando está plegado (usa `KapiCollapsiblePanelStripItem`). */
@@ -169,6 +172,8 @@ export type KapiCollapsiblePanelStripItemProps = Omit<
   ButtonHTMLAttributes<HTMLButtonElement>,
   "children" | "onClick" | "type"
 > & {
+  /** Ref al `<button>` del ítem. */
+  ref?: Ref<HTMLButtonElement> | undefined;
   /** Ícono (lucide-react). */
   icon: ReactNode;
   /** Texto del tooltip y `aria-label`. */

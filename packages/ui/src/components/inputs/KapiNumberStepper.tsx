@@ -1,4 +1,4 @@
-import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode } from "react";
+import { useEffect, useId, useState, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./inputsExtra.css";
 import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
@@ -12,6 +12,8 @@ export type KapiNumberStepperProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
+  /** Ref al `<input>` numérico (el enfocable del contrato de campo). */
+  ref?: Ref<HTMLInputElement> | undefined;
   /** Valor actual (controlado). */
   value: number;
   /** Se llama con el número nuevo, ya acotado a `min`/`max`. */

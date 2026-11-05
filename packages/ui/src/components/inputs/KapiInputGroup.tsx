@@ -1,4 +1,4 @@
-import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode } from "react";
+import { createContext, useContext, useMemo, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import type { KapiFieldStatus } from "./KapiField";
 import { resolveValidation } from "./fieldLogic";
 import { inputGroupAddonClasses, inputGroupClasses, type KapiInputGroupSize } from "./inputGroupLogic";
@@ -8,6 +8,8 @@ export type { KapiInputGroupSize };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la caja `role="group"` (el rol es propio). */
 export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
+  /** Ref al `<div>` raíz del grupo. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Escala compartida: los `KapiInput` y `KapiSelect` de adentro la toman si no traen `size` propio. */
   size?: KapiInputGroupSize;
   /** Borde rojo del grupo entero (también se pinta solo si un input de adentro es inválido). Gana sobre `status`. */

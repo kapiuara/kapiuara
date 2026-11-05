@@ -5,7 +5,8 @@ import {
   useState,
   type HTMLAttributes,
   type KeyboardEvent,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
 import { Check, ChevronDown } from "lucide-react";
 import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
@@ -20,6 +21,8 @@ export type KapiDropdownProps<T extends KapiDropdownOption = KapiDropdownOption>
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "defaultValue"
 > & {
+  /** Ref al `<div>` raíz del chip. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Opción seleccionada (se muestra en el chip). */
   value: T;
   /** Opciones primitivas; también son la etiqueta visible. */

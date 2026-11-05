@@ -18,9 +18,10 @@ import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** `className`/`style`/`id` go to the wrapper `<span>` around the trigger (the menu is portaled). */
-export type KapiMenuButtonProps = KapiRootProps & {
+export type KapiMenuButtonProps = KapiRootProps<HTMLSpanElement> & {
   /** Texto del botón disparador. */
   label: ReactNode;
   /** Ítems del menú que se abre al hacer click, en orden. */
@@ -50,11 +51,13 @@ export const KapiMenuButton = ({
   drop = "down",
   className,
   style: wrapStyle,
-  id
+  id,
+  ref
 }: KapiMenuButtonProps) => {
   const menuId = useId();
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLSpanElement>(null);
+  const wrapRefs = useMergedRefs(wrapRef, ref);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -99,7 +102,7 @@ export const KapiMenuButton = ({
   const menuRoot = open ? resolveKapiRoot(wrapRef.current) : null;
 
   return (
-    <span ref={wrapRef} id={id} className={joinClasses("kapi-menubtn", className)} style={wrapStyle}>
+    <span ref={wrapRefs} id={id} className={joinClasses("kapi-menubtn", className)} style={wrapStyle}>
       <KapiButton
         ref={btnRef}
         variant={variant}

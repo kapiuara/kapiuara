@@ -1,9 +1,11 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { KapiIconTile, type KapiIconTileSize, type KapiIconTileTone } from "./KapiIconTile";
 import { statClasses, statIconTone, type KapiStatTone } from "./statLogic";
 import "./display.css";
 
 export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Rótulo en versalitas (ej. "Inscriptos"). */
   label: ReactNode;
   /** Valor principal, en grande (número, monto…). */

@@ -32,9 +32,10 @@ import { KapiPanelMiniContext, type KapiPanelMiniState } from "../navigation/pan
 import { resolveGone, resolveMini, type KapiPanelCollapsedMode } from "../navigation/panelMiniLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** `className`/`style`/`id` van al contenedor del panel (`.kapi-ctxslot`), no al backdrop móvil. */
-export type KapiContextSlotProps = KapiRootProps & {
+export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Título del panel (cabecera). */
   title: ReactNode;
   /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
@@ -122,7 +123,8 @@ export const KapiContextSlot = ({
   labels,
   className,
   style,
-  id
+  id,
+  ref
 }: KapiContextSlotProps) => {
   const tx = useLabels("contextSlot", DEFAULT_CONTEXT_SLOT_LABELS, labels);
   const ariaLabel = ariaLabelProp ?? tx.region;
@@ -168,6 +170,7 @@ export const KapiContextSlot = ({
   const [innerWidth, setInnerWidth] = useState<number | null>(defaultWidth ?? null);
   const [resizing, setResizing] = useState(false);
   const slotRef = useRef<HTMLDivElement>(null);
+  const slotRefs = useMergedRefs(slotRef, ref);
   const dragRef = useRef<{ startX: number; startWidth: number } | null>(null);
   const rawWidth = width ?? innerWidth;
   const liveWidth = rawWidth === null ? null : clampCtxPanelWidth(rawWidth, minWidth, maxWidth);
@@ -242,7 +245,7 @@ export const KapiContextSlot = ({
   return (
     <>
       <div
-        ref={slotRef}
+        ref={slotRefs}
         id={id}
         className={joinClasses(
           "kapi-ctxslot",

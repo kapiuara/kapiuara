@@ -1,4 +1,4 @@
-import { useEffect, useState, type HTMLAttributes } from "react";
+import { useEffect, useState, type HTMLAttributes, type Ref } from "react";
 import { Wifi, WifiOff } from "lucide-react";
 import { useOnlineStatus } from "../../hooks/useOnlineStatus";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -20,6 +20,8 @@ export const DEFAULT_OFFLINE_BANNER_LABELS: KapiOfflineBannerLabels = {
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van a la barra; `role="status"` es propio. */
 export type KapiOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "children" | "role"> & {
+  /** Ref al `<div>` raíz del banner. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Fuerza el estado sin conexión (demo, tests o una verificación propia contra el servidor). */
   forceOffline?: boolean;
   /** Mostrar el aviso breve "Conexión restablecida" al volver. Default true. */

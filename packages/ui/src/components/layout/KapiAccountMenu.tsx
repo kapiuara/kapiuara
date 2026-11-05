@@ -21,6 +21,7 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import "../overlays/overlays.css";
 import "./KapiAccountMenu.css";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiAccountMenuUser = {
   name: string;
@@ -34,7 +35,7 @@ export type KapiAccountMenuUser = {
 export type KapiAccountMenuBuiltin = "notifications" | "profile" | "config" | "theme" | "logout";
 
 /** `className`/`style` van al menú (`role="menu"`); `id` también (para el `aria-controls` del disparador). */
-export type KapiAccountMenuProps = KapiRootProps & {
+export type KapiAccountMenuProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta el menú (controlado). */
   open: boolean;
   /** Pide cerrar el menú (Escape, click afuera o tras elegir una acción); el foco vuelve al disparador. */
@@ -142,6 +143,7 @@ export function KapiAccountMenu({
   hideBuiltins = NO_HIDDEN,
   labels,
   id,
+  ref,
   triggerRef,
   className,
   style
@@ -159,6 +161,7 @@ export function KapiAccountMenu({
   ];
 
   const menuRef = useRef<HTMLDivElement>(null);
+  const menuRefs = useMergedRefs(menuRef, ref);
   const returnTo = useRef<HTMLElement | null>(null);
   // Sigue montado mientras anima la salida (el CSS de `data-closing` define la duración).
   const { present, closing } = useExitPresence(open, menuRef);
@@ -262,7 +265,7 @@ export function KapiAccountMenu({
         aria-hidden="true"
       />
       <div
-        ref={menuRef}
+        ref={menuRefs}
         id={id}
         className={joinClasses("kapi-acct", className)}
         style={style}

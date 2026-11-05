@@ -1,7 +1,9 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, Ref } from "react";
 
 /** Atributos nativos (`id`, `data-*`…) van al `<span>`; `style` se combina con las medidas (gana `style`). */
 export type KapiSkeletonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
+  /** Ref al `<span>` del esqueleto. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** Ancho: número en px o cualquier medida CSS (`"60%"`). */
   width?: number | string;
   /** Alto: número en px o cualquier medida CSS. */

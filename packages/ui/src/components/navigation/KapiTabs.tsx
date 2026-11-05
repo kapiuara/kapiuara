@@ -6,8 +6,10 @@ import {
   useRef,
   type HTMLAttributes,
   type KeyboardEvent,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
@@ -36,6 +38,8 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"
 > & {
+  /** Ref al `<div>` raíz de las pestañas. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional. */
   tabs: KapiTabItem<Id>[];
   /** Id de la pestaña activa (controlado). */
@@ -61,6 +65,7 @@ export function KapiTabs<Id extends string = string>({
   className,
   idBase,
   onKeyDown: onKeyDownProp,
+  ref,
   ...rest
 }: KapiTabsProps<Id>) {
   const autoBase = useId();
@@ -84,6 +89,7 @@ export function KapiTabs<Id extends string = string>({
     },
     [containerRef, scrollRef]
   );
+  const tablistRef = useMergedRefs(setTablist, ref);
 
   // La pestaña activa siempre queda a la vista (clic, flechas o `value` externo; sólo al cambiar `value`, para no arrastrar de vuelta un scroll manual en cada render). La primera vez es
   // instantáneo (sin animar al montar); después anima, salvo movimiento reducido.
@@ -111,7 +117,7 @@ export function KapiTabs<Id extends string = string>({
   return (
     <div
       {...rest}
-      ref={setTablist}
+      ref={tablistRef}
       className={joinClasses("kapi-tabs", "kapi-fade-x", className)}
       data-edge-start={edges.start ? "" : undefined}
       data-edge-end={edges.end ? "" : undefined}
@@ -164,6 +170,8 @@ export type KapiTabPanelProps = {
   className?: string;
   /** Contenido del panel. */
   children?: ReactNode;
+  /** Ref al `<div role="tabpanel">`. */
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /**
@@ -177,10 +185,12 @@ export function KapiTabPanel({
   active,
   keepMounted = false,
   className,
-  children
+  children,
+  ref
 }: KapiTabPanelProps) {
   return (
     <div
+      ref={ref}
       id={tabPanelId(idBase, owner)}
       role="tabpanel"
       aria-labelledby={tabId(idBase, owner)}

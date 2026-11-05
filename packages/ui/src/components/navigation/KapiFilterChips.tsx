@@ -1,4 +1,4 @@
-import { useRef, type HTMLAttributes, type KeyboardEvent } from "react";
+import { useRef, type HTMLAttributes, type KeyboardEvent, type Ref } from "react";
 import {
   activeChipIndex,
   chipAriaLabel,
@@ -26,6 +26,8 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"
 > & {
+  /** Ref al `<div>` raíz de los chips. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Chips, en orden; cada uno con `id`, texto y contador opcional. */
   items: KapiFilterChipItem<Id>[];
   /** Id del chip activo. */
