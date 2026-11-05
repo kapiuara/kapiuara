@@ -423,7 +423,7 @@ describe("contrato de campo: revisión (DOM)", () => {
   ];
 
   for (const { title, Picker } of pickers) {
-    it(`${title}: con el calendario cerrado, un mousedown afuera no toca el foco del campo`, async () => {
+    it(`${title}: con el calendario cerrado, un pointerdown afuera no toca el foco del campo`, async () => {
       const onBlur = vi.fn();
       const { user } = renderKapi(
         <div>
@@ -435,7 +435,7 @@ describe("contrato de campo: revisión (DOM)", () => {
       await user.click(input);
       await user.keyboard("{Escape}");
       expect(input).toHaveFocus();
-      fireEvent.mouseDown(screen.getByText("Texto suelto"));
+      fireEvent.pointerDown(screen.getByText("Texto suelto"));
       expect(input).toHaveFocus();
       expect(onBlur).not.toHaveBeenCalled();
     });
