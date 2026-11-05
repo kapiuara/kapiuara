@@ -39,6 +39,36 @@ describe("KapiSelect virtual (DOM)", () => {
     expect(opts[0]).not.toHaveAttribute("aria-setsize");
   });
 
+  it("sin virtual y con grupos, las opciones no llevan atributos de la ventana virtual", async () => {
+    const { user } = renderKapi(
+      <KapiSelect
+        aria-label="Fruta"
+        options={[
+          {
+            label: "Frutas",
+            options: [
+              { value: "a", label: "Manzana" },
+              { value: "b", label: "Pera" }
+            ]
+          },
+          {
+            label: "Verduras",
+            options: [
+              { value: "c", label: "Papa" },
+              { value: "d", label: "Zapallo" }
+            ]
+          }
+        ]}
+      />
+    );
+    await user.click(screen.getByRole("combobox", { name: "Fruta" }));
+    for (const opt of screen.getAllByRole("option")) {
+      expect(opt).not.toHaveAttribute("aria-setsize");
+      expect(opt).not.toHaveAttribute("aria-posinset");
+      expect(opt).not.toHaveAttribute("data-vindex");
+    }
+  });
+
   it("virtual: sólo una ventana de opciones en el DOM, con aria-setsize/aria-posinset", async () => {
     const { user, baseElement } = renderKapi(
       <KapiSelect aria-label="Lista" searchable={false} virtual options={bigList} />
