@@ -673,6 +673,10 @@ el foco. Con acción y sin `duration`, el toast dura 6 s (`TOAST_ACTION_DURATION
 kapiToast.success("Trámite creado", { action: { label: "Ver trámite", onClick: () => abrir(id) } });
 ```
 
+Los toasts quedan encima de un modal abierto: la pila es `popover="manual"` (top layer) y, mientras hay un
+modal nativo abierto, vive dentro del de arriba (fuera de él todo es `inert`), así la acción sigue siendo
+clickeable. No hace falta montar otro `KapiToastContainer` dentro del modal.
+
 ## Chat
 
 La familia de chat está en `src/components/chat/` y se importa del paquete como el resto. Son seis piezas

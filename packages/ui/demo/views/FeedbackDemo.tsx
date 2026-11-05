@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { Copy, Pencil, Share2 } from "lucide-react";
-import { KapiButton } from "@kapiuara/ui";
+import { KapiButton, KapiModal } from "@kapiuara/ui";
 import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
 // Imports directos hasta que el barrel de feedback exporte estos componentes.
 import { KapiAlert, type KapiAlertTone } from "../../src/components/feedback/KapiAlert";
@@ -39,6 +39,31 @@ const FAB_MODES: KapiSegmentedItem<FabMode>[] = [
   { id: "dial", label: "Speed-dial" }
 ];
 
+/** Un toast disparado DESDE un modal abierto: tiene que verse encima y su acción, clickearse. */
+const ToastFromModal = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <KapiButton onClick={() => setOpen(true)}>toast desde un modal</KapiButton>
+      <KapiModal open={open} title="Editar trámite" size="sm" onClose={() => setOpen(false)}>
+        <div className="kapi-stack">
+          <span>El aviso aparece arriba del modal y su acción sigue siendo clickeable.</span>
+          <KapiButton
+            variant="success"
+            onClick={() =>
+              kapiToast.success("Guardado", {
+                action: { label: "Deshacer", onClick: () => kapiToast.info("Cambio deshecho") }
+              })
+            }
+          >
+            Guardar
+          </KapiButton>
+        </div>
+      </KapiModal>
+    </>
+  );
+};
+
 /** Toasts (disparadores globales) y alertas inline, cada uno en su card. */
 export const ToastsAlertsDemo = () => (
   <DemoPage title="Toasts y alertas" subtitle="Notificaciones efímeras (toast) y banners inline (alert).">
@@ -66,11 +91,12 @@ export const ToastsAlertsDemo = () => (
         >
           con acción
         </KapiButton>
+        <ToastFromModal />
       </div>
       <span className="kapi-muted">
         Se disparan desde cualquier lado con <code>kapiToast</code> y se apilan en una esquina. Con{" "}
         <code>{"{ action: { label, onClick } }"}</code> suman un botón que ejecuta la acción y cierra el
-        toast.
+        toast. Con un modal abierto, la pila se muda adentro del modal de arriba y queda encima.
       </span>
     </DemoCard>
 
