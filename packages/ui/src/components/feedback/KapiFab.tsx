@@ -168,26 +168,32 @@ export const KapiFab = ({
     (first ?? el)?.focus();
   }, [open, hasPanel]);
 
-  // Si la ventana se achica, reacomodar el FAB movido (un cálculo por frame; sin cambio, sin re-render).
+  // Arrastrado, el panel abre hacia donde haya más lugar: se mide el contenedor después de moverlo
+  // (antes del paint), nunca durante el render.
+  const [dragPlacement, setDragPlacement] = useState<FabPanelPlacement | null>(null);
+  const measurePlacement = useCallback((moved: boolean) => {
+    const el = wrapRef.current;
+    const next = moved && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport()) : null;
+    setDragPlacement(next); // mismo string → React no re-renderiza
+  }, []);
+  useLayoutEffect(() => {
+    measurePlacement(pos !== null);
+  }, [pos, open, root, measurePlacement]);
+
+  // Si la ventana cambia, reacomodar el FAB movido y volver a elegir el lado del panel (un cálculo
+  // por frame; sin cambio, sin re-render).
   const moved = pos !== null;
   useEffect(() => {
     if (!moved) return undefined;
-    return onViewportChange(() =>
+    return onViewportChange(() => {
       setPos((p) => {
         if (!p) return p;
         const next = clampNow(p);
         return next.x === p.x && next.y === p.y ? p : next;
-      })
-    );
-  }, [moved, clampNow]);
-
-  // Arrastrado, el panel abre hacia donde haya más lugar: se mide el contenedor después de moverlo
-  // (antes del paint), nunca durante el render.
-  const [dragPlacement, setDragPlacement] = useState<FabPanelPlacement | null>(null);
-  useLayoutEffect(() => {
-    const el = wrapRef.current;
-    setDragPlacement(pos && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport()) : null);
-  }, [pos, open, root]);
+      });
+      measurePlacement(true);
+    });
+  }, [moved, clampNow, measurePlacement]);
 
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
     if (!draggable || e.button !== 0 || !wrapRef.current) return;
