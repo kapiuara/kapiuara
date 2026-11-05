@@ -154,3 +154,54 @@
   outline: none;
   background: var(--kapi-surface);
 }
+
+/* ---------- Ítems ricos de KapiMenuItem (enlace, marca, atajo, descripción, submenú) ----------
+   Solo aplican cuando el ítem usa esos campos: un ítem de texto se ve igual que antes. */
+.kapi .kapi-ctxmenu a.kapi-ctxmenu__item {
+  text-decoration: none;
+}
+.kapi-ctxmenu__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  color: var(--kapi-primary);
+}
+.kapi-ctxmenu__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-1);
+  min-width: 0;
+}
+.kapi-ctxmenu__desc {
+  font-size: var(--kapi-fs-xs);
+  font-weight: 500;
+  color: var(--kapi-muted);
+}
+.kapi-ctxmenu__kbd {
+  margin-left: auto;
+  padding-left: var(--kapi-space-6);
+  font: inherit;
+  font-size: var(--kapi-fs-2xs);
+  font-weight: 600;
+  color: var(--kapi-muted);
+  white-space: nowrap;
+}
+.kapi-ctxmenu__chev {
+  margin-left: auto;
+  color: var(--kapi-muted);
+}
+.kapi-ctxmenu__kbd + .kapi-ctxmenu__chev {
+  margin-left: 0;
+}
+/* Ítem con su submenú abierto: queda marcado como el hover. */
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-open {
+  background: var(--kapi-surface);
+}
+.kapi-ctxmenu--sub {
+  min-width: 200px;
+  max-height: min(70vh, 480px);
+  max-height: min(70dvh, 480px);
+  overflow-y: auto;
+}

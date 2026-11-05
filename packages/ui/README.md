@@ -795,6 +795,54 @@ acomoda en varias líneas si no entra.
 />
 ```
 
+### Ítems de menú (`KapiMenuItem`)
+
+`KapiMenuItem` es el único tipo de ítem de todos los menús de acciones (`KapiMenuButton`, `KapiContextMenu`, menú
+de fila y menú contextual de `KapiTable`, `contextMenuItems` de `KapiShell`): todos usan el mismo renderer, así
+que lo que sigue vale en cualquiera. Un ítem de texto sin campos nuevos se ve y se comporta igual que antes.
+
+- **Enlace:** `href` (más `target`, `rel`, `download`) lo dibuja como `<a role="menuitem">`: andan el clic del
+  medio, «Abrir en una pestaña nueva» y Ctrl/Cmd+clic. Enter lo activa y el menú se cierra. Con
+  `target="_blank"` suma `rel="noopener noreferrer"` y el aviso de pestaña nueva (clave `link`). El DS no trae
+  adaptador de router: para navegar sin recargar, `onClick(event)` hace `event.preventDefault()` y llama al
+  router (dejando pasar los clics con modificadores, que abren otra pestaña).
+- **Atajo:** `shortcut: "Control+S"` se muestra a la derecha y se anuncia con `aria-keyshortcuts` (nombres de
+  tecla de ARIA). Solo informa: el atajo lo registra la app (`useHotkey`).
+- **Descripción:** `description` agrega una segunda línea atenuada, que llega como descripción accesible.
+- **Marcables:** con `checked` el ítem es `menuitemcheckbox`; con `type: "radio"`, `menuitemradio` (los radios
+  seguidos entre separadores forman un grupo; la app marca uno solo). Anuncian `aria-checked` y dibujan la marca.
+  Son controlados: `onClick` cambia el estado.
+- **Cerrar o no:** activar cualquier ítem cierra el menú (WAI-ARIA); `keepOpen: true` lo deja abierto para marcar
+  varias opciones seguidas.
+- **Submenú:** `items` anida otro menú al costado (derecha, o izquierda si no entra; motor `usePlacement`). Se
+  abre con ArrowRight, Enter, Espacio, click o hover (tras una pausa corta) y su primer ítem toma el foco;
+  ArrowLeft o Escape lo cierran y vuelven al ítem padre (Escape adentro cierra solo el submenú). Un ítem con
+  submenú no navega ni llama a `onClick`.
+- **Contenido rico:** `label` acepta un nodo; en ese caso `textValue` da el texto del typeahead (escribir las
+  primeras letras salta al ítem) y el nombre accesible. `id` es la `key` estable y sale como `data-menu-id`.
+
+```tsx
+<KapiMenuButton
+  label="Ver"
+  items={[
+    { label: "Abrir ficha", href: `/alumnos/${id}`, onClick: (e) => irConRouter(e, `/alumnos/${id}`) },
+    { label: "Guardar", shortcut: "Control+S", onClick: guardar },
+    { label: "Mostrar archivados", checked: archivados, keepOpen: true, onClick: alternarArchivados },
+    { sep: true },
+    { label: "Lista", type: "radio", checked: vista === "lista", onClick: () => setVista("lista") },
+    { label: "Grilla", type: "radio", checked: vista === "grilla", onClick: () => setVista("grilla") },
+    { sep: true },
+    {
+      label: "Exportar",
+      items: [
+        { label: "CSV", onClick: csv },
+        { label: "PDF", description: "Con logo", onClick: pdf }
+      ]
+    }
+  ]}
+/>
+```
+
 ## Búsqueda facetada y tabla paginada en el cliente
 
 `KapiFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos

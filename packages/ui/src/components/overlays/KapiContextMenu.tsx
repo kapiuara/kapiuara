@@ -1,27 +1,96 @@
-import { useEffect, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
+import {
+  useLayoutEffect,
+  useRef,
+  type HTMLAttributeAnchorTarget,
+  type MouseEvent,
+  type ReactNode
+} from "react";
 import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
 import { usePlacement } from "../../hooks/usePlacement";
-import { actionableIndexes, estimateMenuHeight } from "./menuButtonLogic";
-import { focusedMenuIndex, initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+import { estimateMenuHeight } from "./menuButtonLogic";
+import { MenuList } from "./menuList";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
+
+export { menuItemClass } from "./menuList";
 import "./overlays.css";
 
-/** Ítem de un menú de acciones (KapiContextMenu, KapiMenuButton, menús de KapiTable y KapiShell). */
+/**
+ * Ítem de un menú de acciones (KapiContextMenu, KapiMenuButton, menús de KapiTable y KapiShell): un
+ * separador, un encabezado de sección o un ítem accionable. Los campos del ítem accionable se pueden
+ * combinar (p. ej. `href` + `shortcut` + `description`), salvo `items`: un ítem con submenú solo abre
+ * su submenú (no navega ni llama a `onClick`).
+ */
 export type KapiMenuItem =
   | { sep: true }
   | { sep?: false; header: string }
   | {
       sep?: false | undefined;
-      label: string;
+      /** Texto del ítem. Puede ser un nodo (ícono + texto, resaltado…): en ese caso conviene `textValue`. */
+      label: ReactNode;
+      /**
+       * Texto plano del ítem cuando `label` no es un string: lo usa el typeahead y es el nombre
+       * accesible (`aria-label`). Con `label` de texto no hace falta.
+       */
+      textValue?: string | undefined;
+      /** Identificador estable: es la `key` de React y se publica como `data-menu-id` (tests, analítica). */
+      id?: string | undefined;
+      /** Ícono (lucide-react) antes del texto. */
       icon?: ReactNode | undefined;
-      onClick?: (() => void) | undefined;
+      /**
+       * Se llama al activar el ítem (click, Enter o Espacio), con el evento del click. Con `href`, un
+       * `event.preventDefault()` cancela la navegación nativa: es el gancho para navegar con el router
+       * de la app. El menú se cierra igual (salvo `keepOpen`).
+       */
+      onClick?: ((event?: MouseEvent<HTMLElement>) => void) | undefined;
+      /** Acción destructiva: texto en el color de peligro. */
       danger?: boolean | undefined;
       /** Atenuado y no ejecutable: anuncia `aria-disabled`, ignora click/Enter y las flechas lo saltean. */
       disabled?: boolean | undefined;
       /** Marca el ítem como el actual (la página o sección donde estás): `aria-current` y un acento visual. */
       current?: boolean | undefined;
+      /**
+       * Destino del ítem: se dibuja como enlace (`<a role="menuitem">`), así funcionan el clic del medio,
+       * «Abrir en una pestaña nueva» y el Ctrl/Cmd+clic. Para navegar sin recargar, `onClick` con
+       * `event.preventDefault()` y la navegación del router.
+       */
+      href?: string | undefined;
+      /** `target` del enlace (solo con `href`). Con `"_blank"` suma el aviso de pestaña nueva (clave `link`). */
+      target?: HTMLAttributeAnchorTarget | undefined;
+      /** `rel` del enlace (solo con `href`). @default `"noopener noreferrer"` con `target="_blank"` */
+      rel?: string | undefined;
+      /** `download` del enlace (solo con `href`): `true` o el nombre sugerido del archivo. */
+      download?: boolean | string | undefined;
+      /**
+       * Atajo de teclado que se muestra a la derecha como pista y se anuncia con `aria-keyshortcuts`
+       * (usa los nombres de tecla de ARIA: `Control+S`, `Shift+Delete`). Solo informa: no registra el
+       * atajo (para eso, `useHotkey`).
+       */
+      shortcut?: string | undefined;
+      /** Segunda línea en texto atenuado (descripción accesible del ítem, `aria-describedby`). */
+      description?: ReactNode | undefined;
+      /**
+       * Estado de un ítem marcable: con `checked` (aunque sea `false`) el ítem es `menuitemcheckbox`
+       * (o `menuitemradio` con `type: "radio"`), anuncia `aria-checked` y dibuja la marca. Es
+       * controlado: `onClick` cambia el estado en la app.
+       */
+      checked?: boolean | undefined;
+      /**
+       * Tipo de ítem marcable. Los `"radio"` seguidos (entre separadores o encabezados) forman un grupo
+       * de opción única: la app marca uno solo. @default `"checkbox"` cuando hay `checked`
+       */
+      type?: "checkbox" | "radio" | undefined;
+      /**
+       * Deja el menú abierto después de activar el ítem (útil para marcar varias opciones seguidas). Por
+       * defecto todo ítem cierra el menú, como indica WAI-ARIA.
+       */
+      keepOpen?: boolean | undefined;
+      /**
+       * Submenú: el ítem anuncia `aria-haspopup="menu"`, muestra un chevron y abre los ítems al costado
+       * (ArrowRight, Enter, Espacio, click o hover). ArrowLeft y Escape lo cierran y vuelven al ítem.
+       */
+      items?: KapiMenuItem[] | undefined;
     };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
@@ -46,19 +115,6 @@ export type KapiContextMenuLabels = { menu: string };
 
 export const DEFAULT_CONTEXT_MENU_LABELS: KapiContextMenuLabels = { menu: "Menú contextual" };
 
-/** Clases de un ítem accionable (compartidas por KapiContextMenu y KapiMenuButton). */
-export const menuItemClass = (item: {
-  danger?: boolean | undefined;
-  disabled?: boolean | undefined;
-  current?: boolean | undefined;
-}): string =>
-  joinClasses(
-    "kapi-ctxmenu__item",
-    item.danger && "is-danger",
-    item.disabled && "is-disabled",
-    item.current && "is-current"
-  );
-
 const MENU_WIDTH = 210;
 
 /**
@@ -82,39 +138,18 @@ const ContextMenuList = ({
 }: Omit<KapiContextMenuProps, "open">) => {
   const tx = useLabels("contextMenu", DEFAULT_CONTEXT_MENU_LABELS, labels);
   const menuRef = useRef<HTMLDivElement>(null);
-  const enabled = actionableIndexes(items);
 
-  const focusItem = (index: number) => {
-    menuRef.current?.querySelector<HTMLElement>(`[data-menu-index="${index}"]`)?.focus();
-  };
-
-  // Al montar: guarda dónde estaba el foco y lo lleva al primer ítem. Al desmontar lo devuelve,
-  // salvo que el foco ya se haya ido a otro lado (Tab).
-  useEffect(() => {
+  // Al montar: guarda dónde estaba el foco (layout effect: antes de que la lista lleve el foco al primer
+  // ítem). Al desmontar lo devuelve, salvo que el foco ya se haya ido a otro lado (Tab).
+  useLayoutEffect(() => {
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const menu = menuRef.current;
-    focusItem(initialMenuFocus(enabled));
     return () => {
       const active = document.activeElement;
       const focusLost = !active || active === document.body || (menu?.contains(active) ?? false);
       if (focusLost && previous?.isConnected) previous.focus();
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only on mount
   }, []);
-
-  const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const intent = menuKeyIntent(event.key);
-    if (intent.kind === "move") {
-      event.preventDefault();
-      focusItem(nextEnabledIndex(focusedMenuIndex(document.activeElement), intent.dir, enabled));
-    } else if (intent.kind === "close") {
-      if (intent.returnFocus) {
-        event.preventDefault();
-        event.stopPropagation();
-      }
-      onClose();
-    }
-  };
 
   // Motor único con ancla punto: tamaño medido (el estimado sólo mientras no hay medida), acotado en
   // ambos ejes y sin vuelta. Visible desde el primer render: el primer ítem toma el foco al montar.
@@ -143,44 +178,20 @@ const ContextMenuList = ({
         }}
       />
       {/* left/top/width son dinámicos (posición del cursor): el único inline inevitable */}
-      <div
+      <MenuList
+        ref={menuRef}
         id={id}
         className={joinClasses("kapi-ctxmenu", className)}
         style={{ ...style, left, top, width: MENU_WIDTH }}
-        role="menu"
         aria-label={ariaLabel ?? tx.menu}
-        ref={menuRef}
-        onKeyDown={onMenuKeyDown}
-      >
-        {items.map((it, i) =>
-          it.sep ? (
-            <div key={`s${i}`} role="separator" className="kapi-ctxmenu__sep" />
-          ) : "header" in it ? (
-            <div key={`h${i}`} role="presentation" className="kapi-ctxmenu__header">
-              {it.header}
-            </div>
-          ) : (
-            <button
-              key={`m${i}`}
-              type="button"
-              role="menuitem"
-              tabIndex={-1}
-              data-menu-index={i}
-              aria-disabled={it.disabled ? "true" : undefined}
-              aria-current={it.current ? "true" : undefined}
-              className={menuItemClass(it)}
-              onClick={() => {
-                if (it.disabled) return;
-                it.onClick?.();
-                onClose();
-              }}
-            >
-              {it.icon}
-              {it.label}
-            </button>
-          )
-        )}
-      </div>
+        items={items}
+        focusRequest={1}
+        onClose={() => onClose()}
+        onActivate={(item, event) => {
+          item.onClick?.(event);
+          if (!item.keepOpen) onClose();
+        }}
+      />
     </>
   );
 };
