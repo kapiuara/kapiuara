@@ -2,6 +2,13 @@
 
 ## No publicado
 
+### Internos: huecos de tests
+
+- Corregido: el popover de «+N» de `KapiEventCalendar` (rol `dialog`) no tenía nombre accesible; ahora se
+  nombra con `labels.moreTitle` («Eventos del 10/11»), como ya decía su JSDoc.
+- Agregado: tests DOM con axe de `KapiEventCalendar`, `KapiTableToolbar`, `KapiSelectMenu`, `KapiCalendarGrid`
+  y de los componentes de display que no tenían axe, y tests de los hooks públicos que ningún test llamaba.
+
 ### Internos: avisos de API deprecada y helpers internos
 
 - Agregado: la librería corre `@typescript-eslint/no-deprecated` (lint con tipos) sobre su código y el demo; el
