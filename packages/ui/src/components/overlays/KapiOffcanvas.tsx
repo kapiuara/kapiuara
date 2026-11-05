@@ -47,7 +47,7 @@ import {
   sizeVar,
   type KapiOffcanvasSide
 } from "./offcanvasSide";
-import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
 import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
@@ -55,6 +55,7 @@ import { directionOf, type KapiDir } from "../../hooks/directionLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -222,7 +223,7 @@ const OffcanvasDialog = ({
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const max = resolveMaxWidth(maxWidth, window.innerWidth);
+    const max = resolveMaxWidth(maxWidth, (winOf(panelRef.current) ?? window).innerWidth);
     applyWidth(widthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, max));
   };
   const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -231,7 +232,7 @@ const OffcanvasDialog = ({
     setResizing(false);
   };
   const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const max = resolveMaxWidth(maxWidth, window.innerWidth);
+    const max = resolveMaxWidth(maxWidth, (winOf(panelRef.current) ?? window).innerWidth);
     const next = stepOffcanvasWidth(side, liveWidth, e.key, minWidth, max);
     if (next === null) return;
     e.preventDefault();
@@ -270,7 +271,7 @@ const OffcanvasDialog = ({
       onExitedRef.current();
       return undefined;
     }
-    const style = getComputedStyle(panel);
+    const style = computedStyleOf(panel);
     const total = maxTransitionMs(style.transitionDuration, style.transitionDelay);
     if (total <= 0) {
       onExitedRef.current();
@@ -458,7 +459,7 @@ export const KapiOffcanvas = ({ open, onExited, side, ...props }: KapiOffcanvasP
     }
   }, [phase, id]);
 
-  const root = getPortalRoot();
+  const root = usePortalRoot();
   if (phase === "unmounted" || !root) return null;
   const textDir = providerDir ?? directionOf(root);
 

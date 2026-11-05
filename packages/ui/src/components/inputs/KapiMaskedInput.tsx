@@ -16,6 +16,7 @@ import {
   CUIT_DIGITS,
   DNI_MAX_DIGITS
 } from "./maskLogic";
+import { activeElementOf } from "../../hooks/ownerDocument";
 
 /** Props comunes: las de `KapiInput` (label, help, invalid, status, size…) salvo el valor, que cada máscara tipa. */
 type MaskedBaseProps = Omit<KapiInputProps, "value" | "defaultValue" | "multiline" | "type"> & {
@@ -47,7 +48,7 @@ const useMaskedChange = (
     const significant = countSignificant(el.value, caretIn);
     const next = format(el.value);
     el.value = next;
-    if (document.activeElement === el) {
+    if (activeElementOf(el) === el) {
       const caret = caretForSignificant(next, significant);
       el.setSelectionRange(caret, caret);
     }

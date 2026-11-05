@@ -42,6 +42,7 @@ import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./KapiDatePicker.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { activeHTMLElementOf } from "../../hooks/ownerDocument";
 
 export type { KapiDateRange };
 
@@ -203,8 +204,8 @@ export const KapiDateRangePicker = ({
   // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
   // (desmontarlo no dispara blur y `onBlur` nunca llegaría). Con el foco en el campo no se toca.
   useOutsidePress(true, [rootRef], () => {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && popRef.current?.contains(active)) active.blur();
+    const active = activeHTMLElementOf(rootRef.current);
+    if (active && popRef.current?.contains(active)) active.blur();
     close();
   });
 

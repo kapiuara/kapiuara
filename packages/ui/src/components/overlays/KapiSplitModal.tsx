@@ -9,7 +9,7 @@ import {
   splitModalClasses,
   type KapiSplitModalSide
 } from "./splitModalLayout";
-import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import "./KapiModal.css";
 import "./KapiSplitModal.css";
@@ -98,7 +98,7 @@ const SplitModalDialog = ({
   const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
   const tx = useLabels("splitModal", DEFAULT_SPLIT_MODAL_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
-  const root = getPortalRoot();
+  const root = usePortalRoot();
   if (!root) return null;
 
   const asideOpen = aside?.open === true;

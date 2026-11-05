@@ -19,6 +19,7 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { directionOf, type KapiDir } from "../../hooks/directionLogic";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
+import { winOf } from "../../hooks/ownerDocument";
 
 /** Lado físico de la burbuja (el que se dibuja y el que elige el motor). */
 type TooltipPhysicalSide = "right" | "left" | "top" | "bottom";
@@ -178,7 +179,7 @@ export const KapiTooltip = ({
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const vp = placementViewport();
+    const vp = placementViewport(el);
     const next = resolveTooltipSide(
       physicalTooltipSide(prefer, directionOf(el)),
       rect,
@@ -227,7 +228,11 @@ export const KapiTooltip = ({
   };
 
   // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana (con el `place` más reciente).
-  useEffect(() => (open ? onViewportChange(() => placeRef.current()) : undefined), [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const view = winOf(ref.current);
+    return onViewportChange(() => placeRef.current(), view ? { target: view } : {});
+  }, [open]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Escape" && !dismissed) setDismissed(true);

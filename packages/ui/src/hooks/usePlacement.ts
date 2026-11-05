@@ -10,6 +10,7 @@ import {
 import { onViewportChange } from "./rafThrottle";
 import { placementViewport } from "./viewportInsetLogic";
 import { directionOf } from "./directionLogic";
+import { winOf } from "./ownerDocument";
 
 export type UsePlacementOptions = KapiPlacePopoverOptions & {
   /** Sólo se posiciona (y escucha scroll/resize) mientras está abierto. */
@@ -80,7 +81,8 @@ export function usePlacement({
         : (est ?? { width: 0, height: 0 });
     // Sin `dir` explícito, el del ancla en el DOM (o el del flotante): en RTL inicio/fin se espejan.
     const dir = opts.dir ?? directionOf(typeof a === "function" ? el : a.current);
-    const next = placePopover(target, size, placementViewport(), { ...opts, dir });
+    const node = typeof a === "function" ? el : a.current;
+    const next = placePopover(target, size, placementViewport(node), { ...opts, dir });
     setPlacement((prev) => (samePlacement(prev, next) ? prev : next));
   }, []);
 
@@ -108,9 +110,11 @@ export function usePlacement({
       return;
     }
     update();
-    const stopViewport = onViewportChange(update);
-    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => update());
     const { anchor: a, floatingRef: fRef } = cfg.current;
+    // Scroll/resize de la ventana del ancla (la del iframe, si vive en uno).
+    const view = winOf(typeof a === "function" ? fRef.current : a.current);
+    const stopViewport = onViewportChange(update, view ? { target: view } : {});
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => update());
     if (fRef.current) ro?.observe(fRef.current);
     if (typeof a !== "function" && a.current) ro?.observe(a.current);
     return () => {

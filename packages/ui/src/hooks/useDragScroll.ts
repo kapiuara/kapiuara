@@ -1,5 +1,6 @@
 import { useEffect, useRef, type RefObject } from "react";
 import { exceedsDragThreshold, isDoubleRightClick, isInteractiveTarget, scrollableAxes } from "./rightClick";
+import { winOf } from "./ownerDocument";
 
 export type UseDragScrollOptions = {
   /** Se dispara con DOBLE click derecho (sin arrastrar): abrir un menú custom ahí. */
@@ -100,14 +101,16 @@ export const useDragScroll = <T extends HTMLElement = HTMLDivElement>(
       }
     };
 
+    // La ventana del contenedor (la del iframe, si vive en uno) recibe el arrastre.
+    const view = winOf(el) ?? window;
     el.addEventListener("mousedown", onDown);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    view.addEventListener("mousemove", onMove);
+    view.addEventListener("mouseup", onUp);
     el.addEventListener("contextmenu", onContext);
     return () => {
       el.removeEventListener("mousedown", onDown);
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      view.removeEventListener("mousemove", onMove);
+      view.removeEventListener("mouseup", onUp);
       el.removeEventListener("contextmenu", onContext);
     };
   }, []);

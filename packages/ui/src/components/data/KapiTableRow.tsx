@@ -12,6 +12,7 @@ import {
   shouldFireRowClick,
   type KapiTableRowAttributes
 } from "./rowClickLogic";
+import { winOf } from "../../hooks/ownerDocument";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
 
@@ -94,7 +95,8 @@ function TableRowImpl<T, Id>({
   const clickSelect = clickSelectProp && !clickable;
   const onRowClick = clickable
     ? (e: MouseEvent<HTMLTableRowElement>) => {
-        if (shouldFireRowClick(e.target, e.currentTarget, window.getSelection())) handlers.rowClick(r, e);
+        if (shouldFireRowClick(e.target, e.currentTarget, winOf(e.currentTarget)?.getSelection() ?? null))
+          handlers.rowClick(r, e);
       }
     : clickSelect
       ? (e: MouseEvent<HTMLTableRowElement>) => {

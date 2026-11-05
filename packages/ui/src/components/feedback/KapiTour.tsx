@@ -20,6 +20,8 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
+import { activeHTMLElementOf, rootNodeOf, winOf } from "../../hooks/ownerDocument";
+import { usePortalRootOverride } from "../../hooks/portalRoot";
 
 export type KapiTourLabels = { next: string; back: string; done: string; close: string; of: string };
 
@@ -66,7 +68,11 @@ export const KapiTour = ({
   ref
 }: KapiTourProps) => {
   const l = useLabels("tour", DEFAULT_LABELS, labels);
-  const root = useKapiRoot();
+  // Con `KapiPortalRootProvider` (iframe, shadow root), esa raíz; los selectores de los pasos se buscan en su árbol.
+  const override = usePortalRootOverride();
+  const resolvedRoot = useKapiRoot();
+  const root = override ?? resolvedRoot;
+  const query = (sel: string) => (rootNodeOf(root) ?? document).querySelector(sel);
   const [active, setActive] = useState<TourStep[]>([]);
   const [i, setI] = useState(0);
   const [box, setBox] = useState<Box | null>(null);
@@ -90,7 +96,7 @@ export const KapiTour = ({
       setActive([]);
       return;
     }
-    const ss = filterAvailableSteps(stepsRef.current, (sel) => document.querySelector(sel) !== null);
+    const ss = filterAvailableSteps(stepsRef.current, (sel) => query(sel) !== null);
     if (!ss.length) {
       close();
       return;
@@ -105,11 +111,11 @@ export const KapiTour = ({
   // Recordar el foco previo al abrir y devolverlo al cerrar (o desmontar).
   useLayoutEffect(() => {
     if (!open) return undefined;
-    const prev = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const prev = activeHTMLElementOf(override);
     return () => {
       if (prev?.isConnected) prev.focus();
     };
-  }, [open]);
+  }, [open, override]);
 
   // Cada paso nuevo enfoca el diálogo: el lector anuncia su título y descripción.
   useEffect(() => {
@@ -119,7 +125,7 @@ export const KapiTour = ({
   // Medir el elemento del paso (spotlight) y seguirlo en resize/scroll.
   useLayoutEffect(() => {
     if (!step) return undefined;
-    const el = document.querySelector(step.element);
+    const el = query(step.element);
     if (!el) {
       setBox(null);
       return undefined;
@@ -127,7 +133,9 @@ export const KapiTour = ({
     el.scrollIntoView({ block: "nearest", inline: "nearest" });
     const upd = () => setBox(highlightBox(el.getBoundingClientRect()));
     upd();
-    return onViewportChange(upd);
+    const view = winOf(el);
+    return onViewportChange(upd, view ? { target: view } : {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
 
   // Popover con el motor único: tamaño estimado (300×180), debajo del elemento y arriba si no entra;
@@ -135,7 +143,7 @@ export const KapiTour = ({
   const { style: popStyle, update: updatePop } = usePlacement({
     open: !!step && !!root,
     anchor: () => {
-      const el = step ? document.querySelector(step.element) : null;
+      const el = step ? query(step.element) : null;
       return el ? el.getBoundingClientRect() : null;
     },
     floatingRef: popRef,

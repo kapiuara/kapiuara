@@ -1,6 +1,6 @@
 import { useId } from "react";
 import { createPortal } from "react-dom";
-import { getPortalRoot, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useNativeDialog } from "./useNativeDialog";
 import "./KapiModal.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -60,6 +60,7 @@ const LoadingDialog = ({
  */
 export const KapiLoading = ({ open, message, ...surface }: KapiLoadingProps) => {
   const tx = useLabels("loading", DEFAULT_LOADING_LABELS);
-  const root = open ? getPortalRoot() : null;
+  const portalRoot = usePortalRoot();
+  const root = open ? portalRoot : null;
   return root ? <LoadingDialog {...surface} message={message ?? tx.message} root={root} /> : null;
 };

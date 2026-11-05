@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
 import { slidingIndicatorBox } from "./slidingIndicatorLogic";
+import { computedStyleOf, docOf, winOf } from "./ownerDocument";
 
 export type UseSlidingIndicatorOptions = {
   /** Clave del ítem activo; `null` oculta el indicador. */
@@ -63,7 +64,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
     if (prev && prev !== el && !prev.isConnected) {
       indicator.classList.remove("is-ready");
     }
-    const cs = getComputedStyle(container);
+    const cs = computedStyleOf(container);
     const box = slidingIndicatorBox(
       el.getBoundingClientRect(),
       container.getBoundingClientRect(),
@@ -90,10 +91,11 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
     if (!container) return;
     const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
     ro?.observe(container);
-    window.addEventListener("resize", measure);
+    const view = winOf(container) ?? window;
+    view.addEventListener("resize", measure);
     // Una fuente web que termina de cargar cambia el ancho de los ítems sin redimensionar el
     // contenedor (el ResizeObserver no se entera): se re-mide al quedar lista y en cada carga.
-    const fonts = typeof document === "undefined" ? undefined : document.fonts;
+    const fonts = docOf(container)?.fonts;
     let alive = true;
     fonts?.addEventListener?.("loadingdone", measure);
     void fonts?.ready?.then(() => {
@@ -102,7 +104,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
     return () => {
       alive = false;
       ro?.disconnect();
-      window.removeEventListener("resize", measure);
+      view.removeEventListener("resize", measure);
       fonts?.removeEventListener?.("loadingdone", measure);
     };
   }, [measure]);

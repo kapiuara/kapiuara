@@ -31,6 +31,7 @@ import { formatRelativeTime } from "../../hooks/dateFormat";
 import { useDismiss } from "../../hooks/useDismiss";
 import "./KapiNotificationBell.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { activeElementOf } from "../../hooks/ownerDocument";
 
 /** Una notificación de la campana. */
 export type KapiNotification<Id extends string = string> = {
@@ -205,7 +206,7 @@ export function KapiNotificationBell<Id extends string = string>({
     // Mismo motor de teclado que los menús (`data-menu-index` en cada ítem); toda notificación es enfocable,
     // así que la lista de índices habilitados es la lista completa.
     const next = nextEnabledIndex(
-      focusedMenuIndex(document.activeElement),
+      focusedMenuIndex(activeElementOf(e.currentTarget)),
       intent.dir,
       list.map((_, i) => i)
     );
