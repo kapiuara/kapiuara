@@ -59,7 +59,10 @@ if (typeof g.AnimationEvent === "undefined") {
  * <dialog>: showModal/show/close con la semántica que usan los overlays. jsdom no
  * tiene top-layer ni focus trap: showModal solo marca `open` y enfoca el primer
  * focuseable (o `[autofocus]`), como el navegador. Escape dentro de un modal
- * abierto dispara `cancel` (cancelable); si nadie lo previene, cierra.
+ * abierto dispara `cancel` (cancelable); si nadie lo previene, cierra. Se escucha en
+ * `window` (el último tramo de la propagación) porque en el navegador el `cancel` es la
+ * acción por defecto de la tecla: un `preventDefault` en el `document` (la pila de
+ * `useDismiss`) tiene que llegar antes.
  */
 const dialogProto = (g.HTMLDialogElement as typeof HTMLDialogElement | undefined)?.prototype;
 if (dialogProto && typeof dialogProto.showModal !== "function") {
@@ -85,7 +88,7 @@ if (dialogProto && typeof dialogProto.showModal !== "function") {
     this.dispatchEvent(new Event("close"));
   };
 
-  document.addEventListener("keydown", (e) => {
+  window.addEventListener("keydown", (e) => {
     if (e.key !== "Escape" || e.defaultPrevented) return;
     const target = e.target instanceof Element ? e.target : null;
     const dialog = target?.closest("dialog");

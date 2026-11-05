@@ -71,6 +71,20 @@
   flex: 1;
   min-width: 0;
 }
+/* Ícono propio (`icon`): caja del tamaño del de lucide, con el color del tono como `currentColor`. */
+.kapi-alert__ico--custom {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 19px;
+  min-height: 19px;
+}
+/* X de un aviso descartable (`onClose`): pegada a la esquina, sin agrandar el alto del aviso. */
+.kapi-alert__close {
+  flex: none;
+  margin-block: -5px;
+  margin-inline-end: -7px;
+}
 
 .kapi-fab-main__ico {
   display: flex;

@@ -25,6 +25,7 @@ import {
   type KapiRailVariant
 } from "./railLogic";
 import { useRailOverflow } from "./useRailOverflow";
+import { RailVariantContext } from "./railContext";
 import "./KapiRail.css";
 import { joinClasses } from "../rootProps";
 import { assignRef } from "../inputs/fieldLogic";
@@ -41,12 +42,15 @@ export type KapiRailLabels = {
   more: string;
   /** Se suma al nombre accesible del «Más» cuando el destino activo quedó guardado adentro. */
   moreCurrent: string;
+  /** Texto del disparador de cuenta (`KapiRailAccount`). */
+  account: string;
 };
 
 export const DEFAULT_RAIL_LABELS: KapiRailLabels = {
   navigation: "Navegación principal",
   more: "Más",
-  moreCurrent: "sección actual"
+  moreCurrent: "sección actual",
+  account: "Cuenta"
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. `Id` se infiere de `items`. */
@@ -66,7 +70,10 @@ export type KapiRailProps<Id extends string = string> = Omit<
   onSelect?: (id: Id) => void;
   /** Marca arriba del rail (logo / inicial). Siempre fija. */
   brand?: ReactNode;
-  /** Zona inferior (cuenta, tema…). Se pega al fondo del rail y siempre queda fija. */
+  /**
+   * Zona inferior (cuenta, tema…). Se pega al fondo del rail y siempre queda fija. Para la cuenta, usa
+   * `KapiRailAccount` (sigue la variante del rail) junto a tu `KapiAccountMenu`.
+   */
   footer?: ReactNode;
   /**
    * `labeled` (default): ícono + nombre debajo, sin tooltip (la etiqueta ya se ve).
@@ -291,7 +298,9 @@ export const KapiRail = <Id extends string = string>({
         )}
       </div>
       {zones.end.length > 0 && <div className="kapi-rail__end">{renderEntries(zones.end)}</div>}
-      {footer}
+      {footer !== undefined && (
+        <RailVariantContext.Provider value={variant}>{footer}</RailVariantContext.Provider>
+      )}
     </nav>
   );
 };

@@ -1,5 +1,5 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { alertRole, KapiAlert } from "./KapiAlert";
@@ -59,5 +59,68 @@ describe("KapiAlert (DOM)", () => {
       </>
     );
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiAlert: icon y onClose (DOM)", () => {
+  it("sin `icon` dibuja el ícono del tono (comportamiento previo)", () => {
+    const { container } = renderKapi(<KapiAlert tone="success">Ok</KapiAlert>);
+    expect(container.querySelector("svg.kapi-alert__ico")).not.toBeNull();
+  });
+
+  it("`icon={false}` oculta el ícono", () => {
+    const { container } = renderKapi(
+      <KapiAlert tone="info" icon={false}>
+        Sin ícono
+      </KapiAlert>
+    );
+    expect(container.querySelector(".kapi-alert__ico")).toBeNull();
+  });
+
+  it("`icon` propio reemplaza al del tono", () => {
+    const { container } = renderKapi(
+      <KapiAlert tone="info" icon={<span data-testid="propio">★</span>}>
+        Propio
+      </KapiAlert>
+    );
+    const ico = container.querySelector(".kapi-alert__ico");
+    expect(ico).not.toBeNull();
+    expect(ico).toContainElement(screen.getByTestId("propio"));
+    expect(container.querySelector("svg.kapi-alert__ico")).toBeNull();
+  });
+
+  it("`onClose` dibuja un botón de cierre nombrado que lo llama", async () => {
+    const onClose = vi.fn();
+    const { user, container } = renderKapi(
+      <KapiAlert tone="warning" title="Atención" onClose={onClose}>
+        Revisa los datos
+      </KapiAlert>
+    );
+    await user.click(screen.getByRole("button", { name: "Cerrar aviso" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("sin `onClose` no hay botón de cierre", () => {
+    renderKapi(<KapiAlert tone="warning">Revisa</KapiAlert>);
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("`labels.close` cambia el nombre del botón", () => {
+    renderKapi(
+      <KapiAlert onClose={() => {}} labels={{ close: "Descartar" }}>
+        Aviso
+      </KapiAlert>
+    );
+    expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
+  });
+
+  it("`className` se une a las clases propias", () => {
+    renderKapi(
+      <KapiAlert tone="danger" className="extra" role="alert">
+        Error
+      </KapiAlert>
+    );
+    expect(screen.getByRole("alert")).toHaveClass("kapi-alert", "kapi-alert--danger", "extra");
   });
 });

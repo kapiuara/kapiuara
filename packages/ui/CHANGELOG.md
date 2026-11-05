@@ -2,6 +2,28 @@
 
 ## No publicado
 
+### Menús, cuenta en el rail, alertas y select: piezas que faltaban
+
+- Agregado: `KapiMenuButton` suma `size` (la escala de `KapiButton`), `disabled`, estado `open` / `defaultOpen` /
+  `onOpenChange(open)`, disparador solo ícono (sin `label`: botón cuadrado con `icon` y `aria-label`, que el tipo
+  exige) y `chevron` (por defecto visible con texto y oculto solo con ícono). `label` pasa a ser opcional.
+- Corregido: Escape y el clic afuera de `KapiMenuButton` van por la pila compartida de capas (`useDismiss`): Escape
+  ya no corta la propagación (`stopPropagation`), se consume con `preventDefault`; dentro de un modal cierra solo
+  el menú y el siguiente cierra el modal.
+- Agregado: `KapiRailAccount`, el disparador de la cuenta en el `footer` de `KapiRail` (avatar con iniciales +
+  «Cuenta», `aria-haspopup`/`aria-expanded` con `open`; en un rail `compact` el texto va a `aria-label` y a un
+  tooltip). Reemplaza al botón armado a mano con las clases internas `kapi-rail__item--account` /
+  `kapi-rail__avatar`. `KapiRailLabels` suma `account` («Cuenta»).
+- Agregado: `KapiAlert` suma `icon` (sin la prop, el del tono; `false` lo oculta; un nodo propio lo reemplaza) y
+  `onClose`, que dibuja una X con nombre accesible de la nueva clave de textos `alert` (`DEFAULT_ALERT_LABELS`,
+  `KapiAlertLabels`: «Cerrar aviso») y prop `labels`. `className` se une con `joinClasses`.
+- Agregado: `KapiSelect` `renderOption(opt, ctx)` recibe `{ selected, active, disabled, query }`
+  (`KapiSelectRenderContext`; la forma de un argumento sigue valiendo) y `renderValue(selected)` dibuja el
+  disparador cerrado con valor (reemplaza el texto en simple y los chips en `multiple`).
+- Corregido: el `<input type="hidden">` de `KapiSegmented` con `name` ya no se envía cuando el control está
+  `disabled`, como un campo nativo deshabilitado. Si un formulario contaba con ese valor, habilítalo o léelo del
+  estado.
+
 ### `KapiTable`: paginación en el cliente
 
 - Agregado: `pagination={{ mode: "client" }}` (`KapiTableClientPagination`): la tabla filtra, ordena y después corta

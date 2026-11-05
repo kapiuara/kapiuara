@@ -289,6 +289,16 @@
     font-size: var(--kapi-fs-caption);
     color: var(--kapi-muted);
   }
+  /* Valor del select rico (`renderValue`): ícono de la opción + nombre, en una línea. */
+  .kapi-optrich__value {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--kapi-space-3);
+  }
+  .kapi-optrich__value > svg {
+    flex: none;
+    color: var(--kapi-primary-ink);
+  }
   .kapi-bulkbar {
     display: flex;
     align-items: center;

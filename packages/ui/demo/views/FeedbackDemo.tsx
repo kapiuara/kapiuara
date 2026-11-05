@@ -69,6 +69,21 @@ const wait = <T,>(ms: number, value: T, error?: Error): Promise<T> =>
   new Promise((resolve, reject) => setTimeout(() => (error ? reject(error) : resolve(value)), ms));
 
 /** Toasts (disparadores globales) y alertas inline, cada uno en su card. */
+
+/** Aviso descartable (`onClose`) sin ícono (`icon={false}`); «Mostrar de nuevo» lo vuelve a poner. */
+const DismissibleAlert = () => {
+  const [shown, setShown] = useState(true);
+  return shown ? (
+    <KapiAlert tone="info" icon={false} title="Aviso descartable" onClose={() => setShown(false)}>
+      Con <code>onClose</code> aparece la X; <code>icon={"{false}"}</code> oculta el ícono del tono.
+    </KapiAlert>
+  ) : (
+    <KapiButton size="sm" variant="outline" onClick={() => setShown(true)}>
+      Mostrar de nuevo
+    </KapiButton>
+  );
+};
+
 export const ToastsAlertsDemo = () => (
   <DemoPage title="Toasts y alertas" subtitle="Notificaciones efímeras (toast) y banners inline (alert).">
     <KapiToastContainer />
@@ -177,6 +192,7 @@ export const ToastsAlertsDemo = () => (
             {a.msg}
           </KapiAlert>
         ))}
+        <DismissibleAlert />
       </div>
     </DemoCard>
   </DemoPage>

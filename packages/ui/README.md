@@ -503,7 +503,7 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
     ]}
     activeId={activeId}
     onSelect={go}
-    footer={<AccountButton />}
+    footer={<KapiRailAccount user={usuario} open={open} onClick={toggle} />}
   />
   ```
 
@@ -699,6 +699,26 @@ creación de opciones.
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
   conserva. Si la promesa se rechaza, el menú muestra `labels.createError` y se puede reintentar.
 
+### Select: contenido propio de opciones y valor
+
+- `renderOption(opt, ctx)` dibuja cada opción del menú; `ctx` trae `{ selected, active, disabled, query }`
+  (`KapiSelectRenderContext`), como el `renderOption` de `KapiAutocomplete`. La forma de un argumento sigue
+  valiendo. Es el equivalente del `renderLabel` de `KapiTree`: `label` sigue nombrando y buscando la opción.
+- `renderValue(selected)` dibuja el disparador cerrado con valor: en simple reemplaza el texto de la opción, en
+  `multiple` reemplaza los chips. Recibe las opciones elegidas en orden; sin valor se ve el `placeholder` y no se
+  llama. Lo que oye un lector de pantalla sigue saliendo de los `label`.
+
+```tsx
+<KapiSelect<Carrera>
+  options={carreras}
+  value={carrera}
+  onChange={setCarrera}
+  renderOption={(o, { query }) => <Resaltado texto={o.label} buscado={query} />}
+  renderValue={(sel) => `${sel.length} carreras`}
+  multiple
+/>
+```
+
 ### Select en modo chip (fila de filtros)
 
 `variant="chip"` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja que
@@ -845,6 +865,22 @@ await kapiToast.promise(guardar(datos), {
   está montado desde el inicio, así se anuncian con prioridad y una sola vez.
 - `kapiToast.update(id, { description: null })` quita la descripción; un `id` propio en `show` actualiza ese toast
   si sigue vivo en vez de apilar otro.
+
+### Alertas: ícono y descartables
+
+`KapiAlert` acepta `icon` (sin la prop, el del tono; `false` lo oculta; un nodo propio lo reemplaza) y `onClose`,
+que dibuja una X a la derecha con nombre accesible «Cerrar aviso» (`labels.close`, clave `alert`). El aviso no se
+desmonta solo: el padre lo saca en `onClose`.
+
+```tsx
+{
+  visible && (
+    <KapiAlert tone="info" icon={false} title="Nuevo plan de estudios" onClose={() => setVisible(false)}>
+      Revisa las equivalencias antes de inscribirte.
+    </KapiAlert>
+  );
+}
+```
 
 ## Chat
 
@@ -1038,6 +1074,21 @@ const cancel = async () => {
 <KapiConfirm {...guard.dialogProps} />
 ```
 
+### Botón de menú (`KapiMenuButton`)
+
+- `size` (`sm` · `md` · `lg`, la escala de `KapiButton`) y `disabled` para el disparador.
+- Estado del menú `open` / `defaultOpen` / `onOpenChange(open)`: sin `open` es interno; controlado, el clic, las
+  flechas, Escape, el clic afuera y elegir un ítem solo piden el cambio.
+- Solo ícono: sin `label`, el disparador es un botón cuadrado (`icon` + `aria-label`, obligatorio por tipo) y sin
+  chevron. `chevron={false}` oculta la flecha también con texto.
+- Escape y el clic afuera pasan por la pila compartida de capas: dentro de un modal, Escape cierra solo el menú y
+  el siguiente cierra el modal.
+
+```tsx
+<KapiMenuButton icon={<MoreVertical size={18} />} aria-label="Más acciones" variant="ghost" size="sm" items={acciones} />
+<KapiMenuButton label="Exportar" open={abierto} onOpenChange={setAbierto} items={formatos} />
+```
+
 ### Ítems de menú (`KapiMenuItem`)
 
 `KapiMenuItem` es el único tipo de ítem de todos los menús de acciones (`KapiMenuButton`, `KapiContextMenu`, menú
@@ -1121,6 +1172,26 @@ sin hacer un fork:
       }))
     }
   ]}
+/>
+```
+
+### Cuenta en el rail (`KapiRailAccount`)
+
+El disparador de la cuenta en el `footer` de `KapiRail` es `KapiRailAccount`: avatar con iniciales (de
+`user.name`, o `user.initials`) + «Cuenta» (`label` o `labels.account` de la clave `rail`), con el estilo de los
+ítems del rail y `aria-haspopup="menu"` / `aria-expanded={open}`. Solo dibuja el botón: el menú lo pone la app. En
+un rail `compact` el texto pasa a `aria-label` y a un tooltip. Reemplaza al `<button className="kapi-rail__item
+kapi-rail__item--account">` armado a mano (esas clases son internas).
+
+```tsx
+<KapiRail
+  items={modulos}
+  footer={
+    <>
+      <KapiRailAccount user={usuario} open={open} onClick={() => setOpen((o) => !o)} />
+      <KapiAccountMenu open={open} onClose={() => setOpen(false)} user={usuario} />
+    </>
+  }
 />
 ```
 
@@ -1748,7 +1819,7 @@ o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con
 | `KapiDatePicker`                            | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
 | `KapiDateRangePicker`                       | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
 | `KapiSlider` / `KapiRating`                 | el número                                                                         |
-| `KapiSegmented`                             | el `id` elegido, siempre (también con `disabled`)                                 |
+| `KapiSegmented`                             | el `id` elegido (nada con `disabled`, como un campo nativo)                       |
 | `KapiCheckbox` / `KapiSwitch` / `KapiRadio` | `value` (o `on`) solo si está marcado                                             |
 
 ## Textos y locale

@@ -10,6 +10,7 @@ import {
   KapiPanelLabel,
   KapiPanelList,
   KapiRail,
+  KapiRailAccount,
   KapiShell,
   kapiToast,
   type KapiMenuItem
@@ -113,16 +114,7 @@ export const App = () => {
       onSelect={goGroup}
       footer={
         <>
-          <button
-            type="button"
-            className="kapi-rail__item kapi-rail__item--account"
-            aria-haspopup="menu"
-            aria-expanded={accountOpen}
-            onClick={() => setAccountOpen((o) => !o)}
-          >
-            <span className="kapi-rail__avatar">NA</span>
-            Cuenta
-          </button>
+          <KapiRailAccount user={DEMO_USER} open={accountOpen} onClick={() => setAccountOpen((o) => !o)} />
           <KapiAccountMenu
             open={accountOpen}
             onClose={closeAccount}
