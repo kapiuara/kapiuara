@@ -13,8 +13,7 @@ import {
   type ReactNode,
   type Ref
 } from "react";
-import { createPortal } from "react-dom";
-import { Check, ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import {
   displayLabel,
@@ -25,24 +24,14 @@ import {
   initialActiveIndex,
   nextActiveIndex,
   normalizeValue,
-  selectedOptions,
   toggleValue,
   type KapiSelectEntry,
   type KapiSelectGroup,
   type KapiSelectOption,
   type KapiSelectValue,
-  type IndexedOption,
   SELECT_MENU_PLACEMENT
 } from "./selectLogic";
-import {
-  createLoadSequencer,
-  isCreateRow,
-  menuItems,
-  mergeKnownOptions,
-  selectedFromKnown,
-  withCreated,
-  type KapiKnownOptions
-} from "./asyncSelectLogic";
+import { isCreateRow, menuItems, withCreated } from "./asyncSelectLogic";
 import { useKapiField } from "./KapiField";
 import { assignRef, fieldControlProps, focusLeaves } from "./fieldLogic";
 import "./KapiSelect.css";
@@ -50,6 +39,13 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { usePlacement } from "../../hooks/usePlacement";
+import { useControllableState } from "../../hooks/useControllableState";
+import { useOutsidePress } from "../../hooks/useOutsidePress";
+import { useTypeahead } from "../../hooks/useTypeahead";
+import { selectKeyAction } from "./selectKeyLogic";
+import { useSelectSource } from "./useSelectSource";
+import { useSelectCreate } from "./useSelectCreate";
+import { KapiSelectMenu } from "./KapiSelectMenu";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -149,9 +145,6 @@ const NO_OPTIONS: never[] = [];
 
 /** Texto de la fila "Crear …" ("Crear “Medicina”"). */
 const createRowLabel = (prefix: string, text: string) => `${prefix} “${text.trim()}”`;
-
-/** Resultado de la última carga async: para qué búsqueda y si falló. */
-type AsyncResult<T> = { query: string; entries: KapiSelectEntry<T>[]; error: boolean };
 
 /** Clases del contenedor. Pura y exportada para testear. */
 export const selectClasses = ({
@@ -260,10 +253,12 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
-  // Controlado-o-interno: si llega `value` manda el padre; si no, estado interno sembrado por `defaultValue`.
-  const isControlled = valueProp !== undefined;
-  const [innerValue, setInnerValue] = useState<KapiSelectValue>(() => normalizeValue(defaultValue, multiple));
-  const current = normalizeValue(isControlled ? valueProp : innerValue, multiple);
+  const [rawValue, commit] = useControllableState<KapiSelectValue>(
+    valueProp as KapiSelectValue | undefined,
+    () => normalizeValue(defaultValue, multiple),
+    onChange
+  );
+  const current = normalizeValue(rawValue, multiple);
   const currentValues = useMemo(() => normalizeValue(current, true) as string[], [current]);
 
   const [open, setOpen] = useState(false);
@@ -288,66 +283,51 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     [ref]
   );
   const menuRef = useRef<HTMLDivElement>(null);
-  const typeahead = useRef<{ buffer: string; timer: ReturnType<typeof setTimeout> | undefined }>({
-    buffer: "",
-    timer: undefined
-  });
+  const typeahead = useTypeahead(TYPEAHEAD_MS);
+  const optionRange = useRangeSelect<string>();
 
-  const isAsync = loadOptions !== undefined;
   const trimmed = query.trim();
   const showMenu = open && !disabled;
 
-  // Caché de opciones conocidas (options, cargadas y creadas): el label del valor sobrevive aunque la
-  // opción ya no esté en la lista. Solo en modo async / creatable; el select común resuelve desde `options`.
-  // `options` entra por un solo camino: al cambiar de referencia se suma durante el render (patrón de estado
-  // derivado de React), así el primer render ya tiene sus labels y no hace falta un efecto.
-  const tracksKnown = isAsync || onCreate !== undefined;
-  const [cache, setCache] = useState<KapiKnownOptions<T>>(() =>
-    tracksKnown ? mergeKnownOptions(new Map(), options) : new Map()
-  );
-  const [seenOptions, setSeenOptions] = useState(options);
-  if (tracksKnown && seenOptions !== options) {
-    setSeenOptions(options);
-    setCache((prev) => mergeKnownOptions(prev, options));
-  }
+  const source = useSelectSource({
+    options,
+    loadOptions,
+    loadDelay,
+    reloadKey,
+    creatable: onCreate !== undefined,
+    searchable,
+    query,
+    open: showMenu,
+    current,
+    // Misma regla que el render: sin coincidencias, la activa es "Crear …".
+    onLoaded: (entries, loadedQuery) =>
+      setActiveIndex(
+        nextActiveIndex(
+          -1,
+          "first",
+          menuItems(entries, loadedQuery, createAllowed, createRowLabel(tx.create, loadedQuery))
+        )
+      )
+  });
+  const { isAsync, filtered, selected, asyncLoading, loadError } = source;
 
-  // Async: búsqueda vacía con `options` → se muestran tal cual; si no, se carga (con debounce).
-  // Los resultados quedan asociados a su búsqueda: una nueva identidad de `loadOptions` no los invalida
-  // (con funciones inline recargaría en cada render). Un error se descarta al cerrar el menú.
-  const needsLoad = isAsync && (trimmed !== "" || options.length === 0);
-  const [sequencer] = useState(createLoadSequencer);
-  const [asyncResult, setAsyncResult] = useState<AsyncResult<T> | null>(null);
-  /* Un `reloadKey` nuevo invalida lo cargado: el efecto de abajo ve que no hay resultado para la
-     consulta actual y vuelve a pedir. En el primer render no hay nada que tirar. */
-  const lastReload = useRef(reloadKey);
-  useEffect(() => {
-    if (Object.is(lastReload.current, reloadKey)) return;
-    lastReload.current = reloadKey;
-    sequencer.cancel();
-    setAsyncResult(null);
-  }, [reloadKey, sequencer]);
-  const hasResult = asyncResult?.query === trimmed;
-  const asyncLoading = needsLoad && showMenu && !hasResult;
-  const loadError = needsLoad && hasResult && asyncResult.error;
+  const creator = useSelectCreate<T>({
+    onCreate,
+    open: showMenu,
+    onSettled: (created, text) => {
+      if (created) {
+        source.remember([created]);
+        commit(withCreated(current, created.value, multiple));
+      }
+      // Si mientras tanto se siguió tipeando, se conserva lo nuevo (y el menú abierto).
+      if (query.trim() === text) afterPick(created ? created.value : null);
+    }
+  });
+
   const isLoading = loading || asyncLoading;
-
-  // onCreate async en curso (bloquea reentradas) y error del último intento.
-  const [creating, setCreating] = useState(false);
-  const creatingRef = useRef(false);
-  const [createFailed, setCreateFailed] = useState(false);
-  const busy = isLoading || creating;
-
-  const selected = useMemo(
-    () => (tracksKnown ? selectedFromKnown(cache, current) : selectedOptions(options, current)),
-    [tracksKnown, cache, options, current]
-  );
-  const filtered = useMemo(() => {
-    if (needsLoad) return hasResult ? asyncResult.entries : [];
-    if (isAsync) return options;
-    return searchable ? filterOptions(options, query) : options;
-  }, [needsLoad, hasResult, asyncResult, isAsync, options, searchable, query]);
+  const busy = isLoading || creator.creating;
   // Permiso de crear sin contar la carga async (que depende de la búsqueda); la lista lo combina con ella.
-  const createAllowed = onCreate !== undefined && searchable && !loading && !creating;
+  const createAllowed = onCreate !== undefined && searchable && !loading && !creator.creating;
   const flat = useMemo(
     () => menuItems(filtered, query, createAllowed && !asyncLoading, createRowLabel(tx.create, query)),
     [filtered, query, createAllowed, asyncLoading, tx.create]
@@ -360,7 +340,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const showQuery = searchable && query !== "";
   const message = isLoading
     ? loadingMessage
-    : createFailed
+    : creator.failed
       ? tx.createError
       : loadError
         ? tx.loadError
@@ -368,66 +348,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           ? noOptionsMessage
           : null;
 
-  // Últimos valores para callbacks async, sin re-disparar efectos cuando el padre pasa funciones inline.
-  const loadRef = useRef(loadOptions);
-  const latest = useRef({ current, query, createAllowed, createPrefix: tx.create });
-  useEffect(() => {
-    loadRef.current = loadOptions;
-    latest.current = { current, query, createAllowed, createPrefix: tx.create };
-  });
-
-  // Async: carga con debounce; solo el último pedido escribe (los anteriores se abortan al empezar otro).
-  useEffect(() => {
-    if (!needsLoad || !showMenu || hasResult) return;
-    const timer = setTimeout(() => {
-      const load = loadRef.current;
-      if (!load) return;
-      const request = sequencer.start();
-      let pending: Promise<KapiSelectEntry<T>[]>;
-      try {
-        pending = load(trimmed, { signal: request.signal });
-      } catch (error) {
-        // Un throw sincrónico se trata como un rechazo (si no, escaparía del timer).
-        pending = Promise.reject(error);
-      }
-      pending.then(
-        (entries) => {
-          if (!request.isCurrent()) return;
-          setCache((prev) => mergeKnownOptions(prev, entries));
-          setAsyncResult({ query: trimmed, entries, error: false });
-          // Misma regla que el render: sin coincidencias, la activa es "Crear …".
-          const { createAllowed: allowed, createPrefix } = latest.current;
-          const items = menuItems(entries, trimmed, allowed, createRowLabel(createPrefix, trimmed));
-          setActiveIndex(nextActiveIndex(-1, "first", items));
-        },
-        () => {
-          if (request.isCurrent()) setAsyncResult({ query: trimmed, entries: [], error: true });
-        }
-      );
-    }, loadDelay);
-    return () => clearTimeout(timer);
-  }, [needsLoad, showMenu, hasResult, trimmed, loadDelay, sequencer]);
-
-  // Al cerrar o desmontar se aborta el pedido en curso; al cerrar se olvidan los errores (reabrir reintenta).
-  useEffect(() => {
-    if (!showMenu) {
-      sequencer.cancel();
-      setAsyncResult((prev) => (prev?.error ? null : prev));
-      setCreateFailed(false);
-    }
-    return () => sequencer.cancel();
-  }, [showMenu, sequencer]);
-
   const focusControl = () => (searchable ? inputRef.current : comboRef.current)?.focus();
-
-  useEffect(
-    () => () => {
-      clearTimeout(typeahead.current.timer);
-    },
-    []
-  );
-
-  const optionRange = useRangeSelect<string>();
 
   // Si se deshabilita con el menú abierto, se cierra.
   useEffect(() => {
@@ -436,14 +357,6 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       setQuery("");
     }
   }, [disabled]);
-
-  const commit = useCallback(
-    (next: KapiSelectValue) => {
-      if (!isControlled) setInnerValue(next);
-      onChange?.(next);
-    },
-    [isControlled, onChange]
-  );
 
   const closeMenu = useCallback(() => {
     setOpen(false);
@@ -470,67 +383,33 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     }
   };
 
-  const create = (text: string) => {
-    if (creatingRef.current) return;
-    const finish = (created: KapiSelectOption<T> | void) => {
-      if (created) {
-        setCache((prev) => mergeKnownOptions(prev, [created]));
-        commit(withCreated(latest.current.current, created.value, multiple));
-      }
-      // Si mientras tanto se siguió tipeando, se conserva lo nuevo (y el menú abierto).
-      if (latest.current.query.trim() === text) afterPick(created ? created.value : null);
-    };
-    setCreateFailed(false);
-    const result = onCreate?.(text);
-    if (!(result instanceof Promise)) {
-      finish(result);
-      return;
-    }
-    creatingRef.current = true;
-    setCreating(true);
-    const done = () => {
-      creatingRef.current = false;
-      setCreating(false);
-    };
-    result.then(
-      (created) => {
-        done();
-        finish(created);
-      },
-      (reason: unknown) => {
-        done();
-        setCreateFailed(true);
-        // Se muestra `createError`; el motivo va a la consola para que la falla siga siendo observable.
-        console.error(reason);
-      }
-    );
-  };
-
   /** Con `multiple`, Shift + click marca o desmarca el tramo desde la última opción alternada. */
   const choose = (option: KapiSelectOption<T>, shift = false) => {
     if (option.disabled) return;
     if (isCreateRow(option)) {
-      create(trimmed);
+      creator.create(trimmed);
       return;
     }
     if (multiple) {
-      const values = normalizeValue(current, true) as string[];
-      const options = flat.filter((o) => !isCreateRow(o));
-      const ids = options.map((o) => o.value);
+      const choices = flat.filter((o) => !isCreateRow(o));
+      const ids = choices.map((o) => o.value);
       const on = optionRange.toggle({
-        selected: new Set(values),
+        selected: new Set(currentValues),
         ids,
         target: option.value,
         shift,
-        isSelectable: (id) => options.some((o) => o.value === id && !o.disabled)
+        isSelectable: (value) => choices.some((o) => o.value === value && !o.disabled)
       });
       // El valor conserva el orden de selección: las que siguen quedan donde estaban, las nuevas al final.
-      commit([...values.filter((v) => on.has(v)), ...ids.filter((v) => on.has(v) && !values.includes(v))]);
+      commit([
+        ...currentValues.filter((v) => on.has(v)),
+        ...ids.filter((v) => on.has(v) && !currentValues.includes(v))
+      ]);
       afterPick(option.value);
       return;
     }
     const next = toggleValue(current, option.value, multiple);
-    if (!multiple && next === current) {
+    if (next === current) {
       closeMenu();
       return;
     }
@@ -538,9 +417,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     afterPick(option.value);
   };
 
-  const removeValue = (optionValue: string) => {
-    commit((currentValues as string[]).filter((v) => v !== optionValue));
-  };
+  const removeValue = (optionValue: string) => commit(currentValues.filter((v) => v !== optionValue));
 
   const clearAll = () => {
     commit(multiple ? [] : null);
@@ -566,17 +443,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     if (showMenu) updateMenu();
   }, [showMenu, flat.length, message, updateMenu]);
 
-  // Cierre por click fuera (el menú está portaleado, así que no es hijo del wrapper en el DOM).
-  useEffect(() => {
-    if (!showMenu) return;
-    const onDown = (event: globalThis.MouseEvent) => {
-      const target = event.target as Node | null;
-      if (target && (wrapRef.current?.contains(target) || menuRef.current?.contains(target))) return;
-      closeMenu();
-    };
-    document.addEventListener("mousedown", onDown);
-    return () => document.removeEventListener("mousedown", onDown);
-  }, [showMenu, closeMenu]);
+  // El menú está portaleado, así que no es hijo del wrapper en el DOM.
+  useOutsidePress(showMenu, [wrapRef, menuRef], closeMenu);
 
   // La opción activa siempre visible al navegar con teclado.
   useEffect(() => {
@@ -609,7 +477,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const handleInputChange = (text: string) => {
     setQuery(text);
     setOpen(true);
-    setCreateFailed(false);
+    creator.resetError();
     // Async: la lista llega con la carga (que fija la activa). Sync: misma regla que el render (`menuItems`),
     // así sin coincidencias la activa es "Crear …".
     setActiveIndex(
@@ -624,15 +492,9 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   const handleTypeahead = (key: string) => {
-    const state = typeahead.current;
-    clearTimeout(state.timer);
-    state.buffer += key;
-    state.timer = setTimeout(() => {
-      state.buffer = "";
-    }, TYPEAHEAD_MS);
     const index = findTypeaheadIndex(
       flat,
-      state.buffer,
+      typeahead(key),
       open ? active : flat.findIndex((o) => currentValues.includes(o.value))
     );
     if (index < 0) return;
@@ -642,72 +504,38 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     if (disabled) return;
-    switch (event.key) {
-      case "ArrowDown":
-      case "ArrowUp": {
-        event.preventDefault();
-        if (!open) {
-          openMenu(event.key === "ArrowDown" ? "selected" : "last");
-          return;
-        }
-        setActiveIndex(nextActiveIndex(active, event.key === "ArrowDown" ? "next" : "prev", flat));
+    const action = selectKeyAction(event, {
+      open,
+      searchable,
+      multiple,
+      query,
+      valueCount: currentValues.length
+    });
+    if (!action) return;
+    if (action.prevent) event.preventDefault();
+    if (action.stop) event.stopPropagation();
+    const { intent } = action;
+    switch (intent.type) {
+      case "open":
+        openMenu(intent.edge);
+        break;
+      case "move":
+        setActiveIndex(nextActiveIndex(active, intent.to, flat));
+        break;
+      case "choose": {
+        const option = active >= 0 ? flat[active] : undefined;
+        if (option) choose(option);
         break;
       }
-      case "Home":
-      case "End": {
-        if (!open) break;
-        event.preventDefault();
-        setActiveIndex(nextActiveIndex(active, event.key === "Home" ? "first" : "last", flat));
+      case "close":
+        closeMenu();
         break;
-      }
-      case "Enter": {
-        if (open) {
-          event.preventDefault();
-          const option = active >= 0 ? flat[active] : undefined;
-          if (option) choose(option);
-        } else if (!searchable) {
-          event.preventDefault();
-          openMenu();
-        }
+      case "removeLast":
+        removeValue(currentValues[currentValues.length - 1]!);
         break;
-      }
-      case " ": {
-        // En el select sin búsqueda la barra espaciadora abre / elige (en el buscador es un carácter más).
-        if (searchable) break;
-        event.preventDefault();
-        if (!open) openMenu();
-        else {
-          const option = active >= 0 ? flat[active] : undefined;
-          if (option) choose(option);
-        }
+      case "typeahead":
+        handleTypeahead(intent.key);
         break;
-      }
-      case "Escape": {
-        if (open) {
-          event.preventDefault();
-          event.stopPropagation();
-          closeMenu();
-        }
-        break;
-      }
-      case "Tab": {
-        // Sin preventDefault: el foco sale naturalmente; solo cerramos.
-        if (open) closeMenu();
-        break;
-      }
-      case "Backspace": {
-        if (multiple && query === "" && currentValues.length > 0) {
-          event.preventDefault();
-          removeValue(currentValues[currentValues.length - 1]!);
-        }
-        break;
-      }
-      default: {
-        if (!searchable && event.key.length === 1 && !event.ctrlKey && !event.metaKey && !event.altKey) {
-          event.preventDefault();
-          handleTypeahead(event.key);
-        }
-      }
     }
   };
 
@@ -719,39 +547,6 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   const menuRoot = showMenu ? resolveKapiRoot(wrapRef.current) : null;
-
-  const renderItem = ({ option, index }: IndexedOption<T>) => {
-    const isSelected = currentValues.includes(option.value);
-    const isActive = index === active;
-    return (
-      <li
-        key={`${option.value}-${index}`}
-        id={optionId(index)}
-        role="option"
-        aria-selected={isSelected}
-        aria-disabled={option.disabled || undefined}
-        data-kapisel-index={index}
-        className={[
-          "kapisel__opt",
-          isActive && "kapisel__opt--active",
-          isSelected && "kapisel__opt--selected",
-          option === createRow && "kapisel__opt--create",
-          option.disabled && "kapisel__opt--disabled"
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        onMouseMove={() => {
-          if (!option.disabled && !isActive) setActiveIndex(index);
-        }}
-        onClick={(event) => choose(option, event.shiftKey)}
-      >
-        <span className="kapisel__opt-body">
-          {renderOption && option !== createRow ? renderOption(option) : option.label}
-        </span>
-        {isSelected && <Check className="kapisel__check" size={15} strokeWidth={2.4} aria-hidden="true" />}
-      </li>
-    );
-  };
 
   // Comunes al elemento que lleva role="combobox" (el input si hay búsqueda; el div si no).
   const comboAria = {
@@ -874,48 +669,30 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           <input type="hidden" name={name} value={(current as string | null) ?? ""} />
         ))}
 
-      {menuRoot &&
-        createPortal(
-          // mousedown prevenido: elegir una opción nunca le saca el foco al control antes del click.
-          <div
-            ref={menuRef}
-            className={`kapisel__menu kapisel__menu--${menuPlace?.side === "top" ? "top" : "bottom"}${group ? " kapisel__menu--hug" : ""}`}
-            style={menuStyle}
-            onMouseDown={(event) => event.preventDefault()}
-          >
-            <ul
-              id={listboxId}
-              role="listbox"
-              aria-multiselectable={multiple || undefined}
-              aria-label={ariaLabel}
-              className="kapisel__list"
-              hidden={flat.length === 0 || isLoading}
-            >
-              {!isLoading &&
-                rows.map((row) =>
-                  row.kind === "option" ? (
-                    renderItem(row.item)
-                  ) : (
-                    <li key={row.key} role="presentation" className="kapisel__group">
-                      <div className="kapisel__group-label" aria-hidden="true">
-                        {row.label}
-                      </div>
-                      <ul role="group" aria-label={row.label} className="kapisel__group-list">
-                        {row.items.map(renderItem)}
-                      </ul>
-                    </li>
-                  )
-                )}
-              {createRow && renderItem({ option: createRow, index: flat.length - 1 })}
-            </ul>
-            {message && (
-              <div className="kapisel__status" role="status" aria-live="polite">
-                {message}
-              </div>
-            )}
-          </div>,
-          menuRoot
-        )}
+      {menuRoot && (
+        <KapiSelectMenu<T>
+          root={menuRoot}
+          ref={menuRef}
+          side={menuPlace?.side === "top" ? "top" : "bottom"}
+          hug={group !== null}
+          style={menuStyle}
+          listboxId={listboxId}
+          optionId={optionId}
+          multiple={multiple}
+          aria-label={ariaLabel}
+          rows={rows}
+          createRow={createRow}
+          createIndex={flat.length - 1}
+          loading={isLoading}
+          empty={flat.length === 0}
+          message={message}
+          active={active}
+          values={currentValues}
+          renderOption={renderOption}
+          onHover={setActiveIndex}
+          onChoose={choose}
+        />
+      )}
     </div>
   );
 };
