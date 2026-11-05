@@ -11,7 +11,7 @@ export function CollapsingHeaderDemo() {
   return (
     <DemoPage
       title="Header colapsable"
-      subtitle="Scrolleá dentro del marco: el título grande se reduce a una barra sticky compacta."
+      subtitle="Desplázate dentro del marco: el título grande se reduce a una barra sticky compacta."
     >
       <div
         ref={setFrame}
