@@ -181,3 +181,51 @@ describe("KapiFab arrastrado (pins T14)", () => {
     }
   });
 });
+
+describe("KapiFab arrastrado: la ventana cambia con el panel abierto", () => {
+  it("si la ventana se achica, el panel vuelve a elegir el lado con más lugar", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const height = window.innerHeight;
+    try {
+      renderKapi(<KapiFab label="Panel" draggable panel={<p>Contenido</p>} />);
+      const main = screen.getByRole("button", { name: "Panel" });
+      const wrap = main.closest<HTMLElement>(".kapi-fab-wrap")!;
+      wrap.getBoundingClientRect = () => {
+        const left = parseFloat(wrap.style.left) || window.innerWidth - 80;
+        const top = parseFloat(wrap.style.top) || window.innerHeight - 80;
+        return {
+          left,
+          top,
+          right: left + 56,
+          bottom: top + 56,
+          width: 56,
+          height: 56,
+          x: left,
+          y: top,
+          toJSON: () => ({})
+        };
+      };
+      fireEvent.pointerDown(main, {
+        button: 0,
+        clientX: window.innerWidth - 50,
+        clientY: window.innerHeight - 50
+      });
+      fireEvent.pointerMove(window, { clientX: 130, clientY: 330 });
+      fireEvent.pointerUp(window);
+      act(() => {
+        vi.runAllTimers();
+      });
+      fireEvent.click(main);
+      expect(screen.getByRole("dialog")).toHaveClass("kapi-fab-panel--down-start");
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: 500 });
+      await act(async () => {
+        window.dispatchEvent(new Event("resize"));
+        vi.advanceTimersByTime(50);
+      });
+      expect(screen.getByRole("dialog")).toHaveClass("kapi-fab-panel--up-start");
+    } finally {
+      Object.defineProperty(window, "innerHeight", { configurable: true, value: height });
+      vi.useRealTimers();
+    }
+  });
+});

@@ -19,9 +19,17 @@
 - Corregido: KapiAutocomplete ahora aborta el pedido viejo cuando cambia el texto (antes lo dejaba en vuelo y solo
   descartaba su respuesta), y un `loadOptions` que lanza un error sincrónico ya no escapa del debounce: cuenta como
   sin resultados.
+- Corregido: cambiar `reloadKey` de `KapiSelect` mientras una carga está en vuelo la volvía a pedir abortada y el
+  menú quedaba en "Cargando…"; ahora se pide de nuevo y muestra el resultado.
 - Interno: `KapiSelect`, `KapiAutocomplete` y `KapiFacetedSearch` comparten el mismo motor de carga (debounce,
   último pedido gana, abort). En `KapiSelect` y `KapiFacetedSearch` el pedido anterior se aborta apenas cambia el
   texto, sin esperar al siguiente pedido.
+
+### Posición: Tooltip, panel Columnas y Fab con el motor de `usePlacement`
+
+- El panel Columnas de `KapiTable` elige su lado (arriba o abajo) también si la página se desplaza con el panel
+  abierto; antes lo fijaba al abrir.
+- Corregido: un `KapiFab` arrastrado vuelve a elegir el lado de su panel cuando la ventana cambia de tamaño.
 
 ### Corregido: Escape y clic afuera con capas anidadas
 
