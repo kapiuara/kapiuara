@@ -632,3 +632,9 @@
 .kapi-table2 tbody tr.is-clickable:focus-visible {
   outline-offset: -2px;
 }
+
+/* Virtual de alto variable: el motor ancla el scroll al medir filas; el anclaje del navegador lo compensaría
+   dos veces. */
+.kapi-tablewrap.is-virtual-auto {
+  overflow-anchor: none;
+}

@@ -169,6 +169,39 @@ export const indexEntries = <T>(entries: readonly KapiSelectEntry<T>[]): Indexed
   });
 };
 
+/** Fila plana del menú virtual: el título de un grupo o una opción (con el grupo al que pertenece). */
+export type KapiSelectMenuRow<T> =
+  | { kind: "header"; key: string; group: { key: string; label: string } }
+  | { kind: "option"; key: string; item: IndexedOption<T>; group: { key: string; label: string } | null };
+
+/**
+ * Aplana las filas indexadas (y la de "Crear …", última) para virtualizar el menú: cada título de grupo y
+ * cada opción es una fila medible. `rowOf[i]` es la fila de la opción `i` de la lista navegable.
+ */
+export const flattenMenuRows = <T>(
+  rows: readonly IndexedRow<T>[],
+  createRow: KapiSelectOption<T> | null,
+  createIndex: number
+): { rows: KapiSelectMenuRow<T>[]; rowOf: number[] } => {
+  const out: KapiSelectMenuRow<T>[] = [];
+  const rowOf: number[] = [];
+  const push = (item: IndexedOption<T>, group: { key: string; label: string } | null) => {
+    rowOf[item.index] = out.length;
+    out.push({ kind: "option", key: `${group ? `${group.key}/` : ""}${item.option.value}`, item, group });
+  };
+  rows.forEach((row) => {
+    if (row.kind === "option") {
+      push(row.item, null);
+      return;
+    }
+    const group = { key: row.key, label: row.label };
+    out.push({ kind: "header", key: `${row.key}/#`, group });
+    row.items.forEach((item) => push(item, group));
+  });
+  if (createRow) push({ option: createRow, index: createIndex }, null);
+  return { rows: out, rowOf };
+};
+
 /** Opciones del motor para el menú del select: abajo, ancho del control, sin acotar en horizontal. */
 export const SELECT_MENU_PLACEMENT = {
   side: "bottom",

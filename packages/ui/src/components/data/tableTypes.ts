@@ -341,10 +341,23 @@ export type KapiTableProps<
    * resultado recibido. Una condición sin filas muestra «(0)».
    */
   selectionPresets?: ReadonlyArray<KapiTableSelectionPreset<NoInfer<T>>> | undefined;
-  /** Renderiza sólo las filas visibles (altura fija `rowHeight`). */
+  /**
+   * Renderiza sólo las filas visibles. Con alto fijo (`rowHeight` en px) o variable (`rowHeight="auto"`: cada
+   * fila se mide al dibujarse).
+   */
   virtual?: boolean;
-  /** Alto fijo de fila en px para `virtual`. */
-  rowHeight?: number;
+  /**
+   * Alto de fila para `virtual`: px fijos, o `"auto"` para medir cada fila (contenido de alto variable,
+   * filas expandibles).
+   * @default 46
+   */
+  rowHeight?: number | "auto";
+  /**
+   * Con `virtual` y `rowHeight="auto"`: alto estimado en px de una fila que todavía no se midió. Cuanto más
+   * se acerque al real, menos salta la barra de scroll.
+   * @default 46
+   */
+  estimatedRowHeight?: number | undefined;
   /** Orden controlado (`null` = sin orden). Sin esta prop la tabla maneja su propio estado. */
   sort?: KapiTableSortState | null;
   /** Orden inicial sin control. */
@@ -374,7 +387,7 @@ export type KapiTableProps<
   loadingMessage?: ReactNode;
   /** Con `selectable`: define qué filas se pueden seleccionar (default: todas). */
   isRowSelectable?: (row: T) => boolean;
-  /** Fila expandible: contenido que se muestra bajo la fila. No aplica con `virtual`. */
+  /** Fila expandible: contenido que se muestra bajo la fila. Con `virtual`, sólo con `rowHeight="auto"`. */
   renderSubComponent?: (row: T) => ReactNode;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
   expandedIds?: ReadonlyArray<T[K]>;

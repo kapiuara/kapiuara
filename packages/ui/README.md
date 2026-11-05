@@ -255,6 +255,28 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   seguir el grafo de imports, por eso esa sección pide el CSS de la app al final y `cssCodeSplit: false` con
   rutas diferidas.
 
+### Listas grandes: `virtual`
+
+Con miles de filas, opciones o nodos, el costo es dibujar el DOM. `KapiTable`, el menú de `KapiSelect` y
+`KapiTree` aceptan `virtual`: dibujan solo lo que está a la vista (más un margen) y un relleno arriba y abajo
+que conserva el alto total. Los tres usan el mismo motor (`src/hooks/virtualListLogic.ts`, puro y testeado):
+alto estimado + alto medido por fila (con `ResizeObserver`, guardado por clave, así ordenar o filtrar no pierde
+lo medido), sumas prefijas, búsqueda binaria de la primera fila y "llevar a la fila N" para el teclado.
+
+| Componente   | Cómo se activa                                    | Qué cambia                                                                               |
+| ------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `KapiTable`  | `virtual` (alto fijo `rowHeight`, 46 px)          | igual que antes: filas de alto fijo, sin expandibles ni tarjetas                         |
+| `KapiTable`  | `virtual rowHeight="auto"` (`estimatedRowHeight`) | cada fila se mide: contenido de varias líneas y filas expandibles (`renderSubComponent`) |
+| `KapiSelect` | `virtual`                                         | el menú dibuja solo las opciones visibles; cada una lleva `aria-setsize`/`aria-posinset` |
+| `KapiTree`   | `virtual` (+ `maxHeight`, 400 px)                 | lista plana de `treeitem` con `aria-level`/`aria-setsize`/`aria-posinset`, scroll propio |
+
+Teclado, typeahead, selección (también con Shift), grupos del Select y carga async no cambian: navegar a una
+opción o nodo que no está dibujado lo trae a la vista antes de nombrarlo (`aria-activedescendant`) o enfocarlo.
+`virtual` es opcional y no se activa solo: sin la prop el DOM es el de siempre (todas las opciones existen,
+lo que importa a tests que las buscan y a la búsqueda del navegador). Medido en jsdom: abrir un Select de
+5.000 opciones pasa de ~400–1.300 ms y 5.000 nodos a ~15–100 ms y 15; montar un Tree con 10.000 nodos abiertos,
+de ~1.200 ms a ~16 ms y 23 nodos.
+
 ### Lo que hace la app
 
 1. **Estilos una vez, en la entrada y en este orden:** la fuente, la librería y después los de la app, así una

@@ -4,6 +4,17 @@ import { KapiTree, type KapiTreeNode } from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
+/* 10.000 nodos deterministas: 100 sedes con 99 oficinas cada una. */
+const BIG_TREE: KapiTreeNode[] = Array.from({ length: 100 }, (_, s) => ({
+  id: `sede-${s}`,
+  label: `Sede ${String(s + 1).padStart(3, "0")}`,
+  children: Array.from({ length: 99 }, (_, o) => ({
+    id: `sede-${s}-of-${o}`,
+    label: `Oficina ${s + 1}.${o + 1}`
+  }))
+}));
+const BIG_TREE_OPEN = ["sede-0", "sede-1", "sede-2"];
+
 const UNITS: KapiTreeNode[] = [
   {
     id: "rectorado",
@@ -120,6 +131,22 @@ export const TreeDemo = () => {
           />
           <p className="kapi-muted" style={{ marginTop: 8 }}>
             Seleccionados: {multi.length ? multi.join(", ") : "ninguno"}
+          </p>
+        </div>
+      </DemoCard>
+
+      <DemoCard title="Árbol grande (virtual)">
+        <div style={{ maxWidth: 420 }}>
+          <KapiTree
+            aria-label="Sedes y oficinas"
+            nodes={BIG_TREE}
+            defaultExpandedIds={BIG_TREE_OPEN}
+            virtual
+            maxHeight={320}
+          />
+          <p className="kapi-muted" style={{ marginTop: 8 }}>
+            10.000 nodos con <code>virtual</code>: sólo se dibujan los que están a la vista. Prueba End, * o
+            escribir para saltar a un nodo lejano.
           </p>
         </div>
       </DemoCard>

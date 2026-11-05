@@ -1,5 +1,4 @@
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -33,8 +32,6 @@ import {
   csvHeaderOf,
   filterRows,
   filterSearchColumns,
-  computeVisibleRange,
-  nextScrollWindow,
   effectiveColumnWidth,
   EXPANDER_COL_WIDTH,
   nextSortState,
@@ -51,12 +48,14 @@ import {
   type KapiTableStickySide,
   type KapiTableColumnVisibility,
   type KapiTableColumnWidths,
-  type ScrollWindow,
   type KapiTableSortState,
   type KapiTableFilterState,
   readCell,
-  rowSelectLabel
+  rowSelectLabel,
+  VIRTUAL_BUFFER
 } from "./tableLogic";
+import { useVirtualList } from "../../hooks/useVirtualList";
+import type { VirtualKey } from "../../hooks/virtualListLogic";
 import { joinClasses } from "../rootProps";
 import { DEFAULT_TABLE_LABELS } from "./tableLabels";
 import {
@@ -115,6 +114,8 @@ export type {
 } from "./tableLogic";
 
 const DEFAULT_VIEW_HEIGHT = 600;
+/** Alto de fila virtual por defecto (fijo) y estimado de `rowHeight="auto"`. */
+const DEFAULT_ROW_HEIGHT = 46;
 const DEFAULT_LOADING_ROWS = 5;
 
 const EMPTY_FILTER: KapiTableFilterState = { text: "", column: null };
@@ -152,7 +153,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   rangeSelect = true,
   selectionPresets,
   virtual = false,
-  rowHeight = 46,
+  rowHeight = DEFAULT_ROW_HEIGHT,
+  estimatedRowHeight = DEFAULT_ROW_HEIGHT,
   sort,
   defaultSort = null,
   onSortChange,
@@ -210,8 +212,6 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     y: number;
     items: KapiMenuItem[];
   } | null>(null);
-  /* Scroll de la tabla virtual: sólo se guarda cuando cambia el rango visible (ver nextScrollWindow). */
-  const [scrollWin, setScrollWin] = useState<ScrollWindow>({ scrollTop: 0, viewHeight: DEFAULT_VIEW_HEIGHT });
   const [headMenu, setHeadMenu] = useState<{ x: number; y: number; key: string } | null>(null);
   const ref = useDragScroll({
     onMenu: contextMenu || onRefresh ? (x, y) => setMenu({ x, y }) : undefined,
@@ -243,7 +243,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const changeSort = (key: string) => commitSort(nextSortState(activeSort, key));
 
   /* ---- expansión: controlada si llega `expandedIds`, interna si no ---- */
-  const expandable = Boolean(renderSubComponent) && !virtual;
+  /* Alto variable: cada fila se mide al dibujarse, así entran filas expandidas y contenido que crece. */
+  const autoHeight = virtual && rowHeight === "auto";
+  const fixedRowHeight = rowHeight === "auto" ? undefined : rowHeight;
+  const expandable = Boolean(renderSubComponent) && (!virtual || autoHeight);
   const [expandedArray, setExpandedArray] = useControllableState<ReadonlyArray<Id>>(
     expandedIds,
     defaultExpandedIds ?? NO_IDS,
@@ -412,42 +415,35 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     : [];
   const colSpan = visibleColumns.length + (selectable ? 1 : 0) + (hasActions ? 1 : 0) + (expandable ? 1 : 0);
 
-  /* ---- virtualización ---- */
-  const { start, end, padTop, padBottom } = virtual
-    ? computeVisibleRange({ total: sortedRows.length, rowHeight, ...scrollWin })
-    : { start: 0, end: sortedRows.length, padTop: 0, padBottom: 0 };
+  /* ---- virtualización (motor compartido: useVirtualList) ---- */
+  const rowKeys = useMemo(
+    () => (autoHeight ? sortedRows.map((r) => r[keyField] as VirtualKey) : undefined),
+    [autoHeight, sortedRows, keyField]
+  );
+  const virtualList = useVirtualList({
+    enabled: virtual,
+    count: sortedRows.length,
+    scrollRef: ref,
+    estimate: autoHeight ? estimatedRowHeight : (fixedRowHeight ?? DEFAULT_ROW_HEIGHT),
+    measure: autoHeight,
+    keys: rowKeys,
+    overscan: VIRTUAL_BUFFER,
+    fallbackViewHeight: DEFAULT_VIEW_HEIGHT
+  });
+  const { start, end, padTop, padBottom } = virtualList;
   const slice = sortedRows.slice(start, end);
   // Posición absoluta de la fila (para "Seleccionar fila N"): con paginación, suma las páginas previas.
   const pageOffset = pagination ? Math.max(0, pagination.page - 1) * pagination.pageSize : 0;
 
-  const rangeInput = useRef({ total: sortedRows.length, rowHeight });
-  rangeInput.current = { total: sortedRows.length, rowHeight };
-  const commitScroll = useCallback((el: HTMLElement) => {
-    const next = { scrollTop: el.scrollTop, viewHeight: el.clientHeight || DEFAULT_VIEW_HEIGHT };
-    setScrollWin((prev) => nextScrollWindow(prev, next, rangeInput.current));
-  }, []);
-
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(ref, visibleColumns);
 
-  const measure = useCallback(() => {
-    const el = ref.current;
-    if (el) commitScroll(el);
-  }, [ref, commitScroll]);
-
+  const { onScroll: commitVirtualScroll } = virtualList;
   useLayoutEffect(() => {
-    if (virtual) measure();
-  }, [virtual, maxHeight, rowHeight, measure]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!virtual || !el || typeof ResizeObserver === "undefined") return undefined;
-    const ro = new ResizeObserver(measure);
-    ro.observe(el);
-    return () => ro.disconnect();
-  }, [virtual, ref, measure]);
+    if (virtual) commitVirtualScroll();
+  }, [virtual, maxHeight, commitVirtualScroll]);
 
   const onScroll = (e: UIEvent<HTMLDivElement>) => {
-    if (virtual) commitScroll(e.currentTarget);
+    if (virtual) commitVirtualScroll();
     // Fuera del `if`: el desborde horizontal no tiene nada que ver con la virtualización, que es
     // vertical. Una tabla corta y ancha scrollea de costado igual.
     medirBordes(e.currentTarget);
@@ -641,7 +637,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
-        className={tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins })}
+        className={joinClasses(
+          tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins }),
+          autoHeight && "is-virtual-auto"
+        )}
         ref={ref}
         tabIndex={0}
         style={fill ? undefined : { maxHeight }}
@@ -649,7 +648,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       >
         <table
           ref={tableRef}
-          className={`kapi-table2${virtual ? " is-virtual" : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}`}
+          className={`kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}`}
         >
           <thead>
             <tr>
@@ -738,7 +737,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
                     rangeSelect={rangeSelect}
                     selectable={selectable}
                     expandable={expandable}
-                    rowHeight={virtual ? rowHeight : undefined}
+                    rowHeight={virtual ? fixedRowHeight : undefined}
+                    virtualIndex={autoHeight ? start + i : undefined}
                     columns={visibleColumns}
                     layout={stickyLayout}
                     widths={widths}
