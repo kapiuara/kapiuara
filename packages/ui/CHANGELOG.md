@@ -2,6 +2,18 @@
 
 ## No publicado
 
+### Corregido: Escape y clic afuera con capas anidadas
+
+Todas las capas descartables (Popover, NotificationBell, Annotation, Fab, ShapeSheet,
+AccountMenu, Tour, Select, MenuButton y los pickers) cierran con un solo mecanismo interno.
+
+- Escape cierra solo la capa de arriba: con un popover dentro de otro, el primer Escape
+  cierra el interno (antes se cerraba primero el externo).
+- Una Annotation, un Fab o un ShapeSheet dentro de un modal ya no cierran el modal junto
+  con ellos al apretar Escape; un tour abierto con un modal deja Escape al modal.
+- El clic afuera se detecta con `pointerdown` en captura: responde igual al toque y al
+  mouse, y un arrastre que empieza adentro y termina afuera no cierra.
+
 ### Unificado: `KapiDropdown` pasa a ser `KapiSelect variant="chip"`; `KapiShapeSheet` controlado
 
 - Agregado: `KapiSelect` suma `variant="chip"` (tipo `KapiSelectVariant`), con `icon` y `label` adentro del chip:

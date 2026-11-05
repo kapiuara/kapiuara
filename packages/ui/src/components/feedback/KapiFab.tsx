@@ -18,6 +18,7 @@ import {
   type FabPosition
 } from "./fabLogic";
 import { useKapiRoot } from "../../hooks/kapiRoot";
+import { useDismiss } from "../../hooks/useDismiss";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -144,26 +145,16 @@ export const KapiFab = ({
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
-  useEffect(() => {
-    if (!open) return undefined;
-    const onDoc = (e: PointerEvent) => {
-      if (hasPanel && keepOpen) return;
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
+  useDismiss(open, {
+    zones: [wrapRef],
+    outside: !(hasPanel && keepOpen),
+    onDismiss: (reason) => {
       // Con el foco adentro, Escape lo devuelve al botón (si no, quedaría en un nodo que se desmonta).
-      const inside = wrapRef.current?.contains(document.activeElement) ?? false;
+      const inside = reason === "escape" && (wrapRef.current?.contains(document.activeElement) ?? false);
       setOpen(false);
       if (inside) mainRef.current?.focus();
-    };
-    document.addEventListener("pointerdown", onDoc);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("pointerdown", onDoc);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, hasPanel, keepOpen, setOpen]);
+    }
+  });
 
   // Al abrir el panel, el foco va a su primer control (o al panel mismo).
   useEffect(() => {
