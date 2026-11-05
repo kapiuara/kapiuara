@@ -2,6 +2,15 @@
 
 ## No publicado
 
+### Interno: `KapiSelect` partido en piezas
+
+Sin cambios de API ni visuales. `KapiSelect.tsx` pasa de ~920 a ~700 líneas (unas 200 son tipos, JSDoc y textos):
+de dónde salen las opciones (`useSelectSource`: estáticas, `loadOptions`, caché de conocidas y `reloadKey`), la fila
+de crear (`useSelectCreate`), el teclado (`selectKeyLogic.ts`, una tabla pura tecla → intención con sus tests) y el
+menú portaleado (`KapiSelectMenu`) viven aparte; el valor usa `useControllableState`. Dos patrones que estaban
+copiados a mano pasan a hooks internos: el typeahead (`useTypeahead`, en `KapiSelect` y `KapiTree`) y el cierre con
+click fuera (`useOutsidePress`, en `KapiSelect`, `KapiMenuButton`, `KapiDatePicker` y `KapiDateRangePicker`).
+
 ### Interno: `KapiTable` partida en piezas
 
 Sin cambios de API ni visuales. `KapiTable.tsx` pasa de ~1750 a ~790 líneas: la barra de herramientas
