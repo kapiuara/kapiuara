@@ -585,6 +585,9 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   `selectedIds`/`defaultSelectedIds`/`onSelectedIdsChange` y `expandedIds`/`defaultExpandedIds`/`onExpandedIdsChange`; `KapiAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
 - El valor principal de un control de elección es `value` / `defaultValue` / `onChange(value)` (`KapiTabs`,
   `KapiSegmented`, `KapiFilterChips`, `KapiSelect`…; ver «Controlado o sin controlar» en Formularios).
+- `KapiTabs`, `KapiSegmented` y `KapiFilterChips` aceptan `disabled` entero y por ítem (`{ id, label, disabled: true }`):
+  la opción se ve atenuada, no se elige y las flechas la saltean (el mismo motor que los menús). `KapiTabs` y
+  `KapiSegmented` suman `size: "sm" | "md"` (`KapiTabsSize`, `KapiSegmentedSize`) para barras compactas.
 - Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
   `KapiContextPanel`): la app es dueña del activo, normalmente desde el router.
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
@@ -1174,6 +1177,24 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 />;
 ```
 
+**Paginación en el cliente.** Con `pagination={{ mode: "client" }}` la tabla recibe todas las filas y hace el
+trabajo: filtra, ordena y **después** corta la página (el orden abarca todas las páginas). La página se acota sola
+si las filas se achican y vuelve a la 1 cuando cambia el filtro de la tabla o el tamaño de página; una búsqueda
+propia fuera de la tabla controla `page` y la vuelve a 1. Estado con la convención de siempre: `page` /
+`defaultPage` / `onPageChange` y `pageSize` / `defaultPageSize` (10) / `onPageSizeChange`; `pageSizeOptions`
+muestra el selector. «Seleccionar todo» marca la página visible, igual que en el modo servidor (para el conjunto
+completo, `dataset`), y el CSV exporta todas las filas filtradas y ordenadas. Sin `mode`, la `pagination` de
+siempre (servidor) no cambia.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  filterable
+  pagination={{ mode: "client", defaultPageSize: 25, pageSizeOptions: [25, 50, 100] }}
+/>
+```
+
 **Acciones propias en la tabla.** `toolbar` mete contenido tuyo en la zona de herramientas, después del filtro y
 antes de CSV y columnas; una tabla con solo `toolbar` también dibuja esa zona. Para una acción asíncrona, `loading`
 de `KapiButton` deshabilita el botón con `disabled` nativo (un `type="submit"` tampoco envía con Enter), marca
@@ -1727,7 +1748,7 @@ o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con
 | `KapiDatePicker`                            | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
 | `KapiDateRangePicker`                       | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
 | `KapiSlider` / `KapiRating`                 | el número                                                                         |
-| `KapiSegmented`                             | el `id` elegido, siempre (no tiene `disabled`)                                    |
+| `KapiSegmented`                             | el `id` elegido, siempre (también con `disabled`)                                 |
 | `KapiCheckbox` / `KapiSwitch` / `KapiRadio` | `value` (o `on`) solo si está marcado                                             |
 
 ## Textos y locale

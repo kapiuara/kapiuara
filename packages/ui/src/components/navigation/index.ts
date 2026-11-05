@@ -34,7 +34,7 @@ export type {
   KapiCollapsiblePanelStripItemProps
 } from "./KapiCollapsiblePanel";
 export { KapiTabPanel, KapiTabs } from "./KapiTabs";
-export type { KapiTabItem, KapiTabPanelProps, KapiTabsProps } from "./KapiTabs";
+export type { KapiTabItem, KapiTabPanelProps, KapiTabsProps, KapiTabsSize } from "./KapiTabs";
 export { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 export { KapiBreadcrumb, DEFAULT_BREADCRUMB_LABELS } from "./KapiBreadcrumb";
 export type { KapiBreadcrumbItem, KapiBreadcrumbLabels, KapiBreadcrumbProps } from "./KapiBreadcrumb";

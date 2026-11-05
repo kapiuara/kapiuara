@@ -2,6 +2,15 @@
 
 ## No publicado
 
+### `KapiTable`: paginación en el cliente
+
+- Agregado: `pagination={{ mode: "client" }}` (`KapiTableClientPagination`): la tabla filtra, ordena y después corta
+  la página de `rows`; acota la página si las filas se achican y vuelve a la 1 cuando cambia el filtro o el tamaño
+  de página. Estado `page` / `defaultPage` / `onPageChange` y `pageSize` / `defaultPageSize` (10) /
+  `onPageSizeChange`, `pageSizeOptions` y `showEdges`. «Seleccionar todo» marca la página visible (como en el modo
+  servidor) y el CSV exporta todas las filas filtradas y ordenadas. Sin `mode`, la paginación de servidor no cambia
+  (`KapiTablePagination` suma `mode?: "server"` y ahora se exporta del paquete).
+
 ### Formularios: un solo `label`, `chipLabel`, `readOnly` y textos de estado
 
 El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo dibujo hasta 1.0.
@@ -26,6 +35,10 @@ El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el 
   donde el rol lo admite y fondo `--kapi-soft`.
 - Agregado: `KapiSegmented` suma `disabled` (entero y por ítem; el teclado saltea los deshabilitados con el mismo
   motor que los menús, `nextEnabledIndex`) y `size: "sm" | "md"` (`KapiSegmentedSize`).
+- Agregado: `KapiTabs` suma `disabled` (entero y por pestaña) y `size: "sm" | "md"` (`KapiTabsSize`); `KapiFilterChips`
+  suma `disabled` (entero y por chip). El teclado saltea los deshabilitados con `nextEnabledIndex`, y si la opción
+  activa está deshabilitada el tab stop pasa a la primera elegible. `nextTabId`, `nextChipIndex` y `activeChipIndex`
+  aceptan un predicado `isDisabled` opcional (sin él, el resultado de siempre).
 - Arreglado: el contexto de `KapiField` ya no se recrea cuando `label` es un nodo nuevo en cada render.
 
 ### Renombres: color y forma en botones, ítems de menú y acciones de tabla

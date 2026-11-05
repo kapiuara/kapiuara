@@ -40,6 +40,8 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   onChange?: ((id: Id) => void) | undefined;
   /** Tamaño de los chips. */
   size?: "sm" | "md";
+  /** Deshabilita el grupo entero (cada chip también acepta `disabled`). */
+  disabled?: boolean | undefined;
   /** Textos fijos (clave `filterChips`). */
   labels?: KapiLabelsOverride<KapiFilterChipsLabels> | undefined;
 };
@@ -54,6 +56,7 @@ export function KapiFilterChips<Id extends string = string>({
   defaultValue,
   onChange,
   size = "md",
+  disabled = false,
   labels,
   className,
   "aria-label": ariaLabelAttr,
@@ -66,10 +69,11 @@ export function KapiFilterChips<Id extends string = string>({
     () => defaultValue ?? items[0]?.id,
     onChange as ((id: Id | undefined) => void) | undefined
   );
-  const tabStop = activeChipIndex(items, value ?? "");
+  const isDisabled = (index: number) => disabled || items[index]?.disabled === true;
+  const tabStop = activeChipIndex(items, value ?? "", isDisabled);
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const next = nextChipIndex(index, items.length, logicalKeyOf(e));
+    const next = nextChipIndex(index, items.length, logicalKeyOf(e), isDisabled);
     if (next == null) return;
     e.preventDefault();
     refs.current[next]?.focus();
@@ -80,6 +84,7 @@ export function KapiFilterChips<Id extends string = string>({
       {...rest}
       role="group"
       aria-label={ariaLabelAttr ?? tx.group}
+      aria-disabled={disabled || undefined}
       className={joinClasses("kapi-filterchips", className)}
     >
       {items.map((it, i) => (
@@ -93,6 +98,7 @@ export function KapiFilterChips<Id extends string = string>({
           aria-pressed={it.id === value}
           aria-label={chipAriaLabel(it)}
           tabIndex={i === tabStop ? 0 : -1}
+          disabled={isDisabled(i) || undefined}
           onClick={() => setValue(it.id)}
           onKeyDown={(e) => onKeyDown(e, i)}
         >
