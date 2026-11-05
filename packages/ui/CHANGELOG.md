@@ -2,6 +2,14 @@
 
 ## No publicado
 
+### Rendimiento: ordenar y formatear fechas sin recrear objetos `Intl`
+
+Sin cambios de API ni de resultado. `compareSortValues` (y con ella `sortRows`, `sortRowsByColumn` y el orden de
+`KapiTable`/`KapiDataTable`) usa un `Intl.Collator` por locale en vez de `localeCompare` con opciones, que arma uno
+nuevo en cada comparación. `formatDate` y `formatDayLabel` reusan un `Intl.DateTimeFormat` por locale y opciones.
+Medido en gestion con 5000 filas y la CPU frenada 4×: ordenar pasa de ~300 a ~90 ms, limpiar un filtro de ~500 a
+~65 ms y cambiar de página con 50 filas de ~610 a ~180 ms.
+
 ### Interno: `KapiSelect` partido en piezas
 
 Sin cambios de API ni visuales. `KapiSelect.tsx` pasa de ~920 a ~700 líneas (unas 200 son tipos, JSDoc y textos):

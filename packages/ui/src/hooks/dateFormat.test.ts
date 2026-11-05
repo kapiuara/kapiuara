@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { formatDate, formatDayLabel, formatRelativeTime, isoDateTime } from "./dateFormat";
 
 const NOW = new Date("2026-10-21T12:00:00Z");
@@ -87,5 +87,24 @@ describe("formatDayLabel", () => {
   });
   it("fecha inválida devuelve vacío", () => {
     expect(formatDayLabel(new Date("x"), now)).toBe("");
+  });
+});
+
+describe("formatos de fecha: un Intl.DateTimeFormat por locale y opciones", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("formatDate y formatDayLabel reusan el formateador entre llamadas", () => {
+    const ctor = vi.spyOn(Intl, "DateTimeFormat");
+    const now = new Date(2026, 9, 19, 12);
+    for (let i = 0; i < 50; i++) {
+      formatDate(new Date(2026, 2, 12), "es-PY");
+      formatDate("2026-03-12", "es-PY", { day: "numeric", month: "short" });
+      formatDayLabel(new Date(2026, 9, 15), now, "es-PY");
+      formatDayLabel(new Date(2026, 2, 12), now, "es-PY");
+    }
+    expect(ctor.mock.calls.length).toBeLessThanOrEqual(4);
+    expect(formatDate(new Date(2026, 2, 12), "es-PY")).toBe(
+      new Intl.DateTimeFormat("es-PY", { dateStyle: "medium" }).format(new Date(2026, 2, 12))
+    );
   });
 });

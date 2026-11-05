@@ -187,6 +187,22 @@ export const safeLocale = (locale?: string): string | undefined => {
   return resolved;
 };
 
+/*
+ * Un `Intl.Collator` por locale: `a.localeCompare(b, locale, options)` arma uno nuevo en cada
+ * comparación, y ordenar 5000 filas son ~60.000 comparaciones. Mismo resultado (ECMA-402 define
+ * `localeCompare` con opciones como `new Intl.Collator(locale, options).compare`).
+ */
+const collators = new Map<string, Intl.Collator>();
+const collatorFor = (locale: string | undefined): Intl.Collator => {
+  const key = locale ?? "";
+  let collator = collators.get(key);
+  if (!collator) {
+    collator = new Intl.Collator(locale, { numeric: true, sensitivity: "base" });
+    collators.set(key, collator);
+  }
+  return collator;
+};
+
 export const compareSortValues = (
   a: KapiTableSortValue,
   b: KapiTableSortValue,
@@ -200,7 +216,7 @@ export const compareSortValues = (
   const y = toComparable(b as Exclude<KapiTableSortValue, null | undefined>);
   let r: number;
   if (typeof x === "number" && typeof y === "number") r = x - y;
-  else r = String(x).localeCompare(String(y), safeLocale(locale), { numeric: true, sensitivity: "base" });
+  else r = collatorFor(safeLocale(locale)).compare(String(x), String(y));
   return direction === "desc" ? -r : r;
 };
 
