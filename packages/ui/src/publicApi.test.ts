@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (124)
+  // Componentes, contextos y constantes con prefijo Kapi (125)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -137,6 +137,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTagInput",
   "KapiTextarea",
   "KapiThemeContext",
+  "KapiThemeScript",
   "KapiTimeline",
   "KapiToastContainer",
   "KapiTooltip",
@@ -278,7 +279,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (218)
+  // Helpers y lógica pura (219)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -466,6 +467,7 @@ const PUBLIC_RUNTIME_API = [
   "tagInputClasses",
   "textareaClasses",
   "themeRootStyle",
+  "kapiThemeScript",
   "themeStorageKeys",
   "timelineDotClass",
   "toDateRangeValue",
@@ -554,7 +556,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (423)
+  // Tipos y componentes con prefijo Kapi (425)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -935,6 +937,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiThemeContrastOptions",
   "KapiThemePreference",
   "KapiThemeRadii",
+  "KapiThemeScriptOptions",
+  "KapiThemeScriptProps",
   "KapiThemeState",
   "KapiThemeStateOptions",
   "KapiTimelineItem",

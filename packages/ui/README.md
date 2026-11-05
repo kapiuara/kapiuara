@@ -256,6 +256,44 @@ guardadas siguen en la ventana principal a propósito: son de la app, no de un c
 
 Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (`*Logic`, helpers de clases) no lleva la directiva y se puede usar en el servidor. El build falla si un módulo que importa `react` queda sin ella.
 
+## SSR (Next.js, Remix)
+
+Los componentes se renderizan en el servidor sin `window` ni `document` (lo fija `src/ssr/ssrSmoke.ssr.test.tsx`).
+Lo que depende del navegador (tema y preferencias guardadas, `useMediaQuery`, `usePersistentState`, el estado
+inicial de `KapiContextSlot` según el ancho) se dibuja en el servidor y en la pasada de hidratación con su valor por
+defecto, así el HTML coincide y React no avisa desfasajes; el valor real llega en el render siguiente a hidratar. En
+una app sólo de cliente (`createRoot`) no cambia nada: se lee en el primer render, sin destello.
+
+Para que una app oscura no se vea clara un instante antes de hidratar, pon `KapiThemeScript` en el `<head>`. Lee
+`kapi:theme` y `kapi:motion` (con el namespace que le pases) y escribe `data-theme`/`data-motion` en la raíz `.kapi`
+antes de pintar. La raíz de `KapiShell` lleva `suppressHydrationWarning` para esa diferencia:
+
+```tsx
+// app/layout.tsx (Next.js App Router)
+import { headers } from "next/headers";
+import { KapiThemeScript } from "@kapiuara/ui";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined; // si usas CSP con nonce
+  return (
+    <html lang="es">
+      <head>
+        <KapiThemeScript nonce={nonce} namespace="miapp" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+- `namespace`: el mismo `storageNamespace` de `KapiShell` (default `kapi`).
+- `nonce`: para una CSP `script-src 'nonce-…'`. Sin nonce, la CSP tiene que permitir el script inline.
+- Si el `<head>` no lo arma React (Remix con plantilla, HTML propio), `kapiThemeScript({ namespace })` devuelve el
+  mismo código como string.
+- Alcance: sólo tema y movimiento. El acento, la fuente y los colores propios guardados se aplican al hidratar.
+- Fechas relativas y contadores dependen de la hora: con SSR pasa `now` donde el componente lo acepta
+  (`KapiComment`, `formatRelativeTime`) para que servidor y cliente dibujen lo mismo.
+
 ## Tree-shaking
 
 El build de la librería emite un módulo por archivo fuente (`preserveModules`, raíz `src/`), con su `.d.ts`

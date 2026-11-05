@@ -122,6 +122,10 @@ export const KapiShell = ({
           data-theme={themeState.theme}
           data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
           style={{ ...style, ...rootStyle }}
+          /* Con SSR, `kapiThemeScript()` pone `data-theme`/`data-motion` guardados ANTES de hidratar
+             (sin flash): difieren del HTML del servidor a propósito. Sólo calla los atributos de esta
+             raíz; el tema del cliente los vuelve a escribir apenas hidrata. */
+          suppressHydrationWarning
         >
           {rail}
           {panel}
