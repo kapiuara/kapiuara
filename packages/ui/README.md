@@ -843,6 +843,44 @@ que lo que sigue vale en cualquiera. Un ítem de texto sin campos nuevos se ve y
 />
 ```
 
+### Menú de cuenta (`KapiAccountMenu`): ítems propios
+
+Los ítems fijos (Notificaciones, Mi perfil, Configuración, Tema y Cerrar sesión) se pueden completar y recortar
+sin hacer un fork:
+
+- **`items`:** `KapiMenuItem[]` propios, dibujados con el mismo renderer que el resto de los menús (enlaces,
+  ícono, atajo, descripción, marcables, separadores, encabezados y submenús). Van **después de «Configuración» y
+  antes del tema y «Cerrar sesión»**. Las flechas, Home y End los recorren junto con los fijos; activarlos llama a
+  su `onClick` y cierra el menú (salvo `keepOpen`).
+- **`hideBuiltins`:** lista de fijos que no se muestran (`"notifications"`, `"profile"`, `"config"`, `"theme"`,
+  `"logout"`; tipo `KapiAccountMenuBuiltin`). Para mover uno, ocultarlo y agregarlo en `items` donde corresponda.
+  Ocultar `"logout"` saca también su separador.
+- Sin estas props el menú se ve y se comporta igual que antes. Se eligió una lista de ítems y no un `children`
+  libre: el menú es `role="menu"` y todo lo que va adentro tiene que ser un ítem navegable con las flechas.
+
+```tsx
+<KapiAccountMenu
+  open={open}
+  onClose={() => setOpen(false)}
+  user={usuario}
+  onProfile={irAPerfil}
+  onLogout={salir}
+  hideBuiltins={["config"]}
+  items={[
+    {
+      label: "Cambiar organización",
+      icon: <Building2 size={18} />,
+      items: organizaciones.map((o) => ({
+        label: o.nombre,
+        type: "radio",
+        checked: o.id === actual,
+        onClick: () => cambiar(o.id)
+      }))
+    }
+  ]}
+/>
+```
+
 ## Búsqueda facetada y tabla paginada en el cliente
 
 `KapiFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos
