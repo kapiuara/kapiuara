@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useId, useRef, useState, type SubmitEvent, type ReactNode } from "react";
 import { KapiButton } from "../inputs/KapiButton";
 import { runSubmit } from "./canvasFormLogic";
 import { KapiOffcanvas, type KapiOffcanvasProps } from "./KapiOffcanvas";
@@ -21,7 +21,7 @@ export type KapiCanvasFormProps = Omit<KapiOffcanvasProps, "footer" | "children"
    * Se llama al enviar el form (botón Guardar o Enter en un campo). Si devuelve una promesa, el
    * formulario queda en estado "guardando" hasta que se resuelva. No cierra el panel: el padre decide.
    */
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
+  onSubmit: (event: SubmitEvent<HTMLFormElement>) => void | Promise<void>;
   /** Recibe el rechazo de `onSubmit`. Sin esto el error se vuelve a lanzar (queda visible en consola). */
   onError?: (error: unknown) => void;
   /** Texto del botón de envío. Gana sobre la clave `canvasForm.submit` ("Guardar"). */
@@ -72,7 +72,7 @@ export const KapiCanvasForm = ({
   }, []);
 
   const handleSubmit = useCallback(
-    (event: FormEvent<HTMLFormElement>) => {
+    (event: SubmitEvent<HTMLFormElement>) => {
       event.preventDefault();
       if (busyRef.current) return;
       void runSubmit(() => onSubmit(event), {

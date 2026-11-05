@@ -300,6 +300,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     renderValue,
     virtual = false,
     emptyMessage,
+    // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
     noOptionsMessage: noOptionsProp,
     loadingMessage: loadingProp,
     name,

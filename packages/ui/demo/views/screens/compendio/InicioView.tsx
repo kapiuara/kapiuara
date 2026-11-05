@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from "react";
+import { useState, type SubmitEvent } from "react";
 import { Search } from "lucide-react";
 import { KapiButton, KapiInput } from "@kapiuara/ui";
 import { formatIsoDay } from "../../isoDate";
@@ -17,7 +17,7 @@ export const InicioView = ({ ctx }: { ctx: ScreenCtx }) => {
 
   const irABuscador = (param: string) => ctx.go(SCREEN_GROUP, DIGESTO_SECTIONS.buscador, param);
 
-  const enviar = (e: FormEvent) => {
+  const enviar = (e: SubmitEvent) => {
     e.preventDefault();
     // Una caja vacía no busca nada: lleva al buscador con el listado completo.
     irABuscador(paramBusqueda({ q: texto }));

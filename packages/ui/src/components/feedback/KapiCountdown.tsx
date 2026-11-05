@@ -1,10 +1,5 @@
 import { useEffect, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
-import {
-  KapiBadge,
-  type KapiBadgeAppearance,
-  type KapiBadgeSize,
-  type KapiBadgeTone
-} from "../display/KapiBadge";
+import { KapiBadge, type KapiBadgeAppearance, type KapiBadgeSize } from "../display/KapiBadge";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import {
@@ -47,7 +42,7 @@ export type KapiCountdownProps = Omit<
   /** Forma del badge: `subtle` (fondo suave) o `solid` (color pleno). @default "subtle" */
   badgeVariant?: KapiBadgeAppearance | undefined;
   /** Nombre anterior de `badgeVariant`, deprecado. @deprecated Usar `badgeVariant` (mismos valores). */
-  badgeTone?: KapiBadgeTone | undefined;
+  badgeTone?: KapiBadgeAppearance | undefined;
 };
 
 /** Live countdown chip: ticks every second and changes color as the deadline approaches. */
@@ -60,6 +55,7 @@ export function KapiCountdown({
   labels,
   size = "md",
   badgeVariant,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   badgeTone,
   className,
   ...rest

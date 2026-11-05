@@ -26,6 +26,7 @@ export {
   kapiCloseDialogs,
   kapiConfirm,
   kapiLoading,
+  /** @deprecated Interno, se quita en 1.0. */
   createDialogStore
 } from "./dialogStore";
 export type {
@@ -65,7 +66,15 @@ export type {
 } from "./KapiCommandPalette";
 export { KapiPopover } from "./KapiPopover";
 export type { KapiPopoverProps } from "./KapiPopover";
-export { isOutsidePopover, placePopover, samePlacement, shiftIntoView } from "./popoverLogic";
+export {
+  /** @deprecated Interno, se quita en 1.0. */
+  isOutsidePopover,
+  placePopover,
+  /** @deprecated Interno; usa `usePlacement` en su lugar. Se quita en 1.0. */
+  samePlacement,
+  /** @deprecated Interno, se quita en 1.0. */
+  shiftIntoView
+} from "./popoverLogic";
 export type {
   KapiPlacePopoverOptions,
   KapiPopoverAlign,

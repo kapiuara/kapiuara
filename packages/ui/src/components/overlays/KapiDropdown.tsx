@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-deprecated -- el componente entero es el alias deprecado (hasta 1.0) */
 import type { FocusEvent, HTMLAttributes, ReactNode, Ref } from "react";
 import "./overlays.css";
 import { joinClasses } from "../rootProps";

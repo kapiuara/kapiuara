@@ -2,6 +2,88 @@
 
 ## No publicado
 
+### Internos: avisos de API deprecada y helpers internos
+
+- Agregado: la librería corre `@typescript-eslint/no-deprecated` (lint con tipos) sobre su código y el demo; el
+  README suma la receta «Avisos de API deprecada» para que una app vea los alias deprecados en su lint.
+- Cambiado: `KapiCanvasForm` tipa `onSubmit` con `SubmitEvent<HTMLFormElement>` (React 19 deprecó `FormEvent`).
+  Un handler escrito con `FormEvent` sigue compilando.
+- Deprecado: `resolveOpen` y `resolveCollapsed` (internos, se quitan en 1.0: `open ?? internalOpen`).
+- Deprecado: 159 helpers de lógica pura que se exportaban sólo para testear. Siguen exportados hasta 1.0 (la
+  superficie pública no cambia); el JSDoc dice qué componente o hook usar en su lugar:
+  - usa `KapiAccessCard`: `accessCardAffordance`, `accessCardClasses`, `isActivationKey`.
+  - usa `KapiAccordion`: `normalizeOpenIds`, `toggleOpenId`.
+  - usa `KapiAnnotation`: `annotationClasses`, `annotationRole`.
+  - usa `KapiAnnotation` o `KapiAutocomplete` o `KapiSelect`: `resolveKapiRoot`.
+  - usa `KapiAutocomplete` o `KapiNumberStepper` o `KapiTextarea`: `inputClasses`.
+  - usa `KapiAvatarGroup`: `avatarOverlapPx`, `overflowLabel`, `splitAvatarGroup`.
+  - usa `KapiAvatar`: `colorIndexFrom`.
+  - usa `KapiAvatar` o `KapiAccountMenu` o `KapiRailAccount`: `initialsFrom`.
+  - usa `KapiBarChart`: `barCategoryOrder`, `barStackTotals`, `barValueLabelPredicate`.
+  - usa `KapiBarChart` o `KapiLineChart`: `barHeight`, `barScale`, `barTickLabel`.
+  - usa `KapiBreadcrumb`: `breadcrumbKinds`.
+  - usa `KapiBulkBar`: `selectedCountLabel`.
+  - usa `KapiCalendar` o `KapiDatePicker`: `localizedCalendarLabels`.
+  - usa `KapiCalendar` o `KapiEventCalendar`: `monthTitle`.
+  - usa `KapiCard`: `cardClasses`, `hasCardHeader`.
+  - usa `KapiChatThread`: `shouldFollowBottom`.
+  - usa `KapiChecklist`: `checklistBulkState`, `filterChecklistItems`, `orderedChecklistValue`, `setChecklistItems`.
+  - usa `KapiCommentComposer` o `KapiComposer`: `canSubmitComment`.
+  - usa `KapiComposer` o `KapiCommentComposer`: `isSubmitShortcut`.
+  - usa `KapiContextPanel`: `canCollapse`, `ctxPanelClasses`.
+  - usa `KapiCountdown`: `bucketFor`, `chipText`, `describeCountdown`, `parseTarget`, `resolveTones`.
+  - usa `KapiDataTable` o `KapiTable`: `effectiveColumnWidth`, `nextSortState`.
+  - usa `KapiDatePicker` o `KapiDateRangePicker`: `datePatternFor`.
+  - usa `KapiEventCalendar` o `KapiDateRangePicker`: `calendarNames`.
+  - usa `KapiFacetedSearch`: `facetKeyAction`, `facetMenuItems`, `facetOperators`, `toDateRangeValue`, `toDateValue`.
+  - usa `KapiFileItem`: `fileItemKind`, `fileMetaParts`.
+  - usa `KapiFileViewer`: `fileNameFromUrl`.
+  - usa `KapiFilterChips`: `activeChipIndex`, `chipAriaLabel`, `filterChipClasses`, `nextChipIndex`.
+  - usa `KapiHeatmap`: `heatLegendRanges`, `heatMax`, `heatStep`.
+  - usa `KapiIconTile`: `iconTileClasses`, `iconTileRadiusPx`, `iconTileSizePx`.
+  - usa `KapiInputGroup`: `inputGroupAddonClasses`, `inputGroupClasses`.
+  - usa `KapiInput`: `hasAdornments`, `inputBoxClasses`.
+  - usa `KapiLineChart`: `lineEndpoint`.
+  - usa `KapiLineChart` o `KapiSparkline`: `areaPath`, `linePath`, `linePoints`.
+  - usa `KapiModal`: `originWithinCard`.
+  - usa `KapiNavBadge`: `badgeClasses`, `navBadgeView`.
+  - usa `KapiNotificationBell`: `bellTriggerLabel`.
+  - usa `KapiOfflineBanner`: `nextOfflineBannerPhase`, `offlineBannerClasses`.
+  - usa `KapiPanelGroup`: `formatCount`, `panelGroupClasses`.
+  - usa `KapiProgress`: `circleDash`, `clampPercent`, `progressClasses`.
+  - usa `KapiRail` o `KapiNavBadge`: `navBadgeA11yText`.
+  - usa `KapiShell`: `themeRootStyle`.
+  - usa `KapiSparkline`: `sparklineLabel`, `sparklineMax`.
+  - usa `KapiStat`: `statClasses`.
+  - usa `KapiSteps`: `resolveSteps`, `stepsClasses`.
+  - usa `KapiTableFilter`: `filterColumnOptions`, `isFilterActive`.
+  - usa `KapiTable`: `clampColumnWidth`, `datasetActionLabel`, `datasetHintLabel`, `datasetNoticeState`, `datasetSelectedLabel`, `pinColumns`, `resizeColumn`, `setColumnPin`, `setSidePins`, `stickyKeysOf`, `toggleColumnVisibility`, `visibleColumnsOf`.
+  - usa `KapiTabs`: `nextTabId`, `tabClasses`, `tabPanelId`.
+  - usa `KapiTag`: `tagClasses`.
+  - usa `KapiTimeline`: `showConnector`, `timelineDotClass`.
+  - usa `KapiTruncate`: `isTruncated`.
+  - usa `KapiTypingIndicator`: `typingText`.
+  - usa `useBottomBarInset`: `bottomBarInset`.
+  - usa `useGrowOrigin`: `rectCenter`.
+  - usa `useKapiTheme` o `usePersistentState`: `storageKey`.
+  - usa `useOnlineStatus`: `createOnlineStore`.
+  - usa `usePersistentState`: `parseStored`, `serializeStored`.
+  - usa `usePlacement`: `samePlacement`.
+  - usa `useRecent`: `addRecentEntry`, `removeRecentEntry`.
+  - usa `useScrollCollapse`: `collapsedFromIntersection`, `normalizeRootMargin`.
+  - usa `useScrollEdges`: `pageTarget`, `revealTarget`, `sameScrollEdges`, `scrollEdges`.
+  - usa `useSlidingIndicator`: `slidingIndicatorBox`.
+  - sin reemplazo (se quitan en 1.0): `alertRole`, `applyRangeSelection`, `checkCardClasses`, `checklistItemText`, `compareSortValues`, `countdownBreakdown`, `createDialogStore`, `createToastStore`, `descriptionListClasses`, `dividerClasses`, `fieldClasses`, `filterTerms`, `formatClock`, `headerMenuActions`, `helpClasses`, `iconButtonClasses`, `isOutsidePopover`, `maxScroll`, `ratingClasses`, `readOnline`, `remainingMs`, `rowMatchesFilter`, `selectClasses`, `shiftIntoView`, `sliderClasses`, `sortRows`, `sparklineTrend`, `stepperClasses`, `svgY`, `tagInputClasses`, `textareaClasses`, `unsavedGuardHandler`, `viewportInsetBottom`.
+- Siguen públicos (no deprecados) los helpers que el README documenta o el demo usa, y los de uso general:
+  formato y validación (`formatCuit`, `formatDni`, `formatCurrency`, `parseCurrency`, `formatPercent`,
+  `isValidCuit`, `cuitCheckDigit`), color (`contrastRatio`, `relativeLuminance`, `readableForeground`,
+  `mixColors`), movimiento y overlays (`prefersReducedMotion`, `onViewportChange`, `rafThrottle`,
+  `placePopover`), locale y dirección (`resolveFormatLocale`, `weekStartForLocale`, `directionOf`,
+  `logicalArrowKey`), tabla (`normalizeFilterText`, `buildCsv`, `csvCell`), tema y preferencias
+  (`resolveTheme`, `themeStorageKeys`, `tourStorageKey`, `matchesQuery`), `withLabels` y `fieldControlProps`.
+- Corregido (docs): JSDoc de `KapiAutocomplete` y de `menuKeyboardLogic` en español; el contador de `KapiTabs` y
+  `KapiSegmented` documenta que usa el locale de formato del provider, no siempre el español.
+
 ### Internos: rendimiento de `KapiTextarea` y `KapiTable`
 
 - Mejorado: `KapiTextarea autosize` ya no lee el layout (`scrollHeight`) en cada render: mide al montar, al

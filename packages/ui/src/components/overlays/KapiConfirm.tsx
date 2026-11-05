@@ -57,7 +57,7 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
    */
   tone?: KapiConfirmTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiConfirmVariant | undefined;
+  variant?: KapiConfirmTone | undefined;
   /** Pregunta principal (nombra al diálogo). */
   title: string;
   /** Detalle bajo el título (qué se va a hacer, consecuencias). */
@@ -90,6 +90,7 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
 export const KapiConfirm = ({
   open,
   tone,
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   variant,
   title,
   message,
