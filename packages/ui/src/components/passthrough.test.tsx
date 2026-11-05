@@ -172,8 +172,13 @@ describe("passthrough nativo: raíz plana (rest completo)", () => {
     expectRoot(screen.getByTestId("pt"), "kapi-wz");
     wizard.unmount();
 
+    // Envoltorio de KapiSelect (S10): el resto va a `.kapi-dropdown`; `id`, como en todo control, al
+    // combobox enfocable.
     renderKapi(<KapiDropdown {...native} value="Activo" options={["Activo", "Baja"]} onChange={() => {}} />);
-    expectRoot(screen.getByTestId("pt"), "kapi-dropdown");
+    const dropdown = screen.getByTestId("pt");
+    expect(dropdown).toHaveClass("kapi-dropdown", "extra");
+    expect(dropdown).toHaveStyle({ marginTop: "3px" });
+    expect(screen.getByRole("combobox")).toHaveAttribute("id", "pt");
   });
 });
 

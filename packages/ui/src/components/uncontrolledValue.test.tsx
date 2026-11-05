@@ -201,15 +201,15 @@ describe("KapiDropdown: controlado y sin controlar", () => {
     const { user } = renderKapi(
       <KapiDropdown options={["Activo", "Baja"]} defaultValue="Activo" onChange={onChange} />
     );
-    await user.click(screen.getByRole("button", { name: /Activo/ }));
+    await user.click(screen.getByRole("combobox"));
     await user.click(screen.getByRole("option", { name: "Baja" }));
     expect(onChange).toHaveBeenCalledWith("Baja");
-    expect(screen.getByRole("button", { name: /Baja/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveTextContent("Baja");
   });
 
   it("sin controlar y sin defaultValue: arranca en la primera opción", () => {
     renderKapi(<KapiDropdown options={["Activo", "Baja"]} />);
-    expect(screen.getByRole("button", { name: /Activo/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveTextContent("Activo");
   });
 
   it("controlado sin actualizar value: queda quieto y avisa", async () => {
@@ -217,10 +217,10 @@ describe("KapiDropdown: controlado y sin controlar", () => {
     const { user } = renderKapi(
       <KapiDropdown options={["Activo", "Baja"]} value="Activo" onChange={onChange} />
     );
-    await user.click(screen.getByRole("button", { name: /Activo/ }));
+    await user.click(screen.getByRole("combobox"));
     await user.click(screen.getByRole("option", { name: "Baja" }));
     expect(onChange).toHaveBeenCalledWith("Baja");
-    expect(screen.getByRole("button", { name: /Activo/ })).toBeInTheDocument();
+    expect(screen.getByRole("combobox")).toHaveTextContent("Activo");
   });
 });
 

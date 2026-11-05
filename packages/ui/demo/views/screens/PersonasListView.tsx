@@ -3,7 +3,6 @@ import { ChevronLeft, ChevronRight, Eye, GraduationCap, MapPin, Plus, Search, Us
 import {
   KapiButton,
   KapiCluster,
-  KapiDropdown,
   KapiSelect,
   KapiSegmented,
   KapiSkeleton,
@@ -29,11 +28,16 @@ const PERSPECTIVA_ITEMS: KapiSegmentedItem<Perspectiva>[] = PERSPECTIVAS.map((x)
   count: x.total
 }));
 
-const SEDES = [TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.sede)))];
-const ESPECIALIDADES = [
+/** Opciones de `KapiSelect` desde valores sueltos (el valor es también la etiqueta). */
+const toOptions = (values: (string | number)[]): KapiSelectOption[] =>
+  values.map((v) => ({ value: String(v), label: String(v) }));
+
+const SEDES = toOptions([TODAS, ...Array.from(new Set(PERSONAS.map((p) => p.sede)))]);
+const ESPECIALIDADES = toOptions([
   TODAS,
   ...Array.from(new Set(PERSONAS.map((p) => p.especialidad).filter((c) => c !== "—")))
-];
+]);
+const PAGE_SIZE_OPTIONS = toOptions(PAGE_SIZES);
 const ESTADOS: KapiSelectOption[] = Array.from(new Set(PERSONAS.map((p) => p.estado.label))).map((e) => ({
   value: e,
   label: e
@@ -234,19 +238,20 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
             aria-label="Buscar por nombre o DNI"
           />
         </label>
-        <KapiDropdown
+        <KapiSelect
+          variant="chip"
           value={sede}
           options={SEDES}
-          onChange={filtro(setSede)}
+          onChange={(v) => v !== null && filtro(setSede)(v)}
           label="Sede"
           icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
-        <KapiDropdown
+        <KapiSelect
+          variant="chip"
           value={especialidad}
           options={ESPECIALIDADES}
-          onChange={filtro(setEspecialidad)}
+          onChange={(v) => v !== null && filtro(setEspecialidad)(v)}
           label="Especialidad"
-          minWidth={200}
           icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
         />
         <div className="scr__select">
@@ -285,12 +290,12 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           <div className="scr__pag">
             <KapiCluster>
               <span className="kapi-muted">Filas</span>
-              <KapiDropdown
-                value={porPagina}
-                options={PAGE_SIZES}
-                onChange={filtro(setPorPagina)}
-                drop="up"
-                minWidth={80}
+              <KapiSelect
+                variant="chip"
+                aria-label="Filas por página"
+                value={String(porPagina)}
+                options={PAGE_SIZE_OPTIONS}
+                onChange={(v) => v !== null && filtro(setPorPagina)(Number(v))}
               />
               <span className="kapi-muted">{filtradas.length} personas</span>
             </KapiCluster>

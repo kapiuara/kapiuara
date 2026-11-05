@@ -31,11 +31,14 @@ import { KapiSlider } from "../../src/components/inputs/KapiSlider";
 import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
 import { KapiTextarea } from "../../src/components/inputs/KapiTextarea";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
-import { KapiDropdown } from "../../src/components/overlays/KapiDropdown";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
+const AGRUPADOS: KapiSelectOption[] = ["Por mes", "Por semana", "Por día"].map((g) => ({
+  value: g,
+  label: g
+}));
 const ESPECIALIDADES: KapiSelectOption[] = [
   { value: "arq", label: "Arquitectura" },
   { value: "med", label: "Operaciones" },
@@ -501,15 +504,17 @@ export const InputsDemo = () => {
             <div className="kapi-gal__sub">
               Fila de filtros: con <code className="kapi-code">label</code> e{" "}
               <code className="kapi-code">icon</code> los pickers usan el mismo chip que{" "}
-              <code className="kapi-code">KapiDropdown</code>, así la fila se alinea sin parches
+              <code className="kapi-code">{'<KapiSelect variant="chip">'}</code>, así la fila se alinea sin
+              parches
             </div>
             <div className="kapi-gal__row">
-              <KapiDropdown
+              <KapiSelect
+                variant="chip"
                 label="Agrupado"
                 icon={<LayoutGrid size={14} strokeWidth={2.2} />}
                 value={agrupado}
-                options={["Por mes", "Por semana", "Por día"]}
-                onChange={setAgrupado}
+                options={AGRUPADOS}
+                onChange={(v) => v !== null && setAgrupado(v)}
               />
               <KapiDatePicker
                 label="Fecha"

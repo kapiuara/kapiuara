@@ -47,6 +47,56 @@
     box-shadow: none;
   }
 
+  /* Variante `chip`: la caja es `.kapi-filterchip` (base en styles/kapi.css, compartida con el modo
+     chip de KapiDatePicker y con KapiSearchChip), así una fila de filtros se ve pareja. Acá va sólo
+     lo que esa clase no da; cada regla lleva las dos clases para ganarle a la base sin depender del
+     orden de las hojas. */
+  .kapisel--chip.kapi-filterchip {
+    position: relative;
+    box-sizing: border-box;
+    display: inline-flex;
+    max-width: 100%;
+    font-family: var(--kapi-font);
+    cursor: pointer;
+    transition:
+      border-color var(--kapi-dur-fast) ease,
+      box-shadow var(--kapi-dur-fast) ease;
+  }
+  .kapisel--chip.kapi-filterchip:focus-within,
+  .kapisel--chip.kapisel--open {
+    border-color: var(--kapi-primary);
+    box-shadow: var(--kapi-select-ring);
+  }
+  /* Apagado: los MISMOS tokens que el resto de los chips de filtro (`.kapi-searchchip.is-disabled`)
+     y que `.kapi-inputbox.is-disabled`; sin la opacidad del campo. */
+  .kapisel--chip.kapisel--disabled {
+    opacity: 1;
+    background: var(--kapi-soft);
+    color: var(--kapi-muted);
+    cursor: not-allowed;
+  }
+  .kapisel__chiplabel {
+    color: var(--kapi-muted);
+    font-weight: 600;
+  }
+  .kapisel--chip .kapisel__values,
+  .kapisel--chip .kapisel__combo,
+  .kapisel--chip .kapisel__inputwrap {
+    flex: 0 1 auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  /* El valor es contenido: tinta plena (la caja es `--kapi-ink-2`); apagado hereda el gris. */
+  .kapisel--chip .kapisel__single {
+    color: var(--kapi-ink);
+  }
+  .kapisel--chip.kapisel--disabled .kapisel__single {
+    color: inherit;
+  }
+  .kapisel--chip .kapisel__caret {
+    padding: 0;
+  }
+
   /* Valores: chips (múltiple) + input / combo. */
   .kapisel__values {
     display: flex;
@@ -299,6 +349,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .kapi .kapisel,
+  .kapi .kapisel--chip,
   .kapi .kapisel__caret {
     transition: none;
   }
