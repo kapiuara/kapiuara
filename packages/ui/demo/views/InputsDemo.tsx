@@ -31,11 +31,14 @@ import { KapiSlider } from "../../src/components/inputs/KapiSlider";
 import { KapiSwitch } from "../../src/components/inputs/KapiSwitch";
 import { KapiTextarea } from "../../src/components/inputs/KapiTextarea";
 import { KapiTabs, type KapiTabItem } from "../../src/components/navigation/KapiTabs";
-import { KapiDropdown } from "../../src/components/overlays/KapiDropdown";
 import { useHotkey } from "../../src/hooks/useHotkey";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
+const AGRUPADOS: KapiSelectOption[] = ["Por mes", "Por semana", "Por día"].map((g) => ({
+  value: g,
+  label: g
+}));
 const ESPECIALIDADES: KapiSelectOption[] = [
   { value: "arq", label: "Arquitectura" },
   { value: "med", label: "Operaciones" },
@@ -120,9 +123,9 @@ const BOX_OPTS = [
 type Estado = "todos" | "activos" | "pendientes" | "baja";
 const ESTADOS: KapiSegmentedItem<Estado>[] = [
   { id: "todos", label: "Todos", count: 128 },
-  { id: "activos", label: "Activos", count: 96, color: "success" },
-  { id: "pendientes", label: "Pendientes", count: 24, color: "warning" },
-  { id: "baja", label: "Baja", count: 8, color: "danger" }
+  { id: "activos", label: "Activos", count: 96, activeTone: "success" },
+  { id: "pendientes", label: "Pendientes", count: 24, activeTone: "warning" },
+  { id: "baja", label: "Baja", count: 8, activeTone: "danger" }
 ];
 
 // `tone` frente a `color`: el tono se ve siempre, el color sólo cuando la opción está activa.
@@ -203,7 +206,7 @@ export const InputsDemo = () => {
       title="Inputs"
       subtitle="Toda la familia de inputs en un solo lugar: texto, selects, fechas, opciones, archivos, slider, stepper y rating."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Grupos de inputs" />
       {tab === "texto" && (
         <>
           <DemoCard title="Texto y números">
@@ -283,7 +286,7 @@ export const InputsDemo = () => {
               <KapiInput
                 label="Email institucional"
                 endIcon={<Mail />}
-                status="err"
+                invalid
                 help="Tiene que terminar en @example.com"
                 defaultValue="marcos@gmail"
               />
@@ -303,7 +306,7 @@ export const InputsDemo = () => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                status={dniOk ? "ok" : "err"}
+                {...(dniOk ? { status: "ok" as const } : { invalid: true })}
                 help={dniOk ? "DNI válido" : "DNI incompleto (00.000.000)"}
                 placeholder="00.000.000"
               />
@@ -353,7 +356,7 @@ export const InputsDemo = () => {
               <KapiTextarea
                 label="Motivo"
                 required
-                status="err"
+                invalid
                 defaultValue=""
                 help="El motivo es obligatorio"
                 placeholder="Contanos el motivo"
@@ -488,7 +491,7 @@ export const InputsDemo = () => {
               <KapiField
                 label="Período obligatorio"
                 required
-                status={abierto.from && abierto.to ? undefined : "err"}
+                invalid={!(abierto.from && abierto.to)}
                 help={
                   abierto.from && abierto.to
                     ? `Desde ${abierto.from.toLocaleDateString("es-AR")} hasta ${abierto.to.toLocaleDateString("es-AR")}`
@@ -501,15 +504,17 @@ export const InputsDemo = () => {
             <div className="kapi-gal__sub">
               Fila de filtros: con <code className="kapi-code">label</code> e{" "}
               <code className="kapi-code">icon</code> los pickers usan el mismo chip que{" "}
-              <code className="kapi-code">KapiDropdown</code>, así la fila se alinea sin parches
+              <code className="kapi-code">{'<KapiSelect variant="chip">'}</code>, así la fila se alinea sin
+              parches
             </div>
             <div className="kapi-gal__row">
-              <KapiDropdown
+              <KapiSelect
+                variant="chip"
                 label="Agrupado"
                 icon={<LayoutGrid size={14} strokeWidth={2.2} />}
                 value={agrupado}
-                options={["Por mes", "Por semana", "Por día"]}
-                onChange={setAgrupado}
+                options={AGRUPADOS}
+                onChange={(v) => v !== null && setAgrupado(v)}
               />
               <KapiDatePicker
                 label="Fecha"

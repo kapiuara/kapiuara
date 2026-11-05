@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode } from "react";
+import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import { KapiThemeContext, themeRootStyle, useKapiThemeState } from "../../hooks/useKapiTheme";
 import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
@@ -13,6 +13,8 @@ import "../navigation/navigation.css";
  * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`…) ganan sobre `style`.
  */
 export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del shell. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Navegación principal (típicamente `<KapiRail />`). OPCIONAL. */
   rail?: ReactNode;
   /** Panel contextual (típicamente `<KapiContextSlot />`). OPCIONAL. */

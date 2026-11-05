@@ -1,4 +1,6 @@
-import { badgeClasses, type KapiBadgeVariant } from "../display/KapiBadge";
+import type { Ref } from "react";
+import { badgeClasses } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import { joinClasses } from "../rootProps";
 import { navBadgeA11yText, navBadgeView, type KapiNavBadgeValue } from "./navBadgeLogic";
 import "./KapiNavBadge.css";
@@ -7,7 +9,7 @@ export type KapiNavBadgeProps = {
   /** Contador o `"dot"` (aviso sin número). Sin valor o 0 no dibuja nada. */
   value?: KapiNavBadgeValue | undefined;
   /** Color por rol, igual que `KapiBadge` (`danger` para vencidos, `warning` para por vencer…). @default "primary" */
-  tone?: KapiBadgeVariant | undefined;
+  tone?: KapiTone | undefined;
   /** Texto accesible (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   label?: string | undefined;
   /** `inline`: al final de un ítem de lista. `corner`: burbuja sobre la esquina del ícono (rail). @default "inline" */
@@ -20,6 +22,8 @@ export type KapiNavBadgeProps = {
   announce?: boolean | undefined;
   /** Clase extra. */
   className?: string | undefined;
+  /** Ref al `<span>` visible del badge (el que lleva `className`). */
+  ref?: Ref<HTMLSpanElement> | undefined;
 };
 
 /**
@@ -34,7 +38,8 @@ export const KapiNavBadge = ({
   max,
   showZero,
   announce = true,
-  className
+  className,
+  ref
 }: KapiNavBadgeProps) => {
   const view = navBadgeView(value, { max, showZero });
   if (view === null) return null;
@@ -43,10 +48,11 @@ export const KapiNavBadge = ({
   return (
     <>
       <span
+        ref={ref}
         className={joinClasses(
           badgeClasses({
-            variant: tone,
-            tone: placement === "corner" || dot ? "solid" : "subtle",
+            tone,
+            variant: placement === "corner" || dot ? "solid" : "subtle",
             size: "sm"
           }),
           "kapi-navbadge",

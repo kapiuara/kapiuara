@@ -1,4 +1,4 @@
-import { useId, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useState, type HTMLAttributes, type KeyboardEvent, type ReactNode, type Ref } from "react";
 import { ChevronDown } from "lucide-react";
 import { normalizeOpenIds, toggleOpenId } from "./accordionLogic";
 import "./navigation.css";
@@ -17,6 +17,8 @@ export type KapiAccordionProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange"
 > & {
+  /** Ref al `<div>` raíz del acordeón. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Secciones, en orden; cada una con `id`, título, contenido y `disabled` opcional. */
   items: KapiAccordionItem<Id>[];
   /** `true` (default): un solo ítem abierto a la vez. `false`: abren varios. */

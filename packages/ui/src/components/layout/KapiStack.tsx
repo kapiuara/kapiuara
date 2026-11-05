@@ -1,8 +1,10 @@
-import type { HTMLAttributes } from "react";
+import type { HTMLAttributes, Ref } from "react";
 import { stackProps, type KapiAlign, type KapiGap } from "./layoutPrimitives";
 import "./layout-primitives.css";
 
 export type KapiStackProps = HTMLAttributes<HTMLDivElement> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Espacio entre hijos: número = px, string = largo CSS. Default 12px. */
   gap?: KapiGap;
   /** Alineación en el eje horizontal (`align-items`). */

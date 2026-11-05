@@ -1,13 +1,15 @@
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ReactNode } from "react";
 import { Minus, Plus } from "lucide-react";
 import "./overlays.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { focusableWithin } from "../../hooks/focusLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useControllableState } from "../../hooks/useControllableState";
 
 /** `className`/`style`/`id` van al contenedor que se transforma; abierto, `width`/`height` ganan sobre `style`. */
-export type KapiShapeSheetProps = KapiRootProps & {
+export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
   /** Título del panel abierto. */
   title: string;
   /** Contenido del panel. */
@@ -20,6 +22,12 @@ export type KapiShapeSheetProps = KapiRootProps & {
   label?: string;
   /** Textos fijos (botón cerrar). */
   labels?: KapiLabelsOverride<KapiShapeSheetLabels> | undefined;
+  /** Panel abierto. Controlado (mismos nombres que `KapiFab`). */
+  open?: boolean | undefined;
+  /** Abierto al montar (no controlado). @default false */
+  defaultOpen?: boolean | undefined;
+  /** Se llama al abrir o cerrar (FAB, botón cerrar, Escape, click afuera). */
+  onOpenChange?: ((open: boolean) => void) | undefined;
 };
 
 /** ¿La tecla cierra el panel? */
@@ -33,6 +41,11 @@ export const isOutsideTarget = (root: Node | null, target: EventTarget | null): 
  * "Container transform": el FAB circular se TRANSFORMA en panel (tamaño + radio + color).
  * Cierra con el botón, con click fuera y con Escape. El panel es un diálogo no modal: al abrir el foco
  * va al primer enfocable del contenido (o al panel) y al cerrar con el botón o Escape vuelve al FAB.
+ * El estado abierto usa los nombres de `KapiFab` (`open` / `defaultOpen` / `onOpenChange`).
+ *
+ * No se fusiona con el `panel` de `KapiFab` a propósito: el Fab vive portaleado y fijo en un rincón
+ * del viewport (y se arrastra), mientras que la hoja va EN el flujo de la página y es el propio
+ * contenedor el que crece; meter la transformación en el Fab cambiaría dónde se dibuja la hoja.
  */
 export type KapiShapeSheetLabels = { close: string; open: string };
 
@@ -47,15 +60,28 @@ export const KapiShapeSheet = ({
   labels,
   className,
   style,
-  id
+  id,
+  ref,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange
 }: KapiShapeSheetProps) => {
   const tx = useLabels("shapeSheet", DEFAULT_SHAPE_SHEET_LABELS, labels);
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootRefs = useMergedRefs(rootRef, ref);
   const fabRef = useRef<HTMLButtonElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
-  const [open, setOpen] = useState(false);
+  const [open, commitOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
+  // Los listeners del documento leen el último valor y el último `onOpenChange` sin re-suscribirse.
+  const openRef = useRef(open);
+  openRef.current = open;
+  const setOpen = (next: boolean) => {
+    if (next !== openRef.current) commitOpen(next);
+  };
+  const setOpenRef = useRef(setOpen);
+  setOpenRef.current = setOpen;
   // Al cerrar con el botón o Escape el foco vuelve al FAB; con click fuera no se lo roba al destino.
   const restoreFocus = useRef(false);
   const dismiss = () => {
@@ -75,12 +101,12 @@ export const KapiShapeSheet = ({
   useEffect(() => {
     if (!open) return undefined;
     const onPointerDown = (e: PointerEvent) => {
-      if (isOutsideTarget(rootRef.current, e.target)) setOpen(false);
+      if (isOutsideTarget(rootRef.current, e.target)) setOpenRef.current(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
       if (isDismissKey(e.key)) {
         restoreFocus.current = true;
-        setOpen(false);
+        setOpenRef.current(false);
       }
     };
     document.addEventListener("pointerdown", onPointerDown);
@@ -94,7 +120,7 @@ export const KapiShapeSheet = ({
   return (
     // width/height del panel abierto son props: el único inline inevitable
     <div
-      ref={rootRef}
+      ref={rootRefs}
       id={id}
       className={joinClasses("kapi-shape", open && "kapi-shape--open", className)}
       style={open ? { ...style, width, height } : style}

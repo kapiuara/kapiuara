@@ -1,6 +1,6 @@
 import type { ButtonHTMLAttributes, ReactNode } from "react";
 import "./navigation.css";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { joinClasses } from "../rootProps";
 import { KapiNavBadge } from "./KapiNavBadge";
@@ -20,7 +20,7 @@ type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"
   /** Aviso en la esquina del ícono. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso. */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso. */
   badgeLabel?: string | undefined;
   /** Enlace real en vez de botón. */

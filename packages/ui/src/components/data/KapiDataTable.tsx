@@ -5,6 +5,8 @@ import {
   useState,
   type CSSProperties,
   type Key,
+  type KeyboardEvent,
+  type MouseEvent,
   type ReactNode,
   type Ref
 } from "react";
@@ -40,10 +42,14 @@ import {
 } from "./tableLogic";
 import { useTableEdges } from "./useTableEdges";
 import { useControllableState } from "../../hooks/useControllableState";
-import type { KapiTableColumn, KapiTableKeyField } from "./tableTypes";
+import type { KapiTableColumn, KapiTableKeyField, KapiTableRowHooks } from "./tableTypes";
+import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
 import "./KapiTable.css";
 
-export type KapiDataTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyField<T>> = KapiRootProps & {
+export type KapiDataTableProps<
+  T,
+  K extends KapiTableKeyField<T> = KapiTableKeyField<T>
+> = KapiRootProps<HTMLDivElement> & {
   /** Definición de columnas: las mismas que `KapiTable` (clave, encabezado, render, orden, ancho, fija…). */
   columns: ReadonlyArray<KapiTableColumn<T>>;
   /** Filas a mostrar. */
@@ -86,7 +92,7 @@ export type KapiDataTableProps<T, K extends KapiTableKeyField<T> = KapiTableKeyF
   onCopy?: ((value: unknown) => void) | undefined;
   /** Columna de acciones al final: contenido por fila (botones, enlaces). */
   actions?: ((row: T) => ReactNode) | undefined;
-};
+} & KapiTableRowHooks<T>;
 
 const NO_WIDTHS: KapiTableColumnWidths = {};
 
@@ -117,6 +123,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   emptyMessage,
   onCopy,
   actions,
+  onRowClick,
+  getRowProps,
   className,
   style,
   id
@@ -170,6 +178,24 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   const colSpan = columns.length + (hasActions ? 1 : 0);
   const emptyContent = emptyMessage === undefined ? text.empty : emptyMessage;
   const loadingContent = loadingMessage === undefined ? text.loading : loadingMessage;
+
+  /* Fila clickeable: mismo criterio que KapiTable (ver rowClickLogic). */
+  const rowOwnProps = (r: T) =>
+    onRowClick
+      ? {
+          className: "is-clickable",
+          tabIndex: 0,
+          onClick: (e: MouseEvent<HTMLTableRowElement>) => {
+            if (shouldFireRowClick(e.target, e.currentTarget, window.getSelection())) onRowClick(r, e);
+          },
+          onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>) => {
+            const key = { key: e.key, target: e.target, currentTarget: e.currentTarget };
+            if (!isRowActivationKey({ ...key, isComposing: e.nativeEvent.isComposing })) return;
+            e.preventDefault();
+            onRowClick(r, e);
+          }
+        }
+      : {};
 
   const skeletonRows = Array.from({ length: loadingRows }, (_, row) => (
     <tr key={`sk-${row}`} className="kapi-table-skrow" aria-hidden>
@@ -247,8 +273,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
             {loading && (loadingRows > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
             {!loading && shownRows.length === 0 && stateRow(colSpan, emptyContent)}
             {!loading &&
-              shownRows.map((r) => (
-                <tr key={r[keyField] as Key}>
+              shownRows.map((r, index) => (
+                <tr key={r[keyField] as Key} {...mergeRowProps(getRowProps?.(r, index), rowOwnProps(r))}>
                   {columns.map((c, i) => bodyCell(c, i, r, layout, NO_WIDTHS, text, onCopy))}
                   {hasActions && (
                     <td className={actColClass(layout)}>

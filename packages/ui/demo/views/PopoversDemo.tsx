@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { Filter } from "lucide-react";
 import { KapiButton } from "../../src/components/inputs/KapiButton";
-import { KapiDropdown } from "../../src/components/overlays/KapiDropdown";
+import { KapiSelect } from "../../src/components/inputs/KapiSelect";
 import { KapiPopover } from "../../src/components/overlays/KapiPopover";
 import type { KapiPopoverAlign, KapiPopoverSide } from "../../src/components/overlays/popoverLogic";
 import { KapiPhotoView } from "../../src/components/overlays/KapiPhotoView";
@@ -48,46 +48,50 @@ const PopoverExample = ({
   );
 };
 
-const ESTADOS = ["Todos", "Activos", "Pendientes", "Finalizados"];
-const PAGINAS = [10, 25, 50];
+const ESTADOS = ["Todos", "Activos", "Pendientes", "Finalizados"].map((e) => ({ value: e, label: e }));
+const PAGINAS = ["10", "25", "50"].map((n) => ({ value: n, label: n }));
+const FACULTADES = [{ value: "todas", label: "Todas" }];
 
 export const PopoversDemo = () => {
   const [estado, setEstado] = useState("Todos");
-  const [porPagina, setPorPagina] = useState(25);
+  const [porPagina, setPorPagina] = useState("25");
+  const [hojaAbierta, setHojaAbierta] = useState(false);
 
   return (
     <DemoPage
       title="Popovers y visores"
-      subtitle="KapiDropdown, KapiPopover (primitiva anclada), KapiTooltip (auto-flip), KapiPhotoView (FLIP) y KapiShapeSheet (cierra con click fuera y Escape)."
+      subtitle="KapiSelect en modo chip, KapiPopover (primitiva anclada), KapiTooltip (auto-flip), KapiPhotoView (FLIP) y KapiShapeSheet (cierra con click fuera y Escape)."
     >
-      <DemoCard title="Dropdown">
+      <DemoCard title="Select en modo chip">
         <div className="kapi-filters">
-          <KapiDropdown
+          <KapiSelect
+            variant="chip"
             value={estado}
             options={ESTADOS}
-            onChange={setEstado}
+            onChange={(v) => v !== null && setEstado(v)}
             label="Estado"
             icon={<Filter size={14} />}
           />
-          <KapiDropdown
+          <KapiSelect
+            variant="chip"
             value={porPagina}
             options={PAGINAS}
-            onChange={setPorPagina}
+            onChange={(v) => v !== null && setPorPagina(v)}
             label="Filas"
-            drop="up"
-            minWidth={120}
           />
           {/*
             DESHABILITADO, al lado de los otros dos y no en una tarjeta aparte: el caso real es
             justo éste —una fila de filtros donde uno queda inaplicable porque otro cambió—, y
             puesto solo no se ve que los tres chips se apagan igual.
           */}
-          <KapiDropdown value="Todas" options={["Todas"]} onChange={() => {}} label="Facultad" disabled />
+          <KapiSelect variant="chip" value="todas" options={FACULTADES} label="Facultad" disabled />
         </div>
         <p className="kapi-muted">
-          El tercero está <code className="kapi-code">disabled</code>: sale del orden de tabulación y no abre
-          por click, Enter, Espacio ni flechas. Se apaga igual que un{" "}
-          <code className="kapi-code">KapiDatePicker</code> en modo chip, que comparte su caja.
+          Es <code className="kapi-code">{'<KapiSelect variant="chip">'}</code> (reemplaza al viejo{" "}
+          <code className="kapi-code">KapiDropdown</code>). El tercero está{" "}
+          <code className="kapi-code">disabled</code>: sale del orden de tabulación y no abre por click ni
+          teclado. Se apaga igual que un <code className="kapi-code">KapiDatePicker</code> en modo chip, que
+          comparte su caja.
         </p>
       </DemoCard>
 
@@ -122,8 +126,13 @@ export const PopoversDemo = () => {
       </DemoCard>
 
       <DemoCard title="Hoja de acción">
-        <KapiShapeSheet title="Acción rápida" label="Abrir acción rápida">
-          Hacé click fuera o presioná Escape para cerrar.
+        <KapiShapeSheet
+          title="Acción rápida"
+          label="Abrir acción rápida"
+          open={hojaAbierta}
+          onOpenChange={setHojaAbierta}
+        >
+          Haz click fuera o presiona Escape para cerrar.
         </KapiShapeSheet>
       </DemoCard>
     </DemoPage>

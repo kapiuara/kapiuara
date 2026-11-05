@@ -31,7 +31,12 @@ const item = (name: string) => screen.getByRole("treeitem", { name });
 describe("KapiTree (DOM)", () => {
   it("renders the APG tree structure with levels, positions and no axe violations", async () => {
     const { container } = renderKapi(
-      <KapiTree aria-label="Unidades" nodes={NODES} defaultExpanded={["fac"]} defaultSelected={["eco"]} />
+      <KapiTree
+        aria-label="Unidades"
+        nodes={NODES}
+        defaultExpandedIds={["fac"]}
+        defaultSelectedIds={["eco"]}
+      />
     );
     const tree = screen.getByRole("tree", { name: "Unidades" });
     expect(tree).not.toHaveAttribute("aria-multiselectable");
@@ -78,41 +83,41 @@ describe("KapiTree (DOM)", () => {
   });
 
   it("selects with Enter/Space and click; disabled nodes do not select", async () => {
-    const onSelectedChange = vi.fn();
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderKapi(
       <KapiTree
         aria-label="Unidades"
         nodes={NODES}
-        defaultExpanded={["rect"]}
-        onSelectedChange={onSelectedChange}
+        defaultExpandedIds={["rect"]}
+        onSelectedIdsChange={onSelectedIdsChange}
       />
     );
     await user.tab();
     await user.keyboard("{ArrowDown}{Enter}");
-    expect(onSelectedChange).toHaveBeenLastCalledWith(["sec"], expect.objectContaining({ id: "sec" }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(["sec"], expect.objectContaining({ id: "sec" }));
     expect(item("Secretaría Académica")).toHaveAttribute("aria-selected", "true");
     await user.keyboard("{ArrowDown} ");
-    expect(onSelectedChange).toHaveBeenCalledTimes(1);
+    expect(onSelectedIdsChange).toHaveBeenCalledTimes(1);
     expect(item("Extensión")).toHaveAttribute("aria-disabled", "true");
     await user.click(screen.getByText("Biblioteca"));
-    expect(onSelectedChange).toHaveBeenLastCalledWith(["bib"], expect.objectContaining({ id: "bib" }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(["bib"], expect.objectContaining({ id: "bib" }));
     expect(item("Biblioteca")).toHaveFocus();
   });
 
   it("multiple: aria-multiselectable and Space toggles each node", async () => {
-    const onSelectedChange = vi.fn();
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderKapi(
-      <KapiTree aria-label="Unidades" nodes={NODES} multiple onSelectedChange={onSelectedChange} />
+      <KapiTree aria-label="Unidades" nodes={NODES} multiple onSelectedIdsChange={onSelectedIdsChange} />
     );
     expect(screen.getByRole("tree")).toHaveAttribute("aria-multiselectable", "true");
     await user.tab();
     await user.keyboard(" {ArrowDown} ");
-    expect(onSelectedChange).toHaveBeenLastCalledWith(
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(
       ["rect", "fac"],
       expect.objectContaining({ id: "fac" })
     );
     await user.keyboard(" ");
-    expect(onSelectedChange).toHaveBeenLastCalledWith(["rect"], expect.objectContaining({ id: "fac" }));
+    expect(onSelectedIdsChange).toHaveBeenLastCalledWith(["rect"], expect.objectContaining({ id: "fac" }));
   });
 
   it("type-ahead focuses the next node starting with the typed text; * expands siblings", async () => {
@@ -125,13 +130,18 @@ describe("KapiTree (DOM)", () => {
     expect(item("Facultades")).toHaveAttribute("aria-expanded", "true");
   });
 
-  it("controlled expanded: the parent decides; clicking the chevron asks to toggle", async () => {
-    const onExpandedChange = vi.fn();
+  it("controlled expandedIds: the parent decides; clicking the chevron asks to toggle", async () => {
+    const onExpandedIdsChange = vi.fn();
     const { user, container } = renderKapi(
-      <KapiTree aria-label="Unidades" nodes={NODES} expanded={[]} onExpandedChange={onExpandedChange} />
+      <KapiTree
+        aria-label="Unidades"
+        nodes={NODES}
+        expandedIds={[]}
+        onExpandedIdsChange={onExpandedIdsChange}
+      />
     );
     await user.click(container.querySelectorAll(".kapi-tree__toggle")[1]!);
-    expect(onExpandedChange).toHaveBeenCalledWith(["fac"]);
+    expect(onExpandedIdsChange).toHaveBeenCalledWith(["fac"]);
     expect(item("Facultades")).toHaveAttribute("aria-expanded", "false");
   });
 
@@ -169,7 +179,7 @@ describe("KapiTree (DOM)", () => {
         className="extra"
         data-testid="t"
         nodes={[{ id: "x", label: "X", hasChildren: true, loading: true }]}
-        defaultExpanded={["x"]}
+        defaultExpandedIds={["x"]}
         labels={{ loading: "Loading…" }}
       />
     );
@@ -184,7 +194,7 @@ describe("KapiTree (DOM)", () => {
       <KapiTree
         aria-label="Unidades"
         nodes={[{ id: "unidad 1/a#b", label: "Unidad uno", hasChildren: true, loading: true }]}
-        defaultExpanded={["unidad 1/a#b"]}
+        defaultExpandedIds={["unidad 1/a#b"]}
       />
     );
     const it1 = item("Unidad uno");
@@ -247,19 +257,24 @@ describe("KapiTree (DOM)", () => {
     expect(onExpand).toHaveBeenCalledTimes(1);
   });
 
-  it("controlled selected: the parent decides", async () => {
-    const onSelectedChange = vi.fn();
+  it("controlled selectedIds: the parent decides", async () => {
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderKapi(
-      <KapiTree aria-label="Unidades" nodes={NODES} selected={["bib"]} onSelectedChange={onSelectedChange} />
+      <KapiTree
+        aria-label="Unidades"
+        nodes={NODES}
+        selectedIds={["bib"]}
+        onSelectedIdsChange={onSelectedIdsChange}
+      />
     );
     await user.click(screen.getByText("Rectorado"));
-    expect(onSelectedChange).toHaveBeenCalledWith(["rect"], expect.objectContaining({ id: "rect" }));
+    expect(onSelectedIdsChange).toHaveBeenCalledWith(["rect"], expect.objectContaining({ id: "rect" }));
     expect(item("Rectorado")).toHaveAttribute("aria-selected", "false");
     expect(item("Biblioteca")).toHaveAttribute("aria-selected", "true");
   });
 
   it("a focused disabled parent neither expands nor collapses from the keyboard", async () => {
-    const onExpandedChange = vi.fn();
+    const onExpandedIdsChange = vi.fn();
     const onExpand = vi.fn();
     const disabledNodes: KapiTreeNode[] = [
       { id: "cerrado", label: "Cerrado", disabled: true, hasChildren: true },
@@ -269,8 +284,8 @@ describe("KapiTree (DOM)", () => {
       <KapiTree
         aria-label="Unidades"
         nodes={disabledNodes}
-        defaultExpanded={["abierto"]}
-        onExpandedChange={onExpandedChange}
+        defaultExpandedIds={["abierto"]}
+        onExpandedIdsChange={onExpandedIdsChange}
         onExpand={onExpand}
       />
     );
@@ -279,33 +294,33 @@ describe("KapiTree (DOM)", () => {
     expect(item("Cerrado")).toHaveAttribute("aria-expanded", "false");
     await user.keyboard("{ArrowDown}{ArrowLeft}");
     expect(item("Abierto")).toHaveAttribute("aria-expanded", "true");
-    expect(onExpandedChange).not.toHaveBeenCalled();
+    expect(onExpandedIdsChange).not.toHaveBeenCalled();
     expect(onExpand).not.toHaveBeenCalled();
   });
 
   it("* does not duplicate ids already expanded", async () => {
-    const onExpandedChange = vi.fn();
+    const onExpandedIdsChange = vi.fn();
     const { user } = renderKapi(
       <KapiTree
         aria-label="Unidades"
         nodes={NODES}
-        defaultExpanded={["fac"]}
-        onExpandedChange={onExpandedChange}
+        defaultExpandedIds={["fac"]}
+        onExpandedIdsChange={onExpandedIdsChange}
       />
     );
     await user.tab();
     await user.keyboard("*");
-    expect(onExpandedChange).toHaveBeenLastCalledWith(["fac", "rect"]);
+    expect(onExpandedIdsChange).toHaveBeenLastCalledWith(["fac", "rect"]);
   });
 
   it("Enter/Space on interactive content from renderLabel activate it natively", async () => {
     const onAction = vi.fn();
-    const onSelectedChange = vi.fn();
+    const onSelectedIdsChange = vi.fn();
     const { user } = renderKapi(
       <KapiTree
         aria-label="Unidades"
         nodes={[{ id: "bib", label: "Biblioteca" }]}
-        onSelectedChange={onSelectedChange}
+        onSelectedIdsChange={onSelectedIdsChange}
         renderLabel={(node) => (
           <>
             {node.label}
@@ -326,7 +341,7 @@ describe("KapiTree (DOM)", () => {
     await user.keyboard("{Enter}");
     await user.keyboard(" ");
     expect(onAction).toHaveBeenCalledTimes(2);
-    expect(onSelectedChange).not.toHaveBeenCalled();
+    expect(onSelectedIdsChange).not.toHaveBeenCalled();
   });
 
   it("type-ahead ignores keys typed inside a control from renderLabel; arrows stay with the tree", async () => {

@@ -38,7 +38,7 @@ const ContrastReportView = ({ report }: { report: ContrastReport }) => {
   }
   if (report.status === "unavailable") {
     return (
-      <KapiAlert variant="warning" title="No se pudo medir el contraste">
+      <KapiAlert tone="warning" title="No se pudo medir el contraste">
         Este entorno no calcula los colores finales, así que no hay medición. Esto no significa que el tema se
         lea bien.
       </KapiAlert>
@@ -50,12 +50,12 @@ const ContrastReportView = ({ report }: { report: ContrastReport }) => {
   return (
     <div className="demo-theme__report">
       {failures.length === 0 ? (
-        <KapiAlert variant={unmeasured > 0 ? "info" : "success"} title="Sin fallos de contraste">
+        <KapiAlert tone={unmeasured > 0 ? "info" : "success"} title="Sin fallos de contraste">
           Todos los pares medidos llegan al mínimo de 4,5:1.{partial}
         </KapiAlert>
       ) : (
         <KapiAlert
-          variant="warning"
+          tone="warning"
           title={`${failures.length} ${failures.length === 1 ? "par no llega" : "pares no llegan"} a 4,5:1`}
         >
           Estos textos pueden costar leerse con el tema actual.{partial}
@@ -285,22 +285,22 @@ export const ThemeEditor = ({
               Texto atenuado: subtítulos y ayudas.
             </p>
             <div className="kapi-cluster">
-              <KapiBadge variant="success">Éxito</KapiBadge>
-              <KapiBadge variant="info">Información</KapiBadge>
-              <KapiBadge variant="warning">Advertencia</KapiBadge>
-              <KapiBadge variant="danger">Peligro</KapiBadge>
+              <KapiBadge tone="success">Éxito</KapiBadge>
+              <KapiBadge tone="info">Información</KapiBadge>
+              <KapiBadge tone="warning">Advertencia</KapiBadge>
+              <KapiBadge tone="danger">Peligro</KapiBadge>
             </div>
             <div className="kapi-cluster">
-              <KapiBadge variant="success" tone="solid">
+              <KapiBadge tone="success" variant="solid">
                 Éxito
               </KapiBadge>
-              <KapiBadge variant="info" tone="solid">
+              <KapiBadge tone="info" variant="solid">
                 Información
               </KapiBadge>
-              <KapiBadge variant="warning" tone="solid">
+              <KapiBadge tone="warning" variant="solid">
                 Advertencia
               </KapiBadge>
-              <KapiBadge variant="danger" tone="solid">
+              <KapiBadge tone="danger" variant="solid">
                 Peligro
               </KapiBadge>
             </div>
@@ -324,7 +324,7 @@ export const ThemeEditor = ({
           help={
             importError ?? "Exporta para ver el tema actual; pega un JSON y pulsa Importar para aplicarlo."
           }
-          {...(importError ? { status: "err" as const } : {})}
+          {...(importError ? { invalid: true } : {})}
           rows={7}
           spellCheck={false}
           value={json}

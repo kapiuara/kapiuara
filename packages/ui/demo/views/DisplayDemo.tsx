@@ -131,7 +131,7 @@ export const DisplayDemo = () => {
       title="Display"
       subtitle="Badge, Avatar, Stat (KPI), Timeline y visor de archivos. Badge y Avatar se muestran en «Data · Personas»."
     >
-      <KapiTabs tabs={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
+      <KapiTabs items={DISPLAY_TABS} value={tab} onChange={setTab} aria-label="Familias de display" />
       {tab === "stat" && (
         <>
           <DemoCard title="KapiStat">
@@ -325,7 +325,7 @@ export const FilesCommentsDemo = () => {
             date={hoursAgo(26)}
             details={["Nota", "Ana Pérez"]}
             status={
-              <KapiBadge variant="success" size="sm">
+              <KapiBadge tone="success" size="sm">
                 Verificado
               </KapiBadge>
             }
@@ -344,7 +344,7 @@ export const FilesCommentsDemo = () => {
             date={hoursAgo(3)}
             details={["DNI"]}
             status={
-              <KapiBadge variant="warning" size="sm">
+              <KapiBadge tone="warning" size="sm">
                 En revisión
               </KapiBadge>
             }
@@ -357,7 +357,7 @@ export const FilesCommentsDemo = () => {
             details={["Otro"]}
             icon={<ShieldAlert size={18} />}
             status={
-              <KapiBadge variant="danger" size="sm">
+              <KapiBadge tone="danger" size="sm">
                 Bloqueado
               </KapiBadge>
             }

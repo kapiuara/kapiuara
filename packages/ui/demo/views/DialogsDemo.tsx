@@ -3,14 +3,14 @@ import {
   KapiBadge,
   KapiButton,
   KapiSegmented,
-  kapiAlert,
+  kapiAlertDialog,
   kapiConfirm,
   kapiLoading,
   type KapiSegmentedItem
 } from "@kapiuara/ui";
 // TODO(ensamblado): cuando overlays/index.ts exporte estos nombres, importar todo desde "@kapiuara/ui".
 import { KapiTable, type KapiTableColumn } from "../../src/components/data/KapiTable";
-import { KapiConfirm, type KapiConfirmVariant } from "../../src/components/overlays/KapiConfirm";
+import { KapiConfirm, type KapiConfirmTone } from "../../src/components/overlays/KapiConfirm";
 import { KapiLoading } from "../../src/components/overlays/KapiLoading";
 import { originFromRect } from "../../src/components/overlays/dialogUtils";
 import { KapiModal, type KapiModalSize } from "../../src/components/overlays/KapiModal";
@@ -289,11 +289,11 @@ const DesgloseDemo = () => {
       >
         <h4 className="kapi-title">Resumen</h4>
         <div className="kapi-cluster">
-          <KapiBadge variant="primary">{ARANCELES.length} conceptos</KapiBadge>
-          <KapiBadge variant="success" dot>
+          <KapiBadge tone="primary">{ARANCELES.length} conceptos</KapiBadge>
+          <KapiBadge tone="success" dot>
             Bonificación aplicada
           </KapiBadge>
-          <KapiBadge variant="warning" dot>
+          <KapiBadge tone="warning" dot>
             2 cuotas pendientes
           </KapiBadge>
         </div>
@@ -451,7 +451,7 @@ const ModalesDemo = () => {
 
 /* ------------------------------- demo principal ------------------------------- */
 
-const CONFIRMS: KapiConfirmVariant[] = ["danger", "warning", "success", "info", "question"];
+const CONFIRMS: KapiConfirmTone[] = ["danger", "warning", "success", "info", "question"];
 
 /* ------------------------- diálogos imperativos (kapiConfirm…) ------------------------- */
 
@@ -475,7 +475,7 @@ const ImperativeDemo = () => {
     const ok = await kapiConfirm({
       title: "¿Enviar la solicitud?",
       message: "La primera vez falla a propósito: reintenta o cancela.",
-      variant: "question",
+      tone: "question",
       onConfirm: () => fakeSend(++attempts.current)
     });
     setLast(ok ? `onConfirm → true (${attempts.current} intentos)` : "onConfirm → false");
@@ -485,47 +485,47 @@ const ImperativeDemo = () => {
     const ok = await kapiConfirm({
       title: "¿Eliminar a Ana?",
       message: "Esta acción no se puede deshacer.",
-      variant: "danger"
+      tone: "danger"
     });
     setLast(ok ? "kapiConfirm → true" : "kapiConfirm → false");
   };
 
   const notify = async () => {
-    await kapiAlert({
+    await kapiAlertDialog({
       title: "No se pudo guardar",
       message: "Revisa la conexión.",
-      variant: "error",
+      tone: "danger",
       acceptLabel: "Entendido"
     });
-    setLast("kapiAlert → cerrado");
+    setLast("kapiAlertDialog → cerrado");
   };
 
   const save = async () => {
     const who = await kapiLoading.run(fakeSave, "Guardando cambios…");
     setLast(`kapiLoading.run → ${who}`);
-    await kapiAlert({ title: "Guardado", message: `Se guardó a ${who}.`, variant: "success" });
+    await kapiAlertDialog({ title: "Guardado", message: `Se guardó a ${who}.`, tone: "success" });
   };
 
   const queue = () => {
-    void kapiAlert({ title: "Primero", variant: "info" });
-    void kapiAlert({ title: "Segundo", variant: "warning" });
+    void kapiAlertDialog({ title: "Primero", tone: "info" });
+    void kapiAlertDialog({ title: "Segundo", tone: "warning" });
     setLast("dos avisos en cola");
   };
 
   return (
-    <DemoCard title="Imperativos · kapiConfirm / kapiAlert / kapiLoading">
+    <DemoCard title="Imperativos · kapiConfirm / kapiAlertDialog / kapiLoading">
       <p className="demo-doc">
         Promesas en vez de estado: <code>await kapiConfirm(…)</code> devuelve true/false,{" "}
-        <code>kapiAlert</code> se resuelve al cerrar y <code>kapiLoading.run(tarea)</code> cierra la capa en
-        el finally. Los muestra un único <code>&lt;KapiDialogHost /&gt;</code>, de a uno y en orden; abrir un
-        diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera la acción y, si
-        falla, deja el error adentro para reintentar.
+        <code>kapiAlertDialog</code> se resuelve al cerrar y <code>kapiLoading.run(tarea)</code> cierra la
+        capa en el finally. Los muestra un único <code>&lt;KapiDialogHost /&gt;</code>, de a uno y en orden;
+        abrir un diálogo cierra las cargas abiertas. Con <code>onConfirm</code> la confirmación espera la
+        acción y, si falla, deja el error adentro para reintentar.
       </p>
       <div className="kapi-cluster">
         <KapiButton variant="tonal-danger" onClick={askDelete}>
           kapiConfirm
         </KapiButton>
-        <KapiButton onClick={notify}>kapiAlert (error)</KapiButton>
+        <KapiButton onClick={notify}>kapiAlertDialog (danger)</KapiButton>
         <KapiButton variant="primary" onClick={save}>
           kapiLoading.run (1,5 s)
         </KapiButton>
@@ -551,7 +551,7 @@ export const DialogsDemo = () => {
   const [simpleOpen, setSimpleOpen] = useState(false);
   const [declOpen, setDeclOpen] = useState(false);
   const [declChildOpen, setDeclChildOpen] = useState(false);
-  const [confirm, setConfirm] = useState<KapiConfirmVariant | null>(null);
+  const [confirm, setConfirm] = useState<KapiConfirmTone | null>(null);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -565,7 +565,7 @@ export const DialogsDemo = () => {
       title="Diálogos"
       subtitle="Offcanvas apilable, Modal, Confirm y Loading, todos sobre <dialog> nativo (focus trap, Escape, scroll lock)."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Tipos de diálogo" />
 
       {tab === "apilable" && (
         <>
@@ -658,7 +658,7 @@ export const DialogsDemo = () => {
 
       <KapiConfirm
         open={confirm !== null}
-        variant={confirm ?? "danger"}
+        tone={confirm ?? "danger"}
         title="¿Confirmás la acción?"
         message="Esta acción no se puede deshacer."
         onConfirm={() => setConfirm(null)}

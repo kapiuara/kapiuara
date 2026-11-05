@@ -22,7 +22,7 @@ export const ResponsablePanel = ({ ctx }: { ctx: ScreenCtx }) => {
           <KapiPanelItem
             key={c.id}
             trailing={
-              <KapiBadge size="sm" variant="neutral">
+              <KapiBadge size="sm" tone="neutral">
                 {c.secciones.length}
               </KapiBadge>
             }
@@ -37,7 +37,7 @@ export const ResponsablePanel = ({ ctx }: { ctx: ScreenCtx }) => {
         <KapiPanelItem
           trailing={
             porVencer > 0 ? (
-              <KapiBadge size="sm" variant="warning">
+              <KapiBadge size="sm" tone="warning">
                 {porVencer}
               </KapiBadge>
             ) : undefined
@@ -47,7 +47,7 @@ export const ResponsablePanel = ({ ctx }: { ctx: ScreenCtx }) => {
         </KapiPanelItem>
         <KapiPanelItem
           trailing={
-            <KapiBadge size="sm" variant="info">
+            <KapiBadge size="sm" tone="info">
               {EVALUACIONES.length}
             </KapiBadge>
           }
@@ -56,7 +56,7 @@ export const ResponsablePanel = ({ ctx }: { ctx: ScreenCtx }) => {
         </KapiPanelItem>
         <KapiPanelItem
           trailing={
-            <KapiBadge size="sm" variant="neutral">
+            <KapiBadge size="sm" tone="neutral">
               {DESIGNACIONES.length}
             </KapiBadge>
           }

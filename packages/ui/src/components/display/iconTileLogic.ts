@@ -1,6 +1,6 @@
-import type { KapiBadgeVariant } from "./KapiBadge";
+import type { KapiTone } from "../tone";
 
-export type KapiIconTileTone = KapiBadgeVariant;
+export type KapiIconTileTone = KapiTone;
 export type KapiIconTileSize = "sm" | "md" | "lg" | number;
 
 const SIZE_PX = { sm: 36, md: 48, lg: 56 } as const;

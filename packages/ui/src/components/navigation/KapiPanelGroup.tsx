@@ -9,7 +9,7 @@ import { KapiNavBadge } from "./KapiNavBadge";
 import { MiniNavItem } from "./MiniNavItem";
 import { useKapiPanelMini } from "./panelMini";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
-import type { KapiBadgeVariant } from "../display/KapiBadge";
+import type { KapiTone } from "../tone";
 import "./navigation.css";
 import type { KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -23,7 +23,7 @@ export type KapiPanelGroupItem<Id extends string = string> = {
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** Ícono (lucide-react) a la izquierda de la etiqueta. */
@@ -42,7 +42,7 @@ export type KapiPanelGroupItem<Id extends string = string> = {
  * `className`/`style`/`id` van al contenedor del grupo; `aria-label` nombra la región de los subítems.
  * `Id` se infiere de `items`.
  */
-export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps & {
+export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTMLDivElement> & {
   /** Etiqueta de la cabecera del grupo. */
   label: ReactNode;
   /** Contador de la cabecera (p. ej. 92; total neutro, el 0 se muestra). */
@@ -50,7 +50,7 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps & {
   /** Aviso de atención en la cabecera (convive con `count`): contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
-  badgeTone?: KapiBadgeVariant | undefined;
+  badgeTone?: KapiTone | undefined;
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** Ícono opcional de la cabecera. */
@@ -158,6 +158,7 @@ export function KapiPanelGroup<Id extends string = string>({
   className,
   style,
   id,
+  ref,
   "aria-label": ariaLabel,
   labels
 }: KapiPanelGroupProps<Id>) {
@@ -178,7 +179,7 @@ export function KapiPanelGroup<Id extends string = string>({
   const { mini, expand } = useKapiPanelMini();
   if (mini)
     return (
-      <div className={panelGroupClasses({ open: false, className })} style={style} id={id}>
+      <div ref={ref} className={panelGroupClasses({ open: false, className })} style={style} id={id}>
         <MiniNavItem
           label={label}
           icon={icon}
@@ -195,7 +196,7 @@ export function KapiPanelGroup<Id extends string = string>({
     );
 
   return (
-    <div className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
+    <div ref={ref} className={panelGroupClasses({ open: isOpen, className })} style={style} id={id}>
       <button
         type="button"
         id={headId}

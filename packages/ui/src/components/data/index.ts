@@ -47,6 +47,8 @@ export type {
   KapiTableKeyField,
   KapiTableLabels,
   KapiTableProps,
+  KapiTableRowAttributes,
+  KapiTableRowHooks,
   KapiTableSelectionPreset,
   KapiTableSortDirection,
   KapiTableSortState,

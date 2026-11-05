@@ -7,6 +7,8 @@ import {
   type KapiTableSortState
 } from "../../src/components/data/KapiTable";
 import { KapiDataTable } from "../../src/components/data/KapiDataTable";
+import { KapiOffcanvas } from "../../src/components/overlays/KapiOffcanvas";
+import { KapiDescriptionList } from "../../src/components/display/KapiDescriptionList";
 import { paginateRows, sortRowsByColumn } from "../../src/components/data/tableLogic";
 import type { KapiMenuItem } from "../../src/components/overlays/KapiContextMenu";
 import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
@@ -158,7 +160,8 @@ const TABS: KapiTabItem[] = [
   { id: "states", label: "Carga / vacío" },
   { id: "lockrows", label: "No seleccionables" },
   { id: "expand", label: "Expandible" },
-  { id: "async", label: "Expandible async" }
+  { id: "async", label: "Expandible async" },
+  { id: "detail", label: "Fila → detalle" }
 ];
 
 export const DataDemo = () => {
@@ -174,6 +177,7 @@ export const DataDemo = () => {
   const [loading, setLoading] = useState(false);
   const [renderCount, setRenderCount] = useState<number | null>(null);
   const [pickedSome, setPickedSome] = useState<number[]>([]);
+  const [detailRow, setDetailRow] = useState<Participante | null>(null);
 
   const rowMenu = (r: Participante): KapiMenuItem[] => [
     { label: "Ver ficha", icon: <Eye size={15} />, onClick: () => setCopied(`ver ${r.expediente}`) },
@@ -473,6 +477,49 @@ export const DataDemo = () => {
           renderSubComponent={(c) => <SubcuentasAsync cuenta={c} />}
         />
       </>
+    ),
+    detail: (
+      <>
+        <p className="demo-doc">
+          <code>onRowClick</code>: clic (o Enter con la fila enfocada) abre el detalle. El checkbox, el menú ⋯
+          y seleccionar texto no la abren. <code>getRowProps</code> marca las filas sin promedio con un{" "}
+          <code>data-*</code> y un <code>title</code>.
+        </p>
+        <KapiTable
+          card
+          keyField="id"
+          columns={BASE}
+          rows={small.slice(0, 8)}
+          maxHeight={420}
+          selectable
+          rowMenu={rowMenu}
+          mobileCards
+          onRowClick={setDetailRow}
+          getRowProps={(r) =>
+            r.promedio === null ? { "data-sin-promedio": true, title: "Sin promedio cargado" } : {}
+          }
+        />
+        <KapiOffcanvas
+          open={detailRow !== null}
+          onClose={() => setDetailRow(null)}
+          title={detailRow?.nombre ?? ""}
+          subtitle={detailRow?.expediente}
+        >
+          {detailRow && (
+            <KapiDescriptionList
+              items={[
+                { label: "Expediente", value: detailRow.expediente },
+                { label: "Especialidad", value: detailRow.especialidad },
+                { label: "Ingreso", value: detailRow.ingreso },
+                {
+                  label: "Promedio",
+                  value: detailRow.promedio === null ? "—" : detailRow.promedio.toFixed(1)
+                }
+              ]}
+            />
+          )}
+        </KapiOffcanvas>
+      </>
     )
   };
 
@@ -481,7 +528,7 @@ export const DataDemo = () => {
       title="Tabla"
       subtitle="KapiTable<T>: sticky, copiar por celda, menú ⋯, doble click derecho, selección, virtualización y ordenamiento por header."
     >
-      <KapiTabs tabs={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
+      <KapiTabs items={TABS} value={tab} onChange={setTab} aria-label="Variantes de tabla" />
       {panels[tab]}
     </DemoPage>
   );

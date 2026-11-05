@@ -38,6 +38,7 @@ export type {
   KapiSelectSingleProps,
   KapiSelectMultiProps,
   KapiSelectSize,
+  KapiSelectVariant,
   KapiSelectOption,
   KapiSelectGroup,
   KapiSelectEntry
@@ -79,6 +80,7 @@ export type { KapiFileUploadProps, KapiFileUploadLabels } from "./KapiFileUpload
 export { KapiSegmented } from "./KapiSegmented";
 export type {
   KapiSegmentedColor,
+  KapiSegmentedTone,
   KapiSegmentedItem,
   KapiSegmentedProps,
   KapiSegmentedVariant

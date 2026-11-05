@@ -1,10 +1,17 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cardClasses, hasCardHeader } from "./cardLogic";
 import "./KapiCard.css";
 
 type DivProps = Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
+type KapiCardSectionProps = DivProps & {
+  /** Ref al `<div>` de la sección. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
+
 export type KapiCardHeaderProps = DivProps & {
+  /** Ref al `<div>` de la cabecera. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Título a la izquierda de la cabecera. */
   title?: ReactNode;
   /** Acciones a la derecha (botones, badge, link…). */
@@ -23,16 +30,18 @@ export function KapiCardHeader({ title, actions, className, children, ...rest }:
 }
 
 /** Cuerpo de card (ocupa el alto restante). */
-export function KapiCardBody({ className, ...rest }: DivProps) {
+export function KapiCardBody({ className, ...rest }: KapiCardSectionProps) {
   return <div className={["kapi-card__body", className].filter(Boolean).join(" ")} {...rest} />;
 }
 
 /** Pie de card, con separador superior y acciones alineadas a la derecha. */
-export function KapiCardFooter({ className, ...rest }: DivProps) {
+export function KapiCardFooter({ className, ...rest }: KapiCardSectionProps) {
   return <div className={["kapi-card__foot", className].filter(Boolean).join(" ")} {...rest} />;
 }
 
 export type KapiCardProps = DivProps & {
+  /** Ref al `<div>` raíz de la tarjeta. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Atajo: si se pasa, renderiza un `KapiCardHeader`. */
   title?: ReactNode;
   /** Atajo: acciones a la derecha de la cabecera (botones, badge, link…). */

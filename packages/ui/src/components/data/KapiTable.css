@@ -623,3 +623,12 @@
   padding: 0;
   text-decoration: underline;
 }
+
+/* Fila clickeable (`onRowClick`): cursor de mano y anillo de foco hacia adentro, para que el recorte
+   del área con scroll no lo corte. */
+.kapi-table2 tbody tr.is-clickable {
+  cursor: pointer;
+}
+.kapi-table2 tbody tr.is-clickable:focus-visible {
+  outline-offset: -2px;
+}

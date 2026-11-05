@@ -92,9 +92,9 @@ export const TreeDemo = () => {
           <KapiTree
             aria-label="Unidades académicas"
             nodes={UNITS}
-            defaultExpanded={["divisiones", "ingenieria"]}
-            selected={selected}
-            onSelectedChange={setSelected}
+            defaultExpandedIds={["divisiones", "ingenieria"]}
+            selectedIds={selected}
+            onSelectedIdsChange={setSelected}
             renderLabel={(node) => (
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
                 {node.children ? <Folder size={14} aria-hidden /> : <Building2 size={14} aria-hidden />}
@@ -115,8 +115,8 @@ export const TreeDemo = () => {
             aria-label="Especialidades"
             nodes={UNITS}
             multiple
-            selected={multi}
-            onSelectedChange={setMulti}
+            selectedIds={multi}
+            onSelectedIdsChange={setMulti}
           />
           <p className="kapi-muted" style={{ marginTop: 8 }}>
             Seleccionados: {multi.length ? multi.join(", ") : "ninguno"}

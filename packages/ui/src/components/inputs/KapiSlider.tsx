@@ -2,7 +2,8 @@ import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, ty
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
 import { useKapiField } from "./KapiField";
-import { nativeFieldProps } from "./fieldLogic";
+import { useControllableState } from "../../hooks/useControllableState";
+import { nativeFieldProps, resolveFieldClassName } from "./fieldLogic";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
 
@@ -10,10 +11,12 @@ export type KapiSliderProps = Omit<
   InputHTMLAttributes<HTMLInputElement>,
   "type" | "size" | "value" | "defaultValue" | "onChange" | "min" | "max" | "step"
 > & {
-  /** Valor actual (controlado). */
-  value: number;
+  /** Valor actual; con él, el control es controlado. */
+  value?: number | undefined;
+  /** Valor inicial sin controlar (sin `value`): el control guarda los cambios. Sin ninguno de los dos arranca en `min`. */
+  defaultValue?: number | undefined;
   /** Se llama con el número nuevo al mover el control. */
-  onChange: (value: number) => void;
+  onChange?: ((value: number) => void) | undefined;
   /** Mínimo del rango. */
   min?: number;
   /** Máximo del rango. */
@@ -28,10 +31,15 @@ export type KapiSliderProps = Omit<
   showValue?: boolean;
   /** Format the shown value (e.g. `(v) => `${v}%``). */
   formatValue?: (value: number) => string;
-  /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`status="err"`). */
+  /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
   invalid?: boolean;
-  /** Class of the wrapper. `className` goes to the `<input>`. */
-  wrapperClassName?: string;
+  /** Class of the slider wrapper (label row + range). `className` goes to the `<input>`. */
+  fieldClassName?: string | undefined;
+  /**
+   * Class of the slider wrapper.
+   * @deprecated Use `fieldClassName`.
+   */
+  wrapperClassName?: string | undefined;
   /** Ref to the `<input type="range">`. */
   ref?: Ref<HTMLInputElement>;
 };
@@ -56,13 +64,15 @@ export const sliderClasses = ({
     .join(" ");
 
 /**
- * Range slider of the design system. Controlled; emits a number already snapped to `step`.
+ * Range slider of the design system. Controlled with `value`, or uncontrolled with `defaultValue`;
+ * emits a number already snapped to `step`.
  * The filled track is driven by the `--kapi-slider-pct` custom property.
  * `name` goes to the native range, so a native `<form>` submits the number. Inside a `KapiField`
  * (and without its own `label`) it takes the field id, help, `aria-invalid` and `aria-required`.
  */
 export const KapiSlider = ({
-  value,
+  value: valueProp,
+  defaultValue,
   onChange,
   min = 0,
   max = 100,
@@ -71,6 +81,7 @@ export const KapiSlider = ({
   label,
   showValue,
   formatValue,
+  fieldClassName,
   wrapperClassName,
   className,
   style: styleProp,
@@ -86,6 +97,7 @@ export const KapiSlider = ({
 }: KapiSliderProps) => {
   const autoId = useId();
   const field = useKapiField();
+  const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onChange);
   // With its own `label`, the slider is its own field; otherwise the wrapping `KapiField` names it.
   const a11y = nativeFieldProps(label != null ? null : field, {
     id,
@@ -102,7 +114,13 @@ export const KapiSlider = ({
   const valueText = formatValue ? formatValue(current) : undefined;
 
   return (
-    <div className={sliderClasses({ tone, disabled, className: wrapperClassName })}>
+    <div
+      className={sliderClasses({
+        tone,
+        disabled,
+        className: resolveFieldClassName(fieldClassName, wrapperClassName)
+      })}
+    >
       {hasHead && (
         <div className="kapi-slider__head">
           {label != null && <label htmlFor={inputId}>{label}</label>}
@@ -128,7 +146,7 @@ export const KapiSlider = ({
         aria-valuetext={valueText}
         disabled={disabled}
         style={{ ...styleProp, ...style }}
-        onChange={(e) => onChange(clampToStep(Number(e.target.value), { min, max, step }))}
+        onChange={(e) => setValue(clampToStep(Number(e.target.value), { min, max, step }))}
       />
     </div>
   );

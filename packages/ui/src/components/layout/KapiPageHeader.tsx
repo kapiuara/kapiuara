@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useEffect, useLayoutEffect, useRef, type Ref } from "react";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import type { HTMLAttributes, ReactNode } from "react";
 import { useScrollCollapse } from "../../hooks/useScrollCollapse";
@@ -9,9 +9,12 @@ import { useReopenBus } from "./reopenBus";
 import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic";
 import "./KapiPageHeader.css";
 import "../navigation/navigation.css";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
+  /** Ref al `<header>` raíz. */
+  ref?: Ref<HTMLElement> | undefined;
   /** Título de la página (`<h1>`). */
   title: ReactNode;
   /** Texto secundario bajo el título. */
@@ -108,11 +111,13 @@ export function KapiPageHeader({
   scrollRoot = null,
   responsive = true,
   className,
+  ref,
   ...rest
 }: KapiPageHeaderProps) {
   const { collapsed, sentinelRef } = useScrollCollapse({ root: scrollRoot });
   const isCollapsed = collapseOnScroll && collapsed;
   const headerRef = useRef<HTMLElement | null>(null);
+  const headerRefs = useMergedRefs(headerRef, ref);
   const heightsRef = useRef<KapiPageHeaderHeights>({ expanded: 0, collapsed: 0 });
   const isCollapsedRef = useRef(isCollapsed);
   isCollapsedRef.current = isCollapsed;
@@ -235,7 +240,7 @@ export function KapiPageHeader({
   return (
     <>
       <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
-      <header {...rest} ref={headerRef} className={classes}>
+      <header {...rest} ref={headerRefs} className={classes}>
         {/* Reabrir el panel contextual plegado, en celular. Va acá y no flotando sobre el
             contenido porque un elemento del flujo reserva su lugar: así no tapa texto nunca.
             Con `sticky` además queda a mano todo el scroll. El botón es del panel,

@@ -55,7 +55,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
         </KapiPanelItem>
         <KapiPanelItem
           trailing={
-            <KapiBadge variant="warning" size="sm">
+            <KapiBadge tone="warning" size="sm">
               4
             </KapiBadge>
           }

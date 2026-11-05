@@ -1,44 +1,58 @@
-import type { HTMLAttributes, ReactNode } from "react";
+import type { HTMLAttributes, ReactNode, Ref } from "react";
+import { resolveBadgeLook, type KapiBadgeAppearance, type KapiTone } from "../tone";
 import "./display.css";
 
-export type KapiBadgeVariant = "neutral" | "primary" | "success" | "info" | "warning" | "danger";
-export type KapiBadgeTone = "subtle" | "solid";
+export type { KapiBadgeAppearance } from "../tone";
+/** @deprecated Usar `KapiTone` (el color del badge ahora va en `tone`). */
+export type KapiBadgeVariant = KapiTone;
+/** @deprecated Usar `KapiBadgeAppearance` (la forma del badge ahora va en `variant`). */
+export type KapiBadgeTone = KapiBadgeAppearance;
 export type KapiBadgeSize = "sm" | "md";
 
 export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> & {
-  /** Rol semántico (color). `neutral` es el gris calmo por defecto. */
-  variant?: KapiBadgeVariant;
-  /** `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`. */
-  tone?: KapiBadgeTone;
+  /** Ref al `<span>` del badge. */
+  ref?: Ref<HTMLSpanElement> | undefined;
+  /**
+   * Rol semántico (color). `neutral` es el gris calmo por defecto. Los valores `subtle`/`solid`
+   * acá están deprecados: la forma va en `variant`.
+   */
+  tone?: KapiTone | KapiBadgeAppearance | undefined;
+  /**
+   * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`. Un color acá
+   * (`variant="danger"`) está deprecado: el color va en `tone`.
+   */
+  variant?: KapiBadgeAppearance | KapiTone | undefined;
   /** Tamaño: `sm` · `md`. */
-  size?: KapiBadgeSize;
+  size?: KapiBadgeSize | undefined;
   /** Punto de color a la izquierda. */
-  dot?: boolean;
+  dot?: boolean | undefined;
   /** Contenido del badge (texto corto o número). */
   children?: ReactNode;
 };
 
 /** Clases de un badge. Pura y exportada: es lo que se testea (no el markup). */
 export const badgeClasses = ({
-  variant = "neutral",
-  tone = "subtle",
+  tone,
+  variant,
   size = "md",
   className = ""
-}: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "className"> = {}): string =>
-  [
+}: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "className"> = {}): string => {
+  const look = resolveBadgeLook(tone, variant);
+  return [
     "kapi-badge",
-    `kapi-badge--${variant}`,
-    tone === "solid" && "kapi-badge--solid",
+    `kapi-badge--${look.tone}`,
+    look.appearance === "solid" && "kapi-badge--solid",
     size !== "md" && `kapi-badge--${size}`,
     className
   ]
     .filter(Boolean)
     .join(" ");
+};
 
 /** Pastilla de estado/etiqueta, con los tokens semánticos por rol. */
 export function KapiBadge({
-  variant = "neutral",
-  tone = "subtle",
+  tone,
+  variant,
   size = "md",
   dot = false,
   className,
@@ -46,7 +60,7 @@ export function KapiBadge({
   ...rest
 }: KapiBadgeProps) {
   return (
-    <span className={badgeClasses({ variant, tone, size, className })} {...rest}>
+    <span className={badgeClasses({ tone, variant, size, className })} {...rest}>
       {dot && <span className="kapi-badge__dot" aria-hidden />}
       {children}
     </span>

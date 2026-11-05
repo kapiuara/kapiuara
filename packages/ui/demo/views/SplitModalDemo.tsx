@@ -82,7 +82,7 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
       </KapiField>
       <KapiInput label="Importe" num defaultValue="12500" />
       <KapiInput label="Observaciones" placeholder="Opcional" />
-      <KapiAlert variant="info" title="Importe a imputar">
+      <KapiAlert tone="info" title="Importe a imputar">
         El monto se distribuye entre los débitos seleccionados, del más antiguo al más reciente.
       </KapiAlert>
       {Array.from({ length: 6 }, (_, i) => (

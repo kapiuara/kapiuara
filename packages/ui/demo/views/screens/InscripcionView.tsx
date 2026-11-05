@@ -128,7 +128,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
     return ok;
   };
 
-  const campo = (key: keyof Form) => (errores[key] ? { status: "err" as const, help: errores[key] } : {});
+  const campo = (key: keyof Form) => (errores[key] ? { invalid: true, help: errores[key] } : {});
 
   const pasos: KapiWizardStep[] = [
     {
@@ -233,7 +233,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
           </fieldset>
 
           {especialidad && (
-            <KapiAlert variant="info" title={`Arancel de ${especialidad.nombre}`}>
+            <KapiAlert tone="info" title={`Arancel de ${especialidad.nombre}`}>
               {moneda(especialidad.arancel)} por mes · cuota {moneda(cuota(especialidad))}.
             </KapiAlert>
           )}
@@ -329,7 +329,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             invalid={Boolean(errores.condiciones)}
           />
           {errores.condiciones && (
-            <KapiAlert variant="danger" title="Falta un paso">
+            <KapiAlert tone="danger" title="Falta un paso">
               {errores.condiciones}
             </KapiAlert>
           )}
@@ -355,7 +355,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
       />
 
       {enviada ? (
-        <KapiAlert variant="success" title="Inscripción enviada">
+        <KapiAlert tone="success" title="Inscripción enviada">
           Le llega un correo a {form.email} con el número de trámite. La secretaría revisa la documentación y
           confirma la cuota.
         </KapiAlert>
@@ -365,7 +365,7 @@ export const InscripcionView = ({ ctx }: { ctx: ScreenCtx }) => {
             steps={pasos}
             orientation="horizontal"
             finishLabel="Enviar inscripción"
-            onCancel={() => ctx.go(SCREEN_GROUP, "portal")}
+            onClose={() => ctx.go(SCREEN_GROUP, "portal")}
             onFinish={() => {
               setEnviada(true);
               kapiToast.success("Inscripción enviada");

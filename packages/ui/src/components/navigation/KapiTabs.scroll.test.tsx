@@ -56,7 +56,7 @@ function Harness() {
         rerender
       </button>
       {/* Array nuevo en cada render, como lo pasaría un consumidor con `tabs` inline. */}
-      <KapiTabs tabs={tabs.map((t) => ({ ...t }))} value={value} onChange={setValue} />
+      <KapiTabs items={tabs.map((t) => ({ ...t }))} value={value} onChange={setValue} />
     </>
   );
 }

@@ -164,7 +164,7 @@ export const KapiComposer = ({
           aria-labelledby={ariaLabelledBy}
           aria-describedby={joinIds(ariaDescribedBy, hintId)}
           {...(required !== undefined ? { required } : {})}
-          {...(invalid ? { status: "err" as const } : {})}
+          {...(invalid ? { invalid: true } : {})}
           onChange={(e: ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value)}
           onKeyDown={handleKeyDown}
         />

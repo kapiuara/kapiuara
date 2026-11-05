@@ -1,5 +1,10 @@
-import { useEffect, useState, type HTMLAttributes, type ReactNode } from "react";
-import { KapiBadge, type KapiBadgeSize, type KapiBadgeTone } from "../display/KapiBadge";
+import { useEffect, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import {
+  KapiBadge,
+  type KapiBadgeAppearance,
+  type KapiBadgeSize,
+  type KapiBadgeTone
+} from "../display/KapiBadge";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { useKapiLocale, useLabels } from "../locale/KapiLocaleProvider";
 import {
@@ -23,6 +28,8 @@ export type KapiCountdownProps = Omit<
   HTMLAttributes<HTMLSpanElement>,
   "prefix" | "children" | "role" | "aria-label"
 > & {
+  /** Ref al `<span>` raíz de la cuenta regresiva. */
+  ref?: Ref<HTMLSpanElement> | undefined;
   /** Deadline: Date, ISO string or epoch milliseconds. */
   to: KapiCountdownTarget;
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
@@ -37,8 +44,10 @@ export type KapiCountdownProps = Omit<
   labels?: KapiLabelsOverride<KapiCountdownLabels> | undefined;
   /** Tamaño del badge: `sm` · `md`. */
   size?: KapiBadgeSize;
-  /** Estilo del badge: `subtle` (fondo suave) o `solid` (color pleno). */
-  badgeTone?: KapiBadgeTone;
+  /** Forma del badge: `subtle` (fondo suave) o `solid` (color pleno). @default "subtle" */
+  badgeVariant?: KapiBadgeAppearance | undefined;
+  /** Nombre anterior de `badgeVariant`, deprecado. @deprecated Usar `badgeVariant` (mismos valores). */
+  badgeTone?: KapiBadgeTone | undefined;
 };
 
 /** Live countdown chip: ticks every second and changes color as the deadline approaches. */
@@ -50,7 +59,8 @@ export function KapiCountdown({
   detail,
   labels,
   size = "md",
-  badgeTone = "subtle",
+  badgeVariant,
+  badgeTone,
   className,
   ...rest
 }: KapiCountdownProps) {
@@ -71,7 +81,7 @@ export function KapiCountdown({
 
   const ms = target - now;
   const bucket = bucketFor(ms, nearThresholdMs);
-  const variant = resolveTones(tones)[bucket];
+  const tone = resolveTones(tones)[bucket];
   const title = detail ?? describe(ms, copy, locale);
   const showPrefix = prefix && bucket !== "overdue";
 
@@ -79,8 +89,8 @@ export function KapiCountdown({
     <KapiTooltip label={title}>
       <KapiBadge
         {...rest}
-        variant={variant}
-        tone={badgeTone}
+        tone={tone}
+        variant={badgeVariant ?? badgeTone ?? "subtle"}
         size={size}
         className={["kapi-countdown", className].filter(Boolean).join(" ")}
         data-state={bucket}

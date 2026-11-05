@@ -1,3 +1,8 @@
+import { normalizeTone, type KapiTone } from "../tone";
+
+/** Tonos de un toast (subconjunto de `KapiTone`). */
+export type KapiToastTone = Extract<KapiTone, "success" | "danger" | "info" | "warning">;
+/** @deprecated Usar `KapiToastTone`: `error` pasó a llamarse `danger` (sigue aceptado). */
 export type KapiToastVariant = "success" | "error" | "info" | "warning";
 
 /** Botón de acción dentro de un toast ("Ver trámite", "Deshacer"). Al hacer click corre `onClick` y cierra el toast. */
@@ -18,6 +23,9 @@ export type KapiToastOptions = {
 
 export type KapiToastItem = {
   id: number;
+  /** Tono del toast (`danger` también para lo que se pidió como `error`). */
+  tone: KapiToastTone;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`. Conserva el valor viejo: `error` para un toast `danger`. */
   variant: KapiToastVariant;
   message: string;
   /** Acción opcional (botón dentro del toast). */
@@ -42,7 +50,7 @@ export type KapiToastStore = {
   subscribe: (listener: () => void) => () => void;
   getSnapshot: () => readonly KapiToastItem[];
   /** Agrega un toast; el tercer argumento es la duración en ms (firma corta) o las opciones. Devuelve el id. */
-  push: (variant: KapiToastVariant, message: string, options?: number | KapiToastOptions) => number;
+  push: (tone: KapiToastTone | "error", message: string, options?: number | KapiToastOptions) => number;
   dismiss: (id: number) => void;
   /** Elimina un toast que ya está saliendo (llamalo en el `animationend` de su salida). */
   remove: (id: number) => void;
@@ -77,11 +85,20 @@ export const createToastStore = ({
     emit();
   };
 
-  const push: KapiToastStore["push"] = (variant, message, options) => {
+  const push: KapiToastStore["push"] = (requested, message, options) => {
     const { duration, action }: KapiToastOptions =
       typeof options === "number" ? { duration: options } : (options ?? {});
     const id = ++seq;
-    const item: KapiToastItem = { id, variant, message, leaving: false, ...(action ? { action } : {}) };
+    const tone = normalizeTone(requested);
+    const variant: KapiToastVariant = tone === "danger" ? "error" : tone;
+    const item: KapiToastItem = {
+      id,
+      tone,
+      variant,
+      message,
+      leaving: false,
+      ...(action ? { action } : {})
+    };
     items = [item, ...items].slice(0, TOAST_MAX);
     emit();
     setTimeout(() => dismiss(id), duration ?? (action ? TOAST_ACTION_DURATION : TOAST_DEFAULT_DURATION));
@@ -111,7 +128,11 @@ export const toastStore = createToastStore();
 export const kapiToast = {
   success: (message: string, options?: number | KapiToastOptions) =>
     toastStore.push("success", message, options),
-  error: (message: string, options?: number | KapiToastOptions) => toastStore.push("error", message, options),
+  danger: (message: string, options?: number | KapiToastOptions) =>
+    toastStore.push("danger", message, options),
+  /** Nombre anterior de `kapiToast.danger`, deprecado. @deprecated Usar `kapiToast.danger` (mismo toast). */
+  error: (message: string, options?: number | KapiToastOptions) =>
+    toastStore.push("danger", message, options),
   info: (message: string, options?: number | KapiToastOptions) => toastStore.push("info", message, options),
   warning: (message: string, options?: number | KapiToastOptions) =>
     toastStore.push("warning", message, options),

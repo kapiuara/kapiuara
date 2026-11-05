@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
-import { KapiDropdown } from "../overlays/KapiDropdown";
+import { KapiSelect } from "./KapiSelect";
 import { KapiCalendar } from "./KapiCalendar";
 import { KapiDatePicker } from "./KapiDatePicker";
 import { KapiDateRangePicker, type KapiDateRange } from "./KapiDateRangePicker";
@@ -310,7 +310,7 @@ const cssBlock = (css: string, selector: string): string => {
 const readCss = (file: string) => readFileSync(join(import.meta.dirname, "..", file), "utf8");
 
 describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", () => {
-  it("con label e icon el campo es el chip de KapiDropdown", () => {
+  it("con label e icon el campo es el chip de filtro (el de KapiSelect en variante chip)", () => {
     const { container } = renderKapi(
       <KapiDatePicker aria-label="Fecha" label="Fecha" icon={<span data-testid="ic" />} />
     );
@@ -330,7 +330,7 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
     expect(screen.getByTestId("ic")).toBeInTheDocument();
   });
 
-  it("sólo el icon también arma el chip (su lugar es adentro, como en KapiDropdown)", () => {
+  it("sólo el icon también arma el chip (su lugar es adentro, como en el chip de KapiSelect)", () => {
     const { container } = renderKapi(<KapiDatePicker aria-label="Fecha" icon={<span data-testid="ic" />} />);
     expect(container.querySelector(".kapi-dp")).toHaveClass("kapi-dp--chip");
     expect(container.querySelector(".kapi-dp__label")).toBeNull();
@@ -358,10 +358,15 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
     expect(screen.getByRole("textbox", { name: "Período" })).toHaveAttribute("size", "23");
   });
 
-  it("una fila mixta comparte la clase del chip y el estilo del rótulo con KapiDropdown", () => {
+  it("una fila mixta comparte la clase del chip y el estilo del rótulo con el chip de KapiSelect", () => {
     const { container } = renderKapi(
       <>
-        <KapiDropdown value="Todos" options={["Todos"]} onChange={() => {}} label="Estado" />
+        <KapiSelect
+          variant="chip"
+          options={[{ value: "t", label: "Todos" }]}
+          defaultValue="t"
+          label="Estado"
+        />
         <KapiDatePicker aria-label="Fecha" label="Fecha" />
         <KapiDateRangePicker aria-label="Período" label="Período" />
       </>
@@ -369,8 +374,8 @@ describe("KapiDatePicker / KapiDateRangePicker: chip de filtro (label + icon)", 
     // Lo que alinea la fila es que el chip sea LA MISMA clase en los tres, no un parecido.
     expect(container.querySelectorAll(".kapi-filterchip")).toHaveLength(3);
     const dp = readCss("inputs/KapiDatePicker.css");
-    const overlays = readCss("overlays/overlays.css");
-    expect(cssBlock(dp, ".kapi-dp__label")).toBe(cssBlock(overlays, ".kapi-dropdown__label"));
+    const select = readCss("inputs/KapiSelect.css");
+    expect(cssBlock(dp, ".kapi-dp__label")).toBe(cssBlock(select, ".kapisel__chiplabel"));
   });
 
   it("no tiene violaciones de axe en modo chip", async () => {

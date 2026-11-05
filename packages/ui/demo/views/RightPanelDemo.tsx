@@ -85,7 +85,7 @@ export const RightPanelDemo = () => {
             <KapiButton variant="primary">Siguiente paso: firmar planilla</KapiButton>
             <div className="rpd__sign">
               <span>Firmas</span>
-              <KapiBadge variant="warning" size="sm">
+              <KapiBadge tone="warning" size="sm">
                 1/3
               </KapiBadge>
             </div>

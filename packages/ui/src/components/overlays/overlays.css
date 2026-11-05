@@ -1,38 +1,11 @@
 /* Overlays: estilos nuevos de Dropdown, Photo view y Shape sheet. Las bases viven en styles/kapi.css. */
 
-/* ---------- KapiDropdown ---------- */
+/* ---------- KapiDropdown / menú de columnas de KapiTable ---------- */
+/* KapiDropdown es hoy un envoltorio de `<KapiSelect variant="chip">` (el chip y su estado apagado
+   viven en inputs/KapiSelect.css). Lo de abajo lo sigue usando el panel de columnas de
+   KapiTableToolbar, que dibuja `.kapi-dropdown` + `.kapi-menu` a mano. */
 .kapi-dropdown {
   position: relative;
-}
-.kapi-dropdown__label {
-  color: var(--kapi-muted);
-  font-weight: 600;
-}
-.kapi-dropdown__value {
-  font-size: var(--kapi-fs-sm);
-}
-/* Deshabilitado: el MISMO tratamiento que el resto de los campos del sistema —fondo `--kapi-soft`,
-   tinta `--kapi-muted`, `cursor: not-allowed`—, que es el de `.kapi-input:disabled` (kapi.css:1753)
-   y `.kapi-inputbox.is-disabled` (kapi.css:1841). No es un gris nuevo ni una receta propia: un
-   KapiDatePicker en modo `chip` deshabilitado ya se ve así, porque su campo es un `.kapi-input`
-   DENTRO de un `.kapi-filterchip`; los dos chips de una misma fila de filtros tienen que apagarse
-   igual.
-   Acotado a `.kapi-dropdown` y no a `.kapi-filterchip` a secas porque la clase base la comparten
-   TRES consumidores (este chip, los botones de la barra de KapiTable y el buscador de
-   `demo/views/screens/PersonasListView.tsx`) y su base vive en `styles/kapi.css`: pintarles el
-   estado a los otros dos desde acá sería un cambio que nadie pidió, y además partiría la clase en
-   dos dueños, que es justo lo que cierra `styles/cssOwnership.test.ts`.
-   El `.kapi` de adelante es para ganarle a la base, que está anidada en la raíz y por eso pesa
-   (0,2,0). */
-.kapi .kapi-dropdown > .kapi-filterchip:disabled {
-  background: var(--kapi-soft);
-  color: var(--kapi-muted);
-  cursor: not-allowed;
-}
-/* El valor lleva `.kapi-strong`, que fija `--kapi-ink` (0,2,0): sin esto queda a tinta plena
-   adentro de un chip apagado, y el contraste dice "esto se puede tocar". */
-.kapi .kapi-dropdown > .kapi-filterchip:disabled .kapi-dropdown__value {
-  color: inherit;
 }
 .kapi-dropdown__backdrop {
   position: fixed;
@@ -153,4 +126,55 @@
 .kapi-menubtn__menu .kapi-ctxmenu__item:focus-visible {
   outline: none;
   background: var(--kapi-surface);
+}
+
+/* ---------- Ítems ricos de KapiMenuItem (enlace, marca, atajo, descripción, submenú) ----------
+   Solo aplican cuando el ítem usa esos campos: un ítem de texto se ve igual que antes. */
+.kapi .kapi-ctxmenu a.kapi-ctxmenu__item {
+  text-decoration: none;
+}
+.kapi-ctxmenu__check {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  color: var(--kapi-primary);
+}
+.kapi-ctxmenu__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-1);
+  min-width: 0;
+}
+.kapi-ctxmenu__desc {
+  font-size: var(--kapi-fs-xs);
+  font-weight: 500;
+  color: var(--kapi-muted);
+}
+.kapi-ctxmenu__kbd {
+  margin-left: auto;
+  padding-left: var(--kapi-space-6);
+  font: inherit;
+  font-size: var(--kapi-fs-2xs);
+  font-weight: 600;
+  color: var(--kapi-muted);
+  white-space: nowrap;
+}
+.kapi-ctxmenu__chev {
+  margin-left: auto;
+  color: var(--kapi-muted);
+}
+.kapi-ctxmenu__kbd + .kapi-ctxmenu__chev {
+  margin-left: 0;
+}
+/* Ítem con su submenú abierto: queda marcado como el hover. */
+.kapi .kapi-ctxmenu .kapi-ctxmenu__item.is-open {
+  background: var(--kapi-surface);
+}
+.kapi-ctxmenu--sub {
+  min-width: 200px;
+  max-height: min(70vh, 480px);
+  max-height: min(70dvh, 480px);
+  overflow-y: auto;
 }

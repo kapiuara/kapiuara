@@ -20,16 +20,16 @@ describe("alertRole", () => {
 
 describe("KapiAlert (DOM)", () => {
   it("danger se anuncia como alert", () => {
-    renderKapi(<KapiAlert variant="danger" title="Error al guardar" />);
+    renderKapi(<KapiAlert tone="danger" title="Error al guardar" />);
     expect(screen.getByRole("alert")).toHaveTextContent("Error al guardar");
   });
 
   it("info/success/warning son status", () => {
     renderKapi(
       <>
-        <KapiAlert variant="info">Info</KapiAlert>
-        <KapiAlert variant="success">Ok</KapiAlert>
-        <KapiAlert variant="warning">Ojo</KapiAlert>
+        <KapiAlert tone="info">Info</KapiAlert>
+        <KapiAlert tone="success">Ok</KapiAlert>
+        <KapiAlert tone="warning">Ojo</KapiAlert>
       </>
     );
     expect(screen.getAllByRole("status")).toHaveLength(3);
@@ -39,10 +39,10 @@ describe("KapiAlert (DOM)", () => {
   it("role se puede pisar (incluido 'none' para contenido estático)", () => {
     renderKapi(
       <>
-        <KapiAlert variant="warning" role="alert">
+        <KapiAlert tone="warning" role="alert">
           Sesión por vencer
         </KapiAlert>
-        <KapiAlert variant="info" role="none">
+        <KapiAlert tone="info" role="none">
           Ayuda estática
         </KapiAlert>
       </>
@@ -54,8 +54,8 @@ describe("KapiAlert (DOM)", () => {
   it("no tiene violaciones de axe", async () => {
     const { container } = renderKapi(
       <>
-        <KapiAlert variant="danger" title="Error" />
-        <KapiAlert variant="info">Info</KapiAlert>
+        <KapiAlert tone="danger" title="Error" />
+        <KapiAlert tone="info">Info</KapiAlert>
       </>
     );
     expect(await axe(container)).toHaveNoViolations();

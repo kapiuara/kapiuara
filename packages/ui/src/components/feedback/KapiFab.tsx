@@ -22,6 +22,7 @@ import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 
 export type KapiFabAction = {
   label: string;
@@ -55,7 +56,7 @@ const PANEL_FROM_CORNER: Record<KapiFabPlacement, FabPanelPlacement> = {
 };
 
 /** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
-export type KapiFabProps = KapiRootProps & {
+export type KapiFabProps = KapiRootProps<HTMLDivElement> & {
   /** Con acciones, el FAB se vuelve speed-dial. */
   actions?: KapiFabAction[] | undefined;
   /** Ícono del botón principal. */
@@ -104,7 +105,8 @@ export const KapiFab = ({
   keepOpen = false,
   className,
   style: styleProp,
-  id
+  id,
+  ref
 }: KapiFabProps) => {
   const tx = useLabels("fab", DEFAULT_FAB_LABELS, labels);
   const label = labelProp ?? tx.action;
@@ -129,6 +131,7 @@ export const KapiFab = ({
   const [pos, setPos] = useState<FabPosition | null>(null);
   const [dragging, setDragging] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
+  const wrapRefs = useMergedRefs(wrapRef, ref);
   const dragged = useRef(false);
   const root = useKapiRoot();
   const speed = !hasPanel && actions.length > 0;
@@ -236,7 +239,7 @@ export const KapiFab = ({
     .join(" ");
 
   return createPortal(
-    <div ref={wrapRef} id={id} className={cls} style={style}>
+    <div ref={wrapRefs} id={id} className={cls} style={style}>
       {hasPanel && open && (
         <div
           ref={panelRef}

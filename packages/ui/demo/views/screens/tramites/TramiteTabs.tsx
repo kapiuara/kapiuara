@@ -24,7 +24,7 @@ import {
   kapiToast,
   downloadBlob,
   formatFileSize,
-  type KapiBadgeVariant,
+  type KapiTone,
   type KapiDescriptionItem,
   type KapiTableColumn,
   type KapiTimelineItem,
@@ -147,7 +147,7 @@ export const ContenidoTab = ({ t }: { t: Tramite }) => (
 
 /* Documentos */
 
-const ANTIVIRUS: Record<Antivirus, { label: string; tone: KapiBadgeVariant }> = {
+const ANTIVIRUS: Record<Antivirus, { label: string; tone: KapiTone }> = {
   limpio: { label: "Sin amenazas", tone: "success" },
   pendiente: { label: "Analizando…", tone: "warning" },
   infectado: { label: "Bloqueado", tone: "danger" }
@@ -205,7 +205,7 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
                   details={[a.tipoDoc, a.subidoPor]}
                   {...(bloqueado ? { icon: <ShieldAlert size={18} /> } : { onOpen: ver })}
                   status={
-                    <KapiBadge variant={av.tone} size="sm">
+                    <KapiBadge tone={av.tone} size="sm">
                       {av.label}
                     </KapiBadge>
                   }
@@ -236,20 +236,14 @@ export const DocumentosTab = ({ t }: { t: Tramite }) => {
         <section className="kapi-card trm-section">
           <h2 className="trm-h2">Adjuntar documento</h2>
           <div className="trm-form">
-            <KapiField
-              label="Tipo de documento"
-              required
-              {...(tried && !tipoDoc ? { status: "err" as const } : {})}
-            >
+            <KapiField label="Tipo de documento" required {...(tried && !tipoDoc ? { invalid: true } : {})}>
               <KapiSelect options={TIPO_DOC_OPTIONS} value={tipoDoc} onChange={setTipoDoc} />
             </KapiField>
             <KapiField
               label="Archivo"
               required
               className="trm-form__wide"
-              {...(tried && !files.length
-                ? { status: "err" as const, help: "Elige al menos un archivo" }
-                : {})}
+              {...(tried && !files.length ? { invalid: true, help: "Elige al menos un archivo" } : {})}
             >
               <KapiFileUpload
                 key={uploadKey}
@@ -403,7 +397,7 @@ export const FirmasTab = ({ t }: { t: Tramite }) => {
                 {f.fecha && f.firmada ? ` · ${fmtDateTime(f.fecha)}` : ""}
               </span>
             </span>
-            <KapiBadge variant={f.firmada ? "success" : "warning"} size="sm">
+            <KapiBadge tone={f.firmada ? "success" : "warning"} size="sm">
               {f.firmada ? "Firmada" : "Pendiente"}
             </KapiBadge>
             {!f.firmada && puedeFirmar && (

@@ -6,13 +6,16 @@ import {
   useRef,
   type HTMLAttributes,
   type KeyboardEvent,
-  type ReactNode
+  type ReactNode,
+  type Ref
 } from "react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useScrollEdges } from "../../hooks/useScrollEdges";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
 import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
+import { useControllableState } from "../../hooks/useControllableState";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -30,18 +33,27 @@ export type KapiTabItem<Id extends string = string> = {
 
 /**
  * Atributos nativos (`id`, `style`, `aria-label`, `data-*`…) van al `role="tablist"`. `Id` se infiere de
- * `tabs` (o del `onChange`), sin escribir el argumento de tipo.
+ * `items` (o del `onChange`), sin escribir el argumento de tipo.
  */
 export type KapiTabsProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLDivElement>,
   "children" | "onChange" | "role" | "defaultValue"
 > & {
-  /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional. */
-  tabs: KapiTabItem<Id>[];
-  /** Id de la pestaña activa (controlado). */
-  value: Id;
+  /** Ref al `<div>` raíz de las pestañas. */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional (mismo nombre que en `KapiSegmented`/`KapiFilterChips`). */
+  items?: KapiTabItem<Id>[] | undefined;
+  /**
+   * Nombre anterior de `items`; si llegan los dos, gana `items`.
+   * @deprecated Usar `items` (mismo formato).
+   */
+  tabs?: KapiTabItem<Id>[] | undefined;
+  /** Id de la pestaña activa; con él, las pestañas son controladas. */
+  value?: Id | undefined;
+  /** Valor inicial sin controlar (sin `value`): las pestañas guardan la elegida. Sin ninguno de los dos arranca en la primera. */
+  defaultValue?: Id | undefined;
   /** Se llama con el `id` de la pestaña elegida (click o flechas). */
-  onChange: (id: Id) => void;
+  onChange?: ((id: Id) => void) | undefined;
   /**
    * Base de ids para vincular cada tab con su `KapiTabPanel` (misma `idBase`). Con ella, cada tab
    * lleva `aria-controls`; sin ella, los tabs igual tienen id estable pero no apuntan a paneles
@@ -50,25 +62,36 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   idBase?: string;
 };
 
+const NO_TABS: never[] = [];
+
 /**
- * Pestañas segmentadas (controladas), con navegación por teclado (activación automática).
+ * Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación automática).
  * Para el vínculo tab ↔ panel del patrón WAI-ARIA, pasar `idBase` y renderizar `KapiTabPanel`.
  */
 export function KapiTabs<Id extends string = string>({
-  tabs,
-  value,
+  items,
+  tabs: legacyTabs,
+  value: valueProp,
+  defaultValue,
   onChange,
   className,
   idBase,
   onKeyDown: onKeyDownProp,
+  ref,
   ...rest
 }: KapiTabsProps<Id>) {
+  const tabs = items ?? legacyTabs ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
   const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const [value, setValue] = useControllableState<Id | undefined>(
+    valueProp,
+    () => defaultValue ?? tabs[0]?.id,
+    onChange as ((id: Id | undefined) => void) | undefined
+  );
 
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
-    active: value,
+    active: value ?? null,
     deps: [tabs],
     findActive: (tablist) => tablist.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')
   });
@@ -84,6 +107,7 @@ export function KapiTabs<Id extends string = string>({
     },
     [containerRef, scrollRef]
   );
+  const tablistRef = useMergedRefs(setTablist, ref);
 
   // La pestaña activa siempre queda a la vista (clic, flechas o `value` externo; sólo al cambiar `value`, para no arrastrar de vuelta un scroll manual en cada render). La primera vez es
   // instantáneo (sin animar al montar); después anima, salvo movimiento reducido.
@@ -96,22 +120,22 @@ export function KapiTabs<Id extends string = string>({
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     onKeyDownProp?.(e);
-    if (e.defaultPrevented) return;
-    const next = nextTabId(
+    if (e.defaultPrevented || value === undefined) return;
+    const next = nextTabId<Id>(
       tabs.map((t) => t.id),
       value,
       e.key
     );
     if (next === undefined) return;
     e.preventDefault();
-    onChange(next);
+    setValue(next);
     refs.current[next]?.focus();
   };
 
   return (
     <div
       {...rest}
-      ref={setTablist}
+      ref={tablistRef}
       className={joinClasses("kapi-tabs", "kapi-fade-x", className)}
       data-edge-start={edges.start ? "" : undefined}
       data-edge-end={edges.end ? "" : undefined}
@@ -134,7 +158,7 @@ export function KapiTabs<Id extends string = string>({
             aria-selected={on}
             tabIndex={on ? 0 : -1}
             className={tabClasses(on)}
-            onClick={() => onChange(t.id)}
+            onClick={() => setValue(t.id)}
           >
             {t.icon}
             {t.label}
@@ -164,6 +188,8 @@ export type KapiTabPanelProps = {
   className?: string;
   /** Contenido del panel. */
   children?: ReactNode;
+  /** Ref al `<div role="tabpanel">`. */
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /**
@@ -177,10 +203,12 @@ export function KapiTabPanel({
   active,
   keepMounted = false,
   className,
-  children
+  children,
+  ref
 }: KapiTabPanelProps) {
   return (
     <div
+      ref={ref}
       id={tabPanelId(idBase, owner)}
       role="tabpanel"
       aria-labelledby={tabId(idBase, owner)}

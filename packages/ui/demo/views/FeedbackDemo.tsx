@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { Copy, Pencil, Share2 } from "lucide-react";
-import { KapiButton } from "@kapiuara/ui";
+import { KapiButton, KapiModal } from "@kapiuara/ui";
 import { KapiSegmented, type KapiSegmentedItem } from "../../src/components/inputs/KapiSegmented";
 // Imports directos hasta que el barrel de feedback exporte estos componentes.
-import { KapiAlert, type KapiAlertVariant } from "../../src/components/feedback/KapiAlert";
+import { KapiAlert, type KapiAlertTone } from "../../src/components/feedback/KapiAlert";
 import { KapiFab, type KapiFabPlacement } from "../../src/components/feedback/KapiFab";
 import { KapiCountdown } from "../../src/components/feedback/KapiCountdown";
 import { KapiSkeleton } from "../../src/components/feedback/KapiSkeleton";
@@ -14,11 +14,11 @@ import type { TourStep } from "../../src/components/feedback/tourLogic";
 import { DemoPage } from "./DemoPage";
 import { DemoCard } from "./DemoCard";
 
-const ALERTS: { variant: KapiAlertVariant; title: string; msg: string }[] = [
-  { variant: "info", title: "Información", msg: "Los cambios se aplican al guardar." },
-  { variant: "success", title: "Listo", msg: "La inscripción se registró correctamente." },
-  { variant: "warning", title: "Atención", msg: "Faltan documentos por presentar." },
-  { variant: "danger", title: "Error", msg: "No se pudo completar la operación." }
+const ALERTS: { tone: KapiAlertTone; title: string; msg: string }[] = [
+  { tone: "info", title: "Información", msg: "Los cambios se aplican al guardar." },
+  { tone: "success", title: "Listo", msg: "La inscripción se registró correctamente." },
+  { tone: "warning", title: "Atención", msg: "Faltan documentos por presentar." },
+  { tone: "danger", title: "Error", msg: "No se pudo completar la operación." }
 ];
 
 type FabMode = "single" | "dial";
@@ -39,6 +39,31 @@ const FAB_MODES: KapiSegmentedItem<FabMode>[] = [
   { id: "dial", label: "Speed-dial" }
 ];
 
+/** Un toast disparado DESDE un modal abierto: tiene que verse encima y su acción, clickearse. */
+const ToastFromModal = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <KapiButton onClick={() => setOpen(true)}>toast desde un modal</KapiButton>
+      <KapiModal open={open} title="Editar trámite" size="sm" onClose={() => setOpen(false)}>
+        <div className="kapi-stack">
+          <span>El aviso aparece arriba del modal y su acción sigue siendo clickeable.</span>
+          <KapiButton
+            variant="success"
+            onClick={() =>
+              kapiToast.success("Guardado", {
+                action: { label: "Deshacer", onClick: () => kapiToast.info("Cambio deshecho") }
+              })
+            }
+          >
+            Guardar
+          </KapiButton>
+        </div>
+      </KapiModal>
+    </>
+  );
+};
+
 /** Toasts (disparadores globales) y alertas inline, cada uno en su card. */
 export const ToastsAlertsDemo = () => (
   <DemoPage title="Toasts y alertas" subtitle="Notificaciones efímeras (toast) y banners inline (alert).">
@@ -48,7 +73,7 @@ export const ToastsAlertsDemo = () => (
         <KapiButton variant="success" onClick={() => kapiToast.success("Guardado")}>
           success
         </KapiButton>
-        <KapiButton variant="danger" onClick={() => kapiToast.error("Algo falló")}>
+        <KapiButton variant="danger" onClick={() => kapiToast.danger("Algo falló")}>
           error
         </KapiButton>
         <KapiButton variant="info" onClick={() => kapiToast.info("Dato útil")}>
@@ -66,11 +91,12 @@ export const ToastsAlertsDemo = () => (
         >
           con acción
         </KapiButton>
+        <ToastFromModal />
       </div>
       <span className="kapi-muted">
         Se disparan desde cualquier lado con <code>kapiToast</code> y se apilan en una esquina. Con{" "}
         <code>{"{ action: { label, onClick } }"}</code> suman un botón que ejecuta la acción y cierra el
-        toast.
+        toast. Con un modal abierto, la pila se muda adentro del modal de arriba y queda encima.
       </span>
     </DemoCard>
 
@@ -78,8 +104,8 @@ export const ToastsAlertsDemo = () => (
       <div className="kapi-stack">
         {ALERTS.map((a) => (
           <KapiAlert
-            key={a.variant}
-            variant={a.variant}
+            key={a.tone}
+            tone={a.tone}
             title={a.title}
             action={<KapiButton size="sm">Ver</KapiButton>}
           >
@@ -136,7 +162,7 @@ export const CountdownDemo = () => {
             tones={{ near: "danger" }}
             nearThresholdMs={5 * 60 * 1000}
             detail="Umbral de 5 minutos con tono personalizado"
-            badgeTone="solid"
+            badgeVariant="solid"
             size="sm"
           />
         </div>

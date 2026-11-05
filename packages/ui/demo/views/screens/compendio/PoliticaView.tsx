@@ -135,7 +135,7 @@ const Panel = ({ política, ctx }: { política: Política; ctx: ScreenCtx }) => 
         <EstadoVigencia vigencia={política.vigencia} />
       </header>
 
-      <KapiAlert variant="info">
+      <KapiAlert tone="info">
         Se enmascararon 2 datos personales en el texto mostrado. El documento original no se modifica.
       </KapiAlert>
 

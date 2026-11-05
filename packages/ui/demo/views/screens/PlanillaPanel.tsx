@@ -19,7 +19,7 @@ export const PlanillaPanel = ({ ctx }: { ctx: ScreenCtx }) => (
       <KapiPanelItem>Versiones</KapiPanelItem>
       <KapiPanelItem
         trailing={
-          <KapiBadge size="sm" variant="success">
+          <KapiBadge size="sm" tone="success">
             2
           </KapiBadge>
         }

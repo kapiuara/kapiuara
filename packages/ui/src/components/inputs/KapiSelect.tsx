@@ -53,6 +53,9 @@ export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
 
 export type KapiSelectSize = "sm" | "md" | "lg";
 
+/** Cara del disparador: `field` (campo de formulario) o `chip` (chip compacto de una fila de filtros). */
+export type KapiSelectVariant = "field" | "chip";
+
 /** Modo simple (default): el valor es un `string` o `null` (vacío). */
 export type KapiSelectSingleProps<V extends string = string> = {
   /** Modo simple (`false` u omitido): un solo valor. */
@@ -100,18 +103,32 @@ export interface KapiSelectBaseProps<T = unknown> {
   reloadKey?: unknown;
   /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
   onCreate?: (text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>;
-  /** Filtrar tipeando. Default `true`. */
+  /** Filtrar tipeando. Default `true` (`false` con `variant="chip"`). */
   searchable?: boolean;
   /** Muestra el botón de limpiar cuando hay valor. */
   clearable?: boolean;
   /** Deshabilita el control. */
   disabled?: boolean;
+  /** Marca el control inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField`. */
+  invalid?: boolean | undefined;
+  /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiField`. */
+  required?: boolean | undefined;
   /** Estado de carga: spinner en el control y `loadingMessage` en el menú. */
   loading?: boolean;
   /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
   placeholder?: string;
-  /** Escala compartida con inputs y botones (misma altura por token). Default `md`. */
+  /** Escala compartida con inputs y botones (misma altura por token). Default `md`. En `chip` no aplica. */
   size?: KapiSelectSize;
+  /**
+   * `chip` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja
+   * que el modo chip de `KapiDatePicker`): ancho del contenido, con `icon` y `label` adentro y sin
+   * búsqueda salvo `searchable` explícito. Reemplaza a `KapiDropdown`. @default "field"
+   */
+  variant?: KapiSelectVariant | undefined;
+  /** Ícono a la izquierda del valor; sólo con `variant="chip"`. */
+  icon?: ReactNode;
+  /** Rótulo del chip ("Estado: Activo"); sólo con `variant="chip"`. También nombra al control si no hay `aria-label` ni `KapiField`. */
+  label?: string | undefined;
   /** Contenido rico de cada opción en el menú (ícono, título, sub-label). */
   renderOption?: (opt: KapiSelectOption<T>) => ReactNode;
   /** Gana sobre `labels.noOptions` ("Sin opciones"). */
@@ -152,17 +169,19 @@ export const selectClasses = ({
   open,
   disabled,
   multi,
+  chip,
   className
 }: {
   size?: KapiSelectSize | undefined;
   open?: boolean | undefined;
   disabled?: boolean | undefined;
   multi?: boolean | undefined;
+  chip?: boolean | undefined;
   className?: string | undefined;
 }): string =>
   [
-    "kapisel",
-    `kapisel--${size}`,
+    // El chip toma la caja del chip de filtro (base en styles/kapi.css) en lugar de la del campo.
+    ...(chip ? ["kapi-filterchip", "kapisel--chip"] : ["kapisel", `kapisel--${size}`]),
     open && "kapisel--open",
     disabled && "kapisel--disabled",
     multi && "kapisel--multi",
@@ -213,9 +232,13 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     value: valueProp,
     defaultValue,
     multiple = false,
-    searchable = true,
+    variant = "field",
+    icon,
+    label,
     clearable = false,
     disabled = false,
+    invalid,
+    required,
     loading = false,
     placeholder: placeholderProp,
     size: sizeProp,
@@ -226,11 +249,14 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     id,
     className,
     style,
-    "aria-label": ariaLabel,
+    "aria-label": ariaLabelProp,
     labels,
     ref,
     onBlur
   } = props;
+  const chip = variant === "chip";
+  // El chip es un disparador de filtro: sin búsqueda salvo que se pida.
+  const searchable = props.searchable ?? !chip;
   // La unión de props garantiza que el valor emitido coincide con el modo (normalizeValue).
   const onChange = props.onChange as ((value: KapiSelectValue) => void) | undefined;
   const tx = useLabels("select", DEFAULT_SELECT_LABELS, labels);
@@ -242,6 +268,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const size = resolveGroupSize(sizeProp, group?.size) ?? "md";
 
   const field = useKapiField();
+  // Sin `aria-label` ni `KapiField`, el rótulo visible del chip nombra al control.
+  const ariaLabel = ariaLabelProp ?? (chip && !field ? label : undefined);
   const autoId = useId();
   const controlId = selectControlId({
     id,
@@ -555,6 +583,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     ...fieldControlProps(field, {
       id: controlId,
       describedBy: valueTextId,
+      invalid,
+      required,
       labelable: searchable,
       ariaLabel
     }),
@@ -576,10 +606,16 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   return (
     <div
       ref={wrapRef}
-      className={selectClasses({ size, open: showMenu, disabled, multi: multiple, className })}
+      className={selectClasses({ size, open: showMenu, disabled, multi: multiple, chip, className })}
       style={style}
       onMouseDown={handleWrapMouseDown}
     >
+      {chip && icon}
+      {chip && label && (
+        <span className="kapisel__chiplabel" aria-hidden="true">
+          {label}:
+        </span>
+      )}
       <div className="kapisel__values">
         {multiple &&
           selected.map((opt) => (
@@ -659,7 +695,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         </button>
       )}
       <span className="kapisel__caret" aria-hidden="true">
-        <ChevronDown size={17} strokeWidth={2.2} />
+        <ChevronDown size={chip ? 14 : 17} strokeWidth={2.2} />
       </span>
 
       {name &&
@@ -674,7 +710,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           root={menuRoot}
           ref={menuRef}
           side={menuPlace?.side === "top" ? "top" : "bottom"}
-          hug={group !== null}
+          hug={group !== null || chip}
           style={menuStyle}
           listboxId={listboxId}
           optionId={optionId}

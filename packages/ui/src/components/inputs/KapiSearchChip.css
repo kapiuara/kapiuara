@@ -1,6 +1,6 @@
 /* KapiSearchChip · el campo de búsqueda de una fila de filtros.
    LA CAJA NO ESTÁ ACÁ y es a propósito: es `.kapi-filterchip`, que vive en `styles/kapi.css` y es la
-   misma del disparador de `KapiDropdown`. De ahí salen fondo, borde, radio, padding, gap, peso y
+   misma del chip de `<KapiSelect variant="chip">` (antes `KapiDropdown`). De ahí salen fondo, borde, radio, padding, gap, peso y
    tamaño de texto, y el alto táctil que le sube `touch.css`. Redeclararla acá la dejaría con dos
    dueños —el defecto que cierra `styles/cssOwnership.test.ts`— y además rompería lo único que este
    componente promete: verse idéntico al chip de al lado. Acá va sólo lo que esa clase no da. */
@@ -21,7 +21,7 @@
     border-color: var(--kapi-primary);
     box-shadow: var(--kapi-ring);
   }
-  /* Apagado: los MISMOS tokens que `.kapi-dropdown > .kapi-filterchip:disabled` (overlays.css) y
+  /* Apagado: los MISMOS tokens que `.kapisel--chip.kapisel--disabled` (KapiSelect.css) y
      que `.kapi-inputbox.is-disabled` (kapi.css). No es un gris nuevo: los dos chips de una misma
      fila de filtros se tienen que apagar igual. Va en una clase de estado porque la caja es un
      `<div>` y `:disabled` sólo existe en el `<input>` de adentro. */
@@ -54,7 +54,7 @@
     background: transparent;
     font: inherit;
     /* La caja es `--kapi-ink-2` (texto de chip); el valor tipeado es contenido y va a tinta plena,
-       igual que el `.kapi-strong` del valor de `KapiDropdown`. */
+       igual que el valor del chip de `KapiSelect`. */
     color: var(--kapi-ink);
     appearance: none;
   }
@@ -62,7 +62,7 @@
     color: var(--kapi-muted-2);
   }
   /* Apagado hereda el gris de la caja: a tinta plena el contraste diría "esto se puede tocar",
-     que es el mismo arreglo que `overlays.css` le hace a `.kapi-dropdown__value`. */
+     que es el mismo arreglo que `KapiSelect.css` le hace al valor del chip apagado. */
   .kapi-searchchip__input:disabled {
     color: inherit;
     cursor: not-allowed;

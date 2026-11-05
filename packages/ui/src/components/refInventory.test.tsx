@@ -1,0 +1,782 @@
+import { createRef, useRef, type ReactElement, type Ref } from "react";
+import { describe, expect, it } from "vitest";
+import * as Library from "../index";
+import { renderKapi } from "../test/renderKapi";
+
+// Inventario de `ref` en runtime (S6): cada componente público del barrel se monta con un
+// `createRef` y `className`/`id` de prueba, y el ref tiene que apuntar al elemento documentado.
+// Regla: el ref llega al mismo elemento que `className` (la raíz plana o la superficie visible de
+// `KapiRootProps`); en los controles de formulario llega al enfocable, que es el que recibe `id`
+// (contrato de campo). Un componente público nuevo que no esté en la tabla pone este test en rojo;
+// que acepte `ref` en sus props lo exige `refInventory.types.test.tsx` (pnpm typecheck).
+
+const {
+  KapiAccessCard,
+  KapiAccordion,
+  KapiAccountMenu,
+  KapiAlert,
+  KapiAnnotation,
+  KapiAutocomplete,
+  KapiAvatar,
+  KapiAvatarGroup,
+  KapiBadge,
+  KapiBarChart,
+  KapiBreadcrumb,
+  KapiBulkBar,
+  KapiButton,
+  KapiCalendar,
+  KapiCanvasForm,
+  KapiCard,
+  KapiCardBody,
+  KapiCardFooter,
+  KapiCardHeader,
+  KapiChatDivider,
+  KapiChatList,
+  KapiChatThread,
+  KapiCheckbox,
+  KapiCheckCard,
+  KapiChecklist,
+  KapiCluster,
+  KapiCollapsiblePanel,
+  KapiCollapsiblePanelStripItem,
+  KapiCommandPalette,
+  KapiComment,
+  KapiCommentComposer,
+  KapiComposer,
+  KapiConfirm,
+  KapiContextMenu,
+  KapiContextPanel,
+  KapiContextSlot,
+  KapiCountdown,
+  KapiCuitInput,
+  KapiCurrencyInput,
+  KapiDataTable,
+  KapiDatePicker,
+  KapiDateRangePicker,
+  KapiDescriptionList,
+  KapiDivider,
+  KapiDniInput,
+  KapiDropdown,
+  KapiEmpty,
+  KapiEventCalendar,
+  KapiFab,
+  KapiFacetedSearch,
+  KapiField,
+  KapiFileItem,
+  KapiFileList,
+  KapiFileUpload,
+  KapiFileViewer,
+  KapiFilterChips,
+  KapiGrid,
+  KapiHeatmap,
+  KapiIconButton,
+  KapiIconTile,
+  KapiInput,
+  KapiInputGroup,
+  KapiLineChart,
+  KapiLoading,
+  KapiMasonry,
+  KapiMenuButton,
+  KapiMessageBubble,
+  KapiModal,
+  KapiNavBadge,
+  KapiNotificationBell,
+  KapiNumberStepper,
+  KapiOffcanvas,
+  KapiOfflineBanner,
+  KapiPageHeader,
+  KapiPagination,
+  KapiPanelDivider,
+  KapiPanelGroup,
+  KapiPanelHint,
+  KapiPanelItem,
+  KapiPanelLabel,
+  KapiPanelList,
+  KapiPhotoView,
+  KapiPopover,
+  KapiProgress,
+  KapiRadio,
+  KapiRail,
+  KapiRating,
+  KapiScrollArea,
+  KapiSearchChip,
+  KapiSegmented,
+  KapiSelect,
+  KapiShapeSheet,
+  KapiShell,
+  KapiSkeleton,
+  KapiSlider,
+  KapiSparkline,
+  KapiSplitModal,
+  KapiStack,
+  KapiStat,
+  KapiSteps,
+  KapiSwitch,
+  KapiTable,
+  KapiTableFilter,
+  KapiTabPanel,
+  KapiTabs,
+  KapiTag,
+  KapiTagInput,
+  KapiTextarea,
+  KapiTimeline,
+  KapiToastContainer,
+  KapiTooltip,
+  KapiTour,
+  KapiTree,
+  KapiTruncate,
+  KapiTypingIndicator,
+  KapiUnsavedBar,
+  KapiWizard
+} = Library;
+
+/** Componentes sin elemento propio (no aceptan `className` ni `ref`); ver el test de tipos. */
+const NO_OWN_ELEMENT = [
+  "KapiLocaleProvider",
+  "KapiDialogHost",
+  "KapiOffcanvasStack",
+  "KapiOverlayPortal",
+  "KapiContextSections"
+];
+
+const C = "refpt";
+const ID = "refpt-id";
+const P = { className: C, id: ID } as const;
+const noop = () => {};
+
+type Entry = {
+  /** Monta el componente con el ref y `P` (className + id de prueba). */
+  render: (ref: Ref<never>) => ReactElement;
+  /** Etiqueta del elemento al que llega el ref. */
+  tag: string;
+  /**
+   * Elemento al que llega: el de `className` (default), el de `id` (enfocable de un control) o, para
+   * los que documentan otro destino en su JSDoc, un selector CSS.
+   */
+  lands?: "className" | "id" | { selector: string };
+};
+
+const AnchoredPopover = ({ popRef }: { popRef: Ref<never> }) => {
+  const anchor = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button ref={anchor} type="button">
+        Abrir
+      </button>
+      <KapiPopover {...P} ref={popRef} open anchorRef={anchor} onClose={noop}>
+        Hola
+      </KapiPopover>
+    </>
+  );
+};
+
+const entries: Record<string, Entry> = {
+  // inputs: el ref llega al enfocable (contrato de campo), que es el que recibe `id`.
+  KapiButton: {
+    render: (r) => (
+      <KapiButton {...P} ref={r}>
+        Ir
+      </KapiButton>
+    ),
+    tag: "BUTTON"
+  },
+  KapiIconButton: { render: (r) => <KapiIconButton {...P} ref={r} aria-label="Más" />, tag: "BUTTON" },
+  KapiInput: { render: (r) => <KapiInput {...P} ref={r} aria-label="A" />, tag: "INPUT", lands: "id" },
+  KapiInputGroup: {
+    render: (r) => (
+      <KapiInputGroup {...P} ref={r} aria-label="Monto">
+        <KapiInput aria-label="Valor" />
+      </KapiInputGroup>
+    ),
+    tag: "DIV"
+  },
+  KapiField: {
+    render: (r) => (
+      <KapiField {...P} ref={r} label="Nombre">
+        <KapiInput />
+      </KapiField>
+    ),
+    tag: "DIV"
+  },
+  KapiCheckbox: { render: (r) => <KapiCheckbox {...P} ref={r} label="Acepto" />, tag: "INPUT", lands: "id" },
+  KapiRadio: { render: (r) => <KapiRadio {...P} ref={r} label="Uno" />, tag: "INPUT", lands: "id" },
+  KapiSwitch: { render: (r) => <KapiSwitch {...P} ref={r} aria-label="Activo" />, tag: "INPUT", lands: "id" },
+  KapiChecklist: {
+    render: (r) => <KapiChecklist {...P} ref={r} items={[{ id: "a", label: "A" }]} aria-label="L" />,
+    tag: "DIV"
+  },
+  KapiCheckCard: {
+    render: (r) => <KapiCheckCard {...P} ref={r} label="T" checked={false} onChange={noop} />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiSelect: {
+    render: (r) => <KapiSelect {...P} ref={r} options={[]} aria-label="S" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiCalendar: { render: (r) => <KapiCalendar {...P} ref={r} />, tag: "DIV" },
+  KapiDatePicker: {
+    render: (r) => <KapiDatePicker {...P} ref={r} aria-label="D" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiDateRangePicker: {
+    render: (r) => <KapiDateRangePicker {...P} ref={r} aria-label="R" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiDniInput: {
+    render: (r) => <KapiDniInput {...P} ref={r} aria-label="DNI" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiCuitInput: {
+    render: (r) => <KapiCuitInput {...P} ref={r} aria-label="CUIT" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiCurrencyInput: {
+    render: (r) => <KapiCurrencyInput {...P} ref={r} aria-label="Monto" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  // La zona enfocable (`role="button"`) es el `<div>` que recibe `id`.
+  KapiFileUpload: { render: (r) => <KapiFileUpload {...P} ref={r} />, tag: "DIV", lands: "id" },
+  KapiSegmented: {
+    render: (r) => (
+      <KapiSegmented
+        {...P}
+        ref={r}
+        aria-label="V"
+        items={[{ id: "a", label: "A" }]}
+        value="a"
+        onChange={noop}
+      />
+    ),
+    tag: "DIV"
+  },
+  KapiTextarea: {
+    render: (r) => <KapiTextarea {...P} ref={r} aria-label="A" />,
+    tag: "TEXTAREA",
+    lands: "id"
+  },
+  KapiSlider: {
+    render: (r) => <KapiSlider {...P} ref={r} aria-label="A" value={1} onChange={noop} />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiNumberStepper: {
+    render: (r) => <KapiNumberStepper {...P} ref={r} aria-label="N" value={1} onChange={noop} />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiTagInput: {
+    render: (r) => <KapiTagInput {...P} ref={r} aria-label="T" value={[]} onChange={noop} />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiRating: { render: (r) => <KapiRating {...P} ref={r} value={2} onChange={noop} />, tag: "DIV" },
+  KapiAutocomplete: {
+    render: (r) => <KapiAutocomplete {...P} ref={r} label="Ciudad" options={[]} value="" onChange={noop} />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiSearchChip: {
+    render: (r) => <KapiSearchChip {...P} ref={r} value="" onChange={noop} placeholder="Buscar" />,
+    tag: "INPUT",
+    lands: "id"
+  },
+  KapiFacetedSearch: {
+    render: (r) => <KapiFacetedSearch {...P} ref={r} facets={[]} chips={[]} onText={noop} />,
+    tag: "DIV"
+  },
+
+  // overlays: el ref llega a la superficie visible (la que recibe `className`).
+  KapiContextMenu: {
+    render: (r) => (
+      <KapiContextMenu {...P} ref={r} open x={10} y={20} items={[{ label: "Copiar" }]} onClose={noop} />
+    ),
+    tag: "DIV"
+  },
+  KapiMenuButton: {
+    render: (r) => <KapiMenuButton {...P} ref={r} label="Acciones" items={[{ label: "Editar" }]} />,
+    tag: "SPAN"
+  },
+  KapiDropdown: {
+    render: (r) => (
+      <KapiDropdown {...P} ref={r} value="Activo" options={["Activo", "Baja"]} onChange={noop} />
+    ),
+    // Envoltorio de KapiSelect (S10): contrato de campo, el ref llega al combobox enfocable.
+    tag: "DIV",
+    lands: "id"
+  },
+  KapiTooltip: {
+    render: (r) => (
+      <KapiTooltip {...P} ref={r} label="Ayuda">
+        <button type="button">?</button>
+      </KapiTooltip>
+    ),
+    tag: "SPAN"
+  },
+  KapiPhotoView: {
+    render: (r) => (
+      <KapiPhotoView {...P} ref={r} content="MG" label="Foto">
+        MG
+      </KapiPhotoView>
+    ),
+    tag: "BUTTON"
+  },
+  KapiShapeSheet: {
+    render: (r) => (
+      <KapiShapeSheet {...P} ref={r} title="Rápido" label="Abrir">
+        Hola
+      </KapiShapeSheet>
+    ),
+    tag: "DIV"
+  },
+  KapiModal: { render: (r) => <KapiModal {...P} ref={r} open title="Modal" onClose={noop} />, tag: "DIV" },
+  KapiSplitModal: {
+    render: (r) => <KapiSplitModal {...P} ref={r} open title="Detalle" onClose={noop} />,
+    tag: "DIV"
+  },
+  KapiConfirm: {
+    render: (r) => <KapiConfirm {...P} ref={r} open title="¿Borrar?" onConfirm={noop} onClose={noop} />,
+    tag: "DIV"
+  },
+  KapiLoading: { render: (r) => <KapiLoading {...P} ref={r} open />, tag: "DIV" },
+  KapiOffcanvas: {
+    render: (r) => <KapiOffcanvas {...P} ref={r} open title="Panel" onClose={noop} />,
+    tag: "DIALOG"
+  },
+  KapiCanvasForm: {
+    render: (r) => (
+      <KapiCanvasForm {...P} ref={r} open title="Editar" onClose={noop} onSubmit={noop}>
+        x
+      </KapiCanvasForm>
+    ),
+    tag: "DIALOG"
+  },
+  KapiCommandPalette: {
+    render: (r) => <KapiCommandPalette {...P} ref={r} open onClose={noop} groups={[]} />,
+    tag: "DIALOG"
+  },
+  KapiPopover: { render: (r) => <AnchoredPopover popRef={r} />, tag: "DIV" },
+
+  // data
+  KapiEventCalendar: { render: (r) => <KapiEventCalendar {...P} ref={r} events={[]} />, tag: "DIV" },
+  KapiHeatmap: {
+    render: (r) => <KapiHeatmap {...P} ref={r} rows={["a"]} columns={["x"]} values={[[1]]} />,
+    tag: "DIV"
+  },
+  KapiSparkline: { render: (r) => <KapiSparkline {...P} ref={r} values={[1, 2]} />, tag: "SPAN" },
+  KapiLineChart: {
+    render: (r) => (
+      <KapiLineChart {...P} ref={r} categories={["a"]} series={[{ id: "s", label: "S", values: [1] }]} />
+    ),
+    tag: "DIV"
+  },
+  KapiBarChart: {
+    render: (r) => (
+      <KapiBarChart {...P} ref={r} categories={["a"]} series={[{ id: "s", label: "S", values: [1] }]} />
+    ),
+    tag: "DIV"
+  },
+  KapiTable: {
+    render: (r) => (
+      <KapiTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
+    ),
+    tag: "DIV"
+  },
+  KapiDataTable: {
+    render: (r) => (
+      <KapiDataTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
+    ),
+    tag: "DIV"
+  },
+  KapiTableFilter: {
+    render: (r) => (
+      <KapiTableFilter
+        {...P}
+        ref={r}
+        value={{ text: "", column: null }}
+        onChange={noop}
+        columns={[{ key: "a", label: "A" }]}
+      />
+    ),
+    tag: "DIV"
+  },
+  KapiPagination: {
+    render: (r) => <KapiPagination {...P} ref={r} page={1} pageSize={10} total={42} onPageChange={noop} />,
+    tag: "NAV"
+  },
+
+  // display
+  KapiBadge: {
+    render: (r) => (
+      <KapiBadge {...P} ref={r}>
+        3
+      </KapiBadge>
+    ),
+    tag: "SPAN"
+  },
+  KapiAvatar: { render: (r) => <KapiAvatar {...P} ref={r} name="Ana Gómez" />, tag: "SPAN" },
+  KapiStat: { render: (r) => <KapiStat {...P} ref={r} label="Alumnos" value={3} />, tag: "DIV" },
+  KapiTimeline: { render: (r) => <KapiTimeline {...P} ref={r} items={[{ text: "Alta" }]} />, tag: "OL" },
+  KapiDescriptionList: {
+    render: (r) => <KapiDescriptionList {...P} ref={r} items={[{ label: "CUIT", value: "20-1" }]} />,
+    tag: "DL"
+  },
+  KapiTag: {
+    render: (r) => (
+      <KapiTag {...P} ref={r}>
+        Tag
+      </KapiTag>
+    ),
+    tag: "SPAN"
+  },
+  KapiIconTile: { render: (r) => <KapiIconTile {...P} ref={r} icon={null} />, tag: "SPAN" },
+  KapiAvatarGroup: {
+    render: (r) => <KapiAvatarGroup {...P} ref={r} items={[{ name: "Ana" }]} />,
+    tag: "DIV"
+  },
+  KapiAnnotation: {
+    render: (r) => (
+      <KapiAnnotation {...P} ref={r} info="Clave" popover={{ body: "Detalle" }}>
+        CUIT
+      </KapiAnnotation>
+    ),
+    tag: "SPAN"
+  },
+  KapiFileViewer: { render: (r) => <KapiFileViewer {...P} ref={r} src="/a.pdf" />, tag: "DIV" },
+  KapiFileItem: { render: (r) => <KapiFileItem {...P} ref={r} name="a.pdf" />, tag: "LI" },
+  KapiFileList: {
+    render: (r) => (
+      <KapiFileList {...P} ref={r}>
+        <KapiFileItem name="a.pdf" />
+      </KapiFileList>
+    ),
+    tag: "UL"
+  },
+  KapiComment: { render: (r) => <KapiComment {...P} ref={r} author="Ana" body="Hola" />, tag: "ARTICLE" },
+  // Los compositores documentan el ref en el `<textarea>` (el enfocable).
+  KapiCommentComposer: {
+    render: (r) => <KapiCommentComposer {...P} ref={r} onSubmit={noop} />,
+    tag: "TEXTAREA",
+    lands: { selector: "textarea" }
+  },
+  KapiTruncate: { render: (r) => <KapiTruncate {...P} ref={r} text="Corto" />, tag: "SPAN" },
+
+  // chat
+  KapiChatDivider: {
+    render: (r) => (
+      <KapiChatDivider {...P} ref={r}>
+        Hoy
+      </KapiChatDivider>
+    ),
+    tag: "DIV"
+  },
+  KapiChatList: {
+    render: (r) => <KapiChatList {...P} ref={r} items={[{ id: "a", name: "Ana" }]} />,
+    tag: "DIV"
+  },
+  KapiComposer: {
+    render: (r) => <KapiComposer {...P} ref={r} onSubmit={noop} />,
+    tag: "TEXTAREA",
+    lands: { selector: "textarea" }
+  },
+  // Documentado: el ref va al elemento que scrollea.
+  KapiChatThread: {
+    render: (r) => (
+      <KapiChatThread {...P} ref={r}>
+        x
+      </KapiChatThread>
+    ),
+    tag: "DIV",
+    lands: { selector: ".kapi-chatthread__scroll" }
+  },
+  KapiMessageBubble: {
+    render: (r) => (
+      <KapiMessageBubble {...P} ref={r}>
+        Hola
+      </KapiMessageBubble>
+    ),
+    tag: "DIV"
+  },
+  KapiTypingIndicator: { render: (r) => <KapiTypingIndicator {...P} ref={r} names={["Ana"]} />, tag: "DIV" },
+
+  // feedback
+  KapiAlert: { render: (r) => <KapiAlert {...P} ref={r} title="Ojo" />, tag: "DIV" },
+  KapiToastContainer: { render: (r) => <KapiToastContainer {...P} ref={r} />, tag: "DIV" },
+  KapiSkeleton: { render: (r) => <KapiSkeleton {...P} ref={r} />, tag: "SPAN" },
+  KapiFab: { render: (r) => <KapiFab {...P} ref={r} label="Nuevo" />, tag: "DIV" },
+  KapiTour: {
+    render: (r) => (
+      <>
+        <div id="paso">A</div>
+        <KapiTour
+          {...P}
+          ref={r}
+          open
+          onClose={noop}
+          steps={[{ element: "#paso", title: "Uno", description: "Paso" }]}
+        />
+      </>
+    ),
+    tag: "DIV"
+  },
+  KapiProgress: { render: (r) => <KapiProgress {...P} ref={r} value={40} aria-label="Avance" />, tag: "DIV" },
+  KapiEmpty: { render: (r) => <KapiEmpty {...P} ref={r} title="Nada" />, tag: "DIV" },
+  KapiCountdown: { render: (r) => <KapiCountdown {...P} ref={r} to={Date.now() + 60_000} />, tag: "SPAN" },
+  KapiUnsavedBar: {
+    render: (r) => <KapiUnsavedBar {...P} ref={r} count={1} onDiscard={noop} onSave={noop} />,
+    tag: "DIV"
+  },
+  KapiBulkBar: { render: (r) => <KapiBulkBar {...P} ref={r} count={2} onClear={noop} />, tag: "DIV" },
+  KapiOfflineBanner: { render: (r) => <KapiOfflineBanner {...P} ref={r} forceOffline />, tag: "DIV" },
+
+  // navigation
+  KapiWizard: {
+    render: (r) => <KapiWizard {...P} ref={r} steps={[{ title: "Uno", content: "Paso" }]} />,
+    tag: "DIV"
+  },
+  KapiSteps: {
+    render: (r) => <KapiSteps {...P} ref={r} aria-label="C" steps={[{ id: "a", label: "A" }]} />,
+    tag: "OL"
+  },
+  KapiContextPanel: {
+    render: (r) => (
+      <KapiContextPanel
+        {...P}
+        ref={r}
+        title="Panel"
+        sections={[{ id: "s", items: [{ id: "a", label: "Uno" }] }]}
+      />
+    ),
+    tag: "ASIDE"
+  },
+  KapiCollapsiblePanel: {
+    render: (r) => (
+      <KapiCollapsiblePanel {...P} ref={r}>
+        Contenido
+      </KapiCollapsiblePanel>
+    ),
+    tag: "ASIDE"
+  },
+  KapiCollapsiblePanelStripItem: {
+    render: (r) => <KapiCollapsiblePanelStripItem {...P} ref={r} icon={null} label="Filtros" />,
+    tag: "BUTTON"
+  },
+  KapiTabPanel: {
+    render: (r) => (
+      <KapiTabPanel {...P} ref={r} idBase="t" tabId="a" active>
+        Panel
+      </KapiTabPanel>
+    ),
+    tag: "DIV"
+  },
+  KapiTabs: {
+    render: (r) => <KapiTabs {...P} ref={r} items={[{ id: "a", label: "A" }]} value="a" onChange={noop} />,
+    tag: "DIV"
+  },
+  KapiBreadcrumb: {
+    render: (r) => <KapiBreadcrumb {...P} ref={r} items={[{ label: "Inicio" }]} />,
+    tag: "NAV"
+  },
+  KapiAccordion: {
+    render: (r) => <KapiAccordion {...P} ref={r} items={[{ id: "a", title: "A", content: "x" }]} />,
+    tag: "DIV"
+  },
+  KapiTree: {
+    render: (r) => <KapiTree {...P} ref={r} aria-label="Árbol" nodes={[{ id: "a", label: "A" }]} />,
+    tag: "UL"
+  },
+  KapiFilterChips: {
+    render: (r) => (
+      <KapiFilterChips {...P} ref={r} items={[{ id: "a", label: "A" }]} value="a" onChange={noop} />
+    ),
+    tag: "DIV"
+  },
+  KapiNavBadge: { render: (r) => <KapiNavBadge {...P} ref={r} value={3} />, tag: "SPAN" },
+  KapiPanelGroup: {
+    render: (r) => <KapiPanelGroup {...P} ref={r} label="Grupo" items={[{ id: "a", label: "A" }]} />,
+    tag: "DIV"
+  },
+
+  // layout
+  KapiShell: {
+    render: (r) => (
+      <KapiShell {...P} ref={r}>
+        Hola
+      </KapiShell>
+    ),
+    tag: "DIV"
+  },
+  KapiRail: {
+    render: (r) => <KapiRail {...P} ref={r} items={[{ id: "x", label: "Inicio", icon: null }]} />,
+    tag: "NAV"
+  },
+  KapiContextSlot: {
+    render: (r) => (
+      <KapiContextSlot {...P} ref={r} title="Filtros" defaultOpen>
+        x
+      </KapiContextSlot>
+    ),
+    tag: "DIV"
+  },
+  KapiPanelDivider: { render: (r) => <KapiPanelDivider {...P} ref={r} />, tag: "DIV" },
+  KapiPanelHint: {
+    render: (r) => (
+      <KapiPanelHint {...P} ref={r}>
+        Ayuda
+      </KapiPanelHint>
+    ),
+    tag: "DIV"
+  },
+  KapiPanelItem: {
+    render: (r) => (
+      <KapiPanelItem {...P} ref={r}>
+        Ítem
+      </KapiPanelItem>
+    ),
+    tag: "BUTTON"
+  },
+  KapiPanelLabel: {
+    render: (r) => (
+      <KapiPanelLabel {...P} ref={r}>
+        Sección
+      </KapiPanelLabel>
+    ),
+    tag: "DIV"
+  },
+  KapiPanelList: {
+    render: (r) => (
+      <KapiPanelList {...P} ref={r}>
+        <KapiPanelItem>Ítem</KapiPanelItem>
+      </KapiPanelList>
+    ),
+    tag: "DIV"
+  },
+  KapiCard: { render: (r) => <KapiCard {...P} ref={r} />, tag: "DIV" },
+  KapiCardBody: { render: (r) => <KapiCardBody {...P} ref={r} />, tag: "DIV" },
+  KapiCardFooter: { render: (r) => <KapiCardFooter {...P} ref={r} />, tag: "DIV" },
+  KapiCardHeader: { render: (r) => <KapiCardHeader {...P} ref={r} title="T" />, tag: "DIV" },
+  KapiDivider: { render: (r) => <KapiDivider {...P} ref={r} />, tag: "DIV" },
+  KapiAccountMenu: {
+    render: (r) => (
+      <KapiAccountMenu {...P} ref={r} open onClose={noop} user={{ name: "Ana Gómez", email: "a@x" }} />
+    ),
+    tag: "DIV"
+  },
+  // Documentado: el ref va al botón de la campana.
+  KapiNotificationBell: {
+    render: (r) => <KapiNotificationBell {...P} ref={r} items={[]} />,
+    tag: "BUTTON",
+    lands: { selector: "button" }
+  },
+  KapiAccessCard: {
+    render: (r) => <KapiAccessCard {...P} ref={r} icon={null} title="Ir" href="/x" />,
+    tag: "A"
+  },
+  KapiStack: { render: (r) => <KapiStack {...P} ref={r} />, tag: "DIV" },
+  KapiCluster: { render: (r) => <KapiCluster {...P} ref={r} />, tag: "DIV" },
+  KapiGrid: { render: (r) => <KapiGrid {...P} ref={r} />, tag: "DIV" },
+  KapiMasonry: {
+    render: (r) => (
+      <KapiMasonry {...P} ref={r}>
+        x
+      </KapiMasonry>
+    ),
+    tag: "DIV"
+  },
+  KapiPageHeader: { render: (r) => <KapiPageHeader {...P} ref={r} title="Personas" />, tag: "HEADER" },
+  KapiScrollArea: {
+    render: (r) => (
+      <KapiScrollArea {...P} ref={r}>
+        contenido
+      </KapiScrollArea>
+    ),
+    tag: "DIV"
+  }
+};
+
+describe("ref en los componentes públicos (runtime)", () => {
+  it("la tabla cubre todos los componentes públicos del barrel", () => {
+    const publicComponents = Object.entries(Library)
+      .filter(([name, value]) => /^Kapi/.test(name) && typeof value === "function")
+      .map(([name]) => name)
+      .filter((name) => !NO_OWN_ELEMENT.includes(name))
+      .sort();
+    expect(Object.keys(entries).sort()).toEqual(publicComponents);
+  });
+
+  it.each(Object.keys(entries))("%s: el ref llega al elemento documentado", (name) => {
+    const entry = entries[name]!;
+    const ref = createRef<HTMLElement>();
+    renderKapi(entry.render(ref as Ref<never>));
+    const lands = entry.lands ?? "className";
+    const expected =
+      lands === "id"
+        ? document.getElementById(ID)
+        : document.querySelector(lands === "className" ? `.${C}` : lands.selector);
+    expect(ref.current).toBeInstanceOf(HTMLElement);
+    expect(ref.current).toBe(expected);
+    expect(ref.current?.tagName).toBe(entry.tag);
+  });
+});
+
+describe("ref en las ramas alternativas de render", () => {
+  const cases: Array<[string, (ref: Ref<never>) => ReactElement, string]> = [
+    [
+      "KapiContextPanel plegado",
+      (r) => <KapiContextPanel {...P} ref={r} title="Panel" collapsed sections={[]} />,
+      "ASIDE"
+    ],
+    [
+      "KapiAccessCard como botón",
+      (r) => <KapiAccessCard {...P} ref={r} icon={null} title="Ir" onClick={noop} />,
+      "DIV"
+    ],
+    [
+      "KapiAnnotation con tooltip simple",
+      (r) => (
+        <KapiAnnotation {...P} ref={r} info="Clave">
+          CUIT
+        </KapiAnnotation>
+      ),
+      "SPAN"
+    ],
+    [
+      "KapiAnnotation clickeable",
+      (r) => (
+        <KapiAnnotation {...P} ref={r} info="Clave" popover={{ body: "Detalle" }} onClick={noop}>
+          CUIT
+        </KapiAnnotation>
+      ),
+      "BUTTON"
+    ]
+  ];
+
+  it.each(cases)("%s", (_name, render, tag) => {
+    const ref = createRef<HTMLElement>();
+    renderKapi(render(ref as Ref<never>));
+    expect(ref.current).toBe(document.querySelector(`.${C}`));
+    expect(ref.current?.tagName).toBe(tag);
+  });
+
+  it("un callback ref recibe el nodo al montar y null al desmontar (refs combinados)", () => {
+    const calls: Array<HTMLElement | null> = [];
+    const { unmount } = renderKapi(
+      <KapiTabs
+        {...P}
+        ref={(n) => void calls.push(n)}
+        items={[{ id: "a", label: "A" }]}
+        value="a"
+        onChange={noop}
+      />
+    );
+    expect(calls[0]).toBe(document.querySelector(`.${C}`));
+    unmount();
+    expect(calls.at(-1)).toBeNull();
+  });
+});

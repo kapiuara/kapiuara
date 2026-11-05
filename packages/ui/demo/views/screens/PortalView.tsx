@@ -9,7 +9,7 @@ import {
   KapiTable,
   KapiTabs,
   kapiToast,
-  type KapiBadgeVariant,
+  type KapiTone,
   type KapiTableColumn
 } from "@kapiuara/ui";
 import {
@@ -23,7 +23,7 @@ import {
 import type { ScreenCtx } from "./screenCtx";
 import "./portal.css";
 
-const VARIANT: Record<string, KapiBadgeVariant> = {
+const VARIANT: Record<string, KapiTone> = {
   success: "success",
   info: "info",
   warning: "warning",
@@ -85,7 +85,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         width: 190,
         sortable: true,
         render: (t) => (
-          <KapiBadge variant={VARIANT[t.estadoTone] ?? "neutral"} size="sm" dot>
+          <KapiBadge tone={VARIANT[t.estadoTone] ?? "neutral"} size="sm" dot>
             {t.estado}
           </KapiBadge>
         )
@@ -135,7 +135,7 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
           aria-label="Mis trámites"
           value={tab}
           onChange={setTab}
-          tabs={TABS.map((t) => ({
+          items={TABS.map((t) => ({
             id: t.id,
             label: (
               <>

@@ -1,16 +1,24 @@
-import type { CSSProperties, HTMLAttributes } from "react";
-import { KapiAvatar, type KapiAvatarColor, type KapiAvatarSize } from "./KapiAvatar";
+import type { CSSProperties, HTMLAttributes, Ref } from "react";
+import { KapiAvatar, type KapiAvatarColor, type KapiAvatarSize, type KapiAvatarTone } from "./KapiAvatar";
 import { avatarOverlapPx, overflowLabel, splitAvatarGroup } from "./avatarGroupLogic";
 import "./display.css";
 
 export type KapiAvatarGroupItem = {
+  /** Nombre completo: iniciales, color automático y tooltip. */
   name?: string;
+  /** Pisa las iniciales calculadas. */
   initials?: string;
+  /** URL de imagen. */
   src?: string;
+  /** Color por rol (`auto` según el nombre). */
+  tone?: KapiAvatarTone;
+  /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
   color?: KapiAvatarColor;
 };
 
 export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz del grupo. */
+  ref?: Ref<HTMLDivElement> | undefined;
   /** Personas a mostrar, en orden; las que pasan de `max` se resumen en "+N". */
   items: readonly KapiAvatarGroupItem[];
   /** Max avatars before the trailing "+N" tile. Default 4. */
@@ -60,7 +68,7 @@ export function KapiAvatarGroup({
       {overflow > 0 && (
         <KapiAvatar
           className="kapi-avatargroup__item kapi-avatargroup__more"
-          color="neutral"
+          tone="neutral"
           size={size}
           initials={overflowLabel(overflow)}
           title={hiddenNames || undefined}

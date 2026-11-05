@@ -9,7 +9,7 @@ export type KapiCheckControlProps = Omit<
 > & {
   /** Texto al lado del control. Sin `label`, pasa `aria-label`. */
   label?: ReactNode;
-  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`status="err"`). */
+  /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean;
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement>;
