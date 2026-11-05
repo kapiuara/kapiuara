@@ -214,7 +214,7 @@ export const KapiSelectMenu = <T,>({
                   {row.label}
                 </div>
                 <ul role="group" aria-label={row.label} className="kapisel__group-list">
-                  {row.items.map(renderItem)}
+                  {row.items.map((item) => renderItem(item))}
                 </ul>
               </li>
             )
