@@ -1,6 +1,8 @@
 // Layout · shell composable (rail y panel OPCIONALES) y piezas del panel contextual.
 export { KapiShell } from "./KapiShell";
 export type { KapiShellProps } from "./KapiShell";
+export { KapiThemeScript } from "./KapiThemeScript";
+export type { KapiThemeScriptProps } from "./KapiThemeScript";
 export { KapiRail, DEFAULT_RAIL_LABELS } from "./KapiRail";
 export type {
   KapiRailItem,

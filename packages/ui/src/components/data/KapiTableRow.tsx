@@ -12,6 +12,7 @@ import {
   shouldFireRowClick,
   type KapiTableRowAttributes
 } from "./rowClickLogic";
+import { winOf } from "../../hooks/ownerDocument";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
 
@@ -41,6 +42,8 @@ type TableRowProps<T, Id> = {
   selectable: boolean;
   expandable: boolean;
   rowHeight: number | undefined;
+  /** Tabla virtual de alto variable: índice que se mide (`data-vindex` en la fila y su subfila). */
+  virtualIndex?: number | undefined;
   columns: ReadonlyArray<KapiTableColumn<T>>;
   layout: StickyLayout;
   widths: KapiTableColumnWidths;
@@ -74,6 +77,7 @@ function TableRowImpl<T, Id>({
   selectable,
   expandable,
   rowHeight,
+  virtualIndex,
   columns,
   layout,
   widths,
@@ -91,7 +95,8 @@ function TableRowImpl<T, Id>({
   const clickSelect = clickSelectProp && !clickable;
   const onRowClick = clickable
     ? (e: MouseEvent<HTMLTableRowElement>) => {
-        if (shouldFireRowClick(e.target, e.currentTarget, window.getSelection())) handlers.rowClick(r, e);
+        if (shouldFireRowClick(e.target, e.currentTarget, winOf(e.currentTarget)?.getSelection() ?? null))
+          handlers.rowClick(r, e);
       }
     : clickSelect
       ? (e: MouseEvent<HTMLTableRowElement>) => {
@@ -123,9 +128,9 @@ function TableRowImpl<T, Id>({
   });
   return (
     <>
-      <tr {...rowProps}>
+      <tr {...rowProps} data-vindex={virtualIndex}>
         {selectable && (
-          <td className="is-sticky kapi-cbcol" style={{ left: 0 }}>
+          <td className="is-sticky kapi-cbcol" style={{ insetInlineStart: 0 }}>
             <label className="kapi-check kapi-check--block">
               <input
                 type="checkbox"
@@ -150,7 +155,11 @@ function TableRowImpl<T, Id>({
               aria-expanded={open}
               onClick={() => handlers.toggleExpanded(id)}
             >
-              {open ? <ChevronDown size={16} strokeWidth={2} /> : <ChevronRight size={16} strokeWidth={2} />}
+              {open ? (
+                <ChevronDown size={16} strokeWidth={2} />
+              ) : (
+                <ChevronRight className="kapi-flip-rtl" size={16} strokeWidth={2} />
+              )}
             </button>
           </td>
         )}
@@ -174,7 +183,7 @@ function TableRowImpl<T, Id>({
         )}
       </tr>
       {open && renderSubComponent && (
-        <tr className="kapi-subrow">
+        <tr className="kapi-subrow" data-vindex={virtualIndex}>
           <td colSpan={colSpan}>{renderSubComponent(r)}</td>
         </tr>
       )}

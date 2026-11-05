@@ -40,10 +40,11 @@ export type {
   KapiLoadingState,
   KapiLoadingTask
 } from "./dialogStore";
-export { KapiLoading } from "./KapiLoading";
-export type { KapiLoadingProps } from "./KapiLoading";
+export { DEFAULT_LOADING_LABELS, KapiLoading } from "./KapiLoading";
+export type { KapiLoadingLabels, KapiLoadingProps } from "./KapiLoading";
 export { KapiOffcanvas, DEFAULT_OFFCANVAS_LABELS } from "./KapiOffcanvas";
 export type { KapiOffcanvasProps, KapiOffcanvasCompanion, KapiOffcanvasLabels } from "./KapiOffcanvas";
+export type { KapiOffcanvasSide } from "./offcanvasSide";
 export { KapiOffcanvasStack, useKapiOffcanvasPanel, useKapiOffcanvasStack } from "./KapiOffcanvasStack";
 export type {
   KapiOffcanvasPanelApi,

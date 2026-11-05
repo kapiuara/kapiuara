@@ -32,6 +32,7 @@ import type { KapiTone } from "../tone";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { directionOf, physicalSide } from "../../hooks/directionLogic";
 
 /** Ítem de una sección del panel. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiContextPanelItem<Id extends string = string> = {
@@ -371,7 +372,16 @@ export const KapiContextPanel = <Id extends string = string>({
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    setLiveWidth(ctxPanelWidthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, maxWidth));
+    setLiveWidth(
+      ctxPanelWidthFromDrag(
+        physicalSide(side, directionOf(e.currentTarget)),
+        drag.startWidth,
+        drag.startX,
+        e.clientX,
+        minWidth,
+        maxWidth
+      )
+    );
   };
   const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     dragRef.current = null;
@@ -379,7 +389,13 @@ export const KapiContextPanel = <Id extends string = string>({
     setResizing(false);
   };
   const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const next = stepCtxPanelWidth(side, currentWidth(), e.key, minWidth, maxWidth);
+    const next = stepCtxPanelWidth(
+      physicalSide(side, directionOf(e.currentTarget)),
+      currentWidth(),
+      e.key,
+      minWidth,
+      maxWidth
+    );
     if (next === null) return;
     e.preventDefault();
     setLiveWidth(next);
@@ -406,7 +422,7 @@ export const KapiContextPanel = <Id extends string = string>({
           onClick={() => toggle(false)}
           aria-label={expandLabel}
         >
-          <UnfoldIcon size={16} strokeWidth={2} aria-hidden="true" />
+          <UnfoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
         </button>
         {mini && (
           <KapiPanelMiniContext.Provider
@@ -414,7 +430,7 @@ export const KapiContextPanel = <Id extends string = string>({
               mini: true,
               // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
               expand: () => toggle(false),
-              tooltipSide: side === "right" ? "left" : "right"
+              tooltipSide: side === "right" ? "start" : "end"
             }}
           >
             <KapiContextSections {...body} labels={labels} />
@@ -462,7 +478,7 @@ export const KapiContextPanel = <Id extends string = string>({
               onClick={() => toggle(true)}
               aria-label={collapseLabel}
             >
-              <FoldIcon size={16} strokeWidth={2} aria-hidden="true" />
+              <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
             </button>
           )}
         </div>

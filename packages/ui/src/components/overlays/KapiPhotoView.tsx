@@ -18,6 +18,7 @@ import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { computedStyleOf } from "../../hooks/ownerDocument";
 
 /** closed → opening → open → closing → closed */
 export type KapiPhotoViewState = "closed" | "opening" | "open" | "closing";
@@ -169,7 +170,7 @@ export const KapiPhotoView = ({
     setRect(r);
     // Lo que se ve es el contenido del thumbnail (el botón sólo trae un radio de píldora por CSS).
     const visual = el.firstElementChild ?? el;
-    setThumbRadius(parseThumbRadius(getComputedStyle(visual).borderRadius, r));
+    setThumbRadius(parseThumbRadius(computedStyleOf(visual).borderRadius, r));
     setRoot(resolveKapiRoot(el));
     dispatch("open");
   };

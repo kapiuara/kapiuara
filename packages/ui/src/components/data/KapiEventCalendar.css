@@ -67,14 +67,14 @@
     min-height: 92px;
     padding: var(--kapi-space-3);
     border-top: 1px solid var(--kapi-line);
-    border-left: 1px solid var(--kapi-line);
+    border-inline-start: 1px solid var(--kapi-line);
     min-width: 0;
   }
   .kapi-evcal__row:first-of-type .kapi-evcal__day {
     border-top: 0;
   }
   .kapi-evcal__day:first-child {
-    border-left: 0;
+    border-inline-start: 0;
   }
   /* Los días de los meses vecinos se apagan en vez de ocultarse: la grilla de seis semanas
      necesita esas celdas, y vaciarlas deja huecos que se leen como un error de layout. */
@@ -119,7 +119,7 @@
     font: inherit;
     font-size: var(--kapi-fs-3xs);
     font-weight: 700;
-    text-align: left;
+    text-align: start;
     min-width: 0;
   }
   button.kapi-evcal__ev {

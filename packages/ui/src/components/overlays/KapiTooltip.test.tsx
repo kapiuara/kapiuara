@@ -246,4 +246,63 @@ describe("KapiTooltip (DOM)", () => {
       expect(show).toHaveBeenCalledTimes(2);
     });
   });
+
+  const rectAt = (left: number) => () => ({
+    top: 100,
+    bottom: 140,
+    left,
+    right: left + 44,
+    width: 44,
+    height: 40,
+    x: left,
+    y: 100,
+    toJSON: () => ({})
+  });
+
+  it("RTL: sin prefer abre hacia el fin, que es la izquierda", () => {
+    const { container } = renderKapi(
+      <KapiTooltip label="Mi trabajo">
+        <button type="button" aria-label="Mi trabajo" />
+      </KapiTooltip>
+    );
+    container.setAttribute("dir", "rtl");
+    const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+    wrapper.getBoundingClientRect = rectAt(400);
+    fireEvent.mouseEnter(wrapper);
+    expect(wrapper).toHaveAttribute("data-side", "left");
+    expect(wrapper.style.getPropertyValue("--kapi-tip-x")).toBe(`${400 - 10}px`);
+  });
+
+  it("RTL: prefer right (físico) sigue abriendo a la derecha", () => {
+    const { container } = renderKapi(
+      <KapiTooltip label="Mi trabajo" prefer="right">
+        <button type="button" aria-label="Mi trabajo" />
+      </KapiTooltip>
+    );
+    container.setAttribute("dir", "rtl");
+    const wrapper = container.querySelector<HTMLElement>(".kapi-tip")!;
+    wrapper.getBoundingClientRect = rectAt(400);
+    fireEvent.mouseEnter(wrapper);
+    expect(wrapper).toHaveAttribute("data-side", "right");
+  });
+
+  it("LTR sin cambios: prefer start abre a la izquierda y end a la derecha", () => {
+    const { container } = renderKapi(
+      <>
+        <KapiTooltip label="Inicio" prefer="start">
+          <button type="button" aria-label="Inicio" />
+        </KapiTooltip>
+        <KapiTooltip label="Fin" prefer="end">
+          <button type="button" aria-label="Fin" />
+        </KapiTooltip>
+      </>
+    );
+    const [a, b] = container.querySelectorAll<HTMLElement>(".kapi-tip");
+    a!.getBoundingClientRect = rectAt(400);
+    b!.getBoundingClientRect = rectAt(400);
+    fireEvent.mouseEnter(a!);
+    fireEvent.mouseEnter(b!);
+    expect(a).toHaveAttribute("data-side", "left");
+    expect(b).toHaveAttribute("data-side", "right");
+  });
 });

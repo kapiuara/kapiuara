@@ -7,13 +7,13 @@
     font-variant-numeric: tabular-nums;
   }
   .kapi-badge.kapi-navbadge--inline {
-    margin-left: auto;
+    margin-inline-start: auto;
   }
   /* Burbuja sobre la esquina superior derecha del ícono: el ítem que la contiene es `position: relative`. */
   .kapi-badge.kapi-navbadge--corner {
     position: absolute;
     top: 2px;
-    left: calc(50% + 4px);
+    inset-inline-start: calc(50% + 4px);
     min-width: 18px;
     height: 18px;
     padding: 0 5px;
@@ -30,7 +30,7 @@
   }
   .kapi-badge.kapi-navbadge--corner.kapi-navbadge--dot {
     top: 6px;
-    left: calc(50% + 7px);
+    inset-inline-start: calc(50% + 7px);
     width: 10px;
     height: 10px;
   }

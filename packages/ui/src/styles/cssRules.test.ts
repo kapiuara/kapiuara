@@ -32,8 +32,13 @@ const NOT_DRAWN: Record<string, readonly string[]> = {
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
 const BASE_DIR = join(SRC, "styles");
-/** Techo de la base en bytes (kapi.css + shell.css + touch.css). Medido 2026-11-05: 102.139. */
-const BASE_MAX_BYTES = 102_500;
+/**
+ * Techo de la base en bytes (kapi.css + shell.css + touch.css). Medido 2026-11-05: 102.139.
+ * Subido a 104.000 por RTL (T17): las propiedades lógicas (`inset-inline-start` en vez de `left`)
+ * son más largas y el signo de dirección (`--kapi-inline-sign`) y `.kapi-flip-rtl` son de la base.
+ * Medido después: 103.829.
+ */
+const BASE_MAX_BYTES = 104_000;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

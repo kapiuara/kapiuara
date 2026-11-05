@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type RefObject } from "react";
+import { directionOf } from "../../hooks/directionLogic";
 
 /** Lo que devuelve `useTableEdges`. */
 export type TableEdges = {
@@ -46,8 +47,10 @@ export const useTableEdges = (ref: RefObject<HTMLElement | null>, deps: unknown)
      * arriba, así que una tabla que entra justo puede declarar un píxel de desborde que no hay.
      */
     const tope = el.scrollWidth - el.getBoundingClientRect().width;
-    setCortaDerecha(el.scrollLeft < tope - 1);
-    setCortaIzquierda(el.scrollLeft > 1);
+    // Posición lógica: en RTL `scrollLeft` vale 0 al inicio y se vuelve negativo hacia el fin.
+    const pos = directionOf(el) === "rtl" ? -el.scrollLeft : el.scrollLeft;
+    setCortaDerecha(pos < tope - 1);
+    setCortaIzquierda(pos > 1);
   }, []);
 
   /* El desborde horizontal cambia sin que nadie scrollee: al achicar la ventana, al mostrar u

@@ -16,6 +16,8 @@ import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
 import { useControllableState } from "../../hooks/useControllableState";
+import { logicalKeyOf } from "../../hooks/directionLogic";
+import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -80,6 +82,7 @@ export function KapiTabs<Id extends string = string>({
   ref,
   ...rest
 }: KapiTabsProps<Id>) {
+  const formatLocale = useKapiFormatLocale();
   const tabs = items ?? legacyTabs ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
@@ -124,7 +127,7 @@ export function KapiTabs<Id extends string = string>({
     const next = nextTabId<Id>(
       tabs.map((t) => t.id),
       value,
-      e.key
+      logicalKeyOf(e)
     );
     if (next === undefined) return;
     e.preventDefault();
@@ -165,7 +168,7 @@ export function KapiTabs<Id extends string = string>({
             {t.count !== undefined && (
               <>
                 {/* El espacio separa label y número en el nombre accesible («Documentos 3»). */}{" "}
-                <span className="kapi-tabs__count">{formatCount(t.count)}</span>
+                <span className="kapi-tabs__count">{formatCount(t.count, formatLocale)}</span>
               </>
             )}
           </button>

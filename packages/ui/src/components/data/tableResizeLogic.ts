@@ -18,24 +18,29 @@ export type ResizeDrag = {
   startWidth: number;
   min: number;
   width: number;
+  /** En RTL el borde de arrastre queda a la izquierda: mover el puntero a la izquierda agranda. */
+  rtl?: boolean;
 };
 
 export const startResizeDrag = (
   key: string,
   startX: number,
   startWidth: number,
-  min: number
+  min: number,
+  rtl = false
 ): ResizeDrag => ({
   key,
   startX,
   startWidth,
   min,
-  width: clampColumnWidth(startWidth, min)
+  width: clampColumnWidth(startWidth, min),
+  ...(rtl ? { rtl: true } : {})
 });
 
 /** Nuevo borrador para la posición del puntero, o `null` si el ancho no cambió (no hay que pintar). */
 export const moveResizeDrag = (drag: ResizeDrag, clientX: number): ResizeDrag | null => {
-  const width = clampColumnWidth(drag.startWidth + clientX - drag.startX, drag.min);
+  const moved = (clientX - drag.startX) * (drag.rtl ? -1 : 1);
+  const width = clampColumnWidth(drag.startWidth + moved, drag.min);
   return width === drag.width ? null : { ...drag, width };
 };
 

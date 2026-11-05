@@ -21,6 +21,8 @@ export type {
   KapiThemeStateOptions
 } from "./useKapiTheme";
 export { DEFAULT_STORAGE_NAMESPACE, storageKey } from "./storageLogic";
+export { kapiThemeScript } from "./themeScript";
+export type { KapiThemeScriptOptions } from "./themeScript";
 export { clampMenuPosition } from "./rightClick";
 
 export { useUnsavedGuard, unsavedGuardHandler, DEFAULT_UNSAVED_GUARD_LABELS } from "./useUnsavedGuard";
@@ -35,6 +37,8 @@ export type {
   UnsavedGuardOptions as KapiUnsavedGuardOptions
 } from "./useUnsavedGuard";
 export { KAPI_ROOT_SELECTOR, resolveKapiRoot, useKapiRoot } from "./kapiRoot";
+export { KapiPortalRootProvider } from "./portalRoot";
+export type { KapiPortalRootProviderProps } from "./portalRoot";
 export { REDUCED_MOTION_QUERY, prefersReducedMotion } from "./reducedMotion";
 
 export { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY, matchesQuery, useMediaQuery } from "./useMediaQuery";
@@ -144,3 +148,6 @@ export { deriveTheme } from "./themeDeriveLogic";
 export type { KapiCustomTheme, KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
 export { checkThemeContrast } from "./themeContrastLogic";
 export type { KapiThemeContrastFailure, KapiThemeContrastOptions } from "./themeContrastLogic";
+
+export { directionOf, logicalArrowKey } from "./directionLogic";
+export type { KapiDir } from "./directionLogic";

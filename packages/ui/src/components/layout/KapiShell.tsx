@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import { KapiThemeContext, themeRootStyle, useKapiThemeState } from "../../hooks/useKapiTheme";
+import { useKapiDir } from "../locale/KapiLocaleProvider";
 import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { joinClasses } from "../rootProps";
@@ -86,6 +87,8 @@ export const KapiShell = ({
   ...rest
 }: KapiShellProps) => {
   const themeState = useKapiThemeState({ namespace: storageNamespace });
+  // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
+  const providerDir = useKapiDir();
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
   const rootStyle = useMemo(() => themeRootStyle(themeState, brandTheme), [themeState, brandTheme]);
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -113,11 +116,16 @@ export const KapiShell = ({
     <KapiThemeContext.Provider value={themeState}>
       <KapiReopenContext.Provider value={reopenBus}>
         <div
+          {...(providerDir ? { dir: providerDir } : {})}
           {...rest}
           className={joinClasses("kapi", className)}
           data-theme={themeState.theme}
           data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
           style={{ ...style, ...rootStyle }}
+          /* Con SSR, `kapiThemeScript()` pone `data-theme`/`data-motion` guardados ANTES de hidratar
+             (sin flash): difieren del HTML del servidor a propósito. Sólo calla los atributos de esta
+             raíz; el tema del cliente los vuelve a escribir apenas hidrata. */
+          suppressHydrationWarning
         >
           {rail}
           {panel}
@@ -140,9 +148,9 @@ export const KapiShell = ({
                 aria-label={reopenInfo.label}
               >
                 {reopenInfo.side === "right" ? (
-                  <ChevronsLeft size={16} strokeWidth={2} aria-hidden="true" />
+                  <ChevronsLeft className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
                 ) : (
-                  <ChevronsRight size={16} strokeWidth={2} aria-hidden="true" />
+                  <ChevronsRight className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
                 )}
               </button>
             )}

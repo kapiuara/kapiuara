@@ -1,14 +1,16 @@
 import { KAPI_ROOT_SELECTOR } from "./kapiRoot";
+import { docOf, winOf } from "./ownerDocument";
 
 /** Media query del SO para movimiento reducido. */
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 type MatchMediaLike = (query: string) => { matches: boolean };
 
-const defaultMatchMedia = (): MatchMediaLike | null =>
-  typeof window !== "undefined" && typeof window.matchMedia === "function"
-    ? (q) => window.matchMedia(q)
-    : null;
+/** `matchMedia` de la ventana de `from` (la del iframe, si vive en uno); sin `from`, la global. */
+const matchMediaOf = (from?: Element | null): MatchMediaLike | null => {
+  const view = winOf(from);
+  return view && typeof view.matchMedia === "function" ? (q) => view.matchMedia(q) : null;
+};
 
 /**
  * ¿Hay que reducir el movimiento? Única fuente de verdad en JS, espejo del gate de `kapi.css`:
@@ -18,10 +20,11 @@ const defaultMatchMedia = (): MatchMediaLike | null =>
  */
 export const prefersReducedMotion = (
   from?: Element | null,
-  matchMedia: MatchMediaLike | null = defaultMatchMedia()
+  matchMedia: MatchMediaLike | null = matchMediaOf(from)
 ): boolean => {
   if (matchMedia?.(REDUCED_MOTION_QUERY).matches) return true;
-  if (typeof document === "undefined") return false;
-  const root = from ? from.closest(KAPI_ROOT_SELECTOR) : document.querySelector(KAPI_ROOT_SELECTOR);
+  const doc = docOf(from);
+  if (!doc) return false;
+  const root = from ? from.closest(KAPI_ROOT_SELECTOR) : doc.querySelector(KAPI_ROOT_SELECTOR);
   return root?.getAttribute("data-motion") === "reduced";
 };

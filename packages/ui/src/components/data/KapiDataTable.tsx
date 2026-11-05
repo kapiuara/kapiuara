@@ -19,6 +19,7 @@ import {
   ariaSortOf,
   bodyCell,
   cellClass,
+  columnAlign,
   columnBoxStyle,
   headerContent,
   skeletonBar,
@@ -45,6 +46,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiTableColumn, KapiTableKeyField, KapiTableRowHooks } from "./tableTypes";
 import { isRowActivationKey, mergeRowProps, shouldFireRowClick } from "./rowClickLogic";
 import "./KapiTable.css";
+import { winOf } from "../../hooks/ownerDocument";
 
 export type KapiDataTableProps<
   T,
@@ -186,7 +188,8 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
           className: "is-clickable",
           tabIndex: 0,
           onClick: (e: MouseEvent<HTMLTableRowElement>) => {
-            if (shouldFireRowClick(e.target, e.currentTarget, window.getSelection())) onRowClick(r, e);
+            if (shouldFireRowClick(e.target, e.currentTarget, winOf(e.currentTarget)?.getSelection() ?? null))
+              onRowClick(r, e);
           },
           onKeyDown: (e: KeyboardEvent<HTMLTableRowElement>) => {
             const key = { key: e.key, target: e.target, currentTarget: e.currentTarget };
@@ -211,7 +214,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
       ))}
       {hasActions && (
         <td className={actColClass(layout)}>
-          <KapiSkeleton width={28} height={14} radius={6} style={{ marginLeft: "auto" }} />
+          <KapiSkeleton width={28} height={14} radius={6} style={{ marginInlineStart: "auto" }} />
         </td>
       )}
     </tr>
@@ -256,7 +259,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
                   style={{
                     ...stickyInset(i, layout),
                     ...columnBoxStyle(c, "th", NO_WIDTHS),
-                    textAlign: c.align
+                    textAlign: columnAlign(c.align)
                   }}
                 >
                   {headerContent(c, activeSort, changeSort, text)}

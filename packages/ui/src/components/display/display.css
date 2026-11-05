@@ -262,7 +262,7 @@
     border-top: none;
   }
   .kapi-dl--inline .kapi-dl__value {
-    text-align: right;
+    text-align: end;
   }
 
   /* ---------- KapiTag ---------- */
@@ -285,10 +285,10 @@
     font-size: var(--kapi-fs-caption);
   }
   .kapi-tag--removable {
-    padding-right: 5px;
+    padding-inline-end: 5px;
   }
   .kapi-tag--sm.kapi-tag--removable {
-    padding-right: var(--kapi-space-2);
+    padding-inline-end: var(--kapi-space-2);
   }
   .kapi-tag__icon {
     display: inline-flex;
@@ -430,6 +430,6 @@
     box-shadow: 0 0 0 2px var(--kapi-card);
   }
   .kapi-avatargroup__item:not(:first-child) {
-    margin-left: calc(var(--kapi-avatargroup-overlap, var(--kapi-space-4)) * -1);
+    margin-inline-start: calc(var(--kapi-avatargroup-overlap, var(--kapi-space-4)) * -1);
   }
 }

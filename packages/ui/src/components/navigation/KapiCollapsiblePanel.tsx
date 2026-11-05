@@ -68,9 +68,12 @@ export type KapiCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "child
 
 const toCssSize = (v: number | string): string => (typeof v === "number" ? `${v}px` : v);
 
-/** Lado del tooltip: siempre hacia el interior del layout. */
+/**
+ * Lado del tooltip: siempre hacia el interior del layout. Lógico, porque el panel también lo es (en RTL
+ * el panel `left` se dibuja a la derecha y su tooltip abre hacia la izquierda).
+ */
 export const tooltipSideFor = (side: KapiCollapsiblePanelSide): KapiTooltipSide =>
-  side === "right" ? "left" : "right";
+  side === "right" ? "start" : "end";
 
 /** Panel lateral plegable con tira (expandido ~320 / tira ~58). Genérico: el contenido es tuyo. */
 export const KapiCollapsiblePanel = ({
@@ -156,7 +159,7 @@ export const KapiCollapsiblePanel = ({
               onClick={toggle}
               aria-label={collapseLabel}
             >
-              <FoldIcon size={15} strokeWidth={2} />
+              <FoldIcon className="kapi-flip-rtl" size={15} strokeWidth={2} />
             </button>
           </div>
           <div className="kapi-cpanel__body">{children}</div>

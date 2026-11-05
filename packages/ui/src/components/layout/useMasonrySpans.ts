@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from "react";
 import { masonrySpan } from "./masonryLogic";
+import { computedStyleOf } from "../../hooks/ownerDocument";
 
 type Options = {
   /** Alto (px) de una fila de la grilla: el grano del empaque. */
@@ -50,7 +51,7 @@ export const useMasonrySpans = ({ rowUnit, watch }: Options): Result => {
     const entries = [...items.current.entries()];
     const first = entries[0]?.[1];
     // Todos los ítems llevan el mismo margin-bottom: se lee una vez en vez de una por ítem.
-    const gap = first ? Number.parseFloat(getComputedStyle(first).marginBottom) : Number.NaN;
+    const gap = first ? Number.parseFloat(computedStyleOf(first).marginBottom) : Number.NaN;
     const spans: number[] = [];
     let measured = false;
     for (const [index, element] of entries) {

@@ -15,6 +15,7 @@ type Lib = typeof Library;
  */
 export type KapiNoOwnElementComponent =
   | "KapiLocaleProvider"
+  | "KapiPortalRootProvider"
   | "KapiDialogHost"
   | "KapiOffcanvasStack"
   | "KapiOverlayPortal"

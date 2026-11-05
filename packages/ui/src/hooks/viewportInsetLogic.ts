@@ -1,3 +1,5 @@
+import { computedStyleOf, docOf, winOf } from "./ownerDocument";
+
 /**
  * Borde inferior ocupado del viewport: en el celular el rail del shell pasa a ser una barra al pie y
  * todo lo que se posiciona contra la ventana (menús, popovers, el FAB) tiene que quedar por encima.
@@ -35,12 +37,22 @@ export const insetViewport = (viewport: Size, insetBottom: number): Size => ({
   height: Math.max(0, viewport.height - insetBottom)
 });
 
-/** Alto ocupado al pie ahora mismo (0 fuera del navegador o sin barra). */
-export const viewportInsetBottom = (): number =>
-  typeof document === "undefined"
-    ? 0
-    : parseInset(getComputedStyle(document.documentElement).getPropertyValue(VIEWPORT_INSET_BOTTOM_VAR));
+/**
+ * Alto ocupado al pie ahora mismo, en el documento de `node` (el global sin `node`). 0 fuera del
+ * navegador o sin barra.
+ */
+export const viewportInsetBottom = (node?: Node | null): number => {
+  const doc = docOf(node);
+  return doc
+    ? parseInset(computedStyleOf(doc.documentElement).getPropertyValue(VIEWPORT_INSET_BOTTOM_VAR))
+    : 0;
+};
 
-/** Tamaño útil de la ventana para posicionar: `innerWidth` × (`innerHeight` − borde inferior). */
-export const placementViewport = (): Size =>
-  insetViewport({ width: window.innerWidth, height: window.innerHeight }, viewportInsetBottom());
+/**
+ * Tamaño útil de la ventana para posicionar: `innerWidth` × (`innerHeight` − borde inferior). La
+ * ventana es la del documento de `node` (la de su iframe); sin `node`, la global.
+ */
+export const placementViewport = (node?: Node | null): Size => {
+  const view = winOf(node) ?? window;
+  return insetViewport({ width: view.innerWidth, height: view.innerHeight }, viewportInsetBottom(node));
+};

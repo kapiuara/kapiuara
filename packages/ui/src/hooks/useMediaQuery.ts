@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useMemo, useSyncExternalStore } from "react";
 
 /** Breakpoint móvil del shell (mantener sincronizado con shell.css). */
 export const SHELL_MOBILE_QUERY = "(max-width: 768px)";
@@ -17,18 +17,31 @@ export const matchesQuery = (query: string): boolean =>
   typeof window.matchMedia === "function" &&
   window.matchMedia(query).matches;
 
-/** true mientras el viewport cumple la media query. */
+/* Sin ventana no hay viewport: el servidor (y la hidratación) dibujan como si nada matcheara. */
+const serverMatches = () => false;
+
+/**
+ * true mientras el viewport cumple la media query. En el servidor y en la pasada de hidratación vale
+ * `false` (el HTML del servidor no conoce el viewport); el valor real llega en el render siguiente.
+ * En una app sólo de cliente se lee ya en el primer render.
+ */
 export const useMediaQuery = (query: string): boolean => {
-  const [matches, setMatches] = useState(() => matchesQuery(query));
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") return undefined;
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-
-  return matches;
+  // Una lista por query: el snapshot y la suscripción miran la misma.
+  const list = useMemo(
+    () =>
+      typeof window !== "undefined" && typeof window.matchMedia === "function"
+        ? window.matchMedia(query)
+        : null,
+    [query]
+  );
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!list) return () => {};
+      list.addEventListener("change", onChange);
+      return () => list.removeEventListener("change", onChange);
+    },
+    [list]
+  );
+  const getSnapshot = useCallback(() => list?.matches ?? false, [list]);
+  return useSyncExternalStore(subscribe, getSnapshot, serverMatches);
 };

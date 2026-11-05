@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { activeElementOf } from "../../hooks/ownerDocument";
 
 /**
  * Foco de los date pickers (patrón WAI-ARIA date picker dialog):
@@ -32,7 +33,7 @@ export const useCalendarFocus = (setOpen: (open: boolean) => void) => {
     suppressOpen.current = true;
     input.focus();
     // Si el campo ya tenía el foco no hubo `focus`: no dejar la supresión colgada.
-    if (document.activeElement !== input) suppressOpen.current = false;
+    if (activeElementOf(input) !== input) suppressOpen.current = false;
     queueMicrotask(() => {
       suppressOpen.current = false;
     });

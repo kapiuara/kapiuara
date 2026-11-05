@@ -27,13 +27,27 @@ export type KapiUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   labels?: KapiLabelsOverride<KapiUnsavedBarLabels> | undefined;
 };
 
-export type KapiUnsavedBarLabels = { region: string; saving: string; discard: string; save: string };
+export type KapiUnsavedBarLabels = {
+  region: string;
+  saving: string;
+  discard: string;
+  save: string;
+  /** Conteo sin número. Lo pisa `countLabel`. */
+  changes: string;
+  /** Conteo con un cambio; `{n}` = cantidad. */
+  changesOne: string;
+  /** Conteo con 0 o varios cambios; `{n}` = cantidad. */
+  changesMany: string;
+};
 
 export const DEFAULT_UNSAVED_BAR_LABELS: KapiUnsavedBarLabels = {
   region: "Cambios sin guardar",
   saving: "Guardando…",
   discard: "Descartar",
-  save: "Guardar"
+  save: "Guardar",
+  changes: "Cambios sin guardar",
+  changesOne: "{n} cambio sin guardar",
+  changesMany: "{n} cambios sin guardar"
 };
 
 /**
@@ -49,7 +63,7 @@ export const KapiUnsavedBar = ({
   discardLabel,
   saveLabel,
   className,
-  countLabel = unsavedCountLabel,
+  countLabel,
   labels,
   ...rest
 }: KapiUnsavedBarProps) => {
@@ -63,7 +77,7 @@ export const KapiUnsavedBar = ({
     >
       <span className="kapi-unsaved-bar__label" role="status">
         <span className="kapi-unsaved-bar__dot" aria-hidden="true" />
-        {countLabel(count)}
+        {countLabel ? countLabel(count) : unsavedCountLabel(count, tx)}
       </span>
       <div className="kapi-unsaved-bar__actions">
         <KapiButton size="sm" variant="ghost" onClick={onDiscard} disabled={saving}>

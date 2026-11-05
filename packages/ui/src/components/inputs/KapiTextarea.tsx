@@ -13,6 +13,7 @@ import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
 import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
+import { computedStyleOf } from "../../hooks/ownerDocument";
 
 export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement> & {
   /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
@@ -90,7 +91,7 @@ export const KapiTextarea = ({
   const resize = useCallback(() => {
     const el = innerRef.current;
     if (!el || !autosize) return;
-    const cs = getComputedStyle(el);
+    const cs = computedStyleOf(el);
     const px = (v: string) => parseFloat(v) || 0;
     const lineHeight = px(cs.lineHeight) || px(cs.fontSize) * 1.5;
     const borders = px(cs.borderTopWidth) + px(cs.borderBottomWidth);

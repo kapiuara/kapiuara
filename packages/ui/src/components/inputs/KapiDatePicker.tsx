@@ -1,5 +1,7 @@
+import type { KapiWeekday } from "../locale/localeLogic";
 import {
   useId,
+  useMemo,
   useRef,
   useState,
   type CSSProperties,
@@ -10,6 +12,7 @@ import {
 import { Calendar, ChevronLeft, ChevronRight, Clock } from "lucide-react";
 import {
   chipFieldSize,
+  datePatternFor,
   formatValue,
   formDateValue,
   hasCalendar,
@@ -34,6 +37,7 @@ import { useCalendarFocus } from "./useCalendarFocus";
 import { useDatePopSide } from "./useDatePopSide";
 import "./KapiDatePicker.css";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { activeHTMLElementOf } from "../../hooks/ownerDocument";
 
 export type { KapiDatePickerMode };
 
@@ -49,7 +53,10 @@ export type KapiDatePickerProps = {
   defaultValue?: Date | null | undefined;
   /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
   onChange?: (value: Date | null) => void;
-  /** Texto de ejemplo del campo; por defecto depende de `mode` (`dd/mm/aaaa`, `hh:mm`…). */
+  /**
+   * Texto de ejemplo del campo; por defecto depende de `mode` y del locale del provider (`dd/mm/aaaa`,
+   * `mm/dd/yyyy` en `en-US`, `hh:mm`…).
+   */
   placeholder?: string;
   /** Ícono (lucide-react) a la izquierda del chip; con `icon` o `label` el campo se dibuja como chip de filtro. */
   icon?: ReactNode;
@@ -82,13 +89,16 @@ export type KapiDatePickerProps = {
   ref?: Ref<HTMLInputElement>;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
   onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  /**
+   * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
+   * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
+   */
+  weekStartsOn?: KapiWeekday | undefined;
 };
 
-const DEFAULT_PLACEHOLDER: Record<KapiDatePickerMode, string> = {
-  date: "dd/mm/aaaa",
-  time: "hh:mm",
-  datetime: "dd/mm/aaaa hh:mm"
-};
+/** Placeholder por modo: el molde de la fecha del locale (`dd/mm/aaaa`), la hora o las dos. */
+const placeholderFor = (mode: KapiDatePickerMode, date: string): string =>
+  mode === "time" ? "hh:mm" : mode === "datetime" ? `${date} hh:mm` : date;
 
 const HOURS = Array.from({ length: 24 }, (_, h) => h);
 
@@ -121,11 +131,14 @@ export const KapiDatePicker = ({
   invalid,
   required,
   ref,
-  onBlur: onBlurProp
+  onBlur: onBlurProp,
+  weekStartsOn
 }: KapiDatePickerProps) => {
   // Meses y días del locale del provider (`Intl`); el resto del copy, de los defaults/labels.
   const locale = useKapiLocale();
   const tx = useLabels("calendar", localizedCalendarLabels(locale), labels);
+  // Orden y separador de la fecha escrita, del mismo locale (`dd/mm/aaaa` sin él o en castellano).
+  const pattern = useMemo(() => datePatternFor(locale), [locale]);
   const field = useKapiField();
   const showCal = hasCalendar(mode);
   const showTime = hasTime(mode);
@@ -133,14 +146,14 @@ export const KapiDatePicker = ({
   // El chip lo arma cualquiera de las dos props: el lugar del ícono y del rótulo es ADENTRO del
   // chip, igual que en KapiDropdown, así que no hay una variante "ícono sin chip".
   const chip = Boolean(icon) || Boolean(label);
-  const hint = placeholder ?? DEFAULT_PLACEHOLDER[mode];
+  const hint = placeholder ?? placeholderFor(mode, pattern.placeholder);
   const autoId = useId();
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
 
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
   const [sel, setSel] = useControllableState<Date | null>(value, defaultValue ?? null, onChange);
-  const [text, setText] = useState(() => formatValue(sel, mode));
+  const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
   const fieldRef = useRef<HTMLDivElement>(null);
@@ -151,18 +164,20 @@ export const KapiDatePicker = ({
   const valueKey = sel ? sel.getTime() : null;
   const [syncedKey, setSyncedKey] = useState(valueKey);
   const [syncedMode, setSyncedMode] = useState(mode);
-  if (syncedKey !== valueKey || syncedMode !== mode) {
+  const [syncedPattern, setSyncedPattern] = useState(pattern);
+  if (syncedKey !== valueKey || syncedMode !== mode || syncedPattern !== pattern) {
     setSyncedKey(valueKey);
     setSyncedMode(mode);
-    setText(formatValue(sel, mode));
+    setSyncedPattern(pattern);
+    setText(formatValue(sel, mode, pattern));
     if (sel) setView(sel);
   }
 
   // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
   // (desmontarlo no dispara blur y `onBlur` nunca llegaría). Con el foco en el campo no se toca.
   useOutsidePress(true, [rootRef], () => {
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && popRef.current?.contains(active)) active.blur();
+    const active = activeHTMLElementOf(rootRef.current);
+    if (active && popRef.current?.contains(active)) active.blur();
     setOpen(false);
   });
 
@@ -170,7 +185,7 @@ export const KapiDatePicker = ({
   // arriba pone el nuevo en el próximo render.
   const commit = (d: Date | null) => {
     setSel(d);
-    setText(formatValue(controlled ? sel : d, mode));
+    setText(formatValue(controlled ? sel : d, mode, pattern));
   };
 
   const onBlur = () => {
@@ -178,11 +193,11 @@ export const KapiDatePicker = ({
       if (sel) commit(null);
       return;
     }
-    const d = parseText(text, mode, sel);
+    const d = parseText(text, mode, sel, new Date(), pattern);
     if (d === undefined) {
-      setText(formatValue(sel, mode));
+      setText(formatValue(sel, mode, pattern));
     } else {
-      if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode));
+      if (d && sel && d.getTime() === sel.getTime()) setText(formatValue(d, mode, pattern));
       else commit(d);
       if (d) setView(d);
     }
@@ -238,7 +253,7 @@ export const KapiDatePicker = ({
           aria-label={ariaLabel}
           autoComplete="off"
           inputMode="numeric"
-          onChange={(e) => setText(maskInput(e.target.value, mode))}
+          onChange={(e) => setText(maskInput(e.target.value, mode, pattern))}
           onFocus={openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
@@ -281,7 +296,7 @@ export const KapiDatePicker = ({
                   aria-label={tx.prevMonth}
                   onClick={() => shiftMonth(-1)}
                 >
-                  <ChevronLeft size={15} strokeWidth={2.2} />
+                  <ChevronLeft className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
                 </button>
                 <span className="kapi-dp__title">{monthTitle(view, tx.months)}</span>
                 <button
@@ -290,10 +305,11 @@ export const KapiDatePicker = ({
                   aria-label={tx.nextMonth}
                   onClick={() => shiftMonth(1)}
                 >
-                  <ChevronRight size={15} strokeWidth={2.2} />
+                  <ChevronRight className="kapi-flip-rtl" size={15} strokeWidth={2.2} />
                 </button>
               </div>
               <KapiCalendarGrid
+                weekStartsOn={weekStartsOn}
                 view={view}
                 onViewChange={setView}
                 labels={tx}

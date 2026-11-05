@@ -44,7 +44,7 @@
    (`inset: 0`, `margin: auto`, borde, padding, fondo Canvas, `overflow: auto`, `fit-content`).
    Va antes del bloque móvil para que su `left` siga ganando. */
 .kapi-toasts {
-  left: auto;
+  inset-inline-start: auto;
   bottom: auto;
   width: auto;
   height: auto;
@@ -57,8 +57,8 @@
 }
 @media (max-width: 480px) {
   .kapi-toasts {
-    left: 12px;
-    right: 12px;
+    inset-inline-start: 12px;
+    inset-inline-end: 12px;
     top: 12px;
     max-width: none;
   }

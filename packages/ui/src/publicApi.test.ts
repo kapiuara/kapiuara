@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (123)
+  // Componentes, contextos y constantes con prefijo Kapi (125)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -89,6 +89,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiLineChart",
   "KapiLoading",
   "KapiLocaleProvider",
+  "KapiPortalRootProvider",
   "KapiMasonry",
   "KapiMenuButton",
   "KapiMessageBubble",
@@ -136,6 +137,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiTagInput",
   "KapiTextarea",
   "KapiThemeContext",
+  "KapiThemeScript",
   "KapiTimeline",
   "KapiToastContainer",
   "KapiTooltip",
@@ -146,7 +148,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiUnsavedBar",
   "KapiWizard",
 
-  // Hooks (29)
+  // Hooks (32)
   "useDragScroll",
   "useGlobalRightClick",
   "useGrowOrigin",
@@ -176,8 +178,11 @@ const PUBLIC_RUNTIME_API = [
   "useSlidingIndicator",
   "useUnsavedGuard",
   "useWheelZoom",
+  "useKapiDir",
+  "useKapiFormatLocale",
+  "useKapiWeekStart",
 
-  // Textos y valores por defecto (62)
+  // Textos y valores por defecto (67)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "DEFAULT_AUTOCOMPLETE_LABELS",
   "DEFAULT_BREADCRUMB_LABELS",
@@ -195,6 +200,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_COUNTDOWN_LABELS",
   "DEFAULT_COUNTDOWN_LOCALE",
   "DEFAULT_CUIT_INPUT_LABELS",
+  "DEFAULT_DATE_PATTERN",
   "DEFAULT_DATE_RANGE_LABELS",
   "DEFAULT_DIALOG_LABELS",
   "DEFAULT_FAB_LABELS",
@@ -240,6 +246,10 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_UNSAVED_BAR_LABELS",
   "DEFAULT_UNSAVED_GUARD_LABELS",
   "DEFAULT_WIZARD_LABELS",
+  "DEFAULT_AVATAR_GROUP_LABELS",
+  "DEFAULT_LOADING_LABELS",
+  "DEFAULT_KAPI_LOCALE",
+  "DEFAULT_WEEK_START",
 
   // Constantes (18)
   "CHECKLIST_SEARCH_THRESHOLD",
@@ -269,7 +279,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (213)
+  // Helpers y lógica pura (219)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -319,6 +329,7 @@ const PUBLIC_RUNTIME_API = [
   "datasetHintLabel",
   "datasetNoticeState",
   "datasetSelectedLabel",
+  "datePatternFor",
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
@@ -456,6 +467,7 @@ const PUBLIC_RUNTIME_API = [
   "tagInputClasses",
   "textareaClasses",
   "themeRootStyle",
+  "kapiThemeScript",
   "themeStorageKeys",
   "timelineDotClass",
   "toDateRangeValue",
@@ -482,7 +494,11 @@ const PUBLIC_RUNTIME_API = [
   "typingText",
   "unsavedGuardHandler",
   "visibleColumnsOf",
-  "withLabels"
+  "withLabels",
+  "directionOf",
+  "logicalArrowKey",
+  "resolveFormatLocale",
+  "weekStartForLocale"
 ];
 
 describe("superficie pública", () => {
@@ -540,7 +556,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (415)
+  // Tipos y componentes con prefijo Kapi (425)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -671,6 +687,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiCurrencyInputProps",
   "KapiCustomTheme",
   "KapiDataTableProps",
+  "KapiDatePart",
+  "KapiDatePattern",
   "KapiDatePickerMode",
   "KapiDatePickerProps",
   "KapiDateRange",
@@ -751,6 +769,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiLoadingState",
   "KapiLoadingTask",
   "KapiLocaleProviderProps",
+  "KapiPortalRootProviderProps",
   "KapiMasonryProps",
   "KapiMenuButtonProps",
   "KapiMenuItem",
@@ -918,6 +937,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiThemeContrastOptions",
   "KapiThemePreference",
   "KapiThemeRadii",
+  "KapiThemeScriptOptions",
+  "KapiThemeScriptProps",
   "KapiThemeState",
   "KapiThemeStateOptions",
   "KapiTimelineItem",
@@ -956,6 +977,11 @@ const PUBLIC_TYPE_NAMES = [
   "KapiWizardOrientation",
   "KapiWizardProps",
   "KapiWizardStep",
+  "KapiAvatarGroupLabels",
+  "KapiDir",
+  "KapiLoadingLabels",
+  "KapiOffcanvasSide",
+  "KapiWeekday",
 
   // Opciones y resultados de hooks, que siguen el nombre del hook (14)
   "UseDragScrollOptions",

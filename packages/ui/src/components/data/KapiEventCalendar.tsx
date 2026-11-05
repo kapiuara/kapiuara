@@ -2,8 +2,9 @@ import { useRef, useState, type CSSProperties, type HTMLAttributes, type Ref } f
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiSegmented, type KapiSegmentedItem } from "../inputs/KapiSegmented";
 import { KapiPopover } from "../overlays/KapiPopover";
-import { useLabels } from "../locale/KapiLocaleProvider";
-import { calendarNames, monthTitle, sameDay } from "../inputs/datePickerLogic";
+import { useKapiLocale, useKapiWeekStart, useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiWeekday } from "../locale/localeLogic";
+import { calendarNames, monthTitle, sameDay, weekdayOrder } from "../inputs/datePickerLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses } from "../rootProps";
 import {
@@ -82,6 +83,11 @@ export type KapiEventCalendarProps = Omit<HTMLAttributes<HTMLDivElement>, "onSel
   onEventClick?: ((event: KapiCalendarEvent) => void) | undefined;
   /** Reemplaza textos propios (i18n). */
   labels?: KapiLabelsOverride<KapiEventCalendarLabels> | undefined;
+  /**
+   * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
+   * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
+   */
+  weekStartsOn?: KapiWeekday | undefined;
   /** Va al contenedor. */
   ref?: Ref<HTMLDivElement> | undefined;
 };
@@ -113,12 +119,16 @@ export const KapiEventCalendar = ({
   maxPerDay = 2,
   onEventClick,
   labels,
+  weekStartsOn: weekStartsOnProp,
   className,
   ref,
   ...rest
 }: KapiEventCalendarProps) => {
   const text = useLabels("eventCalendar", DEFAULT_EVENT_CALENDAR_LABELS, labels);
-  const nombres = calendarNames();
+  const nombres = calendarNames(useKapiLocale());
+  const weekStartsOn = useKapiWeekStart(weekStartsOnProp);
+  const encabezados = weekdayOrder(nombres.weekdays, weekStartsOn);
+  const nombresDia = weekdayOrder(nombres.weekdayNames, weekStartsOn);
 
   const [mesInterno, setMesInterno] = useState<Date>(() => month ?? new Date());
   const mes = month ?? mesInterno;
@@ -209,7 +219,7 @@ export const KapiEventCalendar = ({
             onClick={() => irA(correrMes(mes, vista === "year" ? -12 : -1))}
             aria-label={text.prev}
           >
-            <ChevronLeft size={16} strokeWidth={2} aria-hidden="true" />
+            <ChevronLeft className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
           <button
             type="button"
@@ -217,7 +227,7 @@ export const KapiEventCalendar = ({
             onClick={() => irA(correrMes(mes, vista === "year" ? 12 : 1))}
             aria-label={text.next}
           >
-            <ChevronRight size={16} strokeWidth={2} aria-hidden="true" />
+            <ChevronRight className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
           {/* `aria-live`: al cambiar de mes con los botones, el único cambio es este título. Sin
               esto un lector de pantalla no se entera de que navegó. */}
@@ -231,13 +241,13 @@ export const KapiEventCalendar = ({
       {vista === "month" ? (
         <div className="kapi-evcal__grid" role="table" aria-label={monthTitle(mes, nombres.months)}>
           <div className="kapi-evcal__row kapi-evcal__row--head" role="row">
-            {nombres.weekdays.map((w, i) => (
-              <div key={w} className="kapi-evcal__wd" role="columnheader">
-                <abbr title={nombres.weekdayNames[i]}>{w}</abbr>
+            {encabezados.map((w, i) => (
+              <div key={i} className="kapi-evcal__wd" role="columnheader">
+                <abbr title={nombresDia[i]}>{w}</abbr>
               </div>
             ))}
           </div>
-          {semanasDelMes(mes).map((semana) => (
+          {semanasDelMes(mes, weekStartsOn).map((semana) => (
             <div key={semana[0]!.date.toISOString()} className="kapi-evcal__row" role="row">
               {semana.map((celda) => {
                 const delDia = eventosDelDia(events, celda.date);
@@ -258,7 +268,7 @@ export const KapiEventCalendar = ({
                       <Evento
                         key={e.id}
                         e={e}
-                        sigue={aDia(e.start) < aDia(celda.date) && celda.date.getDay() !== 1}
+                        sigue={aDia(e.start) < aDia(celda.date) && celda.date.getDay() !== weekStartsOn}
                       />
                     ))}
                     {resto > 0 && (
@@ -299,7 +309,7 @@ export const KapiEventCalendar = ({
                   {nombres.months[m]}
                 </button>
                 <div className="kapi-evcal__mini-grid">
-                  {semanasDelMes(mesDelAnio)
+                  {semanasDelMes(mesDelAnio, weekStartsOn)
                     .flat()
                     .map((celda) => {
                       const marca = celda.out ? undefined : densidad.get(aDia(celda.date));

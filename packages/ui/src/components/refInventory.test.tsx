@@ -119,6 +119,7 @@ const {
   KapiTag,
   KapiTagInput,
   KapiTextarea,
+  KapiThemeScript,
   KapiTimeline,
   KapiToastContainer,
   KapiTooltip,
@@ -133,6 +134,7 @@ const {
 /** Componentes sin elemento propio (no aceptan `className` ni `ref`); ver el test de tipos. */
 const NO_OWN_ELEMENT = [
   "KapiLocaleProvider",
+  "KapiPortalRootProvider",
   "KapiDialogHost",
   "KapiOffcanvasStack",
   "KapiOverlayPortal",
@@ -256,6 +258,8 @@ const entries: Record<string, Entry> = {
     ),
     tag: "DIV"
   },
+  // Un `<script>` no lleva `className`: el ref se comprueba por `id`.
+  KapiThemeScript: { render: (r) => <KapiThemeScript id={ID} ref={r} />, tag: "SCRIPT", lands: "id" },
   KapiTextarea: {
     render: (r) => <KapiTextarea {...P} ref={r} aria-label="A" />,
     tag: "TEXTAREA",

@@ -208,9 +208,91 @@ Qué cambia y por qué esas dos líneas:
   incluye la hoja de todo módulo al que llega por el barrel aunque descarte su JS: ahí no ahorra nada.
 - **Una u otra, no las dos.** Con la condición, `styles.css` duplicaría lo que ya trae cada componente.
 
+## iframes y shadow DOM
+
+Kapi se puede renderizar dentro de un `<iframe>` del mismo origen (portal de React a `iframe.contentDocument`, o
+`createRoot` sobre un nodo de ese documento) o dentro de un shadow root **abierto**. Todo lo que depende del
+documento sale del documento dueño del componente, no del `document`/`window` globales: el clic afuera y Escape
+(una pila por documento, con `composedPath()` para ver a través del shadow root), la raíz de los portales, el
+viewport y el scroll/resize que reubican menús y popovers, el foco (`activeElement` atraviesa los shadow roots),
+el bloqueo de scroll de los modales (el `body` del iframe), `matchMedia` de movimiento reducido y los arrastres.
+
+Lo que hace la app:
+
+1. **Una raíz `.kapi` en ese árbol.** Dentro del iframe o del shadow root, como en el documento principal. Los
+   overlays con ancla (Popover, Select, MenuButton, Autocomplete…) encuentran la raíz desde su ancla: primero el
+   `.kapi` ancestro, después el primero de su shadow root, después el de su documento.
+2. **`KapiPortalRootProvider` para los overlays sin ancla.** Modal, Offcanvas, SplitModal, CommandPalette,
+   Loading, los diálogos imperativos, el Tour y los toasts no tienen de dónde deducir el documento: sin provider
+   van al primer `.kapi` del documento principal.
+
+   ```tsx
+   <KapiPortalRootProvider root={kapiRootDentroDelIframe}>
+     <App />
+   </KapiPortalRootProvider>
+   ```
+
+3. **Los estilos dentro del shadow root.** Un shadow root no hereda las hojas del documento. Todo el CSS de Kapi
+   está bajo `.kapi` (nada en `:root` ni `body`), así que alcanza con cargarlo adentro:
+
+   ```ts
+   import css from "@kapiuara/ui/styles.css?inline"; // Vite: el CSS como texto
+
+   const sheet = new CSSStyleSheet();
+   sheet.replaceSync(css);
+   shadowRoot.adoptedStyleSheets = [sheet];
+   // o: un <link rel="stylesheet" href=".../kapi.css"> dentro del shadow root
+   ```
+
+   Usar `styles.css` completo: el modo de CSS por componente (`#kapi-css`) inyecta las hojas en el documento
+   principal y no llegan al shadow root. En un iframe, cargar `styles.css` en el `<head>` de ese documento. La
+   fuente (`@font-face`) va en el documento principal: dentro de un shadow root no se registra.
+
+Límites: shadow roots cerrados no (el clic afuera necesita ver el camino del evento), y la librería no inyecta CSS.
+`useHotkey`, `useGlobalRightClick`, `useOnlineStatus`, `useMediaQuery`, `useUnsavedGuard` y las preferencias
+guardadas siguen en la ventana principal a propósito: son de la app, no de un componente.
+
 ## React Server Components
 
 Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (`*Logic`, helpers de clases) no lleva la directiva y se puede usar en el servidor. El build falla si un módulo que importa `react` queda sin ella.
+
+## SSR (Next.js, Remix)
+
+Los componentes se renderizan en el servidor sin `window` ni `document` (lo fija `src/ssr/ssrSmoke.ssr.test.tsx`).
+Lo que depende del navegador (tema y preferencias guardadas, `useMediaQuery`, `usePersistentState`, el estado
+inicial de `KapiContextSlot` según el ancho) se dibuja en el servidor y en la pasada de hidratación con su valor por
+defecto, así el HTML coincide y React no avisa desfasajes; el valor real llega en el render siguiente a hidratar. En
+una app sólo de cliente (`createRoot`) no cambia nada: se lee en el primer render, sin destello.
+
+Para que una app oscura no se vea clara un instante antes de hidratar, pon `KapiThemeScript` en el `<head>`. Lee
+`kapi:theme` y `kapi:motion` (con el namespace que le pases) y escribe `data-theme`/`data-motion` en la raíz `.kapi`
+antes de pintar. La raíz de `KapiShell` lleva `suppressHydrationWarning` para esa diferencia:
+
+```tsx
+// app/layout.tsx (Next.js App Router)
+import { headers } from "next/headers";
+import { KapiThemeScript } from "@kapiuara/ui";
+
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const nonce = (await headers()).get("x-nonce") ?? undefined; // si usas CSP con nonce
+  return (
+    <html lang="es">
+      <head>
+        <KapiThemeScript nonce={nonce} namespace="miapp" />
+      </head>
+      <body>{children}</body>
+    </html>
+  );
+}
+```
+
+- `namespace`: el mismo `storageNamespace` de `KapiShell` (default `kapi`).
+- `nonce`: para una CSP `script-src 'nonce-…'`. Sin nonce, la CSP tiene que permitir el script inline.
+- Si el `<head>` no lo arma React (Remix con plantilla, HTML propio), `kapiThemeScript({ namespace })` devuelve el
+  mismo código como string.
+- Alcance: sólo tema y movimiento. El acento, la fuente y los colores propios guardados se aplican al hidratar.
+- Fechas relativas y contadores dependen de la hora: con SSR pasa `now` donde el componente lo acepta
+  (`KapiComment`, `formatRelativeTime`) para que servidor y cliente dibujen lo mismo.
 
 ## Tree-shaking
 
@@ -254,6 +336,28 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   componente") la app baja solo lo que usa: en `gestion`, ~10 kB gzip menos. El costo es que el orden pasa a
   seguir el grafo de imports, por eso esa sección pide el CSS de la app al final y `cssCodeSplit: false` con
   rutas diferidas.
+
+### Listas grandes: `virtual`
+
+Con miles de filas, opciones o nodos, el costo es dibujar el DOM. `KapiTable`, el menú de `KapiSelect` y
+`KapiTree` aceptan `virtual`: dibujan solo lo que está a la vista (más un margen) y un relleno arriba y abajo
+que conserva el alto total. Los tres usan el mismo motor (`src/hooks/virtualListLogic.ts`, puro y testeado):
+alto estimado + alto medido por fila (con `ResizeObserver`, guardado por clave, así ordenar o filtrar no pierde
+lo medido), sumas prefijas, búsqueda binaria de la primera fila y "llevar a la fila N" para el teclado.
+
+| Componente   | Cómo se activa                                    | Qué cambia                                                                               |
+| ------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `KapiTable`  | `virtual` (alto fijo `rowHeight`, 46 px)          | igual que antes: filas de alto fijo, sin expandibles ni tarjetas                         |
+| `KapiTable`  | `virtual rowHeight="auto"` (`estimatedRowHeight`) | cada fila se mide: contenido de varias líneas y filas expandibles (`renderSubComponent`) |
+| `KapiSelect` | `virtual`                                         | el menú dibuja solo las opciones visibles; cada una lleva `aria-setsize`/`aria-posinset` |
+| `KapiTree`   | `virtual` (+ `maxHeight`, 400 px)                 | lista plana de `treeitem` con `aria-level`/`aria-setsize`/`aria-posinset`, scroll propio |
+
+Teclado, typeahead, selección (también con Shift), grupos del Select y carga async no cambian: navegar a una
+opción o nodo que no está dibujado lo trae a la vista antes de nombrarlo (`aria-activedescendant`) o enfocarlo.
+`virtual` es opcional y no se activa solo: sin la prop el DOM es el de siempre (todas las opciones existen,
+lo que importa a tests que las buscan y a la búsqueda del navegador). Medido en jsdom: abrir un Select de
+5.000 opciones pasa de ~400–1.300 ms y 5.000 nodos a ~15–100 ms y 15; montar un Tree con 10.000 nodos abiertos,
+de ~1.200 ms a ~16 ms y 23 nodos.
 
 ### Lo que hace la app
 
@@ -1520,6 +1624,99 @@ const EN: KapiLabelOverrides = {
   (`undefined` = el del runtime). `KapiTable` lo usa para ordenar textos.
 - `KapiTable` le pasa sus textos ya resueltos a su barra de filtro: adentro de una tabla manda la clave `table`.
 - Fuera de alcance por ahora: la pluralización de `formatDuration` (countdown) sigue en español.
+
+### Locale de los formatos, semana y RTL
+
+`KapiLocaleProvider` también lleva el locale de los formatos, el primer día de la semana y la dirección:
+
+```tsx
+<KapiLocaleProvider locale="en-US" weekStartsOn={0} dir="rtl" labels={EN}>
+  <KapiShell …>{/* KapiShell pone dir="rtl" en la raíz .kapi */}</KapiShell>
+</KapiLocaleProvider>
+```
+
+- **`locale`**: fechas (`KapiComment`, `KapiFileItem`, `KapiNotificationBell`), tamaños, contadores de
+  `KapiTabs`/`KapiSegmented`, valores de los gráficos y del mapa de calor, y los números del aviso de dataset de
+  `KapiTable` salen de `Intl` con ese locale. Sin provider (o con uno inválido) es `"es"`, como siempre.
+  `useKapiFormatLocale()` es el hook único que los componentes usan para formatear.
+- **`weekStartsOn`** (0 = domingo … 6 = sábado, como `Date#getDay`): encabezados, filas y Home/End de
+  `KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker` y `KapiEventCalendar`. Los cuatro aceptan también la
+  prop `weekStartsOn`, que gana. Sin ninguno, sale del locale (`Intl.Locale#getWeekInfo`: `en-US` → domingo,
+  `es`/`es-AR` → lunes); sin locale o sin soporte del navegador, lunes. `useKapiWeekStart(prop)` resuelve el día.
+- **`dir`**: la dirección la decide el atributo `dir` del DOM (en la raíz `.kapi` o en cualquier ancestro). El
+  provider la expone (`useKapiDir()`), `KapiShell` la escribe en su raíz y `KapiOffcanvas` la usa para
+  `side="start" | "end"`. Con `dir="rtl"`:
+  - el CSS usa propiedades lógicas (`inset-inline-start`, `margin-inline-end`, `text-align: start`…), así que el
+    layout se espeja; en LTR valen exactamente lo mismo que `left`/`right`;
+  - las flechas horizontales se espejan en `KapiTabs`, `KapiSegmented`, `KapiFilterChips`, `KapiTree`,
+    `KapiRating`, los submenús (ArrowLeft abre, ArrowRight vuelve), la grilla de los calendarios y el resize de
+    columnas de `KapiTable`; el arrastre y las flechas de `KapiContextSlot`/`KapiContextPanel` también;
+  - `usePlacement` toma `dir` del ancla: `align: "start"` alinea al borde derecho;
+  - las fijas de `KapiTable` se clavan al inicio/fin lógico, y la clase `.kapi-flip-rtl` espeja los íconos con
+    sentido (chevrons de mes, paginación, wizard, submenú, plegar panel, árbol y grupos del panel);
+  - **gráficos**: `KapiBarChart` (también acostado y apilado) y `KapiHeatmap` se espejan, porque sus categorías
+    son nominales: la primera queda al inicio (a la derecha) y el eje de valores del lado del inicio.
+    `KapiLineChart` y `KapiSparkline` son series en el tiempo y siguen de izquierda a derecha, como el eje de
+    tiempo de la mayoría de los tableros en árabe o hebreo; título, leyenda y tabla sí siguen la dirección;
+  - **`KapiTooltip`**: `prefer="start" | "end"` siguen la dirección; el default pasó a `"end"` (la derecha en
+    LTR, la izquierda en RTL). `"left"`/`"right"` siguen siendo físicos. Los tooltips de rail, panel plegado y
+    panel mini abren hacia el contenido en las dos direcciones;
+  - **`KapiFab`**: `position="bottom-end" | "bottom-start" | "top-end" | "top-start"` siguen la dirección (el
+    default pasó a `"bottom-end"`) y en RTL todo el FAB se espeja; `br`/`bl`/`tr`/`tl` se dibujan igual que en
+    LTR (el contenedor lleva `dir="ltr"`; el texto de acciones y panel conserva el RTL). El arrastre usa
+    coordenadas físicas y no cambia;
+  - **`KapiOffcanvas`**: `side="left" | "right"` son físicos también en RTL (el cascarón se acomoda en físico y
+    la tarjeta conserva el RTL de su contenido); `start`/`end` siguen la dirección;
+  - **columnas de `KapiTable`/`KapiDataTable`**: `align="start" | "end"` son lógicas; `"left"`/`"right"` son
+    alias de `start`/`end` (una columna de números alineada a la derecha queda al fin en RTL). Las clases
+    `is-align-left`/`is-align-right` siguen saliendo junto a `is-align-start`/`is-align-end`;
+  - `KapiSlider`, `KapiEventCalendar`, `KapiAnnotation` y los bordes con scroll (`kapi-fade-x`) también se
+    espejan; el indicador deslizante de tabs/rail/segmented se ubica bien con scroll horizontal en RTL
+    (`scrollLeft` negativo).
+- **Fechas escritas**: `KapiDatePicker` y `KapiDateRangePicker` muestran, enmascaran y parsean la fecha con el
+  orden y el separador del locale del provider (`Intl.DateTimeFormat#formatToParts`): `dd/mm/aaaa` sin provider o
+  en castellano, `mm/dd/yyyy` en `en-US`, `dd.mm.yyyy` en `de`, `yyyy/mm/dd` en `ja`. El placeholder sale del
+  mismo patrón (la prop `placeholder` gana). Los dígitos se escriben siempre latinos (0-9).
+- Siguen físicos a propósito (y por qué): ver `KEPT_PHYSICAL` en `src/styles/rtlCss.test.ts`, que pone
+  `pnpm check` en rojo ante una declaración física nueva sin justificar.
+
+No se publica un paquete de idioma: el copy se pisa por clave. Un ejemplo en inglés para empezar (cada clave es
+opcional; las que faltan quedan en castellano):
+
+```tsx
+const EN: KapiLabelOverrides = {
+  table: {
+    empty: "No results",
+    loading: "Loading…",
+    selectAll: "Select all",
+    of: "of",
+    datasetHint: "You selected the {n} on this page.",
+    datasetHintOne: "You selected the only one on this page.",
+    datasetAction: "Select all {n}",
+    datasetSelected: "All {n} are selected.",
+    datasetSelectedOne: "The only one is selected.",
+    datasetClear: "Undo"
+  },
+  pagination: { rowsPerPage: "Rows per page", of: "of", nextPage: "Next page", prevPage: "Previous page" },
+  calendar: { prevMonth: "Previous month", nextMonth: "Next month", today: "Today", clear: "Clear" },
+  modal: { close: "Close" },
+  confirm: { cancel: "Cancel", danger: "Delete" },
+  select: { placeholder: "Select…", noOptions: "No options" },
+  bulkBar: { clear: "Clear", selectedOne: "{n} selected", selectedMany: "{n} selected" },
+  unsavedBar: {
+    discard: "Discard",
+    save: "Save",
+    changes: "Unsaved changes",
+    changesOne: "{n} unsaved change",
+    changesMany: "{n} unsaved changes"
+  },
+  avatarGroup: { overflow: "{n} more" },
+  loading: { message: "Loading…" }
+};
+```
+
+Con un `locale` que no es castellano, los meses y días del calendario salen de `Intl` y no hace falta
+traducirlos.
 
 ## Fuente
 

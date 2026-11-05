@@ -131,6 +131,11 @@ export interface KapiSelectBaseProps<T = unknown> {
   label?: string | undefined;
   /** Contenido rico de cada opción en el menú (ícono, título, sub-label). */
   renderOption?: (opt: KapiSelectOption<T>) => ReactNode;
+  /**
+   * Menú virtual: sólo se dibujan las opciones a la vista (con alto medido por fila), para listas de miles.
+   * Teclado, typeahead, grupos y selección no cambian; cada opción lleva `aria-setsize`/`aria-posinset`.
+   */
+  virtual?: boolean | undefined;
   /** Gana sobre `labels.noOptions` ("Sin opciones"). */
   noOptionsMessage?: string;
   /** Gana sobre `labels.loading` ("Cargando…"). */
@@ -243,6 +248,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     placeholder: placeholderProp,
     size: sizeProp,
     renderOption,
+    virtual = false,
     noOptionsMessage: noOptionsProp,
     loadingMessage: loadingProp,
     name,
@@ -725,6 +731,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           active={active}
           values={currentValues}
           renderOption={renderOption}
+          virtual={virtual}
           onHover={setActiveIndex}
           onChoose={choose}
         />
