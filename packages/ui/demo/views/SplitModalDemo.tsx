@@ -42,14 +42,14 @@ const MovimientoModal = ({ side, onClose }: { side: "left" | "right"; onClose: (
       footer={
         <>
           <KapiButton
-            variant={desglose ? "primary" : "default"}
+            tone={desglose ? "primary" : "neutral"}
             onClick={() => setDesglose((v) => !v)}
             style={{ marginRight: "auto" }}
           >
             <ListTree size={16} strokeWidth={2} /> Desglose
           </KapiButton>
           <KapiButton onClick={onClose}>Cancelar</KapiButton>
-          <KapiButton variant="primary" onClick={onClose}>
+          <KapiButton tone="primary" onClick={onClose}>
             Registrar
           </KapiButton>
         </>
@@ -106,7 +106,7 @@ export const SplitModalDemo = () => {
     >
       <DemoCard title="Abrir modal con desglose">
         <div className="kapi-cluster">
-          <KapiButton variant="primary" onClick={() => setSide("left")}>
+          <KapiButton tone="primary" onClick={() => setSide("left")}>
             Abrir (aside a la izquierda)
           </KapiButton>
           <KapiButton onClick={() => setSide("right")}>Abrir (aside a la derecha)</KapiButton>

@@ -373,7 +373,7 @@ const InscribirModal = ({
       footer={
         <>
           <KapiButton onClick={onClose}>Cancelar</KapiButton>
-          <KapiButton variant="primary" onClick={confirmar}>
+          <KapiButton tone="primary" onClick={confirmar}>
             Confirmar inscripción ({sel.length})
           </KapiButton>
         </>

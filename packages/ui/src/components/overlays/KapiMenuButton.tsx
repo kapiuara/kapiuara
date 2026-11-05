@@ -1,18 +1,17 @@
-import {
-  useCallback,
-  useId,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode
-} from "react";
+import { useCallback, useId, useLayoutEffect, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ChevronDown } from "lucide-react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
 import { usePlacement } from "../../hooks/usePlacement";
-import { useOutsidePress } from "../../hooks/useOutsidePress";
-import { KapiButton, type KapiButtonVariant } from "../inputs/KapiButton";
+import { useDismiss } from "../../hooks/useDismiss";
+import { useControllableState } from "../../hooks/useControllableState";
+import {
+  KapiButton,
+  type KapiButtonAppearance,
+  type KapiButtonSize,
+  type KapiButtonTone
+} from "../inputs/KapiButton";
+import type { KapiLegacyButtonVariant } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
 import { ACTION_MENU_PLACEMENT } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
@@ -20,21 +19,56 @@ import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 
-/** `className`/`style`/`id` go to the wrapper `<span>` around the trigger (the menu is portaled). */
-export type KapiMenuButtonProps = KapiRootProps<HTMLSpanElement> & {
-  /** Texto del botón disparador. */
-  label: ReactNode;
+/** Props comunes de `KapiMenuButton` (con o sin texto visible). */
+type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
   /** Ítems del menú que se abre al hacer click, en orden. */
   items: KapiMenuItem[];
-  /** Icon (lucide-react) shown before the label. */
+  /** Ícono (lucide-react) antes del texto; sin `label`, es todo el contenido del botón. */
   icon?: ReactNode;
-  /** Variante visual del botón disparador (la de `KapiButton`). */
-  variant?: KapiButtonVariant;
-  /** Nombre accesible del botón disparador (p. ej. si `label` es solo un ícono). */
-  "aria-label"?: string;
-  /** `up` prefers opening upwards; it still flips when it does not fit. */
-  drop?: "down" | "up";
+  /** Color del botón disparador (el `tone` de `KapiButton`). @default "neutral" */
+  tone?: KapiButtonTone | undefined;
+  /**
+   * Forma del botón disparador (el `variant` de `KapiButton`): `solid` · `outline` · `tonal` ·
+   * `ghost`. Los valores viejos que mezclan color y forma (`tonal-primary`…) están deprecados: el
+   * color va en `tone`.
+   * @default "solid"
+   */
+  variant?: KapiButtonAppearance | KapiLegacyButtonVariant | undefined;
+  /** Tamaño del disparador, la misma escala que `KapiButton`. @default "md" */
+  size?: KapiButtonSize | undefined;
+  /** Deshabilita el disparador; el menú no se abre (y se cierra si estaba abierto). */
+  disabled?: boolean | undefined;
+  /** Menú abierto (controlado). Sin la prop, el estado es interno. */
+  open?: boolean | undefined;
+  /** Estado inicial sin controlar. @default false */
+  defaultOpen?: boolean | undefined;
+  /** Pide abrir o cerrar (click, flechas, Escape, click afuera o tras elegir un ítem). */
+  onOpenChange?: ((open: boolean) => void) | undefined;
+  /** Muestra el chevron después del texto. @default false cuando es solo ícono (`label` omitido y con `icon`), true en otro caso */
+  chevron?: boolean | undefined;
+  /** `up` prefiere abrir hacia arriba; igual da vuelta si no entra. @default "down" */
+  drop?: "down" | "up" | undefined;
 };
+
+/**
+ * `className`/`style`/`id` van al `<span>` que envuelve al disparador (el menú se portalea). Con `label`
+ * el botón muestra texto; sin `label` es un botón cuadrado de solo ícono y `aria-label` es obligatorio.
+ */
+export type KapiMenuButtonProps = KapiMenuButtonBaseProps &
+  (
+    | {
+        /** Texto del botón disparador. Sin él, el botón es solo ícono (`icon` + `aria-label`). */
+        label: ReactNode;
+        /** Nombre accesible del botón disparador (p. ej. si `label` no es texto). */
+        "aria-label"?: string | undefined;
+      }
+    | {
+        /** Texto del botón disparador. Sin él, el botón es solo ícono (`icon` + `aria-label`). */
+        label?: undefined;
+        /** Nombre accesible del botón disparador (obligatorio sin `label`). */
+        "aria-label": string;
+      }
+  );
 
 const MENU_GAP = 6;
 
@@ -46,7 +80,14 @@ export const KapiMenuButton = ({
   label,
   items,
   icon,
-  variant = "default",
+  tone,
+  variant,
+  size,
+  disabled = false,
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  chevron,
   "aria-label": ariaLabel,
   drop = "down",
   className,
@@ -55,16 +96,24 @@ export const KapiMenuButton = ({
   ref
 }: KapiMenuButtonProps) => {
   const menuId = useId();
-  const [open, setOpen] = useState(false);
+  const [openState, setOpen] = useControllableState(openProp, defaultOpen, onOpenChange);
+  const open = openState && !disabled;
+  // Solo ícono: `label` omitido y con `icon`. `label={null}` conserva el dibujo previo (botón
+  // normal con ícono y chevron), y sin ícono el chevron es el único contenido visible.
+  const iconOnly = label === undefined && icon !== undefined && icon !== null;
+  const showChevron = chevron ?? !iconOnly;
   const wrapRef = useRef<HTMLSpanElement>(null);
   const wrapRefs = useMergedRefs(wrapRef, ref);
   const btnRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
-  const close = useCallback((returnFocus: boolean) => {
-    setOpen(false);
-    if (returnFocus) btnRef.current?.focus();
-  }, []);
+  const close = useCallback(
+    (returnFocus: boolean) => {
+      setOpen(false);
+      if (returnFocus) btnRef.current?.focus();
+    },
+    [setOpen]
+  );
 
   // Shared engine: measured on open, on every scroll (capture: nested scrollers) / resize and size change.
   // Edge align by available room, flip, and the horizontal clamp (`shift`). Not hidden while unmeasured:
@@ -86,16 +135,18 @@ export const KapiMenuButton = ({
     if (open) update();
   }, [open, items.length, update]);
 
-  // Outside click: the menu is portaled, so it is not a DOM child of the wrapper.
-  useOutsidePress(open, [wrapRef, menuRef], () => setOpen(false));
+  // Escape y click afuera por la pila compartida: el menú es la capa de arriba, así dentro de un modal
+  // Escape cierra sólo el menú (consumido con `preventDefault`, sin cortar la propagación). El menú se
+  // portalea, así que no es hijo del wrapper en el DOM: las dos zonas cuentan como "adentro".
+  useDismiss(open, {
+    zones: [wrapRef, menuRef],
+    onDismiss: (reason) => close(reason === "escape")
+  });
 
   const onTriggerKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       setOpen(true);
-    } else if (event.key === "Escape" && open) {
-      event.stopPropagation();
-      close(true);
     }
   };
 
@@ -105,17 +156,23 @@ export const KapiMenuButton = ({
     <span ref={wrapRefs} id={id} className={joinClasses("kapi-menubtn", className)} style={wrapStyle}>
       <KapiButton
         ref={btnRef}
-        variant={variant}
+        {...(tone !== undefined && { tone })}
+        {...(variant !== undefined && { variant })}
+        {...(size !== undefined && { size })}
+        iconOnly={iconOnly}
+        disabled={disabled}
         icon={icon}
         aria-label={ariaLabel}
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={open ? menuId : undefined}
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setOpen(!open)}
         onKeyDown={onTriggerKeyDown}
       >
         {label}
-        <ChevronDown size={15} strokeWidth={2.2} aria-hidden="true" />
+        {showChevron && (
+          <ChevronDown className="kapi-menubtn__chevron" size={15} strokeWidth={2.2} aria-hidden="true" />
+        )}
       </KapiButton>
 
       {menuRoot &&
@@ -127,6 +184,7 @@ export const KapiMenuButton = ({
             style={style}
             items={items}
             focusRequest={1}
+            escapeByLayer
             onClose={close}
             onActivate={(item, event) => {
               if (!item.keepOpen) close(true);

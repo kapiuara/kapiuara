@@ -8,7 +8,13 @@ import {
   type Ref
 } from "react";
 import { AlertTriangle, CheckCircle2, LoaderCircle } from "lucide-react";
-import { fieldIds, resolveValidation, type KapiFieldContextValue, type KapiFieldStatus } from "./fieldLogic";
+import {
+  fieldContextValue,
+  fieldIds,
+  resolveValidation,
+  type KapiFieldContextValue,
+  type KapiFieldStatus
+} from "./fieldLogic";
 
 /**
  * `pending` es para mientras una validación asíncrona resuelve: el campo se marca ocupado pero NO
@@ -41,6 +47,8 @@ export type KapiFieldProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * cuando todavía no pasó nada. El valor `err` está deprecado: usa `invalid`.
    */
   status?: KapiFieldStatus | undefined;
+  /** Solo lectura: el control que va adentro se enfoca y se copia, pero no se edita ni se abre. */
+  readOnly?: boolean | undefined;
   /** El control del campo (input, select…); recibe `id`, `aria-describedby` y estado del contexto. */
   children: ReactNode;
 };
@@ -70,6 +78,7 @@ export const KapiField = ({
   helpId: helpIdProp,
   invalid: invalidProp,
   status: statusProp,
+  readOnly,
   className,
   children,
   ...rest
@@ -78,16 +87,18 @@ export const KapiField = ({
   const hasHelp = Boolean(help);
   const { controlId, labelId, helpId } = fieldIds({ htmlFor, autoId, helpId: helpIdProp, hasHelp });
   const { status } = resolveValidation(invalidProp, statusProp);
+  const hasLabel = label != null;
   const ctx = useMemo<KapiFieldContextValue>(
-    () => ({
-      controlId,
-      labelId: label != null ? labelId : undefined,
-      helpId,
-      required,
-      invalid: status === "err",
-      busy: status === "pending"
-    }),
-    [controlId, labelId, label, helpId, required, status]
+    () =>
+      fieldContextValue({
+        controlId,
+        labelId: hasLabel ? labelId : undefined,
+        helpId,
+        required,
+        status,
+        readOnly
+      }),
+    [controlId, labelId, hasLabel, helpId, required, status, readOnly]
   );
 
   return (

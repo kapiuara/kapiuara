@@ -76,13 +76,7 @@ body,
   display: none;
 }
 
-/* Clases usadas por las páginas de demo y que el sistema no define. */
-.kapi .kapi-subtitle {
-  margin: var(--kapi-space-3) 0 0;
-  font-weight: 800;
-  font-size: var(--kapi-fs-lg);
-  color: var(--kapi-ink-2);
-}
+/* Clases usadas por las páginas de demo y que el sistema no define (`.kapi-subtitle` ya es de la librería). */
 .kapi .kapi-chip {
   display: inline-flex;
   align-items: center;

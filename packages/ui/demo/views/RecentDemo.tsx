@@ -38,7 +38,8 @@ export const RecentDemo = () => {
             </KapiButton>
           ))}
           <KapiButton
-            variant="tonal-warning"
+            tone="warning"
+            variant="tonal"
             onClick={() => push({ id: `x-${Date.now()}`, label: "Entidad prohibida (manipulada)" })}
           >
             Simular id manipulado

@@ -171,7 +171,7 @@ export const PersonasCardDemo = () => {
             rows={rows}
             maxHeight={640}
             actions={(r) => (
-              <KapiButton size="sm" variant="tonal-primary" onClick={() => setVerPersona(r.nombre)}>
+              <KapiButton size="sm" tone="primary" variant="tonal" onClick={() => setVerPersona(r.nombre)}>
                 Ver
               </KapiButton>
             )}

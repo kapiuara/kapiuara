@@ -1,6 +1,12 @@
 // Feedback · alertas, toasts, skeleton, fab, tour…
-export { KapiAlert, alertRole } from "./KapiAlert";
-export type { KapiAlertProps, KapiAlertRole, KapiAlertTone, KapiAlertVariant } from "./KapiAlert";
+export { KapiAlert, alertRole, DEFAULT_ALERT_LABELS } from "./KapiAlert";
+export type {
+  KapiAlertLabels,
+  KapiAlertProps,
+  KapiAlertRole,
+  KapiAlertTone,
+  KapiAlertVariant
+} from "./KapiAlert";
 export { KapiToastContainer, DEFAULT_TOAST_LABELS } from "./KapiToastContainer";
 export type { KapiToastContainerProps, KapiToastLabels } from "./KapiToastContainer";
 export {
@@ -13,10 +19,14 @@ export {
 export type {
   KapiToastAction,
   KapiToastItem,
+  KapiToastMessage,
   KapiToastOptions,
+  KapiToastPromiseMessages,
+  KapiToastShowOptions,
   KapiToastStore,
   KapiToastStoreOptions,
   KapiToastTone,
+  KapiToastUpdate,
   KapiToastVariant
 } from "./toastStore";
 export { KapiSkeleton } from "./KapiSkeleton";

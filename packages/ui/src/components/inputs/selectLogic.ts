@@ -209,3 +209,22 @@ export const SELECT_MENU_PLACEMENT = {
   shift: false,
   width: "anchor"
 } as const;
+
+/**
+ * Reparte `label` entre el rótulo del chip y la etiqueta del campo. `chipLabel` es el rótulo canónico;
+ * en modo chip, un `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado) y no envuelve en
+ * campo. Fuera del chip, `label` es siempre la etiqueta del `KapiField` propio.
+ */
+export const resolveChipLabel = <L>({
+  chip,
+  chipLabel,
+  label
+}: {
+  chip: boolean;
+  chipLabel?: string | undefined;
+  label?: L | undefined;
+}): { chipLabel: string | undefined; fieldLabel: L | undefined } => {
+  if (!chip) return { chipLabel: undefined, fieldLabel: label };
+  if (chipLabel !== undefined) return { chipLabel, fieldLabel: label };
+  return { chipLabel: typeof label === "string" ? label : undefined, fieldLabel: undefined };
+};

@@ -86,7 +86,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
     const ok = await kapiConfirm({
       title: `¿${tr.label}?`,
       message: `${t.numero} pasa de «${def.label}» a «${destino.label}».${motivo ? ` Motivo: ${motivo}` : ""}`,
-      tone: tr.variant === "danger" ? "danger" : tr.variant === "warning" ? "warning" : "question",
+      tone: tr.tone === "danger" ? "danger" : tr.tone === "warning" ? "warning" : "question",
       confirmLabel: tr.label,
       onConfirm: () => mockRequest()
     });
@@ -198,7 +198,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                   {
                     label: "Anular trámite (solo Decanato)",
                     icon: <Ban size={15} />,
-                    danger: true,
+                    tone: "danger",
                     disabled: true
                   }
                 ]}
@@ -209,7 +209,7 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
                 {transiciones.map((tr) => (
                   <KapiButton
                     key={tr.to}
-                    variant={tr.variant}
+                    tone={tr.tone}
                     onClick={() => (tr.motivo ? setMotivoDe(tr) : void ejecutar(tr))}
                   >
                     {tr.label}
@@ -223,7 +223,8 @@ export const TramiteDetailView = ({ t, ctx }: { t: Tramite; ctx: ScreenCtx }) =>
             )}
             {!isFinal(t) && (
               <KapiButton
-                variant="outline-primary"
+                tone="primary"
+                variant="outline"
                 icon={<Forward size={15} />}
                 onClick={() => setDerivarOpen(true)}
               >
@@ -312,7 +313,7 @@ const MotivoModal = ({
       footer={
         <>
           <KapiButton onClick={close}>Cancelar</KapiButton>
-          <KapiButton variant={tr?.variant ?? "primary"} onClick={submit}>
+          <KapiButton tone={tr?.tone ?? "primary"} onClick={submit}>
             Continuar
           </KapiButton>
         </>
@@ -358,7 +359,7 @@ const DerivarModal = ({ t, open, onClose }: { t: Tramite; open: boolean; onClose
       footer={
         <>
           <KapiButton onClick={close}>Cancelar</KapiButton>
-          <KapiButton variant="primary" icon={<Forward size={15} />} onClick={() => void submit()}>
+          <KapiButton tone="primary" icon={<Forward size={15} />} onClick={() => void submit()}>
             Derivar
           </KapiButton>
         </>

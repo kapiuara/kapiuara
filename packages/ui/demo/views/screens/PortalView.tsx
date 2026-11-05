@@ -107,7 +107,8 @@ export const PortalView = ({ ctx }: { ctx: ScreenCtx }) => {
         render: (t) => (
           <KapiButton
             size="sm"
-            variant="tonal-primary"
+            tone="primary"
+            variant="tonal"
             onClick={() => kapiToast.info(`Abrir ${t.numero} (demo)`)}
           >
             Abrir

@@ -11,7 +11,8 @@ import {
   type TextareaHTMLAttributes
 } from "react";
 import { X } from "lucide-react";
-import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
+import type { KapiFieldStatus } from "./KapiField";
+import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
@@ -159,7 +160,6 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   } = props;
   // Con `multiline` es del textarea; si no, del input (lo garantizan las sobrecargas).
   const ref = refProp as Ref<HTMLInputElement | HTMLTextAreaElement> | undefined;
-  const field = useKapiField();
   const { invalid, status } = resolveValidation(invalidProp, statusProp);
   const tx = useLabels("input", DEFAULT_INPUT_LABELS, labels);
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
@@ -169,16 +169,22 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;
   // No controlado: se sigue si hay texto para mostrar el botón de limpiar.
   const [innerFilled, setInnerFilled] = useState(() => hasValue(inputRest.defaultValue));
-  const wraps = label != null || Boolean(help);
-  const autoId = useId();
-  const controlId = id ?? (wraps ? autoId : field?.controlId);
-  const helpId = help ? `${controlId}-help` : undefined;
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    required,
+    invalid: invalidProp,
+    status: statusProp,
+    fieldClassName
+  });
+  const { controlId, helpId } = own;
   const affixId = useId();
   const prefixId = adorned && present(prefix) ? `${affixId}-prefix` : undefined;
   const suffixId = adorned && present(suffix) ? `${affixId}-suffix` : undefined;
   const a11y = {
-    // Si se envuelve solo, el campo es el suyo; si no, toma el del `KapiField` que lo contiene.
-    ...fieldControlProps(wraps ? null : field, {
+    // Si se envuelve solo, el `for` del label lo nombra; si no, toma el del `KapiField` que lo contiene.
+    ...fieldControlProps(own.outer, {
       id: controlId,
       describedBy: joinIds(
         helpId,
@@ -275,20 +281,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     <input ref={ref as Ref<HTMLInputElement>} {...inputRest} {...a11y} />
   );
 
-  if (!wraps) return control;
-  return (
-    <KapiField
-      label={label}
-      htmlFor={controlId}
-      required={required}
-      help={help}
-      helpId={helpId}
-      status={status}
-      className={fieldClassName}
-    >
-      {control}
-    </KapiField>
-  );
+  return own.wrap(control);
 };
 
 /**

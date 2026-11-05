@@ -22,7 +22,7 @@ export const CardDemo = () => (
       footer={
         <>
           <KapiButton size="sm">Cancelar</KapiButton>
-          <KapiButton size="sm" variant="primary">
+          <KapiButton size="sm" tone="primary">
             Guardar
           </KapiButton>
         </>
@@ -70,7 +70,7 @@ export const CardDemo = () => (
       title="Plan de estudios"
       actions={<KapiBadge tone="primary">2026</KapiBadge>}
       footer={
-        <KapiButton size="sm" variant="primary">
+        <KapiButton size="sm" tone="primary">
           Abrir
         </KapiButton>
       }

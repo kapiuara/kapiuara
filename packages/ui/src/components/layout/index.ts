@@ -4,6 +4,8 @@ export type { KapiShellProps } from "./KapiShell";
 export { KapiThemeScript } from "./KapiThemeScript";
 export type { KapiThemeScriptProps } from "./KapiThemeScript";
 export { KapiRail, DEFAULT_RAIL_LABELS } from "./KapiRail";
+export { KapiRailAccount } from "./KapiRailAccount";
+export type { KapiRailAccountProps } from "./KapiRailAccount";
 export type {
   KapiRailItem,
   KapiRailLabels,

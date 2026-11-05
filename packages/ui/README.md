@@ -75,12 +75,16 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
 - Color semántico: siempre la prop `tone`, con valores de `KapiTone` (`neutral` · `primary` · `success` · `info` ·
   `warning` · `danger`) o un subconjunto. El rojo se llama `danger` en todos lados. En `KapiBadge`, `tone` es el
-  color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En los ítems de
-  `KapiSegmented`, `tone` tiñe siempre y `activeTone` colorea el ítem activo.
+  color y `variant` la forma (`subtle` · `solid`): `<KapiBadge tone="danger" variant="solid">`. En `KapiButton`
+  y `KapiMenuButton`, igual: `tone` es el color y `variant` la forma (`solid` · `outline` · `tonal` · `ghost`). Los
+  ítems de menú y de acciones de tabla piden el rojo con `tone: "danger"`. En los ítems de `KapiSegmented`, `tone`
+  tiñe siempre y `activeTone` colorea el ítem activo.
 - Renombres: el nombre nuevo es el canónico y el viejo queda como alias `@deprecated` (mismo comportamiento) hasta
   1.0. Siguen andando `variant` como color en `KapiBadge`/`KapiAlert`/`KapiConfirm`/`kapiConfirm`/`kapiAlertDialog`,
   `tone="solid"` en `KapiBadge`, `color` en `KapiAvatar` y en los ítems de `KapiSegmented`, `badgeTone` en
-  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`). También los nombres sueltos:
+  `KapiCountdown`, `kapiToast.error` y el valor `error` (se lee como `danger`), los valores combinados de
+  `variant` en `KapiButton`/`KapiMenuButton` (`primary`, `outline-danger`, `tonal-success`…) y `danger: true` en
+  los ítems de menú y de `toolbarActions`. También los nombres sueltos:
   `tabs` de `KapiTabs` (hoy `items`), `expanded`/`defaultExpanded`/`onExpandedChange` y
   `selected`/`defaultSelected`/`onSelectedChange` de `KapiTree` (hoy `expandedIds`… y `selectedIds`…),
   `onCancel` de `KapiWizard` (hoy `onClose`) y `kapiAlert()`/`KapiAlertOptions` (hoy `kapiAlertDialog()`/
@@ -328,8 +332,8 @@ modal, rail y panel) con `vite build`, comprimidos con gzip.
   ```
 
 - **Solo el CSS de los componentes.** `styles.css` trae las reglas que usa algún componente y las primitivas
-  documentadas (`.kapi-row`, `.kapi-cluster`, `.kapi-code`, `.kapi-kbd`…). Los estilos de las pantallas del demo
-  van en `demo/demoScreens.css`: antes vivían en la librería y cada app bajaba ~8 kB (~1 kB gzip) sin usarlos.
+  documentadas (`.kapi-row`, `.kapi-cluster`, `.kapi-code`, `.kapi-kbd`, `.kapi-title` / `.kapi-subtitle`…). Los
+  estilos de las pantallas del demo van en `demo/demoScreens.css`: antes vivían en la librería y cada app bajaba ~8 kB (~1 kB gzip) sin usarlos.
   `src/styles/cssUsage.test.ts` falla si vuelve a entrar una clase que ningún componente usa.
 - **Un solo CSS por defecto, por componente si la app lo pide.** `styles.css` pesa ~32 kB gzip y se baja una vez
   (queda en caché), con un orden de reglas que no depende de la app. Con la condición `kapi-css` (ver "CSS por
@@ -499,7 +503,7 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
     ]}
     activeId={activeId}
     onSelect={go}
-    footer={<AccountButton />}
+    footer={<KapiRailAccount user={usuario} open={open} onClick={toggle} />}
   />
   ```
 
@@ -581,6 +585,9 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   `selectedIds`/`defaultSelectedIds`/`onSelectedIdsChange` y `expandedIds`/`defaultExpandedIds`/`onExpandedIdsChange`; `KapiAccordion`: `openIds`/`defaultOpenIds`/`onOpenIdsChange`).
 - El valor principal de un control de elección es `value` / `defaultValue` / `onChange(value)` (`KapiTabs`,
   `KapiSegmented`, `KapiFilterChips`, `KapiSelect`…; ver «Controlado o sin controlar» en Formularios).
+- `KapiTabs`, `KapiSegmented` y `KapiFilterChips` aceptan `disabled` entero y por ítem (`{ id, label, disabled: true }`):
+  la opción se ve atenuada, no se elige y las flechas la saltean (el mismo motor que los menús). `KapiTabs` y
+  `KapiSegmented` suman `size: "sm" | "md"` (`KapiTabsSize`, `KapiSegmentedSize`) para barras compactas.
 - Las listas de navegación reciben `activeId` + `onSelect(id)` (`KapiRail`, `KapiPanelGroup`,
   `KapiContextPanel`): la app es dueña del activo, normalmente desde el router.
 - Los ids son genéricos y se infieren de los ítems: con un setter tipado, un id ajeno no compila.
@@ -691,6 +698,26 @@ creación de opciones.
   opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`. Mientras una promesa de
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
   conserva. Si la promesa se rechaza, el menú muestra `labels.createError` y se puede reintentar.
+
+### Select: contenido propio de opciones y valor
+
+- `renderOption(opt, ctx)` dibuja cada opción del menú; `ctx` trae `{ selected, active, disabled, query }`
+  (`KapiSelectRenderContext`), como el `renderOption` de `KapiAutocomplete`. La forma de un argumento sigue
+  valiendo. Es el equivalente del `renderLabel` de `KapiTree`: `label` sigue nombrando y buscando la opción.
+- `renderValue(selected)` dibuja el disparador cerrado con valor: en simple reemplaza el texto de la opción, en
+  `multiple` reemplaza los chips. Recibe las opciones elegidas en orden; sin valor se ve el `placeholder` y no se
+  llama. Lo que oye un lector de pantalla sigue saliendo de los `label`.
+
+```tsx
+<KapiSelect<Carrera>
+  options={carreras}
+  value={carrera}
+  onChange={setCarrera}
+  renderOption={(o, { query }) => <Resaltado texto={o.label} buscado={query} />}
+  renderValue={(sel) => `${sel.length} carreras`}
+  multiple
+/>
+```
 
 ### Select en modo chip (fila de filtros)
 
@@ -811,6 +838,50 @@ Los toasts quedan encima de un modal abierto: la pila es `popover="manual"` (top
 modal nativo abierto, vive dentro del de arriba (fuera de él todo es `inert`), así la acción sigue siendo
 clickeable. No hace falta montar otro `KapiToastContainer` dentro del modal.
 
+### Toasts: forma objeto, persistentes, `update` y `promise`
+
+Además del texto, cada atajo y `kapiToast.show` aceptan la forma objeto. Todo devuelve el id.
+
+```ts
+kapiToast.show({ tone: "warning", title: "Sesión por vencer", description: "Guarda antes de 5 minutos." });
+kapiToast.success({ title: "Exportado", description: "12 filas" });
+
+// Persistente: `duration: null` (o `Infinity`) queda hasta que se cierra.
+const id = kapiToast.info("Sincronizando legajos…", { duration: null });
+kapiToast.update(id, { tone: "success", title: "Legajos al día", duration: 3000 }); // `duration` reinicia el timer
+kapiToast.dismiss(id);
+
+// Carga → resultado: toast persistente con spinner que pasa a success o danger. Devuelve la misma promesa.
+await kapiToast.promise(guardar(datos), {
+  loading: "Guardando…",
+  success: (r) => ({ title: "Guardado", description: `Legajo ${r.legajo}` }),
+  error: (e) => `No se pudo guardar: ${String(e)}`
+});
+```
+
+- **Pausa:** con el puntero encima de la pila o el foco adentro, los timers se congelan y al salir siguen con lo
+  que les faltaba.
+- **Anuncios:** la pila es `aria-live="polite"`; los `danger` van arriba, en un grupo `aria-live="assertive"` que
+  está montado desde el inicio, así se anuncian con prioridad y una sola vez.
+- `kapiToast.update(id, { description: null })` quita la descripción; un `id` propio en `show` actualiza ese toast
+  si sigue vivo en vez de apilar otro.
+
+### Alertas: ícono y descartables
+
+`KapiAlert` acepta `icon` (sin la prop, el del tono; `false` lo oculta; un nodo propio lo reemplaza) y `onClose`,
+que dibuja una X a la derecha con nombre accesible «Cerrar aviso» (`labels.close`, clave `alert`). El aviso no se
+desmonta solo: el padre lo saca en `onClose`.
+
+```tsx
+{
+  visible && (
+    <KapiAlert tone="info" icon={false} title="Nuevo plan de estudios" onClose={() => setVisible(false)}>
+      Revisa las equivalencias antes de inscribirte.
+    </KapiAlert>
+  );
+}
+```
+
 ## Chat
 
 La familia de chat está en `src/components/chat/` y se importa del paquete como el resto. Son seis piezas
@@ -910,8 +981,37 @@ acomoda en varias líneas si no entra.
 />
 ```
 
+## Botones: color y forma
+
+`KapiButton` separa el color de la forma: `tone` es el color (`KapiButtonTone`: `neutral` · `primary` · `success`
+· `info` · `warning` · `danger`) y `variant` la forma (`KapiButtonAppearance`: `solid` · `outline` · `tonal` ·
+`ghost`). Sin nada es el botón neutro (borde + card). Todo tono anda en toda forma; en `neutral`, `solid` y
+`outline` son el mismo botón por defecto. `KapiMenuButton` acepta las mismas dos props para su disparador.
+
+```tsx
+<KapiButton tone="primary">Guardar</KapiButton>
+<KapiButton tone="danger" variant="outline">Descartar</KapiButton>
+<KapiButton tone="primary" variant="tonal" size="sm">Sincronizar</KapiButton>
+<KapiButton variant="ghost">Limpiar</KapiButton>
+```
+
+Antes `variant` llevaba las dos cosas. Los valores combinados siguen andando como alias deprecados (mismo dibujo)
+hasta 1.0; si llegan `tone` y un valor combinado, gana `tone`. `variant="tonal"` sin `tone` sigue siendo `primary`.
+
+| Antes (`variant`)                                     | Ahora                                  |
+| ----------------------------------------------------- | -------------------------------------- |
+| `default`                                             | nada (o `tone="neutral"`)              |
+| `primary` · `success` · `warning` · `danger` · `info` | `tone="…"` (forma `solid` por defecto) |
+| `tonal`                                               | `tone="primary" variant="tonal"`       |
+| `ghost`                                               | `variant="ghost"`                      |
+| `outline-<tono>`                                      | `tone="<tono>" variant="outline"`      |
+| `tonal-<tono>`                                        | `tone="<tono>" variant="tonal"`        |
+
 ## Menús, pestañas y modales
 
+- **Ítem de menú destructivo:** `tone: "danger"` pinta el texto en el color de peligro. Vale para `KapiMenuItem`
+  (todos los menús) y los ítems de `toolbarActions` de `KapiTable`. `danger: true` sigue andando como alias
+  deprecado (mismo dibujo).
 - **Ítem de menú deshabilitado:** `disabled` en un `KapiMenuItem` lo atenúa, lo anuncia con `aria-disabled`, no
   ejecuta su acción y las flechas lo saltean. Vale para `KapiMenuButton`, `KapiContextMenu` y el menú de fila de
   `KapiTable`.
@@ -925,7 +1025,8 @@ acomoda en varias líneas si no entra.
   label="Acciones"
   items={[
     { label: "Derivar", onClick: derivar },
-    { label: "Anular", disabled: !puedeAnular, onClick: anular }
+    { label: "Anular", disabled: !puedeAnular, onClick: anular },
+    { label: "Eliminar", tone: "danger", onClick: eliminar }
   ]}
 />
 <KapiTabs
@@ -934,6 +1035,58 @@ acomoda en varias líneas si no entra.
   onChange={setTab}
   items={[{ id: "datos", label: "Datos" }, { id: "adjuntos", label: "Adjuntos", count: 3 }]}
 />
+```
+
+### Modal bloqueante
+
+Para un formulario que no se tiene que cerrar sin querer, `dismissible={false}` apaga de una vez Escape, el click
+en el fondo y la X; solo cierran los botones propios. Vale para `KapiModal`, `KapiSplitModal`, `KapiOffcanvas` y
+`KapiCanvasForm`. Cada vía también se maneja suelta (`closeOnEscape`, `closeOnBackdrop`, `closeButton`) y la prop
+explícita gana sobre `dismissible` (`dismissible={false} closeOnEscape` deja Escape prendido).
+
+- Si Chrome fuerza el cierre con un segundo Escape (el `cancel` no cancelable), el diálogo se vuelve a abrir y
+  `onClose` no se llama.
+- `KapiSplitModal` oculta solo la X de la tarjeta principal: la del panel lateral (`aside.onClose`) cierra el panel,
+  no el modal. `KapiOffcanvas` tampoco toca la X del acompañante.
+- Sin X ni Escape, el diálogo tiene que traer al menos un botón para salir. En desarrollo, si no hay ninguno, se
+  avisa por consola.
+
+```tsx
+const guard = useUnsavedGuard(dirty);
+const cancel = async () => {
+  if (await guard.confirmLeave()) setOpen(false);
+};
+
+<KapiModal
+  open={open}
+  title="Nueva inscripción"
+  dismissible={false}
+  onClose={cancel}
+  footer={
+    <>
+      <KapiButton onClick={cancel}>Cancelar</KapiButton>
+      <KapiButton tone="primary" onClick={save}>Guardar</KapiButton>
+    </>
+  }
+>
+  …
+</KapiModal>
+<KapiConfirm {...guard.dialogProps} />
+```
+
+### Botón de menú (`KapiMenuButton`)
+
+- `size` (`sm` · `md` · `lg`, la escala de `KapiButton`) y `disabled` para el disparador.
+- Estado del menú `open` / `defaultOpen` / `onOpenChange(open)`: sin `open` es interno; controlado, el clic, las
+  flechas, Escape, el clic afuera y elegir un ítem solo piden el cambio.
+- Solo ícono: sin `label`, el disparador es un botón cuadrado (`icon` + `aria-label`, obligatorio por tipo) y sin
+  chevron. `chevron={false}` oculta la flecha también con texto.
+- Escape y el clic afuera pasan por la pila compartida de capas: dentro de un modal, Escape cierra solo el menú y
+  el siguiente cierra el modal.
+
+```tsx
+<KapiMenuButton icon={<MoreVertical size={18} />} aria-label="Más acciones" variant="ghost" size="sm" items={acciones} />
+<KapiMenuButton label="Exportar" open={abierto} onOpenChange={setAbierto} items={formatos} />
 ```
 
 ### Ítems de menú (`KapiMenuItem`)
@@ -1022,6 +1175,26 @@ sin hacer un fork:
 />
 ```
 
+### Cuenta en el rail (`KapiRailAccount`)
+
+El disparador de la cuenta en el `footer` de `KapiRail` es `KapiRailAccount`: avatar con iniciales (de
+`user.name`, o `user.initials`) + «Cuenta» (`label` o `labels.account` de la clave `rail`), con el estilo de los
+ítems del rail y `aria-haspopup="menu"` / `aria-expanded={open}`. Solo dibuja el botón: el menú lo pone la app. En
+un rail `compact` el texto pasa a `aria-label` y a un tooltip. Reemplaza al `<button className="kapi-rail__item
+kapi-rail__item--account">` armado a mano (esas clases son internas).
+
+```tsx
+<KapiRail
+  items={modulos}
+  footer={
+    <>
+      <KapiRailAccount user={usuario} open={open} onClick={() => setOpen((o) => !o)} />
+      <KapiAccountMenu open={open} onClose={() => setOpen(false)} user={usuario} />
+    </>
+  }
+/>
+```
+
 ## Búsqueda facetada y tabla paginada en el cliente
 
 `KapiFacetedSearch` se maneja con `chips` y el `apply` de cada faceta. Cada opción puede mostrar cuántos
@@ -1075,6 +1248,24 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 />;
 ```
 
+**Paginación en el cliente.** Con `pagination={{ mode: "client" }}` la tabla recibe todas las filas y hace el
+trabajo: filtra, ordena y **después** corta la página (el orden abarca todas las páginas). La página se acota sola
+si las filas se achican y vuelve a la 1 cuando cambia el filtro de la tabla o el tamaño de página; una búsqueda
+propia fuera de la tabla controla `page` y la vuelve a 1. Estado con la convención de siempre: `page` /
+`defaultPage` / `onPageChange` y `pageSize` / `defaultPageSize` (10) / `onPageSizeChange`; `pageSizeOptions`
+muestra el selector. «Seleccionar todo» marca la página visible, igual que en el modo servidor (para el conjunto
+completo, `dataset`), y el CSV exporta todas las filas filtradas y ordenadas. Sin `mode`, la `pagination` de
+siempre (servidor) no cambia.
+
+```tsx
+<KapiTable
+  columns={columnas}
+  rows={filas}
+  filterable
+  pagination={{ mode: "client", defaultPageSize: 25, pageSizeOptions: [25, 50, 100] }}
+/>
+```
+
 **Acciones propias en la tabla.** `toolbar` mete contenido tuyo en la zona de herramientas, después del filtro y
 antes de CSV y columnas; una tabla con solo `toolbar` también dibuja esa zona. Para una acción asíncrona, `loading`
 de `KapiButton` deshabilita el botón con `disabled` nativo (un `type="submit"` tampoco envía con Enter), marca
@@ -1086,7 +1277,7 @@ anuncio del estado va en una región viva de la app.
   columns={columnas}
   rows={filas}
   toolbar={
-    <KapiButton size="sm" variant="tonal-primary" loading={sincronizando} onClick={sincronizar}>
+    <KapiButton size="sm" tone="primary" variant="tonal" loading={sincronizando} onClick={sincronizar}>
       Sincronizar
     </KapiButton>
   }
@@ -1484,9 +1675,48 @@ garantiza es un **contrato de campo** común, para cablear cualquier control sin
 - `status` queda solo para los estados que no son error: `ok` (borde y ayuda en verde) y `pending`
   (validación asíncrona en curso: ocupado, no inválido). `status="err"` sigue andando pero está
   deprecado: es un alias de `invalid`, que gana si vienen los dos.
-- La clase del contenedor de un control que se envuelve solo es `fieldClassName` (en `KapiInput`,
-  `KapiTextarea` y `KapiAutocomplete`, el `KapiField`; en `KapiNumberStepper` y `KapiSlider`, su caja).
-  `wrapperClassName` sigue andando como alias deprecado.
+- **`label` / `help` significan lo mismo en todos.** Con `label` o `help`, el control se envuelve solo en un
+  `KapiField` (el mismo camino que `KapiInput`): `KapiInput`, `KapiTextarea`, `KapiAutocomplete`,
+  `KapiNumberStepper`, `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiTagInput`, `KapiRating` y
+  `KapiSegmented`. `<KapiSelect label="Estado">` y `<KapiField label="Estado"><KapiSelect/></KapiField>` dibujan lo
+  mismo. Excepciones documentadas: `KapiSlider` y `KapiChecklist` conservan su título propio en `label` (el del
+  slider comparte fila con `showValue`; el de la lista es un rótulo chico en mayúsculas) y suman `help`;
+  `KapiCheckbox`, `KapiRadio` y `KapiSwitch` llevan el texto al lado, dentro de su propio `<label>`.
+- **Chips.** El rótulo del chip es `chipLabel` (`KapiSelect variant="chip"`, `KapiDatePicker`,
+  `KapiDateRangePicker`). En el chip, un `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado). Los
+  pickers suman `variant: "field" | "chip"`: sin ella, `icon`, `chipLabel` o `label` arman el chip como antes,
+  así que para un picker con etiqueta de campo pasa `variant="field"`.
+- La clase del contenedor de un control que se envuelve solo es `fieldClassName` (el `KapiField` propio; en
+  `KapiNumberStepper` y `KapiSlider`, su caja). `wrapperClassName` sigue andando como alias deprecado.
+- **Solo lectura.** `readOnly` por prop o desde `KapiField readOnly` (contexto, como `invalid`) en `KapiSelect`,
+  `KapiDatePicker`, `KapiDateRangePicker`, `KapiAutocomplete`, `KapiNumberStepper`, `KapiTagInput`,
+  `KapiChecklist`, `KapiSegmented`, `KapiSlider` y `KapiRating`: el control se enfoca y su valor se ve y se copia,
+  pero no se edita ni se abre (`readonly` en los inputs, `aria-readonly` en combobox, listbox, radiogroup y
+  slider) y se pinta con `--kapi-soft`. La prop gana sobre el campo, también con `false`.
+- **Textos de estado.** Los menús y listas usan `emptyMessage` / `loadingMessage` (ReactNode) y la espera antes de
+  cargar es `loadDelay` (ms): `KapiSelect`, `KapiAutocomplete`, `KapiCommandPalette`, `KapiChatList`,
+  `KapiTableFilter`. Los nombres viejos (`noOptionsMessage`, `noResultsText`, `loadingText`, `debounceMs`,
+  `emptyLabel`, `empty`, `debounce`) siguen como alias deprecados; precedencia: canónico > alias > `labels`.
+
+  ```tsx
+  <form className="kapi-stack">
+    <KapiInput name="nombre" label="Nombre" required />
+    <KapiTextarea name="motivo" label="Motivo" help="Hasta 500 caracteres" />
+    <KapiSelect name="estado" label="Estado" options={estados} />
+    <KapiAutocomplete label="Docente" options={docentes} />
+    <KapiNumberStepper name="cupo" label="Cupo" min={0} />
+    <KapiDatePicker name="desde" variant="field" label="Desde" />
+    <KapiDateRangePicker name="periodo" variant="field" label="Período" />
+    <KapiTagInput name="correos" label="Correos" />
+    <KapiSegmented name="turno" label="Turno" items={turnos} />
+    <KapiRating name="nota" label="Calificación" defaultValue={3} />
+    <KapiSlider name="avance" label="Avance" showValue help="Porcentaje cumplido" />
+    <KapiChecklist label="Áreas" items={areas} help="Elige al menos una" />
+    <KapiSwitch name="avisos" label="Recibir avisos" />
+    <KapiCheckbox name="acepto" label="Acepto los términos" />
+  </form>
+  ```
+
 - **Controlado o sin controlar.** Todo control de valor acepta los dos modos: `value` + `onChange`
   (controlado: el control muestra lo que diga `value` y cambiar sólo avisa) o `defaultValue` (sin
   controlar: el control guarda los cambios y además avisa con `onChange`, si llega). Manda `value` cuando es
@@ -1589,7 +1819,7 @@ o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con
 | `KapiDatePicker`                            | `yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode` (como los inputs nativos) |
 | `KapiDateRangePicker`                       | `name.from` y `name.to`, cada uno `yyyy-mm-dd` (vacíos sin rango)                 |
 | `KapiSlider` / `KapiRating`                 | el número                                                                         |
-| `KapiSegmented`                             | el `id` elegido, siempre (no tiene `disabled`)                                    |
+| `KapiSegmented`                             | el `id` elegido (nada con `disabled`, como un campo nativo)                       |
 | `KapiCheckbox` / `KapiSwitch` / `KapiRadio` | `value` (o `on`) solo si está marcado                                             |
 
 ## Textos y locale

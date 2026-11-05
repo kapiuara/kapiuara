@@ -1,9 +1,9 @@
-import { useId, type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
+import { type CSSProperties, type InputHTMLAttributes, type ReactNode, type Ref } from "react";
 import "./inputsExtra.css";
 import { clampToStep, percentOf } from "./sliderLogic";
-import { useKapiField } from "./KapiField";
+import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
-import { nativeFieldProps, resolveFieldClassName } from "./fieldLogic";
+import { nativeFieldProps, resolveFieldClassName, resolveReadOnly } from "./fieldLogic";
 
 export type KapiSliderTone = "primary" | "success" | "warning" | "danger";
 
@@ -25,8 +25,18 @@ export type KapiSliderProps = Omit<
   step?: number;
   /** Color of the filled track and the thumb. */
   tone?: KapiSliderTone;
-  /** Label above the slider. */
+  /**
+   * Etiqueta arriba del slider, en la misma fila que `showValue` (por eso no es el `<label>` de un
+   * `KapiField`: el valor va a su derecha). Lo nombra con `for`.
+   */
   label?: ReactNode;
+  /** Ayuda / mensaje de error bajo el slider (lo envuelve en un `KapiField` sin etiqueta). */
+  help?: ReactNode | undefined;
+  /**
+   * Solo lectura: se enfoca y muestra el valor, pero no se mueve (`aria-readonly`). Sin la prop, lo
+   * toma del `KapiField`.
+   */
+  readOnly?: boolean | undefined;
   /** Show the current value at the right of the label row. */
   showValue?: boolean;
   /** Format the shown value (e.g. `(v) => `${v}%``). */
@@ -48,16 +58,19 @@ export type KapiSliderProps = Omit<
 export const sliderClasses = ({
   tone = "primary",
   disabled = false,
+  readOnly = false,
   className = ""
 }: {
   tone?: KapiSliderTone | undefined;
   disabled?: boolean | undefined;
+  readOnly?: boolean | undefined;
   className?: string | undefined;
 } = {}): string =>
   [
     "kapi-slider",
     tone !== "primary" && `kapi-slider--${tone}`,
     disabled && "kapi-slider--disabled",
+    readOnly && "kapi-slider--readonly",
     className
   ]
     .filter(Boolean)
@@ -79,6 +92,8 @@ export const KapiSlider = ({
   step = 1,
   tone,
   label,
+  help,
+  readOnly: readOnlyProp,
   showValue,
   formatValue,
   fieldClassName,
@@ -95,11 +110,13 @@ export const KapiSlider = ({
   "aria-required": ariaRequired,
   ...rest
 }: KapiSliderProps) => {
-  const autoId = useId();
-  const field = useKapiField();
+  // `help` lo envuelve en un `KapiField` propio (sin etiqueta: la suya va en la fila del valor).
+  const own = useOwnField({ id, help, required, invalid, readOnly: readOnlyProp });
+  const autoId = own.autoId;
+  const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onChange);
   // With its own `label`, the slider is its own field; otherwise the wrapping `KapiField` names it.
-  const a11y = nativeFieldProps(label != null ? null : field, {
+  const a11y = nativeFieldProps(own.wraps ? own.field : label != null ? null : own.field, {
     id,
     describedBy,
     invalid,
@@ -113,11 +130,12 @@ export const KapiSlider = ({
   const hasHead = label != null || showValue;
   const valueText = formatValue ? formatValue(current) : undefined;
 
-  return (
+  return own.wrap(
     <div
       className={sliderClasses({
         tone,
         disabled,
+        readOnly,
         className: resolveFieldClassName(fieldClassName, wrapperClassName)
       })}
     >
@@ -144,9 +162,13 @@ export const KapiSlider = ({
         step={step}
         value={current}
         aria-valuetext={valueText}
+        aria-readonly={readOnly || undefined}
         disabled={disabled}
         style={{ ...styleProp, ...style }}
-        onChange={(e) => setValue(clampToStep(Number(e.target.value), { min, max, step }))}
+        // Solo lectura: el rango nativo no tiene `readonly`; el valor controlado vuelve a su lugar.
+        onChange={(e) => {
+          if (!readOnly) setValue(clampToStep(Number(e.target.value), { min, max, step }));
+        }}
       />
     </div>
   );

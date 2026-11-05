@@ -212,7 +212,7 @@ export const ThemeEditor = ({
             {FONT_OPTIONS.map((option) => (
               <KapiButton
                 key={option.key}
-                variant={font === option.key ? "primary" : "default"}
+                tone={font === option.key ? "primary" : "neutral"}
                 aria-pressed={font === option.key}
                 onClick={() => setFont(option.key)}
               >
@@ -305,10 +305,10 @@ export const ThemeEditor = ({
               </KapiBadge>
             </div>
             <div className="kapi-cluster">
-              <KapiButton variant="primary">Primario</KapiButton>
+              <KapiButton tone="primary">Primario</KapiButton>
               <KapiButton>Secundario</KapiButton>
-              <KapiButton variant="success">Éxito</KapiButton>
-              <KapiButton variant="danger">Peligro</KapiButton>
+              <KapiButton tone="success">Éxito</KapiButton>
+              <KapiButton tone="danger">Peligro</KapiButton>
             </div>
           </div>
         </div>
@@ -341,7 +341,7 @@ export const ThemeEditor = ({
             Descargar .json
           </KapiButton>
           <KapiButton
-            variant="primary"
+            tone="primary"
             icon={<Upload size={16} strokeWidth={2} />}
             disabled={!json.trim()}
             onClick={importTheme}

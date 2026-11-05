@@ -108,6 +108,21 @@ describe("KapiCanvasForm (DOM)", () => {
     expect(onClose).toHaveBeenCalledTimes(2);
   });
 
+  it("dismissible={false}: sólo Cancelar cierra (sin X ni Escape)", async () => {
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiCanvasForm open title="Nuevo" dismissible={false} onClose={onClose} onSubmit={() => {}}>
+        <input aria-label="Nombre" />
+      </KapiCanvasForm>
+    );
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    screen.getByRole("textbox", { name: "Nombre" }).focus();
+    await user.keyboard("{Escape}");
+    expect(onClose).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
   it("abierto no tiene violaciones de axe", async () => {
     const { container } = renderKapi(
       <KapiCanvasForm open title="Nuevo alumno" onClose={() => {}} onSubmit={() => {}}>

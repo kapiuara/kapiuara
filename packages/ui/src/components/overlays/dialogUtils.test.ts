@@ -3,10 +3,12 @@ import {
   clamp,
   createScrollLock,
   dialogNameProps,
+  isTrappedDialog,
   maxTransitionMs,
   modalClasses,
   originFromRect,
   parseCssTime,
+  resolveDismiss,
   toCssSize
 } from "./dialogUtils";
 
@@ -129,5 +131,49 @@ describe("dialogNameProps", () => {
       "aria-labelledby": undefined,
       "aria-label": undefined
     });
+  });
+});
+
+describe("resolveDismiss", () => {
+  it("por defecto todas las vías de cierre quedan prendidas", () => {
+    expect(resolveDismiss({})).toEqual({ closeOnEscape: true, closeOnBackdrop: true, closeButton: true });
+  });
+  it("dismissible={false} apaga Escape, fondo y X", () => {
+    expect(resolveDismiss({ dismissible: false })).toEqual({
+      closeOnEscape: false,
+      closeOnBackdrop: false,
+      closeButton: false
+    });
+  });
+  it("cada prop explícita gana sobre dismissible", () => {
+    expect(resolveDismiss({ dismissible: false, closeOnEscape: true, closeButton: true })).toEqual({
+      closeOnEscape: true,
+      closeOnBackdrop: false,
+      closeButton: true
+    });
+    expect(resolveDismiss({ closeButton: false })).toEqual({
+      closeOnEscape: true,
+      closeOnBackdrop: true,
+      closeButton: false
+    });
+  });
+});
+
+describe("isTrappedDialog", () => {
+  const blocked = { closeOnEscape: false, closeOnBackdrop: false, closeButton: false };
+  const root = (html: string) => {
+    const el = document.createElement("div");
+    el.innerHTML = html;
+    return el;
+  };
+  it("sin X ni Escape y sin controles: atrapado", () => {
+    expect(isTrappedDialog(blocked, root("<p>Nada</p><button disabled>x</button>"))).toBe(true);
+  });
+  it("con un botón propio no avisa", () => {
+    expect(isTrappedDialog(blocked, root("<button>Guardar</button>"))).toBe(false);
+  });
+  it("con X o con Escape no avisa", () => {
+    expect(isTrappedDialog({ ...blocked, closeButton: true }, root(""))).toBe(false);
+    expect(isTrappedDialog({ ...blocked, closeOnEscape: true }, root(""))).toBe(false);
   });
 });

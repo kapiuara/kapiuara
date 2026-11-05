@@ -39,7 +39,7 @@ export const TagInputDemo = () => {
             />
           </KapiField>
           <div style={{ marginTop: 12 }}>
-            <KapiButton type="submit" variant="primary">
+            <KapiButton type="submit" tone="primary">
               Enviar
             </KapiButton>
           </div>

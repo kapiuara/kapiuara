@@ -211,7 +211,8 @@ export const TableToolsDemo = () => {
             toolbar={
               <KapiButton
                 size="sm"
-                variant="tonal-primary"
+                tone="primary"
+                variant="tonal"
                 loading={syncing}
                 onClick={() => setSyncing(true)}
               >

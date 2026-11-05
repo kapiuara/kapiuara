@@ -57,3 +57,93 @@ export const resolveBadgeLook = (
 
 const isAppearance = (value: unknown): value is KapiBadgeAppearance =>
   typeof value === "string" && APPEARANCES.has(value);
+
+/** Forma de un botón: `solid` (color pleno), `outline` (borde de color), `tonal` (fondo suave) o `ghost` (sin fondo). */
+export type KapiButtonAppearance = "solid" | "outline" | "tonal" | "ghost";
+
+/**
+ * Valores viejos de `variant` en `KapiButton`, que mezclaban color y forma. Siguen andando: se leen
+ * por valor como su par `tone` + `variant` (ver `resolveButtonLook`).
+ */
+export type KapiLegacyButtonVariant =
+  | "default"
+  | "primary"
+  | "danger"
+  | "success"
+  | "warning"
+  | "info"
+  | "tonal"
+  | "ghost"
+  | "outline-primary"
+  | "outline-success"
+  | "outline-warning"
+  | "outline-danger"
+  | "tonal-primary"
+  | "tonal-success"
+  | "tonal-warning"
+  | "tonal-danger";
+
+type ButtonLook = { tone: KapiTone; appearance: KapiButtonAppearance };
+
+const BUTTON_APPEARANCES: ReadonlySet<string> = new Set<KapiButtonAppearance>([
+  "solid",
+  "outline",
+  "tonal",
+  "ghost"
+]);
+
+/** Par canónico de cada valor viejo que no es una forma (`tonal` y `ghost` ya lo son). */
+const LEGACY_BUTTON_LOOK: Record<string, ButtonLook> = {
+  default: { tone: "neutral", appearance: "solid" },
+  primary: { tone: "primary", appearance: "solid" },
+  danger: { tone: "danger", appearance: "solid" },
+  success: { tone: "success", appearance: "solid" },
+  warning: { tone: "warning", appearance: "solid" },
+  info: { tone: "info", appearance: "solid" },
+  "outline-primary": { tone: "primary", appearance: "outline" },
+  "outline-success": { tone: "success", appearance: "outline" },
+  "outline-warning": { tone: "warning", appearance: "outline" },
+  "outline-danger": { tone: "danger", appearance: "outline" },
+  "tonal-primary": { tone: "primary", appearance: "tonal" },
+  "tonal-success": { tone: "success", appearance: "tonal" },
+  "tonal-warning": { tone: "warning", appearance: "tonal" },
+  "tonal-danger": { tone: "danger", appearance: "tonal" }
+};
+
+/**
+ * Color y forma de un botón. Antes `variant` llevaba las dos cosas (`outline-danger`); ahora el color
+ * va en `tone` y la forma en `variant`. Se decide por el valor: una forma en `variant` es la API
+ * nueva; un valor combinado es la vieja (deprecada) y se lee como su par. Si llegan las dos, gana
+ * `tone`. Sin `tone`, el color es `neutral`, salvo `variant="tonal"` sola, que siempre fue primary.
+ */
+export const resolveButtonLook = (
+  tone: KapiTone | undefined,
+  variant: KapiButtonAppearance | KapiLegacyButtonVariant | undefined
+): ButtonLook => {
+  if (variant !== undefined && BUTTON_APPEARANCES.has(variant)) {
+    const appearance = variant as KapiButtonAppearance;
+    return { tone: tone ?? (appearance === "tonal" ? "primary" : "neutral"), appearance };
+  }
+  const legacy = variant === undefined ? undefined : LEGACY_BUTTON_LOOK[variant];
+  return { tone: tone ?? legacy?.tone ?? "neutral", appearance: legacy?.appearance ?? "solid" };
+};
+
+/**
+ * Sufijo de la clase `kapi-btn--*` de un color y una forma (`null`: el botón por defecto). Neutral
+ * no tiene relleno propio: `solid` y `outline` son el botón por defecto (borde + card).
+ */
+export const buttonLookModifier = ({ tone, appearance }: ButtonLook): string | null => {
+  if (tone === "neutral") {
+    return appearance === "tonal" ? "tonal-neutral" : appearance === "ghost" ? "ghost" : null;
+  }
+  return appearance === "solid" ? tone : `${appearance}-${tone}`;
+};
+
+/** Colores que dibuja un ítem de menú o de acciones de tabla. */
+export type KapiMenuItemTone = Extract<KapiTone, "danger">;
+
+/** Color de un ítem de menú: gana `tone`; si falta, el viejo `danger: true` es `danger`. */
+export const resolveMenuItemTone = (
+  tone: KapiMenuItemTone | undefined,
+  danger: boolean | undefined
+): KapiMenuItemTone | undefined => tone ?? (danger === true ? "danger" : undefined);

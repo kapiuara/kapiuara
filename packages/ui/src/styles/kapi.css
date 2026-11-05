@@ -959,6 +959,12 @@
     font-size: 26px;
     color: var(--kapi-ink);
   }
+  .kapi-subtitle {
+    margin: var(--kapi-space-3) 0 0;
+    font-weight: 800;
+    font-size: var(--kapi-fs-lg);
+    color: var(--kapi-ink-2);
+  }
   .kapi-filters {
     display: flex;
     align-items: center;

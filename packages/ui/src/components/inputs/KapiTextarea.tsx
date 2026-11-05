@@ -1,6 +1,5 @@
 import {
   useCallback,
-  useId,
   useLayoutEffect,
   useRef,
   type InputEvent,
@@ -9,7 +8,8 @@ import {
   type TextareaHTMLAttributes
 } from "react";
 import "./inputsExtra.css";
-import { KapiField, useKapiField, type KapiFieldStatus } from "./KapiField";
+import type { KapiFieldStatus } from "./KapiField";
+import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
@@ -71,12 +71,17 @@ export const KapiTextarea = ({
   ref,
   ...rest
 }: KapiTextareaFieldProps) => {
-  const field = useKapiField();
   const { invalid, status } = resolveValidation(invalidProp, statusProp);
-  const wraps = label != null || Boolean(help);
-  const autoId = useId();
-  const controlId = id ?? (wraps ? autoId : field?.controlId);
-  const helpId = help ? `${controlId}-help` : undefined;
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    required,
+    invalid: invalidProp,
+    status: statusProp,
+    fieldClassName
+  });
+  const { controlId, helpId } = own;
   const innerRef = useRef<HTMLTextAreaElement | null>(null);
 
   const setRefs = useCallback(
@@ -117,7 +122,7 @@ export const KapiTextarea = ({
     <textarea
       {...rest}
       ref={setRefs}
-      {...fieldControlProps(wraps ? null : field, {
+      {...fieldControlProps(own.outer, {
         id: controlId,
         describedBy: joinIds(helpId, rest["aria-describedby"]),
         invalid
@@ -129,18 +134,5 @@ export const KapiTextarea = ({
     />
   );
 
-  if (!wraps) return control;
-  return (
-    <KapiField
-      label={label}
-      htmlFor={controlId}
-      required={required}
-      help={help}
-      helpId={helpId}
-      status={status}
-      className={fieldClassName}
-    >
-      {control}
-    </KapiField>
-  );
+  return own.wrap(control);
 };

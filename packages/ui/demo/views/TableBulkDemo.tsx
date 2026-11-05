@@ -107,7 +107,7 @@ export const TableBulkDemo = () => {
               />
               <KapiButton
                 size="sm"
-                variant="danger"
+                tone="danger"
                 onClick={() => {
                   window.alert(`Eliminar ${ids.length} filas: ${ids.join(", ")}`);
                   clear();

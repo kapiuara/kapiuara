@@ -12,7 +12,7 @@ export const EmptyDemo = () => (
         icon={<Inbox size={26} strokeWidth={1.8} />}
         title="Todavía no hay trámites"
         description="Cuando inicies un trámite, vas a poder seguirlo desde acá."
-        action={<KapiButton variant="primary">Iniciar trámite</KapiButton>}
+        action={<KapiButton tone="primary">Iniciar trámite</KapiButton>}
       />
     </div>
 

@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -89,6 +89,113 @@ describe("KapiModal (DOM)", () => {
     await user.keyboard("{Escape}");
     expect(onClose).not.toHaveBeenCalled();
     expect(screen.getByRole("dialog", { name: "Bloqueante" })).toHaveAttribute("open");
+  });
+
+  it("por defecto muestra la X", () => {
+    renderKapi(
+      <KapiModal open title="Ficha" onClose={() => {}}>
+        <p>Contenido</p>
+      </KapiModal>
+    );
+    expect(screen.getByRole("button", { name: "Cerrar" })).toBeInTheDocument();
+  });
+
+  it("closeButton={false} oculta la X (también sin header)", () => {
+    const { rerender } = renderKapi(
+      <KapiModal open title="Ficha" closeButton={false} onClose={() => {}}>
+        <button type="button">Ok</button>
+      </KapiModal>
+    );
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    rerender(
+      <KapiModal open title="Ficha" hideHeader closeButton={false} onClose={() => {}}>
+        <button type="button">Ok</button>
+      </KapiModal>
+    );
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+  });
+
+  it("dismissible={false}: ni Escape ni el fondo cierran y no hay X; cierra el botón propio", async () => {
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiModal
+        open
+        title="Bloqueante"
+        dismissible={false}
+        onClose={onClose}
+        footer={
+          <button type="button" onClick={onClose}>
+            Listo
+          </button>
+        }
+      >
+        <input aria-label="Nombre" />
+      </KapiModal>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Bloqueante" });
+    await user.keyboard("{Escape}");
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    expect(dialog).toHaveAttribute("open");
+    expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: "Listo" }));
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("closeOnEscape explícito gana sobre dismissible={false}", async () => {
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiModal open title="Mixto" dismissible={false} closeOnEscape onClose={onClose}>
+        <button type="button">Ok</button>
+      </KapiModal>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Mixto" });
+    fireEvent.mouseDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClose).not.toHaveBeenCalled();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("Chrome: 2º Escape no cancelable con closeOnEscape={false} reabre sin avisar al padre", async () => {
+    const onClose = vi.fn();
+    renderKapi(
+      <KapiModal open title="Bloqueante" closeOnEscape={false} onClose={onClose}>
+        <button type="button">Ok</button>
+      </KapiModal>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Bloqueante" }) as HTMLDialogElement;
+    // Lo que hace Chrome con un 2º Escape sin interacción: `cancel` no cancelable y cierre forzado.
+    dialog.dispatchEvent(new Event("cancel", { cancelable: false }));
+    dialog.close();
+    expect(dialog.open).toBe(false);
+    await waitFor(() => expect(dialog.open).toBe(true));
+    expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("Chrome: 2º Escape no cancelable con Escape habilitado sí pide el cierre", () => {
+    const onClose = vi.fn();
+    renderKapi(
+      <KapiModal open title="Normal" onClose={onClose}>
+        <button type="button">Ok</button>
+      </KapiModal>
+    );
+    const dialog = screen.getByRole("dialog", { name: "Normal" }) as HTMLDialogElement;
+    dialog.dispatchEvent(new Event("cancel", { cancelable: false }));
+    dialog.close();
+    expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("dismissible={false} sin ningún control avisa en desarrollo", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderKapi(
+      <KapiModal open title="Atrapado" dismissible={false} onClose={() => {}}>
+        <p>Sin salida</p>
+      </KapiModal>
+    );
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("KapiModal"));
+    warn.mockRestore();
   });
 
   it("aria-label y aria-labelledby nativos nombran al diálogo", () => {

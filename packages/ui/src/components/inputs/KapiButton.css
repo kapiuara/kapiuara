@@ -1,0 +1,43 @@
+/* KapiButton · combinaciones `tone` + `variant` que no tenían valor combinado viejo. Las que sí lo tenían
+   (`--primary`, `--outline-danger`, `--tonal-success`…) siguen en styles/kapi.css. El viejo `variant="tonal"`
+   ahora dibuja `--tonal-primary` (mismas declaraciones que `.kapi-btn--tonal`, que queda en la base). */
+.kapi {
+  .kapi-btn--outline-info {
+    background: var(--kapi-card);
+    border-color: var(--kapi-info);
+    color: var(--kapi-info);
+  }
+  .kapi-btn--tonal-info {
+    background: var(--kapi-info-bg);
+    color: var(--kapi-info);
+    border-color: transparent;
+  }
+  .kapi-btn--tonal-neutral {
+    background: var(--kapi-neutral-bg);
+    color: var(--kapi-ink-2);
+    border-color: transparent;
+  }
+  .kapi-btn--ghost-primary,
+  .kapi-btn--ghost-success,
+  .kapi-btn--ghost-info,
+  .kapi-btn--ghost-warning,
+  .kapi-btn--ghost-danger {
+    background: transparent;
+    border-color: transparent;
+  }
+  .kapi-btn--ghost-primary {
+    color: var(--kapi-primary-ink);
+  }
+  .kapi-btn--ghost-success {
+    color: var(--kapi-success);
+  }
+  .kapi-btn--ghost-info {
+    color: var(--kapi-info);
+  }
+  .kapi-btn--ghost-warning {
+    color: var(--kapi-warning);
+  }
+  .kapi-btn--ghost-danger {
+    color: var(--kapi-danger);
+  }
+}

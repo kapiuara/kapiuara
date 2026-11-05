@@ -487,3 +487,23 @@ export const parseText = (
   }
   return base;
 };
+
+/** Cara de `KapiDatePicker`/`KapiDateRangePicker`: campo de formulario o chip de una fila de filtros. */
+export type KapiDatePickerVariant = "field" | "chip";
+
+/**
+ * ¿El picker se dibuja como chip? `variant` decide; sin ella, rige la regla vieja: `icon`, `chipLabel`
+ * o `label` arman el chip (por eso un `label` suelto sigue siendo el rótulo del chip, alias deprecado).
+ */
+export const pickerIsChip = ({
+  variant,
+  icon,
+  chipLabel,
+  label
+}: {
+  variant?: KapiDatePickerVariant | undefined;
+  icon?: unknown;
+  chipLabel?: string | undefined;
+  label?: unknown;
+}): boolean =>
+  variant === undefined ? Boolean(icon) || Boolean(chipLabel) || Boolean(label) : variant === "chip";

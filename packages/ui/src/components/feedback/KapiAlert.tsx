@@ -1,7 +1,18 @@
 import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
-import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideProps } from "lucide-react";
 import { resolveTone, type KapiTone } from "../tone";
+import { joinClasses } from "../rootProps";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiLabelsOverride } from "../labelsLogic";
+import { KapiButton } from "../inputs/KapiButton";
 import "./feedback.css";
+
+export type KapiAlertLabels = {
+  /** Nombre accesible del botón de cierre (con `onClose`). */
+  close: string;
+};
+
+export const DEFAULT_ALERT_LABELS: KapiAlertLabels = { close: "Cerrar aviso" };
 
 /** Tonos de `KapiAlert` (subconjunto de `KapiTone`). */
 export type KapiAlertTone = Extract<KapiTone, "info" | "success" | "warning" | "danger">;
@@ -29,6 +40,15 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
    * que no debe anunciarse.
    */
   role?: KapiAlertRole;
+  /**
+   * Ícono a la izquierda. Sin la prop, el del tono (info, check, triángulo, cruz); `false` lo oculta
+   * y un nodo propio lo reemplaza (decorativo: se marca `aria-hidden`).
+   */
+  icon?: ReactNode | false | undefined;
+  /** Hace el aviso descartable: dibuja una X a la derecha que llama a `onClose`. El padre lo desmonta. */
+  onClose?: (() => void) | undefined;
+  /** Textos fijos (nombre accesible de la X). */
+  labels?: KapiLabelsOverride<KapiAlertLabels> | undefined;
 };
 
 export type KapiAlertRole = "alert" | "status" | "none";
@@ -56,25 +76,46 @@ export const KapiAlert = ({
   title,
   children,
   action,
+  icon,
+  onClose,
+  labels,
   className,
   role,
   ...rest
 }: KapiAlertProps) => {
+  const tx = useLabels("alert", DEFAULT_ALERT_LABELS, labels);
   const resolved = resolveTone(toneProp, variant, "info");
   const tone: KapiAlertTone = resolved in ICO ? (resolved as KapiAlertTone) : "info";
   const { Icon, color } = ICO[tone];
   return (
     <div
       {...rest}
-      className={`kapi-alert kapi-alert--${tone}${className ? ` ${className}` : ""}`}
+      className={joinClasses("kapi-alert", `kapi-alert--${tone}`, className)}
       role={alertRole(tone, role)}
     >
-      <Icon className="kapi-alert__ico" size={19} strokeWidth={2} color={color} />
+      {icon === undefined ? (
+        <Icon className="kapi-alert__ico" size={19} strokeWidth={2} color={color} />
+      ) : icon === false || icon === null ? null : (
+        <span className="kapi-alert__ico kapi-alert__ico--custom" style={{ color }} aria-hidden="true">
+          {icon}
+        </span>
+      )}
       <div className="kapi-alert__body">
         {title && <div className="kapi-alert__title">{title}</div>}
         {children && <div className="kapi-alert__msg">{children}</div>}
       </div>
       {action}
+      {onClose && (
+        <KapiButton
+          className="kapi-alert__close"
+          variant="ghost"
+          size="sm"
+          iconOnly
+          icon={<X size={16} strokeWidth={2.2} aria-hidden="true" />}
+          aria-label={tx.close}
+          onClick={onClose}
+        />
+      )}
     </div>
   );
 };

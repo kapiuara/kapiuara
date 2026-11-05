@@ -2,6 +2,113 @@
 
 ## No publicado
 
+### Menús, cuenta en el rail, alertas y select: piezas que faltaban
+
+- Agregado: `KapiMenuButton` suma `size` (la escala de `KapiButton`), `disabled`, estado `open` / `defaultOpen` /
+  `onOpenChange(open)`, disparador solo ícono (`label` omitido: botón cuadrado con `icon` y `aria-label`, que el
+  tipo exige) y `chevron` (por defecto visible con texto y oculto solo con ícono). `label` pasa a ser opcional;
+  `label={null}` sigue dibujando el botón de antes (ícono y chevron, no cuadrado).
+- Corregido: Escape y el clic afuera de `KapiMenuButton` van por la pila compartida de capas (`useDismiss`): Escape
+  ya no corta la propagación (`stopPropagation`), se consume con `preventDefault`; dentro de un modal cierra solo
+  el menú y el siguiente cierra el modal.
+- Agregado: `KapiRailAccount`, el disparador de la cuenta en el `footer` de `KapiRail` (avatar con iniciales +
+  «Cuenta», `aria-haspopup`/`aria-expanded` con `open`; en un rail `compact` el texto va a `aria-label` y a un
+  tooltip). Reemplaza al botón armado a mano con las clases internas `kapi-rail__item--account` /
+  `kapi-rail__avatar`. `KapiRailLabels` suma `account` («Cuenta»).
+- Agregado: `KapiAlert` suma `icon` (sin la prop, el del tono; `false` lo oculta; un nodo propio lo reemplaza) y
+  `onClose`, que dibuja una X con nombre accesible de la nueva clave de textos `alert` (`DEFAULT_ALERT_LABELS`,
+  `KapiAlertLabels`: «Cerrar aviso») y prop `labels`. `className` se une con `joinClasses`.
+- Agregado: `KapiSelect` `renderOption(opt, ctx)` recibe `{ selected, active, disabled, query }`
+  (`KapiSelectRenderContext`; la forma de un argumento sigue valiendo) y `renderValue(selected)` dibuja el
+  disparador cerrado con valor (reemplaza el texto en simple y los chips en `multiple`).
+- Corregido: el `<input type="hidden">` de `KapiSegmented` con `name` ya no se envía cuando el control está
+  `disabled`, como un campo nativo deshabilitado. Si un formulario contaba con ese valor, habilítalo o léelo del
+  estado.
+
+### `KapiTable`: paginación en el cliente
+
+- Agregado: `pagination={{ mode: "client" }}` (`KapiTableClientPagination`): la tabla filtra, ordena y después corta
+  la página de `rows`; acota la página si las filas se achican y vuelve a la 1 cuando cambia el filtro o el tamaño
+  de página. Estado `page` / `defaultPage` / `onPageChange` y `pageSize` / `defaultPageSize` (10) /
+  `onPageSizeChange`, `pageSizeOptions` y `showEdges`. «Seleccionar todo» marca la página visible (como en el modo
+  servidor) y el CSV exporta todas las filas filtradas y ordenadas. Sin `mode`, la paginación de servidor no cambia
+  (`KapiTablePagination` suma `mode?: "server"` y ahora se exporta del paquete).
+
+### Formularios: un solo `label`, `chipLabel`, `readOnly` y textos de estado
+
+El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo dibujo hasta 1.0.
+
+- Agregado: `label`, `help` y `fieldClassName` en `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`,
+  `KapiTagInput`, `KapiRating` y `KapiSegmented`: con `label` o `help` el control se envuelve solo en un `KapiField`,
+  por el mismo camino que `KapiInput` (`KapiTextarea`, `KapiAutocomplete` y `KapiNumberStepper` pasan a usarlo sin
+  cambio visible). `KapiSlider` y `KapiChecklist` conservan su título propio en `label` y suman `help`.
+- Renombrado: el rótulo del chip es `chipLabel` en `KapiSelect variant="chip"`, `KapiDatePicker` y
+  `KapiDateRangePicker`; en el chip, `label` sin `chipLabel` sigue siendo el rótulo (alias deprecado). Los pickers
+  suman `variant: "field" | "chip"` (`KapiDatePickerVariant`); sin ella, la regla de siempre (`icon`, `chipLabel` o
+  `label` arman el chip). `label` de `KapiSelect` pasa de `string` a `ReactNode`.
+- Renombrado: `emptyMessage` / `loadingMessage` (ReactNode) y `loadDelay` (ms) en todos: `KapiSelect`
+  (`noOptionsMessage` deprecado; `loadingMessage` pasa a ReactNode), `KapiAutocomplete` (`noResultsText`,
+  `loadingText`, `debounceMs`), `KapiCommandPalette` (`emptyLabel`), `KapiChatList` (`empty`) y `KapiTableFilter`
+  (`debounce`). Precedencia: canónico > alias > `labels`.
+- Agregado: `KapiSwitch` acepta `label`: el texto va dentro de su propio `<label>` (clase `kapi-switchfield`); sin
+  `label`, el marcado no cambia.
+- Agregado: `readOnly` en `KapiSelect`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiAutocomplete`,
+  `KapiNumberStepper`, `KapiTagInput`, `KapiChecklist`, `KapiSegmented`, `KapiSlider` y `KapiRating`, y
+  `KapiField readOnly` por contexto: enfocable, valor visible y copiable, sin editar ni abrir, con `aria-readonly`
+  donde el rol lo admite y fondo `--kapi-soft`.
+- Agregado: `KapiSegmented` suma `disabled` (entero y por ítem; el teclado saltea los deshabilitados con el mismo
+  motor que los menús, `nextEnabledIndex`) y `size: "sm" | "md"` (`KapiSegmentedSize`).
+- Agregado: `KapiTabs` suma `disabled` (entero y por pestaña) y `size: "sm" | "md"` (`KapiTabsSize`); `KapiFilterChips`
+  suma `disabled` (entero y por chip). El teclado saltea los deshabilitados con `nextEnabledIndex`, y si la opción
+  activa está deshabilitada el tab stop pasa a la primera elegible. `nextTabId`, `nextChipIndex` y `activeChipIndex`
+  aceptan un predicado `isDisabled` opcional (sin él, el resultado de siempre).
+- Corregido: si el `value` de `KapiTabs` no coincide con ninguna pestaña, la primera habilitada queda alcanzable con
+  Tab (antes ninguna lo estaba).
+- Arreglado: el contexto de `KapiField` ya no se recrea cuando `label` es un nodo nuevo en cada render.
+
+### Renombres: color y forma en botones, ítems de menú y acciones de tabla
+
+El nombre nuevo es el canónico; el viejo queda como alias `@deprecated` con el mismo dibujo hasta 1.0.
+
+- `KapiButton` y `KapiMenuButton`: `variant` mezclaba color y forma (`primary`, `outline-danger`,
+  `tonal-success`…). Ahora `tone` es el color (`KapiButtonTone`, cualquier `KapiTone`) y `variant` la forma
+  (`KapiButtonAppearance`: `solid` · `outline` · `tonal` · `ghost`): `variant="outline-danger"` →
+  `tone="danger" variant="outline"`, `variant="primary"` → `tone="primary"`, `variant="tonal"` →
+  `tone="primary" variant="tonal"`. Los valores combinados se leen por valor; si llegan con `tone`, gana `tone`.
+  `KapiButtonVariant` queda como tipo deprecado. `variant="tonal"` sin `tone` sigue siendo `primary`.
+- Agregado: las combinaciones que no tenían valor combinado (`tone="info" variant="outline"`, `tonal` en `info` y
+  `neutral`, `ghost` en cada color) tienen su clase (`kapi-btn--outline-info`, `--tonal-info`, `--tonal-neutral`,
+  `--ghost-<tono>`).
+- Cambiado: el viejo `variant="tonal"` dibuja la clase `kapi-btn--tonal-primary` (mismas declaraciones);
+  `.kapi-btn--tonal` sigue en el CSS.
+- `KapiMenuItem` y los ítems de `toolbarActions` (`KapiTableActionItem`): `danger: true` → `tone: "danger"`
+  (`KapiMenuItemTone`). Misma clase `is-danger`.
+
+### Toasts: forma objeto, persistentes, `update`, `promise` y pausa
+
+- Agregado: `kapiToast.show({ tone, title, description, action, duration, id })` y la misma forma objeto en
+  `kapiToast.success|danger|info|warning` (el texto como primer argumento sigue igual).
+- Agregado: `kapiToast.update(id, cambios)` (con `duration` reinicia el timer) y `kapiToast.promise(promesa, { loading,
+success, error })`: toast de carga persistente con spinner que pasa a `success` o `danger` (textos fijos o funciones
+  del valor o del error); devuelve la misma promesa.
+- Arreglado: `duration: Infinity` cerraba el toast al instante; ahora `null` o `Infinity` lo dejan hasta que se cierra.
+- Cambiado: los timers se pausan con el puntero encima de la pila o el foco adentro.
+- Cambiado: los toasts `danger` se anuncian con `aria-live="assertive"` y se muestran arriba de la pila.
+- Tipos nuevos: `KapiToastShowOptions`, `KapiToastUpdate`, `KapiToastPromiseMessages`, `KapiToastMessage`;
+  `KapiToastItem` suma `description`, `loading` y `duration`.
+
+### `.kapi-subtitle` en la librería
+
+- Agregado: `.kapi-subtitle` (subtítulo de sección, junto a `.kapi-title`) pasa a la base. Antes solo existía en el
+  CSS del demo y las apps que la usaban quedaban sin estilo.
+
+### Modal bloqueante: `closeButton` y `dismissible`
+
+- Agregado: `closeButton` y `dismissible` en `KapiModal`, `KapiSplitModal`, `KapiOffcanvas` y `KapiCanvasForm`.
+  `closeButton={false}` oculta la X; `dismissible={false}` apaga Escape, el click en el fondo y la X de una vez (cada
+  prop explícita gana). Por defecto nada cambia. En desarrollo se avisa si un diálogo sin X ni Escape no trae ningún
+  botón para salir. Ver "Modal bloqueante" en el README.
+
 ### Corregido: contraste de los días de otro mes en el calendario
 
 Los días de otro mes (`.kapi-dp__day--out`) tenían contraste 2.1:1 por una opacidad de 0.5; son botones elegibles,

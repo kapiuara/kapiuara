@@ -66,6 +66,16 @@ describe("KapiTableFilter (DOM)", () => {
     expect(onFilter).toHaveBeenLastCalledWith({ text: "ana", column: null });
   });
 
+  it("loadDelay es el nombre canónico y gana sobre debounce", async () => {
+    const onFilter = vi.fn();
+    const { user } = setup(<Owner onFilter={onFilter} loadDelay={300} debounce={0} />);
+    await user.type(screen.getByRole("searchbox"), "ana");
+    expect(onFilter).not.toHaveBeenCalled();
+    act(() => vi.advanceTimersByTime(300));
+    expect(onFilter).toHaveBeenCalledTimes(1);
+    expect(onFilter).toHaveBeenLastCalledWith({ text: "ana", column: null });
+  });
+
   it("sin debounce emite en cada tecla", async () => {
     const onFilter = vi.fn();
     const { user } = setup(<Owner onFilter={onFilter} />);

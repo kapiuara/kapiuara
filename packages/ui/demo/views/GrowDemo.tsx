@@ -67,7 +67,7 @@ export const GrowDemo = () => {
           {["Izquierda", "Centro", "Derecha"].map((name) => (
             <KapiButton
               key={name}
-              variant="primary"
+              tone="primary"
               onClick={(e) => {
                 grow.capture(e);
                 setOpen(true);
@@ -92,7 +92,7 @@ export const GrowDemo = () => {
           onClose={close}
           growFrom={mode === "on" ? grow.origin : null}
           footer={
-            <KapiButton variant="primary" onClick={close}>
+            <KapiButton tone="primary" onClick={close}>
               Listo
             </KapiButton>
           }
