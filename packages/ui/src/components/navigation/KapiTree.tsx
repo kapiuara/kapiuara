@@ -25,6 +25,7 @@ import {
 } from "./treeLogic";
 import "./navigation.css";
 import { joinClasses } from "../rootProps";
+import { useTypeahead } from "../../hooks/useTypeahead";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
@@ -117,7 +118,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const [selectedInternal, setSelectedInternal] = useState<Id[]>(defaultSelected);
   const [focusId, setFocusId] = useState<string | null>(null);
   const items = useRef(new Map<string, HTMLLIElement>());
-  const typeahead = useRef<{ text: string; timer?: ReturnType<typeof setTimeout> }>({ text: "" });
+  const typeahead = useTypeahead(TYPEAHEAD_MS);
 
   const expanded = expandedProp ?? expandedInternal;
   const selected = selectedProp ?? selectedInternal;
@@ -211,11 +212,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (!isTypeaheadKey(event.key)) return;
     const from = byId.get(current)?.index;
     if (from === undefined) return;
-    const buffer = typeahead.current;
-    clearTimeout(buffer.timer);
-    buffer.text += event.key;
-    buffer.timer = setTimeout(() => (buffer.text = ""), TYPEAHEAD_MS);
-    const match = matchTypeahead(visible, from, buffer.text);
+    const match = matchTypeahead(visible, from, typeahead(event.key));
     if (match) {
       event.preventDefault();
       focusNode(match);
