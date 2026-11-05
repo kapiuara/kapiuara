@@ -2,6 +2,18 @@ import type { CSSProperties, HTMLAttributes, Ref } from "react";
 import { KapiAvatar, type KapiAvatarColor, type KapiAvatarSize, type KapiAvatarTone } from "./KapiAvatar";
 import { avatarOverlapPx, overflowLabel, splitAvatarGroup } from "./avatarGroupLogic";
 import "./display.css";
+import { useLabels } from "../locale/KapiLocaleProvider";
+import type { KapiLabelsOverride } from "../labelsLogic";
+
+/** Textos de `KapiAvatarGroup`; se pisan con `labels` o el `KapiLocaleProvider`. */
+export type KapiAvatarGroupLabels = {
+  /** Nombre accesible del "+N"; `{n}` = personas que no se muestran. */
+  overflow: string;
+};
+
+export const DEFAULT_AVATAR_GROUP_LABELS: KapiAvatarGroupLabels = {
+  overflow: "{n} más"
+};
 
 export type KapiAvatarGroupItem = {
   /** Nombre completo: iniciales, color automático y tooltip. */
@@ -25,6 +37,8 @@ export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   max?: number;
   /** Same scale as KapiAvatar: `sm` 28 · `md` 36 · `lg` 48, or px. */
   size?: KapiAvatarSize;
+  /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
+  labels?: KapiLabelsOverride<KapiAvatarGroupLabels> | undefined;
 };
 
 const SIZE_PX = { sm: 28, md: 36, lg: 48 } as const;
@@ -34,10 +48,12 @@ export function KapiAvatarGroup({
   items,
   max = 4,
   size = "md",
+  labels,
   className,
   style,
   ...rest
 }: KapiAvatarGroupProps) {
+  const tx = useLabels("avatarGroup", DEFAULT_AVATAR_GROUP_LABELS, labels);
   const { visible, overflow } = splitAvatarGroup(items, max);
   const px = typeof size === "number" ? size : SIZE_PX[size];
   const groupStyle: CSSProperties = {
@@ -72,7 +88,7 @@ export function KapiAvatarGroup({
           size={size}
           initials={overflowLabel(overflow)}
           title={hiddenNames || undefined}
-          aria-label={`${overflow} más`}
+          aria-label={tx.overflow.replace("{n}", String(overflow))}
         />
       )}
     </div>

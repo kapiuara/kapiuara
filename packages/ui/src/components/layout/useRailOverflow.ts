@@ -1,5 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState, type RefObject } from "react";
 import { railOverflowCounts } from "./railLogic";
+import { computedStyleOf } from "../../hooks/ownerDocument";
 
 type Options = {
   /** Sólo en la barra inferior móvil; en el rail vertical no se esconde nada. */
@@ -29,19 +30,19 @@ export const useRailOverflow = (
   const measure = useCallback(() => {
     const zone = zoneRef.current;
     if (!zone || !enabled) return;
-    const zoneStyle = getComputedStyle(zone);
+    const zoneStyle = computedStyleOf(zone);
     const gap = px(zoneStyle.columnGap);
     const safeGap = Number.isFinite(gap) ? gap : 0;
     const sep = zone.querySelector<HTMLElement>(".kapi-rail__sep");
     if (sep) {
-      const sepStyle = getComputedStyle(sep);
+      const sepStyle = computedStyleOf(sep);
       const margins = (px(sepStyle.marginLeft) || 0) + (px(sepStyle.marginRight) || 0);
       separatorCost.current = sep.offsetWidth + margins + safeGap;
     }
     const item = zone.querySelector<HTMLElement>(".kapi-rail__item");
     const { visible: next } = railOverflowCounts({
       available: zone.clientWidth - (px(zoneStyle.paddingLeft) || 0) - (px(zoneStyle.paddingRight) || 0),
-      itemWidth: item ? px(getComputedStyle(item).minWidth) : Number.NaN,
+      itemWidth: item ? px(computedStyleOf(item).minWidth) : Number.NaN,
       gap: safeGap,
       count,
       reserved: separators * separatorCost.current

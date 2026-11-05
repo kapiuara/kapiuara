@@ -38,14 +38,13 @@
     width: var(--kapi-scroll-fade);
   }
   .kapi-scroll-area[data-axis="x"] > .kapi-scroll-area__edge--start {
-    left: 0;
+    inset-inline-start: 0;
   }
   .kapi-scroll-area[data-axis="x"] > .kapi-scroll-area__edge--end {
-    right: 0;
+    inset-inline-end: 0;
   }
   .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge {
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     height: var(--kapi-scroll-fade);
   }
   .kapi-scroll-area[data-axis="y"] > .kapi-scroll-area__edge--start {

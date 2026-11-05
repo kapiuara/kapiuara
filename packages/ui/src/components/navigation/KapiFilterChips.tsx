@@ -11,6 +11,7 @@ import { joinClasses } from "../rootProps";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiFilterChipsLabels = {
   /** Nombre accesible del grupo. */
@@ -68,7 +69,7 @@ export function KapiFilterChips<Id extends string = string>({
   const tabStop = activeChipIndex(items, value ?? "");
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const next = nextChipIndex(index, items.length, e.key);
+    const next = nextChipIndex(index, items.length, logicalKeyOf(e));
     if (next == null) return;
     e.preventDefault();
     refs.current[next]?.focus();

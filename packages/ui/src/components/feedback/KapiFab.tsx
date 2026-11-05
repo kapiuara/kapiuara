@@ -15,6 +15,9 @@ import {
   clampFabPosition,
   fabPanelPlacement,
   isDragMove,
+  resolveFabCorner,
+  type FabLogicalCorner,
+  type FabPhysicalCorner,
   type FabPanelPlacement,
   type FabPosition
 } from "./fabLogic";
@@ -23,9 +26,11 @@ import { useDismiss } from "../../hooks/useDismiss";
 import { onViewportChange } from "../../hooks/rafThrottle";
 import { placementViewport } from "../../hooks/viewportInsetLogic";
 import type { KapiRootProps } from "../rootProps";
-import { useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
+import { directionOf } from "../../hooks/directionLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { activeElementOf, winOf } from "../../hooks/ownerDocument";
 
 export type KapiFabAction = {
   label: string;
@@ -33,7 +38,11 @@ export type KapiFabAction = {
   onClick?: () => void;
 };
 
-export type KapiFabPlacement = "br" | "bl" | "tr" | "tl";
+/**
+ * Rincón del FAB. Los lógicos (`bottom-end`…) siguen la dirección del texto (`end` = derecha en LTR,
+ * izquierda en RTL); los físicos (`br` · `bl` · `tr` · `tl`) quedan siempre del mismo lado.
+ */
+export type KapiFabPlacement = FabPhysicalCorner | FabLogicalCorner;
 
 export type KapiFabLabels = {
   /** Nombre accesible del botón principal (sin `label`). */
@@ -51,7 +60,7 @@ export type KapiFabPanelApi = {
 };
 
 /** Panel abierto sin arrastrar: sale del rincón de `position` hacia el centro de la ventana. */
-const PANEL_FROM_CORNER: Record<KapiFabPlacement, FabPanelPlacement> = {
+const PANEL_FROM_CORNER: Record<FabPhysicalCorner, FabPanelPlacement> = {
   br: "up-end",
   bl: "up-start",
   tr: "down-end",
@@ -70,7 +79,11 @@ export type KapiFabProps = KapiRootProps<HTMLDivElement> & {
   labels?: KapiLabelsOverride<KapiFabLabels> | undefined;
   /** Click del botón único (sin `actions`). */
   onClick?: (() => void) | undefined;
-  /** Esquina del viewport donde se ubica: `br` · `bl` · `tr` · `tl` (abajo/arriba, derecha/izquierda). */
+  /**
+   * Esquina del viewport donde se ubica: lógica (`bottom-end` · `bottom-start` · `top-end` · `top-start`,
+   * sigue la dirección del texto) o física (`br` · `bl` · `tr` · `tl`, abajo/arriba y derecha/izquierda).
+   * @default "bottom-end"
+   */
   position?: KapiFabPlacement | undefined;
   /** Permite arrastrarlo (queda siempre dentro del viewport). */
   draggable?: boolean | undefined;
@@ -98,7 +111,7 @@ export const KapiFab = ({
   label: labelProp,
   labels,
   onClick,
-  position = "br",
+  position = "bottom-end",
   draggable = false,
   panel,
   panelTitle,
@@ -137,13 +150,14 @@ export const KapiFab = ({
   const wrapRefs = useMergedRefs(wrapRef, ref);
   const dragged = useRef(false);
   const root = useKapiRoot();
+  const providerDir = useKapiDir();
   const speed = !hasPanel && actions.length > 0;
 
   const clampNow = useCallback((p: FabPosition): FabPosition => {
     const el = wrapRef.current;
     if (!el) return p;
     const r = el.getBoundingClientRect();
-    return clampFabPosition(p, { width: r.width, height: r.height }, placementViewport());
+    return clampFabPosition(p, { width: r.width, height: r.height }, placementViewport(el));
   }, []);
 
   // Cerrar el speed-dial o el panel al click afuera (salvo `keepOpen`) o con Escape.
@@ -152,7 +166,8 @@ export const KapiFab = ({
     outside: !(hasPanel && keepOpen),
     onDismiss: (reason) => {
       // Con el foco adentro, Escape lo devuelve al botón (si no, quedaría en un nodo que se desmonta).
-      const inside = reason === "escape" && (wrapRef.current?.contains(document.activeElement) ?? false);
+      const inside =
+        reason === "escape" && (wrapRef.current?.contains(activeElementOf(wrapRef.current)) ?? false);
       setOpen(false);
       if (inside) mainRef.current?.focus();
     }
@@ -173,7 +188,7 @@ export const KapiFab = ({
   const [dragPlacement, setDragPlacement] = useState<FabPanelPlacement | null>(null);
   const measurePlacement = useCallback((moved: boolean) => {
     const el = wrapRef.current;
-    const next = moved && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport()) : null;
+    const next = moved && el ? fabPanelPlacement(el.getBoundingClientRect(), placementViewport(el)) : null;
     setDragPlacement(next); // mismo string → React no re-renderiza
   }, []);
   useLayoutEffect(() => {
@@ -185,14 +200,18 @@ export const KapiFab = ({
   const moved = pos !== null;
   useEffect(() => {
     if (!moved) return undefined;
-    return onViewportChange(() => {
-      setPos((p) => {
-        if (!p) return p;
-        const next = clampNow(p);
-        return next.x === p.x && next.y === p.y ? p : next;
-      });
-      measurePlacement(true);
-    });
+    const view = winOf(wrapRef.current);
+    return onViewportChange(
+      () => {
+        setPos((p) => {
+          if (!p) return p;
+          const next = clampNow(p);
+          return next.x === p.x && next.y === p.y ? p : next;
+        });
+        measurePlacement(true);
+      },
+      view ? { target: view } : {}
+    );
   }, [moved, clampNow, measurePlacement]);
 
   const onDown = (e: ReactPointerEvent<HTMLButtonElement>) => {
@@ -208,19 +227,21 @@ export const KapiFab = ({
         setPos(clampNow({ x: start.x + dx, y: start.y + dy }));
       }
     };
+    // La ventana del FAB (la del iframe, si vive en uno): ahí llegan los pointermove del arrastre.
+    const view = winOf(wrapRef.current) ?? window;
     const onUp = () => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
+      view.removeEventListener("pointermove", onMove);
+      view.removeEventListener("pointerup", onUp);
+      view.removeEventListener("pointercancel", onUp);
       dragged.current = start.moved;
       setDragging(false);
       setTimeout(() => {
         dragged.current = false;
       }, 0);
     };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    view.addEventListener("pointermove", onMove);
+    view.addEventListener("pointerup", onUp);
+    view.addEventListener("pointercancel", onUp);
   };
 
   const mainClick = () => {
@@ -235,13 +256,21 @@ export const KapiFab = ({
 
   if (!root) return null;
 
+  // El rincón se dibuja con su clase lógica (`inset-inline-*`); el físico dice hacia dónde abre el panel.
+  const textDir = providerDir ?? directionOf(root);
+  const corner = resolveFabCorner(position, textDir);
+  // Rincón físico en RTL: el FAB se arma en un marco LTR (igual que en LTR) y el texto conserva el RTL.
+  const ltrFrame = textDir === "rtl" && corner.frame === "ltr";
+  const textDirAttr = ltrFrame ? ({ dir: "rtl" } as const) : {};
   // Sin arrastrar, el panel sale del rincón de `position`; arrastrado, hacia donde haya más lugar.
-  const placement = (pos && dragPlacement) || PANEL_FROM_CORNER[position];
+  const placement = (pos && dragPlacement) || PANEL_FROM_CORNER[corner.physical];
 
   const style = pos ? { ...styleProp, left: pos.x, top: pos.y, right: "auto", bottom: "auto" } : styleProp;
   const cls = [
     "kapi-fab-wrap",
-    `kapi-fab-wrap--${position}`,
+    `kapi-fab-wrap--${corner.logical}`,
+    // La clase física del rincón (`--br`…) queda como gancho y para el origen del speed-dial.
+    `kapi-fab-wrap--${corner.physical}`,
     draggable && "is-draggable",
     dragging && "is-dragging",
     className
@@ -250,13 +279,14 @@ export const KapiFab = ({
     .join(" ");
 
   return createPortal(
-    <div ref={wrapRefs} id={id} className={cls} style={style}>
+    <div ref={wrapRefs} id={id} className={cls} style={style} {...(ltrFrame ? { dir: "ltr" } : {})}>
       {hasPanel && open && (
         <div
           ref={panelRef}
           role="dialog"
           tabIndex={-1}
           className={`kapi-fab-panel kapi-fab-panel--${placement}`}
+          {...textDirAttr}
           {...(panelTitle != null ? { "aria-labelledby": titleId } : { "aria-label": label })}
         >
           {panelTitle != null && (
@@ -285,7 +315,9 @@ export const KapiFab = ({
                 setOpen(false);
               }}
             >
-              <span className="kapi-fab-act__label">{a.label}</span>
+              <span className="kapi-fab-act__label" {...textDirAttr}>
+                {a.label}
+              </span>
               <span className="kapi-fab-act__btn">{a.icon}</span>
             </button>
           ))}

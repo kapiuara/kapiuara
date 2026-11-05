@@ -83,7 +83,7 @@ export const KapiAccessCard = ({
       {accessCardAffordance(external) === "external" ? (
         <ExternalLink className="kapi-accesscard__go kapi-accesscard__go--ext" size={16} aria-hidden="true" />
       ) : (
-        <ChevronRight className="kapi-accesscard__go" size={16} aria-hidden="true" />
+        <ChevronRight className="kapi-accesscard__go kapi-flip-rtl" size={16} aria-hidden="true" />
       )}
     </>
   );

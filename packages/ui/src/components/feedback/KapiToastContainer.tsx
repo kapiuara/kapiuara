@@ -11,6 +11,8 @@ import { AlertTriangle, CheckCircle2, Info, XCircle, type LucideProps } from "lu
 import "./feedback.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { getPortalRoot } from "../overlays/useNativeDialog";
+import { docOf } from "../../hooks/ownerDocument";
+import { usePortalRootOverride } from "../../hooks/portalRoot";
 import { modalStack } from "../overlays/modalStack";
 import { moveNode, raisePopover } from "./toastLayer";
 import { toastStore, type KapiToastTone } from "./toastStore";
@@ -64,13 +66,17 @@ export const KapiToastContainer = ({
 
   // Un host estable (`display: contents`) que se muda entre la raíz `.kapi` y el modal de arriba;
   // React portalea siempre al mismo nodo, así la región no se re-monta al mudarse.
+  // Con `KapiPortalRootProvider` (iframe, shadow root), el host vive en el documento de esa raíz.
+  const override = usePortalRootOverride();
   const [host, setHost] = useState<HTMLElement | null>(null);
   useEffect(() => {
-    const el = document.createElement("div");
+    const doc = docOf(override);
+    if (!doc) return undefined;
+    const el = doc.createElement("div");
     el.className = "kapi-toasts-host";
     el.style.display = "contents";
     const sync = () => {
-      const target = modalStack.top() ?? getPortalRoot();
+      const target = modalStack.topOf(doc) ?? override ?? getPortalRoot();
       if (!target) return;
       moveNode(el, target);
       if (regionRef.current) raisePopover(regionRef.current);
@@ -82,7 +88,7 @@ export const KapiToastContainer = ({
       unsubscribe();
       el.remove();
     };
-  }, []);
+  }, [override]);
 
   // Al montar la región y con cada toast nuevo: arriba de lo que se haya abierto en la top layer.
   const newestId = list.length ? Math.max(...list.map((t) => t.id)) : 0;

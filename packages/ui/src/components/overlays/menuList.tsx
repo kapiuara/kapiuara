@@ -25,6 +25,8 @@ import {
   type MenuActionItem
 } from "./menuButtonLogic";
 import { initialMenuFocus, menuKeyIntent, nextEnabledIndex } from "./menuKeyboardLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
+import { activeElementOf } from "../../hooks/ownerDocument";
 
 /** Pausa del hover antes de abrir o cambiar de submenú (evita abrirlos al pasar el puntero de largo). */
 export const SUBMENU_HOVER_MS = 200;
@@ -92,7 +94,7 @@ export const useMenuSubmenus = (items: readonly KapiMenuItem[]) => {
   const closeSub = () => {
     if (sub === null) return;
     // Si el foco estaba adentro del submenú, vuelve al ítem padre (si no, quedaría en el body).
-    if (subRef.current?.contains(document.activeElement)) focusItem(sub.index);
+    if (subRef.current?.contains(activeElementOf(subRef.current))) focusItem(sub.index);
     setSub(null);
   };
 
@@ -163,7 +165,8 @@ export const MenuList = ({
   }, [focusRequest]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const from = itemEls.current.findIndex((el) => el !== null && el === document.activeElement);
+    const focused = activeElementOf(event.currentTarget);
+    const from = itemEls.current.findIndex((el) => el !== null && el === focused);
     const handled = () => {
       event.preventDefault();
       // Un submenú está dentro del DOM del padre: lo que maneja no sube al menú padre.
@@ -175,7 +178,10 @@ export const MenuList = ({
       focusItem(nextEnabledIndex(from, intent.dir, enabled));
       return;
     }
-    const subAction = submenuKeyAction(event.key, { hasSubmenu: from >= 0 && hasSubmenu(from), nested });
+    const subAction = submenuKeyAction(logicalKeyOf(event), {
+      hasSubmenu: from >= 0 && hasSubmenu(from),
+      nested
+    });
     if (subAction === "open") {
       handled();
       openSub(from, true);
@@ -362,7 +368,12 @@ export const MenuEntry = ({
         </kbd>
       )}
       {subItems && (
-        <ChevronRight className="kapi-ctxmenu__chev" size={15} strokeWidth={2.2} aria-hidden="true" />
+        <ChevronRight
+          className="kapi-ctxmenu__chev kapi-flip-rtl"
+          size={15}
+          strokeWidth={2.2}
+          aria-hidden="true"
+        />
       )}
     </>
   );

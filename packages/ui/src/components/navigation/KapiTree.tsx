@@ -1,5 +1,6 @@
 import {
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -27,8 +28,11 @@ import "./navigation.css";
 import { joinClasses } from "../rootProps";
 import { useTypeahead } from "../../hooks/useTypeahead";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useVirtualList } from "../../hooks/useVirtualList";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiTreeLabels = {
   /** Descripción de un nodo mientras carga sus hijos. */
@@ -110,7 +114,23 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   labels?: KapiLabelsOverride<KapiTreeLabels> | undefined;
   /** Ref al `<ul role="tree">`. */
   ref?: Ref<HTMLUListElement>;
+  /**
+   * Árbol virtual: los nodos visibles se dibujan como una lista plana (con `aria-level`, `aria-setsize` y
+   * `aria-posinset`) y sólo los que están a la vista, con alto medido por fila. El `<ul role="tree">` pasa a
+   * scrollear dentro de `maxHeight`. Teclado, type-ahead y selección no cambian.
+   */
+  virtual?: boolean | undefined;
+  /**
+   * Con `virtual`: alto máximo del árbol (px o cualquier largo CSS), donde scrollea.
+   * @default 400
+   */
+  maxHeight?: number | string | undefined;
 };
+
+/** Alto estimado de un nodo del árbol virtual (una línea, `--kapi-ctl-h-sm` + separación), en px. */
+const VIRTUAL_NODE_ESTIMATE = 37;
+/** Alto visible de respaldo del árbol virtual mientras no se pudo medir. */
+const VIRTUAL_VIEW_HEIGHT = 400;
 
 /** Ventana para acumular teclas del type-ahead, en ms. */
 const TYPEAHEAD_MS = 500;
@@ -141,7 +161,11 @@ export function KapiTree<T = unknown, Id extends string = string>({
   multiple = false,
   renderLabel,
   labels,
+  virtual = false,
+  maxHeight = VIRTUAL_VIEW_HEIGHT,
   className,
+  style,
+  ref,
   onKeyDown,
   onFocus,
   ...rest
@@ -206,9 +230,41 @@ export function KapiTree<T = unknown, Id extends string = string>({
     onSelectionChange?.(next, node);
   };
 
+  /* ---- virtualización: ventana sobre los nodos visibles (motor compartido: useVirtualList) ---- */
+  const treeRef = useRef<HTMLUListElement>(null);
+  const mergedRef = useMergedRefs(ref, treeRef);
+  const visibleKeys = useMemo(
+    () => (virtual ? visible.map((v) => v.node.id) : undefined),
+    [virtual, visible]
+  );
+  const list = useVirtualList({
+    enabled: virtual,
+    count: visible.length,
+    scrollRef: treeRef,
+    estimate: VIRTUAL_NODE_ESTIMATE,
+    measure: true,
+    keys: visibleKeys,
+    fallbackViewHeight: VIRTUAL_VIEW_HEIGHT
+  });
+  /* Nodo a enfocar en cuanto esté dibujado (con `virtual` puede estar fuera de la ventana). */
+  const pendingFocus = useRef<string | null>(null);
+  useLayoutEffect(() => {
+    const id = pendingFocus.current;
+    const el = id === null ? undefined : items.current.get(id);
+    if (!el) return;
+    pendingFocus.current = null;
+    el.focus();
+  });
+
   const focusNode = (id: string) => {
     setFocusId(id);
-    items.current.get(id)?.focus();
+    const el = items.current.get(id);
+    if (virtual) {
+      const index = byId.get(id)?.index;
+      if (index !== undefined) list.scrollToIndex(index);
+    }
+    if (el) el.focus();
+    else pendingFocus.current = id;
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLUListElement>) => {
@@ -222,7 +278,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     if (!onItem && (activates || isTypeaheadKey(event.key))) return;
     if (TREE_KEYS.has(event.key)) {
       event.preventDefault();
-      const action = treeKeyAction({ key: event.key, nodes, visible, focusId: current, expanded });
+      const action = treeKeyAction({ key: logicalKeyOf(event), nodes, visible, focusId: current, expanded });
       if (!action) return;
       switch (action.type) {
         case "focus":
@@ -264,95 +320,128 @@ export function KapiTree<T = unknown, Id extends string = string>({
 
   const handleFocus = (event: FocusEvent<HTMLUListElement>) => {
     onFocus?.(event);
+    // Virtual: el nodo itinerante quedó fuera de la ventana y el foco llegó al árbol; se lo pasa al nodo.
+    if (virtual && event.target === event.currentTarget && tabStop !== null) {
+      focusNode(tabStop);
+      return;
+    }
     const id = (event.target as HTMLElement).dataset.treeId;
     if (id !== undefined) setFocusId(id);
   };
 
-  const renderNodes = (list: Node[]): ReactNode =>
-    list.map((node) => {
-      const info = byId.get(node.id);
-      if (!info) return null;
-      const expandable = isExpandable(node);
-      const isOpen = expandable && expanded.includes(node.id);
-      const isSelected = selected.includes(node.id);
-      const loading = expandable && node.loading === true;
-      const labelId = `${uid}-l-${info.index}`;
-      const loadingId = `${uid}-w-${info.index}`;
-      return (
-        <li
-          key={node.id}
-          ref={(el) => {
-            if (el) items.current.set(node.id, el);
-            else items.current.delete(node.id);
-          }}
-          role="treeitem"
-          data-tree-id={node.id}
-          className={joinClasses(
-            "kapi-tree__item",
-            isSelected && "kapi-tree__item--selected",
-            isOpen && "kapi-tree__item--open"
-          )}
-          aria-labelledby={labelId}
-          aria-describedby={loading ? loadingId : undefined}
-          aria-level={info.level}
-          aria-setsize={info.setSize}
-          aria-posinset={info.posInSet}
-          aria-expanded={expandable ? isOpen : undefined}
-          aria-selected={isSelected}
-          aria-disabled={node.disabled || undefined}
-          aria-busy={loading || undefined}
-          tabIndex={tabStop === node.id ? 0 : -1}
+  const renderItem = (node: Node, vindex?: number): ReactNode => {
+    const info = byId.get(node.id);
+    if (!info) return null;
+    const expandable = isExpandable(node);
+    const isOpen = expandable && expanded.includes(node.id);
+    const isSelected = selected.includes(node.id);
+    const loading = expandable && node.loading === true;
+    const labelId = `${uid}-l-${info.index}`;
+    const loadingId = `${uid}-w-${info.index}`;
+    return (
+      <li
+        key={node.id}
+        ref={(el) => {
+          if (el) items.current.set(node.id, el);
+          else items.current.delete(node.id);
+        }}
+        role="treeitem"
+        data-tree-id={node.id}
+        data-vindex={vindex}
+        className={joinClasses(
+          "kapi-tree__item",
+          isSelected && "kapi-tree__item--selected",
+          isOpen && "kapi-tree__item--open"
+        )}
+        aria-labelledby={labelId}
+        aria-describedby={loading ? loadingId : undefined}
+        aria-level={info.level}
+        aria-setsize={info.setSize}
+        aria-posinset={info.posInSet}
+        aria-expanded={expandable ? isOpen : undefined}
+        aria-selected={isSelected}
+        aria-disabled={node.disabled || undefined}
+        aria-busy={loading || undefined}
+        tabIndex={tabStop === node.id ? 0 : -1}
+      >
+        <div
+          className="kapi-tree__row"
+          style={{ "--kapi-tree-level": info.level } as CSSProperties}
+          onClick={() => select(node)}
         >
-          <div
-            className="kapi-tree__row"
-            style={{ "--kapi-tree-level": info.level } as CSSProperties}
-            onClick={() => select(node)}
-          >
-            {expandable ? (
-              <span
-                className="kapi-tree__toggle"
-                aria-hidden="true"
-                onClick={(event: MouseEvent) => {
-                  event.stopPropagation();
-                  toggleNode(node);
-                }}
-              >
-                <ChevronRight className="kapi-tree__chevron" size={16} strokeWidth={2.2} />
-              </span>
-            ) : (
-              <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />
-            )}
-            <span id={labelId} className="kapi-tree__label">
-              {renderLabel ? renderLabel(node) : node.label}
+          {expandable ? (
+            <span
+              className="kapi-tree__toggle"
+              aria-hidden="true"
+              onClick={(event: MouseEvent) => {
+                event.stopPropagation();
+                toggleNode(node);
+              }}
+            >
+              <ChevronRight className="kapi-tree__chevron kapi-flip-rtl" size={16} strokeWidth={2.2} />
             </span>
-            {loading && (
-              <>
-                <span className="kapi-tree__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />
-                <span id={loadingId} className="kapi-tree__sr">
-                  {tx.loading}
-                </span>
-              </>
-            )}
-          </div>
-          {isOpen && node.children?.length ? (
-            <ul role="group" className="kapi-tree__group">
-              {renderNodes(node.children)}
-            </ul>
-          ) : null}
-        </li>
-      );
-    });
+          ) : (
+            <span className="kapi-tree__toggle kapi-tree__toggle--leaf" aria-hidden="true" />
+          )}
+          <span id={labelId} className="kapi-tree__label">
+            {renderLabel ? renderLabel(node) : node.label}
+          </span>
+          {loading && (
+            <>
+              <span className="kapi-tree__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />
+              <span id={loadingId} className="kapi-tree__sr">
+                {tx.loading}
+              </span>
+            </>
+          )}
+        </div>
+        {/* Virtual: los hijos van en la lista plana, no anidados. */}
+        {vindex === undefined && isOpen && node.children?.length ? (
+          <ul role="group" className="kapi-tree__group">
+            {renderNodes(node.children)}
+          </ul>
+        ) : null}
+      </li>
+    );
+  };
+
+  const renderNodes = (list: Node[]): ReactNode => list.map((node) => renderItem(node));
+
+  /** Virtual: los nodos visibles `[start, end)` en una lista plana, entre dos rellenos. */
+  const renderWindow = (): ReactNode => (
+    <>
+      {list.padTop > 0 && (
+        <li role="none" aria-hidden className="kapi-tree__pad" style={{ height: list.padTop }} />
+      )}
+      {visible.slice(list.start, list.end).map((v, i) => renderItem(v.node as Node, list.start + i))}
+      {list.padBottom > 0 && (
+        <li role="none" aria-hidden className="kapi-tree__pad" style={{ height: list.padBottom }} />
+      )}
+    </>
+  );
+
+  // Virtual con el nodo itinerante fuera de la ventana: el árbol mismo recibe el Tab y lo pasa al nodo.
+  const tabStopDrawn =
+    !virtual ||
+    (() => {
+      const index = tabStop === null ? undefined : byId.get(tabStop)?.index;
+      return index === undefined || (index >= list.start && index < list.end);
+    })();
 
   return (
     <ul
       {...rest}
       role="tree"
       aria-multiselectable={multiple || undefined}
-      className={joinClasses("kapi-tree", className)}
+      ref={virtual ? mergedRef : ref}
+      className={joinClasses("kapi-tree", virtual && "kapi-tree--virtual", className)}
+      style={virtual ? { maxHeight, ...style } : style}
+      {...(tabStopDrawn ? {} : { tabIndex: 0 })}
       onKeyDown={handleKeyDown}
       onFocus={handleFocus}
+      onScroll={virtual ? list.onScroll : undefined}
     >
-      {renderNodes(nodes)}
+      {virtual ? renderWindow() : renderNodes(nodes)}
     </ul>
   );
 }

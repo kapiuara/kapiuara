@@ -23,6 +23,7 @@ import "../overlays/overlays.css";
 import "./KapiAccountMenu.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useDismiss } from "../../hooks/useDismiss";
+import { activeElementOf, activeHTMLElementOf } from "../../hooks/ownerDocument";
 
 export type KapiAccountMenuUser = {
   name: string;
@@ -183,7 +184,7 @@ export function KapiAccountMenu({
   // Al abrir: recordar quién tenía el foco y enfocar el primer ítem.
   useEffect(() => {
     if (!open) return;
-    returnTo.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    returnTo.current = activeHTMLElementOf(menuRef.current);
     const list = items();
     list[enabledIndexes(list)[0] ?? -1]?.focus();
   }, [open]);
@@ -205,7 +206,7 @@ export function KapiAccountMenu({
       e.preventDefault();
       const list = items();
       const next = nextEnabledIndex(
-        focusedMenuIndex(document.activeElement),
+        focusedMenuIndex(activeElementOf(e.currentTarget)),
         intent.dir,
         enabledIndexes(list)
       );
@@ -231,7 +232,8 @@ export function KapiAccountMenu({
 
   // Ítem propio con submenú que tiene el foco (índice en `customItems`), o -1.
   const focusedSubmenuParent = () => {
-    const i = subs.itemEls.current.findIndex((el) => el !== null && el === document.activeElement);
+    const focused = activeElementOf(menuRef.current);
+    const i = subs.itemEls.current.findIndex((el) => el !== null && el === focused);
     return i >= 0 && subs.hasSubmenu(i) ? i : -1;
   };
 

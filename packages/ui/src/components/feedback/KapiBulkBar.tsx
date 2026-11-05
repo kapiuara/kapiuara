@@ -25,11 +25,20 @@ export type KapiBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" |
   labels?: KapiLabelsOverride<KapiBulkBarLabels> | undefined;
 };
 
-export type KapiBulkBarLabels = { region: string; clear: string };
+export type KapiBulkBarLabels = {
+  region: string;
+  clear: string;
+  /** Conteo con una fila; `{n}` = cantidad. Lo pisa `countLabel`. */
+  selectedOne: string;
+  /** Conteo con 0 o varias filas; `{n}` = cantidad. Lo pisa `countLabel`. */
+  selectedMany: string;
+};
 
 export const DEFAULT_BULK_BAR_LABELS: KapiBulkBarLabels = {
   region: "Acciones de selección",
-  clear: "Limpiar"
+  clear: "Limpiar",
+  selectedOne: "{n} seleccionada",
+  selectedMany: "{n} seleccionadas"
 };
 
 /**
@@ -41,7 +50,7 @@ export const KapiBulkBar = ({
   onClear,
   children,
   clearLabel,
-  countLabel = selectedCountLabel,
+  countLabel,
   className,
   placement = "bottom",
   labels,
@@ -56,7 +65,7 @@ export const KapiBulkBar = ({
       aria-label={tx.region}
     >
       <span className="kapi-bulk-bar__label" aria-live="polite">
-        {countLabel(count)}
+        {countLabel ? countLabel(count) : selectedCountLabel(count, tx)}
       </span>
       <div className="kapi-bulk-bar__actions">
         {children}

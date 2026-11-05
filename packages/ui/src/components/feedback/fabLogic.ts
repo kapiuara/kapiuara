@@ -37,3 +37,37 @@ export const fabPanelPlacement = (
   const end = rect.left + rect.width / 2 > viewport.width / 2;
   return `${up ? "up" : "down"}-${end ? "end" : "start"}`;
 };
+
+/** Rincón físico del FAB: abajo/arriba (`b`/`t`) y derecha/izquierda (`r`/`l`). */
+export type FabPhysicalCorner = "br" | "bl" | "tr" | "tl";
+/** Rincón lógico: el lado horizontal sigue la dirección del texto (`end` = derecha en LTR). */
+export type FabLogicalCorner = "bottom-end" | "bottom-start" | "top-end" | "top-start";
+
+/**
+ * Rincón del FAB para la dirección del texto: el físico (de qué lado de la pantalla queda, que decide
+ * hacia dónde abre el panel), la clase lógica que lo dibuja (`be`/`bs`/`te`/`ts`, con `inset-inline-*`)
+ * y el marco en el que se dibuja. Un rincón lógico usa la dirección del texto (en RTL, `end` es la
+ * izquierda y todo el FAB se espeja). Uno físico se dibuja en un marco LTR (el componente le pone
+ * `dir="ltr"` al contenedor en RTL), así queda igual que en LTR: mismo lado, acciones alineadas al borde.
+ */
+export const resolveFabCorner = (
+  corner: FabPhysicalCorner | FabLogicalCorner,
+  dir: "ltr" | "rtl"
+): { physical: FabPhysicalCorner; logical: "be" | "bs" | "te" | "ts"; frame: "ltr" | "rtl" } => {
+  const vertical = corner.startsWith("t") ? "t" : "b";
+  if (corner.length === 2) {
+    const right = corner.endsWith("r");
+    return {
+      physical: corner as FabPhysicalCorner,
+      logical: `${vertical}${right ? "e" : "s"}`,
+      frame: "ltr"
+    };
+  }
+  const end = corner.endsWith("end");
+  const right = dir === "rtl" ? !end : end;
+  return {
+    physical: `${vertical}${right ? "r" : "l"}`,
+    logical: `${vertical}${end ? "e" : "s"}`,
+    frame: dir
+  };
+};

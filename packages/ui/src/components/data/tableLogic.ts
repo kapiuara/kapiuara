@@ -1,5 +1,6 @@
 // Lógica pura de KapiTable (sin React): se testea acá, no en el markup.
 import type { KapiPopoverSide } from "../overlays/popoverLogic";
+import { computeWindow, uniformLayout, type VirtualScroll } from "../../hooks/virtualListLogic";
 
 /** Ancho de la columna de checkboxes (px). Las columnas sticky arrancan después de ésta. */
 export const CHECKBOX_COL_WIDTH = 46;
@@ -92,7 +93,7 @@ export type VisibleRangeInput = {
 
 export type VisibleRange = { start: number; end: number; padTop: number; padBottom: number };
 
-/** Rango de filas a renderizar (altura fija) + el relleno que conserva el alto total. */
+/** Rango de filas a renderizar (altura fija) + el relleno que conserva el alto total. Motor: `virtualListLogic`. */
 export const computeVisibleRange = ({
   total,
   rowHeight,
@@ -101,14 +102,11 @@ export const computeVisibleRange = ({
   buffer = VIRTUAL_BUFFER
 }: VisibleRangeInput): VisibleRange => {
   if (total <= 0 || rowHeight <= 0) return { start: 0, end: Math.max(0, total), padTop: 0, padBottom: 0 };
-  const start = Math.min(total, Math.max(0, Math.floor(scrollTop / rowHeight) - buffer));
-  const visible = Math.ceil(viewHeight / rowHeight) + buffer * 2;
-  const end = Math.min(total, start + visible);
-  return { start, end, padTop: start * rowHeight, padBottom: (total - end) * rowHeight };
+  return computeWindow(uniformLayout(total, rowHeight), { scrollTop, viewHeight, overscan: buffer });
 };
 
 /** Lo que la tabla virtual guarda del scroll: posición y alto visible. */
-export type ScrollWindow = { scrollTop: number; viewHeight: number };
+export type ScrollWindow = VirtualScroll;
 
 /**
  * Próximo estado de scroll de la tabla virtual: devuelve `prev` (misma referencia) mientras el rango

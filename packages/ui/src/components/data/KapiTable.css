@@ -50,7 +50,7 @@
   outline-offset: -2px;
   border-radius: var(--kapi-radius-xs);
 }
-.kapi-table2 thead th.is-align-right .kapi-thsort {
+.kapi-table2 thead th.is-align-end .kapi-thsort {
   justify-content: flex-end;
 }
 .kapi-table2 thead th.is-align-center .kapi-thsort {
@@ -93,6 +93,23 @@
 .kapi .kapi-tablewrap.is-corta-derecha {
   mask-image: linear-gradient(to left, transparent 0, #000 24px);
 }
+/* RTL: el fin está a la izquierda (la clase conserva su nombre: "corta" en el borde final), y las
+   sombras de las fijas miran al revés. Con `[dir]` y no `:dir()`: el build baja `:dir()` a `:lang()`,
+   que mira el idioma y no la dirección. */
+.kapi[dir="rtl"] .kapi-tablewrap.is-corta-derecha,
+.kapi [dir="rtl"] .kapi-tablewrap.is-corta-derecha {
+  mask-image: linear-gradient(to right, transparent 0, #000 24px);
+}
+.kapi[dir="rtl"] .kapi-table2 :is(td, th).is-sticky-last::after,
+.kapi [dir="rtl"] .kapi-table2 :is(td, th).is-sticky-last::after {
+  background: linear-gradient(270deg, var(--kapi-edge-shade), transparent);
+}
+.kapi[dir="rtl"] .kapi-table2 :is(td, th).is-sticky-first-right::after,
+.kapi [dir="rtl"] .kapi-table2 :is(td, th).is-sticky-first-right::after,
+.kapi[dir="rtl"] .kapi-actcol::after,
+.kapi [dir="rtl"] .kapi-actcol::after {
+  background: linear-gradient(90deg, var(--kapi-edge-shade), transparent);
+}
 
 .kapi .kapi-table-shell--fill > .kapi-tablewrap {
   flex: 1 1 0;
@@ -116,7 +133,7 @@
 }
 .kapi-table-spin {
   display: inline-block;
-  margin-right: var(--kapi-space-4);
+  margin-inline-end: var(--kapi-space-4);
   vertical-align: middle;
   /* Reusa el keyframe global `kapi-spin`; con movimiento reducido el gate de kapi.css lo deja lento pero vivo. */
   animation: kapi-spin 0.8s linear infinite;
@@ -127,8 +144,7 @@
   width: 44px;
   min-width: 44px;
   max-width: 44px;
-  padding-left: 0;
-  padding-right: 0;
+  padding-inline: 0;
   text-align: center;
 }
 /* El botón conserva su tamaño para que se pueda apuntar, pero NO empuja la fila: se centra fuera
@@ -203,8 +219,7 @@
   align-items: center;
   margin: 0 var(--kapi-space-4);
   padding: 0 var(--kapi-space-5);
-  border-left: 1px solid var(--kapi-divider);
-  border-right: 1px solid var(--kapi-divider);
+  border-inline: 1px solid var(--kapi-divider);
   min-height: 20px;
   white-space: nowrap;
 }
@@ -284,12 +299,12 @@
     background: var(--kapi-primary-soft);
   }
   .kapi-table2--card tbody tr td:first-child {
-    border-top-left-radius: var(--card-radius);
-    border-bottom-left-radius: var(--card-radius);
+    border-start-start-radius: var(--card-radius);
+    border-end-start-radius: var(--card-radius);
   }
   .kapi-table2--card tbody tr td:last-child {
-    border-top-right-radius: var(--card-radius);
-    border-bottom-right-radius: var(--card-radius);
+    border-start-end-radius: var(--card-radius);
+    border-end-end-radius: var(--card-radius);
   }
   .kapi-table2--card .kapi-subrow > td {
     border-radius: var(--card-radius);
@@ -349,8 +364,8 @@
     padding: var(--kapi-space-2) var(--kapi-space-3) var(--kapi-space-4);
   }
   .kapi-tabletools .kapi-tabletools__menu {
-    left: auto;
-    right: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
     min-width: 190px;
   }
   /* Panel "Columnas": buscador común + una lista tildable por grupo. Más alto que un menú porque
@@ -376,7 +391,7 @@
 .kapi-colresize {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: 9px;
   cursor: col-resize;
@@ -389,7 +404,7 @@
   position: absolute;
   top: 25%;
   bottom: 25%;
-  right: 3px;
+  inset-inline-end: 3px;
   width: 2px;
   border-radius: 2px;
   background: var(--kapi-line);
@@ -414,7 +429,7 @@
 .kapi-tabletools > .kapi-tablefilter {
   flex: 1 1 280px;
   max-width: 520px;
-  margin-right: auto;
+  margin-inline-end: auto;
 }
 
 /* Barra compacta: se decide por el ancho de la barra (container query), no de la ventana, así una tabla
@@ -536,7 +551,7 @@
       border: none;
       border-radius: 0;
       white-space: normal;
-      text-align: right !important;
+      text-align: end !important;
       overflow-wrap: anywhere;
       background: transparent;
     }
@@ -544,7 +559,7 @@
       content: attr(data-label);
       flex: none;
       max-width: 45%;
-      text-align: left;
+      text-align: start;
       font-size: var(--kapi-fs-3xs);
       font-weight: 700;
       letter-spacing: 0.04em;
@@ -569,7 +584,7 @@
       padding-bottom: 0;
     }
     .kapi-table2 tbody tr td.kapi-actcol {
-      margin-left: auto;
+      margin-inline-start: auto;
     }
     /* El expansor de `renderSubComponent`. Fuera de tarjeta es absoluto y se ancla al `td` relative; acá
        la celda pierde su `position` (la regla `static !important` de las celdas), así que el botón se
@@ -590,7 +605,7 @@
     .kapi-table2 tbody tr.kapi-subrow > td,
     .kapi-table2 tbody tr.kapi-table-staterow > td {
       display: block;
-      text-align: left !important;
+      text-align: start !important;
     }
     .kapi-table2 tbody tr.kapi-table-staterow > td {
       text-align: center !important;
@@ -631,4 +646,10 @@
 }
 .kapi-table2 tbody tr.is-clickable:focus-visible {
   outline-offset: -2px;
+}
+
+/* Virtual de alto variable: el motor ancla el scroll al medir filas; el anclaje del navegador lo compensaría
+   dos veces. */
+.kapi-tablewrap.is-virtual-auto {
+  overflow-anchor: none;
 }

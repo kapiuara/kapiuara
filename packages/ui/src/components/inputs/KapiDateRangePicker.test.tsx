@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiDateRangePicker, type KapiDateRange } from "./KapiDateRangePicker";
+import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
 
 // Keyboard on the grid, Escape and axe live in KapiDatePicker.test.tsx; this file covers the rest.
 // Only `Date` is faked (fixed "today"), timers stay real for user-event.
@@ -252,5 +253,27 @@ describe("KapiDateRangePicker con punta abierta", () => {
     await user.click(toggle());
     await user.click(day("jueves 15 de octubre de 2026"));
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiDateRangePicker: formato de texto del locale", () => {
+  const range = { from: new Date(2026, 2, 9), to: new Date(2026, 2, 20) };
+
+  it("sin provider sigue en dd/mm/aaaa – dd/mm/aaaa", () => {
+    renderKapi(<KapiDateRangePicker aria-label="Período" defaultValue={range} />);
+    const input = screen.getByRole("textbox", { name: "Período" });
+    expect(input).toHaveAttribute("placeholder", "dd/mm/aaaa – dd/mm/aaaa");
+    expect(input).toHaveValue("09/03/2026 – 20/03/2026");
+  });
+
+  it("con locale de (alemán) usa dd.mm.yyyy a cada lado", () => {
+    renderKapi(
+      <KapiLocaleProvider locale="de">
+        <KapiDateRangePicker aria-label="Zeitraum" defaultValue={range} />
+      </KapiLocaleProvider>
+    );
+    const input = screen.getByRole("textbox", { name: "Zeitraum" });
+    expect(input).toHaveAttribute("placeholder", "dd.mm.yyyy – dd.mm.yyyy");
+    expect(input).toHaveValue("09.03.2026 – 20.03.2026");
   });
 });

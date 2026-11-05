@@ -95,7 +95,7 @@ export function KapiPaginationFooter({
             if (info.canPrev) onPageChange(info.page - 1);
           }}
         >
-          <ChevronLeft size={16} strokeWidth={2} />
+          <ChevronLeft className="kapi-flip-rtl" size={16} strokeWidth={2} />
         </button>
         <span className="kapi-tablefoot__page" aria-live="polite">
           {info.page} / {info.totalPages}
@@ -109,7 +109,7 @@ export function KapiPaginationFooter({
             if (info.canNext) onPageChange(info.page + 1);
           }}
         >
-          <ChevronRight size={16} strokeWidth={2} />
+          <ChevronRight className="kapi-flip-rtl" size={16} strokeWidth={2} />
         </button>
         {showEdges && (
           <button

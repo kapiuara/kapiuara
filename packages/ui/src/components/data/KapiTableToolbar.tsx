@@ -120,7 +120,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   useLayoutEffect(() => {
     const side = columnsPlacement?.side;
     const r = side ? columnsButtonRef.current?.getBoundingClientRect() : undefined;
-    if (side && r) setColumnsMaxHeight(columnsPanelMaxHeight(side, r, placementViewport().height));
+    if (side && r)
+      setColumnsMaxHeight(columnsPanelMaxHeight(side, r, placementViewport(columnsButtonRef.current).height));
   }, [columnsPlacement]);
   const openColumnsPanel = () => setToggleOpen(true);
   useEffect(() => {

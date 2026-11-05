@@ -106,8 +106,8 @@
   /* El handle de columna está en el borde con el header siguiente, que pinta
      encima: el área crece sólo hacia adentro de su propia columna. */
   .kapi .kapi-colresize::before {
-    left: auto;
-    right: 0;
+    inset-inline-start: auto;
+    inset-inline-end: 0;
     transform: translateY(-50%);
   }
 }

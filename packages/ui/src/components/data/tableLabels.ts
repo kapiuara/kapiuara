@@ -65,6 +65,16 @@ export type KapiTableLabels = {
   refresh: string;
   /** Botón de deshacer del aviso «ya extendida al dataset» (`dataset.onClear`). */
   datasetClear: string;
+  /** Aviso de oferta del dataset; `{n}` = filas de la página. Lo pisa `dataset.hintLabel`. */
+  datasetHint: string;
+  /** Aviso de oferta con una sola fila en la página. */
+  datasetHintOne: string;
+  /** Acción que extiende al dataset; `{n}` = total. Lo pisa `dataset.actionLabel`. */
+  datasetAction: string;
+  /** Aviso ya extendido; `{n}` = total. Lo pisa `dataset.selectedLabel`. */
+  datasetSelected: string;
+  /** Aviso ya extendido con un total de una fila. */
+  datasetSelectedOne: string;
 };
 
 export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
@@ -105,5 +115,10 @@ export const DEFAULT_TABLE_LABELS: KapiTableLabels = {
   of: "de",
   exportCsv: "Exportar CSV",
   refresh: "Recargar",
-  datasetClear: "Deshacer"
+  datasetClear: "Deshacer",
+  datasetHint: "Seleccionaste las {n} de esta página.",
+  datasetHintOne: "Seleccionaste la única de esta página.",
+  datasetAction: "Seleccionar las {n} del total",
+  datasetSelected: "Están seleccionadas las {n} del total.",
+  datasetSelectedOne: "Está seleccionada la única del total."
 };

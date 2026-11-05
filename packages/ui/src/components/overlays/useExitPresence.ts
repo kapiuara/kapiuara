@@ -1,6 +1,7 @@
 import { useLayoutEffect, useState, type RefObject } from "react";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { EXIT_SAFETY_MARGIN_MS, exitWaitMs, nextExitPhase, type ExitPhase } from "./exitPresenceLogic";
+import { computedStyleOf } from "../../hooks/ownerDocument";
 
 /**
  * Mantiene montado un overlay mientras anima su salida. Con `open` en false el componente sigue
@@ -23,7 +24,7 @@ export const useExitPresence = (open: boolean, ref: RefObject<HTMLElement | null
       setPhase("closed");
       return undefined;
     }
-    const ms = exitWaitMs(getComputedStyle(el));
+    const ms = exitWaitMs(computedStyleOf(el));
     if (ms <= 0) {
       setPhase("closed");
       return undefined;

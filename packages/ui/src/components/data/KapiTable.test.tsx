@@ -921,8 +921,9 @@ describe("KapiTable columnas fijas (DOM)", () => {
     expect(legajo).toHaveClass("is-sticky-right");
     expect(legajo).not.toHaveClass("is-sticky-first-right");
     // jsdom no mide: Acciones vale 0 y sin `width` cada fija asume 170.
-    expect(legajo.style.right).toBe("0px");
-    expect(ciudad.style.right).toBe("170px");
+    // Insets lógicos (en LTR, `right`): en RTL las fijas al fin quedan a la izquierda.
+    expect(legajo.style.insetInlineEnd).toBe("0px");
+    expect(ciudad.style.insetInlineEnd).toBe("170px");
     // Con fijas pegadas, Acciones deja la sombra a la primera de ellas.
     expect(screen.getByRole("columnheader", { name: "Acciones" })).toHaveClass("is-joined");
     // Tildar a la izquierda una fijada a la derecha la cambia de lado.

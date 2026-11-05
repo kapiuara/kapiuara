@@ -8,7 +8,7 @@
   .kapi-rail__ext {
     position: absolute;
     top: 6px;
-    right: 12px;
+    inset-inline-end: 12px;
     opacity: 0.7;
   }
   .kapi-rail__sr {
@@ -41,7 +41,7 @@
   }
   .kapi-rail--compact .kapi-rail__ext {
     top: 4px;
-    right: 4px;
+    inset-inline-end: 4px;
   }
   /* El tooltip base sólo abre con :hover; en compact también con el foco del teclado. */
   .kapi-rail--compact .kapi-tip:focus-within {
@@ -77,7 +77,7 @@
     }
     .kapi-rail__ext {
       top: var(--kapi-space-2);
-      right: var(--kapi-space-1);
+      inset-inline-end: var(--kapi-space-1);
     }
 
     /* «Más»: el disparador de KapiMenuButton (su className va al <span>, no al botón) vestido como un ítem. */

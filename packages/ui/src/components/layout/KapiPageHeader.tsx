@@ -10,6 +10,7 @@ import type { KapiPageHeaderBox, KapiPageHeaderHeights } from "./pageHeaderLogic
 import "./KapiPageHeader.css";
 import "../navigation/navigation.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
@@ -144,7 +145,7 @@ export function KapiPageHeader({
     // documento crecía al expandir. El ancho no cambia cuando el navegador cambia la fuente, así
     // que el observer de abajo no lo ve: hay que esperar a las fuentes y volver a medir.
     let alive = true;
-    void document.fonts?.ready.then(() => {
+    void docOf(header)?.fonts?.ready.then(() => {
       if (alive) remeasure();
     });
     // El alto natural cambia con el ancho (container query): hay que volver a medir. Sólo se
@@ -207,7 +208,7 @@ export function KapiPageHeader({
       rest();
     };
     header.addEventListener("transitionend", onEnd);
-    const style = getComputedStyle(header);
+    const style = computedStyleOf(header);
     // Red de seguridad: si no hay transición real (o el evento no llega) la clase no queda pegada.
     const timer = window.setTimeout(
       rest,
@@ -253,7 +254,7 @@ export function KapiPageHeader({
             onClick={reabrir.expand}
             aria-label={reabrir.label}
           >
-            <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
+            <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
         <div className="kapi-pageheader__main">

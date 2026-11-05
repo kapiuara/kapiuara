@@ -2,6 +2,100 @@
 
 ## No publicado
 
+### Corregido: contraste de los días de otro mes en el calendario
+
+Los días de otro mes (`.kapi-dp__day--out`) tenían contraste 2.1:1 por una opacidad de 0.5; son botones elegibles,
+así que ahora usan solo `--kapi-muted-2` (AA). Se ven algo más marcados en DatePicker, DateRangePicker y KapiCalendar.
+
+### SSR e hidratación
+
+- Arreglado: con SSR (Next.js, Remix) la hidratación ya no avisa desfasajes por el tema guardado, `useMediaQuery`,
+  `usePersistentState` ni el estado inicial de `KapiContextSlot` según el ancho. En el servidor y en la pasada de
+  hidratación usan su valor por defecto y el real llega en el render siguiente; una app sólo de cliente sigue
+  leyéndolos en el primer render (sin destello). `useKapiThemeState` ya no escribe los defaults del servidor encima
+  de lo guardado.
+- Agregado: `KapiThemeScript` (`namespace`, `nonce`) y `kapiThemeScript()`: aplican el tema y el movimiento
+  guardados a la raíz `.kapi` antes de pintar. La raíz de `KapiShell` lleva `suppressHydrationWarning`. Ver
+  "SSR (Next.js, Remix)" en el README.
+- Cambiado: `usePersistentState` relee la clave nueva en el mismo render en que cambia (antes, en un efecto).
+
+### iframes y shadow DOM
+
+- Arreglado: dentro de un `<iframe>` o de un shadow root abierto, el clic afuera y Escape cierran los popovers,
+  menús, selects y paneles (antes escuchaban solo el `document` principal, y en un shadow root un clic adentro
+  del popover lo cerraba porque el evento llegaba retargeteado al host). Cada documento lleva su pila de capas.
+- Arreglado: `resolveKapiRoot(ancla)` busca la raíz `.kapi` en el shadow root del ancla y en el documento del ancla
+  antes que en el documento principal. Sin ancla, igual que antes.
+- Arreglado: el posicionamiento de menús, popovers, tooltips, el Tour y el FAB usa el viewport y el scroll/resize
+  de la ventana del ancla; el foco (`activeElement`) atraviesa los shadow roots; el bloqueo de scroll de los
+  modales es el del `body` de su documento; `prefersReducedMotion(el)` consulta el `matchMedia` de la ventana de `el`.
+- Agregado: `KapiPortalRootProvider` (`root`) fija la raíz de portales de los overlays sin ancla (modales,
+  offcanvas, paleta de comandos, carga, diálogos imperativos, Tour, toasts). `useKapiRoot(ancla?)` acepta un ancla.
+  Ver "iframes y shadow DOM" en el README.
+
+### Idiomas, primer día de la semana y RTL
+
+- Agregado: `KapiLocaleProvider` acepta `weekStartsOn` (0 = domingo … 6 = sábado) y `dir` (`"ltr"`/`"rtl"`).
+  Hooks nuevos: `useKapiFormatLocale()` (locale listo para `Intl`; `"es"` sin provider o con uno inválido),
+  `useKapiWeekStart(prop)` y `useKapiDir()`. Helpers nuevos: `resolveFormatLocale`, `weekStartForLocale`,
+  `directionOf`, `logicalArrowKey`; constantes `DEFAULT_KAPI_LOCALE` y `DEFAULT_WEEK_START`.
+- Agregado: prop `weekStartsOn` en `KapiCalendar`, `KapiDatePicker`, `KapiDateRangePicker` y `KapiEventCalendar`
+  (gana sobre el provider). Encabezados, filas y Home/End siguen el día de inicio.
+- Cambiado: con un `locale` en el provider, la semana arranca en el día que dice ese locale (`en`/`en-US` →
+  domingo). Sin provider, sin locale o con `es`/`es-AR`, sigue en lunes. Para fijar el lunes con otro locale:
+  `weekStartsOn={1}`.
+- Cambiado: los contadores de `KapiTabs`/`KapiSegmented`, los valores de los gráficos y del mapa de calor, y los
+  números del aviso de dataset de `KapiTable` usan el locale del provider (antes siempre `"es"`). `KapiEventCalendar`
+  toma los nombres de meses y días del locale del provider.
+- Agregado: RTL. Con `dir="rtl"` en la raíz `.kapi` (o vía el provider en `KapiShell`) el CSS se espeja (propiedades
+  lógicas; en LTR valen lo mismo), las flechas horizontales se invierten en Tabs, Segmented, FilterChips, Tree,
+  Rating, submenús, calendarios y resize de columnas; `usePlacement` toma la dirección del ancla; las fijas de
+  `KapiTable` se clavan al inicio/fin lógico y `.kapi-flip-rtl` espeja los íconos con sentido.
+- Agregado: `KapiOffcanvas` acepta `side="start" | "end"` (siguen la dirección). Tipo `KapiOffcanvasSide`.
+- Agregado: textos que antes no se podían pisar desde el provider: `table.datasetHint`/`datasetHintOne`/
+  `datasetAction`/`datasetSelected`/`datasetSelectedOne`, `bulkBar.selectedOne`/`selectedMany`,
+  `unsavedBar.changes`/`changesOne`/`changesMany`, y las claves nuevas `avatarGroup` (`overflow`, con `labels`
+  en `KapiAvatarGroup`) y `loading` (`message` de `KapiLoading`). Los defaults en castellano no cambian; las
+  funciones `countLabel`/`hintLabel`… siguen ganando.
+- Interno: las celdas fijas de `KapiTable` usan `insetInlineStart`/`insetInlineEnd` en vez de `left`/`right`.
+- Agregado (RTL, segunda parte): `KapiBarChart` y `KapiHeatmap` se espejan (categorías nominales); `KapiLineChart`
+  y `KapiSparkline` siguen de izquierda a derecha (series en el tiempo; el plot de líneas lleva `dir="ltr"`).
+  `KapiSlider`, `KapiEventCalendar`, `KapiAnnotation`, el borde con scroll (`kapi-fade-x`) y los chevrons de
+  `KapiTree`/`KapiPanelGroup` también se espejan.
+- Agregado: `KapiTooltip` acepta `prefer="start" | "end"`. Cambiado: el default pasa de `"right"` a `"end"` (igual
+  en LTR; en RTL abre a la izquierda). Los tooltips de rail y paneles abren hacia el contenido en RTL.
+- Agregado: `KapiFab` acepta `position="bottom-end" | "bottom-start" | "top-end" | "top-start"`. Cambiado: el
+  default pasa de `"br"` a `"bottom-end"` (igual en LTR). El contenedor lleva la clase lógica del rincón
+  (`kapi-fab-wrap--be`…, la que lo posiciona) y la física (`kapi-fab-wrap--br`…) como gancho. En RTL, un rincón
+  físico se dibuja igual que en LTR (contenedor con `dir="ltr"`, texto de acciones y panel en RTL); uno lógico se
+  espeja entero.
+- Arreglado: `KapiOffcanvas` con `side="left" | "right"` en RTL se dibujaba del lado contrario; ahora es físico (el
+  `<dialog>` lleva `dir="ltr"` y cada tarjeta `dir="rtl"`). En LTR no cambia nada.
+- Agregado: `align="start" | "end"` en las columnas de `KapiTable`/`KapiDataTable`; `"left"`/`"right"` pasan a ser
+  alias de `start`/`end` (en RTL, una columna `right` se alinea al fin). Salen las clases `is-align-start`/
+  `is-align-end` además de las viejas.
+- Agregado: `KapiDatePicker`/`KapiDateRangePicker` escriben la fecha con el orden y el separador del locale del
+  provider (`mm/dd/yyyy` en `en-US`, `dd.mm.yyyy` en `de`…); sin provider o en castellano sigue `dd/mm/aaaa`. El
+  placeholder por defecto sale del mismo patrón. `formatValue`/`maskInput`/`parseText` y sus pares de rango
+  aceptan el patrón como argumento opcional (`datePatternFor(locale)`).
+- Interno: `src/styles/rtlCss.test.ts` pone `pnpm check` en rojo ante una declaración física (`left`, `margin-right`,
+  `text-align: left`…) que no esté en la lista de excepciones con su motivo. Se borró el keyframe sin uso
+  `kapi-slide-right`.
+
+### Virtualización de alto variable, también en Select y Tree
+
+- Agregado: `KapiTable` acepta `rowHeight="auto"` con `virtual`: cada fila se mide al dibujarse (alto variable),
+  con `estimatedRowHeight` (46 por defecto) para las que todavía no se midieron. En ese modo entran las filas
+  expandibles (`renderSubComponent`). `virtual` con `rowHeight` numérico (o sin él) sigue igual: alto fijo.
+- Agregado: `virtual` en `KapiSelect`: el menú dibuja solo las opciones a la vista. Teclado, typeahead, grupos,
+  múltiple con Shift, búsqueda, async y "Crear …" funcionan igual; cada opción lleva `aria-setsize`/`aria-posinset`.
+  Es opcional (no se activa por cantidad de opciones) para no cambiar el DOM de quien ya lo usa.
+- Agregado: `virtual` y `maxHeight` (400 por defecto) en `KapiTree`: los nodos visibles se dibujan como lista
+  plana con `aria-level`/`aria-setsize`/`aria-posinset` y el árbol scrollea; Home/End, flechas y type-ahead llevan
+  el foco a un nodo no dibujado.
+- Interno: un solo motor de virtualización (`virtualListLogic` + `useVirtualList`) para los tres; el cálculo de alto
+  fijo de la tabla (`computeVisibleRange`) ahora delega en él con el mismo resultado.
+
 ### Deprecado: `clampMenuPosition`
 
 - `clampMenuPosition` queda `@deprecated` con el mismo resultado hasta 1.0: es un wrapper del motor de

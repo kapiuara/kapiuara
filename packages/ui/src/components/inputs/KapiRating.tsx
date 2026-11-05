@@ -7,6 +7,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useKapiField } from "./KapiField";
 import { fieldControlProps } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import { directionOf, logicalKeyOf } from "../../hooks/directionLogic";
 
 export type KapiRatingSize = "sm" | "md" | "lg";
 
@@ -133,12 +134,14 @@ export const KapiRating = ({
 
   const pointerValue = (e: MouseEvent<HTMLSpanElement>, index: number) => {
     const rect = e.currentTarget.getBoundingClientRect();
-    const ratio = rect.width > 0 ? (e.clientX - rect.left) / rect.width : 1;
+    // La mitad "de inicio" de la estrella está a la izquierda en LTR y a la derecha en RTL.
+    const fromStart = directionOf(e.currentTarget) === "rtl" ? rect.right - e.clientX : e.clientX - rect.left;
+    const ratio = rect.width > 0 ? fromStart / rect.width : 1;
     return ratingFromPointer(index, ratio, allowHalf);
   };
 
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const next = ratingFromKey(e.key, current, max, allowHalf);
+    const next = ratingFromKey(logicalKeyOf(e), current, max, allowHalf);
     if (next === null) return;
     e.preventDefault();
     if (next !== current) setValue(next);

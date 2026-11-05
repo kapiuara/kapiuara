@@ -17,8 +17,18 @@ import { placementViewport } from "../../hooks/viewportInsetLogic";
 import "./overlays.css";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { directionOf, type KapiDir } from "../../hooks/directionLogic";
+import { useKapiDir } from "../locale/KapiLocaleProvider";
+import { winOf } from "../../hooks/ownerDocument";
 
-export type KapiTooltipSide = "right" | "left" | "top" | "bottom";
+/** Lado físico de la burbuja (el que se dibuja y el que elige el motor). */
+type TooltipPhysicalSide = "right" | "left" | "top" | "bottom";
+
+/**
+ * Lado del tooltip: físico (`right`/`left`, igual en las dos direcciones) o lógico (`start`/`end`,
+ * sigue la dirección del texto: `end` es la derecha en LTR y la izquierda en RTL).
+ */
+export type KapiTooltipSide = TooltipPhysicalSide | "start" | "end";
 
 /** `className`/`style`/`id` van al envoltorio `<span class="kapi-tip">` del disparador. */
 export type KapiTooltipProps = KapiRootProps<HTMLSpanElement> & {
@@ -26,7 +36,7 @@ export type KapiTooltipProps = KapiRootProps<HTMLSpanElement> & {
   label: string;
   /** Disparador: el elemento que muestra el tooltip al pasar el mouse o enfocarlo. */
   children: ReactNode;
-  /** Lado preferido: se respeta si entra; si no, va al opuesto. */
+  /** Lado preferido: se respeta si entra; si no, va al opuesto. @default "end" */
   prefer?: KapiTooltipSide;
 };
 
@@ -35,6 +45,13 @@ const BUBBLE_CHAR_WIDTH = 7;
 const BUBBLE_PADDING = 28;
 const BUBBLE_GAP = 12;
 const BUBBLE_HEIGHT = 44;
+
+/** Lado físico de `side` para la dirección del texto: `start`/`end` se resuelven; el resto pasa tal cual. */
+export const physicalTooltipSide = (side: KapiTooltipSide, dir: KapiDir): TooltipPhysicalSide => {
+  if (side === "end") return dir === "rtl" ? "left" : "right";
+  if (side === "start") return dir === "rtl" ? "right" : "left";
+  return side;
+};
 
 /** Ancho estimado de la burbuja (sin medirla), con tope. */
 export const estimateTooltipWidth = (label: string): number =>
@@ -46,12 +63,12 @@ export const estimateTooltipWidth = (label: string): number =>
  * el viewport (sin `bottom`/`left` se toman `top`/`right`; sin alto de viewport, abajo siempre entra).
  */
 export const resolveTooltipSide = (
-  prefer: KapiTooltipSide,
+  prefer: TooltipPhysicalSide,
   rect: Pick<DOMRect, "top" | "right"> & Partial<Pick<DOMRect, "bottom" | "left">>,
   label: string,
   viewportWidth: number,
   viewportHeight = Number.POSITIVE_INFINITY
-): KapiTooltipSide => {
+): TooltipPhysicalSide => {
   const bottom = rect.bottom ?? rect.top;
   const left = rect.left ?? rect.right;
   const anchor = {
@@ -94,7 +111,7 @@ const TOOLTIP_POINT_PLACEMENT = {
  * flotante de 0×0: el punto es la esquina que el motor calcula a `offset` del lado pedido.
  */
 export const tooltipAnchor = (
-  side: KapiTooltipSide,
+  side: TooltipPhysicalSide,
   rect: Pick<DOMRect, "top" | "bottom" | "left" | "right">
 ): { x: number; y: number } => {
   const vertical = side === "top" || side === "bottom";
@@ -137,7 +154,7 @@ export const tooltipDescribedBy = (existing: unknown, tipId: string): string | u
 export const KapiTooltip = ({
   label,
   children,
-  prefer = "right",
+  prefer = "end",
   className,
   style,
   id,
@@ -146,7 +163,11 @@ export const KapiTooltip = ({
   const tipId = useId();
   const ref = useRef<HTMLSpanElement>(null);
   const wrapRefs = useMergedRefs(ref, refProp);
-  const [side, setSide] = useState<KapiTooltipSide>(prefer);
+  // Antes de abrir no hay DOM medido: la dirección del provider (o LTR); al abrir, la del disparador.
+  const providerDir = useKapiDir();
+  const [side, setSide] = useState<TooltipPhysicalSide>(() =>
+    physicalTooltipSide(prefer, providerDir ?? "ltr")
+  );
   const [dismissed, setDismissed] = useState(false);
 
   const [open, setOpen] = useState(false);
@@ -158,8 +179,14 @@ export const KapiTooltip = ({
     const el = ref.current;
     if (!el) return;
     const rect = el.getBoundingClientRect();
-    const vp = placementViewport();
-    const next = resolveTooltipSide(prefer, rect, label, vp.width, vp.height);
+    const vp = placementViewport(el);
+    const next = resolveTooltipSide(
+      physicalTooltipSide(prefer, directionOf(el)),
+      rect,
+      label,
+      vp.width,
+      vp.height
+    );
     const { x, y } = tooltipAnchor(next, rect);
     el.style.setProperty("--kapi-tip-x", `${Math.round(x)}px`);
     el.style.setProperty("--kapi-tip-y", `${Math.round(y)}px`);
@@ -201,7 +228,11 @@ export const KapiTooltip = ({
   };
 
   // Abierto, sigue al disparador si algo scrollea o cambia el tamaño de la ventana (con el `place` más reciente).
-  useEffect(() => (open ? onViewportChange(() => placeRef.current()) : undefined), [open]);
+  useEffect(() => {
+    if (!open) return undefined;
+    const view = winOf(ref.current);
+    return onViewportChange(() => placeRef.current(), view ? { target: view } : {});
+  }, [open]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLSpanElement>) => {
     if (event.key === "Escape" && !dismissed) setDismissed(true);

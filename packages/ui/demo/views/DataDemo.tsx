@@ -53,6 +53,21 @@ const makeRows = (n: number): Participante[] =>
     nota: ""
   }));
 
+/* Observación de largo variable y determinista (sale del id): filas de una, dos o tres líneas. */
+const OBSERVATION =
+  "Presentó la documentación completa. Pidió revisión del promedio y quedó pendiente la firma del tutor.";
+const observationOf = (id: number) => OBSERVATION.repeat((id % 3) + 1);
+const VARIABLE: KapiTableColumn<Participante>[] = [
+  { key: "expediente", label: "Expediente", width: 110 },
+  { key: "nombre", label: "Nombre", width: 200 },
+  {
+    key: "nota",
+    label: "Observación",
+    width: 420,
+    render: (r) => <span style={{ whiteSpace: "normal" }}>{observationOf(r.id)}</span>
+  }
+];
+
 const BASE: KapiTableColumn<Participante>[] = [
   { key: "expediente", label: "Expediente", width: 110, sticky: true, copyable: true },
   { key: "nombre", label: "Nombre", width: 200, sticky: true },
@@ -156,6 +171,7 @@ const TABS: KapiTabItem[] = [
   { id: "light", label: "Solo lectura" },
   { id: "virtual", label: "Virtualizada" },
   { id: "virtual-edit", label: "Virtualizada + editable" },
+  { id: "virtual-auto", label: "Virtual de alto variable" },
   { id: "paging", label: "Paginación" },
   { id: "states", label: "Carga / vacío" },
   { id: "lockrows", label: "No seleccionables" },
@@ -371,6 +387,25 @@ export const DataDemo = () => {
           quedaría contaminada.
         </p>
         <KapiTable card columns={editable} rows={big} maxHeight={360} virtual rowHeight={46} selectable />
+      </>
+    ),
+    "virtual-auto": (
+      <>
+        <p className="demo-doc">
+          5.000 filas con <code>virtual</code> y <code>rowHeight="auto"</code>: cada fila se mide al
+          dibujarse, así entran observaciones de varias líneas y filas expandibles. Lo que todavía no se midió
+          usa <code>estimatedRowHeight</code>.
+        </p>
+        <KapiTable
+          card
+          columns={VARIABLE}
+          rows={big}
+          maxHeight={360}
+          virtual
+          rowHeight="auto"
+          estimatedRowHeight={64}
+          renderSubComponent={detail}
+        />
       </>
     ),
     paging: (

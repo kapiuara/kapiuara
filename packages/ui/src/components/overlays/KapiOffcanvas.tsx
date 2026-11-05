@@ -39,14 +39,23 @@ import {
   stepOffcanvasWidth,
   widthFromDrag
 } from "./offcanvasResize";
-import { normalizeSide, pushForSide, sideDataAttr, sizeVar, type OffcanvasSide } from "./offcanvasSide";
-import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import {
+  normalizeSide,
+  pushForSide,
+  resolveOffcanvasSide,
+  sideDataAttr,
+  sizeVar,
+  type KapiOffcanvasSide
+} from "./offcanvasSide";
+import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import "./KapiOffcanvas.css";
-import { useLabels } from "../locale/KapiLocaleProvider";
+import { useKapiDir, useLabels } from "../locale/KapiLocaleProvider";
+import { directionOf, type KapiDir } from "../../hooks/directionLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { computedStyleOf, winOf } from "../../hooks/ownerDocument";
 
 export const DEFAULT_OFFCANVAS_WIDTH = 520;
 /** Margen sobre el tiempo de transición antes de forzar el desmontaje (pestaña oculta, etc.). */
@@ -93,8 +102,12 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   children?: ReactNode | undefined;
   /** Zona fija inferior (botones). */
   footer?: ReactNode | undefined;
-  /** Borde desde el que se abre. Default `"right"`. */
-  side?: OffcanvasSide | undefined;
+  /**
+   * Borde desde el que se abre. Default `"right"`. `"start"`/`"end"` siguen la dirección del texto
+   * (el `dir` de la raíz `.kapi` o el del `KapiLocaleProvider`): `"end"` es la derecha en LTR y la
+   * izquierda en RTL.
+   */
+  side?: KapiOffcanvasSide | undefined;
   /**
    * Ancho de la tarjeta (sólo `left` / `right`): number (px) o string CSS. Default 520.
    * En mobile ocupa `calc(100% - 20px)`. Se ignora en `top` / `bottom` (ocupan todo el ancho).
@@ -133,6 +146,8 @@ export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
 };
 
 type DialogProps = Omit<KapiOffcanvasProps, "open" | "onExited"> & {
+  /** Dirección del texto del contenido (la del provider o la del DOM). */
+  textDir: KapiDir;
   stackId: string;
   phase: OffcanvasPhase;
   onEntered: () => void;
@@ -140,6 +155,7 @@ type DialogProps = Omit<KapiOffcanvasProps, "open" | "onExited"> & {
 };
 
 const OffcanvasDialog = ({
+  textDir,
   stackId,
   phase,
   onEntered,
@@ -207,7 +223,7 @@ const OffcanvasDialog = ({
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    const max = resolveMaxWidth(maxWidth, window.innerWidth);
+    const max = resolveMaxWidth(maxWidth, (winOf(panelRef.current) ?? window).innerWidth);
     applyWidth(widthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, max));
   };
   const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -216,7 +232,7 @@ const OffcanvasDialog = ({
     setResizing(false);
   };
   const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const max = resolveMaxWidth(maxWidth, window.innerWidth);
+    const max = resolveMaxWidth(maxWidth, (winOf(panelRef.current) ?? window).innerWidth);
     const next = stepOffcanvasWidth(side, liveWidth, e.key, minWidth, max);
     if (next === null) return;
     e.preventDefault();
@@ -255,7 +271,7 @@ const OffcanvasDialog = ({
       onExitedRef.current();
       return undefined;
     }
-    const style = getComputedStyle(panel);
+    const style = computedStyleOf(panel);
     const total = maxTransitionMs(style.transitionDuration, style.transitionDelay);
     if (total <= 0) {
       onExitedRef.current();
@@ -308,8 +324,12 @@ const OffcanvasDialog = ({
   const shownCompanion = companion ?? lastCompanion.current;
   // El dock se queda en modo flex durante la salida: si no, el layout saltaría antes de animar.
   const companionActive = companionPresent && supportsCompanion(side) && shownCompanion !== undefined;
+  // RTL: el cascarón se acomoda en físico (sus lados `left`/`right` ya están resueltos), así que va con
+  // `dir="ltr"`; cada tarjeta recupera el RTL para su contenido. En LTR no se agrega nada.
+  const rtl = textDir === "rtl";
+  const panelDir = rtl ? ({ dir: "rtl" } as const) : {};
   const mainPanel = (
-    <div key="main" ref={panelRef} className="kapi-offc__panel">
+    <div key="main" ref={panelRef} className="kapi-offc__panel" {...panelDir}>
       {canResize && (
         <div
           className="kapi-offc__resize"
@@ -353,6 +373,7 @@ const OffcanvasDialog = ({
         data-closing={companionClosing || undefined}
         inert={companionClosing || undefined}
         className="kapi-offc__panel kapi-offc__companion"
+        {...panelDir}
         role="complementary"
         aria-labelledby={shownCompanion.title ? companionTitleId : undefined}
         style={{ "--kapi-offc-companion-w": resolveCompanionWidth(shownCompanion.width) } as CSSProperties}
@@ -395,6 +416,7 @@ const OffcanvasDialog = ({
       data-state={phase === "open" ? "open" : "closed"}
       data-level={level}
       data-pushed={depth > 0 ? "" : undefined}
+      {...(rtl ? { dir: "ltr" } : {})}
       aria-modal="true"
       aria-labelledby={titleId}
       style={style}
@@ -419,8 +441,9 @@ const OffcanvasDialog = ({
  * El empuje aplica a `right` y `left` (espejado); en `top` / `bottom` los paneles
  * apilados no se empujan entre sí (el apilado vertical queda fuera de alcance).
  */
-export const KapiOffcanvas = ({ open, onExited, ...props }: KapiOffcanvasProps) => {
+export const KapiOffcanvas = ({ open, onExited, side, ...props }: KapiOffcanvasProps) => {
   const id = useId();
+  const providerDir = useKapiDir();
   const [phase, dispatch] = useReducer(phaseReducer, "unmounted" as OffcanvasPhase);
   const onExitedRef = useRef(onExited);
   onExitedRef.current = onExited;
@@ -436,12 +459,15 @@ export const KapiOffcanvas = ({ open, onExited, ...props }: KapiOffcanvasProps) 
     }
   }, [phase, id]);
 
-  const root = getPortalRoot();
+  const root = usePortalRoot();
   if (phase === "unmounted" || !root) return null;
+  const textDir = providerDir ?? directionOf(root);
 
   return createPortal(
     <OffcanvasDialog
       {...props}
+      textDir={textDir}
+      side={resolveOffcanvasSide(side, textDir)}
       stackId={id}
       phase={phase}
       onEntered={() => dispatch("entered")}

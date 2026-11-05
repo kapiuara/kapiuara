@@ -1,6 +1,10 @@
 /* Gráfico de barras. La geometría es porcentual y la hace el CSS: el plot es una grilla, cada
    barra es un alto en %, y cada línea del eje un `bottom` en %. Sin SVG y sin medir el
-   contenedor, así el gráfico es responsive solo y el texto nunca se deforma. */
+   contenedor, así el gráfico es responsive solo y el texto nunca se deforma.
+
+   RTL: las categorías son nominales, así que se espejan con el texto. Todo va con propiedades
+   lógicas: la grilla fluye desde el inicio, el eje de valores queda del lado del inicio y, acostado,
+   las barras crecen hacia el fin. En LTR vale lo mismo que left/right. */
 .kapi {
   .kapi-barchart {
     --kapi-barchart-h: 220px;
@@ -64,25 +68,25 @@
        etiqueta encima, y sin ese margen se salía del plot. */
     height: calc(var(--kapi-barchart-h) + var(--kapi-space-7));
     padding-top: var(--kapi-space-7);
-    padding-left: var(--kapi-barchart-gutter);
+    padding-inline-start: var(--kapi-barchart-gutter);
     background: var(--kapi-chart-surface);
   }
   /* Grilla y ejes: chrome, no dato. Van con los tokens de línea y de texto apagado. */
   .kapi-barchart__axis {
     position: absolute;
-    inset: var(--kapi-space-7) 0 var(--kapi-space-9) var(--kapi-barchart-gutter);
+    inset-block: var(--kapi-space-7) var(--kapi-space-9);
+    inset-inline: var(--kapi-barchart-gutter) 0;
   }
   .kapi-barchart__tick {
     position: absolute;
     bottom: var(--kapi-chart-y);
-    left: 0;
-    right: 0;
+    inset-inline: 0;
     height: 1px;
     background: var(--kapi-divider);
   }
   .kapi-barchart__ticklabel {
     position: absolute;
-    right: calc(100% + var(--kapi-space-3));
+    inset-inline-end: calc(100% + var(--kapi-space-3));
     transform: translateY(-50%);
     font-weight: 700;
     font-size: var(--kapi-fs-3xs);
@@ -92,7 +96,8 @@
 
   .kapi-barchart__groups {
     position: absolute;
-    inset: var(--kapi-space-7) 0 0 var(--kapi-barchart-gutter);
+    inset-block: var(--kapi-space-7) 0;
+    inset-inline: var(--kapi-barchart-gutter) 0;
     display: grid;
     grid-auto-flow: column;
     grid-auto-columns: minmax(0, 1fr);
@@ -219,7 +224,7 @@
   .kapi-barchart__table th,
   .kapi-barchart__table td {
     padding: var(--kapi-space-4) var(--kapi-space-5);
-    text-align: right;
+    text-align: end;
     border-bottom: 1px solid var(--kapi-divider);
     white-space: nowrap;
   }
@@ -235,7 +240,7 @@
   .kapi-barchart__table tbody th {
     font-weight: 700;
     color: var(--kapi-ink);
-    text-align: left;
+    text-align: start;
   }
   .kapi-barchart__serie {
     display: flex;
@@ -252,7 +257,7 @@
     border-bottom: 0;
   }
 
-  /* Acostado: las categorías van en el eje vertical y las barras crecen hacia la derecha. Es la
+  /* Acostado: las categorías van en el eje vertical y las barras crecen hacia el fin. Es la
      misma variable de siempre; lo único que cambia es qué propiedad la consume. Sirve cuando los
      nombres son largos o hay muchos: en vertical se amontonan o se rotan, y rotados no se leen.
 
@@ -266,25 +271,27 @@
   .kapi-barchart--horizontal .kapi-barchart__plot {
     height: auto;
     min-height: 0;
-    padding: var(--kapi-space-5) 0 var(--kapi-space-9) var(--kapi-barchart-cat);
+    padding-block: var(--kapi-space-5) var(--kapi-space-9);
+    padding-inline: var(--kapi-barchart-cat) 0;
   }
   .kapi-barchart--horizontal .kapi-barchart__axis {
-    inset: 0 0 var(--kapi-space-9) var(--kapi-barchart-cat);
+    inset-block: 0 var(--kapi-space-9);
+    inset-inline: var(--kapi-barchart-cat) 0;
   }
   /* Las líneas del eje pasan a ser verticales. */
   .kapi-barchart--horizontal .kapi-barchart__tick {
-    left: var(--kapi-chart-y);
-    right: auto;
+    inset-inline: var(--kapi-chart-y) auto;
     top: 0;
     bottom: 0;
     width: 1px;
     height: auto;
   }
+  /* Centrada sobre su línea: el inicio de la etiqueta cae en la línea y se corre media etiqueta hacia
+     atrás (a la izquierda en LTR, a la derecha en RTL). */
   .kapi-barchart--horizontal .kapi-barchart__ticklabel {
-    right: auto;
-    left: 0;
+    inset-inline: 0 auto;
     top: 100%;
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% * var(--kapi-inline-sign, 1)));
   }
   .kapi-barchart--horizontal .kapi-barchart__groups {
     position: relative;
@@ -297,19 +304,19 @@
     flex-direction: row;
     align-items: center;
   }
-  /* La etiqueta va alineada a la IZQUIERDA y no contra la barra: con `text-align: right` el texto
+  /* La etiqueta va alineada al INICIO y no contra la barra: con `text-align: end` el texto
      que no entra se derrama hacia afuera de la caja y se corta por el principio, sin puntos
-     suspensivos — «Ingeniería en Sistemas» se leía «geniería en Sistemas». Alineada a la
-     izquierda, el recorte cae al final y `text-overflow` sí puede poner los puntos. */
+     suspensivos — «Ingeniería en Sistemas» se leía «geniería en Sistemas». Alineada al
+     inicio, el recorte cae al final y `text-overflow` sí puede poner los puntos. */
   .kapi-barchart--horizontal .kapi-barchart__cat {
     order: -1;
     height: auto;
     width: var(--kapi-barchart-cat);
-    margin-left: calc(var(--kapi-barchart-cat) * -1);
+    margin-inline-start: calc(var(--kapi-barchart-cat) * -1);
     flex: none;
     justify-content: flex-start;
-    padding-right: var(--kapi-space-4);
-    text-align: left;
+    padding-inline-end: var(--kapi-space-4);
+    text-align: start;
   }
   .kapi-barchart--horizontal .kapi-barchart__bars {
     flex-direction: column;
@@ -325,17 +332,20 @@
     flex: none;
     align-items: stretch;
   }
+  /* Redondeada sólo en la punta (el fin): la base queda pegada al cero. */
   .kapi-barchart--horizontal .kapi-barchart__bar {
     width: var(--kapi-chart-y);
     height: 100%;
     min-width: 2px;
-    border-radius: 0 4px 4px 0;
+    border-radius: 0;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
   }
   /* La etiqueta del valor se corre al final de la barra, no encima. */
   .kapi-barchart--horizontal .kapi-barchart__value {
     bottom: auto;
     top: 50%;
-    left: calc(100% + var(--kapi-space-3));
+    inset-inline: calc(100% + var(--kapi-space-3)) auto;
     transform: translateY(-50%);
   }
 
@@ -356,20 +366,24 @@
     width: 100%;
     height: 100%;
     border-bottom: 0;
-    border-right: 2px solid var(--kapi-chart-surface);
+    border-inline-end: 2px solid var(--kapi-chart-surface);
     border-radius: 0;
   }
   .kapi-barchart--horizontal
     .kapi-barchart__bars--stacked
     > .kapi-barchart__slot:last-child
     .kapi-barchart__bar {
-    border-right: 0;
-    border-radius: 0 4px 4px 0;
+    border-inline-end: 0;
+    border-radius: 0;
+    border-start-end-radius: 4px;
+    border-end-end-radius: 4px;
   }
   .kapi-barchart--horizontal
     .kapi-barchart__bars--stacked
     > .kapi-barchart__slot:first-child
     .kapi-barchart__bar {
-    border-radius: 4px 0 0 4px;
+    border-radius: 0;
+    border-start-start-radius: 4px;
+    border-end-start-radius: 4px;
   }
 }

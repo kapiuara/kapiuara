@@ -44,6 +44,15 @@ export default defineConfig({
       {
         extends: true,
         test: {
+          // SSR sin framework: `renderToString` en node (sin window/document), como un servidor.
+          name: "ssr",
+          environment: "node",
+          include: ["src/**/*.ssr.test.tsx"]
+        }
+      },
+      {
+        extends: true,
+        test: {
           name: "dom",
           environment: "jsdom",
           setupFiles: ["./vitest.setup.ts"],
@@ -55,7 +64,8 @@ export default defineConfig({
             "visual/**/*.test.ts",
             "demo/**/*.test.{ts,tsx}",
             ...LOGIC_WITH_DOM
-          ]
+          ],
+          exclude: ["src/**/*.ssr.test.tsx"]
         }
       }
     ]

@@ -1,6 +1,6 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { formatDate, formatRelativeTime, isoDateTime } from "../../hooks/dateFormat";
-import { useKapiLocale } from "../locale/KapiLocaleProvider";
+import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import { KapiAvatar } from "./KapiAvatar";
 import "./KapiComment.css";
@@ -46,7 +46,7 @@ export const KapiComment = ({
   className,
   ...rest
 }: KapiCommentProps) => {
-  const locale = useKapiLocale() ?? "es";
+  const locale = useKapiFormatLocale();
   const dateTime = date === undefined ? null : isoDateTime(date);
   const hasReplies = children != null && children !== false;
   return (

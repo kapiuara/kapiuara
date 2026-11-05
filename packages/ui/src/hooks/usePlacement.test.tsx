@@ -71,6 +71,21 @@ describe("usePlacement", () => {
     expect(latest.style).toMatchObject({ top: h - 166, left: 200, visibility: undefined });
   });
 
+  it("dentro de dir=rtl alinea el inicio al borde derecho del ancla; en LTR al izquierdo", () => {
+    const { unmount } = render(
+      <Harness open anchorRect={rect(100, 200)} size={{ width: 160, height: 120 }} />
+    );
+    expect(latest.placement).toMatchObject({ left: 200, align: "start" });
+    unmount();
+    render(
+      <div dir="rtl">
+        <Harness open anchorRect={rect(100, 200)} size={{ width: 160, height: 120 }} />
+      </div>
+    );
+    // Ancla de 200 a 300: el popover de 160 termina en 300 (su inicio en RTL).
+    expect(latest.placement).toMatchObject({ left: 140, align: "start" });
+  });
+
   it("sin medida usa estimate; ancla punto por función", () => {
     render(<Harness open point={() => ({ x: 50, y: 60 })} estimate={{ width: 10, height: 10 }} />);
     expect(latest.placement).toMatchObject({ top: 66, left: 50 });

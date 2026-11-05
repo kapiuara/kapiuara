@@ -19,6 +19,7 @@ import {
   matchesQuery,
   useMediaQuery
 } from "../../hooks/useMediaQuery";
+import { useHydrated } from "../../hooks/useHydrated";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useReopenBus } from "./reopenBus";
 import {
@@ -34,6 +35,7 @@ import { resolveGone, resolveMini, type KapiPanelCollapsedMode } from "../naviga
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { directionOf, physicalSide } from "../../hooks/directionLogic";
 
 /** `className`/`style`/`id` van al contenedor del panel (`.kapi-ctxslot`), no al backdrop móvil. */
 export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
@@ -138,9 +140,12 @@ export const KapiContextSlot = ({
   // abierto comiéndose el ancho: medido a 834px, contenido en 484 en vez de 698. La query angosta
   // cubre las dos franjas sin lugar, porque `(max-width: 768px)` está contenida en
   // `(max-width: 1024px)`.
+  // Con SSR, el servidor (y la hidratación) no conocen el viewport: arranca abierto, como en ancho,
+  // y si el viewport real es angosto lo pliega el cruce de franja de abajo al hidratar.
+  const hydrated = useHydrated();
   const [isOpen, setOpen] = useControllableState<boolean>(
     open,
-    () => defaultOpen ?? !matchesQuery(SHELL_NARROW_QUERY),
+    () => defaultOpen ?? (hydrated ? !matchesQuery(SHELL_NARROW_QUERY) : true),
     onOpenChange
   );
 
@@ -188,7 +193,16 @@ export const KapiContextSlot = ({
   const onHandleMove = (e: ReactPointerEvent<HTMLDivElement>) => {
     const drag = dragRef.current;
     if (!drag) return;
-    commitWidth(ctxPanelWidthFromDrag(side, drag.startWidth, drag.startX, e.clientX, minWidth, maxWidth));
+    commitWidth(
+      ctxPanelWidthFromDrag(
+        physicalSide(side, directionOf(e.currentTarget)),
+        drag.startWidth,
+        drag.startX,
+        e.clientX,
+        minWidth,
+        maxWidth
+      )
+    );
   };
   const onHandleUp = (e: ReactPointerEvent<HTMLDivElement>) => {
     dragRef.current = null;
@@ -196,7 +210,13 @@ export const KapiContextSlot = ({
     setResizing(false);
   };
   const onHandleKey = (e: ReactKeyboardEvent<HTMLDivElement>) => {
-    const next = stepCtxPanelWidth(side, currentWidth(), e.key, minWidth, maxWidth);
+    const next = stepCtxPanelWidth(
+      physicalSide(side, directionOf(e.currentTarget)),
+      currentWidth(),
+      e.key,
+      minWidth,
+      maxWidth
+    );
     if (next === null) return;
     e.preventDefault();
     commitWidth(next);
@@ -236,7 +256,7 @@ export const KapiContextSlot = ({
     return () => publish(null);
   }, [publish, mobile, isOpen, gone, expand, tx.expand, right]);
   const miniState = useMemo<KapiPanelMiniState>(
-    () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "left" : "right" }),
+    () => ({ mini, expand: () => setOpen(true), tooltipSide: right ? "start" : "end" }),
     [mini, setOpen, right]
   );
 
@@ -291,7 +311,7 @@ export const KapiContextSlot = ({
                   onClick={() => setOpen(false)}
                   aria-label={tx.collapse}
                 >
-                  <FoldIcon size={16} strokeWidth={2} aria-hidden="true" />
+                  <FoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
                 </button>
               </div>
             </div>
@@ -307,7 +327,7 @@ export const KapiContextSlot = ({
             onClick={expand}
             aria-label={tx.expand}
           >
-            <ReopenIcon size={16} strokeWidth={2} aria-hidden="true" />
+            <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
       </div>

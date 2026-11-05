@@ -16,6 +16,7 @@ import { joinClasses, type KapiRootProps } from "../rootProps";
 export { menuItemClass } from "./menuList";
 import "./overlays.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
+import { activeElementOf, activeHTMLElementOf, docOf } from "../../hooks/ownerDocument";
 
 /**
  * Ítem de un menú de acciones (KapiContextMenu, KapiMenuButton, menús de KapiTable y KapiShell): un
@@ -145,11 +146,11 @@ const ContextMenuList = ({
   // Al montar: guarda dónde estaba el foco (layout effect: antes de que la lista lleve el foco al primer
   // ítem). Al desmontar lo devuelve, salvo que el foco ya se haya ido a otro lado (Tab).
   useLayoutEffect(() => {
-    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const menu = menuRef.current;
+    const previous = activeHTMLElementOf(menu);
     return () => {
-      const active = document.activeElement;
-      const focusLost = !active || active === document.body || (menu?.contains(active) ?? false);
+      const active = activeElementOf(menu);
+      const focusLost = !active || active === docOf(menu)?.body || (menu?.contains(active) ?? false);
       if (focusLost && previous?.isConnected) previous.focus();
     };
   }, []);

@@ -13,7 +13,7 @@ import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
 import { prefersReducedMotion } from "../../hooks/reducedMotion";
 import { dialogNameProps, modalClasses, type KapiModalSize } from "./dialogUtils";
-import { getPortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
+import { usePortalRoot, useBackdropClose, useNativeDialog } from "./useNativeDialog";
 import { useExitPresence } from "./useExitPresence";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import "./KapiModal.css";
@@ -143,7 +143,7 @@ const ModalDialog = ({
     setGrow(originWithinCard(growFrom, { left: cx - width / 2, top: cy - height / 2, width, height }));
   }, [growFrom]);
 
-  const root = getPortalRoot();
+  const root = usePortalRoot();
   if (!root) return null;
 
   return createPortal(

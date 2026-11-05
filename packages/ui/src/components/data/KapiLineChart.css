@@ -54,6 +54,9 @@
     flex: none;
   }
 
+  /* El plot es una serie en el tiempo: se dibuja siempre de izquierda a derecha, también en RTL (el
+     componente le pone `dir="ltr"`), como el eje de tiempo de la mayoría de los tableros en árabe o
+     hebreo. Por eso su geometría es física; título, leyenda y tabla siguen la dirección del texto. */
   .kapi-linechart__plot {
     position: relative;
     height: var(--kapi-linechart-h);
@@ -192,7 +195,7 @@
   .kapi-linechart__table th,
   .kapi-linechart__table td {
     padding: var(--kapi-space-4) var(--kapi-space-5);
-    text-align: right;
+    text-align: end;
     border-bottom: 1px solid var(--kapi-divider);
     white-space: nowrap;
   }
@@ -206,7 +209,7 @@
   .kapi-linechart__table tbody th {
     font-weight: 700;
     color: var(--kapi-ink);
-    text-align: left;
+    text-align: start;
   }
   .kapi-linechart__serie {
     display: flex;

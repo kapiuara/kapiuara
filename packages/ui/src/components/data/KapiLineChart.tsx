@@ -18,6 +18,7 @@ import {
 import { barHeight, barScale, barTickLabel } from "./barChartLogic";
 import { areaPath, lineEndpoint, linePath, linePoints } from "./lineChartLogic";
 import "./KapiLineChart.css";
+import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
 /** Una serie de la línea: un valor por categoría, en el mismo orden que `categories`. */
 export type KapiLineChartSeries = {
@@ -93,6 +94,7 @@ export function KapiLineChart({
   ref,
   ...rest
 }: KapiLineChartProps) {
+  const formatLocale = useKapiFormatLocale();
   const text = useChartLabels(labels);
   const titleId = useChartTitleId();
   const { current, setView } = useChartView(view, defaultView, onViewChange);
@@ -137,7 +139,8 @@ export function KapiLineChart({
         text={text}
         block="kapi-linechart"
       >
-        <div className="kapi-linechart__plot" role="img" aria-label={summary}>
+        {/* Serie en el tiempo: el plot va siempre de izquierda a derecha, también en RTL (ver el CSS). */}
+        <div className="kapi-linechart__plot" role="img" aria-label={summary} dir="ltr">
           <div className="kapi-linechart__axis">
             {ticks.map((tick) => (
               <div key={tick} className="kapi-linechart__tick" style={chartVars({ y: barHeight(tick, max) })}>
@@ -179,7 +182,7 @@ export function KapiLineChart({
               (puntos[slot] as ReturnType<typeof linePoints>).map((p, i) => (
                 <KapiTooltip
                   key={`${s.id}-${i}`}
-                  label={`${s.label} · ${categories[i] ?? ""}: ${withChartUnit(formatDataValue(p.value), unit)}`}
+                  label={`${s.label} · ${categories[i] ?? ""}: ${withChartUnit(formatDataValue(p.value, formatLocale), unit)}`}
                   className="kapi-linechart__dotwrap"
                   // La posición va en el WRAPPER y no en el punto: la burbuja se ubica midiendo el
                   // rect de su disparador, así que un wrapper del tamaño del lienzo la manda al

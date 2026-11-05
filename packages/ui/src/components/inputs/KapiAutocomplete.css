@@ -5,12 +5,12 @@
     width: 100%;
   }
   .kapi-ac--loading > .kapi-input {
-    padding-right: 38px;
+    padding-inline-end: 38px;
   }
   .kapi-ac__spinner {
     position: absolute;
     top: 50%;
-    right: 12px;
+    inset-inline-end: 12px;
     margin-top: -10px;
     pointer-events: none;
   }

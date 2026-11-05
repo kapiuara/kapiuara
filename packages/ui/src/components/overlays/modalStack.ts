@@ -11,6 +11,8 @@ export type KapiModalStack = {
   raise: (dialog: HTMLDialogElement) => void;
   /** El modal de arriba, o `null` si no hay ninguno abierto. */
   top: () => HTMLDialogElement | null;
+  /** El modal de arriba de un documento (el principal o el de un iframe), o `null`. */
+  topOf: (doc: Document) => HTMLDialogElement | null;
   /** Avisa en cada cambio del registro. Devuelve la baja. */
   subscribe: (listener: () => void) => () => void;
 };
@@ -39,6 +41,7 @@ export const createModalStack = (): KapiModalStack => {
       emit();
     },
     top: () => stack[stack.length - 1] ?? null,
+    topOf: (doc) => stack.findLast((d) => d.ownerDocument === doc) ?? null,
     subscribe: (listener) => {
       listeners.add(listener);
       return () => {

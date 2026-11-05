@@ -10,8 +10,7 @@
 .kapi-check input[type="checkbox"]:indeterminate::after {
   content: "";
   position: absolute;
-  left: 3px;
-  right: 3px;
+  inset-inline: 3px;
   top: 50%;
   height: 2px;
   margin-top: -1px;
