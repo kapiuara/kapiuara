@@ -24,6 +24,7 @@ import {
   initialActiveIndex,
   nextActiveIndex,
   normalizeValue,
+  resolveVirtualMenu,
   toggleValue,
   type KapiSelectEntry,
   type KapiSelectGroup,
@@ -172,6 +173,12 @@ export interface KapiSelectBaseProps<T = unknown> {
   /**
    * Menú virtual: sólo se dibujan las opciones a la vista (con alto medido por fila), para listas de miles.
    * Teclado, typeahead, grupos y selección no cambian; cada opción lleva `aria-setsize`/`aria-posinset`.
+   * Sin la prop se activa solo cuando el menú tiene más de 200 opciones a la vista (la búsqueda que deja
+   * menos vuelve a la lista completa); `false` lo apaga y `true` lo fuerza con cualquier cantidad. No se
+   * activa solo donde no es equivalente a la lista completa: con `renderOption` (el alto de las filas no
+   * se conoce de antemano) ni cuando el menú toma el ancho de sus opciones (`variant="chip"` o dentro de
+   * un `KapiInputGroup`); ahí hay que pedirlo con `virtual`.
+   * @default automático por encima de 200 opciones
    */
   virtual?: boolean | undefined;
   /** Texto del menú sin opciones. Gana sobre `labels.noOptions` ("Sin opciones"). */
@@ -318,7 +325,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     size: sizeProp,
     renderOption,
     renderValue,
-    virtual = false,
+    virtual: virtualProp,
     emptyMessage,
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
     noOptionsMessage: noOptionsProp,
@@ -417,6 +424,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   );
   const menuRef = useRef<HTMLDivElement>(null);
   const typeahead = useTypeahead(TYPEAHEAD_MS);
+  // Conjunto de los valores elegidos, armado una vez por valor (no un `includes` por opción).
+  const currentSet = useMemo(() => new Set(currentValues), [currentValues]);
   const optionRange = useRangeSelect<string>();
 
   const trimmed = query.trim();
@@ -534,17 +543,18 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     if (multiple) {
       const choices = flat.filter((o) => !isCreateRow(o));
       const ids = choices.map((o) => o.value);
+      const selectable = new Set(choices.filter((o) => !o.disabled).map((o) => o.value));
       const on = optionRange.toggle({
-        selected: new Set(currentValues),
+        selected: new Set(currentSet),
         ids,
         target: option.value,
         shift,
-        isSelectable: (value) => choices.some((o) => o.value === value && !o.disabled)
+        isSelectable: (value) => selectable.has(value)
       });
       // El valor conserva el orden de selección: las que siguen quedan donde estaban, las nuevas al final.
       commit([
         ...currentValues.filter((v) => on.has(v)),
-        ...ids.filter((v) => on.has(v) && !currentValues.includes(v))
+        ...ids.filter((v) => on.has(v) && !currentSet.has(v))
       ]);
       afterPick(option.value);
       return;
@@ -641,7 +651,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     const index = findTypeaheadIndex(
       flat,
       typeahead(key),
-      open ? active : flat.findIndex((o) => currentValues.includes(o.value))
+      open ? active : flat.findIndex((o) => currentSet.has(o.value))
     );
     if (index < 0) return;
     if (!open) setOpen(true);
@@ -694,6 +704,14 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   const menuRoot = showMenu ? resolveKapiRoot(wrapRef.current) : null;
+  // El menú abraza al grupo o al chip: su ancho sale de las opciones montadas.
+  const hugMenu = group !== null || chip;
+  const virtual = resolveVirtualMenu({
+    virtual: virtualProp,
+    count: flat.length,
+    contentSized: hugMenu,
+    customRows: renderOption !== undefined
+  });
 
   // Comunes al elemento que lleva role="combobox" (el input si hay búsqueda; el div si no).
   const comboAria = {
@@ -849,7 +867,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           root={menuRoot}
           ref={menuRef}
           side={menuPlace?.side === "top" ? "top" : "bottom"}
-          hug={group !== null || chip}
+          hug={hugMenu}
           style={menuStyle}
           listboxId={listboxId}
           optionId={optionId}

@@ -31,8 +31,19 @@ describe("flattenMenuRows", () => {
 });
 
 describe("KapiSelect virtual (DOM)", () => {
-  it("sin virtual dibuja todas las opciones, sin aria-setsize (sin cambios)", async () => {
-    const { user } = renderKapi(<KapiSelect aria-label="Lista" searchable={false} options={many(300)} />);
+  // Por encima de 200 opciones el menú se virtualiza solo (ver KapiSelect.autoVirtual.test.tsx).
+  it("sin virtual y hasta 200 opciones dibuja todas, sin aria-setsize (sin cambios)", async () => {
+    const { user } = renderKapi(<KapiSelect aria-label="Lista" searchable={false} options={many(200)} />);
+    await user.click(screen.getByRole("combobox", { name: "Lista" }));
+    const opts = screen.getAllByRole("option");
+    expect(opts).toHaveLength(200);
+    expect(opts[0]).not.toHaveAttribute("aria-setsize");
+  });
+
+  it("virtual={false} dibuja todas las opciones aunque sean más de 200, sin aria-setsize", async () => {
+    const { user } = renderKapi(
+      <KapiSelect aria-label="Lista" searchable={false} virtual={false} options={many(300)} />
+    );
     await user.click(screen.getByRole("combobox", { name: "Lista" }));
     const opts = screen.getAllByRole("option");
     expect(opts).toHaveLength(300);

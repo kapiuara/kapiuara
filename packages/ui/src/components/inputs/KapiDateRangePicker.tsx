@@ -251,7 +251,11 @@ export const KapiDateRangePicker = ({
 
   // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
   // (desmontarlo no dispara blur y `onBlur` nunca llegaría). Con el foco en el campo no se toca.
-  useOutsidePress(true, [rootRef], () => {
+  // Sólo se escucha con el calendario abierto: cerrado no hay nada que cerrar ni foco que soltar (lo
+  // tipeado se confirma en el `onBlur` del campo), y cada picker cerrado sumaba trabajo a todos los
+  // `pointerdown` de la página. Sigue el estado `open` (no lo que se dibuja), así un picker que se
+  // deshabilita abierto se cierra igual con el próximo clic afuera.
+  useOutsidePress(open, [rootRef], () => {
     const active = activeHTMLElementOf(rootRef.current);
     if (active && popRef.current?.contains(active)) active.blur();
     close();

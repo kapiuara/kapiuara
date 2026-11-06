@@ -1,5 +1,6 @@
 import {
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -25,7 +26,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import { KapiNavBadge } from "./KapiNavBadge";
 import { MiniNavItem } from "./MiniNavItem";
-import { KapiPanelMiniContext, useKapiPanelMini } from "./panelMini";
+import { KapiPanelMiniContext, useKapiPanelMini, type KapiPanelMiniState } from "./panelMini";
 import type { KapiPanelCollapsedMode } from "./panelMiniLogic";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
 import type { KapiTone } from "../tone";
@@ -356,6 +357,22 @@ export const KapiContextPanel = <Id extends string = string>({
     setRefocusToggle({ next });
     setCollapsed(next);
   };
+  // Valor del contexto del modo mini, estable entre renders: un objeto nuevo cada vez volvería a
+  // dibujar a todos los ítems que lo leen. `toggle` cambia en cada render (y `onCollapsedChange` suele
+  // ser inline), así que `expand` lee el último al momento del clic.
+  const toggleLatest = useRef(toggle);
+  useLayoutEffect(() => {
+    toggleLatest.current = toggle;
+  });
+  const miniState = useMemo<KapiPanelMiniState>(
+    () => ({
+      mini: true,
+      // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
+      expand: () => toggleLatest.current(false),
+      tooltipSide: side === "right" ? "start" : "end"
+    }),
+    [side]
+  );
 
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.
   const FoldIcon = side === "right" ? ChevronsRight : ChevronsLeft;
@@ -425,14 +442,7 @@ export const KapiContextPanel = <Id extends string = string>({
           <UnfoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
         </button>
         {mini && (
-          <KapiPanelMiniContext.Provider
-            value={{
-              mini: true,
-              // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
-              expand: () => toggle(false),
-              tooltipSide: side === "right" ? "start" : "end"
-            }}
-          >
+          <KapiPanelMiniContext.Provider value={miniState}>
             <KapiContextSections {...body} labels={labels} />
           </KapiPanelMiniContext.Provider>
         )}
