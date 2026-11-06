@@ -10,7 +10,7 @@ export type KapiTreeNode<T = unknown, Id extends string = string> = {
   /** Texto del nodo: lo muestra, lo nombra y lo usa el type-ahead (el contenido rico va por `renderLabel`). */
   label: string;
   /** Hijos ya cargados. */
-  children?: readonly KapiTreeNode<T, Id>[] | undefined;
+  children?: KapiTreeNode<T, Id>[] | undefined;
   /** Hijos que todavía no se cargaron: el nodo se puede expandir y `onExpand` los trae. */
   hasChildren?: boolean | undefined;
   /** Hijos cargándose (con `hasChildren`): muestra el spinner y marca `aria-busy`. */

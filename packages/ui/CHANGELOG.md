@@ -111,13 +111,16 @@
   `steps` de `KapiSteps` y `KapiWizard`, `sections` de `KapiContextPanel`, `groups` de
   `KapiCommandPalette`, `options` de `KapiDropdown`, `actions` de `KapiFab`, `breadcrumbs` de
   `KapiPageHeader`, `pageSizeOptions`, `toolbarActions`, `contextMenu`, `rowMenu` y `pinnedColumns` de
-  `KapiTable`, los valores controlados (`value` de `KapiTagInput`, `openIds`, `expandedIds`,
-  `selectedIds`) y las colecciones anidadas (`options` de un grupo, `children` de un nodo, `items` de un
-  submenú, `commands`, `keywords`). Los callbacks siguen entregando arreglos mutables
-  (`onChange(value: string[])`, `onSelectedIdsChange(ids)`…), así que un setter de `useState<T[]>` sirve igual que antes. Si
-  armabas un grupo o un nodo empujando a su arreglo anidado (`group.options.push(…)`), arma el arreglo
-  aparte: en el tipo ahora es de sólo lectura. Sin cambios en runtime, salvo que `KapiSelect` múltiple, al
-  crear una opción que ya estaba elegida, avisa con una copia del valor en vez del mismo arreglo.
+  `KapiTable` y los valores controlados (`value` de `KapiTagInput`, `openIds`, `expandedIds`,
+  `selectedIds`). Los callbacks siguen entregando arreglos mutables (`onChange(value: string[])`,
+  `onSelectedIdsChange(ids)`…), así que un setter de `useState<T[]>` sirve igual que antes. Las
+  colecciones anidadas de un ítem (`options` de un grupo, `children` de un nodo, `items` de un submenú,
+  `commands`, `keywords`, `items` de una sección) no cambian: siguen siendo arreglos mutables en el tipo,
+  así que recorrerlas, aplanarlas u ordenarlas compila igual que antes (y un `as const` con colecciones
+  anidadas sigue sin aceptarse). Lo único que cambia para quien lee: si un wrapper guarda una de esas
+  props en una variable de tipo mutable (`const items: KapiTabItem[] = props.items`), ahora tiene que
+  declararla `readonly KapiTabItem[]`. Sin cambios en runtime, salvo que `KapiSelect` múltiple, al crear
+  una opción que ya estaba elegida, avisa con una copia del valor en vez del mismo arreglo.
 - Corregido (tipos): `dist/hooks/themeDeriveLogic.d.ts` importaba un tipo de `@kapiuara/tokens`, que es sólo
   una dependencia de desarrollo: con `skipLibCheck: false` la app fallaba con TS2307. `deriveTheme` ahora
   devuelve ``Partial<Record<`--kapi-${string}`, string>>`` (las mismas claves, sin el tipo ajeno), y el build

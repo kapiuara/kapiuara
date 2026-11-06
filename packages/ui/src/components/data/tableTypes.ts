@@ -154,7 +154,7 @@ export type KapiTableAction<T, K extends KapiTableKeyField<T> = KapiTableKeyFiel
   disabled?: boolean | ((context: KapiTableContext<T, K>) => boolean) | undefined;
 } & (
   | { onAction: KapiTableActionHandler<T, K>; items?: never | undefined }
-  | { items: readonly KapiTableActionItem<T, K>[]; onAction?: never | undefined }
+  | { items: KapiTableActionItem<T, K>[]; onAction?: never | undefined }
 );
 
 /** Opciones de "Exportar CSV". */
