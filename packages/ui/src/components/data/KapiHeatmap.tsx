@@ -56,17 +56,17 @@ export type KapiHeatmapProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "c
    * Techo de la escala. Sin esto sale del mayor valor de la grilla; pasarlo sirve para comparar
    * dos mapas entre sí, que con techos distintos no se pueden comparar.
    */
-  max?: number;
+  max?: number | undefined;
   /** Vista mostrada, si la controla el consumidor. */
-  view?: KapiChartView;
+  view?: KapiChartView | undefined;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
-  defaultView?: KapiChartView;
+  defaultView?: KapiChartView | undefined;
   /** Avisa que se cambió de vista. */
-  onViewChange?: (view: KapiChartView) => void;
+  onViewChange?: ((view: KapiChartView) => void) | undefined;
   /** Textos propios; pisan al provider y a los defaults. */
-  labels?: KapiLabelsOverride<KapiHeatmapLabels>;
+  labels?: KapiLabelsOverride<KapiHeatmapLabels> | undefined;
   /** Ref al contenedor. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 const cellVars = (step: number): CSSProperties =>

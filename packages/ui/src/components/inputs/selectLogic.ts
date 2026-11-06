@@ -9,14 +9,19 @@ import {
 export type KapiSelectOption<T = unknown> = {
   value: string;
   label: string;
-  disabled?: boolean;
-  data?: T;
+  disabled?: boolean | undefined;
+  data?: T | undefined;
 };
 export type KapiSelectGroup<T = unknown> = { label: string; options: KapiSelectOption<T>[] };
 export type KapiSelectEntry<T = unknown> = KapiSelectOption<T> | KapiSelectGroup<T>;
 
 /** Valor público del select: `string` (simple), `string[]` (múltiple) o `null` (vacío). */
 export type KapiSelectValue = string | string[] | null;
+/**
+ * El valor tal como entra por las props: el arreglo puede ser de sólo lectura (`as const`). Nada lo
+ * muta; lo que se emite por `onChange` es siempre un `KapiSelectValue` (arreglo nuevo y mutable).
+ */
+export type KapiSelectValueInput = string | readonly string[] | null;
 
 export const isGroup = <T>(entry: KapiSelectEntry<T>): entry is KapiSelectGroup<T> =>
   "options" in entry && Array.isArray(entry.options);
@@ -53,7 +58,7 @@ export const filterOptions = <T>(
 
 export type ActiveDirection = "next" | "prev" | "first" | "last";
 
-type Navigable = { disabled?: boolean };
+type Navigable = { disabled?: boolean | undefined };
 
 /**
  * Próximo índice activo saltando deshabilitadas, con wrap. `first`/`last` = Home/End.
@@ -68,10 +73,14 @@ export const nextActiveIndex = (current: number, dir: ActiveDirection, items: re
   );
 
 /** Normaliza el valor al modo del select: múltiple → `string[]`, simple → `string | null`. */
-export const normalizeValue = (value: KapiSelectValue | undefined, multiple: boolean): KapiSelectValue => {
+export const normalizeValue = (
+  value: KapiSelectValueInput | undefined,
+  multiple: boolean
+): KapiSelectValueInput => {
   if (multiple) {
     if (Array.isArray(value)) return value;
-    return value == null ? [] : [value];
+    // `Array.isArray` no descarta un `readonly string[]` en la rama falsa: acá ya es un string.
+    return value == null ? [] : [value as string];
   }
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
@@ -79,28 +88,57 @@ export const normalizeValue = (value: KapiSelectValue | undefined, multiple: boo
 
 /** Valor resultante de elegir una opción: simple → la opción; múltiple → la agrega o la quita. */
 export const toggleValue = (
-  value: KapiSelectValue | undefined,
+  value: KapiSelectValueInput | undefined,
   optionValue: string,
   multiple: boolean
 ): KapiSelectValue => {
   if (!multiple) return optionValue;
-  const current = normalizeValue(value, true) as string[];
+  const current = normalizeValue(value, true) as readonly string[];
   return current.includes(optionValue) ? current.filter((v) => v !== optionValue) : [...current, optionValue];
 };
 
 /** Opciones seleccionadas, en el orden del valor (así los chips respetan el orden de selección). */
 export const selectedOptions = <T>(
   entries: readonly KapiSelectEntry<T>[],
-  value: KapiSelectValue | undefined
+  value: KapiSelectValueInput | undefined
 ): KapiSelectOption<T>[] => {
-  const wanted = normalizeValue(value, true) as string[];
-  const flat = flattenOptions(entries);
+  const wanted = normalizeValue(value, true) as readonly string[];
+  if (wanted.length === 0) return [];
+  // Índice por valor armado una vez (no un `find` por cada valor: con miles de opciones y de
+  // seleccionadas era cuadrático). Con valores repetidos gana la primera opción, como `find`.
+  const byValue = new Map<string, KapiSelectOption<T>>();
+  for (const option of flattenOptions(entries)) {
+    if (!byValue.has(option.value)) byValue.set(option.value, option);
+  }
   const result: KapiSelectOption<T>[] = [];
   for (const v of wanted) {
-    const opt = flat.find((o) => o.value === v);
+    const opt = byValue.get(v);
     if (opt) result.push(opt);
   }
   return result;
+};
+
+/**
+ * `selected` con una opción de respaldo (label = valor) por cada valor que no tiene opción conocida,
+ * en el orden del valor: el control no se ve vacío mientras el formulario envía ese valor. La cadena
+ * vacía no cuenta como valor. Con todos los valores conocidos devuelve la misma lista.
+ */
+export const withUnknownValues = <T>(
+  selected: KapiSelectOption<T>[],
+  value: KapiSelectValueInput | undefined
+): KapiSelectOption<T>[] => {
+  const wanted = normalizeValue(value, true) as readonly string[];
+  if (selected.length === wanted.length) return selected;
+  const known = new Map(selected.map((option) => [option.value, option]));
+  const result: KapiSelectOption<T>[] = [];
+  for (const v of wanted) {
+    const option = known.get(v);
+    // La cadena vacía es «sin valor» (`useState("")`, `defaultValues` de un formulario): no se inventa
+    // una opción para ella, y el control sigue mostrando el placeholder.
+    if (option) result.push(option);
+    else if (v !== "") result.push({ value: v, label: v });
+  }
+  return result.length === selected.length ? selected : result;
 };
 
 /** Texto del valor para lectores de pantalla / vista simple: labels unidos o el placeholder. */
@@ -113,8 +151,10 @@ export const initialActiveIndex = (
   selectedValues: readonly string[],
   edge: "selected" | "first" | "last" = "selected"
 ): number => {
-  if (edge === "selected") {
-    const idx = items.findIndex((o) => !o.disabled && selectedValues.includes(o.value));
+  if (edge === "selected" && selectedValues.length > 0) {
+    // Conjunto armado una vez: `includes` por opción era opciones × seleccionadas.
+    const wanted = new Set(selectedValues);
+    const idx = items.findIndex((o) => !o.disabled && wanted.has(o.value));
     if (idx >= 0) return idx;
   }
   return nextActiveIndex(-1, edge === "last" ? "last" : "first", items);
@@ -182,6 +222,36 @@ export const flattenMenuRows = <T>(
   if (createRow) push({ option: createRow, index: createIndex }, null);
   return { rows: out, rowOf };
 };
+
+/**
+ * Cantidad de filas del menú (opciones a la vista, con "Crear …") a partir de la cual se virtualiza solo,
+ * sin la prop `virtual`. Hasta este número el menú monta todas las opciones, como siempre.
+ */
+export const SELECT_AUTO_VIRTUAL_THRESHOLD = 200;
+
+/**
+ * Si el menú se dibuja virtual. La prop explícita gana siempre (`true` o `false`); sin ella se activa
+ * solo por encima de `SELECT_AUTO_VIRTUAL_THRESHOLD`, y únicamente donde el menú virtual es equivalente
+ * a la lista completa. No lo es, y entonces se queda con la lista completa, cuando:
+ *
+ * - `contentSized`: el menú toma el ancho de sus opciones (`variant="chip"` o dentro de un
+ *   `KapiInputGroup`, `min-width: max-content`). Con sólo una ventana montada, el ancho cambiaría al scrollear.
+ * - `customRows`: las filas las dibuja `renderOption` y su alto no se conoce de antemano. El motor las
+ *   mide, pero hasta medirlas el alto total es una estimación (la barra de scroll se corre al arrastrarla).
+ */
+export const resolveVirtualMenu = ({
+  virtual,
+  count,
+  contentSized = false,
+  customRows = false
+}: {
+  /** La prop `virtual` tal como llegó. */
+  virtual: boolean | undefined;
+  /** Filas que el menú montaría sin virtualizar. */
+  count: number;
+  contentSized?: boolean | undefined;
+  customRows?: boolean | undefined;
+}): boolean => virtual ?? (count > SELECT_AUTO_VIRTUAL_THRESHOLD && !contentSized && !customRows);
 
 /** Opciones del motor para el menú del select: abajo, ancho del control, sin acotar en horizontal. */
 export const SELECT_MENU_PLACEMENT = {

@@ -6,6 +6,7 @@ import {
   useMemo,
   useReducer,
   useRef,
+  type Dispatch,
   type ReactNode
 } from "react";
 import { KapiOffcanvas, type KapiOffcanvasProps } from "./KapiOffcanvas";
@@ -29,11 +30,11 @@ export type KapiOffcanvasPanelConfig = Omit<
   /** Contenido: nodo, o función que recibe el handle del panel (para `close` / `push`). */
   content?: ReactNode | ((panel: KapiOffcanvasPanelApi) => ReactNode);
   /** Se invoca al pedir el cierre; devolver `false` lo cancela (ej. cambios sin guardar). */
-  beforeClose?: () => boolean | void;
+  beforeClose?: (() => boolean | void) | undefined;
   /** Se invoca cuando el panel efectivamente se está cerrando. */
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
   /** Se invoca al terminar la animación de salida. */
-  onExited?: () => void;
+  onExited?: (() => void) | undefined;
 };
 
 export type KapiOffcanvasStackControls = {
@@ -55,6 +56,47 @@ const PanelContext = createContext<KapiOffcanvasPanelApi | null>(null);
 type Entry = PanelEntry<KapiOffcanvasPanelConfig>;
 type Action = PanelsAction<KapiOffcanvasPanelConfig>;
 const reducer = (state: readonly Entry[], action: Action) => panelsReducer(state, action);
+
+/**
+ * Un panel del stack con su handle. El handle (valor de `PanelContext`) se memoiza por panel: sólo
+ * cambia si cambia su nivel, así que abrir o cerrar otros paneles (o un render del padre) no vuelve a
+ * dibujar el contenido que lo lee con `useKapiOffcanvasPanel`.
+ */
+const StackPanel = ({
+  entry,
+  level,
+  close,
+  push,
+  dispatch
+}: {
+  entry: Entry;
+  level: number;
+  close: (id?: string) => void;
+  push: (config: KapiOffcanvasPanelConfig) => string;
+  dispatch: Dispatch<Action>;
+}) => {
+  const { id } = entry;
+  const panel = useMemo<KapiOffcanvasPanelApi>(
+    () => ({ id, level, close: () => close(id), push }),
+    [id, level, close, push]
+  );
+  const { content, beforeClose: _beforeClose, onClose: _onClose, onExited, ...props } = entry.config;
+  return (
+    <PanelContext.Provider value={panel}>
+      <KapiOffcanvas
+        {...props}
+        open={entry.open}
+        onClose={panel.close}
+        onExited={() => {
+          dispatch({ type: "remove", id });
+          onExited?.();
+        }}
+      >
+        {typeof content === "function" ? content(panel) : content}
+      </KapiOffcanvas>
+    </PanelContext.Provider>
+  );
+};
 
 /**
  * Provider de paneles encadenados. Renderiza los paneles él mismo, por eso el
@@ -128,25 +170,16 @@ export const KapiOffcanvasStack = ({
   return (
     <StackContext.Provider value={api}>
       {children}
-      {panels.map((entry, level) => {
-        const { content, beforeClose: _beforeClose, onClose: _onClose, onExited, ...props } = entry.config;
-        const panel: KapiOffcanvasPanelApi = { id: entry.id, level, close: () => close(entry.id), push };
-        return (
-          <PanelContext.Provider key={entry.id} value={panel}>
-            <KapiOffcanvas
-              {...props}
-              open={entry.open}
-              onClose={panel.close}
-              onExited={() => {
-                dispatch({ type: "remove", id: entry.id });
-                onExited?.();
-              }}
-            >
-              {typeof content === "function" ? content(panel) : content}
-            </KapiOffcanvas>
-          </PanelContext.Provider>
-        );
-      })}
+      {panels.map((entry, level) => (
+        <StackPanel
+          key={entry.id}
+          entry={entry}
+          level={level}
+          close={close}
+          push={push}
+          dispatch={dispatch}
+        />
+      ))}
     </StackContext.Provider>
   );
 };

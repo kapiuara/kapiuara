@@ -75,7 +75,7 @@ export type KapiSearchChipProps = Omit<
   /** Estilos en línea de la caja visible. */
   style?: CSSProperties | undefined;
   /** Ref al `<input>` (React 19 pasa `ref` como prop). */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 };
 
 /**

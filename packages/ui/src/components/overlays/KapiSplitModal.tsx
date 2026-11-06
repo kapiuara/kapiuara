@@ -23,15 +23,15 @@ export type KapiSplitModalAside = {
   title?: ReactNode;
   footer?: ReactNode;
   /** Which side of the main card the aside docks to. Default "left". */
-  side?: KapiSplitModalSide;
+  side?: KapiSplitModalSide | undefined;
   /** Aside width (number → px, string → any CSS length). Default 380. */
-  width?: number | string;
+  width?: number | string | undefined;
   /**
    * X on the aside header: closes just the aside (the parent flips `open`). `closeButton` and
    * `dismissible` of the modal do not hide it: closing the aside never closes the modal.
    */
-  onClose?: () => void;
-  closeLabel?: string;
+  onClose?: (() => void) | undefined;
+  closeLabel?: string | undefined;
 };
 
 /** `close` es la X de la tarjeta principal; `closePanel`, la del panel lateral sin `closeLabel`. */
@@ -44,7 +44,7 @@ export const DEFAULT_SPLIT_MODAL_LABELS: KapiSplitModalLabels = {
 
 export type KapiSplitModalProps = Omit<KapiModalProps, "labels"> & {
   /** Panel lateral acoplado a la tarjeta principal (visibilidad, contenido, lado y ancho). */
-  aside?: KapiSplitModalAside;
+  aside?: KapiSplitModalAside | undefined;
   /** Textos fijos (clave `splitModal`): la X principal (sin `closeLabel`) y la del panel lateral. */
   labels?: KapiLabelsOverride<KapiSplitModalLabels> | undefined;
 };

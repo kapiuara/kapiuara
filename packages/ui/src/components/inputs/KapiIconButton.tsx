@@ -6,7 +6,7 @@ export type KapiIconButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 
   /** Ícono (lucide-react). Si falta, muestra el glifo `⋯` (acciones de fila). */
   icon?: ReactNode;
   /** Ref al `<button>` nativo. */
-  ref?: Ref<HTMLButtonElement>;
+  ref?: Ref<HTMLButtonElement> | undefined;
 };
 
 /** Clases del botón. Pura y exportada para testear. */

@@ -653,3 +653,12 @@
 .kapi-tablewrap.is-virtual-auto {
   overflow-anchor: none;
 }
+
+/* Tabla `card` como hijo directo del contenido de la cáscara: conserva su alto cuando la página
+   desborda (recorta las esquinas con `overflow`, así que la columna flex la encogía hasta el padding).
+   Con `fill` no: ahí la tabla está hecha para encogerse y que scrolleen las filas.
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-table-shell--card:not(.kapi-table-shell--fill)) {
+  flex-shrink: 0;
+}

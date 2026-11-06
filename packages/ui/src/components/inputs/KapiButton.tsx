@@ -37,11 +37,11 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
    */
   variant?: KapiButtonAppearance | KapiLegacyButtonVariant | undefined;
   /** Escala de control compartida con inputs y selects (sm / md / lg). */
-  size?: KapiButtonSize;
+  size?: KapiButtonSize | undefined;
   /** Botón cuadrado sólo de ícono (pasa `aria-label`). */
-  iconOnly?: boolean;
+  iconOnly?: boolean | undefined;
   /** Borde con el color del texto (`currentColor`). */
-  bordered?: boolean;
+  bordered?: boolean | undefined;
   /** Ícono (lucide-react) a la izquierda del texto. */
   icon?: ReactNode;
   /** Texto del botón (va a la derecha del `icon`). */
@@ -52,9 +52,9 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
    * deshabilitarse, por eso el anuncio del estado pertenece a una región viva de la app, no al botón.
    * @default false
    */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Ref al `<button>` nativo. */
-  ref?: Ref<HTMLButtonElement>;
+  ref?: Ref<HTMLButtonElement> | undefined;
 };
 
 /** Clases de un botón. Pura y exportada: es lo que se testea (no el markup). */

@@ -19,7 +19,7 @@ export type ResizeDrag = {
   min: number;
   width: number;
   /** En RTL el borde de arrastre queda a la izquierda: mover el puntero a la izquierda agranda. */
-  rtl?: boolean;
+  rtl?: boolean | undefined;
 };
 
 export const startResizeDrag = (
@@ -70,7 +70,7 @@ export const needsDraftLeftPaint = (
 
 /** `left` de las columnas sticky con el ancho borrador de la columna arrastrada. */
 export const draftStickyLefts = (
-  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined; width?: number }>,
+  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined; width?: number | undefined }>,
   widths: Readonly<KapiTableColumnWidths>,
   key: string,
   width: number,
@@ -86,7 +86,7 @@ export const draftStickyLefts = (
 
 /** `right` de las columnas fijas a la derecha con el ancho borrador de la columna arrastrada. */
 export const draftStickyRights = (
-  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined; width?: number }>,
+  columns: ReadonlyArray<{ key: string; sticky?: KapiTableSticky | undefined; width?: number | undefined }>,
   widths: Readonly<KapiTableColumnWidths>,
   key: string,
   width: number,

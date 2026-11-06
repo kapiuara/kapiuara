@@ -265,7 +265,7 @@ const addDays = (d: Date, days: number): Date => new Date(d.getFullYear(), d.get
  */
 export const moveCalendarFocus = (
   from: Date,
-  e: { key: string; shiftKey?: boolean },
+  e: { key: string; shiftKey?: boolean | undefined },
   weekStartsOn: KapiWeekday = DEFAULT_WEEK_START
 ): Date | undefined => {
   switch (e.key) {
@@ -430,6 +430,13 @@ export const maskInput = (
   return out;
 };
 
+/**
+ * Un `Invalid Date` (p. ej. `new Date("")` de un dato vacío) vale como sin fecha: devuelve `null` en
+ * su lugar y cualquier otro valor tal cual (misma identidad).
+ */
+export const validDateOrNull = <D extends Date | null | undefined>(date: D): D | null =>
+  date && Number.isNaN(date.getTime()) ? null : date;
+
 /** Regex de la fecha escrita con el patrón: `(\d{1,2})\/(\d{1,2})\/(\d{2,4})` para `dd/mm/aaaa`. */
 const datePartsRegex = (pattern: KapiDatePattern): RegExp => {
   const group = { d: "(\\d{1,2})", m: "(\\d{1,2})", y: "(\\d{2,4})" };
@@ -442,7 +449,7 @@ const datePartsRegex = (pattern: KapiDatePattern): RegExp => {
  * - `null`: texto vacío (borrar).
  * - `undefined`: texto inválido (el caller restaura el último valor válido).
  * - `Date`: valor válido. En "time" parte de `current` (o `now`) y pisa sólo la hora.
- * Años de 2 dígitos se interpretan como 20xx. Rechaza fechas que desbordan
+ * Años de 2 dígitos se interpretan como 20xx; uno de 3 es inválido (a medio escribir). Rechaza fechas que desbordan
  * (31/02) y horas fuera de rango (25:00) en vez de normalizarlas en silencio.
  */
 export const parseText = (
@@ -466,6 +473,8 @@ export const parseText = (
     pattern.order.forEach((p, i) => {
       raw[p] = dm[i + 1]!;
     });
+    // Un año de 3 dígitos es un año a medio escribir (`12/05/202`), no el año 202.
+    if (raw.y.length === 3) return undefined;
     const y = Number(raw.y.length === 2 ? `20${raw.y}` : raw.y);
     const m = Number(raw.m) - 1;
     const day = Number(raw.d);

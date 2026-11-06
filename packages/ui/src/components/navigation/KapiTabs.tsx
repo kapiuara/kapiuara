@@ -49,12 +49,12 @@ export type KapiTabsProps<Id extends string = string> = Omit<
   /** Ref al `<div>` raíz de las pestañas. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pestañas, en orden; cada una con `id`, `label` e `icon` opcional (mismo nombre que en `KapiSegmented`/`KapiFilterChips`). */
-  items?: KapiTabItem<Id>[] | undefined;
+  items?: readonly KapiTabItem<Id>[] | undefined;
   /**
    * Nombre anterior de `items`; si llegan los dos, gana `items`.
    * @deprecated Usar `items` (mismo formato).
    */
-  tabs?: KapiTabItem<Id>[] | undefined;
+  tabs?: readonly KapiTabItem<Id>[] | undefined;
   /** Id de la pestaña activa; con él, las pestañas son controladas. */
   value?: Id | undefined;
   /** Valor inicial sin controlar (sin `value`): las pestañas guardan la elegida. Sin ninguno de los dos arranca en la primera. */
@@ -66,7 +66,7 @@ export type KapiTabsProps<Id extends string = string> = Omit<
    * lleva `aria-controls`; sin ella, los tabs igual tienen id estable pero no apuntan a paneles
    * (el consumidor que pinta el contenido por su cuenta no queda con referencias rotas).
    */
-  idBase?: string;
+  idBase?: string | undefined;
   /** Deshabilita las pestañas enteras (cada una también acepta `disabled`). */
   disabled?: boolean | undefined;
   /** Escala: `sm` · `md`. @default "md" */
@@ -208,9 +208,9 @@ export type KapiTabPanelProps = {
   /** Si es el panel de la pestaña activa. Los inactivos quedan `hidden`. */
   active: boolean;
   /** Mantener montado el contenido de los paneles inactivos (conserva su estado). */
-  keepMounted?: boolean;
+  keepMounted?: boolean | undefined;
   /** Clase del panel (`role="tabpanel"`). */
-  className?: string;
+  className?: string | undefined;
   /** Contenido del panel. */
   children?: ReactNode;
   /** Ref al `<div role="tabpanel">`. */

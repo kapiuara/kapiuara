@@ -5,7 +5,7 @@ import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 
-export type KapiBreadcrumbItem = { label: ReactNode; onClick?: () => void };
+export type KapiBreadcrumbItem = { label: ReactNode; onClick?: (() => void) | undefined };
 
 export type KapiBreadcrumbLabels = {
   /** Nombre accesible del `<nav>` (sin `aria-label`). */
@@ -17,11 +17,11 @@ export const DEFAULT_BREADCRUMB_LABELS: KapiBreadcrumbLabels = { navigation: "Ub
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<nav>`. */
 export type KapiBreadcrumbProps = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   /** Niveles de la ruta, del más general al actual (el último es la página actual). */
-  items: KapiBreadcrumbItem[];
+  items: readonly KapiBreadcrumbItem[];
   /** Textos fijos (clave `breadcrumb`). `aria-label` gana sobre `navigation`. */
   labels?: KapiLabelsOverride<KapiBreadcrumbLabels> | undefined;
   /** Ref al `<nav>`. */
-  ref?: Ref<HTMLElement>;
+  ref?: Ref<HTMLElement> | undefined;
 };
 
 /** Migas de pan: `Inicio · Personas · Ana Pérez`. El último ítem es la ubicación actual. */

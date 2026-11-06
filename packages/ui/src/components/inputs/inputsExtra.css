@@ -282,3 +282,11 @@
     cursor: default;
   }
 }
+
+/* Campo como hijo directo del contenido de la cáscara: conserva su alto cuando la página desborda
+   (la columna flex lo encogía hasta el alto de una línea).
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-input) {
+  flex-shrink: 0;
+}

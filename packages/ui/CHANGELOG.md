@@ -2,6 +2,139 @@
 
 ## No publicado
 
+### Correcciones de la auditoría de adopción
+
+- Corregido: `KapiTable` con paginación de servidor y `KapiPagination` ya no avisan `onPageChange(1)` cuando
+  `total` es 0 (ni `KapiTable` mientras `loading`): un padre que vacía el total al pedir otra página no
+  podía salir de la página 1 y perdía una página inicial tomada de la URL. Con datos, una página fuera de
+  rango se sigue corrigiendo.
+- Corregido: un diálogo dibujado dentro de otro (`KapiConfirm` como hijo de un `KapiModal`): Escape cerraba
+  los dos y se perdía el formulario de abajo. Ahora cierra sólo el de arriba.
+- Corregido: `KapiDatePicker` y `KapiDateRangePicker` dentro de un modal u offcanvas: Escape en el campo, con
+  el calendario abierto, cerraba también el contenedor. Ahora cierra sólo el calendario, como `KapiSelect`:
+  ese Escape se consume y no llega a un `onKeyDown` de un ancestro (con el calendario cerrado sí llega).
+  `KapiFacetedSearch` sigue cancelando la faceta de fecha con un solo Escape, que tampoco llega ya a un
+  `onKeyDown` de un ancestro.
+- Corregido: `KapiDatePicker` confirmaba un año a medio escribir (`12/05/202` → año 202). Un año de 3 dígitos
+  es texto inválido y se restaura; `parseText` lo devuelve como `undefined`.
+- Corregido: «Hoy» de `KapiDatePicker` en modo fecha avisaba dos veces (con la hora actual y, al salir, a
+  medianoche). Ahora avisa una vez, a medianoche, igual que un día de la grilla.
+- Corregido: `KapiDatePicker` con un `value` o `defaultValue` que es `Invalid Date` rompía el render («Too
+  many re-renders»), y `KapiDateRangePicker` mostraba `NaN/NaN/NaN`. Una fecha inválida vale como vacía.
+- Corregido: `KapiSelect` con un valor que no tiene opción conocida (`loadOptions` con valor precargado, u
+  `options` que todavía no lo traen) se veía vacío y sin botón de limpiar aunque el formulario enviaba el
+  valor. Ahora muestra el valor tal cual hasta conocer su label y se puede limpiar; con `loading` sigue
+  mostrando el placeholder, y la cadena vacía (`value=""`) sigue siendo «sin valor». `renderValue` recibe
+  para ese valor una opción de respaldo sin `data`. Para ver el label de entrada en modo async, pasa la
+  opción en `options`.
+- Corregido: `useHotkey("/")` y `useHotkey("?")` no disparaban en teclados donde ese carácter se escribe con
+  Shift (`/` es Shift+7 en es/latam). Para un carácter sin mayúscula/minúscula el Shift ya no se compara,
+  salvo que el combo lo nombre; las letras y la barra espaciadora siguen exigiendo el Shift exacto.
+- Corregido: `kapiToast.promise` perdía el resultado si el toast de carga ya no estaba (cerrado a mano o
+  desalojado por toasts más nuevos): ahora el éxito o el error salen en un toast nuevo.
+- Corregido: `KapiCurrencyInput` perdía el signo de un importe negativo al salir del campo (el formulario
+  enviaba el valor en positivo). `parseCurrency` y `maskCurrencyInput` leen y conservan un `-` inicial, así
+  que también se puede tipear un importe negativo empezando por `-`.
+- Agregado: aviso de desarrollo (una vez, nunca en producción) en `KapiTable` y `KapiDataTable` cuando hay
+  filas sin valor en `keyField` o con el mismo valor: sin `keyField` y con filas sin `id`, un clic
+  seleccionaba todas las filas y nada lo señalaba.
+- Corregido: un overlay con `<dialog>` (`KapiModal`, `KapiSplitModal`, `KapiCommandPalette`, `KapiConfirm`…)
+  que ya estaba abierto en el primer render se perdía en cuanto cambiaba su raíz de portales (la raíz
+  `.kapi` recién existe después de montar): el nodo nuevo nunca pasaba por `showModal()`. Ahora se vuelve a
+  abrir en la raíz nueva; vale también para una raíz que un `KapiPortalRootProvider` fija después.
+- Corregido: Node no podía cargar el paquete (`ERR_UNKNOWN_FILE_EXTENSION` por `dist/css/none.css`): fallaban
+  el SSR de Vite con el paquete externalizado, los tests de una app y cualquier script. Sin la condición
+  `kapi-css`, `#kapi-css/*` resuelve ahora a un módulo JS vacío (`dist/css/none.js`). El build lo verifica
+  (`scripts/check-node-import.mjs`). Las dos formas de CSS (`styles.css` y por componente) no cambian.
+- Corregido: los tipos no resolvían con `moduleResolution: node16`/`nodenext` (el paquete quedaba sin
+  exports, `TS2305`): los `.d.ts` publicados llevan ahora la extensión en sus especificadores relativos y ya
+  no importan CSS (`scripts/fix-dts.mjs`, que falla el build si queda alguno sin resolver).
+- Agregado: `KapiRoot`, la raíz mínima para embeber unos pocos componentes en una página que ya existe. Es un
+  `.kapi` como el de `KapiShell` (tokens, tema, fuente, `dir`, `brandTheme`, `storageNamespace`) sin el marco
+  de la app: la clase `.kapi--embed` deshace el layout que `.kapi` trae (fila flex, `100dvh`, recorte y fondo
+  de página), así que mide lo que su contenido y deja ver el fondo del host. Sin rail, panel ni clic derecho.
+  El `.kapi` de siempre no cambia.
+- Corregido: con varias raíces `.kapi` en una página, los overlays sin ancla (modal, offcanvas, confirm,
+  paleta de comandos, carga, toasts) se montaban siempre en la primera, con su tema. `KapiShell` y `KapiRoot`
+  fijan ahora su propio elemento como raíz de portales: cada raíz se queda con los suyos, y con raíces
+  anidadas manda la más cercana. Una app con una sola cáscara los sigue montando en ella, y un
+  `KapiPortalRootProvider` de la app sigue ganando. `useKapiRoot()` sin ancla devuelve ahora esa raíz en
+  vez del primer `.kapi` del documento, así que `KapiFab` también se monta en la suya; con ancla no cambia.
+- Corregido: hijos directos del contenido de `KapiShell` que se aplastaban cuando la página era más alta que
+  la ventana (medido en Chrome: `KapiTabs` 40 → 8 px, `KapiAccordion` 145 → 2 px, `KapiCard` 667 → 36 px con
+  el contenido saliéndose de la tarjeta). Ahora conservan su alto ahí `KapiTabs`, `KapiAccordion`, `KapiCard`,
+  `KapiTable` con `card`, `KapiTree` con `virtual`, `KapiInputGroup`, `KapiInput` y `KapiTextarea` (y las
+  máscaras), `KapiFileViewer`, `KapiTruncate`, `KapiSkeleton`, `KapiDivider`, `KapiNotificationBell` y
+  `KapiPageHeader`. Lo que está hecho para llenar y encogerse sigue igual: `KapiTable fill`,
+  `KapiScrollArea`, `KapiChatThread` y cualquier hijo con `flex: 1; min-height: 0` (las reglas nuevas tienen
+  especificidad cero, así que un `flex` de la app gana). Una `KapiCard` que dependía de encogerse sin
+  `flex: 1` para que scrollee algo adentro necesita ahora ese `flex: 1`.
+- Cambiado: el menú de `KapiSelect` se virtualiza solo cuando tiene más de 200 opciones a la vista (antes
+  hacía falta `virtual`). Medido en jsdom con 10.000 opciones: abrir baja de ~650 ms y 20.000 nodos a ~10 ms
+  y 32, cada flecha de ~150 ms a ~2 ms y cada tecla de búsqueda de ~300 ms a ~15 ms. Teclado, typeahead,
+  `aria-activedescendant`, la opción elegida a la vista al abrir, grupos, `allOption`, «Crear …» y la carga
+  async no cambian; las opciones montadas llevan `aria-setsize`/`aria-posinset`. Hasta 200 opciones el menú
+  es el de antes, y una búsqueda que deja 200 o menos vuelve a la lista completa. `virtual={false}` lo apaga
+  y `virtual` lo fuerza. No se activa solo con `renderOption` (alto de fila desconocido) ni cuando el menú
+  toma el ancho de sus opciones (`variant="chip"`, dentro de un `KapiInputGroup`): ahí sigue haciendo falta
+  `virtual`. Ojo en tests con jsdom: un Select de más de 200 opciones monta sólo las primeras ~15; para buscar
+  una lejana por su texto, filtra o navega con el teclado, o pasa `virtual={false}`.
+- Corregido: `KapiSelect` buscaba cada opción en la lista de elegidas (`includes`/`find`), un costo de
+  opciones × elegidas en cada render. El estado elegido sale ahora de un conjunto armado una vez por valor,
+  también al abrir, en el typeahead y en Shift + click.
+- Corregido: en el menú sin virtualizar de `KapiSelect`, cada flecha, cada movimiento del puntero y cada
+  elección volvían a dibujar todas las opciones (y a llamar a `renderOption` por cada una). Ahora sólo se
+  redibujan las filas cuyo estado cambió; el DOM y el contrato de `renderOption(opt, ctx)` no cambian. Un
+  `renderOption` u `options` nuevos (otra identidad) siguen redibujando todo. Medido en jsdom con el menú
+  completo (`virtual={false}`) de 10.000 opciones: cada flecha baja de ~150 ms a ~45 ms, y con `multiple` y
+  5.000 elegidas (sin contar sus chips) de ~390 ms a ~50 ms. Dibujar miles de chips en el control sigue
+  costando lo mismo.
+- Corregido: cada `KapiTabs`, `KapiSegmented`, `KapiRail`, `KapiScrollArea` y lista de panel registraba sus
+  propios listeners de `window` (200 `KapiTabs`: 200 de scroll y 400 de resize, los del indicador sin
+  throttle). `onViewportChange` comparte ahora un solo juego de listeners y un solo frame por ventana entre
+  todos sus suscriptores (overlays incluidos): 200 `KapiTabs` son 1 de scroll y 1 de resize. El indicador
+  deslizante re-mide una vez por frame y ya no escucha scroll. Cada instancia conserva su `ResizeObserver`
+  (mira su propio tamaño). `onViewportChange` suma la opción `events: "resize"`.
+- Corregido: `KapiDatePicker` y `KapiDateRangePicker` cerrados seguían suscriptos al clic afuera: con 200 en
+  pantalla, cada `pointerdown` de la página costaba ~0,45 ms (ahora ~0,007 ms). Sólo escuchan con el
+  calendario abierto; lo tipeado se sigue confirmando al salir del campo.
+- Corregido: el contexto del modo mini de `KapiContextPanel` y el handle de panel de `KapiOffcanvasStack`
+  (`useKapiOffcanvasPanel`) eran un objeto nuevo en cada render y volvían a dibujar a todos sus lectores.
+  Ahora son estables: el handle sólo cambia si cambia el nivel del panel.
+- Corregido (tipos): con `exactOptionalPropertyTypes`, un wrapper que desestructura props opcionales y las
+  reenvía no compilaba (TS2375): 565 props y campos opcionales no admitían `undefined`. Ahora todo
+  miembro opcional de un tipo público se escribe `?: T | undefined` (props, ítems, opciones, columnas,
+  opciones de hooks), y un test lo exige. Y las props de colección aceptan arreglos de sólo lectura
+  (`as const`): `options` y `value` de `KapiSelect`, `items` de `KapiTabs`, `KapiSegmented`, `KapiFilterChips`,
+  `KapiMenuButton`, `KapiContextMenu`, `KapiRail`, `KapiBreadcrumb`, `KapiAccordion`, `KapiPanelGroup`,
+  `KapiDescriptionList`, `KapiTimeline`, `KapiNotificationBell` y `KapiAccountMenu`, `nodes` de `KapiTree`,
+  `steps` de `KapiSteps` y `KapiWizard`, `sections` de `KapiContextPanel`, `groups` de
+  `KapiCommandPalette`, `options` de `KapiDropdown`, `actions` de `KapiFab`, `breadcrumbs` de
+  `KapiPageHeader`, `pageSizeOptions`, `toolbarActions`, `contextMenu`, `rowMenu` y `pinnedColumns` de
+  `KapiTable` y los valores controlados (`value` de `KapiTagInput`, `openIds`, `expandedIds`,
+  `selectedIds`). Los callbacks siguen entregando arreglos mutables (`onChange(value: string[])`,
+  `onSelectedIdsChange(ids)`…), así que un setter de `useState<T[]>` sirve igual que antes. Las
+  colecciones anidadas de un ítem (`options` de un grupo, `children` de un nodo, `items` de un submenú,
+  `commands`, `keywords`, `items` de una sección) no cambian: siguen siendo arreglos mutables en el tipo,
+  así que recorrerlas, aplanarlas u ordenarlas compila igual que antes (y un `as const` con colecciones
+  anidadas sigue sin aceptarse). Lo único que cambia para quien lee: si un wrapper guarda una de esas
+  props en una variable de tipo mutable (`const items: KapiTabItem[] = props.items`), ahora tiene que
+  declararla `readonly KapiTabItem[]`. Sin cambios en runtime, salvo que `KapiSelect` múltiple, al crear
+  una opción que ya estaba elegida, avisa con una copia del valor en vez del mismo arreglo.
+- Corregido (tipos): `dist/hooks/themeDeriveLogic.d.ts` importaba un tipo de `@kapiuara/tokens`, que es sólo
+  una dependencia de desarrollo: con `skipLibCheck: false` la app fallaba con TS2307. `deriveTheme` ahora
+  devuelve ``Partial<Record<`--kapi-${string}`, string>>`` (las mismas claves, sin el tipo ajeno), y el build
+  falla si un `.d.ts` importa un paquete que no es dependencia ni peer.
+- Agregado: `@kapiuara/ui/package.json` está en `exports`, para las herramientas que leen el manifiesto
+  del paquete (antes: `ERR_PACKAGE_PATH_NOT_EXPORTED`).
+- Agregado: `kapiToast(...)` sin ningún `KapiToastContainer` montado avisa una vez por consola (antes el
+  toast no se veía y nada lo señalaba), igual que `kapiConfirm` sin `KapiDialogHost`. Un toast mostrado
+  justo antes de que monte el contenedor no avisa.
+- Agregado: un overlay (menú, diálogo, toast, popover) en una página sin ninguna raíz `.kapi` avisa una vez
+  por consola: antes se montaba en `<body>` sin los tokens del tema y se veía sin estilos sin que nada lo
+  señalara. Un overlay abierto en el primer render, que resuelve antes de que la raíz esté en el documento,
+  no avisa.
+
 ### Patrones de la primera app
 
 - Agregado: `KapiPageHeader` acepta `breadcrumbs` (ítems de `KapiBreadcrumb`) y dibuja las migas arriba del

@@ -51,7 +51,7 @@ export type KapiTableFilterProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   /** Se llama al tipear (con `loadDelay`, si hay) y al elegir columna (al instante). */
   onChange: (filter: KapiTableFilterState) => void;
   /** Columnas para el selector: entran las que no tienen `filterable: false`. */
-  columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean }>;
+  columns: ReadonlyArray<{ key: string; label: ReactNode; filterable?: boolean | undefined }>;
   /** Con filtro activo muestra "N de M" (filas mostradas / total). Sin esto no hay contador. */
   count?: { shown: number; total: number } | undefined;
   /** Espera (ms) tras la última tecla antes de emitir el texto; `0` emite en cada tecla. @default 0 */

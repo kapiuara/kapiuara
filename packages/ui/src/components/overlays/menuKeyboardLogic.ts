@@ -9,7 +9,7 @@ export type MenuNavKey = "next" | "prev" | "first" | "last";
 /** Eje de una lista: `vertical` (Arriba/Abajo), `horizontal` (Izquierda/Derecha) o `both`. Home/End siempre. */
 export type NavAxis = "vertical" | "horizontal" | "both";
 
-const NAV_KEYS: Record<string, { dir: MenuNavKey; axis?: "vertical" | "horizontal" }> = {
+const NAV_KEYS: Record<string, { dir: MenuNavKey; axis?: "vertical" | "horizontal" | undefined }> = {
   ArrowDown: { dir: "next", axis: "vertical" },
   ArrowUp: { dir: "prev", axis: "vertical" },
   ArrowRight: { dir: "next", axis: "horizontal" },
@@ -107,7 +107,7 @@ export const findTypeaheadMatch = (
   {
     isDisabled,
     cycleRepeated = false
-  }: { isDisabled?: (index: number) => boolean; cycleRepeated?: boolean } = {}
+  }: { isDisabled?: ((index: number) => boolean) | undefined; cycleRepeated?: boolean | undefined } = {}
 ): number => {
   const q = normalizeText(query);
   if (!q || count === 0) return -1;

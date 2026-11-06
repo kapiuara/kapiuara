@@ -17,15 +17,15 @@ export const DEFAULT_AVATAR_GROUP_LABELS: KapiAvatarGroupLabels = {
 
 export type KapiAvatarGroupItem = {
   /** Nombre completo: iniciales, color automático y tooltip. */
-  name?: string;
+  name?: string | undefined;
   /** Pisa las iniciales calculadas. */
-  initials?: string;
+  initials?: string | undefined;
   /** URL de imagen. */
-  src?: string;
+  src?: string | undefined;
   /** Color por rol (`auto` según el nombre). */
-  tone?: KapiAvatarTone;
+  tone?: KapiAvatarTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  color?: KapiAvatarTone;
+  color?: KapiAvatarTone | undefined;
 };
 
 export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
@@ -34,9 +34,9 @@ export type KapiAvatarGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   /** Personas a mostrar, en orden; las que pasan de `max` se resumen en "+N". */
   items: readonly KapiAvatarGroupItem[];
   /** Max avatars before the trailing "+N" tile. Default 4. */
-  max?: number;
+  max?: number | undefined;
   /** Same scale as KapiAvatar: `sm` 28 · `md` 36 · `lg` 48, or px. */
-  size?: KapiAvatarSize;
+  size?: KapiAvatarSize | undefined;
   /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
   labels?: KapiLabelsOverride<KapiAvatarGroupLabels> | undefined;
 };

@@ -10,9 +10,9 @@ export type OnlineEventTarget = {
 };
 
 export type OnlineStoreOptions = {
-  target?: OnlineEventTarget | null;
-  read?: () => boolean;
-  now?: () => number;
+  target?: OnlineEventTarget | null | undefined;
+  read?: (() => boolean) | undefined;
+  now?: (() => number) | undefined;
 };
 
 export type OnlineStore = {
@@ -24,10 +24,10 @@ export type OnlineStore = {
 export const SERVER_ONLINE_STATUS: OnlineStatus = Object.freeze({ online: true, since: null });
 
 /** `navigator.onLine`, o `true` si no hay navigator (SSR) o no expone el dato. */
-export const readOnline = (nav: { onLine?: boolean } | undefined = defaultNavigator()): boolean =>
+export const readOnline = (nav: { onLine?: boolean | undefined } | undefined = defaultNavigator()): boolean =>
   nav?.onLine ?? true;
 
-function defaultNavigator(): { onLine?: boolean } | undefined {
+function defaultNavigator(): { onLine?: boolean | undefined } | undefined {
   return typeof navigator === "undefined" ? undefined : navigator;
 }
 

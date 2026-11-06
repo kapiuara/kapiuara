@@ -140,3 +140,12 @@
     }
   }
 }
+
+/* Hijos directos del contenido de la cáscara: la cabecera (recorta mientras anima) y su centinela de
+   1px conservan su alto cuando la página desborda.
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-pageheader),
+:where(.kapi .kapi-content > .kapi-pageheader__sentinel) {
+  flex-shrink: 0;
+}

@@ -10,8 +10,9 @@ import { collectSrcCss } from "./srcCss.mjs";
 const dist = join(import.meta.dirname, "../dist");
 const { modules, files } = collectSrcCss();
 
-// Por defecto `#kapi-css/*` resuelve a este archivo vacío: sin la condición nada cambia.
-writeFileSync(join(dist, "css/none.css"), "");
+// Por defecto `#kapi-css/*` resuelve a este módulo vacío: sin la condición nada cambia. Es un `.js` y
+// no un CSS vacío para que Node también pueda cargar el paquete (no sabe importar `.css`).
+writeFileSync(join(dist, "css/none.js"), "export {};\n");
 
 const checked = {};
 for (const [mod, css] of modules) {

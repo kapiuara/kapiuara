@@ -65,9 +65,9 @@ type KapiInputAdornmentProps = {
   /** Texto corto después del valor (`kg`, `ARS`). Lo leen los lectores (se suma a `aria-describedby`). */
   suffix?: ReactNode;
   /** Botón para vaciar el campo; aparece sólo con valor. Dispara `onChange` con `""` y deja el foco en el input. */
-  clearable?: boolean;
+  clearable?: boolean | undefined;
   /** Avisa que se limpió (además del `onChange`). */
-  onClear?: () => void;
+  onClear?: (() => void) | undefined;
   /**
    * Atajo de teclado que enfoca el campo (`"/"`, `"Control+K"`), dibujado como `<kbd>` al final mientras el
    * campo está vacío y anunciado con `aria-keyshortcuts`. Sólo presentación: la app registra la tecla
@@ -85,19 +85,19 @@ type KapiInputAdornmentProps = {
 export type KapiInputProps = KapiInputOwnProps &
   KapiInputAdornmentProps &
   Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "prefix"> & {
-    multiline?: false;
+    multiline?: false | undefined;
     /** Ref al `<input>`. */
-    ref?: Ref<HTMLInputElement>;
+    ref?: Ref<HTMLInputElement> | undefined;
   };
 
 /** El textarea no lleva adornos. */
 export type KapiTextareaProps = KapiInputOwnProps & {
-  [K in keyof KapiInputAdornmentProps]?: never;
+  [K in keyof KapiInputAdornmentProps]?: never | undefined;
 } & Omit<TextareaHTMLAttributes<HTMLTextAreaElement>, "size" | "prefix"> & {
     /** Renderiza un `<textarea>` en vez de un `<input>`. */
     multiline: true;
     /** Ref al `<textarea>`. */
-    ref?: Ref<HTMLTextAreaElement>;
+    ref?: Ref<HTMLTextAreaElement> | undefined;
   };
 
 /** Vacía un input nativo de forma que React lo vea como un tipeo: así dispara el `onChange` del dueño. */
@@ -131,7 +131,7 @@ export const inputClasses = ({
 type KapiInputComponent = {
   (props: KapiInputProps): ReactElement | null;
   (props: KapiTextareaProps): ReactElement | null;
-  displayName?: string;
+  displayName?: string | undefined;
 };
 
 const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
@@ -188,7 +188,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
       id: controlId,
       describedBy: joinIds(
         helpId,
-        (rest as { "aria-describedby"?: string })["aria-describedby"],
+        (rest as { "aria-describedby"?: string | undefined })["aria-describedby"],
         prefixId,
         suffixId
       ),

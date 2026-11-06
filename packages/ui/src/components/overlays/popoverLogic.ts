@@ -36,28 +36,28 @@ export type KapiPopoverWidth = "content" | "anchor" | "min-anchor" | { max: numb
 
 export type KapiPlacePopoverOptions = {
   /** Lado preferido. Default `"bottom"`. */
-  side?: KapiPopoverSide;
+  side?: KapiPopoverSide | undefined;
   /** Default `"start"`. `"auto"` elige inicio o fin del ancla según el lugar (menús de acciones). */
-  align?: KapiPopoverAlign | "auto";
+  align?: KapiPopoverAlign | "auto" | undefined;
   /** Separación (px) entre ancla y popover. Default `6`. */
-  offset?: number;
+  offset?: number | undefined;
   /** Margen mínimo (px) al borde del viewport en el eje cruzado. Default `8`. */
-  margin?: number;
+  margin?: number | undefined;
   /** Default `"auto"`. */
-  flip?: KapiPopoverFlip;
+  flip?: KapiPopoverFlip | undefined;
   /**
    * Acotar al viewport con `margin`: `true` sólo el eje cruzado (default), `"both"` también el
    * principal, `false` nada.
    */
-  shift?: boolean | "both";
+  shift?: boolean | "both" | undefined;
   /** Piso (px) de la posición hacia arriba/izquierda en el eje principal. Default `0`. */
-  mainMin?: number;
+  mainMin?: number | undefined;
   /** Default `"content"`. */
-  width?: KapiPopoverWidth;
+  width?: KapiPopoverWidth | undefined;
   /** Dirección del texto: en `"rtl"` el inicio/fin horizontal se espeja. Default `"ltr"`. */
-  dir?: "ltr" | "rtl";
+  dir?: "ltr" | "rtl" | undefined;
   /** Esquina donde va el popover sin ancla (`null`). Default `{ x: margin, y: margin }`. */
-  fallback?: KapiPopoverPoint;
+  fallback?: KapiPopoverPoint | undefined;
 };
 
 export type KapiPopoverPlacement = {
@@ -68,9 +68,9 @@ export type KapiPopoverPlacement = {
   /** Centro horizontal del popover (para CSS que centra con `translateX(-50%)`). */
   centerX: number;
   /** Con `width: "anchor"` o `{ max }`. */
-  width?: number;
+  width?: number | undefined;
   /** Con `width: "min-anchor"`. */
-  minWidth?: number;
+  minWidth?: number | undefined;
 };
 
 const OPPOSITE: Record<KapiPopoverSide, KapiPopoverSide> = {

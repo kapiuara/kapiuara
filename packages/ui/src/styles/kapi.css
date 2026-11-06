@@ -1820,6 +1820,9 @@
     border-radius: var(--kapi-radius-sm);
     display: block;
   }
+  .kapi-content > .kapi-sk {
+    flex-shrink: 0;
+  }
 
   /* ---------- Toast (sistema 100% custom) ---------- */
   .kapi-toast {

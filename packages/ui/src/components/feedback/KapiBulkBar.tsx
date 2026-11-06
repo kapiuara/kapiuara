@@ -16,11 +16,11 @@ export type KapiBulkBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children" |
   /** Botones de acción masiva. La barra es una superficie densa: su propio "Limpiar" es `size="sm"`, así que las acciones van en `sm` para quedar a la misma altura (32px). */
   children?: ReactNode;
   /** Texto del botón de limpiar. Gana sobre `labels.clear` ("Limpiar"). */
-  clearLabel?: string;
+  clearLabel?: string | undefined;
   /** Default `selectedCountLabel` ("N seleccionadas"). */
-  countLabel?: (n: number) => string;
+  countLabel?: ((n: number) => string) | undefined;
   /** Borde donde se clava la barra: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
-  placement?: "top" | "bottom";
+  placement?: "top" | "bottom" | undefined;
   /** Textos fijos (nombre de la región y botón de limpiar). */
   labels?: KapiLabelsOverride<KapiBulkBarLabels> | undefined;
 };

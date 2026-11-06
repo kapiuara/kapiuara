@@ -10,19 +10,19 @@ export type KapiUnsavedBarProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** Ref al `<div>` raíz de la barra. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Cantidad de cambios; sin valor muestra "Cambios sin guardar". */
-  count?: number;
+  count?: number | undefined;
   /** Click en "Descartar". */
   onDiscard: () => void;
   /** Click en "Guardar". */
   onSave: () => void;
   /** Guardando: deshabilita ambos botones y marca Guardar como ocupado. */
-  saving?: boolean;
+  saving?: boolean | undefined;
   /** Gana sobre `labels.discard` ("Descartar"). */
-  discardLabel?: string;
+  discardLabel?: string | undefined;
   /** Gana sobre `labels.save` ("Guardar"). */
-  saveLabel?: string;
+  saveLabel?: string | undefined;
   /** Texto del conteo. Default `unsavedCountLabel` ("Cambios sin guardar" / "N cambios sin guardar"). */
-  countLabel?: (count?: number) => string;
+  countLabel?: ((count?: number) => string) | undefined;
   /** Textos fijos (nombre de la región, botones y "Guardando…"). */
   labels?: KapiLabelsOverride<KapiUnsavedBarLabels> | undefined;
 };

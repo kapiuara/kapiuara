@@ -77,9 +77,9 @@ export type KapiToastItem = {
   /** Texto principal (el `title` de la forma objeto). */
   message: string;
   /** Segunda línea opcional. */
-  description?: string;
+  description?: string | undefined;
   /** Acción opcional (botón dentro del toast). */
-  action?: KapiToastAction;
+  action?: KapiToastAction | undefined;
   /** true mientras muestra el spinner (toast de carga). */
   loading: boolean;
   /** Duración vigente en ms; `null` = persistente. */
@@ -126,7 +126,7 @@ export type KapiToastStore = {
 
 export type KapiToastStoreOptions = {
   /** Espera máxima de la salida si no llega `animationend` (default `TOAST_LEAVE_MS`). */
-  leaveFallbackMs?: number;
+  leaveFallbackMs?: number | undefined;
 };
 
 /** Máximo de `setTimeout` (2^31 − 1 ms): más que eso dispara al instante, así que cuenta como persistente. */
@@ -141,7 +141,7 @@ const resolveDuration = (duration: number | null | undefined, hasAction: boolean
   return Math.max(0, duration);
 };
 
-const toText = (m: KapiToastMessage): { title: string; description?: string } =>
+const toText = (m: KapiToastMessage): { title: string; description?: string | undefined } =>
   typeof m === "string"
     ? { title: m }
     : { title: m.title ?? "", ...(m.description !== undefined ? { description: m.description } : {}) };
@@ -150,6 +150,9 @@ const toText = (m: KapiToastMessage): { title: string; description?: string } =>
 const variantOf = (tone: KapiToastTone): KapiToastVariant => (tone === "danger" ? "error" : tone);
 
 type Timer = { handle: ReturnType<typeof setTimeout> | null; remaining: number; startedAt: number };
+
+const NO_CONTAINER_WARNING =
+  "kapiToast: no hay ningún KapiToastContainer montado, así que el toast no se ve. Monta <KapiToastContainer /> una vez dentro de la raíz .kapi.";
 
 /** Store imperativo e inmutable (compatible con `useSyncExternalStore`). Exportado para testear. */
 export const createToastStore = ({
@@ -161,6 +164,21 @@ export const createToastStore = ({
   const timers = new Map<number, Timer>();
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
+  let containerCheck = false;
+  let warnedNoContainer = false;
+
+  // Aviso (una vez por store): un toast sin contenedor montado no se ve y nada más lo señala. El
+  // chequeo va diferido, así un toast mostrado justo antes de que monte el contenedor no avisa.
+  const checkContainer = () => {
+    if (listeners.size > 0 || containerCheck || warnedNoContainer) return;
+    containerCheck = true;
+    setTimeout(() => {
+      containerCheck = false;
+      if (listeners.size > 0 || warnedNoContainer) return;
+      warnedNoContainer = true;
+      console.warn(NO_CONTAINER_WARNING);
+    }, 0);
+  };
 
   const clearTimer = (id: number) => {
     const t = timers.get(id);
@@ -269,6 +287,7 @@ export const createToastStore = ({
     items = next.slice(0, TOAST_MAX);
     schedule(id, duration);
     emit();
+    checkContainer();
     return id;
   };
 
@@ -283,6 +302,12 @@ export const createToastStore = ({
     const id = show({ ...options, ...toText(messages.loading), tone: "info", loading: true, duration: null });
     const settle = (tone: KapiToastTone, message: KapiToastMessage) => {
       const { title, description } = toText(message);
+      // El toast de carga ya no está (lo cerraron o lo desalojaron los más nuevos): el resultado no se
+      // pierde, sale en un toast nuevo.
+      if (!items.some((x) => x.id === id && !x.leaving)) {
+        show({ ...options, tone, title, ...(description !== undefined ? { description } : {}) });
+        return;
+      }
       update(id, {
         tone,
         title,

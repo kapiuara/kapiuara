@@ -3,7 +3,7 @@ import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiTableLabels } from "./tableLabels";
 import {
   headerMenuActions,
-  type KapiTableColumnPinning,
+  type TableColumnPinningInput,
   type KapiTableHeaderAction,
   type KapiTableSortState,
   type KapiTableStickySide
@@ -11,7 +11,7 @@ import {
 
 type HeaderMenuContext = {
   sort: KapiTableSortState | null | undefined;
-  pinned: Readonly<KapiTableColumnPinning>;
+  pinned: TableColumnPinningInput;
   canPin: boolean;
   canHide: boolean;
   visibleCount: number;

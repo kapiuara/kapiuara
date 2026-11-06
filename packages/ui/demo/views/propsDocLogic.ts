@@ -1,4 +1,4 @@
-import type { KapiSelectGroup } from "@kapiuara/ui";
+import type { KapiSelectGroup, KapiSelectOption } from "@kapiuara/ui";
 import type { ComponentDoc, PropDoc } from "virtual:kapi-props-doc";
 
 /** `components/inputs/KapiButton.tsx` → `inputs`. */
@@ -6,7 +6,8 @@ export const categoryOf = (doc: ComponentDoc): string => doc.file.split("/").at(
 
 /** Opciones del selector agrupadas por la carpeta del componente, igual que `src/components`. */
 export const groupByCategory = (docs: ComponentDoc[]): KapiSelectGroup[] => {
-  const groups = new Map<string, KapiSelectGroup>();
+  // `KapiSelectGroup["options"]` es de sólo lectura: se arma con un arreglo propio y mutable.
+  const groups = new Map<string, { label: string; options: KapiSelectOption[] }>();
   for (const doc of docs) {
     const label = categoryOf(doc);
     const group = groups.get(label) ?? { label, options: [] };

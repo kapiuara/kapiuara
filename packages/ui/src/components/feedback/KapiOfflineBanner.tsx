@@ -23,11 +23,11 @@ export type KapiOfflineBannerProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Ref al `<div>` raíz del banner. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Fuerza el estado sin conexión (demo, tests o una verificación propia contra el servidor). */
-  forceOffline?: boolean;
+  forceOffline?: boolean | undefined;
   /** Mostrar el aviso breve "Conexión restablecida" al volver. Default true. */
-  showRestored?: boolean;
+  showRestored?: boolean | undefined;
   /** Cuánto dura el aviso de conexión restablecida (ms). Default 3000. */
-  restoredDuration?: number;
+  restoredDuration?: number | undefined;
   /** Textos fijos (clave `offlineBanner`). */
   labels?: KapiLabelsOverride<KapiOfflineBannerLabels> | undefined;
 };

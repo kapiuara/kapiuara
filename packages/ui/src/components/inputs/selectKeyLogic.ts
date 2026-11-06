@@ -20,7 +20,7 @@ export type SelectKeyIntent =
   | { type: "typeahead"; key: string };
 
 /** Intención + si hay que frenar el comportamiento nativo (`prevent`) o la propagación (`stop`). */
-export type SelectKeyAction = { intent: SelectKeyIntent; prevent: boolean; stop?: true };
+export type SelectKeyAction = { intent: SelectKeyIntent; prevent: boolean; stop?: true | undefined };
 
 type KeyLike = { key: string; ctrlKey: boolean; metaKey: boolean; altKey: boolean };
 

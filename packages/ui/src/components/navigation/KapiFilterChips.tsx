@@ -31,7 +31,7 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   /** Ref al `<div>` raíz de los chips. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Chips, en orden; cada uno con `id`, texto y contador opcional. */
-  items: KapiFilterChipItem<Id>[];
+  items: readonly KapiFilterChipItem<Id>[];
   /** Id del chip activo; con él, el control es controlado. */
   value?: Id | undefined;
   /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en el primer chip. */
@@ -39,7 +39,7 @@ export type KapiFilterChipsProps<Id extends string = string> = Omit<
   /** Se llama con el `id` del chip elegido. */
   onChange?: ((id: Id) => void) | undefined;
   /** Tamaño de los chips. */
-  size?: "sm" | "md";
+  size?: "sm" | "md" | undefined;
   /** Deshabilita el grupo entero (cada chip también acepta `disabled`). */
   disabled?: boolean | undefined;
   /** Textos fijos (clave `filterChips`). */

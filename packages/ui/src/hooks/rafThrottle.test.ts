@@ -130,4 +130,111 @@ describe("onViewportChange", () => {
     expect(runs).toBe(0);
     expect(target.listeners).toEqual([]);
   });
+
+  it("comparte un solo juego de listeners y un solo frame entre todos los suscriptores del mismo target", () => {
+    const target = fakeTarget();
+    const frames = fakeFrames();
+    const runs: string[] = [];
+    const options = { target, scheduler: frames.scheduler };
+    onViewportChange(() => runs.push("a"), options);
+    onViewportChange(() => runs.push("b"), options);
+    onViewportChange(() => runs.push("c"), options);
+    expect(target.listeners.map((l) => l.type)).toEqual(["scroll", "resize"]);
+    target.fire("scroll");
+    target.fire("resize");
+    expect(frames.pending()).toBe(1);
+    frames.tick();
+    expect(runs).toEqual(["a", "b", "c"]);
+  });
+
+  it("al salir un suscriptor los demás siguen; el último saca los listeners", () => {
+    const target = fakeTarget();
+    const frames = fakeFrames();
+    const runs: string[] = [];
+    const options = { target, scheduler: frames.scheduler };
+    const stopA = onViewportChange(() => runs.push("a"), options);
+    const stopB = onViewportChange(() => runs.push("b"), options);
+    target.fire("scroll");
+    // `a` sale con un frame pendiente: no se lo llama, pero el frame sigue para `b`.
+    stopA();
+    stopA();
+    expect(target.listeners).toHaveLength(2);
+    frames.tick();
+    expect(runs).toEqual(["b"]);
+    stopB();
+    expect(target.listeners).toEqual([]);
+    expect(frames.pending()).toBe(0);
+    // Un suscriptor nuevo vuelve a enganchar.
+    onViewportChange(() => runs.push("c"), options);
+    expect(target.listeners.map((l) => l.type)).toEqual(["scroll", "resize"]);
+  });
+
+  it("el mismo callback suscripto dos veces cuenta como dos suscripciones", () => {
+    const target = fakeTarget();
+    const frames = fakeFrames();
+    let runs = 0;
+    const fn = () => runs++;
+    const options = { target, scheduler: frames.scheduler };
+    const stop = onViewportChange(fn, options);
+    onViewportChange(fn, options);
+    stop();
+    target.fire("resize");
+    frames.tick();
+    expect(runs).toBe(1);
+  });
+
+  it('`events: "resize"` no escucha scroll: sólo se lo llama si en el frame hubo un resize', () => {
+    const target = fakeTarget();
+    const frames = fakeFrames();
+    const runs: string[] = [];
+    const stop = onViewportChange(() => runs.push("resize-only"), {
+      target,
+      scheduler: frames.scheduler,
+      events: "resize"
+    });
+    // Sin suscriptores de scroll no hay listener de scroll.
+    expect(target.listeners.map((l) => [l.type, l.options])).toEqual([["resize", { passive: true }]]);
+    const stopAll = onViewportChange(() => runs.push("all"), { target, scheduler: frames.scheduler });
+    expect(target.listeners.map((l) => l.type).sort()).toEqual(["resize", "scroll"]);
+    target.fire("scroll");
+    frames.tick();
+    expect(runs).toEqual(["all"]);
+    target.fire("scroll");
+    target.fire("resize");
+    frames.tick();
+    expect(runs).toEqual(["all", "resize-only", "all"]);
+    // Se va el único que escuchaba scroll: el listener de scroll sale, el de resize queda.
+    stopAll();
+    expect(target.listeners.map((l) => l.type)).toEqual(["resize"]);
+    stop();
+    expect(target.listeners).toEqual([]);
+  });
+
+  it("un suscriptor que falla no deja sin correr a los demás (el error se propaga igual)", () => {
+    const target = fakeTarget();
+    const frames = fakeFrames();
+    const runs: string[] = [];
+    const options = { target, scheduler: frames.scheduler };
+    onViewportChange(() => {
+      throw new Error("boom");
+    }, options);
+    onViewportChange(() => runs.push("b"), options);
+    target.fire("scroll");
+    expect(() => frames.tick()).toThrow("boom");
+    expect(runs).toEqual(["b"]);
+  });
+
+  it("targets distintos no comparten listeners", () => {
+    const one = fakeTarget();
+    const two = fakeTarget();
+    const frames = fakeFrames();
+    let runs = 0;
+    onViewportChange(() => runs++, { target: one, scheduler: frames.scheduler });
+    onViewportChange(() => runs++, { target: two, scheduler: frames.scheduler });
+    expect(one.listeners).toHaveLength(2);
+    expect(two.listeners).toHaveLength(2);
+    one.fire("scroll");
+    frames.tick();
+    expect(runs).toBe(1);
+  });
 });

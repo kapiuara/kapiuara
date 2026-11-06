@@ -45,6 +45,7 @@ import {
   tableWrapClass,
   visibleColumnsOf,
   type KapiTableColumnPinning,
+  type TableColumnPinningInput,
   type KapiTableStickySide,
   type KapiTableColumnVisibility,
   type KapiTableColumnWidths,
@@ -70,6 +71,7 @@ import {
   stickyInset,
   type StickyLayout
 } from "./tableCells";
+import { useRowKeyWarning } from "./useRowKeyWarning";
 import { useTableEdges } from "./useTableEdges";
 import { clientPage, DEFAULT_CLIENT_PAGE_SIZE, isClientPagination } from "./tablePaginationLogic";
 import { useColumnResize } from "./useColumnResize";
@@ -219,7 +221,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const [rowMenuState, setRowMenuState] = useState<{
     x: number;
     y: number;
-    items: KapiMenuItem[];
+    items: readonly KapiMenuItem[];
   } | null>(null);
   const [headMenu, setHeadMenu] = useState<{ x: number; y: number; key: string } | null>(null);
   const ref = useDragScroll({
@@ -293,7 +295,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   /* ---- columnas fijadas: controladas si llega `pinnedColumns`, internas si no (arrancan con las `sticky`) ---- */
   // Sin ninguna prop de fijado la tabla no reordena: una `sticky` queda donde la puso el consumidor, como siempre.
   const pinningActive = columnPinning || pinnedColumns !== undefined || defaultPinnedColumns !== undefined;
-  const [pinned, commitPinned] = useControllableState<KapiTableColumnPinning>(
+  const [pinned, commitPinned] = useControllableState<TableColumnPinningInput, KapiTableColumnPinning>(
     pinnedColumns,
     () => defaultPinnedColumns ?? stickyKeysOf(columns),
     onPinnedColumnsChange
@@ -568,6 +570,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     []
   );
 
+  useRowKeyWarning("KapiTable", rows, keyField);
+
   const { resizeHandle } = useColumnResize({
     tableRef,
     columns: visibleColumns,
@@ -582,8 +586,13 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   });
 
   const info = clientView ? clientView.info : serverPaging ? computePagination(serverPaging) : null;
-  // Solo modo servidor: el cliente confirma su página acotada en el efecto de la paginación.
-  const pagePropOut = serverPaging && info && info.page !== serverPaging.page ? info.page : null;
+  // Solo modo servidor: el cliente confirma su página acotada en el efecto de la paginación. Mientras
+  // carga o sin total (el padre lo vacía al pedir otra página) no hay rango contra el que corregir:
+  // avisar la página 1 no dejaría salir de ella.
+  const pagePropOut =
+    serverPaging && info && !loading && serverPaging.total > 0 && info.page !== serverPaging.page
+      ? info.page
+      : null;
   const onPageChangeRef = useRef(serverPaging?.onPageChange);
   onPageChangeRef.current = serverPaging?.onPageChange;
   // Página fuera de rango (cambió pageSize o el filtro): avisar al padre la página efectiva.

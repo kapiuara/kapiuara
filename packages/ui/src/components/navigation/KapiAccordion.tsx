@@ -11,7 +11,7 @@ export type KapiAccordionItem<Id extends string = string> = {
   id: Id;
   title: ReactNode;
   content: ReactNode;
-  disabled?: boolean;
+  disabled?: boolean | undefined;
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al contenedor. `Id` se infiere de `items`. */
@@ -22,15 +22,15 @@ export type KapiAccordionProps<Id extends string = string> = Omit<
   /** Ref al `<div>` raíz del acordeón. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Secciones, en orden; cada una con `id`, título, contenido y `disabled` opcional. */
-  items: KapiAccordionItem<Id>[];
+  items: readonly KapiAccordionItem<Id>[];
   /** `true` (default): un solo ítem abierto a la vez. `false`: abren varios. */
-  single?: boolean;
+  single?: boolean | undefined;
   /** Controlado: ids abiertos. Con `onOpenIdsChange` el padre decide el estado. */
-  openIds?: Id[];
+  openIds?: readonly Id[] | undefined;
   /** Inicial cuando no es controlado. */
-  defaultOpenIds?: Id[];
+  defaultOpenIds?: readonly Id[] | undefined;
   /** Se llama con los ids abiertos después de cada apertura o cierre (controlado o no). */
-  onOpenIdsChange?: (openIds: Id[]) => void;
+  onOpenIdsChange?: ((openIds: Id[]) => void) | undefined;
 };
 
 const TRIGGERS =
@@ -60,7 +60,7 @@ export function KapiAccordion<Id extends string = string>({
   ...rest
 }: KapiAccordionProps<Id>) {
   const uid = useId();
-  const [current, setOpenIds] = useControllableState<Id[]>(
+  const [current, setOpenIds] = useControllableState<readonly Id[], Id[]>(
     openIds,
     () => normalizeOpenIds(defaultOpenIds, single),
     onOpenIdsChange

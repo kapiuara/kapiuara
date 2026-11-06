@@ -116,7 +116,7 @@ export type ScrollWindow = VirtualScroll;
 export const nextScrollWindow = (
   prev: ScrollWindow,
   next: ScrollWindow,
-  { total, rowHeight, buffer }: { total: number; rowHeight: number; buffer?: number }
+  { total, rowHeight, buffer }: { total: number; rowHeight: number; buffer?: number | undefined }
 ): ScrollWindow => {
   const a = computeVisibleRange({ total, rowHeight, buffer, ...prev });
   const b = computeVisibleRange({ total, rowHeight, buffer, ...next });
@@ -352,6 +352,12 @@ export const toggleColumnVisibility = (
 
 /** Claves de las columnas fijadas en cada borde (el orden no importa: manda el de `columns`). */
 export type KapiTableColumnPinning = { left: string[]; right: string[] };
+/**
+ * Lo que aceptan `pinnedColumns` / `defaultPinnedColumns` y la lógica de fijado: lo mismo, de sólo
+ * lectura (un `as const` sirve). Interno: las props lo escriben en línea. `onPinnedColumnsChange`
+ * sigue entregando un `KapiTableColumnPinning` mutable.
+ */
+export type TableColumnPinningInput = { readonly left: readonly string[]; readonly right: readonly string[] };
 
 /** Fijadas iniciales: las columnas marcadas `sticky`, por lado. */
 export const stickyKeysOf = (
@@ -369,7 +375,7 @@ export const stickyKeysOf = (
  */
 export const pinColumns = <C extends { key: string; sticky?: KapiTableSticky | undefined }>(
   columns: ReadonlyArray<C>,
-  pinned: Readonly<KapiTableColumnPinning>
+  pinned: TableColumnPinningInput
 ): C[] => {
   const left = new Set(pinned.left);
   const right = new Set(pinned.right);
@@ -387,7 +393,7 @@ export const pinColumns = <C extends { key: string; sticky?: KapiTableSticky | u
 
 /** Fija una columna en un lado (la saca del otro si estaba) o la suelta con `null`. No muta. */
 export const setColumnPin = (
-  pinned: Readonly<KapiTableColumnPinning>,
+  pinned: TableColumnPinningInput,
   key: string,
   side: KapiTableStickySide | null
 ): KapiTableColumnPinning => {
@@ -403,7 +409,7 @@ export const setColumnPin = (
  * lado): las que siguen conservan su orden, las nuevas van al final y salen del otro lado.
  */
 export const setSidePins = (
-  pinned: Readonly<KapiTableColumnPinning>,
+  pinned: TableColumnPinningInput,
   side: KapiTableStickySide,
   keys: readonly string[]
 ): KapiTableColumnPinning => {
@@ -463,7 +469,7 @@ export const headerMenuActions = (
   column: { key: string; sortable?: boolean | undefined; hideable?: boolean | undefined },
   ctx: {
     sort: KapiTableSortState | null | undefined;
-    pinned: Readonly<KapiTableColumnPinning>;
+    pinned: TableColumnPinningInput;
     canPin: boolean;
     canHide: boolean;
     visibleCount: number;
@@ -527,7 +533,7 @@ export const clampColumnWidth = (width: number, min = DEFAULT_MIN_COLUMN_WIDTH):
 
 /** Ancho efectivo: el override del usuario gana sobre el `width` declarado. */
 export const effectiveColumnWidth = (
-  column: { key: string; width?: number },
+  column: { key: string; width?: number | undefined },
   widths: Readonly<KapiTableColumnWidths> | undefined
 ): number | undefined => widths?.[column.key] ?? column.width;
 
@@ -587,7 +593,7 @@ export const isFilterActive = (filter: KapiTableFilterState): boolean => filterT
  * Columnas donde busca el filtro: la elegida si existe y es filtrable; si no (o con `null`), todas
  * las que no se excluyen con `filterable: false`.
  */
-export const filterSearchColumns = <C extends { key: string; filterable?: boolean }>(
+export const filterSearchColumns = <C extends { key: string; filterable?: boolean | undefined }>(
   columns: ReadonlyArray<C>,
   column: string | null
 ): C[] => {
@@ -638,7 +644,7 @@ export const csvFileName = (name: string | undefined): string => {
 
 /** Opciones del selector de columna del filtro: las columnas filtrables con su título. */
 export const filterColumnOptions = (
-  columns: ReadonlyArray<{ key: string; label: unknown; filterable?: boolean }>
+  columns: ReadonlyArray<{ key: string; label: unknown; filterable?: boolean | undefined }>
 ): Array<{ value: string; label: string }> =>
   filterSearchColumns(columns, null).map((c) => ({ value: c.key, label: csvHeaderOf(c) }));
 

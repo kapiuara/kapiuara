@@ -45,7 +45,7 @@ export type KapiStepsProps<Id extends string = string> = Omit<
   "children"
 > & {
   /** Pasos del circuito, en orden. */
-  steps: KapiStep<Id>[];
+  steps: readonly KapiStep<Id>[];
   /** Id del paso actual: los anteriores quedan completos y los siguientes pendientes (salvo `status` explícito). */
   current?: NoInfer<Id> | undefined;
   /** Disposición: columna (default) o fila que se acomoda en varias líneas si no entra. */

@@ -46,7 +46,7 @@ export type KapiTourProps = KapiRootProps<HTMLDivElement> & {
    * Para aislar dos apps del mismo origen usa una clave con namespace, p. ej. `"tramites:tour-seen"`
    * (las claves `*:tour-seen` heredan el `v2_tour_seen` viejo en la primera lectura).
    */
-  markSeen?: boolean | string;
+  markSeen?: boolean | string | undefined;
   /** Textos fijos (clave `tour`). */
   labels?: KapiLabelsOverride<KapiTourLabels> | undefined;
 };

@@ -63,11 +63,11 @@ export type KapiRailProps<Id extends string = string> = Omit<
    * o `"end"` el ítem queda fijo arriba o abajo; el resto va en la zona del medio, la única que scrollea
    * (en vertical) y la única que, en la barra inferior del celular, esconde en «Más» lo que no entra.
    */
-  items: KapiRailEntry<Id>[];
+  items: readonly KapiRailEntry<Id>[];
   /** id del ítem activo (controlado por la app: derívalo de tu router). */
-  activeId?: Id;
+  activeId?: Id | undefined;
   /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
-  onSelect?: (id: Id) => void;
+  onSelect?: ((id: Id) => void) | undefined;
   /** Marca arriba del rail (logo / inicial). Siempre fija. */
   brand?: ReactNode;
   /**
@@ -79,7 +79,7 @@ export type KapiRailProps<Id extends string = string> = Omit<
    * `labeled` (default): ícono + nombre debajo, sin tooltip (la etiqueta ya se ve).
    * `compact`: sólo ícono, más angosto; el nombre aparece en un tooltip al hover/foco.
    */
-  variant?: KapiRailVariant;
+  variant?: KapiRailVariant | undefined;
   /** Textos fijos; `newTab` sale de la clave compartida `link`. `aria-label` gana sobre `navigation`. */
   labels?: KapiLabelsOverride<KapiRailLabels & KapiLinkLabels> | undefined;
   /** Ref al `<nav>`. */
@@ -220,7 +220,7 @@ export const KapiRail = <Id extends string = string>({
     );
   };
 
-  const renderEntries = (entries: KapiRailEntry<Id>[]) =>
+  const renderEntries = (entries: readonly KapiRailEntry<Id>[]) =>
     entries.map((entry, i) =>
       isRailSeparator(entry) ? (
         <div

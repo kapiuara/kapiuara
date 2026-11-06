@@ -13,14 +13,15 @@ import {
   type ScrollMetrics
 } from "./scrollEdgesLogic";
 import { directionOf } from "./directionLogic";
+import { winOf } from "./ownerDocument";
 
 export type UseScrollEdgesOptions = {
   /** Eje que scrollea. Default `"x"`. */
-  axis?: KapiScrollAxis;
+  axis?: KapiScrollAxis | undefined;
   /** Tolerancia (px) para decidir si un borde "tiene más". Default 1. */
-  tolerance?: number;
+  tolerance?: number | undefined;
   /** Fracción de la zona visible que avanza un page. Default 0.85. */
-  pageFraction?: number;
+  pageFraction?: number | undefined;
 };
 
 export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
@@ -31,7 +32,10 @@ export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
   /** Scrollea un page hacia atrás (`-1`) o adelante (`1`). Instantáneo con movimiento reducido. */
   scrollByPage: (direction: -1 | 1) => void;
   /** Deja `el` visible con un margen en px (default 0), moviendo lo mínimo. */
-  reveal: (el: HTMLElement, options?: { padding?: number; instant?: boolean }) => void;
+  reveal: (
+    el: HTMLElement,
+    options?: { padding?: number | undefined; instant?: boolean | undefined }
+  ) => void;
   /** Recalcula los bordes ya. */
   update: () => void;
 };
@@ -50,7 +54,8 @@ const NONE: ScrollEdges = { start: false, end: false };
 /**
  * Detecta qué bordes de un scroller tienen más contenido (para el fade de `KapiScrollArea`) y
  * ofrece paginar y revelar un ítem. Recalcula con scroll/resize vía `onViewportChange` (uno por
- * frame) y con cambios de tamaño del contenedor y de sus hijos vía `ResizeObserver`; la primera
+ * frame, con los listeners de ventana compartidos entre todas las instancias) y con cambios de
+ * tamaño del contenedor y de sus hijos vía `ResizeObserver`; la primera
  * medición es sincrónica en el layout effect. En RTL la posición se lee desde el inicio (derecha).
  */
 export function useScrollEdges<E extends HTMLElement = HTMLElement>({
@@ -93,7 +98,13 @@ export function useScrollEdges<E extends HTMLElement = HTMLElement>({
 
   useLayoutEffect(() => {
     update();
-    const stopViewport = onViewportChange(update);
+    // Suscriptor compartido: un solo juego de listeners de la ventana dueña para todos los scrollers
+    // (y los indicadores deslizantes), un recálculo por frame.
+    const view = winOf(ref.current);
+    const stopViewport = onViewportChange(update, view ? { target: view } : {});
+    // El `ResizeObserver` sí es por instancia: mira el tamaño de este scroller y de sus hijos, que
+    // cambia sin resize de ventana, y su orden de entrega frente a los observers del componente que lo
+    // usa (KapiChatThread cuenta con que `edges` se actualice antes que los suyos) no se toca.
     if (typeof ResizeObserver !== "undefined") {
       roRef.current = new ResizeObserver(() => update());
       syncObserved();

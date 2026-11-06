@@ -17,27 +17,27 @@ export type KapiFileViewerProps = Omit<HTMLAttributes<HTMLDivElement>, "children
    */
   src: string | Blob;
   /** Nombre del archivo: se muestra en la barra y es el nombre de la descarga. Sin él, sale del `File` o de la URL. */
-  fileName?: string;
+  fileName?: string | undefined;
   /** Tipo MIME. Sin él, se infiere del tipo del Blob o de la extensión del nombre/URL. */
-  type?: string;
+  type?: string | undefined;
   /** Nombre accesible del visor (alt de la imagen, título del documento). Sin él, usa el nombre del archivo. */
-  title?: string;
+  title?: string | undefined;
   /**
    * Alto del área del documento (cualquier largo CSS). Las imágenes lo usan como alto máximo.
    * @default "min(70vh, 640px)"
    */
-  height?: string;
+  height?: string | undefined;
   /**
    * Ofrece descargar el archivo (en la barra y en el aviso cuando no se puede mostrar). Con una URL de
    * otro origen el navegador ignora el nombre de `download` (y puede abrirla en vez de descargarla).
    */
-  downloadable?: boolean;
+  downloadable?: boolean | undefined;
   /** Muestra la barra superior con el nombre y las acciones. */
-  toolbar?: boolean;
+  toolbar?: boolean | undefined;
   /** Textos fijos (clave `fileViewer`). */
   labels?: KapiLabelsOverride<KapiFileViewerLabels> | undefined;
   /** Ref al contenedor raíz. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 export type KapiFileViewerLabels = {

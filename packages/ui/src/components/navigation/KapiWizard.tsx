@@ -44,11 +44,11 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   /** Ref al `<div>` raíz del asistente. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Pasos, en orden; cada uno con título, contenido y `validate` opcional. */
-  steps: KapiWizardStep[];
+  steps: readonly KapiWizardStep[];
   /** Disposición del indicador de pasos. */
-  orientation?: KapiWizardOrientation;
+  orientation?: KapiWizardOrientation | undefined;
   /** Se dispara con el botón del último paso (si su `validate` lo permite). */
-  onFinish?: () => void;
+  onFinish?: (() => void) | undefined;
   /**
    * Se dispara con «Cancelar» (el botón del primer paso): el consumidor cierra el flujo (p. ej. el modal
    * que lo contiene), igual que el `onClose` de los overlays.
@@ -70,11 +70,11 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
   /** Textos fijos de los botones (clave `wizard`). */
   labels?: KapiLabelsOverride<KapiWizardLabels> | undefined;
   /** Paso actual (controlado). Si se omite, el wizard maneja su propio estado. */
-  step?: number;
+  step?: number | undefined;
   /** Paso inicial no controlado. */
-  defaultStep?: number;
+  defaultStep?: number | undefined;
   /** Se llama en cada cambio de paso (controlado o no). */
-  onStepChange?: (step: number) => void;
+  onStepChange?: ((step: number) => void) | undefined;
 };
 
 const ICON = { size: 15, strokeWidth: 2.2 } as const;

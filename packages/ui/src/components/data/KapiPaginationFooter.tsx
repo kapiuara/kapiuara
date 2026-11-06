@@ -22,7 +22,7 @@ type Props = Omit<HTMLAttributes<HTMLElement>, "children"> & {
   pageSize: number;
   total: number;
   onPageChange: (page: number) => void;
-  pageSizeOptions?: number[] | undefined;
+  pageSizeOptions?: readonly number[] | undefined;
   onPageSizeChange?: ((pageSize: number) => void) | undefined;
   /** Botones de primera y última página. */
   showEdges: boolean;

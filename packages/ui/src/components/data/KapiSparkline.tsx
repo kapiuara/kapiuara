@@ -28,20 +28,20 @@ export type KapiSparklineProps = Omit<HTMLAttributes<HTMLSpanElement>, "children
    * Slot de la paleta de datos, 1-based, igual que en los otros gráficos. Con `tone` el color
    * sale de un color de estado en vez de la paleta. @default 1
    */
-  slot?: number;
+  slot?: number | undefined;
   /**
    * Usa un color de estado en vez de la paleta. Es para cuando la línea **significa** algo —una
    * métrica que empeoró—, no para distinguirla de otra: para eso está `slot`.
    */
-  tone?: "success" | "warning" | "danger" | "info";
+  tone?: "success" | "warning" | "danger" | "info" | undefined;
   /** Rellena el área bajo la línea. @default false */
-  area?: boolean;
+  area?: boolean | undefined;
   /** Marca el último punto, que es donde se lee «dónde quedó». @default true */
-  last?: boolean;
+  last?: boolean | undefined;
   /** Textos propios; pisan al provider y a los defaults. */
-  labels?: KapiLabelsOverride<KapiSparklineLabels>;
+  labels?: KapiLabelsOverride<KapiSparklineLabels> | undefined;
   /** Ref al contenedor. */
-  ref?: Ref<HTMLSpanElement>;
+  ref?: Ref<HTMLSpanElement> | undefined;
 };
 
 /**

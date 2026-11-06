@@ -11,15 +11,15 @@ import "./KapiDatePicker.css";
 
 type OwnProps = {
   /** Día elegido (controlado). `null` = sin elegir. */
-  value?: Date | null;
+  value?: Date | null | undefined;
   /** Día elegido inicial, sin controlar. @default null */
-  defaultValue?: Date | null;
+  defaultValue?: Date | null | undefined;
   /** Avisa el día elegido. */
   onChange?: ((date: Date) => void) | undefined;
   /** Mes visible, cualquier día del mes (controlado). */
-  month?: Date;
+  month?: Date | undefined;
   /** Mes visible inicial, sin controlar. @default el mes del valor, o el actual */
-  defaultMonth?: Date;
+  defaultMonth?: Date | undefined;
   /** Avisa el cambio de mes visible (flechas de la cabecera o teclado fuera del mes). */
   onMonthChange?: ((month: Date) => void) | undefined;
   /** Textos propios; pisan los del `KapiLocaleProvider` y los defaults. */
@@ -30,7 +30,7 @@ type OwnProps = {
    */
   weekStartsOn?: KapiWeekday | undefined;
   /** Ref al contenedor del calendario. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 export type KapiCalendarProps = Omit<HTMLAttributes<HTMLDivElement>, keyof OwnProps> & OwnProps;

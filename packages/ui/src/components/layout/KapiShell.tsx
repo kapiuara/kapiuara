@@ -1,11 +1,10 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
-import { KapiThemeContext, themeRootStyle, useKapiThemeState } from "../../hooks/useKapiTheme";
-import { useKapiDir } from "../locale/KapiLocaleProvider";
 import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { joinClasses } from "../rootProps";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
+import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
 import { KapiReopenContext, type KapiReopenInfo } from "./reopenBus";
 import "../navigation/navigation.css";
 
@@ -28,18 +27,18 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** Contenido de la página; va dentro de `<main class="kapi-content">` (el que scrollea). */
   children?: ReactNode;
   /** Ítems del menú del sistema (doble click derecho). Sin ítems no se abre menú. */
-  contextMenuItems?: KapiMenuItem[];
+  contextMenuItems?: readonly KapiMenuItem[] | undefined;
   /** Mecánica global de click derecho (drag-scroll + supresión del menú nativo). */
-  rightClick?: boolean;
+  rightClick?: boolean | undefined;
   /** Monta acá toasts, tours, modales globales: viven DENTRO de `.kapi` (heredan tokens). */
   overlays?: ReactNode;
   /** Clase extra del `<main>` que envuelve el contenido. */
-  contentClassName?: string;
+  contentClassName?: string | undefined;
   /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `kapi`
    * (`kapi:theme`…). Dos apps del design system en el mismo origen pasan uno distinto para no pisarse.
    */
-  storageNamespace?: string;
+  storageNamespace?: string | undefined;
   /**
    * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
    * el acento y lo que la persona personalizó se aplican encima, color por color. Se deriva sobre
@@ -49,11 +48,14 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
 };
 
 /**
- * Marco de la app. Es la raíz `.kapi` (tokens, tema, fuente) y compone:
+ * Marco de la app. Es la raíz `.kapi` (tokens, tema, fuente, raíz de portales) y compone:
  *
  *   [rail?] [panel?] <main.kapi-content> [panelRight?]
  *
- * Rail y paneles son opcionales e independientes: el contenido no depende de ninguno.
+ * Rail y paneles son opcionales e independientes: el contenido no depende de ninguno. Los overlays
+ * sin ancla que se abren adentro (modal, offcanvas, toasts…) se montan en esta raíz, no en el primer
+ * `.kapi` del documento. Para embeber unos pocos componentes en una página que ya existe, sin el
+ * marco de la app, va `KapiRoot`.
  *
  * Con `panelRight`, el `KapiContextSlot` que va ahí necesita `side="right"`: la cáscara no puede
  * ponérselo (es un componente tuyo) y sin eso el borde, los íconos de plegar y el drawer móvil
@@ -84,13 +86,11 @@ export const KapiShell = ({
   storageNamespace,
   brandTheme,
   style,
+  ref,
   ...rest
 }: KapiShellProps) => {
-  const themeState = useKapiThemeState({ namespace: storageNamespace });
-  // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
-  const providerDir = useKapiDir();
-  // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
-  const rootStyle = useMemo(() => themeRootStyle(themeState, brandTheme), [themeState, brandTheme]);
+  // Tema, `dir` y raíz de portales: lo mismo que `KapiRoot` (la raíz sin marco de app).
+  const root = useKapiRootWiring({ storageNamespace, brandTheme, style, ref });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({
@@ -113,19 +113,13 @@ export const KapiShell = ({
   );
 
   return (
-    <KapiThemeContext.Provider value={themeState}>
+    <KapiRootScope wiring={root}>
       <KapiReopenContext.Provider value={reopenBus}>
         <div
-          {...(providerDir ? { dir: providerDir } : {})}
+          {...(root.dir ? { dir: root.dir } : {})}
           {...rest}
           className={joinClasses("kapi", className)}
-          data-theme={themeState.theme}
-          data-motion={themeState.motion === "reduced" ? "reduced" : undefined}
-          style={{ ...style, ...rootStyle }}
-          /* Con SSR, `kapiThemeScript()` pone `data-theme`/`data-motion` guardados ANTES de hidratar
-             (sin flash): difieren del HTML del servidor a propósito. Sólo calla los atributos de esta
-             raíz; el tema del cliente los vuelve a escribir apenas hidrata. */
-          suppressHydrationWarning
+          {...root.attrs}
         >
           {rail}
           {panel}
@@ -169,6 +163,6 @@ export const KapiShell = ({
           )}
         </div>
       </KapiReopenContext.Provider>
-    </KapiThemeContext.Provider>
+    </KapiRootScope>
   );
 };

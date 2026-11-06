@@ -5,7 +5,7 @@ import { joinClasses } from "../rootProps";
 
 export type CtxSlidingListProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Clave del ítem activo; `null` oculta el indicador. */
-  active?: string | number | null;
+  active?: string | number | null | undefined;
   children: ReactNode;
   /** Ref al contenedor `.kapi-ctxlist`. */
   ref?: Ref<HTMLDivElement> | undefined;

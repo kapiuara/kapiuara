@@ -59,36 +59,36 @@ export type KapiTagInputProps = Omit<
   "children" | "onChange" | "onBlur" | "defaultValue" | InputOwnedKeys
 > & {
   /** Controlado: etiquetas actuales. */
-  value?: string[];
+  value?: readonly string[] | undefined;
   /** Etiquetas iniciales cuando no es controlado. */
-  defaultValue?: string[];
+  defaultValue?: readonly string[] | undefined;
   /** Nueva lista de etiquetas. */
-  onChange?: (values: string[]) => void;
+  onChange?: ((values: string[]) => void) | undefined;
   /**
    * Mensaje de error si el texto no sirve como etiqueta; `null` si sirve. Sólo un mensaje no vacío rechaza
    * (`""` cuenta como válido). Una inválida no se agrega.
    */
-  validate?: (tag: string) => string | null;
+  validate?: ((tag: string) => string | null) | undefined;
   /** Tope de etiquetas. */
-  maxTags?: number;
+  maxTags?: number | undefined;
   /** Deja repetir etiquetas. Default `false`. */
-  allowDuplicates?: boolean;
+  allowDuplicates?: boolean | undefined;
   /** Al comparar duplicados, distingue mayúsculas. Default `false`. */
-  caseSensitive?: boolean;
+  caseSensitive?: boolean | undefined;
   /** Texto de ejemplo; se oculta cuando ya hay etiquetas. */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Deshabilita el control entero (texto y etiquetas). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Escala compartida con inputs y selects. Default `md`. */
-  size?: KapiTagInputSize;
+  size?: KapiTagInputSize | undefined;
   /** Con `name`, cada etiqueta viaja en el form como un `<input type="hidden">` con ese nombre. */
-  name?: string;
+  name?: string | undefined;
   /** `id` del `<input>` de texto. */
-  id?: string;
+  id?: string | undefined;
   /** Marca el control inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField`. */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiField`. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Etiqueta del campo: con `label` o `help` el control se envuelve en un `KapiField`, como `KapiInput`. */
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo el control (lo envuelve en un `KapiField`). */
@@ -101,15 +101,15 @@ export type KapiTagInputProps = Omit<
    */
   readOnly?: boolean | undefined;
   /** Nombre accesible del `<input>` de texto. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** `id` del elemento que nombra al `<input>` de texto. */
-  "aria-labelledby"?: string;
+  "aria-labelledby"?: string | undefined;
   /** `id` del elemento que describe al `<input>` de texto (se suma al del mensaje de error propio). */
-  "aria-describedby"?: string;
+  "aria-describedby"?: string | undefined;
   /** Se dispara cuando el foco sale de todo el control (ir del texto a un × no cuenta). */
-  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
   /** Ref al `<input>` de texto. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
   /** Textos fijos (clave `tagInput`). */
   labels?: KapiLabelsOverride<KapiTagInputLabels> | undefined;
 };
@@ -177,7 +177,11 @@ export function KapiTagInput({
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const errorId = useId();
-  const [values, setValues] = useControllableState<string[]>(value, defaultValue, onChange);
+  const [values, setValues] = useControllableState<readonly string[], string[]>(
+    value,
+    defaultValue,
+    onChange
+  );
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);

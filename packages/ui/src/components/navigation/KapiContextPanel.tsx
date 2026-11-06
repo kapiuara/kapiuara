@@ -1,5 +1,6 @@
 import {
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   type KeyboardEvent as ReactKeyboardEvent,
@@ -25,7 +26,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import { KapiNavBadge } from "./KapiNavBadge";
 import { MiniNavItem } from "./MiniNavItem";
-import { KapiPanelMiniContext, useKapiPanelMini } from "./panelMini";
+import { KapiPanelMiniContext, useKapiPanelMini, type KapiPanelMiniState } from "./panelMini";
 import type { KapiPanelCollapsedMode } from "./panelMiniLogic";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
 import type { KapiTone } from "../tone";
@@ -41,7 +42,7 @@ export type KapiContextPanelItem<Id extends string = string> = {
   /** Segunda línea (si hay `detail` o `initials`, el ítem se dibuja como "reciente"). */
   detail?: ReactNode;
   /** Iniciales de un avatar a la izquierda. */
-  initials?: string;
+  initials?: string | undefined;
   /** Ícono (lucide-react) a la izquierda de la etiqueta. */
   icon?: ReactNode;
   /** Contenido a la derecha (badge, contador…). */
@@ -53,13 +54,13 @@ export type KapiContextPanelItem<Id extends string = string> = {
   /** Texto accesible del aviso (p. ej. "3 trámites vencidos"); sin él se lee el número. */
   badgeLabel?: string | undefined;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Si se pasa (y el ítem no es "reciente"), se dibuja un enlace real `<a>` en vez de un botón. */
-  href?: string;
+  href?: string | undefined;
   /** Destino en otro sistema: agrega el ícono ↗ a la derecha (sólo con `href`). */
-  external?: boolean;
+  external?: boolean | undefined;
   /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
-  newTab?: boolean;
+  newTab?: boolean | undefined;
 };
 
 export type KapiContextPanelSection<Id extends string = string> = {
@@ -71,25 +72,25 @@ export type KapiContextPanelSection<Id extends string = string> = {
 };
 
 export type KapiContextPanelSearch = {
-  placeholder?: string;
-  value?: string;
-  onChange?: (value: string) => void;
-  "aria-label"?: string;
+  placeholder?: string | undefined;
+  value?: string | undefined;
+  onChange?: ((value: string) => void) | undefined;
+  "aria-label"?: string | undefined;
 };
 
 /** `Id` (el de los ítems) se infiere de `sections`. */
 export type KapiContextSectionsProps<Id extends string = string> = {
   /** Secciones con sus ítems, en orden; cada una con etiqueta opcional. */
-  sections: KapiContextPanelSection<Id>[];
+  sections: readonly KapiContextPanelSection<Id>[];
   /**
    * Id del ítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. Es uno solo
    * para todo el panel: marca la página actual, no una selección por sección.
    */
-  activeId?: Id;
+  activeId?: Id | undefined;
   /** Se llama con el `id` del ítem clickeado (no aplica a los enlaces con `href`). */
-  onSelect?: (id: Id) => void;
+  onSelect?: ((id: Id) => void) | undefined;
   /** Buscador opcional sobre las secciones. */
-  search?: KapiContextPanelSearch;
+  search?: KapiContextPanelSearch | undefined;
   /** Texto de ayuda al pie. */
   hint?: ReactNode;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
@@ -104,35 +105,35 @@ export type KapiContextPanelProps<Id extends string = string> = KapiContextSecti
     /** Acciones extra en la cabecera, a la izquierda del botón de plegar. */
     actions?: ReactNode;
     /** Estado controlado. Si se omite, el panel maneja el suyo. */
-    collapsed?: boolean;
+    collapsed?: boolean | undefined;
     /** Estado inicial plegado (no controlado). Por defecto `false`. */
-    defaultCollapsed?: boolean;
+    defaultCollapsed?: boolean | undefined;
     /** Se llama al plegar (`true`) o desplegar (`false`) con el estado pedido. */
-    onCollapsedChange?: (collapsed: boolean) => void;
+    onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
     /** `aria-label` del botón de plegar; gana sobre `labels.collapse`. */
-    collapseLabel?: string;
+    collapseLabel?: string | undefined;
     /** `aria-label` del botón de reabrir cuando está plegado. */
-    expandLabel?: string;
+    expandLabel?: string | undefined;
     /**
      * Textos fijos (redimensionar, plegar/desplegar, nombre del panel; `newTab` sale de la clave
      * compartida `link`). `collapseLabel`, `expandLabel` y `aria-label` ganan sobre ellos.
      */
     labels?: KapiLabelsOverride<KapiContextPanelLabels & KapiLinkLabels> | undefined;
     /** Lado del contenido donde se ubica el panel. Por defecto "left". */
-    side?: "left" | "right";
+    side?: "left" | "right" | undefined;
     /** Permite cambiar el ancho arrastrando el borde interno (sólo desplegado). Por defecto `false`. */
-    resizable?: boolean;
+    resizable?: boolean | undefined;
     /** Ancho mínimo en px al redimensionar. Por defecto 200. */
-    minWidth?: number;
+    minWidth?: number | undefined;
     /** Ancho máximo en px al redimensionar. Por defecto 420. */
-    maxWidth?: number;
+    maxWidth?: number | undefined;
     /**
      * Cómo queda plegado: `hidden` (default) deja sólo el botón de desplegar; `mini` suma debajo los ítems como
      * íconos con tooltip y avisos.
      */
     collapsedMode?: KapiPanelCollapsedMode | undefined;
     /** Nombre accesible del `<aside>`; gana sobre el nombre de `labels`. */
-    "aria-label"?: string;
+    "aria-label"?: string | undefined;
   };
 
 type ItemViewProps<Id extends string> = {
@@ -356,6 +357,22 @@ export const KapiContextPanel = <Id extends string = string>({
     setRefocusToggle({ next });
     setCollapsed(next);
   };
+  // Valor del contexto del modo mini, estable entre renders: un objeto nuevo cada vez volvería a
+  // dibujar a todos los ítems que lo leen. `toggle` cambia en cada render (y `onCollapsedChange` suele
+  // ser inline), así que `expand` lee el último al momento del clic.
+  const toggleLatest = useRef(toggle);
+  useLayoutEffect(() => {
+    toggleLatest.current = toggle;
+  });
+  const miniState = useMemo<KapiPanelMiniState>(
+    () => ({
+      mini: true,
+      // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
+      expand: () => toggleLatest.current(false),
+      tooltipSide: side === "right" ? "start" : "end"
+    }),
+    [side]
+  );
 
   // Plegar apunta hacia el borde donde vive el panel; desplegar, hacia el interior.
   const FoldIcon = side === "right" ? ChevronsRight : ChevronsLeft;
@@ -425,14 +442,7 @@ export const KapiContextPanel = <Id extends string = string>({
           <UnfoldIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
         </button>
         {mini && (
-          <KapiPanelMiniContext.Provider
-            value={{
-              mini: true,
-              // `toggle(next)` recibe el estado plegado pedido: `false` despliega.
-              expand: () => toggle(false),
-              tooltipSide: side === "right" ? "start" : "end"
-            }}
-          >
+          <KapiPanelMiniContext.Provider value={miniState}>
             <KapiContextSections {...body} labels={labels} />
           </KapiPanelMiniContext.Provider>
         )}

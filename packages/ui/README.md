@@ -172,7 +172,7 @@ import "@fontsource-variable/roboto"; // opcional: la fuente NO viene en la lib 
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`). En `dist/` cada módulo lo
-importa como `#kapi-css/<ruta>.css`, que por defecto resuelve a un archivo vacío: sin configurar nada, todo el
+importa como `#kapi-css/<ruta>.css`, que por defecto resuelve a un módulo vacío: sin configurar nada, todo el
 CSS sale de `styles.css` y nada más.
 
 ### CSS por componente (opcional)
@@ -212,6 +212,42 @@ Qué cambia y por qué esas dos líneas:
   incluye la hoja de todo módulo al que llega por el barrel aunque descarte su JS: ahí no ahorra nada.
 - **Una u otra, no las dos.** Con la condición, `styles.css` duplicaría lo que ya trae cada componente.
 
+## Embeber componentes en una página existente
+
+`KapiShell` es el marco de una app entera: su raíz `.kapi` ocupa la ventana (`100dvh`), es una fila flex,
+recorta y pinta el fondo de página. Para poner unos pocos componentes dentro de una página que ya existe (una
+isla en un sitio hecho con otra cosa, un formulario dentro de un CMS) va `KapiRoot`: la misma raíz `.kapi`
+(tokens, tema, fuente, `dir` y `useKapiTheme()`) sin el marco. Es un bloque normal que mide lo que su
+contenido, no recorta y deja ver el fondo de la página; no trae rail, panel ni la mecánica de clic derecho.
+
+```tsx
+import { KapiButton, KapiModal, KapiRoot, KapiToastContainer } from "@kapiuara/ui";
+import "@kapiuara/ui/styles.css";
+
+<KapiRoot brandTheme={{ primary: "#0f766e" }}>
+  <KapiButton tone="primary" onClick={() => setOpen(true)}>
+    Inscribirme
+  </KapiButton>
+  <KapiModal open={open} title="Inscripción" onClose={() => setOpen(false)}>
+    …
+  </KapiModal>
+  <KapiToastContainer />
+</KapiRoot>;
+```
+
+- Acepta `className`, `style`, `id`, `ref` y el resto de los atributos de un `<div>`, más `brandTheme` y
+  `storageNamespace`, que valen lo mismo que en `KapiShell`.
+- **Varias raíces en una página: cada una se queda con sus overlays.** `KapiRoot` y `KapiShell` fijan su propio
+  elemento como raíz de portales, así que un modal, offcanvas, confirm, paleta de comandos, carga, tour, botón
+  flotante (`KapiFab`) o toast que se abre desde adentro se monta en ESA raíz, con su tema y su marca, y no en el
+  primer `.kapi` del documento. Con raíces anidadas manda la más cercana, y un `KapiPortalRootProvider` tuyo
+  (arriba o adentro) sigue ganando. Los overlays con ancla (popover, menús, select) ya encontraban su raíz
+  desde el ancla, y `useKapiRoot()` sin ancla devuelve la misma raíz para un portal propio.
+- `KapiToastContainer` y `KapiDialogHost` leen un store global: monta uno solo por página, en la raíz donde
+  quieres que aparezcan. Con dos, cada toast se dibujaría en los dos.
+- Una raíz `.kapi` puesta a mano (`<div className="kapi">`) sigue siendo el marco de la app y no fija nada: para
+  embeber usa `KapiRoot`.
+
 ## iframes y shadow DOM
 
 Kapi se puede renderizar dentro de un `<iframe>` del mismo origen (portal de React a `iframe.contentDocument`, o
@@ -228,7 +264,9 @@ Lo que hace la app:
    `.kapi` ancestro, después el primero de su shadow root, después el de su documento.
 2. **`KapiPortalRootProvider` para los overlays sin ancla.** Modal, Offcanvas, SplitModal, CommandPalette,
    Loading, los diálogos imperativos, el Tour y los toasts no tienen de dónde deducir el documento: sin provider
-   van al primer `.kapi` del documento principal.
+   van al primer `.kapi` del documento principal. Si la raíz de ese árbol es un `KapiShell` o un `KapiRoot`, ya
+   está resuelto (cada uno fija su propio elemento, ver «Embeber componentes en una página existente»); el
+   provider hace falta cuando la raíz `.kapi` la pones a mano o cuando quieres mandarlos a otro nodo.
 
    ```tsx
    <KapiPortalRootProvider root={kapiRootDentroDelIframe}>
@@ -258,7 +296,9 @@ guardadas siguen en la ventana principal a propósito: son de la app, no de un c
 
 ## React Server Components
 
-Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (`*Logic`, helpers de clases) no lleva la directiva y se puede usar en el servidor. El build falla si un módulo que importa `react` queda sin ella.
+Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (los módulos `*Logic` y los que no importan React: `formatDate`, `formatRelativeTime`, `formatCurrency`, `parseCurrency`…) no lleva la directiva y se puede usar en el servidor. Ojo con los helpers que viven en el mismo archivo que un componente (`buttonClasses`, `badgeClasses`, `inputClasses`, `resolveTheme`, `themeRootStyle`…): ese módulo es `"use client"`, así que llamarlos desde un Server Component falla («Attempted to call … from the server»); úsalos en un componente cliente. El build falla si un módulo que importa `react` queda sin la directiva.
+
+En Node (SSR con el paquete externalizado, tests de la app, scripts) el paquete se carga tal cual: no hace falta `ssr.noExternal` ni inlinearlo en vitest.
 
 ## SSR (Next.js, Remix)
 
@@ -379,15 +419,33 @@ lo medido), sumas prefijas, búsqueda binaria de la primera fila y "llevar a la 
 | ------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `KapiTable`  | `virtual` (alto fijo `rowHeight`, 46 px)          | igual que antes: filas de alto fijo, sin expandibles ni tarjetas                         |
 | `KapiTable`  | `virtual rowHeight="auto"` (`estimatedRowHeight`) | cada fila se mide: contenido de varias líneas y filas expandibles (`renderSubComponent`) |
-| `KapiSelect` | `virtual`                                         | el menú dibuja solo las opciones visibles; cada una lleva `aria-setsize`/`aria-posinset` |
+| `KapiSelect` | solo con más de 200 opciones, o `virtual`         | el menú dibuja solo las opciones visibles; cada una lleva `aria-setsize`/`aria-posinset` |
 | `KapiTree`   | `virtual` (+ `maxHeight`, 400 px)                 | lista plana de `treeitem` con `aria-level`/`aria-setsize`/`aria-posinset`, scroll propio |
 
 Teclado, typeahead, selección (también con Shift), grupos del Select y carga async no cambian: navegar a una
 opción o nodo que no está dibujado lo trae a la vista antes de nombrarlo (`aria-activedescendant`) o enfocarlo.
-`virtual` es opcional y no se activa solo: sin la prop el DOM es el de siempre (todas las opciones existen,
-lo que importa a tests que las buscan y a la búsqueda del navegador). Medido en jsdom: abrir un Select de
-5.000 opciones pasa de ~400–1.300 ms y 5.000 nodos a ~15–100 ms y 15; montar un Tree con 10.000 nodos abiertos,
-de ~1.200 ms a ~16 ms y 23 nodos.
+En `KapiTable` y `KapiTree`, `virtual` es opcional y no se activa solo: sin la prop el DOM es el de siempre
+(todas las filas existen, lo que importa a tests que las buscan y a la búsqueda del navegador). Medido en jsdom:
+abrir un Select de 5.000 opciones pasa de ~400–1.300 ms y 5.000 nodos a ~15–100 ms y 15; montar un Tree con
+10.000 nodos abiertos, de ~1.200 ms a ~16 ms y 23 nodos.
+
+**`KapiSelect` se virtualiza solo.** Sin la prop `virtual`, el menú pasa a virtual cuando tiene **más de 200
+opciones a la vista** (contando la fila "Crear …"): con 10.000 opciones, abrir
+baja de ~650 ms y 20.000 nodos a ~10 ms y 32, y cada flecha de ~150 ms a ~2 ms. Hasta 200 opciones el menú es
+exactamente el de antes (todas montadas, sin `aria-setsize`); la cuenta es de lo que se muestra, así que una
+búsqueda que deja 200 o menos vuelve a la lista completa y borrarla la virtualiza de nuevo.
+
+- `virtual={false}` lo apaga: todas las opciones en el DOM con cualquier cantidad (un test que busca una opción
+  lejana por su texto, la búsqueda del navegador sobre el menú abierto).
+- `virtual` lo fuerza con cualquier cantidad, como antes.
+- No se activa solo donde el menú virtual no equivale a la lista completa, y ahí hay que pedirlo con `virtual`:
+  con **`renderOption`** (el alto de las filas no se conoce de antemano; el motor las mide, pero hasta medirlas
+  el alto total es una estimación y la barra de scroll se corre al arrastrarla) y cuando **el menú toma el ancho
+  de sus opciones** (`variant="chip"` o dentro de un `KapiInputGroup`: con solo una ventana montada, el ancho
+  cambiaría al scrollear).
+
+En un test con jsdom, un Select de más de 200 opciones monta solo las primeras ~15: para llegar a otra, navega
+con el teclado o filtra como haría el usuario, o pasa `virtual={false}` en ese test.
 
 ### Lo que hace la app
 
@@ -501,6 +559,12 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   accesible distinto (`aria-label` o `labels.region`), porque ambos usan por defecto «Panel contextual» y dos
   landmarks con el mismo nombre no se distinguen con un lector de pantalla.
 
+- **Hijos directos del contenido.** `main.kapi-content` es una columna flex que scrollea. Los componentes de la
+  librería conservan ahí su alto aunque la página sea más alta que la ventana (antes los que recortan o
+  scrollean por dentro, como `KapiTabs`, `KapiAccordion` o `KapiCard`, se encogían hasta casi desaparecer).
+  Para que un hijo llene el alto que queda y scrollee por dentro, dale `flex: 1; min-height: 0` (es lo que pide
+  `fill` en `KapiTable`): ese `flex` gana siempre. Un elemento tuyo con `overflow` distinto de `visible`, o con
+  alto fijo y sin contenido, se sigue encogiendo cuando la página desborda: ponle `flex-shrink: 0`.
 - `KapiRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
 - Zonas fijas del rail: `brand` (arriba) y `footer` (abajo) no se mueven nunca. Cada ítem decide con `pinned`:
   `"start"` lo fija arriba bajo la marca, `"end"` abajo sobre el footer, y sin `pinned` va a la zona del medio, la
@@ -554,7 +618,7 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
       ? {
           ...i,
           badge: avisos.tramites.demorados,
-          badgeTone: "danger",
+          badgeTone: "danger" as const, // sin `as const` se infiere `string` y el ítem no tipa
           badgeLabel: `${avisos.tramites.demorados} vencidos`
         }
       : i
@@ -734,6 +798,10 @@ creación de opciones.
 - Los resultados quedan asociados a su búsqueda: pasar otra identidad de `loadOptions` (p. ej. una función inline)
   no los invalida ni recarga. Para forzar una recarga, remonta el select con otra `key`.
 - Las opciones elegidas conservan su label aunque ya no estén en la lista cargada.
+- Valor precargado (formulario de edición): pasa su opción en `options`
+  (`options={[{ value: persona.id, label: persona.nombre }]}`) para que se vea el label. Un valor sin opción
+  conocida se muestra tal cual (el formulario lo envía igual) y se puede limpiar; vale también para opciones
+  estáticas que todavía no llegaron, salvo con `loading`, que sigue mostrando el placeholder.
 - `onCreate(text)`: ofrece `Crear "texto"` cuando ninguna opción coincide exactamente. Si devuelve (o resuelve) una
   opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`. Mientras una promesa de
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se
@@ -1309,6 +1377,40 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 />;
 ```
 
+**Todo en el servidor (página, orden y filtro).** Con `manualSort` y `manualFilter` la tabla no ordena ni
+filtra: dibuja las filas que recibe y avisa cada cambio, y la app vuelve a pedir la página. El filtro es un
+`KapiTableFilterState` (`{ text, column }`: lo escrito y la columna elegida, o `null` para todas);
+`onFilterChange` llega con espera mientras se escribe (`filterDebounce`, 300 ms). Al cambiar el filtro o el orden
+vuelve a la página 1: el total cambia, y la tabla no corrige la página mientras `total` es 0 o está cargando.
+
+```tsx
+const [page, setPage] = useState(1);
+const [sort, setSort] = useState<KapiTableSortState | null>(null);
+const [filter, setFilter] = useState<KapiTableFilterState>({ text: "", column: null });
+const { rows, total, loading } = useAlumnos({ page, pageSize: 20, sort, filter }); // tu pedido al servidor
+
+<KapiTable
+  columns={columnas}
+  rows={rows}
+  keyField="id"
+  loading={loading}
+  filterable
+  manualFilter
+  filter={filter}
+  onFilterChange={(next) => {
+    setFilter(next);
+    setPage(1);
+  }}
+  manualSort
+  sort={sort}
+  onSortChange={(next) => {
+    setSort(next);
+    setPage(1);
+  }}
+  pagination={{ page, pageSize: 20, total, onPageChange: setPage }}
+/>;
+```
+
 **Paginación en el cliente.** Con `pagination={{ mode: "client" }}` la tabla recibe todas las filas y hace el
 trabajo: filtra, ordena y **después** corta la página (el orden abarca todas las páginas). La página se acota sola
 si las filas se achican y vuelve a la 1 cuando cambia el filtro de la tabla o el tamaño de página; una búsqueda
@@ -1424,6 +1526,7 @@ const [todas, setTodas] = useState(false);
 <KapiTable
   columns={columnas}
   rows={pagina}
+  keyField="id" // con `keyField`, los ids se tipan como el campo (`number[]`) y no `(string | number)[]`
   selectable
   selectedIds={ids}
   onSelectedIdsChange={(next) => {

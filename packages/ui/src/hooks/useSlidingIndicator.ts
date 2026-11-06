@@ -1,12 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type DependencyList, type RefObject } from "react";
 import { slidingIndicatorBox } from "./slidingIndicatorLogic";
 import { computedStyleOf, docOf, winOf } from "./ownerDocument";
+import { onViewportChange } from "./rafThrottle";
 
 export type UseSlidingIndicatorOptions = {
   /** Clave del ítem activo; `null` oculta el indicador. */
   active: string | number | null;
   /** Dependencias extra que fuerzan re-medir (ítems, variante, pestañas…). */
-  deps?: DependencyList;
+  deps?: DependencyList | undefined;
   /** Devuelve el elemento activo dentro del contenedor (o `null` si no hay). */
   findActive: (container: HTMLElement) => HTMLElement | null;
 };
@@ -89,10 +90,16 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
   useEffect(() => {
     const container = containerRef.current;
     if (!container) return;
+    // El `ResizeObserver` es por instancia a propósito: mira el tamaño del propio contenedor (plegar un
+    // panel lo cambia sin resize de ventana) y su orden de entrega respecto de los observers del
+    // componente que lo usa no cambia.
     const ro = typeof ResizeObserver === "undefined" ? undefined : new ResizeObserver(measure);
     ro?.observe(container);
-    const view = winOf(container) ?? window;
-    view.addEventListener("resize", measure);
+    // Resize de ventana por el suscriptor compartido: un solo listener de `window` para todos los
+    // indicadores y un re-medido por frame. Sólo resize: el indicador vive en coordenadas de su
+    // contenedor, así que un scroll de la página no lo mueve.
+    const view = winOf(container);
+    const stopResize = onViewportChange(measure, { ...(view ? { target: view } : {}), events: "resize" });
     // Una fuente web que termina de cargar cambia el ancho de los ítems sin redimensionar el
     // contenedor (el ResizeObserver no se entera): se re-mide al quedar lista y en cada carga.
     const fonts = docOf(container)?.fonts;
@@ -104,7 +111,7 @@ export function useSlidingIndicator<C extends HTMLElement = HTMLElement>({
     return () => {
       alive = false;
       ro?.disconnect();
-      view.removeEventListener("resize", measure);
+      stopResize();
       fonts?.removeEventListener?.("loadingdone", measure);
     };
   }, [measure]);

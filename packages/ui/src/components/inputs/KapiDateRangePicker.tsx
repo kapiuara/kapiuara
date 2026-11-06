@@ -33,6 +33,7 @@ import {
   rangeDayState,
   rangePlaceholder,
   sameRange,
+  validRange,
   type KapiDateRange
 } from "./dateRangeLogic";
 import { useOwnField } from "./ownField";
@@ -216,7 +217,11 @@ export const KapiDateRangePicker = ({
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
-  const [sel, setSel] = useControllableState<KapiDateRange>(value, defaultValue ?? EMPTY_RANGE, onChange);
+  const [sel, setSel] = useControllableState<KapiDateRange>(
+    value === undefined ? undefined : validRange(value),
+    validRange(defaultValue ?? EMPTY_RANGE),
+    onChange
+  );
   const [draft, setDraft] = useState<KapiDateRange>(sel);
   const [hover, setHover] = useState<Date | null>(null);
   const [text, setText] = useState(() => formatRange(sel, pattern));
@@ -246,7 +251,11 @@ export const KapiDateRangePicker = ({
 
   // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
   // (desmontarlo no dispara blur y `onBlur` nunca llegaría). Con el foco en el campo no se toca.
-  useOutsidePress(true, [rootRef], () => {
+  // Sólo se escucha con el calendario abierto: cerrado no hay nada que cerrar ni foco que soltar (lo
+  // tipeado se confirma en el `onBlur` del campo), y cada picker cerrado sumaba trabajo a todos los
+  // `pointerdown` de la página. Sigue el estado `open` (no lo que se dibuja), así un picker que se
+  // deshabilita abierto se cierra igual con el próximo clic afuera.
+  useOutsidePress(open, [rootRef], () => {
     const active = activeHTMLElementOf(rootRef.current);
     if (active && popRef.current?.contains(active)) active.blur();
     close();
@@ -345,7 +354,12 @@ export const KapiDateRangePicker = ({
           onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
-            if (e.key === "Escape") close();
+            // Con el calendario abierto, Escape es de esta capa: no llega al panel que la contiene.
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }
             if (e.key === "ArrowDown" && !readOnly) {
               e.preventDefault();
               openFromKeyboard();
