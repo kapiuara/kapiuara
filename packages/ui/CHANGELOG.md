@@ -118,6 +118,12 @@
   armabas un grupo o un nodo empujando a su arreglo anidado (`group.options.push(…)`), arma el arreglo
   aparte: en el tipo ahora es de sólo lectura. Sin cambios en runtime, salvo que `KapiSelect` múltiple, al
   crear una opción que ya estaba elegida, avisa con una copia del valor en vez del mismo arreglo.
+- Corregido (tipos): `dist/hooks/themeDeriveLogic.d.ts` importaba un tipo de `@kapiuara/tokens`, que es sólo
+  una dependencia de desarrollo: con `skipLibCheck: false` la app fallaba con TS2307. `deriveTheme` ahora
+  devuelve ``Partial<Record<`--kapi-${string}`, string>>`` (las mismas claves, sin el tipo ajeno), y el build
+  falla si un `.d.ts` importa un paquete que no es dependencia ni peer.
+- Agregado: `@kapiuara/ui/package.json` está en `exports`, para las herramientas que leen el manifiesto
+  del paquete (antes: `ERR_PACKAGE_PATH_NOT_EXPORTED`).
 
 ### Patrones de la primera app
 
