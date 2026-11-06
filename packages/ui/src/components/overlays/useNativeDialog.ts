@@ -99,14 +99,17 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
   const onCancel = useCallback((e: SyntheticEvent<HTMLDialogElement>) => {
     // Escape: lo controla el padre (montado/desmontado). Si no es cancelable
     // (2º Escape sin interacción en Chrome) el cierre nativo lo maneja onClose.
+    // Un diálogo dibujado adentro de este propaga su `cancel` por el árbol de React: no es de este.
+    if (e.target !== e.currentTarget) return;
     if (!e.nativeEvent.cancelable) return;
     e.preventDefault();
     requestRef.current?.();
   }, []);
 
-  const onClose = useCallback(() => {
+  const onClose = useCallback((e: SyntheticEvent<HTMLDialogElement>) => {
     const el = ref.current;
     if (!el) return; // cierre propio por desmontaje
+    if (e.target !== e.currentTarget) return; // `close` de un diálogo dibujado adentro
     // `close` es asíncrono: el `close()` del cleanup de StrictMode (mount → cleanup →
     // re-mount) dispara su evento DESPUÉS de que el efecto reabrió el diálogo. Si está
     // abierto, el evento es obsoleto y no es un pedido de cierre del usuario.
