@@ -11,7 +11,9 @@
 - Corregido: un diálogo dibujado dentro de otro (`KapiConfirm` como hijo de un `KapiModal`): Escape cerraba
   los dos y se perdía el formulario de abajo. Ahora cierra sólo el de arriba.
 - Corregido: `KapiDatePicker` y `KapiDateRangePicker` dentro de un modal u offcanvas: Escape en el campo, con
-  el calendario abierto, cerraba también el contenedor. Ahora cierra sólo el calendario, como `KapiSelect`.
+  el calendario abierto, cerraba también el contenedor. Ahora cierra sólo el calendario, como `KapiSelect`:
+  ese Escape se consume y no llega a un `onKeyDown` de un ancestro (con el calendario cerrado sí llega).
+  `KapiFacetedSearch` sigue cancelando la faceta de fecha con un solo Escape.
 - Corregido: `KapiDatePicker` confirmaba un año a medio escribir (`12/05/202` → año 202). Un año de 3 dígitos
   es texto inválido y se restaura; `parseText` lo devuelve como `undefined`.
 - Corregido: «Hoy» de `KapiDatePicker` en modo fecha avisaba dos veces (con la hora actual y, al salir, a
@@ -33,6 +35,13 @@
 - Agregado: aviso de desarrollo (una vez, nunca en producción) en `KapiTable` y `KapiDataTable` cuando hay
   filas sin valor en `keyField` o con el mismo valor: sin `keyField` y con filas sin `id`, un clic
   seleccionaba todas las filas y nada lo señalaba.
+- Corregido: Node no podía cargar el paquete (`ERR_UNKNOWN_FILE_EXTENSION` por `dist/css/none.css`): fallaban
+  el SSR de Vite con el paquete externalizado, los tests de una app y cualquier script. Sin la condición
+  `kapi-css`, `#kapi-css/*` resuelve ahora a un módulo JS vacío (`dist/css/none.js`). El build lo verifica
+  (`scripts/check-node-import.mjs`). Las dos formas de CSS (`styles.css` y por componente) no cambian.
+- Corregido: los tipos no resolvían con `moduleResolution: node16`/`nodenext` (el paquete quedaba sin
+  exports, `TS2305`): los `.d.ts` publicados llevan ahora la extensión en sus especificadores relativos y ya
+  no importan CSS (`scripts/fix-dts.mjs`, que falla el build si queda alguno sin resolver).
 
 ### Patrones de la primera app
 
