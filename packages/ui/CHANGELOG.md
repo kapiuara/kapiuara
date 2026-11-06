@@ -127,6 +127,9 @@
   falla si un `.d.ts` importa un paquete que no es dependencia ni peer.
 - Agregado: `@kapiuara/ui/package.json` está en `exports`, para las herramientas que leen el manifiesto
   del paquete (antes: `ERR_PACKAGE_PATH_NOT_EXPORTED`).
+- Agregado: `kapiToast(...)` sin ningún `KapiToastContainer` montado avisa una vez por consola (antes el
+  toast no se veía y nada lo señalaba), igual que `kapiConfirm` sin `KapiDialogHost`. Un toast mostrado
+  justo antes de que monte el contenedor no avisa.
 
 ### Patrones de la primera app
 
