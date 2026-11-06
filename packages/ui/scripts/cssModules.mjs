@@ -1,6 +1,6 @@
 // CSS por componente (opt-in). Cada módulo de dist importa su propio CSS con un subpath import del
 // paquete, `#kapi-css/<ruta>.css`, que `package.json#imports` resuelve al archivo real solo bajo la
-// condición `kapi-css` y a un CSS vacío por defecto. Así una app sin la condición queda igual que
+// condición `kapi-css` y a un módulo vacío por defecto. Así una app sin la condición queda igual que
 // antes (todo en `styles.css`) y una con la condición baja solo el CSS de lo que importa.
 // Acá vive la lógica pura; `css-modules.mjs` la aplica a dist y `vite.css.config.ts` arma los CSS.
 import { posix } from "node:path";

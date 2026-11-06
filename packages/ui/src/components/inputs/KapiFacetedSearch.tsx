@@ -329,11 +329,16 @@ export function KapiFacetedSearch({
     }
   };
 
-  /* En el campo de fecha: Escape cancela y Backspace con el campo vacío suelta la faceta. */
+  /*
+   * En el campo de fecha: Escape cancela y Backspace con el campo vacío suelta la faceta. En captura:
+   * con el calendario abierto, el campo consume Escape (cierra sólo su capa) y acá un Escape cancela
+   * la faceta entera, calendario incluido.
+   */
   const onDateKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
     const empty = (e.target as HTMLInputElement).value === "";
     if (e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       reset();
       focusInput();
     } else if (e.key === "Backspace" && empty) {
@@ -382,7 +387,7 @@ export function KapiFacetedSearch({
         </KapiTag>
       )}
       {dating && pending ? (
-        <span className="kapi-facets__date" onKeyDown={onDateKeyDown}>
+        <span className="kapi-facets__date" onKeyDownCapture={onDateKeyDown}>
           {pending.kind === "dateRange" ? (
             <KapiDateRangePicker
               ref={dateRef}

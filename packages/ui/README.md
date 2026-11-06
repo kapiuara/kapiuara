@@ -172,7 +172,7 @@ import "@fontsource-variable/roboto"; // opcional: la fuente NO viene en la lib 
 ```
 
 Los componentes también importan su CSS (por eso `sideEffects: ["**/*.css"]`). En `dist/` cada módulo lo
-importa como `#kapi-css/<ruta>.css`, que por defecto resuelve a un archivo vacío: sin configurar nada, todo el
+importa como `#kapi-css/<ruta>.css`, que por defecto resuelve a un módulo vacío: sin configurar nada, todo el
 CSS sale de `styles.css` y nada más.
 
 ### CSS por componente (opcional)

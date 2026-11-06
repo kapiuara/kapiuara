@@ -155,7 +155,6 @@ describe("hidratación sin desfasajes", () => {
 
 describe("kapiThemeScript (antes de pintar)", () => {
   it("pone el tema guardado en la raíz que llega del servidor y la hidratación no avisa", async () => {
-    let seen: string | null = null;
     const { container, errors } = await hydrate(
       <KapiShell>Hola</KapiShell>,
       () => {
@@ -164,7 +163,7 @@ describe("kapiThemeScript (antes de pintar)", () => {
       },
       kapiThemeScript()
     );
-    seen = root(container).getAttribute("data-theme");
+    const seen = root(container).getAttribute("data-theme");
     expect(errors).toEqual([]);
     expect(seen).toBe("dark");
     expect(root(container).getAttribute("data-motion")).toBe("reduced");
