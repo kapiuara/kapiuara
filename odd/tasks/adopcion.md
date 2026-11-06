@@ -45,7 +45,7 @@ Block 2 (under the standing delegation; after block 1)
 - [x] T6 · S11 · inline · 0817d59 (RED 2/4 → GREEN)
 - [x] T7 · S12, S13 · inline · fae7eb1 (node import + node16/nodenext tsc verified in the scratch consumer)
 - [x] T8 · block 1 gate · `pnpm check -- --maxWorkers=2` 4071 tests, 0 lint warnings; `pnpm build` (fix-dts + check-node-import); gestion `tsc --noEmit` OK
-- [x] T9 · S14, S15, S16 · delegated (one bounded writer; context backstop) · 27a60cb + ca96008 (gate 4096 tests, build, gestion tsc, Docker visual 368 passed)
+- [x] T9 · S14, S15, S16 · delegated (one bounded writer; context backstop) · 27a60cb + ca96008 (gate 4096 tests, build, gestion tsc; Docker visual 367/368, the one diff is the props reference counter, baseline regenerated in Docker)
 - [ ] T10 · S17, S18 · · 
 - [ ] T11 · S19, S20 · ·
 - [ ] T12 · S21 · ·
