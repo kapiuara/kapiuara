@@ -75,3 +75,13 @@
     }
   }
 }
+
+/* Card como hijo directo del contenido de la cáscara: conserva su alto cuando la página desborda. Con
+   el `min-height: 0` de la base la columna flex la encogía hasta su padding y el contenido se salía
+   de la tarjeta, encima de lo que sigue. Una card que tiene que llenar el alto que queda (con una
+   tabla `fill` adentro) lleva `flex: 1`, que gana.
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-panelcard) {
+  flex-shrink: 0;
+}

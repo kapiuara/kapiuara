@@ -1,8 +1,13 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { createRef, useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
+import { KapiPortalRootProvider } from "../../hooks/portalRoot";
 import { useKapiTheme } from "../../hooks/useKapiTheme";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
+import { KapiModal } from "../overlays/KapiModal";
 import { KapiContextSlot } from "./KapiContextSlot";
 import { KapiShell } from "./KapiShell";
 
@@ -157,5 +162,82 @@ describe("KapiShell panelRight (DOM)", () => {
   it("con los dos paneles no tiene violaciones de accesibilidad", async () => {
     const { container } = renderKapi(dosPaneles);
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+/** Un modal que se abre con un clic, como en una app: el caso de un overlay sin ancla. */
+const ModalOnClick = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Abrir</button>
+      <KapiModal open={open} title="Editar" onClose={() => setOpen(false)}>
+        <p>Contenido</p>
+      </KapiModal>
+    </>
+  );
+};
+
+describe("KapiShell: raíz y overlays sin ancla (DOM)", () => {
+  const openModal = async () => {
+    await userEvent.setup().click(screen.getByRole("button", { name: "Abrir" }));
+    return screen.getByRole("dialog", { name: "Editar" });
+  };
+
+  it("la raíz conserva clase, tema, movimiento, dir del provider, style y ref", () => {
+    localStorage.setItem("kapi:theme", "dark");
+    localStorage.setItem("kapi:motion", "reduced");
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <KapiLocaleProvider dir="rtl">
+        <KapiShell rightClick={false} ref={ref} className="extra" style={{ marginTop: 3 }}>
+          Hola
+        </KapiShell>
+      </KapiLocaleProvider>
+    );
+    const root = document.querySelector<HTMLElement>(".kapi")!;
+    expect(ref.current).toBe(root);
+    expect(root).toHaveClass("kapi", "extra");
+    expect(root).not.toHaveClass("kapi--embed");
+    expect(root).toHaveAttribute("data-theme", "dark");
+    expect(root).toHaveAttribute("data-motion", "reduced");
+    expect(root).toHaveAttribute("dir", "rtl");
+    expect(root).toHaveStyle({ marginTop: "3px" });
+    expect(root.style.getPropertyValue("--kapi-font")).not.toBe("");
+  });
+
+  it("una sola cáscara: el modal se monta en ella, como siempre", async () => {
+    render(
+      <KapiShell rightClick={false}>
+        <ModalOnClick />
+      </KapiShell>
+    );
+    expect((await openModal()).parentElement).toBe(document.querySelector(".kapi"));
+  });
+
+  it("con otra raíz .kapi antes en el documento, el modal se monta en la cáscara y no en la primera", async () => {
+    // `renderKapi` deja un `.kapi` contenedor: es el primero del documento.
+    const { container } = renderKapi(
+      <KapiShell rightClick={false} data-testid="shell">
+        <ModalOnClick />
+      </KapiShell>
+    );
+    const dialog = await openModal();
+    expect(dialog.parentElement).toBe(screen.getByTestId("shell"));
+    expect(dialog.parentElement).not.toBe(container);
+  });
+
+  it("un KapiPortalRootProvider de la app sigue ganando sobre la cáscara", async () => {
+    const custom = document.body.appendChild(document.createElement("div"));
+    custom.className = "kapi";
+    render(
+      <KapiPortalRootProvider root={custom}>
+        <KapiShell rightClick={false}>
+          <ModalOnClick />
+        </KapiShell>
+      </KapiPortalRootProvider>
+    );
+    expect((await openModal()).parentElement).toBe(custom);
+    custom.remove();
   });
 });

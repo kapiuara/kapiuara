@@ -20,3 +20,11 @@
     color: var(--kapi-muted);
   }
 }
+
+/* Hijo directo del contenido de la cáscara: conserva su grosor cuando la página desborda (sin
+   contenido propio, la columna flex lo encogía a 0).
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-divider) {
+  flex-shrink: 0;
+}
