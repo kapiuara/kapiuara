@@ -99,7 +99,7 @@ export type KapiMenuItem =
        * Submenú: el ítem anuncia `aria-haspopup="menu"`, muestra un chevron y abre los ítems al costado
        * (ArrowRight, Enter, Espacio, click o hover). ArrowLeft y Escape lo cierran y vuelven al ítem.
        */
-      items?: readonly KapiMenuItem[] | undefined;
+      items?: KapiMenuItem[] | undefined;
     };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */

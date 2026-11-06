@@ -12,7 +12,7 @@ export type KapiSelectOption<T = unknown> = {
   disabled?: boolean | undefined;
   data?: T | undefined;
 };
-export type KapiSelectGroup<T = unknown> = { label: string; options: readonly KapiSelectOption<T>[] };
+export type KapiSelectGroup<T = unknown> = { label: string; options: KapiSelectOption<T>[] };
 export type KapiSelectEntry<T = unknown> = KapiSelectOption<T> | KapiSelectGroup<T>;
 
 /** Valor público del select: `string` (simple), `string[]` (múltiple) o `null` (vacío). */

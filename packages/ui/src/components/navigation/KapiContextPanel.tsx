@@ -68,7 +68,7 @@ export type KapiContextPanelSection<Id extends string = string> = {
   /** Etiqueta de sección (mayúsculas chicas). */
   label?: ReactNode;
   /** Ítems de la sección, en orden. */
-  items: readonly KapiContextPanelItem<Id>[];
+  items: KapiContextPanelItem<Id>[];
 };
 
 export type KapiContextPanelSearch = {

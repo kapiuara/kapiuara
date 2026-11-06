@@ -31,8 +31,14 @@ import {
   KapiTree,
   KapiWizard,
   type KapiButtonProps,
+  type KapiCommand,
+  type KapiCommandGroup,
+  type KapiContextPanelItem,
+  type KapiContextPanelSection,
   type KapiInputProps,
   type KapiMenuItem,
+  type KapiSelectEntry,
+  type KapiSelectGroup,
   type KapiSelectOption,
   type KapiSelectProps,
   type KapiTableColumn,
@@ -44,7 +50,10 @@ import {
 // lo tiene activado, así que `pnpm typecheck` lo verifica). Tres contratos:
 //  1. Un wrapper que desestructura props opcionales y las reenvía compila: el valor desestructurado
 //     siempre es `T | undefined`, así que el miembro opcional tiene que admitir `undefined`.
-//  2. Toda prop de colección acepta un arreglo `as const` (de sólo lectura), también las anidadas.
+//  2. Toda prop de colección acepta un arreglo `as const` (de sólo lectura). Las colecciones anidadas
+//     de un ítem (`options` de un grupo, `children`, `items` de un submenú, `commands`) NO: en el tipo
+//     del ítem siguen siendo arreglos mutables, porque de sólo lectura rompían a quien los lee con un
+//     tipo mutable (un recorrido recursivo, un aplanado); por eso acá van en una constante mutable.
 //     Los arreglos van en una constante aparte: escrito en línea en el atributo, TypeScript usa el tipo
 //     esperado y el `as const` no llega a producir un arreglo de sólo lectura (no probaría nada).
 //  3. Los callbacks siguen entregando arreglos mutables: sirven como setter de un `useState<T[]>`.
@@ -183,26 +192,23 @@ describe("wrappers que reenvían props opcionales", () => {
 
 describe("las props de colección aceptan arreglos `as const`", () => {
   it("inputs y overlays", () => {
+    const groupOptions = [{ value: "b", label: "B" }];
     const options = [
       { value: "a", label: "A" },
-      { label: "Grupo", options: [{ value: "b", label: "B" }] }
+      { label: "Grupo", options: groupOptions }
     ] as const;
     const picked = ["a"] as const;
     const segments = [
       { id: "list", label: "Lista" },
       { id: "grid", label: "Grilla" }
     ] as const;
-    const menu = [
-      { label: "Abrir" },
-      { sep: true },
-      { label: "Más", items: [{ label: "Copiar" }, { label: "Mover" }] }
-    ] as const;
+    const submenu = [{ label: "Copiar" }, { label: "Mover" }];
+    const menu = [{ label: "Abrir" }, { sep: true }, { label: "Más", items: submenu }] as const;
     const tags = ["uno", "dos"] as const;
     const sizes = [10, 20, 50] as const;
     const checked = ["list"] as const;
-    const groups = [
-      { id: "g", label: "Acciones", commands: [{ id: "c", label: "Crear", keywords: ["nuevo"], onSelect }] }
-    ] as const;
+    const commands = [{ id: "c", label: "Crear", keywords: ["nuevo"], onSelect }];
+    const groups = [{ id: "g", label: "Acciones", commands }] as const;
 
     const els = [
       <KapiSelect key="1" options={options} />,
@@ -226,12 +232,14 @@ describe("las props de colección aceptan arreglos `as const`", () => {
     ] as const;
     const rail = [{ id: "home", label: "Inicio", icon: null }, { separator: true }] as const;
     const crumbs = [{ label: "Inicio" }, { label: "Alumnos" }] as const;
-    const nodes = [{ id: "a", label: "A", children: [{ id: "b", label: "B" }] }] as const;
+    const children = [{ id: "b", label: "B" }];
+    const nodes = [{ id: "a", label: "A", children }] as const;
     const steps = [
       { id: "uno", label: "Uno" },
       { id: "dos", label: "Dos" }
     ] as const;
-    const sections = [{ id: "s", items: [{ id: "x", label: "X" }] }] as const;
+    const sectionItems = [{ id: "x", label: "X" }];
+    const sections = [{ id: "s", items: sectionItems }] as const;
     const accordion = [{ id: "a", title: "A", content: null }] as const;
     const wizard = [{ title: "Paso", content: null }] as const;
     const menu = [{ label: "Salir" }] as const;
@@ -284,9 +292,10 @@ describe("las props de colección aceptan arreglos `as const`", () => {
     const descriptions = [{ label: "Nombre", value: "Ana" }] as const;
     const timeline = [{ text: "Creado" }] as const;
     const actions = [{ label: "Nuevo" }] as const;
+    const moreActions = [{ id: "borrar", label: "Borrar", onAction: noop }];
     const toolbar = [
       { id: "exportar", label: "Exportar", onAction: noop },
-      { id: "mas", label: "Más", items: [{ id: "borrar", label: "Borrar", onAction: noop }] }
+      { id: "mas", label: "Más", items: moreActions }
     ] as const;
 
     const els = [
@@ -405,6 +414,31 @@ describe("los callbacks entregan arreglos mutables", () => {
       />
     ];
     expect(els).toHaveLength(5);
+  });
+});
+
+describe("las colecciones anidadas de un ítem se leen como arreglos mutables", () => {
+  it("recorrer, aplanar y ordenar datos tipados con los tipos de ítem sigue compilando", () => {
+    const countNodes = (nodes: KapiTreeNode[]): number =>
+      nodes.reduce((total, node) => total + 1 + countNodes(node.children ?? []), 0);
+    const sortChildren = (node: KapiTreeNode) => node.children?.sort((a, b) => a.id.localeCompare(b.id));
+    const flatten = (entries: KapiSelectEntry[]): KapiSelectOption[] => {
+      const out: KapiSelectOption[] = [];
+      for (const entry of entries) {
+        if ("options" in entry) {
+          const options: KapiSelectOption[] = (entry as KapiSelectGroup).options;
+          out.push(...options);
+        } else out.push(entry);
+      }
+      return out;
+    };
+    const submenu = (item: KapiMenuItem): KapiMenuItem[] => ("items" in item && item.items ? item.items : []);
+    const commandsOf = (group: KapiCommandGroup): KapiCommand[] => group.commands;
+    const keywordsOf = (command: KapiCommand): string[] => command.keywords ?? [];
+    const sectionItems = (section: KapiContextPanelSection): KapiContextPanelItem[] => section.items;
+    expect([countNodes, sortChildren, flatten, submenu, commandsOf, keywordsOf, sectionItems]).toHaveLength(
+      7
+    );
   });
 });
 
