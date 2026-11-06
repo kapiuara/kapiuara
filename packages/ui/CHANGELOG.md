@@ -130,6 +130,10 @@
 - Agregado: `kapiToast(...)` sin ningún `KapiToastContainer` montado avisa una vez por consola (antes el
   toast no se veía y nada lo señalaba), igual que `kapiConfirm` sin `KapiDialogHost`. Un toast mostrado
   justo antes de que monte el contenedor no avisa.
+- Agregado: un overlay (menú, diálogo, toast, popover) en una página sin ninguna raíz `.kapi` avisa una vez
+  por consola: antes se montaba en `<body>` sin los tokens del tema y se veía sin estilos sin que nada lo
+  señalara. Un overlay abierto en el primer render, que resuelve antes de que la raíz esté en el documento,
+  no avisa.
 
 ### Patrones de la primera app
 
