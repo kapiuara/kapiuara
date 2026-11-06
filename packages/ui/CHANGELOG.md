@@ -69,6 +69,38 @@
   `KapiScrollArea`, `KapiChatThread` y cualquier hijo con `flex: 1; min-height: 0` (las reglas nuevas tienen
   especificidad cero, así que un `flex` de la app gana). Una `KapiCard` que dependía de encogerse sin
   `flex: 1` para que scrollee algo adentro necesita ahora ese `flex: 1`.
+- Cambiado: el menú de `KapiSelect` se virtualiza solo cuando tiene más de 200 opciones a la vista (antes
+  hacía falta `virtual`). Medido en jsdom con 10.000 opciones: abrir baja de ~650 ms y 20.000 nodos a ~10 ms
+  y 32, cada flecha de ~150 ms a ~2 ms y cada tecla de búsqueda de ~300 ms a ~15 ms. Teclado, typeahead,
+  `aria-activedescendant`, la opción elegida a la vista al abrir, grupos, `allOption`, «Crear …» y la carga
+  async no cambian; las opciones montadas llevan `aria-setsize`/`aria-posinset`. Hasta 200 opciones el menú
+  es el de antes, y una búsqueda que deja 200 o menos vuelve a la lista completa. `virtual={false}` lo apaga
+  y `virtual` lo fuerza. No se activa solo con `renderOption` (alto de fila desconocido) ni cuando el menú
+  toma el ancho de sus opciones (`variant="chip"`, dentro de un `KapiInputGroup`): ahí sigue haciendo falta
+  `virtual`. Ojo en tests con jsdom: un Select de más de 200 opciones monta sólo las primeras ~15; para buscar
+  una lejana por su texto, filtra o navega con el teclado, o pasa `virtual={false}`.
+- Corregido: `KapiSelect` buscaba cada opción en la lista de elegidas (`includes`/`find`), un costo de
+  opciones × elegidas en cada render. El estado elegido sale ahora de un conjunto armado una vez por valor,
+  también al abrir, en el typeahead y en Shift + click.
+- Corregido: en el menú sin virtualizar de `KapiSelect`, cada flecha, cada movimiento del puntero y cada
+  elección volvían a dibujar todas las opciones (y a llamar a `renderOption` por cada una). Ahora sólo se
+  redibujan las filas cuyo estado cambió; el DOM y el contrato de `renderOption(opt, ctx)` no cambian. Un
+  `renderOption` u `options` nuevos (otra identidad) siguen redibujando todo. Medido en jsdom con el menú
+  completo (`virtual={false}`) de 10.000 opciones: cada flecha baja de ~150 ms a ~45 ms, y con `multiple` y
+  5.000 elegidas (sin contar sus chips) de ~390 ms a ~50 ms. Dibujar miles de chips en el control sigue
+  costando lo mismo.
+- Corregido: cada `KapiTabs`, `KapiSegmented`, `KapiRail`, `KapiScrollArea` y lista de panel registraba sus
+  propios listeners de `window` (200 `KapiTabs`: 200 de scroll y 400 de resize, los del indicador sin
+  throttle). `onViewportChange` comparte ahora un solo juego de listeners y un solo frame por ventana entre
+  todos sus suscriptores (overlays incluidos): 200 `KapiTabs` son 1 de scroll y 1 de resize. El indicador
+  deslizante re-mide una vez por frame y ya no escucha scroll. Cada instancia conserva su `ResizeObserver`
+  (mira su propio tamaño). `onViewportChange` suma la opción `events: "resize"`.
+- Corregido: `KapiDatePicker` y `KapiDateRangePicker` cerrados seguían suscriptos al clic afuera: con 200 en
+  pantalla, cada `pointerdown` de la página costaba ~0,45 ms (ahora ~0,007 ms). Sólo escuchan con el
+  calendario abierto; lo tipeado se sigue confirmando al salir del campo.
+- Corregido: el contexto del modo mini de `KapiContextPanel` y el handle de panel de `KapiOffcanvasStack`
+  (`useKapiOffcanvasPanel`) eran un objeto nuevo en cada render y volvían a dibujar a todos sus lectores.
+  Ahora son estables: el handle sólo cambia si cambia el nivel del panel.
 
 ### Patrones de la primera app
 

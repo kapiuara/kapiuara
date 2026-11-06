@@ -1,4 +1,13 @@
-import { useLayoutEffect, useMemo, useRef, type CSSProperties, type ReactNode, type Ref } from "react";
+import {
+  memo,
+  useCallback,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  type CSSProperties,
+  type ReactNode,
+  type Ref
+} from "react";
 import { createPortal } from "react-dom";
 import { Check } from "lucide-react";
 import {
@@ -52,6 +61,78 @@ export type KapiSelectMenuProps<T> = {
   onChoose: (option: KapiSelectOption<T>, shift: boolean) => void;
 };
 
+type SelectOptionRowProps<T> = {
+  option: KapiSelectOption<T>;
+  /** Índice en la lista navegable (el de `aria-activedescendant`). */
+  index: number;
+  id: string;
+  selected: boolean;
+  active: boolean;
+  /** Fila "Crear …": no pasa por `renderOption`. */
+  create: boolean;
+  /** Fila del menú virtual (`data-vindex`); sólo con ella van `aria-setsize`/`aria-posinset`. */
+  vindex: number | undefined;
+  /** Total de opciones navegables, para `aria-setsize` (sólo en el menú virtual). */
+  setSize: number | undefined;
+  renderOption: ((opt: KapiSelectOption<T>, context: KapiSelectRenderContext) => ReactNode) | undefined;
+  query: string;
+  onHover: (index: number) => void;
+  onChoose: (option: KapiSelectOption<T>, shift: boolean) => void;
+};
+
+const SelectOptionRowInner = <T,>({
+  option,
+  index,
+  id,
+  selected,
+  active,
+  create,
+  vindex,
+  setSize,
+  renderOption,
+  query,
+  onHover,
+  onChoose
+}: SelectOptionRowProps<T>) => (
+  <li
+    id={id}
+    role="option"
+    aria-selected={selected}
+    aria-disabled={option.disabled || undefined}
+    data-kapisel-index={index}
+    data-vindex={vindex}
+    aria-setsize={vindex === undefined ? undefined : setSize}
+    aria-posinset={vindex === undefined ? undefined : index + 1}
+    className={[
+      "kapisel__opt",
+      active && "kapisel__opt--active",
+      selected && "kapisel__opt--selected",
+      create && "kapisel__opt--create",
+      option.disabled && "kapisel__opt--disabled"
+    ]
+      .filter(Boolean)
+      .join(" ")}
+    onMouseMove={() => {
+      if (!option.disabled && !active) onHover(index);
+    }}
+    onClick={(event) => onChoose(option, event.shiftKey)}
+  >
+    <span className="kapisel__opt-body">
+      {renderOption && !create
+        ? renderOption(option, { selected, active, disabled: option.disabled === true, query })
+        : option.label}
+    </span>
+    {selected && <Check className="kapisel__check" size={15} strokeWidth={2.4} aria-hidden="true" />}
+  </li>
+);
+
+/**
+ * Una opción del menú. Memoizada: mover la activa (flecha, puntero) o elegir vuelve a dibujar sólo las
+ * filas cuyo estado cambió, no la lista entera. Por eso sus props son valores (no la lista de elegidas
+ * ni el índice activo) y los handlers llegan estables desde el menú.
+ */
+const SelectOptionRow = memo(SelectOptionRowInner) as typeof SelectOptionRowInner;
+
 /** Listbox portaleado de `KapiSelect`: grupos, fila de crear y mensaje de estado. Solo dibuja. */
 export const KapiSelectMenu = <T,>({
   root,
@@ -100,48 +181,42 @@ export const KapiSelectMenu = <T,>({
     if (activeRow !== undefined) scrollToIndex(activeRow);
   }, [activeRow, scrollToIndex]);
 
+  // Elegidas como conjunto, armado una vez por valor: un `includes` por opción era opciones × elegidas.
+  const selectedValues = useMemo(() => new Set(values), [values]);
+  // `onHover` / `onChoose` cambian en cada render del select: las filas reciben envoltorios estables
+  // (leen el último al momento del evento), así el `memo` de cada fila no se rompe.
+  const handlers = useRef({ onHover, onChoose });
+  useLayoutEffect(() => {
+    handlers.current = { onHover, onChoose };
+  });
+  const hover = useCallback((index: number) => handlers.current.onHover(index), []);
+  const choose = useCallback(
+    (option: KapiSelectOption<T>, shift: boolean) => handlers.current.onChoose(option, shift),
+    []
+  );
+
   /** Total de opciones navegables (con "Crear …"): `aria-setsize` del menú virtual. */
   const setSize = createIndex + 1;
   const renderItem = ({ option, index }: IndexedOption<T>, vindex?: number) => {
-    const isSelected = values.includes(option.value);
-    const isActive = index === active;
+    const create = option === createRow;
+    // `query` sólo importa a `renderOption`: sin él no se pasa, y tipear no redibuja las filas que quedan.
+    const custom = renderOption && !create ? renderOption : undefined;
     return (
-      <li
+      <SelectOptionRow<T>
         key={`${option.value}-${index}`}
+        option={option}
+        index={index}
         id={optionId(index)}
-        role="option"
-        aria-selected={isSelected}
-        aria-disabled={option.disabled || undefined}
-        data-kapisel-index={index}
-        data-vindex={vindex}
-        aria-setsize={vindex === undefined ? undefined : setSize}
-        aria-posinset={vindex === undefined ? undefined : index + 1}
-        className={[
-          "kapisel__opt",
-          isActive && "kapisel__opt--active",
-          isSelected && "kapisel__opt--selected",
-          option === createRow && "kapisel__opt--create",
-          option.disabled && "kapisel__opt--disabled"
-        ]
-          .filter(Boolean)
-          .join(" ")}
-        onMouseMove={() => {
-          if (!option.disabled && !isActive) onHover(index);
-        }}
-        onClick={(event) => onChoose(option, event.shiftKey)}
-      >
-        <span className="kapisel__opt-body">
-          {renderOption && option !== createRow
-            ? renderOption(option, {
-                selected: isSelected,
-                active: isActive,
-                disabled: option.disabled === true,
-                query
-              })
-            : option.label}
-        </span>
-        {isSelected && <Check className="kapisel__check" size={15} strokeWidth={2.4} aria-hidden="true" />}
-      </li>
+        selected={selectedValues.has(option.value)}
+        active={index === active}
+        create={create}
+        vindex={vindex}
+        setSize={vindex === undefined ? undefined : setSize}
+        renderOption={custom}
+        query={custom ? query : ""}
+        onHover={hover}
+        onChoose={choose}
+      />
     );
   };
 

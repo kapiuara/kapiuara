@@ -419,15 +419,33 @@ lo medido), sumas prefijas, búsqueda binaria de la primera fila y "llevar a la 
 | ------------ | ------------------------------------------------- | ---------------------------------------------------------------------------------------- |
 | `KapiTable`  | `virtual` (alto fijo `rowHeight`, 46 px)          | igual que antes: filas de alto fijo, sin expandibles ni tarjetas                         |
 | `KapiTable`  | `virtual rowHeight="auto"` (`estimatedRowHeight`) | cada fila se mide: contenido de varias líneas y filas expandibles (`renderSubComponent`) |
-| `KapiSelect` | `virtual`                                         | el menú dibuja solo las opciones visibles; cada una lleva `aria-setsize`/`aria-posinset` |
+| `KapiSelect` | solo con más de 200 opciones, o `virtual`         | el menú dibuja solo las opciones visibles; cada una lleva `aria-setsize`/`aria-posinset` |
 | `KapiTree`   | `virtual` (+ `maxHeight`, 400 px)                 | lista plana de `treeitem` con `aria-level`/`aria-setsize`/`aria-posinset`, scroll propio |
 
 Teclado, typeahead, selección (también con Shift), grupos del Select y carga async no cambian: navegar a una
 opción o nodo que no está dibujado lo trae a la vista antes de nombrarlo (`aria-activedescendant`) o enfocarlo.
-`virtual` es opcional y no se activa solo: sin la prop el DOM es el de siempre (todas las opciones existen,
-lo que importa a tests que las buscan y a la búsqueda del navegador). Medido en jsdom: abrir un Select de
-5.000 opciones pasa de ~400–1.300 ms y 5.000 nodos a ~15–100 ms y 15; montar un Tree con 10.000 nodos abiertos,
-de ~1.200 ms a ~16 ms y 23 nodos.
+En `KapiTable` y `KapiTree`, `virtual` es opcional y no se activa solo: sin la prop el DOM es el de siempre
+(todas las filas existen, lo que importa a tests que las buscan y a la búsqueda del navegador). Medido en jsdom:
+abrir un Select de 5.000 opciones pasa de ~400–1.300 ms y 5.000 nodos a ~15–100 ms y 15; montar un Tree con
+10.000 nodos abiertos, de ~1.200 ms a ~16 ms y 23 nodos.
+
+**`KapiSelect` se virtualiza solo.** Sin la prop `virtual`, el menú pasa a virtual cuando tiene **más de 200
+opciones a la vista** (contando la fila "Crear …"): con 10.000 opciones, abrir
+baja de ~650 ms y 20.000 nodos a ~10 ms y 32, y cada flecha de ~150 ms a ~2 ms. Hasta 200 opciones el menú es
+exactamente el de antes (todas montadas, sin `aria-setsize`); la cuenta es de lo que se muestra, así que una
+búsqueda que deja 200 o menos vuelve a la lista completa y borrarla la virtualiza de nuevo.
+
+- `virtual={false}` lo apaga: todas las opciones en el DOM con cualquier cantidad (un test que busca una opción
+  lejana por su texto, la búsqueda del navegador sobre el menú abierto).
+- `virtual` lo fuerza con cualquier cantidad, como antes.
+- No se activa solo donde el menú virtual no equivale a la lista completa, y ahí hay que pedirlo con `virtual`:
+  con **`renderOption`** (el alto de las filas no se conoce de antemano; el motor las mide, pero hasta medirlas
+  el alto total es una estimación y la barra de scroll se corre al arrastrarla) y cuando **el menú toma el ancho
+  de sus opciones** (`variant="chip"` o dentro de un `KapiInputGroup`: con solo una ventana montada, el ancho
+  cambiaría al scrollear).
+
+En un test con jsdom, un Select de más de 200 opciones monta solo las primeras ~15: para llegar a otra, navega
+con el teclado o filtra como haría el usuario, o pasa `virtual={false}` en ese test.
 
 ### Lo que hace la app
 

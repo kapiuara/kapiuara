@@ -10,6 +10,8 @@ import {
   nextActiveIndex,
   normalizeText,
   normalizeValue,
+  resolveVirtualMenu,
+  SELECT_AUTO_VIRTUAL_THRESHOLD,
   selectedOptions,
   toggleValue,
   type KapiSelectEntry
@@ -139,6 +141,24 @@ describe("selectedOptions / displayLabel", () => {
     expect(selectedOptions(ENTRIES, null)).toEqual([]);
     expect(selectedOptions(ENTRIES, undefined)).toEqual([]);
   });
+  it("con valores repetidos en las opciones gana la primera (como `find`)", () => {
+    const first = { value: "x", label: "Primera" };
+    expect(selectedOptions([first, { value: "x", label: "Segunda" }], ["x"])).toEqual([first]);
+  });
+  it("no recorre las opciones por cada valor: una sola pasada para armar el índice", () => {
+    let reads = 0;
+    const options = Array.from({ length: 500 }, (_, i) => ({
+      get value() {
+        reads += 1;
+        return `o${i}`;
+      },
+      label: `Opción ${i}`
+    }));
+    const value = options.slice(250).map((_, i) => `o${250 + i}`);
+    expect(selectedOptions(options, value)).toHaveLength(250);
+    // Antes: un `find` por valor (≈ 250 × 375 lecturas). Ahora: una lectura por opción.
+    expect(reads).toBeLessThanOrEqual(options.length * 2);
+  });
   it("displayLabel usa el placeholder si no hay selección", () => {
     expect(displayLabel([], "Seleccionar…")).toBe("Seleccionar…");
     expect(displayLabel([{ label: "A" }, { label: "B" }], "x")).toBe("A, B");
@@ -157,6 +177,40 @@ describe("initialActiveIndex", () => {
     expect(initialActiveIndex(flat, ["inf"], "first")).toBe(0);
     expect(initialActiveIndex(flat, [], "last")).toBe(4);
     expect(initialActiveIndex([], [])).toBe(-1);
+  });
+});
+
+describe("initialActiveIndex con muchas seleccionadas", () => {
+  it("no busca cada opción en la lista de valores: arma el conjunto una vez", () => {
+    const options = Array.from({ length: 400 }, (_, i) => ({ value: `o${i}`, label: `Opción ${i}` }));
+    const selected = ["o399", "o398"];
+    let scans = 0;
+    const counted = new Proxy(selected, {
+      get: (target, key, receiver) => {
+        if (key === "includes" || key === "indexOf") scans += 1;
+        return Reflect.get(target, key, receiver) as unknown;
+      }
+    });
+    expect(initialActiveIndex(options, counted)).toBe(398);
+    expect(scans).toBe(0);
+  });
+});
+
+describe("resolveVirtualMenu", () => {
+  const big = SELECT_AUTO_VIRTUAL_THRESHOLD + 1;
+  it("sin la prop, virtualiza sólo por encima del umbral", () => {
+    expect(resolveVirtualMenu({ virtual: undefined, count: big })).toBe(true);
+    expect(resolveVirtualMenu({ virtual: undefined, count: SELECT_AUTO_VIRTUAL_THRESHOLD })).toBe(false);
+    expect(resolveVirtualMenu({ virtual: undefined, count: 0 })).toBe(false);
+  });
+  it("la prop explícita gana siempre", () => {
+    expect(resolveVirtualMenu({ virtual: true, count: 3 })).toBe(true);
+    expect(resolveVirtualMenu({ virtual: false, count: 50_000 })).toBe(false);
+    expect(resolveVirtualMenu({ virtual: true, count: 3, contentSized: true, customRows: true })).toBe(true);
+  });
+  it("no se activa solo si el menú toma el ancho de sus opciones o las filas son de `renderOption`", () => {
+    expect(resolveVirtualMenu({ virtual: undefined, count: big, contentSized: true })).toBe(false);
+    expect(resolveVirtualMenu({ virtual: undefined, count: big, customRows: true })).toBe(false);
   });
 });
 
