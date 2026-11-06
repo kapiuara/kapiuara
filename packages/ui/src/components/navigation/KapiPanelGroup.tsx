@@ -20,7 +20,7 @@ export type KapiPanelGroupItem<Id extends string = string> = {
   id: Id;
   label: ReactNode;
   /** Contador al final del subítem (total neutro; el 0 se muestra). */
-  count?: number;
+  count?: number | undefined;
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
@@ -30,13 +30,13 @@ export type KapiPanelGroupItem<Id extends string = string> = {
   /** Ícono (lucide-react) a la izquierda de la etiqueta. */
   icon?: ReactNode;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Si se pasa, se dibuja un enlace real `<a>` en vez de un botón. */
-  href?: string;
+  href?: string | undefined;
   /** Destino en otro sistema: agrega el ícono ↗ (sólo con `href`). */
-  external?: boolean;
+  external?: boolean | undefined;
   /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
-  newTab?: boolean;
+  newTab?: boolean | undefined;
 };
 
 /**
@@ -47,7 +47,7 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTML
   /** Etiqueta de la cabecera del grupo. */
   label: ReactNode;
   /** Contador de la cabecera (p. ej. 92; total neutro, el 0 se muestra). */
-  count?: number;
+  count?: number | undefined;
   /** Aviso de atención en la cabecera (convive con `count`): contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */
   badge?: KapiNavBadgeValue | undefined;
   /** Color del aviso, como `KapiBadge` (`danger` para vencidos…). @default "primary" */
@@ -57,19 +57,19 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTML
   /** Ícono opcional de la cabecera. */
   icon?: ReactNode;
   /** Subítems que se muestran al abrir el grupo. */
-  items: KapiPanelGroupItem<Id>[];
+  items: readonly KapiPanelGroupItem<Id>[];
   /** Id del subítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. */
-  activeId?: Id;
+  activeId?: Id | undefined;
   /** Se llama con el `id` del subítem clickeado (no aplica a los enlaces con `href`). */
-  onSelect?: (id: Id) => void;
+  onSelect?: ((id: Id) => void) | undefined;
   /** Controlado. */
-  open?: boolean;
+  open?: boolean | undefined;
   /** Inicial cuando no es controlado. Por defecto `false`. */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
   /** Se llama con el estado nuevo al abrir o cerrar el grupo. */
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: ((open: boolean) => void) | undefined;
   /** Nombre accesible de la región de subítems; sin él la nombra la cabecera. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
 };

@@ -265,7 +265,7 @@ const addDays = (d: Date, days: number): Date => new Date(d.getFullYear(), d.get
  */
 export const moveCalendarFocus = (
   from: Date,
-  e: { key: string; shiftKey?: boolean },
+  e: { key: string; shiftKey?: boolean | undefined },
   weekStartsOn: KapiWeekday = DEFAULT_WEEK_START
 ): Date | undefined => {
   switch (e.key) {

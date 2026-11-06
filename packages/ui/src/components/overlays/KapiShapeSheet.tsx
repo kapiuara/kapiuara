@@ -16,11 +16,11 @@ export type KapiShapeSheetProps = KapiRootProps<HTMLDivElement> & {
   /** Contenido del panel. */
   children: ReactNode;
   /** Ancho del panel abierto (px). */
-  width?: number;
+  width?: number | undefined;
   /** Alto del panel abierto (px). */
-  height?: number;
+  height?: number | undefined;
   /** aria-label del FAB. Gana sobre `labels.open` ("Abrir"). */
-  label?: string;
+  label?: string | undefined;
   /** Textos fijos (botón cerrar). */
   labels?: KapiLabelsOverride<KapiShapeSheetLabels> | undefined;
   /** Panel abierto. Controlado (mismos nombres que `KapiFab`). */

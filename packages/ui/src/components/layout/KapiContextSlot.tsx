@@ -46,13 +46,13 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
   /** Contenido del panel (usa KapiPanelItem, KapiPanelSection…). */
   children?: ReactNode;
   /** Estado controlado. Si se omite, el slot maneja su propio estado. */
-  open?: boolean;
+  open?: boolean | undefined;
   /** Estado inicial no controlado. Por defecto: abierto en desktop, cerrado en móvil. */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
   /** Se llama con el estado nuevo al plegar o desplegar. */
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: ((open: boolean) => void) | undefined;
   /** Lado del contenido donde se ubica el panel. Por defecto "left". */
-  side?: "left" | "right";
+  side?: "left" | "right" | undefined;
   /**
    * Qué queda al plegar en desktop: `hidden` (default) deja el botón de reabrir; `mini` deja una tira de íconos
    * (los `KapiPanelItem`, ítems de `KapiContextSections` y cabeceras de `KapiPanelGroup`) con tooltip y avisos;
@@ -87,7 +87,7 @@ export type KapiContextSlotProps = KapiRootProps<HTMLDivElement> & {
    */
   maxWidth?: number | undefined;
   /** Nombre accesible del `<aside>` del panel; gana sobre `labels.region`. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Textos de plegar/desplegar. */
   labels?: KapiLabelsOverride<KapiContextSlotLabels> | undefined;
 };

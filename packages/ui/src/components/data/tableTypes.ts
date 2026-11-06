@@ -25,41 +25,41 @@ type KapiTableColumnBase<T> = {
   /** Encabezado de la columna. */
   label: ReactNode;
   /** Ancho en px. En columnas `sticky` fija el ancho y el offset de las vecinas fijas. */
-  width?: number;
+  width?: number | undefined;
   /**
    * Clava la columna a un borde: `true` o `"left"` a la izquierda (después de la columna de checkboxes,
    * si hay), `"right"` a la derecha (antes de la columna de acciones, que siempre va última). Con fijado
    * (`columnPinning` o `pinnedColumns`) es el valor inicial y las fijadas se juntan contra su borde.
    */
-  sticky?: KapiTableSticky;
+  sticky?: KapiTableSticky | undefined;
   /** Absorbe el ancho sobrante (permite wrap). Pensada para UNA columna. */
-  flex?: boolean;
+  flex?: boolean | undefined;
   /**
    * Alineación del contenido de la celda y del encabezado. `start`/`end` siguen la dirección del texto
    * (en RTL, `end` es la izquierda); `left`/`right` son alias de `start`/`end`: una columna de números
    * alineada a la derecha en LTR queda alineada al fin en RTL.
    */
-  align?: "start" | "center" | "end" | "left" | "right";
+  align?: "start" | "center" | "end" | "left" | "right" | undefined;
   /** Muestra el botón copiar al hacer hover sobre la celda. */
-  copyable?: boolean;
+  copyable?: boolean | undefined;
   /** Valor a copiar (default: `row[key]`). */
-  copyValue?: (row: T) => KapiTableCellValue;
+  copyValue?: ((row: T) => KapiTableCellValue) | undefined;
   /** Click en el header ordena asc/desc/ninguno. */
-  sortable?: boolean;
+  sortable?: boolean | undefined;
   /** Valor por el que se ordena (default: `row[key]`). */
-  sortValue?: (row: T) => KapiTableSortValue;
+  sortValue?: ((row: T) => KapiTableSortValue) | undefined;
   /** Se puede ocultar desde el menú "Columnas". Default `true`; con `false` nunca se oculta. */
-  hideable?: boolean;
+  hideable?: boolean | undefined;
   /** Se puede redimensionar arrastrando el borde. Default: el valor de `resizableColumns`. */
-  resizable?: boolean;
+  resizable?: boolean | undefined;
   /** Ancho mínimo (px) al redimensionar. Default 60. */
-  minWidth?: number;
+  minWidth?: number | undefined;
   /** Entra en el filtro de la tabla (en "Todas" y en el selector de columna). Default `true`. */
-  filterable?: boolean;
+  filterable?: boolean | undefined;
   /** Texto con el que compara el filtro, p. ej. para celdas que muestran un badge (default: `row[key]`). */
-  filterValue?: (row: T) => KapiTableCellValue;
+  filterValue?: ((row: T) => KapiTableCellValue) | undefined;
   /** Valor exportado al CSV (default: `copyValue` o `row[key]`). */
-  csvValue?: (row: T) => KapiTableCellValue;
+  csvValue?: ((row: T) => KapiTableCellValue) | undefined;
 };
 
 /**
@@ -135,9 +135,9 @@ export type KapiTableActionItem<T, K extends KapiTableKeyField<T> = KapiTableKey
        * Lo marca como acción destructiva.
        * @deprecated Usar `tone="danger"` (mismo dibujo).
        */
-      danger?: boolean;
+      danger?: boolean | undefined;
       /** Lo deshabilita. */
-      disabled?: boolean;
+      disabled?: boolean | undefined;
       /** Qué hace al elegirlo. */
       onAction: KapiTableActionHandler<T, K>;
     };
@@ -151,18 +151,18 @@ export type KapiTableAction<T, K extends KapiTableKeyField<T> = KapiTableKeyFiel
   /** Ícono antes del texto (se reemplaza por un spinner mientras corre). */
   icon?: ReactNode;
   /** Lo deshabilita; como función se decide con el contexto (por ejemplo, sin selección). */
-  disabled?: boolean | ((context: KapiTableContext<T, K>) => boolean);
+  disabled?: boolean | ((context: KapiTableContext<T, K>) => boolean) | undefined;
 } & (
-  | { onAction: KapiTableActionHandler<T, K>; items?: never }
-  | { items: KapiTableActionItem<T, K>[]; onAction?: never }
+  | { onAction: KapiTableActionHandler<T, K>; items?: never | undefined }
+  | { items: readonly KapiTableActionItem<T, K>[]; onAction?: never | undefined }
 );
 
 /** Opciones de "Exportar CSV". */
 export type KapiTableCsvOptions<T = never> = {
   /** Nombre del archivo (se agrega `.csv` si falta). Default `"tabla.csv"`. */
-  fileName?: string;
+  fileName?: string | undefined;
   /** Separador de campos. Default `","`. */
-  separator?: string;
+  separator?: string | undefined;
   /**
    * Filas a exportar en vez de las que muestra la tabla (p. ej. el conjunto completo cuando la tabla
    * recibe solo una página). Se exportan tal cual, en ese orden; una función se llama al exportar.
@@ -245,8 +245,8 @@ export type KapiTablePagination = {
   total: number;
   onPageChange: (page: number) => void;
   /** Con `onPageSizeChange`, muestra el selector de filas por página. */
-  pageSizeOptions?: number[];
-  onPageSizeChange?: (size: number) => void;
+  pageSizeOptions?: readonly number[] | undefined;
+  onPageSizeChange?: ((size: number) => void) | undefined;
   /**
    * Muestra los botones de primera y última página junto a anterior y siguiente.
    * @default true
@@ -276,7 +276,7 @@ export type KapiTableClientPagination = {
   /** Se llama con el tamaño elegido en el selector. */
   onPageSizeChange?: ((pageSize: number) => void) | undefined;
   /** Opciones del selector de filas por página; sin ellas no se muestra. */
-  pageSizeOptions?: number[] | undefined;
+  pageSizeOptions?: readonly number[] | undefined;
   /**
    * Muestra los botones de primera y última página junto a anterior y siguiente.
    * @default true
@@ -319,16 +319,16 @@ export type KapiTableProps<
   /** Filas a mostrar. */
   rows: ReadonlyArray<T>;
   /** Propiedad con el id único de la fila. Default `"id"`. */
-  keyField?: K;
+  keyField?: K | undefined;
   /** Alto máximo del área con scroll. Se ignora con `fill`. */
   maxHeight?: CSSProperties["maxHeight"];
   /**
    * Ocupa el 100% del alto del padre (que debe tener alto definido): el área de filas se estira y
    * scrollea internamente, y el footer queda fijo abajo. Con `fill`, `maxHeight` se ignora.
    */
-  fill?: boolean;
+  fill?: boolean | undefined;
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
-  bulkActionsPlacement?: "top" | "bottom";
+  bulkActionsPlacement?: "top" | "bottom" | undefined;
   /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
   labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
   /**
@@ -340,39 +340,39 @@ export type KapiTableProps<
    * Botones propios de la barra, antes de Recargar, CSV y columnas: async (spinner mientras corre) o
    * desplegables con `items` (separadores y títulos incluidos). Reciben el contexto visible.
    */
-  toolbarActions?: KapiTableAction<T, K>[] | undefined;
+  toolbarActions?: readonly KapiTableAction<T, K>[] | undefined;
   /**
    * Muestra "Recargar" en la barra y en el menú contextual de la tabla. Recibe el contexto visible y una
    * señal; mientras la promesa no termina, el botón queda ocupado.
    */
   onRefresh?: KapiTableActionHandler<T, K> | undefined;
   /** Columna de acciones: contenido custom por fila (botones). */
-  actions?: (row: T) => ReactNode;
+  actions?: ((row: T) => ReactNode) | undefined;
   /** Agrega el botón ⋯ en la columna de acciones, con estos ítems. */
-  rowMenu?: (row: T) => KapiMenuItem[];
+  rowMenu?: ((row: T) => readonly KapiMenuItem[]) | undefined;
   /** Menú contextual de la tabla (doble click derecho). */
-  contextMenu?: KapiMenuItem[];
+  contextMenu?: readonly KapiMenuItem[] | undefined;
   /** Se llama tras copiar una celda. */
-  onCopy?: (value: unknown) => void;
+  onCopy?: ((value: unknown) => void) | undefined;
   /** Columna de checkboxes. */
-  selectable?: boolean;
+  selectable?: boolean | undefined;
   /** Con `selectable`: click en cualquier parte de la fila alterna la selección. */
-  rowSelect?: boolean;
+  rowSelect?: boolean | undefined;
   /**
    * Con `selectable`: etiqueta de la fila para el nombre accesible de su checkbox ("Seleccionar {etiqueta}").
    * Default: el texto de la primera columna visible si es texto/número; si no, "Seleccionar fila N".
    */
-  rowLabel?: (row: T) => string;
+  rowLabel?: ((row: T) => string) | undefined;
   /** Selección controlada. Sin esta prop la tabla maneja su propio estado. */
-  selectedIds?: ReadonlyArray<T[K]>;
+  selectedIds?: ReadonlyArray<T[K]> | undefined;
   /** Selección inicial sin controlar (sin `selectedIds`): después la tabla guarda la que elija el usuario. */
   defaultSelectedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids seleccionados cada vez que cambia la selección (controlada o no). */
-  onSelectedIdsChange?: (ids: Array<T[K]>) => void;
+  onSelectedIdsChange?: ((ids: Array<T[K]>) => void) | undefined;
   /** Con `selectable` y selección no vacía: barra sticky de acciones masivas con las acciones que devuelve esta función. La barra es densa: pasale `size="sm"` a los controles para que queden a la altura de su "Limpiar". */
-  bulkActions?: (ctx: { ids: Array<T[K]>; clear: () => void }) => ReactNode;
+  bulkActions?: ((ctx: { ids: Array<T[K]>; clear: () => void }) => ReactNode) | undefined;
   /** Con `selectable`: Shift+clic selecciona (o deselecciona) el rango desde la última fila tildada. Default `true`. */
-  rangeSelect?: boolean;
+  rangeSelect?: boolean | undefined;
   /**
    * Con `selectable`: condiciones con nombre en un menú junto al checkbox de la cabecera. Elegir una deja
    * seleccionadas exactamente las filas que la cumplen entre las que la tabla recibe; lo seleccionado fuera
@@ -387,13 +387,13 @@ export type KapiTableProps<
    * Renderiza sólo las filas visibles. Con alto fijo (`rowHeight` en px) o variable (`rowHeight="auto"`: cada
    * fila se mide al dibujarse).
    */
-  virtual?: boolean;
+  virtual?: boolean | undefined;
   /**
    * Alto de fila para `virtual`: px fijos, o `"auto"` para medir cada fila (contenido de alto variable,
    * filas expandibles).
    * @default 46
    */
-  rowHeight?: number | "auto";
+  rowHeight?: number | "auto" | undefined;
   /**
    * Con `virtual` y `rowHeight="auto"`: alto estimado en px de una fila que todavía no se midió. Cuanto más
    * se acerque al real, menos salta la barra de scroll.
@@ -401,18 +401,18 @@ export type KapiTableProps<
    */
   estimatedRowHeight?: number | undefined;
   /** Orden controlado (`null` = sin orden). Sin esta prop la tabla maneja su propio estado. */
-  sort?: KapiTableSortState | null;
+  sort?: KapiTableSortState | null | undefined;
   /** Orden inicial sin control. */
-  defaultSort?: KapiTableSortState | null;
+  defaultSort?: KapiTableSortState | null | undefined;
   /** Se llama al cambiar el orden desde el header. */
-  onSortChange?: (sort: KapiTableSortState | null) => void;
+  onSortChange?: ((sort: KapiTableSortState | null) => void) | undefined;
   /** No reordena localmente (el servidor ya ordenó); el header igual emite `onSortChange`. */
-  manualSort?: boolean;
+  manualSort?: boolean | undefined;
   /**
    * Footer de paginación. Sin `mode`, modo servidor (presentacional: el padre pasa la página); con
    * `mode: "client"`, la tabla ordena y corta la página de `rows` (`KapiTableClientPagination`).
    */
-  pagination?: KapiTablePagination | KapiTableClientPagination;
+  pagination?: KapiTablePagination | KapiTableClientPagination | undefined;
   /**
    * Ofrece extender la selección al dataset completo (modelo Gmail): con todo lo que la tabla tiene
    * seleccionado y más filas afuera, aparece una franja «Seleccionaste las 10 de esta página» con la
@@ -421,89 +421,89 @@ export type KapiTableProps<
    */
   dataset?: KapiTableDataset | undefined;
   /** Reemplaza las filas por un estado de carga. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Cantidad de filas skeleton durante la carga (default 5). Con `0` se muestra el spinner con `loadingMessage`. */
-  loadingRows?: number;
+  loadingRows?: number | undefined;
   /** Envuelve la tabla (y su paginación) en una card. Default `false`. */
-  card?: boolean;
+  card?: boolean | undefined;
   /** Contenido cuando no hay filas. Default `labels.empty` ("Sin resultados"); `null` no muestra nada. */
   emptyMessage?: ReactNode;
   /** Contenido durante la carga. Default `labels.loading` ("Cargando…"); `null` no muestra nada. */
   loadingMessage?: ReactNode;
   /** Con `selectable`: define qué filas se pueden seleccionar (default: todas). */
-  isRowSelectable?: (row: T) => boolean;
+  isRowSelectable?: ((row: T) => boolean) | undefined;
   /** Fila expandible: contenido que se muestra bajo la fila. Con `virtual`, sólo con `rowHeight="auto"`. */
-  renderSubComponent?: (row: T) => ReactNode;
+  renderSubComponent?: ((row: T) => ReactNode) | undefined;
   /** Expansión controlada. Sin esta prop la tabla maneja su propio estado. */
-  expandedIds?: ReadonlyArray<T[K]>;
+  expandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Filas expandidas al inicio sin controlar (sin `expandedIds`). */
   defaultExpandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids expandidos cada vez que cambia la expansión (controlada o no). */
-  onExpandedIdsChange?: (ids: Array<T[K]>) => void;
+  onExpandedIdsChange?: ((ids: Array<T[K]>) => void) | undefined;
   /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */
-  density?: "default" | "card";
+  density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse (fondo tenue). Opt-in: apagado por defecto. */
-  rowHover?: boolean;
+  rowHover?: boolean | undefined;
   /** Muestra el botón "Columnas" (menú para mostrar/ocultar columnas `hideable`). */
-  columnToggle?: boolean;
+  columnToggle?: boolean | undefined;
   /** Visibilidad controlada (`key → mostrada`; ausente = visible). Sin esta prop la tabla maneja su estado. */
-  columnVisibility?: KapiTableColumnVisibility;
+  columnVisibility?: KapiTableColumnVisibility | undefined;
   /** Visibilidad inicial sin control. */
-  defaultColumnVisibility?: KapiTableColumnVisibility;
+  defaultColumnVisibility?: KapiTableColumnVisibility | undefined;
   /** Se llama al mostrar u ocultar columnas. */
-  onColumnVisibilityChange?: (visibility: KapiTableColumnVisibility) => void;
+  onColumnVisibilityChange?: ((visibility: KapiTableColumnVisibility) => void) | undefined;
   /** Suma al menú "Columnas" fijar columnas a la izquierda o a la derecha: el usuario elige cuáles y dónde. */
-  columnPinning?: boolean;
+  columnPinning?: boolean | undefined;
   /**
    * Columnas fijadas controladas, por borde (`{ left, right }`; manda sobre `sticky`). Se dibujan las de
    * la izquierda, las libres y las de la derecha, cada grupo en el orden de `columns`; la de acciones
    * va siempre última. Sin esta prop la tabla maneja su estado.
    */
-  pinnedColumns?: KapiTableColumnPinning;
+  pinnedColumns?: { readonly left: readonly string[]; readonly right: readonly string[] } | undefined;
   /** Fijadas iniciales sin control. Default: las columnas `sticky`, por lado. */
-  defaultPinnedColumns?: KapiTableColumnPinning;
+  defaultPinnedColumns?: { readonly left: readonly string[]; readonly right: readonly string[] } | undefined;
   /** Se llama al fijar, soltar o cambiar de lado una columna, con las claves fijadas por borde. */
-  onPinnedColumnsChange?: (pinned: KapiTableColumnPinning) => void;
+  onPinnedColumnsChange?: ((pinned: KapiTableColumnPinning) => void) | undefined;
   /**
    * Click derecho (o tecla de menú) en un encabezado: atajos para ordenar, fijar (`columnPinning`) y
    * ocultar (`columnToggle`) esa columna, con los mismos estados y callbacks que el header y el menú
    * "Columnas". Un click derecho que arrastra sigue moviendo el scroll y no abre nada.
    */
-  headerMenu?: boolean;
+  headerMenu?: boolean | undefined;
   /** Habilita el redimensionado por arrastre en todas las columnas (salvo `resizable: false`). */
-  resizableColumns?: boolean;
+  resizableColumns?: boolean | undefined;
   /** Anchos controlados (`key → px`). Sin esta prop la tabla maneja su estado. */
-  columnWidths?: KapiTableColumnWidths;
+  columnWidths?: KapiTableColumnWidths | undefined;
   /** Anchos iniciales sin control. */
-  defaultColumnWidths?: KapiTableColumnWidths;
+  defaultColumnWidths?: KapiTableColumnWidths | undefined;
   /** Se llama al soltar un redimensionado, con los anchos confirmados. */
-  onColumnWidthsChange?: (widths: KapiTableColumnWidths) => void;
+  onColumnWidthsChange?: ((widths: KapiTableColumnWidths) => void) | undefined;
   /**
    * Filtro de la tabla: un campo de texto y, al lado, la columna donde buscar ("Todas" por defecto =
    * columnas visibles con `filterable` distinto de `false`). Cada palabra tiene que aparecer en alguna
    * de esas columnas, sin distinguir mayúsculas ni acentos. Con filtro activo muestra "N de M".
    */
-  filterable?: boolean;
+  filterable?: boolean | undefined;
   /** Filtro controlado (`column: null` = todas). Sin esta prop la tabla maneja su estado. */
-  filter?: KapiTableFilterState;
+  filter?: KapiTableFilterState | undefined;
   /** Filtro inicial sin control. */
-  defaultFilter?: KapiTableFilterState;
+  defaultFilter?: KapiTableFilterState | undefined;
   /** Se llama al cambiar el filtro (con `manualFilter`, con debounce mientras se tipea). */
-  onFilterChange?: (filter: KapiTableFilterState) => void;
+  onFilterChange?: ((filter: KapiTableFilterState) => void) | undefined;
   /** Modo servidor: no filtra localmente; sólo emite `onFilterChange` (para backends paginados). */
-  manualFilter?: boolean;
+  manualFilter?: boolean | undefined;
   /** Debounce (ms) del texto con `manualFilter`. Default 300. */
-  filterDebounce?: number;
+  filterDebounce?: number | undefined;
   /**
    * Botón "Exportar CSV": baja las filas filtradas y ordenadas con las columnas visibles (o las `rows`
    * de las opciones, para exportar todo cuando la tabla recibe solo una página).
    */
-  exportCsv?: boolean | KapiTableCsvOptions<T>;
+  exportCsv?: boolean | KapiTableCsvOptions<T> | undefined;
   /**
    * Modo tarjeta automático: cuando la tabla mide menos de 600px de ancho (mobile o un panel
    * angosto), cada fila se muestra como una tarjeta con "columna: valor". No aplica con `virtual`.
    */
-  mobileCards?: boolean;
+  mobileCards?: boolean | undefined;
 } & KapiTableRowHooks<T>;
 
 /**

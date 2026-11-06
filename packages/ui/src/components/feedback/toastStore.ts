@@ -77,9 +77,9 @@ export type KapiToastItem = {
   /** Texto principal (el `title` de la forma objeto). */
   message: string;
   /** Segunda línea opcional. */
-  description?: string;
+  description?: string | undefined;
   /** Acción opcional (botón dentro del toast). */
-  action?: KapiToastAction;
+  action?: KapiToastAction | undefined;
   /** true mientras muestra el spinner (toast de carga). */
   loading: boolean;
   /** Duración vigente en ms; `null` = persistente. */
@@ -126,7 +126,7 @@ export type KapiToastStore = {
 
 export type KapiToastStoreOptions = {
   /** Espera máxima de la salida si no llega `animationend` (default `TOAST_LEAVE_MS`). */
-  leaveFallbackMs?: number;
+  leaveFallbackMs?: number | undefined;
 };
 
 /** Máximo de `setTimeout` (2^31 − 1 ms): más que eso dispara al instante, así que cuenta como persistente. */
@@ -141,7 +141,7 @@ const resolveDuration = (duration: number | null | undefined, hasAction: boolean
   return Math.max(0, duration);
 };
 
-const toText = (m: KapiToastMessage): { title: string; description?: string } =>
+const toText = (m: KapiToastMessage): { title: string; description?: string | undefined } =>
   typeof m === "string"
     ? { title: m }
     : { title: m.title ?? "", ...(m.description !== undefined ? { description: m.description } : {}) };

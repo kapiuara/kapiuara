@@ -17,11 +17,11 @@ export type KapiRailItem<Id extends string = string> = {
   /** Ícono (lucide-react), p. ej. `<Home size={21} strokeWidth={1.8} />`. */
   icon: ReactNode;
   /** Si se pasa, el ítem es un enlace real (`<a>`) en vez de un botón; `onSelect` no se dispara. */
-  href?: string;
+  href?: string | undefined;
   /** Marca el destino como otro sistema: agrega el ícono ↗ (sólo con `href`). */
-  external?: boolean;
+  external?: boolean | undefined;
   /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
-  newTab?: boolean;
+  newTab?: boolean | undefined;
   /** Fija el ítem arriba (`start`) o abajo (`end`): no se mueve con el scroll. Sin valor, va a la zona del medio. */
   pinned?: KapiRailPinned | undefined;
   /** Aviso sobre el ícono: contador (0 no dibuja nada; tope "99+") o `"dot"` sin número. */
@@ -36,7 +36,7 @@ export type KapiRailItem<Id extends string = string> = {
 export type KapiRailSeparator = {
   separator: true;
   /** Opcional, sólo para estabilizar la `key` si el orden cambia. */
-  id?: string;
+  id?: string | undefined;
   /** Zona del divisor, igual que en los ítems. */
   pinned?: KapiRailPinned | undefined;
 };
@@ -48,7 +48,7 @@ export const isRailSeparator = <Id extends string>(entry: KapiRailEntry<Id>): en
 
 /** Reparte las entradas en zona fija de arriba, zona que scrollea y zona fija de abajo (cada una en su orden). */
 export const splitRailEntries = <Id extends string>(
-  entries: KapiRailEntry<Id>[]
+  entries: readonly KapiRailEntry<Id>[]
 ): Record<KapiRailZone, KapiRailEntry<Id>[]> => {
   const zones: Record<KapiRailZone, KapiRailEntry<Id>[]> = { start: [], scroll: [], end: [] };
   for (const entry of entries) zones[entry.pinned ?? "scroll"].push(entry);
@@ -56,14 +56,16 @@ export const splitRailEntries = <Id extends string>(
 };
 
 /** Clases del `<nav>`: `compact` agrega el modificador que angosta el rail. */
-export const railClasses = ({ variant = "labeled" }: { variant?: KapiRailVariant } = {}): string =>
+export const railClasses = ({
+  variant = "labeled"
+}: { variant?: KapiRailVariant | undefined } = {}): string =>
   ["kapi-rail", variant === "compact" && "kapi-rail--compact"].filter(Boolean).join(" ");
 
 /** Clases de un ítem (botón o enlace). */
 export const railItemClasses = ({
   active = false,
   link = false
-}: { active?: boolean; link?: boolean } = {}): string =>
+}: { active?: boolean | undefined; link?: boolean | undefined } = {}): string =>
   ["kapi-rail__item", active && "kapi-rail__item--on", link && "kapi-rail__item--link"]
     .filter(Boolean)
     .join(" ");
@@ -82,7 +84,7 @@ export type RailFit = {
   /** Cantidad de ítems (sin contar divisores) de la zona. */
   count: number;
   /** Ancho que ya ocupan los divisores de la zona, con su separación. Default 0. */
-  reserved?: number;
+  reserved?: number | undefined;
 };
 
 /**
@@ -111,9 +113,9 @@ export const railOverflowCounts = ({
  * separan) y los ítems escondidos. Los divisores que quedarían colgando antes del «Más» se descartan.
  */
 export const splitRailOverflow = <Id extends string>(
-  entries: KapiRailEntry<Id>[],
+  entries: readonly KapiRailEntry<Id>[],
   visible: number
-): { shown: KapiRailEntry<Id>[]; hidden: KapiRailItem<Id>[] } => {
+): { shown: readonly KapiRailEntry<Id>[]; hidden: KapiRailItem<Id>[] } => {
   const shown: KapiRailEntry<Id>[] = [];
   const hidden: KapiRailItem<Id>[] = [];
   const limit = Math.max(0, visible);

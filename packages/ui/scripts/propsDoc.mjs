@@ -69,6 +69,38 @@ const stripUndefined = (text) => {
   return stripped === text ? text : unwrapParens(stripped);
 };
 
+/**
+ * Text of a type node as written, minus the `| undefined` of the optional members of the inline type
+ * literals inside it (`{ key: string; hidden?: boolean | undefined }` reads `hidden?: boolean`): the
+ * `?` already says it, same as for the prop itself.
+ */
+const typeNodeText = (typeNode) => {
+  const sourceFile = typeNode.getSourceFile();
+  const offset = typeNode.getStart(sourceFile);
+  const cuts = [];
+  const visit = (node) => {
+    if (ts.isPropertySignature(node) && node.questionToken && node.type && ts.isUnionTypeNode(node.type)) {
+      const members = node.type.types;
+      const last = members[members.length - 1];
+      if (members.length > 1 && last.kind === ts.SyntaxKind.UndefinedKeyword) {
+        cuts.push([members[members.length - 2].getEnd(), last.getEnd()]);
+        // `((id: string) => void) | undefined` → the parentheses were only there for the union.
+        const only = members.length === 2 ? members[0] : null;
+        if (only && ts.isParenthesizedTypeNode(only)) {
+          cuts.push([only.getStart(sourceFile), only.type.getStart(sourceFile)]);
+          cuts.push([only.type.getEnd(), only.getEnd()]);
+        }
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  ts.forEachChild(typeNode, visit);
+  let text = typeNode.getText(sourceFile);
+  for (const [from, to] of cuts.sort((a, b) => b[0] - a[0]))
+    text = text.slice(0, from - offset) + text.slice(to - offset);
+  return text;
+};
+
 const isNativeFile = (program, sourceFile) =>
   program.isSourceFileDefaultLibrary(sourceFile) ||
   program.isSourceFileFromExternalLibrary(sourceFile) ||
@@ -133,7 +165,7 @@ const propsMembers = (type) =>
 
 const propTypeText = (checker, prop, decl) => {
   if (decl && decl.type && (ts.isPropertySignature(decl) || ts.isPropertyDeclaration(decl)))
-    return stripUndefined(oneLine(decl.type.getText()));
+    return stripUndefined(oneLine(typeNodeText(decl.type)));
   const type = checker.getTypeOfSymbolAtLocation(prop, decl ?? prop.valueDeclaration);
   return stripUndefined(checker.typeToString(type, undefined, ts.TypeFormatFlags.NoTruncation));
 };
@@ -290,4 +322,112 @@ export const extractPropsDoc = (program, entryFile, { root = "" } = {}) => {
 
   components.sort((a, b) => a.name.localeCompare(b.name));
   return { components };
+};
+
+const isTypeDeclaration = (node) => ts.isInterfaceDeclaration(node) || ts.isTypeAliasDeclaration(node);
+
+const includesUndefined = (type) =>
+  !!(type.flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown | ts.TypeFlags.Undefined)) ||
+  (type.isUnion() && type.types.some((t) => t.flags & ts.TypeFlags.Undefined));
+
+/** `name?: T` in a type literal or interface, or an optional mapped type (`{ [K in U]?: T }`). */
+const isOptionalMember = (node) =>
+  !!node.type &&
+  ((ts.isPropertySignature(node) && !!node.questionToken) ||
+    (ts.isMappedTypeNode(node) &&
+      !!node.questionToken &&
+      node.questionToken.kind !== ts.SyntaxKind.MinusToken));
+
+/** Name of the type alias / interface that encloses `node`, or the function it parameterises. */
+const ownerName = (node) => {
+  for (let current = node.parent; current; current = current.parent) {
+    if (isTypeDeclaration(current)) return current.name.text;
+    if (ts.isFunctionDeclaration(current) && current.name) return current.name.text;
+    if (ts.isVariableDeclaration(current) && ts.isIdentifier(current.name)) return current.name.text;
+  }
+  return "(anonymous)";
+};
+
+/**
+ * Every optional member (`name?: T`, and optional mapped types) of the PUBLIC type surface reachable
+ * from `entryFile`, with whether its type admits `undefined` (required to forward a prop under
+ * `exactOptionalPropertyTypes`).
+ *
+ * "Public" is decided by reachability, not by naming:
+ * 1. every type alias / interface the entry exports;
+ * 2. the parameter and return types of every exported value (components, hooks, helpers; for an
+ *    exported object such as a store, those of its methods);
+ * 3. transitively, every type alias / interface those reference, as long as it is declared in the
+ *    package (anything from `node_modules` or the default lib is skipped).
+ * Members of inline type literals inside those declarations count too. Function bodies are never
+ * visited, so a type that is only used inside an implementation is not public.
+ *
+ * Returns `[{ owner, name, file, line, type, includesUndefined }]`; `file` is relative to `root`.
+ */
+export const findPublicOptionalMembers = (program, entryFile, { root = "" } = {}) => {
+  const checker = program.getTypeChecker();
+  const entry = program.getSourceFile(entryFile);
+  if (!entry) throw new Error(`Entry not found in program: ${entryFile}`);
+  const moduleSymbol = checker.getSymbolAtLocation(entry);
+  const exported = moduleSymbol ? checker.getExportsOfModule(moduleSymbol) : [];
+  const visited = new Set();
+  const members = [];
+
+  const resolve = (symbol) =>
+    symbol && symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol;
+  const ownDeclarations = (symbol) =>
+    (symbol?.declarations ?? []).filter((d) => !isNativeFile(program, d.getSourceFile()));
+
+  const visitSymbol = (symbol, depth = 0) => {
+    for (const decl of ownDeclarations(symbol)) {
+      if (isTypeDeclaration(decl)) visit(decl);
+      else if (depth < 3) visitValue(symbol, decl, depth);
+    }
+  };
+
+  /** A value contributes the signatures a consumer calls: its own, or those of its methods. */
+  const visitValue = (symbol, decl, depth) => {
+    if (visited.has(decl)) return;
+    visited.add(decl);
+    if (ts.isVariableDeclaration(decl) && decl.type) visit(decl.type);
+    const type = checker.getTypeOfSymbolAtLocation(symbol, decl);
+    for (const signature of [...type.getCallSignatures(), ...type.getConstructSignatures()]) {
+      const fn = signature.getDeclaration();
+      if (!fn || isNativeFile(program, fn.getSourceFile())) continue;
+      for (const typeParam of fn.typeParameters ?? []) visit(typeParam);
+      for (const param of fn.parameters ?? []) if (param.type) visit(param.type);
+      if (fn.type) visit(fn.type);
+    }
+    if (type.getCallSignatures().length > 0) return;
+    for (const property of type.getProperties()) visitSymbol(property, depth + 1);
+  };
+
+  const visit = (node) => {
+    if (visited.has(node)) return;
+    visited.add(node);
+    if (isOptionalMember(node)) {
+      const sourceFile = node.getSourceFile();
+      members.push({
+        owner: ownerName(node),
+        name: ts.isMappedTypeNode(node) ? `[${oneLine(node.typeParameter.getText())}]` : node.name.getText(),
+        file: relative(root, sourceFile.fileName).replace(/\\/g, "/"),
+        line: sourceFile.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+        type: oneLine(node.type.getText()),
+        includesUndefined: includesUndefined(checker.getTypeFromTypeNode(node.type))
+      });
+    }
+    const reference = ts.isTypeReferenceNode(node)
+      ? node.typeName
+      : ts.isExpressionWithTypeArguments(node)
+        ? node.expression
+        : ts.isTypeQueryNode(node)
+          ? node.exprName
+          : null;
+    if (reference) visitSymbol(resolve(checker.getSymbolAtLocation(reference)));
+    ts.forEachChild(node, visit);
+  };
+
+  for (const exp of exported) visitSymbol(resolve(exp));
+  members.sort((a, b) => a.file.localeCompare(b.file) || a.line - b.line);
+  return members;
 };

@@ -19,13 +19,13 @@ type CommonProps = KapiRootProps & {
   /** Ícono (lucide-react) dentro del recuadro de color. */
   icon: ReactNode;
   /** Rol semántico que define el color del recuadro del ícono. */
-  tone?: KapiAccessCardTone;
+  tone?: KapiAccessCardTone | undefined;
   /** Título de la card (nombre del sistema o sección). */
   title: ReactNode;
   /** Texto secundario bajo el título. */
   description?: ReactNode;
   /** Abre otro sistema / otra pestaña: cambia el chevron por el ícono de enlace externo. */
-  external?: boolean;
+  external?: boolean | undefined;
   /** Textos fijos (aviso de pestaña nueva; clave compartida `link`). */
   labels?: KapiLabelsOverride<KapiLinkLabels> | undefined;
 };
@@ -36,12 +36,12 @@ export type KapiAccessCardProps = CommonProps &
         /** Destino como enlace real (`<a>`). */
         href: string;
         /** Abrir en pestaña nueva. */
-        newTab?: boolean;
-        onClick?: never;
+        newTab?: boolean | undefined;
+        onClick?: never | undefined;
       }
     | {
-        href?: never;
-        newTab?: never;
+        href?: never | undefined;
+        newTab?: never | undefined;
         /** Destino con lógica previa: se dibuja como `role="button"`. */
         onClick: () => void;
       }

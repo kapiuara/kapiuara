@@ -81,6 +81,13 @@ describe("withCreated", () => {
     expect(withCreated(["nuevo", "a"], "nuevo", true)).toEqual(["nuevo", "a"]);
     expect(withCreated(null, "nuevo", true)).toEqual(["nuevo"]);
   });
+
+  it("múltiple: si ya estaba devuelve una copia, no el arreglo de entrada (puede ser `as const`)", () => {
+    const value = ["nuevo", "a"] as const;
+    const next = withCreated(value, "nuevo", true);
+    expect(next).toEqual(["nuevo", "a"]);
+    expect(next).not.toBe(value);
+  });
 });
 
 describe("createLoadSequencer", () => {

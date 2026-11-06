@@ -29,17 +29,17 @@ export type KapiNumberStepperProps = Omit<
   /** Se llama con el número nuevo, ya acotado a `min`/`max`. */
   onChange?: ((value: number) => void) | undefined;
   /** Mínimo permitido; en el tope el botón − se deshabilita. */
-  min?: number;
+  min?: number | undefined;
   /** Máximo permitido; en el tope el botón + se deshabilita. */
-  max?: number;
+  max?: number | undefined;
   /** Cuánto suman o restan los botones − y +. */
-  step?: number;
+  step?: number | undefined;
   /** Tamaño del control: `sm` · `md` · `lg`. */
-  size?: KapiInputSize;
+  size?: KapiInputSize | undefined;
   /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
   invalid?: boolean | undefined;
   /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
-  status?: KapiFieldStatus;
+  status?: KapiFieldStatus | undefined;
   /** Marca el campo obligatorio (`required` en el input y asterisco en la etiqueta). */
   required?: boolean | undefined;
   /** Etiqueta visible; con ella (o `help`) el control se envuelve en un `KapiField`. */

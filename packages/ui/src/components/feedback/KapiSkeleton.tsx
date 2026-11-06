@@ -5,11 +5,11 @@ export type KapiSkeletonProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"
   /** Ref al `<span>` del esqueleto. */
   ref?: Ref<HTMLSpanElement> | undefined;
   /** Ancho: número en px o cualquier medida CSS (`"60%"`). */
-  width?: number | string;
+  width?: number | string | undefined;
   /** Alto: número en px o cualquier medida CSS. */
-  height?: number | string;
+  height?: number | string | undefined;
   /** Radio del borde: número en px o cualquier medida CSS. */
-  radius?: number | string;
+  radius?: number | string | undefined;
 };
 
 /** Placeholder con shimmer: `{cargando ? <KapiSkeleton width="60%" height={16} /> : <Contenido />}`. */

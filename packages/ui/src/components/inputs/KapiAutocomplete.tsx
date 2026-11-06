@@ -49,19 +49,19 @@ type KapiAutocompleteBaseProps<T> = {
   /** Recibe el texto nuevo en cada tecla, y el texto de la opción al elegirla (ver `fillOnSelect`). */
   onChange?: ((text: string) => void) | undefined;
   /** Se llama al elegir una sugerencia (Enter o clic). */
-  onSelect?: (option: T) => void;
+  onSelect?: ((option: T) => void) | undefined;
   /** Texto de una opción. Por defecto, el string mismo o su propiedad `label`. */
-  getLabel?: (option: T) => string;
+  getLabel?: ((option: T) => string) | undefined;
   /** Key estable de React de una opción. Por defecto, su texto. */
-  getKey?: (option: T) => string | number;
+  getKey?: ((option: T) => string | number) | undefined;
   /** Contenido a medida de una opción. Por defecto, su texto con el fragmento buscado resaltado. */
-  renderOption?: (option: T, context: KapiAutocompleteRenderContext) => ReactNode;
+  renderOption?: ((option: T, context: KapiAutocompleteRenderContext) => ReactNode) | undefined;
   /** Al elegir, escribe el texto de la opción en el input vía `onChange`. @default true */
-  fillOnSelect?: boolean;
+  fillOnSelect?: boolean | undefined;
   /** Mínimo de caracteres (sin espacios en los bordes) para abrir el menú y disparar la carga async. @default 0 */
-  minChars?: number;
+  minChars?: number | undefined;
   /** Máximo de sugerencias visibles. @default 8 */
-  maxResults?: number;
+  maxResults?: number | undefined;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 250 */
   loadDelay?: number | undefined;
   /**
@@ -86,23 +86,23 @@ type KapiAutocompleteBaseProps<T> = {
   /** Textos fijos (clave `autocomplete` del locale). */
   labels?: KapiLabelsOverride<KapiAutocompleteLabels> | undefined;
   /** Tamaño del campo: `sm` · `md` · `lg`. */
-  size?: KapiInputSize;
+  size?: KapiInputSize | undefined;
   /** Marca el campo inválido: borde rojo, `aria-invalid` y la ayuda en color de error. Gana sobre `status`. */
   invalid?: boolean | undefined;
   /** Validación no erróneo (`ok`, `pending`): borde y ayuda. El valor `err` está deprecado: usa `invalid`. */
-  status?: KapiFieldStatus;
+  status?: KapiFieldStatus | undefined;
   /** Etiqueta visible; con ella (o `help`) el input se envuelve en un `KapiField`. */
   label?: ReactNode;
   /** Marca el campo obligatorio (`required` en el input y en el `KapiField`). */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Texto de ayuda o error bajo el campo. */
   help?: ReactNode;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al input. */
-  fieldClassName?: string;
+  fieldClassName?: string | undefined;
   /** Clase del `<input>` (la del envoltorio va en `fieldClassName`). */
-  className?: string;
+  className?: string | undefined;
   /** Ref al `<input>` (React 19 pasa `ref` como prop). */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 };
 
 /** Sugerencias síncronas: se filtran localmente por su texto. */
@@ -110,7 +110,7 @@ type KapiAutocompleteSyncProps<T> = {
   /** Sugerencias fijas; se filtran localmente por su texto. Excluye `loadOptions`. */
   options: readonly T[];
   /** Solo en el modo asíncrono (excluye `options`). */
-  loadOptions?: never;
+  loadOptions?: never | undefined;
 };
 /** Sugerencias asíncronas: `loadOptions` decide el filtro; el resultado no se vuelve a filtrar. */
 type KapiAutocompleteAsyncProps<T> = {
@@ -121,7 +121,7 @@ type KapiAutocompleteAsyncProps<T> = {
    */
   loadOptions: (query: string, context: { signal: AbortSignal }) => Promise<readonly T[]>;
   /** Solo en el modo síncrono (excluye `loadOptions`). */
-  options?: never;
+  options?: never | undefined;
 };
 
 export type KapiAutocompleteProps<T> = KapiAutocompleteBaseProps<T> &

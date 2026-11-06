@@ -35,7 +35,7 @@ export type KapiFileItemProps = Omit<LiHTMLAttributes<HTMLLIElement>, "children"
   /** Con `onOpen` el nombre es un botón (abrir la vista previa); sin él, texto. */
   onOpen?: ((event: ReactMouseEvent<HTMLButtonElement>) => void) | undefined;
   /** Ref al `<li>`. */
-  ref?: Ref<HTMLLIElement>;
+  ref?: Ref<HTMLLIElement> | undefined;
 };
 
 /**
@@ -114,7 +114,7 @@ export type KapiFileListProps = HTMLAttributes<HTMLUListElement> & {
   /** Filas de la lista (`KapiFileItem`). */
   children?: ReactNode;
   /** Ref al `<ul>`. */
-  ref?: Ref<HTMLUListElement>;
+  ref?: Ref<HTMLUListElement> | undefined;
 };
 
 /** Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea). */

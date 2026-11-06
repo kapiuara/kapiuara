@@ -11,19 +11,19 @@ export type KapiInputGroupProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** Ref al `<div>` raíz del grupo. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Escala compartida: los `KapiInput` y `KapiSelect` de adentro la toman si no traen `size` propio. */
-  size?: KapiInputGroupSize;
+  size?: KapiInputGroupSize | undefined;
   /** Borde rojo del grupo entero (también se pinta solo si un input de adentro es inválido). Gana sobre `status`. */
   invalid?: boolean | undefined;
   /** Borde de validación no erróneo del grupo (`ok`, `pending`). El valor `err` está deprecado: usa `invalid`. */
-  status?: KapiFieldStatus;
+  status?: KapiFieldStatus | undefined;
   /** Controles y adornos del grupo (`KapiInput`, `KapiSelect`, `KapiInputGroupAddon`…), en orden. */
   children: ReactNode;
 };
 
 export type KapiInputGroupAddonProps = {
   /** Sólo decorativo (un ícono suelto): se oculta a lectores. Un texto como "https://" se deja visible. */
-  decorative?: boolean;
-  className?: string;
+  decorative?: boolean | undefined;
+  className?: string | undefined;
   children: ReactNode;
 };
 

@@ -7,9 +7,9 @@ export type KapiFilterChipItem<Id extends string = string> = {
   id: Id;
   label: string;
   /** Contador opcional en píldora. */
-  count?: number;
+  count?: number | undefined;
   /** Color del contador (y del chip activo si no es neutral/primary). */
-  tone?: KapiFilterChipTone;
+  tone?: KapiFilterChipTone | undefined;
   /** Chip no elegible: se ve atenuado y el teclado lo saltea. */
   disabled?: boolean | undefined;
 };

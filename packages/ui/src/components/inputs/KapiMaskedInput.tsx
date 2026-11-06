@@ -21,7 +21,7 @@ import { activeElementOf } from "../../hooks/ownerDocument";
 /** Props comunes: las de `KapiInput` (label, help, invalid, status, size…) salvo el valor, que cada máscara tipa. */
 type MaskedBaseProps = Omit<KapiInputProps, "value" | "defaultValue" | "multiline" | "type"> & {
   /** Ref al `<input>`. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 };
 
 /**
@@ -59,11 +59,11 @@ const useMaskedChange = (
 
 export type KapiDniInputProps = MaskedBaseProps & {
   /** Dígitos del DNI (sin puntos). Controlado si viene definido. */
-  value?: string;
+  value?: string | undefined;
   /** Dígitos iniciales en modo no controlado (sin `value`). */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
   /** Se llama con los dígitos (sin puntos) en cada cambio. */
-  onValueChange?: (digits: string) => void;
+  onValueChange?: ((digits: string) => void) | undefined;
 };
 
 /** DNI argentino con máscara `12.345.678` (7 u 8 dígitos). El valor son sólo los dígitos. */
@@ -102,13 +102,13 @@ export const KapiDniInput = ({
 
 export type KapiCuitInputProps = MaskedBaseProps & {
   /** Dígitos del CUIT/CUIL (sin guiones). Controlado si viene definido. */
-  value?: string;
+  value?: string | undefined;
   /** Dígitos iniciales en modo no controlado (sin `value`). */
-  defaultValue?: string;
+  defaultValue?: string | undefined;
   /** Se llama con los dígitos y si el CUIT está completo y con dígito verificador correcto. */
-  onValueChange?: (digits: string, valid: boolean) => void;
+  onValueChange?: ((digits: string, valid: boolean) => void) | undefined;
   /** Ayuda que se muestra cuando el CUIT está completo pero el dígito verificador no cierra. Gana sobre `invalid` de la clave `cuitInput`. */
-  invalidMessage?: string;
+  invalidMessage?: string | undefined;
 };
 
 /** Textos del CUIT (clave `cuitInput` del provider; por instancia se pisa con `invalidMessage`, porque `labels` es el de `KapiInput`). */
@@ -173,11 +173,11 @@ export const KapiCuitInput = ({
 
 export type KapiCurrencyInputProps = MaskedBaseProps & {
   /** Importe. Controlado si viene definido (`null` = vacío). */
-  value?: number | null;
+  value?: number | null | undefined;
   /** Importe inicial en modo no controlado (sin `value`); `null` = vacío. */
-  defaultValue?: number | null;
+  defaultValue?: number | null | undefined;
   /** Se llama con el importe (`null` si está vacío) cada vez que cambia. */
-  onValueChange?: (value: number | null) => void;
+  onValueChange?: ((value: number | null) => void) | undefined;
 };
 
 /**

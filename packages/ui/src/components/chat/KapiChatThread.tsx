@@ -38,7 +38,7 @@ export type KapiChatThreadProps = Omit<HTMLAttributes<HTMLDivElement>, "children
   /** Textos de la píldora de mensajes nuevos (clave `chatThread`). */
   labels?: KapiLabelsOverride<KapiChatThreadLabels> | undefined;
   /** Ref al elemento que scrollea. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /**

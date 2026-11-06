@@ -16,7 +16,7 @@ export type UsePlacementOptions = KapiPlacePopoverOptions & {
   /** Sólo se posiciona (y escucha scroll/resize) mientras está abierto. */
   open: boolean;
   /** Condición extra (p. ej. que el portal ya tenga raíz). Default `true`. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Elemento ancla, o función que devuelve el rect/punto/`null` (sin ancla). */
   anchor: RefObject<HTMLElement | null> | (() => KapiPopoverAnchor);
   /** El elemento flotante: se mide (`offsetWidth/Height`) y se observa su tamaño. */
@@ -24,12 +24,12 @@ export type UsePlacementOptions = KapiPlacePopoverOptions & {
   /** Tamaño a usar mientras no hay medida (o siempre, con `measure: false`). */
   estimate?: KapiPopoverSize | undefined;
   /** Medir el elemento flotante. Default `true`. */
-  measure?: boolean;
+  measure?: boolean | undefined;
   /**
    * Ocultar (`visibility: hidden`) hasta la primera medición. Default `true`. Los menús que toman el
    * foco al abrir lo apagan: un elemento oculto no puede recibir foco.
    */
-  hideUntilPlaced?: boolean;
+  hideUntilPlaced?: boolean | undefined;
 };
 
 export type UsePlacementResult = {

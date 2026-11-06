@@ -31,14 +31,14 @@ export type KapiPhotoViewProps = KapiRootProps<HTMLButtonElement> & {
   /** Lo que se muestra agrandado (iniciales o una `<img>`). */
   content: ReactNode;
   /** Fondo del visor agrandado. */
-  bg?: string;
+  bg?: string | undefined;
   /** Color del texto del visor agrandado. */
-  ink?: string;
+  ink?: string | undefined;
   /**
    * Nombre accesible del thumbnail (botón) y del visor (diálogo). Sin él, el botón se nombra por su
    * contenido (alt de la `<img>` o texto) y el visor usa `labels.viewer`.
    */
-  label?: string;
+  label?: string | undefined;
   /** Textos fijos (clave `photoView`). */
   labels?: KapiLabelsOverride<KapiPhotoViewLabels> | undefined;
 };

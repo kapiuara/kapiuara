@@ -6,7 +6,7 @@ import { isoDateTime } from "../../hooks/dateFormat";
 export const NOTIFICATION_BELL_PLACEMENT = { side: "bottom", align: "end", offset: 6, margin: 8 } as const;
 
 /** Cantidad de notificaciones sin leer: todo ítem sin `read: true` cuenta como no leído. */
-export const unreadCount = (items: ReadonlyArray<{ read?: boolean }>): number =>
+export const unreadCount = (items: ReadonlyArray<{ read?: boolean | undefined }>): number =>
   items.reduce((n, item) => (item.read ? n : n + 1), 0);
 
 /** Texto del badge: vacío con 0 (se oculta), el número hasta `max` y `max+` por encima. */

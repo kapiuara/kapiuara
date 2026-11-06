@@ -42,13 +42,13 @@ export type KapiNotification<Id extends string = string> = {
   /** Texto secundario debajo del título. */
   description?: ReactNode;
   /** Fecha de la notificación; se muestra relativa ("hace 5 minutos"). */
-  date?: Date | string;
+  date?: Date | string | undefined;
   /** Ya leída; sin valor cuenta como no leída (resaltada y en el badge). */
-  read?: boolean;
+  read?: boolean | undefined;
   /** Ícono a la izquierda. */
   icon?: ReactNode;
   /** Con `href` el ítem es un enlace; sin él, un botón. */
-  href?: string;
+  href?: string | undefined;
 };
 
 export type KapiNotificationBellLabels = {
@@ -83,34 +83,34 @@ export type KapiNotificationBellProps<Id extends string = string> = Omit<
   OwnKeys
 > & {
   /** Notificaciones a listar, en el orden en que se muestran. */
-  items: KapiNotification<Id>[];
+  items: readonly KapiNotification<Id>[];
   /** Click (o Enter) en un ítem; después el panel se cierra. El evento permite `preventDefault` en enlaces (router). */
-  onItemSelect?: (item: KapiNotification<Id>, event: ReactMouseEvent<HTMLElement>) => void;
+  onItemSelect?: ((item: KapiNotification<Id>, event: ReactMouseEvent<HTMLElement>) => void) | undefined;
   /** Muestra "Marcar todas como leídas" (solo si hay no leídas). */
-  onMarkAllRead?: () => void;
+  onMarkAllRead?: (() => void) | undefined;
   /** Muestra el pie "Ver todas"; después el panel se cierra. */
-  onViewAll?: () => void;
+  onViewAll?: (() => void) | undefined;
   /** Muestra el estado de carga en lugar de la lista. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Contenido de la lista vacía; pisa `labels.empty`. */
   emptyMessage?: ReactNode;
   /**
    * Tope del badge: por encima muestra `max+`.
    * @default 9
    */
-  max?: number;
+  max?: number | undefined;
   /** Panel abierto (controlado). */
-  open?: boolean;
+  open?: boolean | undefined;
   /** Panel abierto al montar (no controlado). */
-  defaultOpen?: boolean;
+  defaultOpen?: boolean | undefined;
   /** Cambio de apertura (campana, Escape, click afuera, elegir un ítem o "Ver todas"). */
-  onOpenChange?: (open: boolean) => void;
+  onOpenChange?: ((open: boolean) => void) | undefined;
   /** Textos de la campana y el panel. */
   labels?: KapiLabelsOverride<KapiNotificationBellLabels> | undefined;
   /** Hora de referencia de las fechas relativas (tests y capturas deterministas). Sin valor, el reloj real. */
   now?: Date | undefined;
   /** Ref al botón de la campana. */
-  ref?: Ref<HTMLButtonElement>;
+  ref?: Ref<HTMLButtonElement> | undefined;
 };
 
 const ITEM_SELECTOR = "[data-menu-index]";

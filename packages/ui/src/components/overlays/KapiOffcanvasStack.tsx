@@ -30,11 +30,11 @@ export type KapiOffcanvasPanelConfig = Omit<
   /** Contenido: nodo, o función que recibe el handle del panel (para `close` / `push`). */
   content?: ReactNode | ((panel: KapiOffcanvasPanelApi) => ReactNode);
   /** Se invoca al pedir el cierre; devolver `false` lo cancela (ej. cambios sin guardar). */
-  beforeClose?: () => boolean | void;
+  beforeClose?: (() => boolean | void) | undefined;
   /** Se invoca cuando el panel efectivamente se está cerrando. */
-  onClose?: () => void;
+  onClose?: (() => void) | undefined;
   /** Se invoca al terminar la animación de salida. */
-  onExited?: () => void;
+  onExited?: (() => void) | undefined;
 };
 
 export type KapiOffcanvasStackControls = {

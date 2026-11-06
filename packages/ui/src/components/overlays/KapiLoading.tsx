@@ -18,7 +18,7 @@ export type KapiLoadingProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta la capa de carga (controlado). */
   open: boolean;
   /** Texto bajo el spinner; también nombra al diálogo. Sin valor, `labels.message` ("Cargando…"). */
-  message?: string;
+  message?: string | undefined;
 };
 
 const LoadingDialog = ({

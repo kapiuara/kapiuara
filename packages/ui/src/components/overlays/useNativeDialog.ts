@@ -62,7 +62,7 @@ export type UseNativeDialogOptions = {
    */
   onRequestClose?: (() => void) | undefined;
   /** Bloquea el scroll del `body` mientras está montado. Default true. */
-  lockScroll?: boolean;
+  lockScroll?: boolean | undefined;
 };
 
 /**

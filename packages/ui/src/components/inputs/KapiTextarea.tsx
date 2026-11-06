@@ -21,21 +21,21 @@ export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
   /** Marks the field invalid: red border, `aria-invalid` and the help in the error color. Wins over `status`. */
   invalid?: boolean | undefined;
   /** Non-error validation: green (`ok`) or busy (`pending`) border. The `err` value is deprecated: use `invalid`. */
-  status?: KapiFieldStatus;
+  status?: KapiFieldStatus | undefined;
   /** Label. With `label` or `help` the control is wrapped in a `KapiField`. */
   label?: ReactNode;
   /** Adds the required asterisk to the label. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Help / error message below the control (takes the color of `invalid` or `status`). */
   help?: ReactNode;
   /** Class of the wrapping `KapiField` (if any). `className` goes to the control. */
-  fieldClassName?: string;
+  fieldClassName?: string | undefined;
   /** Grow with the content instead of showing a scrollbar. */
-  autosize?: boolean;
+  autosize?: boolean | undefined;
   /** With `autosize`: max visible rows before it scrolls (default: unlimited). */
-  maxRows?: number;
+  maxRows?: number | undefined;
   /** Ref to the `<textarea>`. */
-  ref?: Ref<HTMLTextAreaElement>;
+  ref?: Ref<HTMLTextAreaElement> | undefined;
 };
 
 /** Control classes. Pure and exported: this is what gets tested (not the markup). */

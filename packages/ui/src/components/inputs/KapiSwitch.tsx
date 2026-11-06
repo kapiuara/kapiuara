@@ -11,9 +11,9 @@ export type KapiSwitchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"
    */
   label?: ReactNode | undefined;
   /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Ref al `<input>`. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 };
 
 /**

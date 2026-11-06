@@ -45,6 +45,7 @@ import {
   tableWrapClass,
   visibleColumnsOf,
   type KapiTableColumnPinning,
+  type TableColumnPinningInput,
   type KapiTableStickySide,
   type KapiTableColumnVisibility,
   type KapiTableColumnWidths,
@@ -220,7 +221,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const [rowMenuState, setRowMenuState] = useState<{
     x: number;
     y: number;
-    items: KapiMenuItem[];
+    items: readonly KapiMenuItem[];
   } | null>(null);
   const [headMenu, setHeadMenu] = useState<{ x: number; y: number; key: string } | null>(null);
   const ref = useDragScroll({
@@ -294,7 +295,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   /* ---- columnas fijadas: controladas si llega `pinnedColumns`, internas si no (arrancan con las `sticky`) ---- */
   // Sin ninguna prop de fijado la tabla no reordena: una `sticky` queda donde la puso el consumidor, como siempre.
   const pinningActive = columnPinning || pinnedColumns !== undefined || defaultPinnedColumns !== undefined;
-  const [pinned, commitPinned] = useControllableState<KapiTableColumnPinning>(
+  const [pinned, commitPinned] = useControllableState<TableColumnPinningInput, KapiTableColumnPinning>(
     pinnedColumns,
     () => defaultPinnedColumns ?? stickyKeysOf(columns),
     onPinnedColumnsChange

@@ -71,7 +71,7 @@ export const fieldIds = ({
   autoId: string;
   helpId?: string | undefined;
   hasHelp: boolean;
-}): { controlId: string; labelId: string; helpId?: string } => {
+}): { controlId: string; labelId: string; helpId?: string | undefined } => {
   const controlId = htmlFor ?? autoId;
   return {
     controlId,

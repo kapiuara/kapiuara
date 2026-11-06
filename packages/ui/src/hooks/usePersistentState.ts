@@ -5,13 +5,13 @@ import { useHydrated } from "./useHydrated";
 
 export type PersistentStateOptions = {
   /** Versión del esquema guardado; si no coincide se descarta lo guardado. Default 1. */
-  version?: number;
+  version?: number | undefined;
   /**
    * Namespace de la clave: con él se guarda en `${namespace}:${key}` (como las claves del design system,
    * p. ej. `kapi:theme`), así dos apps en el mismo origen no se pisan. Sin él la clave queda tal
    * cual (compatible con lo guardado antes).
    */
-  namespace?: string;
+  namespace?: string | undefined;
 };
 
 /* Lo que dibuja el servidor (y la pasada de hidratación): el valor inicial, sin storage. */

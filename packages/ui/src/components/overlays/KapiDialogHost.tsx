@@ -35,7 +35,7 @@ export type KapiDialogHostProps = {
   /** Textos fijos (clave `dialog`). Las confirmaciones usan la clave `confirm`. */
   labels?: KapiLabelsOverride<KapiDialogLabels> | undefined;
   /** Store que atiende (default: el global de `kapiConfirm`/`kapiAlertDialog`/`kapiLoading`). */
-  store?: KapiDialogStore;
+  store?: KapiDialogStore | undefined;
 };
 
 const AlertDialog = ({

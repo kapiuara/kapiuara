@@ -68,13 +68,13 @@ export type ViewportEventTarget = {
 
 export type ViewportChangeOptions = {
   /** Default: `window`. */
-  target?: ViewportEventTarget;
-  scheduler?: FrameScheduler;
+  target?: ViewportEventTarget | undefined;
+  scheduler?: FrameScheduler | undefined;
   /**
    * Qué eventos disparan `fn`: `"all"` (scroll en captura + resize) o `"resize"` (sólo resize, para lo
    * que no depende del scroll de la página). @default "all"
    */
-  events?: "all" | "resize";
+  events?: "all" | "resize" | undefined;
 };
 
 type ViewportSubscriber = { fn: () => void; resizeOnly: boolean };

@@ -49,19 +49,19 @@ export type KapiCardProps = DivProps & {
   /** Atajo: si se pasa, renderiza un `KapiCardFooter`. */
   footer?: ReactNode;
   /** Sin padding propio: para contenido a sangre (tablas, listas) con header/footer con su padding. */
-  flush?: boolean;
+  flush?: boolean | undefined;
   /**
    * La card es contenedor (`container: kapi-card`): bajo 360px de ancho el header apila título y
    * acciones y el pie reparte sus botones. Opt-in porque el contenedor no toma ancho de su contenido
    * (en un flex que la dimensiona por contenido hay que darle ancho). Default `false`.
    */
-  responsive?: boolean;
+  responsive?: boolean | undefined;
   /**
    * La card responde al puntero: cursor, hover-lift y anillo de foco. Es sólo presentación —
    * el destino lo pone el consumidor (`onClick` con `role`/`tabIndex`, o un enlace adentro).
    * Default `false`: una card de panel estática no se mueve. Sin movimiento, el lift se apaga.
    */
-  interactive?: boolean;
+  interactive?: boolean | undefined;
 };
 
 /**

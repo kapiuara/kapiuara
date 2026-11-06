@@ -5,7 +5,7 @@ import "./display.css";
 export type KapiTimelineItem = {
   text: ReactNode;
   date?: ReactNode;
-  tone?: KapiTimelineTone;
+  tone?: KapiTimelineTone | undefined;
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`, `aria-*`…) van al `<ol>`. */
@@ -13,7 +13,7 @@ export type KapiTimelineProps = Omit<HTMLAttributes<HTMLOListElement>, "children
   /** Ref al `<ol>` raíz. */
   ref?: Ref<HTMLOListElement> | undefined;
   /** Eventos en orden de aparición; cada uno con texto, fecha y tono opcionales. */
-  items: KapiTimelineItem[];
+  items: readonly KapiTimelineItem[];
 };
 
 /** Línea de tiempo vertical (historial). El último ítem no dibuja conector. */

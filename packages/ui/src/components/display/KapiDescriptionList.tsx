@@ -11,11 +11,11 @@ export type KapiDescriptionListProps = Omit<HTMLAttributes<HTMLDListElement>, "c
   /** Ref al `<dl>` raíz. */
   ref?: Ref<HTMLDListElement> | undefined;
   /** Pares etiqueta/valor; cada uno es un `<dt>`/`<dd>`. */
-  items: KapiDescriptionItem[];
+  items: readonly KapiDescriptionItem[];
   /** Cantidad de columnas (default 1). */
-  columns?: number;
+  columns?: number | undefined;
   /** `true`: etiqueta a la izquierda y valor a la derecha, en la misma línea. */
-  inline?: boolean;
+  inline?: boolean | undefined;
 };
 
 /** Clases de la lista. Pura y exportada. */

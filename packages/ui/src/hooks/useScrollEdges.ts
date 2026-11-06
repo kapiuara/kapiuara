@@ -17,11 +17,11 @@ import { winOf } from "./ownerDocument";
 
 export type UseScrollEdgesOptions = {
   /** Eje que scrollea. Default `"x"`. */
-  axis?: KapiScrollAxis;
+  axis?: KapiScrollAxis | undefined;
   /** Tolerancia (px) para decidir si un borde "tiene más". Default 1. */
-  tolerance?: number;
+  tolerance?: number | undefined;
   /** Fracción de la zona visible que avanza un page. Default 0.85. */
-  pageFraction?: number;
+  pageFraction?: number | undefined;
 };
 
 export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
@@ -32,7 +32,10 @@ export type UseScrollEdgesResult<E extends HTMLElement = HTMLElement> = {
   /** Scrollea un page hacia atrás (`-1`) o adelante (`1`). Instantáneo con movimiento reducido. */
   scrollByPage: (direction: -1 | 1) => void;
   /** Deja `el` visible con un margen en px (default 0), moviendo lo mínimo. */
-  reveal: (el: HTMLElement, options?: { padding?: number; instant?: boolean }) => void;
+  reveal: (
+    el: HTMLElement,
+    options?: { padding?: number | undefined; instant?: boolean | undefined }
+  ) => void;
   /** Recalcula los bordes ya. */
   update: () => void;
 };
