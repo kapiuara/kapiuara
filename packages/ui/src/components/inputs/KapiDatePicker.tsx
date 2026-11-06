@@ -22,6 +22,7 @@ import {
   pad,
   parseText,
   sameDay,
+  validDateOrNull,
   type KapiDatePickerMode,
   localizedCalendarLabels,
   monthTitle,
@@ -195,7 +196,12 @@ export const KapiDatePicker = ({
 
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
-  const [sel, setSel] = useControllableState<Date | null>(value, defaultValue ?? null, onChange);
+  // Un `Invalid Date` vale como vacío: su `getTime()` es NaN y la sincronización de abajo no cerraría.
+  const [sel, setSel] = useControllableState<Date | null>(
+    value === undefined ? undefined : validDateOrNull(value),
+    validDateOrNull(defaultValue ?? null),
+    onChange
+  );
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
@@ -303,7 +309,12 @@ export const KapiDatePicker = ({
           onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
+            // Con el calendario abierto, Escape es de esta capa: no llega al modal que la contiene.
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              e.stopPropagation();
+              setOpen(false);
+            }
             if (e.key === "ArrowDown" && showCal && !readOnly) {
               e.preventDefault();
               openFromKeyboard();
@@ -380,7 +391,9 @@ export const KapiDatePicker = ({
                   type="button"
                   className="kapi-dp__link"
                   onClick={() => {
+                    // Medianoche, como un día de la grilla: con la hora actual, el blur volvía a avisar.
                     const d = new Date();
+                    d.setHours(0, 0, 0, 0);
                     setView(d);
                     pickDay(d);
                   }}

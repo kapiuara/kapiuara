@@ -33,6 +33,7 @@ import {
   rangeDayState,
   rangePlaceholder,
   sameRange,
+  validRange,
   type KapiDateRange
 } from "./dateRangeLogic";
 import { useOwnField } from "./ownField";
@@ -216,7 +217,11 @@ export const KapiDateRangePicker = ({
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
-  const [sel, setSel] = useControllableState<KapiDateRange>(value, defaultValue ?? EMPTY_RANGE, onChange);
+  const [sel, setSel] = useControllableState<KapiDateRange>(
+    value === undefined ? undefined : validRange(value),
+    validRange(defaultValue ?? EMPTY_RANGE),
+    onChange
+  );
   const [draft, setDraft] = useState<KapiDateRange>(sel);
   const [hover, setHover] = useState<Date | null>(null);
   const [text, setText] = useState(() => formatRange(sel, pattern));
@@ -345,7 +350,12 @@ export const KapiDateRangePicker = ({
           onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
-            if (e.key === "Escape") close();
+            // Con el calendario abierto, Escape es de esta capa: no llega al panel que la contiene.
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              e.stopPropagation();
+              close();
+            }
             if (e.key === "ArrowDown" && !readOnly) {
               e.preventDefault();
               openFromKeyboard();

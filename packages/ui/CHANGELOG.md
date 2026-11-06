@@ -8,6 +8,16 @@
   `total` es 0 (ni `KapiTable` mientras `loading`): un padre que vacía el total al pedir otra página no
   podía salir de la página 1 y perdía una página inicial tomada de la URL. Con datos, una página fuera de
   rango se sigue corrigiendo.
+- Corregido: un diálogo dibujado dentro de otro (`KapiConfirm` como hijo de un `KapiModal`): Escape cerraba
+  los dos y se perdía el formulario de abajo. Ahora cierra sólo el de arriba.
+- Corregido: `KapiDatePicker` y `KapiDateRangePicker` dentro de un modal u offcanvas: Escape en el campo, con
+  el calendario abierto, cerraba también el contenedor. Ahora cierra sólo el calendario, como `KapiSelect`.
+- Corregido: `KapiDatePicker` confirmaba un año a medio escribir (`12/05/202` → año 202). Un año de 3 dígitos
+  es texto inválido y se restaura; `parseText` lo devuelve como `undefined`.
+- Corregido: «Hoy» de `KapiDatePicker` en modo fecha avisaba dos veces (con la hora actual y, al salir, a
+  medianoche). Ahora avisa una vez, a medianoche, igual que un día de la grilla.
+- Corregido: `KapiDatePicker` con un `value` o `defaultValue` que es `Invalid Date` rompía el render («Too
+  many re-renders»), y `KapiDateRangePicker` mostraba `NaN/NaN/NaN`. Una fecha inválida vale como vacía.
 
 ### Patrones de la primera app
 
