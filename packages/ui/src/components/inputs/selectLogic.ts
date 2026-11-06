@@ -105,8 +105,8 @@ export const selectedOptions = <T>(
 
 /**
  * `selected` con una opción de respaldo (label = valor) por cada valor que no tiene opción conocida,
- * en el orden del valor: el control no se ve vacío mientras el formulario envía ese valor. Con todos
- * los valores conocidos devuelve la misma lista.
+ * en el orden del valor: el control no se ve vacío mientras el formulario envía ese valor. La cadena
+ * vacía no cuenta como valor. Con todos los valores conocidos devuelve la misma lista.
  */
 export const withUnknownValues = <T>(
   selected: KapiSelectOption<T>[],
@@ -115,7 +115,15 @@ export const withUnknownValues = <T>(
   const wanted = normalizeValue(value, true) as string[];
   if (selected.length === wanted.length) return selected;
   const known = new Map(selected.map((option) => [option.value, option]));
-  return wanted.map((v) => known.get(v) ?? { value: v, label: v });
+  const result: KapiSelectOption<T>[] = [];
+  for (const v of wanted) {
+    const option = known.get(v);
+    // La cadena vacía es «sin valor» (`useState("")`, `defaultValues` de un formulario): no se inventa
+    // una opción para ella, y el control sigue mostrando el placeholder.
+    if (option) result.push(option);
+    else if (v !== "") result.push({ value: v, label: v });
+  }
+  return result.length === selected.length ? selected : result;
 };
 
 /** Texto del valor para lectores de pantalla / vista simple: labels unidos o el placeholder. */

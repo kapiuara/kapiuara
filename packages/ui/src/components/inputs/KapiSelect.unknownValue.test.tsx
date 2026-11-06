@@ -17,6 +17,13 @@ describe("withUnknownValues", () => {
     expect(withUnknownValues(known, "b")).toBe(known);
     expect(withUnknownValues([], null)).toEqual([]);
   });
+
+  it("la cadena vacía es «sin valor»: no inventa una opción, salvo que exista una con ese valor", () => {
+    expect(withUnknownValues([], "")).toEqual([]);
+    expect(withUnknownValues([], ["", "a"])).toEqual([{ value: "a", label: "a" }]);
+    const none = [{ value: "", label: "Ninguna" }];
+    expect(withUnknownValues(none, "")).toBe(none);
+  });
 });
 
 describe("KapiSelect: valor sin opción conocida (DOM)", () => {
@@ -74,6 +81,24 @@ describe("KapiSelect: valor sin opción conocida (DOM)", () => {
     );
     expect(container.querySelector(".kapisel__placeholder")).not.toBeNull();
     expect(container.querySelector(".kapisel__single")).toBeNull();
+  });
+
+  it('`value=""` sigue siendo vacío: placeholder, sin botón de limpiar y sin llamar a `renderValue`', () => {
+    const renderValue = vi.fn(() => "x");
+    const { container } = renderKapi(
+      <KapiSelect
+        aria-label="Sede"
+        clearable
+        value=""
+        onChange={() => {}}
+        options={[{ value: "a", label: "Alfa" }]}
+        renderValue={renderValue}
+      />
+    );
+    expect(container.querySelector(".kapisel__placeholder")).toHaveTextContent("Seleccionar…");
+    expect(container.querySelector(".kapisel__single")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Limpiar selección" })).not.toBeInTheDocument();
+    expect(renderValue).not.toHaveBeenCalled();
   });
 
   it("múltiple: cada valor sin opción tiene su chip y se puede quitar", () => {

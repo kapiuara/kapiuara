@@ -64,5 +64,7 @@ describe("matchesHotkey: caracteres que en algunos teclados necesitan Shift", ()
     expect(matchesHotkey(ev("k", { shiftKey: true }), parseHotkey("shift+k")!)).toBe(true);
     expect(matchesHotkey(ev("/", { altKey: true }), parseHotkey("/")!)).toBe(false);
     expect(matchesHotkey(ev("Escape", { shiftKey: true }), parseHotkey("escape")!)).toBe(false);
+    expect(matchesHotkey(ev(" ", { shiftKey: true }), parseHotkey("space")!)).toBe(false);
+    expect(matchesHotkey(ev(" "), parseHotkey("space")!)).toBe(true);
   });
 });
