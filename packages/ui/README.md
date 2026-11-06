@@ -296,7 +296,9 @@ guardadas siguen en la ventana principal a propósito: son de la app, no de un c
 
 ## React Server Components
 
-Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (`*Logic`, helpers de clases) no lleva la directiva y se puede usar en el servidor. El build falla si un módulo que importa `react` queda sin ella.
+Cada módulo que usa React abre con `"use client"` en `dist`, así que los componentes se pueden importar desde un Server Component (Next.js App Router) sin envolverlos. La lógica pura (los módulos `*Logic` y los que no importan React: `formatDate`, `formatRelativeTime`, `formatCurrency`, `parseCurrency`…) no lleva la directiva y se puede usar en el servidor. Ojo con los helpers que viven en el mismo archivo que un componente (`buttonClasses`, `badgeClasses`, `inputClasses`, `resolveTheme`, `themeRootStyle`…): ese módulo es `"use client"`, así que llamarlos desde un Server Component falla («Attempted to call … from the server»); úsalos en un componente cliente. El build falla si un módulo que importa `react` queda sin la directiva.
+
+En Node (SSR con el paquete externalizado, tests de la app, scripts) el paquete se carga tal cual: no hace falta `ssr.noExternal` ni inlinearlo en vitest.
 
 ## SSR (Next.js, Remix)
 
@@ -598,7 +600,7 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
       ? {
           ...i,
           badge: avisos.tramites.demorados,
-          badgeTone: "danger",
+          badgeTone: "danger" as const, // sin `as const` se infiere `string` y el ítem no tipa
           badgeLabel: `${avisos.tramites.demorados} vencidos`
         }
       : i
@@ -1472,6 +1474,7 @@ const [todas, setTodas] = useState(false);
 <KapiTable
   columns={columnas}
   rows={pagina}
+  keyField="id" // con `keyField`, los ids se tipan como el campo (`number[]`) y no `(string | number)[]`
   selectable
   selectedIds={ids}
   onSelectedIdsChange={(next) => {
