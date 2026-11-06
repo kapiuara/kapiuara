@@ -3,6 +3,7 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
+  useState,
   type MouseEvent,
   type RefObject,
   type SyntheticEvent
@@ -79,8 +80,16 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
   // DESPUÉS de cerrar: con el modal abierto, el fondo es `inert` y no acepta el foco.
   const { restore: restoreFocus } = useFocusReturn(true, { container: ref });
 
+  // El `<dialog>` puede aparecer después de montar el componente, o cambiar de nodo: su raíz de
+  // portales se resuelve tarde (la raíz `.kapi` recién existe tras el primer render; un provider de la
+  // app puede fijarla después). `opened` es el nodo que este efecto abrió y `generation` lo vuelve a
+  // correr cuando el nodo ya no es ese (lo detecta el efecto de abajo).
+  const opened = useRef<HTMLDialogElement | null>(null);
+  const [generation, setGeneration] = useState(0);
+
   useLayoutEffect(() => {
     const el = ref.current;
+    opened.current = el;
     if (!el) return undefined;
     openModal(el);
     // Registro de modales abiertos: los toasts se mudan adentro del de arriba (ver modalStack).
@@ -94,7 +103,15 @@ export const useNativeDialog = ({ onRequestClose, lockScroll = true }: UseNative
       closeDialog(el);
       restoreFocus();
     };
-  }, [lockScroll, restoreFocus]);
+  }, [lockScroll, restoreFocus, generation]);
+
+  // Sin dependencias a propósito: mira el nodo en cada render. Un nodo nuevo no pasó por `showModal()`
+  // y quedaría cerrado para siempre (el diálogo "se pierde"). No encadena: el efecto de arriba deja
+  // `opened` igual al nodo, y el render siguiente ya no entra.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useLayoutEffect(() => {
+    if (ref.current !== opened.current) setGeneration((n) => n + 1);
+  });
 
   const onCancel = useCallback((e: SyntheticEvent<HTMLDialogElement>) => {
     // Escape: lo controla el padre (montado/desmontado). Si no es cancelable
