@@ -68,12 +68,12 @@ export type KapiOffcanvasCompanion = {
   title?: ReactNode;
   subtitle?: ReactNode;
   /** Ancho: number (px) o string CSS. Default 400. */
-  width?: number | string;
+  width?: number | string | undefined;
   /** Zona fija inferior del panel acompañante. */
   footer?: ReactNode;
   /** X del encabezado: cierra sólo el acompañante (el padre pone `open: false`). */
-  onClose?: () => void;
-  closeLabel?: string;
+  onClose?: (() => void) | undefined;
+  closeLabel?: string | undefined;
 };
 
 /** `close` es la X del panel (sin `closeLabel`); `closePanel`, la del acompañante. */

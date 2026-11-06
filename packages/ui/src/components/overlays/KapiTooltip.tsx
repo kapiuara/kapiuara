@@ -37,7 +37,7 @@ export type KapiTooltipProps = KapiRootProps<HTMLSpanElement> & {
   /** Disparador: el elemento que muestra el tooltip al pasar el mouse o enfocarlo. */
   children: ReactNode;
   /** Lado preferido: se respeta si entra; si no, va al opuesto. @default "end" */
-  prefer?: KapiTooltipSide;
+  prefer?: KapiTooltipSide | undefined;
 };
 
 const BUBBLE_MAX_WIDTH = 280;

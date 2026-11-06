@@ -51,23 +51,23 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
   "children" | "onSelect" | "defaultValue" | "onChange"
 > & {
   /** Nodos raíz del árbol, con sus hijos anidados (o cargados al expandir con `onExpand`). */
-  nodes: KapiTreeNode<T, Id>[];
+  nodes: readonly KapiTreeNode<T, Id>[];
   /** Controlado: ids expandidos (mismo nombre que en `KapiTable`). */
-  expandedIds?: Id[] | undefined;
+  expandedIds?: readonly Id[] | undefined;
   /** Expandidos al inicio cuando no es controlado. */
-  defaultExpandedIds?: Id[] | undefined;
+  defaultExpandedIds?: readonly Id[] | undefined;
   /** Nueva lista de expandidos (controlado o no). */
   onExpandedIdsChange?: ((expandedIds: Id[]) => void) | undefined;
   /**
    * Nombre anterior de `expandedIds`; si llegan los dos, gana `expandedIds`.
    * @deprecated Usar `expandedIds`.
    */
-  expanded?: Id[] | undefined;
+  expanded?: readonly Id[] | undefined;
   /**
    * Nombre anterior de `defaultExpandedIds`; si llegan los dos, gana `defaultExpandedIds`.
    * @deprecated Usar `defaultExpandedIds`.
    */
-  defaultExpanded?: Id[] | undefined;
+  defaultExpanded?: readonly Id[] | undefined;
   /**
    * Nombre anterior de `onExpandedIdsChange`; si llegan los dos, solo se llama a `onExpandedIdsChange`.
    * @deprecated Usar `onExpandedIdsChange`.
@@ -79,30 +79,30 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * Si la carga falla, el consumidor tiene que volver a poner `loading: false` (sin `children`) para que el
    * nodo pueda reintentar al expandirse de nuevo.
    */
-  onExpand?: (node: KapiTreeNode<T, Id>) => void;
+  onExpand?: ((node: KapiTreeNode<T, Id>) => void) | undefined;
   /** Controlado: ids seleccionados (mismo nombre que en `KapiTable`). Sin `multiple` hay a lo sumo uno. */
-  selectedIds?: Id[] | undefined;
+  selectedIds?: readonly Id[] | undefined;
   /** Seleccionados al inicio cuando no es controlado. */
-  defaultSelectedIds?: Id[] | undefined;
+  defaultSelectedIds?: readonly Id[] | undefined;
   /** Nueva selección (controlado o no) y el nodo que la cambió. */
   onSelectedIdsChange?: ((selectedIds: Id[], node: KapiTreeNode<T, Id>) => void) | undefined;
   /**
    * Nombre anterior de `selectedIds`; si llegan los dos, gana `selectedIds`.
    * @deprecated Usar `selectedIds`.
    */
-  selected?: Id[] | undefined;
+  selected?: readonly Id[] | undefined;
   /**
    * Nombre anterior de `defaultSelectedIds`; si llegan los dos, gana `defaultSelectedIds`.
    * @deprecated Usar `defaultSelectedIds`.
    */
-  defaultSelected?: Id[] | undefined;
+  defaultSelected?: readonly Id[] | undefined;
   /**
    * Nombre anterior de `onSelectedIdsChange`; si llegan los dos, solo se llama a `onSelectedIdsChange`.
    * @deprecated Usar `onSelectedIdsChange`.
    */
   onSelectedChange?: ((selected: Id[], node: KapiTreeNode<T, Id>) => void) | undefined;
   /** Varios seleccionados a la vez (`aria-multiselectable`): Espacio/Enter/clic alternan. */
-  multiple?: boolean;
+  multiple?: boolean | undefined;
   /**
    * Contenido rico del nodo (ícono, contador…). El nombre accesible sale de lo que renderiza. Si incluye
    * controles (un botón, un enlace), Enter/Espacio y el type-ahead sobre ellos no los toma el árbol: se activan
@@ -110,11 +110,11 @@ export type KapiTreeProps<T = unknown, Id extends string = string> = Omit<
    * un control que las necesite (un input con cursor, un slider) debe frenar su propagación con `stopPropagation`.
    * Un clic en ellos sí llega a la fila (que selecciona): usa `stopPropagation` para evitarlo.
    */
-  renderLabel?: (node: KapiTreeNode<T, Id>) => ReactNode;
+  renderLabel?: ((node: KapiTreeNode<T, Id>) => ReactNode) | undefined;
   /** Textos fijos (clave `tree`). */
   labels?: KapiLabelsOverride<KapiTreeLabels> | undefined;
   /** Ref al `<ul role="tree">`. */
-  ref?: Ref<HTMLUListElement>;
+  ref?: Ref<HTMLUListElement> | undefined;
   /**
    * Árbol virtual: los nodos visibles se dibujan como una lista plana (con `aria-level`, `aria-setsize` y
    * `aria-posinset`) y sólo los que están a la vista, con alto medido por fila. El `<ul role="tree">` pasa a
@@ -173,12 +173,12 @@ export function KapiTree<T = unknown, Id extends string = string>({
   const tx = useLabels("tree", DEFAULT_TREE_LABELS, labels);
   const uid = useId();
   // Nombres viejos (`expanded`, `selected`…): alias deprecados; si llegan los dos, gana el nuevo.
-  const [expanded, commitExpanded] = useControllableState<Id[]>(
+  const [expanded, commitExpanded] = useControllableState<readonly Id[], Id[]>(
     expandedIds ?? legacyExpanded,
     () => defaultExpandedIds ?? legacyDefaultExpanded ?? [],
     onExpandedIdsChange ?? legacyOnExpandedChange
   );
-  const [selected, commitSelected] = useControllableState<Id[]>(
+  const [selected, commitSelected] = useControllableState<readonly Id[], Id[]>(
     selectedIds ?? legacySelected,
     () => defaultSelectedIds ?? legacyDefaultSelected ?? []
   );
@@ -402,7 +402,7 @@ export function KapiTree<T = unknown, Id extends string = string>({
     );
   };
 
-  const renderNodes = (list: Node[]): ReactNode => list.map((node) => renderItem(node));
+  const renderNodes = (list: readonly Node[]): ReactNode => list.map((node) => renderItem(node));
 
   /** Virtual: los nodos visibles `[start, end)` en una lista plana, entre dos rellenos. */
   const renderWindow = (): ReactNode => (

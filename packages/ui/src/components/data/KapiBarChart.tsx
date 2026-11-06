@@ -53,13 +53,13 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    */
   title?: ReactNode;
   /** Pasos del eje vertical sobre el cero. @default 4 */
-  tickCount?: number;
+  tickCount?: number | undefined;
   /**
    * Dibuja las barras acostadas, de izquierda a derecha, con las categorías en el eje vertical.
    * Es la forma de comparar partes cuando los nombres son largos o hay muchas: en vertical las
    * etiquetas se amontonan o se rotan, y una etiqueta rotada no se lee. @default false
    */
-  horizontal?: boolean;
+  horizontal?: boolean | undefined;
   /**
    * Ordena las categorías por su total antes de dibujarlas. Ordenado de mayor a menor es lo que
    * hace legible una comparación: el ojo lee el ranking sin contar.
@@ -67,7 +67,7 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    * El default es no tocar el orden, y es a propósito: cuando el eje significa algo —meses, pasos
    * de un proceso— reordenar destruye la información. @default "none"
    */
-  sort?: KapiBarSort;
+  sort?: KapiBarSort | undefined;
   /**
    * Apila las series dentro de cada categoría en vez de ponerlas una al lado de la otra. Es para
    * ver cómo se reparte un total; para comparar las series entre sí, agrupadas se comparan mejor,
@@ -77,14 +77,14 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    * escribirse por defecto: una etiqueta por segmento se pisa con la de arriba y no hay forma de
    * saber si entra sin medir. El número queda en el tooltip y en la tabla. @default false
    */
-  stacked?: boolean;
+  stacked?: boolean | undefined;
   /**
    * Qué barras llevan su valor escrito encima. `auto` las escribe todas mientras sean pocas y
    * arriba de ahí sólo la más alta; `max` siempre sólo la más alta; `none` ninguna, y el número
    * queda en el eje, el tooltip y la tabla. `all` las escribe todas: úsalo con muy pocas barras,
    * porque una etiqueta al lado de cada marca deja de leerse. @default "auto"
    */
-  values?: KapiBarValueLabels;
+  values?: KapiBarValueLabels | undefined;
   /**
    * La unidad del valor: `(n) => `$ ${n}`` para una moneda, `(n) => `${n} %`` para un porcentaje.
    *
@@ -95,15 +95,15 @@ export type KapiBarChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "
    */
   unit?: KapiChartUnit | undefined;
   /** Vista mostrada, si la controla el consumidor. */
-  view?: KapiChartView;
+  view?: KapiChartView | undefined;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
-  defaultView?: KapiChartView;
+  defaultView?: KapiChartView | undefined;
   /** Avisa que se cambió de vista. */
-  onViewChange?: (view: KapiChartView) => void;
+  onViewChange?: ((view: KapiChartView) => void) | undefined;
   /** Textos propios; pisan al provider y a los defaults. */
-  labels?: KapiLabelsOverride<KapiChartLabels>;
+  labels?: KapiLabelsOverride<KapiChartLabels> | undefined;
   /** Ref al contenedor. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 const seriesValueAt = (series: KapiBarChartSeries, index: number): number => series.values[index] ?? 0;

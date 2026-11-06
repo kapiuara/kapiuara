@@ -13,13 +13,13 @@ export type KapiAvatarProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> 
   /** Ref al `<span>` raíz del avatar. */
   ref?: Ref<HTMLSpanElement> | undefined;
   /** Nombre completo: de acá salen las iniciales y el color automático. */
-  name?: string;
+  name?: string | undefined;
   /** Pisa las iniciales calculadas. */
-  initials?: string;
+  initials?: string | undefined;
   /** URL de imagen; si está, reemplaza a las iniciales. */
-  src?: string;
+  src?: string | undefined;
   /** `sm` 28 · `md` 36 · `lg` 48, o un número con el tamaño exacto en px. */
-  size?: KapiAvatarSize;
+  size?: KapiAvatarSize | undefined;
   /** Color por rol; `auto` elige uno de forma determinística según `name`. @default "auto" */
   tone?: KapiAvatarTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */

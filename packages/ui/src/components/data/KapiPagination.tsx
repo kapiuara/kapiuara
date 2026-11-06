@@ -42,9 +42,9 @@ export type KapiPaginationProps = Omit<HTMLAttributes<HTMLElement>, "children"> 
   /** Se llama con la página nueva (desde 1) al navegar. */
   onPageChange: (page: number) => void;
   /** El selector de tamaño aparece sólo si vienen `pageSizeOptions` y `onPageSizeChange`. */
-  pageSizeOptions?: number[];
+  pageSizeOptions?: readonly number[] | undefined;
   /** Se llama con el tamaño elegido en el selector; junto con `pageSizeOptions` lo muestra. */
-  onPageSizeChange?: (pageSize: number) => void;
+  onPageSizeChange?: ((pageSize: number) => void) | undefined;
   /**
    * Muestra los botones de primera y última página, a los lados de anterior y siguiente. Se apagan con
    * `showEdges={false}` (p. ej. cuando hay pocas páginas y no aportan).

@@ -35,7 +35,7 @@ import { activeElementOf, winOf } from "../../hooks/ownerDocument";
 export type KapiFabAction = {
   label: string;
   icon?: ReactNode;
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
 };
 
 /**
@@ -70,7 +70,7 @@ const PANEL_FROM_CORNER: Record<FabPhysicalCorner, FabPanelPlacement> = {
 /** `className`/`style`/`id` van al contenedor flotante (portaleado); la posición arrastrada gana sobre `style`. */
 export type KapiFabProps = KapiRootProps<HTMLDivElement> & {
   /** Con acciones, el FAB se vuelve speed-dial. */
-  actions?: KapiFabAction[] | undefined;
+  actions?: readonly KapiFabAction[] | undefined;
   /** Ícono del botón principal. */
   icon?: ReactNode | undefined;
   /** Etiqueta accesible del botón principal; gana sobre `labels.action`. */

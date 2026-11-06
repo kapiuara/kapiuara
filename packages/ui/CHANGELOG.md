@@ -101,6 +101,23 @@
 - Corregido: el contexto del modo mini de `KapiContextPanel` y el handle de panel de `KapiOffcanvasStack`
   (`useKapiOffcanvasPanel`) eran un objeto nuevo en cada render y volvían a dibujar a todos sus lectores.
   Ahora son estables: el handle sólo cambia si cambia el nivel del panel.
+- Corregido (tipos): con `exactOptionalPropertyTypes`, un wrapper que desestructura props opcionales y las
+  reenvía no compilaba (TS2375): 565 props y campos opcionales no admitían `undefined`. Ahora todo
+  miembro opcional de un tipo público se escribe `?: T | undefined` (props, ítems, opciones, columnas,
+  opciones de hooks), y un test lo exige. Y las props de colección aceptan arreglos de sólo lectura
+  (`as const`): `options` y `value` de `KapiSelect`, `items` de `KapiTabs`, `KapiSegmented`, `KapiFilterChips`,
+  `KapiMenuButton`, `KapiContextMenu`, `KapiRail`, `KapiBreadcrumb`, `KapiAccordion`, `KapiPanelGroup`,
+  `KapiDescriptionList`, `KapiTimeline`, `KapiNotificationBell` y `KapiAccountMenu`, `nodes` de `KapiTree`,
+  `steps` de `KapiSteps` y `KapiWizard`, `sections` de `KapiContextPanel`, `groups` de
+  `KapiCommandPalette`, `options` de `KapiDropdown`, `actions` de `KapiFab`, `breadcrumbs` de
+  `KapiPageHeader`, `pageSizeOptions`, `toolbarActions`, `contextMenu`, `rowMenu` y `pinnedColumns` de
+  `KapiTable`, los valores controlados (`value` de `KapiTagInput`, `openIds`, `expandedIds`,
+  `selectedIds`) y las colecciones anidadas (`options` de un grupo, `children` de un nodo, `items` de un
+  submenú, `commands`, `keywords`). Los callbacks siguen entregando arreglos mutables
+  (`onChange(value: string[])`, `onSelectedIdsChange(ids)`…), así que un setter de `useState<T[]>` sirve igual que antes. Si
+  armabas un grupo o un nodo empujando a su arreglo anidado (`group.options.push(…)`), arma el arreglo
+  aparte: en el tipo ahora es de sólo lectura. Sin cambios en runtime, salvo que `KapiSelect` múltiple, al
+  crear una opción que ya estaba elegida, avisa con una copia del valor en vez del mismo arreglo.
 
 ### Patrones de la primera app
 

@@ -9,14 +9,19 @@ import {
 export type KapiSelectOption<T = unknown> = {
   value: string;
   label: string;
-  disabled?: boolean;
-  data?: T;
+  disabled?: boolean | undefined;
+  data?: T | undefined;
 };
-export type KapiSelectGroup<T = unknown> = { label: string; options: KapiSelectOption<T>[] };
+export type KapiSelectGroup<T = unknown> = { label: string; options: readonly KapiSelectOption<T>[] };
 export type KapiSelectEntry<T = unknown> = KapiSelectOption<T> | KapiSelectGroup<T>;
 
 /** Valor público del select: `string` (simple), `string[]` (múltiple) o `null` (vacío). */
 export type KapiSelectValue = string | string[] | null;
+/**
+ * El valor tal como entra por las props: el arreglo puede ser de sólo lectura (`as const`). Nada lo
+ * muta; lo que se emite por `onChange` es siempre un `KapiSelectValue` (arreglo nuevo y mutable).
+ */
+export type KapiSelectValueInput = string | readonly string[] | null;
 
 export const isGroup = <T>(entry: KapiSelectEntry<T>): entry is KapiSelectGroup<T> =>
   "options" in entry && Array.isArray(entry.options);
@@ -53,7 +58,7 @@ export const filterOptions = <T>(
 
 export type ActiveDirection = "next" | "prev" | "first" | "last";
 
-type Navigable = { disabled?: boolean };
+type Navigable = { disabled?: boolean | undefined };
 
 /**
  * Próximo índice activo saltando deshabilitadas, con wrap. `first`/`last` = Home/End.
@@ -68,10 +73,14 @@ export const nextActiveIndex = (current: number, dir: ActiveDirection, items: re
   );
 
 /** Normaliza el valor al modo del select: múltiple → `string[]`, simple → `string | null`. */
-export const normalizeValue = (value: KapiSelectValue | undefined, multiple: boolean): KapiSelectValue => {
+export const normalizeValue = (
+  value: KapiSelectValueInput | undefined,
+  multiple: boolean
+): KapiSelectValueInput => {
   if (multiple) {
     if (Array.isArray(value)) return value;
-    return value == null ? [] : [value];
+    // `Array.isArray` no descarta un `readonly string[]` en la rama falsa: acá ya es un string.
+    return value == null ? [] : [value as string];
   }
   if (Array.isArray(value)) return value[0] ?? null;
   return value ?? null;
@@ -79,21 +88,21 @@ export const normalizeValue = (value: KapiSelectValue | undefined, multiple: boo
 
 /** Valor resultante de elegir una opción: simple → la opción; múltiple → la agrega o la quita. */
 export const toggleValue = (
-  value: KapiSelectValue | undefined,
+  value: KapiSelectValueInput | undefined,
   optionValue: string,
   multiple: boolean
 ): KapiSelectValue => {
   if (!multiple) return optionValue;
-  const current = normalizeValue(value, true) as string[];
+  const current = normalizeValue(value, true) as readonly string[];
   return current.includes(optionValue) ? current.filter((v) => v !== optionValue) : [...current, optionValue];
 };
 
 /** Opciones seleccionadas, en el orden del valor (así los chips respetan el orden de selección). */
 export const selectedOptions = <T>(
   entries: readonly KapiSelectEntry<T>[],
-  value: KapiSelectValue | undefined
+  value: KapiSelectValueInput | undefined
 ): KapiSelectOption<T>[] => {
-  const wanted = normalizeValue(value, true) as string[];
+  const wanted = normalizeValue(value, true) as readonly string[];
   if (wanted.length === 0) return [];
   // Índice por valor armado una vez (no un `find` por cada valor: con miles de opciones y de
   // seleccionadas era cuadrático). Con valores repetidos gana la primera opción, como `find`.
@@ -116,9 +125,9 @@ export const selectedOptions = <T>(
  */
 export const withUnknownValues = <T>(
   selected: KapiSelectOption<T>[],
-  value: KapiSelectValue | undefined
+  value: KapiSelectValueInput | undefined
 ): KapiSelectOption<T>[] => {
-  const wanted = normalizeValue(value, true) as string[];
+  const wanted = normalizeValue(value, true) as readonly string[];
   if (selected.length === wanted.length) return selected;
   const known = new Map(selected.map((option) => [option.value, option]));
   const result: KapiSelectOption<T>[] = [];

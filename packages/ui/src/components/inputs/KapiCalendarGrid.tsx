@@ -22,19 +22,19 @@ export type KapiCalendarGridProps = {
   onViewChange: (view: Date) => void;
   labels: KapiCalendarLabels;
   /** Día que recibe el foco al entrar (el elegido); si no hay o no está en el mes, hoy o el 1°. */
-  focusTarget?: Date | null;
+  focusTarget?: Date | null | undefined;
   /**
    * Pedido de foco a la grilla: cada valor nuevo > 0 enfoca el día activo (apertura con el botón o
    * con Flecha abajo desde el campo). 0 = no enfocar (apertura por foco en el campo).
    */
-  focusRequest?: number;
+  focusRequest?: number | undefined;
   /** `aria-selected` de cada día. */
   isSelected: (date: Date) => boolean;
   /** Clases extra de cada día (selección, tramo del rango…). */
-  dayClassName?: (date: Date) => string | false | null | undefined;
+  dayClassName?: ((date: Date) => string | false | null | undefined) | undefined;
   onPick: (date: Date) => void;
   /** Hover/foco sobre un día (`null` al salir de la grilla): previsualización del rango. */
-  onDayHover?: (date: Date | null) => void;
+  onDayHover?: ((date: Date | null) => void) | undefined;
   /** Primer día de la semana (0 = domingo … 6 = sábado); sin valor, el del provider o lunes. */
   weekStartsOn?: KapiWeekday | undefined;
 };

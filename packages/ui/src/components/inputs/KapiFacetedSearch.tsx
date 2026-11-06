@@ -116,7 +116,7 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Texto libre confirmado con Enter, sin campo elegido. Con una faceta `text` pendiente va a su `apply`. */
   onText: (text: string) => void;
   /** Espera tras la última tecla antes de llamar a `loadOptions` de la faceta, en ms. @default 300 */
-  loadDelay?: number;
+  loadDelay?: number | undefined;
   /**
    * Cambiar este valor tira el resultado cacheado y vuelve a pedir. Es la única forma de refrescar
    * lo que cargó `loadOptions`, porque ese estado vive adentro del componente y el consumidor no

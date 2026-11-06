@@ -20,15 +20,15 @@ export type KapiProgressProps = Omit<HTMLAttributes<HTMLDivElement>, "children">
   /** Avance 0–100 (se clampa). */
   value: number;
   /** Forma: barra horizontal o anillo. */
-  variant?: "bar" | "circle";
+  variant?: "bar" | "circle" | undefined;
   /** Color del avance según el significado. */
-  tone?: KapiProgressTone;
+  tone?: KapiProgressTone | undefined;
   /** Tamaño: grosor de la barra o diámetro del anillo. */
-  size?: KapiProgressSize;
+  size?: KapiProgressSize | undefined;
   /** Rótulo sobre la barra (o bajo el anillo). */
   label?: ReactNode;
   /** Muestra el porcentaje (a la derecha de la barra / en el centro del anillo). */
-  showValue?: boolean;
+  showValue?: boolean | undefined;
 };
 
 const RING = { sm: 36, md: 56, lg: 84 } as const;

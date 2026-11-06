@@ -56,10 +56,10 @@ export type UnsavedGuard = {
 };
 
 export type UnsavedGuardOptions = {
-  title?: string;
-  message?: string;
-  stayLabel?: string;
-  leaveLabel?: string;
+  title?: string | undefined;
+  message?: string | undefined;
+  stayLabel?: string | undefined;
+  leaveLabel?: string | undefined;
 };
 
 /**

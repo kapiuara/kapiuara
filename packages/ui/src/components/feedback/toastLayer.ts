@@ -6,7 +6,7 @@
  * `popover="manual"`, se vuelve a subir a la top layer para quedar encima de él.
  */
 
-type MovableParent = HTMLElement & { moveBefore?: (node: Node, child: Node | null) => void };
+type MovableParent = HTMLElement & { moveBefore?: ((node: Node, child: Node | null) => void) | undefined };
 
 /**
  * Mueve `node` al final de `target`. Con `moveBefore` (Chrome 133+) el nodo conserva su estado

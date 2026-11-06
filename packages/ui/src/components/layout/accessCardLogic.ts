@@ -10,8 +10,8 @@ export const accessCardAffordance = (external: boolean | undefined): KapiAccessC
 export const linkAttrs = (opts: {
   external?: boolean | undefined;
   newTab?: boolean | undefined;
-}): { target?: "_blank"; rel?: string } => {
-  const attrs: { target?: "_blank"; rel?: string } = {};
+}): { target?: "_blank" | undefined; rel?: string | undefined } => {
+  const attrs: { target?: "_blank" | undefined; rel?: string | undefined } = {};
   if (opts.newTab) attrs.target = "_blank";
   if (opts.newTab || opts.external) attrs.rel = "noopener noreferrer";
   return attrs;

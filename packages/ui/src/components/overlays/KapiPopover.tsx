@@ -24,33 +24,33 @@ export type KapiPopoverProps = {
   /** Pedido de cierre: Escape o click afuera (si están habilitados). El padre pone `open={false}`. */
   onClose: () => void;
   /** Lado preferido; da vuelta solo si no entra. Default `"bottom"`. */
-  side?: KapiPopoverSide;
+  side?: KapiPopoverSide | undefined;
   /** Default `"start"`. */
-  align?: KapiPopoverAlign;
+  align?: KapiPopoverAlign | undefined;
   /** Separación con el ancla (px). Default `6`. */
-  offset?: number;
+  offset?: number | undefined;
   /** Margen mínimo al borde del viewport (px). Default `8`. */
-  margin?: number;
+  margin?: number | undefined;
   /** Mismo ancho mínimo que el ancla (útil para listas desplegables). */
-  matchAnchorWidth?: boolean;
+  matchAnchorWidth?: boolean | undefined;
   /** Default `"dialog"`. */
-  role?: string;
+  role?: string | undefined;
   /** Nombre accesible de la superficie. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** `id` de la superficie (p. ej. para el `aria-controls` del ancla). */
-  id?: string;
+  id?: string | undefined;
   /** Clase de la superficie. */
-  className?: string;
+  className?: string | undefined;
   /** Estilo de la superficie; la posición calculada (`top`/`left`/ancho) gana sobre él. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Ref al `<div>` de la superficie (el que recibe `className`). */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Default `true`. */
-  closeOnEscape?: boolean;
+  closeOnEscape?: boolean | undefined;
   /** Pointerdown fuera del popover y del ancla. Default `true`. */
-  closeOnOutside?: boolean;
+  closeOnOutside?: boolean | undefined;
   /** Al cerrar con Escape devuelve el foco al ancla. Default `true`. */
-  restoreFocus?: boolean;
+  restoreFocus?: boolean | undefined;
   /** Contenido del popover. */
   children: ReactNode;
 };

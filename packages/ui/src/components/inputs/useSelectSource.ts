@@ -5,14 +5,14 @@ import {
   selectedOptions,
   type KapiSelectEntry,
   type KapiSelectOption,
-  type KapiSelectValue
+  type KapiSelectValueInput
 } from "./selectLogic";
 import { mergeKnownOptions, selectedFromKnown, type KapiKnownOptions } from "./asyncSelectLogic";
 
 export type UseSelectSourceOptions<T> = {
-  options: KapiSelectEntry<T>[];
+  options: readonly KapiSelectEntry<T>[];
   loadOptions:
-    ((query: string, context: { signal: AbortSignal }) => Promise<KapiSelectEntry<T>[]>) | undefined;
+    ((query: string, context: { signal: AbortSignal }) => Promise<readonly KapiSelectEntry<T>[]>) | undefined;
   loadDelay: number;
   reloadKey: unknown;
   /** Con `onCreate` también se recuerdan las opciones conocidas (la creada no está en `options`). */
@@ -22,15 +22,15 @@ export type UseSelectSourceOptions<T> = {
   /** Menú visible: solo se carga con el menú abierto, y cerrarlo aborta y olvida los errores. */
   open: boolean;
   /** Valor actual ya normalizado. */
-  current: KapiSelectValue;
+  current: KapiSelectValueInput;
   /** Llegó una carga para `query` (el select fija la opción activa). */
-  onLoaded: (entries: KapiSelectEntry<T>[], query: string) => void;
+  onLoaded: (entries: readonly KapiSelectEntry<T>[], query: string) => void;
 };
 
 export type UseSelectSourceResult<T> = {
   isAsync: boolean;
   /** Lo que muestra el menú: el filtro local o lo cargado para la búsqueda actual. */
-  filtered: KapiSelectEntry<T>[];
+  filtered: readonly KapiSelectEntry<T>[];
   /** Opciones del valor actual, con label aunque ya no estén en la lista. */
   selected: KapiSelectOption<T>[];
   /** Esperando la carga de la búsqueda actual. */
@@ -38,7 +38,7 @@ export type UseSelectSourceResult<T> = {
   /** La carga de la búsqueda actual falló. */
   loadError: boolean;
   /** Suma opciones a las conocidas (la que acaba de crear `onCreate`). */
-  remember: (entries: KapiSelectEntry<T>[]) => void;
+  remember: (entries: readonly KapiSelectEntry<T>[]) => void;
 };
 
 /**
@@ -78,7 +78,7 @@ export const useSelectSource = <T>({
   // asociados a su búsqueda: una identidad nueva de `loadOptions` no los invalida (con funciones
   // inline recargaría en cada render).
   const needsLoad = isAsync && (trimmed !== "" || options.length === 0);
-  const asyncLoad = useAsyncLoader<KapiSelectEntry<T>[]>({
+  const asyncLoad = useAsyncLoader<readonly KapiSelectEntry<T>[]>({
     query: trimmed,
     enabled: needsLoad && open,
     load: loadOptions,
@@ -104,7 +104,8 @@ export const useSelectSource = <T>({
     return searchable ? filterOptions(options, query) : options;
   }, [needsLoad, asyncResult, isAsync, options, searchable, query]);
 
-  const remember = (entries: KapiSelectEntry<T>[]) => setCache((prev) => mergeKnownOptions(prev, entries));
+  const remember = (entries: readonly KapiSelectEntry<T>[]) =>
+    setCache((prev) => mergeKnownOptions(prev, entries));
 
   return { isAsync, filtered, selected, asyncLoading, loadError, remember };
 };

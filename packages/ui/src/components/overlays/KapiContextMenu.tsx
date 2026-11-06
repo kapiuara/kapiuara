@@ -28,7 +28,7 @@ import { useFocusReturn } from "../../hooks/useFocusReturn";
  */
 export type KapiMenuItem =
   | { sep: true }
-  | { sep?: false; header: string }
+  | { sep?: false | undefined; header: string }
   | {
       sep?: false | undefined;
       /** Texto del ítem. Puede ser un nodo (ícono + texto, resaltado…): en ese caso conviene `textValue`. */
@@ -99,7 +99,7 @@ export type KapiMenuItem =
        * Submenú: el ítem anuncia `aria-haspopup="menu"`, muestra un chevron y abre los ítems al costado
        * (ArrowRight, Enter, Espacio, click o hover). ArrowLeft y Escape lo cierran y vuelven al ítem.
        */
-      items?: KapiMenuItem[] | undefined;
+      items?: readonly KapiMenuItem[] | undefined;
     };
 
 /** `className`/`style`/`id` van al menú (`role="menu"`); la posición calculada gana sobre `style`. */
@@ -111,7 +111,7 @@ export type KapiContextMenuProps = KapiRootProps<HTMLDivElement> & {
   /** Coordenada vertical (clientY) donde se abrió; se clampea al viewport. */
   y: number;
   /** Ítems del menú, en orden (acciones y separadores). */
-  items: KapiMenuItem[];
+  items: readonly KapiMenuItem[];
   /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). El padre pone `open={false}`. */
   onClose: () => void;
   /** Nombre accesible del menú (`aria-label`). Sin la prop usa `labels.menu`. */

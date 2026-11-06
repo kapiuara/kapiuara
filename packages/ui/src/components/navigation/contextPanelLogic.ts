@@ -18,10 +18,10 @@ export const ctxPanelClasses = ({
   resizing = false,
   className
 }: {
-  side?: KapiContextPanelSide;
-  collapsed?: boolean;
-  resizing?: boolean;
-  className?: string;
+  side?: KapiContextPanelSide | undefined;
+  collapsed?: boolean | undefined;
+  resizing?: boolean | undefined;
+  className?: string | undefined;
 }): string =>
   [
     "kapi-ctxpanel",

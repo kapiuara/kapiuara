@@ -27,18 +27,18 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** Contenido de la página; va dentro de `<main class="kapi-content">` (el que scrollea). */
   children?: ReactNode;
   /** Ítems del menú del sistema (doble click derecho). Sin ítems no se abre menú. */
-  contextMenuItems?: KapiMenuItem[];
+  contextMenuItems?: readonly KapiMenuItem[] | undefined;
   /** Mecánica global de click derecho (drag-scroll + supresión del menú nativo). */
-  rightClick?: boolean;
+  rightClick?: boolean | undefined;
   /** Monta acá toasts, tours, modales globales: viven DENTRO de `.kapi` (heredan tokens). */
   overlays?: ReactNode;
   /** Clase extra del `<main>` que envuelve el contenido. */
-  contentClassName?: string;
+  contentClassName?: string | undefined;
   /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `kapi`
    * (`kapi:theme`…). Dos apps del design system en el mismo origen pasan uno distinto para no pisarse.
    */
-  storageNamespace?: string;
+  storageNamespace?: string | undefined;
   /**
    * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
    * el acento y lo que la persona personalizó se aplican encima, color por color. Se deriva sobre

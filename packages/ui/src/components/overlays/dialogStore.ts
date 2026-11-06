@@ -9,13 +9,13 @@ export type KapiConfirmOptions = {
   /** Detalle bajo el título. */
   message?: ReactNode;
   /** question (default) · danger · warning · success · info: ícono, color y label del botón. */
-  tone?: KapiConfirmTone;
+  tone?: KapiConfirmTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
-  variant?: KapiConfirmTone;
+  variant?: KapiConfirmTone | undefined;
   /** Texto del botón de confirmar (default según `tone`). */
-  confirmLabel?: string;
+  confirmLabel?: string | undefined;
   /** Texto del botón de cancelar (default `labels.cancel` de `confirm`). */
-  cancelLabel?: string;
+  cancelLabel?: string | undefined;
   /**
    * Acción al confirmar. Mientras corre, el botón de confirmar muestra un spinner, los dos
    * botones quedan deshabilitados y el diálogo no se cierra. Si resuelve, el diálogo se cierra y
@@ -24,7 +24,7 @@ export type KapiConfirmOptions = {
    * forma de cerrar el diálogo. `kapiCloseDialogs()` lo cierra igual y resuelve `false`, pero la
    * acción ya iniciada sigue su curso.
    */
-  onConfirm?: () => unknown | Promise<unknown>;
+  onConfirm?: (() => unknown | Promise<unknown>) | undefined;
 };
 
 /** Tonos de `kapiAlertDialog()` (subconjunto de `KapiTone`). */
@@ -39,12 +39,12 @@ export type KapiAlertDialogOptions = {
   /** Detalle bajo el título. */
   message?: ReactNode;
   /** success · danger · info (default) · warning: define ícono y color. */
-  tone?: KapiAlertDialogTone;
+  tone?: KapiAlertDialogTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone`; el viejo `error` se lee como `danger`. */
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
-  variant?: KapiAlertDialogVariant;
+  variant?: KapiAlertDialogVariant | undefined;
   /** Texto del botón (default `labels.accept` de `dialog`: "Aceptar"). */
-  acceptLabel?: string;
+  acceptLabel?: string | undefined;
 };
 
 /**

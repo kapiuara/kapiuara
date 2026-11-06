@@ -2,9 +2,9 @@
 
 export type ScrollCollapseOptions = {
   /** Contenedor con scroll; `null`/omitido = viewport. */
-  root?: Element | null;
+  root?: Element | null | undefined;
   /** rootMargin del observer (ej. "0px 0px 0px 0px"). */
-  rootMargin?: string;
+  rootMargin?: string | undefined;
 };
 
 export const DEFAULT_ROOT_MARGIN = "0px";

@@ -10,15 +10,15 @@ export type KapiTreeNode<T = unknown, Id extends string = string> = {
   /** Texto del nodo: lo muestra, lo nombra y lo usa el type-ahead (el contenido rico va por `renderLabel`). */
   label: string;
   /** Hijos ya cargados. */
-  children?: KapiTreeNode<T, Id>[];
+  children?: readonly KapiTreeNode<T, Id>[] | undefined;
   /** Hijos que todavía no se cargaron: el nodo se puede expandir y `onExpand` los trae. */
-  hasChildren?: boolean;
+  hasChildren?: boolean | undefined;
   /** Hijos cargándose (con `hasChildren`): muestra el spinner y marca `aria-busy`. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Enfocable pero no se selecciona ni se expande. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Dato propio del nodo; el árbol no lo lee, sólo lo devuelve en los callbacks y en `renderLabel`. */
-  data?: T;
+  data?: T | undefined;
 };
 
 /** Un nodo visible (sus ancestros están expandidos), con los datos ARIA de su posición. */

@@ -23,7 +23,7 @@ export type KapiCheckCardProps = Omit<
   /** Marca el control como inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
   invalid?: boolean | undefined;
   /** Ref al `<input>`. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 };
 
 /** Clases de la tarjeta. Pura y exportada para testear. */

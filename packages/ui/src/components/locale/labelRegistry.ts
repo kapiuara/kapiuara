@@ -138,5 +138,5 @@ export interface KapiLabelRegistry {
 
 /** Overrides por clave que recibe el provider: cada uno parcial (una clave en `undefined` no pisa). */
 export type KapiLabelOverrides = {
-  [K in keyof KapiLabelRegistry]?: KapiLabelsOverride<KapiLabelRegistry[K]>;
+  [K in keyof KapiLabelRegistry]?: KapiLabelsOverride<KapiLabelRegistry[K]> | undefined;
 };

@@ -49,7 +49,7 @@ export type KapiMessageBubbleProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Textos del estado de entrega. */
   labels?: KapiLabelsOverride<KapiMessageBubbleLabels> | undefined;
   /** Ref al `<div>` de la burbuja. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 const STATUS_ICON: Record<KapiChatStatus, LucideIcon> = {

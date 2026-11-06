@@ -3,11 +3,11 @@ import { matchesHotkey, parseHotkey } from "./hotkeyLogic";
 
 export type UseHotkeyOptions = {
   /** Listen only while true. Default true. */
-  enabled?: boolean;
+  enabled?: boolean | undefined;
   /** Call `preventDefault()` on a match (blocks e.g. the browser's Ctrl+K). Default true. */
-  preventDefault?: boolean;
+  preventDefault?: boolean | undefined;
   /** Also fire while typing in inputs, textareas or contenteditable. Default true when the combo has a modifier, false otherwise. */
-  allowInInputs?: boolean;
+  allowInInputs?: boolean | undefined;
 };
 
 /**

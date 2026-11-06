@@ -23,15 +23,15 @@ export type KapiCanvasFormProps = Omit<KapiOffcanvasProps, "footer" | "children"
    */
   onSubmit: (event: SubmitEvent<HTMLFormElement>) => void | Promise<void>;
   /** Recibe el rechazo de `onSubmit`. Sin esto el error se vuelve a lanzar (queda visible en consola). */
-  onError?: (error: unknown) => void;
+  onError?: ((error: unknown) => void) | undefined;
   /** Texto del botón de envío. Gana sobre la clave `canvasForm.submit` ("Guardar"). */
-  submitLabel?: string;
+  submitLabel?: string | undefined;
   /** Texto del botón de cancelar. Gana sobre la clave `canvasForm.cancel` ("Cancelar"). */
-  cancelLabel?: string;
+  cancelLabel?: string | undefined;
   /** Deshabilita el envío (p. ej. formulario inválido o sin cambios). */
-  submitDisabled?: boolean;
+  submitDisabled?: boolean | undefined;
   /** `id` del `<form>`. Se genera uno si no se pasa. */
-  formId?: string;
+  formId?: string | undefined;
 };
 
 /**

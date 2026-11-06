@@ -6,7 +6,7 @@ export type { RecentEntry } from "./recentLogic";
 
 export type UseRecentOptions = {
   /** Máximo de entradas guardadas. Default 8. */
-  max?: number;
+  max?: number | undefined;
 };
 
 export type UseRecentResult = {

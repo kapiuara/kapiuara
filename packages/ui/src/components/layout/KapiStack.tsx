@@ -6,9 +6,9 @@ export type KapiStackProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Espacio entre hijos: número = px, string = largo CSS. Default 12px. */
-  gap?: KapiGap;
+  gap?: KapiGap | undefined;
   /** Alineación en el eje horizontal (`align-items`). */
-  align?: KapiAlign;
+  align?: KapiAlign | undefined;
 };
 
 /** Pila vertical (flex column). */

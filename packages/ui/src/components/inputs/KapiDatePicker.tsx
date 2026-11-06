@@ -47,7 +47,7 @@ export type { KapiDatePickerMode };
 
 export type KapiDatePickerProps = {
   /** Qué se elige: sólo fecha, sólo hora, o ambas. */
-  mode?: KapiDatePickerMode;
+  mode?: KapiDatePickerMode | undefined;
   /**
    * Valor actual; con él (incluido `null`, «vacío») el campo es controlado: elegir o tipear sólo
    * avisa con `onChange` y el campo muestra lo que diga `value`.
@@ -56,12 +56,12 @@ export type KapiDatePickerProps = {
   /** Valor inicial sin controlar (sin `value`): el campo guarda lo elegido. @default null */
   defaultValue?: Date | null | undefined;
   /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
-  onChange?: (value: Date | null) => void;
+  onChange?: ((value: Date | null) => void) | undefined;
   /**
    * Texto de ejemplo del campo; por defecto depende de `mode` y del locale del provider (`dd/mm/aaaa`,
    * `mm/dd/yyyy` en `en-US`, `hh:mm`…).
    */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /**
    * `field` (campo de formulario) o `chip` (chip de una fila de filtros, como `KapiSelect variant="chip"`).
    * Sin ella, `icon`, `chipLabel` o `label` arman el chip (regla vieja: un `label` suelto es el rótulo del
@@ -87,32 +87,32 @@ export type KapiDatePickerProps = {
    */
   readOnly?: boolean | undefined;
   /** Deshabilita el campo y el botón del calendario. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
-  id?: string;
+  id?: string | undefined;
   /**
    * Nombre para formularios nativos: un `<input type="hidden">` con el valor como lo serializa el input
    * nativo (`yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode`; vacío sin fecha). El campo de texto no lleva `name`.
    */
-  name?: string;
+  name?: string | undefined;
   /** Clase del envoltorio (campo + calendario). */
-  className?: string;
+  className?: string | undefined;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Textos del calendario (meses, días, botones). */
   labels?: KapiLabelsOverride<KapiCalendarLabels> | undefined;
   /** Paso de la columna de minutos (`15` → 00, 15, 30, 45). Tipear sigue aceptando cualquier minuto. @default 1 */
-  minuteStep?: number;
+  minuteStep?: number | undefined;
   /** Marca el campo inválido (`aria-invalid` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
   invalid?: boolean | undefined;
   /** Marca el campo obligatorio (`aria-required` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
   required?: boolean | undefined;
   /** Ref al `<input>` de texto. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
-  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /**
    * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
    * (`weekStartsOn` o el de su `locale`); sin provider, lunes.

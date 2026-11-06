@@ -67,7 +67,7 @@ export type KapiChatListProps<Id extends string = string> = Omit<
   /** Textos de la lista (clave `chatList`). */
   labels?: KapiLabelsOverride<KapiChatListLabels> | undefined;
   /** Ref al contenedor de la lista. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /**

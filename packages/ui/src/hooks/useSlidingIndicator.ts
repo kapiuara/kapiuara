@@ -7,7 +7,7 @@ export type UseSlidingIndicatorOptions = {
   /** Clave del ítem activo; `null` oculta el indicador. */
   active: string | number | null;
   /** Dependencias extra que fuerzan re-medir (ítems, variante, pestañas…). */
-  deps?: DependencyList;
+  deps?: DependencyList | undefined;
   /** Devuelve el elemento activo dentro del contenedor (o `null` si no hay). */
   findActive: (container: HTMLElement) => HTMLElement | null;
 };

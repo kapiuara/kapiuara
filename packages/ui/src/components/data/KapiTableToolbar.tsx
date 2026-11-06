@@ -20,6 +20,7 @@ import {
   setSidePins,
   visibleColumnsOf,
   type KapiTableColumnPinning,
+  type TableColumnPinningInput,
   type KapiTableColumnVisibility,
   type KapiTableFilterState
 } from "./tableLogic";
@@ -44,7 +45,7 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   totalCount: number;
   /** `toolbar` ya resuelto. */
   content: ReactNode;
-  toolbarActions: KapiTableAction<T, K>[] | undefined;
+  toolbarActions: readonly KapiTableAction<T, K>[] | undefined;
   isPending: (key: string) => boolean;
   /** Lo que la persona ve ahora (para `disabled` como función). */
   context: () => KapiTableContext<T, K>;
@@ -59,7 +60,7 @@ type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
   columnPinning: boolean;
   visibility: KapiTableColumnVisibility;
   onShownColumnsChange: (shown: string[]) => void;
-  pinned: KapiTableColumnPinning;
+  pinned: TableColumnPinningInput;
   onPinnedChange: (next: KapiTableColumnPinning) => void;
 };
 

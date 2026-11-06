@@ -26,7 +26,7 @@ export type KapiCommentProps = Omit<HTMLAttributes<HTMLElement>, "children" | "t
   /** Respuestas (otros `KapiComment`): se muestran con sangría; la sangría no crece más allá de un nivel. */
   children?: ReactNode;
   /** Ref al `<article>`. */
-  ref?: Ref<HTMLElement>;
+  ref?: Ref<HTMLElement> | undefined;
 };
 
 const ABSOLUTE: Intl.DateTimeFormatOptions = { dateStyle: "medium", timeStyle: "short" };
