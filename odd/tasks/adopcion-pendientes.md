@@ -1,65 +1,74 @@
 # Adoption audit: what is still pending
 
-Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lists only what is NOT done yet, so the work can be resumed without re-reading the audit. Branch: `fix/adopcion` (local, not pushed). Last update: 2026-11-06.
+Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lists only what is NOT done yet, so the work can be resumed without re-reading the audit. Branch: `fix/adopcion` (local, not pushed). Last update: 2026-11-06, 13:00.
 
 ## Status at a glance
 
 | Item | State |
 |---|---|
-| Block 1 (S1–S13: 11 bugs, Node loading, node16 types) | Done, verified independently, committed |
-| S14–S16 (`KapiRoot`, overlays per root, crushed shell content) | Done, committed, visual regression green |
-| S19–S20 (Select auto-virtualisation, shared window listeners) | Done, committed, visual regression green |
-| S21 (`\| undefined` on optional props, `readonly` arrays) | Writer running; not reviewed, not committed |
-| S17, S18 (rest), S22, S23 | Analysed, not implemented (see below) |
-| Independent verification of block 2 | Not run |
+| Block 1 (S1–S13: 11 bugs, Node loading, node16 types) | Done, verified independently |
+| S14–S16 (`KapiRoot`, overlays per root, crushed shell content) | Done, verified independently |
+| S19–S20 (Select auto-virtualisation, shared window listeners) | Done, verified independently |
+| S21 (`\| undefined` on optional props, `readonly` collection props) | Done, verified; one type blocker found and corrected |
+| S17 (no foreign package in `.d.ts`) | Done |
+| S22 | One of four warnings done (toast without container) |
+| S18 (rest), S22 (rest), S23 | Analysed, not implemented (see below) |
 | Push and pull request | Blocked: no GitHub token in the session |
+
+Last local checks on the branch head: `pnpm check` 4164 tests, 0 lint warnings; `pnpm build`; gestion `tsc --noEmit`; Docker visual regression 368 passed, three runs in a row, no baseline changed.
 
 ## 1. Delivery (needs the user)
 
-- Push `fix/adopcion` and open the PR: `git push -u origin fix/adopcion` from the repo root. CI has not run on any of these commits; locally the gate (`pnpm check`), `pnpm build`, the gestion typecheck and the Docker visual regression passed.
+- Push `fix/adopcion` and open the PR: `git push -u origin fix/adopcion` from the repo root. CI has not run on any of these commits.
 - No tag or release was made.
 
-## 2. Analysed, not implemented
+## 2. Decisions for the user
 
-### S17: declaration hygiene (small)
-- `dist/hooks/themeDeriveLogic.d.ts:1` imports `KapiTokenName` from `@kapiuara/tokens`, which is only a devDependency. A consumer with `skipLibCheck: false` gets `TS2307`. Source: `src/hooks/themeDeriveLogic.ts:17`.
-- Direction: inline that type in the library (or re-declare the union locally) so the published `.d.ts` has no import from `@kapiuara/tokens`; add a build check that no `.d.ts` imports a package that is not a dependency or peer.
-- Already done from S17: CSS imports are stripped from the `.d.ts` files (`scripts/fix-dts.mjs`).
+1. **Collection props are now `readonly` in the types.** Needed so `as const` arrays are accepted (S21). Cost: a wrapper that stores such a prop in a mutable-typed variable no longer compiles (`const items: KapiTabItem[] = props.items` → declare it `readonly KapiTabItem[]`). Same for `KapiSelectProps["options"]` and the return of `rowMenu`. gestion is not affected. Recommended: keep. Alternative: revert the `readonly` on props and lose `as const`.
+2. **Nested collections stay mutable** (`children`, group `options`, submenu `items`, `commands`, `keywords`, section `items`, table action `items`). Making them `readonly` broke app code that only reads them (recursive walkers, flatten helpers), so it was reverted. Consequence: a deep `as const` (a tree or grouped options with nested literals) is still rejected, as before this branch. If deep `as const` is wanted, the non-breaking route is a separate input type for the prop (`readonly` all the way down) while the named item types stay mutable; callbacks must keep handing out the mutable type.
+3. **Multi-select with thousands of selected values** is still slow because of the chips (10 000 options × 5 000 selected: mount ~960 ms in jsdom). Needs a "+N" collapse or chip virtualisation.
+4. **Uncontrolled `KapiTable` selection keeps ids of deleted rows** (stale bulk count). The table cannot tell a deleted row from one that is filtered out or on another server page, so pruning needs a rule: prune only when the table owns all rows (no `dataset`, no server pagination), or leave it to the app.
 
-### S18: README (remaining part)
-- No example of server-side filtering (`manualFilter`, `KapiTableFilterState`); it was the only place the audit had to read types to get a table working.
-- 35 exported components are absent from the README (`KapiCard`, `KapiStack`, `KapiGrid`, `KapiEmpty`, `KapiPopover`, `KapiProgress`, `KapiTag`…). They appear only in the demo's generated props reference. Direction: a component index in the README (one line per component, by category), generated or checked by a test so it cannot drift.
-- Snippets that are pseudo-code and not valid syntax as written: around the old lines 117 (`render: …`), 1709 and 1974 (`…` inside a tag). Low priority.
-- Already done: the two snippets that did not compile, the Server Components claim, the Node/SSR note, the embed (`KapiRoot`) section.
+## 3. Analysed, not implemented
 
-### S22: silent misuse (dev-only warnings, warn once)
-The library has few dev warnings; these fail silently today:
-- `kapiToast(...)` with no `KapiToastContainer` mounted: nothing is shown, nothing is logged (`kapiConfirm` without a host does warn, `overlays/dialogStore.ts:148`).
-- An overlay or portal rendered outside any `.kapi` root: it portals to `body`, unstyled, with no warning (`hooks/kapiRoot.ts`).
+### S18: README
+- No example of server-side filtering (`manualFilter`, `KapiTableFilterState`).
+- 35 exported components are absent from the README (`KapiCard`, `KapiStack`, `KapiGrid`, `KapiEmpty`, `KapiPopover`, `KapiProgress`, `KapiTag`…). Direction: a component index (one line per component, by category), generated or checked by a test so it cannot drift.
+- Three snippets are pseudo-code (`render: …`, `…` inside a tag). Low priority.
+
+### S22: silent misuse (dev warnings, warn once)
+- An overlay or portal rendered outside any `.kapi` root portals to `body`, unstyled, with no warning (`hooks/kapiRoot.ts`).
 - Duplicate option values in `KapiSelect`/`KapiTabs`/`KapiSegmented`: two `aria-selected` options.
-- `value` without `onChange` on `KapiSelect`/`KapiTabs`: silently read-only (native inputs keep React's own warning).
-- Pattern to follow: `data/useRowKeyWarning.ts` (dev only, once per instance, `process.env.NODE_ENV`).
+- `value` without `onChange` on `KapiSelect`/`KapiTabs`: silently read-only.
+- Patterns to follow: `data/useRowKeyWarning.ts` (per instance) and the host checks in `overlays/dialogStore.ts` and `feedback/toastStore.ts` (per store, deferred).
 
 ### S23: minor defects
 - `KapiNumberStepper` accepts `Infinity`, `0x1F`, and `2.5` with `step={1}`.
-- Uncontrolled `KapiTable` selection keeps the ids of rows that were deleted, so the bulk bar shows a stale count.
 - A native `<form>` reset does not reset `KapiSelect`.
-- Two unscoped CSS rules: `[dir="rtl"]` / `[dir="ltr"]` set `--kapi-inline-sign` on any element of the host page (`src/styles/kapi.css:108-114`); scope them to `.kapi`.
-- `package.json` has no `./package.json` export (`ERR_PACKAGE_PATH_NOT_EXPORTED` for tools that read it).
+- Two unscoped CSS rules: `[dir="rtl"]` / `[dir="ltr"]` set `--kapi-inline-sign` on any element of the host page (`src/styles/kapi.css`). Scoping them must keep `dir` on `<html>` or `<body>` working (the value is inherited into `.kapi`), so `.kapi[dir]` alone is not enough.
 - With a `name`, masked inputs submit the masked text (`$ 1.234,50`, `12.345.678`); the README FormData table does not say so.
 
-## 3. Known limits left on purpose (decide later)
+### From the block 2 verifier (advisories, present on the baseline too)
+- In a bare `.kapi` (no `KapiShell`/`KapiRoot`), an overlay open on the first render portals to `<body>` first, because the root is not in the document yet; it then moves and reopens.
+- `KapiSelect`: PageUp/PageDown do nothing; the virtualised menu's scroll geometry differs slightly from the full list (first visible row 59 vs 62 after the same `scrollTop`).
+- Changing `dir` at runtime does not re-measure sliding indicators until a resize.
+- Not probed: components inside an iframe, the tour with a dialog open on first render, `KapiShapeSheet`/`KapiPanelDivider` as direct children of the shell content.
 
-- Multi-select with thousands of selected values is still slow: the remaining cost is drawing thousands of chips in the control (10 000 options × 5 000 selected: mount ~960 ms in jsdom). Needs a "+N" collapse or chip virtualisation: a design decision.
-- `KapiSelect` auto-virtualisation is not applied with `renderOption` (unknown row heights) or content-sized menus (`variant="chip"`, inside `KapiInputGroup`). Not checked in a real browser, only jsdom; it reuses the existing `virtual` path.
-- `KapiShapeSheet` and `KapiPanelDivider` still shrink as direct children of the shell content area (not a normal placement).
-- `KapiTabs`/`KapiSegmented` still create one `ResizeObserver` per instance (window listeners are shared now). A shared observer was not safe: `KapiChatThread` depends on observer delivery order.
+## 4. Known limits left on purpose
+
+- `KapiSelect` auto-virtualisation is not applied with `renderOption` or content-sized menus (`variant="chip"`, inside `KapiInputGroup`).
+- `KapiTabs`/`KapiSegmented` still create one `ResizeObserver` per instance (`KapiChatThread` depends on observer delivery order).
 - Server pagination with `total: 0`: the table no longer resets the page to 1 by itself, so the app must reset `page` when a filter changes.
-- `KapiTable` without `keyField` on rows with no `id` still selects every row on one click; there is now a dev warning, but the types do not force `keyField` (that would break existing callers).
-- Behaviour changes shipped in this branch that apps should know (all in the CHANGELOG): `KapiSelect` shows the raw value when it has no known option; `KapiCurrencyInput` accepts a leading `-`; an open date-picker calendar consumes Escape; a `KapiCard` that relied on shrinking inside the shell content now needs `flex: 1`; the sliding indicator re-measures one frame after a window resize.
-- Not covered by the audit at all: Firefox and Safari, React 18, Jest/webpack/Remix consumers, iframe and shadow DOM embedding, hydration checks, memory.
+- `KapiTable` without `keyField` on rows with no `id` still selects every row on one click; there is a dev warning, the types do not force `keyField`.
+- Behaviour changes shipped in this branch (all in the CHANGELOG): `KapiSelect` shows the raw value when it has no known option; `KapiCurrencyInput` accepts a leading `-`; an open date-picker calendar consumes Escape; a `KapiCard` that relied on shrinking inside the shell content now needs `flex: 1`; `deriveTheme` returns `--kapi-*` keys typed with a template string; `kapiToast` without a container warns.
+- Not covered by the audit at all: Firefox and Safari, React 18, Jest/webpack/Remix consumers, shadow DOM, hydration checks, memory.
 
-## 4. gestion (consumer app, untouched)
+## 5. Visual regression notes
+
+- The RTL spec opens the demo with `?dir=rtl` (RTL from the first render). Do not go back to setting `dir` after load: it left Chromium raster residue and failed intermittently.
+- Do not run `pnpm check` or other heavy work while `sh visual/run.sh` runs: under CPU load `captureContent` can grow the viewport twice and produce a taller capture (815 → 830 px), and a `--update` in that state writes a wrong baseline.
+
+## 6. gestion (consumer app, untouched)
 
 Suggested migrations, none applied:
 - `AppRail.tsx`: account trigger uses internal classes → `KapiRailAccount`.
@@ -69,13 +78,12 @@ Suggested migrations, none applied:
 - Candidates for the new APIs: `allOption` in `LicenciasFilters`, `useFieldErrors` in `NuevaSolicitudModal`, `breadcrumbs` in `PageTitle`.
 - Reset `page` on filter change in `LicenciasPage` (see the `total: 0` note above).
 
-## 5. Housekeeping
+## 7. Housekeeping
 
-- Scratch directories left by the audit and verification agents (safe to delete): `/tmp/kapi-bughunt.ViW9qL`, `/tmp/kapi-audit.hAsBcr`, `/tmp/kapi-consumer-wClqcW`, `/tmp/kapi-verify-O6xOhR`, `/tmp/kapi-t11-62OHkb`, plus git-ignored caches in `packages/ui/node_modules/.vitest-cache`.
 - Security reminder from the earlier session: revoke the GitHub PATs and the npm token, and change the sudo password.
 
 ## How to resume
 
 1. Read `odd/tasks/adopcion.md` until `## Log`, then this file.
-2. `git log --oneline main..fix/adopcion` to see what is committed; `git status` for an unreviewed S21 diff.
-3. Next in order: review and gate S21 → independent verifier for block 2 → S17 → S22 → S23 → S18 component index.
+2. `git log --oneline main..fix/adopcion` shows what is committed.
+3. Suggested order: push and PR → section 2 decisions → S22 rest → S23 → S18 component index.
