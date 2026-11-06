@@ -59,8 +59,12 @@ export const parseHotkey = (combo: string): HotkeyCombo | null => {
   return parsed;
 };
 
-/** A single character with no upper/lower case (`/`, `?`, `1`): the character already encodes Shift. */
-const isCaselessChar = (key: string): boolean => key.length === 1 && key.toLowerCase() === key.toUpperCase();
+/**
+ * A single visible character with no upper/lower case (`/`, `?`, `1`): the character already encodes
+ * Shift. Space is excluded: Shift+Space types the same character and is a different shortcut.
+ */
+const isCaselessChar = (key: string): boolean =>
+  key.length === 1 && key !== " " && key.toLowerCase() === key.toUpperCase();
 
 /**
  * Whether a keyboard event satisfies the combo (modifiers must match exactly). Shift is not compared

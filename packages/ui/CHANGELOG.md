@@ -13,7 +13,8 @@
 - Corregido: `KapiDatePicker` y `KapiDateRangePicker` dentro de un modal u offcanvas: Escape en el campo, con
   el calendario abierto, cerraba también el contenedor. Ahora cierra sólo el calendario, como `KapiSelect`:
   ese Escape se consume y no llega a un `onKeyDown` de un ancestro (con el calendario cerrado sí llega).
-  `KapiFacetedSearch` sigue cancelando la faceta de fecha con un solo Escape.
+  `KapiFacetedSearch` sigue cancelando la faceta de fecha con un solo Escape, que tampoco llega ya a un
+  `onKeyDown` de un ancestro.
 - Corregido: `KapiDatePicker` confirmaba un año a medio escribir (`12/05/202` → año 202). Un año de 3 dígitos
   es texto inválido y se restaura; `parseText` lo devuelve como `undefined`.
 - Corregido: «Hoy» de `KapiDatePicker` en modo fecha avisaba dos veces (con la hora actual y, al salir, a
@@ -23,10 +24,12 @@
 - Corregido: `KapiSelect` con un valor que no tiene opción conocida (`loadOptions` con valor precargado, u
   `options` que todavía no lo traen) se veía vacío y sin botón de limpiar aunque el formulario enviaba el
   valor. Ahora muestra el valor tal cual hasta conocer su label y se puede limpiar; con `loading` sigue
-  mostrando el placeholder. Para ver el label de entrada en modo async, pasa la opción en `options`.
+  mostrando el placeholder, y la cadena vacía (`value=""`) sigue siendo «sin valor». `renderValue` recibe
+  para ese valor una opción de respaldo sin `data`. Para ver el label de entrada en modo async, pasa la
+  opción en `options`.
 - Corregido: `useHotkey("/")` y `useHotkey("?")` no disparaban en teclados donde ese carácter se escribe con
   Shift (`/` es Shift+7 en es/latam). Para un carácter sin mayúscula/minúscula el Shift ya no se compara,
-  salvo que el combo lo nombre; las letras siguen exigiendo el Shift exacto.
+  salvo que el combo lo nombre; las letras y la barra espaciadora siguen exigiendo el Shift exacto.
 - Corregido: `kapiToast.promise` perdía el resultado si el toast de carga ya no estaba (cerrado a mano o
   desalojado por toasts más nuevos): ahora el éxito o el error salen en un toast nuevo.
 - Corregido: `KapiCurrencyInput` perdía el signo de un importe negativo al salir del campo (el formulario
