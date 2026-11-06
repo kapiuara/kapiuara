@@ -1377,6 +1377,40 @@ const ordenadas = sortRowsByColumn(filas, columnas, sort);
 />;
 ```
 
+**Todo en el servidor (página, orden y filtro).** Con `manualSort` y `manualFilter` la tabla no ordena ni
+filtra: dibuja las filas que recibe y avisa cada cambio, y la app vuelve a pedir la página. El filtro es un
+`KapiTableFilterState` (`{ text, column }`: lo escrito y la columna elegida, o `null` para todas);
+`onFilterChange` llega con espera mientras se escribe (`filterDebounce`, 300 ms). Al cambiar el filtro o el orden
+vuelve a la página 1: el total cambia, y la tabla no corrige la página mientras `total` es 0 o está cargando.
+
+```tsx
+const [page, setPage] = useState(1);
+const [sort, setSort] = useState<KapiTableSortState | null>(null);
+const [filter, setFilter] = useState<KapiTableFilterState>({ text: "", column: null });
+const { rows, total, loading } = useAlumnos({ page, pageSize: 20, sort, filter }); // tu pedido al servidor
+
+<KapiTable
+  columns={columnas}
+  rows={rows}
+  keyField="id"
+  loading={loading}
+  filterable
+  manualFilter
+  filter={filter}
+  onFilterChange={(next) => {
+    setFilter(next);
+    setPage(1);
+  }}
+  manualSort
+  sort={sort}
+  onSortChange={(next) => {
+    setSort(next);
+    setPage(1);
+  }}
+  pagination={{ page, pageSize: 20, total, onPageChange: setPage }}
+/>;
+```
+
 **Paginación en el cliente.** Con `pagination={{ mode: "client" }}` la tabla recibe todas las filas y hace el
 trabajo: filtra, ordena y **después** corta la página (el orden abarca todas las páginas). La página se acota sola
 si las filas se achican y vuelve a la 1 cuando cambia el filtro de la tabla o el tamaño de página; una búsqueda
