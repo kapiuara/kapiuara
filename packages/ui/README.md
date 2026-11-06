@@ -734,6 +734,10 @@ creación de opciones.
 - Los resultados quedan asociados a su búsqueda: pasar otra identidad de `loadOptions` (p. ej. una función inline)
   no los invalida ni recarga. Para forzar una recarga, remonta el select con otra `key`.
 - Las opciones elegidas conservan su label aunque ya no estén en la lista cargada.
+- Valor precargado (formulario de edición): pasa su opción en `options`
+  (`options={[{ value: persona.id, label: persona.nombre }]}`) para que se vea el label. Un valor sin opción
+  conocida se muestra tal cual (el formulario lo envía igual) y se puede limpiar; vale también para opciones
+  estáticas que todavía no llegaron, salvo con `loading`, que sigue mostrando el placeholder.
 - `onCreate(text)`: ofrece `Crear "texto"` cuando ninguna opción coincide exactamente. Si devuelve (o resuelve) una
   opción, queda elegida; si no devuelve nada, el padre actualiza `options`/`value`. Mientras una promesa de
   `onCreate` corre, la fila se oculta (no hay duplicados) y el control queda `aria-busy`; lo tipeado mientras tanto se

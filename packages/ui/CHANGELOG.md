@@ -18,6 +18,10 @@
   medianoche). Ahora avisa una vez, a medianoche, igual que un día de la grilla.
 - Corregido: `KapiDatePicker` con un `value` o `defaultValue` que es `Invalid Date` rompía el render («Too
   many re-renders»), y `KapiDateRangePicker` mostraba `NaN/NaN/NaN`. Una fecha inválida vale como vacía.
+- Corregido: `KapiSelect` con un valor que no tiene opción conocida (`loadOptions` con valor precargado, u
+  `options` que todavía no lo traen) se veía vacío y sin botón de limpiar aunque el formulario enviaba el
+  valor. Ahora muestra el valor tal cual hasta conocer su label y se puede limpiar; con `loading` sigue
+  mostrando el placeholder. Para ver el label de entrada en modo async, pasa la opción en `options`.
 
 ### Patrones de la primera app
 

@@ -103,6 +103,21 @@ export const selectedOptions = <T>(
   return result;
 };
 
+/**
+ * `selected` con una opción de respaldo (label = valor) por cada valor que no tiene opción conocida,
+ * en el orden del valor: el control no se ve vacío mientras el formulario envía ese valor. Con todos
+ * los valores conocidos devuelve la misma lista.
+ */
+export const withUnknownValues = <T>(
+  selected: KapiSelectOption<T>[],
+  value: KapiSelectValue | undefined
+): KapiSelectOption<T>[] => {
+  const wanted = normalizeValue(value, true) as string[];
+  if (selected.length === wanted.length) return selected;
+  const known = new Map(selected.map((option) => [option.value, option]));
+  return wanted.map((v) => known.get(v) ?? { value: v, label: v });
+};
+
 /** Texto del valor para lectores de pantalla / vista simple: labels unidos o el placeholder. */
 export const displayLabel = (selected: readonly { label: string }[], placeholder: string): string =>
   selected.length > 0 ? selected.map((o) => o.label).join(", ") : placeholder;
