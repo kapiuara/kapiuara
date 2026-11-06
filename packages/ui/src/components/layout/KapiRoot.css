@@ -1,0 +1,13 @@
+/* KapiRoot · raíz mínima para embeber componentes en una página que ya existe.
+   `.kapi` es a la vez el alcance de los tokens y el marco de la app (`KapiShell`): fila flex que
+   ocupa toda la ventana, recorta y pinta el fondo de página. `.kapi--embed` se queda con lo primero
+   (tokens, tema, fuente, color de texto) y deshace lo segundo: un bloque normal que mide lo que su
+   contenido, no recorta y deja ver el fondo de la página que lo aloja. Va con las dos clases para
+   ganarle por especificidad a `.kapi` (base) sin depender del orden de las hojas. */
+.kapi.kapi--embed {
+  display: block;
+  overflow: visible;
+  width: auto;
+  height: auto;
+  background: transparent;
+}

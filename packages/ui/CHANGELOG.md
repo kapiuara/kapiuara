@@ -38,6 +38,10 @@
 - Agregado: aviso de desarrollo (una vez, nunca en producción) en `KapiTable` y `KapiDataTable` cuando hay
   filas sin valor en `keyField` o con el mismo valor: sin `keyField` y con filas sin `id`, un clic
   seleccionaba todas las filas y nada lo señalaba.
+- Corregido: un overlay con `<dialog>` (`KapiModal`, `KapiSplitModal`, `KapiCommandPalette`, `KapiConfirm`…)
+  que ya estaba abierto en el primer render se perdía en cuanto cambiaba su raíz de portales (la raíz
+  `.kapi` recién existe después de montar): el nodo nuevo nunca pasaba por `showModal()`. Ahora se vuelve a
+  abrir en la raíz nueva; vale también para una raíz que un `KapiPortalRootProvider` fija después.
 - Corregido: Node no podía cargar el paquete (`ERR_UNKNOWN_FILE_EXTENSION` por `dist/css/none.css`): fallaban
   el SSR de Vite con el paquete externalizado, los tests de una app y cualquier script. Sin la condición
   `kapi-css`, `#kapi-css/*` resuelve ahora a un módulo JS vacío (`dist/css/none.js`). El build lo verifica
@@ -45,6 +49,26 @@
 - Corregido: los tipos no resolvían con `moduleResolution: node16`/`nodenext` (el paquete quedaba sin
   exports, `TS2305`): los `.d.ts` publicados llevan ahora la extensión en sus especificadores relativos y ya
   no importan CSS (`scripts/fix-dts.mjs`, que falla el build si queda alguno sin resolver).
+- Agregado: `KapiRoot`, la raíz mínima para embeber unos pocos componentes en una página que ya existe. Es un
+  `.kapi` como el de `KapiShell` (tokens, tema, fuente, `dir`, `brandTheme`, `storageNamespace`) sin el marco
+  de la app: la clase `.kapi--embed` deshace el layout que `.kapi` trae (fila flex, `100dvh`, recorte y fondo
+  de página), así que mide lo que su contenido y deja ver el fondo del host. Sin rail, panel ni clic derecho.
+  El `.kapi` de siempre no cambia.
+- Corregido: con varias raíces `.kapi` en una página, los overlays sin ancla (modal, offcanvas, confirm,
+  paleta de comandos, carga, toasts) se montaban siempre en la primera, con su tema. `KapiShell` y `KapiRoot`
+  fijan ahora su propio elemento como raíz de portales: cada raíz se queda con los suyos, y con raíces
+  anidadas manda la más cercana. Una app con una sola cáscara los sigue montando en ella, y un
+  `KapiPortalRootProvider` de la app sigue ganando. `useKapiRoot()` sin ancla devuelve ahora esa raíz en
+  vez del primer `.kapi` del documento, así que `KapiFab` también se monta en la suya; con ancla no cambia.
+- Corregido: hijos directos del contenido de `KapiShell` que se aplastaban cuando la página era más alta que
+  la ventana (medido en Chrome: `KapiTabs` 40 → 8 px, `KapiAccordion` 145 → 2 px, `KapiCard` 667 → 36 px con
+  el contenido saliéndose de la tarjeta). Ahora conservan su alto ahí `KapiTabs`, `KapiAccordion`, `KapiCard`,
+  `KapiTable` con `card`, `KapiTree` con `virtual`, `KapiInputGroup`, `KapiInput` y `KapiTextarea` (y las
+  máscaras), `KapiFileViewer`, `KapiTruncate`, `KapiSkeleton`, `KapiDivider`, `KapiNotificationBell` y
+  `KapiPageHeader`. Lo que está hecho para llenar y encogerse sigue igual: `KapiTable fill`,
+  `KapiScrollArea`, `KapiChatThread` y cualquier hijo con `flex: 1; min-height: 0` (las reglas nuevas tienen
+  especificidad cero, así que un `flex` de la app gana). Una `KapiCard` que dependía de encogerse sin
+  `flex: 1` para que scrollee algo adentro necesita ahora ese `flex: 1`.
 
 ### Patrones de la primera app
 

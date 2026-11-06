@@ -1,5 +1,6 @@
 import { useEffect, useState, type RefObject } from "react";
 import { docOf, rootNodeOf } from "./ownerDocument";
+import { usePortalRootOverride } from "./portalRoot";
 
 /** Selector de la raíz de tokens/tema del design system. */
 export const KAPI_ROOT_SELECTOR = ".kapi";
@@ -32,10 +33,13 @@ export const resolveKapiRoot = (from?: Element | null): HTMLElement | null => {
 
 /**
  * Destino de portal: se resuelve tras montar (seguro para SSR). Con `anchor`, desde el documento (o
- * shadow root) de ese elemento.
+ * shadow root) de ese elemento. Sin `anchor` no hay de dónde deducir la raíz, así que manda la que
+ * fijó un `KapiPortalRootProvider` (o la raíz `KapiShell`/`KapiRoot` que envuelve al componente): con
+ * varias raíces en una página es la propia y no la primera del documento.
  */
 export const useKapiRoot = (anchor?: RefObject<Element | null>): HTMLElement | null => {
   const [root, setRoot] = useState<HTMLElement | null>(null);
+  const override = usePortalRootOverride();
   useEffect(() => setRoot(resolveKapiRoot(anchor?.current)), [anchor]);
-  return root;
+  return anchor ? root : (override ?? root);
 };

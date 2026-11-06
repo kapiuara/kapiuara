@@ -212,6 +212,42 @@ Qué cambia y por qué esas dos líneas:
   incluye la hoja de todo módulo al que llega por el barrel aunque descarte su JS: ahí no ahorra nada.
 - **Una u otra, no las dos.** Con la condición, `styles.css` duplicaría lo que ya trae cada componente.
 
+## Embeber componentes en una página existente
+
+`KapiShell` es el marco de una app entera: su raíz `.kapi` ocupa la ventana (`100dvh`), es una fila flex,
+recorta y pinta el fondo de página. Para poner unos pocos componentes dentro de una página que ya existe (una
+isla en un sitio hecho con otra cosa, un formulario dentro de un CMS) va `KapiRoot`: la misma raíz `.kapi`
+(tokens, tema, fuente, `dir` y `useKapiTheme()`) sin el marco. Es un bloque normal que mide lo que su
+contenido, no recorta y deja ver el fondo de la página; no trae rail, panel ni la mecánica de clic derecho.
+
+```tsx
+import { KapiButton, KapiModal, KapiRoot, KapiToastContainer } from "@kapiuara/ui";
+import "@kapiuara/ui/styles.css";
+
+<KapiRoot brandTheme={{ primary: "#0f766e" }}>
+  <KapiButton tone="primary" onClick={() => setOpen(true)}>
+    Inscribirme
+  </KapiButton>
+  <KapiModal open={open} title="Inscripción" onClose={() => setOpen(false)}>
+    …
+  </KapiModal>
+  <KapiToastContainer />
+</KapiRoot>;
+```
+
+- Acepta `className`, `style`, `id`, `ref` y el resto de los atributos de un `<div>`, más `brandTheme` y
+  `storageNamespace`, que valen lo mismo que en `KapiShell`.
+- **Varias raíces en una página: cada una se queda con sus overlays.** `KapiRoot` y `KapiShell` fijan su propio
+  elemento como raíz de portales, así que un modal, offcanvas, confirm, paleta de comandos, carga, tour, botón
+  flotante (`KapiFab`) o toast que se abre desde adentro se monta en ESA raíz, con su tema y su marca, y no en el
+  primer `.kapi` del documento. Con raíces anidadas manda la más cercana, y un `KapiPortalRootProvider` tuyo
+  (arriba o adentro) sigue ganando. Los overlays con ancla (popover, menús, select) ya encontraban su raíz
+  desde el ancla, y `useKapiRoot()` sin ancla devuelve la misma raíz para un portal propio.
+- `KapiToastContainer` y `KapiDialogHost` leen un store global: monta uno solo por página, en la raíz donde
+  quieres que aparezcan. Con dos, cada toast se dibujaría en los dos.
+- Una raíz `.kapi` puesta a mano (`<div className="kapi">`) sigue siendo el marco de la app y no fija nada: para
+  embeber usa `KapiRoot`.
+
 ## iframes y shadow DOM
 
 Kapi se puede renderizar dentro de un `<iframe>` del mismo origen (portal de React a `iframe.contentDocument`, o
@@ -228,7 +264,9 @@ Lo que hace la app:
    `.kapi` ancestro, después el primero de su shadow root, después el de su documento.
 2. **`KapiPortalRootProvider` para los overlays sin ancla.** Modal, Offcanvas, SplitModal, CommandPalette,
    Loading, los diálogos imperativos, el Tour y los toasts no tienen de dónde deducir el documento: sin provider
-   van al primer `.kapi` del documento principal.
+   van al primer `.kapi` del documento principal. Si la raíz de ese árbol es un `KapiShell` o un `KapiRoot`, ya
+   está resuelto (cada uno fija su propio elemento, ver «Embeber componentes en una página existente»); el
+   provider hace falta cuando la raíz `.kapi` la pones a mano o cuando quieres mandarlos a otro nodo.
 
    ```tsx
    <KapiPortalRootProvider root={kapiRootDentroDelIframe}>
@@ -501,6 +539,12 @@ import "@kapiuara/ui/styles.css";            // + importá la fuente: @fontsourc
   accesible distinto (`aria-label` o `labels.region`), porque ambos usan por defecto «Panel contextual» y dos
   landmarks con el mismo nombre no se distinguen con un lector de pantalla.
 
+- **Hijos directos del contenido.** `main.kapi-content` es una columna flex que scrollea. Los componentes de la
+  librería conservan ahí su alto aunque la página sea más alta que la ventana (antes los que recortan o
+  scrollean por dentro, como `KapiTabs`, `KapiAccordion` o `KapiCard`, se encogían hasta casi desaparecer).
+  Para que un hijo llene el alto que queda y scrollee por dentro, dale `flex: 1; min-height: 0` (es lo que pide
+  `fill` en `KapiTable`): ese `flex` gana siempre. Un elemento tuyo con `overflow` distinto de `visible`, o con
+  alto fijo y sin contenido, se sigue encogiendo cuando la página desborda: ponle `flex-shrink: 0`.
 - `KapiRail` es presentacional: la app le pasa `activeId` + `onSelect` (deriva el activo de su router). `footer` para cuenta/tema.
 - Zonas fijas del rail: `brand` (arriba) y `footer` (abajo) no se mueven nunca. Cada ítem decide con `pinned`:
   `"start"` lo fija arriba bajo la marca, `"end"` abajo sobre el footer, y sin `pinned` va a la zona del medio, la

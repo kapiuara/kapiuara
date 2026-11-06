@@ -5,6 +5,7 @@ import { KapiSelect } from "../components/inputs/KapiSelect";
 import { KapiTable } from "../components/data/KapiTable";
 import { KapiContextSlot } from "../components/layout/KapiContextSlot";
 import { KapiRail } from "../components/layout/KapiRail";
+import { KapiRoot } from "../components/layout/KapiRoot";
 import { KapiShell } from "../components/layout/KapiShell";
 import { KapiThemeScript } from "../components/layout/KapiThemeScript";
 import { KapiTabs } from "../components/navigation/KapiTabs";
@@ -33,6 +34,13 @@ describe("SSR: los componentes principales se renderizan sin ventana", () => {
     );
     expect(html).toContain('class="kapi"');
     expect(html).toContain('data-theme="light"');
+  });
+
+  it("KapiRoot: la raíz para embeber sale con su clase, el tema y los hijos", () => {
+    const html = renderToString(<KapiRoot>Hola</KapiRoot>);
+    expect(html).toContain('class="kapi kapi--embed"');
+    expect(html).toContain('data-theme="light"');
+    expect(html).toContain("Hola");
   });
 
   it("KapiTable", () => {
