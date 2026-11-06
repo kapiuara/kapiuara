@@ -70,6 +70,7 @@ import {
   stickyInset,
   type StickyLayout
 } from "./tableCells";
+import { useRowKeyWarning } from "./useRowKeyWarning";
 import { useTableEdges } from "./useTableEdges";
 import { clientPage, DEFAULT_CLIENT_PAGE_SIZE, isClientPagination } from "./tablePaginationLogic";
 import { useColumnResize } from "./useColumnResize";
@@ -567,6 +568,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     }),
     []
   );
+
+  useRowKeyWarning("KapiTable", rows, keyField);
 
   const { resizeHandle } = useColumnResize({
     tableRef,

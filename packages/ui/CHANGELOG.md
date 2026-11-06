@@ -30,6 +30,9 @@
 - Corregido: `KapiCurrencyInput` perdía el signo de un importe negativo al salir del campo (el formulario
   enviaba el valor en positivo). `parseCurrency` y `maskCurrencyInput` leen y conservan un `-` inicial, así
   que también se puede tipear un importe negativo empezando por `-`.
+- Agregado: aviso de desarrollo (una vez, nunca en producción) en `KapiTable` y `KapiDataTable` cuando hay
+  filas sin valor en `keyField` o con el mismo valor: sin `keyField` y con filas sin `id`, un clic
+  seleccionaba todas las filas y nada lo señalaba.
 
 ### Patrones de la primera app
 

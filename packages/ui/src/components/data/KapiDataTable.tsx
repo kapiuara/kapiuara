@@ -41,6 +41,7 @@ import {
   type KapiTableColumnWidths,
   type KapiTableSortState
 } from "./tableLogic";
+import { useRowKeyWarning } from "./useRowKeyWarning";
 import { useTableEdges } from "./useTableEdges";
 import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiTableColumn, KapiTableKeyField, KapiTableRowHooks } from "./tableTypes";
@@ -132,6 +133,7 @@ export function KapiDataTable<T, K extends KapiTableKeyField<T> = KapiTableKeyFi
   id
 }: KapiDataTableProps<T, K>) {
   const text = useLabels("table", DEFAULT_TABLE_LABELS, labels);
+  useRowKeyWarning("KapiDataTable", rows, keyField);
   const locale = useKapiLocale();
 
   const [activeSort, commitSort] = useControllableState<KapiTableSortState | null>(
