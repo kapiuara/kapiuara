@@ -45,7 +45,12 @@ Block 2 (under the standing delegation; after block 1)
 - [x] T6 · S11 · inline · 0817d59 (RED 2/4 → GREEN)
 - [x] T7 · S12, S13 · inline · fae7eb1 (node import + node16/nodenext tsc verified in the scratch consumer)
 - [x] T8 · block 1 gate · `pnpm check -- --maxWorkers=2` 4071 tests, 0 lint warnings; `pnpm build` (fix-dts + check-node-import); gestion `tsc --noEmit` OK
-- [ ] T9+ · block 2 (S14–S23), planned after block 1
+- [ ] T9 · S14, S15, S16 · delegated (one bounded writer; context backstop) ·
+- [ ] T10 · S17, S18 · · 
+- [ ] T11 · S19, S20 · ·
+- [ ] T12 · S21 · ·
+- [ ] T13 · S22, S23 · ·
+- [ ] T14 · block 2 gate + Docker visual + verifier ·
 
 Route evidence: each fix is a small independent change (<100 lines), so they run inline one after another; no parallel writers.
 
@@ -57,3 +62,4 @@ Route evidence: each fix is a small independent change (<100 lines), so they run
 - L4 (2026-11-06): block 1 done. Decisions: S6 shows the raw value as fallback label except while `loading` (keeps the placeholder), documented way to get the label up front is passing the option in `options`. S9: sign-aware mask/parse, so a negative amount can also be typed (leading `-`). S3: the field consumes Escape while the calendar is open (same contract as KapiSelect); KapiFacetedSearch moved its date Escape handler to capture to keep cancelling with one Escape (regression caught by the suite). S11: dev warning only, types unchanged. S12: `#kapi-css/*` default is `dist/css/none.js` (empty ES module). S13 + part of S17: `scripts/fix-dts.mjs` adds `.js`/`/index.js` to relative specifiers and strips CSS imports from `.d.ts`; `scripts/check-node-import.mjs` guards Node loading. Scratch consumer: node16/nodenext 129 errors → 2 (the two README snippet errors of S18), consumer vitest without inlining passes, both CSS modes same size as before (224.22 / 110.78 kB). Also fixed the old lint warning in `ssrHydration.test.tsx`.
 - L5: pending: Docker visual regression for block 1; push/PR (no token); block 2 (S14–S23).
 - L6 (2026-11-06): Docker visual regression for block 1: 368 passed. Independent verifier (baseline 926b196 vs fix/adopcion, real Chrome + jsdom differential): S1–S5, S7–S13 PASS; S6 PARTIAL with one blocker: `KapiSelect value=""` lost its placeholder and gained a clear button (`withUnknownValues` treated "" as an unknown value). Corrected: the empty string is "no value" (RED 2 → GREEN). Also from its advisories: `useHotkey("space")` keeps requiring the exact Shift; CHANGELOG states that `renderValue` gets a fallback option without `data` and that the date facet's Escape no longer reaches ancestors. Advisories left as-is: with `total: 0` the page is not reset when a filter empties the list (parents reset the page on filter change, as S1 asks); the `.d.ts` rewriter would also touch a resolvable `from "./x"` inside a comment (none in dist; the build check lists unresolved ones). Recheck of the blocker: focused tests + full gate.
+- L7 (2026-11-06): block 2 started. Decisions for T9: S14 = new `KapiRoot` component (`.kapi.kapi--embed`, co-located CSS, same theme wiring as KapiShell, no layout); S15 = `KapiRoot` (and KapiShell if it does not already) provides `KapiPortalRootProvider` with its own element; S16 = component-level fix for scroll-container children crushed inside `.kapi-content`, no blanket `flex-shrink: 0`. One writer at a time (standing constraint), parent owns git and the Docker visual run.
