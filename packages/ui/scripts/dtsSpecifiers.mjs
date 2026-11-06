@@ -7,6 +7,7 @@
 const RELATIVE = /(\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)(["'])(\.{1,2}(?:\/[^"']*)?)\2/gm;
 const CSS_IMPORT = /^[ \t]*import\s+["'][^"']+\.css["'];?[ \t]*\r?\n?/gm;
 const HAS_EXTENSION = /\.(?:[cm]?js|json)$/;
+const ANY_SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|^\s*import\s+)(["'])([^"']+)\1/gm;
 
 /** El `.d.ts` sin sus imports de CSS (no declaran nada: solo existen para el bundler del fuente). */
 export const withoutCssImports = (code) => code.replace(CSS_IMPORT, "");
@@ -26,3 +27,22 @@ export const withJsExtensions = (code, resolve) =>
 /** Especificadores relativos que siguen sin extensión (los que `withJsExtensions` no pudo resolver). */
 export const extensionlessSpecifiers = (code) =>
   [...code.matchAll(RELATIVE)].map((m) => m[3]).filter((specifier) => !HAS_EXTENSION.test(specifier));
+
+/**
+ * Paquetes que importa el `.d.ts` (sin subpath, sin repetir): `"react/jsx-runtime"` → `"react"`,
+ * `"@scope/name/x"` → `"@scope/name"`. Relativos y módulos `node:` no cuentan. `fix-dts.mjs` exige
+ * que cada uno sea dependencia o peer: un tipo importado de una devDependency no le resuelve a la app.
+ */
+export const packageSpecifiers = (code) => [
+  ...new Set(
+    [...code.matchAll(ANY_SPECIFIER)]
+      .map((m) => m[2])
+      .filter((specifier) => !specifier.startsWith(".") && !specifier.startsWith("node:"))
+      .map((specifier) =>
+        specifier
+          .split("/")
+          .slice(0, specifier.startsWith("@") ? 2 : 1)
+          .join("/")
+      )
+  )
+];

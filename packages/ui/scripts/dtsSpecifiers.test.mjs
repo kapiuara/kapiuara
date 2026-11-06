@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { extensionlessSpecifiers, withJsExtensions, withoutCssImports } from "./dtsSpecifiers.mjs";
+import {
+  extensionlessSpecifiers,
+  packageSpecifiers,
+  withJsExtensions,
+  withoutCssImports
+} from "./dtsSpecifiers.mjs";
 
 const resolve = (specifier) =>
   ({
@@ -46,5 +51,24 @@ describe("withJsExtensions", () => {
     const once = withJsExtensions('export * from "./KapiSelect";', resolve);
     expect(withJsExtensions(once, resolve)).toBe(once);
     expect(extensionlessSpecifiers(once)).toEqual([]);
+  });
+});
+
+describe("packageSpecifiers", () => {
+  it("lista los paquetes importados, sin el subpath y sin repetir", () => {
+    const code = [
+      'import type { Ref } from "react";',
+      'import { jsx } from "react/jsx-runtime";',
+      'import type { KapiTokenName } from "@kapiuara/tokens";',
+      "export type Icon = import('lucide-react').LucideIcon;",
+      'export * from "@kapiuara/tokens/tokens";',
+      'import "./KapiSelect.js";',
+      'export { a } from "../index.js";'
+    ].join("\n");
+    expect(packageSpecifiers(code)).toEqual(["react", "@kapiuara/tokens", "lucide-react"]);
+  });
+
+  it("no cuenta relativos ni módulos de Node", () => {
+    expect(packageSpecifiers('export * from "./a.js";\nimport { x } from "node:fs";\n')).toEqual([]);
   });
 });

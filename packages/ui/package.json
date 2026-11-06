@@ -21,7 +21,8 @@
     },
     "./styles.css": "./dist/kapi.css",
     "./styles.layered.css": "./dist/kapi.layered.css",
-    "./base.css": "./dist/css/base.css"
+    "./base.css": "./dist/css/base.css",
+    "./package.json": "./package.json"
   },
   "imports": {
     "#kapi-css/*": {
