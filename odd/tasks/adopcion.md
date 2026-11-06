@@ -1,0 +1,56 @@
+Objective: fix what the adoption audit (2026-11-06, three read-only agents on main 926b196) found, so `@kapiuara/ui` can be integrated into several systems without bugs or surprises.
+Branch: fix/adopcion (local; no GitHub token in this session, so no push/PR) · Delivery: work-unit commits, block 1 first · Runner: vitest (`pnpm check -- --maxWorkers=2`), `pnpm build`, visual regression in Docker when CSS/demo changes.
+Policy: no breaking changes (new behaviour is a fix or additive); no tag or release.
+
+## Specs
+
+Each S# is an audit finding (reproduced by the agents; S12–S13 re-checked by the parent). Fix direction is the audit's unless noted.
+
+Block 1 (authorized in L2: "los bugs y los dos problemas de integración que verifiqué")
+
+- S1: KapiTable server pagination / KapiPagination: with `total: 0` while loading the clamp calls `onPageChange(1)`, so the user never leaves page 1 and a deep-linked page is lost (`KapiTable.tsx:586-592`, `KapiPagination.tsx:79-81`). Do not notify a clamp while `total` is 0 (nothing to clamp against) or while the table is `loading`.
+- S2: a dialog rendered as a React child of another dialog: Escape closes both (`useNativeDialog.ts:99`, `onCancel` bubbles through the React tree). Ignore `cancel`/`close` events whose target is not the dialog itself.
+- S3: KapiDatePicker / KapiDateRangePicker: Escape in the text field with the calendar open also closes the parent modal/offcanvas (`KapiDatePicker.tsx:306`, `KapiDateRangePicker.tsx:348`). Close only the calendar (same contract as KapiSelect).
+- S4: KapiDatePicker (and range): typed `1205202` commits year 202 (`datePickerLogic.ts:435`, `\d{2,4}`). Accept only 2 or 4 year digits; otherwise restore like any invalid text.
+- S5: KapiDatePicker `mode="date"`: "Hoy" emits the current time of day and blur re-emits midnight (`KapiDatePicker.tsx:383`). Emit once, at start of day when the mode has no time.
+- S6: KapiSelect whose value is not in the known options (async `loadOptions` with a preset value, or a sync value missing from `options`): shows the placeholder and no clear button although the hidden input submits the value (`useSelectSource.ts:98`, `KapiSelect.tsx:817`). The control must not look empty: `hasValue` follows the value, and the raw value is shown until its label is known.
+- S7: `useHotkey("/")` / `"?"` never fire on layouts where the character needs Shift (`hotkeyLogic.ts:65`). Ignore `shiftKey` when the combo key is a single non-letter character and the combo does not name `shift`.
+- S8: `kapiToast.promise`: if the loading toast was closed or evicted, the success/error result is lost (`toastStore.ts:204-206`). Show a fresh toast when the id no longer exists.
+- S9: KapiCurrencyInput: a negative value loses its sign on blur (`KapiMaskedInput.tsx:230`, `maskLogic.ts:76`). Keep the sign.
+- S10: KapiDatePicker with an Invalid Date `value` throws "Too many re-renders" (`KapiDatePicker.tsx:207-211`, NaN key). Treat an invalid date as `null`.
+- S11: KapiTable `selectable` without `keyField` on rows that have no `id`: one click selects every row (`KapiTable.tsx:138`, default `"id"`). Dev-only warning when row keys are missing or duplicated (types unchanged: requiring `keyField` would break existing callers).
+- S12: Node cannot load the package: `import("@kapiuara/ui")` → `ERR_UNKNOWN_FILE_EXTENSION` for `dist/css/none.css` (`package.json` `imports` `#kapi-css/*` default, `scripts/css-modules.mjs:14`). Breaks Vite SSR with default externals and consumer vitest. The default (no `kapi-css` condition) target must be loadable by Node.
+- S13: types unusable under `moduleResolution: node16`/`nodenext`: `dist/index.d.ts` re-exports without extensions (129 × TS2305). Emitted declarations must resolve under node16/nodenext as well as bundler.
+
+Block 2 (under the standing delegation; after block 1)
+
+- S14: `.kapi` is both token scope and app-shell layout (`kapi.css:120-125`, `shell.css:8-10`); it cannot wrap a few components in an existing page. Provide and document an embed root.
+- S15: two `.kapi` roots: modal/toasts mount in the first root (`kapiRoot.ts:19-31`). Document `KapiPortalRootProvider` for multi-root pages; resolve the nearest root when possible.
+- S16: direct children of the KapiShell content area get crushed when content overflows (`kapi.css:370-379`: Tabs 8px, Accordion 0px).
+- S17: `.d.ts` hygiene: `@kapiuara/tokens` import leaks into `dist/hooks/themeDeriveLogic.d.ts`; CSS imports inside `.d.ts`.
+- S18: README: SSR/Node notes, RSC claim about class helpers (28 helpers live in `"use client"` modules), snippets that do not compile (L550, L1420), server-side filtering example, component index (35 components absent).
+- S19 (perf): KapiSelect without `virtual` mounts every option (10 000 options: open 815 ms vs 5 ms); auto-virtualise above a threshold; O(options × selected) lookups → Set.
+- S20 (perf): KapiTabs/KapiSegmented register per-instance un-throttled window listeners (`useSlidingIndicator.ts:92-95`, `useScrollEdges.ts:96-98`); closed KapiDatePicker stays in the dismiss stack; two un-memoised context values (`KapiContextPanel.tsx:428-434`, `KapiOffcanvasStack.tsx:133`).
+- S21 (DX): ~450 optional props without `| undefined` (TS2375 when forwarding under `exactOptionalPropertyTypes`); 9 collection props reject `readonly` arrays.
+- S22 (DX): silent misuse → dev-only warn-once (`kapiToast` without container, overlay outside `.kapi`, duplicate option values).
+- S23: minor: KapiNumberStepper accepts `Infinity`/`0x1F`/non-step values; uncontrolled table selection keeps ids of deleted rows; native form reset does not reset KapiSelect; unscoped `[dir]` rules; `./package.json` export.
+
+## Tasks
+
+- [ ] T1 · S1 · inline ·
+- [ ] T2 · S2, S3 · inline ·
+- [ ] T3 · S4, S5, S10 · inline ·
+- [ ] T4 · S6 · inline ·
+- [ ] T5 · S7, S8, S9 · inline ·
+- [ ] T6 · S11 · inline ·
+- [ ] T7 · S12, S13 · inline ·
+- [ ] T8 · block 1 gate (check, build, node import, node16 tsc, gestion typecheck) ·
+- [ ] T9+ · block 2 (S14–S23), planned after block 1
+
+Route evidence: each fix is a small independent change (<100 lines), so they run inline one after another; no parallel writers.
+
+## Log
+
+- L1 (user, 2026-11-06, verbatim): "cambie de modelo . analazi si la lbira esta bien es logica rapida imepele dinaimca y peremte itnegrase en varios istmeas ahora asi como esta. debe quedar bien sin ubg iptioza usable comoda facil"
+- L2 (user, 2026-11-06, verbatim, answering "¿Arranco a corregir, empezando por los bugs y los dos problemas de integración que verifiqué? Sería en una rama local con commits, porque sin token no puedo pushear."): "si dlae"
+- L3: audit evidence: reproduction tests in the agents' scratch (`findings.test.tsx`, bug hunt); parent spot-checked S1, S2 (code), S12 (`node -e import` → ERR_UNKNOWN_FILE_EXTENSION), S13 (`dist/index.d.ts` extensionless).

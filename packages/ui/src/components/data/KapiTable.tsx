@@ -582,8 +582,13 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   });
 
   const info = clientView ? clientView.info : serverPaging ? computePagination(serverPaging) : null;
-  // Solo modo servidor: el cliente confirma su página acotada en el efecto de la paginación.
-  const pagePropOut = serverPaging && info && info.page !== serverPaging.page ? info.page : null;
+  // Solo modo servidor: el cliente confirma su página acotada en el efecto de la paginación. Mientras
+  // carga o sin total (el padre lo vacía al pedir otra página) no hay rango contra el que corregir:
+  // avisar la página 1 no dejaría salir de ella.
+  const pagePropOut =
+    serverPaging && info && !loading && serverPaging.total > 0 && info.page !== serverPaging.page
+      ? info.page
+      : null;
   const onPageChangeRef = useRef(serverPaging?.onPageChange);
   onPageChangeRef.current = serverPaging?.onPageChange;
   // Página fuera de rango (cambió pageSize o el filtro): avisar al padre la página efectiva.

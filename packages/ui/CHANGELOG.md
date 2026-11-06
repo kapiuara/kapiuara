@@ -2,6 +2,13 @@
 
 ## No publicado
 
+### Correcciones de la auditoría de adopción
+
+- Corregido: `KapiTable` con paginación de servidor y `KapiPagination` ya no avisan `onPageChange(1)` cuando
+  `total` es 0 (ni `KapiTable` mientras `loading`): un padre que vacía el total al pedir otra página no
+  podía salir de la página 1 y perdía una página inicial tomada de la URL. Con datos, una página fuera de
+  rango se sigue corrigiendo.
+
 ### Patrones de la primera app
 
 - Agregado: `KapiPageHeader` acepta `breadcrumbs` (ítems de `KapiBreadcrumb`) y dibuja las migas arriba del

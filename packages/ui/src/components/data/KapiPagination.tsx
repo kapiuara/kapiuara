@@ -75,10 +75,11 @@ export function KapiPagination({
 }: KapiPaginationProps) {
   const text = useLabels("pagination", DEFAULT_LABELS, labels);
   const info = computePagination({ page, pageSize, total });
-  // Si el padre pasó una página fuera de rango, avisarle la página efectiva.
+  // Si el padre pasó una página fuera de rango, avisarle la página efectiva. Con `total` en 0 no hay
+  // rango contra el que corregir: suele ser un pedido en curso, y avisar la página 1 la perdería.
   useEffect(() => {
-    if (info.page !== page) onPageChange(info.page);
-  }, [info.page, page, onPageChange]);
+    if (total > 0 && info.page !== page) onPageChange(info.page);
+  }, [total, info.page, page, onPageChange]);
   return (
     <KapiPaginationFooter
       {...rest}
