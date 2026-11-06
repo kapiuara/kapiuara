@@ -30,7 +30,8 @@ import {
   type KapiSelectOption,
   type KapiSelectValue,
   SELECT_MENU_PLACEMENT,
-  resolveChipLabel
+  resolveChipLabel,
+  withUnknownValues
 } from "./selectLogic";
 import { isCreateRow, menuItems, withCreated } from "./asyncSelectLogic";
 import { useOwnField } from "./ownField";
@@ -443,7 +444,13 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   });
   const { isAsync, filtered, asyncLoading, loadError } = source;
   // "Todas" se muestra aunque la lista cargada no la traiga (async).
-  const selected = useMemo(() => (isAll ? [allEntry] : source.selected), [isAll, allEntry, source.selected]);
+  // Un valor sin opción conocida (async con valor precargado, opciones que todavía no llegaron) se
+  // muestra tal cual: el formulario lo envía igual, así que el control no puede verse vacío. Con
+  // `loading` se espera a las opciones, como antes.
+  const selected = useMemo(() => {
+    if (isAll) return [allEntry];
+    return loading ? source.selected : withUnknownValues(source.selected, current);
+  }, [isAll, allEntry, source.selected, loading, current]);
 
   const creator = useSelectCreate<T>({
     onCreate,
