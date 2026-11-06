@@ -46,11 +46,11 @@ Block 2 (under the standing delegation; after block 1)
 - [x] T7 · S12, S13 · inline · fae7eb1 (node import + node16/nodenext tsc verified in the scratch consumer)
 - [x] T8 · block 1 gate · `pnpm check -- --maxWorkers=2` 4071 tests, 0 lint warnings; `pnpm build` (fix-dts + check-node-import); gestion `tsc --noEmit` OK
 - [x] T9 · S14, S15, S16 · delegated (one bounded writer; context backstop) · 27a60cb + ca96008 (gate 4096 tests, build, gestion tsc; Docker visual 367/368, the one diff is the props reference counter, baseline regenerated in Docker)
-- [ ] T10 · S17, S18 · inline · S17 done in 253008c (RED: build check failed on `hooks/themeDeriveLogic.d.ts`; GREEN: 308 `.d.ts`, no foreign package) + `./package.json` export from S23. S18 rest (server-side filtering example, component index) still open.
+- [ ] T10 · S17, S18 · inline · S17 done in 253008c (RED: build check failed on `hooks/themeDeriveLogic.d.ts`; GREEN: 308 `.d.ts`, no foreign package) + `./package.json` export from S23. S18: server-side filtering example added to the README (compiled against dist in scratch); component index still open.
 - [x] T11 · S19, S20 · delegated (one bounded writer; context backstop) · 2d1a27f + rtl spec wait (gate 4144 tests, build, gestion tsc, Docker visual 368 passed)
 - [x] T12 · S21 · delegated (one bounded writer; context backstop) · dc883c6 + correction a28bfbd (RED 565 members / 52 TS2375 → GREEN 0; gate 4161 tests, build, gestion tsc)
-- [ ] T13 · S22, S23 · inline · S22 part: toast without container warns, ba711d6 (RED 1/3 → GREEN). Rest open, see `adopcion-pendientes.md`.
-- [x] T14 · block 2 gate + Docker visual + verifier · gate 4164 tests, 0 lint warnings; build; gestion tsc; Docker visual 368 passed three runs in a row (33c7d7b, no baseline changed); independent verifier: S14–S16, ca96008, S19, S20, S21, invariants PASS, one type blocker corrected in a28bfbd and rechecked (regress probe 10 → 3 errors, the 3 are the admitted class)
+- [ ] T13 · S22, S23 · inline · S22 part: toast without container warns (ba711d6, RED 1/3 → GREEN) and overlay without any `.kapi` root warns (61ce83e, RED 1/3 → GREEN). Rest open, see `adopcion-pendientes.md`.
+- [x] T14 · block 2 gate + Docker visual + verifier · gate 4167 tests, 0 lint warnings; build; gestion tsc; Docker visual 368 passed four runs (33c7d7b, no baseline changed; last run on the branch head); independent verifier: S14–S16, ca96008, S19, S20, S21, invariants PASS, one type blocker corrected in a28bfbd and rechecked (regress probe 10 → 3 errors, the 3 are the admitted class)
 
 Route evidence: each fix is a small independent change (<100 lines), so they run inline one after another; no parallel writers.
 

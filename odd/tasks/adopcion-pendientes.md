@@ -1,6 +1,6 @@
 # Adoption audit: what is still pending
 
-Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lists only what is NOT done yet, so the work can be resumed without re-reading the audit. Branch: `fix/adopcion` (local, not pushed). Last update: 2026-11-06, 13:00.
+Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lists only what is NOT done yet, so the work can be resumed without re-reading the audit. Branch: `fix/adopcion` (local, not pushed). Last update: 2026-11-06, 12:57.
 
 ## Status at a glance
 
@@ -11,11 +11,12 @@ Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lis
 | S19–S20 (Select auto-virtualisation, shared window listeners) | Done, verified independently |
 | S21 (`\| undefined` on optional props, `readonly` collection props) | Done, verified; one type blocker found and corrected |
 | S17 (no foreign package in `.d.ts`) | Done |
-| S22 | One of four warnings done (toast without container) |
-| S18 (rest), S22 (rest), S23 | Analysed, not implemented (see below) |
+| S22 | Two of four warnings done (toast without container, overlay without any `.kapi` root) |
+| S18 | Server-side filtering example done; component index pending |
+| S22 (rest), S23 | Analysed, not implemented (see below) |
 | Push and pull request | Blocked: no GitHub token in the session |
 
-Last local checks on the branch head: `pnpm check` 4164 tests, 0 lint warnings; `pnpm build`; gestion `tsc --noEmit`; Docker visual regression 368 passed, three runs in a row, no baseline changed.
+Last local checks on the branch head: `pnpm check` 4167 tests, 0 lint warnings; `pnpm build`; gestion `tsc --noEmit`; Docker visual regression 368 passed (four runs with the final RTL spec), no baseline changed.
 
 ## 1. Delivery (needs the user)
 
@@ -32,15 +33,13 @@ Last local checks on the branch head: `pnpm check` 4164 tests, 0 lint warnings; 
 ## 3. Analysed, not implemented
 
 ### S18: README
-- No example of server-side filtering (`manualFilter`, `KapiTableFilterState`).
 - 35 exported components are absent from the README (`KapiCard`, `KapiStack`, `KapiGrid`, `KapiEmpty`, `KapiPopover`, `KapiProgress`, `KapiTag`…). Direction: a component index (one line per component, by category), generated or checked by a test so it cannot drift.
 - Three snippets are pseudo-code (`render: …`, `…` inside a tag). Low priority.
 
 ### S22: silent misuse (dev warnings, warn once)
-- An overlay or portal rendered outside any `.kapi` root portals to `body`, unstyled, with no warning (`hooks/kapiRoot.ts`).
 - Duplicate option values in `KapiSelect`/`KapiTabs`/`KapiSegmented`: two `aria-selected` options.
 - `value` without `onChange` on `KapiSelect`/`KapiTabs`: silently read-only.
-- Patterns to follow: `data/useRowKeyWarning.ts` (per instance) and the host checks in `overlays/dialogStore.ts` and `feedback/toastStore.ts` (per store, deferred).
+- Patterns to follow: `data/useRowKeyWarning.ts` (per instance) and the deferred checks in `overlays/dialogStore.ts`, `feedback/toastStore.ts` and `hooks/kapiRoot.ts` (once, checked on the next tick to avoid false positives).
 
 ### S23: minor defects
 - `KapiNumberStepper` accepts `Infinity`, `0x1F`, and `2.5` with `step={1}`.
@@ -60,7 +59,7 @@ Last local checks on the branch head: `pnpm check` 4164 tests, 0 lint warnings; 
 - `KapiTabs`/`KapiSegmented` still create one `ResizeObserver` per instance (`KapiChatThread` depends on observer delivery order).
 - Server pagination with `total: 0`: the table no longer resets the page to 1 by itself, so the app must reset `page` when a filter changes.
 - `KapiTable` without `keyField` on rows with no `id` still selects every row on one click; there is a dev warning, the types do not force `keyField`.
-- Behaviour changes shipped in this branch (all in the CHANGELOG): `KapiSelect` shows the raw value when it has no known option; `KapiCurrencyInput` accepts a leading `-`; an open date-picker calendar consumes Escape; a `KapiCard` that relied on shrinking inside the shell content now needs `flex: 1`; `deriveTheme` returns `--kapi-*` keys typed with a template string; `kapiToast` without a container warns.
+- Behaviour changes shipped in this branch (all in the CHANGELOG): `KapiSelect` shows the raw value when it has no known option; `KapiCurrencyInput` accepts a leading `-`; an open date-picker calendar consumes Escape; a `KapiCard` that relied on shrinking inside the shell content now needs `flex: 1`; `deriveTheme` returns `--kapi-*` keys typed with a template string; `kapiToast` without a container and an overlay without any `.kapi` root warn once.
 - Not covered by the audit at all: Firefox and Safari, React 18, Jest/webpack/Remix consumers, shadow DOM, hydration checks, memory.
 
 ## 5. Visual regression notes
