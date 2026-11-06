@@ -8,8 +8,10 @@ import { openRoute } from "./openRoute";
  *
  * El catálogo fija el LTR (que no cambia: las propiedades lógicas valen lo mismo que left/right).
  * Acá se mira que el espejo exista: cáscara, campos, tabla con fijas, navegación y diálogos. El
- * `dir` se pone después de cargar y se esperan dos frames, así los indicadores deslizantes y las
- * sombras de la tabla se re-miden con la dirección nueva.
+ * `dir` se pone después de cargar y se esperan cuatro frames, así los indicadores deslizantes y las
+ * sombras de la tabla se re-miden con la dirección nueva: el resize se atiende en el frame siguiente
+ * (`onViewportChange`, un recálculo por frame compartido) y el render que mueve el indicador recién
+ * se pinta en el otro. Con dos frames la foto salía a mitad de camino (2 píxeles en `data/graficos`).
  */
 const ROUTES: CatalogRoute[] = [
   { group: "inputs", section: "campos" },
@@ -32,6 +34,7 @@ const setRtl = async (page: Page) => {
   await page.evaluate(async () => {
     document.querySelector(".kapi")?.setAttribute("dir", "rtl");
     window.dispatchEvent(new Event("resize"));
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
     await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
   });
 };
