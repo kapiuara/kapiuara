@@ -1,6 +1,6 @@
 # Adoption audit: what is still pending
 
-Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lists only what is NOT done yet, so the work can be resumed without re-reading the audit. Branch: `fix/adopcion` (local, not pushed). Last update: 2026-11-06, 12:57.
+Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lists only what is NOT done yet, so the work can be resumed without re-reading the audit. Delivered in PR #162 (branch `fix/adopcion`), merged into `main` as 75ab667 on 2026-11-06 with CI green (`check` and `visual`). No tag or release.
 
 ## Status at a glance
 
@@ -14,13 +14,13 @@ Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lis
 | S22 | Two of four warnings done (toast without container, overlay without any `.kapi` root) |
 | S18 | Server-side filtering example done; component index pending |
 | S22 (rest), S23 | Analysed, not implemented (see below) |
-| Push and pull request | Blocked: no GitHub token in the session |
+| Push and pull request | Done: PR #162 merged as 75ab667 |
 
-Last local checks on the branch head: `pnpm check` 4167 tests, 0 lint warnings; `pnpm build`; gestion `tsc --noEmit`; Docker visual regression 368 passed (four runs with the final RTL spec), no baseline changed.
+Last local checks on the branch head (CI repeated them on the PR): `pnpm check` 4167 tests, 0 lint warnings; `pnpm build`; gestion `tsc --noEmit`; Docker visual regression 368 passed (four runs with the final RTL spec), no baseline changed.
 
-## 1. Delivery (needs the user)
+## 1. Delivery
 
-- Push `fix/adopcion` and open the PR: `git push -u origin fix/adopcion` from the repo root. CI has not run on any of these commits.
+- Nothing pending: PR #162 is merged. New work starts from `main` on a new branch.
 - No tag or release was made.
 
 ## 2. Decisions for the user
@@ -84,5 +84,5 @@ Suggested migrations, none applied:
 ## How to resume
 
 1. Read `odd/tasks/adopcion.md` until `## Log`, then this file.
-2. `git log --oneline main..fix/adopcion` shows what is committed.
-3. Suggested order: push and PR → section 2 decisions → S22 rest → S23 → S18 component index.
+2. `git log --oneline 926b196..75ab667` shows what was delivered.
+3. Suggested order: section 2 decisions → S22 rest → S23 → S18 component index.
