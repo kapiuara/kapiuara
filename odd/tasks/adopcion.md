@@ -37,14 +37,14 @@ Block 2 (under the standing delegation; after block 1)
 
 ## Tasks
 
-- [ ] T1 · S1 · inline ·
-- [ ] T2 · S2, S3 · inline ·
-- [ ] T3 · S4, S5, S10 · inline ·
-- [ ] T4 · S6 · inline ·
-- [ ] T5 · S7, S8, S9 · inline ·
-- [ ] T6 · S11 · inline ·
-- [ ] T7 · S12, S13 · inline ·
-- [ ] T8 · block 1 gate (check, build, node import, node16 tsc, gestion typecheck) ·
+- [x] T1 · S1 · inline · abce4bb (RED 4/5 → GREEN)
+- [x] T2 · S2, S3 · inline · c4ac1d1 (RED 3/3 → GREEN)
+- [x] T3 · S4, S5, S10 · inline · c4ac1d1 (RED 6/7 → GREEN)
+- [x] T4 · S6 · inline · c2edc99 (RED from the audit run; GREEN 7/7)
+- [x] T5 · S7, S8, S9 · inline · 0318fed (RED 7 → GREEN)
+- [x] T6 · S11 · inline · 0817d59 (RED 2/4 → GREEN)
+- [x] T7 · S12, S13 · inline · HEAD of block 1 (node import + node16/nodenext tsc verified in the scratch consumer)
+- [x] T8 · block 1 gate · `pnpm check -- --maxWorkers=2` 4071 tests, 0 lint warnings; `pnpm build` (fix-dts + check-node-import); gestion `tsc --noEmit` OK
 - [ ] T9+ · block 2 (S14–S23), planned after block 1
 
 Route evidence: each fix is a small independent change (<100 lines), so they run inline one after another; no parallel writers.
@@ -54,3 +54,5 @@ Route evidence: each fix is a small independent change (<100 lines), so they run
 - L1 (user, 2026-11-06, verbatim): "cambie de modelo . analazi si la lbira esta bien es logica rapida imepele dinaimca y peremte itnegrase en varios istmeas ahora asi como esta. debe quedar bien sin ubg iptioza usable comoda facil"
 - L2 (user, 2026-11-06, verbatim, answering "¿Arranco a corregir, empezando por los bugs y los dos problemas de integración que verifiqué? Sería en una rama local con commits, porque sin token no puedo pushear."): "si dlae"
 - L3: audit evidence: reproduction tests in the agents' scratch (`findings.test.tsx`, bug hunt); parent spot-checked S1, S2 (code), S12 (`node -e import` → ERR_UNKNOWN_FILE_EXTENSION), S13 (`dist/index.d.ts` extensionless).
+- L4 (2026-11-06): block 1 done. Decisions: S6 shows the raw value as fallback label except while `loading` (keeps the placeholder), documented way to get the label up front is passing the option in `options`. S9: sign-aware mask/parse, so a negative amount can also be typed (leading `-`). S3: the field consumes Escape while the calendar is open (same contract as KapiSelect); KapiFacetedSearch moved its date Escape handler to capture to keep cancelling with one Escape (regression caught by the suite). S11: dev warning only, types unchanged. S12: `#kapi-css/*` default is `dist/css/none.js` (empty ES module). S13 + part of S17: `scripts/fix-dts.mjs` adds `.js`/`/index.js` to relative specifiers and strips CSS imports from `.d.ts`; `scripts/check-node-import.mjs` guards Node loading. Scratch consumer: node16/nodenext 129 errors → 2 (the two README snippet errors of S18), consumer vitest without inlining passes, both CSS modes same size as before (224.22 / 110.78 kB). Also fixed the old lint warning in `ssrHydration.test.tsx`.
+- L5: pending: Docker visual regression for block 1; push/PR (no token); block 2 (S14–S23).
