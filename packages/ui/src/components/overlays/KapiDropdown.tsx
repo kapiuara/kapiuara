@@ -23,7 +23,7 @@ export type KapiDropdownProps<T extends KapiDropdownOption = KapiDropdownOption>
   /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */
   defaultValue?: T | undefined;
   /** Opciones primitivas; también son la etiqueta visible. */
-  options: T[];
+  options: readonly T[];
   /** Se llama con la opción elegida (con su tipo original: un número sigue siendo número). */
   onChange?: ((value: T) => void) | undefined;
   /** Ícono (lucide-react) a la izquierda del chip. */

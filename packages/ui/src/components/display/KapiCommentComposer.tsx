@@ -67,7 +67,7 @@ export type KapiCommentComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaE
   /** Textos fijos (clave `commentComposer`). */
   labels?: KapiLabelsOverride<KapiCommentComposerLabels> | undefined;
   /** Ref al `<textarea>`. */
-  ref?: Ref<HTMLTextAreaElement>;
+  ref?: Ref<HTMLTextAreaElement> | undefined;
 };
 
 /**

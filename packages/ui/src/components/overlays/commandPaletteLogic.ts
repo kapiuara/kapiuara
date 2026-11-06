@@ -9,8 +9,8 @@ export type CommandLike = {
   id: string;
   /** Plain-text label used for matching (the component derives it from `label`). */
   text: string;
-  keywords?: readonly string[];
-  disabled?: boolean;
+  keywords?: readonly string[] | undefined;
+  disabled?: boolean | undefined;
 };
 
 export type GroupLike<C extends CommandLike> = {
@@ -24,7 +24,7 @@ export const nodeText = (node: unknown): string => {
   if (typeof node === "number") return String(node);
   if (Array.isArray(node)) return node.map(nodeText).join("");
   if (node && typeof node === "object" && "props" in node) {
-    return nodeText((node as { props?: { children?: unknown } }).props?.children);
+    return nodeText((node as { props?: { children?: unknown } | undefined }).props?.children);
   }
   return "";
 };

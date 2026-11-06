@@ -13,15 +13,15 @@ export type KapiStatProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Línea secundaria bajo el valor (variación, período…). */
   note?: ReactNode;
   /** Color del valor/nota según el significado (success = bien, danger = alerta…). */
-  tone?: KapiStatTone;
+  tone?: KapiStatTone | undefined;
   /** Ícono (lucide) en un `KapiIconTile` a la izquierda del contenido. Decorativo. */
   icon?: ReactNode;
   /** Tono del tile. Por defecto sigue a `tone` (y `primary` si `tone` es neutral). */
-  iconTone?: KapiIconTileTone;
+  iconTone?: KapiIconTileTone | undefined;
   /** Tile suave (fondo `*-bg`, ícono del tono) en vez de relleno sólido. */
-  iconSoft?: boolean;
+  iconSoft?: boolean | undefined;
   /** Tamaño del tile (default `sm`). */
-  iconSize?: KapiIconTileSize;
+  iconSize?: KapiIconTileSize | undefined;
 };
 
 /** Tarjeta de KPI. Agrupalas en un `.kapi-statgrid` para una fila responsive. */

@@ -34,9 +34,9 @@ import { activeElementOf } from "../../hooks/ownerDocument";
 export type KapiAccountMenuUser = {
   name: string;
   email: string;
-  role?: string;
+  role?: string | undefined;
   /** Pisa las iniciales calculadas desde `name`. */
-  initials?: string;
+  initials?: string | undefined;
 };
 
 /** Ítems fijos del menú de cuenta, para ocultarlos con `hideBuiltins`. */
@@ -66,7 +66,7 @@ export type KapiAccountMenuProps = KapiRootProps<HTMLDivElement> & {
    * ícono, atajo, descripción, marcables, separadores, encabezados y submenús). Al activarlos se llama a
    * su `onClick` y el menú se cierra (salvo `keepOpen`).
    */
-  items?: KapiMenuItem[] | undefined;
+  items?: readonly KapiMenuItem[] | undefined;
   /**
    * Ítems fijos que no se muestran. Para cambiar el orden de uno, ocultarlo y agregarlo en `items` donde
    * corresponda. Ocultar `"logout"` también saca el separador que lo precede.

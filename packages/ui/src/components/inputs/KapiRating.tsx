@@ -42,25 +42,25 @@ export type KapiRatingProps = Omit<
   /** Omit (together with `defaultValue`) to render a read-only (non-interactive) rating. */
   onChange?: ((value: number) => void) | undefined;
   /** Cantidad de estrellas (el valor máximo). */
-  max?: number;
+  max?: number | undefined;
   /** Tamaño de las estrellas. */
-  size?: KapiRatingSize;
+  size?: KapiRatingSize | undefined;
   /** Deshabilita la interacción (se ve atenuado). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Allow half stars. */
-  allowHalf?: boolean;
+  allowHalf?: boolean | undefined;
   /** Accessible name; wins over `labels.rating` ("Calificación"). */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Fixed copy (key `rating`). */
   labels?: KapiLabelsOverride<KapiRatingLabels> | undefined;
   /** Clase de la raíz. */
-  className?: string;
+  className?: string | undefined;
   /** Name for native forms: renders an `<input type="hidden">` with the value (disabled with the rating). */
-  name?: string;
+  name?: string | undefined;
   /** Marks the rating invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Marks the rating required (`aria-required`). Without it, taken from the wrapping `KapiField`. */
-  required?: boolean;
+  required?: boolean | undefined;
   /** Etiqueta del campo: con `label` o `help` la calificación se envuelve en un `KapiField`, como `KapiInput`. */
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo la calificación (la envuelve en un `KapiField`). */
@@ -73,7 +73,7 @@ export type KapiRatingProps = Omit<
    */
   readOnly?: boolean | undefined;
   /** Ref to the root (the focusable slider when interactive). */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 const ICON_PX: Record<KapiRatingSize, number> = { sm: 16, md: 22, lg: 30 };

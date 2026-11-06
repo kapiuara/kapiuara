@@ -21,19 +21,19 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 
 export type KapiFileUploadProps = {
   /** Permite varios archivos (agrega) o uno solo (reemplaza). */
-  multiple?: boolean;
+  multiple?: boolean | undefined;
   /** Como el atributo nativo `accept` (p. ej. `.pdf,image/*`). */
-  accept?: string;
+  accept?: string | undefined;
   /** Texto de ayuda bajo el título. Gana sobre `labels.hint`. */
-  hint?: string;
+  hint?: string | undefined;
   /** Emite la lista completa de archivos cada vez que cambia (agregar o quitar). */
-  onChange?: (files: File[]) => void;
+  onChange?: ((files: File[]) => void) | undefined;
   /** Deshabilita la zona de carga (no abre el selector ni acepta archivos soltados). */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Clase del envoltorio (zona + lista). */
-  className?: string;
+  className?: string | undefined;
   /** Estilo del envoltorio (zona + lista). */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Textos fijos de la zona y del botón quitar. */
   labels?: KapiLabelsOverride<KapiFileUploadLabels> | undefined;
   /**
@@ -41,20 +41,20 @@ export type KapiFileUploadProps = {
    * (también lo arrastrado) vía `DataTransfer`. Sin `DataTransfer` (navegadores viejos, jsdom) el input
    * sólo lleva la última elección: en ese caso el host arma el `FormData` con lo que emite `onChange`.
    */
-  name?: string;
+  name?: string | undefined;
   /**
    * `id` de la zona (el control). Sin él, lo toma del `KapiField` que la envuelve. Por eso el
    * passthrough de la raíz no incluye `id`: `className`/`style` van al envoltorio.
    */
-  id?: string;
+  id?: string | undefined;
   /** Se dispara cuando el foco sale de la zona. */
-  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /** Marca la zona como inválida (`aria-invalid`). Sin la prop, lo toma del `KapiField` (`invalid`). */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** `id`s extra para `aria-describedby` (se suman a la ayuda del campo y al hint). */
-  "aria-describedby"?: string;
+  "aria-describedby"?: string | undefined;
   /** Ref a la zona (el elemento enfocable, `role="button"`). */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 export type KapiFileUploadLabels = {

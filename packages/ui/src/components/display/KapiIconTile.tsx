@@ -16,11 +16,11 @@ export type KapiIconTileProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"
   /** The icon (e.g. a lucide element). Decorative unless `aria-label` is given. */
   icon: ReactNode;
   /** Rol semántico que define el color del fondo y del ícono. */
-  tone?: KapiIconTileTone;
+  tone?: KapiIconTileTone | undefined;
   /** Softer `*-bg` fill with a tone-colored icon, instead of the solid fill. */
-  soft?: boolean;
+  soft?: boolean | undefined;
   /** `sm` 36 · `md` 48 · `lg` 56, or an exact px number. */
-  size?: KapiIconTileSize;
+  size?: KapiIconTileSize | undefined;
 };
 
 /** Rounded square holding an icon. Solid by default so it survives dark mode (tokens do the rest). */

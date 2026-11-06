@@ -24,8 +24,8 @@ export type KapiCommand = {
   /** Contenido a la derecha (atajo, contador, badge…). */
   trailing?: ReactNode;
   /** Términos extra que también matchean la búsqueda. */
-  keywords?: string[];
-  disabled?: boolean;
+  keywords?: string[] | undefined;
+  disabled?: boolean | undefined;
   /** Se ejecuta al elegir el comando; después la paleta llama a `onClose`. */
   onSelect: () => void;
 };
@@ -44,9 +44,9 @@ export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
   onClose: () => void;
   /** Secciones de comandos, en orden; la búsqueda filtra dentro de cada una. */
-  groups: KapiCommandGroup[];
+  groups: readonly KapiCommandGroup[];
   /** Gana sobre `labels.placeholder` ("Buscar o ir a…"). */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Texto sin resultados. Gana sobre `labels.empty` ("Sin resultados"). */
   emptyMessage?: ReactNode | undefined;
   /**

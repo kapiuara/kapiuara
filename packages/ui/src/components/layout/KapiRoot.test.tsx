@@ -1,0 +1,167 @@
+import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { createRef, useState } from "react";
+import { afterEach, describe, expect, it } from "vitest";
+import { KapiPortalRootProvider } from "../../hooks/portalRoot";
+import { useKapiTheme } from "../../hooks/useKapiTheme";
+import { axe } from "../../test/axe";
+import { KapiFab } from "../feedback/KapiFab";
+import { KapiToastContainer } from "../feedback/KapiToastContainer";
+import { KapiButton } from "../inputs/KapiButton";
+import { KapiLocaleProvider } from "../locale/KapiLocaleProvider";
+import { KapiModal } from "../overlays/KapiModal";
+import { KapiRoot } from "./KapiRoot";
+import { KapiShell } from "./KapiShell";
+
+afterEach(() => localStorage.clear());
+
+const ThemeLabel = () => <span data-testid="theme">{useKapiTheme().theme}</span>;
+
+/** Un modal que se abre con un clic, como en una app: el caso de un overlay sin ancla. */
+const ModalOnClick = () => {
+  const [open, setOpen] = useState(false);
+  return (
+    <>
+      <button onClick={() => setOpen(true)}>Abrir</button>
+      <KapiModal open={open} title="Editar" onClose={() => setOpen(false)}>
+        <p>Contenido</p>
+      </KapiModal>
+    </>
+  );
+};
+
+const openModal = async () => {
+  await userEvent.setup().click(screen.getByRole("button", { name: "Abrir" }));
+  return screen.getByRole("dialog", { name: "Editar" });
+};
+
+describe("KapiRoot: raíz mínima para embeber (DOM)", () => {
+  it("es una raíz .kapi.kapi--embed con tema, fuente y marca, sin el marco de la app", () => {
+    localStorage.setItem("portal:theme", "dark");
+    render(
+      <KapiRoot storageNamespace="portal" brandTheme={{ primary: "#0f766e" }}>
+        <ThemeLabel />
+      </KapiRoot>
+    );
+    const root = document.querySelector<HTMLElement>(".kapi")!;
+    expect(root).toHaveClass("kapi", "kapi--embed");
+    expect(root).toHaveAttribute("data-theme", "dark");
+    expect(screen.getByTestId("theme")).toHaveTextContent("dark");
+    expect(root.style.getPropertyValue("--kapi-font")).not.toBe("");
+    expect(root.style.getPropertyValue("--kapi-primary")).toBe("#0f766e");
+    // Sólo la raíz y los hijos: ni `<main>`, ni rail, ni panel.
+    expect(root.children).toHaveLength(1);
+    expect(root.querySelector("main, nav, aside, .kapi-content")).toBeNull();
+  });
+
+  it("className, style, id, ref y atributos nativos van a la raíz; dir propio o del KapiLocaleProvider", () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <KapiLocaleProvider dir="rtl">
+        <KapiRoot ref={ref} className="extra" style={{ marginTop: 3 }} id="isla" data-testid="a">
+          A
+        </KapiRoot>
+        <KapiRoot dir="ltr" data-testid="b">
+          B
+        </KapiRoot>
+      </KapiLocaleProvider>
+    );
+    const a = screen.getByTestId("a");
+    expect(ref.current).toBe(a);
+    expect(a).toHaveClass("kapi", "kapi--embed", "extra");
+    expect(a).toHaveAttribute("id", "isla");
+    expect(a).toHaveStyle({ marginTop: "3px" });
+    expect(a).toHaveAttribute("dir", "rtl");
+    expect(screen.getByTestId("b")).toHaveAttribute("dir", "ltr");
+  });
+
+  it(".kapi--embed neutraliza el layout de app de .kapi (bloque normal, sin recorte ni fondo)", () => {
+    // jsdom no aplica CSS: se lee la hoja (el render real se midió en Chrome).
+    const sheet = join(dirname(fileURLToPath(import.meta.url)), "KapiRoot.css");
+    const css = readFileSync(sheet, "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+    const rule = /\.kapi\.kapi--embed\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
+    const decls = Object.fromEntries(
+      rule
+        .split(";")
+        .map((d) => d.split(":").map((part) => part.trim()))
+        .filter((d) => d.length === 2)
+    );
+    expect(decls).toEqual({
+      display: "block",
+      overflow: "visible",
+      width: "auto",
+      height: "auto",
+      background: "transparent"
+    });
+  });
+
+  it("no tiene violaciones de accesibilidad", async () => {
+    const { container } = render(
+      <KapiRoot>
+        <KapiButton>Guardar</KapiButton>
+      </KapiRoot>
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("varias raíces: los overlays sin ancla van a la suya (DOM)", () => {
+  it("un modal y los toasts de la segunda KapiRoot se montan en esa raíz, no en la primera", async () => {
+    render(
+      <>
+        <KapiRoot data-testid="a">A</KapiRoot>
+        <KapiRoot data-testid="b">
+          <ModalOnClick />
+          <KapiToastContainer />
+        </KapiRoot>
+      </>
+    );
+    const a = screen.getByTestId("a");
+    const b = screen.getByTestId("b");
+    const toasts = document.querySelector(".kapi-toasts-host");
+    expect(toasts?.parentElement).toBe(b);
+    const dialog = await openModal();
+    expect(dialog.parentElement).toBe(b);
+    expect(a.contains(dialog)).toBe(false);
+  });
+
+  it("un KapiFab de la segunda KapiRoot se monta en esa raíz", () => {
+    render(
+      <>
+        <KapiRoot data-testid="a">A</KapiRoot>
+        <KapiRoot data-testid="b">
+          <KapiFab label="Nuevo" />
+        </KapiRoot>
+      </>
+    );
+    expect(screen.getByTestId("b").contains(screen.getByRole("button", { name: "Nuevo" }))).toBe(true);
+  });
+
+  it("una KapiRoot anidada en una cáscara manda sus overlays a la suya (la más cercana)", async () => {
+    render(
+      <KapiShell rightClick={false}>
+        <KapiRoot data-testid="isla">
+          <ModalOnClick />
+        </KapiRoot>
+      </KapiShell>
+    );
+    expect((await openModal()).parentElement).toBe(screen.getByTestId("isla"));
+  });
+
+  it("un KapiPortalRootProvider de la app sigue ganando sobre la raíz", async () => {
+    const custom = document.body.appendChild(document.createElement("div"));
+    custom.className = "kapi";
+    render(
+      <KapiPortalRootProvider root={custom}>
+        <KapiRoot>
+          <ModalOnClick />
+        </KapiRoot>
+      </KapiPortalRootProvider>
+    );
+    expect((await openModal()).parentElement).toBe(custom);
+    custom.remove();
+  });
+});

@@ -74,7 +74,7 @@ export type KapiComposerProps = Omit<TextareaHTMLAttributes<HTMLTextAreaElement>
   /** Textos fijos (clave `composer`). */
   labels?: KapiLabelsOverride<KapiComposerLabels> | undefined;
   /** Ref al `<textarea>`. */
-  ref?: Ref<HTMLTextAreaElement>;
+  ref?: Ref<HTMLTextAreaElement> | undefined;
 };
 
 /**

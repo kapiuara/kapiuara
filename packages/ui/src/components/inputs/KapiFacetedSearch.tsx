@@ -116,7 +116,7 @@ export type KapiFacetedSearchProps = Omit<HTMLAttributes<HTMLDivElement>, "child
   /** Texto libre confirmado con Enter, sin campo elegido. Con una faceta `text` pendiente va a su `apply`. */
   onText: (text: string) => void;
   /** Espera tras la última tecla antes de llamar a `loadOptions` de la faceta, en ms. @default 300 */
-  loadDelay?: number;
+  loadDelay?: number | undefined;
   /**
    * Cambiar este valor tira el resultado cacheado y vuelve a pedir. Es la única forma de refrescar
    * lo que cargó `loadOptions`, porque ese estado vive adentro del componente y el consumidor no
@@ -329,11 +329,16 @@ export function KapiFacetedSearch({
     }
   };
 
-  /* En el campo de fecha: Escape cancela y Backspace con el campo vacío suelta la faceta. */
+  /*
+   * En el campo de fecha: Escape cancela y Backspace con el campo vacío suelta la faceta. En captura:
+   * con el calendario abierto, el campo consume Escape (cierra sólo su capa) y acá un Escape cancela
+   * la faceta entera, calendario incluido.
+   */
   const onDateKeyDown = (e: KeyboardEvent<HTMLSpanElement>) => {
     const empty = (e.target as HTMLInputElement).value === "";
     if (e.key === "Escape") {
       e.preventDefault();
+      e.stopPropagation();
       reset();
       focusInput();
     } else if (e.key === "Backspace" && empty) {
@@ -382,7 +387,7 @@ export function KapiFacetedSearch({
         </KapiTag>
       )}
       {dating && pending ? (
-        <span className="kapi-facets__date" onKeyDown={onDateKeyDown}>
+        <span className="kapi-facets__date" onKeyDownCapture={onDateKeyDown}>
           {pending.kind === "dateRange" ? (
             <KapiDateRangePicker
               ref={dateRef}

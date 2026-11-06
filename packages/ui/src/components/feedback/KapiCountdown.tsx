@@ -30,15 +30,15 @@ export type KapiCountdownProps = Omit<
   /** Text before the clock while running (e.g. "Cierra en"). Hidden once overdue. */
   prefix?: ReactNode;
   /** Tone per state; unspecified keys keep the defaults (far=info, near=warning, overdue=danger). */
-  tones?: Partial<KapiCountdownToneMap>;
+  tones?: Partial<KapiCountdownToneMap> | undefined;
   /** Remaining time at or below which the state becomes "near". Default: 24 h. */
-  nearThresholdMs?: number;
+  nearThresholdMs?: number | undefined;
   /** Tooltip text. Defaults to a sentence like "Faltan 2 horas". */
-  detail?: string;
+  detail?: string | undefined;
   /** Override the Spanish copy (unit words keyed by `Intl.PluralRules` category). */
   labels?: KapiLabelsOverride<KapiCountdownLabels> | undefined;
   /** Tamaño del badge: `sm` · `md`. */
-  size?: KapiBadgeSize;
+  size?: KapiBadgeSize | undefined;
   /** Forma del badge: `subtle` (fondo suave) o `solid` (color pleno). @default "subtle" */
   badgeVariant?: KapiBadgeAppearance | undefined;
   /** Nombre anterior de `badgeVariant`, deprecado. @deprecated Usar `badgeVariant` (mismos valores). */

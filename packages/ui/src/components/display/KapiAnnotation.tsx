@@ -39,18 +39,18 @@ export type KapiAnnotationProps = Omit<
   /** Texto corto que se muestra al pasar el mouse / enfocar. */
   info: ReactNode;
   /** Variante visual del subrayado. Default "dotted". */
-  underline?: KapiAnnotationUnderline;
+  underline?: KapiAnnotationUnderline | undefined;
   /** Tono del resaltado (reusa tokens --kapi-*). Default "primary". */
-  tone?: KapiAnnotationTone;
+  tone?: KapiAnnotationTone | undefined;
   /** Si se pasa, el término es clickeable (cursor pointer + onClick); útil para "ver más". */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /** Contenido rico opcional para un popover (título + cuerpo) en vez del tooltip simple. */
-  popover?: { title?: ReactNode; body: ReactNode };
+  popover?: { title?: ReactNode; body: ReactNode } | undefined;
   /**
    * Popover interactivo: el contenido se puede seleccionar/copiar y el mouse puede pasar del término al popover.
    * Cierra con click afuera, Escape o al salir de ambos. Default false (hint efímero, sin eventos de mouse).
    */
-  interactive?: boolean;
+  interactive?: boolean | undefined;
 };
 
 const POP_GAP = 8;

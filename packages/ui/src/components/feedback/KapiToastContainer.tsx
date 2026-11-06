@@ -36,7 +36,7 @@ const CONF: Record<KapiToastTone, ToastConf> = {
 /** `className`/`style`/`id` van a la pila de toasts (portaleada a `.kapi`, o al modal abierto de arriba). */
 export type KapiToastContainerProps = KapiRootProps<HTMLDivElement> & {
   /** Etiqueta accesible del botón de cierre. Gana sobre `labels.close` ("Cerrar"). */
-  closeLabel?: string;
+  closeLabel?: string | undefined;
   /** Textos fijos (clave `toast`). */
   labels?: KapiLabelsOverride<KapiToastLabels> | undefined;
 };

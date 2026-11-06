@@ -66,6 +66,10 @@ export const App = () => {
   const [withRail, setWithRail] = useState(
     () => new URLSearchParams(window.location.search).get("rail") !== "0"
   ); // ?rail=0 arranca sin rail
+  // ?dir=rtl arranca en RTL desde el primer render, como una app que pasa `dir` (lo usa la regresión visual).
+  const [startDir] = useState(() =>
+    new URLSearchParams(window.location.search).get("dir") === "rtl" ? ("rtl" as const) : undefined
+  );
 
   const [accountOpen, setAccountOpen] = useState(false);
   const closeAccount = useCallback(() => setAccountOpen(false), []);
@@ -187,6 +191,7 @@ export const App = () => {
 
   return (
     <KapiShell
+      {...(startDir ? { dir: startDir } : {})}
       rail={rail}
       panel={panel}
       panelRight={

@@ -28,7 +28,7 @@ export type KapiTypingIndicatorProps = Omit<HTMLAttributes<HTMLDivElement>, "chi
   /** Textos (clave `typingIndicator`). */
   labels?: KapiLabelsOverride<KapiTypingIndicatorLabels> | undefined;
   /** Ref al `<div>`. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /**

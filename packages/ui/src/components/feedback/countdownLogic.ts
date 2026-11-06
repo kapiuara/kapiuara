@@ -110,8 +110,16 @@ const pluralRules = (locale: string): Intl.PluralRules => {
 
 type CountdownUnit = "day" | "hour" | "minute" | "second";
 
+/**
+ * `KapiCountdownLabels` with every key present. `Required<>` alone keeps the `| undefined` the optional
+ * keys carry for `exactOptionalPropertyTypes`, so it is stripped here.
+ */
+type FullCountdownLabels = {
+  [K in keyof KapiCountdownLabels]-?: Exclude<KapiCountdownLabels[K], undefined>;
+};
+
 /** Every key filled: optional keys of `labels` fall back to the Spanish defaults. */
-const fullLabels = (labels: KapiCountdownLabels): Required<KapiCountdownLabels> =>
+const fullLabels = (labels: KapiCountdownLabels): FullCountdownLabels =>
   labels === DEFAULT_COUNTDOWN_LABELS
     ? DEFAULT_COUNTDOWN_LABELS
     : withLabels(DEFAULT_COUNTDOWN_LABELS, labels);
@@ -121,12 +129,7 @@ const fullLabels = (labels: KapiCountdownLabels): Required<KapiCountdownLabels> 
  * `es` rules, whatever `locale` says: a host that set a locale without localizing the units must not
  * get Spanish words with another language's plural rules ("21 segundo" under `ru`).
  */
-const plural = (
-  n: number,
-  unit: CountdownUnit,
-  labels: Required<KapiCountdownLabels>,
-  locale: string
-): string => {
+const plural = (n: number, unit: CountdownUnit, labels: FullCountdownLabels, locale: string): string => {
   const forms = labels[unit];
   const rulesLocale = forms === DEFAULT_COUNTDOWN_LABELS[unit] ? DEFAULT_COUNTDOWN_LOCALE : locale;
   return `${n} ${forms[pluralRules(rulesLocale).select(n)] ?? forms.other}`;
@@ -170,17 +173,17 @@ export type KapiCountdownLabels = {
   /** Prefix of the tooltip while running, e.g. "Faltan". */
   remainingPrefix: string;
   // Optional (added later): a missing key uses the Spanish default.
-  day?: KapiCountdownUnitForms;
-  hour?: KapiCountdownUnitForms;
-  minute?: KapiCountdownUnitForms;
-  second?: KapiCountdownUnitForms;
+  day?: KapiCountdownUnitForms | undefined;
+  hour?: KapiCountdownUnitForms | undefined;
+  minute?: KapiCountdownUnitForms | undefined;
+  second?: KapiCountdownUnitForms | undefined;
   /** Joins the two units, e.g. "y" in "3 días y 4 horas". */
-  conjunction?: string;
+  conjunction?: string | undefined;
   /** Remaining time under one second, e.g. "menos de 1 segundo". */
-  lessThanSecond?: string;
+  lessThanSecond?: string | undefined;
 };
 
-export const DEFAULT_COUNTDOWN_LABELS: Required<KapiCountdownLabels> = {
+export const DEFAULT_COUNTDOWN_LABELS: FullCountdownLabels = {
   overdue: "Vencido",
   overduePrefix: "Venció hace",
   remainingPrefix: "Faltan",

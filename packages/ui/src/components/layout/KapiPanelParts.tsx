@@ -41,7 +41,7 @@ export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "
   /** Ref al `<button>` del ítem. */
   ref?: Ref<HTMLButtonElement> | undefined;
   /** Marca el ítem actual (resaltado y `aria-current="page"`). */
-  active?: boolean;
+  active?: boolean | undefined;
   /** Contenido a la derecha (badge, contador…). */
   trailing?: ReactNode;
   /** Aviso de atención al final: contador (0 no dibuja nada; tope "999+") o `"dot"` sin número. */

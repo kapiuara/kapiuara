@@ -30,25 +30,25 @@ export type KapiSegmentedItem<Id extends string | number = string> = {
    * (`KapiLocaleProvider`); con el default (`es`) agrupa desde cinco cifras (`14760` → «14.760»;
    * `4760` queda «4760»).
    */
-  count?: number;
+  count?: number | undefined;
   /** Tono del ítem cuando está activo (en vez del primario); sin activar no se ve. */
-  activeTone?: KapiSegmentedTone;
+  activeTone?: KapiSegmentedTone | undefined;
   /** Nombre anterior de `activeTone`, deprecado. @deprecated Usar `activeTone` (mismos valores). */
-  color?: KapiSegmentedTone;
+  color?: KapiSegmentedTone | undefined;
   /**
    * Estado permanente del ítem: tiñe el label y el contador **siempre**, sin tocar el fondo, para que una
    * opción que necesita atención («Demorados 41») se vea sin tener que elegirla. Si además está activa, el
    * tratamiento de `activeTone` gana.
    */
-  tone?: KapiSegmentedTone;
+  tone?: KapiSegmentedTone | undefined;
   /** Opción no elegible: se ve atenuada y el teclado la saltea. */
   disabled?: boolean | undefined;
 };
 
 /** Tono del ítem activo: `activeTone`, o el deprecado `color`. */
 const activeToneOf = (item: {
-  activeTone?: KapiSegmentedTone;
-  color?: KapiSegmentedTone;
+  activeTone?: KapiSegmentedTone | undefined;
+  color?: KapiSegmentedTone | undefined;
 }): KapiSegmentedTone | undefined => resolveTone(item.activeTone, item.color, undefined);
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `radiogroup`; el rol y el teclado son propios. */
@@ -57,7 +57,7 @@ export type KapiSegmentedProps<Id extends string | number = string> = Omit<
   "children" | "onChange" | "defaultValue" | "role" | "onKeyDown"
 > & {
   /** Opciones, en orden; cada una con `id`, `label` y opcionalmente `icon`. */
-  items: KapiSegmentedItem<Id>[];
+  items: readonly KapiSegmentedItem<Id>[];
   /** `id` de la opción seleccionada; con él, el control es controlado. */
   value?: Id | undefined;
   /** Valor inicial sin controlar (sin `value`): el control guarda la elección. Sin ninguno de los dos arranca en la primera opción. */

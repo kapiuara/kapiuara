@@ -22,6 +22,7 @@ import {
   pad,
   parseText,
   sameDay,
+  validDateOrNull,
   type KapiDatePickerMode,
   localizedCalendarLabels,
   monthTitle,
@@ -46,7 +47,7 @@ export type { KapiDatePickerMode };
 
 export type KapiDatePickerProps = {
   /** Qué se elige: sólo fecha, sólo hora, o ambas. */
-  mode?: KapiDatePickerMode;
+  mode?: KapiDatePickerMode | undefined;
   /**
    * Valor actual; con él (incluido `null`, «vacío») el campo es controlado: elegir o tipear sólo
    * avisa con `onChange` y el campo muestra lo que diga `value`.
@@ -55,12 +56,12 @@ export type KapiDatePickerProps = {
   /** Valor inicial sin controlar (sin `value`): el campo guarda lo elegido. @default null */
   defaultValue?: Date | null | undefined;
   /** Se llama al elegir, tipear (al salir del campo) o borrar. `null` = vacío. */
-  onChange?: (value: Date | null) => void;
+  onChange?: ((value: Date | null) => void) | undefined;
   /**
    * Texto de ejemplo del campo; por defecto depende de `mode` y del locale del provider (`dd/mm/aaaa`,
    * `mm/dd/yyyy` en `en-US`, `hh:mm`…).
    */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /**
    * `field` (campo de formulario) o `chip` (chip de una fila de filtros, como `KapiSelect variant="chip"`).
    * Sin ella, `icon`, `chipLabel` o `label` arman el chip (regla vieja: un `label` suelto es el rótulo del
@@ -86,32 +87,32 @@ export type KapiDatePickerProps = {
    */
   readOnly?: boolean | undefined;
   /** Deshabilita el campo y el botón del calendario. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** `id` del campo de texto (para asociarlo a un `<label>`). */
-  id?: string;
+  id?: string | undefined;
   /**
    * Nombre para formularios nativos: un `<input type="hidden">` con el valor como lo serializa el input
    * nativo (`yyyy-mm-dd`, `hh:mm` o `yyyy-mm-ddThh:mm` según `mode`; vacío sin fecha). El campo de texto no lleva `name`.
    */
-  name?: string;
+  name?: string | undefined;
   /** Clase del envoltorio (campo + calendario). */
-  className?: string;
+  className?: string | undefined;
   /** Estilo del envoltorio; `id` es el del campo de texto. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Nombre accesible del campo de texto cuando no hay `<label>` visible. */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Textos del calendario (meses, días, botones). */
   labels?: KapiLabelsOverride<KapiCalendarLabels> | undefined;
   /** Paso de la columna de minutos (`15` → 00, 15, 30, 45). Tipear sigue aceptando cualquier minuto. @default 1 */
-  minuteStep?: number;
+  minuteStep?: number | undefined;
   /** Marca el campo inválido (`aria-invalid` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
   invalid?: boolean | undefined;
   /** Marca el campo obligatorio (`aria-required` en el campo de texto). Sin la prop, lo toma del `KapiField`. */
   required?: boolean | undefined;
   /** Ref al `<input>` de texto. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
   /** Se dispara cuando el foco sale del control (pasar al calendario o al botón no cuenta). */
-  onBlur?: (event: FocusEvent<HTMLDivElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined;
   /**
    * Primer día de la semana (0 = domingo … 6 = sábado). Sin valor, el de `KapiLocaleProvider`
    * (`weekStartsOn` o el de su `locale`); sin provider, lunes.
@@ -195,7 +196,12 @@ export const KapiDatePicker = ({
 
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
-  const [sel, setSel] = useControllableState<Date | null>(value, defaultValue ?? null, onChange);
+  // Un `Invalid Date` vale como vacío: su `getTime()` es NaN y la sincronización de abajo no cerraría.
+  const [sel, setSel] = useControllableState<Date | null>(
+    value === undefined ? undefined : validDateOrNull(value),
+    validDateOrNull(defaultValue ?? null),
+    onChange
+  );
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
@@ -218,7 +224,11 @@ export const KapiDatePicker = ({
 
   // Click fuera del control: soltar el foco antes de cerrar solo si está en el calendario abierto
   // (desmontarlo no dispara blur y `onBlur` nunca llegaría). Con el foco en el campo no se toca.
-  useOutsidePress(true, [rootRef], () => {
+  // Sólo se escucha con el calendario abierto: cerrado no hay nada que cerrar ni foco que soltar (lo
+  // tipeado se confirma en el `onBlur` del campo), y cada picker cerrado sumaba trabajo a todos los
+  // `pointerdown` de la página. Sigue el estado `open` (no lo que se dibuja), así un picker que se
+  // deshabilita abierto se cierra igual con el próximo clic afuera.
+  useOutsidePress(open, [rootRef], () => {
     const active = activeHTMLElementOf(rootRef.current);
     if (active && popRef.current?.contains(active)) active.blur();
     setOpen(false);
@@ -303,7 +313,12 @@ export const KapiDatePicker = ({
           onFocus={readOnly ? undefined : openFromFocus}
           onBlur={onBlur}
           onKeyDown={(e) => {
-            if (e.key === "Escape") setOpen(false);
+            // Con el calendario abierto, Escape es de esta capa: no llega al modal que la contiene.
+            if (e.key === "Escape" && open) {
+              e.preventDefault();
+              e.stopPropagation();
+              setOpen(false);
+            }
             if (e.key === "ArrowDown" && showCal && !readOnly) {
               e.preventDefault();
               openFromKeyboard();
@@ -380,7 +395,9 @@ export const KapiDatePicker = ({
                   type="button"
                   className="kapi-dp__link"
                   onClick={() => {
+                    // Medianoche, como un día de la grilla: con la hora actual, el blur volvía a avisar.
                     const d = new Date();
+                    d.setHours(0, 0, 0, 0);
                     setView(d);
                     pickDay(d);
                   }}

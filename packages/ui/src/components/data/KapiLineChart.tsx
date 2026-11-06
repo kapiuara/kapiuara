@@ -38,13 +38,13 @@ export type KapiLineChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | 
   /** Título visible. Sin título hay que pasar `aria-label`. */
   title?: ReactNode;
   /** Pasos del eje vertical sobre el cero. @default 4 */
-  tickCount?: number;
+  tickCount?: number | undefined;
   /**
    * Rellena el área bajo la línea. **Sólo con una serie**: dos áreas superpuestas se tapan y
    * dejan de poder compararse, así que con más de una se ignora y quedan las líneas.
    * @default false
    */
-  area?: boolean;
+  area?: boolean | undefined;
   /**
    * La unidad del valor: `(n) => `$ ${n}`` para una moneda, `(n) => `${n} %`` para un porcentaje.
    *
@@ -55,15 +55,15 @@ export type KapiLineChartProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | 
    */
   unit?: KapiChartUnit | undefined;
   /** Vista mostrada, si la controla el consumidor. */
-  view?: KapiChartView;
+  view?: KapiChartView | undefined;
   /** Vista inicial cuando el componente la maneja solo. @default "chart" */
-  defaultView?: KapiChartView;
+  defaultView?: KapiChartView | undefined;
   /** Avisa que se cambió de vista. */
-  onViewChange?: (view: KapiChartView) => void;
+  onViewChange?: ((view: KapiChartView) => void) | undefined;
   /** Textos propios; pisan al provider y a los defaults. */
-  labels?: KapiLabelsOverride<KapiChartLabels>;
+  labels?: KapiLabelsOverride<KapiChartLabels> | undefined;
   /** Ref al contenedor. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /** Hasta acá el nombre de la serie va escrito en su extremo; pasando esto, sólo leyenda. */

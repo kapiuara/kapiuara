@@ -12,7 +12,7 @@ export type KapiChatDividerProps = Omit<HTMLAttributes<HTMLDivElement>, "childre
   /** Texto del separador (p. ej. la etiqueta de `formatDayLabel`). */
   children: ReactNode;
   /** Ref al `<div>`. */
-  ref?: Ref<HTMLDivElement>;
+  ref?: Ref<HTMLDivElement> | undefined;
 };
 
 /** Separador de un hilo de chat: una línea con el texto centrado en una cápsula (día o "no leídos"). */

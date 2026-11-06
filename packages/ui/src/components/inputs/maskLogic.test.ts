@@ -156,3 +156,20 @@ describe("caret", () => {
     expect(caretForSignificant("1.234", 9)).toBe(5);
   });
 });
+
+describe("importes negativos", () => {
+  it("parseCurrency lee el signo que escribe formatCurrency", () => {
+    expect(parseCurrency("-$ 1.500,00")).toBe(-1500);
+    expect(parseCurrency(formatCurrency(-0.5))).toBe(-0.5);
+    expect(parseCurrency("-$ 0,00")).toBe(0);
+    expect(parseCurrency("-")).toBeNull();
+  });
+
+  it("maskCurrencyInput conserva un `-` inicial y lo ignora en cualquier otro lugar", () => {
+    expect(maskCurrencyInput("-$ 1.5001")).toBe("-$ 15.001");
+    expect(maskCurrencyInput("-")).toBe("-");
+    expect(maskCurrencyInput("-5")).toBe("-$ 5");
+    expect(maskCurrencyInput("1-5")).toBe("$ 15");
+    expect(maskCurrencyInput("$ 1.500")).toBe("$ 1.500");
+  });
+});

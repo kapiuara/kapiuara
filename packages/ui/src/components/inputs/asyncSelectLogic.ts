@@ -7,7 +7,8 @@ import {
   toggleValue,
   type KapiSelectEntry,
   type KapiSelectOption,
-  type KapiSelectValue
+  type KapiSelectValue,
+  type KapiSelectValueInput
 } from "./selectLogic";
 
 /** Opciones conocidas por valor: así los seleccionados conservan su label aunque salgan de la lista. */
@@ -37,10 +38,10 @@ export const mergeKnownOptions = <T>(
 /** Opciones seleccionadas resueltas desde la caché, en el orden del valor (los valores desconocidos se omiten). */
 export const selectedFromKnown = <T>(
   known: KapiKnownOptions<T>,
-  value: KapiSelectValue | undefined
+  value: KapiSelectValueInput | undefined
 ): KapiSelectOption<T>[] => {
   const result: KapiSelectOption<T>[] = [];
-  for (const v of normalizeValue(value, true) as string[]) {
+  for (const v of normalizeValue(value, true) as readonly string[]) {
     const option = known.get(v);
     if (option) result.push(option);
   }
@@ -57,14 +58,18 @@ export const showCreateOption = <T>(entries: readonly KapiSelectEntry<T>[], quer
   return !flattenOptions(entries).some((option) => normalizeText(option.label.trim()) === q);
 };
 
-/** Valor tras crear una opción: simple → la creada; múltiple → se agrega (nunca se quita si ya estaba). */
+/**
+ * Valor tras crear una opción: simple → la creada; múltiple → se agrega (nunca se quita si ya estaba).
+ * Si ya estaba devuelve una copia: el resultado se emite por `onChange` como arreglo mutable, y el de
+ * entrada puede ser el `as const` del consumidor.
+ */
 export const withCreated = (
-  value: KapiSelectValue | undefined,
+  value: KapiSelectValueInput | undefined,
   createdValue: string,
   multiple: boolean
 ): KapiSelectValue => {
-  if (multiple && (normalizeValue(value, true) as string[]).includes(createdValue)) {
-    return normalizeValue(value, true);
+  if (multiple && (normalizeValue(value, true) as readonly string[]).includes(createdValue)) {
+    return [...(normalizeValue(value, true) as readonly string[])];
   }
   return toggleValue(value, createdValue, multiple);
 };

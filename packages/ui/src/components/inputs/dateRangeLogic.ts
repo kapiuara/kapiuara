@@ -4,6 +4,7 @@ import {
   maskInput,
   parseText,
   sameDay,
+  validDateOrNull,
   type KapiDatePattern
 } from "./datePickerLogic";
 
@@ -129,6 +130,13 @@ export const maskRangeInput = (raw: string, pattern: KapiDatePattern = DEFAULT_D
   const first = maskInput(digits.slice(0, 8), "date", pattern);
   const second = maskInput(digits.slice(8), "date", pattern);
   return second ? `${first}${RANGE_SEPARATOR}${second}` : first;
+};
+
+/** Rango con cada punta inválida (`Invalid Date`) en `null`; el mismo objeto si las dos son válidas. */
+export const validRange = (range: KapiDateRange): KapiDateRange => {
+  const from = validDateOrNull(range.from);
+  const to = validDateOrNull(range.to);
+  return from === range.from && to === range.to ? range : { from, to };
 };
 
 /**

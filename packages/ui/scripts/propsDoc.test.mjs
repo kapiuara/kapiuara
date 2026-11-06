@@ -144,6 +144,30 @@ export const KapiPick = ({ value, onPick, mode, kind }: KapiPickProps) => {
     expect(prop(pick, "kind")).toMatchObject({ type: '("a" | "b") | ("c" | "d")' });
   });
 
+  it("drops the `| undefined` of optional members inside an inline type literal", () => {
+    const doc = docFor({
+      "index.ts": `export * from "./Filter";`,
+      "Filter.tsx": `
+export type KapiFilterProps = {
+  /** Columnas. */
+  columns: ReadonlyArray<{ key: string; hidden?: boolean | undefined; onPick?: ((id: string) => void) | undefined }>;
+  /** Config. */
+  config?: { dense?: boolean | undefined; nested?: { deep?: "a" | "b" | undefined } | undefined } | undefined;
+  /** Un miembro requerido conserva su undefined: ahí sí dice algo. */
+  state: { value: string | undefined };
+};
+
+export const KapiFilter = (props: KapiFilterProps) => { void props; return null; };
+`
+    });
+    const filter = component(doc, "KapiFilter");
+    expect(prop(filter, "columns").type).toBe(
+      "ReadonlyArray<{ key: string; hidden?: boolean; onPick?: (id: string) => void }>"
+    );
+    expect(prop(filter, "config").type).toBe('{ dense?: boolean; nested?: { deep?: "a" | "b" } }');
+    expect(prop(filter, "state").type).toBe("{ value: string | undefined }");
+  });
+
   it("keeps an own prop that shadows a native attribute", () => {
     const doc = docFor({
       "index.ts": `export * from "./Input";`,

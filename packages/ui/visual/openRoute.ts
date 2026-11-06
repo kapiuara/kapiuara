@@ -10,8 +10,14 @@ export const FIXED_NOW = new Date("2026-01-15T12:00:00Z");
  * Abre una ruta del catálogo en un estado determinista: tema y movimiento reducido vía las claves
  * de localStorage de useKapiThemeState (`kapi:theme`, `kapi:motion`), reloj fijo y fuentes cargadas.
  * Lo comparten la regresión visual y el gate de accesibilidad, que necesitan el mismo estado.
+ * `dir: "rtl"` abre el demo ya en RTL.
  */
-export const openRoute = async (page: Page, { group, section }: CatalogRoute, theme: Theme) => {
+export const openRoute = async (
+  page: Page,
+  { group, section }: CatalogRoute,
+  theme: Theme,
+  { dir }: { dir?: "rtl" } = {}
+) => {
   await page.clock.setFixedTime(FIXED_NOW);
   await page.addInitScript((t) => {
     localStorage.setItem("kapi:theme", t);
@@ -24,7 +30,8 @@ export const openRoute = async (page: Page, { group, section }: CatalogRoute, th
   // colgarse: con `load`, la suite fallaba cada tantas corridas con tandas de `page.goto`
   // expirando a los 30s, del tamaño de la cantidad de workers y repartidas por toda la corrida.
   // El call log de esos fallos decía exactamente `waiting until "load"`.
-  await page.goto(`/#/${group}/${section}`, { waitUntil: "domcontentloaded" });
+  // `?dir=rtl`: el demo arranca en RTL desde el primer render (ver `demo/App.tsx`).
+  await page.goto(`/${dir ? `?dir=${dir}` : ""}#/${group}/${section}`, { waitUntil: "domcontentloaded" });
   await expect(page.locator(".kapi")).toHaveAttribute("data-theme", theme);
   await page.locator("main.kapi-content").waitFor();
   // Las vistas del catálogo son chunks diferidos: se captura recién cuando terminó de cargar la vista.

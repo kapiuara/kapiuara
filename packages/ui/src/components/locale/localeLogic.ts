@@ -31,8 +31,8 @@ export const resolveFormatLocale = (locale: string | undefined): string => {
 };
 
 type WeekInfoLocale = Intl.Locale & {
-  getWeekInfo?: () => { firstDay: number };
-  weekInfo?: { firstDay: number };
+  getWeekInfo?: (() => { firstDay: number }) | undefined;
+  weekInfo?: { firstDay: number } | undefined;
 };
 
 const weekStarts = new Map<string, KapiWeekday>();

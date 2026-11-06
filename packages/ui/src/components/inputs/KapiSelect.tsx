@@ -24,13 +24,16 @@ import {
   initialActiveIndex,
   nextActiveIndex,
   normalizeValue,
+  resolveVirtualMenu,
   toggleValue,
   type KapiSelectEntry,
   type KapiSelectGroup,
   type KapiSelectOption,
   type KapiSelectValue,
+  type KapiSelectValueInput,
   SELECT_MENU_PLACEMENT,
-  resolveChipLabel
+  resolveChipLabel,
+  withUnknownValues
 } from "./selectLogic";
 import { isCreateRow, menuItems, withCreated } from "./asyncSelectLogic";
 import { useOwnField } from "./ownField";
@@ -61,13 +64,13 @@ export type KapiSelectVariant = "field" | "chip";
 /** Modo simple (default): el valor es un `string` o `null` (vacío). */
 export type KapiSelectSingleProps<V extends string = string> = {
   /** Modo simple (`false` u omitido): un solo valor. */
-  multiple?: false;
+  multiple?: false | undefined;
   /** Controlado. `null` = sin selección. */
-  value?: V | null;
+  value?: V | null | undefined;
   /** No controlado: valor inicial. */
-  defaultValue?: V | null;
+  defaultValue?: V | null | undefined;
   /** Recibe el valor elegido, o `null` al limpiar (o al elegir la opción de `allOption`). */
-  onChange?: (value: V | null) => void;
+  onChange?: ((value: V | null) => void) | undefined;
   /**
    * Agrega primero en el menú una opción "todas" que equivale a `null` (sin filtro): con `value` nulo
    * el control la muestra en lugar del `placeholder`, y elegirla llama a `onChange(null)`. `true` usa
@@ -82,11 +85,11 @@ export type KapiSelectSingleProps<V extends string = string> = {
 export type KapiSelectMultiProps<V extends string = string> = {
   multiple: true;
   /** Controlado. */
-  value?: V[];
+  value?: readonly V[] | undefined;
   /** No controlado: valor inicial. */
-  defaultValue?: V[];
+  defaultValue?: readonly V[] | undefined;
   /** Recibe la selección completa. */
-  onChange?: (value: V[]) => void;
+  onChange?: ((value: V[]) => void) | undefined;
   /** No aplica con `multiple`: la selección vacía ya significa "todas". */
   allOption?: undefined;
 };
@@ -101,11 +104,12 @@ export type KapiSelectProps<T = unknown, V extends string = string> = KapiSelect
 /** Props comunes a ambos modos. */
 export interface KapiSelectBaseProps<T = unknown> {
   /** Opciones (`{ value, label }`) o grupos (`{ label, options }`). Con `loadOptions`, lista inicial para la búsqueda vacía. */
-  options?: KapiSelectEntry<T>[];
+  options?: readonly KapiSelectEntry<T>[] | undefined;
   /** Carga async de opciones según lo tipeado (reemplaza al filtro local); se aborta con `signal` si queda vieja. */
-  loadOptions?: (query: string, context: { signal: AbortSignal }) => Promise<KapiSelectEntry<T>[]>;
+  loadOptions?:
+    ((query: string, context: { signal: AbortSignal }) => Promise<readonly KapiSelectEntry<T>[]>) | undefined;
   /** Espera tras la última tecla antes de llamar a `loadOptions`, en ms. @default 300 */
-  loadDelay?: number;
+  loadDelay?: number | undefined;
   /**
    * Cambiar este valor tira el resultado cacheado y vuelve a pedir. Es la única forma de refrescar
    * lo que cargó `loadOptions`, porque ese estado vive adentro del componente y el consumidor no
@@ -114,13 +118,13 @@ export interface KapiSelectBaseProps<T = unknown> {
    */
   reloadKey?: unknown;
   /** Ofrece "Crear “texto”" si ninguna opción coincide exacto; si devuelve una opción, se elige. Una promesa debe terminar (resolver o rechazar): mientras está pendiente no se puede crear otra. */
-  onCreate?: (text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>;
+  onCreate?: ((text: string) => KapiSelectOption<T> | void | Promise<KapiSelectOption<T> | void>) | undefined;
   /** Filtrar tipeando. Default `true` (`false` con `variant="chip"`). */
-  searchable?: boolean;
+  searchable?: boolean | undefined;
   /** Muestra el botón de limpiar cuando hay valor. */
-  clearable?: boolean;
+  clearable?: boolean | undefined;
   /** Deshabilita el control. */
-  disabled?: boolean;
+  disabled?: boolean | undefined;
   /** Marca el control inválido (`aria-invalid`). Sin la prop, lo toma del `KapiField`. */
   invalid?: boolean | undefined;
   /** Marca el control obligatorio (`aria-required`). Sin la prop, lo toma del `KapiField`. */
@@ -131,11 +135,11 @@ export interface KapiSelectBaseProps<T = unknown> {
    */
   readOnly?: boolean | undefined;
   /** Estado de carga: spinner en el control y `loadingMessage` en el menú. */
-  loading?: boolean;
+  loading?: boolean | undefined;
   /** Gana sobre `labels.placeholder` ("Seleccionar…"). */
-  placeholder?: string;
+  placeholder?: string | undefined;
   /** Escala compartida con inputs y botones (misma altura por token). Default `md`. En `chip` no aplica. */
-  size?: KapiSelectSize;
+  size?: KapiSelectSize | undefined;
   /**
    * `chip` dibuja el disparador como el chip de filtro del sistema (`.kapi-filterchip`, la misma caja
    * que el modo chip de `KapiDatePicker`): ancho del contenido, con `icon` y `label` adentro y sin
@@ -171,6 +175,12 @@ export interface KapiSelectBaseProps<T = unknown> {
   /**
    * Menú virtual: sólo se dibujan las opciones a la vista (con alto medido por fila), para listas de miles.
    * Teclado, typeahead, grupos y selección no cambian; cada opción lleva `aria-setsize`/`aria-posinset`.
+   * Sin la prop se activa solo cuando el menú tiene más de 200 opciones a la vista (la búsqueda que deja
+   * menos vuelve a la lista completa); `false` lo apaga y `true` lo fuerza con cualquier cantidad. No se
+   * activa solo donde no es equivalente a la lista completa: con `renderOption` (el alto de las filas no
+   * se conoce de antemano) ni cuando el menú toma el ancho de sus opciones (`variant="chip"` o dentro de
+   * un `KapiInputGroup`); ahí hay que pedirlo con `virtual`.
+   * @default automático por encima de 200 opciones
    */
   virtual?: boolean | undefined;
   /** Texto del menú sin opciones. Gana sobre `labels.noOptions` ("Sin opciones"). */
@@ -183,21 +193,21 @@ export interface KapiSelectBaseProps<T = unknown> {
   /** Texto del menú mientras carga. Gana sobre `labels.loading` ("Cargando…"). */
   loadingMessage?: ReactNode | undefined;
   /** Nombre del campo: con `name` el valor viaja en el `<form>` en inputs ocultos. */
-  name?: string;
+  name?: string | undefined;
   /** `id` del control enfocable (no del envoltorio): `className`/`style` van al envoltorio. */
-  id?: string;
+  id?: string | undefined;
   /** Clase del envoltorio. */
-  className?: string;
+  className?: string | undefined;
   /** Estilos en línea del envoltorio. */
-  style?: CSSProperties;
+  style?: CSSProperties | undefined;
   /** Nombre accesible cuando no hay `<label>` asociado (o `KapiField`). */
-  "aria-label"?: string;
+  "aria-label"?: string | undefined;
   /** Textos fijos (limpiar, quitar chip, placeholder y estados del menú). */
   labels?: KapiLabelsOverride<KapiSelectLabels> | undefined;
   /** Ref al elemento enfocable (el input si hay búsqueda; el combobox si no). */
-  ref?: Ref<HTMLElement>;
+  ref?: Ref<HTMLElement> | undefined;
   /** Se dispara cuando el foco sale del control (moverse dentro de él o de su menú no cuenta). */
-  onBlur?: (event: FocusEvent<HTMLElement>) => void;
+  onBlur?: ((event: FocusEvent<HTMLElement>) => void) | undefined;
 }
 
 /** Separación entre el control y su menú, en px. */
@@ -317,7 +327,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     size: sizeProp,
     renderOption,
     renderValue,
-    virtual = false,
+    virtual: virtualProp,
     emptyMessage,
     // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
     noOptionsMessage: noOptionsProp,
@@ -381,8 +391,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
-  const [rawValue, commitRaw] = useControllableState<KapiSelectValue>(
-    valueProp as KapiSelectValue | undefined,
+  const [rawValue, commitRaw] = useControllableState<KapiSelectValueInput, KapiSelectValue>(
+    valueProp,
     () => normalizeValue(defaultValue, multiple),
     onChange
   );
@@ -391,7 +401,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const normalized = normalizeValue(rawValue, multiple);
   const current = withAll && normalized === null ? ALL_VALUE : normalized;
   const isAll = current === ALL_VALUE;
-  const currentValues = useMemo(() => normalizeValue(current, true) as string[], [current]);
+  const currentValues = useMemo(() => normalizeValue(current, true) as readonly string[], [current]);
 
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
@@ -416,6 +426,8 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   );
   const menuRef = useRef<HTMLDivElement>(null);
   const typeahead = useTypeahead(TYPEAHEAD_MS);
+  // Conjunto de los valores elegidos, armado una vez por valor (no un `includes` por opción).
+  const currentSet = useMemo(() => new Set(currentValues), [currentValues]);
   const optionRange = useRangeSelect<string>();
 
   const trimmed = query.trim();
@@ -443,7 +455,13 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   });
   const { isAsync, filtered, asyncLoading, loadError } = source;
   // "Todas" se muestra aunque la lista cargada no la traiga (async).
-  const selected = useMemo(() => (isAll ? [allEntry] : source.selected), [isAll, allEntry, source.selected]);
+  // Un valor sin opción conocida (async con valor precargado, opciones que todavía no llegaron) se
+  // muestra tal cual: el formulario lo envía igual, así que el control no puede verse vacío. Con
+  // `loading` se espera a las opciones, como antes.
+  const selected = useMemo(() => {
+    if (isAll) return [allEntry];
+    return loading ? source.selected : withUnknownValues(source.selected, current);
+  }, [isAll, allEntry, source.selected, loading, current]);
 
   const creator = useSelectCreate<T>({
     onCreate,
@@ -527,17 +545,18 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     if (multiple) {
       const choices = flat.filter((o) => !isCreateRow(o));
       const ids = choices.map((o) => o.value);
+      const selectable = new Set(choices.filter((o) => !o.disabled).map((o) => o.value));
       const on = optionRange.toggle({
-        selected: new Set(currentValues),
+        selected: new Set(currentSet),
         ids,
         target: option.value,
         shift,
-        isSelectable: (value) => choices.some((o) => o.value === value && !o.disabled)
+        isSelectable: (value) => selectable.has(value)
       });
       // El valor conserva el orden de selección: las que siguen quedan donde estaban, las nuevas al final.
       commit([
         ...currentValues.filter((v) => on.has(v)),
-        ...ids.filter((v) => on.has(v) && !currentValues.includes(v))
+        ...ids.filter((v) => on.has(v) && !currentSet.has(v))
       ]);
       afterPick(option.value);
       return;
@@ -634,7 +653,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     const index = findTypeaheadIndex(
       flat,
       typeahead(key),
-      open ? active : flat.findIndex((o) => currentValues.includes(o.value))
+      open ? active : flat.findIndex((o) => currentSet.has(o.value))
     );
     if (index < 0) return;
     if (!open) setOpen(true);
@@ -687,6 +706,14 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   };
 
   const menuRoot = showMenu ? resolveKapiRoot(wrapRef.current) : null;
+  // El menú abraza al grupo o al chip: su ancho sale de las opciones montadas.
+  const hugMenu = group !== null || chip;
+  const virtual = resolveVirtualMenu({
+    virtual: virtualProp,
+    count: flat.length,
+    contentSized: hugMenu,
+    customRows: renderOption !== undefined
+  });
 
   // Comunes al elemento que lleva role="combobox" (el input si hay búsqueda; el div si no).
   const comboAria = {
@@ -842,7 +869,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           root={menuRoot}
           ref={menuRef}
           side={menuPlace?.side === "top" ? "top" : "bottom"}
-          hug={group !== null || chip}
+          hug={hugMenu}
           style={menuStyle}
           listboxId={listboxId}
           optionId={optionId}

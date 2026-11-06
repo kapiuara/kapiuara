@@ -1,7 +1,9 @@
 // Derives a complete set of token overrides from ten base values (`deriveTheme`). Pure: no DOM,
 // no runtime dependency. `@kapiuara/tokens` is a devDependency, so it is only imported as a TYPE
-// (erased at compile time); every token name below is spelled out, and a test closes the drift
-// against `tokens.css`.
+// (erased at compile time) and only for internal checks: it must not appear in an exported
+// signature, or the published `.d.ts` would import a package the app does not have (`deriveTheme`
+// returns `--kapi-*` keys; the build fails on such an import). Every token name below is spelled
+// out, and a test closes the drift against `tokens.css`.
 //
 // What it does NOT emit, on purpose:
 //  - the twelve tokens `tokens.css` already derives from `--kapi-primary` with `color-mix()`
@@ -224,7 +226,7 @@ const rgba = (color: KapiRgbColor, alpha: number): string =>
  * it would drop under 4.5:1 against any surface that carries text. That cap is what makes a user
  * theme safe to ship.
  */
-export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<KapiTokenName, string>> => {
+export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${string}`, string>> => {
   const defaults = BASE_COLORS[theme.base];
   const dark = theme.base === "dark";
   const out: Partial<Record<KapiTokenName, string>> = {};

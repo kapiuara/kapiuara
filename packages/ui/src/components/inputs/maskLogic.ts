@@ -61,22 +61,28 @@ const splitCurrency = (raw: string): { int: string; dec: string; comma: boolean 
   return { int, dec, comma };
 };
 
+/** Importe negativo: un `-` antes del primer dígito o coma (`-$ 1.500,00`, como lo escribe `formatCurrency`). */
+const isNegativeCurrency = (raw: string): boolean => /^[^\d,]*-/.test(raw || "");
+
 /**
  * Máscara de moneda mientras se tipea: `$ 1.234,5`. Coma decimal (como mucho 2 decimales), puntos de
- * miles automáticos, sin ceros a la izquierda. Sin dígitos ni coma → vacío.
+ * miles automáticos, sin ceros a la izquierda. Un `-` inicial se conserva (`-$ 1.234,5`); en cualquier
+ * otro lugar se ignora. Sin dígitos ni coma → vacío (o el `-` solo, a la espera del importe).
  */
 export const maskCurrencyInput = (raw: string): string => {
   const { int, dec, comma } = splitCurrency(raw);
-  if (!int && !comma) return "";
+  const sign = isNegativeCurrency(raw) ? "-" : "";
+  if (!int && !comma) return sign;
   const cleanInt = (int.replace(/^0+(?=\d)/, "") || "0").slice(0, CURRENCY_MAX_INT_DIGITS);
-  return `${CURRENCY_PREFIX}${groupThousands(cleanInt)}${comma ? `,${dec.slice(0, 2)}` : ""}`;
+  return `${sign}${CURRENCY_PREFIX}${groupThousands(cleanInt)}${comma ? `,${dec.slice(0, 2)}` : ""}`;
 };
 
-/** Lee un importe es-AR (`$ 1.234,56`). Sin dígitos → `null`. */
+/** Lee un importe es-AR (`$ 1.234,56`, `-$ 1.234,56`). Sin dígitos → `null`. */
 export const parseCurrency = (text: string): number | null => {
   const { int, dec } = splitCurrency(text);
   if (!int && !dec) return null;
-  return Number(`${int.slice(0, CURRENCY_MAX_INT_DIGITS) || "0"}.${dec.slice(0, 2) || "0"}`);
+  const amount = Number(`${int.slice(0, CURRENCY_MAX_INT_DIGITS) || "0"}.${dec.slice(0, 2) || "0"}`);
+  return isNegativeCurrency(text) && amount !== 0 ? -amount : amount;
 };
 
 /** Importe es-AR con dos decimales: `$ 1.234,56`. Redondea a centavos. Sin valor → vacío. */

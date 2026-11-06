@@ -47,21 +47,21 @@ export type KapiCollapsiblePanelProps = Omit<HTMLAttributes<HTMLElement>, "child
   /** Cabecera del panel expandido, a la izquierda del botón de plegar. */
   header?: ReactNode;
   /** Estado controlado. Si se omite, el panel maneja el suyo. */
-  collapsed?: boolean;
+  collapsed?: boolean | undefined;
   /** Estado inicial plegado (no controlado). */
-  defaultCollapsed?: boolean;
+  defaultCollapsed?: boolean | undefined;
   /** Se llama al plegar (`true`) o desplegar (`false`) con el estado pedido. */
-  onCollapsedChange?: (collapsed: boolean) => void;
+  onCollapsedChange?: ((collapsed: boolean) => void) | undefined;
   /** Borde del layout donde vive: define el sentido de las flechas y el lado del tooltip. */
-  side?: KapiCollapsiblePanelSide;
+  side?: KapiCollapsiblePanelSide | undefined;
   /** Ancho expandido (CSS), por defecto 320px. */
-  expandedWidth?: number | string;
+  expandedWidth?: number | string | undefined;
   /** Ancho de la tira (CSS), por defecto 58px. */
-  collapsedWidth?: number | string;
+  collapsedWidth?: number | string | undefined;
   /** Gana sobre `labels.collapse`. */
-  collapseLabel?: string;
+  collapseLabel?: string | undefined;
   /** Gana sobre `labels.expand`. */
-  expandLabel?: string;
+  expandLabel?: string | undefined;
   /** Textos fijos (clave `collapsiblePanel`); `aria-label` gana sobre `region`. */
   labels?: KapiLabelsOverride<KapiCollapsiblePanelLabels> | undefined;
 };
@@ -181,11 +181,11 @@ export type KapiCollapsiblePanelStripItemProps = Omit<
   /** Texto del tooltip y `aria-label`. */
   label: string;
   /** Marca el ícono como activo (resaltado y `aria-pressed`). */
-  active?: boolean;
+  active?: boolean | undefined;
   /** Click en el ícono. */
-  onClick?: () => void;
+  onClick?: (() => void) | undefined;
   /** Borde donde vive el panel (el mismo `side` del `KapiCollapsiblePanel`): el tooltip abre hacia el interior. */
-  side?: KapiCollapsiblePanelSide;
+  side?: KapiCollapsiblePanelSide | undefined;
 };
 
 /** Ícono de la tira con tooltip. */

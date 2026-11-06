@@ -31,18 +31,18 @@ export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "c
    * Migas de pan arriba del título, dibujadas con `KapiBreadcrumb` (el último ítem es la página
    * actual). Vacío u omitido: no se dibuja nada. Se ocultan con la cabecera colapsada.
    */
-  breadcrumbs?: KapiBreadcrumbItem[] | undefined;
+  breadcrumbs?: readonly KapiBreadcrumbItem[] | undefined;
   /** Se reduce a una barra compacta al scrollear. */
-  collapseOnScroll?: boolean;
+  collapseOnScroll?: boolean | undefined;
   /** `position: sticky; top: 0`. */
-  sticky?: boolean;
+  sticky?: boolean | undefined;
   /** Contenedor con scroll (default: viewport). */
-  scrollRoot?: Element | null;
+  scrollRoot?: Element | null | undefined;
   /**
    * Se adapta al ancho de su contenedor (container queries, `container: kapi-pageheader`): bajo
    * 560px las acciones pasan debajo del título y el título se achica. Default `true`.
    */
-  responsive?: boolean;
+  responsive?: boolean | undefined;
 };
 
 const COLLAPSED_CLASS = "kapi-pageheader--collapsed";

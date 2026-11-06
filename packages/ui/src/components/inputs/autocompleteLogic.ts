@@ -45,7 +45,7 @@ export const shouldOpen = ({
   focused: boolean;
   dismissed: boolean;
   query: string;
-  minChars?: number;
+  minChars?: number | undefined;
 }): boolean => focused && !dismissed && query.trim().length >= minChars;
 
 export type HighlightPart = { text: string; match: boolean };

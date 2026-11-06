@@ -23,7 +23,7 @@ import { useMergedRefs } from "../../hooks/mergeRefs";
 /** Props comunes de `KapiMenuButton` (con o sin texto visible). */
 type KapiMenuButtonBaseProps = KapiRootProps<HTMLSpanElement> & {
   /** Ítems del menú que se abre al hacer click, en orden. */
-  items: KapiMenuItem[];
+  items: readonly KapiMenuItem[];
   /** Ícono (lucide-react) antes del texto; sin `label`, es todo el contenido del botón. */
   icon?: ReactNode;
   /** Color del botón disparador (el `tone` de `KapiButton`). @default "neutral" */

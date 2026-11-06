@@ -11,13 +11,13 @@ export type KapiClusterProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz. */
   ref?: Ref<HTMLDivElement> | undefined;
   /** Espacio entre hijos: número = px, string = largo CSS. Default 12px. */
-  gap?: KapiGap;
+  gap?: KapiGap | undefined;
   /** Distribución en el eje principal (`justify-content`). */
-  justify?: KapiClusterJustify;
+  justify?: KapiClusterJustify | undefined;
   /** Alineación en el eje cruzado (`align-items`). Default `center`. */
-  align?: KapiClusterAlign;
+  align?: KapiClusterAlign | undefined;
   /** Si los hijos saltan de línea. Default `true`. */
-  wrap?: boolean;
+  wrap?: boolean | undefined;
 };
 
 /** Fila horizontal que envuelve (flex row wrap). */

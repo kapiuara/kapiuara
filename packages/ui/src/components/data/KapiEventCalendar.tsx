@@ -166,9 +166,9 @@ export const KapiEventCalendar = ({
     sigue
   }: {
     e: KapiCalendarEvent;
-    lista?: boolean;
+    lista?: boolean | undefined;
     /** El evento viene de un día anterior y no es principio de semana: barra sin título. */
-    sigue?: boolean;
+    sigue?: boolean | undefined;
   }) => {
     const dias = duracionEnDias(e);
     const contenido = (

@@ -129,3 +129,11 @@
     background: var(--kapi-primary-ink);
   }
 }
+
+/* Hijo directo del contenido de la cáscara: conserva su alto cuando la página desborda (recorta con
+   `overflow`, así que la columna flex lo encogía hasta el borde).
+   `:where()` da especificidad cero: un `flex` propio de la app (p. ej. `flex: 1` para que llene) sigue
+   ganando. Ver `styles/contentShrink.test.ts`. */
+:where(.kapi .kapi-content > .kapi-inputgroup) {
+  flex-shrink: 0;
+}

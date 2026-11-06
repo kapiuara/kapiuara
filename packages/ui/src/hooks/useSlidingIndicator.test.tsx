@@ -80,6 +80,52 @@ describe("useSlidingIndicator", () => {
     expect(spy.mock.calls.length).toBe(calls);
   });
 
+  /** Un frame: el re-medido por resize va por `onViewportChange` (uno por frame). */
+  const nextFrame = () => new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+
+  it("re-positions after a window resize (the item moved or changed width)", async () => {
+    let width = 40;
+    vi.spyOn(HTMLButtonElement.prototype, "getBoundingClientRect").mockImplementation(() => rect(width));
+    vi.spyOn(HTMLDivElement.prototype, "getBoundingClientRect").mockImplementation(() => rect(300));
+    const { getByTestId } = render(<Probe />);
+    const indicator = getByTestId("indicator");
+    expect(indicator.style.width).toBe("40px");
+
+    width = 64;
+    window.dispatchEvent(new Event("resize"));
+    await nextFrame();
+    expect(indicator.style.width).toBe("64px");
+  });
+
+  it("coalesces a burst of resize events into one measure per frame, and ignores scroll", async () => {
+    const spy = vi
+      .spyOn(HTMLButtonElement.prototype, "getBoundingClientRect")
+      .mockImplementation(() => rect(40));
+    vi.spyOn(HTMLDivElement.prototype, "getBoundingClientRect").mockImplementation(() => rect(300));
+    render(<Probe />);
+    await nextFrame();
+    const before = spy.mock.calls.length;
+    for (let i = 0; i < 5; i++) window.dispatchEvent(new Event("resize"));
+    await nextFrame();
+    expect(spy.mock.calls.length - before).toBe(1);
+    // El indicador vive en coordenadas del contenedor: un scroll de la página no lo mueve.
+    document.dispatchEvent(new Event("scroll"));
+    await nextFrame();
+    expect(spy.mock.calls.length - before).toBe(1);
+  });
+
+  it("stops listening to resize on unmount", async () => {
+    const spy = vi
+      .spyOn(HTMLButtonElement.prototype, "getBoundingClientRect")
+      .mockImplementation(() => rect(40));
+    const { unmount } = render(<Probe />);
+    unmount();
+    const calls = spy.mock.calls.length;
+    window.dispatchEvent(new Event("resize"));
+    await nextFrame();
+    expect(spy.mock.calls.length).toBe(calls);
+  });
+
   it("works where document.fonts does not exist", () => {
     const { getByTestId } = render(<Probe />);
     expect(getByTestId("indicator")).toHaveClass("is-visible");

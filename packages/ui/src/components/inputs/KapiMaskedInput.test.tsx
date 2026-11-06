@@ -84,3 +84,32 @@ describe("máscaras: axe", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiCurrencyInput: importes negativos (DOM)", () => {
+  it("un valor negativo conserva el signo al entrar y salir del campo, sin avisar un cambio", async () => {
+    const onValueChange = vi.fn();
+    const { user } = renderKapi(
+      <>
+        <KapiCurrencyInput aria-label="Saldo" defaultValue={-1500} onValueChange={onValueChange} />
+        <button>Otro</button>
+      </>
+    );
+    const input = screen.getByLabelText<HTMLInputElement>("Saldo");
+    expect(input.value).toBe("-$ 1.500,00");
+    await user.click(input);
+    await user.click(screen.getByRole("button", { name: "Otro" }));
+    expect(input.value).toBe("-$ 1.500,00");
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it("se puede tipear un importe negativo empezando por `-`", async () => {
+    const onValueChange = vi.fn();
+    const { user } = renderKapi(<KapiCurrencyInput aria-label="Ajuste" onValueChange={onValueChange} />);
+    const input = screen.getByLabelText<HTMLInputElement>("Ajuste");
+    await user.type(input, "-250");
+    expect(input.value).toBe("-$ 250");
+    expect(onValueChange).toHaveBeenLastCalledWith(-250);
+    await user.tab();
+    expect(input.value).toBe("-$ 250,00");
+  });
+});

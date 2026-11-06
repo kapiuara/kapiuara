@@ -99,6 +99,7 @@ const {
   KapiRail,
   KapiRailAccount,
   KapiRating,
+  KapiRoot,
   KapiScrollArea,
   KapiSearchChip,
   KapiSegmented,
@@ -614,6 +615,14 @@ const entries: Record<string, Entry> = {
       <KapiShell {...P} ref={r}>
         Hola
       </KapiShell>
+    ),
+    tag: "DIV"
+  },
+  KapiRoot: {
+    render: (r) => (
+      <KapiRoot {...P} ref={r}>
+        Hola
+      </KapiRoot>
     ),
     tag: "DIV"
   },

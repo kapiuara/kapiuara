@@ -39,7 +39,7 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
    * `"alert"` para un warning urgente (p. ej. sesión por vencer) o `"none"` para contenido estático
    * que no debe anunciarse.
    */
-  role?: KapiAlertRole;
+  role?: KapiAlertRole | undefined;
   /**
    * Ícono a la izquierda. Sin la prop, el del tono (info, check, triángulo, cruz); `false` lo oculta
    * y un nodo propio lo reemplaza (decorativo: se marca `aria-hidden`).

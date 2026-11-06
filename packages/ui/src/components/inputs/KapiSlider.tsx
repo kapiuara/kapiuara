@@ -18,13 +18,13 @@ export type KapiSliderProps = Omit<
   /** Se llama con el número nuevo al mover el control. */
   onChange?: ((value: number) => void) | undefined;
   /** Mínimo del rango. */
-  min?: number;
+  min?: number | undefined;
   /** Máximo del rango. */
-  max?: number;
+  max?: number | undefined;
   /** Paso entre valores. */
-  step?: number;
+  step?: number | undefined;
   /** Color of the filled track and the thumb. */
-  tone?: KapiSliderTone;
+  tone?: KapiSliderTone | undefined;
   /**
    * Etiqueta arriba del slider, en la misma fila que `showValue` (por eso no es el `<label>` de un
    * `KapiField`: el valor va a su derecha). Lo nombra con `for`.
@@ -38,11 +38,11 @@ export type KapiSliderProps = Omit<
    */
   readOnly?: boolean | undefined;
   /** Show the current value at the right of the label row. */
-  showValue?: boolean;
+  showValue?: boolean | undefined;
   /** Format the shown value (e.g. `(v) => `${v}%``). */
-  formatValue?: (value: number) => string;
+  formatValue?: ((value: number) => string) | undefined;
   /** Marks the slider invalid (`aria-invalid`). Without it, taken from the wrapping `KapiField` (`invalid`). */
-  invalid?: boolean;
+  invalid?: boolean | undefined;
   /** Class of the slider wrapper (label row + range). `className` goes to the `<input>`. */
   fieldClassName?: string | undefined;
   /**
@@ -51,7 +51,7 @@ export type KapiSliderProps = Omit<
    */
   wrapperClassName?: string | undefined;
   /** Ref to the `<input type="range">`. */
-  ref?: Ref<HTMLInputElement>;
+  ref?: Ref<HTMLInputElement> | undefined;
 };
 
 /** Wrapper classes. Pure and exported. */

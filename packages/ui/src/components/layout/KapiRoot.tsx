@@ -1,0 +1,175 @@
+import {
+  createContext,
+  useContext,
+  useMemo,
+  useState,
+  type CSSProperties,
+  type HTMLAttributes,
+  type ReactNode,
+  type Ref
+} from "react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { KapiPortalRootProvider, usePortalRootOverride } from "../../hooks/portalRoot";
+import {
+  KapiThemeContext,
+  themeRootStyle,
+  useKapiThemeState,
+  type KapiThemeState
+} from "../../hooks/useKapiTheme";
+import type { KapiDir } from "../../hooks/directionLogic";
+import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
+import { useKapiDir } from "../locale/KapiLocaleProvider";
+import { joinClasses } from "../rootProps";
+import "./KapiRoot.css";
+
+/**
+ * Raíz de portales que la raíz `.kapi` de arriba fijó por su cuenta. Sirve para distinguirla de un
+ * `KapiPortalRootProvider` que puso la app: el de la app gana siempre; el heredado de otra raíz no,
+ * porque los overlays van a la raíz más cercana.
+ */
+const InheritedPortalRootContext = createContext<HTMLElement | null>(null);
+
+/** Opciones de `useKapiRootWiring`: lo que una raíz `.kapi` recibe por props. Interno. */
+export type KapiRootWiringOptions = {
+  /** Namespace de las preferencias guardadas. */
+  storageNamespace?: string | undefined;
+  /** Tema de marca (base de los colores). */
+  brandTheme?: KapiThemeColors | undefined;
+  /** `style` del consumidor; las variables del tema van encima. */
+  style?: CSSProperties | undefined;
+  /** `ref` del consumidor al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
+};
+
+/** Lo que arma `useKapiRootWiring` para una raíz `.kapi`. Interno. */
+export type KapiRootWiring = {
+  /** Estado del tema de esta raíz (va al `KapiThemeContext`). */
+  themeState: KapiThemeState;
+  /** `dir` del `KapiLocaleProvider`; se escribe ANTES del passthrough, así un `dir` propio gana. */
+  dir: KapiDir | undefined;
+  /** Atributos propios de la raíz; van DESPUÉS del passthrough (no se pisan). */
+  attrs: {
+    ref: Ref<HTMLDivElement>;
+    "data-theme": KapiThemeState["theme"];
+    "data-motion": "reduced" | undefined;
+    style: CSSProperties;
+    suppressHydrationWarning: true;
+  };
+  /** El `<div>` raíz ya montado (`null` antes de montar y en el servidor). */
+  element: HTMLDivElement | null;
+  /** Dónde se montan los overlays sin ancla de esta raíz. */
+  portalRoot: HTMLElement | null;
+};
+
+/**
+ * Cableado común de una raíz `.kapi`: tema (`data-theme`, `data-motion`, fuente y colores en
+ * `style`), `dir` y raíz de portales. Interno: lo comparten `KapiShell` y `KapiRoot`, que sólo
+ * difieren en lo que dibujan adentro.
+ */
+export const useKapiRootWiring = ({
+  storageNamespace,
+  brandTheme,
+  style,
+  ref
+}: KapiRootWiringOptions): KapiRootWiring => {
+  const themeState = useKapiThemeState({ namespace: storageNamespace });
+  // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
+  const dir = useKapiDir();
+  // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
+  const rootStyle = useMemo(() => themeRootStyle(themeState, brandTheme), [themeState, brandTheme]);
+  // En estado y no en un ref: los overlays tienen que volver a renderizar cuando la raíz ya existe.
+  const [element, setElement] = useState<HTMLDivElement | null>(null);
+  const rootRef = useMergedRefs(setElement, ref);
+  const override = usePortalRootOverride();
+  const inherited = useContext(InheritedPortalRootContext);
+  const portalRoot = override && override !== inherited ? override : element;
+  return {
+    themeState,
+    dir,
+    attrs: {
+      ref: rootRef,
+      "data-theme": themeState.theme,
+      "data-motion": themeState.motion === "reduced" ? "reduced" : undefined,
+      style: { ...style, ...rootStyle },
+      /* Con SSR, `kapiThemeScript()` pone `data-theme`/`data-motion` guardados ANTES de hidratar
+         (sin flash): difieren del HTML del servidor a propósito. Sólo calla los atributos de esta
+         raíz; el tema del cliente los vuelve a escribir apenas hidrata. */
+      suppressHydrationWarning: true
+    },
+    element,
+    portalRoot
+  };
+};
+
+/**
+ * Contextos que una raíz `.kapi` da a su subárbol: el tema y la raíz de portales. Los overlays sin
+ * ancla (modal, offcanvas, paleta de comandos, toasts…) se montan en ESTA raíz y no en el primer
+ * `.kapi` del documento; un `KapiPortalRootProvider` de la app, arriba o adentro, sigue ganando.
+ * Interno: lo comparten `KapiShell` y `KapiRoot`.
+ */
+export const KapiRootScope = ({ wiring, children }: { wiring: KapiRootWiring; children: ReactNode }) => (
+  <KapiThemeContext.Provider value={wiring.themeState}>
+    <InheritedPortalRootContext.Provider value={wiring.element}>
+      <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
+    </InheritedPortalRootContext.Provider>
+  </KapiThemeContext.Provider>
+);
+
+/**
+ * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
+ * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`…) ganan sobre `style`.
+ */
+export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
+  /** Ref al `<div>` raíz. */
+  ref?: Ref<HTMLDivElement> | undefined;
+  /** Los componentes que se embeben; quedan dentro de `.kapi` (heredan tokens, tema y fuente). */
+  children?: ReactNode;
+  /**
+   * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `kapi`
+   * (`kapi:theme`…). Dos raíces con el mismo namespace comparten las preferencias guardadas.
+   */
+  storageNamespace?: string | undefined;
+  /**
+   * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
+   * el acento y lo que la persona personalizó se aplican encima, color por color.
+   */
+  brandTheme?: KapiThemeColors | undefined;
+};
+
+/**
+ * Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con
+ * otra cosa, un formulario dentro de un CMS). Es un `.kapi` como el de `KapiShell` —tokens, tema,
+ * fuente, `dir` y raíz de portales— pero sin el marco de la app: no ocupa la ventana, no recorta
+ * ni pinta fondo de página, y no trae rail, panel ni menú de clic derecho. Mide lo que su contenido.
+ *
+ * Los overlays sin ancla que se abren adentro (modal, offcanvas, confirm, paleta de comandos,
+ * toasts) se montan en ESTA raíz: con varias raíces en una página, cada una se queda con los suyos.
+ * Para una app entera va `KapiShell`.
+ *
+ *   <KapiRoot>
+ *     <KapiButton onClick={…}>Inscribirme</KapiButton>
+ *   </KapiRoot>
+ */
+export const KapiRoot = ({
+  children,
+  className,
+  storageNamespace,
+  brandTheme,
+  style,
+  ref,
+  ...rest
+}: KapiRootProps) => {
+  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, style, ref });
+  return (
+    <KapiRootScope wiring={wiring}>
+      <div
+        {...(wiring.dir ? { dir: wiring.dir } : {})}
+        {...rest}
+        className={joinClasses("kapi", "kapi--embed", className)}
+        {...wiring.attrs}
+      >
+        {children}
+      </div>
+    </KapiRootScope>
+  );
+};
