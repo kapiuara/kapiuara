@@ -151,6 +151,9 @@ const variantOf = (tone: KapiToastTone): KapiToastVariant => (tone === "danger" 
 
 type Timer = { handle: ReturnType<typeof setTimeout> | null; remaining: number; startedAt: number };
 
+const NO_CONTAINER_WARNING =
+  "kapiToast: no hay ningún KapiToastContainer montado, así que el toast no se ve. Monta <KapiToastContainer /> una vez dentro de la raíz .kapi.";
+
 /** Store imperativo e inmutable (compatible con `useSyncExternalStore`). Exportado para testear. */
 export const createToastStore = ({
   leaveFallbackMs = TOAST_LEAVE_MS
@@ -161,6 +164,21 @@ export const createToastStore = ({
   const timers = new Map<number, Timer>();
   const listeners = new Set<() => void>();
   const emit = () => listeners.forEach((l) => l());
+  let containerCheck = false;
+  let warnedNoContainer = false;
+
+  // Aviso (una vez por store): un toast sin contenedor montado no se ve y nada más lo señala. El
+  // chequeo va diferido, así un toast mostrado justo antes de que monte el contenedor no avisa.
+  const checkContainer = () => {
+    if (listeners.size > 0 || containerCheck || warnedNoContainer) return;
+    containerCheck = true;
+    setTimeout(() => {
+      containerCheck = false;
+      if (listeners.size > 0 || warnedNoContainer) return;
+      warnedNoContainer = true;
+      console.warn(NO_CONTAINER_WARNING);
+    }, 0);
+  };
 
   const clearTimer = (id: number) => {
     const t = timers.get(id);
@@ -269,6 +287,7 @@ export const createToastStore = ({
     items = next.slice(0, TOAST_MAX);
     schedule(id, duration);
     emit();
+    checkContainer();
     return id;
   };
 
