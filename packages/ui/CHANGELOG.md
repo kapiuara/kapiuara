@@ -22,6 +22,14 @@
   `options` que todavía no lo traen) se veía vacío y sin botón de limpiar aunque el formulario enviaba el
   valor. Ahora muestra el valor tal cual hasta conocer su label y se puede limpiar; con `loading` sigue
   mostrando el placeholder. Para ver el label de entrada en modo async, pasa la opción en `options`.
+- Corregido: `useHotkey("/")` y `useHotkey("?")` no disparaban en teclados donde ese carácter se escribe con
+  Shift (`/` es Shift+7 en es/latam). Para un carácter sin mayúscula/minúscula el Shift ya no se compara,
+  salvo que el combo lo nombre; las letras siguen exigiendo el Shift exacto.
+- Corregido: `kapiToast.promise` perdía el resultado si el toast de carga ya no estaba (cerrado a mano o
+  desalojado por toasts más nuevos): ahora el éxito o el error salen en un toast nuevo.
+- Corregido: `KapiCurrencyInput` perdía el signo de un importe negativo al salir del campo (el formulario
+  enviaba el valor en positivo). `parseCurrency` y `maskCurrencyInput` leen y conservan un `-` inicial, así
+  que también se puede tipear un importe negativo empezando por `-`.
 
 ### Patrones de la primera app
 

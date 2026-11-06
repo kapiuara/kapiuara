@@ -49,3 +49,20 @@ describe("matchesHotkey", () => {
     expect(matchesHotkey(ev("/", { ctrlKey: true }), parseHotkey("/")!)).toBe(false);
   });
 });
+
+describe("matchesHotkey: caracteres que en algunos teclados necesitan Shift", () => {
+  it("`/` y `?` disparan con o sin Shift (en teclados es/latam `/` es Shift+7)", () => {
+    const slash = parseHotkey("/")!;
+    expect(matchesHotkey(ev("/", { shiftKey: true }), slash)).toBe(true);
+    expect(matchesHotkey(ev("/"), slash)).toBe(true);
+    expect(matchesHotkey(ev("?", { shiftKey: true }), parseHotkey("?")!)).toBe(true);
+    expect(matchesHotkey(ev("/", { shiftKey: true, ctrlKey: true }), parseHotkey("mod+/")!)).toBe(true);
+  });
+
+  it("una letra sigue exigiendo el Shift exacto, y los otros modificadores no se relajan", () => {
+    expect(matchesHotkey(ev("K", { shiftKey: true }), parseHotkey("k")!)).toBe(false);
+    expect(matchesHotkey(ev("k", { shiftKey: true }), parseHotkey("shift+k")!)).toBe(true);
+    expect(matchesHotkey(ev("/", { altKey: true }), parseHotkey("/")!)).toBe(false);
+    expect(matchesHotkey(ev("Escape", { shiftKey: true }), parseHotkey("escape")!)).toBe(false);
+  });
+});

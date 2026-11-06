@@ -59,10 +59,19 @@ export const parseHotkey = (combo: string): HotkeyCombo | null => {
   return parsed;
 };
 
-/** Whether a keyboard event satisfies the combo (modifiers must match exactly). */
+/** A single character with no upper/lower case (`/`, `?`, `1`): the character already encodes Shift. */
+const isCaselessChar = (key: string): boolean => key.length === 1 && key.toLowerCase() === key.toUpperCase();
+
+/**
+ * Whether a keyboard event satisfies the combo (modifiers must match exactly). Shift is not compared
+ * for a caseless character the combo does not pair with `shift`: which keys need Shift to type `/` or
+ * `?` depends on the layout (`/` is Shift+7 on es/latam keyboards).
+ */
 export const matchesHotkey = (event: KeyEventLike, combo: HotkeyCombo): boolean => {
   if (event.key.toLowerCase() !== combo.key) return false;
-  if (event.altKey !== combo.alt || event.shiftKey !== combo.shift) return false;
+  if (event.altKey !== combo.alt) return false;
+  const shiftFree = !combo.shift && isCaselessChar(combo.key);
+  if (!shiftFree && event.shiftKey !== combo.shift) return false;
   if (combo.mod) {
     // mod = Ctrl or Cmd (one of them); explicit ctrl/meta in the same combo are not combined with it.
     return event.ctrlKey !== event.metaKey;

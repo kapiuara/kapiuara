@@ -283,6 +283,12 @@ export const createToastStore = ({
     const id = show({ ...options, ...toText(messages.loading), tone: "info", loading: true, duration: null });
     const settle = (tone: KapiToastTone, message: KapiToastMessage) => {
       const { title, description } = toText(message);
+      // El toast de carga ya no está (lo cerraron o lo desalojaron los más nuevos): el resultado no se
+      // pierde, sale en un toast nuevo.
+      if (!items.some((x) => x.id === id && !x.leaving)) {
+        show({ ...options, tone, title, ...(description !== undefined ? { description } : {}) });
+        return;
+      }
       update(id, {
         tone,
         title,
