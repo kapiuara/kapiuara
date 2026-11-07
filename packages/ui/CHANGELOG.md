@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.13.0
 
 ### Correcciones de la auditoría de adopción
 
