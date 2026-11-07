@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.14.0
 
 ### Agregado: avisos de desarrollo para dos formas de usar mal un control
 
@@ -33,6 +33,15 @@ número decimal deja el valor como estaba. La coma sigue valiendo como separador
 
 Cambia el comportamiento de un `step` con valores fuera de la grilla: antes se conservaban, ahora
 se ajustan. Es lo que el `step` prometía.
+
+Las flechas también: `stepBy` ajusta el borrador al escalón antes de moverse, igual que al salir
+del campo. Sin eso, el mismo contador daba tres resultados según por dónde se lo tocara — tipeando
+`2,5` con `step={1}`, salir del campo daba 3, el botón `+` daba 4 (el clic saca el foco, así que el
+blur ya ajustaba) y ArrowUp daba 3,5. El teclado era el único camino que terminaba fuera de la
+grilla, y es justamente el que usa quien no puede apuntar.
+
+Límite conocido: si `max` no cae en la grilla, un valor ajustado hacia arriba se acota al `max` y
+queda fuera de ella. Pasarse del máximo sería peor.
 
 ### Corregido: el `reset` nativo de un `<form>` no limpiaba los controles compuestos
 
