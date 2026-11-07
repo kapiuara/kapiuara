@@ -128,6 +128,171 @@ que además sirve de destino de salto.
 El contraste de los tokens de texto se verifica en `visual/a11y.spec.ts` (axe en Chromium real); los
 tests DOM no pueden hacerlo porque jsdom no resuelve colores computados.
 
+## Inventario de componentes
+
+Todos los componentes que exporta el paquete, por área. Las props de cada uno están en la vista
+«Referencia de props» del demo, generada desde el código (ver la sección siguiente); acá sólo está
+qué existe y para qué sirve, que es lo que no se puede buscar si no se sabe que está.
+
+`scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si un componente público falta de esta
+lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
+
+### Campos (27)
+
+- **`KapiAutocomplete`** — Texto libre con sugerencias (combobox + listbox ARIA).
+- **`KapiButton`** — Botón base: color (`tone`), forma (`variant`), tamaños, sólo ícono y borde.
+- **`KapiCalendar`** — Calendario de un mes, siempre visible.
+- **`KapiCheckbox`** — Checkbox (`.kapi-check`).
+- **`KapiCheckCard`** — Selección tipo caja (`.kapi-checkcard`): checkbox o radio dentro de una tarjeta clickeable.
+- **`KapiChecklist`** — Lista tildable con buscador, selección por tramo y teclado completo (patrón listbox múltiple): flechas/Home/End mueven, Espacio…
+- **`KapiCuitInput`** — CUIT/CUIL con máscara `20-12345678-9` y validación del dígito verificador.
+- **`KapiCurrencyInput`** — Importe en pesos con formato es-AR (`$ 1.234,56`): puntos de miles automáticos y coma decimal mientras se tipea; al salir del c…
+- **`KapiDatePicker`** — Date picker propio (sin librería): calendario + hora, dark-aware.
+- **`KapiDateRangePicker`** — Rango de fechas propio (sin librería), con el mismo look que `KapiDatePicker`.
+- **`KapiDniInput`** — DNI argentino con máscara `12.345.678` (7 u 8 dígitos).
+- **`KapiFacetedSearch`** — Búsqueda facetada (patrón Gmail/Jira): un solo campo donde se tipea texto libre (Enter) o se elige una faceta y su valor; cada…
+- **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
+- **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
+- **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
+- **`KapiInput`** — Campo de texto (`.kapi-input`).
+- **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
+- **`KapiNumberStepper`** — (sin descripción)
+- **`KapiRadio`** — Radio (`.kapi-check`).
+- **`KapiRating`** — Star rating.
+- **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiDropdown`.
+- **`KapiSegmented`** — Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex, flechas con vuelta, Home/End; l…
+- **`KapiSelect`** — Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA.
+- **`KapiSlider`** — Range slider of the design system.
+- **`KapiSwitch`** — Interruptor (`.kapi-switch`).
+- **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
+- **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`).
+
+### Datos (9)
+
+- **`KapiBarChart`** — Gráfico de barras agrupadas.
+- **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta…
+- **`KapiEventCalendar`** — Calendario de eventos: un mes con lo que pasa cada día, y una lista del mismo mes.
+- **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
+- **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
+- **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página).
+- **`KapiSparkline`** — Línea de tendencia en miniatura, sin ejes ni leyenda, para meter al lado de un número.
+- **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po…
+- **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
+
+### Navegación (14)
+
+- **`KapiAccordion`** — Acordeón: cada ítem es un botón (`aria-expanded`) que controla su región; flechas y Home/End recorren las cabeceras.
+- **`KapiBreadcrumb`** — Migas de pan: `Inicio · Personas · Ana Pérez`.
+- **`KapiCollapsiblePanel`** — Panel lateral plegable con tira (expandido ~320 / tira ~58).
+- **`KapiCollapsiblePanelStripItem`** — Ícono de la tira con tooltip.
+- **`KapiContextPanel`** — Panel de contexto genérico: todo el contenido llega por props (nada atado a un módulo).
+- **`KapiContextSections`** — Cuerpo del panel (buscador + secciones + hint).
+- **`KapiFilterChips`** — Fila de chips-filtro con contador opcional.
+- **`KapiNavBadge`** — Badge de atención para navegación (rail, ítems de panel, grupos).
+- **`KapiPanelGroup`** — Grupo plegable para el panel contextual: cabecera (ícono + etiqueta + contador + chevron) que muestra u oculta subítems.
+- **`KapiSteps`** — Pasos de un circuito, de solo lectura (p.
+- **`KapiTabPanel`** — Panel de una pestaña (`role="tabpanel"`), nombrado por su tab vía `aria-labelledby` y enfocable (`tabIndex=0`) para llegar al c…
+- **`KapiTabs`** — Pestañas segmentadas (controladas con `value` o sin controlar con `defaultValue`), con navegación por teclado (activación autom…
+- **`KapiTree`** — Árbol (WAI-ARIA APG, Tree View): `tree` / `treeitem` / `group` con nivel, posición y tabindex itinerante.
+- **`KapiWizard`** — Form por pasos, inline (para modal, metelo dentro de un modal).
+
+### Capas (17)
+
+- **`KapiCanvasForm`** — Formulario dentro de un `KapiOffcanvas`: cuerpo con scroll, footer fijo con Cancelar / Guardar y manejo del envío asíncrono.
+- **`KapiCommandPalette`** — Paleta de comandos ("Buscar o ir a…", típicamente con Ctrl/Cmd+K — ver `useHotkey`).
+- **`KapiConfirm`** — Confirmación (envuelve a KapiModal `sm` sin header).
+- **`KapiContextMenu`** — Menú contextual custom.
+- **`KapiDialogHost`** — Montalo una vez en la app: muestra los diálogos imperativos (`kapiConfirm`, `kapiAlertDialog`) de a uno, en orden de llegada, y…
+- **`KapiDropdown`** — Select liviano tipo chip para filtros, con opciones primitivas.
+- **`KapiLoading`** — Overlay bloqueante con spinner + mensaje.
+- **`KapiMenuButton`** — Button that opens an action menu anchored to its left or right edge (whichever has room).
+- **`KapiModal`** — Modal genérico sobre `<dialog>` nativo (`showModal()`): focus trap, Escape, `inert` del fondo y restauración de foco gratis, má…
+- **`KapiOffcanvas`** — Offcanvas: tarjeta flotante que entra desde un borde (`side`, default la derecha; también izquierda, arriba o abajo), sobre `<d…
+- **`KapiOffcanvasStack`** — Provider de paneles encadenados.
+- **`KapiOverlayPortal`** — Portal fino hacia el nodo `.kapi`.
+- **`KapiPhotoView`** — Visor de foto/avatar con animación "que viaja" (FLIP): el thumbnail vuela al centro y crece.
+- **`KapiPopover`** — Popover anclado: se portalea a la raíz `.kapi` (o al `<dialog>` abierto), se posiciona con `usePlacement` (motor `placePopover`…
+- **`KapiShapeSheet`** — (sin descripción)
+- **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
+- **`KapiTooltip`** — Tooltip para íconos sueltos.
+
+### Estructura (25)
+
+- **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
+- **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail.
+- **`KapiCard`** — Card.
+- **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
+- **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
+- **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
+- **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
+- **`KapiContextSlot`** — (sin descripción)
+- **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical.
+- **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`) o fluidas por ancho mínimo (`min`).
+- **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
+- **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
+- **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll.
+- **`KapiPanelDivider`** — Separador del panel.
+- **`KapiPanelHint`** — Texto de ayuda al pie del panel.
+- **`KapiPanelItem`** — Ítem de navegación del panel contextual.
+- **`KapiPanelLabel`** — Etiqueta de sección dentro del panel (mayúsculas chicas).
+- **`KapiPanelList`** — Lista vertical de ítems del panel.
+- **`KapiRail`** — Rail de navegación (Nav A): ícono + nombre debajo.
+- **`KapiRailAccount`** — Disparador de la cuenta en el `footer` de `KapiRail`: avatar con iniciales + «Cuenta», con el estilo de los ítems del rail.
+- **`KapiRoot`** — Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con otra cosa, un formulario dentr…
+- **`KapiScrollArea`** — Contenedor que scrollea en un eje y desvanece sólo el borde con más contenido (`mask-image`, sin chevrons).
+- **`KapiShell`** — Marco de la app.
+- **`KapiStack`** — Pila vertical (flex column).
+- **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
+
+### Contenido (15)
+
+- **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
+- **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
+- **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
+- **`KapiBadge`** — Pastilla de estado/etiqueta, con los tokens semánticos por rol.
+- **`KapiComment`** — Un comentario de un hilo: avatar, autor, fecha relativa, cuerpo, acciones y respuestas anidadas.
+- **`KapiCommentComposer`** — Compositor de comentarios: textarea que crece con el texto + botón de envío.
+- **`KapiDescriptionList`** — Lista de pares etiqueta/valor (`<dl>`), en una o varias columnas.
+- **`KapiFileItem`** — Una fila de adjunto: ícono según el tipo, nombre, metadatos (detalles · tamaño · fecha), estado y acciones.
+- **`KapiFileList`** — Lista de adjuntos (`<ul>` sin viñetas, filas separadas por una línea).
+- **`KapiFileViewer`** — Visor de archivos: PDF (`<object>`, con aviso y descarga si el navegador no tiene visor, p.
+- **`KapiIconTile`** — Rounded square holding an icon.
+- **`KapiStat`** — Tarjeta de KPI.
+- **`KapiTag`** — Chip de etiqueta (filtros, categorías).
+- **`KapiTimeline`** — Línea de tiempo vertical (historial).
+- **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
+
+### Avisos (11)
+
+- **`KapiAlert`** — Banner inline (info / success / warning / danger) para formularios, modales y pantallas.
+- **`KapiBulkBar`** — Barra sticky de acciones masivas: a la izquierda el conteo, después las acciones que pase el consumidor y un botón "Limpiar" (g…
+- **`KapiCountdown`** — Live countdown chip: ticks every second and changes color as the deadline approaches.
+- **`KapiEmpty`** — Estado vacío: ícono, título, descripción y acción opcionales, centrados.
+- **`KapiFab`** — Botón flotante: único o speed-dial; arrastrable con clamp al viewport; cierra al click afuera / Escape.
+- **`KapiOfflineBanner`** — Barra flotante y discreta que avisa cuando se pierde la conexión (eventos `online`/`offline` vía `useOnlineStatus`).
+- **`KapiProgress`** — Progreso lineal (por defecto) o circular (`variant="circle"`) sobre tokens semánticos.
+- **`KapiSkeleton`** — Placeholder con shimmer: `{cargando ? <KapiSkeleton width="60%" height={16} /> : <Contenido />}`.
+- **`KapiToastContainer`** — Montalo una vez en la app: apila los toasts (nunca se enciman) en `.kapi`.
+- **`KapiTour`** — Tour guiado genérico: spotlight + popover, recalcula en resize/scroll, Escape cierra.
+- **`KapiUnsavedBar`** — Barra sticky de "cambios sin guardar": a la izquierda el conteo, a la derecha Descartar (ghost) y Guardar (primary).
+
+### Chat (6)
+
+- **`KapiChatDivider`** — Separador de un hilo de chat: una línea con el texto centrado en una cápsula (día o "no leídos").
+- **`KapiChatList`** — Lista de conversaciones de dos líneas (nombre y hora arriba; preview y no leídos abajo) con avatar.
+- **`KapiChatThread`** — Hilo de chat que scrollea: sigue al fondo cuando entra contenido (salvo que el usuario haya subido a leer), baja siempre al cam…
+- **`KapiComposer`** — Campo de escritura de un chat: una barra al pie del hilo con una superficie (textarea que crece y acciones a los lados) y, afue…
+- **`KapiMessageBubble`** — Burbuja de un mensaje de chat: entrante o saliente, agrupable en corridas, con hora, estado, cita y adjunto.
+- **`KapiTypingIndicator`** — Aviso de "está escribiendo…": tres puntos que laten y el texto.
+
+### Locale (1)
+
+- **`KapiLocaleProvider`** — Un solo lugar para localizar o pisar el copy del DS.
+
+### portalRoot.tsx (1)
+
+- **`KapiPortalRootProvider`** — Fija la raíz de portales de los overlays sin ancla de su subárbol (iframes y shadow DOM).
+
 ## Referencia de props
 
 El playground trae una vista **Fundamentos → Referencia de props** (`#/fundamentos/props/KapiButton`): elige un
