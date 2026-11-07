@@ -97,6 +97,33 @@ const leerComponentes = () => {
 /** Props propias que siguen vivas (una `@deprecated` es un alias y no se juzga por la convención). */
 const vivas = (component) => component.props.filter((p) => !p.deprecated);
 
+/**
+ * Tipos nativos cuyo `onChange` es el del propio elemento: son los tres controles de formulario
+ * que React tipa con su propio `onChange`, así que el componente lo reenvía tal cual.
+ */
+const PASSTHROUGH_DE_CONTROL = ["InputHTMLAttributes", "TextareaHTMLAttributes", "SelectHTMLAttributes"];
+
+/**
+ * Mensaje si el componente rompe el contrato de `onChange`, o `null` si lo cumple.
+ *
+ * Vive aparte y es puro para poder probarlo con componentes sintéticos, y esa prueba no es un
+ * lujo: la primera versión de esta regla detectaba el evento con `/\bEvent</`, y ese `\b` no
+ * matchea nunca —en `ChangeEvent<…>` no hay límite de palabra entre la `e` y la `E`—, así que el
+ * gate pasaba en verde sin mirar un solo componente. Un gate que no puede fallar no es un gate.
+ */
+export const violaContratoDeOnChange = (component) => {
+  const onChange = vivas(component).find((p) => p.name === "onChange");
+  if (!onChange) return null;
+  const arg = primerParametro(onChange.type);
+  if (!arg || !/Event</.test(arg)) return null;
+  if (component.native?.sources?.some((s) => PASSTHROUGH_DE_CONTROL.includes(s))) return null;
+  return (
+    `${component.name}.onChange entrega \`${arg}\` sin ser un envoltorio de un control nativo ` +
+    `(${component.file}). Entregá el valor ya tipado, o declará el passthrough de ` +
+    `\`${PASSTHROUGH_DE_CONTROL.join("` / `")}\`.`
+  );
+};
+
 describe("convenciones de API", () => {
   const components = leerComponentes();
 
@@ -145,22 +172,42 @@ describe("convenciones de API", () => {
   });
 
   it("`onChange` entrega el valor, salvo en los envoltorios de un control nativo", () => {
-    // Un compuesto entrega lo que el consumidor eligió ya tipado; un envoltorio de `<input>`
-    // entrega el evento, como lo haría el elemento pelado. La diferencia se nota al escribir el
-    // handler, así que la regla es que se pueda deducir de qué componente es.
-    const malas = [];
-    for (const c of components) {
-      const onChange = vivas(c).find((p) => p.name === "onChange");
-      if (!onChange) continue;
-      const arg = primerParametro(onChange.type);
-      if (!arg || !/\bEvent</.test(arg)) continue;
-      if (c.native?.sources?.includes("InputHTMLAttributes")) continue;
-      malas.push(
-        `${c.name}.onChange entrega \`${arg}\` sin ser un envoltorio de \`<input>\` (${c.file}). ` +
-          `Entregá el valor ya tipado, o declará el passthrough de \`InputHTMLAttributes\`.`
-      );
-    }
-    expect(malas).toEqual([]);
+    // Un compuesto entrega lo que el consumidor eligió ya tipado; un envoltorio de un control
+    // nativo entrega el evento, como lo haría el elemento pelado. La diferencia se nota al
+    // escribir el handler, así que la regla es que se pueda deducir de qué componente es.
+    expect(components.map(violaContratoDeOnChange).filter(Boolean)).toEqual([]);
+  });
+
+  it("la regla de `onChange` puede fallar de verdad", () => {
+    // Prueba del gate, no de la librería: si la regla deja de detectar un evento de React, la
+    // prueba de arriba sigue en verde y nadie se entera. Acá se le dan casos a mano.
+    const falso = (type, sources) => ({
+      name: "KapiFalso",
+      file: "falso.tsx",
+      native: { sources },
+      props: [{ name: "onChange", type }]
+    });
+
+    // Detecta: evento de React en un componente que no envuelve un control nativo.
+    expect(violaContratoDeOnChange(falso("(event: ChangeEvent<HTMLDivElement>) => void", []))).toMatch(
+      /KapiFalso\.onChange/
+    );
+    expect(violaContratoDeOnChange(falso("(event: React.FormEvent<HTMLFormElement>) => void", []))).toMatch(
+      /KapiFalso\.onChange/
+    );
+
+    // Deja pasar: los tres envoltorios de control nativo, y cualquier `onChange` de valor.
+    expect(
+      violaContratoDeOnChange(
+        falso("(event: ChangeEvent<HTMLInputElement>) => void", ["InputHTMLAttributes"])
+      )
+    ).toBeNull();
+    expect(
+      violaContratoDeOnChange(
+        falso("(event: ChangeEvent<HTMLTextAreaElement>) => void", ["TextareaHTMLAttributes"])
+      )
+    ).toBeNull();
+    expect(violaContratoDeOnChange(falso("(value: string) => void", []))).toBeNull();
   });
 
   it("`size` usa un solo vocabulario", () => {
