@@ -254,6 +254,16 @@ export const KapiCurrencyInput = ({
   }
 
   const formReset = useFormReset(() => {
+    // Controlado: el estado es del consumidor y el componente no puede devolverlo. Es el mismo
+    // guard `if (!controlled)` que `useControllableState` le da gratis a los demás controles;
+    // acá hay que escribirlo a mano porque el importe usa su propio `useState` (necesita guardar
+    // el TEXTO a medio tipear, no sólo el número).
+    //
+    // Sin este guard revertía igual: medido con un padre que pasa de 500 a 900 y después
+    // resetea, el padre quedaba en 900 mientras el campo mostraba `$ 500,00` y el formulario
+    // enviaba 500. Y no se reparaba nunca, porque la sincronización de abajo sólo corre cuando
+    // `value` cambia.
+    if (value !== undefined) return;
     setText(textoInicial.current);
     emitted.current = parseCurrency(textoInicial.current);
   });
