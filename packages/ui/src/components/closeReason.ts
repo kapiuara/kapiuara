@@ -17,9 +17,27 @@
 export type KapiCloseReason =
   /** Escape. */
   | "escape"
-  /** Clic en el fondo oscurecido. */
+  /** Clic afuera de un overlay sin fondo propio (popover, menú). */
+  | "outside"
+  /** Clic en el fondo oscurecido de un diálogo. */
   | "backdrop"
   /** La X del encabezado. */
   | "close-button"
   /** Un botón explícito de cancelar o descartar. */
-  | "cancel";
+  | "cancel"
+  /** Se eligió un ítem y el overlay se cierra como consecuencia (menú, paleta). */
+  | "item-selected";
+
+/*
+ * `escape` y `outside` son los dos de `KapiDismissReason` (`hooks/useDismiss.ts`), que ya los
+ * distinguía puertas adentro: el motor de descarte sabía POR QUÉ cerraba y la razón se perdía en
+ * el camino a `onClose`. El vocabulario se alinea con él en vez de inventar otro.
+ *
+ * `outside` y `backdrop` no son lo mismo y conviene no unirlos: el fondo es la cortina de un
+ * diálogo —algo que existe para ser clickeado— y `outside` es cualquier lugar fuera de un popover
+ * o un menú, que suele ser un clic dirigido a otra cosa.
+ *
+ * Para decidir, lo útil suele ser agrupar: `close-button` y `cancel` son deliberados; `escape`,
+ * `outside` y `backdrop` pueden ser accidentales; `item-selected` no es un descarte, es el final
+ * normal del flujo.
+ */

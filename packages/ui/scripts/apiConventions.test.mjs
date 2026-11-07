@@ -205,6 +205,44 @@ describe("convenciones de API", () => {
     expect(components.flatMap(violaVocabularioDeSize)).toEqual([]);
   });
 
+  it("`className` y `style` van juntos: quien acepta uno acepta el otro", () => {
+    // Un componente que deja poner una clase pero no un estilo en línea es una sorpresa: el
+    // consumidor descubre el hueco recién cuando lo necesita. Medido antes de este gate:
+    // `KapiNavBadge` y `KapiTabPanel` eran los únicos dos así en 126, y los dos dibujan caja.
+    //
+    // Los que heredan atributos nativos ya traen los dos, así que no entran acá; y los que no
+    // dibujan ninguna caja (providers, portales, un Fragment) no pueden aceptar ninguno.
+    const malas = [];
+    for (const c of components) {
+      if (c.native?.count) continue;
+      const n = vivas(c).map((p) => p.name);
+      const conClase = n.includes("className");
+      const conEstilo = n.includes("style");
+      if (conClase === conEstilo) continue;
+      malas.push(
+        `${c.name} acepta \`${conClase ? "className" : "style"}\` pero no ` +
+          `\`${conClase ? "style" : "className"}\` (${c.file}). Si dibuja una caja, van los dos.`
+      );
+    }
+    expect(malas).toEqual([]);
+  });
+
+  it("`onClose` dice por qué se cerró", () => {
+    // Sin la razón, la app no distingue "apretó Cancelar" de "se le fue el dedo al fondo", y no
+    // puede preguntar "¿descartás los cambios?" sólo cuando corresponde. El veto ya lo da el modo
+    // controlado; lo que faltaba era saber qué pasó.
+    const malas = [];
+    for (const c of components) {
+      const onClose = vivas(c).find((p) => p.name === "onClose");
+      if (!onClose || /KapiCloseReason/.test(onClose.type ?? "")) continue;
+      malas.push(
+        `${c.name}.onClose no recibe la razón (${c.file}). Tipalo ` +
+          `\`(reason: KapiCloseReason) => void\` y pasá la razón en cada camino de cierre.`
+      );
+    }
+    expect(malas).toEqual([]);
+  });
+
   it("cada excepción nombra el componente que la pide", () => {
     // Una excepción que sobrevive al componente que la justificaba es ruido que nadie borra.
     const nombres = new Set(components.map((c) => c.name));

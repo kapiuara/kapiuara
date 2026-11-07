@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { CSSProperties, Ref } from "react";
 import { badgeClasses } from "../display/KapiBadge";
 import type { KapiTone } from "../tone";
 import { joinClasses } from "../rootProps";
@@ -22,6 +22,8 @@ export type KapiNavBadgeProps = {
   announce?: boolean | undefined;
   /** Clase extra. */
   className?: string | undefined;
+  /** Estilo del `<span>` visible, al lado de `className`. */
+  style?: CSSProperties | undefined;
   /** Ref al `<span>` visible del badge (el que lleva `className`). */
   ref?: Ref<HTMLSpanElement> | undefined;
 };
@@ -39,6 +41,7 @@ export const KapiNavBadge = ({
   showZero,
   announce = true,
   className,
+  style,
   ref
 }: KapiNavBadgeProps) => {
   const view = navBadgeView(value, { max, showZero });
@@ -49,6 +52,7 @@ export const KapiNavBadge = ({
     <>
       <span
         ref={ref}
+        style={style}
         className={joinClasses(
           badgeClasses({
             tone,

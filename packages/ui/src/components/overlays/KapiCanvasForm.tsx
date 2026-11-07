@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useRef, useState, type SubmitEvent, type ReactNode } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiButton } from "../inputs/KapiButton";
 import { runSubmit } from "./canvasFormLogic";
 import { KapiOffcanvas, type KapiOffcanvasProps } from "./KapiOffcanvas";
@@ -14,7 +15,7 @@ export const DEFAULT_CANVAS_FORM_LABELS: KapiCanvasFormLabels = { submit: "Guard
 
 export type KapiCanvasFormProps = Omit<KapiOffcanvasProps, "footer" | "children" | "onClose"> & {
   /** Pedido de cierre (X, fondo, Escape, Cancelar). Se ignora mientras se está guardando. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /** Los campos del formulario. */
   children?: ReactNode;
   /**
@@ -91,7 +92,7 @@ export const KapiCanvasForm = ({
   );
 
   const requestClose = () => {
-    if (!busyRef.current) onClose();
+    if (!busyRef.current) onClose("escape");
   };
 
   const footer = (
