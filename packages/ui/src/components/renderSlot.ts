@@ -95,9 +95,14 @@ export const renderSlot = (
   fijas: SlotProps,
   propio: (props: SlotProps) => ReactElement
 ): ReactElement => {
-  if (render === undefined) return propio({ ...propias, ...fijas });
-  if (typeof render === "function") return render({ ...propias, ...fijas });
-  if (!isValidElement(render)) return propio({ ...propias, ...fijas });
-  const suyas = (render.props ?? {}) as SlotProps;
-  return cloneElement(render, mergeSlotProps(propias, suyas, fijas));
+  // Las TRES ramas arman las props con `mergeSlotProps`, nunca con un spread suelto. Un spread
+  // aplica las `fijas` en `undefined` y borra lo que se acababa de fusionar: el bug ya documentado
+  // arriba vivía también acá, porque el arreglo se aplicó sólo a `mergeSlotProps` y las otras dos
+  // ramas lo reimplementaban a mano. Una regla escrita dos veces se arregla una sola.
+  const conFijas = (deLConsumidor: SlotProps) => mergeSlotProps(propias, deLConsumidor, fijas);
+
+  if (render === undefined) return propio(conFijas({}));
+  if (typeof render === "function") return render(conFijas({}));
+  if (!isValidElement(render)) return propio(conFijas({}));
+  return cloneElement(render, conFijas((render.props ?? {}) as SlotProps));
 };

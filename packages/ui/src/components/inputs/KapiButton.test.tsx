@@ -184,6 +184,50 @@ describe("KapiButton: render (composición por slot)", () => {
     expect(link).toHaveAttribute("data-propio", "si");
   });
 
+  it("la forma de función tampoco pierde el handler", async () => {
+    // El bug del `undefined` se había arreglado SÓLO en `mergeSlotProps`; la rama de función
+    // seguía armando las props con un spread crudo, así que `onClick: undefined` (botón no
+    // apagado) borraba el handler y el click no llegaba a ningún lado. El test de arriba no lo
+    // cazaba porque no pasaba ninguno.
+    const alClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiButton render={(props) => <a {...props} href="#x" />} onClick={alClick}>
+        Ir
+      </KapiButton>
+    );
+    await user.click(screen.getByRole("link", { name: "Ir" }));
+    expect(alClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("la forma de función respeta el estado apagado", async () => {
+    const alClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiButton render={(props) => <a {...props} href="#x" />} disabled onClick={alClick}>
+        Ir
+      </KapiButton>
+    );
+    const link = screen.getByRole("link", { name: "Ir" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    await user.click(link);
+    expect(alClick).not.toHaveBeenCalled();
+  });
+
+  it("un `render` que no es un elemento cae al botón, con clases y handler", async () => {
+    // Antes el fallback descartaba las props y salía un `<button>` pelado. Y mirar sólo la clase
+    // no alcanza: la clase viaja igual con un spread crudo. El handler es lo que distingue, porque
+    // es lo que un `onClick: undefined` en las fijas borraría.
+    const alClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiButton render={"no soy un elemento" as never} tone="primary" onClick={alClick}>
+        Guardar
+      </KapiButton>
+    );
+    const b = screen.getByRole("button", { name: "Guardar" });
+    expect(b).toHaveClass("kapi-btn");
+    await user.click(b);
+    expect(alClick).toHaveBeenCalledTimes(1);
+  });
+
   it("sin `render` sigue siendo el `<button>` de siempre", () => {
     renderKapi(<KapiButton disabled>Guardar</KapiButton>);
     const b = screen.getByRole("button", { name: "Guardar" });
