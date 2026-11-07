@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import type { FocusEvent, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
 import "./inputsExtra.css";
 import { useSlidingIndicator } from "../../hooks/useSlidingIndicator";
@@ -8,6 +9,7 @@ import { joinClasses } from "../rootProps";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
 import { useFormReset } from "../../hooks/useFormReset";
+import { useDuplicateValueWarning, useMutedControlWarning } from "./misuseWarnings";
 import { assignRef, fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import { resolveTone, type KapiTone } from "../tone";
 import { logicalKeyOf } from "../../hooks/directionLogic";
@@ -144,6 +146,16 @@ export const KapiSegmented = <Id extends string | number = string>({
     onChange as ((id: Id | undefined) => void) | undefined
   );
   const formResetRef = useFormReset(resetValue);
+
+  // Aviso de desarrollo: dos opciones con el mismo `id` quedan las dos marcadas.
+  const itemIds = useMemo(() => items.map((i) => i.id), [items]);
+  useDuplicateValueWarning("KapiSegmented", itemIds);
+  useMutedControlWarning("KapiSegmented", {
+    controlled: valueProp !== undefined,
+    hasOnChange: Boolean(onChange),
+    readOnly,
+    disabled
+  });
   const activeItem = items.find((i) => i.id === value);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value ?? null,

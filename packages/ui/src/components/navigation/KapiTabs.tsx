@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import "./navigation.css";
 import {
   useCallback,
@@ -16,6 +17,7 @@ import { formatCount } from "../../hooks/numberFormatLogic";
 import { nextTabId, tabClasses, tabId, tabPanelId } from "./tabsLogic";
 import { joinClasses } from "../rootProps";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useDuplicateValueWarning, useMutedControlWarning } from "../inputs/misuseWarnings";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
 
@@ -104,6 +106,16 @@ export function KapiTabs<Id extends string = string>({
     () => defaultValue ?? tabs[0]?.id,
     onChange as ((id: Id | undefined) => void) | undefined
   );
+
+  // Avisos de desarrollo: dos tabs con el mismo `id` quedan las dos marcadas, y un `value` sin
+  // `onChange` deja las tabs mudas.
+  const tabIds = useMemo(() => tabs.map((t) => t.id), [tabs]);
+  useDuplicateValueWarning("KapiTabs", tabIds);
+  useMutedControlWarning("KapiTabs", {
+    controlled: valueProp !== undefined,
+    hasOnChange: Boolean(onChange),
+    disabled
+  });
 
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value ?? null,
