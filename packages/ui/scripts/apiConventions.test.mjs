@@ -124,51 +124,74 @@ export const violaContratoDeOnChange = (component) => {
   );
 };
 
+/**
+ * Mensajes de las props `tone`/`*Tone` del componente que aceptan algo que no es un color.
+ * Devuelve una lista porque un componente puede tener varias (`tone`, `badgeTone`, `iconTone`).
+ */
+export const violaTono = (component) =>
+  vivas(component)
+    .filter((p) => /^tone$|Tone$/.test(p.name) && p.literals?.length)
+    .filter((p) => !TONO_EXENTO.has(`${component.name}.${p.name}`))
+    .map((p) => ({ p, ajenos: p.literals.filter((v) => !TONOS.has(v)) }))
+    .filter(({ ajenos }) => ajenos.length)
+    .map(
+      ({ p, ajenos }) =>
+        `${component.name}.${p.name} acepta [${ajenos.join(" | ")}], que no son colores ` +
+        `(${component.file}). Un eje que no es color se llama \`variant\`; si de verdad es un ` +
+        `color, sumalo a \`KapiTone\` en src/components/tone.ts.`
+    );
+
+/**
+ * Mensaje si el overlay mezcla los dos contratos de apertura, o `null` si cumple.
+ *
+ * Cuál toca lo decide si el componente sabe manejar su propio estado: con `defaultOpen` es la
+ * tríada genérica `open`/`defaultOpen`/`onOpenChange`; sin él, la app es la dueña y avisa con
+ * `onClose`. Mezclarlos deja al consumidor adivinando cuál mirar.
+ */
+export const violaAperturaDeOverlay = (component) => {
+  const n = vivas(component).map((p) => p.name);
+  if (!n.includes("open") || APERTURA_EXENTA.has(component.name)) return null;
+  const problema = n.includes("defaultOpen")
+    ? !n.includes("onOpenChange")
+      ? "tiene `defaultOpen` pero no `onOpenChange`"
+      : n.includes("onClose")
+        ? "mezcla los dos contratos: tiene `defaultOpen` y `onClose`"
+        : null
+    : !n.includes("onClose")
+      ? "tiene `open` sin `defaultOpen` ni `onClose`, así que nadie puede enterarse del cierre"
+      : null;
+  return problema ? `${component.name} ${problema} (${component.file}).` : null;
+};
+
+/** Mensajes de las props `size` del componente que usan un nombre fuera del vocabulario. */
+export const violaVocabularioDeSize = (component) =>
+  vivas(component)
+    .filter((p) => p.name === "size" && p.literals?.length)
+    .map((p) => p.literals.filter((v) => !TAMANOS.has(v)))
+    .filter((ajenos) => ajenos.length)
+    .map(
+      (ajenos) =>
+        `${component.name}.size acepta [${ajenos.join(" | ")}] (${component.file}). El ` +
+        `vocabulario es ${[...TAMANOS].join(" · ")}; un subconjunto está bien, un nombre nuevo no.`
+    );
+
+/** Componente sintético para las pruebas negativas: sólo lo que las reglas miran. */
+const falso = (props, { name = "KapiFalso", sources = [] } = {}) => ({
+  name,
+  file: "falso.tsx",
+  native: { sources },
+  props
+});
+
 describe("convenciones de API", () => {
   const components = leerComponentes();
 
   it("`tone` siempre es un color semántico", () => {
-    const malas = [];
-    for (const c of components) {
-      for (const p of vivas(c)) {
-        if (!/^tone$|Tone$/.test(p.name) || !p.literals?.length) continue;
-        if (TONO_EXENTO.has(`${c.name}.${p.name}`)) continue;
-        const ajenos = p.literals.filter((v) => !TONOS.has(v));
-        if (ajenos.length) {
-          malas.push(
-            `${c.name}.${p.name} acepta [${ajenos.join(" | ")}], que no son colores (${c.file}). ` +
-              `Un eje que no es color se llama \`variant\`; si de verdad es un color, sumalo a ` +
-              `\`KapiTone\` en src/components/tone.ts.`
-          );
-        }
-      }
-    }
-    expect(malas).toEqual([]);
+    expect(components.flatMap(violaTono)).toEqual([]);
   });
 
   it("un overlay se abre y se cierra siempre igual", () => {
-    // Dos contratos, y cuál toca lo decide si el componente sabe manejar su propio estado:
-    // con `defaultOpen` es la tríada genérica `open`/`defaultOpen`/`onOpenChange`; sin él, la app
-    // es la dueña y avisa con `onClose`. Mezclarlos deja al consumidor adivinando.
-    const malas = [];
-    for (const c of components) {
-      const n = vivas(c).map((p) => p.name);
-      if (!n.includes("open") || APERTURA_EXENTA.has(c.name)) continue;
-      const sinControlar = n.includes("defaultOpen");
-      const onOpenChange = n.includes("onOpenChange");
-      const onClose = n.includes("onClose");
-      const problema = sinControlar
-        ? !onOpenChange
-          ? "tiene `defaultOpen` pero no `onOpenChange`"
-          : onClose
-            ? "mezcla los dos contratos: tiene `defaultOpen` y `onClose`"
-            : null
-        : !onClose
-          ? "tiene `open` sin `defaultOpen` ni `onClose`, así que nadie puede enterarse del cierre"
-          : null;
-      if (problema) malas.push(`${c.name} ${problema} (${c.file}).`);
-    }
-    expect(malas).toEqual([]);
+    expect(components.map(violaAperturaDeOverlay).filter(Boolean)).toEqual([]);
   });
 
   it("`onChange` entrega el valor, salvo en los envoltorios de un control nativo", () => {
@@ -178,53 +201,8 @@ describe("convenciones de API", () => {
     expect(components.map(violaContratoDeOnChange).filter(Boolean)).toEqual([]);
   });
 
-  it("la regla de `onChange` puede fallar de verdad", () => {
-    // Prueba del gate, no de la librería: si la regla deja de detectar un evento de React, la
-    // prueba de arriba sigue en verde y nadie se entera. Acá se le dan casos a mano.
-    const falso = (type, sources) => ({
-      name: "KapiFalso",
-      file: "falso.tsx",
-      native: { sources },
-      props: [{ name: "onChange", type }]
-    });
-
-    // Detecta: evento de React en un componente que no envuelve un control nativo.
-    expect(violaContratoDeOnChange(falso("(event: ChangeEvent<HTMLDivElement>) => void", []))).toMatch(
-      /KapiFalso\.onChange/
-    );
-    expect(violaContratoDeOnChange(falso("(event: React.FormEvent<HTMLFormElement>) => void", []))).toMatch(
-      /KapiFalso\.onChange/
-    );
-
-    // Deja pasar: los tres envoltorios de control nativo, y cualquier `onChange` de valor.
-    expect(
-      violaContratoDeOnChange(
-        falso("(event: ChangeEvent<HTMLInputElement>) => void", ["InputHTMLAttributes"])
-      )
-    ).toBeNull();
-    expect(
-      violaContratoDeOnChange(
-        falso("(event: ChangeEvent<HTMLTextAreaElement>) => void", ["TextareaHTMLAttributes"])
-      )
-    ).toBeNull();
-    expect(violaContratoDeOnChange(falso("(value: string) => void", []))).toBeNull();
-  });
-
   it("`size` usa un solo vocabulario", () => {
-    const malas = [];
-    for (const c of components) {
-      for (const p of vivas(c)) {
-        if (p.name !== "size" || !p.literals?.length) continue;
-        const ajenos = p.literals.filter((v) => !TAMANOS.has(v));
-        if (ajenos.length) {
-          malas.push(
-            `${c.name}.size acepta [${ajenos.join(" | ")}] (${c.file}). El vocabulario es ` +
-              `${[...TAMANOS].join(" · ")}; un subconjunto está bien, un nombre nuevo no.`
-          );
-        }
-      }
-    }
-    expect(malas).toEqual([]);
+    expect(components.flatMap(violaVocabularioDeSize)).toEqual([]);
   });
 
   it("cada excepción nombra el componente que la pide", () => {
@@ -235,5 +213,87 @@ describe("convenciones de API", () => {
       ...APERTURA_EXENTA.keys()
     ].filter((n) => !nombres.has(n));
     expect(huerfanas).toEqual([]);
+  });
+});
+
+/*
+ * Las pruebas de arriba dicen «la librería cumple». Estas dicen «la regla puede detectar que no
+ * cumple», que NO es lo mismo y es lo que de verdad sostiene al gate.
+ *
+ * Existen porque ya pasó: la regla de `onChange` nació con un `/\bEvent</` que no matchea nunca,
+ * salteaba los 126 componentes y pasaba en verde sin mirar nada, mientras el CHANGELOG la
+ * anunciaba como gateada. Una regla rota y una librería impecable se ven exactamente igual desde
+ * las pruebas de arriba. Cada regla nueva entra acá con su caso que falla.
+ */
+describe("las reglas pueden fallar de verdad", () => {
+  it("`tone`: detecta valores que no son color, y respeta deprecadas y exenciones", () => {
+    expect(violaTono(falso([{ name: "tone", literals: ["day", "unread"] }]))).toHaveLength(1);
+    expect(violaTono(falso([{ name: "tone", literals: ["day", "unread"] }]))[0]).toMatch(
+      /KapiFalso\.tone acepta \[day \| unread\]/
+    );
+    // Un sufijo `*Tone` también cuenta: así se detectó `badgeTone`.
+    expect(violaTono(falso([{ name: "badgeTone", literals: ["on", "off"] }]))).toHaveLength(1);
+
+    // Deja pasar: colores, un subconjunto, el alias legado `error`, y `auto` de KapiAvatar.
+    expect(violaTono(falso([{ name: "tone", literals: ["danger", "info"] }]))).toEqual([]);
+    expect(violaTono(falso([{ name: "tone", literals: ["error", "auto"] }]))).toEqual([]);
+    // Una prop deprecada es el eje viejo por definición, no se juzga.
+    expect(violaTono(falso([{ name: "tone", literals: ["solid"], deprecated: "usar `variant`" }]))).toEqual(
+      []
+    );
+    // Y una exención escrita se respeta por nombre de componente.
+    expect(violaTono(falso([{ name: "tone", literals: ["solid"] }], { name: "KapiBadge" }))).toEqual([]);
+  });
+
+  it("`open`: detecta los tres contratos rotos, y respeta las exenciones", () => {
+    const props = (...nombres) => nombres.map((name) => ({ name }));
+
+    expect(violaAperturaDeOverlay(falso(props("open", "defaultOpen")))).toMatch(
+      /`defaultOpen` pero no `onOpenChange`/
+    );
+    expect(violaAperturaDeOverlay(falso(props("open", "defaultOpen", "onOpenChange", "onClose")))).toMatch(
+      /mezcla los dos contratos/
+    );
+    expect(violaAperturaDeOverlay(falso(props("open")))).toMatch(/sin `defaultOpen` ni `onClose`/);
+
+    // Deja pasar: los dos contratos bien formados, y lo que no es un overlay.
+    expect(violaAperturaDeOverlay(falso(props("open", "defaultOpen", "onOpenChange")))).toBeNull();
+    expect(violaAperturaDeOverlay(falso(props("open", "onClose")))).toBeNull();
+    expect(violaAperturaDeOverlay(falso(props("value", "onChange")))).toBeNull();
+    expect(violaAperturaDeOverlay(falso(props("open"), { name: "KapiLoading" }))).toBeNull();
+  });
+
+  it("`onChange`: detecta el evento de React sin passthrough de control nativo", () => {
+    const conOnChange = (type, sources) => falso([{ name: "onChange", type }], { sources });
+
+    expect(violaContratoDeOnChange(conOnChange("(event: ChangeEvent<HTMLDivElement>) => void", []))).toMatch(
+      /KapiFalso\.onChange/
+    );
+    expect(
+      violaContratoDeOnChange(conOnChange("(event: React.FormEvent<HTMLFormElement>) => void", []))
+    ).toMatch(/KapiFalso\.onChange/);
+
+    // Deja pasar: los tres envoltorios de control nativo, y cualquier `onChange` de valor.
+    for (const source of PASSTHROUGH_DE_CONTROL) {
+      expect(
+        violaContratoDeOnChange(conOnChange("(event: ChangeEvent<HTMLElement>) => void", [source]))
+      ).toBeNull();
+    }
+    expect(violaContratoDeOnChange(conOnChange("(value: string) => void", []))).toBeNull();
+  });
+
+  it("`size`: detecta un nombre fuera del vocabulario", () => {
+    expect(violaVocabularioDeSize(falso([{ name: "size", literals: ["tiny", "huge"] }]))).toHaveLength(1);
+    expect(violaVocabularioDeSize(falso([{ name: "size", literals: ["tiny", "huge"] }]))[0]).toMatch(
+      /KapiFalso\.size acepta \[tiny \| huge\]/
+    );
+    // `middle` es el caso real: Ant Design lo retiró justamente por ser el raro del vocabulario.
+    expect(violaVocabularioDeSize(falso([{ name: "size", literals: ["middle"] }]))).toHaveLength(1);
+
+    // Deja pasar: el vocabulario entero y cualquier subconjunto.
+    expect(violaVocabularioDeSize(falso([{ name: "size", literals: ["sm", "md", "lg", "full"] }]))).toEqual(
+      []
+    );
+    expect(violaVocabularioDeSize(falso([{ name: "size", literals: ["sm", "md"] }]))).toEqual([]);
   });
 });
