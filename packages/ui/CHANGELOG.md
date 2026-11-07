@@ -2,6 +2,19 @@
 
 ## No publicado
 
+### Agregado: gate de dos criterios WCAG que nada medía
+
+- **1.4.10 Reflow**: el contenido entra a 320px CSS sin scroll horizontal del documento. No es lo
+  mismo que el gate de celular, que corre a 390px: 320 es el ancho que fija el criterio, y hay
+  layouts que aguantan 390 y se rompen 70px más abajo.
+- **2.5.8 Target Size (Mínimo)**: los blancos interactivos miden al menos 24×24 px CSS. La regla
+  `target-size` de axe existe pero viene DESACTIVADA por defecto, así que el gate de accesibilidad,
+  que corre axe con su configuración normal, nunca la había ejecutado.
+
+Medidos antes de gatearlos: 0 fallos en las rutas cubiertas, salvo uno que el gate encontró al
+estrenarse y ya está corregido (una opción del buscador del compendio, en el demo, quedaba apenas
+por debajo de 24px). No usa `--kapi-tap` (44px): ése es el 2.5.5 mejorado, para punteros gruesos.
+
 ### Agregado: `render` en `KapiButton` — composición por slot
 
 Hasta acá, poner un botón sobre el `<Link>` de tu router obligaba a copiar las clases a mano, y
