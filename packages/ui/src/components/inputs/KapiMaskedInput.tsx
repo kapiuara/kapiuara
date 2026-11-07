@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ChangeEvent, type Ref } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useFormReset } from "../../hooks/useFormReset";
 import { KapiInput, type KapiInputProps } from "./KapiInput";
 import { assignRef } from "./fieldLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -51,9 +52,18 @@ const campoOculto = (name: string | undefined, value: string, disabled: boolean 
 const useMaskedChange = (
   format: (raw: string) => string,
   userRef: Ref<HTMLInputElement> | undefined,
-  maxDigits?: number
+  maxDigits?: number,
+  // Ref extra de `useFormReset`: va al mismo `<input>`, que es el nodo que siempre está en el
+  // formulario (el oculto sólo existe con `name`, y el reset nativo limpia todo igual).
+  formReset?: ((node: Element | null) => void) | undefined
 ) => {
-  const setRef = useCallback((node: HTMLInputElement | null) => assignRef(userRef, node), [userRef]);
+  const setRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      assignRef(userRef, node);
+      formReset?.(node);
+    },
+    [userRef, formReset]
+  );
   const apply = (e: ChangeEvent<HTMLInputElement>, current: string): string => {
     const el = e.target;
     const caretIn = el.selectionStart ?? el.value.length;
@@ -97,13 +107,13 @@ export const KapiDniInput = ({
   placeholder = "12.345.678",
   ...rest
 }: KapiDniInputProps) => {
-  const [raw, setDigits] = useControllableState(
+  const [raw, setDigits, , resetDigits] = useControllableState(
     value,
     () => onlyDigits(defaultValue, DNI_MAX_DIGITS),
     onValueChange
   );
   const digits = onlyDigits(raw, DNI_MAX_DIGITS);
-  const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS);
+  const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS, useFormReset(resetDigits));
   return (
     <>
       <KapiInput
@@ -165,18 +175,19 @@ export const KapiCuitInput = ({
   ...rest
 }: KapiCuitInputProps) => {
   const tx = useLabels("cuitInput", DEFAULT_CUIT_INPUT_LABELS);
-  const [raw, setDigits] = useControllableState(
+  const [raw, setDigits, , resetDigits] = useControllableState(
     value,
     () => onlyDigits(defaultValue, CUIT_DIGITS),
     onValueChange && ((next: string) => onValueChange(next, isValidCuit(next)))
   );
   const digits = onlyDigits(raw, CUIT_DIGITS);
+  const formReset = useFormReset(resetDigits);
   const badCheckDigit = digits.length === CUIT_DIGITS && !isValidCuit(digits);
   // El estado de afuera (`invalid` o `status`) manda; si no hay, decide el dígito verificador.
   const external = invalidProp !== undefined || status !== undefined;
   // Sólo se agrega el mensaje si ya hay KapiField propio: sumarlo cambiaría el árbol y se perdería el foco.
   const wraps = label != null || Boolean(help);
-  const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS);
+  const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS, formReset);
   return (
     <>
       <KapiInput
@@ -229,6 +240,8 @@ export const KapiCurrencyInput = ({
 }: KapiCurrencyInputProps) => {
   const [text, setText] = useState(() => formatCurrency(value !== undefined ? value : defaultValue));
   const emitted = useRef<number | null>(parseCurrency(text));
+  // El texto del PRIMER render: a eso vuelve un `reset` nativo del formulario.
+  const textoInicial = useRef(text);
 
   // Controlado: si `value` cambia desde afuera y no coincide con lo tipeado, se reformatea (en render).
   const [synced, setSynced] = useState(value);
@@ -240,7 +253,11 @@ export const KapiCurrencyInput = ({
     }
   }
 
-  const { setRef, apply } = useMaskedChange(maskCurrencyInput, ref);
+  const formReset = useFormReset(() => {
+    setText(textoInicial.current);
+    emitted.current = parseCurrency(textoInicial.current);
+  });
+  const { setRef, apply } = useMaskedChange(maskCurrencyInput, ref, undefined, formReset);
   // El importe crudo que viaja al formulario: un número, no `$ 1.234,50`. Vacío es cadena vacía,
   // igual que un campo nativo sin completar.
   const amount = parseCurrency(text);

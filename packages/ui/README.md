@@ -2026,6 +2026,9 @@ const { register, formState: { errors } } = useForm<Alta>();
 o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con la lista vía
 `DataTransfer`; donde no exista, arma el `FormData` con lo que emite `onChange`.
 
+El `reset` de un `<form>` nativo devuelve estos controles a su valor inicial, igual que a un campo
+nativo, siempre que estén **sin controlar**. Con `value` el estado es tuyo y el reset es cosa tuya.
+
 **Qué envía cada control con `name`** (inputs ocultos salvo los nativos):
 
 | Control                                     | Valor en el `FormData`                                                            |

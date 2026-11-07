@@ -2,6 +2,27 @@
 
 ## No publicado
 
+### Corregido: el `reset` nativo de un `<form>` no limpiaba los controles compuestos
+
+Un `<input>` nativo se resetea solo: el navegador le devuelve el valor de su atributo. Un control
+compuesto de la librería no, porque su valor vive en estado de React y el `<input type="hidden">`
+que lo envía es controlado. Medido antes de arreglarlo: tras `form.reset()`, `KapiSelect`,
+`KapiSegmented` y los campos con máscara seguían mandando el valor viejo en el `FormData` y
+mostrándolo en pantalla, mientras un `KapiCheckbox` al lado se limpiaba como corresponde. El
+formulario quedaba a medias y nada lo avisaba.
+
+Vuelven a su valor inicial con el reset: `KapiSelect`, `KapiSegmented`, `KapiRating`,
+`KapiTagInput`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiDniInput`, `KapiCuitInput` y
+`KapiCurrencyInput`.
+
+Sólo aplica **sin controlar** (con `defaultValue`, o sin valor). Si pasás `value`, el estado es
+tuyo y el componente no puede devolverlo: manejá el `reset` del formulario vos. Es la misma
+limitación que tiene un `<input>` controlado de React.
+
+`useControllableState` suma un cuarto elemento, `reset()`, que vuelve al valor del primer render
+sin avisar por `onChange` —un reset no es una edición de la persona, y el DOM tampoco dispara
+eventos de cambio al resetear—.
+
 ### Corregido (rompe): los inputs con máscara enviaban el texto enmascarado
 
 `KapiDniInput`, `KapiCuitInput` y `KapiCurrencyInput` mostraban el valor con máscara —`12.345.678`,

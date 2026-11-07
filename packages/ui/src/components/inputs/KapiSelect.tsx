@@ -44,6 +44,8 @@ import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useFormReset } from "../../hooks/useFormReset";
+import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useTypeahead } from "../../hooks/useTypeahead";
 import { TYPEAHEAD_MS } from "../overlays/menuKeyboardLogic";
@@ -391,7 +393,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const valueTextId = `${controlId}-value`;
   const optionId = (index: number) => `${controlId}-opt-${index}`;
 
-  const [rawValue, commitRaw] = useControllableState<KapiSelectValueInput, KapiSelectValue>(
+  const [rawValue, commitRaw, , resetRawValue] = useControllableState<KapiSelectValueInput, KapiSelectValue>(
     valueProp,
     () => normalizeValue(defaultValue, multiple),
     onChange
@@ -408,6 +410,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const [activeIndex, setActiveIndex] = useState(-1);
 
   const wrapRef = useRef<HTMLDivElement>(null);
+  const wrapWithReset = useMergedRefs<HTMLDivElement>(wrapRef, useFormReset(resetRawValue));
   const inputRef = useRef<HTMLInputElement | null>(null);
   const comboRef = useRef<HTMLDivElement | null>(null);
   const setInputRef = useCallback(
@@ -748,7 +751,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
 
   return own.wrap(
     <div
-      ref={wrapRef}
+      ref={wrapWithReset}
       className={selectClasses({
         size,
         open: showMenu,
