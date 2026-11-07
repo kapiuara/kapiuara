@@ -125,6 +125,17 @@ describe("KapiNumberStepper: lo que se tipea", () => {
     }
   });
 
+  it("las flechas y el botón dan lo mismo desde un borrador fuera de la grilla", async () => {
+    // Hacer clic en el botón saca el foco del campo, así que el blur ya ajustaba y el botón daba
+    // 4. Las flechas no sacan el foco: daban 3,5. El teclado era el único camino que terminaba
+    // fuera de la grilla, y es justamente el que usa quien no puede apuntar.
+    const { user, campo } = abrir();
+    await user.clear(campo);
+    await user.type(campo, "2.5");
+    await user.keyboard("{ArrowUp}");
+    expect(campo.value).toBe("4");
+  });
+
   it("la coma sigue valiendo como separador decimal", async () => {
     const { user } = renderKapi(<KapiNumberStepper label="N" step={0.5} min={0} max={10} defaultValue={1} />);
     const campo = screen.getByRole("spinbutton") as HTMLInputElement;

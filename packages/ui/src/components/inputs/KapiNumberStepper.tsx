@@ -147,8 +147,13 @@ export const KapiNumberStepper = ({
   };
   const stepBy = (delta: number) => {
     if (readOnly) return;
+    // El borrador se ajusta al escalón ANTES de moverse, igual que al salir del campo. Sin esto,
+    // las flechas quedaban fuera de la grilla: tipeando `2,5` con `step={1}`, ArrowUp daba 3,5,
+    // mientras el botón daba 4 —porque hacer clic saca el foco y el blur ya ajustaba— y salir del
+    // campo daba 3. Tres caminos, tres resultados. Ahora el teclado y el botón coinciden.
     const parsed = draft === null ? null : parseTypedNumber(draft);
-    commit(stepValue(parsed ?? value, delta, bounds));
+    const base = parsed === null ? value : snapToStep(parsed, bounds);
+    commit(stepValue(base, delta, bounds));
   };
 
   const group = (
