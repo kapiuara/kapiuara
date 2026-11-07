@@ -154,7 +154,11 @@ export const KapiButton = ({
         ref,
         children: contenido
       },
-      () => <button type={type}>{contenido}</button>
+      (props) => (
+        <button {...props} type={type}>
+          {contenido}
+        </button>
+      )
     );
   }
 
