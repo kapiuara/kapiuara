@@ -11,6 +11,8 @@ import "./inputsExtra.css";
 import { normalizeRating, ratingFromKey, ratingFromPointer, starFills } from "./ratingLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useFormReset } from "../../hooks/useFormReset";
 import { useOwnField } from "./ownField";
 import { fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -139,7 +141,8 @@ export const KapiRating = ({
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const [hover, setHover] = useState<number | null>(null);
-  const [value, setValue] = useControllableState(valueProp, defaultValue ?? 0, onChange);
+  const [value, setValue, , resetValue] = useControllableState(valueProp, defaultValue ?? 0, onChange);
+  const rootRef = useMergedRefs<HTMLDivElement>(ref, useFormReset(resetValue));
   // Interactiva con `onChange`, o sin controlar con `defaultValue` (guarda el cambio ella misma).
   const interactive =
     (onChange !== undefined || (valueProp === undefined && defaultValue !== undefined)) && !disabled;
@@ -207,7 +210,7 @@ export const KapiRating = ({
     return own.wrap(
       <div
         {...rest}
-        ref={ref}
+        ref={rootRef}
         id={id}
         aria-describedby={describedBy}
         className={cls}
@@ -223,7 +226,7 @@ export const KapiRating = ({
     <div
       {...rest}
       {...a11y}
-      ref={ref}
+      ref={rootRef}
       className={cls}
       role="slider"
       tabIndex={0}

@@ -113,3 +113,52 @@ describe("KapiCurrencyInput: importes negativos (DOM)", () => {
     expect(input.value).toBe("-$ 250,00");
   });
 });
+
+describe("máscaras en un formulario nativo", () => {
+  const enviado = (container: HTMLElement) =>
+    Object.fromEntries(new FormData(container.querySelector("form")!).entries());
+
+  it("envía el valor crudo, no el texto enmascarado", () => {
+    const { container } = renderKapi(
+      <form>
+        <KapiDniInput name="dni" defaultValue="12345678" label="DNI" />
+        <KapiCuitInput name="cuit" defaultValue="20123456789" label="CUIT" />
+        <KapiCurrencyInput name="monto" defaultValue={1234.5} label="Monto" />
+      </form>
+    );
+
+    // Lo que ve la persona sigue enmascarado.
+    expect(screen.getByRole("textbox", { name: "DNI" })).toHaveValue("12.345.678");
+
+    // Lo que viaja al servidor, no: un importe con `$` y puntos de miles no es un número.
+    expect(enviado(container)).toEqual({
+      dni: "12345678",
+      cuit: "20123456789",
+      monto: "1234.5"
+    });
+  });
+
+  it("el campo visible no lleva `name`, así no se envía dos veces", () => {
+    renderKapi(<KapiDniInput name="dni" defaultValue="12345678" label="DNI" />);
+    expect(screen.getByRole("textbox", { name: "DNI" })).not.toHaveAttribute("name");
+  });
+
+  it("con `disabled` no envía nada, como un campo nativo", () => {
+    const { container } = renderKapi(
+      <form>
+        <KapiDniInput name="dni" defaultValue="12345678" label="DNI" disabled />
+      </form>
+    );
+    expect(enviado(container)).toEqual({});
+  });
+
+  it("vacío envía cadena vacía", () => {
+    const { container } = renderKapi(
+      <form>
+        <KapiDniInput name="dni" label="DNI" />
+        <KapiCurrencyInput name="monto" label="Monto" />
+      </form>
+    );
+    expect(enviado(container)).toEqual({ dni: "", monto: "" });
+  });
+});

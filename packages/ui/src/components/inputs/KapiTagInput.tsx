@@ -13,6 +13,8 @@ import {
   type Ref
 } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useFormReset } from "../../hooks/useFormReset";
 import "./KapiTagInput.css";
 import { useOwnField } from "./ownField";
 import { assignRef, fieldControlProps, focusLeaves, joinIds, resolveReadOnly } from "./fieldLogic";
@@ -177,7 +179,7 @@ export function KapiTagInput({
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const errorId = useId();
-  const [values, setValues] = useControllableState<readonly string[], string[]>(
+  const [values, setValues, , resetValues] = useControllableState<readonly string[], string[]>(
     value,
     defaultValue,
     onChange
@@ -185,6 +187,7 @@ export function KapiTagInput({
   const [draft, setDraft] = useState("");
   const [error, setError] = useState<string | null>(null);
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootWithReset = useMergedRefs<HTMLDivElement>(rootRef, useFormReset(resetValues));
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   const setInputRef = useCallback(
@@ -277,7 +280,7 @@ export function KapiTagInput({
   return own.wrap(
     <div
       {...rest}
-      ref={rootRef}
+      ref={rootWithReset}
       className={tagInputClasses({ size, invalid: isInvalid, disabled, readOnly, className })}
       onClick={handleClick}
       onBlur={handleBlur}

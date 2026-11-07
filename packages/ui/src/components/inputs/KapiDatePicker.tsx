@@ -35,6 +35,8 @@ import { useOwnField } from "./ownField";
 import { resolveChipLabel } from "./selectLogic";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useFormReset } from "../../hooks/useFormReset";
 import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
@@ -197,7 +199,7 @@ export const KapiDatePicker = ({
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
   // Un `Invalid Date` vale como vacío: su `getTime()` es NaN y la sincronización de abajo no cerraría.
-  const [sel, setSel] = useControllableState<Date | null>(
+  const [sel, setSel, , resetSel] = useControllableState<Date | null>(
     value === undefined ? undefined : validDateOrNull(value),
     validDateOrNull(defaultValue ?? null),
     onChange
@@ -205,6 +207,7 @@ export const KapiDatePicker = ({
   const [text, setText] = useState(() => formatValue(sel, mode, pattern));
   const [view, setView] = useState<Date>(() => sel ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootWithReset = useMergedRefs<HTMLDivElement>(rootRef, useFormReset(resetSel));
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
@@ -282,7 +285,7 @@ export const KapiDatePicker = ({
         .filter(Boolean)
         .join(" ")}
       style={style}
-      ref={rootRef}
+      ref={rootWithReset}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}

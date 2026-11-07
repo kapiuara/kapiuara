@@ -40,6 +40,8 @@ import { useOwnField } from "./ownField";
 import { resolveChipLabel } from "./selectLogic";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { useFormReset } from "../../hooks/useFormReset";
 import { assignRef, fieldControlProps, focusLeaves, resolveReadOnly } from "./fieldLogic";
 import { KapiCalendarGrid } from "./KapiCalendarGrid";
 import { useCalendarFocus } from "./useCalendarFocus";
@@ -217,7 +219,7 @@ export const KapiDateRangePicker = ({
   const inputId = id ?? field?.controlId ?? (chip ? autoId : undefined);
   const [open, setOpen] = useState(false);
   const controlled = value !== undefined;
-  const [sel, setSel] = useControllableState<KapiDateRange>(
+  const [sel, setSel, , resetSel] = useControllableState<KapiDateRange>(
     value === undefined ? undefined : validRange(value),
     validRange(defaultValue ?? EMPTY_RANGE),
     onChange
@@ -227,6 +229,7 @@ export const KapiDateRangePicker = ({
   const [text, setText] = useState(() => formatRange(sel, pattern));
   const [view, setView] = useState<Date>(() => sel.from ?? new Date());
   const rootRef = useRef<HTMLDivElement>(null);
+  const rootWithReset = useMergedRefs<HTMLDivElement>(rootRef, useFormReset(resetSel));
   const fieldRef = useRef<HTMLDivElement>(null);
   const popRef = useRef<HTMLDivElement>(null);
   const { inputRef, focusRequest, openFromKeyboard, openFromFocus, returnFocus } = useCalendarFocus(setOpen);
@@ -323,7 +326,7 @@ export const KapiDateRangePicker = ({
         .filter(Boolean)
         .join(" ")}
       style={style}
-      ref={rootRef}
+      ref={rootWithReset}
       onBlur={(e) => {
         if (focusLeaves(e.relatedTarget, e.currentTarget)) onBlurProp?.(e);
       }}
