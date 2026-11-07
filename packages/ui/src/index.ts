@@ -14,3 +14,4 @@ export * from "./hooks";
 export { withLabels } from "./components/labelsLogic";
 export type { KapiLabelsOverride } from "./components/labelsLogic";
 export type { KapiTone } from "./components/tone";
+export type { KapiRender } from "./components/renderSlot";

@@ -2,6 +2,59 @@
 
 ## No publicado
 
+### Agregado: techo de bytes sobre lo que de verdad viaja
+
+`cssRules.test.ts` ya acotaba la BASE del CSS en el fuente, pero nadie miraba el `dist` armado ni
+el barrel. Los números eran buenos —`kapi.css` 32,6 kB gzip, `index.js` 8,6 kB— y nada los vigilaba.
+
+`check:package` los mide ahora en gzip, que es lo que paga el consumidor (`kapi.css` pesa 224 kB en
+disco y 32 por el cable), y falla si pasan su techo. Los techos dejan ~6% de aire: suficiente para
+un componente nuevo sin que moleste, poco para que una familia entera pase sin que alguien lo
+decida. Subirlos es una decisión que se escribe en el archivo con la medición nueva.
+
+Esto no arregla nada hoy: impide que empiece a crecer sin que nadie se entere, que es exactamente
+cómo crece.
+
+### Agregado: gate de dos criterios WCAG que nada medía
+
+- **1.4.10 Reflow**: el contenido entra a 320px CSS sin scroll horizontal del documento. No es lo
+  mismo que el gate de celular, que corre a 390px: 320 es el ancho que fija el criterio, y hay
+  layouts que aguantan 390 y se rompen 70px más abajo.
+- **2.5.8 Target Size (Mínimo)**: los blancos interactivos miden al menos 24×24 px CSS. La regla
+  `target-size` de axe existe pero viene DESACTIVADA por defecto, así que el gate de accesibilidad,
+  que corre axe con su configuración normal, nunca la había ejecutado.
+
+Medidos antes de gatearlos: 0 fallos en las rutas cubiertas, salvo uno que el gate encontró al
+estrenarse y ya está corregido (una opción del buscador del compendio, en el demo, quedaba apenas
+por debajo de 24px). No usa `--kapi-tap` (44px): ése es el 2.5.5 mejorado, para punteros gruesos.
+
+### Agregado: `render` en `KapiButton` — composición por slot
+
+Hasta acá, poner un botón sobre el `<Link>` de tu router obligaba a copiar las clases a mano, y
+eso queda desincronizado al primer cambio. La librería ya resolvía "esto es un link" con una prop
+`href` (lo hacen seis componentes de navegación), pero un `href` sólo produce un `<a>` nativo: no
+alcanza para un COMPONENTE.
+
+```tsx
+<KapiButton render={<Link to="/altas" />}>Nueva persona</KapiButton>
+```
+
+Acepta un elemento ya armado o una función que recibe las props calculadas. Las clases se unen,
+los estilos se funden, y los handlers corren los dos —primero el tuyo; si frenás el evento, el
+interno no corre—: son las mismas reglas que el passthrough nativo ya tenía escritas, así que
+`render` no estrena una filosofía aparte.
+
+Dos cosas que no viajan al elemento del consumidor, porque fuera de un `<button>` no significan lo
+mismo: `type`, que sólo tiene sentido en un botón de verdad, y `disabled`, que no es un atributo
+válido en un `<a>` — el estado apagado va por `aria-disabled` y el click se frena.
+
+Lo que el componente necesita para funcionar (rol, estado ARIA) se aplica al final y no se puede
+pisar: sin eso, un `render` descuidado convierte un control accesible en algo mudo y nada avisa.
+
+El mecanismo vive en `components/renderSlot.ts` (`mergeSlotProps`, `renderSlot`, tipo público
+`KapiRender`) para que otros componentes lo adopten igual. Esta versión lo conecta sólo a
+`KapiButton`.
+
 ### Agregado: inventario de componentes en el README, con su gate
 
 30 de 126 componentes no se nombraban en ninguna parte del README. No eran sólo primitivas de
