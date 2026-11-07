@@ -1,5 +1,81 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Corregido: el `reset` nativo de un `<form>` no limpiaba los controles compuestos
+
+Un `<input>` nativo se resetea solo: el navegador le devuelve el valor de su atributo. Un control
+compuesto de la librería no, porque su valor vive en estado de React y el `<input type="hidden">`
+que lo envía es controlado. Medido antes de arreglarlo: tras `form.reset()`, `KapiSelect`,
+`KapiSegmented` y los campos con máscara seguían mandando el valor viejo en el `FormData` y
+mostrándolo en pantalla, mientras un `KapiCheckbox` al lado se limpiaba como corresponde. El
+formulario quedaba a medias y nada lo avisaba.
+
+Vuelven a su valor inicial con el reset: `KapiSelect`, `KapiSegmented`, `KapiRating`,
+`KapiTagInput`, `KapiDatePicker`, `KapiDateRangePicker`, `KapiDniInput`, `KapiCuitInput` y
+`KapiCurrencyInput`.
+
+Sólo aplica **sin controlar** (con `defaultValue`, o sin valor). Si pasás `value`, el estado es
+tuyo y el componente no puede devolverlo: manejá el `reset` del formulario vos. Es la misma
+limitación que tiene un `<input>` controlado de React.
+
+`useControllableState` suma un cuarto elemento, `reset()`, que vuelve al valor del primer render
+sin avisar por `onChange` —un reset no es una edición de la persona, y el DOM tampoco dispara
+eventos de cambio al resetear—.
+
+### Corregido (rompe): los inputs con máscara enviaban el texto enmascarado
+
+`KapiDniInput`, `KapiCuitInput` y `KapiCurrencyInput` mostraban el valor con máscara —`12.345.678`,
+`20-12345678-9`, `$ 1.234,50`— y ése era también el valor que viajaba al formulario, porque `name`
+caía en el campo de texto por el passthrough nativo. Un `<form>` con
+`<KapiCurrencyInput name="monto" />` mandaba `"$ 1.234,50"` donde el servidor espera un número, en
+silencio y sin que la tabla de `FormData` del README lo dijera.
+
+Ahora el `name` va a un `<input type="hidden">` con el valor crudo —los dígitos, o el número en el
+caso del importe— y el campo de texto no lo lleva, que es el mismo molde que ya usaban
+`KapiSelect`, `KapiDatePicker`, `KapiRating` y `KapiSegmented`. `disabled` se espeja al oculto, así
+un campo deshabilitado no envía nada, como uno nativo.
+
+Rompe para quien estuviera leyendo el texto enmascarado del lado del servidor y desarmándolo ahí.
+El README suma las tres filas que faltaban en la tabla de `FormData`.
+
+### El paquete publicado, verificado
+
+- Nuevo gate `scripts/check-package.mjs` (`pnpm check:package`, en CI después de `pnpm build`):
+  corre `publint --strict` y `attw` sobre el **tarball**, no sobre `src`. Hasta ahora todo el
+  pipeline verificaba el fuente —los tests, las baselines visuales y el gate de accesibilidad
+  corren contra `src`, y el demo importa la librería por un alias de Vite—, así que nada
+  resolvía el artefacto que el consumidor instala. Esa costura ya había dejado pasar dos
+  bloqueantes. Verifica el `exports`, que los tipos resuelvan en los cuatro modos
+  (`node10`, `node16` desde CJS y desde ESM, `bundler`) y qué entra de verdad al tarball.
+- Dos exclusiones, cada una con su motivo en el archivo: las tres entradas `.css` (attw resuelve
+  declaraciones de tipos, y una hoja de estilos no tiene ni puede tener) y la regla
+  `cjs-resolves-to-esm` (el paquete es ESM puro a propósito). Se excluyen por entrada en vez de
+  apagar `no-resolution` en bloque, que taparía también un fallo real en la entrada principal.
+
+### Las reglas del gate de convenciones, probadas
+
+- Las cuatro reglas de `apiConventions.test.mjs` salen a helpers puros y cada una recibe un caso
+  sintético que la hace fallar. Antes sólo probaban «la librería cumple», que no es lo mismo que
+  «la regla detecta que no cumple»: la de `onChange` nació muerta y pasó en verde hasta que la
+  encontró la revisión. Verificado por mutación: rompiendo cada regla de a una, su prueba se pone
+  en rojo.
+
+### Convenciones de API, ahora verificadas
+
+- Nuevo gate `scripts/apiConventions.test.mjs`: convierte en error de CI cuatro convenciones que hasta
+  ahora sólo estaban escritas. `tone` tiene que ser siempre un color semántico; un overlay usa un solo
+  contrato de apertura (`defaultOpen` + `onOpenChange`, o `open` + `onClose`, nunca mezclados); `onChange`
+  entrega el valor salvo en los envoltorios de un control nativo, que entregan el evento; y `size` usa un
+  único vocabulario. Lee la misma referencia de props generada del JSDoc que ya usa
+  `propsDocCoverage.test.mjs`. Las excepciones viven en dos mapas, cada una con su motivo escrito.
+- `KapiChatDivider`: la prop `tone` pasa a llamarse `variant`, y el tipo `KapiChatDividerTone` pasa a
+  `KapiChatDividerVariant`. Lo que el separador distingue (`"day"` / `"unread"`) nunca fue un color, y
+  `tone` está reservado para el color semántico; era el único lugar de la librería donde no lo era, y lo
+  encontró el gate nuevo. Los nombres viejos siguen funcionando como alias `@deprecated` hasta 1.0, y si
+  vienen los dos gana `variant`. El atributo que emite al DOM pasa de `data-tone` a `data-variant`: si
+  estabas estilando `.kapi-chatdiv[data-tone="unread"]` desde afuera, cambialo.
+
 ## 0.13.0
 
 ### Correcciones de la auditoría de adopción

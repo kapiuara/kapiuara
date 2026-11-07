@@ -101,7 +101,7 @@ export const ChatThreadDemo = () => {
             }
             if (entry.kind === "unread") {
               return (
-                <KapiChatDivider key={entry.key} tone="unread">
+                <KapiChatDivider key={entry.key} variant="unread">
                   {entry.count === 1 ? "1 mensaje sin leer" : `${entry.count} mensajes sin leer`}
                 </KapiChatDivider>
               );

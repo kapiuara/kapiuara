@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState, type ChangeEvent, type Ref } from "react";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useFormReset } from "../../hooks/useFormReset";
 import { KapiInput, type KapiInputProps } from "./KapiInput";
 import { assignRef } from "./fieldLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
@@ -22,7 +23,26 @@ import { activeElementOf } from "../../hooks/ownerDocument";
 type MaskedBaseProps = Omit<KapiInputProps, "value" | "defaultValue" | "multiline" | "type"> & {
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined;
+  /**
+   * Nombre para formularios nativos: un `<input type="hidden">` con el valor CRUDO (los dígitos, o
+   * el número en el caso del importe). El campo de texto no lleva `name`.
+   */
+  name?: string | undefined;
 };
+
+/**
+ * El `<input type="hidden">` que lleva el valor al formulario, o `null` sin `name`.
+ *
+ * Por qué existe. El campo visible muestra el texto con máscara —`12.345.678`, `$ 1.234,50`— y
+ * hasta acá ese era también el valor que viajaba, porque `name` caía en él por el passthrough
+ * nativo. O sea que un `<form>` mandaba `"$ 1.234,50"` donde el servidor espera un número, en
+ * silencio y sin que nada lo dijera. Es el mismo molde que ya usan `KapiSelect`, `KapiDatePicker`,
+ * `KapiRating` y `KapiSegmented`: el `name` va al oculto y el campo de texto no lo lleva.
+ *
+ * `disabled` se espeja para que un campo deshabilitado no envíe nada, como uno nativo.
+ */
+const campoOculto = (name: string | undefined, value: string, disabled: boolean | undefined) =>
+  name ? <input type="hidden" name={name} value={value} disabled={disabled} /> : null;
 
 /**
  * Aplica la máscara en el `onChange` conservando la posición del cursor: cuenta los dígitos (y la coma)
@@ -32,9 +52,18 @@ type MaskedBaseProps = Omit<KapiInputProps, "value" | "defaultValue" | "multilin
 const useMaskedChange = (
   format: (raw: string) => string,
   userRef: Ref<HTMLInputElement> | undefined,
-  maxDigits?: number
+  maxDigits?: number,
+  // Ref extra de `useFormReset`: va al mismo `<input>`, que es el nodo que siempre está en el
+  // formulario (el oculto sólo existe con `name`, y el reset nativo limpia todo igual).
+  formReset?: ((node: Element | null) => void) | undefined
 ) => {
-  const setRef = useCallback((node: HTMLInputElement | null) => assignRef(userRef, node), [userRef]);
+  const setRef = useCallback(
+    (node: HTMLInputElement | null) => {
+      assignRef(userRef, node);
+      formReset?.(node);
+    },
+    [userRef, formReset]
+  );
   const apply = (e: ChangeEvent<HTMLInputElement>, current: string): string => {
     const el = e.target;
     const caretIn = el.selectionStart ?? el.value.length;
@@ -73,30 +102,36 @@ export const KapiDniInput = ({
   onValueChange,
   onChange,
   ref,
+  name,
+  disabled,
   placeholder = "12.345.678",
   ...rest
 }: KapiDniInputProps) => {
-  const [raw, setDigits] = useControllableState(
+  const [raw, setDigits, , resetDigits] = useControllableState(
     value,
     () => onlyDigits(defaultValue, DNI_MAX_DIGITS),
     onValueChange
   );
   const digits = onlyDigits(raw, DNI_MAX_DIGITS);
-  const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS);
+  const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS, useFormReset(resetDigits));
   return (
-    <KapiInput
-      {...rest}
-      ref={setRef}
-      value={formatDni(digits)}
-      placeholder={placeholder}
-      inputMode="numeric"
-      autoComplete="off"
-      onChange={(e) => {
-        const next = onlyDigits(apply(e, formatDni(digits)));
-        if (next !== digits) setDigits(next);
-        onChange?.(e);
-      }}
-    />
+    <>
+      <KapiInput
+        {...rest}
+        ref={setRef}
+        disabled={disabled}
+        value={formatDni(digits)}
+        placeholder={placeholder}
+        inputMode="numeric"
+        autoComplete="off"
+        onChange={(e) => {
+          const next = onlyDigits(apply(e, formatDni(digits)));
+          if (next !== digits) setDigits(next);
+          onChange?.(e);
+        }}
+      />
+      {campoOculto(name, digits, disabled)}
+    </>
   );
 };
 
@@ -134,40 +169,47 @@ export const KapiCuitInput = ({
   help,
   label,
   ref,
+  name,
+  disabled,
   placeholder = "20-12345678-9",
   ...rest
 }: KapiCuitInputProps) => {
   const tx = useLabels("cuitInput", DEFAULT_CUIT_INPUT_LABELS);
-  const [raw, setDigits] = useControllableState(
+  const [raw, setDigits, , resetDigits] = useControllableState(
     value,
     () => onlyDigits(defaultValue, CUIT_DIGITS),
     onValueChange && ((next: string) => onValueChange(next, isValidCuit(next)))
   );
   const digits = onlyDigits(raw, CUIT_DIGITS);
+  const formReset = useFormReset(resetDigits);
   const badCheckDigit = digits.length === CUIT_DIGITS && !isValidCuit(digits);
   // El estado de afuera (`invalid` o `status`) manda; si no hay, decide el dígito verificador.
   const external = invalidProp !== undefined || status !== undefined;
   // Sólo se agrega el mensaje si ya hay KapiField propio: sumarlo cambiaría el árbol y se perdería el foco.
   const wraps = label != null || Boolean(help);
-  const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS);
+  const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS, formReset);
   return (
-    <KapiInput
-      {...rest}
-      ref={setRef}
-      label={label}
-      help={wraps && badCheckDigit ? (invalidMessage ?? tx.invalid) : help}
-      status={status}
-      invalid={external ? invalidProp : badCheckDigit || undefined}
-      value={formatCuit(digits)}
-      placeholder={placeholder}
-      inputMode="numeric"
-      autoComplete="off"
-      onChange={(e) => {
-        const next = onlyDigits(apply(e, formatCuit(digits)));
-        if (next !== digits) setDigits(next);
-        onChange?.(e);
-      }}
-    />
+    <>
+      <KapiInput
+        {...rest}
+        ref={setRef}
+        disabled={disabled}
+        label={label}
+        help={wraps && badCheckDigit ? (invalidMessage ?? tx.invalid) : help}
+        status={status}
+        invalid={external ? invalidProp : badCheckDigit || undefined}
+        value={formatCuit(digits)}
+        placeholder={placeholder}
+        inputMode="numeric"
+        autoComplete="off"
+        onChange={(e) => {
+          const next = onlyDigits(apply(e, formatCuit(digits)));
+          if (next !== digits) setDigits(next);
+          onChange?.(e);
+        }}
+      />
+      {campoOculto(name, digits, disabled)}
+    </>
   );
 };
 
@@ -191,11 +233,15 @@ export const KapiCurrencyInput = ({
   onChange,
   onBlur,
   ref,
+  name,
+  disabled,
   placeholder = "$ 0,00",
   ...rest
 }: KapiCurrencyInputProps) => {
   const [text, setText] = useState(() => formatCurrency(value !== undefined ? value : defaultValue));
   const emitted = useRef<number | null>(parseCurrency(text));
+  // El texto del PRIMER render: a eso vuelve un `reset` nativo del formulario.
+  const textoInicial = useRef(text);
 
   // Controlado: si `value` cambia desde afuera y no coincide con lo tipeado, se reformatea (en render).
   const [synced, setSynced] = useState(value);
@@ -207,29 +253,50 @@ export const KapiCurrencyInput = ({
     }
   }
 
-  const { setRef, apply } = useMaskedChange(maskCurrencyInput, ref);
+  const formReset = useFormReset(() => {
+    // Controlado: el estado es del consumidor y el componente no puede devolverlo. Es el mismo
+    // guard `if (!controlled)` que `useControllableState` le da gratis a los demás controles;
+    // acá hay que escribirlo a mano porque el importe usa su propio `useState` (necesita guardar
+    // el TEXTO a medio tipear, no sólo el número).
+    //
+    // Sin este guard revertía igual: medido con un padre que pasa de 500 a 900 y después
+    // resetea, el padre quedaba en 900 mientras el campo mostraba `$ 500,00` y el formulario
+    // enviaba 500. Y no se reparaba nunca, porque la sincronización de abajo sólo corre cuando
+    // `value` cambia.
+    if (value !== undefined) return;
+    setText(textoInicial.current);
+    emitted.current = parseCurrency(textoInicial.current);
+  });
+  const { setRef, apply } = useMaskedChange(maskCurrencyInput, ref, undefined, formReset);
+  // El importe crudo que viaja al formulario: un número, no `$ 1.234,50`. Vacío es cadena vacía,
+  // igual que un campo nativo sin completar.
+  const amount = parseCurrency(text);
   return (
-    <KapiInput
-      {...rest}
-      ref={setRef}
-      value={text}
-      placeholder={placeholder}
-      inputMode="decimal"
-      autoComplete="off"
-      onChange={(e) => {
-        const next = apply(e, text);
-        setText(next);
-        const amount = parseCurrency(next);
-        if (amount !== emitted.current) {
-          emitted.current = amount;
-          onValueChange?.(amount);
-        }
-        onChange?.(e);
-      }}
-      onBlur={(e) => {
-        setText(formatCurrency(parseCurrency(text)));
-        onBlur?.(e);
-      }}
-    />
+    <>
+      <KapiInput
+        {...rest}
+        ref={setRef}
+        disabled={disabled}
+        value={text}
+        placeholder={placeholder}
+        inputMode="decimal"
+        autoComplete="off"
+        onChange={(e) => {
+          const next = apply(e, text);
+          setText(next);
+          const nextAmount = parseCurrency(next);
+          if (nextAmount !== emitted.current) {
+            emitted.current = nextAmount;
+            onValueChange?.(nextAmount);
+          }
+          onChange?.(e);
+        }}
+        onBlur={(e) => {
+          setText(formatCurrency(parseCurrency(text)));
+          onBlur?.(e);
+        }}
+      />
+      {campoOculto(name, amount === null ? "" : String(amount), disabled)}
+    </>
   );
 };

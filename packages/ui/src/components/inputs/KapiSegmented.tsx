@@ -7,6 +7,7 @@ import { nextRadioIndex } from "./segmentedLogic";
 import { joinClasses } from "../rootProps";
 import { useOwnField } from "./ownField";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useFormReset } from "../../hooks/useFormReset";
 import { assignRef, fieldControlProps, resolveReadOnly } from "./fieldLogic";
 import { resolveTone, type KapiTone } from "../tone";
 import { logicalKeyOf } from "../../hooks/directionLogic";
@@ -137,11 +138,12 @@ export const KapiSegmented = <Id extends string | number = string>({
     labelable: false,
     ariaLabel
   });
-  const [value, setValue] = useControllableState<Id | undefined>(
+  const [value, setValue, , resetValue] = useControllableState<Id | undefined>(
     valueProp,
     () => defaultValue ?? items[0]?.id,
     onChange as ((id: Id | undefined) => void) | undefined
   );
+  const formResetRef = useFormReset(resetValue);
   const activeItem = items.find((i) => i.id === value);
   const { containerRef, indicatorRef } = useSlidingIndicator<HTMLDivElement>({
     active: value ?? null,
@@ -174,6 +176,7 @@ export const KapiSegmented = <Id extends string | number = string>({
       {...a11y}
       ref={(node) => {
         containerRef.current = node;
+        formResetRef(node);
         assignRef(ref, node);
       }}
       className={joinClasses(

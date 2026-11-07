@@ -48,7 +48,8 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write \"**/*.{ts,tsx,css,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,css,json,md}\"",
-    "check": "pnpm --filter @kapiuara/tokens build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test"
+    "check": "pnpm --filter @kapiuara/tokens build && pnpm typecheck && pnpm lint && pnpm format:check && pnpm test",
+    "check:package": "node scripts/check-package.mjs"
   },
   "peerDependencies": {
     "@fontsource-variable/roboto": "^5.3.0",
@@ -62,6 +63,7 @@
     }
   },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
     "@eslint/js": "^10.0.1",
     "@fontsource-variable/roboto": "^5.3.0",
     "@kapiuara/tokens": "workspace:*",
@@ -83,6 +85,7 @@
     "jsdom": "^30.1.2",
     "lucide-react": "^1.57.0",
     "prettier": "^3.9.10",
+    "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "typescript": "^6.0.3",
