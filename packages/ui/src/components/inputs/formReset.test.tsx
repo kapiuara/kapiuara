@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react";
+import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiCheckbox } from "./KapiCheckbox";
@@ -113,6 +114,31 @@ describe("reset nativo del formulario", () => {
     expect(datos(container)).toEqual({ dni: "", cuit: "", monto: "" });
     // Y lo que ve la persona también, no sólo lo que viaja.
     expect(screen.getByRole("textbox", { name: "DNI" })).toHaveValue("");
+  });
+
+  it("un control CONTROLADO no se toca: el estado es del consumidor", async () => {
+    // Si el componente revirtiera por su cuenta, el padre y lo que se envía quedarían distintos
+    // para siempre: la sincronización del importe sólo corre cuando `value` cambia, y tras un
+    // reset el padre no cambió nada. Medido antes del guard: padre=900, enviado=500.
+    const Controlado = () => {
+      const [monto, setMonto] = useState<number | null>(500);
+      return (
+        <form>
+          <KapiCurrencyInput name="monto" label="Monto" value={monto} onValueChange={setMonto} />
+          <output data-testid="padre">{String(monto)}</output>
+          <button type="reset">Limpiar</button>
+        </form>
+      );
+    };
+    const { container, user } = renderKapi(<Controlado />);
+    const campo = screen.getByRole("textbox", { name: "Monto" });
+    await user.clear(campo);
+    await user.type(campo, "900");
+    expect(datos(container)).toEqual({ monto: "900" });
+
+    await resetear(user);
+    expect(screen.getByTestId("padre")).toHaveTextContent("900");
+    expect(datos(container)).toEqual({ monto: "900" });
   });
 
   it("sin `<form>` alrededor no explota", async () => {
