@@ -19,6 +19,7 @@ on:
     tags:
       - "ui-v*"
       - "tokens-v*"
+      - "access-v*"
 
 # Sólo lectura del repo: lo único que este workflow escribe está en npm, con NPM_TOKEN.
 permissions:
