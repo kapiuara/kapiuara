@@ -154,6 +154,18 @@ decide: (perm) => {
 2. **Subpath exports (explícito):** `@kapiuara/access/core` y `@kapiuara/access/nav` son **TS puro sin React**.
    Los traés sueltos si solo querés la lógica (incluso fuera de un front React).
 
+## Instalación
+
+```sh
+pnpm add @kapiuara/access
+```
+
+Cero dependencias de runtime. `react` es un peer **opcional**: `@kapiuara/access/core` y
+`@kapiuara/access/nav` son lógica pura y funcionan sin React —en un worker, en el servidor, o en un
+test— mientras que la raíz (contexto, `<Can>`, `RequirePermission`) sí lo necesita.
+
+No depende de `@kapiuara/ui`. `filterNav` alimenta su rail, pero no lo conoce: devuelve datos.
+
 ## Seguridad
 
 `<Can>` y el filtro son **UX**: esconden lo que no podés usar. **No son la barrera de seguridad.**

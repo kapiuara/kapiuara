@@ -1,0 +1,20 @@
+Copyright (c) 2026 Nicolás Arquiel
+
+Todos los derechos reservados.
+
+Esta licencia cubre el paquete `@kapiuara/access`: su código fuente, los artefactos
+compilados que distribuye, su documentación y sus recursos.
+
+La obra es propiedad del titular del copyright. No se concede ninguna licencia
+ni derecho de uso, copia, modificación, fusión, publicación, distribución,
+sublicencia ni venta, total o parcial, por el solo hecho de que un paquete esté
+disponible públicamente en un registro.
+
+La publicación en npm existe únicamente para que el titular distribuya e instale
+la obra en sus propios sistemas. Cualquier otro uso requiere permiso escrito y
+previo del titular, que puede solicitarse a través de su cuenta de npm
+(`nicolas.arquiel`).
+
+EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
+IMPLÍCITA, INCLUIDAS ENTRE OTRAS LAS GARANTÍAS DE COMERCIABILIDAD, APTITUD PARA
+UN PROPÓSITO PARTICULAR Y NO INFRACCIÓN.
