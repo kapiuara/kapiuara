@@ -1,5 +1,18 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: inventario de componentes en el README, con su gate
+
+30 de 126 componentes no se nombraban en ninguna parte del README. No eran sólo primitivas de
+layout: faltaban `KapiPopover`, `KapiStat`, `KapiTimeline`, `KapiScrollArea`, `KapiEmpty` y
+`KapiLoading`, entre otros. Estaban en la referencia de props del demo, sí, pero ahí se llega
+sabiendo el nombre; el README es donde alguien se entera de que existen.
+
+El inventario nuevo los lista a todos por área, con una línea de qué hace cada uno, y
+`scripts/readmeCoverage.test.mjs` pone `pnpm check` en rojo si falta alguno. Es a mano a propósito,
+como el CHANGELOG: el README se lee en GitHub y en npm, no se genera en el build.
+
 ## 0.14.0
 
 ### Agregado: avisos de desarrollo para dos formas de usar mal un control
