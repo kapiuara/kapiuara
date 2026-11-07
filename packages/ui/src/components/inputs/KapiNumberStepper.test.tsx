@@ -90,3 +90,44 @@ describe("KapiNumberStepper (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiNumberStepper: lo que se tipea", () => {
+  const abrir = () => {
+    const r = renderKapi(<KapiNumberStepper label="N" step={1} min={0} max={100} defaultValue={5} />);
+    return { ...r, campo: screen.getByRole("spinbutton") as HTMLInputElement };
+  };
+  const escribir = async (
+    user: ReturnType<typeof renderKapi>["user"],
+    campo: HTMLInputElement,
+    txt: string
+  ) => {
+    await user.clear(campo);
+    await user.type(campo, txt);
+    await user.tab();
+    return campo.value;
+  };
+
+  it("ajusta al escalón lo que se escribe a mano", async () => {
+    // Con `step={1}` los botones nunca producen 2,5: lo tipeado tampoco debería dejarlo ahí.
+    const { user, campo } = abrir();
+    expect(await escribir(user, campo, "2.5")).toBe("3");
+    expect(await escribir(user, campo, "2.4")).toBe("2");
+  });
+
+  it("no acepta lo que `Number()` aceptaba de más", async () => {
+    // Los cuatro entraban como válidos: hex, binario, infinito y notación exponencial.
+    const { user, campo } = abrir();
+    for (const raro of ["0x1F", "0b101", "Infinity", "1e99"]) {
+      await user.clear(campo);
+      await user.type(campo, raro);
+      await user.tab();
+      expect(campo.value, `tipeando ${raro}`).toBe("5");
+    }
+  });
+
+  it("la coma sigue valiendo como separador decimal", async () => {
+    const { user } = renderKapi(<KapiNumberStepper label="N" step={0.5} min={0} max={10} defaultValue={1} />);
+    const campo = screen.getByRole("spinbutton") as HTMLInputElement;
+    expect(await escribir(user, campo, "2,5")).toBe("2.5");
+  });
+});
