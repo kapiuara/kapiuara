@@ -47,6 +47,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm check
       - run: pnpm build
+      # Verifica el TARBALL, no el fuente: exports, tipos en los cuatro modos de
+      # resolución y qué viaja de verdad. Todo lo demás del pipeline mira `src`.
+      - run: pnpm --filter @kapiuara/ui check:package
       - run: pnpm --filter @kapiuara/ui build:demo
 
       # Repo privado: sin Pages. El demo compilado queda como artefacto del workflow.

@@ -2,6 +2,28 @@
 
 ## No publicado
 
+### El paquete publicado, verificado
+
+- Nuevo gate `scripts/check-package.mjs` (`pnpm check:package`, en CI después de `pnpm build`):
+  corre `publint --strict` y `attw` sobre el **tarball**, no sobre `src`. Hasta ahora todo el
+  pipeline verificaba el fuente —los tests, las baselines visuales y el gate de accesibilidad
+  corren contra `src`, y el demo importa la librería por un alias de Vite—, así que nada
+  resolvía el artefacto que el consumidor instala. Esa costura ya había dejado pasar dos
+  bloqueantes. Verifica el `exports`, que los tipos resuelvan en los cuatro modos
+  (`node10`, `node16` desde CJS y desde ESM, `bundler`) y qué entra de verdad al tarball.
+- Dos exclusiones, cada una con su motivo en el archivo: las tres entradas `.css` (attw resuelve
+  declaraciones de tipos, y una hoja de estilos no tiene ni puede tener) y la regla
+  `cjs-resolves-to-esm` (el paquete es ESM puro a propósito). Se excluyen por entrada en vez de
+  apagar `no-resolution` en bloque, que taparía también un fallo real en la entrada principal.
+
+### Las reglas del gate de convenciones, probadas
+
+- Las cuatro reglas de `apiConventions.test.mjs` salen a helpers puros y cada una recibe un caso
+  sintético que la hace fallar. Antes sólo probaban «la librería cumple», que no es lo mismo que
+  «la regla detecta que no cumple»: la de `onChange` nació muerta y pasó en verde hasta que la
+  encontró la revisión. Verificado por mutación: rompiendo cada regla de a una, su prueba se pone
+  en rojo.
+
 ### Convenciones de API, ahora verificadas
 
 - Nuevo gate `scripts/apiConventions.test.mjs`: convierte en error de CI cuatro convenciones que hasta
