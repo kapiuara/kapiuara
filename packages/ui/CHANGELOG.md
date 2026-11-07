@@ -1,5 +1,22 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Convenciones de API, ahora verificadas
+
+- Nuevo gate `scripts/apiConventions.test.mjs`: convierte en error de CI cuatro convenciones que hasta
+  ahora sólo estaban escritas. `tone` tiene que ser siempre un color semántico; un overlay usa un solo
+  contrato de apertura (`defaultOpen` + `onOpenChange`, o `open` + `onClose`, nunca mezclados); `onChange`
+  entrega el valor salvo en los envoltorios de un control nativo, que entregan el evento; y `size` usa un
+  único vocabulario. Lee la misma referencia de props generada del JSDoc que ya usa
+  `propsDocCoverage.test.mjs`. Las excepciones viven en dos mapas, cada una con su motivo escrito.
+- `KapiChatDivider`: la prop `tone` pasa a llamarse `variant`, y el tipo `KapiChatDividerTone` pasa a
+  `KapiChatDividerVariant`. Lo que el separador distingue (`"day"` / `"unread"`) nunca fue un color, y
+  `tone` está reservado para el color semántico; era el único lugar de la librería donde no lo era, y lo
+  encontró el gate nuevo. Los nombres viejos siguen funcionando como alias `@deprecated` hasta 1.0, y si
+  vienen los dos gana `variant`. El atributo que emite al DOM pasa de `data-tone` a `data-variant`: si
+  estabas estilando `.kapi-chatdiv[data-tone="unread"]` desde afuera, cambialo.
+
 ## 0.13.0
 
 ### Correcciones de la auditoría de adopción
