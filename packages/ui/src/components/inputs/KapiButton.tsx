@@ -1,4 +1,5 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import {
   buttonLookModifier,
   resolveButtonLook,
@@ -55,6 +56,21 @@ export type KapiButtonProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "chi
   loading?: boolean | undefined;
   /** Ref al `<button>` nativo. */
   ref?: Ref<HTMLButtonElement> | undefined;
+  /**
+   * Dibuja OTRO elemento con el aspecto y el comportamiento del botón: el `<Link>` de tu router,
+   * un `<a>`, lo que sea. Puede ser un elemento ya armado o una función que recibe las props.
+   *
+   * Existe porque copiar las clases a mano es lo único que había, y queda desincronizado al primer
+   * cambio. Las clases se unen, los estilos se funden, los handlers corren los dos (primero el
+   * tuyo; si frenás el evento, el interno no corre) — las mismas reglas del passthrough nativo.
+   *
+   * `type` no viaja: sólo tiene sentido en un `<button>` de verdad. Y si el botón está `disabled`
+   * o `loading`, el elemento recibe `aria-disabled` en vez del atributo `disabled`, que no es
+   * válido fuera de un control nativo.
+   *
+   *   <KapiButton render={<Link to="/altas" />}>Nueva persona</KapiButton>
+   */
+  render?: KapiRender | undefined;
 };
 
 /** Clases de un botón. Pura y exportada: es lo que se testea (no el markup). */
@@ -98,32 +114,53 @@ export const KapiButton = ({
   type = "button",
   children,
   ref,
+  render,
   ...rest
 }: KapiButtonProps) => {
+  const apagado = loading || disabled;
+  const contenido = loading ? (
+    // The content keeps its box (opacity 0) so the button never changes width; the spinner floats above.
+    <>
+      <span className="kapi-spinner kapi-btn__spinner" aria-hidden="true" />
+      <span className="kapi-btn__content">
+        {icon}
+        {children}
+      </span>
+    </>
+  ) : (
+    <>
+      {icon}
+      {children}
+    </>
+  );
+
+  const propias: SlotProps = {
+    className: buttonClasses({ tone, variant, size, iconOnly, bordered, loading, className }),
+    ...rest
+  };
+
+  // `render` dibuja otro elemento (un `<Link>`, un `<a>`): ahí `disabled` no es un atributo válido
+  // y `type` no significa nada, así que el estado apagado viaja por ARIA y el click se frena.
+  if (render !== undefined) {
+    return renderSlot(
+      render,
+      propias,
+      {
+        "aria-disabled": apagado || undefined,
+        "aria-busy": loading || undefined,
+        onClick: apagado
+          ? (event: unknown) => (event as { preventDefault(): void }).preventDefault()
+          : undefined,
+        ref,
+        children: contenido
+      },
+      () => <button type={type}>{contenido}</button>
+    );
+  }
+
   return (
-    <button
-      ref={ref}
-      type={type}
-      className={buttonClasses({ tone, variant, size, iconOnly, bordered, loading, className })}
-      {...rest}
-      disabled={loading || disabled}
-      {...(loading ? { "aria-busy": true } : {})}
-    >
-      {loading ? (
-        // The content keeps its box (opacity 0) so the button never changes width; the spinner floats above.
-        <>
-          <span className="kapi-spinner kapi-btn__spinner" aria-hidden="true" />
-          <span className="kapi-btn__content">
-            {icon}
-            {children}
-          </span>
-        </>
-      ) : (
-        <>
-          {icon}
-          {children}
-        </>
-      )}
+    <button ref={ref} type={type} {...propias} disabled={apagado} {...(loading ? { "aria-busy": true } : {})}>
+      {contenido}
     </button>
   );
 };

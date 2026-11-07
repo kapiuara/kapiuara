@@ -2,6 +2,33 @@
 
 ## No publicado
 
+### Agregado: `render` en `KapiButton` — composición por slot
+
+Hasta acá, poner un botón sobre el `<Link>` de tu router obligaba a copiar las clases a mano, y
+eso queda desincronizado al primer cambio. La librería ya resolvía "esto es un link" con una prop
+`href` (lo hacen seis componentes de navegación), pero un `href` sólo produce un `<a>` nativo: no
+alcanza para un COMPONENTE.
+
+```tsx
+<KapiButton render={<Link to="/altas" />}>Nueva persona</KapiButton>
+```
+
+Acepta un elemento ya armado o una función que recibe las props calculadas. Las clases se unen,
+los estilos se funden, y los handlers corren los dos —primero el tuyo; si frenás el evento, el
+interno no corre—: son las mismas reglas que el passthrough nativo ya tenía escritas, así que
+`render` no estrena una filosofía aparte.
+
+Dos cosas que no viajan al elemento del consumidor, porque fuera de un `<button>` no significan lo
+mismo: `type`, que sólo tiene sentido en un botón de verdad, y `disabled`, que no es un atributo
+válido en un `<a>` — el estado apagado va por `aria-disabled` y el click se frena.
+
+Lo que el componente necesita para funcionar (rol, estado ARIA) se aplica al final y no se puede
+pisar: sin eso, un `render` descuidado convierte un control accesible en algo mudo y nada avisa.
+
+El mecanismo vive en `components/renderSlot.ts` (`mergeSlotProps`, `renderSlot`, tipo público
+`KapiRender`) para que otros componentes lo adopten igual. Esta versión lo conecta sólo a
+`KapiButton`.
+
 ### Agregado: inventario de componentes en el README, con su gate
 
 30 de 126 componentes no se nombraban en ninguna parte del README. No eran sólo primitivas de
