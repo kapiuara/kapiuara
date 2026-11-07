@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { makeChecks } from "./core";
+import { fromResolvedMap, makeChecks } from "./core";
 
 describe("makeChecks", () => {
   it("can: coincidencia exacta", () => {
@@ -83,5 +83,86 @@ describe("makeChecks", () => {
       expect(c.can("a:x")).toBe(true);
       expect(c.hasRole("r")).toBe(true);
     }
+  });
+});
+
+describe("decide: decisión ya resuelta", () => {
+  it("gana sobre la evaluación local, en los dos sentidos", () => {
+    // Concede algo que la lista no tiene...
+    expect(makeChecks({ permissions: [], decide: () => true }).can("lo:que:sea")).toBe(true);
+    // ...y niega algo que la lista sí tiene: el backend manda.
+    expect(makeChecks({ permissions: ["a:b"], decide: () => false }).can("a:b")).toBe(false);
+  });
+
+  it("`undefined` es «no tengo opinión» y deja seguir el camino normal", () => {
+    const checks = makeChecks({ permissions: ["reportes:*"], decide: () => undefined });
+    expect(checks.can("reportes:ver")).toBe(true); // por comodín
+    expect(checks.can("otro:ver")).toBe(false);
+  });
+
+  it("se pueden mezclar: mapa resuelto para unos, comodines para otros", () => {
+    const resuelto: Record<string, boolean> = { "caja:abrir": false };
+    const checks = makeChecks({
+      permissions: ["reportes:*", "caja:abrir"],
+      decide: fromResolvedMap(resuelto)
+    });
+    expect(checks.can("caja:abrir")).toBe(false); // el backend dijo que no, aunque esté en la lista
+    expect(checks.can("reportes:ver")).toBe(true); // el backend no opina: decide el comodín
+  });
+
+  it("sigue sirviendo a canAny/canAll/hasRole sin tocarlos", () => {
+    const checks = makeChecks({
+      permissions: [],
+      roles: ["admin"],
+      decide: (p) => p === "si" || undefined
+    });
+    expect(checks.canAny(["no", "si"])).toBe(true);
+    expect(checks.canAll(["no", "si"])).toBe(false);
+    expect(checks.hasRole("admin")).toBe(true);
+  });
+});
+
+describe("fromResolvedMap", () => {
+  it("responde lo que dice el mapa", () => {
+    const decide = fromResolvedMap({ "a:ver": true, "a:editar": false });
+    expect(decide("a:ver")).toBe(true);
+    expect(decide("a:editar")).toBe(false);
+  });
+
+  it("una clave DESCONOCIDA no se niega: devuelve undefined y avisa", () => {
+    // Es el modo de fallar de un sistema resuelto en el servidor: la clave falta, se lee como
+    // `false` y el control desaparece para todos sin ningún 403 que lo explique.
+    const vistas: string[] = [];
+    const decide = fromResolvedMap({ "a:ver": true }, { onUnknown: (p) => vistas.push(p) });
+    expect(decide("b:ver")).toBeUndefined();
+    expect(vistas).toEqual(["b:ver"]);
+  });
+
+  it("negar lo desconocido es opt-in explícito", () => {
+    const decide = fromResolvedMap({ "a:ver": true }, { closed: true });
+    expect(decide("b:ver")).toBe(false);
+  });
+
+  it("una clave presente en `false` no es desconocida: no avisa", () => {
+    const vistas: string[] = [];
+    const decide = fromResolvedMap({ "a:ver": false }, { onUnknown: (p) => vistas.push(p) });
+    expect(decide("a:ver")).toBe(false);
+    expect(vistas).toEqual([]);
+  });
+
+  it("sin mapa todavía (cargando, o la carga falló) no opina", () => {
+    expect(fromResolvedMap(null)("a:ver")).toBeUndefined();
+    expect(fromResolvedMap(undefined)("a:ver")).toBeUndefined();
+    expect(fromResolvedMap(null, { closed: true })("a:ver")).toBe(false);
+  });
+
+  it("no confunde lo heredado del prototipo con un permiso", () => {
+    // `map["toString"]` existe en cualquier objeto: sin `hasOwnProperty` daría una función, y
+    // `=== true` la leería como `false` en vez de «no la conozco».
+    const vistas: string[] = [];
+    const decide = fromResolvedMap({}, { onUnknown: (p) => vistas.push(p) });
+    expect(decide("toString")).toBeUndefined();
+    expect(decide("constructor")).toBeUndefined();
+    expect(vistas).toEqual(["toString", "constructor"]);
   });
 });
