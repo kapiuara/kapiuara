@@ -2,6 +2,22 @@
 
 ## No publicado
 
+### Corregido (rompe): los inputs con máscara enviaban el texto enmascarado
+
+`KapiDniInput`, `KapiCuitInput` y `KapiCurrencyInput` mostraban el valor con máscara —`12.345.678`,
+`20-12345678-9`, `$ 1.234,50`— y ése era también el valor que viajaba al formulario, porque `name`
+caía en el campo de texto por el passthrough nativo. Un `<form>` con
+`<KapiCurrencyInput name="monto" />` mandaba `"$ 1.234,50"` donde el servidor espera un número, en
+silencio y sin que la tabla de `FormData` del README lo dijera.
+
+Ahora el `name` va a un `<input type="hidden">` con el valor crudo —los dígitos, o el número en el
+caso del importe— y el campo de texto no lo lleva, que es el mismo molde que ya usaban
+`KapiSelect`, `KapiDatePicker`, `KapiRating` y `KapiSegmented`. `disabled` se espeja al oculto, así
+un campo deshabilitado no envía nada, como uno nativo.
+
+Rompe para quien estuviera leyendo el texto enmascarado del lado del servidor y desarmándolo ahí.
+El README suma las tres filas que faltaban en la tabla de `FormData`.
+
 ### El paquete publicado, verificado
 
 - Nuevo gate `scripts/check-package.mjs` (`pnpm check:package`, en CI después de `pnpm build`):
