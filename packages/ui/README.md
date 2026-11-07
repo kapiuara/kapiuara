@@ -2036,6 +2036,8 @@ o calendario no cuenta. `KapiFileUpload` sincroniza su `<input type="file">` con
 | `KapiSlider` / `KapiRating`                 | el número                                                                         |
 | `KapiSegmented`                             | el `id` elegido (nada con `disabled`, como un campo nativo)                       |
 | `KapiCheckbox` / `KapiSwitch` / `KapiRadio` | `value` (o `on`) solo si está marcado                                             |
+| `KapiDniInput` / `KapiCuitInput`            | los dígitos, sin puntos ni guiones (`12345678`, `20123456789`)                    |
+| `KapiCurrencyInput`                         | el número (`1234.5`), no el texto con `$` ni puntos de miles                      |
 
 ## Textos y locale
 

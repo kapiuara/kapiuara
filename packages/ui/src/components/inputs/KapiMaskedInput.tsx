@@ -22,7 +22,26 @@ import { activeElementOf } from "../../hooks/ownerDocument";
 type MaskedBaseProps = Omit<KapiInputProps, "value" | "defaultValue" | "multiline" | "type"> & {
   /** Ref al `<input>`. */
   ref?: Ref<HTMLInputElement> | undefined;
+  /**
+   * Nombre para formularios nativos: un `<input type="hidden">` con el valor CRUDO (los dígitos, o
+   * el número en el caso del importe). El campo de texto no lleva `name`.
+   */
+  name?: string | undefined;
 };
+
+/**
+ * El `<input type="hidden">` que lleva el valor al formulario, o `null` sin `name`.
+ *
+ * Por qué existe. El campo visible muestra el texto con máscara —`12.345.678`, `$ 1.234,50`— y
+ * hasta acá ese era también el valor que viajaba, porque `name` caía en él por el passthrough
+ * nativo. O sea que un `<form>` mandaba `"$ 1.234,50"` donde el servidor espera un número, en
+ * silencio y sin que nada lo dijera. Es el mismo molde que ya usan `KapiSelect`, `KapiDatePicker`,
+ * `KapiRating` y `KapiSegmented`: el `name` va al oculto y el campo de texto no lo lleva.
+ *
+ * `disabled` se espeja para que un campo deshabilitado no envíe nada, como uno nativo.
+ */
+const campoOculto = (name: string | undefined, value: string, disabled: boolean | undefined) =>
+  name ? <input type="hidden" name={name} value={value} disabled={disabled} /> : null;
 
 /**
  * Aplica la máscara en el `onChange` conservando la posición del cursor: cuenta los dígitos (y la coma)
@@ -73,6 +92,8 @@ export const KapiDniInput = ({
   onValueChange,
   onChange,
   ref,
+  name,
+  disabled,
   placeholder = "12.345.678",
   ...rest
 }: KapiDniInputProps) => {
@@ -84,19 +105,23 @@ export const KapiDniInput = ({
   const digits = onlyDigits(raw, DNI_MAX_DIGITS);
   const { setRef, apply } = useMaskedChange(formatDni, ref, DNI_MAX_DIGITS);
   return (
-    <KapiInput
-      {...rest}
-      ref={setRef}
-      value={formatDni(digits)}
-      placeholder={placeholder}
-      inputMode="numeric"
-      autoComplete="off"
-      onChange={(e) => {
-        const next = onlyDigits(apply(e, formatDni(digits)));
-        if (next !== digits) setDigits(next);
-        onChange?.(e);
-      }}
-    />
+    <>
+      <KapiInput
+        {...rest}
+        ref={setRef}
+        disabled={disabled}
+        value={formatDni(digits)}
+        placeholder={placeholder}
+        inputMode="numeric"
+        autoComplete="off"
+        onChange={(e) => {
+          const next = onlyDigits(apply(e, formatDni(digits)));
+          if (next !== digits) setDigits(next);
+          onChange?.(e);
+        }}
+      />
+      {campoOculto(name, digits, disabled)}
+    </>
   );
 };
 
@@ -134,6 +159,8 @@ export const KapiCuitInput = ({
   help,
   label,
   ref,
+  name,
+  disabled,
   placeholder = "20-12345678-9",
   ...rest
 }: KapiCuitInputProps) => {
@@ -151,23 +178,27 @@ export const KapiCuitInput = ({
   const wraps = label != null || Boolean(help);
   const { setRef, apply } = useMaskedChange(formatCuit, ref, CUIT_DIGITS);
   return (
-    <KapiInput
-      {...rest}
-      ref={setRef}
-      label={label}
-      help={wraps && badCheckDigit ? (invalidMessage ?? tx.invalid) : help}
-      status={status}
-      invalid={external ? invalidProp : badCheckDigit || undefined}
-      value={formatCuit(digits)}
-      placeholder={placeholder}
-      inputMode="numeric"
-      autoComplete="off"
-      onChange={(e) => {
-        const next = onlyDigits(apply(e, formatCuit(digits)));
-        if (next !== digits) setDigits(next);
-        onChange?.(e);
-      }}
-    />
+    <>
+      <KapiInput
+        {...rest}
+        ref={setRef}
+        disabled={disabled}
+        label={label}
+        help={wraps && badCheckDigit ? (invalidMessage ?? tx.invalid) : help}
+        status={status}
+        invalid={external ? invalidProp : badCheckDigit || undefined}
+        value={formatCuit(digits)}
+        placeholder={placeholder}
+        inputMode="numeric"
+        autoComplete="off"
+        onChange={(e) => {
+          const next = onlyDigits(apply(e, formatCuit(digits)));
+          if (next !== digits) setDigits(next);
+          onChange?.(e);
+        }}
+      />
+      {campoOculto(name, digits, disabled)}
+    </>
   );
 };
 
@@ -191,6 +222,8 @@ export const KapiCurrencyInput = ({
   onChange,
   onBlur,
   ref,
+  name,
+  disabled,
   placeholder = "$ 0,00",
   ...rest
 }: KapiCurrencyInputProps) => {
@@ -208,28 +241,35 @@ export const KapiCurrencyInput = ({
   }
 
   const { setRef, apply } = useMaskedChange(maskCurrencyInput, ref);
+  // El importe crudo que viaja al formulario: un número, no `$ 1.234,50`. Vacío es cadena vacía,
+  // igual que un campo nativo sin completar.
+  const amount = parseCurrency(text);
   return (
-    <KapiInput
-      {...rest}
-      ref={setRef}
-      value={text}
-      placeholder={placeholder}
-      inputMode="decimal"
-      autoComplete="off"
-      onChange={(e) => {
-        const next = apply(e, text);
-        setText(next);
-        const amount = parseCurrency(next);
-        if (amount !== emitted.current) {
-          emitted.current = amount;
-          onValueChange?.(amount);
-        }
-        onChange?.(e);
-      }}
-      onBlur={(e) => {
-        setText(formatCurrency(parseCurrency(text)));
-        onBlur?.(e);
-      }}
-    />
+    <>
+      <KapiInput
+        {...rest}
+        ref={setRef}
+        disabled={disabled}
+        value={text}
+        placeholder={placeholder}
+        inputMode="decimal"
+        autoComplete="off"
+        onChange={(e) => {
+          const next = apply(e, text);
+          setText(next);
+          const nextAmount = parseCurrency(next);
+          if (nextAmount !== emitted.current) {
+            emitted.current = nextAmount;
+            onValueChange?.(nextAmount);
+          }
+          onChange?.(e);
+        }}
+        onBlur={(e) => {
+          setText(formatCurrency(parseCurrency(text)));
+          onBlur?.(e);
+        }}
+      />
+      {campoOculto(name, amount === null ? "" : String(amount), disabled)}
+    </>
   );
 };
