@@ -2,6 +2,19 @@
 
 ## No publicado
 
+### Agregado: techo de bytes sobre lo que de verdad viaja
+
+`cssRules.test.ts` ya acotaba la BASE del CSS en el fuente, pero nadie miraba el `dist` armado ni
+el barrel. Los números eran buenos —`kapi.css` 32,6 kB gzip, `index.js` 8,6 kB— y nada los vigilaba.
+
+`check:package` los mide ahora en gzip, que es lo que paga el consumidor (`kapi.css` pesa 224 kB en
+disco y 32 por el cable), y falla si pasan su techo. Los techos dejan ~6% de aire: suficiente para
+un componente nuevo sin que moleste, poco para que una familia entera pase sin que alguien lo
+decida. Subirlos es una decisión que se escribe en el archivo con la medición nueva.
+
+Esto no arregla nada hoy: impide que empiece a crecer sin que nadie se entere, que es exactamente
+cómo crece.
+
 ### Agregado: gate de dos criterios WCAG que nada medía
 
 - **1.4.10 Reflow**: el contenido entra a 320px CSS sin scroll horizontal del documento. No es lo
