@@ -44,6 +44,7 @@ import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize, selectControlId } from "./inputGroupLogic";
 import { usePlacement } from "../../hooks/usePlacement";
 import { useControllableState } from "../../hooks/useControllableState";
+import { useDuplicateValueWarning, useMutedControlWarning } from "./misuseWarnings";
 import { useFormReset } from "../../hooks/useFormReset";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { useOutsidePress } from "../../hooks/useOutsidePress";
@@ -398,6 +399,17 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     () => normalizeValue(defaultValue, multiple),
     onChange
   );
+
+  // Avisos de desarrollo: dos opciones con el mismo valor quedan las dos con `aria-selected`, y un
+  // `value` sin `onChange` deja el select mudo. Ninguna de las dos decía nada hasta acá.
+  const optionValues = useMemo(() => flattenOptions(options).map((o) => o.value), [options]);
+  useDuplicateValueWarning("KapiSelect", optionValues);
+  useMutedControlWarning("KapiSelect", {
+    controlled: valueProp !== undefined,
+    hasOnChange: Boolean(onChange),
+    readOnly,
+    disabled
+  });
   // Con `allOption`, `null` se ve y se navega como la opción "todas"; elegirla emite `null`.
   const commit = (next: KapiSelectValue) => commitRaw(withAll && next === ALL_VALUE ? null : next);
   const normalized = normalizeValue(rawValue, multiple);

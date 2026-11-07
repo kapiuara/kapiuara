@@ -11,7 +11,14 @@ import {
   resolveValidation
 } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
-import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
+import {
+  canDecrement,
+  canIncrement,
+  clampNumber,
+  parseTypedNumber,
+  snapToStep,
+  stepValue
+} from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -132,13 +139,21 @@ export const KapiNumberStepper = ({
   };
   const handleBlur = () => {
     if (draft === null) return;
-    const parsed = Number(draft.replace(",", "."));
-    commit(draft.trim() === "" || Number.isNaN(parsed) ? value : parsed);
+    // Lo tipeado se ajusta al escalón, como ya caía lo de los botones y las flechas: con
+    // `step={1}`, escribir `2,5` dejaba el contador en un valor que sus propios botones no podían
+    // producir. Lo que no es un número decimal (vacío, `abc`, `0x1F`) deja el valor como estaba.
+    const parsed = parseTypedNumber(draft);
+    commit(parsed === null ? value : snapToStep(parsed, bounds));
   };
   const stepBy = (delta: number) => {
     if (readOnly) return;
-    const parsed = draft === null || draft.trim() === "" ? NaN : Number(draft.replace(",", "."));
-    commit(stepValue(Number.isNaN(parsed) ? value : parsed, delta, bounds));
+    // El borrador se ajusta al escalón ANTES de moverse, igual que al salir del campo. Sin esto,
+    // las flechas quedaban fuera de la grilla: tipeando `2,5` con `step={1}`, ArrowUp daba 3,5,
+    // mientras el botón daba 4 —porque hacer clic saca el foco y el blur ya ajustaba— y salir del
+    // campo daba 3. Tres caminos, tres resultados. Ahora el teclado y el botón coinciden.
+    const parsed = draft === null ? null : parseTypedNumber(draft);
+    const base = parsed === null ? value : snapToStep(parsed, bounds);
+    commit(stepValue(base, delta, bounds));
   };
 
   const group = (

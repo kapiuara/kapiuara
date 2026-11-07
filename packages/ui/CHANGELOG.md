@@ -2,6 +2,38 @@
 
 ## No publicado
 
+### Agregado: avisos de desarrollo para dos formas de usar mal un control
+
+Las dos eran silenciosas: el componente se veía bien y no funcionaba.
+
+- **Dos opciones con el mismo valor** en `KapiSelect`, `KapiTabs` o `KapiSegmented`. Medido: las
+  DOS quedan con `aria-selected="true"`, así que un lector de pantalla anuncia dos opciones
+  elegidas a la vez y elegir una no distingue cuál.
+- **`value` sin `onChange`**: con `value` el estado es del consumidor, así que el componente no
+  guarda nada y el control no responde a lo que la persona elige. Es la forma más común de
+  escribir mal un componente controlado. `readOnly` y `disabled` son maneras explícitas de pedir
+  eso mismo, así que ahí no avisa.
+
+Van por `console.warn`, una vez por instancia y por problema, y no existen en producción. Mismo
+molde que el aviso de claves de fila de `KapiTable`.
+
+### Corregido: `KapiNumberStepper` aceptaba números que sus botones no pueden producir
+
+El campo es `type="text"` —necesita mostrar la coma y un borrador a medio escribir— y lo tipeado
+se leía con `Number()`, que acepta bastante más que un número decimal: `Number("0x1F")` es 31,
+`Number("0b101")` es 5, `Number("Infinity")` es `Infinity` y `Number("1e99")` es 1e+99. Sólo se
+descartaba `NaN`, así que esos cuatro entraban como valores válidos.
+
+Y lo tipeado no se ajustaba al escalón: con `step={1}`, escribir `2,5` dejaba el contador en 2,5,
+un valor que sus propios botones y flechas no pueden producir.
+
+Ahora lo tipeado pasa por `parseTypedNumber` (signo opcional, dígitos y parte decimal, con coma o
+punto) y por `snapToStep`, que cae en el escalón más cercano contando desde `min`. Lo que no es un
+número decimal deja el valor como estaba. La coma sigue valiendo como separador.
+
+Cambia el comportamiento de un `step` con valores fuera de la grilla: antes se conservaban, ahora
+se ajustan. Es lo que el `step` prometía.
+
 ### Corregido: el `reset` nativo de un `<form>` no limpiaba los controles compuestos
 
 Un `<input>` nativo se resetea solo: el navegador le devuelve el valor de su atributo. Un control

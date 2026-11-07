@@ -90,3 +90,55 @@ describe("KapiNumberStepper (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 });
+
+describe("KapiNumberStepper: lo que se tipea", () => {
+  const abrir = () => {
+    const r = renderKapi(<KapiNumberStepper label="N" step={1} min={0} max={100} defaultValue={5} />);
+    return { ...r, campo: screen.getByRole("spinbutton") as HTMLInputElement };
+  };
+  const escribir = async (
+    user: ReturnType<typeof renderKapi>["user"],
+    campo: HTMLInputElement,
+    txt: string
+  ) => {
+    await user.clear(campo);
+    await user.type(campo, txt);
+    await user.tab();
+    return campo.value;
+  };
+
+  it("ajusta al escalón lo que se escribe a mano", async () => {
+    // Con `step={1}` los botones nunca producen 2,5: lo tipeado tampoco debería dejarlo ahí.
+    const { user, campo } = abrir();
+    expect(await escribir(user, campo, "2.5")).toBe("3");
+    expect(await escribir(user, campo, "2.4")).toBe("2");
+  });
+
+  it("no acepta lo que `Number()` aceptaba de más", async () => {
+    // Los cuatro entraban como válidos: hex, binario, infinito y notación exponencial.
+    const { user, campo } = abrir();
+    for (const raro of ["0x1F", "0b101", "Infinity", "1e99"]) {
+      await user.clear(campo);
+      await user.type(campo, raro);
+      await user.tab();
+      expect(campo.value, `tipeando ${raro}`).toBe("5");
+    }
+  });
+
+  it("las flechas y el botón dan lo mismo desde un borrador fuera de la grilla", async () => {
+    // Hacer clic en el botón saca el foco del campo, así que el blur ya ajustaba y el botón daba
+    // 4. Las flechas no sacan el foco: daban 3,5. El teclado era el único camino que terminaba
+    // fuera de la grilla, y es justamente el que usa quien no puede apuntar.
+    const { user, campo } = abrir();
+    await user.clear(campo);
+    await user.type(campo, "2.5");
+    await user.keyboard("{ArrowUp}");
+    expect(campo.value).toBe("4");
+  });
+
+  it("la coma sigue valiendo como separador decimal", async () => {
+    const { user } = renderKapi(<KapiNumberStepper label="N" step={0.5} min={0} max={10} defaultValue={1} />);
+    const campo = screen.getByRole("spinbutton") as HTMLInputElement;
+    expect(await escribir(user, campo, "2,5")).toBe("2.5");
+  });
+});
