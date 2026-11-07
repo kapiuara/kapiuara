@@ -8,6 +8,7 @@ import {
   type RefObject
 } from "react";
 import { Bell, LogOut, Settings, User } from "lucide-react";
+import type { KapiCloseReason } from "../closeReason";
 import { useKapiTheme, type KapiThemePreference } from "../../hooks/useKapiTheme";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { initialsFrom } from "../display/avatarLogic";
@@ -47,7 +48,7 @@ export type KapiAccountMenuProps = KapiRootProps<HTMLDivElement> & {
   /** Muestra u oculta el menú (controlado). */
   open: boolean;
   /** Pide cerrar el menú (Escape, click afuera o tras elegir una acción); el foco vuelve al disparador. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /** Usuario de la cabecera: nombre, email, rol e iniciales opcionales. */
   user: KapiAccountMenuUser;
   /** Cantidad de notificaciones sin leer; con 0 o sin valor no se muestra el badge. */
@@ -183,8 +184,8 @@ export function KapiAccountMenu({
 
   // Al abrir recuerda quién tenía el foco (o usa `triggerRef`): Escape o elegir lo devuelven ahí.
   const { restore: returnFocus } = useFocusReturn(open, { container: menuRef, target: triggerRef });
-  const closeAndReturn = () => {
-    onClose();
+  const closeAndReturn = (reason: KapiCloseReason = "escape") => {
+    onClose(reason);
     returnFocus();
   };
 
@@ -197,7 +198,11 @@ export function KapiAccountMenu({
 
   // Escape por la pila compartida (con el foco adentro o afuera del menú: dentro de un modal cierra solo
   // el menú; con el foco adentro no llega a los ancestros de la app); el clic afuera es del backdrop.
-  const onLayerKeyDown = useDismiss(open, { zones: [menuRef], outside: false, onDismiss: closeAndReturn });
+  const onLayerKeyDown = useDismiss(open, {
+    zones: [menuRef],
+    outside: false,
+    onDismiss: (reason) => closeAndReturn(reason)
+  });
 
   if (!present) return null;
 
@@ -227,7 +232,7 @@ export function KapiAccountMenu({
       // Tab: el ítem enfocado se desmonta al cerrar, así que el foco pasa antes al disparador y el Tab
       // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
       returnFocus();
-      onClose();
+      onClose("escape");
     } else {
       onLayerKeyDown(e);
     }
@@ -254,7 +259,7 @@ export function KapiAccountMenu({
       <div
         className="kapi-acct__backdrop"
         data-closing={closing || undefined}
-        onClick={onClose}
+        onClick={() => onClose("outside")}
         aria-hidden="true"
       />
       <div
@@ -335,7 +340,7 @@ export function KapiAccountMenu({
                 index={itemIndex++}
                 newTabLabel={link.newTab}
                 onActivate={onCustomActivate}
-                onClose={(returnFocus) => (returnFocus ? closeAndReturn() : onClose())}
+                onClose={(returnFocus) => (returnFocus ? closeAndReturn("escape") : onClose("escape"))}
               />
             );
           })}

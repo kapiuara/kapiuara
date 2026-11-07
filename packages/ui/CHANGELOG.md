@@ -2,6 +2,16 @@
 
 ## No publicado
 
+### Corregido: dos componentes aceptaban `className` pero no `style`
+
+`KapiNavBadge` y `KapiTabPanel` dibujan caja y dejaban poner una clase, pero no un estilo en
+línea. Eran los únicos dos así en 126, y el consumidor descubría el hueco recién cuando lo
+necesitaba. Ahora aceptan los dos.
+
+El gate de convenciones suma la regla: quien acepta uno acepta el otro. Los que heredan atributos
+nativos ya traen ambos; los que no dibujan ninguna caja (providers, portales, un Fragment) no
+pueden aceptar ninguno, y por eso no entran.
+
 ### Agregado: `onClose` dice por qué se cerró
 
 Todo overlay descartable es controlado (`open` + `onClose`), así que la app ya podía **vetar** un
@@ -10,8 +20,14 @@ distinguir "el usuario apretó la X" de "se le fue el dedo al fondo". El caso qu
 formulario sucio: preguntar "¿descartás los cambios?" sólo tiene sentido ante un descarte
 deliberado, no ante un Escape accidental.
 
-`KapiModal` y `KapiSplitModal` pasan ahora un `KapiCloseReason`: `escape`, `backdrop` o
-`close-button`. El tipo contempla además `cancel`, para los botones explícitos de cancelar.
+Lo pasan **los 12 overlays** que tienen `onClose`: Modal, SplitModal, Offcanvas, Confirm,
+CommandPalette, CanvasForm, ContextMenu, Popover, AccountMenu, Tour, Wizard y Alert.
+
+Las razones son `escape`, `outside`, `backdrop`, `close-button`, `cancel` e `item-selected`.
+`escape` y `outside` son las que `useDismiss` ya distinguía puertas adentro: el motor de descarte
+sabía por qué cerraba y la razón se perdía en el camino. `outside` y `backdrop` no se unen a
+propósito: el fondo es la cortina de un diálogo —existe para ser clickeada— y `outside` es
+cualquier lugar fuera de un popover o un menú, que suele ser un clic dirigido a otra cosa.
 
 Es aditivo para quien pasa un handler: un `onClose` declarado como `() => void` sigue siendo
 válido, porque en TypeScript es asignable a `(reason: KapiCloseReason) => void`. Hay un test que lo

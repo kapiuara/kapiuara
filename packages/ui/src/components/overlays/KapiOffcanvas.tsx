@@ -13,6 +13,7 @@ import {
   type ReactNode
 } from "react";
 import { createPortal } from "react-dom";
+import type { KapiCloseReason } from "../closeReason";
 import { X } from "lucide-react";
 import { maxTransitionMs, resolveDismiss } from "./dialogUtils";
 import {
@@ -92,8 +93,8 @@ export const DEFAULT_OFFCANVAS_LABELS: KapiOffcanvasLabels = {
 export type KapiOffcanvasProps = KapiRootProps<HTMLDialogElement> & {
   /** Controlado. Al pasar a false corre la animación de salida y recién después se desmonta. */
   open: boolean;
-  /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
-  onClose: () => void;
+  /** Pedido de cierre: `reason` dice si fue la X, el fondo o Escape. El padre pone `open={false}`. */
+  onClose: (reason: KapiCloseReason) => void;
   /** Título del header del panel (también nombra al diálogo). */
   title: ReactNode;
   /** Texto secundario bajo el título. */
@@ -258,9 +259,11 @@ const OffcanvasDialog = ({
     closeButton: closeButtonProp
   });
   const { closeOnEscape, closeOnBackdrop, closeButton } = dismiss;
-  const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? requestClose : undefined });
+  const { ref, dialogProps } = useNativeDialog({
+    onRequestClose: closeOnEscape ? () => requestClose?.("escape") : undefined
+  });
   const dialogRefs = useMergedRefs(ref, dialogRefProp);
-  const backdrop = useBackdropClose(closeOnBackdrop ? requestClose : undefined);
+  const backdrop = useBackdropClose(closeOnBackdrop ? () => requestClose?.("backdrop") : undefined);
   useTrappedDialogWarning("KapiOffcanvas", dismiss, ref);
 
   // Registro en la pila: el orden de montaje = orden de apertura (igual que el top-layer).
@@ -375,7 +378,12 @@ const OffcanvasDialog = ({
           {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
         </div>
         {closeButton && (
-          <button type="button" className="kapi-modal__x" onClick={requestClose} aria-label={closeLabel}>
+          <button
+            type="button"
+            className="kapi-modal__x"
+            onClick={() => requestClose?.("close-button")}
+            aria-label={closeLabel}
+          >
             <X size={17} strokeWidth={2.2} />
           </button>
         )}

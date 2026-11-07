@@ -1,4 +1,5 @@
 import { useId, type ComponentType, type ReactNode } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { AlertTriangle, CheckCircle2, CircleHelp, Info, Trash2, type LucideProps } from "lucide-react";
 import { KapiButton, type KapiButtonTone } from "../inputs/KapiButton";
 import { KapiModal } from "./KapiModal";
@@ -78,7 +79,7 @@ export type KapiConfirmProps = KapiRootProps<HTMLDivElement> & {
   /** Click en el botón de confirmar. */
   onConfirm: () => void;
   /** Pedido de cierre: Cancelar, X, Escape o click en el fondo. El padre pone `open={false}`. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
 };
 
 /**
@@ -113,7 +114,7 @@ export const KapiConfirm = ({
   const known: KapiConfirmTone = picked in TONES ? (picked as KapiConfirmTone) : "question";
   const { Icon, button } = TONES[known];
   // Con una acción en curso ningún pedido de cierre llega al padre.
-  const requestClose = loading ? () => {} : onClose;
+  const requestClose: (reason: KapiCloseReason) => void = loading ? () => {} : onClose;
 
   return (
     <KapiModal
@@ -130,7 +131,7 @@ export const KapiConfirm = ({
       closeOnBackdrop={!loading}
       footer={
         <>
-          <KapiButton data-autofocus disabled={loading} onClick={onClose}>
+          <KapiButton data-autofocus disabled={loading} onClick={() => onClose("cancel")}>
             {cancelLabel ?? tx.cancel}
           </KapiButton>
           <KapiButton tone={button} loading={loading} onClick={onConfirm}>
