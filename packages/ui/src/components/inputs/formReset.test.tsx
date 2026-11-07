@@ -3,6 +3,8 @@ import { useState } from "react";
 import { describe, expect, it } from "vitest";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiCheckbox } from "./KapiCheckbox";
+import { KapiDatePicker } from "./KapiDatePicker";
+import { KapiDateRangePicker } from "./KapiDateRangePicker";
 import { KapiCuitInput, KapiCurrencyInput, KapiDniInput } from "./KapiMaskedInput";
 import { KapiRating } from "./KapiRating";
 import { KapiSegmented } from "./KapiSegmented";
@@ -114,6 +116,46 @@ describe("reset nativo del formulario", () => {
     expect(datos(container)).toEqual({ dni: "", cuit: "", monto: "" });
     // Y lo que ve la persona también, no sólo lo que viaja.
     expect(screen.getByRole("textbox", { name: "DNI" })).toHaveValue("");
+  });
+
+  it("KapiDatePicker vuelve a su fecha inicial, en el campo y en lo que se envía", async () => {
+    // El texto visible es un `useState` aparte del valor: si sólo volviera el valor, el campo
+    // seguiría mostrando lo tipeado. Por eso se miran los dos.
+    const { container, user } = conForm(
+      <KapiDatePicker name="fecha" label="Fecha" defaultValue={new Date(2026, 0, 10)} />
+    );
+    const campo = container.querySelector("input:not([type=hidden])") as HTMLInputElement;
+    await user.clear(campo);
+    await user.type(campo, "15/03/2026");
+    await user.tab();
+    expect(datos(container)).toEqual({ fecha: "2026-03-15" });
+
+    await resetear(user);
+    expect(datos(container)).toEqual({ fecha: "2026-01-10" });
+    expect(campo.value).toBe("10/01/2026");
+  });
+
+  it("KapiDateRangePicker vuelve a su rango inicial", async () => {
+    const { container, user } = conForm(
+      <KapiDateRangePicker
+        name="periodo"
+        label="Periodo"
+        defaultValue={{ from: new Date(2026, 0, 10), to: new Date(2026, 0, 20) }}
+      />
+    );
+    expect(datos(container)).toEqual({ "periodo.from": "2026-01-10", "periodo.to": "2026-01-20" });
+
+    const campo = container.querySelector("input:not([type=hidden])") as HTMLInputElement;
+    await user.clear(campo);
+    await user.type(campo, "01/02/2026 - 05/02/2026");
+    await user.tab();
+    expect(datos(container)).not.toEqual({
+      "periodo.from": "2026-01-10",
+      "periodo.to": "2026-01-20"
+    });
+
+    await resetear(user);
+    expect(datos(container)).toEqual({ "periodo.from": "2026-01-10", "periodo.to": "2026-01-20" });
   });
 
   it("un control CONTROLADO no se toca: el estado es del consumidor", async () => {
