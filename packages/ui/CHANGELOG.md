@@ -13,8 +13,13 @@ deliberado, no ante un Escape accidental.
 `KapiModal` y `KapiSplitModal` pasan ahora un `KapiCloseReason`: `escape`, `backdrop` o
 `close-button`. El tipo contempla además `cancel`, para los botones explícitos de cancelar.
 
-Es aditivo y no rompe nada: un `onClose` declarado como `() => void` sigue siendo válido, porque en
-TypeScript es asignable a `(reason: KapiCloseReason) => void`.
+Es aditivo para quien pasa un handler: un `onClose` declarado como `() => void` sigue siendo
+válido, porque en TypeScript es asignable a `(reason: KapiCloseReason) => void`. Hay un test que lo
+fija.
+
+Donde sí cambia el tipo es al revés: si extraés el handler y lo re-tipás
+(`const cerrar: () => void = props.onClose`), eso ya no compila, porque ahora recibe un parámetro.
+Es raro, pero no es "no rompe nada" y conviene decirlo.
 
 ### Agregado: techo de bytes sobre lo que de verdad viaja
 
