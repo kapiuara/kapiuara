@@ -8,6 +8,7 @@ import {
   type Ref,
   type RefObject
 } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import { originWithinCard, type GrowOrigin } from "../../hooks/growOriginLogic";
@@ -34,7 +35,7 @@ export type KapiModalProps = {
   /** Texto secundario bajo el título. */
   subtitle?: ReactNode | undefined;
   /** Pedido de cierre (X, click en el fondo, Escape). El padre pone `open={false}`. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /** Contenido del cuerpo (con scroll propio). */
   children?: ReactNode | undefined;
   /** Zona fija inferior (botones). */
@@ -139,8 +140,10 @@ const ModalDialog = ({
     closeButton: closeButtonProp
   });
   const { closeOnEscape, closeOnBackdrop, closeButton } = dismiss;
-  const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
-  const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+  const { ref, dialogProps } = useNativeDialog({
+    onRequestClose: closeOnEscape ? () => onClose("escape") : undefined
+  });
+  const backdrop = useBackdropClose(closeOnBackdrop ? () => onClose("backdrop") : undefined);
   useTrappedDialogWarning("KapiModal", dismiss, cardRef);
 
   // "Crecer desde el botón": se mide la tarjeta (ya abierta por useNativeDialog, que
@@ -201,7 +204,7 @@ const ModalDialog = ({
             <button
               type="button"
               className="kapi-modal__x kapi-modal__x--float"
-              onClick={onClose}
+              onClick={() => onClose("close-button")}
               aria-label={closeLabel}
             >
               <X size={17} strokeWidth={2.2} />
@@ -216,7 +219,12 @@ const ModalDialog = ({
               {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
             </div>
             {closeButton && (
-              <button type="button" className="kapi-modal__x" onClick={onClose} aria-label={closeLabel}>
+              <button
+                type="button"
+                className="kapi-modal__x"
+                onClick={() => onClose("close-button")}
+                aria-label={closeLabel}
+              >
                 <X size={17} strokeWidth={2.2} />
               </button>
             )}

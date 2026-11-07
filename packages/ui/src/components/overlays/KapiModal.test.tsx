@@ -1,4 +1,5 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
+import type { KapiCloseReason } from "../closeReason";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -226,5 +227,70 @@ describe("KapiModal (DOM)", () => {
     const { user } = renderKapi(<Opener />);
     await user.click(screen.getByRole("button", { name: "Abrir" }));
     expect(await axe(document.body)).toHaveNoViolations();
+  });
+});
+
+describe("KapiModal: por qué se cerró", () => {
+  const abrir = (onClose: (r: KapiCloseReason) => void) =>
+    renderKapi(
+      <KapiModal open onClose={onClose} title="Editar">
+        contenido
+      </KapiModal>
+    );
+
+  it("Escape dice `escape`", async () => {
+    const onClose = vi.fn();
+    const { user } = abrir(onClose);
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledWith("escape");
+  });
+
+  it("la X dice `close-button`", async () => {
+    const onClose = vi.fn();
+    const { user } = abrir(onClose);
+    await user.click(screen.getByRole("button", { name: /cerrar/i }));
+    expect(onClose).toHaveBeenCalledWith("close-button");
+  });
+
+  it("la X flotante (sin encabezado) también dice `close-button`", async () => {
+    // Son DOS botones X en ramas distintas: el del encabezado y el flotante de `hideHeader`. La
+    // prueba de mutación lo destapó: cambiando la razón de uno, el test del otro seguía en verde.
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiModal open onClose={onClose} hideHeader closeButton>
+        contenido
+      </KapiModal>
+    );
+    await user.click(screen.getByRole("button", { name: /cerrar/i }));
+    expect(onClose).toHaveBeenCalledWith("close-button");
+  });
+
+  it("el fondo dice `backdrop`", async () => {
+    const onClose = vi.fn();
+    const { container } = abrir(onClose);
+    const dialog = container.querySelector("dialog")!;
+    // El clic del fondo se detecta sobre el `<dialog>` mismo, fuera de la tarjeta.
+    dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onClose).toHaveBeenCalledWith("backdrop");
+  });
+
+  it("un handler sin parámetros sigue siendo válido y sigue funcionando", async () => {
+    // La razón es aditiva: `() => void` es asignable a `(reason) => void`, así que nada de lo que
+    // ya estaba escrito cambia.
+    let cerrado = false;
+    const { user } = renderKapi(
+      <KapiModal
+        open
+        onClose={() => {
+          cerrado = true;
+        }}
+        title="Editar"
+      >
+        contenido
+      </KapiModal>
+    );
+    await user.keyboard("{Escape}");
+    expect(cerrado).toBe(true);
   });
 });

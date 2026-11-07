@@ -106,8 +106,10 @@ const SplitModalDialog = ({
     closeButton: closeButtonProp
   });
   const { closeOnEscape, closeOnBackdrop, closeButton } = dismiss;
-  const { ref, dialogProps } = useNativeDialog({ onRequestClose: closeOnEscape ? onClose : undefined });
-  const backdrop = useBackdropClose(closeOnBackdrop ? onClose : undefined);
+  const { ref, dialogProps } = useNativeDialog({
+    onRequestClose: closeOnEscape ? () => onClose("escape") : undefined
+  });
+  const backdrop = useBackdropClose(closeOnBackdrop ? () => onClose("backdrop") : undefined);
   useTrappedDialogWarning("KapiSplitModal", dismiss, ref);
   const tx = useLabels("splitModal", DEFAULT_SPLIT_MODAL_LABELS, labels);
   const closeLabel = closeLabelProp ?? tx.close;
@@ -124,7 +126,7 @@ const SplitModalDialog = ({
           <button
             type="button"
             className="kapi-modal__x kapi-modal__x--float"
-            onClick={onClose}
+            onClick={() => onClose("close-button")}
             aria-label={closeLabel}
           >
             <X size={17} strokeWidth={2.2} />
@@ -139,7 +141,12 @@ const SplitModalDialog = ({
             {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
           </div>
           {closeButton && (
-            <button type="button" className="kapi-modal__x" onClick={onClose} aria-label={closeLabel}>
+            <button
+              type="button"
+              className="kapi-modal__x"
+              onClick={() => onClose("close-button")}
+              aria-label={closeLabel}
+            >
               <X size={17} strokeWidth={2.2} />
             </button>
           )}

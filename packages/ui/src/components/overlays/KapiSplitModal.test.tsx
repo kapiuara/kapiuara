@@ -1,4 +1,5 @@
 import { fireEvent, screen } from "@testing-library/react";
+import type { KapiCloseReason } from "../closeReason";
 import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
@@ -147,5 +148,57 @@ describe("KapiSplitModal (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("button", { name: "Desglose" }));
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiSplitModal: por qué se cerró", () => {
+  // Se cableó junto con KapiModal porque comparte el tipo de `onClose`, pero quedó sin tests: una
+  // lente de la revisión lo marcó. Cablear sin probar deja la razón libre de mentir.
+  const abrir = (onClose: (r: KapiCloseReason) => void) =>
+    renderKapi(
+      <KapiSplitModal open onClose={onClose} title="Editar" aside={{ open: true, children: "lateral" }}>
+        contenido
+      </KapiSplitModal>
+    );
+
+  it("Escape dice `escape`", async () => {
+    const onClose = vi.fn();
+    const { user } = abrir(onClose);
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenCalledWith("escape");
+  });
+
+  it("la X dice `close-button`", async () => {
+    const onClose = vi.fn();
+    const { user } = abrir(onClose);
+    await user.click(screen.getByRole("button", { name: /cerrar/i }));
+    expect(onClose).toHaveBeenCalledWith("close-button");
+  });
+
+  it("la X flotante (sin encabezado) también dice `close-button`", async () => {
+    // Mismo hueco que tenía KapiModal: dos X en ramas distintas, y el test cubría una sola.
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiSplitModal
+        open
+        onClose={onClose}
+        hideHeader
+        closeButton
+        aside={{ open: true, children: "lateral" }}
+      >
+        contenido
+      </KapiSplitModal>
+    );
+    await user.click(screen.getByRole("button", { name: /cerrar/i }));
+    expect(onClose).toHaveBeenCalledWith("close-button");
+  });
+
+  it("el fondo dice `backdrop`", () => {
+    const onClose = vi.fn();
+    const { container } = abrir(onClose);
+    const dialog = container.querySelector("dialog")!;
+    dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onClose).toHaveBeenCalledWith("backdrop");
   });
 });
