@@ -11,7 +11,14 @@ import {
   resolveValidation
 } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
-import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
+import {
+  canDecrement,
+  canIncrement,
+  clampNumber,
+  parseTypedNumber,
+  snapToStep,
+  stepValue
+} from "./numberStepLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { useControllableState } from "../../hooks/useControllableState";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -132,13 +139,16 @@ export const KapiNumberStepper = ({
   };
   const handleBlur = () => {
     if (draft === null) return;
-    const parsed = Number(draft.replace(",", "."));
-    commit(draft.trim() === "" || Number.isNaN(parsed) ? value : parsed);
+    // Lo tipeado se ajusta al escalón, como ya caía lo de los botones y las flechas: con
+    // `step={1}`, escribir `2,5` dejaba el contador en un valor que sus propios botones no podían
+    // producir. Lo que no es un número decimal (vacío, `abc`, `0x1F`) deja el valor como estaba.
+    const parsed = parseTypedNumber(draft);
+    commit(parsed === null ? value : snapToStep(parsed, bounds));
   };
   const stepBy = (delta: number) => {
     if (readOnly) return;
-    const parsed = draft === null || draft.trim() === "" ? NaN : Number(draft.replace(",", "."));
-    commit(stepValue(Number.isNaN(parsed) ? value : parsed, delta, bounds));
+    const parsed = draft === null ? null : parseTypedNumber(draft);
+    commit(stepValue(parsed ?? value, delta, bounds));
   };
 
   const group = (

@@ -12,6 +12,42 @@ const decimals = (n: number): number => {
   return dot === -1 ? 0 : s.length - dot - 1;
 };
 
+/**
+ * Lo que una persona puede tipear en un contador: signo opcional, dígitos y una parte decimal.
+ *
+ * Existe porque el campo es `type="text"` (necesita mostrar la coma y un borrador a medio escribir)
+ * y `Number()` acepta mucho más que eso: `Number("0x1F")` es 31, `Number("0b101")` es 5,
+ * `Number("Infinity")` es `Infinity` y `Number("1e99")` es 1e+99. Antes sólo se descartaba `NaN`,
+ * así que esos cuatro entraban como valores válidos a un contador de enteros.
+ */
+const DECIMAL = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/;
+
+/** El texto como número decimal finito, o `null` si no lo es. La coma vale como separador. */
+export const parseTypedNumber = (text: string): number | null => {
+  const t = text.trim().replace(",", ".");
+  if (!DECIMAL.test(t)) return null;
+  const n = Number(t);
+  return Number.isFinite(n) ? n : null;
+};
+
+/**
+ * Ajusta al escalón más cercano, contando desde `min` (o desde 0 si no hay).
+ *
+ * Los botones y las flechas siempre caen en la grilla; lo tipeado no caía, así que con `step={1}`
+ * un `2.5` escrito a mano se quedaba en 2.5 y el contador mostraba un valor que sus propios
+ * botones no podían producir. Un `step` que no sea un número finito positivo no ajusta nada.
+ */
+export const snapToStep = (value: number, { min, step = 1 }: StepBounds = {}): number => {
+  if (!Number.isFinite(step) || step <= 0) return value;
+  const base = min ?? 0;
+  const precision = Math.max(decimals(step), decimals(base));
+  // El cociente se normaliza antes de redondear: `(0.35 - 0) / 0.1` da 3.4999999999999996 en
+  // IEEE 754, así que `Math.round` lo baja a 3 y 0,35 caía en 0,3 en vez de 0,4. Es el mismo
+  // ruido que `stepValue` ya corrige con `toFixed` al sumar escalones.
+  const cociente = Math.round(Number(((value - base) / step).toFixed(10)));
+  return Number((base + cociente * step).toFixed(precision));
+};
+
 /** Clamp to optional bounds. */
 export const clampNumber = (value: number, { min, max }: StepBounds = {}): number => {
   let v = value;

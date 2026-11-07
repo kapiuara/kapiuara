@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { canDecrement, canIncrement, clampNumber, stepValue } from "./numberStepLogic";
+import {
+  canDecrement,
+  canIncrement,
+  clampNumber,
+  parseTypedNumber,
+  snapToStep,
+  stepValue
+} from "./numberStepLogic";
 
 describe("stepValue", () => {
   it("steps up and down by the step", () => {
@@ -37,5 +44,53 @@ describe("bounds helpers", () => {
     expect(canDecrement(1, { min: 0 })).toBe(true);
     expect(canIncrement(10, { max: 10 })).toBe(false);
     expect(canIncrement(3)).toBe(true);
+  });
+});
+
+describe("parseTypedNumber", () => {
+  it("acepta lo que una persona tipea, con coma o punto", () => {
+    expect(parseTypedNumber("12")).toBe(12);
+    expect(parseTypedNumber("-3.5")).toBe(-3.5);
+    expect(parseTypedNumber("2,75")).toBe(2.75);
+    expect(parseTypedNumber(" 8 ")).toBe(8);
+    expect(parseTypedNumber(".5")).toBe(0.5);
+    expect(parseTypedNumber("+4")).toBe(4);
+  });
+
+  it("rechaza lo que `Number()` aceptaba de más", () => {
+    // Los cuatro entraban como válidos a un contador de enteros.
+    expect(parseTypedNumber("0x1F")).toBeNull();
+    expect(parseTypedNumber("0b101")).toBeNull();
+    expect(parseTypedNumber("Infinity")).toBeNull();
+    expect(parseTypedNumber("1e99")).toBeNull();
+    // Y lo que nunca fue un número.
+    expect(parseTypedNumber("")).toBeNull();
+    expect(parseTypedNumber("abc")).toBeNull();
+    expect(parseTypedNumber("1.2.3")).toBeNull();
+  });
+});
+
+describe("snapToStep", () => {
+  it("cae en el escalón más cercano", () => {
+    expect(snapToStep(2.5, { step: 1 })).toBe(3);
+    expect(snapToStep(2.4, { step: 1 })).toBe(2);
+    expect(snapToStep(7, { step: 5 })).toBe(5);
+    expect(snapToStep(8, { step: 5 })).toBe(10);
+  });
+
+  it("cuenta desde `min`, no desde cero", () => {
+    expect(snapToStep(4, { min: 1, step: 2 })).toBe(5);
+    expect(snapToStep(3.9, { min: 1, step: 2 })).toBe(3);
+  });
+
+  it("respeta la precisión del escalón sin ruido de coma flotante", () => {
+    expect(snapToStep(0.35, { step: 0.1 })).toBe(0.4);
+    expect(snapToStep(0.3, { step: 0.1 })).toBe(0.3);
+  });
+
+  it("un `step` que no sirve no ajusta nada", () => {
+    expect(snapToStep(2.5, { step: 0 })).toBe(2.5);
+    expect(snapToStep(2.5, { step: -1 })).toBe(2.5);
+    expect(snapToStep(2.5, { step: Number.POSITIVE_INFINITY })).toBe(2.5);
   });
 });
