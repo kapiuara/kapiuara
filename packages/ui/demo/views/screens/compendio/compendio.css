@@ -64,6 +64,10 @@
     align-items: baseline;
     gap: var(--kapi-space-3);
     width: 100%;
+    /* 24px es el mínimo que pide WCAG 2.5.8 (Target Size, Mínimo). Con el padding de 2px esta
+       opción quedaba apenas por debajo y el gate la marcó. No se usa `--kapi-tap` (44px): ése es
+       el 2.5.5 mejorado, para punteros gruesos, y acá cambiaría la densidad de la lista entera. */
+    min-height: 24px;
     padding: var(--kapi-space-1) 0;
     background: none;
     border: 0;
