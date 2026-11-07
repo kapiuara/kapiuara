@@ -2,6 +2,25 @@
 
 ## No publicado
 
+### Agregado: `onClose` dice por qué se cerró
+
+Todo overlay descartable es controlado (`open` + `onClose`), así que la app ya podía **vetar** un
+cierre: le alcanza con no bajar `open`. Lo que no podía era saber POR QUÉ, y sin eso no se puede
+distinguir "el usuario apretó la X" de "se le fue el dedo al fondo". El caso que lo motiva es el
+formulario sucio: preguntar "¿descartás los cambios?" sólo tiene sentido ante un descarte
+deliberado, no ante un Escape accidental.
+
+`KapiModal` y `KapiSplitModal` pasan ahora un `KapiCloseReason`: `escape`, `backdrop` o
+`close-button`. El tipo contempla además `cancel`, para los botones explícitos de cancelar.
+
+Es aditivo para quien pasa un handler: un `onClose` declarado como `() => void` sigue siendo
+válido, porque en TypeScript es asignable a `(reason: KapiCloseReason) => void`. Hay un test que lo
+fija.
+
+Donde sí cambia el tipo es al revés: si extraés el handler y lo re-tipás
+(`const cerrar: () => void = props.onClose`), eso ya no compila, porque ahora recibe un parámetro.
+Es raro, pero no es "no rompe nada" y conviene decirlo.
+
 ### Agregado: techo de bytes sobre lo que de verdad viaja
 
 `cssRules.test.ts` ya acotaba la BASE del CSS en el fuente, pero nadie miraba el `dist` armado ni
