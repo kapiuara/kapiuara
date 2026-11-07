@@ -81,7 +81,19 @@ if (pasados.some((p) => !p.ok)) {
 // Archivos vacíos versionados: basura de un redirect mal escrito que nadie ve en un diff —un
 // `a.out` de 0 bytes se coló así, y `files: ["dist"]` lo deja fuera del tarball, así que ningún
 // otro gate lo iba a notar. Se mira el árbol del paquete, no el tarball, justamente por eso.
-const vacios = execFileSync("git", ["ls-files", "-z", "--", "."], { cwd: PKG, encoding: "utf8" })
+let versionados;
+try {
+  versionados = execFileSync("git", ["ls-files", "-z", "--", "."], { cwd: PKG, encoding: "utf8" });
+} catch (error) {
+  // Falla cerrado y nombrando la causa, como el guard de publicación del release: si no se puede
+  // consultar a git, el chequeo no se puede hacer, y decir "pasó" sería inventar un resultado.
+  // Sin esto el script reventaba con un stack crudo y tumbaba la verificación ENTERA del paquete
+  // por un motivo ajeno a ella.
+  stderr.write(`No se pudo consultar a git para buscar archivos vacíos: ${error?.message ?? error}\n`);
+  exit(1);
+}
+
+const vacios = versionados
   .split("\0")
   .filter(Boolean)
   .filter((f) => {
