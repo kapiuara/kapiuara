@@ -2,6 +2,21 @@
 
 ## No publicado
 
+### Agregado: avisos de desarrollo para dos formas de usar mal un control
+
+Las dos eran silenciosas: el componente se veía bien y no funcionaba.
+
+- **Dos opciones con el mismo valor** en `KapiSelect`, `KapiTabs` o `KapiSegmented`. Medido: las
+  DOS quedan con `aria-selected="true"`, así que un lector de pantalla anuncia dos opciones
+  elegidas a la vez y elegir una no distingue cuál.
+- **`value` sin `onChange`**: con `value` el estado es del consumidor, así que el componente no
+  guarda nada y el control no responde a lo que la persona elige. Es la forma más común de
+  escribir mal un componente controlado. `readOnly` y `disabled` son maneras explícitas de pedir
+  eso mismo, así que ahí no avisa.
+
+Van por `console.warn`, una vez por instancia y por problema, y no existen en producción. Mismo
+molde que el aviso de claves de fila de `KapiTable`.
+
 ### Corregido: `KapiNumberStepper` aceptaba números que sus botones no pueden producir
 
 El campo es `type="text"` —necesita mostrar la coma y un borrador a medio escribir— y lo tipeado
