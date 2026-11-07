@@ -155,25 +155,34 @@ describe("reglas del CSS co-locado", () => {
     expect(colocated.filter((f) => !imported.has(f)).map(rel)).toEqual([]);
   });
 
-  it("cada componente público llega a las hojas de las clases que dibuja (él y lo que arrastra)", () => {
-    const sheets = colocated.map((f) => ({ sheet: f, anchors: anchorsOf(readFileSync(f, "utf8")) }));
-    const missing = new Map<string, string[]>();
-    for (const entry of publicComponents()) {
-      const closure = closureOf(entry);
-      for (const { sheet, anchors } of sheets) {
-        if (closure.has(sheet)) continue;
-        for (const mod of closure) {
-          const src = code.get(mod);
-          if (!src || NOT_DRAWN[rel(mod)]?.includes(rel(sheet))) continue;
-          const drawn = anchors.filter((a) => a.every((c) => renders(src, c)));
-          if (!drawn.length) continue;
-          const key = `${rel(mod)} dibuja ${drawn.map((a) => a.join(".")).join(", ")} y no llega a ${rel(sheet)}`;
-          missing.set(key, [...(missing.get(key) ?? []), rel(entry)]);
+  // Timeout propio: recorre el grafo de imports de CADA componente público y resuelve el ancla de
+  // cada selector, así que crece con la librería. Con el default de 5s vivía al borde —medido
+  // 5148 y 5561ms en la suite completa, donde compite por CPU, mientras aislado pasaba— y tipeaba
+  // para cualquier lado según la carga. Los otros tests que barren la superficie entera
+  // (`propsDocCoverage`, `optionalUndefined`, `readmeCoverage`) ya llevan 60s por lo mismo.
+  it(
+    "cada componente público llega a las hojas de las clases que dibuja (él y lo que arrastra)",
+    { timeout: 60_000 },
+    () => {
+      const sheets = colocated.map((f) => ({ sheet: f, anchors: anchorsOf(readFileSync(f, "utf8")) }));
+      const missing = new Map<string, string[]>();
+      for (const entry of publicComponents()) {
+        const closure = closureOf(entry);
+        for (const { sheet, anchors } of sheets) {
+          if (closure.has(sheet)) continue;
+          for (const mod of closure) {
+            const src = code.get(mod);
+            if (!src || NOT_DRAWN[rel(mod)]?.includes(rel(sheet))) continue;
+            const drawn = anchors.filter((a) => a.every((c) => renders(src, c)));
+            if (!drawn.length) continue;
+            const key = `${rel(mod)} dibuja ${drawn.map((a) => a.join(".")).join(", ")} y no llega a ${rel(sheet)}`;
+            missing.set(key, [...(missing.get(key) ?? []), rel(entry)]);
+          }
         }
       }
+      expect([...missing].map(([key, entries]) => `${key} (desde ${entries.join(", ")})`)).toEqual([]);
     }
-    expect([...missing].map(([key, entries]) => `${key} (desde ${entries.join(", ")})`)).toEqual([]);
-  });
+  );
 });
 
 describe("base del CSS", () => {

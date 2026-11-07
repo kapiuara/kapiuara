@@ -14,7 +14,8 @@
 // verdad, y un archivo que existe en `dist` pero no entra al tarball es invisible desde acá si se
 // mira la carpeta.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
+import { gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exit, stderr, stdout } from "node:process";
@@ -41,6 +42,69 @@ const REGLAS_IGNORADAS = ["cjs-resolves-to-esm"];
 
 if (!existsSync(join(PKG, "dist"))) {
   stderr.write("No hay dist/: corré `pnpm build` antes que esto.\n");
+  exit(1);
+}
+
+/**
+ * Techos de lo que de verdad viaja por la red, en bytes gzip.
+ *
+ * Existen porque los números ya eran buenos y nada los vigilaba: `cssRules.test.ts` acota la BASE
+ * del CSS en el fuente, pero nadie miraba el `dist` armado ni el barrel. Un techo sobre un número
+ * que ya se cumple no arregla nada hoy; impide que empiece a crecer sin que nadie se entere, que
+ * es exactamente cómo crece.
+ *
+ * Medido 2026-11-07: `kapi.css` 32.585 y `index.js` 8.856. Los techos dejan ~6% de aire: suficiente
+ * para un componente nuevo sin que el gate moleste, poco para que una familia entera pase sin que
+ * alguien lo decida. Subirlos es una decisión y se escribe acá, con la medición nueva, como hace
+ * `BASE_MAX_BYTES`.
+ *
+ * Va sobre gzip y no sobre el crudo porque es lo que paga el consumidor: `kapi.css` pesa 224 kB en
+ * disco y 32 por el cable.
+ */
+const TECHOS_GZIP = { "dist/kapi.css": 34_500, "dist/index.js": 9_400 };
+
+const pasados = Object.entries(TECHOS_GZIP).map(([archivo, techo]) => {
+  const bytes = gzipSync(readFileSync(join(PKG, archivo)), { level: 9 }).length;
+  return { archivo, bytes, techo, ok: bytes <= techo };
+});
+for (const { archivo, bytes, techo, ok } of pasados) {
+  stdout.write(`${archivo}: ${bytes} bytes gzip (techo ${techo})${ok ? "" : "  <-- PASADO"}\n`);
+}
+if (pasados.some((p) => !p.ok)) {
+  stderr.write(
+    "\nAlgo pasó su techo de bytes. Si el crecimiento es a propósito, subí el techo en " +
+      "`scripts/check-package.mjs` con la medición nueva y el motivo.\n"
+  );
+  exit(1);
+}
+
+// Archivos vacíos versionados: basura de un redirect mal escrito que nadie ve en un diff —un
+// `a.out` de 0 bytes se coló así, y `files: ["dist"]` lo deja fuera del tarball, así que ningún
+// otro gate lo iba a notar. Se mira el árbol del paquete, no el tarball, justamente por eso.
+let versionados;
+try {
+  versionados = execFileSync("git", ["ls-files", "-z", "--", "."], { cwd: PKG, encoding: "utf8" });
+} catch (error) {
+  // Falla cerrado y nombrando la causa, como el guard de publicación del release: si no se puede
+  // consultar a git, el chequeo no se puede hacer, y decir "pasó" sería inventar un resultado.
+  // Sin esto el script reventaba con un stack crudo y tumbaba la verificación ENTERA del paquete
+  // por un motivo ajeno a ella.
+  stderr.write(`No se pudo consultar a git para buscar archivos vacíos: ${error?.message ?? error}\n`);
+  exit(1);
+}
+
+const vacios = versionados
+  .split("\0")
+  .filter(Boolean)
+  .filter((f) => {
+    try {
+      return statSync(join(PKG, f)).size === 0;
+    } catch {
+      return false;
+    }
+  });
+if (vacios.length) {
+  stderr.write(`Archivos vacíos versionados: ${vacios.join(", ")}\n`);
   exit(1);
 }
 
