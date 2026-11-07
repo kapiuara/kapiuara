@@ -77,6 +77,75 @@ const NAV: NavItem<{ href: string }>[] = [
 const visible = filterNav(NAV, can); // NavItem<{ href: string }>[]
 ```
 
+## Dos arquitecturas: evaluar o consultar
+
+Hay dos formas válidas de contestar «¿este usuario puede X?», y la librería no elige por vos.
+
+**Evaluar acá** (el default, no hay que tocar nada). El adaptador entrega la lista de permisos y
+`makeChecks` resuelve los comodines en el cliente:
+
+```tsx
+const resolve = async () => ({ permissions: ["reportes:*", "caja:abrir"] });
+// can("reportes:ver") -> true, por el comodín
+```
+
+**Consultar** . El backend resuelve y manda un mapa de booleanos ya calculado. Volver a aplicar
+comodines sobre eso sería evaluar dos veces la misma pregunta, con dos motores que pueden divergir.
+Para eso está `decide`:
+
+```tsx
+import { fromResolvedMap } from "@kapiuara/access";
+
+const resolve = async () => {
+  // El backend recibe qué permisos usa la UI y devuelve el veredicto de cada uno.
+  const caps = await fetch("/api/me/capacidades", {
+    method: "POST",
+    body: JSON.stringify({ permisos: PERMISOS_QUE_USA_LA_UI })
+  }).then((r) => r.json());
+
+  return {
+    permissions: [], // no hace falta: nadie evalúa acá
+    roles: caps.roles,
+    decide: fromResolvedMap(caps.permisos, {
+      onUnknown: (p) => import.meta.env.DEV && console.warn(`permiso no declarado: ${p}`)
+    })
+  };
+};
+```
+
+### Por qué `fromResolvedMap` no niega lo desconocido
+
+Es el modo de fallar de un sistema de permisos resuelto en el servidor, y se diagnostica muy mal:
+una clave que no está en el mapa da `undefined`, y leída como `false` **esconde el control para
+todos —superadmin incluido— sin ningún 403 que lo explique**. No hay error; sólo algo que no está.
+
+Por eso una clave desconocida devuelve `undefined` («preguntale a otro») y avisa por `onUnknown`.
+Si querés que lo desconocido se niegue, `closed: true` lo hace, y queda escrito que fue una decisión
+y no un descuido.
+
+### Se pueden mezclar
+
+`decide` que devuelve `true`/`false` zanja el permiso. `undefined` sigue por el camino normal
+(exacto, después comodines). Así un mapa resuelto puede convivir con evaluación local para lo que
+el backend no conoce.
+
+### Dos espacios de nombres (puerta de módulo vs control fino)
+
+Si tu backend distingue «puerta del módulo» (lo que habilita entrar a la ruta y ver el ítem del
+menú) de «capacidad fina» (lo que habilita un botón), son dos preguntas distintas sobre el mismo
+string. La librería no las separa: resolvelo en el adaptador con un prefijo, que mantiene un solo
+`can` y un solo vocabulario.
+
+```tsx
+decide: (perm) => {
+  const [mapa, clave] = perm.startsWith("ruta:") ? [caps.rutas, perm.slice(5)] : [caps.permisos, perm];
+  return fromResolvedMap(mapa, { onUnknown })(clave);
+};
+
+// <RequirePermission do="ruta:personas">   la puerta
+// <Can do="personas:legajos:editar">       el control fino
+```
+
 ## ¿Traigo todo o solo una parte? Las dos, en dos niveles
 
 1. **Tree-shaking (automático):** importás por nombre desde `@kapiuara/access` y el bundler
