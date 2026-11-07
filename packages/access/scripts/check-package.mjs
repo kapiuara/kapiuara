@@ -7,7 +7,7 @@
 // Corre sobre el TARBALL y no sobre el directorio: `files` decide qué viaja, y un archivo que
 // existe en `dist` pero no entra al tarball es invisible si se mira la carpeta.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { exit, stderr, stdout } from "node:process";
@@ -24,6 +24,16 @@ const REGLAS_IGNORADAS = ["cjs-resolves-to-esm"];
 
 if (!existsSync(join(PKG, "dist"))) {
   stderr.write("No hay dist/: corré `pnpm build` antes que esto.\n");
+  exit(1);
+}
+
+// El LICENSE viaja en el tarball y es el único archivo que afirma derechos: si nombra otro
+// paquete, el consumidor recibe un documento legal equivocado. Pasó: este archivo nació copiado
+// del de `@kapiuara/ui` y decía cubrir `@kapiuara/ui`, publicado dentro de `@kapiuara/access`.
+const { name } = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8"));
+const licencia = readFileSync(join(PKG, "LICENSE"), "utf8");
+if (!licencia.includes(name)) {
+  stderr.write(`El LICENSE no nombra a ${name}: nombra otro paquete, o ninguno.\n`);
   exit(1);
 }
 
