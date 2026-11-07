@@ -45,6 +45,7 @@ if (!existsSync(join(PKG, "dist"))) {
 }
 
 const tmp = mkdtempSync(join(tmpdir(), "kapi-pkg-"));
+let fallo = false;
 const corre = (cmd, args) =>
   execFileSync(cmd, args, { cwd: PKG, encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
@@ -73,7 +74,13 @@ try {
   stderr.write(error?.stdout ?? "");
   stderr.write(error?.stderr ?? "");
   stderr.write(`\nEl paquete no pasó la verificación: ${error?.message ?? error}\n`);
-  exit(1);
+  fallo = true;
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
+
+// El `exit` va DESPUÉS del `finally`, no adentro del `catch`: `process.exit()` termina el proceso
+// de inmediato, sin desenrollar la pila, así que un `finally` que lo siga NO corre. Con el `exit`
+// adentro, el temporal quedaba sin borrar exactamente cuando el script falla, que es cuando más
+// se lo corre. Verificado a mano, no leído.
+if (fallo) exit(1);
