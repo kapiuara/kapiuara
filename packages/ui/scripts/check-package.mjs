@@ -14,7 +14,7 @@
 // verdad, y un archivo que existe en `dist` pero no entra al tarball es invisible desde acá si se
 // mira la carpeta.
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -75,6 +75,24 @@ if (pasados.some((p) => !p.ok)) {
     "\nAlgo pasó su techo de bytes. Si el crecimiento es a propósito, subí el techo en " +
       "`scripts/check-package.mjs` con la medición nueva y el motivo.\n"
   );
+  exit(1);
+}
+
+// Archivos vacíos versionados: basura de un redirect mal escrito que nadie ve en un diff —un
+// `a.out` de 0 bytes se coló así, y `files: ["dist"]` lo deja fuera del tarball, así que ningún
+// otro gate lo iba a notar. Se mira el árbol del paquete, no el tarball, justamente por eso.
+const vacios = execFileSync("git", ["ls-files", "-z", "--", "."], { cwd: PKG, encoding: "utf8" })
+  .split("\0")
+  .filter(Boolean)
+  .filter((f) => {
+    try {
+      return statSync(join(PKG, f)).size === 0;
+    } catch {
+      return false;
+    }
+  });
+if (vacios.length) {
+  stderr.write(`Archivos vacíos versionados: ${vacios.join(", ")}\n`);
   exit(1);
 }
 
