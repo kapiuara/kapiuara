@@ -19,7 +19,7 @@ export type {
   KapiChatMessage,
   KapiChatStatus
 } from "./chatLogic";
-export type { KapiChatDividerProps, KapiChatDividerTone } from "./KapiChatDivider";
+export type { KapiChatDividerProps, KapiChatDividerVariant, KapiChatDividerTone } from "./KapiChatDivider";
 export type { KapiChatConversation, KapiChatListLabels, KapiChatListProps } from "./KapiChatList";
 export type { KapiChatThreadLabels, KapiChatThreadProps } from "./KapiChatThread";
 export type { KapiComposerLabels, KapiComposerProps } from "./KapiComposer";
