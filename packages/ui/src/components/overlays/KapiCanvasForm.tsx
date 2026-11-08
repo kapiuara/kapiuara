@@ -14,7 +14,10 @@ export type KapiCanvasFormLabels = { submit: string; cancel: string };
 export const DEFAULT_CANVAS_FORM_LABELS: KapiCanvasFormLabels = { submit: "Guardar", cancel: "Cancelar" };
 
 export type KapiCanvasFormProps = Omit<KapiOffcanvasProps, "footer" | "children" | "onClose"> & {
-  /** Pedido de cierre (X, fondo, Escape, Cancelar). Se ignora mientras se está guardando. */
+  /**
+   * Pedido de cierre, con la razón: `close-button` la X, `backdrop` el fondo, `escape` la tecla y
+   * `cancel` el botón Cancelar del pie. Se ignora mientras se está guardando.
+   */
   onClose: (reason: KapiCloseReason) => void;
   /** Los campos del formulario. */
   children?: ReactNode;
@@ -91,13 +94,17 @@ export const KapiCanvasForm = ({
     [onSubmit, onError]
   );
 
-  const requestClose = () => {
-    if (!busyRef.current) onClose("escape");
+  // La razón viene de abajo (la X y el fondo del KapiOffcanvas, Escape) o del botón Cancelar de este
+  // pie. Reenviarla es el punto del contrato: `cancel` y `close-button` son descartes deliberados y
+  // `escape` puede ser un dedo perdido, y este es justo el overlay donde esa diferencia decide si se
+  // pregunta «¿descartás los cambios?».
+  const requestClose = (reason: KapiCloseReason) => {
+    if (!busyRef.current) onClose(reason);
   };
 
   const footer = (
     <>
-      <KapiButton onClick={requestClose} disabled={submitting}>
+      <KapiButton onClick={() => requestClose("cancel")} disabled={submitting}>
         {cancelLabel ?? tx.cancel}
       </KapiButton>
       <KapiButton tone="primary" type="submit" form={id} loading={submitting} disabled={submitDisabled}>

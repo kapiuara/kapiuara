@@ -123,6 +123,29 @@ describe("KapiCanvasForm (DOM)", () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("cada camino de cierre reporta su razón, no un Escape genérico", async () => {
+    // El `requestClose` interno recibía la razón de abajo y la tiraba, así que la X, el fondo y el
+    // botón Cancelar llegaban como `escape`. Justo acá importa: es el overlay del formulario sucio,
+    // donde `cancel`/`close-button` (deliberado) decide si se pregunta y `escape` puede ser un
+    // accidente. Los tres caminos se miran por separado porque el bug los colapsaba a uno.
+    const onClose = vi.fn();
+    const { user } = renderKapi(
+      <KapiCanvasForm open title="Nuevo" onClose={onClose} onSubmit={() => {}}>
+        <input aria-label="Nombre" />
+      </KapiCanvasForm>
+    );
+
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onClose).toHaveBeenLastCalledWith("cancel");
+
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).toHaveBeenLastCalledWith("close-button");
+
+    screen.getByRole("textbox", { name: "Nombre" }).focus();
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenLastCalledWith("escape");
+  });
+
   it("abierto no tiene violaciones de axe", async () => {
     const { container } = renderKapi(
       <KapiCanvasForm open title="Nuevo alumno" onClose={() => {}} onSubmit={() => {}}>
