@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.15.3
 
 ### Agregado: `clamp` en una columna de `KapiTable`
 
