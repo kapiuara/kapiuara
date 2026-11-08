@@ -102,7 +102,10 @@ export const KapiTour = ({
     }
     const ss = filterAvailableSteps(stepsRef.current, (sel) => query(sel) !== null);
     if (!ss.length) {
-      close("escape");
+      // No lo cerró el usuario: ninguno de los pasos encontró su elemento. Decirle `escape` al
+      // consumidor sería inventar una tecla que nadie apretó, y es justo la razón que él usa para
+      // decidir si un cierre fue accidental.
+      close("unavailable");
       return;
     }
     setActive(ss);

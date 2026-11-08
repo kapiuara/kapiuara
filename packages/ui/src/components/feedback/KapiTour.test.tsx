@@ -115,6 +115,29 @@ describe("KapiTour (DOM)", () => {
     expect(screen.getByRole("button", { name: "Iniciar tour" })).toHaveFocus();
   });
 
+  it("sin pasos alcanzables se cierra solo y lo dice: `unavailable`, no `escape`", async () => {
+    // Nadie apretó nada: ninguno de los pasos encontró su elemento, así que el tour avisa y se baja.
+    // Reportarlo como `escape` le mentía al consumidor justo en la razón que él usa para decidir si
+    // un cierre fue accidental (y tiene que avisar: si no, el padre lo deja `open` con nada dibujado).
+    const onClose = vi.fn();
+    const Huerfano = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <KapiTour
+          steps={[{ element: "#no-existe", title: "Nada", description: "Este paso no tiene elemento" }]}
+          open={open}
+          onClose={(reason) => {
+            onClose(reason);
+            setOpen(false);
+          }}
+        />
+      );
+    };
+    renderKapi(<Huerfano />);
+    await waitFor(() => expect(onClose).toHaveBeenCalledWith("unavailable"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { user } = renderKapi(<Owner />);
     await user.click(screen.getByRole("button", { name: "Iniciar tour" }));

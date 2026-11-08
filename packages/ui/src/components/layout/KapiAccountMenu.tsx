@@ -184,7 +184,7 @@ export function KapiAccountMenu({
 
   // Al abrir recuerda quién tenía el foco (o usa `triggerRef`): Escape o elegir lo devuelven ahí.
   const { restore: returnFocus } = useFocusReturn(open, { container: menuRef, target: triggerRef });
-  const closeAndReturn = (reason: KapiCloseReason = "escape") => {
+  const closeAndReturn = (reason: KapiCloseReason) => {
     onClose(reason);
     returnFocus();
   };
@@ -209,7 +209,7 @@ export function KapiAccountMenu({
   // Cada acción cierra el menú (y devuelve el foco al disparador) además de ejecutar su callback.
   const act = (fn?: () => void) => () => {
     fn?.();
-    closeAndReturn();
+    closeAndReturn("item-selected");
   };
 
   const onMenuKeyDown = (e: ReactKeyboardEvent<HTMLDivElement>) => {
@@ -232,7 +232,7 @@ export function KapiAccountMenu({
       // Tab: el ítem enfocado se desmonta al cerrar, así que el foco pasa antes al disparador y el Tab
       // nativo (sin preventDefault) sigue desde ahí en vez de caer en body.
       returnFocus();
-      onClose("escape");
+      onClose("outside");
     } else {
       onLayerKeyDown(e);
     }
@@ -247,7 +247,7 @@ export function KapiAccountMenu({
 
   const onCustomActivate = (item: MenuActionItem, event: MouseEvent<HTMLElement>) => {
     item.onClick?.(event);
-    if (!item.keepOpen) closeAndReturn();
+    if (!item.keepOpen) closeAndReturn("item-selected");
   };
 
   // Índice de recorrido (`data-menu-index`) en orden visual, para `focusedMenuIndex`.
@@ -340,7 +340,9 @@ export function KapiAccountMenu({
                 index={itemIndex++}
                 newTabLabel={link.newTab}
                 onActivate={onCustomActivate}
-                onClose={(returnFocus) => (returnFocus ? closeAndReturn("escape") : onClose("escape"))}
+                // El `onClose` de la fila es el Tab que se va del menú, no una tecla de descarte:
+                // el foco salió del menú, igual que un clic afuera.
+                onClose={(returnFocus) => (returnFocus ? closeAndReturn("outside") : onClose("outside"))}
               />
             );
           })}

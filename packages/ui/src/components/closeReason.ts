@@ -26,7 +26,12 @@ export type KapiCloseReason =
   /** Un botón explícito de cancelar o descartar. */
   | "cancel"
   /** Se eligió un ítem y el overlay se cierra como consecuencia (menú, paleta). */
-  | "item-selected";
+  | "item-selected"
+  /**
+   * El overlay se cerró solo porque no tenía nada que mostrar; no hubo acción del usuario (p. ej.
+   * un `KapiTour` cuyos pasos apuntan a elementos que no existen en la página).
+   */
+  | "unavailable";
 
 /*
  * `escape` y `outside` son los dos de `KapiDismissReason` (`hooks/useDismiss.ts`), que ya los
@@ -39,5 +44,10 @@ export type KapiCloseReason =
  *
  * Para decidir, lo útil suele ser agrupar: `close-button` y `cancel` son deliberados; `escape`,
  * `outside` y `backdrop` pueden ser accidentales; `item-selected` no es un descarte, es el final
- * normal del flujo.
+ * normal del flujo; `unavailable` no es del usuario, es el overlay avisando que no corría.
+ *
+ * `unavailable` existe porque la alternativa era peor. Un overlay que se cierra solo igual tiene que
+ * avisar —si no, el padre lo deja `open` para siempre con nada dibujado— y reportarlo como `escape`
+ * le miente al consumidor: diría que el usuario apretó una tecla que nadie apretó, justo en la
+ * agrupación donde eso decide si se pregunta algo.
  */

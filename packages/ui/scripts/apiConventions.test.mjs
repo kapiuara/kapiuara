@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createProgramFromConfig, extractPropsDoc } from "./propsDoc.mjs";
@@ -74,6 +75,35 @@ const APERTURA_EXENTA = new Map([
     "KapiRailAccount",
     "no es un overlay: es el botón que lo dispara. Su `open` sólo alimenta `aria-expanded`; el " +
       "menú lo pone la app (normalmente `KapiAccountMenu`, que sí tiene `open`/`onClose`)."
+  ]
+]);
+
+/** Las razones de cierre (`src/components/closeReason.ts`). */
+const RAZONES = new Set([
+  "escape",
+  "outside",
+  "backdrop",
+  "close-button",
+  "cancel",
+  "item-selected",
+  "unavailable"
+]);
+
+/**
+ * Overlays que emiten UNA sola razón a propósito, con el motivo. Son los que tienen un único
+ * camino de cierre de verdad; el resto tiene que emitir más de una o reenviar la que recibe.
+ */
+const RAZON_UNICA_EXENTA = new Map([
+  [
+    "KapiAlert",
+    "tiene un solo camino de cierre: la X que dibuja cuando le pasás `onClose`. No tiene fondo, no " +
+      "escucha Escape y no es descartable de otra forma, así que `close-button` es la única razón " +
+      "posible."
+  ],
+  [
+    "KapiWizard",
+    "no es un overlay: es un flujo inline. Su `onClose` es opcional y lo llama sólo el «Cancelar» " +
+      "del primer paso, que es un abandono deliberado."
   ]
 ]);
 
@@ -176,6 +206,52 @@ export const violaVocabularioDeSize = (component) =>
     );
 
 /** Componente sintético para las pruebas negativas: sólo lo que las reglas miran. */
+/**
+ * Un overlay cuyo `onClose` promete una razón y cuyo cuerpo la colapsa a una sola constante.
+ *
+ * Por qué hace falta mirar el CUERPO. La regla de más abajo verifica la FIRMA, y eso no alcanza:
+ * `KapiCanvasForm` declaraba `(reason: KapiCloseReason) => void`, pasaba el `onClose` del
+ * consumidor a su `KapiOffcanvas` —que ya calculaba bien la razón— y el envoltorio del medio la
+ * recibía y la tiraba, clavando `onClose("escape")`. El tipo decía la verdad y el cuerpo mentía, así
+ * que el gate pasaba en verde mientras la X, el fondo y el botón Cancelar llegaban todos como un
+ * Escape accidental, que es justo la distinción que la razón existe para dar.
+ *
+ * Qué mira. Un componente cumple si emite más de una razón literal (tiene varios caminos y los
+ * distingue) o si reenvía la que recibe (`onClose(reason)`, o le pasa su propio `onClose` a un
+ * hijo). Si emite exactamente una y nunca reenvía, o tiene un solo camino de cierre de verdad
+ * —y entonces va en `RAZON_UNICA_EXENTA` con el motivo— o está colapsando los demás.
+ *
+ * Lo que NO caza, dicho de frente: un componente que emite tres razones puede igual poner la
+ * equivocada en un camino. Eso lo cubre un test por componente, no un escáner. Esta regla cierra
+ * el caso concreto que ya pasó, que es el de colapsar todo a una.
+ */
+export const colapsaLaRazon = (component, leer = (f) => readFileSync(join(SRC, f), "utf8")) => {
+  const onClose = vivas(component).find((p) => p.name === "onClose");
+  if (!onClose || !/KapiCloseReason/.test(onClose.type ?? "")) return null;
+  if (RAZON_UNICA_EXENTA.has(component.name)) return null;
+
+  const src = leer(component.file);
+  const literales = new Set(
+    [...src.matchAll(/["']([a-z-]+)["']/g)].map((m) => m[1]).filter((v) => RAZONES.has(v))
+  );
+  if (literales.size > 1) return null;
+
+  // El reenvío se ata a la misma línea a propósito: con `\s*` el `{\n  onClose,` del propio
+  // destructuring contaba como reenvío y la regla no cazaba nada.
+  const reenvia =
+    /\bonClose\s*\??\.?\(\s*[A-Za-z_$][\w$]*\s*\)/.test(src) ||
+    /[=:?][ \t]*onClose[ \t]*[;,):]/.test(src) ||
+    /onClose=\{[ \t]*onClose[ \t]*\}/.test(src);
+  if (reenvia) return null;
+
+  const emite = literales.size === 1 ? `sólo \`${[...literales][0]}\`` : "ninguna razón";
+  return (
+    `${component.name}.onClose promete una razón y emite ${emite} (${component.file}). ` +
+    `Reenviá la que recibís (\`onClose(reason)\`) o emitila por camino; si de verdad tiene un ` +
+    `solo camino de cierre, va en RAZON_UNICA_EXENTA con el motivo.`
+  );
+};
+
 const falso = (props, { name = "KapiFalso", sources = [] } = {}) => ({
   name,
   file: "falso.tsx",
@@ -243,12 +319,17 @@ describe("convenciones de API", () => {
     expect(malas).toEqual([]);
   });
 
+  it("`onClose` no colapsa la razón a una constante", () => {
+    expect(components.map((c) => colapsaLaRazon(c)).filter(Boolean)).toEqual([]);
+  });
+
   it("cada excepción nombra el componente que la pide", () => {
     // Una excepción que sobrevive al componente que la justificaba es ruido que nadie borra.
     const nombres = new Set(components.map((c) => c.name));
     const huerfanas = [
       ...[...TONO_EXENTO.keys()].map((k) => k.split(".")[0]),
-      ...APERTURA_EXENTA.keys()
+      ...APERTURA_EXENTA.keys(),
+      ...RAZON_UNICA_EXENTA.keys()
     ].filter((n) => !nombres.has(n));
     expect(huerfanas).toEqual([]);
   });
