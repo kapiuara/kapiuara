@@ -1,5 +1,27 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Corregido: un overlay que se desmontaba enseguida dejaba la pantalla EN BLANCO
+
+`showModal()` sobre un `<dialog>` que ya no está en el documento tira `InvalidStateError`, y el
+efecto de montaje de `useNativeDialog` lo llamaba sin mirar la conexión. No es teórico: lo encontró
+un consumidor con dos pantallas de carga seguidas —una esperando la sesión y otra los permisos—,
+cada una con su propia raíz. El efecto del segundo diálogo corría cuando su nodo ya había salido del
+documento, la excepción subía, y lo que quedaba era una pantalla en blanco sin nada que explicara
+por qué.
+
+El `setTimeout` de `onClose` ya tenía este guard. Faltaba en el camino que corre siempre.
+
+**Por qué no lo cazaba ningún test:** el doble de `<dialog>` de jsdom era más permisivo que el
+navegador — su `showModal()` marcaba `open` y seguía como si nada. Ahora tira igual que el
+navegador, así que un `showModal()` sobre un nodo desconectado se ve en `pnpm check` y no en la
+pantalla de alguien.
+
+El caso exacto no se reproduce en jsdom: depende del momento de la fase de commit del navegador. Por
+eso el test que lo fija llama a `openModal` directamente, y está verificado por mutación — sin el
+guard, se pone en rojo.
+
 ## 0.15.0
 
 ### Agregado: qué `data-*` son ganchos de estilo y cuáles son internos

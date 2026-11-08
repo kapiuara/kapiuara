@@ -42,8 +42,31 @@ const bodyScrollLockOf = (doc: Document) => {
   return lock;
 };
 
-const openModal = (el: HTMLDialogElement) => {
+/**
+ * Abre el diálogo como modal. Exportada para testearla sola: el camino que importa no se puede
+ * reproducir montando componentes (ver el comentario de abajo).
+ */
+export const openModal = (el: HTMLDialogElement) => {
   if (el.open) return;
+  /*
+   * Un diálogo desconectado no se abre, y no es una tolerancia: `showModal()` sobre un nodo que no
+   * está en el documento TIRA `InvalidStateError`, y no hay nada que mostrar igual.
+   *
+   * Pasaba de verdad, y el síntoma era una pantalla EN BLANCO. El efecto de montaje llamaba acá sin
+   * mirar la conexión, y en el navegador hay un momento en que el nodo ya no está: dos pantallas de
+   * carga seguidas, cada una con su propia raíz —una esperando la sesión y otra los permisos—, y el
+   * efecto del segundo diálogo corre cuando su nodo salió del documento. El `setTimeout` de
+   * `onClose` ya tenía este guard; faltaba acá, que es el camino que corre siempre.
+   *
+   * Ojo con el orden: el chequeo va DESPUÉS del early return de `el.open` y ANTES de abrir, así un
+   * nodo desconectado nunca queda marcado como abierto. Si quedara, el cleanup intentaría cerrarlo
+   * y el `openModal` siguiente saldría por el early return sin abrir nada — el diálogo se perdería
+   * sin ningún error que lo explique, que es peor que la excepción.
+   *
+   * No se reproduce en jsdom: depende del momento de la fase de commit del navegador. Por eso el
+   * test que lo fija llama a esta función directamente (`useNativeDialog.test.ts`).
+   */
+  if (!el.isConnected) return;
   if (typeof el.showModal === "function") el.showModal();
   else el.setAttribute("open", ""); // entornos sin <dialog> (jsdom)
 };
