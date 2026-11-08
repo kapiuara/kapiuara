@@ -24,7 +24,7 @@ Branch `feat/cerrar-huecos-api` (kapiuara), sobre una cadena de PRs ya mergeados
 - [x] T9 (S1) Los tres avisos no bloqueantes: `KapiAccountMenu`, `KapiTour`, y una regla de gate que mira el cuerpo. inline. Commit 0b8d9f7.
 - [x] T10 (S1 S2) El gate exige que `className` y `style` ESTÉN, no sólo que vayan juntos. inline. Commit 78c7794.
 - [x] T11 (S1) Los avisos de la segunda revisión: `KapiContextMenu` reportaba un Tab como `escape`, y 7 de los 12 overlays no tenían ninguna aserción de razón. inline.
-- [ ] T12 (S6) Release 0.15.0: versión, CHANGELOG, tag y verificación en el registro.
+- [x] T12 (S6) Release 0.15.0: versión, CHANGELOG, tag y verificación en el registro. inline.
 
 ## Log
 

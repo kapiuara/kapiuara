@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.15.0
 
 ### Agregado: qué `data-*` son ganchos de estilo y cuáles son internos
 
