@@ -45,22 +45,13 @@
   }
 
   /* Filtros */
+  /* Sólo el ancho: la caja, el input plano, el placeholder y la lupa los pone `KapiSearchChip`.
+     Redeclarar el input acá además le GANARÍA: `.kapi .scr__search input` es (0,2,1) contra el
+     (0,2,0) de `.kapi .kapi-searchchip__input`, así que un `width: 100%` de acá pisaría el
+     `flex: 1 1 120px` del componente. */
   .scr__search {
     width: 280px;
     max-width: 100%;
-  }
-  .scr__search input {
-    border: none;
-    background: transparent;
-    outline: none;
-    width: 100%;
-    font-family: var(--kapi-font);
-    font-weight: 600;
-    font-size: var(--kapi-fs-sm);
-    color: var(--kapi-ink);
-  }
-  .scr__search input::placeholder {
-    color: var(--kapi-muted-2);
   }
   .scr__select {
     width: 190px;

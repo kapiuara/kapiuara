@@ -159,6 +159,115 @@ que además sirve de destino de salto.
 El contraste de los tokens de texto se verifica en `visual/a11y.spec.ts` (axe en Chromium real); los
 tests DOM no pueden hacerlo porque jsdom no resuelve colores computados.
 
+## Cómo se arma una pantalla
+
+El inventario de abajo dice QUÉ hay. Esta sección dice cómo se componen, que es lo que no se deduce
+de una lista de nombres: un consumidor que mira 126 componentes sueltos vuelve a derivar el chasis a
+mano, y pierde la tarde en el `min-height: 0` que nadie recuerda.
+
+**La referencia viva es `demo/views/screens/`.** Ahí hay trece pantallas armadas —listado, detalle,
+chat, portal, trámites, compendio— con su `screens.css`. No es un ejemplo de juguete: es el mismo
+juego de pantallas del que se portan los chasis. Cuando algo de acá quede viejo, esas pantallas son
+la verdad.
+
+### Una pantalla de listado
+
+Nada de esto lo pone la app: todo lo de abajo está en la librería.
+
+```tsx
+<KapiShell rail={<KapiRail … />} panel={<KapiContextSlot …>…</KapiContextSlot>}>
+  <KapiStack fill gap="var(--kapi-space-7)">
+    <KapiPageHeader title="Personas" breadcrumbs={[{ label: "Gestión" }]} actions={<KapiButton …/>} />
+
+    <div className="kapi-filters">
+      <KapiSearchChip placeholder="Buscar por nombre o apellido…" onChange={…} />
+      <KapiSelect variant="chip" label="Sede" icon={<MapPin size={15} />} … />
+    </div>
+
+    <KapiTable card fill columns={…} rows={…} pagination={{ … }} />
+  </KapiStack>
+</KapiShell>
+```
+
+| Pieza             | Qué resuelve                                                                                                                                                                   |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `KapiPageHeader`  | Migas como navegación de verdad, título y acciones; bajo 560px las acciones bajan solas. **No la escribas a mano**: una cabecera propia es un `<h1>` y texto pegado con puntos |
+| `KapiStack fill`  | La pantalla ocupa el alto y deja crecer a UN hijo (`flex: 1; min-height: 0`)                                                                                                   |
+| `KapiTable card`  | Envuelve tabla **y** paginación en una tarjeta. Sin esto el total y el paginador flotan sobre el fondo                                                                         |
+| `KapiTable fill`  | El área de filas se estira y scrollea adentro, así el pie queda SIEMPRE a la vista                                                                                             |
+| `kapi-filters`    | La fila de filtros: alinea y baja de línea lo que no entra                                                                                                                     |
+| `KapiSearchChip`  | El campo de búsqueda de esa fila. **No lo armes a mano**: trae botón de limpiar, foco en la caja y el nombre accesible derivado del placeholder                                |
+| `kapi-filterchip` | La caja cruda que comparten `KapiSearchChip` y `KapiSelect variant="chip"`. Se usa directo sólo para un filtro que no sea ninguno de los dos                                   |
+| `KapiEmpty`       | Lo que va en `emptyMessage` cuando no hay filas: ícono, título, descripción y acción, centrados. La tabla le da el alto; un string queda solo arriba de todo                   |
+
+**Antes que nada, el host no puede tener márgenes.** `KapiShell` monta una raíz `.kapi` de
+`100dvh`, así que el `margin: 8px` que el navegador le pone al `<body>` por defecto la empuja 16px
+fuera de la ventana: el documento entero scrollea y se ve un reborde alrededor de la app. Medido en
+Chromium a 1440×900: `documentElement.scrollHeight` 916 contra 900 de `clientHeight`, exactamente
+los dos márgenes. Es desconcertante porque adentro no desborda nada, así que la barra de scroll no
+corresponde a ningún contenido. La librería no pisa los estilos del host a propósito (ver «Sin
+`@layer`»), así que esto lo pone la app, una vez:
+
+```css
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+}
+```
+
+**`fill` es un contrato de a dos.** El padre tiene que tener alto y el hijo que crece tiene que
+pedirlo: `KapiStack fill` + `KapiTable fill`. Con uno solo no pasa nada, y el síntoma es mudo — la
+tabla mide lo que miden sus filas y el pie se va de la pantalla.
+
+**Ojo con `collapseOnScroll`, que viene en `true`.** Colapsa la cabecera a una barra compacta cuando
+scrollea su `scrollRoot`, que por defecto es el viewport. En una pantalla `fill` como ésta el
+viewport NO scrollea —scrollea la tabla, adentro—, así que no se dispara nunca. Y si tu pantalla
+apila contenido y scrollea de verdad, quien scrollea suele ser el contenedor del shell y no el
+viewport, así que hay que pasarle `scrollRoot` (y `sticky`, o colapsa mientras se va de la vista).
+Dejarlo en su default es decirle al próximo que algo pasa cuando no pasa: en un listado conviene
+`collapseOnScroll={false}` explícito.
+
+**La lista vacía es parte de la pantalla, no un caso borde.** `emptyMessage` acepta `ReactNode`, así
+que ahí va un `KapiEmpty` y no un string: un texto corto en medio de 600px de blanco se lee como un
+error, no como un resultado. Y conviene que diga QUÉ hacer —con filtros puestos, lo accionable es
+sacarlos— porque «no hay nada» y «no hay nada con esto puesto» son dos cosas distintas.
+
+**La búsqueda sobre una lista grande necesita dos valores, no uno.** El campo muestra lo tecleado y
+la consulta usa lo comprometido tras una pausa. Con un solo valor, cada tecla es un pedido: medido
+en una app real, diez teclas eran diez pedidos sobre una tabla de 35.244 registros. Y ojo, demorar
+sólo la dirección no alcanza: si la consulta se arma con el valor tecleado, los diez pedidos siguen
+saliendo igual.
+
+### Dónde va cada cosa
+
+Tres niveles, y el reparto importa más de lo que parece:
+
+- **El riel** agrupa y ordena las ÁREAS (`KapiRail`). Es lo más estable de la app.
+- **El panel** lleva lo de ADENTRO del área: a qué pantalla ir, a quién abrir. Se compone con
+  `KapiPanelList` + `KapiPanelItem`, con `KapiPanelSearch` arriba y `KapiPanelHint` al pie; o de
+  una sola vez con `KapiContextSections`, que toma las secciones como datos.
+- **Los filtros** van en una FILA SOBRE LA TABLA, nunca en el panel.
+
+Un filtro en el panel se disfraza de navegación: parece algo que elegís ANTES de mirar, cuando es
+algo que ajustás MIENTRAS mirás. Y uno solo allá deja a los otros huérfanos del otro lado de la
+pantalla, lejos de los datos que achican.
+
+**Los dos buscadores no son el mismo y no se parecen a propósito.** El del panel
+(`KapiPanelSearch`) es NAVEGACIÓN: busca a alguien para ABRIRLO, con su propia consulta corta, y no
+arrastra los filtros de la lista. El de la fila (`KapiSearchChip`) ACHICA lo que ya estás mirando y
+se combina con los otros filtros. Confundirlos es el error que hace que buscar en el panel cambie
+la tabla, o que el buscador de la tabla parezca un ir-a.
+
+### Lo que la pantalla pone de su lado
+
+El ORDEN vertical —migas, avisos, perspectivas, filtros, contenido— **no está en la librería a
+propósito**: es una decisión de producto, y congelarlo acá lo volvería un cambio que rompe para
+todos. Lo que sí conviene es que cada app lo escriba UNA vez en un chasis propio y lo reusen sus
+pantallas; si cada una elige su orden, dos listados que se abren uno después del otro se leen
+distinto. `demo/views/screens/` muestra uno armado.
+
 ## Inventario de componentes
 
 Todos los componentes que exporta el paquete, por área. Las props de cada uno están en la vista
@@ -190,7 +299,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiNumberStepper`** — (sin descripción)
 - **`KapiRadio`** — Radio (`.kapi-check`).
 - **`KapiRating`** — Star rating.
-- **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiDropdown`.
+- **`KapiSearchChip`** — Campo de búsqueda de una fila de filtros, con la MISMA caja que el chip de `KapiSelect variant="chip"`.
 - **`KapiSegmented`** — Segmentado: elección única (patrón WAI-ARIA radio group: `radiogroup`/`radio`, roving tabindex, flechas con vuelta, Home/End; l…
 - **`KapiSelect`** — Select: búsqueda, grupos, modo múltiple con chips, teclado y typeahead de WAI-ARIA.
 - **`KapiSlider`** — Range slider of the design system.
@@ -267,6 +376,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiPanelItem`** — Ítem de navegación del panel contextual.
 - **`KapiPanelLabel`** — Etiqueta de sección dentro del panel (mayúsculas chicas).
 - **`KapiPanelList`** — Lista vertical de ítems del panel.
+- **`KapiPanelSearch`** — Buscador del panel contextual, con la misma caja que el de `KapiContextSections`. Su nombre accesible sale del `placeholder`.
 - **`KapiRail`** — Rail de navegación (Nav A): ícono + nombre debajo.
 - **`KapiRailAccount`** — Disparador de la cuenta en el `footer` de `KapiRail`: avatar con iniciales + «Cuenta», con el estilo de los ítems del rail.
 - **`KapiRoot`** — Raíz mínima para embeber componentes en una página que ya existe (una isla en un sitio hecho con otra cosa, un formulario dentr…
@@ -2019,7 +2129,7 @@ setRadii({ control: "999px" }); // campos, botones e insignias en pastilla; las 
   `--kapi-radius-surface` (modal, toast, caja de carga). Las filas en modo card de `KapiTable` vienen de
   arrastre, porque su `--card-radius` deriva de `--kapi-radius-xl`.
 - `squircle` (px o porcentaje, se emite tal cual) es la esquina de los controles cuadrados de lado fijo
-  (avatar de `KapiPersonHeader`, botón flotante y sus acciones): `50%` los vuelve círculos.
+  (el botón flotante y sus acciones): `50%` los vuelve círculos.
 
 Son **tres tiers y no uno** a propósito: `--kapi-radius-xl` y `--kapi-radius` los usan contenedores, así que con
 una sola perilla unos controles en pastilla volverían redondas las tarjetas y las tablas, y las casillas serían

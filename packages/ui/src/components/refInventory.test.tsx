@@ -92,6 +92,7 @@ const {
   KapiPanelItem,
   KapiPanelLabel,
   KapiPanelList,
+  KapiPanelSearch,
   KapiPhotoView,
   KapiPopover,
   KapiProgress,
@@ -675,6 +676,7 @@ const entries: Record<string, Entry> = {
     ),
     tag: "DIV"
   },
+  KapiPanelSearch: { render: (r) => <KapiPanelSearch {...P} ref={r} placeholder="Buscar…" />, tag: "INPUT" },
   KapiCard: { render: (r) => <KapiCard {...P} ref={r} />, tag: "DIV" },
   KapiCardBody: { render: (r) => <KapiCardBody {...P} ref={r} />, tag: "DIV" },
   KapiCardFooter: { render: (r) => <KapiCardFooter {...P} ref={r} />, tag: "DIV" },

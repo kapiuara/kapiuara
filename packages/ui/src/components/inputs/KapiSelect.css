@@ -59,11 +59,40 @@
      chip de KapiDatePicker y con KapiSearchChip), así una fila de filtros se ve pareja. Acá va sólo
      lo que esa clase no da; cada regla lleva las dos clases para ganarle a la base sin depender del
      orden de las hojas. */
+  /*
+   * El ícono del chip en el primario lo pone el DESIGN SYSTEM, no cada pantalla.
+   *
+   * Es la misma decisión —y el mismo token— que `.kapi-searchchip__icon`, y el motivo es que los
+   * dos chips viven en la MISMA fila de filtros: una lupa primaria al lado de un pin gris es algo
+   * que nadie eligió, sólo que uno de los dos consumidores se olvidó de pasar el color. En el demo
+   * eran 4 de sus chips con ícono los que no lo pasaban.
+   *
+   * `lucide-react` pinta con `currentColor`, así que alcanza con el color del envoltorio; un
+   * consumidor que pase `color=` sigue ganando, porque eso escribe `stroke` en el propio svg.
+   */
+  .kapisel__icon {
+    display: inline-flex;
+    flex: none;
+    color: var(--kapi-primary);
+  }
+
   .kapisel--chip.kapi-filterchip {
     position: relative;
     box-sizing: border-box;
     display: inline-flex;
-    max-width: 100%;
+    /*
+     * El chip tiene un techo propio, no sólo el de su contenedor.
+     *
+     * `max-width: 100%` solo no alcanza: en una fila de filtros el 100% es la fila entera, así que
+     * un valor largo se la come. MEDIDO con una carrera real de 206 caracteres: el chip quedaba en
+     * **1038px** —toda la fila— y la fila crecía a 107px de alto porque los demás filtros bajaban
+     * de línea. La elipsis ya estaba puesta en `.kapisel__single` desde siempre; nunca se activaba
+     * porque nada le ponía un límite al chip.
+     *
+     * Acá SÍ va elipsis y no salto de línea, al revés que en el menú: el chip es un control
+     * compacto de una línea, y el texto entero está a un clic de distancia.
+     */
+    max-width: min(100%, var(--kapi-select-chip-max, 20rem));
     font-family: var(--kapi-font);
     cursor: pointer;
     transition:
@@ -267,6 +296,25 @@
   .kapisel__menu--hug {
     min-width: max-content;
     max-width: calc(100vw - 16px);
+  }
+  /*
+   * El techo del menú «hug» va en la OPCIÓN, no en el menú, y el orden de CSS obliga a que sea así.
+   *
+   * `min-width` le gana a `max-width` (el valor usado es `max(min-width, min(max-width, width))`),
+   * así que un `max-width` acá arriba no hace NADA mientras esté el `min-width: max-content`.
+   * Medido: con una etiqueta de 206 caracteres el menú quedaba en 1379px sobre un viewport de 1440
+   * y su borde derecho caía en x=2161 —721px fuera de la pantalla, inalcanzables—, y agregarle un
+   * `max-width` al menú lo dejaba exactamente igual.
+   *
+   * Acotando la opción, el `max-content` del menú pasa a estar acotado también: 430px, adentro de
+   * la pantalla, y la etiqueta larga envuelve en tres líneas.
+   *
+   * ENVUELVE, no recorta, al revés que el chip. Las etiquetas largas de este dominio se distinguen
+   * por el FINAL —el año del plan, la orientación—, así que una elipsis sobre un prefijo compartido
+   * deja dos opciones idénticas en pantalla y el control deja de poder usarse.
+   */
+  .kapisel__menu--hug .kapisel__opt {
+    max-width: var(--kapi-select-option-max, 26rem);
   }
   .kapisel__menu--top {
     animation-name: kapisel-in-top;

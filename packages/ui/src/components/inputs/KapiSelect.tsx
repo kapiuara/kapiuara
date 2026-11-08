@@ -776,7 +776,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       style={style}
       onMouseDown={handleWrapMouseDown}
     >
-      {chip && icon}
+      {chip && icon ? <span className="kapisel__icon">{icon}</span> : null}
       {chip && chipLabel && (
         <span className="kapisel__chiplabel" aria-hidden="true">
           {chipLabel}:
