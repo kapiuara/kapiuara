@@ -2,38 +2,6 @@
 
 ## No publicado
 
-### Corregido: tres overlays reportaban una razón de cierre que no era la que había pasado
-
-`KapiCanvasForm` recibía la razón de abajo y la **descartaba**: su envoltorio interno clavaba
-`onClose("escape")`, así que la X, el fondo y su propio botón Cancelar llegaban todos como un Escape
-accidental. Es justo el overlay donde la diferencia decide algo: es el formulario sucio, el caso que
-motiva la feature. El `KapiOffcanvas` que envuelve ya calculaba bien la razón y se perdía un nivel
-arriba.
-
-En `KapiAccountMenu`, **toda acción cerraba con `escape`** (era el default de un helper interno):
-elegir «Mi perfil» llegaba igual que un Escape, cuando `item-selected` ya existía en el vocabulario y
-es lo que usa `KapiContextMenu`. Ahora elegir un ítem —propio o de `items`— dice `item-selected`, y el
-Tab que se va del menú dice `outside` en vez de inventar una tecla.
-
-`KapiTour` se cierra solo cuando ninguno de sus pasos encuentra su elemento. Reportaba `escape`; ahora
-dice `unavailable` (abajo).
-
-El gate de convenciones no cazaba ninguno de los tres porque mira la **firma**, no el cuerpo: el tipo
-decía `(reason: KapiCloseReason) => void` y el cuerpo mentía. Se le sumó una regla que mira el cuerpo
-—un overlay tiene que emitir más de una razón o reenviar la que recibe— y cada camino de cierre quedó
-con su test, verificado por mutación. La regla no es completa y lo dice de frente: un componente que
-emite tres razones puede igual poner la equivocada en un camino, y para eso el escáner no alcanza.
-
-### Agregado: `unavailable`, la séptima razón de cierre
-
-Un overlay que se cierra solo igual tiene que avisar —si no, el padre lo deja `open` para siempre con
-nada dibujado— y reportarlo como `escape` le miente al consumidor: diría que el usuario apretó una
-tecla que nadie apretó, justo en la agrupación donde eso decide si se pregunta algo. `unavailable` es
-el cierre programático: el overlay no tenía nada que mostrar.
-
-Hoy la usa `KapiTour` con pasos que apuntan a elementos que no están en la página. Es aditiva: un
-`switch` sin `default` sobre `KapiCloseReason` es lo único que la nota.
-
 ### Agregado: qué `data-*` son ganchos de estilo y cuáles son internos
 
 Los componentes emiten unos 20 atributos `data-*`, pero la mayoría los usa el propio JS para
@@ -78,6 +46,28 @@ deliberado, no ante un Escape accidental.
 Lo pasan **los 12 overlays** que tienen `onClose`: Modal, SplitModal, Offcanvas, Confirm,
 CommandPalette, CanvasForm, ContextMenu, Popover, AccountMenu, Tour, Wizard y Alert.
 
+#### Cómo se verificó, y qué encontró
+
+La feature entra entera y correcta, pero no nació así: cuatro overlays reportaban una razón que no
+era la que había pasado, y los cuatro pasaban los gates.
+
+- `KapiCanvasForm` recibía la razón de su `KapiOffcanvas` y la **descartaba**, clavando `escape`. La
+  X, el fondo y su propio botón Cancelar llegaban todos como un Escape accidental — en el único
+  overlay donde eso decide algo, porque es el formulario sucio.
+- En `KapiAccountMenu` **toda acción** cerraba con `escape` (era el default de un helper interno):
+  elegir «Mi perfil» llegaba igual que un dedo perdido.
+- `KapiContextMenu` reportaba un **Tab** como `escape`.
+- `KapiTour` reportaba `escape` cuando se cerraba **solo** por no encontrar sus pasos. De ahí salió
+  `unavailable`.
+
+Por qué los gates no los veían: la regla mira la **firma**, y el tipo decía la verdad mientras el
+cuerpo mentía. Y **7 de los 12 overlays no tenían ninguna aserción sobre la razón**. Las dos cosas
+están cerradas: una regla que mira el cuerpo (un overlay emite más de una razón o reenvía la que
+recibe) y un test por camino en los doce, cada uno verificado cambiándole la razón y viendo el test
+en rojo.
+
+#### Las razones
+
 Las razones son `escape`, `outside`, `backdrop`, `close-button`, `cancel`, `item-selected` y
 `unavailable` (el overlay se cerró solo porque no tenía nada que mostrar: un `KapiTour` cuyos
 pasos apuntan a elementos que no están en la página).
@@ -93,6 +83,16 @@ fija.
 Donde sí cambia el tipo es al revés: si extraés el handler y lo re-tipás
 (`const cerrar: () => void = props.onClose`), eso ya no compila, porque ahora recibe un parámetro.
 Es raro, pero no es "no rompe nada" y conviene decirlo.
+
+#### `unavailable`, la séptima
+
+Un overlay que se cierra solo igual tiene que avisar —si no, el padre lo deja `open` para siempre con
+nada dibujado— y reportarlo como `escape` le miente al consumidor: diría que el usuario apretó una
+tecla que nadie apretó, justo en la agrupación donde eso decide si se pregunta algo. `unavailable` es
+el cierre programático: el overlay no tenía nada que mostrar.
+
+Hoy la usa `KapiTour` con pasos que apuntan a elementos que no están en la página. Es aditiva: un
+`switch` sin `default` sobre `KapiCloseReason` es lo único que la nota.
 
 ### Agregado: techo de bytes sobre lo que de verdad viaja
 

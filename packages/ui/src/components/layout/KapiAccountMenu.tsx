@@ -256,6 +256,12 @@ export function KapiAccountMenu({
 
   return (
     <>
+      {/*
+        Se llama `__backdrop` pero NO es una cortina: no tiene color (`inset: 0` y nada más), existe
+        para atrapar el clic. El usuario ve la página detrás y le apunta a eso, así que la razón es
+        `outside` y no `backdrop`, que el vocabulario reserva para el fondo OSCURECIDO de un diálogo.
+        No lo "corrijas" mirando el nombre de la clase.
+      */}
       <div
         className="kapi-acct__backdrop"
         data-closing={closing || undefined}

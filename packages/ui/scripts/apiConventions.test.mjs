@@ -219,7 +219,6 @@ export const violaVocabularioDeSize = (component) =>
         `vocabulario es ${[...TAMANOS].join(" · ")}; un subconjunto está bien, un nombre nuevo no.`
     );
 
-/** Componente sintético para las pruebas negativas: sólo lo que las reglas miran. */
 /**
  * Un componente que no deja personalizar su caja: le falta `className`, `style`, o los dos.
  *
@@ -260,9 +259,12 @@ export const noDejaPersonalizarLaCaja = (component) => {
  * hijo). Si emite exactamente una y nunca reenvía, o tiene un solo camino de cierre de verdad
  * —y entonces va en `RAZON_UNICA_EXENTA` con el motivo— o está colapsando los demás.
  *
- * Lo que NO caza, dicho de frente: un componente que emite tres razones puede igual poner la
- * equivocada en un camino. Eso lo cubre un test por componente, no un escáner. Esta regla cierra
- * el caso concreto que ya pasó, que es el de colapsar todo a una.
+ * Lo que NO caza, dicho de frente. Un componente que emite tres razones puede igual poner la
+ * equivocada en un camino: eso lo cubre un test por camino, no un escáner, y por eso los doce
+ * overlays tienen el suyo. Y el conteo de literales es textual —cuenta cualquier string del archivo
+ * que sea una razón, aunque esté en un comentario o en un tipo—, así que puede contar de más y dejar
+ * pasar un colapso. Erra del lado de no molestar: esta regla cierra el caso concreto que ya pasó,
+ * que es el de colapsar todo a una.
  */
 export const colapsaLaRazon = (component, leer = (f) => readFileSync(join(SRC, f), "utf8")) => {
   const onClose = vivas(component).find((p) => p.name === "onClose");
@@ -291,6 +293,7 @@ export const colapsaLaRazon = (component, leer = (f) => readFileSync(join(SRC, f
   );
 };
 
+/** Componente sintético para las pruebas negativas: sólo lo que las reglas miran. */
 const falso = (props, { name = "KapiFalso", sources = [] } = {}) => ({
   name,
   file: "falso.tsx",
