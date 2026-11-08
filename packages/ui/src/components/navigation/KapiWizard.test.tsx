@@ -72,6 +72,15 @@ describe("KapiWizard (DOM)", () => {
     expect(stepButton("Confirmar")).toHaveAttribute("aria-current", "step");
   });
 
+  it("el «Cancelar» del primer paso reporta `cancel`", async () => {
+    // El wizard no es un overlay: es un flujo inline, y su único camino de cierre es abandonarlo a
+    // propósito. Nada verificaba la razón que llegaba.
+    const onClose = vi.fn();
+    const { user } = renderKapi(<KapiWizard steps={makeSteps()} onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onClose).toHaveBeenLastCalledWith("cancel");
+  });
+
   it("no tiene violaciones de axe (horizontal y vertical)", async () => {
     const { container, rerender } = renderKapi(<KapiWizard steps={makeSteps()} defaultStep={1} />);
     expect(await axe(container)).toHaveNoViolations();

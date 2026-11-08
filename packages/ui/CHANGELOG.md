@@ -63,9 +63,9 @@ estaba borra la excepción cuando el componente desaparece.
 línea. Eran los únicos dos así en 126, y el consumidor descubría el hueco recién cuando lo
 necesitaba. Ahora aceptan los dos.
 
-El gate de convenciones suma la regla: quien acepta uno acepta el otro. Los que heredan atributos
-nativos ya traen ambos; los que no dibujan ninguna caja (providers, portales, un Fragment) no
-pueden aceptar ninguno, y por eso no entran.
+El gate de convenciones suma la regla. Nació como "quien acepta uno acepta el otro" y en esta misma
+versión se endureció (ver arriba): ahora exige que las dos ESTÉN, porque comparar una contra la otra
+dejaba pasar "ninguna de las dos".
 
 ### Agregado: `onClose` dice por qué se cerró
 

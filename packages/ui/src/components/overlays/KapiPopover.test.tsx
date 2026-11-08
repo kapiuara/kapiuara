@@ -3,10 +3,11 @@ import { useRef, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiPopover, type KapiPopoverProps } from "./KapiPopover";
 
 type HarnessProps = Partial<Omit<KapiPopoverProps, "open" | "anchorRef" | "children">> & {
-  onCloseSpy?: () => void;
+  onCloseSpy?: (reason: KapiCloseReason) => void;
 };
 
 const Harness = ({ onCloseSpy, ...props }: HarnessProps) => {
@@ -23,8 +24,8 @@ const Harness = ({ onCloseSpy, ...props }: HarnessProps) => {
         {...props}
         open={open}
         anchorRef={anchorRef}
-        onClose={() => {
-          onCloseSpy?.();
+        onClose={(reason) => {
+          onCloseSpy?.(reason);
           setOpen(false);
         }}
       >
@@ -94,6 +95,22 @@ describe("KapiPopover (DOM)", () => {
     const { user } = renderKapi(<Harness role="region" />);
     await user.click(screen.getByRole("button", { name: "Filtros" }));
     expect(screen.getByRole("region", { name: "Panel de filtros" })).toBeInTheDocument();
+  });
+
+  it("cada camino de cierre reporta su razón", async () => {
+    // Siete de los doce overlays no tenían NINGUNA aserción sobre la razón: el tipo la prometía y
+    // nada verificaba cuál llegaba. Así pasaron en verde tres que reportaban la equivocada.
+    // El popover no tiene fondo propio: afuera es `outside`, no `backdrop`.
+    const onClose = vi.fn();
+    const { user } = renderKapi(<Harness onCloseSpy={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenLastCalledWith("escape");
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    await user.click(screen.getByRole("button", { name: "Afuera" }));
+    expect(onClose).toHaveBeenLastCalledWith("outside");
   });
 
   it("abierto no tiene violaciones de axe", async () => {

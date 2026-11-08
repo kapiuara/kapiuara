@@ -73,6 +73,20 @@ describe("KapiIconButton: render (composición por slot)", () => {
     expect(alClick).toHaveBeenCalledTimes(1);
   });
 
+  it("el fallback apagado no ejecuta el handler del consumidor", async () => {
+    // El `onClick` que frena el click viaja en las props FIJAS, que pisan las propias, así que el
+    // handler del consumidor se descarta entero. El test de arriba prueba el fallback encendido;
+    // apagado es la otra mitad, y es la que importa: si las fijas no pisaran, el click pasaría.
+    const alClick = vi.fn();
+    const { user } = renderKapi(
+      <KapiIconButton render={"no soy un elemento" as never} disabled onClick={alClick} aria-label="Más" />
+    );
+    const b = screen.getByRole("button", { name: "Más" });
+    expect(b).toHaveAttribute("aria-disabled", "true");
+    await user.click(b);
+    expect(alClick).not.toHaveBeenCalled();
+  });
+
   it("sin `render` sigue siendo el `<button>` de siempre", () => {
     renderKapi(<KapiIconButton disabled aria-label="Acciones" />);
     const b = screen.getByRole("button", { name: "Acciones" });
