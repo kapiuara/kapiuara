@@ -87,8 +87,7 @@ Lo que el componente necesita para funcionar (rol, estado ARIA) se aplica al fin
 pisar: sin eso, un `render` descuidado convierte un control accesible en algo mudo y nada avisa.
 
 El mecanismo vive en `components/renderSlot.ts` (`mergeSlotProps`, `renderSlot`, tipo público
-`KapiRender`) para que otros componentes lo adopten igual. Esta versión lo conecta sólo a
-`KapiButton`.
+`KapiRender`). Lo usan `KapiButton` y `KapiIconButton`.
 
 ### Agregado: inventario de componentes en el README, con su gate
 
