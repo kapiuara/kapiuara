@@ -2083,7 +2083,7 @@ setRadii({ control: "999px" }); // campos, botones e insignias en pastilla; las 
   `--kapi-radius-surface` (modal, toast, caja de carga). Las filas en modo card de `KapiTable` vienen de
   arrastre, porque su `--card-radius` deriva de `--kapi-radius-xl`.
 - `squircle` (px o porcentaje, se emite tal cual) es la esquina de los controles cuadrados de lado fijo
-  (avatar de `KapiPersonHeader`, botón flotante y sus acciones): `50%` los vuelve círculos.
+  (el botón flotante y sus acciones): `50%` los vuelve círculos.
 
 Son **tres tiers y no uno** a propósito: `--kapi-radius-xl` y `--kapi-radius` los usan contenedores, así que con
 una sola perilla unos controles en pastilla volverían redondas las tarjetas y las tablas, y las casillas serían

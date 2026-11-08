@@ -26,6 +26,21 @@ Lo que NO entra a la librería, a propósito: el orden vertical de una pantalla 
 perspectivas, filtros, contenido). Es una decisión de producto, y congelarlo acá lo volvería un
 cambio que rompe para todos. La guía dice que cada app lo escriba una vez en un chasis propio.
 
+### Arreglado: el README nombraba un componente que no existe
+
+Escribir una guía nueva trajo la pregunta de quién la mantiene honesta. `readmeCoverage.test.mjs`
+ya exigía que **todo componente público esté en el README**; nadie miraba la dirección contraria, y
+esa es la que se pudre sola: un nombre que el README sigue escribiendo después de que se borró o se
+renombró no le falta a nadie, miente, y el lector no tiene cómo saberlo.
+
+Medido antes de escribir el gate: de los 145 nombres `Kapi*` del README, uno —`KapiPersonHeader`—
+no existía más que en una entrada vieja del CHANGELOG. Sobrevivió a su propio borrado describiendo
+el tier `squircle` de los radios, que hoy son el botón flotante y sus acciones y nada más.
+
+El gate nuevo compara los `Kapi*` del README contra lo que `src/index.ts` exporta de verdad, tipos
+incluidos, y lleva un piso de nombres encontrados: sin ese piso, un regex roto deja la lista vacía y
+el gate pasa en verde sin haber mirado nada.
+
 ## 0.15.1
 
 ### Corregido: un overlay que se desmontaba enseguida dejaba la pantalla EN BLANCO
