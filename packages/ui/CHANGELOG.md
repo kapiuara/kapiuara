@@ -47,6 +47,16 @@ interno y puede cambiar sin aviso.
 No se listan los 20 a propósito: un contrato que congela cada atributo del DOM congela también la
 implementación. La tabla crece cuando algo lo amerita.
 
+### Agregado: el gate exige que `className` y `style` ESTÉN, no sólo que vayan juntos
+
+La regla anterior comparaba una prop contra la otra, así que "ninguna de las dos" las hacía iguales
+y pasaba en verde: un componente nuevo que se olvidara el passthrough entero no lo cazaba nada.
+
+Ahora todo componente que dibuja una caja tiene que aceptar las dos. Los que heredan atributos
+nativos ya las traen; los siete que no dibujan ninguna caja —providers, portales, el que devuelve un
+Fragment, el que emite un `<script>`— están nombrados con su motivo, y la regla de huérfanas que ya
+estaba borra la excepción cuando el componente desaparece.
+
 ### Corregido: dos componentes aceptaban `className` pero no `style`
 
 `KapiNavBadge` y `KapiTabPanel` dibujan caja y dejaban poner una clase, pero no un estilo en
