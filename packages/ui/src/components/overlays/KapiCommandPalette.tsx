@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { createPortal } from "react-dom";
 import { Search } from "lucide-react";
 import {
@@ -42,7 +43,7 @@ export type KapiCommandPaletteProps = KapiRootProps<HTMLDialogElement> & {
   /** Controlado. */
   open: boolean;
   /** Pedido de cierre (Esc, click afuera, o después de elegir un comando). */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /** Secciones de comandos, en orden; la búsqueda filtra dentro de cada una. */
   groups: readonly KapiCommandGroup[];
   /** Gana sobre `labels.placeholder` ("Buscar o ir a…"). */
@@ -98,9 +99,9 @@ const PaletteDialog = ({
   const [query, setQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const { ref, dialogProps } = useNativeDialog({ onRequestClose: onClose });
+  const { ref, dialogProps } = useNativeDialog({ onRequestClose: () => onClose("escape") });
   const dialogRefs = useMergedRefs(ref, dialogRefProp);
-  const backdrop = useBackdropClose(onClose);
+  const backdrop = useBackdropClose(() => onClose("backdrop"));
 
   const visibleGroups = useMemo(() => {
     const withText = groups.map((g) => ({
@@ -123,7 +124,7 @@ const PaletteDialog = ({
   const choose = (command: KapiCommand) => {
     if (command.disabled) return;
     command.onSelect();
-    onClose();
+    onClose("item-selected");
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {

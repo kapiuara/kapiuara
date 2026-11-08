@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiConfirm, type KapiConfirmTone } from "./KapiConfirm";
 
 const Harness = ({
@@ -12,7 +13,7 @@ const Harness = ({
 }: {
   variant?: KapiConfirmTone;
   onConfirm?: () => void;
-  onClose?: () => void;
+  onClose?: (reason: KapiCloseReason) => void;
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -29,8 +30,8 @@ const Harness = ({
           onConfirm?.();
           setOpen(false);
         }}
-        onClose={() => {
-          onClose?.();
+        onClose={(reason) => {
+          onClose?.(reason);
           setOpen(false);
         }}
       />
@@ -134,6 +135,27 @@ describe("KapiConfirm (DOM)", () => {
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: "Cerrar" }));
     expect(onClose).not.toHaveBeenCalled();
+  });
+
+  it("cada camino de cierre reporta su razón", async () => {
+    // Siete de los doce overlays no tenían NINGUNA aserción sobre la razón: el tipo la prometía y
+    // nada verificaba cuál llegaba. Así pasaron en verde tres que reportaban la equivocada.
+    const onClose = vi.fn();
+    const { user } = renderKapi(<Harness onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
+    await user.click(screen.getByRole("button", { name: "Cancelar" }));
+    expect(onClose).toHaveBeenLastCalledWith("cancel");
+
+    await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenLastCalledWith("escape");
+
+    await user.click(screen.getByRole("button", { name: "Borrar alumno" }));
+    const dialog = document.querySelector("dialog")!;
+    dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onClose).toHaveBeenLastCalledWith("backdrop");
   });
 
   it("error se muestra en un role=alert dentro del diálogo, sin violaciones de axe", async () => {

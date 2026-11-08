@@ -8,6 +8,7 @@ import {
   type RefObject
 } from "react";
 import { resolveKapiRoot } from "../../hooks/kapiRoot";
+import type { KapiCloseReason } from "../closeReason";
 import { usePlacement } from "../../hooks/usePlacement";
 import { KapiOverlayPortal } from "./overlayPortal";
 import { useExitPresence } from "./useExitPresence";
@@ -22,7 +23,7 @@ export type KapiPopoverProps = {
   /** Elemento al que se ancla. */
   anchorRef: RefObject<HTMLElement | null>;
   /** Pedido de cierre: Escape o click afuera (si están habilitados). El padre pone `open={false}`. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /** Lado preferido; da vuelta solo si no entra. Default `"bottom"`. */
   side?: KapiPopoverSide | undefined;
   /** Default `"start"`. */
@@ -109,7 +110,8 @@ export function KapiPopover({
     escape: closeOnEscape,
     outside: closeOnOutside,
     onDismiss: (reason) => {
-      onClose?.();
+      // `useDismiss` ya sabía si fue Escape o un clic afuera; antes se perdía acá.
+      onClose?.(reason);
       if (reason === "escape" && restoreFocus) anchorRef.current?.focus();
     }
   });

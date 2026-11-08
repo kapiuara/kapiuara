@@ -1,4 +1,5 @@
 import { useRef, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { useControllableState } from "../../hooks/useControllableState";
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiButton } from "../inputs/KapiButton";
@@ -53,7 +54,7 @@ export type KapiWizardProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> &
    * Se dispara con «Cancelar» (el botón del primer paso): el consumidor cierra el flujo (p. ej. el modal
    * que lo contiene), igual que el `onClose` de los overlays.
    */
-  onClose?: (() => void) | undefined;
+  onClose?: ((reason: KapiCloseReason) => void) | undefined;
   /**
    * Nombre anterior de `onClose`; si llegan los dos, solo se llama a `onClose`.
    * @deprecated Usar `onClose` (la convención no usa `onCancel`).
@@ -158,7 +159,10 @@ export const KapiWizard = ({
 
   const nav = (
     <div className="kapi-wz__nav">
-      <KapiButton onClick={i === 0 ? (onClose ?? onCancel) : () => go(i - 1)} disabled={pending}>
+      <KapiButton
+        onClick={i === 0 ? () => (onClose ? onClose("cancel") : onCancel?.()) : () => go(i - 1)}
+        disabled={pending}
+      >
         {i === 0 ? (
           orLabel(cancelLabel, tx.cancel)
         ) : (

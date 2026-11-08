@@ -20,6 +20,13 @@ describe("KapiNavBadge (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("`style` llega al DOM (el hueco que el gate ahora impide)", () => {
+    // Aceptaba `className` y no `style`: uno de los dos únicos así en 126. El tipo ya lo acepta;
+    // esto fija que de verdad llegue al elemento, que es lo que el consumidor necesita.
+    const { container } = renderKapi(<KapiNavBadge value={3} style={{ marginLeft: "4px" }} />);
+    expect(container.querySelector(".kapi-navbadge")).toHaveStyle({ marginLeft: "4px" });
+  });
+
   it("corner es sólido; dot no tiene número; 0 no dibuja nada", () => {
     const { container, rerender } = renderKapi(<KapiNavBadge value={120} placement="corner" />);
     expect(container.querySelector(".kapi-navbadge")).toHaveClass(

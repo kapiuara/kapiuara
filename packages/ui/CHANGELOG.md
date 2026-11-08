@@ -2,6 +2,39 @@
 
 ## No publicado
 
+### Agregado: qué `data-*` son ganchos de estilo y cuáles son internos
+
+Los componentes emiten unos 20 atributos `data-*`, pero la mayoría los usa el propio JS para
+encontrarse a sí mismo (`data-col`, `data-vindex`, `data-cmd-id`). Sin saber cuál es cuál, estilar
+desde afuera es adivinar, y atarse al equivocado se rompe en cualquier versión.
+
+El README suma la tabla de los que **sí** son estables (`data-state`, `data-side`, `data-closing`,
+`data-variant`, `data-tone`, `data-motion`), con ejemplos, y dice explícitamente que el resto es
+interno y puede cambiar sin aviso.
+
+No se listan los 20 a propósito: un contrato que congela cada atributo del DOM congela también la
+implementación. La tabla crece cuando algo lo amerita.
+
+### Agregado: el gate exige que `className` y `style` ESTÉN, no sólo que vayan juntos
+
+La regla anterior comparaba una prop contra la otra, así que "ninguna de las dos" las hacía iguales
+y pasaba en verde: un componente nuevo que se olvidara el passthrough entero no lo cazaba nada.
+
+Ahora todo componente que dibuja una caja tiene que aceptar las dos. Los que heredan atributos
+nativos ya las traen; los siete que no dibujan ninguna caja —providers, portales, el que devuelve un
+Fragment, el que emite un `<script>`— están nombrados con su motivo, y la regla de huérfanas que ya
+estaba borra la excepción cuando el componente desaparece.
+
+### Corregido: dos componentes aceptaban `className` pero no `style`
+
+`KapiNavBadge` y `KapiTabPanel` dibujan caja y dejaban poner una clase, pero no un estilo en
+línea. Eran los únicos dos así en 126, y el consumidor descubría el hueco recién cuando lo
+necesitaba. Ahora aceptan los dos.
+
+El gate de convenciones suma la regla. Nació como "quien acepta uno acepta el otro" y en esta misma
+versión se endureció (ver arriba): ahora exige que las dos ESTÉN, porque comparar una contra la otra
+dejaba pasar "ninguna de las dos".
+
 ### Agregado: `onClose` dice por qué se cerró
 
 Todo overlay descartable es controlado (`open` + `onClose`), así que la app ya podía **vetar** un
@@ -10,8 +43,37 @@ distinguir "el usuario apretó la X" de "se le fue el dedo al fondo". El caso qu
 formulario sucio: preguntar "¿descartás los cambios?" sólo tiene sentido ante un descarte
 deliberado, no ante un Escape accidental.
 
-`KapiModal` y `KapiSplitModal` pasan ahora un `KapiCloseReason`: `escape`, `backdrop` o
-`close-button`. El tipo contempla además `cancel`, para los botones explícitos de cancelar.
+Lo pasan **los 12 overlays** que tienen `onClose`: Modal, SplitModal, Offcanvas, Confirm,
+CommandPalette, CanvasForm, ContextMenu, Popover, AccountMenu, Tour, Wizard y Alert.
+
+#### Cómo se verificó, y qué encontró
+
+La feature entra entera y correcta, pero no nació así: cuatro overlays reportaban una razón que no
+era la que había pasado, y los cuatro pasaban los gates.
+
+- `KapiCanvasForm` recibía la razón de su `KapiOffcanvas` y la **descartaba**, clavando `escape`. La
+  X, el fondo y su propio botón Cancelar llegaban todos como un Escape accidental — en el único
+  overlay donde eso decide algo, porque es el formulario sucio.
+- En `KapiAccountMenu` **toda acción** cerraba con `escape` (era el default de un helper interno):
+  elegir «Mi perfil» llegaba igual que un dedo perdido.
+- `KapiContextMenu` reportaba un **Tab** como `escape`.
+- `KapiTour` reportaba `escape` cuando se cerraba **solo** por no encontrar sus pasos. De ahí salió
+  `unavailable`.
+
+Por qué los gates no los veían: la regla mira la **firma**, y el tipo decía la verdad mientras el
+cuerpo mentía. Y **7 de los 12 overlays no tenían ninguna aserción sobre la razón**. Las dos cosas
+están cerradas: una regla que mira el cuerpo (un overlay emite más de una razón o reenvía la que
+recibe) y un test por camino en los doce, cada uno verificado cambiándole la razón y viendo el test
+en rojo.
+
+#### Las razones
+
+Las razones son `escape`, `outside`, `backdrop`, `close-button`, `cancel`, `item-selected` y
+`unavailable` (abajo).
+`escape` y `outside` son las que `useDismiss` ya distinguía puertas adentro: el motor de descarte
+sabía por qué cerraba y la razón se perdía en el camino. `outside` y `backdrop` no se unen a
+propósito: el fondo es la cortina de un diálogo —existe para ser clickeada— y `outside` es
+cualquier lugar fuera de un popover o un menú, que suele ser un clic dirigido a otra cosa.
 
 Es aditivo para quien pasa un handler: un `onClose` declarado como `() => void` sigue siendo
 válido, porque en TypeScript es asignable a `(reason: KapiCloseReason) => void`. Hay un test que lo
@@ -20,6 +82,16 @@ fija.
 Donde sí cambia el tipo es al revés: si extraés el handler y lo re-tipás
 (`const cerrar: () => void = props.onClose`), eso ya no compila, porque ahora recibe un parámetro.
 Es raro, pero no es "no rompe nada" y conviene decirlo.
+
+#### `unavailable`, la séptima
+
+Un overlay que se cierra solo igual tiene que avisar —si no, el padre lo deja `open` para siempre con
+nada dibujado— y reportarlo como `escape` le miente al consumidor: diría que el usuario apretó una
+tecla que nadie apretó, justo en la agrupación donde eso decide si se pregunta algo. `unavailable` es
+el cierre programático: el overlay no tenía nada que mostrar.
+
+Hoy la usa `KapiTour` con pasos que apuntan a elementos que no están en la página. Es aditiva: un
+`switch` sin `default` sobre `KapiCloseReason` es lo único que la nota.
 
 ### Agregado: techo de bytes sobre lo que de verdad viaja
 
@@ -71,8 +143,7 @@ Lo que el componente necesita para funcionar (rol, estado ARIA) se aplica al fin
 pisar: sin eso, un `render` descuidado convierte un control accesible en algo mudo y nada avisa.
 
 El mecanismo vive en `components/renderSlot.ts` (`mergeSlotProps`, `renderSlot`, tipo público
-`KapiRender`) para que otros componentes lo adopten igual. Esta versión lo conecta sólo a
-`KapiButton`.
+`KapiRender`). Lo usan `KapiButton` y `KapiIconButton`.
 
 ### Agregado: inventario de componentes en el README, con su gate
 
