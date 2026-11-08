@@ -199,7 +199,10 @@ const ContextMenuList = ({
         items={items}
         focusRequest={1}
         onKeyDown={onLayerKeyDown}
-        onClose={() => onClose("escape")}
+        // `MenuList` sólo pide cierre por Tab: el Escape lo toma `useDismiss` por `onKeyDown`
+        // (`returnFocus: true` en `menuKeyboardLogic`). El foco se fue del menú, así que es
+        // `outside`, igual que un clic afuera; decir `escape` sería inventar una tecla.
+        onClose={() => onClose("outside")}
         onActivate={(item, event) => {
           item.onClick?.(event);
           if (!item.keepOpen) onClose("item-selected");

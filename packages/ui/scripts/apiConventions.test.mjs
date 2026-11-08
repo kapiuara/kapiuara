@@ -423,6 +423,41 @@ describe("las reglas pueden fallar de verdad", () => {
     expect(violaContratoDeOnChange(conOnChange("(value: string) => void", []))).toBeNull();
   });
 
+  it("`onClose`: detecta el cuerpo que colapsa la razón, y respeta reenvíos y exenciones", () => {
+    const onClose = { name: "onClose", type: "(reason: KapiCloseReason) => void" };
+    const leer = (texto) => () => texto;
+
+    // una sola razón literal y sin reenviar: es el bug que ya pasó
+    expect(colapsaLaRazon(falso([onClose]), leer('onClose("escape");'))).toMatch(/emite sólo `escape`/);
+    // ninguna razón
+    expect(colapsaLaRazon(falso([onClose]), leer("onClose();"))).toMatch(/emite ninguna razón/);
+    // más de una: distingue sus caminos
+    expect(colapsaLaRazon(falso([onClose]), leer('onClose("escape"); onClose("backdrop");'))).toBeNull();
+    // reenvía la que recibe
+    expect(colapsaLaRazon(falso([onClose]), leer('x("escape"); onClose(reason);'))).toBeNull();
+    expect(colapsaLaRazon(falso([onClose]), leer("onClose?.(razonQueSea);"))).toBeNull();
+    // le pasa su propio onClose a un hijo, o lo aliasa
+    expect(colapsaLaRazon(falso([onClose]), leer("const pedir = loading ? noop : onClose;"))).toBeNull();
+    expect(colapsaLaRazon(falso([onClose]), leer("<Hijo onClose={onClose} />"))).toBeNull();
+    // El destructuring NO cuenta como reenvío. Son dos guardas: `{` no está en la clase del prefijo,
+    // y el espacio es de la misma línea. Con la forma original —`{` en la clase Y `\s*`, que cruza el
+    // salto— `{\n  onClose,` matcheaba, el detector decía que TODOS reenviaban y la regla no cazaba
+    // nada. Por eso el fixture pone `onClose` primero en el destructuring: con otra prop delante no
+    // reproduce el bug, y el test pasa en verde con la regla rota.
+    expect(
+      colapsaLaRazon(falso([onClose]), leer('const {\n  onClose,\n  open,\n} = props;\nonClose("escape");'))
+    ).toMatch(/emite sólo `escape`/);
+    // sin `onClose`, o con un `onClose` que no promete razón: no aplica
+    expect(colapsaLaRazon(falso([]), leer('onClose("escape");'))).toBeNull();
+    expect(
+      colapsaLaRazon(falso([{ name: "onClose", type: "() => void" }]), leer('onClose("escape");'))
+    ).toBeNull();
+    // exento por tener un solo camino de cierre de verdad
+    expect(
+      colapsaLaRazon(falso([onClose], { name: "KapiAlert" }), leer('onClose("close-button");'))
+    ).toBeNull();
+  });
+
   it("`className`/`style`: detecta que falte una, que falten las dos, y respeta passthrough y exenciones", () => {
     const clase = { name: "className", type: "string | undefined" };
     const estilo = { name: "style", type: "CSSProperties | undefined" };

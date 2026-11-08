@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiOffcanvas } from "./KapiOffcanvas";
 
 const Opener = ({
@@ -10,7 +11,7 @@ const Opener = ({
   onExited,
   closeButton
 }: {
-  onClose?: () => void;
+  onClose?: (reason: KapiCloseReason) => void;
   onExited?: () => void;
   closeButton?: boolean;
 }) => {
@@ -23,8 +24,8 @@ const Opener = ({
       <KapiOffcanvas
         open={open}
         title="Filtros avanzados"
-        onClose={() => {
-          onClose?.();
+        onClose={(reason) => {
+          onClose?.(reason);
           setOpen(false);
         }}
         onExited={onExited}
@@ -104,6 +105,27 @@ describe("KapiOffcanvas (DOM)", () => {
     expect(screen.queryByRole("button", { name: "Cerrar" })).not.toBeInTheDocument();
     await user.keyboard("{Escape}");
     expect(onClose).toHaveBeenCalledTimes(1);
+  });
+
+  it("cada camino de cierre reporta su razón", async () => {
+    // Siete de los doce overlays no tenían NINGUNA aserción sobre la razón: el tipo la prometía y
+    // nada verificaba cuál llegaba. Así pasaron en verde tres que reportaban la equivocada.
+    const onClose = vi.fn();
+    const { user } = renderKapi(<Opener onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    await user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onClose).toHaveBeenLastCalledWith("close-button");
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenLastCalledWith("escape");
+
+    await user.click(screen.getByRole("button", { name: "Filtros" }));
+    const dialog = document.querySelector("dialog")!;
+    dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onClose).toHaveBeenLastCalledWith("backdrop");
   });
 
   it("abierto no tiene violaciones de axe", async () => {

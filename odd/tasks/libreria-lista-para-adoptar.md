@@ -22,7 +22,9 @@ Branch `feat/cerrar-huecos-api` (kapiuara), sobre una cadena de PRs ya mergeados
 - [x] T7 (S1 S4) Los cuatro huecos que quedaban: razón en los 12 overlays, `style` donde faltaba, `render` en `KapiIconButton`, contrato `data-*`. inline. Commits 475dece, dbabcd0, 63fdce0.
 - [x] T8 (S1) Corrección de la revisión: `KapiCanvasForm` descartaba la razón. inline. Commit aff4423.
 - [x] T9 (S1) Los tres avisos no bloqueantes: `KapiAccountMenu`, `KapiTour`, y una regla de gate que mira el cuerpo. inline. Commit 0b8d9f7.
-- [ ] T10 (S6) Release 0.15.0: versión, CHANGELOG, tag y verificación en el registro.
+- [x] T10 (S1 S2) El gate exige que `className` y `style` ESTÉN, no sólo que vayan juntos. inline. Commit 78c7794.
+- [x] T11 (S1) Los avisos de la segunda revisión: `KapiContextMenu` reportaba un Tab como `escape`, y 7 de los 12 overlays no tenían ninguna aserción de razón. inline.
+- [ ] T12 (S6) Release 0.15.0: versión, CHANGELOG, tag y verificación en el registro.
 
 ## Log
 
@@ -35,4 +37,10 @@ Branch `feat/cerrar-huecos-api` (kapiuara), sobre una cadena de PRs ya mergeados
 - L7 (2026-11-07) Revisión del PR #174: un hallazgo CRÍTICO determinista. `KapiCanvasForm` recibía la razón y la tiraba. El gate no lo cazaba porque mira la FIRMA, no el cuerpo. Corregido en aff4423 y la revisión quedó aprobada con la autoridad quemada.
 - L8 (2026-11-07) Tres avisos no bloqueantes de esa misma revisión, todos de la misma clase (el tipo promete una razón, el cuerpo pone otra), cerrados en 0b8d9f7. Una auditoría propia de los 12 overlays había encontrado el de `KapiAccountMenu` por separado, antes de leer los avisos.
 - L9 (2026-11-07) Límite aceptado y escrito en el código: la regla nueva no caza un componente que emite varias razones y pone la equivocada en un camino. Eso lo cubre un test por camino, no un escáner. Medido: con el bug original puesto la regla sí lo caza; con `KapiAccountMenu` colapsado, no.
-- L10 (2026-11-07) `pnpm check` verde en 4259 tests. CI verde en #174 antes de los dos commits de corrección.
+- L10 (2026-11-07) `pnpm check` verde en 4259 tests. CI verde en #174 (run 42430882668, `78c7794`).
+- L11 (2026-11-07) Segunda revisión nativa sobre toda la rama (822 líneas, tier medium, lentes risk/readability/reliability): **aprobada sin bloqueos**, 15 avisos. Tres eran reales y se cerraron:
+  - `KapiContextMenu` reportaba un **Tab** como `escape`. Lo marcaron las tres lentes en la misma línea. `MenuList` sólo pide cierre por Tab (`returnFocus: false` en `menuKeyboardLogic`); el Escape lo toma `useDismiss` por otro camino. Ahora dice `outside`.
+  - **7 de los 12 overlays no tenían NINGUNA aserción sobre la razón** (medido: Offcanvas, Confirm, CommandPalette, ContextMenu, Popover, Wizard, Alert en 0). Por eso tres podían reportar la equivocada en verde. Los 12 tienen test por camino, y las 14 mutaciones nuevas las caza cada una su test.
+  - La regla nueva del gate no tenía test puro propio; ahora cubre reenvío, alias, paso a un hijo, y que el destructuring NO cuente como reenvío.
+- L12 (2026-11-07) Decisión de alcance: los avisos restantes son de estilo de comentario y no se tocaron. El de `KapiIconButton` (el fallback usa `aria-disabled` en vez del `disabled` nativo) se deja como está a propósito: `KapiButton` tiene la misma forma y su test la documenta; cambiar uno solo los haría divergir. Se cubrió el hueco real, que era que el camino apagado del fallback no tenía test.
+- L13 (2026-11-07) `CLAUDE.md` decía que `@kapiuara/access` seguía `private: true`, y está publicado (`0.1.0`) desde que se preparó el paquete. Corregido: los tres paquetes están publicados.

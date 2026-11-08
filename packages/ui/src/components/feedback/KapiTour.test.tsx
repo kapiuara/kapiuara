@@ -138,6 +138,44 @@ describe("KapiTour (DOM)", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("los otros tres caminos reportan su razón: X, Listo y Escape", async () => {
+    // `unavailable` ya tenía su test; los tres caminos del usuario no tenían ninguno.
+    const onReason = vi.fn();
+    const Espia = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <div id="paso-a">A</div>
+          <div id="paso-b">B</div>
+          <KapiTour
+            steps={STEPS}
+            open={open}
+            onClose={(reason) => {
+              onReason(reason);
+              setOpen(false);
+            }}
+          />
+        </>
+      );
+    };
+
+    const a = renderKapi(<Espia />);
+    await a.user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onReason).toHaveBeenLastCalledWith("close-button");
+    a.unmount();
+
+    const b = renderKapi(<Espia />);
+    await b.user.keyboard("{Escape}");
+    expect(onReason).toHaveBeenLastCalledWith("escape");
+    b.unmount();
+
+    // El último paso: terminar el tour no es un descarte, es el final normal del flujo.
+    const c = renderKapi(<Espia />);
+    await c.user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await c.user.click(screen.getByRole("button", { name: "Listo" }));
+    expect(onReason).toHaveBeenLastCalledWith("item-selected");
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { user } = renderKapi(<Owner />);
     await user.click(screen.getByRole("button", { name: "Iniciar tour" }));
