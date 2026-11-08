@@ -2,6 +2,19 @@
 
 ## No publicado
 
+### Agregado: qué `data-*` son ganchos de estilo y cuáles son internos
+
+Los componentes emiten unos 20 atributos `data-*`, pero la mayoría los usa el propio JS para
+encontrarse a sí mismo (`data-col`, `data-vindex`, `data-cmd-id`). Sin saber cuál es cuál, estilar
+desde afuera es adivinar, y atarse al equivocado se rompe en cualquier versión.
+
+El README suma la tabla de los que **sí** son estables (`data-state`, `data-side`, `data-closing`,
+`data-variant`, `data-tone`, `data-motion`), con ejemplos, y dice explícitamente que el resto es
+interno y puede cambiar sin aviso.
+
+No se listan los 20 a propósito: un contrato que congela cada atributo del DOM congela también la
+implementación. La tabla crece cuando algo lo amerita.
+
 ### Corregido: dos componentes aceptaban `className` pero no `style`
 
 `KapiNavBadge` y `KapiTabPanel` dibujan caja y dejaban poner una clase, pero no un estilo en
