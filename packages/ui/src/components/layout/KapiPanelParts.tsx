@@ -1,12 +1,17 @@
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
 import type { KapiTone } from "../tone";
-import type { ButtonHTMLAttributes, HTMLAttributes, ReactNode, Ref } from "react";
+import type { ButtonHTMLAttributes, HTMLAttributes, InputHTMLAttributes, ReactNode, Ref } from "react";
+import { searchChipName } from "../inputs/searchChipLogic";
+import { DEFAULT_SEARCH_CHIP_LABELS } from "../inputs/KapiSearchChip";
+import { useLabels } from "../locale/KapiLocaleProvider";
 import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
 import { useKapiPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
 import "./KapiPanelParts.css";
+// `kapi-ctxsearch--input` vive acá; la caja `kapi-ctxsearch` está en la base, que va siempre.
+import "../navigation/navigation.css";
 
 type DivProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz. */
@@ -27,6 +32,48 @@ export const KapiPanelDivider = ({ className, ...rest }: Omit<DivProps, "childre
 export const KapiPanelHint = ({ className, ...rest }: DivProps) => (
   <div {...rest} className={joinClasses("kapi-hint", className)} />
 );
+
+/** Atributos nativos (`name`, `disabled`, `data-*`…) van al `<input>`. */
+export type KapiPanelSearchProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
+  /** Ref al `<input>`. */
+  ref?: Ref<HTMLInputElement> | undefined;
+};
+
+/**
+ * Buscador del panel contextual, con la misma caja que el de `KapiContextSections`.
+ *
+ * POR QUÉ EXISTE. El panel tenía TODAS sus piezas como componente —`KapiPanelList`,
+ * `KapiPanelItem`, `KapiPanelDivider`, `KapiPanelLabel`, `KapiPanelHint`— menos el buscador: ése
+ * sólo salía de `KapiContextSections`, que toma los ítems como DATOS. Quien componía el panel a
+ * mano no tenía forma de llegar a él, así que escribía `className="kapi-ctxsearch
+ * kapi-ctxsearch--input"` a dedo. Pasó en una app real, y el síntoma de que faltaba una pieza es
+ * que el consumidor termina sabiendo el nombre de una clase interna.
+ *
+ * El nombre accesible se deriva del `placeholder` con la misma regla que `KapiSearchChip`
+ * (`searchChipName`), sin su elipsis: el marcado a mano escribía la frase dos veces y las dos se
+ * desincronizan en cuanto alguien edita una.
+ *
+ * Pasa el EVENTO en `onChange`, como el resto de los envoltorios de un control nativo
+ * (`KapiInput`, `KapiSearchChip`). `KapiContextSections` sigue recibiendo el texto en su prop
+ * `search.onChange`, que es API publicada y no cambia.
+ */
+export const KapiPanelSearch = ({
+  className,
+  placeholder,
+  "aria-label": ariaLabel,
+  ...rest
+}: KapiPanelSearchProps) => {
+  const tx = useLabels("searchChip", DEFAULT_SEARCH_CHIP_LABELS, undefined);
+  return (
+    <input
+      {...rest}
+      type="search"
+      className={joinClasses("kapi-ctxsearch kapi-ctxsearch--input", className)}
+      placeholder={placeholder}
+      aria-label={searchChipName({ ariaLabel, placeholder, fallback: tx.search })}
+    />
+  );
+};
 
 /** Lista vertical de ítems del panel. Atributos nativos al contenedor `.kapi-ctxlist`. */
 export const KapiPanelList = ({

@@ -8,6 +8,7 @@ import {
   KapiPanelHint,
   KapiPanelItem,
   KapiPanelList,
+  KapiPanelSearch,
   type KapiContextPanelSection
 } from "@kapiuara/ui";
 import { PERSONAS } from "./../mock/personas";
@@ -37,14 +38,7 @@ export const ListPanel = ({ ctx }: { ctx: ScreenCtx }) => {
 
   return (
     <KapiContextSlot title="Personas">
-      <input
-        type="search"
-        className="kapi-ctxsearch kapi-ctxsearch--input"
-        placeholder="Buscar persona…"
-        value={q}
-        aria-label="Buscar persona"
-        onChange={(e) => setQ(e.target.value)}
-      />
+      <KapiPanelSearch placeholder="Buscar persona…" value={q} onChange={(e) => setQ(e.target.value)} />
       <KapiPanelList>
         <KapiPanelItem active>Listado</KapiPanelItem>
         <KapiPanelItem

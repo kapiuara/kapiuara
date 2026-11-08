@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { screen } from "@testing-library/react";
 import { Filter } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
@@ -97,5 +99,107 @@ describe('KapiSelect variant="chip"', () => {
     expect(await axe(container)).toHaveNoViolations();
     await user.click(screen.getByRole("combobox", { name: "Estado" }));
     expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+/*
+ * El ícono del chip lo pinta el DESIGN SYSTEM, no cada pantalla.
+ *
+ * `KapiSearchChip` ya lo hace: su CSS dice que la lupa en primario «la pone el design system, no
+ * cada pantalla» porque `color="var(--kapi-primary)"` era un literal repetido a mano. El chip de
+ * `KapiSelect` quedó del otro lado, así que los dos chips de UNA MISMA fila de filtros se pintaban
+ * distinto salvo que el consumidor se acordara de pasar el color.
+ *
+ * Y no se acordaban: en el propio demo, 4 de los chips con ícono no lo pasaban.
+ */
+describe("ícono del chip", () => {
+  it("va envuelto para que el design system pueda pintarlo", () => {
+    const { container } = renderKapi(
+      <KapiSelect
+        variant="chip"
+        chipLabel="Sede"
+        icon={<Filter />}
+        options={[{ value: "a", label: "A" }]}
+        value="a"
+      />
+    );
+    const envoltorio = container.querySelector(".kapisel__icon");
+
+    expect(envoltorio).not.toBeNull();
+    expect(envoltorio?.querySelector("svg")).not.toBeNull();
+  });
+
+  it("sin ícono no deja el envoltorio vacío ocupando lugar", () => {
+    const { container } = renderKapi(
+      <KapiSelect variant="chip" chipLabel="Sede" options={[{ value: "a", label: "A" }]} value="a" />
+    );
+
+    expect(container.querySelector(".kapisel__icon")).toBeNull();
+  });
+
+  /*
+   * jsdom no resuelve `var()` ni aplica hojas, así que el color se verifica en la FUENTE. Lo que
+   * se pinta de verdad lo cubre `visual/a11y.spec.ts`, que corre en Chromium con los estilos
+   * puestos; acá lo que se fija es que nadie cambie el token por un color suelto.
+   */
+  it("el CSS lo pinta con el token primario, igual que la lupa de `KapiSearchChip`", () => {
+    const css = readFileSync(join(import.meta.dirname, "KapiSelect.css"), "utf8");
+    const regla = /\.kapisel__icon\s*\{[^}]*\}/.exec(css)?.[0] ?? "";
+
+    expect(regla, "falta la regla de `.kapisel__icon`").not.toBe("");
+    expect(regla).toContain("color: var(--kapi-primary)");
+  });
+});
+
+/*
+ * Etiquetas largas: el menú ENVUELVE y el chip RECORTA, y las dos mitades se fijan acá.
+ *
+ * MEDIDO con una carrera real de 206 caracteres, en Chromium a 1440px:
+ *  - el menú quedaba en 1379px y su borde derecho caía en x=2161, o sea 721px FUERA de la pantalla;
+ *  - el chip quedaba en 1038px —toda la fila de filtros— y la fila crecía a 107px de alto.
+ *
+ * Después: menú 430px con la etiqueta en tres líneas, chip 320px con elipsis.
+ *
+ * jsdom no hace layout ni resuelve `var()`, así que esto se verifica en la FUENTE; lo que se pinta
+ * de verdad lo cubre Chromium en `visual/`.
+ */
+describe("etiquetas largas", () => {
+  const css = readFileSync(join(import.meta.dirname, "KapiSelect.css"), "utf8");
+  /** El bloque de declaraciones del selector, buscado por texto para no pelear con el escapado. */
+  const regla = (selector: string) => {
+    const desde = css.indexOf(`${selector} {`);
+    if (desde === -1) return "";
+    return css.slice(desde, css.indexOf("}", desde) + 1);
+  };
+
+  /*
+   * El techo va en la OPCIÓN y NO en `.kapisel__menu--hug`, y no es una preferencia de estilo:
+   * `min-width` le gana a `max-width` (el valor usado es `max(min-width, min(max-width, width))`),
+   * así que un `max-width` al lado del `min-width: max-content` no hace NADA. Medido: con el tope
+   * puesto en el menú, seguía en 1379px, idéntico a no tener nada.
+   */
+  it("el techo del menú está en la opción, que es donde surte efecto", () => {
+    expect(regla(".kapisel__menu--hug .kapisel__opt")).toContain("max-width");
+
+    const menu = regla(".kapisel__menu--hug");
+    expect(menu).toContain("min-width: max-content");
+    // Lo único que puede llevar acá es el recorte al viewport; cualquier otro techo es inútil.
+    const techos = [...menu.matchAll(/max-width:\s*([^;]+);/g)].map((m) => m[1]?.trim());
+    expect(
+      techos,
+      "un `max-width` acá no hace nada mientras esté el `min-width: max-content`: va en la opción"
+    ).toEqual(["calc(100vw - 16px)"]);
+  });
+
+  it("la opción envuelve, no recorta: la diferencia suele estar al final de la etiqueta", () => {
+    expect(regla(".kapisel__menu--hug .kapisel__opt")).not.toContain("text-overflow");
+  });
+
+  /* `.kapisel__single` ya tenía la elipsis; lo que faltaba era el techo que la activa. */
+  it("el chip tiene techo propio, no sólo el de su contenedor", () => {
+    const chip = regla(".kapisel--chip.kapi-filterchip");
+
+    expect(chip).toContain("max-width: min(100%,");
+    expect(css).toContain("text-overflow: ellipsis");
   });
 });

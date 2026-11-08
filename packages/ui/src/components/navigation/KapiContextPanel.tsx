@@ -7,6 +7,7 @@ import {
   type PointerEvent as ReactPointerEvent,
   type ReactNode
 } from "react";
+import { KapiPanelSearch } from "../layout/KapiPanelParts";
 import { useControllableState } from "../../hooks/useControllableState";
 import { ChevronsLeft, ChevronsRight, ExternalLink } from "lucide-react";
 import {
@@ -256,12 +257,14 @@ export const KapiContextSections = <Id extends string = string>({
   return (
     <>
       {search && (
-        <input
-          type="search"
-          className="kapi-ctxsearch kapi-ctxsearch--input"
+        // El marcado lo pone `KapiPanelSearch`, que es la pieza publicada de la familia del panel:
+        // dos copias del mismo input terminarían distintas, que es exactamente el defecto que ese
+        // componente vino a cerrar. Esta prop sigue recibiendo el TEXTO porque es API publicada;
+        // el componente pasa el evento, como el resto de los envoltorios nativos.
+        <KapiPanelSearch
           placeholder={search.placeholder}
           value={search.value}
-          aria-label={search["aria-label"] ?? search.placeholder}
+          {...(search["aria-label"] === undefined ? {} : { "aria-label": search["aria-label"] })}
           onChange={(e) => search.onChange?.(e.target.value)}
         />
       )}

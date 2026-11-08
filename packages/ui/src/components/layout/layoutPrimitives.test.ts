@@ -80,3 +80,21 @@ describe("gridProps responsive (container queries)", () => {
     expect(gridProps({ cols: 3 }).style).toEqual({ gridTemplateColumns: "repeat(3, minmax(0, 1fr))" });
   });
 });
+
+describe("stackProps: fill", () => {
+  it("sin `fill` no agrega nada", () => {
+    expect(stackProps({}).className).toBe("kapi-stackx");
+  });
+
+  it("con `fill` agrega la clase que ocupa el alto disponible", () => {
+    expect(stackProps({ fill: true }).className).toBe("kapi-stackx kapi-stackx--fill");
+  });
+
+  it("`fill` convive con la clase del consumidor", () => {
+    expect(stackProps({ fill: true, className: "mia" }).className).toBe("kapi-stackx kapi-stackx--fill mia");
+  });
+
+  it("`fill: false` es lo mismo que no pasarlo", () => {
+    expect(stackProps({ fill: false }).className).toBe("kapi-stackx");
+  });
+});

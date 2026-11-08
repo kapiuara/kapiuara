@@ -25,9 +25,10 @@ export {
   KapiPanelHint,
   KapiPanelItem,
   KapiPanelLabel,
-  KapiPanelList
+  KapiPanelList,
+  KapiPanelSearch
 } from "./KapiPanelParts";
-export type { KapiPanelItemProps } from "./KapiPanelParts";
+export type { KapiPanelItemProps, KapiPanelSearchProps } from "./KapiPanelParts";
 export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
 export type { KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
 export {

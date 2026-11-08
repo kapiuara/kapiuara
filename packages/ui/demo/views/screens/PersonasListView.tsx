@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Eye, GraduationCap, MapPin, Plus, Search, Us
 import {
   KapiButton,
   KapiCluster,
+  KapiSearchChip,
   KapiSelect,
   KapiSegmented,
   KapiSkeleton,
@@ -229,22 +230,19 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
       </div>
 
       <div className="kapi-filters">
-        <label className="kapi-filterchip scr__search">
-          <Search size={15} strokeWidth={1.9} color="var(--kapi-muted-2)" />
-          <input
-            value={busqueda}
-            onChange={(e) => filtro(setBusqueda)(e.target.value)}
-            placeholder="Buscar por nombre o DNI…"
-            aria-label="Buscar por nombre o DNI"
-          />
-        </label>
+        <KapiSearchChip
+          className="scr__search"
+          value={busqueda}
+          onChange={(e) => filtro(setBusqueda)(e.target.value)}
+          placeholder="Buscar por nombre o DNI…"
+        />
         <KapiSelect
           variant="chip"
           value={sede}
           options={SEDES}
           onChange={(v) => v !== null && filtro(setSede)(v)}
           chipLabel="Sede"
-          icon={<MapPin size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
+          icon={<MapPin size={15} strokeWidth={1.9} />}
         />
         <KapiSelect
           variant="chip"
@@ -252,7 +250,7 @@ export const PersonasListView = ({ ctx }: { ctx: ScreenCtx }) => {
           options={ESPECIALIDADES}
           onChange={(v) => v !== null && filtro(setEspecialidad)(v)}
           chipLabel="Especialidad"
-          icon={<GraduationCap size={15} strokeWidth={1.9} color="var(--kapi-primary)" />}
+          icon={<GraduationCap size={15} strokeWidth={1.9} />}
         />
         <div className="scr__select">
           <KapiSelect

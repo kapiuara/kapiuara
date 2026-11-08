@@ -1,5 +1,174 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: una guía de cómo se arma una pantalla, y `fill` en `KapiStack`
+
+El README listaba 126 componentes por nombre y **no decía cómo se componen**. Eso no es un hueco
+cosmético: un consumidor que mira la lista vuelve a derivar el chasis de una pantalla a mano y
+pierde la tarde en el `min-height: 0` que nadie recuerda. Pasó de verdad, con el front nuevo:
+reinventó una cabecera que `KapiPageHeader` ya resolvía mejor —con migas, colapso al scrollear y
+acciones que bajan en pantallas angostas— y re-derivó el layout de alto completo que
+`demo/views/screens/` ya tenía resuelto.
+
+La sección nueva dice qué pieza resuelve qué, con el ejemplo armado, y apunta a `demo/views/screens/`
+como la referencia viva: diez pantallas con su CSS, que es de donde se portan los chasis.
+
+**`KapiStack` suma `fill`**, que es la mecánica que se copiaba a mano en cada consumidor: ocupa el
+alto que le deja su padre flex para que UN hijo crezca y scrollee adentro. Es `flex: 1` MÁS
+`min-height: 0`, y el segundo es el que se olvida: sin él la pila no puede encogerse y el scroll se
+va a la página entera, así que el pie con el total y el paginador se sale de la vista.
+
+`fill` es un contrato de a dos —`KapiStack fill` con `KapiTable fill`—, y con uno solo el síntoma es
+mudo: la tabla mide lo que miden sus filas y nada avisa.
+
+Lo que NO entra a la librería, a propósito: el orden vertical de una pantalla (migas, avisos,
+perspectivas, filtros, contenido). Es una decisión de producto, y congelarlo acá lo volvería un
+cambio que rompe para todos. La guía dice que cada app lo escriba una vez en un chasis propio.
+
+### Arreglado: el estado vacío de `KapiTable` no tenía alto, así que no se podía centrar
+
+Sin filas, la tabla dibuja una fila de estado y nada más. Medido con la tabla en `fill` y sin
+resultados: el área de filas medía **657px** y el mensaje ocupaba **45px arriba de todo**, con
+600px de blanco debajo.
+
+Lo que esto arruinaba no era el mensaje por defecto —un texto corto queda igual de solo en
+cualquier lado— sino la salida correcta: poner un `KapiEmpty`, con su ícono, su título y su acción,
+que está pensado para centrarse. Se veía igual de desamparado, porque el problema no era el
+contenido sino que la celda no tenía alto.
+
+Ahora la tabla ocupa el alto disponible **sólo cuando dibuja una fila de estado**
+(`:has(.kapi-table-staterow)`), y la celda se centra. El acote es la mitad importante: un
+`height: 100%` suelto estira las FILAS de una tabla con datos. Medido con tres filas y la regla sin
+acotar, cada una se repartía el alto; con el `:has`, se quedan en sus 62px. Hay un test que caza
+exactamente esa simplificación.
+
+Con esto, la celda pasa de 45px a 615px —el área menos el encabezado— y un `KapiEmpty` adentro
+queda centrado de verdad.
+
+### Arreglado: una etiqueta larga en `KapiSelect` tiraba el menú fuera de la pantalla
+
+Medido con un nombre de carrera real de 206 caracteres, en Chromium a 1440px de ancho:
+
+|                             | antes                                                                | después           |
+| --------------------------- | -------------------------------------------------------------------- | ----------------- |
+| menú abierto                | **1379px**, borde derecho en x=2161 (721px **fuera** de la pantalla) | 430px, adentro    |
+| etiqueta larga              | una línea que se iba del borde                                       | tres líneas       |
+| chip con esa opción elegida | **1038px**: toda la fila de filtros, que crecía a 107px de alto      | 320px con elipsis |
+
+Lo del menú no era «queda feo»: una parte del menú quedaba fuera de la ventana y era inalcanzable.
+
+**El techo del menú va en la OPCIÓN, y no es una preferencia.** `min-width` le gana a `max-width`
+—el valor usado es `max(min-width, min(max-width, width))`— así que un `max-width` al lado del
+`min-width: max-content` del menú no hace NADA: medido, con el techo puesto ahí el menú seguía en
+1379px, idéntico a no tener nada. Acotando la opción, el `max-content` del menú queda acotado
+también. Hay un test que caza exactamente esa «simplificación».
+
+**El menú envuelve y el chip recorta**, y la asimetría es a propósito. Las etiquetas largas de este
+dominio se distinguen por el FINAL —el año del plan, la orientación—, así que una elipsis sobre un
+prefijo compartido deja dos opciones que se leen idénticas y el control deja de poder usarse. El
+chip, en cambio, es un control compacto de una línea y el texto entero está a un clic: ahí la
+elipsis es lo correcto. `.kapisel__single` ya la tenía desde siempre; lo que faltaba era el techo
+que la activa.
+
+Los dos techos se corren con `--kapi-select-option-max` (26rem) y `--kapi-select-chip-max` (20rem).
+
+### Arreglado: el esqueleto de `KapiTable` ocupaba cinco filas, vinieran veinte o cien
+
+`loadingRows` venía en 5 fijo, sin mirar cuántas filas estaba por traer la página.
+
+Medido en una app real con 20 filas por página y la tabla en `fill`: el `tbody` pasa de **1240px
+con datos a 200px cargando**. La tarjeta mantiene su alto —eso lo sostiene `fill`— pero adentro el
+área se vacía, el scroll interno desaparece y vuelve, y al llegar los datos todo salta. Se ve como
+«cinco filas grises y después la tabla entera».
+
+El número correcto no es una constante mejor elegida: es el `pageSize`, porque es exactamente lo
+que la página va a dibujar, así que el alto antes y después es el mismo. Ahora el default es
+`loadingRows ?? pageSize ?? 5`; sin paginado no hay forma de saberlo y queda el 5 de siempre.
+
+`??` y no `||`: `loadingRows={0}` es una opción con sentido —muestra el mensaje de carga en vez del
+esqueleto— y con `||` el paginado se la comería.
+
+`KapiDataTable` no cambia: no tiene paginado, así que no puede saber el tamaño.
+
+### Arreglado: el ícono del chip de `KapiSelect` lo pintaba cada pantalla
+
+`KapiSearchChip` pinta su lupa con `--kapi-primary` desde el design system, y su CSS explica por
+qué: `color="var(--kapi-primary)"` era un literal que se repetía a mano. El chip de `KapiSelect`
+había quedado del otro lado, así que el consumidor tenía que acordarse de pasarlo.
+
+No se acordaban. En el propio demo, 4 de los chips con ícono no lo pasaban, y los dos chips de una
+misma fila de filtros —la lupa y el desplegable— se pintaban distinto.
+
+El ícono ahora va envuelto en `.kapisel__icon`, que lo pinta con el token. `lucide-react` pinta con
+`currentColor`, así que un consumidor que pase `color=` sigue ganando: eso escribe `stroke` en el
+propio svg.
+
+### Agregado: `KapiPanelSearch`, la pieza que le faltaba a la familia del panel
+
+El panel contextual tenía TODAS sus piezas como componente —`KapiPanelList`, `KapiPanelItem`,
+`KapiPanelDivider`, `KapiPanelLabel`, `KapiPanelHint`— menos una: el buscador. Ése sólo salía de
+`KapiContextSections`, el componente que toma los ítems como DATOS. Quien componía el panel a mano,
+que es para lo que existe el resto de la familia, no tenía forma de llegar a él.
+
+Lo que hace un consumidor en esa situación está a la vista en una app real: escribir
+`className="kapi-ctxsearch kapi-ctxsearch--input"` a dedo. El síntoma de que falta una pieza es que
+el consumidor termina sabiendo el nombre de una clase interna.
+
+`KapiContextSections` ahora dibuja su buscador con este componente, así que hay un solo dueño del
+marcado. Su prop `search.onChange` sigue recibiendo el TEXTO —es API publicada y no cambia—;
+`KapiPanelSearch` pasa el EVENTO, como el resto de los envoltorios de un control nativo
+(`KapiInput`, `KapiSearchChip`).
+
+El nombre accesible se deriva del `placeholder` con la misma regla que `KapiSearchChip`, sin su
+elipsis: el marcado a mano escribía la frase dos veces —`placeholder="Buscar persona…"` y
+`aria-label="Buscar persona"`— y dos strings que dicen lo mismo se desincronizan en cuanto alguien
+edita uno.
+
+### Arreglado: el demo armaba a mano el campo de búsqueda que `KapiSearchChip` ya resuelve
+
+El mismo defecto, tres veces, y la tercera fue la guía escrita para evitarlo.
+
+`KapiSearchChip` se publicó justamente porque ese marcado se repetía —su propio JSDoc cuenta que en
+una sola app consumidora eran 31 pantallas con el mismo `<label class="kapi-filterchip">`, la misma
+lupa con su tamaño y su color puestos a dedo, y un `<input>` con el placeholder y el `aria-label`
+copiados uno del otro. Después de publicarlo, `demo/views/screens/PersonasListView.tsx` siguió
+armándolo a mano.
+
+Y eso no se quedó ahí: el demo es la referencia viva, la pantalla de la que se portan los chasis.
+El marcado viejo se copió a una app nueva y, de ahí, al ejemplo de la guía de arriba. La única
+señal de que algo no cerraba era que los dos íconos no coincidían —`--kapi-muted-2` en el demo,
+`--kapi-primary` en la app—, porque el color lo elige quien copia.
+
+Ahora el demo usa el componente, y lo sostiene `cajasAMano.test.ts`, que cubre las dos clases y sus
+dos formas: la caja en un envoltorio con el `<input>` adentro (`kapi-filterchip`) y la clase puesta
+en el `<input>` mismo (`kapi-ctxsearch`). La caja sola sigue siendo válida: es la que comparten
+`KapiSearchChip` y `KapiSelect variant="chip"`.
+
+El detector trabaja sobre el archivo entero con posiciones absolutas y no sobre una ventana de
+líneas, y eso no es un detalle: con una ventana que arranca en la línea de la clase, un `<input>`
+escrito en varias líneas queda arriba del recorte y el gate pasa en verde con el defecto puesto.
+Dos mutaciones lo demostraron antes de llegar a esta forma.
+
+Las capturas de la pantalla de personas se movieron: el componente pinta la lupa con
+`--kapi-primary`, que es la decisión del design system, y no con el gris que tenía el marcado a
+mano.
+
+### Arreglado: el README nombraba un componente que no existe
+
+Escribir una guía nueva trajo la pregunta de quién la mantiene honesta. `readmeCoverage.test.mjs`
+ya exigía que **todo componente público esté en el README**; nadie miraba la dirección contraria, y
+esa es la que se pudre sola: un nombre que el README sigue escribiendo después de que se borró o se
+renombró no le falta a nadie, miente, y el lector no tiene cómo saberlo.
+
+Medido antes de escribir el gate: de los 145 nombres `Kapi*` del README, uno —`KapiPersonHeader`—
+no existía más que en una entrada vieja del CHANGELOG. Sobrevivió a su propio borrado describiendo
+el tier `squircle` de los radios, que hoy son el botón flotante y sus acciones y nada más.
+
+El gate nuevo compara los `Kapi*` del README contra lo que `src/index.ts` exporta de verdad, tipos
+incluidos, y lleva un piso de nombres encontrados: sin ese piso, un regex roto deja la lista vacía y
+el gate pasa en verde sin haber mirado nada.
+
 ## 0.15.1
 
 ### Corregido: un overlay que se desmontaba enseguida dejaba la pantalla EN BLANCO

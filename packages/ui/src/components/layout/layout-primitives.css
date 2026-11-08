@@ -7,6 +7,22 @@
     gap: var(--kapi-space-6);
     min-width: 0;
   }
+  /*
+   * Ocupa el alto que le deja su padre flex, y deja que UN hijo crezca y scrollee adentro.
+   *
+   * POR QUÉ `min-height: 0` Y NO SÓLO `flex: 1`. Un hijo flex no baja de su alto de contenido, así
+   * que sin esto la pila no puede encogerse: lo que tenga adentro empuja hacia abajo y el scroll se
+   * va a la página entera. En una pantalla de listado el síntoma es que el pie con el total y el
+   * paginador se sale de la vista, y hay que scrollear toda la página para saber cuántos
+   * resultados hay.
+   *
+   * Es la mitad del contrato: el padre tiene que tener alto (`KapiShell` ya se lo da a su
+   * contenido) y el hijo que crece lo pide a su manera — `KapiTable` con `fill`.
+   */
+  .kapi-stackx--fill {
+    flex: 1;
+    min-height: 0;
+  }
   .kapi-clusterx {
     display: flex;
     flex-direction: row;
