@@ -70,8 +70,39 @@ demo/             # playground: index.html, main.tsx, App.tsx, catalog.tsx, view
 - Tests: lógica pura exportada (ej. `buttonClasses`), colocados como `Xxx.test.ts`.
 - Todo CSS nuevo va anidado bajo `.kapi { … }`. Es CSS plano: comentarios `/* */` (nunca `//`).
 - Los overlays se montan DENTRO de `.kapi` (hijos del `KapiShell` o vía su prop `overlays`) para heredar tokens.
-- Overlays controlados: `open` + `onClose()` (Escape, fondo, X y Cancelar piden cierre); paneles plegables:
+- Overlays controlados: `open` + `onClose(reason)` (Escape, fondo, X y Cancelar piden cierre); paneles plegables:
   `collapsed`/`defaultCollapsed`/`onCollapsedChange`. Ej.: `<KapiModal open={open} onClose={() => setOpen(false)}>…</KapiModal>`.
+- **El cierre viene con su razón** (`KapiCloseReason`), porque el veto ya lo da el modo controlado: si no bajás
+  `open`, el overlay no se cierra. Lo que la razón agrega es saber QUÉ pasó. `onClose` se puede seguir declarando
+  sin parámetros (un `() => void` es asignable), así que nada de lo que ya tenés escrito cambia.
+
+  | Razón           | Qué fue                                                                         |
+  | --------------- | ------------------------------------------------------------------------------- |
+  | `close-button`  | la X del encabezado                                                             |
+  | `cancel`        | un botón explícito de cancelar o descartar                                      |
+  | `escape`        | la tecla Escape                                                                 |
+  | `backdrop`      | clic en el fondo oscurecido de un diálogo                                       |
+  | `outside`       | clic (o foco que se va) fuera de un popover o un menú                           |
+  | `item-selected` | se eligió un ítem y el overlay se cierra como consecuencia                      |
+  | `unavailable`   | el overlay se cerró solo: no tenía nada que mostrar, no hubo acción del usuario |
+
+  Para decidir conviene agrupar: `close-button` y `cancel` son **deliberados**; `escape`, `outside` y `backdrop`
+  pueden ser accidentales; `item-selected` no es un descarte sino el final normal del flujo; `unavailable` no es
+  del usuario. El caso típico es el formulario sucio:
+
+  ```tsx
+  <KapiCanvasForm
+    open={open}
+    title="Nueva persona"
+    onClose={(reason) => {
+      const deliberado = reason === "cancel" || reason === "close-button";
+      if (sucio && deliberado) return setConfirmando(true); // "¿descartás los cambios?"
+      setOpen(false);
+    }}
+    onSubmit={guardar}
+  >
+  ```
+
 - `.kapi-row` ya existe (space-between); para filas con gap usá `.kapi-cluster`.
 - Color semántico: siempre la prop `tone`, con valores de `KapiTone` (`neutral` · `primary` · `success` · `info` ·
   `warning` · `danger`) o un subconjunto. El rojo se llama `danger` en todos lados. En `KapiBadge`, `tone` es el

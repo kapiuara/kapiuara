@@ -3,11 +3,18 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiAccountMenu } from "./KapiAccountMenu";
 
 const USER = { name: "Ana Pérez", email: "ana@ejemplo.com" };
 
-const Owner = ({ onProfile }: { onProfile?: () => void }) => {
+const Owner = ({
+  onProfile,
+  onReason
+}: {
+  onProfile?: () => void;
+  onReason?: (reason: KapiCloseReason) => void;
+}) => {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -15,7 +22,15 @@ const Owner = ({ onProfile }: { onProfile?: () => void }) => {
         Cuenta
       </button>
       <button type="button">Otro</button>
-      <KapiAccountMenu open={open} onClose={() => setOpen(false)} user={USER} onProfile={onProfile} />
+      <KapiAccountMenu
+        open={open}
+        onClose={(reason) => {
+          onReason?.(reason);
+          setOpen(false);
+        }}
+        user={USER}
+        onProfile={onProfile}
+      />
     </>
   );
 };
@@ -98,6 +113,89 @@ describe("KapiAccountMenu (DOM)", () => {
     expect(screen.queryByRole("menu")).not.toBeInTheDocument();
     expect(document.activeElement).not.toBe(document.body);
     expect(screen.getByRole("button", { name: "Otro" })).toHaveFocus();
+  });
+
+  it("cada camino de cierre reporta su razón (y elegir no es un Escape)", async () => {
+    // Toda acción del menú cerraba con `escape`, el default del helper interno: elegir «Mi perfil»
+    // llegaba al consumidor igual que un Escape accidental, cuando `item-selected` ya existía en el
+    // vocabulario y es lo que usa KapiContextMenu. El escáner de convenciones no lo caza —el
+    // archivo reenvía razones en otros caminos—, así que la cobertura es ésta.
+    const onReason = vi.fn();
+
+    const a = renderKapi(<Owner onProfile={() => {}} onReason={onReason} />, { withTheme: true });
+    await openMenu(a.user);
+    await a.user.keyboard("{ArrowDown}{Enter}");
+    expect(onReason).toHaveBeenLastCalledWith("item-selected");
+    a.unmount();
+
+    const b = renderKapi(<Owner onReason={onReason} />, { withTheme: true });
+    await openMenu(b.user);
+    await b.user.keyboard("{Escape}");
+    expect(onReason).toHaveBeenLastCalledWith("escape");
+    b.unmount();
+
+    // Tab no es una tecla de descarte: el foco se fue del menú, como un clic afuera.
+    const c = renderKapi(<Owner onReason={onReason} />, { withTheme: true });
+    await openMenu(c.user);
+    await c.user.tab();
+    expect(onReason).toHaveBeenLastCalledWith("outside");
+  });
+
+  it("un ítem de `items` también cierra con `item-selected`", async () => {
+    // Las acciones propias y los ítems del consumidor cierran por caminos distintos (`act` y
+    // `onCustomActivate`): el test de arriba sólo pasaba por el primero, así que cambiarle la razón
+    // al segundo no ponía nada en rojo.
+    const onReason = vi.fn();
+    const onClick = vi.fn();
+    const ConItems = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <KapiAccountMenu
+          open={open}
+          onClose={(reason) => {
+            onReason(reason);
+            setOpen(false);
+          }}
+          user={USER}
+          items={[{ label: "Mis trámites", onClick }]}
+        />
+      );
+    };
+    const { user } = renderKapi(<ConItems />, { withTheme: true });
+    await user.click(screen.getByRole("menuitem", { name: "Mis trámites" }));
+    expect(onClick).toHaveBeenCalled();
+    expect(onReason).toHaveBeenLastCalledWith("item-selected");
+  });
+
+  it("Tab con un submenú abierto cierra UNA vez, con `outside`", async () => {
+    // Con un submenú abierto hay dos handlers de teclado en la cadena (el del submenú y el del menú
+    // raíz), así que acá lo que importa es que el consumidor reciba UN pedido de cierre y no dos.
+    // Medido: llega uno. Ojo, esto NO cubre el `onClose` de la fila (`MenuEntry`): mutar esa línea
+    // no pone nada en rojo porque el Tab lo atiende el keydown raíz antes, así que ese callback no
+    // se alcanza por este camino. El test prueba el comportamiento, no esa línea.
+    const onReason = vi.fn();
+    const ConSubmenu = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <KapiAccountMenu
+            open={open}
+            onClose={(reason) => {
+              onReason(reason);
+              setOpen(false);
+            }}
+            user={USER}
+            items={[{ label: "Exportar", items: [{ label: "CSV" }, { label: "PDF" }] }]}
+          />
+          <button type="button">Otro</button>
+        </>
+      );
+    };
+    const { user } = renderKapi(<ConSubmenu />, { withTheme: true });
+    await user.click(screen.getByRole("menuitem", { name: "Exportar" }));
+    expect(await screen.findByRole("menuitem", { name: "CSV" })).toBeInTheDocument();
+    await user.tab();
+    expect(onReason.mock.calls).toEqual([["outside"]]);
   });
 
   it("no tiene violaciones de axe", async () => {
