@@ -115,6 +115,67 @@ describe("KapiTour (DOM)", () => {
     expect(screen.getByRole("button", { name: "Iniciar tour" })).toHaveFocus();
   });
 
+  it("sin pasos alcanzables se cierra solo y lo dice: `unavailable`, no `escape`", async () => {
+    // Nadie apretó nada: ninguno de los pasos encontró su elemento, así que el tour avisa y se baja.
+    // Reportarlo como `escape` le mentía al consumidor justo en la razón que él usa para decidir si
+    // un cierre fue accidental (y tiene que avisar: si no, el padre lo deja `open` con nada dibujado).
+    const onClose = vi.fn();
+    const Huerfano = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <KapiTour
+          steps={[{ element: "#no-existe", title: "Nada", description: "Este paso no tiene elemento" }]}
+          open={open}
+          onClose={(reason) => {
+            onClose(reason);
+            setOpen(false);
+          }}
+        />
+      );
+    };
+    renderKapi(<Huerfano />);
+    await waitFor(() => expect(onClose).toHaveBeenCalledWith("unavailable"));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("los otros tres caminos reportan su razón: X, Listo y Escape", async () => {
+    // `unavailable` ya tenía su test; los tres caminos del usuario no tenían ninguno.
+    const onReason = vi.fn();
+    const Espia = () => {
+      const [open, setOpen] = useState(true);
+      return (
+        <>
+          <div id="paso-a">A</div>
+          <div id="paso-b">B</div>
+          <KapiTour
+            steps={STEPS}
+            open={open}
+            onClose={(reason) => {
+              onReason(reason);
+              setOpen(false);
+            }}
+          />
+        </>
+      );
+    };
+
+    const a = renderKapi(<Espia />);
+    await a.user.click(screen.getByRole("button", { name: "Cerrar" }));
+    expect(onReason).toHaveBeenLastCalledWith("close-button");
+    a.unmount();
+
+    const b = renderKapi(<Espia />);
+    await b.user.keyboard("{Escape}");
+    expect(onReason).toHaveBeenLastCalledWith("escape");
+    b.unmount();
+
+    // El último paso: terminar el tour no es un descarte, es el final normal del flujo.
+    const c = renderKapi(<Espia />);
+    await c.user.click(screen.getByRole("button", { name: "Siguiente" }));
+    await c.user.click(screen.getByRole("button", { name: "Listo" }));
+    expect(onReason).toHaveBeenLastCalledWith("item-selected");
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { user } = renderKapi(<Owner />);
     await user.click(screen.getByRole("button", { name: "Iniciar tour" }));

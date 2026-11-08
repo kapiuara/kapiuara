@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiCommandPalette, type KapiCommandGroup } from "./KapiCommandPalette";
 
 const makeGroups = (spies: Record<string, () => void> = {}): KapiCommandGroup[] => [
@@ -34,7 +35,7 @@ const Harness = ({
   onClose
 }: {
   groups?: KapiCommandGroup[];
-  onClose?: () => void;
+  onClose?: (reason: KapiCloseReason) => void;
 }) => {
   const [open, setOpen] = useState(false);
   return (
@@ -45,8 +46,8 @@ const Harness = ({
       <KapiCommandPalette
         open={open}
         groups={groups}
-        onClose={() => {
-          onClose?.();
+        onClose={(reason) => {
+          onClose?.(reason);
           setOpen(false);
         }}
       />
@@ -140,6 +141,28 @@ describe("KapiCommandPalette (DOM)", () => {
     fireEvent.click(dialog);
     expect(onClose).toHaveBeenCalledTimes(2);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("cada camino de cierre reporta su razón", async () => {
+    // Siete de los doce overlays no tenían NINGUNA aserción sobre la razón: el tipo la prometía y
+    // nada verificaba cuál llegaba. Así pasaron en verde tres que reportaban la equivocada.
+    // Elegir un comando no es un descarte: es el final normal del flujo.
+    const onClose = vi.fn();
+    const { user } = renderKapi(<Harness onClose={onClose} />);
+
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await user.keyboard("{Enter}");
+    expect(onClose).toHaveBeenLastCalledWith("item-selected");
+
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    await user.keyboard("{Escape}");
+    expect(onClose).toHaveBeenLastCalledWith("escape");
+
+    await user.click(screen.getByRole("button", { name: "Buscar" }));
+    const dialog = document.querySelector("dialog")!;
+    dialog.dispatchEvent(new MouseEvent("mousedown", { bubbles: true }));
+    dialog.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onClose).toHaveBeenLastCalledWith("backdrop");
   });
 
   it("abierto (con resultados y vacío) no tiene violaciones de axe", async () => {

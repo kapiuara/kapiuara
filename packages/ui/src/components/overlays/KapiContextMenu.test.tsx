@@ -3,6 +3,7 @@ import { useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
+import type { KapiCloseReason } from "../closeReason";
 import { KapiContextMenu, type KapiMenuItem } from "./KapiContextMenu";
 
 const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => void }) => {
@@ -20,6 +21,25 @@ const Harness = ({ onEdit, onDelete }: { onEdit?: () => void; onDelete?: () => v
         Opciones
       </button>
       <KapiContextMenu open={open} x={40} y={60} items={items} onClose={() => setOpen(false)} />
+    </>
+  );
+};
+
+const Razones = ({ onReason }: { onReason: (reason: KapiCloseReason) => void }) => {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <KapiContextMenu
+        open={open}
+        x={40}
+        y={60}
+        items={[{ label: "Editar" }, { label: "Eliminar" }]}
+        onClose={(reason) => {
+          onReason(reason);
+          setOpen(false);
+        }}
+      />
+      <button type="button">Afuera</button>
     </>
   );
 };
@@ -121,6 +141,32 @@ describe("KapiContextMenu (DOM)", () => {
     expect(onArchive).not.toHaveBeenCalled();
     expect(onClose).not.toHaveBeenCalled();
     expect(await axe(container)).toHaveNoViolations();
+  });
+
+  it("cada camino de cierre reporta su razón", async () => {
+    // Elegir un ítem NO es un descarte: es el final normal del flujo, y antes llegaba como
+    // `escape`, igual que un dedo perdido. El Tab tampoco es una tecla de descarte: `MenuList`
+    // sólo pide cierre por Tab (el Escape lo toma `useDismiss`), y esa línea clavaba `escape`.
+    const onReason = vi.fn();
+
+    const a = renderKapi(<Razones onReason={onReason} />);
+    await a.user.click(screen.getByRole("menuitem", { name: "Editar" }));
+    expect(onReason).toHaveBeenLastCalledWith("item-selected");
+    a.unmount();
+
+    const b = renderKapi(<Razones onReason={onReason} />);
+    await b.user.keyboard("{Escape}");
+    expect(onReason).toHaveBeenLastCalledWith("escape");
+    b.unmount();
+
+    const c = renderKapi(<Razones onReason={onReason} />);
+    fireEvent.mouseDown(document.querySelector(".kapi-ctxmenu__backdrop")!);
+    expect(onReason).toHaveBeenLastCalledWith("outside");
+    c.unmount();
+
+    const d = renderKapi(<Razones onReason={onReason} />);
+    await d.user.tab();
+    expect(onReason).toHaveBeenLastCalledWith("outside");
   });
 
   it("abierto no tiene violaciones de axe", async () => {

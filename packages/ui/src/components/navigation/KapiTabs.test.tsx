@@ -116,6 +116,16 @@ describe("KapiTabs (DOM)", () => {
     expect(await axe(container)).toHaveNoViolations();
   });
 
+  it("el `style` de KapiTabPanel llega al DOM (el otro hueco del par)", () => {
+    const { container } = renderKapi(
+      <KapiTabPanel idBase="t" tabId="uno" active style={{ paddingTop: "8px" }} className="mia">
+        Contenido
+      </KapiTabPanel>
+    );
+    const panel = container.querySelector(".mia")!;
+    expect(panel).toHaveStyle({ paddingTop: "8px" });
+  });
+
   it("no tiene violaciones de axe", async () => {
     const { container } = renderKapi(<Owner />);
     expect(await axe(container)).toHaveNoViolations();

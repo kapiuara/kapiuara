@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import type { CSSProperties } from "react";
 import "./navigation.css";
 import {
   useCallback,
@@ -223,6 +224,8 @@ export type KapiTabPanelProps = {
   keepMounted?: boolean | undefined;
   /** Clase del panel (`role="tabpanel"`). */
   className?: string | undefined;
+  /** Estilo del panel, al lado de `className`. */
+  style?: CSSProperties | undefined;
   /** Contenido del panel. */
   children?: ReactNode;
   /** Ref al `<div role="tabpanel">`. */
@@ -240,12 +243,14 @@ export function KapiTabPanel({
   active,
   keepMounted = false,
   className,
+  style,
   children,
   ref
 }: KapiTabPanelProps) {
   return (
     <div
       ref={ref}
+      style={style}
       id={tabPanelId(idBase, owner)}
       role="tabpanel"
       aria-labelledby={tabId(idBase, owner)}

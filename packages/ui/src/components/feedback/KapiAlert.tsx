@@ -1,4 +1,5 @@
 import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideProps } from "lucide-react";
 import { resolveTone, type KapiTone } from "../tone";
 import { joinClasses } from "../rootProps";
@@ -46,7 +47,7 @@ export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "rol
    */
   icon?: ReactNode | false | undefined;
   /** Hace el aviso descartable: dibuja una X a la derecha que llama a `onClose`. El padre lo desmonta. */
-  onClose?: (() => void) | undefined;
+  onClose?: ((reason: KapiCloseReason) => void) | undefined;
   /** Textos fijos (nombre accesible de la X). */
   labels?: KapiLabelsOverride<KapiAlertLabels> | undefined;
 };
@@ -114,7 +115,7 @@ export const KapiAlert = ({
           iconOnly
           icon={<X size={16} strokeWidth={2.2} aria-hidden="true" />}
           aria-label={tx.close}
-          onClick={onClose}
+          onClick={() => onClose?.("close-button")}
         />
       )}
     </div>

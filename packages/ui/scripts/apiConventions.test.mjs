@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { createProgramFromConfig, extractPropsDoc } from "./propsDoc.mjs";
@@ -74,6 +75,49 @@ const APERTURA_EXENTA = new Map([
     "KapiRailAccount",
     "no es un overlay: es el botón que lo dispara. Su `open` sólo alimenta `aria-expanded`; el " +
       "menú lo pone la app (normalmente `KapiAccountMenu`, que sí tiene `open`/`onClose`)."
+  ]
+]);
+
+/**
+ * Componentes que no aceptan `className`/`style` a propósito, con el motivo: no dibujan ninguna
+ * caja propia, así que no hay elemento donde ponerlos.
+ */
+const SIN_CAJA_EXENTO = new Map([
+  ["KapiContextSections", "devuelve un Fragment: no tiene elemento raíz donde poner una clase."],
+  ["KapiDialogHost", "monta los diálogos imperativos; no dibuja nada propio."],
+  ["KapiLocaleProvider", "es un provider de contexto: no emite DOM."],
+  ["KapiOffcanvasStack", "es la pila imperativa (`push`/`close`); los paneles son los que dibujan."],
+  ["KapiOverlayPortal", "es el portal: su hijo es el que dibuja."],
+  ["KapiPortalRootProvider", "es un provider de contexto: no emite DOM."],
+  ["KapiThemeScript", "emite un `<script>` para evitar el flash de tema, no una caja."]
+]);
+
+/** Las razones de cierre (`src/components/closeReason.ts`). */
+const RAZONES = new Set([
+  "escape",
+  "outside",
+  "backdrop",
+  "close-button",
+  "cancel",
+  "item-selected",
+  "unavailable"
+]);
+
+/**
+ * Overlays que emiten UNA sola razón a propósito, con el motivo. Son los que tienen un único
+ * camino de cierre de verdad; el resto tiene que emitir más de una o reenviar la que recibe.
+ */
+const RAZON_UNICA_EXENTA = new Map([
+  [
+    "KapiAlert",
+    "tiene un solo camino de cierre: la X que dibuja cuando le pasás `onClose`. No tiene fondo, no " +
+      "escucha Escape y no es descartable de otra forma, así que `close-button` es la única razón " +
+      "posible."
+  ],
+  [
+    "KapiWizard",
+    "no es un overlay: es un flujo inline. Su `onClose` es opcional y lo llama sólo el «Cancelar» " +
+      "del primer paso, que es un abandono deliberado."
   ]
 ]);
 
@@ -175,6 +219,80 @@ export const violaVocabularioDeSize = (component) =>
         `vocabulario es ${[...TAMANOS].join(" · ")}; un subconjunto está bien, un nombre nuevo no.`
     );
 
+/**
+ * Un componente que no deja personalizar su caja: le falta `className`, `style`, o los dos.
+ *
+ * Por qué las dos mitades son una sola regla. Que falte UNA de las dos es una sorpresa —el
+ * consumidor descubre el hueco recién cuando lo necesita— y medido antes del gate eran dos en 126
+ * (`KapiNavBadge` y `KapiTabPanel`, los dos dibujan caja). Que falten LAS DOS no lo miraba nada, así
+ * que un componente nuevo que se olvidara el passthrough entero pasaba en verde: la regla anterior
+ * comparaba una contra la otra y "ninguna" las hacía iguales.
+ *
+ * Los que heredan atributos nativos (`native.count`) ya traen las dos. Los que no dibujan ninguna
+ * caja —un provider, un portal, un Fragment— no pueden aceptar ninguna, y van en `SIN_CAJA_EXENTO`
+ * con el motivo.
+ */
+export const noDejaPersonalizarLaCaja = (component) => {
+  if (component.native?.count || SIN_CAJA_EXENTO.has(component.name)) return null;
+  const n = vivas(component).map((p) => p.name);
+  const faltan = ["className", "style"].filter((k) => !n.includes(k));
+  if (!faltan.length) return null;
+  const lista = faltan.map((k) => `\`${k}\``).join(" ni ");
+  return (
+    `${component.name} no acepta ${lista} (${component.file}). Si dibuja una caja, van los dos; ` +
+    `si no dibuja ninguna, va en SIN_CAJA_EXENTO con el motivo.`
+  );
+};
+
+/**
+ * Un overlay cuyo `onClose` promete una razón y cuyo cuerpo la colapsa a una sola constante.
+ *
+ * Por qué hace falta mirar el CUERPO. La regla de más abajo verifica la FIRMA, y eso no alcanza:
+ * `KapiCanvasForm` declaraba `(reason: KapiCloseReason) => void`, pasaba el `onClose` del
+ * consumidor a su `KapiOffcanvas` —que ya calculaba bien la razón— y el envoltorio del medio la
+ * recibía y la tiraba, clavando `onClose("escape")`. El tipo decía la verdad y el cuerpo mentía, así
+ * que el gate pasaba en verde mientras la X, el fondo y el botón Cancelar llegaban todos como un
+ * Escape accidental, que es justo la distinción que la razón existe para dar.
+ *
+ * Qué mira. Un componente cumple si emite más de una razón literal (tiene varios caminos y los
+ * distingue) o si reenvía la que recibe (`onClose(reason)`, o le pasa su propio `onClose` a un
+ * hijo). Si emite exactamente una y nunca reenvía, o tiene un solo camino de cierre de verdad
+ * —y entonces va en `RAZON_UNICA_EXENTA` con el motivo— o está colapsando los demás.
+ *
+ * Lo que NO caza, dicho de frente. Un componente que emite tres razones puede igual poner la
+ * equivocada en un camino: eso lo cubre un test por camino, no un escáner, y por eso los doce
+ * overlays tienen el suyo. Y el conteo de literales es textual —cuenta cualquier string del archivo
+ * que sea una razón, aunque esté en un comentario o en un tipo—, así que puede contar de más y dejar
+ * pasar un colapso. Erra del lado de no molestar: esta regla cierra el caso concreto que ya pasó,
+ * que es el de colapsar todo a una.
+ */
+export const colapsaLaRazon = (component, leer = (f) => readFileSync(join(SRC, f), "utf8")) => {
+  const onClose = vivas(component).find((p) => p.name === "onClose");
+  if (!onClose || !/KapiCloseReason/.test(onClose.type ?? "")) return null;
+  if (RAZON_UNICA_EXENTA.has(component.name)) return null;
+
+  const src = leer(component.file);
+  const literales = new Set(
+    [...src.matchAll(/["']([a-z-]+)["']/g)].map((m) => m[1]).filter((v) => RAZONES.has(v))
+  );
+  if (literales.size > 1) return null;
+
+  // El reenvío se ata a la misma línea a propósito: con `\s*` el `{\n  onClose,` del propio
+  // destructuring contaba como reenvío y la regla no cazaba nada.
+  const reenvia =
+    /\bonClose\s*\??\.?\(\s*[A-Za-z_$][\w$]*\s*\)/.test(src) ||
+    /[=:?][ \t]*onClose[ \t]*[;,):]/.test(src) ||
+    /onClose=\{[ \t]*onClose[ \t]*\}/.test(src);
+  if (reenvia) return null;
+
+  const emite = literales.size === 1 ? `sólo \`${[...literales][0]}\`` : "ninguna razón";
+  return (
+    `${component.name}.onClose promete una razón y emite ${emite} (${component.file}). ` +
+    `Reenviá la que recibís (\`onClose(reason)\`) o emitila por camino; si de verdad tiene un ` +
+    `solo camino de cierre, va en RAZON_UNICA_EXENTA con el motivo.`
+  );
+};
+
 /** Componente sintético para las pruebas negativas: sólo lo que las reglas miran. */
 const falso = (props, { name = "KapiFalso", sources = [] } = {}) => ({
   name,
@@ -205,12 +323,38 @@ describe("convenciones de API", () => {
     expect(components.flatMap(violaVocabularioDeSize)).toEqual([]);
   });
 
+  it("todo componente que dibuja una caja acepta `className` y `style`", () => {
+    expect(components.map(noDejaPersonalizarLaCaja).filter(Boolean)).toEqual([]);
+  });
+
+  it("`onClose` dice por qué se cerró", () => {
+    // Sin la razón, la app no distingue "apretó Cancelar" de "se le fue el dedo al fondo", y no
+    // puede preguntar "¿descartás los cambios?" sólo cuando corresponde. El veto ya lo da el modo
+    // controlado; lo que faltaba era saber qué pasó.
+    const malas = [];
+    for (const c of components) {
+      const onClose = vivas(c).find((p) => p.name === "onClose");
+      if (!onClose || /KapiCloseReason/.test(onClose.type ?? "")) continue;
+      malas.push(
+        `${c.name}.onClose no recibe la razón (${c.file}). Tipalo ` +
+          `\`(reason: KapiCloseReason) => void\` y pasá la razón en cada camino de cierre.`
+      );
+    }
+    expect(malas).toEqual([]);
+  });
+
+  it("`onClose` no colapsa la razón a una constante", () => {
+    expect(components.map((c) => colapsaLaRazon(c)).filter(Boolean)).toEqual([]);
+  });
+
   it("cada excepción nombra el componente que la pide", () => {
     // Una excepción que sobrevive al componente que la justificaba es ruido que nadie borra.
     const nombres = new Set(components.map((c) => c.name));
     const huerfanas = [
       ...[...TONO_EXENTO.keys()].map((k) => k.split(".")[0]),
-      ...APERTURA_EXENTA.keys()
+      ...APERTURA_EXENTA.keys(),
+      ...RAZON_UNICA_EXENTA.keys(),
+      ...SIN_CAJA_EXENTO.keys()
     ].filter((n) => !nombres.has(n));
     expect(huerfanas).toEqual([]);
   });
@@ -280,6 +424,65 @@ describe("las reglas pueden fallar de verdad", () => {
       ).toBeNull();
     }
     expect(violaContratoDeOnChange(conOnChange("(value: string) => void", []))).toBeNull();
+  });
+
+  it("`onClose`: detecta el cuerpo que colapsa la razón, y respeta reenvíos y exenciones", () => {
+    const onClose = { name: "onClose", type: "(reason: KapiCloseReason) => void" };
+    const leer = (texto) => () => texto;
+
+    // una sola razón literal y sin reenviar: es el bug que ya pasó
+    expect(colapsaLaRazon(falso([onClose]), leer('onClose("escape");'))).toMatch(/emite sólo `escape`/);
+    // ninguna razón
+    expect(colapsaLaRazon(falso([onClose]), leer("onClose();"))).toMatch(/emite ninguna razón/);
+    // más de una: distingue sus caminos
+    expect(colapsaLaRazon(falso([onClose]), leer('onClose("escape"); onClose("backdrop");'))).toBeNull();
+    // reenvía la que recibe
+    expect(colapsaLaRazon(falso([onClose]), leer('x("escape"); onClose(reason);'))).toBeNull();
+    expect(colapsaLaRazon(falso([onClose]), leer("onClose?.(razonQueSea);"))).toBeNull();
+    // le pasa su propio onClose a un hijo, o lo aliasa
+    expect(colapsaLaRazon(falso([onClose]), leer("const pedir = loading ? noop : onClose;"))).toBeNull();
+    expect(colapsaLaRazon(falso([onClose]), leer("<Hijo onClose={onClose} />"))).toBeNull();
+    // El destructuring NO cuenta como reenvío. Son dos guardas: `{` no está en la clase del prefijo,
+    // y el espacio es de la misma línea. Con la forma original —`{` en la clase Y `\s*`, que cruza el
+    // salto— `{\n  onClose,` matcheaba, el detector decía que TODOS reenviaban y la regla no cazaba
+    // nada. Por eso el fixture pone `onClose` primero en el destructuring: con otra prop delante no
+    // reproduce el bug, y el test pasa en verde con la regla rota.
+    expect(
+      colapsaLaRazon(falso([onClose]), leer('const {\n  onClose,\n  open,\n} = props;\nonClose("escape");'))
+    ).toMatch(/emite sólo `escape`/);
+    // sin `onClose`, o con un `onClose` que no promete razón: no aplica
+    expect(colapsaLaRazon(falso([]), leer('onClose("escape");'))).toBeNull();
+    expect(
+      colapsaLaRazon(falso([{ name: "onClose", type: "() => void" }]), leer('onClose("escape");'))
+    ).toBeNull();
+    // exento por tener un solo camino de cierre de verdad
+    expect(
+      colapsaLaRazon(falso([onClose], { name: "KapiAlert" }), leer('onClose("close-button");'))
+    ).toBeNull();
+  });
+
+  it("`className`/`style`: detecta que falte una, que falten las dos, y respeta passthrough y exenciones", () => {
+    const clase = { name: "className", type: "string | undefined" };
+    const estilo = { name: "style", type: "CSSProperties | undefined" };
+
+    // las dos: pasa
+    expect(noDejaPersonalizarLaCaja(falso([clase, estilo]))).toBeNull();
+    // una sola: falla, y nombra la que falta
+    expect(noDejaPersonalizarLaCaja(falso([clase]))).toMatch(/no acepta `style`/);
+    expect(noDejaPersonalizarLaCaja(falso([estilo]))).toMatch(/no acepta `className`/);
+    // ninguna: falla nombrando las dos. La regla anterior lo dejaba pasar, porque comparaba una
+    // contra la otra y "ninguna" las hacía iguales.
+    expect(noDejaPersonalizarLaCaja(falso([]))).toMatch(/no acepta `className` ni `style`/);
+    // passthrough nativo: ya las trae
+    expect(
+      noDejaPersonalizarLaCaja({ ...falso([]), native: { count: 3, sources: ["HTMLAttributes"] } })
+    ).toBeNull();
+    // exento por no dibujar caja
+    expect(noDejaPersonalizarLaCaja(falso([], { name: "KapiLocaleProvider" }))).toBeNull();
+    // una prop deprecada no cuenta como aceptada
+    expect(noDejaPersonalizarLaCaja(falso([clase, { ...estilo, deprecated: "usar className" }]))).toMatch(
+      /no acepta `style`/
+    );
   });
 
   it("`size`: detecta un nombre fuera del vocabulario", () => {

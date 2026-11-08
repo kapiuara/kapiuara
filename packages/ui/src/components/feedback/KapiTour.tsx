@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { KapiCloseReason } from "../closeReason";
 import { createPortal } from "react-dom";
 import "./feedback.css";
 import { useKapiRoot } from "../../hooks/kapiRoot";
@@ -40,7 +41,7 @@ export type KapiTourProps = KapiRootProps<HTMLDivElement> & {
   /** Controlado: el tour se muestra mientras sea true. */
   open: boolean;
   /** Se llama al cerrar (X, Escape o "Listo") y cuando no hay pasos disponibles. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /**
    * Si se pasa, al cerrar se marca como visto en localStorage con esta clave (`true` = `kapi:tour-seen`).
    * Para aislar dos apps del mismo origen usa una clave con namespace, p. ej. `"tramites:tour-seen"`
@@ -80,10 +81,13 @@ export const KapiTour = ({
   const popRefs = useMergedRefs(popRef, ref);
   const descId = useId();
 
-  const close = useCallback(() => {
-    if (markSeen) markTourSeen(typeof markSeen === "string" ? markSeen : undefined);
-    onClose();
-  }, [markSeen, onClose]);
+  const close = useCallback(
+    (reason: KapiCloseReason) => {
+      if (markSeen) markTourSeen(typeof markSeen === "string" ? markSeen : undefined);
+      onClose(reason);
+    },
+    [markSeen, onClose]
+  );
 
   // Firma estable: un `steps` inline cambia de referencia en cada render del padre.
   const stepsSig = steps.map((s) => s.element).join("|");
@@ -98,7 +102,10 @@ export const KapiTour = ({
     }
     const ss = filterAvailableSteps(stepsRef.current, (sel) => query(sel) !== null);
     if (!ss.length) {
-      close();
+      // No lo cerró el usuario: ninguno de los pasos encontró su elemento. Decirle `escape` al
+      // consumidor sería inventar una tecla que nadie apretó, y es justo la razón que él usa para
+      // decidir si un cierre fue accidental.
+      close("unavailable");
       return;
     }
     setActive(ss);
@@ -159,7 +166,7 @@ export const KapiTour = ({
   }, [step, updatePop]);
 
   // Escape cierra (con el foco fuera del popover; dentro lo consume onKeyDown).
-  useDismiss(!!step, { zones: [popRef], outside: false, onDismiss: close });
+  useDismiss(!!step, { zones: [popRef], outside: false, onDismiss: (reason) => close(reason) });
 
   if (!root || !step) return null;
 
@@ -183,13 +190,18 @@ export const KapiTour = ({
             // Se consume acá para que el <dialog> de un KapiModal contenedor no cierre también.
             e.preventDefault();
             e.stopPropagation();
-            close();
+            close("escape");
             return;
           }
           trapTabKey(e, popRef.current);
         }}
       >
-        <button type="button" className="kapi-tour__x" onClick={close} aria-label={l.close}>
+        <button
+          type="button"
+          className="kapi-tour__x"
+          onClick={() => close("close-button")}
+          aria-label={l.close}
+        >
           ×
         </button>
         <div className="kapi-tour__title">{step.title}</div>
@@ -209,7 +221,7 @@ export const KapiTour = ({
             <button
               type="button"
               className="kapi-btn kapi-btn--primary"
-              onClick={() => (last ? close() : setI(i + 1))}
+              onClick={() => (last ? close("item-selected") : setI(i + 1))}
             >
               {last ? l.done : l.next}
             </button>

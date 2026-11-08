@@ -115,6 +115,15 @@ describe("KapiAlert: icon y onClose (DOM)", () => {
     expect(screen.getByRole("button", { name: "Descartar" })).toBeInTheDocument();
   });
 
+  it("la X reporta `close-button`, su único camino de cierre", async () => {
+    // KapiAlert está exento de la regla que exige más de una razón justamente porque tiene un solo
+    // camino: no tiene fondo ni escucha Escape. El test fija que ése sea el que reporta.
+    const onClose = vi.fn();
+    const { user } = renderKapi(<KapiAlert tone="info" title="Guardado" onClose={onClose} />);
+    await user.click(screen.getByRole("button", { name: "Cerrar aviso" }));
+    expect(onClose).toHaveBeenLastCalledWith("close-button");
+  });
+
   it("`className` se une a las clases propias", () => {
     renderKapi(
       <KapiAlert tone="danger" className="extra" role="alert">

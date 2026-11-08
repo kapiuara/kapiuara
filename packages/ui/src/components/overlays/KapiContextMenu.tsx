@@ -6,6 +6,7 @@ import {
   type ReactNode
 } from "react";
 import { POINT_MENU_PLACEMENT } from "../../hooks/rightClick";
+import type { KapiCloseReason } from "../closeReason";
 import { usePlacement } from "../../hooks/usePlacement";
 import { estimateMenuHeight } from "./menuButtonLogic";
 import { MenuList } from "./menuList";
@@ -113,7 +114,7 @@ export type KapiContextMenuProps = KapiRootProps<HTMLDivElement> & {
   /** Ítems del menú, en orden (acciones y separadores). */
   items: readonly KapiMenuItem[];
   /** Pedido de cierre (Escape, click afuera o tras elegir un ítem). El padre pone `open={false}`. */
-  onClose: () => void;
+  onClose: (reason: KapiCloseReason) => void;
   /** Nombre accesible del menú (`aria-label`). Sin la prop usa `labels.menu`. */
   "aria-label"?: string | undefined;
   /** Textos fijos (clave `contextMenu`). */
@@ -156,7 +157,11 @@ const ContextMenuList = ({
   // Escape por la pila compartida: dentro de un modal cierra solo el menú, con el foco donde esté (con el
   // foco en el menú no llega a los ancestros de la app). El clic afuera es del backdrop, que además se
   // traga el clic (no llega a lo que está debajo).
-  const onLayerKeyDown = useDismiss(true, { zones: [menuRef], outside: false, onDismiss: () => onClose() });
+  const onLayerKeyDown = useDismiss(true, {
+    zones: [menuRef],
+    outside: false,
+    onDismiss: (reason) => onClose(reason)
+  });
 
   // Motor único con ancla punto: tamaño medido (el estimado sólo mientras no hay medida), acotado en
   // ambos ejes y sin vuelta. Visible desde el primer render: el primer ítem toma el foco al montar.
@@ -178,10 +183,10 @@ const ContextMenuList = ({
     <>
       <div
         className="kapi-ctxmenu__backdrop"
-        onMouseDown={onClose}
+        onMouseDown={() => onClose("outside")}
         onContextMenu={(e) => {
           e.preventDefault();
-          onClose();
+          onClose("outside");
         }}
       />
       {/* left/top/width son dinámicos (posición del cursor): el único inline inevitable */}
@@ -194,10 +199,14 @@ const ContextMenuList = ({
         items={items}
         focusRequest={1}
         onKeyDown={onLayerKeyDown}
-        onClose={() => onClose()}
+        // Este `onClose` es sólo el Tab. `menuKeyboardLogic` da `returnFocus: false` para Tab y
+        // `true` para Escape, y `MenuList` manda el `true` a `onKeyDown` (de ahí lo toma
+        // `useDismiss`, que reporta `escape` más arriba). Un Tab se fue con el foco, así que es
+        // `outside`, igual que un clic afuera; decir `escape` sería inventar una tecla.
+        onClose={() => onClose("outside")}
         onActivate={(item, event) => {
           item.onClick?.(event);
-          if (!item.keepOpen) onClose();
+          if (!item.keepOpen) onClose("item-selected");
         }}
       />
     </>
