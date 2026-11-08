@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.15.2
 
 ### Agregado: una guía de cómo se arma una pantalla, y `fill` en `KapiStack`
 
