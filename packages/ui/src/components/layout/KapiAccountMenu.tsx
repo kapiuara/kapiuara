@@ -346,8 +346,10 @@ export function KapiAccountMenu({
                 index={itemIndex++}
                 newTabLabel={link.newTab}
                 onActivate={onCustomActivate}
-                // El `onClose` de la fila es el Tab que se va del menú, no una tecla de descarte:
-                // el foco salió del menú, igual que un clic afuera.
+                // El `onClose` de la fila sería el Tab que se va del menú (`MenuList` sólo pide
+                // cierre por Tab). Ojo: medido, NO se alcanza — el keydown de este menú atiende el
+                // Tab antes, y mutar esta línea no pone ningún test en rojo. La razón es `outside`
+                // por consistencia con ese camino, no porque haya un test que la fije.
                 onClose={(returnFocus) => (returnFocus ? closeAndReturn("outside") : onClose("outside"))}
               />
             );

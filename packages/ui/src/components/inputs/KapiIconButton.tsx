@@ -40,6 +40,11 @@ export const KapiIconButton = ({
       propias,
       {
         "aria-disabled": disabled || undefined,
+        // Apagado viaja por ARIA porque el `render` puede ser un `<a>`, donde `disabled` no existe.
+        // El freno va en las props FIJAS, que pisan las propias: así el `onClick` del consumidor se
+        // descarta entero en vez de encadenarse. Encendido es `undefined` y no pisa nada. El evento
+        // va sin tipar porque el elemento es del consumidor y no se sabe cuál es; igual que
+        // `KapiButton`, con el que esta forma se mantiene a propósito.
         onClick: disabled
           ? (event: unknown) => (event as { preventDefault(): void }).preventDefault()
           : undefined,

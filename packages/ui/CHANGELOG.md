@@ -69,8 +69,7 @@ en rojo.
 #### Las razones
 
 Las razones son `escape`, `outside`, `backdrop`, `close-button`, `cancel`, `item-selected` y
-`unavailable` (el overlay se cerró solo porque no tenía nada que mostrar: un `KapiTour` cuyos
-pasos apuntan a elementos que no están en la página).
+`unavailable` (abajo).
 `escape` y `outside` son las que `useDismiss` ya distinguía puertas adentro: el motor de descarte
 sabía por qué cerraba y la razón se perdía en el camino. `outside` y `backdrop` no se unen a
 propósito: el fondo es la cortina de un diálogo —existe para ser clickeada— y `outside` es
