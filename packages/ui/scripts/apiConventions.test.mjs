@@ -78,6 +78,20 @@ const APERTURA_EXENTA = new Map([
   ]
 ]);
 
+/**
+ * Componentes que no aceptan `className`/`style` a propósito, con el motivo: no dibujan ninguna
+ * caja propia, así que no hay elemento donde ponerlos.
+ */
+const SIN_CAJA_EXENTO = new Map([
+  ["KapiContextSections", "devuelve un Fragment: no tiene elemento raíz donde poner una clase."],
+  ["KapiDialogHost", "monta los diálogos imperativos; no dibuja nada propio."],
+  ["KapiLocaleProvider", "es un provider de contexto: no emite DOM."],
+  ["KapiOffcanvasStack", "es la pila imperativa (`push`/`close`); los paneles son los que dibujan."],
+  ["KapiOverlayPortal", "es el portal: su hijo es el que dibuja."],
+  ["KapiPortalRootProvider", "es un provider de contexto: no emite DOM."],
+  ["KapiThemeScript", "emite un `<script>` para evitar el flash de tema, no una caja."]
+]);
+
 /** Las razones de cierre (`src/components/closeReason.ts`). */
 const RAZONES = new Set([
   "escape",
@@ -207,6 +221,31 @@ export const violaVocabularioDeSize = (component) =>
 
 /** Componente sintético para las pruebas negativas: sólo lo que las reglas miran. */
 /**
+ * Un componente que no deja personalizar su caja: le falta `className`, `style`, o los dos.
+ *
+ * Por qué las dos mitades son una sola regla. Que falte UNA de las dos es una sorpresa —el
+ * consumidor descubre el hueco recién cuando lo necesita— y medido antes del gate eran dos en 126
+ * (`KapiNavBadge` y `KapiTabPanel`, los dos dibujan caja). Que falten LAS DOS no lo miraba nada, así
+ * que un componente nuevo que se olvidara el passthrough entero pasaba en verde: la regla anterior
+ * comparaba una contra la otra y "ninguna" las hacía iguales.
+ *
+ * Los que heredan atributos nativos (`native.count`) ya traen las dos. Los que no dibujan ninguna
+ * caja —un provider, un portal, un Fragment— no pueden aceptar ninguna, y van en `SIN_CAJA_EXENTO`
+ * con el motivo.
+ */
+export const noDejaPersonalizarLaCaja = (component) => {
+  if (component.native?.count || SIN_CAJA_EXENTO.has(component.name)) return null;
+  const n = vivas(component).map((p) => p.name);
+  const faltan = ["className", "style"].filter((k) => !n.includes(k));
+  if (!faltan.length) return null;
+  const lista = faltan.map((k) => `\`${k}\``).join(" ni ");
+  return (
+    `${component.name} no acepta ${lista} (${component.file}). Si dibuja una caja, van los dos; ` +
+    `si no dibuja ninguna, va en SIN_CAJA_EXENTO con el motivo.`
+  );
+};
+
+/**
  * Un overlay cuyo `onClose` promete una razón y cuyo cuerpo la colapsa a una sola constante.
  *
  * Por qué hace falta mirar el CUERPO. La regla de más abajo verifica la FIRMA, y eso no alcanza:
@@ -281,26 +320,8 @@ describe("convenciones de API", () => {
     expect(components.flatMap(violaVocabularioDeSize)).toEqual([]);
   });
 
-  it("`className` y `style` van juntos: quien acepta uno acepta el otro", () => {
-    // Un componente que deja poner una clase pero no un estilo en línea es una sorpresa: el
-    // consumidor descubre el hueco recién cuando lo necesita. Medido antes de este gate:
-    // `KapiNavBadge` y `KapiTabPanel` eran los únicos dos así en 126, y los dos dibujan caja.
-    //
-    // Los que heredan atributos nativos ya traen los dos, así que no entran acá; y los que no
-    // dibujan ninguna caja (providers, portales, un Fragment) no pueden aceptar ninguno.
-    const malas = [];
-    for (const c of components) {
-      if (c.native?.count) continue;
-      const n = vivas(c).map((p) => p.name);
-      const conClase = n.includes("className");
-      const conEstilo = n.includes("style");
-      if (conClase === conEstilo) continue;
-      malas.push(
-        `${c.name} acepta \`${conClase ? "className" : "style"}\` pero no ` +
-          `\`${conClase ? "style" : "className"}\` (${c.file}). Si dibuja una caja, van los dos.`
-      );
-    }
-    expect(malas).toEqual([]);
+  it("todo componente que dibuja una caja acepta `className` y `style`", () => {
+    expect(components.map(noDejaPersonalizarLaCaja).filter(Boolean)).toEqual([]);
   });
 
   it("`onClose` dice por qué se cerró", () => {
@@ -329,7 +350,8 @@ describe("convenciones de API", () => {
     const huerfanas = [
       ...[...TONO_EXENTO.keys()].map((k) => k.split(".")[0]),
       ...APERTURA_EXENTA.keys(),
-      ...RAZON_UNICA_EXENTA.keys()
+      ...RAZON_UNICA_EXENTA.keys(),
+      ...SIN_CAJA_EXENTO.keys()
     ].filter((n) => !nombres.has(n));
     expect(huerfanas).toEqual([]);
   });
@@ -399,6 +421,30 @@ describe("las reglas pueden fallar de verdad", () => {
       ).toBeNull();
     }
     expect(violaContratoDeOnChange(conOnChange("(value: string) => void", []))).toBeNull();
+  });
+
+  it("`className`/`style`: detecta que falte una, que falten las dos, y respeta passthrough y exenciones", () => {
+    const clase = { name: "className", type: "string | undefined" };
+    const estilo = { name: "style", type: "CSSProperties | undefined" };
+
+    // las dos: pasa
+    expect(noDejaPersonalizarLaCaja(falso([clase, estilo]))).toBeNull();
+    // una sola: falla, y nombra la que falta
+    expect(noDejaPersonalizarLaCaja(falso([clase]))).toMatch(/no acepta `style`/);
+    expect(noDejaPersonalizarLaCaja(falso([estilo]))).toMatch(/no acepta `className`/);
+    // ninguna: falla nombrando las dos. La regla anterior lo dejaba pasar, porque comparaba una
+    // contra la otra y "ninguna" las hacía iguales.
+    expect(noDejaPersonalizarLaCaja(falso([]))).toMatch(/no acepta `className` ni `style`/);
+    // passthrough nativo: ya las trae
+    expect(
+      noDejaPersonalizarLaCaja({ ...falso([]), native: { count: 3, sources: ["HTMLAttributes"] } })
+    ).toBeNull();
+    // exento por no dibujar caja
+    expect(noDejaPersonalizarLaCaja(falso([], { name: "KapiLocaleProvider" }))).toBeNull();
+    // una prop deprecada no cuenta como aceptada
+    expect(noDejaPersonalizarLaCaja(falso([clase, { ...estilo, deprecated: "usar className" }]))).toMatch(
+      /no acepta `style`/
+    );
   });
 
   it("`size`: detecta un nombre fuera del vocabulario", () => {
