@@ -74,6 +74,15 @@ if (dialogProto && typeof dialogProto.showModal !== "function") {
     this.setAttribute("open", "");
   };
   dialogProto.showModal = function showModal(this: HTMLDialogElement) {
+    // El navegador TIRA si el elemento no está en el documento, y el doble tiene que hacer lo
+    // mismo: sin esto, un `showModal()` sobre un nodo desconectado pasa en verde en vitest y
+    // revienta recién en el navegador de un consumidor, con un error que no dice de dónde salió.
+    if (!this.isConnected) {
+      throw new DOMException(
+        "Failed to execute 'showModal' on 'HTMLDialogElement': The element is not in a Document.",
+        "InvalidStateError"
+      );
+    }
     this.setAttribute("open", "");
     modals.add(this);
     const target =
