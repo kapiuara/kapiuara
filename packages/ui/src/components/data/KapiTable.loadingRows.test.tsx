@@ -100,3 +100,52 @@ describe("alto del estado vacío", () => {
     expect(regla.slice(0, regla.indexOf("}"))).toContain("vertical-align: middle");
   });
 });
+
+/*
+ * `clamp`: una celda de listado tiene un alto CONOCIDO.
+ *
+ * MEDIDO en una app real, con nombres de carrera largos y la columna en `flex`: una fila quedaba
+ * en 296px al lado de otras de 62. Un listado es para RECORRER, y una fila que crece sola rompe el
+ * recorrido de forma impredecible — el alto de la tabla pasa a depender de qué le tocó a esa
+ * página.
+ *
+ * POR QUÉ LO DECIDE LA COLUMNA Y NO LA APP. Esa app lo había resuelto con una clase propia en su
+ * CSS, y una limpieza no relacionada se la llevó puesta sin que nada lo cazara: las filas
+ * volvieron a crecer y todo seguía «viéndose normal». Que una celda no pueda estirar su fila sin
+ * límite es una propiedad de la TABLA; dejarla afuera obliga a cada consumidor a redescubrirla.
+ */
+describe("clamp de celda", () => {
+  const columnas = [{ key: "name" as const, label: "Nombre", clamp: 2 }];
+  const filas = [{ id: "r1", name: "x".repeat(400) }];
+
+  it("acota la celda a las líneas pedidas", () => {
+    const { container } = renderKapi(
+      <KapiTable<{ id: string; name: string }> columns={columnas} rows={filas} keyField="id" />
+    );
+    const celda = container.querySelector("tbody .kapi-cell-clamp");
+
+    expect(celda).not.toBeNull();
+    expect((celda as HTMLElement).style.getPropertyValue("--kapi-cell-lines")).toBe("2");
+  });
+
+  it("sin `clamp` no envuelve la celda: una columna corta no paga nada", () => {
+    const { container } = renderKapi(
+      <KapiTable<{ id: string; name: string }>
+        columns={[{ key: "name", label: "Nombre" }]}
+        rows={filas}
+        keyField="id"
+      />
+    );
+
+    expect(container.querySelector(".kapi-cell-clamp")).toBeNull();
+  });
+
+  it("el CSS acota por líneas y recorta lo que sobra", () => {
+    const css = readFileSync(join(import.meta.dirname, "KapiTable.css"), "utf8");
+    const regla = css.slice(css.indexOf(".kapi-cell-clamp {"));
+    const cuerpo = regla.slice(0, regla.indexOf("}"));
+
+    expect(cuerpo).toContain("-webkit-line-clamp: var(--kapi-cell-lines");
+    expect(cuerpo).toContain("overflow: hidden");
+  });
+});

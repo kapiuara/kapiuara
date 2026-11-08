@@ -1,5 +1,29 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: `clamp` en una columna de `KapiTable`
+
+Acota la celda a N líneas y recorta con elipsis lo que sobra.
+
+**Por qué lo decide la TABLA y no cada app.** Una app lo había resuelto con una clase propia en su
+CSS, y una limpieza no relacionada se la llevó puesta sin que nada lo cazara: las filas volvieron a
+crecer y todo seguía «viéndose normal». Que una celda no pueda estirar su fila sin límite es una
+propiedad de la tabla; dejarla afuera obliga a cada consumidor a redescubrirla, y a perderla en
+cualquier refactor de su hoja de estilos.
+
+Medido en esa app, con nombres largos y la columna en `flex`: **una fila de 296px al lado de otras
+de 62**. Un listado es para recorrer, y una fila que crece sola rompe el recorrido de forma
+impredecible, porque el alto de la tabla pasa a depender de qué le tocó a esa página.
+
+**`2` suele ser el número, y no `1`.** Con una sola línea, dos valores que comparten prefijo se
+cortan en el mismo punto y se leen idénticos: «Profesorado de Enseñanza Superior- Ciclo de
+Complementación Curricular» y «Profesorado de Enseñanza Superior- Especialización en Comunicación
+Corporativa». La columna deja de distinguir, que es lo único que tiene que hacer en un listado.
+
+El envoltorio aparece **sólo** con `clamp`: una columna corta no paga un nodo extra por celda, que
+en una tabla de 20 filas por 8 columnas no es gratis.
+
 ## 0.15.2
 
 ### Agregado: una guía de cómo se arma una pantalla, y `fill` en `KapiStack`
