@@ -93,7 +93,22 @@ export const renderCell = <T,>(
   text: Pick<KapiTableLabels, "copy">,
   onCopy: ((value: unknown) => void) | undefined
 ): ReactNode => {
-  const content = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+  const crudo = c.render ? c.render(r) : (readCell(r, c.key) as ReactNode);
+  /*
+   * El envoltorio sólo aparece con `clamp`: una columna corta no paga un nodo extra por fila, que
+   * en una tabla de 20 filas por 8 columnas no es gratis.
+   *
+   * El número va por variable CSS y no por `style.WebkitLineClamp` para que la regla viva en la
+   * hoja, con su `display: -webkit-box` y su `overflow`, en vez de repartida entre JS y CSS.
+   */
+  const content =
+    c.clamp === undefined ? (
+      crudo
+    ) : (
+      <span className="kapi-cell-clamp" style={{ "--kapi-cell-lines": String(c.clamp) } as CSSProperties}>
+        {crudo}
+      </span>
+    );
   if (!c.copyable) return content;
   const value = c.copyValue ? c.copyValue(r) : readCell(r, c.key);
   return (

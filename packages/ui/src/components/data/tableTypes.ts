@@ -54,6 +54,18 @@ type KapiTableColumnBase<T> = {
   resizable?: boolean | undefined;
   /** Ancho mínimo (px) al redimensionar. Default 60. */
   minWidth?: number | undefined;
+  /**
+   * Acota la celda a N líneas y recorta con elipsis lo que sobra. Sin esto, una celda larga estira
+   * su fila sin límite (con `flex`) o empuja la tabla a lo ancho (sin él).
+   *
+   * Un listado es para RECORRER: una fila que crece sola rompe el recorrido, y lo rompe de forma
+   * impredecible porque el alto pasa a depender de qué le tocó a esa página. Medido en una app
+   * real: una fila de 296px al lado de otras de 62.
+   *
+   * `2` suele ser el número: con UNA sola línea, dos valores que comparten prefijo se cortan en el
+   * mismo punto y se leen idénticos, así que la columna deja de distinguir.
+   */
+  clamp?: number | undefined;
   /** Entra en el filtro de la tabla (en "Todas" y en el selector de columna). Default `true`. */
   filterable?: boolean | undefined;
   /** Texto con el que compara el filtro, p. ej. para celdas que muestran un badge (default: `row[key]`). */

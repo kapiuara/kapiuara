@@ -148,6 +148,15 @@
 .kapi-table-state > span {
   vertical-align: middle;
 }
+/* Acota una celda a N líneas (`clamp` de la columna) y recorta lo que sobra.
+   `-webkit-box` es el único mecanismo con soporte real para recortar por LÍNEAS y no por alto en
+   px; `line-clamp` a secas todavía no alcanza. El número lo pone la celda en `--kapi-cell-lines`. */
+.kapi-cell-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: var(--kapi-cell-lines, 2);
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .kapi-table-spin {
   display: inline-block;
   margin-inline-end: var(--kapi-space-4);
