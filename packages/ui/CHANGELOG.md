@@ -1,5 +1,31 @@
 # Changelog — @kapiuara/ui
 
+## No publicado
+
+### Agregado: una guía de cómo se arma una pantalla, y `fill` en `KapiStack`
+
+El README listaba 126 componentes por nombre y **no decía cómo se componen**. Eso no es un hueco
+cosmético: un consumidor que mira la lista vuelve a derivar el chasis de una pantalla a mano y
+pierde la tarde en el `min-height: 0` que nadie recuerda. Pasó de verdad, con el front nuevo:
+reinventó una cabecera que `KapiPageHeader` ya resolvía mejor —con migas, colapso al scrollear y
+acciones que bajan en pantallas angostas— y re-derivó el layout de alto completo que
+`demo/views/screens/` ya tenía resuelto.
+
+La sección nueva dice qué pieza resuelve qué, con el ejemplo armado, y apunta a `demo/views/screens/`
+como la referencia viva: diez pantallas con su CSS, que es de donde se portan los chasis.
+
+**`KapiStack` suma `fill`**, que es la mecánica que se copiaba a mano en cada consumidor: ocupa el
+alto que le deja su padre flex para que UN hijo crezca y scrollee adentro. Es `flex: 1` MÁS
+`min-height: 0`, y el segundo es el que se olvida: sin él la pila no puede encogerse y el scroll se
+va a la página entera, así que el pie con el total y el paginador se sale de la vista.
+
+`fill` es un contrato de a dos —`KapiStack fill` con `KapiTable fill`—, y con uno solo el síntoma es
+mudo: la tabla mide lo que miden sus filas y nada avisa.
+
+Lo que NO entra a la librería, a propósito: el orden vertical de una pantalla (migas, avisos,
+perspectivas, filtros, contenido). Es una decisión de producto, y congelarlo acá lo volvería un
+cambio que rompe para todos. La guía dice que cada app lo escriba una vez en un chasis propio.
+
 ## 0.15.1
 
 ### Corregido: un overlay que se desmontaba enseguida dejaba la pantalla EN BLANCO

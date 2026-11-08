@@ -159,6 +159,70 @@ que además sirve de destino de salto.
 El contraste de los tokens de texto se verifica en `visual/a11y.spec.ts` (axe en Chromium real); los
 tests DOM no pueden hacerlo porque jsdom no resuelve colores computados.
 
+## Cómo se arma una pantalla
+
+El inventario de abajo dice QUÉ hay. Esta sección dice cómo se componen, que es lo que no se deduce
+de una lista de nombres: un consumidor que mira 126 componentes sueltos vuelve a derivar el chasis a
+mano, y pierde la tarde en el `min-height: 0` que nadie recuerda.
+
+**La referencia viva es `demo/views/screens/`.** Ahí hay diez pantallas armadas —listado, detalle,
+chat, portal— con su `screens.css`. No es un ejemplo de juguete: es el mismo juego de pantallas del
+que se portan los chasis. Cuando algo de acá quede viejo, esas pantallas son la verdad.
+
+### Una pantalla de listado
+
+Tres piezas, y las tres están en la librería:
+
+```tsx
+<KapiShell rail={<KapiRail … />} panel={<KapiContextSlot …>…</KapiContextSlot>}>
+  <KapiStack fill gap="var(--kapi-space-7)">
+    <KapiPageHeader title="Personas" breadcrumbs={[{ label: "Gestión" }]} actions={<KapiButton …/>} />
+
+    <div className="kapi-filters">
+      <label className="kapi-filterchip">
+        <Search size={15} /> <input type="search" aria-label="Buscar" />
+      </label>
+      <KapiDropdown label="Sede" icon={<MapPin size={15} />} … />
+    </div>
+
+    <KapiTable card fill columns={…} rows={…} pagination={{ … }} />
+  </KapiStack>
+</KapiShell>
+```
+
+| Pieza             | Qué resuelve                                                                                                                                                    |
+| ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `KapiPageHeader`  | Migas, título y acciones. Se colapsa al scrollear y, bajo 560px, baja las acciones. **No la escribas a mano**: una cabecera propia es un `<h1>` sin nada de eso |
+| `KapiStack fill`  | La pantalla ocupa el alto y deja crecer a UN hijo (`flex: 1; min-height: 0`)                                                                                    |
+| `KapiTable card`  | Envuelve tabla **y** paginación en una tarjeta. Sin esto el total y el paginador flotan sobre el fondo                                                          |
+| `KapiTable fill`  | El área de filas se estira y scrollea adentro, así el pie queda SIEMPRE a la vista                                                                              |
+| `kapi-filters`    | La fila de filtros: alinea y baja de línea lo que no entra                                                                                                      |
+| `kapi-filterchip` | El envase de un filtro con ícono (el buscador). `KapiDropdown` ya viene con esa cara                                                                            |
+
+**`fill` es un contrato de a dos.** El padre tiene que tener alto y el hijo que crece tiene que
+pedirlo: `KapiStack fill` + `KapiTable fill`. Con uno solo no pasa nada, y el síntoma es mudo — la
+tabla mide lo que miden sus filas y el pie se va de la pantalla.
+
+### Dónde va cada cosa
+
+Tres niveles, y el reparto importa más de lo que parece:
+
+- **El riel** agrupa y ordena las ÁREAS. Es lo más estable de la app.
+- **El panel** lleva lo de ADENTRO del área: a qué pantalla ir, qué buscar para abrir.
+- **Los filtros** van en una FILA SOBRE LA TABLA, nunca en el panel.
+
+Un filtro en el panel se disfraza de navegación: parece algo que elegís ANTES de mirar, cuando es
+algo que ajustás MIENTRAS mirás. Y uno solo allá deja a los otros huérfanos del otro lado de la
+pantalla, lejos de los datos que achican.
+
+### Lo que la pantalla pone de su lado
+
+El ORDEN vertical —migas, avisos, perspectivas, filtros, contenido— **no está en la librería a
+propósito**: es una decisión de producto, y congelarlo acá lo volvería un cambio que rompe para
+todos. Lo que sí conviene es que cada app lo escriba UNA vez en un chasis propio y lo reusen sus
+pantallas; si cada una elige su orden, dos listados que se abren uno después del otro se leen
+distinto. `demo/views/screens/` muestra uno armado.
+
 ## Inventario de componentes
 
 Todos los componentes que exporta el paquete, por área. Las props de cada uno están en la vista

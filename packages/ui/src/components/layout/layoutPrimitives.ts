@@ -41,15 +41,17 @@ type PrimitiveProps = { className: string; style: CSSProperties };
 export const stackProps = ({
   gap,
   align,
+  fill,
   className,
   style
 }: {
   gap?: KapiGap | undefined;
   align?: KapiAlign | undefined;
+  fill?: boolean | undefined;
   className?: string | undefined;
   style?: CSSProperties | undefined;
 } = {}): PrimitiveProps => ({
-  className: join("kapi-stackx", className),
+  className: join("kapi-stackx", fill === true && "kapi-stackx--fill", className),
   style: { ...compact({ gap: gapValue(gap), alignItems: align && ALIGN[align] }), ...style }
 });
 
