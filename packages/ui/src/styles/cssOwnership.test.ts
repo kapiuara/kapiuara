@@ -346,13 +346,18 @@ describe("una sola clase, un solo dueño de su base", () => {
   });
 
   it("la base de .kapi-filterchip es sólo de kapi.css, que es la que esperan sus tres consumidores", () => {
-    // Los tres usan la clase base a mano para verse como control de filtro. Si alguien vuelve a
-    // declararla en otro archivo, se rompen los tres de golpe y en silencio. El chip que antes
-    // dibujaba KapiDropdown ahora lo dibuja `<KapiSelect variant="chip">` (S10), y Dropdown lo envuelve.
+    // Los tres usan la clase base para verse como control de filtro. Si alguien vuelve a declararla
+    // en otro archivo, se rompen los tres de golpe y en silencio. El chip que antes dibujaba
+    // KapiDropdown ahora lo dibuja `<KapiSelect variant="chip">` (S10), y Dropdown lo envuelve.
+    //
+    // El tercero era `demo/views/screens/PersonasListView.tsx`, que la escribía A MANO. Eso dejó de
+    // ser cierto cuando esa pantalla pasó a `KapiSearchChip`, y está bien que haya dejado de serlo:
+    // el demo no debería nombrar una clase interna. Ahora el consumidor es el componente, a través
+    // de `searchChipClasses`.
     const consumers = [
       "src/components/inputs/KapiSelect.tsx",
       "src/components/data/KapiTableToolbar.tsx",
-      "demo/views/screens/PersonasListView.tsx"
+      "src/components/inputs/searchChipLogic.ts"
     ];
     for (const consumer of consumers) {
       expect(usesClass(read(consumer), "kapi-filterchip"), `${consumer} dejó de usar la clase base`).toBe(
