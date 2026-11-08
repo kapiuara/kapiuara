@@ -44,7 +44,7 @@ const bodyScrollLockOf = (doc: Document) => {
 
 /**
  * Abre el diálogo como modal. Exportada para testearla sola: el camino que importa no se puede
- * reproducir montando componentes (ver `dialogoDesconectado.test.tsx`).
+ * reproducir montando componentes (ver el comentario de abajo).
  */
 export const openModal = (el: HTMLDialogElement) => {
   if (el.open) return;
