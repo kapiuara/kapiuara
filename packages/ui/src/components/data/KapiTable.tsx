@@ -169,7 +169,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   pagination,
   dataset,
   loading = false,
-  loadingRows = DEFAULT_LOADING_ROWS,
+  loadingRows,
   card = false,
   emptyMessage,
   loadingMessage,
@@ -500,6 +500,22 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   const { start, end, padTop, padBottom } = virtualList;
   const slice = bodyRows.slice(start, end);
   // Posición absoluta de la fila (para "Seleccionar fila N"): con paginación, suma las páginas previas.
+  /*
+   * El esqueleto ocupa el lugar de lo que VIENE, no un número fijo.
+   *
+   * Medido en una app real con 20 filas por página y la tabla en `fill`: el `tbody` pasaba de
+   * 1240px con datos a 200px cargando. La tarjeta mantiene su alto —eso lo sostiene `fill`— pero
+   * adentro el área se vacía, el scroll interno desaparece y vuelve, y al llegar los datos todo
+   * salta. Se ve como «cinco filas grises y después la tabla entera».
+   *
+   * El `pageSize` es exactamente lo que la página va a dibujar, así que con él el alto antes y
+   * después es el mismo. Sin paginado no hay forma de saberlo y queda el default chico.
+   *
+   * `??` y no `||`: `loadingRows={0}` es una opción con sentido —muestra el mensaje de carga en vez
+   * del esqueleto— y con `||` el paginado se la comería.
+   */
+  const skeletonRowCount = loadingRows ?? paging?.pageSize ?? DEFAULT_LOADING_ROWS;
+
   const pageOffset = paging ? Math.max(0, paging.page - 1) * paging.pageSize : 0;
 
   const { cortaDerecha, cortaIzquierda, medirBordes } = useTableEdges(ref, visibleColumns);
@@ -600,7 +616,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
     if (pagePropOut !== null) onPageChangeRef.current?.(pagePropOut);
   }, [pagePropOut]);
 
-  const skeletonRows = Array.from({ length: loadingRows }, (_, row) => (
+  const skeletonRows = Array.from({ length: skeletonRowCount }, (_, row) => (
     <tr key={`sk-${row}`} className="kapi-table-skrow" aria-hidden>
       {selectable && (
         <td className="is-sticky kapi-cbcol" style={{ insetInlineStart: 0 }}>
@@ -787,7 +803,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
             </tr>
           </thead>
           <tbody>
-            {loading && (loadingRows > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
+            {loading && (skeletonRowCount > 0 ? skeletonRows : stateRow(colSpan, loadingContent, true))}
             {!loading && bodyRows.length === 0 && stateRow(colSpan, emptyContent)}
             {!loading && bodyRows.length > 0 && padTop > 0 && (
               <tr aria-hidden style={{ height: padTop }}>

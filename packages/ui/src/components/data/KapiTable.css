@@ -127,6 +127,23 @@
   text-align: center;
   color: var(--kapi-muted);
   white-space: normal;
+  /* Centrado en el alto que le da la regla de abajo, no pegado arriba. */
+  vertical-align: middle;
+}
+/*
+ * Sin filas, la tabla ocupa el alto que le dejaron, para que el estado vacío quede CENTRADO.
+ *
+ * Medido con la tabla en `fill` y sin resultados: el área de filas medía 657px y el mensaje ocupaba
+ * 45px arriba de todo, con 600px de blanco debajo. Un estado vacío con ícono y título —`KapiEmpty`,
+ * que es lo que corresponde poner acá— se veía igual de desamparado, porque el problema no era el
+ * contenido sino que la celda no tenía alto.
+ *
+ * `:has(.kapi-table-staterow)` ACOTA la regla a ese caso, y el acote es lo importante: `height:
+ * 100%` suelto estira las filas de verdad. Medido con tres filas y la regla sin acotar, cada fila
+ * pasaba a repartirse el alto; con el `:has`, las tres se quedan en sus 62px.
+ */
+.kapi-table2:has(.kapi-table-staterow) {
+  height: 100%;
 }
 .kapi-table-state > span {
   vertical-align: middle;

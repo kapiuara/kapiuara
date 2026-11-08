@@ -422,7 +422,7 @@ export type KapiTableProps<
   dataset?: KapiTableDataset | undefined;
   /** Reemplaza las filas por un estado de carga. */
   loading?: boolean | undefined;
-  /** Cantidad de filas skeleton durante la carga (default 5). Con `0` se muestra el spinner con `loadingMessage`. */
+  /** Cantidad de filas skeleton durante la carga. Default: el `pageSize` del paginado, para que el esqueleto ocupe el mismo alto que los datos que vienen y no haya salto; sin paginado, 5. Con `0` se muestra el spinner con `loadingMessage`. */
   loadingRows?: number | undefined;
   /** Envuelve la tabla (y su paginación) en una card. Default `false`. */
   card?: boolean | undefined;
