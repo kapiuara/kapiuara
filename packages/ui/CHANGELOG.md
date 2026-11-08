@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## No publicado
+## 0.15.1
 
 ### Corregido: un overlay que se desmontaba enseguida dejaba la pantalla EN BLANCO
 
