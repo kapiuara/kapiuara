@@ -323,6 +323,43 @@ export type KapiFooProps = {
 - El JSDoc tiene que ir en un tipo de varias líneas: TypeScript no asocia el comentario a miembros de un tipo
   escrito en una sola línea (`{ /** … */ a: string }`).
 
+## Ganchos `data-*` para estilar
+
+Algunos componentes exponen su estado en un atributo `data-*` del elemento, para que puedas
+estilarlo sin depender de una clase interna ni de un `:has()` frágil.
+
+**Estos son estables** y podés targetearlos:
+
+| Atributo       | Dónde                                         | Valores                                        |
+| -------------- | --------------------------------------------- | ---------------------------------------------- |
+| `data-state`   | `KapiOffcanvas`, `KapiCountdown`              | `open` / `closed`; el countdown usa su tramo   |
+| `data-side`    | `KapiPopover`, `KapiTooltip`, `KapiOffcanvas` | el lado resuelto después del flip              |
+| `data-closing` | `KapiModal`, `KapiPopover`, `KapiOffcanvas`   | presente mientras corre la animación de salida |
+| `data-variant` | `KapiChatDivider`                             | `day` / `unread`                               |
+| `data-tone`    | `KapiSegmented` (ítems)                       | un `KapiTone`                                  |
+| `data-motion`  | la raíz `.kapi`                               | `reduced` con el switch de movimiento          |
+
+```css
+/* El popover, con el triángulo del lado que le tocó */
+.mi-popover[data-side="top"] {
+  --flecha: rotate(180deg);
+}
+
+/* Nada se anima mientras sale, si vos ya lo manejás */
+.mi-modal[data-closing] {
+  transition: none;
+}
+```
+
+**Todo lo demás que veas en el DOM es interno.** `data-col`, `data-vindex`, `data-cmd-id`,
+`data-kapisel-index` y compañía los usa el propio JS del componente para encontrarse a sí mismo, y
+pueden cambiar de nombre o desaparecer sin que eso sea un cambio que rompe. Si necesitás uno que no
+está en la tabla, es mejor pedirlo que atarse a él.
+
+La razón de no listarlos todos: un contrato que congela cada atributo del DOM congela también la
+implementación, y después no se puede mover nada. La tabla crece cuando algo lo amerita, no por
+defecto.
+
 ## Consumo de estilos
 
 Todo el CSS (los tokens de `@kapiuara/tokens`, el shell y el CSS co-locado de cada componente:
