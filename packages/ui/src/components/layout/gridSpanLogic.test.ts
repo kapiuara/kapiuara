@@ -154,6 +154,43 @@ describe("gridSpan.css", () => {
     expect(bps).toEqual(KAPI_BREAKPOINTS.filter((bp) => bp !== "xs"));
   });
 
+  const blocks = (re: RegExp) =>
+    [...css.matchAll(re)].map((m) => ({ min: Number(m[1]), selector: m[2]!.trim(), body: norm(m[3]!) }));
+  const norm = (b: string) => b.replace(/\s+/g, " ").trim();
+  const containerRules = () =>
+    blocks(/@container kapi-span \(min-width: (\d+)px\) \{\s*([^{]+)\{([^}]*)\}\s*\}/g);
+  const mediaRules = () => blocks(/@media \(min-width: (\d+)px\) \{\s*([^{]+)\{([^}]*)\}\s*\}/g);
+
+  it("modo contenedor: las cinco reglas siguen con su selector de siempre (no se tocó)", () => {
+    const rules = containerRules();
+    expect(rules).toHaveLength(5);
+    for (const r of rules) {
+      expect(r.selector).toBe(".kapi-gridx--span:not([data-kapi-bp]) > .kapi-col");
+    }
+  });
+
+  it("modo viewport: los @media repiten los umbrales de DEFAULT_BREAKPOINTS", () => {
+    const expected = KAPI_BREAKPOINTS.filter((bp) => bp !== "xs").map((bp) => DEFAULT_BREAKPOINTS[bp]);
+    expect(mediaRules().map((r) => r.min)).toEqual(expected);
+  });
+
+  it("modo viewport: cada @media asigna lo mismo que su @container (no pueden derivar)", () => {
+    const media = mediaRules();
+    const container = containerRules();
+    expect(media.length).toBe(container.length);
+    media.forEach((m, i) => {
+      expect(m.min).toBe(container[i]!.min);
+      expect(m.body).toBe(container[i]!.body);
+      expect(m.selector).toBe(".kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col");
+    });
+  });
+
+  it("modo viewport: una regla base lo devuelve a xs, así el @container no se filtra", () => {
+    expect(css).toMatch(
+      /\.kapi-gridx--span\.kapi-gridx--viewport:not\(\[data-kapi-bp\]\) > \.kapi-col \{\s*--_s: var\(--_s-xs\);\s*--_o: var\(--_o-xs\);\s*--_r: var\(--_r-xs\);\s*\}/
+    );
+  });
+
   it("el CSS nunca escribe una custom property de entrada con valor propio: sólo las resetea", () => {
     expect(css).not.toMatch(/--kapi-col-(span|offset|order)-\w+:\s*(?!initial)\d/);
   });

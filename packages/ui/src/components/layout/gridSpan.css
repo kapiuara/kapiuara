@@ -12,9 +12,12 @@
  *  2. El breakpoint activo elige un eslabón: `--_s: var(--_s-md)`. Lo elige un `@container` sobre el
  *     ancho de la grilla (default, sin JS) o, si la grilla tiene `breakpoints` propios, el atributo
  *     `data-kapi-bp` que escribe `KapiGrid` al medirse. Los dos caminos son excluyentes.
+ *  3. Con `viewport` el mismo eslabón lo elige un `@media` sobre el ancho de la ventana (sin JS).
+ *     Es un tercer camino sobre la MISMA cadena, no una copia de ella.
  *
  * LOS UMBRALES DE ABAJO (576/768/992/1200/1400) DUPLICAN `DEFAULT_BREAKPOINTS` de gridSpanLogic.ts:
- * CSS no deja leer una variable dentro de la condición de un @container. Los ata un test.
+ * CSS no deja leer una variable dentro de la condición de un @container. Los ata un test, y
+ * lo mismo vale para los @media del modo `viewport`.
  */
 .kapi {
   .kapi-gridx.kapi-gridx--span {
@@ -105,6 +108,54 @@
   }
   @container kapi-span (min-width: 1400px) {
     .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-xxl);
+      --_o: var(--_o-xxl);
+      --_r: var(--_r-xxl);
+    }
+  }
+
+  /*
+   * Camino `viewport` (opt-in, KapiGrid `viewport`): el breakpoint lo decide el ancho de la VENTANA
+   * (@media), como `<Col md>` de Bootstrap. Mismos eslabones `--_s-*`, mismos cuerpos que los
+   * @container de arriba: lo único que cambia es qué consulta elige el eslabón. Los ata un test.
+   * Va con una clase más (0,5,0 contra 0,4,0 de los @container) para ganarles sin tocarlos: la regla
+   * base devuelve la columna a xs, así un @container que cumple no se filtra cuando el @media no.
+   */
+  .kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col {
+    --_s: var(--_s-xs);
+    --_o: var(--_o-xs);
+    --_r: var(--_r-xs);
+  }
+  @media (min-width: 576px) {
+    .kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-sm);
+      --_o: var(--_o-sm);
+      --_r: var(--_r-sm);
+    }
+  }
+  @media (min-width: 768px) {
+    .kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-md);
+      --_o: var(--_o-md);
+      --_r: var(--_r-md);
+    }
+  }
+  @media (min-width: 992px) {
+    .kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-lg);
+      --_o: var(--_o-lg);
+      --_r: var(--_r-lg);
+    }
+  }
+  @media (min-width: 1200px) {
+    .kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-xl);
+      --_o: var(--_o-xl);
+      --_r: var(--_r-xl);
+    }
+  }
+  @media (min-width: 1400px) {
+    .kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp]) > .kapi-col {
       --_s: var(--_s-xxl);
       --_o: var(--_o-xxl);
       --_r: var(--_r-xxl);

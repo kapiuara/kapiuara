@@ -1,6 +1,6 @@
 import { createRef } from "react";
 import { act, screen } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiCol } from "./KapiCol";
@@ -176,6 +176,106 @@ describe("KapiCol", () => {
   it("no tiene violaciones de accesibilidad", async () => {
     const { container } = renderKapi(
       <KapiGrid columns={12} breakpoints={{ md: 600 }}>
+        <KapiCol span={{ xs: 12, md: 6 }}>uno</KapiCol>
+        <KapiCol span={{ xs: 12, md: 6 }}>dos</KapiCol>
+      </KapiGrid>
+    );
+    expect(await axe(container)).toHaveNoViolations();
+  });
+});
+
+describe("KapiGrid viewport", () => {
+  const originalInner = Object.getOwnPropertyDescriptor(window, "innerWidth");
+  const setViewport = (w: number) => {
+    Object.defineProperty(window, "innerWidth", { configurable: true, writable: true, value: w });
+  };
+  const resizeWindow = async (w: number) => {
+    setViewport(w);
+    await act(async () => {
+      window.dispatchEvent(new Event("resize"));
+      await new Promise((r) => setTimeout(r, 40));
+    });
+  };
+
+  afterEach(() => {
+    if (originalInner) Object.defineProperty(window, "innerWidth", originalInner);
+    vi.restoreAllMocks();
+  });
+
+  it("sin `viewport` no marca la grilla: el modo contenedor no cambia", () => {
+    renderKapi(<KapiGrid columns={12} data-testid="g" />);
+    const grid = screen.getByTestId("g");
+    expect(grid).not.toHaveClass("kapi-gridx--viewport");
+    expect(grid).not.toHaveAttribute("data-kapi-bp");
+    expect(observers).toHaveLength(0);
+  });
+
+  it("`viewport` sólo agrega la clase: sin JS, sin observer y sin data-kapi-bp (lo decide @media)", () => {
+    const add = vi.spyOn(window, "addEventListener");
+    renderKapi(<KapiGrid columns={12} viewport data-testid="g" />);
+    const grid = screen.getByTestId("g");
+    expect(grid).toHaveClass("kapi-gridx", "kapi-gridx--span", "kapi-gridx--viewport");
+    expect(grid).not.toHaveAttribute("data-kapi-bp");
+    expect(observers).toHaveLength(0);
+    expect(add.mock.calls.filter(([type]) => type === "resize")).toHaveLength(0);
+  });
+
+  it("`viewport` sigue escribiendo sólo custom properties", () => {
+    renderKapi(<KapiGrid columns={12} viewport gap={8} data-testid="g" />);
+    const grid = screen.getByTestId("g");
+    expect(grid.style.getPropertyValue("--kapi-grid-tracks")).toBe("12");
+    expect(grid.style.gridTemplateColumns).toBe("");
+    expect(grid.style.gap).toBe("");
+  });
+
+  it("`viewport` con `breakpoints` mide la ventana, no la grilla", () => {
+    width = 100;
+    setViewport(900);
+    renderKapi(<KapiGrid columns={12} viewport breakpoints={{ md: 600 }} data-testid="g" />);
+    expect(screen.getByTestId("g")).toHaveAttribute("data-kapi-bp", "md");
+    expect(observers).toHaveLength(0);
+  });
+
+  it("`viewport` con `breakpoints` reacciona al resize de la ventana", async () => {
+    setViewport(400);
+    renderKapi(<KapiGrid columns={12} viewport breakpoints={{ md: 600 }} data-testid="g" />);
+    expect(screen.getByTestId("g")).toHaveAttribute("data-kapi-bp", "xs");
+    await resizeWindow(1300);
+    expect(screen.getByTestId("g")).toHaveAttribute("data-kapi-bp", "xl");
+  });
+
+  it("varias grillas con `viewport` + `breakpoints` comparten UN listener de resize y lo sueltan al desmontar", () => {
+    setViewport(900);
+    const add = vi.spyOn(window, "addEventListener");
+    const remove = vi.spyOn(window, "removeEventListener");
+    const { unmount } = renderKapi(
+      <>
+        <KapiGrid columns={12} viewport breakpoints={{ md: 600 }} />
+        <KapiGrid columns={12} viewport breakpoints={{ lg: 700 }} />
+        <KapiGrid columns={12} viewport breakpoints={{ xl: 800 }} />
+      </>
+    );
+    expect(add.mock.calls.filter(([type]) => type === "resize")).toHaveLength(1);
+    unmount();
+    expect(remove.mock.calls.filter(([type]) => type === "resize")).toHaveLength(1);
+  });
+
+  it("`viewport` sin `columns` avisa en desarrollo: no puede no hacer nada en silencio", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderKapi(<KapiGrid viewport cols={3} data-testid="g" />);
+    expect(warn).toHaveBeenCalledTimes(1);
+    expect(String(warn.mock.calls[0]?.[0])).toMatch(/viewport.*columns/s);
+  });
+
+  it("`viewport` con `columns` no avisa", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    renderKapi(<KapiGrid viewport columns={12} />);
+    expect(warn).not.toHaveBeenCalled();
+  });
+
+  it("no tiene violaciones de accesibilidad", async () => {
+    const { container } = renderKapi(
+      <KapiGrid columns={12} viewport>
         <KapiCol span={{ xs: 12, md: 6 }}>uno</KapiCol>
         <KapiCol span={{ xs: 12, md: 6 }}>dos</KapiCol>
       </KapiGrid>

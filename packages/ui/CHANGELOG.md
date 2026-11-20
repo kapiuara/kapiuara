@@ -20,6 +20,12 @@ breakpoint. Es lo que usa el `<Col xs md lg xl>` de Bootstrap, así que sin esto
   por `grid-template-columns`, `grid-column` ni `gap` inline: un inline le gana a cualquier regla de la
   app. Un breakpoint que no se pasó por props se puede fijar con CSS común
   (`.mia { --kapi-col-span-md: 8 }`); uno pasado por props queda inline y sólo se pisa con `!important`.
+- `<KapiGrid columns={12} viewport>` es el modo opt-in que mide la **ventana** en vez del contenedor, como
+  el `<Col md="6">` de Bootstrap. Existe para migrar código escrito contra el viewport sin que el layout
+  cambie en silencio; el default sigue siendo el contenedor. Se declara en la grilla (nunca en la
+  columna, así no se mezclan los dos modos). Con los umbrales por defecto lo resuelve un `@media`, sin JS;
+  con `breakpoints` propios mide `window.innerWidth` por `onViewportChange` (un listener compartido).
+  Sin `columns` no hace nada y avisa en desarrollo. Sin tipos ni exports nuevos.
 - `cols`, `min` y `responsive` no cambian.
 - Tipos nuevos: `KapiBreakpoint`, `KapiBreakpoints`, `KapiColOrder`, `KapiColProps`, `KapiResponsive`.
 
