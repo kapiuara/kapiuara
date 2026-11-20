@@ -2,6 +2,27 @@
 
 ## Sin publicar
 
+### Agregado: grilla de columnas (`KapiGrid columns` + `KapiCol`)
+
+`KapiGrid` sólo tenía `cols`, `min` y `responsive`: ni span, ni offset, ni order, ni valores por
+breakpoint. Es lo que usa el `<Col xs md lg xl>` de Bootstrap, así que sin esto esas apps no podían migrar.
+
+- `<KapiGrid columns={12}>` activa el modo por columnas (gana sobre `cols`, `min` y `responsive`) y
+  `<KapiCol span offset order>` dibuja cada columna. Cada prop acepta un número o un objeto por
+  breakpoint, mobile-first: `span={{ xs: 6, md: 4, lg: 3, xl: 2 }}`. `order` también admite `"first"` y
+  `"last"`. Sin `span` la columna ocupa toda la fila.
+- **Los breakpoints miden el ancho de la propia grilla (container query), no el de la ventana**, a
+  diferencia de Bootstrap. Los umbrales por defecto son los de Bootstrap: 576 / 768 / 992 / 1200 / 1400.
+  Un `<Col md="6">` en un panel lateral angosto se apila antes que en Bootstrap.
+- `breakpoints={{ md: 600 }}` fija umbrales propios (px, números). Con esto la grilla se mide con
+  `ResizeObserver` y escribe `data-kapi-bp`; sin él no hay JS.
+- Todo pasa por custom properties (`--kapi-grid-tracks`, `--kapi-grid-gap`, `--kapi-col-span-md`…), nunca
+  por `grid-template-columns`, `grid-column` ni `gap` inline: un inline le gana a cualquier regla de la
+  app. Un breakpoint que no se pasó por props se puede fijar con CSS común
+  (`.mia { --kapi-col-span-md: 8 }`); uno pasado por props queda inline y sólo se pisa con `!important`.
+- `cols`, `min` y `responsive` no cambian.
+- Tipos nuevos: `KapiBreakpoint`, `KapiBreakpoints`, `KapiColOrder`, `KapiColProps`, `KapiResponsive`.
+
 ### Agregado: `KapiText`, `KapiTitle`, `KapiAnchor`, `KapiBox` y `KapiCenter`
 
 La librería no tenía un componente de texto: sólo siete clases sueltas (`.kapi-muted`, `.kapi-strong`,

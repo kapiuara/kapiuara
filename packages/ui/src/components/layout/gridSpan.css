@@ -1,0 +1,140 @@
+/*
+ * Grilla por columnas (KapiGrid `columns` + KapiCol): span / offset / order por breakpoint.
+ *
+ * TODO PASA POR CUSTOM PROPERTIES. El componente escribe inline sólo `--kapi-grid-tracks`,
+ * `--kapi-grid-gap` y `--kapi-col-{span|offset|order}-{bp}`, nunca `grid-template-columns`,
+ * `grid-column` ni `gap`: un inline le gana a cualquier regla de la app, y una custom property no.
+ * Así una app puede pisar el layout en un breakpoint con CSS común.
+ *
+ * Cómo se resuelve, mobile-first, sin JS:
+ *  1. Cada `.kapi-col` arma una cadena `--_s-xs` .. `--_s-xxl` (y lo mismo para offset y order): cada
+ *     eslabón toma su valor si lo hay y si no el del breakpoint menor. Resuelta una sola vez acá.
+ *  2. El breakpoint activo elige un eslabón: `--_s: var(--_s-md)`. Lo elige un `@container` sobre el
+ *     ancho de la grilla (default, sin JS) o, si la grilla tiene `breakpoints` propios, el atributo
+ *     `data-kapi-bp` que escribe `KapiGrid` al medirse. Los dos caminos son excluyentes.
+ *
+ * LOS UMBRALES DE ABAJO (576/768/992/1200/1400) DUPLICAN `DEFAULT_BREAKPOINTS` de gridSpanLogic.ts:
+ * CSS no deja leer una variable dentro de la condición de un @container. Los ata un test.
+ */
+.kapi {
+  .kapi-gridx.kapi-gridx--span {
+    --kapi-grid-gap: var(--kapi-space-6);
+    container: kapi-span / inline-size;
+    grid-template-columns: repeat(var(--kapi-grid-tracks), minmax(0, 1fr));
+    gap: var(--kapi-grid-gap);
+    /* Las entradas de un KapiCol se heredan: una grilla anidada no debe leer las de su columna. */
+    --kapi-col-span-xs: initial;
+    --kapi-col-span-sm: initial;
+    --kapi-col-span-md: initial;
+    --kapi-col-span-lg: initial;
+    --kapi-col-span-xl: initial;
+    --kapi-col-span-xxl: initial;
+    --kapi-col-offset-xs: initial;
+    --kapi-col-offset-sm: initial;
+    --kapi-col-offset-md: initial;
+    --kapi-col-offset-lg: initial;
+    --kapi-col-offset-xl: initial;
+    --kapi-col-offset-xxl: initial;
+    --kapi-col-order-xs: initial;
+    --kapi-col-order-sm: initial;
+    --kapi-col-order-md: initial;
+    --kapi-col-order-lg: initial;
+    --kapi-col-order-xl: initial;
+    --kapi-col-order-xxl: initial;
+  }
+
+  .kapi-col {
+    --_s-xs: var(--kapi-col-span-xs, var(--kapi-grid-tracks));
+    --_s-sm: var(--kapi-col-span-sm, var(--_s-xs));
+    --_s-md: var(--kapi-col-span-md, var(--_s-sm));
+    --_s-lg: var(--kapi-col-span-lg, var(--_s-md));
+    --_s-xl: var(--kapi-col-span-xl, var(--_s-lg));
+    --_s-xxl: var(--kapi-col-span-xxl, var(--_s-xl));
+    --_o-xs: var(--kapi-col-offset-xs, 0);
+    --_o-sm: var(--kapi-col-offset-sm, var(--_o-xs));
+    --_o-md: var(--kapi-col-offset-md, var(--_o-sm));
+    --_o-lg: var(--kapi-col-offset-lg, var(--_o-md));
+    --_o-xl: var(--kapi-col-offset-xl, var(--_o-lg));
+    --_o-xxl: var(--kapi-col-offset-xxl, var(--_o-xl));
+    --_r-xs: var(--kapi-col-order-xs, 0);
+    --_r-sm: var(--kapi-col-order-sm, var(--_r-xs));
+    --_r-md: var(--kapi-col-order-md, var(--_r-sm));
+    --_r-lg: var(--kapi-col-order-lg, var(--_r-md));
+    --_r-xl: var(--kapi-col-order-xl, var(--_r-lg));
+    --_r-xxl: var(--kapi-col-order-xxl, var(--_r-xl));
+    /* Breakpoint activo por defecto: xs. */
+    --_s: var(--_s-xs);
+    --_o: var(--_o-xs);
+    --_r: var(--_r-xs);
+    min-width: 0;
+    order: var(--_r);
+    /* La columna abarca offset + span pistas y el offset se descuenta con un margen: el % del margen
+       es del área de grilla entera, así (área + gap) * offset / (offset + span) = offset pistas + sus gaps. */
+    grid-column: span min(calc(var(--_s) + var(--_o)), var(--kapi-grid-tracks));
+    margin-inline-start: calc((100% + var(--kapi-grid-gap)) * var(--_o) / (var(--_o) + var(--_s)));
+  }
+
+  /* Camino por defecto: el breakpoint lo decide el ancho de la grilla (container query). */
+  @container kapi-span (min-width: 576px) {
+    .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-sm);
+      --_o: var(--_o-sm);
+      --_r: var(--_r-sm);
+    }
+  }
+  @container kapi-span (min-width: 768px) {
+    .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-md);
+      --_o: var(--_o-md);
+      --_r: var(--_r-md);
+    }
+  }
+  @container kapi-span (min-width: 992px) {
+    .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-lg);
+      --_o: var(--_o-lg);
+      --_r: var(--_r-lg);
+    }
+  }
+  @container kapi-span (min-width: 1200px) {
+    .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-xl);
+      --_o: var(--_o-xl);
+      --_r: var(--_r-xl);
+    }
+  }
+  @container kapi-span (min-width: 1400px) {
+    .kapi-gridx--span:not([data-kapi-bp]) > .kapi-col {
+      --_s: var(--_s-xxl);
+      --_o: var(--_o-xxl);
+      --_r: var(--_r-xxl);
+    }
+  }
+
+  /* Camino con `breakpoints` propios: KapiGrid mide su ancho y escribe el breakpoint activo. */
+  .kapi-gridx--span[data-kapi-bp="sm"] > .kapi-col {
+    --_s: var(--_s-sm);
+    --_o: var(--_o-sm);
+    --_r: var(--_r-sm);
+  }
+  .kapi-gridx--span[data-kapi-bp="md"] > .kapi-col {
+    --_s: var(--_s-md);
+    --_o: var(--_o-md);
+    --_r: var(--_r-md);
+  }
+  .kapi-gridx--span[data-kapi-bp="lg"] > .kapi-col {
+    --_s: var(--_s-lg);
+    --_o: var(--_o-lg);
+    --_r: var(--_r-lg);
+  }
+  .kapi-gridx--span[data-kapi-bp="xl"] > .kapi-col {
+    --_s: var(--_s-xl);
+    --_o: var(--_o-xl);
+    --_r: var(--_r-xl);
+  }
+  .kapi-gridx--span[data-kapi-bp="xxl"] > .kapi-col {
+    --_s: var(--_s-xxl);
+    --_o: var(--_o-xxl);
+    --_r: var(--_r-xxl);
+  }
+}

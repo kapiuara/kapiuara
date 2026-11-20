@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (133)
+  // Componentes, contextos y constantes con prefijo Kapi (134)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -51,6 +51,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiChecklist",
   "KapiCheckbox",
   "KapiCluster",
+  "KapiCol",
   "KapiCollapsiblePanel",
   "KapiCollapsiblePanelStripItem",
   "KapiCommandPalette",
@@ -566,7 +567,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (459)
+  // Tipos y componentes con prefijo Kapi (464)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -622,6 +623,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBreadcrumbItemKind",
   "KapiBreadcrumbLabels",
   "KapiBreadcrumbProps",
+  "KapiBreakpoint",
+  "KapiBreakpoints",
   "KapiBulkBarLabels",
   "KapiBulkBarProps",
   "KapiButtonAppearance",
@@ -666,6 +669,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiClusterAlign",
   "KapiClusterJustify",
   "KapiClusterProps",
+  "KapiColOrder",
+  "KapiColProps",
   "KapiCollapsiblePanelLabels",
   "KapiCollapsiblePanelProps",
   "KapiCollapsiblePanelSide",
@@ -867,6 +872,7 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRatingSize",
   "KapiRecentEntry",
   "KapiResolvedSteps",
+  "KapiResponsive",
   "KapiRgbColor",
   "KapiRootProps",
   "KapiScrollAreaLabels",
