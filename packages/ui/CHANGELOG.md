@@ -2,6 +2,26 @@
 
 ## Sin publicar
 
+### Agregado: familias de tono propias (`toneFamilies`)
+
+`KapiTone` es cerrado: una app podía cambiar cómo se ven los seis tonos, no sumar uno suyo (`ucuBlue`,
+`ember`…). Ahora lo declara como datos y lo usa donde un componente acepta `tone`.
+
+- `<KapiShell toneFamilies={…}>` / `<KapiRoot toneFamilies={…}>`. Cada familia es `{ color }` o `{ light, dark }`;
+  tinte, borde y tinta se derivan de `color` con la regla de `deriveTheme` o se fijan a mano. Se emiten como
+  `--kapi-family-<nombre>*`, concretos (hex) y medidos contra la tarjeta efectiva.
+- El esquema no definido se adapta hasta 4.5:1, no se copia; lo definido explícitamente nunca se toca.
+- Tipos: `declare module "@kapiuara/ui" { interface KapiCustomTones … }` hace válido `tone="ucuBlue"`; un nombre
+  no declarado se rechaza. `KapiTone`, `resolveTone` y `resolveBadgeLook` no cambian.
+- Valen en `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`; el resto sigue con `KapiTone`.
+  `KapiTextTone` y `KapiButtonTone` pasan a ser `KapiToneName` (un ensanche: lo que compilaba sigue compilando).
+- Un nombre sin registrar cae al color por defecto y avisa en desarrollo.
+- `checkToneFamilyContrast` mide las familias con `checkThemeContrast`.
+- Nuevos: `defineToneFamilies`, `checkToneFamilyContrast` y los tipos `KapiCustomTones`, `KapiFamilyTone`,
+  `KapiToneName`, `KapiToneColors`, `KapiToneSchemes`, `KapiToneFamily`, `KapiToneFamilies`,
+  `KapiToneFamilyContrastFailure`, `KapiToneFamilyContrastOptions`, `KapiToneFamilyProblem`,
+  `KapiToneFamilyProblemReason`.
+
 ### Agregado: grilla de columnas (`KapiGrid columns` + `KapiCol`)
 
 `KapiGrid` sólo tenía `cols`, `min` y `responsive`: ni span, ni offset, ni order, ni valores por

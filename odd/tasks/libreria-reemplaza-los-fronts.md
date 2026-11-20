@@ -362,7 +362,7 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       internas, que no son contrato público. Convención `classNames` documentada para los compuestos
       grandes (table, modal, select, tabs). Es la pieza central de "que no quede todo igual".
       Ruta: **delegada**.
-- [ ] **T9 (S4) Familias de tono propias.** `KapiTone` tiene 6 valores; las apps usan paletas
+- [x] **T9 (S4) Familias de tono propias.** `toneFamilies` en KapiRoot/KapiShell; vale en Badge, Button, Alert, Text y Title (el resto sigue cerrado y lo rechaza el compilador). `KapiTone` tiene 6 valores; las apps usan paletas
       propias (`ucuBlue` 142 usos en contable, `ember` en notificaciones,
       `neutro`/`atencion`/`exito`/`vinculo`/`control`/`devuelto` en tramites). Hace falta declarar
       familias nuevas sin tocar la librería. Ruta: **delegada**.

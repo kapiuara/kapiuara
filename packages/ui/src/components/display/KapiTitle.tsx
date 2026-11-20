@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
+import { useToneLook } from "../../hooks/useToneFamilies";
 import { joinClasses } from "../rootProps";
 import {
   TITLE_DEFAULT_SIZE,
@@ -57,18 +58,31 @@ export const KapiTitle = ({
 }: KapiTitleProps) => {
   const Tag = `h${level}` as const;
   const lines = truncateLines(truncate);
+  // Una familia sin registrar vuelve como `undefined` (la tinta del sistema) y avisa en desarrollo.
+  const family = useToneLook("KapiTitle", tone);
   return (
     <Tag
       {...rest}
       ref={ref}
       className={joinClasses(
-        ...textClasses({ size: size ?? TITLE_DEFAULT_SIZE[level], tone, weight, align, truncate }),
+        ...textClasses({
+          size: size ?? TITLE_DEFAULT_SIZE[level],
+          tone: family.tone,
+          weight,
+          align,
+          truncate
+        }),
         "kapi-heading",
         className
       )}
       style={
-        (lines === undefined ? style : { ["--kapi-text-lines" as string]: lines, ...style }) as
-          CSSProperties | undefined
+        (lines === undefined && !family.style
+          ? style
+          : {
+              ...(lines === undefined ? {} : { ["--kapi-text-lines" as string]: lines }),
+              ...family.style,
+              ...style
+            }) as CSSProperties | undefined
       }
     />
   );

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
+import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { joinClasses } from "../rootProps";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
@@ -47,6 +48,15 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * separado (un esquema que falta no hereda del otro).
    */
   brandTheme?: KapiBrandTheme | undefined;
+  /**
+   * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
+   * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
+   * adapta solo hasta ser legible) o `{ light, dark }`; de `color` salen el tinte, el borde y la
+   * tinta, o se fijan a mano. Para que `tone="ucuBlue"` compile hay que declararla en
+   * `KapiCustomTones` (ver el README). Declararla fuera del componente o con `useMemo`: un objeto
+   * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
+   */
+  toneFamilies?: KapiToneFamilies | undefined;
 };
 
 /**
@@ -87,12 +97,13 @@ export const KapiShell = ({
   contentClassName = "",
   storageNamespace,
   brandTheme,
+  toneFamilies,
   style,
   ref,
   ...rest
 }: KapiShellProps) => {
   // Tema, `dir` y raíz de portales: lo mismo que `KapiRoot` (la raíz sin marco de app).
-  const root = useKapiRootWiring({ storageNamespace, brandTheme, style, ref });
+  const root = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, style, ref });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({

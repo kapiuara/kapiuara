@@ -1,19 +1,24 @@
 import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
+import { useToneLook } from "../../hooks/useToneFamilies";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import {
   buttonLookModifier,
   resolveButtonLook,
   type KapiButtonAppearance,
   type KapiLegacyButtonVariant,
-  type KapiTone
+  isFamilyTone,
+  type KapiToneName
 } from "../tone";
 
 import "./KapiButton.css";
 
 export type { KapiButtonAppearance } from "../tone";
 
-/** Color de un botón: cualquier `KapiTone` (`neutral` es el botón por defecto, borde + card). */
-export type KapiButtonTone = KapiTone;
+/**
+ * Color de un botón: cualquier `KapiTone` o una familia propia de la app (`neutral` es el botón por
+ * defecto, borde + card).
+ */
+export type KapiButtonTone = KapiToneName;
 
 /**
  * @deprecated Valores combinados de color y forma (`primary`, `outline-danger`, `tonal-success`…):
@@ -86,7 +91,11 @@ export const buttonClasses = ({
   KapiButtonProps,
   "tone" | "variant" | "size" | "iconOnly" | "bordered" | "loading" | "className"
 > = {}): string => {
-  const modifier = buttonLookModifier(resolveButtonLook(tone, variant));
+  // Una familia propia no tiene una clase por forma y color: son cuatro formas que leen los slots
+  // locales (`--kapi-tone*`) que el componente pone en `style`.
+  const modifier = isFamilyTone(tone)
+    ? `family-${resolveButtonLook(undefined, variant).appearance}`
+    : buttonLookModifier(resolveButtonLook(tone, variant));
   return [
     "kapi-btn",
     modifier !== null && `kapi-btn--${modifier}`,
@@ -111,12 +120,15 @@ export const KapiButton = ({
   loading = false,
   disabled,
   className,
+  style,
   type = "button",
   children,
   ref,
   render,
   ...rest
 }: KapiButtonProps) => {
+  // Una familia sin registrar vuelve como `undefined` (el neutral) y avisa en desarrollo.
+  const family = useToneLook("KapiButton", tone);
   const apagado = loading || disabled;
   const contenido = loading ? (
     // The content keeps its box (opacity 0) so the button never changes width; the spinner floats above.
@@ -135,7 +147,8 @@ export const KapiButton = ({
   );
 
   const propias: SlotProps = {
-    className: buttonClasses({ tone, variant, size, iconOnly, bordered, loading, className }),
+    className: buttonClasses({ tone: family.tone, variant, size, iconOnly, bordered, loading, className }),
+    ...(family.style || style ? { style: { ...family.style, ...style } } : {}),
     ...rest
   };
 
