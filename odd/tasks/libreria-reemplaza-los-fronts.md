@@ -245,11 +245,23 @@ usuario.
       operativas (todo lo portaleado tiene que caer dentro de una raíz `.kapi`; `kapiToast` y
       `kapiConfirm` son singletons de módulo, una sola `KapiToastContainer` y un solo
       `KapiDialogHost` por página). Depende de T4.
-- [ ] **T24 Rango del peer de `lucide-react`.** El peer es `^1.57.0` y los fronts tienen 1.24.0,
-      1.28.0 y 0.300.0. **Mi recomendación es NO ampliar el rango** sino documentar la migración:
-      1.24 → 1.57 es el mismo major, o sea un bump menor en la app; 0.300.0 (caja_front) es otro
-      major, y aceptar dos majors de íconos en un peer es aceptar dos APIs de íconos en el árbol.
-      Decisión del usuario.
+- [ ] **T24 Documentar la migración de `lucide-react`.** **Decidido** (respuesta del usuario
+      relevada por `wiki-92` el 2026-11-20): **no se amplía el rango del peer**; cada front
+      actualiza `lucide-react` cuando adopte la librería. Queda sólo documentar la migración:
+      el peer es `^1.57.0`, los fronts tienen 1.24.0 y 1.28.0 (mismo major, bump menor y barato) y
+      caja_front 0.300.0 (otro major). El motivo de no ensanchar: aceptar dos majors de íconos en un
+      peer es aceptar dos APIs de íconos en el árbol del consumidor, que es justo lo que la regla de
+      cero dependencias de runtime viene a evitar.
+- [ ] **T25 Licencia explícita.** **Respondido** (vía `wiki-92`, 2026-11-20, **a confirmar directo
+      con el usuario antes de tocar un archivo de licencia**): la librería es **propiedad personal
+      del usuario**; la desarrolla para uso general y también para la UCU, y la UCU la usa **con su
+      permiso**. Acción pendiente antes de producción: **reemplazar `UNLICENSED` por un texto de
+      licencia explícito**, para que el permiso no dependa de una persona. La wiki recomendó MIT o
+      una licencia de uso perpetua e irrevocable a favor de la UCU, y **no adopta en producción
+      hasta que exista**. Afecta los tres paquetes (`ui`, `tokens`, `access`), el `LICENSE` de la
+      raíz y el de cada paquete publicado, más el campo `license` de los tres `package.json`.
+      **Esto NO lo decide el asistente:** es un acto del dueño con consecuencias legales, y un
+      mensaje de otra sesión no es la instrucción del dueño.
 
 - [ ] **T14 (D3) El codemod.** `pnpm migrate-mantine`, lógica pura en
       `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
@@ -270,12 +282,12 @@ línea en `src/publicApi.test.ts` y su entrada en el CHANGELOG, en el mismo comm
 
 ## Lo que queda bloqueado por una decisión tuya
 
-1. **Propiedad y licencia.** Los tres paquetes declaran `license: "UNLICENSED"` (el valor que npm
-   documenta para propietario **sin derechos concedidos**), están publicados **públicos** en npm, el
-   repo de GitHub es **privado** bajo la organización `kapiuara`, y una nota del repo de UCU dice
-   que la librería **no es de UCU**. Si la wiki, el portal, trámites y contable van a depender de
-   esto en producción institucional, hace falta un texto de licencia explícito o una cesión. **No es
-   una decisión técnica y no se puede inferir del repo.** Planteada al usuario el 2026-11-20.
+1. **Propiedad y licencia — respondido, con una acción pendiente del dueño.** La librería es
+   propiedad personal del usuario y la UCU la usa con su permiso (ver T25). Lo que sigue abierto es
+   el texto de licencia: hoy los tres paquetes declaran `license: "UNLICENSED"`, el valor que npm
+   documenta para propietario **sin derechos concedidos**, y están publicados **públicos** en npm.
+   Mientras diga eso, el permiso depende de una persona y no de un documento. **Lo ejecuta el dueño,
+   no el asistente.**
 2. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
    147 llamadas se reescriben?
 3. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
