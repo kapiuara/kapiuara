@@ -16,6 +16,8 @@ import {
   mergeThemeColors,
   NO_THEME_COLORS,
   parseStoredThemeColors,
+  resolveBrandTheme,
+  type KapiBrandTheme,
   sanitizeThemeColors,
   serializeThemeColors
 } from "./themeColorsLogic";
@@ -166,7 +168,8 @@ export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "r
 
 /**
  * Style de la raíz .kapi derivado del estado. Los colores se apilan de menor a mayor prioridad:
- * `brand` (la identidad del producto), el acento y `customTheme` (lo que fijó la persona); todo
+ * `brand` (la identidad del producto: plana vale para los dos esquemas, `{ light, dark }` aplica la mitad
+ * del esquema que se ve), el acento y `customTheme` (lo que fijó la persona); todo
  * pasa por `deriveTheme` sobre la base `theme` (claro si falta). Sin colores sólo sale `--kapi-font`.
  * Fuente: default < `brand.font` < la fuente que eligió la persona (`fontChosen`) < `customTheme.font`.
  *
@@ -177,10 +180,12 @@ export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "r
 export const themeRootStyle = (
   state: Pick<KapiThemeState, "font" | "accent"> &
     Partial<Pick<KapiThemeState, "theme" | "customTheme" | "radii" | "fontChosen">>,
-  brand?: KapiThemeColors
+  brand?: KapiBrandTheme
 ): CSSProperties => {
+  // A per-scheme brand contributes only the half of the scheme that shows; a flat one, both.
+  const schemeBrand = resolveBrandTheme(brand, state.theme ?? "light");
   // A chosen font beats the brand's; `customTheme.font` is applied on top by the merge below.
-  const brandColors = state.fontChosen && brand ? { ...brand, font: undefined } : brand;
+  const brandColors = state.fontChosen && schemeBrand ? { ...schemeBrand, font: undefined } : schemeBrand;
   const colors = mergeThemeColors(
     brandColors,
     state.accent ? { primary: state.accent } : null,

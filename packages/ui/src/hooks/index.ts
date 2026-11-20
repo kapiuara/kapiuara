@@ -208,6 +208,7 @@ export type {
 
 export { deriveTheme } from "./themeDeriveLogic";
 export type { KapiCustomTheme, KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
+export type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
 export { checkThemeContrast } from "./themeContrastLogic";
 export type { KapiThemeContrastFailure, KapiThemeContrastOptions } from "./themeContrastLogic";
 
