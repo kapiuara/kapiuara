@@ -1,0 +1,577 @@
+import { mkdirSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import {
+  KAPI_FONT_BY_PX,
+  MANTINE_FONT_PX,
+  NAMED_SPACING,
+  listSourceFiles,
+  migrateMantine,
+  unifiedDiff
+} from "./migrateMantine.mjs";
+
+const HERE = dirname(fileURLToPath(import.meta.url));
+
+const M = 'import { Text, Title, Anchor, Box, Table } from "@mantine/core";\n';
+// El cuerpo va envuelto en un fragmento: hermanos sueltos no son JSX válido.
+const run = (body, header = M, filename = "x.jsx") =>
+  migrateMantine(`${header}const x = <>${body}</>;\n`, { filename });
+
+describe("Text", () => {
+  it("traduce el vocabulario uno a uno y cambia el import", () => {
+    const r = migrateMantine(
+      'import { Text } from "@mantine/core";\nexport const A = () => <Text size="xs" c="dimmed" fw={600} ta="center" lineClamp={2}>hola</Text>;\n',
+      { filename: "a.jsx" }
+    );
+    expect(r.text).toBe(
+      'import { KapiText } from "@kapiuara/ui";\nexport const A = () => <KapiText size="xs" muted weight="semibold" align="center" truncate={2}>hola</KapiText>;\n'
+    );
+    expect(r.converted).toBe(1);
+    expect(r.report).toEqual([]);
+  });
+
+  it("la escala de Mantine NO es la de Kapi: `sm` de Mantine (14px) es `md` de Kapi", () => {
+    expect(run('<Text size="sm" />').text).toContain('<KapiText size="md" />');
+    expect(run("<Text fz={13} />").text).toContain('<KapiText size="base" />');
+    expect(run('<Text fz="12px" />').text).toContain('<KapiText size="xs" />');
+  });
+
+  it('`size="md"` es el default de Mantine: se expresa como heredar (sin size)', () => {
+    expect(run('<Text size="md">x</Text>').text).toContain("<KapiText>x</KapiText>");
+  });
+
+  it("un tamaño sin token exacto se REPORTA con el vecino más cercano y no se toca el elemento", () => {
+    const r = run('<Text size="lg" c="dimmed">x</Text>');
+    expect(r.text).toContain('<Text size="lg" c="dimmed">x</Text>');
+    expect(r.converted).toBe(0);
+    expect(r.report[0]).toMatchObject({ level: "untranslated", prop: "size", line: 2 });
+    expect(r.report[0].suggestion).toMatch(/xl.*2xl|2xl.*xl/);
+  });
+
+  it("el nombre exacto, no el prefijo: `smaller` y `dimmed-ish` no se traducen", () => {
+    expect(run('<Text size="smaller" />').converted).toBe(0);
+    expect(run('<Text c="dimmed-ish" />').converted).toBe(0);
+  });
+
+  it("pesos: números, strings y palabras; el resto se reporta", () => {
+    expect(run('<Text fw="500" />').text).toContain('weight="medium"');
+    expect(run('<Text fw="bold" />').text).toContain('weight="bold"');
+    expect(run("<Text fw={400} />").text).toContain('weight="regular"');
+    expect(run("<Text fw={800} />").converted).toBe(0);
+  });
+
+  it("alineación lógica: left/right pasan a start/end", () => {
+    expect(run('<Text ta="left" />').text).toContain('align="start"');
+    expect(run('<Text ta="right" />').text).toContain('align="end"');
+    expect(run('<Text ta="initial" />').converted).toBe(0);
+  });
+
+  it("`c` que no es dimmed se reporta, no se adivina un tono", () => {
+    const r = run('<Text c="red">x</Text>');
+    expect(r.converted).toBe(0);
+    expect(r.report[0].suggestion).toMatch(/tone/);
+  });
+
+  it('span y component="span" pasan a `as`', () => {
+    expect(run("<Text span>x</Text>").text).toContain('<KapiText as="span">x</KapiText>');
+    expect(run('<Text component="small">x</Text>').text).toContain('<KapiText as="small">');
+    expect(run('<Text component="label">x</Text>').converted).toBe(0);
+  });
+
+  it("`truncate` y `lineClamp`", () => {
+    expect(run("<Text truncate>x</Text>").text).toContain("<KapiText truncate>");
+    expect(run('<Text truncate="end">x</Text>').text).toContain("<KapiText truncate>");
+    expect(run('<Text truncate="start">x</Text>').converted).toBe(0);
+    expect(run("<Text lineClamp={n}>x</Text>").converted).toBe(0);
+  });
+
+  it("`inherit` solo se descarta cuando no compite con size/fw", () => {
+    expect(run("<Text inherit>x</Text>").text).toContain("<KapiText>x</KapiText>");
+    expect(run('<Text inherit size="sm">x</Text>').converted).toBe(0);
+  });
+
+  it("deja pasar lo nativo: className, style, aria-*, data-*, handlers, key, role", () => {
+    const r = run(
+      '<Text key={k} className="a" style={{ color: "x" }} aria-live="polite" data-x="1" onClick={f} role="status">x</Text>'
+    );
+    expect(r.converted).toBe(1);
+    expect(r.text).toContain('<KapiText key={k} className="a" style={{ color: "x" }} aria-live="polite"');
+  });
+
+  it("márgenes y props de estilo no existen en Kapi: el elemento queda entero y se reporta por qué", () => {
+    const r = run('<Text size="sm" c="dimmed" mb="md">x</Text>');
+    expect(r.text).toContain('<Text size="sm" c="dimmed" mb="md">x</Text>');
+    expect(r.report).toHaveLength(1);
+    expect(r.report[0]).toMatchObject({ level: "untranslated", prop: "mb", component: "Text" });
+    expect(r.report[0].suggestion).toMatch(/gap/);
+  });
+
+  it("props desconocidas, spread y referencias a Mantine se reportan", () => {
+    expect(run("<Text {...props}>x</Text>").converted).toBe(0);
+    expect(run('<Text variant="gradient">x</Text>').converted).toBe(0);
+    expect(run('<Text style={{ color: "var(--mantine-color-red-6)" }}>x</Text>').converted).toBe(0);
+    expect(run("<Text style={(t) => ({})}>x</Text>").converted).toBe(0);
+  });
+
+  it("dos props de Mantine que caen en la misma de Kapi se reportan, no se pisan", () => {
+    expect(run('<Text size="sm" fz="xs">x</Text>').converted).toBe(0);
+  });
+});
+
+describe("component={Link} → render", () => {
+  const R = 'import { Anchor } from "@mantine/core";\nimport { Link } from "react-router-dom";\n';
+
+  it("mueve las props de ruteo al elemento de render y deja el resto", () => {
+    const r = migrateMantine(
+      `${R}<Anchor component={Link} to="/recuperar" size="sm" replace>ir</Anchor>;\n`,
+      {
+        filename: "a.jsx"
+      }
+    );
+    expect(r.text).toContain(
+      '<KapiAnchor render={<Link to="/recuperar" replace />} size="md">ir</KapiAnchor>'
+    );
+    // `Link` sigue importado: ahora lo usa el render.
+    expect(r.text).toContain('import { Link } from "react-router-dom";');
+    expect(r.text).toContain('import { KapiAnchor } from "@kapiuara/ui";');
+    expect(r.text).not.toContain("@mantine/core");
+  });
+
+  it("copia la expresión de `to` tal cual", () => {
+    const r = migrateMantine(`${R}<Anchor component={Link} to={\`/x/\${id}\`}>ir</Anchor>;\n`, {
+      filename: "a.jsx"
+    });
+    expect(r.text).toContain("render={<Link to={`/x/${id}`} />}");
+  });
+
+  it("un componente que no es un router conocido se reporta", () => {
+    const r = migrateMantine(
+      'import { Anchor } from "@mantine/core";\nimport { Foo } from "./Foo";\n<Anchor component={Foo} to="/x">ir</Anchor>;\n',
+      { filename: "a.jsx" }
+    );
+    expect(r.converted).toBe(0);
+    expect(r.report[0].prop).toBe("component");
+  });
+
+  it("Anchor: href, target y rel pasan nativos; `c` no existe", () => {
+    expect(run('<Anchor href="/a" target="_blank" rel="noreferrer">x</Anchor>').text).toContain(
+      '<KapiAnchor href="/a" target="_blank" rel="noreferrer">'
+    );
+    expect(run('<Anchor c="red" href="/a">x</Anchor>').converted).toBe(0);
+    expect(run('<Anchor underline="always" href="/a">x</Anchor>').text).toContain('underline="always"');
+    expect(run('<Anchor underline="not-hover" href="/a">x</Anchor>').converted).toBe(0);
+  });
+});
+
+describe("Title", () => {
+  it("order pasa a level", () => {
+    expect(run("<Title order={3}>x</Title>").text).toContain("<KapiTitle level={3}>x</KapiTitle>");
+  });
+
+  it("sin order, Mantine usa h1 y KapiTitle usa h2: se escribe level={1} para no cambiar el árbol de encabezados", () => {
+    expect(run("<Title>x</Title>").text).toContain("<KapiTitle level={1}>x</KapiTitle>");
+  });
+
+  it("`size=\"h3\"` y `order` dinámico se reportan; un 16px de Title no es 'el default'", () => {
+    expect(run('<Title size="h3">x</Title>').converted).toBe(0);
+    expect(run("<Title order={n}>x</Title>").converted).toBe(0);
+    expect(run('<Title size="md">x</Title>').converted).toBe(0);
+  });
+
+  it('c="dimmed" no existe en Title (no tiene `muted`)', () => {
+    expect(run('<Title c="dimmed">x</Title>').converted).toBe(0);
+  });
+});
+
+describe("Box", () => {
+  it("p / px / py pasan a pad / padX / padY; el espaciado con nombre se resuelve a px", () => {
+    const r = run('<Box p="md" px="xs" py={4}>x</Box>');
+    expect(r.text).toContain("<KapiBox pad={16} padX={10} padY={4}>x</KapiBox>");
+  });
+
+  it("xl (32px) no tiene token --kapi-space, pero el número en px es exacto: pad={32}", () => {
+    expect(run('<Box p="xl" />').text).toContain("<KapiBox pad={32} />");
+  });
+
+  it("un largo con unidad pasa tal cual; un número en string o un objeto responsive se reportan", () => {
+    expect(run('<Box p="1rem" />').text).toContain('pad="1rem"');
+    expect(run('<Box p="16" />').converted).toBe(0);
+    expect(run('<Box p={{ base: "sm", md: "lg" }} />').converted).toBe(0);
+  });
+
+  it("component pasa a `as` solo si el elemento existe en KapiBox", () => {
+    expect(run('<Box component="section" />').text).toContain('<KapiBox as="section" />');
+    expect(run('<Box component="table" />').converted).toBe(0);
+  });
+
+  it("hiddenFrom / visibleFrom se reportan", () => {
+    const r = run('<Box hiddenFrom="sm">x</Box>');
+    expect(r.converted).toBe(0);
+    expect(r.report[0].prop).toBe("hiddenFrom");
+  });
+});
+
+describe("Table.* → KapiSheet*", () => {
+  const T = 'import { Table } from "@mantine/core";\n';
+  const full = (rootAttrs, cell = "<Table.Td>a</Table.Td>") =>
+    `${T}<Table${rootAttrs}>\n<Table.Thead><Table.Tr><Table.Th ta="right">h</Table.Th></Table.Tr></Table.Thead>\n<Table.Tbody><Table.Tr>${cell}</Table.Tr></Table.Tbody>\n<Table.Tfoot><Table.Tr><Table.Td colSpan={2} rowSpan="2">f</Table.Td></Table.Tr></Table.Tfoot>\n</Table>;\n`;
+
+  it("traduce la familia entera; Mantine no hace cebra por defecto y Kapi sí, así que escribe striped={false}", () => {
+    const r = migrateMantine(full(""), { filename: "t.jsx" });
+    expect(r.text).toContain("<KapiSheet striped={false}>");
+    expect(r.text).toContain(
+      '<KapiSheetHead><KapiSheetRow><KapiSheetHeaderCell align="end">h</KapiSheetHeaderCell>'
+    );
+    expect(r.text).toContain("<KapiSheetBody><KapiSheetRow><KapiSheetCell>a</KapiSheetCell>");
+    expect(r.text).toContain(
+      '<KapiSheetFoot><KapiSheetRow><KapiSheetCell colSpan={2} rowSpan="2">f</KapiSheetCell>'
+    );
+    expect(r.text).toContain("</KapiSheet>");
+    expect(r.text).toContain(
+      'import { KapiSheet, KapiSheetBody, KapiSheetCell, KapiSheetFoot, KapiSheetHead, KapiSheetHeaderCell, KapiSheetRow } from "@kapiuara/ui";'
+    );
+    expect(r.text).not.toContain("@mantine/core");
+    expect(r.converted).toBe(10);
+  });
+
+  it("striped y highlightOnHover pasan a lo suyo", () => {
+    const r = migrateMantine(full(" striped highlightOnHover"), { filename: "t.jsx" });
+    expect(r.text).toContain("<KapiSheet rowHover>");
+  });
+
+  it("ATÓMICO: si la raíz no se puede traducir, ningún hijo se traduce (un KapiSheetRow suelto no tiene estilo)", () => {
+    const r = migrateMantine(full(' verticalSpacing="sm" withTableBorder'), { filename: "t.jsx" });
+    expect(r.text).toBe(full(' verticalSpacing="sm" withTableBorder'));
+    expect(r.converted).toBe(0);
+    const props = r.report.filter((e) => e.level === "untranslated" && e.prop).map((e) => e.prop);
+    expect(props).toEqual(["verticalSpacing", "withTableBorder"]);
+    expect(r.report.at(-1).message).toMatch(/9/); // cuántos elementos quedaron sin tocar
+  });
+
+  it("ATÓMICO al revés: una celda con una prop sin equivalente deja intacta toda la tabla", () => {
+    const src = full("", "<Table.Td w={120}>a</Table.Td>");
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.text).toBe(src);
+    expect(r.report[0]).toMatchObject({ prop: "w", component: "Table.Td" });
+  });
+
+  it("Table.Caption y un Table.Td sin su Table a la vista se reportan", () => {
+    expect(
+      migrateMantine(`${T}<Table><Table.Caption>c</Table.Caption><Table.Tbody /></Table>;\n`, {
+        filename: "t.jsx"
+      }).converted
+    ).toBe(0);
+    const r = migrateMantine(`${T}const Fila = () => <Table.Tr><Table.Td>x</Table.Td></Table.Tr>;\n`, {
+      filename: "t.jsx"
+    });
+    expect(r.converted).toBe(0);
+    expect(r.report[0].message).toMatch(/Table/);
+  });
+
+  it("Table.ScrollContainer queda y se reporta como sin cubrir", () => {
+    const r = migrateMantine(
+      `${T}<Table.ScrollContainer minWidth={500}><Table><Table.Tbody /></Table></Table.ScrollContainer>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<Table.ScrollContainer");
+    expect(r.text).toContain("<KapiSheet striped={false}>");
+    expect(r.report.find((e) => e.component === "Table.ScrollContainer")).toMatchObject({
+      level: "unsupported"
+    });
+  });
+
+  it("className/style de la tabla caen en el contenedor con scroll: se avisa", () => {
+    const r = migrateMantine(full(' className="w-100"'), { filename: "t.jsx" });
+    expect(r.converted).toBe(10);
+    expect(r.report.some((e) => e.level === "note" && /contenedor/.test(e.message))).toBe(true);
+  });
+});
+
+describe("reactstrap Row / Col → KapiGrid / KapiCol", () => {
+  const H = 'import { Row, Col, Card } from "reactstrap";\n';
+  const g = (body) => migrateMantine(H + body, { filename: "g.js" });
+
+  it("Row → grilla de 12 columnas medida contra la ventana; Col → span por breakpoint con NÚMEROS", () => {
+    const r = g('<Row className="mb-2"><Col xs="12" md="6" lg={4}>a</Col><Col sm="6">b</Col></Row>;\n');
+    expect(r.text).toContain('<KapiGrid columns={12} viewport className="mb-2">');
+    expect(r.text).toContain("<KapiCol span={{ xs: 12, md: 6, lg: 4 }}>a</KapiCol>");
+    expect(r.text).toContain("<KapiCol span={{ sm: 6 }}>b</KapiCol>");
+    expect(r.text).toContain("</KapiGrid>");
+    expect(r.text).toContain('import { Card } from "reactstrap";');
+    expect(r.text).toContain('import { KapiCol, KapiGrid } from "@kapiuara/ui";');
+  });
+
+  it("un `xs` solo se escribe como span={n}", () => {
+    expect(g('<Row><Col xs="6">a</Col></Row>;\n').text).toContain("<KapiCol span={6}>a</KapiCol>");
+  });
+
+  it("avisa una vez por archivo que el gutter de Bootstrap no es el gap de Kapi", () => {
+    const r = g("<Row><Col md={6}>a</Col></Row>;\n<Row><Col md={6}>b</Col></Row>;\n");
+    expect(r.report.filter((e) => e.level === "note")).toHaveLength(1);
+  });
+
+  it("Col sin tamaños (columnas iguales), `true`, `auto` y objetos se reportan; la fila entera queda", () => {
+    for (const col of [
+      "<Col>a</Col>",
+      "<Col md>a</Col>",
+      '<Col md="auto">a</Col>',
+      "<Col md={{ size: 6, offset: 3 }}>a</Col>"
+    ]) {
+      const src = `${H}<Row>${col}</Row>;\n`;
+      const r = migrateMantine(src, { filename: "g.js" });
+      expect(r.text).toBe(src);
+      expect(r.report.some((e) => e.level === "untranslated")).toBe(true);
+    }
+  });
+
+  it("un Col fuera de un Row visible no se traduce", () => {
+    const r = g('const C = () => <Col md="12">a</Col>;\n');
+    expect(r.converted).toBe(0);
+    expect(r.report[0].message).toMatch(/Row/);
+  });
+
+  it("un valor fuera de 1–12 o no literal se reporta", () => {
+    expect(g('<Row><Col md="13">a</Col></Row>;\n').converted).toBe(0);
+    expect(g("<Row><Col md={n}>a</Col></Row>;\n").converted).toBe(0);
+  });
+
+  it("filas anidadas: cada Col pertenece a su Row más cercano", () => {
+    const r = g('<Row><Col md="6"><Row><Col md="6">x</Col></Row></Col></Row>;\n');
+    expect(r.converted).toBe(4);
+    expect(r.text).toContain(
+      "<KapiGrid columns={12} viewport><KapiCol span={{ md: 6 }}><KapiGrid columns={12} viewport>"
+    );
+  });
+});
+
+describe("el substring y el falso amigo (lección de renameBrand: capybara → kapiuarabara)", () => {
+  it("un `Text` que no viene de @mantine/core no se toca", () => {
+    // Con otro import de Mantine en el archivo, para que el codemod llegue a mirarlo (sin Mantine sale antes).
+    const src =
+      'import { Group } from "@mantine/core";\nimport { Text } from "./ui/Text";\nexport const A = () => <Group><Text size="sm" c="dimmed">x</Text></Group>;\n';
+    const r = migrateMantine(src, { filename: "a.jsx" });
+    expect(r.text).toBe(src);
+    expect(r.report.map((e) => e.component)).toEqual(["Group"]);
+  });
+
+  it("`Typography.Text` de otra librería, `Textarea` y `TextInput` no son `Text`", () => {
+    const src =
+      'import { Typography } from "antd";\nimport { Textarea, TextInput } from "@mantine/core";\nconst x = <><Typography.Text size="sm" /><Textarea fz="sm" /><TextInput c="red" /></>;\n';
+    const r = migrateMantine(src, { filename: "a.jsx" });
+    expect(r.text).toBe(src);
+    expect(r.converted).toBe(0);
+  });
+
+  it("un `Box` de MUI no se confunde con el de Mantine", () => {
+    const src =
+      'import { Group } from "@mantine/core";\nimport { Box } from "@mui/material";\n<Group><Box p="md" /></Group>;\n';
+    const r = migrateMantine(src, { filename: "a.jsx" });
+    expect(r.text).toBe(src);
+    expect(r.report.map((e) => e.component)).toEqual(["Group"]);
+  });
+
+  it("texto, comentarios y strings que parecen JSX no se tocan", () => {
+    const src =
+      'import { Text } from "@mantine/core";\n// <Text size="sm" c="dimmed">\nconst s = \'<Text fz="xs" />\';\nconst t = `<Text order={2} />`;\n';
+    const r = migrateMantine(src, { filename: "a.jsx" });
+    expect(r.text).toBe(src);
+  });
+
+  it("un import con alias se respeta (`Text as T`)", () => {
+    const r = migrateMantine('import { Text as T } from "@mantine/core";\n<T size="xs">x</T>;\n', {
+      filename: "a.jsx"
+    });
+    expect(r.text).toContain('<KapiText size="xs">x</KapiText>');
+    expect(r.text).not.toContain("@mantine/core");
+  });
+
+  it("un `Text` redeclarado en un scope interno se reporta en vez de adivinar cuál es", () => {
+    const src = 'import { Text } from "@mantine/core";\nexport const f = (Text) => <Text size="xs" />;\n';
+    const r = migrateMantine(src, { filename: "a.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.report[0].message).toMatch(/declarad|oculta|sombre/i);
+  });
+});
+
+describe("imports", () => {
+  it("conserva lo de Mantine que sigue en uso y lo lista como pendiente", () => {
+    const r = migrateMantine(
+      'import { Text, Group, Button } from "@mantine/core";\nconst x = <Group><Text size="xs">x</Text><Button /></Group>;\n',
+      { filename: "a.jsx" }
+    );
+    expect(r.text).toContain('import { Group, Button } from "@mantine/core";');
+    expect(r.text).toContain('import { KapiText } from "@kapiuara/ui";');
+    expect(r.remaining).toEqual(["Group", "Button"]);
+  });
+
+  it("si un `Text` queda sin traducir en el archivo, el import de Text se queda", () => {
+    const r = migrateMantine(
+      'import { Text } from "@mantine/core";\nconst x = <><Text size="xs">a</Text><Text size="lg">b</Text></>;\n',
+      { filename: "a.jsx" }
+    );
+    expect(r.text).toContain('import { Text } from "@mantine/core";');
+    expect(r.text).toContain('import { KapiText } from "@kapiuara/ui";');
+    expect(r.text).toContain('<KapiText size="xs">a</KapiText><Text size="lg">b</Text>');
+  });
+
+  it("suma a un import de @kapiuara/ui que ya existe, sin duplicar", () => {
+    const r = migrateMantine(
+      'import { KapiButton, KapiText } from "@kapiuara/ui";\nimport { Text, Box } from "@mantine/core";\nconst x = <><Text>x</Text><Box p={2} /></>;\n',
+      { filename: "a.jsx" }
+    );
+    expect(r.text).toContain('import { KapiBox, KapiButton, KapiText } from "@kapiuara/ui";');
+    expect(r.text.match(/@kapiuara\/ui/g)).toHaveLength(1);
+  });
+
+  it("copia el estilo del archivo: comillas simples y sin punto y coma", () => {
+    const r = migrateMantine(
+      "import React from 'react'\nimport { Text } from '@mantine/core'\n<Text>x</Text>\n",
+      {
+        filename: "a.jsx"
+      }
+    );
+    expect(r.text).toBe(
+      "import React from 'react'\nimport { KapiText } from '@kapiuara/ui'\n<KapiText>x</KapiText>\n"
+    );
+  });
+
+  it("un import en varias líneas sigue en varias líneas (mismo sangrado y coma final): el diff no se ensucia", () => {
+    const r = migrateMantine(
+      'import {\n  Group,\n  Text,\n  Button,\n} from "@mantine/core";\nconst x = <Group><Text size="xs">x</Text><Button /></Group>;\n',
+      { filename: "a.jsx" }
+    );
+    expect(r.text).toContain('import {\n  Group,\n  Button,\n} from "@mantine/core";');
+  });
+
+  it("respeta CRLF", () => {
+    const r = migrateMantine('import { Text } from "@mantine/core";\r\n<Text>x</Text>;\r\n', {
+      filename: "a.jsx"
+    });
+    expect(r.text).toBe('import { KapiText } from "@kapiuara/ui";\r\n<KapiText>x</KapiText>;\r\n');
+  });
+
+  it("es idempotente: correrlo dos veces da lo mismo", () => {
+    const first = run('<Text size="sm" c="dimmed">x</Text><Title order={2}>t</Title>');
+    const second = migrateMantine(first.text, { filename: "x.jsx" });
+    expect(second.text).toBe(first.text);
+    expect(second.converted).toBe(0);
+  });
+});
+
+describe("reporte y tolerancia", () => {
+  it("inventaría lo que no cubre (Group, Button…) con archivo y línea, sin tocarlo", () => {
+    const r = run("<Group>\n  <Button />\n</Group>;\n", 'import { Group, Button } from "@mantine/core";\n');
+    const un = r.report.filter((e) => e.level === "unsupported");
+    expect(un.map((e) => [e.component, e.line])).toEqual([
+      ["Group", 2],
+      ["Button", 3]
+    ]);
+    expect(un[0].suggestion).toMatch(/KapiCluster/);
+    expect(r.changed).toBe(false);
+  });
+
+  it("un archivo que no parsea se devuelve idéntico con un error", () => {
+    const src = 'import { Text } from "@mantine/core";\n<Text size="xs"\n';
+    const r = migrateMantine(src, { filename: "a.jsx" });
+    expect(r.text).toBe(src);
+    expect(r.report[0].level).toBe("error");
+  });
+
+  it("un archivo sin Mantine ni reactstrap ni se parsea", () => {
+    const src = "esto no es js {{{";
+    expect(migrateMantine(src, { filename: "a.jsx" }).text).toBe(src);
+  });
+
+  it("TSX: ejemplos con genéricos y tipos", () => {
+    const r = migrateMantine(
+      'import { Text } from "@mantine/core";\nexport const A = <T,>(p: { x: T }) => <Text size="xs">{String(p.x)}</Text>;\n',
+      { filename: "a.tsx" }
+    );
+    expect(r.text).toContain('<KapiText size="xs">');
+  });
+
+  it("la salida se re-parsea: lo que no es JS válido nunca se escribe", () => {
+    const r = run('<Text size="sm" c="dimmed">\n  x\n</Text>\n<Box\n  p="md"\n  className="a"\n>y</Box>');
+    expect(r.text).toContain('<KapiBox\n  pad={16}\n  className="a"\n>y</KapiBox>');
+    expect(r.text).toContain('<KapiText size="md" muted>\n  x\n</KapiText>');
+  });
+
+  it("quita una prop sin dejar espacios sobrantes, también en varias líneas", () => {
+    const r = run('<Text\n  size="xs"\n  c="dimmed"\n  span\n>x</Text>');
+    expect(r.text).toContain('<KapiText\n  size="xs"\n  muted\n  as="span"\n>x</KapiText>');
+  });
+});
+
+describe("unifiedDiff", () => {
+  it("devuelve vacío si no hay cambios y marca +/- con contexto si los hay", () => {
+    expect(unifiedDiff("a\nb\n", "a\nb\n", "f")).toBe("");
+    const d = unifiedDiff("a\nb\nc\n", "a\nB\nc\n", "f.jsx");
+    expect(d).toContain("--- a/f.jsx");
+    expect(d).toContain("+++ b/f.jsx");
+    expect(d).toContain("-b\n+B");
+    expect(d).toContain("@@");
+  });
+});
+
+describe("listSourceFiles: nunca sale de la ruta dada ni lee directorios como archivos", () => {
+  it("lista .js/.jsx/.tsx, saltea node_modules/dist/ocultos, symlinks y directorios con nombre de archivo", () => {
+    const root = mkdtempSync(join(tmpdir(), "migrate-"));
+    const outside = mkdtempSync(join(tmpdir(), "afuera-"));
+    writeFileSync(join(outside, "secreto.jsx"), "x");
+    mkdirSync(join(root, "src"));
+    mkdirSync(join(root, "node_modules", "p"), { recursive: true });
+    mkdirSync(join(root, "dist"));
+    mkdirSync(join(root, ".git"));
+    mkdirSync(join(root, "src", "carpeta.jsx")); // un directorio con extensión de archivo: EISDIR si se lo trata como archivo
+    writeFileSync(join(root, "src", "a.jsx"), "x");
+    writeFileSync(join(root, "src", "b.tsx"), "x");
+    writeFileSync(join(root, "src", "c.js"), "x");
+    writeFileSync(join(root, "src", "d.css"), "x");
+    writeFileSync(join(root, "src", "e.ts"), "x");
+    writeFileSync(join(root, "node_modules", "p", "z.jsx"), "x");
+    writeFileSync(join(root, "dist", "z.jsx"), "x");
+    writeFileSync(join(root, ".git", "z.jsx"), "x");
+    symlinkSync(outside, join(root, "src", "enlace"));
+    symlinkSync(join(outside, "secreto.jsx"), join(root, "src", "enlace.jsx"));
+    const rel = listSourceFiles(root).map((f) => f.slice(root.length + 1));
+    expect(rel.sort()).toEqual(["src/a.jsx", "src/b.tsx", "src/c.js"]);
+  });
+
+  it("acepta un archivo suelto", () => {
+    const root = mkdtempSync(join(tmpdir(), "migrate-"));
+    writeFileSync(join(root, "a.jsx"), "x");
+    expect(listSourceFiles(join(root, "a.jsx"))).toEqual([join(root, "a.jsx")]);
+  });
+});
+
+describe("las tablas de verdad no se duplican: se atan a sus fuentes", () => {
+  it("el espaciado con nombre es el de gapSource.test.ts", () => {
+    const source = readFileSync(join(HERE, "..", "src", "components", "layout", "gapSource.test.ts"), "utf8");
+    const block = /const NAMED_SPACING = new Map\(\[([\s\S]*?)\]\);/.exec(source)[1];
+    const fromGate = [...block.matchAll(/\["(\w+)",\s*(\d+)\]/g)].map((m) => [m[1], Number(m[2])]);
+    expect(fromGate.length).toBeGreaterThan(0);
+    expect([...NAMED_SPACING.entries()]).toEqual(fromGate);
+  });
+
+  it("la escala de tipografía de Kapi es la de los tokens", () => {
+    const css = readFileSync(join(HERE, "..", "..", "tokens", "tokens.css"), "utf8");
+    const fromTokens = new Map(
+      [...css.matchAll(/--kapi-fs-([\w]+):\s*([\d.]+)px;/g)]
+        .filter((m) => !["caption", "ctl-lg"].includes(m[1])) // no están en KapiTextSize
+        .map((m) => [Number(m[2]), m[1]])
+    );
+    expect(KAPI_FONT_BY_PX).toEqual(fromTokens);
+  });
+
+  it("la escala de Mantine es la del tema por defecto", () => {
+    expect([...MANTINE_FONT_PX.entries()]).toEqual([
+      ["xs", 12],
+      ["sm", 14],
+      ["md", 16],
+      ["lg", 18],
+      ["xl", 20]
+    ]);
+  });
+});
