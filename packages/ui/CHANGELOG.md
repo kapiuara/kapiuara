@@ -2,8 +2,6 @@
 
 ## Sin publicar
 
-<<<<<<< HEAD
-
 ### Agregado: familias de tono propias (`toneFamilies`)
 
 `KapiTone` es cerrado: una app podía cambiar cómo se ven los seis tonos, no sumar uno suyo (`ucuBlue`,
@@ -23,7 +21,6 @@
   `KapiToneName`, `KapiToneColors`, `KapiToneSchemes`, `KapiToneFamily`, `KapiToneFamilies`,
   `KapiToneFamilyContrastFailure`, `KapiToneFamilyContrastOptions`, `KapiToneFamilyProblem`,
   `KapiToneFamilyProblemReason`.
-  \=======
 
 ### Agregado: estilar por partes (`data-slot`, `classNames`, `KAPI_SLOTS`)
 
