@@ -269,12 +269,13 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_KAPI_LOCALE",
   "DEFAULT_WEEK_START",
 
-  // Constantes (18)
+  // Constantes (19)
   "CHECKLIST_SEARCH_THRESHOLD",
   "DARK_SCHEME_QUERY",
   "DIRECT_LABEL_MAX_BARS",
   "FONTS",
   "KAPI_ROOT_SELECTOR",
+  "KAPI_SLOTS",
   "NAV_BADGE_MAX",
   "NAV_BADGE_PANEL_MAX",
   "NOTIFICATION_BELL_PLACEMENT",
@@ -576,7 +577,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (486)
+  // Tipos y componentes con prefijo Kapi (496)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -1063,6 +1064,16 @@ const PUBLIC_TYPE_NAMES = [
   "KapiLoadingLabels",
   "KapiOffcanvasSide",
   "KapiWeekday",
+  "KapiCardClassNames",
+  "KapiClassNames",
+  "KapiModalClassNames",
+  "KapiPageHeaderClassNames",
+  "KapiRailClassNames",
+  "KapiSelectClassNames",
+  "KapiShellClassNames",
+  "KapiSlotComponent",
+  "KapiSlotName",
+  "KapiTableClassNames",
 
   // Opciones y resultados de hooks, que siguen el nombre del hook (16)
   "UseDragScrollOptions",

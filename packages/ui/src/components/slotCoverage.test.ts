@@ -1,0 +1,362 @@
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { describe, expect, it } from "vitest";
+import { KAPI_SLOTS } from "./slotCatalog";
+
+/*
+ * Gate del override por partes. Ver `slotCatalog.ts` para el contrato.
+ *
+ * Un mecanismo que 20 componentes implementan y 106 no es peor que ninguno, porque parece
+ * disponible y silenciosamente no lo está. Este gate hace que esa diferencia sea VISIBLE y que no
+ * pueda crecer sola:
+ *
+ *   1. toda parte con clase propia (`kapi-<bloque>__<elemento>`) que dibuja el código está en el
+ *      catálogo, o su bloque figura en `PENDING_BLOCKS` (la lista de lo que falta, con nombre) o la
+ *      clase en `NOT_A_SLOT` (con el motivo). Un componente nuevo con partes que no declara nada
+ *      pone esto en rojo y NOMBRA el archivo y la clase.
+ *   2. lo que está en las listas de excepción tiene que seguir siendo cierto: un bloque pendiente que
+ *      ya no dibuja partes, o que quedó cubierto, también falla. La lista sólo puede achicarse.
+ *   3. un `.tsx` que usa `slot()` no escribe a mano la clase de una parte declarada (quedaría sin
+ *      `data-slot` ni `classNames`, que es exactamente el agujero).
+ *   4. cada clase del catálogo existe en algún CSS (una parte inventada o con typo no pasa).
+ *   5. el catálogo está fijado nombre por nombre: quitar o renombrar una parte es un cambio de API.
+ *
+ * El DOM real (que cada parte declarada se dibuja, con su `data-slot` y su `classNames`) lo prueba
+ * `slots.test.tsx`.
+ *
+ * Límite honesto: el escáner ve las clases con forma de elemento BEM (`bloque__elemento`), que son
+ * las de 96 bloques. Las clases planas (`kapi-table-shell`, `kapi-tabletools`) sólo las cubre el
+ * catálogo cuando alguien las declara a mano; un componente con partes de clase plana que no figura
+ * en el catálogo no se detecta acá.
+ */
+
+const SRC = join(dirname(fileURLToPath(import.meta.url)), "..");
+
+const walk = (dir: string): string[] =>
+  readdirSync(dir).flatMap((name) => {
+    const full = join(dir, name);
+    return statSync(full).isDirectory() ? walk(full) : [full];
+  });
+
+const FILES = walk(SRC).filter((f) => !/\.test\.tsx?$/.test(f) && !/\.types\.test\./.test(f));
+const SOURCES = FILES.filter((f) => /\.tsx?$/.test(f) && !f.endsWith("slotCatalog.ts"));
+const CSS = FILES.filter((f) => f.endsWith(".css"));
+
+/** Sin comentarios: una clase nombrada en un comentario no es una parte dibujada. */
+const stripComments = (code: string): string =>
+  code.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`\\])\/\/.*$/gm, "$1");
+
+const rel = (f: string): string => relative(SRC, f).split("\\").join("/");
+
+const ELEMENT = /(?<![\w-])(kapi[a-z0-9]*(?:-[a-z0-9]+)*)__([a-z0-9]+(?:-[a-z0-9]+)*)/g;
+
+/** clase de elemento → archivos que la dibujan */
+const drawn = new Map<string, Set<string>>();
+for (const file of SOURCES) {
+  const code = stripComments(readFileSync(file, "utf8"));
+  for (const m of code.matchAll(ELEMENT)) {
+    const cls = `${m[1]}__${m[2]}`;
+    (drawn.get(cls) ?? drawn.set(cls, new Set()).get(cls)!).add(rel(file));
+  }
+}
+
+const catalogClasses = new Set<string>();
+for (const parts of Object.values(KAPI_SLOTS))
+  for (const cls of Object.values(parts as Record<string, string | null>))
+    if (cls?.includes("__")) catalogClasses.add(cls);
+
+const blockOf = (cls: string): string => cls.split("__")[0]!;
+
+/**
+ * Bloques con partes de clase propia que todavía NO declaran sus slots. Es la lista de lo que falta,
+ * y sólo puede achicarse: cada bloque que se cubre sale de acá en el mismo commit.
+ */
+const PENDING_BLOCKS: readonly string[] = [
+  "kapi-ac",
+  "kapi-accesscard",
+  "kapi-accordion",
+  "kapi-acct",
+  "kapi-actcol",
+  "kapi-alert",
+  "kapi-annotation",
+  "kapi-avatargroup",
+  "kapi-badge",
+  "kapi-barchart",
+  "kapi-bell",
+  "kapi-btn",
+  "kapi-bubble",
+  "kapi-bulk-bar",
+  "kapi-cell",
+  "kapi-chatcomposer",
+  "kapi-chatdiv",
+  "kapi-chatlist",
+  "kapi-chatthread",
+  "kapi-checkcard",
+  "kapi-checklist",
+  "kapi-cmdk",
+  "kapi-comment",
+  "kapi-composer",
+  "kapi-confirm",
+  "kapi-countdown",
+  "kapi-cpanel",
+  "kapi-ctxitem",
+  "kapi-ctxlist",
+  "kapi-ctxmenu",
+  "kapi-ctxpanel",
+  "kapi-ctxrec",
+  "kapi-ctxslot",
+  "kapi-divider-labeled",
+  "kapi-dl",
+  "kapi-dp",
+  "kapi-dropdown",
+  "kapi-empty",
+  "kapi-evcal",
+  "kapi-expandcol",
+  "kapi-fab-act",
+  "kapi-fab-main",
+  "kapi-fab-panel",
+  "kapi-facets",
+  "kapi-file",
+  "kapi-file-viewer",
+  "kapi-filterpill",
+  "kapi-heatmap",
+  "kapi-inputbox",
+  "kapi-inputgroup",
+  "kapi-linechart",
+  "kapi-loading",
+  "kapi-masonry",
+  "kapi-menu",
+  "kapi-menubtn",
+  "kapi-navbadge",
+  "kapi-offc",
+  "kapi-offline-banner",
+  "kapi-panelgroup",
+  "kapi-progress",
+  "kapi-rating",
+  "kapi-scroll-area",
+  "kapi-searchchip",
+  "kapi-seg",
+  "kapi-shape",
+  "kapi-slider",
+  "kapi-sparkline",
+  "kapi-splitmodal",
+  "kapi-statcard",
+  "kapi-step",
+  "kapi-stepper",
+  "kapi-steps",
+  "kapi-switch",
+  "kapi-tablefilter",
+  "kapi-tablefoot",
+  "kapi-tabletools",
+  "kapi-tabs",
+  "kapi-tag",
+  "kapi-taginput",
+  "kapi-timeline",
+  "kapi-tip",
+  "kapi-toast",
+  "kapi-toasts",
+  "kapi-tour",
+  "kapi-tree",
+  "kapi-truncate",
+  "kapi-typing",
+  "kapi-unsaved-bar",
+  "kapi-upload",
+  "kapi-wz"
+];
+
+/**
+ * Elementos de bloques ya cubiertos que NO son una parte que un consumidor quiera retocar, con el
+ * motivo. Un wrapper estructural o un texto sólo para lectores de pantalla no es un slot.
+ */
+const NOT_A_SLOT: Readonly<Record<string, string>> = {
+  kapisel__inputwrap: "wrapper de posicionamiento del input y su placeholder; sin estilo propio que retocar",
+  "kapisel__opt-body": "contenedor interno del texto de la opción; se retoca desde `option`",
+  "kapisel__group-list": "`<ul role=group>` estructural; se retoca desde `group`",
+  kapisel__sr: "texto sólo para lectores de pantalla",
+  "kapi-rail__ext": "ícono de enlace externo, dentro de `item`",
+  "kapi-rail__sr": "texto sólo para lectores de pantalla",
+  "kapi-pageheader__sentinel": "centinela de scroll invisible (`aria-hidden`), sin estilo"
+};
+
+/**
+ * Partes de un componente YA cubierto que se dibujan pero todavía no son slot, con el motivo. A
+ * diferencia de `NOT_A_SLOT`, acá la parte SÍ es retocable en principio y falta hacerla.
+ */
+const DEFERRED_ELEMENTS: Readonly<Record<string, string>> = {
+  "kapi-rail__avatar": "avatar del ítem de cuenta (`KapiRailAccount`, componente sin convertir)",
+  "kapi-rail__more":
+    "es la clase del envoltorio de `KapiMenuButton`, que no reenvía `data-*` ni `classNames`: sale cuando lo haga"
+};
+
+/** Archivos sin convertir que usan clases de partes ya declaradas por otro componente (se comparten). */
+const SHARED_UNCONVERTED: readonly string[] = [
+  "components/layout/KapiRailAccount.tsx", // `kapi-rail__item` / `__label`: el ítem de cuenta del pie del rail
+  "components/overlays/KapiOffcanvas.tsx", // `kapi-modal__title` / `__sub` / `__x`: reusa la cabecera del modal
+  "components/overlays/KapiSplitModal.tsx" // `kapi-modal__head` / `__body` / `__foot`…: reusa el marco del modal
+];
+
+/** Clases del catálogo que existen en el DOM pero ninguna regla CSS las nombra (hoy no tienen estilo propio). */
+const NO_CSS_RULE: Readonly<Record<string, string>> = {
+  kapisel__group: "`<li>` de un grupo del menú: sin estilo propio (el estilo está en su etiqueta y su lista)"
+};
+
+describe("override por partes: cobertura", () => {
+  it("toda parte con clase propia está declarada, pendiente o justificada", () => {
+    const missing: string[] = [];
+    for (const [cls, files] of drawn) {
+      if (catalogClasses.has(cls)) continue;
+      if (PENDING_BLOCKS.includes(blockOf(cls))) continue;
+      if (cls in NOT_A_SLOT || cls in DEFERRED_ELEMENTS) continue;
+      missing.push(`  .${cls}  (${[...files].join(", ")})`);
+    }
+    expect(
+      missing,
+      `Partes que se dibujan sin declarar su slot. Declará la parte en KAPI_SLOTS (slotCatalog.ts) y dibujala con slot(), o, si es un wrapper sin sentido para el consumidor, ponela en NOT_A_SLOT con el motivo:\n${missing.join("\n")}`
+    ).toEqual([]);
+  });
+
+  it("las excepciones siguen siendo ciertas (la lista de pendientes sólo se achica)", () => {
+    const stale: string[] = [];
+    for (const block of PENDING_BLOCKS) {
+      const live = [...drawn.keys()].filter((c) => blockOf(c) === block && !catalogClasses.has(c));
+      if (live.length === 0)
+        stale.push(`  ${block}: ya no dibuja partes sin declarar; sacalo de PENDING_BLOCKS`);
+    }
+    for (const [name, list] of [
+      ["NOT_A_SLOT", NOT_A_SLOT],
+      ["DEFERRED_ELEMENTS", DEFERRED_ELEMENTS]
+    ] as const)
+      for (const cls of Object.keys(list)) {
+        if (!drawn.has(cls)) stale.push(`  .${cls}: ya no se dibuja; sacala de ${name}`);
+        if (catalogClasses.has(cls)) stale.push(`  .${cls}: está en el catálogo; sacala de ${name}`);
+      }
+    expect(stale, stale.join("\n")).toEqual([]);
+  });
+
+  it("un .tsx convertido no escribe a mano la clase de una parte declarada", () => {
+    const bypass: string[] = [];
+    const unconvertedSeen = new Set<string>();
+    for (const file of SOURCES.filter((f) => f.endsWith(".tsx"))) {
+      const code = stripComments(readFileSync(file, "utf8"));
+      const usesSlot = /\bslot\(\s*[A-Z]+_SLOTS\b/.test(code);
+      for (const cls of catalogClasses) {
+        if (!new RegExp(`(?<![.\\w-])${cls}(?![\\w-])`).test(code)) continue;
+        if (usesSlot) bypass.push(`  ${rel(file)} escribe "${cls}" a mano: dibujala con slot()`);
+        else if (SHARED_UNCONVERTED.includes(rel(file))) unconvertedSeen.add(rel(file));
+        else
+          bypass.push(
+            `  ${rel(file)} usa "${cls}" (clase declarada) sin pasar por slot(): convertilo o listalo en SHARED_UNCONVERTED`
+          );
+      }
+    }
+    const staleShared = SHARED_UNCONVERTED.filter((f) => !unconvertedSeen.has(f)).map(
+      (f) => `  ${f}: ya no usa clases declaradas; sacalo de SHARED_UNCONVERTED`
+    );
+    expect([...bypass, ...staleShared], [...bypass, ...staleShared].join("\n")).toEqual([]);
+  });
+
+  it("cada clase del catálogo existe en algún CSS", () => {
+    const css = CSS.map((f) => readFileSync(f, "utf8")).join("\n");
+    const phantom: string[] = [];
+    for (const [component, parts] of Object.entries(KAPI_SLOTS))
+      for (const [part, cls] of Object.entries(parts as Record<string, string | null>)) {
+        if (!cls) continue;
+        if (cls in NO_CSS_RULE) continue;
+        if (!new RegExp(`\\.${cls}(?![\\w-])`).test(css))
+          phantom.push(`  ${component}.${part}: .${cls} no está en ningún CSS`);
+      }
+    expect(phantom, phantom.join("\n")).toEqual([]);
+  });
+});
+
+/**
+ * El contrato, nombre por nombre. Es una copia a propósito: tocar `KAPI_SLOTS` sin tocar esto pone
+ * el test en rojo. AGREGAR una parte o un componente es un cambio de API menor (va al CHANGELOG);
+ * QUITAR o RENOMBRAR una parte (o cambiar su clase) es un breaking change: el nombre viejo queda
+ * como alias `@deprecated` hasta 1.0 y no se borra de acá.
+ */
+const EXPECTED_SLOTS: Record<string, Record<string, string | null>> = {
+  card: {
+    root: "kapi-card",
+    header: "kapi-panelcard__head",
+    title: null,
+    actions: "kapi-panelcard__actions",
+    body: "kapi-card__body",
+    footer: "kapi-card__foot"
+  },
+  modal: {
+    overlay: "kapi-modal-overlay",
+    root: "kapi-modal",
+    header: "kapi-modal__head",
+    title: "kapi-modal__title",
+    subtitle: "kapi-modal__sub",
+    close: "kapi-modal__x",
+    body: "kapi-modal__body",
+    footer: "kapi-modal__foot"
+  },
+  table: {
+    root: "kapi-table-shell",
+    toolbar: "kapi-tabletools",
+    scrollArea: null,
+    table: "kapi-table2",
+    datasetNotice: "kapi-table__dataset",
+    pagination: "kapi-tablefoot"
+  },
+  select: {
+    root: null,
+    icon: "kapisel__icon",
+    label: "kapisel__chiplabel",
+    values: "kapisel__values",
+    single: "kapisel__single",
+    placeholder: "kapisel__placeholder",
+    tag: "kapisel__chip",
+    tagLabel: "kapisel__chip-label",
+    tagRemove: "kapisel__chip-x",
+    input: "kapisel__input",
+    combo: "kapisel__combo",
+    spinner: "kapisel__spinner",
+    clear: "kapisel__clear",
+    caret: "kapisel__caret",
+    menu: "kapisel__menu",
+    list: "kapisel__list",
+    group: "kapisel__group",
+    groupLabel: "kapisel__group-label",
+    option: "kapisel__opt",
+    check: "kapisel__check",
+    status: "kapisel__status"
+  },
+  shell: {
+    root: "kapi",
+    content: "kapi-content",
+    reopen: "kapi-content__reopen"
+  },
+  rail: {
+    root: "kapi-rail",
+    brand: "kapi-rail__brand",
+    start: "kapi-rail__start",
+    scroll: "kapi-rail__scroll",
+    indicator: "kapi-rail__indicator",
+    item: "kapi-rail__item",
+    label: "kapi-rail__label",
+    separator: "kapi-rail__sep",
+    end: "kapi-rail__end"
+  },
+  pageheader: {
+    root: "kapi-pageheader",
+    reopen: "kapi-pageheader__reopen",
+    main: "kapi-pageheader__main",
+    breadcrumb: "kapi-pageheader__breadcrumb",
+    titleRow: "kapi-pageheader__titlerow",
+    title: "kapi-pageheader__title",
+    subtitle: "kapi-pageheader__subtitle",
+    meta: "kapi-pageheader__meta",
+    actions: "kapi-pageheader__actions"
+  }
+};
+
+describe("override por partes: contrato fijado", () => {
+  it("KAPI_SLOTS coincide con la lista fijada", () => {
+    expect(KAPI_SLOTS as unknown).toEqual(EXPECTED_SLOTS);
+  });
+});

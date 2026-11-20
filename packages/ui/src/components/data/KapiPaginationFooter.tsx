@@ -1,7 +1,7 @@
 import type { HTMLAttributes } from "react";
 import { ChevronFirst, ChevronLast, ChevronLeft, ChevronRight } from "lucide-react";
 import { KapiSelect } from "../inputs/KapiSelect";
-import { joinClasses } from "../rootProps";
+import { mergeClasses } from "../slotsLogic";
 import type { KapiPaginationInfo } from "./tableLogic";
 import "./KapiTable.css";
 
@@ -51,7 +51,7 @@ export function KapiPaginationFooter({
   ...rest
 }: Props) {
   return (
-    <Root {...rest} className={joinClasses("kapi-tablefoot", className)}>
+    <Root {...rest} className={mergeClasses("kapi-tablefoot", className)}>
       <div className="kapi-tablefoot__l">
         <span>
           {info.from}–{info.to} {labels.of} {total}

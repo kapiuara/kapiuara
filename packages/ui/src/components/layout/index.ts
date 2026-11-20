@@ -1,6 +1,6 @@
 // Layout · shell composable (rail y panel OPCIONALES) y piezas del panel contextual.
 export { KapiShell } from "./KapiShell";
-export type { KapiShellProps } from "./KapiShell";
+export type { KapiShellClassNames, KapiShellProps } from "./KapiShell";
 export { KapiRoot } from "./KapiRoot";
 export type { KapiRootProps } from "./KapiRoot";
 export { KapiThemeScript } from "./KapiThemeScript";
@@ -11,6 +11,7 @@ export type { KapiRailAccountProps } from "./KapiRailAccount";
 export type {
   KapiRailItem,
   KapiRailLabels,
+  KapiRailClassNames,
   KapiRailProps,
   KapiRailEntry,
   KapiRailPinned,
@@ -30,7 +31,7 @@ export {
 } from "./KapiPanelParts";
 export type { KapiPanelItemProps, KapiPanelSearchProps } from "./KapiPanelParts";
 export { KapiCard, KapiCardBody, KapiCardFooter, KapiCardHeader } from "./KapiCard";
-export type { KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
+export type { KapiCardClassNames, KapiCardHeaderProps, KapiCardProps } from "./KapiCard";
 export {
   /** @deprecated Interno; usa `KapiCard` en su lugar. Se quita en 1.0. */
   cardClasses,
@@ -89,6 +90,6 @@ export { KapiMasonry } from "./KapiMasonry";
 export type { KapiMasonryProps } from "./KapiMasonry";
 export type { KapiGap, KapiAlign, KapiClusterAlign, KapiClusterJustify } from "./layoutPrimitives";
 export { KapiPageHeader } from "./KapiPageHeader";
-export type { KapiPageHeaderProps } from "./KapiPageHeader";
+export type { KapiPageHeaderClassNames, KapiPageHeaderProps } from "./KapiPageHeader";
 export { KapiScrollArea, DEFAULT_SCROLL_AREA_LABELS } from "./KapiScrollArea";
 export type { KapiScrollAreaLabels, KapiScrollAreaProps } from "./KapiScrollArea";
