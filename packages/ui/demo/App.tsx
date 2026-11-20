@@ -16,6 +16,7 @@ import {
   type KapiMenuItem
 } from "@kapiuara/ui";
 import { CATALOG } from "./catalog";
+import { DEMO_TONE_FAMILIES } from "./toneFamilies";
 import "./viewStyles";
 import { ScreenPicker } from "./ScreenPicker";
 import { useHashRoute } from "./useHashRoute";
@@ -191,6 +192,7 @@ export const App = () => {
 
   return (
     <KapiShell
+      toneFamilies={DEMO_TONE_FAMILIES}
       {...(startDir ? { dir: startDir } : {})}
       rail={rail}
       panel={panel}

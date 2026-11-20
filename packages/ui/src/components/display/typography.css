@@ -104,6 +104,10 @@
 .kapi .kapi-text.kapi-text--tone-danger {
   color: var(--kapi-danger);
 }
+/* Familia propia de la app: el color llega por `--kapi-tone`, que el componente fija en `style`. */
+.kapi .kapi-text.kapi-text--tone-family {
+  color: var(--kapi-tone);
+}
 
 .kapi .kapi-text.kapi-text--align-start {
   text-align: start;

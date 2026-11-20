@@ -2206,6 +2206,49 @@ propios hay que limpiar el acento (`setAccent(null)`) y no contradecir el select
 estado muerto y reaparece al resetear el tema propio. Pasa `brandTheme` estable (constante de módulo o `useMemo`):
 un objeto nuevo por render vuelve a derivar el tema.
 
+### Familias de tono propias
+
+`KapiTone` es cerrado (seis valores). Para un color semántico propio de la app (`ucuBlue`, `ember`…) se
+registra una **familia**: datos, no CSS.
+
+```tsx
+const toneFamilies = defineToneFamilies({
+  ucuBlue: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
+  ember: { color: "#a8431c" } // sólo claro: el oscuro se adapta solo
+});
+
+// Una vez en la app: hace que `tone="ucuBlue"` compile, con autocompletado.
+declare module "@kapiuara/ui" {
+  interface KapiCustomTones extends Record<keyof typeof toneFamilies, true> {}
+}
+
+<KapiShell toneFamilies={toneFamilies}>
+  <KapiBadge tone="ucuBlue">Vigente</KapiBadge>
+  <KapiButton tone="ucuBlue" variant="outline">
+    Guardar
+  </KapiButton>
+  <KapiAlert tone="ember">…</KapiAlert>
+</KapiShell>;
+```
+
+- **Contrato de cuatro slots**, los mismos de `success`/`danger`: `color` (obligatorio), `fg` (tinta sobre el
+  color sólido), `bg` (tinte) y `border`. Los tres últimos se derivan de `color` con la misma regla que
+  `deriveTheme`, o se fijan a mano. Nunca falta un slot: no hay "pedir una parte que la app no definió".
+- **Claro y oscuro.** `{ color }` es la mitad clara; `{ light, dark }` define una o las dos. El esquema que no
+  se define se **adapta** (se mueve hacia blanco o negro hasta llegar a 4.5:1 sobre la tarjeta, el fondo y su
+  tinte), nunca se copia. Lo que se define explícitamente no se toca, aunque sea ilegible: eso lo dice el chequeo.
+- **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`. Los demás componentes con
+  `tone` siguen con `KapiTone` cerrado y **rechazan** un nombre propio al compilar (se van sumando).
+- **Un nombre sin registrar no falla en silencio**: el componente se dibuja con su color por defecto y avisa por
+  `console.warn` en desarrollo, igual que una familia mal declarada (nombre reservado, color que no parsea).
+- **Nombres**: letras y dígitos, sin guion; no pueden ser un tono, `error` ni una forma (`solid`, `outline`…).
+- **Es global a propósito** (ampliación de módulo, como el `DefaultTheme` de styled-components): el conjunto de
+  familias es de la app, no de cada llamada. Declara `toneFamilies` fuera del componente o con `useMemo`.
+- **Contraste**: `checkToneFamilyContrast(toneFamilies)` mide las dos mitades con `checkThemeContrast` y
+  devuelve `{ family, scheme, foreground, background, ratio }`; `{ scheme, surfaces, threshold }` lo acotan o
+  lo miden contra la tarjeta de una marca propia. Úsalo en un test de la app. En pantalla, el color real lo
+  mide `axe` en un navegador (jsdom no resuelve colores).
+
 ### Radios del tema
 
 Los radios van aparte de los colores, en **cuatro perillas** y no en los doce tokens sueltos:
