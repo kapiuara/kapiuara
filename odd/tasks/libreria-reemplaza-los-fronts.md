@@ -216,7 +216,57 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       - **Pendiente:** la ruta nueva `estructura/grilla-columnas` mueve `shell.png`, el contador de
         la doc de props y las listas de rutas de móvil y a11y. Regenerar en Docker.
       - Al mergear chocó el conteo de `publicApi.test.ts` (T2 decía 461, T3 decía 464). Lo resolvió
-        el propio gate auto-verificable: **dice 464 y hay 466**. Corregido a 466. `span` / `offset` / `order` por breakpoint en `KapiGrid`,
+        el propio gate auto-verificable: **dice 464 y hay 466**. Corregido a 466.
+- [x] **T3b (S1) Modo viewport opt-in.** Commit `c5f0810`. **Autorizado por el usuario
+      directamente** ("MIT, y modo viewport en KapiCol. si a todo", 2026-11-20), después de que el
+      coordinador le presentara la decisión abierta de T3 con su recomendación.
+      - **`viewport` es un booleano de `KapiGrid`, no de `KapiCol`.** Una sola declaración cubre
+        todas sus columnas, así que una grilla **no puede mezclar los dos modos**, y el codemod lo
+        emite una vez por `<Row>`. No agrega exports ni tipos: `publicApi.test.ts` no cambió.
+      - **DECISIÓN DEL COORDINADOR, no del usuario: el contenedor sigue siendo el default y el
+        viewport es opt-in.** El motivo: el codemod emite el opt-in **en cada call site**, así que
+        queda visible en el diff y se puede ir sacando archivo por archivo al pasar a container
+        queries. Invertir el default haría que el código nuevo herede el comportamiento viejo y
+        nadie se acuerde de volver. Se le dijo al usuario que si lo prefiere al revés se cambia en
+        una línea.
+      - Lo que el codemod emite desde `<Row><Col xs="6" md="4">`:
+        `<KapiGrid columns={12} viewport><KapiCol span={{ xs: 6, md: 4 }}>`.
+      - **Cero JS para los umbrales por defecto**, y verificado por el coordinador: son números
+        fijos, así que unas reglas `@media (min-width)` espejan las `@container`. En
+        `useGridBreakpoint.ts`, `enabled` es `breakpoints !== undefined`, de modo que sin umbrales
+        propios `resolved` queda `undefined` y el efecto **sale sin suscribir nada**. Hay un test que
+        afirma cero listeners de `resize`.
+      - Con `breakpoints` propios **sí** hace falta JS, porque una media query no puede leer una
+        variable: lee `winOf(el).innerWidth` a través de `onViewportChange(…, { events: "resize" })`,
+        que es el helper de la casa — tres grillas comparten un solo listener de la ventana. Usa
+        `winOf`, no `window` suelto, como exige la regla de documento dueño.
+      - **No falla en silencio al combinar los dos:** con `breakpoints` propios se escribe
+        `data-kapi-bp` desde el ancho de la ventana, y las reglas `@media` y `@container` están las
+        dos bajo `:not([data-kapi-bp])`, así que ninguna aplica ahí.
+      - **Que los dos modos no deriven:** comparten la misma cadena de variables `--_s-*`/`--_o-*`/
+        `--_r-*`; sólo cambia la query que elige el eslabón. Las `@media` usan
+        `.kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp])`, con más especificidad, y una
+        regla base resetea la columna a `xs` primero para que una `@container` que haga match no se
+        filtre al modo viewport. `gridSpanLogic.test.ts` ata los umbrales `@media` a
+        `DEFAULT_BREAKPOINTS`, exige que **cada cuerpo `@media` sea igual al `@container` del mismo
+        índice**, y fija los cinco selectores de contenedor y el reset base.
+      - **Verificado en Chromium real**, con el `gridSpan.css` de verdad y dos columnas
+        `span {xs:12, md:6}`. El modo viewport cambia **exacto en 768**: en una caja de 400px da
+        400/400 hasta 767 y 200/400 desde 768; en una de 900px da 900/900 y después 450/900. El modo
+        contenedor es indiferente a la ventana: una caja de 900px dio 450 a 500, 767, 768, 1000 y
+        1500 de ancho de ventana. La caja de 900 a ventana 500 es justamente el chequeo del reset
+        base: la regla de contenedor habría dado 450 y se quedó en 900. **No** probó la rama JS en
+        navegador, y lo dijo.
+      - `KapiGrid viewport` sin `columns` no haría nada, así que avisa con `console.warn` en
+        desarrollo (patrón que ya usan `useNativeDialog` y `KapiLineChart`).
+      - **Pendiente:** cambió el subtítulo del demo, que está arriba de la ruta, así que la baseline
+        de `estructura/grilla-columnas` probablemente se mueva unos píxeles. Regenerar en Docker.
+      - **INCIDENTE DE PROCESO, no del código:** este escritor commiteó **sobre la rama compartida**
+        desde su worktree en vez de sobre la suya, y eso **desincronizó el árbol principal** del
+        coordinador (HEAD en el commit nuevo, índice y archivos en el viejo, con todo apareciendo
+        como modificado y staged). No se perdió nada —el commit de MIT sobrevivió y el suyo quedó
+        encima— pero con dos escritores moviendo el mismo ref a la vez uno puede **tirar el commit
+        del otro**. Se avisó a los dos escritores en vuelo. Está anotado en `CLAUDE.md`. `span` / `offset` / `order` por breakpoint en `KapiGrid`,
       o un `KapiCol` hermano. Breakpoints configurables (hoy 768/480 están fijos en
       `layout-primitives.css:51-61`). Desbloquea 1.687 `Col`. **Ojo:** las props de layout se
       emiten inline cuando se pasan, así que la implementación tiene que ir por custom properties,
