@@ -3,6 +3,7 @@
 ## Sin publicar
 
 <<<<<<< HEAD
+
 ### Agregado: familias de tono propias (`toneFamilies`)
 
 `KapiTone` es cerrado: una app podía cambiar cómo se ven los seis tonos, no sumar uno suyo (`ucuBlue`,
@@ -22,7 +23,8 @@
   `KapiToneName`, `KapiToneColors`, `KapiToneSchemes`, `KapiToneFamily`, `KapiToneFamilies`,
   `KapiToneFamilyContrastFailure`, `KapiToneFamilyContrastOptions`, `KapiToneFamilyProblem`,
   `KapiToneFamilyProblemReason`.
-=======
+  \=======
+
 ### Agregado: estilar por partes (`data-slot`, `classNames`, `KAPI_SLOTS`)
 
 Sólo se podía retocar la raíz de un componente; las partes internas eran clases sin contrato, y once
@@ -39,7 +41,8 @@ caras: `data-slot="<componente>-<parte>"` (estilable desde CSS puro), la prop `c
 - Tipos nuevos: `KapiClassNames`, `KapiSlotComponent`, `KapiSlotName`, `KapiCardClassNames`,
   `KapiModalClassNames`, `KapiTableClassNames`, `KapiSelectClassNames`, `KapiShellClassNames`,
   `KapiRailClassNames`, `KapiPageHeaderClassNames`. Demo: «Personalizar por partes».
->>>>>>> 850fb41
+
+> > > > > > > 850fb41
 
 ### Agregado: grilla de columnas (`KapiGrid columns` + `KapiCol`)
 
