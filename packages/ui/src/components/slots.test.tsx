@@ -1,0 +1,339 @@
+import { act } from "@testing-library/react";
+import type { ReactElement } from "react";
+import { describe, expect, it } from "vitest";
+import { SHELL_MOBILE_QUERY, SHELL_NARROW_QUERY } from "../hooks/useMediaQuery";
+import { axe } from "../test/axe";
+import { setMediaMatches } from "../test/matchMedia";
+import { renderKapi } from "../test/renderKapi";
+import { KapiPageHeader } from "./layout/KapiPageHeader";
+import { KapiCard } from "./layout/KapiCard";
+import { KapiContextSlot } from "./layout/KapiContextSlot";
+import { KapiRail } from "./layout/KapiRail";
+import { KapiShell } from "./layout/KapiShell";
+import { KapiModal } from "./overlays/KapiModal";
+import { KapiSelect } from "./inputs/KapiSelect";
+import { KapiTable } from "./data/KapiTable";
+import { KAPI_SLOTS, type KapiClassNames, type KapiSlotComponent } from "./slotCatalog";
+import { slotName } from "./slotsLogic";
+
+/*
+ * El DOM real del override por partes. `slotCoverage.test.ts` mira el código; esto mira lo que se
+ * dibuja: por cada componente con partes declaradas, se le pasa un `classNames` con una marca por
+ * parte y se exige que CADA parte aparezca en el DOM con su `data-slot` estable, su clase interna (el
+ * contrato viejo) y la marca del consumidor. Una parte declarada que el componente no dibuja, o que
+ * dibuja sin `data-slot`, o que ignora `classNames`, falla acá nombrando componente y parte.
+ */
+
+type Marks<C extends KapiSlotComponent> = KapiClassNames<C>;
+
+const marks = <C extends KapiSlotComponent>(component: C): Marks<C> =>
+  Object.fromEntries(
+    Object.keys(KAPI_SLOTS[component]).map((part) => [part, `x-${component}-${part}`])
+  ) as Marks<C>;
+
+const aCelular = () => act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: true, [SHELL_NARROW_QUERY]: true }));
+const aEscritorio = () =>
+  act(() => setMediaMatches({ [SHELL_MOBILE_QUERY]: false, [SHELL_NARROW_QUERY]: false }));
+
+const rows = [
+  { id: "1", name: "Ana" },
+  { id: "2", name: "Beto" }
+];
+const columns = [{ key: "name" as const, label: "Nombre" }];
+const options = [
+  {
+    label: "Letras",
+    options: [
+      { value: "a", label: "A" },
+      { value: "b", label: "B" }
+    ]
+  },
+  { label: "Números", options: [{ value: "1", label: "Uno" }] }
+];
+
+type Fixture = {
+  /** Cada render aporta un subconjunto de las partes; la unión tiene que dar todas. */
+  renders: Array<{ ui: ReactElement; after?: (r: ReturnType<typeof renderKapi>) => Promise<void> | void }>;
+};
+
+const FIXTURES: { [C in KapiSlotComponent]: (m: Marks<C>) => Fixture } = {
+  card: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiCard
+            title="Título"
+            actions={<button type="button">Acción</button>}
+            footer="Pie"
+            classNames={m}
+          >
+            Cuerpo
+          </KapiCard>
+        )
+      }
+    ]
+  }),
+  modal: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiModal
+            open
+            title="Título"
+            subtitle="Subtítulo"
+            footer={<span>Pie</span>}
+            onClose={() => {}}
+            classNames={m}
+          >
+            Cuerpo
+          </KapiModal>
+        )
+      }
+    ]
+  }),
+  table: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiTable
+            columns={columns}
+            rows={rows}
+            keyField="id"
+            selectable
+            selectedIds={["1", "2"]}
+            onSelectedIdsChange={() => {}}
+            dataset={{ total: 50, onSelect: () => {} }}
+            toolbar={<span>Herramientas</span>}
+            pagination={{ page: 1, pageSize: 2, total: 50, onPageChange: () => {} }}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  select: (m) => ({
+    renders: [
+      {
+        // Múltiple con búsqueda: etiquetas, input, limpiar, spinner y el menú entero.
+        ui: (
+          <KapiSelect
+            multiple
+            searchable
+            clearable
+            aria-label="Letras"
+            options={options}
+            value={["a", "b"]}
+            onChange={() => {}}
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.click(container.querySelector<HTMLElement>('[data-slot="select-input"]')!);
+        }
+      },
+      {
+        // Cargando: el spinner del disparador.
+        ui: (
+          <KapiSelect
+            loading
+            searchable
+            aria-label="Cargando"
+            options={options}
+            value={null}
+            onChange={() => {}}
+            classNames={m}
+          />
+        )
+      },
+      {
+        // Sin coincidencias: el mensaje de estado del menú.
+        ui: (
+          <KapiSelect
+            searchable
+            aria-label="Buscar"
+            options={options}
+            value={null}
+            onChange={() => {}}
+            emptyMessage="Nada"
+            classNames={m}
+          />
+        ),
+        after: async ({ user, container }) => {
+          await user.type(container.querySelector<HTMLElement>('[data-slot="select-input"]')!, "zzz");
+        }
+      },
+      {
+        // Chip sin búsqueda: ícono, rótulo, valor único y el combobox.
+        ui: (
+          <KapiSelect
+            variant="chip"
+            icon={<span>i</span>}
+            chipLabel="Estado"
+            aria-label="Estado"
+            options={options}
+            value="a"
+            onChange={() => {}}
+            classNames={m}
+          />
+        )
+      },
+      {
+        ui: (
+          <KapiSelect
+            aria-label="Vacío"
+            options={options}
+            placeholder="Elegí"
+            value={null}
+            onChange={() => {}}
+            classNames={m}
+          />
+        )
+      }
+    ]
+  }),
+  shell: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiShell classNames={m} panel={<KapiContextSlot title="Filtros">panel</KapiContextSlot>}>
+            <p>Una página sin cabecera.</p>
+          </KapiShell>
+        ),
+        after: () => aCelular()
+      }
+    ]
+  }),
+  rail: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiRail
+            brand={<span>Logo</span>}
+            activeId="b"
+            classNames={m}
+            items={[
+              { id: "a", label: "Inicio", icon: <span>i</span>, pinned: "start" },
+              { separator: true },
+              { id: "b", label: "Altas", icon: <span>i</span> },
+              { id: "c", label: "Cuenta", icon: <span>i</span>, pinned: "end" }
+            ]}
+          />
+        )
+      }
+    ]
+  }),
+  pageheader: (m) => ({
+    renders: [
+      {
+        ui: (
+          <KapiShell panel={<KapiContextSlot title="Filtros">panel</KapiContextSlot>}>
+            <KapiPageHeader
+              title="Página"
+              subtitle="Sub"
+              meta="Meta"
+              actions={<button type="button">Ir</button>}
+              breadcrumbs={[{ label: "Inicio", href: "/" }, { label: "Página" }]}
+              classNames={m}
+            />
+          </KapiShell>
+        ),
+        after: () => aCelular()
+      }
+    ]
+  })
+};
+
+describe("override por partes: DOM", () => {
+  it("cada componente del catálogo tiene su fixture (no se declara una parte sin probarla)", () => {
+    expect(Object.keys(FIXTURES).sort()).toEqual(Object.keys(KAPI_SLOTS).sort());
+  });
+
+  for (const component of Object.keys(KAPI_SLOTS) as KapiSlotComponent[]) {
+    it(`${component}: toda parte declarada se dibuja con data-slot, su clase y la del consumidor`, async () => {
+      aEscritorio();
+      const seen = new Set<string>();
+      const fixture = (FIXTURES[component] as (m: Marks<typeof component>) => Fixture)(marks(component));
+      for (const render of fixture.renders) {
+        const result = renderKapi(render.ui);
+        await render.after?.(result);
+        const scope = result.baseElement;
+        for (const el of scope.querySelectorAll<HTMLElement>(`[data-slot^="${component}"]`)) {
+          const name = el.getAttribute("data-slot")!;
+          for (const [part, cls] of Object.entries(KAPI_SLOTS[component] as Record<string, string | null>)) {
+            if (slotName(component, part) !== name) continue;
+            seen.add(part);
+            expect(el, `${component}.${part}: falta la marca del consumidor`).toHaveClass(
+              `x-${component}-${part}`
+            );
+            if (cls)
+              expect(el, `${component}.${part}: perdió su clase interna`).toHaveClass(...cls.split(" "));
+          }
+        }
+        expect(await axe(result.container)).toHaveNoViolations();
+        result.unmount();
+      }
+      const missing = Object.keys(KAPI_SLOTS[component]).filter((part) => !seen.has(part));
+      expect(
+        missing,
+        `${component}: partes declaradas que no se dibujan con data-slot: ${missing.join(", ")}`
+      ).toEqual([]);
+    });
+  }
+
+  it("sin classNames no cambia el DOM de siempre: las clases internas siguen y no sobra ninguna", () => {
+    const { container } = renderKapi(<KapiCard title="T">x</KapiCard>);
+    const head = container.querySelector('[data-slot="card-header"]');
+    expect(head?.className).toBe("kapi-panelcard__head");
+    expect(container.querySelector('[data-slot="card"]')?.className).toBe("kapi-card kapi-panelcard");
+  });
+
+  it("el classNames de una parte no se cuela en otra", () => {
+    const { container } = renderKapi(
+      <KapiCard title="T" footer="F" classNames={{ header: "solo-header" }}>
+        x
+      </KapiCard>
+    );
+    expect(container.querySelector('[data-slot="card-header"]')).toHaveClass("solo-header");
+    expect(container.querySelector('[data-slot="card-footer"]')).not.toHaveClass("solo-header");
+    expect(container.querySelector('[data-slot="card-body"]')).not.toHaveClass("solo-header");
+  });
+
+  it("className de la raíz y classNames.root se suman (ninguno pisa al otro)", () => {
+    const { container } = renderKapi(
+      <KapiCard className="viejo" classNames={{ root: "nuevo" }}>
+        x
+      </KapiCard>
+    );
+    expect(container.querySelector('[data-slot="card"]')).toHaveClass("kapi-card", "viejo", "nuevo");
+  });
+
+  it("el ítem de un rail con `render`/`href` también lleva data-slot y la clase del consumidor", () => {
+    const { container } = renderKapi(
+      <KapiRail
+        classNames={{ item: "mi-item" }}
+        items={[{ id: "a", label: "Inicio", icon: <span>i</span>, href: "/" }]}
+      />
+    );
+    const item = container.querySelector('[data-slot="rail-item"]');
+    expect(item?.tagName).toBe("A");
+    expect(item).toHaveClass("kapi-rail__item", "mi-item");
+  });
+
+  it("la tabla con un aviso de dataset vacío no deja clase suelta, sólo el data-slot", () => {
+    const { container } = renderKapi(
+      <KapiTable
+        columns={columns}
+        rows={rows}
+        keyField="id"
+        selectable
+        selectedIds={[]}
+        onSelectedIdsChange={() => {}}
+        dataset={{ total: 50, onSelect: () => {} }}
+        classNames={{ datasetNotice: "mi-aviso" }}
+      />
+    );
+    const notice = container.querySelector('[data-slot="table-dataset-notice"]');
+    expect(notice).not.toBeNull();
+    expect(notice?.hasAttribute("class")).toBe(false);
+  });
+});

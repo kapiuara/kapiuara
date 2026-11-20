@@ -18,7 +18,9 @@ import {
   type KapiSelectOption
 } from "./selectLogic";
 import { useVirtualList } from "../../hooks/useVirtualList";
-import type { KapiSelectRenderContext } from "./KapiSelect";
+import type { KapiSelectClassNames, KapiSelectRenderContext } from "./KapiSelect";
+import { slot } from "../slotsLogic";
+import { SELECT_SLOTS } from "./selectSlots";
 
 /** Alto estimado de una fila del menú virtual (opción de una línea), en px; después se mide. */
 const VIRTUAL_ROW_ESTIMATE = 38;
@@ -28,6 +30,8 @@ const VIRTUAL_VIEW_HEIGHT = 264;
 const VIRTUAL_OVERSCAN = 4;
 
 export type KapiSelectMenuProps<T> = {
+  /** `classNames` del select: acá cuentan las partes del menú. */
+  classNames?: KapiSelectClassNames | undefined;
   /** `.kapi` donde se portalea (escapa tablas y overflow). */
   root: Element;
   ref: Ref<HTMLDivElement>;
@@ -62,6 +66,9 @@ export type KapiSelectMenuProps<T> = {
 };
 
 type SelectOptionRowProps<T> = {
+  /** Clases del consumidor para la opción y su marca (primitivas, para no romper el `memo`). */
+  optionClass: string | undefined;
+  checkClass: string | undefined;
   option: KapiSelectOption<T>;
   /** Índice en la lista navegable (el de `aria-activedescendant`). */
   index: number;
@@ -81,6 +88,8 @@ type SelectOptionRowProps<T> = {
 };
 
 const SelectOptionRowInner = <T,>({
+  optionClass,
+  checkClass,
   option,
   index,
   id,
@@ -103,15 +112,15 @@ const SelectOptionRowInner = <T,>({
     data-vindex={vindex}
     aria-setsize={vindex === undefined ? undefined : setSize}
     aria-posinset={vindex === undefined ? undefined : index + 1}
-    className={[
-      "kapisel__opt",
+    {...slot(
+      SELECT_SLOTS,
+      "option",
+      { option: optionClass },
       active && "kapisel__opt--active",
       selected && "kapisel__opt--selected",
       create && "kapisel__opt--create",
       option.disabled && "kapisel__opt--disabled"
-    ]
-      .filter(Boolean)
-      .join(" ")}
+    )}
     onMouseMove={() => {
       if (!option.disabled && !active) onHover(index);
     }}
@@ -122,7 +131,14 @@ const SelectOptionRowInner = <T,>({
         ? renderOption(option, { selected, active, disabled: option.disabled === true, query })
         : option.label}
     </span>
-    {selected && <Check className="kapisel__check" size={15} strokeWidth={2.4} aria-hidden="true" />}
+    {selected && (
+      <Check
+        {...slot(SELECT_SLOTS, "check", { check: checkClass })}
+        size={15}
+        strokeWidth={2.4}
+        aria-hidden="true"
+      />
+    )}
   </li>
 );
 
@@ -135,6 +151,7 @@ const SelectOptionRow = memo(SelectOptionRowInner) as typeof SelectOptionRowInne
 
 /** Listbox portaleado de `KapiSelect`: grupos, fila de crear y mensaje de estado. Solo dibuja. */
 export const KapiSelectMenu = <T,>({
+  classNames,
   root,
   ref,
   side,
@@ -204,6 +221,8 @@ export const KapiSelectMenu = <T,>({
     return (
       <SelectOptionRow<T>
         key={`${option.value}-${index}`}
+        optionClass={classNames?.option}
+        checkClass={classNames?.check}
         option={option}
         index={index}
         id={optionId(index)}
@@ -245,7 +264,7 @@ export const KapiSelectMenu = <T,>({
         const r = flat[i]!;
         if (r.kind === "header")
           header = (
-            <div key="h" className="kapisel__group-label" aria-hidden="true" data-vindex={i}>
+            <div key="h" {...slot(SELECT_SLOTS, "groupLabel", classNames)} aria-hidden="true" data-vindex={i}>
               {group.label}
             </div>
           );
@@ -253,7 +272,7 @@ export const KapiSelectMenu = <T,>({
         i += 1;
       }
       out.push(
-        <li key={group.key} role="presentation" className="kapisel__group">
+        <li key={group.key} role="presentation" {...slot(SELECT_SLOTS, "group", classNames)}>
           {header}
           {items.length > 0 && (
             <ul role="group" aria-label={group.label} className="kapisel__group-list">
@@ -272,7 +291,7 @@ export const KapiSelectMenu = <T,>({
     // mousedown prevenido: elegir una opción nunca le saca el foco al control antes del click.
     <div
       ref={ref}
-      className={`kapisel__menu kapisel__menu--${side}${hug ? " kapisel__menu--hug" : ""}`}
+      {...slot(SELECT_SLOTS, "menu", classNames, `kapisel__menu--${side}`, hug && "kapisel__menu--hug")}
       style={style}
       onMouseDown={(event) => event.preventDefault()}
     >
@@ -281,7 +300,7 @@ export const KapiSelectMenu = <T,>({
         role="listbox"
         aria-multiselectable={multiple || undefined}
         aria-label={ariaLabel}
-        className={virtual ? "kapisel__list kapisel__list--virtual" : "kapisel__list"}
+        {...slot(SELECT_SLOTS, "list", classNames, virtual && "kapisel__list--virtual")}
         hidden={empty || loading}
         ref={listRef}
         onScroll={virtual ? list.onScroll : undefined}
@@ -295,8 +314,8 @@ export const KapiSelectMenu = <T,>({
             row.kind === "option" ? (
               renderItem(row.item)
             ) : (
-              <li key={row.key} role="presentation" className="kapisel__group">
-                <div className="kapisel__group-label" aria-hidden="true">
+              <li key={row.key} role="presentation" {...slot(SELECT_SLOTS, "group", classNames)}>
+                <div {...slot(SELECT_SLOTS, "groupLabel", classNames)} aria-hidden="true">
                   {row.label}
                 </div>
                 <ul role="group" aria-label={row.label} className="kapisel__group-list">
@@ -308,7 +327,7 @@ export const KapiSelectMenu = <T,>({
         {!flatRows && createRow && renderItem({ option: createRow, index: createIndex })}
       </ul>
       {message != null && message !== false && message !== "" && (
-        <div className="kapisel__status" role="status" aria-live="polite">
+        <div {...slot(SELECT_SLOTS, "status", classNames)} role="status" aria-live="polite">
           {message}
         </div>
       )}

@@ -477,6 +477,60 @@ export type KapiFooProps = {
 - El JSDoc tiene que ir en un tipo de varias líneas: TypeScript no asocia el comentario a miembros de un tipo
   escrito en una sola línea (`{ /** … */ a: string }`).
 
+## Estilar por partes (`data-slot` y `classNames`)
+
+Antes, lo único que se podía retocar de un componente era su raíz (`className`/`style`). Para pintar
+distinto el encabezado de una `KapiCard` o la barra de herramientas de una `KapiTable` había que apuntar a
+clases internas (`.kapi-panelcard__head`) que no eran contrato. Esto lo reemplaza por un contrato: cada
+**parte** declarada tiene tres caras estables.
+
+1. **`data-slot="<componente>-<parte>"`** en el DOM (la raíz es sólo `data-slot="<componente>"`). Funciona
+   desde una hoja de estilos normal, sin API de React.
+2. **`classNames={{ <parte>: "mi-clase" }}`** en el componente: para CSS modules, Tailwind o la
+   traducción de `classNames` de Mantine. Se **suma** a las clases propias, nunca las reemplaza.
+3. La **clase interna** de la parte (`kapi-panelcard__head`), mientras figure en `KAPI_SLOTS`.
+
+```css
+/* Sólo CSS: ninguna prop. `.kapi` + tu clase de ámbito da especificidad (0,3,0): gana sin depender del
+   orden en que cargan las hojas (el CSS de la librería vive bajo `.kapi`). */
+.kapi .mi-app [data-slot="card-header"] {
+  text-transform: uppercase;
+}
+.kapi .mi-app [data-slot="table-toolbar"] {
+  background: var(--kapi-primary-soft);
+}
+.kapi .mi-app [data-slot="select-option"][aria-selected="true"] {
+  font-weight: 800;
+}
+```
+
+```tsx
+<KapiCard classNames={{ header: "text-sm uppercase", footer: "justify-start" }} title="Ficha" />
+<KapiTable columns={cols} rows={rows} classNames={{ toolbar: "mi-barra", table: "mi-tabla" }} />
+```
+
+El catálogo completo (componente → partes → clase) es `KAPI_SLOTS`, exportado, y los tipos son
+`KapiClassNames<"card">` o el alias por componente (`KapiCardClassNames`…). Una parte mal escrita es un
+error de compilación. El demo «Personalizar por partes» muestra el mismo componente con tres identidades.
+
+**Cubiertos hoy:** `KapiCard` (`root`, `header`, `title`, `actions`, `body`, `footer`), `KapiModal`
+(`overlay`, `root`, `header`, `title`, `subtitle`, `close`, `body`, `footer`), `KapiTable` (`root`,
+`toolbar`, `scrollArea`, `table`, `datasetNotice`, `pagination`), `KapiSelect` (disparador y menú, 20
+partes), `KapiShell` (`root`, `content`, `reopen`), `KapiRail` y `KapiPageHeader`. El resto de los
+componentes **todavía no declara partes**: `slotCoverage.test.ts` lleva la lista exacta de lo que falta
+(`PENDING_BLOCKS`) y sólo puede achicarse. Hasta que un componente figure, sus clases internas siguen sin
+ser contrato.
+
+**Qué cuenta como cambio de API.** Quitar o renombrar una parte, o cambiar su clase interna, es un
+breaking change: `slotCoverage.test.ts` fija `KAPI_SLOTS` nombre por nombre, y la política de
+deprecación de siempre aplica (el nombre viejo queda como alias `@deprecated` hasta 1.0). Agregar una parte
+es un cambio menor y va al CHANGELOG. `className` y `style` siguen siendo de la raíz.
+
+**Contra la cascada.** El mecanismo sólo agrega clases y atributos: no escribe estilos en línea, así que
+cualquier regla tuya puede pisar a la librería. Lo que no hace es ganar solo: una clase suelta
+(`.mi-header`, 0,1,0) pierde contra `.kapi .kapi-card__body` (0,2,0). Prefijá con `.kapi` y tu clase de
+ámbito, o cargá tu hoja después. Con la entrada `styles.layered.css` tus reglas sin capa ganan siempre.
+
 ## Ganchos `data-*` para estilar
 
 Algunos componentes exponen su estado en un atributo `data-*` del elemento, para que puedas
