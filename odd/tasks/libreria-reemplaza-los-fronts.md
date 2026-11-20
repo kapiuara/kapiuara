@@ -385,16 +385,24 @@ usuario.
       caja_front 0.300.0 (otro major). El motivo de no ensanchar: aceptar dos majors de íconos en un
       peer es aceptar dos APIs de íconos en el árbol del consumidor, que es justo lo que la regla de
       cero dependencias de runtime viene a evitar.
-- [ ] **T25 Licencia explícita.** **Respondido** (vía `wiki-92`, 2026-11-20, **a confirmar directo
-      con el usuario antes de tocar un archivo de licencia**): la librería es **propiedad personal
-      del usuario**; la desarrolla para uso general y también para la UCU, y la UCU la usa **con su
-      permiso**. Acción pendiente antes de producción: **reemplazar `UNLICENSED` por un texto de
-      licencia explícito**, para que el permiso no dependa de una persona. La wiki recomendó MIT o
-      una licencia de uso perpetua e irrevocable a favor de la UCU, y **no adopta en producción
-      hasta que exista**. Afecta los tres paquetes (`ui`, `tokens`, `access`), el `LICENSE` de la
-      raíz y el de cada paquete publicado, más el campo `license` de los tres `package.json`.
-      **Esto NO lo decide el asistente:** es un acto del dueño con consecuencias legales, y un
-      mensaje de otra sesión no es la instrucción del dueño.
+- [x] **T25 Licencia explícita: MIT.** **Confirmado por el dueño directamente** (2026-11-20, en la
+      conversación, después de que el asistente se negara a actuar con el mensaje de la sesión del
+      wiki como única base: cambiar una licencia es un acto del dueño con efecto legal sobre
+      terceros, y un mensaje de otra sesión no es su instrucción). Antes de ejecutarlo se le dijo
+      qué implicaba: cualquiera puede copiar, modificar y redistribuir, incluso comercialmente; es
+      **irreversible para las versiones ya publicadas** en npm; conserva la autoría y nadie más
+      puede publicar bajo `@kapiuara/*`. Se le ofreció la alternativa (licencia de uso perpetua e
+      irrevocable sólo para la UCU, que resuelve el problema institucional sin liberar nada al
+      resto) y eligió MIT igual.
+      - Ejecutado en: el `LICENSE` de la raíz y el de los tres paquetes publicados (npm sólo
+        incluye el del propio paquete en el tarball), más el campo `license` de los tres
+        `package.json`, que pasó de `UNLICENSED` a `MIT`.
+      - **El texto va en inglés a propósito.** Una traducción de MIT no tiene valor legal como
+        licencia; la versión en inglés es la que reconocen npm y la OSI. Es la excepción a la regla
+        de que el copy de cara al usuario va en español.
+      - Lo que esto resuelve: el permiso de la UCU ya no depende de una persona, que era el motivo.
+        Lo que **no** cambia: el repo sigue privado en GitHub, que es una cosa distinta de la
+        licencia del paquete.
 
 - [ ] **T14 (D3) El codemod.** `pnpm migrate-mantine`, lógica pura en
       `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
@@ -415,12 +423,8 @@ línea en `src/publicApi.test.ts` y su entrada en el CHANGELOG, en el mismo comm
 
 ## Lo que queda bloqueado por una decisión tuya
 
-1. **Propiedad y licencia — respondido, con una acción pendiente del dueño.** La librería es
-   propiedad personal del usuario y la UCU la usa con su permiso (ver T25). Lo que sigue abierto es
-   el texto de licencia: hoy los tres paquetes declaran `license: "UNLICENSED"`, el valor que npm
-   documenta para propietario **sin derechos concedidos**, y están publicados **públicos** en npm.
-   Mientras diga eso, el permiso depende de una persona y no de un documento. **Lo ejecuta el dueño,
-   no el asistente.**
+1. ~~**Propiedad y licencia.**~~ **RESUELTO: MIT**, confirmado por el dueño el 2026-11-20 y
+   ejecutado (ver T25). El permiso de la UCU ya no depende de una persona.
 2. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
    147 llamadas se reescriben?
 3. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
