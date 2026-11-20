@@ -63,6 +63,7 @@ const OfflineDemo = view(() => import("./views/OfflineDemo"), "OfflineDemo");
 const DescriptionTagDemo = view(() => import("./views/DescriptionTagDemo"), "DescriptionTagDemo");
 const DividerDemo = view(() => import("./views/DividerDemo"), "DividerDemo");
 const PartsStylingDemo = view(() => import("./views/PartsStylingDemo"), "PartsStylingDemo");
+const DensityDemo = view(() => import("./views/DensityDemo"), "DensityDemo");
 const ColumnGridDemo = view(() => import("./views/ColumnGridDemo"), "ColumnGridDemo");
 const MasonryDemo = view(() => import("./views/MasonryDemo"), "MasonryDemo");
 const ScrollAreaDemo = view(() => import("./views/ScrollAreaDemo"), "ScrollAreaDemo");
@@ -173,6 +174,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "card", label: "Card", render: () => <CardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
       { id: "personalizar-partes", label: "Personalizar por partes", render: () => <PartsStylingDemo /> },
+      { id: "densidad", label: "Densidad", render: () => <DensityDemo /> },
       { id: "grilla-columnas", label: "Grilla de columnas", render: () => <ColumnGridDemo /> },
       { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },

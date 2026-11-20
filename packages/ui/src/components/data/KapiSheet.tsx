@@ -56,7 +56,7 @@ export type KapiSheetProps = KapiRootProps<HTMLDivElement> &
      * crece con su contenido y no hay nada que fijar.
      */
     maxHeight?: CSSProperties["maxHeight"];
-    /** `card`: filas blandas y espaciadas, look de listado. Sólo visual. */
+    /** `card`: filas blandas y espaciadas, look de listado. Sólo visual. No es la densidad del sistema (`density` de `KapiRoot`/`KapiShell`): se combinan. */
     density?: "default" | "card" | undefined;
     /**
      * Cebra: las filas pares con fondo suave, como en `KapiTable`. Con `false` todas llevan el fondo de

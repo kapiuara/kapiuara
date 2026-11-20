@@ -2,6 +2,26 @@
 
 ## Sin publicar
 
+### Agregado: densidad (`density`)
+
+No había forma de pedirle a la librería una versión más apretada o más holgada de sí misma: una app con
+formularios compactos peleaba la altura de cada control a mano.
+
+- `<KapiShell density="compact" | "default" | "comfortable">` y `<KapiRoot density=…>`. Escriben
+  `data-density` en la raíz (nada si es `default`) y `@kapiuara/tokens` reasigna `--kapi-ctl-h-sm/-/-lg`:
+  `compact` 28/32/40, `default` 32/40/48 (lo de siempre), `comfortable` 36/44/52. Sin estilos inline.
+- Con puntero grueso ningún tamaño baja de `--kapi-tap` en ninguna densidad (`touch.css`).
+- Nuevo tipo: `KapiDensity`. `KapiTable density="card"` no cambia: es la forma de las filas, y se combina.
+- `.kapi-btn--icon`, `.kapi-btn--iconbtn`, el botón de pie de tabla y los de navegación y día del calendario
+  dejaron de tener el alto en px y salen de `--kapi-ctl-h*`: en la densidad de base miden lo mismo que antes.
+- Gates: `controlHeights.test.ts` (todo `height`/`min-height` en px de más de 2.5px está derivado o declarado
+  crudo con motivo en `rawHeights.ts`), `densityFloor.test.ts` (el piso táctil) y `densityScale.test.mjs` en
+  tokens (cada densidad mueve los tres tamaños).
+- Medido en Chromium con el CSS real: en `pointer: fine`, input/select/botón de 32 / 40 / 44px; en
+  `pointer: coarse`, 44px en las tres. Demo: Estructura · Densidad.
+- Quedan 5 botones sueltos (strip y cabecera del panel, reabrir el drawer, cierre del panel flotante) con alto
+  fijo: viven en columnas de ancho fijo y derivarlos reacomoda el layout; están marcados `follow-up`.
+
 <<<<<<< HEAD
 
 ### Agregado: familias de tono propias (`toneFamilies`)

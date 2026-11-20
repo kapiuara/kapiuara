@@ -2380,6 +2380,43 @@ declara los tokens en el `style` del `KapiShell`, que es la raíz `.kapi` donde 
 Ojo con la precedencia: `KapiShell` aplica `{ ...style, ...rootStyle }`, así que si la persona fijó ese tier con
 `setRadii`, su valor gana.
 
+### Densidad
+
+Las apps de la organización van de tablas administrativas apretadas a portales públicos holgados. La
+densidad se elige **una vez, en la raíz**, no control por control:
+
+```tsx
+<KapiShell density="compact">…</KapiShell>          // pantallas administrativas
+<KapiRoot density="comfortable">…</KapiRoot>        // portal público, una isla en otro sitio
+```
+
+| `density`     | `sm` | `md` (default de cada control) | `lg` |
+| ------------- | ---- | ------------------------------ | ---- |
+| `compact`     | 28   | 32                             | 40   |
+| `default`     | 32   | 40                             | 48   |
+| `comfortable` | 36   | 44                             | 52   |
+
+- **Cómo funciona.** La prop escribe `data-density` en la raíz `.kapi` y `tokens.css` reasigna los tres
+  tokens `--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`. Botón, input, select, grupo de campos, stepper,
+  tag input, buscador facetado, composer del chat, botón de ícono y los botones de pie de tabla y de calendario
+  salen de ahí. **No hay ningún estilo inline**: tu CSS le sigue ganando a la librería. `default` no escribe
+  nada, así que la salida de siempre no cambia.
+- **Es de la app, no de la persona.** No se guarda en `localStorage`. Una app que quiera dejarla elegir lo
+  conecta ella: `<KapiShell density={prefs.density}>`.
+- **No reemplaza a `size`.** `size="sm"` sigue eligiendo el tamaño de UN control; `density` mueve la escala
+  entera. Un `size="sm"` en `compact` es más chico que en `default`.
+- **Piso táctil.** Con puntero grueso (`pointer: coarse`) ningún tamaño de control baja de `--kapi-tap` (44px)
+  en ninguna densidad: `compact` y `default` se igualan en un teléfono. Lo sostiene `touch.css` y lo verifica
+  `src/styles/densityFloor.test.ts`.
+- **Con `KapiTable`.** `density="card"` de la tabla es la **forma** de las filas (blandas, de listado), no la
+  escala del sistema, y se combinan: `<KapiShell density="compact">` con `<KapiTable density="card">` es válido.
+  El alto de fila de la tabla virtual (`rowHeight`) es un número de la app y no lo mueve la densidad.
+- **Qué NO escala, a propósito.** Puntos, muestras de leyenda, avatares, el arte de checkbox/radio/switch/slider,
+  íconos chicos dentro de otro control (cerrar, quitar, acciones de fila) y geometría de layout. La lista está
+  en `src/styles/rawHeights.ts`, cada una con su motivo, y `controlHeights.test.ts` falla ante un
+  `height`/`min-height` en px nuevo que no esté derivado de un token ni declarado ahí.
+- El espaciado (`--kapi-space-N`) y la tipografía no cambian con la densidad.
+
 ## Preferencias guardadas (namespace)
 
 Las preferencias del design system van a `localStorage` con namespace: `kapi:theme`, `kapi:accent`, `kapi:font`,
