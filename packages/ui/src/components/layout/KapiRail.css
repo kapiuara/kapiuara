@@ -34,8 +34,8 @@
     width: 60px;
   }
   .kapi-rail--compact .kapi-rail__item {
-    width: 44px;
-    height: 44px;
+    width: var(--kapi-tap);
+    height: var(--kapi-tap);
     padding: 0;
     justify-content: center;
   }

@@ -16,6 +16,8 @@ import {
   useKapiThemeState,
   type KapiThemeState
 } from "../../hooks/useKapiTheme";
+import type { KapiDensity } from "../../hooks/densityLogic";
+import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
@@ -43,6 +45,8 @@ export type KapiRootWiringOptions = {
   brandTheme?: KapiBrandTheme | undefined;
   /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
   toneFamilies?: KapiToneFamilies | undefined;
+  /** Densidad de la interfaz (ver `KapiRootProps.density`). */
+  density?: KapiDensity | undefined;
   /** `style` del consumidor; las variables del tema van encima. */
   style?: CSSProperties | undefined;
   /** `ref` del consumidor al `<div>` raíz. */
@@ -62,6 +66,7 @@ export type KapiRootWiring = {
     ref: Ref<HTMLDivElement>;
     "data-theme": KapiThemeState["theme"];
     "data-motion": "reduced" | undefined;
+    "data-density": "compact" | "comfortable" | undefined;
     style: CSSProperties;
     suppressHydrationWarning: true;
   };
@@ -80,6 +85,7 @@ export const useKapiRootWiring = ({
   storageNamespace,
   brandTheme,
   toneFamilies,
+  density,
   style,
   ref
 }: KapiRootWiringOptions): KapiRootWiring => {
@@ -107,6 +113,7 @@ export const useKapiRootWiring = ({
       ref: rootRef,
       "data-theme": themeState.theme,
       "data-motion": themeState.motion === "reduced" ? "reduced" : undefined,
+      "data-density": densityAttribute(density),
       style: { ...style, ...rootStyle },
       /* Con SSR, `kapiThemeScript()` pone `data-theme`/`data-motion` guardados ANTES de hidratar
          (sin flash): difieren del HTML del servidor a propósito. Sólo calla los atributos de esta
@@ -164,6 +171,16 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
    */
   toneFamilies?: KapiToneFamilies | undefined;
+  /**
+   * Densidad de la interfaz: qué tan apretados o holgados son los controles. `compact` es para
+   * pantallas administrativas con mucha información, `comfortable` para portales públicos y uso
+   * táctil; `default` (lo de siempre) no cambia nada. Mueve los tres tamaños de control
+   * (`--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`) escribiendo `data-density` en la raíz,
+   * sin estilos inline, así que el CSS de la app sigue ganando. Con puntero táctil los controles
+   * no bajan de `--kapi-tap` (44px) en ninguna densidad. Es un ajuste de la app, no una preferencia
+   * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
+   */
+  density?: KapiDensity | undefined;
 };
 
 /**
@@ -186,11 +203,12 @@ export const KapiRoot = ({
   storageNamespace,
   brandTheme,
   toneFamilies,
+  density,
   style,
   ref,
   ...rest
 }: KapiRootProps) => {
-  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, style, ref });
+  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, density, style, ref });
   return (
     <KapiRootScope wiring={wiring}>
       <div

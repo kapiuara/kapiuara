@@ -46,6 +46,11 @@ pasa con 8,7. La obligación que genera —etiquetar las series— vive en el co
 Los tokens se declaran bajo `.kapi` y `.kapi[data-theme="dark"]`, nunca en `:root` ni en `<body>`:
 así el design system convive con cualquier app host sin pisarle nada. Los tests lo verifican.
 
+Además hay dos bloques de **densidad**, `.kapi:where([data-density="compact"])` y `.kapi:where([data-density="comfortable"])`,
+que reasignan los tres tamaños de control (`--kapi-ctl-h-sm`, `--kapi-ctl-h`, `--kapi-ctl-h-lg`). No son tokens nuevos
+y por eso no entran al espejo TS ni a los conteos: los lee la prop `density` de `@kapiuara/ui`. `densityScale.test.mjs`
+exige que cada densidad mueva los tres, sin faltar ninguno.
+
 ## Consumo
 
 `@kapiuara/ui` lo importa desde `src/styles/kapi.css`:

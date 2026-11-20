@@ -511,7 +511,7 @@ export type KapiTableProps<
   defaultExpandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids expandidos cada vez que cambia la expansión (controlada o no). */
   onExpandedIdsChange?: ((ids: Array<T[K]>) => void) | undefined;
-  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */
+  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. Es la FORMA de la tabla, no la densidad del sistema: ésa es `density` de `KapiRoot`/`KapiShell` y se combinan. */
   density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse (fondo tenue). Opt-in: apagado por defecto. */
   rowHover?: boolean | undefined;

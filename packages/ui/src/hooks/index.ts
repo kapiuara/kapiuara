@@ -206,6 +206,7 @@ export type {
   ScrollMetrics as KapiScrollMetrics
 } from "./scrollEdgesLogic";
 
+export type { KapiDensity } from "./densityLogic";
 export { deriveTheme } from "./themeDeriveLogic";
 export type { KapiCustomTheme, KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
 export type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
