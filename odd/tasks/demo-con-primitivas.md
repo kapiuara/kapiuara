@@ -272,6 +272,21 @@ Para el lote que siga, contar con releer, no con recuperar.
 Estado verificado al pausar: `CI=true pnpm check` verde (251 archivos, 2754 tests) y
 `test:visual` 283/283 con **cero baselines movidas**.
 
+**Medido de nuevo el 2026-11-20 (`2c8eef6`)**, con `rg -c '<div'` y `rg -o '<KapiX\b'` sobre
+`demo/views/screens/` (recursivo):
+
+- `<div>` crudos: **182** (eran 223). Primitivas de layout (`KapiStack`, `KapiCluster`, `KapiGrid`,
+  `KapiCard`, `KapiDivider`, `KapiPageHeader`, `KapiScrollArea`, `KapiMasonry`): **64** (eran 23).
+- `PersonaDetailView.tsx`: 58 divs y 11 primitivas (eran 69 divs).
+- `PersonasListView.tsx`: 16 divs y 8 primitivas (eran 24 divs).
+- **`CarreraPanel.tsx` ya no existe**: sus 29 divs salieron del conteo por eso, no por conversión,
+  así que el lote 2 de arriba (que lo nombra) describe un archivo que hoy no está.
+- `scr__head` sigue escrito a mano en 6 archivos: el lote 3 no avanzó.
+
+Sin cambios: T2 lote 3, T3, T5 y T4 siguen **abiertas**, y las tres decisiones de abajo siguen
+esperando al usuario. Se concilió contra el código en esa fecha; no se re-corrió
+`test:visual`.
+
 ### Para retomar
 
 1. `git checkout feat/demo-con-primitivas` y leer este doc entero, sobre todo el hueco responsive.

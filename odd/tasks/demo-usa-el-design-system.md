@@ -43,7 +43,9 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
 
 ## Tareas
 
-- [ ] **T1 — El panel de Portal muestra íconos y avisos.**
+- [x] **T1 — El panel de Portal muestra íconos y avisos.** *Verificado 2026-11-20:
+      `PortalPanel.tsx` usa `collapsedMode="mini"` (`:34`) y pasa `icon`, `badge`, `badgeTone` y
+      `badgeLabel` (`:24-26`); commit `386e830`.*
       `KapiPanelItem` ya acepta `icon`, `badge`, `badgeTone` y `badgeLabel`
       (`src/components/layout/KapiPanelParts.tsx:37-52`). `PortalPanel.tsx:24-31` pasa
       solo `trailing={<KapiBadge/>}`, que **no se dibuja en modo mini**
@@ -54,7 +56,9 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       Sin `icon`, `MiniNavItem` cae a la inicial de la etiqueta
       (`src/components/navigation/MiniNavItem.tsx:61-66`).
 
-- [ ] **T2 — Las tabs son `KapiTabs`.**
+- [x] **T2 — Las tabs son `KapiTabs`.** *Verificado: `PersonaDetailView.tsx:451` usa `KapiTabs`;
+      `PersonasListView.tsx:224` usa `KapiSegmented` para el conmutador de conjunto (la opción
+      que el criterio dejaba elegir). `PortalView.tsx:135` también usa `KapiTabs`.*
       `PersonaDetailView.tsx:437-450` y `PersonasListView.tsx:200-215` (`.kapi-persp`)
       pasan a usar el componente. `KapiTabs` acepta
       `tabs: {id, label, icon?, count?}[]` + `value` + `onChange`, y el `count` cubre
@@ -64,7 +68,9 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       para el conmutador de conjunto de Personas, elegir entre `KapiTabs` y
       `KapiSegmented` y **decir en el reporte cuál se eligió y por qué**.
 
-- [ ] **T3 — El panel de carrera no anima al cambiar de persona.**
+- [x] **T3 — El panel de carrera no anima al cambiar de persona.** *Verificado: el
+      `key={d.persona.id}` se conserva (`PersonaDetailView.tsx:498`), `screens.css` ya no tiene
+      ningún `animation`, y `CarreraPanel.tsx` ya no existe.*
       `PersonaDetailView.tsx:496-498` monta `<Content key={d.persona.id}>`, así que
       cambiar de persona remonta todo. `.scr-carrera` y `.scr-carrera-strip`
       (`screens.css:429-436`, `:494-503`) tienen `animation: kapi-slide-in` de entrada,
@@ -73,7 +79,9 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       El remount por `key` es **intencional** (resetea `tab`, `panelCollapsed`, `selOpen`):
       no se quita. Lo que se va es la animación de entrada de ese panel.
 
-- [ ] **T4 — El chat ocupa el alto y el composer queda abajo.**
+- [x] **T4 — El chat ocupa el alto y el composer queda abajo.** *Verificado: `chat.css` da
+      `flex: 1; min-height: 0` a `.chatscr`, `.chatscr__box` y `.chatscr__thread` (ya sin el alto
+      fijo `clamp`); commit `411fc21`.*
       `.chatscr` (`chat.css:3-5`) solo tiene `min-width: 0`; le falta el
       `flex: 1; min-height: 0` que sí tiene `.scr` (`screens.css:4-11`).
       `.chatscr__box` (`:10-18`) no se estira, y `.chatscr__thread` (`:20-22`) tiene
@@ -83,6 +91,8 @@ Solo `packages/ui/demo/`. **No se toca `packages/ui/src/` ni `packages/tokens`.*
       (`src/components/chat/chat.css:149-161`). Solo necesita un padre que le dé alto.
 
 - [ ] **T5 — Baselines visuales.** Ruta: inline (Docker).
+      *Sin verificar, queda abierta: es una corrida de Docker (`test:visual`), no un cambio de
+      código, y no se re-ejecutó al conciliar. T1-T4 ya están en `main`.*
 
 ## Restricciones
 
@@ -137,3 +147,6 @@ entran en `@kapiuara/ui` 0.8.0.
 
 Creado 2026-10-27. Rama `fix/demo-usa-el-design-system` desde `main` en `f8a82e9`.
 Diagnóstico por explorador delegado sobre los 8 puntos reportados.
+
+Conciliado contra el código el 2026-11-20 en `2c8eef6`: T1-T4 estaban hechas y el doc las
+mostraba pendientes. T5 queda abierta por no poder observarse desde el código.

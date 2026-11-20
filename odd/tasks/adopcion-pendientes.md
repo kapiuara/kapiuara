@@ -12,7 +12,7 @@ Companion to `odd/tasks/adopcion.md` (specs S1–S23, tasks, log). This file lis
 | S21 (`\| undefined` on optional props, `readonly` collection props) | Done, verified; one type blocker found and corrected |
 | S17 (no foreign package in `.d.ts`) | Done |
 | S22 | Two of four warnings done (toast without container, overlay without any `.kapi` root) |
-| S18 | Server-side filtering example done; component index pending |
+| S18 | Server-side filtering example done; component index done (README inventory, gated by `packages/ui/scripts/readmeCoverage.test.mjs`, PR #169); three pseudo-code snippets still open |
 | S22 (rest), S23 | Analysed, not implemented (see below) |
 | Push and pull request | Done: PR #162 merged as 75ab667 |
 
@@ -33,7 +33,7 @@ Last local checks on the branch head (CI repeated them on the PR): `pnpm check` 
 ## 3. Analysed, not implemented
 
 ### S18: README
-- 35 exported components are absent from the README (`KapiCard`, `KapiStack`, `KapiGrid`, `KapiEmpty`, `KapiPopover`, `KapiProgress`, `KapiTag`…). Direction: a component index (one line per component, by category), generated or checked by a test so it cannot drift.
+- ~~35 exported components are absent from the README. Direction: a component index, checked by a test so it cannot drift.~~ **Done** in PR #169: the README has a component inventory and `packages/ui/scripts/readmeCoverage.test.mjs` gates it (see `odd/tasks/libreria-lista-para-adoptar.md` T4).
 - Three snippets are pseudo-code (`render: …`, `…` inside a tag). Low priority.
 
 ### S22: silent misuse (dev warnings, warn once)
@@ -85,4 +85,6 @@ Suggested migrations, none applied:
 
 1. Read `odd/tasks/adopcion.md` until `## Log`, then this file.
 2. `git log --oneline 926b196..75ab667` shows what was delivered.
-3. Suggested order: section 2 decisions → S22 rest → S23 → S18 component index.
+3. Suggested order: section 2 decisions → S22 rest → S23 (the S18 component index is already done).
+
+Reconciled against the code on 2026-11-20 at `2c8eef6`: only the S18 component index row and its bullet were stale; every other item was left as written and not re-verified.

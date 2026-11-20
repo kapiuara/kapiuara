@@ -97,7 +97,9 @@ La condición de `:1044` suma `|| toolbar !== undefined`, para que una tabla con
 
 ## Tareas
 
-- [ ] **T1 — `loading` en `KapiButton`.** La prop (`loading?: boolean`, JSDoc con `@default`),
+- [x] **T1 — `loading` en `KapiButton`.** *Verificado 2026-11-20: `loading?: boolean | undefined`
+      en `KapiButton.tsx:56`, `disabled` nativo (`apagado = loading || disabled`, `:120`),
+      `aria-busy` y `is-loading` vía `buttonClasses` (`:96`); caso en `KapiButton.test.ts:21`.* La prop (`loading?: boolean`, JSDoc con `@default`),
       que: pone `disabled` nativo (sin pisar un `disabled` que ya venga del consumidor: cargando
       **o** deshabilitado), pone `aria-busy`, suma la clase `is-loading` vía `buttonClasses`
       (que es pura y está fijada en `publicApi.test.ts:260`, así que su test de unidad
@@ -106,39 +108,48 @@ La condición de `:1044` suma `|| toolbar !== undefined`, para que una tabla con
       llevando `.kapi-spinner`** porque el gate de movimiento de `kapi.css` trata esa clase como
       loop de carga y no la congela (lo dice el comentario de `KapiConfirm.css`).
 
-- [ ] **T2 — CSS.** `.kapi-btn.is-loading` con `position: relative`, el contenido en
+- [x] **T2 — CSS.** *Verificado: `.kapi-btn.is-loading` y `.kapi-btn.is-loading > .kapi-btn__spinner`
+      en `kapi.css:1245,1254`.* `.kapi-btn.is-loading` con `position: relative`, el contenido en
       `opacity: 0` y el spinner absoluto centrado, dimensionado en `em` y con `currentColor`
       (como ya hace `KapiConfirm.css:24-33`). **`.kapi-btn` no se toca**: hoy no tiene
       `position` ni `min-width` y agregarle `position: relative` cambiaría el ancla de cualquier
       descendiente absoluto de cualquier botón del paquete.
 
-- [ ] **T3 — Absorber las dos copias.** `KapiConfirm.tsx:112-122` y
+- [x] **T3 — Absorber las dos copias.** *Verificado: `KapiConfirm.tsx:137` y
+      `KapiCanvasForm.tsx:110` pasan `loading={…}`; `rg confirm__spinner src` no devuelve nada.* `KapiConfirm.tsx:112-122` y
       `KapiCanvasForm.tsx:102-111` pasan a `loading={…}` en vez de armar `disabled` + `aria-busy`
       + `icon` a mano. La clase `.kapi-confirm__spinner` y su regla de `KapiConfirm.css:24-33`
       quedan sin uso: **borrarlas** (son de ese componente, no del design system; distinto del
       caso de `.kapi-persp*`). Verificar que `KapiConfirm` no pierda el `disabled` que ya tenía
       por otra razón.
 
-- [ ] **T4 — `toolbar` en `KapiTable`.** `toolbar?: ReactNode | undefined` con JSDoc, renderizada
+- [x] **T4 — `toolbar` en `KapiTable`.** *Verificado: `toolbar` en `KapiTable.tsx:203`
+      (hoy también acepta una función, `:681`, y existe `toolbarActions`, `:204`).* `toolbar?: ReactNode | undefined` con JSDoc, renderizada
       dentro de `.kapi-tabletools` después del filtro y antes del chip de CSV, y la condición de
       `:1044` extendida. El tipo no es nuevo (`ReactNode`), así que `publicApi.test.ts` **no**
       cambia por esta tarea; confirmarlo en vez de asumirlo.
 
-- [ ] **T5 — Tests.** `KapiButton.test.tsx`: cargando no dispara `onClick`, está `aria-busy`,
+- [x] **T5 — Tests.** *Verificado: `KapiButton.test.tsx` cubre `aria-busy`, nombre accesible,
+      `onClick`, `loading`+`disabled`, submit con Enter y `axe`; `KapiTable.test.tsx:627`
+      ("toolbar (DOM)") cubre el toolbar sin filtro ni CSV.* `KapiButton.test.tsx`: cargando no dispara `onClick`, está `aria-busy`,
       conserva su nombre accesible (`getByRole("button", { name: … })` **con** `loading`), el
       spinner es `aria-hidden`, `loading` y `disabled` juntos no se pelean, y `await axe`.
       `KapiButton.test.ts`: el caso de `is-loading` en `buttonClasses`.
       `KapiTable.test.tsx`: el `toolbar` se dibuja, se dibuja **aunque no haya** filtro ni CSV ni
       columnas, y `await axe`. Más un caso en el test de `KapiConfirm` si ya cubre su `loading`.
 
-- [ ] **T6 — Demo.** `ButtonsDemo.tsx:43-53` ("Íconos y estados") suma un botón cargando al lado
+- [x] **T6 — Demo.** *Verificado: `ButtonsDemo.tsx:54,57` (cargando con y sin ícono) y
+      `TableToolsDemo.tsx:211-216` (`toolbar` con botón `loading`, estado inicial estable).* `ButtonsDemo.tsx:43-53` ("Íconos y estados") suma un botón cargando al lado
       del deshabilitado — con y sin ícono, para que la captura muestre que **ninguno de los dos
       cambia de ancho**. `TableToolsDemo.tsx` suma un `toolbar` con un botón que pase a
       `loading` al apretarlo. Determinista: sin `Date.now()` ni azar en lo que se dibuja; si el
       botón vuelve solo con un `setTimeout`, el estado inicial de la captura tiene que ser
       estable.
 
-- [ ] **T7 — Doc y baselines.** CHANGELOG bajo `0.7.0`: `loading` y `toolbar` en "Agregado", y
+- [x] **T7 — Doc y baselines.** *Verificado: `CHANGELOG.md` `## 0.7.0` recoge `loading`
+      (`:2020`), `toolbar` (`:2026`) y el cambio de `KapiConfirm`/`KapiCanvasForm` (`:2006`);
+      README usa `KapiButton loading` (`:1786`). Las baselines no se re-observaron acá: el PR #98
+      se mergeó (`3802a47`) y no hay baselines pendientes en el árbol.* CHANGELOG bajo `0.7.0`: `loading` y `toolbar` en "Agregado", y
       el cambio visual de `KapiConfirm`/`KapiCanvasForm` en "Cambiado" (el texto deja de leerse
       mientras carga). README donde corresponda. Después `test:visual:update` en Docker.
 
@@ -187,6 +198,10 @@ Estimado ~270-330 líneas autoradas (altas + bajas, sin PNG). Por debajo de las 
 Creado 2026-10-27. Rama `feat/toolbar-y-boton-cargando` desde `main` en `e53daf6`.
 Mapa del chrome de la tabla y de `KapiButton` por explorador delegado (disparador: 4+ archivos).
 Ruta: **delegada** — T1-T7 tocan 2+ archivos no triviales (disparador de escritura).
+
+**Hecho** en el PR #98 (merge `3802a47`), publicado en `@kapiuara/ui` 0.7.0. Conciliado contra
+el código el 2026-11-20 en `2c8eef6`: las siete tareas estaban hechas y el doc las mostraba
+pendientes.
 
 ## Fuera de este lote, anotado
 
