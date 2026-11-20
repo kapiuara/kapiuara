@@ -14,7 +14,9 @@ export const RAW_HEIGHT_REASONS: Record<string, string> = {
   "fixed-geometry":
     "Geometría que no es un control: mínimo de contenido (una celda de calendario, las filas de un textarea), asa de resize, ancho de scrollbar, separador, botón flotante (FAB) o tarjeta de marca del rail. Pertenece al layout, no a la escala de controles.",
   "follow-up":
-    "Botón suelto que SÍ debería derivar de --kapi-ctl-h* pero vive en una columna o cabecera de ancho fijo (strip del panel, cabecera del panel, reabrir el drawer), así que derivarlo reacomoda el layout y no es un cambio neutro. Pendiente: ver T7 en odd/tasks/libreria-reemplaza-los-fronts.md."
+    "Botón suelto que SÍ debería derivar de --kapi-ctl-h* pero vive en una columna o cabecera de ancho fijo (strip del panel, cabecera del panel, reabrir el drawer), así que derivarlo reacomoda el layout y no es un cambio neutro. Pendiente: ver T7 en odd/tasks/libreria-reemplaza-los-fronts.md.",
+  "wcag-target":
+    'El piso de 24px de tamaño de destino de WCAG 2.5.8. NO es un tamaño del design system: es una constante del estándar, y por eso NO debe derivar de --kapi-ctl-h*. Si derivara, `density="compact"` lo bajaría de 24 y rompería el criterio justo donde el espacio ya es escaso, que es donde más importa. Va sobre el elemento CLICKEABLE, no sobre su variante de sólo lectura: un chip que no se puede tocar no es un destino y estirarlo sólo gasta alto.'
 };
 
 export const RAW_HEIGHTS: Record<string, string> = {
@@ -70,7 +72,9 @@ export const RAW_HEIGHTS: Record<string, string> = {
   "components/data/KapiEventCalendar.css::.kapi-evcal__day": "fixed-geometry",
   "components/data/KapiEventCalendar.css::.kapi-evcal__day.is-today .kapi-evcal__daynum": "glyph",
   "components/data/KapiEventCalendar.css::.kapi-evcal__dot": "glyph",
-  "components/data/KapiEventCalendar.css::.kapi-evcal__ev--sigue": "glyph",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__ev--sigue": "wcag-target",
+  "components/data/KapiEventCalendar.css::button.kapi-evcal__ev": "wcag-target",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__more": "wcag-target",
   "components/data/KapiBarChart.css::.kapi-barchart__swatch": "glyph",
   "components/data/KapiSparkline.css::.kapi-sparkline__last": "glyph",
   "components/data/KapiHeatmap.css::.kapi-heatmap__swatch": "glyph",

@@ -2,6 +2,18 @@
 
 ## Sin publicar
 
+### Arreglado: tamaño de destino de los chips del calendario de eventos (WCAG 2.5.8)
+
+El chip de un evento que sigue de la semana anterior (`.kapi-evcal__ev--sigue`) y el «+N más» son
+botones, y medían **17px de alto**: por debajo de los 24×24 que pide WCAG 2.5.8. Pasaba el gate por
+1,2px de margen y cualquier cambio de layout lo empujaba del otro lado.
+
+- Los dos tienen ahora `min-height: 24px`, igual que cualquier chip clickeable del calendario.
+- El piso de 24px **no** deriva de `--kapi-ctl-h*` a propósito: es una constante del estándar, no un
+  tamaño del design system. Si derivara, `density="compact"` lo bajaría de 24 y rompería el criterio
+  justo donde el espacio ya es escaso. Queda registrado como `wcag-target` en `rawHeights.ts`.
+- Un chip de sólo lectura no se estira: no es un destino, y crecerlo sólo gastaría alto de la celda.
+
 ### Agregado: densidad (`density`)
 
 No había forma de pedirle a la librería una versión más apretada o más holgada de sí misma: una app con
