@@ -307,7 +307,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
 - **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`).
 
-### Datos (9)
+### Datos (16)
 
 - **`KapiBarChart`** — Gráfico de barras agrupadas.
 - **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta…
@@ -315,6 +315,13 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
 - **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página).
+- **`KapiSheet`** — Tabla semántica de marcado propio: `<KapiSheet>` envuelve a `KapiSheetHead`, `KapiSheetBody` y `KapiSheetFoot`, con `colSpan` y `rowSpan` nativos.
+- **`KapiSheetBody`** — Cuerpo de la tabla (`<tbody>`).
+- **`KapiSheetCell`** — Celda de datos (`<td>`). `colSpan` y `rowSpan` son los nativos.
+- **`KapiSheetFoot`** — Pie de la tabla (`<tfoot>`, totales): queda fijo abajo cuando `KapiSheet` tiene `maxHeight`.
+- **`KapiSheetHead`** — Encabezado de la tabla (`<thead>`): queda fijo arriba cuando `KapiSheet` tiene `maxHeight`.
+- **`KapiSheetHeaderCell`** — Celda de encabezado (`<th>`) de una columna o de una fila.
+- **`KapiSheetRow`** — Fila de la tabla (`<tr>`).
 - **`KapiSparkline`** — Línea de tendencia en miniatura, sin ejes ni leyenda, para meter al lado de un número.
 - **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po…
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
@@ -714,6 +721,61 @@ export default tseslint.config(...tseslint.configs.recommended, {
 Con `"warn"` la migración no frena el CI; pasala a `"error"` cuando la app quede limpia. La librería corre
 la misma regla en `"error"` sobre su código y el demo (los tests y los barriles quedan afuera: ejercitan y
 reexportan los alias a propósito).
+
+## Totales y celdas combinadas
+
+Dos herramientas, según si lo que tenés es una tabla de columnas o un informe.
+
+**Con columnas y filas** (`KapiTable`): `footer` suma filas de totales fijas abajo del área con scroll, y
+`colSpan` de una columna deja que su celda ocupe varias en una fila (un renglón de sección).
+
+```tsx
+<KapiTable
+  columns={[
+    { key: "cuenta", label: "Cuenta", colSpan: (r) => (r.seccion ? 3 : 1) },
+    { key: "debe", label: "Debe", align: "end" },
+    { key: "haber", label: "Haber", align: "end" }
+  ]}
+  rows={asientos}
+  maxHeight={420}
+  footer={({ rows }) => [
+    [{ content: "Total", header: true }, { content: suma(rows, "debe") }, { content: suma(rows, "haber") }]
+  ]}
+/>
+```
+
+Una celda del pie con `column="debe"` queda bajo esa columna aunque la persona oculte otras. Una columna
+fijada (`sticky`) no se expande ni queda tapada por un `colSpan`.
+
+**Sin modelo de columnas** (`KapiSheet`): el marcado de una tabla HTML a mano, con el aspecto de `KapiTable`
+y sin su lógica (no ordena, no selecciona, no pagina). Para un informe con celdas combinadas, un cuadro de
+dos filas o una tabla que viene de Markdown. `colSpan` y `rowSpan` son los nativos.
+
+```tsx
+<KapiSheet caption="Estado de situación patrimonial" maxHeight={420}>
+  <KapiSheetHead>
+    <KapiSheetRow>
+      <KapiSheetHeaderCell>Cuenta</KapiSheetHeaderCell>
+      <KapiSheetHeaderCell align="end">Saldo</KapiSheetHeaderCell>
+    </KapiSheetRow>
+  </KapiSheetHead>
+  <KapiSheetBody>
+    <KapiSheetRow>
+      <KapiSheetCell colSpan={2}>ACTIVO</KapiSheetCell>
+    </KapiSheetRow>
+  </KapiSheetBody>
+  <KapiSheetFoot>
+    <KapiSheetRow>
+      <KapiSheetHeaderCell>Total activo</KapiSheetHeaderCell>
+      <KapiSheetCell align="end">1.250.000</KapiSheetCell>
+    </KapiSheetRow>
+  </KapiSheetFoot>
+</KapiSheet>
+```
+
+Accesibilidad: `caption` es el nombre de la tabla y sólo lo leen los lectores de pantalla. Un `<th>` toma su
+`scope` de dónde está (`col` en `KapiSheetHead`, `row` en el cuerpo y el pie). Si la tabla es de
+**maquetación** y no de datos, `layout` le saca el `role` de tabla.
 
 ## Rendimiento: cómo usarla liviana
 

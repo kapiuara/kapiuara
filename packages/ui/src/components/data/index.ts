@@ -64,6 +64,24 @@ export {
 export type { KapiBarScale, KapiBarSort, KapiBarValueLabels } from "./barChartLogic";
 // Data · tablas…
 export { KapiTable, DEFAULT_TABLE_LABELS } from "./KapiTable";
+export {
+  KapiSheet,
+  KapiSheetHead,
+  KapiSheetBody,
+  KapiSheetFoot,
+  KapiSheetRow,
+  KapiSheetCell,
+  KapiSheetHeaderCell
+} from "./KapiSheet";
+export type {
+  KapiSheetProps,
+  KapiSheetHeadProps,
+  KapiSheetBodyProps,
+  KapiSheetFootProps,
+  KapiSheetRowProps,
+  KapiSheetCellProps,
+  KapiSheetHeaderCellProps
+} from "./KapiSheet";
 export { KapiDataTable } from "./KapiDataTable";
 export type { KapiDataTableProps } from "./KapiDataTable";
 export type {
@@ -76,6 +94,8 @@ export type {
   KapiTableContext,
   KapiTableCsvOptions,
   KapiTableDataset,
+  KapiTableFooterCell,
+  KapiTableFooterRow,
   KapiTableKey,
   KapiTableKeyField,
   KapiTableLabels,

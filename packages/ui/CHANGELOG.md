@@ -2,6 +2,37 @@
 
 ## Sin publicar
 
+### Agregado: `KapiSheet` y, en `KapiTable`, `footer` y `colSpan` por columna
+
+Dos huecos del mismo problema: una tabla de totales y celdas combinadas no se podía dibujar. Un informe
+patrimonial —con su renglón de total fijo abajo y rótulos que ocupan varias columnas— no entraba en
+`KapiTable`, que no tenía pie ni `colSpan`, ni tampoco había una tabla de marcado propio para lo que no
+tiene modelo de columnas.
+
+- **`KapiTable` `footer`**: una o varias filas de totales dentro de un `<tfoot>` que queda fijo abajo del
+  área con scroll. Cada celda es `{ content, colSpan?, column?, align?, header? }`; sin `column` siguen una
+  a otra de izquierda a derecha, y con `column` quedan bajo esa columna aunque se oculten otras. Con
+  `header` la celda es un `<th scope="row">`. Acepta una función que recibe lo que se ve (`rows` ya
+  filtradas y ordenadas) para calcular el total de esa vista. No se dibuja mientras carga.
+- **`KapiTable` `colSpan` de columna**: `colSpan: (row) => n` hace que la celda de esa columna ocupe `n`
+  en esa fila (un renglón de sección que recorre todo el ancho). Las columnas tapadas no dibujan celda. Una
+  columna fijada (`sticky`) no se expande ni queda tapada: su `left`/`right` se calcula con una celda por
+  columna.
+- **`KapiSheet`** (y `KapiSheetHead`, `KapiSheetBody`, `KapiSheetFoot`, `KapiSheetRow`, `KapiSheetCell`,
+  `KapiSheetHeaderCell`): una tabla semántica de marcado propio. `<table>`, `<thead>`, `<tr>`, `<th>` y
+  `<td>` reales, con `colSpan` y `rowSpan` nativos, encabezado y pie fijos con `maxHeight`, y el aspecto de
+  `KapiTable` (cebra, `rowHover`, `density="card"`) porque dibuja **las mismas clases**: no hay una segunda
+  hoja de estilos. No ordena, no selecciona, no filtra ni pagina; para eso está `KapiTable`.
+  Son siete exports con nombre, no `KapiSheet.Row`: así cada pieza se importa por separado y el bundler
+  descarta las que no se usan.
+  - **Accesibilidad.** `caption` nombra la tabla y se recorta con `.kapi-sr-only` (no se oculta). Un
+    `KapiSheetHeaderCell` toma su `scope` de dónde está (`col` en el encabezado, `row` en el cuerpo y el
+    pie). `layout` marca una tabla de maquetación con `role="presentation"`.
+  - **Límites.** El encabezado fijo necesita `maxHeight`: con la página scrolleando, la tabla no se fija a
+    la ventana (el contenedor con scroll es el de la tabla, como en `KapiTable`).
+- `columnAlign` pasó de `tableCells.tsx` a `tableLogic.ts` (sigue exportado desde `tableCells`) para que
+  `KapiSheet` no arrastre los íconos y el esqueleto de `KapiTable`.
+
 ### Agregado: `KapiText`, `KapiTitle`, `KapiAnchor`, `KapiBox` y `KapiCenter`
 
 La librería no tenía un componente de texto: sólo siete clases sueltas (`.kapi-muted`, `.kapi-strong`,

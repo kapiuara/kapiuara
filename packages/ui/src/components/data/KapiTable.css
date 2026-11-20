@@ -211,6 +211,45 @@
   white-space: normal;
 }
 
+/* Pie de la tabla (`footer` de KapiTable y `KapiSheetFoot`): totales fijos abajo del área con scroll,
+   el espejo del encabezado. Sólo se ve fijo con un alto máximo; sin él, la tabla crece y no hay nada
+   que fijar. Es un `<tfoot>` real: no se puede ordenar ni seleccionar, y no es una fila de datos.
+   `.kapi` delante porque las celdas de la base (`.kapi .kapi-table2 td`) llevan su fondo y su peso. */
+.kapi .kapi-table2 tfoot :is(td, th) {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--kapi-card);
+  border-top: 1px solid var(--kapi-divider);
+  font-weight: 700;
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-ink);
+}
+/* Una celda fija (`sticky`) también lo es hacia el costado: queda por encima de las que scrollean. */
+.kapi .kapi-table2 tfoot :is(td, th).is-sticky {
+  z-index: 4;
+}
+/* Encabezado de FILA (`<th scope="row">`) en el cuerpo o el pie: mismo cuerpo de letra que una celda
+   de datos, no el del encabezado de columna (que la base pone sólo a `thead th`). */
+.kapi .kapi-table2 tbody th {
+  background: var(--kapi-card);
+  font-weight: 600;
+  font-size: var(--kapi-fs-base);
+  color: var(--kapi-ink-2);
+}
+.kapi .kapi-table2 tbody tr:nth-child(even) th {
+  background: var(--kapi-surface);
+}
+.kapi .kapi-table2.kapi-table2--plain tbody tr:nth-child(even) :is(td, th) {
+  background: var(--kapi-card);
+}
+.kapi .kapi-table2--hover tbody tr:hover th {
+  background: var(--kapi-primary-soft);
+}
+.kapi .kapi-table2 tbody tr.is-selected th {
+  background: var(--kapi-primary-soft);
+}
+
 /* Footer de paginación */
 .kapi-tablefoot {
   display: flex;
@@ -623,6 +662,24 @@
       position: relative;
       inset: auto;
       margin: 0;
+    }
+    /* El pie de totales: una tarjeta más, sin fijar (no hay barra que lo sostenga en una columna). */
+    .kapi-table2 tfoot {
+      display: block;
+    }
+    .kapi-table2 tfoot tr {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--kapi-space-2) var(--kapi-space-6);
+      padding: var(--kapi-space-3) var(--kapi-space-7);
+    }
+    .kapi-table2 tfoot :is(td, th) {
+      position: static !important;
+      width: auto !important;
+      min-width: 0 !important;
+      max-width: none !important;
+      padding: 0;
+      border: none;
     }
     .kapi-table2 tbody tr.kapi-subrow,
     .kapi-table2 tbody tr.kapi-table-staterow {

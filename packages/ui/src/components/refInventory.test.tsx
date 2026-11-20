@@ -108,6 +108,13 @@ const {
   KapiSearchChip,
   KapiSegmented,
   KapiSelect,
+  KapiSheet,
+  KapiSheetBody,
+  KapiSheetCell,
+  KapiSheetFoot,
+  KapiSheetHead,
+  KapiSheetHeaderCell,
+  KapiSheetRow,
   KapiShapeSheet,
   KapiShell,
   KapiSkeleton,
@@ -399,6 +406,65 @@ const entries: Record<string, Entry> = {
       <KapiTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
     ),
     tag: "DIV"
+  },
+  KapiSheet: { render: (r) => <KapiSheet {...P} ref={r} />, tag: "DIV" },
+  KapiSheetHead: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetHead {...P} ref={r} />
+      </KapiSheet>
+    ),
+    tag: "THEAD"
+  },
+  KapiSheetBody: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetBody {...P} ref={r} />
+      </KapiSheet>
+    ),
+    tag: "TBODY"
+  },
+  KapiSheetFoot: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetFoot {...P} ref={r} />
+      </KapiSheet>
+    ),
+    tag: "TFOOT"
+  },
+  KapiSheetRow: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetBody>
+          <KapiSheetRow {...P} ref={r} />
+        </KapiSheetBody>
+      </KapiSheet>
+    ),
+    tag: "TR"
+  },
+  KapiSheetCell: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetBody>
+          <KapiSheetRow>
+            <KapiSheetCell {...P} ref={r} />
+          </KapiSheetRow>
+        </KapiSheetBody>
+      </KapiSheet>
+    ),
+    tag: "TD"
+  },
+  KapiSheetHeaderCell: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetHead>
+          <KapiSheetRow>
+            <KapiSheetHeaderCell {...P} ref={r} />
+          </KapiSheetRow>
+        </KapiSheetHead>
+      </KapiSheet>
+    ),
+    tag: "TH"
   },
   KapiDataTable: {
     render: (r) => (
