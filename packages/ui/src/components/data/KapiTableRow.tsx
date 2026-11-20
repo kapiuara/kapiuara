@@ -12,6 +12,7 @@ import {
   type KapiTableRowAttributes
 } from "./rowClickLogic";
 import { winOf } from "../../hooks/ownerDocument";
+import { rowColSpans } from "./tableSpanLogic";
 
 const INTERACTIVE = "button, a, input, select, textarea, label, [role=button]";
 
@@ -93,6 +94,8 @@ function TableRowImpl<T, Id>({
   /* Con `onRowClick` el clic abre la fila y la selección queda en el checkbox: un mismo clic no puede
      abrir y tildar a la vez. */
   const clickSelect = clickSelectProp && !clickable;
+  /* Sólo se calcula si alguna columna pide `colSpan`: una tabla común no paga un arreglo por fila. */
+  const spans = columns.some((c) => c.colSpan) ? rowColSpans(columns, r) : undefined;
   const onRowClick = clickable
     ? (e: MouseEvent<HTMLTableRowElement>) => {
         if (shouldFireRowClick(e.target, e.currentTarget, winOf(e.currentTarget)?.getSelection() ?? null))
@@ -163,7 +166,9 @@ function TableRowImpl<T, Id>({
             </button>
           </td>
         )}
-        {columns.map((c, i) => bodyCell(c, i, r, layout, widths, text, handlers.copy))}
+        {columns.map((c, i) =>
+          spans?.[i] === 0 ? null : bodyCell(c, i, r, layout, widths, text, handlers.copy, spans?.[i])
+        )}
         {hasActions && (
           <td className={actColClass(layout)}>
             <div className="kapi-actcol__in">
