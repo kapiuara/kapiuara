@@ -1,0 +1,27 @@
+.kapi .density-demo__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: var(--kapi-space-8);
+}
+.kapi .density-demo__col {
+  min-width: 0;
+}
+.kapi .density-demo__root {
+  padding: var(--kapi-space-8);
+  border: 1.5px solid var(--kapi-border);
+  border-radius: var(--kapi-radius-md);
+}
+.kapi .density-demo__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--kapi-space-6);
+}
+.kapi .density-demo__actions {
+  display: flex;
+  gap: var(--kapi-space-4);
+  justify-content: flex-end;
+}
+.kapi .density-demo__measure {
+  font-size: var(--kapi-fs-sm);
+  color: var(--kapi-muted);
+}

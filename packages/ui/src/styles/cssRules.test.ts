@@ -40,8 +40,12 @@ const BASE_DIR = join(SRC, "styles");
  * Subido a 104.200 por `.kapi-subtitle` (api-estable-2 S5): primitiva tipográfica pública junto a
  * `.kapi-title`, que vivía solo en el CSS del demo y las apps perdían. Sin componente que la
  * importe, su lugar es la base. Medido después: 104.113.
+ * Subido a 104.700 por la densidad (T7): el piso táctil de `data-density` (`.kapi[data-density]` en
+ * touch.css) es una regla de la RAÍZ que mueve tokens y no de un componente, así que no tiene CSS
+ * co-locado donde ir, y los altos que pasaron de px a `calc(var(--kapi-ctl-h*) - Npx)` son más
+ * largos que el literal. Medido después: 104.658.
  */
-const BASE_MAX_BYTES = 104_200;
+const BASE_MAX_BYTES = 104_700;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

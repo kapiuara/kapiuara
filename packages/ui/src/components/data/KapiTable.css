@@ -305,8 +305,8 @@
    con puntero grueso el botón pasa a --kapi-tap (44px) y el piso táctil se cumple igual. */
 .kapi-tablefoot__btn {
   position: relative;
-  width: 28px;
-  height: 28px;
+  width: calc(var(--kapi-ctl-h-sm) - 4px);
+  height: calc(var(--kapi-ctl-h-sm) - 4px);
   border-radius: var(--kapi-radius-sm);
   border: none;
   background: transparent;

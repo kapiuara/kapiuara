@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
+import type { KapiDensity } from "../../hooks/densityLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
@@ -69,6 +70,16 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
    */
   toneFamilies?: KapiToneFamilies | undefined;
+  /**
+   * Densidad de la interfaz: qué tan apretados o holgados son los controles. `compact` es para
+   * pantallas administrativas con mucha información, `comfortable` para portales públicos y uso
+   * táctil; `default` (lo de siempre) no cambia nada. Mueve los tres tamaños de control
+   * (`--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`) escribiendo `data-density` en la raíz,
+   * sin estilos inline, así que el CSS de la app sigue ganando. Con puntero táctil los controles
+   * no bajan de `--kapi-tap` (44px) en ninguna densidad. Es un ajuste de la app, no una preferencia
+   * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
+   */
+  density?: KapiDensity | undefined;
 };
 
 /**
@@ -111,12 +122,13 @@ export const KapiShell = ({
   storageNamespace,
   brandTheme,
   toneFamilies,
+  density,
   style,
   ref,
   ...rest
 }: KapiShellProps) => {
   // Tema, `dir` y raíz de portales: lo mismo que `KapiRoot` (la raíz sin marco de app).
-  const root = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, style, ref });
+  const root = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, density, style, ref });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({
