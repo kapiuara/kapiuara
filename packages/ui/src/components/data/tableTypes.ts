@@ -5,6 +5,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiMenuItemTone } from "../tone";
 import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableRowAttributes } from "./rowClickLogic";
 import type {
@@ -334,6 +335,9 @@ export type KapiTableClientPagination = {
   showEdges?: boolean | undefined;
 };
 
+/** Partes de `KapiTable` que acepta `classNames`: `root`, `toolbar`, `scrollArea`, `table` y `pagination`. */
+export type KapiTableClassNames = KapiClassNames<"table">;
+
 /** `className`/`style`/`id` (`KapiRootProps`) van a la carcasa `.kapi-table-shell` (herramientas + tabla + pie). */
 /**
  * Lo que puede ser el valor de una fila que la identifica. Es `string | number` y no `unknown` a
@@ -391,6 +395,13 @@ export type KapiTableProps<
   bulkActionsPlacement?: "top" | "bottom" | undefined;
   /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
   labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
+  /**
+   * Clases por parte: `classNames={{ toolbar: "mi-barra", table: "mi-tabla" }}`. Se suman a las propias,
+   * sin reemplazarlas. `root` es la carcasa (lo mismo que `className`), `scrollArea` el contenedor con
+   * scroll, `table` el `<table>` y `pagination` el pie de paginación. Cada parte además lleva
+   * `data-slot="table-<parte>"`: las filas y celdas se alcanzan desde ahí (`[data-slot="table-table"] th`).
+   */
+  classNames?: KapiTableClassNames | undefined;
   /**
    * Contenido propio en la zona de herramientas, después del filtro y antes de CSV y columnas. Abre la
    * zona aunque no haya filtro ni CSV ni columnas; `null`, `undefined` o `false` no muestran nada.

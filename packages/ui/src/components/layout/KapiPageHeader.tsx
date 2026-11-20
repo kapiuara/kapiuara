@@ -12,11 +12,23 @@ import "../navigation/navigation.css";
 import { useMergedRefs } from "../../hooks/mergeRefs";
 import { computedStyleOf, docOf } from "../../hooks/ownerDocument";
 import { KapiBreadcrumb, type KapiBreadcrumbItem } from "../navigation/KapiBreadcrumb";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { PAGEHEADER_SLOTS } from "./pageHeaderSlots";
+
+/** Partes de `KapiPageHeader` que acepta `classNames`: `root`, `reopen`, `main`, `breadcrumb`, `titleRow`, `title`, `subtitle`, `meta` y `actions`. */
+export type KapiPageHeaderClassNames = KapiClassNames<"pageheader">;
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<header>` (no al centinela de scroll). */
 export type KapiPageHeaderProps = Omit<HTMLAttributes<HTMLElement>, "title" | "children"> & {
   /** Ref al `<header>` raíz. */
   ref?: Ref<HTMLElement> | undefined;
+  /**
+   * Clases por parte: `classNames={{ title: "mi-titulo", actions: "mis-acciones" }}`. Se suman a las
+   * propias. `root` es el `<header>` (lo mismo que `className`). Cada parte además lleva
+   * `data-slot="pageheader-<parte>"`.
+   */
+  classNames?: KapiPageHeaderClassNames | undefined;
   /** Título de la página (`<h1>`). */
   title: ReactNode;
   /** Texto secundario bajo el título. */
@@ -119,6 +131,7 @@ export function KapiPageHeader({
   scrollRoot = null,
   responsive = true,
   className,
+  classNames,
   ref,
   ...rest
 }: KapiPageHeaderProps) {
@@ -248,7 +261,7 @@ export function KapiPageHeader({
   return (
     <>
       <div ref={sentinelRef} className="kapi-pageheader__sentinel" aria-hidden />
-      <header {...rest} ref={headerRefs} className={classes}>
+      <header {...rest} ref={headerRefs} {...slot(PAGEHEADER_SLOTS, "root", classNames, classes)}>
         {/* Reabrir el panel contextual plegado, en celular. Va acá y no flotando sobre el
             contenido porque un elemento del flujo reserva su lugar: así no tapa texto nunca.
             Con `sticky` además queda a mano todo el scroll. El botón es del panel,
@@ -257,25 +270,25 @@ export function KapiPageHeader({
         {reabrir && (
           <button
             type="button"
-            className="kapi-paneltoggle kapi-pageheader__reopen"
+            {...slot(PAGEHEADER_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
             onClick={reabrir.expand}
             aria-label={reabrir.label}
           >
             <ReopenIcon className="kapi-flip-rtl" size={16} strokeWidth={2} aria-hidden="true" />
           </button>
         )}
-        <div className="kapi-pageheader__main">
+        <div {...slot(PAGEHEADER_SLOTS, "main", classNames)}>
           {breadcrumbs && breadcrumbs.length > 0 && (
-            <KapiBreadcrumb className="kapi-pageheader__breadcrumb" items={breadcrumbs} />
+            <KapiBreadcrumb {...slot(PAGEHEADER_SLOTS, "breadcrumb", classNames)} items={breadcrumbs} />
           )}
-          <div className="kapi-pageheader__titlerow">
-            <h1 className="kapi-pageheader__title">{title}</h1>
+          <div {...slot(PAGEHEADER_SLOTS, "titleRow", classNames)}>
+            <h1 {...slot(PAGEHEADER_SLOTS, "title", classNames)}>{title}</h1>
             {chip}
           </div>
-          {subtitle && <div className="kapi-pageheader__subtitle">{subtitle}</div>}
-          {meta && <div className="kapi-pageheader__meta">{meta}</div>}
+          {subtitle && <div {...slot(PAGEHEADER_SLOTS, "subtitle", classNames)}>{subtitle}</div>}
+          {meta && <div {...slot(PAGEHEADER_SLOTS, "meta", classNames)}>{meta}</div>}
         </div>
-        {actions && <div className="kapi-pageheader__actions">{actions}</div>}
+        {actions && <div {...slot(PAGEHEADER_SLOTS, "actions", classNames)}>{actions}</div>}
       </header>
     </>
   );

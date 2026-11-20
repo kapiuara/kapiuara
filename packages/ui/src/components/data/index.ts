@@ -100,6 +100,7 @@ export type {
   KapiTableKeyField,
   KapiTableLabels,
   KapiTablePagination,
+  KapiTableClassNames,
   KapiTableProps,
   KapiTableRowAttributes,
   KapiTableRowHooks,
