@@ -145,7 +145,41 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
         Docker** (`test:visual:update`). Sin verificar en navegador real: el clamp multilínea
         (`-webkit-box`, jsdom no tiene layout), el `span` truncado que pasa a block, y el contraste
         de los colores de tono — eso último lo mide `visual/a11y.spec.ts`, así que puede salir rojo.
-- [ ] **T2 (S4) `brandTheme` por esquema + el consejo falso del README.** Hoy `brandTheme` es un
+- [x] **T2 (S4) `brandTheme` por esquema + el consejo falso del README.** Commit `2240966`,
+      delegada, mergeada a la rama de la feature. `brandTheme` ahora acepta
+      `KapiThemeColors | { light?, dark? }`; la forma plana sigue valiendo para los dos esquemas sin
+      cambiar nada (`resolveBrandTheme` devuelve la misma referencia), y una mitad ausente **no
+      hereda la otra**, así que un `bg` claro ya no se filtra al oscuro. `deriveTheme` quedó
+      intacto. Hay un test que **fija el hecho de la cascada** (`--kapi-primary` está en el estilo
+      inline cuando hay primario de marca, en los dos esquemas) para que no vuelva a regresionar en
+      silencio: ese test pasó ya en RED, y está bien que así sea — registra un hecho que existía y
+      que el README contaba al revés.
+      - **El escritor encontró más de lo que se le pidió:** no es sólo `brandTheme`. `setAccent` y
+        `setCustomTheme` **también** escriben `--kapi-primary` inline, así que el consejo del README
+        estaba muerto por tres caminos, no uno. El README ahora nombra los tres y dice que la regla
+        CSS se ignora **en silencio, sin error ni aviso**.
+      - Extendió `themeContrastLogic.test.ts` con una marca por esquema resuelta en cada esquema, en
+        vez de escribir otro verificador de contraste.
+      - **Riesgo que queda y conviene no olvidar:** `deriveTheme` topea la rampa de tinta pero **no**
+        el `primary` contra `bg`/`card`. Un primario oscuro feo en modo oscuro se reporta sólo si el
+        consumidor corre `checkThemeContrast` a mano. Igual que antes, pero ahora hay dos primarios
+        donde podía haber uno.
+- [x] **T6 (D2) El gate de espaciado caza los tokens con nombre.** Commit `2acd629`, inline.
+      `gap="md"` ya no pasa: son ≥784 usos en los fronts que van a migrar. Dos hallazgos de la
+      implementación: **(a)** la traducción no es uno a uno —la escala `--kapi-space-N` llega a 24px,
+      salta a 28 y después a 36, así que el `xl` de Mantine (32px) **no tiene token exacto**; el
+      mensaje nombra el píxel siempre y el token sólo cuando existe, porque sugerir
+      `--kapi-space-16` mandaría a escribir una variable no definida y una custom property ausente
+      **no falla, se resuelve vacía**, el mismo modo de fallo que el gate cierra. **(b)** El primer
+      intento tenía el regex andando y 7 tests verdes **sin estar conectado al escaneo de
+      archivos**: un test sobre un string prueba la expresión regular, no el gate. Conectado y
+      verificado inyectando `pad="md"` real en el demo.
+      - De paso salió un **defecto preexistente** (commit `b9c5f35`): el gate de `renameBrand`
+        explotaba con `EISDIR` si había un `git worktree` dentro del repo, porque
+        `git ls-files --others` emite un repositorio anidado como **una sola entrada de directorio**
+        y el filtro usaba `existsSync`, que acepta directorios. `.claude/worktrees/` es donde Claude
+        Code pone los worktrees de los agentes, así que rompía cada vez que se paraleliza trabajo
+        acá. Ahora exige `statSync(...).isFile()`. Hoy `brandTheme` es un
       solo valor para claro y oscuro, y `bg`/`card`/`ink` se aplican en los dos. Y
       **`README.md:2094` miente**: dice que para afinar el oscuro se redefina `--kapi-primary` en
       `.kapi[data-theme="dark"]`, pero `deriveTheme` lo emite por el loop de `COLOR_KEYS`
