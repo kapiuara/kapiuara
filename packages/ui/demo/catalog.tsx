@@ -46,6 +46,7 @@ const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationD
 const StepsDemo = view(() => import("./views/StepsDemo"), "StepsDemo");
 const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
 const TextPrimitivesDemo = view(() => import("./views/TextPrimitivesDemo"), "TextPrimitivesDemo");
+const ToneFamiliesDemo = view(() => import("./views/ToneFamiliesDemo"), "ToneFamiliesDemo");
 const SheetDemo = view(() => import("./views/SheetDemo"), "SheetDemo");
 const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
@@ -117,6 +118,7 @@ export const CATALOG: CatalogGroup[] = [
     sections: [
       { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
       { id: "texto", label: "Texto y cajas", render: () => <TextPrimitivesDemo /> },
+      { id: "familias-tono", label: "Familias de tono", render: () => <ToneFamiliesDemo /> },
       { id: "playground", label: "Playground", render: () => <PlaygroundDemo /> },
       { id: "props", label: "Referencia de props", render: () => <PropsReferenceDemo /> }
     ]

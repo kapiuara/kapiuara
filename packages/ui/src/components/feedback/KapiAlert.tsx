@@ -1,7 +1,8 @@
 import type { ComponentType, HTMLAttributes, ReactNode, Ref } from "react";
 import type { KapiCloseReason } from "../closeReason";
 import { AlertTriangle, CheckCircle2, Info, X, XCircle, type LucideProps } from "lucide-react";
-import { resolveTone, type KapiTone } from "../tone";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import { resolveTone, type KapiFamilyTone, type KapiTone } from "../tone";
 import { joinClasses } from "../rootProps";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
@@ -24,8 +25,12 @@ export type KapiAlertVariant = KapiAlertTone;
 export type KapiAlertProps = Omit<HTMLAttributes<HTMLDivElement>, "title" | "role" | "children"> & {
   /** Ref al `<div>` raíz del aviso. */
   ref?: Ref<HTMLDivElement> | undefined;
-  /** Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. @default "info" */
-  tone?: KapiAlertTone | undefined;
+  /**
+   * Rol semántico: define color, ícono y si se anuncia como `alert` o `status`. Una familia propia
+   * de la app (`toneFamilies`) pinta el color y usa el ícono y el anuncio de `info`.
+   * @default "info"
+   */
+  tone?: KapiAlertTone | KapiFamilyTone | undefined;
   /** Nombre anterior de `tone`, deprecado. @deprecated Usar `tone` (mismos valores). */
   variant?: KapiAlertTone | undefined;
   /** Título en negrita sobre el mensaje. */
@@ -83,16 +88,25 @@ export const KapiAlert = ({
   labels,
   className,
   role,
+  style,
   ...rest
 }: KapiAlertProps) => {
   const tx = useLabels("alert", DEFAULT_ALERT_LABELS, labels);
-  const resolved = resolveTone(toneProp, variant, "info");
+  // Una familia sin registrar vuelve como `undefined` (el default `info`) y avisa en desarrollo.
+  const family = useToneLook("KapiAlert", toneProp);
+  const resolved = resolveTone(family.tone, variant, "info");
   const tone: KapiAlertTone = resolved in ICO ? (resolved as KapiAlertTone) : "info";
-  const { Icon, color } = ICO[tone];
+  const { Icon } = ICO[tone];
+  const color = family.style ? "var(--kapi-tone)" : ICO[tone].color;
   return (
     <div
       {...rest}
-      className={joinClasses("kapi-alert", `kapi-alert--${tone}`, className)}
+      style={family.style ? { ...family.style, ...style } : style}
+      className={joinClasses(
+        "kapi-alert",
+        family.style ? "kapi-alert--family" : `kapi-alert--${tone}`,
+        className
+      )}
       role={alertRole(tone, role)}
     >
       {icon === undefined ? (

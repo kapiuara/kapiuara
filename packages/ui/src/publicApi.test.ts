@@ -297,7 +297,7 @@ const PUBLIC_RUNTIME_API = [
   "kapiLoading",
   "kapiToast",
 
-  // Helpers y lógica pura (219)
+  // Helpers y lógica pura (221)
   "accessCardAffordance",
   "accessCardClasses",
   "activeChipIndex",
@@ -325,6 +325,7 @@ const PUBLIC_RUNTIME_API = [
   "cardClasses",
   "checkCardClasses",
   "checkThemeContrast",
+  "checkToneFamilyContrast",
   "chipAriaLabel",
   "chipText",
   "circleDash",
@@ -348,6 +349,7 @@ const PUBLIC_RUNTIME_API = [
   "datasetNoticeState",
   "datasetSelectedLabel",
   "datePatternFor",
+  "defineToneFamilies",
   "deriveTheme",
   "describeCountdown",
   "descriptionListClasses",
@@ -574,7 +576,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (475)
+  // Tipos y componentes con prefijo Kapi (486)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -1008,7 +1010,18 @@ const PUBLIC_TYPE_NAMES = [
   "KapiRender",
   "KapiTitleLevel",
   "KapiTitleProps",
+  "KapiCustomTones",
+  "KapiFamilyTone",
   "KapiTone",
+  "KapiToneColors",
+  "KapiToneFamilies",
+  "KapiToneFamily",
+  "KapiToneFamilyContrastFailure",
+  "KapiToneFamilyContrastOptions",
+  "KapiToneFamilyProblem",
+  "KapiToneFamilyProblemReason",
+  "KapiToneName",
+  "KapiToneSchemes",
   "KapiToastAction",
   "KapiToastContainerProps",
   "KapiToastItem",

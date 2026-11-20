@@ -1,5 +1,12 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
-import { resolveBadgeLook, type KapiBadgeAppearance, type KapiTone } from "../tone";
+import { useToneLook } from "../../hooks/useToneFamilies";
+import {
+  isFamilyTone,
+  resolveBadgeLook,
+  type KapiBadgeAppearance,
+  type KapiTone,
+  type KapiToneName
+} from "../tone";
 import "./display.css";
 
 export type { KapiBadgeAppearance } from "../tone";
@@ -13,10 +20,11 @@ export type KapiBadgeProps = Omit<HTMLAttributes<HTMLSpanElement>, "children"> &
   /** Ref al `<span>` del badge. */
   ref?: Ref<HTMLSpanElement> | undefined;
   /**
-   * Rol semántico (color). `neutral` es el gris calmo por defecto. Los valores `subtle`/`solid`
-   * acá están deprecados: la forma va en `variant`.
+   * Rol semántico (color): un `KapiTone` o una familia propia de la app (`toneFamilies`).
+   * `neutral` es el gris calmo por defecto. Los valores `subtle`/`solid` acá están deprecados: la
+   * forma va en `variant`.
    */
-  tone?: KapiTone | KapiBadgeAppearance | undefined;
+  tone?: KapiToneName | KapiBadgeAppearance | undefined;
   /**
    * Forma: `subtle` = fondo suave + borde; `solid` = color pleno con texto `-fg`. Un color acá
    * (`variant="danger"`) está deprecado: el color va en `tone`.
@@ -37,10 +45,12 @@ export const badgeClasses = ({
   size = "md",
   className = ""
 }: Pick<KapiBadgeProps, "variant" | "tone" | "size" | "className"> = {}): string => {
-  const look = resolveBadgeLook(tone, variant);
+  // Una familia propia no es un `KapiTone`: va por `kapi-badge--family` y sus variables locales.
+  const family = isFamilyTone(tone);
+  const look = resolveBadgeLook(family ? undefined : tone, variant);
   return [
     "kapi-badge",
-    `kapi-badge--${look.tone}`,
+    family ? "kapi-badge--family" : `kapi-badge--${look.tone}`,
     look.appearance === "solid" && "kapi-badge--solid",
     size !== "md" && `kapi-badge--${size}`,
     className
@@ -56,11 +66,18 @@ export function KapiBadge({
   size = "md",
   dot = false,
   className,
+  style,
   children,
   ...rest
 }: KapiBadgeProps) {
+  // Una familia sin registrar vuelve como `undefined` (el neutral) y avisa en desarrollo.
+  const family = useToneLook("KapiBadge", tone);
   return (
-    <span className={badgeClasses({ tone, variant, size, className })} {...rest}>
+    <span
+      className={badgeClasses({ tone: family.tone, variant, size, className })}
+      style={family.style ? { ...family.style, ...style } : style}
+      {...rest}
+    >
       {dot && <span className="kapi-badge__dot" aria-hidden />}
       {children}
     </span>
