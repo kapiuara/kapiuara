@@ -22,6 +22,23 @@ formularios compactos peleaba la altura de cada control a mano.
 - Quedan 5 botones sueltos (strip y cabecera del panel, reabrir el drawer, cierre del panel flotante) con alto
   fijo: viven en columnas de ancho fijo y derivarlos reacomoda el layout; están marcados `follow-up`.
 
+### Agregado: `pnpm migrate-mantine`, el codemod de Mantine y Bootstrap a Kapi
+
+Migrar un front a mano era el costo que decidía todo lo demás. `pnpm migrate-mantine <ruta> [--dry-run] [--diff]
+[--verbose]` traduce los call sites de mayor volumen y **reporta con archivo, línea y sugerencia lo que no puede
+traducir**, sin tocarlo. No agrega exports ni dependencias: es una herramienta de repo (`scripts/migrateMantine.mjs`,
+lógica pura y testeada, más `scripts/migrate-mantine.mjs`) que usa el `typescript` que el paquete ya tiene como devDependency.
+
+- Traduce `Text`/`Title`/`Anchor`/`Box` de Mantine (`fz`→`size`, `fw`→`weight`, `c="dimmed"`→`muted`, `ta`→`align`,
+  `lineClamp`→`truncate`, `order`→`level`, `p`/`px`/`py`→`pad`/`padX`/`padY`, `component`→`as`/`render`),
+  `Table.*`→`KapiSheet*`, y `Row`/`Col` de reactstrap→`KapiGrid columns={12} viewport`/`KapiCol span={{ … }}`.
+- **Sólo traduce lo exacto.** `size="sm"` de Mantine (14px) es `md` en Kapi; `lg` y `xl` no tienen token y se reportan. El
+  espaciado con nombre se resuelve a px con la tabla de `gapSource.test.ts` (un test las ata).
+- **Atómico:** un elemento se traduce entero o no se toca, y `Table`+`Table.*` / `Row`+`Col` se migran juntos o no se migran.
+- Sólo mira identificadores importados de `@mantine/core` o `reactstrap`; la salida se vuelve a parsear antes de escribirse.
+- Fuera de alcance, y reportado: márgenes, props de estilo, `classNames`, `Group`/`Stack`/`SimpleGrid`, `Button`, inputs, y
+  todo lo demás de Mantine. Ver «Migrar un front de Mantine o Bootstrap» en el README.
+
 ### Agregado: familias de tono propias (`toneFamilies`)
 
 `KapiTone` es cerrado: una app podía cambiar cómo se ven los seis tonos, no sumar uno suyo (`ucuBlue`,
