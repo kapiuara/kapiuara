@@ -17,7 +17,7 @@ import {
   type KapiThemeState
 } from "../../hooks/useKapiTheme";
 import type { KapiDir } from "../../hooks/directionLogic";
-import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
+import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import "./KapiRoot.css";
@@ -34,7 +34,7 @@ export type KapiRootWiringOptions = {
   /** Namespace de las preferencias guardadas. */
   storageNamespace?: string | undefined;
   /** Tema de marca (base de los colores). */
-  brandTheme?: KapiThemeColors | undefined;
+  brandTheme?: KapiBrandTheme | undefined;
   /** `style` del consumidor; las variables del tema van encima. */
   style?: CSSProperties | undefined;
   /** `ref` del consumidor al `<div>` raíz. */
@@ -132,8 +132,10 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /**
    * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
    * el acento y lo que la persona personalizó se aplican encima, color por color.
+   * Plano (`{ primary, bg… }`) vale para los dos esquemas; `{ light, dark }` afina cada uno por
+   * separado (un esquema que falta no hereda del otro).
    */
-  brandTheme?: KapiThemeColors | undefined;
+  brandTheme?: KapiBrandTheme | undefined;
 };
 
 /**
