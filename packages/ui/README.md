@@ -2214,6 +2214,14 @@ ojo, eso incluye `bg`, `card` e `ink`, que pensados para el claro quedan tambié
 (muestra el tema base): **no hereda de la otra mitad**. Un valor con clave `light` o `dark` es siempre la forma por
 esquema; no se mezclan colores planos con esas claves.
 
+> **Ojo: `{ light, dark }` no significa lo mismo acá que en una familia de tono.** En `brandTheme` una mitad
+> ausente **no aplica nada**; en [familias de tono propias](#familias-de-tono-propias) se **adapta** desde la otra.
+> La diferencia es a propósito y es por lo que cada cosa define: `brandTheme` incluye `bg`, `card` e `ink`, o sea
+> las superficies de toda la app, y adivinar un fondo entero a partir del otro esquema sale mal; una familia de
+> tono es **un** color de acento con sus derivados, así que adaptarlo conserva el significado (el azul sigue
+> siendo azul) y lo deja legible. Si alguna de las dos reglas te sorprendió, la culpa es de esta asimetría y no
+> tuya: tenelas juntas en la cabeza.
+
 ```tsx
 <KapiShell
   brandTheme={{
@@ -2267,6 +2275,9 @@ declare module "@kapiuara/ui" {
 - **Claro y oscuro.** `{ color }` es la mitad clara; `{ light, dark }` define una o las dos. El esquema que no
   se define se **adapta** (se mueve hacia blanco o negro hasta llegar a 4.5:1 sobre la tarjeta, el fondo y su
   tinte), nunca se copia. Lo que se define explícitamente no se toca, aunque sea ilegible: eso lo dice el chequeo.
+  **Esto es al revés que en `brandTheme`**, donde una mitad ausente no aplica nada: ahí se definen las superficies
+  de toda la app (`bg`, `card`, `ink`) y adivinarlas sale mal, acá es un solo acento y adaptarlo conserva el
+  significado. La asimetría está explicada entera arriba, en `brandTheme`.
 - **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`. Los demás componentes con
   `tone` siguen con `KapiTone` cerrado y **rechazan** un nombre propio al compilar (se van sumando).
 - **Un nombre sin registrar no falla en silencio**: el componente se dibuja con su color por defecto y avisa por
