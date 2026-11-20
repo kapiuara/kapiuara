@@ -228,6 +228,11 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       existente (sin un segundo motor). Por ítem y no una función a nivel del componente: la
       traducción de `component={Link} to="/x"` es 1 a 1 (`render={<Link to="/x" />}`, D3) y cada ítem
       conserva sus `fijas`. `KapiBreadcrumb` gana `href` (una miga ES un enlace).
+      - **CORRECCIÓN A UNA AFIRMACIÓN DEL COORDINADOR.** El brief de esta tarea decía que el `href`
+        de `KapiRail` era **«un bug, no una feature faltante»**, y lo puso como la parte de más
+        valor. **Era incorrecto**, y el escritor lo discutió con el argumento de abajo. También se
+        le había dicho eso a la sesión del wiki. El consejo que salió de ahí sigue siendo válido
+        —no usar `href` para navegar dentro de la app— pero el diagnóstico de «defecto» no lo era.
       - **El "defecto" del rail es el contrato de `href`, no un bug a arreglar cambiándolo:** `href` es
         un `<a>` nativo y navega con carga completa, que es lo correcto para otro sistema. Cambiarlo
         (interceptar el clic y llamar a `onSelect`) rompería a quien lo usa a propósito, así que el
@@ -238,6 +243,59 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
         controlado el clic tampoco llama a `onChange` (las flechas sí). Evita la doble navegación.
       - Prueba de "no hay navegación completa" (`src/test/fakeRouter.tsx`): el elemento es el del
         consumidor, lleva el `href` de SU router y el clic termina `defaultPrevented`.
+        **Verificado por el coordinador:** `fireEvent.click` devuelve `false` cuando se frenó el
+        default y `true` cuando no, y un `<a href>` nativo sin frenar es exactamente lo que provoca
+        la recarga. Además afirma que el `href` del elemento es el `to` del router y **no** el
+        `href="/recarga-completa"` que se le pasó a la librería. Falla con el bug puesto por los
+        tres lados, que es lo que se le había pedido.
+      - **No observó RED en los tests de lógica pura** (escribió `navLinkLogic.ts` antes). Sí en los
+        DOM: 18 de 52 fallando en la primera corrida.
+      - **Hueco preexistente que encontró y dejó a propósito:** `KapiRail.activeId` no está envuelto
+        en `NoInfer<Id>`, que la convención del repo exige para toda prop opcional que lleve un `Id`
+        ya inferido de los ítems. Un `activeId` equivocado **ensancha `Id`** en vez de dar error.
+        Fuera del alcance de T4 — vale una tarea propia, chica.
+- [x] **T5 (S1 S2) Tabla semántica cruda + footer y `colSpan`.** Commit `df64992`, mergeado. Dos
+      mitades del mismo problema.
+      - **`KapiSheet`** + `KapiSheetHead`/`Body`/`Foot`/`Row`/`Cell`/`HeaderCell`: tabla semántica de
+        marcado propio, con `colSpan`/`rowSpan` nativos. **Siete exports con nombre y no
+        `KapiSheet.Row`**, con tres motivos: `extractPropsDoc` y `publicApi.test.ts` trabajan sobre
+        exports con nombre, cada pieza se importa por separado y el bundler descarta las que no se
+        usan, y la traducción desde Mantine queda 1 a 1 (`Table.Tr` → `KapiSheetRow`) para el
+        codemod (D3). No ordena, no selecciona, no filtra ni pagina: para eso está `KapiTable`.
+      - **`KapiTable` `footer`**: filas de totales en un `<tfoot>` fijo. Cada celda es
+        `{ content, colSpan?, column?, align?, header? }`; sin `column` van de izquierda a derecha, y
+        con `column` quedan bajo esa columna **aunque se oculten otras** (si esa columna está oculta,
+        la celda se descarta). Acepta una función que recibe las `rows` ya filtradas y ordenadas, así
+        el total es el de lo que se ve. Las columnas de checkbox, expansor y acciones se rellenan
+        solas. No se dibuja mientras carga.
+      - **`KapiTable` `colSpan` por columna**: `(row) => n`. Una columna `sticky` nunca se expande ni
+        queda tapada, porque su `left`/`right` asume una celda por columna.
+      - **Compartió el CSS en vez de duplicarlo**, que era la condición que se le puso: `KapiSheet`
+        dibuja **las mismas clases** (`kapi-tablewrap`, `kapi-table2`) e importa `./KapiTable.css`,
+        igual que ya hace `KapiDataTable` y como exige `cssRules.test.ts`. Se tocó **una sola** hoja,
+        y `kapi.css` quedó intacto. `cssOwnership.test.ts` pasa: ninguna clase tiene dos dueños.
+        `columnAlign` se movió a `tableLogic.ts` para que `KapiSheet` no arrastre los íconos ni el
+        esqueleto.
+      - RED observado en las tres partes, y en la de componentes de la forma correcta: guardó los
+        cambios de `KapiTable.tsx`/`KapiTableRow.tsx` en un stash y corrió los tests → 9 fallando, 3
+        pasando. **Y nombró cuáles pasaban y por qué**: los de «sin footer / cargando» y el de axe,
+        que pasan trivialmente sin la feature. Eso es leer el RED, no sólo contarlo.
+      - **Límite honesto que reportó:** el encabezado y el pie fijos **necesitan `maxHeight`**. Con la
+        página scrolleando no se fijan a la ventana, porque el contenedor con scroll es el de la
+        tabla. Un `stickyHeader` de Mantine sobre una tabla que scrollea con la página **no traduce
+        directo**.
+      - **La traducción de `contable` pierde cosas, y lo dijo:** el `footCell` nuevo no es
+        equivalente — se va el tinte `ucuBlue` y el borde de 2px `ucuBlue-3` (el borde del pie es 1px
+        `--kapi-divider`), y los números perdían el `ff="monospace"` del original. O sea que el
+        informe migra, pero no sale idéntico.
+      - No entró: `KapiDataTable` no tiene `footer` ni `colSpan` (sólo se pidió `KapiTable`); el
+        `footer` no va al CSV ni se pagina, y su función corre en cada render; una celda de `footer`
+        que ocupa varias columnas no es `sticky`.
+      - **Pendiente:** `KapiSheet` importa todo `KapiTable.css`, incluidas las reglas de toolbar y
+        paginador que nunca dibuja. Sigue el precedente de `KapiDataTable`, pero partir esa hoja
+        bajaría bytes; no lo hizo porque no puede verificar el orden de la cascada sin la corrida de
+        Docker. Y no hay cobertura visual del pie fijo, de la regla `mobileCards` del pie ni de
+        `kapi-table2--plain`.
 - [ ] **T5 (S1 S2) Tabla semántica cruda + footer y `colSpan`.** Un primitivo de tabla compuesto
       (`<KapiSheet>` / `KapiSheet.Row`…) al lado de `KapiTable`, más `footer` y `colSpan` en
       `KapiTable` — sin eso **contable no puede dibujar sus reportes patrimoniales**
