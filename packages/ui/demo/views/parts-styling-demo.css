@@ -1,0 +1,107 @@
+/*
+ * Tres pieles sobre EL MISMO componente. Ninguna toca la librería: cada una usa sólo el contrato de
+ * partes (`data-slot` / `classNames`). Los selectores llevan `.kapi` + la clase de la piel (0,3,0 con el
+ * atributo): le ganan a las reglas de la librería sin depender del orden de las hojas.
+ */
+
+/* ---------- 1. Sólo CSS: selectores [data-slot], sin una sola prop ---------- */
+.kapi .skin-css {
+  --skin-accent: oklch(0.52 0.17 255);
+}
+.kapi .skin-css [data-slot="card"] {
+  border: 0;
+  border-inline-start: 6px solid var(--skin-accent);
+  border-radius: var(--kapi-radius-xs);
+  box-shadow: none;
+}
+.kapi .skin-css [data-slot="card-header"] {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--kapi-fs-xs);
+  color: var(--skin-accent);
+  border-bottom: 2px solid var(--skin-accent);
+  padding-bottom: var(--kapi-space-4);
+}
+.kapi .skin-css [data-slot="table-toolbar"] {
+  background: color-mix(in srgb, var(--skin-accent) 8%, transparent);
+  border-radius: var(--kapi-radius-xs);
+}
+.kapi .skin-css [data-slot="table-table"] th {
+  text-transform: uppercase;
+  font-size: var(--kapi-fs-2xs);
+  letter-spacing: 0.06em;
+  color: var(--skin-accent);
+}
+.kapi .skin-css [data-slot="card-footer"] {
+  justify-content: flex-start;
+}
+
+/* ---------- 2. classNames: clases propias (como CSS modules o Tailwind) ---------- */
+.kapi .skin-cn {
+  --skin-accent: oklch(0.62 0.19 25);
+}
+.kapi .skin-cn .skin-cn__card {
+  border-radius: var(--kapi-radius-xl);
+  background: color-mix(in srgb, var(--skin-accent) 6%, var(--kapi-card));
+  box-shadow: var(--kapi-shadow-lg);
+}
+.kapi .skin-cn .skin-cn__header {
+  justify-content: center;
+  font-size: var(--kapi-fs-xl);
+  font-style: italic;
+  border-bottom: 0;
+}
+.kapi .skin-cn .skin-cn__actions {
+  position: absolute;
+  inset-block-start: var(--kapi-space-6);
+  inset-inline-end: var(--kapi-space-8);
+}
+.kapi .skin-cn .skin-cn__toolbar {
+  justify-content: center;
+}
+.kapi .skin-cn .skin-cn__table {
+  font-size: var(--kapi-fs-md);
+}
+.kapi .skin-cn .skin-cn__footer {
+  justify-content: center;
+  border-top: 1px dashed var(--skin-accent);
+}
+.kapi .skin-cn .skin-cn__tag {
+  background: var(--skin-accent);
+  color: var(--kapi-card);
+  border-radius: var(--kapi-radius-pill);
+}
+.kapi .skin-cn .skin-cn__tag .skin-cn__tag-label {
+  color: inherit;
+}
+
+/* ---------- 3. Denso y oscuro: mezcla de ambas ---------- */
+.kapi .skin-dense {
+  --skin-accent: oklch(0.82 0.17 150);
+}
+.kapi .skin-dense .skin-dense__card,
+.kapi .skin-dense [data-slot="table-toolbar"] {
+  background: oklch(0.21 0.02 260);
+  color: oklch(0.92 0.02 260);
+}
+.kapi .skin-dense .skin-dense__card {
+  border: 1px solid oklch(0.35 0.03 260);
+  border-radius: 0;
+  font-family: var(--kapi-font-mono);
+  font-size: var(--kapi-fs-xs);
+  padding: var(--kapi-space-4);
+}
+.kapi .skin-dense [data-slot="card-header"] {
+  color: var(--skin-accent);
+  border-bottom: 1px solid oklch(0.35 0.03 260);
+}
+.kapi .skin-dense [data-slot="table-table"] {
+  color: inherit;
+  font-size: var(--kapi-fs-xs);
+}
+.kapi .skin-dense [data-slot="table-table"] th {
+  color: var(--skin-accent);
+}
+.kapi .skin-dense [data-slot="card-footer"] {
+  border-top: 1px solid oklch(0.35 0.03 260);
+}

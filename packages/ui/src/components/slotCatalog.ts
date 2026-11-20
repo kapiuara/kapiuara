@@ -1,0 +1,63 @@
+/*
+ * Catálogo de PARTES (slots) con estilo propio: la fuente única del contrato de override por partes.
+ *
+ * Por qué existe. Antes de esto, lo único que un consumidor podía retocar de un componente era su
+ * raíz (`className`/`style`). Para pintar distinto el encabezado de una `KapiCard` o la barra de
+ * herramientas de una `KapiTable` había que seleccionar clases internas (`.kapi-panelcard__head`)
+ * que NO eran contrato: renombrar una era un cambio de patch, y una app que la apuntaba se rompía
+ * sin aviso. El resultado de no tener esto es que once fronts sobre la librería se ven iguales.
+ *
+ * Qué es el contrato. Cada entrada de acá es una parte con TRES caras, las tres estables:
+ *   1. `data-slot="<componente>-<parte>"` en el DOM — el selector recomendado, funciona desde una
+ *      hoja de estilos normal, sin API de React (`[data-slot="card-header"] { … }`);
+ *   2. la prop `classNames={{ <parte>: "mi-clase" }}` del componente — para Tailwind, CSS modules y
+ *      la traducción 1 a 1 de `classNames` de Mantine;
+ *   3. la clase interna (el valor de esta tabla, p. ej. `kapi-panelcard__head`) — también contrato
+ *      mientras figure acá, para no romper a quien ya la apuntaba.
+ * Quitar o renombrar una parte, o cambiar su clase, es un cambio de API: `slotCoverage.test.ts` fija
+ * esta tabla nombre por nombre y la política de deprecación aplica (el nombre viejo queda como alias
+ * `@deprecated` hasta 1.0). Una clase interna que NO figura acá sigue sin ser contrato.
+ *
+ * Reglas de la tabla:
+ *   - La clave es el nombre del COMPONENTE (minúscula, el mismo que va en `data-slot`); `root` es su
+ *     elemento raíz (su `data-slot` es sólo el nombre del componente).
+ *   - La parte va en camelCase; en el DOM se emite en kebab-case.
+ *   - El valor es la clase interna que ya tenía esa parte, o `null` si no tenía ninguna (la parte
+ *     sólo se vuelve direccionable). Ni el CSS ni los nombres de clase se tocan: sólo se declaran.
+ *   - El `slotCoverage.test.ts` falla si un archivo dibuja una parte con la clase de esta tabla sin
+ *     pasar por `slot()`, si una parte declarada no aparece en el DOM, o si un componente cubierto
+ *     dibuja una parte nueva sin declararla.
+ */
+
+import { CARD_SLOTS } from "./layout/cardSlots";
+import { MODAL_SLOTS } from "./overlays/modalSlots";
+import { TABLE_SLOTS } from "./data/tableSlots";
+import { SELECT_SLOTS } from "./inputs/selectSlots";
+import { SHELL_SLOTS } from "./layout/shellSlots";
+import { RAIL_SLOTS } from "./layout/railSlots";
+import { PAGEHEADER_SLOTS } from "./layout/pageHeaderSlots";
+
+/** El catálogo entero. Cada tabla vive junto a su componente (`<componente>Slots.ts`); esto sólo las junta. */
+export const KAPI_SLOTS = {
+  card: CARD_SLOTS.parts,
+  modal: MODAL_SLOTS.parts,
+  table: TABLE_SLOTS.parts,
+  select: SELECT_SLOTS.parts,
+  shell: SHELL_SLOTS.parts,
+  rail: RAIL_SLOTS.parts,
+  pageheader: PAGEHEADER_SLOTS.parts
+};
+
+/** Nombre de un componente con partes declaradas (el que va en `data-slot` y en `KAPI_SLOTS`). */
+export type KapiSlotComponent = keyof typeof KAPI_SLOTS;
+
+/** Nombres de las partes de un componente (`"header" | "body" | …`). */
+export type KapiSlotName<C extends KapiSlotComponent> = keyof (typeof KAPI_SLOTS)[C] & string;
+
+/**
+ * Clases por parte: `classNames={{ header: "mi-header" }}`. Se SUMAN a las propias del componente
+ * (van al final, así que a igual especificidad ganan por orden), nunca las reemplazan.
+ */
+export type KapiClassNames<C extends KapiSlotComponent> = {
+  [P in KapiSlotName<C>]?: string | undefined;
+};

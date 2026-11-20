@@ -3,7 +3,9 @@ import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { SHELL_SLOTS } from "./shellSlots";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
 import { KapiReopenContext, type KapiReopenInfo } from "./reopenBus";
@@ -13,6 +15,9 @@ import "../navigation/navigation.css";
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
  * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`…) ganan sobre `style`.
  */
+/** Partes de `KapiShell` que acepta `classNames`: `root`, `content` (el `<main>`) y `reopen`. */
+export type KapiShellClassNames = KapiClassNames<"shell">;
+
 export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Ref al `<div>` raíz del shell. */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -35,6 +40,13 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   overlays?: ReactNode;
   /** Clase extra del `<main>` que envuelve el contenido. */
   contentClassName?: string | undefined;
+  /**
+   * Clases por parte: `classNames={{ content: "mi-contenido" }}`. Se suman a las propias. `root` es el
+   * marco (lo mismo que `className`) y `content` el `<main>` (lo mismo que `contentClassName`, que se
+   * mantiene). Cada parte además lleva `data-slot="shell-<parte>"`. El rail, el panel y la cabecera son
+   * componentes aparte, con sus propias partes.
+   */
+  classNames?: KapiShellClassNames | undefined;
   /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `kapi`
    * (`kapi:theme`…). Dos apps del design system en el mismo origen pasan uno distinto para no pisarse.
@@ -94,6 +106,7 @@ export const KapiShell = ({
   rightClick = true,
   overlays,
   className,
+  classNames,
   contentClassName = "",
   storageNamespace,
   brandTheme,
@@ -131,7 +144,7 @@ export const KapiShell = ({
         <div
           {...(root.dir ? { dir: root.dir } : {})}
           {...rest}
-          className={joinClasses("kapi", className)}
+          {...slot(SHELL_SLOTS, "root", classNames, className)}
           {...root.attrs}
         >
           {rail}
@@ -140,7 +153,7 @@ export const KapiShell = ({
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-          <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`} tabIndex={0}>
+          <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
             {/* Reabrir el panel plegado cuando la página no trae `KapiPageHeader` que lo aloje.
                 Va DENTRO del contenido y no flotando encima: un elemento del flujo reserva su
                 lugar, así que no tapa texto nunca. El precio es que se va con el scroll, y es el
@@ -150,7 +163,7 @@ export const KapiShell = ({
             {reopenInfo && reopenHosts === 0 && (
               <button
                 type="button"
-                className="kapi-paneltoggle kapi-content__reopen"
+                {...slot(SHELL_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
                 onClick={reopenInfo.expand}
                 aria-label={reopenInfo.label}
               >

@@ -2,6 +2,7 @@
 
 ## Sin publicar
 
+<<<<<<< HEAD
 ### Agregado: familias de tono propias (`toneFamilies`)
 
 `KapiTone` es cerrado: una app podía cambiar cómo se ven los seis tonos, no sumar uno suyo (`ucuBlue`,
@@ -21,6 +22,24 @@
   `KapiToneName`, `KapiToneColors`, `KapiToneSchemes`, `KapiToneFamily`, `KapiToneFamilies`,
   `KapiToneFamilyContrastFailure`, `KapiToneFamilyContrastOptions`, `KapiToneFamilyProblem`,
   `KapiToneFamilyProblemReason`.
+=======
+### Agregado: estilar por partes (`data-slot`, `classNames`, `KAPI_SLOTS`)
+
+Sólo se podía retocar la raíz de un componente; las partes internas eran clases sin contrato, y once
+fronts sobre la librería se habrían visto idénticos. Ahora cada parte declarada es un contrato con tres
+caras: `data-slot="<componente>-<parte>"` (estilable desde CSS puro), la prop `classNames={{ parte }}`
+(se suma a las clases propias, nunca estilos en línea) y su clase interna.
+
+- Cubiertos: `KapiCard`, `KapiModal`, `KapiTable`, `KapiSelect`, `KapiShell`, `KapiRail` y
+  `KapiPageHeader`. El resto todavía no declara partes; la lista exacta está en `PENDING_BLOCKS` de
+  `slotCoverage.test.ts`.
+- `KAPI_SLOTS` (el catálogo, exportado) fija componente → parte → clase. Quitar o renombrar una parte es un
+  breaking change; agregar una, un cambio menor. Lo sostiene `slotCoverage.test.ts`.
+- Sin `classNames` el DOM no cambia, salvo el atributo `data-slot` nuevo en cada parte.
+- Tipos nuevos: `KapiClassNames`, `KapiSlotComponent`, `KapiSlotName`, `KapiCardClassNames`,
+  `KapiModalClassNames`, `KapiTableClassNames`, `KapiSelectClassNames`, `KapiShellClassNames`,
+  `KapiRailClassNames`, `KapiPageHeaderClassNames`. Demo: «Personalizar por partes».
+>>>>>>> 850fb41
 
 ### Agregado: grilla de columnas (`KapiGrid columns` + `KapiCol`)
 
