@@ -1,0 +1,1209 @@
+// Codemod Mantine / reactstrap → @kapiuara/ui (lógica pura).
+//
+// POR QUÉ UN PARSER Y NO TEXTO. `renameBrand.mjs` reemplaza tokens, así que le alcanza con texto. Éste
+// reestructura JSX: renombra etiquetas, reescribe atributos, mueve props a un `render` y decide por
+// ámbito de import. Con regex, `<Text` también matchearía `<TextInput`, un `Text` local, un string o un
+// comentario, y un `>` dentro de `style={{ a: b > c }}` partiría el atributo. Se usa el `typescript` que
+// el paquete ya tiene como devDependency (cero dependencias nuevas, cero de runtime): el parser LOCALIZA
+// y el texto original se EDITA por rangos, así que el formato, los comentarios y las líneas de cada
+// archivo quedan como estaban.
+//
+// QUÉ GARANTIZA.
+//   1. Atómico por elemento: o se traducen TODAS las props de un elemento o no se toca ninguna. Una
+//      prop sin traducir pasaría al DOM como atributo desconocido y fallaría en silencio.
+//   2. Atómico por familia: `Table` con sus `Table.*` y `Row` con sus `Col` se migran enteros o no se
+//      migran. Un `KapiSheetRow` dentro de un `<Table>` de Mantine (o al revés) queda sin estilo.
+//   3. Sólo mira identificadores que vienen de `@mantine/core` o `reactstrap` (con alias). Un `Text`
+//      local, el `Box` de MUI o `Typography.Text` no existen para él.
+//   4. Lo que no traduce lo REPORTA con línea y sugerencia. Nunca adivina.
+//   5. La salida se vuelve a parsear: lo que no es JS/TSX válido no se devuelve.
+import { readdirSync, statSync } from "node:fs";
+import { extname, join } from "node:path";
+import ts from "typescript";
+
+export const MANTINE = "@mantine/core";
+export const REACTSTRAP = "reactstrap";
+export const KAPI = "@kapiuara/ui";
+
+/**
+ * Espaciado con nombre del tema por defecto de Mantine, en px. Es la MISMA tabla que `NAMED_SPACING` de
+ * `src/components/layout/gapSource.test.ts` (el gate que caza `gap="md"`): un test los ata, así hay una
+ * sola verdad. Se traduce a px y no a `--kapi-space-N` porque la escala llega a 24px, salta a 28 y
+ * después a 36: el `xl` (32px) no tiene token, y un número en px es exacto siempre.
+ */
+export const NAMED_SPACING = new Map([
+  ["xs", 10],
+  ["sm", 12],
+  ["md", 16],
+  ["lg", 20],
+  ["xl", 32]
+]);
+
+/** Tamaños de letra del tema por defecto de Mantine, en px. */
+export const MANTINE_FONT_PX = new Map([
+  ["xs", 12],
+  ["sm", 14],
+  ["md", 16],
+  ["lg", 18],
+  ["xl", 20]
+]);
+
+/** Escala `--kapi-fs-*` que acepta `KapiTextSize`, por px (un test la ata a `tokens.css`). */
+export const KAPI_FONT_BY_PX = new Map([
+  [10.5, "3xs"],
+  [11, "2xs"],
+  [12, "xs"],
+  [12.5, "sm"],
+  [13, "base"],
+  [13.5, "body"],
+  [14, "md"],
+  [15, "lg"],
+  [17, "xl"],
+  [19, "2xl"],
+  [22, "3xl"],
+  [28, "4xl"]
+]);
+
+/** 16px: el tamaño por defecto de `Text` en Mantine. En Kapi eso es "heredar" (no escribir `size`). */
+const MANTINE_DEFAULT_PX = 16;
+
+const WEIGHTS = new Map([
+  [400, "regular"],
+  [500, "medium"],
+  [600, "semibold"],
+  [700, "bold"]
+]);
+
+const ALIGN = new Map([
+  ["left", "start"],
+  ["start", "start"],
+  ["center", "center"],
+  ["right", "end"],
+  ["end", "end"],
+  ["justify", "justify"]
+]);
+
+const AS_TEXT = new Set(["p", "span", "div", "small", "strong", "em", "code", "kbd"]);
+const AS_BOX = new Set(["div", "section", "article", "aside", "header", "footer", "main", "nav", "span"]);
+
+/** Un largo CSS que `pad` acepta tal cual (con unidad o función). Un número en string NO: lo descarta el navegador. */
+const CSS_LENGTH = /^-?\d+(?:\.\d+)?(?:px|rem|em|%|vh|vw|ch)$|^(?:var|calc|clamp|min|max)\([^"'`{}]*\)$/;
+
+const ROUTER_PROPS = [
+  "to",
+  "replace",
+  "state",
+  "relative",
+  "reloadDocument",
+  "preventScrollReset",
+  "viewTransition"
+];
+const NAVLINK_PROPS = [...ROUTER_PROPS, "end", "caseSensitive"];
+const NEXT_LINK_PROPS = ["href", "replace", "scroll", "prefetch"];
+
+const SOURCE_EXTENSIONS = new Set([".js", ".jsx", ".tsx", ".mjs"]);
+const SKIP_DIRS = new Set(["node_modules", "dist", "build", "coverage"]);
+
+/** Ayuda para lo que sí conocemos y no se traduce solo (inventario de «sin cubrir»). */
+const SUGGEST = {
+  Group: "KapiCluster (Mantine alinea al centro por defecto: revisa `align` y `wrap`)",
+  Stack: "KapiStack (el gap por defecto de Mantine es 16px; el de Kapi, 12px: escribe `gap`)",
+  SimpleGrid: "KapiGrid con `cols` o `min`",
+  Grid: "KapiGrid columns={12} viewport + KapiCol",
+  "Grid.Col": "KapiCol dentro de KapiGrid columns={12}",
+  Center: "KapiCenter (aplica un gap de 12px por defecto)",
+  Button: "KapiButton",
+  Badge: "KapiBadge",
+  Alert: "KapiAlert",
+  Card: "KapiCard",
+  Modal: "KapiModal",
+  Select: "KapiSelect",
+  Checkbox: "KapiCheckbox",
+  Switch: "KapiSwitch",
+  Tabs: "KapiTabs",
+  Tooltip: "KapiTooltip",
+  Pagination: "KapiPagination",
+  Progress: "KapiProgress",
+  Skeleton: "KapiSkeleton",
+  Textarea: "KapiTextarea",
+  TextInput: "KapiInput",
+  Avatar: "KapiAvatar",
+  Popover: "KapiPopover",
+  Accordion: "KapiAccordion",
+  ScrollArea: "KapiScrollArea",
+  "Table.ScrollContainer":
+    "no hace falta: KapiSheet ya scrollea (`maxHeight` fija el encabezado). Quita el contenedor."
+};
+
+/** Consejo por prop de estilo de Mantine que Kapi no tiene, para que el reporte diga qué hacer. */
+const adviceFor = (name) => {
+  if (/^(m|mt|mb|ml|mr|mx|my)$/.test(name))
+    return "Kapi no tiene props de margen: el espacio entre hermanos es el `gap` del contenedor (KapiStack, KapiCluster, KapiGrid).";
+  if (/^(pt|pb|pl|pr)$/.test(name))
+    return "Sólo existen pad / padX / padY (los cuatro lados): usa `style` o una clase.";
+  if (/^(p|px|py)$/.test(name))
+    return "El relleno sólo existe en KapiBox (pad / padX / padY): envuelve el contenido en un KapiBox.";
+  if (/^(w|h|miw|maw|mih|mah)$/.test(name)) return "No hay props de tamaño: usa `style` o una clase.";
+  if (/^(bg|bd|bdrs|opacity|pos|display|flex)$/.test(name))
+    return "No hay props de estilo: usa `style` o una clase.";
+  if (/^(ff|lh|tt|td|fs|lts)$/.test(name)) return "Sin equivalente: usa `style` o una clase.";
+  if (name === "hiddenFrom" || name === "visibleFrom")
+    return "Sin equivalente: oculta con una media query en tu CSS o con `useMediaQuery` y render condicional.";
+  if (name === "classNames" || name === "styles" || name === "unstyled")
+    return "`classNames={{ parte: … }}` sólo existe en card, modal, table, select, shell, rail y pageheader: migra primero ese componente (ver «Estilar por partes» en el README).";
+  if (name === "variant" || name === "color" || name === "gradient")
+    return "Sin equivalente en esta primitiva.";
+  return "Esta prop no tiene un equivalente conocido en este codemod.";
+};
+
+/* ───────────────────────── lectura de atributos ───────────────────────── */
+
+const attrName = (attr) =>
+  ts.isJsxNamespacedName(attr.name) ? `${attr.name.namespace.text}:${attr.name.name.text}` : attr.name.text;
+
+/** Valor literal de un atributo, o `expr` si es dinámico: nunca se interpreta lo que no es literal. */
+const readValue = (attr) => {
+  const init = attr.initializer;
+  if (!init) return { kind: "bool", value: true };
+  if (ts.isStringLiteral(init)) return { kind: "string", value: init.text };
+  if (ts.isJsxExpression(init) && init.expression) {
+    const e = init.expression;
+    if (ts.isStringLiteral(e) || ts.isNoSubstitutionTemplateLiteral(e))
+      return { kind: "string", value: e.text };
+    if (ts.isNumericLiteral(e)) return { kind: "number", value: Number(e.text) };
+    if (e.kind === ts.SyntaxKind.TrueKeyword) return { kind: "bool", value: true };
+    if (e.kind === ts.SyntaxKind.FalseKeyword) return { kind: "bool", value: false };
+    if (ts.isIdentifier(e)) return { kind: "identifier", value: e.text };
+  }
+  return { kind: "expr" };
+};
+
+const flag = (message, suggestion) => ({ flag: message, suggestion });
+const to = (...attrs) => ({ to: attrs });
+
+/* ───────────────────────── traducción de props ───────────────────────── */
+
+const nearest = (px) => {
+  const sorted = [...KAPI_FONT_BY_PX.keys()].sort((a, b) => Math.abs(a - px) - Math.abs(b - px) || a - b);
+  const best = Math.abs(sorted[0] - px);
+  return sorted.filter((s) => Math.abs(s - px) === best).map((s) => `\`${KAPI_FONT_BY_PX.get(s)}\` (${s}px)`);
+};
+
+const sizeHandler = (comp) => (v) => {
+  let px;
+  if (v.kind === "string") {
+    if (comp === "Title" && /^h[1-6]$/.test(v.value))
+      return flag(
+        `size="${v.value}" es el tamaño de encabezado de Mantine`,
+        "En KapiTitle el tamaño sale de `level`; para otro, `size` de la escala (xs…4xl)."
+      );
+    if (MANTINE_FONT_PX.has(v.value)) px = MANTINE_FONT_PX.get(v.value);
+    else {
+      const m = /^(\d+(?:\.\d+)?)px$/.exec(v.value);
+      if (!m)
+        return flag(
+          `el tamaño "${v.value}" no es uno de Mantine ni px`,
+          "Elige un `size` de la escala de Kapi (xs…4xl)."
+        );
+      px = Number(m[1]);
+    }
+  } else if (v.kind === "number") px = v.value;
+  else
+    return flag(
+      "el tamaño no es un literal",
+      "Resuélvelo a mano con un `size` de la escala de Kapi (xs…4xl)."
+    );
+  if (px === MANTINE_DEFAULT_PX && comp === "Text") return to(); // el default de Mantine = heredar
+  const token = KAPI_FONT_BY_PX.get(px);
+  if (token === undefined)
+    return flag(
+      `${px}px no tiene token exacto en la escala de Kapi`,
+      `Elige el más cercano: ${nearest(px).join(" o ")}.`
+    );
+  return to(`size="${token}"`);
+};
+
+const weightHandler = (v) => {
+  let n;
+  if (v.kind === "number") n = v.value;
+  else if (v.kind === "string") {
+    if (v.value === "bold") n = 700;
+    else if (v.value === "normal") n = 400;
+    else if (/^\d+$/.test(v.value)) n = Number(v.value);
+  }
+  const weight = n === undefined ? undefined : WEIGHTS.get(n);
+  if (weight === undefined)
+    return flag(
+      "el peso no es 400, 500, 600 ni 700",
+      "KapiText sólo tiene regular, medium, semibold y bold."
+    );
+  return to(`weight="${weight}"`);
+};
+
+const alignHandler = (v) => {
+  const align = v.kind === "string" ? ALIGN.get(v.value) : undefined;
+  return align === undefined
+    ? flag(
+        "la alineación no es literal o no es left/center/right/justify",
+        "Usa `align` con start, center, end o justify."
+      )
+    : to(`align="${align}"`);
+};
+
+const colorHandler = (comp) => (v) => {
+  if (comp === "Text" && v.kind === "string" && v.value === "dimmed") return to("muted");
+  return flag(
+    v.kind === "string" ? `el color "${v.value}" no tiene equivalente exacto` : "el color no es un literal",
+    comp === "Text"
+      ? 'Los colores de Kapi son tonos semánticos: `tone="danger"`, `"success"`, `"warning"`, `"info"`, `"primary"`; o `muted` para el atenuado.'
+      : `${comp === "Anchor" ? "KapiAnchor" : "KapiTitle"} no pinta con un color de Mantine: usa \`style\`/clase, o un tono en KapiTitle.`
+  );
+};
+
+const clampHandler = (v) =>
+  v.kind === "number" && Number.isInteger(v.value) && v.value >= 1
+    ? to(`truncate={${v.value}}`)
+    : flag("lineClamp no es un entero literal", "Escribe `truncate={n}` con el número de líneas.");
+
+const truncateHandler = (v) => {
+  if (v.kind === "bool") return v.value ? to("truncate") : to();
+  if (v.kind === "string" && v.value === "end") return to("truncate");
+  return flag(
+    '`truncate` de Mantine con valor distinto de true/"end"',
+    "KapiText sólo corta al final (`truncate`); para cortar al principio usa CSS."
+  );
+};
+
+const spacingHandler = (target) => (v) => {
+  if (v.kind === "number") return to(`${target}={${v.value}}`);
+  if (v.kind === "string") {
+    if (NAMED_SPACING.has(v.value)) return to(`${target}={${NAMED_SPACING.get(v.value)}}`);
+    if (CSS_LENGTH.test(v.value)) return to(`${target}="${v.value}"`);
+    if (/^\d+(?:\.\d+)?$/.test(v.value))
+      return flag(
+        `"${v.value}" es un número en string`,
+        `El navegador lo descarta en silencio: escribe ${target}={${v.value}}.`
+      );
+  }
+  return flag(
+    "el relleno no es un número, un largo con unidad ni un nombre de la escala",
+    "Escribe `pad` como número (px) o un largo CSS con unidad."
+  );
+};
+
+/* ───────────────────────── traductores por componente ───────────────────────── */
+
+const PASSTHROUGH = (name, extra) =>
+  name === "key" ||
+  name === "ref" ||
+  name === "className" ||
+  name === "style" ||
+  name === "id" ||
+  name === "role" ||
+  name === "title" ||
+  name === "tabIndex" ||
+  /^(aria|data)-/.test(name) ||
+  /^on[A-Z]/.test(name) ||
+  extra.has(name);
+
+/**
+ * Recorre los atributos de un elemento y decide qué hacer con cada uno. Devuelve las acciones por
+ * atributo y los bloqueos: si hay UN bloqueo, el elemento no se toca.
+ */
+const translateAttributes = (ctx, handlers, extraPassthrough = new Set()) => {
+  const actions = new Map();
+  const blockers = [];
+  const produced = new Map();
+  const block = (node, prop, message, suggestion) => blockers.push({ node, prop, message, suggestion });
+  const consumed = new Set();
+  const props = ctx.opening.attributes.properties;
+
+  // Props de ruteo que viajan al `render` cuando `component={Link}`.
+  const routing = ctx.routing;
+  if (routing) {
+    for (const a of props)
+      if (ts.isJsxAttribute(a) && routing.names.includes(attrName(a)) && a !== routing.componentAttr)
+        consumed.add(a);
+  }
+
+  for (const attr of props) {
+    if (ts.isJsxSpreadAttribute(attr)) {
+      block(
+        attr,
+        "...",
+        "hay un spread de props (`{...props}`): no se puede saber qué trae",
+        "Escribe las props una por una y vuelve a correr el codemod."
+      );
+      continue;
+    }
+    const name = attrName(attr);
+    const source = attr.getText(ctx.sf);
+    if (/mantine/i.test(source)) {
+      block(
+        attr,
+        name,
+        "el valor referencia internos de Mantine (`--mantine-*`, clases `mantine-*`)",
+        "Reemplázalo por un token `--kapi-*` o una clase propia."
+      );
+      continue;
+    }
+    if (consumed.has(attr)) {
+      actions.set(attr, { remove: true });
+      continue;
+    }
+    const handler = handlers[name];
+    let result;
+    if (handler) result = handler(readValue(attr), ctx, attr);
+    else if (PASSTHROUGH(name, extraPassthrough)) {
+      if (name === "style") {
+        const init = attr.initializer;
+        const e = init && ts.isJsxExpression(init) ? init.expression : undefined;
+        if (e && (ts.isArrowFunction(e) || ts.isFunctionExpression(e))) {
+          block(attr, name, "`style` es una función de tema (sólo Mantine la entiende)", "Pásale un objeto.");
+          continue;
+        }
+      }
+      continue;
+    } else result = flag(`la prop \`${name}\` no tiene equivalente`, adviceFor(name));
+
+    if (result.flag !== undefined) {
+      block(attr, name, result.flag, result.suggestion);
+      continue;
+    }
+    for (const out of result.to) {
+      const prop = out.split("=")[0];
+      if (produced.has(prop)) {
+        block(attr, name, `dos props de Mantine se traducen a \`${prop}\``, "Deja sólo una.");
+        break;
+      }
+      produced.set(prop, attr);
+    }
+    actions.set(attr, result.to.length === 0 ? { remove: true } : { replace: result.to.join(" ") });
+  }
+  return { actions, blockers, produced };
+};
+
+const makeCtx = (sf, imports, opening, comp) => ({
+  sf,
+  imports,
+  opening,
+  comp,
+  routing: undefined,
+  has: (n) => opening.attributes.properties.some((a) => ts.isJsxAttribute(a) && attrName(a) === n)
+});
+
+/** `component` de las primitivas de texto/caja: `as`, `render` para un router, o bloqueo. */
+const componentHandler =
+  (allowedAs, { dropWhen } = {}) =>
+  (v, ctx, attr) => {
+    if (v.kind === "string") {
+      if (dropWhen === v.value) return to();
+      if (allowedAs.has(v.value)) return to(`as="${v.value}"`);
+      return flag(
+        `component="${v.value}" no es un elemento que ${ctx.comp === "Box" ? "KapiBox" : "KapiText"} dibuje`,
+        `Usa \`render={<${v.value} />}\` o un elemento de: ${[...allowedAs].join(", ")}.`
+      );
+    }
+    if (v.kind === "identifier") {
+      const imp = ctx.imports.get(v.value);
+      let names;
+      if (
+        imp &&
+        (imp.source === "react-router-dom" || imp.source === "react-router") &&
+        imp.kind === "named"
+      ) {
+        if (imp.imported === "Link") names = ROUTER_PROPS;
+        else if (imp.imported === "NavLink") names = NAVLINK_PROPS;
+      } else if (imp && imp.source === "next/link" && imp.kind === "default") names = NEXT_LINK_PROPS;
+      if (names) {
+        ctx.routing = { names, componentAttr: attr };
+        const moved = ctx.opening.attributes.properties
+          .filter((a) => ts.isJsxAttribute(a) && names.includes(attrName(a)) && a !== attr)
+          .map((a) => a.getText(ctx.sf));
+        return to(`render={<${v.value}${moved.length ? ` ${moved.join(" ")}` : ""} />}`);
+      }
+    }
+    return flag(
+      "`component` no es un string ni el Link de un router conocido",
+      "Escribe `render={<MiComponente … />}` a mano (el elemento recibe las clases, el estilo y los handlers)."
+    );
+  };
+
+const noop = () => to();
+
+const textFamily = (comp, kapi) => (ctx) => {
+  const own = (what, hint) => () => flag(`${kapi} no tiene ${what}`, hint);
+  const handlers = {
+    size: sizeHandler(comp),
+    fz: sizeHandler(comp),
+    fw: weightHandler,
+    c: colorHandler(comp),
+    ...(comp === "Anchor"
+      ? {
+          ta: own("alineación", "Alinea con el contenedor."),
+          lineClamp: own("`lineClamp`", "Envuélvelo en un KapiText con `truncate`."),
+          truncate: own("`truncate`", "Envuélvelo en un KapiText con `truncate`."),
+          underline: (v) =>
+            v.kind === "string" && ["hover", "always", "never"].includes(v.value)
+              ? to(`underline="${v.value}"`)
+              : flag(
+                  '`underline` no es "hover", "always" ni "never"',
+                  '`not-hover` no existe: usa `underline="always"` o `"hover"`.'
+                ),
+          component: componentHandler(new Set(), { dropWhen: "a" })
+        }
+      : {
+          ta: alignHandler,
+          lineClamp: clampHandler,
+          truncate: truncateHandler
+        }),
+    ...(comp === "Text"
+      ? {
+          span: (v) =>
+            v.kind === "bool"
+              ? v.value
+                ? to('as="span"')
+                : to()
+              : flag("`span` no es booleano literal", 'Escribe `as="span"`.'),
+          inherit: (v, c) =>
+            v.kind === "bool" && (!v.value || !(c.has("size") || c.has("fz") || c.has("fw")))
+              ? noop()
+              : flag("`inherit` junto a size/fw/fz", "Quita `inherit` y decide el tamaño y el peso."),
+          component: componentHandler(AS_TEXT)
+        }
+      : {}),
+    ...(comp === "Title"
+      ? {
+          order: (v) =>
+            v.kind === "number" && Number.isInteger(v.value) && v.value >= 1 && v.value <= 6
+              ? to(`level={${v.value}}`)
+              : flag("`order` no es un literal de 1 a 6", "Escribe `level={n}`."),
+          component: () =>
+            flag("KapiTitle siempre dibuja un h1–h6", "Quita `component` o usa KapiText para otro elemento.")
+        }
+      : {})
+  };
+  const ownedProps = comp === "Anchor" ? new Set(["href", "target", "rel", "download"]) : new Set();
+  const handlersWithCtx = handlers;
+  // `component` debe resolverse antes que el resto, porque decide qué props viajan al `render`.
+  const props = ctx.opening.attributes.properties;
+  const componentAttr = props.find((a) => ts.isJsxAttribute(a) && attrName(a) === "component");
+  if (componentAttr && handlersWithCtx.component)
+    handlersWithCtx.component(readValue(componentAttr), ctx, componentAttr);
+  const result = translateAttributes(ctx, handlersWithCtx, ownedProps);
+  const add = [];
+  if (comp === "Title" && !ctx.has("order")) add.push("level={1}");
+  return { name: kapi, add: add.join(" "), ...result };
+};
+
+const boxTranslator = (ctx) => {
+  const props = ctx.opening.attributes.properties;
+  const componentAttr = props.find((a) => ts.isJsxAttribute(a) && attrName(a) === "component");
+  const component = componentHandler(AS_BOX);
+  if (componentAttr) component(readValue(componentAttr), ctx, componentAttr);
+  const result = translateAttributes(ctx, {
+    p: spacingHandler("pad"),
+    px: spacingHandler("padX"),
+    py: spacingHandler("padY"),
+    component
+  });
+  return { name: "KapiBox", add: "", ...result };
+};
+
+const cellTranslator =
+  (kapi, { scope }) =>
+  (ctx) => {
+    const result = translateAttributes(
+      ctx,
+      { ta: alignHandler },
+      new Set(["colSpan", "rowSpan", ...(scope ? ["scope", "headers", "abbr"] : [])])
+    );
+    return { name: kapi, add: "", ...result };
+  };
+
+const sectionTranslator = (kapi) => (ctx) => ({ name: kapi, add: "", ...translateAttributes(ctx, {}) });
+
+const tableRootTranslator = (ctx) => {
+  const sug = {
+    verticalSpacing: 'La única densidad alternativa es `density="card"`: no hay espaciado por eje.',
+    horizontalSpacing: 'La única densidad alternativa es `density="card"`: no hay espaciado por eje.',
+    withTableBorder: "KapiSheet ya dibuja su propia superficie y borde.",
+    withColumnBorders: "Sin equivalente: usa CSS sobre las celdas.",
+    withRowBorders: "Sin equivalente: usa CSS sobre las filas.",
+    stickyHeader: "Pasa `maxHeight` a KapiSheet: con él el encabezado queda fijo.",
+    stickyHeaderOffset: "Pasa `maxHeight` a KapiSheet.",
+    captionSide: "Usa la prop `caption` de KapiSheet (sólo para lectores de pantalla).",
+    layout: "Sin equivalente (`layout` de KapiSheet significa otra cosa: tabla de maquetación).",
+    data: "Sin equivalente: arma las filas a mano o usa KapiTable."
+  };
+  const handlers = {
+    striped: (v) =>
+      v.kind === "bool"
+        ? v.value
+          ? to()
+          : to("striped={false}")
+        : flag(
+            `striped=${v.kind === "string" ? `"${v.value}"` : "…"} (odd/even)`,
+            "KapiSheet tiene cebra sí/no, sin elegir paridad."
+          ),
+    highlightOnHover: (v) =>
+      v.kind === "bool"
+        ? v.value
+          ? to("rowHover")
+          : to()
+        : flag("`highlightOnHover` no es booleano literal", "Escribe `rowHover`.")
+  };
+  for (const [name, text] of Object.entries(sug))
+    handlers[name] = () => flag(`la prop \`${name}\` no tiene equivalente exacto`, text);
+  const result = translateAttributes(ctx, handlers);
+  // Mantine no hace cebra por defecto y KapiSheet sí.
+  const add = ctx.has("striped") ? "" : "striped={false}";
+  const notes = [];
+  if (ctx.has("className") || ctx.has("style"))
+    notes.push("`className`/`style` de la tabla ahora caen en el contenedor con scroll, no en el <table>.");
+  return { name: "KapiSheet", add, ...result, notes };
+};
+
+const tableCaption = () => ({
+  name: null,
+  blockers: [
+    {
+      prop: undefined,
+      message: "Table.Caption no tiene equivalente como elemento",
+      suggestion:
+        "Usa la prop `caption` de KapiSheet (queda sólo para lectores de pantalla) y el título visible va fuera de la tabla."
+    }
+  ],
+  actions: new Map()
+});
+
+const rowTranslator = (ctx) => {
+  const hint = {
+    form: "Sin equivalente.",
+    noGutters: "Usa `gap={0}` en KapiGrid.",
+    tag: "KapiGrid dibuja un <div>.",
+    xs: "Sin equivalente (row-cols).",
+    sm: "Sin equivalente (row-cols).",
+    md: "Sin equivalente (row-cols).",
+    lg: "Sin equivalente (row-cols).",
+    xl: "Sin equivalente (row-cols)."
+  };
+  const handlers = Object.fromEntries(
+    Object.entries(hint).map(([k, h]) => [k, () => flag(`la prop \`${k}\` de Row no se traduce`, h)])
+  );
+  const result = translateAttributes(ctx, handlers);
+  const notes = [
+    "El gutter de Bootstrap es de 24px en horizontal y 0 en vertical; KapiGrid usa su `gap` por defecto (12px). Si el espaciado importa, pasa `gap` a cada KapiGrid migrado."
+  ];
+  return { name: "KapiGrid", add: "columns={12} viewport", ...result, notes, noteOncePerFile: true };
+};
+
+const BREAKPOINTS = ["xs", "sm", "md", "lg", "xl", "xxl"];
+
+const colTranslator = (ctx) => {
+  const span = [];
+  const handlers = {};
+  for (const bp of BREAKPOINTS)
+    handlers[bp] = (v) => {
+      let n;
+      if (v.kind === "number") n = v.value;
+      else if (v.kind === "string" && /^\d+$/.test(v.value)) n = Number(v.value);
+      if (n === undefined || !Number.isInteger(n) || n < 1 || n > 12)
+        return flag(
+          v.kind === "bool" || (v.kind === "string" && v.value === "auto")
+            ? `\`${bp}\` ${v.kind === "bool" ? "sin valor" : '"auto"'} (ancho según el contenido o columnas iguales)`
+            : `\`${bp}\` no es un número literal de 1 a 12 (objeto, expresión o fuera de rango)`,
+          "KapiCol sólo tiene `span` numérico por breakpoint: escribe el span que quieres."
+        );
+      span.push([bp, n]);
+      return { to: [] }; // el primero se reescribe más abajo
+    };
+  const result = translateAttributes(ctx, handlers);
+  const bpAttrs = ctx.opening.attributes.properties.filter(
+    (a) => ts.isJsxAttribute(a) && BREAKPOINTS.includes(attrName(a))
+  );
+  if (bpAttrs.length === 0)
+    result.blockers.push({
+      prop: undefined,
+      message: "Col sin tamaños: en Bootstrap son columnas de ancho igual",
+      suggestion: "Escribe el `span` de cada columna (p. ej. span={6}); KapiCol sin span ocupa toda la fila."
+    });
+  else if (result.blockers.length === 0) {
+    const ordered = BREAKPOINTS.filter((bp) => span.some(([b]) => b === bp)).map((bp) => [
+      bp,
+      span.find(([b]) => b === bp)[1]
+    ]);
+    const text =
+      ordered.length === 1 && ordered[0][0] === "xs"
+        ? `span={${ordered[0][1]}}`
+        : `span={{ ${ordered.map(([b, n]) => `${b}: ${n}`).join(", ")} }}`;
+    result.actions.set(bpAttrs[0], { replace: text });
+  }
+  return { name: "KapiCol", add: "", ...result };
+};
+
+/** Registro: fuente → ruta del componente → { traductor, nombre en Kapi, familia }. */
+const REGISTRY = {
+  [MANTINE]: {
+    Text: { translate: textFamily("Text", "KapiText") },
+    Title: { translate: textFamily("Title", "KapiTitle") },
+    Anchor: { translate: textFamily("Anchor", "KapiAnchor") },
+    Box: { translate: boxTranslator },
+    Table: { translate: tableRootTranslator, family: "mantine-table", role: "root" },
+    "Table.Thead": { translate: sectionTranslator("KapiSheetHead"), family: "mantine-table", role: "member" },
+    "Table.Tbody": { translate: sectionTranslator("KapiSheetBody"), family: "mantine-table", role: "member" },
+    "Table.Tfoot": { translate: sectionTranslator("KapiSheetFoot"), family: "mantine-table", role: "member" },
+    "Table.Tr": { translate: sectionTranslator("KapiSheetRow"), family: "mantine-table", role: "member" },
+    "Table.Th": {
+      translate: cellTranslator("KapiSheetHeaderCell", { scope: true }),
+      family: "mantine-table",
+      role: "member"
+    },
+    "Table.Td": {
+      translate: cellTranslator("KapiSheetCell", { scope: false }),
+      family: "mantine-table",
+      role: "member"
+    },
+    "Table.Caption": { translate: tableCaption, family: "mantine-table", role: "member" }
+  },
+  [REACTSTRAP]: {
+    Row: { translate: rowTranslator, family: "reactstrap-grid", role: "root" },
+    Col: { translate: colTranslator, family: "reactstrap-grid", role: "member" }
+  }
+};
+
+/* ───────────────────────── análisis del archivo ───────────────────────── */
+
+const collectImports = (sf) => {
+  const map = new Map();
+  for (const st of sf.statements) {
+    if (!ts.isImportDeclaration(st) || !ts.isStringLiteral(st.moduleSpecifier)) continue;
+    const clause = st.importClause;
+    if (!clause || clause.isTypeOnly) continue;
+    const source = st.moduleSpecifier.text;
+    if (clause.name) map.set(clause.name.text, { source, imported: "default", kind: "default", decl: st });
+    const nb = clause.namedBindings;
+    if (nb && ts.isNamedImports(nb))
+      for (const el of nb.elements) {
+        if (el.isTypeOnly) continue;
+        map.set(el.name.text, {
+          source,
+          imported: (el.propertyName ?? el.name).text,
+          kind: "named",
+          decl: st,
+          spec: el
+        });
+      }
+    else if (nb && ts.isNamespaceImport(nb))
+      map.set(nb.name.text, { source, imported: "*", kind: "namespace", decl: st });
+  }
+  return map;
+};
+
+/** Nombres declarados fuera de los imports: si uno coincide con un import de Mantine, no se sabe a cuál se refiere. */
+const collectDeclared = (sf) => {
+  const names = new Set();
+  const addBinding = (n) => {
+    if (!n) return;
+    if (ts.isIdentifier(n)) names.add(n.text);
+    else if (ts.isObjectBindingPattern(n) || ts.isArrayBindingPattern(n))
+      for (const el of n.elements) if (ts.isBindingElement(el)) addBinding(el.name);
+  };
+  const visit = (node) => {
+    if (ts.isVariableDeclaration(node) || ts.isParameter(node) || ts.isBindingElement(node))
+      addBinding(node.name);
+    else if ((ts.isFunctionDeclaration(node) || ts.isClassDeclaration(node)) && node.name)
+      names.add(node.name.text);
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return names;
+};
+
+const resolveTag = (tagName, imports) => {
+  const fromSource = (imp) =>
+    imp && (imp.source === MANTINE || imp.source === REACTSTRAP) && imp.kind === "named";
+  if (ts.isIdentifier(tagName)) {
+    const imp = imports.get(tagName.text);
+    return fromSource(imp)
+      ? { source: imp.source, path: imp.imported, local: tagName.text, ident: tagName }
+      : undefined;
+  }
+  if (
+    ts.isPropertyAccessExpression(tagName) &&
+    ts.isIdentifier(tagName.expression) &&
+    ts.isIdentifier(tagName.name)
+  ) {
+    const imp = imports.get(tagName.expression.text);
+    return fromSource(imp)
+      ? {
+          source: imp.source,
+          path: `${imp.imported}.${tagName.name.text}`,
+          local: tagName.expression.text,
+          ident: tagName.expression
+        }
+      : undefined;
+  }
+  return undefined;
+};
+
+/**
+ * Reescribe una lista de imports con nombre conservando su forma: si estaba en varias líneas, sigue en
+ * varias (misma sangría y coma final); si estaba en una, queda en una.
+ */
+const formatNamed = (sf, nb, texts) => {
+  const original = nb.getText(sf);
+  if (!original.includes("\n") || nb.elements.length === 0) return `{ ${texts.join(", ")} }`;
+  const text = sf.getFullText();
+  const indentAt = (pos) => /^[ \t]*/.exec(text.slice(text.lastIndexOf("\n", pos - 1) + 1))[0];
+  const inner = indentAt(nb.elements[0].getStart(sf));
+  const outer = indentAt(nb.end - 1);
+  const trailing = nb.elements.hasTrailingComma ? "," : "";
+  return `{\n${texts.map((t) => `${inner}${t}`).join(",\n")}${trailing}\n${outer}}`;
+};
+
+const lineOf = (sf, pos) => {
+  const { line, character } = sf.getLineAndCharacterOfPosition(pos);
+  return { line: line + 1, column: character + 1 };
+};
+
+const applyEdits = (text, edits) => {
+  const sorted = [...edits].sort((a, b) => b.start - a.start || b.end - a.end);
+  let out = text;
+  let floor = Infinity;
+  for (const e of sorted) {
+    if (e.end > floor) throw new Error("ediciones solapadas");
+    out = out.slice(0, e.start) + e.text + out.slice(e.end);
+    floor = e.start;
+  }
+  return out;
+};
+
+const parse = (text, filename) =>
+  ts.createSourceFile(
+    filename,
+    text,
+    ts.ScriptTarget.Latest,
+    true,
+    extname(filename) === ".tsx" ? ts.ScriptKind.TSX : ts.ScriptKind.JSX
+  );
+
+const parseErrors = (sf) => sf.parseDiagnostics ?? [];
+
+/**
+ * Migra un archivo. Devuelve `{ text, changed, converted, report, remaining }`:
+ * `report` lista, con línea y columna, lo que NO se tradujo (`untranslated`), lo que no cubre este
+ * codemod (`unsupported`), avisos de lo que sí se tradujo pero conviene mirar (`note`) y errores (`error`).
+ */
+export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
+  const unchanged = (report = [], extra = {}) => ({
+    text: source,
+    changed: false,
+    converted: 0,
+    report,
+    remaining: [],
+    ...extra
+  });
+  if (!source.includes(MANTINE) && !source.includes(REACTSTRAP)) return unchanged();
+  const sf = parse(source, filename);
+  const errors = parseErrors(sf);
+  if (errors.length > 0) {
+    const pos = lineOf(sf, errors[0].start ?? 0);
+    return unchanged([
+      {
+        level: "error",
+        ...pos,
+        message: `el archivo no se pudo parsear: ${ts.flattenDiagnosticMessageText(errors[0].messageText, "\n")}`,
+        suggestion: "Corrige el archivo y vuelve a correr el codemod; no se tocó."
+      }
+    ]);
+  }
+  const imports = collectImports(sf);
+  const declared = collectDeclared(sf);
+  const eol = source.includes("\r\n") ? "\r\n" : "\n";
+
+  /* 1. Elementos de Mantine / reactstrap. */
+  const infos = new Map();
+  const ordered = [];
+  const visit = (node) => {
+    if (ts.isJsxElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const opening = ts.isJsxElement(node) ? node.openingElement : node;
+      const tag = resolveTag(opening.tagName, imports);
+      if (tag) {
+        const reg = REGISTRY[tag.source]?.[tag.path];
+        const info = {
+          node,
+          opening,
+          closing: ts.isJsxElement(node) ? node.closingElement : undefined,
+          tag,
+          reg,
+          blockers: [],
+          notes: []
+        };
+        infos.set(node, info);
+        ordered.push(info);
+      }
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+
+  /* 2. Plan por elemento. */
+  const report = [];
+  const summaries = [];
+  for (const info of ordered) {
+    const at = lineOf(sf, info.opening.getStart(sf));
+    const label = info.tag.path;
+    if (!info.reg) {
+      info.unsupported = true;
+      report.push({
+        level: "unsupported",
+        ...at,
+        component: label,
+        message: `<${label}> de ${info.tag.source} no está cubierto por este codemod`,
+        suggestion: SUGGEST[label] ?? "Sin equivalente mapeado: migra a mano."
+      });
+      continue;
+    }
+    if (declared.has(info.tag.local)) {
+      info.blockers.push({
+        node: info.opening,
+        prop: undefined,
+        message: `el nombre \`${info.tag.local}\` está declarado de nuevo en el archivo (oculta al import de Mantine): no se sabe a cuál se refiere`,
+        suggestion: "Renombra la variable local y vuelve a correr el codemod."
+      });
+      info.plan = { actions: new Map(), blockers: [] };
+      continue;
+    }
+    const ctx = makeCtx(sf, imports, info.opening, label);
+    info.plan = info.reg.translate(ctx);
+    info.blockers.push(...info.plan.blockers);
+    info.notes.push(...(info.plan.notes ?? []));
+  }
+
+  /* 3. Familias: la raíz y sus miembros se migran enteros o no se migran. */
+  const rootOf = (info) => {
+    for (let p = info.node.parent; p; p = p.parent) {
+      const other = infos.get(p);
+      if (other && other.reg?.family === info.reg.family && other.reg.role === "root") return other;
+    }
+    return undefined;
+  };
+  const groupMembers = new Map();
+  for (const info of ordered) {
+    if (!info.reg || !info.reg.family || info.reg.role !== "member") continue;
+    const root = rootOf(info);
+    info.root = root;
+    if (!root) {
+      info.blockers.push({
+        node: info.opening,
+        prop: undefined,
+        message: `<${info.tag.path}> sin su ${info.reg.family === "mantine-table" ? "<Table>" : "<Row>"} a la vista en este archivo: no se puede migrar sólo una parte`,
+        suggestion: "Migra el componente que contiene la raíz junto con éste, o hazlo a mano."
+      });
+      continue;
+    }
+    if (!groupMembers.has(root)) groupMembers.set(root, []);
+    groupMembers.get(root).push(info);
+  }
+  for (const info of ordered) {
+    if (!info.reg) continue;
+    if (info.reg.family && info.reg.role === "root") {
+      const members = groupMembers.get(info) ?? [];
+      const bad = info.blockers.length > 0 || members.some((m) => m.blockers.length > 0);
+      info.accepted = !bad;
+      for (const m of members) m.accepted = !bad;
+      if (bad) {
+        const untouched = [info, ...members].filter((i) => i.blockers.length === 0).length;
+        const at = lineOf(sf, info.opening.getStart(sf));
+        summaries.push({
+          level: "untranslated",
+          group: true,
+          ...at,
+          component: info.tag.path,
+          message: `Se dejaron sin tocar ${untouched} elementos de la familia (<${info.tag.path}> y los de adentro): se migra entera o no se migra.`,
+          suggestion: "Resuelve los avisos de arriba y vuelve a correr el codemod."
+        });
+      }
+    } else if (!info.reg.family) info.accepted = info.blockers.length === 0;
+  }
+  for (const info of ordered)
+    if (info.reg?.family && info.reg.role === "member" && info.accepted === undefined) info.accepted = false;
+
+  /* 4. Reporte de bloqueos y avisos. */
+  for (const info of ordered) {
+    for (const b of info.blockers) {
+      const at = lineOf(sf, (b.node ?? info.opening).getStart(sf));
+      report.push({
+        level: "untranslated",
+        ...at,
+        component: info.tag.path,
+        prop: b.prop,
+        message: b.message,
+        suggestion: b.suggestion
+      });
+    }
+  }
+  let noteOnce = false;
+  for (const info of ordered) {
+    if (!info.accepted) continue;
+    for (const n of info.notes) {
+      if (info.plan.noteOncePerFile) {
+        if (noteOnce) continue;
+        noteOnce = true;
+      }
+      report.push({
+        level: "note",
+        ...lineOf(sf, info.opening.getStart(sf)),
+        component: info.tag.path,
+        message: n
+      });
+    }
+  }
+
+  /* 5. Ediciones de las etiquetas aceptadas. */
+  const accepted = ordered.filter((i) => i.accepted);
+  const edits = [];
+  const replacedIdents = new Set();
+  const needed = new Set();
+  for (const info of accepted) {
+    const { plan, opening, closing } = info;
+    needed.add(plan.name);
+    replacedIdents.add(info.tag.ident);
+    const nameNode = opening.tagName;
+    edits.push({
+      start: nameNode.getStart(sf),
+      end: nameNode.end,
+      text: `${plan.name}${plan.add ? ` ${plan.add}` : ""}`
+    });
+    if (closing) {
+      replacedIdents.add(resolveTag(closing.tagName, imports)?.ident);
+      edits.push({ start: closing.tagName.getStart(sf), end: closing.tagName.end, text: plan.name });
+    }
+    const props = opening.attributes.properties;
+    let prevEnd = opening.typeArguments ? opening.typeArguments.end + 1 : nameNode.end;
+    for (const attr of props) {
+      const action = plan.actions.get(attr);
+      if (action?.replace !== undefined)
+        edits.push({ start: attr.getStart(sf), end: attr.end, text: action.replace });
+      else if (action?.remove) edits.push({ start: prevEnd, end: attr.end, text: "" });
+      prevEnd = attr.end;
+    }
+  }
+
+  /* 6. Imports. */
+  const lineStart = (pos) => {
+    let i = pos;
+    while (i > 0 && (source[i - 1] === " " || source[i - 1] === "\t")) i -= 1;
+    return i === 0 || source[i - 1] === "\n" ? i : pos;
+  };
+  const lineEnd = (pos) => (source.startsWith("\r\n", pos) ? pos + 2 : source[pos] === "\n" ? pos + 1 : pos);
+  const stillUsed = (local) => {
+    let used = false;
+    const walk = (node) => {
+      if (used || ts.isImportDeclaration(node)) return;
+      if (ts.isIdentifier(node) && node.text === local && !replacedIdents.has(node)) used = true;
+      ts.forEachChild(node, walk);
+    };
+    walk(sf);
+    return used;
+  };
+  const touchedLocals = new Set(accepted.map((i) => i.tag.local));
+  const decls = new Map();
+  for (const [local, imp] of imports) {
+    if ((imp.source !== MANTINE && imp.source !== REACTSTRAP) || imp.kind !== "named") continue;
+    if (!decls.has(imp.decl)) decls.set(imp.decl, []);
+    decls.get(imp.decl).push({ local, spec: imp.spec, imported: imp.imported });
+  }
+  const remaining = [];
+  const removedDecls = new Set();
+  for (const [decl, specs] of decls) {
+    const removed = new Set(
+      specs.filter((s) => touchedLocals.has(s.local) && !stillUsed(s.local)).map((s) => s.spec)
+    );
+    const kept = specs.filter((s) => !removed.has(s.spec));
+    remaining.push(...kept.map((s) => s.imported));
+    if (removed.size === 0) continue;
+    const clause = decl.importClause;
+    const nb = clause.namedBindings;
+    const total = nb.elements.length;
+    const keptTexts = nb.elements.filter((el) => !removed.has(el)).map((el) => el.getText(sf));
+    if (keptTexts.length === 0 && total === removed.size) {
+      if (clause.name) edits.push({ start: clause.name.end, end: nb.end, text: "" });
+      else {
+        removedDecls.add(decl);
+        edits.push({ start: lineStart(decl.getStart(sf)), end: lineEnd(decl.end), text: "" });
+      }
+    } else edits.push({ start: nb.getStart(sf), end: nb.end, text: formatNamed(sf, nb, keptTexts) });
+  }
+  if (needed.size > 0) {
+    const kapiDecl = sf.statements.find(
+      (s) =>
+        ts.isImportDeclaration(s) &&
+        ts.isStringLiteral(s.moduleSpecifier) &&
+        s.moduleSpecifier.text === KAPI &&
+        s.importClause &&
+        !s.importClause.isTypeOnly &&
+        s.importClause.namedBindings &&
+        ts.isNamedImports(s.importClause.namedBindings)
+    );
+    if (kapiDecl) {
+      const nb = kapiDecl.importClause.namedBindings;
+      const names = new Set(nb.elements.map((el) => el.getText(sf)));
+      const missing = [...needed].filter((n) => !names.has(n));
+      if (missing.length > 0)
+        edits.push({
+          start: nb.getStart(sf),
+          end: nb.end,
+          text: formatNamed(
+            sf,
+            nb,
+            [...names, ...missing].sort((a, b) => a.localeCompare(b))
+          )
+        });
+    } else {
+      const importsList = sf.statements.filter(ts.isImportDeclaration);
+      const first = importsList[0];
+      const last = importsList.at(-1);
+      const quote = first.moduleSpecifier.getText(sf)[0];
+      const semi = first.getText(sf).endsWith(";") ? ";" : "";
+      const line = `import { ${[...needed].sort((a, b) => a.localeCompare(b)).join(", ")} } from ${quote}${KAPI}${quote}${semi}`;
+      const at = lineEnd(last.end);
+      edits.push(
+        at === last.end
+          ? { start: at, end: at, text: `${eol}${line}` }
+          : { start: at, end: at, text: `${line}${eol}` }
+      );
+    }
+  }
+
+  let text;
+  try {
+    text = applyEdits(source, edits);
+  } catch (error) {
+    return unchanged([
+      ...report,
+      {
+        level: "error",
+        line: 1,
+        column: 1,
+        message: `no se pudo aplicar el cambio (${error.message}); el archivo no se tocó`
+      }
+    ]);
+  }
+  if (text !== source && parseErrors(parse(text, filename)).length > 0)
+    return unchanged([
+      ...report,
+      {
+        level: "error",
+        line: 1,
+        column: 1,
+        message: "el resultado no parseaba; el archivo no se tocó",
+        suggestion: "Es un defecto del codemod: guarda el archivo y repórtalo."
+      }
+    ]);
+
+  const rank = { error: 0, untranslated: 1, unsupported: 2, note: 3 };
+  report.sort((a, b) => a.line - b.line || a.column - b.column || rank[a.level] - rank[b.level]);
+  return {
+    text,
+    changed: text !== source,
+    converted: accepted.length,
+    report: [...report, ...summaries],
+    remaining
+  };
+};
+
+/* ───────────────────────── diff unificado ───────────────────────── */
+
+/** Diff unificado (3 líneas de contexto) entre dos textos, sin dependencias. Vacío si son iguales. */
+export const unifiedDiff = (before, after, label = "file") => {
+  if (before === after) return "";
+  const a = before.split("\n");
+  const b = after.split("\n");
+  // El `\n` final no es una línea más.
+  if (a.at(-1) === "" && b.at(-1) === "") {
+    a.pop();
+    b.pop();
+  }
+  let p = 0;
+  while (p < a.length && p < b.length && a[p] === b[p]) p += 1;
+  let s = 0;
+  while (s < a.length - p && s < b.length - p && a[a.length - 1 - s] === b[b.length - 1 - s]) s += 1;
+  const A = a.slice(p, a.length - s);
+  const B = b.slice(p, b.length - s);
+  if (A.length * B.length > 16_000_000)
+    return `--- a/${label}\n+++ b/${label}\n(diff demasiado grande para mostrarlo)\n`;
+  const w = B.length + 1;
+  const dp = new Uint32Array((A.length + 1) * w);
+  for (let i = A.length - 1; i >= 0; i -= 1)
+    for (let j = B.length - 1; j >= 0; j -= 1)
+      dp[i * w + j] =
+        A[i] === B[j] ? dp[(i + 1) * w + j + 1] + 1 : Math.max(dp[(i + 1) * w + j], dp[i * w + j + 1]);
+  const ops = a.slice(0, p).map((t) => [" ", t]);
+  let i = 0;
+  let j = 0;
+  while (i < A.length || j < B.length) {
+    if (i < A.length && j < B.length && A[i] === B[j]) {
+      ops.push([" ", A[i]]);
+      i += 1;
+      j += 1;
+    } else if (i < A.length && (j === B.length || dp[(i + 1) * w + j] >= dp[i * w + j + 1])) {
+      ops.push(["-", A[i]]);
+      i += 1;
+    } else {
+      ops.push(["+", B[j]]);
+      j += 1;
+    }
+  }
+  for (const t of a.slice(a.length - s)) ops.push([" ", t]);
+  const CONTEXT = 3;
+  const changed = ops.flatMap(([k], idx) => (k === " " ? [] : [idx]));
+  const hunks = [];
+  for (const idx of changed) {
+    const last = hunks.at(-1);
+    if (last && idx - last.end <= CONTEXT * 2) last.end = idx;
+    else hunks.push({ start: idx, end: idx });
+  }
+  const out = [`--- a/${label}`, `+++ b/${label}`];
+  for (const h of hunks) {
+    const from = Math.max(0, h.start - CONTEXT);
+    const to = Math.min(ops.length - 1, h.end + CONTEXT);
+    const slice = ops.slice(from, to + 1);
+    const oldStart = ops.slice(0, from).filter(([k]) => k !== "+").length + 1;
+    const newStart = ops.slice(0, from).filter(([k]) => k !== "-").length + 1;
+    out.push(
+      `@@ -${oldStart},${slice.filter(([k]) => k !== "+").length} +${newStart},${slice.filter(([k]) => k !== "-").length} @@`
+    );
+    for (const [k, t] of slice) out.push(`${k}${t}`);
+  }
+  return `${out.join("\n")}\n`;
+};
+
+/* ───────────────────────── archivos ───────────────────────── */
+
+/**
+ * Archivos fuente bajo una ruta. Nunca sale de ella: no sigue enlaces simbólicos, y sólo acepta como
+ * archivo lo que `isFile()` confirma (un directorio llamado `x.jsx` existe, y leerlo tira EISDIR; es el
+ * mismo filo que documenta `renameBrand.test.mjs`). Saltea `node_modules`, `dist`, `build` y ocultos.
+ */
+export const listSourceFiles = (root) => {
+  const found = [];
+  const stat = statSync(root);
+  if (stat.isFile()) return SOURCE_EXTENSIONS.has(extname(root)) ? [root] : [];
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        if (!SKIP_DIRS.has(entry.name) && !entry.name.startsWith(".")) walk(join(dir, entry.name));
+      } else if (
+        entry.isFile() &&
+        SOURCE_EXTENSIONS.has(extname(entry.name)) &&
+        !entry.name.endsWith(".d.ts")
+      ) {
+        found.push(join(dir, entry.name));
+      }
+    }
+  };
+  walk(root);
+  return found;
+};

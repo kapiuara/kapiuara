@@ -26,6 +26,7 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Roboto.
 | `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                              |
 | `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                       |
 | `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                              |
+| `pnpm migrate-mantine <ruta>`   | (desde la raíz) Codemod Mantine/Bootstrap → Kapi; ver «Migrar un front»                |
 
 ### Regresión visual
 
@@ -861,6 +862,67 @@ dos filas o una tabla que viene de Markdown. `colSpan` y `rowSpan` son los nativ
 Accesibilidad: `caption` es el nombre de la tabla y sólo lo leen los lectores de pantalla. Un `<th>` toma su
 `scope` de dónde está (`col` en `KapiSheetHead`, `row` en el cuerpo y el pie). Si la tabla es de
 **maquetación** y no de datos, `layout` le saca el `role` de tabla.
+
+## Migrar un front de Mantine o Bootstrap (`pnpm migrate-mantine`)
+
+Migrar a mano es el costo que cuenta, así que hay un codemod. Se corre desde la raíz del monorepo sobre **cualquier**
+carpeta (no necesita git ni esta estructura, y sólo escribe dentro de la ruta que le des):
+
+```bash
+pnpm migrate-mantine ../mi-front/src --dry-run --diff   # qué cambiaría, sin escribir
+pnpm migrate-mantine ../mi-front/src                    # escribe
+```
+
+`--dry-run` no escribe, `--diff` muestra el diff de cada archivo y `--verbose` lista cada uso sin cubrir. Después, correr el
+formateador del front y su suite: el codemod edita rangos del texto original (comentarios y formato quedan), pero una
+lista de imports que estaba en una línea sigue en una línea.
+
+Usa el parser de `typescript` que el paquete ya trae como devDependency (cero dependencias nuevas). Un `Text` local, el `Box`
+de MUI, `Typography.Text`, un string o un comentario no se tocan: sólo se miran los identificadores que vienen de
+`@mantine/core` o `reactstrap` (con alias).
+
+**Lo que traduce**
+
+| Origen                                                                 | Destino                                                                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `Text`: `size`/`fz`, `fw`, `c="dimmed"`, `ta`, `lineClamp`, `truncate` | `KapiText`: `size`, `weight`, `muted`, `align`, `truncate={n}`; `span` y `component="span"` → `as` |
+| `Title`: `order`, y los mismos                                         | `KapiTitle level` (sin `order` escribe `level={1}`: Mantine usa h1, Kapi h2 por defecto)           |
+| `Anchor`: `size`, `fw`, `underline`, `href`, `target`                  | `KapiAnchor`                                                                                       |
+| `component={Link} to="/x"` (react-router, `NavLink`, `next/link`)      | `render={<Link to="/x" />}`; las props de ruteo viajan al elemento                                 |
+| `Box`: `p`, `px`, `py`, `component`                                    | `KapiBox`: `pad`, `padX`, `padY`, `as`                                                             |
+| `Table`, `Table.Thead/Tbody/Tfoot/Tr/Th/Td`                            | `KapiSheet`, `KapiSheetHead/Body/Foot/Row/HeaderCell/Cell`; `colSpan`/`rowSpan` quedan nativos     |
+| reactstrap `Row` y `Col` (`xs`…`xxl` numéricos)                        | `<KapiGrid columns={12} viewport>` y `<KapiCol span={{ md: 6 }}>`, con el número y no el string    |
+
+**No traduce a ciegas: la escala no es la de Mantine.** `size="sm"` de Mantine mide 14px y es `md` en Kapi (el `sm` de Kapi
+mide 12,5px). Sólo se traduce lo que tiene token **exacto**; `lg` (18px) y `xl` (20px) no lo tienen y se reportan con el
+vecino más cercano. `size="md"` (16px, el default de `Text`) se expresa como heredar. El espaciado con nombre se resuelve a
+px (`p="md"` → `pad={16}`, `xl` → `pad={32}`): la escala `--kapi-space-N` no tiene token para 32px, pero el número es exacto.
+Las dos tablas (espaciado y escala de letra) están atadas por test a `gapSource.test.ts` y a `tokens.css`, así que no hay una
+segunda verdad que se desactualice. **Asume el tema por defecto de Mantine**: si el front sobrescribe `fontSizes` o
+`spacing`, los valores salen mal y el codemod no puede saberlo.
+
+**Reglas de atomicidad.** Un elemento se traduce entero o no se toca (una prop sin traducir pasaría al DOM como atributo
+desconocido, en silencio). Y una familia también: un `Table` con sus `Table.*`, y un `Row` con sus `Col`, se migran juntos o
+no se migran, porque un `KapiSheetRow` suelto dentro de un `<Table>` de Mantine no tiene estilo. Un `Col` sin su `Row` a la
+vista en el mismo archivo se reporta.
+
+**Lo que reporta y no toca** (archivo, línea, columna y qué hacer):
+
+- Márgenes (`m`, `mt`, `mb`…): no existen; el espacio entre hermanos es el `gap` del contenedor.
+- Props de estilo de Mantine (`w`, `h`, `bg`, `hiddenFrom`, `visibleFrom`, `lh`, `tt`…), `classNames`/`styles`, `variant`, un
+  `c` que no sea `dimmed`, `{...spread}`, valores dinámicos (`size={x}`), cualquier cosa que nombre `--mantine-*`.
+- `Table` con `verticalSpacing`, `withTableBorder`, `withColumnBorders`, `stickyHeader`, `striped="odd"`; `Table.Caption`.
+- `Col` sin tamaños (columnas iguales), `md` sin valor, `"auto"`, `{ size, offset }`, valores fuera de 1–12.
+- `component` que no es un string conocido ni el `Link` de un router conocido; un nombre redeclarado en un scope interno.
+- **Todo componente que el codemod no cubre** (`Group`, `Stack`, `Button`, `TextInput`, `Card`, `Modal`, `Select`…): se cuentan
+  por componente al final, con el reemplazo de Kapi cuando existe. `Stack`/`Group`/`Center` quedan fuera a propósito: sus
+  defaults (gap 16px en Mantine contra 12px; alineación al centro en `Group`) cambian el layout si se traducen sin mirar.
+
+**Avisos de lo que sí traduce.** El gutter de Bootstrap (24px horizontal, 0 vertical) no es el `gap` por defecto de
+`KapiGrid` (12px); el `className`/`style` de un `Table` cae ahora en el contenedor con scroll y no en el `<table>`; Mantine
+pinta la cebra en las filas impares y `KapiSheet` en las pares; sin `size`, `Text` de Mantine pone 16px y `KapiText` hereda.
+Son diferencias visuales, no de significado. Un archivo que no parsea se deja como estaba, con un error; la salida siempre se
+vuelve a parsear antes de escribirse.
 
 ## Rendimiento: cómo usarla liviana
 
