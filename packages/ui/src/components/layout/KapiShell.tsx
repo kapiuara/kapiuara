@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
-import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
+import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
 import { joinClasses } from "../rootProps";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
@@ -43,8 +43,10 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
    * el acento y lo que la persona personalizó se aplican encima, color por color. Se deriva sobre
    * el tema claro u oscuro que se ve.
+   * Plano (`{ primary, bg… }`) vale para los dos esquemas; `{ light, dark }` afina cada uno por
+   * separado (un esquema que falta no hereda del otro).
    */
-  brandTheme?: KapiThemeColors | undefined;
+  brandTheme?: KapiBrandTheme | undefined;
 };
 
 /**

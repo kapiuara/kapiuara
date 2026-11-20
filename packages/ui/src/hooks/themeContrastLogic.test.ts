@@ -2,6 +2,7 @@ import { tokens, tokensDark } from "@kapiuara/tokens";
 import { describe, expect, it } from "vitest";
 import { checkThemeContrast } from "./themeContrastLogic";
 import { deriveTheme } from "./themeDeriveLogic";
+import { themeRootStyle } from "./useKapiTheme";
 
 const light: Record<string, string> = { ...tokens };
 const dark: Record<string, string> = { ...tokens, ...tokensDark };
@@ -84,5 +85,17 @@ describe("checkThemeContrast", () => {
         "--kapi-card": "var(--x)"
       })
     ).toEqual([]);
+  });
+
+  it("una marca por esquema, resuelta por cada esquema, no deja pares por debajo de 4.5:1", () => {
+    const brand = {
+      light: { primary: "#0f766e", bg: "#f3f8f7", card: "#ffffff", ink: "#10211f" },
+      dark: { primary: "#5eead4", bg: "#0b1f1c", card: "#12302b", ink: "#e6f4f1" }
+    };
+    for (const theme of ["light", "dark"] as const) {
+      const base = theme === "dark" ? dark : light;
+      const style = themeRootStyle({ font: "roboto", accent: "", theme }, brand) as Record<string, string>;
+      expect(checkThemeContrast({ ...base, ...style }), theme).toEqual([]);
+    }
   });
 });

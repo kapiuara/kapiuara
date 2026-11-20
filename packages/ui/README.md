@@ -2096,8 +2096,15 @@ setAccent("#0f766e");
   texto oscuro. Si lo defines a mano en CSS, el valor es tuyo.
 - Los derivados se resuelven en `.kapi`: redefinir `--kapi-primary` en un elemento interno no los
   recolorea. El acento va en la raíz.
-- Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--kapi-primary` en
-  `.kapi[data-theme="dark"]`.
+- Un mismo acento sirve para los dos temas. Para afinar el oscuro hay **dos caminos, y cuál sirve depende de
+  cómo fijaste el color**:
+  - **Con CSS** (`.kapi[data-theme="dark"] { --kapi-primary: … }`) sólo funciona si la app **no** usa
+    `brandTheme`, `setAccent` ni `setCustomTheme`. Esas tres vías escriben `--kapi-primary` como _inline
+    style_ de la raíz `.kapi` (ahí lo emite `themeRootStyle`), y una custom property inline le gana a
+    cualquier selector, sin importar la especificidad: esa regla se ignora **en silencio**, sin error ni
+    aviso.
+  - **Con `brandTheme` por esquema** (`brandTheme={{ light: {…}, dark: {…} }}`, abajo) sí funciona, y es el
+    camino para una app que ya usa `brandTheme`.
 
 ### Tema de marca y tema propio
 
@@ -2107,6 +2114,26 @@ setAccent("#0f766e");
 const { setCustomTheme } = useKapiThemeState(); // lo que elige la persona; se guarda en kapi:customTheme
 setCustomTheme({ primary: "#b45309" }); // gana sobre la marca, color por color
 ```
+
+`brandTheme` acepta dos formas. **Plana** (`{ primary, bg… }`): vale para los dos esquemas, igual que siempre;
+ojo, eso incluye `bg`, `card` e `ink`, que pensados para el claro quedan también en el oscuro. **Por esquema**
+(`{ light, dark }`): cada mitad se aplica sólo mientras se ve su esquema, y un esquema que falta queda sin marca
+(muestra el tema base): **no hereda de la otra mitad**. Un valor con clave `light` o `dark` es siempre la forma por
+esquema; no se mezclan colores planos con esas claves.
+
+```tsx
+<KapiShell
+  brandTheme={{
+    light: { primary: "#0f766e", bg: "#f3f8f7" },
+    dark: { primary: "#5eead4", bg: "#0b1f1c", card: "#12302b" }
+  }}
+>
+  …
+</KapiShell>
+```
+
+La librería **no** aclara ni oscurece el color de marca por su cuenta al cambiar de esquema: lo que escribes en
+cada mitad es lo que sale. Para saber si un par queda legible, `checkThemeContrast` mide el tema ya resuelto.
 
 Precedencia, de menor a mayor: `brandTheme`, acento (`setAccent`), tema propio (`setCustomTheme`). Los colores
 pasan por `deriveTheme` sobre el tema claro u oscuro que se ve, y sólo se emiten las familias que alguien fijó.
