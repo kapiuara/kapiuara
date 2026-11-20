@@ -60,6 +60,7 @@ const EmptyDemo = view(() => import("./views/EmptyDemo"), "EmptyDemo");
 const OfflineDemo = view(() => import("./views/OfflineDemo"), "OfflineDemo");
 const DescriptionTagDemo = view(() => import("./views/DescriptionTagDemo"), "DescriptionTagDemo");
 const DividerDemo = view(() => import("./views/DividerDemo"), "DividerDemo");
+const ColumnGridDemo = view(() => import("./views/ColumnGridDemo"), "ColumnGridDemo");
 const MasonryDemo = view(() => import("./views/MasonryDemo"), "MasonryDemo");
 const ScrollAreaDemo = view(() => import("./views/ScrollAreaDemo"), "ScrollAreaDemo");
 const AccountMenuDemo = view(() => import("./views/AccountMenuDemo"), "AccountMenuDemo");
@@ -166,6 +167,7 @@ export const CATALOG: CatalogGroup[] = [
       { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
       { id: "card", label: "Card", render: () => <CardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
+      { id: "grilla-columnas", label: "Grilla de columnas", render: () => <ColumnGridDemo /> },
       { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
       { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },

@@ -367,9 +367,10 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
 - **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
+- **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
 - **`KapiContextSlot`** — (sin descripción)
 - **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical.
-- **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`) o fluidas por ancho mínimo (`min`).
+- **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
 - **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll.
