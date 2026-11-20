@@ -8,6 +8,13 @@
 .kapi .skin-css {
   --skin-accent: oklch(0.52 0.17 255);
 }
+/* Un acento elegido para el modo claro NO sirve en oscuro: este azul se usa como TEXTO (cabecera de
+   la tarjeta y `th` de la tabla), y sobre la tarjeta oscura da 3,02:1 contra los 4,5 que pide WCAG.
+   Una piel propia tiene que declarar su acento POR ESQUEMA, igual que `brandTheme` de la librería.
+   L 0.52 -> 0.72 sube el contraste a 6,6:1 y mantiene el tono. */
+.kapi[data-theme="dark"] .skin-css {
+  --skin-accent: oklch(0.72 0.17 255);
+}
 .kapi .skin-css [data-slot="card"] {
   border: 0;
   border-inline-start: 6px solid var(--skin-accent);
@@ -38,7 +45,14 @@
 
 /* ---------- 2. classNames: clases propias (como CSS modules o Tailwind) ---------- */
 .kapi .skin-cn {
-  --skin-accent: oklch(0.62 0.19 25);
+  /* L bajada de 0.62 a 0.55: con 0.62 el blanco del pill daba 3,97:1 y el gate de contraste lo
+     cacha. Un demo que enseña a personalizar no puede traer un ejemplo inaccesible. */
+  --skin-accent: oklch(0.55 0.19 25);
+  /* El texto que va ENCIMA del acento es parte de la piel, no del tema. El pill tenía
+     `color: var(--kapi-card)`, que en claro es blanco (5,3:1, bien) y en oscuro casi negro sobre el
+     mismo rojo (3,2:1, mal): el texto cambiaba con el tema y el fondo no. Un color propio vale en
+     los dos esquemas porque el fondo que tiene debajo también es propio. */
+  --skin-on-accent: #fff;
 }
 .kapi .skin-cn .skin-cn__card {
   border-radius: var(--kapi-radius-xl);
@@ -68,7 +82,7 @@
 }
 .kapi .skin-cn .skin-cn__tag {
   background: var(--skin-accent);
-  color: var(--kapi-card);
+  color: var(--skin-on-accent);
   border-radius: var(--kapi-radius-pill);
 }
 .kapi .skin-cn .skin-cn__tag .skin-cn__tag-label {
