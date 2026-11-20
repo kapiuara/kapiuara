@@ -89,8 +89,8 @@ export const TextPrimitivesDemo = () => (
         <KapiTitle level={2} size="sm">
           Un h2 que se ve chico
         </KapiTitle>
-        <KapiTitle level={4} size="3xl">
-          Un h4 que se ve grande
+        <KapiTitle level={3} size="3xl">
+          Un h3 que se ve grande
         </KapiTitle>
         <KapiTitle level={3} tone="primary">
           h3 con tono primario
