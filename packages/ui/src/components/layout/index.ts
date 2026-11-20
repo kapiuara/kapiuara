@@ -74,6 +74,10 @@ export {
 export type { KapiAccessCardTone, KapiAccessCardAffordance } from "./accessCardLogic";
 export { KapiStack } from "./KapiStack";
 export type { KapiStackProps } from "./KapiStack";
+export { KapiBox } from "./KapiBox";
+export type { KapiBoxElement, KapiBoxProps } from "./KapiBox";
+export { KapiCenter } from "./KapiCenter";
+export type { KapiCenterProps } from "./KapiCenter";
 export { KapiCluster } from "./KapiCluster";
 export type { KapiClusterProps } from "./KapiCluster";
 export { KapiGrid } from "./KapiGrid";

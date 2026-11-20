@@ -45,6 +45,7 @@ const PersonasCardDemo = view(() => import("./views/PersonasCardDemo"), "Persona
 const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationDemo");
 const StepsDemo = view(() => import("./views/StepsDemo"), "StepsDemo");
 const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
+const TextPrimitivesDemo = view(() => import("./views/TextPrimitivesDemo"), "TextPrimitivesDemo");
 const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
@@ -113,6 +114,7 @@ export const CATALOG: CatalogGroup[] = [
     icon: <Type {...ICON} />,
     sections: [
       { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
+      { id: "texto", label: "Texto y cajas", render: () => <TextPrimitivesDemo /> },
       { id: "playground", label: "Playground", render: () => <PlaygroundDemo /> },
       { id: "props", label: "Referencia de props", render: () => <PropsReferenceDemo /> }
     ]
