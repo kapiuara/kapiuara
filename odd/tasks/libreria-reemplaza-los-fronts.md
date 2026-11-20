@@ -357,11 +357,45 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       radios que ya existen. **Precondición medida:** quedan ~109 literales px de
       `height`/`min-height` en el CSS, así que el knob no reescala nada hasta tokenizarlos. Esa
       limpieza es parte de la tarea o la tarea no sirve. Ruta: **delegada**.
-- [ ] **T8 (S4) Override por partes.** No existe `classNames={{part}}` ni `slotProps` ni
-      `data-slot` en ningún lugar de `src`: hoy la única vía es seleccionar clases `.kapi-*`
-      internas, que no son contrato público. Convención `classNames` documentada para los compuestos
-      grandes (table, modal, select, tabs). Es la pieza central de "que no quede todo igual".
-      Ruta: **delegada**.
+- [x] **T8 (S4) Override por partes.** Commit `850fb41`, mergeado en `5f87a5f`. La pieza central de
+      "que no quede todo igual". **Tres caras por cada parte declarada:**
+      1. **`data-slot="<componente>-<parte>"` en el DOM**, que funciona desde una hoja de estilos sin
+         ninguna API de React: `.kapi .app-contable [data-slot="card-header"] { … }`. Esto solo ya
+         alcanza, y es lo que hace que un front pueda verse distinto sin tocar una línea de JSX.
+      2. **`classNames={{ parte: "x" }}`**, tipado: un nombre de parte mal escrito es **error de
+         compilación**. Suma a las clases propias del componente, nunca las reemplaza.
+      3. **La clase interna pasa a ser contrato** mientras esté en el catálogo, así que ya no se
+         puede renombrar en silencio. `KAPI_SLOTS` está fijado nombre por nombre: quitar o renombrar
+         una parte es un breaking change visible.
+      - Emite clases, **no estilos inline**, así que cualquier regla del consumidor puede pisarlo —
+        la restricción que se le puso, y la misma que T3 respetó.
+      - **Alternativas rechazadas, con motivo:** sólo `data-slot` (sin API tipada, sin
+        descubribilidad, y nada para el codemod del `classNames` de Mantine, D3); sólo `classNames`
+        (una app que estiliza desde una hoja no tiene destino estable); `slotProps` (dejaría pisar
+        props y encadenar handlers, reabriendo la superficie de `renderSlot` sin ganancia).
+      - **EL GATE DE CSS ATRAPÓ UNA DECISIÓN DE ARQUITECTURA EQUIVOCADA ANTES DE QUE ENTRARA.** El
+        primer intento tenía una tabla central de slots importada por `slot()`, y
+        `cssRules.test.ts` falló: con eso **el closure de cada componente arrastraba las clases de
+        todos los demás**. Ahora cada componente tiene su `<componente>Slots.ts` y `slotCatalog.ts`
+        sólo agrega. Ese gate ya existía y pagó solo.
+      - **El gate nuevo (`slotCoverage.test.ts`), verificado por el coordinador**: inyecté un
+        `kapi-card__ribbon` sin declarar en `KapiCard.tsx` y falló nombrando clase, archivo y las
+        **dos salidas legítimas** (declararla en `KAPI_SLOTS` y dibujarla con `slot()`, o ponerla en
+        `NOT_A_SLOT` con el motivo). El escritor además inyectó: una clase del catálogo escrita a
+        mano, una parte declarada que nadie dibuja, y un componente nuevo con partes sin declarar.
+        Las cuatro fallaron por nombre.
+      - **Encontró un problema preexistente sin que se lo pidieran:** `KapiOffcanvas` y
+        `KapiSplitModal` reusan las clases `kapi-modal__*`, y `KapiRailAccount` las del rail.
+        Quedaron en `SHARED_UNCONVERTED`, así que un renombre del catálogo no las rompe en silencio.
+      - Cubiertos: `KapiCard` (6 partes), `KapiModal` (8), `KapiTable` (6), `KapiSelect` (20),
+        `KapiShell` (3), `KapiRail` (9), `KapiPageHeader` (9). **Lo que falta son 90 bloques y es
+        T26**, con la lista explícita en el gate.
+      - **No observó RED primero** en `slots.test.tsx`, `slots.types.test.tsx` ni el test del demo:
+        convirtió los componentes antes de escribirlos, y lo dijo. Lo compensó con las cuatro
+        mutaciones de arriba. Sí observó RED en `slotsLogic.test.ts` y en el gate de cobertura.
+      - **Límite de especificidad, declarado:** el CSS de la librería vive bajo `.kapi`, así que una
+        clase pelada del consumidor **pierde**. El README dice prefijar con `.kapi` más la clase de
+        scope. No se bajó la especificidad de la librería.
 - [x] **T9 (S4) Familias de tono propias.** `toneFamilies` en KapiRoot/KapiShell; vale en Badge, Button, Alert, Text y Title (el resto sigue cerrado y lo rechaza el compilador). `KapiTone` tiene 6 valores; las apps usan paletas
       propias (`ucuBlue` 142 usos en contable, `ember` en notificaciones,
       `neutro`/`atencion`/`exito`/`vinculo`/`control`/`devuelto` en tramites). Hace falta declarar
@@ -428,6 +462,41 @@ usuario.
       operativas (todo lo portaleado tiene que caer dentro de una raíz `.kapi`; `kapiToast` y
       `kapiConfirm` son singletons de módulo, una sola `KapiToastContainer` y un solo
       `KapiDialogHost` por página). Depende de T4.
+- [ ] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.** Abierta por T8, que
+      dejó el mecanismo y el gate pero convirtió **7 componentes**: `KapiCard`, `KapiModal`,
+      `KapiTable`, `KapiSelect`, `KapiShell`, `KapiRail` y `KapiPageHeader`. Medido sobre
+      `PENDING_BLOCKS` de `slotCoverage.test.ts`: **90 bloques BEM pendientes** (`kapi-ac`,
+      `kapi-accesscard`, `kapi-accordion`, `kapi-acct`, `kapi-actcol`, `kapi-alert`, `kapi-tabs`,
+      `kapi-tabletools`, `kapi-dp`, `kapi-evcal`, los gráficos, la familia de chat…).
+      - Es **trabajo mecánico y visible**, no una promesa: la lista es explícita y el gate exige que
+        lo que está en ella siga siendo cierto, así que **sólo puede encoger** — una entrada vieja
+        también pone el gate en rojo. Se puede hacer por lotes y cada lote se ve en el diff.
+      - Tres cosas que NO son mecánicas y conviene atacar aparte: `KapiOffcanvas` y `KapiSplitModal`
+        reusan las clases `kapi-modal__*` y `KapiRailAccount` las del rail (están en
+        `SHARED_UNCONVERTED`, así que un renombre no las rompe en silencio, pero convertirlas exige
+        decidir si comparten slots o tienen los propios); `kapi-rail__more` quedó en
+        `DEFERRED_ELEMENTS` porque su wrapper es `KapiMenuButton`, que **no reenvía `data-*`**; y
+        `KapiDataTable` quedó sin convertir.
+      - **Hueco del propio gate, reportado por T8:** sólo ve clases con forma BEM
+        (`kapi*__elemento`). Un componente con partes de clase plana, como `kapi-table-shell`, queda
+        protegido **sólo** cuando alguien lo declara. Vale ampliar el gate antes del lote grande, o
+        por lo menos dejar la limitación escrita donde se vea.
+- [ ] **T27 (S4) Cablear las familias de tono en los 29 componentes que faltan.** Abierta por T9,
+      que dejó el mecanismo andando en **5 de 34** componentes que aceptan `tone` (medido): van
+      `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`.
+      - **El modo de fallo actual es el bueno:** los otros 29 (`KapiNavBadge`, `KapiStat`,
+        `KapiAvatar`…) siguen con `KapiTone` cerrado y **rechazan un nombre propio al compilar**, con
+        un test de tipos que lo fija para `KapiNavBadge`. O sea que nadie se come un tono que no se
+        pinta. Pero es un hueco real: un front que define `ucuBlue` no lo puede usar en un contador
+        de la navegación ni en una estadística, que es justo donde se quiere ver la marca.
+      - Cada componente cableado fija cuatro slots locales (`--kapi-tone*`) inline, así una sola
+        regla CSS por componente dibuja todas las familias y **ningún nombre de familia aparece en
+        una hoja de estilos**. El patrón ya está, así que esto también es por lotes.
+      - **Ojo al ensanchar tipos:** al cablear, el alias del tono del componente pasa a ser
+        `KapiToneName` (ya pasó con `KapiTextTone` y `KapiButtonTone`). Para quien pasa valores es
+        inofensivo, pero **rompe un `switch` exhaustivo** sobre ese tipo en el código del consumidor.
+        Es un ensanchamiento, no un renombre, así que la política de alias deprecado no lo cubre:
+        va al CHANGELOG nombrando el tipo.
 - [ ] **T24 Documentar la migración de `lucide-react`.** **Decidido** (respuesta del usuario
       relevada por `wiki-92` el 2026-11-20): **no se amplía el rango del peer**; cada front
       actualiza `lucide-react` cuando adopte la librería. Queda sólo documentar la migración:
