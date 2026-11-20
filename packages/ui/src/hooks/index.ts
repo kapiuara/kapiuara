@@ -209,6 +209,17 @@ export type {
 export { deriveTheme } from "./themeDeriveLogic";
 export type { KapiCustomTheme, KapiThemeColors, KapiThemeRadii } from "./themeDeriveLogic";
 export type { KapiBrandTheme, KapiBrandThemeSchemes } from "./themeColorsLogic";
+export { checkToneFamilyContrast, defineToneFamilies } from "./toneFamilyLogic";
+export type {
+  KapiToneColors,
+  KapiToneFamilies,
+  KapiToneFamily,
+  KapiToneFamilyContrastFailure,
+  KapiToneFamilyContrastOptions,
+  KapiToneFamilyProblem,
+  KapiToneFamilyProblemReason,
+  KapiToneSchemes
+} from "./toneFamilyLogic";
 export { checkThemeContrast } from "./themeContrastLogic";
 export type { KapiThemeContrastFailure, KapiThemeContrastOptions } from "./themeContrastLogic";
 

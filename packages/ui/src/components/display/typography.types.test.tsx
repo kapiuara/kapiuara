@@ -1,5 +1,5 @@
 import { describe, expectTypeOf, it } from "vitest";
-import type { KapiTone } from "../tone";
+import type { KapiToneName } from "../tone";
 import { KapiAnchor, type KapiAnchorProps } from "./KapiAnchor";
 import type { KapiBoxProps } from "../layout/KapiBox";
 import { KapiBox } from "../layout/KapiBox";
@@ -8,8 +8,8 @@ import { KapiTitle, type KapiTitleProps } from "./KapiTitle";
 import type { KapiTextSize } from "./textLogic";
 
 describe("tipos de la familia de texto", () => {
-  it("tone es un KapiTone y size sale de la escala de tokens", () => {
-    expectTypeOf<NonNullable<KapiTextProps["tone"]>>().toEqualTypeOf<KapiTone>();
+  it("tone es un KapiToneName (los seis tonos más las familias de la app) y size sale de la escala de tokens", () => {
+    expectTypeOf<NonNullable<KapiTextProps["tone"]>>().toEqualTypeOf<KapiToneName>();
     expectTypeOf<NonNullable<KapiTextProps["size"]>>().toEqualTypeOf<KapiTextSize>();
     expectTypeOf<NonNullable<KapiTitleProps["size"]>>().toEqualTypeOf<KapiTextSize>();
     expectTypeOf<NonNullable<KapiAnchorProps["size"]>>().toEqualTypeOf<KapiTextSize>();

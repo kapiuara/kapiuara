@@ -1,4 +1,5 @@
 import type { CSSProperties, HTMLAttributes, Ref } from "react";
+import { useToneLook } from "../../hooks/useToneFamilies";
 import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
 import { joinClasses } from "../rootProps";
 import {
@@ -68,15 +69,22 @@ export const KapiText = ({
   ...rest
 }: KapiTextProps) => {
   const lines = truncateLines(truncate);
+  // Una familia sin registrar vuelve como `undefined` (hereda el color) y avisa en desarrollo.
+  const family = useToneLook("KapiText", tone);
   const propias: SlotProps = {
     className: joinClasses(
-      ...textClasses({ size, tone, muted, weight, align, truncate }),
+      ...textClasses({ size, tone: family.tone, muted, weight, align, truncate }),
       as === "code" && "kapi-code",
       as === "kbd" && "kapi-kbd",
       className
     ),
-    style: (lines === undefined ? style : { ["--kapi-text-lines" as string]: lines, ...style }) as
-      CSSProperties | undefined,
+    style: (lines === undefined && !family.style
+      ? style
+      : {
+          ...(lines === undefined ? {} : { ["--kapi-text-lines" as string]: lines }),
+          ...family.style,
+          ...style
+        }) as CSSProperties | undefined,
     ...rest
   };
   const Tag = as;

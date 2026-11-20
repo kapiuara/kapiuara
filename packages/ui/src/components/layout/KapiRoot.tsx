@@ -18,6 +18,12 @@ import {
 } from "../../hooks/useKapiTheme";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
+import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
+import {
+  ToneFamilyNamesContext,
+  useToneFamilyProblemWarning,
+  useToneFamilyRegistry
+} from "../../hooks/useToneFamilies";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import "./KapiRoot.css";
@@ -35,6 +41,8 @@ export type KapiRootWiringOptions = {
   storageNamespace?: string | undefined;
   /** Tema de marca (base de los colores). */
   brandTheme?: KapiBrandTheme | undefined;
+  /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
+  toneFamilies?: KapiToneFamilies | undefined;
   /** `style` del consumidor; las variables del tema van encima. */
   style?: CSSProperties | undefined;
   /** `ref` del consumidor al `<div>` raíz. */
@@ -45,6 +53,8 @@ export type KapiRootWiringOptions = {
 export type KapiRootWiring = {
   /** Estado del tema de esta raíz (va al `KapiThemeContext`). */
   themeState: KapiThemeState;
+  /** Nombres de las familias de tono registradas (las de esta raíz y las heredadas). */
+  toneNames: ReadonlySet<string>;
   /** `dir` del `KapiLocaleProvider`; se escribe ANTES del passthrough, así un `dir` propio gana. */
   dir: KapiDir | undefined;
   /** Atributos propios de la raíz; van DESPUÉS del passthrough (no se pisan). */
@@ -69,6 +79,7 @@ export type KapiRootWiring = {
 export const useKapiRootWiring = ({
   storageNamespace,
   brandTheme,
+  toneFamilies,
   style,
   ref
 }: KapiRootWiringOptions): KapiRootWiring => {
@@ -76,7 +87,12 @@ export const useKapiRootWiring = ({
   // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
   const dir = useKapiDir();
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
-  const rootStyle = useMemo(() => themeRootStyle(themeState, brandTheme), [themeState, brandTheme]);
+  const rootStyle = useMemo(
+    () => themeRootStyle(themeState, brandTheme, toneFamilies),
+    [themeState, brandTheme, toneFamilies]
+  );
+  const { names: toneNames, problems } = useToneFamilyRegistry(toneFamilies);
+  useToneFamilyProblemWarning(problems);
   // En estado y no en un ref: los overlays tienen que volver a renderizar cuando la raíz ya existe.
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const rootRef = useMergedRefs(setElement, ref);
@@ -85,6 +101,7 @@ export const useKapiRootWiring = ({
   const portalRoot = override && override !== inherited ? override : element;
   return {
     themeState,
+    toneNames,
     dir,
     attrs: {
       ref: rootRef,
@@ -109,9 +126,11 @@ export const useKapiRootWiring = ({
  */
 export const KapiRootScope = ({ wiring, children }: { wiring: KapiRootWiring; children: ReactNode }) => (
   <KapiThemeContext.Provider value={wiring.themeState}>
-    <InheritedPortalRootContext.Provider value={wiring.element}>
-      <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
-    </InheritedPortalRootContext.Provider>
+    <ToneFamilyNamesContext.Provider value={wiring.toneNames}>
+      <InheritedPortalRootContext.Provider value={wiring.element}>
+        <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
+      </InheritedPortalRootContext.Provider>
+    </ToneFamilyNamesContext.Provider>
   </KapiThemeContext.Provider>
 );
 
@@ -136,6 +155,15 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * separado (un esquema que falta no hereda del otro).
    */
   brandTheme?: KapiBrandTheme | undefined;
+  /**
+   * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
+   * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
+   * adapta solo hasta ser legible) o `{ light, dark }`; de `color` salen el tinte, el borde y la
+   * tinta, o se fijan a mano. Para que `tone="ucuBlue"` compile hay que declararla en
+   * `KapiCustomTones` (ver el README). Declararla fuera del componente o con `useMemo`: un objeto
+   * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
+   */
+  toneFamilies?: KapiToneFamilies | undefined;
 };
 
 /**
@@ -157,11 +185,12 @@ export const KapiRoot = ({
   className,
   storageNamespace,
   brandTheme,
+  toneFamilies,
   style,
   ref,
   ...rest
 }: KapiRootProps) => {
-  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, style, ref });
+  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, style, ref });
   return (
     <KapiRootScope wiring={wiring}>
       <div

@@ -1,11 +1,11 @@
-import type { KapiTone } from "../tone";
+import { isFamilyTone, type KapiToneName } from "../tone";
 
 /** Escala tipográfica de la librería: cada valor es el token `--kapi-fs-<valor>`. */
 export type KapiTextSize =
   "3xs" | "2xs" | "xs" | "sm" | "base" | "body" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl";
 
-/** Color de un texto: cualquier `KapiTone`. */
-export type KapiTextTone = KapiTone;
+/** Color de un texto: cualquier `KapiTone` o una familia propia de la app. */
+export type KapiTextTone = KapiToneName;
 
 /** Peso de la letra: 400, 500, 600 y 700. */
 export type KapiTextWeight = "regular" | "medium" | "semibold" | "bold";
@@ -50,7 +50,9 @@ export const textClasses = ({ size, tone, muted, weight, align, truncate }: Text
   [
     "kapi-text",
     size !== undefined && `kapi-text--${size}`,
-    tone !== undefined ? `kapi-text--tone-${tone}` : muted === true && "kapi-text--muted",
+    tone !== undefined
+      ? `kapi-text--tone-${isFamilyTone(tone) ? "family" : tone}`
+      : muted === true && "kapi-text--muted",
     weight !== undefined && `kapi-text--w-${weight}`,
     align !== undefined && `kapi-text--align-${align}`,
     truncateLines(truncate) !== undefined

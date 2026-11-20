@@ -1,4 +1,8 @@
 /* Estilos nuevos del grupo Feedback (los base viven en styles/kapi.css). */
+/* KapiAlert con una familia propia de la app: el color llega por `--kapi-tone*` (ver KapiBadge). */
+.kapi-alert--family {
+  background: var(--kapi-tone-bg);
+}
 .kapi-toast__icon--success {
   background: var(--kapi-success-bg);
 }

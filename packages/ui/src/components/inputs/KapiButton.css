@@ -40,4 +40,27 @@
   .kapi-btn--ghost-danger {
     color: var(--kapi-danger);
   }
+
+  /* Familia propia de la app: una regla por forma, y los slots llegan por `--kapi-tone*` que el
+     componente fija en `style`. `solid` pinta `-fg` sobre el color, como los estados de la librería. */
+  .kapi-btn--family-solid {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
+    border-color: transparent;
+  }
+  .kapi-btn--family-outline {
+    background: var(--kapi-card);
+    border-color: var(--kapi-tone);
+    color: var(--kapi-tone);
+  }
+  .kapi-btn--family-tonal {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+    border-color: transparent;
+  }
+  .kapi-btn--family-ghost {
+    background: transparent;
+    border-color: transparent;
+    color: var(--kapi-tone);
+  }
 }
