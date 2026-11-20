@@ -22,6 +22,7 @@ breakpoint. Es lo que usa el `<Col xs md lg xl>` de Bootstrap, así que sin esto
   (`.mia { --kapi-col-span-md: 8 }`); uno pasado por props queda inline y sólo se pisa con `!important`.
 - `cols`, `min` y `responsive` no cambian.
 - Tipos nuevos: `KapiBreakpoint`, `KapiBreakpoints`, `KapiColOrder`, `KapiColProps`, `KapiResponsive`.
+
 ### Agregado: `KapiSheet` y, en `KapiTable`, `footer` y `colSpan` por columna
 
 Dos huecos del mismo problema: una tabla de totales y celdas combinadas no se podía dibujar. Un informe
