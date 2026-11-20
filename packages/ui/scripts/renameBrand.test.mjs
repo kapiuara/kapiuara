@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import {
@@ -97,6 +97,26 @@ describe("isValidBrand", () => {
   });
 });
 
+/**
+ * ¿Es un archivo que se puede leer? No alcanza con `existsSync`.
+ *
+ * `git ls-files --others` NO desciende a un repositorio anidado: lo emite como **una sola entrada
+ * de directorio** con barra final. Un `git worktree` creado dentro del repo es exactamente eso, y
+ * `.claude/worktrees/` es donde los pone Claude Code, así que aparece cada vez que alguien
+ * paraleliza trabajo acá. Con `existsSync` la entrada pasaba el filtro y `readFileSync` tiraba
+ * `EISDIR: illegal operation on a directory`, que no dice nada de lo que realmente pasó.
+ *
+ * Un gate que explota por el entorno en vez de por lo que mide es un gate que se empieza a ignorar.
+ */
+const esArchivo = (ruta) => {
+  try {
+    return statSync(ruta).isFile();
+  } catch {
+    // Un enlace roto o una carrera con otro proceso no son el objeto de este gate.
+    return false;
+  }
+};
+
 describe("marca y prefijo en el repo", () => {
   // Invariante del renombre mecánico: cada token aparece solo en sus tres formas (`kapi`, `Kapi`,
   // `KAPI` y lo mismo para `kapiuara`). Incluye los archivos nuevos sin commitear (no ignorados),
@@ -108,7 +128,7 @@ describe("marca y prefijo en el repo", () => {
       encoding: "utf8"
     })
       .split("\0")
-      .filter((f) => f && existsSync(join(root, f)));
+      .filter((f) => f && esArchivo(join(root, f)));
     const offenders = files.flatMap((file) => {
       const buffer = readFileSync(join(root, file));
       if (buffer.includes(0)) return [];
