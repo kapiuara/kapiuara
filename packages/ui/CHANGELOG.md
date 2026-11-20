@@ -1,6 +1,6 @@
 # Changelog — @kapiuara/ui
 
-## Sin publicar
+## 0.16.0
 
 ### Arreglado: tamaño de destino de los chips del calendario de eventos (WCAG 2.5.8)
 
