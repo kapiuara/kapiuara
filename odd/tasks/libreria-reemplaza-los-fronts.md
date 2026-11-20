@@ -187,7 +187,36 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       (`useKapiTheme.ts:191-194`): un inline gana a cualquier selector. Verificado leyendo el
       código. Se agrega `brandTheme={{ light: {...}, dark: {...} }}` y se corrige el README.
       Chico, y arregla un bug activo. Ruta: **delegada**.
-- [ ] **T3 (S1) Grilla de 12 columnas.** `span` / `offset` / `order` por breakpoint en `KapiGrid`,
+- [x] **T3 (S1) Grilla de 12 columnas.** Commit `e448b3c`, mergeado en `f49c511`. `KapiGrid` gana
+      `columns` y `breakpoints`; `KapiCol` nuevo con `span`/`offset`/`order`, cada uno número o
+      objeto por breakpoint, mobile-first (`order` acepta además `"first"`/`"last"`). `cols`, `min`
+      y `responsive` quedan intactos, con un test que lo fija. Defaults 576/768/992/1200/1400, los
+      números de Bootstrap, y un test de deriva que ata los umbrales del CSS a las constantes.
+      - **La restricción crítica se respetó, verificada por el coordinador:** `colStyle` devuelve
+        `KapiCustomPropsStyle` y escribe sólo `--kapi-col-span-${bp}`. Los tests DOM afirman que
+        `gridColumn`, `order`, `marginInlineStart`, `gridTemplateColumns` y `gap` inline están
+        **vacíos**. O sea que una app puede pisar el layout con CSS normal, que es el punto de la
+        tarea. Límite honesto: un breakpoint pasado por prop queda inline y sólo cede a
+        `!important`; uno no pasado se puede fijar por CSS.
+      - **El escritor verificó en Chromium real** (chromium del sistema vía playwright, fuera del
+        repo): anchos y posiciones a 400/600/800/1000/1250px coinciden con la aritmética, un span de
+        20 se topea a 12, `data-kapi-bp` forzado le gana a la `@container`, una regla de la app
+        (`.mine{--kapi-col-span-md:8}`) tiene efecto, y las grillas anidadas no heredan los valores
+        de la columna padre.
+      - **DECISIÓN ABIERTA, y no es menor: los breakpoints son del CONTENEDOR, no del viewport.**
+        La grilla se mide a sí misma con `@container` (sin JS). Bootstrap mide la ventana. O sea que
+        un `md="6"` dentro de un sidebar angosto **apila antes** que en Bootstrap. Es mejor diseño
+        —un componente debería responder a su propio espacio— pero es una **diferencia de
+        comportamiento** en una migración de 1687 call sites escritos contra el viewport, y de las
+        que no avisan. Está en el CHANGELOG y en el JSDoc. **No hay modo viewport.** Si se quiere
+        fidelidad mecánica en la migración, hace falta agregarlo.
+      - No entró: `<Col>` pelado ni `<Col xs>` (columnas auto de ancho igual) — no hay
+        `span="auto"` ni `"fill"`. Un span mayor que `columns` se topea en CSS sin avisar, y un
+        `KapiCol` fuera de una grilla con `columns` no hace nada y tampoco avisa.
+      - **Pendiente:** la ruta nueva `estructura/grilla-columnas` mueve `shell.png`, el contador de
+        la doc de props y las listas de rutas de móvil y a11y. Regenerar en Docker.
+      - Al mergear chocó el conteo de `publicApi.test.ts` (T2 decía 461, T3 decía 464). Lo resolvió
+        el propio gate auto-verificable: **dice 464 y hay 466**. Corregido a 466. `span` / `offset` / `order` por breakpoint en `KapiGrid`,
       o un `KapiCol` hermano. Breakpoints configurables (hoy 768/480 están fijos en
       `layout-primitives.css:51-61`). Desbloquea 1.687 `Col`. **Ojo:** las props de layout se
       emiten inline cuando se pasan, así que la implementación tiene que ir por custom properties,
