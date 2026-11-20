@@ -723,6 +723,36 @@ Con `"warn"` la migración no frena el CI; pasala a `"error"` cuando la app qued
 la misma regla en `"error"` sobre su código y el demo (los tests y los barriles quedan afuera: ejercitan y
 reexportan los alias a propósito).
 
+## Grilla de columnas: contenedor o ventana
+
+`<KapiGrid columns={12}>` con `<KapiCol span offset order>` reemplaza al `<Row><Col xs md lg>` de
+Bootstrap. Cada prop acepta un número o un objeto por breakpoint, mobile-first.
+
+```tsx
+<KapiGrid columns={12}>
+  <KapiCol span={{ xs: 6, md: 4 }}>…</KapiCol>
+</KapiGrid>
+```
+
+**Por defecto los breakpoints miden el ancho de la propia grilla** (container query), no el de la
+ventana: una columna responde al espacio que de verdad tiene. Bootstrap mide la ventana, así que un
+`<Col md="6">` dentro de un panel angosto apilaba después y acá apila antes. Para código migrado que se
+escribió contra la ventana existe el modo opt-in `viewport`:
+
+```tsx
+<KapiGrid columns={12} viewport>
+  <KapiCol span={{ xs: 6, md: 4 }}>…</KapiCol>
+</KapiGrid>
+```
+
+- Se declara **en la grilla**, no en cada columna: una grilla no puede mezclar los dos modos.
+- Con los umbrales por defecto (576 / 768 / 992 / 1200 / 1400) lo decide un `@media`: no hay JS ni
+  listeners. Con `breakpoints` propios se mide `window.innerWidth` con un único listener compartido por
+  todas las grillas.
+- Sin `columns` no hace nada, y por eso avisa por consola en desarrollo.
+- El default no se invierte a propósito: el código nuevo se queda con el contenedor, y el codemod escribe
+  `viewport` explícito en cada grilla migrada, así se ve en el diff y se quita archivo por archivo.
+
 ## Totales y celdas combinadas
 
 Dos herramientas, según si lo que tenés es una tabla de columnas o un informe.

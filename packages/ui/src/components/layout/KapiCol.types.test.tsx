@@ -37,4 +37,12 @@ describe("KapiCol · tipos", () => {
     const stringBp = <KapiGrid columns={12} breakpoints={{ md: "768" }} />;
     expect(stringBp).toBeDefined();
   });
+
+  it("KapiGrid: `viewport` es un booleano opcional", () => {
+    expectTypeOf<KapiGridProps["viewport"]>().toEqualTypeOf<boolean | undefined>();
+    const ok = <KapiGrid columns={12} viewport />;
+    // @ts-expect-error es un booleano, no un string: el codemod emite `viewport` pelado.
+    const str = <KapiGrid columns={12} viewport="viewport" />;
+    expect([ok, str]).toHaveLength(2);
+  });
 });
