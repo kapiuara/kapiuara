@@ -534,11 +534,47 @@ usuario.
 
 ## Entrega
 
-Presupuesto: esto excede holgadamente las ~400 líneas de un PR. Estrategia elegida:
+Presupuesto: esto excede holgadamente las ~400 líneas de un PR. Estrategia elegida originalmente:
 **`feature-branch-chain`** — un PR por tarea contra esta rama, y esta rama contra `main` al final.
 T1, T3, T4 y T5 son breaking-adjacent (suman superficie pública), así que **cada uno va con su
 línea en `src/publicApi.test.ts` y su entrada en el CHANGELOG, en el mismo commit**, como exige
 `CLAUDE.md`.
+
+### Revisión de la estrategia: un PR con `size:exception` (2026-11-20)
+
+Medido: **9244 inserciones en 133 archivos, 26 commits**, o sea **23 veces** el presupuesto. La
+cadena por tarea era lo correcto mientras hubiera un revisor; **el dueño delegó la revisión
+explícitamente y se fue** ("te dej o a cargo hasta que termines todo full… te doy permiso total"),
+así que partirlo en ~10 PRs que nadie va a mirar es puro costo: 10 corridas de CI con su job
+`visual` de Docker, 10 merges en orden, y cero foco de revisión ganado, porque no hay revisor.
+
+Decisión: **un PR contra `main` con `size:exception`**, y el cuerpo del PR organizado **por tarea**,
+cada una nombrando su commit. Los commits ya son unidades de trabajo limpias, así que si el dueño
+quiere la cadena después, se arma sin rehacer nada. Lo que NO se hace para achicar el número: nada
+de borrar comentarios, tests ni docs — el presupuesto manda cómo se **rebana** el trabajo, nunca
+cómo se escribe.
+
+### Plan de cierre autorizado (el dueño delegó y se fue)
+
+Autorización recibida: terminar todo y **publicar a producción**. Orden, y por qué ese orden:
+
+1. Cerrar T7 y T14, mergear, **gate completo corrido SOLO** (ver el gotcha de los timeouts).
+2. **Regenerar las baselines visuales dentro de Docker.** Obligatorio y bloqueante: hay **5 rutas
+   nuevas** en el catálogo (`fundamentos/texto`, `fundamentos/familias-tono`, `data/tabla-totales`,
+   `estructura/personalizar-partes`, `estructura/grilla-columnas`), así que sin esto el job `visual`
+   del CI queda **rojo** y no se mergea nada. Corre sólo, sin agentes: bajo carga `captureContent`
+   puede agrandar el viewport y un `--update` en ese estado **escribe una baseline equivocada**.
+3. Subir la versión de `@kapiuara/ui` en un **commit propio** (`chore(ui): preparar … para
+   publicar`), como exige la convención, para que git y el registro no divergen.
+4. PR a `main`, esperar el CI **incluido el job `visual`**, y mergear.
+5. Taggear **ese commit de `main`** (`ui-vX.Y.Z`) y empujar el tag. El workflow publica con el
+   secret `NPM_TOKEN` del repo. **No se usa ningún token pegado en el chat**: `git push` autentica
+   con el `credential.helper = store` que ya está configurado, y npm lo escribe Actions, no esta
+   sesión. Un token en una línea de comando queda en el historial y en la lista de procesos.
+6. Verificar la publicación leyendo `https://registry.npmjs.org/@kapiuara/ui/<version>` o el
+   packument abreviado — **nunca `npm view`**, que sale cacheado de la CDN. Un 404 al rato de
+   publicar es propagación: esperar y releer, **nunca republicar**.
+7. Seguir con las tareas que queden, en tandas, repitiendo el ciclo.
 
 ## Lo que queda bloqueado por una decisión tuya
 
