@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { KapiTone } from "../tone";
+import type { KapiRender } from "../renderSlot";
 import { navBadgeView, type KapiNavBadgeValue } from "../navigation/navBadgeLogic";
 
 export type KapiRailVariant = "labeled" | "compact";
@@ -16,11 +17,23 @@ export type KapiRailItem<Id extends string = string> = {
   label: string;
   /** Ícono (lucide-react), p. ej. `<Home size={21} strokeWidth={1.8} />`. */
   icon: ReactNode;
-  /** Si se pasa, el ítem es un enlace real (`<a>`) en vez de un botón; `onSelect` no se dispara. */
+  /**
+   * Si se pasa, el ítem es un enlace real (`<a>`) en vez de un botón; `onSelect` no se dispara (tampoco con `render`). Es un enlace
+   * NATIVO: navega con carga completa de página (lo correcto para otro sistema). Para navegar dentro de una
+   * SPA sin recargar, usa `render`. Con `render`, `href` se ignora.
+   */
   href?: string | undefined;
-  /** Marca el destino como otro sistema: agrega el ícono ↗ (sólo con `href`). */
+  /**
+   * El elemento que dibuja el ítem: el `<Link>` de tu router. Navega sin recargar la página. Las clases se
+   * unen, los estilos se funden y los handlers corren los dos (primero el tuyo); la librería no le pone `href`.
+   * `onSelect(id)` NO se llama: un enlace navega solo (igual que con `href`), así que no hay doble navegación si tu `onSelect` ya navega para los ítems que son botones.
+   *
+   *   { id: "altas", label: "Altas", icon: <Plus />, render: <Link to="/altas" /> }
+   */
+  render?: KapiRender | undefined;
+  /** Marca el destino como otro sistema: agrega el ícono ↗ (sólo con `href` o `render`). */
   external?: boolean | undefined;
-  /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
+  /** Abrir el enlace en una pestaña nueva (sólo con `href` o `render`). */
   newTab?: boolean | undefined;
   /** Fija el ítem arriba (`start`) o abajo (`end`): no se mueve con el scroll. Sin valor, va a la zona del medio. */
   pinned?: KapiRailPinned | undefined;

@@ -14,6 +14,7 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import { joinClasses, type KapiRootProps } from "../rootProps";
 import type { KapiMenuItemTone } from "../tone";
+import type { KapiRender } from "../renderSlot";
 
 export { menuItemClass } from "./menuList";
 import "./overlays.css";
@@ -72,6 +73,13 @@ export type KapiMenuItem =
       rel?: string | undefined;
       /** `download` del enlace (solo con `href`): `true` o el nombre sugerido del archivo. */
       download?: boolean | string | undefined;
+      /**
+       * El elemento que dibuja el ítem: el `<Link>` de tu router, para navegar sin recargar la página. El
+       * ítem conserva `role="menuitem"` y el resto del contrato de teclado; las clases se unen, los estilos
+       * se funden y los handlers corren los dos (primero el tuyo). La librería no le pone `href`, y `href`
+       * se ignora si hay `render`. `onClick` se llama igual (después del tuyo) y el menú se cierra.
+       */
+      render?: KapiRender | undefined;
       /**
        * Atajo de teclado que se muestra a la derecha como pista y se anuncia con `aria-keyshortcuts`
        * (usa los nombres de tecla de ARIA: `Control+S`, `Shift+Delete`). Solo informa: no registra el

@@ -9,6 +9,7 @@ import { CtxSlidingList } from "../navigation/CtxSlidingList";
 import { MiniNavItem } from "../navigation/MiniNavItem";
 import { useKapiPanelMini } from "../navigation/panelMini";
 import { joinClasses } from "../rootProps";
+import { renderSlot, type KapiRender } from "../renderSlot";
 import "./KapiPanelParts.css";
 // `kapi-ctxsearch--input` vive acá; la caja `kapi-ctxsearch` está en la base, que va siempre.
 import "../navigation/navigation.css";
@@ -85,8 +86,16 @@ export const KapiPanelList = ({
 }) => <CtxSlidingList {...rest}>{children}</CtxSlidingList>;
 
 export type KapiPanelItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  /** Ref al `<button>` del ítem. */
+  /** Ref al `<button>` del ítem (o al elemento de `render`). */
   ref?: Ref<HTMLButtonElement> | undefined;
+  /**
+   * Dibuja OTRO elemento con el aspecto del ítem: el `<Link>` de tu router, para navegar sin recargar la
+   * página. Las clases se unen, los estilos se funden y los handlers corren los dos (primero el tuyo).
+   * `aria-current` sale de `active`; `disabled` pasa a `aria-disabled` y frena el clic.
+   *
+   *   <KapiPanelItem render={<Link to="/listado" />}>Listado</KapiPanelItem>
+   */
+  render?: KapiRender | undefined;
   /** Marca el ítem actual (resaltado y `aria-current="page"`). */
   active?: boolean | undefined;
   /** Contenido a la derecha (badge, contador…). */
@@ -114,6 +123,9 @@ export const KapiPanelItem = ({
   className,
   type = "button",
   children,
+  render,
+  disabled,
+  ref,
   ...rest
 }: KapiPanelItemProps) => {
   // Panel plegado en modo mini: sólo el ícono, el aviso en la esquina y un tooltip (sin `trailing`).
@@ -122,8 +134,11 @@ export const KapiPanelItem = ({
     return (
       <MiniNavItem
         {...rest}
+        ref={ref}
         type={type}
         className={className}
+        disabled={disabled}
+        render={render}
         label={children}
         icon={icon}
         active={active}
@@ -132,13 +147,9 @@ export const KapiPanelItem = ({
         badgeLabel={badgeLabel}
       />
     );
-  return (
-    <button
-      {...rest}
-      type={type}
-      className={joinClasses("kapi-ctxitem", active && "kapi-ctxitem--on", className)}
-      aria-current={active ? "page" : undefined}
-    >
+  const cls = joinClasses("kapi-ctxitem", active && "kapi-ctxitem--on", className);
+  const content = (
+    <>
       {icon == null || icon === false ? (
         children
       ) : (
@@ -151,6 +162,33 @@ export const KapiPanelItem = ({
       )}
       <KapiNavBadge value={badge} tone={badgeTone} label={badgeLabel} max={NAV_BADGE_PANEL_MAX} />
       {trailing}
+    </>
+  );
+  // `render`: otro elemento (un `<Link>`) donde `disabled` no es un atributo válido: el estado apagado viaja
+  // por ARIA y el clic se frena, como en `KapiButton`.
+  if (render !== undefined)
+    return renderSlot(
+      render,
+      { ...rest, className: cls },
+      {
+        "aria-current": active ? "page" : undefined,
+        "aria-disabled": disabled || undefined,
+        ...(disabled ? { onClick: (event: unknown) => (event as Event).preventDefault() } : {}),
+        ref,
+        children: content
+      },
+      (props) => <a {...props} />
+    );
+  return (
+    <button
+      {...rest}
+      ref={ref}
+      type={type}
+      disabled={disabled}
+      className={cls}
+      aria-current={active ? "page" : undefined}
+    >
+      {content}
     </button>
   );
 };
