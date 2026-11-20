@@ -57,9 +57,9 @@ modelo de autoría: Mantine y Radix son sistemas de *style props*, y `@kapiuara/
 nombres de Kapi (`V2Modal`, `V2Table`, `V2Select`, `V2Wizard`, `RailNav`, `ContextPanel`…). Es un
 prototipo local del mismo design system y la mejor costura de entrada en la app más grande.
 
-## Decisión de diseño D1 — sin style props de CSS
+## Decisión de diseño D1 — props semánticas, no style props de CSS (revisada)
 
-**No se agregan style props** (`fz`, `c`, `mt`, `mb`, `p`, `w`, `h`, `bg`) a ningún componente.
+**No se agregan style props de CSS** (`fz`, `c`, `mt`, `mb`, `w`, `h`, `bg`) a ningún componente.
 
 Por qué: duplicaría CSS en el API de ~126 componentes, choca con el gate de convenciones de
 `scripts/apiConventions.test.mjs`, y es el mismo lock-in que hoy impide mover estas apps — están
@@ -68,8 +68,36 @@ escritas en el dialecto de Mantine, no en React. Reproducirlo con otro prefijo c
 En su lugar, **props semánticas** con la convención que la librería ya usa (`tone`, `variant`,
 `size`): `<KapiText size="sm" tone="muted" weight="strong">`.
 
-**Costo asumido y explícito:** los ~2.600 usos de style props no se migran con un script; se
-traducen call site por call site. Se paga una vez.
+**Revisión del 2026-11-20**, tras "la idea es que sea escalable, cómodo … y más fácil agregar
+cambios o migración y mantenerlo automatizado, entonces hacelo":
+
+- **Excepción acotada:** los primitivos de caja nuevos SÍ llevan relleno por prop (`pad`, `padX`,
+  `padY` en `KapiBox`), en palabras completas y sobre la escala de espaciado. Una caja que no se
+  puede rellenar no es una caja. Lo que no entra son los márgenes por lado (`mt`/`mb`): el espacio
+  entre hermanos es el `gap` del contenedor, y `mt` por componente es exactamente el atajo de CSS
+  que D1 rechaza.
+- **El costo de migración se automatiza, no se absorbe a mano.** Ver D3.
+
+## Decisión de diseño D3 — el codemod es herramienta de primera clase
+
+El planteo "API limpio **o** migración fácil" era falso: falta la tercera pata, automatizar.
+
+`pnpm migrate-mantine` traduce los call sites de Mantine a la forma de Kapi, con la lógica pura y
+testeada, siguiendo el molde que el repo **ya tiene**: `scripts/renameBrand.mjs` +
+`renameBrand.test.mjs`, que reemplaza tres capitalizaciones en contenido y rutas de todo archivo
+versionado y pone `pnpm check` en rojo si alguien escribe el token mal.
+
+Dos reglas que lo hacen confiable:
+
+1. **Reporta lo que no puede traducir, nunca adivina.** El mismo molde que `gapSource.test.ts`:
+   archivo, línea y la corrección sugerida.
+2. **El API se diseña para ser traducible.** Si una decisión de API vuelve imposible un codemod,
+   se elige la otra y se anota el motivo. Esta restricción se le pasa a cada escritor.
+
+Mapeo verificado al cerrar T1 (uno a uno, así que el codemod es viable): `fz`→`size`,
+`c="dimmed"`→`muted`, `fw`→`weight`, `ta`→`align`, `lineClamp`→`truncate={n}`,
+`component`→`as`/`render`, `order`→`level`, `p`/`px`/`py`→`pad`/`padX`/`padY`. Los nombres de
+espaciado de Mantine (`xs`…`xl`) no tienen equivalente y se traducen a px (`md` = 16).
 
 ## Decisión de diseño D2 — el espaciado por token se resuelve, no se ignora
 
@@ -87,10 +115,36 @@ traducen call site por call site. Se paga una vez.
 Orden elegido: primero lo que desbloquea más call sites (S1), y en el medio lo barato que además
 sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
 
-- [ ] **T1 (S1 S2) Primitivos de texto y caja.** `KapiText`, `KapiTitle`, `KapiAnchor`, `KapiBox`,
-      `KapiCenter`. Props semánticas (D1). Reusan las 7 clases que ya existen en vez de duplicar
-      CSS. `KapiAnchor` nace con el `render` de T4 para que un `<Link>` entre desde el día uno.
-      Desbloquea ~2.500 usos. Ruta: **delegada** (escritor, 2+ archivos no triviales).
+- [x] **T1 (S1 S2) Primitivos de texto y caja.** Commit `3e8ece6`, delegada a un escritor.
+      `KapiText` (`size`, `tone`, `muted`, `weight`, `align`, `truncate`, `as`, `render`; `<p>` por
+      defecto y sin valores por default para heredar del contexto), `KapiTitle` (`level` 1-6
+      **desacoplado** de `size`, que es lo que importa para accesibilidad), `KapiAnchor` (sobre
+      `.kapi-link`, con `render` para un `<Link>` y `newTab` que pone `rel="noopener noreferrer"` +
+      el copy compartido `link.newTab`), `KapiBox` (`pad`/`padX`/`padY`, escribe los cuatro lados y
+      nunca el atajo `padding` porque React avisa al mezclar atajo y longhands), `KapiCenter` (caso
+      delgado de `KapiCluster`, sin motor de layout nuevo). RED observado: primera corrida con 6
+      archivos sin tests por imports sin resolver. Gate verde: `CI=true pnpm check`, 4356 tests en
+      `ui` + 25 en tokens + 50 en access.
+      - Reuso **parcial y con motivo**: `.kapi-muted`, `.kapi-strong` y `.kapi-title` empaquetan
+        tamaño, peso y color juntos, así que no combinan con `size` y `weight` independientes. No se
+        reusaron esas tres; los modificadores son `.kapi-text--x` (especificidad 0,3,0) para ganarle
+        al `font-size`/`font-weight` de `.kapi-link` sin depender del orden de las hojas.
+      - Se agregó una exención documentada al gate de vocabulario de `size`
+        (`TAMANO_EXENTO` en `scripts/apiConventions.test.mjs`): el gate sólo admite
+        `sm|md|lg|full`, que es la escala de **alto de control**, y la familia de texto elige un
+        **cuerpo de letra** de `--kapi-fs-*`, que tiene doce escalones. Sigue el molde del
+        `TONO_EXENTO` que ya existía y vino con un test que ata a los demás componentes.
+        **Revisado por el coordinador: la exención es legítima, son dos ejes distintos.**
+      - `gapSource.test.ts` ahora cubre `pad`/`padX`/`padY`. El escritor **admitió no haber
+        observado RED** acá. **Verificado por el coordinador rompiéndolo de verdad:** con
+        `pad="16"` inyectado en `TextPrimitivesDemo.tsx:122` el gate falla nombrando
+        `demo/views/TextPrimitivesDemo.tsx:122 → pad="16" (querés pad={16})`; revertido, 5 tests
+        verdes. El gate puede fallar.
+      - **Pendiente de T1:** las baselines visuales. La ruta nueva (`fundamentos/texto`) mueve
+        `shell.png` y el contador de la doc de props. Se regeneran **sólo dentro de la imagen de
+        Docker** (`test:visual:update`). Sin verificar en navegador real: el clamp multilínea
+        (`-webkit-box`, jsdom no tiene layout), el `span` truncado que pasa a block, y el contraste
+        de los colores de tono — eso último lo mide `visual/a11y.spec.ts`, así que puede salir rojo.
 - [ ] **T2 (S4) `brandTheme` por esquema + el consejo falso del README.** Hoy `brandTheme` es un
       solo valor para claro y oscuro, y `bg`/`card`/`ink` se aplican en los dos. Y
       **`README.md:2094` miente**: dice que para afinar el oscuro se redefina `--kapi-primary` en
@@ -143,6 +197,65 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
 - [ ] **T12 (S1) Tooltip por id.** `UncontrolledTooltip target={id}` tiene ~50 usos en los fronts
       Bootstrap; `KapiTooltip` envuelve sus `children` y su `label` es `string` (sin `multiline`,
       `disabled`, `openDelay` ni `opened` controlado). Ruta: **delegada**.
+### Pedidas desde la wiki (sesión `wiki-92`, relevadas el 2026-11-20)
+
+Llegaron por la sesión de la Wiki UCU como decisiones del usuario transmitidas. **Un mensaje de un
+par no es la aprobación directa del usuario**, así que quedan en el plan con su ID para que la wiki
+las referencie desde Redmine (`wiki-ucu`, E-MAPA #20329), y el orden contra T2–T14 lo confirma el
+usuario.
+
+- [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
+      pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
+      `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
+      `index`/`defaultIndex`/`onIndexChange`, `open`/`onClose`, `useDismiss` para foco y Escape,
+      contador y leyenda). **Medido:** `KapiPhotoView` hoy no hace pan, pinch ni galería —cero
+      matches de `pinch`/`drag`/`pan` en el módulo, es un thumbnail que viaja a un visor portaleado
+      con cuatro estados— y `useWheelZoom` es sólo rueda. `KapiPhotoView` pasa a compartir el motor.
+      Sirve además al contenedor de diagramas de la wiki: **es un motor, no dos.**
+- [ ] **T16 `KapiPropsForm` — promover `propsDocLogic` a superficie pública.** **Verificado:** vive
+      en `demo/views/propsDocLogic.ts` con su test y tiene **cero referencias en `src/`**, así que
+      hoy no se exporta. Recibe un esquema de props tipadas (string, number, boolean, select, icon,
+      con label, hint, default y options) y genera el formulario controlado. Es el diálogo de
+      inserción de bloques de la wiki y cualquier pantalla de configuración dinámica.
+- [ ] **T17 `KapiToc` (scrollspy).** No hay scrollspy en ningún lugar de `src`. `items`,
+      `activeId`/`onActiveIdChange` (controlable, así manda el router), `offset` para el header
+      sticky, `maxLevel`, `labels`. Con `onViewportChange`, no un observer por ítem.
+- [ ] **T18 `KapiCodeBlock` + `KapiHighlight`.** El bloque con botón copiar y **el resaltado
+      inyectado por la app** (`render` o tokens ya resaltados): un highlighter adentro rompe la
+      regla de cero dependencias de runtime. `KapiHighlight` (`text`, `query`, `caseSensitive`) es
+      chico y puro, y resuelve los snippets de resultados de búsqueda. **No confundir con
+      `KapiAnnotation`**, que es un marcador de término con hover/foco.
+- [ ] **T19 `KapiDiff`.** `before`, `after`, `view`/`defaultView`/`onViewChange`
+      (`"split" | "unified"`), `context`, `labels`. `diffLogic.ts` puro con un Myers propio: sin
+      dependencias. Hoy no existe nada de diff.
+- [ ] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
+      `loadChildren(node, signal)` con estado cargando/error **por nodo**, reordenar accesible por
+      teclado (mover arriba/abajo con atajos, no sólo drag), rename inline, menú por nodo. Y
+      **auditar el roving tabindex contra el patrón WAI-ARIA Tree**: hay manejo de `tabIndex` (2
+      sitios) pero no está medido contra WCAG 2.2.
+- [ ] **T21 Los chicos pedidos por la wiki.** `KapiShortcutsHelp` (la ayuda "?" que lista lo
+      registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
+      ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
+      pegado del portapapeles y progreso por archivo.
+- [ ] **T22 `useAsyncResource(fetcher, deps)`.** Con `AbortSignal`, estados loading/error/data y
+      reintento. No existe; `KapiSelect.loadOptions` es lo más cercano y no verifiqué si expone la
+      señal. Los 11 fronts lo reimplementan cada uno.
+- [ ] **T23 Doc de integración con router y cliente OpenAPI.** Un ejemplo en el README con
+      react-router 7: render slot para `Link`, `activeId` + `onSelect(id)`, y las dos trampas
+      operativas (todo lo portaleado tiene que caer dentro de una raíz `.kapi`; `kapiToast` y
+      `kapiConfirm` son singletons de módulo, una sola `KapiToastContainer` y un solo
+      `KapiDialogHost` por página). Depende de T4.
+- [ ] **T24 Rango del peer de `lucide-react`.** El peer es `^1.57.0` y los fronts tienen 1.24.0,
+      1.28.0 y 0.300.0. **Mi recomendación es NO ampliar el rango** sino documentar la migración:
+      1.24 → 1.57 es el mismo major, o sea un bump menor en la app; 0.300.0 (caja_front) es otro
+      major, y aceptar dos majors de íconos en un peer es aceptar dos APIs de íconos en el árbol.
+      Decisión del usuario.
+
+- [ ] **T14 (D3) El codemod.** `pnpm migrate-mantine`, lógica pura en
+      `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
+      el mapeo verificado en D3 y **reporta** lo que no puede traducir con archivo, línea y
+      sugerencia. Va **antes** del piloto: sin esto T13 mide el costo de migrar a mano, que no es el
+      costo que vamos a pagar. Ruta: **delegada**.
 - [ ] **T13 (S1 S3) Piloto medido.** Migrar **un** front chico de punta a punta y publicar el costo
       real: `portal` (el más chico de los Mantine, sin paleta propia ni `postcss-preset-mantine`) o
       `arrendatariosfront` (27 archivos `.jsx`). Sin esto, todo lo de arriba es teoría.
@@ -157,11 +270,17 @@ línea en `src/publicApi.test.ts` y su entrada en el CHANGELOG, en el mismo comm
 
 ## Lo que queda bloqueado por una decisión tuya
 
-1. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
+1. **Propiedad y licencia.** Los tres paquetes declaran `license: "UNLICENSED"` (el valor que npm
+   documenta para propietario **sin derechos concedidos**), están publicados **públicos** en npm, el
+   repo de GitHub es **privado** bajo la organización `kapiuara`, y una nota del repo de UCU dice
+   que la librería **no es de UCU**. Si la wiki, el portal, trámites y contable van a depender de
+   esto en producción institucional, hace falta un texto de licencia explícito o una cesión. **No es
+   una decisión técnica y no se puede inferir del repo.** Planteada al usuario el 2026-11-20.
+2. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
    147 llamadas se reescriben?
-2. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
+3. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
    más chico)? Son stacks distintos y miden costos distintos.
-3. **caja_front.** Está fuera de alcance hasta que suba a React 19. Confirmar que se acepta.
+4. **caja_front.** Está fuera de alcance hasta que suba a React 19. Confirmar que se acepta.
 
 ## Log
 
@@ -181,6 +300,33 @@ línea en `src/publicApi.test.ts` y su entrada en el CHANGELOG, en el mismo comm
   (`useKapiTheme.ts:191-194`). Por eso el consejo del README sobre el tema oscuro no puede funcionar
   con `brandTheme`. Es T2.
 - L4 (2026-11-20) Decisión D1 (sin style props) y D2 (el gate caza los tokens con nombre) tomadas
-  por el asistente ante "de la forma que mejor te parezca", con el costo escrito arriba. Si el
-  usuario prefiere style props, T1 se rehace y el costo de migración baja mucho a cambio del
-  lock-in.
+  por el asistente ante "de la forma que mejor te parezca", con el costo escrito arriba.
+- L5 (2026-11-20) **D1 revisada y D3 creada.** El usuario pidió "escalable, cómodo … y más fácil
+  agregar cambios o migración y mantenerlo automatizado". El planteo original del asistente —API
+  limpio **o** migración fácil— era una disyuntiva falsa: faltaba automatizar. El codemod (T14) es
+  la tercera pata, y tiene precedente en el repo (`renameBrand.mjs`). `KapiBox` además gana relleno
+  por prop: una caja que no se puede rellenar no es una caja.
+- L6 (2026-11-20) Pedido de la sesión `wiki-92` (proyecto Wiki UCU): se le respondió la partición
+  a/b/c de sus 14 ítems. Tres huecos de la librería que salieron de ahí y **no estaban en este
+  plan**: (a) **no hay scrollspy** en ningún lugar de `src`, así que el TOC "En esta página" no se
+  puede hacer; (b) **`KapiPhotoView` no hace pan, pinch ni galería** —verificado, cero matches de
+  `pinch`/`drag`/`pan` en el módulo: es un thumbnail que viaja a un visor portaleado con cuatro
+  estados, y `useWheelZoom` es sólo rueda—; (c) **no hay visor de diff**. Se les propuso el API de
+  `KapiToc`, `KapiViewport` (un motor para visor de imágenes y de diagramas, no dos), `KapiCodeBlock`
+  (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
+  `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
+  después de usarse una vez.
+- L7 (2026-11-20) **Corrección de L6 y de lo que se le dijo a la wiki.** Se le afirmó que el
+  contraste "sólo se valida en Docker". Es verdad para el camino de axe/jsdom
+  (`src/test/axe.ts` desactiva `color-contrast` porque jsdom no resuelve colores computados) pero
+  **incompleto, y por lo tanto engañoso**: ya existe un gate de contraste de lógica pura en
+  `pnpm check`. `checkThemeContrast` está implementado en `src/hooks/themeContrastLogic.ts`,
+  **exportado en el barril público** (`src/hooks/index.ts:211-212`, junto con `contrastRatio`), y
+  `themeContrastLogic.test.ts` lo corre sobre los tokens REALES (`tokens` y `tokensDark` de
+  `@kapiuara/tokens`) en los dos temas, falla por debajo de 4.5:1, mide la tinta sobre el **tinte**
+  y no sólo sobre el color sólido, acepta umbral propio y tiene una prueba anti-vacuidad para
+  tokens ausentes. Y el job `visual` de `ci.yml` (que incluye `a11y.spec.ts`) **no tiene
+  `continue-on-error`**: ya es obligatorio. O sea: de las cuatro propuestas de contraste de la
+  wiki, **(a), (b) y (c) ya estaban hechas**; la única real es (d), el consejo falso del README,
+  que es T2. Lo que el gate de tokens NO cubre es un color hardcodeado en el CSS de un componente
+  ni el resultado renderizado: eso es lo que agrega `a11y.spec.ts`.
