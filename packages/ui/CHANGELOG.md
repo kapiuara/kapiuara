@@ -35,6 +35,47 @@ Los tipos nuevos: `KapiTextProps`, `KapiTextElement`, `KapiTextSize`, `KapiTextT
 `KapiTextWeight`, `KapiTextAlign`, `KapiTitleProps`, `KapiTitleLevel`, `KapiAnchorProps`,
 `KapiAnchorUnderline`, `KapiBoxProps`, `KapiBoxElement` y `KapiCenterProps`.
 
+### Agregado: `render` por ítem en los componentes que navegan (SPA sin recargar)
+
+`render` ya existía en `KapiButton`, `KapiIconButton` y `KapiAnchor`, pero los componentes de
+navegación sólo sabían de `href`, y un `href` es un `<a>` nativo: **navega con carga completa de página**,
+que en una SPA tira el estado de la app y vuelve a bajar todo. Ahora cada ítem de estos componentes acepta
+`render` con el `<Link>` del router, con el mismo motor (`renderSlot`) y las mismas reglas de fusión que
+`KapiButton`: las clases se unen, los estilos se funden y los handlers corren los dos (primero el tuyo).
+La librería **no** le pone `href`: el destino es el `to` de tu router.
+
+```tsx
+<KapiRail items={[{ id: "altas", label: "Altas", icon: <Plus />, render: <Link to="/altas" /> }]} />
+<KapiTabs value={ruta} items={[{ id: "/altas", label: "Altas", render: <Link to="/altas" /> }]} />
+<KapiPanelItem render={<Link to="/listado" />}>Listado</KapiPanelItem>
+```
+
+- **`KapiRail`** (`KapiRailItem.render`), **`KapiContextPanel`** (`KapiContextPanelItem.render`, también
+  en los ítems «reciente» y con el panel plegado en `mini`), **`KapiPanelGroup`**
+  (`KapiPanelGroupItem.render`), **`KapiPanelItem`** (prop `render`, como `KapiButton`), **`KapiTabs`**
+  (`KapiTabItem.render`) y **`KapiBreadcrumb`** (`KapiBreadcrumbItem.render`).
+- **`KapiBreadcrumb` gana `href`**: una miga ES un enlace y hasta ahora sólo aceptaba `onClick`, así que
+  no se podía dibujar como `<a>`. Con `href` o `render` la miga es un enlace; la última (la página actual)
+  sigue sin serlo. El `onClick` del ítem ahora recibe el evento.
+- **`KapiMenuItem.render`** (menús de acciones, `KapiMenuButton`, `KapiContextMenu`): el ítem conserva
+  `role="menuitem"` y el teclado del menú.
+- **Es por ítem y no una función a nivel del componente** porque así la traducción desde `component={Link}
+to="/x"` es uno a uno (`render={<Link to="/x" />}`), que es lo que necesita el codemod, y porque cada
+  ítem conserva sus `fijas` (rol, `aria-current`, `aria-selected`) sin que el consumidor las reparta.
+- **El contrato `activeId` + `onSelect(id)` / `value` + `onChange(id)` no cambia.** La app sigue siendo
+  dueña del id activo (normalmente desde el router). Un ítem con `render` es un enlace y, como uno con
+  `href`, **no llama a `onSelect`** al hacer clic: navega solo, así un `onSelect` que ya navegue para los
+  ítems-botón del mismo rail no duplica el viaje. En `KapiTabs` con `value` el clic tampoco llama a
+  `onChange`; las flechas sí (no hay clic que navegue). Un ítem apagado con `render` va por `aria-disabled`
+  y el clic se frena.
+
+**No es breaking, y `href` no cambió.** `href` sigue siendo un enlace nativo con carga completa, que es lo
+correcto para un destino en otro sistema y de lo que dependen las apps que lo usan a propósito. El camino
+sin recarga es `render`. Un solo cambio de comportamiento, y es interno: en la barra inferior del celular,
+los ítems con `href` que quedan guardados en «Más» eran un `window.location.assign` imperativo (ignoraba
+Ctrl/Cmd+clic y el clic del medio) y ahora son un `<a>` real; navegan igual (carga completa) y siguen sin
+llamar a `onSelect`.
+
 ## 0.15.3
 
 ### Agregado: `clamp` en una columna de `KapiTable`
