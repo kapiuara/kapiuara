@@ -89,6 +89,7 @@ import type {
 import { useControllableState } from "../../hooks/useControllableState";
 import { useShallowStable } from "../../hooks/shallowStable";
 import { TableRow, type RowHandlers } from "./KapiTableRow";
+import { TableFooter } from "./KapiTableFooter";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
@@ -104,6 +105,8 @@ export type {
   KapiTableCsvOptions,
   KapiTableSelectionPreset,
   KapiTableDataset,
+  KapiTableFooterCell,
+  KapiTableFooterRow,
   KapiTablePagination,
   KapiTableClientPagination,
   KapiTableKey,
@@ -140,6 +143,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   keyField = "id" as K,
   maxHeight = "58vh",
   fill = false,
+  footer,
   bulkActionsPlacement = "bottom",
   className,
   style,
@@ -678,6 +682,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       : [])
   ];
 
+  const footerRows = typeof footer === "function" ? footer(tableContext()) : footer;
+
   const toolbarContent = typeof toolbar === "function" ? toolbar(tableContext()) : toolbar;
 
   return (
@@ -854,6 +860,17 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               </tr>
             )}
           </tbody>
+          {!loading && footerRows && footerRows.length > 0 && (
+            <TableFooter<T>
+              rows={footerRows}
+              columns={visibleColumns}
+              layout={stickyLayout}
+              widths={widths}
+              selectable={selectable}
+              expandable={expandable}
+              hasActions={hasActions}
+            />
+          )}
         </table>
         {menu && tableMenuItems.length > 0 && (
           <KapiContextMenu open x={menu.x} y={menu.y} items={tableMenuItems} onClose={() => setMenu(null)} />

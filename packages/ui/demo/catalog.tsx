@@ -46,6 +46,7 @@ const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationD
 const StepsDemo = view(() => import("./views/StepsDemo"), "StepsDemo");
 const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
 const TextPrimitivesDemo = view(() => import("./views/TextPrimitivesDemo"), "TextPrimitivesDemo");
+const SheetDemo = view(() => import("./views/SheetDemo"), "SheetDemo");
 const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
@@ -139,6 +140,7 @@ export const CATALOG: CatalogGroup[] = [
     icon: <Table2 {...ICON} />,
     sections: [
       { id: "tabla", label: "Tabla", render: () => <DataDemo /> },
+      { id: "tabla-totales", label: "Tabla: totales y celdas combinadas", render: () => <SheetDemo /> },
       { id: "tabla-tools", label: "Tabla: columnas y resize", render: () => <TableToolsDemo /> },
       { id: "tabla-seleccion", label: "Tabla: selección por rango", render: () => <TableSelectionDemo /> },
       { id: "tabla-masivas", label: "Tabla: acciones masivas", render: () => <TableBulkDemo /> },

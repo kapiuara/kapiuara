@@ -7,7 +7,13 @@ import type { CSSProperties, ReactNode } from "react";
 import { ChevronDown, ChevronUp, ChevronsUpDown, Copy, Loader2 } from "lucide-react";
 import { KapiSkeleton } from "../feedback/KapiSkeleton";
 import { joinClasses } from "../rootProps";
-import { readCell, stickySideOf, type KapiTableColumnWidths, type KapiTableSortState } from "./tableLogic";
+import {
+  columnAlign,
+  readCell,
+  stickySideOf,
+  type KapiTableColumnWidths,
+  type KapiTableSortState
+} from "./tableLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumn } from "./tableTypes";
 
@@ -52,10 +58,7 @@ export type StickyLayout = {
   firstRight: number;
 };
 
-/** Alineación lógica de una columna: `left`/`right` son alias de `start`/`end`. */
-export const columnAlign = (
-  align: KapiTableColumn<unknown>["align"]
-): "start" | "center" | "end" | undefined => (align === "left" ? "start" : align === "right" ? "end" : align);
+export { columnAlign };
 
 /** Clases de alineación: la lógica (`is-align-end`) y, como alias, la vieja (`is-align-right`). */
 const alignClasses = (align: KapiTableColumn<unknown>["align"]) => {
@@ -205,11 +208,14 @@ export const bodyCell = <T,>(
   layout: StickyLayout,
   widths: KapiTableColumnWidths,
   text: Pick<KapiTableLabels, "copy">,
-  onCopy: ((value: unknown) => void) | undefined
+  onCopy: ((value: unknown) => void) | undefined,
+  /** Columnas que ocupa la celda (`rowColSpans`); sin él, una. */
+  colSpan?: number
 ) => (
   <td
     key={c.key}
     data-col={c.key}
+    colSpan={colSpan !== undefined && colSpan > 1 ? colSpan : undefined}
     className={cellClass(c, i, layout)}
     style={{ ...stickyInset(i, layout), ...columnBoxStyle(c, "td", widths), textAlign: columnAlign(c.align) }}
     data-label={typeof c.label === "string" || typeof c.label === "number" ? String(c.label) : undefined}
