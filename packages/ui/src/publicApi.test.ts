@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (133)
+  // Componentes, contextos y constantes con prefijo Kapi (140)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -126,6 +126,13 @@ const PUBLIC_RUNTIME_API = [
   "KapiSegmented",
   "KapiSelect",
   "KapiShapeSheet",
+  "KapiSheet",
+  "KapiSheetBody",
+  "KapiSheetCell",
+  "KapiSheetFoot",
+  "KapiSheetHead",
+  "KapiSheetHeaderCell",
+  "KapiSheetRow",
   "KapiShell",
   "KapiSkeleton",
   "KapiSlider",
@@ -566,7 +573,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (461)
+  // Tipos y componentes con prefijo Kapi (470)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -899,6 +906,13 @@ const PUBLIC_TYPE_NAMES = [
   "KapiSelectVariant",
   "KapiShapeSheetLabels",
   "KapiShapeSheetProps",
+  "KapiSheetBodyProps",
+  "KapiSheetCellProps",
+  "KapiSheetFootProps",
+  "KapiSheetHeadProps",
+  "KapiSheetHeaderCellProps",
+  "KapiSheetProps",
+  "KapiSheetRowProps",
   "KapiShellProps",
   "KapiSkeletonProps",
   "KapiSliderProps",
@@ -941,6 +955,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTableFilterLabels",
   "KapiTableFilterProps",
   "KapiTableFilterState",
+  "KapiTableFooterCell",
+  "KapiTableFooterRow",
   "KapiTableLabels",
   "KapiTablePagination",
   "KapiTableProps",
