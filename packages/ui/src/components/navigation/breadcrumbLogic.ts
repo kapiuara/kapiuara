@@ -2,9 +2,15 @@ export type KapiBreadcrumbItemKind = "link" | "text" | "current";
 
 /**
  * Rol de cada ítem: el último es la ubicación actual; los anteriores con
- * `onClick` son botones; el resto es texto plano.
+ * `onClick`, `href` o `render` son enlaces (una miga ES un enlace); el resto es texto plano.
  */
 export const breadcrumbKinds = (
-  items: ReadonlyArray<{ onClick?: (() => void) | undefined }>
+  items: ReadonlyArray<{ onClick?: unknown; href?: string | undefined; render?: unknown }>
 ): KapiBreadcrumbItemKind[] =>
-  items.map((it, i) => (i === items.length - 1 ? "current" : it.onClick ? "link" : "text"));
+  items.map((it, i) =>
+    i === items.length - 1
+      ? "current"
+      : it.onClick || it.href !== undefined || it.render !== undefined
+        ? "link"
+        : "text"
+  );

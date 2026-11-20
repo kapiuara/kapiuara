@@ -1,4 +1,4 @@
-import { useCallback, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { Fragment, useCallback, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { ExternalLink, MoreHorizontal } from "lucide-react";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useBottomBarInset } from "../../hooks/useBottomBarInset";
@@ -9,6 +9,7 @@ import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { navBadgeA11yText } from "../navigation/navBadgeLogic";
+import { renderNavLink } from "../navigation/navLink";
 import {
   isRailSeparator,
   railClasses,
@@ -159,6 +160,7 @@ export const KapiRail = <Id extends string = string>({
     label,
     icon,
     href,
+    render,
     external,
     newTab,
     badge,
@@ -180,35 +182,41 @@ export const KapiRail = <Id extends string = string>({
         announce={!compact}
       />
     );
+    const content = (
+      <>
+        {icon}
+        {!compact && <span className="kapi-rail__label">{label}</span>}
+        {bubble}
+        {(href !== undefined || render !== undefined) && external && (
+          <ExternalLink className="kapi-rail__ext" size={12} aria-hidden="true" />
+        )}
+        {(href !== undefined || render !== undefined) && newTab && (
+          <span className="kapi-rail__sr">{link.newTab}</span>
+        )}
+      </>
+    );
+    // `render` y `href` son los dos caminos de un enlace (ver `navLinkLogic`): un `<a>` nativo que recarga la
+    // página, o el elemento del consumidor, que navega con su router. Sin ninguno de los dos, un botón.
     const node =
-      href !== undefined ? (
-        <a
-          key={withTip ? undefined : id}
-          className={railItemClasses({ active, link: true })}
-          href={href}
-          rel="noopener noreferrer"
-          target={newTab ? "_blank" : undefined}
-          aria-current={current}
-          aria-label={name}
-        >
-          {icon}
-          {!compact && <span className="kapi-rail__label">{label}</span>}
-          {bubble}
-          {external && <ExternalLink className="kapi-rail__ext" size={12} aria-hidden="true" />}
-          {newTab && <span className="kapi-rail__sr">{link.newTab}</span>}
-        </a>
+      href !== undefined || render !== undefined ? (
+        renderNavLink({
+          render,
+          href,
+          newTab,
+          active,
+          className: railItemClasses({ active, link: true }),
+          extra: { "aria-label": name },
+          children: content
+        })
       ) : (
         <button
-          key={withTip ? undefined : id}
           type="button"
           className={railItemClasses({ active })}
           onClick={() => onSelect?.(id)}
           aria-current={current}
           aria-label={name}
         >
-          {icon}
-          {!compact && <span className="kapi-rail__label">{label}</span>}
-          {bubble}
+          {content}
         </button>
       );
     return withTip ? (
@@ -216,7 +224,7 @@ export const KapiRail = <Id extends string = string>({
         {node}
       </KapiTooltip>
     ) : (
-      node
+      <Fragment key={id}>{node}</Fragment>
     );
   };
 
@@ -236,15 +244,20 @@ export const KapiRail = <Id extends string = string>({
 
   // Ítems escondidos → menú del «Más». Los enlaces navegan como lo haría el `<a>`; el activo se marca. El aviso
   // de un escondido se escribe en su etiqueta: el menú no dibuja la burbuja.
-  const moreItems: KapiMenuItem[] = hidden.map(({ id, label, href, newTab, badge, badgeLabel }) => {
+  const moreItems: KapiMenuItem[] = hidden.map(({ id, label, href, render, newTab, badge, badgeLabel }) => {
     const notice = navBadgeA11yText(badge, badgeLabel);
     return {
       label: notice === null ? label : `${label} ${notice}`,
       current: activeId === id,
+      // Un `href` nativo es un `<a>` de verdad también acá (clic del medio, «abrir en pestaña nueva»): antes
+      // era un `window.location.assign` que ignoraba los modificadores. No llama a `onSelect`, como en la barra.
+      ...(render !== undefined
+        ? { render }
+        : href !== undefined
+          ? { href, ...(newTab ? { target: "_blank" as const } : {}) }
+          : {}),
       onClick: () => {
-        if (href === undefined) onSelect?.(id);
-        else if (newTab) window.open(href, "_blank", "noopener,noreferrer");
-        else window.location.assign(href);
+        if (href === undefined && render === undefined) onSelect?.(id);
       }
     };
   });
