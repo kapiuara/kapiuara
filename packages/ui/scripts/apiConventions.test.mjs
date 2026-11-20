@@ -44,6 +44,19 @@ const TONOS = new Set(["neutral", "primary", "success", "info", "warning", "dang
 const TAMANOS = new Set(["sm", "md", "lg", "full"]);
 
 /**
+ * Props `size` que no son el tamaño de un CONTROL, con el motivo. El vocabulario de arriba es la
+ * escala de alto de los controles (botón, input, select); la familia de texto elige un cuerpo de
+ * letra de la escala `--kapi-fs-*` (`3xs` a `4xl`), que es otro eje con otros doce escalones.
+ */
+const TAMANO_EXENTO = new Map(
+  ["KapiText.size", "KapiTitle.size", "KapiAnchor.size"].map((clave) => [
+    clave,
+    "es un cuerpo de letra de la escala tipográfica `--kapi-fs-*` (3xs a 4xl), no el alto de un " +
+      "control. Forzarlo a sm/md/lg dejaría sin nombre a la mitad de los tamaños de texto que hay."
+  ])
+);
+
+/**
  * Props `tone` que aceptan valores que no son un color, con el motivo. Las props `@deprecated` no
  * entran acá: son el eje viejo por definición y el gate las saltea solo.
  */
@@ -211,6 +224,7 @@ export const violaAperturaDeOverlay = (component) => {
 export const violaVocabularioDeSize = (component) =>
   vivas(component)
     .filter((p) => p.name === "size" && p.literals?.length)
+    .filter((p) => !TAMANO_EXENTO.has(`${component.name}.${p.name}`))
     .map((p) => p.literals.filter((v) => !TAMANOS.has(v)))
     .filter((ajenos) => ajenos.length)
     .map(
@@ -498,5 +512,10 @@ describe("las reglas pueden fallar de verdad", () => {
       []
     );
     expect(violaVocabularioDeSize(falso([{ name: "size", literals: ["sm", "md"] }]))).toEqual([]);
+
+    // La escala tipográfica es la excepción documentada, y sólo para la familia de texto.
+    const escala = [{ name: "size", literals: ["xs", "4xl"] }];
+    expect(violaVocabularioDeSize(falso(escala, { name: "KapiText" }))).toEqual([]);
+    expect(violaVocabularioDeSize(falso(escala, { name: "KapiButton" }))).toHaveLength(1);
   });
 });

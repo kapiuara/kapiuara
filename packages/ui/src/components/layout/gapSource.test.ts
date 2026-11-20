@@ -33,7 +33,7 @@ const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOTS = [join(HERE, "..", "..", "..", "src"), join(HERE, "..", "..", "..", "demo")];
 
 /** Props de las primitivas que esperan un largo CSS y aceptan string. */
-const LENGTH_PROPS = ["gap", "min"];
+const LENGTH_PROPS = ["gap", "min", "pad", "padX", "padY"];
 
 /** `gap="4"` o `gap="4.5"`, pero no `gap="4px"` ni `gap={4}`. */
 const BARE = new RegExp(`\\b(${LENGTH_PROPS.join("|")})="(\\d+(?:\\.\\d+)?)"`, "g");
@@ -79,6 +79,11 @@ describe("largos CSS sin unidad en las primitivas de layout", () => {
   it("acepta los largos con unidad y las funciones de CSS", () => {
     const sample = '<KapiGrid gap="1rem" min="20ch" />\n<KapiStack gap="var(--kapi-space-4)" />';
     expect([...sample.matchAll(BARE)]).toEqual([]);
+  });
+
+  it('cubre el relleno de KapiBox: `pad="16"` también se descarta en silencio', () => {
+    const sample = '<KapiBox pad="16" padX="8" padY={4} />\n<KapiBox pad="1rem" />';
+    expect([...sample.matchAll(BARE)].map((m) => m[0])).toEqual(['pad="16"', 'padX="8"']);
   });
 
   it("marca el número pelado, con decimales incluidos", () => {

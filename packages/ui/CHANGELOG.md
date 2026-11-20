@@ -1,5 +1,40 @@
 # Changelog — @kapiuara/ui
 
+## Sin publicar
+
+### Agregado: `KapiText`, `KapiTitle`, `KapiAnchor`, `KapiBox` y `KapiCenter`
+
+La librería no tenía un componente de texto: sólo siete clases sueltas (`.kapi-muted`, `.kapi-strong`,
+`.kapi-code`, `.kapi-kbd`, `.kapi-link`, `.kapi-title`, `.kapi-sr-only`). Cada app que migra escribe
+texto, títulos, links y cajas en todas partes, y hasta ahora tenía que armarlos a mano con clases.
+
+**Props con nombre, no atajos de CSS, y es a propósito.** No hay `fz`, `c`, `mt`, `p`, `w` ni `bg`:
+`KapiText` pide `size` (la escala `--kapi-fs-*`), `tone` (un `KapiTone`), `muted`, `weight`, `align` y
+`truncate`. Reproducir los style props de otra librería duplicaría CSS en el API de cada componente y
+dejaría a las apps atadas a un dialecto en vez de a React. El costo es que un `<Text fz="sm" c="dimmed">`
+se traduce a mano a `<KapiText size="sm" muted>`.
+
+- **`KapiText`**: `<p>` por defecto, `as` entre elementos de texto, `render` para otro elemento. Sin
+  `size`, `tone` ni `weight` hereda del contexto. `as="code"` y `as="kbd"` suman `.kapi-code` y
+  `.kapi-kbd`. `truncate` corta en una línea (`true`) o en N (`truncate={3}`).
+- **`KapiTitle`**: el nivel (`level`, `h1` a `h6`) y el tamaño visual (`size`) son props separadas.
+  Elegir `h4` para que un título se vea chico rompe la estructura que leen los lectores de pantalla;
+  con `size` un `h2` puede verse chico sin romper nada.
+- **`KapiAnchor`**: sobre la primitiva `.kapi-link`, con `render` desde el primer día (`render={<Link
+to="/altas" />}`: las clases se unen y los handlers corren los dos, como en `KapiButton`), `newTab`
+  con el aviso compartido de la clave `link` del locale y `underline`.
+- **`KapiBox`**: un elemento con `as`, `render`, `ref` y passthrough, y relleno con `pad`, `padX` y `padY`
+  (número = px, string con unidad: `"var(--kapi-space-8)"`; el gate `gapSource.test.ts` caza el
+  `pad="16"` sin unidad, que el navegador descartaría en silencio). No hay márgenes: el espacio entre
+  hermanos lo pone el `gap` del contenedor. No es un contenedor de layout: para apilar o alinear están `KapiStack`, `KapiCluster`
+  y `KapiGrid`.
+- **`KapiCenter`**: es `KapiCluster` con `justify="center"`, `align="center"` y sin salto de línea. No
+  hay un motor de layout nuevo, sólo el nombre de un caso que se pide mucho.
+
+Los tipos nuevos: `KapiTextProps`, `KapiTextElement`, `KapiTextSize`, `KapiTextTone`,
+`KapiTextWeight`, `KapiTextAlign`, `KapiTitleProps`, `KapiTitleLevel`, `KapiAnchorProps`,
+`KapiAnchorUnderline`, `KapiBoxProps`, `KapiBoxElement` y `KapiCenterProps`.
+
 ## 0.15.3
 
 ### Agregado: `clamp` en una columna de `KapiTable`

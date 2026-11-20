@@ -21,17 +21,19 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (128)
+  // Componentes, contextos y constantes con prefijo Kapi (133)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
   "KapiAlert",
+  "KapiAnchor",
   "KapiAnnotation",
   "KapiAutocomplete",
   "KapiAvatar",
   "KapiAvatarGroup",
   "KapiBadge",
   "KapiBarChart",
+  "KapiBox",
   "KapiBreadcrumb",
   "KapiBulkBar",
   "KapiButton",
@@ -41,6 +43,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiCardBody",
   "KapiCardFooter",
   "KapiCardHeader",
+  "KapiCenter",
   "KapiChatDivider",
   "KapiChatList",
   "KapiChatThread",
@@ -138,10 +141,12 @@ const PUBLIC_RUNTIME_API = [
   "KapiTabs",
   "KapiTag",
   "KapiTagInput",
+  "KapiText",
   "KapiTextarea",
   "KapiThemeContext",
   "KapiThemeScript",
   "KapiTimeline",
+  "KapiTitle",
   "KapiToastContainer",
   "KapiTooltip",
   "KapiTour",
@@ -561,7 +566,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (446)
+  // Tipos y componentes con prefijo Kapi (459)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -581,6 +586,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiAlertTone",
   "KapiAlertVariant",
   "KapiAlign",
+  "KapiAnchorProps",
+  "KapiAnchorUnderline",
   "KapiAnnotationProps",
   "KapiAnnotationRole",
   "KapiAnnotationTone",
@@ -603,6 +610,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiBarChartSeries",
   "KapiBarSort",
   "KapiBarValueLabels",
+  "KapiBoxElement",
+  "KapiBoxProps",
+  "KapiCenterProps",
   "KapiChartLabels",
   "KapiChartUnit",
   "KapiChartView",
@@ -949,6 +959,12 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTagProps",
   "KapiTagSize",
   "KapiTagTone",
+  "KapiTextAlign",
+  "KapiTextElement",
+  "KapiTextProps",
+  "KapiTextSize",
+  "KapiTextTone",
+  "KapiTextWeight",
   "KapiTextareaFieldProps",
   "KapiTextareaProps",
   "KapiTheme",
@@ -966,6 +982,8 @@ const PUBLIC_TYPE_NAMES = [
   "KapiTimelineTone",
   "KapiCloseReason",
   "KapiRender",
+  "KapiTitleLevel",
+  "KapiTitleProps",
   "KapiTone",
   "KapiToastAction",
   "KapiToastContainerProps",

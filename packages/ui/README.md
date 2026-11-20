@@ -356,14 +356,16 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
-### Estructura (25)
+### Estructura (27)
 
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail.
+- **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
 - **`KapiCard`** — Card.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
+- **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
 - **`KapiContextSlot`** — (sin descripción)
 - **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical.
@@ -385,8 +387,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiStack`** — Pila vertical (flex column).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (15)
+### Contenido (18)
 
+- **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline`; hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
@@ -400,7 +403,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiIconTile`** — Rounded square holding an icon.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
+- **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide.
 - **`KapiTimeline`** — Línea de tiempo vertical (historial).
+- **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 
 ### Avisos (11)
