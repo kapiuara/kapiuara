@@ -15,6 +15,7 @@ import { useTypeahead } from "../../hooks/useTypeahead";
 import { DEFAULT_LINK_LABELS } from "../locale/linkLabels";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
+import { renderSlot, type SlotProps } from "../renderSlot";
 import { resolveMenuItemTone, type KapiMenuItemTone } from "../tone";
 import type { KapiMenuItem } from "./KapiContextMenu";
 import {
@@ -389,8 +390,19 @@ export const MenuEntry = ({
     </>
   );
 
+  // `render`: el elemento es el del consumidor (el `<Link>` de su router). Lo que el menú necesita para
+  // funcionar (rol, navegación por teclado, estado ARIA) va como `fijas` y no se negocia; clase y handlers
+  // se fusionan con la regla de siempre.
+  const { className: shareClass, onClick: shareClick, onMouseEnter, onMouseLeave, ...shareFijas } = shared;
   const element =
-    item.href !== undefined && !subItems ? (
+    item.render !== undefined && !subItems ? (
+      renderSlot(
+        item.render,
+        { className: shareClass, onClick: shareClick, onMouseEnter, onMouseLeave } as SlotProps,
+        { ...shareFijas, ref: setRef, children: content } as SlotProps,
+        (props) => <a {...props} />
+      )
+    ) : item.href !== undefined && !subItems ? (
       <a
         ref={setRef}
         {...shared}

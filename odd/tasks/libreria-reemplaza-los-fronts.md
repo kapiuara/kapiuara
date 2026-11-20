@@ -222,10 +222,22 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       emiten inline cuando se pasan, así que la implementación tiene que ir por custom properties,
       como ya hace `responsive` (`layoutPrimitives.ts:115-125`), no por `style.gridTemplateColumns`.
       Ruta: **delegada**.
-- [ ] **T4 (S1) `render` / `as` en los componentes que navegan.** `KapiBreadcrumb` (hoy sólo
-      `onClick`), `KapiRail`, `KapiPanelItem`, `KapiPanelGroup`, `KapiTabs`. **`KapiRail href` hoy
-      hace carga completa de página** (`KapiRail.tsx:245-247`), no navegación SPA: eso es el defecto
-      real, no una falta. Desbloquea ~130 usos y arregla el rail. Ruta: **delegada**.
+- [x] **T4 (S1) `render` en los componentes que navegan.** Delegada a un escritor. `render` **por
+      ítem** (`KapiRailItem`, `KapiContextPanelItem`, `KapiPanelGroupItem`, `KapiTabItem`,
+      `KapiBreadcrumbItem`, `KapiMenuItem`) y como prop de `KapiPanelItem`, sobre el `renderSlot`
+      existente (sin un segundo motor). Por ítem y no una función a nivel del componente: la
+      traducción de `component={Link} to="/x"` es 1 a 1 (`render={<Link to="/x" />}`, D3) y cada ítem
+      conserva sus `fijas`. `KapiBreadcrumb` gana `href` (una miga ES un enlace).
+      - **El "defecto" del rail es el contrato de `href`, no un bug a arreglar cambiándolo:** `href` es
+        un `<a>` nativo y navega con carga completa, que es lo correcto para otro sistema. Cambiarlo
+        (interceptar el clic y llamar a `onSelect`) rompería a quien lo usa a propósito, así que el
+        camino SPA es `render` y `href` no cambió. Lo único que cambia es interno: el «Más» del celular
+        usaba `window.location.assign` y ahora es un `<a>` real (misma carga completa, pero funciona el
+        clic del medio y Ctrl/Cmd+clic).
+      - Regla: un ítem con `render` o `href` es un enlace y **no llama a `onSelect`**; en `KapiTabs`
+        controlado el clic tampoco llama a `onChange` (las flechas sí). Evita la doble navegación.
+      - Prueba de "no hay navegación completa" (`src/test/fakeRouter.tsx`): el elemento es el del
+        consumidor, lleva el `href` de SU router y el clic termina `defaultPrevented`.
 - [ ] **T5 (S1 S2) Tabla semántica cruda + footer y `colSpan`.** Un primitivo de tabla compuesto
       (`<KapiSheet>` / `KapiSheet.Row`…) al lado de `KapiTable`, más `footer` y `colSpan` en
       `KapiTable` — sin eso **contable no puede dibujar sus reportes patrimoniales**
