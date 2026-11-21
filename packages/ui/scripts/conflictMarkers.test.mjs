@@ -24,7 +24,9 @@ import { describe, expect, it } from "vitest";
  * siete niveles, así que no lo escapa —lo REESCRIBE a su forma canónica anidada, `> > > > > > >`— y
  * declara el archivo bien formateado. Medido. De ahí salen los tres agujeros que cierra esta versión:
  *
- * - **La forma espaciada del cierre.** Es la que se escapó, en `packages/ui/CHANGELOG.md:91`.
+ * - **La forma espaciada del cierre.** Es la que se escapó: quedó en el CHANGELOG de la 0.16.0, del
+ *   merge de `850fb41`. No se cita la línea a propósito: este mismo cambio la borra y el número
+ *   deriva solo con cada release.
  * - **El marcador de BASE de diff3 (`|||||||`), que faltaba entero.** Con
  *   `merge.conflictStyle = diff3|zdiff3` git escribe cuatro marcadores, no tres.
  * - **Los indentados.** Dentro de un ítem de lista prettier les pone dos espacios adelante, y el
@@ -44,19 +46,28 @@ const BASE = "|".repeat(7);
 const EQ = "=".repeat(7);
 const GT = ">".repeat(7);
 
-/** La forma canónica a la que prettier reescribe el cierre: un blockquote de siete niveles. */
-const GT_ESPACIADO = GT.split("").join(" ");
+/** Lo que ESCRIBE PRETTIER a partir del cierre: un blockquote anidado de siete niveles. */
+const GT_PRETTIER = GT.split("").join(" ");
 
-/** Los cuatro que escribe git, más la que escribe prettier al escapar el separador en Markdown. */
+/**
+ * Los cuatro que escribe git, más la que escribe prettier al escapar el separador en Markdown.
+ *
+ * `GT` queda en la lista aunque `RE_CIERRE` ya lo cubra entero (misma forma pegada, mismo final).
+ * Es redundante a propósito: la lista vale como enumeración de lo que escribe git, y sacarlo la
+ * dejaría con tres de los cuatro. Quien afloje o apriete una de las dos tiene que mirar la otra.
+ */
 const MARKERS = [LT, BASE, EQ, GT, `\\${EQ}`];
 
 /**
- * El cierre con cualquier cantidad de espacios entre los `>`.
+ * El cierre con cualquier cantidad de espacios entre los `>`: lo que escribe git (`>>>>>>>`), lo
+ * que deja prettier (`> > > > > > >`) y cualquier mezcla intermedia.
  *
- * Cubre de una vez `>>>>>>>` (lo que escribe git) y `> > > > > > >` (lo que deja prettier), más
- * cualquier mezcla intermedia. Exactamente siete, como el resto del gate: ocho no es un marcador.
+ * EXACTAMENTE SIETE, y el `(?! *>)` es lo que lo hace cierto. Sin él, `(?: |$)` acepta el espacio
+ * que va antes del octavo `>`, así que un blockquote espaciado de OCHO niveles —`> > > > > > > >`—
+ * matcheaba, mientras el de ocho pegados —`>>>>>>>>`— se rechazaba bien. Un gate de CI que caza de
+ * más frena todos los PR, así que el falso positivo importa tanto como el marcador que se escapa.
  */
-const GT_ANIDADO = /^>(?: *>){6}(?: |$)/;
+const RE_CIERRE = /^>(?: *>){6}(?! *>)(?: |$)/;
 
 /** Binarios y lo que legítimamente puede contener una línea de iguales. */
 const SKIP_EXT = new Set([
@@ -103,7 +114,7 @@ const marcadoresDe = (contenido) =>
   contenido.split("\n").flatMap((linea, i) => {
     const limpia = linea.trim();
     const esMarcador =
-      GT_ANIDADO.test(limpia) || MARKERS.some((m) => limpia === m || limpia.startsWith(`${m} `));
+      RE_CIERRE.test(limpia) || MARKERS.some((m) => limpia === m || limpia.startsWith(`${m} `));
     return esMarcador ? [`${i + 1}: ${limpia.slice(0, 40)}`] : [];
   });
 
@@ -167,8 +178,8 @@ describe("marcadores de conflicto", () => {
    * `packages/ui/CHANGELOG.md:91` con los cuatro gates del repo verdes, este incluido.
    */
   it("reconoce el blockquote que prettier escribe a partir del marcador de cierre", () => {
-    expect(marcadoresDe(`a\n${GT_ESPACIADO} 850fb41\nb`)).toEqual([`2: ${GT_ESPACIADO} 850fb41`]);
-    expect(marcadoresDe(`a\n${GT_ESPACIADO}\nb`)).toEqual([`2: ${GT_ESPACIADO}`]);
+    expect(marcadoresDe(`a\n${GT_PRETTIER} 850fb41\nb`)).toEqual([`2: ${GT_PRETTIER} 850fb41`]);
+    expect(marcadoresDe(`a\n${GT_PRETTIER}\nb`)).toEqual([`2: ${GT_PRETTIER}`]);
   });
 
   /*
@@ -181,12 +192,31 @@ describe("marcadores de conflicto", () => {
       expect(marcadoresDe(`- un item\n\n  ${marca}\n`)).toEqual([`3: ${marca}`]);
   });
 
-  it("reconoce las tres formas y la que escapa prettier", () => {
+  it("reconoce las cuatro formas de git y la que escapa prettier", () => {
     expect(marcadoresDe(`a\n${LT} HEAD\nb`)).toEqual(["2: <<<<<<< HEAD"]);
+    expect(marcadoresDe(`a\n${BASE} abc123\nb`)).toEqual(["2: ||||||| abc123"]);
     expect(marcadoresDe(`a\n${EQ}\nb`)).toEqual(["2: ======="]);
     expect(marcadoresDe(`a\n${GT} abc123\nb`)).toEqual(["2: >>>>>>> abc123"]);
     // La forma que escondió el caso real: prettier escapa el separador para que no sea un setext.
     expect(marcadoresDe(`a\n\\${EQ}\nb`)).toEqual(["2: \\======="]);
+  });
+
+  /*
+   * El contrato de «exactamente siete» estaba enunciado y sin probar, y era FALSO para la forma
+   * espaciada: `(?: |$)` aceptaba el espacio previo al octavo `>`. La asimetría era el olor —ocho
+   * pegados se rechazaba, ocho espaciados no—, y el costo de ese agujero es un falso positivo que
+   * frena el gate, no un marcador que se escapa.
+   */
+  it("ocho niveles no son un marcador, ni pegados ni espaciados", () => {
+    const ocho = ">".repeat(8);
+    expect(marcadoresDe(`a\n${ocho}\nb`)).toEqual([]);
+    expect(marcadoresDe(`a\n${ocho} algo\nb`)).toEqual([]);
+    const ochoEspaciado = ocho.split("").join(" ");
+    expect(marcadoresDe(`a\n${ochoEspaciado}\nb`)).toEqual([]);
+    expect(marcadoresDe(`a\n${ochoEspaciado} algo\nb`)).toEqual([]);
+    // Y seis tampoco, para que el siete no sea «siete o más» por el otro lado.
+    const seis = ">".repeat(6).split("").join(" ");
+    expect(marcadoresDe(`a\n${seis} algo\nb`)).toEqual([]);
   });
 
   it("no confunde texto legítimo con un marcador", () => {
