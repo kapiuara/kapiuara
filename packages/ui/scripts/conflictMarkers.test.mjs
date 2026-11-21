@@ -19,16 +19,44 @@ import { describe, expect, it } from "vitest";
  * Por eso este gate busca las tres formas, la escapada incluida, y por eso arma los marcadores por
  * pedazos: si los escribiera literales, este archivo se denunciaría solo.
  *
+ * Y VOLVIÓ A PASAR, en el release 0.16.0, con el gate ya puesto y en verde. Esta vez el que quedó fue
+ * el de cierre, y prettier lo escondió por OTRO camino: `>>>>>>>` es un blockquote de Markdown de
+ * siete niveles, así que no lo escapa —lo REESCRIBE a su forma canónica anidada, `> > > > > > >`— y
+ * declara el archivo bien formateado. Medido. De ahí salen los tres agujeros que cierra esta versión:
+ *
+ * - **La forma espaciada del cierre.** Es la que se escapó, en `packages/ui/CHANGELOG.md:91`.
+ * - **El marcador de BASE de diff3 (`|||||||`), que faltaba entero.** Con
+ *   `merge.conflictStyle = diff3|zdiff3` git escribe cuatro marcadores, no tres.
+ * - **Los indentados.** Dentro de un ítem de lista prettier les pone dos espacios adelante, y el
+ *   matcher hacía `trimEnd()`, que no toca el principio de la línea.
+ *
+ * La lección, que es la que importa para el próximo: NO alcanza con enumerar lo que escribe git. Hay
+ * que enumerar lo que queda DESPUÉS del formateador, y medirlo, porque prettier tiene una
+ * transformación distinta por marcador según la gramática de Markdown que cada uno dispara.
+ *
  * Cubre todo archivo de texto versionado (y los nuevos sin commitear, para que el error aparezca
  * antes de versionarlos), no sólo el CHANGELOG: el modo de fallo es del merge, no de un archivo.
  */
 
 const LT = "<".repeat(7);
+/** El lado del ANCESTRO: git lo escribe con `merge.conflictStyle = diff3` o `zdiff3`. */
+const BASE = "|".repeat(7);
 const EQ = "=".repeat(7);
 const GT = ">".repeat(7);
 
-/** Las tres formas, más la que escribe prettier al escapar el separador en Markdown. */
-const MARKERS = [LT, EQ, GT, `\\${EQ}`];
+/** La forma canónica a la que prettier reescribe el cierre: un blockquote de siete niveles. */
+const GT_ESPACIADO = GT.split("").join(" ");
+
+/** Los cuatro que escribe git, más la que escribe prettier al escapar el separador en Markdown. */
+const MARKERS = [LT, BASE, EQ, GT, `\\${EQ}`];
+
+/**
+ * El cierre con cualquier cantidad de espacios entre los `>`.
+ *
+ * Cubre de una vez `>>>>>>>` (lo que escribe git) y `> > > > > > >` (lo que deja prettier), más
+ * cualquier mezcla intermedia. Exactamente siete, como el resto del gate: ocho no es un marcador.
+ */
+const GT_ANIDADO = /^>(?: *>){6}(?: |$)/;
 
 /** Binarios y lo que legítimamente puede contener una línea de iguales. */
 const SKIP_EXT = new Set([
@@ -65,12 +93,18 @@ const esArchivo = (ruta) => {
   }
 };
 
-/** Una línea es un marcador si EMPIEZA con él: dentro de una oración puede ser texto legítimo. */
+/**
+ * Una línea es un marcador si EMPIEZA con él: dentro de una oración puede ser texto legítimo.
+ *
+ * `trim()` y no `trimEnd()`: prettier indenta el marcador dentro de un ítem de lista, y un marcador
+ * con dos espacios adelante sigue siendo un merge sin terminar.
+ */
 const marcadoresDe = (contenido) =>
   contenido.split("\n").flatMap((linea, i) => {
-    const limpia = linea.trimEnd();
-    const hit = MARKERS.find((m) => limpia === m || limpia.startsWith(`${m} `));
-    return hit === undefined ? [] : [`${i + 1}: ${limpia.slice(0, 40)}`];
+    const limpia = linea.trim();
+    const esMarcador =
+      GT_ANIDADO.test(limpia) || MARKERS.some((m) => limpia === m || limpia.startsWith(`${m} `));
+    return esMarcador ? [`${i + 1}: ${limpia.slice(0, 40)}`] : [];
   });
 
 describe("marcadores de conflicto", () => {
@@ -94,7 +128,7 @@ describe("marcadores de conflicto", () => {
 
     expect(
       culpables,
-      "quedó un merge sin terminar: resolvé el conflicto y borrá los marcadores (ojo, prettier escapa el separador en Markdown y lo esconde de un grep)"
+      "quedó un merge sin terminar: resolvé el conflicto y borrá los marcadores (ojo: en Markdown prettier escapa el separador y reescribe el cierre como blockquote anidado, así que un `rg` por la forma cruda no los encuentra)"
     ).toEqual([]);
     // Recorre todos los archivos del repo: con la máquina cargada puede pasar los 5 s por defecto.
   }, 60_000);
@@ -108,6 +142,43 @@ describe("marcadores de conflicto", () => {
       .filter((f) => f && !SKIP_EXT.has(extname(f)) && esArchivo(join(root, f)));
     expect(files.length).toBeGreaterThan(100);
     expect(files.some((f) => f.endsWith("packages/ui/CHANGELOG.md"))).toBe(true);
+  });
+
+  /*
+   * El de BASE de diff3 (`|||||||`) faltaba entero.
+   *
+   * Con `merge.conflictStyle = diff3` o `zdiff3`, git escribe CUATRO marcadores y no tres: entre
+   * `<<<<<<<` y `=======` va el lado del ancestro común. El gate nació mirando tres, así que en esa
+   * configuración —que es la que recomienda media internet para resolver conflictos— una sección
+   * entera del ancestro podía quedar en el archivo sin que nada la frene.
+   */
+  it("reconoce el marcador de base de diff3", () => {
+    expect(marcadoresDe(`a\n${BASE} 850fb41\nb`)).toEqual([`2: ${BASE} 850fb41`]);
+    expect(marcadoresDe(`a\n${BASE}\nb`)).toEqual([`2: ${BASE}`]);
+  });
+
+  /*
+   * LA FORMA QUE SE ESCAPÓ DE VERDAD: llegó a `main` en el release 0.16.0.
+   *
+   * `>>>>>>>` es un blockquote de Markdown de siete niveles, así que prettier no lo escapa como al
+   * separador: lo REESCRIBE a su forma canónica anidada, `> > > > > > >`, y después declara el
+   * archivo bien formateado. Medido: `prettier --write` lo convierte y `prettier --check` pasa en
+   * verde. Ninguna de las cuatro formas que miraba el gate matchea eso, y el marcador quedó en
+   * `packages/ui/CHANGELOG.md:91` con los cuatro gates del repo verdes, este incluido.
+   */
+  it("reconoce el blockquote que prettier escribe a partir del marcador de cierre", () => {
+    expect(marcadoresDe(`a\n${GT_ESPACIADO} 850fb41\nb`)).toEqual([`2: ${GT_ESPACIADO} 850fb41`]);
+    expect(marcadoresDe(`a\n${GT_ESPACIADO}\nb`)).toEqual([`2: ${GT_ESPACIADO}`]);
+  });
+
+  /*
+   * Y PRETTIER TAMBIÉN LOS INDENTA. Dentro de un ítem de lista los cuatro quedan con dos espacios
+   * adelante (medido con el prettier del repo). El matcher hacía `trimEnd()`, que no toca el
+   * principio de la línea, así que un conflicto dentro de una lista pasaba igual.
+   */
+  it("reconoce un marcador indentado, que es lo que deja prettier dentro de una lista", () => {
+    for (const marca of [`${LT} HEAD`, `${BASE} 850fb41`, EQ, `${GT} 850fb41`])
+      expect(marcadoresDe(`- un item\n\n  ${marca}\n`)).toEqual([`3: ${marca}`]);
   });
 
   it("reconoce las tres formas y la que escapa prettier", () => {
