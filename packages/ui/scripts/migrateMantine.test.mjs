@@ -354,6 +354,47 @@ describe("Table.* → KapiSheet*", () => {
     expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
   });
 
+  /*
+   * LOS DOS AGUJEROS QUE LA REVISIÓN LE ENCONTRÓ A LA PRIMERA GUARDA, verificados corriéndola.
+   *
+   * La pregunta estaba mal planteada. Preguntaba «¿hay ALGÚN miembro visible en esta expresión?» y,
+   * si lo había, dejaba pasar la expresión ENTERA. Así que un componente opaco AL LADO de un
+   * miembro visible se colaba —que es el patrón de carga más común— y la familia migraba con él
+   * adentro: el mismo «Table component was not found in the tree» que esta guarda venía a cerrar.
+   *
+   * La pregunta correcta es «¿todo lo que esta expresión puede ENTREGAR al slot es verificable?».
+   */
+  it("un opaco al lado de un miembro visible no se cuela: el ternario de carga", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{cargando ? <FilasEsqueleto /> : filas.map((x) => <Table.Tr key={x}><Table.Td>{x}</Table.Td></Table.Tr>)}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.converted).toBe(0);
+    expect(r.text).toBe(src);
+  });
+
+  it("un componente que envuelve la fila dentro de un `.map` tampoco", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{filas.map((x) => <MiFila key={x}><Table.Td>{x}</Table.Td></MiFila>)}</Table.Tbody></Table>;\n`;
+    expect(migrateMantine(src, { filename: "t.jsx" }).converted).toBe(0);
+  });
+
+  /*
+   * Y LOS DOS QUE BLOQUEABA DE MÁS. Una guarda que caza de más frena migraciones que andaban, y en
+   * un codemod eso es tan caro como el defecto.
+   */
+  it("un elemento nativo dentro de un `.map` migra, igual que como hijo directo", () => {
+    const r = migrateMantine(
+      `${T}const t = <Table><Table.Tbody>{filas.map((x) => <tr key={x}><td>{x}</td></tr>)}</Table.Tbody></Table>;\n`,
+      { filename: "t.jsx" }
+    );
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("el grupo avisa que hay partes sueltas cuando el bloqueo es por un huérfano", () => {
+    const src = `${T}const filas = <Table.Tr><Table.Td>x</Table.Td></Table.Tr>;\nconst t = <Table><Table.Tbody>{filas}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.report.some((e) => e.group && /partes de la familia sueltas/.test(e.message))).toBe(true);
+  });
+
   it("Table.ScrollContainer queda y se reporta como sin cubrir", () => {
     const r = migrateMantine(
       `${T}<Table.ScrollContainer minWidth={500}><Table><Table.Tbody /></Table></Table.ScrollContainer>;\n`,
@@ -376,6 +417,25 @@ describe("Table.* → KapiSheet*", () => {
 describe("reactstrap Row / Col → KapiGrid / KapiCol", () => {
   const H = 'import { Row, Col, Card } from "reactstrap";\n';
   const g = (body) => migrateMantine(H + body, { filename: "g.js" });
+
+  /*
+   * LA GUARDA DE SLOT NO APLICA A REACTSTRAP, y declararla acá fue un error de simetría.
+   *
+   * Existe por UN motivo: `Table.Tr` de Mantine lee un contexto de React que pone `<Table>`, así
+   * que un miembro de Mantine dentro de una raíz migrada revienta al renderizar. `Col` de
+   * reactstrap no lee contexto de nadie —son clases de Bootstrap—, así que ahí no hay crash que
+   * evitar, y bloquear le recortaba cobertura a entradas que ya migraban.
+   */
+  it("un componente propio dentro de un Row no bloquea la familia: Col no usa contexto", () => {
+    const r = g("<Row><MiColumna /></Row>;\n");
+    expect(r.text).toContain("<KapiGrid columns={12}");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("una expresión opaca dentro de un Row tampoco", () => {
+    const r = g("<Row>{columnas}</Row>;\n");
+    expect(r.text).toContain("<KapiGrid columns={12}");
+  });
 
   it("Row → grilla de 12 columnas medida contra la ventana; Col → span por breakpoint con NÚMEROS", () => {
     const r = g('<Row className="mb-2"><Col xs="12" md="6" lg={4}>a</Col><Col sm="6">b</Col></Row>;\n');
