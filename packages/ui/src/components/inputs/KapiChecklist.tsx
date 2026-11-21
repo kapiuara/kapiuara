@@ -77,6 +77,12 @@ export type KapiChecklistProps<Id extends string = string> = Omit<
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo la lista (la envuelve en un `KapiField` sin etiqueta). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `help`). `className` va a la raíz de la lista. */
   fieldClassName?: string | undefined;
   /**
@@ -122,6 +128,7 @@ export function KapiChecklist<Id extends string = string>({
   onChange,
   label,
   help,
+  error,
   fieldClassName,
   readOnly: readOnlyProp,
   invalid,
@@ -139,7 +146,7 @@ export function KapiChecklist<Id extends string = string>({
   ...rest
 }: KapiChecklistProps<Id>) {
   const text = useLabels("checklist", DEFAULT_CHECKLIST_LABELS, labels);
-  const own = useOwnField({ help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const own = useOwnField({ help, error, required, invalid, readOnly: readOnlyProp, fieldClassName });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const baseId = useId();

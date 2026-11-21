@@ -14,7 +14,7 @@ import {
 import { Eye, EyeOff, X } from "lucide-react";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
 import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
@@ -47,6 +47,12 @@ type KapiInputOwnProps = {
   required?: boolean | undefined;
   /** Ayuda / mensaje de error bajo el control (toma el color de `invalid` o `status`). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` contenedor (si lo hay). `className` va al control. */
   fieldClassName?: string | undefined;
 };
@@ -170,6 +176,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     label,
     required,
     help,
+    error,
     fieldClassName,
     className,
     multiline,
@@ -188,7 +195,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   } = props;
   // Con `multiline` es del textarea; si no, del input (lo garantizan las sobrecargas).
   const ref = refProp as Ref<HTMLInputElement | HTMLTextAreaElement> | undefined;
-  const { invalid, status } = resolveValidation(invalidProp, statusProp);
+  const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   const tx = useLabels("input", DEFAULT_INPUT_LABELS, labels);
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const size = resolveGroupSize(sizeProp, useKapiInputGroup()?.size);
@@ -220,6 +227,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     id,
     label,
     help,
+    error,
     required,
     invalid: invalidProp,
     status: statusProp,
