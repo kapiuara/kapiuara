@@ -404,6 +404,15 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
       inline, gráfico de torta/dona/radial, y los hooks `useDisclosure` / `useDebouncedValue` /
       `useElementSize`. ~150 usos repartidos. Se puede cortar en varios commits.
       Ruta: **delegada**.
+      - **MEDIDO en `portal` (2026-11-21, T13).** De las 833 call sites de Mantine que quedan tras
+        el codemod, **sólo 29 (3,5%) no tienen equivalente uno a uno**, y son estas siete:
+        `PasswordInput` 12 (`KapiInput type="password"` anda, pero **sin el ojito de revelar**),
+        `ThemeIcon` 6, `Collapse` 3 (`KapiCollapsiblePanel` trae cabecera propia: no hay colapsable
+        desnudo), `Stepper` 3 (`KapiWizard` es un flujo, no un indicador de pasos clickeable),
+        `CopyButton` 3, `Burger` 1 (el toggle lo trae `KapiShell`) y `PinInput` 1.
+        **O sea que el orden de esta tarea cambia:** el ojito de `PasswordInput` solo vale 12 de los
+        29, y `Indicator`/`ColorInput`/`FileInput`/los gráficos —que estaban en la lista— no aparecen
+        ni una vez en `portal`. Priorizar por lo medido, no por la lista original.
 - [ ] **T11 (S1) Puente de formularios.** `@mantine/form` se usa con 147 `getInputProps` sólo en
       sistema_ticket. El `onChange` de Kapi difiere por control (valor en `KapiSelect`/
       `KapiDatePicker`, evento en `KapiInput`/`KapiTextarea`/`KapiSwitch`), así que el spread **no
@@ -574,10 +583,31 @@ usuario.
          PATH es 11.1.2). Declarado en el piloto.
       4. `portal` tenía ya 2 errores de lint en `public/tema-inicial.js`, ajenos al piloto.
 
-      **Lo que queda del piloto:** las ~642 call sites que el codemod no cubre por diseño (Button,
-      Group, Stack, los inputs, Alert, Skeleton, Modal, Menu, Tooltip…). La librería **sí** tiene
-      equivalente para casi todas; lo que falta es traducirlas, y ese número es el que hay que medir
-      migrando una pantalla entera a mano.
+      **EL HALLAZGO QUE REENCUADRA EL PLAN: la cobertura de componentes NO es el problema.** Tras
+      el codemod quedan **833 call sites** (914 menos las 81 que migró; verificado contando sobre
+      `HEAD~1` y `HEAD`). Clasificadas una por una contra los 488 exports de la librería:
+
+      | | call sites | |
+      |---|---|---|
+      | equivalente **directo** | **804** | **96,5%** |
+      | equivalente **parcial** | 17 | 2,0% |
+      | **sin** equivalente | 12 | 1,4% |
+
+      Las 29 que no son uno a uno están en siete componentes, y el detalle está en T10. Esto
+      confirma con números lo que L1 había dicho de palabra: **el obstáculo no es la cobertura, es
+      el volumen de traducción.** 804 call sites que el codemod no automatiza y que la librería sí
+      sabe dibujar.
+
+      **Y lo que SÍ bloquea una pantalla real.** `Aplicaciones.jsx` (39 call sites, con test, sin
+      `@mantine/form`) fue el candidato para medir el costo a mano, y **no se puede migrar uno a
+      uno**: necesita `Collapse` (1) y `Stepper` (3). O sea que 4 call sites de 39 obligan a sumar
+      dos componentes o a rediseñar la pantalla. Esa es la forma real del costo: no un porcentaje
+      parejo, sino un puñado de huecos que caen justo en pantallas enteras. Medir el costo por call
+      site a mano queda pendiente y hay que hacerlo en una pantalla que mapee entera.
+
+      **Validación cruzada de la guarda nueva:** `Aplicaciones.jsx` dibuja sus filas con
+      `<FilasEsqueleto/>`, que es exactamente el patrón que la guarda del defecto (b) bloquea. Su
+      familia `<Table>` queda sin migrar, y eso es lo correcto.
 
 ## RELEASE CERRADO — `@kapiuara/ui@0.16.0` publicada y verificada (2026-11-20)
 
