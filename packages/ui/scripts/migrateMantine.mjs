@@ -687,7 +687,7 @@ const REGISTRY = {
     "Table.Caption": { translate: tableCaption, family: "mantine-table", role: "member" }
   },
   [REACTSTRAP]: {
-    Row: { translate: rowTranslator, family: "reactstrap-grid", role: "root", slot: true },
+    Row: { translate: rowTranslator, family: "reactstrap-grid", role: "root" },
     Col: { translate: colTranslator, family: "reactstrap-grid", role: "member" }
   }
 };
@@ -968,42 +968,91 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
    * - Lo que no se puede verificar es una expresión que no deja ver NINGÚN miembro (`{filas}`): ahí
    *   el contenido viene de otro lado.
    */
-  const contieneMiembro = (nodo, familia) => {
-    let hay = false;
-    const ver = (n) => {
-      if (hay) return;
-      if (infos.get(n)?.reg?.family === familia) {
-        hay = true;
-        return;
-      }
-      ts.forEachChild(n, ver);
-    };
-    ts.forEachChild(nodo, ver);
-    return hay;
+  /**
+   * Los elementos JSX que una expresión puede ENTREGAR al slot, o `null` si no se puede saber.
+   *
+   * La primera versión de esta guarda preguntaba «¿hay ALGÚN miembro visible acá adentro?» y, si lo
+   * había, dejaba pasar la expresión entera. Eso tenía el agujero justo en el patrón más común:
+   * `{cargando ? <FilasEsqueleto/> : filas.map((x) => <Table.Tr/>)}` tiene un `Table.Tr` a la vista,
+   * así que pasaba, y la familia migraba con el componente opaco adentro. O sea el mismo
+   * «Table component was not found in the tree» que la guarda venía a cerrar.
+   *
+   * La pregunta correcta no es si hay un miembro, es si TODO lo que la expresión puede entregar se
+   * puede verificar. Por eso esto recorre las posiciones de resultado —las dos ramas de un ternario,
+   * el cuerpo del callback de un `.map`, los elementos de un array, el lado derecho de un `&&`— y
+   * devuelve `null` en cuanto llega a algo que no sabe leer (un identificador, una llamada ajena).
+   */
+  const UNIR = (listas) => (listas.some((l) => l === null) ? null : listas.flat());
+  const entregasDe = (nodo) => {
+    if (nodo === undefined) return [];
+    if (ts.isJsxText(nodo)) return [];
+    if (ts.isParenthesizedExpression(nodo)) return entregasDe(nodo.expression);
+    if (ts.isJsxExpression(nodo)) return entregasDe(nodo.expression);
+    if (ts.isJsxElement(nodo) || ts.isJsxSelfClosingElement(nodo)) return [nodo];
+    if (ts.isJsxFragment(nodo)) return UNIR(nodo.children.map(entregasDe));
+    if (ts.isConditionalExpression(nodo))
+      return UNIR([entregasDe(nodo.whenTrue), entregasDe(nodo.whenFalse)]);
+    if (ts.isBinaryExpression(nodo)) {
+      const k = nodo.operatorToken.kind;
+      // `cond && <X/>` sólo puede entregar la derecha; `a || b` y `a ?? b`, cualquiera de las dos.
+      if (k === ts.SyntaxKind.AmpersandAmpersandToken) return entregasDe(nodo.right);
+      if (k === ts.SyntaxKind.BarBarToken || k === ts.SyntaxKind.QuestionQuestionToken)
+        return UNIR([entregasDe(nodo.left), entregasDe(nodo.right)]);
+      return null;
+    }
+    if (ts.isArrayLiteralExpression(nodo)) return UNIR(nodo.elements.map(entregasDe));
+    if (
+      ts.isCallExpression(nodo) &&
+      ts.isPropertyAccessExpression(nodo.expression) &&
+      (nodo.expression.name.text === "map" || nodo.expression.name.text === "flatMap")
+    )
+      return UNIR(nodo.arguments.map(entregasDe));
+    if (ts.isArrowFunction(nodo) || ts.isFunctionExpression(nodo)) {
+      if (!ts.isBlock(nodo.body)) return entregasDe(nodo.body);
+      const salidas = [];
+      let sabemos = true;
+      const ver = (n) => {
+        if (ts.isFunctionLike(n)) return; // un closure de adentro no entrega a ESTE slot
+        if (ts.isReturnStatement(n)) {
+          const e = entregasDe(n.expression);
+          if (e === null) sabemos = false;
+          else salidas.push(...e);
+        }
+        ts.forEachChild(n, ver);
+      };
+      ts.forEachChild(nodo.body, ver);
+      return sabemos ? salidas : null;
+    }
+    // Lo que no renderiza nada es inofensivo; el resto, no se sabe.
+    if (
+      nodo.kind === ts.SyntaxKind.NullKeyword ||
+      nodo.kind === ts.SyntaxKind.TrueKeyword ||
+      nodo.kind === ts.SyntaxKind.FalseKeyword ||
+      ts.isStringLiteral(nodo) ||
+      ts.isNumericLiteral(nodo) ||
+      (ts.isIdentifier(nodo) && nodo.text === "undefined")
+    )
+      return [];
+    return null;
   };
-  const esLiteralInocuo = (expr) =>
-    expr === undefined ||
-    expr.kind === ts.SyntaxKind.NullKeyword ||
-    expr.kind === ts.SyntaxKind.TrueKeyword ||
-    expr.kind === ts.SyntaxKind.FalseKeyword ||
-    ts.isStringLiteral(expr) ||
-    ts.isNumericLiteral(expr) ||
-    (ts.isIdentifier(expr) && expr.text === "undefined");
+  const nombreDe = (el) => (ts.isJsxElement(el) ? el.openingElement : el).tagName.getText(sf);
+
   for (const info of ordered) {
     if (!info.reg?.slot || !info.reg.family || !ts.isJsxElement(info.node)) continue;
     for (const hijo of info.node.children) {
+      const entregas = entregasDe(hijo);
       let opaco;
-      if (ts.isJsxElement(hijo) || ts.isJsxSelfClosingElement(hijo)) {
-        if (infos.get(hijo)?.reg?.family === info.reg.family) continue;
-        const nombre = (ts.isJsxElement(hijo) ? hijo.openingElement : hijo).tagName.getText(sf);
-        // Sólo los componentes pueden emitir un miembro ajeno; un elemento nativo no.
-        if (!/^[A-Z]/.test(nombre)) continue;
-        opaco = `<${nombre} />`;
-      } else if (ts.isJsxExpression(hijo)) {
-        if (esLiteralInocuo(hijo.expression)) continue;
-        if (contieneMiembro(hijo, info.reg.family)) continue;
-        opaco = `{${hijo.expression.getText(sf).slice(0, 24)}}`;
-      } else continue;
+      if (entregas === null) {
+        const expr = ts.isJsxExpression(hijo) ? hijo.expression : hijo;
+        opaco = `{${(expr?.getText(sf) ?? "?").slice(0, 24)}}`;
+      } else {
+        // Sólo un COMPONENTE puede emitir un miembro ajeno; un elemento nativo dibuja lo que dice.
+        const ajeno = entregas.find(
+          (e) => infos.get(e)?.reg?.family !== info.reg.family && /^[A-Z]/.test(nombreDe(e))
+        );
+        if (ajeno === undefined) continue;
+        opaco = `<${nombreDe(ajeno)} />`;
+      }
       info.blockers.push({
         node: hijo,
         prop: undefined,
