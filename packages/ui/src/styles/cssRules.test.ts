@@ -44,8 +44,13 @@ const BASE_DIR = join(SRC, "styles");
  * touch.css) es una regla de la RAÍZ que mueve tokens y no de un componente, así que no tiene CSS
  * co-locado donde ir, y los altos que pasaron de px a `calc(var(--kapi-ctl-h*) - Npx)` son más
  * largos que el literal. Medido después: 104.658.
+ * Subido a 104.900 por el ojo de `reveal` en `KapiInput`: la caja del input (`.kapi-inputbox__*`)
+ * vive entera en la base porque la comparten varios controles, y partir UN botón de esa familia a
+ * un CSS co-locado la dejaría en dos archivos con el orden de la cascada dependiendo de los
+ * imports. Son 190 bytes y es sólo de selectores: el ojo COMPARTE las reglas del botón de limpiar
+ * en vez de repetirlas. Medido después: 104.890.
  */
-const BASE_MAX_BYTES = 104_700;
+const BASE_MAX_BYTES = 104_900;
 
 const walk = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

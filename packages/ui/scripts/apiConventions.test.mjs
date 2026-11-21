@@ -80,6 +80,12 @@ const TONO_EXENTO = new Map([
  */
 const APERTURA_EXENTA = new Map([
   [
+    "KapiCollapse",
+    "no trae disparador: es la pieza desnuda que pliega contenido, y el botón lo pone la app. " +
+      "Nada de adentro puede cerrarlo, así que `onClose` sería una prop muerta y `defaultOpen` " +
+      "prometería un estado interno que no existe. Mismo criterio que `KapiLoading`."
+  ],
+  [
     "KapiLoading",
     "el usuario no puede cerrarlo: tapa la pantalla mientras algo carga y lo baja quien lo subió. " +
       "La convención pide `onClose` sólo si el usuario puede cerrar."
