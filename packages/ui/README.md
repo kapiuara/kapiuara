@@ -659,6 +659,51 @@ import "@kapiuara/ui/styles.css";
 - Una raíz `.kapi` puesta a mano (`<div className="kapi">`) sigue siendo el marco de la app y no fija nada: para
   embeber usa `KapiRoot`.
 
+### Convivir con una app que ya tiene su diseño
+
+Envolver una app existente en `KapiRoot` —que es lo que pide una migración gradual, con componentes de Kapi
+desperdigados por muchas pantallas— toca dos cosas del host, y las dos se arreglan en la misma línea. Medido en
+un front real de Mantine, con capturas y contraste:
+
+```tsx
+const MARCA = { font: "'Public Sans', system-ui, sans-serif" }; // fuera del componente: un objeto nuevo
+// por render recalcula el tema entero
+<KapiRoot brandTheme={MARCA} theme={esquemaDelHost}>
+  <App />
+</KapiRoot>;
+```
+
+- **La tipografía.** `.kapi` declara `font-family: var(--kapi-font)` y eso **hereda a toda la app**, así que sin
+  hacer nada el menú y las tablas del host pasan a la fuente de Kapi. Se corrige con `brandTheme.font`, que es la
+  puerta prevista. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
+  que le pases (ver el JSDoc de `KapiRootProps`), así que por ahí sólo saldría con un `!important`.
+- **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Sin eso cada una
+  decide por su lado —la librería con `localStorage` y `prefers-color-scheme`— y quedan desincronizadas: el host
+  en oscuro y los componentes de Kapi en claro. **No es cosmético:** medido en Chromium sobre una pantalla real,
+  el texto quedaba en **2,87:1** sobre el fondo oscuro del host, por debajo del 4,5:1 de WCAG AA, mientras la
+  tinta propia del host daba 15,58:1. Con `theme` sincronizado, **7,00:1**.
+- Lo que **no** hace falta tocar: el CSS de la librería no se mete con los estilos del host. Medido con capturas
+  antes y después sobre tres pantallas: **0 píxeles** de diferencia al importar `styles.css`.
+
+#### Verificar que se lee bien SOBRE TU fondo
+
+`checkThemeContrast` mide pares de tokens de un mapa ya resuelto, así que para comprobar la tinta de Kapi
+contra la superficie de tu app **le pasás tu color en lugar del suyo**. No hace falta nada nuevo:
+
+```ts
+import { checkThemeContrast } from "@kapiuara/ui";
+import { tokensDark } from "@kapiuara/tokens";
+
+// El fondo real de tu app en oscuro, en vez del de la librería.
+const fallas = checkThemeContrast({ ...tokensDark, "--kapi-bg": "#0b1626", "--kapi-card": "#0b1626" });
+expect(fallas).toEqual([]); // en tu suite, no en la nuestra: el fondo lo conocés vos
+```
+
+Vale la pena tenerlo como test de la app. Con el tema desincronizado —la librería en claro y el host en
+oscuro— esto devuelve 21 pares por debajo de 4,5:1, el peor en **1,43:1**, y lo dice antes de que alguien
+abra el navegador. El gate de contraste de esta librería mide SUS tokens contra SUS superficies, que es lo
+único que puede saber: el fondo de tu app lo conocés vos.
+
 ## iframes y shadow DOM
 
 Kapi se puede renderizar dentro de un `<iframe>` del mismo origen (portal de React a `iframe.contentDocument`, o
