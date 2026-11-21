@@ -19,6 +19,15 @@
     --kapi-ctl-h-sm: var(--kapi-tap);
     --kapi-ctl-h: var(--kapi-tap);
   }
+  /* Piso táctil de la densidad (los bloques de tokens.css van con :where, así que un atributo les
+     gana sin depender del orden). densityFloor.test.ts modela la cascada. */
+  .kapi[data-density] {
+    --kapi-ctl-h-sm: var(--kapi-tap);
+    --kapi-ctl-h: var(--kapi-tap);
+  }
+  .kapi[data-density="compact"] {
+    --kapi-ctl-h-lg: var(--kapi-tap);
+  }
 
   /* 1. Crecer */
   .kapi

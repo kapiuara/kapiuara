@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clusterProps, gapValue, gridColumns, gridProps, stackProps } from "./layoutPrimitives";
+import { boxStyle, clusterProps, gapValue, gridColumns, gridProps, stackProps } from "./layoutPrimitives";
 
 describe("gapValue", () => {
   it("número -> px, string pasa, undefined queda", () => {
@@ -96,5 +96,28 @@ describe("stackProps: fill", () => {
 
   it("`fill: false` es lo mismo que no pasarlo", () => {
     expect(stackProps({ fill: false }).className).toBe("kapi-stackx");
+  });
+});
+
+describe("boxStyle", () => {
+  it("no escribe nada sin props", () => {
+    expect(boxStyle({})).toEqual({});
+  });
+  it("pad cubre los cuatro lados y padX/padY lo pisan por eje, sin usar el atajo `padding`", () => {
+    expect(boxStyle({ pad: 8 })).toEqual({
+      paddingTop: "8px",
+      paddingBottom: "8px",
+      paddingLeft: "8px",
+      paddingRight: "8px"
+    });
+    expect(boxStyle({ pad: 8, padX: "2rem" })).toMatchObject({
+      paddingTop: "8px",
+      paddingLeft: "2rem",
+      paddingRight: "2rem"
+    });
+    expect(boxStyle({ padY: 4 })).toEqual({ paddingTop: "4px", paddingBottom: "4px" });
+  });
+  it("el style del consumidor gana", () => {
+    expect(boxStyle({ pad: 8, style: { paddingTop: 1 } }).paddingTop).toBe(1);
   });
 });

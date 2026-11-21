@@ -1,0 +1,96 @@
+/**
+ * Altos en px que NO escalan con la densidad, cada uno con el motivo. `controlHeights.test.ts` falla
+ * ante un `height`/`min-height` en px (de más de 2.5px) que no esté derivado de `--kapi-ctl-h*` /
+ * `--kapi-tap` ni figure acá, y ante una entrada que ya no existe. La clave es `archivo::selector`.
+ * Los hairlines de 1/1.5/2px son crudos a propósito (CLAUDE.md) y el gate ni los mira.
+ */
+export const RAW_HEIGHT_REASONS: Record<string, string> = {
+  glyph:
+    "Un dibujo, no una caja de control: punto, muestra de leyenda, avatar, ícono de estado, número de paso o spinner. Su tamaño es el del arte, y escalarlo con la densidad deformaría la marca.",
+  "form-glyph":
+    "El arte de un checkbox, radio, switch o slider (la marca de 9px, la perilla, el riel). Está proporcionado al texto del campo y no a --kapi-ctl-h; la caja que se hace clic es la del campo.",
+  "micro-target":
+    "Ícono chico DENTRO de otro control o de una fila de alto fijo (cerrar, quitar, acción de fila, expandir). Conserva su tamaño visual a propósito y el objetivo táctil lo da el ::before invisible de touch.css; crecerlo con la densidad desbordaría la fila o el campo que lo aloja.",
+  "fixed-geometry":
+    "Geometría que no es un control: mínimo de contenido (una celda de calendario, las filas de un textarea), asa de resize, ancho de scrollbar, separador, botón flotante (FAB) o tarjeta de marca del rail. Pertenece al layout, no a la escala de controles.",
+  "follow-up":
+    "Botón suelto que SÍ debería derivar de --kapi-ctl-h* pero vive en una columna o cabecera de ancho fijo (strip del panel, cabecera del panel, reabrir el drawer), así que derivarlo reacomoda el layout y no es un cambio neutro. Pendiente: ver T7 en odd/tasks/libreria-reemplaza-los-fronts.md.",
+  "wcag-target":
+    'El piso de 24px de tamaño de destino de WCAG 2.5.8. NO es un tamaño del design system: es una constante del estándar, y por eso NO debe derivar de --kapi-ctl-h*. Si derivara, `density="compact"` lo bajaría de 24 y rompería el criterio justo donde el espacio ya es escaso, que es donde más importa. Va sobre el elemento CLICKEABLE, no sobre su variante de sólo lectura: un chip que no se puede tocar no es un destino y estirarlo sólo gasta alto.'
+};
+
+export const RAW_HEIGHTS: Record<string, string> = {
+  "styles/shell.css::.kapi-ctxslot__reopen": "follow-up",
+  "styles/kapi.css::*::-webkit-scrollbar": "fixed-geometry",
+  "styles/kapi.css::.kapi-upload__ico": "glyph",
+  "styles/kapi.css::.kapi-rail__brand": "fixed-geometry",
+  "styles/kapi.css::.kapi-rail__avatar": "glyph",
+  "styles/kapi.css::.kapi-tl-dot": "glyph",
+  "styles/kapi.css::.kapi-fab": "fixed-geometry",
+  "styles/kapi.css::.kapi-ctxslot__reopen": "follow-up",
+  "styles/kapi.css::.kapi-ctxrec__av": "fixed-geometry",
+  "styles/kapi.css::.kapi-modal__x": "micro-target",
+  "styles/kapi.css::.kapi-confirm__icon": "glyph",
+  "styles/kapi.css::textarea.kapi-input": "fixed-geometry",
+  'styles/kapi.css::.kapi-checkcard input[type="checkbox"]': "form-glyph",
+  'styles/kapi.css::.kapi-checkcard input[type="checkbox"]:checked::after': "form-glyph",
+  "styles/kapi.css::.kapi-switch": "form-glyph",
+  "styles/kapi.css::.kapi-switch__track::before": "form-glyph",
+  "styles/kapi.css::.kapi-toast__icon": "glyph",
+  "styles/kapi.css::.kapi-spinner": "glyph",
+  "styles/kapi.css::.kapi-spinner--sm": "glyph",
+  "styles/kapi.css::.kapi-shape": "glyph",
+  "styles/kapi.css::.kapi-shape__close": "micro-target",
+  "styles/kapi.css::.kapi-acct__av": "glyph",
+  "styles/kapi.css::.kapi-actcol__in button": "micro-target",
+  "styles/kapi.css::.kapi-step__dot": "glyph",
+  "styles/kapi.css::.kapi-wz__num": "glyph",
+  "styles/kapi.css::.kapi-fab-main": "fixed-geometry",
+  "styles/kapi.css::.kapi-fab-act__btn": "fixed-geometry",
+  "components/inputs/inputsExtra.css::.kapi-slider__input": "form-glyph",
+  "components/inputs/inputsExtra.css::.kapi-slider__input::-webkit-slider-runnable-track": "form-glyph",
+  "components/inputs/inputsExtra.css::.kapi-slider__input::-moz-range-track": "form-glyph",
+  "components/inputs/inputsExtra.css::.kapi-slider__input::-moz-range-progress": "form-glyph",
+  "components/inputs/inputsExtra.css::.kapi-slider__input::-webkit-slider-thumb": "form-glyph",
+  "components/inputs/inputsExtra.css::.kapi-slider__input::-moz-range-thumb": "form-glyph",
+  'components/inputs/inputsExtra.css::.kapi-checkcard input[type="radio"]': "form-glyph",
+  "components/inputs/KapiChecklist.css::.kapi-checklist__box": "form-glyph",
+  "components/inputs/KapiSelect.css::.kapisel__chip-x": "micro-target",
+  "components/inputs/KapiSelect.css::.kapisel__clear": "micro-target",
+  "components/navigation/navigation.css::.kapi-cpanel__stripbtn": "follow-up",
+  "components/navigation/navigation.css::.kapi-cpanel__fold": "follow-up",
+  "components/navigation/navigation.css::.kapi-ctxpanel__resize::after": "fixed-geometry",
+  "components/navigation/navigation.css::.kapi-ctxslot__resize::after": "fixed-geometry",
+  "components/navigation/navigation.css::.kapi-ctxitem__initial": "glyph",
+  "components/navigation/KapiNavBadge.css::.kapi-badge.kapi-navbadge--corner": "glyph",
+  "components/navigation/KapiNavBadge.css::.kapi-badge.kapi-navbadge--dot": "glyph",
+  "components/navigation/KapiNavBadge.css::.kapi-badge.kapi-navbadge--corner.kapi-navbadge--dot": "glyph",
+  "components/data/KapiLineChart.css::.kapi-linechart__swatch": "glyph",
+  "components/data/KapiLineChart.css::.kapi-linechart__dotwrap": "glyph",
+  "components/data/KapiTable.css::.kapi-expandcol__btn": "micro-target",
+  "components/data/KapiTable.css::.kapi-tablefoot__page": "fixed-geometry",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__day": "fixed-geometry",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__day.is-today .kapi-evcal__daynum": "glyph",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__dot": "glyph",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__ev--sigue": "wcag-target",
+  "components/data/KapiEventCalendar.css::button.kapi-evcal__ev": "wcag-target",
+  "components/data/KapiEventCalendar.css::.kapi-evcal__more": "wcag-target",
+  "components/data/KapiBarChart.css::.kapi-barchart__swatch": "glyph",
+  "components/data/KapiSparkline.css::.kapi-sparkline__last": "glyph",
+  "components/data/KapiHeatmap.css::.kapi-heatmap__swatch": "glyph",
+  "components/chat/chat.css::.kapi-typing__dot": "glyph",
+  "components/overlays/KapiOffcanvas.css::.kapi-offc__resize::after": "fixed-geometry",
+  "components/feedback/KapiUnsavedBar.css::.kapi .kapi-unsaved-bar__dot": "glyph",
+  "components/feedback/feedback.css::.kapi-alert__ico--custom": "glyph",
+  "components/feedback/feedback.css::.kapi .kapi-fab-panel__close": "follow-up",
+  "components/feedback/feedback.css::.kapi-empty__icon": "glyph",
+  "components/display/display.css::.kapi-badge__dot": "glyph",
+  "components/display/display.css::.kapi-avatar": "glyph",
+  "components/display/display.css::.kapi-avatar--sm": "glyph",
+  "components/display/display.css::.kapi-avatar--lg": "glyph",
+  "components/display/display.css::.kapi-tag__remove": "micro-target",
+  "components/display/display.css::.kapi-tag--sm .kapi-tag__remove": "micro-target",
+  "components/layout/KapiRail.css::.kapi-rail__sep": "fixed-geometry",
+  "components/layout/KapiAccessCard.css::.kapi-accesscard__icon": "glyph",
+  "components/layout/KapiNotificationBell.css::.kapi-bell__dot": "glyph"
+};

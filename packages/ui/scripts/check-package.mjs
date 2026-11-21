@@ -46,6 +46,21 @@ if (!existsSync(join(PKG, "dist"))) {
 }
 
 /**
+ * El LICENSE del paquete tiene que nombrarlo. npm incluye en el tarball sólo el LICENSE del propio
+ * paquete, así que uno que no diga qué cubre deja al que lo recibe sin saber el alcance.
+ *
+ * Esta regla ya existía en `@kapiuara/access` y acá no, y la asimetría costó: al pasar los tres
+ * paquetes a MIT, el texto canónico reemplazó al propietario y se llevó la línea que nombraba el
+ * paquete. El gate de `access` lo cazó en el CI; el de `ui` dejó pasar exactamente el mismo defecto
+ * porque no lo miraba. Un gate que vive en un solo paquete de tres sólo cubre un tercio.
+ */
+const { name } = JSON.parse(readFileSync(join(PKG, "package.json"), "utf8"));
+if (!readFileSync(join(PKG, "LICENSE"), "utf8").includes(name)) {
+  stderr.write(`El LICENSE no nombra a ${name}: nombra otro paquete, o ninguno.\n`);
+  exit(1);
+}
+
+/**
  * Techos de lo que de verdad viaja por la red, en bytes gzip.
  *
  * Existen porque los números ya eran buenos y nada los vigilaba: `cssRules.test.ts` acota la BASE

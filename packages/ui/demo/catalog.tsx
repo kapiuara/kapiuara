@@ -45,6 +45,9 @@ const PersonasCardDemo = view(() => import("./views/PersonasCardDemo"), "Persona
 const NavigationDemo = view(() => import("./views/NavigationDemo"), "NavigationDemo");
 const StepsDemo = view(() => import("./views/StepsDemo"), "StepsDemo");
 const ConfigDemo = view(() => import("./views/ConfigDemo"), "ConfigDemo");
+const TextPrimitivesDemo = view(() => import("./views/TextPrimitivesDemo"), "TextPrimitivesDemo");
+const ToneFamiliesDemo = view(() => import("./views/ToneFamiliesDemo"), "ToneFamiliesDemo");
+const SheetDemo = view(() => import("./views/SheetDemo"), "SheetDemo");
 const TypographyDemo = view(() => import("./views/TypographyDemo"), "TypographyDemo");
 const TabsBreadcrumbDemo = view(() => import("./views/TabsBreadcrumbDemo"), "TabsBreadcrumbDemo");
 const ProgressDemo = view(() => import("./views/ProgressDemo"), "ProgressDemo");
@@ -59,6 +62,9 @@ const EmptyDemo = view(() => import("./views/EmptyDemo"), "EmptyDemo");
 const OfflineDemo = view(() => import("./views/OfflineDemo"), "OfflineDemo");
 const DescriptionTagDemo = view(() => import("./views/DescriptionTagDemo"), "DescriptionTagDemo");
 const DividerDemo = view(() => import("./views/DividerDemo"), "DividerDemo");
+const PartsStylingDemo = view(() => import("./views/PartsStylingDemo"), "PartsStylingDemo");
+const DensityDemo = view(() => import("./views/DensityDemo"), "DensityDemo");
+const ColumnGridDemo = view(() => import("./views/ColumnGridDemo"), "ColumnGridDemo");
 const MasonryDemo = view(() => import("./views/MasonryDemo"), "MasonryDemo");
 const ScrollAreaDemo = view(() => import("./views/ScrollAreaDemo"), "ScrollAreaDemo");
 const AccountMenuDemo = view(() => import("./views/AccountMenuDemo"), "AccountMenuDemo");
@@ -113,6 +119,8 @@ export const CATALOG: CatalogGroup[] = [
     icon: <Type {...ICON} />,
     sections: [
       { id: "tipografia", label: "Tipografía", render: () => <TypographyDemo /> },
+      { id: "texto", label: "Texto y cajas", render: () => <TextPrimitivesDemo /> },
+      { id: "familias-tono", label: "Familias de tono", render: () => <ToneFamiliesDemo /> },
       { id: "playground", label: "Playground", render: () => <PlaygroundDemo /> },
       { id: "props", label: "Referencia de props", render: () => <PropsReferenceDemo /> }
     ]
@@ -136,6 +144,7 @@ export const CATALOG: CatalogGroup[] = [
     icon: <Table2 {...ICON} />,
     sections: [
       { id: "tabla", label: "Tabla", render: () => <DataDemo /> },
+      { id: "tabla-totales", label: "Tabla: totales y celdas combinadas", render: () => <SheetDemo /> },
       { id: "tabla-tools", label: "Tabla: columnas y resize", render: () => <TableToolsDemo /> },
       { id: "tabla-seleccion", label: "Tabla: selección por rango", render: () => <TableSelectionDemo /> },
       { id: "tabla-masivas", label: "Tabla: acciones masivas", render: () => <TableBulkDemo /> },
@@ -164,6 +173,9 @@ export const CATALOG: CatalogGroup[] = [
       { id: "shell", label: "Shell (con / sin rail)", render: () => <LayoutDemo /> },
       { id: "card", label: "Card", render: () => <CardDemo /> },
       { id: "divisor", label: "Divisor", render: () => <DividerDemo /> },
+      { id: "personalizar-partes", label: "Personalizar por partes", render: () => <PartsStylingDemo /> },
+      { id: "densidad", label: "Densidad", render: () => <DensityDemo /> },
+      { id: "grilla-columnas", label: "Grilla de columnas", render: () => <ColumnGridDemo /> },
       { id: "masonry", label: "Masonry", render: () => <MasonryDemo /> },
       { id: "scroll-area", label: "Scroll area", render: () => <ScrollAreaDemo /> },
       { id: "menu-cuenta", label: "Menú de cuenta", render: () => <AccountMenuDemo /> },

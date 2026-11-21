@@ -188,6 +188,27 @@ const SEMANTIC = ["success", "info", "warning", "danger"] as const;
 
 const opaque = (color: KapiRgbColor): KapiRgbColor => ({ ...color, a: 1 });
 
+/** The page and card colors a scheme ships with, for code that needs them without a DOM. */
+export const baseSurfaces = (scheme: "light" | "dark"): { bg: string; card: string } => ({
+  bg: BASE_COLORS[scheme].bg,
+  card: BASE_COLORS[scheme].card
+});
+
+/**
+ * The tinted background, border and ink-on-solid of a semantic color. One rule for the four states
+ * `deriveTheme` emits and for the families an app registers (`resolveToneFamilies`), so the two can
+ * never drift: a custom family looks like it belongs next to `success` and `danger`.
+ */
+export const deriveStateRamp = (
+  solid: KapiRgbColor,
+  card: KapiRgbColor,
+  dark: boolean
+): { bg: KapiRgbColor; border: KapiRgbColor; fg: KapiRgbColor } => ({
+  bg: mixColors(solid, card, dark ? 16 : 12),
+  border: mixColors(solid, card, dark ? 35 : 28),
+  fg: readableForeground(solid, FG_CANDIDATES)
+});
+
 /** Walks `ink` toward `bg` as far as `requested` percent, stopping early where any surface would
  * fall under the minimum contrast. If `ink` itself is already under it, returns `ink`. */
 const toward = (
@@ -283,9 +304,10 @@ export const deriveTheme = (theme: KapiCustomTheme): Partial<Record<`--kapi-${st
   ]);
   if (rampSet) families.push(["neutral", ramp["--kapi-muted-2"]]);
   for (const [name, solid] of families) {
-    out[`--kapi-${name}-bg` as KapiTokenName] = hex(mixColors(solid, card, dark ? 16 : 12));
-    out[`--kapi-${name}-border` as KapiTokenName] = hex(mixColors(solid, card, dark ? 35 : 28));
-    out[`--kapi-${name}-fg` as KapiTokenName] = hex(readableForeground(solid, FG_CANDIDATES));
+    const stateRamp = deriveStateRamp(solid, card, dark);
+    out[`--kapi-${name}-bg` as KapiTokenName] = hex(stateRamp.bg);
+    out[`--kapi-${name}-border` as KapiTokenName] = hex(stateRamp.border);
+    out[`--kapi-${name}-fg` as KapiTokenName] = hex(stateRamp.fg);
   }
   if (rampSet) out["--kapi-neutral"] = hex(ramp["--kapi-muted-2"]);
 

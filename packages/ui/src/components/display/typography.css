@@ -1,0 +1,142 @@
+/* Familia de texto: KapiText, KapiTitle y KapiAnchor comparten esta hoja.
+
+   Por qué los modificadores se escriben `.kapi-text.kapi-text--x` (especificidad 0,3,0) y no
+   `.kapi-text--x`. `KapiAnchor` reusa la primitiva `.kapi-link` de kapi.css, que ya fija
+   `font-size: xs` y `font-weight: 700` en (0,2,0). Con (0,3,0) el tamaño y el peso que pide el
+   consumidor ganan sin depender de en qué orden queden las hojas, que por componente no se controla.
+
+   La base no fija tamaño, color ni peso: el texto hereda del contexto, igual que un `<span>`. Eso es
+   lo que hacía `<Text>` de Mantine y es lo que permite poner un KapiText dentro de cualquier cosa. */
+
+.kapi .kapi-text {
+  margin: 0;
+}
+
+/* Título: el nivel decide el elemento (h1 a h6) y el tamaño visual lo decide `size`, aparte. */
+.kapi .kapi-heading {
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--kapi-ink);
+}
+
+/* El link reusa `.kapi-link` (color, hover) pero en texto corrido hereda el tamaño y el peso. Va
+   ANTES de los modificadores para que un `size` o un `weight` explícito lo pise. */
+.kapi .kapi-text.kapi-anchor {
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+.kapi .kapi-text.kapi-anchor--underline-always {
+  text-decoration: underline;
+}
+.kapi .kapi-text.kapi-anchor--underline-never:hover {
+  text-decoration: none;
+}
+
+.kapi .kapi-text.kapi-text--3xs {
+  font-size: var(--kapi-fs-3xs);
+}
+.kapi .kapi-text.kapi-text--2xs {
+  font-size: var(--kapi-fs-2xs);
+}
+.kapi .kapi-text.kapi-text--xs {
+  font-size: var(--kapi-fs-xs);
+}
+.kapi .kapi-text.kapi-text--sm {
+  font-size: var(--kapi-fs-sm);
+}
+.kapi .kapi-text.kapi-text--base {
+  font-size: var(--kapi-fs-base);
+}
+.kapi .kapi-text.kapi-text--body {
+  font-size: var(--kapi-fs-body);
+}
+.kapi .kapi-text.kapi-text--md {
+  font-size: var(--kapi-fs-md);
+}
+.kapi .kapi-text.kapi-text--lg {
+  font-size: var(--kapi-fs-lg);
+}
+.kapi .kapi-text.kapi-text--xl {
+  font-size: var(--kapi-fs-xl);
+}
+.kapi .kapi-text.kapi-text--2xl {
+  font-size: var(--kapi-fs-2xl);
+}
+.kapi .kapi-text.kapi-text--3xl {
+  font-size: var(--kapi-fs-3xl);
+}
+.kapi .kapi-text.kapi-text--4xl {
+  font-size: var(--kapi-fs-4xl);
+}
+
+.kapi .kapi-text.kapi-text--w-regular {
+  font-weight: 400;
+}
+.kapi .kapi-text.kapi-text--w-medium {
+  font-weight: 500;
+}
+.kapi .kapi-text.kapi-text--w-semibold {
+  font-weight: 600;
+}
+.kapi .kapi-text.kapi-text--w-bold {
+  font-weight: 700;
+}
+
+.kapi .kapi-text.kapi-text--muted {
+  color: var(--kapi-muted);
+}
+.kapi .kapi-text.kapi-text--tone-neutral {
+  color: var(--kapi-ink);
+}
+.kapi .kapi-text.kapi-text--tone-primary {
+  color: var(--kapi-primary-ink);
+}
+.kapi .kapi-text.kapi-text--tone-success {
+  color: var(--kapi-success);
+}
+.kapi .kapi-text.kapi-text--tone-info {
+  color: var(--kapi-info);
+}
+.kapi .kapi-text.kapi-text--tone-warning {
+  color: var(--kapi-warning);
+}
+.kapi .kapi-text.kapi-text--tone-danger {
+  color: var(--kapi-danger);
+}
+/* Familia propia de la app: el color llega por `--kapi-tone`, que el componente fija en `style`. */
+.kapi .kapi-text.kapi-text--tone-family {
+  color: var(--kapi-tone);
+}
+
+.kapi .kapi-text.kapi-text--align-start {
+  text-align: start;
+}
+.kapi .kapi-text.kapi-text--align-center {
+  text-align: center;
+}
+.kapi .kapi-text.kapi-text--align-end {
+  text-align: end;
+}
+.kapi .kapi-text.kapi-text--align-justify {
+  text-align: justify;
+}
+
+/* Una línea con elipsis. El elipsis sólo actúa en un bloque: un `<span>` en línea lo ignora, así que
+   truncar lo vuelve de bloque (y `min-width: 0` deja que encoja dentro de un contenedor flex). */
+.kapi .kapi-text.kapi-text--truncate {
+  display: block;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Varias líneas: `KapiText` fija `--kapi-text-lines` con el máximo. */
+.kapi .kapi-text.kapi-text--clamp {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: var(--kapi-text-lines, 2);
+  line-clamp: var(--kapi-text-lines, 2);
+  min-width: 0;
+  overflow: hidden;
+}

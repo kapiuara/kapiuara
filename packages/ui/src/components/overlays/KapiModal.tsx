@@ -20,8 +20,14 @@ import { useMergedRefs } from "../../hooks/mergeRefs";
 import "./KapiModal.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { MODAL_SLOTS } from "./modalSlots";
 
 export type { KapiModalSize } from "./dialogUtils";
+
+/** Partes de `KapiModal` que acepta `classNames`: `overlay`, `root` (la tarjeta), `header`, `title`, `subtitle`, `close`, `body`, `footer`. */
+export type KapiModalClassNames = KapiClassNames<"modal">;
 
 export type KapiModalLabels = { close: string };
 
@@ -46,6 +52,12 @@ export type KapiModalProps = {
   hideHeader?: boolean | undefined;
   /** Clase de la tarjeta del modal. */
   className?: string | undefined;
+  /**
+   * Clases por parte: `classNames={{ header: "mi-header", footer: "mi-pie" }}`. Se suman a las propias,
+   * sin reemplazarlas. `root` es la tarjeta (lo mismo que `className`) y `overlay` el `<dialog>` con el
+   * fondo. Cada parte además lleva `data-slot="modal-<parte>"`.
+   */
+  classNames?: KapiModalClassNames | undefined;
   /** Estilo de la tarjeta del modal. */
   style?: CSSProperties | undefined;
   /** id de la tarjeta del modal. */
@@ -110,6 +122,7 @@ const ModalDialog = ({
   size = "md",
   hideHeader = false,
   className = "",
+  classNames,
   style,
   id,
   ref: cardRefProp,
@@ -172,7 +185,7 @@ const ModalDialog = ({
         ref.current = node;
         dialogRef.current = node;
       }}
-      className="kapi-modal-overlay kapi-modal-dialog"
+      {...slot(MODAL_SLOTS, "overlay", classNames, "kapi-modal-dialog")}
       data-closing={closing || undefined}
       aria-modal="true"
       {...dialogNameProps({
@@ -188,7 +201,12 @@ const ModalDialog = ({
       <div
         ref={cardRefs}
         id={id}
-        className={`${modalClasses(size, className)}${grow ? " kapi-modal--grow" : ""}`}
+        {...slot(
+          MODAL_SLOTS,
+          "root",
+          classNames,
+          `${modalClasses(size, className)}${grow ? " kapi-modal--grow" : ""}`
+        )}
         style={
           grow
             ? ({
@@ -203,7 +221,7 @@ const ModalDialog = ({
           closeButton && (
             <button
               type="button"
-              className="kapi-modal__x kapi-modal__x--float"
+              {...slot(MODAL_SLOTS, "close", classNames, "kapi-modal__x--float")}
               onClick={() => onClose("close-button")}
               aria-label={closeLabel}
             >
@@ -211,17 +229,17 @@ const ModalDialog = ({
             </button>
           )
         ) : (
-          <div className="kapi-modal__head">
+          <div {...slot(MODAL_SLOTS, "header", classNames)}>
             <div>
-              <div id={titleId} className="kapi-modal__title">
+              <div id={titleId} {...slot(MODAL_SLOTS, "title", classNames)}>
                 {title}
               </div>
-              {subtitle && <div className="kapi-modal__sub">{subtitle}</div>}
+              {subtitle && <div {...slot(MODAL_SLOTS, "subtitle", classNames)}>{subtitle}</div>}
             </div>
             {closeButton && (
               <button
                 type="button"
-                className="kapi-modal__x"
+                {...slot(MODAL_SLOTS, "close", classNames)}
                 onClick={() => onClose("close-button")}
                 aria-label={closeLabel}
               >
@@ -230,8 +248,8 @@ const ModalDialog = ({
             )}
           </div>
         )}
-        <div className="kapi-modal__body">{children}</div>
-        {footer && <div className="kapi-modal__foot">{footer}</div>}
+        <div {...slot(MODAL_SLOTS, "body", classNames)}>{children}</div>
+        {footer && <div {...slot(MODAL_SLOTS, "footer", classNames)}>{footer}</div>}
       </div>
     </dialog>,
     root

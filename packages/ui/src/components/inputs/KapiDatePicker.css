@@ -52,7 +52,7 @@
       max-height: 132px;
     }
     .kapi-dp__day {
-      height: 36px;
+      height: calc(var(--kapi-ctl-h) - 4px);
     }
   }
 }

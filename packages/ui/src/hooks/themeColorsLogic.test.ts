@@ -3,6 +3,7 @@ import {
   mergeThemeColors,
   NO_THEME_COLORS,
   parseStoredThemeColors,
+  resolveBrandTheme,
   sanitizeThemeColors,
   serializeThemeColors
 } from "./themeColorsLogic";
@@ -42,5 +43,28 @@ describe("mergeThemeColors", () => {
     expect(mergeThemeColors({ primary: "#111111" }, { primary: undefined }, { primary: "" }, null)).toEqual({
       primary: "#111111"
     });
+  });
+});
+
+describe("resolveBrandTheme", () => {
+  it("una marca plana vale para los dos esquemas y vuelve tal cual (misma referencia)", () => {
+    const brand = { primary: "#0f766e", bg: "#f3f8f7" };
+    expect(resolveBrandTheme(brand, "light")).toBe(brand);
+    expect(resolveBrandTheme(brand, "dark")).toBe(brand);
+  });
+  it("sin marca no hay nada que resolver", () => {
+    expect(resolveBrandTheme(undefined, "dark")).toBeUndefined();
+  });
+  it("la forma por esquema entrega la mitad del esquema que se ve", () => {
+    const brand = { light: { primary: "#0f766e", bg: "#f3f8f7" }, dark: { primary: "#5eead4" } };
+    expect(resolveBrandTheme(brand, "light")).toBe(brand.light);
+    expect(resolveBrandTheme(brand, "dark")).toBe(brand.dark);
+  });
+  it("un esquema que falta no hereda la otra mitad: queda sin marca", () => {
+    expect(resolveBrandTheme({ light: { primary: "#0f766e" } }, "dark")).toBeUndefined();
+  });
+  it("una marca plana con una clave de color llamada como un esquema no existe: `light`/`dark` deciden", () => {
+    // `light`/`dark` no son claves de color, así que su sola presencia elige la forma por esquema.
+    expect(resolveBrandTheme({ dark: { ink: "#fff" } }, "light")).toBeUndefined();
   });
 });

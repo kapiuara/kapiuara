@@ -1,0 +1,56 @@
+import type { HTMLAttributes, Ref } from "react";
+import { renderSlot, type KapiRender, type SlotProps } from "../renderSlot";
+import { joinClasses } from "../rootProps";
+import { boxStyle, type KapiGap } from "./layoutPrimitives";
+import "./KapiBox.css";
+
+/** Elementos que puede dibujar `KapiBox`: contenedores y secciones, no texto ni tablas. */
+export type KapiBoxElement =
+  "div" | "section" | "article" | "aside" | "header" | "footer" | "main" | "nav" | "span";
+
+export type KapiBoxProps = HTMLAttributes<HTMLElement> & {
+  /** Ref al elemento raíz. */
+  ref?: Ref<HTMLElement> | undefined;
+  /**
+   * Elemento que se dibuja.
+   * @default "div"
+   */
+  as?: KapiBoxElement | undefined;
+  /**
+   * Relleno interno en los cuatro lados: número = px, string = largo CSS CON unidad
+   * (`"1rem"`, `"var(--kapi-space-8)"`). Un string sin unidad (`"16"`) lo descarta el navegador en
+   * silencio; lo caza `gapSource.test.ts`. Sin `pad` no hay relleno.
+   */
+  pad?: KapiGap | undefined;
+  /** Relleno a izquierda y derecha; pisa a `pad` en ese eje. */
+  padX?: KapiGap | undefined;
+  /** Relleno arriba y abajo; pisa a `pad` en ese eje. */
+  padY?: KapiGap | undefined;
+  /** Dibuja OTRO elemento con las clases de la caja, como en `KapiButton`. Gana sobre `as`. */
+  render?: KapiRender | undefined;
+};
+
+/**
+ * Caja neutra: un elemento con `ref`, passthrough nativo, `as` y `render`. No es un contenedor de
+ * layout —para apilar o alinear hijos están `KapiStack`, `KapiCluster`, `KapiGrid` y `KapiCenter`—.
+ */
+export const KapiBox = ({
+  as = "div",
+  pad,
+  padX,
+  padY,
+  render,
+  className,
+  style,
+  ref,
+  children,
+  ...rest
+}: KapiBoxProps) => {
+  const propias: SlotProps = {
+    className: joinClasses("kapi-box", className),
+    style: boxStyle({ pad, padX, padY, style }),
+    ...rest
+  };
+  const Tag = as;
+  return renderSlot(render, propias, { ref, children }, (props) => <Tag {...props} />);
+};

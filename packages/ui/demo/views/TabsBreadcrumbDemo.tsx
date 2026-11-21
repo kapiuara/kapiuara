@@ -1,6 +1,13 @@
-import { useState } from "react";
+import { useState, type AnchorHTMLAttributes } from "react";
 import { FileText, History, LayoutDashboard } from "lucide-react";
-import { KapiBreadcrumb, KapiTabs, type KapiTabItem } from "@kapiuara/ui";
+import {
+  KapiBreadcrumb,
+  KapiPanelGroup,
+  KapiPanelItem,
+  KapiPanelList,
+  KapiTabs,
+  type KapiTabItem
+} from "@kapiuara/ui";
 import { DemoCard } from "./DemoCard";
 import { DemoPage } from "./DemoPage";
 
@@ -24,11 +31,39 @@ const TABS_ICON: KapiTabItem[] = [
   { id: "hist", label: "Historial", icon: <History size={14} /> }
 ];
 
+/**
+ * El `<Link>` de un router, en chico: un COMPONENTE que dibuja un `<a>`, deja correr el `onClick` que le pasan
+ * y navega sin recargar la página (acá, cambiando un estado). Con react-router es `<Link to="/altas" />`.
+ */
+const DemoLink = ({
+  to,
+  onNavigate,
+  onClick,
+  ...props
+}: { to: string; onNavigate: (to: string) => void } & AnchorHTMLAttributes<HTMLAnchorElement>) => (
+  <a
+    {...props}
+    href={`#${to}`}
+    onClick={(event) => {
+      onClick?.(event);
+      if (event.defaultPrevented) return;
+      event.preventDefault();
+      onNavigate(to);
+    }}
+  />
+);
+
 export const TabsBreadcrumbDemo = () => {
   const [tab, setTab] = useState("resumen");
   const [tabIcon, setTabIcon] = useState("panel");
   const [tabCount, setTabCount] = useState("datos");
   const [last, setLast] = useState("");
+  const [ruta, setRuta] = useState("/altas");
+  const link = (to: string) => <DemoLink to={to} onNavigate={setRuta} />;
+  const ROUTE_TABS: KapiTabItem[] = [
+    { id: "/altas", label: "Altas", render: link("/altas") },
+    { id: "/bajas", label: "Bajas", render: link("/bajas") }
+  ];
 
   return (
     <DemoPage
@@ -74,6 +109,38 @@ export const TabsBreadcrumbDemo = () => {
           items={[{ label: "Solo la ubicación actual" }]}
         />
         {last && <p className="demo-doc">Último clic: {last}</p>}
+      </DemoCard>
+
+      <DemoCard title="Con el router · render">
+        <p className="demo-doc">
+          Cada ítem acepta <code>render</code> con el <code>&lt;Link&gt;</code> de tu router: navega sin
+          recargar la página y conserva el rol, el estado y el teclado del componente. El contrato de la app
+          sigue igual: <code>value</code>/<code>activeId</code> los decide la ruta. Ruta actual:{" "}
+          <code>{ruta}</code>.
+        </p>
+        <KapiTabs items={ROUTE_TABS} value={ruta} onChange={setRuta} aria-label="Pestañas que son rutas" />
+        <KapiBreadcrumb
+          aria-label="Migas que son enlaces"
+          items={[
+            { label: "Inicio", render: link("/inicio") },
+            { label: "Altas", render: link("/altas") },
+            { label: "Detalle" }
+          ]}
+        />
+        <KapiPanelGroup
+          label="Trámites"
+          defaultOpen
+          activeId={ruta}
+          items={[
+            { id: "/altas", label: "Altas", render: link("/altas") },
+            { id: "/bajas", label: "Bajas", render: link("/bajas") }
+          ]}
+        />
+        <KapiPanelList>
+          <KapiPanelItem active={ruta === "/inicio"} render={link("/inicio")}>
+            Inicio
+          </KapiPanelItem>
+        </KapiPanelList>
       </DemoCard>
     </DemoPage>
   );

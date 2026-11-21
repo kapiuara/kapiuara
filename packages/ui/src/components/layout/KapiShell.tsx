@@ -1,8 +1,12 @@
 import { useCallback, useMemo, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { useGlobalRightClick } from "../../hooks/useGlobalRightClick";
-import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
+import type { KapiDensity } from "../../hooks/densityLogic";
+import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
+import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
 import { KapiContextMenu, type KapiMenuItem } from "../overlays/KapiContextMenu";
-import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { SHELL_SLOTS } from "./shellSlots";
 import { ChevronsLeft, ChevronsRight } from "lucide-react";
 import { KapiRootScope, useKapiRootWiring } from "./KapiRoot";
 import { KapiReopenContext, type KapiReopenInfo } from "./reopenBus";
@@ -12,6 +16,9 @@ import "../navigation/navigation.css";
  * Atributos nativos (`id`, `style`, `data-*`…) van a la raíz `.kapi`. `data-theme`/`data-motion`
  * son propios y las variables del tema (`--kapi-font`, `--kapi-primary`…) ganan sobre `style`.
  */
+/** Partes de `KapiShell` que acepta `classNames`: `root`, `content` (el `<main>`) y `reopen`. */
+export type KapiShellClassNames = KapiClassNames<"shell">;
+
 export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /** Ref al `<div>` raíz del shell. */
   ref?: Ref<HTMLDivElement> | undefined;
@@ -35,6 +42,13 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
   /** Clase extra del `<main>` que envuelve el contenido. */
   contentClassName?: string | undefined;
   /**
+   * Clases por parte: `classNames={{ content: "mi-contenido" }}`. Se suman a las propias. `root` es el
+   * marco (lo mismo que `className`) y `content` el `<main>` (lo mismo que `contentClassName`, que se
+   * mantiene). Cada parte además lleva `data-slot="shell-<parte>"`. El rail, el panel y la cabecera son
+   * componentes aparte, con sus propias partes.
+   */
+  classNames?: KapiShellClassNames | undefined;
+  /**
    * Namespace de las preferencias guardadas (tema, acento, fuente, movimiento). Default `kapi`
    * (`kapi:theme`…). Dos apps del design system en el mismo origen pasan uno distinto para no pisarse.
    */
@@ -43,8 +57,29 @@ export type KapiShellProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & 
    * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
    * el acento y lo que la persona personalizó se aplican encima, color por color. Se deriva sobre
    * el tema claro u oscuro que se ve.
+   * Plano (`{ primary, bg… }`) vale para los dos esquemas; `{ light, dark }` afina cada uno por
+   * separado (un esquema que falta no hereda del otro).
    */
-  brandTheme?: KapiThemeColors | undefined;
+  brandTheme?: KapiBrandTheme | undefined;
+  /**
+   * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
+   * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
+   * adapta solo hasta ser legible) o `{ light, dark }`; de `color` salen el tinte, el borde y la
+   * tinta, o se fijan a mano. Para que `tone="ucuBlue"` compile hay que declararla en
+   * `KapiCustomTones` (ver el README). Declararla fuera del componente o con `useMemo`: un objeto
+   * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
+   */
+  toneFamilies?: KapiToneFamilies | undefined;
+  /**
+   * Densidad de la interfaz: qué tan apretados o holgados son los controles. `compact` es para
+   * pantallas administrativas con mucha información, `comfortable` para portales públicos y uso
+   * táctil; `default` (lo de siempre) no cambia nada. Mueve los tres tamaños de control
+   * (`--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`) escribiendo `data-density` en la raíz,
+   * sin estilos inline, así que el CSS de la app sigue ganando. Con puntero táctil los controles
+   * no bajan de `--kapi-tap` (44px) en ninguna densidad. Es un ajuste de la app, no una preferencia
+   * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
+   */
+  density?: KapiDensity | undefined;
 };
 
 /**
@@ -82,15 +117,18 @@ export const KapiShell = ({
   rightClick = true,
   overlays,
   className,
+  classNames,
   contentClassName = "",
   storageNamespace,
   brandTheme,
+  toneFamilies,
+  density,
   style,
   ref,
   ...rest
 }: KapiShellProps) => {
   // Tema, `dir` y raíz de portales: lo mismo que `KapiRoot` (la raíz sin marco de app).
-  const root = useKapiRootWiring({ storageNamespace, brandTheme, style, ref });
+  const root = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, density, style, ref });
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
 
   useGlobalRightClick({
@@ -118,7 +156,7 @@ export const KapiShell = ({
         <div
           {...(root.dir ? { dir: root.dir } : {})}
           {...rest}
-          className={joinClasses("kapi", className)}
+          {...slot(SHELL_SLOTS, "root", classNames, className)}
           {...root.attrs}
         >
           {rail}
@@ -127,7 +165,7 @@ export const KapiShell = ({
             consumidor pone algo enfocable adentro. Sin él un teclado no puede recorrer el contenido
             (WCAG 2.1.1). Cuesta una parada de tabulación por página, que además sirve de destino de
             salto. */}
-          <main className={`kapi-content${contentClassName ? ` ${contentClassName}` : ""}`} tabIndex={0}>
+          <main {...slot(SHELL_SLOTS, "content", classNames, contentClassName)} tabIndex={0}>
             {/* Reabrir el panel plegado cuando la página no trae `KapiPageHeader` que lo aloje.
                 Va DENTRO del contenido y no flotando encima: un elemento del flujo reserva su
                 lugar, así que no tapa texto nunca. El precio es que se va con el scroll, y es el
@@ -137,7 +175,7 @@ export const KapiShell = ({
             {reopenInfo && reopenHosts === 0 && (
               <button
                 type="button"
-                className="kapi-paneltoggle kapi-content__reopen"
+                {...slot(SHELL_SLOTS, "reopen", classNames, "kapi-paneltoggle")}
                 onClick={reopenInfo.expand}
                 aria-label={reopenInfo.label}
               >

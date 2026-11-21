@@ -67,6 +67,44 @@ describe("themeRootStyle", () => {
     }) as Record<string, string>;
     expect(style["--kapi-primary"]).toBe("#0000ff");
   });
+  it("con una marca, --kapi-primary sale INLINE: ninguna regla `.kapi[data-theme=dark]` del consumidor lo pisa", () => {
+    // El hecho que el README contó al revés. Un custom property inline gana a cualquier selector, así
+    // que redefinir `--kapi-primary` en CSS no afina el oscuro cuando hay `brandTheme`.
+    for (const theme of ["light", "dark"] as const) {
+      const style = themeRootStyle({ font: "roboto", accent: "", theme }, { primary: "#0f766e" }) as Record<
+        string,
+        string
+      >;
+      expect(style["--kapi-primary"], theme).toBe("#0f766e");
+    }
+  });
+  it("una marca por esquema aplica sólo la mitad del esquema que se ve", () => {
+    const brand = {
+      light: { primary: "#0f766e", bg: "#f3f8f7" },
+      dark: { primary: "#5eead4", bg: "#0b1f1c" }
+    };
+    const at = (theme: "light" | "dark") =>
+      themeRootStyle({ font: "roboto", accent: "", theme }, brand) as Record<string, string>;
+    expect(at("light")["--kapi-primary"]).toBe("#0f766e");
+    expect(at("light")["--kapi-bg"]).toBe("#f3f8f7");
+    expect(at("dark")["--kapi-primary"]).toBe("#5eead4");
+    expect(at("dark")["--kapi-bg"]).toBe("#0b1f1c");
+  });
+  it("una marca por esquema sin la mitad oscura no tiñe el oscuro, y el acento sigue ganando", () => {
+    const style = themeRootStyle(
+      { font: "roboto", accent: "#ff0000", theme: "dark" },
+      { light: { primary: "#0f766e", bg: "#f3f8f7" } }
+    ) as Record<string, string>;
+    expect(style["--kapi-primary"]).toBe("#ff0000");
+    expect(style).not.toHaveProperty("--kapi-bg");
+  });
+  it("una marca plana sigue valiendo para los dos esquemas, igual que antes", () => {
+    const brand = { primary: "#0f766e", bg: "#f3f8f7" };
+    const at = (theme: "light" | "dark") =>
+      themeRootStyle({ font: "roboto", accent: "", theme }, brand) as Record<string, string>;
+    expect(at("dark")["--kapi-bg"]).toBe("#f3f8f7");
+    expect(at("light")["--kapi-bg"]).toBe("#f3f8f7");
+  });
   it("los radios del estado salen como custom properties, y sin radios no sale ninguna", () => {
     const none = themeRootStyle({ font: "roboto", accent: "" }) as Record<string, string>;
     expect(Object.keys(none).filter((k) => k.startsWith("--kapi-radius"))).toEqual([]);

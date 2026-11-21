@@ -16,8 +16,16 @@ import {
   useKapiThemeState,
   type KapiThemeState
 } from "../../hooks/useKapiTheme";
+import type { KapiDensity } from "../../hooks/densityLogic";
+import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
-import type { KapiThemeColors } from "../../hooks/themeDeriveLogic";
+import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
+import type { KapiToneFamilies } from "../../hooks/toneFamilyLogic";
+import {
+  ToneFamilyNamesContext,
+  useToneFamilyProblemWarning,
+  useToneFamilyRegistry
+} from "../../hooks/useToneFamilies";
 import { useKapiDir } from "../locale/KapiLocaleProvider";
 import { joinClasses } from "../rootProps";
 import "./KapiRoot.css";
@@ -34,7 +42,11 @@ export type KapiRootWiringOptions = {
   /** Namespace de las preferencias guardadas. */
   storageNamespace?: string | undefined;
   /** Tema de marca (base de los colores). */
-  brandTheme?: KapiThemeColors | undefined;
+  brandTheme?: KapiBrandTheme | undefined;
+  /** Familias de tono de la app (ver `KapiRootProps.toneFamilies`). */
+  toneFamilies?: KapiToneFamilies | undefined;
+  /** Densidad de la interfaz (ver `KapiRootProps.density`). */
+  density?: KapiDensity | undefined;
   /** `style` del consumidor; las variables del tema van encima. */
   style?: CSSProperties | undefined;
   /** `ref` del consumidor al `<div>` raíz. */
@@ -45,6 +57,8 @@ export type KapiRootWiringOptions = {
 export type KapiRootWiring = {
   /** Estado del tema de esta raíz (va al `KapiThemeContext`). */
   themeState: KapiThemeState;
+  /** Nombres de las familias de tono registradas (las de esta raíz y las heredadas). */
+  toneNames: ReadonlySet<string>;
   /** `dir` del `KapiLocaleProvider`; se escribe ANTES del passthrough, así un `dir` propio gana. */
   dir: KapiDir | undefined;
   /** Atributos propios de la raíz; van DESPUÉS del passthrough (no se pisan). */
@@ -52,6 +66,7 @@ export type KapiRootWiring = {
     ref: Ref<HTMLDivElement>;
     "data-theme": KapiThemeState["theme"];
     "data-motion": "reduced" | undefined;
+    "data-density": "compact" | "comfortable" | undefined;
     style: CSSProperties;
     suppressHydrationWarning: true;
   };
@@ -69,6 +84,8 @@ export type KapiRootWiring = {
 export const useKapiRootWiring = ({
   storageNamespace,
   brandTheme,
+  toneFamilies,
+  density,
   style,
   ref
 }: KapiRootWiringOptions): KapiRootWiring => {
@@ -76,7 +93,12 @@ export const useKapiRootWiring = ({
   // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
   const dir = useKapiDir();
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
-  const rootStyle = useMemo(() => themeRootStyle(themeState, brandTheme), [themeState, brandTheme]);
+  const rootStyle = useMemo(
+    () => themeRootStyle(themeState, brandTheme, toneFamilies),
+    [themeState, brandTheme, toneFamilies]
+  );
+  const { names: toneNames, problems } = useToneFamilyRegistry(toneFamilies);
+  useToneFamilyProblemWarning(problems);
   // En estado y no en un ref: los overlays tienen que volver a renderizar cuando la raíz ya existe.
   const [element, setElement] = useState<HTMLDivElement | null>(null);
   const rootRef = useMergedRefs(setElement, ref);
@@ -85,11 +107,13 @@ export const useKapiRootWiring = ({
   const portalRoot = override && override !== inherited ? override : element;
   return {
     themeState,
+    toneNames,
     dir,
     attrs: {
       ref: rootRef,
       "data-theme": themeState.theme,
       "data-motion": themeState.motion === "reduced" ? "reduced" : undefined,
+      "data-density": densityAttribute(density),
       style: { ...style, ...rootStyle },
       /* Con SSR, `kapiThemeScript()` pone `data-theme`/`data-motion` guardados ANTES de hidratar
          (sin flash): difieren del HTML del servidor a propósito. Sólo calla los atributos de esta
@@ -109,9 +133,11 @@ export const useKapiRootWiring = ({
  */
 export const KapiRootScope = ({ wiring, children }: { wiring: KapiRootWiring; children: ReactNode }) => (
   <KapiThemeContext.Provider value={wiring.themeState}>
-    <InheritedPortalRootContext.Provider value={wiring.element}>
-      <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
-    </InheritedPortalRootContext.Provider>
+    <ToneFamilyNamesContext.Provider value={wiring.toneNames}>
+      <InheritedPortalRootContext.Provider value={wiring.element}>
+        <KapiPortalRootProvider root={wiring.portalRoot}>{children}</KapiPortalRootProvider>
+      </InheritedPortalRootContext.Provider>
+    </ToneFamilyNamesContext.Provider>
   </KapiThemeContext.Provider>
 );
 
@@ -132,8 +158,29 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
   /**
    * Tema de marca: los colores de la identidad del producto (`primary`, `bg`, `ink`…). Es la base;
    * el acento y lo que la persona personalizó se aplican encima, color por color.
+   * Plano (`{ primary, bg… }`) vale para los dos esquemas; `{ light, dark }` afina cada uno por
+   * separado (un esquema que falta no hereda del otro).
    */
-  brandTheme?: KapiThemeColors | undefined;
+  brandTheme?: KapiBrandTheme | undefined;
+  /**
+   * Familias de tono propias de la app: colores semánticos nuevos (`ucuBlue`, `ember`…) que valen
+   * donde un componente acepta `tone`. Cada una es `{ color }` (el esquema claro; el oscuro se
+   * adapta solo hasta ser legible) o `{ light, dark }`; de `color` salen el tinte, el borde y la
+   * tinta, o se fijan a mano. Para que `tone="ucuBlue"` compile hay que declararla en
+   * `KapiCustomTones` (ver el README). Declararla fuera del componente o con `useMemo`: un objeto
+   * nuevo por render recalcula el tema. Los contrastes se miden con `checkToneFamilyContrast`.
+   */
+  toneFamilies?: KapiToneFamilies | undefined;
+  /**
+   * Densidad de la interfaz: qué tan apretados o holgados son los controles. `compact` es para
+   * pantallas administrativas con mucha información, `comfortable` para portales públicos y uso
+   * táctil; `default` (lo de siempre) no cambia nada. Mueve los tres tamaños de control
+   * (`--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`) escribiendo `data-density` en la raíz,
+   * sin estilos inline, así que el CSS de la app sigue ganando. Con puntero táctil los controles
+   * no bajan de `--kapi-tap` (44px) en ninguna densidad. Es un ajuste de la app, no una preferencia
+   * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
+   */
+  density?: KapiDensity | undefined;
 };
 
 /**
@@ -155,11 +202,13 @@ export const KapiRoot = ({
   className,
   storageNamespace,
   brandTheme,
+  toneFamilies,
+  density,
   style,
   ref,
   ...rest
 }: KapiRootProps) => {
-  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, style, ref });
+  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, density, style, ref });
   return (
     <KapiRootScope wiring={wiring}>
       <div

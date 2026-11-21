@@ -26,6 +26,7 @@ Tailwind / Mantine. Iconos: sólo `lucide-react`. Fuente: Roboto.
 | `pnpm typecheck`                | `tsc --noEmit` sobre src + demo + configs                                              |
 | `pnpm test:visual`              | Regresión visual del catálogo (Playwright, en Docker); ver abajo                       |
 | `pnpm test:visual:update`       | Regenera las baselines de la regresión visual (en Docker)                              |
+| `pnpm migrate-mantine <ruta>`   | (desde la raíz) Codemod Mantine/Bootstrap → Kapi; ver «Migrar un front»                |
 
 ### Regresión visual
 
@@ -307,7 +308,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiTagInput`** — Campo de varios valores de texto (correos, códigos): cada valor queda como una etiqueta.
 - **`KapiTextarea`** — Multiline text field of the design system (`.kapi-input` + `.kapi-textarea`).
 
-### Datos (9)
+### Datos (16)
 
 - **`KapiBarChart`** — Gráfico de barras agrupadas.
 - **`KapiDataTable`** — Tabla que sólo muestra datos: encabezado ordenable, columnas fijas, copiar por celda, carga, vacío, acciones por fila y tarjeta…
@@ -315,6 +316,13 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiHeatmap`** — Mapa de calor: magnitud en una grilla de dos dimensiones.
 - **`KapiLineChart`** — Gráfico de líneas, para tendencia en el tiempo.
 - **`KapiPagination`** — Paginador standalone (rango, primera/anterior/siguiente/última y tamaño de página).
+- **`KapiSheet`** — Tabla semántica de marcado propio: `<KapiSheet>` envuelve a `KapiSheetHead`, `KapiSheetBody` y `KapiSheetFoot`, con `colSpan` y `rowSpan` nativos.
+- **`KapiSheetBody`** — Cuerpo de la tabla (`<tbody>`).
+- **`KapiSheetCell`** — Celda de datos (`<td>`). `colSpan` y `rowSpan` son los nativos.
+- **`KapiSheetFoot`** — Pie de la tabla (`<tfoot>`, totales): queda fijo abajo cuando `KapiSheet` tiene `maxHeight`.
+- **`KapiSheetHead`** — Encabezado de la tabla (`<thead>`): queda fijo arriba cuando `KapiSheet` tiene `maxHeight`.
+- **`KapiSheetHeaderCell`** — Celda de encabezado (`<th>`) de una columna o de una fila.
+- **`KapiSheetRow`** — Fila de la tabla (`<tr>`).
 - **`KapiSparkline`** — Línea de tendencia en miniatura, sin ejes ni leyenda, para meter al lado de un número.
 - **`KapiTable`** — Tabla: header y columnas sticky, selección (controlada o interna), ordenamiento por header, columna de acciones fija, copiar po…
 - **`KapiTableFilter`** — Barra de filtro de tabla: un `KapiInputGroup` con el selector de columna compacto adelante ("Todas" por defecto) y el texto con…
@@ -356,18 +364,21 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiSplitModal`** — Modal con un panel lateral opcional ("Desglose").
 - **`KapiTooltip`** — Tooltip para íconos sueltos.
 
-### Estructura (25)
+### Estructura (27)
 
 - **`KapiAccessCard`** — Card de acceso directo: ícono + título + bajada y, a la derecha, un indicador de destino (chevron = navega dentro de la app, fl…
 - **`KapiAccountMenu`** — Menú de cuenta: popover que nace del botón "Cuenta" del rail.
+- **`KapiBox`** — Caja neutra con `as`, `render`, `ref` y relleno por `pad`/`padX`/`padY` (número = px, string con unidad); no es un contenedor de layout.
 - **`KapiCard`** — Card.
 - **`KapiCardBody`** — Cuerpo de card (ocupa el alto restante).
 - **`KapiCardFooter`** — Pie de card, con separador superior y acciones alineadas a la derecha.
 - **`KapiCardHeader`** — Cabecera de card: título a la izquierda, acciones a la derecha.
+- **`KapiCenter`** — Centra su contenido en los dos ejes: es `KapiCluster` con `justify` y `align` en `center` y sin salto de línea.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
+- **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
 - **`KapiContextSlot`** — (sin descripción)
 - **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical.
-- **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`) o fluidas por ancho mínimo (`min`).
+- **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…
 - **`KapiPageHeader`** — Cabecera de página que colapsa a barra sticky compacta al hacer scroll.
@@ -385,8 +396,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiStack`** — Pila vertical (flex column).
 - **`KapiThemeScript`** — Aplica el tema y el movimiento guardados a la raíz `.kapi` ANTES de pintar, en apps con SSR (Next.js, Remix).
 
-### Contenido (15)
+### Contenido (18)
 
+- **`KapiAnchor`** — Link de texto con `render` para el `<Link>` del router, `newTab` con el aviso del locale y `underline`; hereda tamaño y peso del párrafo.
 - **`KapiAnnotation`** — Término anotado: texto resaltado que revela info al hover/foco y, opcionalmente, es clickeable.
 - **`KapiAvatar`** — Avatar circular: imagen o iniciales sobre el color subtle del rol.
 - **`KapiAvatarGroup`** — Overlapping avatars capped at `max`, with a trailing "+N" tile.
@@ -400,7 +412,9 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiIconTile`** — Rounded square holding an icon.
 - **`KapiStat`** — Tarjeta de KPI.
 - **`KapiTag`** — Chip de etiqueta (filtros, categorías).
+- **`KapiText`** — Texto con tamaño de la escala `--kapi-fs-*`, `tone`, `muted`, `weight`, `align` y `truncate` por props con nombre (sin atajos de CSS); hereda del contexto lo que no se pide.
 - **`KapiTimeline`** — Línea de tiempo vertical (historial).
+- **`KapiTitle`** — Encabezado `h1`–`h6` con el tamaño visual (`size`) separado del nivel (`level`), para no romper la estructura que leen los lectores de pantalla.
 - **`KapiTruncate`** — Texto de una línea con ellipsis que muestra el texto completo en un tooltip **sólo si de verdad quedó cortado**: sin esa condic…
 
 ### Avisos (11)
@@ -463,6 +477,60 @@ export type KapiFooProps = {
 - Las props que vienen de `HTMLAttributes` y compañía no se listan una por una: se resumen en una línea.
 - El JSDoc tiene que ir en un tipo de varias líneas: TypeScript no asocia el comentario a miembros de un tipo
   escrito en una sola línea (`{ /** … */ a: string }`).
+
+## Estilar por partes (`data-slot` y `classNames`)
+
+Antes, lo único que se podía retocar de un componente era su raíz (`className`/`style`). Para pintar
+distinto el encabezado de una `KapiCard` o la barra de herramientas de una `KapiTable` había que apuntar a
+clases internas (`.kapi-panelcard__head`) que no eran contrato. Esto lo reemplaza por un contrato: cada
+**parte** declarada tiene tres caras estables.
+
+1. **`data-slot="<componente>-<parte>"`** en el DOM (la raíz es sólo `data-slot="<componente>"`). Funciona
+   desde una hoja de estilos normal, sin API de React.
+2. **`classNames={{ <parte>: "mi-clase" }}`** en el componente: para CSS modules, Tailwind o la
+   traducción de `classNames` de Mantine. Se **suma** a las clases propias, nunca las reemplaza.
+3. La **clase interna** de la parte (`kapi-panelcard__head`), mientras figure en `KAPI_SLOTS`.
+
+```css
+/* Sólo CSS: ninguna prop. `.kapi` + tu clase de ámbito da especificidad (0,3,0): gana sin depender del
+   orden en que cargan las hojas (el CSS de la librería vive bajo `.kapi`). */
+.kapi .mi-app [data-slot="card-header"] {
+  text-transform: uppercase;
+}
+.kapi .mi-app [data-slot="table-toolbar"] {
+  background: var(--kapi-primary-soft);
+}
+.kapi .mi-app [data-slot="select-option"][aria-selected="true"] {
+  font-weight: 800;
+}
+```
+
+```tsx
+<KapiCard classNames={{ header: "text-sm uppercase", footer: "justify-start" }} title="Ficha" />
+<KapiTable columns={cols} rows={rows} classNames={{ toolbar: "mi-barra", table: "mi-tabla" }} />
+```
+
+El catálogo completo (componente → partes → clase) es `KAPI_SLOTS`, exportado, y los tipos son
+`KapiClassNames<"card">` o el alias por componente (`KapiCardClassNames`…). Una parte mal escrita es un
+error de compilación. El demo «Personalizar por partes» muestra el mismo componente con tres identidades.
+
+**Cubiertos hoy:** `KapiCard` (`root`, `header`, `title`, `actions`, `body`, `footer`), `KapiModal`
+(`overlay`, `root`, `header`, `title`, `subtitle`, `close`, `body`, `footer`), `KapiTable` (`root`,
+`toolbar`, `scrollArea`, `table`, `datasetNotice`, `pagination`), `KapiSelect` (disparador y menú, 20
+partes), `KapiShell` (`root`, `content`, `reopen`), `KapiRail` y `KapiPageHeader`. El resto de los
+componentes **todavía no declara partes**: `slotCoverage.test.ts` lleva la lista exacta de lo que falta
+(`PENDING_BLOCKS`) y sólo puede achicarse. Hasta que un componente figure, sus clases internas siguen sin
+ser contrato.
+
+**Qué cuenta como cambio de API.** Quitar o renombrar una parte, o cambiar su clase interna, es un
+breaking change: `slotCoverage.test.ts` fija `KAPI_SLOTS` nombre por nombre, y la política de
+deprecación de siempre aplica (el nombre viejo queda como alias `@deprecated` hasta 1.0). Agregar una parte
+es un cambio menor y va al CHANGELOG. `className` y `style` siguen siendo de la raíz.
+
+**Contra la cascada.** El mecanismo sólo agrega clases y atributos: no escribe estilos en línea, así que
+cualquier regla tuya puede pisar a la librería. Lo que no hace es ganar solo: una clase suelta
+(`.mi-header`, 0,1,0) pierde contra `.kapi .kapi-card__body` (0,2,0). Prefijá con `.kapi` y tu clase de
+ámbito, o cargá tu hoja después. Con la entrada `styles.layered.css` tus reglas sin capa ganan siempre.
 
 ## Ganchos `data-*` para estilar
 
@@ -709,6 +777,152 @@ export default tseslint.config(...tseslint.configs.recommended, {
 Con `"warn"` la migración no frena el CI; pasala a `"error"` cuando la app quede limpia. La librería corre
 la misma regla en `"error"` sobre su código y el demo (los tests y los barriles quedan afuera: ejercitan y
 reexportan los alias a propósito).
+
+## Grilla de columnas: contenedor o ventana
+
+`<KapiGrid columns={12}>` con `<KapiCol span offset order>` reemplaza al `<Row><Col xs md lg>` de
+Bootstrap. Cada prop acepta un número o un objeto por breakpoint, mobile-first.
+
+```tsx
+<KapiGrid columns={12}>
+  <KapiCol span={{ xs: 6, md: 4 }}>…</KapiCol>
+</KapiGrid>
+```
+
+**Por defecto los breakpoints miden el ancho de la propia grilla** (container query), no el de la
+ventana: una columna responde al espacio que de verdad tiene. Bootstrap mide la ventana, así que un
+`<Col md="6">` dentro de un panel angosto apilaba después y acá apila antes. Para código migrado que se
+escribió contra la ventana existe el modo opt-in `viewport`:
+
+```tsx
+<KapiGrid columns={12} viewport>
+  <KapiCol span={{ xs: 6, md: 4 }}>…</KapiCol>
+</KapiGrid>
+```
+
+- Se declara **en la grilla**, no en cada columna: una grilla no puede mezclar los dos modos.
+- Con los umbrales por defecto (576 / 768 / 992 / 1200 / 1400) lo decide un `@media`: no hay JS ni
+  listeners. Con `breakpoints` propios se mide `window.innerWidth` con un único listener compartido por
+  todas las grillas.
+- Sin `columns` no hace nada, y por eso avisa por consola en desarrollo.
+- El default no se invierte a propósito: el código nuevo se queda con el contenedor, y el codemod escribe
+  `viewport` explícito en cada grilla migrada, así se ve en el diff y se quita archivo por archivo.
+
+## Totales y celdas combinadas
+
+Dos herramientas, según si lo que tenés es una tabla de columnas o un informe.
+
+**Con columnas y filas** (`KapiTable`): `footer` suma filas de totales fijas abajo del área con scroll, y
+`colSpan` de una columna deja que su celda ocupe varias en una fila (un renglón de sección).
+
+```tsx
+<KapiTable
+  columns={[
+    { key: "cuenta", label: "Cuenta", colSpan: (r) => (r.seccion ? 3 : 1) },
+    { key: "debe", label: "Debe", align: "end" },
+    { key: "haber", label: "Haber", align: "end" }
+  ]}
+  rows={asientos}
+  maxHeight={420}
+  footer={({ rows }) => [
+    [{ content: "Total", header: true }, { content: suma(rows, "debe") }, { content: suma(rows, "haber") }]
+  ]}
+/>
+```
+
+Una celda del pie con `column="debe"` queda bajo esa columna aunque la persona oculte otras. Una columna
+fijada (`sticky`) no se expande ni queda tapada por un `colSpan`.
+
+**Sin modelo de columnas** (`KapiSheet`): el marcado de una tabla HTML a mano, con el aspecto de `KapiTable`
+y sin su lógica (no ordena, no selecciona, no pagina). Para un informe con celdas combinadas, un cuadro de
+dos filas o una tabla que viene de Markdown. `colSpan` y `rowSpan` son los nativos.
+
+```tsx
+<KapiSheet caption="Estado de situación patrimonial" maxHeight={420}>
+  <KapiSheetHead>
+    <KapiSheetRow>
+      <KapiSheetHeaderCell>Cuenta</KapiSheetHeaderCell>
+      <KapiSheetHeaderCell align="end">Saldo</KapiSheetHeaderCell>
+    </KapiSheetRow>
+  </KapiSheetHead>
+  <KapiSheetBody>
+    <KapiSheetRow>
+      <KapiSheetCell colSpan={2}>ACTIVO</KapiSheetCell>
+    </KapiSheetRow>
+  </KapiSheetBody>
+  <KapiSheetFoot>
+    <KapiSheetRow>
+      <KapiSheetHeaderCell>Total activo</KapiSheetHeaderCell>
+      <KapiSheetCell align="end">1.250.000</KapiSheetCell>
+    </KapiSheetRow>
+  </KapiSheetFoot>
+</KapiSheet>
+```
+
+Accesibilidad: `caption` es el nombre de la tabla y sólo lo leen los lectores de pantalla. Un `<th>` toma su
+`scope` de dónde está (`col` en `KapiSheetHead`, `row` en el cuerpo y el pie). Si la tabla es de
+**maquetación** y no de datos, `layout` le saca el `role` de tabla.
+
+## Migrar un front de Mantine o Bootstrap (`pnpm migrate-mantine`)
+
+Migrar a mano es el costo que cuenta, así que hay un codemod. Se corre desde la raíz del monorepo sobre **cualquier**
+carpeta (no necesita git ni esta estructura, y sólo escribe dentro de la ruta que le des):
+
+```bash
+pnpm migrate-mantine ../mi-front/src --dry-run --diff   # qué cambiaría, sin escribir
+pnpm migrate-mantine ../mi-front/src                    # escribe
+```
+
+`--dry-run` no escribe, `--diff` muestra el diff de cada archivo y `--verbose` lista cada uso sin cubrir. Después, correr el
+formateador del front y su suite: el codemod edita rangos del texto original (comentarios y formato quedan), pero una
+lista de imports que estaba en una línea sigue en una línea.
+
+Usa el parser de `typescript` que el paquete ya trae como devDependency (cero dependencias nuevas). Un `Text` local, el `Box`
+de MUI, `Typography.Text`, un string o un comentario no se tocan: sólo se miran los identificadores que vienen de
+`@mantine/core` o `reactstrap` (con alias).
+
+**Lo que traduce**
+
+| Origen                                                                 | Destino                                                                                            |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `Text`: `size`/`fz`, `fw`, `c="dimmed"`, `ta`, `lineClamp`, `truncate` | `KapiText`: `size`, `weight`, `muted`, `align`, `truncate={n}`; `span` y `component="span"` → `as` |
+| `Title`: `order`, y los mismos                                         | `KapiTitle level` (sin `order` escribe `level={1}`: Mantine usa h1, Kapi h2 por defecto)           |
+| `Anchor`: `size`, `fw`, `underline`, `href`, `target`                  | `KapiAnchor`                                                                                       |
+| `component={Link} to="/x"` (react-router, `NavLink`, `next/link`)      | `render={<Link to="/x" />}`; las props de ruteo viajan al elemento                                 |
+| `Box`: `p`, `px`, `py`, `component`                                    | `KapiBox`: `pad`, `padX`, `padY`, `as`                                                             |
+| `Table`, `Table.Thead/Tbody/Tfoot/Tr/Th/Td`                            | `KapiSheet`, `KapiSheetHead/Body/Foot/Row/HeaderCell/Cell`; `colSpan`/`rowSpan` quedan nativos     |
+| reactstrap `Row` y `Col` (`xs`…`xxl` numéricos)                        | `<KapiGrid columns={12} viewport>` y `<KapiCol span={{ md: 6 }}>`, con el número y no el string    |
+
+**No traduce a ciegas: la escala no es la de Mantine.** `size="sm"` de Mantine mide 14px y es `md` en Kapi (el `sm` de Kapi
+mide 12,5px). Sólo se traduce lo que tiene token **exacto**; `lg` (18px) y `xl` (20px) no lo tienen y se reportan con el
+vecino más cercano. `size="md"` (16px, el default de `Text`) se expresa como heredar. El espaciado con nombre se resuelve a
+px (`p="md"` → `pad={16}`, `xl` → `pad={32}`): la escala `--kapi-space-N` no tiene token para 32px, pero el número es exacto.
+Las dos tablas (espaciado y escala de letra) están atadas por test a `gapSource.test.ts` y a `tokens.css`, así que no hay una
+segunda verdad que se desactualice. **Asume el tema por defecto de Mantine**: si el front sobrescribe `fontSizes` o
+`spacing`, los valores salen mal y el codemod no puede saberlo.
+
+**Reglas de atomicidad.** Un elemento se traduce entero o no se toca (una prop sin traducir pasaría al DOM como atributo
+desconocido, en silencio). Y una familia también: un `Table` con sus `Table.*`, y un `Row` con sus `Col`, se migran juntos o
+no se migran, porque un `KapiSheetRow` suelto dentro de un `<Table>` de Mantine no tiene estilo. Un `Col` sin su `Row` a la
+vista en el mismo archivo se reporta.
+
+**Lo que reporta y no toca** (archivo, línea, columna y qué hacer):
+
+- Márgenes (`m`, `mt`, `mb`…): no existen; el espacio entre hermanos es el `gap` del contenedor.
+- Props de estilo de Mantine (`w`, `h`, `bg`, `hiddenFrom`, `visibleFrom`, `lh`, `tt`…), `classNames`/`styles`, `variant`, un
+  `c` que no sea `dimmed`, `{...spread}`, valores dinámicos (`size={x}`), cualquier cosa que nombre `--mantine-*`.
+- `Table` con `verticalSpacing`, `withTableBorder`, `withColumnBorders`, `stickyHeader`, `striped="odd"`; `Table.Caption`.
+- `Col` sin tamaños (columnas iguales), `md` sin valor, `"auto"`, `{ size, offset }`, valores fuera de 1–12.
+- `component` que no es un string conocido ni el `Link` de un router conocido; un nombre redeclarado en un scope interno.
+- **Todo componente que el codemod no cubre** (`Group`, `Stack`, `Button`, `TextInput`, `Card`, `Modal`, `Select`…): se cuentan
+  por componente al final, con el reemplazo de Kapi cuando existe. `Stack`/`Group`/`Center` quedan fuera a propósito: sus
+  defaults (gap 16px en Mantine contra 12px; alineación al centro en `Group`) cambian el layout si se traducen sin mirar.
+
+**Avisos de lo que sí traduce.** El gutter de Bootstrap (24px horizontal, 0 vertical) no es el `gap` por defecto de
+`KapiGrid` (12px); el `className`/`style` de un `Table` cae ahora en el contenedor con scroll y no en el `<table>`; Mantine
+pinta la cebra en las filas impares y `KapiSheet` en las pares; sin `size`, `Text` de Mantine pone 16px y `KapiText` hereda.
+Son diferencias visuales, no de significado. Un archivo que no parsea se deja como estaba, con un error; la salida siempre se
+vuelve a parsear antes de escribirse.
 
 ## Rendimiento: cómo usarla liviana
 
@@ -2091,8 +2305,15 @@ setAccent("#0f766e");
   texto oscuro. Si lo defines a mano en CSS, el valor es tuyo.
 - Los derivados se resuelven en `.kapi`: redefinir `--kapi-primary` en un elemento interno no los
   recolorea. El acento va en la raíz.
-- Un mismo acento sirve para los dos temas; para afinar el oscuro, redefiní `--kapi-primary` en
-  `.kapi[data-theme="dark"]`.
+- Un mismo acento sirve para los dos temas. Para afinar el oscuro hay **dos caminos, y cuál sirve depende de
+  cómo fijaste el color**:
+  - **Con CSS** (`.kapi[data-theme="dark"] { --kapi-primary: … }`) sólo funciona si la app **no** usa
+    `brandTheme`, `setAccent` ni `setCustomTheme`. Esas tres vías escriben `--kapi-primary` como _inline
+    style_ de la raíz `.kapi` (ahí lo emite `themeRootStyle`), y una custom property inline le gana a
+    cualquier selector, sin importar la especificidad: esa regla se ignora **en silencio**, sin error ni
+    aviso.
+  - **Con `brandTheme` por esquema** (`brandTheme={{ light: {…}, dark: {…} }}`, abajo) sí funciona, y es el
+    camino para una app que ya usa `brandTheme`.
 
 ### Tema de marca y tema propio
 
@@ -2103,6 +2324,34 @@ const { setCustomTheme } = useKapiThemeState(); // lo que elige la persona; se g
 setCustomTheme({ primary: "#b45309" }); // gana sobre la marca, color por color
 ```
 
+`brandTheme` acepta dos formas. **Plana** (`{ primary, bg… }`): vale para los dos esquemas, igual que siempre;
+ojo, eso incluye `bg`, `card` e `ink`, que pensados para el claro quedan también en el oscuro. **Por esquema**
+(`{ light, dark }`): cada mitad se aplica sólo mientras se ve su esquema, y un esquema que falta queda sin marca
+(muestra el tema base): **no hereda de la otra mitad**. Un valor con clave `light` o `dark` es siempre la forma por
+esquema; no se mezclan colores planos con esas claves.
+
+> **Ojo: `{ light, dark }` no significa lo mismo acá que en una familia de tono.** En `brandTheme` una mitad
+> ausente **no aplica nada**; en [familias de tono propias](#familias-de-tono-propias) se **adapta** desde la otra.
+> La diferencia es a propósito y es por lo que cada cosa define: `brandTheme` incluye `bg`, `card` e `ink`, o sea
+> las superficies de toda la app, y adivinar un fondo entero a partir del otro esquema sale mal; una familia de
+> tono es **un** color de acento con sus derivados, así que adaptarlo conserva el significado (el azul sigue
+> siendo azul) y lo deja legible. Si alguna de las dos reglas te sorprendió, la culpa es de esta asimetría y no
+> tuya: tenelas juntas en la cabeza.
+
+```tsx
+<KapiShell
+  brandTheme={{
+    light: { primary: "#0f766e", bg: "#f3f8f7" },
+    dark: { primary: "#5eead4", bg: "#0b1f1c", card: "#12302b" }
+  }}
+>
+  …
+</KapiShell>
+```
+
+La librería **no** aclara ni oscurece el color de marca por su cuenta al cambiar de esquema: lo que escribes en
+cada mitad es lo que sale. Para saber si un par queda legible, `checkThemeContrast` mide el tema ya resuelto.
+
 Precedencia, de menor a mayor: `brandTheme`, acento (`setAccent`), tema propio (`setCustomTheme`). Los colores
 pasan por `deriveTheme` sobre el tema claro u oscuro que se ve, y sólo se emiten las familias que alguien fijó.
 La fuente va: default < `font` de la marca < la que eligió la persona con `setFont` < `font` del tema propio.
@@ -2110,6 +2359,52 @@ Ojo: el tema propio gana sobre el acento y sobre el selector de fuente. Al fijar
 propios hay que limpiar el acento (`setAccent(null)`) y no contradecir el selector; si no, ese valor queda como
 estado muerto y reaparece al resetear el tema propio. Pasa `brandTheme` estable (constante de módulo o `useMemo`):
 un objeto nuevo por render vuelve a derivar el tema.
+
+### Familias de tono propias
+
+`KapiTone` es cerrado (seis valores). Para un color semántico propio de la app (`ucuBlue`, `ember`…) se
+registra una **familia**: datos, no CSS.
+
+```tsx
+const toneFamilies = defineToneFamilies({
+  ucuBlue: { light: { color: "#1f4e9c" }, dark: { color: "#8fb4f5" } },
+  ember: { color: "#a8431c" } // sólo claro: el oscuro se adapta solo
+});
+
+// Una vez en la app: hace que `tone="ucuBlue"` compile, con autocompletado.
+declare module "@kapiuara/ui" {
+  interface KapiCustomTones extends Record<keyof typeof toneFamilies, true> {}
+}
+
+<KapiShell toneFamilies={toneFamilies}>
+  <KapiBadge tone="ucuBlue">Vigente</KapiBadge>
+  <KapiButton tone="ucuBlue" variant="outline">
+    Guardar
+  </KapiButton>
+  <KapiAlert tone="ember">…</KapiAlert>
+</KapiShell>;
+```
+
+- **Contrato de cuatro slots**, los mismos de `success`/`danger`: `color` (obligatorio), `fg` (tinta sobre el
+  color sólido), `bg` (tinte) y `border`. Los tres últimos se derivan de `color` con la misma regla que
+  `deriveTheme`, o se fijan a mano. Nunca falta un slot: no hay "pedir una parte que la app no definió".
+- **Claro y oscuro.** `{ color }` es la mitad clara; `{ light, dark }` define una o las dos. El esquema que no
+  se define se **adapta** (se mueve hacia blanco o negro hasta llegar a 4.5:1 sobre la tarjeta, el fondo y su
+  tinte), nunca se copia. Lo que se define explícitamente no se toca, aunque sea ilegible: eso lo dice el chequeo.
+  **Esto es al revés que en `brandTheme`**, donde una mitad ausente no aplica nada: ahí se definen las superficies
+  de toda la app (`bg`, `card`, `ink`) y adivinarlas sale mal, acá es un solo acento y adaptarlo conserva el
+  significado. La asimetría está explicada entera arriba, en `brandTheme`.
+- **Dónde valen**: `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`. Los demás componentes con
+  `tone` siguen con `KapiTone` cerrado y **rechazan** un nombre propio al compilar (se van sumando).
+- **Un nombre sin registrar no falla en silencio**: el componente se dibuja con su color por defecto y avisa por
+  `console.warn` en desarrollo, igual que una familia mal declarada (nombre reservado, color que no parsea).
+- **Nombres**: letras y dígitos, sin guion; no pueden ser un tono, `error` ni una forma (`solid`, `outline`…).
+- **Es global a propósito** (ampliación de módulo, como el `DefaultTheme` de styled-components): el conjunto de
+  familias es de la app, no de cada llamada. Declara `toneFamilies` fuera del componente o con `useMemo`.
+- **Contraste**: `checkToneFamilyContrast(toneFamilies)` mide las dos mitades con `checkThemeContrast` y
+  devuelve `{ family, scheme, foreground, background, ratio }`; `{ scheme, surfaces, threshold }` lo acotan o
+  lo miden contra la tarjeta de una marca propia. Úsalo en un test de la app. En pantalla, el color real lo
+  mide `axe` en un navegador (jsdom no resuelve colores).
 
 ### Radios del tema
 
@@ -2146,6 +2441,43 @@ declara los tokens en el `style` del `KapiShell`, que es la raíz `.kapi` donde 
 
 Ojo con la precedencia: `KapiShell` aplica `{ ...style, ...rootStyle }`, así que si la persona fijó ese tier con
 `setRadii`, su valor gana.
+
+### Densidad
+
+Las apps de la organización van de tablas administrativas apretadas a portales públicos holgados. La
+densidad se elige **una vez, en la raíz**, no control por control:
+
+```tsx
+<KapiShell density="compact">…</KapiShell>          // pantallas administrativas
+<KapiRoot density="comfortable">…</KapiRoot>        // portal público, una isla en otro sitio
+```
+
+| `density`     | `sm` | `md` (default de cada control) | `lg` |
+| ------------- | ---- | ------------------------------ | ---- |
+| `compact`     | 28   | 32                             | 40   |
+| `default`     | 32   | 40                             | 48   |
+| `comfortable` | 36   | 44                             | 52   |
+
+- **Cómo funciona.** La prop escribe `data-density` en la raíz `.kapi` y `tokens.css` reasigna los tres
+  tokens `--kapi-ctl-h-sm`, `--kapi-ctl-h` y `--kapi-ctl-h-lg`. Botón, input, select, grupo de campos, stepper,
+  tag input, buscador facetado, composer del chat, botón de ícono y los botones de pie de tabla y de calendario
+  salen de ahí. **No hay ningún estilo inline**: tu CSS le sigue ganando a la librería. `default` no escribe
+  nada, así que la salida de siempre no cambia.
+- **Es de la app, no de la persona.** No se guarda en `localStorage`. Una app que quiera dejarla elegir lo
+  conecta ella: `<KapiShell density={prefs.density}>`.
+- **No reemplaza a `size`.** `size="sm"` sigue eligiendo el tamaño de UN control; `density` mueve la escala
+  entera. Un `size="sm"` en `compact` es más chico que en `default`.
+- **Piso táctil.** Con puntero grueso (`pointer: coarse`) ningún tamaño de control baja de `--kapi-tap` (44px)
+  en ninguna densidad: `compact` y `default` se igualan en un teléfono. Lo sostiene `touch.css` y lo verifica
+  `src/styles/densityFloor.test.ts`.
+- **Con `KapiTable`.** `density="card"` de la tabla es la **forma** de las filas (blandas, de listado), no la
+  escala del sistema, y se combinan: `<KapiShell density="compact">` con `<KapiTable density="card">` es válido.
+  El alto de fila de la tabla virtual (`rowHeight`) es un número de la app y no lo mueve la densidad.
+- **Qué NO escala, a propósito.** Puntos, muestras de leyenda, avatares, el arte de checkbox/radio/switch/slider,
+  íconos chicos dentro de otro control (cerrar, quitar, acciones de fila) y geometría de layout. La lista está
+  en `src/styles/rawHeights.ts`, cada una con su motivo, y `controlHeights.test.ts` falla ante un
+  `height`/`min-height` en px nuevo que no esté derivado de un token ni declarado ahí.
+- El espaciado (`--kapi-space-N`) y la tipografía no cambian con la densidad.
 
 ## Preferencias guardadas (namespace)
 

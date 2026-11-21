@@ -759,8 +759,8 @@
   }
   .kapi-ctxitem.kapi-ctxitem--mini {
     position: relative;
-    width: 44px;
-    height: 44px;
+    width: var(--kapi-tap);
+    height: var(--kapi-tap);
     padding: 0;
     justify-content: center;
   }

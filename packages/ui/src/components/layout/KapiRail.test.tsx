@@ -1,6 +1,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { axe } from "../../test/axe";
+import { createFakeRouter, expectSpaNavigation } from "../../test/fakeRouter";
 import { resetMatchMedia, setMediaMatches } from "../../test/matchMedia";
 import { renderKapi } from "../../test/renderKapi";
 import { KapiRail } from "./KapiRail";
@@ -341,6 +342,30 @@ describe("KapiRail (DOM, «Más» en la barra inferior)", () => {
     const menu = await openMore(user);
     expect(within(menu).getByRole("menuitem", { name: "Ítem 8" })).toHaveAttribute("aria-current", "true");
     expect(within(menu).getByRole("menuitem", { name: "Ítem 7" })).not.toHaveAttribute("aria-current");
+  });
+
+  it("un escondido con `render` navega como SPA desde el menú; uno con `href` es un <a> real, no `location.assign`", async () => {
+    setMediaMatches(MOBILE);
+    const { Link, navigate } = createFakeRouter();
+    const onSelect = vi.fn();
+    const withLinks = nine.map((it) =>
+      it.id === "i8"
+        ? { ...it, render: <Link to="/ocho" /> }
+        : it.id === "i9"
+          ? { ...it, href: "#nueve", newTab: true }
+          : it
+    );
+    const { user } = renderKapi(<KapiRail items={withLinks} onSelect={onSelect} />);
+    const menu = await openMore(user);
+    // Con `href`: un enlace de verdad (clic del medio, «abrir en pestaña nueva»), ya no una asignación imperativa.
+    const nueve = within(menu).getByRole("menuitem", { name: /Ítem 9/ });
+    expect(nueve.tagName).toBe("A");
+    expect(nueve).toHaveAttribute("href", "#nueve");
+    expect(nueve).toHaveAttribute("target", "_blank");
+    // Con `render`: el <Link> del consumidor, dentro del menú.
+    const ocho = within(menu).getByRole("menuitem", { name: "Ítem 8" });
+    expectSpaNavigation(ocho, { to: "/ocho", navigate });
+    expect(onSelect).not.toHaveBeenCalled();
   });
 
   it("y lo DICE: el nombre accesible del «Más» nombra la sección activa escondida", () => {
