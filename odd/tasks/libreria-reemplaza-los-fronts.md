@@ -824,6 +824,28 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
   `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
   después de usarse una vez.
+- L10 (2026-11-21) **La revisión le encontró dos bugs al arreglo del defecto (b), y el patrón se
+  repite: un contrato escrito y no probado.** La primera guarda preguntaba «¿hay ALGÚN miembro
+  visible en esta expresión?» y, si lo había, dejaba pasar la expresión entera. Verificado
+  corriéndolo: `{cargando ? <FilasEsqueleto/> : filas.map((x) => <Table.Tr/>)}` —el patrón de carga
+  más común— **MIGRABA**, con el componente opaco adentro, o sea exactamente el crash que la guarda
+  venía a cerrar. Un wrapper de fila dentro de un `.map` se escapaba igual.
+
+  La pregunta correcta no es si hay un miembro, es si **todo lo que la expresión puede ENTREGAR al
+  slot se puede verificar**: las dos ramas de un ternario, el cuerpo del callback de un `.map`, los
+  elementos de un array, el lado derecho de un `&&`. Eso además unificó los dos caminos, que
+  trataban distinto al mismo contenido seguro.
+
+  Y bloqueaba de más, que en un codemod cuesta tanto como el defecto: un `<tr>` nativo dentro de un
+  `.map` se frenaba aunque como hijo directo pasara, y `slot: true` estaba puesto en el `Row` de
+  reactstrap **por simetría, sin motivo** — la guarda existe porque `Table.Tr` de Mantine lee un
+  contexto de React, y `Col` no lee contexto de nadie.
+
+  **Es la tercera vez en esta sesión que el mismo error se repite**: un comentario afirma un
+  contrato («exactamente siete», «la familia se migra entera», «hay un miembro visible así que es
+  seguro») y ningún test lo prueba. Las tres veces lo encontró una mirada de afuera, no la relectura
+  propia. Si algo de esta sesión merece quedar como regla: **un contrato que se escribe en un
+  comentario se prueba en el mismo commit, o no se escribe.**
 - L9 (2026-11-21) **El piloto de `portal` encontró dos defectos del codemod, y ninguno salía de
   leer código.** La suite de `portal` estaba en 354/354; con el codemod original quedó en 4 rotos,
   todos con el mismo síntoma de runtime —«Table component was not found in the tree»— y el codemod
