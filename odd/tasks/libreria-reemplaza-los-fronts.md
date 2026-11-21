@@ -521,14 +521,63 @@ usuario.
         Lo que **no** cambia: el repo sigue privado en GitHub, que es una cosa distinta de la
         licencia del paquete.
 
-- [x] **T14 (D3) El codemod.** Commit `d6f65f0`, mergeado en `830df21`. `pnpm migrate-mantine`, lógica pura en
+- [x] **T14 (D3) El codemod.** Commit `d6f65f0`, mergeado en `830df21`. **Dos defectos corregidos
+      el 2026-11-21 tras el piloto de T13** (ver L9): (a) un miembro huérfano de una familia no
+      impedía que la raíz del mismo archivo migrara sola, y (b) un componente propio en el lugar de
+      un miembro migraba la familia aunque ese componente emitiera el miembro desde otro archivo.
+      Los dos producían código que COMPILA y revienta al renderizar, con 0 errores reportados. `pnpm migrate-mantine`, lógica pura en
       `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
       el mapeo verificado en D3 y **reporta** lo que no puede traducir con archivo, línea y
       sugerencia. Va **antes** del piloto: sin esto T13 mide el costo de migrar a mano, que no es el
       costo que vamos a pagar. Ruta: **delegada**.
-- [ ] **T13 (S1 S3) Piloto medido.** Migrar **un** front chico de punta a punta y publicar el costo
-      real: `portal` (el más chico de los Mantine, sin paleta propia ni `postcss-preset-mantine`) o
-      `arrendatariosfront` (27 archivos `.jsx`). Sin esto, todo lo de arriba es teoría.
+- [~] **T13 (S1 S3) Piloto medido sobre `portal`.** EN CURSO, con la medición hecha y publicada
+      abajo. El usuario eligió `portal` el 2026-11-21 («nada es mío hacelo vos … hace piloto de
+      portal a ver y comparemos»). Rama `feat/piloto-kapiuara` en `ucu/portal`.
+
+      **El front.** `portal/frontend`: 172 archivos, 16.477 líneas, **JavaScript sin TypeScript**,
+      React 19.3, Vite 8.3, 51 archivos de test / 354 tests (verdes antes de empezar). Mantine 9.7
+      (core, dates, form, hooks, modals, notifications) + `lucide-react`.
+
+      **La superficie a migrar, medida.** 51 identificadores de `@mantine/core` y **914 call sites en
+      73 archivos** (patrón `<Name\b`, el que el CLAUDE.md exige porque `<Name[ />]` pierde el JSX
+      multilínea). Los seis bloques grandes: `Table.*` 271, `Text` 93, `Button` 67, `Group` 66,
+      `TextInput` 61, `Stack` 60.
+
+      **Lo que hace el codemod hoy: 81 de 914 (8,9%)**, 33 archivos, 63 avisos, y la suite de
+      `portal` queda en 354/354 — o sea behavior-preserving, verificado corriéndola.
+
+      **Y el techo real es 272 de 914 (29,8%), condicionado por UNA prop.** `verticalSpacing`
+      aparece 15 veces y, por la regla de atomicidad (la familia `Table` se migra entera o no se
+      migra), aborta 15 familias enteras. Medido sacándola de una copia: el codemod salta de 81 a
+      **272 elementos traducidos**. Una sola prop sin equivalente condiciona **191 call sites**.
+      `portal` usa sólo tres props de `<Table>`: `verticalSpacing` (15), `highlightOnHover` (14) y
+      `striped` (5); las dos últimas ya tienen equivalente. Y los valores de `verticalSpacing` son
+      `"sm"` (14) y `"xs"` (1), o sea una densidad — que en Kapi es una decisión de raíz
+      (`density`), no una prop por tabla. **Es una decisión de diseño con 191 call sites colgando,
+      no un bug del codemod.**
+
+      **El piloto encontró DOS defectos del codemod, los dos arreglados** (ver T14 y el log L9).
+      Ninguno salía de leer el código: salieron de correr la suite de `portal`, que pasó de 354
+      verdes a 4 rotos con el codemod original, con 0 errores reportados.
+
+      **Costos de adopción que no son call sites, y que nadie había contado:**
+
+      1. **`lucide-react` forzado de 1.55.0 a 1.77.0.** `@kapiuara/ui@0.16.0` pide
+         `lucide-react ^1.57.0` como peer y `portal` tenía 1.55.0, así que adoptar la librería
+         arrastra 22 minors de un paquete de 1.600 íconos. Es lo que T24 tiene que documentar.
+      2. **`minimumReleaseAge` bloquea nuestra propia release por 24 h.** Con pnpm 12 y la política
+         puesta, `@kapiuara/ui@0.16.0` (publicada hacía 1008 min) no se instala sin una exención de
+         scope. O sea: **cada front que adopte la librería necesita su `pnpm-workspace.yaml` con
+         `minimumReleaseAgeExclude: ["@kapiuara/*"]`**, o esperar un día por cada versión. Ya pasó
+         en `ucugestion-v2` y volvió a pasar acá: es parte del costo, no un accidente.
+      3. **`portal/frontend` no declaraba `packageManager`**, así que nada obligaba pnpm 12 (el del
+         PATH es 11.1.2). Declarado en el piloto.
+      4. `portal` tenía ya 2 errores de lint en `public/tema-inicial.js`, ajenos al piloto.
+
+      **Lo que queda del piloto:** las ~642 call sites que el codemod no cubre por diseño (Button,
+      Group, Stack, los inputs, Alert, Skeleton, Modal, Menu, Tooltip…). La librería **sí** tiene
+      equivalente para casi todas; lo que falta es traducirlas, y ese número es el que hay que medir
+      migrando una pantalla entera a mano.
 
 ## RELEASE CERRADO — `@kapiuara/ui@0.16.0` publicada y verificada (2026-11-20)
 
@@ -644,8 +693,8 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
    ejecutado (ver T25). El permiso de la UCU ya no depende de una persona.
 2. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
    147 llamadas se reescriben?
-3. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
-   más chico)? Son stacks distintos y miden costos distintos.
+3. ~~**El piloto de T13.**~~ **RESUELTO: `portal`**, elegido por el usuario el 2026-11-21. En
+   curso en la rama `feat/piloto-kapiuara` de `ucu/portal`; la medición está en T13.
 4. **caja_front.** Está fuera de alcance hasta que suba a React 19. Confirmar que se acepta.
 
 ## Log
@@ -682,6 +731,30 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
   `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
   después de usarse una vez.
+- L9 (2026-11-21) **El piloto de `portal` encontró dos defectos del codemod, y ninguno salía de
+  leer código.** La suite de `portal` estaba en 354/354; con el codemod original quedó en 4 rotos,
+  todos con el mismo síntoma de runtime —«Table component was not found in the tree»— y el codemod
+  informando **0 errores**.
+  - **(a) El huérfano no envenenaba a su raíz.** En el paso 3, un miembro sin raíz léxica se llevaba
+    su bloqueo y hacía `continue` ANTES de entrar a `groupMembers`, así que la raíz del mismo archivo
+    se evaluaba sin saber que existía y migraba sola. El caso real es un helper con
+    `<Table><Table.Tbody>{filas}</Table.Tbody></Table>` y las `filas` armadas en una expresión
+    hermana. Un huérfano no se puede atribuir a una raíz —viaja por props—, así que ahora envenena
+    todas las raíces de su familia en el archivo.
+  - **(b) Un componente propio en el lugar de un miembro.** `<Table><Table.Tbody><FilasEsqueleto/>`
+    migró entera y **con razón según todo lo que el codemod podía ver**: la familia estaba completa y
+    limpia. Pero `FilasEsqueleto` vive en otro archivo y emite `Table.Tr` de Mantine. Un codemod por
+    archivo no puede saber qué emite un componente opaco. La guarda nueva es angosta a propósito,
+    porque la ancha es peor que el defecto: bloquea sólo un COMPONENTE (mayúscula) en un slot donde
+    va un miembro; un componente dentro de una celda es contenido y no bloquea, un elemento nativo
+    (`<tr>`) tampoco, y `{rows.map((x) => <Table.Tr/>)}` sigue migrando porque los miembros se ven.
+    Esos tres límites tienen test propio: sin ellos el arreglo deja de migrar las tablas de verdad.
+  - **La lección.** El codemod tenía 67 tests y ninguno cubría «la raíz y un huérfano en el mismo
+    archivo» ni «un componente en el slot de un miembro». Las dos formas son lo que escribe el código
+    real y ninguna estaba en el laboratorio. Correr el codemod contra un front de verdad fue más
+    informativo que los 67 tests, que es exactamente lo que T13 existía para averiguar.
+  - Costo de los arreglos: el codemod pasó de traducir 90 elementos (4 tests rotos) a **81** (354/354
+    verdes). Nueve traducciones menos, a cambio de que lo que traduce ande.
 - L8 (2026-11-21) **El merge de la 0.16.0 también dañó este documento, y nada lo frenaba.** Mismo
   modo de fallo que el marcador de conflicto del CHANGELOG y mismo merge: **T5 y T6 quedaban dos
   veces** —una `[x]` con su commit y otra `[ ]` con el texto de planificación original— y **T7
