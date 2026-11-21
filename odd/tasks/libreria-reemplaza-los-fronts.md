@@ -428,6 +428,18 @@ par no es la aprobación directa del usuario**, así que quedan en el plan con s
 las referencie desde Redmine (`wiki-ucu`, E-MAPA #20329), y el orden contra T2–T14 lo confirma el
 usuario.
 
+- [ ] **T28 (S1 S4) `KapiRoot` tiene que poder recibir el tema, y el gate tiene que mirar el fondo
+      del host.** Abierta por T13, con el contraste medido. Dos partes:
+      1. **Una prop `theme` controlada en `KapiRoot`/`KapiShell`.** Hoy el tema es interno
+         (`localStorage` + `prefers-color-scheme`) y no hay forma de imponérselo desde afuera, así
+         que **toda app host que ya tenga su propio modo oscuro arranca desincronizada**, y eso es
+         una falla de contraste, no un detalle. El puente a mano existe y funciona
+         (`PuenteDeTemaKapi` en el piloto), pero escribirlo en cada front es la clase de paso que se
+         olvida: la librería tiene que aceptar `theme` igual que acepta `density`.
+      2. **Un gate que mida texto de Kapi sobre el fondo del host**, que es el hueco que dejó pasar
+         esto con cuatro gates verdes. `checkThemeContrast` ya existe y es público; lo que falta es
+         una entrada que reciba la superficie del host en vez de la de Kapi.
+      Ruta: **delegada**.
 - [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
       pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
       `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
@@ -608,6 +620,57 @@ usuario.
       **Validación cruzada de la guarda nueva:** `Aplicaciones.jsx` dibuja sus filas con
       `<FilasEsqueleto/>`, que es exactamente el patrón que la guarda del defecto (b) bloquea. Su
       familia `<Table>` queda sin migrar, y eso es lo correcto.
+
+      ### Y recién al MIRARLO en un navegador apareció lo importante
+
+      Hasta acá todo estaba medido contando código. Se levantó el front en `localhost:5173` y se
+      abrió Chrome (`channel: chrome`, 1366×800) sobre las rutas públicas, que son las que tienen
+      contenido migrado sin pedir sesión. Tres estados, cada uno medido con píxeles y con estilos
+      computados, no a ojo.
+
+      1. **Como lo dejó el codemod, los 81 elementos migrados NO TENÍAN CSS.** Nadie importa
+         `@kapiuara/ui/styles.css` y no hay raíz `.kapi`, así que `hojaKapi: false` y
+         `raizKapi: false`. **Y la página se veía perfecta**, porque `KapiText` dibuja un `<p>`
+         pelado que hereda la tipografía del host. La migración era invisible, los 354 tests
+         verdes, y nada lo marcaba. Un consumidor podría dar por migrada una pantalla que no está
+         usando una sola línea del design system.
+      2. **Importar el CSS no le hace NADA al host.** Medido con PIL contra la captura anterior:
+         **0 píxeles** de diferencia en dos pantallas y 18 con delta 2 en la tercera (antialiasing,
+         por el propio criterio del repo). Valida empíricamente la decisión de no usar `@layer`: el
+         CSS de la librería convive con el de Mantine sin sangrar.
+      3. **`KapiRoot` es lo que hace que los tokens existan**, porque viven bajo `.kapi`. Recién
+         ahí el párrafo migrado pasó de `16px / rgb(14,27,44)` (heredado) a `14px / rgb(95,92,126)`.
+         Y **no se come el layout**: `kapi--embed` devuelve `display:block; width:auto; height:auto;
+         overflow:visible`, así que el cambio quedó acotado al bbox de la tarjeta (8,76% de píxeles
+         en una pantalla, 7,08% en la otra, 0% donde no hay nada migrado).
+
+      ### EL DEFECTO: dos sistemas de tema sin puente, y falla WCAG
+
+      | | claro | oscuro |
+      |---|---|---|
+      | `data-mantine-color-scheme` | light | **dark** |
+      | `data-theme` de la raíz `.kapi` | light | **light** ← no sigue |
+      | color del texto migrado | `rgb(95,92,126)` | **`rgb(95,92,126)`** ← no cambia |
+
+      El host se va a oscuro y la librería se queda en claro. Medido sobre el fondo real del host:
+
+      ```
+      texto migrado sobre fondo claro  del host:   5,71:1   PASA
+      texto migrado sobre fondo oscuro del host:   2,87:1   FALLA (WCAG AA = 4,5)
+         (la tinta propia del host en oscuro da   15,58:1)
+      ```
+
+      **Es una regresión de accesibilidad causada por migrar, y ningún gate la ve:** los tests del
+      front corren en jsdom, que no aplica CSS; `visual/a11y.spec.ts` corre sobre el demo de la
+      librería; y `themeContrastLogic.test.ts` mide los tokens de Kapi contra las superficies de
+      Kapi. **Nadie mide texto de Kapi sobre el fondo de una app host**, que es exactamente la
+      situación de los once fronts.
+
+      La causa es precisa: **`KapiRoot` no acepta una prop de tema.** Decide solo con
+      `localStorage` (`kapi:theme`) y `prefers-color-scheme`, y la única vía para imponérselo es
+      `setTheme` desde adentro del árbol. En el piloto se escribió `PuenteDeTemaKapi`, que mira
+      `useComputedColorScheme()` de Mantine y llama a `setTheme`: **2,87:1 → 7,00:1**. Es un paso
+      de adopción obligatorio que no está documentado en ningún lado. Abre T28.
 
 ## RELEASE CERRADO — `@kapiuara/ui@0.16.0` publicada y verificada (2026-11-20)
 
