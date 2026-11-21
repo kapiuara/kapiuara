@@ -532,6 +532,66 @@ usuario.
       real: `portal` (el más chico de los Mantine, sin paleta propia ni `postcss-preset-mantine`) o
       `arrendatariosfront` (27 archivos `.jsx`). Sin esto, todo lo de arriba es teoría.
 
+## RELEASE CERRADO — `@kapiuara/ui@0.16.0` publicada y verificada (2026-11-20)
+
+La secuencia de cierre autorizada se ejecutó completa. Estado: **publicada en npm, verificada contra
+el registro**.
+
+| paso | evidencia |
+|---|---|
+Gate completo | `EXIT=0` — tokens 31, access 50, ui 411 archivos / 4690 tests |
+Suite visual | **438 verdes** en la imagen fijada (a11y, contraste y WCAG incluidos) |
+Control sobre `main` | 418 verdes en un worktree limpio, para separar lo propio de lo preexistente |
+PR | [#184](https://github.com/kapiuara/kapiuara/pull/184), etiquetado `size:exception` |
+CI del PR | verde, **los dos jobs**, `visual` incluido |
+Merge | squash → `877fddc` en `main` |
+Árbol verificado | `b6e030e`, **idéntico byte a byte** al que aprobó el CI |
+Tag | `ui-v0.16.0` sobre ese commit |
+Release | workflow verde, job `publish` success |
+Registro | `0.16.0`, `license: MIT`, `latest` = 0.16.0, **cero deps de runtime** |
+Tarball publicado | 725 archivos: **0 sourcemaps, 0 `src/`**, 339 `.d.ts` |
+
+**Historia por tarea preservada en el tag `odd/libreria-reemplaza-los-fronts`.** El repo usa squash
+(convención), pero este doc registra el hash de cada tarea como evidencia: sin ese tag, los 38
+commits quedaban inalcanzables al borrar la rama y el rastro apuntaría a la nada. Verificado que
+`release.yml` sólo escucha `ui-v*`/`tokens-v*`/`access-v*`, así que no dispara nada.
+
+### Los cuatro defectos que encontró correr los gates de verdad
+
+Ninguno salió de leer código: los cuatro salieron de correr la suite visual y el CI.
+
+1. **WCAG 2.5.8 en el calendario de eventos** (`2bc45d3`). El chip de continuación y el «+N más» son
+   botones de 17px. Pasaban **por 1,2px** y el crecimiento de otra ruta los empujó. El piso de 24px
+   **no deriva de `--kapi-ctl-h*` a propósito**: si derivara, `density="compact"` lo bajaría de 24 y
+   rompería el criterio justo donde el espacio ya es escaso. Categoría nueva `wcag-target` en
+   `rawHeights.ts`. **La densidad y la accesibilidad se tocan en un punto que no era obvio.**
+2. **Contraste en dos vistas del demo** (`918fc0b`). Una traía un ejemplo inaccesible, que en un demo
+   que enseña a personalizar es peor que un bug. Y destapó un error conceptual: `background` con un
+   color **propio** (fijo) y `color` con `var(--kapi-card)` (**cambia con el tema**) funciona en claro
+   y falla en oscuro. Revisado todo el repo: la única otra ocurrencia (`kapi.css:2936`) **es
+   correcta**, porque `ink`/`card` es un par invertido. El bug no es usar un token del tema para el
+   texto; es MEZCLAR uno propio fijo con uno del tema.
+3. **Una carrera en el propio gate** (`18509ed`). `openRoute` usaba `locator(".kapi")` sin acotar, que
+   resuelve a 3 elementos en las rutas que embeben un segundo root. Pasaba o fallaba según si el
+   chunk diferido venía de caché: apareció en la tercera corrida, en una ruta que había pasado en las
+   dos anteriores. Un fallo que cambia de ruta te hace dudar del código cuando el problema está en el
+   medidor.
+4. **El LICENSE de los tres paquetes no nombraba su paquete** (`d9b079b`). Bug del pase a MIT: el
+   texto canónico reemplazó al propietario y se llevó esa línea. **Los tres lo tenían; sólo uno lo
+   gritó**, porque la regla vivía únicamente en el gate de `access`. Un gate que vive en un paquete de
+   tres cubre un tercio.
+
+### Pendientes que dejó este cierre
+
+- **`@kapiuara/tokens` está publicado y no tiene `check:package`.** Los otros dos sí. Se publica sin
+  validar resolución de tipos, entradas del `exports` ni tamaños. No se metió en el PR del release
+  para no ampliar un diff que ya pedía excepción.
+- **`pnpm check` local NO es el CI.** El CI corre además `build`, los dos `check:package` y
+  `build:demo`. Correr sólo el gate antes de un release deja cuatro pasos sin mirar — fue exactamente
+  así que el LICENSE llegó a `main`.
+- El mensaje del tag `ui-v0.16.0` perdió la palabra «visual» (backtick comido por bash con `-m`). No
+  se arregló a propósito: forzar el tag re-dispararía el release en carrera consigo mismo.
+
 ## Entrega
 
 Presupuesto: esto excede holgadamente las ~400 líneas de un PR. Estrategia elegida originalmente:
