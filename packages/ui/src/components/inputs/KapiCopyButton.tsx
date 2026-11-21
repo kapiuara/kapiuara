@@ -6,6 +6,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 
 import { KapiButton, type KapiButtonProps } from "./KapiButton";
 import { copyText } from "./copyLogic";
+import { present } from "./inputLogic";
 
 export type KapiCopyButtonLabels = {
   /** Nombre del botón en reposo. */
@@ -55,12 +56,28 @@ export function KapiCopyButton({ value, children, onCopy, labels, ref, ...rest }
   const [copied, setCopied] = useState(false);
   const botonRef = useRef<HTMLButtonElement | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  /*
+   * Hace falta saber si seguimos montados, y no alcanza con limpiar el timer al desmontar.
+   *
+   * La limpieza corre UNA vez. Si el portapapeles resuelve después, la continuación igual tocaría
+   * el estado y programaría un timer nuevo —ya sin nadie que lo limpie—, así que la promesa de
+   * «se limpia al desmontar» sería falsa justo en el camino donde importa.
+   */
+  const montado = useRef(true);
   // El helper del repo, no un merge a mano: el propio hace bien la limpieza al desmontar.
   const refs = useMergedRefs(botonRef, ref);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => {
+    montado.current = true;
+    return () => {
+      montado.current = false;
+      clearTimeout(timer.current);
+    };
+  }, []);
 
   const copiar = async () => {
     const ok = await copyText(value, botonRef.current);
+    // Desmontado mientras la copia volaba: ni se avisa ni se toca el estado.
+    if (!montado.current) return;
     onCopy?.(ok);
     if (!ok) return;
     setCopied(true);
@@ -68,17 +85,25 @@ export function KapiCopyButton({ value, children, onCopy, labels, ref, ...rest }
     timer.current = setTimeout(() => setCopied(false), COPY_FEEDBACK_MS);
   };
 
-  const nombre = copied ? tx.copied : (children ?? tx.copy);
+  /*
+   * UNA sola decisión de «¿hay texto?» y UNA sola etiqueta.
+   *
+   * Antes eran tres expresiones sueltas y no coincidían: `children={false}` no dibuja nada —React
+   * no pinta booleanos— pero no es `undefined`, así que el botón dejaba de ser sólo-ícono Y se
+   * quedaba sin `aria-label`. O sea un botón sin nombre accesible.
+   */
+  const conTexto = present(children);
+  const etiqueta = copied ? tx.copied : tx.copy;
   return (
     <KapiButton
       {...rest}
       ref={refs}
       icon={copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
-      iconOnly={children === undefined}
-      aria-label={children === undefined || copied ? (copied ? tx.copied : tx.copy) : undefined}
+      iconOnly={!conTexto}
+      aria-label={conTexto && !copied ? undefined : etiqueta}
       onClick={() => void copiar()}
     >
-      {children === undefined ? undefined : nombre}
+      {conTexto ? (copied ? tx.copied : children) : undefined}
     </KapiButton>
   );
 }

@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { axe } from "../../test/axe";
@@ -54,6 +57,27 @@ describe("KapiDivider", () => {
     const { container } = render(<KapiDivider dashed label="o" />);
     for (const linea of container.querySelectorAll(".kapi-divider"))
       expect(linea).toHaveClass("kapi-divider--dashed");
+  });
+
+  /*
+   * ESTE MIRA EL CSS, no las clases, y por eso existe.
+   *
+   * Los tests de arriba sólo prueban qué clases se ponen, y jsdom no aplica hojas: con eso, un
+   * separador vertical punteado pasaba en verde estando INVISIBLE. `--dashed` pone `height: 0`
+   * para que el borde sea la única línea y viene después de `--vertical` con la misma
+   * especificidad, así que le ganaba su `height: auto`. Lo encontró una revisión, no un test.
+   */
+  it("el vertical punteado repone su alto: la regla combinada no lo deja en cero", () => {
+    const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "KapiDivider.css"), "utf8");
+    // SIN COMENTARIOS: el comentario de esa regla NOMBRA `height: auto` para explicar por qué
+    // está, así que buscándolo sobre el texto crudo el test pasaba aunque se borrara la
+    // declaración. Lo mostró una mutación, no una relectura.
+    const sinComentarios = css.replace(/\/\*[\s\S]*?\*\//g, "");
+    const desde = sinComentarios.slice(
+      sinComentarios.indexOf(".kapi-divider--dashed.kapi-divider--vertical")
+    );
+    const bloque = desde.slice(0, desde.indexOf("}"));
+    expect(bloque).toMatch(/height:\s*auto/);
   });
 
   it("`dividerClasses` es pura y refleja lo mismo", () => {

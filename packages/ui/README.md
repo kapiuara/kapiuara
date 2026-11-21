@@ -679,7 +679,9 @@ const MARCA = { font: "'Public Sans', system-ui, sans-serif" }; // fuera del com
   hacer nada el menú y las tablas del host pasan a la fuente de Kapi. Se corrige con `brandTheme.font`, que es la
   puerta prevista. **No alcanza con `style`**: las variables del tema se escriben inline y ganan sobre el `style`
   que le pases (ver el JSDoc de `KapiRootProps`), así que por ahí sólo saldría con un `!important`.
-- **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Sin eso cada una
+- **El tema.** Si la app ya tiene su propio modo oscuro, pasale `theme` y la raíz lo sigue. Con
+  `theme` puesto, el interruptor de tema pasa a ser de la app: un `setTheme()` de un componente de
+  adentro guarda la preferencia pero no mueve nada, así que un botón propio parecería roto. Sin eso cada una
   decide por su lado —la librería con `localStorage` y `prefers-color-scheme`— y quedan desincronizadas: el host
   en oscuro y los componentes de Kapi en claro. **No es cosmético:** medido en Chromium sobre una pantalla real,
   el texto quedaba en **2,87:1** sobre el fondo oscuro del host, por debajo del 4,5:1 de WCAG AA, mientras la
