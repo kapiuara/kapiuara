@@ -6,13 +6,13 @@ import { useKapiThemeState, type KapiThemeState } from "./useKapiTheme";
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
 /** Monta un probe que guarda cada valor devuelto por el hook; `bump` fuerza un re-render del dueño. */
-const mountProbe = () => {
+const mountProbe = (opciones?: Parameters<typeof useKapiThemeState>[0]) => {
   const seen: KapiThemeState[] = [];
   let bump: Dispatch<SetStateAction<number>> = () => {};
   const Probe = () => {
     const [, setTick] = useState(0);
     bump = setTick;
-    seen.push(useKapiThemeState());
+    seen.push(useKapiThemeState(opciones));
     return null;
   };
   const host = document.createElement("div");
@@ -28,6 +28,54 @@ afterEach(() => {
 });
 
 describe("useKapiThemeState", () => {
+  /*
+   * EL TEMA LO PUEDE DECIDIR LA APP, no sólo la persona.
+   *
+   * Hasta acá el tema salía de `localStorage` y de `prefers-color-scheme`, y no había forma de
+   * imponérselo desde afuera. Una app host que ya tiene su propio modo oscuro arranca
+   * desincronizada: el host se va a oscuro y la raíz `.kapi` se queda en claro.
+   *
+   * No es cosmético. Medido en Chromium sobre un front real (`portal`): con el host en oscuro y la
+   * librería en claro, el texto quedaba en 2,87:1 sobre el fondo del host, por debajo del 4,5:1 de
+   * WCAG AA, mientras la tinta propia del host daba 15,58:1. El puente a mano lo llevaba a 7,00:1,
+   * pero había que escribirlo en cada front.
+   */
+  it("un `theme` de la app gana sobre lo guardado y sobre el sistema", () => {
+    localStorage.setItem("kapi:theme", "light");
+    const probe = mountProbe({ theme: "dark" });
+    expect(probe.seen.at(-1)!.theme).toBe("dark");
+    probe.unmount();
+  });
+
+  it("sin `theme`, nada cambia: sigue mandando la preferencia guardada", () => {
+    localStorage.setItem("kapi:theme", "dark");
+    const probe = mountProbe();
+    expect(probe.seen.at(-1)!.theme).toBe("dark");
+    probe.unmount();
+  });
+
+  /*
+   * NO SE GUARDA, igual que `density`: es un ajuste de la app, no una preferencia de la persona.
+   * Si se guardara, una app que impone el tema le pisaría al usuario la elección que hizo en otra.
+   */
+  it("el `theme` de la app NUNCA llega al storage: ahí sigue la preferencia de la persona", () => {
+    const probe = mountProbe({ theme: "dark" });
+    expect(probe.seen.at(-1)!.theme).toBe("dark");
+    // El hook persiste la preferencia al montar; lo que importa es que NO sea el tema impuesto.
+    expect(localStorage.getItem("kapi:theme")).not.toBe("dark");
+    expect(localStorage.getItem("kapi:theme")).toBe("light");
+    probe.unmount();
+  });
+
+  it("la preferencia que ve el consumidor sigue siendo la suya, no la impuesta", () => {
+    localStorage.setItem("kapi:theme", "light");
+    const probe = mountProbe({ theme: "dark" });
+    const estado = probe.seen.at(-1)!;
+    expect(estado.theme).toBe("dark");
+    expect(estado.preference).toBe("light");
+    probe.unmount();
+  });
+
   it("returns the same object across re-renders when nothing changed (stable context value)", () => {
     const probe = mountProbe();
     probe.bump();

@@ -17,6 +17,7 @@ import {
   type KapiThemeState
 } from "../../hooks/useKapiTheme";
 import type { KapiDensity } from "../../hooks/densityLogic";
+import type { KapiTheme } from "../../hooks/useKapiTheme";
 import { densityAttribute } from "../../hooks/densityLogic";
 import type { KapiDir } from "../../hooks/directionLogic";
 import type { KapiBrandTheme } from "../../hooks/themeColorsLogic";
@@ -47,6 +48,8 @@ export type KapiRootWiringOptions = {
   toneFamilies?: KapiToneFamilies | undefined;
   /** Densidad de la interfaz (ver `KapiRootProps.density`). */
   density?: KapiDensity | undefined;
+  /** Tema impuesto por la app (ver `KapiRootProps.theme`). */
+  theme?: KapiTheme | undefined;
   /** `style` del consumidor; las variables del tema van encima. */
   style?: CSSProperties | undefined;
   /** `ref` del consumidor al `<div>` raíz. */
@@ -86,10 +89,11 @@ export const useKapiRootWiring = ({
   brandTheme,
   toneFamilies,
   density,
+  theme,
   style,
   ref
 }: KapiRootWiringOptions): KapiRootWiring => {
-  const themeState = useKapiThemeState({ namespace: storageNamespace });
+  const themeState = useKapiThemeState({ namespace: storageNamespace, theme });
   // `dir` propio (passthrough) o el del `KapiLocaleProvider`; sin ninguno, no se escribe (LTR).
   const dir = useKapiDir();
   // Memoizado: derivar el tema recorre varios colores y el objeto de style es nuevo si no.
@@ -181,6 +185,18 @@ export type KapiRootProps = Omit<HTMLAttributes<HTMLDivElement>, "children"> & {
    * de la persona: no se guarda. No reemplaza a `size` (que elige un tamaño de UN control).
    */
   density?: KapiDensity | undefined;
+  /**
+   * Tema que impone la APP: `"light"` o `"dark"`. Gana sobre lo guardado y sobre el sistema.
+   *
+   * Es para una app host que ya tiene su propio modo oscuro. Sin esto la raíz decide sola —con
+   * `localStorage` y `prefers-color-scheme`— y las dos quedan desincronizadas: el host se va a
+   * oscuro y lo de la librería se queda en claro, con la tinta clara sobre el fondo oscuro. Medido
+   * en un front real: **2,87:1, por debajo del 4,5:1 de WCAG AA**; con el tema sincronizado, 7,00:1.
+   *
+   * NO SE GUARDA, igual que `density`: es un ajuste de la app, no una preferencia de la persona, y
+   * `preference` sigue siendo la que ella eligió. Sin esta prop nada cambia.
+   */
+  theme?: KapiTheme | undefined;
 };
 
 /**
@@ -204,11 +220,20 @@ export const KapiRoot = ({
   brandTheme,
   toneFamilies,
   density,
+  theme,
   style,
   ref,
   ...rest
 }: KapiRootProps) => {
-  const wiring = useKapiRootWiring({ storageNamespace, brandTheme, toneFamilies, density, style, ref });
+  const wiring = useKapiRootWiring({
+    storageNamespace,
+    brandTheme,
+    toneFamilies,
+    density,
+    theme,
+    style,
+    ref
+  });
   return (
     <KapiRootScope wiring={wiring}>
       <div
