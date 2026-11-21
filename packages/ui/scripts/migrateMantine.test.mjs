@@ -395,6 +395,72 @@ describe("Table.* → KapiSheet*", () => {
     expect(r.report.some((e) => e.group && /partes de la familia sueltas/.test(e.message))).toBe(true);
   });
 
+  /*
+   * `<ui.Fila/>` ES UN COMPONENTE aunque empiece en minúscula.
+   *
+   * La guarda decidía con `/^[A-Z]/` sobre el TEXTO del tag, y JSX no funciona así: sólo el
+   * identificador suelto en minúscula es un elemento nativo. `<ui.Fila/>` es un member expression,
+   * o sea un componente, y puede emitir un `Table.Tr` igual que `<FilasEsqueleto/>`. Verificado:
+   * migraba.
+   */
+  it("un tag con punto en minúscula es un componente, no un elemento nativo", () => {
+    const directo = `${T}const t = <Table><Table.Tbody><ui.Fila /></Table.Tbody></Table>;\n`;
+    expect(migrateMantine(directo, { filename: "t.jsx" }).converted).toBe(0);
+    const enMap = `${T}const t = <Table><Table.Tbody>{f.map((x) => <ui.Fila key={x} />)}</Table.Tbody></Table>;\n`;
+    expect(migrateMantine(enMap, { filename: "t.jsx" }).converted).toBe(0);
+  });
+
+  /*
+   * LAS RAMAS DE `entregasDe`, UNA POR UNA. Andaban todas, pero ninguna tenía test, que es
+   * exactamente lo que L10 dice que no hay que dejar pasar: lo que no está probado se rompe sin que
+   * nadie se entere. Estas son pines de regresión, no arreglos.
+   */
+  it("cada posición de resultado se mira: `&&`, `||`, `??`, fragmento y array", () => {
+    const bloquea = (cuerpo) =>
+      migrateMantine(`${T}const t = <Table><Table.Tbody>${cuerpo}</Table.Tbody></Table>;\n`, {
+        filename: "t.jsx"
+      }).converted === 0;
+    expect(bloquea("{hay && <Opaco />}")).toBe(true);
+    expect(bloquea("{a || <Opaco />}")).toBe(true);
+    expect(bloquea("{a ?? <Opaco />}")).toBe(true);
+    expect(bloquea("{[<Opaco key='a' />]}")).toBe(true);
+    expect(bloquea("<><Opaco /></>")).toBe(true);
+    // Y las mismas formas con un miembro de verdad NO bloquean.
+    expect(bloquea("{hay && <Table.Tr><Table.Td>x</Table.Td></Table.Tr>}")).toBe(false);
+    expect(bloquea("<><Table.Tr><Table.Td>x</Table.Td></Table.Tr></>")).toBe(false);
+  });
+
+  it("`flatMap` y un callback con cuerpo de bloque se leen igual que un `.map` corto", () => {
+    const migra = (cuerpo) =>
+      migrateMantine(`${T}const t = <Table><Table.Tbody>${cuerpo}</Table.Tbody></Table>;\n`, {
+        filename: "t.jsx"
+      }).text.includes("<KapiSheetBody>");
+    const FILA = "<Table.Tr key={x}><Table.Td>{x}</Table.Td></Table.Tr>";
+    expect(migra(`{f.flatMap((x) => ${FILA})}`)).toBe(true);
+    expect(migra(`{f.map((x) => { return ${FILA}; })}`)).toBe(true);
+    // Un `return` opaco en el cuerpo de bloque sí bloquea.
+    expect(migra("{f.map((x) => { return <Opaco key={x} />; })}")).toBe(false);
+  });
+
+  /*
+   * Un closure DE ADENTRO del callback no entrega a este slot.
+   *
+   * El comentario del código lo decía y nada lo probaba: sacar esa guarda no ponía ningún test en
+   * rojo. Sin ella, el `<Opaco/>` que devuelve un helper interno —que termina dentro de una celda,
+   * no en el lugar de una fila— contaría como entrega y bloquearía la familia de gusto.
+   */
+  it("un closure dentro del callback no cuenta como entrega al slot", () => {
+    const src = `${T}const t = <Table><Table.Tbody>{f.map((x) => { const pinta = () => { return <Opaco />; }; return <Table.Tr key={x}><Table.Td>{pinta()}</Table.Td></Table.Tr>; })}</Table.Tbody></Table>;\n`;
+    const r = migrateMantine(src, { filename: "t.jsx" });
+    expect(r.text).toContain("<KapiSheetBody>");
+    expect(r.report.filter((e) => e.level === "untranslated")).toEqual([]);
+  });
+
+  it("el slot de un <Table.Tr> también se mira, no sólo el del <Table.Tbody>", () => {
+    const src = `${T}const t = <Table><Table.Tbody><Table.Tr><MiCelda /></Table.Tr></Table.Tbody></Table>;\n`;
+    expect(migrateMantine(src, { filename: "t.jsx" }).converted).toBe(0);
+  });
+
   it("Table.ScrollContainer queda y se reporta como sin cubrir", () => {
     const r = migrateMantine(
       `${T}<Table.ScrollContainer minWidth={500}><Table><Table.Tbody /></Table></Table.ScrollContainer>;\n`,
@@ -426,6 +492,19 @@ describe("reactstrap Row / Col → KapiGrid / KapiCol", () => {
    * reactstrap no lee contexto de nadie —son clases de Bootstrap—, así que ahí no hay crash que
    * evitar, y bloquear le recortaba cobertura a entradas que ya migraban.
    */
+  /*
+   * El HUÉRFANO sí bloquea a reactstrap, y no se contradice con el test de abajo.
+   *
+   * El `slot` bloquea por un quizás (un componente *podría* emitir un `Col`) y de ahí se sacó a
+   * `Row`. El huérfano es una certeza: ES un `Col`, y uno sin migrar adentro de un `KapiGrid`
+   * pierde su span y la fila se dibuja mal. No revienta como Mantine; rompe callado.
+   */
+  it("un Col huérfano en el archivo sí bloquea al Row: es una certeza, no una sospecha", () => {
+    const r = g('const suelta = <Col md="6">x</Col>;\nconst fila = <Row><Col md="6">y</Col></Row>;\n');
+    expect(r.converted).toBe(0);
+    expect(r.report.some((e) => /a la vista/.test(e.message))).toBe(true);
+  });
+
   it("un componente propio dentro de un Row no bloquea la familia: Col no usa contexto", () => {
     const r = g("<Row><MiColumna /></Row>;\n");
     expect(r.text).toContain("<KapiGrid columns={12}");
