@@ -346,17 +346,15 @@ sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
         bajaría bytes; no lo hizo porque no puede verificar el orden de la cascada sin la corrida de
         Docker. Y no hay cobertura visual del pie fijo, de la regla `mobileCards` del pie ni de
         `kapi-table2--plain`.
-- [ ] **T5 (S1 S2) Tabla semántica cruda + footer y `colSpan`.** Un primitivo de tabla compuesto
-      (`<KapiSheet>` / `KapiSheet.Row`…) al lado de `KapiTable`, más `footer` y `colSpan` en
-      `KapiTable` — sin eso **contable no puede dibujar sus reportes patrimoniales**
-      (`contable/frontend/src/pages/EstadoSituacionPatrimonialPage.tsx:188-192`). ~2.700 tags.
-      Ruta: **delegada**.
-- [ ] **T6 (D2) El gate de espaciado caza los tokens con nombre.** Extender
-      `src/components/layout/gapSource.test.ts`. Ruta: **inline** (un archivo, mecánico).
-- [ ] **T7 (S4) API de densidad.** Knobs para `--kapi-ctl-h*` y `--kapi-space-N`, como los 4 de
-      radios que ya existen. **Precondición medida:** quedan ~109 literales px de
-      `height`/`min-height` en el CSS, así que el knob no reescala nada hasta tokenizarlos. Esa
-      limpieza es parte de la tarea o la tarea no sirve. Ruta: **delegada**.
+- [x] **T7 (S4) API de densidad.** Commit `e782759`, delegada. `density="compact" | "default" |
+      "comfortable"` en `KapiShell`/`KapiRoot`: escribe `data-density` en la raíz y
+      `@kapiuara/tokens` reasigna `--kapi-ctl-h-sm/-/-lg` (28/32/40 · 32/40/48 · 36/44/52). Sin
+      estilos en línea. La precondición de los ~109 literales px se resolvió derivándolos de
+      `--kapi-ctl-h*`; lo que no se puede derivar entra a `src/styles/rawHeights.ts` con el motivo.
+      Tres gates nuevos: `controlHeights.test.ts`, `densityFloor.test.ts` y, en tokens,
+      `densityScale.test.mjs`. Medido en Chromium: 32/40/44px con `pointer: fine` y 44px en las tres
+      densidades con `pointer: coarse`. Quedan 5 botones en columnas de ancho fijo marcados
+      `follow-up`.
 - [x] **T8 (S4) Override por partes.** Commit `850fb41`, mergeado en `5f87a5f`. La pieza central de
       "que no quede todo igual". **Tres caras por cada parte declarada:**
       1. **`data-slot="<componente>-<parte>"` en el DOM**, que funciona desde una hoja de estilos sin
@@ -523,7 +521,7 @@ usuario.
         Lo que **no** cambia: el repo sigue privado en GitHub, que es una cosa distinta de la
         licencia del paquete.
 
-- [ ] **T14 (D3) El codemod.** `pnpm migrate-mantine`, lógica pura en
+- [x] **T14 (D3) El codemod.** Commit `d6f65f0`, mergeado en `830df21`. `pnpm migrate-mantine`, lógica pura en
       `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
       el mapeo verificado en D3 y **reporta** lo que no puede traducir con archivo, línea y
       sugerencia. Va **antes** del piloto: sin esto T13 mide el costo de migrar a mano, que no es el
@@ -589,6 +587,10 @@ Ninguno salió de leer código: los cuatro salieron de correr la suite visual y 
 - **`pnpm check` local NO es el CI.** El CI corre además `build`, los dos `check:package` y
   `build:demo`. Correr sólo el gate antes de un release deja cuatro pasos sin mirar — fue exactamente
   así que el LICENSE llegó a `main`.
+- **Nada ata las tareas tildadas de este documento a los commits de la rama.** El merge de la
+  0.16.0 duplicó T5 y T6 y dejó T7 y T14 sin tildar, y los cuatro gates pasaron: ninguno lee
+  `odd/tasks/*.md`. Un gate posible y chico: por cada tarea `[x]`, que el commit que nombra exista;
+  por cada tarea que nombra una sección del CHANGELOG, que esté tildada. Ver L8.
 - El mensaje del tag `ui-v0.16.0` perdió la palabra «visual» (backtick comido por bash con `-m`). No
   se arregló a propósito: forzar el tag re-dispararía el release en carrera consigo mismo.
 
@@ -680,6 +682,15 @@ Autorización recibida: terminar todo y **publicar a producción**. Orden, y por
   (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
   `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
   después de usarse una vez.
+- L8 (2026-11-21) **El merge de la 0.16.0 también dañó este documento, y nada lo frenaba.** Mismo
+  modo de fallo que el marcador de conflicto del CHANGELOG y mismo merge: **T5 y T6 quedaban dos
+  veces** —una `[x]` con su commit y otra `[ ]` con el texto de planificación original— y **T7
+  (densidad) y T14 (codemod) seguían sin tildar aunque se publicaron en la 0.16.0** (`e782759` y
+  `d6f65f0`, los dos con su sección en el CHANGELOG). O sea que el documento decía 10 tareas
+  cerradas de 30 cuando son 12 de 28. Un doc que es la especificación que lee la sesión siguiente
+  no puede quedar fuera del gate: **no hay nada que compare las tareas tildadas contra los commits
+  de la rama**, y por eso esto sobrevivió al cierre del release. Corregido a mano; el gate que lo
+  cace queda como pendiente, abajo.
 - L7 (2026-11-20) **Corrección de L6 y de lo que se le dijo a la wiki.** Se le afirmó que el
   contraste "sólo se valida en Docker". Es verdad para el camino de axe/jsdom
   (`src/test/axe.ts` desactiva `color-contrast` porque jsdom no resuelve colores computados) pero
