@@ -295,7 +295,7 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiField`** — Wrapper de formulario: label + control + ayuda (con ícono si hay estado).
 - **`KapiFileUpload`** — Dropzone de archivos: click, teclado (Enter / Espacio) o arrastrar; lista con tamaño y quitar.
 - **`KapiIconButton`** — Botón cuadrado de ícono (`.kapi-btn--icon`), p.
-- **`KapiInput`** — Campo de texto (`.kapi-input`).
+- **`KapiInput`** — Campo de texto (`.kapi-input`). Con `reveal` (y `type="password"`) suma el ojo para ver y tapar lo escrito: se alcanza con Tab —el botón de limpiar no, porque ése tiene alternativa— y anuncia su estado con `aria-pressed`.
 - **`KapiInputGroup`** — Junta varios controles en UNA caja: borde y radio por fuera (sólo las esquinas externas), separadores entre segmentos y un solo…
 - **`KapiNumberStepper`** — (sin descripción)
 - **`KapiRadio`** — Radio (`.kapi-check`).
@@ -377,7 +377,8 @@ lista, así que agregar uno obliga a nombrarlo acá en el mismo commit.
 - **`KapiCluster`** — Fila horizontal que envuelve (flex row wrap).
 - **`KapiCol`** — Columna de un `KapiGrid` con `columns`: `span`, `offset` y `order` por breakpoint, resueltos por custom properties.
 - **`KapiContextSlot`** — (sin descripción)
-- **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical.
+- **`KapiCollapse`** — Pliega y despliega contenido con una animación de alto, sin cabecera ni disparador propios (ésos ya los tiene tu pantalla). El contenido **no se desmonta**, así que un formulario a medio llenar no pierde lo escrito; cerrado queda `inert`, fuera del teclado y de los lectores. Para uno con cabecera va `KapiAccordion`; para el panel lateral, `KapiCollapsiblePanel`.
+- **`KapiDivider`** — Separador horizontal (opcionalmente con texto) o vertical. Con `dashed`, la línea puntea: sirve para separar grupos DENTRO de una tarjeta, donde la sólida ya separa las tarjetas entre sí.
 - **`KapiGrid`** — Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con `span` por breakpoint (`columns` + `KapiCol`).
 - **`KapiMasonry`** — Masonry: tarjetas de alto distinto que se acomodan en columnas sin dejar huecos verticales, con el orden del DOM igual al orden…
 - **`KapiNotificationBell`** — Campana de notificaciones: botón con badge de no leídas que abre un panel no modal (`role="dialog"`) portaleado a `.kapi` y pos…

@@ -10,7 +10,7 @@ import {
   type Ref,
   type TextareaHTMLAttributes
 } from "react";
-import { X } from "lucide-react";
+import { Eye, EyeOff, X } from "lucide-react";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
@@ -31,7 +31,14 @@ type KapiInputOwnProps = {
   invalid?: boolean | undefined;
   /** Validación no erróneo: borde verde (`ok`) u ocupado (`pending`). El valor `err` está deprecado: usa `invalid`. */
   status?: KapiFieldStatus | undefined;
-  /** Angosto y centrado (notas, cantidades en celdas). */
+  /**
+   * Angosto y centrado (notas, cantidades en celdas).
+   *
+   * **Es sólo la FORMA, no el comportamiento**: no valida, no limita, no pone flechas y no cambia
+   * el `type`. Para un campo numérico de verdad —con − / +, mínimo, máximo y ajuste al salir— va
+   * `KapiNumberStepper`. El nombre corto se presta a confusión y ya costó un error en una
+   * migración real.
+   */
   num?: boolean | undefined;
   /** Etiqueta. Si hay `label` o `help`, el control se envuelve en un `KapiField`. */
   label?: ReactNode | undefined;
@@ -47,9 +54,17 @@ type KapiInputOwnProps = {
 export type KapiInputLabels = {
   /** `aria-label` del botón de limpiar. */
   clear: string;
+  /** Nombre del botón del ojo cuando la contraseña está oculta (ver `reveal`). */
+  show: string;
+  /** Nombre del botón del ojo cuando la contraseña está a la vista. */
+  hide: string;
 };
 
-export const DEFAULT_INPUT_LABELS: KapiInputLabels = { clear: "Limpiar" };
+export const DEFAULT_INPUT_LABELS: KapiInputLabels = {
+  clear: "Limpiar",
+  show: "Mostrar la contraseña",
+  hide: "Ocultar la contraseña"
+};
 
 /**
  * Adornos del input (sólo `<input>`, no `multiline`). Con alguno, el input se envuelve en una caja
@@ -66,6 +81,17 @@ type KapiInputAdornmentProps = {
   suffix?: ReactNode;
   /** Botón para vaciar el campo; aparece sólo con valor. Dispara `onChange` con `""` y deja el foco en el input. */
   clearable?: boolean | undefined;
+  /**
+   * Ojo para ver y tapar la contraseña. Va con `type="password"`.
+   *
+   * **Se alcanza con Tab, a diferencia del botón de limpiar.** Ese se deja fuera del tabulador
+   * porque tiene alternativa —seleccionar todo y borrar—; el ojo no tiene ninguna, y quien escribe
+   * con el teclado y quiere revisar lo que tipeó se quedaría sin forma de hacerlo. Anuncia su
+   * estado con `aria-pressed` y cambia de nombre (`show` / `hide` del locale).
+   *
+   * No se guarda nada: al volver a montar el campo, la contraseña arranca tapada.
+   */
+  reveal?: boolean | undefined;
   /** Avisa que se limpió (además del `onChange`). */
   onClear?: (() => void) | undefined;
   /**
@@ -153,6 +179,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
     suffix,
     clearable,
     onClear,
+    reveal,
     shortcut,
     labels,
     ref: refProp,
@@ -164,7 +191,13 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   const tx = useLabels("input", DEFAULT_INPUT_LABELS, labels);
   // Dentro de un `KapiInputGroup` sin tamaño propio, toma el del grupo.
   const size = resolveGroupSize(sizeProp, useKapiInputGroup()?.size);
-  const adorned = !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable, shortcut });
+  const adorned =
+    !multiline && hasAdornments({ startIcon, endIcon, prefix, suffix, clearable, reveal, shortcut });
+  /*
+   * La contraseña arranca SIEMPRE tapada y no se guarda la elección: que un campo recuerde estar
+   * a la vista es una fuga esperando a la persona de al lado.
+   */
+  const [revealed, setRevealed] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;
   // No controlado: se sigue si hay texto para mostrar el botón de limpiar.
@@ -244,6 +277,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         ref={setRefs}
         {...inputRest}
         {...a11y}
+        {...(reveal && revealed ? { type: "text" } : {})}
         aria-keyshortcuts={inputRest["aria-keyshortcuts"] ?? (shortcut || undefined)}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           setInnerFilled(hasValue(e.target.value));
@@ -254,6 +288,17 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         <span id={suffixId} className="kapi-inputbox__affix">
           {suffix}
         </span>
+      )}
+      {reveal && !inputRest.disabled && (
+        <button
+          type="button"
+          className="kapi-inputbox__reveal"
+          aria-label={revealed ? tx.hide : tx.show}
+          aria-pressed={revealed}
+          onClick={() => setRevealed((v) => !v)}
+        >
+          {revealed ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+        </button>
       )}
       {clearable && filled && !inputRest.disabled && !inputRest.readOnly && (
         <button
