@@ -1,14 +1,18 @@
-import type { ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode, Ref } from "react";
 import "./navigation.css";
 import type { KapiTone } from "../tone";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { joinClasses } from "../rootProps";
 import { KapiNavBadge } from "./KapiNavBadge";
+import { renderNavLink } from "./navLink";
+import type { KapiRender } from "../renderSlot";
 import { navBadgeA11yText, type KapiNavBadgeValue } from "./navBadgeLogic";
 import { useKapiPanelMini } from "./panelMini";
 import { miniInitial, miniTooltipLabel, nodeText } from "./panelMiniLogic";
 
 type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
+  /** Ref al `<button>` (o al elemento de `render`). */
+  ref?: Ref<HTMLButtonElement> | undefined;
   /** Etiqueta del ítem: queda oculta a la vista pero es el nombre accesible y el texto del tooltip. */
   label: ReactNode;
   /** Ícono; sin él se muestran las iniciales o la inicial de la etiqueta. */
@@ -25,6 +29,8 @@ type MiniNavItemProps = Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"
   badgeLabel?: string | undefined;
   /** Enlace real en vez de botón. */
   href?: string | undefined;
+  /** El elemento que dibuja el enlace (el `<Link>` del router); `onClick` corre después del suyo. Con `render`, `href` se ignora. */
+  render?: KapiRender | undefined;
   /** Abre el enlace en una pestaña nueva. */
   newTab?: boolean | undefined;
   /** Aviso de pestaña nueva para lectores de pantalla. */
@@ -47,10 +53,13 @@ export const MiniNavItem = ({
   badgeTone,
   badgeLabel,
   href,
+  render,
   newTab,
   newTabLabel,
   className,
   disabled,
+  onClick,
+  ref,
   type = "button",
   ...rest
 }: MiniNavItemProps) => {
@@ -75,29 +84,37 @@ export const MiniNavItem = ({
   );
   return (
     <KapiTooltip label={tip} prefer={tooltipSide}>
-      {href !== undefined ? (
-        <a
-          className={joinClasses(cls, "kapi-ctxitem--link")}
-          href={disabled ? undefined : href}
-          rel="noopener noreferrer"
-          target={newTab ? "_blank" : undefined}
-          aria-current={active ? "page" : undefined}
-          aria-disabled={disabled || undefined}
-        >
-          {inner}
-          {newTab && (
+      {href !== undefined || render !== undefined ? (
+        renderNavLink({
+          render,
+          href,
+          newTab,
+          disabled,
+          active,
+          className: joinClasses(cls, "kapi-ctxitem--link"),
+          // Un `href` nativo navega solo: no recibe `onClick`. Con `render` el handler corre igual.
+          onClick: render !== undefined ? onClick : undefined,
+          ref: ref as Ref<HTMLElement> | undefined,
+          children: (
             <>
-              {" "}
-              <span className="kapi-ctxitem__sr">{newTabLabel}</span>
+              {inner}
+              {newTab && (
+                <>
+                  {" "}
+                  <span className="kapi-ctxitem__sr">{newTabLabel}</span>
+                </>
+              )}
             </>
-          )}
-        </a>
+          )
+        })
       ) : (
         <button
           {...rest}
+          ref={ref}
           type={type}
           className={cls}
           disabled={disabled}
+          onClick={onClick}
           aria-current={active ? "page" : undefined}
         >
           {inner}

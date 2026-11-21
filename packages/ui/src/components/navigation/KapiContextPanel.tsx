@@ -22,6 +22,8 @@ import {
 } from "./contextPanelLogic";
 import { activeIdIn } from "./activeItemLogic";
 import { CtxSlidingList } from "./CtxSlidingList";
+import { renderNavLink } from "./navLink";
+import { renderSlot, type KapiRender } from "../renderSlot";
 import "./navigation.css";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
@@ -56,11 +58,23 @@ export type KapiContextPanelItem<Id extends string = string> = {
   badgeLabel?: string | undefined;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
   disabled?: boolean | undefined;
-  /** Si se pasa (y el ítem no es "reciente"), se dibuja un enlace real `<a>` en vez de un botón. */
+  /**
+   * Si se pasa (y el ítem no es "reciente"), se dibuja un enlace real `<a>` en vez de un botón. Es un enlace
+   * NATIVO: navega con carga completa de página. Para navegar dentro de una SPA sin recargar, usa `render`.
+   */
   href?: string | undefined;
-  /** Destino en otro sistema: agrega el ícono ↗ a la derecha (sólo con `href`). */
+  /**
+   * El elemento que dibuja el ítem: el `<Link>` de tu router. Navega sin recargar la página; sirve también
+   * en un ítem "reciente" (con `detail`/`initials`) y con el panel plegado en modo `mini`. Las clases se
+   * unen, los estilos se funden y los handlers corren los dos (primero el tuyo); la librería no le pone `href`
+   * y `href` se ignora. `onSelect(id)` NO se llama: un enlace navega solo (igual que con `href`), así que no hay doble navegación si tu `onSelect` ya navega para los ítems que son botones.
+   *
+   *   { id: "altas", label: "Altas", render: <Link to="/altas" /> }
+   */
+  render?: KapiRender | undefined;
+  /** Destino en otro sistema: agrega el ícono ↗ a la derecha (sólo con `href` o `render`). */
   external?: boolean | undefined;
-  /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
+  /** Abrir el enlace en una pestaña nueva (sólo con `href` o `render`). */
   newTab?: boolean | undefined;
 };
 
@@ -88,7 +102,7 @@ export type KapiContextSectionsProps<Id extends string = string> = {
    * para todo el panel: marca la página actual, no una selección por sección.
    */
   activeId?: Id | undefined;
-  /** Se llama con el `id` del ítem clickeado (no aplica a los enlaces con `href`). */
+  /** Se llama con el `id` del ítem clickeado (no aplica a los enlaces: ni con `href` ni con `render`). */
   onSelect?: ((id: Id) => void) | undefined;
   /** Buscador opcional sobre las secciones. */
   search?: KapiContextPanelSearch | undefined;
@@ -160,22 +174,18 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
         badgeTone={item.badgeTone}
         badgeLabel={item.badgeLabel}
         disabled={item.disabled}
-        // Igual que desplegado: un enlace (`href`) navega solo y no llama a `onSelect`.
-        {...(!rich && item.href !== undefined
-          ? { href: item.href, newTab: item.newTab, newTabLabel }
-          : { onClick: select })}
+        // Igual que desplegado: un enlace (`href` o `render`) navega solo y no llama a `onSelect`.
+        {...(item.render !== undefined
+          ? { render: item.render, newTab: item.newTab, newTabLabel }
+          : !rich && item.href !== undefined
+            ? { href: item.href, newTab: item.newTab, newTabLabel }
+            : { onClick: select })}
       />
     );
 
   if (rich) {
-    return (
-      <button
-        type="button"
-        className={`kapi-ctxrec${active ? " kapi-ctxrec--on" : ""}`}
-        aria-current={active ? "page" : undefined}
-        disabled={item.disabled}
-        onClick={select}
-      >
+    const recent = (
+      <>
         {item.initials !== undefined && (
           <span className="kapi-ctxrec__av kapi-ctxrec__av--tone">{item.initials}</span>
         )}
@@ -190,35 +200,60 @@ const ItemView = <Id extends string>({ item, active, onSelect, newTabLabel }: It
           max={NAV_BADGE_PANEL_MAX}
         />
         {item.trailing}
+      </>
+    );
+    const recentClass = `kapi-ctxrec${active ? " kapi-ctxrec--on" : ""}`;
+    if (item.render !== undefined)
+      return renderSlot(
+        item.render,
+        { className: recentClass },
+        {
+          "aria-current": active ? "page" : undefined,
+          "aria-disabled": item.disabled || undefined,
+          ...(item.disabled ? { onClick: (e: unknown) => (e as Event).preventDefault() } : {}),
+          children: recent
+        },
+        (props) => <a {...props} />
+      );
+    return (
+      <button
+        type="button"
+        className={recentClass}
+        aria-current={active ? "page" : undefined}
+        disabled={item.disabled}
+        onClick={select}
+      >
+        {recent}
       </button>
     );
   }
 
-  if (item.href !== undefined) {
-    return (
-      <a
-        className={`kapi-ctxitem kapi-ctxitem--link${active ? " kapi-ctxitem--on" : ""}`}
-        href={item.disabled ? undefined : item.href}
-        rel="noopener noreferrer"
-        target={item.newTab ? "_blank" : undefined}
-        aria-current={active ? "page" : undefined}
-        aria-disabled={item.disabled || undefined}
-      >
-        <span className="kapi-ctxitem__main">
-          {item.icon}
-          {item.label}
-        </span>
-        <KapiNavBadge
-          value={item.badge}
-          tone={item.badgeTone}
-          label={item.badgeLabel}
-          max={NAV_BADGE_PANEL_MAX}
-        />
-        {item.trailing}
-        {item.external && <ExternalLink className="kapi-ctxitem__ext" size={14} aria-hidden="true" />}
-        {item.newTab && <span className="kapi-ctxitem__sr">{newTabLabel}</span>}
-      </a>
-    );
+  if (item.href !== undefined || item.render !== undefined) {
+    return renderNavLink({
+      render: item.render,
+      href: item.href,
+      newTab: item.newTab,
+      disabled: item.disabled,
+      active,
+      className: `kapi-ctxitem kapi-ctxitem--link${active ? " kapi-ctxitem--on" : ""}`,
+      children: (
+        <>
+          <span className="kapi-ctxitem__main">
+            {item.icon}
+            {item.label}
+          </span>
+          <KapiNavBadge
+            value={item.badge}
+            tone={item.badgeTone}
+            label={item.badgeLabel}
+            max={NAV_BADGE_PANEL_MAX}
+          />
+          {item.trailing}
+          {item.external && <ExternalLink className="kapi-ctxitem__ext" size={14} aria-hidden="true" />}
+          {item.newTab && <span className="kapi-ctxitem__sr">{newTabLabel}</span>}
+        </>
+      )
+    });
   }
 
   return (

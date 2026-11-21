@@ -1,0 +1,5 @@
+/* KapiBox: una caja sin significado propio. No dibuja nada; el relleno llega por `pad`/`padX`/`padY`
+   (ver `boxStyle`). `min-width: 0` deja que encoja dentro de un contenedor flex o grid. */
+.kapi .kapi-box {
+  min-width: 0;
+}

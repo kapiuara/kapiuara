@@ -32,7 +32,13 @@ export const openRoute = async (
   // El call log de esos fallos decía exactamente `waiting until "load"`.
   // `?dir=rtl`: el demo arranca en RTL desde el primer render (ver `demo/App.tsx`).
   await page.goto(`/${dir ? `?dir=${dir}` : ""}#/${group}/${section}`, { waitUntil: "domcontentloaded" });
-  await expect(page.locator(".kapi")).toHaveAttribute("data-theme", theme);
+  // Acotado al root del SHELL a propósito: `.kapi` suelto es ambiguo. Hay rutas que embeben un
+  // segundo root (`.kapi--embed`) para mostrar claro y oscuro lado a lado, así que el selector
+  // resuelve a 3 elementos y Playwright corta por `strict mode violation`. Y era una CARRERA, no un
+  // fallo fijo: esta línea corre justo después del `goto`, antes de esperar el chunk diferido de la
+  // vista, así que pasaba cuando el chunk tardaba (un solo `.kapi` montado) y fallaba cuando venía
+  // de caché. Un fallo que aparece una corrida de cada tantas y cambia de ruta es peor que uno fijo.
+  await expect(page.locator('.kapi[data-slot="shell"]')).toHaveAttribute("data-theme", theme);
   await page.locator("main.kapi-content").waitFor();
   // Las vistas del catálogo son chunks diferidos: se captura recién cuando terminó de cargar la vista.
   await expect(page.locator("[data-demo-loading]")).toHaveCount(0);

@@ -1,6 +1,11 @@
-import type { HTMLAttributes, Ref } from "react";
+import { useEffect, useRef, type HTMLAttributes, type Ref } from "react";
+import { useMergedRefs } from "../../hooks/mergeRefs";
+import { joinClasses } from "../rootProps";
+import { gridSpanStyle, normalizeColumns, type KapiBreakpoint } from "./gridSpanLogic";
 import { gridProps, type KapiGap } from "./layoutPrimitives";
+import { useGridBreakpoint } from "./useGridBreakpoint";
 import "./layout-primitives.css";
+import "./gridSpan.css";
 
 export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
   /** Ref al `<div>` raíz de la grilla. */
@@ -17,21 +22,79 @@ export type KapiGridProps = HTMLAttributes<HTMLDivElement> & {
    * (`container: kapi-grid`), que también pueden consultar los hijos. Default `false`.
    */
   responsive?: boolean | undefined;
+  /**
+   * Grilla por columnas (12 es el valor de Bootstrap): los hijos son `KapiCol` con `span`, `offset` y
+   * `order` por breakpoint. Gana sobre `cols`, `min` y `responsive`. Los breakpoints miden el ancho de
+   * la propia grilla, no el de la ventana (salvo con `viewport`). Todo pasa por custom properties, no por `grid-template-columns`.
+   */
+  columns?: number | undefined;
+  /**
+   * Umbrales propios (px de ancho de la grilla) para los breakpoints de `columns`; los que falten
+   * quedan en 0 / 576 / 768 / 992 / 1200 / 1400. Sólo cuentan con `columns`. Con esto la grilla se mide
+   * con `ResizeObserver` y escribe `data-kapi-bp`; sin esto lo decide CSS y no hay JS.
+   */
+  breakpoints?: Partial<Record<KapiBreakpoint, number>> | undefined;
+  /**
+   * Los breakpoints de `columns` miden el ancho de la VENTANA y no el de la grilla, como el
+   * `<Col md>` de Bootstrap. Es para código migrado que se escribió contra el viewport; el código
+   * nuevo se queda con el default (el contenedor), que responde al espacio que de verdad tiene.
+   * Con los umbrales por defecto lo decide `@media` (sin JS); con `breakpoints` propios se mide la
+   * ventana con `onViewportChange` (un listener compartido). Sólo cuenta con `columns`: sin él avisa
+   * en desarrollo. Se declara en la grilla, así sus columnas nunca mezclan los dos modos.
+   * @default false
+   */
+  viewport?: boolean | undefined;
 };
 
-/** Grilla responsive: columnas fijas (`cols`) o fluidas por ancho mínimo (`min`). */
+/**
+ * Grilla responsive: columnas fijas (`cols`), fluidas por ancho mínimo (`min`) o por columnas con
+ * `span` por breakpoint (`columns` + `KapiCol`).
+ */
 export function KapiGrid({
   gap,
   min,
   cols,
   responsive = false,
+  columns,
+  breakpoints,
+  viewport = false,
   className,
   style,
+  ref,
   children,
   ...rest
 }: KapiGridProps) {
+  const innerRef = useRef<HTMLDivElement | null>(null);
+  const refs = useMergedRefs<HTMLDivElement>(innerRef, ref);
+  const tracks = normalizeColumns(columns);
+  const active = useGridBreakpoint(innerRef, tracks === undefined ? undefined : breakpoints, viewport);
+  const ignored = viewport && tracks === undefined;
+  useEffect(() => {
+    if (ignored && process.env.NODE_ENV !== "production") {
+      console.warn("KapiGrid: `viewport` sólo funciona con `columns`; sin `columns` no hace nada.");
+    }
+  }, [ignored]);
+
+  if (tracks !== undefined) {
+    return (
+      <div
+        {...rest}
+        ref={refs}
+        className={joinClasses(
+          "kapi-gridx",
+          "kapi-gridx--span",
+          viewport && "kapi-gridx--viewport",
+          className
+        )}
+        data-kapi-bp={active}
+        style={{ ...gridSpanStyle(tracks, gap), ...style }}
+      >
+        {children}
+      </div>
+    );
+  }
   const grid = (
-    <div {...rest} {...gridProps({ gap, min, cols, responsive, className, style })}>
+    <div ref={refs} {...rest} {...gridProps({ gap, min, cols, responsive, className, style })}>
       {children}
     </div>
   );

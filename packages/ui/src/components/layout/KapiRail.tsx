@@ -1,4 +1,4 @@
-import { useCallback, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
+import { Fragment, useCallback, useState, type HTMLAttributes, type ReactNode, type Ref } from "react";
 import { ExternalLink, MoreHorizontal } from "lucide-react";
 import { SHELL_MOBILE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
 import { useBottomBarInset } from "../../hooks/useBottomBarInset";
@@ -9,6 +9,7 @@ import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import { KapiTooltip } from "../overlays/KapiTooltip";
 import { KapiNavBadge } from "../navigation/KapiNavBadge";
 import { navBadgeA11yText } from "../navigation/navBadgeLogic";
+import { renderNavLink } from "../navigation/navLink";
 import {
   isRailSeparator,
   railClasses,
@@ -28,6 +29,9 @@ import { useRailOverflow } from "./useRailOverflow";
 import { RailVariantContext } from "./railContext";
 import "./KapiRail.css";
 import { joinClasses } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { RAIL_SLOTS } from "./railSlots";
 import { assignRef } from "../inputs/fieldLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
@@ -54,6 +58,9 @@ export const DEFAULT_RAIL_LABELS: KapiRailLabels = {
 };
 
 /** Atributos nativos (`id`, `style`, `data-*`…) van al `<nav>`. `Id` se infiere de `items`. */
+/** Partes de `KapiRail` que acepta `classNames`: `root`, `brand`, `start`, `scroll`, `indicator`, `item`, `label`, `separator` y `end`. */
+export type KapiRailClassNames = KapiClassNames<"rail">;
+
 export type KapiRailProps<Id extends string = string> = Omit<
   HTMLAttributes<HTMLElement>,
   "children" | "onSelect"
@@ -64,6 +71,12 @@ export type KapiRailProps<Id extends string = string> = Omit<
    * (en vertical) y la única que, en la barra inferior del celular, esconde en «Más» lo que no entra.
    */
   items: readonly KapiRailEntry<Id>[];
+  /**
+   * Clases por parte: `classNames={{ item: "mi-item", indicator: "mi-pildora" }}`. Se suman a las propias.
+   * `root` es el `<nav>` (lo mismo que `className`). Cada parte además lleva `data-slot="rail-<parte>"`;
+   * el ítem activo se alcanza con `[data-slot="rail-item"][aria-current="page"]`.
+   */
+  classNames?: KapiRailClassNames | undefined;
   /** id del ítem activo (controlado por la app: derívalo de tu router). */
   activeId?: Id | undefined;
   /** Se llama con el `id` del ítem clickeado (la app navega y actualiza `activeId`). */
@@ -102,6 +115,7 @@ export const KapiRail = <Id extends string = string>({
   "aria-label": ariaLabel,
   labels,
   className,
+  classNames,
   ref,
   ...rest
 }: KapiRailProps<Id>) => {
@@ -159,6 +173,7 @@ export const KapiRail = <Id extends string = string>({
     label,
     icon,
     href,
+    render,
     external,
     newTab,
     badge,
@@ -180,35 +195,42 @@ export const KapiRail = <Id extends string = string>({
         announce={!compact}
       />
     );
+    const content = (
+      <>
+        {icon}
+        {!compact && <span {...slot(RAIL_SLOTS, "label", classNames)}>{label}</span>}
+        {bubble}
+        {(href !== undefined || render !== undefined) && external && (
+          <ExternalLink className="kapi-rail__ext" size={12} aria-hidden="true" />
+        )}
+        {(href !== undefined || render !== undefined) && newTab && (
+          <span className="kapi-rail__sr">{link.newTab}</span>
+        )}
+      </>
+    );
+    // `render` y `href` son los dos caminos de un enlace (ver `navLinkLogic`): un `<a>` nativo que recarga la
+    // página, o el elemento del consumidor, que navega con su router. Sin ninguno de los dos, un botón.
+    const linkSlot = slot(RAIL_SLOTS, "item", classNames, railItemClasses({ active, link: true }));
     const node =
-      href !== undefined ? (
-        <a
-          key={withTip ? undefined : id}
-          className={railItemClasses({ active, link: true })}
-          href={href}
-          rel="noopener noreferrer"
-          target={newTab ? "_blank" : undefined}
-          aria-current={current}
-          aria-label={name}
-        >
-          {icon}
-          {!compact && <span className="kapi-rail__label">{label}</span>}
-          {bubble}
-          {external && <ExternalLink className="kapi-rail__ext" size={12} aria-hidden="true" />}
-          {newTab && <span className="kapi-rail__sr">{link.newTab}</span>}
-        </a>
+      href !== undefined || render !== undefined ? (
+        renderNavLink({
+          render,
+          href,
+          newTab,
+          active,
+          className: linkSlot.className ?? "",
+          extra: { "aria-label": name, "data-slot": linkSlot["data-slot"] },
+          children: content
+        })
       ) : (
         <button
-          key={withTip ? undefined : id}
           type="button"
-          className={railItemClasses({ active })}
+          {...slot(RAIL_SLOTS, "item", classNames, railItemClasses({ active }))}
           onClick={() => onSelect?.(id)}
           aria-current={current}
           aria-label={name}
         >
-          {icon}
-          {!compact && <span className="kapi-rail__label">{label}</span>}
-          {bubble}
+          {content}
         </button>
       );
     return withTip ? (
@@ -216,7 +238,7 @@ export const KapiRail = <Id extends string = string>({
         {node}
       </KapiTooltip>
     ) : (
-      node
+      <Fragment key={id}>{node}</Fragment>
     );
   };
 
@@ -225,7 +247,7 @@ export const KapiRail = <Id extends string = string>({
       isRailSeparator(entry) ? (
         <div
           key={entry.id ?? `sep-${i}`}
-          className="kapi-rail__sep"
+          {...slot(RAIL_SLOTS, "separator", classNames)}
           role="separator"
           aria-orientation="horizontal"
         />
@@ -236,15 +258,20 @@ export const KapiRail = <Id extends string = string>({
 
   // Ítems escondidos → menú del «Más». Los enlaces navegan como lo haría el `<a>`; el activo se marca. El aviso
   // de un escondido se escribe en su etiqueta: el menú no dibuja la burbuja.
-  const moreItems: KapiMenuItem[] = hidden.map(({ id, label, href, newTab, badge, badgeLabel }) => {
+  const moreItems: KapiMenuItem[] = hidden.map(({ id, label, href, render, newTab, badge, badgeLabel }) => {
     const notice = navBadgeA11yText(badge, badgeLabel);
     return {
       label: notice === null ? label : `${label} ${notice}`,
       current: activeId === id,
+      // Un `href` nativo es un `<a>` de verdad también acá (clic del medio, «abrir en pestaña nueva»): antes
+      // era un `window.location.assign` que ignoraba los modificadores. No llama a `onSelect`, como en la barra.
+      ...(render !== undefined
+        ? { render }
+        : href !== undefined
+          ? { href, ...(newTab ? { target: "_blank" as const } : {}) }
+          : {}),
       onClick: () => {
-        if (href === undefined) onSelect?.(id);
-        else if (newTab) window.open(href, "_blank", "noopener,noreferrer");
-        else window.location.assign(href);
+        if (href === undefined && render === undefined) onSelect?.(id);
       }
     };
   });
@@ -253,22 +280,24 @@ export const KapiRail = <Id extends string = string>({
     <nav
       {...rest}
       ref={setNav}
-      className={joinClasses(railClasses({ variant }), className)}
+      {...slot(RAIL_SLOTS, "root", classNames, railClasses({ variant }), className)}
       aria-label={ariaLabel ?? tx.navigation}
     >
-      {brand !== undefined && <div className="kapi-rail__brand">{brand}</div>}
-      {zones.start.length > 0 && <div className="kapi-rail__start">{renderEntries(zones.start)}</div>}
+      {brand !== undefined && <div {...slot(RAIL_SLOTS, "brand", classNames)}>{brand}</div>}
+      {zones.start.length > 0 && (
+        <div {...slot(RAIL_SLOTS, "start", classNames)}>{renderEntries(zones.start)}</div>
+      )}
       <div
         ref={setScroll}
-        className={joinClasses("kapi-rail__scroll", !mobile && "kapi-fade-y")}
+        {...slot(RAIL_SLOTS, "scroll", classNames, !mobile && "kapi-fade-y")}
         data-edge-start={!mobile && edges.start ? "" : undefined}
         data-edge-end={!mobile && edges.end ? "" : undefined}
       >
-        <span ref={indicatorRef} className="kapi-rail__indicator" aria-hidden="true" />
+        <span ref={indicatorRef} {...slot(RAIL_SLOTS, "indicator", classNames)} aria-hidden="true" />
         {renderEntries(shown)}
         {hidden.length > 0 && (
           <KapiMenuButton
-            className={joinClasses("kapi-rail__more", more.current && "kapi-rail__more--on")}
+            className={joinClasses("kapi-rail__more", more.current && "kapi-rail__more--on")} // envoltorio de KapiMenuButton: sin data-slot todavía (ver slotCoverage.test.ts)
             variant="ghost"
             drop="up"
             icon={<MoreHorizontal size={21} strokeWidth={1.8} />}
@@ -286,7 +315,7 @@ export const KapiRail = <Id extends string = string>({
               : {})}
             label={
               <>
-                {!compact && <span className="kapi-rail__label">{tx.more}</span>}
+                {!compact && <span {...slot(RAIL_SLOTS, "label", classNames)}>{tx.more}</span>}
                 {more.notice && (
                   // Un punto, no el contador de uno solo de los escondidos: el detalle está en el menú.
                   <KapiNavBadge value="dot" tone={more.notice.badgeTone} placement="corner" />
@@ -297,7 +326,7 @@ export const KapiRail = <Id extends string = string>({
           />
         )}
       </div>
-      {zones.end.length > 0 && <div className="kapi-rail__end">{renderEntries(zones.end)}</div>}
+      {zones.end.length > 0 && <div {...slot(RAIL_SLOTS, "end", classNames)}>{renderEntries(zones.end)}</div>}
       {footer !== undefined && (
         <RailVariantContext.Provider value={variant}>{footer}</RailVariantContext.Provider>
       )}

@@ -79,6 +79,7 @@ export {
 } from "./KapiSelect";
 export type { KapiSelectLabels, KapiSelectRenderContext } from "./KapiSelect";
 export type {
+  KapiSelectClassNames,
   KapiSelectProps,
   KapiSelectBaseProps,
   KapiSelectSingleProps,

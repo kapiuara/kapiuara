@@ -59,8 +59,20 @@
     border-color: var(--kapi-danger-border);
   }
 
+  /* Familia propia de la app: los cuatro slots llegan por `--kapi-tone*`, que el componente fija en
+     `style`. Una regla dibuja todas las familias, así que ningún nombre aparece en una hoja. */
+  .kapi-badge--family {
+    background: var(--kapi-tone-bg);
+    color: var(--kapi-tone);
+    border-color: var(--kapi-tone-border);
+  }
+
   .kapi-badge--solid {
     border-color: transparent;
+  }
+  .kapi-badge--solid.kapi-badge--family {
+    background: var(--kapi-tone);
+    color: var(--kapi-tone-fg);
   }
   .kapi-badge--solid.kapi-badge--neutral {
     background: var(--kapi-neutral);

@@ -15,12 +15,14 @@ const {
   KapiAccordion,
   KapiAccountMenu,
   KapiAlert,
+  KapiAnchor,
   KapiAnnotation,
   KapiAutocomplete,
   KapiAvatar,
   KapiAvatarGroup,
   KapiBadge,
   KapiBarChart,
+  KapiBox,
   KapiBreadcrumb,
   KapiBulkBar,
   KapiButton,
@@ -30,6 +32,7 @@ const {
   KapiCardBody,
   KapiCardFooter,
   KapiCardHeader,
+  KapiCenter,
   KapiChatDivider,
   KapiChatList,
   KapiChatThread,
@@ -37,6 +40,7 @@ const {
   KapiCheckCard,
   KapiChecklist,
   KapiCluster,
+  KapiCol,
   KapiCollapsiblePanel,
   KapiCollapsiblePanelStripItem,
   KapiCommandPalette,
@@ -105,6 +109,13 @@ const {
   KapiSearchChip,
   KapiSegmented,
   KapiSelect,
+  KapiSheet,
+  KapiSheetBody,
+  KapiSheetCell,
+  KapiSheetFoot,
+  KapiSheetHead,
+  KapiSheetHeaderCell,
+  KapiSheetRow,
   KapiShapeSheet,
   KapiShell,
   KapiSkeleton,
@@ -121,9 +132,11 @@ const {
   KapiTabs,
   KapiTag,
   KapiTagInput,
+  KapiText,
   KapiTextarea,
   KapiThemeScript,
   KapiTimeline,
+  KapiTitle,
   KapiToastContainer,
   KapiTooltip,
   KapiTour,
@@ -395,6 +408,65 @@ const entries: Record<string, Entry> = {
     ),
     tag: "DIV"
   },
+  KapiSheet: { render: (r) => <KapiSheet {...P} ref={r} />, tag: "DIV" },
+  KapiSheetHead: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetHead {...P} ref={r} />
+      </KapiSheet>
+    ),
+    tag: "THEAD"
+  },
+  KapiSheetBody: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetBody {...P} ref={r} />
+      </KapiSheet>
+    ),
+    tag: "TBODY"
+  },
+  KapiSheetFoot: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetFoot {...P} ref={r} />
+      </KapiSheet>
+    ),
+    tag: "TFOOT"
+  },
+  KapiSheetRow: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetBody>
+          <KapiSheetRow {...P} ref={r} />
+        </KapiSheetBody>
+      </KapiSheet>
+    ),
+    tag: "TR"
+  },
+  KapiSheetCell: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetBody>
+          <KapiSheetRow>
+            <KapiSheetCell {...P} ref={r} />
+          </KapiSheetRow>
+        </KapiSheetBody>
+      </KapiSheet>
+    ),
+    tag: "TD"
+  },
+  KapiSheetHeaderCell: {
+    render: (r) => (
+      <KapiSheet>
+        <KapiSheetHead>
+          <KapiSheetRow>
+            <KapiSheetHeaderCell {...P} ref={r} />
+          </KapiSheetRow>
+        </KapiSheetHead>
+      </KapiSheet>
+    ),
+    tag: "TH"
+  },
   KapiDataTable: {
     render: (r) => (
       <KapiDataTable {...P} ref={r} columns={[{ key: "n", label: "N" }]} rows={[{ id: 1, n: "Ana" }]} />
@@ -473,6 +545,9 @@ const entries: Record<string, Entry> = {
     lands: { selector: "textarea" }
   },
   KapiTruncate: { render: (r) => <KapiTruncate {...P} ref={r} text="Corto" />, tag: "SPAN" },
+  KapiText: { render: (r) => <KapiText {...P} ref={r} />, tag: "P" },
+  KapiTitle: { render: (r) => <KapiTitle {...P} ref={r} />, tag: "H2" },
+  KapiAnchor: { render: (r) => <KapiAnchor {...P} ref={r} href="#x" />, tag: "A" },
 
   // chat
   KapiChatDivider: {
@@ -700,6 +775,9 @@ const entries: Record<string, Entry> = {
   },
   KapiStack: { render: (r) => <KapiStack {...P} ref={r} />, tag: "DIV" },
   KapiCluster: { render: (r) => <KapiCluster {...P} ref={r} />, tag: "DIV" },
+  KapiCol: { render: (r) => <KapiCol {...P} ref={r} />, tag: "DIV" },
+  KapiBox: { render: (r) => <KapiBox {...P} ref={r} />, tag: "DIV" },
+  KapiCenter: { render: (r) => <KapiCenter {...P} ref={r} />, tag: "DIV" },
   KapiGrid: { render: (r) => <KapiGrid {...P} ref={r} />, tag: "DIV" },
   KapiMasonry: {
     render: (r) => (

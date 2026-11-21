@@ -133,3 +133,27 @@ export const gridProps = ({
     style: { ...compact({ gap: gapValue(gap), gridTemplateColumns: gridColumns(cols, min) }), ...style }
   };
 };
+
+/**
+ * Estilo de `KapiBox`: relleno por eje. `padX`/`padY` pisan a `pad` en su eje. Escribe los cuatro lados
+ * y nunca el atajo `padding`: mezclar atajo y lados hace que React avise al re-renderizar. El `style`
+ * del usuario pisa al resuelto.
+ */
+export const boxStyle = ({
+  pad,
+  padX,
+  padY,
+  style
+}: {
+  pad?: KapiGap | undefined;
+  padX?: KapiGap | undefined;
+  padY?: KapiGap | undefined;
+  style?: CSSProperties | undefined;
+} = {}): CSSProperties => {
+  const y = gapValue(padY ?? pad);
+  const x = gapValue(padX ?? pad);
+  return {
+    ...compact({ paddingTop: y, paddingBottom: y, paddingLeft: x, paddingRight: x }),
+    ...style
+  };
+};

@@ -14,7 +14,14 @@ import {
   type DatasetNoticeLabels
 } from "./datasetSelectionLogic";
 import { selectOnlyWithin, selectionState } from "./tableLogic";
-import type { KapiTableDataset, KapiTableKeyField, KapiTableSelectionPreset } from "./tableTypes";
+import type {
+  KapiTableClassNames,
+  KapiTableDataset,
+  KapiTableKeyField,
+  KapiTableSelectionPreset
+} from "./tableTypes";
+import { slot } from "../slotsLogic";
+import { TABLE_SLOTS } from "./tableSlots";
 
 /** Lista vacía estable para el default de la selección. */
 const NO_IDS: ReadonlyArray<never> = [];
@@ -155,8 +162,11 @@ export function TableDatasetNotice({
   shown,
   clearLabel,
   labels,
-  locale
+  locale,
+  classNames
 }: {
+  /** `classNames` de la tabla: acá cuenta `datasetNotice`. */
+  classNames?: KapiTableClassNames | undefined;
   dataset: KapiTableDataset;
   notice: ReturnType<typeof datasetNoticeState>;
   /** Filas seleccionables que la tabla tiene. */
@@ -167,8 +177,10 @@ export function TableDatasetNotice({
   /** Locale de los números. */
   locale: string;
 }) {
+  const attrs = slot(TABLE_SLOTS, "datasetNotice", classNames);
   return (
-    <div className={notice === "none" ? undefined : "kapi-table__dataset"} role="status">
+    // Vacía no tiene clase (ni la del consumidor): sólo el `data-slot`, así sigue sin ocupar nada.
+    <div {...attrs} className={notice === "none" ? undefined : attrs.className} role="status">
       {notice === "offer" && (
         <>
           <span>

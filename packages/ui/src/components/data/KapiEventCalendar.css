@@ -122,7 +122,10 @@
     text-align: start;
     min-width: 0;
   }
+  /* Sólo el chip clickeable necesita el piso de 24px de WCAG 2.5.8: un chip de sólo lectura no es un
+     destino. Va acá y no en `.kapi-evcal__ev` para no estirar los que no se pueden tocar. */
   button.kapi-evcal__ev {
+    min-height: 24px;
     cursor: pointer;
   }
   button.kapi-evcal__ev:hover {
@@ -157,16 +160,23 @@
   .kapi-evcal__ev--sigue .kapi-evcal__dot {
     display: none;
   }
+  /* 24px es el piso de tamaño de destino de WCAG 2.5.8, no un tamaño del design system: NO sale de
+     `--kapi-ctl-h*` justamente para que la densidad no lo mueva (en `compact` lo bajaría y rompería
+     el criterio). El chip que sigue de la semana anterior esconde título y punto, así que sin esto
+     se queda con el alto del padding. Ver `src/styles/rawHeights.ts`. */
   .kapi-evcal__ev--sigue {
-    min-height: 17px;
+    min-height: 24px;
   }
   .kapi-evcal__ev--list {
     padding: var(--kapi-space-3) var(--kapi-space-5);
     font-size: var(--kapi-fs-base);
   }
 
+  /* El «+N más» es un botón: mismo piso de 24px de WCAG 2.5.8. Con `align-self: flex-start` no se
+     estira solo, así que el alto hay que pedirlo. */
   .kapi-evcal__more {
     align-self: flex-start;
+    min-height: 24px;
     padding: 2px var(--kapi-space-3);
     border: 0;
     border-radius: var(--kapi-radius-xs);

@@ -1,0 +1,636 @@
+# Que `@kapiuara/ui` pueda reemplazar cualquier front de UCU
+
+Rama `feat/libreria-reemplaza-los-fronts`, sobre `main` en `2c8eef6` (release `ui-v0.15.3`).
+Runner: vitest (`pnpm check`) + regresión visual en Docker (`visual/run.sh`).
+TDD: resuelto **on** para esta feature — el repo exige RED observado antes de implementar
+(convención del repo, no de una config: cada gate y cada arreglo se verifica rompiéndolo).
+
+## Specs
+
+- **S1 Reemplazo completo, no coexistencia permanente.** "la idea es que a futuro todo front
+  completo sea reemplazado por esta librería". El objetivo es que cada front pueda quedarse sin
+  Mantine / reactstrap / Radix, no que convivan para siempre.
+- **S2 Buena.** La librería tiene que aguantar lo que las apps hacen hoy, no una versión simplificada
+  de lo que hacen.
+- **S3 Rápida.** No regresionar el build por módulo ni el techo de bytes de la base CSS.
+- **S4 Flexible, y que NO quede todo igual.** "debe ser buena, rapida y flexible para poder hacer
+  cosas diferentes y no quede tampoco todo igual". Once apps sobre una librería, cada una con su
+  identidad: color, densidad y retoques por parte, sin forkear.
+- **S5 Sin revocar credenciales ahora.** "nada de revocar nada". Queda anotado como pendiente en
+  `adopcion-pendientes.md` §7 y no se toca en esta feature.
+
+## La evidencia que define el alcance (auditoría del 2026-11-20)
+
+Seis análisis en paralelo sobre los 11 fronts de `/home/sistemas/Escritorio/prog/ucu/`.
+Medido con `rg -o '<Name\b'` (el patrón `<Name[ />]` pierde el JSX multilínea).
+
+**Tres stacks, no uno:**
+
+| Stack | Fronts |
+|---|---|
+| Mantine 9 | portal, tramites, contable, digesto, convenios_front, notificaciones, sistema_ticket (7) |
+| Bootstrap 5 vía reactstrap 9.1.8 (plantilla Vuexy) | ucugestionfront, autogestionfront, arrendatariosfront (3) |
+| Radix Themes + `@ucu/ui` | caja_front (1), en **React 18** |
+
+**El bloqueo no es la lista de componentes.** La cobertura es buena. El bloqueo es un choque de
+modelo de autoría: Mantine y Radix son sistemas de *style props*, y `@kapiuara/ui` es un sistema de
+*component props*.
+
+| Qué usan las apps | Usos | Qué hay en la librería |
+|---|---|---|
+| Style props (`mt`, `fz`, `c`, `p`, `w`, `bg`) | ~2.600 | nada |
+| `Text` / `Title` / `Anchor` / `Box` / `Center` | ~2.500 | sólo 7 clases (`.kapi-muted`, `.kapi-code`, `.kapi-kbd`, `.kapi-strong`, `.kapi-link`, `.kapi-title`, `.kapi-sr-only`) |
+| `Table.Tr` / `Table.Td` crudos | ~2.700 tags | `KapiTable` es columns/rows: cada tabla se reescribe |
+| `<Col xs md lg>` | 1.687 | `KapiGrid` sólo tiene `cols`, `min`, `responsive` |
+| `component={Link}` | ~130 | `render` en 2 de ~126 componentes |
+| Tokens de espaciado (`gap="md"`) | ≥784 | `KapiGap` los descarta **en silencio** (gotcha ya documentado) |
+
+**Bloqueos que no son de diseño:**
+
+- `peerDependencies.react` es `^19.0.0` (`packages/ui/package.json:57`) y caja_front está en React
+  18.3.1. 90 archivos de `src` usan `ref` como prop (patrón React 19). **caja_front no entra hasta
+  que suba a React 19**; no es trabajo de esta librería.
+- `peerDependencies.lucide-react` es `^1.57.0` contra 1.24.0 / 1.28.0 / 0.300.0 en las apps.
+  Es un bump en la app, no un cambio acá.
+
+**Hallazgo aprovechable:** `ucugestionfront/src/layouts/v2/` ya tiene 21 componentes que espejan los
+nombres de Kapi (`V2Modal`, `V2Table`, `V2Select`, `V2Wizard`, `RailNav`, `ContextPanel`…). Es un
+prototipo local del mismo design system y la mejor costura de entrada en la app más grande.
+
+## Decisión de diseño D1 — props semánticas, no style props de CSS (revisada)
+
+**No se agregan style props de CSS** (`fz`, `c`, `mt`, `mb`, `w`, `h`, `bg`) a ningún componente.
+
+Por qué: duplicaría CSS en el API de ~126 componentes, choca con el gate de convenciones de
+`scripts/apiConventions.test.mjs`, y es el mismo lock-in que hoy impide mover estas apps — están
+escritas en el dialecto de Mantine, no en React. Reproducirlo con otro prefijo cambia de jaula.
+
+En su lugar, **props semánticas** con la convención que la librería ya usa (`tone`, `variant`,
+`size`): `<KapiText size="sm" tone="muted" weight="strong">`.
+
+**Revisión del 2026-11-20**, tras "la idea es que sea escalable, cómodo … y más fácil agregar
+cambios o migración y mantenerlo automatizado, entonces hacelo":
+
+- **Excepción acotada:** los primitivos de caja nuevos SÍ llevan relleno por prop (`pad`, `padX`,
+  `padY` en `KapiBox`), en palabras completas y sobre la escala de espaciado. Una caja que no se
+  puede rellenar no es una caja. Lo que no entra son los márgenes por lado (`mt`/`mb`): el espacio
+  entre hermanos es el `gap` del contenedor, y `mt` por componente es exactamente el atajo de CSS
+  que D1 rechaza.
+- **El costo de migración se automatiza, no se absorbe a mano.** Ver D3.
+
+## Decisión de diseño D3 — el codemod es herramienta de primera clase
+
+El planteo "API limpio **o** migración fácil" era falso: falta la tercera pata, automatizar.
+
+`pnpm migrate-mantine` traduce los call sites de Mantine a la forma de Kapi, con la lógica pura y
+testeada, siguiendo el molde que el repo **ya tiene**: `scripts/renameBrand.mjs` +
+`renameBrand.test.mjs`, que reemplaza tres capitalizaciones en contenido y rutas de todo archivo
+versionado y pone `pnpm check` en rojo si alguien escribe el token mal.
+
+Dos reglas que lo hacen confiable:
+
+1. **Reporta lo que no puede traducir, nunca adivina.** El mismo molde que `gapSource.test.ts`:
+   archivo, línea y la corrección sugerida.
+2. **El API se diseña para ser traducible.** Si una decisión de API vuelve imposible un codemod,
+   se elige la otra y se anota el motivo. Esta restricción se le pasa a cada escritor.
+
+Mapeo verificado al cerrar T1 (uno a uno, así que el codemod es viable): `fz`→`size`,
+`c="dimmed"`→`muted`, `fw`→`weight`, `ta`→`align`, `lineClamp`→`truncate={n}`,
+`component`→`as`/`render`, `order`→`level`, `p`/`px`/`py`→`pad`/`padX`/`padY`. Los nombres de
+espaciado de Mantine (`xs`…`xl`) no tienen equivalente y se traducen a px (`md` = 16).
+
+## Decisión de diseño D2 — el espaciado por token se resuelve, no se ignora
+
+`gap="md"` se descarta en silencio hoy. Dos caminos y se elige el segundo:
+
+- (a) aceptar los nombres de Mantine (`"xs"`…`"xl"`) en `KapiGap`. Rechazado: mete un vocabulario
+  ajeno en el API público.
+- (b) **elegido:** `gapSource.test.ts` ya caza el número pelado (`gap="4"`); se extiende para cazar
+  también el token con nombre (`gap="md"`) y nombrar el reemplazo (`gap={8}` o
+  `gap="var(--kapi-space-4)"`). El error se vuelve imposible de cometer en silencio, que es la
+  regla de la casa.
+
+## Tareas
+
+Orden elegido: primero lo que desbloquea más call sites (S1), y en el medio lo barato que además
+sirve a S4. Cada tarea cierra con su commit en la rama y el gate verde.
+
+- [x] **T1 (S1 S2) Primitivos de texto y caja.** Commit `3e8ece6`, delegada a un escritor.
+      `KapiText` (`size`, `tone`, `muted`, `weight`, `align`, `truncate`, `as`, `render`; `<p>` por
+      defecto y sin valores por default para heredar del contexto), `KapiTitle` (`level` 1-6
+      **desacoplado** de `size`, que es lo que importa para accesibilidad), `KapiAnchor` (sobre
+      `.kapi-link`, con `render` para un `<Link>` y `newTab` que pone `rel="noopener noreferrer"` +
+      el copy compartido `link.newTab`), `KapiBox` (`pad`/`padX`/`padY`, escribe los cuatro lados y
+      nunca el atajo `padding` porque React avisa al mezclar atajo y longhands), `KapiCenter` (caso
+      delgado de `KapiCluster`, sin motor de layout nuevo). RED observado: primera corrida con 6
+      archivos sin tests por imports sin resolver. Gate verde: `CI=true pnpm check`, 4356 tests en
+      `ui` + 25 en tokens + 50 en access.
+      - Reuso **parcial y con motivo**: `.kapi-muted`, `.kapi-strong` y `.kapi-title` empaquetan
+        tamaño, peso y color juntos, así que no combinan con `size` y `weight` independientes. No se
+        reusaron esas tres; los modificadores son `.kapi-text--x` (especificidad 0,3,0) para ganarle
+        al `font-size`/`font-weight` de `.kapi-link` sin depender del orden de las hojas.
+      - Se agregó una exención documentada al gate de vocabulario de `size`
+        (`TAMANO_EXENTO` en `scripts/apiConventions.test.mjs`): el gate sólo admite
+        `sm|md|lg|full`, que es la escala de **alto de control**, y la familia de texto elige un
+        **cuerpo de letra** de `--kapi-fs-*`, que tiene doce escalones. Sigue el molde del
+        `TONO_EXENTO` que ya existía y vino con un test que ata a los demás componentes.
+        **Revisado por el coordinador: la exención es legítima, son dos ejes distintos.**
+      - `gapSource.test.ts` ahora cubre `pad`/`padX`/`padY`. El escritor **admitió no haber
+        observado RED** acá. **Verificado por el coordinador rompiéndolo de verdad:** con
+        `pad="16"` inyectado en `TextPrimitivesDemo.tsx:122` el gate falla nombrando
+        `demo/views/TextPrimitivesDemo.tsx:122 → pad="16" (querés pad={16})`; revertido, 5 tests
+        verdes. El gate puede fallar.
+      - **Pendiente de T1:** las baselines visuales. La ruta nueva (`fundamentos/texto`) mueve
+        `shell.png` y el contador de la doc de props. Se regeneran **sólo dentro de la imagen de
+        Docker** (`test:visual:update`). Sin verificar en navegador real: el clamp multilínea
+        (`-webkit-box`, jsdom no tiene layout), el `span` truncado que pasa a block, y el contraste
+        de los colores de tono — eso último lo mide `visual/a11y.spec.ts`, así que puede salir rojo.
+- [x] **T2 (S4) `brandTheme` por esquema + el consejo falso del README.** Commit `2240966`,
+      delegada, mergeada a la rama de la feature. `brandTheme` ahora acepta
+      `KapiThemeColors | { light?, dark? }`; la forma plana sigue valiendo para los dos esquemas sin
+      cambiar nada (`resolveBrandTheme` devuelve la misma referencia), y una mitad ausente **no
+      hereda la otra**, así que un `bg` claro ya no se filtra al oscuro. `deriveTheme` quedó
+      intacto. Hay un test que **fija el hecho de la cascada** (`--kapi-primary` está en el estilo
+      inline cuando hay primario de marca, en los dos esquemas) para que no vuelva a regresionar en
+      silencio: ese test pasó ya en RED, y está bien que así sea — registra un hecho que existía y
+      que el README contaba al revés.
+      - **El escritor encontró más de lo que se le pidió:** no es sólo `brandTheme`. `setAccent` y
+        `setCustomTheme` **también** escriben `--kapi-primary` inline, así que el consejo del README
+        estaba muerto por tres caminos, no uno. El README ahora nombra los tres y dice que la regla
+        CSS se ignora **en silencio, sin error ni aviso**.
+      - Extendió `themeContrastLogic.test.ts` con una marca por esquema resuelta en cada esquema, en
+        vez de escribir otro verificador de contraste.
+      - **Riesgo que queda y conviene no olvidar:** `deriveTheme` topea la rampa de tinta pero **no**
+        el `primary` contra `bg`/`card`. Un primario oscuro feo en modo oscuro se reporta sólo si el
+        consumidor corre `checkThemeContrast` a mano. Igual que antes, pero ahora hay dos primarios
+        donde podía haber uno.
+- [x] **T6 (D2) El gate de espaciado caza los tokens con nombre.** Commit `2acd629`, inline.
+      `gap="md"` ya no pasa: son ≥784 usos en los fronts que van a migrar. Dos hallazgos de la
+      implementación: **(a)** la traducción no es uno a uno —la escala `--kapi-space-N` llega a 24px,
+      salta a 28 y después a 36, así que el `xl` de Mantine (32px) **no tiene token exacto**; el
+      mensaje nombra el píxel siempre y el token sólo cuando existe, porque sugerir
+      `--kapi-space-16` mandaría a escribir una variable no definida y una custom property ausente
+      **no falla, se resuelve vacía**, el mismo modo de fallo que el gate cierra. **(b)** El primer
+      intento tenía el regex andando y 7 tests verdes **sin estar conectado al escaneo de
+      archivos**: un test sobre un string prueba la expresión regular, no el gate. Conectado y
+      verificado inyectando `pad="md"` real en el demo.
+      - De paso salió un **defecto preexistente** (commit `b9c5f35`): el gate de `renameBrand`
+        explotaba con `EISDIR` si había un `git worktree` dentro del repo, porque
+        `git ls-files --others` emite un repositorio anidado como **una sola entrada de directorio**
+        y el filtro usaba `existsSync`, que acepta directorios. `.claude/worktrees/` es donde Claude
+        Code pone los worktrees de los agentes, así que rompía cada vez que se paraleliza trabajo
+        acá. Ahora exige `statSync(...).isFile()`. Hoy `brandTheme` es un
+      solo valor para claro y oscuro, y `bg`/`card`/`ink` se aplican en los dos. Y
+      **`README.md:2094` miente**: dice que para afinar el oscuro se redefina `--kapi-primary` en
+      `.kapi[data-theme="dark"]`, pero `deriveTheme` lo emite por el loop de `COLOR_KEYS`
+      (`themeDeriveLogic.ts:236-240`) y `themeRootStyle` lo escribe **inline** en el `.kapi`
+      (`useKapiTheme.ts:191-194`): un inline gana a cualquier selector. Verificado leyendo el
+      código. Se agrega `brandTheme={{ light: {...}, dark: {...} }}` y se corrige el README.
+      Chico, y arregla un bug activo. Ruta: **delegada**.
+- [x] **T3 (S1) Grilla de 12 columnas.** Commit `e448b3c`, mergeado en `f49c511`. `KapiGrid` gana
+      `columns` y `breakpoints`; `KapiCol` nuevo con `span`/`offset`/`order`, cada uno número o
+      objeto por breakpoint, mobile-first (`order` acepta además `"first"`/`"last"`). `cols`, `min`
+      y `responsive` quedan intactos, con un test que lo fija. Defaults 576/768/992/1200/1400, los
+      números de Bootstrap, y un test de deriva que ata los umbrales del CSS a las constantes.
+      - **La restricción crítica se respetó, verificada por el coordinador:** `colStyle` devuelve
+        `KapiCustomPropsStyle` y escribe sólo `--kapi-col-span-${bp}`. Los tests DOM afirman que
+        `gridColumn`, `order`, `marginInlineStart`, `gridTemplateColumns` y `gap` inline están
+        **vacíos**. O sea que una app puede pisar el layout con CSS normal, que es el punto de la
+        tarea. Límite honesto: un breakpoint pasado por prop queda inline y sólo cede a
+        `!important`; uno no pasado se puede fijar por CSS.
+      - **El escritor verificó en Chromium real** (chromium del sistema vía playwright, fuera del
+        repo): anchos y posiciones a 400/600/800/1000/1250px coinciden con la aritmética, un span de
+        20 se topea a 12, `data-kapi-bp` forzado le gana a la `@container`, una regla de la app
+        (`.mine{--kapi-col-span-md:8}`) tiene efecto, y las grillas anidadas no heredan los valores
+        de la columna padre.
+      - **DECISIÓN ABIERTA, y no es menor: los breakpoints son del CONTENEDOR, no del viewport.**
+        La grilla se mide a sí misma con `@container` (sin JS). Bootstrap mide la ventana. O sea que
+        un `md="6"` dentro de un sidebar angosto **apila antes** que en Bootstrap. Es mejor diseño
+        —un componente debería responder a su propio espacio— pero es una **diferencia de
+        comportamiento** en una migración de 1687 call sites escritos contra el viewport, y de las
+        que no avisan. Está en el CHANGELOG y en el JSDoc. **No hay modo viewport.** Si se quiere
+        fidelidad mecánica en la migración, hace falta agregarlo.
+      - No entró: `<Col>` pelado ni `<Col xs>` (columnas auto de ancho igual) — no hay
+        `span="auto"` ni `"fill"`. Un span mayor que `columns` se topea en CSS sin avisar, y un
+        `KapiCol` fuera de una grilla con `columns` no hace nada y tampoco avisa.
+      - **Pendiente:** la ruta nueva `estructura/grilla-columnas` mueve `shell.png`, el contador de
+        la doc de props y las listas de rutas de móvil y a11y. Regenerar en Docker.
+      - Al mergear chocó el conteo de `publicApi.test.ts` (T2 decía 461, T3 decía 464). Lo resolvió
+        el propio gate auto-verificable: **dice 464 y hay 466**. Corregido a 466.
+- [x] **T3b (S1) Modo viewport opt-in.** Commit `c5f0810`. **Autorizado por el usuario
+      directamente** ("MIT, y modo viewport en KapiCol. si a todo", 2026-11-20), después de que el
+      coordinador le presentara la decisión abierta de T3 con su recomendación.
+      - **`viewport` es un booleano de `KapiGrid`, no de `KapiCol`.** Una sola declaración cubre
+        todas sus columnas, así que una grilla **no puede mezclar los dos modos**, y el codemod lo
+        emite una vez por `<Row>`. No agrega exports ni tipos: `publicApi.test.ts` no cambió.
+      - **DECISIÓN DEL COORDINADOR, no del usuario: el contenedor sigue siendo el default y el
+        viewport es opt-in.** El motivo: el codemod emite el opt-in **en cada call site**, así que
+        queda visible en el diff y se puede ir sacando archivo por archivo al pasar a container
+        queries. Invertir el default haría que el código nuevo herede el comportamiento viejo y
+        nadie se acuerde de volver. Se le dijo al usuario que si lo prefiere al revés se cambia en
+        una línea.
+      - Lo que el codemod emite desde `<Row><Col xs="6" md="4">`:
+        `<KapiGrid columns={12} viewport><KapiCol span={{ xs: 6, md: 4 }}>`.
+      - **Cero JS para los umbrales por defecto**, y verificado por el coordinador: son números
+        fijos, así que unas reglas `@media (min-width)` espejan las `@container`. En
+        `useGridBreakpoint.ts`, `enabled` es `breakpoints !== undefined`, de modo que sin umbrales
+        propios `resolved` queda `undefined` y el efecto **sale sin suscribir nada**. Hay un test que
+        afirma cero listeners de `resize`.
+      - Con `breakpoints` propios **sí** hace falta JS, porque una media query no puede leer una
+        variable: lee `winOf(el).innerWidth` a través de `onViewportChange(…, { events: "resize" })`,
+        que es el helper de la casa — tres grillas comparten un solo listener de la ventana. Usa
+        `winOf`, no `window` suelto, como exige la regla de documento dueño.
+      - **No falla en silencio al combinar los dos:** con `breakpoints` propios se escribe
+        `data-kapi-bp` desde el ancho de la ventana, y las reglas `@media` y `@container` están las
+        dos bajo `:not([data-kapi-bp])`, así que ninguna aplica ahí.
+      - **Que los dos modos no deriven:** comparten la misma cadena de variables `--_s-*`/`--_o-*`/
+        `--_r-*`; sólo cambia la query que elige el eslabón. Las `@media` usan
+        `.kapi-gridx--span.kapi-gridx--viewport:not([data-kapi-bp])`, con más especificidad, y una
+        regla base resetea la columna a `xs` primero para que una `@container` que haga match no se
+        filtre al modo viewport. `gridSpanLogic.test.ts` ata los umbrales `@media` a
+        `DEFAULT_BREAKPOINTS`, exige que **cada cuerpo `@media` sea igual al `@container` del mismo
+        índice**, y fija los cinco selectores de contenedor y el reset base.
+      - **Verificado en Chromium real**, con el `gridSpan.css` de verdad y dos columnas
+        `span {xs:12, md:6}`. El modo viewport cambia **exacto en 768**: en una caja de 400px da
+        400/400 hasta 767 y 200/400 desde 768; en una de 900px da 900/900 y después 450/900. El modo
+        contenedor es indiferente a la ventana: una caja de 900px dio 450 a 500, 767, 768, 1000 y
+        1500 de ancho de ventana. La caja de 900 a ventana 500 es justamente el chequeo del reset
+        base: la regla de contenedor habría dado 450 y se quedó en 900. **No** probó la rama JS en
+        navegador, y lo dijo.
+      - `KapiGrid viewport` sin `columns` no haría nada, así que avisa con `console.warn` en
+        desarrollo (patrón que ya usan `useNativeDialog` y `KapiLineChart`).
+      - **Pendiente:** cambió el subtítulo del demo, que está arriba de la ruta, así que la baseline
+        de `estructura/grilla-columnas` probablemente se mueva unos píxeles. Regenerar en Docker.
+      - **INCIDENTE DE PROCESO, no del código:** este escritor commiteó **sobre la rama compartida**
+        desde su worktree en vez de sobre la suya, y eso **desincronizó el árbol principal** del
+        coordinador (HEAD en el commit nuevo, índice y archivos en el viejo, con todo apareciendo
+        como modificado y staged). No se perdió nada —el commit de MIT sobrevivió y el suyo quedó
+        encima— pero con dos escritores moviendo el mismo ref a la vez uno puede **tirar el commit
+        del otro**. Se avisó a los dos escritores en vuelo. Está anotado en `CLAUDE.md`. `span` / `offset` / `order` por breakpoint en `KapiGrid`,
+      o un `KapiCol` hermano. Breakpoints configurables (hoy 768/480 están fijos en
+      `layout-primitives.css:51-61`). Desbloquea 1.687 `Col`. **Ojo:** las props de layout se
+      emiten inline cuando se pasan, así que la implementación tiene que ir por custom properties,
+      como ya hace `responsive` (`layoutPrimitives.ts:115-125`), no por `style.gridTemplateColumns`.
+      Ruta: **delegada**.
+- [x] **T4 (S1) `render` en los componentes que navegan.** Delegada a un escritor. `render` **por
+      ítem** (`KapiRailItem`, `KapiContextPanelItem`, `KapiPanelGroupItem`, `KapiTabItem`,
+      `KapiBreadcrumbItem`, `KapiMenuItem`) y como prop de `KapiPanelItem`, sobre el `renderSlot`
+      existente (sin un segundo motor). Por ítem y no una función a nivel del componente: la
+      traducción de `component={Link} to="/x"` es 1 a 1 (`render={<Link to="/x" />}`, D3) y cada ítem
+      conserva sus `fijas`. `KapiBreadcrumb` gana `href` (una miga ES un enlace).
+      - **CORRECCIÓN A UNA AFIRMACIÓN DEL COORDINADOR.** El brief de esta tarea decía que el `href`
+        de `KapiRail` era **«un bug, no una feature faltante»**, y lo puso como la parte de más
+        valor. **Era incorrecto**, y el escritor lo discutió con el argumento de abajo. También se
+        le había dicho eso a la sesión del wiki. El consejo que salió de ahí sigue siendo válido
+        —no usar `href` para navegar dentro de la app— pero el diagnóstico de «defecto» no lo era.
+      - **El "defecto" del rail es el contrato de `href`, no un bug a arreglar cambiándolo:** `href` es
+        un `<a>` nativo y navega con carga completa, que es lo correcto para otro sistema. Cambiarlo
+        (interceptar el clic y llamar a `onSelect`) rompería a quien lo usa a propósito, así que el
+        camino SPA es `render` y `href` no cambió. Lo único que cambia es interno: el «Más» del celular
+        usaba `window.location.assign` y ahora es un `<a>` real (misma carga completa, pero funciona el
+        clic del medio y Ctrl/Cmd+clic).
+      - Regla: un ítem con `render` o `href` es un enlace y **no llama a `onSelect`**; en `KapiTabs`
+        controlado el clic tampoco llama a `onChange` (las flechas sí). Evita la doble navegación.
+      - Prueba de "no hay navegación completa" (`src/test/fakeRouter.tsx`): el elemento es el del
+        consumidor, lleva el `href` de SU router y el clic termina `defaultPrevented`.
+        **Verificado por el coordinador:** `fireEvent.click` devuelve `false` cuando se frenó el
+        default y `true` cuando no, y un `<a href>` nativo sin frenar es exactamente lo que provoca
+        la recarga. Además afirma que el `href` del elemento es el `to` del router y **no** el
+        `href="/recarga-completa"` que se le pasó a la librería. Falla con el bug puesto por los
+        tres lados, que es lo que se le había pedido.
+      - **No observó RED en los tests de lógica pura** (escribió `navLinkLogic.ts` antes). Sí en los
+        DOM: 18 de 52 fallando en la primera corrida.
+      - **Hueco preexistente que encontró y dejó a propósito:** `KapiRail.activeId` no está envuelto
+        en `NoInfer<Id>`, que la convención del repo exige para toda prop opcional que lleve un `Id`
+        ya inferido de los ítems. Un `activeId` equivocado **ensancha `Id`** en vez de dar error.
+        Fuera del alcance de T4 — vale una tarea propia, chica.
+- [x] **T5 (S1 S2) Tabla semántica cruda + footer y `colSpan`.** Commit `df64992`, mergeado. Dos
+      mitades del mismo problema.
+      - **`KapiSheet`** + `KapiSheetHead`/`Body`/`Foot`/`Row`/`Cell`/`HeaderCell`: tabla semántica de
+        marcado propio, con `colSpan`/`rowSpan` nativos. **Siete exports con nombre y no
+        `KapiSheet.Row`**, con tres motivos: `extractPropsDoc` y `publicApi.test.ts` trabajan sobre
+        exports con nombre, cada pieza se importa por separado y el bundler descarta las que no se
+        usan, y la traducción desde Mantine queda 1 a 1 (`Table.Tr` → `KapiSheetRow`) para el
+        codemod (D3). No ordena, no selecciona, no filtra ni pagina: para eso está `KapiTable`.
+      - **`KapiTable` `footer`**: filas de totales en un `<tfoot>` fijo. Cada celda es
+        `{ content, colSpan?, column?, align?, header? }`; sin `column` van de izquierda a derecha, y
+        con `column` quedan bajo esa columna **aunque se oculten otras** (si esa columna está oculta,
+        la celda se descarta). Acepta una función que recibe las `rows` ya filtradas y ordenadas, así
+        el total es el de lo que se ve. Las columnas de checkbox, expansor y acciones se rellenan
+        solas. No se dibuja mientras carga.
+      - **`KapiTable` `colSpan` por columna**: `(row) => n`. Una columna `sticky` nunca se expande ni
+        queda tapada, porque su `left`/`right` asume una celda por columna.
+      - **Compartió el CSS en vez de duplicarlo**, que era la condición que se le puso: `KapiSheet`
+        dibuja **las mismas clases** (`kapi-tablewrap`, `kapi-table2`) e importa `./KapiTable.css`,
+        igual que ya hace `KapiDataTable` y como exige `cssRules.test.ts`. Se tocó **una sola** hoja,
+        y `kapi.css` quedó intacto. `cssOwnership.test.ts` pasa: ninguna clase tiene dos dueños.
+        `columnAlign` se movió a `tableLogic.ts` para que `KapiSheet` no arrastre los íconos ni el
+        esqueleto.
+      - RED observado en las tres partes, y en la de componentes de la forma correcta: guardó los
+        cambios de `KapiTable.tsx`/`KapiTableRow.tsx` en un stash y corrió los tests → 9 fallando, 3
+        pasando. **Y nombró cuáles pasaban y por qué**: los de «sin footer / cargando» y el de axe,
+        que pasan trivialmente sin la feature. Eso es leer el RED, no sólo contarlo.
+      - **Límite honesto que reportó:** el encabezado y el pie fijos **necesitan `maxHeight`**. Con la
+        página scrolleando no se fijan a la ventana, porque el contenedor con scroll es el de la
+        tabla. Un `stickyHeader` de Mantine sobre una tabla que scrollea con la página **no traduce
+        directo**.
+      - **La traducción de `contable` pierde cosas, y lo dijo:** el `footCell` nuevo no es
+        equivalente — se va el tinte `ucuBlue` y el borde de 2px `ucuBlue-3` (el borde del pie es 1px
+        `--kapi-divider`), y los números perdían el `ff="monospace"` del original. O sea que el
+        informe migra, pero no sale idéntico.
+      - No entró: `KapiDataTable` no tiene `footer` ni `colSpan` (sólo se pidió `KapiTable`); el
+        `footer` no va al CSV ni se pagina, y su función corre en cada render; una celda de `footer`
+        que ocupa varias columnas no es `sticky`.
+      - **Pendiente:** `KapiSheet` importa todo `KapiTable.css`, incluidas las reglas de toolbar y
+        paginador que nunca dibuja. Sigue el precedente de `KapiDataTable`, pero partir esa hoja
+        bajaría bytes; no lo hizo porque no puede verificar el orden de la cascada sin la corrida de
+        Docker. Y no hay cobertura visual del pie fijo, de la regla `mobileCards` del pie ni de
+        `kapi-table2--plain`.
+- [ ] **T5 (S1 S2) Tabla semántica cruda + footer y `colSpan`.** Un primitivo de tabla compuesto
+      (`<KapiSheet>` / `KapiSheet.Row`…) al lado de `KapiTable`, más `footer` y `colSpan` en
+      `KapiTable` — sin eso **contable no puede dibujar sus reportes patrimoniales**
+      (`contable/frontend/src/pages/EstadoSituacionPatrimonialPage.tsx:188-192`). ~2.700 tags.
+      Ruta: **delegada**.
+- [ ] **T6 (D2) El gate de espaciado caza los tokens con nombre.** Extender
+      `src/components/layout/gapSource.test.ts`. Ruta: **inline** (un archivo, mecánico).
+- [ ] **T7 (S4) API de densidad.** Knobs para `--kapi-ctl-h*` y `--kapi-space-N`, como los 4 de
+      radios que ya existen. **Precondición medida:** quedan ~109 literales px de
+      `height`/`min-height` en el CSS, así que el knob no reescala nada hasta tokenizarlos. Esa
+      limpieza es parte de la tarea o la tarea no sirve. Ruta: **delegada**.
+- [x] **T8 (S4) Override por partes.** Commit `850fb41`, mergeado en `5f87a5f`. La pieza central de
+      "que no quede todo igual". **Tres caras por cada parte declarada:**
+      1. **`data-slot="<componente>-<parte>"` en el DOM**, que funciona desde una hoja de estilos sin
+         ninguna API de React: `.kapi .app-contable [data-slot="card-header"] { … }`. Esto solo ya
+         alcanza, y es lo que hace que un front pueda verse distinto sin tocar una línea de JSX.
+      2. **`classNames={{ parte: "x" }}`**, tipado: un nombre de parte mal escrito es **error de
+         compilación**. Suma a las clases propias del componente, nunca las reemplaza.
+      3. **La clase interna pasa a ser contrato** mientras esté en el catálogo, así que ya no se
+         puede renombrar en silencio. `KAPI_SLOTS` está fijado nombre por nombre: quitar o renombrar
+         una parte es un breaking change visible.
+      - Emite clases, **no estilos inline**, así que cualquier regla del consumidor puede pisarlo —
+        la restricción que se le puso, y la misma que T3 respetó.
+      - **Alternativas rechazadas, con motivo:** sólo `data-slot` (sin API tipada, sin
+        descubribilidad, y nada para el codemod del `classNames` de Mantine, D3); sólo `classNames`
+        (una app que estiliza desde una hoja no tiene destino estable); `slotProps` (dejaría pisar
+        props y encadenar handlers, reabriendo la superficie de `renderSlot` sin ganancia).
+      - **EL GATE DE CSS ATRAPÓ UNA DECISIÓN DE ARQUITECTURA EQUIVOCADA ANTES DE QUE ENTRARA.** El
+        primer intento tenía una tabla central de slots importada por `slot()`, y
+        `cssRules.test.ts` falló: con eso **el closure de cada componente arrastraba las clases de
+        todos los demás**. Ahora cada componente tiene su `<componente>Slots.ts` y `slotCatalog.ts`
+        sólo agrega. Ese gate ya existía y pagó solo.
+      - **El gate nuevo (`slotCoverage.test.ts`), verificado por el coordinador**: inyecté un
+        `kapi-card__ribbon` sin declarar en `KapiCard.tsx` y falló nombrando clase, archivo y las
+        **dos salidas legítimas** (declararla en `KAPI_SLOTS` y dibujarla con `slot()`, o ponerla en
+        `NOT_A_SLOT` con el motivo). El escritor además inyectó: una clase del catálogo escrita a
+        mano, una parte declarada que nadie dibuja, y un componente nuevo con partes sin declarar.
+        Las cuatro fallaron por nombre.
+      - **Encontró un problema preexistente sin que se lo pidieran:** `KapiOffcanvas` y
+        `KapiSplitModal` reusan las clases `kapi-modal__*`, y `KapiRailAccount` las del rail.
+        Quedaron en `SHARED_UNCONVERTED`, así que un renombre del catálogo no las rompe en silencio.
+      - Cubiertos: `KapiCard` (6 partes), `KapiModal` (8), `KapiTable` (6), `KapiSelect` (20),
+        `KapiShell` (3), `KapiRail` (9), `KapiPageHeader` (9). **Lo que falta son 90 bloques y es
+        T26**, con la lista explícita en el gate.
+      - **No observó RED primero** en `slots.test.tsx`, `slots.types.test.tsx` ni el test del demo:
+        convirtió los componentes antes de escribirlos, y lo dijo. Lo compensó con las cuatro
+        mutaciones de arriba. Sí observó RED en `slotsLogic.test.ts` y en el gate de cobertura.
+      - **Límite de especificidad, declarado:** el CSS de la librería vive bajo `.kapi`, así que una
+        clase pelada del consumidor **pierde**. El README dice prefijar con `.kapi` más la clase de
+        scope. No se bajó la especificidad de la librería.
+- [x] **T9 (S4) Familias de tono propias.** `toneFamilies` en KapiRoot/KapiShell; vale en Badge, Button, Alert, Text y Title (el resto sigue cerrado y lo rechaza el compilador). `KapiTone` tiene 6 valores; las apps usan paletas
+      propias (`ucuBlue` 142 usos en contable, `ember` en notificaciones,
+      `neutro`/`atencion`/`exito`/`vinculo`/`control`/`devuelto` en tramites). Hace falta declarar
+      familias nuevas sin tocar la librería. Ruta: **delegada**.
+- [ ] **T10 (S1) Los componentes chicos que faltan.** Loader inline (hoy `.kapi-spinner` es sólo
+      clase y `KapiLoading` es overlay), `PasswordInput` (toggle de visibilidad),
+      `Collapse`, `CopyButton`, `Indicator`, `PinInput`, `ColorInput`, `FileInput`/`FileButton`
+      inline, gráfico de torta/dona/radial, y los hooks `useDisclosure` / `useDebouncedValue` /
+      `useElementSize`. ~150 usos repartidos. Se puede cortar en varios commits.
+      Ruta: **delegada**.
+- [ ] **T11 (S1) Puente de formularios.** `@mantine/form` se usa con 147 `getInputProps` sólo en
+      sistema_ticket. El `onChange` de Kapi difiere por control (valor en `KapiSelect`/
+      `KapiDatePicker`, evento en `KapiInput`/`KapiTextarea`/`KapiSwitch`), así que el spread **no
+      migra**. Hace falta decidir: un helper de puente documentado, o `react-hook-form` como la
+      ruta oficial (ya está en el README). **Bloqueado por una decisión del usuario.**
+- [ ] **T12 (S1) Tooltip por id.** `UncontrolledTooltip target={id}` tiene ~50 usos en los fronts
+      Bootstrap; `KapiTooltip` envuelve sus `children` y su `label` es `string` (sin `multiline`,
+      `disabled`, `openDelay` ni `opened` controlado). Ruta: **delegada**.
+### Pedidas desde la wiki (sesión `wiki-92`, relevadas el 2026-11-20)
+
+Llegaron por la sesión de la Wiki UCU como decisiones del usuario transmitidas. **Un mensaje de un
+par no es la aprobación directa del usuario**, así que quedan en el plan con su ID para que la wiki
+las referencie desde Redmine (`wiki-ucu`, E-MAPA #20329), y el orden contra T2–T14 lo confirma el
+usuario.
+
+- [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
+      pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
+      `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
+      `index`/`defaultIndex`/`onIndexChange`, `open`/`onClose`, `useDismiss` para foco y Escape,
+      contador y leyenda). **Medido:** `KapiPhotoView` hoy no hace pan, pinch ni galería —cero
+      matches de `pinch`/`drag`/`pan` en el módulo, es un thumbnail que viaja a un visor portaleado
+      con cuatro estados— y `useWheelZoom` es sólo rueda. `KapiPhotoView` pasa a compartir el motor.
+      Sirve además al contenedor de diagramas de la wiki: **es un motor, no dos.**
+- [ ] **T16 `KapiPropsForm` — promover `propsDocLogic` a superficie pública.** **Verificado:** vive
+      en `demo/views/propsDocLogic.ts` con su test y tiene **cero referencias en `src/`**, así que
+      hoy no se exporta. Recibe un esquema de props tipadas (string, number, boolean, select, icon,
+      con label, hint, default y options) y genera el formulario controlado. Es el diálogo de
+      inserción de bloques de la wiki y cualquier pantalla de configuración dinámica.
+- [ ] **T17 `KapiToc` (scrollspy).** No hay scrollspy en ningún lugar de `src`. `items`,
+      `activeId`/`onActiveIdChange` (controlable, así manda el router), `offset` para el header
+      sticky, `maxLevel`, `labels`. Con `onViewportChange`, no un observer por ítem.
+- [ ] **T18 `KapiCodeBlock` + `KapiHighlight`.** El bloque con botón copiar y **el resaltado
+      inyectado por la app** (`render` o tokens ya resaltados): un highlighter adentro rompe la
+      regla de cero dependencias de runtime. `KapiHighlight` (`text`, `query`, `caseSensitive`) es
+      chico y puro, y resuelve los snippets de resultados de búsqueda. **No confundir con
+      `KapiAnnotation`**, que es un marcador de término con hover/foco.
+- [ ] **T19 `KapiDiff`.** `before`, `after`, `view`/`defaultView`/`onViewChange`
+      (`"split" | "unified"`), `context`, `labels`. `diffLogic.ts` puro con un Myers propio: sin
+      dependencias. Hoy no existe nada de diff.
+- [ ] **T20 `KapiTree`: carga perezosa, reordenar, rename y acciones por nodo.**
+      `loadChildren(node, signal)` con estado cargando/error **por nodo**, reordenar accesible por
+      teclado (mover arriba/abajo con atajos, no sólo drag), rename inline, menú por nodo. Y
+      **auditar el roving tabindex contra el patrón WAI-ARIA Tree**: hay manejo de `tabIndex` (2
+      sitios) pero no está medido contra WCAG 2.2.
+- [ ] **T21 Los chicos pedidos por la wiki.** `KapiShortcutsHelp` (la ayuda "?" que lista lo
+      registrado con `useHotkey`), `KapiAvatarGroup` (apilado con "+N"), `KapiTimeline` con link,
+      ícono y marcador propio (hoy sus ítems son `{text, date, tone}`), y `KapiFileUpload` con
+      pegado del portapapeles y progreso por archivo.
+- [ ] **T22 `useAsyncResource(fetcher, deps)`.** Con `AbortSignal`, estados loading/error/data y
+      reintento. No existe; `KapiSelect.loadOptions` es lo más cercano y no verifiqué si expone la
+      señal. Los 11 fronts lo reimplementan cada uno.
+- [ ] **T23 Doc de integración con router y cliente OpenAPI.** Un ejemplo en el README con
+      react-router 7: render slot para `Link`, `activeId` + `onSelect(id)`, y las dos trampas
+      operativas (todo lo portaleado tiene que caer dentro de una raíz `.kapi`; `kapiToast` y
+      `kapiConfirm` son singletons de módulo, una sola `KapiToastContainer` y un solo
+      `KapiDialogHost` por página). Depende de T4.
+- [ ] **T26 (S5) Declarar los 90 bloques que faltan en el catálogo de slots.** Abierta por T8, que
+      dejó el mecanismo y el gate pero convirtió **7 componentes**: `KapiCard`, `KapiModal`,
+      `KapiTable`, `KapiSelect`, `KapiShell`, `KapiRail` y `KapiPageHeader`. Medido sobre
+      `PENDING_BLOCKS` de `slotCoverage.test.ts`: **90 bloques BEM pendientes** (`kapi-ac`,
+      `kapi-accesscard`, `kapi-accordion`, `kapi-acct`, `kapi-actcol`, `kapi-alert`, `kapi-tabs`,
+      `kapi-tabletools`, `kapi-dp`, `kapi-evcal`, los gráficos, la familia de chat…).
+      - Es **trabajo mecánico y visible**, no una promesa: la lista es explícita y el gate exige que
+        lo que está en ella siga siendo cierto, así que **sólo puede encoger** — una entrada vieja
+        también pone el gate en rojo. Se puede hacer por lotes y cada lote se ve en el diff.
+      - Tres cosas que NO son mecánicas y conviene atacar aparte: `KapiOffcanvas` y `KapiSplitModal`
+        reusan las clases `kapi-modal__*` y `KapiRailAccount` las del rail (están en
+        `SHARED_UNCONVERTED`, así que un renombre no las rompe en silencio, pero convertirlas exige
+        decidir si comparten slots o tienen los propios); `kapi-rail__more` quedó en
+        `DEFERRED_ELEMENTS` porque su wrapper es `KapiMenuButton`, que **no reenvía `data-*`**; y
+        `KapiDataTable` quedó sin convertir.
+      - **Hueco del propio gate, reportado por T8:** sólo ve clases con forma BEM
+        (`kapi*__elemento`). Un componente con partes de clase plana, como `kapi-table-shell`, queda
+        protegido **sólo** cuando alguien lo declara. Vale ampliar el gate antes del lote grande, o
+        por lo menos dejar la limitación escrita donde se vea.
+- [ ] **T27 (S4) Cablear las familias de tono en los 29 componentes que faltan.** Abierta por T9,
+      que dejó el mecanismo andando en **5 de 34** componentes que aceptan `tone` (medido): van
+      `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`.
+      - **El modo de fallo actual es el bueno:** los otros 29 (`KapiNavBadge`, `KapiStat`,
+        `KapiAvatar`…) siguen con `KapiTone` cerrado y **rechazan un nombre propio al compilar**, con
+        un test de tipos que lo fija para `KapiNavBadge`. O sea que nadie se come un tono que no se
+        pinta. Pero es un hueco real: un front que define `ucuBlue` no lo puede usar en un contador
+        de la navegación ni en una estadística, que es justo donde se quiere ver la marca.
+      - Cada componente cableado fija cuatro slots locales (`--kapi-tone*`) inline, así una sola
+        regla CSS por componente dibuja todas las familias y **ningún nombre de familia aparece en
+        una hoja de estilos**. El patrón ya está, así que esto también es por lotes.
+      - **Ojo al ensanchar tipos:** al cablear, el alias del tono del componente pasa a ser
+        `KapiToneName` (ya pasó con `KapiTextTone` y `KapiButtonTone`). Para quien pasa valores es
+        inofensivo, pero **rompe un `switch` exhaustivo** sobre ese tipo en el código del consumidor.
+        Es un ensanchamiento, no un renombre, así que la política de alias deprecado no lo cubre:
+        va al CHANGELOG nombrando el tipo.
+- [ ] **T24 Documentar la migración de `lucide-react`.** **Decidido** (respuesta del usuario
+      relevada por `wiki-92` el 2026-11-20): **no se amplía el rango del peer**; cada front
+      actualiza `lucide-react` cuando adopte la librería. Queda sólo documentar la migración:
+      el peer es `^1.57.0`, los fronts tienen 1.24.0 y 1.28.0 (mismo major, bump menor y barato) y
+      caja_front 0.300.0 (otro major). El motivo de no ensanchar: aceptar dos majors de íconos en un
+      peer es aceptar dos APIs de íconos en el árbol del consumidor, que es justo lo que la regla de
+      cero dependencias de runtime viene a evitar.
+- [x] **T25 Licencia explícita: MIT.** **Confirmado por el dueño directamente** (2026-11-20, en la
+      conversación, después de que el asistente se negara a actuar con el mensaje de la sesión del
+      wiki como única base: cambiar una licencia es un acto del dueño con efecto legal sobre
+      terceros, y un mensaje de otra sesión no es su instrucción). Antes de ejecutarlo se le dijo
+      qué implicaba: cualquiera puede copiar, modificar y redistribuir, incluso comercialmente; es
+      **irreversible para las versiones ya publicadas** en npm; conserva la autoría y nadie más
+      puede publicar bajo `@kapiuara/*`. Se le ofreció la alternativa (licencia de uso perpetua e
+      irrevocable sólo para la UCU, que resuelve el problema institucional sin liberar nada al
+      resto) y eligió MIT igual.
+      - Ejecutado en: el `LICENSE` de la raíz y el de los tres paquetes publicados (npm sólo
+        incluye el del propio paquete en el tarball), más el campo `license` de los tres
+        `package.json`, que pasó de `UNLICENSED` a `MIT`.
+      - **El texto va en inglés a propósito.** Una traducción de MIT no tiene valor legal como
+        licencia; la versión en inglés es la que reconocen npm y la OSI. Es la excepción a la regla
+        de que el copy de cara al usuario va en español.
+      - Lo que esto resuelve: el permiso de la UCU ya no depende de una persona, que era el motivo.
+        Lo que **no** cambia: el repo sigue privado en GitHub, que es una cosa distinta de la
+        licencia del paquete.
+
+- [ ] **T14 (D3) El codemod.** `pnpm migrate-mantine`, lógica pura en
+      `scripts/migrateMantine.mjs` + `migrateMantine.test.mjs`, molde de `renameBrand.mjs`. Traduce
+      el mapeo verificado en D3 y **reporta** lo que no puede traducir con archivo, línea y
+      sugerencia. Va **antes** del piloto: sin esto T13 mide el costo de migrar a mano, que no es el
+      costo que vamos a pagar. Ruta: **delegada**.
+- [ ] **T13 (S1 S3) Piloto medido.** Migrar **un** front chico de punta a punta y publicar el costo
+      real: `portal` (el más chico de los Mantine, sin paleta propia ni `postcss-preset-mantine`) o
+      `arrendatariosfront` (27 archivos `.jsx`). Sin esto, todo lo de arriba es teoría.
+
+## Entrega
+
+Presupuesto: esto excede holgadamente las ~400 líneas de un PR. Estrategia elegida originalmente:
+**`feature-branch-chain`** — un PR por tarea contra esta rama, y esta rama contra `main` al final.
+T1, T3, T4 y T5 son breaking-adjacent (suman superficie pública), así que **cada uno va con su
+línea en `src/publicApi.test.ts` y su entrada en el CHANGELOG, en el mismo commit**, como exige
+`CLAUDE.md`.
+
+### Revisión de la estrategia: un PR con `size:exception` (2026-11-20)
+
+Medido: **9244 inserciones en 133 archivos, 26 commits**, o sea **23 veces** el presupuesto. La
+cadena por tarea era lo correcto mientras hubiera un revisor; **el dueño delegó la revisión
+explícitamente y se fue** ("te dej o a cargo hasta que termines todo full… te doy permiso total"),
+así que partirlo en ~10 PRs que nadie va a mirar es puro costo: 10 corridas de CI con su job
+`visual` de Docker, 10 merges en orden, y cero foco de revisión ganado, porque no hay revisor.
+
+Decisión: **un PR contra `main` con `size:exception`**, y el cuerpo del PR organizado **por tarea**,
+cada una nombrando su commit. Los commits ya son unidades de trabajo limpias, así que si el dueño
+quiere la cadena después, se arma sin rehacer nada. Lo que NO se hace para achicar el número: nada
+de borrar comentarios, tests ni docs — el presupuesto manda cómo se **rebana** el trabajo, nunca
+cómo se escribe.
+
+### Plan de cierre autorizado (el dueño delegó y se fue)
+
+Autorización recibida: terminar todo y **publicar a producción**. Orden, y por qué ese orden:
+
+1. Cerrar T7 y T14, mergear, **gate completo corrido SOLO** (ver el gotcha de los timeouts).
+2. **Regenerar las baselines visuales dentro de Docker.** Obligatorio y bloqueante: hay **5 rutas
+   nuevas** en el catálogo (`fundamentos/texto`, `fundamentos/familias-tono`, `data/tabla-totales`,
+   `estructura/personalizar-partes`, `estructura/grilla-columnas`), así que sin esto el job `visual`
+   del CI queda **rojo** y no se mergea nada. Corre sólo, sin agentes: bajo carga `captureContent`
+   puede agrandar el viewport y un `--update` en ese estado **escribe una baseline equivocada**.
+3. Subir la versión de `@kapiuara/ui` en un **commit propio** (`chore(ui): preparar … para
+   publicar`), como exige la convención, para que git y el registro no divergen.
+4. PR a `main`, esperar el CI **incluido el job `visual`**, y mergear.
+5. Taggear **ese commit de `main`** (`ui-vX.Y.Z`) y empujar el tag. El workflow publica con el
+   secret `NPM_TOKEN` del repo. **No se usa ningún token pegado en el chat**: `git push` autentica
+   con el `credential.helper = store` que ya está configurado, y npm lo escribe Actions, no esta
+   sesión. Un token en una línea de comando queda en el historial y en la lista de procesos.
+6. Verificar la publicación leyendo `https://registry.npmjs.org/@kapiuara/ui/<version>` o el
+   packument abreviado — **nunca `npm view`**, que sale cacheado de la CDN. Un 404 al rato de
+   publicar es propagación: esperar y releer, **nunca republicar**.
+7. Seguir con las tareas que queden, en tandas, repitiendo el ciclo.
+
+## Lo que queda bloqueado por una decisión tuya
+
+1. ~~**Propiedad y licencia.**~~ **RESUELTO: MIT**, confirmado por el dueño el 2026-11-20 y
+   ejecutado (ver T25). El permiso de la UCU ya no depende de una persona.
+2. **T11 — formularios.** ¿Helper de puente propio, o `react-hook-form` como ruta oficial y las
+   147 llamadas se reescriben?
+3. **El piloto de T13.** ¿`portal` (Mantine, el más limpio) o `arrendatariosfront` (Bootstrap, el
+   más chico)? Son stacks distintos y miden costos distintos.
+4. **caja_front.** Está fuera de alcance hasta que suba a React 19. Confirmar que se acepta.
+
+## Log
+
+- L1 (2026-11-20) Auditoría de los 11 fronts con seis análisis en paralelo. Veredicto: ningún front
+  es reemplazable hoy, y el motivo no es la cobertura de componentes sino el choque de modelo de
+  autoría. Los números están en la tabla de arriba.
+- L2 (2026-11-20) Corrección de una afirmación previa mía sobre los estilos inline de las
+  primitivas: es **más angosto** de lo que había dicho. Sin props pasadas no hay estilo inline y el
+  default de clase (`.kapi-gridx`, especificidad 0,2,0) sí se puede pisar por CSS. Y `KapiGrid` con
+  `responsive` + `cols` NO escribe `gridTemplateColumns`: escribe `--kapi-grid-cols` y
+  `--kapi-grid-cols-md` como custom properties y deja que las clases las usen
+  (`layoutPrimitives.ts:115-125`). El problema aparece sólo al pasar `gap`/`align`/`justify`/`cols`
+  explícitos. Esa misma técnica es la que T3 tiene que usar.
+- L3 (2026-11-20) Verificado a mano, no delegado: `deriveTheme` emite `--kapi-primary` en el loop de
+  `COLOR_KEYS` (`themeDeriveLogic.ts:236-240`, con `COLOR_KEYS` derivado de `BASE_COLORS.light` en
+  `:168`) y `themeRootStyle` lo devuelve dentro del objeto de estilo inline
+  (`useKapiTheme.ts:191-194`). Por eso el consejo del README sobre el tema oscuro no puede funcionar
+  con `brandTheme`. Es T2.
+- L4 (2026-11-20) Decisión D1 (sin style props) y D2 (el gate caza los tokens con nombre) tomadas
+  por el asistente ante "de la forma que mejor te parezca", con el costo escrito arriba.
+- L5 (2026-11-20) **D1 revisada y D3 creada.** El usuario pidió "escalable, cómodo … y más fácil
+  agregar cambios o migración y mantenerlo automatizado". El planteo original del asistente —API
+  limpio **o** migración fácil— era una disyuntiva falsa: faltaba automatizar. El codemod (T14) es
+  la tercera pata, y tiene precedente en el repo (`renameBrand.mjs`). `KapiBox` además gana relleno
+  por prop: una caja que no se puede rellenar no es una caja.
+- L6 (2026-11-20) Pedido de la sesión `wiki-92` (proyecto Wiki UCU): se le respondió la partición
+  a/b/c de sus 14 ítems. Tres huecos de la librería que salieron de ahí y **no estaban en este
+  plan**: (a) **no hay scrollspy** en ningún lugar de `src`, así que el TOC "En esta página" no se
+  puede hacer; (b) **`KapiPhotoView` no hace pan, pinch ni galería** —verificado, cero matches de
+  `pinch`/`drag`/`pan` en el módulo: es un thumbnail que viaja a un visor portaleado con cuatro
+  estados, y `useWheelZoom` es sólo rueda—; (c) **no hay visor de diff**. Se les propuso el API de
+  `KapiToc`, `KapiViewport` (un motor para visor de imágenes y de diagramas, no dos), `KapiCodeBlock`
+  (con el resaltado inyectado por `render`, porque la regla de cero deps no admite un highlighter),
+  `KapiDiff` y `KapiHighlight`. Decidir si entran a este backlog o se arman en la app y se promueven
+  después de usarse una vez.
+- L7 (2026-11-20) **Corrección de L6 y de lo que se le dijo a la wiki.** Se le afirmó que el
+  contraste "sólo se valida en Docker". Es verdad para el camino de axe/jsdom
+  (`src/test/axe.ts` desactiva `color-contrast` porque jsdom no resuelve colores computados) pero
+  **incompleto, y por lo tanto engañoso**: ya existe un gate de contraste de lógica pura en
+  `pnpm check`. `checkThemeContrast` está implementado en `src/hooks/themeContrastLogic.ts`,
+  **exportado en el barril público** (`src/hooks/index.ts:211-212`, junto con `contrastRatio`), y
+  `themeContrastLogic.test.ts` lo corre sobre los tokens REALES (`tokens` y `tokensDark` de
+  `@kapiuara/tokens`) en los dos temas, falla por debajo de 4.5:1, mide la tinta sobre el **tinte**
+  y no sólo sobre el color sólido, acepta umbral propio y tiene una prueba anti-vacuidad para
+  tokens ausentes. Y el job `visual` de `ci.yml` (que incluye `a11y.spec.ts`) **no tiene
+  `continue-on-error`**: ya es obligatorio. O sea: de las cuatro propuestas de contraste de la
+  wiki, **(a), (b) y (c) ya estaban hechas**; la única real es (d), el consejo falso del README,
+  que es T2. Lo que el gate de tokens NO cubre es un color hardcodeado en el CSS de un componente
+  ni el resultado renderizado: eso es lo que agrega `a11y.spec.ts`.

@@ -365,3 +365,23 @@
   --kapi-seq-5: #5c5ea9;
   /* --kapi-chart-surface no lleva override: ya apunta a --kapi-card, que acá es oscura. */
 }
+
+/* Densidad: la misma escala de tamaños de control (sm / md / lg) en dos versiones más, una más
+   apretada para pantallas administrativas y una más holgada para portales públicos. Se elige con
+   la prop `density` de KapiRoot / KapiShell, que escribe `data-density` en la raíz: no hay estilos
+   inline, así que el CSS del consumidor le sigue ganando. `default` no tiene bloque: es el de
+   arriba. Sólo se mueven estos tres, porque son los que ya usan los controles (botón, input,
+   select, grupo, stepper, tag input, buscador facetado, composer del chat): un token más acá sin
+   que los controles lo lean dejaría una UI a medio densificar, y lo caza densityScale.test.mjs.
+   Con :where() la especificidad baja a la de `.kapi`: el piso táctil de touch.css (que lleva
+   `.kapi[data-density]`) le gana siempre, sin depender del orden de las hojas. */
+.kapi:where([data-density="compact"]) {
+  --kapi-ctl-h-sm: 28px;
+  --kapi-ctl-h: 32px;
+  --kapi-ctl-h-lg: 40px;
+}
+.kapi:where([data-density="comfortable"]) {
+  --kapi-ctl-h-sm: 36px;
+  --kapi-ctl-h: 44px;
+  --kapi-ctl-h-lg: 52px;
+}

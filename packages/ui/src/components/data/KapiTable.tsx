@@ -58,6 +58,8 @@ import {
 import { useVirtualList } from "../../hooks/useVirtualList";
 import type { VirtualKey } from "../../hooks/virtualListLogic";
 import { joinClasses } from "../rootProps";
+import { slot } from "../slotsLogic";
+import { TABLE_SLOTS } from "./tableSlots";
 import { DEFAULT_TABLE_LABELS } from "./tableLabels";
 import {
   actColClass,
@@ -89,6 +91,7 @@ import type {
 import { useControllableState } from "../../hooks/useControllableState";
 import { useShallowStable } from "../../hooks/shallowStable";
 import { TableRow, type RowHandlers } from "./KapiTableRow";
+import { TableFooter } from "./KapiTableFooter";
 import "../inputs/checkControl.css";
 import "../overlays/overlays.css";
 import "./KapiTable.css";
@@ -96,6 +99,7 @@ import "./KapiTable.css";
 export { DEFAULT_TABLE_LABELS } from "./tableLabels";
 export type {
   KapiTableCellValue,
+  KapiTableClassNames,
   KapiTableColumn,
   KapiTableContext,
   KapiTableActionHandler,
@@ -104,6 +108,8 @@ export type {
   KapiTableCsvOptions,
   KapiTableSelectionPreset,
   KapiTableDataset,
+  KapiTableFooterCell,
+  KapiTableFooterRow,
   KapiTablePagination,
   KapiTableClientPagination,
   KapiTableKey,
@@ -140,8 +146,10 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
   keyField = "id" as K,
   maxHeight = "58vh",
   fill = false,
+  footer,
   bulkActionsPlacement = "bottom",
   className,
+  classNames,
   style,
   id,
   ref: shellRef,
@@ -678,6 +686,8 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       : [])
   ];
 
+  const footerRows = typeof footer === "function" ? footer(tableContext()) : footer;
+
   const toolbarContent = typeof toolbar === "function" ? toolbar(tableContext()) : toolbar;
 
   return (
@@ -685,16 +695,22 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       ref={shellRef}
       id={id}
       style={style}
-      className={joinClasses(
-        "kapi-table-shell",
-        card && "kapi-table-shell--card",
-        fill && "kapi-table-shell--fill",
-        cards && "kapi-table-shell--cards",
-        className
+      {...slot(
+        TABLE_SLOTS,
+        "root",
+        classNames,
+        joinClasses(
+          "kapi-table-shell",
+          card && "kapi-table-shell--card",
+          fill && "kapi-table-shell--fill",
+          cards && "kapi-table-shell--cards",
+          className
+        )
       )}
     >
       {bulkActionsPlacement === "top" && bulkBar}
       <KapiTableToolbar
+        classNames={classNames}
         text={text}
         filterable={filterable}
         filter={activeFilter}
@@ -722,6 +738,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       />
       {dataset !== undefined && selectable && (
         <TableDatasetNotice
+          classNames={classNames}
           dataset={dataset}
           notice={datasetNotice}
           shown={allIds.length}
@@ -733,9 +750,14 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       {/* Siempre recorta (maxHeight por defecto, o `fill`), así que es una región con scroll: sin
           tabIndex un teclado no puede recorrerla cuando las filas no tienen nada enfocable. */}
       <div
-        className={joinClasses(
-          tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins }),
-          autoHeight && "is-virtual-auto"
+        {...slot(
+          TABLE_SLOTS,
+          "scrollArea",
+          classNames,
+          joinClasses(
+            tableWrapClass({ cortaDerecha, cortaIzquierda, rightEdge: hasActions || hasRightPins }),
+            autoHeight && "is-virtual-auto"
+          )
         )}
         ref={ref}
         tabIndex={0}
@@ -744,7 +766,12 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       >
         <table
           ref={tableRef}
-          className={`kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}`}
+          {...slot(
+            TABLE_SLOTS,
+            "table",
+            classNames,
+            `kapi-table2${virtual ? (autoHeight ? " is-virtual-auto" : " is-virtual") : ""}${density === "card" ? " kapi-table2--card" : ""}${rowHover ? " kapi-table2--hover" : ""}`
+          )}
         >
           <thead>
             <tr>
@@ -854,6 +881,17 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
               </tr>
             )}
           </tbody>
+          {!loading && footerRows && footerRows.length > 0 && (
+            <TableFooter<T>
+              rows={footerRows}
+              columns={visibleColumns}
+              layout={stickyLayout}
+              widths={widths}
+              selectable={selectable}
+              expandable={expandable}
+              hasActions={hasActions}
+            />
+          )}
         </table>
         {menu && tableMenuItems.length > 0 && (
           <KapiContextMenu open x={menu.x} y={menu.y} items={tableMenuItems} onClose={() => setMenu(null)} />
@@ -881,6 +919,7 @@ export function KapiTable<T, K extends KapiTableKeyField<T> = KapiTableKeyField<
       {bulkActionsPlacement === "bottom" && bulkBar}
       {paging && info && (
         <KapiPaginationFooter
+          {...slot(TABLE_SLOTS, "pagination", classNames)}
           as="div"
           info={info}
           pageSize={paging.pageSize}

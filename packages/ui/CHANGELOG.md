@@ -1,5 +1,227 @@
 # Changelog — @kapiuara/ui
 
+## 0.16.0
+
+### Arreglado: tamaño de destino de los chips del calendario de eventos (WCAG 2.5.8)
+
+El chip de un evento que sigue de la semana anterior (`.kapi-evcal__ev--sigue`) y el «+N más» son
+botones, y medían **17px de alto**: por debajo de los 24×24 que pide WCAG 2.5.8. Pasaba el gate por
+1,2px de margen y cualquier cambio de layout lo empujaba del otro lado.
+
+- Los dos tienen ahora `min-height: 24px`, igual que cualquier chip clickeable del calendario.
+- El piso de 24px **no** deriva de `--kapi-ctl-h*` a propósito: es una constante del estándar, no un
+  tamaño del design system. Si derivara, `density="compact"` lo bajaría de 24 y rompería el criterio
+  justo donde el espacio ya es escaso. Queda registrado como `wcag-target` en `rawHeights.ts`.
+- Un chip de sólo lectura no se estira: no es un destino, y crecerlo sólo gastaría alto de la celda.
+
+### Agregado: densidad (`density`)
+
+No había forma de pedirle a la librería una versión más apretada o más holgada de sí misma: una app con
+formularios compactos peleaba la altura de cada control a mano.
+
+- `<KapiShell density="compact" | "default" | "comfortable">` y `<KapiRoot density=…>`. Escriben
+  `data-density` en la raíz (nada si es `default`) y `@kapiuara/tokens` reasigna `--kapi-ctl-h-sm/-/-lg`:
+  `compact` 28/32/40, `default` 32/40/48 (lo de siempre), `comfortable` 36/44/52. Sin estilos inline.
+- Con puntero grueso ningún tamaño baja de `--kapi-tap` en ninguna densidad (`touch.css`).
+- Nuevo tipo: `KapiDensity`. `KapiTable density="card"` no cambia: es la forma de las filas, y se combina.
+- `.kapi-btn--icon`, `.kapi-btn--iconbtn`, el botón de pie de tabla y los de navegación y día del calendario
+  dejaron de tener el alto en px y salen de `--kapi-ctl-h*`: en la densidad de base miden lo mismo que antes.
+- Gates: `controlHeights.test.ts` (todo `height`/`min-height` en px de más de 2.5px está derivado o declarado
+  crudo con motivo en `rawHeights.ts`), `densityFloor.test.ts` (el piso táctil) y `densityScale.test.mjs` en
+  tokens (cada densidad mueve los tres tamaños).
+- Medido en Chromium con el CSS real: en `pointer: fine`, input/select/botón de 32 / 40 / 44px; en
+  `pointer: coarse`, 44px en las tres. Demo: Estructura · Densidad.
+- Quedan 5 botones sueltos (strip y cabecera del panel, reabrir el drawer, cierre del panel flotante) con alto
+  fijo: viven en columnas de ancho fijo y derivarlos reacomoda el layout; están marcados `follow-up`.
+
+### Agregado: `pnpm migrate-mantine`, el codemod de Mantine y Bootstrap a Kapi
+
+Migrar un front a mano era el costo que decidía todo lo demás. `pnpm migrate-mantine <ruta> [--dry-run] [--diff]
+[--verbose]` traduce los call sites de mayor volumen y **reporta con archivo, línea y sugerencia lo que no puede
+traducir**, sin tocarlo. No agrega exports ni dependencias: es una herramienta de repo (`scripts/migrateMantine.mjs`,
+lógica pura y testeada, más `scripts/migrate-mantine.mjs`) que usa el `typescript` que el paquete ya tiene como devDependency.
+
+- Traduce `Text`/`Title`/`Anchor`/`Box` de Mantine (`fz`→`size`, `fw`→`weight`, `c="dimmed"`→`muted`, `ta`→`align`,
+  `lineClamp`→`truncate`, `order`→`level`, `p`/`px`/`py`→`pad`/`padX`/`padY`, `component`→`as`/`render`),
+  `Table.*`→`KapiSheet*`, y `Row`/`Col` de reactstrap→`KapiGrid columns={12} viewport`/`KapiCol span={{ … }}`.
+- **Sólo traduce lo exacto.** `size="sm"` de Mantine (14px) es `md` en Kapi; `lg` y `xl` no tienen token y se reportan. El
+  espaciado con nombre se resuelve a px con la tabla de `gapSource.test.ts` (un test las ata).
+- **Atómico:** un elemento se traduce entero o no se toca, y `Table`+`Table.*` / `Row`+`Col` se migran juntos o no se migran.
+- Sólo mira identificadores importados de `@mantine/core` o `reactstrap`; la salida se vuelve a parsear antes de escribirse.
+- Fuera de alcance, y reportado: márgenes, props de estilo, `classNames`, `Group`/`Stack`/`SimpleGrid`, `Button`, inputs, y
+  todo lo demás de Mantine. Ver «Migrar un front de Mantine o Bootstrap» en el README.
+
+### Agregado: familias de tono propias (`toneFamilies`)
+
+`KapiTone` es cerrado: una app podía cambiar cómo se ven los seis tonos, no sumar uno suyo (`ucuBlue`,
+`ember`…). Ahora lo declara como datos y lo usa donde un componente acepta `tone`.
+
+- `<KapiShell toneFamilies={…}>` / `<KapiRoot toneFamilies={…}>`. Cada familia es `{ color }` o `{ light, dark }`;
+  tinte, borde y tinta se derivan de `color` con la regla de `deriveTheme` o se fijan a mano. Se emiten como
+  `--kapi-family-<nombre>*`, concretos (hex) y medidos contra la tarjeta efectiva.
+- El esquema no definido se adapta hasta 4.5:1, no se copia; lo definido explícitamente nunca se toca.
+- Tipos: `declare module "@kapiuara/ui" { interface KapiCustomTones … }` hace válido `tone="ucuBlue"`; un nombre
+  no declarado se rechaza. `KapiTone`, `resolveTone` y `resolveBadgeLook` no cambian.
+- Valen en `KapiBadge`, `KapiButton`, `KapiAlert`, `KapiText` y `KapiTitle`; el resto sigue con `KapiTone`.
+  `KapiTextTone` y `KapiButtonTone` pasan a ser `KapiToneName` (un ensanche: lo que compilaba sigue compilando).
+- Un nombre sin registrar cae al color por defecto y avisa en desarrollo.
+- `checkToneFamilyContrast` mide las familias con `checkThemeContrast`.
+- Nuevos: `defineToneFamilies`, `checkToneFamilyContrast` y los tipos `KapiCustomTones`, `KapiFamilyTone`,
+  `KapiToneName`, `KapiToneColors`, `KapiToneSchemes`, `KapiToneFamily`, `KapiToneFamilies`,
+  `KapiToneFamilyContrastFailure`, `KapiToneFamilyContrastOptions`, `KapiToneFamilyProblem`,
+  `KapiToneFamilyProblemReason`.
+
+### Agregado: estilar por partes (`data-slot`, `classNames`, `KAPI_SLOTS`)
+
+Sólo se podía retocar la raíz de un componente; las partes internas eran clases sin contrato, y once
+fronts sobre la librería se habrían visto idénticos. Ahora cada parte declarada es un contrato con tres
+caras: `data-slot="<componente>-<parte>"` (estilable desde CSS puro), la prop `classNames={{ parte }}`
+(se suma a las clases propias, nunca estilos en línea) y su clase interna.
+
+- Cubiertos: `KapiCard`, `KapiModal`, `KapiTable`, `KapiSelect`, `KapiShell`, `KapiRail` y
+  `KapiPageHeader`. El resto todavía no declara partes; la lista exacta está en `PENDING_BLOCKS` de
+  `slotCoverage.test.ts`.
+- `KAPI_SLOTS` (el catálogo, exportado) fija componente → parte → clase. Quitar o renombrar una parte es un
+  breaking change; agregar una, un cambio menor. Lo sostiene `slotCoverage.test.ts`.
+- Sin `classNames` el DOM no cambia, salvo el atributo `data-slot` nuevo en cada parte.
+- Tipos nuevos: `KapiClassNames`, `KapiSlotComponent`, `KapiSlotName`, `KapiCardClassNames`,
+  `KapiModalClassNames`, `KapiTableClassNames`, `KapiSelectClassNames`, `KapiShellClassNames`,
+  `KapiRailClassNames`, `KapiPageHeaderClassNames`. Demo: «Personalizar por partes».
+
+> > > > > > > 850fb41
+
+### Agregado: grilla de columnas (`KapiGrid columns` + `KapiCol`)
+
+`KapiGrid` sólo tenía `cols`, `min` y `responsive`: ni span, ni offset, ni order, ni valores por
+breakpoint. Es lo que usa el `<Col xs md lg xl>` de Bootstrap, así que sin esto esas apps no podían migrar.
+
+- `<KapiGrid columns={12}>` activa el modo por columnas (gana sobre `cols`, `min` y `responsive`) y
+  `<KapiCol span offset order>` dibuja cada columna. Cada prop acepta un número o un objeto por
+  breakpoint, mobile-first: `span={{ xs: 6, md: 4, lg: 3, xl: 2 }}`. `order` también admite `"first"` y
+  `"last"`. Sin `span` la columna ocupa toda la fila.
+- **Los breakpoints miden el ancho de la propia grilla (container query), no el de la ventana**, a
+  diferencia de Bootstrap. Los umbrales por defecto son los de Bootstrap: 576 / 768 / 992 / 1200 / 1400.
+  Un `<Col md="6">` en un panel lateral angosto se apila antes que en Bootstrap.
+- `breakpoints={{ md: 600 }}` fija umbrales propios (px, números). Con esto la grilla se mide con
+  `ResizeObserver` y escribe `data-kapi-bp`; sin él no hay JS.
+- Todo pasa por custom properties (`--kapi-grid-tracks`, `--kapi-grid-gap`, `--kapi-col-span-md`…), nunca
+  por `grid-template-columns`, `grid-column` ni `gap` inline: un inline le gana a cualquier regla de la
+  app. Un breakpoint que no se pasó por props se puede fijar con CSS común
+  (`.mia { --kapi-col-span-md: 8 }`); uno pasado por props queda inline y sólo se pisa con `!important`.
+- `<KapiGrid columns={12} viewport>` es el modo opt-in que mide la **ventana** en vez del contenedor, como
+  el `<Col md="6">` de Bootstrap. Existe para migrar código escrito contra el viewport sin que el layout
+  cambie en silencio; el default sigue siendo el contenedor. Se declara en la grilla (nunca en la
+  columna, así no se mezclan los dos modos). Con los umbrales por defecto lo resuelve un `@media`, sin JS;
+  con `breakpoints` propios mide `window.innerWidth` por `onViewportChange` (un listener compartido).
+  Sin `columns` no hace nada y avisa en desarrollo. Sin tipos ni exports nuevos.
+- `cols`, `min` y `responsive` no cambian.
+- Tipos nuevos: `KapiBreakpoint`, `KapiBreakpoints`, `KapiColOrder`, `KapiColProps`, `KapiResponsive`.
+
+### Agregado: `KapiSheet` y, en `KapiTable`, `footer` y `colSpan` por columna
+
+Dos huecos del mismo problema: una tabla de totales y celdas combinadas no se podía dibujar. Un informe
+patrimonial —con su renglón de total fijo abajo y rótulos que ocupan varias columnas— no entraba en
+`KapiTable`, que no tenía pie ni `colSpan`, ni tampoco había una tabla de marcado propio para lo que no
+tiene modelo de columnas.
+
+- **`KapiTable` `footer`**: una o varias filas de totales dentro de un `<tfoot>` que queda fijo abajo del
+  área con scroll. Cada celda es `{ content, colSpan?, column?, align?, header? }`; sin `column` siguen una
+  a otra de izquierda a derecha, y con `column` quedan bajo esa columna aunque se oculten otras. Con
+  `header` la celda es un `<th scope="row">`. Acepta una función que recibe lo que se ve (`rows` ya
+  filtradas y ordenadas) para calcular el total de esa vista. No se dibuja mientras carga.
+- **`KapiTable` `colSpan` de columna**: `colSpan: (row) => n` hace que la celda de esa columna ocupe `n`
+  en esa fila (un renglón de sección que recorre todo el ancho). Las columnas tapadas no dibujan celda. Una
+  columna fijada (`sticky`) no se expande ni queda tapada: su `left`/`right` se calcula con una celda por
+  columna.
+- **`KapiSheet`** (y `KapiSheetHead`, `KapiSheetBody`, `KapiSheetFoot`, `KapiSheetRow`, `KapiSheetCell`,
+  `KapiSheetHeaderCell`): una tabla semántica de marcado propio. `<table>`, `<thead>`, `<tr>`, `<th>` y
+  `<td>` reales, con `colSpan` y `rowSpan` nativos, encabezado y pie fijos con `maxHeight`, y el aspecto de
+  `KapiTable` (cebra, `rowHover`, `density="card"`) porque dibuja **las mismas clases**: no hay una segunda
+  hoja de estilos. No ordena, no selecciona, no filtra ni pagina; para eso está `KapiTable`.
+  Son siete exports con nombre, no `KapiSheet.Row`: así cada pieza se importa por separado y el bundler
+  descarta las que no se usan.
+  - **Accesibilidad.** `caption` nombra la tabla y se recorta con `.kapi-sr-only` (no se oculta). Un
+    `KapiSheetHeaderCell` toma su `scope` de dónde está (`col` en el encabezado, `row` en el cuerpo y el
+    pie). `layout` marca una tabla de maquetación con `role="presentation"`.
+  - **Límites.** El encabezado fijo necesita `maxHeight`: con la página scrolleando, la tabla no se fija a
+    la ventana (el contenedor con scroll es el de la tabla, como en `KapiTable`).
+- `columnAlign` pasó de `tableCells.tsx` a `tableLogic.ts` (sigue exportado desde `tableCells`) para que
+  `KapiSheet` no arrastre los íconos y el esqueleto de `KapiTable`.
+
+### Agregado: `KapiText`, `KapiTitle`, `KapiAnchor`, `KapiBox` y `KapiCenter`
+
+La librería no tenía un componente de texto: sólo siete clases sueltas (`.kapi-muted`, `.kapi-strong`,
+`.kapi-code`, `.kapi-kbd`, `.kapi-link`, `.kapi-title`, `.kapi-sr-only`). Cada app que migra escribe
+texto, títulos, links y cajas en todas partes, y hasta ahora tenía que armarlos a mano con clases.
+
+**Props con nombre, no atajos de CSS, y es a propósito.** No hay `fz`, `c`, `mt`, `p`, `w` ni `bg`:
+`KapiText` pide `size` (la escala `--kapi-fs-*`), `tone` (un `KapiTone`), `muted`, `weight`, `align` y
+`truncate`. Reproducir los style props de otra librería duplicaría CSS en el API de cada componente y
+dejaría a las apps atadas a un dialecto en vez de a React. El costo es que un `<Text fz="sm" c="dimmed">`
+se traduce a mano a `<KapiText size="sm" muted>`.
+
+- **`KapiText`**: `<p>` por defecto, `as` entre elementos de texto, `render` para otro elemento. Sin
+  `size`, `tone` ni `weight` hereda del contexto. `as="code"` y `as="kbd"` suman `.kapi-code` y
+  `.kapi-kbd`. `truncate` corta en una línea (`true`) o en N (`truncate={3}`).
+- **`KapiTitle`**: el nivel (`level`, `h1` a `h6`) y el tamaño visual (`size`) son props separadas.
+  Elegir `h4` para que un título se vea chico rompe la estructura que leen los lectores de pantalla;
+  con `size` un `h2` puede verse chico sin romper nada.
+- **`KapiAnchor`**: sobre la primitiva `.kapi-link`, con `render` desde el primer día (`render={<Link
+to="/altas" />}`: las clases se unen y los handlers corren los dos, como en `KapiButton`), `newTab`
+  con el aviso compartido de la clave `link` del locale y `underline`.
+- **`KapiBox`**: un elemento con `as`, `render`, `ref` y passthrough, y relleno con `pad`, `padX` y `padY`
+  (número = px, string con unidad: `"var(--kapi-space-8)"`; el gate `gapSource.test.ts` caza el
+  `pad="16"` sin unidad, que el navegador descartaría en silencio). No hay márgenes: el espacio entre
+  hermanos lo pone el `gap` del contenedor. No es un contenedor de layout: para apilar o alinear están `KapiStack`, `KapiCluster`
+  y `KapiGrid`.
+- **`KapiCenter`**: es `KapiCluster` con `justify="center"`, `align="center"` y sin salto de línea. No
+  hay un motor de layout nuevo, sólo el nombre de un caso que se pide mucho.
+
+Los tipos nuevos: `KapiTextProps`, `KapiTextElement`, `KapiTextSize`, `KapiTextTone`,
+`KapiTextWeight`, `KapiTextAlign`, `KapiTitleProps`, `KapiTitleLevel`, `KapiAnchorProps`,
+`KapiAnchorUnderline`, `KapiBoxProps`, `KapiBoxElement` y `KapiCenterProps`.
+
+### Agregado: `render` por ítem en los componentes que navegan (SPA sin recargar)
+
+`render` ya existía en `KapiButton`, `KapiIconButton` y `KapiAnchor`, pero los componentes de
+navegación sólo sabían de `href`, y un `href` es un `<a>` nativo: **navega con carga completa de página**,
+que en una SPA tira el estado de la app y vuelve a bajar todo. Ahora cada ítem de estos componentes acepta
+`render` con el `<Link>` del router, con el mismo motor (`renderSlot`) y las mismas reglas de fusión que
+`KapiButton`: las clases se unen, los estilos se funden y los handlers corren los dos (primero el tuyo).
+La librería **no** le pone `href`: el destino es el `to` de tu router.
+
+```tsx
+<KapiRail items={[{ id: "altas", label: "Altas", icon: <Plus />, render: <Link to="/altas" /> }]} />
+<KapiTabs value={ruta} items={[{ id: "/altas", label: "Altas", render: <Link to="/altas" /> }]} />
+<KapiPanelItem render={<Link to="/listado" />}>Listado</KapiPanelItem>
+```
+
+- **`KapiRail`** (`KapiRailItem.render`), **`KapiContextPanel`** (`KapiContextPanelItem.render`, también
+  en los ítems «reciente» y con el panel plegado en `mini`), **`KapiPanelGroup`**
+  (`KapiPanelGroupItem.render`), **`KapiPanelItem`** (prop `render`, como `KapiButton`), **`KapiTabs`**
+  (`KapiTabItem.render`) y **`KapiBreadcrumb`** (`KapiBreadcrumbItem.render`).
+- **`KapiBreadcrumb` gana `href`**: una miga ES un enlace y hasta ahora sólo aceptaba `onClick`, así que
+  no se podía dibujar como `<a>`. Con `href` o `render` la miga es un enlace; la última (la página actual)
+  sigue sin serlo. El `onClick` del ítem ahora recibe el evento.
+- **`KapiMenuItem.render`** (menús de acciones, `KapiMenuButton`, `KapiContextMenu`): el ítem conserva
+  `role="menuitem"` y el teclado del menú.
+- **Es por ítem y no una función a nivel del componente** porque así la traducción desde `component={Link}
+to="/x"` es uno a uno (`render={<Link to="/x" />}`), que es lo que necesita el codemod, y porque cada
+  ítem conserva sus `fijas` (rol, `aria-current`, `aria-selected`) sin que el consumidor las reparta.
+- **El contrato `activeId` + `onSelect(id)` / `value` + `onChange(id)` no cambia.** La app sigue siendo
+  dueña del id activo (normalmente desde el router). Un ítem con `render` es un enlace y, como uno con
+  `href`, **no llama a `onSelect`** al hacer clic: navega solo, así un `onSelect` que ya navegue para los
+  ítems-botón del mismo rail no duplica el viaje. En `KapiTabs` con `value` el clic tampoco llama a
+  `onChange`; las flechas sí (no hay clic que navegue). Un ítem apagado con `render` va por `aria-disabled`
+  y el clic se frena.
+
+**No es breaking, y `href` no cambió.** `href` sigue siendo un enlace nativo con carga completa, que es lo
+correcto para un destino en otro sistema y de lo que dependen las apps que lo usan a propósito. El camino
+sin recarga es `render`. Un solo cambio de comportamiento, y es interno: en la barra inferior del celular,
+los ítems con `href` que quedan guardados en «Más» eran un `window.location.assign` imperativo (ignoraba
+Ctrl/Cmd+clic y el clic del medio) y ahora son un `<a>` real; navegan igual (carga completa) y siguen sin
+llamar a `onSelect`.
+
 ## 0.15.3
 
 ### Agregado: `clamp` en una columna de `KapiTable`

@@ -13,7 +13,7 @@ export type { KapiPhotoViewLabels, KapiPhotoViewProps } from "./KapiPhotoView";
 export { KapiShapeSheet, DEFAULT_SHAPE_SHEET_LABELS } from "./KapiShapeSheet";
 export type { KapiShapeSheetProps, KapiShapeSheetLabels } from "./KapiShapeSheet";
 export { KapiModal, DEFAULT_MODAL_LABELS } from "./KapiModal";
-export type { KapiModalLabels, KapiModalProps, KapiModalSize } from "./KapiModal";
+export type { KapiModalClassNames, KapiModalLabels, KapiModalProps, KapiModalSize } from "./KapiModal";
 export { KapiSplitModal, DEFAULT_SPLIT_MODAL_LABELS } from "./KapiSplitModal";
 export type { KapiSplitModalAside, KapiSplitModalProps, KapiSplitModalLabels } from "./KapiSplitModal";
 export { KapiConfirm, DEFAULT_CONFIRM_LABELS } from "./KapiConfirm";

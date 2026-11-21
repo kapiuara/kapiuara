@@ -29,10 +29,15 @@ import type {
   KapiTableActionHandler,
   KapiTableColumn,
   KapiTableContext,
+  KapiTableClassNames,
   KapiTableKeyField
 } from "./tableTypes";
+import { slot } from "../slotsLogic";
+import { TABLE_SLOTS } from "./tableSlots";
 
 type KapiTableToolbarProps<T, K extends KapiTableKeyField<T>> = {
+  /** `classNames` de la tabla: acá cuenta `toolbar`. */
+  classNames?: KapiTableClassNames | undefined;
   text: KapiTableLabels;
   filterable: boolean;
   filter: KapiTableFilterState;
@@ -94,7 +99,8 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
   visibility,
   onShownColumnsChange,
   pinned,
-  onPinnedChange
+  onPinnedChange,
+  classNames
 }: KapiTableToolbarProps<T, K>) {
   /* ---- panel "Columnas": buscador común a las listas, foco al abrir y al cerrar ---- */
   const [toggleOpen, setToggleOpen] = useState(false);
@@ -160,7 +166,7 @@ export function KapiTableToolbar<T, K extends KapiTableKeyField<T>>({
     return null;
 
   return (
-    <div className="kapi-tabletools">
+    <div {...slot(TABLE_SLOTS, "toolbar", classNames)}>
       {filterable && (
         <KapiTableFilter
           value={filter}

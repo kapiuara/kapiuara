@@ -8,6 +8,8 @@ import { useLabels } from "../locale/KapiLocaleProvider";
 import { DEFAULT_LINK_LABELS, type KapiLinkLabels } from "../locale/linkLabels";
 import { KapiNavBadge } from "./KapiNavBadge";
 import { MiniNavItem } from "./MiniNavItem";
+import { renderNavLink } from "./navLink";
+import type { KapiRender } from "../renderSlot";
 import { useKapiPanelMini } from "./panelMini";
 import { NAV_BADGE_PANEL_MAX, type KapiNavBadgeValue } from "./navBadgeLogic";
 import type { KapiTone } from "../tone";
@@ -31,11 +33,22 @@ export type KapiPanelGroupItem<Id extends string = string> = {
   icon?: ReactNode;
   /** No se puede elegir (botón deshabilitado o enlace `aria-disabled`). */
   disabled?: boolean | undefined;
-  /** Si se pasa, se dibuja un enlace real `<a>` en vez de un botón. */
+  /**
+   * Si se pasa, se dibuja un enlace real `<a>` en vez de un botón. Es un enlace NATIVO: navega con carga
+   * completa de página. Para navegar dentro de una SPA sin recargar, usa `render`.
+   */
   href?: string | undefined;
-  /** Destino en otro sistema: agrega el ícono ↗ (sólo con `href`). */
+  /**
+   * El elemento que dibuja el subítem: el `<Link>` de tu router. Navega sin recargar la página. Las clases
+   * se unen, los estilos se funden y los handlers corren los dos (primero el tuyo); la librería no le pone
+   * `href` y `href` se ignora. `onSelect(id)` NO se llama: un enlace navega solo (igual que con `href`), así que no hay doble navegación si tu `onSelect` ya navega para los ítems que son botones.
+   *
+   *   { id: "abiertos", label: "Abiertos", render: <Link to="/abiertos" /> }
+   */
+  render?: KapiRender | undefined;
+  /** Destino en otro sistema: agrega el ícono ↗ (sólo con `href` o `render`). */
   external?: boolean | undefined;
-  /** Abrir el enlace en una pestaña nueva (sólo con `href`). */
+  /** Abrir el enlace en una pestaña nueva (sólo con `href` o `render`). */
   newTab?: boolean | undefined;
 };
 
@@ -60,7 +73,7 @@ export type KapiPanelGroupProps<Id extends string = string> = KapiRootProps<HTML
   items: readonly KapiPanelGroupItem<Id>[];
   /** Id del subítem activo (`aria-current="page"`); lo decide la app, normalmente desde el router. */
   activeId?: Id | undefined;
-  /** Se llama con el `id` del subítem clickeado (no aplica a los enlaces con `href`). */
+  /** Se llama con el `id` del subítem clickeado (no aplica a los enlaces: ni con `href` ni con `render`). */
   onSelect?: ((id: Id) => void) | undefined;
   /** Controlado. */
   open?: boolean | undefined;
@@ -95,28 +108,29 @@ const SubItem = <Id extends string>({ item, active, onSelect, newTabLabel }: Sub
     </span>
   );
 
-  if (item.href !== undefined) {
-    return (
-      <a
-        className={`${cls} kapi-ctxitem--link`}
-        href={item.disabled ? undefined : item.href}
-        rel="noopener noreferrer"
-        target={item.newTab ? "_blank" : undefined}
-        aria-current={active ? "page" : undefined}
-        aria-disabled={item.disabled || undefined}
-      >
-        {main}
-        <KapiNavBadge
-          value={item.badge}
-          tone={item.badgeTone}
-          label={item.badgeLabel}
-          max={NAV_BADGE_PANEL_MAX}
-        />
-        <Count value={item.count} />
-        {item.external && <ExternalLink className="kapi-ctxitem__ext" size={14} aria-hidden="true" />}
-        {item.newTab && <span className="kapi-ctxitem__sr">{newTabLabel}</span>}
-      </a>
-    );
+  if (item.href !== undefined || item.render !== undefined) {
+    return renderNavLink({
+      render: item.render,
+      href: item.href,
+      newTab: item.newTab,
+      disabled: item.disabled,
+      active,
+      className: `${cls} kapi-ctxitem--link`,
+      children: (
+        <>
+          {main}
+          <KapiNavBadge
+            value={item.badge}
+            tone={item.badgeTone}
+            label={item.badgeLabel}
+            max={NAV_BADGE_PANEL_MAX}
+          />
+          <Count value={item.count} />
+          {item.external && <ExternalLink className="kapi-ctxitem__ext" size={14} aria-hidden="true" />}
+          {item.newTab && <span className="kapi-ctxitem__sr">{newTabLabel}</span>}
+        </>
+      )
+    });
   }
 
   return (

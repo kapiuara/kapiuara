@@ -1,12 +1,20 @@
 import type { HTMLAttributes, ReactNode, Ref } from "react";
 import { cardClasses, hasCardHeader } from "./cardLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { CARD_SLOTS } from "./cardSlots";
 import "./KapiCard.css";
+
+/** Partes de `KapiCard` que acepta `classNames` (`root`, `header`, `title`, `actions`, `body`, `footer`). */
+export type KapiCardClassNames = KapiClassNames<"card">;
 
 type DivProps = Omit<HTMLAttributes<HTMLDivElement>, "title">;
 
 type KapiCardSectionProps = DivProps & {
   /** Ref al `<div>` de la sección. */
   ref?: Ref<HTMLDivElement> | undefined;
+  /** Clases por parte (acá cuenta `body` o `footer`, según la sección). Se suman a las propias. */
+  classNames?: KapiCardClassNames | undefined;
 };
 
 export type KapiCardHeaderProps = DivProps & {
@@ -16,27 +24,36 @@ export type KapiCardHeaderProps = DivProps & {
   title?: ReactNode;
   /** Acciones a la derecha (botones, badge, link…). */
   actions?: ReactNode;
+  /** Clases por parte (acá cuentan `header`, `title` y `actions`). Se suman a las propias. */
+  classNames?: KapiCardClassNames | undefined;
 };
 
 /** Cabecera de card: título a la izquierda, acciones a la derecha. */
-export function KapiCardHeader({ title, actions, className, children, ...rest }: KapiCardHeaderProps) {
+export function KapiCardHeader({
+  title,
+  actions,
+  className,
+  classNames,
+  children,
+  ...rest
+}: KapiCardHeaderProps) {
   return (
-    <div className={["kapi-panelcard__head", className].filter(Boolean).join(" ")} {...rest}>
-      {title != null && <span>{title}</span>}
+    <div {...rest} {...slot(CARD_SLOTS, "header", classNames, className)}>
+      {title != null && <span {...slot(CARD_SLOTS, "title", classNames)}>{title}</span>}
       {children}
-      {actions != null && <span className="kapi-panelcard__actions">{actions}</span>}
+      {actions != null && <span {...slot(CARD_SLOTS, "actions", classNames)}>{actions}</span>}
     </div>
   );
 }
 
 /** Cuerpo de card (ocupa el alto restante). */
-export function KapiCardBody({ className, ...rest }: KapiCardSectionProps) {
-  return <div className={["kapi-card__body", className].filter(Boolean).join(" ")} {...rest} />;
+export function KapiCardBody({ className, classNames, ...rest }: KapiCardSectionProps) {
+  return <div {...rest} {...slot(CARD_SLOTS, "body", classNames, className)} />;
 }
 
 /** Pie de card, con separador superior y acciones alineadas a la derecha. */
-export function KapiCardFooter({ className, ...rest }: KapiCardSectionProps) {
-  return <div className={["kapi-card__foot", className].filter(Boolean).join(" ")} {...rest} />;
+export function KapiCardFooter({ className, classNames, ...rest }: KapiCardSectionProps) {
+  return <div {...rest} {...slot(CARD_SLOTS, "footer", classNames, className)} />;
 }
 
 export type KapiCardProps = DivProps & {
@@ -62,6 +79,11 @@ export type KapiCardProps = DivProps & {
    * Default `false`: una card de panel estática no se mueve. Sin movimiento, el lift se apaga.
    */
   interactive?: boolean | undefined;
+  /**
+   * Clases por parte (`root`, `header`, `title`, `actions`, `body`, `footer`): `classNames={{ header: "mi-header" }}`.
+   * Se suman a las propias, sin reemplazarlas. Cada parte además lleva `data-slot="card-<parte>"`.
+   */
+  classNames?: KapiCardClassNames | undefined;
 };
 
 /**
@@ -76,15 +98,21 @@ export function KapiCard({
   responsive = false,
   interactive = false,
   className,
+  classNames,
   children,
   ...rest
 }: KapiCardProps) {
   const shortcut = hasCardHeader(title, actions) || footer != null;
   return (
-    <div className={cardClasses({ flush, responsive, interactive, className })} {...rest}>
-      {hasCardHeader(title, actions) && <KapiCardHeader title={title} actions={actions} />}
-      {shortcut ? <KapiCardBody>{children}</KapiCardBody> : children}
-      {footer != null && <KapiCardFooter>{footer}</KapiCardFooter>}
+    <div
+      {...rest}
+      {...slot(CARD_SLOTS, "root", classNames, cardClasses({ flush, responsive, interactive, className }))}
+    >
+      {hasCardHeader(title, actions) && (
+        <KapiCardHeader title={title} actions={actions} classNames={classNames} />
+      )}
+      {shortcut ? <KapiCardBody classNames={classNames}>{children}</KapiCardBody> : children}
+      {footer != null && <KapiCardFooter classNames={classNames}>{footer}</KapiCardFooter>}
     </div>
   );
 }

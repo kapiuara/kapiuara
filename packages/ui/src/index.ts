@@ -13,6 +13,9 @@ export * from "./components/locale";
 export * from "./hooks";
 export { withLabels } from "./components/labelsLogic";
 export type { KapiLabelsOverride } from "./components/labelsLogic";
-export type { KapiTone } from "./components/tone";
+export type { KapiCustomTones, KapiFamilyTone, KapiTone, KapiToneName } from "./components/tone";
 export type { KapiRender } from "./components/renderSlot";
+// Override por partes: el catálogo de partes (contrato, ver `slotCatalog.ts`) y sus tipos.
+export { KAPI_SLOTS } from "./components/slotCatalog";
+export type { KapiClassNames, KapiSlotComponent, KapiSlotName } from "./components/slotCatalog";
 export type { KapiCloseReason } from "./components/closeReason";

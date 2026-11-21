@@ -1,0 +1,121 @@
+/*
+ * Tres pieles sobre EL MISMO componente. Ninguna toca la librería: cada una usa sólo el contrato de
+ * partes (`data-slot` / `classNames`). Los selectores llevan `.kapi` + la clase de la piel (0,3,0 con el
+ * atributo): le ganan a las reglas de la librería sin depender del orden de las hojas.
+ */
+
+/* ---------- 1. Sólo CSS: selectores [data-slot], sin una sola prop ---------- */
+.kapi .skin-css {
+  --skin-accent: oklch(0.52 0.17 255);
+}
+/* Un acento elegido para el modo claro NO sirve en oscuro: este azul se usa como TEXTO (cabecera de
+   la tarjeta y `th` de la tabla), y sobre la tarjeta oscura da 3,02:1 contra los 4,5 que pide WCAG.
+   Una piel propia tiene que declarar su acento POR ESQUEMA, igual que `brandTheme` de la librería.
+   L 0.52 -> 0.72 sube el contraste a 6,6:1 y mantiene el tono. */
+.kapi[data-theme="dark"] .skin-css {
+  --skin-accent: oklch(0.72 0.17 255);
+}
+.kapi .skin-css [data-slot="card"] {
+  border: 0;
+  border-inline-start: 6px solid var(--skin-accent);
+  border-radius: var(--kapi-radius-xs);
+  box-shadow: none;
+}
+.kapi .skin-css [data-slot="card-header"] {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: var(--kapi-fs-xs);
+  color: var(--skin-accent);
+  border-bottom: 2px solid var(--skin-accent);
+  padding-bottom: var(--kapi-space-4);
+}
+.kapi .skin-css [data-slot="table-toolbar"] {
+  background: color-mix(in srgb, var(--skin-accent) 8%, transparent);
+  border-radius: var(--kapi-radius-xs);
+}
+.kapi .skin-css [data-slot="table-table"] th {
+  text-transform: uppercase;
+  font-size: var(--kapi-fs-2xs);
+  letter-spacing: 0.06em;
+  color: var(--skin-accent);
+}
+.kapi .skin-css [data-slot="card-footer"] {
+  justify-content: flex-start;
+}
+
+/* ---------- 2. classNames: clases propias (como CSS modules o Tailwind) ---------- */
+.kapi .skin-cn {
+  /* L bajada de 0.62 a 0.55: con 0.62 el blanco del pill daba 3,97:1 y el gate de contraste lo
+     cacha. Un demo que enseña a personalizar no puede traer un ejemplo inaccesible. */
+  --skin-accent: oklch(0.55 0.19 25);
+  /* El texto que va ENCIMA del acento es parte de la piel, no del tema. El pill tenía
+     `color: var(--kapi-card)`, que en claro es blanco (5,3:1, bien) y en oscuro casi negro sobre el
+     mismo rojo (3,2:1, mal): el texto cambiaba con el tema y el fondo no. Un color propio vale en
+     los dos esquemas porque el fondo que tiene debajo también es propio. */
+  --skin-on-accent: #fff;
+}
+.kapi .skin-cn .skin-cn__card {
+  border-radius: var(--kapi-radius-xl);
+  background: color-mix(in srgb, var(--skin-accent) 6%, var(--kapi-card));
+  box-shadow: var(--kapi-shadow-lg);
+}
+.kapi .skin-cn .skin-cn__header {
+  justify-content: center;
+  font-size: var(--kapi-fs-xl);
+  font-style: italic;
+  border-bottom: 0;
+}
+.kapi .skin-cn .skin-cn__actions {
+  position: absolute;
+  inset-block-start: var(--kapi-space-6);
+  inset-inline-end: var(--kapi-space-8);
+}
+.kapi .skin-cn .skin-cn__toolbar {
+  justify-content: center;
+}
+.kapi .skin-cn .skin-cn__table {
+  font-size: var(--kapi-fs-md);
+}
+.kapi .skin-cn .skin-cn__footer {
+  justify-content: center;
+  border-top: 1px dashed var(--skin-accent);
+}
+.kapi .skin-cn .skin-cn__tag {
+  background: var(--skin-accent);
+  color: var(--skin-on-accent);
+  border-radius: var(--kapi-radius-pill);
+}
+.kapi .skin-cn .skin-cn__tag .skin-cn__tag-label {
+  color: inherit;
+}
+
+/* ---------- 3. Denso y oscuro: mezcla de ambas ---------- */
+.kapi .skin-dense {
+  --skin-accent: oklch(0.82 0.17 150);
+}
+.kapi .skin-dense .skin-dense__card,
+.kapi .skin-dense [data-slot="table-toolbar"] {
+  background: oklch(0.21 0.02 260);
+  color: oklch(0.92 0.02 260);
+}
+.kapi .skin-dense .skin-dense__card {
+  border: 1px solid oklch(0.35 0.03 260);
+  border-radius: 0;
+  font-family: var(--kapi-font-mono);
+  font-size: var(--kapi-fs-xs);
+  padding: var(--kapi-space-4);
+}
+.kapi .skin-dense [data-slot="card-header"] {
+  color: var(--skin-accent);
+  border-bottom: 1px solid oklch(0.35 0.03 260);
+}
+.kapi .skin-dense [data-slot="table-table"] {
+  color: inherit;
+  font-size: var(--kapi-fs-xs);
+}
+.kapi .skin-dense [data-slot="table-table"] th {
+  color: var(--skin-accent);
+}
+.kapi .skin-dense [data-slot="card-footer"] {
+  border-top: 1px solid oklch(0.35 0.03 260);
+}

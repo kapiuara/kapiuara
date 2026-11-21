@@ -105,3 +105,10 @@ export {
   /** @deprecated Interno; usa `KapiTruncate` en su lugar. Se quita en 1.0. */
   isTruncated
 } from "./truncateLogic";
+export { KapiText } from "./KapiText";
+export type { KapiTextElement, KapiTextProps } from "./KapiText";
+export { KapiTitle } from "./KapiTitle";
+export type { KapiTitleProps } from "./KapiTitle";
+export { KapiAnchor } from "./KapiAnchor";
+export type { KapiAnchorProps, KapiAnchorUnderline } from "./KapiAnchor";
+export type { KapiTextAlign, KapiTextSize, KapiTextTone, KapiTextWeight, KapiTitleLevel } from "./textLogic";

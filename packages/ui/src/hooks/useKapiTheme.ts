@@ -11,11 +11,14 @@ import { useHydrated } from "./useHydrated";
 import { useMediaQuery } from "./useMediaQuery";
 import { defaultStorage, readWithLegacy, storageKey } from "./storageLogic";
 import { parseColor } from "./colorLogic";
-import { deriveTheme, type KapiThemeColors, type KapiThemeRadii } from "./themeDeriveLogic";
+import { baseSurfaces, deriveTheme, type KapiThemeColors, type KapiThemeRadii } from "./themeDeriveLogic";
+import { resolveToneFamilies, type KapiToneFamilies } from "./toneFamilyLogic";
 import {
   mergeThemeColors,
   NO_THEME_COLORS,
   parseStoredThemeColors,
+  resolveBrandTheme,
+  type KapiBrandTheme,
   sanitizeThemeColors,
   serializeThemeColors
 } from "./themeColorsLogic";
@@ -165,10 +168,30 @@ export const isFontKey = (v: string): v is KapiFontKey => Object.hasOwn(FONTS, v
 export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "reduced";
 
 /**
+ * Tokens de las familias de tono de la app para el esquema que se ve. La tarjeta y el fondo son los
+ * EFECTIVOS (los que dejó la marca o el tema propio, si los cambiaron): el tinte se mezcla con ellos.
+ */
+const toneFamilyTokens = (
+  families: KapiToneFamilies | undefined,
+  scheme: KapiTheme,
+  derived: Partial<Record<`--kapi-${string}`, string>>
+): Record<string, string> => {
+  if (!families) return {};
+  const base = baseSurfaces(scheme);
+  const card = parseColor(derived["--kapi-card"] ?? base.card) ?? { r: 255, g: 255, b: 255, a: 1 };
+  const bg = parseColor(derived["--kapi-bg"] ?? base.bg) ?? card;
+  return resolveToneFamilies(families, scheme, card, bg).tokens;
+};
+
+/**
  * Style de la raíz .kapi derivado del estado. Los colores se apilan de menor a mayor prioridad:
- * `brand` (la identidad del producto), el acento y `customTheme` (lo que fijó la persona); todo
+ * `brand` (la identidad del producto: plana vale para los dos esquemas, `{ light, dark }` aplica la mitad
+ * del esquema que se ve), el acento y `customTheme` (lo que fijó la persona); todo
  * pasa por `deriveTheme` sobre la base `theme` (claro si falta). Sin colores sólo sale `--kapi-font`.
  * Fuente: default < `brand.font` < la fuente que eligió la persona (`fontChosen`) < `customTheme.font`.
+ *
+ * `toneFamilies` (las familias de tono de la app) se resuelven para el esquema que se ve y se emiten
+ * como `--kapi-family-<nombre>*`, con el tinte medido contra la tarjeta y el fondo EFECTIVOS.
  *
  * Un `primary` que `parseColor` no entiende (`red`, `hsl()`: sólo lee hex y `rgb()`), venga del acento, de
  * la marca o del tema propio, se emite tal cual como `--kapi-primary` y se omite sólo el
@@ -177,10 +200,13 @@ export const isMotion = (v: string): v is KapiMotion => v === "auto" || v === "r
 export const themeRootStyle = (
   state: Pick<KapiThemeState, "font" | "accent"> &
     Partial<Pick<KapiThemeState, "theme" | "customTheme" | "radii" | "fontChosen">>,
-  brand?: KapiThemeColors
+  brand?: KapiBrandTheme,
+  toneFamilies?: KapiToneFamilies
 ): CSSProperties => {
+  // A per-scheme brand contributes only the half of the scheme that shows; a flat one, both.
+  const schemeBrand = resolveBrandTheme(brand, state.theme ?? "light");
   // A chosen font beats the brand's; `customTheme.font` is applied on top by the merge below.
-  const brandColors = state.fontChosen && brand ? { ...brand, font: undefined } : brand;
+  const brandColors = state.fontChosen && schemeBrand ? { ...schemeBrand, font: undefined } : schemeBrand;
   const colors = mergeThemeColors(
     brandColors,
     state.accent ? { primary: state.accent } : null,
@@ -188,10 +214,13 @@ export const themeRootStyle = (
   );
   const rawPrimary = colors.primary && !parseColor(colors.primary) ? colors.primary : undefined;
   if (rawPrimary) delete colors.primary;
+  const scheme = state.theme ?? "light";
+  const derived = deriveTheme({ base: scheme, colors, radii: mergeThemeRadii(state.radii) });
   return {
     "--kapi-font": FONTS[state.font] ?? FONTS.roboto,
-    ...deriveTheme({ base: state.theme ?? "light", colors, radii: mergeThemeRadii(state.radii) }),
-    ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {})
+    ...derived,
+    ...(rawPrimary ? { "--kapi-primary": rawPrimary } : {}),
+    ...toneFamilyTokens(toneFamilies, scheme, derived)
   } as CSSProperties;
 };
 

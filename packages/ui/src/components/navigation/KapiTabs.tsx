@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { Fragment, useMemo } from "react";
 import type { CSSProperties } from "react";
 import "./navigation.css";
 import {
@@ -21,6 +21,7 @@ import { useControllableState } from "../../hooks/useControllableState";
 import { useDuplicateValueWarning, useMutedControlWarning } from "../inputs/misuseWarnings";
 import { logicalKeyOf } from "../../hooks/directionLogic";
 import { useKapiFormatLocale } from "../locale/KapiLocaleProvider";
+import { renderSlot, type KapiRender } from "../renderSlot";
 
 /** Pestaña de `KapiTabs`. `Id` acota los ids (p. ej. una unión de literales). */
 export type KapiTabItem<Id extends string = string> = {
@@ -36,6 +37,17 @@ export type KapiTabItem<Id extends string = string> = {
   count?: number | undefined;
   /** Pestaña no elegible: se ve atenuada y el teclado la saltea. */
   disabled?: boolean | undefined;
+  /**
+   * El elemento que dibuja la pestaña: el `<Link>` de tu router, para pestañas que son rutas y navegan
+   * sin recargar la página. Conserva `role="tab"`, `aria-selected`, el id y el roving tabindex (no se
+   * negocian); las clases se unen, los estilos se funden y los handlers corren los dos (primero el tuyo).
+   * Con `value` (controlado) el clic NO llama a `onChange`: el enlace navega solo y la ruta decide la
+   * pestaña activa. Las flechas sí lo llaman (no hay clic que navegue): ahí navega tú. Apagada, va por
+   * `aria-disabled` y el clic se frena.
+   *
+   *   { id: "altas", label: "Altas", render: <Link to="/altas" /> }
+   */
+  render?: KapiRender | undefined;
 };
 
 /** Escala de las pestañas: `sm` para barras compactas, `md` la de siempre (mismo vocabulario que `KapiSegmentedSize`). */
@@ -101,7 +113,7 @@ export function KapiTabs<Id extends string = string>({
   const tabs = items ?? legacyTabs ?? NO_TABS;
   const autoBase = useId();
   const base = idBase ?? autoBase;
-  const refs = useRef<Record<string, HTMLButtonElement | null>>({});
+  const refs = useRef<Record<string, HTMLElement | null>>({});
   const [value, setValue] = useControllableState<Id | undefined>(
     valueProp,
     () => defaultValue ?? tabs[0]?.id,
@@ -182,22 +194,8 @@ export function KapiTabs<Id extends string = string>({
       <span ref={indicatorRef} className="kapi-tabs__indicator" aria-hidden="true" />
       {tabs.map((t) => {
         const on = t.id === value;
-        return (
-          <button
-            key={t.id}
-            ref={(el) => {
-              refs.current[t.id] = el;
-            }}
-            type="button"
-            id={tabId(base, t.id)}
-            role="tab"
-            aria-controls={idBase ? tabPanelId(idBase, t.id) : undefined}
-            aria-selected={on}
-            tabIndex={t.id === tabStop ? 0 : -1}
-            disabled={isDisabled(t.id) || undefined}
-            className={tabClasses(on)}
-            onClick={() => setValue(t.id)}
-          >
+        const content = (
+          <>
             {t.icon}
             {t.label}
             {t.count !== undefined && (
@@ -206,6 +204,56 @@ export function KapiTabs<Id extends string = string>({
                 <span className="kapi-tabs__count">{formatCount(t.count, formatLocale)}</span>
               </>
             )}
+          </>
+        );
+        const setRef = (el: HTMLElement | null) => {
+          refs.current[t.id] = el;
+        };
+        const attrs = {
+          id: tabId(base, t.id),
+          role: "tab",
+          "aria-controls": idBase ? tabPanelId(idBase, t.id) : undefined,
+          "aria-selected": on,
+          tabIndex: t.id === tabStop ? 0 : -1
+        };
+        if (t.render !== undefined) {
+          const apagada = isDisabled(t.id);
+          // Un `<Link>` no tiene `disabled`: el estado apagado viaja por ARIA y el clic se frena.
+          return (
+            <Fragment key={t.id}>
+              {renderSlot(
+                t.render,
+                {
+                  className: tabClasses(on),
+                  // Con `value` (controlado) el clic es del enlace: navega solo y la ruta decide la pestaña, así
+                  // un `onChange` que también navegue no duplica el viaje. Sin `value` la pestaña se guarda sola.
+                  ...(valueProp === undefined ? { onClick: () => setValue(t.id) } : {})
+                },
+                {
+                  ...attrs,
+                  "aria-disabled": apagada || undefined,
+                  ...(apagada ? { onClick: (e: unknown) => (e as Event).preventDefault() } : {}),
+                  ref: setRef,
+                  children: content
+                },
+                (props) => (
+                  <a {...props} />
+                )
+              )}
+            </Fragment>
+          );
+        }
+        return (
+          <button
+            key={t.id}
+            ref={setRef}
+            type="button"
+            {...attrs}
+            disabled={isDisabled(t.id) || undefined}
+            className={tabClasses(on)}
+            onClick={() => setValue(t.id)}
+          >
+            {content}
           </button>
         );
       })}

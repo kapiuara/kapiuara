@@ -67,7 +67,7 @@ export type KapiDataTableProps<
   fill?: boolean | undefined;
   /** Envuelve la tabla en una card. */
   card?: boolean | undefined;
-  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual. */
+  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual. No es la densidad del sistema (`density` de `KapiRoot`/`KapiShell`): se combinan. */
   density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse. */
   rowHover?: boolean | undefined;

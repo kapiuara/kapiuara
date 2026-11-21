@@ -56,10 +56,16 @@ import { useSelectCreate } from "./useSelectCreate";
 import { KapiSelectMenu } from "./KapiSelectMenu";
 import { useRangeSelect } from "../../hooks/useRangeSelect";
 import type { KapiLabelsOverride } from "../labelsLogic";
+import type { KapiClassNames } from "../slotCatalog";
+import { slot } from "../slotsLogic";
+import { SELECT_SLOTS } from "./selectSlots";
 
 export type { KapiSelectEntry, KapiSelectGroup, KapiSelectOption };
 
 export type KapiSelectSize = "sm" | "md" | "lg";
+
+/** Partes de `KapiSelect` que acepta `classNames` (el disparador y el menú). */
+export type KapiSelectClassNames = KapiClassNames<"select">;
 
 /** Cara del disparador: `field` (campo de formulario) o `chip` (chip compacto de una fila de filtros). */
 export type KapiSelectVariant = "field" | "chip";
@@ -201,6 +207,15 @@ export interface KapiSelectBaseProps<T = unknown> {
   id?: string | undefined;
   /** Clase del envoltorio. */
   className?: string | undefined;
+  /**
+   * Clases por parte: `classNames={{ tag: "mi-tag", menu: "mi-menu", option: "mi-opcion" }}`. Se suman
+   * a las propias, sin reemplazarlas. Cubre el disparador (`root`, `icon`, `label`, `values`, `single`,
+   * `placeholder`, `tag`, `tagLabel`, `tagRemove`, `input`, `combo`, `spinner`, `clear`, `caret`) y el
+   * menú portaleado (`menu`, `list`, `group`, `groupLabel`, `option`, `check`, `status`). Cada parte
+   * además lleva `data-slot="select-<parte>"`; el estado de una opción se alcanza con
+   * `[data-slot="select-option"][aria-selected="true"]`.
+   */
+  classNames?: KapiSelectClassNames | undefined;
   /** Estilos en línea del envoltorio. */
   style?: CSSProperties | undefined;
   /** Nombre accesible cuando no hay `<label>` asociado (o `KapiField`). */
@@ -338,6 +353,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     name,
     id,
     className,
+    classNames,
     style,
     "aria-label": ariaLabelProp,
     labels,
@@ -756,7 +772,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   const customValue = renderValue && hasValue && !isAll ? renderValue(selected) : null;
 
   const placeholderNode = !hasValue && !showQuery && (
-    <span className="kapisel__placeholder" aria-hidden="true">
+    <span {...slot(SELECT_SLOTS, "placeholder", classNames)} aria-hidden="true">
       {placeholder}
     </span>
   );
@@ -764,40 +780,45 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
   return own.wrap(
     <div
       ref={wrapWithReset}
-      className={selectClasses({
-        size,
-        open: showMenu,
-        disabled,
-        readOnly,
-        multi: multiple,
-        chip,
-        className
-      })}
+      {...slot(
+        SELECT_SLOTS,
+        "root",
+        classNames,
+        selectClasses({
+          size,
+          open: showMenu,
+          disabled,
+          readOnly,
+          multi: multiple,
+          chip,
+          className
+        })
+      )}
       style={style}
       onMouseDown={handleWrapMouseDown}
     >
-      {chip && icon ? <span className="kapisel__icon">{icon}</span> : null}
+      {chip && icon ? <span {...slot(SELECT_SLOTS, "icon", classNames)}>{icon}</span> : null}
       {chip && chipLabel && (
-        <span className="kapisel__chiplabel" aria-hidden="true">
+        <span {...slot(SELECT_SLOTS, "label", classNames)} aria-hidden="true">
           {chipLabel}:
         </span>
       )}
-      <div className="kapisel__values">
+      <div {...slot(SELECT_SLOTS, "values", classNames)}>
         {multiple && customValue !== null && (
-          <span className="kapisel__single" aria-hidden="true">
+          <span {...slot(SELECT_SLOTS, "single", classNames)} aria-hidden="true">
             {customValue}
           </span>
         )}
         {multiple &&
           customValue === null &&
           selected.map((opt) => (
-            <span key={opt.value} className="kapisel__chip">
-              <span className="kapisel__chip-label">{opt.label}</span>
+            <span key={opt.value} {...slot(SELECT_SLOTS, "tag", classNames)}>
+              <span {...slot(SELECT_SLOTS, "tagLabel", classNames)}>{opt.label}</span>
               <button
                 type="button"
                 tabIndex={-1}
                 data-kapisel-action
-                className="kapisel__chip-x"
+                {...slot(SELECT_SLOTS, "tagRemove", classNames)}
                 aria-label={`${tx.remove} ${opt.label}`}
                 disabled={disabled}
                 hidden={readOnly || undefined}
@@ -811,7 +832,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         {searchable ? (
           <div className="kapisel__inputwrap">
             {!multiple && hasValue && !showQuery && (
-              <span className="kapisel__single" aria-hidden="true">
+              <span {...slot(SELECT_SLOTS, "single", classNames)} aria-hidden="true">
                 {customValue ?? selected[0]?.label}
               </span>
             )}
@@ -820,7 +841,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
               {...comboAria}
               ref={setInputRef}
               type="text"
-              className="kapisel__input"
+              {...slot(SELECT_SLOTS, "input", classNames)}
               autoComplete="off"
               aria-autocomplete="list"
               disabled={disabled}
@@ -835,13 +856,13 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
           <div
             {...comboAria}
             ref={setComboRef}
-            className="kapisel__combo"
+            {...slot(SELECT_SLOTS, "combo", classNames)}
             tabIndex={disabled ? -1 : 0}
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
           >
             {!multiple && hasValue && (
-              <span className="kapisel__single" aria-hidden="true">
+              <span {...slot(SELECT_SLOTS, "single", classNames)} aria-hidden="true">
                 {customValue ?? selected[0]?.label}
               </span>
             )}
@@ -855,20 +876,25 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
         {displayLabel(selected, placeholder)}
       </span>
 
-      {busy && <span className="kapisel__spinner kapi-spinner kapi-spinner--sm" aria-hidden="true" />}
+      {busy && (
+        <span
+          {...slot(SELECT_SLOTS, "spinner", classNames, "kapi-spinner kapi-spinner--sm")}
+          aria-hidden="true"
+        />
+      )}
       {clearable && hasValue && !isAll && !disabled && !readOnly && (
         <button
           type="button"
           tabIndex={-1}
           data-kapisel-action
-          className="kapisel__clear"
+          {...slot(SELECT_SLOTS, "clear", classNames)}
           aria-label={tx.clear}
           onClick={clearAll}
         >
           <X size={15} strokeWidth={2.4} aria-hidden="true" />
         </button>
       )}
-      <span className="kapisel__caret" aria-hidden="true">
+      <span {...slot(SELECT_SLOTS, "caret", classNames)} aria-hidden="true">
         <ChevronDown size={chip ? 14 : 17} strokeWidth={2.2} />
       </span>
 
@@ -882,6 +908,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
       {menuRoot && (
         <KapiSelectMenu<T>
           root={menuRoot}
+          classNames={classNames}
           ref={menuRef}
           side={menuPlace?.side === "top" ? "top" : "bottom"}
           hug={hugMenu}

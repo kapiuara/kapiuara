@@ -1,20 +1,24 @@
+MIT License
+
 Copyright (c) 2026 Nicolás Arquiel
 
-Todos los derechos reservados.
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-Esta licencia cubre el paquete `@kapiuara/ui`: su código fuente, los artefactos
-compilados que distribuye, su documentación y sus recursos.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-La obra es propiedad del titular del copyright. No se concede ninguna licencia
-ni derecho de uso, copia, modificación, fusión, publicación, distribución,
-sublicencia ni venta, total o parcial, por el solo hecho de que un paquete esté
-disponible públicamente en un registro.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 
-La publicación en npm existe únicamente para que el titular distribuya e instale
-la obra en sus propios sistemas. Cualquier otro uso requiere permiso escrito y
-previo del titular, que puede solicitarse a través de su cuenta de npm
-(`nicolas.arquiel`).
-
-EL SOFTWARE SE ENTREGA "TAL CUAL", SIN GARANTÍA DE NINGÚN TIPO, EXPRESA O
-IMPLÍCITA, INCLUIDAS ENTRE OTRAS LAS GARANTÍAS DE COMERCIABILIDAD, APTITUD PARA
-UN PROPÓSITO PARTICULAR Y NO INFRACCIÓN.
+This license covers the package `@kapiuara/ui`: its source code, the compiled
+artifacts it distributes, its documentation and its assets.

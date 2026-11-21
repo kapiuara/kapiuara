@@ -5,6 +5,7 @@ import type { KapiLabelsOverride } from "../labelsLogic";
 import type { KapiMenuItem } from "../overlays/KapiContextMenu";
 import type { KapiMenuItemTone } from "../tone";
 import type { KapiRootProps } from "../rootProps";
+import type { KapiClassNames } from "../slotCatalog";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableRowAttributes } from "./rowClickLogic";
 import type {
@@ -66,6 +67,14 @@ type KapiTableColumnBase<T> = {
    * mismo punto y se leen idénticos, así que la columna deja de distinguir.
    */
   clamp?: number | undefined;
+  /**
+   * Cuántas columnas ocupa la celda de ESTA columna en una fila (`undefined` o `1` = una). Las columnas
+   * que tapa a su derecha no dibujan celda en esa fila: sirve para un renglón de sección («ACTIVO») que
+   * recorre toda la fila, o para un subtotal que se lee mejor ancho. Se acota a las columnas visibles
+   * que quedan y no cruza una columna fijada (`sticky`): la fijada conserva su celda, y una columna
+   * fijada tampoco se expande.
+   */
+  colSpan?: ((row: T) => number | undefined) | undefined;
   /** Entra en el filtro de la tabla (en "Todas" y en el selector de columna). Default `true`. */
   filterable?: boolean | undefined;
   /** Texto con el que compara el filtro, p. ej. para celdas que muestran un badge (default: `row[key]`). */
@@ -73,6 +82,36 @@ type KapiTableColumnBase<T> = {
   /** Valor exportado al CSV (default: `copyValue` o `row[key]`). */
   csvValue?: ((row: T) => KapiTableCellValue) | undefined;
 };
+
+/**
+ * Una celda del pie de `KapiTable` (`footer`). Las celdas de una fila se reparten de izquierda a derecha
+ * sobre las columnas visibles; la columna de checkboxes, la del expansor y la de acciones no cuentan: se
+ * rellenan solas.
+ */
+export type KapiTableFooterCell = {
+  /** Contenido de la celda (un total, una etiqueta, un nodo). */
+  content: ReactNode;
+  /**
+   * Cuántas columnas ocupa (`1` por defecto). Se acota a las columnas visibles que quedan en la fila;
+   * si cruza una columna fijada (`sticky`), esa celda no queda fija.
+   */
+  colSpan?: number | undefined;
+  /**
+   * `key` de la columna donde empieza la celda. Sin esto, empieza donde terminó la anterior. Con esto el
+   * total sigue bajo su columna aunque se oculten otras; si la columna está oculta, la celda no se dibuja.
+   */
+  column?: string | undefined;
+  /** Alineación del contenido. Default: la de la columna donde empieza la celda. */
+  align?: KapiTableColumnBase<never>["align"] | undefined;
+  /**
+   * Dibuja un `<th scope="row">` en vez de un `<td>`: la etiqueta de la fila («Total activo»), que
+   * así queda asociada por los lectores de pantalla a las cifras que la acompañan.
+   */
+  header?: boolean | undefined;
+};
+
+/** Una fila del pie: sus celdas, de izquierda a derecha. */
+export type KapiTableFooterRow = ReadonlyArray<KapiTableFooterCell>;
 
 /**
  * Columna de `KapiTable<T>`. Sin `render`, `key` tiene que ser una propiedad de la fila (es lo que se
@@ -296,6 +335,9 @@ export type KapiTableClientPagination = {
   showEdges?: boolean | undefined;
 };
 
+/** Partes de `KapiTable` que acepta `classNames`: `root`, `toolbar`, `scrollArea`, `table` y `pagination`. */
+export type KapiTableClassNames = KapiClassNames<"table">;
+
 /** `className`/`style`/`id` (`KapiRootProps`) van a la carcasa `.kapi-table-shell` (herramientas + tabla + pie). */
 /**
  * Lo que puede ser el valor de una fila que la identifica. Es `string | number` y no `unknown` a
@@ -339,10 +381,27 @@ export type KapiTableProps<
    * scrollea internamente, y el footer queda fijo abajo. Con `fill`, `maxHeight` se ignora.
    */
   fill?: boolean | undefined;
+  /**
+   * Pie de la tabla: una o varias filas de totales que quedan fijas abajo del área con scroll. Una
+   * función recibe lo que se ve en este momento (`rows` ya filtradas y ordenadas, la página visible con
+   * paginación) para calcular el total de lo que la persona tiene delante. No se dibuja mientras carga.
+   * No lo cuentan la selección, el CSV ni la paginación: es presentación.
+   */
+  footer?:
+    | ReadonlyArray<KapiTableFooterRow>
+    | ((context: KapiTableContext<T, K>) => ReadonlyArray<KapiTableFooterRow>)
+    | undefined;
   /** Dónde se muestra la barra de acciones masivas: arriba (estilo Gmail) o abajo. Default `"bottom"`. */
   bulkActionsPlacement?: "top" | "bottom" | undefined;
   /** Textos fijos de la tabla (selección, paginación, columnas, filtro…). */
   labels?: KapiLabelsOverride<KapiTableLabels> | undefined;
+  /**
+   * Clases por parte: `classNames={{ toolbar: "mi-barra", table: "mi-tabla" }}`. Se suman a las propias,
+   * sin reemplazarlas. `root` es la carcasa (lo mismo que `className`), `scrollArea` el contenedor con
+   * scroll, `table` el `<table>` y `pagination` el pie de paginación. Cada parte además lleva
+   * `data-slot="table-<parte>"`: las filas y celdas se alcanzan desde ahí (`[data-slot="table-table"] th`).
+   */
+  classNames?: KapiTableClassNames | undefined;
   /**
    * Contenido propio en la zona de herramientas, después del filtro y antes de CSV y columnas. Abre la
    * zona aunque no haya filtro ni CSV ni columnas; `null`, `undefined` o `false` no muestran nada.
@@ -452,7 +511,7 @@ export type KapiTableProps<
   defaultExpandedIds?: ReadonlyArray<T[K]> | undefined;
   /** Recibe los ids expandidos cada vez que cambia la expansión (controlada o no). */
   onExpandedIdsChange?: ((ids: Array<T[K]>) => void) | undefined;
-  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. */
+  /** `card`: filas blandas y espaciadas, look de listado. Sólo visual; no cambia el comportamiento. Es la FORMA de la tabla, no la densidad del sistema: ésa es `density` de `KapiRoot`/`KapiShell` y se combinan. */
   density?: "default" | "card" | undefined;
   /** Resalta la fila al pasar el mouse (fondo tenue). Opt-in: apagado por defecto. */
   rowHover?: boolean | undefined;
