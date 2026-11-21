@@ -428,18 +428,34 @@ par no es la aprobación directa del usuario**, así que quedan en el plan con s
 las referencie desde Redmine (`wiki-ucu`, E-MAPA #20329), y el orden contra T2–T14 lo confirma el
 usuario.
 
-- [ ] **T28 (S1 S4) `KapiRoot` tiene que poder recibir el tema, y el gate tiene que mirar el fondo
-      del host.** Abierta por T13, con el contraste medido. Dos partes:
-      1. **Una prop `theme` controlada en `KapiRoot`/`KapiShell`.** Hoy el tema es interno
-         (`localStorage` + `prefers-color-scheme`) y no hay forma de imponérselo desde afuera, así
-         que **toda app host que ya tenga su propio modo oscuro arranca desincronizada**, y eso es
-         una falla de contraste, no un detalle. El puente a mano existe y funciona
-         (`PuenteDeTemaKapi` en el piloto), pero escribirlo en cada front es la clase de paso que se
-         olvida: la librería tiene que aceptar `theme` igual que acepta `density`.
-      2. **Un gate que mida texto de Kapi sobre el fondo del host**, que es el hueco que dejó pasar
-         esto con cuatro gates verdes. `checkThemeContrast` ya existe y es público; lo que falta es
-         una entrada que reciba la superficie del host en vez de la de Kapi.
-      Ruta: **delegada**.
+- [x] **T28 (S1 S4) La raíz acepta el tema del host; lo del contraste YA SE PODÍA.** Abierta por
+      T13 y cerrada el 2026-11-21. De las dos partes, una era un hueco real y la otra era mía.
+      1. **`theme` en `KapiRoot` y `KapiShell`** — HECHO. El tema lo decidía la raíz sola
+         (`localStorage` + `prefers-color-scheme`) y no había prop para imponérselo: una app host
+         con su propio modo oscuro arrancaba desincronizada, y eso medía **2,87:1** contra el 4,5:1
+         de WCAG AA. Ahora gana sobre lo guardado y sobre el sistema, y **no se guarda**, igual que
+         `density`: `preference` sigue siendo la elección de la persona, así que una app que fuerza
+         el tema no le pisa lo que eligió en otra del mismo origen. Sin tipos ni exports nuevos.
+      2. ~~**Un gate que mida contra el fondo del host.**~~ **NO HACÍA FALTA ESCRIBIR NADA.**
+         `checkThemeContrast` recibe un mapa de tokens YA RESUELTO y mide pares sobre él, así que
+         alcanza con pasarle el color del host en lugar del propio:
+         `checkThemeContrast({ ...tokensDark, "--kapi-bg": "<el tuyo>" })`. Probado con el fondo real
+         que medí en Chromium: devuelve **21 pares por debajo de 4,5:1, el peor en 1,43:1**, y lo
+         dice sin abrir un navegador. Lo que faltaba era decirlo, no construirlo: quedó como receta
+         en el README, para la suite de la app consumidora y no para la nuestra —el fondo del host
+         sólo lo conoce el host.
+
+      **Y una corrección mía, del mismo tipo.** En T13 escribí que la fuente del host no se podía
+      imponer y que el único camino era un `!important`. **Es falso.** El JSDoc de `themeRootStyle`
+      ya lo decía —«Fuente: default < `brand.font` < la que eligió la persona < `customTheme.font`»—
+      y `deriveTheme` emite `--kapi-font` desde `colors.font`. O sea que `brandTheme={{ font: … }}`
+      siempre funcionó; verificado en `portal`, donde se reemplazó el `!important` por eso.
+
+      **Las tres veces el patrón fue el mismo**: la librería ya tenía la puerta y el README no la
+      mostraba para este caso. El hueco de la adopción no es de capacidad, es de documentación — y
+      por eso lo que se agregó es una sección entera, «Convivir con una app que ya tiene su diseño»,
+      con los números medidos al lado de cada cosa.
+
 - [ ] **T15 Visor con zoom, un motor para los dos usos.** `KapiViewport` (rueda, doble clic,
       pellizco, pan, ajustar a pantalla, pantalla completa; `viewportLogic.ts` **puro y testeado**;
       `prefersReducedMotion(el?)`, nunca `matchMedia` suelto) y encima `KapiImageViewer` (`images`,
