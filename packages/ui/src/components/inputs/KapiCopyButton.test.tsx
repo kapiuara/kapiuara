@@ -89,6 +89,41 @@ describe("KapiCopyButton", () => {
     expect(screen.getByRole("button", { name: "Al portapapeles" })).toBeInTheDocument();
   });
 
+  /*
+   * DESMONTARSE MIENTRAS LA COPIA ESTÁ EN VUELO.
+   *
+   * La limpieza del `useEffect` corre UNA vez, al desmontar. Si la promesa del portapapeles
+   * resuelve después, la continuación igual llamaba a `setCopied` y programaba un `setTimeout`
+   * nuevo —ya sin nadie que lo limpie—, así que la promesa de «se limpia al desmontar» era falsa
+   * justo en el camino donde importa.
+   */
+  it("si se desmonta con la copia en vuelo, no toca el estado ni deja un timer", async () => {
+    const user = userEvent.setup();
+    let resolver: (() => void) | undefined;
+    conPortapapeles(() => new Promise<void>((r) => (resolver = () => r())));
+    const { unmount } = render(<KapiCopyButton value="x" />);
+    await user.click(screen.getByRole("button", { name: "Copiar" }));
+    unmount();
+    resolver?.();
+    // Varios turnos: la continuación del `await`, el `onCopy`, el `setCopied` y el `setTimeout`.
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
+    // SE CUENTA ANTES DE AVANZAR: avanzar el reloj DISPARA el timer y lo saca de la cuenta, así
+    // que con el orden al revés este test pasaba en verde con el timer vivo. Pasó.
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  /*
+   * UN HIJO FALSO NO PUEDE DEJAR AL BOTÓN SIN NOMBRE. `children={false}` no dibuja nada —React no
+   * pinta booleanos— pero no es `undefined`, así que el botón dejaba de ser sólo-ícono Y se
+   * quedaba sin `aria-label`: un botón sin nombre accesible.
+   */
+  it("un hijo que no dibuja nada deja el botón como sólo-ícono, con su nombre", () => {
+    conPortapapeles(async () => {});
+    render(<KapiCopyButton value="x">{false}</KapiCopyButton>);
+    expect(screen.getByRole("button", { name: "Copiar" })).toBeInTheDocument();
+  });
+
   it("sin violaciones de accesibilidad", async () => {
     conPortapapeles(async () => {});
     const { container } = render(<KapiCopyButton value="x" />);

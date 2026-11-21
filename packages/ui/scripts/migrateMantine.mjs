@@ -963,10 +963,14 @@ export const migrateMantine = (source, { filename = "input.jsx" } = {}) => {
    *   tabla real migraría.
    * - Un elemento nativo (`<tr>`) tampoco: `KapiSheetBody` dibuja un `<tbody>` y el `<tr>` sigue
    *   siendo válido. Sólo los componentes (mayúscula) pueden emitir un miembro ajeno.
-   * - `{rows.map((x) => <Table.Tr/>)}` SÍ migra: los miembros se ven, el recorrido los encuentra y
-   *   viajan con la familia. Es el patrón dominante y romperlo sería inaceptable.
-   * - Lo que no se puede verificar es una expresión que no deja ver NINGÚN miembro (`{filas}`): ahí
-   *   el contenido viene de otro lado.
+   * - `{rows.map((x) => <Table.Tr/>)}` SÍ migra: TODO lo que ese `.map` entrega es un miembro, así
+   *   que está verificado. Es el patrón dominante y romperlo sería inaceptable.
+   * - Lo que bloquea es que ALGO de lo entregado no se pueda verificar: un identificador suelto
+   *   (`{filas}`), o un componente propio aunque esté al lado de un miembro visible
+   *   (`{cargando ? <FilasEsqueleto/> : filas.map(…)}`). Ver `entregasDe`, abajo.
+   *
+   * OJO AL LEER: la regla NO es «¿hay algún miembro a la vista?». Ésa fue la primera versión y
+   * tenía el agujero justo en el patrón de carga de arriba.
    */
   /**
    * Los elementos JSX que una expresión puede ENTREGAR al slot, o `null` si no se puede saber.
