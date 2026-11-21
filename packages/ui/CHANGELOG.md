@@ -1,5 +1,47 @@
 # Changelog — @kapiuara/ui
 
+### `error` en los campos: el mensaje, no el booleano
+
+- **`error?: ReactNode`** en `KapiField` y en los doce controles que se envuelven solos (`KapiInput`,
+  `KapiTextarea`, `KapiSelect`, `KapiAutocomplete`, `KapiNumberStepper`, `KapiDatePicker`,
+  `KapiDateRangePicker`, `KapiTagInput`, `KapiRating`, `KapiSegmented`, `KapiSlider`, `KapiChecklist`).
+  Reemplaza a `help` y marca el campo inválido.
+- **Por qué**: toda librería de formularios (`react-hook-form`, `@mantine/form`) entrega un mensaje.
+  Antes había que traducirlo a `invalid={Boolean(e)} help={e ?? "pista"}` en cada campo, y una
+  desincronización dejaba un campo rojo **sin motivo visible** sin que nada fallara. Medido en los
+  fronts del ecosistema: ~55 campos con esa traducción a mano.
+- **No es un motor de validación**: el DS sigue sin validar; esto es la presentación del resultado, que
+  es lo que un design system sí debe poseer.
+- La decisión vive en una sola función pura (`resolveFieldMessage`) y la usan el campo, el embudo
+  compartido y los controles: no hay una segunda regla en ningún lado.
+
+### `KapiPinInput`: un código en cajas, accesible por defecto
+
+- **Qué**: el segundo factor, el código del SMS, un PIN. `length`, `type` (`numeric` |
+  `alphanumeric`), `mask`, `oneTimeCode`, `onComplete`, y el contrato de campo completo (`label`,
+  `help`, `error`, `invalid`, `required`, `readOnly`, `name`, `onBlur`, `ref`).
+- **Por qué es un componente y no seis inputs compuestos**: nombra **cada caja** («Dígito 3 de 6») y
+  el grupo entero. Seis `<input>` seguidos se anuncian como seis campos idénticos, y un front del
+  ecosistema escribió **48 líneas de envoltorio** para arreglarlo a mano. Ahora sale por defecto.
+- Tres detalles que se reescriben mal cuando esto se compone a mano, y acá están probados: **pegar
+  el código funciona desde cualquier caja** (no sólo la primera); **Backspace sobre una caja vacía
+  borra la anterior y se mueve ahí** (si no, hay que apretar dos veces por dígito); y un
+  **autocompletado que entrega los seis dígitos en un solo evento llena todas las cajas**, en vez de
+  dejar uno. `autocomplete="one-time-code"` va sólo en la primera caja, que es como lo espera el
+  navegador.
+- La lógica es pura y trabaja sobre las **cajas**, no sobre un string: una caja del medio puede
+  quedar vacía y un string no tiene huecos.
+
+### `onCopy` de `KapiTable` dice la verdad
+
+- Su JSDoc decía «se llama tras copiar una celda» y se llamaba **siempre**: la escritura salía sin
+  esperar y el aviso estaba fuera del `try`. Una app que muestra «¡Copiado!» ahí mentía cada vez que
+  el portapapeles no estaba o rechazaba —sin permiso, sin foco, dentro de un iframe—.
+- Ahora usa `copyText`, el mismo motor de `KapiCopyButton`: **una sola implementación**, y es la que
+  resuelve el portapapeles por el documento dueño (iframe o shadow DOM).
+- `copyText` pasó a tener test propio: ese camino no lo cubría nadie y una mutación que borrara el
+  argumento no ponía nada en rojo.
+
 ## No publicado
 
 ### Agregado: `KapiCollapse` — plegar contenido sin cabecera propia

@@ -2,10 +2,11 @@ import { useId, type ReactNode } from "react";
 import { KapiField, useKapiField } from "./KapiField";
 import {
   fieldContextValue,
-  resolveValidation,
+  resolveFieldMessage,
   type KapiFieldContextValue,
   type KapiFieldStatus
 } from "./fieldLogic";
+import { present } from "./inputLogic";
 
 /**
  * Helper interno (no se exporta): el campo propio de un control de valor. Con `label` o `help` el
@@ -16,6 +17,8 @@ export type OwnFieldOptions = {
   id?: string | undefined;
   label?: ReactNode | undefined;
   help?: ReactNode | undefined;
+  /** El motivo por el que el campo está mal: reemplaza a `help` y lo marca inválido. Ver `KapiFieldProps`. */
+  error?: ReactNode | undefined;
   required?: boolean | undefined;
   invalid?: boolean | undefined;
   status?: KapiFieldStatus | undefined;
@@ -46,7 +49,8 @@ export type OwnField = {
 export const useOwnField = ({
   id,
   label,
-  help,
+  help: helpProp,
+  error,
   required,
   invalid,
   status: statusProp,
@@ -55,10 +59,10 @@ export const useOwnField = ({
 }: OwnFieldOptions): OwnField => {
   const context = useKapiField();
   const autoId = useId();
-  const wraps = label != null || Boolean(help);
+  const { message: help, status } = resolveFieldMessage(error, helpProp, invalid, statusProp);
+  const wraps = label != null || present(help);
   const controlId = id ?? (wraps ? autoId : context?.controlId);
-  const helpId = help ? `${controlId}-help` : undefined;
-  const { status } = resolveValidation(invalid, statusProp);
+  const helpId = present(help) ? `${controlId}-help` : undefined;
   const field = wraps
     ? fieldContextValue({
         controlId: controlId ?? autoId,

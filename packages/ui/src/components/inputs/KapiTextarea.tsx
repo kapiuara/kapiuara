@@ -11,7 +11,7 @@ import {
 import "./inputsExtra.css";
 import type { KapiFieldStatus } from "./KapiField";
 import { useOwnField } from "./ownField";
-import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
+import { fieldControlProps, joinIds, resolveFieldMessage } from "./fieldLogic";
 import { inputClasses } from "./KapiInput";
 import { autosizeHeight, rowsToHeight } from "./textareaLogic";
 import { computedStyleOf } from "../../hooks/ownerDocument";
@@ -28,6 +28,12 @@ export type KapiTextareaFieldProps = TextareaHTMLAttributes<HTMLTextAreaElement>
   required?: boolean | undefined;
   /** Help / error message below the control (takes the color of `invalid` or `status`). */
   help?: ReactNode;
+  /**
+   * Why the field is wrong. Replaces `help` and marks the field invalid (red, icon and `role="alert"`).
+   * This is what form libraries hand you: a message, not a boolean. An error React does not paint
+   * (`true`, `""`, `null`) marks nothing. Wins over `invalid` and `status`.
+   */
+  error?: ReactNode | undefined;
   /** Class of the wrapping `KapiField` (if any). `className` goes to the control. */
   fieldClassName?: string | undefined;
   /** Grow with the content instead of showing a scrollbar. */
@@ -63,6 +69,7 @@ export const KapiTextarea = ({
   label,
   required,
   help,
+  error,
   fieldClassName,
   autosize,
   maxRows,
@@ -73,11 +80,12 @@ export const KapiTextarea = ({
   ref,
   ...rest
 }: KapiTextareaFieldProps) => {
-  const { invalid, status } = resolveValidation(invalidProp, statusProp);
+  const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   const own = useOwnField({
     id,
     label,
     help,
+    error,
     required,
     invalid: invalidProp,
     status: statusProp,

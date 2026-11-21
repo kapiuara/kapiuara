@@ -49,6 +49,9 @@ export type { KapiFieldContextValue, KapiFieldProps, KapiFieldStatus } from "./K
 export { fieldControlProps } from "./fieldLogic";
 export { KapiCheckbox } from "./KapiCheckbox";
 export type { KapiCheckboxProps } from "./KapiCheckbox";
+export { DEFAULT_PIN_INPUT_LABELS, KapiPinInput } from "./KapiPinInput";
+export type { KapiPinInputLabels, KapiPinInputProps } from "./KapiPinInput";
+export type { KapiPinInputType } from "./pinInputLogic";
 export { KapiRadio } from "./KapiRadio";
 export type { KapiRadioProps } from "./KapiRadio";
 export { KapiSwitch } from "./KapiSwitch";

@@ -131,6 +131,7 @@ const PENDING_BLOCKS: readonly string[] = [
   "kapi-navbadge",
   "kapi-offc",
   "kapi-offline-banner",
+  "kapi-pin",
   "kapi-panelgroup",
   "kapi-progress",
   "kapi-rating",

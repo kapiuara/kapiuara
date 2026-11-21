@@ -166,6 +166,12 @@ export interface KapiSelectBaseProps<T = unknown> {
   chipLabel?: string | undefined;
   /** Ayuda / mensaje de error bajo el control (envuelve el select en un `KapiField`). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al select. */
   fieldClassName?: string | undefined;
   /**
@@ -334,6 +340,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     label,
     chipLabel: chipLabelProp,
     help,
+    error,
     fieldClassName,
     clearable = false,
     disabled = false,
@@ -390,6 +397,7 @@ export const KapiSelect = <T = unknown, V extends string = string>(props: KapiSe
     id,
     label: fieldLabel,
     help,
+    error,
     required,
     invalid,
     readOnly: readOnlyProp,

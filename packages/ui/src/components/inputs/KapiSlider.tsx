@@ -33,6 +33,12 @@ export type KapiSliderProps = Omit<
   /** Ayuda / mensaje de error bajo el slider (lo envuelve en un `KapiField` sin etiqueta). */
   help?: ReactNode | undefined;
   /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
+  /**
    * Solo lectura: se enfoca y muestra el valor, pero no se mueve (`aria-readonly`). Sin la prop, lo
    * toma del `KapiField`.
    */
@@ -93,6 +99,7 @@ export const KapiSlider = ({
   tone,
   label,
   help,
+  error,
   readOnly: readOnlyProp,
   showValue,
   formatValue,
@@ -112,7 +119,7 @@ export const KapiSlider = ({
   ...rest
 }: KapiSliderProps) => {
   // `help` lo envuelve en un `KapiField` propio (sin etiqueta: la suya va en la fila del valor).
-  const own = useOwnField({ id, help, required, invalid, readOnly: readOnlyProp });
+  const own = useOwnField({ id, help, error, required, invalid, readOnly: readOnlyProp });
   const autoId = own.autoId;
   const readOnly = resolveReadOnly(readOnlyProp, own.field);
   const [value, setValue] = useControllableState(valueProp, defaultValue ?? min, onChange);
