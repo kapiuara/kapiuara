@@ -19,6 +19,25 @@ reales que usaban el `Collapse` de Mantine.
 - Atarlo al botón es de la app: dale un `id` y poné `aria-expanded`/`aria-controls` en tu disparador.
 - Nuevo tipo: `KapiCollapseProps`.
 
+### Agregado: `KapiCopyButton` — copiar diciendo la verdad
+
+Copiar al portapapeles existía sólo metido adentro de las celdas de `KapiTable`, no como pieza
+reusable. Y ese helper **avisa que copió aunque haya fallado**: llama a `onCopy` sin mirar el
+resultado de la promesa (queda anotado como pendiente aparte, porque cambiarle la semántica a un
+callback público es otra decisión).
+
+- `<KapiCopyButton value={token} />` (sólo ícono) o con texto propio como hijo.
+- **Confirma sólo si copió.** El portapapeles pide contexto seguro —en http sin TLS
+  `navigator.clipboard` ni existe— y puede rechazar por permiso. Un botón que dice «Copiado» pase
+  lo que pase es peor que uno que no dice nada: la persona se va creyendo que tiene el valor y lo
+  descubre al pegar.
+- `onCopy(ok)` avisa el resultado REAL, no un «se intentó».
+- La confirmación vuelve sola a los 2 s (`COPY_FEEDBACK_MS`), con el temporizador limpiado al
+  desmontar.
+- El `window` sale del elemento y no del global, así que anda dentro de un iframe o un shadow root.
+- Nuevos: `COPY_FEEDBACK_MS`, `DEFAULT_COPY_BUTTON_LABELS` y los tipos `KapiCopyButtonLabels` y
+  `KapiCopyButtonProps`.
+
 ### Agregado: `reveal` en `KapiInput` — el ojo de la contraseña
 
 Un campo de contraseña sin forma de ver lo que se escribió era el hueco con más usos reales
