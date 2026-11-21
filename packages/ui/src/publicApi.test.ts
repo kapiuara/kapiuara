@@ -21,7 +21,7 @@ import * as api from "./index";
  * Los grupos son por forma del nombre, para que la lista se pueda leer. No son un juicio sobre
  * si cada nombre debería ser público: eso se discute en el barril, no acá. */
 const PUBLIC_RUNTIME_API = [
-  // Componentes, contextos y constantes con prefijo Kapi (143)
+  // Componentes, contextos y constantes con prefijo Kapi (144)
   "KapiAccessCard",
   "KapiAccordion",
   "KapiAccountMenu",
@@ -119,6 +119,7 @@ const PUBLIC_RUNTIME_API = [
   "KapiPhotoView",
   "KapiPopover",
   "KapiProgress",
+  "KapiPinInput",
   "KapiRadio",
   "KapiRail",
   "KapiRailAccount",
@@ -201,7 +202,7 @@ const PUBLIC_RUNTIME_API = [
   "useKapiFormatLocale",
   "useKapiWeekStart",
 
-  // Textos y valores por defecto (70)
+  // Textos y valores por defecto (71)
   "DEFAULT_ACCOUNT_MENU_LABELS",
   "COPY_FEEDBACK_MS",
   "DEFAULT_COPY_BUTTON_LABELS",
@@ -260,6 +261,7 @@ const PUBLIC_RUNTIME_API = [
   "DEFAULT_STORAGE_NAMESPACE",
   "DEFAULT_TABLE_FILTER_LABELS",
   "DEFAULT_TABLE_LABELS",
+  "DEFAULT_PIN_INPUT_LABELS",
   "DEFAULT_TAG_INPUT_LABELS",
   "DEFAULT_TAG_LABELS",
   "DEFAULT_TOAST_LABELS",
@@ -581,7 +583,7 @@ const BARRELS = [
 ];
 
 const PUBLIC_TYPE_NAMES = [
-  // Tipos y componentes con prefijo Kapi (500)
+  // Tipos y componentes con prefijo Kapi (503)
   "KapiAccessCardAffordance",
   "KapiAccessCardProps",
   "KapiAccessCardTone",
@@ -876,6 +878,9 @@ const PUBLIC_TYPE_NAMES = [
   "KapiProgressProps",
   "KapiProgressSize",
   "KapiProgressTone",
+  "KapiPinInputLabels",
+  "KapiPinInputProps",
+  "KapiPinInputType",
   "KapiRadioProps",
   "KapiRafThrottled",
   "KapiRailAccountProps",

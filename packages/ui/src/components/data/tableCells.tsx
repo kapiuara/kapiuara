@@ -16,14 +16,25 @@ import {
 } from "./tableLogic";
 import type { KapiTableLabels } from "./tableLabels";
 import type { KapiTableColumn } from "./tableTypes";
+import { copyText } from "../inputs/copyLogic";
 
-export const copyToClipboard = (value: unknown, onCopy?: (value: unknown) => void) => {
-  try {
-    void navigator.clipboard?.writeText(String(value))?.catch(() => undefined);
-  } catch {
-    /* sin permiso de portapapeles: no rompemos la UI */
-  }
-  onCopy?.(value);
+/**
+ * Copia el valor de una celda y avisa SÓLO si el portapapeles lo aceptó.
+ *
+ * Antes avisaba siempre: la escritura salía sin esperar y el `onCopy` se disparaba fuera del `try`,
+ * así que una app que muestra «¡Copiado!» en ese callback mentía cada vez que el portapapeles no
+ * estaba o rechazaba —sin permiso, sin foco, dentro de un iframe—. Su JSDoc dice «se llama tras
+ * copiar una celda», y ahora eso es cierto.
+ *
+ * Usa `copyText`, el mismo motor de `KapiCopyButton`: una sola implementación, y es la que resuelve
+ * el portapapeles por el documento dueño (iframe o shadow DOM) a partir del botón.
+ */
+export const copyToClipboard = async (
+  value: unknown,
+  onCopy?: (value: unknown) => void,
+  from?: Element | null
+): Promise<void> => {
+  if (await copyText(String(value), from)) onCopy?.(value);
 };
 
 /** Caja de la columna: sin override reproduce el comportamiento original. */
@@ -123,7 +134,7 @@ export const renderCell = <T,>(
         aria-label={text.copy}
         onClick={(e) => {
           e.stopPropagation();
-          copyToClipboard(value, onCopy);
+          void copyToClipboard(value, onCopy, e.currentTarget);
         }}
       >
         <Copy size={13} strokeWidth={2} />

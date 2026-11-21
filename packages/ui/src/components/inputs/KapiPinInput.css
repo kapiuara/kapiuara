@@ -1,0 +1,38 @@
+.kapi-pin {
+  display: flex;
+  gap: var(--kapi-space-2);
+  flex-wrap: wrap;
+}
+
+.kapi-pin__box {
+  inline-size: var(--kapi-ctl-h);
+  block-size: var(--kapi-ctl-h);
+  text-align: center;
+  font-size: var(--kapi-fs-ctl-lg);
+  font-variant-numeric: tabular-nums;
+  color: var(--kapi-ink);
+  background: var(--kapi-card);
+  border: 1px solid var(--kapi-line);
+  border-radius: var(--kapi-radius-sm);
+  transition: border-color var(--kapi-dur-fast) var(--kapi-ease);
+}
+
+.kapi-pin__box:focus-visible {
+  outline: none;
+  border-color: var(--kapi-primary);
+  box-shadow: var(--kapi-ring);
+}
+
+.kapi-pin__box:read-only {
+  background: var(--kapi-soft);
+}
+
+.kapi-pin__box:disabled {
+  background: var(--kapi-soft);
+  color: var(--kapi-muted);
+  cursor: not-allowed;
+}
+
+.kapi-pin[aria-invalid="true"] .kapi-pin__box {
+  border-color: var(--kapi-danger);
+}

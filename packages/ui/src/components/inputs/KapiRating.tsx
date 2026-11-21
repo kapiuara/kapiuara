@@ -67,6 +67,12 @@ export type KapiRatingProps = Omit<
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo la calificación (la envuelve en un `KapiField`). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va a la raíz. */
   fieldClassName?: string | undefined;
   /**
@@ -129,6 +135,7 @@ export const KapiRating = ({
   required,
   label,
   help,
+  error,
   fieldClassName,
   readOnly: readOnlyProp,
   id,
@@ -137,7 +144,16 @@ export const KapiRating = ({
   ...rest
 }: KapiRatingProps) => {
   const tx = useLabels("rating", DEFAULT_RATING_LABELS, labels);
-  const own = useOwnField({ id, label, help, required, invalid, readOnly: readOnlyProp, fieldClassName });
+  const own = useOwnField({
+    id,
+    label,
+    help,
+    error,
+    required,
+    invalid,
+    readOnly: readOnlyProp,
+    fieldClassName
+  });
   const field = own.field;
   const readOnly = resolveReadOnly(readOnlyProp, field);
   const [hover, setHover] = useState<number | null>(null);

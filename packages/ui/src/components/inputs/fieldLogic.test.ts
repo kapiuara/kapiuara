@@ -3,6 +3,7 @@ import {
   assignRef,
   fieldControlProps,
   fieldIds,
+  resolveFieldMessage,
   focusLeaves,
   joinIds,
   nativeFieldProps,
@@ -172,5 +173,71 @@ describe("resolveFieldClassName", () => {
     expect(resolveFieldClassName("a", "b")).toBe("a");
     expect(resolveFieldClassName(undefined, "b")).toBe("b");
     expect(resolveFieldClassName(undefined, undefined)).toBeUndefined();
+  });
+});
+
+/*
+ * UN SOLO LUGAR DECIDE QUÉ MENSAJE SE MUESTRA Y SI EL CAMPO ES INVÁLIDO.
+ *
+ * Antes el consumidor escribía dos props que tenían que coincidir:
+ * `invalid={Boolean(e)} help={e ?? "pista"}`. Si se desincronizaban quedaba un campo rojo SIN
+ * motivo visible (un `aria-invalid` sin mensaje), y nada fallaba. Toda librería de formularios
+ * —react-hook-form, @mantine/form— entrega un MENSAJE, no un booleano, así que esa traducción
+ * caía en cada campo de cada pantalla.
+ */
+describe("resolveFieldMessage", () => {
+  it("sin error, se comporta igual que antes: muestra la ayuda", () => {
+    expect(resolveFieldMessage(undefined, "Hasta 50", undefined, undefined)).toEqual({
+      message: "Hasta 50",
+      invalid: undefined,
+      status: undefined
+    });
+  });
+
+  it("con error, el mensaje es el error y el campo queda inválido", () => {
+    expect(resolveFieldMessage("Falta el nombre", "Hasta 50", undefined, undefined)).toEqual({
+      message: "Falta el nombre",
+      invalid: true,
+      status: "err"
+    });
+  });
+
+  it("el error reemplaza a la pista, no se muestran los dos", () => {
+    expect(resolveFieldMessage("Falta", "Hasta 50", undefined, undefined).message).toBe("Falta");
+  });
+
+  /*
+   * `invalid={false}` NO apaga un error que SÍ se está mostrando: dejaría el mensaje en gris, sin
+   * `role="alert"` ni ícono. Es exactamente el agujero de accesibilidad que esta prop viene a cerrar.
+   */
+  it("un error mostrado no se puede apagar con `invalid={false}`", () => {
+    expect(resolveFieldMessage("Falta", undefined, false, undefined)).toEqual({
+      message: "Falta",
+      invalid: true,
+      status: "err"
+    });
+  });
+
+  it("y le gana a `status='ok'`: un error nunca está bien", () => {
+    expect(resolveFieldMessage("Falta", undefined, undefined, "ok").status).toBe("err");
+  });
+
+  /* `present()` ya decide esto, y por eso no se reimplementa acá. */
+  it("un error que React no pinta no marca nada: `true`, `''` y `null`", () => {
+    for (const vacio of [true, "", null, undefined]) {
+      expect(resolveFieldMessage(vacio, "Hasta 50", undefined, undefined)).toEqual({
+        message: "Hasta 50",
+        invalid: undefined,
+        status: undefined
+      });
+    }
+  });
+
+  it("sin error y con `invalid`, sigue mandando `invalid` sobre la ayuda", () => {
+    expect(resolveFieldMessage(undefined, "Hasta 50", true, undefined)).toEqual({
+      message: "Hasta 50",
+      invalid: true,
+      status: "err"
+    });
   });
 });

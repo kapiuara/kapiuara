@@ -81,6 +81,12 @@ export type KapiDatePickerProps = {
   label?: ReactNode | undefined;
   /** Ayuda / mensaje de error bajo el campo (envuelve el picker en un `KapiField`). */
   help?: ReactNode | undefined;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del `KapiField` propio (con `label` o `help`). `className` va al envoltorio del picker. */
   fieldClassName?: string | undefined;
   /**
@@ -149,6 +155,7 @@ export const KapiDatePicker = ({
   chipLabel: chipLabelProp,
   label: labelProp,
   help,
+  error,
   fieldClassName,
   readOnly: readOnlyProp,
   disabled = false,
@@ -185,6 +192,7 @@ export const KapiDatePicker = ({
     id,
     label: fieldLabel,
     help,
+    error,
     required,
     invalid,
     readOnly: readOnlyProp,

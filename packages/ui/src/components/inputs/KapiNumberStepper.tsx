@@ -8,7 +8,7 @@ import {
   joinIds,
   resolveFieldClassName,
   resolveReadOnly,
-  resolveValidation
+  resolveFieldMessage
 } from "./fieldLogic";
 import { inputClasses, type KapiInputSize } from "./KapiInput";
 import {
@@ -53,6 +53,12 @@ export type KapiNumberStepperProps = Omit<
   label?: ReactNode;
   /** Texto de ayuda o error bajo el control. */
   help?: ReactNode;
+  /**
+   * El motivo por el que el campo está mal. Reemplaza a `help` y lo marca inválido (rojo, ícono y
+   * `role="alert"`). Es lo que entregan las librerías de formularios: un mensaje, no un booleano.
+   * Un error que React no pinta (`true`, `""`, `null`) no marca nada. Gana sobre `invalid` y `status`.
+   */
+  error?: ReactNode | undefined;
   /** Clase del contenedor del control (`.kapi-stepper`, botones + input). `className` va al `<input>`. */
   fieldClassName?: string | undefined;
   /**
@@ -95,6 +101,7 @@ export const KapiNumberStepper = ({
   required,
   label,
   help,
+  error,
   fieldClassName,
   // eslint-disable-next-line @typescript-eslint/no-deprecated -- alias deprecado, se mantiene hasta 1.0
   wrapperClassName,
@@ -111,12 +118,13 @@ export const KapiNumberStepper = ({
     () => clampNumber(defaultValue ?? 0, { min, max, step }),
     onChange
   );
-  const { invalid, status } = resolveValidation(invalidProp, statusProp);
+  const { invalid, status } = resolveFieldMessage(error, help, invalidProp, statusProp);
   // Si se envuelve solo, el campo es el suyo; si no, toma id, ayuda y estado del `KapiField` que lo contiene.
   const own = useOwnField({
     id,
     label,
     help,
+    error,
     required,
     invalid: invalidProp,
     status: statusProp,
