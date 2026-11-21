@@ -250,6 +250,13 @@ export type KapiThemeStateOptions = {
    * Dos apps del design system en el mismo origen pasan uno distinto para no pisarse las preferencias.
    */
   namespace?: string | undefined;
+  /**
+   * Tema impuesto por la APP. Gana sobre lo guardado y sobre el sistema, y NO se guarda.
+   *
+   * Es para una app host que ya tiene su propio modo oscuro: sin esto la raíz `.kapi` decide sola
+   * y las dos quedan desincronizadas. Ver `KapiRootProps.theme`.
+   */
+  theme?: KapiTheme | undefined;
 };
 
 /* De dónde salen las preferencias: el storage de un namespace, o los defaults del servidor. */
@@ -288,7 +295,10 @@ const loadThemePrefs = (source: ThemeSource): StoredThemePrefs => {
 };
 
 /** Crea el estado del tema (lo usa KapiShell; usalo directo si armás tu propia raíz). */
-export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): KapiThemeState => {
+export const useKapiThemeState = ({
+  namespace,
+  theme: impuesto
+}: KapiThemeStateOptions = {}): KapiThemeState => {
   const keys = useMemo(() => themeStorageKeys(namespace), [namespace]);
   // En SSR y en la pasada de hidratación no hay storage: se dibujan los defaults (lo mismo que
   // dibujó el servidor) y lo guardado se lee en el render siguiente. En una app sólo de cliente
@@ -298,7 +308,15 @@ export const useKapiThemeState = ({ namespace }: KapiThemeStateOptions = {}): Ka
   const [initial] = useState(() => loadThemePrefs(source));
   const [preference, setPreference] = useState<KapiThemePreference>(initial.preference);
   const systemDark = useMediaQuery(DARK_SCHEME_QUERY);
-  const theme = resolveTheme(preference, systemDark);
+  /*
+   * El tema que impone la app gana, y `preference` NO se toca.
+   *
+   * Son dos cosas distintas y por eso no se colapsan: `theme` es lo que se VE y lo puede decidir la
+   * app; `preference` es lo que ELIGIÓ la persona y sigue siendo suyo. Si al imponer un tema se
+   * pisara la preferencia, una app que fuerza oscuro le borraría al usuario la elección que hizo en
+   * otra del mismo origen, porque comparten el storage del namespace.
+   */
+  const theme = impuesto ?? resolveTheme(preference, systemDark);
   const [accent, setAccentState] = useState<string>(initial.accent);
   const [customTheme, setCustomThemeState] = useState<KapiThemeColors>(initial.customTheme);
   const [radii, setRadiiState] = useState<KapiThemeRadii>(initial.radii);
