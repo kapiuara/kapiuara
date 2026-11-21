@@ -74,6 +74,34 @@ describe("KapiInput reveal", () => {
     expect(screen.getByLabelText("Clave")).toHaveAttribute("type", "password");
   });
 
+  /*
+   * DESHABILITAR EL CAMPO NO PUEDE DEJAR LA CONTRASEÑA A LA VISTA.
+   *
+   * El ojo se esconde cuando el campo está deshabilitado —no tiene sentido un control sobre algo
+   * que no se puede tocar— pero el estado de «revelada» seguía puesto, y con él el `type="text"`.
+   * El caso real es un formulario que se deshabilita mientras envía: la contraseña quedaba en
+   * claro y SIN control para taparla. Es exactamente la fuga que el JSDoc dice evitar.
+   */
+  it("si el campo se deshabilita con la contraseña a la vista, se tapa", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<KapiInput type="password" reveal aria-label="Clave" />);
+    await user.click(screen.getByRole("button", { name: "Mostrar la contraseña" }));
+    expect(screen.getByLabelText("Clave")).toHaveAttribute("type", "text");
+    rerender(<KapiInput type="password" reveal disabled aria-label="Clave" />);
+    expect(screen.getByLabelText("Clave")).toHaveAttribute("type", "password");
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("y al volver a habilitarse arranca tapada, no donde quedó", async () => {
+    const user = userEvent.setup();
+    const { rerender } = render(<KapiInput type="password" reveal aria-label="Clave" />);
+    await user.click(screen.getByRole("button", { name: "Mostrar la contraseña" }));
+    rerender(<KapiInput type="password" reveal disabled aria-label="Clave" />);
+    rerender(<KapiInput type="password" reveal aria-label="Clave" />);
+    expect(screen.getByLabelText("Clave")).toHaveAttribute("type", "password");
+    expect(screen.getByRole("button", { name: "Mostrar la contraseña" })).toBeInTheDocument();
+  });
+
   it("sin violaciones de accesibilidad", async () => {
     const { container } = render(<KapiInput type="password" reveal label="Contraseña" />);
     expect(await axe(container)).toHaveNoViolations();

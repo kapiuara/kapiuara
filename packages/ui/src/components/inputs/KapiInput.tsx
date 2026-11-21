@@ -1,6 +1,7 @@
 import {
   useId,
   useRef,
+  useEffect,
   useState,
   type ChangeEvent,
   type InputHTMLAttributes,
@@ -200,6 +201,25 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   const [revealed, setRevealed] = useState(false);
   const inputRef = useRef<HTMLInputElement | null>(null);
   const inputRest = rest as InputHTMLAttributes<HTMLInputElement>;
+  /*
+   * Deshabilitar el campo TAPA la contraseña.
+   *
+   * El ojo se esconde cuando está deshabilitado —no tiene sentido un control sobre algo que no se
+   * puede tocar—, y sin esto el estado quedaba puesto: un formulario que se deshabilita mientras
+   * envía dejaba la contraseña en claro y SIN control para taparla. Se resetea el estado, así que
+   * al volver a habilitarse tampoco reaparece sola.
+   */
+  useEffect(() => {
+    if (inputRest.disabled) setRevealed(false);
+  }, [inputRest.disabled]);
+  /*
+   * El `!disabled` NO sobra aunque el efecto de arriba resetee el estado: React pinta y DESPUÉS
+   * corre los efectos, así que sin esto queda un frame con la contraseña en claro al
+   * deshabilitarse. No hay test que lo cubra y no es un olvido —`act()` vacía los efectos antes de
+   * que el test pueda mirar—, así que lo sostiene el razonamiento y no una aserción. Una mutación
+   * que lo saque NO pone nada en rojo: queda anotado para que nadie lo borre por eso.
+   */
+  const mostrandoClave = Boolean(reveal) && revealed && !inputRest.disabled;
   // No controlado: se sigue si hay texto para mostrar el botón de limpiar.
   const [innerFilled, setInnerFilled] = useState(() => hasValue(inputRest.defaultValue));
   const own = useOwnField({
@@ -277,7 +297,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         ref={setRefs}
         {...inputRest}
         {...a11y}
-        {...(reveal && revealed ? { type: "text" } : {})}
+        {...(mostrandoClave ? { type: "text" } : {})}
         aria-keyshortcuts={inputRest["aria-keyshortcuts"] ?? (shortcut || undefined)}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           setInnerFilled(hasValue(e.target.value));
