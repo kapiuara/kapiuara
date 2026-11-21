@@ -17,7 +17,7 @@ import { useOwnField } from "./ownField";
 import { fieldControlProps, joinIds, resolveValidation } from "./fieldLogic";
 import { useKapiInputGroup } from "./KapiInputGroup";
 import { resolveGroupSize } from "./inputGroupLogic";
-import { hasAdornments, hasValue, inputBoxClasses, present } from "./inputLogic";
+import { hasAdornments, hasValue, inputBoxClasses, present, tipoDeCampo } from "./inputLogic";
 import { useLabels } from "../locale/KapiLocaleProvider";
 import type { KapiLabelsOverride } from "../labelsLogic";
 import "./inputsExtra.css";
@@ -212,14 +212,8 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
   useEffect(() => {
     if (inputRest.disabled) setRevealed(false);
   }, [inputRest.disabled]);
-  /*
-   * El `!disabled` NO sobra aunque el efecto de arriba resetee el estado: React pinta y DESPUÉS
-   * corre los efectos, así que sin esto queda un frame con la contraseña en claro al
-   * deshabilitarse. No hay test que lo cubra y no es un olvido —`act()` vacía los efectos antes de
-   * que el test pueda mirar—, así que lo sostiene el razonamiento y no una aserción. Una mutación
-   * que lo saque NO pone nada en rojo: queda anotado para que nadie lo borre por eso.
-   */
-  const mostrandoClave = Boolean(reveal) && revealed && !inputRest.disabled;
+  // La decisión vive en `tipoDeCampo` para poder probar el caso del `disabled`: ver su JSDoc.
+  const tipoForzado = tipoDeCampo({ reveal, revealed, disabled: inputRest.disabled });
   // No controlado: se sigue si hay texto para mostrar el botón de limpiar.
   const [innerFilled, setInnerFilled] = useState(() => hasValue(inputRest.defaultValue));
   const own = useOwnField({
@@ -297,7 +291,7 @@ const KapiInputImpl = (props: KapiInputProps | KapiTextareaProps) => {
         ref={setRefs}
         {...inputRest}
         {...a11y}
-        {...(mostrandoClave ? { type: "text" } : {})}
+        {...(tipoForzado ? { type: tipoForzado } : {})}
         aria-keyshortcuts={inputRest["aria-keyshortcuts"] ?? (shortcut || undefined)}
         onChange={(e: ChangeEvent<HTMLInputElement>) => {
           setInnerFilled(hasValue(e.target.value));
