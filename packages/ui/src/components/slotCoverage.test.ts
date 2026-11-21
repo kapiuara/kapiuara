@@ -170,6 +170,8 @@ const PENDING_BLOCKS: readonly string[] = [
  * motivo. Un wrapper estructural o un texto sólo para lectores de pantalla no es un slot.
  */
 const NOT_A_SLOT: Readonly<Record<string, string>> = {
+  "kapi-collapse__clip":
+    "existe sólo para que la fila del grid pueda llegar a 0fr (`min-height: 0; overflow: hidden`); retocarlo rompería la animación",
   kapisel__inputwrap: "wrapper de posicionamiento del input y su placeholder; sin estilo propio que retocar",
   "kapisel__opt-body": "contenedor interno del texto de la opción; se retoca desde `option`",
   "kapisel__group-list": "`<ul role=group>` estructural; se retoca desde `group`",

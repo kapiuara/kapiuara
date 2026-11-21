@@ -11,6 +11,7 @@ export type KapiInputAdornments = {
   prefix?: ReactNode | undefined;
   suffix?: ReactNode | undefined;
   clearable?: boolean | undefined;
+  reveal?: boolean | undefined;
   shortcut?: string | undefined;
 };
 
@@ -24,6 +25,7 @@ export const hasAdornments = ({
   prefix,
   suffix,
   clearable,
+  reveal,
   shortcut
 }: KapiInputAdornments): boolean =>
   present(startIcon) ||
@@ -31,6 +33,7 @@ export const hasAdornments = ({
   present(prefix) ||
   present(suffix) ||
   Boolean(clearable) ||
+  Boolean(reveal) ||
   Boolean(shortcut);
 
 /** ¿El valor tiene algo? Decide si se muestra el botón de limpiar. */

@@ -1,0 +1,21 @@
+/* KapiCollapse: alto animado sin medir, el mismo motor que el acordeón y el grupo del panel. */
+.kapi {
+  .kapi-collapse {
+    display: grid;
+    grid-template-rows: 0fr;
+    visibility: hidden;
+    transition:
+      grid-template-rows var(--kapi-dur-base) var(--kapi-ease),
+      visibility 0s linear var(--kapi-dur-base);
+  }
+  .kapi-collapse[data-open] {
+    grid-template-rows: 1fr;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+  /* `min-height: 0` es lo que permite que la fila llegue a 0fr; sin esto el contenido la sostiene. */
+  .kapi-collapse__clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+}

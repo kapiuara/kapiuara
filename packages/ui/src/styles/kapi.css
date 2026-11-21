@@ -1620,7 +1620,8 @@
     color: var(--kapi-muted-2);
   }
   .kapi-inputbox__icon svg,
-  .kapi-inputbox__clear svg {
+  .kapi-inputbox__clear svg,
+  .kapi-inputbox__reveal svg {
     width: var(--kapi-inputbox-ico);
     height: var(--kapi-inputbox-ico);
   }
@@ -1633,7 +1634,9 @@
     font-weight: 700;
     white-space: nowrap;
   }
-  .kapi-inputbox__clear {
+  /* El ojo de `reveal` es el mismo botón que el de limpiar; sólo cambia que SÍ se tabula. */
+  .kapi-inputbox__clear,
+  .kapi-inputbox__reveal {
     display: inline-flex;
     flex: none;
     align-items: center;
@@ -1651,7 +1654,9 @@
       color var(--kapi-dur-fast) ease,
       background var(--kapi-dur-fast) ease;
   }
-  .kapi-inputbox__clear:hover {
+  .kapi-inputbox__clear:hover,
+  .kapi-inputbox__reveal:hover,
+  .kapi-inputbox__reveal[aria-pressed="true"] {
     color: var(--kapi-ink);
     background: var(--kapi-primary-soft);
   }

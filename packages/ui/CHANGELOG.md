@@ -2,6 +2,47 @@
 
 ## No publicado
 
+### Agregado: `KapiCollapse` — plegar contenido sin cabecera propia
+
+La pieza desnuda que faltaba: el formulario de alta que aparece bajo un botón «Nueva aplicación», el
+detalle de una fila. `KapiAccordion` y `KapiCollapsiblePanel` traen su disparador y su cabecera; acá
+el botón ya existe en la pantalla y sólo falta plegar algo. Es lo que bloqueaba migrar pantallas
+reales que usaban el `Collapse` de Mantine.
+
+- `<KapiCollapse open={abierto}>…</KapiCollapse>`. Controlado y **sin `onOpenChange`**: no trae
+  disparador, así que nada de adentro puede cambiarlo y un callback sería una prop muerta.
+- **El contenido no se desmonta**: un formulario a medio llenar no pierde lo escrito al plegarse.
+  Cerrado queda `inert`, fuera del teclado y de los lectores.
+- El alto se anima **sin medir** (`grid-template-rows: 0fr → 1fr`): sin JS, sin `ResizeObserver` y
+  sin alto fijo, y el contenido puede cambiar de tamaño mientras está abierto. Mismo motor que
+  `KapiAccordion` y `KapiPanelGroup`.
+- Atarlo al botón es de la app: dale un `id` y poné `aria-expanded`/`aria-controls` en tu disparador.
+- Nuevo tipo: `KapiCollapseProps`.
+
+### Agregado: `reveal` en `KapiInput` — el ojo de la contraseña
+
+Un campo de contraseña sin forma de ver lo que se escribió era el hueco con más usos reales
+medidos (12 en un solo front). `<KapiInput type="password" reveal />`.
+
+- **Se alcanza con Tab**, a diferencia del botón de limpiar. Ese se deja fuera del tabulador porque
+  tiene alternativa —seleccionar todo y borrar—; el ojo no tiene ninguna, y quien escribe con el
+  teclado y quiere revisar lo que tipeó se quedaría sin forma de hacerlo.
+- Anuncia su estado con `aria-pressed` y cambia de nombre (`show` / `hide`, nuevas claves del
+  locale `input`).
+- Convive con `clearable`, `label`, `help` e `invalid`. La contraseña arranca **siempre** tapada y la
+  elección no se guarda: que un campo recuerde estar a la vista es una fuga esperando.
+- Y `num` de `KapiInput` aclara en su JSDoc que es **sólo la forma** (angosto y centrado), no el
+  comportamiento: para un campo numérico de verdad va `KapiNumberStepper`. El nombre corto ya costó
+  un error en una migración real.
+
+### Agregado: `dashed` en `KapiDivider`
+
+Línea punteada para separar grupos DENTRO de una tarjeta, donde la sólida ya separa las tarjetas
+entre sí. Está en la librería porque hacerlo desde afuera es una trampa: `.kapi-divider` dibuja con
+`background` y `height: 1px`, **no** con un borde, así que el `border-top: dashed` que escribiría
+cualquiera se pinta encima de la línea sólida y quedan dos rayas. Pasó en una migración real y sólo
+se vio en una captura.
+
 ### Agregado: `theme` en `KapiRoot` y `KapiShell` — la app puede imponer el esquema
 
 Hasta ahora el tema lo decidía la raíz sola, con `localStorage` (`kapi:theme`) y
